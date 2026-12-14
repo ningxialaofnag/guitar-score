@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 18 张，两条功能链（导入→指法、排版→渲染→演奏模式）已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 19 张，两条功能链（导入→指法、排版→渲染→演奏模式）已端到端跑通。
 
 waves:
   W0: doing
@@ -80,7 +80,7 @@ cards:
     state: doing
     at: "2026-12-14"
     commit: 9ac901e
-    note: 渲染层与 :ui 模块已落地（Compose Multiplatform，Bravura 字体，整页 0.55–0.96 ms，三张真实渲染图）；缺应用外壳、曲库、可运行安装包
+    note: 渲染层与 :ui 已落地（0.55–0.96 ms 整页，三张渲染图）；iPad 外壳 :ios:app 已在 iPad Pro 13" 模拟器跑通「曲库（5 首内置公有领域）→ 整页看谱」并出 GuitarScore-debug.app 与真实截屏；6 个测试通过；缺安卓/鸿蒙外壳、用户导入曲库与持久化（ADR-006）、真机签名包
 
   T-0305:
     state: done
