@@ -55,8 +55,8 @@ OMR_GSVM_FIXTURES=/tmp/gsvm JAVA_HOME=$(bash _ci/jdk-home.sh) \
 
 | 页 | 尺寸 | 总耗时（含两份模型 + 后处理） | 原图系统 | 音符候选 / 已定位 | 小节合计 | 符号分类 | 休止符 | 时值分布 | 谱号读数 |
 |---|---|---|---|---:|---:|---|---|---|---|
-| lagrima-p1.png | 1240×1754 | 121271 ms | 4 五线谱 + 4 TAB | 75 / 74 | 20 | UNKNOWN 24，NATURAL 4 | 0 | UNKNOWN 17，QUARTER 58 | 四个系统都是默认 TREBLE_8VB/0（**未认出谱号**） |
-| sor-op60-real.png | 1240×1754 | 131383 ms | 3 五线谱 + 3 TAB | 147 / 141 | 21 | F_CLEF 3，NATURAL 21，SHARP 1，FLAT 1，UNKNOWN 77 | QUARTER 2，EIGHTH 1 | UNKNOWN 71，QUARTER 53，WHOLE 23 | 三个系统都是 BASS/0（**把 G 谱号误判成 F 谱号**） |
+| lagrima-p1.png | 1240×1754 | 114156 ms | 4 五线谱 + 4 TAB | 75 / 74 | 20 | UNKNOWN 24，NATURAL 4 | 0 | UNKNOWN 17，QUARTER 58 | 四个系统都是默认 TREBLE_8VB/0（**未认出谱号**） |
+| sor-op60-real.png | 1240×1754 | 107587 ms | 3 五线谱 + 3 TAB | 147 / 141 | 21 | F_CLEF 3，NATURAL 21，SHARP 1，FLAT 1，UNKNOWN 77 | QUARTER 2，EIGHTH 1 | UNKNOWN 71，QUARTER 53，WHOLE 23 | 三个系统都是 BASS/0（**把 G 谱号误判成 F 谱号**） |
 
 测试断言只检查结构性不变量：已定位音符存在且小节号非负、节奏与音符逐条等长、MIDI 在 0..127、TAB 系统只被跳过并在 warnings 说明。没有准确率断言（20 页真值集属 T-0008，尚未建立）。
 
@@ -65,7 +65,7 @@ OMR_GSVM_FIXTURES=/tmp/gsvm JAVA_HOME=$(bash _ci/jdk-home.sh) \
 1. **谱号/调号识别不可用**：sor 三个 G 谱号被判 `F_CLEF`（与 oemer 端到端把谱号判成 F 的现象一致），lagrima 一个谱号都没认出来。根因可能是 `OmrSymbolClassifier` 对 clef 的几何筛选（面积比 >3.5、填充率 <0.45）或 `OmrGlyphClassifier` 的 40×70 mask 归一化与真实谱号风格不匹配；需要用真实符号样本标定，不能靠合成用例交付。
 2. **微小连通域被当成符头**：sor 的 147 个音符候选里有大量面积 1–3 像素的碎片（例如 area=1、2 的 blob 进入 notes），说明 seg 通道阈值/后处理过滤在真实模型概率图上偏松，导致 `UNKNOWN` 时值占比高（UNKNOWN 71/147）。
 3. **时值与拍号未闭环**：QUARTER/WHOLE/UNKNOWN 之外没有符梁层数；小节合计（21）与真实乐谱小节数尚未人工核对，`measureIndex` 存在 0..7 的跳号，说明小节线检测在真实页上也不稳。
-4. **性能**：单页 121–131 s（CPU，M4 Pro 12 核；两页该轮回归合计 253.9 s），符合 ADR-011「后台导入 1–2 分钟/页」的产品形态，但远未进 15 s 交互预算；CoreML/移动端未测。
+4. **性能**：单页 107–115 s（CPU，M4 Pro 12 核；两页该轮回归合计 223.7 s），符合 ADR-011「后台导入 1–2 分钟/页」的产品形态，但远未进 15 s 交互预算；CoreML/移动端未测。
 5. **符号与谱表几何**：曲谱符号（谱号）被真实系统错误地归到 `seg` 候选；需要先做 20 页样本上的分项统计再改算法。
 
 ## 5. 平台状态与三关
@@ -82,7 +82,7 @@ OMR_GSVM_FIXTURES=/tmp/gsvm JAVA_HOME=$(bash _ci/jdk-home.sh) \
 ## 6. 测试与验证
 
 - `core/omr` jvmTest：**133** 个用例（上一批 153；-20 个因 ADR-012 删除的 TAB 识别/交叉校验/页面视图测试）。
-- `tools/omr-onnx` test：**3** 个用例（2 个适配器单测 + 1 个整页 fixture；无环境变量时 fixture 直接 return，设置后两页约 4 分 14 秒跑完）。
+- `tools/omr-onnx` test：**3** 个用例（2 个适配器单测 + 1 个整页 fixture；无环境变量时 fixture 直接 return，设置后两页约 3 分 44 秒跑完）。
 - 全量测试（`./gradlew test` 与 `jvmTest` 结果合计）：**931 通过 / 0 失败**（上一批 948；-20 +3）。`checkCoreDependencies` 通过。G0 结果见本轮提交说明与 `docs/PROGRESS.md`。
 - 未修改 `contracts/`、`rules/`；未在 `commonMain` 增加第三方依赖。
 
