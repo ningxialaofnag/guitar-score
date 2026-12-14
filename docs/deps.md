@@ -24,19 +24,19 @@
 | music21 | 乐理分析、MusicXML 读写（Python，适合做校验工具） | BSD-3-Clause |
 | PDFium（经 pdfrx / pdfium_flutter） | PDF 渲染 | BSD-3-Clause |
 | librosa | 音频特征、起音、节拍（Python，做离线分析与标定工具） | ISC |
-| ONNX Runtime | 模型推理运行时（端上与服务端都能用） | MIT |
+| ONNX Runtime | 模型推理运行时（端上） | MIT |
 | TensorFlow Lite | 端上推理运行时 | Apache-2.0 |
 | whisper.cpp | 语音/音频转写，体积小可端上跑 | MIT |
 | PaddleOCR | 文字检测与识别（谱面文字、标题、作曲者） | Apache-2.0 |
 | Tesseract | OCR 备选 | Apache-2.0 |
-| FastAPI / uvicorn | 服务端胶水层 | MIT / BSD-3-Clause |
+| FastAPI / uvicorn | 服务端胶水层（**本项目不用**，无服务端） | MIT / BSD-3-Clause |
 
 ### 🟡 只隔离 —— 能用，但守住边界
 
 | 库 / 组件 | 用途 | 许可证 | 怎么用 |
 |---|---|---|---|
-| Audiveris | OMR（糊谱 → MusicXML） | AGPL-3.0 | **仅服务端独立进程**，禁止进 `client/`、`core/`，禁止随安装包分发 |
-| Verovio | MEI/MusicXML 排版（可当对照参考） | LGPL-3.0 | 动态链接，允许替换；或同样放服务端 |
+| Audiveris | OMR（糊谱 → MusicXML） | AGPL-3.0 | **本项目不可用**：Java 桌面程序进不了移动端，AGPL 上不了架，且无服务端可放 |
+| Verovio | MEI/MusicXML 排版（可当对照参考） | LGPL-3.0 | 动态链接、允许替换；移动端静态打包需评估 |
 | FluidSynth | SoundFont 音源合成 | LGPL-2.1 | 动态链接，允许替换 |
 | LilyPond | 排版引擎（学习对象） | GPL-3.0 | **只读不搬**：学它的对齐与断行算法，不复制代码 |
 | MuseScore | 排版与指法参考 | GPL-3.0 | 同上，只读不搬 |
@@ -47,7 +47,7 @@
 |---|---|---|---|
 | aubio | 基频、起音检测 | GPL-3.0 | librosa（ISC）/ 自写概率 YIN |
 | Essentia | 音频分析全家桶 | AGPL-3.0 | librosa + 自研 |
-| Ultralytics YOLO | 目标检测（谱面元素定位） | AGPL-3.0 | YOLOX / RT-DETR / PP-YOLOE（均 Apache-2.0，能力同级） |
+| Ultralytics YOLO | 目标检测（谱面元素定位） | AGPL-3.0 | **本项目不可用**（无服务端）；改用 YOLOX / RT-DETR / PP-YOLOE（均 Apache-2.0，能力同级） |
 | MuPDF | PDF 渲染 | AGPL-3.0 | PDFium（BSD-3-Clause） |
 | MuseScore 官方 SoundFont | 音源 | 单独授权，禁商用分发 | 自购授权 / 公有领域音源采样 |
 | 各类「仅研究」权重 | OMR、版面分析 | 非商业 | 找 Apache-2.0 / MIT 版本，或服务端自建 |
@@ -56,17 +56,18 @@
 
 模型的许可证与代码库无关，**必须单独记一行**。「免费下载」不等于「可以打包分发」或「可以商用」。
 
-### 先问三个问题，再决定放哪
+### 本项目没有服务端，所以只有一条路
 
-模型能不能用，不取决于我们选了什么协议，而取决于**它怎么被使用**：
+**本软件不设服务端、全离线运行。** 这一条把模型的选择空间压到只剩一种：
 
-| 用法 | 结论 | 为什么 |
-|---|---|---|
-| 权重文件打包进 App，端上推理 | 只有 **MIT / Apache-2.0 / BSD** 能用 | 权重随产品分发，视为衍生，要跟我们的许可相容 |
-| 权重只跑在我们自己的服务器，App 走 HTTP | **AGPL / GPL 也能用**（不改它的代码就不用开源任何东西；改了只开源那份改动） | 只「使用」，没有「分发」给用户 |
-| 仅研究 / 非商业权重 | **一律不用**，放哪都不行 | 商用即违约。免费软件也躲不掉——将来有公司主体、赞助、内购、应用商店分成，都算商业 |
+| 用法 | 本项目能否采用 |
+|---|---|
+| 权重打包进 App，端上推理 | ✅ **唯一可行**，且权重必须是 **MIT / Apache-2.0 / BSD** |
+| 权重跑在远端服务器，App 走 HTTP | ❌ 违反产品约束（不做服务端） |
+| 调用第三方云 API（OCR / OMR） | ❌ 同上：需要联网，且把用户谱面传出去 |
+| 仅研究 / 非商业权重 | ❌ 一律不用 |
 
-**所以「融不到一起」在绝大多数情况下不是死局，只是「得放服务端」。** 真正的死局只有一种：既有非商业条款、又不能服务端化（权重必须端上跑、又只能非商用）。本项目目前没有这种需求。
+**结论：AGPL / GPL 的权重和代码，在本项目里一律不可用。** 选择只有「宽松许可 + 端上跑」和「不用」。
 
 ### 按任务看，本项目的真实需求
 
@@ -96,8 +97,8 @@
 | PaddleOCR 检测/识别 | 谱面文字 | Apache-2.0 | 🟢 可端上 |
 | YOLOX / RT-DETR / PP-YOLOE | 元素定位 | Apache-2.0 | 🟢 可端上，需微调 |
 | Basic Pitch | 起音/音高 | Apache-2.0 | 🟢 可端上 |
-| Audiveris 内置分类器 | 符号识别 | AGPL-3.0 | 🟡 仅服务端 |
-| Ultralytics YOLO 系列 | 检测 | AGPL-3.0 | 🟡 仅服务端；端上改用 YOLOX 等 Apache 替代 |
+| Audiveris 内置分类器 | 符号识别 | AGPL-3.0 | 🔴 不可用（AGPL + Java 桌面 + 无服务端） |
+| Ultralytics YOLO 系列 | 检测 | AGPL-3.0 | 🔴 不可用；端上用 YOLOX 等 Apache 替代 |
 | Qwen 系列 | 辅助理解 | **逐版本不同**：部分 Apache-2.0，部分自有许可 | 🟡 用前查该版本 LICENSE |
 | Llama 系列 | — | 自定义社区许可（允许商用但有条件：月活阈值、署名、不得用于训练竞品） | 🟡 逐条核，非必要不引入 |
 | 各类扩散模型变体 | — | 多为非商业 | 🔴 不用 |

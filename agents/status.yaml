@@ -27,7 +27,7 @@ cards:
     state: doing
     at: "2026-12-14"
     commit: 9d8da91
-    note: 许可证已定 Apache-2.0 并补上边界条款——AGPL 代码只能作 services/ 下的独立进程，Audiveris 可服务端用但不可内置；识别通道三条，书面结论见 ADR-003 补充
+    note: 许可证定 Apache-2.0；产品明确不做服务端，故 AGPL/GPL 一律不可用。Audiveris 三处不成立（Java 桌面进不了移动端／AGPL 上不了架／无服务端），识别候选收敛为四条，见 ADR-004
   T-0004:
     state: doing
     at: "2026-12-14"
