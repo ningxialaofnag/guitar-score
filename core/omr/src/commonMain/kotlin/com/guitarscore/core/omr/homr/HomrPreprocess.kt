@@ -20,6 +20,25 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
+/**
+ * Interleaved 8-bit RGB page, used by the color stages of homr preprocessing
+ * (autocrop and BGR2GRAY). Pixel (x, y) starts at `(y * width + x) * 3` with
+ * R, G, B in that order (OpenCV's BGR is represented by reading the same array
+ * with the channels swapped, see [HomrGrayscale]).
+ */
+class HomrRgbImage(
+    val width: Int,
+    val height: Int,
+    val rgb: ByteArray,
+) {
+    init {
+        require(width >= 0 && height >= 0) { "尺寸不能为负：${width}x$height" }
+        require(rgb.size == width * height * 3) {
+            "RGB 像素数 ${rgb.size} 与尺寸 ${width}x$height 不符"
+        }
+    }
+}
+
 /** Target page dimensions after homr's fixed-width resize. */
 data class HomrImageSize(val width: Int, val height: Int)
 
@@ -42,6 +61,34 @@ object HomrResize {
         val target = targetSize(image.width, image.height)
         if (target.width == image.width && target.height == image.height) return image
         return resizeBicubic(image, target.width, target.height)
+    }
+
+    /** RGB variant of [resizeToTargetWidth]; Pillow resizes each channel independently. */
+    fun resizeToTargetWidth(image: HomrRgbImage): HomrRgbImage {
+        val target = targetSize(image.width, image.height)
+        if (target.width == image.width && target.height == image.height) return image
+        return resizeBicubic(image, target.width, target.height)
+    }
+
+    /** RGB variant of [resizeBicubic] (Pillow mode RGB). */
+    fun resizeBicubic(image: HomrRgbImage, outWidth: Int, outHeight: Int): HomrRgbImage {
+        val r = resizeBicubic(channel(image, 0), outWidth, outHeight)
+        val g = resizeBicubic(channel(image, 1), outWidth, outHeight)
+        val b = resizeBicubic(channel(image, 2), outWidth, outHeight)
+        val out = ByteArray(outWidth * outHeight * 3)
+        for (i in 0 until outWidth * outHeight) {
+            out[i * 3] = r.pixels[i]
+            out[i * 3 + 1] = g.pixels[i]
+            out[i * 3 + 2] = b.pixels[i]
+        }
+        return HomrRgbImage(outWidth, outHeight, out)
+    }
+
+    private fun channel(image: HomrRgbImage, channel: Int): GrayImage {
+        val n = image.width * image.height
+        val out = ByteArray(n)
+        for (i in 0 until n) out[i] = image.rgb[i * 3 + channel]
+        return GrayImage(image.width, image.height, out)
     }
 
     /**
@@ -178,6 +225,25 @@ object HomrResize {
 }
 
 /**
+ * OpenCV `cvtColor(BGR2GRAY, 8U)` integer conversion used by homr:
+ * `(9798*R + 19235*G + 3735*B + 16384) >> 15`. The RGB input is converted
+ * with the channel roles matching an OpenCV BGR image.
+ */
+object HomrGrayscale {
+    fun fromRgb(image: HomrRgbImage): GrayImage {
+        val n = image.width * image.height
+        val out = ByteArray(n)
+        for (i in 0 until n) {
+            val r = image.rgb[i * 3].toInt() and 0xFF
+            val g = image.rgb[i * 3 + 1].toInt() and 0xFF
+            val b = image.rgb[i * 3 + 2].toInt() and 0xFF
+            out[i] = ((9798 * r + 19235 * g + 3735 * b + 16384) shr 15).toByte()
+        }
+        return GrayImage(image.width, image.height, out)
+    }
+}
+
+/**
  * homr `color_adjust.py`: grayscale conversion followed by OpenCV CLAHE
  * (`clipLimit = 1.0`, `tileGridSize = (8, 8)`).
  *
@@ -204,8 +270,12 @@ object HomrClahe {
         require(width >= 2 && height >= 2) { "CLAHE needs at least a 2x2 image: ${width}x$height" }
         val histSize = 256
 
-        val right = if (width % tilesX == 0) 0 else tilesX - (width % tilesX)
-        val bottom = if (height % tilesY == 0) 0 else tilesY - (height % tilesY)
+        // OpenCV 5.1 (the pinned homr dependency) pads unconditionally with
+        // `tilesX - width % tilesX` and `tilesY - height % tilesY`; when the size
+        // is already divisible this adds a full extra tile count of pixels (8).
+        // That makes the tile width 241 instead of 240 for a 1920-wide page.
+        val right = tilesX - (width % tilesX)
+        val bottom = tilesY - (height % tilesY)
         val extWidth = width + right
         val extHeight = height + bottom
         val tileWidth = extWidth / tilesX
@@ -213,18 +283,14 @@ object HomrClahe {
         val tileArea = tileWidth * tileHeight
         val lutScale = (histSize - 1).toFloat() / tileArea.toFloat()
 
-        val extended = if (right == 0 && bottom == 0) {
-            image
-        } else {
-            val pixels = ByteArray(extWidth * extHeight)
-            for (y in 0 until extHeight) {
-                val sy = reflect101(y, height)
-                for (x in 0 until extWidth) {
-                    pixels[y * extWidth + x] = image.pixels[sy * width + reflect101(x, width)]
-                }
+        val pixels = ByteArray(extWidth * extHeight)
+        for (y in 0 until extHeight) {
+            val sy = reflect101(y, height)
+            for (x in 0 until extWidth) {
+                pixels[y * extWidth + x] = image.pixels[sy * width + reflect101(x, width)]
             }
-            GrayImage(extWidth, extHeight, pixels)
         }
+        val extended = GrayImage(extWidth, extHeight, pixels)
 
         val clip = if (clipLimit > 0.0) {
             max(1, (clipLimit * tileArea / histSize.toDouble()).toInt())

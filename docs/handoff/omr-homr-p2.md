@@ -32,7 +32,7 @@
 |---|---|---|---|
 | M1 | `transformer/vocabulary.py` 词表 | `HomrVocabulary.kt` | **已完成**：六张词表（285/7/5/96/17/72 项）逐项与 Python `Vocabulary()` 一致，`HomrVocabularyParityTest` 通过（482 项 fixture） |
 | M1b | 通用张量/会话接口 | `homr/HomrOnnx.kt` | **已完成**：f32/f16/i64、具名多输入多输出/Cache；JVM 适配器 `tools/omr-corpus/HomrOnnxRuntime.kt` 已用 segnet 真实模型前向通过（`HomrOnnxRuntimeTest`） |
-| M2 | `autocrop.py`、`resize.py`、`color_adjust.py`、`segmentation/inference_segnet.py` | `homr/HomrPreprocess.kt`、`HomrSegnet.kt` | **部分完成**：resize/CLAHE/segnet 已移植并对照通过；autocrop 待移植。详见 §5 |
+| M2 | `autocrop.py`、`resize.py`、`color_adjust.py`、`segmentation/inference_segnet.py` | `homr/HomrAutocrop.kt`、`HomrPreprocess.kt`、`HomrSegnet.kt` | **已完成**：三段预处理 + 真实页整链对照通过。详见 §5 |
 | M3 | `staff_detection.py`、`staff_dewarping.py`、`staff_regions.py`、`staff_relations.py`、`bounding_boxes.py`、`note_detection.py` | `homr/HomrStaff*.kt` | staff 数量/中心/系统分组/谱表图像逐页对照 |
 | M4 | `transformer/staff2score.py`、`encoder_inference.py`、`decoder_inference.py` | `homr/HomrTransformer.kt` | 同一 staff 图像：encoder context、每步 6 个 token + 坐标一致（先 argmax token，再浮点误差表） |
 | M5 | 序列清理、`music_xml` 生成/后处理（或映射到内部 Score） | `homr/HomrScoreAssembler.kt` | 与 homr MusicXML/内部 Score 对照；谱号八度、省写临时记号、吉他 8vb 规则 |
@@ -63,24 +63,33 @@
   `tools/omr-corpus/.../HomrOnnxRuntime.kt`（JVM ORT 适配器）与 segnet 前向 smoke test。
 - 已落地 M5a：`homr/HomrSymbols.kt`（`HomrRational`、`HomrSymbolDuration`、`HomrEncodedSymbol`、
   kern 时值解析、articulation/slur 拆分）与 `HomrSymbolsTest`；`:core:omr:jvmTest` 全绿。
-- **M2 已落地 resize / CLAHE / segnet 三段（autocrop 仍缺）**：
-  - `homr/HomrPreprocess.kt`：`HomrResize` 按 homr `resize.py` 固定宽 1920（Python 银行家舍入），
-    双三次缩放按 Pillow 13.0.0 `ImagingResampleInner` 移植（22 位定点系数、先横后竖的判定、
-    8 位中间结果）；`HomrClahe` 按 OpenCV 4.x `createCLAHE(1.0, 8x8)` 移植（reflect-101 补齐、
-    裁剪/再分配、LUT 与 float32 双线性插值）。
+- **M2 已完成（autocrop / resize / CLAHE / segnet，2026-12-15）**：
+  - `homr/HomrAutocrop.kt`：按 `autocrop.py` 移植（OpenCV 8U BGR2GRAY 定点系数 9798/19235/3735、
+    B 通道主色阈值、7x7 close + 9x9 erode、最大 8 连通域、纸张色度判定、7x7 blur + 5x5 dilate
+    去除纸外桌面、凸包填充）。最大轮廓用最大 8 连通域近似（30 个真实页抽样 bbox 与 OpenCV
+    `findContours` 最大轮廓全部一致；差分的合成测试里也逐字节一致）。
+  - `homr/HomrPreprocess.kt`：`HomrResize`（RGB/灰度都按 Pillow 13.0.0 BICUBIC、22 位定点、
+    先横后竖判定）；`HomrGrayscale`；`HomrClahe`（OpenCV 5.1.0 CLAHE）。**OpenCV 5.1 的 CLAHE
+    即使宽高能被 8 整除也会补 `8 - w%8` / `8 - h%8` 像素（1920 宽时 tile 宽是 241 不是 240）**，
+    已按实测行为实现。
   - `homr/HomrSegnet.kt`：320 窗/step 320、NCHW float32、tile 边缘白底 255、
     `extract_patch` 的左上对齐、按 tile argmax、重叠处平均后按整数截断（复现
     `merge_patches` cast 到 int64）、5 个掩码。
-  - 对照（2026-12-15，合成无版权图像 fixture）：
-    - resize 上采样 47x31→64x42 与下采样 97x61→64x42：与 Pillow 输出**逐字节一致**
-      （`HomrPreprocessParityTest`）。
-    - CLAHE 196x137：19/26852 像素与 OpenCV 输出差 1、最大差 1（JVM 与 OpenCV 编译器在
-      exact .5 处的浮点差异）；测试门限为差异像素 ≤0.1% 且 maxDiff≤1。
+  - 对照（2026-12-15，fixture 均为合成无版权图像）：
+    - autocrop：整页原样返回、桌面上的轴对齐纸张（含桌面/纸张边）、旋转 7° 纸+阴影三组，
+      与 homr 1.0.0 输出**偏移、尺寸、RGB 字节全部一致**（`HomrAutocropParityTest`）。
+    - resize：灰度与 RGB 的上/下采样各两组，与 Pillow 输出**逐字节一致**；`BGR2GRAY` 与
+      OpenCV 输出逐字节一致（`HomrPreprocessParityTest`）。
+    - CLAHE：196x137 合成页与 OpenCV 输出差 19/26852 像素、最大差 1（JVM 与 OpenCV 编译器在
+      exact .5 处的舍入差）；测试门限为差异像素 ≤0.1% 且 maxDiff≤1。
     - segnet 480x360（2x2 瓦片、有重叠）：与 homr 1.0.0 CPU 参考的 5 个掩码**逐位一致**
-      （`HomrSegnetParityTest`，需本机模型；fixture 见 `tools/omr-corpus/src/test/resources/homr/`）。
-  - 未完成：`autocrop.py`（彩色图 + morphology + findContours/凸包/去背景）尚未移植；
-    全页串联预处理（autocrop→resize→CLAHE→segnet）的固定页对照也待补。
-- 下一步：M2 收口（autocrop、全页对照）→ M3 staff detection/relations/note detection。
+      （`HomrSegnetParityTest`，需本机模型）。
+    - 真实页整链（`HOMR_PIPELINE_REF` 可选测试 `HomrPipelineParityTest`，样本 doc01 p0033，
+      2173x3071 扫描页）：autocrop 返回 `(0,0)` 原页；resize 后 1920x2713 RGB **逐字节一致**；
+      BGR2GRAY+CLAHE 差 **3/5,208,960 像素、最大差 1**；segnet 掩码**逐位一致**。
+  - 测试 fixture：`core/omr/src/jvmTest/resources/homr/preprocess/`、
+    `tools/omr-corpus/src/test/resources/homr/`；真实页对照数据只放 `/tmp`，不进仓库。
+- 下一步：M3 staff detection/去透视/关系/符头检测。
 - 平台绑定（Android/iOS ONNX Runtime）尚未开始；P2 的完成时间受此影响，App 内识别入口仍待 P3。
 
 ## 6. 风险与注意

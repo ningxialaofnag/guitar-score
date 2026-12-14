@@ -70,6 +70,26 @@ class HomrPreprocessParityTest {
     }
 
     @Test
+    fun grayscaleMatchesOpenCv() {
+        for (name in listOf("rgbup", "rgbdown")) {
+            val input = HomrRgbImage(if (name == "rgbup") 47 else 97, if (name == "rgbup") 31 else 61, resource("${name}_in.rgb"))
+            val expected = resource("${name}_gray.gray")
+            val actual = HomrGrayscale.fromRgb(input)
+            assertEquals(0, compare(actual.pixels, expected), "$name: " + describeDiff(actual.pixels, expected))
+        }
+    }
+
+    @Test
+    fun rgbBicubicMatchesPillow() {
+        for ((name, w, h) in listOf(Triple("rgbup", 47, 31), Triple("rgbdown", 97, 61))) {
+            val input = HomrRgbImage(w, h, resource("${name}_in.rgb"))
+            val expected = resource("${name}_out.rgb")
+            val actual = HomrResize.resizeBicubic(input, 64, 42)
+            assertEquals(0, compare(actual.rgb, expected), "$name: " + describeDiff(actual.rgb, expected))
+        }
+    }
+
+    @Test
     fun claheMatchesOpenCv() {
         val input = gray("clahe_in.gray", 196, 137)
         val expected = resource("clahe_out.gray")
