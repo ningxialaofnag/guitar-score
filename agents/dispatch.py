@@ -115,7 +115,7 @@ def main():
     wt = os.path.join(WT_HOME, cid)
     br = branch_for(card)
 
-    op = ("worktree add -b " + br + " " + wt + " " + args.base).split()
+    op = ["git", "worktree", "add", "-b", br, wt, args.base]
     if not args.prompt:
         os.makedirs(WT_HOME, exist_ok=True)
         if os.path.isdir(wt):
