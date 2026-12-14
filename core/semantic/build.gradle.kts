@@ -25,6 +25,11 @@ kotlin {
             api(project(":contracts"))
             api(project(":core:model"))
         }
+        // 展开/校验的用例全部在 commonTest 手工构造最小谱面（MusicXML 导入还没做），
+        // jvmTest 只补一条“死循环不会挂死线程”的 JVM 专属断言。
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
     }
 }
 

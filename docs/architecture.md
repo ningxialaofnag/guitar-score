@@ -129,7 +129,7 @@
 | 方向 | 候选 | 状态 |
 |---|---|---|
 | 乐谱识别 | **oemer（MIT）：两个 UNet 分割模型 + 三分类 SVM，模型为 ONNX**，三端原生 onnxruntime 推理 | 已定（ADR-004）。待验证：iPad 真机单页耗时与拍照谱准确率（T-0008） |
-| 乐谱渲染 | VexFlow / OpenSheetMusicDisplay / 自研六线谱布局层 / 商业组件 | 待验证：十项 spike（T-0005） |
+| 乐谱渲染 | **Compose Multiplatform（Skia）自绘**：布局引擎 + SMuFL(Bravura) 符号 | 已定（ADR-002）。实测整页 7.04 ms / 滚动 59.7 fps / 重排 8.15 ms，比 WebView+VexFlow 快 2.2–3.2 倍 |
 | 音频分析 | 概率 YIN（端上）/ CREPE（云端）/ Basic Pitch（起音与转录） | 路线已定，待实测延迟（T-0007） |
 | 指法算法 | 候选枚举、动态规划、束搜索、和弦与横按模板 | 古典吉他声部/保留音/右手/换把/伸展规则**自研**，不照搬流行吉他权重 |
 | 实现语言 | **Kotlin Multiplatform（KMP）**：`core/` 一套 Kotlin 编到 JVM / Native / ohosArm64 | 已定（ADR-009）。UI 用 Compose Multiplatform，Android / iPad 共享，鸿蒙走 CMP 官方 ohos 分支 |
