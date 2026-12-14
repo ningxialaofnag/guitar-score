@@ -5,6 +5,7 @@
 #   bash _ci/g0.sh                 按当前 git 改动检查
 #   ROLE=A1 bash _ci/g0.sh         指定角色做边界检查（CI 里由 PR 作者角色注入）
 #   bash _ci/g0.sh --seal          契约快照盖章（A0 改了契约、带 RFC 时用）
+#   CI=1 G0_RANGE=HEAD~1..HEAD bash _ci/g0.sh   交给 _ci/ci.sh 时的形态（无颜色、按提交查）
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 2
@@ -14,9 +15,17 @@ BASE=${BASE:-main}
 RFC=${RFC:-}
 FAIL=0
 
-ok()   { printf '  \033[32m✓\033[0m %s\n' "$1"; }
-bad()  { printf '  \033[31m✗\033[0m %s\n' "$1"; FAIL=1; }
-skip() { printf '  \033[33m·\033[0m %s\n' "$1"; }
+# 输出两种形态：默认带 ANSI 颜色给人看；CI=1 时纯文本（日志/报告里不要颜色码）。
+# 颜色只影响观感，不影响判定——两条路径打的是同一批 ✓/✗/· 行，_ci/ci.sh 按它们收口。
+if [ "${CI:-0}" = "1" ]; then
+  ok()   { printf '  ✓ %s\n' "$1"; }
+  bad()  { printf '  ✗ %s\n' "$1"; FAIL=1; }
+  skip() { printf '  · %s\n' "$1"; }
+else
+  ok()   { printf '  \033[32m✓\033[0m %s\n' "$1"; }
+  bad()  { printf '  \033[31m✗\033[0m %s\n' "$1"; FAIL=1; }
+  skip() { printf '  \033[33m·\033[0m %s\n' "$1"; }
+fi
 
 echo "G0 提交门　角色=${ROLE:-未指定}　基线=${BASE}"
 
@@ -74,7 +83,15 @@ fi
 
 # ── 3. 边界：写权 + 依赖方向 + 平台依赖 ────────────────────────
 if [ -n "$ROLE" ]; then
-  BA=(--role "$ROLE" --base "$BASE" --staged)
+  # 三种取范围的方式：显式提交区间（CI 指定）> 基线分支（CI 默认）> 暂存区（本地提交前）。
+  # 交给 _ci/ci.sh 时用 G0_RANGE/CI，因为 CI 里检查的是一个已提交的区间而不是暂存区。
+  if [ -n "${G0_RANGE:-}" ]; then
+    BA=(--role "$ROLE" --range "$G0_RANGE")
+  elif [ "${CI:-0}" = "1" ]; then
+    BA=(--role "$ROLE" --base "$BASE")
+  else
+    BA=(--role "$ROLE" --base "$BASE" --staged)
+  fi
   [ -n "$RFC" ] && BA+=(--rfc "$RFC")
   if $PY _ci/check_boundary.py "${BA[@]}"; then
     ok "写权边界（${ROLE}）"
@@ -176,5 +193,9 @@ fi
 ok "无写权目录核对（并入第 3 条）"
 
 echo
-if [ $FAIL -eq 0 ]; then echo -e "\033[32mG0 通过\033[0m"; else echo -e "\033[31mG0 未过\033[0m"; fi
+if [ "${CI:-0}" = "1" ]; then
+  if [ $FAIL -eq 0 ]; then echo "G0 通过"; else echo "G0 未过"; fi
+else
+  if [ $FAIL -eq 0 ]; then echo -e "\033[32mG0 通过\033[0m"; else echo -e "\033[31mG0 未过\033[0m"; fi
+fi
 exit $FAIL

@@ -1,0 +1,78 @@
+# CI 流水线定义（T-0004）
+#
+# 本仓库的主远端是 Gitee（gitee.com/pcmsc/guitar-score），这份文件是**可移植的流水线定义**，
+# 不是已经在跑的远端流水线。为什么这么放、Gitee 侧怎么接，见 docs/handoff/ci.md §4 与
+# docs/adr/ADR-008-ci-pipeline.md。
+#
+# 关键原则：本文件不含任何门禁逻辑。门禁只有一处实现——_ci/g0.sh（G0 八条），
+# 由 _ci/ci.sh 包成「一次运行 = 一个退出码 + 一份机读报告」。换 CI 服务商只需改这里。
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支只留最新一次：CI 的价值是「当前这棵树的结论」，排队跑旧提交没意义。
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # 首发平台是 iPad，CI 必须跑在 macOS 上才能编 iosArm64（Ubuntu 上只能做 JVM）。
+  # 这也是本仓库不能直接用 Gitee Go 免费 Linux 机跑全量门禁的原因。
+  gate:
+    name: 提交门（jvm + iosArm64）
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # check_boundary.py 要跟 main 比对写权边界，浅克隆拿不到基线。
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      # 角色决定写权边界；CI 里由仓库变量注入，默认 A8（集成与发布）。
+      - name: 跑 CI 单入口
+        env:
+          ROLE: ${{ vars.CI_ROLE || 'A8' }}
+        run: |
+          bash _ci/ci.sh --full --strict --role "$ROLE" --base main
+
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-report
+          path: build/ci/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # 鸿蒙目标：ohosArm64 不在上游 Kotlin 里，要用 CPF-KMP-CMP 的 Kotlin 工具链 + OHOS SDK，
+  # 且社区验证组合是 Gradle 8.14.1，与本仓库 9.7.0 的组合未验证（docs/handoff/kmp-scaffold.md §5）。
+  # 因此这一 lane **默认不跑**，由 T-0601 提供自托管机器后把仓库变量 OHOS_RUNNER 设为 true。
+  # 在那之前它只是「已写好、未启用」的定义，不假装通过。
+  ohos:
+    name: 鸿蒙目标（自托管，未启用）
+    if: ${{ vars.OHOS_RUNNER == 'true' }}
+    runs-on: [self-hosted, ohos]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: 编 ohosArm64 klib
+        run: |
+          export JAVA_HOME="$JAVA_HOME"
+          ./gradlew --console=plain -Pohos.enabled=true :core:model:compileKotlinOhosArm64
