@@ -1,0 +1,356 @@
+package com.guitarscore.core.omr
+
+import com.guitarscore.contract.ImageFormat
+import com.guitarscore.contract.RasterPage
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class LayoutDetectorTest {
+
+    // ── 测试用绘图工具 ──────────────────────────────────────────────────────
+
+    private fun whitePage(width: Int, height: Int): GrayImage =
+        GrayImage(width, height, ByteArray(width * height) { WHITE })
+
+    private fun fillRect(image: GrayImage, left: Int, top: Int, right: Int, bottom: Int, value: Byte) {
+        for (y in top until bottom) {
+            for (x in left until right) image.pixels[y * image.width + x] = value
+        }
+    }
+
+    /** 画一组水平线（每组 lines 条，顶部在 topRowY，组内线距 pitch，线厚 thickness，横向从 left 到 right）。 */
+    private fun drawStaff(
+        image: GrayImage,
+        topRowY: Int,
+        lines: Int,
+        pitch: Int,
+        thickness: Int = 2,
+        left: Int = 24,
+        right: Int = image.width - 24,
+    ) {
+        for (i in 0 until lines) {
+            val y0 = topRowY + i * pitch
+            fillRect(image, left, y0, right, y0 + thickness, BLACK)
+        }
+    }
+
+    // ── 正常版面 ────────────────────────────────────────────────────────────
+
+    @Test
+    fun notationAndTabAreSeparatedAndClassified() {
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 60, lines = 5, pitch = 10) // 五线谱，线距 10
+        drawStaff(page, topRowY = 160, lines = 6, pitch = 13) // 六线 TAB，线距 13
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(640, layout.pageWidth)
+        assertEquals(480, layout.pageHeight)
+        assertEquals(
+            listOf(StaffKind.NOTATION, StaffKind.TAB),
+            layout.systems.map { it.kind },
+            "上五线谱、下 TAB 应各归一类（警告：${layout.warnings}）",
+        )
+        assertEquals(listOf(5, 6), layout.systems.map { it.lineCount })
+        assertEquals(1, layout.notationSystems().size)
+        assertEquals(1, layout.tabSystems().size)
+        assertTrue(layout.unknownSystems().isEmpty())
+        assertTrue(layout.warnings.isEmpty(), "正常页不应有降级警告：${layout.warnings}")
+        // 五线谱线距 10，TAB 线距 13
+        assertEquals(10.0, layout.systems[0].linePitchPx, 1e-9)
+        assertEquals(13.0, layout.systems[1].linePitchPx, 1e-9)
+        // 系统性编号按从上到下连续
+        assertEquals(listOf(0, 1), layout.systems.map { it.index })
+    }
+
+    @Test
+    fun fourNotationTabsLikeSyntheticSample() {
+        // 合成样例页：4 组「五线谱 + TAB」，五线谱线距 11、TAB 线距 13，组间留白。
+        val page = whitePage(1240, 1754)
+        var y = 240
+        repeat(4) {
+            drawStaff(page, topRowY = y, lines = 5, pitch = 11)
+            drawStaff(page, topRowY = y + 118, lines = 6, pitch = 13)
+            y += 300
+        }
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(8, layout.systems.size)
+        assertEquals(4, layout.notationSystems().size)
+        assertEquals(4, layout.tabSystems().size)
+        // 严格交替：五线谱、TAB、五线谱、TAB……
+        assertEquals(
+            List(8) { if (it % 2 == 0) StaffKind.NOTATION else StaffKind.TAB },
+            layout.systems.map { it.kind },
+        )
+        assertBandsPartitioned(layout, page)
+    }
+
+    @Test
+    fun pianoGrandStaffIsTwoNotationSystems() {
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 60, lines = 5, pitch = 10)
+        drawStaff(page, topRowY = 160, lines = 5, pitch = 10)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(2, layout.systems.size)
+        assertTrue(layout.systems.all { it.kind == StaffKind.NOTATION })
+        assertTrue(layout.tabSystems().isEmpty())
+        assertBandsPartitioned(layout, page)
+    }
+
+    @Test
+    fun tabOnlySystem() {
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 60, lines = 6, pitch = 13)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(1, layout.systems.size)
+        assertEquals(StaffKind.TAB, layout.systems.single().kind)
+        assertEquals(6, layout.systems.single().lineCount)
+    }
+
+    @Test
+    fun fourLineGroupIsUnknownAndNotSentToNotationEngine() {
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 60, lines = 4, pitch = 10)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(1, layout.systems.size)
+        assertEquals(StaffKind.UNKNOWN, layout.systems.single().kind)
+        assertTrue(layout.notationSystems().isEmpty(), "线数不是 5 的组不能送五线谱引擎")
+        assertTrue(layout.warnings.any { it.startsWith("unknown_systems:") }, "警告：${layout.warnings}")
+    }
+
+    @Test
+    fun brokenStaffLinesStillDetected() {
+        // 模拟符头 / TAB 品位数字把谱线盖断：每条线被切出若干 8px 的亮断口（≤ 断口容忍 10px）。
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 60, lines = 5, pitch = 10)
+        for (gapStart in listOf(100, 200, 300, 400, 500)) {
+            fillRect(page, gapStart, 58, gapStart + 8, 110, WHITE)
+        }
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(1, layout.systems.size)
+        assertEquals(StaffKind.NOTATION, layout.systems.single().kind)
+        assertEquals(5, layout.systems.single().lineCount)
+    }
+
+    @Test
+    fun bandsDoNotOverlapAndStayInsidePage() {
+        // 上下系统挨得很近，外扩后本会重叠；中线裁开后必须不重叠且都在页内。
+        val page = whitePage(640, 400)
+        drawStaff(page, topRowY = 40, lines = 5, pitch = 10, thickness = 1)
+        drawStaff(page, topRowY = 100, lines = 6, pitch = 13, thickness = 1)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(2, layout.systems.size)
+        assertBandsPartitioned(layout, page)
+        val first = layout.systems[0]
+        val second = layout.systems[1]
+        assertTrue(first.band.bottom <= second.band.top, "内容带重叠：${first.band} vs ${second.band}")
+        // 带必须包含自己的谱线
+        assertTrue(first.band.top <= first.topLineY && first.band.bottom > first.bottomLineY)
+        assertTrue(second.band.top <= second.topLineY && second.band.bottom > second.bottomLineY)
+    }
+
+    @Test
+    fun bandCropContainsOnlyItsSystem() {
+        val page = whitePage(1240, 1754)
+        var y = 240
+        repeat(4) {
+            drawStaff(page, topRowY = y, lines = 5, pitch = 11)
+            drawStaff(page, topRowY = y + 118, lines = 6, pitch = 13)
+            y += 300
+        }
+        val layout = detectPageLayout(page)
+
+        val firstNotation = layout.notationSystems().first()
+        val crop = page.crop(firstNotation.band)
+        assertEquals(firstNotation.band.width, crop.width)
+        assertEquals(firstNotation.band.height, crop.height)
+        // 裁出来的系统只有 5 条线，不会带上 TAB 的线
+        val reDetected = detectPageLayout(crop)
+        assertEquals(1, reDetected.systems.size, "裁剪块应只含一个系统：${reDetected.systems.map { it.lineCount }}")
+        assertEquals(5, reDetected.systems.single().lineCount)
+
+        val firstTab = layout.tabSystems().first()
+        val tabCrop = page.crop(firstTab.band)
+        val tabReDetected = detectPageLayout(tabCrop)
+        assertEquals(1, tabReDetected.systems.size)
+        assertEquals(6, tabReDetected.systems.single().lineCount)
+    }
+
+    // ── 边界输入：不崩、不误检 ──────────────────────────────────────────────
+
+    @Test
+    fun blankPageReturnsNoSystemsWithWarning() {
+        val layout = detectPageLayout(whitePage(320, 240))
+
+        assertTrue(layout.systems.isEmpty())
+        assertEquals(listOf("no_staff_lines"), layout.warnings)
+        assertTrue(layout.notationSystems().isEmpty() && layout.tabSystems().isEmpty())
+    }
+
+    @Test
+    fun blackPageDoesNotCrashAndReturnsNoSystems() {
+        val page = GrayImage(320, 240, ByteArray(320 * 240) { BLACK })
+
+        val layout = detectPageLayout(page)
+
+        assertTrue(layout.systems.isEmpty())
+        assertEquals(listOf("no_staff_lines"), layout.warnings)
+    }
+
+    @Test
+    fun emptyAndTinyPagesReturnTooSmall() {
+        val empty = detectPageLayout(GrayImage.empty())
+        assertEquals(0, empty.pageWidth)
+        assertTrue(empty.systems.isEmpty())
+        assertEquals(listOf("image_too_small"), empty.warnings)
+
+        val tiny = detectPageLayout(whitePage(8, 8))
+        assertTrue(tiny.systems.isEmpty())
+        assertEquals(listOf("image_too_small"), tiny.warnings)
+    }
+
+    @Test
+    fun thickHorizontalBandIsRejected() {
+        // 整条 31px 粗黑带：像黑边/扫描阴影，不是谱线，必须被厚度上限挡掉。
+        val page = whitePage(320, 240)
+        fillRect(page, 20, 100, 300, 131, BLACK)
+
+        val layout = detectPageLayout(page)
+
+        assertTrue(layout.systems.isEmpty())
+        assertEquals(listOf("no_staff_lines"), layout.warnings)
+    }
+
+    @Test
+    fun singleLineIsNotASystem() {
+        val page = whitePage(320, 240)
+        drawStaff(page, topRowY = 100, lines = 1, pitch = 10)
+
+        val layout = detectPageLayout(page)
+
+        assertTrue(layout.systems.isEmpty())
+        assertTrue(layout.warnings.contains("no_staff_systems"), "警告：${layout.warnings}")
+    }
+
+    @Test
+    fun deterministicNoiseDoesNotCreateSystems() {
+        // 确定性伪随机噪点（无任何长水平结构），不应被当成谱线/系统。
+        val width = 320
+        val height = 240
+        val pixels = ByteArray(width * height)
+        var seed = 0x12345678L
+        for (i in pixels.indices) {
+            seed = (seed * 1103515245L + 12345L) and 0x7FFFFFFFL
+            pixels[i] = (seed shr 16).toByte()
+        }
+
+        val layout = detectPageLayout(GrayImage(width, height, pixels))
+
+        assertTrue(layout.systems.isEmpty(), "噪点页误检出系统：${layout.systems.map { it.lineCount }}")
+        assertTrue(layout.notationSystems().isEmpty() && layout.tabSystems().isEmpty())
+    }
+
+    @Test
+    fun detectionIsDeterministic() {
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 60, lines = 5, pitch = 10)
+        drawStaff(page, topRowY = 160, lines = 6, pitch = 13)
+
+        val first = detectPageLayout(page)
+        val second = detectPageLayout(page)
+
+        assertEquals(first, second)
+    }
+
+    // ── 契约对接与 GrayImage ────────────────────────────────────────────────
+
+    @Test
+    fun gray8RasterPageConvertsAndDetects() {
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 60, lines = 5, pitch = 10)
+        drawStaff(page, topRowY = 160, lines = 6, pitch = 13)
+
+        val raster = RasterPage(
+            page_id = "p1",
+            width_px = 640,
+            height_px = 480,
+            dpi = 150,
+            format = ImageFormat.GRAY8,
+            bytes = page.pixels,
+        )
+
+        val layout = detectPageLayout(GrayImage.fromRasterPage(raster))
+
+        assertEquals(listOf(StaffKind.NOTATION, StaffKind.TAB), layout.systems.map { it.kind })
+    }
+
+    @Test
+    fun nonGray8RasterPageIsRejectedWithClearMessage() {
+        val raster = RasterPage(
+            page_id = "p1",
+            width_px = 2,
+            height_px = 2,
+            dpi = 150,
+            format = ImageFormat.PNG,
+            bytes = byteArrayOf(1, 2, 3),
+        )
+
+        val error = assertFailsWith<IllegalArgumentException> { GrayImage.fromRasterPage(raster) }
+        assertTrue(error.message!!.contains("GRAY8"))
+    }
+
+    @Test
+    fun grayImageValidatesSizeAndCropBounds() {
+        assertFailsWith<IllegalArgumentException> { GrayImage(2, 2, ByteArray(3)) }
+        assertFailsWith<IllegalArgumentException> { GrayImage(-1, 2, ByteArray(0)) }
+
+        val image = GrayImage(4, 3, ByteArray(12) { i -> (i * 10).toByte() })
+        val crop = image.crop(PixelRect(1, 1, 3, 3))
+        assertEquals(2, crop.width)
+        assertEquals(2, crop.height)
+        assertEquals(listOf(50, 60, 90, 100), listOf(0, 1, 2, 3).map { crop.luminance(it % 2, it / 2) })
+        assertFailsWith<IllegalArgumentException> { image.crop(PixelRect(0, 0, 5, 3)) }
+        assertFailsWith<IllegalArgumentException> { image.crop(PixelRect(2, 2, 2, 3)) }
+        assertFailsWith<IllegalArgumentException> { image.luminance(4, 0) }
+        assertTrue(PixelRect(0, 0, 0, 0).isEmpty)
+    }
+
+    // ── 断言辅助 ────────────────────────────────────────────────────────────
+
+    private fun assertBandsPartitioned(layout: PageLayout, page: GrayImage) {
+        assertTrue(layout.systems.isNotEmpty())
+        for (system in layout.systems) {
+            val band = system.band
+            assertFalse(band.isEmpty, "系统 ${system.index} 的内容带为空")
+            assertTrue(band.left >= 0 && band.right <= page.width, "带横向越界：$band")
+            assertTrue(band.top >= 0 && band.bottom <= page.height, "带纵向越界：$band")
+            assertTrue(band.top <= system.topLineY, "带上沿低于首条线：$band / ${system.topLineY}")
+            assertTrue(band.bottom > system.bottomLineY, "带下沿高于末条线：$band / ${system.bottomLineY}")
+        }
+        for (i in 0 until layout.systems.size - 1) {
+            val prev = layout.systems[i].band
+            val next = layout.systems[i + 1].band
+            assertTrue(prev.bottom <= next.top, "系统 $i 与 ${i + 1} 的带重叠：$prev vs $next")
+        }
+    }
+
+    private companion object {
+        val WHITE: Byte = 255.toByte()
+        val BLACK: Byte = 0.toByte()
+    }
+}

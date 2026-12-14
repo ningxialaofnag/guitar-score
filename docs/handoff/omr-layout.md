@@ -1,0 +1,133 @@
+# 识别通道首批：版面切分（T-0507）
+
+> 角色 A6 · 2026-12-14 · 机器：Mac16,8 / Apple M4 Pro（12 核）/ 24 GB / macOS 27.0.1
+> 依据：ADR-011（oemer 降为参照实现、吉他谱输入先做版面切分）。
+> 本轮交付 **版面切分器**（`core/omr`）+ 边界回归用例 + 真实页面验证；onnxruntime 推理封装与
+> 后处理移植仍留在 T-0507 后续批次。
+
+## 1. 做了什么、为什么先做它
+
+ADR-011 的证据：oemer 直接吃「五线谱 + TAB」页会把 TAB 当成第二个低音谱表、品位数字当成符头
+（`oemer-spike.md` §9）。所以送进五线谱引擎之前必须先切版：一页切成若干 **谱表系统**，
+分出 **记谱五线谱（5 线）** 与 **六线 TAB（6 线）**，再分别走五线谱引擎与 T-0507B 的 TAB 管线。
+
+本轮在 `core/omr` 落地（纯 Kotlin、零平台依赖，jvm 与 iosArm64 共用）：
+
+| 文件 | 内容 |
+|---|---|
+| `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/GrayImage.kt` | 8 位灰度栅格（0=黑，255=白）、`PixelRect`、`GrayImage.crop`、`GrayImage.fromRasterPage`（只接 GRAY8；PNG/JPEG 由平台侧解码） |
+| `.../PageLayout.kt` | `StaffKind`（NOTATION / TAB / UNKNOWN）、`StaffLine`、`StaffSystem`（线 + 线距 + 内容带）、`PageLayout`（`notationSystems()` / `tabSystems()` / `unknownSystems()` / `warnings`） |
+| `.../LayoutConfig.kt` | 算法参数与默认值（下表），全部有范围校验 |
+| `.../LayoutDetector.kt` | `LayoutDetector(config).detect(image)` 与便捷函数 `detectPageLayout(image)` |
+| `core/omr/src/commonTest/.../LayoutDetectorTest.kt` | 18 个用例（合成页绘图、边界输入、契约对接） |
+| `core/omr/src/jvmTest/.../LayoutDetectorJvmFixtureTest.kt` | 可选的真实页面验证（`OMR_LAYOUT_FIXTURES` 指向 PNG 目录才跑） |
+
+删除 `Placeholder.kt`（模块已有真实实现）。`core/omr/build.gradle.kts` 只加了
+`commonTest.dependencies { implementation(kotlin("test")) }`，没有新增外部依赖。
+
+### 对外用法
+
+```kotlin
+val image = GrayImage(width, height, grayBytes)          // 平台侧解码 PNG/JPEG 后按 GRAY8 传入
+val layout = detectPageLayout(image)
+val notation = layout.notationSystems()                  // 只把这些系统送五线谱引擎
+val tab = layout.tabSystems()                             // 交给 T-0507B 的独立管线
+for (system in notation) {
+    val crop = image.crop(system.band)                    // 带不重叠、页内、包含自己的谱线
+    // 后续批次：crop → 预处理 → onnxruntime
+}
+```
+
+## 2. 算法与参数
+
+1. **自适应均值二值化**：暗像素条件 `pixel < 窗口均值 − C`，窗口 = max(21, min(宽,高)/32) 取奇数。
+   用「列和 + 横向滑动和」实现，O(宽×高) 时间、O(宽) 额外内存（没有整张积分图）。
+   对拍照阴影有鲁棒性；纯白页/纯黑页不会误检。
+2. **候选谱线行**：逐行扫描，允许 ≤ 断口容忍（max(8px, 页宽/60)）的小断口，累计跨度内**暗像素数**
+   与**密度**。跨度 ≥ 页宽 × 0.30 且密度 ≥ 0.70 才算候选行。
+   （只看跨度或只看暗像素数会把随机噪点整行收进来——实测噪点密度约 0.5，真实谱线 ≥ 0.86。）
+3. **合并线带**：连续候选行合并；厚度 > 8px 的黑带丢弃（粗黑边、扫描阴影）。
+4. **分组**：相邻线距 > 组内中位线距 × 1.5，或组满 6 条，就换组。
+5. **分类**：5 条 → NOTATION；6 条 → TAB；其余 4–6 线组 → UNKNOWN。少于 4 条的组丢弃并记 warning。
+6. **内容带**：每组上下各外扩 2.5 倍线距，再在相邻系统之间按两条线中点裁开；
+   左右固定为整页宽。上下系统内容带**不重叠、不舍缝、不越页**。
+
+| 参数 | 默认 | 依据（实测） |
+|---|---:|---|
+| `minLineSpanFraction` | 0.30 | 真实出版页系统从 x≈206/1240 开始（约 70% 宽），0.30 留足余量 |
+| `gapToleranceFraction` | 1/60 | 150dpi 页约 20px；谱线被符头/TAB 数字盖断的部分通常在 20px 内 |
+| `minLineDensity` | 0.70 | 真实谱线 ≥0.86（最密被覆盖的 TAB 线 0.896；合成页 ≥0.97）；随机噪点最高 0.55 |
+| `maxLineThicknessPx` | 8 | 真实谱线 1–2px；粗黑带/黑边 >8px |
+| `minStaffLines` / `maxStaffLines` | 4 / 6 | 五线谱 5 线、TAB 6 线；缺线组归 UNKNOWN |
+| `groupingGapRatio` | 1.5 | 组内线距实测 10–15px；组间（五线谱↔TAB、上下系统）≥38px |
+| `marginSpaces` | 2.5 | 覆盖符干/符尾/加线外延；相邻带按中线裁开 |
+| `adaptiveWindowMin` / `Divisor` | 21 / 32 | 1240×1754 页窗口 39px（与原型脚本一致） |
+| `adaptiveC` | 10 | 与实测原型一致 |
+
+## 3. 真实页面验证（本机实测）
+
+测试图不入库（出版谱有版权，见 `oemer-spike.md` §9）。运行方式：
+
+```bash
+OMR_LAYOUT_FIXTURES=/tmp/omrprobe/png JAVA_HOME=$(bash _ci/jdk-home.sh) \
+  ./gradlew :core:omr:jvmTest --tests '*LayoutDetectorJvmFixtureTest*' --info
+```
+
+`2026-12-14` 结果（JVM 桌面，`java -version` 见 `jdk-home.sh`；耗时是单页切版实测）：
+
+| 页面 | 尺寸 | 检出五线谱系统 | 检出 TAB 系统 | UNKNOWN | 耗时 |
+|---|---|---:|---:|---:|---:|
+| `lagrima-p1.png`（本仓合成样例，五线谱 + TAB） | 1240×1754 | 4 | 4 | 0 | 6 ms |
+| `sor-op60-real.png`（真实出版吉他谱页，单谱表 + 6 线 TAB） | 1240×1754 | 3 | 3 | 0 | 6 ms |
+| `tabi.png`（oemer 自带钢琴大谱表页） | 858×1057 | 10 | 0 | 0 | 2 ms |
+
+与页面实际结构一致：合成样例是 4 组「五线谱 + TAB」；真实页 3 组；钢琴页 10 个五线谱系统（没有 TAB）。
+切版耗时在毫秒级，相对 oemer 的 100+ s 可以忽略；但**这本身不是识别结果**，只是把输入喂对。
+
+## 4. 边界回归语料（含 oemer 两个崩溃用例的对应物）
+
+oemer 原型的崩溃点：`symbol_extraction.parse_clefs_keys` → `bbox.merge_nearby_bbox` 在空 bbox 上
+`IndexError`（`oemer-spike.md` §9.1）。本模块的对应约定是：**任何边界输入都返回空结果 + warning，
+不抛异常**。单测覆盖（`LayoutDetectorTest`，18 个，JVM 全绿）：
+
+| 用例 | 输入 | 期望 |
+|---|---|---|
+| 空白页 | 320×240 全白 | 0 系统 + `no_staff_lines` |
+| 全黑页 | 320×240 全黑 | 0 系统 + `no_staff_lines`（不崩） |
+| 空图 / 过小图 | 0×0、8×8 | 0 系统 + `image_too_small` |
+| 粗黑带 | 31px 高实心黑条 | 被厚度上限挡掉，0 系统 + `no_staff_lines` |
+| 单线 | 只有一条谱线 | 0 系统 + `no_staff_systems` |
+| 随机噪点 | 确定性伪随机 320×240 | 0 系统（密度门槛生效） |
+| 断线谱 | 每条线被 8px 断口切开 5 处 | 仍检出 5 线 NOTATION |
+| 4 线组 | 4 条线 | 1 个 UNKNOWN，不进 `notationSystems()` |
+| 带不重叠 | 紧邻的 5 线 + 6 线 | 内容带按中线裁开，不重叠且都在页内 |
+| 裁剪后再切版 | 五线谱/TAB 各自的内容带 | 裁出块只含 1 个系统（5 线 / 6 线） |
+| 确定性 | 同一输入两次 | `PageLayout` 逐字段相等 |
+| 契约对接 | GRAY8 `RasterPage` | 正常转换并切版；PNG/JPEG 页被明确拒绝（提示需平台解码） |
+| 栅格校验 | 尺寸/裁剪越界 | `IllegalArgumentException`（调用方缺陷显式暴露） |
+
+## 5. 已知局限与后续
+
+- **不做倾斜校正**：小角度倾斜靠断口桥接容忍；大倾斜拍照先要平台侧做纠偏（记入 T-0507 后续）。
+- **系统左右边界取整页宽**：不做内容 x 范围裁剪；纵向带已按中线切分。
+- **4 线组归 UNKNOWN**：不猜成五线谱，宁可让人工/下一阶段处理；UNKNOWN 系统不进五线谱引擎。
+- **不做跨页合并**，不识别谱号/调号/拍号（那是后续音符/符号后处理）。
+- **PNG/JPEG 解码未进 core**：按平台依赖铁律留给平台侧；GRAY8 已可直接对接。
+- **未接 onnxruntime**：本批只做版面切分；推理封装（模型输入预处理/切 patch/会话注入）是 T-0507
+  下一批，仍需过 ADR-011 的真机/语料/许可三关才能定为产品主引擎。
+
+## 6. 本次变更
+
+| 路径 | 说明 |
+|---|---|
+| `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/GrayImage.kt` | 新增 |
+| `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/PageLayout.kt` | 新增 |
+| `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/LayoutConfig.kt` | 新增 |
+| `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/LayoutDetector.kt` | 新增 |
+| `core/omr/src/commonTest/kotlin/com/guitarscore/core/omr/LayoutDetectorTest.kt` | 新增（18 用例） |
+| `core/omr/src/jvmTest/kotlin/com/guitarscore/core/omr/LayoutDetectorJvmFixtureTest.kt` | 新增（真实页面验证，按环境变量启用） |
+| `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/Placeholder.kt` | 删除 |
+| `core/omr/build.gradle.kts` | 只加 commonTest 的 kotlin("test") |
+| `docs/handoff/omr-layout.md` | 本文件 |
+
+没有修改 `contracts/`、`agents/`、`docs/adr/` 或其他 `core/` 模块。
