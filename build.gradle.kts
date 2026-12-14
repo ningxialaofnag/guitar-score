@@ -29,9 +29,9 @@ val coreModuleDependencies: Map<String, Set<String>> = mapOf(
     "core:model" to emptySet(),
     "core:theory" to setOf("contracts", "core:model"),
     "core:semantic" to setOf("contracts", "core:model"),
-    "core:fingering" to setOf("contracts", "core:model", "core:theory"),
-    // righthand 目前只吃数据模型；右手分配与指法求解的耦合留到 T-0204 再定，
-    // 提前依赖 fingering 会让 A1 两条算法线互相锁死。
+    "core:fingering" to setOf("contracts", "core:model", "core:theory", "core:righthand"),
+    // righthand 只吃数据模型，不反向依赖 fingering —— 右手分配是左手的后置 pass，
+    // 方向固定为 fingering → righthand，不会互相锁死（T-0204 定）。
     "core:righthand" to setOf("contracts", "core:model"),
     "core:layout" to setOf("contracts", "core:model"),
     "core:audio" to setOf("contracts", "core:model"),
