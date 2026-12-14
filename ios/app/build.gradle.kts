@@ -45,6 +45,8 @@ kotlin {
             implementation(project(":core:musicxml"))
             implementation(project(":core:fingering"))
             implementation(project(":core:theory"))
+            // T-0507 P2/P3：homr 识别管线与 OMR 契约适配（core/omr 仍零平台依赖）。
+            implementation(project(":core:omr"))
             // T-0501：PCM 采集管线的公共部分（降噪/分块/电平）在 :core:audio。
             implementation(project(":core:audio"))
             implementation(compose.runtime)

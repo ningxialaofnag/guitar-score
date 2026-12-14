@@ -106,6 +106,41 @@ class HomrFullPipelineParityTest {
             }
             val score = MusicXmlScoreParser().parse(result.musicXml.toByteArray(), ScoreFormat.MUSICXML)
             assertEquals(34, score.measures.size, "MusicXML measures")
+            // P3 location: every musical symbol with an attention center must carry an
+            // input-image bounding box, and the center must lie inside it and the page.
+            var boxed = 0
+            var musicalSymbols = 0
+            for (voice in result.voices) for (sym in voice) {
+                if (sym.rhythm == "newline" || sym.rhythm == "chord") continue
+                val isNoteOrRest = sym.rhythm.startsWith("note") || sym.rhythm.startsWith("rest")
+                if (isNoteOrRest) musicalSymbols++
+                val box = sym.imageBox
+                val center = sym.imageCoordinates
+                if (box == null || center == null) {
+                    if (isNoteOrRest) throw AssertionError("missing bbox for ${sym.rhythm} ${sym.pitch}")
+                    continue
+                }
+                assertTrue(box.width > 0f && box.height > 0f, "empty bbox for ${sym.rhythm}")
+                assertTrue(box.left >= -2f && box.top >= -2f && box.right <= w + 2f && box.bottom <= h + 2f,
+                    "bbox outside page for ${sym.rhythm}: $box")
+                assertTrue(center.first >= box.left - 1f && center.first <= box.right + 1f &&
+                    center.second >= box.top - 1f && center.second <= box.bottom + 1f,
+                    "center $center outside bbox $box for ${sym.rhythm}")
+                boxed++
+            }
+            println("bbox symbols=$boxed noteOrRest=$musicalSymbols")
+            assertTrue(boxed > 250, "expected bounding boxes for most symbols, got $boxed")
+            // P3: every sounding Score event must map back to a recognized token with a bbox.
+            val generated = result.generatedNotes.associateBy { it.noteId }
+            var sounding = 0
+            for (m in score.measures) for (v in m.voices) for (ev in v.events) {
+                if (ev.is_rest) continue
+                sounding++
+                val g = generated[ev.note_id]
+                assertTrue(g != null, "no token mapping for ${ev.note_id}")
+                assertTrue(g!!.symbol?.imageBox != null, "no bbox for ${ev.note_id} (${g.symbol?.rhythm})")
+            }
+            println("mapped sounding events=$sounding generatedNotes=${generated.size}")
         } finally {
             listOf(segnet, encoder, decoder, relations, pieces, numbers).forEach { runCatching { it.close() } }
         }

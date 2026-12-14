@@ -159,6 +159,8 @@ internal class HomrXmlNote(
     var accidental: String? = null,
     var timeModification: Pair<Int, Int>? = null,
     var position: String? = null,
+    /** the recognized token this <note> was generated from (P3 bbox mapping); not serialized. */
+    var sourceSymbol: HomrEncodedSymbol? = null,
     var beamState: String? = null,
     val beams: MutableList<Pair<Int, String>> = mutableListOf(),
     var stem: String? = null,

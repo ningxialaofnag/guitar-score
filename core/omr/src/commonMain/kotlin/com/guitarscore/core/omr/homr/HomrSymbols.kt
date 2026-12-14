@@ -132,6 +132,19 @@ fun kernToSymbolDuration(kern: String): HomrSymbolDuration {
     )
 }
 
+/** Axis-aligned region in the input image (pixels) covered by one recognized symbol. */
+data class HomrImageBox(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+) {
+    val width: Float get() = right - left
+    val height: Float get() = bottom - top
+    val centerX: Float get() = (left + right) / 2
+    val centerY: Float get() = (top + bottom) / 2
+}
+
 /** Port of homr `EncodedSymbol` (one musical symbol split over six token branches). */
 data class HomrEncodedSymbol(
     val rhythm: String,
@@ -142,6 +155,8 @@ data class HomrEncodedSymbol(
     val position: String = HomrVocabulary.NONOTE,
     val coordinates: Pair<Float, Float>? = null,
     var imageCoordinates: Pair<Float, Float>? = null,
+    /** Bounding box in the input image, derived from staff geometry (P3 location). */
+    var imageBox: HomrImageBox? = null,
 ) : Comparable<HomrEncodedSymbol> {
 
     fun isTuplet(): Boolean = removeTuplet().rhythm != rhythm

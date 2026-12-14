@@ -33,12 +33,32 @@ data class HomrXmlGeneratorArguments(
  * @param staffs one token list per part/voice (homr's `result_staffs`)
  * @param inheritedTimes per part, the time signature in force at the end of the previous page
  */
-fun generateHomrMusicXml(
+/** One generated <note> and the recognized token it came from (P3 proofreading). */
+data class HomrGeneratedNote(
+    /** Matches MusicXmlScoreParser note_id: n{part+1}-{measureIndex}-{seq}. */
+    val noteId: String,
+    val partIndex: Int,
+    val measureIndex: Int,
+    val seq: Int,
+    val symbol: HomrEncodedSymbol?,
+)
+
+data class HomrMusicXmlDocument(
+    val xml: String,
+    val notes: List<HomrGeneratedNote>,
+)
+
+/**
+ * Same as [generateHomrMusicXml], but also returns the mapping from generated
+ * MusicXML note_ids to the recognized tokens (for bbox/confidence attachment).
+ */
+fun generateHomrMusicXmlDocument(
     args: HomrXmlGeneratorArguments,
     staffs: List<List<HomrEncodedSymbol>>,
     title: String,
     inheritedTimes: List<HomrTimeSignature?>? = null,
-): String {
+    normalizeClefOctaves: Boolean = false,
+): HomrMusicXmlDocument {
     val root = HomrXmlElement("score-partwise", linkedMapOf("version" to "4.0"))
     root.children.add(buildWork(title))
     root.children.add(buildIdentification())
@@ -64,13 +84,35 @@ fun generateHomrMusicXml(
         if (inheritedTimes != null && index < inheritedTimes.size) {
             inherited = inheritedTimes[index]
         }
-        HomrPartBuilder(staff, part, if (index == 0) metronome else null, inherited).build()
+        HomrPartBuilder(staff, part, if (index == 0) metronome else null, inherited, normalizeClefOctaves).build()
         for (complete in HOMR_XML_PASSES) complete(part)
     }
     shortenMeasureRestsInPickup(parts)
     for (part in parts) root.children.add(writePart(part))
-    return serializeHomrXml(root)
+    val xml = serializeHomrXml(root)
+    val notes = ArrayList<HomrGeneratedNote>()
+    for ((partIndex, part) in parts.withIndex()) {
+        for ((measureIndex, m) in part.measures.withIndex()) {
+            var seq = 0
+            for (item in m.items) {
+                if (item !is HomrXmlNote) continue
+                seq++
+                val sym = item.sourceSymbol ?: continue
+                notes.add(HomrGeneratedNote("n${partIndex + 1}-$measureIndex-$seq", partIndex, measureIndex, seq, sym))
+            }
+        }
+    }
+    return HomrMusicXmlDocument(xml, notes)
 }
+
+/** Generates homr-compatible MusicXML (see [generateHomrMusicXmlDocument]). */
+fun generateHomrMusicXml(
+    args: HomrXmlGeneratorArguments,
+    staffs: List<List<HomrEncodedSymbol>>,
+    title: String,
+    inheritedTimes: List<HomrTimeSignature?>? = null,
+    normalizeClefOctaves: Boolean = false,
+): String = generateHomrMusicXmlDocument(args, staffs, title, inheritedTimes, normalizeClefOctaves).xml
 
 /**
  * The last time signature of each part of a generated MusicXML document, e.g. to

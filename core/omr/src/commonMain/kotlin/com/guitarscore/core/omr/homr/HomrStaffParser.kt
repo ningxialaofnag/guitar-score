@@ -93,6 +93,19 @@ object HomrStaffParser {
         return result
     }
 
+    /** Approximate half extent (in staff units) for a symbol kind, for click-to-locate boxes. */
+    private fun halfExtent(rhythm: String): Pair<Double, Double> = when {
+        rhythm.startsWith("measureRest") || rhythm.endsWith("m") -> 1.5 to 1.0
+        rhythm.startsWith("note") || rhythm.startsWith("rest") -> 1.1 to 2.0
+        rhythm.startsWith("clef") -> 1.5 to 2.5
+        rhythm.startsWith("keySignature") -> 1.0 to 2.0
+        rhythm.startsWith("timeSignature") -> 1.2 to 2.0
+        rhythm == "barline" || rhythm.contains("barline") || rhythm.startsWith("repeat") -> 0.4 to 2.5
+        rhythm.startsWith("octaveShift") -> 2.0 to 0.8
+        rhythm.startsWith("dynamic") -> 1.5 to 0.8
+        else -> 1.0 to 1.0
+    }
+
     private fun symbolCenter(symbol: HomrEncodedSymbol): HomrPoint? {
         val c = symbol.coordinates ?: return null
         if (symbol.rhythm.startsWith("chord")) return null
@@ -133,7 +146,25 @@ object HomrStaffParser {
             else {
                 val pagePoint = prepared.mapping.toPage(center.x, center.y)
                 val inputPoint = pageToInput(pagePoint.x, pagePoint.y)
-                symbol.copy(imageCoordinates = inputPoint.first.toFloat() to inputPoint.second.toFloat())
+                val unit = prepared.staff.getAt(center.x)?.averageUnitSize ?: prepared.staff.averageUnitSize
+                val (halfW, halfH) = halfExtent(symbol.rhythm)
+                val corners = listOf(
+                    center.x - halfW * unit to center.y - halfH * unit,
+                    center.x + halfW * unit to center.y - halfH * unit,
+                    center.x - halfW * unit to center.y + halfH * unit,
+                    center.x + halfW * unit to center.y + halfH * unit,
+                ).map { (sx, sy) ->
+                    val page = prepared.mapping.toPage(sx, sy)
+                    pageToInput(page.x, page.y)
+                }
+                val left = corners.minOf { it.first }.toFloat()
+                val right = corners.maxOf { it.first }.toFloat()
+                val top = corners.minOf { it.second }.toFloat()
+                val bottom = corners.maxOf { it.second }.toFloat()
+                symbol.copy(
+                    imageCoordinates = inputPoint.first.toFloat() to inputPoint.second.toFloat(),
+                    imageBox = HomrImageBox(left, top, right, bottom),
+                )
             }
         }
     }

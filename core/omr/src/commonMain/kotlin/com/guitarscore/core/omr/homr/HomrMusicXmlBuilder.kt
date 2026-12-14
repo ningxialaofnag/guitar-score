@@ -51,6 +51,8 @@ internal class HomrPartBuilder(
     private val part: HomrXmlPart,
     metronome: HomrXmlMetronome?,
     inherited: HomrTimeSignature?,
+    /** Keep the written pitch for clef-octave-change (standard MusicXML); see generateHomrMusicXml. */
+    private val normalizeClefOctaves: Boolean = false,
 ) {
     private val groups: List<HomrSymbolChord> = groupIntoChords(voice)
     private val divisionInfo: HomrDivisionInfo = divisionAndMeasureLengths(groups)
@@ -160,7 +162,7 @@ internal class HomrPartBuilder(
 
     private fun onMeasureRest(group: HomrSymbolChord) {
         for (rest in group.symbols.sortedBy { getStaff(it) }) {
-            measure.items.add(measureRest(getStaff(rest)))
+            measure.items.add(measureRest(getStaff(rest), rest))
         }
     }
 
@@ -259,11 +261,12 @@ internal class HomrPartBuilder(
         return maxOf(minimum, scaled.toIntTrunc())
     }
 
-    private fun measureRest(staff: Int): HomrXmlNote = HomrXmlNote(
+    private fun measureRest(staff: Int, sourceSymbol: HomrEncodedSymbol? = null): HomrXmlNote = HomrXmlNote(
         staff = staff,
         voice = 1,
         isMeasureRest = true,
         duration = divisions(nominator),
+        sourceSymbol = sourceSymbol,
     )
 
     private fun markWholeMeasureRests() {
@@ -349,6 +352,7 @@ internal class HomrPartBuilder(
         val duration = symbol.getDuration()
         val voice = getXmlVoice(staff, layer)
         val note = HomrXmlNote(staff = staff, voice = voice, isChord = isChord, start = start)
+        note.sourceSymbol = symbol
         note.isGrace = "G" in symbol.rhythm
         note.position = symbol.position
         if (symbol.pitch == HomrVocabulary.EMPTY) {
@@ -356,7 +360,8 @@ internal class HomrPartBuilder(
         } else if (symbol.pitch == HomrVocabulary.NONOTE) {
             // homr: WARNING note without pitch
         } else {
-            val octaves = (clefOctaves[staff] ?: 0) + (shiftOctaves[staff] ?: 0)
+            val clefOctave = if (normalizeClefOctaves) 0 else (clefOctaves[staff] ?: 0)
+            val octaves = clefOctave + (shiftOctaves[staff] ?: 0)
             val sounding = HomrVocabulary.transposeOctaves(symbol.pitch, octaves)
             note.pitch = HomrXmlPitch(sounding[0].toString(), sounding.substring(1))
             if (symbol.lift == HomrVocabulary.NONOTE) {
