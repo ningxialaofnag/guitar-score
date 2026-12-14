@@ -1,0 +1,148 @@
+# 两份新路线与现有实现的差异表
+
+> 日期：2026-12-14。依据：作者《五线谱转六线谱技术路线 v1.0》《双谱表排版技术路线 v1.0》，
+> 以及仓库当前 `core/fingering`、`core/layout`、`core/righthand`、`ios/app` 的实现与测试。
+> 本表是按两份路线各自“先输出差异表，不直接改代码”的要求做的核对记录（指法路线 §9.4、
+> 排版路线 §14），**不是实现完成声明**。核对方法：源码检索 + 现有测试；没有在真机或新语料上重测。
+
+## 0. 裁决口径
+
+按作者文档索引的优先级：**验收断言与契约签名 > 方案正文的技术结论 > 手册作业规则 > 代码注释**。
+两份路线自己给的对接规则再收紧一层：
+
+- 数据结构差异：**以现有实现/契约为准**，路线描述改成映射说明（指法 §9.4、排版 §14）；
+- 算法语义差异：**以路线为准**，按卡改实现；
+- 坐标来源差异：**以排版路线为准**（`eventXs` 唯一来源，不可妥协）；
+- 无法判断或撞到冻结项：先记录，走 RFC-2/作者裁决，不偷偷改。
+
+下文状态只分四种：**已对齐** / **部分对齐** / **未对齐** / **待裁决**。
+
+---
+
+## 1. 五线谱转六线谱技术路线 ↔ `core/fingering`
+
+### 1.1 算法语义
+
+| 编号 | 路线要求 | 现有实现（证据） | 状态与影响 | 建议行动 |
+|---|---|---|---|---|
+| F-01 | §4.1 搜索单位是**乐句**（强制切点、长音后、休止后、织体变化切分；2–8 小节；跨乐句只传终止状态） | `BeamFingeringSolver` 按 `problem.chords` 从第一个事件扫到最后一个事件做一次全局束搜索，按手型签名做 Viterbi 归并（`BeamFingeringSolver.kt` 文件头“组织方式”与 `solve/runTarget`）；`core/fingering/src/commonMain` 中检索不到 `Phrase`/`phrase` | **未对齐**。换把决策的连贯性只靠相邻转移代价，没有乐句边界与跨句终止状态；也切不断“状态爆炸”的整页搜索 | 新建乐句切分层与诊断；束搜索改为逐乐句运行并传终止状态。需要新增测试语料后再改 |
+| F-02 | §4.2–4.3 三阶段流水线：先独立求旋律线（输出候选弦品**集合**），再以旋律为锚点做和声填充与 4a/4b/4c 冲突裁决 | 每个事件一次性枚举全部手型（`HandShapeEnumerator`），对所有音在同一层束搜索里用软代价排序；`SoftCostModel` 有 `VoiceRole.MELODY` 的 `melody` 软权重（`SoftCostRules.melodyExtra` / `voiceLeading`），但没有独立旋律线求解与“旋律不动、和声让路”的硬性裁决 | **未对齐**。旋律只是“更贵/更便宜”的软偏好，和声冲突时可能牺牲旋律；没有 4a/4b/4c 与无解簇诊断 | 按 F-01 的乐句框架加旋律候选层；需要作者确认与原详细方案 §7（手型原子整体搜索）的优先级，当前按新路线（方案正文技术结论）执行 |
+| F-03 | §4.4 乐句趋势：首末音差定方向、幅度定强弱；上升 ≥7 半音提前换把、下降 ≥7 延迟、环绕型换把惩罚 ×3 | `core/fingering/src/commonMain` 中检索不到 `trend`/`Trend`；`SoftCostModel` 只有相邻事件的移动/把位代价，没有乐句首末音与整体趋势项 | **未对齐**。当前等价于“最小移动”策略，路线 §8.3 担心的“每小节微调”没有量化抑制手段 | 在 F-01 乐句层上计算趋势，新增趋势代价项；同时补换把频次指标测试 |
+| F-04 | §6.5 束宽初始值 `beamWidth = 8`，每层保留 8 条；若某乐句全部路径代价高于阈值则自动加倍重跑并记诊断 | 契约 `SolveOptions.beam_width` 默认 **64**，`BeamSearchSettings.beamWidth` 默认 64；该值来自 F-09 冻结项与 400 ms 单页预算（`BeamFingeringSolver.kt` 文件头明确“冻结项 F-09”） | **冲突/待裁决**。若按路线改 8，直接违反 F-09；现有 64 在黄金集上与 256 的 rank-1 代价相同（代码注释记录） | 维持 64（冻结项优先）；把“自动加倍重跑 + 诊断”作为独立机制研究。需要作者在路线 v1.1 改为“初始 64”或明确 F-09 让位 |
+| F-05 | §6.6 至少 3 条候选路径，按总代价升序，每条附代价分解；第一条标推荐而非正确 | 契约 `FingeringResult.candidates` 上限 3；实现用三种优化目标（最少代价 / 最少换把 / 经典把位）各跑一遍并按赋值签名去重，**重复时宁少不重复**，因此可能少于 3 条（`BeamFingeringSolver` 文件头“前三候选怎么保证不同”、`candidateCount` 1..3） | **部分对齐**。通常能出 3 条，但不保证“至少 3 条”；候选不是从同一个最优解附近展开，而是三个不同目标 | 保留现有合同（≤3、不重复）；路线“至少 3 条”需与契约 `maxItems: 3` 对齐表述。补一组“候选不足 3 条”的显式测试与界面提示 |
+| F-06 | §9.3 必须输出诊断：乐句数、无解簇、硬约束违反、束宽耗尽乐句、声部重建、代价占比、耗时 | `FingeringResult` 契约有 `unsolvable`、候选硬约束 `rule_violations`（应空）；`FingeringSolverImpl` 的说明提到无解返回 `unsolvable`。检索不到 `Diagnostics`/`phraseCount`/`beamExhaustedPhrases`/`voiceReconstruction` | **未对齐**。没有乐句、束宽耗尽、声部重建、耗时、代价占比的诊断入口 | 因契约冻结，先在引擎侧/工具侧加可选诊断（例如 `tools/score-lint` 输出），不要直接扩契约字段；之后走 PATCH 流程把必要项加进契约 |
+| F-07 | §8.1 固定十段回归集（音阶、分解和弦、密集/开放和弦、旋律+低音、延音跨小节、横按、高把位、滑音装饰音、真实曲目片段），每次全量重跑并记 top-1 与硬违反 | `core-test/golden/scores` 是**五首完整曲目**（Giuliani、Sor×2、Tárrega×2），没有按织体分类的十段回归集；黄金集五首全部 `pending_expert_review`，现有 72.0% 是相对机器标注而非专家确认 | **未对齐** | 新增十段固定乐谱 + 标注；在 T-0003/T-0203 后续批次做，并与现有五首并行保留 |
+| F-08 | §8.3 验收：硬违反 0；top-1 单声部 ≥75%、复调 ≥55%；前三覆盖 ≥85%；旋律换弦率 ≤ 每 10 音 3 次；每小节换把 ≤0.6 次；32 小节单声部 <200 ms | 现有证据是黄金集五首：首选一致 72.0%、前三覆盖 78.0%（`docs/handoff/mvd.md`）；MVD 打表记录了换弦/换把/耗时等项，但指标口径与路线不完全一致；没有分单声部/复调 | **部分对齐/未达标**（对路线门槛） | 作为新卡的验收基线；先补指标统计脚本与十段回归集，再谈调权重 |
+| F-09 | §6.4 空弦按乐句/时值/音色分别加权，可正可负；§6.1 伸展约束按把位分段查表 | 空弦代价已有 `open_string` 的 `timbre/control/treble/melody_extra` 等软项（`SoftCostRules`）；伸展的**硬**上限是常量 `maxStretch=1`（`HandShapeConstraints`），按把位的分段模型在 `TensionModel` 里只做软代价 | **部分对齐**。空弦软代价已存在；按把位分段的伸展硬约束未实现 | 按路线实现“按把位分段的可及表”为硬约束；保留 `TensionModel` 作为软代价（路线 §9.4 明确复用且以现有分段软代价为准） |
+| F-10 | §1.1 右手只做后置分配，不参与搜索、不计主代价 | `core/righthand` 的 `RightHandPass` 在左手束搜索与契约投影之后运行，右手失败不推翻左手（`FingeringSolverImpl.applyRightHand`）；契约七项代价里 `righthand` 权重为 0.0 | **已对齐** | 保持；后续调右手权重需另开卡 |
+
+### 1.2 数据结构 / 来源标记（按路线 §9.4 以现有契约为准）
+
+| 编号 | 路线结构 | 现有结构（证据） | 状态与映射 |
+|---|---|---|---|
+| F-D1 | `FingeringResult{assignments, clusters, diagnostics, candidates}` | 契约 `FingeringResult{version, timeline_revision, algo_version, locked_note_ids, candidate_count, selected_candidate_rank, candidates, unsolvable}`；`candidates` 是 `FingeringSolution` | **数据结构差异**。`clusters` 不单独输出：`assignments` 按事件簇共享 `hand_shape_id`/`chord_id`，可从 assignment 重建簇；`diagnostics` 无对应字段，见 F-06。契约不改 |
+| F-D2 | 每音 `NoteAssignment` 带 `source: ORIGINAL_FINGERING / ALGORITHM / USER_FIXED` 与 `confidence` | 契约 `FingeringAssignment` 有 `string_id/fret/left_finger/right_finger/barre_group_id/hand_shape_id/position/is_hold/is_slide/candidate_rank/total_cost/cost_breakdown/rule_violations/user_modified/algo_version`，**没有 source / confidence**；`FingeringSource` 枚举在 `Event` 上（`AUTO/USER/IMPORTED/ORIGINAL_PRINT`） | **数据结构差异**。现有把“来源”放在 `Event` 而不是 assignment；新路线要的“原谱指法候选”需要从 OMR/导入把来源带到 `Event`。契约若要加每音来源，走 PATCH；在此之前由上层从 `Event.fingering_source` 反推 |
+| F-D3 | 每音带 `needsFretLabel: Boolean` | 契约 `FingeringAssignment` 与 `Glyph` 均无此字段；`core/layout` 无 `needsFretLabel` 读取点。但 `FingeringAssignment` 已有 `fret`、`left_finger`、`position`，可计算 `(fret - position) == (finger - 1)`（空弦按路线为 false） | **数据结构差异**。字段不在契约中，无法按路线原样新增；可在排版适配层按公式推导，或走契约 PATCH。注意路线自己说“由指法阶段输出”，需作者确认是否接受适配层推导 |
+| F-D4 | `LeftFinger{I,M,R,P}`、`RightFinger{P,I,M,A}` 枚举 | 契约左手是 `Int?` 1..4（空弦 null），右手是 `String?`（"p"/"i"/"m"/"a"），内部引擎有 `LeftFinger` 枚举但投影到契约时转成 Int；`FingeringSource` 契约值为 `ORIGINAL_PRINT` 而路线写 `ORIGINAL_FINGERING` | **数据结构差异**。映射：`I/M/R/P ↔ 1/2/3/4`，空弦 null；`RightFinger` 同名但以 wire 字符串存；`ORIGINAL_PRINT` 等同于路线的“原谱指法”，路线值名改名会造成破坏性变更，不改 |
+| F-D5 | `HandShape{fingering: Map<LeftFinger, FretPosition>, barre, position}` | `core/fingering/HandShape.kt` 是 `placements: List<FingerPlacement> + barre: Barre? + position`；`FingerPlacement{noteIndex, candidate: FretCandidate, finger}`；`Barre` 有 `fret/stringRange/stoppedStringCount` | **语义兼容**。路线说“复用，不重构”；`(noteIndex, candidate, finger)` 与路线 `fretPosition` 可一一投影，不需要改造 |
+| F-D6 | 每次求解输出 `Diagnostics.costBreakdown` | 每条候选逐音有七项 `CostBreakdown` 与 `CostDetail`，但全曲汇总的 `costBreakdown`/耗时字段没有 | **部分对齐**。可从 assignment 汇总；耗时只在引擎侧测试打印，不在结果里。作为工具侧输出，暂不扩契约 |
+
+### 1.3 硬约束 H-01..H-32 映射
+
+“已有”指代码里有明确实现或不变式；“部分”指只有成本或部分分支；“未见”指当前源码中检索不到实现。
+本表按路线 §5 的编号，不按现有 `HardConstraintKind` 编号（现有只列 4 种序列级违反）。
+
+| 规则 | 要求摘要 | 现状 | 差异 |
+|---|---|---|---|
+| H-01 | 一根手指同一时刻只按一个位置（横按除外） | `HandShape` 构造不变式：同手指只能同一品；同品多弦只由横按分支覆盖 | 已有 |
+| H-02 | 同弦同时只能一个品 | `HandShape` 构造要求 `strings.distinct()`；`ChordConstraints.violations` 再查 | 已有 |
+| H-03 | 品位 0..19 | `FretCandidateEnumerator` 经指板表取值；`Barre` 要求 1..19 | 已有 |
+| H-04 | 音高与弦品对应（特殊调弦/泛音除外） | 候选由 `FretboardTable.position(string,fret)` 反查生成，`FingerPlacement` 直接持有该候选 | 已有（泛音见 H-16） |
+| H-05 | 延音目标弦品与前驱一致 | `HardConstraintFilter` 的 `TIE_*` 三类检查 + `BeamFingeringSolver` 的 `activeTies` / `augment` 强制保持 | 已有 |
+| H-06 | 连音两端同弦 | `BeamFingeringSolver.slurTargetsSatisfied` 要求 `placement.stringNumber == constraint.sourceString` | 已有 |
+| H-07 | 连音目标右手不拨 | `RightHandPass` 将 `slurTargets` 全部跳过；同弦由 H-06 保证 | 已有 |
+| H-08 | 滑音起止同弦且品差=音高差 | 引擎有 `SlurKind.SLIDE` 分支且同弦由 H-06 保证；但 `FingeringSolverImpl` 说明从 `LinearTimeline` 拿不到 `Score.slurs.kind`，一律按 `LEGATO` 处理，`is_slide` 恒 false | **未见**（受输入模型缺种类影响） |
+| H-10 | 手指编号与品位顺序一致（允许跨品） | `HandShape` 构造按手指号升序检查品非递减 | 已有 |
+| H-11 | 伸展跨度按把位分段查表，禁止固定品数 | `HandShapeConstraints.maxStretch=1` 是固定常量（跨度上限 4 品）；`TensionModel` 的分段只进软代价 | **未见**（硬约束仍是固定值） |
+| H-12 | 横按覆盖指定弦范围内的所有弦 | `HandShape`/`Barre` 用 `stringRange` 连续区间，要求 1..6 且覆盖区间等于按响弦最小..最大；区间内空弦报错 | 已有（按“覆盖=弦区间”建模，非按每个不发声弦单独判断） |
+| H-13 | 横按时其余手指伸展从横按手指起算 | 食指在最低按弦品，其余手指从把位起算（`HandShape` 强制食指=最低按弦品；`HandShapeEnumerator` 按 `position+finger-1` 检查） | 部分（模型把“横按手指”固定为食指；非食指横按不生成，见枚举器已知限制） |
+| H-14 | 空弦不分配左手手指 | `FingerPlacement` 不变式 `candidate.isOpen == (finger == null)` | 已有 |
+| H-15 | 需要揉弦（vibrato）的音不得为空弦 | `core/fingering/src/commonMain` 检索不到 `vibrato`；`LinearEvent`/`FingeringNote` 也没有该旗标 | **未见** |
+| H-16 | 泛音必须落在泛音点，自然/人工泛音分开 | 检索不到 `harmonic`；候选枚举不区分泛音 | **未见** |
+| H-20 | 换把必须在可用时间窗内 | `HardConstraintFilter` 的换把模型：`availableMs = nextOnset - curOnset`，`ratio = required/available`，超阈值拒绝 | 已有（阈值 1.4× 等为初始工程值） |
+| H-21 | 时间不够判不可行，不是罚分 | 同上，`checkTransition` 返回不可行，`BeamFingeringSolver` 直接剪枝 | 已有 |
+| H-22 | 保留音未释放前手指不得他用 | `BeamFingeringSolver` 在转移时把仍按住音 `augment` 进目标手型；`HardConstraintFilter` 的 tie 检查兜底 | 已有 |
+| H-23 | 同一次换把不得跨越超过 7 品，超了必须拆两次并有中间落脚 | `HardConstraintConfig.largeJumpFrets=7` 只产生 `isLargeJump` 提示与高代价；源码明确“大跳不是硬违反” | **未对齐**。按新路线应改为硬约束，或作者确认保留现有设计（现文档 §7.7 说不是硬违反） |
+| H-30 | 同一事件簇所有音由同一手型覆盖 | `BeamFingeringSolver` 状态是每个事件一个 `HandShape`，`HandShape` 覆盖该簇全部音 | 已有 |
+| H-31 | 每音有且只有一个弦品分配（无解除外） | 事件无合法手型即 `unsolvable`（`FingeringSolverImpl`/`BeamFingeringSolver`），不返回半成品 | 已有 |
+| H-32 | 反复展开后同一小节两遍的指法必须一致 | 契约 `LinearTimeline` 可含同一 `note_id` 的多遍事件；求解器逐个线性事件独立求，未看到强制“同 note_id 两遍相同”的约束；`LayoutModel` 只负责印刷一次 | **未见** |
+
+### 1.4 已确认与路线一致的既有约束
+
+- 右手后置、不参与搜索（F-10）。
+- 左手硬约束违反必须为 0：实现以“无可行手型 → 返回 unsolvable”而不是给一个违反解，现有黄金集/引擎测试以此断言。
+- 契约 `FingeringAssignment.user_modified` / `locked_note_ids` 对应 `USER_FIXED` 锁定语义；`resolveLocal` 冻结锁定音所在整事件，避免重算改动。
+- 空弦软代价与把位分段软张力已有，属于路线说“复用”的部分。
+
+---
+
+## 2. 双谱表排版技术路线 ↔ `core/layout` / `ui` / 批注
+
+### 2.1 算法与坐标
+
+| 编号 | 路线要求 | 现有实现（证据） | 状态与影响 | 建议行动 |
+|---|---|---|---|---|
+| L-D1 | §3.3 四条硬约束：`eventXs` 唯一横向来源；按 system 取子集；结果是派生物不落库；四类失效条件明确 | 契约 `LayoutResult.eventX` 是唯一入口；内部以 `LayoutColumn` 一列一 x，五线谱与六线谱都从列读（`LayoutModel.kt`）；`LayoutResult.system(index)` 已实现（T-0302），测试 `system_subset_keeps_page_coordinates_and_relative_distances`；`invalidation_reasons` + `invalidate` 四原因已实现；`built_from` 与 `layout_id` 存在 | **已对齐**。注意契约是“每个**印出**事件的 `event_x` 列表 + `eventX(linearIndex)` 映射”，路线写的是“`eventXs` 长度=事件数”。数据结构的表达不同，是契约既有设计（反复只印一遍），按路线 §14 不改 | 保留；文档里补一句“路线 `eventXs` 对应契约 `eventX()` + 每 system `event_x`”的映射 |
+| L-D2 | §4.3 最小宽度 `minWidth = max(width5,widthT,MIN_EVENT_WIDTH)`；`widthT` 要算品位位数、圈号、pima、符干；高把位两位数按位置分别算 | `SpacingModel.gapBetween` 用 `minimum_note_spacing_spaces(2.0) + quarter_note_extra_spacing_spaces × sqrt(Δ四分音符)`，没有读取字形宽度/品位位数；`LayoutRules` 只有常量最小间距 2.0 space；`GlyphFactory` 发出的 `fret_number` 没有参与 `gaps` 计算。现有测试以最小间距和各种音符间距为主，没有“高把位密集 16 分 + 两位数品位”的宽度专项测试 | **部分对齐**。2.0 space 对当前字形（两位品位 1.24 space、符头 1.18 space）在多数情况下已大于碰撞所需，但没有按路线公式证明；临时记号/加线参与横向宽度也未实现（见 L-D6） | 按路线补 `width5/widthT` 计算与碰撞回归（特别是 10 品以上 16 分）。这属于“算法语义”，以路线为准，但要先加 golden/视觉基线 |
+| L-D3 | §4.3–4.5 时间比例 + 最小间距修正 + 两端对齐；两侧同时落位 | 现有以“列内 onset 差”算间距，`positionColumns` 只按比例拉伸自然间距（不压缩），`breakSystems` 每列一个 x，两侧读同一 `event_x`；`tests/LayoutEventXTest.five_line_and_tab_views_share_the_same_event_x` | **部分对齐**。统一坐标与两端对齐的骨架已有；但理想位置不是严格 `onset/measureDuration × 可用宽`，而是 sqrt 弹性 + 线性拉伸；路线未要求必须时间比例（只说“理想位置”和“按最小间距修正”），需作者确认现有间距模型是否可作为实现 | 保留现有间距模型（已有实测 0.55–0.96 ms 整页与视觉基线）；把“宽度下界”补成显式约束，而不是重写时间比例 |
+| L-D4 | §4.4 溢出处理顺序：减小弹性空隙 → 换行 → 缩小字号（不低于下限）→ 允许横向滚动（仅编辑） | `breakSystems` 按 `gaps` 贪心装箱；整小节放不下时**宁可超宽**也不拆小节（延音链优先，`LayoutModel.breakSystems` 注释 2）；没有字号缩小、没有横向滚动、没有编辑模式开关 | **部分对齐**。换行有；“缩小字号/滚动”没有。当前设计把延音链不拆与整小节作为最高优先级，这比路线流程更保守 | 保留“不拆延音/不拆小节”；新增“字号缩小/横向滚动”前需设备侧确认。作为设计差异记录 |
+| L-D5 | §6.4 默认不显示品位数字；`FULL`/`PERFORMANCE`/`MINIMAL`/`NONE` 四档标注；`needsFretLabel` 决定例外处标数字 | `GlyphFactory` 在 `fret != null` 时**总是**发射 `fret_number`；契约/实现检索不到 `AnnotationLevel` 或 `needsFretLabel`；没有“显示层级”入口 | **未对齐**。当前 `:ui`/iPad 只有“全标”一种显示，等价 `FULL`，演奏/极简/纯谱模式做不到去掉品位数字而保留其他标注 | 需契约 PATCH 加 `AnnotationLevel`（或排版选项），并让布局按层级决定是否发射 `fret_number`；`needsFretLabel` 按 F-D3 处理。此项直接影响视觉回归（10 个基线） |
+| L-D6 | §5.3/§6.2 五线谱与六线谱侧的横向需求：临时记号、附点、符干、符尾、小节线、谱号、符头、加线、品位数字、圈号、pima 全部进入字形与宽度 | 现有 `GlyphFactory` 只发射 `staff_line`/`string_line`/`ledger_line`/`barline`/`clef`/`notehead`/`rest`/`fret_number`/`left_finger`/`right_finger`；**没有**临时记号、附点、符干、符尾、符杠、连音线、连音线弧、力度、拍号/调号等字形。`ui/SystemPainter` 的 `when (glyph.kind)` 也只绘制这些类型 | **未对齐**（五线谱排版尚是最小骨架）。这些字形若由渲染层临时画，会绕过 `event_x` 与碰撞检查，违反路线坐标唯一来源 | 列为后续布局卡；所有新字形必须由 `GlyphFactory` 生产，才能进避让与碰撞 |
+| L-D7 | §6.4 伸展、横按特殊指位、保留音非递增处必须显示品位数字；空弦不显示 | 当前总是显示品位，所以这些“例外”视觉上都有；但没有 `needsFretLabel` 判定，也没有“只在这一处显示”的能力 | **未对齐**（被 L-D5 覆盖） | 依赖 L-D5 / F-D3 |
+| L-D8 | §6.5 右手 pima 位于六线谱下方（上方被左手圈号占用）；§7.4 纵向三区 `ABOVE_TAB`/`TAB`/`BELOW_TAB` 互不侵占 | `GlyphFactory.emitEventGlyphs` 把左手圈号放在**该音符所在弦线**上方 1.25 space、pima 放在同一弦线下方 1.25 space；`VerticalAvoidance` 只是在同一列附近做错位/丢弃，没有“整个 TAB 上方/下方”的固定分区语义。`LayoutAvoidanceTest` 的“default_vertical_order_is_left_above_fret_above_right”是按每列相对次序断言 | **未对齐**。当前是“按弦就近标注”，路线是“统一在 TAB 上方/下方”；对 1–6 弦混排时圈号会落在弦间，与路线“区高”要求不一致 | 这是标注布局语义差异。按路线改需重排 glyph 的 y、更新 10 个视觉基线与避让测试；建议单开一个批次，不动 `event_x` |
+| L-D9 | §7.3 把位号只在换把处标注，大写罗马数字，标在第一个事件簇正上方（五线谱之上） | `LayoutEvent` 读 assignment 的 `position`，但 `GlyphFactory` 没有 `position` 字形；契约 `Glyph.kind` 也没有 `position`（它是开放字符串，可加）；`ui` 只在编辑面板显示“把位 N”，不在谱面标注 | **未对齐** | 需 `position` 字形与换把检测（依赖指法输出的 `position`）；标注层级里 MINIMAL 仍需把位号，见路线 §7.2 |
+| L-D10 | §11.3 测试场景：高把位密集 16 分、四音和弦全标注、带临时记号和弦、三声部交织、部分横按+伸展、四种标注层级、竖屏↔演奏模式来回 | 现有测试覆盖：五线谱/TAB 共 x、system 子集、PAGE/PERFORMANCE/SPREAD 的断行与坐标、10 个视觉用例、避让、加线、多声部列共享、反复只印一遍；缺：两位数品位密集、临时记号（未产生字形）、四种层级、needsFretLabel、部分横按+伸展、模式切换的可逆坐标 | **部分对齐** | 按场景表逐项补测试，先补与现有实现相关的四项（两位数、模式可逆、四音全标注、部分横按） |
+
+### 2.2 与交互的坐标同步
+
+| 编号 | 路线要求 | 现状 | 状态 |
+|---|---|---|---|
+| L-I1 | 游标位置直接取 `eventXs[eventIndex]`，不自行计算 | `App.kt` 光标读取 `document.layout.eventX(linearIndex) * scale`；`ScoreDocument` 与 `ui` 注释明确横向只走 `eventX`。测试/文档见 `docs/handoff/annotation.md`、`LayoutEventXTest` | **已对齐** |
+| L-I2 | 批注存“归属元素标识 + 相对偏移”，不存屏幕坐标；缩放/滚动/翻页/切模式偏差 <1 逻辑像素；锚点消失降级到小节 | iOS `AnnotationModel` 以 `glyphId + glyphKind + glyphEventIndex` 为锚点、偏移为逻辑像素；`AnnotationCodec` 的 `MSA1` 没有屏幕绝对坐标；`AnnotationStore` 持久化；14 条 `AnnotationTest` 覆盖锚点/缩放/变换/锚点失效；`docs/handoff/annotation.md` 记录截屏 | **部分对齐（平台范围）**。核心逻辑在 `ios/app` 公共代码，但 Android/鸿蒙外壳没有对应批注层；`AnnotationModel.resolve` 失锚时返回 null，现有 `AnnotationAnchors` 只统计 lost、不画，**没有**“降级到小节并提示”的路径（现有测试只覆盖失锚计数/不猜测）。iOS 覆盖见文档，真机/Apple Pencil 未测 |
+| L-I3 | 编辑后局部重排，受影响范围最小化；拖动锁定保护；16 ms 内反馈 | 契约 `resolveLocal` 按 dirty 窗口 ±2 谱面小节重算；锁定音整事件冻结；`FingeringSolverImpl` 说明“找不到可行解则回退 prev”，因为契约无无解出口。16 ms 级拖动反馈未在 UI 真机测 | **部分对齐**。局部重算有；实时拖动反馈与冲突高亮没有证据 |
+
+### 2.3 契约 / 冻结项冲突（不直接改）
+
+| 编号 | 发现 | 影响 | 处理 |
+|---|---|---|---|
+| C-1 | 契约 `OmrOptions.detect_tab: Boolean = true` 仍存在，且 `contracts/idl/OmrEngine.md` 仍写着“五线谱与 TAB 独立识别、交叉校验”“不丢 TAB” | 与详细方案 v1.3 §6.3.1、ADR-012（TAB 不识别）**语义冲突**；任何按契约默认值实现的调用方都会误以为要检测 TAB。当前 `core/omr` 已移除 TAB 识别，只保留涂白跳过 | **待 RFC/契约 PATCH**：把 `detect_tab` 标废弃或改默认 false，并同步契约说明与符合性测试。本次不动契约；已在 `docs/handoff/route-alignment.md` 记录 |
+| C-2 | `OmrEngine.md` 手写指法条款要求 `is_handwritten_fingering == true` 不得写入 Score 指法 | 新路线明确不通过原图 TAB 取指法、仅从五线谱取原谱指法（§6.3.2），且 `FingeringSource` 用三值；契约的 `ORIGINAL_PRINT/IMPORTED/AUTO/USER` 与“手写不写入”条款需要重新对齐 | 待作者/A0 确认是否保留“手写指法不写入”；当前 OMR 尚未接 `Score` 写入路径，不影响现有测试 |
+| C-3 | 排版路线 `AnnotationLevel`、`needsFretLabel`、`DisplayMode`(PAGE/PERFORMANCE/SPREAD)、`GlyphOwner`、`layer` 在契约中没有对应字段；现有契约用 `LayoutMode`、`event_x` 列表、`Glyph.kind` 字符串 | 无法按路线原样用数据结构表达；按路线 §14“数据结构差异以现有实现为准”需写映射/适配层，但 `AnnotationLevel`/`needsFretLabel` 是功能必需，不能只当字段名差异 | 待 A0 走 PATCH（加可选字段/选项）或明确由排版层推导；`needsFretLabel` 推导规则已在 F-D3 |
+| C-4 | `FingeringSource` 契约值 `ORIGINAL_PRINT` 与路线 `ORIGINAL_FINGERING` 名称不同；契约另有 `AUTO/USER/IMPORTED` 四值，路线只有三值 | 枚举值不等价映射会产生歧义（尤其 `IMPORTED` 对应路线哪一类） | 契约不改；在适配层定义：`ORIGINAL_PRINT → 原谱指法`、`AUTO → ALGORITHM`、`USER → USER_FIXED`、`IMPORTED → ALGORITHM`（导入文件指法按“非识别”处理），并由作者确认 |
+
+---
+
+## 3. 结论与接下来的实现顺序（建议）
+
+**能直接判定、不需要再问的：**
+
+1. 数据结构差异全部按既有契约走映射（F-D1..F-D6、L-D2/L-D3 的契约表达、C-4 映射），不改 `contracts/`；
+2. 坐标唯一来源、游标、批注锚点已对齐，保持；
+3. 右手后置、空弦软代价、`TensionModel` 分段软代价保留；
+4. 束宽维持 64（F-09 优先于路线 §6.5 的初始值 8），但记录作者需改路线文本或解除 F-09；
+5. 明确未对齐且以路线为准的算法项：乐句切分、旋律优先、趋势、按把位分段硬伸展、10 段回归集；排版侧：`minWidth` 宽度约束、标注四档、`needsFretLabel`、pima/圈号纵向分区、把位号、缺的符干/符梁等字形。
+
+**需要作者/A0 裁决（现有冻结项或契约冲突）：**
+
+- F-04 束宽 8 vs F-09 64；
+- F-02 三阶段 vs 详细方案 §7 的整体手型束搜索（新路线说以本路线为准，但会改变已标定的黄金集基线）；
+- H-23 7 品大跳是否从高代价改为硬约束；
+- C-1 `OmrOptions.detect_tab` 与 TAB 识别条款的契约清理；
+- C-3 `AnnotationLevel`/`needsFretLabel` 是加契约还是排版推导。
+
+**下一步（按依赖排序）：**
+
+1. 先在 `docs/handoff/route-diff.md` 的基础上补十段回归集与指标脚本（F-07/F-08），否则改动算法无法判断回归；
+2. 排版侧先做不影响现有视觉基线的 `needsFretLabel` 推导/契约讨论与 `AnnotationLevel` 设计，再做 pima/圈号分区（需更新视觉基线）；
+3. 指法侧先做乐句切分 + 趋势（F-01/F-03，不改变手型搜索核心），再做旋律优先（F-02）；
+4. 契约清理（C-1/C-2/C-3）走 A0 的 PATCH/RFC，不与算法改动混在一个提交里。

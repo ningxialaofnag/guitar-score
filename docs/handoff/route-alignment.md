@@ -82,6 +82,8 @@
 - 全量测试（`./gradlew test` + `jvmTest` 结果合计）：**931 通过 / 0 失败**（上一批 948；差 = -20 TAB 测试 +3 ONNX 测试）。`docs/PROGRESS.md` 与 README 进度块由 `python3 bin/progress.py` 重新生成。
 - 旧交接文档 `omr-tab.md` 顶部加撤销说明；`omr-pipeline.md` 等历史文档里「TAB 走 T-0507B」的表述按 ADR-012 视为过期，保留历史不改写。
 
+> 逐条差异表、H-01..H-32 / L-01..L-14 映射与待裁决项已单独成文：[route-diff.md](route-diff.md)。
+
 ## 5. 下一步建议（不在本轮假装完成）
 
 1. 按新 T-0507 验收补齐**指法圈号识别**（详细方案 §6.3.2）：五线谱音符上/下方小圆轮廓 → 圈内数字 1–4 或 pima 字母 → 归属最近音符 → 映射 `LeftFinger`/`RightFinger`，来源 `ORIGINAL_FINGERING`。
