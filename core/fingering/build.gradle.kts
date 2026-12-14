@@ -25,6 +25,10 @@ kotlin {
             api(project(":contracts"))
             api(project(":core:model"))
             api(project(":core:theory"))
+            // T-0204：右手分配是左手的后置 pass（依赖方向 fingering → righthand，
+            // 已由根 build.gradle.kts 的 coreModuleDependencies 放开）。righthand 只吃
+            // contracts + model，不反向依赖本模块，两条算法线不会互相锁死。
+            api(project(":core:righthand"))
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

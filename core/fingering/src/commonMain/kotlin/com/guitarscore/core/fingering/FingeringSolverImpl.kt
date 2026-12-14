@@ -15,6 +15,10 @@ import com.guitarscore.contract.RuleViolation
 import com.guitarscore.contract.SolveOptions
 import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.UnsolvableEvent
+import com.guitarscore.core.righthand.RightHandFinger
+import com.guitarscore.core.righthand.RightHandPass
+import com.guitarscore.core.righthand.RightHandPassOptions
+import com.guitarscore.core.righthand.TremoloSettings
 
 /**
  * 求解器的运行参数。
@@ -30,6 +34,10 @@ import com.guitarscore.contract.UnsolvableEvent
  * @property localMaxCandidates `resolveLocal` 输出的候选数。局部重算默认 1 条：
  *   120 ms 预算下把三套目标都跑一遍没有收益，用户改一个音时最需要的是「就近的最优解」。
  * @property localTimeBudgetMs `resolveLocal` 硬预算，契约 N-08 = 120 ms。
+ * @property rightHandWeights 右手六项权重（T-0204）。不放进 `rules/`：契约权重表的
+ *   `righthand` 键是 0.0 且七项和必须为 1.0，改它要 A0 重新标定，见
+ *   `com.guitarscore.core.righthand.RightHandWeights` 的注释。
+ * @property rightHandTremolo 轮指识别参数（T-0204）。
  */
 data class FingeringSolverSettings(
     val defaultTempoBpm: Double = 120.0,
@@ -37,6 +45,9 @@ data class FingeringSolverSettings(
     val localBeamWidth: Int = 64,
     val localMaxCandidates: Int = 1,
     val localTimeBudgetMs: Int = 120,
+    val rightHandWeights: com.guitarscore.core.righthand.RightHandWeights =
+        com.guitarscore.core.righthand.RightHandWeights.default(),
+    val rightHandTremolo: TremoloSettings = TremoloSettings(),
 ) {
 
     init {
@@ -82,9 +93,19 @@ data class FingeringSolverSettings(
  *
  * ## 右手
  *
- * `right_finger` 是 **S5 占位**（6/5/4→p，3→i，2→m，1→a；连音目标 null），不是
- * T-0204 的分配结果。T-0204 接管 `core/righthand` 后需要用真正结果覆盖。占位值满足
- * 契约 F-03 的「非连音目标必须非空」与黄金集 H12 的「同和弦 i/m/a 不重复」。
+ * 右手是**左手的后置 pass**（T-0204，`core/righthand`）：束搜索产出的
+ * `FingeredNote.rightFinger` 恒为 null，本类的 [applyRightHand] 在投影成契约 DTO
+ * 之后统一分配手指，再回填 `right_finger`。依赖方向固定为
+ * `fingering → righthand`（根 `build.gradle.kts` 的 `coreModuleDependencies` 已放开），
+ * righthand 只吃 contracts + model，不反向依赖本模块。
+ *
+ * 为什么不做进束搜索：
+ *
+ * 1. 右手要在**确定的弦**上分手指，而弦是左手定的；把右手塞进搜索会诱导「为了右手
+ *    好弹而换弦」，与左手已标定的代价纠缠，谁也说不清差异来自哪一层。
+ * 2. 契约七项代价里的 `righthand` 权重是 **0.0**（七项和必须为 1.0）。让它非零要
+ *    A0 重新标定权重表并复核黄金集 72% 的基线，是另一张卡。
+ * 3. 后置 pass 不改变左手的任何结论：T-0203 的候选、把位、代价与无右手时逐字段相同。
  *
  * @property settings 运行参数（默认速度、局部重算参数）。
  * @property rules 规则快照；`solve` 会按 `KbHandle` 的权重版本再做一次覆盖。
@@ -142,11 +163,18 @@ class FingeringSolverImpl(
             contractName = "solve",
             cancellation = opts.cancellation,
         )
-        return toContractResult(
+        val solved = toContractResult(
             search = search,
             timeline = timeline,
             lockedNoteIds = opts.locked_note_ids,
             rules = rulesForCall,
+        )
+        // T-0204：右手分配是左手的后置 pass。锁定音的右手保持导入谱里的原值（H4）。
+        return applyRightHand(
+            timeline = timeline,
+            result = solved,
+            pinned = pinnedRightFingers(timeline, opts.locked_note_ids),
+            contractName = "solve",
         )
     }
 
@@ -330,7 +358,7 @@ class FingeringSolverImpl(
             hold_break_count = 0,
             assignments = merged,
         )
-        return FingeringResult(
+        val mergedResult = FingeringResult(
             version = MODEL_VERSION,
             timeline_revision = timeline.score_revision,
             algo_version = algoVersion(rules),
@@ -340,6 +368,81 @@ class FingeringSolverImpl(
             candidates = listOf(solution),
             unsolvable = emptyList(),
         )
+        // T-0204：契约 H4 要求锁定音「弦、品、左手、右手」逐字段不变。窗口外与锁定
+        // 事件的右手必须沿用 prev，所以把它们全部 pin 住，只让窗口内重新分配——
+        // 否则右手的 DP 会顺着链一路改到窗口外，H4 就破了。
+        val windowPins = LinkedHashMap<String, RightHandFinger>()
+        for (assignment in merged) {
+            if (assignment.note_id in recomputed) continue
+            val finger = RightHandFinger.ofWire(assignment.right_finger) ?: continue
+            windowPins[assignment.note_id] = finger
+        }
+        return applyRightHand(
+            timeline = timeline,
+            result = mergedResult,
+            pinned = windowPins,
+            contractName = "resolveLocal",
+        )
+    }
+
+    // ── 右手后置 pass（T-0204） ────────────────────────────────────────────
+
+    /**
+     * 给契约结果补右手手指。
+     *
+     * 依赖方向是 **fingering → righthand**：左手解完弦品之后右手才在确定的弦上分手指。
+     * 右手不参与束搜索，所以左手的代价、候选、把位判定与 T-0203 完全一致；右手只
+     * 改写 `right_finger` 与 `algo_version`。
+     *
+     * 这个 pass 是**幂等**的：对已经填过右手的结果再跑一次，得到逐字段相同的结果
+     * （同输入同输出），所以在 `resolveLocal` 里合并之后再整体跑一遍是安全的。
+     */
+    private fun applyRightHand(
+        timeline: LinearTimeline,
+        result: FingeringResult,
+        pinned: Map<String, RightHandFinger>,
+        contractName: String,
+    ): FingeringResult {
+        if (result.candidates.isEmpty()) return result
+        val pass = RightHandPass(
+            RightHandPassOptions(
+                tempoBpm = settings.defaultTempoBpm,
+                ticksPerQuarter = settings.defaultTicksPerQuarter,
+                weights = settings.rightHandWeights,
+                tremolo = settings.rightHandTremolo,
+            ),
+        )
+        return try {
+            pass.apply(timeline, result, pinned).result
+        } catch (error: ContractPreconditionException) {
+            // 右手是「锦上添花」的一层：它失败不应该让左手已经算出来的指法整体不可用。
+            // 这一层失败只可能来自时间轴/结果自相矛盾（缺 assignment、弦号越界），
+            // 而那种情况下左手结果本身已经不可信——把原因带出去，不要静默吞。
+            throw ContractPreconditionException(
+                contractName,
+                "右手分配失败（左手结果保持不变）：${error.message}",
+            )
+        }
+    }
+
+    /**
+     * `solve` 的右手锁定值：锁定音在导入谱里本来就带着的 `right_finger`。
+     *
+     * 只有**非空**的原值才构成锁定；null 不构成「保持」（契约 F-03 要求非连音目标
+     * 不能为 null，保持一个 null 反而是缺陷）。
+     */
+    private fun pinnedRightFingers(
+        timeline: LinearTimeline,
+        lockedNoteIds: Set<String>,
+    ): Map<String, RightHandFinger> {
+        if (lockedNoteIds.isEmpty()) return emptyMap()
+        val pins = LinkedHashMap<String, RightHandFinger>()
+        for (event in timeline.events) {
+            if (event.note_id !in lockedNoteIds) continue
+            val finger = RightHandFinger.ofWire(event.source_event.right_finger) ?: continue
+            pins[event.note_id] = finger
+        }
+        return pins
     }
 
     // ── 时间轴 → 引擎问题 ─────────────────────────────────────────────────

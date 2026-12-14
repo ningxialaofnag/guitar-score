@@ -14,9 +14,13 @@ class HardConstraintRecheckTest {
     @Test
     fun recheckCatchesACorruptedFingering() {
         val piece = GoldenFixtures.load("sor-op60-no1-c-major")
-        val result = BeamFingeringSolver().solve(
+        val raw = BeamFingeringSolver().solve(
             piece.problem,
             BeamSearchSettings(beamWidth = 64, maxCandidates = 1),
+        )
+        // T-0204：右手由后置 pass 负责，先补齐再交给契约级校验器。
+        val result = raw.copy(
+            candidates = raw.candidates.map { GoldenRightHandFixture.withRightHand(piece, it) },
         )
         assertTrue(HardConstraintRecheck(piece).violations(result).isEmpty(), "正常结果不应有违反")
 

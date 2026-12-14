@@ -47,6 +47,7 @@ internal object ContractTimelineFixture {
      * @param tieStart/tieStop 延音状态；两者都 false 表示没有延音。
      * @param slurIds 连音线引用（同一条线共享 id）。
      * @param existingFingering 已有指法（用于测锁定）。
+     * @param existingRightFinger 导入谱里已有的右手手指（T-0204 测 H4 的右手锁）。
      */
     fun note(
         noteId: String,
@@ -60,6 +61,7 @@ internal object ContractTimelineFixture {
         tieStop: Boolean = false,
         slurIds: List<String> = emptyList(),
         existingFingering: Triple<Int, Int, Int?>? = null,
+        existingRightFinger: String? = null,
     ): Event = Event(
         note_id = noteId,
         measure_index = measureIndex,
@@ -97,7 +99,7 @@ internal object ContractTimelineFixture {
         string_id = existingFingering?.first,
         fret = existingFingering?.second,
         left_finger = existingFingering?.third,
-        right_finger = null,
+        right_finger = existingRightFinger,
         fingering_confidence = null,
         fingering_source = null,
         review_status = null,

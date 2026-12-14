@@ -165,8 +165,9 @@ class BeamFingeringSolverTest {
                 candidate.notes[2].stringNumber,
                 "跨事件的圆滑线两端必须同弦",
             )
-            assertTrue(candidate.notes[2].rightFinger == null)
-            assertTrue(candidate.notes[1].rightFinger != null, "中间音不是连音目标，右手必须有值")
+            // 右手手指不归引擎管（T-0204：右手是左手的后置 pass），引擎恒为 null。
+            // 「连音目标为 null、中间音非 null」这条 F-03 断言移到
+            // core/righthand 的 RightHandPassTest / GoldenRightHandTest 里验。
         }
     }
 

@@ -25,6 +25,13 @@ kotlin {
             api(project(":contracts"))
             api(project(":core:model"))
         }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+        // T-0204：右手对黄金集的对照要在 jvmTest 里读真实标注（只读，不改黄金集）。
+        // 与 core:fingering 同一做法：把 core-test/golden 挂成测试资源，测试用 classpath
+        // 读，core/ 生产代码仍然零平台依赖（G0 会拦 java.io.File）。
+        getByName("jvmTest").resources.srcDir(rootProject.file("core-test/golden"))
     }
 }
 

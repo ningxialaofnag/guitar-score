@@ -25,7 +25,7 @@ import com.guitarscore.core.theory.FretboardTable
  * @property ties 延音/保持：源音在 [FingeringTie.fromChordIndex] 起，必须一直按住到
  *   [FingeringTie.endMs]（纯延音终点事件的结束时间）。
  * @property slurs 连音线（击/勾/滑/圆滑）：左手侧硬约束是「两端同弦」，击勾弦还要求
- *   两端同一把位；右手侧（目标右手为空）由占位规则处理，T-0204 接管。
+ *   两端同一把位；右手侧（目标右手为空）由 T-0204 的右手后置 pass 负责，不在本问题里。
  * @property forcedPlacements 锁定音 → 必须保持的弦/品/手指（H4）。没有条目的音自由求解。
  */
 data class FingeringProblem(

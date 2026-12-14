@@ -60,8 +60,9 @@ data class BeamSearchSettings(
  * @property stringNumber 弦号 1..6。
  * @property fret 品位 0..19。
  * @property leftFinger 左手手指；空弦为 null。
- * @property rightFinger 右手占位（`p/i/m/a` 或 null）。**不是 T-0204 的分配结果**：
- *   本模块只按 S5 默认分工给占位值，连音目标为 null；T-0204 会用真正的右手算法覆盖它。
+ * @property rightFinger 右手手指。**束搜索不产出右手**（T-0204 定的依赖方向：
+ *   右手是左手的后置 pass），引擎这里恒为 null；真正的手指由
+ *   `com.guitarscore.core.righthand.RightHandPass` 在投影前填进契约 DTO。
  * @property barreGroupId 横按组 id（[Barre.signature]）；本音不在横按里为 null。
  * @property handShapeId 手型 id（[HandShape.signature]）；同一事件内的音共享。
  * @property position 契约把位（食指所在品，0 = 开放把位）。
@@ -1039,7 +1040,6 @@ class BeamFingeringSolver(
                     }
                     barreId?.let { barreIds += it }
                     val holdKey = node.step to noteIndex
-                    val isSlurTarget = holdKey in slurTargets
                     notes += FingeredNote(
                         noteId = note.noteId,
                         linearIndex = note.linearIndex,
@@ -1047,7 +1047,10 @@ class BeamFingeringSolver(
                         stringNumber = placement.stringNumber,
                         fret = placement.fret,
                         leftFinger = placement.finger,
-                        rightFinger = rightHandPlaceholder(placement.stringNumber, isSlurTarget),
+                        // 右手手指由 T-0204 的后置 pass（core/righthand）统一分配：
+                        // 引擎只决定弦、品、左手手指，不猜右手。这里恒为 null，
+                        // 由 `FingeringSolverImpl` 在投影前调用 `RightHandPass` 填。
+                        rightFinger = null,
                         barreGroupId = barreId,
                         handShapeId = node.shape.signature,
                         position = node.shape.position,
@@ -1220,26 +1223,6 @@ class BeamFingeringSolver(
 
         /** 搜索到某事件时所有转移都被硬约束剪掉的原因码。 */
         const val NO_FEASIBLE_TRANSITION: String = "NO_FEASIBLE_TRANSITION"
-
-        /**
-         * 右手**占位**规则（S5 默认分工）：6/5/4 弦 → p，3 弦 → i，2 弦 → m，1 弦 → a；
-         * 连音目标为 null。
-         *
-         * ⚠ 这不是 T-0204 的右手分配：不做轮指、交替、跨弦优化。T-0204 会用
-         * `core/righthand` 的结果覆盖本字段。之所以给一个确定的占位值而不是全 null，
-         * 是因为契约 F-03 要求非连音目标必须有右手手指，且黄金集的 H12 只查
-         * 「非空 + 同一和弦内 i/m/a 不重复」——S5 由构造保证这两条。
-         */
-        fun rightHandPlaceholder(stringNumber: Int, isSlurTarget: Boolean): String? {
-            if (isSlurTarget) return null
-            return when (stringNumber) {
-                6, 5, 4 -> "p"
-                3 -> "i"
-                2 -> "m"
-                1 -> "a"
-                else -> error("弦号越界：$stringNumber")
-            }
-        }
 
         private fun classicPenalty(position: Int): Int =
             max(0, position - CLASSIC_FREE_POSITION)

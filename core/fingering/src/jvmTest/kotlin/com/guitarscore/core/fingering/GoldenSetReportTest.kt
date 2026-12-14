@@ -42,17 +42,30 @@ class GoldenSetReportTest {
         var totalStringFret = 0
         var totalPosition = 0
         var totalViolations = 0
+        var rightHandViolations = 0
         var piecesCoveredTop3 = 0
 
         for (slug in GoldenFixtures.SLUGS) {
             val piece = GoldenFixtures.load(slug)
             val annotation = GoldenFixtures.annotation(slug)
-            val result = solver.solve(
+            val raw = solver.solve(
                 problem = piece.problem,
                 settings = BeamSearchSettings(beamWidth = 64, maxCandidates = 3),
             )
+            // T-0204：右手不在引擎里，回归前先用生产算法补上右手，再交给独立校验器。
+            // 不补的话硬约束重算会报「非连音目标 right_finger 不能为 null」——那是
+            // 层没对齐，不是缺陷。
+            val result = raw.copy(
+                candidates = raw.candidates.map { GoldenRightHandFixture.withRightHand(piece, it) },
+            )
             assertTrue(result.unsolvable.isEmpty(), "$slug: 出现 unsolvable ${result.unsolvable}")
             assertTrue(result.candidates.isNotEmpty(), "$slug: 没有候选")
+
+            // T-0204：右手后置 pass 的一致性自检（H12 / 空弦与按弦冲突 / 漏音）。
+            // 用真实时值（MusicXML 的 heldEndTicks）跑，所以这条同时验证了
+            // 「右手不与左手冲突」在真实谱面上成立。
+            val rightHandSolution = GoldenRightHandFixture.solutionOf(piece, raw.candidates.first())
+            rightHandViolations += rightHandSolution.violations.size
 
             val violations = HardConstraintRecheck(piece).violations(result)
             totalViolations += violations.size
@@ -232,6 +245,12 @@ class GoldenSetReportTest {
             )
         }
         println("硬约束违反总数 = $totalViolations（断言必须 0）")
+        println("右手一致性违规总数 = $rightHandViolations（H12 / 空弦冲突 / 漏音；断言必须 0）")
+        assertEquals(
+            0,
+            rightHandViolations,
+            "右手后置 pass 在黄金集上不应产生一致性违规（T-0204）",
+        )
         println()
         println("=== 差异归因：搜索对不对 vs 代价函数怎么排 ===")
         println("口径：把黄金集的推荐指法放进**同一个 T-0202 代价模型**算总代价，与本实现 rank1 比。")
