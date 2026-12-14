@@ -42,12 +42,36 @@
       ],
       "description": "六项权重 + 右手预留。七项非负、和为 1.0；改一项必须同时调另一项。映射：shift→move、open_string→position、voice_leading→melody、common_pattern→barre、retention→hold、righthand→righthand。",
       "properties": {
-        "shift": { "type": "number", "minimum": 0, "maximum": 1 },
-        "stretch": { "type": "number", "minimum": 0, "maximum": 1 },
-        "open_string": { "type": "number", "minimum": 0, "maximum": 1 },
-        "voice_leading": { "type": "number", "minimum": 0, "maximum": 1 },
-        "common_pattern": { "type": "number", "minimum": 0, "maximum": 1 },
-        "retention": { "type": "number", "minimum": 0, "maximum": 1 },
+        "shift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "open_string": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "voice_leading": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "common_pattern": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "retention": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
         "righthand": {
           "type": "number",
           "minimum": 0,
@@ -59,7 +83,13 @@
     "shift": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["free_ratio", "ratio_exponent", "ratio_scale", "large_jump_extra"],
+      "required": [
+        "free_ratio",
+        "ratio_exponent",
+        "ratio_scale",
+        "large_jump_extra",
+        "base_position_cost"
+      ],
       "description": "换把代价：T-0201 的 ratio = requiredMs / availableMs。",
       "properties": {
         "free_ratio": {
@@ -72,21 +102,34 @@
           "exclusiveMinimum": 0,
           "description": "ratio 超出部分的上凸指数；默认 1.5。"
         },
-        "ratio_scale": { "type": "number", "minimum": 0 },
+        "ratio_scale": {
+          "type": "number",
+          "minimum": 0
+        },
         "large_jump_extra": {
           "type": "number",
           "minimum": 0,
           "description": "T-0201 标记的大跳每超出一品的额外代价。"
+        },
+        "base_position_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "基础换把位成本，按品距无条件计费，与时间是否充裕无关"
         }
       }
     },
     "stretch": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["scale"],
+      "required": [
+        "scale"
+      ],
       "description": "直接乘 T-0201 TensionModel.stretchCost 的缩放。",
       "properties": {
-        "scale": { "type": "number", "minimum": 0 }
+        "scale": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     },
     "open_string": {
@@ -106,31 +149,69 @@
       ],
       "description": "空弦偏好：同时建模「空弦省力」与「空弦音色/控制力损失」，以及该用空弦却按弦的机会成本。",
       "properties": {
-        "timbre_penalty": { "type": "number", "minimum": 0 },
-        "control_penalty": { "type": "number", "minimum": 0 },
-        "melody_extra": { "type": "number", "minimum": 0 },
-        "sustained_extra": { "type": "number", "minimum": 0 },
-        "bass_relief": { "type": "number", "minimum": 0 },
-        "treble_extra": { "type": "number", "minimum": 0 },
+        "timbre_penalty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "control_penalty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "melody_extra": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sustained_extra": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bass_relief": {
+          "type": "number",
+          "minimum": 0
+        },
+        "treble_extra": {
+          "type": "number",
+          "minimum": 0
+        },
         "treble_max_string": {
           "type": "integer",
           "minimum": 1,
           "maximum": 6,
           "description": "1..该弦号算高音弦；默认 3 表示 1/2/3 弦。"
         },
-        "stopped_opportunity": { "type": "number", "minimum": 0 },
-        "melody_stop_justification": { "type": "number", "minimum": 0, "maximum": 1 },
-        "string_reuse_damping": { "type": "number", "minimum": 0 }
+        "stopped_opportunity": {
+          "type": "number",
+          "minimum": 0
+        },
+        "melody_stop_justification": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "string_reuse_damping": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     },
     "common_pattern": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["barre_scale", "known_pattern_cost", "unknown_pattern_cost"],
+      "required": [
+        "barre_scale",
+        "known_pattern_cost",
+        "unknown_pattern_cost"
+      ],
       "description": "常用指型固定代价 + 横按物理压力缩放。",
       "properties": {
-        "barre_scale": { "type": "number", "minimum": 0 },
-        "known_pattern_cost": { "type": "number", "minimum": 0 },
+        "barre_scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "known_pattern_cost": {
+          "type": "number",
+          "minimum": 0
+        },
         "unknown_pattern_cost": {
           "type": "number",
           "minimum": 0,
@@ -150,11 +231,26 @@
       ],
       "description": "保留指：逐指比较前后手型。",
       "properties": {
-        "per_release": { "type": "number", "minimum": 0 },
-        "per_move": { "type": "number", "minimum": 0 },
-        "per_fret_move": { "type": "number", "minimum": 0 },
-        "per_string_move": { "type": "number", "minimum": 0 },
-        "per_new_press": { "type": "number", "minimum": 0 }
+        "per_release": {
+          "type": "number",
+          "minimum": 0
+        },
+        "per_move": {
+          "type": "number",
+          "minimum": 0
+        },
+        "per_fret_move": {
+          "type": "number",
+          "minimum": 0
+        },
+        "per_string_move": {
+          "type": "number",
+          "minimum": 0
+        },
+        "per_new_press": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     },
     "voice_leading": {
@@ -170,12 +266,30 @@
       ],
       "description": "声部连续性：同弦/同把位优先；换把只收一次，避免多声部重复计费。",
       "properties": {
-        "per_string_change": { "type": "number", "minimum": 0 },
-        "per_position_change": { "type": "number", "minimum": 0 },
-        "melody_factor": { "type": "number", "minimum": 0 },
-        "bass_factor": { "type": "number", "minimum": 0 },
-        "inner_factor": { "type": "number", "minimum": 0 },
-        "unknown_factor": { "type": "number", "minimum": 0 }
+        "per_string_change": {
+          "type": "number",
+          "minimum": 0
+        },
+        "per_position_change": {
+          "type": "number",
+          "minimum": 0
+        },
+        "melody_factor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bass_factor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "inner_factor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unknown_factor": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     },
     "patterns": {
@@ -185,7 +299,11 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "stops", "open_strings"],
+        "required": [
+          "name",
+          "stops",
+          "open_strings"
+        ],
         "properties": {
           "name": {
             "type": "string",
@@ -198,9 +316,16 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["string", "fret"],
+              "required": [
+                "string",
+                "fret"
+              ],
               "properties": {
-                "string": { "type": "integer", "minimum": 1, "maximum": 6 },
+                "string": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
                 "fret": {
                   "type": "integer",
                   "minimum": 1,
@@ -214,7 +339,11 @@
             "type": "array",
             "description": "必须发声的空弦弦号，升序、去重，不能与 stops 的弦号重叠。",
             "uniqueItems": true,
-            "items": { "type": "integer", "minimum": 1, "maximum": 6 }
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
           }
         }
       }

@@ -52,28 +52,37 @@ shift:
   ratio_exponent: 1.5
   ratio_scale: 1.0
   large_jump_extra: 0.12
+  # 基础换把位成本：按品距无条件计费，与时间是否充裕无关。
+  # 左手整体移动要抬指、挪拇指、重新落点，即使时间充裕也有成本。
+  # 0.15/品 ≈ 一次手指移动（0.10）的 1.5 倍；一个完整把位（4~5 品）
+  # 0.6~0.75 ≈ 一次横按的物理压力（0.75），与「换一次把」的手感相符。
+  base_position_cost: 0.15
 
 # 伸展：直接乘 T-0201 的 TensionModel.stretchCost（已含按把位分段的舒适余量与
 # 二次增长）。1.0 表示不额外缩放；保留这个键是给黄金集标定留钩子。
 stretch:
   scale: 1.0
 
-# 空弦偏好：两方面都建模。
-# - 弹空弦：音色不统一 + 不能揉弦/控制力弱 + 高音弦音色差异 + 旋律额外 + 长音
-#   额外 − 低音空弦抵扣（低音空弦是古典吉他的常用共鸣）；
-# - 该用空弦却按弦：stopped_opportunity；旋律上为音色而按弦时乘
-#   melody_stop_justification 减免；
+# 空弦偏好：**同音替代上，空弦默认严格优于按弦**。
+# 空弦省力、共鸣好、换把少——古典吉他谱里空弦是常态，不是例外。
+# 只有明确的音乐理由才允许按弦反超：长音需要揉弦/再塑形时（sustained_extra）。
+# - 弹空弦：音色/控制/高音/旋律项都是**小罚分**（色彩差异，不是缺陷）
+#   − 低音空弦抵扣；长音项是唯一能让按弦反超的项；
+# - 该用空弦却按弦：stopped_opportunity 必须**严格大于**最坏中性空弦代价
+#   （timbre+control+treble = 0.12），留 2.5 倍余量；
+#   melody_stop_justification 只对「旋律长音」生效（为揉弦/音色而按弦），
+#   短旋律音不再打折；
 # - 前事件空弦、后事件按掉同弦：string_reuse_damping（必须消音）。
 # treble_max_string=3 表示 1/2/3 弦算「高音弦」。
 open_string:
-  timbre_penalty: 0.15
-  control_penalty: 0.08
-  melody_extra: 0.25
-  sustained_extra: 0.15
+  timbre_penalty: 0.06
+  control_penalty: 0.04
+  melody_extra: 0.10
+  sustained_extra: 0.30
   bass_relief: 0.15
-  treble_extra: 0.06
+  treble_extra: 0.02
   treble_max_string: 3
-  stopped_opportunity: 0.20
+  stopped_opportunity: 0.30
   melody_stop_justification: 0.6
   string_reuse_damping: 0.10
 
@@ -89,15 +98,22 @@ common_pattern:
 # - 同指同品同弦：0（保留）；
 # - 同指换品/换弦：per_move + per_fret_move × 品距 + per_string_move × 弦距；
 # - 只在前手型：per_release；只在后手型：per_new_press。
+# 保留指：建立严格序「保持手指不动 < 同指局部移动 < 松开再按」。
+# 保持手型框架、保留接触记忆，比「松开再找新落点」省力。
+# 跨 2 根以上弦或跨 4 品以上属于换手位，手型已经变了，可以比「松开再按」更贵——
+# 那有物理理由，不是调参。
 retention:
   per_release: 0.12
-  per_move: 0.20
+  per_move: 0.10
   per_fret_move: 0.05
-  per_string_move: 0.06
-  per_new_press: 0.08
+  per_string_move: 0.10
+  per_new_press: 0.16
 
 # 声部连续性：同一旋律线每换一根弦计 per_string_change；整个转移换把只收一次
 # per_position_change（避免多声部重复计费）。旋律最受保护，低音让位。
+# 声部连续性只管「同一旋律线是否同弦同把位」，**不管换把成本**——
+# 换把位成本见 shift.base_position_cost。
+# per_position_change 已停用（字段保留供旧文件解析，v1.1 删除）。
 voice_leading:
   per_string_change: 0.30
   per_position_change: 0.15
