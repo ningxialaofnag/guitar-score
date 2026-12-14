@@ -45,7 +45,8 @@ include(
     ":core:omr",
 )
 
-// L7 渲染层（T-0305 / A3）：三端共享的 Compose Multiplatform 看谱界面与 Renderer 实现。
+// L7 渲染层（T-0303 / A4）：三端共享的 Compose Multiplatform 看谱界面与 Renderer 实现。
+// T-0305 的指法编辑面板（只读投影 + 回调）也在这里，仍不依赖 :core:fingering。
 // core/ 必须零平台依赖，所以渲染不在 core/layout 里做；ui 是 core 之上的展示层，
 // 只依赖 :contracts（Renderer/LayoutResult/Glyph）与 :core:layout（LayoutResult 实现），
 // 不依赖 :core:semantic（渲染层拿不到时间轴，F-04 就从结构上不可能违反）。

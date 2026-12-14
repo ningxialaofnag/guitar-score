@@ -15,6 +15,7 @@ import com.guitarscore.contract.SolveOptions
 import com.guitarscore.contract.WeightTable
 import com.guitarscore.contract.StringTuning as ContractStringTuning
 import com.guitarscore.contract.Tuning as ContractTuning
+import com.guitarscore.core.fingering.FingeringKnowledgeBase
 import com.guitarscore.core.fingering.FingeringSolverImpl
 import com.guitarscore.core.fingering.FingeringSolverSettings
 import com.guitarscore.core.fingering.SoftCostRules
@@ -109,9 +110,9 @@ internal object Pipeline {
                 defaultTicksPerQuarter = loaded.score.ticks_per_quarter,
             ),
         )
-        // 知识库句柄：正式实现应落在 core/theory（StandardGuitarKnowledgeBase.load），
-        // 目前仓库里没有生产实现，见 TheoryKbHandle 的 KDoc。
-        val knowledgeBase = TheoryKbHandle(tuningId = loaded.score.tuning.tuning_id)
+        // 知识库句柄：生产实现已在 :core:fingering 的 FingeringKnowledgeBase（T-0305 顺手
+        // 补上的欠账）。工具不再自己写一份，避免两套权重映射。
+        val knowledgeBase = FingeringKnowledgeBase().load(loaded.score.tuning.tuning_id)
         val options = SolveOptions(
             beam_width = DEFAULT_BEAM_WIDTH,
             max_candidates = maxCandidates.coerceIn(1, 3),
@@ -186,102 +187,3 @@ internal fun LinearEvent.isPureTieStop(): Boolean {
 
 internal fun LinearEvent.isSounding(): Boolean = !is_rest && pitch_midi != null && !isPureTieStop()
 
-/**
- * 契约 `KbHandle` 的**工具内临时实现**。
- *
- * ## 为什么工具里要自己写一个
- *
- * `contracts.contract.KbHandle` 在仓库里没有生产实现：`StandardGuitarKnowledgeBase`
- * 的 KDoc 自己写着 `load(version): KbHandle` 尚未实现，唯一的实现是
- * `core/fingering/src/commonTest/.../ContractTimelineFixture.kt` 里的 `FakeKbHandle`
- * （测试夹具，不能给生产/工具用）。而 `FingeringSolverImpl.solve(timeline, kb, opts)`
- * 必须吃一个 `KbHandle`。
- *
- * 所以这里用**真实数据**装配一个最小句柄：
- * - 定弦/指板：`StandardGuitarKnowledgeBase` + `GuitarTunings`（与 `core/theory` 同一张表）；
- * - 权重：`SoftCostRules.builtInDefault()`（与 `rules/v1.0.0/fingering-weights.yaml`
- *   逐字段一致，由 `core/fingering` 的 `SoftCostRulesFileTest` 保证）。
- *
- * **没有伪造任何数值**。但它确实是临时接线：
- * TODO(T-0002 补丁)：正式实现应落在 `core/theory` 的
- * `StandardGuitarKnowledgeBase.load(version): KbHandle`，届时本类删除，工具直接复用。
- *
- * @param tuningId 曲谱定弦 id（`Score.tuning.tuning_id`）；未知 id 回退标准定弦。
- */
-internal class TheoryKbHandle(
-    tuningId: String,
-    private val rules: SoftCostRules = SoftCostRules.builtInDefault(),
-) : KbHandle {
-
-    private val knowledgeBase = StandardGuitarKnowledgeBase()
-
-    private val resolvedTuningId: String = GuitarTunings.normalizeId(tuningId)
-        .takeIf { GuitarTunings.byId(it) != null }
-        ?: GuitarTunings.STANDARD_ID
-
-    private val fretboard = knowledgeBase.fretboardFor(resolvedTuningId)
-
-    /** 工具没做版本化配置加载，请求版本恒为空。 */
-    override val requested_version: String = ""
-
-    override val effective_version: String = rules.version
-
-    override val is_fallback: Boolean = rules.isFallback
-
-    override val fallback_reason: String? = rules.fallbackReason
-
-    override fun tuning(id: String): ContractTuning {
-        val known = GuitarTunings.byId(id)
-        val resolvedId = if (known != null) GuitarTunings.normalizeId(id) else GuitarTunings.STANDARD_ID
-        val tuning: ModelTuning = known ?: GuitarTunings.standard
-        return ContractTuning(
-            version = MODEL_VERSION,
-            tuning_id = resolvedId,
-            name = tuningName(resolvedId),
-            strings = (1..ModelTuning.STANDARD_STRING_COUNT).map { stringId ->
-                val pitch = tuning.pitchOfString(stringId)
-                ContractStringTuning(
-                    string_id = stringId,
-                    open_pitch_midi = pitch.midi,
-                    open_pitch_name = pitch.fullName,
-                    open_string_label = "$stringId 弦 ${pitch.fullName}",
-                )
-            },
-        )
-    }
-
-    override fun fretPitch(stringId: Int, fret: Int): MidiPitch = fretboard.midiAt(stringId, fret)
-
-    /**
-     * 知识库权重 → 契约七项。
-     *
-     * 字段映射与 `FingeringSolverImpl.rulesFor` 的反向映射一致（那里是
-     * move←shift、position←openString、melody←voiceLeading、barre←commonPattern、
-     * hold←retention），所以这里回填后求解器拿到的仍然是同一组权重，不会二次改标定。
-     */
-    override fun weights(version: String): WeightTable {
-        val weights = rules.weights
-        return WeightTable(
-            version = rules.version,
-            min_engine_version = rules.minEngineVersion,
-            weights = FingeringWeights(
-                move = weights.shift,
-                stretch = weights.stretch,
-                hold = weights.retention,
-                melody = weights.voiceLeading,
-                righthand = weights.righthand,
-                barre = weights.commonPattern,
-                position = weights.openString,
-            ),
-            is_fallback = rules.isFallback,
-            fallback_reason = rules.fallbackReason,
-        )
-    }
-
-    private fun tuningName(id: String): String = when (id) {
-        GuitarTunings.STANDARD_ID -> "Standard E (E2 A2 D3 G3 B3 E4)"
-        GuitarTunings.DROP_D_ID -> "Drop D (D2 A2 D3 G3 B3 E4)"
-        GuitarTunings.DADGAD_ID -> "DADGAD (D2 A2 D3 G3 A3 D4)"
-        else -> id
-    }
-}
