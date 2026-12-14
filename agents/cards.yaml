@@ -1,0 +1,255 @@
+# 42 张任务卡 —— 由《开发手册 v1.1》表 9-2 抽取，不要手改；改手册后重跑 tools/import_cards.py
+version: 1
+cards:
+  - id: T-0001
+    wave: W0
+    role: A0
+    title: "契约与数据模型定稿（9 个接口 + 5 个 schema）"
+    deps: "—"
+    deliverable: "contracts/ 全量 + 符合性测试骨架"
+  - id: T-0002
+    wave: W0
+    role: A2
+    title: "指板表与定弦生成器（120 位全对）"
+    deps: "T-0001"
+    deliverable: "core/theory + 单元测试"
+  - id: T-0003
+    wave: W0
+    role: A7
+    title: "黄金集标注协议 + 首批五首"
+    deps: "T-0002"
+    deliverable: "core-test/golden 五首 + 协议文档"
+  - id: T-0004
+    wave: W0
+    role: A8
+    title: "测试基建与 CI 骨架（含四条边界检查）"
+    deps: "T-0001"
+    deliverable: "CI 流水线"
+  - id: T-0005
+    wave: W0
+    role: A3
+    title: "渲染方案十项验证（spike，不合并）"
+    deps: "—"
+    deliverable: "验证报告 + ADR"
+  - id: T-0006
+    wave: W0
+    role: A0
+    title: "许可证法律结论（AGPL 三选一）"
+    deps: "—"
+    deliverable: "书面结论"
+  - id: T-0007
+    wave: W0
+    role: A5
+    title: "音频链路延迟实测（目标机型）"
+    deps: "—"
+    deliverable: "实测数据表"
+  - id: T-0008
+    wave: W0
+    role: A6
+    title: "六线谱/TAB 识别可行性初测（20 页自建样本）"
+    deps: "—"
+    deliverable: "准确率初值 + 结论"
+  - id: T-0101
+    wave: W1
+    role: A2
+    title: "演奏顺序展开 + 死循环防护"
+    deps: "T-0001"
+    deliverable: "core/semantic 展开器"
+  - id: T-0102
+    wave: W1
+    role: A2
+    title: "变音作用域固化 + 乐理校验"
+    deps: "T-0101"
+    deliverable: "校验器 + 用例集"
+  - id: T-0103
+    wave: W1
+    role: A2
+    title: "MusicXML 导入与往返保真"
+    deps: "T-0001"
+    deliverable: "core/musicxml + 往返测试"
+  - id: T-0104
+    wave: W1
+    role: A1
+    title: "音高→弦品候选枚举"
+    deps: "T-0002"
+    deliverable: "core/fingering 候选枚举"
+  - id: T-0105
+    wave: W1
+    role: A1
+    title: "手型模型（含横按与部分横按）"
+    deps: "T-0104"
+    deliverable: "HandShape 生成"
+  - id: T-0201
+    wave: W2
+    role: A1
+    title: "硬约束过滤 + 按把位分段的张力模型"
+    deps: "T-0105"
+    deliverable: "过滤器 + 违反=0 断言"
+  - id: T-0202
+    wave: W2
+    role: A1
+    title: "软代价函数（六项）"
+    deps: "T-0201"
+    deliverable: "代价明细"
+  - id: T-0203
+    wave: W2
+    role: A1
+    title: "束搜索（束宽 64）与性能达标"
+    deps: "T-0202"
+    deliverable: "≤400ms 实测"
+  - id: T-0204
+    wave: W2
+    role: A1
+    title: "右手 p i m a 分配（含轮指）"
+    deps: "T-0203"
+    deliverable: "core/righthand"
+  - id: T-0205
+    wave: W2
+    role: A1
+    title: "局部重算与逐音锁定"
+    deps: "T-0203"
+    deliverable: "≤120ms 重算"
+  - id: T-0206
+    wave: W2
+    role: A8
+    title: "命令行 score-lint（批量求解/导出/打表）"
+    deps: "T-0203"
+    deliverable: "tools/score-lint"
+  - id: T-0207
+    wave: W2
+    role: A3
+    title: "排版骨架：断行、两端对齐、共用横坐标"
+    deps: "T-0001"
+    deliverable: "core/layout + 0.5px 断言"
+  - id: T-0301
+    wave: W3
+    role: A3
+    title: "指法标记布局与纵向避让（七级优先级）"
+    deps: "T-0207"
+    deliverable: "避让算法 + 碰撞断言"
+  - id: T-0302
+    wave: W3
+    role: A3
+    title: "按 system 取子集（演奏模式基础）"
+    deps: "T-0207"
+    deliverable: "子集坐标不变断言"
+  - id: T-0303
+    wave: W3
+    role: A4
+    title: "客户端外壳、曲库、整页看谱"
+    deps: "T-0207"
+    deliverable: "可运行安装包"
+  - id: T-0304
+    wave: W3
+    role: A4
+    title: "演奏模式（按行放大 + 自动推进）"
+    deps: "T-0302"
+    deliverable: "线距 ≥2.5mm 实测"
+  - id: T-0305
+    wave: W3
+    role: A4
+    title: "指法编辑与锁定界面"
+    deps: "T-0205"
+    deliverable: "重算不覆盖断言"
+  - id: T-0306
+    wave: W3
+    role: A7
+    title: "视觉回归（十个关键用例）"
+    deps: "T-0207"
+    deliverable: "快照基线"
+  - id: T-0401
+    wave: W4
+    role: A4
+    title: "播放与光标跟随（≤16ms）"
+    deps: "T-0303"
+    deliverable: "播放器 + 光标"
+  - id: T-0402
+    wave: W4
+    role: A4
+    title: "踏板、常亮、防误触"
+    deps: "T-0304"
+    deliverable: "设备实测记录"
+  - id: T-0403
+    wave: W4
+    role: A4
+    title: "手写笔批注层与坐标同步"
+    deps: "T-0304"
+    deliverable: "≤50ms + 不漂移"
+  - id: T-0404
+    wave: W4
+    role: A8
+    title: "MVD 集成打表 + 性能逐项达标"
+    deps: "T-0401…T-0403"
+    deliverable: "MVD 包 + 打表报告"
+  - id: T-0501
+    wave: W5
+    role: A5
+    title: "PCM 采集封装与降噪（平台侧）"
+    deps: "T-0404"
+    deliverable: "audio 接入层"
+  - id: T-0502
+    wave: W5
+    role: A5
+    title: "起音检测（谱通量 + 自适应阈值，≤60ms）"
+    deps: "T-0501"
+    deliverable: "OnsetEvent 流"
+  - id: T-0503
+    wave: W5
+    role: A5
+    title: "音高检测（概率 YIN，≤120ms）"
+    deps: "T-0502"
+    deliverable: "PitchResult"
+  - id: T-0504
+    wave: W5
+    role: A5
+    title: "节拍网格 + 窗口增量对齐（≤8ms）"
+    deps: "T-0503"
+    deliverable: "Calibrator"
+  - id: T-0505
+    wave: W5
+    role: A5
+    title: "错误分级、置信度门限、逐音报告"
+    deps: "T-0504"
+    deliverable: "PracticeReport"
+  - id: T-0506
+    wave: W5
+    role: A5
+    title: "转谱出口（单声部）"
+    deps: "T-0504"
+    deliverable: "可编辑谱面"
+  - id: T-0507
+    wave: W4–W6
+    role: A6
+    title: "识别通道前半：预处理、引擎接入、五线谱识别"
+    deps: "T-0006/T-0008"
+    deliverable: "识别链路（五线谱）"
+  - id: T-0507B
+    wave: W6
+    role: A6
+    title: "TAB 独立识别：弦线定位、品位数字、圈号与 pima，与五线谱交叉校验"
+    deps: "T-0507"
+    deliverable: "TAB 识别结果 + 音高一致性校验（不一致即报冲突）"
+  - id: T-0508
+    wave: W6
+    role: A8
+    title: "校准集成、调延迟、端到端验收"
+    deps: "T-0505"
+    deliverable: "验收记录"
+  - id: T-0601
+    wave: W6
+    role: A4
+    title: "鸿蒙兼容层测试"
+    deps: "T-0404"
+    deliverable: "兼容性报告"
+  - id: T-0602
+    wave: W6
+    role: A4
+    title: "崩溃上报与关键埋点"
+    deps: "T-0404"
+    deliverable: "埋点表"
+  - id: T-0603
+    wave: W6
+    role: A8
+    title: "打包签名、试用组织、回滚演练"
+    deps: "T-0404"
+    deliverable: "试用包 + 回滚记录"

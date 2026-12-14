@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# G0 提交门（手册 §8.2 八条）。每次 PR 前跑一次：bash _ci/g0.sh
+# 只做「语言无关、现在就能做」的检查；还不能自动化的一律明说「未实现」，不假装通过。
+#
+#   bash _ci/g0.sh                 按当前 git 改动检查
+#   ROLE=A1 bash _ci/g0.sh         指定角色做边界检查（CI 里由 PR 作者角色注入）
+#   bash _ci/g0.sh --seal          契约快照盖章（A0 改了契约、带 RFC 时用）
+set -uo pipefail
+
+cd "$(dirname "$0")/.." || exit 2
+PY=${PY:-python3}
+ROLE=${ROLE:-}
+BASE=${BASE:-main}
+RFC=${RFC:-}
+FAIL=0
+
+ok()   { printf '  \033[32m✓\033[0m %s\n' "$1"; }
+bad()  { printf '  \033[31m✗\033[0m %s\n' "$1"; FAIL=1; }
+skip() { printf '  \033[33m·\033[0m %s\n' "$1"; }
+
+echo "G0 提交门　角色=${ROLE:-未指定}　基线=${BASE}"
+
+# ── 1. 静态检查 ────────────────────────────────────────────────
+if [ -f Makefile ] && grep -q '^lint:' Makefile; then
+  make -s lint 2>&1 | tail -20 && ok "静态检查（make lint）" || bad "静态检查未过"
+else
+  skip "静态检查：还没有 Makefile/lint 目标（0a 定语言后接上）"
+fi
+
+# ── 2. 单元测试 ────────────────────────────────────────────────
+if [ -f Makefile ] && grep -q '^test:' Makefile; then
+  make -s test 2>&1 | tail -20 && ok "单元测试（make test）" || bad "单元测试未过"
+else
+  skip "单元测试：还没有测试入口（0a 定语言后接上）"
+fi
+
+# ── 3. 边界：写权 + 依赖方向 + 平台依赖 ────────────────────────
+if [ -n "$ROLE" ]; then
+  if $PY _ci/check_boundary.py --role "$ROLE" --base "$BASE" ${RFC:+--rfc "$RFC"}; then
+    ok "写权边界（$ROLE）"
+  else
+    bad "写权边界（$ROLE）"
+  fi
+else
+  bad "没有传 ROLE，无法校验写权边界（CI 必须注入 PR 作者角色）"
+fi
+
+if [ -f Makefile ] && grep -q '^deps:' Makefile; then
+  make -s deps 2>&1 | tail -20 && ok "依赖方向（make deps）" || bad "依赖方向违规"
+else
+  skip "依赖方向：tools/lint-deps 未实现（W0 T-0004 交付）"
+fi
+
+PLAT=$(grep -rIl --include='*.py' --include='*.kt' --include='*.java' --include='*.dart' --include='*.ts' \
+        -E '^\s*(import|from)\s+(android\.|okhttp|androidx\.|java\.io\.File)' core/ 2>/dev/null | head -5 || true)
+if [ -z "$PLAT" ]; then ok "core/ 无平台依赖"; else bad "core/ 出现平台依赖：$PLAT"; fi
+
+# ── 4. 契约快照 ────────────────────────────────────────────────
+seal() { $PY - "$@" <<'PY'
+import hashlib, os, sys
+root = "contracts"
+h = hashlib.sha256()
+for dirpath, dirnames, filenames in os.walk(root):
+    dirnames.sort()
+    for name in sorted(filenames):
+        if name in (".snapshot", ".gitkeep"):
+            continue
+        p = os.path.join(dirpath, name)
+        h.update(p.encode() + b"\0")
+        h.update(hashlib.sha256(open(p, "rb").read()).digest())
+print(h.hexdigest())
+PY
+}
+if [ "${1:-}" = "--seal" ]; then
+  seal > contracts/.snapshot
+  echo "已盖章：contracts/.snapshot = $(cat contracts/.snapshot)"
+  exit 0
+fi
+NOW=$(seal)
+if [ ! -f contracts/.snapshot ]; then
+  bad "contracts/.snapshot 不存在（首次由 A0 运行 bash _ci/g0.sh --seal）"
+elif [ "$NOW" != "$(cat contracts/.snapshot)" ]; then
+  if [ -n "$RFC" ]; then ok "契约已变更，带 RFC：$RFC（合入后重盖章）"; else bad "契约被改动且没有 RFC 编号"; fi
+elif [ -n "$RFC" ]; then
+  bad "声称带 RFC 但契约快照没变，RFC 编号是多余的"
+else
+  ok "契约快照未变"
+fi
+
+# ── 5. 构建与产物预算 ─────────────────────────────────────────
+if [ -f Makefile ] && grep -q '^build:' Makefile; then
+  make -s build 2>&1 | tail -10 && ok "构建" || bad "构建失败"
+else
+  skip "构建：未接入（0a 定语言后接上）；N-29 产物体积预算随之生效"
+fi
+
+# ── 6. 提交信息与卡号 ────────────────────────────────────────
+MSG=$(git log -1 --pretty=%B 2>/dev/null || true)
+if printf '%s' "$MSG" | grep -qE '^[a-z]+\([a-z0-9./-]+\): .+'; then
+  ok "提交信息格式"
+else
+  bad "提交信息不符合 <type>(<scope>): <subject>"
+fi
+if printf '%s' "$MSG" | grep -qE 'T-[0-9]{4}B?'; then
+  ok "提交信息关联任务卡"
+else
+  bad "提交信息没写卡号（T-XXXX）"
+fi
+
+# ── 7. 改动规模 ──────────────────────────────────────────────
+FILES=$(git diff --name-only "$BASE"...HEAD 2>/dev/null | wc -l | tr -d ' ')
+LINES=$(git diff --shortstat "$BASE"...HEAD 2>/dev/null | grep -oE '[0-9]+ insertion|[0-9]+ deletion' | grep -oE '^[0-9]+' | paste -sd+ - | bc 2>/dev/null || echo 0)
+if [ "${FILES:-0}" -le 40 ] && [ "${LINES:-0}" -le 800 ]; then
+  ok "改动规模（$FILES 文件 / ${LINES:-0} 行）"
+else
+  bad "改动过大（$FILES 文件 / ${LINES:-0} 行），拆卡或写拆分说明"
+fi
+
+# ── 8. 无写权目录：见第 3 条（check_boundary 已按权限矩阵核对） ──
+ok "无写权目录核对（并入第 3 条）"
+
+echo
+if [ $FAIL -eq 0 ]; then echo -e "\033[32mG0 通过\033[0m"; else echo -e "\033[31mG0 未过\033[0m"; fi
+exit $FAIL

@@ -1,0 +1,10 @@
+# 各角色工作位（worktree）不放仓库内，见 ../.wt/
+.DS_Store
+*.log
+# 构建产物
+build/
+dist/
+out/
+.dart_tool/
+.gradle/
+node_modules/
