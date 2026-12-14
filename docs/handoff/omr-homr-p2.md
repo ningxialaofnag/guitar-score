@@ -89,7 +89,25 @@
       BGR2GRAY+CLAHE 差 **3/5,208,960 像素、最大差 1**；segnet 掩码**逐位一致**。
   - 测试 fixture：`core/omr/src/jvmTest/resources/homr/preprocess/`、
     `tools/omr-corpus/src/test/resources/homr/`；真实页对照数据只放 `/tmp`，不进仓库。
-- 下一步：M3 staff detection/去透视/关系/符头检测。
+- **M3 谱表检测（2026-12-15）**：
+  - `homr/HomrGeometry.kt`：OpenCV `minAreaRect`（凸包 + 对边扫描）、`boxPoints`、
+    `intersectConvexConvex`/`pointPolygonTest`（`do_polygons_overlap`），以及 `cv2.rotatedRectangleIntersection`
+    的 float32 逐运算移植（`isIntersecting`，含零宽高矩形返回 NONE、贴边/角点算相交、同矩形 FULL 行为）。
+  - `homr/HomrContours.kt`：`findContours(RETR_TREE, CHAIN_APPROX_SIMPLE)` 等价的外轮廓链码扫描 + 简化、
+    `createRotatedBoundingBoxes`、`mergeOverlayingBoundingBoxes`、`TouchFilter`。
+  - `homr/HomrStaffDetection.kt`：`prepare_staff_image`、`make_lines_stronger`、`StaffLineSegment`、
+    `StaffAnchor`、`connect_staff_lines`、`find_staff_anchors`、`are_lines_parallel/crossing`、
+    `begins_or_ends_on_one_staff_line`、`find_raw_staffs_by_connecting_line_fragments`、
+    `remove_duplicate_staffs`、`merge_staffs_in_same_row`、`resample_staff(s)`、`filter_edge_of_vision`、
+    `filter_neighbor_page`、`find_staffs_without_clef`、`predict_other_anchors_from_clefs`、`break_wide_fragments`。
+  - 真实扫描页（doc01 p0033，1920×2713）对照：895 个 staff fragment 与 OpenCV **逐框同中心同尺寸**
+    （最小二乘中心差 < 0.001；2 个 45° 退化并列框形状等价）；谱表 8 个、每表 5 线、x/y 范围与逐点位置一致
+    （采样最大差 0.5 px；8 个表里 7 个网格点数完全一致，1 个差 1 点，来自一个 bar-line 锚点在 float32
+    边界上的归属差异）。`HomrStaffDetectionRefTest` 通过。
+  - 已知残余差异：`minAreaRect` 用 double 实现，OpenCV 旋转卡壳是 float32，个别中心/尺寸差 1 ulp
+    （≤0.0005 px）；极少数轴对齐贴边判定因此翻转，最多影响一个锚点/一个重采样点，不影响谱表范围与线位置。
+- 下一步：M3 其余部分（note_detection、bar_line_detection、staff_relations、staff_regions、staff_dewarping）；
+  然后 M4 transformer（encoder/decoder/staff2score）与 M5（number_recognition/system_repair/MusicXML）。
 - 平台绑定（Android/iOS ONNX Runtime）尚未开始；P2 的完成时间受此影响，App 内识别入口仍待 P3。
 
 ## 6. 风险与注意
