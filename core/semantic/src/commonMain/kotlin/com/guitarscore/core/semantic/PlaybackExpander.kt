@@ -12,6 +12,8 @@ import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.contract.PlaybackMapEntry
 import com.guitarscore.contract.Repeat
 import com.guitarscore.contract.Score
+import com.guitarscore.contract.Slur
+import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.Tick
 import com.guitarscore.contract.Volta
 
@@ -97,6 +99,11 @@ data class ExpansionOptions(
  * 7. **延音线/连音线引用不重写**：`tie.tie_group_id`、`slur_ids`、`note_id` 原样
  *    保留；同一延音链在每一遍里各出现一次，靠 `linear_index` + `pass_number`
  *    区分是哪一遍。消费方判断“这一遍里是否连续”必须看线性序号，不能只看 group id。
+ * 8. **`slur_kinds` 只给连音起点填**：种类在 `Score.slurs` 里，不在 `Event` 上，
+ *    所以展开时按 `slur_id` 查表带出来（见 [slurKindsOf]）。终点事件的 `slur_kinds`
+ *    保持空 map——契约写的是“空 map 表示该事件不是任何连音的起点”，填在终点会让
+ *    消费方把终点误判成起点。节点的“我是某个连音的终点”这个事实仍由
+ *    `source_event.slur_ids` 表达，两者不互相替代。
  */
 internal class PlaybackExpander(
     private val score: Score,
@@ -122,6 +129,20 @@ internal class PlaybackExpander(
     private val jumpsByFrom: Map<Int, List<Jump>> =
         score.playback_map.jumps.groupBy { it.from_measure_index }
     private val voltas: List<Volta> = score.playback_map.voltas
+
+    /**
+     * `slur_id → Slur` 索引，来自 `Score.slurs`。
+     *
+     * 为什么展开时就查表、而不是让消费方回查 `Score`：求解器（A1）的入口是
+     * [LinearTimeline]，手里不一定有 `Score`，而同一个 `note_id` 在反复后会出现多遍，
+     * 回查还得自己建 `note_id → Slur` 映射，容易漏。种类随线性事件一起带出去，
+     * 消费方零成本。
+     *
+     * 重复的 `slur_id` 按出现顺序后者覆盖前者（与 `validate` 按 id 查事件的取法一致）；
+     * 属于数据错误，由后续校验处理。
+     */
+    private val slurById: Map<String, Slur> =
+        score.slurs.associateBy { slur -> slur.slur_id }
 
     /**
      * 会被当作 Fine 终止点的小节：`kind=fine` 记号所在小节，以及 D.C./D.S. 上
@@ -407,6 +428,7 @@ internal class PlaybackExpander(
                     duration_tick = event.duration_tick,
                     pitch_midi = event.pitch_midi,
                     is_rest = event.is_rest,
+                    slur_kinds = slurKindsOf(event),
                     source_event = event,
                 ),
             )
@@ -448,6 +470,32 @@ internal class PlaybackExpander(
         if (frame != null) return maxOf(count, frame.iteration)
         if (voltaAt(position) != null) return maxOf(count, currentPass)
         return count
+    }
+
+    /**
+     * 本事件作为**连音起点**时要带出的 `slur_id → 种类`。
+     *
+     * 规则（契约 `LinearEvent.slur_kinds`）：
+     * - 键必须取自本事件自己的 `slur_ids`；
+     * - 只有 `Slur.from_note_id` 就是本事件的才填——空 map 的语义是“不是任何连音的
+     *   起点”，把终点也填上会让消费方把终点误判成起点；
+     * - 查不到种类的 id（悬挂引用：`slur_ids` 里有、`Score.slurs` 里没有）不填，
+     *   因为实在没有种类可给；这类数据由 `validate` 的 `SLUR_NOT_DECLARED` 报错，
+     *   本方法**不静默改写** `source_event.slur_ids`，原始的引用原样留在事件上。
+     *
+     * 每遍奏响都会走一遍 `emitMeasure`，所以反复时同一 `note_id` 的每一遍都各自填一份
+     * （不是只在第一遍填）——这是“同一 `note_id` 多遍出现”口径下的正确行为。
+     */
+    private fun slurKindsOf(event: Event): Map<String, SlurKind> {
+        if (event.slur_ids.isEmpty() || slurById.isEmpty()) return emptyMap()
+        var kinds: MutableMap<String, SlurKind>? = null
+        for (slurId in event.slur_ids) {
+            val slur = slurById[slurId] ?: continue
+            if (slur.from_note_id != event.note_id) continue
+            val map = kinds ?: LinkedHashMap<String, SlurKind>(event.slur_ids.size).also { kinds = it }
+            map[slurId] = slur.kind
+        }
+        return kinds ?: emptyMap()
     }
 
     private data class RepeatFrame(

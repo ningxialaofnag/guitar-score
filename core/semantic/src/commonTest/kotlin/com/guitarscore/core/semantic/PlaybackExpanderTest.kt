@@ -382,6 +382,97 @@ class PlaybackExpanderTest {
         )
     }
 
+    /**
+     * `slur_kinds`：连音起点的事件必须带出种类（种类只在 `Score.slurs` 里，不在 Event 上），
+     * 终点按契约留空——空 map 的语义是“不是任何连音的起点”。
+     */
+    @Test
+    fun startEventCarriesItsSlurKindAndTargetStaysEmpty() {
+        val score = scoreOf(
+            measures = listOf(
+                monophonicMeasure(
+                    0,
+                    event("a", 0, onset = 0, duration = QUARTER, midi = 67, slurIds = listOf("sl1")),
+                    event("b", 0, onset = QUARTER, duration = QUARTER, midi = 69, slurIds = listOf("sl1")),
+                ),
+            ),
+            slurs = listOf(Slur("sl1", "a", "b", SlurKind.SLIDE)),
+        )
+
+        val timeline = ScoreSemantics.expand(score)
+        assertTimelineInvariants(timeline, score)
+
+        val start = timeline.events.single { it.note_id == "a" }
+        val target = timeline.events.single { it.note_id == "b" }
+        assertEquals(
+            mapOf("sl1" to SlurKind.SLIDE),
+            start.slur_kinds,
+            "起点必须带出真实种类，而不是让消费方一律按 LEGATO 猜",
+        )
+        assertTrue(target.slur_kinds.isEmpty(), "终点不填种类（契约：空 map 表示不是起点）")
+        assertEquals(listOf("sl1"), target.source_event.slur_ids, "终点的“我是终点”仍由 slur_ids 表达")
+    }
+
+    /** 反复时同一个 `note_id` 会出现多遍，**每一遍**都要带种类，不能只在第一遍填。 */
+    @Test
+    fun slurKindsAreFilledOnEveryPassNotJustTheFirst() {
+        val score = scoreOf(
+            measures = listOf(
+                monophonicMeasure(
+                    0,
+                    event("a", 0, onset = 0, duration = QUARTER, midi = 64, slurIds = listOf("sl1")),
+                    event("b", 0, onset = QUARTER, duration = QUARTER, midi = 66, slurIds = listOf("sl1")),
+                ),
+            ),
+            repeats = listOf(Repeat(from_measure_index = 0, to_measure_index = 0, times = 2)),
+            slurs = listOf(Slur("sl1", "a", "b", SlurKind.PULL_OFF)),
+        )
+
+        val timeline = ScoreSemantics.expand(score)
+        assertTimelineInvariants(timeline, score)
+
+        val starts = timeline.events.filter { it.note_id == "a" }
+        assertEquals(2, starts.size, "反复两遍 = 两个线性事件")
+        assertEquals(listOf(1, 2), starts.map { it.pass_number })
+        for (start in starts) {
+            assertEquals(
+                mapOf("sl1" to SlurKind.PULL_OFF),
+                start.slur_kinds,
+                "第 ${start.pass_number} 遍的 linear_index=${start.linear_index} 也要带种类",
+            )
+        }
+        assertTrue(
+            timeline.events.filter { it.note_id == "b" }.all { it.slur_kinds.isEmpty() },
+            "两遍的终点都留空",
+        )
+    }
+
+    /**
+     * 悬挂引用（`slur_ids` 里有、`Score.slurs` 里没有）：没有种类可填，所以不填；
+     * 原始 id 仍留在 `source_event.slur_ids` 上，由 `validate` 的 `SLUR_NOT_DECLARED`
+     * 报错——不静默丢弃，也不把 id 从事件上抹掉。
+     */
+    @Test
+    fun danglingSlurIdIsLeftUnfilledAndReportedByValidate() {
+        val score = scoreOf(
+            measures = listOf(
+                monophonicMeasure(
+                    0,
+                    event("a", 0, onset = 0, duration = WHOLE_BAR, midi = 67, slurIds = listOf("ghost")),
+                ),
+            ),
+            slurs = emptyList(),
+        )
+
+        val timeline = ScoreSemantics.expand(score)
+        assertTimelineInvariants(timeline, score)
+
+        val only = timeline.events.single()
+        assertTrue(only.slur_kinds.isEmpty(), "查不到种类的 id 不填")
+        assertEquals(listOf("ghost"), only.source_event.slur_ids, "悬挂引用原样保留，不被静默改写")
+        assertHasIssue(ScoreSemantics.validate(score), IssueCodes.SLUR_NOT_DECLARED)
+    }
+
     // ── 8. 前置条件与空谱 ─────────────────────────────────────────────────
 
     @Test
