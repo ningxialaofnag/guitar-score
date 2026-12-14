@@ -25,6 +25,7 @@
 | PDFium（经 pdfrx / pdfium_flutter） | PDF 渲染 | BSD-3-Clause |
 | librosa | 音频特征、起音、节拍（Python，做离线分析与标定工具） | ISC |
 | ONNX Runtime | 模型推理运行时（端上） | MIT |
+| ONNX Runtime Java 1.20.0 | 真实模型 JVM 验证：`tools/omr-onnx`（T-0507）；MIT，jar 约 93 MB 不进仓库；core/ 不依赖 | MIT |
 | TensorFlow Lite | 端上推理运行时 | Apache-2.0 |
 | whisper.cpp | 语音/音频转写，体积小可端上跑 | MIT |
 | PaddleOCR | 文字检测与识别（谱面文字、标题、作曲者） | Apache-2.0 |
