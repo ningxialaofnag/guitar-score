@@ -74,20 +74,40 @@ import kotlin.time.TimeSource
  * 如果按五线谱的 1 space 弦距算（spike 明确说会压品位数字），则变成每页 10 行 ——
  * 这就是 spike「整页行数由 10 降到 7」在实现里的落点。
  *
- * # 六、性能（实测，2026-12-14，macOS 27.0.1 / arm64 / OpenJDK 21.0.2）
+ * # 六、纵向避让（T-0301，只改 y）
+ *
+ * 六线谱的品味数字/左手圈号/右手 pima 由同一根弦线上下的三块区域分走，弦距只有 2 space
+ * 而文字盒高 1.3 space，相邻弦之间必然互相压。`GlyphFactory` 先按锚点发射草稿，再由
+ * [VerticalAvoidance] 逐列分配：按七级优先级定序、取最近空位、不重叠；带外或超过
+ * [LayoutRules.marker_max_displacement_spaces] 的标记按优先级丢弃并记进
+ * `ScoreLayoutResult.avoidance`。**只改 y**：`event_x` 与「字形中心 = event_x」不受影响。
+ *
+ * 优先级、方向约定与算法依据全部写在 `VerticalAvoidance.kt` 的文件头 KDoc 里；
+ * 本节只记它对整体几何的影响：标记不会越过最后一条五线谱线，也不会越过
+ * `tab_bottom + system_padding_bottom_spaces`，所以 `SystemLayout` 的 y_top/y_bottom
+ * 与分页行数（每页 7 行）都不变——避让不重新分页。
+ *
+ * # 七、性能（实测，2026-12-14，macOS 27.0.1 / arm64 / OpenJDK 21.0.2）
  *
  * 200 小节 × 4 事件 = 800 个线性事件的整曲谱面，`build` 全流程（摊平谱面 →
- * 分列 → 断行 → 两端对齐 → 分页 → 字形）实测（预热 3 次后取 7 次中位数，四轮）：
+ * 分列 → 断行 → 两端对齐 → 分页 → 字形 → 纵向避让）。T-0301 加入避让后重测
+ * （预热 3 次后取 7 次中位数，多轮）：
  *
- * - 线距 1.50 mm（竖屏整页，25 system / 4 页）：**1.38–1.50 ms**
- * - 切到 2.88 mm（50 system / 17 页）：**1.24–1.49 ms**
- * - 2.88 mm 演奏模式（一行一页，50 页）：**1.11–1.23 ms**
- * - 预算 200 ms（N-06），最慢 1.50 ms → 余量 **≥130 倍**。
+ * - 线距 1.50 mm（竖屏整页，25 system / 4 页）：**1.42–2.40 ms**
+ * - 切到 2.88 mm（50 system / 17 页）：**1.32–2.44 ms**
+ * - 2.88 mm 演奏模式（一行一页，50 页）：**1.25–1.68 ms**
+ * - 其中**纵向避让**（800 列 / 2400 个标记）：稳态 **0.138–0.147 ms**（独立预热 10 轮后
+ *   取 9 轮中位数），首次进入（JIT 未编译）0.11–0.65 ms；**预算 5 ms → 余量 ≥34 倍**。
+ * - 契约预算 200 ms（N-06），最慢 2.44 ms → 余量 **≥82 倍**。
  *
- * 比「按演奏顺序展开」那一版慢约 0.3 ms：多的是逐小节摊平、建「线性序号 → 列」映射、
- * 以及谱面事件要保留多遍的 `linear_indices`。单声部小节不重复排序（`Measure.scheduledEvents`）
- * 是主要的优化点；再往下抠就得把两阶段构建合并成一个可变对象，那会牺牲可读性，
- * 在 130 倍余量面前不值得。
+ * 区间而不是单点：本机同时跑着并行卡的 Gradle 构建，同一份代码安静时 1.3–1.5 ms
+ * （与 T-0207 交接单记录的 1.38–1.50 ms 一致）、有竞争时 2.3–2.4 ms。不管哪一档，
+ * 都离 200 ms 很远；避让本身的稳态值不受这个影响（0.14 ms 上下）。
+ *
+ * T-0207 那一版比「按演奏顺序展开」慢约 0.3 ms：多的是逐小节摊平、建「线性序号 → 列」
+ * 映射、以及谱面事件要保留多遍的 `linear_indices`；单声部小节不重复排序
+ * （`Measure.scheduledEvents`）是主要优化点。T-0301 的避让是逐列贪心（候选位置完备、
+ * 每列 O(k²)，k = 本列标记数 ≤ 3 × 和弦音数），没有全局优化，也不需要。
  *
  * 数字由 `LayoutPerformanceTest` 每次跑测试时重新实测并打印，不是估的，也不是
  * 拿 spike 的渲染层数字顶替。测量命令：
@@ -95,10 +115,9 @@ import kotlin.time.TimeSource
  * 它不是渲染层那个「<0.01 ms 的重排」——spike §2.4 明说那 200 ms 预算几乎全在
  * 上游布局，本实现就是那份上游。
  *
- * # 七、已知限制（如实列出，不在本卡范围内）
+ * # 八、已知限制（如实列出，不在本卡范围内）
  *
- * 1. 未做纵向避让：左手圈号/右手字母可能与相邻弦线的数字碰撞（T-0301 的七级优先级）。
- * 2. 未做符干、符桁、连音线弧、临时记号、调号/拍号宽度；谱号只占位不画字形。
+ * 1. 未做符干、符桁、连音线弧、临时记号、调号/拍号宽度；谱号只占位不画字形。
  * 3. 未画反复记号/一二房：排版只印一遍是对的，但页面上**还看不出哪里是反复**
  *    （没有 `|:` / `:|` 与房号）。反复记号的绘制属于渲染层（T-0306 视觉回归）。
  * 4. 末行不拉满、慢速乐段不压缩（没有「宁可挤一点也不换行」的手工断行覆盖）。
@@ -152,6 +171,8 @@ class ScoreLayoutEngine(
             else -> pageCapacity(geometry, rules)
         }
         val glyphFactory = GlyphFactory(rules)
+        // 纵向避让的记账本（T-0301）：一次 build 一个，最后汇总进结果的 `avoidance`。
+        val avoidanceLedger = AvoidanceLedger()
         val eventCount = timeline.events.size
         // linear_index → (system 下标, 该事件在本 system event_x 里的下标)
         val systemByLinearIndex = IntArray(eventCount) { UNMAPPED }
@@ -226,6 +247,7 @@ class ScoreLayoutEngine(
                 rightEdge = geometry.right_edge,
                 yTop = yTop,
                 columns = columns,
+                ledger = avoidanceLedger,
             )
 
             systems.add(
@@ -277,6 +299,7 @@ class ScoreLayoutEngine(
             offsetByLinearIndex = offsetByLinearIndex,
             columnByLinearIndex = model.columnByLinearIndex,
             build_elapsed_nanos = elapsed.inWholeNanoseconds,
+            avoidance = avoidanceLedger.toReport(),
         )
     }
 
@@ -435,6 +458,7 @@ class ScoreLayoutEngine(
         hash.add(rules.staff_space_mm)
         hash.add(rules.px_per_mm)
         hash.add(rules.tab_string_spacing_spaces)
+        hash.add(rules.marker_max_displacement_spaces)
         hash.add(printedEventCount)
         for (system in systems) {
             hash.add(system.system_index)
@@ -453,7 +477,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.2.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.3.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

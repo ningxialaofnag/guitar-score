@@ -56,6 +56,11 @@ internal class ScoreLayoutResult(
      * 时 `build` 抛 [com.guitarscore.contract.BudgetExceededException]）。
      */
     val build_elapsed_nanos: Long,
+    /**
+     * 纵向避让的记账（**不是契约字段**，诊断用）：放置了多少标记、丢了哪些（含原因与优先级）、
+     * 最大位移、避让本身耗时。极端拥挤时「丢了什么」在这里可查，渲染层与测试都读它。
+     */
+    val avoidance: AvoidanceReport,
 ) : LayoutResult {
 
     override val system_count: Int get() = systems.size

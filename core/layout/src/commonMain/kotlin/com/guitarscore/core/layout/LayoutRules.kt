@@ -58,6 +58,10 @@ package com.guitarscore.core.layout
  * @property barline_thickness_spaces 小节线粗（space）。
  * @property clef_width_spaces 谱号占位宽（space）。
  * @property trailing_barline_spaces 末 system 不拉满时，最后一个音符到收尾小节线的距离（space）。
+ * @property marker_max_displacement_spaces 单个标记为了避让可以离开自己锚点的最大纵向距离（space）。
+ *   默认 4.0 ≈ 两根六线谱弦距：足够把被压住的圈号/pima 让到相邻弦的空位，又不会让它
+ *   「跑到离自己那根弦两丈远」。超上限的标记不是硬挤，而是按优先级丢弃并记账
+ *   （见 `VerticalAvoidance` 文件头 §5）。
  */
 data class LayoutRules(
     val rules_version: String = DEFAULT_RULES_VERSION,
@@ -82,6 +86,7 @@ data class LayoutRules(
     val barline_thickness_spaces: Double = 0.12,
     val clef_width_spaces: Double = 2.0,
     val trailing_barline_spaces: Double = 2.0,
+    val marker_max_displacement_spaces: Double = 4.0,
 ) {
 
     init {
@@ -103,6 +108,9 @@ data class LayoutRules(
         }
         require(notehead_width_spaces > 0.0 && notehead_height_spaces > 0.0) { "符头尺寸必须 > 0" }
         require(text_font_height_spaces > 0.0 && text_char_width_spaces > 0.0) { "文字尺寸必须 > 0" }
+        require(marker_max_displacement_spaces > 0.0) {
+            "marker_max_displacement_spaces 必须 > 0（0 会让任何避让都只能丢弃），实际 $marker_max_displacement_spaces"
+        }
     }
 
     // ── 由 space 派生的几何（不参与 data class equals，纯函数） ──────────────
@@ -133,7 +141,7 @@ data class LayoutRules(
 
     companion object {
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.0.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.1.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -152,7 +160,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.0.0-space2.88mm",
+            rules_version = "layout-rules/1.1.0-space2.88mm",
         )
     }
 }

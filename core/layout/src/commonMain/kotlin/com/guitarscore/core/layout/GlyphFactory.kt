@@ -2,6 +2,7 @@ package com.guitarscore.core.layout
 
 import com.guitarscore.contract.Glyph
 import kotlin.math.max
+import kotlin.time.TimeSource
 
 /*
  * 字形装配：把「列 + x + 纵向几何」翻译成契约的 Glyph 列表。
@@ -15,8 +16,18 @@ import kotlin.math.max
  * - `Glyph.kind` 用契约示例里的名字；五线谱线用 "staff_line"，六线谱线用 "string_line"，
  *   两者必须能被渲染层区分（线宽/抗锯齿一致，只是语义不同）。
  *
- * 这里**只做骨架**：不做纵向避让、不做连桁/符杠/临时记号、不做符干。那些是 T-0301 的活。
- * 骨架阶段 glyph 的作用是证明「坐标只有一个来源」并把谱面结构立起来，不是好看的谱。
+ * # 两阶段：先发射草稿，再纵向分配（T-0301）
+ *
+ * 1. **发射**（[emitEventGlyphs]）：只决定「这个字形想待在哪」——x 仍然只从 `event_x` 派生
+ *    （`x ± 半宽`，中心 = event_x），y 是锚点（品位数字居中在弦线、左手圈号在其上、
+ *    右手 pima 在其下）。不产生 `Glyph`，只产生 [GlyphDraft]。
+ * 2. **纵向分配**（[VerticalAvoidance.resolve]）：逐列把同一 `event_x` 上的标记错开、
+ *    或者按优先级丢弃（记账见 [AvoidanceLedger]）。**只改 y，不碰 x**（F-04）。
+ * 3. **装配**：把留下的草稿按顺序转成 `Glyph`，`glyph_id` 在这里按最终下标编号，
+ *    所以丢弃不会留下 id 空洞。
+ *
+ * 被丢弃的只会是第 4 级以下的标记（品位数字/圈号/pima），而且「低优先级先丢」由
+ * [VerticalAvoidance] 保证；符头、谱线、小节线、谱号永远不参与分配。
  */
 
 /** 纵向定位：把音高/弦号换算成页面逻辑 y。 */
@@ -82,9 +93,12 @@ internal class VerticalMapper(
  * 生成一个 system 的全部字形。
  *
  * 排列顺序固定（先线、再谱号、再逐列事件、列间小节线、收尾小节线），因此同一输入的
- * `glyphs` 列表逐项相等（幂等断言依赖这一点）。
+ * `glyphs` 列表逐项相等（幂等断言依赖这一点）。纵向避让只在列内调整 y / 丢弃低优先级标记，
+ * 不改变这个顺序。
  */
 internal class GlyphFactory(private val rules: LayoutRules) {
+
+    private val avoidance = VerticalAvoidance(rules)
 
     fun build(
         systemIndex: Int,
@@ -95,10 +109,11 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         rightEdge: Double,
         yTop: Double,
         columns: List<LayoutColumn>,
+        ledger: AvoidanceLedger,
     ): List<Glyph> {
         val space = rules.space_px
         val vertical = VerticalMapper(rules, staff_top = yTop)
-        val glyphs = ArrayList<Glyph>()
+        val drafts = ArrayList<GlyphDraft>()
 
         // 不拉满的末行：谱线画到最后一个音符之后一点，而不是硬撑到页宽。
         val contentRight = if (justified) {
@@ -108,10 +123,13 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         }
         val lineWidth = max(0.0, contentRight - leftMargin)
 
+        // 纵向避让的合法带：不许压最后一条五线谱线；下方可以用系统的下留白（留给右手标记）。
+        val bandTop = vertical.staff_bottom + rules.staff_line_thickness_spaces * space / 2.0
+        val bandBottom = vertical.tab_bottom + rules.system_padding_bottom_spaces * space
+
         // 1) 五线谱线
         vertical.staffLineYs().forEach { lineY ->
-            glyphs.addGlyph(
-                systemIndex = systemIndex,
+            drafts.addDraft(
                 kind = "staff_line",
                 x = leftMargin,
                 y = lineY - rules.staff_line_thickness_spaces * space / 2.0,
@@ -123,8 +141,7 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         }
         // 2) 六线谱弦线：间距必须 = tab_string_spacing_spaces space（默认 2 space）
         vertical.tabLineYs().forEach { lineY ->
-            glyphs.addGlyph(
-                systemIndex = systemIndex,
+            drafts.addDraft(
                 kind = "string_line",
                 x = leftMargin,
                 y = lineY - rules.staff_line_thickness_spaces * space / 2.0,
@@ -135,8 +152,7 @@ internal class GlyphFactory(private val rules: LayoutRules) {
             )
         }
         // 3) 谱号占位（真正的 G 谱号由渲染层按 SMuFL 4 space 尺度画）
-        glyphs.addGlyph(
-            systemIndex = systemIndex,
+        drafts.addDraft(
             kind = "clef",
             x = leftMargin + 0.3 * space,
             y = vertical.staffLineYs().first(),
@@ -146,50 +162,74 @@ internal class GlyphFactory(private val rules: LayoutRules) {
             eventLinearIndex = null,
         )
 
-        // 4) 逐列事件 + 列间小节线
+        // 4) 阶段一：逐列发射草稿 + 列间小节线，按最终顺序攒成「块」。
+        //    分两阶段只是为了**只计避让**：草稿发射不算进 5 ms 预算里，也避免每列两次
+        //    单调时钟调用（800 列实测会吃掉构建时间的 7%）。
+        val chunks = ArrayList<GlyphChunk>(slice.column_count * 2)
         for (offset in 0 until slice.column_count) {
-            val columnIndex = slice.first_column + offset
-            val column = columns[columnIndex]
+            val column = columns[slice.first_column + offset]
             val x = xs[offset]
 
             if (offset > 0 && column.is_measure_start) {
                 val barlineX = (xs[offset - 1] + x) / 2.0
-                glyphs.addBarline(systemIndex, barlineX, vertical)
+                chunks.add(GlyphChunk(listOf(barlineDraft(barlineX, vertical)), GlyphChunk.NO_COLUMN))
             }
 
+            val columnDrafts = ArrayList<GlyphDraft>(column.events.size * 3)
             for (event in column.events) {
-                emitEventGlyphs(glyphs, systemIndex, event, x, vertical)
+                emitEventGlyphs(columnDrafts, event, x, vertical)
+            }
+            if (columnDrafts.isNotEmpty()) {
+                chunks.add(GlyphChunk(columnDrafts, offset))
             }
         }
 
         // 5) 收尾小节线
-        glyphs.addBarline(systemIndex, contentRight, vertical)
-        return glyphs
+        chunks.add(GlyphChunk(listOf(barlineDraft(contentRight, vertical)), GlyphChunk.NO_COLUMN))
+
+        // 6) 阶段二（计时）：逐列避让并装配。只改 y / 丢弃，x 原样带出。
+        val started = TimeSource.Monotonic.markNow()
+        for (chunk in chunks) {
+            if (chunk.column_offset == GlyphChunk.NO_COLUMN) {
+                drafts.addAll(chunk.drafts)
+            } else {
+                drafts.addAll(
+                    avoidance.resolve(
+                        column = chunk.drafts,
+                        systemIndex = systemIndex,
+                        columnOffset = chunk.column_offset,
+                        bandTop = bandTop,
+                        bandBottom = bandBottom,
+                        ledger = ledger,
+                    ),
+                )
+            }
+        }
+        ledger.addElapsed(started.elapsedNow().inWholeNanoseconds)
+
+        // 7) 装配：id 按最终顺序编号（丢弃不产生空洞）
+        return drafts.mapIndexed { index, draft -> draft.toGlyph("s$systemIndex-g$index") }
     }
 
     private fun emitEventGlyphs(
-        glyphs: MutableList<Glyph>,
-        systemIndex: Int,
+        columnDrafts: MutableList<GlyphDraft>,
         event: LayoutEvent,
         x: Double,
         vertical: VerticalMapper,
     ) {
         val space = rules.space_px
-        // 反复时同一谱面事件对应多个线性序号；字形只能挂一个，取最早的一遍。
-        val eventLinearIndex = event.primary_linear_index
 
         if (event.is_rest) {
             val width = rules.notehead_width_spaces * space
             val height = rules.notehead_height_spaces * space
-            glyphs.addGlyph(
-                systemIndex = systemIndex,
+            columnDrafts.addDraft(
                 kind = "rest",
                 x = x - width / 2.0,
                 y = vertical.staffY(event) - height / 2.0,
                 width = width,
                 height = height,
                 text = null,
-                eventLinearIndex = eventLinearIndex,
+                eventLinearIndex = event.primary_linear_index,
             )
             return
         }
@@ -197,15 +237,14 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         // 五线谱符头：x 由「列」唯一决定，左右各半宽，保证符头中心 = event_x。
         val noteheadWidth = rules.notehead_width_spaces * space
         val noteheadHeight = rules.notehead_height_spaces * space
-        glyphs.addGlyph(
-            systemIndex = systemIndex,
+        columnDrafts.addDraft(
             kind = "notehead",
             x = x - noteheadWidth / 2.0,
             y = vertical.staffY(event) - noteheadHeight / 2.0,
             width = noteheadWidth,
             height = noteheadHeight,
             text = null,
-            eventLinearIndex = eventLinearIndex,
+            eventLinearIndex = event.primary_linear_index,
         )
 
         // 六线谱：只有拿到弦号才画。品位数字压在弦线上；左手圈号在上、右手字母在下。
@@ -217,66 +256,68 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         if (fret != null) {
             val digits = fret.toString().length
             val textWidth = digits * rules.text_char_width_spaces * space
-            glyphs.addGlyph(
-                systemIndex = systemIndex,
+            columnDrafts.addDraft(
                 kind = "fret_number",
                 x = x - textWidth / 2.0,
                 y = lineY - textHeight / 2.0,
                 width = textWidth,
                 height = textHeight,
                 text = fret.toString(),
-                eventLinearIndex = eventLinearIndex,
+                eventLinearIndex = event.primary_linear_index,
             )
         }
 
         event.left_finger?.let { finger ->
-            glyphs.addGlyph(
-                systemIndex = systemIndex,
+            columnDrafts.addDraft(
                 kind = "left_finger",
                 x = x - textHeight / 2.0,
                 y = lineY - 1.25 * space - textHeight / 2.0,
                 width = textHeight,
                 height = textHeight,
                 text = finger.toString(),
-                eventLinearIndex = eventLinearIndex,
+                eventLinearIndex = event.primary_linear_index,
             )
         }
 
         event.right_finger?.let { finger ->
             val width = textHeight * 0.8
-            glyphs.addGlyph(
-                systemIndex = systemIndex,
+            columnDrafts.addDraft(
                 kind = "right_finger",
                 x = x - width / 2.0,
                 y = lineY + 1.25 * space - textHeight / 2.0,
                 width = width,
                 height = textHeight,
                 text = finger,
-                eventLinearIndex = eventLinearIndex,
+                eventLinearIndex = event.primary_linear_index,
             )
         }
     }
 
-    private fun MutableList<Glyph>.addBarline(
-        systemIndex: Int,
-        x: Double,
-        vertical: VerticalMapper,
+    private fun barlineDraft(x: Double, vertical: VerticalMapper): GlyphDraft = GlyphDraft(
+        kind = "barline",
+        x = x,
+        y = vertical.staffLineYs().first(),
+        width = rules.barline_thickness_spaces * rules.space_px,
+        height = vertical.content_bottom - vertical.staffLineYs().first(),
+        text = null,
+        event_linear_index = null,
+    )
+
+    /**
+     * 一张「块」= 一段同属的字形草稿。[column_offset] ≥ 0 表示某一列的标记（要走避让），
+     * [NO_COLUMN] 表示非列块（小节线等固定字形，原样并入）。
+     */
+    private class GlyphChunk(
+        val drafts: List<GlyphDraft>,
+        val column_offset: Int,
     ) {
-        addGlyph(
-            systemIndex = systemIndex,
-            kind = "barline",
-            x = x,
-            y = vertical.staffLineYs().first(),
-            width = rules.barline_thickness_spaces * rules.space_px,
-            height = vertical.content_bottom - vertical.staffLineYs().first(),
-            text = null,
-            eventLinearIndex = null,
-        )
+        companion object {
+            const val NO_COLUMN: Int = -1
+        }
     }
 
     @Suppress("LongParameterList")
-    private fun MutableList<Glyph>.addGlyph(
-        systemIndex: Int,
+    private fun MutableList<GlyphDraft>.addDraft(
         kind: String,
         x: Double,
         y: Double,
@@ -286,13 +327,12 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         eventLinearIndex: Int?,
     ) {
         add(
-            Glyph(
-                glyph_id = "s$systemIndex-g${size}",
+            GlyphDraft(
                 kind = kind,
                 x = x,
                 y = y,
-                width = max(0.0, width),
-                height = max(0.0, height),
+                width = width,
+                height = height,
                 text = text,
                 event_linear_index = eventLinearIndex,
             ),
