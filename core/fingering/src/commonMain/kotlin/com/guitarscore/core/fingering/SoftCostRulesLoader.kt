@@ -157,9 +157,19 @@ object SoftCostRulesLoader {
     private fun decodeShift(node: YamlNode): ShiftCostParameters {
         val mapping = node.asMapping("shift")
         mapping.checkAllowedKeys(
-            setOf("free_ratio", "ratio_exponent", "ratio_scale", "large_jump_extra"),
+            setOf(
+                "free_ratio",
+                "ratio_exponent",
+                "ratio_scale",
+                "large_jump_extra",
+                "base_position_cost",
+            ),
             "shift",
         )
+        // T-0202 返工新增的基础换把位成本。v1.0.0 期间**可选**：缺省继承引擎内置值，
+        // 让返工前写好的规则文件继续可解析；rules/ 落盘这一行后即显式化，下一版转必填。
+        val basePositionCost = mapping.optionalDouble("base_position_cost", "shift")
+            ?: SoftCostRules.builtInDefault().shift.basePositionCost
         return ShiftCostParameters(
             freeRatio = mapping.requiredNode("free_ratio", "shift")
                 .asDouble("shift.free_ratio"),
@@ -169,6 +179,7 @@ object SoftCostRulesLoader {
                 .asDouble("shift.ratio_scale"),
             largeJumpExtra = mapping.requiredNode("large_jump_extra", "shift")
                 .asDouble("shift.large_jump_extra"),
+            basePositionCost = basePositionCost,
         )
     }
 
@@ -363,6 +374,10 @@ object SoftCostRulesLoader {
     private fun YamlNode.Mapping.requiredNode(key: String, path: String): YamlNode =
         entries.firstOrNull { it.key == key }?.value
             ?: throw SoftCostRulesException("$path 缺少必填字段「$key」")
+
+    /** 可选数值键：不存在返回 null；存在但非法仍然报错（不静默吞掉拼错的值）。 */
+    private fun YamlNode.Mapping.optionalDouble(key: String, path: String): Double? =
+        entries.firstOrNull { it.key == key }?.value?.asDouble("$path.$key")
 
     private fun YamlNode.Mapping.checkAllowedKeys(allowed: Set<String>, path: String) {
         val unknown = entries.map { it.key }.filterNot { it in allowed }

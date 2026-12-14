@@ -21,12 +21,14 @@ package com.guitarscore.core.fingering
  * 工程值**，只保证方向与相对大小，不能宣称准确率。标定流程见 ADR-007（待落定）。
  *
  * 物理依据速查：
- * - 换把：T-0201 的 `required/available` ratio，0.6 是 T-0201 的「时间充裕」段；
+ * - 换把：**基础换把位成本按品距恒定计费**（左手整体移动本身有成本，与时间无关），
+ *   再叠加 T-0201 的 `required/available` 时间项（0.6 是「时间充裕」段）；
  * - 伸展：直接采用 T-0201 的张力点（超出舒适区二次增长）；
- * - 空弦：低音空弦常用（抵扣）、高音/旋律/长音空弦有音色与控制损失；
- * - 声部：旋律最受保护，低音与内声部让位；
+ * - 空弦：**同音替代上默认严格优于按弦**（省左手、共鸣好、换把少）；低音空弦再抵扣，
+ *   高音/旋律/长音空弦有音色与控制损失，长音是唯一能让按弦反超的明确音乐理由；
+ * - 声部：旋律最受保护，低音与内声部让位；只计换弦，不计换把；
  * - 常用指型：命中标准形状给很小的固定代价，未命中明显更贵；
- * - 保留指：按「释放 / 移动 / 新按」逐指计价。
+ * - 保留指：严格序「保持 < 同指移动 < 松开再按」，按「释放 / 移动 / 新按」逐指计价。
  */
 internal object SoftCostRulesDefaults {
 
@@ -48,17 +50,18 @@ internal object SoftCostRulesDefaults {
             ratioExponent = 1.5,
             ratioScale = 1.0,
             largeJumpExtra = 0.12,
+            basePositionCost = 0.15,
         ),
         stretch = StretchCostParameters(scale = 1.0),
         openString = OpenStringCostParameters(
-            timbrePenalty = 0.15,
-            controlPenalty = 0.08,
-            melodyExtra = 0.25,
-            sustainedExtra = 0.15,
+            timbrePenalty = 0.06,
+            controlPenalty = 0.04,
+            melodyExtra = 0.10,
+            sustainedExtra = 0.30,
             bassRelief = 0.15,
-            trebleExtra = 0.06,
+            trebleExtra = 0.02,
             trebleMaxString = 3,
-            stoppedOpportunity = 0.20,
+            stoppedOpportunity = 0.30,
             melodyStopJustification = 0.6,
             stringReuseDamping = 0.10,
         ),
@@ -69,10 +72,10 @@ internal object SoftCostRulesDefaults {
         ),
         retention = RetentionCostParameters(
             perRelease = 0.12,
-            perMove = 0.20,
+            perMove = 0.10,
             perFretMove = 0.05,
-            perStringMove = 0.06,
-            perNewPress = 0.08,
+            perStringMove = 0.10,
+            perNewPress = 0.16,
         ),
         voiceLeading = VoiceLeadingCostParameters(
             perStringChange = 0.30,

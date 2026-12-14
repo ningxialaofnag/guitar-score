@@ -25,18 +25,24 @@ class SoftCostModelTest {
 
     @Test
     fun shiftIsFreeWithTimeAndRisesWithTensionAndLargeJump() {
+        // T-0202 返工：换把 = **基础换把位成本（按品距、恒定）** + 时间项 + 大跳项。
+        // 旧断言只拟合时间项（4 品 0.0375、6 品 0）正是「单声部时间轴下换把免费」的来源，
+        // 属于旧模型产物，这里按新公式更新；时间项本身的数值没有变。
+        val basePositionCost = model.rules.shift.basePositionCost
         val from = t0201Step(cMajorShape(), onsetMs = 0.0)
 
         // 同一把位：距离 0，代价 0。
         val same = model.evaluateTransition(from, t0201Step(cMajorShape(), onsetMs = 500.0))
         assertEquals(0.0, same.raw.shift, 1e-12)
 
-        // 4 品、250 ms：ratio = 178/250 = 0.712，超出 0.6 的 0.112^1.5。
+        // 4 品、250 ms：基础 4 × 0.15 = 0.60；时间项 ratio = 178/250 = 0.712，超出 0.6 的
+        // 0.112^1.5 = 0.0375。
         val mid = model.evaluateTransition(
             from,
             t0201Step(singleNoteShape(1, 5), onsetMs = 250.0),
         )
-        assertEquals(0.0375, mid.raw.shift, 1e-3)
+        // 0.112^1.5 = 0.03748（旧测试用 1e-3 容差，这里沿用）。
+        assertEquals(4 * basePositionCost + 0.03748, mid.raw.shift, 1e-3)
         assertTrue(mid.raw.shift > 0.0)
 
         // 8 品、200 ms：ratio = 266/200 = 1.33（仍可行），另有 8 品大跳。
@@ -46,8 +52,9 @@ class SoftCostModelTest {
         )
         assertTrue(high.raw.shift > mid.raw.shift, "更紧的时间 + 更大距离应更贵")
         assertTrue(high.raw.details.any { it.subKind == "large_jump" })
+        assertTrue(high.raw.details.any { it.subKind == "base" }, "基础换把成本必须可解释")
 
-        // 时间充裕时只有大跳部分：8 品 0.24，6 品 0。
+        // 时间充裕时：基础项 + 大跳项。8 品 = 1.20 + 0.24；6 品 = 0.90。
         val jumpOnly = model.evaluateTransition(
             from,
             t0201Step(singleNoteShape(1, 9), onsetMs = 1000.0),
@@ -56,12 +63,28 @@ class SoftCostModelTest {
             from,
             t0201Step(singleNoteShape(1, 7), onsetMs = 1000.0),
         )
-        assertEquals(0.24, jumpOnly.raw.shift, 1e-9)
-        assertEquals(0.0, noJump.raw.shift, 1e-12)
+        assertEquals(8 * basePositionCost + 0.24, jumpOnly.raw.shift, 1e-9)
+        assertEquals(6 * basePositionCost, noJump.raw.shift, 1e-9)
         assertTrue(jumpOnly.raw.shift > noJump.raw.shift)
 
         // 换把明细必须能追到起止把位与时间窗口。
         assertTrue(high.raw.details.any { it.subKind == "time" && it.fromPosition == 1 })
+    }
+
+    @Test
+    fun baseShiftCostIsChargedWithoutVoiceLinks() {
+        // 单声部时间轴（LinearTimeline）给不出 VoiceLink；换把位成本必须照样计费。
+        val from = t0201Step(singleNoteShape(1, 1), onsetMs = 0.0)
+        val near = model.evaluateTransition(from, t0201Step(singleNoteShape(1, 2), onsetMs = 5000.0))
+        val far = model.evaluateTransition(from, t0201Step(singleNoteShape(1, 6), onsetMs = 5000.0))
+        assertEquals(
+            model.rules.shift.basePositionCost,
+            near.raw.shift,
+            1e-9,
+            "时间再充裕，移一品也要付基础换把成本",
+        )
+        assertEquals(model.rules.shift.basePositionCost * 5, far.raw.shift, 1e-9)
+        assertTrue(far.raw.shift > near.raw.shift)
     }
 
     // ── 2. 伸展 ───────────────────────────────────────────────────────────
@@ -83,29 +106,53 @@ class SoftCostModelTest {
 
     @Test
     fun openStringModelsBothEaseAndTone() {
+        // T-0202 返工：方向反了——同音替代上空弦**默认严格优于按弦**。
+        // 旧断言（空弦 0.29 > 按弦 0.20）是旧模型的产物，保留它等于保留「能按就不空」。
         val openE4 = openStringShape(1)
         val stoppedE4 = singleNoteShape(2, 5)
         val bass = SoftCostEventContext(roles = listOf(VoiceRole.BASS))
+        val melodyShort = SoftCostEventContext(roles = listOf(VoiceRole.MELODY))
         val melodyLong = SoftCostEventContext(
             roles = listOf(VoiceRole.MELODY),
             longNotes = setOf(0),
         )
 
-        // 低音：空弦省左手、低音共鸣好 → 比按弦便宜。
+        // 中性音（没有声部/长音语境）：空弦 = timbre 0.06 + control 0.04 + 高音弦 0.02 = 0.12，
+        // 按弦机会成本 = 0.30。
+        val openNeutral = model.evaluateShape(openE4).raw.openString
+        val stoppedNeutral = model.evaluateShape(stoppedE4).raw.openString
+        assertEquals(0.12, openNeutral, 1e-9)
+        assertEquals(0.30, stoppedNeutral, 1e-9)
+        assertTrue(
+            openNeutral < stoppedNeutral,
+            "中性音上同音替代必须选空弦（省力/共鸣）：$openNeutral vs $stoppedNeutral",
+        )
+
+        // 低音：空弦省左手、低音共鸣好 → 比按弦便宜（低音抵扣把空弦压到 0）。
         val openBass = model.evaluateShape(openE4, bass).raw.openString
         val stoppedBass = model.evaluateShape(stoppedE4, bass).raw.openString
-        assertEquals(0.14, openBass, 1e-9)
-        assertEquals(0.20, stoppedBass, 1e-9)
+        assertEquals(0.0, openBass, 1e-9)
+        assertEquals(0.30, stoppedBass, 1e-9)
         assertTrue(openBass < stoppedBass, "低音空弦应比按弦便宜：$openBass vs $stoppedBass")
 
-        // 旋律长音：空弦音色不统一、不能揉弦、衰减快 → 比按弦贵。
+        // 短旋律音：空弦仍然便宜（0.22 < 0.30）——旋律本身不是放弃空弦的理由。
+        val openMelodyShort = model.evaluateShape(openE4, melodyShort).raw.openString
+        val stoppedMelodyShort = model.evaluateShape(stoppedE4, melodyShort).raw.openString
+        assertEquals(0.22, openMelodyShort, 1e-9)
+        assertEquals(0.30, stoppedMelodyShort, 1e-9)
+        assertTrue(
+            openMelodyShort < stoppedMelodyShort,
+            "短旋律音上空弦仍应更便宜：$openMelodyShort vs $stoppedMelodyShort",
+        )
+
+        // 旋律长音：空弦不能揉弦、衰减快 → 唯一能让按弦反超的明确音乐理由。
         val openMelody = model.evaluateShape(openE4, melodyLong).raw.openString
         val stoppedMelody = model.evaluateShape(stoppedE4, melodyLong).raw.openString
-        assertEquals(0.69, openMelody, 1e-9)
-        assertEquals(0.12, stoppedMelody, 1e-9)
+        assertEquals(0.52, openMelody, 1e-9)
+        assertEquals(0.18, stoppedMelody, 1e-9)
         assertTrue(
             openMelody > stoppedMelody,
-            "旋律长音的空弦应比按弦贵（音色/控制）：$openMelody vs $stoppedMelody",
+            "旋律长音的空弦应比按弦贵（不能揉弦/衰减）：$openMelody vs $stoppedMelody",
         )
     }
 
@@ -153,7 +200,9 @@ class SoftCostModelTest {
 
         val low = model.evaluateTransition(from, sameString, listOf(VoiceLink(0, 0)))
         val high = model.evaluateTransition(from, crossString, listOf(VoiceLink(0, 0)))
-        assertEquals(0.12, low.raw.voiceLeading, 1e-9)
+        // T-0202 返工：声部项只计换弦；换把位成本移到 SHIFT 项（不依赖 VoiceLink）。
+        // 旧断言把 1 品换把算进 melody（0.12），与换把项重复计费，属于旧模型产物。
+        assertEquals(0.0, low.raw.voiceLeading, 1e-9)
         assertEquals(1.2, high.raw.voiceLeading, 1e-9)
         assertTrue(
             low.raw.voiceLeading < high.raw.voiceLeading,
@@ -215,16 +264,69 @@ class SoftCostModelTest {
         val toAm = model.evaluateTransition(from, t0201Step(aMinorShape(), onsetMs = 500.0))
         val toG = model.evaluateTransition(from, t0201Step(gMajorShape(), onsetMs = 500.0))
 
-        // C→Am：⓵（2 弦 1 品）与 ⓶（4 弦 2 品）不动，只有 ⓷ 从 5:3 移到 3:2。
-        assertEquals(0.37, toAm.raw.retention, 1e-9)
+        // C→Am：⓵（2 弦 1 品）与 ⓶（4 弦 2 品）不动，只有 ⓷ 从 5:3 移到 3:2
+        // （1 品 + 2 根弦 = 0.10 + 0.02 + 0.20）。
+        assertEquals(0.35, toAm.raw.retention, 1e-9)
         // C→G：三根手指全部要动，且弦距大。
-        assertEquals(1.24, toG.raw.retention, 1e-9)
+        assertEquals(1.30, toG.raw.retention, 1e-9)
         assertTrue(
             toAm.raw.retention < toG.raw.retention,
             "保留两根手指的换型应更便宜：${toAm.raw.retention} vs ${toG.raw.retention}",
         )
         assertTrue(toAm.raw.details.any { it.subKind.startsWith("retain.") })
         assertTrue(toG.raw.details.count { it.subKind.startsWith("move.") } == 3)
+    }
+
+    @Test
+    fun retentionOrderingIsKeepThenMoveThenReleaseAndPress() {
+        // T-0202 返工的硬不变式：保持手指 < 同指局部移动 < 松开再换另一根手指。
+        // 旧模型 per_move(0.20) > per_release(0.12) + per_new_press(0.08) = 0.20 打平，
+        // 让「换一根手指」至少和「同指移动」一样便宜——这是手指走路的直接来源。
+        val keep = model.evaluateTransition(
+            t0201Step(singleNoteShape(2, 1), onsetMs = 0.0),
+            t0201Step(samePositionWithFinger(LeftFinger.INDEX), onsetMs = 500.0),
+        ).raw.retention
+        // 同指局部移动：2 弦 1 品 → 3 弦 2 品（1 品 + 1 根弦）。
+        val move = model.evaluateTransition(
+            t0201Step(samePositionWithFinger(LeftFinger.INDEX), onsetMs = 0.0),
+            t0201Step(t0201Shape(t0201Placement(0, 3, 2, LeftFinger.INDEX)), onsetMs = 500.0),
+        ).raw.retention
+        // 松开 ⓵、换 ⓶ 按同一个位置（同一弦品，只是换了手指）。
+        val pressOther = model.evaluateTransition(
+            t0201Step(samePositionWithFinger(LeftFinger.INDEX), onsetMs = 0.0),
+            t0201Step(samePositionWithFinger(LeftFinger.MIDDLE), onsetMs = 500.0),
+        ).raw.retention
+
+        // 同弦 3 品：仍在局部范围内。
+        val slide = model.evaluateTransition(
+            t0201Step(samePositionWithFinger(LeftFinger.INDEX), onsetMs = 0.0),
+            t0201Step(t0201Shape(t0201Placement(0, 2, 4, LeftFinger.INDEX)), onsetMs = 500.0),
+        ).raw.retention
+        // 跨两根弦（同品）：已经不是局部动作，换手型/换手指更自然。
+        val wideReach = model.evaluateTransition(
+            t0201Step(samePositionWithFinger(LeftFinger.INDEX), onsetMs = 0.0),
+            t0201Step(t0201Shape(t0201Placement(0, 4, 1, LeftFinger.INDEX)), onsetMs = 500.0),
+        ).raw.retention
+
+        val p = model.rules.retention
+        assertEquals(0.0, keep, 1e-12, "保持不动必须为 0")
+        assertEquals(
+            p.perMove + p.perFretMove + p.perStringMove,
+            move,
+            1e-9,
+            "同指局部移动 = per_move + 1 品 + 1 弦",
+        )
+        assertEquals(p.perRelease + p.perNewPress, pressOther, 1e-9, "换手指 = 释放 + 新按")
+        assertTrue(keep < move, "保持（$keep）必须严格便宜于移动（$move）")
+        assertTrue(
+            move < pressOther,
+            "同指局部移动（$move）必须严格便宜于松开再换手指（$pressOther）",
+        )
+        assertTrue(slide < pressOther, "同弦 3 品滑移（$slide）仍应便宜于换手指（$pressOther）")
+        assertTrue(
+            wideReach > pressOther,
+            "跨两根弦的同指大够（$wideReach）应贵于换手指（$pressOther）：手型已经变了",
+        )
     }
 
     // ── 可解释：C 大调开放和弦 ────────────────────────────────────────────
@@ -263,15 +365,16 @@ class SoftCostModelTest {
 
         assertEquals(0.0, result.raw.shift, 1e-12, "单事件没有换把")
         assertEquals(0.0, result.raw.stretch, 1e-12, "C 开放和弦在自然指距内")
-        assertEquals(0.83, result.raw.openString, 1e-9, "3 弦空弦 0.29 + 1 弦空弦 0.54")
+        // T-0202 返工：3 弦空弦 0.12（含高音弦 0.02）+ 1 弦旋律空弦 0.22（再加旋律 0.10）。
+        assertEquals(0.34, result.raw.openString, 1e-9, "3 弦空弦 0.12 + 1 弦空弦 0.22")
         assertEquals(0.02, result.raw.commonPattern, 1e-12, "命中 C 标准指型，无横按")
         assertEquals(0.0, result.raw.voiceLeading, 1e-12)
         assertEquals(0.0, result.raw.retention, 1e-12)
 
-        // 加权：0.12×0.83 + 0.18×0.02 = 0.1032。
-        assertEquals(0.0996, result.weighted.position, 1e-9)
+        // 加权：0.12×0.34 + 0.18×0.02 = 0.0444。
+        assertEquals(0.0408, result.weighted.position, 1e-9)
         assertEquals(0.0036, result.weighted.barre, 1e-9)
-        assertEquals(0.1032, result.weighted.total, 1e-9)
+        assertEquals(0.0444, result.weighted.total, 1e-9)
         assertEquals(
             result.weighted.total,
             result.weighted.move + result.weighted.stretch + result.weighted.hold +
@@ -347,10 +450,12 @@ class SoftCostModelTest {
 
     @Test
     fun sequenceContextCarriesVoiceLinksIntoTheMelodyItem() {
+        // 用**换弦**的转移来验证链接确实被传进 melody 项：换把位已经不属于声部项
+        // （T-0202 返工），同弦/同把位的转移在 melody 上是 0，用它验证不了这件事。
         val sequence = FingerSequence(
             steps = listOf(
                 t0201Step(singleNoteShape(1, 1), onsetMs = 0.0),
-                t0201Step(singleNoteShape(1, 2), onsetMs = 500.0),
+                t0201Step(singleNoteShape(6, 1), onsetMs = 500.0),
             ),
         )
         val context = SoftCostSequenceContext(
@@ -363,7 +468,10 @@ class SoftCostModelTest {
             ),
         )
         val result = model.evaluate(sequence, context)
-        assertEquals(0.15, result.steps[1].evaluation.raw.voiceLeading, 1e-9)
+        // 5 根弦 × 0.30 × 旋律系数 1.0 = 1.5。
+        assertEquals(1.5, result.steps[1].evaluation.raw.voiceLeading, 1e-9)
+        // 同一转移的换把位成本在 SHIFT 项里（位置 1→1，距离 0）。
+        assertEquals(0.0, result.steps[1].evaluation.raw.shift, 1e-12)
     }
 
     @Test

@@ -41,6 +41,7 @@ class SoftCostRulesTest {
 
         assertEquals(0.6, rules.shift.freeRatio, 1e-12)
         assertEquals(1.5, rules.shift.ratioExponent, 1e-12)
+        assertEquals(0.15, rules.shift.basePositionCost, 1e-12)
         assertEquals(3, rules.openString.trebleMaxString)
         assertEquals(0.6, rules.openString.melodyStopJustification, 1e-12)
         assertEquals(0.02, rules.commonPattern.knownPatternCost, 1e-12)
@@ -55,6 +56,32 @@ class SoftCostRulesTest {
             pattern.stops,
         )
         assertTrue(rules.patternsBySignature.containsKey(pattern.signature))
+    }
+
+    @Test
+    fun basePositionCostIsOptionalButValidated() {
+        // v1.0.0 过渡期：返工新增的 base_position_cost 可以缺省（继承内置默认），
+        // 让返工前写好的规则文件继续可解析；显式写了就按规则文件来，写错仍然回退/报错。
+        val without = VALID_RULES_YAML.replace("  base_position_cost: 0.15\n", "")
+        assertFalse(without.contains("base_position_cost"))
+        assertEquals(
+            SoftCostRules.builtInDefault().shift.basePositionCost,
+            SoftCostRulesLoader.parseYaml(without).shift.basePositionCost,
+            1e-12,
+        )
+
+        val explicit = VALID_RULES_YAML.replace("base_position_cost: 0.15", "base_position_cost: 0.40")
+        val rules = SoftCostRulesLoader.parseYaml(explicit)
+        assertEquals(0.40, rules.shift.basePositionCost, 1e-12)
+
+        val broken = VALID_RULES_YAML.replace("base_position_cost: 0.15", "base_position_cost: nope")
+        val fallback = SoftCostRulesLoader.loadYaml(broken)
+        assertTrue(fallback.isFallback)
+        assertEquals(
+            SoftCostRules.builtInDefault().shift.basePositionCost,
+            fallback.shift.basePositionCost,
+            1e-12,
+        )
     }
 
     @Test
@@ -77,6 +104,7 @@ class SoftCostRulesTest {
               ratio_exponent: 1.5
               ratio_scale: 1.0
               large_jump_extra: 0.12
+              base_position_cost: 0.15
             stretch:
               scale: 1.0
             open_string:
@@ -275,6 +303,7 @@ class SoftCostRulesTest {
               ratio_exponent: 1.5
               ratio_scale: 1.0
               large_jump_extra: 0.12
+              base_position_cost: 0.15
             stretch:
               scale: 1.0
             open_string:

@@ -243,15 +243,27 @@ class BeamFingeringSolverTest {
             ),
         )
         val result = engine.solve(problem, settings)
-        assertEquals(3, result.candidates.size)
-        assertEquals(listOf(1, 2, 3), result.candidates.map { it.rank })
+        // T-0202 返工后三个目标可能收敛到同一条逐音指法（同签名去重后只剩 1 条）。
+        // 契约只要求 candidate_count 在 1..3、候选互不相同；旧断言写死 3 条，是旧代价
+        // 下「三个目标必然分叉」的巧合，不是契约。
+        assertTrue(result.candidates.size in 1..3, "候选数必须在 1..3：${result.candidates.size}")
+        assertEquals(
+            result.candidates.indices.map { it + 1 },
+            result.candidates.map { it.rank },
+            "rank 必须从 1 连续递增",
+        )
         assertEquals(
             result.candidates.size,
             result.candidates.map { it.assignmentSignature() }.distinct().size,
             "候选之间必须逐音不同",
         )
         // rank 1 = 最省力：总代价不高于其它候选。
-        assertTrue(result.candidates[0].totalCost <= result.candidates[1].totalCost + 1e-9)
+        for (other in result.candidates.drop(1)) {
+            assertTrue(
+                result.candidates[0].totalCost <= other.totalCost + 1e-9,
+                "rank 1 必须是最低代价：${result.candidates[0].totalCost} vs ${other.totalCost}",
+            )
+        }
     }
 
     @Test

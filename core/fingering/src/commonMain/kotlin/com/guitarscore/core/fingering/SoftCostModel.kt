@@ -12,13 +12,18 @@ import kotlin.math.pow
  *
  * ### 1. 换把 `shift` → 契约 `move`
  *
- * 直接复用 T-0201 的 [ShiftAssessment.ratio]（`requiredMs / availableMs`）。ratio 低于
- * 规则里的 `free_ratio` 视为时间充裕、代价 0；超出部分按 `ratio_exponent`（默认 1.5，
- * 上凸）增长。大跳（T-0201 的 `isLargeJump`，默认 >=7 品）另外按超出的品数加价：
- * 品数本身已经进了 ratio，这里加的是「跨两个以上把位需要引导指、音色与连贯性风险」
- * 这一层，不是重复计费。
+ * 分两层，互不重复：
+ * - **基础换把位成本**：`base_position_cost × 有效品距`，每次转移**恒定计费**，不依赖
+ *   声部匹配。依据：左手整体移动要抬指/挪拇指、会断连奏、有音色断层与落点风险，即使
+ *   时间充裕也不是免费的；
+ * - **时间项**：直接复用 T-0201 的 [ShiftAssessment.ratio]（`requiredMs / availableMs`）。
+ *   ratio 低于规则里的 `free_ratio` 视为时间充裕、时间项为 0；超出部分按 `ratio_exponent`
+ *   （默认 1.5，上凸）增长。大跳（T-0201 的 `isLargeJump`，默认 >=7 品）另外按超出的
+ *   品数加价：品数本身已经进了基础项，这里加的是「跨两个以上把位需要引导指、音色与
+ *   连贯性风险」这一层，不是重复计费。
  *
- * 依据：换把要抬手/挪拇指、会断连奏、有滑弦噪音；时间余量越小，失败风险越高。
+ * 为什么基础项不能挂在 [VoiceLink] 上：`LinearTimeline` 是单声部（`voice_index` 全 0），
+ * 给不出可靠声部匹配；旧模型因此让换把位完全零成本，搜索用频繁小幅换位代替保持手型。
  *
  * ### 2. 伸展 `stretch` → 契约 `stretch`
  *
@@ -27,24 +32,24 @@ import kotlin.math.pow
  *
  * ### 3. 空弦偏好 `openString` → 契约 `position`
  *
- * **两方面都建模**，不是「空弦一定更好」：
+ * **方向：同音替代上空弦默认严格优于按弦**（T-0202 返工）。三方面都建模：
  * - 弹空弦：`timbre + control + 高音弦 + 旋律 + 长音 − 低音抵扣`，夹到非负；
- * - 该弹空弦却按弦：`stopped_opportunity`（按弦要花左手力气），旋律上按弦有音色理由
- *   时乘 `melody_stop_justification` 减免；
+ *   中性空弦代价（`timbre + control + treble`）严格低于 `stopped_opportunity`；
+ * - 该弹空弦却按弦：`stopped_opportunity`（按弦要花左手力气）；**只有旋律长音**为
+ *   揉弦/音色而按弦时，乘 `melody_stop_justification` 减免；
  * - 前一个事件空弦、后一个事件把同一根弦按掉：`string_reuse_damping`（必须消音）。
  *
- * 依据：空弦省左手、低音空弦共鸣好；但空弦不能揉弦、衰减快、音色与按弦不统一，
- * 旋律/长音上尤其明显。
+ * 依据：空弦省左手、共鸣好、换把少，是古典吉他的常态；只有长音（不能揉弦、衰减快、
+ * 无法再塑形）与高音区的音色统一才构成按弦的明确音乐理由。
  *
  * ### 4. 声部连续性 `voiceLeading` → 契约 `melody`
  *
  * 由调用方给出 [VoiceLink]（前事件的哪个音进行到后事件的哪个音）。同一旋律线每换一根
- * 弦计 `per_string_change`；整个转移换把计的 `per_position_change` 只收一次，避免多声部
- * 重复计费。旋律/低音/内声部/未知用不同系数（旋律最受保护，低音让位）。
+ * 弦计 `per_string_change`。旋律/低音/内声部/未知用不同系数（旋律最受保护，低音让位）。
  *
- * 依据：同弦同把位的旋律线音色统一、左手不用重新找位置；跨弦/跨把位会出现音色断层
- * 与连接成本。**音程跳跃本身不加价**——大跳是音乐，不是指法缺陷；同弦上的大跳反而比
- * 换弦自然。只有「换了几根弦、换了几品把位」才计费。
+ * **不再在这里计换把位**：换把是左手整体的动作，与「哪条声部进行到哪个音」无关；把
+ * 换把位成本留给第 1 项，声部项只回答「这条线换了几根弦」。音程跳跃本身也不加价——
+ * 大跳是音乐，不是指法缺陷。
  *
  * ### 5. 常用指型 `commonPattern` → 契约 `barre`
  *
@@ -60,7 +65,10 @@ import kotlin.math.pow
  * 逐指比较前后两个手型：同指同品同弦 = 保留（0）；同指换品/换弦 = 移动（按品距、弦距
  * 加价）；只在前手型 = 释放；只在后手型 = 新按。
  *
- * 依据：手指抬起再落下是换手型的主要成本；能不动的手指不动，手型更稳定、连奏更容易。
+ * **严格序**：保持（0）< 同指移动 < 松开再按（`per_release + per_new_press`）。依据：
+ * 手指留在弦上是零动作；同一个手指保持手型框架换弦/换品，比松开一根再让另一根去找新
+ * 落点更稳、更不容易断连奏。旧模型 `per_move` 比「释放 + 新按」还贵，模型因此倾向用
+ * 手指「走路」而不是保持和弦握把。
  *
  * ## 确定性
  *
@@ -387,6 +395,9 @@ class SoftCostModel(
             return 0.0
         }
 
+        // 基础换把位成本：与时间无关，恒定按品距计费。它回答「这次换把本身有多贵」，
+        // 时间项回答「这次换把有多赶」；两层相加而不是互相替代。
+        val baseCost = parameters.basePositionCost * assessment.fretDistance
         val excess = max(0.0, assessment.ratio - parameters.freeRatio)
         val ratioCost = parameters.ratioScale * excess.pow(parameters.ratioExponent)
         val jumpCost = if (assessment.isLargeJump) {
@@ -395,9 +406,21 @@ class SoftCostModel(
         } else {
             0.0
         }
-        val total = ratioCost + jumpCost
+        val total = baseCost + ratioCost + jumpCost
 
         if (details != null) {
+            details += SoftCostDetail(
+                item = SoftCostItem.SHIFT,
+                subKind = "base",
+                description = "换把 ${assessment.fromPosition}→${assessment.toPosition} 把位" +
+                    "（移动 ${assessment.fretDistance} 品）：基础换把成本 " +
+                    "${assessment.fretDistance} 品 × " +
+                    "${formatCost(parameters.basePositionCost)} = ${formatCost(baseCost)}" +
+                    "（左手移动、音色断层与落点风险，与时间余量无关）",
+                value = baseCost,
+                fromPosition = assessment.fromPosition,
+                toPosition = assessment.toPosition,
+            )
             details += SoftCostDetail(
                 item = SoftCostItem.SHIFT,
                 subKind = "time",
@@ -511,7 +534,11 @@ class SoftCostModel(
                     )
                 }
             } else if (hasOpenAlternative(shape, placement)) {
-                val justification = if (role == VoiceRole.MELODY) {
+                // 只有「旋律长音」才有明确的音乐理由放弃空弦（揉弦、音色对比、保持控制）。
+                // 短音上按弦没有理由：空弦省力且共鸣更好，机会成本不打折。
+                val justifiedByLongMelody =
+                    role == VoiceRole.MELODY && context.isLong(noteIndex)
+                val justification = if (justifiedByLongMelody) {
                     parameters.melodyStopJustification
                 } else {
                     1.0
@@ -520,12 +547,17 @@ class SoftCostModel(
                 total += contribution
                 components += 1
                 if (details != null) {
+                    val why = if (justifiedByLongMelody) {
+                        "旋律长音的揉弦/音色理由"
+                    } else {
+                        "没有音乐理由"
+                    }
                     details += SoftCostDetail(
                         item = SoftCostItem.OPEN_STRING,
                         subKind = "stopped.s${placement.stringNumber}",
                         description = "${placement.stringNumber} 弦 ${placement.pitchName} 本来可用" +
                             "空弦替代，现在按在 ${placement.fret} 品" +
-                            "（${roleName(role)}，折扣 ${formatCost(justification)}）：" +
+                            "（${roleName(role)}，$why，折扣 ${formatCost(justification)}）：" +
                             "机会成本 ${formatCost(parameters.stoppedOpportunity)} × " +
                             "${formatCost(justification)} = ${formatCost(contribution)}",
                         value = contribution,
@@ -799,29 +831,11 @@ class SoftCostModel(
         }
 
         val parameters = rules.voiceLeading
-        val positionDelta = abs(to.shape.position - from.shape.position)
-        var maxFactor = 0.0
-        for (link in sorted) {
-            val factor = roleFactor(linkRole(link, fromContext, toContext))
-            if (factor > maxFactor) maxFactor = factor
-        }
 
+        // 换把位成本在 SHIFT 项里按品距恒定计费（不依赖声部匹配），这里只计「声部线换了几
+        // 根弦」。旧模型在这里再收一次 per_position_change，既与换把重复，又在单声部
+        // 时间轴下永远拿不到成本。
         var total = 0.0
-        val positionCost = parameters.perPositionChange * positionDelta * maxFactor
-        total += positionCost
-        if (details != null) {
-            details += SoftCostDetail(
-                item = SoftCostItem.VOICE_LEADING,
-                subKind = "position",
-                description = "把位 ${from.shape.position}→${to.shape.position}（移动 " +
-                    "$positionDelta 品）× ${formatCost(parameters.perPositionChange)} × " +
-                    "最高声部系数 ${formatCost(maxFactor)} = ${formatCost(positionCost)}",
-                value = positionCost,
-                fromPosition = from.shape.position,
-                toPosition = to.shape.position,
-            )
-        }
-
         for (link in sorted) {
             val source = from.shape.placementFor(link.fromNoteIndex)
                 ?: error("前面已经校验过的源音又找不到了：${link.fromNoteIndex}")
@@ -988,8 +1002,10 @@ class SoftCostModel(
          *
          * 只要任一项公式形状变化（不是权重数值变化）就必须升版；权重变化由规则文件
          * 的 `version` 表达，不混进算法版本。
+         *
+         * 1.1.0：换把加基础换把位成本；声部项不再计换把；空弦按弦折扣只给旋律长音。
          */
-        const val ALGO_VERSION: String = "fingering-soft-cost/1.0.0"
+        const val ALGO_VERSION: String = "fingering-soft-cost/1.1.0"
 
         /**
          * 明细的稳定排序：六项枚举顺序 → 细分名 → 音下标 → 把位。

@@ -110,9 +110,28 @@ data class FingeringCostWeights(
     }
 }
 
-/** 换把代价参数。 */
+/**
+ * 换把代价参数。
+ *
+ * ## 两层彼此独立（T-0202 返工）
+ *
+ * - [basePositionCost]：**换把位本身的基础成本**，按 T-0201 的有效品距线性计费，每次转移
+ *   恒定生效，**不依赖声部匹配（`VoiceLink`）**。
+ *   演奏依据：左手整体移动要抬指、挪拇指、重新落点，会带来音色断层与失误风险——即使时间
+ *   充裕，换把也不是免费的。旧模型只在调用方提供 `VoiceLink` 时才计换把位成本，而
+ *   `LinearTimeline` 是单声部（`voice_index` 全 0），给不出可靠声部匹配，结果换把零成本，
+ *   搜索用大量小幅换位代替保持手型。
+ * - [freeRatio]/[ratioExponent]/[ratioScale]：T-0201 的 `requiredMs / availableMs` 时间项，
+ *   只在 `ratio > freeRatio` 时增长。它衡量「这次换把来不来得及」，不衡量「值不值得换」。
+ * - [largeJumpExtra]：T-0201 标为大跳（默认 >= 7 品）时按超出品数再加一笔，衡量跨两个
+ *   以上把位时的引导指/落点风险。
+ *
+ * 所以一次换把的总代价 = 基础项（自身有多贵）+ 时间项（这次有多赶）+ 大跳项。
+ *
+ * @property basePositionCost 每移动一品的基础换把代价。
+ */
 data class ShiftCostParameters(
-    /** ratio 低于它视为「时间充裕」，不计代价。 */
+    /** ratio 低于它视为「时间充裕」，时间项不计。 */
     val freeRatio: Double,
     /** ratio 超出部分的上凸指数；1.5 让临界区平滑、大紧张区陡增。 */
     val ratioExponent: Double,
@@ -120,6 +139,8 @@ data class ShiftCostParameters(
     val ratioScale: Double,
     /** 大跳每超出一品的额外代价。 */
     val largeJumpExtra: Double,
+    /** 每移动一品的基础换把代价（不依赖 VoiceLink，恒定计费）。 */
+    val basePositionCost: Double,
 ) {
 
     init {
@@ -134,6 +155,9 @@ data class ShiftCostParameters(
         }
         require(largeJumpExtra.isFinite() && largeJumpExtra >= 0.0) {
             "large_jump_extra 必须是非负有限数：$largeJumpExtra"
+        }
+        require(basePositionCost.isFinite() && basePositionCost >= 0.0) {
+            "base_position_cost 必须是非负有限数：$basePositionCost"
         }
     }
 }
@@ -152,31 +176,48 @@ data class StretchCostParameters(
 /**
  * 空弦偏好参数。
  *
- * 空弦不是「一定更好」：它省左手按弦，但音色与按弦不同、不能揉弦、衰减更快、需要
- * 右手/左手消音。本组参数把两方面都建模：
- * - 弹空弦：`timbre + control + 高音弦 + 旋律 + 长音 − 低音抵扣`；
- * - 该弹空弦却按弦：`stopped_opportunity`（旋律上按弦有音色理由时乘
+ * ## 方向：同音替代上空弦**默认严格优于按弦**（T-0202 返工）
+ *
+ * 古典吉他里空弦是常态：不占左手、共鸣好、换把少，分解和弦/琶音里更明显。旧模型把空弦
+ * 的「音色 + 控制力」罚分（0.23~0.29）压得比「该用空弦却按弦」的机会成本（0.20）还高，
+ * 于是系统性倾向「能按就不空」——方向反了。
+ *
+ * 新模型保证**中性的空弦代价严格低于按弦机会成本**：
+ * `timbre + control + treble <= stopped_opportunity`，短旋律音也一样（再加上 `melody_extra`
+ * 仍低于机会成本）。只有明确的音乐理由才允许按弦反超：
+ * - **需要揉弦/保持的旋律长音**：`sustained_extra` 把空弦代价抬到机会成本之上，同时
+ *   `melody_stop_justification` 给这种按弦打折；
+ * - **高音区/长音的音色统一**：`treble_extra` 与 `melody_extra` 抬高空弦代价。
+ *
+ * ## 三个方向的分项
+ *
+ * - 弹空弦：`timbre + control + 高音弦 + 旋律 + 长音 − 低音抵扣`，夹到非负；
+ * - 该弹空弦却按弦：`stopped_opportunity`（旋律**长音**上为音色/揉弦而按弦时乘
  *   `melody_stop_justification` 减免）；
  * - 前一个事件空弦、后一个事件把同一根弦按掉：`string_reuse_damping`（必须消音）。
  */
 data class OpenStringCostParameters(
-    /** 空弦音色与按弦不统一的固定代价。 */
+    /** 空弦音色与按弦不统一的固定代价（空弦更薄、更「钟声」，少一点厚度）。 */
     val timbrePenalty: Double,
-    /** 空弦不能揉弦/控制力弱的固定代价。 */
+    /** 空弦不能揉弦/控制力弱的固定代价（短音上几乎可忽略）。 */
     val controlPenalty: Double,
-    /** 旋律声部用空弦的额外音色代价。 */
+    /** 旋律声部用空弦的额外音色代价（乐句音色统一的轻微损失）。 */
     val melodyExtra: Double,
-    /** 长音用空弦的额外代价（衰减/消音）。 */
+    /** 长音用空弦的额外代价（不能揉弦、衰减快、无法再塑形）。 */
     val sustainedExtra: Double,
-    /** 低音声部用空弦的抵扣（空弦低音是古典吉他常用音色）。 */
+    /** 低音声部用空弦的抵扣（空弦低音是古典吉他常用共鸣，长低音尤其好）。 */
     val bassRelief: Double,
-    /** 高音弦（1..[trebleMaxString]）空弦的额外音色代价。 */
+    /** 高音弦（1..[trebleMaxString]）空弦的额外音色代价（高音空弦偏亮偏薄）。 */
     val trebleExtra: Double,
     /** 「高音弦」的最高弦号；3 表示 1/2/3 弦。 */
     val trebleMaxString: Int,
-    /** 该弹空弦却按弦的机会成本。 */
+    /**
+     * 该弹空弦却按弦的机会成本。
+     *
+     * 必须严格大于**中性**空弦代价（`timbre + control + treble`），否则模型又会「能按就不空」。
+     */
     val stoppedOpportunity: Double,
-    /** 旋律声部为音色/控制而按弦时，机会成本的折扣（0..1；1 = 不打折）。 */
+    /** 旋律**长音**为揉弦/音色而按弦时，机会成本的折扣（0..1；1 = 不打折）。 */
     val melodyStopJustification: Double,
     /** 前事件空弦、后事件按掉同弦时的消音代价。 */
     val stringReuseDamping: Double,
@@ -242,7 +283,24 @@ data class CommonPatternCostParameters(
     }
 }
 
-/** 保留指参数。 */
+/**
+ * 保留指参数。
+ *
+ * ## 严格序：保持 < 同指移动 < 松开再按（T-0202 返工）
+ *
+ * 演奏依据：手指留在弦上是零动作；同一个手指在原地换弦/换品仍然保持手型框架，比
+ * 「松开一根、再让另一根手指去找新落点」更稳、更不容易断连奏。旧模型里
+ * `per_move(0.20) > per_release + per_new_press(0.20)`，于是「换一根手指」比「同指移动」
+ * 便宜，模型学会用手指「走路」，而不是保持和弦握把。
+ *
+ * 要求同时满足：
+ * - `per_move > 0`，因此保持（0）严格便宜于移动；
+ * - **同一把位内的局部移动**严格便宜于 `per_release + per_new_press`：
+ *   相邻弦 + 1 品 = `per_move + per_fret_move + per_string_move`；
+ *   同弦 + 3 品 = `per_move + 3 × per_fret_move`；
+ * - 跨两根以上弦、或跨 4 品以上的同指移动可以比换手指更贵：那不是局部动作，而是
+ *   换手位/够弦，手型已经变了，换一根手指反而更自然（「除非有物理理由」）。
+ */
 data class RetentionCostParameters(
     /** 一根手指从手型里撤掉的代价。 */
     val perRelease: Double,
@@ -250,9 +308,9 @@ data class RetentionCostParameters(
     val perMove: Double,
     /** 移动时每多跨一品的额外代价。 */
     val perFretMove: Double,
-    /** 移动时每多跨一根弦的额外代价。 */
+    /** 移动时每多跨一根弦的额外代价（跨弦比顺弦移动更容易碰到邻弦）。 */
     val perStringMove: Double,
-    /** 新手型里新按下一根手指的代价。 */
+    /** 新手型里新按下一根手指的代价（找新落点、重新配平手型）。 */
     val perNewPress: Double,
 ) {
 
@@ -275,11 +333,26 @@ data class RetentionCostParameters(
     }
 }
 
-/** 声部连续性参数。 */
+/**
+ * 声部连续性参数。**只管声部线本身的连续，不再计换把位成本**（T-0202 返工）。
+ *
+ * 依据：换把是左手整体的动作，成本来自距离与落点风险，跟「这条旋律从哪个音进行到哪个音」
+ * 无关；把它挂在 `VoiceLink` 上会让单声部时间轴（`LinearTimeline` 的 `voice_index` 全 0）
+ * 完全拿不到这项成本。换把位成本已移到 [ShiftCostParameters.basePositionCost] 恒定计费。
+ *
+ * [perPositionChange] 是旧字段：v1.0.0 的规则文件仍会解析它，但**不再参与任何代价计算**，
+ * 只为兼容旧配置而保留；下一版规则删除。
+ */
 data class VoiceLeadingCostParameters(
     /** 同一旋律线每换一根弦的代价。 */
     val perStringChange: Double,
-    /** 整个转移每换一个把位的代价（只收一次，不按声部重复）。 */
+    /**
+     * 已停用：旧模型里「转移时换一品的代价」。
+     *
+     * T-0202 返工后换把位成本由 [ShiftCostParameters.basePositionCost] 无条件计费，
+     * 本字段不再被读取。保留只是为了继续解析 v1.0.0 规则文件。
+     */
+    @Suppress("unused")
     val perPositionChange: Double,
     /** 旋律声部的系数（最受保护）。 */
     val melodyFactor: Double,
