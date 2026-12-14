@@ -65,10 +65,10 @@ cards:
     note: 渲染层与 :ui 模块落地，15 条契约测试；整页 0.55–0.96 ms；发现解析器 pitch_name 填发声音导致整页低八度，待 A2 修
 
   T-0202:
-    state: doing
+    state: done
     at: "2026-12-14"
-    commit: —
-    note: 六项软代价，权重外置到 rules/ 版本化，可解释分项
+    commit: 7ec4a5b
+    note: 六项软代价 153 个测试；权重全在 rules/v1.0.0/，算法零字面量；改权重生效不用动代码；权重未经黄金集标定
 
   T-0201:
     state: done
