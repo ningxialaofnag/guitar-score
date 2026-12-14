@@ -97,7 +97,7 @@
 | `analysis is deterministic` | 两次逐字段相等 |
 | `a window longer than the analysis span only uses its head` | 长窗与 `time_seconds` 回显一致 |
 | `too short a window is refused instead of guessed` | 200 样本 → 不判 |
-| `pitch stays within the 120 ms budget` | 最慢 1.0 ms/窗 |
+| `pitch stays within the 120 ms budget` | 最慢 1.02 ms/窗 |
 | `low notes get lower confidence when the window is too short for three periods` | 周期数因子生效 |
 | `sample rate mismatch is rejected` | 抛 `IllegalArgumentException` |
 | 取窗 8 条 | 一音一结果、起点=起音+30 ms、窗未满不分析、过期窗丢弃计数、排队上限、reset、采样率校验 |
@@ -107,7 +107,7 @@ snapshot`（440 Hz → snapshot 里 MIDI 69、窗起点 0.146 s、音分 ≤5）
 
 本机数字（macOS arm64 + JDK 21，纯 Kotlin，无 SIMD）：
 
-- 单窗最慢 **1.01 ms**、平均约 0.7 ms（预算 120 ms）；
+- 单窗最慢 **1.02 ms**（20 次重复取最慢；预算 120 ms，未做平均值打表）；
 - 六根空弦：40/45/50/55/59/64 全对，音分 −0.02…+0.07；
 - 440 Hz：`440.019 Hz`，+0.07 音分；
 - 20 个白噪声窗：0 个高置信；500+530 双音：置信 0.0。
