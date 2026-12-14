@@ -1,0 +1,412 @@
+{
+  "schema": "golden-annotation/1.0.0",
+  "piece": {
+    "id": "07-partial-barre",
+    "title": "横按段落（Adelita 第10–11小节，3 弦部分横按）",
+    "composer": "Francisco Tárrega",
+    "composer_birth_year": 1852,
+    "composer_death_year": 1909,
+    "public_domain_basis": "作者 Francisco Tárrega 逝于 1909 年；1979 年后作品进入公有领域（本文件 2026 年制作）。",
+    "key": "E major",
+    "time_signature": "3/4",
+    "tempo_bpm": 75,
+    "measure_count": 2,
+    "tuning_id": "standard",
+    "capo": 0,
+    "score_revision": 1,
+    "transcription": {
+      "kind": "didactic_arrangement",
+      "status": "not_collated_with_primary_source",
+      "note": "原黄金集第 10–11 小节：A 大调 3 弦小横按；回归部分横按与空弦混合。"
+    },
+    "source": {
+      "note": "原作品为公有领域（Tárrega 逝于 1909 年）。本改编为项目原创。",
+      "license": "原作品公有领域；MusicXML 转录与标注为项目原创，随仓库以 Apache-2.0 发布。"
+    },
+    "uncertainty": [
+      "节选/改写自黄金集 `tarrega-adelita-e-minor`，不是完整作品；指法标注沿用原黄金集。",
+      "节选造成了上下文缺失；原黄金集的专家复核仍未完成。"
+    ]
+  },
+  "musicxml": {
+    "path": "scores/07-partial-barre.musicxml",
+    "sha256": "0e79535af0e9247d443bb4d7dca0801fc48641866e15450cae814306a97b48af",
+    "measures": 2,
+    "divisions": 4,
+    "ticks_per_quarter": 480
+  },
+  "tuning": {
+    "id": "standard",
+    "name": "Standard E (E2 A2 D3 G3 B3 E4)",
+    "strings": [
+      {
+        "string_id": 1,
+        "open_pitch_midi": 64,
+        "open_pitch_name": "E4"
+      },
+      {
+        "string_id": 2,
+        "open_pitch_midi": 59,
+        "open_pitch_name": "B3"
+      },
+      {
+        "string_id": 3,
+        "open_pitch_midi": 55,
+        "open_pitch_name": "G3"
+      },
+      {
+        "string_id": 4,
+        "open_pitch_midi": 50,
+        "open_pitch_name": "D3"
+      },
+      {
+        "string_id": 5,
+        "open_pitch_midi": 45,
+        "open_pitch_name": "A2"
+      },
+      {
+        "string_id": 6,
+        "open_pitch_midi": 40,
+        "open_pitch_name": "E2"
+      }
+    ]
+  },
+  "barres": [
+    {
+      "barre_group_id": "AdA2",
+      "finger": 1,
+      "fret": 2,
+      "from_string": 2,
+      "to_string": 4,
+      "is_partial": true
+    }
+  ],
+  "coverage_claim": [
+    "open_strings",
+    "partial_barre",
+    "position_shift",
+    "chord",
+    "right_hand_pima"
+  ],
+  "annotation": {
+    "status": "pending_expert_review",
+    "annotator": "A7 (agent)",
+    "reviewer": null,
+    "reviewed_at": null,
+    "rules_version": "1.0.0",
+    "note": "单标注者完成；尚未由演奏者双人复核。所有争议/不确定项见 piece.uncertainty 和 ANNOTATION.md 的「待专家确认」。",
+    "disputes": []
+  },
+  "fingering_result": {
+    "version": "1.0.0",
+    "timeline_revision": 1,
+    "algo_version": "golden-annotation/1.0.0",
+    "locked_note_ids": [],
+    "candidate_count": 1,
+    "selected_candidate_rank": 1,
+    "candidates": [
+      {
+        "candidate_rank": 1,
+        "label": "least_effort",
+        "total_cost": 0.0,
+        "move_count": 2,
+        "max_span": 0,
+        "barre_count": 1,
+        "hold_break_count": 0,
+        "assignments": [
+          {
+            "note_id": "n1-0-1",
+            "linear_index": 0,
+            "chord_id": null,
+            "string_id": 5,
+            "fret": 0,
+            "left_finger": null,
+            "right_finger": "p",
+            "barre_group_id": null,
+            "hand_shape_id": "hs-m1-t0",
+            "position": 2,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          },
+          {
+            "note_id": "n1-0-2",
+            "linear_index": 1,
+            "chord_id": "n1-0-2",
+            "string_id": 4,
+            "fret": 2,
+            "left_finger": 1,
+            "right_finger": "p",
+            "barre_group_id": "AdA2",
+            "hand_shape_id": "hs-m1-t480",
+            "position": 2,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          },
+          {
+            "note_id": "n1-0-3",
+            "linear_index": 2,
+            "chord_id": "n1-0-2",
+            "string_id": 3,
+            "fret": 2,
+            "left_finger": 1,
+            "right_finger": "i",
+            "barre_group_id": "AdA2",
+            "hand_shape_id": "hs-m1-t480",
+            "position": 2,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          },
+          {
+            "note_id": "n1-0-4",
+            "linear_index": 3,
+            "chord_id": "n1-0-2",
+            "string_id": 2,
+            "fret": 2,
+            "left_finger": 1,
+            "right_finger": "m",
+            "barre_group_id": "AdA2",
+            "hand_shape_id": "hs-m1-t480",
+            "position": 2,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          },
+          {
+            "note_id": "n1-0-5",
+            "linear_index": 4,
+            "chord_id": null,
+            "string_id": 1,
+            "fret": 5,
+            "left_finger": 3,
+            "right_finger": "a",
+            "barre_group_id": null,
+            "hand_shape_id": "hs-m1-t960",
+            "position": 2,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          },
+          {
+            "note_id": "n1-1-1",
+            "linear_index": 5,
+            "chord_id": null,
+            "string_id": 6,
+            "fret": 0,
+            "left_finger": null,
+            "right_finger": "p",
+            "barre_group_id": null,
+            "hand_shape_id": "hs-m2-t0",
+            "position": 2,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          },
+          {
+            "note_id": "n1-1-2",
+            "linear_index": 6,
+            "chord_id": "n1-1-2",
+            "string_id": 3,
+            "fret": 1,
+            "left_finger": 1,
+            "right_finger": "i",
+            "barre_group_id": null,
+            "hand_shape_id": "hs-m2-t480",
+            "position": 0,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          },
+          {
+            "note_id": "n1-1-3",
+            "linear_index": 7,
+            "chord_id": "n1-1-2",
+            "string_id": 2,
+            "fret": 0,
+            "left_finger": null,
+            "right_finger": "m",
+            "barre_group_id": null,
+            "hand_shape_id": "hs-m2-t480",
+            "position": 0,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          },
+          {
+            "note_id": "n1-1-4",
+            "linear_index": 8,
+            "chord_id": "n1-1-2",
+            "string_id": 1,
+            "fret": 0,
+            "left_finger": null,
+            "right_finger": "a",
+            "barre_group_id": null,
+            "hand_shape_id": "hs-m2-t480",
+            "position": 0,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          },
+          {
+            "note_id": "n1-1-5",
+            "linear_index": 9,
+            "chord_id": null,
+            "string_id": 1,
+            "fret": 7,
+            "left_finger": 4,
+            "right_finger": "a",
+            "barre_group_id": null,
+            "hand_shape_id": "hs-m2-t960",
+            "position": 4,
+            "is_hold": false,
+            "is_slide": false,
+            "candidate_rank": 1,
+            "total_cost": 0.0,
+            "cost_breakdown": {
+              "move": 0.0,
+              "stretch": 0.0,
+              "hold": 0.0,
+              "melody": 0.0,
+              "righthand": 0.0,
+              "barre": 0.0,
+              "position": 0.0,
+              "details": []
+            },
+            "rule_violations": [],
+            "user_modified": false,
+            "algo_version": "golden-annotation/1.0.0"
+          }
+        ]
+      }
+    ],
+    "unsolvable": []
+  }
+}
