@@ -31,7 +31,7 @@ cards:
   T-0008:
     state: done
     at: "2026-12-14"
-    commit: 2112c7d
+    commit: d3e5008
     note: A0 裁决落地（ADR-011，docs/handoff/oemer-spike.md §9 补测）：oemer 降为参照实现/原型内核，不进 15 s 交互预算，OMR 产品形态固定「后台导入 + 进度条 + 1–2 分钟/页」。本轮实测：真实出版吉他谱（Sor Op.60 No.1，单谱表 + TAB，本机研究用不入库）跑通 109.89 s 但结果结构性错误（part-name=Piano、staves=2、两个谱号判成 F、0 个 time、16 小节 94 事件含 27 休止、音高分布 B2/E3/D3 为主；teaser 显示 TAB 被标 F_CLEF 当第二低音谱表）；本仓两份合成样例页在 parse_clefs_keys 崩（空 bbox IndexError，119.70 s / 113.68 s）；CoreML EP 在 Mac 只接住 86/1577 与 94/1619 个节点。deps.md 补三行 oemer 权重登记（unet_big 权重 🔴 仅研究，不进 Apache-2.0 发行包）。原卡「真机耗时 + 20 页拍照准确率」改为 T-0507 进入条件（本机无 iPad 真机，只有模拟器；无 20 页真值语料）
 
   T-0005:
@@ -182,7 +182,7 @@ cards:
   T-0003:
     state: done
     at: "2026-12-14"
-    commit: cb05269
+    commit: 5bd9b9c
     note: A0 验收通过（工程态）：五首 80 小节 / 369 音全过校验器，协议 v1.0.0 含多解判定，交付物齐全；协议自身写明五首全部 pending_expert_review、无演奏者双人复核、代价字段占位 0。裁决：五首作为内部工程标尺接受（T-0203 已在用），不得对外宣称「专家确认」；专家双人复核记为外部依赖，阻断任何对外数字（对外前 ≥2 首 reviewed、M2 前补到 5 首）；代价字段保持未标定。验收结论写进 core-test/golden/README.md
 
   T-0105:
