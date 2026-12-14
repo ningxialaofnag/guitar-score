@@ -12,7 +12,6 @@ README 里那块、进度页整页，都由它算出来。
 """
 import argparse
 import os
-import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -84,17 +83,6 @@ def counts(cards):
         d["total"] += 1
         d[c["state"]] = d.get(c["state"], 0) + 1
     return out
-
-
-def recent_commits(n=6):
-    try:
-        out = subprocess.run(["git", "-C", ROOT, "log", "--oneline", "-%d" % n],
-                             capture_output=True, text=True)
-        if out.returncode == 0:
-            return [l for l in out.stdout.splitlines() if l.strip()]
-    except OSError:
-        pass
-    return []
 
 
 def render_block(cards, st):
@@ -216,15 +204,13 @@ def render_page(cards, st):
                         c["title"], c.get("deps") or "—", c.get("deliverable") or "—"))
         L.append("")
 
-    commits = recent_commits()
-    if commits:
-        L.append("## 最近提交")
-        L.append("")
-        L.append("```")
-        for line in commits:
-            L.append(line)
-        L.append("```")
-        L.append("")
+    # 提交列表不写进生成物：它每次都变，会让「刷新进度」自己变成一个提交，
+    # 然后无限套娃。链接到仓库的提交页更实时，也不需要钱。
+    L.append("## 最近提交")
+    L.append("")
+    L.append("直接看仓库提交页（永远最新）："
+             "<https://gitee.com/pcmsc/guitar-score/commits/main>")
+    L.append("")
     L.append("---")
     L.append("")
     L.append("图例：✅ 完成　🟡 进行中　🔍 待评审　⬜ 待开工　⛔ 阻塞")
