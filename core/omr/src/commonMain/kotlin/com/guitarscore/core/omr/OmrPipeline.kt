@@ -4,7 +4,7 @@ package com.guitarscore.core.omr
  * 一页五线谱的整条识别结果（T-0507 整页管线）。
  *
  * - [sourceLayout]：**原图坐标**的版面切分，含五线谱、TAB 与 UNKNOWN 系统，用来告诉调用方
- *   哪些内容被跳过（TAB 走 T-0507B 独立管线）。
+ *   哪些内容被跳过（TAB 不参与识别，六线谱只由算法生成，见详细方案 v1.3 §6.3.1）。
  * - [layout]：模型页面坐标（与两个类别图同一坐标系）的版面切分，只含实际送进五线谱管线的系统。
  * - [unetShapes]/[segShapes]：unet_big（谱线/符号）与 seg_net（符干-休止符-小节线/符头/
  *   谱号-调号-临时记号）的连通域候选。
@@ -14,10 +14,9 @@ package com.guitarscore.core.omr
  * - [rests]：休止符（需要构造时注入 [OmrRestDetector]；未注入为空）。
  * - [symbols]/[symbolReading]：谱号/调号/临时记号的形状分类与落位（需要注入
  *   [OmrSymbolClassifier]；未注入为空 / null）。
- * - [tab]：TAB 独立识别结果（T-0507B；构造 [OmrPageRecognizer] 时注入 [TabRecognizer] 才有，
- *   否则为 null）。其坐标是**原图像素**，与 [layout] 的模型页坐标不同；交叉校验见
- *   [TabNotationCrossValidator]。
- * - [warnings]：版面与管线的降级说明（例如跳过了 TAB 系统）。
+ * - [warnings]：版面与管线的降级说明（例如跳过的 TAB 系统不参与识别）。
+ *
+ * 识别范围**只有五线谱**：六线谱只由指法算法生成，不识别、不采用原图 TAB（详细方案 v1.3 §6.3.1）。
  */
 data class OmrPageReading(
     val sourceLayout: PageLayout,
@@ -32,7 +31,6 @@ data class OmrPageReading(
     val symbols: List<OmrClassifiedSymbol>,
     val symbolReading: OmrNotationSymbolReading?,
     val warnings: List<String>,
-    val tab: TabPageReading? = null,
 )
 
 /**
@@ -40,7 +38,8 @@ data class OmrPageReading(
  *
  * 流程：
  * 1. 原图版面切分（[detectPageLayout]）；把非五线谱系统（TAB/UNKNOWN）的带涂白
- *    （[notationOnlyPage]），保证 oemer 模型只吃五线谱，TAB 不被当成低音谱表；
+ *    （[notationOnlyPage]），保证 oemer 模型只吃五线谱，原图 TAB 不被当成低音谱表，
+ *    也不被识别为任何乐谱结果；
  * 2. 两个注入的 [OmrInference] 分别跑 unet_big 与 seg_net（同一张涂白后页面）；两个类别图
  *    必须同尺寸，否则显式报错而不是错位叠加；
  * 3. 用 unet 的 [OmrPreprocessor.preparePage] 得到与类别图同坐标系的页面并再次切版
@@ -62,8 +61,6 @@ class OmrPageRecognizer(
     private val rhythmExtractor: OmrRhythmExtractor = OmrRhythmExtractor(),
     private val shapeExtractor: OmrShapeExtractor = OmrShapeExtractor(),
     private val noteAssigner: OmrNoteAssigner = OmrNoteAssigner(),
-    /** 可选注入：注入后 [OmrPageReading.tab] 非空（TAB 独立识别，T-0507B）。 */
-    private val tabRecognizer: TabRecognizer? = null,
 ) {
     init {
         require(unetInference.preprocessor.spec.outputChannels > OmrUnetChannel.SYMBOL) {
@@ -89,8 +86,7 @@ class OmrPageRecognizer(
 
         val modelPage = unetInference.preprocessor.preparePage(notationPage)
         val layout = detectPageLayout(modelPage)
-        val tab = tabRecognizer?.recognize(image, sourceLayout)
-        return postprocess(layout, sourceLayout, unetMap, segMap, tab = tab)
+        return postprocess(layout, sourceLayout, unetMap, segMap)
     }
 
     /**
@@ -104,7 +100,6 @@ class OmrPageRecognizer(
         sourceLayout: PageLayout,
         unetMap: OmrClassMap,
         segMap: OmrClassMap,
-        tab: TabPageReading? = null,
     ): OmrPageReading {
         require(unetMap.width == layout.pageWidth && unetMap.height == layout.pageHeight) {
             "unet 类别图 ${unetMap.width}x${unetMap.height} 与版面 ${layout.pageWidth}x${layout.pageHeight} 不一致"
@@ -146,8 +141,8 @@ class OmrPageRecognizer(
         warnings += sourceLayout.warnings
         warnings += layout.warnings
         val skippedTabs = sourceLayout.tabSystems()
-        if (skippedTabs.isNotEmpty() && tab == null) {
-            warnings += "TAB 系统 ${skippedTabs.size} 个未进入五线谱识别（走 T-0507B 独立管线）"
+        if (skippedTabs.isNotEmpty()) {
+            warnings += "TAB 系统 ${skippedTabs.size} 个未参与识别（六线谱只由算法生成，不识别原图 TAB）"
         }
         return OmrPageReading(
             sourceLayout = sourceLayout,
@@ -162,7 +157,6 @@ class OmrPageRecognizer(
             symbols = symbols,
             symbolReading = symbolReading,
             warnings = warnings,
-            tab = tab,
         )
     }
 }

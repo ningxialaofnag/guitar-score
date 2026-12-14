@@ -12,14 +12,13 @@ import kotlin.math.min
  * 直接缩放会被放大到 6783×541 这种极端长宽比；保持整页宽高比只把 TAB 区域涂白，
  * 五线谱系统的几何与页面一致，模型输入尺寸也与整页一致。
  *
+ * 识别范围只有五线谱：TAB 区域必须涂白，既不送五线谱引擎，也不做 TAB 识别
+ *（详细方案 v1.3 §6.3.1，六线谱只由算法生成）。
+ *
  * 只对 `band` 内像素涂白；[PageLayout.systems] 之外的内容（标题、文字等）原样保留。
  */
 fun notationOnlyPage(image: GrayImage, layout: PageLayout): GrayImage =
     maskSystems(image, layout) { system -> system.kind != StaffKind.NOTATION }
-
-/** 与 [notationOnlyPage] 对称：只保留 TAB 系统，供 T-0507B 的独立管线。 */
-fun tabOnlyPage(image: GrayImage, layout: PageLayout): GrayImage =
-    maskSystems(image, layout) { system -> system.kind != StaffKind.TAB }
 
 private fun maskSystems(
     image: GrayImage,

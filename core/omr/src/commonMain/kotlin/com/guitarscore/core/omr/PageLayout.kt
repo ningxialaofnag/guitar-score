@@ -6,7 +6,7 @@ package com.guitarscore.core.omr
  *
  * 为什么必须先切版：oemer 是钢琴大谱表 OMR，直接吃「五线谱 + TAB」页会把 TAB 当成
  * 第二个低音谱表、品位数字当成符头（`docs/handoff/oemer-spike.md` §9）。所以送进
- * 五线谱引擎的只能是 [StaffKind.NOTATION] 系统，TAB 系统走 T-0507B 独立管线。
+ * 五线谱引擎的只能是 [StaffKind.NOTATION] 系统；TAB 系统只被涂白跳过，不参与识别。
  */
 enum class StaffKind {
     /** 记谱谱表：五条线。 */
@@ -59,7 +59,7 @@ data class PageLayout(
     /** 只有这些系统才允许送进五线谱识别引擎。 */
     fun notationSystems(): List<StaffSystem> = systems.filter { it.kind == StaffKind.NOTATION }
 
-    /** TAB 系统，交给 T-0507B 的独立管线。 */
+    /** TAB 系统：不参与识别（六线谱只由算法生成）。 */
     fun tabSystems(): List<StaffSystem> = systems.filter { it.kind == StaffKind.TAB }
 
     fun unknownSystems(): List<StaffSystem> = systems.filter { it.kind == StaffKind.UNKNOWN }

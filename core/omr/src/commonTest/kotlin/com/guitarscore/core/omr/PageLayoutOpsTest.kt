@@ -65,43 +65,6 @@ class PageLayoutOpsTest {
     }
 
     @Test
-    fun tabOnlyKeepsTabAndWhitensNotationWithSameGeometry() {
-        val page = whitePage(640, 480)
-        drawStaff(page, topRowY = 60, lines = 5, pitch = 10)
-        drawStaff(page, topRowY = 160, lines = 6, pitch = 13)
-        val layout = detectPageLayout(page)
-
-        val tabOnly = tabOnlyPage(page, layout)
-
-        assertEquals(640, tabOnly.width)
-        assertEquals(480, tabOnly.height)
-        assertEquals(255, tabOnly.luminance(100, 60), "五线谱带应被涂白")
-        assertEquals(0, tabOnly.luminance(100, 160), "TAB 带应保留")
-        val reLayout = detectPageLayout(tabOnly)
-        assertEquals(1, reLayout.systems.size)
-        assertEquals(StaffKind.TAB, reLayout.systems.single().kind)
-        assertEquals(6, reLayout.systems.single().lineCount)
-    }
-
-    @Test
-    fun unknownSystemsAreRemovedFromBothViews() {
-        val page = whitePage(640, 480)
-        drawStaff(page, topRowY = 40, lines = 4, pitch = 10) // UNKNOWN
-        drawStaff(page, topRowY = 160, lines = 5, pitch = 10) // NOTATION
-        val layout = detectPageLayout(page)
-        assertEquals(listOf(StaffKind.UNKNOWN, StaffKind.NOTATION), layout.systems.map { it.kind })
-
-        val notationOnly = notationOnlyPage(page, layout)
-        val notationLayout = detectPageLayout(notationOnly)
-        assertEquals(1, notationLayout.systems.size)
-        assertEquals(StaffKind.NOTATION, notationLayout.systems.single().kind)
-
-        val tabOnly = tabOnlyPage(page, layout)
-        val tabLayout = detectPageLayout(tabOnly)
-        assertTrue(tabLayout.systems.isEmpty(), "既无 TAB，UNKNOWN 也被涂白后应无系统")
-    }
-
-    @Test
     fun emptyLayoutReturnsIndependentCopy() {
         val page = whitePage(320, 240)
         val layout = PageLayout(320, 240, emptyList(), listOf("no_staff_lines"))
@@ -117,6 +80,5 @@ class PageLayoutOpsTest {
         val page = whitePage(640, 480)
         val wrongLayout = PageLayout(320, 240, emptyList(), emptyList())
         assertFailsWith<IllegalArgumentException> { notationOnlyPage(page, wrongLayout) }
-        assertFailsWith<IllegalArgumentException> { tabOnlyPage(page, wrongLayout) }
     }
 }
