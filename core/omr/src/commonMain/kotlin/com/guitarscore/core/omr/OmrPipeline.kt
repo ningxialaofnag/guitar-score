@@ -14,6 +14,8 @@ package com.guitarscore.core.omr
  * - [rests]：休止符（需要构造时注入 [OmrRestDetector]；未注入为空）。
  * - [symbols]/[symbolReading]：谱号/调号/临时记号的形状分类与落位（需要注入
  *   [OmrSymbolClassifier]；未注入为空 / null）。
+ * - [fingerings]：手写圈号指法（①–④）候选（需要注入 [OmrFingeringDetector]；未注入为空），
+ *   已按同系统、水平最近挂到 [notes] 下标；它只是候选，不直接决定弦/品。
  * - [warnings]：版面与管线的降级说明（例如跳过的 TAB 系统不参与识别）。
  *
  * 识别范围**只有五线谱**：六线谱只由指法算法生成，不识别、不采用原图 TAB（详细方案 v1.3 §6.3.1）。
@@ -31,6 +33,7 @@ data class OmrPageReading(
     val symbols: List<OmrClassifiedSymbol>,
     val symbolReading: OmrNotationSymbolReading?,
     val warnings: List<String>,
+    val fingerings: List<OmrFingering> = emptyList(),
 )
 
 /**
@@ -61,6 +64,7 @@ class OmrPageRecognizer(
     private val rhythmExtractor: OmrRhythmExtractor = OmrRhythmExtractor(),
     private val shapeExtractor: OmrShapeExtractor = OmrShapeExtractor(),
     private val noteAssigner: OmrNoteAssigner = OmrNoteAssigner(),
+    private val fingeringDetector: OmrFingeringDetector? = null,
 ) {
     init {
         require(unetInference.preprocessor.spec.outputChannels > OmrUnetChannel.SYMBOL) {
@@ -86,7 +90,11 @@ class OmrPageRecognizer(
 
         val modelPage = unetInference.preprocessor.preparePage(notationPage)
         val layout = detectPageLayout(modelPage)
-        return postprocess(layout, sourceLayout, unetMap, segMap)
+        val reading = postprocess(layout, sourceLayout, unetMap, segMap)
+        if (fingeringDetector == null || reading.notes.isEmpty()) return reading
+        // 指法检测吃 modelPage（与 layout/notes 同一坐标系），并把候选挂到最近音符下标。
+        val fingerings = fingeringDetector.detectForReading(modelPage, layout, reading.notes)
+        return reading.copy(fingerings = fingerings)
     }
 
     /**
@@ -94,6 +102,9 @@ class OmrPageRecognizer(
      *
      * [layout] 必须与 [unetMap]/[segMap] 同坐标系（见 [recognize] 第 3 步）；
      * 便于平台侧分步、流式或复用缓存结果。
+     *
+     * 本方法拿不到原图，因此 [OmrPageReading.fingerings] 恒为空；圈号指法只在
+     * [recognize] 里用 modelPage 检测。
      */
     fun postprocess(
         layout: PageLayout,
