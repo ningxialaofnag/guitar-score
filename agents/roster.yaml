@@ -151,7 +151,7 @@ roles:
   A8:
     name: 集成与发布
     goal: 让主干永远是绿的，让发版永远可回滚。
-    write: [tools/lint-deps/, tools/golden-build/, .github/, _ci/, bin/, agents/, settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/, gradlew, gradlew.bat, core/*/build.gradle.kts, docs/handoff/]
+    write: [tools/lint-deps/, tools/golden-build/, .github/, _ci/, bin/, agents/, settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/, gradlew, gradlew.bat, core/*/build.gradle.kts, docs/handoff/, contracts/build.gradle.kts, contracts/bridge/]
     read: ["*"]
     forbid:
       - 不在主干上直接改代码

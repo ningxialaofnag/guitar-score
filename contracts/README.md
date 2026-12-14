@@ -15,8 +15,11 @@
 contracts/
 ├── .snapshot                  # 哈希锁：改了契约必须 bash _ci/g0.sh --seal
 ├── README.md                  # 本页
+├── build.gradle.kts           # :contracts KMP 模块：把 idl/ 与 test/ 直接编成源码
 ├── errors.md                  # 错误模型：什么该抛、什么必须回退/进未解析节点
 ├── validate_schemas.py        # 机器校验（stdlib only）：JSON/draft/$ref/F-03/F-04
+├── bridge/                    # 契约 DTO ↔ core/model 值对象映射（T-0004，见 §7.1）
+│   └── TuningBridge.kt
 ├── idl/                       # 九个接口 + 共享类型 + 行为契约
 │   ├── README.md
 │   ├── Model.kt               # 数据类/枚举（字段名与 schema 逐字一致）
@@ -59,6 +62,8 @@ contracts/
 | 9 | `OmrEngine` | `recognize(page)` | [kt](idl/OmrEngine.kt) | [md](idl/OmrEngine.md) | [kt](test/OmrEngineConformanceTest.kt) | bbox/置信度/来源 |
 
 **语言**：Kotlin Multiplatform `commonMain`，零平台依赖；一套代码编到 `jvm` / `iosArm64` / `ohosArm64`（ADR-009、F-13）。接口方法用 camelCase，数据类字段用 snake_case（与 JSON 一致，不做命名转换）。
+
+**编译**：`contracts/idl` 与 `contracts/test` 由 `:contracts` 模块直接作为源集编译，不复制、不搬文件；入口是 `settings.gradle.kts` 的 `include(":contracts")`。`core/*` 通过 `api(project(":contracts"))` 使用契约类型（`core:model` 例外，见 §7.1）。
 
 ---
 
@@ -161,6 +166,37 @@ contracts/
 - [`errors.md`](errors.md)：错误分类、`ParseErrorCode`、每个接口该抛什么/不该抛什么。
 - 原则：**能回退的配置错误不抛**（H1）；**能进 `unparsed_nodes` 的解析问题不抛**（H2）；**物理无解不是异常**（`FingeringResult.unsolvable`）；只有“确实无法产出结果”才抛。
 
+### 7.1 两套 `Tuning`：契约 DTO 与运行期值对象
+
+T-0004 把 `contracts/` 接成 `:contracts` Gradle 模块后，两套 `Tuning` 不再是“同名巧合”，而是有明确分工的两种类型：
+
+| | 契约 `com.guitarscore.contract.Tuning` | 模型 `com.guitarscore.core.model.Tuning` |
+|---|---|---|
+| 角色 | wire / 序列化 **DTO** | 运行期 **值对象** |
+| 字段 | `version / tuning_id / name / strings`（与 `score.schema.json` 逐字一致） | 恰好 6 个 `Pitch`，按 6→1 弦（低→高） |
+| 行为 | 无；只承载快照 | `pitchOfString`、`stringCount` 等不变量与换算 |
+| 版本 | 带数据模型版本，可离线复现 | 不带版本；由所在乐谱的 `Score.version` 代表 |
+| 来源 | `contracts/idl/Model.kt`（A0 定稿） | `core/model/Tuning.kt`（运行期模型） |
+| 什么时候用 | 解析/导入/导出、跨进程或落盘、schema 校验 | 指法求解、指板表、乐理计算等纯内存逻辑 |
+
+为什么保留两个而不是合并：
+
+- 契约必须与 JSON Schema 字段逐字一致（`tuning_id`、`strings[].open_pitch_name` 等），且要带 `version` 做离线复现；这些字段对运行期算法是噪音。
+- 模型必须轻、可比较、带行为（严格低→高、`pitchOfString`），不应被 wire 版本/显示名绑架。
+- 合并会让 `core:model` 反向依赖 `:contracts`（`core:model` 是底座，必须保持零 core 依赖），或把 wire 适配塞进 `core/theory` 等业务模块；前者成环，后者让契约与实现互相锁死。
+
+两套类型的唯一适配点是 [`bridge/TuningBridge.kt`](bridge/TuningBridge.kt)（包 `com.guitarscore.contract.bridge`）：
+
+| 方向 | API | 校验/语义 |
+|---|---|---|
+| DTO → 值对象 | `ContractTuning.toModelTuning()` | 6 根、`string_id` 唯一且为 1..6、`open_pitch_midi ∈ 0..127`、按 6→1 严格低→高；不合法抛 `IllegalArgumentException` |
+| DTO → 值对象（不抛） | `ContractTuning.toModelTuningOrNull()` | 同上，失败返回 `null`；H1 式“坏配置回退”用它 |
+| 值对象 → DTO | `ModelTuning.toContractTuning(tuningId, name, version)` | 按 1..6 展开；`open_pitch_midi` 取权威 MIDI，`open_pitch_name` / `open_string_label` 由模型规范拼写生成 |
+
+**依赖方向**：底座是 `core:model`（零 core 依赖）→ `:contracts`（只有 bridge 需要 `core:model` 的类型）→ 其余八个 core 模块；`core:model` **不**依赖 `:contracts`，否则成环。根任务 `checkCoreDependencies` 已按此收紧：`core:model → contracts` 会直接红。
+
+**保真度**：DTO 的 `open_pitch_name` / `open_string_label` 是显示提示，可能用降号或任意文案；经运行期值对象回写时按模型规范（升号、`fullName`）重算，不保证逐字相等。以 `open_pitch_midi` 为权威；需要逐字保留原始显示文本的路径，直接在 DTO 层保存。
+
 ---
 
 ## 8. 校验与盖章
@@ -203,7 +239,8 @@ bash _ci/g0.sh --seal
 - [x] 5 个 JSON Schema，draft 2020-12，全部通过 meta-schema 校验与样例实例校验
 - [x] 9 个符合性测试骨架（每个接口 ≥4 个用例），五个隐性条款各有专门断言
 - [x] 变更分级、读写关系、冻结项对照
-- [x] `contracts/.snapshot` 重新盖章
+- [x] `contracts/` 接入 `:contracts` Gradle 模块（T-0004）：`idl/` 与 `test/` 直接编译，`bridge/` 提供两套 `Tuning` 的双向映射
+- [ ] `contracts/.snapshot` 待 A0 在 T-0004 审核后重盖章（本次新增 `build.gradle.kts`、`bridge/`，并修改本页）
 
 ### 拿不准、需要后续确认（如实列出）
 

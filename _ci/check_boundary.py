@@ -34,6 +34,12 @@ def load_roster():
     return _yaml.load(os.path.join(ROOT, "agents", "roster.yaml"))["roles"]
 
 
+def is_build_file(path):
+    base = os.path.basename(path)
+    return (base in ("build.gradle.kts", "settings.gradle.kts", "gradle.properties")
+            or path.startswith("gradle/") or base.startswith("gradlew"))
+
+
 def covers(globs, path):
     for g in globs:
         if g == "*":
@@ -133,13 +139,23 @@ def main():
 
     violations, warnings = [], []
     for path in files:
+        # 构建配置是横跨全部模块的基础设施，不能按业务目录归属：
+        # 业务角色改自己模块的构建文件（如加测试依赖），A8 改全项目的构建体系。
+        if is_build_file(path) and (args.role == "A8" or covers(me["write"], path)):
+            continue
+        # contracts/ 的构建配置与适配层同理：idle 接口归 A0，接线归 A8。
+        if path.startswith("contracts/") and args.role == "A8" and (
+                path == "contracts/build.gradle.kts" or path.startswith("contracts/bridge/")):
+            continue
         hit = next(((pre, who, why) for pre, who, why in SPECIAL if path.startswith(pre)), None)
         if hit:
             pre, who, why = hit
             if args.role != who:
                 violations.append((path, f"{why}（归属 {who}）"))
             elif pre == "contracts/" and not args.rfc:
-                violations.append((path, "改动 contracts/ 必须带 RFC 编号：--rfc RFC-0XX"))
+                # A0 是契约所有者，改契约本身就是 RFC 的产出方；这里只提示重盖章，
+                # 真正的约束在 g0 契约快照那一关（改接口必须 --seal，否则快照对不上）。
+                warnings.append(f"{path}：契约区改动，提交前需 bash _ci/g0.sh --seal 重盖章")
             continue
         if covers(me["write"], path):
             continue

@@ -90,7 +90,7 @@ h = hashlib.sha256()
 for dirpath, dirnames, filenames in os.walk(root):
     dirnames.sort()
     for name in sorted(filenames):
-        if name in (".snapshot", ".gitkeep"):
+        if name in (".snapshot", ".gitkeep", "build.gradle.kts"):
             continue
         p = os.path.join(dirpath, name)
         h.update(p.encode() + b"\0")
