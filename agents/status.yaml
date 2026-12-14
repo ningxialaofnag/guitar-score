@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 22 张，导入→指法→排版→播放/光标与演奏模式已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 23 张，导入→指法→排版→播放/光标与演奏模式已端到端跑通。
 
 waves:
   W0: doing
@@ -92,6 +92,12 @@ cards:
     at: "2026-12-14"
     commit: 99d2162
     note: 播放计划（tempo_map 积分 + 反复每遍独立计时）+ Karplus-Strong 占位音源（22.05 kHz 单声道 WAV，Sor 16 小节 2.2 MB、合成 18.5 ms）+ 音频时钟驱动播放器（暂停/续播/0.25–2×/整曲循环与每遍 +0.05× 提速）；iOS AVAudioPlayer 实际发声与音频会话；看谱页播放/暂停、速度、循环按钮与光标层（x 只取 eventX，draw 时读音频时钟）；31 个 app 测试全绿（新增 17）；模拟器 --autoplay 实测 3s→8s 光标推进、CoreAudio 日志确认 22050Hz/1ch/Int16 播放中。缺口：真机 ≤16ms 显示延迟未用仪器测、音源为占位音色、无声部音量、演奏模式未接播放、无踏板联动、无头模拟器未点过按钮
+
+  T-0402:
+    state: done
+    at: "2026-12-14"
+    commit: 2754e02
+    note: 演奏模式接入 iPad 外壳（看谱页「演奏」入口/--performance），复用 PerformanceScoreView 自动推进、一行一页 2.88 mm 线距；USB HID 踏板/键盘映射（PageDown/↓/→/空格/回车=下一行，PageUp/↑/←=上一行，Esc/P=暂停）、Swift 宿主 pressesBegan→PedalBridge→会话；iOS idleTimerDisabled 常亮；锁定防误触（触摸不翻行、控制条隐藏、长按解锁，踏板仍有效）；39 个 app 测试全绿（新增 8）；模拟器实测第 1 行 12s 后到第 3 行、锁定态截图。缺口：真实蓝牙踏板与真机常亮未实测（无设备/无 GUI 模拟器按键注入）、反复行时间仍未展开、演奏模式未联动音频、防误触是锁定开关非手掌识别、安卓/鸿蒙未接
 
   T-0305:
     state: done
