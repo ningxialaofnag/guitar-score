@@ -267,8 +267,8 @@ class ScoreValidatorTest {
             measures = listOf(
                 monophonicMeasure(
                     0,
-                    event("a", 0, onset = 0, duration = QUARTER, midi = 64, stringId = 1, fret = 0),
-                    event("b", 0, onset = QUARTER, duration = QUARTER, midi = 64, stringId = 1, fret = 2),
+                    event("a", 0, onset = 0, duration = QUARTER, midi = 64, stringId = 1, fret = 0, slurIds = listOf("sl1")),
+                    event("b", 0, onset = QUARTER, duration = QUARTER, midi = 64, stringId = 1, fret = 2, slurIds = listOf("sl1")),
                 ),
             ),
             slurs = listOf(Slur("sl1", "a", "b", SlurKind.HAMMER_ON)),
@@ -290,8 +290,8 @@ class ScoreValidatorTest {
             measures = listOf(
                 monophonicMeasure(
                     0,
-                    event("a", 0, onset = 0, duration = QUARTER, midi = 64, stringId = 1, fret = 3),
-                    event("b", 0, onset = QUARTER, duration = QUARTER, midi = 67, stringId = 1, fret = 3),
+                    event("a", 0, onset = 0, duration = QUARTER, midi = 64, stringId = 1, fret = 3, slurIds = listOf("sl1")),
+                    event("b", 0, onset = QUARTER, duration = QUARTER, midi = 67, stringId = 1, fret = 3, slurIds = listOf("sl1")),
                 ),
             ),
             slurs = listOf(Slur("sl1", "a", "b", SlurKind.SLIDE)),
@@ -308,6 +308,45 @@ class ScoreValidatorTest {
         )
         val issues = ScoreSemantics.validate(score)
         assertEquals(listOf(IssueCodes.SLUR_NOTE_NOT_FOUND), issues.map { it.code })
+    }
+
+    /** 反向检查：声明了连音线，起点事件必须引用它；正常数据不报。 */
+    @Test
+    fun declaredSlurMustBeReferencedByItsStartEvent() {
+        val unreferenced = scoreOf(
+            measures = listOf(
+                monophonicMeasure(
+                    0,
+                    event("a", 0, onset = 0, duration = QUARTER, midi = 64, stringId = 1, fret = 0, rightFinger = "i"),
+                    event("b", 0, onset = QUARTER, duration = QUARTER, midi = 67, stringId = 1, fret = 3),
+                ),
+            ),
+            slurs = listOf(Slur("sl1", "a", "b", SlurKind.HAMMER_ON)),
+        )
+
+        val issues = ScoreSemantics.validate(unreferenced)
+        assertEquals(listOf(IssueCodes.SLUR_ID_NOT_REFERENCED), issues.map { it.code })
+        val issue = issues.single()
+        assertEquals(IssueSeverity.ERROR, issue.severity, "这条必须是 error：种类带不出来，演奏法要求会静默失效")
+        assertEquals("a", issue.note_id, "定位到声明的起点事件")
+        assertTrue("sl1" in issue.message, "消息要带 slur_id；实际 ${issue.message}")
+        assertTrue("a" in issue.message, "消息要带 from_note_id；实际 ${issue.message}")
+
+        // 正常数据：两端都列上引用，一条问题都没有。
+        val referenced = scoreOf(
+            measures = listOf(
+                monophonicMeasure(
+                    0,
+                    event("a", 0, onset = 0, duration = QUARTER, midi = 64, stringId = 1, fret = 0, rightFinger = "i", slurIds = listOf("sl1")),
+                    event("b", 0, onset = QUARTER, duration = QUARTER, midi = 67, stringId = 1, fret = 3, slurIds = listOf("sl1")),
+                ),
+            ),
+            slurs = listOf(Slur("sl1", "a", "b", SlurKind.HAMMER_ON)),
+        )
+        assertTrue(
+            ScoreSemantics.validate(referenced).isEmpty(),
+            "正常数据不应报任何问题；实际 ${ScoreSemantics.validate(referenced).map { it.code }}",
+        )
     }
 
     // ── 指法字段与同弦冲突 ────────────────────────────────────────────────
@@ -401,13 +440,24 @@ class ScoreValidatorTest {
         measures = listOf(
             monophonicMeasure(
                 0,
-                event("a", 0, onset = 0, duration = QUARTER, midi = 64, stringId = 1, fret = 0, rightFinger = "i"),
+                event(
+                    "a",
+                    0,
+                    onset = 0,
+                    duration = QUARTER,
+                    midi = 64,
+                    stringId = 1,
+                    fret = 0,
+                    rightFinger = "i",
+                    slurIds = listOf("sl1"),
+                ),
                 event(
                     "b",
                     0,
                     onset = QUARTER,
                     duration = QUARTER,
                     midi = 67,
+                    slurIds = listOf("sl1"),
                     stringId = targetString,
                     fret = 3,
                     rightFinger = targetRightFinger,

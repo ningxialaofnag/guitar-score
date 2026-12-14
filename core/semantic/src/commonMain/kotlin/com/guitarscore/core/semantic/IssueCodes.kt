@@ -66,7 +66,23 @@ object IssueCodes {
 
     // 连音线（F-03）
     const val SLUR_NOTE_NOT_FOUND = "SLUR_NOTE_NOT_FOUND"
+
+    /**
+     * 悬挂引用：事件的 `slur_ids` 里有一个 id，`Score.slurs` 里没有对应声明。
+     * 与 [SLUR_ID_NOT_REFERENCED] 是一对**反向检查**——一个查“引用了不存在的”，
+     * 一个查“声明了没人引用”；两条都报，连音线的数据一致性才算查全。
+     */
     const val SLUR_NOT_DECLARED = "SLUR_NOT_DECLARED"
+
+    /**
+     * 未引用：`Score.slurs` 里声明了连音线，但它的起点事件 `slur_ids` 没列这个 id。
+     * 与 [SLUR_NOT_DECLARED] 是一对反向检查。
+     *
+     * 为什么是 error：`LinearEvent.slur_kinds` 只知道 `Event.slur_ids` 里的 id，
+     * 起点不引用就填不出种类，击弦/勾弦的“同把位”、滑音的 `is_slide` 这些演奏法
+     * 要求会静默失效——后果与“种类丢失”相同，不是可疑而是必错。
+     */
+    const val SLUR_ID_NOT_REFERENCED = "SLUR_ID_NOT_REFERENCED"
     const val SLUR_PITCH_SAME = "SLUR_PITCH_SAME"
     const val SLUR_ORDER = "SLUR_ORDER"
     const val SLUR_TARGET_RIGHT_FINGER_NOT_NULL = "SLUR_TARGET_RIGHT_FINGER_NOT_NULL"

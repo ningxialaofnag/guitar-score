@@ -598,6 +598,20 @@ internal class ScoreValidator(private val score: Score) {
 
     // ── 连音线（F-03） ──────────────────────────────────────────────────────
 
+    /**
+     * 连音线的一致性是**两个方向**都要查的，缺一个方向就只查了一半：
+     *
+     * - 正向（事件 → 声明）：`Event.slur_ids` 里每个 id 都必须在 `Score.slurs` 里
+     *   有声明，否则报 [IssueCodes.SLUR_NOT_DECLARED]（悬挂引用）；
+     * - 反向（声明 → 事件）：`Score.slurs` 里每条连音线的起点事件都必须在自己的
+     *   `slur_ids` 里列上这个 id，否则报 [IssueCodes.SLUR_ID_NOT_REFERENCED]。
+     *
+     * 反向这条为什么也是 error：`LinearEvent.slur_kinds` 的键只能取自
+     * `Event.slur_ids`，起点不引用就填不出种类，击勾弦“同把位”、滑音 `is_slide`
+     * 这些演奏法要求会静默失效（T-0206 实测到的“导出谱不可弹”就是这条链的末端）。
+     * 起点事件本身不存在时这里不重复报——[validateSlur] 的
+     * [IssueCodes.SLUR_NOTE_NOT_FOUND] 已经说明问题了。
+     */
     private fun checkSlurs() {
         val declared = score.slurs.map { it.slur_id }.toSet()
         for (event in eventsInScoreOrder) {
@@ -614,7 +628,22 @@ internal class ScoreValidator(private val score: Score) {
             }
         }
 
-        for (slur in score.slurs) validateSlur(slur)
+        for (slur in score.slurs) {
+            val start = eventById[slur.from_note_id]
+            if (start != null && slur.slur_id !in start.slur_ids) {
+                report(
+                    IssueSeverity.ERROR,
+                    IssueCodes.SLUR_ID_NOT_REFERENCED,
+                    "连音线 ${slur.slur_id} 声明起点 ${slur.from_note_id}，" +
+                        "但该事件的 slur_ids=${start.slur_ids} 里没有它；" +
+                        "起点不引用，种类（${slur.kind.wire}）就无法随线性事件带出，" +
+                        "击勾弦/滑音的演奏法要求会失效",
+                    start.measure_index,
+                    start.note_id,
+                )
+            }
+            validateSlur(slur)
+        }
     }
 
     private fun validateSlur(slur: Slur) {
