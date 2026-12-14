@@ -38,8 +38,9 @@ interface Semantics {
      *
      * 前置：`score` 与 `expand` 同一份；`score_revision` 不参与本方法。
      * 后置：
-     * - 返回列表与 `score` 中的可发声音符一一对应，顺序稳定（按 `measure_index`、
-     *   `onset_tick`、`note_id`）；
+     * - `alterations` 与**有谱面拼写**的可发声音符一一对应，顺序稳定（按 `measure_index`、
+     *   `onset_tick`、`note_id`）；缺拼写的音进 `unresolved_note_ids`，两者合起来恰好覆盖
+     *   全部可发声音符，不重不漏；
      * - `resolved_alter` ∈ −2..+2；`source` 区分调号、书写记号、同小节继承、
      *   延音线携带四种来源；
      * - **不得用 `pitch_midi` 反推拼写**：移八度谱号与 capo 会让书写音高与
