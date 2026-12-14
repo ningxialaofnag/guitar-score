@@ -157,6 +157,18 @@
        经过裁剪到 staff 区域后最终画布差异仍 ≤3 灰度（除 staff 1 的缩放差异）。
   - `HomrFullPipelineParityTest` 固化该对照（缺 /tmp/homr-full-ref 或模型时跳过）：
     断言 staff 数 8、系统结构、每 voice LCS≥98%、MusicXML 34 小节。
+- **纯 Kotlin 链 20 页准确率（P4 预跑，2026-12-15，CPU）**：用 `omr-corpus homr-kotlin` 在
+  `/tmp/osmd-corpus-fixed`（clear 10 页 + oldbook 合成退化 10 页）上逐页跑完并用 `compare.py` 对真值：
+  - 清晰 10 页：真值 429、输出 429、命中 429 → P/R/F1 = **1.000/1.000/1.000**，小节级 **1.000**，
+    命中时值正确率 0.981（p02/p03/p04 各少量八分/十六分时值误判，音高全部正确），
+    单页 1.2–3.2 s（JVM CPU，页面越宽越慢）。
+  - 老教材合成退化 10 页：真值 204、输出 204、命中 203 → P/R/F1 = **0.995**，小节级 **0.980**，
+    命中时值正确率 0.847；唯一音高错误在 p16（14/15，小节 3/4）。
+  - 合计 20 页：633 音、命中 632 → **F1 0.998**，小节级 **0.993**，命中时值 0.938。
+  - 与 homr 1.0.0 Python 参考在修正 OSMD 语料上的 P0 数字（clear 1.000 / oldbook 0.995 /
+    合计 0.998、小节级 0.993）**逐项一致**，说明 Kotlin 端上链在真实语料上复现了参考引擎的准确率。
+  - 报告：`/tmp/osmd-corpus-fixed/report-homr-kotlin-all20/report.{md,json}`（临时产物，不进仓库）；
+    复跑命令见本文件 §5 与 `tools/omr-corpus/README.md`。
 - **M6 平台接入（未开始）**：core 的接口只依赖 [HomrOnnxSession]；Android（ORT Java）与 iOS
   （ORT Objective-C API）适配器、后台任务/取消/进度、About 许可页尚未落地。
   当前只有 JVM 适配器 `JvmHomrOnnxSession`（tools/omr-corpus）与纯逻辑测试。
