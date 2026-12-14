@@ -33,6 +33,22 @@ interface Semantics {
      * 必测样本：含三声部、延音线、连音线、简单反复、一二房、D.C. al Fine 的谱面，
      *           展开事件数与人工计算逐项一致。
      */
+    /**
+     * 解析每个音的最终变音，并标明来源。
+     *
+     * 前置：`score` 与 `expand` 同一份；`score_revision` 不参与本方法。
+     * 后置：
+     * - 返回列表与 `score` 中的可发声音符一一对应，顺序稳定（按 `measure_index`、
+     *   `onset_tick`、`note_id`）；
+     * - `resolved_alter` ∈ −2..+2；`source` 区分调号、书写记号、同小节继承、
+     *   延音线携带四种来源；
+     * - **不得用 `pitch_midi` 反推拼写**：移八度谱号与 capo 会让书写音高与
+     *   发声音高相差 12 或更多，反查必然误报（T-0102 实测）；
+     * - 拼写缺失的音（MIDI 导入）进入 `unresolved_note_ids`，不猜、不补、不报错。
+     * 用途：校对界面显示「这里本来是什么、被谁改的」；`validate` 内部也用它。
+     */
+    fun resolveAccidentals(score: Score): AccidentalResolution
+
     fun expand(score: Score): LinearTimeline
 
     /**

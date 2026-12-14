@@ -1044,3 +1044,46 @@ data class Transform(
     val translate_x: Double,
     val translate_y: Double,
 )
+
+/** 变音的来源。校对界面据此解释「这个音为什么是升的」。 */
+enum class AlterSource(val wire: String) {
+    /** 调号带来的（含调号为 0 时的自然音）。 */
+    KEY_SIGNATURE("key_signature"),
+    /** 本音自带临时记号。 */
+    WRITTEN_ACCIDENTAL("written_accidental"),
+    /** 同小节内前面同音名同八度的记号继承下来的。 */
+    INHERITED_IN_MEASURE("inherited_in_measure"),
+    /** 跨小节延音线从链首带过来的。 */
+    TIE_CARRIED("tie_carried"),
+}
+
+/** 一个音的变音解析结果。 */
+data class ResolvedAlteration(
+    val note_id: NoteId,
+    val measure_index: Int,
+    /** 书写拼写的音名（C D E F G A B）。 */
+    val step: String,
+    val octave: Int,
+    /** 谱面书写的 alter，可能为 null（没写）。 */
+    val written_alter: Int?,
+    /** 当前调号的 fifths。 */
+    val key_fifths: Int,
+    /** 调号在该音名上的 alter。 */
+    val key_alter: Int,
+    /** 套本音自己的记号之前，作用域里的值。 */
+    val prior_alter: Int,
+    /** 最终 alter，−2..+2。 */
+    val resolved_alter: Int,
+    val source: AlterSource,
+    /** 若来源是继承或延音线携带，指向那个音的 id。 */
+    val inherited_from: NoteId?,
+)
+
+/** [com.guitarscore.contract.Semantics.resolveAccidentals] 的结果。 */
+data class AccidentalResolution(
+    val version: String,
+    val alterations: List<ResolvedAlteration>,
+    /** 谱面缺拼写、无法判定的音（不猜不补）。 */
+    val unresolved_note_ids: List<NoteId>,
+    val issues: List<Issue>,
+)
