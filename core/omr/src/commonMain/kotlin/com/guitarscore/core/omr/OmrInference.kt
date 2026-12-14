@@ -1,5 +1,7 @@
 package com.guitarscore.core.omr
 
+import kotlin.time.TimeSource
+
 /**
  * 平台侧注入的 ONNX 会话输出：一个批次的 NHWC float32 softmax 概率。
  *
@@ -204,6 +206,55 @@ class OmrOutputMerger(
     }
 }
 
+/** 推理被调用方的取消检查中断（T-0507 协作式取消，在批次之间检查）。 */
+class OmrInferenceCancelledException(message: String) : Exception(message)
+
+/** 推理超过 [timeoutMillis] 时间预算（在预处理后与每个批次前后检查）。 */
+class OmrInferenceTimeoutException(
+    val timeoutMillis: Long,
+    val elapsedMillis: Long,
+) : Exception("推理超时：已用 $elapsedMillis ms，上限 $timeoutMillis ms") {
+    init {
+        require(timeoutMillis > 0) { "timeoutMillis 必须为正：$timeoutMillis" }
+    }
+}
+
+/**
+ * 一次推理运行的控制选项（T-0507 取消/超时）。
+ *
+ * - [isCancelled]：协作式取消检查，在预处理前、预处理后、每个会话批次前后调用；
+ * - [timeoutMillis]：从调用 `infer`/`inferPreprocessed` 起算的时间预算；null 表示不限制；
+ * - [clockMillis]：可注入的单调时钟（毫秒，用于测试）；为 null 时用
+ *   `kotlin.time.TimeSource.Monotonic`。
+ *
+ * 注意：`session.run` 本身是阻塞调用，无法被抢占；超时/取消只在批次边界生效，
+ * 也就是说单批耗时会完整跑完。
+ */
+class OmrRunOptions(
+    val isCancelled: () -> Boolean = { false },
+    val timeoutMillis: Long? = null,
+    val clockMillis: (() -> Long)? = null,
+) {
+    init {
+        require(timeoutMillis == null || timeoutMillis > 0) { "timeoutMillis 必须为正：$timeoutMillis" }
+    }
+}
+
+private class OmrRunGuard(options: OmrRunOptions?) {
+    private val isCancelled: () -> Boolean = options?.isCancelled ?: { false }
+    private val timeoutMillis: Long? = options?.timeoutMillis
+    private val clockMillis: (() -> Long)? = options?.clockMillis
+    private val mark = TimeSource.Monotonic.markNow()
+    private val startMillis: Long = clockMillis?.invoke() ?: 0L
+
+    fun check(stage: String) {
+        if (isCancelled()) throw OmrInferenceCancelledException("推理已取消：$stage")
+        val timeout = timeoutMillis ?: return
+        val elapsed = if (clockMillis != null) clockMillis.invoke() - startMillis else mark.elapsedNow().inWholeMilliseconds
+        if (elapsed > timeout) throw OmrInferenceTimeoutException(timeout, elapsed)
+    }
+}
+
 /**
  * `core/omr` 推理封装：预处理 → 平台会话 → 重叠窗口合并（平均 + argmax）。
  *
@@ -212,7 +263,7 @@ class OmrOutputMerger(
  * 差别完全由 [OmrModelSpec] 描述。输入图像先按 [OmrPreprocessor] 缩放到 3.675M 像素并切窗。
  *
  * 线程：本类无可变状态，可在任意线程调用；会话是否线程安全由平台适配器决定。
- * 取消/超时目前不在这一层实现（等 OmrEngine 契约装配时统一接）。
+ * 取消/超时通过 [OmrRunOptions] 在预处理后与每个批次前后协作式检查。
  */
 class OmrInference(
     private val session: OmrInferenceSession,
@@ -227,10 +278,18 @@ class OmrInference(
     }
 
     /** 对一页灰度图跑完整推理，返回缩放后页面的类别图（坐标在缩放后坐标系）。 */
-    fun infer(image: GrayImage): OmrClassMap = inferPreprocessed(preprocessor.preprocess(image))
+    fun infer(image: GrayImage, options: OmrRunOptions? = null): OmrClassMap {
+        val guard = OmrRunGuard(options)
+        guard.check("预处理前")
+        val page = preprocessor.preprocess(image)
+        return inferPrepared(page, guard)
+    }
 
     /** 对已预处理好的页面跑推理（平台侧想复用切窗结果或分步处理时用）。 */
-    fun inferPreprocessed(page: OmrPreprocessedPage): OmrClassMap {
+    fun inferPreprocessed(page: OmrPreprocessedPage, options: OmrRunOptions? = null): OmrClassMap =
+        inferPrepared(page, OmrRunGuard(options))
+
+    private fun inferPrepared(page: OmrPreprocessedPage, guard: OmrRunGuard): OmrClassMap {
         val spec = page.spec
         require(spec == preprocessor.spec) {
             "预处理结果规格 $spec 与处理器规格 ${preprocessor.spec} 不一致"
@@ -244,8 +303,11 @@ class OmrInference(
         val patchValues = window.toLong() * window * channels
         require(patchValues <= Int.MAX_VALUE) { "单个窗口张量超过 Int 上限" }
 
+        guard.check("预处理后")
         var positionIndex = 0
+        var batchNumber = 1
         for (input in page.batches) {
+            guard.check("第 $batchNumber 批之前")
             require(input.spec == spec) { "输入批次规格 ${input.spec} 与页面规格 $spec 不一致" }
             require(input.batch >= 1) { "输入批次的 batch 必须 ≥1：${input.batch}" }
             require(input.window == window) { "输入批次窗口 ${input.window} 与模型窗口 $window 不一致" }
@@ -275,6 +337,8 @@ class OmrInference(
                 )
                 positionIndex++
             }
+            guard.check("第 $batchNumber 批之后")
+            batchNumber++
         }
         require(positionIndex == page.positions.size) {
             "会话只覆盖了 $positionIndex / ${page.positions.size} 个窗口"
