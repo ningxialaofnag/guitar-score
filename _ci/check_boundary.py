@@ -5,7 +5,7 @@
 这个脚本写在 CI 里，靠机器。两者都要，但只信后者。
 
 用法：
-  python3 _ci/check_boundary.py --role A1                    # 对比 origin/main
+  python3 _ci/check_boundary.py --role A1                    # 对比远端主干（自动探测）
   python3 _ci/check_boundary.py --role A1 --base main
   python3 _ci/check_boundary.py --role A1 --range HEAD~1..HEAD
   python3 _ci/check_boundary.py --role A0 --rfc RFC-007      # 契约变更必须带 RFC 号
@@ -56,6 +56,16 @@ def owner_of(roles, path):
     return None
 
 
+def _detect_base():
+    """本仓库远端名是 gitee，不是 origin；依次探测可用的主干引用。"""
+    for ref in ("gitee/main", "origin/main", "main"):
+        r = subprocess.run(["git", "-C", ROOT, "rev-parse", "--verify", "-q", ref],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            return ref
+    return "main"
+
+
 def git_changed(args):
     # core.quotepath=false：中文文件名默认会被转义成 \345\217\244 这种八进制串，
     # 拿去做前缀匹配必然失败，于是「有写权」的文件被误判成越界。
@@ -93,11 +103,15 @@ def git_changed(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--role", required=True, help="角色号，如 A1")
-    ap.add_argument("--base", default="origin/main")
+    ap.add_argument("--base", default=None, help="默认依次尝试 gitee/main、origin/main、main")
     ap.add_argument("--range", default=None, help="如 HEAD~3..HEAD，优先于 --base")
     ap.add_argument("--rfc", default=None, help="本 PR 携带的 RFC 编号")
+    ap.add_argument("--staged", action="store_true",
+                    help="只查本次已 git add 的文件（并行开发时避免被别人的未提交改动误报）")
     ap.add_argument("--files", nargs="*", default=None, help="直接给定文件列表（跳过 git）")
     args = ap.parse_args()
+    if not args.base and not args.range:
+        args.base = _detect_base()
 
     roles = load_roster()
     if args.role not in roles:
@@ -105,7 +119,15 @@ def main():
         return 2
     me = roles[args.role]
 
-    files = args.files if args.files is not None else git_changed(args)
+    if args.files is not None:
+        files = args.files
+    elif args.staged:
+        r = subprocess.run(["git", "-C", ROOT, "-c", "core.quotepath=false",
+                            "diff", "--cached", "--name-only", "--no-renames"],
+                           capture_output=True, text=True)
+        files = [f for f in r.stdout.splitlines() if f.strip()]
+    else:
+        files = git_changed(args)
     # 只查「内容有可能被改坏」的文件；删掉 .gitkeep 之类不算
     files = [f for f in files if not f.endswith("/.gitkeep")]
 
