@@ -89,10 +89,10 @@ cards:
     note: 十个视觉回归用例与基线 135 KB；比对零依赖，容差用差异率；改坏 staff_to_tab_gap 4.0→3.0 全红、改回全绿；可 VISUAL_SKIP=1 跳过
 
   T-0304:
-    state: doing
+    state: done
     at: "2026-12-14"
-    commit: —
-    note: 演奏模式（按行放大 + 自动推进）
+    commit: 06b7731
+    note: 演奏模式 71 个测试，取子集+平移不重排；自动推进读 tempo_map 提前 2 s，注入时钟验证 7999ms 不切/8000ms 切；缺口：反复未展开（第二遍会提前推进）、无真实听音跟随
 
   T-0204:
     state: done
