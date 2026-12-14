@@ -53,8 +53,9 @@ class LayoutContractEdgeTest {
         )
         assertEquals("layout-rules/test-9", withOverride.built_from.rules_version)
         // 0.2.0：反复段落由「按遍数展开」改为「按记谱顺序只印一遍」（RFC-2026-003）。
+        // 0.3.0：加纵向避让（T-0301）——字形 y 与字形集合都可能变（极端拥挤时丢弃低优先级标记），
         // 语义变了就必须换版本号，缓存键才不会串。
-        assertEquals("layout-engine/0.2.0", withOverride.built_from.engine_version)
+        assertEquals("layout-engine/0.3.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))
