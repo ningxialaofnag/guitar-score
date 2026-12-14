@@ -7,6 +7,7 @@ import com.guitarscore.core.omr.OmrInference
 import com.guitarscore.core.omr.OmrModelSpec
 import com.guitarscore.core.omr.OmrPageRecognizer
 import com.guitarscore.core.omr.OmrRestDetector
+import com.guitarscore.core.omr.OmrShapeExtractor
 import com.guitarscore.core.omr.OmrSvmModel
 import com.guitarscore.core.omr.OmrSymbolClassifier
 import com.guitarscore.tools.omronnx.OnnxRuntimeOmrSession
@@ -167,6 +168,10 @@ private fun recognize(args: List<String>): Int {
             segInference = OmrInference(seg),
             symbolClassifier = symbolClassifier,
             restDetector = restDetector,
+            // 文档（omr-postprocess.md 等）推荐用法：面积 <4 或平均类别概率 <0.5 的连通域当噪点丢掉。
+            // 默认 OmrShapeExtractor() 不过滤，真实模型输出里 1–3 px 的碎片会被当成符头，撑爆
+            // 音符数（20 页语料首轮 p08 真值 16 音却报出 62 个候选）。
+            shapeExtractor = OmrShapeExtractor(minArea = 4, minMeanProbability = 0.5),
         )
         val image = loadGray(pageFile.toPath())
         val startedNs = System.nanoTime()

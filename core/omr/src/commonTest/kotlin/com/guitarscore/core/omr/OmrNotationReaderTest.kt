@@ -114,11 +114,11 @@ class OmrNotationReaderTest {
 
         val secondTop = result.notes[4]
         assertEquals(1, secondTop.systemIndex)
-        assertEquals(0, secondTop.measureIndex)
+        assertEquals(3, secondTop.measureIndex, "系统 1 小节号接续系统 0 的 3 个小节")
         assertEquals(65, secondTop.soundingMidi, "系统 1 默认同样设定")
 
         val secondBottom = result.notes[5]
-        assertEquals(1, secondBottom.measureIndex)
+        assertEquals(4, secondBottom.measureIndex, "系统 1 本地的第 2 小节 = 页内第 4 小节")
         assertEquals(52, secondBottom.soundingMidi)
 
         val unplaced = result.notes[6]

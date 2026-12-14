@@ -13,8 +13,11 @@ import kotlin.math.min
  *
  * 1. 自适应均值二值化（滑动窗口，O(宽×高) 时间、O(宽) 额外内存），抗拍照阴影；
  * 2. 逐行扫描，允许小断口桥接，统计暗像素跨度 ≥ 页宽×[LayoutConfig.minLineSpanFraction] 的行；
- * 3. 相邻候选行合并成谱线带，丢掉过厚（> [LayoutConfig.maxLineThicknessPx]）的黑带；
- * 4. 按线距分组：线距突变（> 组内线距×[LayoutConfig.groupingGapRatio]）或满 6 条即换组；
+ * 3. 相邻候选行合并成谱线带，丢掉过厚（> [LayoutConfig.maxLineThicknessPx]）的黑带，
+ *    并记录该带的横向范围（取带内跨度最大的一行）；
+ * 4. 按线距与横向范围分组：线距突变（> 组内线距×[LayoutConfig.groupingGapRatio]）、
+ *    横向范围与组内中位范围差超过 [LayoutConfig.extentTolerancePitches]×线距、或满 6 条即换组
+ *    （短行尾系统与 TAB 上方的短横线/符梁都会被这一步分开）；
  * 5. 线数 5 → 五线谱，6 → TAB，其余 → UNKNOWN；每组线数 ≥ [LayoutConfig.minStaffLines] 才保留；
  * 6. 每组按线距外扩 [LayoutConfig.marginSpaces] 倍得到内容带，并在相邻系统间按中线裁开。
  *
@@ -60,11 +63,21 @@ class LayoutDetector(
 
     // ── 谱线检测 ────────────────────────────────────────────────────────────
 
-    private fun detectStaffLines(mask: BooleanArray, width: Int, height: Int): List<StaffLine> {
+    /** 行扫描得到的候选谱线带：y 是行中心，left/right 是该带最强一行的横向范围。 */
+    private data class DetectedStaffLine(
+        val y: Double,
+        val thickness: Int,
+        val left: Int,
+        val right: Int,
+    )
+
+    private data class RowSpan(val y: Int, val span: Int, val left: Int, val right: Int)
+
+    private fun detectStaffLines(mask: BooleanArray, width: Int, height: Int): List<DetectedStaffLine> {
         val gapTolerance = max(MIN_GAP_TOLERANCE_PX, (width * config.gapToleranceFraction).toInt())
         val minSpanPx = width * config.minLineSpanFraction
 
-        val candidateRows = ArrayList<Int>()
+        val candidateRows = ArrayList<RowSpan>()
         val minDensity = config.minLineDensity
         for (y in 0 until height) {
             val rowOffset = y * width
@@ -73,6 +86,8 @@ class LayoutDetector(
             var segmentDark = 0
             var bestSpan = 0
             var bestDark = 0
+            var bestLeft = 0
+            var bestRight = 0
 
             fun finishSegment() {
                 if (segmentStart >= 0) {
@@ -80,6 +95,8 @@ class LayoutDetector(
                     if (span > bestSpan) {
                         bestSpan = span
                         bestDark = segmentDark
+                        bestLeft = segmentStart
+                        bestRight = lastDark
                     }
                 }
                 segmentStart = -1
@@ -100,37 +117,53 @@ class LayoutDetector(
 
             // 跨度够长且暗像素密度够高才算候选谱线：只看「桥接后暗像素数」会把随机噪点
             // （密度约 0.5）整行收进来，实测真实谱线密度 ≥0.86。
-            if (bestSpan >= minSpanPx && bestDark >= bestSpan * minDensity) candidateRows += y
-        }
-
-        val lines = ArrayList<StaffLine>(candidateRows.size)
-        var bandStart = -1
-        var bandLast = -1
-        for (y in candidateRows) {
-            if (bandStart >= 0 && y == bandLast + 1) {
-                bandLast = y
-            } else {
-                if (bandStart >= 0) addLineBand(lines, bandStart, bandLast)
-                bandStart = y
-                bandLast = y
+            if (bestSpan >= minSpanPx && bestDark >= bestSpan * minDensity) {
+                candidateRows += RowSpan(y = y, span = bestSpan, left = bestLeft, right = bestRight)
             }
         }
-        if (bandStart >= 0) addLineBand(lines, bandStart, bandLast)
-        return lines
-    }
 
-    private fun addLineBand(lines: MutableList<StaffLine>, topRow: Int, bottomRow: Int) {
-        val thickness = bottomRow - topRow + 1
-        if (thickness <= config.maxLineThicknessPx) {
-            lines += StaffLine(y = (topRow + bottomRow) / 2.0, thickness = thickness)
+        // 相邻候选行合并成谱线带；横向范围取带内跨度最大的一行（同一谱线不同行可能因为
+        // 符头/谱号遮挡只留下较短的连续段，取最长的一行才代表这条谱线的真实范围）。
+        val lines = ArrayList<DetectedStaffLine>()
+        val band = ArrayList<RowSpan>()
+        // 放大后的页面谱线行数会随缩放同比变粗（小图放大约 9 倍时 1 px 线变成 10 余行），
+        // 上限至少按页高的固定比例放宽，否则整页谱线会被当噪声丢光。
+        val maxThickness = max(
+            config.maxLineThicknessPx,
+            (height * config.maxLineThicknessHeightFraction).toInt(),
+        )
+        fun flushBand() {
+            if (band.isNotEmpty()) {
+                val thickness = band.size
+                if (thickness <= maxThickness) {
+                    val strongest = band.maxByOrNull { it.span }!!
+                    lines += DetectedStaffLine(
+                        y = (band.first().y + band.last().y) / 2.0,
+                        thickness = thickness,
+                        left = strongest.left,
+                        right = strongest.right,
+                    )
+                }
+                band.clear()
+            }
         }
+        for (row in candidateRows) {
+            if (band.isNotEmpty() && row.y == band.last().y + 1) {
+                band.add(row)
+            } else {
+                flushBand()
+                band.add(row)
+            }
+        }
+        flushBand()
+        return lines
     }
 
     // ── 分组与分类 ──────────────────────────────────────────────────────────
 
-    private fun groupLines(lines: List<StaffLine>): List<List<StaffLine>> {
-        val groups = ArrayList<List<StaffLine>>()
-        var current = ArrayList<StaffLine>()
+    private fun groupLines(lines: List<DetectedStaffLine>): List<List<DetectedStaffLine>> {
+        val groups = ArrayList<List<DetectedStaffLine>>()
+        var current = ArrayList<DetectedStaffLine>()
         for (line in lines) {
             if (current.isEmpty()) {
                 current.add(line)
@@ -138,9 +171,12 @@ class LayoutDetector(
             }
             val gap = line.y - current.last().y
             val pitch = if (current.size >= 2) medianGap(current) else gap
+            val extentTolerance = pitch * config.extentTolerancePitches
             val fits = gap > 0.0 &&
                 gap <= pitch * config.groupingGapRatio &&
-                current.size < config.maxStaffLines
+                current.size < config.maxStaffLines &&
+                kotlin.math.abs(line.left - medianEdge(current) { it.left }) <= extentTolerance &&
+                kotlin.math.abs(line.right - medianEdge(current) { it.right }) <= extentTolerance
             if (fits) {
                 current.add(line)
             } else {
@@ -153,7 +189,12 @@ class LayoutDetector(
         return groups
     }
 
-    private fun medianGap(group: List<StaffLine>): Double {
+    private fun medianEdge(group: List<DetectedStaffLine>, edge: (DetectedStaffLine) -> Int): Int {
+        val values = group.map(edge).sorted()
+        return values[values.size / 2]
+    }
+
+    private fun medianGap(group: List<DetectedStaffLine>): Double {
         val count = group.size - 1
         if (count <= 0) return 0.0
         val diffs = DoubleArray(count) { group[it + 1].y - group[it].y }
@@ -169,7 +210,7 @@ class LayoutDetector(
     }
 
     private fun buildSystems(
-        groups: List<List<StaffLine>>,
+        groups: List<List<DetectedStaffLine>>,
         pageWidth: Int,
         pageHeight: Int,
         warnings: MutableList<String>,
@@ -210,7 +251,7 @@ class LayoutDetector(
             systems += StaffSystem(
                 index = i,
                 kind = kind,
-                lines = group,
+                lines = group.map { StaffLine(y = it.y, thickness = it.thickness) },
                 linePitchPx = pitches[i],
                 band = PixelRect(left = 0, top = top, right = pageWidth, bottom = bottom),
             )

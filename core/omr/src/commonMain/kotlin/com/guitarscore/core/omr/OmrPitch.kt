@@ -139,6 +139,10 @@ data class OmrSystemReading(
  */
 data class OmrNotatedNote(
     val notehead: OmrNotehead,
+    /**
+     * 页内小节号（从 0 连续）：系统内小节线决定，且跨五线谱系统累加（下位系统接续上位系统的
+     * 小节号；TAB/UNKNOWN 系统不计）。未归属系统的符头为 null。
+     */
     val measureIndex: Int?,
     val pitch: OmrPitch?,
     val soundingMidi: Int?,
@@ -193,6 +197,17 @@ class OmrNotationReader(
     ): OmrNotationResult {
         val barlines = barlineDetector.detect(seg, layout)
         val measures = OmrMeasureMap(barlines)
+        // 页内小节号：`measures.measureIndexOf` 是「系统内第几小节」，而一页的印刷小节号
+        // 跨系统连续（第 2 行接着第 1 行数）。按版面从上到下把所有五线谱累加：TAB 行不计，
+        // 这样 `OmrNotatedNote.measureIndex` 与乐谱小节顺序一致（下位系统的小节号加前缀）。
+        val globalMeasureOffset = HashMap<Int, Int>()
+        var runningMeasures = 0
+        for (system in layout.notationSystems().sortedBy { it.index }) {
+            globalMeasureOffset[system.index] = runningMeasures
+            runningMeasures += measures.measureCount(system.index)
+        }
+        fun pageMeasureIndex(systemIndex: Int, x: Double): Int =
+            (globalMeasureOffset[systemIndex] ?: 0) + measures.measureIndexOf(systemIndex, x)
 
         data class Placed(
             val index: Int,
@@ -221,7 +236,7 @@ class OmrNotationReader(
                 clef = reading.clef,
                 keyFifths = reading.keyFifths,
                 staffStep = staffStep,
-                measureIndex = measures.measureIndexOf(systemIndex, notehead.centroidX),
+                measureIndex = pageMeasureIndex(systemIndex, notehead.centroidX),
                 explicit = accidentals[notehead.blob.id],
             )
         }
@@ -261,7 +276,7 @@ class OmrNotationReader(
                 val reading = readings[notehead.systemIndex] ?: OmrSystemReading()
                 OmrNotatedNote(
                     notehead = notehead,
-                    measureIndex = measures.measureIndexOf(notehead.systemIndex!!, notehead.centroidX),
+                    measureIndex = pageMeasureIndex(notehead.systemIndex!!, notehead.centroidX),
                     pitch = done.pitch,
                     soundingMidi = done.pitch.soundingMidi(reading.clef),
                     accidental = done.accidental,

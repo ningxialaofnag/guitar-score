@@ -59,10 +59,12 @@ val preprocessed = OmrPreprocessor(OmrModelSpec.UNET_BIG).preprocess(notationPag
 
 | 参数 | 默认 | 依据（实测） |
 |---|---:|---|
-| `minLineSpanFraction` | 0.30 | 真实出版页系统从 x≈206/1240 开始（约 70% 宽），0.30 留足余量 |
-| `gapToleranceFraction` | 1/60 | 150dpi 页约 20px；谱线被符头/TAB 数字盖断的部分通常在 20px 内 |
+| `minLineSpanFraction` | 0.15 | 真实出版页系统约 70% 宽；但行尾短系统（2–3 小节，约 24% 宽）也要检出，0.30 会整行丢掉 |
+| `gapToleranceFraction` | 1/40 | 150dpi 页约 31px；经预处理放大 8 倍的小图断口约 47px，1/60 会把谱线拆散 |
 | `minLineDensity` | 0.70 | 真实谱线 ≥0.86（最密被覆盖的 TAB 线 0.896；合成页 ≥0.97）；随机噪点最高 0.55 |
-| `maxLineThicknessPx` | 8 | 真实谱线 1–2px；粗黑带/黑边 >8px |
+| `maxLineThicknessPx` | 8 | 真实谱线 1–2px；粗黑带/黑边 >8px；实际上限取 `max(8, 页高×0.02)`，见下 |
+| `maxLineThicknessHeightFraction` | 0.02 | 小图放大到 3.675M 像素后 1px 谱线被插值成 10+ 行，固定 8px 会把整页谱线丢光 |
+| `extentTolerancePitches` | 4.0 | 组内各线横向范围允许偏离中位值 4 倍线距；挡住 TAB 上方短横线/文字线并入谱线组 |
 | `minStaffLines` / `maxStaffLines` | 4 / 6 | 五线谱 5 线、TAB 6 线；缺线组归 UNKNOWN |
 | `groupingGapRatio` | 1.5 | 组内线距实测 10–15px；组间（五线谱↔TAB、上下系统）≥38px |
 | `marginSpaces` | 2.5 | 覆盖符干/符尾/加线外延；相邻带按中线裁开 |
@@ -183,3 +185,23 @@ oemer 原型的崩溃点：`symbol_extraction.parse_clefs_keys` → `bbox.merge_
 | `docs/handoff/omr-layout.md` | 本文件 |
 
 没有修改 `contracts/`、`agents/`、`docs/adr/` 或其他 `core/` 模块。
+
+
+## 7. 2026-12-14 第 16 批：短行尾系统与放大后谱线（T-0008 语料实测暴露）
+
+20 页语料首轮识别时暴露了三类版面切分缺口（与 T-0507 第 15 批去倾斜同链）：
+
+| 现象（语料页） | 根因 | 修复 |
+|---|---|---|
+| p02/p03 只识别出第一行系统，第二行（3 个小节）整行丢失 | 行尾短系统只占页宽约 24%，被 `minLineSpanFraction=0.30` 拒掉 | 默认降到 0.15；同时给分组加「横向范围一致性」守卫（`extentTolerancePitches=4`），防止短横线（符梁、文字下划线、TAB 上方短线）并入谱线组；0.15 在真实出版页 lagrima/sor/tabi 上的系统数不变（4/4、3/3、10/0） |
+| p06–p10（裁到 231–328 px 宽的小页）整页 `no_staff_lines`，所有音符无系统/无小节/全 UNKNOWN | 预处理把整页放大到 3.675M 像素（放大 6.9–9.2 倍），1px 谱线被双线性插值成 10–15 行；`maxLineThicknessPx=8` 把所有谱线当粗黑带丢掉 | 厚度上限改为 `max(maxLineThicknessPx, 页高×0.02)`（`maxLineThicknessHeightFraction`）；240 px 高的边界用例上限仍是 8px，31px 粗黑带照旧被拒 |
+| p08（密集四音和弦）谱线被符头覆盖成短段，谱线组被拆散只剩 TAB | 预处理放大后断口绝对值变大，而 `gapToleranceFraction=1/60` 乘的是放大后的页宽（31px），小于实际断口（约 47px） | `gapToleranceFraction` 默认改为 1/40（@1240 约 31px；320 px 噪点页仍取下限 8px） |
+
+**验证**：新增 3 个 `LayoutDetectorTest` 用例（短行尾系统、短横线不并入、放大后 12px 厚谱线），
+`:core:omr:jvmTest` 144 个用例全绿（原 141 + 新增 3）；`OMR_LAYOUT_FIXTURES=/tmp/omrprobe/png`
+的 3 张真实页面期望不变（lagrima 4/4、sor 3/3、tabi 10/0，unknown 均 0）。
+用同参数 Python 复现在 20 页语料的 10 张清晰页模型页（缩放后）上全部检出 `[5,6]`（p01–p05 为两个
+`[5,6]` 对），即每个记谱系统 + 下方 TAB 都被正确切出，不再整行丢失。
+
+**未改动**：oemer 模型、后处理、识别链其余部件均未动；校验参数仍按原表；短行尾系统的
+`extent` 仍以整条谱线为准（系统左右边界仍取整页宽）。

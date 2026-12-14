@@ -51,7 +51,7 @@ decoder.decode(OmrClef.TREBLE_8VB, staffStep = 0, keyFifths = 2,
 - **书写与发声音高分开**：`OmrPitch` 是书写拼写；`soundingMidi = writtenMidi + 12 * clef.soundingOctaveShift`。吉他默认 `TREBLE_8VB`，书写 F5 发 F4（MIDI 65）。
 - **调号按音名作用**：升号顺序 F C G D A E B，降号 B E A D G C F；临时记号直接给绝对变化音（还原 0、升 +1、降 −1、重升/重降 ±2），覆盖调号。
 - **小节线判定归一化到行距**：不依赖 DPI；高度阈值 3.0 × `linePitchPx` 用于排除符干（≈1.75）与四分休止符（≈1.5）；双小节线/反复线在 0.75 行距内合并。
-- **小节归属**：小节线位于小节末尾；`measureIndexOf(x)` = 严格位于 x 左侧的线数。没有小节线的系统恒为 1 个小节（未完整识别的页不会切换成多小节）。
+- **小节归属**：小节线位于小节末尾；`measureIndexOf(x)` = 严格位于 x 左侧的线数。没有小节线的系统恒为 1 个小节（未完整识别的页不会切换成多小节）。`OmrNotatedNote.measureIndex` 是**页内连续小节号**：按版面从上到下累加各五线谱系统的小节数（TAB/UNKNOWN 不计），第 2 行接着第 1 行数；`OmrMeasureMap` 本身仍是按系统索引的。
 - **未定位不丢**：未落在任何五线谱系统内容带的符头保留在结果里，`systemIndex/measureIndex/pitch/soundingMidi` 为 null。
 
 ## 4. 验证
@@ -67,3 +67,20 @@ decoder.decode(OmrClef.TREBLE_8VB, staffStep = 0, keyFifths = 2,
 - **临时记号落位**：`OmrNotationReader` 暂不自动把 seg 的 `CLEF_KEY_ACCIDENTAL` 候选绑到符头，`accidental` 需直接调 `OmrPitchDecoder` 传入。
 - **TAB 管线**：品位数字识别、六线位置 → 弦/品尚未开始。
 - **平台侧 onnxruntime 三端适配器**、真实模型端到端、去倾斜、取消/超时、三关（真机耗时、20 页真值语料、版权方许可）均未完成。
+
+
+## 6. 2026-12-14 补：页内小节号跨系统连续（T-0008 语料实测暴露）
+
+T-0008 20 页语料首轮对比发现：`OmrNotatedNote.measureIndex` 之前是「系统内第几小节」，
+每个系统都从 0 重新开始；渲染页上有 2 个五线谱系统时，第 2 行的小节 0..N 与第 1 行的
+小节 0..N 撞号。语料对比按 `(小节号, 发声音高)` 匹配，撞号直接导致第二行音符都不可能命中，
+小节级准确率也一起塌掉。
+
+修复：`OmrNotationReader.read` 中先算 `globalMeasureOffset`（按 `layout.notationSystems()`
+的 `index` 升序，累加 `measureCount(systemIndex)`；TAB/UNKNOWN 系统不计），音符/事件
+的 `measureIndex = offset + measureIndexOf(systemIndex, x)`。临时记号作用域仍按系统内
+小节生效，不受影响。
+
+验证：`OmrNotationReaderTest.readsMeasuresAndGuitarSoundingPitches` 更新为全局编号
+（第 1 个系统 3 个小节 → 第 2 个系统的第 1、2 小节是页内 3、4）；`:core:omr:jvmTest`
+144 个用例全绿。

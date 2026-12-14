@@ -279,6 +279,52 @@ class LayoutDetectorTest {
 
     // ── 契约对接与 GrayImage ────────────────────────────────────────────────
 
+    // ── 短行尾系统与横向范围守卫（T-0008 语料实测 p02/p03 暴露） ──────────────
+
+    @Test
+    fun shortFinalSystemIsDetected() {
+        // 行尾短系统：只占页宽约 21%（> 0.15 阈值但 < 旧 0.30 阈值），必须检出。
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 50, lines = 5, pitch = 10, left = 24, right = 616)
+        drawStaff(page, topRowY = 200, lines = 5, pitch = 10, left = 24, right = 156)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(
+            listOf(StaffKind.NOTATION, StaffKind.NOTATION),
+            layout.systems.map { it.kind },
+            "短行尾系统应被检出（警告：${layout.warnings}）",
+        )
+        assertEquals(listOf(5, 5), layout.systems.map { it.lineCount })
+    }
+
+    @Test
+    fun thickScaledStaffLinesAreAccepted() {
+        // 小图放大到 3.675M 像素后的情形：行高 1200，1 px 谱线被插值成 ~10+ 行。
+        // 厚度上限按页高比例放宽（1200×0.02=24），不能把谱线全丢成 no_staff_lines。
+        val page = whitePage(1200, 1200)
+        drawStaff(page, topRowY = 200, lines = 5, pitch = 30, thickness = 12, left = 100, right = 1100)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(listOf(StaffKind.NOTATION), layout.systems.map { it.kind }, "警告：${layout.warnings}")
+        assertEquals(listOf(5), layout.systems.map { it.lineCount })
+    }
+
+    @Test
+    fun shortHorizontalLineDoesNotJoinStaff() {
+        // 谱线上方/下方接近的短横线（符梁、文字下划线、TAB 上方短线）不应并入谱线组：
+        // 横向范围与组内中位范围差超过 extentTolerancePitches×线距。
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 60, lines = 5, pitch = 10, left = 40, right = 600)
+        fillRect(page, 200, 110, 400, 112, BLACK)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(listOf(StaffKind.NOTATION), layout.systems.map { it.kind }, "警告：${layout.warnings}")
+        assertEquals(listOf(5), layout.systems.map { it.lineCount })
+    }
+
     @Test
     fun gray8RasterPageConvertsAndDetects() {
         val page = whitePage(640, 480)
