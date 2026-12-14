@@ -26,6 +26,9 @@ kotlin {
             api(project(":core:model"))
             api(project(":core:theory"))
         }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
     }
 }
 
