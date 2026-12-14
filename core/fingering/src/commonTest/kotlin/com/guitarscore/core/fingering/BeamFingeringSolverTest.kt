@@ -1,0 +1,361 @@
+package com.guitarscore.core.fingering
+
+import com.guitarscore.contract.SlurKind
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * 束搜索（T-0203）的算法级测试——不经过契约 DTO，直接看引擎行为。
+ *
+ * 重点证明四件事：
+ * 1. **全局最优**：同签名去重 + 每状态保留最低代价前缀 = Viterbi，束宽 64 在这类输入上
+ *    等价于穷举。测试用**暴力枚举**（所有手型组合 × 硬约束过滤）算真正的最小代价，
+ *    与引擎 rank 1 的代价对比。
+ * 2. **硬约束剪枝**：物理来不及的换把 / 同弦冲突必须被剪掉，剪到没解时报告 unsolvable。
+ * 3. **手型去重**：同一签名只留最低代价（由最优性测试间接证明）。
+ * 4. **延音与连音**：延音必须保持；连音两端必须同弦，击勾弦还必须同把位。
+ */
+class BeamFingeringSolverTest {
+
+    private val engine = BeamFingeringSolver()
+    private val settings = BeamSearchSettings(beamWidth = 64, maxCandidates = 3, timeBudgetMs = 5_000)
+
+    @Test
+    fun rankOneIsGloballyOptimalComparedWithBruteForce() {
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48), // C3
+                chord(900.0, 55), // G3
+                chord(1800.0, 60), // C4
+                chord(2700.0, 64), // E4
+            ),
+        )
+        val result = engine.solve(problem, settings.copy(maxCandidates = 1))
+        assertTrue(result.candidates.isNotEmpty())
+        val engineCost = result.candidates.first().totalCost
+        val bruteForce = bruteForceOptimalCost(problem)
+        assertEquals(
+            bruteForce,
+            engineCost,
+            1e-9,
+            "束宽 64 + 同签名去重应当得到全局最优；引擎 $engineCost vs 穷举 $bruteForce",
+        )
+    }
+
+    @Test
+    fun rankOneIsOptimalForTwoNoteChords() {
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48, 55),
+                chord(900.0, 52, 59),
+                chord(1800.0, 55, 64),
+            ),
+        )
+        val result = engine.solve(problem, settings.copy(maxCandidates = 1))
+        assertTrue(result.candidates.isNotEmpty())
+        val bruteForce = bruteForceOptimalCost(problem)
+        assertEquals(bruteForce, result.candidates.first().totalCost, 1e-9)
+    }
+
+    @Test
+    fun impossibleShiftIsPrunedAndReportedUnsolvable() {
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48), // 只能在 5 弦 3 / 6 弦 8 / 4 弦 10 等低把位
+                chord(10.0, 76), // 76 = 1 弦 12 品（高把位）；10 ms 内换 9 品来不及
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        assertTrue(result.candidates.isEmpty(), "物理来不及的换把必须被剪掉，不能出候选")
+        assertEquals(1, result.unsolvable.size)
+        assertEquals(BeamFingeringSolver.NO_FEASIBLE_TRANSITION, result.unsolvable.first().reason)
+    }
+
+    @Test
+    fun tieIsHeldAcrossEventsAndBlocksTheString() {
+        // A = C3（可以落在 5 弦 3 品），延音到 900 ms；B = G3（可以落在 5 弦 10 品）。
+        // 正确的解必须让 B 避开 5 弦（否则把延音按掉），或者同品保持。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48),
+                chord(500.0, 55),
+            ),
+            ties = listOf(FingeringTie(fromChordIndex = 0, fromNoteIndex = 0, endMs = 900.0)),
+        )
+        val result = engine.solve(problem, settings)
+        assertTrue(result.candidates.isNotEmpty())
+        for (candidate in result.candidates) {
+            val a = candidate.notes[0]
+            val b = candidate.notes[1]
+            if (a.stringNumber == 5) {
+                assertTrue(
+                    b.stringNumber != 5,
+                    "5 弦延音期间不能再在 5 弦上按别的品（延音会断）",
+                )
+            }
+        }
+    }
+
+    @Test
+    fun tieIsHeldAcrossIntermediateEvents() {
+        // 5 弦 3 品的 C3 延音到 1800 ms；中间两个事件都不能在 5 弦上换品。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48),
+                chord(600.0, 60),
+                chord(1200.0, 52),
+            ),
+            ties = listOf(FingeringTie(fromChordIndex = 0, fromNoteIndex = 0, endMs = 1800.0)),
+            forcedPlacements = mapOf("n-0-0" to ForcedPlacement(5, 3, LeftFinger.RING)),
+        )
+        val result = engine.solve(problem, settings)
+        assertTrue(result.candidates.isNotEmpty())
+        for (candidate in result.candidates) {
+            val a = candidate.notes[0]
+            assertEquals(5 to 3, a.stringNumber to a.fret)
+            assertTrue(a.isHold, "延音起点必须 is_hold")
+            assertTrue(
+                candidate.notes.drop(1).none { it.stringNumber == 5 },
+                "延音期间不能再在 5 弦上按任何品：${candidate.notes.map { it.stringNumber }}",
+            )
+        }
+    }
+
+    @Test
+    fun openStringTieCannotBeDampedByAHeldBarre() {
+        // 5 弦空弦 A2 延音；下一事件被锁成「6 弦 3 品 + 4 弦 3 品，都用 ⓵」。
+        // 两指同品必然形成 4..6 的横按，会按掉 5 弦空弦 → 延音断 → 必须判无解。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 45),
+                chord(600.0, 43, 53),
+            ),
+            ties = listOf(FingeringTie(fromChordIndex = 0, fromNoteIndex = 0, endMs = 1800.0)),
+            forcedPlacements = mapOf(
+                "n-0-0" to ForcedPlacement(5, 0, null),
+                "n-600-0" to ForcedPlacement(6, 3, LeftFinger.INDEX),
+                "n-600-1" to ForcedPlacement(4, 3, LeftFinger.INDEX),
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        assertTrue(
+            result.candidates.isEmpty(),
+            "横按会按掉被延音的空弦，不能出候选；实际：" +
+                result.candidates.firstOrNull()?.notes?.joinToString(),
+        )
+        assertTrue(result.unsolvable.isNotEmpty())
+    }
+
+    @Test
+    fun slurSpansIntermediateEvents() {
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48),
+                chord(600.0, 60),
+                chord(1200.0, 55),
+            ),
+            slurs = listOf(FingeringSlur(0, 0, 2, 0, SlurKind.LEGATO)),
+        )
+        val result = engine.solve(problem, settings)
+        assertTrue(result.candidates.isNotEmpty())
+        for (candidate in result.candidates) {
+            assertEquals(
+                candidate.notes[0].stringNumber,
+                candidate.notes[2].stringNumber,
+                "跨事件的圆滑线两端必须同弦",
+            )
+            assertTrue(candidate.notes[2].rightFinger == null)
+            assertTrue(candidate.notes[1].rightFinger != null, "中间音不是连音目标，右手必须有值")
+        }
+    }
+
+    @Test
+    fun slurRequiresSameString() {
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48),
+                chord(900.0, 55),
+            ),
+            slurs = listOf(
+                FingeringSlur(0, 0, 1, 0, SlurKind.LEGATO),
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        assertTrue(result.candidates.isNotEmpty())
+        for (candidate in result.candidates) {
+            val a = candidate.notes[0]
+            val b = candidate.notes[1]
+            assertEquals(a.stringNumber, b.stringNumber, "圆滑线两端必须同弦")
+            assertTrue(b.rightFinger == null, "连音目标右手必须为 null")
+        }
+    }
+
+    @Test
+    fun hammerOnRequiresSamePosition() {
+        // 48（5 弦 3 品，把位 0..3）→ 52（5 弦 7 品，把位 4..7）：没有任何同把位组合同弦，
+        // 物理上做不出击弦，应判无解而不是悄悄换把。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48),
+                chord(900.0, 52),
+            ),
+            slurs = listOf(
+                FingeringSlur(0, 0, 1, 0, SlurKind.HAMMER_ON),
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        assertTrue(result.candidates.isEmpty(), "同弦不同把位做不出击弦")
+        assertTrue(result.unsolvable.isNotEmpty())
+    }
+
+    @Test
+    fun slideMarksBothEndpoints() {
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 60), // C4
+                chord(900.0, 62), // D4
+            ),
+            slurs = listOf(
+                FingeringSlur(0, 0, 1, 0, SlurKind.SLIDE),
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        assertTrue(result.candidates.isNotEmpty())
+        for (candidate in result.candidates) {
+            val a = candidate.notes[0]
+            val b = candidate.notes[1]
+            assertTrue(a.isSlide && b.isSlide, "滑音两端都必须 is_slide=true")
+            assertEquals(a.stringNumber, b.stringNumber)
+            assertTrue(b.rightFinger == null)
+        }
+    }
+
+    @Test
+    fun candidatesAreDistinctAndBounded() {
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48),
+                chord(900.0, 55),
+                chord(1800.0, 60),
+                chord(2700.0, 64),
+                chord(3600.0, 60, 64),
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        assertEquals(3, result.candidates.size)
+        assertEquals(listOf(1, 2, 3), result.candidates.map { it.rank })
+        assertEquals(
+            result.candidates.size,
+            result.candidates.map { it.assignmentSignature() }.distinct().size,
+            "候选之间必须逐音不同",
+        )
+        // rank 1 = 最省力：总代价不高于其它候选。
+        assertTrue(result.candidates[0].totalCost <= result.candidates[1].totalCost + 1e-9)
+    }
+
+    @Test
+    fun maxCandidatesOneRunsOnlyThePrimaryObjective() {
+        val problem = FingeringProblem(
+            chords = listOf(chord(0.0, 48), chord(900.0, 55)),
+        )
+        val result = engine.solve(problem, settings.copy(maxCandidates = 1))
+        assertEquals(1, result.candidates.size)
+        assertEquals(com.guitarscore.contract.CandidateLabel.LEAST_EFFORT, result.candidates[0].label)
+    }
+
+    @Test
+    fun fastTotalCostMatchesDetailedCostExactly() {
+        // 束搜索内层用「无明细」快路径；最终候选要展示明细。两者必须是同一组公式，
+        // 否则会出现「排序用一套、展示用另一套」。这里逐位比较。
+        val model = SoftCostModel()
+        val hardConstraints = HardConstraintFilter()
+        val shapes = listOf(
+            cMajorShape(),
+            fBarreShape(),
+            singleNoteShape(1, 9),
+            openStringShape(3),
+            fullBarreAt(5),
+        )
+        for (shape in shapes) {
+            assertEquals(
+                model.evaluateShape(shape).total,
+                model.evaluateShapeTotal(shape),
+                "单事件快路径与明细路径必须逐位相同",
+            )
+        }
+        for (from in shapes) {
+            for (to in shapes) {
+                val fromStep = HandShapeStep(from, 0.0, 500.0)
+                val toStep = HandShapeStep(to, 250.0, 500.0)
+                val check = hardConstraints.checkTransition(fromStep, toStep)
+                assertEquals(
+                    model.evaluateTransition(fromStep, toStep, check.shift).total,
+                    model.evaluateTransitionTotal(fromStep, toStep, check.shift),
+                    "转移快路径与明细路径必须逐位相同",
+                )
+            }
+        }
+    }
+
+    // ── 暴力枚举 ──────────────────────────────────────────────────────────
+
+    /**
+     * 穷举所有「每步一个手型」的组合（硬约束过滤），返回最小总代价。
+     *
+     * 只支持没有延音/连音的小问题；用与引擎相同的 [SoftCostModel] 评估，所以比较的是
+     * 「搜索有没有漏掉更优路径」，不是「代价公式对不对」。
+     */
+    private fun bruteForceOptimalCost(problem: FingeringProblem): Double {
+        val enumerator = FretCandidateEnumerator()
+        val shapeEnumerator = HandShapeEnumerator()
+        val model = SoftCostModel()
+        val hardConstraints = HardConstraintFilter()
+        val shapesPerStep = problem.chords.map { chord ->
+            shapeEnumerator.enumerate(chord.notes.map { enumerator.enumerate(it.midi) })
+        }
+        var best = Double.POSITIVE_INFINITY
+
+        fun walk(step: Int, previous: HandShape?, cost: Double) {
+            if (cost >= best) return
+            if (step == problem.chords.size) {
+                best = cost
+                return
+            }
+            val chord = problem.chords[step]
+            for (shape in shapesPerStep[step]) {
+                val stepCost: Double
+                if (previous == null) {
+                    stepCost = model.evaluateShape(shape).total
+                } else {
+                    val from = HandShapeStep(
+                        previous,
+                        problem.chords[step - 1].onsetMs,
+                        problem.chords[step - 1].durationMs,
+                    )
+                    val to = HandShapeStep(shape, chord.onsetMs, chord.durationMs)
+                    val check = hardConstraints.checkTransition(from, to)
+                    if (!check.isFeasible) continue
+                    stepCost = model.evaluateTransition(from, to, check.shift).total
+                }
+                walk(step + 1, shape, cost + stepCost)
+            }
+        }
+        walk(0, null, 0.0)
+        return best
+    }
+
+    private fun chord(onsetMs: Double, vararg midi: Int): FingeringChord = FingeringChord(
+        onsetMs = onsetMs,
+        durationMs = 500.0,
+        measureIndex = 0,
+        chordId = if (midi.size > 1) "n-${onsetMs.toInt()}-0" else null,
+        notes = midi.mapIndexed { index, pitch ->
+            FingeringNote(
+                noteId = "n-${onsetMs.toInt()}-$index",
+                linearIndex = index,
+                midi = pitch,
+            )
+        },
+    )
+}

@@ -1,0 +1,802 @@
+package com.guitarscore.core.fingering
+
+import com.guitarscore.contract.CandidateLabel
+import com.guitarscore.contract.ContractPreconditionException
+import com.guitarscore.contract.CostBreakdown
+import com.guitarscore.contract.FingeringAssignment
+import com.guitarscore.contract.FingeringResult
+import com.guitarscore.contract.FingeringSolution
+import com.guitarscore.contract.FingeringSolver
+import com.guitarscore.contract.KbHandle
+import com.guitarscore.contract.LinearEvent
+import com.guitarscore.contract.LinearTimeline
+import com.guitarscore.contract.MODEL_VERSION
+import com.guitarscore.contract.RuleViolation
+import com.guitarscore.contract.SolveOptions
+import com.guitarscore.contract.SlurKind
+import com.guitarscore.contract.UnsolvableEvent
+
+/**
+ * 求解器的运行参数。
+ *
+ * @property defaultTempoBpm **契约缺口**：`LinearTimeline` 不带速度表、也不带
+ *   `ticks_per_quarter`，而 T-0201 的换把硬约束需要毫秒。调用方必须给出换算依据；
+ *   默认 120 BPM（四分音符 500 ms）是保守的工程值。**建议 A0 在时间轴/`SolveOptions`
+ *   上补 tempo（或直接给事件毫秒）**——否则同一份谱面在不同速度下会得到不同的换把判定，
+ *   这是契约层面的事实缺口，不是实现选择。
+ * @property defaultTicksPerQuarter 同上：`LinearTimeline.total_ticks` 有总时长但没有
+ *   每四分音符分辨率；默认 480（仓库里 MusicXML 与 `check_golden.py` 的口径）。
+ * @property localBeamWidth `resolveLocal` 的束宽（同样受 F-09 约束，默认 64）。
+ * @property localMaxCandidates `resolveLocal` 输出的候选数。局部重算默认 1 条：
+ *   120 ms 预算下把三套目标都跑一遍没有收益，用户改一个音时最需要的是「就近的最优解」。
+ * @property localTimeBudgetMs `resolveLocal` 硬预算，契约 N-08 = 120 ms。
+ */
+data class FingeringSolverSettings(
+    val defaultTempoBpm: Double = 120.0,
+    val defaultTicksPerQuarter: Int = 480,
+    val localBeamWidth: Int = 64,
+    val localMaxCandidates: Int = 1,
+    val localTimeBudgetMs: Int = 120,
+) {
+
+    init {
+        require(defaultTempoBpm.isFinite() && defaultTempoBpm > 0.0) {
+            "默认速度必须是正有限数：$defaultTempoBpm"
+        }
+        require(defaultTicksPerQuarter > 0) { "每四分音符 tick 数必须 > 0" }
+        require(localBeamWidth > 0) { "局部束宽必须 > 0" }
+        require(localMaxCandidates in 1..BeamSearchSettings.MAX_CANDIDATES) {
+            "局部候选数必须在 1..3：$localMaxCandidates"
+        }
+        require(localTimeBudgetMs > 0) { "局部预算必须 > 0" }
+    }
+}
+
+/**
+ * 契约 [`FingeringSolver`] 的实现（T-0203 / T-0205 的接口层）。
+ *
+ * ## 职责划分
+ *
+ * | 层 | 输入 | 做什么 |
+ * |---|---|---|
+ * | 本类 | `LinearTimeline` + `KbHandle` | 分组、延音/连音配对、毫秒换算、权重读取、DTO 投影、局部重算窗口 |
+ * | [BeamFingeringSolver] | [FingeringProblem] | 束搜索、去重、前三候选、锁定、代价 |
+ *
+ * 这一层刻意**不含任何指法判断**：它只把契约数据翻译成引擎的输入，再把引擎输出翻译
+ * 回契约 DTO（字段名逐字对齐 `fingering-result.schema.json`）。
+ *
+ * ## 契约缺口（必须让它可见）
+ *
+ * 1. `LinearTimeline` 没有 tempo / `ticks_per_quarter`：换把可行性依赖毫秒，只能由
+ *    [FingeringSolverSettings] 给默认值。同一份谱面换速度后，硬约束判定会不同。
+ * 2. `LinearTimeline` 只带 `slur_ids`，不带 `Score.slurs` 的连音**种类**：
+ *    `hammer_on`/`pull_off`/`slide` 在本层不可区分，只能按 `LEGATO` 处理
+ *    （同弦 + 目标右手为空）。`is_slide` 因此恒为 false。引擎本身支持三种连音
+ *    （见 [FingeringSlur]），A2/A0 把种类补进时间轴后即可无损打开。
+ * 3. `SolveOptions.locked_note_ids` 只说「不许改」，没有携带锁定值：本实现从
+ *    `LinearEvent.source_event` 的 `string_id/fret/left_finger` 取原值（导入谱带的
+ *    既有指法就是它）；没有原值的锁视为无法保持，整体失败（契约 H4 的「无法保持时
+ *    整体失败并说明原因」）。
+ * 4. `LinearEvent` 没有「这个音属于哪个和弦组」的字段：`chord_id` 只能按
+ *    「同一 onset 的第一个事件」推断（与黄金集校验器口径一致）。
+ *
+ * ## 右手
+ *
+ * `right_finger` 是 **S5 占位**（6/5/4→p，3→i，2→m，1→a；连音目标 null），不是
+ * T-0204 的分配结果。T-0204 接管 `core/righthand` 后需要用真正结果覆盖。占位值满足
+ * 契约 F-03 的「非连音目标必须非空」与黄金集 H12 的「同和弦 i/m/a 不重复」。
+ *
+ * @property settings 运行参数（默认速度、局部重算参数）。
+ * @property rules 规则快照；`solve` 会按 `KbHandle` 的权重版本再做一次覆盖。
+ * @property hardConstraints T-0201 的硬约束滤镜（与引擎共享同一份配置）。
+ */
+class FingeringSolverImpl(
+    val settings: FingeringSolverSettings = FingeringSolverSettings(),
+    val rules: SoftCostRules = SoftCostRules.builtInDefault(),
+    val hardConstraints: HardConstraintFilter = HardConstraintFilter(),
+) : FingeringSolver {
+
+    /** 全曲/整页求解。签名与语义见 `contracts/idl/FingeringSolver.kt`。 */
+    override fun solve(
+        timeline: LinearTimeline,
+        kb: KbHandle,
+        opts: SolveOptions,
+    ): FingeringResult {
+        validateTimeline(timeline, "solve")
+        if (opts.beam_width <= 0) {
+            throw ContractPreconditionException("solve", "beam_width 必须 > 0：${opts.beam_width}")
+        }
+        if (opts.max_shapes_per_event <= 0) {
+            throw ContractPreconditionException(
+                "solve",
+                "max_shapes_per_event 必须 > 0：${opts.max_shapes_per_event}",
+            )
+        }
+        if (opts.max_candidates < 1) {
+            throw ContractPreconditionException(
+                "solve",
+                "max_candidates 必须 >= 1：${opts.max_candidates}",
+            )
+        }
+        val rulesForCall = rulesFor(kb, opts.weights_version)
+        val engine = BeamFingeringSolver(
+            costModel = SoftCostModel(
+                rules = rulesForCall,
+                hardConstraints = hardConstraints,
+            ),
+            hardConstraints = hardConstraints,
+        )
+        val prepared = prepare(
+            timeline = timeline,
+            forced = forcedPlacementsFromTimeline(timeline, opts.locked_note_ids),
+            settings = settings,
+        )
+        val search = engine.solve(
+            problem = prepared.problem,
+            settings = BeamSearchSettings(
+                beamWidth = opts.beam_width,
+                maxCandidates = minOf(opts.max_candidates, BeamSearchSettings.MAX_CANDIDATES),
+                maxShapesPerEvent = opts.max_shapes_per_event,
+                timeBudgetMs = opts.time_budget_ms,
+            ),
+            contractName = "solve",
+            cancellation = opts.cancellation,
+        )
+        return toContractResult(
+            search = search,
+            timeline = timeline,
+            lockedNoteIds = opts.locked_note_ids,
+            rules = rulesForCall,
+        )
+    }
+
+    /**
+     * 局部重算（契约 N-08 / H4）。
+     *
+     * ## 窗口
+     *
+     * 重算窗口 = `dirty` 的最小/最大**谱面小节** ± 2 小节（按 `score_measure_index`，
+     * 不是线性序号）。窗口外的事件逐字段沿用 `prev`。
+     *
+     * ## 锁定与冻结（H4）
+     *
+     * 锁定集合 = `prev.locked_note_ids` ∪ `{user_modified == true}`。**含锁定音的事件
+     * 整小节事件冻结**：只保证「锁定音逐字段不变」并重算同一窗口里的其它事件。这是
+     * 比契约要求更保守的策略——契约说「跳过它、重算窗口内其他音」，本实现连它所在的
+     * 和弦一起跳过，因为把位/手指是整只手共享的：在同一和弦里换掉其它音的手指，很可能
+     * 连带改掉锁定音的 `position` 或手指，那就违反 H4 了。冻结整和弦是唯一能无条件
+     * 保证「逐字段不变」的做法。
+     *
+     * ## 失败回退
+     *
+     * 如果某个窗口段找不到可行解（例如用户改出来的音与边界换把冲突），该段回退到
+     * `prev` 的值——**不抛「无解」**，因为契约的 `resolveLocal` 没有 `unsolvable` 出口，
+     * 而把用户已经接受的结果改坏比「这次没优化」更糟。
+     */
+    override fun resolveLocal(
+        timeline: LinearTimeline,
+        prev: FingeringResult,
+        dirty: List<Int>,
+    ): FingeringResult {
+        validateTimeline(timeline, "resolveLocal")
+        if (prev.timeline_revision != timeline.score_revision) {
+            throw ContractPreconditionException(
+                "resolveLocal",
+                "prev.timeline_revision=${prev.timeline_revision} 与 " +
+                    "timeline.score_revision=${timeline.score_revision} 不一致",
+            )
+        }
+        if (dirty.isEmpty()) return prev
+        val previousPrimary = prev.candidates.firstOrNull() ?: return prev
+        for (index in dirty) {
+            if (index !in timeline.events.indices) {
+                throw ContractPreconditionException(
+                    "resolveLocal",
+                    "dirty 下标 $index 越界（事件数 ${timeline.events.size}）",
+                )
+            }
+        }
+
+        val previousByNote = previousPrimary.assignments.associateBy { it.note_id }
+        if (previousByNote.size != previousPrimary.assignments.size) {
+            throw ContractPreconditionException("resolveLocal", "prev 里出现重复 note_id")
+        }
+        val locked = LinkedHashSet(prev.locked_note_ids)
+        for (candidate in prev.candidates) {
+            for (assignment in candidate.assignments) {
+                if (assignment.user_modified) locked += assignment.note_id
+            }
+        }
+
+        val prepared = prepare(
+            timeline = timeline,
+            forced = forcedPlacementsFromPrevious(locked, previousByNote),
+            settings = settings,
+        )
+        val problem = prepared.problem
+
+        // 窗口小节：dirty 的最小/最大谱面小节 ± 2。
+        val dirtyMeasures = dirty.map { timeline.events[it].score_measure_index }
+        val windowFrom = dirtyMeasures.min() - LOCAL_MEASURE_MARGIN
+        val windowTo = dirtyMeasures.max() + LOCAL_MEASURE_MARGIN
+
+        val frozenSteps = BooleanArray(problem.stepCount)
+        for (step in 0 until problem.stepCount) {
+            val inWindow = problem.chords[step].measureIndex in windowFrom..windowTo
+            val containsLocked = problem.chords[step].notes.any { it.noteId in locked }
+            frozenSteps[step] = !inWindow || containsLocked
+        }
+
+        val engine = BeamFingeringSolver(
+            costModel = SoftCostModel(rules = rules, hardConstraints = hardConstraints),
+            hardConstraints = hardConstraints,
+        )
+        val localSettings = BeamSearchSettings(
+            beamWidth = settings.localBeamWidth,
+            maxCandidates = settings.localMaxCandidates,
+            timeBudgetMs = settings.localTimeBudgetMs,
+        )
+
+        val recomputed = HashMap<String, FingeredNote>() // noteId -> 新 assignment
+        val segmentCosts = HashMap<Int, CostBreakdown>() // step -> 新事件代价
+        var step = 0
+        while (step < problem.stepCount) {
+            if (frozenSteps[step]) {
+                step++
+                continue
+            }
+            var end = step
+            while (end + 1 < problem.stepCount && !frozenSteps[end + 1]) end++
+            val segment = step..end
+            val boundary = buildBoundary(problem, segment, previousByNote)
+            val search = engine.solveRange(
+                problem = problem,
+                range = segment,
+                boundary = boundary,
+                settings = localSettings,
+                contractName = "resolveLocal",
+            )
+            val candidate = search.candidates.firstOrNull()
+            if (candidate != null) {
+                for (note in candidate.notes) recomputed[note.noteId] = note
+                for ((index, cost) in candidate.stepCosts.withIndex()) {
+                    segmentCosts[segment.first + index] = cost
+                }
+            }
+            step = end + 1
+        }
+
+        // 合并：按时间轴顺序重建 assignment；窗口外/冻结段沿用 prev（逐字段不变）。
+        val stepOfLinear = prepared.stepOfLinear
+        val merged = ArrayList<FingeringAssignment>(timeline.events.size)
+        var runningCost = 0.0
+        var lastStep = -1
+        for (event in timeline.events) {
+            val noteId = event.note_id
+            val assignmentStep = stepOfLinear[event.linear_index]
+            if (assignmentStep < 0) continue
+            if (assignmentStep != lastStep) {
+                lastStep = assignmentStep
+                val recomputedCost = segmentCosts[assignmentStep]
+                runningCost += if (recomputedCost != null) {
+                    costTotal(recomputedCost)
+                } else {
+                    val firstNoteId = problem.chords[assignmentStep].notes.first().noteId
+                    val previous = previousByNote[firstNoteId]
+                        ?: throw ContractPreconditionException(
+                            "resolveLocal",
+                            "prev 缺少 $firstNoteId 的 assignment，无法沿用窗口外代价",
+                        )
+                    costTotal(previous.cost_breakdown)
+                }
+            }
+            val newNote = recomputed[noteId]
+            if (newNote != null) {
+                merged += toContractAssignment(
+                    note = newNote,
+                    candidateRank = 1,
+                    algoVersion = algoVersion(rules),
+                    cumulativeCost = runningCost,
+                    userModified = false,
+                )
+            } else {
+                val previous = previousByNote[noteId]
+                    ?: throw ContractPreconditionException(
+                        "resolveLocal",
+                        "prev 缺少 $noteId 的 assignment，局部重算不能丢音",
+                    )
+                merged += previous.copy(candidate_rank = 1)
+            }
+        }
+
+        // 总代价按**事件**求和，不能按 assignment 求和：同一和弦的多个音共享同一份
+        // 事件代价，逐音相加会重复计数。
+        var totalCost = 0.0
+        for (index in problem.chords.indices) {
+            val chord = problem.chords[index]
+            val cost = segmentCosts[index]
+                ?: previousByNote[chord.notes.first().noteId]?.cost_breakdown
+                ?: continue
+            totalCost += costTotal(cost)
+        }
+
+        val solution = FingeringSolution(
+            candidate_rank = 1,
+            label = CandidateLabel.LEAST_EFFORT,
+            total_cost = totalCost,
+            move_count = moveCount(merged, stepOfLinear),
+            max_span = maxSpan(merged, stepOfLinear),
+            barre_count = merged.mapNotNull { it.barre_group_id }.distinct().size,
+            hold_break_count = 0,
+            assignments = merged,
+        )
+        return FingeringResult(
+            version = MODEL_VERSION,
+            timeline_revision = timeline.score_revision,
+            algo_version = algoVersion(rules),
+            locked_note_ids = locked.sorted().toSet(),
+            candidate_count = 1,
+            selected_candidate_rank = 1,
+            candidates = listOf(solution),
+            unsolvable = emptyList(),
+        )
+    }
+
+    // ── 时间轴 → 引擎问题 ─────────────────────────────────────────────────
+
+    private class Prepared(
+        val problem: FingeringProblem,
+        /** linear_index → 事件（step）下标；非发声事件为 null。 */
+        val stepOfLinear: IntArray,
+    )
+
+    private fun prepare(
+        timeline: LinearTimeline,
+        forced: Map<String, ForcedPlacement>,
+        settings: FingeringSolverSettings,
+    ): Prepared {
+        val tickToMs = 60_000.0 / (settings.defaultTempoBpm * settings.defaultTicksPerQuarter)
+        val events = timeline.events
+        if (events.isEmpty()) {
+            throw ContractPreconditionException("solve", "timeline 没有任何事件")
+        }
+
+        // 按 onset 分组（同一时刻 = 一个手型）。契约定事件按 onset 非降序。
+        val groups = LinkedHashMap<Long, MutableList<LinearEvent>>()
+        for (event in events) {
+            groups.getOrPut(event.onset_tick) { mutableListOf() } += event
+        }
+
+        val chords = ArrayList<FingeringChord>(groups.size)
+        val stepOfLinear = IntArray(events.size) { -1 }
+        val noteKey = HashMap<String, Pair<Int, Int>>() // note_id -> (step, noteIndex)
+        for ((onsetTick, groupEvents) in groups) {
+            val sorted = groupEvents.sortedBy { it.linear_index }
+            val sounding = ArrayList<LinearEvent>(sorted.size)
+            for (event in sorted) {
+                if (event.is_rest) continue
+                val tie = event.source_event.tie
+                val pureTieStop = tie != null && tie.is_tie_stop && !tie.is_tie_start
+                if (pureTieStop) continue
+                sounding += event
+            }
+            if (sounding.isEmpty()) continue
+            val notes = ArrayList<FingeringNote>(sounding.size)
+            val stepIndex = chords.size
+            for ((noteIndex, event) in sounding.withIndex()) {
+                val midi = event.pitch_midi ?: throw ContractPreconditionException(
+                    "solve",
+                    "发声事件 ${event.note_id} 没有 pitch_midi",
+                )
+                notes += FingeringNote(event.note_id, event.linear_index, midi)
+                stepOfLinear[event.linear_index] = stepIndex
+                noteKey[event.note_id] = stepIndex to noteIndex
+            }
+            val chordId = if (sorted.size > 1) sorted.first().note_id else null
+            chords += FingeringChord(
+                onsetMs = onsetTick * tickToMs,
+                durationMs = sorted.first().duration_tick * tickToMs,
+                measureIndex = sorted.first().score_measure_index,
+                chordId = chordId,
+                notes = notes,
+            )
+        }
+        if (chords.isEmpty()) {
+            throw ContractPreconditionException("solve", "timeline 里没有可发声的事件")
+        }
+
+        // 延音：同音高配对（起点 → 纯终点），终点给出 endMs。
+        val ties = ArrayList<FingeringTie>()
+        val openTies = HashMap<Int, ArrayList<Pair<Int, Int>>>()
+        for (event in events) {
+            val tie = event.source_event.tie ?: continue
+            if (event.is_rest) continue
+            val pitch = event.pitch_midi ?: continue
+            if (tie.is_tie_start && !tie.is_tie_stop) {
+                val position = noteKey[event.note_id] ?: continue
+                openTies.getOrPut(pitch) { ArrayList() } += position
+            } else if (tie.is_tie_stop && !tie.is_tie_start) {
+                val stack = openTies[pitch]
+                if (stack.isNullOrEmpty()) continue
+                val source = stack.removeAt(stack.lastIndex)
+                ties += FingeringTie(
+                    fromChordIndex = source.first,
+                    fromNoteIndex = source.second,
+                    endMs = (event.onset_tick + event.duration_tick) * tickToMs,
+                )
+            } else if (tie.is_tie_start && tie.is_tie_stop) {
+                // `continue`（既是终点又是起点）：契约首批不支持，按「前一条结束 + 新一条
+                // 从这里开始」处理，并在 KDoc 里标明。
+                val stack = openTies[pitch]
+                if (!stack.isNullOrEmpty()) {
+                    val source = stack.removeAt(stack.lastIndex)
+                    ties += FingeringTie(
+                        fromChordIndex = source.first,
+                        fromNoteIndex = source.second,
+                        endMs = (event.onset_tick + event.duration_tick) * tickToMs,
+                    )
+                }
+                noteKey[event.note_id]?.let { openTies.getOrPut(pitch) { ArrayList() } += it }
+            }
+        }
+
+        // 连音：同一个 slur_id 的相邻端点配对。种类不可得 → LEGATO（见类 KDoc 缺口 2）。
+        val slurs = ArrayList<FingeringSlur>()
+        val slurOccurrences = LinkedHashMap<String, MutableList<Pair<Int, Int>>>()
+        for (event in events) {
+            val position = noteKey[event.note_id] ?: continue
+            for (slurId in event.source_event.slur_ids) {
+                slurOccurrences.getOrPut(slurId) { mutableListOf() } += position
+            }
+        }
+        for ((_, occurrences) in slurOccurrences) {
+            if (occurrences.size < 2) continue
+            for (index in 1 until occurrences.size) {
+                val from = occurrences[index - 1]
+                val to = occurrences[index]
+                if (from.first == to.first) continue
+                val ordered = if (from.first < to.first) from to to else to to from
+                slurs += FingeringSlur(
+                    fromChordIndex = ordered.first.first,
+                    fromNoteIndex = ordered.first.second,
+                    toChordIndex = ordered.second.first,
+                    toNoteIndex = ordered.second.second,
+                    kind = SlurKind.LEGATO,
+                )
+            }
+        }
+
+        return Prepared(
+            problem = FingeringProblem(
+                chords = chords,
+                ties = ties,
+                slurs = slurs,
+                forcedPlacements = forced,
+            ),
+            stepOfLinear = stepOfLinear,
+        )
+    }
+
+    /**
+     * `solve` 的锁定值来源：`LinearEvent.source_event` 的既有指法（导入谱里带的
+     * `string_id/fret/left_finger`）。没有原值就无法保持 → 契约 H4 的「整体失败并说明原因」。
+     */
+    private fun forcedPlacementsFromTimeline(
+        timeline: LinearTimeline,
+        lockedNoteIds: Set<String>,
+    ): Map<String, ForcedPlacement> {
+        if (lockedNoteIds.isEmpty()) return emptyMap()
+        val byId = timeline.events.associateBy { it.note_id }
+        val forced = LinkedHashMap<String, ForcedPlacement>()
+        for (noteId in lockedNoteIds) {
+            val event = byId[noteId]
+                ?: throw ContractPreconditionException("solve", "锁定音 $noteId 不在时间轴里")
+            val source = event.source_event
+            val stringId = source.string_id
+            val fret = source.fret
+            if (stringId == null || fret == null) {
+                throw ContractPreconditionException(
+                    "solve",
+                    "锁定音 $noteId 没有可保持的原指法（source_event.string_id/fret 为空）；" +
+                        "契约 H4 要求无法保持时整体失败，不允许静默解掉锁。",
+                )
+            }
+            forced[noteId] = ForcedPlacement(
+                stringNumber = stringId,
+                fret = fret,
+                leftFinger = source.left_finger?.let { LeftFinger.ofNumber(it) },
+            )
+        }
+        return forced
+    }
+
+    /**
+     * `resolveLocal` 的锁定值来源：`prev` 的（rank 1）assignment。
+     *
+     * 局部重算的锁来自「用户已接受的结果」，不是谱面里既有的指法——导入谱可能没有
+     * 任何指法，但用户在界面上改过、锁过的音一定有值。
+     */
+    private fun forcedPlacementsFromPrevious(
+        lockedNoteIds: Set<String>,
+        previousByNote: Map<String, FingeringAssignment>,
+    ): Map<String, ForcedPlacement> {
+        if (lockedNoteIds.isEmpty()) return emptyMap()
+        val forced = LinkedHashMap<String, ForcedPlacement>()
+        for (noteId in lockedNoteIds) {
+            val previous = previousByNote[noteId]
+                ?: throw ContractPreconditionException(
+                    "resolveLocal",
+                    "锁定音 $noteId 在 prev 里没有 assignment，无法保持",
+                )
+            forced[noteId] = ForcedPlacement(
+                stringNumber = previous.string_id,
+                fret = previous.fret,
+                leftFinger = previous.left_finger?.let { LeftFinger.ofNumber(it) },
+            )
+        }
+        return forced
+    }
+
+    // ── prev → 边界手型 ───────────────────────────────────────────────────
+
+    private fun buildBoundary(
+        problem: FingeringProblem,
+        segment: IntRange,
+        previousByNote: Map<String, FingeringAssignment>,
+    ): SearchBoundary {
+        val startShape = if (segment.first > 0) {
+            shapeOf(problem, segment.first - 1, previousByNote)
+        } else {
+            null
+        }
+        val endShape = if (segment.last + 1 < problem.stepCount) {
+            shapeOf(problem, segment.last + 1, previousByNote)
+        } else {
+            null
+        }
+        val startHeldTies = ArrayList<HeldTie>()
+        for (tie in problem.ties) {
+            if (tie.fromChordIndex >= segment.first) continue
+            val chord = problem.chords[segment.first]
+            if (tie.endMs <= chord.onsetMs) continue
+            val source = problem.chords[tie.fromChordIndex].notes[tie.fromNoteIndex]
+            val previous = previousByNote[source.noteId] ?: continue
+            startHeldTies += HeldTie(
+                noteId = source.noteId,
+                stringNumber = previous.string_id,
+                fret = previous.fret,
+                leftFinger = previous.left_finger?.let { LeftFinger.ofNumber(it) },
+                endMs = tie.endMs,
+            )
+        }
+        val startPendingSlurs = ArrayList<PendingSlur>()
+        for (slur in problem.slurs) {
+            if (slur.fromChordIndex >= segment.first || slur.toChordIndex < segment.first) continue
+            val source = problem.chords[slur.fromChordIndex].notes[slur.fromNoteIndex]
+            val previous = previousByNote[source.noteId] ?: continue
+            startPendingSlurs += PendingSlur(
+                toChordIndex = slur.toChordIndex,
+                toNoteIndex = slur.toNoteIndex,
+                sourceString = previous.string_id,
+                sourcePosition = previous.position,
+                kind = slur.kind,
+            )
+        }
+        return SearchBoundary(
+            startShape = startShape,
+            startHeldTies = startHeldTies,
+            startPendingSlurs = startPendingSlurs,
+            endShape = endShape,
+        )
+    }
+
+    private fun shapeOf(
+        problem: FingeringProblem,
+        stepIndex: Int,
+        previousByNote: Map<String, FingeringAssignment>,
+    ): HandShape {
+        val chord = problem.chords[stepIndex]
+        val placements = ArrayList<FingerPlacement>(chord.notes.size)
+        for ((noteIndex, note) in chord.notes.withIndex()) {
+            val assignment = previousByNote[note.noteId]
+                ?: throw ContractPreconditionException(
+                    "resolveLocal",
+                    "prev 里缺少 ${note.noteId} 的 assignment，无法重建固定手型",
+                )
+            val candidate = enumerator.candidateAt(assignment.string_id, assignment.fret)
+                ?: throw ContractPreconditionException(
+                    "resolveLocal",
+                    "prev 的 ${note.noteId} 指法（${assignment.string_id} 弦 " +
+                        "${assignment.fret} 品）超出可枚举范围",
+                )
+            placements += FingerPlacement(
+                noteIndex = noteIndex,
+                candidate = candidate,
+                finger = assignment.left_finger?.let { LeftFinger.ofNumber(it) },
+            )
+        }
+        val shape = try {
+            HandShape(placements)
+        } catch (error: IllegalArgumentException) {
+            throw ContractPreconditionException(
+                "resolveLocal",
+                "prev 的固定手型非法（第 ${stepIndex + 1} 个事件）：${error.message}",
+            )
+        }
+        val expectedPosition = previousByNote[chord.notes.first().noteId]?.position
+        if (expectedPosition != null && shape.position != expectedPosition) {
+            throw ContractPreconditionException(
+                "resolveLocal",
+                "prev 的固定手型把位 ${shape.position} 与 assignment.position " +
+                    "$expectedPosition 不一致（第 ${stepIndex + 1} 个事件）",
+            )
+        }
+        return shape
+    }
+
+    private val enumerator = FretCandidateEnumerator()
+
+    // ── 结果投影 ──────────────────────────────────────────────────────────
+
+    private fun toContractResult(
+        search: FingeringSearchResult,
+        timeline: LinearTimeline,
+        lockedNoteIds: Set<String>,
+        rules: SoftCostRules,
+    ): FingeringResult {
+        val candidates = search.candidates.map { candidate ->
+            FingeringSolution(
+                candidate_rank = candidate.rank,
+                label = candidate.label,
+                total_cost = candidate.totalCost,
+                move_count = candidate.moveCount,
+                max_span = candidate.maxSpan,
+                barre_count = candidate.barreCount,
+                hold_break_count = candidate.holdBreakCount,
+                assignments = candidate.notes.map { note ->
+                    toContractAssignment(
+                        note = note,
+                        candidateRank = candidate.rank,
+                        algoVersion = algoVersion(rules),
+                        cumulativeCost = note.cumulativeCost,
+                        userModified = false,
+                    )
+                }.sortedBy { it.linear_index },
+            )
+        }
+        return FingeringResult(
+            version = MODEL_VERSION,
+            timeline_revision = timeline.score_revision,
+            algo_version = algoVersion(rules),
+            locked_note_ids = lockedNoteIds.sorted().toSet(),
+            candidate_count = candidates.size,
+            selected_candidate_rank = if (candidates.isEmpty()) 0 else 1,
+            candidates = candidates,
+            unsolvable = search.unsolvable.map {
+                UnsolvableEvent(
+                    linear_index = it.linearIndex,
+                    note_id = it.noteId,
+                    reason = it.reason,
+                )
+            },
+        )
+    }
+
+    private fun toContractAssignment(
+        note: FingeredNote,
+        candidateRank: Int,
+        algoVersion: String,
+        cumulativeCost: Double,
+        userModified: Boolean,
+    ): FingeringAssignment = FingeringAssignment(
+        note_id = note.noteId,
+        linear_index = note.linearIndex,
+        chord_id = note.chordId,
+        string_id = note.stringNumber,
+        fret = note.fret,
+        left_finger = note.leftFinger?.number,
+        right_finger = note.rightFinger,
+        barre_group_id = note.barreGroupId,
+        hand_shape_id = note.handShapeId,
+        position = note.position,
+        is_hold = note.isHold,
+        is_slide = note.isSlide,
+        candidate_rank = candidateRank,
+        total_cost = cumulativeCost,
+        cost_breakdown = note.cost,
+        rule_violations = emptyList<RuleViolation>(),
+        user_modified = userModified,
+        algo_version = algoVersion,
+    )
+
+    /**
+     * 换把次数：黄金集 §1.1 口径——只统计「含按弦音」的事件，相邻事件把位不同即 +1。
+     * 按事件（`stepOfLinear`）分组，不能用 `hand_shape_id`：同一个物理手型会在不同
+     * 时间重复出现，按签名分组会把它们并成一个。
+     */
+    private fun moveCount(assignments: List<FingeringAssignment>, stepOfLinear: IntArray): Int {
+        val frettedByStep = assignments.filter { it.fret > 0 }
+            .groupBy { stepOfLinear[it.linear_index] }
+        var lastPosition: Int? = null
+        var moves = 0
+        for (step in frettedByStep.keys.sorted()) {
+            val position = frettedByStep.getValue(step).first().position
+            if (lastPosition != null && lastPosition != position) moves++
+            lastPosition = position
+        }
+        return moves
+    }
+
+    private fun maxSpan(assignments: List<FingeringAssignment>, stepOfLinear: IntArray): Int {
+        var max = 0
+        val frettedByStep = assignments.filter { it.fret > 0 }
+            .groupBy { stepOfLinear[it.linear_index] }
+        for (group in frettedByStep.values) {
+            val span = group.maxOf { it.fret } - group.minOf { it.fret }
+            if (span > max) max = span
+        }
+        return max
+    }
+
+    private fun costTotal(cost: CostBreakdown): Double =
+        cost.move + cost.stretch + cost.hold + cost.melody + cost.righthand + cost.barre + cost.position
+
+    // ── 权重与版本 ────────────────────────────────────────────────────────
+
+    private fun rulesFor(kb: KbHandle, weightsVersion: String?): SoftCostRules {
+        val table = kb.weights(weightsVersion ?: "")
+        val mapped = try {
+            FingeringCostWeights(
+                shift = table.weights.move,
+                stretch = table.weights.stretch,
+                openString = table.weights.position,
+                voiceLeading = table.weights.melody,
+                commonPattern = table.weights.barre,
+                retention = table.weights.hold,
+                righthand = table.weights.righthand,
+            )
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+        return if (mapped == null) {
+            rules.asFallback(
+                "知识库权重表 ${table.version} 不合法（七项和必须为 1.0），回退内置默认",
+            )
+        } else {
+            rules.copy(weights = mapped)
+        }
+    }
+
+    private fun algoVersion(rules: SoftCostRules): String =
+        "$ENGINE_VERSION+$WEIGHTS_VERSION_PREFIX${rules.version}"
+
+    private fun validateTimeline(timeline: LinearTimeline, contract: String) {
+        for (index in timeline.events.indices) {
+            val event = timeline.events[index]
+            if (event.linear_index != index) {
+                throw ContractPreconditionException(
+                    contract,
+                    "timeline.events[$index].linear_index=${event.linear_index}，必须与下标一致",
+                )
+            }
+            if (index > 0 && event.onset_tick < timeline.events[index - 1].onset_tick) {
+                throw ContractPreconditionException(
+                    contract,
+                    "timeline.events 必须按 onset_tick 非降序；第 $index 个事件 " +
+                        "${event.onset_tick} 早于前一个 ${timeline.events[index - 1].onset_tick}",
+                )
+            }
+        }
+    }
+
+    companion object {
+        /** `resolveLocal` 的窗口半径：dirty 所在谱面小节 ± 2 小节。 */
+        const val LOCAL_MEASURE_MARGIN: Int = 2
+
+        /** 引擎版本，拼进契约 `algo_version`。 */
+        const val ENGINE_VERSION: String = BeamFingeringSolver.ALGO_VERSION
+
+        private const val WEIGHTS_VERSION_PREFIX = "rules/"
+    }
+}
+

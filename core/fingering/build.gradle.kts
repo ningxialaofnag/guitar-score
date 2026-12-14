@@ -33,6 +33,10 @@ kotlin {
         // 平台依赖；这里只把仓库里的 rules/ 复制进 JVM 测试资源，测试用 classpath
         // 读取。这样不必在 core/ 里 import java.io.File（G0 的平台依赖检查会拦）。
         getByName("jvmTest").resources.srcDir(rootProject.file("rules"))
+        // T-0203：黄金集五首的 MusicXML + 标注 JSON 进 jvmTest 资源，回归测试用 classpath
+        // 读，仍然不 import java.io.File（G0 的平台依赖检查会拦 core/ 下的 java.io.File）。
+        // 只读，不改黄金集；黄金集是考卷。
+        getByName("jvmTest").resources.srcDir(rootProject.file("core-test/golden"))
     }
 }
 

@@ -1,0 +1,1267 @@
+package com.guitarscore.core.fingering
+
+import com.guitarscore.contract.BudgetExceededException
+import com.guitarscore.contract.CandidateLabel
+import com.guitarscore.contract.CancellationToken
+import com.guitarscore.contract.ContractCancelledException
+import com.guitarscore.contract.CostBreakdown
+import com.guitarscore.contract.CostDetail
+import com.guitarscore.contract.SlurKind
+import kotlin.math.max
+import kotlin.time.TimeSource
+
+/**
+ * 束搜索（T-0203）的参数。
+ *
+ * ## 束宽 64 是冻结项 F-09
+ *
+ * 默认 [beamWidth] = 64，可配置；**不要为了过性能测试调小它**——400 ms 的单页预算就是
+ * 按 64 算的。本实现里「同签名只保留最低代价」的状态归并（Viterbi 式）使每步的实际
+ * 节点数通常远小于 64（同一时刻的合法手型很少超过 48），所以束宽只在真正爆量的合成输入
+ * 上才成为约束。
+ *
+ * @property beamWidth 束宽，F-09 默认 64，必须 > 0。
+ * @property maxCandidates 输出候选数 1..3（契约 `candidate_count` 上限）。
+ * @property maxShapesPerEvent 单事件手型上限（契约 `SolveOptions.max_shapes_per_event` 默认 48）。
+ *   枚举出的手型按「代价 → 手指自然度 → 把位 → 签名」排序后截断。
+ * @property timeBudgetMs 硬预算；超时抛 [BudgetExceededException]，不返回半成品。
+ */
+data class BeamSearchSettings(
+    val beamWidth: Int = 64,
+    val maxCandidates: Int = 3,
+    val maxShapesPerEvent: Int = 48,
+    val timeBudgetMs: Int = 400,
+) {
+
+    init {
+        require(beamWidth > 0) { "束宽必须 > 0，实际 $beamWidth" }
+        require(maxCandidates in 1..MAX_CANDIDATES) {
+            "候选数必须在 1..$MAX_CANDIDATES，实际 $maxCandidates"
+        }
+        require(maxShapesPerEvent > 0) { "单事件手型上限必须 > 0，实际 $maxShapesPerEvent" }
+        require(timeBudgetMs > 0) { "时间预算必须 > 0，实际 $timeBudgetMs" }
+    }
+
+    companion object {
+        /** 契约 `candidate_count` 的上限（schema maxItems = 3）。 */
+        const val MAX_CANDIDATES: Int = 3
+    }
+}
+
+/**
+ * 一条候选里一个音的指法（引擎侧，尚未投影成契约 DTO）。
+ *
+ * `leftFinger` 用 [LeftFinger] 而不是 Int，避免把「空弦 = null」的语义压成
+ * 一个魔法数字；投影到契约时再用 [LeftFinger.number]。
+ *
+ * @property noteId 契约 `note_id`。
+ * @property linearIndex 契约 `linear_index`。
+ * @property stepIndex 该音所在的事件（束搜索的第几步）。
+ * @property stringNumber 弦号 1..6。
+ * @property fret 品位 0..19。
+ * @property leftFinger 左手手指；空弦为 null。
+ * @property rightFinger 右手占位（`p/i/m/a` 或 null）。**不是 T-0204 的分配结果**：
+ *   本模块只按 S5 默认分工给占位值，连音目标为 null；T-0204 会用真正的右手算法覆盖它。
+ * @property barreGroupId 横按组 id（[Barre.signature]）；本音不在横按里为 null。
+ * @property handShapeId 手型 id（[HandShape.signature]）；同一事件内的音共享。
+ * @property position 契约把位（食指所在品，0 = 开放把位）。
+ * @property isHold 是否延音起点（契约 `is_hold`）。
+ * @property isSlide 是否滑音端点（契约 `is_slide`）。
+ * @property chordId 契约 `chord_id`。
+ * @property cost 该事件（不是单个音）的七项代价增量，含可解释明细。
+ * @property cumulativeCost 到该事件为止的累计代价；同一事件的音相同。
+ */
+data class FingeredNote(
+    val noteId: String,
+    val linearIndex: Int,
+    val stepIndex: Int,
+    val stringNumber: Int,
+    val fret: Int,
+    val leftFinger: LeftFinger?,
+    val rightFinger: String?,
+    val barreGroupId: String?,
+    val handShapeId: String,
+    val position: Int,
+    val isHold: Boolean,
+    val isSlide: Boolean,
+    val chordId: String?,
+    val cost: CostBreakdown,
+    val cumulativeCost: Double,
+) {
+
+    init {
+        require(noteId.isNotBlank()) { "note_id 不能为空" }
+        require(linearIndex >= 0) { "linear_index 不能为负：$linearIndex" }
+        require(stepIndex >= 0) { "stepIndex 不能为负：$stepIndex" }
+        require(stringNumber in 1..6) { "弦号必须在 1..6：$stringNumber" }
+        require(fret in 0..19) { "品位必须在 0..19：$fret" }
+        require((fret == 0) == (leftFinger == null)) {
+            "空弦必须没有左手手指、按弦必须有：$fret 品，finger=$leftFinger"
+        }
+        require(position in 0..19) { "把位必须在 0..19：$position" }
+        require(rightFinger == null || rightFinger in RIGHT_FINGERS) {
+            "右手手指必须是 p/i/m/a 或 null：$rightFinger"
+        }
+        val costTotal = cost.move + cost.stretch + cost.hold + cost.melody +
+            cost.righthand + cost.barre + cost.position
+        require(costTotal.isFinite() && costTotal >= 0.0) { "事件代价必须是非负有限数：$costTotal" }
+        require(cumulativeCost.isFinite() && cumulativeCost >= 0.0) {
+            "累计代价必须是非负有限数：$cumulativeCost"
+        }
+    }
+
+    companion object {
+        /** 契约 `right_finger` 的枚举值。 */
+        val RIGHT_FINGERS: Set<String> = setOf("p", "i", "m", "a")
+    }
+}
+
+/**
+ * 一条候选：整页（或局部重算时的一个窗口）的一条完整指法。
+ *
+ * @property rank 1 起，与契约 `candidate_rank` 一致。
+ * @property label 候选的优化目标（最省力 / 最少换把 / 最经典把位）。
+ * @property totalCost 本条候选的加权总代价（`cost_breakdown` 七项之和）。
+ * @property moveCount 换把次数，按黄金集 §1.1 的口径从 assignment 重算：
+ *   只统计「含按弦音」的事件，相邻事件把位不同即 +1。
+ * @property maxSpan 最大伸展（只统计本事件的按弦音），全曲取最大。
+ * @property barreCount 实际用到的不同横按组数。
+ * @property holdBreakCount 保留音破坏数；硬约束满足时应为 0（本实现恒 0）。
+ * @property notes 逐音 assignment；顺序与事件、事件内的 `linear_index` 一致。
+ * @property stepCosts 每个事件的代价增量（与 `notes` 的 `cost` 是同一对象）。
+ */
+data class FingeringCandidate(
+    val rank: Int,
+    val label: CandidateLabel,
+    val totalCost: Double,
+    val moveCount: Int,
+    val maxSpan: Int,
+    val barreCount: Int,
+    val holdBreakCount: Int,
+    val notes: List<FingeredNote>,
+    val stepCosts: List<CostBreakdown>,
+) {
+
+    init {
+        require(rank in 1..BeamSearchSettings.MAX_CANDIDATES) { "rank 必须在 1..3：$rank" }
+        require(totalCost.isFinite() && totalCost >= 0.0) { "总代价必须是非负有限数：$totalCost" }
+        require(moveCount >= 0) { "moveCount 不能为负：$moveCount" }
+        require(maxSpan >= 0) { "maxSpan 不能为负：$maxSpan" }
+        require(barreCount >= 0) { "barreCount 不能为负：$barreCount" }
+        require(holdBreakCount >= 0) { "holdBreakCount 不能为负：$holdBreakCount" }
+        require(notes.isNotEmpty()) { "候选至少要有一个音" }
+    }
+
+    /** 逐音 (string, fret, finger) 向量；用于判断两条候选是不是同一个解。 */
+    fun assignmentSignature(): String = buildString {
+        for (note in notes) {
+            append(note.noteId)
+            append(':')
+            append(note.stringNumber)
+            append('/')
+            append(note.fret)
+            append('/')
+            append(note.leftFinger?.number ?: 0)
+            append(';')
+        }
+    }
+}
+
+/**
+ * 一次求解的完整结果（引擎侧）。
+ *
+ * @property candidates 1..3 条候选，按 `rank` 升序；无解时为空。
+ * @property unsolvable 物理无解的音；非空时 [candidates] 为空（契约语义）。
+ * @property algorithmVersion 本引擎的算法版本，供契约 `algo_version` 拼接。
+ * @property elapsedMs 实测耗时（毫秒）；用于性能报告，不参与任何决策。
+ */
+data class FingeringSearchResult(
+    val candidates: List<FingeringCandidate>,
+    val unsolvable: List<UnsolvableNote>,
+    val algorithmVersion: String,
+    val elapsedMs: Long,
+) {
+
+    init {
+        require(candidates.size <= BeamSearchSettings.MAX_CANDIDATES) {
+            "候选数不能超过 ${BeamSearchSettings.MAX_CANDIDATES}：${candidates.size}"
+        }
+        require(candidates.isEmpty() || unsolvable.isEmpty()) {
+            "有候选时 unsolvable 必须为空（契约：无解才填 unsolvable）"
+        }
+        require(algorithmVersion.isNotBlank()) { "算法版本不能为空" }
+    }
+
+    /** 契约 `candidate_count`。 */
+    val candidateCount: Int get() = candidates.size
+
+    /** 第一条候选（默认应用）；无解为 null。 */
+    val primary: FingeringCandidate? get() = candidates.firstOrNull()
+}
+
+/**
+ * 局部重算的边界条件：`resolveLocal` 只重算窗口内的连续一段，窗口外的事件保持原值。
+ *
+ * 为什么要显式传边界：换把可行性、延音保持、连音同弦都跨窗口边界。不把「窗口前一个
+ * 手型」和「窗口后一个手型」传进来，重算就会在边界处产生一条物理上来不及的换把，或者
+ * 悄悄把延音断掉。
+ *
+ * @property startShape 窗口前一个事件的手型；窗口从第 0 步开始时为 null。
+ * @property startHeldTies 进入窗口时仍要按住的延音（源在窗口之前）。
+ * @property startPendingSlurs 源在窗口之前、目标在窗口内或之后的连音。
+ * @property endShape 窗口后一个事件的手型；窗口到最后一个事件为止时为 null。
+ *   只用于校验「窗口最后一个手型 → 固定手型」的换把/延音可行性，不参与代价。
+ */
+data class SearchBoundary(
+    val startShape: HandShape? = null,
+    val startHeldTies: List<HeldTie> = emptyList(),
+    val startPendingSlurs: List<PendingSlur> = emptyList(),
+    val endShape: HandShape? = null,
+)
+
+/**
+ * 进入重算窗口时仍在保持的延音（源在窗口之前）。
+ *
+ * @property noteId 源音 `note_id`。
+ * @property stringNumber 弦号。
+ * @property fret 品位。
+ * @property leftFinger 左手手指；空弦为 null。
+ * @property endMs 延音结束时间。
+ */
+data class HeldTie(
+    val noteId: String,
+    val stringNumber: Int,
+    val fret: Int,
+    val leftFinger: LeftFinger?,
+    val endMs: Double,
+) {
+
+    init {
+        require(noteId.isNotBlank()) { "note_id 不能为空" }
+        require(stringNumber in 1..6) { "弦号必须在 1..6：$stringNumber" }
+        require(fret in 0..19) { "品位必须在 0..19：$fret" }
+        require((fret == 0) == (leftFinger == null)) { "空弦必须没有左手手指、按弦必须有" }
+        require(endMs.isFinite() && endMs >= 0.0) { "endMs 必须是非负有限数：$endMs" }
+    }
+}
+
+/**
+ * 源在窗口之前、目标在窗口内的连音约束。
+ *
+ * @property toChordIndex 目标事件下标。
+ * @property toNoteIndex 目标音下标。
+ * @property sourceString 源音的弦号（目标必须同弦）。
+ * @property sourcePosition 源事件的把位（击勾弦要求目标同把位）。
+ * @property kind 连音种类。
+ */
+data class PendingSlur(
+    val toChordIndex: Int,
+    val toNoteIndex: Int,
+    val sourceString: Int,
+    val sourcePosition: Int,
+    val kind: SlurKind,
+) {
+
+    init {
+        require(toChordIndex >= 0) { "toChordIndex 不能为负：$toChordIndex" }
+        require(toNoteIndex >= 0) { "toNoteIndex 不能为负：$toNoteIndex" }
+        require(sourceString in 1..6) { "弦号必须在 1..6：$sourceString" }
+        require(sourcePosition in 0..19) { "把位必须在 0..19：$sourcePosition" }
+    }
+}
+
+/**
+ * 束搜索指法求解器（T-0203）。
+ *
+ * ## 组织方式
+ *
+ * 1. **状态** = (当前事件下标, 当前手型, 累计代价)。手型是 T-0105 的 [HandShape]，
+ *    一个事件的手型同时决定该事件所有音的弦/品/手指，因此不会把「同时发声的音」拆成
+ *    互相矛盾的独立选择。
+ * 2. **转移** = 下一个事件的手型。用 T-0201 的 [HardConstraintFilter.checkTransition]
+ *    剪枝（换把时间不够的直接丢），转移代价用 T-0202 的
+ *    [SoftCostModel.evaluateTransitionTotal]。
+ * 3. **去重** = 同一事件上「同一手型签名只保留一条前缀」（任务卡要求）。保留哪条由
+ *    当前目标决定：`least_effort` 保留累计代价最低的（这就是任务卡的原话）；`fewest_moves`
+ *    保留换把最少的；`classic_positions` 保留把位罚分最低的。三个目标各自维护自己的束，
+ *    互不污染。这一步把搜索从「路径数」降到「状态数」：同一手型的历史不再影响未来，
+ *    每个目标保留各自最优前缀是精确的（Viterbi 式），所以束宽 64 在真实谱面上几乎不会
+ *    成为瓶颈（黄金集五首实测 64 与 256 的 rank-1 代价完全相同）。
+ * 4. **回溯** = 每个节点存父指针；结束后从每条目标的最优叶节点回溯出整条路径。
+ *
+ * ## 前三候选怎么保证「不同」
+ *
+ * 不是同一解抖动出来的变体，而是三个**不同的优化目标**各跑一遍同一套束搜索：
+ *
+ * | rank | label | 目标 |
+ * |---|---|---|
+ * | 1 | `least_effort` | 最小加权总代价（主目标，契约默认应用） |
+ * | 2 | `fewest_moves` | 最少换把，换把数相同再比总代价 |
+ * | 3 | `classic_positions` | 把位 ≤ [CLASSIC_FREE_POSITION] 的最多，再比总代价 |
+ *
+ * 三条都过同一套硬约束（违反 = 0）。如果某个目标得到的逐音 `(弦, 品, 手指)` 向量与已有
+ * 候选完全相同（[FingeringCandidate.assignmentSignature]），该候选被丢弃——宁少不重复。
+ *
+ * ## 代价快路径
+ *
+ * 内层循环用 [SoftCostModel.evaluateTransitionTotal]（不生成明细）；只有最终选中的
+ * 1–3 条候选才用 `evaluateTransition` 重算明细。两者是同一组公式，数值逐位一致，
+ * 不会出现「排序用一套、展示用另一套」。
+ *
+ * ## 锁定
+ *
+ * [FingeringProblem.forcedPlacements] 里的音在候选枚举阶段就被钉死（弦/品/手指），
+ * 任何候选都必须保持；锁不住（例如锁定的品位在该事件的手型里物理不可行）时该事件
+ * 无候选，返回 `unsolvable` 而不是悄悄解掉锁。
+ *
+ * ## 确定性
+ *
+ * 所有排序都是全序（代价 → 手指自然度 → 把位 → 签名）；同签名去重保留先到者；
+ * 浮点累加顺序固定（事件顺序 + 六项固定顺序）。不读时间做随机源（时间只用于预算检查）。
+ *
+ * @property costModel T-0202 软代价模型（权重来自规则文件）。
+ * @property shapeEnumerator T-0105 手型枚举器。
+ * @property candidateEnumerator T-0104 候选枚举器。
+ * @property hardConstraints T-0201 硬约束滤镜。
+ */
+class BeamFingeringSolver(
+    val costModel: SoftCostModel = SoftCostModel(),
+    val shapeEnumerator: HandShapeEnumerator = HandShapeEnumerator(),
+    val candidateEnumerator: FretCandidateEnumerator = FretCandidateEnumerator(),
+    val hardConstraints: HardConstraintFilter = HardConstraintFilter(),
+) {
+
+    /**
+     * 整段求解（契约 `solve` 的引擎入口）。
+     *
+     * @param problem 分组后的发声事件。
+     * @param settings 束宽/候选数/单事件手型上限/预算。
+     * @param contractName 预算/取消异常里的契约名（`solve` 或 `resolveLocal`）。
+     * @param cancellation 取消令牌；每个事件边界检查一次。
+     * @throws BudgetExceededException 超过 [settings] 的 `timeBudgetMs`。
+     * @throws ContractCancelledException 收到取消。
+     */
+    fun solve(
+        problem: FingeringProblem,
+        settings: BeamSearchSettings = BeamSearchSettings(),
+        contractName: String = "solve",
+        cancellation: CancellationToken = CancellationToken.NONE,
+    ): FingeringSearchResult = Run(
+        problem = problem,
+        settings = settings,
+        range = 0 until problem.stepCount,
+        boundary = null,
+        contractName = contractName,
+        cancellation = cancellation,
+    ).execute()
+
+    /**
+     * 只求解 [range] 这一段（`resolveLocal` 用）；窗口外的状态由 [boundary] 固定。
+     *
+     * 返回的候选只包含窗口内的音；调用方负责把窗口外的 assignment 原样拼回去。
+     * 边界不可行（窗口第一个手型换把来不及、窗口最后一个手型断了固定手型的延音）时
+     * 该候选被剪掉；全部剪掉返回空候选（调用方回退到旧结果）。
+     *
+     * @param problem 完整问题（索引与整段求解一致）。
+     * @param range 要重算的事件下标区间（两端含）。
+     * @param boundary 窗口前后的固定手型与跨窗口的延音/连音。
+     */
+    fun solveRange(
+        problem: FingeringProblem,
+        range: IntRange,
+        boundary: SearchBoundary? = null,
+        settings: BeamSearchSettings = BeamSearchSettings(),
+        contractName: String = "resolveLocal",
+        cancellation: CancellationToken = CancellationToken.NONE,
+    ): FingeringSearchResult = Run(
+        problem = problem,
+        settings = settings,
+        range = range,
+        boundary = boundary,
+        contractName = contractName,
+        cancellation = cancellation,
+    ).execute()
+
+    private inner class Run(
+        private val problem: FingeringProblem,
+        private val settings: BeamSearchSettings,
+        private val range: IntRange,
+        private val boundary: SearchBoundary?,
+        contractName: String,
+        private val cancellation: CancellationToken,
+    ) {
+
+        private val deadline = Deadline(contractName, settings.timeBudgetMs, cancellation)
+
+        private val steps: List<PreparedStep?> = prepare()
+
+        private val tiesFrom: Map<Int, List<ActiveTieSource>> =
+            problem.ties.groupBy { it.fromChordIndex }.mapValues { (_, ties) ->
+                ties.map { ActiveTieSource(it.fromNoteIndex, it.endMs) }
+            }
+
+        private val slursFrom: Map<Int, List<FingeringSlur>> =
+            problem.slurs.groupBy { it.fromChordIndex }
+
+        private val slurTargets: Set<Pair<Int, Int>> =
+            problem.slurs.map { it.toChordIndex to it.toNoteIndex }.toSet()
+
+        private val slideEndpoints: Set<Pair<Int, Int>> = problem.slurs
+            .filter { it.kind == SlurKind.SLIDE }
+            .flatMap { listOf(it.fromChordIndex to it.fromNoteIndex, it.toChordIndex to it.toNoteIndex) }
+            .toSet()
+
+        private val holdStarts: Set<Pair<Int, Int>> =
+            problem.ties.map { it.fromChordIndex to it.fromNoteIndex }.toSet()
+
+        private val objectives: List<Objective> =
+            Objective.entries.take(settings.maxCandidates)
+
+        fun execute(): FingeringSearchResult {
+            val startMark = TimeSource.Monotonic.markNow()
+            val unsolvable = mutableListOf<UnsolvableNote>()
+            for (stepIndex in range) {
+                deadline.check()
+                val step = steps[stepIndex] ?: continue
+                if (step.shapes.isEmpty()) {
+                    for (note in step.chord.notes) {
+                        unsolvable += UnsolvableNote(note.linearIndex, note.noteId, NO_COMBINATION)
+                    }
+                }
+            }
+            if (unsolvable.isNotEmpty()) {
+                return FingeringSearchResult(
+                    candidates = emptyList(),
+                    unsolvable = unsolvable,
+                    algorithmVersion = ALGO_VERSION,
+                    elapsedMs = startMark.elapsedNow().inWholeMilliseconds,
+                )
+            }
+
+            var beams: List<List<Node>> = initialBeams()
+            val firstToExpand = if (boundary?.startShape == null) range.first + 1 else range.first
+            for (stepIndex in firstToExpand..range.last) {
+                deadline.check()
+                beams = expand(stepIndex, beams)
+                if (beams.all { it.isEmpty() }) {
+                    val chord = problem.chords[stepIndex]
+                    return FingeringSearchResult(
+                        candidates = emptyList(),
+                        unsolvable = chord.notes.map {
+                            UnsolvableNote(it.linearIndex, it.noteId, NO_FEASIBLE_TRANSITION)
+                        },
+                        algorithmVersion = ALGO_VERSION,
+                        elapsedMs = startMark.elapsedNow().inWholeMilliseconds,
+                    )
+                }
+            }
+
+            val endBoundary = boundary?.endShape
+            val lastStep = range.last
+            if (endBoundary != null) {
+                beams = beams.map { beam ->
+                    beam.filter { passesEndBoundary(it, endBoundary, lastStep + 1) }
+                }
+            }
+
+            val candidates = ArrayList<FingeringCandidate>()
+            for (objectiveIndex in objectives.indices) {
+                deadline.check()
+                val best = beams[objectiveIndex].minWithOrNull(nodeComparator(objectives[objectiveIndex]))
+                    ?: continue
+                if (best.step != lastStep) continue
+                val candidate = buildCandidate(best, candidates.size + 1, objectives[objectiveIndex].label)
+                val signature = candidate.assignmentSignature()
+                if (candidates.any { it.assignmentSignature() == signature }) continue
+                candidates += candidate
+            }
+
+            return FingeringSearchResult(
+                candidates = candidates,
+                unsolvable = emptyList(),
+                algorithmVersion = ALGO_VERSION,
+                elapsedMs = startMark.elapsedNow().inWholeMilliseconds,
+            )
+        }
+
+        // ── 预处理：候选与手型 ─────────────────────────────────────────────
+
+        private fun prepare(): List<PreparedStep?> {
+            val prepared = ArrayList<PreparedStep?>(problem.stepCount)
+            for (stepIndex in 0 until problem.stepCount) prepared += null
+            for (stepIndex in range) {
+                deadline.check()
+                val chord = problem.chords[stepIndex]
+                val groups = ArrayList<List<FretCandidate>>(chord.notes.size)
+                var impossible = false
+                for (note in chord.notes) {
+                    val candidates = candidatesFor(note)
+                    if (candidates.isEmpty()) {
+                        impossible = true
+                        break
+                    }
+                    groups += candidates
+                }
+                if (impossible) {
+                    prepared[stepIndex] = PreparedStep(chord, emptyList())
+                    continue
+                }
+                var shapes = shapeEnumerator.enumerate(groups)
+                if (shapes.isNotEmpty()) shapes = shapes.filter { matchesForced(it, chord) }
+                val preparedShapes = ArrayList<PreparedShape>(shapes.size)
+                for (shape in shapes) {
+                    preparedShapes += PreparedShape(
+                        shape = shape,
+                        cost = costModel.evaluateShapeTotal(shape),
+                        deviation = naturalFingerDeviation(shape, chord.notes.size),
+                    )
+                }
+                preparedShapes.sortWith(
+                    compareBy<PreparedShape>(
+                        { it.cost },
+                        { it.deviation },
+                        { it.shape.position },
+                        { it.shape.signature },
+                    ),
+                )
+                val capped = if (preparedShapes.size > settings.maxShapesPerEvent) {
+                    preparedShapes.subList(0, settings.maxShapesPerEvent).toList()
+                } else {
+                    preparedShapes
+                }
+                prepared[stepIndex] = PreparedStep(chord, capped)
+            }
+            return prepared
+        }
+
+        private fun candidatesFor(note: FingeringNote): List<FretCandidate> {
+            val all = candidateEnumerator.enumerate(note.midi)
+            val forced = problem.forcedPlacements[note.noteId] ?: return all
+            return all.filter {
+                it.stringNumber == forced.stringNumber && it.fret == forced.fret
+            }
+        }
+
+        private fun matchesForced(shape: HandShape, chord: FingeringChord): Boolean {
+            if (problem.forcedPlacements.isEmpty()) return true
+            for (noteIndex in chord.notes.indices) {
+                val forced = problem.forcedPlacements[chord.notes[noteIndex].noteId] ?: continue
+                val placement = shape.placementFor(noteIndex) ?: return false
+                if (placement.stringNumber != forced.stringNumber) return false
+                if (placement.fret != forced.fret) return false
+                if (placement.finger != forced.leftFinger) return false
+            }
+            return true
+        }
+
+        // ── 初始束 ────────────────────────────────────────────────────────
+
+        private fun initialBeams(): List<List<Node>> {
+            val startStep = range.first
+            val boundaryShape = boundary?.startShape
+            val nodes: List<Node> = if (boundaryShape != null) {
+                val startNode = Node(
+                    step = startStep - 1,
+                    shape = boundaryShape,
+                    shapeIndex = -1,
+                    noteIds = problem.chords[max(0, startStep - 1)].notes.map { it.noteId },
+                    cost = 0.0,
+                    moveCount = 0,
+                    positionPenalty = 0,
+                    deviation = 0,
+                    lastStoppedPosition = if (boundaryShape.stops.isEmpty()) {
+                        null
+                    } else {
+                        boundaryShape.position
+                    },
+                    activeTies = boundary.startHeldTies.mapNotNull { toActiveTie(it) },
+                    pendingSlurs = boundary.startPendingSlurs,
+                    parent = null,
+                )
+                boundaryNode = startNode
+                listOf(startNode)
+            } else {
+                val step = steps[startStep] ?: error("range 起点没有准备手型")
+                step.shapes.mapIndexed { index, prepared ->
+                    val shape = prepared.shape
+                    Node(
+                        step = startStep,
+                        shape = shape,
+                        shapeIndex = index,
+                        noteIds = step.chord.notes.map { it.noteId },
+                        cost = prepared.cost,
+                        moveCount = 0,
+                        positionPenalty = classicPenalty(shape.position),
+                        deviation = prepared.deviation,
+                        lastStoppedPosition = if (shape.stops.isEmpty()) null else shape.position,
+                        activeTies = activeTiesStartingAt(startStep, shape),
+                        pendingSlurs = pendingSlursStartingAt(startStep, shape),
+                        parent = null,
+                    )
+                }
+            }
+            return objectives.map { objective ->
+                val sorted = nodes.sortedWith(nodeComparator(objective))
+                if (sorted.size > settings.beamWidth) sorted.subList(0, settings.beamWidth).toList() else sorted
+            }
+        }
+
+        private fun toActiveTie(held: HeldTie): ActiveTie? {
+            val candidate = candidateEnumerator.candidateAt(held.stringNumber, held.fret)
+                ?: return null
+            return ActiveTie(
+                noteId = held.noteId,
+                candidate = candidate,
+                leftFinger = held.leftFinger,
+                endMs = held.endMs,
+            )
+        }
+
+        // ── 一步扩展 ──────────────────────────────────────────────────────
+
+        private fun expand(stepIndex: Int, beams: List<List<Node>>): List<List<Node>> {
+            val step = steps[stepIndex] ?: error("扩展了一个未准备的事件 $stepIndex")
+            val chord = step.chord
+            val chordNoteIds = chord.notes.map { it.noteId }
+            val cache = HashMap<Long, CachedTransition>()
+            val newBeams = ArrayList<List<Node>>(beams.size)
+
+            for (objectiveIndex in beams.indices) {
+                val objective = objectives[objectiveIndex]
+                val beam = beams[objectiveIndex]
+                if (beam.isEmpty()) {
+                    newBeams.add(emptyList())
+                    continue
+                }
+                val slots = Array(step.shapes.size) { Slot() }
+                var augmentedSlots: LinkedHashMap<String, Slot>? = null
+
+                for (node in beam) {
+                    deadline.check()
+                    val parentChord = problem.chords[node.step]
+                    val fromStep = HandShapeStep(
+                        shape = node.shape,
+                        onsetMs = parentChord.onsetMs,
+                        durationMs = parentChord.durationMs,
+                    )
+                    val holdsAtTarget = node.activeTies.filter { it.endMs > chord.onsetMs }
+                    val hasPendingSlurs = node.pendingSlurs.isNotEmpty()
+
+                    for (targetIndex in step.shapes.indices) {
+                        val prepared = step.shapes[targetIndex]
+                        var effective = prepared.shape
+                        var effectiveIds = chordNoteIds
+                        if (holdsAtTarget.isNotEmpty()) {
+                            val augmented = augment(effective, holdsAtTarget, chordNoteIds) ?: continue
+                            effective = augmented.shape
+                            effectiveIds = augmented.noteIds
+                        }
+                        if (hasPendingSlurs && !slurTargetsSatisfied(node.pendingSlurs, stepIndex, effective)) {
+                            continue
+                        }
+
+                        val stepCost: Double
+                        val cacheable = holdsAtTarget.isEmpty() && !hasPendingSlurs && node.shapeIndex >= 0
+                        if (cacheable) {
+                            val key = cacheKey(node.shapeIndex, targetIndex)
+                            val cached = cache[key]
+                            if (cached != null) {
+                                if (!cached.feasible) continue
+                                stepCost = cached.stepCost
+                            } else {
+                                val toStep = HandShapeStep(effective, chord.onsetMs, chord.durationMs)
+                                val check = hardConstraints.checkTransition(fromStep, toStep)
+                                if (!check.isFeasible) {
+                                    cache[key] = CachedTransition(false, 0.0)
+                                    continue
+                                }
+                                stepCost = costModel.evaluateTransitionTotal(fromStep, toStep, check.shift)
+                                cache[key] = CachedTransition(true, stepCost)
+                            }
+                        } else {
+                            val toStep = HandShapeStep(effective, chord.onsetMs, chord.durationMs)
+                            val check = hardConstraints.checkTransition(fromStep, toStep)
+                            if (!check.isFeasible) continue
+                            stepCost = costModel.evaluateTransitionTotal(fromStep, toStep, check.shift)
+                        }
+
+                        val newCost = node.cost + stepCost
+                        val newMove = node.moveCount + moveIncrement(node, effective)
+                        val newPenalty = node.positionPenalty + classicPenalty(effective.position)
+                        val newDeviation = node.deviation + prepared.deviation
+
+                        if (holdsAtTarget.isEmpty()) {
+                            val slot = slots[targetIndex]
+                            if (!beats(objective, newCost, newMove, newPenalty, newDeviation, slot)) continue
+                            slot.cost = newCost
+                            slot.moveCount = newMove
+                            slot.positionPenalty = newPenalty
+                            slot.deviation = newDeviation
+                            slot.node = createNode(
+                                stepIndex = stepIndex,
+                                shape = effective,
+                                shapeIndex = targetIndex,
+                                noteIds = effectiveIds,
+                                cost = newCost,
+                                moveCount = newMove,
+                                positionPenalty = newPenalty,
+                                deviation = newDeviation,
+                                lastStoppedPosition = if (effective.stops.isEmpty()) {
+                                    node.lastStoppedPosition
+                                } else {
+                                    effective.position
+                                },
+                                parent = node,
+                            )
+                        } else {
+                            val holdsKey = buildString {
+                                append(effective.signature)
+                                for (hold in holdsAtTarget) {
+                                    append('|')
+                                    append(hold.endMs)
+                                }
+                            }
+                            val map = augmentedSlots
+                                ?: LinkedHashMap<String, Slot>().also { augmentedSlots = it }
+                            val slot = map.getOrPut(holdsKey) { Slot() }
+                            if (!beats(objective, newCost, newMove, newPenalty, newDeviation, slot)) continue
+                            slot.cost = newCost
+                            slot.moveCount = newMove
+                            slot.positionPenalty = newPenalty
+                            slot.deviation = newDeviation
+                            slot.node = createNode(
+                                stepIndex = stepIndex,
+                                shape = effective,
+                                shapeIndex = -1,
+                                noteIds = effectiveIds,
+                                cost = newCost,
+                                moveCount = newMove,
+                                positionPenalty = newPenalty,
+                                deviation = newDeviation,
+                                lastStoppedPosition = if (effective.stops.isEmpty()) {
+                                    node.lastStoppedPosition
+                                } else {
+                                    effective.position
+                                },
+                                parent = node,
+                            )
+                        }
+                    }
+                }
+
+                val collected = ArrayList<Node>(step.shapes.size + 4)
+                for (slot in slots) slot.node?.let { collected += it }
+                augmentedSlots?.values?.forEach { slot -> slot.node?.let { collected += it } }
+                collected.sortWith(nodeComparator(objective))
+                val taken = if (collected.size > settings.beamWidth) {
+                    collected.subList(0, settings.beamWidth).toList()
+                } else {
+                    collected
+                }
+                newBeams += taken
+            }
+            return newBeams
+        }
+
+        private fun createNode(
+            stepIndex: Int,
+            shape: HandShape,
+            shapeIndex: Int,
+            noteIds: List<String>,
+            cost: Double,
+            moveCount: Int,
+            positionPenalty: Int,
+            deviation: Int,
+            lastStoppedPosition: Int?,
+            parent: Node,
+        ): Node {
+            val keptTies = parent.activeTies.filter { it.endMs > problem.chords[stepIndex].onsetMs }
+            val startedTies = activeTiesStartingAt(stepIndex, shape)
+            val activeTies = if (keptTies.isEmpty()) {
+                startedTies
+            } else if (startedTies.isEmpty()) {
+                keptTies
+            } else {
+                keptTies + startedTies
+            }
+            val keptSlurs = parent.pendingSlurs.filter { it.toChordIndex > stepIndex }
+            val startedSlurs = pendingSlursStartingAt(stepIndex, shape)
+            val pendingSlurs = if (keptSlurs.isEmpty()) {
+                startedSlurs
+            } else if (startedSlurs.isEmpty()) {
+                keptSlurs
+            } else {
+                keptSlurs + startedSlurs
+            }
+            return Node(
+                step = stepIndex,
+                shape = shape,
+                shapeIndex = shapeIndex,
+                noteIds = noteIds,
+                cost = cost,
+                moveCount = moveCount,
+                positionPenalty = positionPenalty,
+                deviation = deviation,
+                lastStoppedPosition = lastStoppedPosition,
+                activeTies = activeTies,
+                pendingSlurs = pendingSlurs,
+                parent = parent,
+            )
+        }
+
+        private fun moveIncrement(node: Node, shape: HandShape): Int {
+            if (shape.stops.isEmpty()) return 0
+            val previous = node.lastStoppedPosition ?: return 0
+            return if (previous != shape.position) 1 else 0
+        }
+
+        private fun activeTiesStartingAt(stepIndex: Int, shape: HandShape): List<ActiveTie> {
+            val sources = tiesFrom[stepIndex] ?: return emptyList()
+            val result = ArrayList<ActiveTie>(sources.size)
+            for (source in sources) {
+                val placement = shape.placementFor(source.noteIndex) ?: continue
+                result += ActiveTie(
+                    noteId = problem.chords[stepIndex].notes[source.noteIndex].noteId,
+                    candidate = placement.candidate,
+                    leftFinger = placement.finger,
+                    endMs = source.endMs,
+                )
+            }
+            return result
+        }
+
+        private fun pendingSlursStartingAt(stepIndex: Int, shape: HandShape): List<PendingSlur> {
+            val slurs = slursFrom[stepIndex] ?: return emptyList()
+            val result = ArrayList<PendingSlur>(slurs.size)
+            for (slur in slurs) {
+                val placement = shape.placementFor(slur.fromNoteIndex) ?: continue
+                result += PendingSlur(
+                    toChordIndex = slur.toChordIndex,
+                    toNoteIndex = slur.toNoteIndex,
+                    sourceString = placement.stringNumber,
+                    sourcePosition = shape.position,
+                    kind = slur.kind,
+                )
+            }
+            return result
+        }
+
+        private fun slurTargetsSatisfied(
+            pending: List<PendingSlur>,
+            stepIndex: Int,
+            shape: HandShape,
+        ): Boolean {
+            for (constraint in pending) {
+                if (constraint.toChordIndex != stepIndex) continue
+                val placement = shape.placementFor(constraint.toNoteIndex) ?: return false
+                if (placement.stringNumber != constraint.sourceString) return false
+                if (constraint.kind == SlurKind.HAMMER_ON || constraint.kind == SlurKind.PULL_OFF) {
+                    if (shape.position != constraint.sourcePosition) return false
+                }
+            }
+            return true
+        }
+
+        private fun passesEndBoundary(node: Node, endShape: HandShape, endStepIndex: Int): Boolean {
+            val endChord = problem.chords[endStepIndex]
+            val holds = node.activeTies.filter { it.endMs > endChord.onsetMs }
+            var shape = endShape
+            if (holds.isNotEmpty()) {
+                val augmented = augment(
+                    raw = endShape,
+                    holds = holds,
+                    noteIds = List(endShape.placements.size) { "" },
+                ) ?: return false
+                shape = augmented.shape
+            }
+            if (node.pendingSlurs.isNotEmpty() &&
+                !slurTargetsSatisfied(node.pendingSlurs, endStepIndex, shape)
+            ) {
+                return false
+            }
+            val fromStep = HandShapeStep(
+                shape = node.shape,
+                onsetMs = problem.chords[node.step].onsetMs,
+                durationMs = problem.chords[node.step].durationMs,
+            )
+            val toStep = HandShapeStep(shape, endChord.onsetMs, endChord.durationMs)
+            return hardConstraints.checkTransition(fromStep, toStep).isFeasible
+        }
+
+        // ── 手型增强（延音保持） ───────────────────────────────────────────
+
+        /**
+         * 把「仍在保持的延音」并进目标手型（T-0201 的输入约定：手型必须包含该事件期间
+         * 左手仍要按住的所有音）。
+         *
+         * 返回 null 表示这条延音在目标事件上保持不住，调用方直接剪掉该转移：
+         * - 按弦音：目标手型必须在同一根弦、同一品上还有它（补充一个落位后由
+         *   [HandShape] 的不变式复核：同弦冲突、一根手指两个品、手指与品位不同序都会失败）；
+         * - 空弦音：目标手型不能把这个弦按到任何品，也不能被横按覆盖。**这里必须用
+         *   合并后的手型复查**——被保持的按弦音可能让食指形成一条覆盖空弦的横按，
+         *   只看原始目标手型会漏掉这种情况。
+         */
+        private fun augment(
+            raw: HandShape,
+            holds: List<ActiveTie>,
+            noteIds: List<String>,
+        ): Augmented? {
+            val placements = ArrayList<FingerPlacement>(raw.placements.size + holds.size)
+            placements.addAll(raw.placements)
+            val ids = ArrayList<String>(noteIds.size + holds.size)
+            ids.addAll(noteIds)
+            val openHolds = ArrayList<ActiveTie>(holds.size)
+            var nextIndex = raw.placements.size
+            for (hold in holds) {
+                if (hold.candidate.isOpen) {
+                    openHolds += hold
+                    continue
+                }
+                placements += FingerPlacement(nextIndex, hold.candidate, hold.leftFinger)
+                ids += hold.noteId
+                nextIndex++
+            }
+            val shape = try {
+                HandShape(placements)
+            } catch (_: IllegalArgumentException) {
+                return null
+            }
+            for (hold in openHolds) {
+                val stringNumber = hold.candidate.stringNumber
+                if (shape.placements.any { it.stringNumber == stringNumber }) return null
+                if (shape.barre?.covers(stringNumber) == true) return null
+            }
+            return Augmented(shape, ids)
+        }
+
+        // ── 候选组装 ──────────────────────────────────────────────────────
+
+        private fun buildCandidate(root: Node, rank: Int, label: CandidateLabel): FingeringCandidate {
+            val path = ArrayList<Node>()
+            var cursor: Node? = root
+            while (cursor != null) {
+                if (cursor === boundaryNode) break
+                path += cursor
+                cursor = cursor.parent
+            }
+            path.reverse()
+
+            var cumulative = 0.0
+            val notes = ArrayList<FingeredNote>()
+            val stepCosts = ArrayList<CostBreakdown>(path.size)
+            var moveCount = 0
+            var maxSpan = 0
+            var lastStoppedPosition: Int? = null
+            val barreIds = LinkedHashSet<String>()
+
+            for (index in path.indices) {
+                val node = path[index]
+                val chord = problem.chords[node.step]
+                val parent = node.parent
+                val evaluation: SoftCostEvaluation
+                val fromIds: List<String>
+                if (parent == null || parent === boundaryNode) {
+                    if (parent == null) {
+                        evaluation = costModel.evaluateShape(node.shape)
+                        fromIds = node.noteIds
+                    } else {
+                        val fromStep = HandShapeStep(
+                            parent.shape,
+                            problem.chords[parent.step].onsetMs,
+                            problem.chords[parent.step].durationMs,
+                        )
+                        val toStep = HandShapeStep(node.shape, chord.onsetMs, chord.durationMs)
+                        val check = hardConstraints.checkTransition(fromStep, toStep)
+                        require(check.isFeasible) {
+                            "回溯时发现一条不可行的转移，说明搜索与校验口径不一致"
+                        }
+                        evaluation = costModel.evaluateTransition(fromStep, toStep, check.shift)
+                        fromIds = parent.noteIds
+                    }
+                } else {
+                    val fromStep = HandShapeStep(
+                        parent.shape,
+                        problem.chords[parent.step].onsetMs,
+                        problem.chords[parent.step].durationMs,
+                    )
+                    val toStep = HandShapeStep(node.shape, chord.onsetMs, chord.durationMs)
+                    val check = hardConstraints.checkTransition(fromStep, toStep)
+                    require(check.isFeasible) {
+                        "回溯时发现一条不可行的转移，说明搜索与校验口径不一致"
+                    }
+                    evaluation = costModel.evaluateTransition(fromStep, toStep, check.shift)
+                    fromIds = parent.noteIds
+                }
+
+                cumulative += evaluation.total
+                val weighted = evaluation.weighted
+                val details = toCostDetails(weighted.details, fromIds, node.noteIds)
+                val breakdown = CostBreakdown(
+                    move = weighted.move,
+                    stretch = weighted.stretch,
+                    hold = weighted.hold,
+                    melody = weighted.melody,
+                    righthand = weighted.righthand,
+                    barre = weighted.barre,
+                    position = weighted.position,
+                    details = details,
+                )
+                stepCosts += breakdown
+
+                val fretted = ArrayList<FingerPlacement>(chord.notes.size)
+                for (noteIndex in chord.notes.indices) {
+                    val placement = node.shape.placementFor(noteIndex)
+                        ?: error("回溯时手型里找不到音 $noteIndex")
+                    if (!placement.isOpen) fretted += placement
+                }
+                if (fretted.isNotEmpty()) {
+                    if (lastStoppedPosition != null && lastStoppedPosition != node.shape.position) {
+                        moveCount++
+                    }
+                    lastStoppedPosition = node.shape.position
+                    val span = fretted.maxOf { it.fret } - fretted.minOf { it.fret }
+                    if (span > maxSpan) maxSpan = span
+                }
+
+                val barre = node.shape.barre
+                for (noteIndex in chord.notes.indices) {
+                    val note = chord.notes[noteIndex]
+                    val placement = node.shape.placementFor(noteIndex)
+                        ?: error("回溯时手型里找不到音 $noteIndex")
+                    val barreId = if (
+                        barre != null &&
+                        barre.fret == placement.fret &&
+                        barre.covers(placement.stringNumber)
+                    ) {
+                        barre.signature
+                    } else {
+                        null
+                    }
+                    barreId?.let { barreIds += it }
+                    val holdKey = node.step to noteIndex
+                    val isSlurTarget = holdKey in slurTargets
+                    notes += FingeredNote(
+                        noteId = note.noteId,
+                        linearIndex = note.linearIndex,
+                        stepIndex = node.step,
+                        stringNumber = placement.stringNumber,
+                        fret = placement.fret,
+                        leftFinger = placement.finger,
+                        rightFinger = rightHandPlaceholder(placement.stringNumber, isSlurTarget),
+                        barreGroupId = barreId,
+                        handShapeId = node.shape.signature,
+                        position = node.shape.position,
+                        isHold = holdKey in holdStarts,
+                        isSlide = holdKey in slideEndpoints,
+                        chordId = chord.chordId,
+                        cost = breakdown,
+                        cumulativeCost = cumulative,
+                    )
+                }
+            }
+
+            return FingeringCandidate(
+                rank = rank,
+                label = label,
+                totalCost = cumulative,
+                moveCount = moveCount,
+                maxSpan = maxSpan,
+                barreCount = barreIds.size,
+                holdBreakCount = 0,
+                notes = notes,
+                stepCosts = stepCosts,
+            )
+        }
+
+        private fun toCostDetails(
+            details: List<SoftCostDetail>,
+            fromNoteIds: List<String>,
+            toNoteIds: List<String>,
+        ): List<CostDetail> = details.map { detail ->
+            CostDetail(
+                kind = detail.contractKind,
+                description = detail.description,
+                value = detail.value,
+                from_position = detail.fromPosition,
+                to_position = detail.toPosition,
+                from_note_id = detail.fromNoteIndex?.let { fromNoteIds.getOrNull(it) },
+                to_note_id = detail.toNoteIndex?.let { toNoteIds.getOrNull(it) },
+            )
+        }
+
+        /** 窗口前的固定节点（局部重算用）；整段求解时为 null。 */
+        private var boundaryNode: Node? = null
+
+        private fun beats(
+            objective: Objective,
+            cost: Double,
+            moveCount: Int,
+            positionPenalty: Int,
+            deviation: Int,
+            slot: Slot,
+        ): Boolean = when (objective) {
+            Objective.LEAST_EFFORT ->
+                cost < slot.cost || (cost == slot.cost && deviation < slot.deviation)
+
+            Objective.FEWEST_MOVES ->
+                moveCount < slot.moveCount ||
+                    (moveCount == slot.moveCount && (
+                        cost < slot.cost || (cost == slot.cost && deviation < slot.deviation)
+                        ))
+
+            Objective.CLASSIC_POSITIONS ->
+                positionPenalty < slot.positionPenalty ||
+                    (positionPenalty == slot.positionPenalty && (
+                        cost < slot.cost || (cost == slot.cost && deviation < slot.deviation)
+                        ))
+        }
+
+        private fun nodeComparator(objective: Objective): Comparator<Node> = when (objective) {
+            Objective.LEAST_EFFORT -> compareBy({ it.cost }, { it.deviation })
+            Objective.FEWEST_MOVES -> compareBy({ it.moveCount }, { it.cost }, { it.deviation })
+            Objective.CLASSIC_POSITIONS ->
+                compareBy({ it.positionPenalty }, { it.cost }, { it.deviation })
+        }
+    }
+
+    // ── 内部类型 ──────────────────────────────────────────────────────────
+
+    private class PreparedStep(
+        val chord: FingeringChord,
+        val shapes: List<PreparedShape>,
+    )
+
+    private class PreparedShape(
+        val shape: HandShape,
+        val cost: Double,
+        val deviation: Int,
+    )
+
+    private class Node(
+        val step: Int,
+        val shape: HandShape,
+        val shapeIndex: Int,
+        val noteIds: List<String>,
+        val cost: Double,
+        val moveCount: Int,
+        val positionPenalty: Int,
+        val deviation: Int,
+        val lastStoppedPosition: Int?,
+        val activeTies: List<ActiveTie>,
+        val pendingSlurs: List<PendingSlur>,
+        val parent: Node?,
+    )
+
+    private class ActiveTie(
+        val noteId: String,
+        val candidate: FretCandidate,
+        val leftFinger: LeftFinger?,
+        val endMs: Double,
+    )
+
+    private class ActiveTieSource(
+        val noteIndex: Int,
+        val endMs: Double,
+    )
+
+    private class Augmented(
+        val shape: HandShape,
+        val noteIds: List<String>,
+    )
+
+    private class CachedTransition(
+        val feasible: Boolean,
+        val stepCost: Double,
+    )
+
+    private class Slot {
+        var cost: Double = Double.POSITIVE_INFINITY
+        var moveCount: Int = Int.MAX_VALUE
+        var positionPenalty: Int = Int.MAX_VALUE
+        var deviation: Int = Int.MAX_VALUE
+        var node: Node? = null
+    }
+
+    private enum class Objective(val label: CandidateLabel) {
+        LEAST_EFFORT(CandidateLabel.LEAST_EFFORT),
+        FEWEST_MOVES(CandidateLabel.FEWEST_MOVES),
+        CLASSIC_POSITIONS(CandidateLabel.CLASSIC_POSITIONS),
+    }
+
+    private class Deadline(
+        private val contract: String,
+        private val budgetMs: Int,
+        private val cancellation: CancellationToken,
+    ) {
+        private val mark = TimeSource.Monotonic.markNow()
+
+        fun check() {
+            if (cancellation.isCancelled()) throw ContractCancelledException(contract)
+            val elapsed = mark.elapsedNow().inWholeMilliseconds
+            if (elapsed > budgetMs) throw BudgetExceededException(contract, budgetMs, elapsed)
+        }
+
+        fun elapsedMs(): Long = mark.elapsedNow().inWholeMilliseconds
+    }
+
+    companion object {
+        /**
+         * 束搜索算法版本，供契约 `algo_version` 记录/复现。
+         *
+         * 搜索组织、去重规则、tie-break、候选目标、代价快路径任一定义变化都必须升版。
+         */
+        const val ALGO_VERSION: String = "fingering-beam/1.0.0"
+
+        /** 「经典把位」的免费区间上限：把位 ≤ 4 不扣分（S6 教学曲目优先低把位）。 */
+        const val CLASSIC_FREE_POSITION: Int = 4
+
+        /** 单事件完全找不到「弦 × 品」组合的原因码。 */
+        const val NO_COMBINATION: String = "NO_STRING_FRET_COMBINATION"
+
+        /** 搜索到某事件时所有转移都被硬约束剪掉的原因码。 */
+        const val NO_FEASIBLE_TRANSITION: String = "NO_FEASIBLE_TRANSITION"
+
+        /**
+         * 右手**占位**规则（S5 默认分工）：6/5/4 弦 → p，3 弦 → i，2 弦 → m，1 弦 → a；
+         * 连音目标为 null。
+         *
+         * ⚠ 这不是 T-0204 的右手分配：不做轮指、交替、跨弦优化。T-0204 会用
+         * `core/righthand` 的结果覆盖本字段。之所以给一个确定的占位值而不是全 null，
+         * 是因为契约 F-03 要求非连音目标必须有右手手指，且黄金集的 H12 只查
+         * 「非空 + 同一和弦内 i/m/a 不重复」——S5 由构造保证这两条。
+         */
+        fun rightHandPlaceholder(stringNumber: Int, isSlurTarget: Boolean): String? {
+            if (isSlurTarget) return null
+            return when (stringNumber) {
+                6, 5, 4 -> "p"
+                3 -> "i"
+                2 -> "m"
+                1 -> "a"
+                else -> error("弦号越界：$stringNumber")
+            }
+        }
+
+        private fun classicPenalty(position: Int): Int =
+            max(0, position - CLASSIC_FREE_POSITION)
+
+        /**
+         * 手型相对 T-0104「单音自然手指初判」偏离的手指个数。
+         *
+         * 这是**同代价时的 tie-break**，不进入代价累加：单音事件（没有和弦上下文）的
+         * 四种手指分配在 T-0202 里代价完全相同，若不定一个稳定规则，选哪根手指就由枚举
+         * 顺序决定，不可解释。本规则取「尽量保持 T-0104 的自然初判」（品 1..4 → 同号手指，
+         * 其余 → 食指），这也正是 `FretCandidate.leftFinger` 的语义。
+         */
+        private fun naturalFingerDeviation(shape: HandShape, noteCount: Int): Int {
+            var deviation = 0
+            for (index in 0 until noteCount) {
+                val placement = shape.placementFor(index) ?: continue
+                if (placement.finger != placement.candidate.leftFinger) deviation++
+            }
+            return deviation
+        }
+
+        private fun cacheKey(fromShapeIndex: Int, toShapeIndex: Int): Long =
+            (fromShapeIndex.toLong() shl 32) or (toShapeIndex.toLong() and 0xFFFF_FFFFL)
+    }
+}

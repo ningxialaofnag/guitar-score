@@ -286,23 +286,104 @@ class SoftCostModel(
         )
     }
 
+    // ── 只算总代价的快路径（T-0203 束搜索用） ────────────────────────────────
+
+    /**
+     * 与 [evaluateShape] **数值逐位相同**、但不构造任何明细的总代价。
+     *
+     * 束搜索每个事件要评估几十个手型，若每个都生成 `SoftCostDetail` 与说明字符串，
+     * 400 ms 的单页预算会被解释性开销吃光。本方法走同一组公式（同样的换把/伸展/空弦/
+     * 指型/保留指函数，只是 `details = null`），因此**不会出现第二套代价事实**。
+     *
+     * 明细只在最终选中的 1–3 条候选上重新算一次（见 `evaluateShape`），所以用户看到的
+     * 解释与排序用的数值完全一致。
+     *
+     * @param shape 手型。
+     * @param context 音角色/长音语境；缺省中性。
+     */
+    fun evaluateShapeTotal(
+        shape: HandShape,
+        context: SoftCostEventContext = SoftCostEventContext.NONE,
+    ): Double {
+        val tension = tensionModel.costOf(shape)
+        val stretch = weights.stretch * stretchCost(tension, shape, null)
+        val open = weights.openString * openStringCost(shape, context, null)
+        val common = weights.commonPattern * commonPatternCost(tension, shape, null)
+        // 求和顺序与 FingeringCostBreakdown.total 一致（move/stretch/hold/melody/righthand/barre/position），
+        // 保证与 evaluateShape 的结果逐位相同。
+        return 0.0 + stretch + 0.0 + 0.0 + 0.0 + common + open
+    }
+
+    /**
+     * 与 [evaluateTransition] **数值逐位相同**、但不构造任何明细的转移总代价。
+     *
+     * 这是束搜索内层循环的唯一代价入口。要求与 [evaluateTransition] 相同：
+     * [assessment] 必须来自同一对 `from`/`to` 手型（把位一致），`to.onsetMs > from.onsetMs`。
+     *
+     * @param from 前一个事件。
+     * @param to 当前事件。
+     * @param assessment T-0201 的换把评估（已由硬约束滤镜算过，避免重复计算）。
+     * @param voiceLinks 声部连接；缺省不评估声部项（本模块拿不到可靠的声部匹配）。
+     */
+    fun evaluateTransitionTotal(
+        from: HandShapeStep,
+        to: HandShapeStep,
+        assessment: ShiftAssessment,
+        voiceLinks: List<VoiceLink> = emptyList(),
+        fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        toContext: SoftCostEventContext = SoftCostEventContext.NONE,
+    ): Double {
+        require(to.onsetMs > from.onsetMs) {
+            "相邻事件的 onset 必须严格递增：${from.onsetMs} → ${to.onsetMs}"
+        }
+        require(assessment.fromPosition == from.shape.position) {
+            "传入的 ShiftAssessment 源把位 ${assessment.fromPosition} 与手型 " +
+                "${from.shape.position} 不一致"
+        }
+        require(assessment.toPosition == to.shape.position) {
+            "传入的 ShiftAssessment 目标把位 ${assessment.toPosition} 与手型 " +
+                "${to.shape.position} 不一致"
+        }
+        val tension = tensionModel.costOf(to.shape)
+        val stretch = weights.stretch * stretchCost(tension, to.shape, null)
+        val open = weights.openString * (
+            openStringCost(to.shape, toContext, null) +
+                openStringDamping(from.shape, to.shape, null)
+            )
+        val common = weights.commonPattern * commonPatternCost(tension, to.shape, null)
+        val shift = weights.shift * shiftCost(assessment, null)
+        val retention = weights.retention * retentionCost(from.shape, to.shape, null)
+        val voice = weights.voiceLeading * voiceLeadingCost(
+            from = from,
+            to = to,
+            links = voiceLinks,
+            fromContext = fromContext,
+            toContext = toContext,
+            details = null,
+        )
+        // 求和顺序与 FingeringCostBreakdown.total 一致。
+        return shift + stretch + retention + voice + 0.0 + common + open
+    }
+
     // ── 1. 换把 ───────────────────────────────────────────────────────────
 
     private fun shiftCost(
         assessment: ShiftAssessment,
-        details: MutableList<SoftCostDetail>,
+        details: MutableList<SoftCostDetail>?,
     ): Double {
         val parameters = rules.shift
         if (assessment.fretDistance == 0) {
-            details += SoftCostDetail(
-                item = SoftCostItem.SHIFT,
-                subKind = "same_position",
-                description = "把位不变（${assessment.fromPosition}→${assessment.toPosition}），" +
-                    "不需换把，本项为 0",
-                value = 0.0,
-                fromPosition = assessment.fromPosition,
-                toPosition = assessment.toPosition,
-            )
+            if (details != null) {
+                details += SoftCostDetail(
+                    item = SoftCostItem.SHIFT,
+                    subKind = "same_position",
+                    description = "把位不变（${assessment.fromPosition}→${assessment.toPosition}），" +
+                        "不需换把，本项为 0",
+                    value = 0.0,
+                    fromPosition = assessment.fromPosition,
+                    toPosition = assessment.toPosition,
+                )
+            }
             return 0.0
         }
 
@@ -316,31 +397,33 @@ class SoftCostModel(
         }
         val total = ratioCost + jumpCost
 
-        details += SoftCostDetail(
-            item = SoftCostItem.SHIFT,
-            subKind = "time",
-            description = "换把 ${assessment.fromPosition}→${assessment.toPosition} 把位" +
-                "（${assessment.fretDistance} 品）：可用 ${formatCost(assessment.availableMs)} ms / " +
-                "需要 ${formatCost(assessment.requiredMs)} ms，ratio=${formatCost(assessment.ratio)}；" +
-                "超出舒适阈值 ${formatCost(parameters.freeRatio)} 的 " +
-                "${formatCost(excess)} 按 ^${formatCost(parameters.ratioExponent)} 计 " +
-                "${formatCost(ratioCost)}",
-            value = ratioCost,
-            fromPosition = assessment.fromPosition,
-            toPosition = assessment.toPosition,
-        )
-        if (jumpCost > 0.0) {
+        if (details != null) {
             details += SoftCostDetail(
                 item = SoftCostItem.SHIFT,
-                subKind = "large_jump",
-                description = "大跳提示：${assessment.fretDistance} 品 >= " +
-                    "${assessment.largeJumpFrets} 品，超出 " +
-                    "${assessment.fretDistance - assessment.largeJumpFrets + 1} 品 × " +
-                    "${formatCost(parameters.largeJumpExtra)} = ${formatCost(jumpCost)}",
-                value = jumpCost,
+                subKind = "time",
+                description = "换把 ${assessment.fromPosition}→${assessment.toPosition} 把位" +
+                    "（${assessment.fretDistance} 品）：可用 ${formatCost(assessment.availableMs)} ms / " +
+                    "需要 ${formatCost(assessment.requiredMs)} ms，ratio=${formatCost(assessment.ratio)}；" +
+                    "超出舒适阈值 ${formatCost(parameters.freeRatio)} 的 " +
+                    "${formatCost(excess)} 按 ^${formatCost(parameters.ratioExponent)} 计 " +
+                    "${formatCost(ratioCost)}",
+                value = ratioCost,
                 fromPosition = assessment.fromPosition,
                 toPosition = assessment.toPosition,
             )
+            if (jumpCost > 0.0) {
+                details += SoftCostDetail(
+                    item = SoftCostItem.SHIFT,
+                    subKind = "large_jump",
+                    description = "大跳提示：${assessment.fretDistance} 品 >= " +
+                        "${assessment.largeJumpFrets} 品，超出 " +
+                        "${assessment.fretDistance - assessment.largeJumpFrets + 1} 品 × " +
+                        "${formatCost(parameters.largeJumpExtra)} = ${formatCost(jumpCost)}",
+                    value = jumpCost,
+                    fromPosition = assessment.fromPosition,
+                    toPosition = assessment.toPosition,
+                )
+            }
         }
         return total
     }
@@ -350,33 +433,35 @@ class SoftCostModel(
     private fun stretchCost(
         tension: TensionCost,
         shape: HandShape,
-        details: MutableList<SoftCostDetail>,
+        details: MutableList<SoftCostDetail>?,
     ): Double {
         val cost = tension.stretchCost * rules.stretch.scale
-        val description = if (tension.stretchCost == 0.0) {
-            "伸展在舒适范围内（T-0201 stretchCost=0）"
-        } else {
-            val pair = tension.dominantPair
-            val pairText = if (pair == null) {
-                "无手指对明细"
+        if (details != null) {
+            val description = if (tension.stretchCost == 0.0) {
+                "伸展在舒适范围内（T-0201 stretchCost=0）"
             } else {
-                "${pair.lowFinger.symbol}${pair.lowFret}品 → " +
-                    "${pair.highFinger.symbol}${pair.highFret}品，跨 ${pair.spanFrets} 品" +
-                    "（自然 ${pair.naturalSpanFrets} + 余量 " +
-                    "${formatCost(pair.comfortableExtraFrets)}），超出 " +
-                    "${formatCost(pair.excessFrets)} 品"
+                val pair = tension.dominantPair
+                val pairText = if (pair == null) {
+                    "无手指对明细"
+                } else {
+                    "${pair.lowFinger.symbol}${pair.lowFret}品 → " +
+                        "${pair.highFinger.symbol}${pair.highFret}品，跨 ${pair.spanFrets} 品" +
+                        "（自然 ${pair.naturalSpanFrets} + 余量 " +
+                        "${formatCost(pair.comfortableExtraFrets)}），超出 " +
+                        "${formatCost(pair.excessFrets)} 品"
+                }
+                "伸展 ${formatCost(tension.stretchCost)} 点 × 缩放 " +
+                    "${formatCost(rules.stretch.scale)} = ${formatCost(cost)}；$pairText"
             }
-            "伸展 ${formatCost(tension.stretchCost)} 点 × 缩放 " +
-                "${formatCost(rules.stretch.scale)} = ${formatCost(cost)}；$pairText"
+            details += SoftCostDetail(
+                item = SoftCostItem.STRETCH,
+                subKind = "tension",
+                description = description,
+                value = cost,
+                fromPosition = shape.position,
+                toPosition = shape.position,
+            )
         }
-        details += SoftCostDetail(
-            item = SoftCostItem.STRETCH,
-            subKind = "tension",
-            description = description,
-            value = cost,
-            fromPosition = shape.position,
-            toPosition = shape.position,
-        )
         return cost
     }
 
@@ -385,7 +470,7 @@ class SoftCostModel(
     private fun openStringCost(
         shape: HandShape,
         context: SoftCostEventContext,
-        details: MutableList<SoftCostDetail>,
+        details: MutableList<SoftCostDetail>?,
     ): Double {
         val parameters = rules.openString
         var total = 0.0
@@ -408,21 +493,23 @@ class SoftCostModel(
                 val contribution = max(0.0, beforeClamp)
                 total += contribution
                 components += 1
-                details += SoftCostDetail(
-                    item = SoftCostItem.OPEN_STRING,
-                    subKind = "open.s${placement.stringNumber}",
-                    description = "空弦 ${placement.stringNumber} 弦 ${placement.pitchName}" +
-                        "（${roleName(role)}${if (context.isLong(noteIndex)) "、长音" else ""}）：" +
-                        "音色 ${formatCost(parameters.timbrePenalty)} + " +
-                        "控制 ${formatCost(parameters.controlPenalty)} + " +
-                        "高音弦 ${formatCost(treble)} + " +
-                        "旋律 ${formatCost(melody)} + " +
-                        "长音 ${formatCost(sustained)} − " +
-                        "低音抵扣 ${formatCost(relief)} = ${formatCost(beforeClamp)}，" +
-                        "夹到非负后 ${formatCost(contribution)}",
-                    value = contribution,
-                    fromNoteIndex = noteIndex,
-                )
+                if (details != null) {
+                    details += SoftCostDetail(
+                        item = SoftCostItem.OPEN_STRING,
+                        subKind = "open.s${placement.stringNumber}",
+                        description = "空弦 ${placement.stringNumber} 弦 ${placement.pitchName}" +
+                            "（${roleName(role)}${if (context.isLong(noteIndex)) "、长音" else ""}）：" +
+                            "音色 ${formatCost(parameters.timbrePenalty)} + " +
+                            "控制 ${formatCost(parameters.controlPenalty)} + " +
+                            "高音弦 ${formatCost(treble)} + " +
+                            "旋律 ${formatCost(melody)} + " +
+                            "长音 ${formatCost(sustained)} − " +
+                            "低音抵扣 ${formatCost(relief)} = ${formatCost(beforeClamp)}，" +
+                            "夹到非负后 ${formatCost(contribution)}",
+                        value = contribution,
+                        fromNoteIndex = noteIndex,
+                    )
+                }
             } else if (hasOpenAlternative(shape, placement)) {
                 val justification = if (role == VoiceRole.MELODY) {
                     parameters.melodyStopJustification
@@ -432,21 +519,23 @@ class SoftCostModel(
                 val contribution = parameters.stoppedOpportunity * justification
                 total += contribution
                 components += 1
-                details += SoftCostDetail(
-                    item = SoftCostItem.OPEN_STRING,
-                    subKind = "stopped.s${placement.stringNumber}",
-                    description = "${placement.stringNumber} 弦 ${placement.pitchName} 本来可用" +
-                        "空弦替代，现在按在 ${placement.fret} 品" +
-                        "（${roleName(role)}，折扣 ${formatCost(justification)}）：" +
-                        "机会成本 ${formatCost(parameters.stoppedOpportunity)} × " +
-                        "${formatCost(justification)} = ${formatCost(contribution)}",
-                    value = contribution,
-                    fromNoteIndex = noteIndex,
-                )
+                if (details != null) {
+                    details += SoftCostDetail(
+                        item = SoftCostItem.OPEN_STRING,
+                        subKind = "stopped.s${placement.stringNumber}",
+                        description = "${placement.stringNumber} 弦 ${placement.pitchName} 本来可用" +
+                            "空弦替代，现在按在 ${placement.fret} 品" +
+                            "（${roleName(role)}，折扣 ${formatCost(justification)}）：" +
+                            "机会成本 ${formatCost(parameters.stoppedOpportunity)} × " +
+                            "${formatCost(justification)} = ${formatCost(contribution)}",
+                        value = contribution,
+                        fromNoteIndex = noteIndex,
+                    )
+                }
             }
         }
 
-        if (components == 0) {
+        if (components == 0 && details != null) {
             details += SoftCostDetail(
                 item = SoftCostItem.OPEN_STRING,
                 subKind = "none",
@@ -487,7 +576,7 @@ class SoftCostModel(
     private fun openStringDamping(
         from: HandShape,
         to: HandShape,
-        details: MutableList<SoftCostDetail>,
+        details: MutableList<SoftCostDetail>?,
     ): Double {
         if (from.openPlacements.isEmpty() || to.stops.isEmpty()) return 0.0
         val stoppedByString = to.stops.associateBy { it.stringNumber }
@@ -499,22 +588,24 @@ class SoftCostModel(
             if (target == null && !coveredByBarre) continue
             val cost = rules.openString.stringReuseDamping
             total += cost
-            val targetText = if (target != null) {
-                "本手型按到 ${target.fret} 品"
-            } else {
-                "本手型被 ${barre?.fret} 品横按覆盖（该弦没有单独落位）"
+            if (details != null) {
+                val targetText = if (target != null) {
+                    "本手型按到 ${target.fret} 品"
+                } else {
+                    "本手型被 ${barre?.fret} 品横按覆盖（该弦没有单独落位）"
+                }
+                details += SoftCostDetail(
+                    item = SoftCostItem.OPEN_STRING,
+                    subKind = "damping.s${source.stringNumber}",
+                    description = "上一手型 ${source.stringNumber} 弦空弦 ${source.pitchName}，" +
+                        "$targetText：必须消音，计 ${formatCost(cost)}",
+                    value = cost,
+                    fromPosition = from.position,
+                    toPosition = to.position,
+                    fromNoteIndex = source.noteIndex,
+                    toNoteIndex = target?.noteIndex,
+                )
             }
-            details += SoftCostDetail(
-                item = SoftCostItem.OPEN_STRING,
-                subKind = "damping.s${source.stringNumber}",
-                description = "上一手型 ${source.stringNumber} 弦空弦 ${source.pitchName}，" +
-                    "$targetText：必须消音，计 ${formatCost(cost)}",
-                value = cost,
-                fromPosition = from.position,
-                toPosition = to.position,
-                fromNoteIndex = source.noteIndex,
-                toNoteIndex = target?.noteIndex,
-            )
         }
         return total
     }
@@ -524,7 +615,7 @@ class SoftCostModel(
     private fun commonPatternCost(
         tension: TensionCost,
         shape: HandShape,
-        details: MutableList<SoftCostDetail>,
+        details: MutableList<SoftCostDetail>?,
     ): Double {
         val parameters = rules.commonPattern
         val barre = tension.barreCost * parameters.barreScale
@@ -535,32 +626,34 @@ class SoftCostModel(
         } else {
             parameters.unknownPatternCost
         }
-        if (pattern != null) {
-            details += SoftCostDetail(
-                item = SoftCostItem.COMMON_PATTERN,
-                subKind = "known_pattern",
-                description = "命中标准指型「${pattern.name}」：固定代价 " +
-                    "${formatCost(patternCost)}；横按物理压力 " +
-                    "${formatCost(tension.barreCost)} × " +
-                    "${formatCost(parameters.barreScale)} = ${formatCost(barre)}；合计 " +
-                    "${formatCost(patternCost + barre)}",
-                value = patternCost + barre,
-                fromPosition = shape.position,
-                toPosition = shape.position,
-            )
-        } else {
-            details += SoftCostDetail(
-                item = SoftCostItem.COMMON_PATTERN,
-                subKind = "unknown_pattern",
-                description = "未命中标准指型库（签名 $signature）：陌生形状 " +
-                    "${formatCost(patternCost)}；横按物理压力 " +
-                    "${formatCost(tension.barreCost)} × " +
-                    "${formatCost(parameters.barreScale)} = ${formatCost(barre)}；合计 " +
-                    "${formatCost(patternCost + barre)}",
-                value = patternCost + barre,
-                fromPosition = shape.position,
-                toPosition = shape.position,
-            )
+        if (details != null) {
+            if (pattern != null) {
+                details += SoftCostDetail(
+                    item = SoftCostItem.COMMON_PATTERN,
+                    subKind = "known_pattern",
+                    description = "命中标准指型「${pattern.name}」：固定代价 " +
+                        "${formatCost(patternCost)}；横按物理压力 " +
+                        "${formatCost(tension.barreCost)} × " +
+                        "${formatCost(parameters.barreScale)} = ${formatCost(barre)}；合计 " +
+                        "${formatCost(patternCost + barre)}",
+                    value = patternCost + barre,
+                    fromPosition = shape.position,
+                    toPosition = shape.position,
+                )
+            } else {
+                details += SoftCostDetail(
+                    item = SoftCostItem.COMMON_PATTERN,
+                    subKind = "unknown_pattern",
+                    description = "未命中标准指型库（签名 $signature）：陌生形状 " +
+                        "${formatCost(patternCost)}；横按物理压力 " +
+                        "${formatCost(tension.barreCost)} × " +
+                        "${formatCost(parameters.barreScale)} = ${formatCost(barre)}；合计 " +
+                        "${formatCost(patternCost + barre)}",
+                    value = patternCost + barre,
+                    fromPosition = shape.position,
+                    toPosition = shape.position,
+                )
+            }
         }
         return patternCost + barre
     }
@@ -570,7 +663,7 @@ class SoftCostModel(
     private fun retentionCost(
         from: HandShape,
         to: HandShape,
-        details: MutableList<SoftCostDetail>,
+        details: MutableList<SoftCostDetail>?,
     ): Double {
         val parameters = rules.retention
         val fromFingers = fingerStates(from)
@@ -584,27 +677,31 @@ class SoftCostModel(
             val target = toByFinger[source.finger]
             if (target == null) {
                 total += parameters.perRelease
-                details += SoftCostDetail(
-                    item = SoftCostItem.RETENTION,
-                    subKind = "release.${source.finger.number}",
-                    description = "${source.finger.symbol} 释放（原 " +
-                        "${source.strings.joinToString("/")} 弦 ${source.fret} 品），计 " +
-                        "${formatCost(parameters.perRelease)}",
-                    value = parameters.perRelease,
-                    fromNoteIndex = null,
-                    fromPosition = from.position,
-                    toPosition = to.position,
-                )
+                if (details != null) {
+                    details += SoftCostDetail(
+                        item = SoftCostItem.RETENTION,
+                        subKind = "release.${source.finger.number}",
+                        description = "${source.finger.symbol} 释放（原 " +
+                            "${source.strings.joinToString("/")} 弦 ${source.fret} 品），计 " +
+                            "${formatCost(parameters.perRelease)}",
+                        value = parameters.perRelease,
+                        fromNoteIndex = null,
+                        fromPosition = from.position,
+                        toPosition = to.position,
+                    )
+                }
             } else if (target.fret == source.fret && target.strings == source.strings) {
-                details += SoftCostDetail(
-                    item = SoftCostItem.RETENTION,
-                    subKind = "retain.${source.finger.number}",
-                    description = "${source.finger.symbol} 保留（" +
-                        "${source.strings.joinToString("/")} 弦 ${source.fret} 品不动），本指为 0",
-                    value = 0.0,
-                    fromPosition = from.position,
-                    toPosition = to.position,
-                )
+                if (details != null) {
+                    details += SoftCostDetail(
+                        item = SoftCostItem.RETENTION,
+                        subKind = "retain.${source.finger.number}",
+                        description = "${source.finger.symbol} 保留（" +
+                            "${source.strings.joinToString("/")} 弦 ${source.fret} 品不动），本指为 0",
+                        value = 0.0,
+                        fromPosition = from.position,
+                        toPosition = to.position,
+                    )
+                }
             } else {
                 val fretDelta = abs(target.fret - source.fret)
                 val stringDelta = minStringDistance(source.strings, target.strings)
@@ -612,38 +709,42 @@ class SoftCostModel(
                     parameters.perFretMove * fretDelta +
                     parameters.perStringMove * stringDelta
                 total += cost
-                details += SoftCostDetail(
-                    item = SoftCostItem.RETENTION,
-                    subKind = "move.${source.finger.number}",
-                    description = "${source.finger.symbol} 移动：" +
-                        "${source.strings.joinToString("/")} 弦 ${source.fret} 品 → " +
-                        "${target.strings.joinToString("/")} 弦 ${target.fret} 品；" +
-                        "固定 ${formatCost(parameters.perMove)} + 品距 $fretDelta × " +
-                        "${formatCost(parameters.perFretMove)} + 弦距 $stringDelta × " +
-                        "${formatCost(parameters.perStringMove)} = ${formatCost(cost)}",
-                    value = cost,
-                    fromPosition = from.position,
-                    toPosition = to.position,
-                )
+                if (details != null) {
+                    details += SoftCostDetail(
+                        item = SoftCostItem.RETENTION,
+                        subKind = "move.${source.finger.number}",
+                        description = "${source.finger.symbol} 移动：" +
+                            "${source.strings.joinToString("/")} 弦 ${source.fret} 品 → " +
+                            "${target.strings.joinToString("/")} 弦 ${target.fret} 品；" +
+                            "固定 ${formatCost(parameters.perMove)} + 品距 $fretDelta × " +
+                            "${formatCost(parameters.perFretMove)} + 弦距 $stringDelta × " +
+                            "${formatCost(parameters.perStringMove)} = ${formatCost(cost)}",
+                        value = cost,
+                        fromPosition = from.position,
+                        toPosition = to.position,
+                    )
+                }
             }
         }
 
         for (target in toFingers) {
             if (target.finger in seen) continue
             total += parameters.perNewPress
-            details += SoftCostDetail(
-                item = SoftCostItem.RETENTION,
-                subKind = "press.${target.finger.number}",
-                description = "${target.finger.symbol} 新按（" +
-                    "${target.strings.joinToString("/")} 弦 ${target.fret} 品），计 " +
-                    "${formatCost(parameters.perNewPress)}",
-                value = parameters.perNewPress,
-                fromPosition = from.position,
-                toPosition = to.position,
-            )
+            if (details != null) {
+                details += SoftCostDetail(
+                    item = SoftCostItem.RETENTION,
+                    subKind = "press.${target.finger.number}",
+                    description = "${target.finger.symbol} 新按（" +
+                        "${target.strings.joinToString("/")} 弦 ${target.fret} 品），计 " +
+                        "${formatCost(parameters.perNewPress)}",
+                    value = parameters.perNewPress,
+                    fromPosition = from.position,
+                    toPosition = to.position,
+                )
+            }
         }
 
-        if (fromFingers.isEmpty() && toFingers.isEmpty()) {
+        if (fromFingers.isEmpty() && toFingers.isEmpty() && details != null) {
             details += SoftCostDetail(
                 item = SoftCostItem.RETENTION,
                 subKind = "none",
@@ -664,17 +765,19 @@ class SoftCostModel(
         links: List<VoiceLink>,
         fromContext: SoftCostEventContext,
         toContext: SoftCostEventContext,
-        details: MutableList<SoftCostDetail>,
+        details: MutableList<SoftCostDetail>?,
     ): Double {
         if (links.isEmpty()) {
-            details += SoftCostDetail(
-                item = SoftCostItem.VOICE_LEADING,
-                subKind = "none",
-                description = "没有提供声部连接，本项为 0（T-0203 可按声部填入）",
-                value = 0.0,
-                fromPosition = from.shape.position,
-                toPosition = to.shape.position,
-            )
+            if (details != null) {
+                details += SoftCostDetail(
+                    item = SoftCostItem.VOICE_LEADING,
+                    subKind = "none",
+                    description = "没有提供声部连接，本项为 0（T-0203 可按声部填入）",
+                    value = 0.0,
+                    fromPosition = from.shape.position,
+                    toPosition = to.shape.position,
+                )
+            }
             return 0.0
         }
 
@@ -706,16 +809,18 @@ class SoftCostModel(
         var total = 0.0
         val positionCost = parameters.perPositionChange * positionDelta * maxFactor
         total += positionCost
-        details += SoftCostDetail(
-            item = SoftCostItem.VOICE_LEADING,
-            subKind = "position",
-            description = "把位 ${from.shape.position}→${to.shape.position}（移动 " +
-                "$positionDelta 品）× ${formatCost(parameters.perPositionChange)} × " +
-                "最高声部系数 ${formatCost(maxFactor)} = ${formatCost(positionCost)}",
-            value = positionCost,
-            fromPosition = from.shape.position,
-            toPosition = to.shape.position,
-        )
+        if (details != null) {
+            details += SoftCostDetail(
+                item = SoftCostItem.VOICE_LEADING,
+                subKind = "position",
+                description = "把位 ${from.shape.position}→${to.shape.position}（移动 " +
+                    "$positionDelta 品）× ${formatCost(parameters.perPositionChange)} × " +
+                    "最高声部系数 ${formatCost(maxFactor)} = ${formatCost(positionCost)}",
+                value = positionCost,
+                fromPosition = from.shape.position,
+                toPosition = to.shape.position,
+            )
+        }
 
         for (link in sorted) {
             val source = from.shape.placementFor(link.fromNoteIndex)
@@ -727,20 +832,22 @@ class SoftCostModel(
             val factor = roleFactor(role)
             val cost = parameters.perStringChange * stringDelta * factor
             total += cost
-            details += SoftCostDetail(
-                item = SoftCostItem.VOICE_LEADING,
-                subKind = "voice.${link.fromNoteIndex}",
-                description = "声部 ${link.fromNoteIndex}→${link.toNoteIndex}" +
-                    "（${roleName(role)}）：${source.stringNumber} 弦 → " +
-                    "${target.stringNumber} 弦，换 $stringDelta 根 × " +
-                    "${formatCost(parameters.perStringChange)} × 系数 " +
-                    "${formatCost(factor)} = ${formatCost(cost)}",
-                value = cost,
-                fromPosition = from.shape.position,
-                toPosition = to.shape.position,
-                fromNoteIndex = link.fromNoteIndex,
-                toNoteIndex = link.toNoteIndex,
-            )
+            if (details != null) {
+                details += SoftCostDetail(
+                    item = SoftCostItem.VOICE_LEADING,
+                    subKind = "voice.${link.fromNoteIndex}",
+                    description = "声部 ${link.fromNoteIndex}→${link.toNoteIndex}" +
+                        "（${roleName(role)}）：${source.stringNumber} 弦 → " +
+                        "${target.stringNumber} 弦，换 $stringDelta 根 × " +
+                        "${formatCost(parameters.perStringChange)} × 系数 " +
+                        "${formatCost(factor)} = ${formatCost(cost)}",
+                    value = cost,
+                    fromPosition = from.shape.position,
+                    toPosition = to.shape.position,
+                    fromNoteIndex = link.fromNoteIndex,
+                    toNoteIndex = link.toNoteIndex,
+                )
+            }
         }
         return total
     }
