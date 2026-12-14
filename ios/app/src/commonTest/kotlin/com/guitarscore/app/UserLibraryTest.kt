@@ -1,0 +1,117 @@
+package com.guitarscore.app
+
+import com.guitarscore.contract.ParseException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** 内存版存储：语义与 iOS 实现一致（list/read/write/delete/takePendingImports）。 */
+private class MemoryStore(
+    val files: MutableMap<String, ByteArray> = linkedMapOf(),
+    var pending: MutableList<ByteArray> = mutableListOf(),
+) : UserScoreStore {
+    override fun list(): List<String> = files.keys.sorted()
+    override fun read(id: String): ByteArray? = files[id]
+    override fun write(id: String, bytes: ByteArray): Boolean {
+        files[id] = bytes.copyOf()
+        return true
+    }
+    override fun delete(id: String): Boolean {
+        files.remove(id)
+        return true
+    }
+    override fun takePendingImports(): List<ByteArray> {
+        val out = pending.toList()
+        pending.clear()
+        return out
+    }
+}
+
+class UserLibraryTest {
+
+    private fun bundledBytes(index: Int = 0): ByteArray {
+        val entry = BundledLibrary.entries[index]
+        return readBundledAsset(BundledLibrary.assetPath(entry))!!
+    }
+
+    @Test
+    fun import_parses_metadata_from_musicxml_and_lists_it() {
+        val store = MemoryStore()
+        val library = UserLibrary(store)
+        val imported = library.importScore(bundledBytes(0))
+        assertTrue(imported.id.startsWith("mx-"), "用户曲目 id 应是内容哈希 score_id：${imported.id}")
+        assertEquals(LibrarySource.USER, imported.source)
+        assertTrue(imported.title.isNotBlank(), "标题应从 MusicXML 元数据解析出来")
+        assertTrue(imported.composer.isNotBlank())
+        assertTrue(imported.summary.contains("16 小节"), imported.summary)
+        assertEquals(listOf(imported.id), library.entries().map { it.id })
+        // 存的是原始字节，逐字节一致（ADR-006：原始 MusicXML 即单曲文件）
+        assertTrue(bundledBytes(0).contentEquals(store.files.getValue(imported.id)))
+    }
+
+    @Test
+    fun reimporting_same_bytes_is_idempotent() {
+        val store = MemoryStore()
+        val library = UserLibrary(store)
+        val first = library.importScore(bundledBytes(0))
+        val second = library.importScore(bundledBytes(0))
+        assertEquals(first.id, second.id, "同一文件重复导入必须得到同一 score_id")
+        assertEquals(1, store.files.size)
+        assertEquals(1, library.entries().size)
+    }
+
+    @Test
+    fun malformed_musicxml_is_rejected_and_does_not_enter_the_library() {
+        val store = MemoryStore()
+        val library = UserLibrary(store)
+        assertFailsWith<ParseException> { library.importScore("这不是 MusicXML".encodeToByteArray()) }
+        assertTrue(store.files.isEmpty())
+        assertTrue(library.entries().isEmpty())
+    }
+
+    @Test
+    fun corrupt_stored_file_is_skipped_not_fatal() {
+        val store = MemoryStore()
+        val good = UserLibrary(store).importScore(bundledBytes(0))
+        store.files["mx-broken"] = "坏了".encodeToByteArray()
+        assertEquals(listOf(good.id), UserLibrary(store).entries().map { it.id })
+    }
+
+    @Test
+    fun delete_removes_user_score_from_storage() {
+        val store = MemoryStore()
+        val library = UserLibrary(store)
+        val imported = library.importScore(bundledBytes(1))
+        assertTrue(library.delete(imported.id))
+        assertTrue(store.files.isEmpty())
+        assertTrue(library.entries().isEmpty())
+    }
+
+    @Test
+    fun entries_are_rescanned_from_storage_so_a_new_instance_sees_them() {
+        val store = MemoryStore()
+        UserLibrary(store).importScore(bundledBytes(0))
+        val reopened = UserLibrary(store)
+        assertEquals(1, reopened.entries().size)
+        assertNotNull(reopened.readBytes(reopened.entries().first()))
+    }
+
+    @Test
+    fun adopt_pending_imports_moves_inbox_files_into_library_and_skips_bad_ones() {
+        val store = MemoryStore(pending = mutableListOf(bundledBytes(0), "坏文件".encodeToByteArray()))
+        val library = UserLibrary(store)
+        assertEquals(1, library.adoptPendingImports())
+        assertEquals(1, library.entries().size)
+        assertTrue(store.pending.isEmpty(), "暂存区应被取空")
+    }
+
+    @Test
+    fun read_bytes_dispatches_by_source_and_missing_user_score_is_null() {
+        val library = UserLibrary(MemoryStore())
+        assertNotNull(library.readBytes(BundledLibrary.entries.first()))
+        assertNull(library.readBytes(LibraryEntry("no-such", "x", "y", "z", LibrarySource.USER)))
+    }
+}

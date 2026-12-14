@@ -4,11 +4,16 @@ import androidx.compose.ui.window.ComposeUIViewController
 import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIViewController
 
+/** 根控制器强引用：文档选择器要从它 present（见 UserLibrary.ios.kt）。 */
+internal var appRootViewController: UIViewController? = null
+
 /** iOS 入口：给 ios/host/main.swift 调用。 */
 fun MainViewController(): UIViewController {
     val arguments = NSProcessInfo.processInfo.arguments.filterIsInstance<String>()
     val initialScoreId = LaunchArguments.parseOpenScoreId(arguments)
-    return ComposeUIViewController {
+    val controller = ComposeUIViewController {
         GuitarScoreApp(initialScoreId = initialScoreId)
     }
+    appRootViewController = controller
+    return controller
 }

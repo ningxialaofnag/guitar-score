@@ -1,0 +1,112 @@
+package com.guitarscore.app
+
+import com.guitarscore.contract.Score
+import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.musicxml.MusicXmlScoreParser
+
+/**
+ * 用户曲库的存储接口（ADR-006：**原始 MusicXML 即单曲文件**）。
+ *
+ * 目录语义只有一条：`Library/<score_id>.musicxml`。布局、指法、时间轴这些派生物
+ * 一律不落盘——它们能从这份原文件重算（整页求解 105 ms + 排版 1.4 ms），缓存只会
+ * 带来版本迁移和「缓存与文件不一致」两类问题。
+ *
+ * 为什么是接口而不是直接 expect 一组文件函数：曲库逻辑（解析元数据、导入去重、坏文件
+ * 跳过）要能在 jvm 单元测试里用内存实现验证；平台差异被压到 list/read/write/delete
+ * 这四个动作和一个暂存区（iOS 的 Inbox）上。
+ */
+interface UserScoreStore {
+    /** 曲库里已有哪些 score_id（文件名主体，不含 `.musicxml`）。 */
+    fun list(): List<String>
+
+    /** 读一颗曲目的原始 MusicXML 字节；不存在或不可读返回 null。 */
+    fun read(id: String): ByteArray?
+
+    /** 原子写入（先临时文件再改名）；失败返回 false，不抛异常。 */
+    fun write(id: String, bytes: ByteArray): Boolean
+
+    /** 删除一首；不存在也返回 true（幂等）。 */
+    fun delete(id: String): Boolean
+
+    /**
+     * 取走平台暂存区里的待导入文件（iOS：`Documents/Inbox` 与 `Documents` 根下的
+     * `*.musicxml` / `*.xml`）。取走即移除原文件；读失败的文件留在原地。
+     */
+    fun takePendingImports(): List<ByteArray> = emptyList()
+}
+
+/** 平台缝：本机曲库存根（iOS `Documents/Library`，jvm 测试用临时目录）。 */
+expect fun platformUserScoreStore(): UserScoreStore
+
+/**
+ * 平台缝：让用户挑一个 MusicXML 文件（iOS 系统文档选择器；jvm 直接回 null）。
+ *
+ * 回调可能在主线程被调用——调用方不要在回调里直接跑解析/求解。
+ * 取消选择也会回调 null。
+ */
+expect fun pickScoreFile(onResult: (ByteArray?) -> Unit)
+
+/**
+ * 用户曲库（T-0303）：在 [UserScoreStore] 上加「解析元数据、导入、删除」。
+ *
+ * 元数据（标题/作曲家/小节数）不另存副本，每次扫描从原文件解析出来——文件才是唯一真相。
+ * 坏文件跳过而不是中断整次扫描：一个下载坏的 `.musicxml` 不该让整个曲库打不开。
+ */
+class UserLibrary(private val store: UserScoreStore) {
+
+    /** 扫描当前用户曲目。解析失败的文件被跳过（不删、不崩）。 */
+    fun entries(): List<LibraryEntry> =
+        store.list()
+            .mapNotNull { id -> entryOf(id) }
+            .sortedWith(compareBy({ it.title.lowercase() }, { it.id }))
+
+    /**
+     * 导入一份 MusicXML。先解析成功才写入——坏文件不占位置。
+     * 同一份字节重复导入得到同一 score_id（内容哈希），覆盖写入（幂等）。
+     * 解析失败抛 [com.guitarscore.contract.ParseException]；写不进去抛 [IllegalStateException]。
+     */
+    fun importScore(bytes: ByteArray): LibraryEntry {
+        val score = parse(bytes)
+        val id = score.score_id
+        check(id.isNotBlank()) { "score_id 为空，无法入库" }
+        check(store.write(id, bytes)) { "无法写入曲库文件：$id" }
+        return entryFromScore(score, id)
+    }
+
+    /** 取走平台暂存区并逐份导入；返回成功入库的数量（坏文件跳过）。 */
+    fun adoptPendingImports(): Int {
+        var adopted = 0
+        for (bytes in store.takePendingImports()) {
+            val ok = runCatching { importScore(bytes) }.isSuccess
+            if (ok) adopted += 1
+        }
+        return adopted
+    }
+
+    /** 删除一首用户曲目；返回是否删除（不存在也算成功，见 [UserScoreStore.delete]）。 */
+    fun delete(id: String): Boolean = store.delete(id)
+
+    /** 按条目来源读原始字节：内置走应用包资源，用户曲目走存储。 */
+    fun readBytes(entry: LibraryEntry): ByteArray? =
+        when (entry.source) {
+            LibrarySource.BUNDLED -> readBundledAsset(BundledLibrary.assetPath(entry))
+            LibrarySource.USER -> store.read(entry.id)
+        }
+
+    private fun entryOf(id: String): LibraryEntry? {
+        val bytes = store.read(id) ?: return null
+        val score = runCatching { parse(bytes) }.getOrNull() ?: return null
+        return entryFromScore(score, id)
+    }
+
+    private fun parse(bytes: ByteArray): Score =
+        MusicXmlScoreParser().parse(bytes, ScoreFormat.MUSICXML)
+
+    private fun entryFromScore(score: Score, id: String): LibraryEntry = LibraryEntry(
+        id = id,
+        title = score.meta.title?.takeIf { it.isNotBlank() } ?: id,
+        composer = score.meta.composer?.takeIf { it.isNotBlank() } ?: "未知作曲家",
+        summary = "${score.measures.size} 小节 · 用户导入",
+        source = LibrarySource.USER,
+    )
+}

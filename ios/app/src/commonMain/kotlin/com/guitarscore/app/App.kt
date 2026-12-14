@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guitarscore.ui.ScorePageView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /*
@@ -75,23 +77,81 @@ object LaunchArguments {
     }
 }
 
-/** 应用根：曲库列表与看谱两态，没有别的状态。 */
+/**
+ * 应用根：曲库列表与看谱两态。
+ *
+ * 曲库 = 随包内置（只读）+ 用户导入（ADR-006：`Documents/Library/<score_id>.musicxml`）。
+ * 启动时先把平台暂存区（iOS 的 Documents/Inbox）里的文件转正，再扫描用户曲库；解析和
+ * 装载全部放在 [Dispatchers.Default]，主线程只负责状态。
+ */
 @Composable
 fun GuitarScoreApp(initialScoreId: String? = null) {
-    var selectedId by remember {
-        mutableStateOf(initialScoreId?.let { BundledLibrary.find(it) }?.id)
+    val library = remember { UserLibrary(platformUserScoreStore()) }
+    val scope = rememberCoroutineScope()
+    var userEntries by remember { mutableStateOf<List<LibraryEntry>>(emptyList()) }
+    var importing by remember { mutableStateOf(false) }
+    var libraryError by remember { mutableStateOf<String?>(null) }
+    var selectedId by remember { mutableStateOf(initialScoreId) }
+
+    LaunchedEffect(Unit) {
+        userEntries = withContext(Dispatchers.Default) {
+            library.adoptPendingImports()
+            library.entries()
+        }
     }
-    val selected = remember(selectedId) { selectedId?.let { BundledLibrary.find(it) } }
+
+    val allEntries = BundledLibrary.entries + userEntries
+    val selected = allEntries.firstOrNull { it.id == selectedId }
 
     if (selected == null) {
-        LibraryScreen(onOpen = { entry -> selectedId = entry.id })
+        LibraryScreen(
+            entries = allEntries,
+            importing = importing,
+            error = libraryError,
+            onOpen = { entry -> selectedId = entry.id },
+            onImport = {
+                libraryError = null
+                pickScoreFile { bytes ->
+                    // 取消选择（bytes == null）什么都不做。
+                    if (bytes == null) return@pickScoreFile
+                    scope.launch {
+                        importing = true
+                        try {
+                            val imported = withContext(Dispatchers.Default) { library.importScore(bytes) }
+                            userEntries = withContext(Dispatchers.Default) { library.entries() }
+                            selectedId = imported.id
+                        } catch (t: Throwable) {
+                            libraryError = "导入失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                        } finally {
+                            importing = false
+                        }
+                    }
+                }
+            },
+            onDelete = { entry ->
+                libraryError = null
+                scope.launch {
+                    withContext(Dispatchers.Default) { library.delete(entry.id) }
+                    userEntries = withContext(Dispatchers.Default) { library.entries() }
+                }
+            },
+        )
     } else {
-        ReaderScreen(entry = selected, onBack = { selectedId = null })
+        ReaderScreen(entry = selected, library = library, onBack = { selectedId = null })
     }
 }
 
 @Composable
-private fun LibraryScreen(onOpen: (LibraryEntry) -> Unit) {
+private fun LibraryScreen(
+    entries: List<LibraryEntry>,
+    importing: Boolean,
+    error: String?,
+    onOpen: (LibraryEntry) -> Unit,
+    onImport: () -> Unit,
+    onDelete: (LibraryEntry) -> Unit,
+) {
+    val bundledCount = entries.count { it.source == LibrarySource.BUNDLED }
+    val userCount = entries.count { it.source == LibrarySource.USER }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -101,15 +161,36 @@ private fun LibraryScreen(onOpen: (LibraryEntry) -> Unit) {
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 28.dp, vertical = 22.dp),
     ) {
-        BasicText(
-            text = "曲库",
-            style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
-        )
-        Spacer(Modifier.height(6.dp))
-        BasicText(
-            text = "${BundledLibrary.entries.size} 首内置示范曲 · 均为公有领域作品",
-            style = TextStyle(fontSize = 14.sp, color = MUTED),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                BasicText(
+                    text = "曲库",
+                    style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
+                )
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    text = "$bundledCount 首内置示范曲（公有领域）" +
+                        if (userCount > 0) " · $userCount 首用户导入" else "",
+                    style = TextStyle(fontSize = 14.sp, color = MUTED),
+                )
+            }
+            BasicText(
+                text = if (importing) "导入中…" else "导入 MusicXML",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (importing) DISABLED_BG else ACCENT)
+                    .clickable(enabled = !importing, onClick = onImport)
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = if (importing) DISABLED_FG else Color.White),
+            )
+        }
+        if (error != null) {
+            Spacer(Modifier.height(10.dp))
+            BasicText(
+                text = error,
+                style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)),
+            )
+        }
         Spacer(Modifier.height(18.dp))
         Column(
             modifier = Modifier
@@ -117,8 +198,16 @@ private fun LibraryScreen(onOpen: (LibraryEntry) -> Unit) {
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
         ) {
-            for (entry in BundledLibrary.entries) {
-                LibraryRow(entry = entry, onClick = { onOpen(entry) })
+            for (entry in entries) {
+                LibraryRow(
+                    entry = entry,
+                    onClick = { onOpen(entry) },
+                    onDelete = if (entry.source == LibrarySource.USER) {
+                        { onDelete(entry) }
+                    } else {
+                        null
+                    },
+                )
                 Spacer(Modifier.height(10.dp))
             }
         }
@@ -126,48 +215,62 @@ private fun LibraryScreen(onOpen: (LibraryEntry) -> Unit) {
 }
 
 @Composable
-private fun LibraryRow(entry: LibraryEntry, onClick: () -> Unit) {
-    Column(
+private fun LibraryRow(entry: LibraryEntry, onClick: () -> Unit, onDelete: (() -> Unit)?) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(CARD)
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(
-            text = entry.title,
-            style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = INK),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(4.dp))
-        BasicText(
-            text = "${entry.composer} · ${entry.summary}",
-            style = TextStyle(fontSize = 13.sp, color = MUTED),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(Modifier.weight(1f)) {
+            BasicText(
+                text = entry.title,
+                style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(4.dp))
+            BasicText(
+                text = "${entry.composer} · ${entry.summary}",
+                style = TextStyle(fontSize = 13.sp, color = MUTED),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (onDelete != null) {
+            Spacer(Modifier.width(10.dp))
+            BasicText(
+                text = "删除",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(DISABLED_BG)
+                    .clickable(onClick = onDelete)
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                style = TextStyle(fontSize = 13.sp, color = DISABLED_FG),
+            )
+        }
     }
 }
 
 @Composable
-private fun ReaderScreen(entry: LibraryEntry, onBack: () -> Unit) {
+private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, onBack: () -> Unit) {
     var document by remember { mutableStateOf<ScoreDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var pageIndex by remember { mutableStateOf(0) }
 
-    // 换曲子时重新装载。求解是 CPU 密集的，必须离开主线程（A4：不在主线程调 solve）。
+    // 换曲子时重新装载。读盘、求解都是 CPU/IO 活，必须离开主线程（A4：不在主线程调 solve）。
     LaunchedEffect(entry.id) {
         loading = true
         document = null
         error = null
         pageIndex = 0
-        val path = BundledLibrary.assetPath(entry)
-        val bytes = readBundledAsset(path)
+        val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
         if (bytes == null) {
-            error = "找不到曲谱资源：$path"
+            error = "找不到曲谱资源：${entry.id}"
             loading = false
             return@LaunchedEffect
         }

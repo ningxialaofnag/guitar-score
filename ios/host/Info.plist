@@ -52,5 +52,45 @@
          它同时是 120 Hz ProMotion 的开关（见 docs/handoff/renderer.md §2.3）。 -->
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
+    <!-- 用户曲库（T-0303 / ADR-006）：「文件」App 可「拷贝到吉他谱务」，系统把文件放进
+         Documents/Inbox；应用启动时由 UserLibrary.adoptPendingImports() 转正入库。 -->
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>MusicXML 乐谱</string>
+            <key>LSHandlerRank</key>
+            <string>Additional</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.guitarscore.musicxml</string>
+            </array>
+        </dict>
+    </array>
+    <!-- .musicxml 扩展名系统没有内建 UTI：自己声明并符合 public.xml。
+         文档选择器同时接受 public.xml —— 下载的 MusicXML 多数文件名是 .xml。 -->
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>com.guitarscore.musicxml</string>
+            <key>UTTypeDescription</key>
+            <string>MusicXML 乐谱</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.xml</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>musicxml</string>
+                </array>
+            </dict>
+        </dict>
+    </array>
+    <!-- Finder / 文件共享可直接往 Documents 放谱子（adoptPendingImports 扫描 Documents 根）。 -->
+    <key>UIFileSharingEnabled</key>
+    <true/>
 </dict>
 </plist>

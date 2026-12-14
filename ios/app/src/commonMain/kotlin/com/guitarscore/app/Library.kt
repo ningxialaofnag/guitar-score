@@ -1,23 +1,33 @@
 package com.guitarscore.app
 
+/** 曲目来源：随包内置（只读）还是用户导入（可删）。 */
+enum class LibrarySource { BUNDLED, USER }
+
 /**
- * 内置曲库（T-0303）的一首曲子。
+ * 曲库（T-0303）的一首曲子。
  *
- * 只放「公有领域、随包分发、来源可查」的示范曲：目前五首全部是黄金集里人工核对过的
- * MusicXML（见 `core-test/golden/scores/` 里每首的 README.md 公有领域依据）。
+ * 内置曲目只放「公有领域、随包分发、来源可查」的示范曲：目前五首全部是黄金集里人工
+ * 核对过的 MusicXML（见 `core-test/golden/scores/` 里每首的 README.md 公有领域依据）。
  *
  * 元数据写死在代码里而不是读 README：`.md` 不会进应用包，而且标题/作曲家必须
  * 与曲谱文件一起版本化，不能运行时解析 Markdown。
+ *
+ * 用户导入曲目的元数据不写死：由 [UserLibrary] 从 MusicXML 解析得到（见 ADR-006）。
  */
 data class LibraryEntry(
-    /** 资源 id，也是 `Scores/<id>.musicxml` 的文件名主体。 */
+    /**
+     * 资源 id：内置曲目是 `Scores/<id>.musicxml` 的文件名主体；
+     * 用户曲目是解析器按内容哈希给出的 `score_id`（`mx-<32 hex>`）。
+     */
     val id: String,
     /** 曲名（原文标题）。 */
     val title: String,
     /** 作曲家。 */
     val composer: String,
-    /** 一行说明：调性 / 拍号 / 小节数，取自对应 README。 */
+    /** 一行说明：调性 / 拍号 / 小节数。 */
     val summary: String,
+    /** 来源：内置（随包只读）或用户导入。默认内置，旧调用点无需改动。 */
+    val source: LibrarySource = LibrarySource.BUNDLED,
 )
 
 /**
