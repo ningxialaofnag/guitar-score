@@ -29,6 +29,10 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        // T-0202：jvmTest 要校验 rules/v1.0.0 的真实规则文件。core/ 生产代码仍然零
+        // 平台依赖；这里只把仓库里的 rules/ 复制进 JVM 测试资源，测试用 classpath
+        // 读取。这样不必在 core/ 里 import java.io.File（G0 的平台依赖检查会拦）。
+        getByName("jvmTest").resources.srcDir(rootProject.file("rules"))
     }
 }
 

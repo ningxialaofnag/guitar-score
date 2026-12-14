@@ -1,0 +1,901 @@
+package com.guitarscore.core.fingering
+
+import com.guitarscore.core.theory.FretboardTable
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.pow
+
+/**
+ * T-0202 六项软代价模型：**可解释、可加权、不硬编码**。
+ *
+ * ## 六个分项怎么算（物理/演奏依据）
+ *
+ * ### 1. 换把 `shift` → 契约 `move`
+ *
+ * 直接复用 T-0201 的 [ShiftAssessment.ratio]（`requiredMs / availableMs`）。ratio 低于
+ * 规则里的 `free_ratio` 视为时间充裕、代价 0；超出部分按 `ratio_exponent`（默认 1.5，
+ * 上凸）增长。大跳（T-0201 的 `isLargeJump`，默认 >=7 品）另外按超出的品数加价：
+ * 品数本身已经进了 ratio，这里加的是「跨两个以上把位需要引导指、音色与连贯性风险」
+ * 这一层，不是重复计费。
+ *
+ * 依据：换把要抬手/挪拇指、会断连奏、有滑弦噪音；时间余量越小，失败风险越高。
+ *
+ * ### 2. 伸展 `stretch` → 契约 `stretch`
+ *
+ * 直接取 T-0201 的 [TensionCost.stretchCost]（超出舒适指距后按**二次**增长），只乘一个
+ * 标定缩放。不在本模型里重算手指对张力——那是 T-0201 的唯一职责，重算就是两套事实。
+ *
+ * ### 3. 空弦偏好 `openString` → 契约 `position`
+ *
+ * **两方面都建模**，不是「空弦一定更好」：
+ * - 弹空弦：`timbre + control + 高音弦 + 旋律 + 长音 − 低音抵扣`，夹到非负；
+ * - 该弹空弦却按弦：`stopped_opportunity`（按弦要花左手力气），旋律上按弦有音色理由
+ *   时乘 `melody_stop_justification` 减免；
+ * - 前一个事件空弦、后一个事件把同一根弦按掉：`string_reuse_damping`（必须消音）。
+ *
+ * 依据：空弦省左手、低音空弦共鸣好；但空弦不能揉弦、衰减快、音色与按弦不统一，
+ * 旋律/长音上尤其明显。
+ *
+ * ### 4. 声部连续性 `voiceLeading` → 契约 `melody`
+ *
+ * 由调用方给出 [VoiceLink]（前事件的哪个音进行到后事件的哪个音）。同一旋律线每换一根
+ * 弦计 `per_string_change`；整个转移换把计的 `per_position_change` 只收一次，避免多声部
+ * 重复计费。旋律/低音/内声部/未知用不同系数（旋律最受保护，低音让位）。
+ *
+ * 依据：同弦同把位的旋律线音色统一、左手不用重新找位置；跨弦/跨把位会出现音色断层
+ * 与连接成本。**音程跳跃本身不加价**——大跳是音乐，不是指法缺陷；同弦上的大跳反而比
+ * 换弦自然。只有「换了几根弦、换了几品把位」才计费。
+ *
+ * ### 5. 常用指型 `commonPattern` → 契约 `barre`
+ *
+ * 命中 `rules/` 里登记的标准指型（C/A/G/E/D 开放和弦、Am/Em/Dm、F/Bm/B♭/F♯m 横按）
+ * 给很小的固定代价；未命中给明显更高的固定代价。横按的**物理压力**另加 T-0201 的
+ * `barreCost`（按把位分段）。
+ *
+ * 依据：练过的指型是自动化动作，陌生形状要现找手指；横按本身另有力学代价。两者分开，
+ * 所以「标准 F 横按」比「同样横按力度的陌生形状」便宜，但仍比开放 C 贵。
+ *
+ * ### 6. 保留指 `retention` → 契约 `hold`
+ *
+ * 逐指比较前后两个手型：同指同品同弦 = 保留（0）；同指换品/换弦 = 移动（按品距、弦距
+ * 加价）；只在前手型 = 释放；只在后手型 = 新按。
+ *
+ * 依据：手指抬起再落下是换手型的主要成本；能不动的手指不动，手型更稳定、连奏更容易。
+ *
+ * ## 确定性
+ *
+ * - 所有求和顺序固定（六项枚举顺序、[details] 稳定排序、序列按 step 顺序累加）；
+ * - 标准指型匹配只用 `Map` 查签名，不迭代 Map；
+ * - 音/手指遍历按 noteIndex、手指编号升序；
+ * - 不读时间、随机数、平台 API。
+ *
+ * ## 不做什么
+ *
+ * 不做束搜索（T-0203）、不分配右手（T-0204）、不做局部重算（T-0205）、不改硬约束
+ * （T-0201）。软代价只回答「哪个合法指法更值得选」，不回答「是否合法」。
+ *
+ * ## 权重未经黄金集标定
+ *
+ * T-0003 黄金集还没有演奏者双人复核；默认权重与系数是按物理/演奏依据选的初始工程值，
+ * 只保证方向与相对大小。标定前不要引用「准确率」。
+ *
+ * @property rules 规则快照（权重 + 参数 + 标准指型库）。算法只读它，不写死数值。
+ * @property tensionModel T-0201 的张力模型，伸展与横按物理压力由它提供。
+ * @property fretboard 指板表，用来判断某个按弦音是否存在空弦替代位置。
+ * @property hardConstraints T-0201 的硬约束滤镜，用来取换把 [ShiftAssessment]。
+ */
+class SoftCostModel(
+    val rules: SoftCostRules = SoftCostRules.builtInDefault(),
+    val tensionModel: TensionModel = TensionModel(),
+    val fretboard: FretboardTable = FretboardTable.standard,
+    val hardConstraints: HardConstraintFilter = HardConstraintFilter(),
+) {
+
+    /** 六项权重（镜像 [rules]）。 */
+    val weights: FingeringCostWeights get() = rules.weights
+
+    /**
+     * 评估**单个手型**的静态三项（伸展、空弦、常用指型）。
+     *
+     * 换把/声部/保留指需要前后文，恒为 0，并各给一条「没有前置手型」的明细，保证六项
+     * 在展示时都是可解释的。序列的第 0 个事件用本方法。
+     *
+     * @param shape 一个事件的合法手型。
+     * @param context 这个事件的音角色/长音标记；缺省中性。
+     */
+    fun evaluateShape(
+        shape: HandShape,
+        context: SoftCostEventContext = SoftCostEventContext.NONE,
+    ): SoftCostEvaluation {
+        val details = ArrayList<SoftCostDetail>()
+        val tension = tensionModel.costOf(shape)
+        val stretch = stretchCost(tension, shape, details)
+        val open = openStringCost(shape, context, details)
+        val common = commonPatternCost(tension, shape, details)
+        details += SoftCostDetail(
+            item = SoftCostItem.SHIFT,
+            subKind = "none",
+            description = "第 1 个事件没有前置手型，换把不计",
+            value = 0.0,
+            fromPosition = shape.position,
+            toPosition = shape.position,
+        )
+        details += SoftCostDetail(
+            item = SoftCostItem.VOICE_LEADING,
+            subKind = "none",
+            description = "第 1 个事件没有前置手型，声部连续性不计",
+            value = 0.0,
+            fromPosition = shape.position,
+            toPosition = shape.position,
+        )
+        details += SoftCostDetail(
+            item = SoftCostItem.RETENTION,
+            subKind = "none",
+            description = "第 1 个事件没有前置手型，保留指不计",
+            value = 0.0,
+            fromPosition = shape.position,
+            toPosition = shape.position,
+        )
+        return buildEvaluation(
+            SoftCostBreakdown(
+                shift = 0.0,
+                stretch = stretch,
+                openString = open,
+                voiceLeading = 0.0,
+                commonPattern = common,
+                retention = 0.0,
+                details = sortDetails(details),
+            ),
+        )
+    }
+
+    /**
+     * 评估一个**转移**，返回**目标事件**的完整六项代价。
+     *
+     * 静态三项取 [to] 的手型；换把/声部/保留指取 [from] → [to]。T-0203 在束搜索里
+     * 扩展一个节点时调用本方法，正好得到「新增这个事件的增量代价」。
+     *
+     * @param from 前一个事件。
+     * @param to 当前事件；`to.onsetMs` 必须严格大于 `from.onsetMs`。
+     * @param voiceLinks 前事件的音 → 当前事件的音的声部对应；空表示不评估声部项。
+     * @param fromContext 前事件的音角色/长音。
+     * @param toContext 当前事件的音角色/长音。
+     * @throws IllegalArgumentException 事件时间不递增、声部连接下标不存在或一端重复。
+     */
+    fun evaluateTransition(
+        from: HandShapeStep,
+        to: HandShapeStep,
+        voiceLinks: List<VoiceLink> = emptyList(),
+        fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        toContext: SoftCostEventContext = SoftCostEventContext.NONE,
+    ): SoftCostEvaluation {
+        val check = hardConstraints.checkTransition(from, to)
+        return evaluateTransition(
+            from = from,
+            to = to,
+            assessment = check.shift,
+            voiceLinks = voiceLinks,
+            fromContext = fromContext,
+            toContext = toContext,
+        )
+    }
+
+    /**
+     * 已经算过 [ShiftAssessment] 的转移；避免束搜索里硬约束滤镜与代价模型重复计算换把。
+     *
+     * @param assessment 来自 T-0201 的换把评估，必须与 [from]/[to] 的把位一致。
+     */
+    fun evaluateTransition(
+        from: HandShapeStep,
+        to: HandShapeStep,
+        assessment: ShiftAssessment,
+        voiceLinks: List<VoiceLink> = emptyList(),
+        fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        toContext: SoftCostEventContext = SoftCostEventContext.NONE,
+    ): SoftCostEvaluation {
+        require(to.onsetMs > from.onsetMs) {
+            "相邻事件的 onset 必须严格递增：${from.onsetMs} → ${to.onsetMs}"
+        }
+        require(assessment.fromPosition == from.shape.position) {
+            "传入的 ShiftAssessment 源把位 ${assessment.fromPosition} 与手型 " +
+                "${from.shape.position} 不一致"
+        }
+        require(assessment.toPosition == to.shape.position) {
+            "传入的 ShiftAssessment 目标把位 ${assessment.toPosition} 与手型 " +
+                "${to.shape.position} 不一致"
+        }
+
+        val details = ArrayList<SoftCostDetail>()
+        val tension = tensionModel.costOf(to.shape)
+        val stretch = stretchCost(tension, to.shape, details)
+        val open = openStringCost(to.shape, toContext, details) +
+            openStringDamping(from.shape, to.shape, details)
+        val common = commonPatternCost(tension, to.shape, details)
+        val shift = shiftCost(assessment, details)
+        val retention = retentionCost(from.shape, to.shape, details)
+        val voice = voiceLeadingCost(
+            from = from,
+            to = to,
+            links = voiceLinks,
+            fromContext = fromContext,
+            toContext = toContext,
+            details = details,
+        )
+        return buildEvaluation(
+            SoftCostBreakdown(
+                shift = shift,
+                stretch = stretch,
+                openString = open,
+                voiceLeading = voice,
+                commonPattern = common,
+                retention = retention,
+                details = sortDetails(details),
+            ),
+        )
+    }
+
+    /**
+     * 评估整条手型序列。
+     *
+     * 第 0 个事件只有静态三项；第 i 个事件 = 静态三项 + 从第 i-1 个事件过来的换把/
+     * 声部/保留指。聚合按 step 顺序逐项累加，浮点顺序固定。
+     *
+     * @param sequence 硬约束已经通过的序列（本模型不重复检查合法性）。
+     * @param context 每个事件的音角色与每个转移的声部连接。
+     * @throws IllegalArgumentException 语境下标越界或声部连接非法。
+     */
+    fun evaluate(
+        sequence: FingerSequence,
+        context: SoftCostSequenceContext = SoftCostSequenceContext.NONE,
+    ): SoftCostSequence {
+        require(context.events.size <= sequence.steps.size) {
+            "事件语境 ${context.events.size} 个，多于序列事件 ${sequence.steps.size} 个"
+        }
+        for (transition in context.transitions) {
+            require(transition.targetStep in 1 until sequence.steps.size) {
+                "声部连接的目标事件 ${transition.targetStep} 越界；" +
+                    "合法范围 1..${sequence.steps.size - 1}"
+            }
+        }
+
+        val steps = ArrayList<SoftCostSequenceStep>(sequence.steps.size)
+        steps += SoftCostSequenceStep(
+            stepIndex = 0,
+            evaluation = evaluateShape(sequence.steps[0].shape, context.eventAt(0)),
+        )
+        for (index in 1 until sequence.steps.size) {
+            steps += SoftCostSequenceStep(
+                stepIndex = index,
+                evaluation = evaluateTransition(
+                    from = sequence.steps[index - 1],
+                    to = sequence.steps[index],
+                    voiceLinks = context.linksFor(index),
+                    fromContext = context.eventAt(index - 1),
+                    toContext = context.eventAt(index),
+                ),
+            )
+        }
+
+        return SoftCostSequence(
+            steps = steps,
+            raw = aggregateRaw(steps),
+            weighted = aggregateWeighted(steps),
+            rulesVersion = rules.version,
+            isFallback = rules.isFallback,
+            fallbackReason = rules.fallbackReason,
+        )
+    }
+
+    // ── 1. 换把 ───────────────────────────────────────────────────────────
+
+    private fun shiftCost(
+        assessment: ShiftAssessment,
+        details: MutableList<SoftCostDetail>,
+    ): Double {
+        val parameters = rules.shift
+        if (assessment.fretDistance == 0) {
+            details += SoftCostDetail(
+                item = SoftCostItem.SHIFT,
+                subKind = "same_position",
+                description = "把位不变（${assessment.fromPosition}→${assessment.toPosition}），" +
+                    "不需换把，本项为 0",
+                value = 0.0,
+                fromPosition = assessment.fromPosition,
+                toPosition = assessment.toPosition,
+            )
+            return 0.0
+        }
+
+        val excess = max(0.0, assessment.ratio - parameters.freeRatio)
+        val ratioCost = parameters.ratioScale * excess.pow(parameters.ratioExponent)
+        val jumpCost = if (assessment.isLargeJump) {
+            parameters.largeJumpExtra *
+                (assessment.fretDistance - assessment.largeJumpFrets + 1)
+        } else {
+            0.0
+        }
+        val total = ratioCost + jumpCost
+
+        details += SoftCostDetail(
+            item = SoftCostItem.SHIFT,
+            subKind = "time",
+            description = "换把 ${assessment.fromPosition}→${assessment.toPosition} 把位" +
+                "（${assessment.fretDistance} 品）：可用 ${formatCost(assessment.availableMs)} ms / " +
+                "需要 ${formatCost(assessment.requiredMs)} ms，ratio=${formatCost(assessment.ratio)}；" +
+                "超出舒适阈值 ${formatCost(parameters.freeRatio)} 的 " +
+                "${formatCost(excess)} 按 ^${formatCost(parameters.ratioExponent)} 计 " +
+                "${formatCost(ratioCost)}",
+            value = ratioCost,
+            fromPosition = assessment.fromPosition,
+            toPosition = assessment.toPosition,
+        )
+        if (jumpCost > 0.0) {
+            details += SoftCostDetail(
+                item = SoftCostItem.SHIFT,
+                subKind = "large_jump",
+                description = "大跳提示：${assessment.fretDistance} 品 >= " +
+                    "${assessment.largeJumpFrets} 品，超出 " +
+                    "${assessment.fretDistance - assessment.largeJumpFrets + 1} 品 × " +
+                    "${formatCost(parameters.largeJumpExtra)} = ${formatCost(jumpCost)}",
+                value = jumpCost,
+                fromPosition = assessment.fromPosition,
+                toPosition = assessment.toPosition,
+            )
+        }
+        return total
+    }
+
+    // ── 2. 伸展 ───────────────────────────────────────────────────────────
+
+    private fun stretchCost(
+        tension: TensionCost,
+        shape: HandShape,
+        details: MutableList<SoftCostDetail>,
+    ): Double {
+        val cost = tension.stretchCost * rules.stretch.scale
+        val description = if (tension.stretchCost == 0.0) {
+            "伸展在舒适范围内（T-0201 stretchCost=0）"
+        } else {
+            val pair = tension.dominantPair
+            val pairText = if (pair == null) {
+                "无手指对明细"
+            } else {
+                "${pair.lowFinger.symbol}${pair.lowFret}品 → " +
+                    "${pair.highFinger.symbol}${pair.highFret}品，跨 ${pair.spanFrets} 品" +
+                    "（自然 ${pair.naturalSpanFrets} + 余量 " +
+                    "${formatCost(pair.comfortableExtraFrets)}），超出 " +
+                    "${formatCost(pair.excessFrets)} 品"
+            }
+            "伸展 ${formatCost(tension.stretchCost)} 点 × 缩放 " +
+                "${formatCost(rules.stretch.scale)} = ${formatCost(cost)}；$pairText"
+        }
+        details += SoftCostDetail(
+            item = SoftCostItem.STRETCH,
+            subKind = "tension",
+            description = description,
+            value = cost,
+            fromPosition = shape.position,
+            toPosition = shape.position,
+        )
+        return cost
+    }
+
+    // ── 3. 空弦偏好 ───────────────────────────────────────────────────────
+
+    private fun openStringCost(
+        shape: HandShape,
+        context: SoftCostEventContext,
+        details: MutableList<SoftCostDetail>,
+    ): Double {
+        val parameters = rules.openString
+        var total = 0.0
+        var components = 0
+
+        for (placement in shape.placements) {
+            val noteIndex = placement.noteIndex
+            val role = context.roleOf(noteIndex)
+            if (placement.isOpen) {
+                val treble = if (placement.stringNumber <= parameters.trebleMaxString) {
+                    parameters.trebleExtra
+                } else {
+                    0.0
+                }
+                val melody = if (role == VoiceRole.MELODY) parameters.melodyExtra else 0.0
+                val sustained = if (context.isLong(noteIndex)) parameters.sustainedExtra else 0.0
+                val relief = if (role == VoiceRole.BASS) parameters.bassRelief else 0.0
+                val beforeClamp = parameters.timbrePenalty +
+                    parameters.controlPenalty + treble + melody + sustained - relief
+                val contribution = max(0.0, beforeClamp)
+                total += contribution
+                components += 1
+                details += SoftCostDetail(
+                    item = SoftCostItem.OPEN_STRING,
+                    subKind = "open.s${placement.stringNumber}",
+                    description = "空弦 ${placement.stringNumber} 弦 ${placement.pitchName}" +
+                        "（${roleName(role)}${if (context.isLong(noteIndex)) "、长音" else ""}）：" +
+                        "音色 ${formatCost(parameters.timbrePenalty)} + " +
+                        "控制 ${formatCost(parameters.controlPenalty)} + " +
+                        "高音弦 ${formatCost(treble)} + " +
+                        "旋律 ${formatCost(melody)} + " +
+                        "长音 ${formatCost(sustained)} − " +
+                        "低音抵扣 ${formatCost(relief)} = ${formatCost(beforeClamp)}，" +
+                        "夹到非负后 ${formatCost(contribution)}",
+                    value = contribution,
+                    fromNoteIndex = noteIndex,
+                )
+            } else if (hasOpenAlternative(shape, placement)) {
+                val justification = if (role == VoiceRole.MELODY) {
+                    parameters.melodyStopJustification
+                } else {
+                    1.0
+                }
+                val contribution = parameters.stoppedOpportunity * justification
+                total += contribution
+                components += 1
+                details += SoftCostDetail(
+                    item = SoftCostItem.OPEN_STRING,
+                    subKind = "stopped.s${placement.stringNumber}",
+                    description = "${placement.stringNumber} 弦 ${placement.pitchName} 本来可用" +
+                        "空弦替代，现在按在 ${placement.fret} 品" +
+                        "（${roleName(role)}，折扣 ${formatCost(justification)}）：" +
+                        "机会成本 ${formatCost(parameters.stoppedOpportunity)} × " +
+                        "${formatCost(justification)} = ${formatCost(contribution)}",
+                    value = contribution,
+                    fromNoteIndex = noteIndex,
+                )
+            }
+        }
+
+        if (components == 0) {
+            details += SoftCostDetail(
+                item = SoftCostItem.OPEN_STRING,
+                subKind = "none",
+                description = "本手型没有空弦音，也没有可用空弦替代的按弦音" +
+                    "（前一事件空弦的消音另计）",
+                value = 0.0,
+                fromPosition = shape.position,
+                toPosition = shape.position,
+            )
+        }
+        return total
+    }
+
+    /**
+     * 某个按弦音是否存在**未被占用**的空弦同音位置。
+     *
+     * 只查 `fretboard.positionsFor(midi)` 里的 0 品位置；如果那根弦已经被本手型的另一个
+     * 音占用（同音重复/不同音），就不能「改用空弦」，机会成本不成立。这个检查避免把
+     * 一个物理上换不过去的音算成「本来能空弦」。
+     */
+    private fun hasOpenAlternative(shape: HandShape, placement: FingerPlacement): Boolean {
+        val usedStrings = shape.placements.map { it.stringNumber }.toSet()
+        val barre = shape.barre
+        return fretboard.positionsFor(placement.candidate.midi).any { position ->
+            position.isOpen &&
+                position.stringNumber != placement.stringNumber &&
+                position.stringNumber !in usedStrings &&
+                (barre == null || !barre.covers(position.stringNumber))
+        }
+    }
+
+    /**
+     * 前一事件空弦、后一事件把同一根弦按掉：必须消音。
+     *
+     * 只处理「空弦 → 按弦」这一种明确冲突；「空弦后什么都不弹」可能允许它自然衰减，
+     * 没有和声/右手信息时不做猜测。
+     */
+    private fun openStringDamping(
+        from: HandShape,
+        to: HandShape,
+        details: MutableList<SoftCostDetail>,
+    ): Double {
+        if (from.openPlacements.isEmpty() || to.stops.isEmpty()) return 0.0
+        val stoppedByString = to.stops.associateBy { it.stringNumber }
+        var total = 0.0
+        val barre = to.barre
+        for (source in from.openPlacements.sortedBy { it.stringNumber }) {
+            val target = stoppedByString[source.stringNumber]
+            val coveredByBarre = barre?.covers(source.stringNumber) == true
+            if (target == null && !coveredByBarre) continue
+            val cost = rules.openString.stringReuseDamping
+            total += cost
+            val targetText = if (target != null) {
+                "本手型按到 ${target.fret} 品"
+            } else {
+                "本手型被 ${barre?.fret} 品横按覆盖（该弦没有单独落位）"
+            }
+            details += SoftCostDetail(
+                item = SoftCostItem.OPEN_STRING,
+                subKind = "damping.s${source.stringNumber}",
+                description = "上一手型 ${source.stringNumber} 弦空弦 ${source.pitchName}，" +
+                    "$targetText：必须消音，计 ${formatCost(cost)}",
+                value = cost,
+                fromPosition = from.position,
+                toPosition = to.position,
+                fromNoteIndex = source.noteIndex,
+                toNoteIndex = target?.noteIndex,
+            )
+        }
+        return total
+    }
+
+    // ── 5. 常用指型（含横按物理压力） ─────────────────────────────────────
+
+    private fun commonPatternCost(
+        tension: TensionCost,
+        shape: HandShape,
+        details: MutableList<SoftCostDetail>,
+    ): Double {
+        val parameters = rules.commonPattern
+        val barre = tension.barreCost * parameters.barreScale
+        val signature = handShapePatternSignature(shape)
+        val pattern = rules.patternsBySignature[signature]
+        val patternCost = if (pattern != null) {
+            parameters.knownPatternCost
+        } else {
+            parameters.unknownPatternCost
+        }
+        if (pattern != null) {
+            details += SoftCostDetail(
+                item = SoftCostItem.COMMON_PATTERN,
+                subKind = "known_pattern",
+                description = "命中标准指型「${pattern.name}」：固定代价 " +
+                    "${formatCost(patternCost)}；横按物理压力 " +
+                    "${formatCost(tension.barreCost)} × " +
+                    "${formatCost(parameters.barreScale)} = ${formatCost(barre)}；合计 " +
+                    "${formatCost(patternCost + barre)}",
+                value = patternCost + barre,
+                fromPosition = shape.position,
+                toPosition = shape.position,
+            )
+        } else {
+            details += SoftCostDetail(
+                item = SoftCostItem.COMMON_PATTERN,
+                subKind = "unknown_pattern",
+                description = "未命中标准指型库（签名 $signature）：陌生形状 " +
+                    "${formatCost(patternCost)}；横按物理压力 " +
+                    "${formatCost(tension.barreCost)} × " +
+                    "${formatCost(parameters.barreScale)} = ${formatCost(barre)}；合计 " +
+                    "${formatCost(patternCost + barre)}",
+                value = patternCost + barre,
+                fromPosition = shape.position,
+                toPosition = shape.position,
+            )
+        }
+        return patternCost + barre
+    }
+
+    // ── 6. 保留指 ─────────────────────────────────────────────────────────
+
+    private fun retentionCost(
+        from: HandShape,
+        to: HandShape,
+        details: MutableList<SoftCostDetail>,
+    ): Double {
+        val parameters = rules.retention
+        val fromFingers = fingerStates(from)
+        val toFingers = fingerStates(to)
+        val toByFinger = toFingers.associateBy { it.finger }
+        val seen = HashSet<LeftFinger>()
+        var total = 0.0
+
+        for (source in fromFingers) {
+            seen += source.finger
+            val target = toByFinger[source.finger]
+            if (target == null) {
+                total += parameters.perRelease
+                details += SoftCostDetail(
+                    item = SoftCostItem.RETENTION,
+                    subKind = "release.${source.finger.number}",
+                    description = "${source.finger.symbol} 释放（原 " +
+                        "${source.strings.joinToString("/")} 弦 ${source.fret} 品），计 " +
+                        "${formatCost(parameters.perRelease)}",
+                    value = parameters.perRelease,
+                    fromNoteIndex = null,
+                    fromPosition = from.position,
+                    toPosition = to.position,
+                )
+            } else if (target.fret == source.fret && target.strings == source.strings) {
+                details += SoftCostDetail(
+                    item = SoftCostItem.RETENTION,
+                    subKind = "retain.${source.finger.number}",
+                    description = "${source.finger.symbol} 保留（" +
+                        "${source.strings.joinToString("/")} 弦 ${source.fret} 品不动），本指为 0",
+                    value = 0.0,
+                    fromPosition = from.position,
+                    toPosition = to.position,
+                )
+            } else {
+                val fretDelta = abs(target.fret - source.fret)
+                val stringDelta = minStringDistance(source.strings, target.strings)
+                val cost = parameters.perMove +
+                    parameters.perFretMove * fretDelta +
+                    parameters.perStringMove * stringDelta
+                total += cost
+                details += SoftCostDetail(
+                    item = SoftCostItem.RETENTION,
+                    subKind = "move.${source.finger.number}",
+                    description = "${source.finger.symbol} 移动：" +
+                        "${source.strings.joinToString("/")} 弦 ${source.fret} 品 → " +
+                        "${target.strings.joinToString("/")} 弦 ${target.fret} 品；" +
+                        "固定 ${formatCost(parameters.perMove)} + 品距 $fretDelta × " +
+                        "${formatCost(parameters.perFretMove)} + 弦距 $stringDelta × " +
+                        "${formatCost(parameters.perStringMove)} = ${formatCost(cost)}",
+                    value = cost,
+                    fromPosition = from.position,
+                    toPosition = to.position,
+                )
+            }
+        }
+
+        for (target in toFingers) {
+            if (target.finger in seen) continue
+            total += parameters.perNewPress
+            details += SoftCostDetail(
+                item = SoftCostItem.RETENTION,
+                subKind = "press.${target.finger.number}",
+                description = "${target.finger.symbol} 新按（" +
+                    "${target.strings.joinToString("/")} 弦 ${target.fret} 品），计 " +
+                    "${formatCost(parameters.perNewPress)}",
+                value = parameters.perNewPress,
+                fromPosition = from.position,
+                toPosition = to.position,
+            )
+        }
+
+        if (fromFingers.isEmpty() && toFingers.isEmpty()) {
+            details += SoftCostDetail(
+                item = SoftCostItem.RETENTION,
+                subKind = "none",
+                description = "两个手型都没有按弦手指（全空弦/无按弦），本项为 0",
+                value = 0.0,
+                fromPosition = from.position,
+                toPosition = to.position,
+            )
+        }
+        return total
+    }
+
+    // ── 4. 声部连续性 ─────────────────────────────────────────────────────
+
+    private fun voiceLeadingCost(
+        from: HandShapeStep,
+        to: HandShapeStep,
+        links: List<VoiceLink>,
+        fromContext: SoftCostEventContext,
+        toContext: SoftCostEventContext,
+        details: MutableList<SoftCostDetail>,
+    ): Double {
+        if (links.isEmpty()) {
+            details += SoftCostDetail(
+                item = SoftCostItem.VOICE_LEADING,
+                subKind = "none",
+                description = "没有提供声部连接，本项为 0（T-0203 可按声部填入）",
+                value = 0.0,
+                fromPosition = from.shape.position,
+                toPosition = to.shape.position,
+            )
+            return 0.0
+        }
+
+        val sorted = links.sortedBy { it.fromNoteIndex }
+        require(sorted.map { it.fromNoteIndex }.distinct().size == sorted.size) {
+            "同一个 fromNoteIndex 不能出现两次：${sorted.map { it.fromNoteIndex }}"
+        }
+        require(sorted.map { it.toNoteIndex }.distinct().size == sorted.size) {
+            "同一个 toNoteIndex 不能出现两次（声部合并请拆成独立连接）：" +
+                sorted.map { it.toNoteIndex }
+        }
+        for (link in sorted) {
+            require(from.shape.placementFor(link.fromNoteIndex) != null) {
+                "声部连接的源音 ${link.fromNoteIndex} 不在前一个手型里"
+            }
+            require(to.shape.placementFor(link.toNoteIndex) != null) {
+                "声部连接的目标音 ${link.toNoteIndex} 不在当前手型里"
+            }
+        }
+
+        val parameters = rules.voiceLeading
+        val positionDelta = abs(to.shape.position - from.shape.position)
+        var maxFactor = 0.0
+        for (link in sorted) {
+            val factor = roleFactor(linkRole(link, fromContext, toContext))
+            if (factor > maxFactor) maxFactor = factor
+        }
+
+        var total = 0.0
+        val positionCost = parameters.perPositionChange * positionDelta * maxFactor
+        total += positionCost
+        details += SoftCostDetail(
+            item = SoftCostItem.VOICE_LEADING,
+            subKind = "position",
+            description = "把位 ${from.shape.position}→${to.shape.position}（移动 " +
+                "$positionDelta 品）× ${formatCost(parameters.perPositionChange)} × " +
+                "最高声部系数 ${formatCost(maxFactor)} = ${formatCost(positionCost)}",
+            value = positionCost,
+            fromPosition = from.shape.position,
+            toPosition = to.shape.position,
+        )
+
+        for (link in sorted) {
+            val source = from.shape.placementFor(link.fromNoteIndex)
+                ?: error("前面已经校验过的源音又找不到了：${link.fromNoteIndex}")
+            val target = to.shape.placementFor(link.toNoteIndex)
+                ?: error("前面已经校验过的目标音又找不到了：${link.toNoteIndex}")
+            val stringDelta = abs(target.stringNumber - source.stringNumber)
+            val role = linkRole(link, fromContext, toContext)
+            val factor = roleFactor(role)
+            val cost = parameters.perStringChange * stringDelta * factor
+            total += cost
+            details += SoftCostDetail(
+                item = SoftCostItem.VOICE_LEADING,
+                subKind = "voice.${link.fromNoteIndex}",
+                description = "声部 ${link.fromNoteIndex}→${link.toNoteIndex}" +
+                    "（${roleName(role)}）：${source.stringNumber} 弦 → " +
+                    "${target.stringNumber} 弦，换 $stringDelta 根 × " +
+                    "${formatCost(parameters.perStringChange)} × 系数 " +
+                    "${formatCost(factor)} = ${formatCost(cost)}",
+                value = cost,
+                fromPosition = from.shape.position,
+                toPosition = to.shape.position,
+                fromNoteIndex = link.fromNoteIndex,
+                toNoteIndex = link.toNoteIndex,
+            )
+        }
+        return total
+    }
+
+    private fun linkRole(
+        link: VoiceLink,
+        fromContext: SoftCostEventContext,
+        toContext: SoftCostEventContext,
+    ): VoiceRole {
+        val target = toContext.roleOf(link.toNoteIndex)
+        return if (target != VoiceRole.UNKNOWN) target else fromContext.roleOf(link.fromNoteIndex)
+    }
+
+    private fun roleFactor(role: VoiceRole): Double = when (role) {
+        VoiceRole.MELODY -> rules.voiceLeading.melodyFactor
+        VoiceRole.BASS -> rules.voiceLeading.bassFactor
+        VoiceRole.INNER -> rules.voiceLeading.innerFactor
+        VoiceRole.UNKNOWN -> rules.voiceLeading.unknownFactor
+    }
+
+    // ── 聚合 ──────────────────────────────────────────────────────────────
+
+    private fun buildEvaluation(raw: SoftCostBreakdown): SoftCostEvaluation =
+        SoftCostEvaluation(raw = raw, weighted = raw.weighted(weights))
+
+    private fun aggregateRaw(steps: List<SoftCostSequenceStep>): SoftCostBreakdown {
+        var shift = 0.0
+        var stretch = 0.0
+        var openString = 0.0
+        var voiceLeading = 0.0
+        var commonPattern = 0.0
+        var retention = 0.0
+        val details = ArrayList<SoftCostDetail>()
+        for (step in steps) {
+            val raw = step.evaluation.raw
+            shift += raw.shift
+            stretch += raw.stretch
+            openString += raw.openString
+            voiceLeading += raw.voiceLeading
+            commonPattern += raw.commonPattern
+            retention += raw.retention
+            details += raw.details
+        }
+        return SoftCostBreakdown(
+            shift = shift,
+            stretch = stretch,
+            openString = openString,
+            voiceLeading = voiceLeading,
+            commonPattern = commonPattern,
+            retention = retention,
+            details = details,
+        )
+    }
+
+    private fun aggregateWeighted(steps: List<SoftCostSequenceStep>): FingeringCostBreakdown {
+        var move = 0.0
+        var stretch = 0.0
+        var hold = 0.0
+        var melody = 0.0
+        var righthand = 0.0
+        var barre = 0.0
+        var position = 0.0
+        val details = ArrayList<SoftCostDetail>()
+        for (step in steps) {
+            val weighted = step.evaluation.weighted
+            move += weighted.move
+            stretch += weighted.stretch
+            hold += weighted.hold
+            melody += weighted.melody
+            righthand += weighted.righthand
+            barre += weighted.barre
+            position += weighted.position
+            details += weighted.details
+        }
+        return FingeringCostBreakdown(
+            move = move,
+            stretch = stretch,
+            hold = hold,
+            melody = melody,
+            righthand = righthand,
+            barre = barre,
+            position = position,
+            details = details,
+        )
+    }
+
+    // ── 手指状态 ──────────────────────────────────────────────────────────
+
+    private data class FingerState(
+        val finger: LeftFinger,
+        val fret: Int,
+        val strings: List<Int>,
+    )
+
+    private fun fingerStates(shape: HandShape): List<FingerState> {
+        val stringsByFinger = LinkedHashMap<Int, MutableList<Int>>()
+        val fretByFinger = HashMap<Int, Int>()
+        for (stop in shape.stops) {
+            val finger = stop.finger ?: continue
+            stringsByFinger.getOrPut(finger.number) { mutableListOf() }.add(stop.stringNumber)
+            fretByFinger[finger.number] = stop.fret
+        }
+        return stringsByFinger.keys.sorted().map { number ->
+            FingerState(
+                finger = LeftFinger.ofNumber(number),
+                fret = fretByFinger.getValue(number),
+                strings = stringsByFinger.getValue(number).sorted(),
+            )
+        }
+    }
+
+    private fun minStringDistance(a: List<Int>, b: List<Int>): Int {
+        var min = FretboardTable.STRING_COUNT
+        for (x in a) {
+            for (y in b) {
+                val distance = abs(x - y)
+                if (distance < min) min = distance
+            }
+        }
+        return min
+    }
+
+    // ── 明细排序与展示 ────────────────────────────────────────────────────
+
+    private fun sortDetails(details: List<SoftCostDetail>): List<SoftCostDetail> =
+        details.sortedWith(DETAIL_ORDER)
+
+    private fun roleName(role: VoiceRole): String = when (role) {
+        VoiceRole.MELODY -> "旋律"
+        VoiceRole.BASS -> "低音"
+        VoiceRole.INNER -> "内声部"
+        VoiceRole.UNKNOWN -> "角色未知"
+    }
+
+    companion object {
+        /**
+         * 软代价算法版本，供契约 `algo_version` 与 `rules_version` 一起记录/复现。
+         *
+         * 只要任一项公式形状变化（不是权重数值变化）就必须升版；权重变化由规则文件
+         * 的 `version` 表达，不混进算法版本。
+         */
+        const val ALGO_VERSION: String = "fingering-soft-cost/1.0.0"
+
+        /**
+         * 明细的稳定排序：六项枚举顺序 → 细分名 → 音下标 → 把位。
+         *
+         * 用稳定排序；同一 key 的多条明细保持构造顺序。浮点求和顺序由这个顺序固定。
+         */
+        private val DETAIL_ORDER: Comparator<SoftCostDetail> = compareBy(
+            { it.item.ordinal },
+            { it.subKind },
+            { it.fromNoteIndex ?: -1 },
+            { it.toNoteIndex ?: -1 },
+            { it.fromPosition ?: -1 },
+            { it.toPosition ?: -1 },
+        )
+    }
+}
