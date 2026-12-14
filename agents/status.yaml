@@ -32,7 +32,7 @@ cards:
     state: doing
     at: "2026-12-14"
     commit: d3e5008
-    note: 按作者新版《开发手册 v1.2》重新定义为「五线谱识别准确率初测」，要求 20 页自建样本（清晰印刷谱与老教材扫描件各半）的音符级准确率初值；旧定义下做的 oemer 模型验证成果保留（ADR-011，docs/handoff/oemer-spike.md §9：oemer 真实出版页 109.89 s 但结构性错误，本仓两份合成页在 parse_clefs_keys 崩溃；CoreML EP 只接住 86/1577 与 94/1619 节点）。目前缺 20 页真值语料与准确率统计，故保持 doing。已具备：oemer 两个 ONNX 模型与 4 个 SVM 权重、本机研究页（lagrima-p1、sor-op60-real、tabi 等）与合成样例页、Kotlin 真实模型整页管线（见 T-0507 与 docs/handoff/omr-onnx.md）。验收缺口：20 页样本、音符级与小节级准确率、单页修正耗时。
+    note: 按作者新版《开发手册 v1.2》重新定义为「五线谱识别准确率初测」，要求 20 页自建样本（清晰印刷谱与老教材扫描件各半）的音符级准确率初值；旧定义下做的 oemer 模型验证成果保留（ADR-011，docs/handoff/oemer-spike.md §9：oemer 真实出版页 109.89 s 但结构性错误，本仓两份合成页在 parse_clefs_keys 崩溃；CoreML EP 只接住 86/1577 与 94/1619 节点）。目前缺 20 页真值语料与准确率统计，故保持 doing。已具备：oemer 两个 ONNX 模型与 4 个 SVM 权重、本机研究页（lagrima-p1、sor-op60-real、tabi 等）与合成样例页、Kotlin 真实模型整页管线（见 T-0507 与 docs/handoff/omr-onnx.md）。验收缺口：20 页样本、音符级与小节级准确率、单页修正耗时。2026-12-14 第 1 批：新增纯 JVM 语料/评测模块 tools/omr-corpus（truth 导出 MusicXML 印出音符 TSV；recognize 用真实 unet/seg+4 个 GSVM 跑单页并输出 TSV；prepare_corpus.py 裁剪并生成 10 页清晰 + 10 页合成退化 oldbook 样式；compare.py 算音符/小节/时值准确率；2 个真值单测）；20 份源谱各 1 页（5 黄金集 + 10 路线练习 + 4 样例 + 1 转谱示例），模型/权重仍仅研究不进仓。清晰集前 5 页初值：真值 371 音、OMR 308 音、命中 126，P=0.409 R=0.340 F1=0.371，小节级 2/80=0.025，命中时值 0/126，谱号 5 页均 TREBLE_8VB；单页约 2 分钟（20 页全量串行跑批进行中，oldbook 是合成退化不是真实扫描件）。见 docs/handoff/omr-corpus.md。
 
   T-0005:
     state: done

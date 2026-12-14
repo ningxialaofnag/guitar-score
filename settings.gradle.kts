@@ -65,6 +65,11 @@ include(":tools:score-lint")
 // 不是业务模块；core/ 必须零平台依赖，所以 onnxruntime 依赖只在这里出现）。
 include(":tools:omr-onnx")
 
+// T-0008：20 页准确率语料的真值导出与真实模型评测（纯 JVM 验证模块，不是业务模块）。
+// 真值从 MusicXML 导出 TSV、识别结果由真实 ONNX 管线导出 TSV，对比脚本在
+// tools/omr-corpus/compare.py；core/ 的依赖方向表不变。
+include(":tools:omr-corpus")
+
 // T-0303：iPad 应用外壳（A4）。与 :ui:preview、:tools:score-lint 同性质——**装配层**：
 // 把 MusicXML → Timeline → 求解指法 → 排版 → 看谱 全链路串起来，并产出 iOS framework。
 // :ui 的依赖表不变（它仍然看不见 semantic/musicxml）；jvm 目标只用于跑外壳的单元测试。

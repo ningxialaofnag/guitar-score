@@ -1,0 +1,229 @@
+package com.guitarscore.tools.omrcorpus
+
+import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.musicxml.MusicXmlScoreParser
+import com.guitarscore.core.omr.GrayImage
+import com.guitarscore.core.omr.OmrInference
+import com.guitarscore.core.omr.OmrModelSpec
+import com.guitarscore.core.omr.OmrPageRecognizer
+import com.guitarscore.core.omr.OmrRestDetector
+import com.guitarscore.core.omr.OmrSvmModel
+import com.guitarscore.core.omr.OmrSymbolClassifier
+import com.guitarscore.tools.omronnx.OnnxRuntimeOmrSession
+import java.awt.image.BufferedImage
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import javax.imageio.ImageIO
+import kotlin.system.exitProcess
+
+/**
+ * T-0008 20 页准确率语料工具入口（纯 JVM 验证模块，不是业务模块）。
+ *
+ * 两个子命令：
+ * - `truth --score <musicxml> --out <tsv>`：导出印出音符的 TSV 真值；
+ * - `recognize --page <png> --models <dir> --gsvm <dir> --out <tsv>`：真实 ONNX 整页识别成 TSV。
+ *
+ * 对比与聚合在 tools/omr-corpus/compare.py。
+ */
+fun main(args: Array<String>) {
+    if (args.isEmpty()) usage()
+    val code = try {
+        when (args[0]) {
+            "truth" -> truth(args.drop(1))
+            "recognize" -> recognize(args.drop(1))
+            "-h", "--help" -> { usage(); 0 }
+            else -> { System.err.println("未知子命令：${args[0]}"); usage(); 2 }
+        }
+    } catch (e: Exception) {
+        System.err.println("内部错误：${e::class.simpleName}: ${e.message}")
+        e.printStackTrace()
+        2
+    }
+    exitProcess(code)
+}
+
+private fun usage(): Nothing {
+    System.err.println(
+        """
+        用法：
+          omr-corpus truth --score <musicxml> --out <tsv>
+          omr-corpus recognize --page <png> --models <dir> --gsvm <dir> --out <tsv>
+                              [--id <page_id>] [--threads <intra-op threads，默认 0=ORT 默认>]
+
+        退出码：0 成功；2 用法/输入/内部错误。
+        """.trimIndent(),
+    )
+    exitProcess(2)
+}
+
+private fun option(args: List<String>, name: String): String? {
+    val i = args.indexOf("--$name")
+    return if (i >= 0) args.getOrNull(i + 1) else null
+}
+
+/**
+ * 真值口径：MusicXML 的**印出**事件（不按反复展开），按 (measure_index, onset_tick,
+ * voice_index, note_id) 排序；休止符跳过；发声音高用契约的 `pitch_midi`。
+ * TSV 列：measure_index, order, onset_tick, duration_tick, quarter_beats, pitch_midi, pitch_name, note_id
+ */
+private fun truth(args: List<String>): Int {
+    val scoreFile = option(args, "score")?.let { File(it) } ?: usage()
+    val outFile = option(args, "out")?.let { File(it) } ?: usage()
+    val text = truthTsv(scoreFile)
+    outFile.parentFile?.mkdirs()
+    outFile.writeText(text)
+    val total = text.lines().count { it.isNotEmpty() && !it.startsWith("#") } - 1
+    val measures = text.lines().firstOrNull { it.startsWith("# score_id=") }
+        ?.substringAfter("measures=")?.toIntOrNull() ?: 0
+    println("truth: ${scoreFile.name} → ${outFile.path}（印出音符 $total 个，小节 $measures 个）")
+    return 0
+}
+
+/** 真值导出本体（可被测试直接调用，不写文件也不过 exitProcess）。 */
+internal fun truthTsv(scoreFile: File): String {
+    val score = MusicXmlScoreParser().parse(scoreFile.readBytes(), ScoreFormat.MUSICXML)
+    val sb = StringBuilder()
+    sb.append("# source=${scoreFile.name}\n")
+    sb.append("# score_id=${score.score_id} ticks_per_quarter=${score.ticks_per_quarter} measures=${score.measures.size}\n")
+    sb.append("measure_index\torder\tonset_tick\tduration_tick\tquarter_beats\tpitch_midi\tpitch_name\tnote_id\n")
+    var order = 0
+    var total = 0
+    for (measure in score.measures.sortedBy { it.measure_index }) {
+        val events = measure.voices
+            .flatMap { v -> v.events.map { e -> v to e } }
+            .filter { !it.second.is_rest }
+            .sortedWith(compareBy({ it.second.onset_tick }, { it.second.voice_index }, { it.second.note_id }))
+        for ((_, e) in events) {
+            total++
+            val midi = e.pitch_midi ?: continue
+            val quarter = e.duration_tick.toDouble() / score.ticks_per_quarter
+            sb.append(
+                listOf(
+                    measure.measure_index,
+                    order++,
+                    e.onset_tick,
+                    e.duration_tick,
+                    "%.4f".format(java.util.Locale.US, quarter),
+                    midi,
+                    e.pitch_name ?: "?",
+                    e.note_id,
+                ).joinToString("\t"),
+            ).append("\n")
+        }
+    }
+    return sb.toString()
+}
+
+private fun loadGray(file: Path): GrayImage {
+    val image: BufferedImage = Files.newInputStream(file).use { ImageIO.read(it) }
+        ?: error("无法解码图片：$file")
+    val pixels = ByteArray(image.width * image.height)
+    for (y in 0 until image.height) {
+        for (x in 0 until image.width) {
+            val rgb = image.getRGB(x, y)
+            val r = (rgb shr 16) and 0xFF
+            val g = (rgb shr 8) and 0xFF
+            val b = rgb and 0xFF
+            pixels[y * image.width + x] = ((r * 299 + g * 587 + b * 114) / 1000).toByte()
+        }
+    }
+    return GrayImage(image.width, image.height, pixels)
+}
+
+private fun loadSvm(dir: Path, name: String): OmrSvmModel =
+    OmrSvmModel.decode(Files.readAllBytes(dir.resolve("$name.gsvm")))
+
+/**
+ * 单页真实模型整页识别，输出：
+ * - `PAGE` 行：page, width, height, elapsed_ms, notationSystems, tabSystems, notes, barlines,
+ *   symbols, rests, skewApplied, skewAngle, warnings, clefReading, rhythmCounts, symbolCounts, restCounts
+ * - `NOTE` 行：page, index, measureIndex, soundingMidi, step, octave, alter, rhythmValue, systemIndex
+ *
+ * 谱号读数来自 `symbolReading.readings`：`s{system}:{clef}/{keyFifths}`，用空格分隔。
+ */
+private fun recognize(args: List<String>): Int {
+    val pageFile = option(args, "page")?.let { File(it) } ?: usage()
+    val models = option(args, "models")?.let { Paths.get(it) } ?: usage()
+    val gsvm = option(args, "gsvm")?.let { Paths.get(it) } ?: usage()
+    val outFile = option(args, "out")?.let { File(it) } ?: usage()
+    val pageId = option(args, "id") ?: pageFile.nameWithoutExtension
+    val threads = option(args, "threads")?.toIntOrNull() ?: 0
+
+    val symbolClassifier = OmrSymbolClassifier(
+        clefModel = loadSvm(gsvm, "clef"),
+        sfnModel = loadSvm(gsvm, "sfn"),
+    )
+    val restDetector = OmrRestDetector(
+        restsModel = loadSvm(gsvm, "rests"),
+        restsAbove8Model = loadSvm(gsvm, "rests_above8"),
+    )
+    val unet = OnnxRuntimeOmrSession.open(models.resolve("unet_big/model.onnx"), OmrModelSpec.UNET_BIG, threads)
+    val seg = OnnxRuntimeOmrSession.open(models.resolve("seg_net/model.onnx"), OmrModelSpec.SEG_NET, threads)
+    try {
+        val recognizer = OmrPageRecognizer(
+            unetInference = OmrInference(unet),
+            segInference = OmrInference(seg),
+            symbolClassifier = symbolClassifier,
+            restDetector = restDetector,
+        )
+        val image = loadGray(pageFile.toPath())
+        val startedNs = System.nanoTime()
+        val reading = recognizer.recognize(image)
+        val elapsedMs = (System.nanoTime() - startedNs) / 1_000_000
+        val clefReading = reading.symbolReading?.readings?.toSortedMap()?.entries
+            ?.joinToString(" ") { (idx, r) -> "s$idx:${r.clef}/${r.keyFifths}" } ?: ""
+        val sb = StringBuilder()
+        sb.append(
+            listOf(
+                "PAGE",
+                pageId,
+                image.width,
+                image.height,
+                elapsedMs,
+                reading.layout.notationSystems().size,
+                reading.sourceLayout.tabSystems().size,
+                reading.notes.size,
+                reading.barlines.size,
+                reading.symbols.size,
+                reading.rests.size,
+                reading.deskewApplied,
+                "%.3f".format(java.util.Locale.US, reading.skewAngleDegrees),
+                reading.warnings.joinToString("|") { it.replace('\t', ' ') },
+                clefReading,
+                reading.rhythms.groupingBy { it.value.name }.eachCount().toSortedMap().toString(),
+                reading.symbols.groupingBy { it.type.name }.eachCount().toSortedMap().toString(),
+                reading.rests.groupingBy { it.type.name }.eachCount().toSortedMap().toString(),
+            ).joinToString("\t"),
+        ).append("\n")
+        sb.append("NOTE\tpage\tindex\tmeasureIndex\tsoundingMidi\tstep\toctave\talter\trhythmValue\tsystemIndex\n")
+        reading.notes.forEachIndexed { i, n ->
+            val p = n.pitch
+            sb.append(
+                listOf(
+                    "NOTE",
+                    pageId,
+                    i,
+                    n.measureIndex ?: -1,
+                    n.soundingMidi ?: -1,
+                    p?.step?.name ?: "?",
+                    p?.octave ?: -1,
+                    p?.alter ?: 0,
+                    reading.rhythms.getOrNull(i)?.value?.name ?: "?",
+                    n.systemIndex ?: -1,
+                ).joinToString("\t"),
+            ).append("\n")
+        }
+        outFile.parentFile?.mkdirs()
+        outFile.writeText(sb.toString())
+        println(
+            "recognize: $pageId ${image.width}x${image.height} ${elapsedMs} ms " +
+                "systems=${reading.layout.notationSystems().size} notes=${reading.notes.size} → ${outFile.path}",
+        )
+    } finally {
+        unet.close()
+        seg.close()
+    }
+    return 0
+}
