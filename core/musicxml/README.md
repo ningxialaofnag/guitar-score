@@ -19,6 +19,7 @@ val xml: String = MusicXmlWriter.write(score)                        // 非契�
 | [`MusicXmlParser.kt`](src/commonMain/kotlin/com/guitarscore/core/musicxml/MusicXmlParser.kt) | 契约 `ScoreParser` 实现：元素 → `Score`，其余 → `unparsed_nodes` |
 | [`MusicXmlExporter.kt`](src/commonMain/kotlin/com/guitarscore/core/musicxml/MusicXmlExporter.kt) | `Score` → MusicXML，按 `parent_path` 把未解析片段放回父元素 |
 | [`PitchCodec.kt`](src/commonMain/kotlin/com/guitarscore/core/musicxml/PitchCodec.kt) | 书写拼写 ↔ MIDI、临时记号、XML 转义 |
+| [`AccidentalInference.kt`](src/commonMain/kotlin/com/guitarscore/core/musicxml/AccidentalInference.kt) | 补出记谱者省略的 `<accidental>`：调号/临时记号/延音线同口径换算（见 §4） |
 | [`Sha256.kt`](src/commonMain/kotlin/com/guitarscore/core/musicxml/Sha256.kt) | 纯 Kotlin SHA-256，只用于 `score_id` 的内容哈希 |
 
 ## 2. 字段映射（第一版）
@@ -40,6 +41,7 @@ val xml: String = MusicXmlWriter.write(score)                        // 非契�
 | `attributes/staff-details/staff-tuning` | `Score.tuning` | 与标准定弦一致时归一为 `standard` |
 | `note/pitch(step,alter,octave)` | `Event.step/alter/octave`（书写）+ `pitch_midi/pitch_name`（发声） | 发声 = 书写 + 12 × 谱号八度位移 |
 | `note/rest`、`unpitched` | `Event.is_rest` | `unpitched` 按休止处理并保留原文 |
+| `note/accidental` | `Event.accidental_display` | 可选元素；源文件没写时按 §4 的规则**补出**，写了则原样保留 |
 | `note/chord` | `Event.chord_id` | 同组共享；单音为 null |
 | `note/grace` | `is_grace`、`grace_steal_time` | `steal-time-previous` |
 | `note/duration`、`type/dot/time-modification` | `Event.duration_tick` | 缺 `duration` 时按 type/dot/连音推算；与 duration 矛盾时以 duration 为准并保留原文 |
@@ -76,7 +78,46 @@ val xml: String = MusicXmlWriter.write(score)                        // 非契�
 - 导出时按 `parent_path` 放回父元素；路径对不上的片段（例如被跳过的音符）兜底写在
   `</score-partwise>` 之前，**宁可不完美也不丢**。
 
-## 4. 往返白名单（显式、只有一项）
+## 4. 补出记谱者省略的 `<accidental>`（lead 裁决）
+
+MusicXML 的 `<accidental>` 是**可选**元素：`<pitch><alter>` 已经给出绝对音高，记号只是
+排版信息。不少生成器只写 `alter`、不写 `<accidental>`——那是**记谱者的省略**，不是错误。
+但 `core/semantic` 的 `validate` 要求「`alter` ≠ 当前作用域值时必须显式写记号」
+（否则无法区分“忘了写”和“确实要奏这个音”），这类文件会被报一排 `ACCIDENTAL_REQUIRED`。
+
+裁决：**导入层按「调号 + alter」补出 `accidental_display`，`validate` 保持严格判定不变。**
+实现在 [`AccidentalInference.kt`](src/commonMain/kotlin/com/guitarscore/core/musicxml/AccidentalInference.kt)，
+在 `buildParts` 之后、`assembleMeasures` 之前跑一遍（此时延音链已解析，事件还没 build）。
+
+**判定**（逐条固定，`AccidentalInferenceTest` 全部覆盖）：
+
+| 源文件 | `alter` vs 作用域值 | 结果 |
+|---|---|---|
+| 没写 `<accidental>` | 不同 | **补**对应记号（♯/♭/𝄪/𝄫/♮） |
+| 没写 `<accidental>` | 相同 | **不补**（本来就不需要） |
+| 写了 `<accidental>` | 相同 | **原样保留**（提醒性/courtesy 记号） |
+| 写了 `<accidental>` | 不同 | **原样保留**（源数据自相矛盾，交给 `validate` 报，导入层不改写源数据） |
+
+**作用域口径**与 `core/semantic` 的 `AccidentalResolver` 完全一致：调号定基线（R1）、
+同小节同音名同八度继承（R2/R3）、过小节线清空、临时记号是绝对 alter（R4）、跨小节
+延音线在链首所在小节种入（R5）、多声部共享状态（契约 §5 的状态键没有声部维度）、
+装饰音参与状态机、休止符不参与。解析顺序 `onset → 装饰音优先 → 声部 → note_id`。
+注意两份实现有各自一份（依赖方向不允许 musicxml → semantic），**改一处的 R1–R5
+必须同时改另一处**。
+
+**补出来的记号与写出来的记号在 `Score` 里无法区分**：`Event` 没有“记号来源”字段，
+这一版也不允许为导入加契约字段。约定是「补出来的与写出来的一样处理」：
+
+- 导出器把它当普通记号写回 `<accidental>`，所以往返仍然字段相等、导出的 XML 再导出幂等；
+- 因此它**不进** `unparsed_nodes`——那不是“未解析节点”，而是导入层补全的记谱信息，
+  放进去会在往返时因“第二次解析时记号已存在”而消失，破坏 `unparsed_nodes` 的字段相等；
+- 需要回溯来源时只能看本节的说明，没有逐音符的标记。
+
+一个已知的副作用：源文件里**保留**的提醒性记号仍会触发 `core/semantic` 的
+`ACCIDENTAL_REDUNDANT`（**WARN**，不是 ERROR），这是 A2 那边既有的“提醒性记号合法但
+值得提示”的判定，不是导入层的问题。
+
+## 5. 往返白名单（显式、只有一项）
 
 | 字段 | 允许的差异 | 原因 |
 |---|---|---|
@@ -85,7 +126,7 @@ val xml: String = MusicXmlWriter.write(score)                        // 非契�
 其他任何差异都算失败。分页、`print`、`bar-style`、属性级排版（`default-x` 等）
 不进模型，因此不出现在 `Score` 差异里；其中**元素**形态都进 `unparsed_nodes`。
 
-## 5. 已知限制（故意没做或做不到）
+## 6. 已知限制（故意没做或做不到）
 
 1. **谱号位置**：`Score` 没有 clef 集合（契约缺口）。小节开头的 `<clef>` 的
    `clef-octave-change` 参与音高换算；**小节中途换谱号**只保留原文，不改变该小节
@@ -103,28 +144,35 @@ val xml: String = MusicXmlWriter.write(score)                        // 非契�
     （契约 `ParseErrorCode` 没有独立的 UNSUPPORTED 码）。
 12. `unparsed_nodes` 只恢复「父元素 + 同父顺序」，不恢复片段在已知兄弟之间的绝对位置
     （模型没有位置字段；H2 的断言是父路径 + 同父顺序 + 数量）。
+13. 补出来的 `<accidental>` 与源文件写的记号在 `Score` 里**无法区分**：`Event` 没有
+    “记号来源”字段（契约不允许为导入加字段），详见 §4。
 
-## 6. 性能基线
+## 7. 性能基线
 
 `MusicXmlPerformanceTest`（jvmTest，`./gradlew :core:musicxml:jvmTest --tests '*MusicXmlPerformanceTest*' -i`）：
 
 | 场景 | 规模 | 结果（本机，2026-12-14） |
 |---|---|---|
-| 解析 | 200 小节 / 2 声部 / 1600 事件 / 330 KB | min 6 ms，**median 6 ms**，max 6 ms |
+| 解析 | 200 小节 / 2 声部 / 1600 事件 / 330 KB | min 7 ms，**median 7 ms**，max 7 ms |
 | 导出 | 同上 → 340 KB XML | 18 ms |
-| 导出后再解析 | 同上 | 15 ms |
+| 导出后再解析 | 同上 | 17 ms |
+
+（补 `/accidental` 的那一遍在 1600 事件上约 +1 ms，已含在上表内。）
 
 契约目标「单首 MusicXML < 300 ms」有约 50 倍余量。测试阈值故意放宽到 3000 ms，
 避免慢机器抖动变红；真正的回归看打印出来的数字。
 
-## 7. 测试与样本
+## 8. 测试与样本
 
-- `src/commonTest/`：35 个行为用例（错误码、H2、延音/连音分离、三声部、反复一二房、
-  跳转、连音时值、和弦、装饰音、多声部、往返白名单…）。
-- `src/jvmTest/`：3 个真实 `.musicxml` 样本的往返 + 性能基线，共 41 个用例。
+- `src/commonTest/`：49 个行为用例（错误码、H2、延音/连音分离、三声部、反复一二房、
+  跳转、连音时值、和弦、装饰音、多声部、补 `/accidental` 的判定与作用域、往返白名单…）。
+- `src/jvmTest/`：4 个真实 `.musicxml` 样本的往返 + 补记号的样本用例 + 性能基线，
+  共 9 个用例；JVM 全量 58 个用例（2026-12-14）。
 - 样本在 [`src/commonTest/resources/samples/`](src/commonTest/resources/samples)，
   **全部是本项目原创手写**（无第三方版权内容），随仓库以 Apache-2.0 发布，
   文件头写明来源与覆盖点：
   - `simple_monophonic.musicxml`：单声部 + 8vb 谱号 + 跨小节延音 + hammer-on + 附点；
   - `three_voices.musicxml`：三声部 backup + 和弦 + 三连音 + forward + 符尾 + 装饰音；
-  - `repeats_voltas_ds_al_coda.musicxml`：反复 + 一二房 + Segno/To Coda/D.S. al Coda。
+  - `repeats_voltas_ds_al_coda.musicxml`：反复 + 一二房 + Segno/To Coda/D.S. al Coda；
+  - `omitted_accidentals.musicxml`：**省略 `<accidental>`** 的谱面（补升号/还原号/双升号，
+    调号基线、同小节继承、跨小节延音线、提醒性记号全在一个文件里）。

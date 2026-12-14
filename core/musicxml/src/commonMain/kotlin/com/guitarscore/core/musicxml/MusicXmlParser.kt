@@ -165,6 +165,7 @@ private class MusicXmlImporter(
         if (parsedMeasures == 0) {
             throw ParseException(ParseErrorCode.NO_SCORE, "MusicXML 里没有任何小节")
         }
+        inferOmittedAccidentals()
 
         // 先给 builder 回填 slur_ids，再 build 成不可变 Event；顺序反过来引用会丢。
         val slurs = assembleSlurs()
@@ -209,6 +210,106 @@ private class MusicXmlImporter(
             revision_history = emptyList(),
             unparsed_nodes = buildUnparsedNodes(),
         )
+    }
+
+    // ── 补出记谱者省略的 <accidental> ───────────────────────────────────────
+
+    /**
+     * MusicXML 的 `<accidental>` 是可选元素；`<pitch><alter>` 才是绝对音高。
+     * 源文件没写记号、但书写 alter 与该音在当前作用域下的期望值不一致时，
+     * 按书写 alter 补出 `accidental_display`（口径与 `core/semantic` 的
+     * `AccidentalResolver` 一致，见 [AccidentalInference] 的说明）。
+     *
+     * 必须跑在 [buildParts] 之后、`assembleMeasures` 之前：那时所有事件（含延音链）
+     * 都已解析，但还没有 build 成不可变 [com.guitarscore.contract.Event]。
+     *
+     * 只补**缺**的记号：源文件写了的一律保留（含提醒性记号、以及与 alter 矛盾的源数据，
+     * 后者交给 `validate` 报，导入层不改写源数据）。
+     */
+    private fun inferOmittedAccidentals() {
+        if (measureAccs.isEmpty()) return
+        val keys = keyByMeasure.values.sortedWith(compareBy({ it.measure_index }))
+        // 书写顺序与 AccidentalResolver.orderedEventsOf 相同：
+        // 小节升序，小节内 (onset, 装饰音优先, 声部, note_id)。
+        val writtenOrder = measureAccs.flatMap { orderedBuildersOf(it) }
+        // R5：每条延音链的链首（书写顺序第一个）。
+        val tieChainFirst = LinkedHashMap<String, EventBuilder>()
+        for (builder in writtenOrder) {
+            val group = builder.tie?.tie_group_id ?: continue
+            tieChainFirst.getOrPut(group) { builder }
+        }
+
+        // note_id → 解析后的最终 alter，供下一小节的延音链播种。
+        val resolvedAlter = HashMap<String, Int>()
+
+        for (acc in measureAccs) {
+            val measureIndex = acc.index
+            val fifths = AccidentalInference.fifthsAt(keys, measureIndex)
+            val state = HashMap<AccidentalScopeKey, Int>()
+            val ordered = orderedBuildersOf(acc)
+
+            // R5：跨小节延音线在终点所在小节开头把链首的 alter 种进状态。
+            for (builder in ordered) {
+                val tie = builder.tie ?: continue
+                if (!tie.is_tie_stop) continue
+                val stepIndex = builder.stepIndex ?: continue
+                val octave = builder.octave ?: continue
+                val first = tieChainFirst[tie.tie_group_id] ?: continue
+                if (first.measureIndex >= measureIndex) continue
+                val carried = resolvedAlter[first.noteId] ?: continue
+                val key = AccidentalScopeKey(stepIndex, octave)
+                if (state.containsKey(key)) continue
+                state[key] = carried
+            }
+
+            for (builder in ordered) {
+                // 休止符没有音高，不参与作用域（与 AccidentalResolver 一致）。
+                if (builder.isRest) continue
+                val stepIndex = builder.stepIndex ?: continue
+                val octave = builder.octave ?: continue
+                val key = AccidentalScopeKey(stepIndex, octave)
+                val previous = state[key]
+                val expected = previous ?: AccidentalInference.keyAlterOf(stepIndex, fifths)
+                val writtenSymbol = builder.accidentalDisplay
+                    ?.let { AccidentalInference.absoluteAlterOf(it) }
+
+                if (writtenSymbol != null) {
+                    // 源文件写了记号：保留原样，并让它覆盖本小节的状态（R4）。
+                    state[key] = writtenSymbol
+                    resolvedAlter[builder.noteId] = writtenSymbol
+                    continue
+                }
+                if (builder.alter != expected) {
+                    // 记谱者的省略：补出显式记号，并让它像写出来的一样参与后续继承。
+                    val inferred = AccidentalInference.displayOfAlter(builder.alter)
+                    if (inferred != null) {
+                        builder.accidentalDisplay = inferred
+                        state[key] = builder.alter
+                        resolvedAlter[builder.noteId] = builder.alter
+                        continue
+                    }
+                }
+                // alter 与作用域值一致：不需要记号，也不改状态。
+                resolvedAlter[builder.noteId] = expected
+            }
+        }
+    }
+
+    /** 小节内事件的解析顺序：`onset → 装饰音优先 → 声部 → note_id`（与语义层同口径）。 */
+    private fun orderedBuildersOf(acc: MeasureAccumulator): List<EventBuilder> {
+        val indexed = ArrayList<IndexedBuilder>()
+        acc.voices.forEachIndexed { voiceIndex, voice ->
+            for (builder in voice.events) indexed += IndexedBuilder(voiceIndex, builder)
+        }
+        indexed.sortWith(
+            compareBy<IndexedBuilder>(
+                { it.builder.onsetTick },
+                { if (it.builder.isGrace) 0 else 1 },
+                { it.voiceIndex },
+                { it.builder.noteId },
+            ),
+        )
+        return indexed.map { it.builder }
     }
 
     // ── 输入校验 / XML ──────────────────────────────────────────────────────
@@ -1958,6 +2059,12 @@ private class PendingDynamics(
 )
 
 private class BeamState(val groupId: String)
+
+/** 补记号的 pass 需要建造时的声部序号，而 `voice_index` 要到 assemble 阶段才分配。 */
+private class IndexedBuilder(val voiceIndex: Int, val builder: EventBuilder)
+
+/** 变音作用域的状态键：契约 §5 的 `(音名, 八度)`，没有声部/谱表维度（多声部共享）。 */
+private data class AccidentalScopeKey(val stepIndex: Int, val octave: Int)
 
 private class RepeatCandidate(
     val from: Int?,

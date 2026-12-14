@@ -23,6 +23,7 @@ import kotlin.test.assertTrue
 internal const val SAMPLE_SIMPLE: String = "simple_monophonic.musicxml"
 internal const val SAMPLE_THREE_VOICES: String = "three_voices.musicxml"
 internal const val SAMPLE_REPEATS: String = "repeats_voltas_ds_al_coda.musicxml"
+internal const val SAMPLE_OMITTED_ACCIDENTALS: String = "omitted_accidentals.musicxml"
 
 /** 解析一份 UTF-8 文本（测试常用入口）。 */
 internal fun parseMusicXml(xml: String): Score =
