@@ -269,7 +269,12 @@ class OmrInference(
     private val session: OmrInferenceSession,
     preprocessor: OmrPreprocessor? = null,
 ) {
-    private val preprocessor: OmrPreprocessor = preprocessor ?: OmrPreprocessor(session.spec)
+    /**
+     * 本推理封装使用的预处理器。公开它以便上层（例如 [OmrPageRecognizer]）用
+     * [OmrPreprocessor.preparePage] 得到与类别图**同一坐标系**的页面做版面切分，
+     * 而不必再硬编码一次缩放参数。
+     */
+    val preprocessor: OmrPreprocessor = preprocessor ?: OmrPreprocessor(session.spec)
 
     init {
         require(this.preprocessor.spec == session.spec) {

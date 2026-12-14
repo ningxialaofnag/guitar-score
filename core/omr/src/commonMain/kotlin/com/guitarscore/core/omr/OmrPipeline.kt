@@ -1,0 +1,159 @@
+package com.guitarscore.core.omr
+
+/**
+ * 一页五线谱的整条识别结果（T-0507 整页管线）。
+ *
+ * - [sourceLayout]：**原图坐标**的版面切分，含五线谱、TAB 与 UNKNOWN 系统，用来告诉调用方
+ *   哪些内容被跳过（TAB 走 T-0507B 独立管线）。
+ * - [layout]：模型页面坐标（与两个类别图同一坐标系）的版面切分，只含实际送进五线谱管线的系统。
+ * - [unetShapes]/[segShapes]：unet_big（谱线/符号）与 seg_net（符干-休止符-小节线/符头/
+ *   谱号-调号-临时记号）的连通域候选。
+ * - [barlines]/[measures]：小节线检测与小节映射。
+ * - [notes]：带小节号、书写音高与发声音高的音符（已含谱号、调号、临时记号作用域）。
+ * - [rhythms]：与 [notes] 同顺序、同数量的符头空心/实心、符干与基础时值。
+ * - [rests]：休止符（需要构造时注入 [OmrRestDetector]；未注入为空）。
+ * - [symbols]/[symbolReading]：谱号/调号/临时记号的形状分类与落位（需要注入
+ *   [OmrSymbolClassifier]；未注入为空 / null）。
+ * - [warnings]：版面与管线的降级说明（例如跳过了 TAB 系统）。
+ */
+data class OmrPageReading(
+    val sourceLayout: PageLayout,
+    val layout: PageLayout,
+    val unetShapes: UnetShapes,
+    val segShapes: SegShapes,
+    val barlines: List<OmrBarline>,
+    val measures: OmrMeasureMap,
+    val notes: List<OmrNotatedNote>,
+    val rhythms: List<OmrNoteRhythm>,
+    val rests: List<OmrRest>,
+    val symbols: List<OmrClassifiedSymbol>,
+    val symbolReading: OmrNotationSymbolReading?,
+    val warnings: List<String>,
+)
+
+/**
+ * 整页识别编排（T-0507）：把此前各批部件串成「一页灰度图 → [OmrPageReading]」。
+ *
+ * 流程：
+ * 1. 原图版面切分（[detectPageLayout]）；把非五线谱系统（TAB/UNKNOWN）的带涂白
+ *    （[notationOnlyPage]），保证 oemer 模型只吃五线谱，TAB 不被当成低音谱表；
+ * 2. 两个注入的 [OmrInference] 分别跑 unet_big 与 seg_net（同一张涂白后页面）；两个类别图
+ *    必须同尺寸，否则显式报错而不是错位叠加；
+ * 3. 用 unet 的 [OmrPreprocessor.preparePage] 得到与类别图同坐标系的页面并再次切版
+ *    （[layout]）；这一次的版面坐标才与类别图/连通域一致；
+ * 4. 后处理（[postprocess]）：连通域提取 → 符头归属 → 可选符号分类与落位 → 读音
+ *    （小节线/小节/音高/临时记号作用域）→ 节奏 → 可选休止符。
+ *
+ * 未注入 [OmrSymbolClassifier]/[OmrRestDetector] 时对应结果为空，其余阶段照常执行；
+ * 这便于平台侧先接上模型、随后再分发 GSVM 权重。模型会话本身仍由平台适配器实现，
+ * `core` 不依赖 onnxruntime。
+ */
+class OmrPageRecognizer(
+    private val unetInference: OmrInference,
+    private val segInference: OmrInference,
+    private val symbolClassifier: OmrSymbolClassifier? = null,
+    private val restDetector: OmrRestDetector? = null,
+    private val symbolInterpreter: OmrSymbolInterpreter = OmrSymbolInterpreter(),
+    private val notationReader: OmrNotationReader = OmrNotationReader(),
+    private val rhythmExtractor: OmrRhythmExtractor = OmrRhythmExtractor(),
+    private val shapeExtractor: OmrShapeExtractor = OmrShapeExtractor(),
+    private val noteAssigner: OmrNoteAssigner = OmrNoteAssigner(),
+) {
+    init {
+        require(unetInference.preprocessor.spec.outputChannels > OmrUnetChannel.SYMBOL) {
+            "unet 推理输出的通道数须大于 ${OmrUnetChannel.SYMBOL}：${unetInference.preprocessor.spec.outputChannels}"
+        }
+        require(segInference.preprocessor.spec.outputChannels > OmrSegChannel.CLEF_KEY_ACCIDENTAL) {
+            "seg 推理输出的通道数须大于 ${OmrSegChannel.CLEF_KEY_ACCIDENTAL}：${segInference.preprocessor.spec.outputChannels}"
+        }
+    }
+
+    /** 对一页灰度图跑完整识别。取消/超时由两个 [OmrInference] 的 [OmrRunOptions] 协作检查。 */
+    fun recognize(image: GrayImage, options: OmrRunOptions? = null): OmrPageReading {
+        require(image.width > 0 && image.height > 0) { "空图不能识别：${image.width}x${image.height}" }
+        val sourceLayout = detectPageLayout(image)
+        val notationPage = notationOnlyPage(image, sourceLayout)
+
+        val unetMap = unetInference.infer(notationPage, options)
+        val segMap = segInference.infer(notationPage, options)
+        require(unetMap.width == segMap.width && unetMap.height == segMap.height) {
+            "unet 与 seg 的类别图尺寸不一致：${unetMap.width}x${unetMap.height} vs ${segMap.width}x${segMap.height}" +
+                "（两者的预处理缩放/补边参数必须一致）"
+        }
+
+        val modelPage = unetInference.preprocessor.preparePage(notationPage)
+        val layout = detectPageLayout(modelPage)
+        return postprocess(layout, sourceLayout, unetMap, segMap)
+    }
+
+    /**
+     * 后处理阶段：类别图与版面已经就绪时跳过推理直接得到识别结果。
+     *
+     * [layout] 必须与 [unetMap]/[segMap] 同坐标系（见 [recognize] 第 3 步）；
+     * 便于平台侧分步、流式或复用缓存结果。
+     */
+    fun postprocess(
+        layout: PageLayout,
+        sourceLayout: PageLayout,
+        unetMap: OmrClassMap,
+        segMap: OmrClassMap,
+    ): OmrPageReading {
+        require(unetMap.width == layout.pageWidth && unetMap.height == layout.pageHeight) {
+            "unet 类别图 ${unetMap.width}x${unetMap.height} 与版面 ${layout.pageWidth}x${layout.pageHeight} 不一致"
+        }
+        require(segMap.width == layout.pageWidth && segMap.height == layout.pageHeight) {
+            "seg 类别图 ${segMap.width}x${segMap.height} 与版面 ${layout.pageWidth}x${layout.pageHeight} 不一致"
+        }
+        require(unetMap.channels > OmrUnetChannel.SYMBOL) {
+            "unet 类别图通道数不足：${unetMap.channels}"
+        }
+        require(segMap.channels > OmrSegChannel.CLEF_KEY_ACCIDENTAL) {
+            "seg 类别图通道数不足：${segMap.channels}"
+        }
+
+        val unetShapes = shapeExtractor.extractUnet(unetMap)
+        val segShapes = shapeExtractor.extractSeg(segMap)
+        val noteheads = noteAssigner.assign(segShapes.noteheads, layout)
+
+        val symbols = symbolClassifier?.classify(segShapes, layout, segMap).orEmpty()
+        val symbolReading = if (symbolClassifier != null) {
+            symbolInterpreter.interpret(symbols, layout, noteheads)
+        } else {
+            null
+        }
+
+        val notation = notationReader.read(
+            layout = layout,
+            noteheads = noteheads,
+            seg = segShapes,
+            readings = symbolReading?.readings.orEmpty(),
+            accidentals = symbolReading?.accidentalsByNoteId.orEmpty(),
+        )
+        val rhythms = rhythmExtractor.extract(layout, noteheads, segShapes)
+        val rests = restDetector
+            ?.detect(segShapes, layout, noteheads, segMap, symbolClassMap = unetMap)
+            .orEmpty()
+
+        val warnings = ArrayList<String>()
+        warnings += sourceLayout.warnings
+        warnings += layout.warnings
+        val skippedTabs = sourceLayout.tabSystems()
+        if (skippedTabs.isNotEmpty()) {
+            warnings += "TAB 系统 ${skippedTabs.size} 个未进入五线谱识别（走 T-0507B 独立管线）"
+        }
+        return OmrPageReading(
+            sourceLayout = sourceLayout,
+            layout = layout,
+            unetShapes = unetShapes,
+            segShapes = segShapes,
+            barlines = notation.barlines,
+            measures = notation.measures,
+            notes = notation.notes,
+            rhythms = rhythms,
+            rests = rests,
+            symbols = symbols,
+            symbolReading = symbolReading,
+            warnings = warnings,
+        )
+    }
+}
