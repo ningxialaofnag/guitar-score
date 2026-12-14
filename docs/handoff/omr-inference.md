@@ -16,7 +16,7 @@
 | `OmrOutputMerger` | 同上 | 窗口概率逐像素累加、除以覆盖次数、argmax；`finish()` 一次性且就地平均 |
 | `OmrClassMap` | 同上 | 整页类别图：逐像素类别、平均后概率、类别直方图、窗口数 |
 | `OmrInference` | 同上 | 标准入口：`infer(GrayImage)` = 预处理 → 逐批 `session.run` → 合并 → 类别图 |
-| 测试 | `core/omr/src/commonTest/.../OmrInferenceTest.kt` | 11 个新用例，合计 43 个 jvm 测试（含 1 个真实页面切版 fixture，未给环境变量时跳过） |
+| 测试 | `core/omr/src/commonTest/.../OmrInferenceTest.kt` | 11 个新用例；截至本批合计 44 个 jvm 测试（含 1 个真实页面切版 fixture 与 1 个默认跳过的合并基准） |
 | 基准 | `core/omr/src/jvmTest/.../OmrInferenceJvmBenchTest.kt` | 真实页面尺寸的合并耗时基准，默认跳过（`OMR_BENCH=1` 开启） |
 
 没有新增第三方依赖，没有改 `contracts/`。`core/omr` 仍可在 jvm 与 iosArm64 上编译。
@@ -83,7 +83,7 @@ val confidence = map.probabilityAt(x, y, 1)    // 跨重叠窗口平均后的概
 
 ## 5. 测试与实测
 
-`JAVA_HOME=$(bash _ci/jdk-home.sh) ./gradlew :core:omr:jvmTest`：**43 个测试全部通过**，新增 11 个：
+`JAVA_HOME=$(bash _ci/jdk-home.sh) ./gradlew :core:omr:jvmTest`：**44 个测试全部通过**（本批新增 11 个；另有环境依赖的 fixture 与合并基准各 1 个），新增 11 个：
 
 | 用例 | 验证点 |
 |---|---|

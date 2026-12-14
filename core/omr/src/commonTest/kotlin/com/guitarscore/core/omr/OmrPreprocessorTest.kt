@@ -180,6 +180,33 @@ class OmrPreprocessorTest {
     }
 
     @Test
+    fun preparePageMatchesPreprocessedDimensionsAndPadsTinyImages() {
+        val image = patternedImage(1240, 1754)
+        val preprocessor = OmrPreprocessor(OmrModelSpec.UNET_BIG)
+        val prepared = preprocessor.preparePage(image)
+        val page = preprocessor.preprocess(image)
+
+        assertEquals(1612, prepared.width)
+        assertEquals(2280, prepared.height)
+        assertEquals(page.scaledWidth, prepared.width)
+        assertEquals(page.scaledHeight, prepared.height)
+        assertEquals(preprocessor.scaledSize(1240, 1754), ScaledSize(prepared.width, prepared.height))
+
+        val tinyPreprocessor = OmrPreprocessor(
+            spec = OmrModelSpec.UNET_BIG.copy(patchSize = 32),
+            targetPixels = 200.0,
+        )
+        val tiny = GrayImage(20, 10, ByteArray(200) { 0 })
+        val padded = tinyPreprocessor.preparePage(tiny)
+        assertEquals(32, padded.width, "小图应补白到窗口边长")
+        assertEquals(32, padded.height)
+        assertEquals(0, padded.luminance(0, 0), "原图像素保留")
+        assertEquals(255, padded.luminance(25, 20), "补白区为白底")
+
+        assertFailsWith<IllegalArgumentException> { preprocessor.preparePage(GrayImage.empty()) }
+    }
+
+    @Test
     fun emptyImageIsRejectedWithClearPrecondition() {
         val preprocessor = OmrPreprocessor(OmrModelSpec.UNET_BIG)
         assertFailsWith<IllegalArgumentException> { preprocessor.preprocess(GrayImage.empty()) }

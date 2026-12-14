@@ -85,6 +85,12 @@ class OmrClassMap(
         return counts
     }
 
+    /** 行优先下标处的类别编号，供同模块的连通域提取用（省掉每像素的越界检查）。 */
+    internal fun classIdAtIndex(index: Int): Int = classIds[index].toInt() and 0xFF
+
+    /** 行优先下标处第 [channel] 类的平均概率，供同模块的连通域提取用。 */
+    internal fun probabilityAtIndex(index: Int, channel: Int): Float = meanProbabilities[index * channels + channel]
+
     companion object {
         /** 与 [OmrModelSpec.MAX_OUTPUT_CHANNELS] 一致：类别用字节存。 */
         const val MAX_CHANNELS = 128

@@ -139,6 +139,20 @@ class OmrPreprocessor(
         )
     }
 
+    /**
+     * 按与 [preprocess] 完全相同的规则把整页变成「模型页面」：缩放到约 3.675M 像素，
+     * 再白底补到至少窗口边长。返回的尺寸就是 [OmrPreprocessedPage.scaledWidth] /
+     * [scaledHeight]，坐标与后续 [OmrClassMap] 一致，可直接在这里做版面切分或可视化。
+     */
+    fun preparePage(image: GrayImage): GrayImage {
+        require(image.width > 0 && image.height > 0) {
+            "空图不能预处理：${image.width}x${image.height}"
+        }
+        val target = scaledSize(image.width, image.height)
+        val resized = resizeBilinear(image, target.width, target.height)
+        return padWithWhite(resized, spec.patchSize)
+    }
+
     /** 预处理一页：缩放 → 白底补齐到至少窗口边长 → 切窗口 → 装批。 */
     fun preprocess(image: GrayImage): OmrPreprocessedPage {
         require(image.width > 0 && image.height > 0) {
@@ -146,9 +160,8 @@ class OmrPreprocessor(
         }
         val window = spec.patchSize
         val target = scaledSize(image.width, image.height)
-        val resized = resizeBilinear(image, target.width, target.height)
-        val padded = resized.width < window || resized.height < window
-        val page = padWithWhite(resized, window)
+        val padded = target.width < window || target.height < window
+        val page = preparePage(image)
 
         val xs = axisPositions(page.width, window, step)
         val ys = axisPositions(page.height, window, step)
