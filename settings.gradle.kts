@@ -28,6 +28,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "guitar-score"
 
+// 契约模块：contracts/idl 与 contracts/test 直接作为源码目录编译（不搬家）。
+// 契约 DTO ↔ core/model 值对象的映射在 contracts/bridge，见 contracts/README.md §7.1。
+include(":contracts")
+
 // 业务核心九模块，依赖方向由根任务 checkCoreDependencies 强制（见 build.gradle.kts）。
 include(
     ":core:model",

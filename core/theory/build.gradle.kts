@@ -22,6 +22,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            api(project(":contracts"))
             api(project(":core:model"))
         }
         commonTest.dependencies {

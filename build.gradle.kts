@@ -15,18 +15,23 @@ allprojects {
 
 // ── core/ 依赖方向（F-05 / docs/architecture.md 三条切线原则）─────────────
 // 上层可依赖下层，下层不许反向依赖。新增模块或依赖时必须同步改这张表。
+//
+// T-0004：`:contracts` 是编译后的契约模块（contracts/idl）。它依赖 core:model
+// 只为 contracts/bridge 的 DTO ↔ 值对象映射；因此 core:model 的允许列表保持为空，
+// core:model → contracts 会被本任务拦下（否则 contracts → core:model 成环）。
+// 其余八个模块各自显式依赖 :contracts；除这条边外没有放宽任何规则。
 val coreModuleDependencies: Map<String, Set<String>> = mapOf(
     "core:model" to emptySet(),
-    "core:theory" to setOf("core:model"),
-    "core:semantic" to setOf("core:model"),
-    "core:fingering" to setOf("core:model", "core:theory"),
+    "core:theory" to setOf("contracts", "core:model"),
+    "core:semantic" to setOf("contracts", "core:model"),
+    "core:fingering" to setOf("contracts", "core:model", "core:theory"),
     // righthand 目前只吃数据模型；右手分配与指法求解的耦合留到 T-0204 再定，
     // 提前依赖 fingering 会让 A1 两条算法线互相锁死。
-    "core:righthand" to setOf("core:model"),
-    "core:layout" to setOf("core:model"),
-    "core:audio" to setOf("core:model"),
-    "core:musicxml" to setOf("core:model"),
-    "core:omr" to setOf("core:model"),
+    "core:righthand" to setOf("contracts", "core:model"),
+    "core:layout" to setOf("contracts", "core:model"),
+    "core:audio" to setOf("contracts", "core:model"),
+    "core:musicxml" to setOf("contracts", "core:model"),
+    "core:omr" to setOf("contracts", "core:model"),
 )
 
 // core/ 允许的第三方依赖：Multiplatform 的基础库。平台专属库永远不放行。
