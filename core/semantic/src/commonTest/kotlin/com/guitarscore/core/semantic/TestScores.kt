@@ -16,10 +16,8 @@ import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreMeta
 import com.guitarscore.contract.ScoreSource
 import com.guitarscore.contract.Slur
-import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.SourceProvenance
 import com.guitarscore.contract.SourceType
-import com.guitarscore.contract.StringTuning
 import com.guitarscore.contract.TieState
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.contract.Tuning
@@ -273,6 +271,3 @@ internal fun eightBarSkeleton(): List<Measure> =
 
 internal fun singleVoiceFourBars(): List<Measure> =
     (0..3).map { index -> monophonicMeasure(index, event("m$index", measureIndex = index)) }
-
-/** 供测试断言 Slur 的类型。 */
-internal val HAMMER_ON: SlurKind = SlurKind.HAMMER_ON
