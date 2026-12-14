@@ -54,3 +54,8 @@ include(":ui")
 // 桌面预览宿主：唯一允许把 MusicXML → Score → Timeline → Layout 全链路串起来的地方。
 // 它是开发用的可执行程序，不是业务模块；:ui 本身对 :core:semantic/:core:musicxml 零依赖。
 include(":ui:preview")
+
+// T-0206：命令行谱务工具 `score-lint`（批量求解 / 导出 / 打表）。
+// 它和 :ui:preview 一样是**开发与验收用的可执行程序**，不是业务模块：所以允许它同时
+// 依赖 musicxml/semantic/fingering/theory，把全链路串起来；core/ 的依赖方向表不变。
+include(":tools:score-lint")

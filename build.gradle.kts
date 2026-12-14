@@ -6,6 +6,8 @@ import org.gradle.api.artifacts.ProjectDependency
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
+    // :tools:score-lint 是纯 JVM 命令行程序（不是 KMP 模块）；根这里只声明版本。
+    alias(libs.plugins.kotlin.jvm) apply false
     // :ui 与 :ui:preview 用；根这里只声明版本，不应用。
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.compose.compiler) apply false

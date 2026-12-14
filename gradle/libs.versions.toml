@@ -7,6 +7,8 @@ compose = "1.13.0"
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+# 纯 JVM 可执行模块（tools/score-lint）用；与 KMP 同一份 KGP，版本必须锁同一个 kotlin。
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 # Compose 编译器插件必须与 Kotlin 同版本（官方要求）。
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }
