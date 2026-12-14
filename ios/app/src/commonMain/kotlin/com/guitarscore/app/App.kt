@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,6 +53,9 @@ import com.guitarscore.app.annotation.AnnotationSyncEvent
 import com.guitarscore.app.annotation.AnnotatedPageView
 import com.guitarscore.app.annotation.buildDemoStroke
 import com.guitarscore.app.annotation.platformAnnotationStore
+import com.guitarscore.ui.edit.FingeringEditOptionView
+import com.guitarscore.ui.edit.FingeringEditPanel
+import com.guitarscore.ui.edit.FingeringEditRow
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackLoop
 import com.guitarscore.app.playback.PlaybackPlayer
@@ -105,6 +109,12 @@ object LaunchArguments {
     /** 调试：初始缩放倍率，如 `--zoom 1.5`（验证批注随缩放不漂移用）。 */
     const val ZOOM_FLAG = "--zoom"
 
+    /** 调试：打开曲子后直接进入指法编辑模式（无头模拟器验收 T-0305 集成用）。 */
+    const val EDIT_FLAG = "--edit"
+
+    /** 调试：进入编辑模式并确定性应用一次换弦换品的指法修改（验证页面重排用）。 */
+    const val EDIT_DEMO_FLAG = "--edit-demo"
+
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
@@ -125,6 +135,12 @@ object LaunchArguments {
 
     /** 调试用：`--annotation-demo` 插入演示笔画。 */
     fun parseAnnotationDemo(args: List<String>): Boolean = ANNOTATION_DEMO_FLAG in args
+
+    /** 调试用：`--edit` 进指法编辑模式。 */
+    fun parseEdit(args: List<String>): Boolean = EDIT_FLAG in args
+
+    /** 调试用：`--edit-demo` 进编辑模式并确定性应用一次改指法。 */
+    fun parseEditDemo(args: List<String>): Boolean = EDIT_DEMO_FLAG in args
 
     /** 调试用：`--zoom <倍率>`；非法或越界（0.5..4）返回 null。 */
     fun parseZoom(args: List<String>): Float? {
@@ -151,6 +167,8 @@ fun GuitarScoreApp(
     initialAnnotation: Boolean = false,
     initialAnnotationDemo: Boolean = false,
     initialZoom: Float = 1.0f,
+    initialEdit: Boolean = false,
+    initialEditDemo: Boolean = false,
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val scope = rememberCoroutineScope()
@@ -212,6 +230,8 @@ fun GuitarScoreApp(
             initialAnnotation = initialAnnotation,
             initialAnnotationDemo = initialAnnotationDemo,
             initialZoom = initialZoom,
+            initialEdit = initialEdit,
+            initialEditDemo = initialEditDemo,
             onBack = { selectedId = null },
         )
     }
@@ -341,8 +361,11 @@ private fun ReaderScreen(
     initialAnnotation: Boolean,
     initialAnnotationDemo: Boolean,
     initialZoom: Float,
+    initialEdit: Boolean,
+    initialEditDemo: Boolean,
     onBack: () -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
     var document by remember { mutableStateOf<ScoreDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -370,6 +393,17 @@ private fun ReaderScreen(
     var pointerActive by remember(entry.id) { mutableStateOf(false) }
     var zoomIndex by remember(entry.id) { mutableStateOf(nearestZoomIndex(initialZoom)) }
 
+    // 指法编辑（T-0305 集成）：宿主私有持有 timeline/session，界面只拿只读投影。
+    // 所有会调用会话/求解/排版的活都在 Dispatchers.Default 里做，主线程只写状态。
+    var editHost by remember(entry.id) { mutableStateOf<ScoreEditHost?>(null) }
+    var editMode by remember(entry.id) { mutableStateOf(initialEdit || initialEditDemo) }
+    var editRows by remember(entry.id) { mutableStateOf<List<FingeringEditRow>>(emptyList()) }
+    var editSelectedId by remember(entry.id) { mutableStateOf<String?>(null) }
+    var editOptions by remember(entry.id) { mutableStateOf<List<FingeringEditOptionView>>(emptyList()) }
+    var editMessage by remember(entry.id) { mutableStateOf<String?>(null) }
+    var editMessageIsError by remember(entry.id) { mutableStateOf(false) }
+    var editBusy by remember(entry.id) { mutableStateOf(false) }
+
     // 换曲子时重新装载。读盘、求解都是 CPU/IO 活，必须离开主线程（A4：不在主线程调 solve）。
     LaunchedEffect(entry.id) {
         loading = true
@@ -390,6 +424,14 @@ private fun ReaderScreen(
         annotationSaveFailed = false
         pointerActive = false
         zoomIndex = nearestZoomIndex(initialZoom)
+        editHost = null
+        editMode = initialEdit || initialEditDemo
+        editRows = emptyList()
+        editSelectedId = null
+        editOptions = emptyList()
+        editMessage = null
+        editMessageIsError = false
+        editBusy = false
         val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
         if (bytes == null) {
             error = "找不到曲谱资源：${entry.id}"
@@ -397,13 +439,37 @@ private fun ReaderScreen(
             return@LaunchedEffect
         }
         try {
-            val built = withContext(Dispatchers.Default) { ScoreDocumentBuilder.build(entry, bytes) }
-            document = built
+            val loaded = withContext(Dispatchers.Default) {
+                val host = ScoreDocumentBuilder.buildEditHost(entry, bytes)
+                // --edit-demo：在后台完成一次确定性改指法 + 页面重排（不占主线程）。
+                val demo = if (initialEditDemo) host.applyEditDemo() else null
+                val rows = host.rows()
+                val wantsEdit = initialEdit || initialEditDemo
+                val selected = if (wantsEdit) demo?.noteId ?: rows.firstOrNull()?.noteId else null
+                val options = selected?.let { host.optionsFor(it) } ?: emptyList()
+                LoadedEditState(host, rows, selected, options, demo, wantsEdit)
+            }
+            editHost = loaded.host
+            document = loaded.host.document
+            editRows = loaded.rows
+            if (loaded.wantsEdit && editMode) {
+                editSelectedId = loaded.selected
+                editOptions = loaded.options
+                val demo = loaded.demo
+                if (demo != null) {
+                    val (text, isError) = editMessageFor(demo.outcome)
+                    editMessage = text
+                    editMessageIsError = isError
+                } else if (initialEditDemo) {
+                    editMessage = "没有找到可切换的第二种按法"
+                    editMessageIsError = true
+                }
+            }
             var annotations = withContext(Dispatchers.Default) { annotationStore.load(entry.id) }
                 ?.takeIf { it.scoreId == entry.id }
                 ?: AnnotationDocument(entry.id)
             if (initialAnnotationDemo && annotations.strokes.isEmpty()) {
-                val demo = withContext(Dispatchers.Default) { buildDemoStroke(built.layout) }
+                val demo = withContext(Dispatchers.Default) { buildDemoStroke(loaded.host.document.layout) }
                 if (demo != null) annotations = AnnotationEditing.addStroke(annotations, demo)
             }
             annotationDoc = annotations
@@ -439,7 +505,9 @@ private fun ReaderScreen(
     }
 
     // 音频准备（T-0401）：整首合成成 WAV 后在后台装入平台播放器；不卡主线程。
-    LaunchedEffect(document) {
+    // 指法编辑会替换 document（重建排版），但播放表是同一实例，所以用 playback 作 key：
+    // 改指法不会重合成音频、不会打断正在播放的练习。
+    LaunchedEffect(document?.playback) {
         val doc = document ?: return@LaunchedEffect
         try {
             val wav = withContext(Dispatchers.Default) { PlaybackAudioSynth.synthesizeWav(doc.playback) }
@@ -503,6 +571,126 @@ private fun ReaderScreen(
         return
     }
 
+    // ── 指法编辑模式的装配（T-0305 集成） ─────────────────────────────────────
+    // 下面所有会碰 FingeringEditSession / 重排布局的调用都放进 Dispatchers.Default；
+    // Compose 里只写状态。editBusy 用来串行化一次编辑（避免两次点击同时改会话）。
+    fun toggleEditMode() {
+        val next = !editMode
+        editMode = next
+        if (!next) return
+        // 编辑和手写批注互斥：笔在谱面上画会挡住/误触编辑行，进编辑就收起批注。
+        annotationMode = false
+        pointerActive = false
+        editMessage = null
+        editMessageIsError = false
+        val host = editHost
+        if (host == null || !host.canEdit) {
+            editRows = host?.rows() ?: emptyList()
+            editSelectedId = null
+            editOptions = emptyList()
+            return
+        }
+        scope.launch {
+            val snapshot = withContext(Dispatchers.Default) {
+                val rows = host.rows()
+                val selected = editSelectedId?.takeIf { id -> rows.any { it.noteId == id } }
+                    ?: rows.firstOrNull()?.noteId
+                EditPanelSnapshot(
+                    rows = rows,
+                    selectedNoteId = selected,
+                    options = selected?.let { host.optionsFor(it) } ?: emptyList(),
+                )
+            }
+            editRows = snapshot.rows
+            editSelectedId = snapshot.selectedNoteId
+            editOptions = snapshot.options
+        }
+    }
+
+    fun selectEditNote(noteId: String) {
+        if (editBusy) return
+        editSelectedId = noteId
+        editMessage = null
+        editMessageIsError = false
+        val host = editHost
+        if (host == null) {
+            editOptions = emptyList()
+            return
+        }
+        scope.launch {
+            val options = withContext(Dispatchers.Default) { host.optionsFor(noteId) }
+            // 快速连点时只采用最后一次选中音的结果。
+            if (editSelectedId == noteId) editOptions = options
+        }
+    }
+
+    fun applyEditOption(option: FingeringEditOptionView) {
+        val host = editHost ?: return
+        val noteId = editSelectedId ?: return
+        if (editBusy) return
+        editBusy = true
+        scope.launch {
+            try {
+                val applied = withContext(Dispatchers.Default) {
+                    val outcome = host.applyFingering(
+                        noteId = noteId,
+                        stringNumber = option.stringNumber,
+                        fret = option.fret,
+                        leftFinger = option.leftFinger,
+                    )
+                    EditAppliedState(
+                        outcome = outcome,
+                        document = host.document,
+                        rows = host.rows(),
+                        options = host.optionsFor(noteId),
+                    )
+                }
+                val (text, isError) = editMessageFor(applied.outcome)
+                // 新排版替换旧排版（页面、演奏模式与 cursor 映射一起更新）。
+                document = applied.document
+                editRows = applied.rows
+                editOptions = applied.options
+                editMessage = text
+                editMessageIsError = isError
+            } finally {
+                editBusy = false
+            }
+        }
+    }
+
+    fun toggleEditLock(noteId: String) {
+        val host = editHost ?: return
+        if (editBusy) return
+        editBusy = true
+        scope.launch {
+            try {
+                val state = withContext(Dispatchers.Default) {
+                    val locked = host.toggleLock(noteId)
+                    EditLockedState(
+                        locked = locked,
+                        rows = host.rows(),
+                        options = host.optionsFor(noteId),
+                    )
+                }
+                editRows = state.rows
+                editOptions = state.options
+                if (state.locked == null) {
+                    editMessage = "这个音当前无法锁定"
+                    editMessageIsError = true
+                } else {
+                    editMessage = if (state.locked) {
+                        "已锁定：重算不会改这个音"
+                    } else {
+                        "已解锁：下一次重算可能改回这个音"
+                    }
+                    editMessageIsError = false
+                }
+            } finally {
+                editBusy = false
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -542,9 +730,14 @@ private fun ReaderScreen(
                     syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM)
                 }
             },
+            editMode = editMode,
+            onToggleEdit = { toggleEditMode() },
             onToggleAnnotation = {
-                annotationMode = !annotationMode
+                val next = !annotationMode
+                annotationMode = next
                 pointerActive = false
+                // 批注与编辑互斥：打开批注就退出编辑，两个模式不抢同一块谱面。
+                if (next && editMode) editMode = false
             },
             onUndo = { annotationDoc = AnnotationEditing.undoOnPage(annotationDoc, pageIndex) },
             onClearPage = {
@@ -570,19 +763,46 @@ private fun ReaderScreen(
                     text = "加载失败：$error",
                     style = TextStyle(fontSize = 15.sp, color = Color(0xFFB3261E)),
                 )
-                doc != null -> PagePane(
-                    document = doc,
-                    pageIndex = pageIndex,
-                    player = player,
-                    frameTick = frameTick,
-                    zoom = ZOOM_STEPS[zoomIndex.coerceIn(0, ZOOM_STEPS.lastIndex)],
-                    annotationMode = annotationMode,
-                    annotationStrokes = annotationDoc.strokes,
-                    syncBridge = syncBridge,
-                    onStrokeCommitted = { stroke ->
-                        annotationDoc = AnnotationEditing.addStroke(annotationDoc, stroke)
-                    },
-                )
+                doc != null -> {
+                    val page: @Composable () -> Unit = {
+                        PagePane(
+                            document = doc,
+                            pageIndex = pageIndex,
+                            player = player,
+                            frameTick = frameTick,
+                            zoom = ZOOM_STEPS[zoomIndex.coerceIn(0, ZOOM_STEPS.lastIndex)],
+                            annotationMode = annotationMode,
+                            annotationStrokes = annotationDoc.strokes,
+                            syncBridge = syncBridge,
+                            onStrokeCommitted = { stroke ->
+                                annotationDoc = AnnotationEditing.addStroke(annotationDoc, stroke)
+                            },
+                        )
+                    }
+                    if (editMode) {
+                        Row(Modifier.fillMaxSize()) {
+                            Box(
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                page()
+                            }
+                            EditSidePanel(
+                                canEdit = editHost?.canEdit == true,
+                                rows = editRows,
+                                selectedNoteId = editSelectedId,
+                                options = editOptions,
+                                message = editMessage,
+                                messageIsError = editMessageIsError,
+                                onSelect = { selectEditNote(it) },
+                                onApply = { applyEditOption(it) },
+                                onToggleLock = { toggleEditLock(it) },
+                            )
+                        }
+                    } else {
+                        page()
+                    }
+                }
             }
         }
 
@@ -778,8 +998,10 @@ private fun ReaderToolsBar(
     canUndo: Boolean,
     saveFailed: Boolean,
     pointerActive: Boolean,
+    editMode: Boolean,
     onZoomOut: () -> Unit,
     onZoomIn: () -> Unit,
+    onToggleEdit: () -> Unit,
     onToggleAnnotation: () -> Unit,
     onUndo: () -> Unit,
     onClearPage: () -> Unit,
@@ -794,6 +1016,13 @@ private fun ReaderToolsBar(
         Spacer(Modifier.width(8.dp))
         ToolButton(label = "＋", enabled = true, onClick = onZoomIn)
         Spacer(Modifier.width(18.dp))
+        ToolButton(
+            label = if (editMode) "编辑中" else "编辑",
+            enabled = true,
+            active = editMode,
+            onClick = onToggleEdit,
+        )
+        Spacer(Modifier.width(8.dp))
         ToolButton(
             label = if (annotationMode) "批注中" else "批注",
             enabled = true,
@@ -903,6 +1132,101 @@ private fun PagerBar(
             onClick = onToggleLoop,
         )
     }
+}
+
+/**
+ * 看谱页右侧的指法编辑栏（T-0305 集成）。
+ *
+ * 面板本身是 `:ui` 的 [FingeringEditPanel]（只读投影 + 回调）；这里只做「不可用时」的
+ * 兜底：没有编辑会话时显示说明，而不是让面板拿到空数据后自己报错/崩溃。
+ */
+@Composable
+private fun EditSidePanel(
+    canEdit: Boolean,
+    rows: List<FingeringEditRow>,
+    selectedNoteId: String?,
+    options: List<FingeringEditOptionView>,
+    message: String?,
+    messageIsError: Boolean,
+    onSelect: (String) -> Unit,
+    onApply: (FingeringEditOptionView) -> Unit,
+    onToggleLock: (String) -> Unit,
+) {
+    if (!canEdit) {
+        Column(
+            modifier = Modifier
+                .width(300.dp)
+                .fillMaxHeight()
+                .background(Color(0xFFF7F5EF))
+                .padding(12.dp),
+        ) {
+            BasicText(
+                text = "指法编辑",
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            Spacer(Modifier.height(8.dp))
+            BasicText(
+                text = "当前曲目没有可编辑的指法（空时间轴或没有解出指法）。看谱、播放、演奏与批注不受影响。",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+        }
+        return
+    }
+    FingeringEditPanel(
+        rows = rows,
+        selectedNoteId = selectedNoteId,
+        options = options,
+        message = message,
+        messageIsError = messageIsError,
+        modifier = Modifier.fillMaxHeight(),
+        onSelect = onSelect,
+        onApply = onApply,
+        onToggleLock = onToggleLock,
+    )
+}
+
+/** 子线程装载完成后一次性带回主线程的编辑状态（T-0305 集成）。 */
+private data class LoadedEditState(
+    val host: ScoreEditHost,
+    val rows: List<FingeringEditRow>,
+    val selected: String?,
+    val options: List<FingeringEditOptionView>,
+    val demo: EditDemoResult?,
+    val wantsEdit: Boolean,
+)
+
+/** 进入编辑/切换选中音时，后台算好的面板投影。 */
+private data class EditPanelSnapshot(
+    val rows: List<FingeringEditRow>,
+    val selectedNoteId: String?,
+    val options: List<FingeringEditOptionView>,
+)
+
+/** 一次 Apply 的结局 + 新排版 + 新的面板投影。 */
+private data class EditAppliedState(
+    val outcome: FingeringEditResult,
+    val document: ScoreDocument,
+    val rows: List<FingeringEditRow>,
+    val options: List<FingeringEditOptionView>,
+)
+
+/** 一次锁定/解锁后的面板投影。 */
+private data class EditLockedState(
+    val locked: Boolean?,
+    val rows: List<FingeringEditRow>,
+    val options: List<FingeringEditOptionView>,
+)
+
+/** 成功/拒绝原因文案：成功绿字、失败红字（面板按 [messageIsError] 选色）。 */
+private fun editMessageFor(outcome: FingeringEditResult): Pair<String, Boolean> = when (outcome) {
+    is FingeringEditResult.Applied ->
+        "已改指法（邻音重算=${outcome.neighborsRecomputed}）" to false
+
+    is FingeringEditResult.Rejected ->
+        "被拒（${outcome.code}）：${outcome.message}" to true
+
+    FingeringEditResult.Unavailable ->
+        "当前曲目没有可编辑的指法" to true
 }
 
 @Composable

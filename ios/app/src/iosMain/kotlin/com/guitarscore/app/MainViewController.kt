@@ -17,6 +17,8 @@ fun MainViewController(): UIViewController {
     val annotation = LaunchArguments.parseAnnotation(arguments)
     val annotationDemo = LaunchArguments.parseAnnotationDemo(arguments)
     val zoom = LaunchArguments.parseZoom(arguments) ?: 1.0f
+    val edit = LaunchArguments.parseEdit(arguments)
+    val editDemo = LaunchArguments.parseEditDemo(arguments)
     val controller = ComposeUIViewController {
         GuitarScoreApp(
             initialScoreId = initialScoreId,
@@ -26,6 +28,8 @@ fun MainViewController(): UIViewController {
             initialAnnotation = annotation,
             initialAnnotationDemo = annotationDemo,
             initialZoom = zoom,
+            initialEdit = edit,
+            initialEditDemo = editDemo,
         )
     }
     appRootViewController = controller

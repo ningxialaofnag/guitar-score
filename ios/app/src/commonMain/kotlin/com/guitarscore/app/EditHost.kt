@@ -1,0 +1,207 @@
+package com.guitarscore.app
+
+import com.guitarscore.contract.FingeringAssignment
+import com.guitarscore.contract.LinearTimeline
+import com.guitarscore.contract.Score
+import com.guitarscore.core.fingering.EditOutcome
+import com.guitarscore.core.fingering.FingeringEdit
+import com.guitarscore.core.fingering.FingeringEditSession
+import com.guitarscore.core.fingering.LeftFinger
+import com.guitarscore.ui.edit.FingeringEditOptionView
+import com.guitarscore.ui.edit.FingeringEditRow
+import com.guitarscore.ui.edit.fingerSymbol
+import com.guitarscore.ui.edit.fingeringEditRows
+
+/**
+ * 一次指法编辑在应用层的结局（UI 只认这个，不直接碰 `:core:fingering` 的 sealed 类型）。
+ *
+ * [Rejected.code] 是稳定原因码（`EditRejection.code`），界面可直接显示；[Rejected.message]
+ * 是给人看的具体原因（哪个弦品、冲突在哪），满足「显示成功/拒绝原因」。
+ */
+internal sealed interface FingeringEditResult {
+    data class Applied(val neighborsRecomputed: Boolean) : FingeringEditResult
+
+    data class Rejected(val code: String, val message: String) : FingeringEditResult
+
+    /** 当前曲目没有可编辑会话（空时间轴/无解），面板不可用但不崩。 */
+    data object Unavailable : FingeringEditResult
+}
+
+/** `--edit-demo` 的确定性结果：改了哪个音、结局是什么。 */
+internal data class EditDemoResult(
+    val noteId: String,
+    val outcome: FingeringEditResult,
+)
+
+/**
+ * 指法编辑宿主（T-0305 集成，外壳私有）。
+ *
+ * ## 为什么需要这一层
+ *
+ * `FingeringEditSession` 需要 `LinearTimeline` 与 `FingeringResult`，而 iPad 外壳的
+ * [ScoreDocument] **刻意不持有** Score/时间轴（界面层拿不到时间轴，F-04 在类型上就被挡住）。
+ * 所以把「时间轴 + 求解会话」收在本类里：
+ *
+ * - 界面只调用 [rows] / [optionsFor] / [applyFingering] / [toggleLock]，拿到的是只读投影
+ *   （`FingeringEditRow` / `FingeringEditOptionView`）与重建后的 [ScoreDocument]；
+ * - `Score` / `LinearTimeline` / `FingeringEditSession` 都是 **private**，不会漏给 UI；
+ * - 改指法后由 [ScoreDocumentBuilder.rebuildDocument] 重建整页排版、演奏模式排版与
+ *   cursor 映射，界面永远拿不到旧排版。
+ *
+ * ## 线程
+ *
+ * 本类不做线程切换：`applyFingering` / `reSolveAll` / `optionsFor` 都是 CPU 工作，
+ * 调用方（外壳的 Compose 层）必须放到 `Dispatchers.Default` 执行，完成后回主线程更新状态。
+ * 宿主自身不做并发保护，UI 用 `editBusy` 串行化。
+ */
+internal class ScoreEditHost(
+    val entry: LibraryEntry,
+    private val score: Score,
+    private val timeline: LinearTimeline,
+    private val editSession: FingeringEditSession?,
+    initialDocument: ScoreDocument,
+) {
+
+    /** 最近一次派生数据；改指法/整段重算后整体替换。 */
+    var document: ScoreDocument = initialDocument
+        private set
+
+    /** 是否有可编辑会话。false 时界面显示「不可用」说明，不崩溃。 */
+    val canEdit: Boolean get() = editSession != null
+
+    /** 时间轴顺序的只读行投影；无会话时为空列表。 */
+    fun rows(): List<FingeringEditRow> =
+        editSession?.let { fingeringEditRows(it.current, timeline) } ?: emptyList()
+
+    /** 某个音在当前和弦上下文里物理可行的指法（已按 `FingeringEditSession` 口径过滤）。 */
+    fun optionsFor(noteId: String): List<FingeringEditOptionView> =
+        editSession?.optionsFor(noteId)?.map { option ->
+            FingeringEditOptionView(
+                stringNumber = option.stringNumber,
+                fret = option.fret,
+                leftFinger = option.leftFinger?.number,
+                fingerLabel = fingerSymbol(option.leftFinger?.number),
+                pitchName = option.pitchName,
+                isCurrent = option.isCurrent,
+            )
+        }.orEmpty()
+
+    fun isLocked(noteId: String): Boolean = editSession?.isLocked(noteId) == true
+
+    /** 当前 assignment（测试与调试用；界面用 [rows]）。 */
+    fun assignmentFor(noteId: String): FingeringAssignment? = editSession?.assignmentFor(noteId)
+
+    /**
+     * 应用一次用户编辑：校验 → 局部重算 → 重建排版。
+     *
+     * 拒绝时会话与 [document] 都不变（`FingeringEditSession.apply` 的保证）。
+     */
+    fun applyFingering(
+        noteId: String,
+        stringNumber: Int,
+        fret: Int,
+        leftFinger: Int?,
+    ): FingeringEditResult {
+        val session = editSession ?: return FingeringEditResult.Unavailable
+        val finger = leftFinger?.let { number ->
+            try {
+                LeftFinger.ofNumber(number)
+            } catch (_: IllegalArgumentException) {
+                return FingeringEditResult.Rejected(
+                    "OUT_OF_RANGE",
+                    "左手手指编号必须在 1..4，实际 $number",
+                )
+            }
+        }
+        val outcome = try {
+            session.apply(FingeringEdit(noteId, stringNumber, fret, finger))
+        } catch (t: Exception) {
+            // 会话内部不变式异常不应把界面打崩：如实上报为拒绝（不吞 Error）。
+            return FingeringEditResult.Rejected(
+                "INTERNAL_ERROR",
+                t.message ?: t::class.simpleName ?: "编辑失败",
+            )
+        }
+        return when (outcome) {
+            is EditOutcome.Applied -> {
+                document = ScoreDocumentBuilder.rebuildDocument(
+                    base = document,
+                    score = score,
+                    timeline = timeline,
+                    fingering = session.current,
+                )
+                FingeringEditResult.Applied(outcome.neighborsRecomputed)
+            }
+
+            is EditOutcome.Rejected -> FingeringEditResult.Rejected(
+                code = outcome.rejection.code,
+                message = outcome.message,
+            )
+        }
+    }
+
+    /**
+     * 锁定/解锁一个音。返回操作后的锁定状态；无会话或未知音返回 null。
+     *
+     * 锁定只影响后续重算、不改变当前指法，所以这里**不重建排版**；解锁会清掉
+     * `user_modified`，但指法字段本身没变，版面同样不需要重排。
+     */
+    fun toggleLock(noteId: String): Boolean? {
+        val session = editSession ?: return null
+        return try {
+            if (session.isLocked(noteId)) {
+                session.unlock(noteId)
+                false
+            } else {
+                session.lock(noteId)
+                true
+            }
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    /**
+     * 整段重算（测试/后续「重算全部」入口用）：锁定与用户改过的音逐字段不变。
+     */
+    fun reSolveAll() {
+        val session = editSession ?: return
+        val resolved = session.reSolveAll()
+        document = ScoreDocumentBuilder.rebuildDocument(
+            base = document,
+            score = score,
+            timeline = timeline,
+            fingering = resolved,
+        )
+    }
+
+    /**
+     * `--edit-demo` 的确定性剧本：按时间轴顺序找到第一个「有换弦换品替代按法」的音，
+     * 应用它的第一种替代按法（optionsFor 顺序确定，所以每次运行结果相同）。
+     *
+     * 比只改手指更强：弦/品一起换，能证明重建出来的页面排版确实跟着变了。
+     * 没有可演示例子的曲目返回 null（不是错误：只是没有第二种可行按法）。
+     */
+    fun applyEditDemo(): EditDemoResult? {
+        if (editSession == null) return null
+        for (row in rows()) {
+            val options = optionsFor(row.noteId)
+            val alternative = options.firstOrNull { option ->
+                option.isCurrent.not() &&
+                    (option.stringNumber != row.stringNumber || option.fret != row.fret)
+            } ?: options.firstOrNull { option -> option.isCurrent.not() }
+            ?: continue
+            val outcome = applyFingering(
+                noteId = row.noteId,
+                stringNumber = alternative.stringNumber,
+                fret = alternative.fret,
+                leftFinger = alternative.leftFinger,
+            )
+            if (outcome is FingeringEditResult.Applied) {
+                return EditDemoResult(row.noteId, outcome)
+            }
+        }
+        // 会话存在但没有任何音有第二种按法：本次演示无内容。
+        return null
+    }
+}

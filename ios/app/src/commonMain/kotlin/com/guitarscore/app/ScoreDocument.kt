@@ -18,6 +18,8 @@ import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.app.performance.PerformanceDocument
 import com.guitarscore.app.playback.PlaybackPlan
 import com.guitarscore.app.playback.PlaybackPlanBuilder
+import com.guitarscore.contract.LinearTimeline
+import com.guitarscore.core.fingering.FingeringEditSession
 import com.guitarscore.ui.performance.ScoreTempoRowTiming
 import kotlin.time.TimeSource
 
@@ -90,32 +92,35 @@ object ScoreDocumentBuilder {
     /** 契约：`LinearTimeline` 不带 tempo，速度只能由调用方给；没有速度标记时用 120。 */
     const val DEFAULT_TEMPO_BPM: Double = 120.0
 
-    fun build(entry: LibraryEntry, bytes: ByteArray): ScoreDocument {
+    fun build(entry: LibraryEntry, bytes: ByteArray): ScoreDocument =
+        buildEditHost(entry, bytes).document
+
+    /**
+     * 构建「文档 + 指法编辑宿主」（T-0305 集成）。
+     *
+     * 编辑所需的 `Score` / `LinearTimeline` / `FingeringEditSession` 只活在外壳私有的
+     * [ScoreEditHost] 里；[ScoreDocument] 仍只持有派生数据（排版、播放表等），界面拿不到
+     * 时间轴，也就算不出第二套坐标。
+     *
+     * 调用方必须在后台线程调用（解析 + 求解 + 排版是 CPU 密集的）。
+     */
+    internal fun buildEditHost(entry: LibraryEntry, bytes: ByteArray): ScoreEditHost {
         val started = TimeSource.Monotonic.markNow()
 
         val score = MusicXmlScoreParser().parse(bytes, ScoreFormat.MUSICXML)
         val timeline = ScoreSemantics.expand(score)
-        val fingering = solve(score, timeline)
+        val solver = solverFor(score)
+        val fingering = solve(score, timeline, solver)
         val layout = layout(score, timeline, fingering)
-        val performanceLayout = layout(
-            score = score,
-            timeline = timeline,
-            fingering = fingering,
-            rules = LayoutRules.PERFORMANCE,
-            mode = LayoutMode.PERFORMANCE,
-        )
         // 行时间按记谱顺序从 tempo_map 积分（不展开反复，见 PerformanceDocument 的说明）。
-        val performance = PerformanceDocument(
-            layout = performanceLayout,
-            rowTimings = ScoreTempoRowTiming(score).rows(performanceLayout),
-        )
+        val performance = performanceDocument(score, timeline, fingering)
         val playback = PlaybackPlanBuilder.build(score, timeline)
         val (cursorPages, cursorSystems) = cursorLocations(layout, timeline)
 
         val noteCount = score.measures.sumOf { measure ->
             measure.voices.sumOf { voice -> voice.events.size }
         }
-        return ScoreDocument(
+        val document = ScoreDocument(
             entry = entry,
             layout = layout,
             measureCount = score.measures.size,
@@ -128,6 +133,60 @@ object ScoreDocumentBuilder {
             cursorPages = cursorPages,
             cursorSystems = cursorSystems,
         )
+        // 没有可编辑音（空时间轴或无解）时不给会话：界面显示「不可用」而不是崩。
+        val editSession = if (timeline.events.isNotEmpty() && fingering.candidates.isNotEmpty()) {
+            runCatching { FingeringEditSession(timeline, fingering, solver) }.getOrNull()
+        } else {
+            null
+        }
+        return ScoreEditHost(
+            entry = entry,
+            score = score,
+            timeline = timeline,
+            editSession = editSession,
+            initialDocument = document,
+        )
+    }
+
+    /**
+     * 用新的 [FingeringResult] 重建整页排版、演奏模式排版与「线性序号 → 页/行」映射。
+     *
+     * 只替换派生的排版数据：`playback`（由时间轴派生，与指法无关）原样复用，播放器与
+     * 音频不会因为一次指法编辑被重建；返回新 [ScoreDocument]，不留旧排版引用（T-0305 集成）。
+     */
+    internal fun rebuildDocument(
+        base: ScoreDocument,
+        score: Score,
+        timeline: LinearTimeline,
+        fingering: FingeringResult,
+    ): ScoreDocument {
+        val pageLayout = layout(score, timeline, fingering)
+        val (cursorPages, cursorSystems) = cursorLocations(pageLayout, timeline)
+        return base.copy(
+            layout = pageLayout,
+            candidateCount = fingering.candidates.size,
+            performance = performanceDocument(score, timeline, fingering),
+            cursorPages = cursorPages,
+            cursorSystems = cursorSystems,
+        )
+    }
+
+    private fun performanceDocument(
+        score: Score,
+        timeline: LinearTimeline,
+        fingering: FingeringResult,
+    ): PerformanceDocument {
+        val performanceLayout = layout(
+            score = score,
+            timeline = timeline,
+            fingering = fingering,
+            rules = LayoutRules.PERFORMANCE,
+            mode = LayoutMode.PERFORMANCE,
+        )
+        return PerformanceDocument(
+            layout = performanceLayout,
+            rowTimings = ScoreTempoRowTiming(score).rows(performanceLayout),
+        )
     }
 
     /**
@@ -137,7 +196,7 @@ object ScoreDocumentBuilder {
      */
     private fun cursorLocations(
         layout: LayoutResult,
-        timeline: com.guitarscore.contract.LinearTimeline,
+        timeline: LinearTimeline,
     ): Pair<IntArray, IntArray> {
         data class SystemRef(val systemIndex: Int, val pageIndex: Int, val from: Int, val to: Int)
 
@@ -169,16 +228,27 @@ object ScoreDocumentBuilder {
         return pages to rows
     }
 
-    private fun solve(score: Score, timeline: com.guitarscore.contract.LinearTimeline): FingeringResult {
+    /**
+     * 求解器配置：速度/拍单位取自曲谱（与 score-lint 同口径）。
+     * 初始求解与 [FingeringEditSession] 的局部重算共用同一个实例，避免两套参数。
+     */
+    private fun solverFor(score: Score): FingeringSolverImpl {
         val tempo = score.tempo_map
             .minWithOrNull(compareBy({ it.measure_index }, { it.tick_in_measure }))
             ?.bpm ?: DEFAULT_TEMPO_BPM
-        val solver = FingeringSolverImpl(
+        return FingeringSolverImpl(
             settings = FingeringSolverSettings(
                 defaultTempoBpm = tempo,
                 defaultTicksPerQuarter = score.ticks_per_quarter,
             ),
         )
+    }
+
+    private fun solve(
+        score: Score,
+        timeline: LinearTimeline,
+        solver: FingeringSolverImpl,
+    ): FingeringResult {
         val kb = FingeringKnowledgeBase().load(score.tuning.tuning_id)
         // 参数全部取契约默认（束宽 64 / 3 候选 / 400 ms / 48 手型），与 score-lint 和黄金集
         // 打分同口径：同一首曲子从哪个入口解，结果必须一样。
@@ -196,7 +266,7 @@ object ScoreDocumentBuilder {
 
     private fun layout(
         score: Score,
-        timeline: com.guitarscore.contract.LinearTimeline,
+        timeline: LinearTimeline,
         fingering: FingeringResult,
         rules: LayoutRules = LayoutRules.PAGE,
         mode: LayoutMode = LayoutMode.PAGE,
