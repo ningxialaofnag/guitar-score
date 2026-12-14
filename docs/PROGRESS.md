@@ -3,7 +3,7 @@
 > 本页由 `bin/progress.py` 从 [`agents/status.yaml`](../agents/status.yaml) 生成，**不要手改**——改了下次生成就没了。
 > 最后更新：**2026-12-14**
 
-**当前状态**：平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，许可证 Apache-2.0；42 张卡完成 34 张、进行中 3 张。W0 收口到 7/8：黄金集五首通过 A0 验收（工程态，专家复核记为外部依赖），ADR-011 裁决 OMR 路线（oemer 降为参照实现、吉他谱先做版面切分、真机/语料/许可三关并入 T-0507 进入条件），唯一未完成的是 T-0007 真机音频延迟（需真机）。T-0507 首批落地：版面切分（五线谱/TAB 系统切分 + 边界回归语料）、整页视图合成（只留五线谱/TAB）与 oemer 输入预处理（缩放/切窗/装批）；第二批落地 onnxruntime 会话注入边界与重叠窗口平均合并，第三批落地模型输出后的连通域提取与符头谱表归属，第四批落地谱线语义化、小节划分与音高换算，第五批落地去倾斜与推理取消/超时，第六批落地符头空心/实心、符干配对与基础时值并修复符干被误判成小节线，第七批落地符号类别分类（Kotlin RBF-SVC + GSVM 权重导出，4 个真实 oemer 模型 256 例与 sklearn 一致）；第八批落地休止符候选与 rests/rests_above8 两阶段分类；第九批落地休止符右侧附点判定（unet 符号通道）与全/二分休止符贴线几何区分；第十批落地调号与临时记号落位（OmrSymbolInterpreter 按 oemer 思路匹配符头左侧临时记号、统计系统调号并继承系统读数，OmrNotationReader 支持按符头传入临时记号覆盖调号）；第十一批落地临时记号作用域（OmrNotationReader.read 按小节展开：同系统同小节同音高「音名+八度」继承显式临时记号，小节线后恢复调号，跨系统不继承；OmrNotatedNote 新增 accidentalInherited 区分显式/继承）；第十二批落地整页识别管线（OmrPageRecognizer：原图切版→TAB/UNKNOWN 涂白→unet/seg 推理→模型页切版→后处理，提供 recognize 与 postprocess 两个入口，符号/休止符分类器可选注入；OmrInference.preprocessor 公开以复用同一坐标系）；当时 135 个 jvm 测试全绿（含 2 个环境依赖用例）。第十三批（T-0507B 首批）落地 TAB 独立识别与五线谱交叉校验：TabGlyph/TabGlyphTemplateClassifier（数字 0–9 与 pima 三字体模板，export_tab_templates.py 可复现）、TabRecognizer（去谱线→连通域→圈号→压线数字按最近谱线归弦→多位数合并→品位与发声音高；线外标注竖向合并后判 pima）、TabNotationCrossValidator（多重集音高比对，缺失/多余/八度差/未认出品位/未配对系统均报冲突）；OmrPageRecognizer 可选注入 tabRecognizer；当前 153 个 jvm 测试全绿（含 2 个环境依赖用例）。第十四批（T-0507B 第二批）真实出版页校准：以 PDF 文本层（pdfminer，CenturySchL-Bold 字体）取 Sor Op.60 第 1 页 63 个 TAB 品位数字作真值，修正前 37/63 正确；TAB 专用严格二值化 C=40（3/8 混淆根因）、跨线数字合并 mergeAcrossLines（压线数字被擦线切成两半，只合并上下沿贴同一条线的碎片，避免相邻弦和弦误并）、品位数字宽高上下限剔除弦名/花体 TAB 谱号/小节线碎片、pima 吸附增加垂直 ≤1.3 行距且未吸附只记 pima_unattached 警告；实测 sor-op60-real 3 系统 63/63 全对（precision=recall=1.000，0 pima，32ms）、lagrima-p1 4 系统 69 事件（19ms）、tabi 无 TAB；新增 4 个测试（3 common + 1 jvm 真值基准 TabRealPageJvmFixtureTest），全模块 153 个 jvm 测试全绿。W5 听音链路收官；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通；CI 骨架收口（ADR-010）。
+**当前状态**：平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，许可证 Apache-2.0；42 张卡完成 35 张、进行中 3 张。W0 收口到 7/8：黄金集五首通过 A0 验收（工程态，专家复核记为外部依赖），ADR-011 裁决 OMR 路线（oemer 降为参照实现、吉他谱先做版面切分、真机/语料/许可三关并入 T-0507 进入条件），唯一未完成的是 T-0007 真机音频延迟（需真机）。T-0507 首批落地：版面切分（五线谱/TAB 系统切分 + 边界回归语料）、整页视图合成（只留五线谱/TAB）与 oemer 输入预处理（缩放/切窗/装批）；第二批落地 onnxruntime 会话注入边界与重叠窗口平均合并，第三批落地模型输出后的连通域提取与符头谱表归属，第四批落地谱线语义化、小节划分与音高换算，第五批落地去倾斜与推理取消/超时，第六批落地符头空心/实心、符干配对与基础时值并修复符干被误判成小节线，第七批落地符号类别分类（Kotlin RBF-SVC + GSVM 权重导出，4 个真实 oemer 模型 256 例与 sklearn 一致）；第八批落地休止符候选与 rests/rests_above8 两阶段分类；第九批落地休止符右侧附点判定（unet 符号通道）与全/二分休止符贴线几何区分；第十批落地调号与临时记号落位（OmrSymbolInterpreter 按 oemer 思路匹配符头左侧临时记号、统计系统调号并继承系统读数，OmrNotationReader 支持按符头传入临时记号覆盖调号）；第十一批落地临时记号作用域（OmrNotationReader.read 按小节展开：同系统同小节同音高「音名+八度」继承显式临时记号，小节线后恢复调号，跨系统不继承；OmrNotatedNote 新增 accidentalInherited 区分显式/继承）；第十二批落地整页识别管线（OmrPageRecognizer：原图切版→TAB/UNKNOWN 涂白→unet/seg 推理→模型页切版→后处理，提供 recognize 与 postprocess 两个入口，符号/休止符分类器可选注入；OmrInference.preprocessor 公开以复用同一坐标系）；当时 135 个 jvm 测试全绿（含 2 个环境依赖用例）。第十三批（T-0507B 首批）落地 TAB 独立识别与五线谱交叉校验：TabGlyph/TabGlyphTemplateClassifier（数字 0–9 与 pima 三字体模板，export_tab_templates.py 可复现）、TabRecognizer（去谱线→连通域→圈号→压线数字按最近谱线归弦→多位数合并→品位与发声音高；线外标注竖向合并后判 pima）、TabNotationCrossValidator（多重集音高比对，缺失/多余/八度差/未认出品位/未配对系统均报冲突）；OmrPageRecognizer 可选注入 tabRecognizer；当前 153 个 jvm 测试全绿（含 2 个环境依赖用例）。第十四批（T-0507B 第二批）真实出版页校准：以 PDF 文本层（pdfminer，CenturySchL-Bold 字体）取 Sor Op.60 第 1 页 63 个 TAB 品位数字作真值，修正前 37/63 正确；TAB 专用严格二值化 C=40（3/8 混淆根因）、跨线数字合并 mergeAcrossLines（压线数字被擦线切成两半，只合并上下沿贴同一条线的碎片，避免相邻弦和弦误并）、品位数字宽高上下限剔除弦名/花体 TAB 谱号/小节线碎片、pima 吸附增加垂直 ≤1.3 行距且未吸附只记 pima_unattached 警告；实测 sor-op60-real 3 系统 63/63 全对（precision=recall=1.000，0 pima，32ms）、lagrima-p1 4 系统 69 事件（19ms）、tabi 无 TAB；新增 4 个测试（3 common + 1 jvm 真值基准 TabRealPageJvmFixtureTest），全模块 153 个 jvm 测试全绿。W5 听音链路收官；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通；CI 骨架收口（ADR-010）。 T-0508 落地（a64085c/9763a90）：core/audio 新增 PracticeSession（起音入队、音高按 0.12 s 窗口配对、超时补投、收尾幂等，ignoreErrors/correct 透传校准器）；ios/app 新增 PracticeController 把 AudioCaptureSession 的起音/音高/块时钟接到校准器，AudioCaptureSession 增 setOnsetListener/setPitchListener 且块回调移到本块起音/音高分析之后；App 加「校准」模式侧栏（实时计数、严格度、结束后报告：正确率/逐小节色块/建议）、谱面实时光标与错音漏音标记、--practice 参数；ScoreDocument 增 secondsPerTickHint，EditHost 只把时间轴交给控制器。合成测试集端到端（20 音 120 BPM，注入 5 错音 3 漏音 2 多音）：检出 10/10、正确音误报 0/12、起音→判定最大 0.1124 s/均值 0.1064 s、末光标 19；core/audio 104→109、ios/app 70→76 测试全绿，全量 jvm 948/0；模拟器校准模式截图 docs/handoff/assets/calibration-mode.png。缺口：真机录音与 T-0007 声学延迟未测、0.6/50 音分门限未在真实尼龙弦录音标定、10 分钟真实音频跟随未跑、忽略误报/手工纠正按钮与转谱导出入口未接界面、安卓/鸿蒙无校准模式。见 docs/handoff/calibration-integration.md。
 
 ## 一眼看全
 
@@ -15,9 +15,9 @@
 | W3 | 14–18 | 阶段 2 后半 + 阶段 3 前半 | 6 | 5 | 1 | `████████░░` 83% |
 | W4 | 18–22 | 阶段 3 完成 | 4 | 4 | 0 | `██████████` 100% |
 | W5 | 22–28 | 阶段 4 实时校准 | 6 | 6 | 0 | `██████████` 100% |
-| W6 | 28–32 | 阶段 6 打磨与试用 | 5 | 0 | 1 | `░░░░░░░░░░` 0% |
+| W6 | 28–32 | 阶段 6 打磨与试用 | 5 | 1 | 1 | `██░░░░░░░░` 20% |
 | W4–W6 | 18–32 | 跨波次并行：识谱线（阶段 5） | 1 | 0 | 1 | `░░░░░░░░░░` 0% |
-| **合计** | 0–32 | 七个阶段 | **42** | **34** | **3** | `████████░░` 81% |
+| **合计** | 0–32 | 七个阶段 | **42** | **35** | **3** | `████████░░` 83% |
 
 ## 里程碑
 
@@ -124,7 +124,7 @@
 | 状态 | 卡号 | 角色 | 内容 | 依赖 | 交付物 |
 |---|---|---|---|---|---|
 | 🟡 进行中 | T-0507B | A6 | TAB 独立识别：弦线定位、品位数字、圈号与 pima，与五线谱交叉校验 | T-0507 | TAB 识别结果 + 音高一致性校验（不一致即报冲突） |
-| ⬜ 待开工 | T-0508 | A8 | 校准集成、调延迟、端到端验收 | T-0505 | 验收记录 |
+| ✅ 完成 | T-0508 | A8 | 校准集成、调延迟、端到端验收 | T-0505 | 验收记录 |
 | ⬜ 待开工 | T-0601 | A4 | 鸿蒙 NEXT 原生适配与真机验收（CMP ohos 分支 + @ohos/onnxruntime） | T-0404 | 鸿蒙原生构建 + 验收报告 |
 | ⬜ 待开工 | T-0602 | A4 | 崩溃上报与关键埋点 | T-0404 | 埋点表 |
 | ⬜ 待开工 | T-0603 | A8 | 打包签名、试用组织、回滚演练 | T-0404 | 试用包 + 回滚记录 |

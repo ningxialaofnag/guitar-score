@@ -119,8 +119,9 @@ PracticeReport            契约结构（per_note / summary / extras / manual_co
 
 ## 8. 缺口（下一步接哪里）
 
-1. **未接界面**：`PracticeDigest` / `renderPracticeReport()` 还没有被 App 调用。练习结束页
-   （正确率、逐小节色块、建议列表）属 T-0508 集成；`audio-check` 自检页目前只看采集与检测。
+1. **未接界面**（T-0508 已补）：练习结束页（正确率、逐小节色块、建议列表）已接进 App 的
+   「校准」模式侧栏（`PracticeSidePanel`），见 `calibration-integration.md`；
+   `audio-check` 自检页仍只看采集与检测。
 2. **和弦与延音仍是空白**：`chord_missing_note` / `sustain_short` 需要多基频与包络，
    与 T-0508 的真实录音标定一起做；现在它们不会被产出，也不会被伪造。
 3. **阈值只在合成信号上标定**：`suspect/confirmed` 与音分门限都取自契约默认值 + 合成演奏，
