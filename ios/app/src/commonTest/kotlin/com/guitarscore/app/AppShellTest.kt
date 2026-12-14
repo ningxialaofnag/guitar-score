@@ -77,6 +77,14 @@ class LaunchArgumentsTest {
     }
 
     @Test
+    fun parses_audio_check_flags() {
+        assertTrue(LaunchArguments.parseAudioCheck(listOf("--audio-check")))
+        assertTrue(LaunchArguments.parseAudioCheck(listOf("--audio-check-start")))
+        assertTrue(LaunchArguments.parseAudioCheckStart(listOf("--audio-check", "--audio-check-start")))
+        assertTrue(!LaunchArguments.parseAudioCheckStart(emptyList()))
+    }
+
+    @Test
     fun parses_autoplay_flag_only_when_present() {
         assertTrue(LaunchArguments.parseAutoplay(listOf("--open", "sor-op60-no1-c-major", "--autoplay")))
         assertTrue(!LaunchArguments.parseAutoplay(listOf("--open", "sor-op60-no1-c-major")))

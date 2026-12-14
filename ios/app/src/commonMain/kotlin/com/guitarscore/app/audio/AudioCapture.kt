@@ -1,0 +1,169 @@
+package com.guitarscore.app.audio
+
+import com.guitarscore.contract.PcmChunk
+import com.guitarscore.core.audio.AudioCaptureConfig
+import com.guitarscore.core.audio.AudioPipeline
+import com.guitarscore.core.audio.CapturedPcmBlock
+import com.guitarscore.core.audio.LevelReading
+import kotlin.concurrent.Volatile
+
+/** 采集层状态；STARTING 包含「等用户点麦克风权限」。 */
+enum class CaptureStatus { IDLE, STARTING, RUNNING, ERROR }
+
+/**
+ * 采集快照。音频线程只整体替换这个不可变对象，界面每 100 ms 读一次；
+ * 不在音频回调里碰 Compose 状态，避免每 11.6 ms 触发一次组合。
+ */
+data class CaptureSnapshot(
+    val status: CaptureStatus = CaptureStatus.IDLE,
+    val message: String? = null,
+    val platformName: String = "",
+    val sampleRateHz: Int = 0,
+    val frameSizeSamples: Int = 0,
+    val blocks: Long = 0,
+    val chunks: Long = 0,
+    val samplesReceived: Long = 0,
+    val droppedSamples: Long = 0,
+    val dspAvgMillis: Double = 0.0,
+    val dspMaxMillis: Double = 0.0,
+    val inputLevel: LevelReading = LevelReading(-120.0, -120.0),
+    val noiseFloorDbfs: Double = -120.0,
+    val estimatedLatencyMillis: Double? = null,
+)
+
+/**
+ * 平台采集器：只负责「打开麦克风 → 交出一块交错 Float PCM → 关闭」。
+ *
+ * 降噪、声道下混、固定帧长分块全在 [AudioPipeline] 的公共代码里，三端一致。
+ * [start] 返回 true 表示已经开始请求/启动；权限被拒、设备不存在等异步失败通过
+ * `onError` 回来（iOS 的权限弹窗必然异步）。
+ */
+interface PlatformAudioCapture {
+    val platformName: String
+    /** 结构性延迟估计（IO 缓冲 + 引擎报告值），**不是**声学往返实测。 */
+    val estimatedLatencyMillis: Double?
+
+    fun start(
+        config: AudioCaptureConfig,
+        onBlock: (CapturedPcmBlock) -> Unit,
+        onError: (String) -> Unit,
+    ): Boolean
+
+    fun stop()
+}
+
+expect fun createPlatformAudioCapture(): PlatformAudioCapture
+
+/**
+ * 把平台采集器接到公共管线上，并发布给界面轮询的快照。
+ *
+ * 只允许一个采集线程；`onBlock` 由平台实现保证串行。停止时先让平台停掉回调，
+ * 再丢弃管线，避免停止后还有一块数据把状态改回 RUNNING。
+ */
+class AudioCaptureSession(
+    private val platform: PlatformAudioCapture,
+    private val config: AudioCaptureConfig = AudioCaptureConfig(),
+) {
+    private var pipeline: AudioPipeline? = null
+    private var chunkListener: ((PcmChunk) -> Unit)? = null
+
+    private var totalDspNanos = 0L
+    private var maxDspNanos = 0L
+    private var blockCount = 0L
+    private var chunkCount = 0L
+    private var samplesReceived = 0L
+    private var droppedSamples = 0L
+
+    @Volatile
+    private var snapshot: CaptureSnapshot = CaptureSnapshot(platformName = platform.platformName)
+
+    fun snapshot(): CaptureSnapshot = snapshot
+
+    /** T-0502 起音检测从这条回调取固定帧长的 PCM；现在只用于自检页计数。 */
+    fun setChunkListener(listener: ((PcmChunk) -> Unit)?) {
+        chunkListener = listener
+    }
+
+    fun start() {
+        val current = snapshot
+        if (current.status == CaptureStatus.RUNNING || current.status == CaptureStatus.STARTING) return
+
+        pipeline = null
+        totalDspNanos = 0
+        maxDspNanos = 0
+        blockCount = 0
+        chunkCount = 0
+        samplesReceived = 0
+        droppedSamples = 0
+        snapshot = current.copy(
+            status = CaptureStatus.STARTING,
+            message = "正在请求麦克风…",
+            sampleRateHz = 0,
+            frameSizeSamples = 0,
+            blocks = 0,
+            chunks = 0,
+            samplesReceived = 0,
+            droppedSamples = 0,
+            dspAvgMillis = 0.0,
+            dspMaxMillis = 0.0,
+            inputLevel = LevelReading(-120.0, -120.0),
+            noiseFloorDbfs = -120.0,
+        )
+
+        val started = platform.start(config, ::onBlock, ::onError)
+        if (!started) {
+            snapshot = snapshot.copy(
+                status = CaptureStatus.ERROR,
+                message = "无法打开麦克风；检查系统输入设备与权限",
+            )
+        }
+    }
+
+    fun stop() {
+        platform.stop()
+        pipeline?.reset()
+        pipeline = null
+        val current = snapshot
+        if (current.status != CaptureStatus.ERROR) {
+            snapshot = current.copy(status = CaptureStatus.IDLE, message = "已停止")
+        }
+    }
+
+    private fun onBlock(block: CapturedPcmBlock) {
+        if (block.sampleRateHz <= 0 || block.channelCount <= 0 || block.samples.isEmpty()) return
+        val currentPipeline = pipeline ?: AudioPipeline(config, block.sampleRateHz).also { pipeline = it }
+        val output = currentPipeline.accept(block)
+
+        totalDspNanos += output.dspNanos
+        if (output.dspNanos > maxDspNanos) maxDspNanos = output.dspNanos
+        blockCount++
+        chunkCount += output.chunks.size
+        samplesReceived += block.samples.size / block.channelCount
+        droppedSamples += block.droppedSamples
+        for (chunk in output.chunks) chunkListener?.invoke(chunk)
+
+        snapshot = CaptureSnapshot(
+            status = CaptureStatus.RUNNING,
+            message = null,
+            platformName = platform.platformName,
+            sampleRateHz = block.sampleRateHz,
+            frameSizeSamples = config.frameSizeSamples,
+            blocks = blockCount,
+            chunks = chunkCount,
+            samplesReceived = samplesReceived,
+            droppedSamples = droppedSamples,
+            dspAvgMillis = if (blockCount == 0L) 0.0 else totalDspNanos / 1_000_000.0 / blockCount,
+            dspMaxMillis = maxDspNanos / 1_000_000.0,
+            inputLevel = output.inputLevel,
+            noiseFloorDbfs = output.noiseFloorDbfs,
+            estimatedLatencyMillis = platform.estimatedLatencyMillis,
+        )
+    }
+
+    private fun onError(message: String) {
+        snapshot = snapshot.copy(
+            status = CaptureStatus.ERROR,
+            message = message,
+        )
+    }
+}

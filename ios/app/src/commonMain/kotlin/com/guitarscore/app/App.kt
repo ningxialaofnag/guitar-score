@@ -56,11 +56,16 @@ import com.guitarscore.app.annotation.platformAnnotationStore
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditPanel
 import com.guitarscore.ui.edit.FingeringEditRow
+import com.guitarscore.app.audio.AudioCaptureSession
+import com.guitarscore.app.audio.CaptureSnapshot
+import com.guitarscore.app.audio.CaptureStatus
+import com.guitarscore.app.audio.createPlatformAudioCapture
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackLoop
 import com.guitarscore.app.playback.PlaybackPlayer
 import com.guitarscore.app.playback.createPlaybackAudio
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -115,6 +120,12 @@ object LaunchArguments {
     /** 调试：进入编辑模式并确定性应用一次换弦换品的指法修改（验证页面重排用）。 */
     const val EDIT_DEMO_FLAG = "--edit-demo"
 
+    /** 调试/自检：打开「听音自检」页（T-0501 采集接入层的可视验收）。 */
+    const val AUDIO_CHECK_FLAG = "--audio-check"
+
+    /** 调试/自检：打开自检页后立即请求麦克风（无头模拟器需要先授予麦克风权限）。 */
+    const val AUDIO_CHECK_START_FLAG = "--audio-check-start"
+
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
@@ -141,6 +152,13 @@ object LaunchArguments {
 
     /** 调试用：`--edit-demo` 进编辑模式并确定性应用一次改指法。 */
     fun parseEditDemo(args: List<String>): Boolean = EDIT_DEMO_FLAG in args
+
+    /** 调试用：`--audio-check` 进听音自检页；带 `--audio-check-start` 也进同一页。 */
+    fun parseAudioCheck(args: List<String>): Boolean =
+        AUDIO_CHECK_FLAG in args || AUDIO_CHECK_START_FLAG in args
+
+    /** 调试用：`--audio-check-start` 进自检页并自动开始采集。 */
+    fun parseAudioCheckStart(args: List<String>): Boolean = AUDIO_CHECK_START_FLAG in args
 
     /** 调试用：`--zoom <倍率>`；非法或越界（0.5..4）返回 null。 */
     fun parseZoom(args: List<String>): Float? {
@@ -169,6 +187,8 @@ fun GuitarScoreApp(
     initialZoom: Float = 1.0f,
     initialEdit: Boolean = false,
     initialEditDemo: Boolean = false,
+    initialAudioCheck: Boolean = false,
+    initialAudioCheckStart: Boolean = false,
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val scope = rememberCoroutineScope()
@@ -176,12 +196,21 @@ fun GuitarScoreApp(
     var importing by remember { mutableStateOf(false) }
     var libraryError by remember { mutableStateOf<String?>(null) }
     var selectedId by remember { mutableStateOf(initialScoreId) }
+    var audioCheck by remember { mutableStateOf(initialAudioCheck) }
 
     LaunchedEffect(Unit) {
         userEntries = withContext(Dispatchers.Default) {
             library.adoptPendingImports()
             library.entries()
         }
+    }
+
+    if (audioCheck) {
+        AudioCheckScreen(
+            autoStart = initialAudioCheckStart,
+            onBack = { audioCheck = false },
+        )
+        return
     }
 
     val allEntries = BundledLibrary.entries + userEntries
@@ -219,6 +248,7 @@ fun GuitarScoreApp(
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
                 }
             },
+            onAudioCheck = { audioCheck = true },
         )
     } else {
         ReaderScreen(
@@ -245,6 +275,7 @@ private fun LibraryScreen(
     onOpen: (LibraryEntry) -> Unit,
     onImport: () -> Unit,
     onDelete: (LibraryEntry) -> Unit,
+    onAudioCheck: () -> Unit,
 ) {
     val bundledCount = entries.count { it.source == LibrarySource.BUNDLED }
     val userCount = entries.count { it.source == LibrarySource.USER }
@@ -270,6 +301,16 @@ private fun LibraryScreen(
                     style = TextStyle(fontSize = 14.sp, color = MUTED),
                 )
             }
+            BasicText(
+                text = "听音自检",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(DISABLED_BG)
+                    .clickable(onClick = onAudioCheck)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = ACCENT),
+            )
+            Spacer(Modifier.width(10.dp))
             BasicText(
                 text = if (importing) "导入中…" else "导入 MusicXML",
                 modifier = Modifier
@@ -350,6 +391,199 @@ private fun LibraryRow(entry: LibraryEntry, onClick: () -> Unit, onDelete: (() -
         }
     }
 }
+
+@Composable
+private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
+    val session = remember { AudioCaptureSession(createPlatformAudioCapture()) }
+    var snap by remember { mutableStateOf(session.snapshot()) }
+
+    LaunchedEffect(Unit) {
+        if (autoStart) session.start()
+        while (true) {
+            snap = session.snapshot()
+            delay(100)
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { session.stop() }
+    }
+
+    val statusText = when (snap.status) {
+        CaptureStatus.IDLE -> "未开始"
+        CaptureStatus.STARTING -> "等待麦克风…"
+        CaptureStatus.RUNNING -> "采集中"
+        CaptureStatus.ERROR -> "出错"
+    }
+    val statusColor = when (snap.status) {
+        CaptureStatus.RUNNING -> Color(0xFF2E7D32)
+        CaptureStatus.ERROR -> Color(0xFFB3261E)
+        else -> MUTED
+    }
+    val level = ((snap.inputLevel.rmsDbfs + 60.0) / 60.0).coerceIn(0.0, 1.0).toFloat()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PAPER)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(horizontal = 28.dp, vertical = 22.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "← 曲库",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(DISABLED_BG)
+                    .clickable(onClick = onBack)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = ACCENT),
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                BasicText(
+                    text = "听音自检",
+                    style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
+                )
+                BasicText(
+                    text = "T-0501 PCM 采集接入层 · ${snap.platformName}",
+                    style = TextStyle(fontSize = 13.sp, color = MUTED),
+                )
+            }
+            BasicText(
+                text = statusText,
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = statusColor),
+            )
+        }
+
+        Spacer(Modifier.height(22.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(CARD)
+                .padding(20.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = "输入电平",
+                    style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = "${fmt1(snap.inputLevel.rmsDbfs)} dBFS · 峰值 ${fmt1(snap.inputLevel.peakDbfs)} dB",
+                    style = TextStyle(fontSize = 13.sp, color = MUTED),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(20.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(DISABLED_BG),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(level)
+                        .fillMaxHeight()
+                        .background(if (snap.inputLevel.peakDbfs > -3.0) Color(0xFFB3261E) else ACCENT),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            BasicText(
+                text = "门限（噪声底）${fmt1(snap.noiseFloorDbfs)} dBFS。降噪只压间歇噪声；" +
+                    "与琴声同时存在的宽带噪声不会被压掉。",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+            if (snap.message != null) {
+                Spacer(Modifier.height(10.dp))
+                BasicText(
+                    text = snap.message.orEmpty(),
+                    style = TextStyle(
+                        fontSize = 13.sp,
+                        color = if (snap.status == CaptureStatus.ERROR) Color(0xFFB3261E) else ACCENT,
+                    ),
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            AudioStat("采样率", if (snap.sampleRateHz == 0) "—" else "${snap.sampleRateHz} Hz")
+            AudioStat("分块", if (snap.frameSizeSamples == 0) "—" else "${snap.frameSizeSamples} 帧 / 块")
+            AudioStat("已收块 / 已出帧", "${snap.blocks} / ${snap.chunks}")
+            AudioStat("样本数 / 丢样本", "${snap.samplesReceived} / ${snap.droppedSamples}")
+            AudioStat("DSP 平均 / 峰值", "${fmt2(snap.dspAvgMillis)} / ${fmt2(snap.dspMaxMillis)} ms")
+            AudioStat(
+                "结构延迟估计",
+                snap.estimatedLatencyMillis?.let { "${fmt1(it)} ms（IO 缓冲 + 引擎报告，不是声学实测）" }
+                    ?: "—",
+            )
+            Spacer(Modifier.height(12.dp))
+            BasicText(
+                text = "这一页只验证「麦克风 → Float PCM → 降噪 → 固定帧长」接入层。" +
+                    "起音、音高、对齐在 T-0502…T-0504；真机声学延迟还没有仪器数据。",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+        }
+
+        Spacer(Modifier.height(14.dp))
+        Row {
+            val canAct = snap.status != CaptureStatus.STARTING
+            BasicText(
+                text = when {
+                    snap.status == CaptureStatus.RUNNING -> "停止采集"
+                    snap.status == CaptureStatus.ERROR -> "重试"
+                    else -> "开始采集"
+                },
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (canAct) ACCENT else DISABLED_BG)
+                    .clickable(enabled = canAct) {
+                        if (snap.status == CaptureStatus.RUNNING) {
+                            session.stop()
+                        } else {
+                            session.start()
+                        }
+                    }
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                style = TextStyle(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (canAct) Color.White else DISABLED_FG,
+                ),
+            )
+            Spacer(Modifier.width(12.dp))
+            BasicText(
+                text = "停止不会释放权限；下次开始不再弹窗。",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                modifier = Modifier.align(Alignment.CenterVertically),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AudioStat(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 5.dp),
+    ) {
+        BasicText(text = label, style = TextStyle(fontSize = 14.sp, color = MUTED))
+        Spacer(Modifier.weight(1f))
+        BasicText(text = value, style = TextStyle(fontSize = 14.sp, color = INK))
+    }
+}
+
+private fun fmt1(value: Double): String = "${((value * 10.0).roundToInt() / 10.0)}"
+
+private fun fmt2(value: Double): String = "${((value * 100.0).roundToInt() / 100.0)}"
 
 @Composable
 private fun ReaderScreen(

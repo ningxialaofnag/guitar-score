@@ -45,6 +45,8 @@ kotlin {
             implementation(project(":core:musicxml"))
             implementation(project(":core:fingering"))
             implementation(project(":core:theory"))
+            // T-0501：PCM 采集管线的公共部分（降噪/分块/电平）在 :core:audio。
+            implementation(project(":core:audio"))
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.ui)

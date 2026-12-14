@@ -19,6 +19,8 @@ fun MainViewController(): UIViewController {
     val zoom = LaunchArguments.parseZoom(arguments) ?: 1.0f
     val edit = LaunchArguments.parseEdit(arguments)
     val editDemo = LaunchArguments.parseEditDemo(arguments)
+    val audioCheck = LaunchArguments.parseAudioCheck(arguments)
+    val audioCheckStart = LaunchArguments.parseAudioCheckStart(arguments)
     val controller = ComposeUIViewController {
         GuitarScoreApp(
             initialScoreId = initialScoreId,
@@ -30,6 +32,8 @@ fun MainViewController(): UIViewController {
             initialZoom = zoom,
             initialEdit = edit,
             initialEditDemo = editDemo,
+            initialAudioCheck = audioCheck,
+            initialAudioCheckStart = audioCheckStart,
         )
     }
     appRootViewController = controller
