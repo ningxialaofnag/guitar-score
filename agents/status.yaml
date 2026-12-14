@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 19 张，两条功能链（导入→指法、排版→渲染→演奏模式）已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 21 张，两条功能链（导入→指法、排版→渲染→演奏模式）已端到端跑通。
 
 waves:
   W0: doing
@@ -35,10 +35,10 @@ cards:
     note: 实测 125 s/页超 15 s 预算 8.2 倍；权重受 CVC-MUSCIMA 非商用限制；无 TAB/指法语义。结论改为「原型 + 两周三关」，产品形态改为后台导入 1–2 分钟。待 A0 裁决是否转自研轻量模型
 
   T-0005:
-    state: doing
+    state: done
     at: "2026-12-14"
-    commit: —
-    note: CMP 自绘谱面可行性 spike：iOS 目标、Skia 绘制性能、SMuFL 字体、缩放重排
+    commit: 3055f2e
+    note: 十项验证全部落盘（docs/handoff/render-spike.md）：iPad 模拟器 real 2064×2752 整页重绘 7.04 ms p50（预算 16.67）、60 秒滚动 59.7 fps、重排 8.15 ms（预算 200）、比 WebView+VexFlow 快 2.2–3.2 倍；ADR-002 据此落定自研。spike 代码不入主仓；真 iPad 与 120Hz 未验证，已写进报告 §4 待真机复核
 
   T-0002:
     state: done
@@ -75,12 +75,17 @@ cards:
     at: "2026-12-14"
     commit: a0d7920
     note: resolveLocal 窗口重算 + locked_note_ids/user_modified 逐音锁定，随 T-0203 一并落地并被契约测试覆盖（窗口/锁定/陈旧修订号/预算）；整页 352 事件、窗口 5 小节重算中位 6 ms（预算 120）；带 12 个锁定的整页求解 107 ms（预算 400）。注意：卡上「瓶颈是缺握把状态，属 T-0205」是当时误判，握把状态不在本卡范围，仍缺
+  T-0302:
+    state: done
+    at: "2026-12-14"
+    commit: 1494560
+    note: 按 system 取子集已随 T-0207 落地：LayoutResult.system(i) 返回页面逻辑坐标（不重算），eventX(li) 与整页同值；LayoutEventXTest 断言子集坐标与整页 0.0 容差一致、相对间距不变（含 SPREAD 重排后）；PERFORMANCE 模式一行一页供演奏模式消费；手写接续说明见 layout-skeleton.md §「T-0302」
 
   T-0303:
     state: doing
     at: "2026-12-14"
     commit: 9ac901e
-    note: 渲染层与 :ui 已落地（0.55–0.96 ms 整页，三张渲染图）；iPad 外壳 :ios:app 已在 iPad Pro 13" 模拟器跑通「曲库（5 首内置公有领域）→ 整页看谱」并出 GuitarScore-debug.app 与真实截屏；6 个测试通过；缺安卓/鸿蒙外壳、用户导入曲库与持久化（ADR-006）、真机签名包
+    note: 渲染层与 :ui 已落地（0.55–0.96 ms 整页，三张渲染图）；iPad 外壳 :ios:app 已在 iPad Pro 13" 模拟器跑通「曲库 → 整页看谱」并出 GuitarScore-debug.app 与真实截屏；**用户曲库按 ADR-006 落地**：Documents/Library/<score_id>.musicxml + Documents/Inbox 转正 + 文档选择器按钮，:ios:app 14 个测试通过，模拟器实测放入一份带独立元数据的 MusicXML 后自动入库、列出并能打开排出整页谱面（docs/handoff/assets/ios-library-user-import.png、ios-reader-user-import.png）；缺安卓/鸿蒙外壳、文档选择器点击验证、真机签名包
 
   T-0305:
     state: done
