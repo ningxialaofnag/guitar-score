@@ -217,6 +217,65 @@ class TabRecognitionTest {
         assertTrue(reading.systems.single().warnings.any { it.startsWith(TabRecognizer.WARN_FRET_UNRECOGNIZED) })
     }
 
+    /** 干净的 0（无斜杠），用于压线修复/和弦用例；TabTestGlyphs 的 0 带内部斜笔画，被整行擦掉后会像 8。 */
+    private val cleanZero = listOf("01110", "10001", "10001", "10001", "10001", "10001", "01110")
+
+    @Test
+    fun digitOnContinuousStaffLineIsRepairedAfterLineErasure() {
+        // 真实出版谱里数字压着的谱线不一定在数字处留白：长横线被整段擦掉时会把数字切成上下两半。
+        val canvas = Canvas(240, 160)
+        for (i in 0 until 6) canvas.hline(40 + i * 12, 10, 230)
+        canvas.glyph(cleanZero, 80, 33, 2, halo = 0)
+        val layout = tabLayout(240, 160, listOf(tabSystem(0)))
+        val system = TabRecognizer().recognize(canvas.toImage(), layout).systems.single()
+        assertEquals(1, system.events.size, "压线数字应合并回一个事件：${system.events.size}")
+        val event = system.events.single()
+        assertEquals(1, event.string)
+        assertEquals(0, event.fret)
+        assertEquals(64, event.midi)
+        assertTrue(system.warnings.isEmpty(), "干净页面不应有警告：${system.warnings}")
+    }
+
+    @Test
+    fun chordDigitsOnAdjacentStringsStaySeparate() {
+        // 弦距 15px、数字高 14px：上下两个品位的数字只隔 1px，不能被竖向合并成一个。
+        val canvas = Canvas(240, 200)
+        for (i in 0 until 6) canvas.hline(40 + i * 15, 10, 230)
+        canvas.glyph(cleanZero, 100, 48, 2, halo = 0)
+        canvas.glyph(cleanZero, 100, 63, 2, halo = 0)
+        val system = tabSystem(0, topLineY = 40.0, pitch = 15.0, band = PixelRect(0, 10, 240, 170))
+        val layout = tabLayout(240, 200, listOf(system))
+        val events = TabRecognizer().recognize(canvas.toImage(), layout).systems.single().events
+        assertEquals(
+            listOf(2 to 0, 3 to 0),
+            events.map { it.string to it.fret }.sortedBy { it.first },
+        )
+    }
+
+    @Test
+    fun headerTextAndUnattachedPimaAreNotEmitted() {
+        // 弦名/花体谱号文字：矮而宽（0.53 行距高 / 1.33 行距宽），不应成为品位事件或 pima。
+        val canvas = Canvas(300, 200)
+        for (i in 0 until 6) canvas.hline(40 + i * 15, 10, 290)
+        canvas.fillRect(50, 49, 70, 60, 0) // 宽 20px=1.33 行距、高 11px 的“文字块”，压在弦 2 上
+        canvas.fillRect(60, 64, 74, 72, 0) // 宽 14px、高 8px（0.53 行距）的文字块，压在弦 3 上
+        // 真实品位数字：弦 4、x=200
+        canvas.glyph(cleanZero, 200, 78, 2, halo = 0)
+        // 远离任何事件的手指字母：只记警告，不输出 pima。
+        canvas.glyph(TabTestGlyphs.letters.getValue('a'), 260, 84, 2, halo = 0)
+        val system = tabSystem(0, topLineY = 40.0, pitch = 15.0, band = PixelRect(0, 10, 300, 170))
+        val layout = tabLayout(300, 200, listOf(system))
+        val reading = TabRecognizer().recognize(canvas.toImage(), layout).systems.single()
+        assertEquals(1, reading.events.size, "文字块不应成为品位事件：" + reading.events.joinToString { "s${it.string}:${it.digits}@${it.x.toInt()}/${it.rect.top}" })
+        assertEquals(4, reading.events.single().string)
+        assertEquals(0, reading.events.single().fret)
+        assertTrue(reading.pima.isEmpty(), "离事件太远的字母不应输出：${reading.pima.map { it.finger }}")
+        assertTrue(
+            reading.warnings.any { it.startsWith(TabRecognizer.WARN_PIMA_UNATTACHED) },
+            "未吸附的字母候选应记警告：${reading.warnings}",
+        )
+    }
+
     @Test
     fun pageWithoutTabSystemsReturnsWarningAndNoSystems() {
         val canvas = Canvas(240, 160)
