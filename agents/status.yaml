@@ -82,6 +82,18 @@ cards:
     commit: 7ec4a5b
     note: 六项软代价 153 个测试；权重全在 rules/v1.0.0/，算法零字面量；改权重生效不用动代码；权重未经黄金集标定
 
+  T-0306:
+    state: done
+    at: "2026-12-14"
+    commit: 6054d1a
+    note: 十个视觉回归用例与基线 135 KB；比对零依赖，容差用差异率；改坏 staff_to_tab_gap 4.0→3.0 全红、改回全绿；可 VISUAL_SKIP=1 跳过
+
+  T-0304:
+    state: doing
+    at: "2026-12-14"
+    commit: —
+    note: 演奏模式（按行放大 + 自动推进）
+
   T-0204:
     state: done
     at: "2026-12-14"
