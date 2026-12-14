@@ -225,6 +225,112 @@ class OmrRestTest {
     }
 
     @Test
+    fun detectsDotsOnRightUsingUnetSymbolChannel() {
+        val segMap = MapBuilder(160, 400, 4)
+            .fill(left = 20, top = 40, w = 25, h = 12, channel = OmrSegChannel.STEM_REST_BARLINE)
+            .build()
+        val seg = extractor().extractSeg(segMap)
+        val layout = layout()
+        val noteheads = OmrNoteAssigner().assign(seg.noteheads, layout)
+        val detector = OmrRestDetector(restsModel("rest_quarter"), above8Model("rest_8th"))
+
+        // 没有符号通道：明确是「未检查」，不能猜成无附点。
+        val unchecked = detector.detect(seg, layout, noteheads, segMap).single()
+        assertNull(unchecked.isDotted)
+        assertNull(unchecked.quarterBeats)
+
+        // 右侧 3×3 的符号像素（9 < 10²/7）→ 附点，四分休止符变 1.5 拍。
+        val dottedMap = MapBuilder(160, 400, 3)
+            .fill(left = 46, top = 44, w = 3, h = 3, channel = OmrUnetChannel.SYMBOL)
+            .build()
+        val dotted = detector.detect(seg, layout, noteheads, segMap, dottedMap).single()
+        assertEquals(true, dotted.isDotted)
+        assertEquals(1.5, dotted.quarterBeats)
+
+        // 0 个符号像素 → 无附点。
+        val blankMap = MapBuilder(160, 400, 3).build()
+        val plain = detector.detect(seg, layout, noteheads, segMap, blankMap).single()
+        assertEquals(false, plain.isDotted)
+        assertEquals(1.0, plain.quarterBeats)
+
+        // 符号像素过多（6×4=24 ≥ 10²/7）→ 不是附点（是别的符号或噪声）。
+        val noisyMap = MapBuilder(160, 400, 3)
+            .fill(left = 46, top = 43, w = 6, h = 4, channel = OmrUnetChannel.SYMBOL)
+            .build()
+        assertEquals(false, detector.detect(seg, layout, noteheads, segMap, noisyMap).single().isDotted)
+
+        // 只统计候选框纵向范围内的右侧区域：框下方的符号不算附点。
+        val belowMap = MapBuilder(160, 400, 3)
+            .fill(left = 46, top = 53, w = 3, h = 3, channel = OmrUnetChannel.SYMBOL)
+            .build()
+        assertEquals(false, detector.detect(seg, layout, noteheads, segMap, belowMap).single().isDotted)
+
+        // 八分休止符 + 附点 → 0.75 拍。
+        val eighth = OmrRestDetector(restsModel("rest_8th"), above8Model("rest_8th"))
+            .detect(seg, layout, noteheads, segMap, dottedMap).single()
+        assertEquals(OmrRestType.EIGHTH, eighth.type)
+        assertEquals(0.75, eighth.quarterBeats)
+    }
+
+    @Test
+    fun distinguishesWholeFromHalfRestByLineAttachment() {
+        val classMap = MapBuilder(160, 400, 4)
+            // 全休止符：挂在 y=30 的谱线下（顶边 31 近线，底边 36 离 y=40 的线 4px）。
+            .fill(left = 20, top = 31, w = 25, h = 5, channel = OmrSegChannel.STEM_REST_BARLINE)
+            // 二分休止符：坐在 y=40 的谱线上（底边 40 贴线，顶边 35 离 y=30 的线 5px）。
+            .fill(left = 100, top = 35, w = 25, h = 5, channel = OmrSegChannel.STEM_REST_BARLINE)
+            // 上下都不贴线（顶 3px、底 2px，差距 1px < 0.2×10 的容差）→ 未知，不硬猜。
+            .fill(left = 130, top = 33, w = 25, h = 5, channel = OmrSegChannel.STEM_REST_BARLINE)
+            .build()
+        val seg = extractor().extractSeg(classMap)
+        val layout = layout()
+        val noteheads = OmrNoteAssigner().assign(seg.noteheads, layout)
+        val symbolMap = MapBuilder(160, 400, 3).build()
+
+        val rests = OmrRestDetector(restsModel("rest_whole"), above8Model("rest_8th"))
+            .detect(seg, layout, noteheads, classMap, symbolMap)
+
+        assertEquals(3, rests.size)
+        val whole = rests.single { it.rect.left == 20 }
+        val half = rests.single { it.rect.left == 100 }
+        val unknown = rests.single { it.rect.left == 130 }
+        assertEquals(OmrRestType.WHOLE_HALF, whole.type)
+        assertEquals(OmrWholeHalfRestKind.WHOLE, whole.wholeHalfKind)
+        assertEquals(4.0, whole.quarterBeats)
+        assertEquals(OmrWholeHalfRestKind.HALF, half.wholeHalfKind)
+        assertEquals(2.0, half.quarterBeats)
+        assertNull(unknown.wholeHalfKind)
+        assertNull(unknown.quarterBeats, "全/二分未知且带附点信息缺失时不能给拍数")
+
+        // 全休止符 + 附点 → 6 拍；二分休止符 + 附点 → 3 拍。
+        val dottedMap = MapBuilder(160, 400, 3)
+            .fill(left = 46, top = 33, w = 3, h = 3, channel = OmrUnetChannel.SYMBOL)
+            .fill(left = 126, top = 36, w = 3, h = 3, channel = OmrUnetChannel.SYMBOL)
+            .build()
+        val dotted = OmrRestDetector(restsModel("rest_whole"), above8Model("rest_8th"))
+            .detect(seg, layout, noteheads, classMap, dottedMap)
+        assertEquals(6.0, dotted.single { it.rect.left == 20 }.quarterBeats)
+        assertEquals(3.0, dotted.single { it.rect.left == 100 }.quarterBeats)
+    }
+
+    @Test
+    fun rejectsMismatchedSymbolClassMap() {
+        val classMap = MapBuilder(160, 400, 4)
+            .fill(left = 20, top = 40, w = 25, h = 12, channel = OmrSegChannel.STEM_REST_BARLINE)
+            .build()
+        val seg = extractor().extractSeg(classMap)
+        val detector = OmrRestDetector(restsModel("rest_quarter"), above8Model("rest_8th"))
+        val wrongSize = MapBuilder(100, 400, 3).build()
+        assertFailsWith<IllegalArgumentException> {
+            detector.detect(seg, layout(), emptyList(), classMap, wrongSize)
+        }
+        val tooFewChannels = MapBuilder(160, 400, 2).build()
+        assertFailsWith<IllegalArgumentException> {
+            detector.detect(seg, layout(), emptyList(), classMap, tooFewChannels)
+        }
+    }
+
+    @Test
     fun classifiesAllEightRestLabelsThroughBothStages() {
         // 真实权重下的标签词表检查：rests 模型只含 rest_whole/rest_quarter/rest_8th，
         // 八分之后由 rests_above8 细分；这里验证的是布尔分流与标签映射的完整性。

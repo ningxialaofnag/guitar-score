@@ -1,5 +1,8 @@
 package com.guitarscore.core.omr
 
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
 /**
  * 休止符类型（T-0507 后处理：符号类别分类第二批）。
  *
@@ -24,6 +27,22 @@ enum class OmrRestType(val quarterBeats: Double?) {
 }
 
 /**
+ * `rests.model` 的 `rest_whole` 类只说明「全休止符或二分休止符」，两者形状相同，区别是
+ * 贴线位置：全休止符**挂在谱线上**（块在线的下方，包围盒顶边贴近谱线），二分休止符
+ * **坐在谱线上**（块在线的上方，包围盒底边贴近谱线）。
+ *
+ * 本枚举是几何判定结果（见 [OmrRestDetector] 的 `wholeHalfAttachmentToleranceInPitches`），
+ * 不是模型输出；两者都无法贴近谱线时为 null，调用方不要把 null 当成 0 拍。
+ */
+enum class OmrWholeHalfRestKind {
+    /** 全休止符：顶边贴近谱线，向下挂。 */
+    WHOLE,
+
+    /** 二分休止符：底边贴近谱线，向上坐。 */
+    HALF,
+}
+
+/**
  * 一个检出的休止符（T-0507 后处理：符号类别分类第二批）。
  *
  * [rect] 是合并后的候选框（类别图坐标）；[sourceBlobs] 是合并进这个候选框的原始连通域。
@@ -31,6 +50,17 @@ enum class OmrRestType(val quarterBeats: Double?) {
  *
  * [coarsePrediction] 是 `rests.model` 的判决；[finePrediction] 只在 `rests.model` 判为
  * `rest_8th` 后跑了 `rests_above8.model` 才非空（否则为 null）。
+ *
+ * [isDotted] 是「右侧附点」判定：null 表示调用方没有传入 unet 符号通道（未检查）；
+ * false 表示检查过但没有附点。注意附点本身不在 [rect] 内（它在候选框右侧，由 unet
+ * 的 symbols 通道确认），所以 [rect] 与 [sourceBlobs] 仍然只是休止符本体。
+ *
+ * [wholeHalfKind] 只在 [type] 为 [OmrRestType.WHOLE_HALF] 时可能非空，是贴线几何判定；
+ * 不是模型输出。它只说明休止符本体，附点与否由 [isDotted] 单独给出。
+ *
+ * [quarterBeats] 把类型、全/二分与附点合成实际拍数（四分音符 = 1）：
+ * 全休止符 4、二分 2、附点再 ×1.5；任一部分未知（[type] 为 WHOLE_HALF 但
+ * [wholeHalfKind] 为 null，或 [isDotted] 为 null）时为 null。
  */
 data class OmrRest(
     val rect: PixelRect,
@@ -40,8 +70,25 @@ data class OmrRest(
     val coarsePrediction: OmrSvmPrediction?,
     val finePrediction: OmrSvmPrediction?,
     val sourceBlobs: List<OmrBlob>,
+    val isDotted: Boolean? = null,
+    val wholeHalfKind: OmrWholeHalfRestKind? = null,
 ) {
     val systemAssigned: Boolean get() = systemIndex != null
+
+    /** 合成后的实际拍数（四分音符 = 1）；全/二分或附点状态未知时为 null。 */
+    val quarterBeats: Double?
+        get() {
+            val dotted = isDotted ?: return null
+            val base = when (type) {
+                OmrRestType.WHOLE_HALF -> when (wholeHalfKind) {
+                    OmrWholeHalfRestKind.WHOLE -> 4.0
+                    OmrWholeHalfRestKind.HALF -> 2.0
+                    null -> return null
+                }
+                else -> type.quarterBeats ?: return null
+            }
+            return if (dotted) base * 1.5 else base
+        }
 }
 
 /**
@@ -69,7 +116,13 @@ data class OmrRest(
  * - oemer 的 `filter_out_of_range_bbox`（x 在 zones 内）这里用「质心在五线谱系统内容带内」
  *   代替；
  * - 合并聚类按系统行距归一化，而不是 oemer 的全局行距（变行距页面上更稳）；
- * - 休止符附点（oemer `has_dot`）本批未做。
+ * - 附点（对应 oemer `gen_rests` 的 `has_dot`）需要额外传入 unet 的符号类别图
+ *   `symbolClassMap`：在候选框右侧 `[rect.right+1, rect.right+dotSearchWidthInPitches)` 行距内、
+ *   纵向取 `rect.top..rect.bottom` 统计 `SYMBOL` 像素数，`0 < 数量 < minArea` 即判为附点。
+ *   不传时 `isDotted` 为 null（未检查），不会瞎猜；
+ * - 全/二分休止符由贴线几何判定（oemer 不区分）：[classifyWholeHalf] 比较包围盒顶边与
+ *   底边到最近谱线的距离，顶边明显更近判 WHOLE（挂在线上），底边明显更近判 HALF（坐在
+ *   线上），否则 null。阈值是 `wholeHalfAttachmentToleranceInPitches` 倍行距。
  *
  * 模型由调用方提供（权重不进仓库）：`rests` 必须含 `rest_whole`/`rest_quarter`/`rest_8th`；
  * `rests_above8` 必须含 `rest_8th`/`rest_16th`/`rest_32nd`/`rest_64th`，否则构造时失败。
@@ -83,6 +136,12 @@ class OmrRestDetector(
     val minWidthInPitches: Double = 0.5,
     val stemHorizontalMarginInPitches: Double = 0.5,
     val stemVerticalToleranceInPitches: Double = 0.9,
+    /** 附点搜索区（候选框右侧）的宽度上限，单位行距；照 oemer `unit_size`。 */
+    val dotSearchWidthInPitches: Double = 1.0,
+    /** 附点区域内 unet 符号像素数上限（行距² 的倍数）；照 oemer `unit_size² / 7`。 */
+    val dotMaxAreaRatio: Double = 1.0 / 7.0,
+    /** 全/二分休止符判定：贴近谱线的一侧须比另一侧至少近这么多倍行距，否则记为未知。 */
+    val wholeHalfAttachmentToleranceInPitches: Double = 0.2,
     private val barlineDetector: OmrBarlineDetector = OmrBarlineDetector(),
     private val stemDetector: OmrStemDetector = OmrStemDetector(),
     private val assigner: OmrNoteAssigner = OmrNoteAssigner(),
@@ -97,6 +156,13 @@ class OmrRestDetector(
         }
         require(stemVerticalToleranceInPitches >= 0.0) {
             "stemVerticalToleranceInPitches 不能为负：$stemVerticalToleranceInPitches"
+        }
+        require(dotSearchWidthInPitches > 0.0) {
+            "dotSearchWidthInPitches 必须为正：$dotSearchWidthInPitches"
+        }
+        require(dotMaxAreaRatio > 0.0) { "dotMaxAreaRatio 必须为正：$dotMaxAreaRatio" }
+        require(wholeHalfAttachmentToleranceInPitches >= 0.0) {
+            "wholeHalfAttachmentToleranceInPitches 不能为负：$wholeHalfAttachmentToleranceInPitches"
         }
         require("rest_whole" in restsModel.classNames && "rest_quarter" in restsModel.classNames &&
             "rest_8th" in restsModel.classNames) {
@@ -117,7 +183,18 @@ class OmrRestDetector(
         layout: PageLayout,
         noteheads: List<OmrNotehead>,
         classMap: OmrClassMap,
+        /** unet 的符号类别图（3 通道，[OmrUnetChannel.SYMBOL] 通道用来确认休止符附点）。 */
+        symbolClassMap: OmrClassMap? = null,
     ): List<OmrRest> {
+        if (symbolClassMap != null) {
+            require(symbolClassMap.width == classMap.width && symbolClassMap.height == classMap.height) {
+                "symbolClassMap 尺寸 ${symbolClassMap.width}x${symbolClassMap.height} 与 classMap " +
+                    "${classMap.width}x${classMap.height} 不一致"
+            }
+            require(symbolClassMap.channels > OmrUnetChannel.SYMBOL) {
+                "symbolClassMap 至少需要 ${OmrUnetChannel.SYMBOL + 1} 个通道：${symbolClassMap.channels}"
+            }
+        }
         val barlines = barlineDetector.detect(seg, layout)
         val stems = stemDetector.detect(seg, layout)
         val systemsByIndex = layout.systems.associateBy { it.index }
@@ -178,6 +255,8 @@ class OmrRestDetector(
                     "rest_8th" -> if (fine != null) mapAbove8(fine.label) else OmrRestType.UNKNOWN
                     else -> OmrRestType.UNKNOWN
                 }
+                val dotted = symbolClassMap?.let { detectDot(it, rect, pitch) }
+                val wholeHalf = if (type == OmrRestType.WHOLE_HALF) classifyWholeHalf(rect, system) else null
                 val centroidY = (rect.top + rect.bottom) / 2.0
                 val systemAssigned = locateNotationSystem(centroidY, layout.notationSystems())
                 result += OmrRest(
@@ -188,6 +267,8 @@ class OmrRestDetector(
                     coarsePrediction = coarse,
                     finePrediction = fine,
                     sourceBlobs = cluster.sortedBy { it.id },
+                    isDotted = dotted,
+                    wholeHalfKind = wholeHalf,
                 )
             }
         }
@@ -202,7 +283,8 @@ class OmrRestDetector(
         layout: PageLayout,
         noteheads: List<OmrBlob>,
         classMap: OmrClassMap,
-    ): List<OmrRest> = detect(seg, layout, assigner.assign(noteheads, layout), classMap)
+        symbolClassMap: OmrClassMap? = null,
+    ): List<OmrRest> = detect(seg, layout, assigner.assign(noteheads, layout), classMap, symbolClassMap)
 
     private fun stemAttachesToNotehead(
         stem: OmrStem,
@@ -277,6 +359,44 @@ class OmrRestDetector(
             if (rect.bottom > bottom) bottom = rect.bottom
         }
         return PixelRect(left, top, right, bottom)
+    }
+
+    /**
+     * 附点判定：照 oemer `gen_rests` 在 unet 符号通道上统计候选框右侧区域的像素数。
+     * 区域 x 从 `rect.right + 1` 起、宽 [dotSearchWidthInPitches] 行距（右边界不包含），
+     * y 与候选框同高；像素数须大于 0 且小于 `行距² × dotMaxAreaRatio`。
+     * 返回 false 表示检查过且没有附点（含区域越界）。
+     */
+    private fun detectDot(symbolClassMap: OmrClassMap, rect: PixelRect, pitch: Double): Boolean {
+        val startX = rect.right + 1
+        val endX = minOf(rect.right + (pitch * dotSearchWidthInPitches).roundToInt(), symbolClassMap.width - 1)
+        if (startX >= endX) return false
+        val top = rect.top.coerceAtLeast(0)
+        val bottom = rect.bottom.coerceAtMost(symbolClassMap.height)
+        if (top >= bottom) return false
+        var count = 0
+        for (y in top until bottom) {
+            for (x in startX until endX) {
+                if (symbolClassMap.classAt(x, y) == OmrUnetChannel.SYMBOL) count++
+            }
+        }
+        return count > 0 && count < pitch * pitch * dotMaxAreaRatio
+    }
+
+    /**
+     * 全/二分休止符的贴线几何判定：全休止符挂在线上（顶边近线），二分休止符坐在线上
+     * （底边近线）。比较 [rect] 顶边、底边到最近谱线的距离，配合容差避免低分辨率下硬猜。
+     */
+    private fun classifyWholeHalf(rect: PixelRect, system: StaffSystem): OmrWholeHalfRestKind? {
+        if (system.lines.size < 2 || system.linePitchPx <= 0.0) return null
+        val topGap = system.lines.minOf { abs(it.y - rect.top) }
+        val bottomGap = system.lines.minOf { abs(it.y - rect.bottom) }
+        val tolerance = system.linePitchPx * wholeHalfAttachmentToleranceInPitches
+        return when {
+            topGap + tolerance < bottomGap -> OmrWholeHalfRestKind.WHOLE
+            bottomGap + tolerance < topGap -> OmrWholeHalfRestKind.HALF
+            else -> null
+        }
     }
 
     private fun mapAbove8(label: String): OmrRestType = when (label) {
