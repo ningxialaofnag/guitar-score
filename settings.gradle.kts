@@ -60,3 +60,8 @@ include(":ui:preview")
 // 它和 :ui:preview 一样是**开发与验收用的可执行程序**，不是业务模块：所以允许它同时
 // 依赖 musicxml/semantic/fingering/theory，把全链路串起来；core/ 的依赖方向表不变。
 include(":tools:score-lint")
+
+// T-0303：iPad 应用外壳（A4）。与 :ui:preview、:tools:score-lint 同性质——**装配层**：
+// 把 MusicXML → Timeline → 求解指法 → 排版 → 看谱 全链路串起来，并产出 iOS framework。
+// :ui 的依赖表不变（它仍然看不见 semantic/musicxml）；jvm 目标只用于跑外壳的单元测试。
+include(":ios:app")
