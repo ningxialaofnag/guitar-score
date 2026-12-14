@@ -52,6 +52,12 @@ cards:
     commit: c6e54be
     note: 候选枚举 38 个测试全绿；与指板表双向一致；300 音热态 2.5 µs/页；遗留 6 项规则待裁决
 
+  T-0003:
+    state: review
+    at: "2026-12-14"
+    commit: cb05269
+    note: 五首 369 个音全过校验器；协议 v1.0.0 含多解判定；全部 pending_expert_review，无演奏者双人复核；代价字段全 0 占位
+
   T-0105:
     state: done
     at: "2026-12-14"
