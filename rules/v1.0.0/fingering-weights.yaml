@@ -1,0 +1,241 @@
+# 古典吉他智能谱务系统 —— 指法软代价规则（T-0202）
+#
+# 版本 1.0.0。本文件是「六项软代价」**唯一的可编辑数值来源**；Kotlin 算法函数里
+# 不允许出现权重、阈值或系数。改这里 → 代价跟着变 → 代码不动。
+#
+# ## 六项 → 契约 cost_breakdown 七键
+#
+#   shift          → move       换把（T-0201 的 required/available ratio）
+#   stretch        → stretch    伸展（T-0201 的 TensionModel.stretchCost）
+#   open_string    → position   空弦偏好（开放把位偏好；省力 vs 音色/控制力）
+#   voice_leading  → melody     声部连续性（同弦/同把位优先）
+#   common_pattern → barre      常用指型（含 T-0201 的横按物理压力）
+#   retention      → hold       保留指（少换手型）
+#   righthand      → righthand  预留给 T-0204 右手分配；本版必须为 0
+#
+# ## 重要：这些权重没有经过黄金集标定
+#
+# T-0003 黄金集目前只有首轮标注，**没有演奏者双人复核**；现在拿它标定不算数。
+# 本文件的数字是按物理/演奏依据选的**初始工程值**，只保证方向与相对大小，不能
+# 宣称准确率。标定方法与前置条件见 ADR-007（待落定）。
+#
+# 校验：本文件由 rules/v1.0.0/fingering-weights.schema.json 描述；加载器在
+# core/fingering 的 SoftCostRulesLoader 里做严格校验（缺字段/多字段/负数/权重和
+# 不为 1.0/版本不满足都整表回退内置默认，绝不崩溃）。
+version: "1.0.0"
+min_engine_version: "1.0.0"
+
+# 七项权重必须非负、和为 1.0。改一项时必须同时调另一项保持总和，否则加载器
+# 会认为配置非法并回退内置默认（契约 H1 的「整表回退，不做部分拼接」）。
+#
+# 初始值依据（方向，不是回归结果）：
+# - stretch 最大：伸展是最直接的左手难度，也是 T-0201 唯一有物理公式的分项；
+# - shift 次之：换把断连奏、需要提前准备；时间越紧越贵；
+# - common_pattern：常用指型带来明显的手型熟悉度差异，且含横按物理压力；
+# - open_string / voice_leading / retention 同档：都是「偏好」而不是「难不难」。
+weights:
+  shift: 0.18
+  stretch: 0.28
+  open_string: 0.12
+  voice_leading: 0.12
+  common_pattern: 0.18
+  retention: 0.12
+  righthand: 0.00
+
+# 换把：T-0201 的 ratio = requiredMs / availableMs。
+# free_ratio=0.6 与 T-0201 的 ShiftAssessment.hasComfortableTime 同口径（时间充裕
+# 段）；ratio_exponent=1.5 让「刚好够」附近平滑、接近硬上限时陡增，但仍是软代价
+# 而不是禁止（物理不可行由 T-0201 的 ratio > 1.4 硬约束拦）。
+# large_jump_extra 只对 T-0201 标记的大跳（默认 >=7 品）按超出品数加价。
+shift:
+  free_ratio: 0.6
+  ratio_exponent: 1.5
+  ratio_scale: 1.0
+  large_jump_extra: 0.12
+
+# 伸展：直接乘 T-0201 的 TensionModel.stretchCost（已含按把位分段的舒适余量与
+# 二次增长）。1.0 表示不额外缩放；保留这个键是给黄金集标定留钩子。
+stretch:
+  scale: 1.0
+
+# 空弦偏好：两方面都建模。
+# - 弹空弦：音色不统一 + 不能揉弦/控制力弱 + 高音弦音色差异 + 旋律额外 + 长音
+#   额外 − 低音空弦抵扣（低音空弦是古典吉他的常用共鸣）；
+# - 该用空弦却按弦：stopped_opportunity；旋律上为音色而按弦时乘
+#   melody_stop_justification 减免；
+# - 前事件空弦、后事件按掉同弦：string_reuse_damping（必须消音）。
+# treble_max_string=3 表示 1/2/3 弦算「高音弦」。
+open_string:
+  timbre_penalty: 0.15
+  control_penalty: 0.08
+  melody_extra: 0.25
+  sustained_extra: 0.15
+  bass_relief: 0.15
+  treble_extra: 0.06
+  treble_max_string: 3
+  stopped_opportunity: 0.20
+  melody_stop_justification: 0.6
+  string_reuse_damping: 0.10
+
+# 常用指型：命中标准指型给很小的固定代价；未命中明显更高。横按的**物理压力**
+# 另加 T-0201 的 barreCost（按把位分段：低把位 1.0 / 中 0.8 / 高 0.65）。
+# 因此标准 F 横按比陌生形状便宜，但仍比开放 C 贵——这两件事不能混成一项。
+common_pattern:
+  barre_scale: 1.0
+  known_pattern_cost: 0.02
+  unknown_pattern_cost: 0.65
+
+# 保留指：逐指比较前后手型。
+# - 同指同品同弦：0（保留）；
+# - 同指换品/换弦：per_move + per_fret_move × 品距 + per_string_move × 弦距；
+# - 只在前手型：per_release；只在后手型：per_new_press。
+retention:
+  per_release: 0.12
+  per_move: 0.20
+  per_fret_move: 0.05
+  per_string_move: 0.06
+  per_new_press: 0.08
+
+# 声部连续性：同一旋律线每换一根弦计 per_string_change；整个转移换把只收一次
+# per_position_change（避免多声部重复计费）。旋律最受保护，低音让位。
+voice_leading:
+  per_string_change: 0.30
+  per_position_change: 0.15
+  melody_factor: 1.0
+  bass_factor: 0.5
+  inner_factor: 0.7
+  unknown_factor: 0.8
+
+# 标准指型库：按 (弦, 品) 的**精确集合**匹配，不比较手指编号（同一个 C 和弦的
+# 3-2-0-1-0 与 4-3-0-2-0 都算常用指型）。只登记最常见完整形状；省略某根弦的
+# 变体算「未命中」，代价更高，而不是假装认识。
+#
+# 顺序：开放和弦 C/A/G/E/D、Am/Em/Dm，常用横按 F/Bm/B♭/F♯m。
+# 每个 stops 按弦号升序写，open_strings 升序写——加载器会拒绝重复/越界/重叠。
+patterns:
+  - name: "C 大调开放和弦"
+    open_strings: [1, 3]
+    stops:
+      - string: 5
+        fret: 3
+      - string: 4
+        fret: 2
+      - string: 2
+        fret: 1
+  - name: "A 大调开放和弦"
+    open_strings: [1, 5]
+    stops:
+      - string: 4
+        fret: 2
+      - string: 3
+        fret: 2
+      - string: 2
+        fret: 2
+  - name: "G 大调开放和弦"
+    open_strings: [2, 3, 4]
+    stops:
+      - string: 6
+        fret: 3
+      - string: 5
+        fret: 2
+      - string: 1
+        fret: 3
+  - name: "E 大调开放和弦"
+    open_strings: [1, 2, 6]
+    stops:
+      - string: 5
+        fret: 2
+      - string: 4
+        fret: 2
+      - string: 3
+        fret: 1
+  - name: "D 大调开放和弦"
+    open_strings: [4]
+    stops:
+      - string: 3
+        fret: 2
+      - string: 2
+        fret: 3
+      - string: 1
+        fret: 2
+  - name: "A 小调开放和弦"
+    open_strings: [1, 5]
+    stops:
+      - string: 4
+        fret: 2
+      - string: 3
+        fret: 2
+      - string: 2
+        fret: 1
+  - name: "E 小调开放和弦"
+    open_strings: [1, 2, 3, 6]
+    stops:
+      - string: 5
+        fret: 2
+      - string: 4
+        fret: 2
+  - name: "D 小调开放和弦"
+    open_strings: [4]
+    stops:
+      - string: 3
+        fret: 2
+      - string: 2
+        fret: 3
+      - string: 1
+        fret: 1
+  - name: "F 大调横按（1 品）"
+    open_strings: []
+    stops:
+      - string: 6
+        fret: 1
+      - string: 5
+        fret: 3
+      - string: 4
+        fret: 3
+      - string: 3
+        fret: 2
+      - string: 2
+        fret: 1
+      - string: 1
+        fret: 1
+  - name: "B 小调横按（2 品）"
+    open_strings: []
+    stops:
+      - string: 5
+        fret: 2
+      - string: 4
+        fret: 4
+      - string: 3
+        fret: 4
+      - string: 2
+        fret: 3
+      - string: 1
+        fret: 2
+  - name: "B♭ 大调横按（1 品）"
+    open_strings: []
+    stops:
+      - string: 5
+        fret: 1
+      - string: 4
+        fret: 3
+      - string: 3
+        fret: 3
+      - string: 2
+        fret: 3
+      - string: 1
+        fret: 1
+  - name: "F♯ 小调横按（2 品）"
+    open_strings: []
+    stops:
+      - string: 6
+        fret: 2
+      - string: 5
+        fret: 4
+      - string: 4
+        fret: 4
+      - string: 3
+        fret: 2
+      - string: 2
+        fret: 2
+      - string: 1
+        fret: 2

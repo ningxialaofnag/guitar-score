@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guitarscore.local/rules/v1.0.0/fingering-weights.schema.json",
+  "title": "指法软代价规则 v1.0.0",
+  "description": "T-0202 六项软代价的权重、参数与标准指型库。加载器载入时做严格校验：缺字段、多字段、负数、权重和非 1.0、min_engine_version 不满足，都整表回退内置默认（契约 H1）。本文件的数字是物理/演奏依据的初始工程值，未经黄金集标定。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "min_engine_version",
+    "weights",
+    "shift",
+    "stretch",
+    "open_string",
+    "common_pattern",
+    "retention",
+    "voice_leading",
+    "patterns"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "规则版本，加载后写入 SoftCostSequence.rulesVersion。"
+    },
+    "min_engine_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "引擎最低版本；引擎低于它时整表回退内置默认。"
+    },
+    "weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shift",
+        "stretch",
+        "open_string",
+        "voice_leading",
+        "common_pattern",
+        "retention",
+        "righthand"
+      ],
+      "description": "六项权重 + 右手预留。七项非负、和为 1.0；改一项必须同时调另一项。映射：shift→move、open_string→position、voice_leading→melody、common_pattern→barre、retention→hold、righthand→righthand。",
+      "properties": {
+        "shift": { "type": "number", "minimum": 0, "maximum": 1 },
+        "stretch": { "type": "number", "minimum": 0, "maximum": 1 },
+        "open_string": { "type": "number", "minimum": 0, "maximum": 1 },
+        "voice_leading": { "type": "number", "minimum": 0, "maximum": 1 },
+        "common_pattern": { "type": "number", "minimum": 0, "maximum": 1 },
+        "retention": { "type": "number", "minimum": 0, "maximum": 1 },
+        "righthand": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "预留给 T-0204；v1.0.0 必须为 0。"
+        }
+      }
+    },
+    "shift": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["free_ratio", "ratio_exponent", "ratio_scale", "large_jump_extra"],
+      "description": "换把代价：T-0201 的 ratio = requiredMs / availableMs。",
+      "properties": {
+        "free_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "description": "ratio 低于它视为时间充裕、代价 0；默认与 T-0201 的 0.6 同口径。"
+        },
+        "ratio_exponent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "ratio 超出部分的上凸指数；默认 1.5。"
+        },
+        "ratio_scale": { "type": "number", "minimum": 0 },
+        "large_jump_extra": {
+          "type": "number",
+          "minimum": 0,
+          "description": "T-0201 标记的大跳每超出一品的额外代价。"
+        }
+      }
+    },
+    "stretch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scale"],
+      "description": "直接乘 T-0201 TensionModel.stretchCost 的缩放。",
+      "properties": {
+        "scale": { "type": "number", "minimum": 0 }
+      }
+    },
+    "open_string": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timbre_penalty",
+        "control_penalty",
+        "melody_extra",
+        "sustained_extra",
+        "bass_relief",
+        "treble_extra",
+        "treble_max_string",
+        "stopped_opportunity",
+        "melody_stop_justification",
+        "string_reuse_damping"
+      ],
+      "description": "空弦偏好：同时建模「空弦省力」与「空弦音色/控制力损失」，以及该用空弦却按弦的机会成本。",
+      "properties": {
+        "timbre_penalty": { "type": "number", "minimum": 0 },
+        "control_penalty": { "type": "number", "minimum": 0 },
+        "melody_extra": { "type": "number", "minimum": 0 },
+        "sustained_extra": { "type": "number", "minimum": 0 },
+        "bass_relief": { "type": "number", "minimum": 0 },
+        "treble_extra": { "type": "number", "minimum": 0 },
+        "treble_max_string": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "1..该弦号算高音弦；默认 3 表示 1/2/3 弦。"
+        },
+        "stopped_opportunity": { "type": "number", "minimum": 0 },
+        "melody_stop_justification": { "type": "number", "minimum": 0, "maximum": 1 },
+        "string_reuse_damping": { "type": "number", "minimum": 0 }
+      }
+    },
+    "common_pattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["barre_scale", "known_pattern_cost", "unknown_pattern_cost"],
+      "description": "常用指型固定代价 + 横按物理压力缩放。",
+      "properties": {
+        "barre_scale": { "type": "number", "minimum": 0 },
+        "known_pattern_cost": { "type": "number", "minimum": 0 },
+        "unknown_pattern_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "加载器额外检查 known_pattern_cost <= unknown_pattern_cost。"
+        }
+      }
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per_release",
+        "per_move",
+        "per_fret_move",
+        "per_string_move",
+        "per_new_press"
+      ],
+      "description": "保留指：逐指比较前后手型。",
+      "properties": {
+        "per_release": { "type": "number", "minimum": 0 },
+        "per_move": { "type": "number", "minimum": 0 },
+        "per_fret_move": { "type": "number", "minimum": 0 },
+        "per_string_move": { "type": "number", "minimum": 0 },
+        "per_new_press": { "type": "number", "minimum": 0 }
+      }
+    },
+    "voice_leading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per_string_change",
+        "per_position_change",
+        "melody_factor",
+        "bass_factor",
+        "inner_factor",
+        "unknown_factor"
+      ],
+      "description": "声部连续性：同弦/同把位优先；换把只收一次，避免多声部重复计费。",
+      "properties": {
+        "per_string_change": { "type": "number", "minimum": 0 },
+        "per_position_change": { "type": "number", "minimum": 0 },
+        "melody_factor": { "type": "number", "minimum": 0 },
+        "bass_factor": { "type": "number", "minimum": 0 },
+        "inner_factor": { "type": "number", "minimum": 0 },
+        "unknown_factor": { "type": "number", "minimum": 0 }
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "minItems": 1,
+      "description": "标准指型库；按 (弦, 品) 精确集合匹配，不比较手指编号。签名不得重复。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "stops", "open_strings"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "人话名称，例如「C 大调开放和弦」。"
+          },
+          "stops": {
+            "type": "array",
+            "description": "按弦位置；同一指型内弦号不得重复。",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["string", "fret"],
+              "properties": {
+                "string": { "type": "integer", "minimum": 1, "maximum": 6 },
+                "fret": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 19,
+                  "description": "0 品是空弦，应写进 open_strings。"
+                }
+              }
+            }
+          },
+          "open_strings": {
+            "type": "array",
+            "description": "必须发声的空弦弦号，升序、去重，不能与 stops 的弦号重叠。",
+            "uniqueItems": true,
+            "items": { "type": "integer", "minimum": 1, "maximum": 6 }
+          }
+        }
+      }
+    }
+  }
+}
