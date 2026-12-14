@@ -8,3 +8,5 @@ out/
 .dart_tool/
 .gradle/
 node_modules/
+__pycache__/
+*.pyc

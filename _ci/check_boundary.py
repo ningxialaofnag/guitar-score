@@ -76,6 +76,12 @@ def git_changed(args):
             capture_output=True, text=True,
         )
         files += [f for f in wt.stdout.splitlines() if f.strip()]
+    # 新建但还没 add 的文件：git diff 看不见，但它是并行开发里最常见的一类改动
+    untracked = subprocess.run(
+        ["git", "-C", ROOT, "ls-files", "--others", "--exclude-standard"],
+        capture_output=True, text=True,
+    )
+    files += [f for f in untracked.stdout.splitlines() if f.strip()]
     return sorted(set(files))
 
 
