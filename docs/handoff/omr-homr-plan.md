@@ -137,3 +137,8 @@
   OSMD 语料与 `score-lint check/solve` 下游链路；详见 `omr-homr-p1.md`。
 - 许可：P1 只调用 homr CLI，没有拷贝 homr 代码；P2 若移植 homr 代码，需作者先确认
   「Apache-2.0 主体 + 少量 AGPL-3.0 派生文件」的混排方案（见 `omr-homr-license.md`）。
+- 2026-12-15：作者确认接受混排方案并批准 P2 开始。同日修正 P0 OSMD 语料（OSMD 3.0.0 对 8vb
+  谱号的排版位移；修正后清晰集 F1/小节级 1.000/1.000，旧 0.977/0.867 作废），并发现/适配 homr
+  输出把 clef-octave-change 折进音高的行为。作者同时提供了 `~/Downloads/曲谱`（25 份 PDF、
+  1888 页）做真实曲谱全量扫描。P2 已落首个模块（homr 词表 Kotlin 移植 + 482 项对照测试）与许可
+  文件，见 `omr-homr-p2.md`。

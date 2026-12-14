@@ -2,16 +2,22 @@
 
 > 角色 A6 · 2026-12-14/15 · 机器同 `omr-engine-benchmark.md`
 > 结论：**P1 验证模块已跑通。** homr 仍然是外部 Python 进程（不拷代码、不进业务模块）；
-> 用现有 `MusicXmlScoreParser` 把 homr 输出解析进内部 `Score`，并在 20 页 OSMD 语料上
-> 复现 P0 数字：清晰 10 页 F1 **0.977**、合成退化 10 页 **0.894**、合计 **0.950**；
-> 3 个 JVM 单元测试通过；`--library` 可按 ADR-006 的 `<score_id>.musicxml` 落盘，供现有
+> 用现有 `MusicXmlScoreParser` 把 homr 输出解析进内部 `Score`，并在修正后的 20 页 OSMD 语料上
+> 复现 P0 数字：清晰 10 页 F1 **1.000**、合成退化 10 页 **0.995**、合计 **0.998**（小节级 0.993）；
+> 4 个 JVM 单元测试通过；`--library` 可按 ADR-006 的 `<score_id>.musicxml` 落盘，供现有
 > 用户曲库扫描/看谱/校对链路读取。
+>
+> 2026-12-15 修正：P0 早期 OSMD 语料因 OSMD 3.0.0 对 8vb 谱号的排版位移而高了一个八度
+> （详见 `omr-engine-benchmark.md` §3.2）；修正渲染后重跑得到上面的数字。另外实测发现 homr
+> 对 `clef-octave-change` 会把八度折进 `<pitch>`，适配器在解析前先还原为标准 MusicXML 书写音高
+> （`normalizeHomrClefOctaves`，与 Python 侧同一规则），否则现有解析器会多降一个八度。
 
 ## 1. 边界
 
 - 接入位置：在现有纯 JVM 验证/装配模块 `tools/omr-corpus` 里新增 `homr` 子命令（仍**不是业务模块**；`core/` 不变）。原计划建议另开 `tools/omr-homr`；实际复用 `omr-corpus` 是为守住 A6 写权边界、不改 `settings.gradle.kts`，验证职责相同。
-- 本模块（`homr` 子命令）只调用 homr 官方 CLI，**没有拷贝 homr 代码**。若以后按 P2 把 homr 的推理代码
-  翻译/移植到 JVM，移植文件必须单独保留 AGPL-3.0 + homr app permission，并加产品声明，
+- 本模块（`homr` 子命令）只调用 homr 官方 CLI，**没有拷贝 homr 代码**。作者 2026-12-15 已接受
+  「主体 Apache-2.0 + 从 homr 移植的部分保持 AGPL-3.0 并写声明」的混排方案，P2 端上移植可以开始；
+  移植文件必须保留 AGPL-3.0 + homr app permission 头，并在产品 About/许可页加声明，
   见 `docs/handoff/omr-homr-license.md`。
 - homr venv 与 6 个 ONNX 模型仍在 `~/.cache/`，不进仓库。
 - 识别红线不变：只接收五线谱页；本工具不做 TAB 识别，也不把 TAB 当输入（输入页里的 TAB
@@ -25,6 +31,7 @@ PNG/JPEG 页
    │  (外部进程；--no-title --gpu no)
    ▼
 homr CLI ──► <page>.musicxml
+                    │  适配器先还原 clef-octave-change 折进音高的那个八度（标准书写音高）
                     │  MusicXmlScoreParser（现有 core/musicxml）
                     ▼
                 内部 Score（measures / voices / events，八度谱号已折算成发音 MIDI）
@@ -59,28 +66,30 @@ HOMR_BIN=$HOME/.cache/homr-venv/bin/homr "$BIN" homr \
 
 ### 4.1 单元测试（不依赖真实模型）
 
-`./gradlew :tools:omr-corpus:test` 中新增的 3 个 homr 用例全过：
+`./gradlew :tools:omr-corpus:test` 中 4 个 homr 用例全过：
 
 | 用例 | 验证内容 |
 |---|---|
-| `runsHomrAndParsesMusicXmlIntoInternalScore` | 假 homr 脚本产出含 8vb 谱号 MusicXML → 解析成内部 Score → TSV 音高为发声音高（E3→40、B4→59）→ `--library` 写入 `<score_id>.musicxml` |
+| `runsHomrAndParsesMusicXmlIntoInternalScore` | 假 homr 脚本按真实 homr 语义输出含 8vb 谱号的 MusicXML（E2/B3，已折八度）→ 适配器还原为 E3/B4 → 解析成内部 Score → TSV 音高为发声音高（40/59）→ 输出与 `--library` 都是标准书写 MusicXML 且保留 8vb 谱号 |
+| `normalizationLeavesPlainClefUntouched` | 无八度谱号的 MusicXML 原样返回字节 |
 | `reportsHomrFailureWithLogTail` | homr 退出码非 0 时命令返回 1 并带日志尾部 |
 | `timeoutKillsHomr` | 超时（1 s）强制结束 homr 并报 `HomrException` |
 
 ### 4.2 20 页 OSMD 语料全量
 
-`/tmp/p1-out/osmd-tsv` 由本模块每页实际调用 homr 生成，再交给 `compare.py`，与 P0 的
-`homr_musicxml_to_tsv.py` 口径结果逐项一致（差异仅「时值可判率」0.764 vs 0.754，原因是 TSV
-导出把半拍记成 `EIGHTH_OR_SHORTER` 的归类差异，不影响 F1 与小节级）：
+`/tmp/p1-out-fixed` 由本模块每页实际调用 homr 生成（修正后的 OSMD 页），再交给 `compare.py`，
+与 P0 的 `homr_musicxml_to_tsv.py` 口径结果逐项一致（时值可判率 0.937 vs 0.940，是 TSV 导出把
+半拍记成 `EIGHTH_OR_SHORTER` 的归类差异，不影响 F1 与小节级）：
 
 | 汇总 | 真值音符 | OMR 音符 | 命中 | P | R | F1 | 小节级 | 命中音时值正确率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 清晰 10 页 | 429 | 425 | 417 | 0.981 | 0.972 | 0.977 | 0.867 | 0.986 |
-| 合成退化 10 页 | 204 | 203 | 182 | 0.897 | 0.892 | 0.894 | 0.735 | 0.835 |
-| 合计 20 页 | 633 | 628 | 599 | 0.954 | 0.946 | 0.950 | 0.820 | 0.940 |
+| 清晰 10 页 | 429 | 429 | 429 | 1.000 | 1.000 | 1.000 | 1.000 | 0.981 |
+| 合成退化 10 页 | 204 | 204 | 203 | 0.995 | 0.995 | 0.995 | 0.980 | 0.847 |
+| 合计 20 页 | 633 | 633 | 632 | 0.998 | 0.998 | 0.998 | 0.993 | 0.938 |
 
-耗时（含 Java 启停、homr 进程启停、解析）：**1.6–3.8 s/页**（本机 M4 Pro，CPU）。
-实际单页示例：`p02` 3744 ms，16 小节、67 音，`score_id=mx-e3dcd9494500679fe897b9ddb2538554`。
+耗时（含 Java 启停、homr 进程启停、解析）：本轮在 3 路并发、同时有其他识别跑批时 8–25 s/页
+（中位 10.5 s）；空载口径以 P0 的 homr 2.7–4.0 s/页 + JVM/进程开销为准，P2 需在端上重新实测。
+实际单页示例：`p01` 修正后 16 小节、64 音、`score_id=mx-915451014953a22a93bfcc1d9f57c249`。
 
 ### 4.3 进入内部模型/曲库格式
 
@@ -93,13 +102,13 @@ HOMR_BIN=$HOME/.cache/homr-venv/bin/homr "$BIN" homr \
 
 ### 4.4 现有校验链路的交叉验证
 
-把 20 页 homr 输出 MusicXML 交给现有 `score-lint check`（解析 → 展开 → 乐理校验）：
+把 20 页（修正语料）homr 输出 MusicXML 交给现有 `score-lint check`（解析 → 展开 → 乐理校验）：
 
-- 15/20 页校验通过（0 问题）；
-- 5 页报 `MEASURE_DURATION_MISMATCH`：p02（2 处）、p04（1 处）、p18（1 处）、p19（2 处）、p20（1 处）——
-  homr 写出的小节时值合计与拍号不符（例如 p02 第 1/2 小节只有 960 tick，3/4 应为 1440 tick）。
-  这是真实的质量信号：homr 在个别小节漏音/漏休止，正好由现有校验器拦住，**不是 P1 链路失败**，
-  说明「识别结果 → 既有校验 → 校对」这条路是通的。
+- 18/20 页校验通过（0 问题）；
+- 2 页报 `MEASURE_DURATION_MISMATCH`：p19（2 处：第 1/2 小节 3360/2880 tick，4/4 应为 1920）、
+  p20（1 处：第 3 小节 480 tick）。这是 homr 在连音/复调小节写出的小节时值问题，正好由现有校验器
+  拦住，**不是 P1 链路失败**，说明「识别结果 → 既有校验 → 校对」这条路是通的；同时说明音高多集
+  完全正确≠小节时值/节奏完全正确（时值正确率 0.938 里也包含八分/更短不计的部分）。
 
 ### 4.5 下游链路（求解/导出/复检）
 
@@ -110,9 +119,12 @@ HOMR_BIN=$HOME/.cache/homr-venv/bin/homr "$BIN" homr \
 
 ## 5. 未做 / 留给后续
 
-- **P2 端上推理移植**：本模块仍是 Python 进程调用，不能在 iOS/Android 上运行。要把 homr 的
-  推理链移植到 KMP，工作量很大，需按 P2 逐模块对照（segnet → staff_relations → encoder/
-  decoder → 序列解码 → MusicXML），并按依赖/许可放独立 AGPL 模块。
+- **P2 端上推理移植**：本模块仍是 Python 进程调用，不能在 iOS/Android 上运行。作者 2026-12-15
+  已同意混合许可方案并批准开始 P2；需按模块对照（segnet → staff_relations → encoder/decoder →
+  序列解码 → MusicXML），移植文件保留 AGPL-3.0 + homr app permission 头与产品声明。
 - **App 内识别入口**：后台任务、进度、取消、结果预览、校对界面接线属于 P3/P2。
-- **吉他专用后处理**：8vb 谱号交叉校验、和弦/声部、指法圈号挂接、原图区域定位（P3）。
-- **真实扫描件**：仍待用户提供；P0/P1 数字只在 OSMD 20 页（清晰 10 + 合成退化 10）上成立。
+- **吉他专用后处理**：8vb 谱号交叉校验、和弦/声部、指法圈号挂接、原图区域定位（P3）。实测 homr
+  输出已折进谱号八度，适配器已归一化；真实吉他页若用不带 8vb 的普通 G2 谱号，还需按吉他惯例判断。
+- **真实扫描件**：作者已提供 `~/Downloads/曲谱`（25 份 PDF，1888 页，23 份去重、1644 页）；全量
+  自动扫描进行中，结果见 `omr-real-corpus.md`（无人工真值，先看跑通率/结构统计）。P0/P1 的
+  有真值数字仍只在 OSMD 20 页（清晰 10 + 合成退化 10）上成立。

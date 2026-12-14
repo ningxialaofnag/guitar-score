@@ -59,11 +59,12 @@ $PY tools/omr-corpus/compare.py --corpus /tmp/omr-corpus/corpus \
 | 文件 | 作用 |
 |---|---|
 | `mask`（`omr-corpus` 子命令） | 走与 Kotlin 链一致的「去倾斜 → 版面切分 → TAB 系统涂白」，输出只含五线谱的整页 PNG，供外部引擎对照 |
-| `render_osmd.js` | 用真实制谱引擎 OSMD（VexFlow）把 `sources.tsv` 的 20 份 MusicXML 渲染成完整清晰印刷页；`:ui:preview` 不画调号/拍号、符干、临时记号、连线，不能当准确率语料 |
+| `render_osmd.js` | 用真实制谱引擎 OSMD（VexFlow）把 `sources.tsv` 的 20 份 MusicXML 渲染成完整清晰印刷页；`:ui:preview` 不画调号/拍号、符干、临时记号、连线，不能当准确率语料。**必须加 `--cancel-octave-clef-display`**：OSMD 3.0.0 会把 8vb 谱号再排版高一个八度，整页超出吉他音域（见 `omr-engine-benchmark.md` §3.2.2） |
 | `build_printed_corpus.py` | 把 OSMD 渲染页做成 clear（p01–p10）+ 合成退化 oldbook（p11–p20）语料与 manifest（退化仍非真实扫描件） |
 | `run_homr_pages.sh` | 对一组 PNG 逐页跑 homr（CPU、`--no-title`），输出 MusicXML 与耗时 |
-| `homr_musicxml_to_tsv.py` | homr MusicXML → `compare.py` 口径 TSV；默认按吉他 8vb 将书面音高降 12 半音对齐发声音高，`--source-score` 可自动按源谱八度谱号判断 |
+| `homr_musicxml_to_tsv.py` | homr MusicXML → `compare.py` 口径 TSV；先把 homr 已折进 `<pitch>` 的 `clef-octave-change` 还原成标准书写音高，再按吉他 8vb 降 12 半音对齐发声音高；`--source-score` 自动按源谱八度谱号判断，`--normalized-xml` 可落盘标准 MusicXML |
 | `fetch_homr_models.py` | 从 GitHub release 取 6 个 ONNX 模型（API 302 直链 + 并行 Range），校验 zip 并解压到已安装 homr 包目录；网络差时用 |
+| `real_sweep.py` | 真实曲谱 PDF 全量扫描：按 SHA-256 去重 → 逐页渲染（pypdfium2）→ homr 目录模式（批次共用 ONNX 会话）→ 逐页 XML/JSON/teaser + 汇总 `summary.md/json`；模板见文末「真实曲谱全量扫描」 |
 
 OSMD 语料一键步骤（Node 依赖 `opensheetmusicdisplay@3.0.0` + `playwright-core` 不进仓库）：
 
@@ -73,9 +74,9 @@ cd /Users/kevin/看谱软件/guitar-score
 OSMD_BUNDLE=/tmp/osmd-render/node_modules/opensheetmusicdisplay/build/opensheetmusicdisplay.min.js \
 CHROME_EXECUTABLE=<chrome-headless-shell> \
 PLAYWRIGHT_CORE=<playwright-core目录> \
-  node tools/omr-corpus/render_osmd.js --repo . --out /tmp/osmd-render/printed
+  node tools/omr-corpus/render_osmd.js --repo . --out /tmp/osmd-render/printed-fixed --cancel-octave-clef-display
 PY=/Users/kevin/.cache/homr-venv/bin/python
-$PY tools/omr-corpus/build_printed_corpus.py --printed /tmp/osmd-render/printed --out /tmp/osmd-corpus
+$PY tools/omr-corpus/build_printed_corpus.py --printed /tmp/osmd-render/printed-fixed --out /tmp/osmd-corpus-fixed
 ```
 
 homr 侧（参考环境：`homr==1.0.0`、`onnxruntime==1.32.0`、CPU）：
@@ -88,15 +89,38 @@ HOMR_BIN=$HOME/.cache/homr-venv/bin/homr \
 while IFS=$'\t' read -r id src; do
   $PY tools/omr-corpus/homr_musicxml_to_tsv.py \
     --xml /tmp/homr-out/clear/$id.musicxml --out /tmp/homr-out/tsv/$id.tsv \
-    --id $id --source-score "$src"
+    --id $id --source-score "$src" --normalized-xml /tmp/homr-out/normalized/$id.musicxml
 done < tools/omr-corpus/sources.tsv
-# 3) 同一口径对比（clear 与 oldbook 的 TSV 放同一个目录，manifest 用 /tmp/osmd-corpus）
-$PY tools/omr-corpus/compare.py --corpus /tmp/osmd-corpus \
+# 3) 同一口径对比（clear 与 oldbook 的 TSV 放同一个目录，manifest 用 /tmp/osmd-corpus-fixed）
+$PY tools/omr-corpus/compare.py --corpus /tmp/osmd-corpus-fixed \
   --truth /tmp/omr-corpus/truth --omr /tmp/homr-out/tsv --out /tmp/homr-out/report
 ```
 
+> homr 1.0.0 对带 `clef-octave-change` 的谱号已经把八度折进 `<pitch>`（8vb 谱号下写出的是发声音高），
+> 但保留 8vb 谱号；`homr_musicxml_to_tsv.py` 与 P1 的 `Homr.kt` 都会先还原成标准 MusicXML 书写音高。
+> 2026-12-15 之前没有这一步的 P0 数字基于 OSMD 画高一八度的错误语料，已作废（勘误见
+> `docs/handoff/omr-engine-benchmark.md` §3.2.2）。
+
 > homr 的模型（6 个 ONNX，来自 release `onnx_checkpoints`）与 venv 都在 `~/.cache/`，不进仓库。
 > 模型清单、SHA-256 与许可核查见 `docs/handoff/omr-engine-benchmark.md`、`docs/handoff/omr-homr-license.md`。
+
+## 真实曲谱全量扫描（无人工真值）
+
+`~/Downloads/曲谱` 是作者 2026-12-15 提供的真实出版/扫描曲谱目录（25 份 PDF、1888 页；SHA-256
+去重后 23 份、1644 页）。`real_sweep.py` 用 homr venv 的 Python 运行：
+
+```bash
+~/.cache/homr-venv/bin/python tools/omr-corpus/real_sweep.py \
+  --pdf-dir ~/Downloads/曲谱 --out /tmp/real-corpus/sweep \
+  --jobs 3 --batch-pages 8 --timeout-sec 900
+# 断点续跑：直接重跑同一命令；只重跑失败页加 --retry-failed；只重写报告加 --report-only
+# 快速摸底：--max-pages-per-pdf 3 或 --only 塔雷加
+```
+
+输出：`pages/<doc_id>/pNNNN.musicxml|json`、`teasers/<doc_id>/pNNNN.jpg`（缩小叠加图）、
+`logs/`、`pages.tsv`、`summary.md/json`。状态 `ok / no_staff / error / timeout`；`no_staff`
+多半是封面、目录、空白或纯 TAB 页。指标只有小节/系统/音符/休止/和弦/调号/拍号/谱号与吞吐，
+**没有音符级准确率**（没有真值）。当前扫描结果见 `docs/handoff/omr-real-corpus.md`（完成后填）。
 
 ## P1：homr 接入验证（`homr` 子命令）
 

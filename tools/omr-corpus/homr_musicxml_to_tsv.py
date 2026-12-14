@@ -3,10 +3,12 @@
 
 与 `omr-corpus recognize` 输出同一列格式（PAGE + NOTE），便于「同一口径」与 Kotlin 链对比：
 - 小节号按各 part 内的 measure 顺序从 0 开始（与真值 TSV 的 measure_index 一致）；
-- 音高为 MusicXML `<pitch>` 的 MIDI（step + alter + octave），默认再减 12 半音：
-  homr 写出的 `<pitch>` 是书面音高（即使它同时正确读出了 `clef-octave-change=-1`，
-  实测 OSMD 渲染页也如此），而真值 TSV 的 `pitch_midi` 是发声音高（吉他书面音高降八度），
-  两者相差 12 半音；`--transpose-semitones N` 可覆盖（非吉他输入用 0）。
+- 音高为 MusicXML `<pitch>` 的 MIDI（step + alter + octave）。实测 homr 1.0.0 对带
+  `clef-octave-change` 的谱号**已经把八度折进 `<pitch>`**（8vb 谱号下它输出的是发声音高，
+  但同时又保留 8vb 谱号）；直接交给按「MusicXML `<pitch>` 是书写音高」解析的现有解析器会
+  再降一个八度。所以这里先按谱号把音高还原成标准书写音高（`octave - clef-octave-change`），
+  再按 `--transpose-semitones`/`--source-score` 降回发声音高（吉他 8vb = -12）。
+  `--normalized-xml` 可把修正后的标准 MusicXML 落盘。
 - 时值只映射 whole/half/quarter → WHOLE/HALF/QUARTER，其余（八分及更短）记 UNKNOWN，
   与 compare.py 的时值判定口径一致；
 - 多个 part 时按小节序合并（homr 对多声部页面可能输出多个 part）；空 part 会被跳过。
@@ -20,6 +22,46 @@ from pathlib import Path
 
 STEP_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 TYPE_MAP = {"whole": "WHOLE", "half": "HALF", "quarter": "QUARTER"}
+
+
+def normalize_clef_octaves(root: ET.Element) -> int:
+    """把 homr 已折进音高的 clef-octave-change 还原成标准 MusicXML 书写音高。
+
+    homr 1.0.0 在 8vb 谱号下读到的书写音高 C4 会输出 `<pitch>C3</pitch>`（已降八度），
+    但仍写 `<clef-octave-change>-1</clef-octave-change>`；标准 MusicXML 的 `<pitch>` 是书写
+    音高，因此需要 octave - (-1) = octave + 1。按文档顺序跟踪每个 staff 当前的谱号八度。
+    返回修正的音符数。
+    """
+    changed = 0
+
+    def walk(part: ET.Element) -> None:
+        nonlocal changed
+        shifts: dict[str, int] = {}
+
+        def visit(el: ET.Element) -> None:
+            nonlocal changed
+            if el.tag == "clef":
+                staff = el.get("number") or "1"
+                oc = el.find("clef-octave-change")
+                shifts[staff] = int(oc.text) if oc is not None and oc.text else 0
+            elif el.tag == "note":
+                pitch = el.find("pitch")
+                if pitch is not None:
+                    staff_el = el.find("staff")
+                    staff = (staff_el.text or "1").strip() if staff_el is not None else "1"
+                    delta = shifts.get(staff, 0)
+                    octave_el = pitch.find("octave")
+                    if delta and octave_el is not None and octave_el.text:
+                        octave_el.text = str(int(octave_el.text) - delta)
+                        changed += 1
+            for child in list(el):
+                visit(child)
+
+        visit(part)
+
+    for part in root.findall("part"):
+        walk(part)
+    return changed
 
 
 def pitch_midi(note: ET.Element):
@@ -50,9 +92,18 @@ def main() -> None:
         help="对 homr 书面音高施加的半音移调；缺省按源谱八度谱号自动判断（无源谱则 -12）",
     )
     ap.add_argument("--source-score", default=None, help="对应源 MusicXML，用于判断是否有 8vb 谱号")
+    ap.add_argument("--normalized-xml", default=None, help="把修正为标准书写音高后的 MusicXML 写到这里")
+    ap.add_argument("--no-clef-octave-normalize", action="store_true",
+                    help="不做 homr 的 clef-octave-change 还原（默认做）")
     args = ap.parse_args()
 
     root = ET.parse(args.xml).getroot()
+    if not args.no_clef_octave_normalize:
+        normalize_clef_octaves(root)
+    if args.normalized_xml:
+        out_xml = Path(args.normalized_xml)
+        out_xml.parent.mkdir(parents=True, exist_ok=True)
+        ET.ElementTree(root).write(out_xml, encoding="utf-8", xml_declaration=True)
     parts = root.findall("part")
     if args.transpose_semitones is not None:
         transpose = args.transpose_semitones

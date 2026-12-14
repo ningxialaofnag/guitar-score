@@ -6,9 +6,17 @@ import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.TimeUnit
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.transform.OutputKeys
+import javax.xml.transform.TransformerFactory
+import javax.xml.transform.dom.DOMSource
+import javax.xml.transform.stream.StreamResult
 import kotlin.math.abs
+import org.w3c.dom.Element
 
 /**
  * `omr-corpus homr` —— T-0008 P1 的 homr 接入验证（本模块是独立验证模块，不是业务模块）。
@@ -44,10 +52,14 @@ internal fun homr(args: List<String>): Int {
         return 1
     }
 
+    // homr 1.0.0 对带 clef-octave-change 的谱号已把八度折进 <pitch>（8vb 下输出的是发声音高），
+    // 但保留着 8vb 谱号；现有解析器按「<pitch> 是书写音高」再降一次，会多降一个八度。
+    // 先把 homr 输出还原成标准 MusicXML 书写音高再落盘/解析（不改 homr 本身）。
+    val musicXml = normalizeHomrClefOctaves(result.musicXml)
     out.parent?.let { Files.createDirectories(it) }
-    Files.write(out, result.musicXml)
+    Files.write(out, musicXml)
 
-    val score = MusicXmlScoreParser().parse(result.musicXml, ScoreFormat.MUSICXML)
+    val score = MusicXmlScoreParser().parse(musicXml, ScoreFormat.MUSICXML)
     val noteCount = score.measures.sumOf { m ->
         m.voices.sumOf { v -> v.events.count { !it.is_rest } }
     }
@@ -58,7 +70,7 @@ internal fun homr(args: List<String>): Int {
     if (library != null) {
         Files.createDirectories(library)
         val target = library.resolve("${score.score_id}.musicxml")
-        Files.write(target, result.musicXml)
+        Files.write(target, musicXml)
         println("library: ${score.score_id} → $target")
     }
     println(
@@ -66,6 +78,65 @@ internal fun homr(args: List<String>): Int {
             "notes=$noteCount score_id=${score.score_id} → $out",
     )
     return 0
+}
+
+/**
+ * homr 输出归一化：对带 `clef-octave-change` 的 staff，把音符 octave 减去该值，
+ * 还原为标准 MusicXML 书写音高（8vb 谱号下 +1 个八度）。没有八度谱号时原样返回字节。
+ * 规则与 Python 侧 `homr_musicxml_to_tsv.py:normalize_clef_octaves` 一致。
+ */
+internal fun normalizeHomrClefOctaves(xml: ByteArray): ByteArray {
+    val factory = DocumentBuilderFactory.newInstance().apply {
+        isNamespaceAware = false
+        setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+        setFeature("http://xml.org/sax/features/external-general-entities", false)
+        setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+    }
+    val doc = factory.newDocumentBuilder().parse(ByteArrayInputStream(xml))
+    var changed = false
+    val parts = doc.getElementsByTagName("part")
+    for (i in 0 until parts.length) {
+        val part = parts.item(i) as? Element ?: continue
+        val shifts = HashMap<String, Int>()
+
+        fun visit(el: Element) {
+            when (el.tagName) {
+                "clef" -> {
+                    val staff = el.getAttribute("number").ifBlank { "1" }
+                    val oc = el.getElementsByTagName("clef-octave-change").item(0) as? Element
+                    shifts[staff] = oc?.textContent?.trim()?.toIntOrNull() ?: 0
+                }
+                "note" -> {
+                    val pitch = el.getElementsByTagName("pitch").item(0) as? Element
+                    if (pitch != null) {
+                        val staffEl = el.getElementsByTagName("staff").item(0) as? Element
+                        val staff = staffEl?.textContent?.trim().orEmpty().ifBlank { "1" }
+                        val delta = shifts[staff] ?: 0
+                        val octaveEl = pitch.getElementsByTagName("octave").item(0) as? Element
+                        val octave = octaveEl?.textContent?.trim()?.toIntOrNull()
+                        if (delta != 0 && octaveEl != null && octave != null) {
+                            octaveEl.textContent = (octave - delta).toString()
+                            changed = true
+                        }
+                    }
+                }
+            }
+            val children = el.childNodes
+            for (j in 0 until children.length) {
+                val child = children.item(j)
+                if (child is Element) visit(child)
+            }
+        }
+
+        visit(part)
+    }
+    if (!changed) return xml
+    val transformer = TransformerFactory.newInstance().newTransformer().apply {
+        setOutputProperty(OutputKeys.ENCODING, "UTF-8")
+    }
+    val out = ByteArrayOutputStream()
+    transformer.transform(DOMSource(doc), StreamResult(out))
+    return out.toByteArray()
 }
 
 /** 调用 homr CLI 的结果：MusicXML 字节、耗时、日志尾部（失败时用于诊断）。 */

@@ -29,6 +29,11 @@ function arg(name, fallback) {
 const repo = path.resolve(arg('repo', '.'));
 const sourcesPath = path.resolve(arg('sources', path.join(__dirname, 'sources.tsv')));
 const outDir = path.resolve(arg('out', '/tmp/osmd-render/printed'));
+// OSMD 3.0.0 会把带 clef-octave-change 的谱号当成「把音高移八度」来排版：吉他 8vb 谱号下
+// `<pitch>C4</pitch>` 会被画到 C5。MusicXML 的 `<pitch>` 是书写音高，这样整页会高一个八度、
+// 超出吉他音域。这个开关在送进 OSMD 前把音符 octave 加上谱号的 octave-change 抵消它，
+// 让页面显示回书写位置（8vb 谱号本身保留）。只用于渲染，不改源谱/真值。
+const cancelOctaveClefDisplay = process.argv.includes('--cancel-octave-clef-display');
 const bundle = process.env.OSMD_BUNDLE ||
   path.join(process.cwd(), 'node_modules/opensheetmusicdisplay/build/opensheetmusicdisplay.min.js');
 const chrome = process.env.CHROME_EXECUTABLE;
@@ -61,7 +66,33 @@ try {
         '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff;}#score{width:1160px;margin:20px auto;background:#fff;}</style></head><body><div id="score"></div></body></html>',
       );
       await page.addScriptTag({ path: bundle });
-      const info = await page.evaluate(async (xml) => {
+      const info = await page.evaluate(async ({ xml, cancelClef }) => {
+        // 抵消 OSMD 对 octave clef 的排版位移（见脚本顶部说明）。按 part 顺序遍历，
+        // 记录每个 staff 当前的 clef-octave-change；音符 octave 加上该值。
+        if (cancelClef) {
+          const doc = new DOMParser().parseFromString(xml, 'application/xml');
+          for (const part of doc.querySelectorAll('part')) {
+            const shift = {};
+            const walker = doc.createTreeWalker(part, NodeFilter.SHOW_ELEMENT);
+            let node;
+            while ((node = walker.nextNode())) {
+              if (node.tagName === 'clef') {
+                const staff = node.getAttribute('number') || '1';
+                const el = node.querySelector('clef-octave-change');
+                shift[staff] = el ? parseInt(el.textContent, 10) || 0 : 0;
+              } else if (node.tagName === 'note') {
+                const pitch = node.querySelector('pitch');
+                if (!pitch) continue;
+                const staffEl = node.querySelector('staff');
+                const staff = staffEl ? staffEl.textContent.trim() : '1';
+                const delta = shift[staff] || 0;
+                const octave = pitch.querySelector('octave');
+                if (delta && octave) octave.textContent = String(parseInt(octave.textContent, 10) + delta);
+              }
+            }
+          }
+          xml = new XMLSerializer().serializeToString(doc);
+        }
         const OSMD = window.opensheetmusicdisplay.OpenSheetMusicDisplay;
         const osmd = new OSMD('score', {
           backend: 'svg', drawTitle: true, drawComposer: true, autoResize: false,
@@ -72,7 +103,7 @@ try {
         const svg = document.querySelector('#score svg');
         const box = svg ? svg.getBoundingClientRect() : null;
         return { width: box ? Math.round(box.width) : 0, height: box ? Math.round(box.height) : 0 };
-      }, xml);
+      }, { xml, cancelClef: cancelOctaveClefDisplay });
       await (await page.$('#score')).screenshot({ path: path.join(outDir, `${id}.png`) });
       console.log(id, JSON.stringify(info));
     } catch (e) {

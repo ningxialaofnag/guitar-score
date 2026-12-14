@@ -21,8 +21,8 @@
   homr Library 的一部分**（"Code that is moved or copied out of the homr Library remains part of
   the homr Library"）。也就是说：如果把 homr 的推理代码搬进我们新增的模块或 Kotlin 类，
   **那些文件**必须保留 AGPL-3.0 + app permission，不能按 Apache-2.0 发布；只是整个 App
-  的其余部分可以继续 Apache-2.0。是否愿意接受「仓库里 Apache-2.0 主体 + AGPL-3.0 的
-  homr 派生文件」是单独要作者确认的决定（用户 2026-12-14 要求）。
+  的其余部分可以继续 Apache-2.0。作者 2026-12-15 已确认接受「仓库里 Apache-2.0 主体 +
+  AGPL-3.0 的 homr 派生文件」并批准开始 P2（原话与执行记录见 §4）。
 - **训练代码 `training/` 不在 app permission 范围内**，只有 AGPL-3.0；我们不需要搬训练代码，
   不微调权重就不碰。
 - **模型权重是 CC BY-SA 4.0**（不是 AGPL）：未修改权重可直接随闭源/开源应用分发，需署名
@@ -31,8 +31,8 @@
 - **训练数据许可**（FAQ）：DeepScoresV2 CC BY 4.0；OpenScore Lieder CC0；GrandStaff 在 HF 标 MIT；
   PDMX `no_license_conflict` 子集；照片数据 CC BY-SA 4.0；ImageNet 预训练骨干条款未定。
   FAQ 明确说模型许可不能赋予超过训练数据许可的权利，商用前需自行评估。**列为对外发布前确认项**。
-- 当前 P0 阶段只是本地评测，没有把 homr 代码并进业务模块（P1 才考虑），所以暂时没有
-  分发义务；一旦搬代码，按上面的两条落实。
+- P0/P1 阶段只是本地评测与外部 CLI 调用，没有把 homr 代码并进业务模块；P2 已开始按上面的
+  两条落实（许可头、声明、源码义务），当前已落的派生文件见 `core/omr/LICENSE-HOMR.md`。
 
 ## 2. `LICENSE_EXCEPTION.md` 原文（逐字）
 
@@ -138,7 +138,11 @@ Weights released before this license change were published under the AGPL-3.0.
 They are now also available under CC BY-SA 4.0.
 ```
 
-## 4. 我们这边的执行口径（待作者确认后生效）
+## 4. 我们这边的执行口径（作者 2026-12-15 已确认）
+
+> 作者 2026-12-15 原话：「许可混排我接受：主体 Apache-2.0 + 从 homr 移植的部分保持 AGPL 并写声明。P2 可以开始。」
+> 因此下面第 1、2 条的「独立模块」按实际落地调整：允许把 AGPL-3.0 派生的 Kotlin 文件放进仓库，
+> 但每个文件必须有 AGPL 许可头/归属，并单独成目录（与 Apache-2.0 文件可区分）。
 
 1. **不搬任何 homr 代码进 `core/omr` 等业务模块**；如 P1 验证通过、决定采用，则所有从 homr
    拷贝/翻译得到的代码集中放进新模块（建议 `tools/omr-homr` 或后续独立的
@@ -152,6 +156,6 @@ They are now also available under CC BY-SA 4.0.
 4. 模型：分发官方未修改 ONNX（可转格式），按 CC BY-SA 署名；微调后的权重按 CC BY-SA 公开。
    权重文件不进 git，随构建/发布产物或首次启动下载（与现有模型分发策略一致）。
 5. 法务确认项（不阻塞本机研发评测）：
-   - 「Apache-2.0 主体 + 少数 AGPL-3.0 派生文件」的混合仓库分发方式是否接受；
+   - ~~「Apache-2.0 主体 + 少数 AGPL-3.0 派生文件」的混合仓库分发方式是否接受~~（作者 2026-12-15 已确认接受）；
    - 训练数据条款（尤其 ImageNet 预训练骨干、GrandStaff 来源）在商用时的传导风险；
    - App Store / TestFlight 等分发渠道对 AGPL 源码提供方式的要求。

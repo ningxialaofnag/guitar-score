@@ -22,8 +22,9 @@ class HomrPipelineTest {
               <time><beats>4</beats><beat-type>4</beat-type></time>
               <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
             </attributes>
-            <note><pitch><step>E</step><octave>3</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
-            <note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+            <!-- 真实 homr 在 8vb 谱号下已把八度折进 pitch：书写 E3/B4 会输出 E2/B3，并保留 8vb 谱号 -->
+            <note><pitch><step>E</step><octave>2</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+            <note><pitch><step>B</step><octave>3</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
           </measure></part>
         </score-partwise>
     """.trimIndent()
@@ -79,15 +80,31 @@ class HomrPipelineTest {
         assertTrue(Files.isRegularFile(out))
         val text = Files.readString(tsv)
         assertTrue(text.contains("PAGE\tt1"), text)
-        // E3 书面音高 + 8vb 谱号 → 内部 Score 发声音高 40；B4 → 59。
+        // homr 原始输出 E2/B3（已带 8vb 折减）→ 适配器还原为书写 E3/B4 → 内部发声音高 40/59。
         assertTrue(text.contains("\t0\t40\tE\t3\t0\tQUARTER\t0"), text)
         assertTrue(text.contains("\t0\t59\tB\t4\t0\tQUARTER\t0"), text)
+        // 落盘的是标准 MusicXML：书写音高 E3/B4，8vb 谱号保留。
+        val written = Files.readString(out)
+        assertTrue(written.contains("<octave>3</octave>"), written)
+        assertTrue(written.contains("<octave>4</octave>"), written)
+        assertTrue(written.contains("<clef-octave-change>-1</clef-octave-change>"), written)
         val score = MusicXmlScoreParser().parse(Files.readAllBytes(out), ScoreFormat.MUSICXML)
         assertEquals(1, score.measures.size)
         assertEquals(2, score.measures.single().voices.sumOf { v -> v.events.count { !it.is_rest } })
         // 曲库目录里落的是 <score_id>.musicxml，文件名与内部 score_id 一致。
         val libFile = library.resolve("${score.score_id}.musicxml")
         assertTrue(Files.isRegularFile(libFile), "缺少曲库文件：$libFile")
+    }
+
+    @Test
+    fun normalizationLeavesPlainClefUntouched() {
+        val plain = """
+            <score-partwise version="4.0"><part id="P1"><measure number="1">
+              <attributes><clef><sign>G</sign><line>2</line></clef></attributes>
+              <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice></note>
+            </measure></part></score-partwise>
+        """.trimIndent().toByteArray()
+        assertEquals(String(plain), String(normalizeHomrClefOctaves(plain)))
     }
 
     @Test
