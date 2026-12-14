@@ -27,7 +27,7 @@ cards:
     state: doing
     at: "2026-12-14"
     commit: 9d8da91
-    note: 许可证已定为 Apache-2.0（LICENSE 入库）；由此排除 AGPL 的 Audiveris，识别引擎候选收敛为商业 OMR / 宽松许可引擎，书面结论待补
+    note: 许可证已定 Apache-2.0 并补上边界条款——AGPL 代码只能作 services/ 下的独立进程，Audiveris 可服务端用但不可内置；识别通道三条，书面结论见 ADR-003 补充
   T-0004:
     state: doing
     at: "2026-12-14"
