@@ -1,0 +1,72 @@
+package com.guitarscore.core.omr
+
+/**
+ * 版面切分的参数。默认值来自对四类页面的实测标定（见 `docs/handoff/omr-layout.md`）：
+ * 本仓合成「五线谱 + TAB」页、真实出版吉他谱页、钢琴大谱表页，以及空白/全黑/噪点边界页。
+ */
+data class LayoutConfig(
+    /**
+     * 一行要被当成候选谱线，桥接小断口后必须攒够的暗像素跨度占页宽的比例。
+     * 0.30 能容忍系统左侧缩进（真实谱页系统从 x≈206/1240 开始，约 70% 宽）。
+     */
+    val minLineSpanFraction: Double = 0.30,
+
+    /**
+     * 桥接断口宽度占页宽的比例（默认 1/60 ≈ 16 px @1240）。谱线会被符头/TAB 品位数字
+     * 盖断，允许小断口才不会把同一行拆成两截；断口太大又会把文字行误当谱线。
+     */
+    val gapToleranceFraction: Double = 1.0 / 60.0,
+
+    /**
+     * 候选行跨度内至少要有的暗像素密度。真实谱线 ≥0.97（合成页）/ ≥0.86（真实出版页，
+     * 局部被符头数字盖住最密的 TAB 线 0.896）；随机噪点页最高仅 0.55。0.70 把两者分开。
+     */
+    val minLineDensity: Double = 0.70,
+
+    /** 合并后的谱线厚度上限（像素）。整条黑带/粗边框比这厚，被当成噪声丢掉。 */
+    val maxLineThicknessPx: Int = 8,
+
+    /** 一个系统至少要有的谱线数；少于它的组当成碎片丢弃。 */
+    val minStaffLines: Int = 4,
+
+    /** 一个系统最多 6 条线（六线 TAB）；到顶就强制换组。 */
+    val maxStaffLines: Int = 6,
+
+    /**
+     * 相邻线距超过「当前组线距 × 这个比值」就另起一组。
+     * 实测组内线距 11–15 px，组间（五线谱↔TAB 或两行系统之间）≥38 px，1.5 足够分开。
+     */
+    val groupingGapRatio: Double = 1.5,
+
+    /** 系统带在线条上下各外扩多少倍线距。上下系统之间按中点裁开，不会重叠。 */
+    val marginSpaces: Double = 2.5,
+
+    /** 自适应阈值窗口 = max(最小窗口, min(宽,高) / 这个除数)，然后取奇数。 */
+    val adaptiveWindowDivisor: Int = 32,
+    val adaptiveWindowMin: Int = 21,
+
+    /** 自适应阈值偏移 C：暗像素条件是 `pixel < 窗口均值 - C`。 */
+    val adaptiveC: Int = 10,
+) {
+    init {
+        require(minLineSpanFraction > 0.0 && minLineSpanFraction <= 1.0) {
+            "minLineSpanFraction 须在 (0, 1]：$minLineSpanFraction"
+        }
+        require(gapToleranceFraction >= 0.0) { "gapToleranceFraction 不能为负：$gapToleranceFraction" }
+        require(minLineDensity > 0.0 && minLineDensity <= 1.0) { "minLineDensity 须在 (0, 1]：$minLineDensity" }
+        require(maxLineThicknessPx >= 1) { "maxLineThicknessPx 至少 1：$maxLineThicknessPx" }
+        require(minStaffLines >= 2) { "minStaffLines 至少 2：$minStaffLines" }
+        require(maxStaffLines >= minStaffLines && maxStaffLines <= 6) {
+            "maxStaffLines 须在 [$minStaffLines, 6]：$maxStaffLines"
+        }
+        require(groupingGapRatio > 1.0) { "groupingGapRatio 须 > 1：$groupingGapRatio" }
+        require(marginSpaces >= 0.0) { "marginSpaces 不能为负：$marginSpaces" }
+        require(adaptiveWindowDivisor >= 1) { "adaptiveWindowDivisor 至少 1" }
+        require(adaptiveWindowMin >= 3) { "adaptiveWindowMin 至少 3" }
+        require(adaptiveC >= 0) { "adaptiveC 不能为负：$adaptiveC" }
+    }
+
+    companion object {
+        val DEFAULT = LayoutConfig()
+    }
+}
