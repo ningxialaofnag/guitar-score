@@ -27,8 +27,17 @@ class OmrPreprocessorTest {
     fun defaultSpecsMatchOemerModels() {
         assertEquals(256, OmrModelSpec.UNET_BIG.patchSize)
         assertEquals(288, OmrModelSpec.SEG_NET.patchSize)
+        assertEquals(3, OmrModelSpec.UNET_BIG.outputChannels)
+        assertEquals(4, OmrModelSpec.SEG_NET.outputChannels)
+        assertEquals("prediction", OmrModelSpec.UNET_BIG.outputName)
+        assertEquals("conv2d_25", OmrModelSpec.SEG_NET.outputName)
+        assertEquals("input", OmrModelSpec.UNET_BIG.inputName)
         assertFailsWith<IllegalArgumentException> { OmrModelSpec("bad", 8) }
         assertFailsWith<IllegalArgumentException> { OmrModelSpec("", 256) }
+        assertFailsWith<IllegalArgumentException> { OmrModelSpec("bad-channels", 256, outputChannels = 1) }
+        assertFailsWith<IllegalArgumentException> { OmrModelSpec("bad-channels", 256, outputChannels = 129) }
+        assertFailsWith<IllegalArgumentException> { OmrModelSpec("bad-name", 256, outputName = " ") }
+        assertFailsWith<IllegalArgumentException> { OmrModelSpec("bad-input", 256, inputName = "") }
     }
 
     @Test

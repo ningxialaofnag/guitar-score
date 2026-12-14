@@ -13,23 +13,47 @@ import kotlin.math.sqrt
 data class OmrModelSpec(
     val id: String,
     val patchSize: Int,
+    /** 输出通道数：unet_big 3（背景/谱线/符号），seg_net 4（背景/符干休止小节线/符头/谱号调号变音记号）。 */
+    val outputChannels: Int = 3,
+    /** ONNX 输入张量名；oemer 两个官方模型都叫 input（不要信 arch.json 里的 Keras 名）。 */
+    val inputName: String = "input",
+    /** ONNX 输出张量名，仅用于核对与平台适配；两个官方模型里自己的名字不同（prediction / conv2d_25）。 */
+    val outputName: String = "prediction",
 ) {
     init {
         require(id.isNotBlank()) { "模型 id 不能为空" }
         require(patchSize in MIN_PATCH_SIZE..MAX_PATCH_SIZE) {
             "窗口边长须在 [$MIN_PATCH_SIZE, $MAX_PATCH_SIZE]：$patchSize"
         }
+        require(outputChannels in 2..MAX_OUTPUT_CHANNELS) {
+            "输出通道数须在 [2, $MAX_OUTPUT_CHANNELS]：$outputChannels"
+        }
+        require(inputName.isNotBlank()) { "ONNX 输入名不能为空" }
+        require(outputName.isNotBlank()) { "ONNX 输出名不能为空" }
     }
 
     companion object {
         const val MIN_PATCH_SIZE = 32
         const val MAX_PATCH_SIZE = 1024
 
-        /** oemer 的第一个分割模型（谱线 / 符号）。 */
-        val UNET_BIG = OmrModelSpec(id = "oemer-unet-big", patchSize = 256)
+        /** 类别以字节存进类别图，通道编号必须能放下。 */
+        const val MAX_OUTPUT_CHANNELS = 128
 
-        /** oemer 的第二个分割模型（符干/符头/谱号）。 */
-        val SEG_NET = OmrModelSpec(id = "oemer-seg-net", patchSize = 288)
+        /** oemer 的第一个分割模型（谱线 / 符号），输出 prediction [B,256,256,3]。 */
+        val UNET_BIG = OmrModelSpec(
+            id = "oemer-unet-big",
+            patchSize = 256,
+            outputChannels = 3,
+            outputName = "prediction",
+        )
+
+        /** oemer 的第二个分割模型（符干/符头/谱号），输出 conv2d_25 [B,288,288,4]。 */
+        val SEG_NET = OmrModelSpec(
+            id = "oemer-seg-net",
+            patchSize = 288,
+            outputChannels = 4,
+            outputName = "conv2d_25",
+        )
     }
 }
 
@@ -88,12 +112,13 @@ data class OmrPreprocessedPage(
  *    边缘处窗口左上角平移回图内，因此边缘窗口会重复覆盖。
  * 3. **组装 uint8 RGB NHWC 批次**：灰度图三通道取同一值；按 [batchSize]（oemer 默认 16）装批。
  *
- * 本类不依赖 onnxruntime：平台侧把 [OmrInputBatch.rgbUint8] 交给注入的 ORT 会话，输出
- * `float32` 各类别概率（unet：256×256×3；seg：288×288×4）再由后续后处理合并重叠窗口。
- * 本批不做输出合并/分类（那是后续批次）。
+ * 本类不依赖 onnxruntime：平台侧把 [OmrInputBatch.rgbUint8] 交给实现了
+ * [OmrInferenceSession] 的 ORT 适配器，输出 `float32` 各类别概率（unet：256×256×3；
+ * seg：288×288×4）再由 [OmrInference] 合并重叠窗口（平均 + argmax）。
  */
 class OmrPreprocessor(
-    private val spec: OmrModelSpec,
+    /** 本预处理器服务的模型规格；[OmrInference] 用它核对会话。 */
+    val spec: OmrModelSpec,
     private val targetPixels: Double = DEFAULT_TARGET_PIXELS,
     private val step: Int = DEFAULT_STEP,
     private val batchSize: Int = DEFAULT_BATCH_SIZE,
