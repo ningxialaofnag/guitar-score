@@ -70,6 +70,10 @@ class OnsetDetector(
     private val config: OnsetDetectorConfig = OnsetDetectorConfig(),
     private val sampleRateHz: Int,
 ) {
+    init {
+        require(sampleRateHz > 0) { "sampleRateHz 必须 > 0" }
+    }
+
     private val fft = FftPlan(config.fftSize)
     private val window = FloatArray(config.fftSize) { i ->
         // 周期 Hann：0.5 - 0.5cos(2πi/N)，比对称 Hann 少一个样本的偏置。
