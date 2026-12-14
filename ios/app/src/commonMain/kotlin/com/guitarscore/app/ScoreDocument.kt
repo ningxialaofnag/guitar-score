@@ -15,6 +15,8 @@ import com.guitarscore.core.layout.LayoutRules
 import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.ScoreSemantics
+import com.guitarscore.app.playback.PlaybackPlan
+import com.guitarscore.app.playback.PlaybackPlanBuilder
 import kotlin.time.TimeSource
 
 /**
@@ -37,9 +39,23 @@ data class ScoreDocument(
     val candidateCount: Int,
     /** 求解 + 排版的总耗时（毫秒，桌面测试与模拟器数字只作量级参考）。 */
     val elapsedMs: Double,
+    /** 播放时间表（T-0401）：由展开后的时间轴派生，不持有 LinearTimeline 本身。 */
+    val playback: PlaybackPlan,
+    /**
+     * 线性序号 → 谱面位置（T-0401，按下标对齐 timeline 的 linear_index）。
+     *
+     * 光标只读这里得到的行号/页号，横向位置一律走 `layout.eventX(linearIndex)`；
+     * 映射按「事件的原始小节号落在哪一行的 measure_span」建立，与排版按记谱顺序
+     * 只印一遍一致（反复的多遍指向同一个印出来的位置）。
+     */
+    val cursorPages: IntArray,
+    val cursorSystems: IntArray,
 ) {
     val pageCount: Int get() = layout.pages.size
     val systemCount: Int get() = layout.system_count
+
+    fun cursorPageOf(linearIndex: Int): Int? = cursorPages.getOrNull(linearIndex)
+    fun cursorSystemOf(linearIndex: Int): Int? = cursorSystems.getOrNull(linearIndex)
 }
 
 /**
@@ -77,6 +93,8 @@ object ScoreDocumentBuilder {
         val timeline = ScoreSemantics.expand(score)
         val fingering = solve(score, timeline)
         val layout = layout(score, timeline, fingering)
+        val playback = PlaybackPlanBuilder.build(score, timeline)
+        val (cursorPages, cursorSystems) = cursorLocations(layout, timeline)
 
         val noteCount = score.measures.sumOf { measure ->
             measure.voices.sumOf { voice -> voice.events.size }
@@ -89,7 +107,49 @@ object ScoreDocumentBuilder {
             noteCount = noteCount,
             candidateCount = fingering.candidates.size,
             elapsedMs = started.elapsedNow().inWholeMicroseconds / 1000.0,
+            playback = playback,
+            cursorPages = cursorPages,
+            cursorSystems = cursorSystems,
         )
+    }
+
+    /**
+     * 建「线性序号 → 页/行」表：线性事件带着它来自原谱的哪个小节，排版行带着它印了
+     * 哪些小节；两者一配就得到位置。反复产生的多遍事件会指向同一个印出来的行。
+     * 找不到时回落到第 0 页第 0 行（光标永不抛异常）。
+     */
+    private fun cursorLocations(
+        layout: LayoutResult,
+        timeline: com.guitarscore.contract.LinearTimeline,
+    ): Pair<IntArray, IntArray> {
+        data class SystemRef(val systemIndex: Int, val pageIndex: Int, val from: Int, val to: Int)
+
+        val systems = ArrayList<SystemRef>()
+        var flat = 0
+        for (page in layout.pages) {
+            for (system in page.systems) {
+                systems.add(
+                    SystemRef(
+                        systemIndex = flat,
+                        pageIndex = page.page_index,
+                        from = system.measure_span.from,
+                        to = system.measure_span.to,
+                    ),
+                )
+                flat += 1
+            }
+        }
+
+        val pages = IntArray(timeline.events.size)
+        val rows = IntArray(timeline.events.size)
+        for (event in timeline.events) {
+            if (event.linear_index !in pages.indices) continue
+            val measure = event.score_measure_index
+            val hit = systems.firstOrNull { measure >= it.from && measure <= it.to }
+            pages[event.linear_index] = hit?.pageIndex ?: 0
+            rows[event.linear_index] = hit?.systemIndex ?: 0
+        }
+        return pages to rows
     }
 
     private fun solve(score: Score, timeline: com.guitarscore.contract.LinearTimeline): FingeringResult {

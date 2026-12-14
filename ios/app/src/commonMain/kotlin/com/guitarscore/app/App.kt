@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,21 +22,30 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
+import com.guitarscore.app.playback.PlaybackAudioSynth
+import com.guitarscore.app.playback.PlaybackLoop
+import com.guitarscore.app.playback.PlaybackPlayer
+import com.guitarscore.app.playback.createPlaybackAudio
 import com.guitarscore.ui.ScorePageView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -69,12 +79,16 @@ private val DISABLED_FG = Color(0xFFB0A897)
  */
 object LaunchArguments {
     const val OPEN_FLAG = "--open"
+    const val AUTOPLAY_FLAG = "--autoplay"
 
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
         return args.getOrNull(index + 1)?.takeIf { it.isNotBlank() }
     }
+
+    /** 调试用：`--autoplay` 让打开的曲子自动开始播放（无头模拟器里验收播放/光标用）。 */
+    fun parseAutoplay(args: List<String>): Boolean = AUTOPLAY_FLAG in args
 }
 
 /**
@@ -85,7 +99,7 @@ object LaunchArguments {
  * 装载全部放在 [Dispatchers.Default]，主线程只负责状态。
  */
 @Composable
-fun GuitarScoreApp(initialScoreId: String? = null) {
+fun GuitarScoreApp(initialScoreId: String? = null, autoplay: Boolean = false) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val scope = rememberCoroutineScope()
     var userEntries by remember { mutableStateOf<List<LibraryEntry>>(emptyList()) }
@@ -137,7 +151,7 @@ fun GuitarScoreApp(initialScoreId: String? = null) {
             },
         )
     } else {
-        ReaderScreen(entry = selected, library = library, onBack = { selectedId = null })
+        ReaderScreen(entry = selected, library = library, autoplay = autoplay, onBack = { selectedId = null })
     }
 }
 
@@ -256,18 +270,34 @@ private fun LibraryRow(entry: LibraryEntry, onClick: () -> Unit, onDelete: (() -
 }
 
 @Composable
-private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, onBack: () -> Unit) {
+private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, autoplay: Boolean, onBack: () -> Unit) {
     var document by remember { mutableStateOf<ScoreDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var pageIndex by remember { mutableStateOf(0) }
+    var player by remember { mutableStateOf<PlaybackPlayer?>(null) }
+    var audioReady by remember { mutableStateOf(false) }
+    var audioError by remember { mutableStateOf<String?>(null) }
+    var playing by remember { mutableStateOf(false) }
+    var loopEnabled by remember { mutableStateOf(false) }
+    var speedIndex by remember { mutableStateOf(0) }
+    var currentRate by remember { mutableStateOf(SPEED_STEPS[0]) }
+    // 每帧自增；只在 Canvas 的 draw 阶段读 .value，不触发整屏重组。
+    val frameTick = remember { mutableStateOf(0L) }
 
     // 换曲子时重新装载。读盘、求解都是 CPU/IO 活，必须离开主线程（A4：不在主线程调 solve）。
     LaunchedEffect(entry.id) {
         loading = true
         document = null
         error = null
+        player = null
+        audioReady = false
+        audioError = null
+        playing = false
+        loopEnabled = false
         pageIndex = 0
+        speedIndex = 0
+        currentRate = SPEED_STEPS[0]
         val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
         if (bytes == null) {
             error = "找不到曲谱资源：${entry.id}"
@@ -280,6 +310,60 @@ private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, onBack: () -
             error = t.message ?: t::class.simpleName ?: "未知错误"
         } finally {
             loading = false
+        }
+    }
+
+    // 音频准备（T-0401）：整首合成成 WAV 后在后台装入平台播放器；不卡主线程。
+    LaunchedEffect(document) {
+        val doc = document ?: return@LaunchedEffect
+        try {
+            val wav = withContext(Dispatchers.Default) { PlaybackAudioSynth.synthesizeWav(doc.playback) }
+            val p = PlaybackPlayer(doc.playback, createPlaybackAudio())
+            if (p.loadWav(wav)) {
+                player = p
+                audioReady = true
+            } else {
+                audioError = "音频设备不可用"
+                p.release()
+            }
+        } catch (t: Throwable) {
+            audioError = "音频初始化失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+        }
+    }
+
+    DisposableEffect(player) {
+        // 必须捕获当前值：player 是状态属性，onDispose 执行时它可能已经指向新实例，
+        // 直接读 player?.release() 会把刚创建好的播放器释放掉（实测音频队列立刻被销毁）。
+        val current = player
+        onDispose { current?.release() }
+    }
+
+    // --autoplay：音频就绪后自动起播一次（无头模拟器验收播放/光标用，不是用户入口）。
+    var autoStarted by remember { mutableStateOf(false) }
+    LaunchedEffect(player, autoplay) {
+        val p = player ?: return@LaunchedEffect
+        if (autoplay && !autoStarted) {
+            autoStarted = true
+            if (p.start()) playing = true
+        }
+    }
+
+    // 帧循环只做两件事：刷新帧计数（驱动重绘）与自动翻页。
+    // 光标位置在 Canvas 绘制时直接从音频时钟读，不在这里写状态，所以不会越走越偏。
+    LaunchedEffect(player, playing) {
+        val p = player ?: return@LaunchedEffect
+        if (!playing) return@LaunchedEffect
+        while (true) {
+            withFrameNanos { }
+            val index = p.update()
+            frameTick.value += 1
+            currentRate = p.rate
+            val page = document?.cursorPageOf(index)
+            if (page != null && page != pageIndex) pageIndex = page
+            if (!p.isPlaying) {
+                playing = false
+                break
+            }
         }
     }
 
@@ -308,7 +392,12 @@ private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, onBack: () -
                     text = "加载失败：$error",
                     style = TextStyle(fontSize = 15.sp, color = Color(0xFFB3261E)),
                 )
-                doc != null -> PagePane(document = doc, pageIndex = pageIndex)
+                doc != null -> PagePane(
+                    document = doc,
+                    pageIndex = pageIndex,
+                    player = player,
+                    frameTick = frameTick,
+                )
             }
         }
 
@@ -319,9 +408,59 @@ private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, onBack: () -
                 pageIndex = pageIndex,
                 onPrevious = { if (pageIndex > 0) pageIndex -= 1 },
                 onNext = { if (pageIndex < doc.pageCount - 1) pageIndex += 1 },
+                audioReady = audioReady,
+                audioError = audioError,
+                playing = playing,
+                onPlayPause = {
+                    val p = player
+                    if (p != null) {
+                        if (p.isPlaying) {
+                            p.pause()
+                            playing = false
+                        } else if (p.start()) {
+                            playing = true
+                        }
+                    }
+                },
+                speedRate = currentRate,
+                onSpeed = {
+                    val next = (speedIndex + 1) % SPEED_STEPS.size
+                    speedIndex = next
+                    val speed = SPEED_STEPS[next]
+                    currentRate = speed
+                    player?.let { applyPlaybackSettings(it, loopEnabled, speed) }
+                },
+                loopEnabled = loopEnabled,
+                onToggleLoop = {
+                    val next = !loopEnabled
+                    loopEnabled = next
+                    player?.let { applyPlaybackSettings(it, next, SPEED_STEPS[speedIndex]) }
+                },
             )
         }
     }
+}
+
+// ── 播放控制（T-0401） ─────────────────────────────────────────────────────
+
+/** 练习速度档位：原速 → 0.75 → 0.5，点一下换下一档。 */
+private val SPEED_STEPS = listOf(1.0, 0.75, 0.5)
+
+private val CURSOR_COLOR = Color(0xCCC0392B)
+
+/** 把速度与循环设置一起交给播放器；循环开启时每绕一遍 +0.05×，最高原速。 */
+private fun applyPlaybackSettings(player: PlaybackPlayer, loopEnabled: Boolean, speed: Double) {
+    player.setRate(speed)
+    if (loopEnabled && player.durationSeconds > 0.0) {
+        player.setLoop(PlaybackLoop(0.0, player.durationSeconds), speedUpStep = 0.05, speedUpMaxRate = 1.0)
+    } else {
+        player.setLoop(null)
+    }
+}
+
+private fun rateText(rate: Double): String {
+    val hundredths = (rate * 100.0).roundToInt().coerceAtLeast(0)
+    return "${hundredths / 100}.${(hundredths % 100).toString().padStart(2, '0').trimEnd('0').ifEmpty { "0" }}×"
 }
 
 @Composable
@@ -357,7 +496,12 @@ private fun TopBar(entry: LibraryEntry, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PagePane(document: ScoreDocument, pageIndex: Int) {
+private fun PagePane(
+    document: ScoreDocument,
+    pageIndex: Int,
+    player: PlaybackPlayer?,
+    frameTick: State<Long>,
+) {
     val pageAspect = (document.layout.viewport.width_px / document.layout.viewport.height_px).toFloat()
     val safeIndex = pageIndex.coerceIn(0, (document.pageCount - 1).coerceAtLeast(0))
     // 一页按整宽画、纵向可滚：整页 1032×1376 放不进 iPad 竖屏的可用高度，
@@ -368,13 +512,40 @@ private fun PagePane(document: ScoreDocument, pageIndex: Int) {
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ScorePageView(
-            layout = document.layout,
-            pageIndex = safeIndex,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(pageAspect),
-        )
+        ) {
+            ScorePageView(
+                layout = document.layout,
+                pageIndex = safeIndex,
+                modifier = Modifier.matchParentSize(),
+            )
+            if (player != null) {
+                // 光标层画在谱面之上：x 只取 layout.eventX（F-04），y 取该行 y_top..y_bottom；
+                // 音频时钟在**绘制时**直接读，所以光标与声音的差就是这一次读取到上屏的延迟，
+                // 不随帧率或卡顿累积。frameTick 只用来让 Compose 每帧重跑这个 draw lambda。
+                Canvas(Modifier.matchParentSize()) {
+                    frameTick.value
+                    val linearIndex = player.cursorLinearIndex()
+                    if (linearIndex < 0) return@Canvas
+                    if (document.cursorPageOf(linearIndex) != safeIndex) return@Canvas
+                    val systemIndex = document.cursorSystemOf(linearIndex) ?: return@Canvas
+                    val viewportWidth = document.layout.viewport.width_px
+                    if (viewportWidth <= 0.0) return@Canvas
+                    val scale = (size.width / viewportWidth).toFloat()
+                    val system = document.layout.system(systemIndex)
+                    val x = document.layout.eventX(linearIndex).toFloat() * scale
+                    drawLine(
+                        color = CURSOR_COLOR,
+                        start = Offset(x, system.y_top.toFloat() * scale),
+                        end = Offset(x, system.y_bottom.toFloat() * scale),
+                        strokeWidth = 2.dp.toPx(),
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -384,6 +555,14 @@ private fun PagerBar(
     pageIndex: Int,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
+    audioReady: Boolean,
+    audioError: String?,
+    playing: Boolean,
+    onPlayPause: () -> Unit,
+    speedRate: Double,
+    onSpeed: () -> Unit,
+    loopEnabled: Boolean,
+    onToggleLoop: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
@@ -391,17 +570,40 @@ private fun PagerBar(
         horizontalArrangement = Arrangement.Center,
     ) {
         PagerButton(label = "上一页", enabled = pageIndex > 0, onClick = onPrevious)
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(10.dp))
         BasicText(
             text = "第 ${pageIndex + 1} / ${document.pageCount} 页 · ${document.systemCount} 行 · " +
                 "${document.measureCount} 小节",
             style = TextStyle(fontSize = 13.sp, color = MUTED),
         )
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(10.dp))
         PagerButton(
             label = "下一页",
             enabled = pageIndex < document.pageCount - 1,
             onClick = onNext,
+        )
+        Spacer(Modifier.width(18.dp))
+        PagerButton(
+            label = when {
+                audioError != null -> "音频不可用"
+                !audioReady -> "音频准备中"
+                playing -> "暂停"
+                else -> "播放"
+            },
+            enabled = audioReady,
+            onClick = onPlayPause,
+        )
+        Spacer(Modifier.width(8.dp))
+        PagerButton(
+            label = "速度 ${rateText(speedRate)}",
+            enabled = audioReady,
+            onClick = onSpeed,
+        )
+        Spacer(Modifier.width(8.dp))
+        PagerButton(
+            label = if (loopEnabled) "循环开" else "循环关",
+            enabled = audioReady,
+            onClick = onToggleLoop,
         )
     }
 }
@@ -416,7 +618,7 @@ private fun PagerButton(label: String, enabled: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(8.dp))
             .background(background)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         style = TextStyle(fontSize = 14.sp, color = foreground),
     )
 }

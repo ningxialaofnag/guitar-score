@@ -11,8 +11,9 @@ internal var appRootViewController: UIViewController? = null
 fun MainViewController(): UIViewController {
     val arguments = NSProcessInfo.processInfo.arguments.filterIsInstance<String>()
     val initialScoreId = LaunchArguments.parseOpenScoreId(arguments)
+    val autoplay = LaunchArguments.parseAutoplay(arguments)
     val controller = ComposeUIViewController {
-        GuitarScoreApp(initialScoreId = initialScoreId)
+        GuitarScoreApp(initialScoreId = initialScoreId, autoplay = autoplay)
     }
     appRootViewController = controller
     return controller

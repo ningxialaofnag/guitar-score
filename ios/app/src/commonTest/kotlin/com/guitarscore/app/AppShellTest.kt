@@ -75,4 +75,11 @@ class LaunchArgumentsTest {
         assertNull(LaunchArguments.parseOpenScoreId(listOf("--open")))
         assertNull(LaunchArguments.parseOpenScoreId(listOf("--open", "")))
     }
+
+    @Test
+    fun parses_autoplay_flag_only_when_present() {
+        assertTrue(LaunchArguments.parseAutoplay(listOf("--open", "sor-op60-no1-c-major", "--autoplay")))
+        assertTrue(!LaunchArguments.parseAutoplay(listOf("--open", "sor-op60-no1-c-major")))
+        assertTrue(!LaunchArguments.parseAutoplay(emptyList()))
+    }
 }
