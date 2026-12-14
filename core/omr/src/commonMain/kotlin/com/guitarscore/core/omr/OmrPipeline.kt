@@ -14,6 +14,9 @@ package com.guitarscore.core.omr
  * - [rests]：休止符（需要构造时注入 [OmrRestDetector]；未注入为空）。
  * - [symbols]/[symbolReading]：谱号/调号/临时记号的形状分类与落位（需要注入
  *   [OmrSymbolClassifier]；未注入为空 / null）。
+ * - [tab]：TAB 独立识别结果（T-0507B；构造 [OmrPageRecognizer] 时注入 [TabRecognizer] 才有，
+ *   否则为 null）。其坐标是**原图像素**，与 [layout] 的模型页坐标不同；交叉校验见
+ *   [TabNotationCrossValidator]。
  * - [warnings]：版面与管线的降级说明（例如跳过了 TAB 系统）。
  */
 data class OmrPageReading(
@@ -29,6 +32,7 @@ data class OmrPageReading(
     val symbols: List<OmrClassifiedSymbol>,
     val symbolReading: OmrNotationSymbolReading?,
     val warnings: List<String>,
+    val tab: TabPageReading? = null,
 )
 
 /**
@@ -58,6 +62,8 @@ class OmrPageRecognizer(
     private val rhythmExtractor: OmrRhythmExtractor = OmrRhythmExtractor(),
     private val shapeExtractor: OmrShapeExtractor = OmrShapeExtractor(),
     private val noteAssigner: OmrNoteAssigner = OmrNoteAssigner(),
+    /** 可选注入：注入后 [OmrPageReading.tab] 非空（TAB 独立识别，T-0507B）。 */
+    private val tabRecognizer: TabRecognizer? = null,
 ) {
     init {
         require(unetInference.preprocessor.spec.outputChannels > OmrUnetChannel.SYMBOL) {
@@ -83,7 +89,8 @@ class OmrPageRecognizer(
 
         val modelPage = unetInference.preprocessor.preparePage(notationPage)
         val layout = detectPageLayout(modelPage)
-        return postprocess(layout, sourceLayout, unetMap, segMap)
+        val tab = tabRecognizer?.recognize(image, sourceLayout)
+        return postprocess(layout, sourceLayout, unetMap, segMap, tab = tab)
     }
 
     /**
@@ -97,6 +104,7 @@ class OmrPageRecognizer(
         sourceLayout: PageLayout,
         unetMap: OmrClassMap,
         segMap: OmrClassMap,
+        tab: TabPageReading? = null,
     ): OmrPageReading {
         require(unetMap.width == layout.pageWidth && unetMap.height == layout.pageHeight) {
             "unet 类别图 ${unetMap.width}x${unetMap.height} 与版面 ${layout.pageWidth}x${layout.pageHeight} 不一致"
@@ -138,7 +146,7 @@ class OmrPageRecognizer(
         warnings += sourceLayout.warnings
         warnings += layout.warnings
         val skippedTabs = sourceLayout.tabSystems()
-        if (skippedTabs.isNotEmpty()) {
+        if (skippedTabs.isNotEmpty() && tab == null) {
             warnings += "TAB 系统 ${skippedTabs.size} 个未进入五线谱识别（走 T-0507B 独立管线）"
         }
         return OmrPageReading(
@@ -154,6 +162,7 @@ class OmrPageRecognizer(
             symbols = symbols,
             symbolReading = symbolReading,
             warnings = warnings,
+            tab = tab,
         )
     }
 }
