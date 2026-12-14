@@ -25,6 +25,10 @@ kotlin {
             api(project(":contracts"))
             api(project(":core:model"))
         }
+        commonTest.dependencies {
+            // 只加 kotlin-test：core/ 允许的第三方依赖只有 Kotlin 自家产物（见根 build.gradle.kts）。
+            implementation(kotlin("test"))
+        }
     }
 }
 
