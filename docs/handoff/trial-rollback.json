@@ -1,0 +1,67 @@
+{
+  "schema": "guitar-score/rollback-drill/1",
+  "performed_at": "2026-12-14T12:57:29Z",
+  "device": {
+    "name": "iPad Pro 13-inch (M5)",
+    "udid": "FD76F0B0-8C0B-4995-956B-07FE0215752A",
+    "platform": "ios-simulator-arm64"
+  },
+  "baseline": {
+    "label": "mvd:179bd5a",
+    "git": null,
+    "package": "dist/mvd/GuitarScore-0.1.0-mvd-179bd5a.zip",
+    "binary_sha256": "9caa8f68069b6dcba7fefa9ff12a572709b40a8bbec19f91b35a0ed87f4315bd"
+  },
+  "candidate": {
+    "git": {
+      "commit": "9ae5aa93896b6bbae0f91ec14cb1aaa00c372d0e",
+      "branch": "main",
+      "dirty": true
+    },
+    "package": "dist/trial/GuitarScore-0.1.0-trial-9ae5aa9-simulator.zip",
+    "binary_sha256": "8e4c60f8bdf53cf0c3384982976d86306069dc4673edc57ef9929e862ae15727"
+  },
+  "steps": [
+    {
+      "label": "baseline(mvd:179bd5a)",
+      "package": "dist/mvd/GuitarScore-0.1.0-mvd-179bd5a.zip",
+      "package_sha256": "2544b61a4fcfc223b99c78bb8625af8441b46a0f3cdd2747cb3244b3c46af77a",
+      "expected_binary_sha256": "9caa8f68069b6dcba7fefa9ff12a572709b40a8bbec19f91b35a0ed87f4315bd",
+      "installed_binary_sha256": "9caa8f68069b6dcba7fefa9ff12a572709b40a8bbec19f91b35a0ed87f4315bd",
+      "binary_matches": true,
+      "launch_pid": 19483,
+      "process_alive_after_3s": true,
+      "version": "0.1.0",
+      "screenshot": null,
+      "ok": true
+    },
+    {
+      "label": "candidate",
+      "package": "dist/trial/GuitarScore-0.1.0-trial-9ae5aa9-simulator.zip",
+      "package_sha256": "430e862d84f4e42634e8b641966b09b5dfb52fb54b82acdd0eeffd53668cd00d",
+      "expected_binary_sha256": "8e4c60f8bdf53cf0c3384982976d86306069dc4673edc57ef9929e862ae15727",
+      "installed_binary_sha256": "8e4c60f8bdf53cf0c3384982976d86306069dc4673edc57ef9929e862ae15727",
+      "binary_matches": true,
+      "launch_pid": 19578,
+      "process_alive_after_3s": true,
+      "version": "0.1.0",
+      "screenshot": "docs/handoff/assets/trial-candidate.png",
+      "ok": true
+    },
+    {
+      "label": "rolled_back",
+      "package": "dist/mvd/GuitarScore-0.1.0-mvd-179bd5a.zip",
+      "package_sha256": "2544b61a4fcfc223b99c78bb8625af8441b46a0f3cdd2747cb3244b3c46af77a",
+      "expected_binary_sha256": "9caa8f68069b6dcba7fefa9ff12a572709b40a8bbec19f91b35a0ed87f4315bd",
+      "installed_binary_sha256": "9caa8f68069b6dcba7fefa9ff12a572709b40a8bbec19f91b35a0ed87f4315bd",
+      "binary_matches": true,
+      "launch_pid": 19646,
+      "process_alive_after_3s": true,
+      "version": "0.1.0",
+      "screenshot": "docs/handoff/assets/trial-rollback.png",
+      "ok": true
+    }
+  ],
+  "result": "pass",
+  "note": "回滚 = 卸载候选包后重装基线包，校验安装后的二进制 SHA-256 与启动进程存活；真机流程相同但需重新签名。"
+}

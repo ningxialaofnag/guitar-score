@@ -5,27 +5,46 @@
 # 用法：
 #   bash ios/build_app.sh                # 模拟器 debug 包 → ios/build/GuitarScore-debug.app
 #   MODE=release bash ios/build_app.sh   # 模拟器 release 包
+#   MODE=release DEVICE=1 bash ios/build_app.sh  # 真机包（iosArm64，未签名）→ GuitarScore-release-device.app
 #   xcrun simctl install booted ios/build/GuitarScore-debug.app
 #   xcrun simctl launch booted com.guitarscore.app
 #
 # 说明：
-#   - 只做模拟器（iosSimulatorArm64）。真机 .app 还需要 Apple 开发者签名，
-#     那是 T-0603 打包签名的事，这里不伪造签名。
+#   - 默认只做模拟器（iosSimulatorArm64）；DEVICE=1 组装 iosArm64 真机 .app，但**不签名**
+#     （真机安装必须由持有 Apple 开发者证书的一方用 Xcode 归档或用工具重签，本脚本不伪造证书）。
+#   - 真机 Info.plist 由模板改写 CFBundleSupportedPlatforms/DTPlatformName，其余键保持同源。
 #   - 应用包内容：可执行文件 + Info.plist + Bravura.otf（字体）+ Scores/（曲库 MusicXML）。
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 MODE=${MODE:-debug}
-case "$MODE" in
-  debug)   GRADLE_TASK=:ios:app:linkDebugFrameworkIosSimulatorArm64 ;;
-  release) GRADLE_TASK=:ios:app:linkReleaseFrameworkIosSimulatorArm64 ;;
-  *) echo "MODE 只能是 debug 或 release：$MODE" >&2; exit 2 ;;
-esac
+DEVICE=${DEVICE:-0}
+if [ "$DEVICE" = "1" ]; then
+  PLATFORM_TARGET=iosArm64
+  TARGET_TRIPLE=arm64-apple-ios17.0
+  SDK_NAME=iphoneos
+  APP_SUFFIX=-device
+  case "$MODE" in
+    debug)   GRADLE_TASK=:ios:app:linkDebugFrameworkIosArm64 ;;
+    release) GRADLE_TASK=:ios:app:linkReleaseFrameworkIosArm64 ;;
+    *) echo "MODE 只能是 debug 或 release：$MODE" >&2; exit 2 ;;
+  esac
+else
+  PLATFORM_TARGET=iosSimulatorArm64
+  TARGET_TRIPLE=arm64-apple-ios18.0-simulator
+  SDK_NAME=iphonesimulator
+  APP_SUFFIX=
+  case "$MODE" in
+    debug)   GRADLE_TASK=:ios:app:linkDebugFrameworkIosSimulatorArm64 ;;
+    release) GRADLE_TASK=:ios:app:linkReleaseFrameworkIosSimulatorArm64 ;;
+    *) echo "MODE 只能是 debug 或 release：$MODE" >&2; exit 2 ;;
+  esac
+fi
 
 APP_NAME=GuitarScore
-FW_DIR="$ROOT/ios/app/build/bin/iosSimulatorArm64/${MODE}Framework"
-APP="$ROOT/ios/build/$APP_NAME-$MODE.app"
+FW_DIR="$ROOT/ios/app/build/bin/$PLATFORM_TARGET/${MODE}Framework"
+APP="$ROOT/ios/build/$APP_NAME-$MODE$APP_SUFFIX.app"
 
 export JAVA_HOME=${JAVA_HOME:-$(bash _ci/jdk-home.sh)}
 ./gradlew --console=plain -q "$GRADLE_TASK"
@@ -35,28 +54,50 @@ if [ ! -d "$FW_DIR/GuitarScoreApp.framework" ]; then
   exit 1
 fi
 
-SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
+SDK=$(xcrun --sdk "$SDK_NAME" --show-sdk-path)
 rm -rf "$APP"
 mkdir -p "$APP/Scores"
 
 cp "$ROOT/ios/host/Info.plist" "$APP/Info.plist"
+if [ "$DEVICE" = "1" ]; then
+  python3 - "$APP/Info.plist" <<'PY'
+import plistlib, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+d = plistlib.loads(p.read_bytes())
+d["CFBundleSupportedPlatforms"] = ["iPhoneOS"]
+d["DTPlatformName"] = "iphoneos"
+d["MinimumOSVersion"] = "17.0"
+p.write_bytes(plistlib.dumps(d))
+PY
+fi
 cp "$ROOT/ui/src/commonMain/resources/Bravura.otf" "$APP/Bravura.otf"
 cp "$ROOT"/core-test/golden/scores/*.musicxml "$APP/Scores/"
 
-xcrun --sdk iphonesimulator swiftc \
-  -target arm64-apple-ios18.0-simulator \
+xcrun --sdk "$SDK_NAME" swiftc \
+  -target "$TARGET_TRIPLE" \
   -sdk "$SDK" \
   -F "$FW_DIR" \
   -framework GuitarScoreApp \
   -o "$APP/$APP_NAME" \
   "$ROOT/ios/host/main.swift"
 
-# 模拟器安装不验真签名，但 ad-hoc 签名能让 simctl 更省事（与 Xcode 的 "Sign to Run Locally" 同义）
-codesign --force --sign - "$APP" >/dev/null 2>&1 || true
+if [ "$DEVICE" = "1" ]; then
+  # 真机包保持未签名：任何 codesign 都不能替用户伪造开发者证书。
+  echo "真机包未签名（需 Apple 开发者证书重签后才能安装到 iPad）。"
+else
+  # 模拟器安装不验真签名，但 ad-hoc 签名能让 simctl 更省事（与 Xcode 的 "Sign to Run Locally" 同义）
+  codesign --force --sign - "$APP" >/dev/null 2>&1 || true
+fi
 
 echo "--- built ---"
 ls -la "$APP"
-echo
-echo "安装并启动："
-echo "  xcrun simctl install booted \"$APP\""
-echo "  xcrun simctl launch booted com.guitarscore.app"
+if [ "$DEVICE" = "1" ]; then
+  echo
+  echo "真机安装前需要重签，见 docs/handoff/trial.md。"
+else
+  echo
+  echo "安装并启动："
+  echo "  xcrun simctl install booted \"$APP\""
+  echo "  xcrun simctl launch booted com.guitarscore.app"
+fi
