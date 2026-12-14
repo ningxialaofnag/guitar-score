@@ -1,0 +1,57 @@
+# 进度台账 —— 全项目进度的唯一真相
+#
+# 只写事实：哪张卡到了什么状态、什么时候、对应的提交号、一句话说明。
+# 不写计划（计划在《开发手册》表 9-1/9-2 和 cards.yaml 里），不写感想。
+#
+# 改完之后跑一次：
+#   python3 bin/progress.py        # 重写 docs/PROGRESS.md 与 README 的进度块
+#   python3 bin/progress.py --check # CI/提交前：看进度页是不是漏刷了
+#
+# state 取值：done 完成 / doing 进行中 / review 待评审 / todo 待开工 / blocked 阻塞
+# 没列出来的卡一律按 todo 处理，所以「开工了」才需要写在这里。
+
+version: 1
+updated: "2026-12-14"
+note: 骨架（智能体定义、派卡、边界检查、G0、Gitee 同步）与项目主页已就绪；许可证已定 Apache-2.0；42 张卡中 W0 已开工 3 张。
+
+waves:
+  W0: doing
+
+cards:
+  T-0001:
+    state: doing
+    at: "2026-12-14"
+    commit: 72939ec
+    note: 契约区目录与哈希快照锁已就位；9 个接口 IDL、5 个 schema 与符合性测试待写
+  T-0006:
+    state: doing
+    at: "2026-12-14"
+    commit: 9d8da91
+    note: 许可证已定为 Apache-2.0（LICENSE 入库）；由此排除 AGPL 的 Audiveris，识别引擎候选收敛为商业 OMR / 宽松许可引擎，书面结论待补
+  T-0004:
+    state: doing
+    at: "2026-12-14"
+    commit: 7a25902
+    note: G0 八条 + 写权边界检查可跑；依赖方向与远端 CI 待接（等 0a 定语言）
+
+milestones:
+  - id: M0
+    name: W0 出口 —— 契约、模型、指板表、黄金集五首、四份验证结论齐备，无「待定」项
+    target: 第 4 周
+    state: pending
+  - id: M1
+    name: 能导入一首真谱并解出合法指法（硬约束零违反）
+    target: 第 12 周
+    state: pending
+  - id: M2
+    name: MVD 最小可交付 —— 三大功能都能真实练琴
+    target: 第 22 周
+    state: pending
+  - id: M3
+    name: 功能齐备 —— 实时校准上线，转谱出口可用
+    target: 第 28 周
+    state: pending
+  - id: M4
+    name: 正式版 —— 性能全部达标，首批 10–20 位用户试用
+    target: 第 32 周
+    state: pending

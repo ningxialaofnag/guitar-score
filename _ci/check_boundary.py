@@ -57,7 +57,10 @@ def owner_of(roles, path):
 
 
 def git_changed(args):
-    cmd = ["git", "-C", ROOT, "diff", "--name-only", "--no-renames"]
+    # core.quotepath=false：中文文件名默认会被转义成 \345\217\244 这种八进制串，
+    # 拿去做前缀匹配必然失败，于是「有写权」的文件被误判成越界。
+    cmd = ["git", "-C", ROOT, "-c", "core.quotepath=false",
+           "diff", "--name-only", "--no-renames"]
     if args.range:
         cmd.append(args.range)
     elif args.base:
@@ -72,13 +75,15 @@ def git_changed(args):
     if args.base and not args.range:
         # 工作区未提交的改动也一起算：并行开发里最常见的越界就在提交前
         wt = subprocess.run(
-            ["git", "-C", ROOT, "diff", "--name-only", "--no-renames", "HEAD"],
+            ["git", "-C", ROOT, "-c", "core.quotepath=false",
+             "diff", "--name-only", "--no-renames", "HEAD"],
             capture_output=True, text=True,
         )
         files += [f for f in wt.stdout.splitlines() if f.strip()]
     # 新建但还没 add 的文件：git diff 看不见，但它是并行开发里最常见的一类改动
     untracked = subprocess.run(
-        ["git", "-C", ROOT, "ls-files", "--others", "--exclude-standard"],
+        ["git", "-C", ROOT, "-c", "core.quotepath=false",
+         "ls-files", "--others", "--exclude-standard"],
         capture_output=True, text=True,
     )
     files += [f for f in untracked.stdout.splitlines() if f.strip()]

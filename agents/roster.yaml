@@ -8,7 +8,7 @@ roles:
   A0:
     name: 架构与契约
     goal: 让八个方向的实现能拼起来。冻结项、契约、跨模块裁决、技术选型结论。
-    write: [contracts/, core/model/, rules/, docs/adr/, agents/, _ci/]
+    write: [contracts/, core/model/, rules/, docs/, README.md, agents/, _ci/]
     read: ["*"]
     forbid:
       - 不实现业务算法

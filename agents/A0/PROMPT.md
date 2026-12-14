@@ -6,7 +6,8 @@
 - contracts/
 - core/model/
 - rules/
-- docs/adr/
+- docs/
+- README.md
 - agents/
 - _ci/
 不在这个列表里的路径，写一行也算越界，PR 会被 `_ci/check_boundary.py` 直接拒。

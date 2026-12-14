@@ -10,7 +10,8 @@
 - `contracts/`
 - `core/model/`
 - `rules/`
-- `docs/adr/`
+- `docs/`
+- `README.md`
 - `agents/`
 - `_ci/`
 
