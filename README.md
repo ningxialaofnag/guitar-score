@@ -33,6 +33,20 @@ ROLE=A1 bash _ci/g0.sh         # 提交前自检（边界、契约快照、提�
 2. **契约变更必须带 RFC 编号**，且只有 A0 能改；`contracts/.snapshot` 是哈希锁，改了不盖章 G0 就红。
 3. **黄金集只有 A7 能改**。算法角色改不了考卷，这是防「改测试让它变绿」的最后一道锁。
 
+## 同步与回溯
+
+本地 git 是唯一真相，Gitee 是异地备份。仓库地址：https://gitee.com/pcmsc/guitar-score
+
+```bash
+git sync            # 推当前分支（含 tag）
+git sync --status   # 与 Gitee 差几个提交
+```
+
+`post-commit` 钩子会在每次提交后后台自动推送，失败只写 `.git/gitee-sync.log`，不阻塞提交。
+凭据在 `~/.config/gitee/`（600），说明文档在 `~/Documents/看谱软件-Gitee同步说明.md`。
+
+回溯：`git tag` 看里程碑；`git revert <号>` 撤销单次提交；每个波次结束打 `v0.X.0`。
+
 ## 目录
 
 ```
