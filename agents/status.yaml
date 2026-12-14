@@ -52,6 +52,12 @@ cards:
     commit: c6e54be
     note: 候选枚举 38 个测试全绿；与指板表双向一致；300 音热态 2.5 µs/页；遗留 6 项规则待裁决
 
+  T-0102:
+    state: done
+    at: "2026-12-14"
+    commit: 90fc6b4
+    note: 变音作用域 R1–R7 + 10 个错误码，75 个测试全绿；AlterSource 四值区分来源；契约已补 resolveAccidentals 出口
+
   T-0103:
     state: done
     at: "2026-12-14"
