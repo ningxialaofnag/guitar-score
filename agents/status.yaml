@@ -218,7 +218,7 @@ cards:
   T-0004:
     state: done
     at: "2026-12-14"
-    commit: TBD
+    commit: d9f0131
     note: CI 骨架收口（A8）。新增 _ci/ci.sh 单入口：把 G0 八条包成「一次运行 = 一个退出码 + 一份机读报告」，门禁逻辑仍只在 g0.sh 一处（判定规则一条未改，只加 CI=1 无颜色输出与 G0_RANGE 提交区间）；--quick/--full 控制视觉回归，--strict 只把「因环境缺件而未验证」的跳过升级为失败（Makefile 那几条「未接入」不算，否则 CI 天天红）；报告 build/ci/report.{txt,json}（when/commit/role/range/mode/strict/exit/checks[]/counts）。实测三形态：full+strict 通过 20/失败 0/跳过 3（未验证 0，退出 0）；quick 通过 9/0/4（退出 0）；无 JDK 时严格模式明确红并列出未验证项（退出 1）。新增 .github/workflows/ci.yml 可移植定义：gate job 跑 macOS（iOS 必须 macOS 宿主），ohos job 写好但由 OHOS_RUNNER 变量控制、默认不跑。**三目标取舍见 ADR-010**：ohosArm64 不在上游 Kotlin（KGP 2.4.10 搜不到 ohos）且需 CPF 工具链（上游 2.2.21 + Gradle 8.14.1）+ OHOS SDK，故本卡门禁强制 jvm+iosArm64，ohos 归 T-0601 独立 lane 验证；ADR-009 的「三目标全绿」措辞已同步收窄。远端 runner 现状记在 docs/handoff/ci.md §6：主远端 Gitee 是 Linux 容器编不了 iOS，Gitee Go 需控制台开通，当前门禁在提交时本地跑、结论随提交推到 Gitee。缺口：无常驻远端 runner；pre-push 钩子未挂门禁（拿不到提交角色）；G0 的静态检查/单元测试/构建三条仍 skip（无 Makefile，归 T-0404）；报告 section 恒 null。
 
 milestones:
