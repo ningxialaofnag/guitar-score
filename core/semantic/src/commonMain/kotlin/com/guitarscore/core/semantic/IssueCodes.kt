@@ -83,4 +83,29 @@ object IssueCodes {
     // 事件自身
     const val REST_HAS_PITCH = "REST_HAS_PITCH"
     const val GRACE_HAS_DURATION = "GRACE_HAS_DURATION"
+
+    /**
+     * 变音管线（R1–R7）产出的问题码：调号自身的问题、临时记号与作用域不符、
+     * 缺记号/多记号、alter 越界、休止符带拼写、延音线两端拼写不同。
+     *
+     * `Semantics.resolveAccidentals` 的 `issues` **就是** `validate` 里这组码的条目，
+     * 同序、逐字段相同（`resolveAccidentals` 的实现按本集合过滤 `validate` 的输出，
+     * 因此两者不可能不一致）。消费方需要“值 + 问题”时一次调用即可；需要全量问题时
+     * 用 `validate`。
+     *
+     * [TIE_SPELLING_MISMATCH] 由延音线检查产出，但判的是拼写（F♯→G♭ 这类异名同音），
+     * 属于同一条变音管线，所以一并登记。
+     */
+    val ACCIDENTAL_PIPELINE_CODES: Set<String> = setOf(
+        KEY_SIGNATURE_OUT_OF_RANGE,
+        KEY_SIGNATURE_MEASURE_INVALID,
+        KEY_SIGNATURE_DUPLICATE,
+        KEY_SIGNATURE_OUT_OF_ORDER,
+        ACCIDENTAL_ALTER_MISMATCH,
+        ACCIDENTAL_REQUIRED,
+        ACCIDENTAL_REDUNDANT,
+        ALTER_OUT_OF_RANGE,
+        REST_HAS_SPELLING,
+        TIE_SPELLING_MISMATCH,
+    )
 }

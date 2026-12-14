@@ -1,11 +1,14 @@
 package com.guitarscore.core.semantic
 
 import com.guitarscore.contract.AccidentalDisplay
+import com.guitarscore.contract.AlterSource
+import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Repeat
+import com.guitarscore.contract.ResolvedAlteration
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.TieState
 import kotlin.test.Test
@@ -716,6 +719,143 @@ class AccidentalScopeTest {
             ScoreSemantics.validate(score).isEmpty(),
             "这段谱面完全合规；实际 ${ScoreSemantics.validate(score).map { it.code to it.message }}",
         )
+
+        // 同一份解析也走契约出口：逐音的值与来源必须与内部解析一致，问题为空。
+        val api = ScoreSemantics.resolveAccidentals(score)
+        assertEquals(CONTRACT_VERSION, api.version)
+        assertEquals(expected.map { it.first }, api.alterations.map { it.note_id }, "契约出口顺序 = 书写顺序")
+        assertTrue(api.issues.isEmpty(), "这段谱面没有变音类问题；实际 ${api.issues.map { it.code }}")
+        assertTrue(api.unresolved_note_ids.isEmpty(), "每个音都有拼写")
+        for (item in api.alterations) {
+            val internal = resolved.getValue(item.note_id)
+            assertEquals(internal.resolved_alter, item.resolved_alter, "${item.note_id} 契约出口与内部解析不一致")
+            assertEquals(internal.source, item.source, "${item.note_id} 来源不一致")
+        }
+    }
+
+    // ── 契约出口：Semantics.resolveAccidentals ─────────────────────────────
+
+    /**
+     * `issues` 与 `validate` 的判定必须一致：它按 [IssueCodes.ACCIDENTAL_PIPELINE_CODES]
+     * 过滤 `validate` 的输出，所以“值”和“问题”一次调用同时给出，且不会两边各判一套。
+     */
+    @Test
+    fun resolveAccidentalsReturnsTheSameAccidentalIssuesAsValidate() {
+        val score = scoreOf(
+            listOf(
+                monophonicMeasure(
+                    0,
+                    // alter=3：越界，先报 ALTER_OUT_OF_RANGE（顺带挂一个非变音类的弦号错误）
+                    spelled("m0a", 0, PitchStep.A, 5, alter = 3, onset = 0, duration = QUARTER, stringId = 7),
+                    // 写 ♯ 但 alter=0：记号的“墨”与拼写冲突
+                    spelled("m0b", 0, PitchStep.B, 4, alter = 0, onset = 480, duration = QUARTER, display = AccidentalDisplay.SHARP),
+                    // C 大调里 F 写 alter=1 却没记号：缺记号
+                    spelled("m0f", 0, PitchStep.F, 5, alter = 1, onset = 960, duration = QUARTER),
+                    // 本来还原还写还原号：多记号（warn）
+                    spelled("m0g", 0, PitchStep.G, 5, alter = 0, onset = 1440, duration = QUARTER, display = AccidentalDisplay.NATURAL),
+                ),
+            ),
+        )
+
+        val all = ScoreSemantics.validate(score)
+        val resolution = ScoreSemantics.resolveAccidentals(score)
+
+        // 一致性是构造性的：同序、逐字段相同。
+        assertEquals(
+            all.filter { it.code in IssueCodes.ACCIDENTAL_PIPELINE_CODES },
+            resolution.issues,
+        )
+        assertEquals(
+            listOf("ALTER_OUT_OF_RANGE", "ACCIDENTAL_ALTER_MISMATCH", "ACCIDENTAL_REQUIRED", "ACCIDENTAL_REDUNDANT"),
+            resolution.issues.map { it.code },
+            "排序必须是 measure_index → note_id → code；实际 ${resolution.issues.map { it.code to it.note_id }}",
+        )
+
+        // 非变音类的问题只出现在 validate 里，不能混进 issues。
+        assertTrue(all.any { it.code == IssueCodes.STRING_OUT_OF_RANGE }, "这段谱面同时有一个非变音类错误")
+        assertTrue(
+            resolution.issues.none { it.code == IssueCodes.STRING_OUT_OF_RANGE },
+            "issues 只放变音管线的问题；实际 ${resolution.issues.map { it.code }}",
+        )
+    }
+
+    /** 缺拼写的音进 `unresolved_note_ids`：不猜、不补、不报错，也不混进 alterations。 */
+    @Test
+    fun resolveAccidentalsListsNotesWithoutSpellingAsUnresolved() {
+        val midiOnly = event("m0midi", 0, midi = 61, onset = 0, duration = QUARTER).copy(
+            step = null,
+            alter = null,
+            octave = null,
+            accidental_display = null,
+        )
+        val score = scoreOf(
+            listOf(
+                monophonicMeasure(
+                    0,
+                    midiOnly,
+                    spelled("m0f", 0, PitchStep.F, 5, alter = 1, onset = QUARTER, duration = QUARTER, display = AccidentalDisplay.SHARP),
+                ),
+            ),
+        )
+
+        val resolution = ScoreSemantics.resolveAccidentals(score)
+        assertEquals(listOf("m0midi"), resolution.unresolved_note_ids)
+        assertEquals(listOf("m0f"), resolution.alterations.map { it.note_id })
+        assertTrue(resolution.issues.isEmpty(), "缺谱面拼写不是记谱错误；实际 ${resolution.issues.map { it.code }}")
+    }
+
+    /** 契约字段口径：`version`、`step` 是线上值、`source` 用契约枚举的 wire。 */
+    @Test
+    fun resolveAccidentalsUsesContractFieldShapes() {
+        val score = scoreOf(listOf(monophonicMeasure(0, spelled("x", 0, PitchStep.F, 5, alter = 0, duration = WHOLE_BAR))))
+        val resolution = ScoreSemantics.resolveAccidentals(score)
+
+        assertEquals(CONTRACT_VERSION, resolution.version, "version 必须与展开结果同源（契约版本）")
+        val single = resolution.alterations.single()
+        assertEquals("F", single.step, "契约的 step 是 C..B 的线上值，不是枚举")
+        assertEquals(0, single.written_alter)
+        assertEquals(5, single.octave)
+        assertEquals(0, single.resolved_alter)
+        assertEquals(AlterSource.KEY_SIGNATURE, single.source)
+        assertEquals("key_signature", single.source.wire, "来源必须用契约枚举，不另建一套")
+        assertEquals("tie_carried", AlterSource.TIE_CARRIED.wire)
+    }
+
+    /**
+     * 覆盖性：每个可发声（非休止）音符恰好出现一次——要么在 `alterations` 里，要么在
+     * `unresolved_note_ids` 里；装饰音算音符，休止符两者都不进。
+     */
+    @Test
+    fun resolveAccidentalsCoversEveryPlayableNoteExactlyOnce() {
+        val midiOnly = event("midi", 0, midi = 61, onset = 1440, duration = QUARTER).copy(
+            step = null,
+            alter = null,
+            octave = null,
+            accidental_display = null,
+        )
+        val score = scoreOf(
+            listOf(
+                monophonicMeasure(
+                    0,
+                    spelled("g", 0, PitchStep.G, 4, alter = 0, onset = 0, duration = QUARTER),
+                    event("r", 0, rest = true, onset = 480, duration = QUARTER),
+                    spelled("grace", 0, PitchStep.A, 4, alter = 0, onset = 960, duration = 0, grace = true),
+                    spelled("main", 0, PitchStep.A, 4, alter = 0, onset = 960, duration = QUARTER),
+                    midiOnly,
+                ),
+            ),
+        )
+
+        val resolution = ScoreSemantics.resolveAccidentals(score)
+        val playable = score.measures
+            .flatMap { measure -> measure.voices.flatMap { voice -> voice.events } }
+            .filter { !it.is_rest }
+            .map { it.note_id }
+
+        val reported = resolution.alterations.map { it.note_id } + resolution.unresolved_note_ids
+        assertEquals(playable.toSet(), reported.toSet(), "alterations + unresolved 必须覆盖全部可发声音符")
+        assertEquals(playable.size, reported.size, "同一音符不能既在 alterations 里又在 unresolved 里，也不能重复")
+        assertTrue("r" !in reported, "休止符不是可发声音符")
     }
 
     // ── 辅助 ────────────────────────────────────────────────────────────────

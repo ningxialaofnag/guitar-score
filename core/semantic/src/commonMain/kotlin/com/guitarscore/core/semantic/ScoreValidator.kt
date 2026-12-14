@@ -1,11 +1,13 @@
 package com.guitarscore.core.semantic
 
+import com.guitarscore.contract.AlterSource
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.Jump
 import com.guitarscore.contract.JumpKind
 import com.guitarscore.contract.Repeat
+import com.guitarscore.contract.ResolvedAlteration
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.Slur
 import com.guitarscore.contract.SlurKind
@@ -36,8 +38,12 @@ import com.guitarscore.contract.Volta
  *   [IssueCodes.ACCIDENTAL_REQUIRED]——包括“同小节前面有 ♯，这里写 ♮ 却没写还原号”
  *   和“调号本来给 F♯，这里要 F 却没写还原号”两种常见错法。
  * - **来源可区分**：[AlterSource] 区分“调号给的 / 本音临时记号写的 / 同小节继承的 /
- *   跨小节延音线带过来的”，校对界面按它显示依据（契约暂未暴露该方法，见
- *   [AccidentalResolver] 的“与契约的关系”一节）。
+ *   跨小节延音线带过来的”，校对界面按它显示依据。同一份解析也通过契约
+ *   `Semantics.resolveAccidentals` 对外提供（`issues` 就是本方法里
+ *   [IssueCodes.ACCIDENTAL_PIPELINE_CODES] 那组条目）。
+ * - **记号的“墨”不在解析结果里**：契约 [ResolvedAlteration] 没有 `accidental_display`
+ *   字段（消费方按 `note_id` 回查 `Event` 即可），所以“缺记号/多记号”的判定在这里
+ *   用 [eventById] 取回谱面记号。
  * - **多写的记号**：临时记号与作用域里的值相同时报 [IssueCodes.ACCIDENTAL_REDUNDANT]
  *   （warn）——包括“无意义的还原号”。提醒性质的记号是合法排版习惯，所以不是 error。
  * - **调号自身**：`fifths` 越界、挂到不存在的小节、同一小节重复声明、列表不按小节
@@ -773,11 +779,14 @@ internal class ScoreValidator(private val score: Score) {
 
         val resolution = AccidentalResolver(score).resolve()
         for (resolved in resolution.alterations) {
-            if (resolved.written_alter !in MIN_ALTER..MAX_ALTER) {
+            // resolver 只把“有谱面拼写”的音放进 alterations，这里的 null 走不到；
+            // 判空是为了不让一次数据演进把 null 当成“越界 alter”误报。
+            val writtenAlter = resolved.written_alter ?: continue
+            if (writtenAlter !in MIN_ALTER..MAX_ALTER) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.ALTER_OUT_OF_RANGE,
-                    "事件 ${resolved.note_id} 的 alter=${resolved.written_alter} 超出 " +
+                    "事件 ${resolved.note_id} 的 alter=$writtenAlter 超出 " +
                         "-2..+2；谱面只能写重升/重降，更极端的拼写请用等音改写",
                     resolved.measure_index,
                     resolved.note_id,
@@ -785,25 +794,27 @@ internal class ScoreValidator(private val score: Score) {
                 continue
             }
 
-            val display = resolved.accidental
+            // 契约 ResolvedAlteration 不带谱面记号（消费方按 note_id 回查 Event），
+            // “缺记号/多记号”的判定在这里取回 Event.accidental_display。
+            val display = eventById[resolved.note_id]?.accidental_display
             if (display == null) {
-                if (resolved.resolved_alter != resolved.written_alter) {
+                if (resolved.resolved_alter != writtenAlter) {
                     report(
                         IssueSeverity.ERROR,
                         IssueCodes.ACCIDENTAL_REQUIRED,
-                        missingAccidentalMessage(resolved),
+                        missingAccidentalMessage(resolved, writtenAlter),
                         resolved.measure_index,
                         resolved.note_id,
                     )
                 }
             } else {
                 val symbolAlter = absoluteAlterOf(display)
-                if (symbolAlter != resolved.written_alter) {
+                if (symbolAlter != writtenAlter) {
                     report(
                         IssueSeverity.ERROR,
                         IssueCodes.ACCIDENTAL_ALTER_MISMATCH,
                         "事件 ${resolved.note_id} 写着 ${display.wire}（绝对 alter=$symbolAlter），" +
-                            "但 alter=${resolved.written_alter}；记号和音高拼写必须一致" +
+                            "但 alter=$writtenAlter；记号和音高拼写必须一致" +
                             "（重升/重降必须是 ±2）",
                         resolved.measure_index,
                         resolved.note_id,
@@ -823,8 +834,8 @@ internal class ScoreValidator(private val score: Score) {
         }
     }
 
-    private fun missingAccidentalMessage(resolved: ResolvedAlteration): String {
-        val spelling = "${resolved.step}${alterSuffix(resolved.written_alter)}${resolved.octave}"
+    private fun missingAccidentalMessage(resolved: ResolvedAlteration, writtenAlter: Int): String {
+        val spelling = "${resolved.step}${alterSuffix(writtenAlter)}${resolved.octave}"
         val scope = describeScope(resolved)
         return when (resolved.source) {
             AlterSource.INHERITED_IN_MEASURE ->
@@ -837,7 +848,7 @@ internal class ScoreValidator(private val score: Score) {
                     "要改音高必须显式写临时记号"
             AlterSource.KEY_SIGNATURE ->
                 "事件 ${resolved.note_id}（$spelling）没有临时记号，按" + 
-                    "$scope 应为 alter=${resolved.prior_alter}，数据却是 alter=${resolved.written_alter}"
+                    "$scope 应为 alter=${resolved.prior_alter}，数据却是 alter=$writtenAlter"
             AlterSource.WRITTEN_ACCIDENTAL ->
                 "事件 ${resolved.note_id}（$spelling）的临时记号缺失；按" + 
                     "$scope 应为 alter=${resolved.prior_alter}"

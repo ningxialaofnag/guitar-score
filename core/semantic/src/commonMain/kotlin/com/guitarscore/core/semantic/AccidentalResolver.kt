@@ -1,11 +1,13 @@
 package com.guitarscore.core.semantic
 
 import com.guitarscore.contract.AccidentalDisplay
+import com.guitarscore.contract.AlterSource
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.Measure
 import com.guitarscore.contract.NoteId
 import com.guitarscore.contract.PitchStep
+import com.guitarscore.contract.ResolvedAlteration
 import com.guitarscore.contract.Score
 
 /**
@@ -59,15 +61,19 @@ import com.guitarscore.contract.Score
  *   同一谱位），所以装饰音上的 ♯ 会延续到同小节后续同音名同八度的音。
  *   这是常见软件行为，但乐理教材口径不一。
  * - **拼写缺失的事件**（`step/octave/alter` 任一为 null，例如 MIDI 导入没有谱面拼写）
- *   不参与判定，单列在 [AccidentalResolution.unresolved_note_ids]；不猜、不补。
+ *   不参与判定，单列在 [ResolvedAccidentals.unresolved_note_ids]；不猜、不补。
  *
- * ## 与契约的关系（重要）
+ * ## 与契约的关系
  *
- * 契约 `Semantics` 目前**没有**返回“解析后的变音”的方法，`contract` 里也没有
- * `AlterSource` 这类类型。为了让本模块不越界暴露非契约 API，本类与
- * [ResolvedAlteration] / [AlterSource] 都是 `internal`；[ScoreValidator] 用它们做
- * 校验。校对界面需要这些数据时，应由契约升格（建议形状见 T-0102 的汇报），
- * 届时把这里的类型换成契约类型、其余逻辑不动。
+ * 契约 `Semantics.resolveAccidentals(score): AccidentalResolution` 是对外出口，
+ * [ResolvedAlteration] / [AlterSource] 是契约类型（`contracts/idl/Model.kt`），
+ * 本模块只消费、不复制。本类仍是 `internal` 实现细节：[ScoreValidator] 用它做校验，
+ * [ScoreSemantics.resolveAccidentals] 把结果原样交给消费方，并补上 `issues`。
+ *
+ * [resolve] 返回 [ResolvedAccidentals]（本模块内部结构）而不是契约
+ * `AccidentalResolution`，因为 `version` / `issues` 不属于解析本身：`issues` 由
+ * `validate` 的变音类问题填充（见 [ScoreSemantics.resolveAccidentals]）。内部结构
+ * 只多这一层包装，字段与契约逐项对应，不需要二次搬运。
  */
 internal class AccidentalResolver(
     private val score: Score,
@@ -89,7 +95,7 @@ internal class AccidentalResolver(
         .groupBy { it.tie?.tie_group_id ?: "" }
         .mapValues { (_, members) -> members.first() }
 
-    fun resolve(): AccidentalResolution {
+    fun resolve(): ResolvedAccidentals {
         val alterations = ArrayList<ResolvedAlteration>()
         val unresolved = ArrayList<NoteId>()
         val alterByNoteId = HashMap<NoteId, Int>()
@@ -148,7 +154,8 @@ internal class AccidentalResolver(
                 alterations += ResolvedAlteration(
                     note_id = event.note_id,
                     measure_index = measure.measure_index,
-                    step = step,
+                    // 契约类型里 step 是书写音名的线上值（"C".."B"），不是枚举。
+                    step = step.wire,
                     octave = octave,
                     written_alter = written,
                     key_fifths = fifths,
@@ -156,14 +163,13 @@ internal class AccidentalResolver(
                     prior_alter = priorAlter,
                     resolved_alter = resolvedAlter,
                     source = source,
-                    accidental = display,
                     inherited_from = inheritedFrom,
                 )
                 alterByNoteId[event.note_id] = resolvedAlter
             }
         }
 
-        return AccidentalResolution(
+        return ResolvedAccidentals(
             alterations = alterations,
             unresolved_note_ids = unresolved,
         )
@@ -270,47 +276,15 @@ internal enum class AccidentalScope {
     PER_VOICE,
 }
 
-/** 一个音的最终 alter 是“谁”给的，校对界面据此显示来源。 */
-internal enum class AlterSource(val wire: String) {
-    /** R1：调号带来（含调号为 0 的自然音）。 */
-    KEY_SIGNATURE("key_signature"),
-
-    /** R4：本音自带的临时记号。 */
-    WRITTEN_ACCIDENTAL("written_accidental"),
-
-    /** R2/R3：同小节前面的临时记号延续过来。 */
-    INHERITED_IN_MEASURE("inherited_in_measure"),
-
-    /** R5：跨小节延音线带过来。 */
-    TIE_CARRIED("tie_carried"),
-}
-
-/** 一个音的变音解析结果。 */
-internal data class ResolvedAlteration(
-    val note_id: NoteId,
-    val measure_index: Int,
-    val step: PitchStep,
-    val octave: Int,
-    /** 谱面书写（数据里）的 alter，即 `Event.alter`。 */
-    val written_alter: Int,
-    /** 该小节生效调号的 `fifths`。 */
-    val key_fifths: Int,
-    /** 调号给这个音名的 alter（R1）。 */
-    val key_alter: Int,
-    /** 套用本音自己的临时记号之前，作用域里的值。 */
-    val prior_alter: Int,
-    /** 按 R1–R5 解出的最终 alter。 */
-    val resolved_alter: Int,
-    val source: AlterSource,
-    /** 本音书写的临时记号；无则为 null。 */
-    val accidental: AccidentalDisplay?,
-    /** [source] 为继承/延音线时的来源音。 */
-    val inherited_from: NoteId?,
-)
-
-/** [AccidentalResolver.resolve] 的完整结果。 */
-internal data class AccidentalResolution(
-    /** 按书写顺序（小节升序、小节内 onset 升序）排列。 */
+/**
+ * [AccidentalResolver.resolve] 的结果：本模块内部结构，字段与契约
+ * [com.guitarscore.contract.AccidentalResolution] 的两项一一对应。
+ *
+ * 不带 `version` / `issues` 是有意的：解析本身不产出问题（问题由 `validate` 按同一份
+ * 解析判定），版本号属于契约出口。`Semantics.resolveAccidentals` 负责补齐这两项。
+ */
+internal data class ResolvedAccidentals(
+    /** 按书写顺序（小节升序、小节内 onset 升序）排列；与可发声音符一一对应。 */
     val alterations: List<ResolvedAlteration>,
     /** 缺谱面拼写、无法判定的音（MIDI 导入常见）。 */
     val unresolved_note_ids: List<NoteId>,
