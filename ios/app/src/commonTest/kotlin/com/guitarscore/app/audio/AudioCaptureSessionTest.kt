@@ -3,8 +3,11 @@ package com.guitarscore.app.audio
 import com.guitarscore.contract.PcmChunk
 import com.guitarscore.core.audio.AudioCaptureConfig
 import com.guitarscore.core.audio.CapturedPcmBlock
+import kotlin.math.PI
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -94,6 +97,34 @@ class AudioCaptureSessionTest {
         session.start()
         platform.emit(FloatArray(512), dropped = 128)
         assertEquals(128L, session.snapshot().droppedSamples)
+    }
+
+    @Test
+    fun `onset detector runs on chunks and publishes a snapshot`() {
+        val platform = FakePlatform()
+        val session = AudioCaptureSession(platform, AudioCaptureConfig(noiseSuppression = false))
+        session.start()
+
+        // 10 块静音让自适应阈值暖机，再给 20 块 440 Hz 正弦（相位连续）。
+        repeat(10) { platform.emit(FloatArray(512)) }
+        var sample = 0L
+        repeat(20) {
+            val block = FloatArray(512) { i ->
+                val t = (sample + i).toDouble() / 44_100.0
+                (0.5 * sin(2.0 * PI * 440.0 * t)).toFloat()
+            }
+            sample += 512
+            platform.emit(block)
+        }
+
+        val snap = session.snapshot()
+        assertEquals(CaptureStatus.RUNNING, snap.status)
+        assertTrue(snap.onsets >= 1, "应在正弦开始时检出至少一条起音，实际 ${snap.onsets}")
+        val at = assertNotNull(snap.lastOnsetSeconds)
+        assertTrue(at in 0.1..0.2, "起音时刻 $at 应落在 0.116 s 附近")
+        assertTrue(assertNotNull(snap.lastOnsetConfidence) > 0.6)
+        assertTrue(assertNotNull(snap.lastOnsetStrength) > 0.0)
+        assertTrue(snap.onsetDspAvgMillis >= 0.0)
     }
 
     private class FakePlatform(

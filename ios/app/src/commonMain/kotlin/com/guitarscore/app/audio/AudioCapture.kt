@@ -1,11 +1,16 @@
 package com.guitarscore.app.audio
 
+import com.guitarscore.contract.OnsetEvent
 import com.guitarscore.contract.PcmChunk
+import com.guitarscore.contract.StreamCtx
 import com.guitarscore.core.audio.AudioCaptureConfig
 import com.guitarscore.core.audio.AudioPipeline
 import com.guitarscore.core.audio.CapturedPcmBlock
 import com.guitarscore.core.audio.LevelReading
+import com.guitarscore.core.audio.OnsetDetector
+import com.guitarscore.core.audio.OnsetDetectorConfig
 import kotlin.concurrent.Volatile
+import kotlin.time.TimeSource
 
 /** 采集层状态；STARTING 包含「等用户点麦克风权限」。 */
 enum class CaptureStatus { IDLE, STARTING, RUNNING, ERROR }
@@ -29,6 +34,13 @@ data class CaptureSnapshot(
     val inputLevel: LevelReading = LevelReading(-120.0, -120.0),
     val noiseFloorDbfs: Double = -120.0,
     val estimatedLatencyMillis: Double? = null,
+    /** T-0502：本次采集累计起音数。 */
+    val onsets: Long = 0,
+    /** 起音检测每块平均耗时；与 DSP 耗时分开，方便定位是 FFT 还是降噪。 */
+    val onsetDspAvgMillis: Double = 0.0,
+    val lastOnsetSeconds: Double? = null,
+    val lastOnsetConfidence: Double? = null,
+    val lastOnsetStrength: Double? = null,
 )
 
 /**
@@ -66,6 +78,7 @@ class AudioCaptureSession(
 ) {
     private var pipeline: AudioPipeline? = null
     private var chunkListener: ((PcmChunk) -> Unit)? = null
+    private var onsetDetector: OnsetDetector? = null
 
     private var totalDspNanos = 0L
     private var maxDspNanos = 0L
@@ -73,6 +86,9 @@ class AudioCaptureSession(
     private var chunkCount = 0L
     private var samplesReceived = 0L
     private var droppedSamples = 0L
+    private var onsetCount = 0L
+    private var onsetDspNanos = 0L
+    private var lastOnset: OnsetEvent? = null
 
     @Volatile
     private var snapshot: CaptureSnapshot = CaptureSnapshot(platformName = platform.platformName)
@@ -89,12 +105,16 @@ class AudioCaptureSession(
         if (current.status == CaptureStatus.RUNNING || current.status == CaptureStatus.STARTING) return
 
         pipeline = null
+        onsetDetector = null
         totalDspNanos = 0
         maxDspNanos = 0
         blockCount = 0
         chunkCount = 0
         samplesReceived = 0
         droppedSamples = 0
+        onsetCount = 0
+        onsetDspNanos = 0
+        lastOnset = null
         snapshot = current.copy(
             status = CaptureStatus.STARTING,
             message = "正在请求麦克风…",
@@ -108,6 +128,11 @@ class AudioCaptureSession(
             dspMaxMillis = 0.0,
             inputLevel = LevelReading(-120.0, -120.0),
             noiseFloorDbfs = -120.0,
+            onsets = 0,
+            onsetDspAvgMillis = 0.0,
+            lastOnsetSeconds = null,
+            lastOnsetConfidence = null,
+            lastOnsetStrength = null,
         )
 
         val started = platform.start(config, ::onBlock, ::onError)
@@ -123,6 +148,8 @@ class AudioCaptureSession(
         platform.stop()
         pipeline?.reset()
         pipeline = null
+        onsetDetector?.reset()
+        onsetDetector = null
         val current = snapshot
         if (current.status != CaptureStatus.ERROR) {
             snapshot = current.copy(status = CaptureStatus.IDLE, message = "已停止")
@@ -140,7 +167,19 @@ class AudioCaptureSession(
         chunkCount += output.chunks.size
         samplesReceived += block.samples.size / block.channelCount
         droppedSamples += block.droppedSamples
-        for (chunk in output.chunks) chunkListener?.invoke(chunk)
+        val detector = onsetDetector ?: OnsetDetector(OnsetDetectorConfig(), block.sampleRateHz)
+            .also { onsetDetector = it }
+        val ctx = StreamCtx("capture", 0.0, block.sampleRateHz, config.frameSizeSamples)
+        for (chunk in output.chunks) {
+            chunkListener?.invoke(chunk)
+            val onsetMark = TimeSource.Monotonic.markNow()
+            val events = detector.onset(chunk, ctx)
+            onsetDspNanos += onsetMark.elapsedNow().inWholeNanoseconds
+            for (event in events) {
+                onsetCount++
+                lastOnset = event
+            }
+        }
 
         snapshot = CaptureSnapshot(
             status = CaptureStatus.RUNNING,
@@ -157,6 +196,11 @@ class AudioCaptureSession(
             inputLevel = output.inputLevel,
             noiseFloorDbfs = output.noiseFloorDbfs,
             estimatedLatencyMillis = platform.estimatedLatencyMillis,
+            onsets = onsetCount,
+            onsetDspAvgMillis = if (chunkCount == 0L) 0.0 else onsetDspNanos / 1_000_000.0 / chunkCount,
+            lastOnsetSeconds = lastOnset?.time_seconds,
+            lastOnsetConfidence = lastOnset?.confidence,
+            lastOnsetStrength = lastOnset?.strength,
         )
     }
 

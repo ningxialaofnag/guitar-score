@@ -445,7 +445,7 @@ private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
                     style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
                 )
                 BasicText(
-                    text = "T-0501 PCM 采集接入层 · ${snap.platformName}",
+                    text = "T-0501 采集 + T-0502 起音检测 · ${snap.platformName}",
                     style = TextStyle(fontSize = 13.sp, color = MUTED),
                 )
             }
@@ -524,10 +524,26 @@ private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
                 snap.estimatedLatencyMillis?.let { "${fmt1(it)} ms（IO 缓冲 + 引擎报告，不是声学实测）" }
                     ?: "—",
             )
+            Spacer(Modifier.height(10.dp))
+            BasicText(
+                text = "起音检测（T-0502）",
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            AudioStat("起音数", "${snap.onsets}")
+            AudioStat(
+                "最近起音",
+                snap.lastOnsetSeconds?.let { "${fmt2(it)} s · 置信 ${fmt2(snap.lastOnsetConfidence ?: 0.0)}" }
+                    ?: "—",
+            )
+            AudioStat(
+                "最近强度",
+                snap.lastOnsetStrength?.let { fmt2(it) } ?: "—",
+            )
+            AudioStat("起音检测耗时（平均）", "${fmt2(snap.onsetDspAvgMillis)} ms / 块")
             Spacer(Modifier.height(12.dp))
             BasicText(
-                text = "这一页只验证「麦克风 → Float PCM → 降噪 → 固定帧长」接入层。" +
-                    "起音、音高、对齐在 T-0502…T-0504；真机声学延迟还没有仪器数据。",
+                text = "这一页验证「麦克风 → Float PCM → 降噪 → 固定帧长 → 起音」。" +
+                    "音高、节拍对齐、错误分级在 T-0503…T-0505；真机声学延迟还没有仪器数据。",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }
