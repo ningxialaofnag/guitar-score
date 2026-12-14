@@ -1,0 +1,301 @@
+package com.guitarscore.ui.render
+
+import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.Transform
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotSame
+import kotlin.test.assertTrue
+import kotlin.test.assertSame
+
+/**
+ * 契约符合性测试（commonTest：jvm 与 iOS 同一份断言）。
+ *
+ * 对应 `contracts/test/RendererConformanceTest.kt` 的五条，加两条本实现特有的守护：
+ * - **H5 / F-04**：渲染层画出的 x 必须逐项等于 `SystemLayout.event_x`，且当事件序号
+ *   被故意打乱时不变（证明没有按序号/按时间反推第二套坐标）；
+ * - 五线谱路径与六线谱路径同一个 x；
+ * - `currentTransform()` 回传，批注锚点偏差 ≤1 逻辑像素；
+ * - `draw` 不修改 `SystemLayout`；
+ * - 静态约束由构建结构保证：`:ui` 依赖里没有 `:core:semantic`（连时间轴的类型都拿不到），
+ *   这条在 `ui/build.gradle.kts` 的依赖块上，跑 `checkCoreDependencies` 时一并核对。
+ */
+class RendererContractTest {
+
+    private val rules = RenderRules.PRINT
+    private val font = FakeMusicFont()
+    private val renderer = ScoreRenderer(rules, font)
+
+    /** 容差：`x - w/2 + w/2` 的 IEEE 往返不保证位相等（差在 1e-16 量级），
+     *  但契约要求的是 0.5 px 以内，所以这里用 1e-12 已经是「完全相等」的语义。 */
+    private val exact = 1e-12
+
+    private fun draw(target: RecordingRenderTarget, sys: com.guitarscore.contract.SystemLayout) {
+        renderer.withTarget(target) { renderer.draw(sys, ScoreRenderer.UNIT) }
+    }
+
+    // ── H5：只画不算 x ──────────────────────────────────────────────────────
+
+    @Test
+    fun notehead_centers_are_exactly_system_event_x() {
+        val xs = listOf(10.0, 30.0, 55.0)
+        val sys = SyntheticSystems.simple(xs)
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        val noteheads = target.textOps(Smufl.NOTEHEAD_BLACK)
+        assertEquals(xs.size, noteheads.size, "每个事件一个符头")
+        xs.forEachIndexed { index, expectedX ->
+            val op = noteheads[index]
+            val center = op.x + font.advance(Smufl.NOTEHEAD_BLACK, op.em, FontFace.MUSIC) / 2.0
+            assertEquals(expectedX, center, exact, "符头中心必须等于 event_x（第 $index 列）")
+        }
+    }
+
+    @Test
+    fun text_glyph_centers_are_exactly_system_event_x() {
+        val xs = listOf(10.0, 30.0, 55.0)
+        val sys = SyntheticSystems.simple(xs)
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        // 品位数字：中心 = event_x（这是六线谱路径）
+        val frets = target.texts.filter { it.face == FontFace.TEXT && it.text.all { c -> c.isDigit() } }
+        assertEquals(xs.size, frets.size)
+        xs.forEachIndexed { index, expectedX ->
+            val op = frets[index]
+            assertEquals(expectedX, op.x + font.advance(op.text, op.em, FontFace.TEXT) / 2.0, exact)
+        }
+
+        // 左手圈号（音乐字形）
+        val fingers = target.musicTexts().filter { it.text == Smufl.fingering(2) }
+        assertEquals(xs.size, fingers.size)
+        xs.forEachIndexed { index, expectedX ->
+            val op = fingers[index]
+            val ink = font.inkBounds(op.text, op.em, FontFace.MUSIC)
+            assertEquals(expectedX, op.x + ink.centerX, exact)
+        }
+    }
+
+    @Test
+    fun x_is_independent_of_event_indices_and_durations() {
+        val xs = listOf(10.0, 30.0, 55.0)
+        val normal = SyntheticSystems.simple(xs, eventLinearIndices = listOf(0, 1, 2))
+        // 序号乱序/跳跃，还带着完全不均的「看起来像时间」的序号：x 不许变。
+        val weird = SyntheticSystems.simple(xs, eventLinearIndices = listOf(999, 3, 41))
+
+        val a = RecordingRenderTarget()
+        val b = RecordingRenderTarget()
+        draw(a, normal)
+        draw(b, weird)
+
+        assertEquals(a.lines, b.lines, "谱线不受事件序号影响")
+        assertEquals(
+            a.texts.map { it.copy() },
+            b.texts.map { it.copy() },
+            "所有字形的落笔位置必须与事件序号无关（渲染层没有第二套坐标）",
+        )
+    }
+
+    @Test
+    fun five_line_and_tab_paths_share_the_same_x() {
+        val xs = listOf(12.5, 40.0, 77.25)
+        val sys = SyntheticSystems.simple(xs)
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        val noteheads = target.textOps(Smufl.NOTEHEAD_BLACK)
+        val frets = target.texts.filter { it.face == FontFace.TEXT && it.text.all { c -> c.isDigit() } }
+        assertEquals(noteheads.size, frets.size)
+        for (i in noteheads.indices) {
+            val staffCenter = noteheads[i].x + font.advance(Smufl.NOTEHEAD_BLACK, noteheads[i].em, FontFace.MUSIC) / 2.0
+            val tabCenter = frets[i].x + font.advance(frets[i].text, frets[i].em, FontFace.TEXT) / 2.0
+            assertTrue(abs(staffCenter - tabCenter) < 0.5, "五线谱与六线谱对同一事件必须取同一个 x（差 ${abs(staffCenter - tabCenter)}）")
+            assertEquals(xs[i], staffCenter, exact)
+        }
+    }
+
+    // ── Transform 回传（批注层用同一个变换）──────────────────────────────────
+
+    @Test
+    fun current_transform_is_unit_before_first_draw_and_echoes_after() {
+        val fresh = ScoreRenderer(rules, font)
+        assertEquals(ScoreRenderer.UNIT, fresh.currentTransform(), "没画过时必须返回单位变换")
+
+        val target = RecordingRenderTarget()
+        val xform = Transform(scale_x = 2.0, scale_y = 2.0, translate_x = 12.0, translate_y = -40.0)
+        fresh.withTarget(target) { fresh.draw(SyntheticSystems.simple(listOf(10.0)), xform) }
+        assertEquals(xform, fresh.currentTransform(), "必须回传最近一次 draw 的变换")
+    }
+
+    @Test
+    fun annotation_anchor_using_current_transform_matches_drawing() {
+        val x = 33.5
+        val xform = Transform(scale_x = 2.0, scale_y = 2.0, translate_x = 5.0, translate_y = 7.0)
+        val sys = SyntheticSystems.simple(listOf(x))
+        val target = RecordingRenderTarget()
+        renderer.withTarget(target) { renderer.draw(sys, xform) }
+
+        val t = renderer.currentTransform()
+        // 批注锚点：逻辑坐标 (event_x, y_baseline) 经渲染层回传的变换 → 设备坐标。
+        val anchorDeviceX = x * t.scale_x + t.translate_x
+        val op = target.textOps(Smufl.NOTEHEAD_BLACK).single()
+        val drawnCenter = op.x + font.advance(Smufl.NOTEHEAD_BLACK, op.em, FontFace.MUSIC) / 2.0
+        assertTrue(abs(anchorDeviceX - drawnCenter) <= 1.0, "批注锚点与绘制位置偏差必须 ≤1 逻辑像素")
+        assertEquals(anchorDeviceX, drawnCenter, 1e-9)
+    }
+
+    @Test
+    fun scale_is_applied_to_positions_sizes_and_strokes() {
+        val sys = SyntheticSystems.simple(listOf(10.0))
+        val one = RecordingRenderTarget()
+        val two = RecordingRenderTarget()
+        renderer.withTarget(one) { renderer.draw(sys, Transform(1.0, 1.0, 0.0, 0.0)) }
+        renderer.withTarget(two) { renderer.draw(sys, Transform(2.0, 2.0, 0.0, 0.0)) }
+
+        val lineOne = one.lines.first()
+        val lineTwo = two.lines.first()
+        assertEquals(lineOne.x0 * 2.0, lineTwo.x0, exact)
+        // 笔宽 = max(逻辑线粗 × 缩放, 最小笔宽)：1.50 mm 线距下谱线只有 0.68 逻辑 px，
+        // 不设下限会在非整数倍缩放下断线，所以 1× 时被最小笔宽顶住了。
+        val logicalWidth = sys.glyphs.first { it.kind == "staff_line" }.height
+        assertEquals(maxOf(logicalWidth, rules.min_stroke_device_px), lineOne.width, exact)
+        assertEquals(maxOf(logicalWidth * 2.0, rules.min_stroke_device_px), lineTwo.width, exact)
+
+        val headOne = one.textOps(Smufl.NOTEHEAD_BLACK).single()
+        val headTwo = two.textOps(Smufl.NOTEHEAD_BLACK).single()
+        assertEquals(headOne.em * 2.0, headTwo.em, exact, "字号必须随缩放走")
+    }
+
+    // ── 只读、不修改 sys ────────────────────────────────────────────────────
+
+    @Test
+    fun draw_does_not_mutate_system_layout() {
+        val sys = SyntheticSystems.simple(listOf(10.0, 30.0, 55.0))
+        val eventXBefore = sys.event_x.toList()
+        val glyphsBefore = sys.glyphs.toList()
+        val snapshot = sys.copy(event_x = eventXBefore, glyphs = glyphsBefore)
+
+        draw(RecordingRenderTarget(), sys)
+
+        assertEquals(eventXBefore, sys.event_x)
+        assertEquals(glyphsBefore, sys.glyphs)
+        assertEquals(snapshot, sys)
+        sys.glyphs.forEachIndexed { index, glyph -> assertSame(glyphsBefore[index], glyph) }
+    }
+
+    // ── 排布规则（不是几何重算，只是落笔位置）──────────────────────────────
+
+    @Test
+    fun clef_baseline_sits_on_second_line_from_bottom() {
+        val sys = SyntheticSystems.simple(listOf(10.0))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        val clef = target.textOps(Smufl.G_CLEF).single()
+        // 五线谱第 4 条线（从下往上第 2 条）= STAFF_TOP + 3 space
+        assertEquals(SyntheticSystems.STAFF_TOP + 3 * SyntheticSystems.SPACE, clef.baselineY, exact)
+        // 字号 = 4 space（SMuFL 谱表级尺度）
+        assertEquals(4 * SyntheticSystems.SPACE, clef.em, exact)
+    }
+
+    @Test
+    fun fret_number_uses_glyph_height_as_font_size_and_cuts_the_string_line() {
+        val sys = SyntheticSystems.simple(listOf(10.0))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        val fretGlyph = sys.glyphs.single { it.kind == "fret_number" }
+        val op = target.texts.single { it.face == FontFace.TEXT && it.text.all { c -> c.isDigit() } }
+        assertEquals(fretGlyph.height, op.em, exact, "契约：文本字形 height 就是字号")
+
+        // 断口：数字背后有一个 paper 色矩形（制谱惯例），且它必须盖住数字本身
+        val hole = target.rects.single { it.color == rules.paper }
+        assertTrue(hole.width > 0.0 && hole.height > 0.0)
+        assertTrue(hole.x <= op.x + 1e-9 && hole.x + hole.width >= op.x + 1e-9)
+    }
+
+    @Test
+    fun left_finger_uses_smufl_fingering_not_circled_digits() {
+        val sys = SyntheticSystems.simple(listOf(10.0))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertTrue(
+            target.texts.none { op -> op.text.any { it.code in 0x2460..0x24FF } },
+            "U+2460 圈号在正文字体里没有字形（spike 实测 glyphId=0），渲染层不得使用",
+        )
+        assertEquals(1, target.textOps(Smufl.fingering(2)!!).size)
+
+        // 圈是矢量画出来的：圆环半径 = 字形盒的一半（减去线宽），不是字体里的圈号字形
+        val ring = target.circles.single()
+        val fingerGlyph = sys.glyphs.single { it.kind == "left_finger" }
+        assertTrue(ring.radius > 0.0)
+        assertEquals(fingerGlyph.width / 2.0, ring.radius + ring.strokeWidth / 2.0, 1e-9)
+    }
+
+    @Test
+    fun unknown_glyph_kinds_are_skipped_and_counted_not_thrown() {
+        val extra = Glyph("x1", "stem", 10.0, 10.0, 1.0, 30.0, null, 0)
+        val sys = SyntheticSystems.simple(listOf(10.0), extraGlyphs = listOf(extra))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(setOf("stem"), renderer.last_stats.unknown_kinds)
+        assertEquals(1, renderer.last_stats.skipped_by_kind["stem"])
+        assertTrue(renderer.last_stats.drawn_by_kind.keys.containsAll(
+            listOf("staff_line", "string_line", "clef", "notehead", "fret_number", "left_finger", "right_finger"),
+        ))
+    }
+
+    // ── 字体缺失时的降级（不画豆腐块、不崩）─────────────────────────────────
+
+    @Test
+    fun missing_music_font_degrades_to_geometry_without_tofu() {
+        val noMusic = ScoreRenderer(rules, FakeMusicFont(hasMusicFace = false))
+        val sys = SyntheticSystems.simple(listOf(10.0))
+        val target = RecordingRenderTarget()
+        noMusic.withTarget(target) { noMusic.draw(sys, ScoreRenderer.UNIT) }
+
+        assertTrue(target.musicTexts().isEmpty(), "没有音乐字体时不得往 MUSIC 面塞码位（会画成豆腐块）")
+        assertEquals(1, target.ovals.size, "符头降级成椭圆")
+        assertEquals(1, noMusic.last_stats.skipped_by_kind["clef"], "谱号无字体可画，跳过并记账")
+        // 品位数字/右手字母用正文字体，照常画
+        assertTrue(target.texts.any { it.face == FontFace.TEXT && it.text == "1" })
+        assertTrue(target.texts.any { it.face == FontFace.TEXT && it.text == "i" })
+        // 左手圈号降级为普通数字（不是 U+2460）
+        assertTrue(target.texts.any { it.face == FontFace.TEXT && it.text == "2" })
+        assertTrue(target.texts.none { op -> op.text.any { it.code in 0x2460..0x24FF } })
+    }
+
+    @Test
+    fun empty_system_draws_nothing_and_does_not_crash() {
+        val sys = com.guitarscore.contract.SystemLayout(
+            system_index = 0,
+            page_index = 0,
+            measure_span = com.guitarscore.contract.MeasureSpan(0, 0),
+            linear_index_span = com.guitarscore.contract.LinearSpan(0, 0),
+            y_top = 0.0,
+            y_bottom = 0.0,
+            event_x = emptyList(),
+            glyphs = emptyList(),
+        )
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+        assertTrue(target.texts.isEmpty() && target.lines.isEmpty() && target.rects.isEmpty())
+        assertEquals(0, renderer.last_stats.glyph_total)
+        assertNotSame(RenderStats.EMPTY, renderer.last_stats)
+    }
+
+    @Test
+    fun draw_outside_with_target_fails_loudly() {
+        var threw = false
+        try {
+            renderer.draw(SyntheticSystems.simple(listOf(1.0)), ScoreRenderer.UNIT)
+        } catch (e: IllegalStateException) {
+            threw = true
+        }
+        assertTrue(threw, "没有绑定后端就 draw 必须立刻失败，不许静默画空白")
+    }
+}

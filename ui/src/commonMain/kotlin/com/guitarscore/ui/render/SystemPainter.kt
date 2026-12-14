@@ -1,0 +1,313 @@
+package com.guitarscore.ui.render
+
+import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.SystemLayout
+import com.guitarscore.contract.Transform
+
+/** 一次绘制里各 kind 的落笔统计。**只用于诊断与报告，不参与绘制决策。** */
+data class RenderStats(
+    val glyph_total: Int,
+    val drawn_by_kind: Map<String, Int>,
+    val skipped_by_kind: Map<String, Int>,
+    val unknown_kinds: Set<String>,
+) {
+    companion object {
+        val EMPTY: RenderStats = RenderStats(0, emptyMap(), emptyMap(), emptySet())
+    }
+}
+
+/**
+ * 把逻辑坐标换成目标坐标。[Transform] 由视口层给出，渲染层不得修改它。
+ *
+ * 横纵分别映射：非等比缩放（宽高比不同的窗口）下位置仍然正确；字号取纵向比例，
+ * 因为字形的 em 是「高度」语义。
+ */
+private class Frame(xform: Transform, private val minStroke: Double) {
+    private val sx: Double = xform.scale_x
+    private val sy: Double = xform.scale_y
+    private val tx: Double = xform.translate_x
+    private val ty: Double = xform.translate_y
+
+    fun px(v: Double): Double = v * sx + tx
+    fun py(v: Double): Double = v * sy + ty
+
+    /** 逻辑长度（横向），例如矩形宽。 */
+    fun dx(v: Double): Double = v * sx
+
+    /** 逻辑长度（纵向），例如字号、线粗、矩形高。 */
+    fun dy(v: Double): Double = v * sy
+
+    fun stroke(logicalWidth: Double): Double = kotlin.math.max(dy(logicalWidth), minStroke)
+}
+
+/**
+ * 一个 system 的绘制器：只读 `sys`，把每个 `Glyph` 落到画布上。
+ *
+ * 三条不可谈判的规矩（契约 H5 / F-04）：
+ * 1. 横向位置只来自 `glyph.x` 与 `glyph.width`（它们本身由 `event_x` 派生）；
+ * 2. 不使用时间轴、不使用事件序号、不知道 `LayoutResult.eventX` 之外还有别的 x 来源——
+ *    本类连 `LinearTimeline` 都 import 不到（`:ui` 不依赖 `:core:semantic`）；
+ * 3. 不改 `sys`：`Glyph` 是只读 data class，本类也不持有它的可变引用。
+ */
+internal class SystemPainter(
+    private val rules: RenderRules,
+    private val font: MusicFont,
+) {
+
+    fun paint(sys: SystemLayout, xform: Transform, target: RenderTarget): RenderStats {
+        val frame = Frame(xform, rules.min_stroke_device_px)
+        val geometry = SystemGeometry.from(sys)
+        val space = geometry.space ?: rules.fallback_space_px
+
+        val drawn = HashMap<String, Int>()
+        val skipped = HashMap<String, Int>()
+        val unknown = LinkedHashSet<String>()
+
+        for (glyph in sys.glyphs) {
+            val ok = when (glyph.kind) {
+                KIND_STAFF_LINE, KIND_STRING_LINE -> {
+                    drawLine(glyph, frame, target)
+                    true
+                }
+                KIND_BARLINE -> {
+                    drawBarline(glyph, frame, target)
+                    true
+                }
+                KIND_CLEF -> drawClef(glyph, geometry, space, frame, target)
+                KIND_NOTEHEAD -> drawNotehead(glyph, space, frame, target)
+                KIND_REST -> drawRest(glyph, space, frame, target)
+                KIND_FRET_NUMBER -> drawFretNumber(glyph, space, frame, target)
+                KIND_LEFT_FINGER -> drawLeftFinger(glyph, space, frame, target)
+                KIND_RIGHT_FINGER -> drawRightFinger(glyph, frame, target)
+                else -> {
+                    // 契约里还有 stem / beam / tie / slur / accidental 等 kind，排版层尚未产出。
+                    // 不认识的 kind 一律跳过并记账——不猜、不抛，保证排版层新增字形时渲染不会崩。
+                    unknown.add(glyph.kind)
+                    false
+                }
+            }
+            val bucket = if (ok) drawn else skipped
+            bucket[glyph.kind] = (bucket[glyph.kind] ?: 0) + 1
+        }
+
+        return RenderStats(
+            glyph_total = sys.glyphs.size,
+            drawn_by_kind = drawn,
+            skipped_by_kind = skipped,
+            unknown_kinds = unknown,
+        )
+    }
+
+    // ── 线类 ────────────────────────────────────────────────────────────────
+
+    /** 五线谱线与六线谱弦线：同一个画法，语义差异由 `kind` 记账（线宽/抗锯齿一致）。 */
+    private fun drawLine(glyph: Glyph, frame: Frame, target: RenderTarget) {
+        val y = frame.py(glyph.y + glyph.height / 2.0)
+        target.line(
+            x0 = frame.px(glyph.x),
+            y0 = y,
+            x1 = frame.px(glyph.x + glyph.width),
+            y1 = y,
+            width = frame.stroke(glyph.height),
+            color = rules.ink,
+        )
+    }
+
+    private fun drawBarline(glyph: Glyph, frame: Frame, target: RenderTarget) {
+        target.fillRect(
+            x = frame.px(glyph.x),
+            y = frame.py(glyph.y),
+            width = frame.dx(glyph.width),
+            height = frame.dy(glyph.height),
+            color = rules.ink,
+        )
+    }
+
+    // ── 谱表级字形（SMuFL，1 em = 4 space）───────────────────────────────────
+
+    /**
+     * 谱号：排版层只给了占位盒（`clef` 字形，高 = 谱表高），真正的字形由渲染层按
+     * SMuFL 4 space 尺度画，基线与谱线对齐（高音谱号落在第二线 = G 线）。
+     */
+    private fun drawClef(
+        glyph: Glyph,
+        geometry: SystemGeometry,
+        space: Double,
+        frame: Frame,
+        target: RenderTarget,
+    ): Boolean {
+        if (!font.hasMusicFace) return false
+        val baselineY = geometry.clefBaselineY(rules.clef_baseline_line_from_bottom) ?: return false
+        val em = frame.dy(rules.music_em_spaces * space)
+        val ink = font.inkBounds(Smufl.G_CLEF, em, FontFace.MUSIC)
+        // 横向以占位盒左边缘为准（排版层给的 x 就是谱号该占的起始位置），
+        // 用墨迹左缘对齐，避免字体的 left side bearing 把谱号推歪。
+        val penX = frame.px(glyph.x) - ink.left
+        target.text(Smufl.G_CLEF, penX, frame.py(baselineY), em, FontFace.MUSIC, rules.ink)
+        return true
+    }
+
+    /**
+     * 符头：把 SMuFL 黑符头的**墨迹中心**对到字形盒中心。
+     *
+     * 盒中心 = 排版的 `event_x`（`GlyphFactory` 按 `x ± 字宽/2` 装配），所以这一步
+     * 既画得准，也不会制造第二套横向坐标。没有音乐字体时画椭圆，不用豆腐块。
+     */
+    private fun drawNotehead(glyph: Glyph, space: Double, frame: Frame, target: RenderTarget): Boolean {
+        val centerX = frame.px(glyph.x + glyph.width / 2.0)
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        if (!font.hasMusicFace) {
+            target.oval(
+                cx = centerX,
+                cy = centerY,
+                radiusX = frame.dx(glyph.width) / 2.0,
+                radiusY = frame.dy(glyph.height) / 2.0,
+                color = rules.ink,
+            )
+            return true
+        }
+        val em = frame.dy(rules.music_em_spaces * space)
+        val ink = font.inkBounds(Smufl.NOTEHEAD_BLACK, em, FontFace.MUSIC)
+        target.text(
+            text = Smufl.NOTEHEAD_BLACK,
+            x = centerX - ink.centerX,
+            baselineY = centerY - ink.centerY,
+            em = em,
+            face = FontFace.MUSIC,
+            color = rules.ink,
+        )
+        return true
+    }
+
+    private fun drawRest(glyph: Glyph, space: Double, frame: Frame, target: RenderTarget): Boolean {
+        if (!font.hasMusicFace) {
+            // 降级：小实心方块，至少让人看出这里有个休止符。
+            target.fillRect(
+                x = frame.px(glyph.x),
+                y = frame.py(glyph.y),
+                width = frame.dx(glyph.width) * 0.5,
+                height = frame.dy(glyph.height),
+                color = rules.ink,
+            )
+            return true
+        }
+        val em = frame.dy(rules.music_em_spaces * space)
+        val ink = font.inkBounds(Smufl.REST_QUARTER, em, FontFace.MUSIC)
+        target.text(
+            text = Smufl.REST_QUARTER,
+            x = frame.px(glyph.x + glyph.width / 2.0) - ink.centerX,
+            baselineY = frame.py(glyph.y + glyph.height / 2.0) - ink.centerY,
+            em = em,
+            face = FontFace.MUSIC,
+            color = rules.ink,
+        )
+        return true
+    }
+
+    // ── 文字级字形（字号 = Glyph.height，契约 T-0207 约定）───────────────────
+
+    /**
+     * 品位数字：压在弦线上，并把弦线在数字背后断开（制谱惯例）。
+     *
+     * 字号**必须**取 `glyph.height`（契约：文本字形 height 就是字号），不能按 advance
+     * 反推——spike 在 20 px em 下量到 `fingering1` 的 advance 只有 7.6 px，按 advance
+     * 判字号会把数字画小一半。
+     */
+    private fun drawFretNumber(glyph: Glyph, space: Double, frame: Frame, target: RenderTarget): Boolean {
+        val text = glyph.text ?: return false
+        val em = frame.dy(emFor(glyph))
+        val centerX = frame.px(glyph.x + glyph.width / 2.0)
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        val ink = font.inkBounds(text, em, FontFace.TEXT)
+        val baselineY = centerY + font.capHeight(em, FontFace.TEXT) / 2.0
+        val penX = centerX - font.advance(text, em, FontFace.TEXT) / 2.0
+
+        if (rules.cut_string_line_under_fret) {
+            val pad = frame.dy(rules.fret_hole_padding_spaces * space)
+            target.fillRect(
+                x = penX + ink.left - pad,
+                y = baselineY + ink.top - pad,
+                width = ink.width + 2 * pad,
+                height = ink.height + 2 * pad,
+                color = rules.paper,
+            )
+        }
+        target.text(text, penX, baselineY, em, FontFace.TEXT, rules.ink)
+        return true
+    }
+
+    /**
+     * 左手圈号：圆环由渲染层画，数字用 SMuFL fingering 码位（U+E880+n）。
+     *
+     * 二者都用**字形盒中心**定位（= 排版层给的 event_x 与纵向留白），渲染层不另算坐标。
+     * 圈号是合成的：Bravura 的 fingering 块是斜体数字而不是圈号，U+2460 那套圈号在正文
+     * 字体里是 .notdef，所以圈只能自己画（见 [RenderRules.finger_ring] 的说明）。
+     */
+    private fun drawLeftFinger(
+        glyph: Glyph,
+        space: Double,
+        frame: Frame,
+        target: RenderTarget,
+    ): Boolean {
+        val finger = glyph.text?.trim()?.toIntOrNull()
+        val centerX = frame.px(glyph.x + glyph.width / 2.0)
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        val boxEm = emFor(glyph, forced = rules.text_em_spaces * space)
+        val em = frame.dy(boxEm)
+
+        val musicGlyph = finger?.let { Smufl.fingering(it) }
+        val digitText = musicGlyph?.takeIf { font.hasMusicFace } ?: finger?.toString() ?: return false
+        val digitFace = if (musicGlyph != null && font.hasMusicFace) FontFace.MUSIC else FontFace.TEXT
+        val digitEm = if (rules.finger_ring) em * rules.finger_ring_digit_em_ratio else em
+
+        if (rules.finger_ring) {
+            val boxSize = minOf(frame.dx(glyph.width), frame.dy(glyph.height))
+            val stroke = frame.stroke(rules.finger_ring_stroke_spaces * space)
+            val radius = (boxSize - stroke) / 2.0
+            if (radius > 0.0) target.strokeCircle(centerX, centerY, radius, stroke, rules.ink)
+        }
+
+        val ink = font.inkBounds(digitText, digitEm, digitFace)
+        val baselineY = if (digitFace == FontFace.TEXT) {
+            centerY + font.capHeight(digitEm, FontFace.TEXT) / 2.0
+        } else {
+            centerY - ink.centerY
+        }
+        target.text(digitText, centerX - ink.centerX, baselineY, digitEm, digitFace, rules.ink)
+        return true
+    }
+
+    /** 右手字母 p/i/m/a：正文字体，按大写高度视觉居中。 */
+    private fun drawRightFinger(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
+        val raw = glyph.text ?: return false
+        val text = Smufl.rightHand(raw)
+        if (text.isEmpty()) return false
+        val em = frame.dy(emFor(glyph))
+        val centerX = frame.px(glyph.x + glyph.width / 2.0)
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        val baselineY = centerY + font.capHeight(em, FontFace.TEXT) / 2.0
+        val penX = centerX - font.advance(text, em, FontFace.TEXT) / 2.0
+        target.text(text, penX, baselineY, em, FontFace.TEXT, rules.ink)
+        return true
+    }
+
+    // ── 小工具 ──────────────────────────────────────────────────────────────
+
+    /** 契约约定：文本型字形的 `height` 就是字号（逻辑 px）。 */
+    private fun emFor(glyph: Glyph, forced: Double? = null): Double {
+        val fromGlyph = glyph.height.takeIf { it > 0.0 }
+        return fromGlyph ?: forced ?: (rules.fallback_glyph_em_spaces * rules.fallback_space_px)
+    }
+
+    private companion object {
+        const val KIND_STAFF_LINE = "staff_line"
+        const val KIND_STRING_LINE = "string_line"
+        const val KIND_BARLINE = "barline"
+        const val KIND_CLEF = "clef"
+        const val KIND_NOTEHEAD = "notehead"
+        const val KIND_REST = "rest"
+        const val KIND_FRET_NUMBER = "fret_number"
+        const val KIND_LEFT_FINGER = "left_finger"
+        const val KIND_RIGHT_FINGER = "right_finger"
+    }
+}
