@@ -51,6 +51,27 @@ else
   skip "KMP 目标编译：还没有 gradlew（T-0004 之前）"
 fi
 
+# ── 2c. 视觉回归（T-0306）──────────────────────────────────────
+# 渲染十个关键用例并与基线逐像素比对。渲染层没改动时可用 VISUAL_SKIP=1 跳过：
+#   VISUAL_SKIP=1 ROLE=A7 bash _ci/g0.sh
+# 默认跑；本机没有 JDK 17+ 时如实标「未验证」，不假装通过。
+if [ "${VISUAL_SKIP:-0}" = "1" ]; then
+  skip "视觉回归：已跳过（VISUAL_SKIP=1）"
+elif [ -x ./gradlew ] && bash _ci/jdk-home.sh >/dev/null 2>&1; then
+  VISUAL_LOG=$(mktemp -t g0-visual)
+  bash _ci/visual-check.sh >"$VISUAL_LOG" 2>&1
+  VISUAL_RC=$?
+  tail -40 "$VISUAL_LOG"
+  rm -f "$VISUAL_LOG"
+  case $VISUAL_RC in
+    0) ok "视觉回归（10 用例，阈值内）" ;;
+    2) skip "视觉回归：本机没有 JDK 17+（未验证，不算通过）" ;;
+    *) bad "视觉回归：有用例超出阈值（差异图 build/visual/diff/）" ;;
+  esac
+else
+  skip "视觉回归：没有 JDK 17+ 或 gradlew（未验证，不算通过）"
+fi
+
 # ── 3. 边界：写权 + 依赖方向 + 平台依赖 ────────────────────────
 if [ -n "$ROLE" ]; then
   BA=(--role "$ROLE" --base "$BASE" --staged)
@@ -140,7 +161,7 @@ fi
 # ── 7. 改动规模 ──────────────────────────────────────────────
 # 数据与样本文件不算「代码改动规模」：黄金集标注、测试样本、迁移脚本这类
 # 内容本身就是数据，按行数卡它们只会逼人把一份数据拆成十几个提交。
-DATA_GLOB='core-test/golden/.*\\.json$|.*\\.musicxml$|.*\\.schema\\.json$'
+DATA_GLOB='core-test/golden/.*\\.json$|.*\\.musicxml$|.*\\.schema\\.json$|core-test/visual/.*\\.png$'
 FILES=$(git diff --name-only "$BASE"...HEAD 2>/dev/null | grep -vE "$DATA_GLOB" | wc -l | tr -d ' ')
 LINES=$(git diff --numstat "$BASE"...HEAD 2>/dev/null \
   | grep -vE "$DATA_GLOB" \
