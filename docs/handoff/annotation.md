@@ -16,7 +16,7 @@
 ```
 
 ![批注模式 100%](assets/ios-annotation-demo.png)
-*100%：批注模式打开，工具条出现「撤销 / 清除本页」；演示笔画锚在第一个音符头的符头上*
+*100%：批注模式打开，工具条出现「撤销 / 清除本页」；演示笔画锚在第一个符头上*
 
 ![批注 150% 缩放](assets/ios-annotation-zoom150.png)
 *150% 缩放：同一笔仍贴在同一个符头上（画面按页面宽度放大、可横向滚动）*
@@ -156,7 +156,7 @@ xcrun simctl io booted screenshot /tmp/anno/anno-persist.png
 - 100%：批注模式工具条出现「批注中 / 撤销 / 清除本页」；演示笔画从第一个符头中心起笔。
 - 150%：屏幕「缩放 150%」，同一笔仍贴在同一个符头（与 100% 截图对照）。
 - 重启（不带 `--annotation`、`--annotation-demo`、`--zoom`）：墨迹仍在，工具条只留「缩放 / 批注」。
-- 应用容器 `Documents/Annotations/sor-op60-no1-c-major.msa` 254 字节，内容见 §1.2，
+- 应用容器 `Documents/Annotations/sor-op60-no1-c-major.msa` 238 字节，内容见 §1.2，
   锚点是 `notehead`，不是屏幕坐标。
 
 ## 3. 边界与取舍
