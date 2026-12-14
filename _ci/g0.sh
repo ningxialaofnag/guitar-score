@@ -36,7 +36,9 @@ fi
 
 # ── 3. 边界：写权 + 依赖方向 + 平台依赖 ────────────────────────
 if [ -n "$ROLE" ]; then
-  if $PY _ci/check_boundary.py --role "$ROLE" --base "$BASE" ${RFC:+--rfc "$RFC"}; then
+  BA=(--role "$ROLE" --base "$BASE")
+  [ -n "$RFC" ] && BA+=(--rfc "$RFC")
+  if $PY _ci/check_boundary.py "${BA[@]}"; then
     ok "写权边界（$ROLE）"
   else
     bad "写权边界（$ROLE）"
