@@ -117,7 +117,7 @@ roles:
     # 已由 ADR-004 定稿：识别引擎为 oemer（MIT），后端处理重写为 Kotlin 共享模块。
     # feature-ocr/ 是与 A4 共享的 feature 模块（三端各一份 UI，逻辑在 core/omr/），
     # 本目录归 A6 独占写权，A4 只读——消除原「共管」冲突。
-    write: [core/omr/, feature-ocr/, docs/handoff/]
+    write: [core/omr/, feature-ocr/, tools/omr-corpus/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不识别/不采用原图 TAB（六线谱只由算法生成）
