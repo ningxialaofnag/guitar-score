@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 26 张，W5 听音链路开工（PCM 采集/降噪/分块已落地）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 27 张，W5 听音链路推进（PCM 采集/降噪/分块 + 起音检测已落地）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
 
 waves:
   W0: doing
@@ -115,6 +115,12 @@ cards:
     at: "2026-12-14"
     commit: a98ba9a
     note: PCM 采集接入层落地（A5 core/audio + A4 iOS 装配）。公共管线：交错 Float→单声道下混、DC 阻断+55 Hz 高通、零延迟自适应扩展器（20 分位噪声底、阈值 3×、attack 1 ms/release 80 ms、增益 0.05…1）、512 帧分块与样本数时间戳；18 个 core/audio 测试全绿，白噪声实测衰减 18.6 dB，512 帧 DSP 0.010 ms/块（预算 20 ms）。iOS 用 AVAudioEngine + 512 帧 tap（playAndRecord/measurement、44.1 kHz、5 ms IO 缓冲、异步权限），新增「听音自检」页（--audio-check/--audio-check-start）与 NSMicrophoneUsageDescription；app 67 测试全绿（新增 8）。模拟器无头 CoreSimulator 的 AVAudioEngine 会 abort，已显式拒绝并显示错误（截图 docs/handoff/assets/audio-check-error.png）。缺口：真机采集与声学延迟未测（N-14/T-0007）、安卓/鸿蒙平台实现未接、降噪只压间歇噪声；ADR-005 仍为提议。
+
+  T-0502:
+    state: done
+    at: "2026-12-14"
+    commit: fa4a6e1
+    note: 起音检测落地（A5 core/audio 875e70b + A4 装配 fa4a6e1）。OnsetDetector：内部 256 样本 hop（5.8 ms）做 1024 点 STFT，3-bin 平滑后的归一化谱通量，阈值=最近 16 帧中位数+5×MAD、下限 0.08，再叠能量上升门（RMS>近 4 帧均值×1.15）、minRms 3e-4 与 40 ms 最小间隔；hop 内 0.7 ms 短时 RMS 上升沿把时间细化到样本级。core/audio 28 测试全绿（新增 10），app 68（新增 1）；合成 440 Hz 0.5 s 起音误差 0.27 ms、confidence 0.926；512 帧块检测最慢 0.027 ms/平均 0.021 ms（预算 60 ms）；4 s 白噪声 0 误报（去掉能量门为 19）。采集快照新增起音数/最近起音/置信度/强度/检测耗时，听音自检页可见。缺口：阈值与置信度只在合成信号标定，真实拨弦/噪声待 T-0508；复音只承诺至少一条起音；纯 Kotlin FFT 未 SIMD 化。见 docs/handoff/onset-detection.md。
 
   T-0305:
     state: done
