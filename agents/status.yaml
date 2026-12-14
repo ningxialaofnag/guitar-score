@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 骨架（智能体定义、派卡、边界检查、G0、Gitee 同步）与项目主页已就绪；许可证已定 Apache-2.0；42 张卡中 W0 已开工 3 张。
+note: 骨架已就绪；平台矩阵定为 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证维持 Apache-2.0；42 张卡中 W0 已开工 3 张。
 
 waves:
   W0: doing
@@ -27,12 +27,12 @@ cards:
     state: doing
     at: "2026-12-14"
     commit: 9d8da91
-    note: 许可证现为 Apache-2.0；因不做 iOS、不做服务端，AGPL 路线重新变为可行——改 AGPL 可内置 Audiveris（安卓端上跑），且能挡下游闭源商业化。待拍板，见 ADR-003 二次更正与 ADR-004
+    note: 已落定：许可证维持 Apache-2.0；识别引擎定为 oemer（MIT，ONNX 模型 + 三端 onnxruntime）；Audiveris 因 iPad 无 JVM 出局，与许可证无关。见 ADR-004、ADR-009
   T-0004:
     state: doing
     at: "2026-12-14"
     commit: 7a25902
-    note: G0 八条 + 写权边界检查可跑；依赖方向与远端 CI 待接（等 0a 定语言）
+    note: G0 八条 + 写权边界检查可跑；语言已定 KMP，CI 需接 jvm/iosArm64/ohosArm64 三目标与 kmp-target-check
 
 milestones:
   - id: M0

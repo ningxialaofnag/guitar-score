@@ -38,25 +38,26 @@ C. ……
 哪些任务卡、哪些契约、哪些角色需要调整。
 ```
 
-## 开工前必须落定的八条
+## 开工前必须落定的九条
 
-这八条不定，阶段 1 就是在流沙上盖楼。前四条里任何一条结论翻转，都会改变整个项目骨架。
+这九条不定，阶段 1 就是在流沙上盖楼。前四条里任何一条结论翻转，都会改变整个项目骨架。**当前已落定五条**：ADR-001（KMP）、ADR-003（Apache-2.0）、ADR-004（oemer）、ADR-008（鸿蒙原生）、ADR-009（CMP 三端）。
 
 | 编号 | 主题 | 候选 | 关掉的卡 | 状态 |
 |---|---|---|---|---|
-| ADR-001 | 实现语言与构建工具 | core 用什么语言、如何跨端、CI 与 Makefile 目标怎么接 | T-0004、全部 core 开发 | ⬜ 待落定 |
+| ADR-001 | 实现语言与构建工具 | **已选 Kotlin Multiplatform（KMP）**，`core/` 一套编到 jvm / iosArm64 / ohosArm64；UI 用 Compose Multiplatform | T-0004、全部 core 开发 | ✅ 已接受（见 ADR-009） |
 | ADR-002 | 渲染方案 | A 混合容器（成熟库 + 自绘六线）／B 全自研／C 移植开源核心／D 商业组件 | T-0005、T-0207 | ⬜ 待落定 |
 | ADR-003 | 许可证 | 已选 **Apache-2.0**（`LICENSE` 已于 2026-12-14 加入仓库） | T-0006，并决定 ADR-004 的可选集 | ✅ 已接受 |
-| ADR-004 | 识别引擎 | 候选：**① 改 AGPL-3.0 + 安卓端上跑 Audiveris**（需放弃 Apache 宽松，换强制下游开源）／② 商业 OMR SDK 授权／③ 端上轻量识别（只做几何与人工校正）／④ 用户预处理导入。**本项目不做服务端、不做 iOS**，候选 ① 技术可行但移植量待验 | T-0008、T-0507 | ⬜ 待落定 |
+| ADR-004 | 识别引擎 | **已选 oemer（MIT）**：两个 UNet 分割模型 + SVM 分类，ONNX 模型，三端原生 onnxruntime 推理；后处理约 5000 行 Python 需重写为 Kotlin | T-0008、T-0507 | ✅ 已接受 |
 | ADR-005 | 音频链路 | 采集接口与缓冲参数（端上延迟实测后定） | T-0007、T-0501 | ⬜ 待落定 |
 | ADR-006 | 本地存储格式 | 单曲文件结构、布局缓存策略（可重建 vs 持久） | T-0303、T-0305 | ⬜ 待落定 |
 | ADR-007 | 指法权重初值与标定方法 | 专家三档标注 vs 两两偏好；权重表初值与 `rules/` 版本方案 | T-0003、T-0202、T-0203 | ⬜ 待落定 |
-| ADR-008 | 鸿蒙策略 | 只做兼容层／原生适配时间点／容器方案（已否决） | T-0601 | ⬜ 待落定 |
+| ADR-008 | 鸿蒙策略 | **已选原生构建**：HarmonyOS NEXT 不加载 APK，走 CMP 官方 ohos 分支 + `ohosArm64` 产 `.so` + ArkTS 壳；容器方案已否决 | T-0601 | ✅ 已接受 |
+| ADR-009 | 跨平台技术栈 | **KMP + Compose Multiplatform**：`core/` 三目标共享；iPad 与安卓共享 UI；鸿蒙走 CMP ohos 分支 | T-0004、T-0303、T-0601 | ✅ 已接受 |
 
 ### 各条的关键判断（引用原文，不是我的意见）
 
 - **ADR-002**：一级检查项是「渲染库是否对外暴露每个事件横向坐标」。拿不到，方案 A 就得改，六线谱无法与五线谱共用对齐。这一项必须在验证第一天确认。若判定必须自研，阶段 2 从 6 周扩到 16–18 周，总工期 42–44 周——**不承诺 32 周**。
-- **ADR-003 与 ADR-004 是一个决策**：本项目无服务端，所以 AGPL 的 Audiveris 既不能内置（法律）、也放不了远端（产品）、还跑不起来（技术）。识别引擎必须另选，且**不能按 Audiveris 做验证**。
+- ~~**ADR-003 与 ADR-004 是一个决策**~~ → **已作废**。这条判断建立在「不做 iOS」的前提上，而 iPad 是首发平台。真实约束是：**iPad 没有 JVM，Java 系引擎（Audiveris）在 iOS 上根本跑不起来**，与许可证无关。识别引擎因此只能是编译型或纯模型路线，oemer（MIT）胜出。
 - **ADR-007**：权重标定需要至少两百对偏好标注；找不到足够演奏者时退化为专家三档标注 + 单调性验证，接受一致率 55%，并把力气转到「可解释、可修正」。
 - **ADR-008**：第一版只承诺安卓与传统鸿蒙兼容层，不做容器方案；纯血鸿蒙等用户量达阈值后再原生适配，复用算法层。
 
@@ -121,6 +122,31 @@ C. ……
 - 部分 LLM 权重带地区、用户量或用途限制（如各类「社区许可」）。
 
 准入规则：优先选 Apache-2.0 / MIT 的权重（Whisper、PaddleOCR、Qwen 系中的 Apache 版本等）；命中 AGPL 的按上文边界处理；非商业许可的一律不用。每个权重与代码依赖同等登记：来源、版本、许可证、体积。
+
+
+### ADR-004：识别引擎 —— oemer（MIT）
+
+- 状态：已接受（2026-12-14）
+- 决定：采用 [oemer](https://github.com/BreezeWhite/oemer) 的两个 UNet 分割模型 + 三分类 SVM，模型为 ONNX，三端用原生 onnxruntime 推理（iOS `onnxruntime-objc`、安卓 `onnxruntime-android`、鸿蒙 `@ohos/onnxruntime`）。后处理重写为 Kotlin 共享模块。
+- 背景：**iPad 是首发平台**，App Store 不允许 JVM 运行时，iPad 无 JIT —— Audiveris（Java + JavaFX）在 iOS 上不可行。因此必须是编译型或纯模型方案。
+- 为什么是 oemer：
+  1. **MIT 许可**——与 Apache-2.0 完全兼容，可商用、可闭源、可只取模型，不触发任何传染义务；
+  2. **专为拍照谱设计**——作者原话「Able to transcribe on skewed and phone taken photos」，正中「糊谱」这条刚需，比 Audiveris 对印刷谱之外的场景更强；
+  3. **模型即 ONNX**——默认就用 onnxruntime 推理，三端都有官方绑定，无需自己转换；
+  4. **纯推理依赖**——不需要 Python 运行时、不需要服务端、不需要 GPU。
+- 代价：推理后处理约 5000 行 Python（`staffline_extraction` / `notehead_extraction` / `rhythm_extraction` / `symbol_extraction` / `note_group_extraction` / `dewarp` / `classifier` / `build_system`），要为 Kotlin 重写，乐观 2–3 人月。SVM 模型（sklearn）需转 ONNX 或用简化分类器替代。
+- 备选：homr（oemer 改进版，对图像质量更鲁棒）为 **AGPL-3.0**，引入会传染，暂不做，留作后手。
+- 影响：T-0008 改为验证 oemer 模型在 iPad 真机的耗时与准确率；T-0507 改为 oemer 模型接入 + Kotlin 后处理移植；`core/omr/` 增加模型加载与推理封装。
+
+### ADR-009：跨平台技术栈 —— KMP + Compose Multiplatform
+
+- 状态：已接受（2026-12-14）
+- 决定：`core/` 九个模块用 **Kotlin Multiplatform** 编写，一次编译到 `jvm`（安卓）、`iosArm64` / `iosSimulatorArm64`（iPad）、`ohosArm64` / `ohosX64`（鸿蒙）。UI 用 **Compose Multiplatform**：Android 与 iPad 共享一套，鸿蒙走 CMP 官方 ohos 分支（KMP 2.2.21 / CMP 1.9.2 起官方支持）。
+- 背景：需求是 **iPad 首发 + 安卓 + 鸿蒙 NEXT 三端**，且不许做服务端。鸿蒙 NEXT 不加载 APK，所以「一套 H5 套壳」或「兼容层」在 NEXT 上都不成立；三端必须是原生构建。
+- 为什么不是 Flutter：Flutter 也有 OpenHarmony 分支，但项目现有 `core/` 已是 Kotlin 模块化代码，KMP 能直接复用；转 Flutter 意味着 `core/` 全部重写或用 FFI 桥接，返工更大。
+- 为什么不是「安卓原生 + iOS 另写 Swift」：三端等于三份业务逻辑，且 `core/` 会分叉成两份实现，违反 F-05 的单一真相原则。
+- 代价：`core/` 里**不能出现任何 JVM-only 依赖**，否则 iPad 构建直接断——CI 必须加 `kmp-target-check`，三目标全绿才允许合并。鸿蒙分支仍在演进，需先在 POC 上验渲染与 ONNX 推理。
+- 影响：T-0004 的 CI 骨架要接 KMP 三目标；T-0303 客户端外壳按三端建目录（`android/` `ios/` `ohos/`）；T-0601 改为鸿蒙原生适配与验收。
 
 ## 与冻结项的关系
 

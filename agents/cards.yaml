@@ -22,9 +22,9 @@ cards:
   - id: T-0004
     wave: W0
     role: A8
-    title: "测试基建与 CI 骨架（含四条边界检查）"
+    title: "测试基建与 CI 骨架（KMP 三目标 + 四条边界检查）"
     deps: "T-0001"
-    deliverable: "CI 流水线"
+    deliverable: "CI 流水线（jvm/iosArm64/ohosArm64 三目标全绿 + kmp-target-check）"
   - id: T-0005
     wave: W0
     role: A3
@@ -46,9 +46,9 @@ cards:
   - id: T-0008
     wave: W0
     role: A6
-    title: "六线谱/TAB 识别可行性初测（20 页自建样本）"
+    title: "oemer 模型移动端验证（iPad 真机耗时 + 20 页拍照谱准确率）"
     deps: "—"
-    deliverable: "准确率初值 + 结论"
+    deliverable: "单页耗时与准确率初值 + ONNX 模型清单与体积"
   - id: T-0101
     wave: W1
     role: A2
@@ -220,9 +220,9 @@ cards:
   - id: T-0507
     wave: W4–W6
     role: A6
-    title: "识别通道前半：预处理、引擎接入、五线谱识别"
+    title: "识别通道前半：预处理、onnxruntime 三端接入、Kotlin 后处理移植（谱线/音符/符号）"
     deps: "T-0006/T-0008"
-    deliverable: "识别链路（五线谱）"
+    deliverable: "core/omr 推理封装 + 谱线/音符/符号提取（Kotlin）"
   - id: T-0507B
     wave: W6
     role: A6
@@ -238,9 +238,9 @@ cards:
   - id: T-0601
     wave: W6
     role: A4
-    title: "鸿蒙兼容层测试"
+    title: "鸿蒙 NEXT 原生适配与真机验收（CMP ohos 分支 + @ohos/onnxruntime）"
     deps: "T-0404"
-    deliverable: "兼容性报告"
+    deliverable: "鸿蒙原生构建 + 验收报告"
   - id: T-0602
     wave: W6
     role: A4
