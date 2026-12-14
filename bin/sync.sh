@@ -25,7 +25,7 @@ BR=${1:-$(git rev-parse --abbrev-ref HEAD)}
 {
   echo "=== $(date '+%F %T') push $BR ==="
   # 网络差时不要吊死在 push 上：低速超过 30 秒就放弃，下次再试
-  git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push gitee "$BR" 2>&1
+  git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 push --follow-tags gitee "$BR" 2>&1
   echo "exit=$?"
 } >> "$LOG"
 tail -200 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
