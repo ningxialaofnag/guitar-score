@@ -451,6 +451,16 @@ data class LinearEvent(
     val is_rest: Boolean,
     /** 展开时的源事件快照；指法、校准、排版都从这里取完整语义。 */
     val source_event: Event,
+    /**
+     * 本事件作为**连音起点**时的种类，键是 [Event.slur_ids] 里的字符串 id（与 [Slur.slur_id] 一致）。
+     *
+     * 为什么必须带出来：`source_event.slur_ids` 只有 id，种类在 [Score.slurs] 里。
+     * 求解器若拿不到种类，只能一律按 [SlurKind.LEGATO] 处理，结果是击弦/勾弦
+     * 跨把位、滑音缺 `is_slide` 标记——导出的谱在音乐上不可弹（T-0206 实测到）。
+     *
+     * 空 map 表示该事件不是任何连音的起点。作为**终点**的事件不需要这个字段。
+     */
+    val slur_kinds: Map<String, SlurKind> = emptyMap(),
 )
 
 data class Issue(
