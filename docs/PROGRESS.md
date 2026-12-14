@@ -140,12 +140,12 @@
 ## 最近提交
 
 ```
+35e3a9e docs(site): 项目主页 + 四篇摘要页 + 定稿 PDF + 图册 T-0004
 472e68d feat(bin): 进度页生成器 + 推送前自动刷新 T-0004
 9d8da91 add LICENSE.
 9e8e401 fix(sync): 状态输出的变量展开 T-0004
 e255b38 docs: 同步与回溯说明，打标签 v0.1.0 的用法 T-0004
 f0c38e8 chore(sync): 推送时带上 tag，加 git sync 别名 T-0004
-7a25902 feat(repo): Gitee 同步脚本、提交后自动推送、三份定稿文档入库 T-0004
 ```
 
 ---
