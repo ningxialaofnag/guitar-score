@@ -14,12 +14,18 @@ fun MainViewController(): UIViewController {
     val autoplay = LaunchArguments.parseAutoplay(arguments)
     val performance = LaunchArguments.parsePerformance(arguments)
     val performanceLocked = LaunchArguments.parsePerformanceLocked(arguments)
+    val annotation = LaunchArguments.parseAnnotation(arguments)
+    val annotationDemo = LaunchArguments.parseAnnotationDemo(arguments)
+    val zoom = LaunchArguments.parseZoom(arguments) ?: 1.0f
     val controller = ComposeUIViewController {
         GuitarScoreApp(
             initialScoreId = initialScoreId,
             autoplay = autoplay,
             initialPerformance = performance,
             initialPerformanceLocked = performanceLocked,
+            initialAnnotation = annotation,
+            initialAnnotationDemo = annotationDemo,
+            initialZoom = zoom,
         )
     }
     appRootViewController = controller

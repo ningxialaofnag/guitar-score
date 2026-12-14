@@ -3,8 +3,10 @@ package com.guitarscore.app
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,11 +44,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import com.guitarscore.app.annotation.AnnotationDocument
+import com.guitarscore.app.annotation.AnnotationEditing
+import com.guitarscore.app.annotation.AnnotationStroke
+import com.guitarscore.app.annotation.AnnotationSyncBridge
+import com.guitarscore.app.annotation.AnnotationSyncEvent
+import com.guitarscore.app.annotation.AnnotatedPageView
+import com.guitarscore.app.annotation.buildDemoStroke
+import com.guitarscore.app.annotation.platformAnnotationStore
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackLoop
 import com.guitarscore.app.playback.PlaybackPlayer
 import com.guitarscore.app.playback.createPlaybackAudio
-import com.guitarscore.ui.ScorePageView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -58,7 +67,7 @@ import kotlinx.coroutines.withContext
  * :ui 是「渲染层」（只认 LayoutResult，没有 Score/时间轴）；曲库与装载是应用层的事，
  * 它的依赖表不该被业务装配污染。界面只做两件事：
  *   1. 列曲库条目、点进去；
- *   2. 把装载出来的 LayoutResult 交给 :ui 的 ScorePageView。
+ *   2. 把装载出来的 LayoutResult 交给 :ui 的渲染层 + 批注覆盖层（AnnotatedPageView）。
  * 任何坐标/指法/音高都不在这里算——那些全在 core/ 与 LayoutResult 里。
  */
 
@@ -87,6 +96,15 @@ object LaunchArguments {
     /** 调试：演奏模式启动时就处于防误触锁定状态（验证锁定界面用）。 */
     const val PERFORMANCE_LOCKED_FLAG = "--performance-locked"
 
+    /** 调试：打开曲子后直接进入手写批注模式（无头模拟器验收 T-0403 用）。 */
+    const val ANNOTATION_FLAG = "--annotation"
+
+    /** 调试：批注为空时插入一条锚在第一个音符头附近的演示笔画（T-0403 验收用）。 */
+    const val ANNOTATION_DEMO_FLAG = "--annotation-demo"
+
+    /** 调试：初始缩放倍率，如 `--zoom 1.5`（验证批注随缩放不漂移用）。 */
+    const val ZOOM_FLAG = "--zoom"
+
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
@@ -101,6 +119,20 @@ object LaunchArguments {
 
     /** 调试用：`--performance-locked` 启动时即锁定防误触（仅截图/验收用）。 */
     fun parsePerformanceLocked(args: List<String>): Boolean = PERFORMANCE_LOCKED_FLAG in args
+
+    /** 调试用：`--annotation` 进入批注模式。 */
+    fun parseAnnotation(args: List<String>): Boolean = ANNOTATION_FLAG in args
+
+    /** 调试用：`--annotation-demo` 插入演示笔画。 */
+    fun parseAnnotationDemo(args: List<String>): Boolean = ANNOTATION_DEMO_FLAG in args
+
+    /** 调试用：`--zoom <倍率>`；非法或越界（0.5..4）返回 null。 */
+    fun parseZoom(args: List<String>): Float? {
+        val index = args.indexOf(ZOOM_FLAG)
+        if (index < 0) return null
+        val value = args.getOrNull(index + 1)?.toFloatOrNull() ?: return null
+        return value.takeIf { it in 0.5f..4.0f }
+    }
 }
 
 /**
@@ -116,6 +148,9 @@ fun GuitarScoreApp(
     autoplay: Boolean = false,
     initialPerformance: Boolean = false,
     initialPerformanceLocked: Boolean = false,
+    initialAnnotation: Boolean = false,
+    initialAnnotationDemo: Boolean = false,
+    initialZoom: Float = 1.0f,
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val scope = rememberCoroutineScope()
@@ -174,6 +209,9 @@ fun GuitarScoreApp(
             autoplay = autoplay,
             initialPerformance = initialPerformance,
             initialPerformanceLocked = initialPerformanceLocked,
+            initialAnnotation = initialAnnotation,
+            initialAnnotationDemo = initialAnnotationDemo,
+            initialZoom = initialZoom,
             onBack = { selectedId = null },
         )
     }
@@ -300,6 +338,9 @@ private fun ReaderScreen(
     autoplay: Boolean,
     initialPerformance: Boolean,
     initialPerformanceLocked: Boolean,
+    initialAnnotation: Boolean,
+    initialAnnotationDemo: Boolean,
+    initialZoom: Float,
     onBack: () -> Unit,
 ) {
     var document by remember { mutableStateOf<ScoreDocument?>(null) }
@@ -318,6 +359,17 @@ private fun ReaderScreen(
     // 每帧自增；只在 Canvas 的 draw 阶段读 .value，不触发整屏重组。
     val frameTick = remember { mutableStateOf(0L) }
 
+    // 手写笔批注（T-0403）：墨迹是用户数据，独立存 Documents/Annotations/<score_id>.msa。
+    val syncBridge = remember(entry.id) { AnnotationSyncBridge() }
+    val annotationStore = remember { platformAnnotationStore() }
+    var annotationMode by remember(entry.id) { mutableStateOf(initialAnnotation) }
+    var annotationDoc by remember(entry.id) { mutableStateOf(AnnotationDocument(entry.id)) }
+    var annotationLoaded by remember(entry.id) { mutableStateOf(false) }
+    var annotationSaveFailed by remember(entry.id) { mutableStateOf(false) }
+    // 覆盖层正在落笔（由覆盖层经同步通道通知）：期间禁用翻页按钮，避免掌缘误翻。
+    var pointerActive by remember(entry.id) { mutableStateOf(false) }
+    var zoomIndex by remember(entry.id) { mutableStateOf(nearestZoomIndex(initialZoom)) }
+
     // 换曲子时重新装载。读盘、求解都是 CPU/IO 活，必须离开主线程（A4：不在主线程调 solve）。
     LaunchedEffect(entry.id) {
         loading = true
@@ -332,6 +384,12 @@ private fun ReaderScreen(
         speedIndex = 0
         currentRate = SPEED_STEPS[0]
         performanceMode = initialPerformance
+        annotationMode = initialAnnotation
+        annotationDoc = AnnotationDocument(entry.id)
+        annotationLoaded = false
+        annotationSaveFailed = false
+        pointerActive = false
+        zoomIndex = nearestZoomIndex(initialZoom)
         val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
         if (bytes == null) {
             error = "找不到曲谱资源：${entry.id}"
@@ -339,12 +397,45 @@ private fun ReaderScreen(
             return@LaunchedEffect
         }
         try {
-            document = withContext(Dispatchers.Default) { ScoreDocumentBuilder.build(entry, bytes) }
+            val built = withContext(Dispatchers.Default) { ScoreDocumentBuilder.build(entry, bytes) }
+            document = built
+            var annotations = withContext(Dispatchers.Default) { annotationStore.load(entry.id) }
+                ?.takeIf { it.scoreId == entry.id }
+                ?: AnnotationDocument(entry.id)
+            if (initialAnnotationDemo && annotations.strokes.isEmpty()) {
+                val demo = withContext(Dispatchers.Default) { buildDemoStroke(built.layout) }
+                if (demo != null) annotations = AnnotationEditing.addStroke(annotations, demo)
+            }
+            annotationDoc = annotations
+            annotationLoaded = true
         } catch (t: Throwable) {
             error = t.message ?: t::class.simpleName ?: "未知错误"
         } finally {
             loading = false
         }
+    }
+
+    // 批注保存：载入完成后才写盘（否则会用空文档覆盖已有批注）；全清时删除文件。
+    LaunchedEffect(annotationDoc, annotationLoaded, entry.id) {
+        if (!annotationLoaded) return@LaunchedEffect
+        val doc = annotationDoc
+        annotationSaveFailed = !withContext(Dispatchers.Default) {
+            if (doc.strokes.isEmpty()) annotationStore.clear(entry.id) else annotationStore.save(doc)
+        }
+    }
+
+    // 视口层 ↔ 覆盖层的同步：这里接收从覆盖层来的事件（落笔/抬笔的交互状态变化）。
+    DisposableEffect(syncBridge, entry.id) {
+        syncBridge.setViewportListener { event ->
+            if (event == AnnotationSyncEvent.MODE_SWITCH) pointerActive = !pointerActive
+        }
+        onDispose { syncBridge.setViewportListener(null) }
+    }
+
+    // 翻页/切模式也通知覆盖层（它会作废尚未抬笔的半截笔画）。
+    LaunchedEffect(pageIndex) { syncBridge.notifyFromViewport(AnnotationSyncEvent.PAGE_TURN) }
+    LaunchedEffect(annotationMode, performanceMode) {
+        syncBridge.notifyFromViewport(AnnotationSyncEvent.MODE_SWITCH)
     }
 
     // 音频准备（T-0401）：整首合成成 WAV 后在后台装入平台播放器；不卡主线程。
@@ -433,6 +524,35 @@ private fun ReaderScreen(
             },
         )
 
+        ReaderToolsBar(
+            zoom = ZOOM_STEPS[zoomIndex.coerceIn(0, ZOOM_STEPS.lastIndex)],
+            annotationMode = annotationMode,
+            canUndo = annotationDoc.strokesOnPage(pageIndex).isNotEmpty(),
+            saveFailed = annotationSaveFailed,
+            pointerActive = pointerActive,
+            onZoomOut = {
+                if (zoomIndex > 0) {
+                    zoomIndex -= 1
+                    syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM)
+                }
+            },
+            onZoomIn = {
+                if (zoomIndex < ZOOM_STEPS.lastIndex) {
+                    zoomIndex += 1
+                    syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM)
+                }
+            },
+            onToggleAnnotation = {
+                annotationMode = !annotationMode
+                pointerActive = false
+            },
+            onUndo = { annotationDoc = AnnotationEditing.undoOnPage(annotationDoc, pageIndex) },
+            onClearPage = {
+                annotationDoc = AnnotationEditing.clearPage(annotationDoc, pageIndex)
+                pointerActive = false
+            },
+        )
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -455,6 +575,13 @@ private fun ReaderScreen(
                     pageIndex = pageIndex,
                     player = player,
                     frameTick = frameTick,
+                    zoom = ZOOM_STEPS[zoomIndex.coerceIn(0, ZOOM_STEPS.lastIndex)],
+                    annotationMode = annotationMode,
+                    annotationStrokes = annotationDoc.strokes,
+                    syncBridge = syncBridge,
+                    onStrokeCommitted = { stroke ->
+                        annotationDoc = AnnotationEditing.addStroke(annotationDoc, stroke)
+                    },
                 )
             }
         }
@@ -494,6 +621,7 @@ private fun ReaderScreen(
                     loopEnabled = next
                     player?.let { applyPlaybackSettings(it, next, SPEED_STEPS[speedIndex]) }
                 },
+                pageTurnEnabled = !pointerActive,
             )
         }
     }
@@ -503,6 +631,14 @@ private fun ReaderScreen(
 
 /** 练习速度档位：原速 → 0.75 → 0.5，点一下换下一档。 */
 private val SPEED_STEPS = listOf(1.0, 0.75, 0.5)
+
+/** 看谱缩放档位（T-0403）：批注锚定验证就靠它——缩放后墨迹仍贴在字形上。 */
+private val ZOOM_STEPS = listOf(1.0f, 1.25f, 1.5f, 2.0f)
+
+private fun nearestZoomIndex(zoom: Float): Int =
+    ZOOM_STEPS.indices.minByOrNull { kotlin.math.abs(ZOOM_STEPS[it] - zoom) } ?: 0
+
+private fun zoomText(zoom: Float): String = "${(zoom * 100f).roundToInt()}%"
 
 private val CURSOR_COLOR = Color(0xCCC0392B)
 
@@ -568,52 +704,145 @@ private fun PagePane(
     pageIndex: Int,
     player: PlaybackPlayer?,
     frameTick: State<Long>,
+    zoom: Float,
+    annotationMode: Boolean,
+    annotationStrokes: List<AnnotationStroke>,
+    syncBridge: AnnotationSyncBridge,
+    onStrokeCommitted: (AnnotationStroke) -> Unit,
 ) {
     val pageAspect = (document.layout.viewport.width_px / document.layout.viewport.height_px).toFloat()
     val safeIndex = pageIndex.coerceIn(0, (document.pageCount - 1).coerceAtLeast(0))
-    // 一页按整宽画、纵向可滚：整页 1032×1376 放不进 iPad 竖屏的可用高度，
-    // 与其缩到看不清，不如保持整页可见的宽度让用户滑（与导出的整页图同构）。
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    // 一页按整宽画、纵向可滚（整页 1032×1376 放不进 iPad 竖屏可用高度）；
+    // 放大后横向也可滚，缩放只改视口层的页面宽度，renders 的 Transform 仍由渲染层回传。
+    val verticalScroll = rememberScrollState()
+    val horizontalScroll = rememberScrollState()
+    LaunchedEffect(pageIndex) { horizontalScroll.scrollTo(0) }
+    LaunchedEffect(verticalScroll.value, horizontalScroll.value) {
+        syncBridge.notifyFromViewport(AnnotationSyncEvent.SCROLL)
+    }
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val pageWidth = maxWidth * zoom
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(pageAspect),
+                .verticalScroll(verticalScroll)
+                .horizontalScroll(horizontalScroll),
         ) {
-            ScorePageView(
-                layout = document.layout,
-                pageIndex = safeIndex,
-                modifier = Modifier.matchParentSize(),
-            )
-            if (player != null) {
-                // 光标层画在谱面之上：x 只取 layout.eventX（F-04），y 取该行 y_top..y_bottom；
-                // 音频时钟在**绘制时**直接读，所以光标与声音的差就是这一次读取到上屏的延迟，
-                // 不随帧率或卡顿累积。frameTick 只用来让 Compose 每帧重跑这个 draw lambda。
-                Canvas(Modifier.matchParentSize()) {
-                    frameTick.value
-                    val linearIndex = player.cursorLinearIndex()
-                    if (linearIndex < 0) return@Canvas
-                    if (document.cursorPageOf(linearIndex) != safeIndex) return@Canvas
-                    val systemIndex = document.cursorSystemOf(linearIndex) ?: return@Canvas
-                    val viewportWidth = document.layout.viewport.width_px
-                    if (viewportWidth <= 0.0) return@Canvas
-                    val scale = (size.width / viewportWidth).toFloat()
-                    val system = document.layout.system(systemIndex)
-                    val x = document.layout.eventX(linearIndex).toFloat() * scale
-                    drawLine(
-                        color = CURSOR_COLOR,
-                        start = Offset(x, system.y_top.toFloat() * scale),
-                        end = Offset(x, system.y_bottom.toFloat() * scale),
-                        strokeWidth = 2.dp.toPx(),
-                    )
+            Box(
+                modifier = Modifier
+                    .width(pageWidth)
+                    .aspectRatio(pageAspect),
+            ) {
+                AnnotatedPageView(
+                    layout = document.layout,
+                    pageIndex = safeIndex,
+                    strokes = annotationStrokes,
+                    penEnabled = annotationMode,
+                    modifier = Modifier.matchParentSize(),
+                    syncBridge = syncBridge,
+                    onStrokeCommitted = onStrokeCommitted,
+                )
+                if (player != null) {
+                    // 光标层画在谱面之上：x 只取 layout.eventX（F-04），y 取该行 y_top..y_bottom；
+                    // 音频时钟在**绘制时**直接读，所以光标与声音的差就是这一次读取到上屏的延迟，
+                    // 不随帧率或卡顿累积。frameTick 只用来让 Compose 每帧重跑这个 draw lambda。
+                    Canvas(Modifier.matchParentSize()) {
+                        frameTick.value
+                        val linearIndex = player.cursorLinearIndex()
+                        if (linearIndex < 0) return@Canvas
+                        if (document.cursorPageOf(linearIndex) != safeIndex) return@Canvas
+                        val systemIndex = document.cursorSystemOf(linearIndex) ?: return@Canvas
+                        val viewportWidth = document.layout.viewport.width_px
+                        if (viewportWidth <= 0.0) return@Canvas
+                        val scale = (size.width / viewportWidth).toFloat()
+                        val system = document.layout.system(systemIndex)
+                        val x = document.layout.eventX(linearIndex).toFloat() * scale
+                        drawLine(
+                            color = CURSOR_COLOR,
+                            start = Offset(x, system.y_top.toFloat() * scale),
+                            end = Offset(x, system.y_bottom.toFloat() * scale),
+                            strokeWidth = 2.dp.toPx(),
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+/** 看谱工具条（T-0403）：缩放 + 批注开关/撤销/清除；缩放走视口层，墨迹由覆盖层重锚。 */
+@Composable
+private fun ReaderToolsBar(
+    zoom: Float,
+    annotationMode: Boolean,
+    canUndo: Boolean,
+    saveFailed: Boolean,
+    pointerActive: Boolean,
+    onZoomOut: () -> Unit,
+    onZoomIn: () -> Unit,
+    onToggleAnnotation: () -> Unit,
+    onUndo: () -> Unit,
+    onClearPage: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ToolButton(label = "－", enabled = true, onClick = onZoomOut)
+        Spacer(Modifier.width(8.dp))
+        BasicText(text = "缩放 ${zoomText(zoom)}", style = TextStyle(fontSize = 13.sp, color = MUTED))
+        Spacer(Modifier.width(8.dp))
+        ToolButton(label = "＋", enabled = true, onClick = onZoomIn)
+        Spacer(Modifier.width(18.dp))
+        ToolButton(
+            label = if (annotationMode) "批注中" else "批注",
+            enabled = true,
+            active = annotationMode,
+            onClick = onToggleAnnotation,
+        )
+        if (annotationMode) {
+            Spacer(Modifier.width(8.dp))
+            ToolButton(label = "撤销", enabled = canUndo, onClick = onUndo)
+            Spacer(Modifier.width(8.dp))
+            ToolButton(label = "清除本页", enabled = true, onClick = onClearPage)
+        }
+        if (saveFailed) {
+            Spacer(Modifier.width(12.dp))
+            BasicText(text = "批注未保存", style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)))
+        }
+        if (pointerActive) {
+            Spacer(Modifier.width(12.dp))
+            BasicText(text = "书写中…", style = TextStyle(fontSize = 13.sp, color = ACCENT))
+        }
+    }
+}
+
+@Composable
+private fun ToolButton(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    active: Boolean = false,
+) {
+    val background = when {
+        !enabled -> DISABLED_BG
+        active -> ACCENT
+        else -> Color(0xFFF0E9DB)
+    }
+    val foreground = when {
+        !enabled -> DISABLED_FG
+        active -> Color.White
+        else -> INK
+    }
+    BasicText(
+        text = label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(background)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        style = TextStyle(fontSize = 14.sp, color = foreground),
+    )
 }
 
 @Composable
@@ -630,13 +859,14 @@ private fun PagerBar(
     onSpeed: () -> Unit,
     loopEnabled: Boolean,
     onToggleLoop: () -> Unit,
+    pageTurnEnabled: Boolean = true,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        PagerButton(label = "上一页", enabled = pageIndex > 0, onClick = onPrevious)
+        PagerButton(label = "上一页", enabled = pageTurnEnabled && pageIndex > 0, onClick = onPrevious)
         Spacer(Modifier.width(10.dp))
         BasicText(
             text = "第 ${pageIndex + 1} / ${document.pageCount} 页 · ${document.systemCount} 行 · " +
@@ -646,7 +876,7 @@ private fun PagerBar(
         Spacer(Modifier.width(10.dp))
         PagerButton(
             label = "下一页",
-            enabled = pageIndex < document.pageCount - 1,
+            enabled = pageTurnEnabled && pageIndex < document.pageCount - 1,
             onClick = onNext,
         )
         Spacer(Modifier.width(18.dp))
