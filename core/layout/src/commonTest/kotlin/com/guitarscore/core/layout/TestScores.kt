@@ -7,12 +7,16 @@ import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringAssignment
 import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.FingeringSolution
+import com.guitarscore.contract.JumpReason
 import com.guitarscore.contract.LayoutMode
 import com.guitarscore.contract.LayoutOptions
+import com.guitarscore.contract.LinearEvent
+import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.contract.Measure
 import com.guitarscore.contract.Orientation
 import com.guitarscore.contract.Part
 import com.guitarscore.contract.PitchStep
+import com.guitarscore.contract.PlaybackMapEntry
 import com.guitarscore.contract.PlaybackStructure
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreMeta
@@ -226,6 +230,89 @@ internal fun simpleScore(
 
 private val RIGHT_FINGERS = listOf("p", "i", "m", "a")
 
+/**
+ * 手工拼一条 [LinearTimeline]：把 [playback] 里的小节依次「奏响」，事件按 A2 写死的
+ * 口径排序（`onset_tick`, `voice_index`, `note_id`），绝对 onset 按小节时值累加。
+ *
+ * 为什么不直接调 `core/semantic` 的 `PlaybackExpander`：依赖方向不允许
+ * （`core:layout` 只能吃 `contracts` + `core:model`，见根 build.gradle.kts 的
+ * `coreModuleDependencies`）。所以这里是「按 A2 的规则手写的时间轴」：
+ * 线性序号 0 起连续、绝对 onset 非降序、`playback_map` 与 events 同序。
+ *
+ * [playback] 缺省 = 谱面顺序奏一遍（无反复），此时它与旧实现自行编号的结果逐项一致，
+ * 因此既有断言的行为不变。传 `listOf(0,1,2,3, 0,1,2,3)` 就是「4 小节来两遍」。
+ *
+ * `pass_number` 按「该小节第几次奏响」给（1 起）；`jump_reason` 只在回跳到更靠前的小节
+ * 时给 `REPEAT_START`，其余 `NORMAL`——与 `PlaybackExpander` 的「到达原因只作用于
+ * 跳转落点那一小节」一致。
+ */
+internal fun timelineOf(
+    score: Score,
+    playback: List<Int>? = null,
+    scoreRevision: Long = score.score_revision,
+): LinearTimeline {
+    val order = playback ?: score.measures.indices.toList()
+    val events = ArrayList<LinearEvent>()
+    val playbackMap = ArrayList<PlaybackMapEntry>()
+    val playCount = IntArray(score.measures.size)
+
+    var cursor = 0L
+    var totalTicks = 0L
+    var previousMeasure = Int.MIN_VALUE
+
+    for (measureIndex in order) {
+        val measure = score.measures.firstOrNull { it.measure_index == measureIndex }
+            ?: throw AssertionError("timelineOf: 谱面里没有小节 $measureIndex")
+        val pass = playCount[measureIndex] + 1
+        playCount[measureIndex] = pass
+        // 回跳到更靠前的小节（反复）才算一次 REPEAT_START；顺序前进就是 NORMAL。
+        val jumpReason = if (measureIndex <= previousMeasure) JumpReason.REPEAT_START else JumpReason.NORMAL
+        previousMeasure = measureIndex
+
+        val scheduled = measure.voices.flatMap { it.events }.sortedWith(
+            compareBy({ it.onset_tick }, { it.voice_index }, { it.note_id }),
+        )
+        var contentEnd = 0L
+        for (event in scheduled) {
+            val linearIndex = events.size
+            events.add(
+                LinearEvent(
+                    linear_index = linearIndex,
+                    note_id = event.note_id,
+                    score_measure_index = measureIndex,
+                    voice_index = event.voice_index,
+                    pass_number = pass,
+                    jump_reason = jumpReason,
+                    onset_tick = cursor + event.onset_tick,
+                    duration_tick = event.duration_tick,
+                    pitch_midi = event.pitch_midi,
+                    is_rest = event.is_rest,
+                    source_event = event,
+                ),
+            )
+            playbackMap.add(
+                PlaybackMapEntry(
+                    linear_index = linearIndex,
+                    score_measure_index = measureIndex,
+                    pass_number = pass,
+                    jump_reason = jumpReason,
+                ),
+            )
+            contentEnd = maxOf(contentEnd, event.onset_tick + event.duration_tick)
+        }
+        cursor += maxOf(measure.duration_ticks, contentEnd)
+        totalTicks = maxOf(totalTicks, cursor)
+    }
+
+    return LinearTimeline(
+        version = CONTRACT_VERSION,
+        score_revision = scoreRevision,
+        events = events,
+        playback_map = playbackMap,
+        total_ticks = totalTicks,
+    )
+}
+
 /** 指法未就绪：空候选。契约要求这种输入也必须出谱骨架，不许拒绝。 */
 internal fun emptyFingering(scoreRevision: Long = TEST_SCORE_REVISION): FingeringResult = FingeringResult(
     version = CONTRACT_VERSION,
@@ -242,6 +329,12 @@ internal fun emptyFingering(scoreRevision: Long = TEST_SCORE_REVISION): Fingerin
 internal fun fingeringWithSingleAssignment(
     scoreRevision: Long,
     assignment: FingeringAssignment,
+): FingeringResult = fingeringWithAssignments(scoreRevision, listOf(assignment))
+
+/** 一条指法结果里放多条 assignment：反复谱面里同一 note_id 会有多条（靠 linear_index 分辨）。 */
+internal fun fingeringWithAssignments(
+    scoreRevision: Long,
+    assignments: List<FingeringAssignment>,
 ): FingeringResult {
     val solution = FingeringSolution(
         candidate_rank = 1,
@@ -251,7 +344,7 @@ internal fun fingeringWithSingleAssignment(
         max_span = 0,
         barre_count = 0,
         hold_break_count = 0,
-        assignments = listOf(assignment),
+        assignments = assignments,
     )
     return FingeringResult(
         version = CONTRACT_VERSION,
@@ -303,12 +396,14 @@ internal fun fingeringAssignment(
 )
 
 /** 建一个 layout：夹具与断言里反复用到，参数顺序固定。 */
+@Suppress("LongParameterList")
 internal fun buildLayout(
     score: Score,
+    timeline: LinearTimeline = timelineOf(score),
     fingering: FingeringResult = emptyFingering(score.score_revision),
     viewport: Viewport = portraitViewport(),
     mode: LayoutMode = LayoutMode.PAGE,
     rules: LayoutRules = LayoutRules(),
     opts: LayoutOptions = LayoutOptions(),
 ): ScoreLayoutResult =
-    ScoreLayoutEngine(rules).build(score, fingering, viewport, mode, opts) as ScoreLayoutResult
+    ScoreLayoutEngine(rules).build(score, timeline, fingering, viewport, mode, opts) as ScoreLayoutResult

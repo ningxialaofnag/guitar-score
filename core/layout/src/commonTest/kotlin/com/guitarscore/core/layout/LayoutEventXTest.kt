@@ -18,7 +18,13 @@ import kotlin.test.assertTrue
  */
 class LayoutEventXTest {
 
-    /** 模拟五线谱渲染路径：只允许读 SystemLayout.event_x。 */
+    /**
+     * 模拟五线谱渲染路径：只允许读 SystemLayout.event_x。
+     *
+     * 这里用 `linearIndex - span.from` 当下标是**无反复谱面**的写法：线性序号在行内连续时
+     * 它等价于 `eventX`。有反复时 `linear_index_span` 非连续（RFC-2026-003），
+     * 那个下标无意义，必须走 `eventX`；本测试的夹具都是无反复谱面。
+     */
     private fun fiveLineX(layout: LayoutResult, linearIndex: Int): Double {
         val system = systemContaining(layout, linearIndex)
         return system.event_x[linearIndex - system.linear_index_span.from]

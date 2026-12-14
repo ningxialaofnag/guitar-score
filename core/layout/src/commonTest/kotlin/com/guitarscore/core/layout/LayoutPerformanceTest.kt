@@ -18,6 +18,7 @@ import kotlin.test.assertTrue
 class LayoutPerformanceTest {
 
     private val score = simpleScore(200) // 800 事件
+    private val timeline = timelineOf(score)
     private val fingering = emptyFingering(score.score_revision)
     private val viewport = portraitViewport()
 
@@ -30,20 +31,20 @@ class LayoutPerformanceTest {
 
         // 预热：JIT + 类加载不算进实测值（真实产品是长期运行的进程）。
         repeat(WARMUP_ROUNDS) {
-            pageEngine.build(score, fingering, viewport, LayoutMode.PAGE, LayoutOptions())
-            performanceEngine.build(score, fingering, viewport, LayoutMode.PAGE, LayoutOptions())
+            pageEngine.build(score, timeline, fingering, viewport, LayoutMode.PAGE, LayoutOptions())
+            performanceEngine.build(score, timeline, fingering, viewport, LayoutMode.PAGE, LayoutOptions())
         }
 
         val pageSamples = (0 until SAMPLE_ROUNDS).map {
-            pageEngine.build(score, fingering, viewport, LayoutMode.PAGE, LayoutOptions())
+            pageEngine.build(score, timeline, fingering, viewport, LayoutMode.PAGE, LayoutOptions())
                 as ScoreLayoutResult
         }
         val reflowSamples = (0 until SAMPLE_ROUNDS).map {
-            performanceEngine.build(score, fingering, viewport, LayoutMode.PAGE, LayoutOptions())
+            performanceEngine.build(score, timeline, fingering, viewport, LayoutMode.PAGE, LayoutOptions())
                 as ScoreLayoutResult
         }
         val performanceSamples = (0 until SAMPLE_ROUNDS).map {
-            performanceEngine.build(score, fingering, viewport, LayoutMode.PERFORMANCE, LayoutOptions())
+            performanceEngine.build(score, timeline, fingering, viewport, LayoutMode.PERFORMANCE, LayoutOptions())
                 as ScoreLayoutResult
         }
 

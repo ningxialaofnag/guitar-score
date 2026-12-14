@@ -1,10 +1,13 @@
 package com.guitarscore.core.layout
 
+import com.guitarscore.contract.ContractPreconditionException
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringAssignment
 import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.LayoutMode
 import com.guitarscore.contract.LinearIndex
+import com.guitarscore.contract.LinearTimeline
+import com.guitarscore.contract.Measure
 import com.guitarscore.contract.NoteId
 import com.guitarscore.contract.Orientation
 import com.guitarscore.contract.Score
@@ -12,17 +15,42 @@ import com.guitarscore.contract.Tick
 import kotlin.math.sqrt
 
 /*
- * 排版内部模型：线性事件 → 列（同一时刻的和弦/多声部共享一个 x）→ system。
+ * 排版内部模型：谱面事件 → 列（同一时刻的和弦/多声部共享一个 x）→ system。
  *
  * 这一层不产出任何契约类型，只有 [ScoreLayoutEngine] 会把它翻译成
  * SystemLayout / LayoutResult。把它单独放是因为「列」是 event_x 唯一性的物理载体：
  * 一个列只有一个 x，列里所有事件都读它，五线谱与六线谱不可能各算一套。
+ *
+ * ## 排版按记谱顺序，不按演奏顺序（RFC-2026-003）
+ *
+ * 遍历的是 `score.measures`，一次，每个小节恰好印一次。**反复的段落只印一遍**，
+ * 靠反复记号表示——按遍数印会把一首 32 小节反复 5 次的曲子印成 160 小节。
+ *
+ * [LinearTimeline] 因此不参与任何几何计算：它的唯一用途是建立「线性序号 → 谱面位置」
+ * 的映射（[LayoutModel.columnByLinearIndex]），供光标跟随与错误高亮使用。有反复时
+ * 同一个 `note_id` 在时间轴里出现多次（一遍一次），它们全部映射到**同一个列**，
+ * 于是 `eventX(li)` 对多遍返回同一个 x——这正是「只印一遍」的直接推论。
+ *
+ * 列上的绝对时间取 `measure.start_tick + event.onset_tick`（记谱位置），与遍数无关。
  */
 
-/** 一个线性事件 + 它解析出来的指法（可能为空：指法未就绪也必须能出谱）。 */
+/** 契约里的 `contract` 名，出现在异常信息里。 */
+internal const val LAYOUT_CONTRACT_NAME: String = "build"
+
+/** 映射数组里「没有对应项」的哨兵值（线性序号没有谱面列 / 没有行号）。 */
+internal const val UNMAPPED: Int = -1
+
+/**
+ * 一个**谱面事件**：在记谱顺序里恰好出现一次（和弦音、休止符、延音两端都是独立事件）。
+ *
+ * [linear_indices] 是这个谱面位置对应的时间轴线性序号：
+ * - 无反复时恰好一个；
+ * - 有反复时同一 `note_id` 的每一遍各一个（升序），它们共享同一个谱面位置。
+ */
 internal data class LayoutEvent(
-    val linear_index: LinearIndex,
     val source: Event,
+    /** 映射到本谱面事件的线性序号，升序；时间轴没覆盖它时为空列表。 */
+    val linear_indices: List<LinearIndex>,
     val fingering: FingeringAssignment?,
 ) {
     val note_id: NoteId get() = source.note_id
@@ -30,6 +58,14 @@ internal data class LayoutEvent(
     val onset_tick: Tick get() = source.onset_tick
     val duration_tick: Tick get() = source.duration_tick
     val is_rest: Boolean get() = source.is_rest
+
+    /**
+     * 字形关联的线性序号：同一谱面位置的多遍里取**最早的一遍**。
+     *
+     * 渲染层高亮一个音时读的是 [com.guitarscore.contract.LayoutResult.eventX]，
+     * 那个入口对多遍返回同一个 x；字形只能挂一个序号，取最早的一遍最不容易误导。
+     */
+    val primary_linear_index: LinearIndex? get() = linear_indices.firstOrNull()
 
     // 指法优先取 FingeringResult（它是指法的唯一权威），
     // 没有结果时退回 Event 上已选定的字段，保证「指法未就绪也先出谱」。
@@ -43,7 +79,7 @@ internal data class LayoutEvent(
 }
 
 /**
- * 一个横向列：同一小节、同一 onset 的全部事件（和弦音、多声部同时发声）。
+ * 一个横向列：同一个谱面位置同时发声的全部事件（和弦音、多声部同时发声）。
  *
  * **一列只有一个 x**。这是 F-04 在实现里的落点：五线谱与六线谱都从这个列读
  * `event_x`，不存在「按弦品重算」的入口。
@@ -52,8 +88,11 @@ internal class LayoutColumn(
     val events: List<LayoutEvent>,
     /** 这一列是不是它所在小节的第一个列（决定能否在小节线上断行）。 */
     val is_measure_start: Boolean,
+    /** 记谱顺序下的绝对 onset（`measure.start_tick + onset_tick`），间距模型只认它。 */
+    val absolute_onset_tick: Tick,
 ) {
     val measure_index: Int = events.first().measure_index
+    /** 小节内相对 onset（tick）。 */
     val onset_tick: Tick = events.first().onset_tick
 
     /** 本列涉及的延音链集合（去重、保持首次出现顺序，便于复现）。 */
@@ -64,89 +103,225 @@ internal class LayoutColumn(
         }
     }
 
+    /** 本列覆盖的全部线性序号（多遍共享同一列时会有多个）。 */
+    val linear_indices: List<LinearIndex> = events.flatMap { it.linear_indices }
 }
 
 /**
- * 把 Score 里的全部事件摊平成线性事件流，并按 F-02 的稳定顺序编号。
- *
- * ## 契约缺口（必须先说清楚）
- *
- * `LayoutEngine.build(score, fingering, vp, mode, opts)` **没有 `LinearTimeline`
- * 参数**，而 `LayoutResult` 的后置条件全部以「线性事件」为单位（`linear_index_span`
- * 覆盖全部线性事件、`event_x.size == span 长度`）。也就是说：契约要求排版消费
- * A2 展开后的线性序号，但签名里拿不到它。
- *
- * 本实现在缺口下的取法（已如实写进交接单，等 A0 走 RFC 补参数）：
- * 1. 顺序按 `(measure_index, onset_tick, voice_index, note_id)` 升序——这正是
- *    `core/semantic` 的 `PlaybackExpander` 对「同一 tick 内稳定顺序」写死的口径；
- * 2. **不展开反复/跳转**。没有反复的谱面，本顺序与 A2 的线性时间轴逐项一致；
- *    有反复时，第 2 遍之后的事件会拿到不同的 linear_index，排版侧目前无法知道；
- * 3. 指法只按 `note_id` 关联（同一 note_id 在反复里出现多次时取第一条 assignment），
- *    因为 `FingeringAssignment.linear_index` 也无法与本文的编号对齐。
- *
- * 这条缺口不影响 T-0207 的断言（结构、唯一 x、子集、断行），但**影响反复谱面的
- * 光标/高亮对齐**，必须在 A2 的 timeline 接进 build 之前修掉。
+ * 排版的内部输入：[columns] 按记谱顺序排好，[columnByLinearIndex] 是契约要求的
+ * 「线性序号 → 谱面位置」映射。
  */
-internal fun flattenScore(score: Score, fingering: FingeringResult): List<LayoutEvent> {
-    val selectedCandidate = fingering.candidates
-        .firstOrNull { it.candidate_rank == fingering.selected_candidate_rank }
-        ?: fingering.candidates.firstOrNull()
+internal class LayoutModel(
+    val columns: List<LayoutColumn>,
+    /**
+     * `linear_index → columns 下标`。长度 = 时间轴事件数；每个条目都必须被填上
+     * （构建时校验：时间轴的每个事件都能在乐谱里找到谱面位置）。
+     */
+    val columnByLinearIndex: IntArray,
+)
 
-    // 同一 note_id 出现多次时保留第一条（列表顺序稳定 → 结果可复现）。
-    val assignments = LinkedHashMap<NoteId, FingeringAssignment>()
-    selectedCandidate?.assignments?.forEach { assignment ->
-        if (!assignments.containsKey(assignment.note_id)) {
-            assignments[assignment.note_id] = assignment
-        }
-    }
-
-    val events = ArrayList<LayoutEvent>()
-    for (measure in score.measures) {
-        for (voice in measure.voices) {
-            for (event in voice.events) {
-                events.add(
-                    LayoutEvent(
-                        linear_index = 0,
-                        source = event,
-                        fingering = assignments[event.note_id],
-                    ),
-                )
-            }
-        }
-    }
-
-    // 稳定、全序：note_id 全曲唯一，因此不会出现相等元素，排序结果与实现无关。
-    events.sortWith(
-        compareBy(
-            { it.measure_index },
-            { it.onset_tick },
-            { it.source.voice_index },
-            { it.note_id },
-        ),
-    )
-
-    return events.mapIndexed { index, event -> event.copy(linear_index = index) }
+/**
+ * 小节内按 `(onset_tick, voice_index, note_id)` 排序后的事件序列。
+ *
+ * 单声部（绝大多数吉他谱）直接用契约已排好序的列表，不再复制/排序一次；
+ * 多声部才合并，判据与时间轴构建方写死的口径一致。
+ */
+private fun Measure.scheduledEvents(): List<Event> {
+    if (voices.size == 1) return voices[0].events
+    return voices.flatMap { it.events }
+        .sortedWith(compareBy({ it.onset_tick }, { it.voice_index }, { it.note_id }))
 }
 
-/** 把线性的 [events] 折叠成列。列内事件保持线性序号升序。 */
-internal fun buildColumns(events: List<LayoutEvent>): List<LayoutColumn> {
-    val columns = ArrayList<LayoutColumn>()
+/** 建模型过程中临时持有的谱面事件（线性序号要事后才能挂上）。 */
+private class PrintedEvent(
+    val source: Event,
+    val fingering: FingeringAssignment?,
+    /** `measure.start_tick + source.onset_tick`；用外层 Measure 的起点，不自己累加。 */
+    val absolute_onset_tick: Tick,
+) {
+    val linearIndices: MutableList<LinearIndex> = ArrayList(1)
+}
+
+/**
+ * 把 `score` + `timeline` + `fingering` 摊成「记谱顺序的列 + 线性序号映射」。
+ *
+ * 步骤与它们的理由：
+ * 1. 遍历 `score.measures`（一次、按列表顺序），每个小节内按 `(onset_tick,
+ *    voice_index, note_id)` 排序后摊平——与时间轴构建方写死的排序口径一致，
+ *    但**排序只影响列内顺序，不影响列的位置**；
+ * 2. `Event.note_id` 在整份乐谱里必须唯一（契约：「同一次解析内唯一」）；重名会让
+ *    「线性序号 → 谱面位置」有歧义，直接拒绝；
+ * 3. 逐个线性事件按 `note_id` 找到谱面事件、把线性序号挂上去，并核对
+ *    `score_measure_index` 与该事件所在小节一致；对不上说明时间轴与乐谱不是同一份
+ *    内容，拒绝——否则 `eventX(li)` 无处可指；
+ * 4. 按 `(measure_index, 绝对 onset)` 把相邻谱面事件折成列；
+ * 5. 反查 `linear_index → 列`，供 `eventX` 与光标使用。
+ */
+internal fun layoutModel(
+    score: Score,
+    timeline: LinearTimeline,
+    fingering: FingeringResult,
+): LayoutModel {
+    val fingeringByNote = fingeringByNoteId(fingering)
+    val printed = ArrayList<PrintedEvent>(
+        score.measures.sumOf { measure -> measure.voices.sumOf { it.events.size } },
+    )
+    // note_id → 谱面事件。用显式顺序的 [printed] 保住排版顺序，这个表只负责反查。
+    val byNoteId = HashMap<String, PrintedEvent>(printed.size * 2)
+
+    for (measure in score.measures) {
+        for (event in measure.scheduledEvents()) {
+            val printedEvent = PrintedEvent(
+                source = event,
+                fingering = fingeringByNote[event.note_id],
+                absolute_onset_tick = measure.start_tick + event.onset_tick,
+            )
+            // Event.note_id 在同一次解析内唯一；重名会让「线性序号 → 谱面位置」有歧义。
+            if (byNoteId.put(event.note_id, printedEvent) != null) {
+                throw ContractPreconditionException(
+                    LAYOUT_CONTRACT_NAME,
+                    "note_id=${event.note_id} 在乐谱里出现了多次；" +
+                        "Event.note_id 在同一次解析内必须唯一",
+                )
+            }
+            printed.add(printedEvent)
+        }
+    }
+
+    attachLinearIndices(byNoteId, timeline)
+
+    val columns = buildColumns(printed)
+    val columnByLinearIndex = mapLinearIndicesToColumns(columns, timeline.events.size)
+    return LayoutModel(columns = columns, columnByLinearIndex = columnByLinearIndex)
+}
+
+/**
+ * 指法按 `note_id` 关联。
+ *
+ * 契约的 `FingeringAssignment` 带 `linear_index`，反复谱面里同一个 `note_id` 会有
+ * 多条（每遍一条，指法理论上可以不同）。但谱面上这个音只有一个位置，所以只能取一条：
+ * 取**线性序号最小**的那条（最早的一遍），保证确定性——不依赖候选里 assignment 的
+ * 排列顺序。
+ */
+private fun fingeringByNoteId(fingering: FingeringResult): Map<NoteId, FingeringAssignment> {
+    val selected = fingering.candidates
+        .firstOrNull { it.candidate_rank == fingering.selected_candidate_rank }
+        ?: fingering.candidates.firstOrNull()
+        ?: return emptyMap()
+
+    val byNote = HashMap<NoteId, FingeringAssignment>()
+    for (assignment in selected.assignments) {
+        val current = byNote[assignment.note_id]
+        if (current == null || assignment.linear_index < current.linear_index) {
+            byNote[assignment.note_id] = assignment
+        }
+    }
+    return byNote
+}
+
+/**
+ * 把时间轴上的线性序号挂到它们对应的谱面事件上。
+ *
+ * 这里**不做展开、不推断遍数**：一个 `LinearEvent` 就是一个线性序号，挂到
+ * `(score_measure_index, note_id)` 指向的那个谱面事件上。反复时多个线性序号挂到
+ * 同一个谱面事件——这就是「多遍共享一个 x」的来源。
+ */
+private fun attachLinearIndices(
+    byNoteId: Map<String, PrintedEvent>,
+    timeline: LinearTimeline,
+) {
+    timeline.events.forEachIndexed { position, event ->
+        val target = byNoteId[event.note_id]
+            ?: throw ContractPreconditionException(
+                LAYOUT_CONTRACT_NAME,
+                "timeline.events[$position]（linear_index=${event.linear_index}，" +
+                    "measure=${event.score_measure_index}，note_id=${event.note_id}）" +
+                    "在乐谱里找不到对应的谱面事件；时间轴与乐谱不是同一份内容",
+            )
+        // 时间轴说这个音在第 X 小节，谱面说它在第 Y 小节：同一份内容不可能这样。
+        if (target.source.measure_index != event.score_measure_index) {
+            throw ContractPreconditionException(
+                LAYOUT_CONTRACT_NAME,
+                "timeline.events[$position].score_measure_index=${event.score_measure_index} " +
+                    "与谱面 note_id=${event.note_id} 所在小节 " +
+                    "${target.source.measure_index} 不一致；时间轴与乐谱不是同一份内容",
+            )
+        }
+        target.linearIndices.add(event.linear_index)
+    }
+}
+
+/**
+ * 把「同一小节、同一绝对 onset」的相邻谱面事件折成列。
+ *
+ * 列内事件保持记谱顺序（onset → voice → note_id）。`is_measure_start` 标出每个小节的
+ * 第一个列——断行只允许发生在这些边界上（以及小节内部被延音链封住时另行处理）。
+ */
+private fun buildColumns(events: List<PrintedEvent>): List<LayoutColumn> {
+    val columns = ArrayList<LayoutColumn>(events.size)
     var index = 0
     while (index < events.size) {
         val first = events[index]
-        val group = ArrayList<LayoutEvent>()
+        val group = ArrayList<LayoutEvent>(2)
         while (
             index < events.size &&
-            events[index].measure_index == first.measure_index &&
-            events[index].onset_tick == first.onset_tick
+            events[index].source.measure_index == first.source.measure_index &&
+            events[index].absolute_onset_tick == first.absolute_onset_tick
         ) {
-            group.add(events[index])
+            val event = events[index]
+            group.add(
+                LayoutEvent(
+                    source = event.source,
+                    linear_indices = event.linearIndices.sorted(),
+                    fingering = event.fingering,
+                ),
+            )
             index++
         }
-        val isMeasureStart = columns.isEmpty() || columns.last().measure_index != first.measure_index
-        columns.add(LayoutColumn(events = group, is_measure_start = isMeasureStart))
+        columns.add(
+            LayoutColumn(
+                events = group,
+                is_measure_start = columns.isEmpty() ||
+                    columns.last().measure_index != first.source.measure_index,
+                absolute_onset_tick = first.absolute_onset_tick,
+            ),
+        )
     }
     return columns
+}
+
+/**
+ * 反查 `linear_index → columns 下标`。
+ *
+ * 每个线性序号必须恰好落在一个列上：漏了说明有谱面事件没被时间轴覆盖到（不会发生，
+ * [attachLinearIndices] 已经拒绝反方向的不一致），重了说明两个谱面事件抢同一个线性
+ * 序号（数据坏了）。两种情况都不能静默放过——`eventX(li)` 会指向错的音。
+ */
+internal fun mapLinearIndicesToColumns(columns: List<LayoutColumn>, eventCount: Int): IntArray {
+    val map = IntArray(eventCount) { UNMAPPED }
+    columns.forEachIndexed { columnIndex, column ->
+        for (event in column.events) {
+            for (linearIndex in event.linear_indices) {
+                if (linearIndex !in 0 until eventCount) {
+                    throw ContractPreconditionException(
+                        LAYOUT_CONTRACT_NAME,
+                        "线性序号 $linearIndex 越界：event_count=$eventCount",
+                    )
+                }
+                if (map[linearIndex] != UNMAPPED) {
+                    throw ContractPreconditionException(
+                        LAYOUT_CONTRACT_NAME,
+                        "线性序号 $linearIndex 同时落在列 ${map[linearIndex]} 与列 $columnIndex；" +
+                            "时间轴与乐谱不是一一对应",
+                    )
+                }
+                map[linearIndex] = columnIndex
+            }
+        }
+    }
+    val missing = map.indexOfFirst { it == UNMAPPED }
+    check(missing < 0) { "线性序号 $missing 没有落到任何列上（内部映射不一致）" }
+    return map
 }
 
 /**
@@ -154,6 +329,9 @@ internal fun buildColumns(events: List<LayoutEvent>): List<LayoutColumn> {
  *
  * 用「到下一个列的 tick 差」而不是「本音符时值」：长音后面紧跟短音时，排版距离由
  * 两次起音之间的时间决定，不是由长音的时值决定（否则一个全音符会把后面全推走）。
+ *
+ * 时间差取记谱位置上的绝对 onset 之差（`measure.start_tick + onset_tick`）。
+ * 它与遍数无关：反复不会让同一个列得到两个 x。
  *
  * sqrt 是制谱惯例的折中（严格按时间比例会让 16 分音符挤成一条线，按对数会让长音
  * 太短）。系数、上下限都在 [LayoutRules] 里。
@@ -170,26 +348,20 @@ internal class SpacingModel(
      *
      * 注意单位：规则里的间距以 space 写，这里一次乘成像素；断行与两端对齐都只认像素。
      */
-    fun gaps(columns: List<LayoutColumn>, measureStarts: Map<Int, Tick>): DoubleArray {
+    fun gaps(columns: List<LayoutColumn>): DoubleArray {
         val minimumPx = rules.minimum_note_spacing_spaces * rules.space_px
         val gaps = DoubleArray(columns.size) { minimumPx }
         for (index in 0 until columns.size - 1) {
-            gaps[index] = gapBetween(columns[index], columns[index + 1], measureStarts)
+            gaps[index] = gapBetween(columns[index], columns[index + 1])
         }
         return gaps
     }
 
-    private fun gapBetween(
-        current: LayoutColumn,
-        next: LayoutColumn,
-        measureStarts: Map<Int, Tick>,
-    ): Double {
-        val currentAbsolute = absoluteOnset(current, measureStarts)
-        val nextAbsolute = absoluteOnset(next, measureStarts)
-        var delta = nextAbsolute - currentAbsolute
+    private fun gapBetween(current: LayoutColumn, next: LayoutColumn): Double {
+        var delta = next.absolute_onset_tick - current.absolute_onset_tick
 
         if (delta <= 0L) {
-            // 数据里的 start_tick 不单调（坏数据）时不能让间距塌成 0；退回本列时值。
+            // 数据里的记谱时间不单调（坏数据）时不能让间距塌成 0；退回本列时值。
             delta = current.events.maxOf { it.duration_tick }.coerceAtLeast(1L)
         }
 
@@ -199,9 +371,6 @@ internal class SpacingModel(
             .coerceAtMost(rules.maximum_note_spacing_spaces)
         return spacingSpaces * rules.space_px
     }
-
-    private fun absoluteOnset(column: LayoutColumn, measureStarts: Map<Int, Tick>): Tick =
-        (measureStarts[column.measure_index] ?: 0L) + column.onset_tick
 
     private companion object {
         /** 弹性项再往上加就没意义了（16 个四分音符 = 4 个全音符），封顶防止坏数据拉开谱面。 */
@@ -219,28 +388,28 @@ internal class SpacingModel(
  *
  * 连音线（`slur_ids`）**不**在此列：连音线在制谱惯例里允许跨行（行尾/行首画半弧），
  * 而延音线跨行会让「时值合并」读不出来。这条区别来自 F-03。
+ *
+ * 列是**记谱顺序**的（RFC-2026-003），所以同一条延音链的列在列表里单调递增，
+ * 取首末两列即可；不需要像「按遍数展开」那样按遍切链——那种切法是旧框架的产物，
+ * 已经随 RFC-2026-003 一起删掉。
  */
 internal fun blockedBoundaries(columns: List<LayoutColumn>): BooleanArray {
     val blocked = BooleanArray(columns.size + 2)
     if (columns.isEmpty()) return blocked
 
-    val minColumn = LinkedHashMap<String, Int>()
-    val maxColumn = LinkedHashMap<String, Int>()
+    val firstColumn = LinkedHashMap<String, Int>()
+    val lastColumn = HashMap<String, Int>()
     for (index in columns.indices) {
         for (group in columns[index].tie_groups) {
-            if (!minColumn.containsKey(group)) minColumn[group] = index
-            maxColumn[group] = index
+            firstColumn.getOrPut(group) { index }
+            lastColumn[group] = index
         }
     }
 
-    // 差分数组：一条延音链把 (min, max] 之间的所有边界都标成禁断。
+    // 差分数组：一条链把 (first, last] 之间的所有边界都标成禁断。
     val diff = IntArray(columns.size + 2)
-    for ((group, min) in minColumn) {
-        val max = maxColumn.getValue(group)
-        if (max > min) {
-            diff[min + 1] += 1
-            diff[max + 1] -= 1
-        }
+    for ((group, first) in firstColumn) {
+        markChain(diff, first, lastColumn.getValue(group))
     }
 
     var running = 0
@@ -249,6 +418,12 @@ internal fun blockedBoundaries(columns: List<LayoutColumn>): BooleanArray {
         blocked[boundary] = running > 0
     }
     return blocked
+}
+
+private fun markChain(diff: IntArray, first: Int, last: Int) {
+    if (last <= first) return
+    diff[first + 1] += 1
+    diff[last + 1] -= 1
 }
 
 /** 一个 system 覆盖的列区间 `[first_column, end_column)` 与小节区间（闭区间）。 */
@@ -274,7 +449,11 @@ internal class SystemSlice(
  *    若范围内没有任何可用小节线，就向后扩到第一条可用小节线——**溢出优先于拆延音**；
  * 4. 最后一个 system 允许不满（由两端对齐那一步决定是否拉满，见 [positionColumns]）。
  *
- * `blocked` 由 [blockedBoundaries] 给出。取消检查每 [CANCEL_CHECK_INTERVAL] 个 system 一次。
+ * 没有「反复回跳强制换行」这条规则：排版按记谱顺序，行内小节号只会单调前进，
+ * 不存在旧框架里「一行跨越两遍、小节号先增后减」的情况（RFC-2026-003）。
+ *
+ * `blocked` 由 [blockedBoundaries] 给出。
+ * 取消检查每 [CANCEL_CHECK_INTERVAL] 个 system 一次。
  */
 internal fun breakSystems(
     columns: List<LayoutColumn>,
@@ -302,11 +481,7 @@ internal fun breakSystems(
             fitEnd++
         }
 
-        val end = if (fitEnd >= columns.size) {
-            columns.size
-        } else {
-            chooseBreakEnd(columns, blocked, start, fitEnd)
-        }
+        val end = if (fitEnd >= columns.size) columns.size else chooseBreakEnd(columns, blocked, start, fitEnd)
 
         // 安全网：断点必须前进，否则死循环。
         val safeEnd = if (end > start) end else start + 1

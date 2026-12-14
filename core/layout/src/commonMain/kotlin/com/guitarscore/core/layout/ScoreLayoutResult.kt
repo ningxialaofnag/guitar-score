@@ -21,6 +21,18 @@ import kotlin.concurrent.Volatile
  * 实现用 copy-on-write 的不可变集合 + `@Volatile` 字段，避免出现「读到半个集合」。
  * 这不是强一致的多写者模型（两个线程同时 invalidate 不同原因可能丢一个），
  * 契约也只要求「UI 线程标失效 → 后台重建」这一条单写者路径，故不引入锁。
+ *
+ * # 线性序号 → 坐标的映射（RFC-2026-003）
+ *
+ * 排版按记谱顺序、反复段落只印一遍，所以同一个谱面位置可能对应多个线性序号
+ * （同一 `note_id` 的每一遍一个），而一行的 `event_x` 只按**印出来的事件**逐项排列。
+ * 因此 `event_x` 不能用 `linearIndex - span.from` 当下标：
+ * - 无反复时线性序号在行内连续，两者恰好一致；
+ * - 有反复时 `linear_index_span` 是非连续区间（契约允许），中间那些序号印在别的行。
+ *
+ * 实现保留两份映射表（长度 = `event_count`），[eventX] 直接查表：
+ * `linear_index → (system 下标, 该事件在本行 event_x 里的下标)`。
+ * 这是契约要求的「线性序号 → 谱面位置」映射的可执行形式。
  */
 internal class ScoreLayoutResult(
     override val version: String,
@@ -32,6 +44,12 @@ internal class ScoreLayoutResult(
     override val built_from: BuiltFrom,
     private val systems: List<SystemLayout>,
     override val event_count: Int,
+    /** `linear_index → systems 下标`；每项都必须被填上（构建时保证）。 */
+    private val systemByLinearIndex: IntArray,
+    /** `linear_index → 该谱面事件在本行 event_x 里的下标`。 */
+    private val offsetByLinearIndex: IntArray,
+    /** `linear_index → 全局列下标`（诊断用，见 [columnIndexOf]）。 */
+    private val columnByLinearIndex: IntArray,
     /**
      * 本次 `build` 实测耗时（纳秒），仅用于诊断与性能断言，**不是契约字段**。
      * 预算判定用的是同一份测量值（超 [com.guitarscore.contract.LayoutOptions.time_budget_ms]
@@ -99,20 +117,43 @@ internal class ScoreLayoutResult(
                 "linear index $linearIndex out of bounds: 0 until $event_count",
             )
         }
-        // system 的 linear_index_span 连续、升序、无洞（构建时保证），二分即可。
-        var low = 0
-        var high = systems.size - 1
-        while (low <= high) {
-            val mid = (low + high) / 2
-            val span = systems[mid].linear_index_span
-            when {
-                linearIndex < span.from -> high = mid - 1
-                linearIndex > span.to -> low = mid + 1
-                else -> return systems[mid].event_x[linearIndex - span.from]
-            }
+        val systemIndex = systemByLinearIndex[linearIndex]
+        val offset = offsetByLinearIndex[linearIndex]
+        check(systemIndex >= 0 && offset >= 0) {
+            "linear index $linearIndex 没有映射到任何谱面位置（build 应当已拒绝这种输入）"
         }
-        // 理论上不可达：span 覆盖 0 until event_count 已由构建保证。
-        throw IllegalStateException("linear index $linearIndex is not covered by any system")
+        return systems[systemIndex].event_x[offset]
+    }
+
+    /**
+     * **诊断用**：该线性序号落在哪个 system。
+     *
+     * 有反复时 `linear_index_span` 非连续，不能用「序号在 span 里」反推行号；
+     * 契约没给这个入口（`eventX` 只给 x），测试与调试需要它，所以留在实现里。
+     * 越界抛 [IndexOutOfBoundsException]。
+     */
+    internal fun systemIndexOf(linearIndex: LinearIndex): Int {
+        if (linearIndex < 0 || linearIndex >= event_count) {
+            throw IndexOutOfBoundsException(
+                "linear index $linearIndex out of bounds: 0 until $event_count",
+            )
+        }
+        return systemByLinearIndex[linearIndex]
+    }
+
+    /**
+     * **诊断用**：该线性序号落在哪个**列**（全局列下标，按记谱顺序编号）。
+     *
+     * 「同一 `note_id` 的多遍共享一个谱面位置」在这里表现为「多个线性序号映射到同一列」。
+     * 越界抛 [IndexOutOfBoundsException]。
+     */
+    internal fun columnIndexOf(linearIndex: LinearIndex): Int {
+        if (linearIndex < 0 || linearIndex >= event_count) {
+            throw IndexOutOfBoundsException(
+                "linear index $linearIndex out of bounds: 0 until $event_count",
+            )
+        }
+        return columnByLinearIndex[linearIndex]
     }
 
     override fun invalidate(reason: InvalidateReason) {
@@ -130,7 +171,6 @@ internal class ScoreLayoutResult(
         }
     }
 
-    /** 诊断用：所有 system 的 `event_x` 总长度。测试用它核对覆盖完整性。 */
+    /** 诊断用：所有 system 的 `event_x` 总长度（= 印出来的事件数）。 */
     internal fun totalEventXSize(): Int = systems.sumOf { it.event_x.size }
-
 }

@@ -175,7 +175,8 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         vertical: VerticalMapper,
     ) {
         val space = rules.space_px
-        val eventLinearIndex = event.linear_index
+        // 反复时同一谱面事件对应多个线性序号；字形只能挂一个，取最早的一遍。
+        val eventLinearIndex = event.primary_linear_index
 
         if (event.is_rest) {
             val width = rules.notehead_width_spaces * space
