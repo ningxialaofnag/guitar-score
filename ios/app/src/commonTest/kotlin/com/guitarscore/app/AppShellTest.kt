@@ -49,6 +49,11 @@ class ScoreDocumentBuilderTest {
             // 第一页至少画了东西：谱行里必须有字形（不是空白页）
             val firstSystem = document.layout.pages.first().systems.first()
             assertTrue(firstSystem.glyphs.isNotEmpty(), "${entry.id} 第一行没有字形")
+            // T-0508：校准器冷启动需要「秒/tick」提示；谱面有合法速度时必须给出正值。
+            assertTrue(
+                document.secondsPerTickHint > 0.0 && document.secondsPerTickHint < 0.01,
+                "${entry.id} 秒/tick 提示异常：${document.secondsPerTickHint}",
+            )
         }
     }
 
@@ -82,6 +87,13 @@ class LaunchArgumentsTest {
         assertTrue(LaunchArguments.parseAudioCheck(listOf("--audio-check-start")))
         assertTrue(LaunchArguments.parseAudioCheckStart(listOf("--audio-check", "--audio-check-start")))
         assertTrue(!LaunchArguments.parseAudioCheckStart(emptyList()))
+    }
+
+    @Test
+    fun parses_practice_flag() {
+        assertTrue(LaunchArguments.parsePractice(listOf("--open", "sor-op60-no1-c-major", "--practice")))
+        assertTrue(!LaunchArguments.parsePractice(listOf("--open", "sor-op60-no1-c-major")))
+        assertTrue(!LaunchArguments.parsePractice(emptyList()))
     }
 
     @Test

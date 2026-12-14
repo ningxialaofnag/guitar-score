@@ -91,6 +91,8 @@ class AudioCaptureSession(
 ) {
     private var pipeline: AudioPipeline? = null
     private var chunkListener: ((PcmChunk) -> Unit)? = null
+    private var onsetListener: ((OnsetEvent) -> Unit)? = null
+    private var pitchListener: ((PitchResult) -> Unit)? = null
     private var analyzer: GuitarAudioAnalyzer? = null
     private var pitchTracker: PitchTracker? = null
 
@@ -111,9 +113,24 @@ class AudioCaptureSession(
 
     fun snapshot(): CaptureSnapshot = snapshot
 
-    /** T-0502 起音检测从这条回调取固定帧长的 PCM；现在只用于自检页计数。 */
+    /**
+     * T-0502 起音检测从这条回调取固定帧长的 PCM。
+     *
+     * T-0508 起在**该块内的起音/音高分析完成之后**调用：实时练习用它在每块结束时推进
+     * 会话时钟（补投等不到音高的起音），所以要看到本块产生的全部起音/音高。
+     */
     fun setChunkListener(listener: ((PcmChunk) -> Unit)?) {
         chunkListener = listener
+    }
+
+    /** T-0508：每检出一条起音回调一次（采集线程，先于 tracker.onOnset 之后的音高结果）。 */
+    fun setOnsetListener(listener: ((OnsetEvent) -> Unit)?) {
+        onsetListener = listener
+    }
+
+    /** T-0508：每完成一次音高分析回调一次（采集线程）。 */
+    fun setPitchListener(listener: ((PitchResult) -> Unit)?) {
+        pitchListener = listener
     }
 
     fun start() {
@@ -205,12 +222,12 @@ class AudioCaptureSession(
         val tracker = pitchTracker
         val ctx = StreamCtx("capture", 0.0, block.sampleRateHz, config.frameSizeSamples)
         for (chunk in output.chunks) {
-            chunkListener?.invoke(chunk)
             // 先入音高取窗的缓冲，再处理起音：本块分析的是**之前**已凑满的窗。
             if (tracker != null) {
                 for (result in tracker.feed(chunk)) {
                     pitchCount++
                     lastPitch = result
+                    pitchListener?.invoke(result)
                 }
             }
             val onsetMark = TimeSource.Monotonic.markNow()
@@ -220,7 +237,10 @@ class AudioCaptureSession(
                 onsetCount++
                 lastOnset = event
                 tracker?.onOnset(event)
+                onsetListener?.invoke(event)
             }
+            // T-0508：块回调放在起音/音高之后，实时练习先收到本块的观测，再推进音频时钟。
+            chunkListener?.invoke(chunk)
         }
 
         snapshot = CaptureSnapshot(

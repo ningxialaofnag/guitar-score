@@ -60,6 +60,14 @@ import com.guitarscore.app.audio.AudioCaptureSession
 import com.guitarscore.app.audio.CaptureSnapshot
 import com.guitarscore.app.audio.CaptureStatus
 import com.guitarscore.app.audio.createPlatformAudioCapture
+import com.guitarscore.app.practice.PracticeController
+import com.guitarscore.app.practice.PracticeUiState
+import com.guitarscore.core.audio.MeasureDigest
+import com.guitarscore.core.audio.PracticeMark
+import com.guitarscore.core.audio.PracticeDigest
+import com.guitarscore.core.audio.PracticeLiveSnapshot
+import com.guitarscore.contract.Judgement
+import com.guitarscore.contract.Strictness
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackLoop
 import com.guitarscore.app.playback.PlaybackPlayer
@@ -126,6 +134,9 @@ object LaunchArguments {
     /** 调试/自检：打开自检页后立即请求麦克风（无头模拟器需要先授予麦克风权限）。 */
     const val AUDIO_CHECK_START_FLAG = "--audio-check-start"
 
+    /** 调试/验收：打开曲子后直接进入实时校准模式（T-0508）。 */
+    const val PRACTICE_FLAG = "--practice"
+
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
@@ -160,6 +171,9 @@ object LaunchArguments {
     /** 调试用：`--audio-check-start` 进自检页并自动开始采集。 */
     fun parseAudioCheckStart(args: List<String>): Boolean = AUDIO_CHECK_START_FLAG in args
 
+    /** 调试/验收用：`--practice` 打开曲子后直接进入实时校准模式。 */
+    fun parsePractice(args: List<String>): Boolean = PRACTICE_FLAG in args
+
     /** 调试用：`--zoom <倍率>`；非法或越界（0.5..4）返回 null。 */
     fun parseZoom(args: List<String>): Float? {
         val index = args.indexOf(ZOOM_FLAG)
@@ -189,6 +203,7 @@ fun GuitarScoreApp(
     initialEditDemo: Boolean = false,
     initialAudioCheck: Boolean = false,
     initialAudioCheckStart: Boolean = false,
+    initialPractice: Boolean = false,
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val scope = rememberCoroutineScope()
@@ -262,6 +277,7 @@ fun GuitarScoreApp(
             initialZoom = initialZoom,
             initialEdit = initialEdit,
             initialEditDemo = initialEditDemo,
+            initialPractice = initialPractice,
             onBack = { selectedId = null },
         )
     }
@@ -605,6 +621,324 @@ private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
     }
 }
 
+/**
+ * T-0508：实时校准侧栏。进行中显示当前小节与逐音计数；结束后显示练习报告
+ * （正确率、逐小节色块、规则式建议）。只读 [PracticeUiState]，不碰采集/校准内部。
+ */
+@Composable
+private fun PracticeSidePanel(
+    state: PracticeUiState?,
+    onStrictness: (Strictness) -> Unit,
+    onStart: () -> Unit,
+    onFinish: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val status = state?.status ?: CaptureStatus.IDLE
+    val running = status == CaptureStatus.RUNNING || status == CaptureStatus.STARTING
+    val live = state?.live
+    val report = state?.report
+    val digest = state?.digest
+    val statusText = when (status) {
+        CaptureStatus.IDLE -> if (report != null) "已完成" else "未开始"
+        CaptureStatus.STARTING -> "等待麦克风…"
+        CaptureStatus.RUNNING -> "听音中"
+        CaptureStatus.ERROR -> "采集出错"
+    }
+    val statusColor = when (status) {
+        CaptureStatus.RUNNING -> Color(0xFF2E7D32)
+        CaptureStatus.ERROR -> Color(0xFFB3261E)
+        else -> MUTED
+    }
+
+    Column(
+        modifier = Modifier
+            .width(340.dp)
+            .fillMaxHeight()
+            .background(CARD)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "听音校准",
+                style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = INK),
+            )
+            Spacer(Modifier.weight(1f))
+            BasicText(
+                text = "收起",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onClose)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                style = TextStyle(fontSize = 13.sp, color = ACCENT),
+            )
+        }
+        BasicText(
+            text = "边弹边听：光标跟随演奏推进；错音只标记不打断；置信度 <0.6 不计入正确率。",
+            style = TextStyle(fontSize = 11.sp, color = MUTED),
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = statusText,
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = statusColor),
+            )
+            state?.estimatedLatencyMillis?.let { ms ->
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = "结构延迟约 ${fmt1(ms)} ms",
+                    style = TextStyle(fontSize = 11.sp, color = MUTED),
+                )
+            }
+        }
+        val message = state?.message
+        if (message != null) {
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = message,
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    color = if (status == CaptureStatus.ERROR) Color(0xFFB3261E) else ACCENT,
+                ),
+            )
+        }
+
+        Spacer(Modifier.height(10.dp))
+        BasicText(text = "判定严格度（下次开始生效）", style = TextStyle(fontSize = 12.sp, color = MUTED))
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val current = state?.strictness ?: Strictness.STANDARD
+            ToolButton(
+                label = "严格",
+                enabled = !running,
+                active = current == Strictness.STRICT,
+                onClick = { onStrictness(Strictness.STRICT) },
+            )
+            Spacer(Modifier.width(6.dp))
+            ToolButton(
+                label = "标准",
+                enabled = !running,
+                active = current == Strictness.STANDARD,
+                onClick = { onStrictness(Strictness.STANDARD) },
+            )
+            Spacer(Modifier.width(6.dp))
+            ToolButton(
+                label = "宽松",
+                enabled = !running,
+                active = current == Strictness.LENIENT,
+                onClick = { onStrictness(Strictness.LENIENT) },
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+        if (report != null && digest != null) {
+            PracticeReportView(report, digest)
+        } else if (live != null && live.active) {
+            PracticeLiveView(live)
+        } else {
+            BasicText(
+                text = "点「开始听音」后对着麦克风弹奏。演奏按谱面顺序推进；等不到音高的起音会按" +
+                    "「无法判定」处理并排除在正确率之外。",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+        }
+
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (running) {
+                PanelButton(label = "结束并查看报告", enabled = true, onClick = onFinish)
+            } else {
+                val canStart = state?.canStart ?: false
+                PanelButton(
+                    label = if (report != null) "再练一次" else if (status == CaptureStatus.ERROR) "重试" else "开始听音",
+                    enabled = canStart,
+                    onClick = onStart,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        BasicText(
+            text = "采集：${state?.platformName?.ifEmpty { "—" } ?: "—"} · 端到端延迟为起音到判定，" +
+                "不含屏幕刷新与真机声学延迟（T-0007 未测）。",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+        )
+    }
+}
+
+@Composable
+private fun PracticeLiveView(live: PracticeLiveSnapshot) {
+    BasicText(
+        text = "当前第 ${(live.cursorMeasureIndex ?: 0) + 1} 小节",
+        style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK),
+    )
+    Spacer(Modifier.height(6.dp))
+    Row {
+        BasicText(text = "已判定 ${live.judged} 音", style = TextStyle(fontSize = 12.sp, color = MUTED))
+        Spacer(Modifier.weight(1f))
+        BasicText(
+            text = "正确 ${live.correct} · 错 ${live.wrong} · 漏 ${live.missed}",
+            style = TextStyle(fontSize = 12.sp, color = INK),
+        )
+    }
+    Spacer(Modifier.height(2.dp))
+    Row {
+        BasicText(
+            text = "无法判定 ${live.undetermined} · 等待音高 ${live.pending}",
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
+        )
+        Spacer(Modifier.weight(1f))
+        BasicText(
+            text = "起音 ${live.onsets} / 音高 ${live.pitches}",
+            style = TextStyle(fontSize = 11.sp, color = MUTED),
+        )
+    }
+    live.lastNote?.let { mark ->
+        Spacer(Modifier.height(6.dp))
+        BasicText(
+            text = "最近：第 ${mark.linearIndex + 1} 音 → ${judgementLabel(mark.judgement)}",
+            style = TextStyle(fontSize = 13.sp, color = judgementColor(mark.judgement)),
+        )
+    }
+    if (live.degraded) {
+        Spacer(Modifier.height(6.dp))
+        BasicText(
+            text = "这一段检测到轮指/快速分解：已降级为只判起音，音高不参与评分。",
+            style = TextStyle(fontSize = 12.sp, color = Color(0xFFE08A1E)),
+        )
+    }
+}
+
+@Composable
+private fun PracticeReportView(
+    report: com.guitarscore.contract.PracticeReport,
+    digest: PracticeDigest,
+) {
+    val summary = report.summary
+    val accuracy = summary.accuracy
+    BasicText(text = "本次报告", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK))
+    Spacer(Modifier.height(6.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BasicText(
+            text = accuracy?.let { "${(it * 100).roundToInt()}%" } ?: "—",
+            style = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK),
+        )
+        Spacer(Modifier.width(10.dp))
+        Column {
+            BasicText(
+                text = "正确率 = 正确 / (已判定 − 无法判定)",
+                style = TextStyle(fontSize = 11.sp, color = MUTED),
+            )
+            BasicText(
+                text = "计分 ${summary.accuracy_denominator} 音 · 正确 ${summary.correct_notes} · " +
+                    "错 ${summary.wrong_notes} · 漏 ${summary.missed_notes}",
+                style = TextStyle(fontSize = 12.sp, color = INK),
+            )
+        }
+    }
+    Spacer(Modifier.height(4.dp))
+    BasicText(
+        text = "多音 ${summary.extra_notes} · 无法判定 ${summary.undetermined_notes} · 谱面共 ${summary.total_notes} 音",
+        style = TextStyle(fontSize = 12.sp, color = MUTED),
+    )
+    if (report.degradation.reason != null) {
+        Spacer(Modifier.height(4.dp))
+        BasicText(
+            text = "部分段落只判起音（${report.degradation.reason}），音高未参与评分。",
+            style = TextStyle(fontSize = 12.sp, color = Color(0xFFE08A1E)),
+        )
+    }
+    Spacer(Modifier.height(10.dp))
+    BasicText(text = "逐小节", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = INK))
+    Spacer(Modifier.height(4.dp))
+    for (measure in digest.measures) {
+        PracticeMeasureRow(measure)
+    }
+    if (digest.tips.isNotEmpty()) {
+        Spacer(Modifier.height(10.dp))
+        BasicText(text = "建议", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = INK))
+        Spacer(Modifier.height(4.dp))
+        for (tip in digest.tips) {
+            BasicText(
+                text = "· $tip",
+                style = TextStyle(fontSize = 12.sp, color = INK),
+                modifier = Modifier.padding(vertical = 2.dp),
+            )
+        }
+    }
+    if (digest.ignored_errors > 0 || digest.corrected_notes > 0) {
+        Spacer(Modifier.height(4.dp))
+        BasicText(
+            text = "已忽略 ${digest.ignored_errors} 个误报 · 手工纠正 ${digest.corrected_notes} 个判定",
+            style = TextStyle(fontSize = 11.sp, color = MUTED),
+        )
+    }
+}
+
+@Composable
+private fun PracticeMeasureRow(measure: MeasureDigest) {
+    val color = when {
+        measure.problemNotes > 0 -> Color(0xFFB3261E)
+        measure.undetermined > 0 -> ACCENT
+        else -> Color(0xFF2E7D32)
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(10.dp)
+                .height(10.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(color),
+        )
+        Spacer(Modifier.width(8.dp))
+        BasicText(
+            text = "第 ${measure.measure_index + 1} 小节",
+            style = TextStyle(fontSize = 12.sp, color = INK),
+        )
+        Spacer(Modifier.weight(1f))
+        BasicText(
+            text = "${measure.total} 音 · 正确率 " +
+                (measure.accuracy?.let { "${(it * 100).roundToInt()}%" } ?: "—"),
+            style = TextStyle(fontSize = 11.sp, color = MUTED),
+        )
+    }
+}
+
+@Composable
+private fun PanelButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    BasicText(
+        text = label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (enabled) ACCENT else DISABLED_BG)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        style = TextStyle(
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (enabled) Color.White else DISABLED_FG,
+        ),
+    )
+}
+
+private fun judgementLabel(judgement: Judgement): String = when (judgement) {
+    Judgement.CORRECT -> "正确"
+    Judgement.WRONG -> "错音"
+    Judgement.MISSED -> "漏音"
+    Judgement.EXTRA -> "多音"
+    Judgement.UNDETERMINED -> "无法判定"
+}
+
+private fun judgementColor(judgement: Judgement): Color = when (judgement) {
+    Judgement.CORRECT -> Color(0xFF2E7D32)
+    Judgement.WRONG -> Color(0xFFB3261E)
+    Judgement.MISSED -> Color(0xFFE08A1E)
+    Judgement.EXTRA -> Color(0xFFE08A1E)
+    Judgement.UNDETERMINED -> MUTED
+}
+
 @Composable
 private fun AudioStat(label: String, value: String) {
     Row(
@@ -651,6 +985,7 @@ private fun ReaderScreen(
     initialZoom: Float,
     initialEdit: Boolean,
     initialEditDemo: Boolean,
+    initialPractice: Boolean = false,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -692,6 +1027,12 @@ private fun ReaderScreen(
     var editMessageIsError by remember(entry.id) { mutableStateOf(false) }
     var editBusy by remember(entry.id) { mutableStateOf(false) }
 
+    // 实时校准（T-0508）：采集 → 起音/音高 → PracticeSession → 校准器；界面只拿只读快照。
+    var practiceMode by remember(entry.id) { mutableStateOf(initialPractice) }
+    var practiceController by remember(entry.id) { mutableStateOf<PracticeController?>(null) }
+    var practiceState by remember(entry.id) { mutableStateOf<PracticeUiState?>(null) }
+    var practiceStrictness by remember(entry.id) { mutableStateOf(Strictness.STANDARD) }
+
     // 换曲子时重新装载。读盘、求解都是 CPU/IO 活，必须离开主线程（A4：不在主线程调 solve）。
     LaunchedEffect(entry.id) {
         loading = true
@@ -720,6 +1061,11 @@ private fun ReaderScreen(
         editMessage = null
         editMessageIsError = false
         editBusy = false
+        practiceController?.release()
+        practiceController = null
+        practiceState = null
+        practiceMode = initialPractice
+        practiceStrictness = Strictness.STANDARD
         val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
         if (bytes == null) {
             error = "找不到曲谱资源：${entry.id}"
@@ -819,6 +1165,55 @@ private fun ReaderScreen(
         onDispose { current?.release() }
     }
 
+    // 实时校准（T-0508）：进入模式且曲子装载完成后创建控制器；离开/换曲时释放采集。
+    // 控制器持有时间轴，界面只通过 practiceState 读快照（F-04 的边界不变）。
+    LaunchedEffect(practiceMode, document, editHost) {
+        if (practiceMode && practiceController == null) {
+            val host = editHost
+            val doc = document
+            if (host != null && doc != null) {
+                val created = PracticeController(
+                    platform = createPlatformAudioCapture(),
+                    timeline = host.practiceTimeline(),
+                    secondsPerTickHint = doc.secondsPerTickHint,
+                    initialStrictness = practiceStrictness,
+                )
+                practiceController = created
+                practiceState = created.snapshot()
+            }
+        }
+    }
+
+    DisposableEffect(practiceController) {
+        val current = practiceController
+        onDispose { current?.release() }
+    }
+
+    // 面板状态轮询（60 ms）：实时计数可以慢一点；谱面光标在绘制时按帧直接读控制器。
+    LaunchedEffect(practiceMode, practiceController) {
+        val current = practiceController ?: return@LaunchedEffect
+        while (practiceMode) {
+            practiceState = current.snapshot()
+            delay(60)
+        }
+    }
+
+    // 练习帧循环：每帧刷新一次重绘计数，并在光标换页时自动翻页。
+    LaunchedEffect(practiceMode, practiceController, document) {
+        val current = practiceController ?: return@LaunchedEffect
+        val doc = document ?: return@LaunchedEffect
+        while (practiceMode) {
+            withFrameNanos { }
+            val live = current.live()
+            if (live.active && !live.finished) frameTick.value += 1
+            val index = live.cursorLinearIndex
+            if (index != null) {
+                val page = doc.cursorPageOf(index)
+                if (page != null && page != pageIndex) pageIndex = page
+            }
+        }
+    }
+
     // --autoplay：音频就绪后自动起播一次（无头模拟器验收播放/光标用，不是用户入口）。
     var autoStarted by remember { mutableStateOf(false) }
     LaunchedEffect(player, autoplay) {
@@ -862,11 +1257,40 @@ private fun ReaderScreen(
     // ── 指法编辑模式的装配（T-0305 集成） ─────────────────────────────────────
     // 下面所有会碰 FingeringEditSession / 重排布局的调用都放进 Dispatchers.Default；
     // Compose 里只写状态。editBusy 用来串行化一次编辑（避免两次点击同时改会话）。
+    fun exitPractice() {
+        if (!practiceMode && practiceController == null) return
+        practiceMode = false
+        practiceController?.release()
+        practiceController = null
+        practiceState = null
+    }
+
+    fun togglePractice() {
+        if (practiceMode) {
+            exitPractice()
+            return
+        }
+        // 进实时校准前收起编辑/批注并暂停整页播放：三套谱面交互与时钟不能同时跑。
+        exitPractice()
+        editMode = false
+        annotationMode = false
+        pointerActive = false
+        player?.let { p ->
+            if (p.isPlaying) {
+                p.pause()
+                playing = false
+            }
+        }
+        practiceStrictness = Strictness.STANDARD
+        practiceMode = true
+    }
+
     fun toggleEditMode() {
         val next = !editMode
         editMode = next
         if (!next) return
         // 编辑和手写批注互斥：笔在谱面上画会挡住/误触编辑行，进编辑就收起批注。
+        exitPractice()
         annotationMode = false
         pointerActive = false
         editMessage = null
@@ -990,6 +1414,7 @@ private fun ReaderScreen(
             onBack = onBack,
             onPerformance = {
                 // 进演奏模式前先停掉整页播放：演奏模式有自己的自动推进，不让两套时钟一起跑。
+                exitPractice()
                 player?.let { p ->
                     if (p.isPlaying) {
                         p.pause()
@@ -1019,13 +1444,16 @@ private fun ReaderScreen(
                 }
             },
             editMode = editMode,
+            practiceMode = practiceMode,
             onToggleEdit = { toggleEditMode() },
+            onTogglePractice = { togglePractice() },
             onToggleAnnotation = {
                 val next = !annotationMode
                 annotationMode = next
                 pointerActive = false
-                // 批注与编辑互斥：打开批注就退出编辑，两个模式不抢同一块谱面。
+                // 批注与编辑/校准互斥：打开批注就退出它们，几个模式不抢同一块谱面。
                 if (next && editMode) editMode = false
+                if (next) exitPractice()
             },
             onUndo = { annotationDoc = AnnotationEditing.undoOnPage(annotationDoc, pageIndex) },
             onClearPage = {
@@ -1056,18 +1484,54 @@ private fun ReaderScreen(
                         PagePane(
                             document = doc,
                             pageIndex = pageIndex,
-                            player = player,
+                            player = if (practiceMode) null else player,
                             frameTick = frameTick,
                             zoom = ZOOM_STEPS[zoomIndex.coerceIn(0, ZOOM_STEPS.lastIndex)],
                             annotationMode = annotationMode,
                             annotationStrokes = annotationDoc.strokes,
                             syncBridge = syncBridge,
+                            practiceLive = if (practiceMode) ({ practiceController?.live() }) else null,
+                            practiceMarks = if (practiceMode) practiceState?.live?.problems.orEmpty() else emptyList(),
                             onStrokeCommitted = { stroke ->
                                 annotationDoc = AnnotationEditing.addStroke(annotationDoc, stroke)
                             },
                         )
                     }
-                    if (editMode) {
+                    if (practiceMode) {
+                        Row(Modifier.fillMaxSize()) {
+                            Box(
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                page()
+                            }
+                            PracticeSidePanel(
+                                state = practiceState,
+                                onStrictness = { value ->
+                                    practiceStrictness = value
+                                    practiceController?.setStrictness(value)
+                                    practiceState = practiceController?.snapshot()
+                                },
+                                onStart = {
+                                    val current = practiceController
+                                    if (current != null) {
+                                        current.setStrictness(practiceStrictness)
+                                        current.start()
+                                        practiceState = current.snapshot()
+                                        frameTick.value += 1
+                                    }
+                                },
+                                onFinish = {
+                                    val current = practiceController
+                                    if (current != null) {
+                                        current.finish()
+                                        practiceState = current.snapshot()
+                                    }
+                                },
+                                onClose = { exitPractice() },
+                            )
+                        }
+                    } else if (editMode) {
                         Row(Modifier.fillMaxSize()) {
                             Box(
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -1149,6 +1613,7 @@ private fun nearestZoomIndex(zoom: Float): Int =
 private fun zoomText(zoom: Float): String = "${(zoom * 100f).roundToInt()}%"
 
 private val CURSOR_COLOR = Color(0xCCC0392B)
+private val PRACTICE_CURSOR_COLOR = Color(0xCC2F6FDE)
 
 /** 把速度与循环设置一起交给播放器；循环开启时每绕一遍 +0.05×，最高原速。 */
 private fun applyPlaybackSettings(player: PlaybackPlayer, loopEnabled: Boolean, speed: Double) {
@@ -1216,6 +1681,8 @@ private fun PagePane(
     annotationMode: Boolean,
     annotationStrokes: List<AnnotationStroke>,
     syncBridge: AnnotationSyncBridge,
+    practiceLive: (() -> PracticeLiveSnapshot?)? = null,
+    practiceMarks: List<PracticeMark> = emptyList(),
     onStrokeCommitted: (AnnotationStroke) -> Unit,
 ) {
     val pageAspect = (document.layout.viewport.width_px / document.layout.viewport.height_px).toFloat()
@@ -1250,27 +1717,55 @@ private fun PagePane(
                     syncBridge = syncBridge,
                     onStrokeCommitted = onStrokeCommitted,
                 )
-                if (player != null) {
+                if (player != null || practiceLive != null) {
                     // 光标层画在谱面之上：x 只取 layout.eventX（F-04），y 取该行 y_top..y_bottom；
-                    // 音频时钟在**绘制时**直接读，所以光标与声音的差就是这一次读取到上屏的延迟，
-                    // 不随帧率或卡顿累积。frameTick 只用来让 Compose 每帧重跑这个 draw lambda。
+                    // 音频时钟/实时快照在**绘制时**直接读，所以光标与声音的差就是这一次读取到
+                    // 上屏的延迟，不随帧率或卡顿累积。frameTick 只用来让 Compose 每帧重跑
+                    // 这个 draw lambda。
                     Canvas(Modifier.matchParentSize()) {
                         frameTick.value
-                        val linearIndex = player.cursorLinearIndex()
-                        if (linearIndex < 0) return@Canvas
-                        if (document.cursorPageOf(linearIndex) != safeIndex) return@Canvas
-                        val systemIndex = document.cursorSystemOf(linearIndex) ?: return@Canvas
                         val viewportWidth = document.layout.viewport.width_px
                         if (viewportWidth <= 0.0) return@Canvas
                         val scale = (size.width / viewportWidth).toFloat()
-                        val system = document.layout.system(systemIndex)
-                        val x = document.layout.eventX(linearIndex).toFloat() * scale
-                        drawLine(
-                            color = CURSOR_COLOR,
-                            start = Offset(x, system.y_top.toFloat() * scale),
-                            end = Offset(x, system.y_bottom.toFloat() * scale),
-                            strokeWidth = 2.dp.toPx(),
-                        )
+                        fun drawCursorAt(linearIndex: Int, color: Color) {
+                            if (document.cursorPageOf(linearIndex) != safeIndex) return
+                            val systemIndex = document.cursorSystemOf(linearIndex) ?: return
+                            val system = document.layout.system(systemIndex)
+                            val x = document.layout.eventX(linearIndex).toFloat() * scale
+                            drawLine(
+                                color = color,
+                                start = Offset(x, system.y_top.toFloat() * scale),
+                                end = Offset(x, system.y_bottom.toFloat() * scale),
+                                strokeWidth = 2.dp.toPx(),
+                            )
+                        }
+                        if (player != null) {
+                            val linearIndex = player.cursorLinearIndex()
+                            if (linearIndex >= 0) drawCursorAt(linearIndex, CURSOR_COLOR)
+                        }
+                        if (practiceLive != null) {
+                            val live = practiceLive.invoke()
+                            if (live != null) {
+                                // 练错/漏掉的音累积标记：画在该行起始处上方的小圆点。
+                                for (mark in practiceMarks) {
+                                    if (document.cursorPageOf(mark.linearIndex) != safeIndex) continue
+                                    val systemIndex = document.cursorSystemOf(mark.linearIndex) ?: continue
+                                    val system = document.layout.system(systemIndex)
+                                    val x = document.layout.eventX(mark.linearIndex).toFloat() * scale
+                                    val y = (system.y_top.toFloat() - 8f) * scale
+                                    drawCircle(
+                                        color = if (mark.judgement == Judgement.MISSED) {
+                                            Color(0xFFE08A1E)
+                                        } else {
+                                            Color(0xFFB3261E)
+                                        },
+                                        radius = 3.5f * scale,
+                                        center = Offset(x, y),
+                                    )
+                                }
+                                live.cursorLinearIndex?.let { drawCursorAt(it, PRACTICE_CURSOR_COLOR) }
+                            }
+                        }
                     }
                 }
             }
@@ -1287,9 +1782,11 @@ private fun ReaderToolsBar(
     saveFailed: Boolean,
     pointerActive: Boolean,
     editMode: Boolean,
+    practiceMode: Boolean,
     onZoomOut: () -> Unit,
     onZoomIn: () -> Unit,
     onToggleEdit: () -> Unit,
+    onTogglePractice: () -> Unit,
     onToggleAnnotation: () -> Unit,
     onUndo: () -> Unit,
     onClearPage: () -> Unit,
@@ -1309,6 +1806,13 @@ private fun ReaderToolsBar(
             enabled = true,
             active = editMode,
             onClick = onToggleEdit,
+        )
+        Spacer(Modifier.width(8.dp))
+        ToolButton(
+            label = if (practiceMode) "校准中" else "校准",
+            enabled = true,
+            active = practiceMode,
+            onClick = onTogglePractice,
         )
         Spacer(Modifier.width(8.dp))
         ToolButton(

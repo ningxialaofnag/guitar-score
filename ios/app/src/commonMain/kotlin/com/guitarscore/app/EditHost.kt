@@ -92,6 +92,12 @@ internal class ScoreEditHost(
     fun assignmentFor(noteId: String): FingeringAssignment? = editSession?.assignmentFor(noteId)
 
     /**
+     * T-0508：实时练习需要的展开时间轴。界面不直接使用它（只交给 [PracticeController]），
+     * 所以这里仍是外壳私有的装配入口，F-04 的「界面拿不到时间轴」不变。
+     */
+    internal fun practiceTimeline(): LinearTimeline = timeline
+
+    /**
      * 应用一次用户编辑：校验 → 局部重算 → 重建排版。
      *
      * 拒绝时会话与 [document] 都不变（`FingeringEditSession.apply` 的保证）。

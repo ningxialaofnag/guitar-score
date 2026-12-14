@@ -43,6 +43,12 @@ data class ScoreDocument(
     val candidateCount: Int,
     /** 求解 + 排版的总耗时（毫秒，桌面测试与模拟器数字只作量级参考）。 */
     val elapsedMs: Double,
+    /**
+     * T-0508：校准器冷启动的「秒/tick」提示，由谱面第一个速度标记（缺省 120 BPM）与
+     * `ticks_per_quarter` 换算。`LinearTimeline` 契约不带 tempo，只能从装配层注入；
+     * 不给也会由演奏自估，给了则第一个音的对齐门限更准。
+     */
+    val secondsPerTickHint: Double,
     /** 播放时间表（T-0401）：由展开后的时间轴派生，不持有 LinearTimeline 本身。 */
     val playback: PlaybackPlan,
     /** 演奏模式（T-0402）：按行放大的排版 + 每行演奏时间，进入演奏模式时直接用。 */
@@ -128,6 +134,7 @@ object ScoreDocumentBuilder {
             noteCount = noteCount,
             candidateCount = fingering.candidates.size,
             elapsedMs = started.elapsedNow().inWholeMicroseconds / 1000.0,
+            secondsPerTickHint = secondsPerTickHint(score),
             playback = playback,
             performance = performance,
             cursorPages = cursorPages,
@@ -226,6 +233,19 @@ object ScoreDocumentBuilder {
             rows[event.linear_index] = hit?.systemIndex ?: 0
         }
         return pages to rows
+    }
+
+    /**
+     * T-0508：把曲谱速度换算成校准器的「秒/tick」。取第一个速度标记（与 [solverFor]
+     * 同口径），没有速度标记时退回 120 BPM；`ticks_per_quarter` 非法时返回 0（装配层会
+     * 把非正值当作「不给提示」）。
+     */
+    private fun secondsPerTickHint(score: Score): Double {
+        val bpm = score.tempo_map
+            .minWithOrNull(compareBy({ it.measure_index }, { it.tick_in_measure }))
+            ?.bpm ?: DEFAULT_TEMPO_BPM
+        if (bpm <= 0.0 || score.ticks_per_quarter <= 0) return 0.0
+        return 60.0 / bpm / score.ticks_per_quarter
     }
 
     /**
