@@ -31,13 +31,13 @@ SKIP_BUILD=1 bash _ci/rollback_drill.sh
 
 ## 2. 当前包（构建时点）
 
-上次打包基于提交 `9ae5aa9`（工作区 dirty：当时 `_ci/trial_package.sh` 等脚本尚未提交）：
+提交 `6a70277`，工作区干净（dirty=false）：
 
-- 模拟器包 11.7 MB，sha256 `430e862d84f4e42634e8b641966b09b5dfb52fb54b82acdd0eeffd53668cd00d`
-- 真机未签名 IPA 11.7 MB，sha256 `2ae77e50b24001d7e75f4c97bca5da120d4ac8b799c414e6248619bafd133356`
+- 模拟器包 `GuitarScore-0.1.0-trial-6a70277-simulator.zip` 11.7 MB，sha256 `430e862d84f4e42634e8b641966b09b5dfb52fb54b82acdd0eeffd53668cd00d`
+- 真机未签名 IPA `GuitarScore-0.1.0-trial-6a70277-device-unsigned.ipa` 11.7 MB，sha256 `2ae77e50b24001d7e75f4c97bca5da120d4ac8b799c414e6248619bafd133356`
 - 检查：架构 `arm64`、平台 `iPhoneOS`、非系统动态库 0、`codesign` 返回非 0（未签名）。
 
-提交脚本后重新打包会得到干净树的新清单，以 `dist/trial/LATEST.json` 指向的 manifest 为准，不以此处的历史哈希为准。
+重新打包后以 `dist/trial/LATEST.json` 指向的 manifest 为准；`PREVIOUS.json` 自动保留上一份。
 
 ## 3. 真机安装与签名的现实路径
 
@@ -75,12 +75,12 @@ SKIP_BUILD=1 bash _ci/rollback_drill.sh
 
 命令：`SKIP_BUILD=1 bash _ci/rollback_drill.sh`；设备 iPad Pro 13-inch (M5) 模拟器（iOS 26.5）；证据在 [`trial-rollback.json`](trial-rollback.json)、截图 [`trial-candidate.png`](assets/trial-candidate.png) 与 [`trial-rollback.png`](assets/trial-rollback.png)。
 
-流程与结果（2026-12-14）：
+流程与结果（2026-12-14，干净树候选 `6a70277`，dirty=false）：
 
 | 步骤 | 包 | 安装后二进制 sha256 与预期一致 | 启动后 3 秒进程存活 | 版本 |
 |---|---|---|---|---|
 | 基线（MVD `179bd5a`） | `dist/mvd/GuitarScore-0.1.0-mvd-179bd5a.zip` | ✓ | ✓ | 0.1.0 |
-| 候选（试用包 `9ae5aa9`） | `dist/trial/...-simulator.zip` | ✓ | ✓ | 0.1.0 |
+| 候选（试用包 `6a70277`） | `dist/trial/GuitarScore-0.1.0-trial-6a70277-simulator.zip` | ✓ | ✓ | 0.1.0 |
 | 回滚（重装基线） | `dist/mvd/...-179bd5a.zip` | ✓ | ✓ | 0.1.0 |
 
 结论：**PASS**。回滚就是把候选包卸掉、重装上一版基线包，再用「安装容器里的二进制 SHA-256 等于基线 manifest 记录值 + 启动后进程存活」核对。真机上述流程相同，但每一步前都需重新签名；因为签名还在外部证书手里，**真机回滚未实测**。

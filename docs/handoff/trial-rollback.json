@@ -1,6 +1,6 @@
 {
   "schema": "guitar-score/rollback-drill/1",
-  "performed_at": "2026-12-14T12:57:29Z",
+  "performed_at": "2026-12-14T12:58:55Z",
   "device": {
     "name": "iPad Pro 13-inch (M5)",
     "udid": "FD76F0B0-8C0B-4995-956B-07FE0215752A",
@@ -14,11 +14,11 @@
   },
   "candidate": {
     "git": {
-      "commit": "9ae5aa93896b6bbae0f91ec14cb1aaa00c372d0e",
+      "commit": "6a7027772dfc548c17661834314f2d88301b8e4f",
       "branch": "main",
-      "dirty": true
+      "dirty": false
     },
-    "package": "dist/trial/GuitarScore-0.1.0-trial-9ae5aa9-simulator.zip",
+    "package": "dist/trial/GuitarScore-0.1.0-trial-6a70277-simulator.zip",
     "binary_sha256": "8e4c60f8bdf53cf0c3384982976d86306069dc4673edc57ef9929e862ae15727"
   },
   "steps": [
@@ -29,7 +29,7 @@
       "expected_binary_sha256": "9caa8f68069b6dcba7fefa9ff12a572709b40a8bbec19f91b35a0ed87f4315bd",
       "installed_binary_sha256": "9caa8f68069b6dcba7fefa9ff12a572709b40a8bbec19f91b35a0ed87f4315bd",
       "binary_matches": true,
-      "launch_pid": 19483,
+      "launch_pid": 20404,
       "process_alive_after_3s": true,
       "version": "0.1.0",
       "screenshot": null,
@@ -37,12 +37,12 @@
     },
     {
       "label": "candidate",
-      "package": "dist/trial/GuitarScore-0.1.0-trial-9ae5aa9-simulator.zip",
+      "package": "dist/trial/GuitarScore-0.1.0-trial-6a70277-simulator.zip",
       "package_sha256": "430e862d84f4e42634e8b641966b09b5dfb52fb54b82acdd0eeffd53668cd00d",
       "expected_binary_sha256": "8e4c60f8bdf53cf0c3384982976d86306069dc4673edc57ef9929e862ae15727",
       "installed_binary_sha256": "8e4c60f8bdf53cf0c3384982976d86306069dc4673edc57ef9929e862ae15727",
       "binary_matches": true,
-      "launch_pid": 19578,
+      "launch_pid": 20457,
       "process_alive_after_3s": true,
       "version": "0.1.0",
       "screenshot": "docs/handoff/assets/trial-candidate.png",
@@ -55,7 +55,7 @@
       "expected_binary_sha256": "9caa8f68069b6dcba7fefa9ff12a572709b40a8bbec19f91b35a0ed87f4315bd",
       "installed_binary_sha256": "9caa8f68069b6dcba7fefa9ff12a572709b40a8bbec19f91b35a0ed87f4315bd",
       "binary_matches": true,
-      "launch_pid": 19646,
+      "launch_pid": 20548,
       "process_alive_after_3s": true,
       "version": "0.1.0",
       "screenshot": "docs/handoff/assets/trial-rollback.png",
