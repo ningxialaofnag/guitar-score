@@ -133,16 +133,22 @@ data class OmrSystemReading(
 /**
  * 一个已定位符头的完整读音：所属小节、书写音高与发声音高。
  *
- * 未定位到五线谱系统的符头保留原样，后面三个字段都为 null。临时记号暂不由本类
- * 识别（需要谱号/调号/变音记号分类器），固定为 null。
+ * 未定位到五线谱系统的符头保留原样，后面的字段都为 null。临时记号由符号分类器
+ * 落位后传入（见 [OmrSymbolInterpreter]）；同小节后续同音高（音名 + 八度）会继承
+ * 前一个显式临时记号，跨小节恢复调号，见 [OmrNotationReader.read]。
  */
 data class OmrNotatedNote(
     val notehead: OmrNotehead,
     val measureIndex: Int?,
     val pitch: OmrPitch?,
     val soundingMidi: Int?,
-    /** 匹配到的临时记号（升/降/还原）；没有时为 null。调号不记在这里，已并入音高 alter。 */
+    /**
+     * 生效的临时记号（升/降/还原）；没有时为 null。调号不记在这里，已并入音高 alter。
+     * 若是同小节内从前一个同音高音符继承而来，[accidentalInherited] 为 true。
+     */
     val accidental: AccidentalDisplay? = null,
+    /** true 表示 [accidental] 是从同小节内前一个同音高（音名 + 八度）音符继承的，不是本音符自己的记号。 */
+    val accidentalInherited: Boolean = false,
 ) {
     val systemIndex: Int? get() = notehead.systemIndex
     val staffStep: Int? get() = notehead.staffStep
@@ -158,7 +164,8 @@ data class OmrNotationResult(
  * 把「版面 + 符头候选 + seg 类别候选」串成带小节与音高的音符事件。
  *
  * 步骤：小节线检测（[OmrBarlineDetector]）→ 小节映射（[OmrMeasureMap]）→
- * 符头归属（[OmrNoteAssigner]）→ 音高换算（[OmrPitchDecoder]）。
+ * 符头归属（[OmrNoteAssigner]）→ 临时记号作用域展开（同系统同小节同音高继承，跨小节恢复调号）
+ * → 音高换算（[OmrPitchDecoder]）。
  * 输入 [noteheads] 若已是定位后的 [OmrNotehead]（例如调用方已经用
  * [OmrNoteAssigner] 处理过），会沿用其系统与 staffStep；传入原始 blob 与 layout 时
  * 由内部完成归属。[readings] 中缺失的系统使用 [OmrSystemReading] 默认值
@@ -174,26 +181,91 @@ class OmrNotationReader(
         noteheads: List<OmrNotehead>,
         seg: SegShapes,
         readings: Map<Int, OmrSystemReading> = emptyMap(),
-        /** 临时记号：键是符头 blob id、值是该符头的临时记号（见 [OmrNotationSymbolReading.accidentalsByNoteId]）。 */
+        /**
+         * 显式临时记号：键是符头 blob id、值是该符头的临时记号
+         * （见 [OmrNotationSymbolReading.accidentalsByNoteId]）。
+         *
+         * 按记谱法作用域展开：**同一系统、同一小节**内，同一音高（音名 + 八度）的后续音符
+         * 继承前一个显式临时记号，直到出现新的显式临时记号；小节线之后恢复调号。
+         * 谱表系统之间互不影响（每个系统从小节开头重新开始）。
+         */
         accidentals: Map<Int, AccidentalDisplay> = emptyMap(),
     ): OmrNotationResult {
         val barlines = barlineDetector.detect(seg, layout)
         val measures = OmrMeasureMap(barlines)
-        val notes = noteheads.map { notehead ->
-            val systemIndex = notehead.systemIndex
-            val staffStep = notehead.staffStep
-            if (systemIndex == null || staffStep == null) {
+
+        data class Placed(
+            val index: Int,
+            val notehead: OmrNotehead,
+            val clef: OmrClef,
+            val keyFifths: Int,
+            val staffStep: Int,
+            val measureIndex: Int,
+            val explicit: AccidentalDisplay?,
+        )
+
+        data class Resolved(
+            val pitch: OmrPitch,
+            val accidental: AccidentalDisplay?,
+            val inherited: Boolean,
+        )
+
+        val placed = ArrayList<Placed>()
+        for ((index, notehead) in noteheads.withIndex()) {
+            val systemIndex = notehead.systemIndex ?: continue
+            val staffStep = notehead.staffStep ?: continue
+            val reading = readings[systemIndex] ?: OmrSystemReading()
+            placed += Placed(
+                index = index,
+                notehead = notehead,
+                clef = reading.clef,
+                keyFifths = reading.keyFifths,
+                staffStep = staffStep,
+                measureIndex = measures.measureIndexOf(systemIndex, notehead.centroidX),
+                explicit = accidentals[notehead.blob.id],
+            )
+        }
+
+        val resolved = arrayOfNulls<Resolved>(noteheads.size)
+        for ((_, systemNotes) in placed.groupBy { it.notehead.systemIndex }) {
+            // 小节 → 横向位置；同一位置显式记号优先，保证同音高的重影符头也能继承。
+            val ordered = systemNotes.sortedWith(
+                compareBy(
+                    { it.measureIndex },
+                    { it.notehead.centroidX },
+                    { if (it.explicit != null) 0 else 1 },
+                    { it.index },
+                ),
+            )
+            val active = HashMap<Triple<Int, PitchStep, Int>, AccidentalDisplay>()
+            for (item in ordered) {
+                val base = pitchDecoder.decode(item.clef, item.staffStep, item.keyFifths, null)
+                val key = Triple(item.measureIndex, base.step, base.octave)
+                val explicit = item.explicit
+                val effective = if (explicit != null) {
+                    active[key] = explicit
+                    explicit
+                } else {
+                    active[key]
+                }
+                val pitch = pitchDecoder.decode(item.clef, item.staffStep, item.keyFifths, effective)
+                resolved[item.index] = Resolved(pitch, effective, effective != null && explicit == null)
+            }
+        }
+
+        val notes = noteheads.mapIndexed { index, notehead ->
+            val done = resolved[index]
+            if (done == null) {
                 OmrNotatedNote(notehead, null, null, null)
             } else {
-                val reading = readings[systemIndex] ?: OmrSystemReading()
-                val accidental = accidentals[notehead.blob.id]
-                val pitch = pitchDecoder.decode(reading.clef, staffStep, reading.keyFifths, accidental)
+                val reading = readings[notehead.systemIndex] ?: OmrSystemReading()
                 OmrNotatedNote(
                     notehead = notehead,
-                    measureIndex = measures.measureIndexOf(systemIndex, notehead.centroidX),
-                    pitch = pitch,
-                    soundingMidi = pitch.soundingMidi(reading.clef),
-                    accidental = accidental,
+                    measureIndex = measures.measureIndexOf(notehead.systemIndex!!, notehead.centroidX),
+                    pitch = done.pitch,
+                    soundingMidi = done.pitch.soundingMidi(reading.clef),
+                    accidental = done.accidental,
+                    accidentalInherited = done.inherited,
                 )
             }
         }

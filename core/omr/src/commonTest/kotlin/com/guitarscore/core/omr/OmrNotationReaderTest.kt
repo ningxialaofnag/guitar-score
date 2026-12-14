@@ -1,5 +1,6 @@
 package com.guitarscore.core.omr
 
+import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.PitchStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -182,5 +183,121 @@ class OmrNotationReaderTest {
         assertEquals(blobs.map { it.id }, fromNoteheads.notes.map { it.notehead.blob.id })
         assertTrue(fromNoteheads.notes[2].systemIndex == null)
         assertEquals(PitchStep.E, fromNoteheads.notes[1].pitch?.step)
+    }
+
+    @Test
+    fun accidentalScopeInheritsWithinMeasureAndResetsAtBarline() {
+        val layout = layout()
+        val notes = listOf(
+            note(0, x = 40.0, y = 50.0),  // F5 显式升号
+            note(1, x = 60.0, y = 50.0),  // F5 同小节继承升号
+            note(2, x = 80.0, y = 85.0),  // F4 低八度不继承
+            note(3, x = 120.0, y = 50.0), // 小节线后恢复调号（无升降）
+            note(4, x = 140.0, y = 50.0), // 跨小节后不继承
+        )
+
+        val result = OmrNotationReader().readBlobs(
+            layout = layout,
+            noteheads = notes,
+            seg = seg(),
+            readings = mapOf(0 to OmrSystemReading(OmrClef.TREBLE_8VB, keyFifths = 0)),
+            accidentals = mapOf(0 to AccidentalDisplay.SHARP),
+        )
+        val byId = result.notes.associateBy { it.notehead.blob.id }
+
+        assertEquals(1, byId[0]!!.pitch?.alter)
+        assertTrue(!byId[0]!!.accidentalInherited)
+        assertEquals(AccidentalDisplay.SHARP, byId[0]!!.accidental)
+
+        assertEquals(1, byId[1]!!.pitch?.alter, "同小节同音高 F5 继承升号")
+        assertTrue(byId[1]!!.accidentalInherited)
+        assertEquals(PitchStep.F, byId[1]!!.pitch?.step)
+        assertEquals(5, byId[1]!!.pitch?.octave)
+
+        assertEquals(0, byId[2]!!.pitch?.alter, "F4 是不同八度，不继承")
+        assertNull(byId[2]!!.accidental)
+
+        assertEquals(0, byId[3]!!.pitch?.alter, "小节线后迁移号取消")
+        assertNull(byId[3]!!.accidental)
+        assertTrue(!byId[3]!!.accidentalInherited)
+        assertEquals(0, byId[4]!!.pitch?.alter)
+    }
+
+    @Test
+    fun accidentalScopeHonorsKeySignatureAndLaterExplicitOverrides() {
+        val layout = layout()
+        val notes = listOf(
+            note(0, x = 40.0, y = 50.0),  // F5 还原号覆盖一个升号调
+            note(1, x = 60.0, y = 50.0),  // 继承还原号
+            note(2, x = 120.0, y = 50.0), // 小节线后回到调号 F#
+            note(3, x = 140.0, y = 60.0), // D5 显式升号
+            note(4, x = 150.0, y = 60.0), // D5 继承升号
+            note(5, x = 160.0, y = 60.0), // D5 显式降号覆盖
+            note(6, x = 170.0, y = 60.0), // D5 继承降号
+        )
+
+        val result = OmrNotationReader().readBlobs(
+            layout = layout,
+            noteheads = notes,
+            seg = seg(),
+            readings = mapOf(0 to OmrSystemReading(OmrClef.TREBLE_8VB, keyFifths = 1)),
+            accidentals = mapOf(
+                0 to AccidentalDisplay.NATURAL,
+                3 to AccidentalDisplay.SHARP,
+                5 to AccidentalDisplay.FLAT,
+            ),
+        )
+        val byId = result.notes.associateBy { it.notehead.blob.id }
+
+        assertEquals(0, byId[0]!!.pitch?.alter)
+        assertEquals(0, byId[1]!!.pitch?.alter)
+        assertEquals(AccidentalDisplay.NATURAL, byId[1]!!.accidental)
+        assertTrue(byId[1]!!.accidentalInherited)
+
+        assertEquals(1, byId[2]!!.pitch?.alter, "小节线后 F 恢复调号升号")
+        assertNull(byId[2]!!.accidental)
+        assertTrue(!byId[2]!!.accidentalInherited)
+
+        assertEquals(PitchStep.D, byId[3]!!.pitch?.step)
+        assertEquals(1, byId[3]!!.pitch?.alter)
+        assertEquals(1, byId[4]!!.pitch?.alter)
+        assertTrue(byId[4]!!.accidentalInherited)
+        assertEquals(-1, byId[5]!!.pitch?.alter, "新的显式降号覆盖前面的升号")
+        assertTrue(!byId[5]!!.accidentalInherited)
+        assertEquals(-1, byId[6]!!.pitch?.alter)
+        assertEquals(AccidentalDisplay.FLAT, byId[6]!!.accidental)
+        assertTrue(byId[6]!!.accidentalInherited)
+    }
+
+    @Test
+    fun accidentalScopeDoesNotCrossSystemsAndPreservesInputOrder() {
+        val layout = layout()
+        // 故意乱序输入：系统 1 的音符在前，系统 0 的显式记号在后。
+        val notes = listOf(
+            note(10, x = 60.0, y = 200.0), // 系统 1 顶线，不应继承系统 0 的升号
+            note(3, x = 60.0, y = 50.0),   // 系统 0 同小节继承
+            note(11, x = 40.0, y = 200.0),
+            note(2, x = 40.0, y = 50.0),   // 系统 0 显式升号
+        )
+
+        val result = OmrNotationReader().readBlobs(
+            layout = layout,
+            noteheads = notes,
+            seg = seg(),
+            readings = mapOf(
+                0 to OmrSystemReading(OmrClef.TREBLE_8VB, keyFifths = 0),
+                1 to OmrSystemReading(OmrClef.TREBLE_8VB, keyFifths = 0),
+            ),
+            accidentals = mapOf(2 to AccidentalDisplay.SHARP),
+        )
+
+        assertEquals(notes.map { it.id }, result.notes.map { it.notehead.blob.id }, "输出顺序与输入一致")
+        val byId = result.notes.associateBy { it.notehead.blob.id }
+        assertEquals(1, byId[2]!!.pitch?.alter)
+        assertEquals(1, byId[3]!!.pitch?.alter, "同一系统同小节、即使输入乱序也按横向位置继承")
+        assertTrue(byId[3]!!.accidentalInherited)
+        assertEquals(0, byId[10]!!.pitch?.alter, "跨系统不继承")
+        assertEquals(0, byId[11]!!.pitch?.alter)
+        assertNull(byId[10]!!.accidental)
     }
 }

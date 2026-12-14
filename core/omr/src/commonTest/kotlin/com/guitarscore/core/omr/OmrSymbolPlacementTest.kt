@@ -130,10 +130,13 @@ class OmrSymbolPlacementTest {
             "孤立升号 #5 不能误配到任何符头",
         )
 
+        // 在 n100 与 n101 之间放一条小节线：n100 的还原号作用到小节线为止，
+        // n101 属于下一小节，恢复调号 F#（临时记号作用域由 OmrNotationReader 展开）。
+        val barline = blob(900, 195, 50, 197, 90, OmrSegChannel.STEM_REST_BARLINE)
         val result = OmrNotationReader().read(
             layout = layout,
             noteheads = notes,
-            seg = SegShapes(emptyList(), emptyList(), emptyList()),
+            seg = SegShapes(listOf(barline), emptyList(), emptyList()),
             readings = interpretation.readings,
             accidentals = interpretation.accidentalsByNoteId,
         )

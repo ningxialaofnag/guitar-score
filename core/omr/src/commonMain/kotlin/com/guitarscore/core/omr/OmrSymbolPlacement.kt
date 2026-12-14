@@ -73,7 +73,8 @@ data class OmrNotationSymbolReading(
  * - 每个系统只取最左侧谱号，系统内换谱号（clef change）不支持；
  * - 调号统计假设「系统开头未匹配符头的变音记号就是调号」，若第一个符头前的临时记号
  *   距符头超过 [horizontalSearchInPitches] 行距会误算进调号，需要靠调用方调参或人工复核；
- * - 临时记号只作用到它匹配的那个符头，同小节后续同音名的作用域由后续阶段处理。
+ * - 临时记号落位只给出匹配到的那个符头；同小节后续同音高（音名 + 八度）的继承与跨小节
+ *   恢复由 [OmrNotationReader.read] 展开（传入本类的 accidentalsByNoteId 即可）。
  */
 class OmrSymbolInterpreter(
     val gClefReading: OmrClef = OmrClef.TREBLE_8VB,
