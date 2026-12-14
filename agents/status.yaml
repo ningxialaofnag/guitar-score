@@ -29,10 +29,10 @@ cards:
     commit: 9d8da91
     note: 已落定：许可证维持 Apache-2.0；识别引擎定为 oemer（MIT，ONNX 模型 + 三端 onnxruntime）；Audiveris 因 iPad 无 JVM 出局，与许可证无关。见 ADR-004、ADR-009
   T-0008:
-    state: doing
+    state: review
     at: "2026-12-14"
-    commit: —
-    note: oemer 模型下载与 onnxruntime 实测中；同时统计后处理移植量
+    commit: 2112c7d
+    note: 实测 125 s/页超 15 s 预算 8.2 倍；权重受 CVC-MUSCIMA 非商用限制；无 TAB/指法语义。结论改为「原型 + 两周三关」，产品形态改为后台导入 1–2 分钟。待 A0 裁决是否转自研轻量模型
 
   T-0005:
     state: doing

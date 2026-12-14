@@ -8,7 +8,7 @@ roles:
   A0:
     name: 架构与契约
     goal: 让八个方向的实现能拼起来。冻结项、契约、跨模块裁决、技术选型结论。
-    write: [contracts/, core/model/, rules/, docs/, README.md, agents/, _ci/]
+    write: [contracts/, core/model/, rules/, docs/, README.md, agents/, _ci/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不实现业务算法
@@ -24,7 +24,7 @@ roles:
   A1:
     name: 核心算法
     goal: 把五线谱变成能照着弹的六线谱指法。关键路径上最重的一环，约 11–13 人周。
-    write: [core/fingering/, core/righthand/, tools/score-lint/]
+    write: [core/fingering/, core/righthand/, tools/score-lint/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不改黄金集
@@ -43,7 +43,7 @@ roles:
   A2:
     name: 乐理语义
     goal: 把乐谱变成「按什么顺序弹、每个音多长、临时记号管到哪」的线性事实。
-    write: [core/theory/, core/semantic/, core/musicxml/]
+    write: [core/theory/, core/semantic/, core/musicxml/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不做排版、不做指法
@@ -60,7 +60,7 @@ roles:
   A3:
     name: 排版渲染
     goal: 让五线谱和六线谱共用同一套横坐标，并保证竖屏下「看得清」。
-    write: [core/layout/]
+    write: [core/layout/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不自算第二套坐标
@@ -77,7 +77,7 @@ roles:
   A4:
     name: 客户端
     goal: 把算法结果变成用户手上真的能练琴的那个东西。
-    write: [android/, ios/, ohos/]
+    write: [android/, ios/, ohos/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不在 UI 层重算坐标/指法/音高
@@ -97,7 +97,7 @@ roles:
   A5:
     name: 听音校准
     goal: 边弹边听，跟住、判准、不打断。同一套能力供转谱出口。
-    write: [core/audio/]
+    write: [core/audio/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不做成「录完再分析」
@@ -117,7 +117,7 @@ roles:
     # 已由 ADR-004 定稿：识别引擎为 oemer（MIT），后端处理重写为 Kotlin 共享模块。
     # feature-ocr/ 是与 A4 共享的 feature 模块（三端各一份 UI，逻辑在 core/omr/），
     # 本目录归 A6 独占写权，A4 只读——消除原「共管」冲突。
-    write: [core/omr/, feature-ocr/]
+    write: [core/omr/, feature-ocr/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不丢 TAB
