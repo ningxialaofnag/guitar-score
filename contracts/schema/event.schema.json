@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guitar-score.local/contracts/schema/event.schema.json",
+  "title": "Event (Note/Rest)",
+  "description": "一个音符或休止事件。字段集由冻结项 F-01（方案 5.2）固定；类型名用 Event，但主键沿用 note_id（休止符也使用同一命名空间）。延音线 tie 与连音线 slur_ids 是两个字段，禁止合并（F-03）。",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "note_id",
+    "measure_index",
+    "voice_index",
+    "staff_index",
+    "onset_tick",
+    "duration_tick",
+    "pitch_midi",
+    "pitch_name",
+    "step",
+    "alter",
+    "octave",
+    "accidental_display",
+    "is_rest",
+    "is_grace",
+    "grace_steal_time",
+    "chord_id",
+    "tie",
+    "slur_ids",
+    "articulations",
+    "ornaments",
+    "techniques",
+    "dynamics",
+    "velocity",
+    "stem_direction",
+    "beam_group_id",
+    "string_id",
+    "fret",
+    "left_finger",
+    "right_finger",
+    "fingering_confidence",
+    "fingering_source",
+    "review_status"
+  ],
+  "properties": {
+    "note_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "稳定事件标识。方案 5.2 的 note_id；同一解析内唯一，导出再导入保持不变。休止符也占用该命名空间。"
+    },
+    "measure_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "所属小节下标，必须等于外层 Measure.measure_index。0 起、连续。"
+    },
+    "voice_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "声部下标；同一小节内唯一。"
+    },
+    "staff_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "五线谱谱表下标。六线谱不另建 staff，恒为 6 线（F-06）。"
+    },
+    "onset_tick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "相对小节起始的 tick；装饰音也是非负。"
+    },
+    "duration_tick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "时值 tick；装饰音为 0，不占时间。"
+    },
+    "pitch_midi": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 127,
+      "description": "发声音高 MIDI 0..127；休止符必须为 null。"
+    },
+    "pitch_name": {
+      "type": ["string", "null"],
+      "pattern": "^[A-G](bb|##|b|#)?-?[0-9]{1,2}$",
+      "description": "固定调音名（含八度），例如 E4；休止符为 null。"
+    },
+    "step": {
+      "type": ["string", "null"],
+      "enum": ["C", "D", "E", "F", "G", "A", "B", null],
+      "description": "谱面原始音名拼写；休止符为 null。"
+    },
+    "alter": {
+      "type": ["integer", "null"],
+      "minimum": -2,
+      "maximum": 2,
+      "description": "原始拼写的升降：-2 重降、-1 降、0 自然、1 升、2 重升；休止符为 null。"
+    },
+    "octave": {
+      "type": ["integer", "null"],
+      "minimum": -1,
+      "maximum": 9,
+      "description": "科学音高记法八度；休止符为 null。"
+    },
+    "accidental_display": {
+      "type": ["string", "null"],
+      "enum": ["natural", "sharp", "flat", "double_sharp", "double_flat", null],
+      "description": "谱面实际显示的临时记号；无显示为 null。不等于还原后的音高。"
+    },
+    "is_rest": {
+      "type": "boolean",
+      "description": "true = 休止符；此时 pitch_* / step / alter / octave 必须为 null。"
+    },
+    "is_grace": {
+      "type": "boolean",
+      "description": "装饰音不占时值。true 时 duration_tick 必须为 0。"
+    },
+    "grace_steal_time": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1,
+      "description": "装饰音从主音抢时间的比例 0..1；非装饰音必须为 null。"
+    },
+    "chord_id": {
+      "type": ["string", "null"],
+      "description": "同一和弦内的音共享此标识；单音为 null。"
+    },
+    "tie": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/tie_state"}
+      ],
+      "description": "延音线状态（同音相连，时值合并）。与连音线严格分开（F-03）。"
+    },
+    "slur_ids": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true,
+      "description": "连音线引用，指回 Score.slurs[].slur_id。可为空数组；不参与延音语义。"
+    },
+    "articulations": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "description": "演奏法标记；已知值见技法清单（staccato、accent 等）。"
+    },
+    "ornaments": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "description": "装饰音类型；已知值见技法清单。"
+    },
+    "techniques": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/techniques"}
+      ],
+      "description": "古典吉他技法。滑音与击勾弦由 slur_ids/Slur 表达，不在此重复。"
+    },
+    "dynamics": {
+      "type": ["string", "null"],
+      "description": "力度记号，例如 pp、mf、sfz；无标注为 null。"
+    },
+    "velocity": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 127,
+      "description": "MIDI 力度；无标注为 null。"
+    },
+    "stem_direction": {
+      "type": ["string", "null"],
+      "enum": ["up", "down", null],
+      "description": "符干方向；自动排版为 null。"
+    },
+    "beam_group_id": {
+      "type": ["string", "null"],
+      "description": "符尾分组标识；同一拍内同组。"
+    },
+    "string_id": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 6,
+      "description": "弦号 1..6（1 为最细弦）；未求解为 null。"
+    },
+    "fret": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 19,
+      "description": "品位 0..19；0 为空弦；未求解为 null。"
+    },
+    "left_finger": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 4,
+      "description": "左手手指 1..4（界面映射 ⓵..⓸）；空弦/未求解为 null。"
+    },
+    "right_finger": {
+      "type": ["string", "null"],
+      "enum": ["p", "i", "m", "a", null],
+      "description": "右手手指；延音终点与连音 hammer/pull 目标必须为 null（F-03）。"
+    },
+    "fingering_confidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1,
+      "description": "已选定指法的置信度；未求解为 null。"
+    },
+    "fingering_source": {
+      "type": ["string", "null"],
+      "enum": ["auto", "user", "imported", "original_print", null],
+      "description": "指法来源。original_print 表示来自原图手写/印刷指法，只能作为候选，不得自动覆盖。"
+    },
+    "review_status": {
+      "type": ["string", "null"],
+      "enum": ["confirmed", "pending", "rejected", null],
+      "description": "校对状态。"
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"is_rest": {"const": true}}, "required": ["is_rest"]},
+      "then": {
+        "properties": {
+          "pitch_midi": {"type": "null"},
+          "pitch_name": {"type": "null"},
+          "step": {"type": "null"},
+          "alter": {"type": "null"},
+          "octave": {"type": "null"},
+          "right_finger": {"type": "null"},
+          "left_finger": {"type": "null"},
+          "string_id": {"type": "null"},
+          "fret": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"is_rest": {"const": false}}, "required": ["is_rest"]},
+      "then": {
+        "properties": {
+          "pitch_midi": {"type": "integer", "minimum": 0, "maximum": 127},
+          "pitch_name": {"type": "string"},
+          "step": {"type": "string"},
+          "alter": {"type": "integer"},
+          "octave": {"type": "integer"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"is_grace": {"const": true}}, "required": ["is_grace"]},
+      "then": {
+        "properties": {
+          "duration_tick": {"const": 0},
+          "grace_steal_time": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"is_grace": {"const": false}}, "required": ["is_grace"]},
+      "then": {
+        "properties": {
+          "grace_steal_time": {"type": "null"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "tie_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["is_tie_start", "is_tie_stop", "tie_group_id"],
+      "description": "方案 5.3 延音状态。起止两端共享 tie_group_id；延音终点右手为空。",
+      "properties": {
+        "is_tie_start": {"type": "boolean"},
+        "is_tie_stop": {"type": "boolean"},
+        "tie_group_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "techniques": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["harmonic", "tremolo", "vibrato", "barre", "rasgueado", "percussive", "pizzicato"],
+      "description": "方案 3.7 技法清单。第一版即使算法不支持，也必须能存、能显示、能往返。",
+      "properties": {
+        "harmonic": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "node", "left_fret", "right_node"],
+              "properties": {
+                "kind": {"enum": ["natural", "artificial"]},
+                "node": {"type": ["integer", "null"], "minimum": 1, "maximum": 24},
+                "left_fret": {"type": ["integer", "null"], "minimum": 0, "maximum": 19},
+                "right_node": {"type": ["integer", "null"], "minimum": 1, "maximum": 24}
+              }
+            }
+          ]
+        },
+        "tremolo": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pattern", "count"],
+              "properties": {
+                "pattern": {"type": "string", "minLength": 1},
+                "count": {"type": "integer", "minimum": 1}
+              }
+            }
+          ]
+        },
+        "vibrato": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["depth", "rate"],
+              "properties": {
+                "depth": {"type": "number", "minimum": 0},
+                "rate": {"type": "number", "minimum": 0}
+              }
+            }
+          ]
+        },
+        "barre": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["finger", "fret", "from_string", "to_string", "is_partial"],
+              "properties": {
+                "finger": {"type": "integer", "minimum": 1, "maximum": 4},
+                "fret": {"type": "integer", "minimum": 0, "maximum": 19},
+                "from_string": {"type": "integer", "minimum": 1, "maximum": 6},
+                "to_string": {"type": "integer", "minimum": 1, "maximum": 6},
+                "is_partial": {"type": "boolean"}
+              }
+            }
+          ]
+        },
+        "rasgueado": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pattern"],
+              "properties": {"pattern": {"type": "string", "minLength": 1}}
+            }
+          ]
+        },
+        "percussive": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {"type": {"type": "string", "minLength": 1}}
+            }
+          ]
+        },
+        "pizzicato": {"type": ["boolean", "null"]}
+      }
+    }
+  }
+}

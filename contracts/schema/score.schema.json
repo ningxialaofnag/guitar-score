@@ -1,0 +1,785 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guitar-score.local/contracts/schema/score.schema.json",
+  "title": "Score",
+  "description": "统一乐谱数据模型（方案 5.1–5.8）。字段集由冻结项 F-01 固定；每个根对象带 version。乐谱作者写下的反复/跳转结构在 playback_map，展开后的 PlaybackMapEntry[] 在 LinearTimeline（不是本对象）。",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "score_id",
+    "score_revision",
+    "meta",
+    "source",
+    "tuning",
+    "capo",
+    "ticks_per_quarter",
+    "parts",
+    "measures",
+    "playback_map",
+    "slurs",
+    "tempo_map",
+    "key_signatures",
+    "time_signatures",
+    "rehearsal_marks",
+    "revision_history",
+    "unparsed_nodes"
+  ],
+  "properties": {
+    "version": {
+      "$ref": "#/$defs/semver",
+      "description": "数据模型版本（不是单份乐谱的修订号）；用于兼容判断。"
+    },
+    "score_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "乐谱稳定标识；同一文件重复导入不得改变。"
+    },
+    "score_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "乐谱修订号，从 1 开始单调递增；排版缓存的失效依据。"
+    },
+    "meta": {
+      "$ref": "#/$defs/meta"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "tuning": {
+      "$ref": "#/$defs/tuning"
+    },
+    "capo": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "变调夹品位，0 = 无。只影响实际发声音高，不改变六线谱线数（F-06）。"
+    },
+    "ticks_per_quarter": {
+      "type": "integer",
+      "minimum": 24,
+      "maximum": 3840,
+      "description": "每四分音符的 tick 分辨率，建议 480 或 960；全曲唯一。"
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/part"
+      },
+      "description": "声部/乐器；至少一个。",
+      "minItems": 1
+    },
+    "measures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/measure"
+      },
+      "description": "谱面小节，按 measure_index 严格递增、0 起连续。允许空数组仅用于“全部节点未解析”的导入中间态，正常谱面不得为空。"
+    },
+    "playback_map": {
+      "$ref": "#/$defs/playback_structure",
+      "description": "乐谱作者写下的反复/一二房/跳转结构（展开输入）。展开后的线性映射在 LinearTimeline.playback_map。"
+    },
+    "slurs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slur"
+      },
+      "description": "全曲连音线对象；事件上的 slur_ids 只是引用。延音线不在本数组（F-03）。"
+    },
+    "tempo_map": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tempo_mark"
+      }
+    },
+    "key_signatures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/key_signature"
+      }
+    },
+    "time_signatures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/time_signature"
+      }
+    },
+    "rehearsal_marks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rehearsal_mark"
+      }
+    },
+    "revision_history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/revision_entry"
+      }
+    },
+    "unparsed_nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unparsed_node"
+      },
+      "description": "无法映射进本模型的节点，原样保留（方案 5.7）。禁止为了“模型干净”丢弃；往返导出按 parent_path/order_index 放回。"
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "composer",
+        "arranger",
+        "copyright",
+        "source_note"
+      ],
+      "properties": {
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "曲名；未知为 null。"
+        },
+        "composer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "arranger": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "copyright": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "制谱/来源说明，自由文本。"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provenance",
+        "type",
+        "source_file_ref",
+        "musicxml_version",
+        "raw_assets"
+      ],
+      "properties": {
+        "provenance": {
+          "enum": [
+            "import",
+            "omr",
+            "manual"
+          ],
+          "description": "来源标记：导入 / 识别(OMR) / 手录。与 type 的格式类型正交（方案 5.1 的“来源标记”）。"
+        },
+        "type": {
+          "enum": [
+            "image",
+            "pdf",
+            "musicxml",
+            "midi",
+            "manual"
+          ],
+          "description": "来源标记：导入/识别/手录。"
+        },
+        "source_file_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "原始文件引用：本地 URI/内容哈希；无文件（手录）为 null。"
+        },
+        "musicxml_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "仅 MusicXML 导入时有值，例如 4.0。"
+        },
+        "raw_assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/raw_asset"
+          },
+          "description": "原图、矫正图、二值图全部保留（方案 4.2）。"
+        }
+      }
+    },
+    "raw_asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "kind",
+        "file_ref",
+        "sha256",
+        "width_px",
+        "height_px"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "original",
+            "rectified",
+            "binarized"
+          ]
+        },
+        "file_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "width_px": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height_px": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "tuning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "tuning_id",
+        "name",
+        "strings"
+      ],
+      "description": "定弦快照。内嵌而非仅 id，保证离线可复现；特殊调弦只改 open_pitch_midi，线数恒为 6（F-06）。",
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/semver"
+        },
+        "tuning_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "standard / drop_d / 自定义 id。"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "strings": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/string_tuning"
+          },
+          "description": "按 1..6 弦（细→粗）排列，恰好 6 根。"
+        }
+      }
+    },
+    "string_tuning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "string_id",
+        "open_pitch_midi",
+        "open_pitch_name",
+        "open_string_label"
+      ],
+      "properties": {
+        "string_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "open_pitch_midi": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127,
+          "description": "标准定弦 E4=64, B3=59, G3=55, D3=50, A2=45, E2=40。"
+        },
+        "open_pitch_name": {
+          "type": "string",
+          "pattern": "^[A-G](bb|##|b|#)?-?[0-9]{1,2}$"
+        },
+        "open_string_label": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part_id",
+        "name",
+        "instrument",
+        "staff_count"
+      ],
+      "properties": {
+        "part_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "instrument": {
+          "type": "string",
+          "description": "例如 classical_guitar；空字符串表示未标注。"
+        },
+        "staff_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      }
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measure_index",
+        "number",
+        "start_tick",
+        "duration_ticks",
+        "voices"
+      ],
+      "description": "谱面小节。measure_index 是唯一地址；number 只用于界面显示，反复段落可能重复。",
+      "properties": {
+        "measure_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "number": {
+          "type": "string",
+          "minLength": 1,
+          "description": "显示用小节号，可为 12a。"
+        },
+        "start_tick": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "从乐曲开头的绝对 tick。"
+        },
+        "duration_ticks": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "小节名义长度；弱起小节可小于拍号。"
+        },
+        "voices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/voice"
+          }
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "voice_index",
+        "part_id",
+        "staff_index",
+        "events"
+      ],
+      "properties": {
+        "voice_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "part_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "staff_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "event.schema.json"
+          },
+          "description": "按 onset_tick 升序；同 onset 时按 note_id 升序，顺序稳定。"
+        }
+      }
+    },
+    "playback_structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repeats",
+        "voltas",
+        "jumps"
+      ],
+      "description": "作者结构（展开输入）。与 LinearTimeline.playback_map（展开输出）不是同一结构。",
+      "properties": {
+        "repeats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/repeat"
+          }
+        },
+        "voltas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/volta"
+          }
+        },
+        "jumps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/jump"
+          }
+        }
+      }
+    },
+    "repeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_measure_index",
+        "to_measure_index",
+        "times"
+      ],
+      "properties": {
+        "from_measure_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_measure_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "times": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "播放遍数，默认 2。"
+        }
+      }
+    },
+    "volta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "volta_group_id",
+        "pass_number",
+        "from_measure_index",
+        "to_measure_index"
+      ],
+      "properties": {
+        "volta_group_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pass_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "from_measure_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_measure_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "jump": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "from_measure_index",
+        "target_measure_index",
+        "fine_measure_index",
+        "coda_measure_index"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "dc",
+            "ds",
+            "coda",
+            "fine",
+            "to_coda"
+          ]
+        },
+        "from_measure_index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "记号所在小节。"
+        },
+        "target_measure_index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "fine_measure_index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "coda_measure_index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "slur": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slur_id",
+        "from_note_id",
+        "to_note_id",
+        "kind"
+      ],
+      "description": "连音线（圆滑线）。hammer_on/pull_off 目标音右手为空且与源音同弦；slide 两端弦号相同、品位不同。",
+      "properties": {
+        "slur_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_note_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_note_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "hammer_on",
+            "pull_off",
+            "slide",
+            "legato"
+          ]
+        }
+      }
+    },
+    "tempo_mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measure_index",
+        "tick_in_measure",
+        "bpm",
+        "text"
+      ],
+      "properties": {
+        "measure_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tick_in_measure": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bpm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "key_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measure_index",
+        "fifths",
+        "mode"
+      ],
+      "properties": {
+        "measure_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fifths": {
+          "type": "integer",
+          "minimum": -7,
+          "maximum": 7
+        },
+        "mode": {
+          "enum": [
+            "major",
+            "minor"
+          ]
+        }
+      }
+    },
+    "time_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measure_index",
+        "beats",
+        "beat_type"
+      ],
+      "properties": {
+        "measure_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "beats": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "beat_type": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32,
+            64
+          ]
+        }
+      }
+    },
+    "rehearsal_mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measure_index",
+        "text"
+      ],
+      "properties": {
+        "measure_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "revision_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "timestamp_utc",
+        "actor",
+        "change_kind",
+        "note"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "change_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unparsed_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "parent_path",
+        "order_index",
+        "source_format",
+        "raw_fragment",
+        "reason"
+      ],
+      "description": "无法映射的节点。原始片段、父节点路径、顺序索引三者缺一不可，否则无法往返还原。",
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parent_path": {
+          "type": "string",
+          "description": "JSON Pointer/XPath 风格；根为 \"\"。"
+        },
+        "order_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_format": {
+          "enum": [
+            "musicxml",
+            "midi",
+            "image",
+            "manual"
+          ]
+        },
+        "raw_fragment": {
+          "type": "string",
+          "description": "原始 XML/JSON 片段，不得摘要化。"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

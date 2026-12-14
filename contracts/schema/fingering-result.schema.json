@@ -1,0 +1,464 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guitar-score.local/contracts/schema/fingering-result.schema.json",
+  "title": "FingeringResult",
+  "description": "指法求解输出（方案 5.6 / 7.9）：1–3 条候选、逐音 assignment、七项代价明细、锁定标记。硬约束违反必须为 0；锁定音不得被任何候选或局部重算改动。",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "timeline_revision",
+    "algo_version",
+    "locked_note_ids",
+    "candidate_count",
+    "selected_candidate_rank",
+    "candidates",
+    "unsolvable"
+  ],
+  "properties": {
+    "version": {
+      "$ref": "#/$defs/semver",
+      "description": "数据模型版本。"
+    },
+    "timeline_revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "输入 LinearTimeline.score_revision；不一致即失效。"
+    },
+    "algo_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "权重表版本 + 算法版本，用于复现。"
+    },
+    "locked_note_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "用户锁定、本次求解不得改动的音。与 assignment.user_modified=true 共同构成锁。"
+    },
+    "candidate_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "实际输出的候选数；默认 1，最多 3。无解时为 0。"
+    },
+    "selected_candidate_rank": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "默认应用哪条候选，1 = 最省力；0 = 无解/无候选。UI 必须能切换并看到差异。"
+    },
+    "candidates": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/fingering_solution"
+      },
+      "description": "按 candidate_rank 升序；同 rank 不允许重复。"
+    },
+    "unsolvable": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unsolvable_event"
+      },
+      "description": "无解事件；非空表示该区间物理不可达，不是静默丢音。"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "unsolvable": {
+            "maxItems": 0
+          }
+        },
+        "required": [
+          "unsolvable"
+        ]
+      },
+      "then": {
+        "properties": {
+          "candidate_count": {
+            "minimum": 1
+          },
+          "candidates": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "candidates": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "candidates"
+        ]
+      },
+      "then": {
+        "properties": {
+          "selected_candidate_rank": {
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "fingering_solution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_rank",
+        "label",
+        "total_cost",
+        "move_count",
+        "max_span",
+        "barre_count",
+        "hold_break_count",
+        "assignments"
+      ],
+      "properties": {
+        "candidate_rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "label": {
+          "enum": [
+            "least_effort",
+            "fewest_moves",
+            "classic_positions"
+          ],
+          "description": "候选优化目标：最省力 / 最少换把 / 最经典把位。"
+        },
+        "total_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "move_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "换把次数。"
+        },
+        "max_span": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "最大伸展（品）。"
+        },
+        "barre_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hold_break_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "保留音破坏次数；硬约束满足时应为 0。"
+        },
+        "assignments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fingering_assignment"
+          },
+          "description": "与时间轴同序、每个发声事件一条；休止符与纯延音终点不产生新 assignment。"
+        }
+      }
+    },
+    "fingering_assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "note_id",
+        "linear_index",
+        "chord_id",
+        "string_id",
+        "fret",
+        "left_finger",
+        "right_finger",
+        "barre_group_id",
+        "hand_shape_id",
+        "position",
+        "is_hold",
+        "is_slide",
+        "candidate_rank",
+        "total_cost",
+        "cost_breakdown",
+        "rule_violations",
+        "user_modified",
+        "algo_version"
+      ],
+      "description": "方案 5.6 的逐音指法。字段名是冻结项，不得增删语义。",
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linear_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chord_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "string_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "fret": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19
+        },
+        "left_finger": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4,
+          "description": "空弦为 null。"
+        },
+        "right_finger": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "p",
+            "i",
+            "m",
+            "a",
+            null
+          ],
+          "description": "延音终点与连音 hammer/pull 目标必须为 null（F-03）。"
+        },
+        "barre_group_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hand_shape_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 19,
+          "description": "食指所在品；0 = 开放把位。"
+        },
+        "is_hold": {
+          "type": "boolean"
+        },
+        "is_slide": {
+          "type": "boolean"
+        },
+        "candidate_rank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "total_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_breakdown": {
+          "$ref": "#/$defs/cost_breakdown"
+        },
+        "rule_violations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule_violation"
+          },
+          "description": "硬约束违反必须为空；软规则违反只能 warn。"
+        },
+        "user_modified": {
+          "type": "boolean",
+          "description": "用户手动改过。重算不得覆盖，且视为隐式锁定。"
+        },
+        "algo_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "cost_breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "move",
+        "stretch",
+        "hold",
+        "melody",
+        "righthand",
+        "barre",
+        "position",
+        "details"
+      ],
+      "description": "方案 5.6 / 7.7 的七项子代价。键名固定；每项非负、可解释。",
+      "properties": {
+        "move": {
+          "type": "number",
+          "minimum": 0,
+          "description": "换把距离与次数。"
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 0,
+          "description": "左手伸展与扩指难度。"
+        },
+        "hold": {
+          "type": "number",
+          "minimum": 0,
+          "description": "保留音破坏。"
+        },
+        "melody": {
+          "type": "number",
+          "minimum": 0,
+          "description": "旋律线条与声部优先。"
+        },
+        "righthand": {
+          "type": "number",
+          "minimum": 0,
+          "description": "跨弦跳跃与右手难度。"
+        },
+        "barre": {
+          "type": "number",
+          "minimum": 0,
+          "description": "横按与复杂和弦成本。"
+        },
+        "position": {
+          "type": "number",
+          "minimum": 0,
+          "description": "偏离常用把位。"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cost_detail"
+          },
+          "description": "可解释明细；至少记录换把的起止把位与移动时间窗口。"
+        }
+      }
+    },
+    "cost_detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "description",
+        "value",
+        "from_position",
+        "to_position",
+        "from_note_id",
+        "to_note_id"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "move/stretch/hold/melody/righthand/barre/position。"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "from_position": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "to_position": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "from_note_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to_note_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "rule_violation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "severity",
+        "message"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "稳定规则码，例如 HARD_STRING_CONFLICT。"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "unsolvable_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "linear_index",
+        "note_id",
+        "reason"
+      ],
+      "properties": {
+        "linear_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "note_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "例如 NO_STRING_FRET_COMBINATION。"
+        }
+      }
+    }
+  }
+}
