@@ -25,14 +25,24 @@ interface LayoutEngine {
      *
      * 前置：`score.score_revision == fingering.timeline_revision`（过期输入应拒绝，
      *       抛 [ContractPreconditionException]）；`vp.width_px/vp.height_px > 0`。
+     * **排版按记谱顺序，不按演奏顺序（这是硬约束）。**
+     * 一份带反复记号的乐谱只印一遍：反复的段落靠反复记号表示，绝不把同一段
+     * 音乐印两遍。`score` 是记谱结构的权威来源，排版层只遍历它一次。
+     * [timeline] 的唯一用途是建立「线性序号 → 谱面位置」的映射，供光标跟随与
+     * 错误高亮使用；它**不得**改变印出来的内容或列数。
      * 后置：
-     * - 所有 system 的 `measure_span` 覆盖全部小节，不重叠、不遗漏；
-     * - `linear_index_span` 覆盖全部线性事件，且 `event_x.size == span 长度`；
+     * - 每个小节在谱面上恰好出现一次；`measure_span` 按记谱顺序推进，
+     *   在单个 system 内是合法连续区间 `from <= to`，相邻 system 不前移；
+     * - `event_x` 的列由记谱结构决定；**同一 `note_id` 的多遍共享同一个 x**
+     *   （`eventX(linearIndex)` 对多遍返回相同值），这是「只印一遍」的直接推论；
+     * - `linear_index_span` 记录该 system 覆盖的线性序号区间，**允许因反复而
+     *   出现非连续**（一个 system 可能同时容纳第 1 遍的 m3 与第 2 遍的 m4）；
      * - **线性序号一律取 [timeline] 的 `events[i].linear_index`，排版层不得自行按
      *   (measure_index, onset) 编号**——有反复时两者不同，自行编号会让光标与
      *   高亮错位（T-0207 实测踩到过）。`timeline.score_revision` 与
-     *   `score.score_revision` 不一致时必须拒绝并返回过期错误，不得静默排版；
-     * - `event_x` 严格升序（同一时刻的和弦音共享同一个 x，因此允许相等）；
+     *   `score.score_revision` 不一致时必须拒绝，不得静默排版；
+     * - `event_x` 在同一 system 内严格升序（同一时刻的和弦音共享同一个 x，
+     *   因此允许相等）；不同 system 之间不比较大小；
      * - 五线谱/六线谱共用同一 `event_x`，渲染层不得有第二套；
      * - `built_from` 记录引擎/字体/规则版本，便于复现；
      * - 返回值是派生物，不是权威数据；不得写回 Score 或数据库。

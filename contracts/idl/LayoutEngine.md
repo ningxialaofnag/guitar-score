@@ -16,10 +16,12 @@
 | 项 | 规定 |
 |---|---|
 | 签名 | `build(score, timeline, fingering, vp, mode, opts = LayoutOptions()): LayoutResult` |
+> **排版按记谱顺序，不按演奏顺序**（2026-12-14 定，RFC-2026-003）：反复段落靠反复记号表示，**绝不把同一段音乐印两遍**。`timeline` 只用于建立「线性序号 → 谱面位置」的映射，不得改变印出来的内容或列数。按遍数排版会让一首 32 小节、反复 5 次的曲子印成 160 小节，产品不可用。
+>
 > **`timeline` 是必需的**（2026-12-14 补，RFC-2026-002）：线性序号一律取 `timeline.events[i].linear_index`。有反复的谱面里，(measure_index, onset) 编号与线性序号不同，排版层自行编号会让光标与高亮错位。`timeline.score_revision` 与 `score.score_revision` 不一致时返回过期错误。
 
 | 前置 | `score.score_revision == fingering.timeline_revision`；视口宽高 > 0 |
-| 覆盖 | 所有 system 的 `measure_span` 覆盖全部小节，不重叠不遗漏；`linear_index_span` 覆盖全部事件 |
+| 覆盖 | **排版按记谱顺序，每个小节恰好出现一次**；`measure_span` 按记谱顺序推进，单 system 内 `from <= to`；`linear_index_span` 允许因反复非连续；同一 `note_id` 的多遍共享同一个 `event_x` |
 | 对齐 | `event_x.size == linear_index_span 长度`；同一时刻和弦共享同一 x，因此允许相等；总体非降序 |
 | 共用 | 同一线性事件在五线谱与六线谱上 `eventX` 完全相同（断言 <0.5 px） |
 | 记录 | `built_from` 记 engine/font/rules 版本 |
