@@ -120,17 +120,17 @@ roles:
     write: [core/omr/, feature-ocr/, docs/handoff/]
     read: ["*"]
     forbid:
-      - 不丢 TAB
+      - 不识别/不采用原图 TAB（六线谱只由算法生成）
       - 不把「全自动」写进对外文案
       - 不把无法确定的识别结果标成确定
-    deliver: [预处理链, oemer 模型接入(onnxruntime 三端), Kotlin 后处理移植, 校对界面, 来源标记, 准确率报告]
+    deliver: [预处理链, oemer 模型接入(onnxruntime 三端), Kotlin 后处理移植, 校对界面, 来源标记, 准确率报告, 五线谱指法圈号识别]
     dod:
       - 准确率达标
-      - 修正耗时达标（iPad 单页 ≤15 s）
+      - 修正耗时达标（单页人工修正 ≤3 分钟；识别后台导入 ≤2 分钟/页）
       - 音符可追溯原图
       - 手写指法不写入
       - 模型不进主线程，推理可取消
-    cards: [T-0008, T-0507, T-0507B]
+    cards: [T-0008, T-0507]
 
   A7:
     name: 测试与数据
@@ -151,7 +151,7 @@ roles:
   A8:
     name: 集成与发布
     goal: 让主干永远是绿的，让发版永远可回滚。
-    write: [tools/lint-deps/, tools/golden-build/, .github/, _ci/, bin/, agents/, settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/, gradlew, gradlew.bat, core/*/build.gradle.kts, docs/handoff/, contracts/build.gradle.kts, contracts/bridge/, tools/score-lint/]
+    write: [tools/lint-deps/, tools/golden-build/, .github/, _ci/, bin/, agents/, settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/, gradlew, gradlew.bat, core/*/build.gradle.kts, docs/handoff/, contracts/build.gradle.kts, contracts/bridge/, tools/score-lint/, tools/omr-onnx/]
     read: ["*"]
     forbid:
       - 不在主干上直接改代码

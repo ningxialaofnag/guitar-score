@@ -1,4 +1,4 @@
-# 42 张任务卡 —— 由《开发手册 v1.1》表 9-2 抽取，不要手改；改手册后重跑 tools/import_cards.py
+# 41 张任务卡 —— 由《开发手册 v1.2》表 9-2 抽取，不要手改；改手册后重跑 tools/import_cards.py
 version: 1
 cards:
   - id: T-0001
@@ -46,9 +46,9 @@ cards:
   - id: T-0008
     wave: W0
     role: A6
-    title: "oemer 模型移动端验证（iPad 真机耗时 + 20 页拍照谱准确率）"
+    title: "五线谱识别准确率初测（20 页自建样本，清晰谱与老教材各半）"
     deps: "—"
-    deliverable: "单页耗时与准确率初值 + ONNX 模型清单与体积"
+    deliverable: "准确率初值 + 结论"
   - id: T-0101
     wave: W1
     role: A2
@@ -220,15 +220,9 @@ cards:
   - id: T-0507
     wave: W4–W6
     role: A6
-    title: "识别通道前半：预处理、onnxruntime 三端接入、Kotlin 后处理移植（谱线/音符/符号）"
+    title: "识别通道：预处理、引擎接入、五线谱识别、指法标记识别"
     deps: "T-0006/T-0008"
-    deliverable: "core/omr 推理封装 + 谱线/音符/符号提取（Kotlin）"
-  - id: T-0507B
-    wave: W6
-    role: A6
-    title: "TAB 独立识别：弦线定位、品位数字、圈号与 pima，与五线谱交叉校验"
-    deps: "T-0507"
-    deliverable: "TAB 识别结果 + 音高一致性校验（不一致即报冲突）"
+    deliverable: "五线谱识别结果 + 指法圈号识别（作为候选指法）"
   - id: T-0508
     wave: W6
     role: A8
@@ -238,9 +232,9 @@ cards:
   - id: T-0601
     wave: W6
     role: A4
-    title: "鸿蒙 NEXT 原生适配与真机验收（CMP ohos 分支 + @ohos/onnxruntime）"
+    title: "鸿蒙兼容层测试"
     deps: "T-0404"
-    deliverable: "鸿蒙原生构建 + 验收报告"
+    deliverable: "兼容性报告"
   - id: T-0602
     wave: W6
     role: A4
