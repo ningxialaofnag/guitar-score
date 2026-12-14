@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 23 张，导入→指法→排版→播放/光标与演奏模式已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 24 张，导入→指法→排版→播放/光标、演奏模式与手写批注已端到端跑通。
 
 waves:
   W0: doing
@@ -98,6 +98,11 @@ cards:
     at: "2026-12-14"
     commit: 2754e02
     note: 演奏模式接入 iPad 外壳（看谱页「演奏」入口/--performance），复用 PerformanceScoreView 自动推进、一行一页 2.88 mm 线距；USB HID 踏板/键盘映射（PageDown/↓/→/空格/回车=下一行，PageUp/↑/←=上一行，Esc/P=暂停）、Swift 宿主 pressesBegan→PedalBridge→会话；iOS idleTimerDisabled 常亮；锁定防误触（触摸不翻行、控制条隐藏、长按解锁，踏板仍有效）；39 个 app 测试全绿（新增 8）；模拟器实测第 1 行 12s 后到第 3 行、锁定态截图。缺口：真实蓝牙踏板与真机常亮未实测（无设备/无 GUI 模拟器按键注入）、反复行时间仍未展开、演奏模式未联动音频、防误触是锁定开关非手掌识别、安卓/鸿蒙未接
+  T-0403:
+    state: done
+    at: "2026-12-14"
+    commit: 343a781
+    note: 手写笔批注层：看谱页新增批注模式，墨迹画在独立于 ScoreRenderer 的覆盖层 Canvas 上，绘制与指针事件只读 renderer.currentTransform()（不自行推算变换）；批注存字形锚点+逻辑像素相对偏移，另存 Documents/Annotations/<score_id>.msa（MSA1 文本、坏文件不崩、全清删文件）；工具条加撤销、清除本页、缩放 100/125/150/200%；锚点优先级 notehead>rest>其它带事件字形>线，失锚跳过不猜；ZOOM/SCROLL/PAGE_TURN/MODE_SWITCH 四事件双向通道；app 测试 53 全绿（新增 14）；jvm 实测输入管线 0.0035 ms/点、覆盖层 50 笔 2000 点重锚 0.9 ms/帧；模拟器实测 100% 与 150% 墨迹贴同一符头、重启后仍在（3 张截图）。缺口：真实 Apple Pencil 与触摸手势未实测（无头模拟器不能注入触摸，演示笔画走同一条 builder 管线）、50 ms 含上屏未测、批注不进演奏/导出、无橡皮/重做/笔色、无多端同步、批注模式无手掌拒绝、安卓/鸿蒙未接
 
   T-0305:
     state: done
