@@ -23,6 +23,7 @@
 - `docs/handoff/`
 - `contracts/build.gradle.kts`
 - `contracts/bridge/`
+- `tools/score-lint/`
 
 除上面这些路径，**任何文件都不许写**。需要改别人的目录，按手册 §2.5 四种方式之一走：
 提 RFC / 提需求单 / 结对（对方写、你审） / 等对方合完再 rebase。

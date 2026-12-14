@@ -24,7 +24,7 @@ roles:
   A1:
     name: 核心算法
     goal: 把五线谱变成能照着弹的六线谱指法。关键路径上最重的一环，约 11–13 人周。
-    write: [core/fingering/, core/righthand/, tools/score-lint/, docs/handoff/]
+    write: [core/fingering/, core/righthand/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不改黄金集
@@ -151,7 +151,7 @@ roles:
   A8:
     name: 集成与发布
     goal: 让主干永远是绿的，让发版永远可回滚。
-    write: [tools/lint-deps/, tools/golden-build/, .github/, _ci/, bin/, agents/, settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/, gradlew, gradlew.bat, core/*/build.gradle.kts, docs/handoff/, contracts/build.gradle.kts, contracts/bridge/]
+    write: [tools/lint-deps/, tools/golden-build/, .github/, _ci/, bin/, agents/, settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/, gradlew, gradlew.bat, core/*/build.gradle.kts, docs/handoff/, contracts/build.gradle.kts, contracts/bridge/, tools/score-lint/]
     read: ["*"]
     forbid:
       - 不在主干上直接改代码

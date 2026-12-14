@@ -9,7 +9,6 @@
 ## 写权（唯一）
 - `core/fingering/`
 - `core/righthand/`
-- `tools/score-lint/`
 - `docs/handoff/`
 
 除上面这些路径，**任何文件都不许写**。需要改别人的目录，按手册 §2.5 四种方式之一走：
