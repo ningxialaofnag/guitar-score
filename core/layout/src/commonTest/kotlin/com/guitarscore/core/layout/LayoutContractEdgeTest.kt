@@ -1,0 +1,113 @@
+package com.guitarscore.core.layout
+
+import com.guitarscore.contract.BudgetExceededException
+import com.guitarscore.contract.CancellationToken
+import com.guitarscore.contract.ContractCancelledException
+import com.guitarscore.contract.InvalidateReason
+import com.guitarscore.contract.LayoutMode
+import com.guitarscore.contract.LayoutOptions
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+/**
+ * 契约边界：取消、硬预算、`built_from`、缓存键、按 system 失效。
+ *
+ * 其中「按 system 失效」是**实现扩展**：契约的 `invalidate(reason)` 只带原因，没有行号，
+ * 已经写进交接单作为契约缺口（局部重绘 0.51 ms 要靠行级脏集才有意义）。
+ */
+class LayoutContractEdgeTest {
+
+    @Test
+    fun cancelled_build_throws_and_does_not_return_partial_result() {
+        val score = simpleScore(4)
+        val engine = ScoreLayoutEngine()
+        assertFailsWith<ContractCancelledException> {
+            engine.build(
+                score = score,
+                fingering = emptyFingering(score.score_revision),
+                vp = portraitViewport(),
+                mode = LayoutMode.PAGE,
+                opts = LayoutOptions(cancellation = CancellationToken { true }),
+            )
+        }
+    }
+
+    @Test
+    fun zero_budget_throws_budget_exceeded() {
+        val score = simpleScore(4)
+        assertFailsWith<BudgetExceededException> {
+            buildLayout(score, opts = LayoutOptions(time_budget_ms = 0))
+        }
+    }
+
+    @Test
+    fun built_from_records_engine_font_and_requested_rules_version() {
+        val withOverride = buildLayout(
+            simpleScore(4),
+            opts = LayoutOptions(rules_version = "layout-rules/test-9"),
+        )
+        assertEquals("layout-rules/test-9", withOverride.built_from.rules_version)
+        assertEquals("layout-engine/0.1.0", withOverride.built_from.engine_version)
+        assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
+
+        val default = buildLayout(simpleScore(4))
+        assertEquals(LayoutRules.DEFAULT_RULES_VERSION, default.built_from.rules_version)
+    }
+
+    @Test
+    fun layout_id_changes_whenever_the_cache_key_changes() {
+        val score = simpleScore(10)
+        val baseline = buildLayout(score)
+        assertEquals(baseline.layout_id, buildLayout(score).layout_id, "同输入必须同 layout_id")
+
+        // viewport 变 → 缓存键变
+        assertNotEquals(
+            baseline.layout_id,
+            buildLayout(score, viewport = portraitViewport(width = 900.0)).layout_id,
+        )
+        // mode 变 → 缓存键变（PAGE 与 PERFORMANCE 的 x 相同，但分页不同）
+        assertNotEquals(
+            baseline.layout_id,
+            buildLayout(score, mode = LayoutMode.PERFORMANCE).layout_id,
+        )
+        // 规则变（线距）→ 断行变 → layout_id 必须变
+        assertNotEquals(
+            baseline.layout_id,
+            buildLayout(score, rules = LayoutRules(staff_space_mm = 2.88)).layout_id,
+        )
+        // score_revision 变 → 缓存键变
+        val revised = simpleScore(10, scoreRevision = TEST_SCORE_REVISION + 1)
+        assertNotEquals(baseline.layout_id, buildLayout(revised).layout_id)
+    }
+
+    @Test
+    fun per_system_invalidation_targets_selected_rows_only() {
+        val layout = buildLayout(simpleScore(60))
+        assertTrue(layout.invalidated_system_indices.isEmpty())
+        assertTrue(layout.is_valid)
+
+        layout.invalidateSystems(InvalidateReason.EDIT, listOf(2))
+        assertFalse(layout.is_valid)
+        assertEquals(setOf(2), layout.invalidated_system_indices)
+        assertTrue(layout.isSystemInvalidated(2))
+        assertFalse(layout.isSystemInvalidated(0))
+
+        // 坐标只在重建时变：标脏本身不改变任何旧坐标。
+        val before = layout.eventX(8)
+        layout.invalidateSystems(InvalidateReason.EDIT, listOf(0, 1))
+        assertEquals(setOf(0, 1, 2), layout.invalidated_system_indices)
+        assertEquals(before, layout.eventX(8))
+
+        // 契约级 invalidate 没有行号 → 保守地全部标脏。
+        layout.invalidate(InvalidateReason.VIEWPORT)
+        assertEquals(layout.system_count, layout.invalidated_system_indices.size)
+
+        assertFailsWith<IndexOutOfBoundsException> {
+            layout.invalidateSystems(InvalidateReason.EDIT, listOf(layout.system_count))
+        }
+    }
+}
