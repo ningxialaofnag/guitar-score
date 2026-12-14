@@ -48,7 +48,8 @@
     手写指法只产生 warning，不写进 Score；
   - `toProofreadingPage(...)` 额外带回 `fingeringMatches`，供后续校对界面使用。
   - `HomrOmrAdapterTest`（jvmTest）：8vb 发声音高、每个发声音符都有归一化 bbox、事件指法字段为 null、
-    `ScoreSemantics.validate` 无 ERROR、手写候选产生 warning。
+    `ScoreSemantics.validate` 无 ERROR、手写候选产生 warning、Score→MusicXML（`MusicXmlWriter`）→Score
+    往返后发声音高/时值一致（保存/导出数据层）。
 - 限制：`raw_assets[0].sha256` 由调用方传入（`:core:musicxml` 的 SHA-256 是 internal），默认占位
   64 个 0；平台入口应在调用前用真实原图字节哈希填入。
 
@@ -57,6 +58,14 @@
 - `HomrPipeline` 新增 `skipTabSystems`（默认 false）：为 true 时在 CLAHE/segnet 之前用现有
   `detectPageLayout` 找到非五线谱系统并用 `notationOnlyPage` 整带涂白；坐标不变（涂白的是同一页面）。
   未加此步时与 homr 参考一致；加此步仍不识别 TAB、不产生 TAB 结果。
+
+### 1.6 乐理校验实跑（真实页 doc01 p0033）
+
+- `ScoreSemantics.validate` 对真实页识别结果：**5 个 ERROR（全部 `SLUR_PITCH_SAME`）**、1 个 WARN
+  （`ACCIDENTAL_REDUNDANT`，n1-22-1 的 flat 作用域冗余）、0 个 INFO。
+- 这 5 条是 homr 对同音连线的读法问题（同音相连应是 tie 不是 slur）；按路线要求保留为校对界面
+  的 ERROR 级问题提示，不在导出前静默改成延音线（改与不改都要让用户看到依据）。校对界面需支持
+  这类问题的逐条确认/修正，这也是 P3 剩余 UI 工作的一部分。
 
 ## 2. 尚未完成（P3 剩余，不粉饰）
 

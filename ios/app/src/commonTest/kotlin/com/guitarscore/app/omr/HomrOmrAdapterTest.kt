@@ -12,6 +12,8 @@ import com.guitarscore.core.omr.homr.HomrImageBox
 import com.guitarscore.core.omr.homr.HomrRecognitionResult
 import com.guitarscore.core.omr.homr.HomrXmlGeneratorArguments
 import com.guitarscore.core.omr.homr.generateHomrMusicXmlDocument
+import com.guitarscore.core.musicxml.MusicXmlWriter
+import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.ScoreSemantics
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -83,6 +85,13 @@ class HomrOmrAdapterTest {
         assertTrue(midis.containsAll(listOf(60, 64, 67)))
         val issues = ScoreSemantics.validate(omr.score)
         assertTrue(issues.none { it.severity == IssueSeverity.ERROR }, "unexpected analyzer errors: $issues")
-        assertTrue(omr.quality.reasons.isEmpty() || omr.quality.reasons.isNotEmpty())
+        // Save/export: Score -> MusicXML -> Score roundtrip keeps the sounding notes.
+        val exported = MusicXmlWriter.write(omr.score)
+        val reparsed = MusicXmlScoreParser().parse(exported.encodeToByteArray(), com.guitarscore.contract.ScoreFormat.MUSICXML)
+        val a = omr.score.measures.flatMap { it.voices }.flatMap { it.events }.filter { !it.is_rest }
+            .map { it.pitch_midi to it.duration_tick }.sortedBy { it.first ?: 0 }
+        val b = reparsed.measures.flatMap { it.voices }.flatMap { it.events }.filter { !it.is_rest }
+            .map { it.pitch_midi to it.duration_tick }.sortedBy { it.first ?: 0 }
+        assertEquals(a, b, "exported MusicXML must preserve sounding notes")
     }
 }

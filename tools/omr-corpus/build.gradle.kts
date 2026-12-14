@@ -42,6 +42,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:omr"))
     implementation(project(":core:musicxml"))
+    implementation(project(":core:semantic"))
     implementation(project(":tools:omr-onnx"))
     implementation("com.microsoft.onnxruntime:onnxruntime:1.20.0")
     testImplementation(kotlin("test-junit"))

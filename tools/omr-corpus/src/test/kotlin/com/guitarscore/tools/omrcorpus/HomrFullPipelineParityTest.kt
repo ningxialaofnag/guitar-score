@@ -6,6 +6,8 @@ import com.guitarscore.core.omr.homr.HomrEncodedSymbol
 import com.guitarscore.core.omr.homr.HomrPipeline
 import com.guitarscore.core.omr.homr.HomrPipelineSessions
 import com.guitarscore.core.omr.homr.HomrRgbImage
+import com.guitarscore.core.semantic.ScoreSemantics
+import com.guitarscore.contract.IssueSeverity
 import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
@@ -141,6 +143,12 @@ class HomrFullPipelineParityTest {
                 assertTrue(g!!.symbol?.imageBox != null, "no bbox for ${ev.note_id} (${g.symbol?.rhythm})")
             }
             println("mapped sounding events=$sounding generatedNotes=${generated.size}")
+            val issues = ScoreSemantics.validate(score)
+            println("validation errors=${issues.count { it.severity == IssueSeverity.ERROR }} " +
+                "warnings=${issues.count { it.severity == IssueSeverity.WARN }} " +
+                "infos=${issues.count { it.severity == IssueSeverity.INFO }}")
+            issues.filter { it.severity == IssueSeverity.ERROR }.take(10).forEach { println("  ERROR ${it.code}: ${it.message}") }
+            issues.filter { it.severity == IssueSeverity.WARN }.take(5).forEach { println("  WARN ${it.code}: ${it.message}") }
         } finally {
             listOf(segnet, encoder, decoder, relations, pieces, numbers).forEach { runCatching { it.close() } }
         }
