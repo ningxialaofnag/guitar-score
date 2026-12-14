@@ -111,8 +111,8 @@ for (s in symbols) {
 - **休止符分类**：已在第八批完成，见 `omr-rests.md`（`OmrRestDetector`：排除小节线与已匹配
   符头的符干、聚类合并、两阶段 `rests`/`rests_above8`）；谱号/调号通道的形态学开闭与 bbox
   合并仍没移植；
-- **调号与临时记号落位**：分类出的 `SHARP/FLAT/NATURAL` 还没按位置分「调号（谱表开头）」
-  与「临时记号（符头左侧）」，也没写进 `OmrSystemReading` / `OmrNotationReader`；
+- **调号与临时记号落位**：已在第十批完成，见 `omr-keys.md`（`OmrSymbolInterpreter` +
+  `OmrNotationReader` 的 `accidentals`）；临时记号作用域与系统内换谱号仍未做；
 - 真实 ONNX 模型端到端与平台侧 onnxruntime 三端适配器；
 - TAB 品位管线（T-0507B）、去倾斜接入默认预处理链、分系统倾斜/透视；
 - 真实 seg_net 输出上的阈值/词表/缩放校验（目前只在合成类别图与真实 SVM 权重上验证）；

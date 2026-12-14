@@ -141,6 +141,8 @@ data class OmrNotatedNote(
     val measureIndex: Int?,
     val pitch: OmrPitch?,
     val soundingMidi: Int?,
+    /** 匹配到的临时记号（升/降/还原）；没有时为 null。调号不记在这里，已并入音高 alter。 */
+    val accidental: AccidentalDisplay? = null,
 ) {
     val systemIndex: Int? get() = notehead.systemIndex
     val staffStep: Int? get() = notehead.staffStep
@@ -172,6 +174,8 @@ class OmrNotationReader(
         noteheads: List<OmrNotehead>,
         seg: SegShapes,
         readings: Map<Int, OmrSystemReading> = emptyMap(),
+        /** 临时记号：键是符头 blob id、值是该符头的临时记号（见 [OmrNotationSymbolReading.accidentalsByNoteId]）。 */
+        accidentals: Map<Int, AccidentalDisplay> = emptyMap(),
     ): OmrNotationResult {
         val barlines = barlineDetector.detect(seg, layout)
         val measures = OmrMeasureMap(barlines)
@@ -182,12 +186,14 @@ class OmrNotationReader(
                 OmrNotatedNote(notehead, null, null, null)
             } else {
                 val reading = readings[systemIndex] ?: OmrSystemReading()
-                val pitch = pitchDecoder.decode(reading.clef, staffStep, reading.keyFifths)
+                val accidental = accidentals[notehead.blob.id]
+                val pitch = pitchDecoder.decode(reading.clef, staffStep, reading.keyFifths, accidental)
                 OmrNotatedNote(
                     notehead = notehead,
                     measureIndex = measures.measureIndexOf(systemIndex, notehead.centroidX),
                     pitch = pitch,
                     soundingMidi = pitch.soundingMidi(reading.clef),
+                    accidental = accidental,
                 )
             }
         }
@@ -200,5 +206,6 @@ class OmrNotationReader(
         noteheads: List<OmrBlob>,
         seg: SegShapes,
         readings: Map<Int, OmrSystemReading> = emptyMap(),
-    ): OmrNotationResult = read(layout, assigner.assign(noteheads, layout), seg, readings)
+        accidentals: Map<Int, AccidentalDisplay> = emptyMap(),
+    ): OmrNotationResult = read(layout, assigner.assign(noteheads, layout), seg, readings, accidentals)
 }
