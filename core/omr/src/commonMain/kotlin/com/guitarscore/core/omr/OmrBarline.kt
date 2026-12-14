@@ -16,10 +16,14 @@ data class OmrBarline(
  * 从 seg_net 的「符干 / 休止符 / 小节线」合并通道里挑出小节线。
  *
  * 判定依据（都在系统自己的 [StaffSystem.linePitchPx] 上归一化，不依赖页面 DPI）：
- * - 高度至少 [minHeightInPitches] 个行距（五条线满跨 = 4 个行距），排除符干
- *   （符干约 1.75 个行距）与四分休止符（约 1.5 个行距）；
+ * - 高度至少 [minHeightInPitches] 个行距（五条线满跨 = 4 个行距），排除矮符干与休止符；
  * - 宽度不超过 [maxWidthInPitches] 个行距（小节线是细竖线）；
- * - 包围盒竖向上必须覆盖整组谱线：`top <= 顶线 + 1 行距` 且 `bottom >= 底线 - 1 行距`；
+ * - 包围盒竖向上必须覆盖整组谱线：`top <= 顶线 + tol 行距` 且
+ *   `bottom >= 底线 - tol 行距`，tol = [coverageToleranceInPitches]（默认 0.3）。
+ *   这一条是区分**小节线**与**符干**的关键：符干长 3.5 行距、以符头中心为端点，
+ *   贴顶线的符头（向下符干）或贴底线的符头（向上符干）至少会缺 0.5 行距，
+ *   因此只要 tol < 0.5 就不可能覆盖满整组谱线。早先的 ±1 行距会把这两种
+ *   3.5 行距符干误判成小节线，本批收紧（见 OmrBarlineDetectorTest）。
  * - 质心落在系统内容带内（TAB/UNKNOWN 系统不参与）。
  *
  * 双小节线/反复记号是两条相邻竖线，间距通常小于一个行距：在 [mergeGapInPitches]
@@ -30,11 +34,16 @@ class OmrBarlineDetector(
     val minHeightInPitches: Double = 3.0,
     val maxWidthInPitches: Double = 1.0,
     val mergeGapInPitches: Double = 0.75,
+    val coverageToleranceInPitches: Double = 0.3,
 ) {
     init {
         require(minHeightInPitches > 0.0) { "minHeightInPitches 必须为正：$minHeightInPitches" }
         require(maxWidthInPitches > 0.0) { "maxWidthInPitches 必须为正：$maxWidthInPitches" }
         require(mergeGapInPitches >= 0.0) { "mergeGapInPitches 不能为负：$mergeGapInPitches" }
+        require(coverageToleranceInPitches >= 0.0) { "coverageToleranceInPitches 不能为负：$coverageToleranceInPitches" }
+        require(coverageToleranceInPitches < 0.5) {
+            "coverageToleranceInPitches 必须小于 0.5，否则 3.5 行距的符干会被误判成小节线：$coverageToleranceInPitches"
+        }
     }
 
     fun detect(seg: SegShapes, layout: PageLayout): List<OmrBarline> {
@@ -48,8 +57,8 @@ class OmrBarlineDetector(
                     blob.centroidY >= band.top && blob.centroidY < band.bottom &&
                         blob.height >= minHeightInPitches * pitch &&
                         blob.width <= maxWidthInPitches * pitch &&
-                        blob.rect.top <= system.topLineY + pitch &&
-                        blob.rect.bottom >= system.bottomLineY - pitch
+                        blob.rect.top <= system.topLineY + coverageToleranceInPitches * pitch &&
+                        blob.rect.bottom >= system.bottomLineY - coverageToleranceInPitches * pitch
                 }
                 .map { OmrBarline(it, system.index, it.centroidX) }
                 .sortedBy { it.x }

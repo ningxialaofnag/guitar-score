@@ -140,4 +140,33 @@ class OmrBarlineDetectorTest {
         assertEquals(1, map.measureCount(0))
         assertEquals(0, map.measureIndexOf(0, 300.0))
     }
+
+    @Test
+    fun realisticStemsAreNotBarlinesUnderTightCoverageTolerance() {
+        val layout = layout()
+        val seg = seg(
+            listOf(
+                // 底线符头的向上符干：长 3.5 行距=35px，从 y=90 到 y=55，顶线 50 之上还差 5px（0.5 行距）。
+                blob(0, x = 150, top = 55, width = 2, height = 35),
+                // 顶线符头的向下符干：从 y=50 到 y=85，离底线 90 还差 5px。
+                blob(1, x = 170, top = 50, width = 2, height = 35),
+                // 真正的小节线：从顶线 50 到底线 90。
+                blob(2, x = 100, top = 50, width = 2, height = 40),
+            ),
+        )
+
+        val detected = OmrBarlineDetector().detect(seg, layout)
+
+        assertEquals(listOf(2), detected.map { it.blob.id }, "3.5 行距的符干不能被当成小节线")
+        assertEquals(101.0, detected.single().x)
+        // 旧的 ±1 行距容忍度会把上面这两根符干误判成小节线（见本批之前的行为）。
+    }
+
+    @Test
+    fun coverageToleranceMustStayBelowHalfPitch() {
+        assertFailsWith<IllegalArgumentException> { OmrBarlineDetector(coverageToleranceInPitches = -0.1) }
+        assertFailsWith<IllegalArgumentException> { OmrBarlineDetector(coverageToleranceInPitches = 0.5) }
+        assertFailsWith<IllegalArgumentException> { OmrBarlineDetector(coverageToleranceInPitches = 0.6) }
+        OmrBarlineDetector(coverageToleranceInPitches = 0.49)
+    }
 }

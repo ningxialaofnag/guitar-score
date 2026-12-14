@@ -33,6 +33,11 @@ data class OmrBlob(
     val centroidY: Double,
     val meanProbability: Double,
     val peakProbability: Float,
+    /**
+     * 包围盒内被本域像素完全围住、与包围盒外部不连通的非本域像素数（即空心符头的中空部分）。
+     * 只有包围盒不超过 [OmrShapeExtractor.MAX_HOLE_BBOX_PIXELS] 时计算，否则保守记为 0。
+     */
+    val enclosedHoleArea: Int = 0,
 ) {
     val width: Int get() = rect.width
     val height: Int get() = rect.height
@@ -138,15 +143,22 @@ class OmrShapeExtractor(
 
             val meanProbability = sumProbability / area
             if (area < minArea || meanProbability < minMeanProbability) continue
+            val rect = PixelRect(minX, minY, maxX + 1, maxY + 1)
+            val holeArea = if (rect.area <= MAX_HOLE_BBOX_PIXELS) {
+                enclosedHoleArea(rect, queue, tail, width)
+            } else {
+                0
+            }
             result += OmrBlob(
                 id = result.size,
                 channel = channel,
-                rect = PixelRect(minX, minY, maxX + 1, maxY + 1),
+                rect = rect,
                 area = area,
                 centroidX = sumX / area,
                 centroidY = sumY / area,
                 meanProbability = meanProbability,
                 peakProbability = peakProbability,
+                enclosedHoleArea = holeArea,
             )
         }
         return result
@@ -169,5 +181,68 @@ class OmrShapeExtractor(
             noteheads = extractBlobs(classMap, OmrSegChannel.NOTEHEAD),
             clefsKeysAccidentals = extractBlobs(classMap, OmrSegChannel.CLEF_KEY_ACCIDENTAL),
         )
+    }
+
+    /**
+     * 统计 [bbox] 内被本域围住的空格数：从包围盒四条边泛洪所有与外部连通的空格，
+     * 剩下未被外部触达的非本域像素就是「洞」。这是空心/实心符头判定的关键信号——
+     * 实心符头没有洞，空心符头的中空部分（背景或穿过其中的谱线像素）会被完整围住。
+     *
+     * 只需要本域的像素下标（[pixels] 的前 [pixelCount] 项，来自刚刚完成的 BFS 队列）。
+     * 复杂度 O(包围盒面积)，因此只对小包围盒（≤ [MAX_HOLE_BBOX_PIXELS]）调用。
+     */
+    internal fun enclosedHoleArea(
+        bbox: PixelRect,
+        pixels: IntArray,
+        pixelCount: Int,
+        pageWidth: Int,
+    ): Int {
+        val w = bbox.width
+        val h = bbox.height
+        val area = w * h
+        val blobMask = BooleanArray(area)
+        for (i in 0 until pixelCount) {
+            val pixel = pixels[i]
+            val x = pixel % pageWidth - bbox.left
+            val y = pixel / pageWidth - bbox.top
+            blobMask[y * w + x] = true
+        }
+        val outside = BooleanArray(area)
+        val queue = IntArray(area)
+        var head = 0
+        var tail = 0
+        fun push(cell: Int) {
+            if (!blobMask[cell] && !outside[cell]) {
+                outside[cell] = true
+                queue[tail++] = cell
+            }
+        }
+        for (x in 0 until w) {
+            push(x)
+            push((h - 1) * w + x)
+        }
+        for (y in 0 until h) {
+            push(y * w)
+            push(y * w + w - 1)
+        }
+        while (head < tail) {
+            val cell = queue[head++]
+            val x = cell % w
+            val y = cell / w
+            if (x > 0) push(cell - 1)
+            if (x + 1 < w) push(cell + 1)
+            if (y > 0) push(cell - w)
+            if (y + 1 < h) push(cell + w)
+        }
+        var hole = 0
+        for (i in 0 until area) {
+            if (!blobMask[i] && !outside[i]) hole++
+        }
+        return hole
+    }
+
+    companion object {
+        /** 只在包围盒不超过该像素数时做洞检测（空心/实心符头的包围盒通常远小于此值）。 */
+        const val MAX_HOLE_BBOX_PIXELS: Long = 262_144L
     }
 }

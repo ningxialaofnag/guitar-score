@@ -190,4 +190,39 @@ class OmrBlobsTest {
         val second = extractor.extractBlobs(map, OmrUnetChannel.SYMBOL)
         assertEquals(first, second, "同一类别图两次提取必须逐字段一致")
     }
+
+    @Test
+    fun computesEnclosedHoleAreaForRingsAndZeroForSolidOrOpenShapes() {
+        // 通道 2（符头）：粗笔画圆环（外 7×7、内空 3×3，中空里还有一个其它类别的像素）、
+        // 4×4 实心块、右侧开口的 C 形（内部与外部连通，不是洞）。
+        val builder = MapBuilder(24, 10, 4)
+        for (y in 1..7) for (x in 1..7) {
+            val onBorder = x <= 2 || x >= 6 || y <= 2 || y >= 6
+            if (onBorder) builder.pixel(x, y, OmrSegChannel.NOTEHEAD, 0.9f)
+        }
+        builder.pixel(4, 4, OmrSegChannel.STEM_REST_BARLINE, 0.8f)
+        for (y in 1..4) for (x in 10..13) builder.pixel(x, y, OmrSegChannel.NOTEHEAD, 0.9f)
+        for (y in 1..5) builder.pixel(16, y, OmrSegChannel.NOTEHEAD, 0.9f)
+        for (x in 16..20) {
+            builder.pixel(x, 1, OmrSegChannel.NOTEHEAD, 0.9f)
+            builder.pixel(x, 5, OmrSegChannel.NOTEHEAD, 0.9f)
+        }
+
+        val shapes = OmrShapeExtractor().extractSeg(builder.build())
+        val (ring, solid, open) = shapes.noteheads
+        assertEquals(listOf(0, 1, 2), shapes.noteheads.map { it.id })
+
+        assertEquals(PixelRect(1, 1, 8, 8), ring.rect)
+        assertEquals(40, ring.area, "7×7 外框减 3×3 中空")
+        assertEquals(9, ring.enclosedHoleArea, "中空 3×3 全部被围住，含其它类别的像素")
+        assertClose(40.0 / 49.0, ring.fillRatio)
+
+        assertEquals(PixelRect(10, 1, 14, 5), solid.rect)
+        assertEquals(16, solid.area)
+        assertEquals(0, solid.enclosedHoleArea, "实心块没有洞")
+
+        assertEquals(PixelRect(16, 1, 21, 6), open.rect)
+        assertEquals(13, open.area)
+        assertEquals(0, open.enclosedHoleArea, "右侧开口，内部与外部连通，不算洞")
+    }
 }
