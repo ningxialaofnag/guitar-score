@@ -47,10 +47,10 @@ cards:
     note: 120 位逐点断言（32 个测试全绿），standard/drop_d/dadgad，capo 显式叠加，不可达显式报错；iosArm64 编译通过
 
   T-0101:
-    state: doing
+    state: done
     at: "2026-12-14"
-    commit: —
-    note: 演奏顺序展开与死循环防护，含反复/一二房/D.S./D.C./Coda
+    commit: f7bccd6
+    note: 展开器 + 校验器，46 个测试（含 JVM 线程 join(2000) 真验证不挂死）；反复含嵌套与两种二房记法，跳转为全局不分声部
 
   T-0004:
     state: doing
