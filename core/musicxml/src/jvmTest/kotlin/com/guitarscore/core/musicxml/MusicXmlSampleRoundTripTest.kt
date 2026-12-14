@@ -56,9 +56,9 @@ class MusicXmlSampleRoundTripTest {
         assertEquals(8, score.measures.size)
         assertEquals(480, score.ticks_per_quarter)
         assertEquals(3, score.time_signatures[0].beats)
-        // G2 8vb：书写 E5 → 发 E4
+        // G2 8vb：书写 E5 → 发 E4；pitch_name 属书写侧，仍为 "E5"。
         assertEquals(64, score.measures[0].voices[0].events[0].pitch_midi)
-        assertEquals("E4", score.measures[0].voices[0].events[0].pitch_name)
+        assertEquals("E5", score.measures[0].voices[0].events[0].pitch_name)
 
         // 跨小节延音线
         val tieEvents = score.measures.flatMap { it.voices }.flatMap { it.events }.filter { it.tie != null }
@@ -88,6 +88,42 @@ class MusicXmlSampleRoundTripTest {
 
         assertAllTicksConsistent(score)
         assertRoundTrip(SAMPLE_SIMPLE)
+    }
+
+    @Test
+    fun sample_simple_monophonic_pitch_name_is_written_spelling() {
+        val score = parseSample(SAMPLE_SIMPLE)
+        val events = score.measures.flatMap { it.voices }.flatMap { it.events }.filter { !it.is_rest }
+        assertEquals(16, events.size)
+
+        // 全曲是 G2 + clef-octave-change=-1：pitch_name 必须是**书写**音名，
+        // 且能由 step/alter/octave 逐字拼回。反推发声音高会让每个音低一个八度，
+        // 排版层按它定位会把整页画低（T-0103 回归）。
+        events.forEach { event ->
+            val step = assertNotNull(event.step, "${event.note_id} 缺 step")
+            val alter = assertNotNull(event.alter, "${event.note_id} 缺 alter")
+            val octave = assertNotNull(event.octave, "${event.note_id} 缺 octave")
+            val accidental = when {
+                alter > 0 -> "#".repeat(alter)
+                alter < 0 -> "b".repeat(-alter)
+                else -> ""
+            }
+            assertEquals(
+                "$step$accidental$octave",
+                event.pitch_name,
+                "${event.note_id} 的 pitch_name 必须是书写拼写，不是发声音名",
+            )
+        }
+
+        // 第一个音：书写 E5（发 E4＝64）。
+        val first = events.first()
+        assertEquals("E5", first.pitch_name)
+        assertEquals(64, first.pitch_midi)
+
+        // 抽查带临时记号的音：书写 D♯5（发 D♯4＝63），不能退化成 "D#4"。
+        val dSharp = events.first { it.step?.name == "D" && it.alter == 1 }
+        assertEquals("D#5", dSharp.pitch_name)
+        assertEquals(63, dSharp.pitch_midi)
     }
 
     @Test

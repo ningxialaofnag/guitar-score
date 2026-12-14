@@ -39,7 +39,7 @@ val xml: String = MusicXmlWriter.write(score)                        // 非契�
 | `attributes/staves` | `Part.staff_count` | >2 时按 2 处理并保留原文 |
 | `attributes/clef` | **无字段** → unparsed | 但 `clef-octave-change` 参与音高换算（见下） |
 | `attributes/staff-details/staff-tuning` | `Score.tuning` | 与标准定弦一致时归一为 `standard` |
-| `note/pitch(step,alter,octave)` | `Event.step/alter/octave`（书写）+ `pitch_midi/pitch_name`（发声） | 发声 = 书写 + 12 × 谱号八度位移 |
+| `note/pitch(step,alter,octave)` | `Event.step/alter/octave/pitch_name`（书写）+ `pitch_midi`（发声） | 发声 = 书写 + 12 × 谱号八度位移；`pitch_name` 属书写侧（书写 C5 → "C5"，不是 "C4"） |
 | `note/rest`、`unpitched` | `Event.is_rest` | `unpitched` 按休止处理并保留原文 |
 | `note/accidental` | `Event.accidental_display` | 可选元素；源文件没写时按 §4 的规则**补出**，写了则原样保留 |
 | `note/chord` | `Event.chord_id` | 同组共享；单音为 null |

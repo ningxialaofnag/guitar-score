@@ -59,9 +59,11 @@ import com.guitarscore.core.model.Tuning as ModelTuning
  * 1. **延音线与连音线分开（F-03）**：`<tie>` / `<tied>` 只写 [Event.tie]；
  *    `<slur>` 与 `<technical>` 的 hammer-on / pull-off / slide 只写 [Score.slurs]
  *    与 [Event.slur_ids]。同一跨度上两者同时出现时 technical 优先，避免重复建对象。
- * 2. **书写拼写 vs 发声音高**：`step/alter/octave` 保存谱面书写拼写；
+ * 2. **书写拼写 vs 发声音高**：`step/alter/octave/pitch_name` 保存谱面书写拼写；
  *    `pitch_midi` 是发声音高。`G2 + clef-octave-change=-1` 的移八度谱号让
- *    sounding = written - 12。
+ *    sounding = written - 12。`pitch_name` 必须写**书写音名**（书写 C5 →
+ *    "C5"，而不是发音的 "C4"）：`core/layout` 的 `VerticalMapper.staffY` 优先
+ *    按它定位，反推发声音名会让整页低一个八度。
  * 3. **八度谱号没有模型字段**：`<clef>` 原文进 `unparsed_nodes`（契约缺口），
  *    但它的 `clef-octave-change` 参与音高换算；导出按路径放回原文，所以往返稳定。
  *
@@ -2133,7 +2135,17 @@ private class EventBuilder(
     fun build(voiceIndex: Int): Event {
         val sounding = !isRest
         val midi = if (sounding) pitchMidi else null
-        val step = if (sounding && stepIndex != null) PitchCodec.stepAt(stepIndex!!) else null
+        val writtenStep = if (sounding) stepIndex else null
+        val writtenOctave = if (sounding) octave else null
+        val step = if (writtenStep != null) PitchCodec.stepAt(writtenStep) else null
+        // pitch_name 是**书写拼写**，不是发声音名：谱号八度位移只改 pitch_midi。
+        // 用 sounding MIDI 反推名字会把 G2 8vb 下的书写 C5 写成 "C4"，排版层照它
+        // 定位就整页低一个八度（T-0103 回归）。这里与 step/alter/octave 同源。
+        val writtenName = if (writtenStep != null && writtenOctave != null) {
+            PitchCodec.writtenName(writtenStep, alter, writtenOctave)
+        } else {
+            null
+        }
         return Event(
             note_id = noteId,
             measure_index = measureIndex,
@@ -2142,7 +2154,7 @@ private class EventBuilder(
             onset_tick = onsetTick,
             duration_tick = if (isGrace) 0L else durationTick,
             pitch_midi = midi,
-            pitch_name = midi?.let { PitchCodec.nameOf(it) },
+            pitch_name = writtenName,
             step = step,
             alter = if (sounding && step != null) alter else null,
             octave = if (sounding && step != null) octave else null,

@@ -77,13 +77,32 @@ class MusicXmlParserTest {
         val score = parseMusicXml(CLEF_OCTAVE_XML)
         val event = score.measures[0].voices[0].events[0]
 
-        // 书写 E5（treble 8vb）实际发 E4。
+        // 书写 E5（treble 8vb）实际发 E4；pitch_name 属于书写侧，仍是 "E5"。
         assertEquals(64, event.pitch_midi)
-        assertEquals("E4", event.pitch_name)
+        assertEquals("E5", event.pitch_name)
         assertEquals(5, event.octave) // 书写拼写原样保留
         assertEquals(0, event.alter)
         // 谱号本身没有模型字段 → 以未解析片段保留（H2）。
         assertTrue(score.unparsed_nodes.any { it.raw_fragment.contains("<clef>") })
+    }
+
+    @Test
+    fun pitch_name_is_written_spelling_not_sounding_name() {
+        val score = parseMusicXml(WRITTEN_SPELLING_XML)
+        val events = score.measures[0].voices[0].events
+
+        // G2 + clef-octave-change=-1：书写 C5 发 C4（60），pitch_name 必须是 "C5"。
+        // 排版层按 pitch_name 做纵向定位；写成发声音名会让整页低一个八度。
+        assertEquals(60, events[0].pitch_midi)
+        assertEquals("C5", events[0].pitch_name)
+
+        // 拼写要带 alter：书写 B♭4 发 B♭3（58），名称不能被规范成 "A#4"。
+        assertEquals(58, events[1].pitch_midi)
+        assertEquals("Bb4", events[1].pitch_name)
+
+        // 升号同理：书写 F♯4 发 F♯3（54），名称不能写成 "G4"。
+        assertEquals(54, events[2].pitch_midi)
+        assertEquals("F#4", events[2].pitch_name)
     }
 
     @Test
@@ -587,6 +606,33 @@ private val CLEF_OCTAVE_XML = """
         <duration>4</duration>
         <voice>1</voice>
         <type>whole</type>
+      </note>
+    </measure>
+  </part>
+</score-partwise>
+""".trimIndent()
+
+private val WRITTEN_SPELLING_XML = """
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+      </attributes>
+      <note>
+        <pitch><step>C</step><octave>5</octave></pitch>
+        <duration>1</duration><voice>1</voice><type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch>
+        <duration>1</duration><voice>1</voice><type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+        <duration>2</duration><voice>1</voice><type>half</type>
       </note>
     </measure>
   </part>
