@@ -39,9 +39,9 @@ if [ -n "$ROLE" ]; then
   BA=(--role "$ROLE" --base "$BASE")
   [ -n "$RFC" ] && BA+=(--rfc "$RFC")
   if $PY _ci/check_boundary.py "${BA[@]}"; then
-    ok "写权边界（$ROLE）"
+    ok "写权边界（${ROLE}）"
   else
-    bad "写权边界（$ROLE）"
+    bad "写权边界（${ROLE}）"
   fi
 else
   bad "没有传 ROLE，无法校验写权边界（CI 必须注入 PR 作者角色）"
