@@ -52,6 +52,12 @@ cards:
     commit: c6e54be
     note: 候选枚举 38 个测试全绿；与指板表双向一致；300 音热态 2.5 µs/页；遗留 6 项规则待裁决
 
+  T-0103:
+    state: done
+    at: "2026-12-14"
+    commit: 0dffc87
+    note: MusicXML 导入导出 41 个测试全绿；200 小节解析 6 ms；H2 未解析节点按路径回填；留 7 项契约缺口待 A0 裁决
+
   T-0207:
     state: done
     at: "2026-12-14"
