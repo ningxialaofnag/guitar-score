@@ -62,6 +62,9 @@ internal object Cli {
               输入是检测结果 JSON（notes[].t/midi/conf），不是音频；--finger 再接 A1 求解指法。
           score-lint golden [--dir core-test/golden/scores]
               跑黄金集，与标注逐音对比：首选一致率、弦品一致率、前三覆盖、耗时。
+          score-lint route-metrics [--dir core-test/golden/scores] [--strict]
+              按技术路线 §8.3 输出验收度量：top-1（单声部/复音）、前三覆盖、
+              硬约束、旋律换弦率、换把频次、耗时；默认只报告，--strict 才按门槛判退出码。
           score-lint --help
               显示本说明。
 
@@ -91,6 +94,7 @@ internal object Cli {
             "check" -> CheckCommand.run(rest)
             "bench" -> BenchCommand.run(rest)
             "golden" -> GoldenCommand.run(rest)
+            "route-metrics" -> RouteMetricsCommand.run(rest)
             "transcribe" -> TranscribeCommand.run(rest)
             else -> throw UsageError("未知子命令：$command")
         }

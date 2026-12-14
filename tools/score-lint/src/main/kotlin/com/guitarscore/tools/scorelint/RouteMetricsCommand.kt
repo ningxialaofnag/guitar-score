@@ -1,0 +1,505 @@
+package com.guitarscore.tools.scorelint
+
+import com.guitarscore.contract.FingeringAssignment
+import com.guitarscore.contract.FingeringSolution
+import com.guitarscore.contract.LinearEvent
+import java.io.File
+import java.security.MessageDigest
+import java.util.Locale
+
+/**
+ * `route-metrics [--dir core-test/golden/scores] [--strict]`
+ *
+ * 按《五线谱转六线谱技术路线 v1.0》§8.3 的口径，对黄金集逐首计算验收指标。
+ * 这是**度量与门槛报告**，不重写或替代 `golden` 的一致性对比：
+ *
+ * | 指标 | 本命令的机械口径 |
+ * |---|---|
+ * | 硬约束 | `HardConstraintVerifier` 的 H1–H5 + `SlurSemanticsVerifier` 的 H10/H11（不是 H-01..H-32 全量） |
+ * | 织体 | 任一 onset 同时有 >1 个发声音 →「复音」；否则「单声部」。这是对路线「复调」的操作性代理，不等于多声部乐理分析 |
+ * | top-1 一致率 | 求解器 rank 1 的 (弦, 品, 左手指) 与标注 rank 1 完全相同的发声音数 / 发声音数 |
+ * | 前三覆盖 | 逐音：top-3 任一候选在该音上与标注 rank 1 相同；逐曲：top-3 任一候选整曲吻合标注任一候选 |
+ * | 旋律换弦率 | 每个 onset 取最高音当旋律代理；相邻旋律音换弦次数 / 旋律音数 × 10 |
+ * | 换把频次 | 按 onset 分组，只看含按弦音（fret>0）的组；相邻组 `position` 不同计一次；次数 / 小节数 |
+ * | 求解耗时 | 解析→展开→求解三段中的求解段；路线要求「32 小节单声部 < 200 ms」 |
+ *
+ * 黄金集五首仍是 `pending_expert_review`（协议 §0），所以默认退出码 0、只报告；
+ * `--strict` 才按门槛给退出码 1。即便 `--strict` 通过，也只能说明当前这套机器标注
+ * 上的度量达标，不能对外声称「与专家一致」。
+ */
+internal object RouteMetricsCommand {
+
+    fun run(args: List<String>): Int {
+        var dirArgument: String? = null
+        var strict = false
+        var verbose = false
+        var index = 0
+        while (index < args.size) {
+            when (val arg = args[index]) {
+                "--dir" -> dirArgument = args.getOrNull(++index) ?: throw UsageError("--dir 需要一个目录")
+                "--strict" -> strict = true
+                "-v", "--verbose" -> verbose = true
+                else -> {
+                    if (arg.startsWith("-")) throw UsageError("未知选项：$arg")
+                    throw UsageError("route-metrics 不接受位置参数；用 --dir 指定目录（当前：$arg）")
+                }
+            }
+            index++
+        }
+
+        val dir = resolveDir(dirArgument)
+        val annotations = dir.listFiles { file -> file.isFile && file.name.endsWith(".annotation.json") }
+            ?.sortedBy { it.name }
+            ?: throw InputError("读不了目录：${dir.path}")
+        if (annotations.isEmpty()) {
+            throw InputError("目录里没有 *.annotation.json：${dir.path}")
+        }
+
+        printHeadline("score-lint route-metrics")
+        printField("目录", dir.path)
+        printField("样本", "${annotations.size} 首")
+        printField("口径", "路线 §8.3；* 旋律列=每个 onset 的最高音代理（非人工旋律声部）；复音=任一 onset 同时多音")
+        printField(
+            "边界",
+            "硬约束只复检 H1–H5 与 H10/H11；H-06..H-09、H-12..H-32 尚未纳入本命令",
+        )
+
+        val rows = annotations.map { runOne(it) }
+        val scored = rows.filter { it.error == null }
+
+        println()
+        println(
+            renderTable(
+                columns = listOf(
+                    Column("曲目"),
+                    Column("小节", Align.RIGHT),
+                    Column("音数", Align.RIGHT),
+                    Column("织体"),
+                    Column("首选一致", Align.RIGHT),
+                    Column("弦品一致", Align.RIGHT),
+                    Column("前三(曲)"),
+                    Column("前三(音)", Align.RIGHT),
+                    Column("H1–H5", Align.RIGHT),
+                    Column("H10/11", Align.RIGHT),
+                    Column("换弦/10音*", Align.RIGHT),
+                    Column("换把/小节", Align.RIGHT),
+                    Column("求解ms", Align.RIGHT),
+                ),
+                rows = rows.map { row ->
+                    if (row.error != null) {
+                        listOf("✗ ${truncateToWidth(row.name, 28)}") + List(12) { "-" }
+                    } else {
+                        listOf(
+                            truncateToWidth(row.name, 28),
+                            row.measures.toString(),
+                            row.notes.toString(),
+                            row.texture.label,
+                            ratio(row.exact, row.notes).percent(),
+                            ratio(row.stringFret, row.notes).percent(),
+                            if (row.pieceTop3) "✓" else "—",
+                            ratio(row.noteTop3, row.notes).percent(),
+                            row.h1to5Violations.toString(),
+                            row.slurViolations.toString(),
+                            perTen(row.melodyStringChanges, row.melodyNotes),
+                            if (row.measures > 0) {
+                                String.format(Locale.US, "%.2f", row.positionChanges.toDouble() / row.measures)
+                            } else {
+                                "-"
+                            },
+                            row.solveMs.ms(),
+                        )
+                    }
+                },
+                totalRow = listOf(
+                    "合计（${scored.size} 首）",
+                    scored.sumOf { it.measures }.toString(),
+                    scored.sumOf { it.notes }.toString(),
+                    "-",
+                    ratio(scored.sumOf { it.exact }, scored.sumOf { it.notes }).percent(),
+                    ratio(scored.sumOf { it.stringFret }, scored.sumOf { it.notes }).percent(),
+                    "${scored.count { it.pieceTop3 }}/${scored.size}",
+                    ratio(scored.sumOf { it.noteTop3 }, scored.sumOf { it.notes }).percent(),
+                    scored.sumOf { it.h1to5Violations }.toString(),
+                    scored.sumOf { it.slurViolations }.toString(),
+                    perTen(scored.sumOf { it.melodyStringChanges }, scored.sumOf { it.melodyNotes }),
+                    if (scored.sumOf { it.measures } > 0) {
+                        String.format(
+                            Locale.US,
+                            "%.2f",
+                            scored.sumOf { it.positionChanges }.toDouble() / scored.sumOf { it.measures },
+                        )
+                    } else {
+                        "-"
+                    },
+                    scored.sumOf { it.solveMs }.ms(),
+                ),
+            ),
+        )
+
+        println()
+        println("门槛核对（路线 §8.3；标注仍未双人复核，以下只是当前工程基线）")
+        val checks = thresholdChecks(scored)
+        for (check in checks) {
+            println("  [${check.status.mark}] ${check.label}：${check.detail}")
+        }
+
+        val statuses = scored.groupBy { it.status }
+        if (statuses.isNotEmpty()) {
+            println(
+                "  标注状态：" + statuses.entries.joinToString("，") { (status, list) ->
+                    "${list.size} 首 $status"
+                } + "；未复核前不得对外声称「与专家一致」。",
+            )
+        }
+        rows.filter { it.error != null }.forEach { println("  · ✗ ${it.name}：${it.error}") }
+
+        if (verbose) {
+            println()
+            println("逐曲明细：")
+            for (row in scored) {
+                println(
+                    "  ${row.name}: 小节=${row.measures} 音=${row.notes} 织体=${row.texture.label} " +
+                        "旋律音=${row.melodyNotes} 换弦=${row.melodyStringChanges} " +
+                        "换把=${row.positionChanges} 候选=${row.candidates} " +
+                        "解析=${row.parseMs.ms()}ms 展开=${row.expandMs.ms()}ms 求解=${row.solveMs.ms()}ms",
+                )
+            }
+        }
+
+        println()
+        val hasError = rows.any { it.error != null }
+        val hardFail = scored.any { it.h1to5Violations > 0 || it.slurViolations > 0 }
+        val strictFail = checks.any { it.status != CheckStatus.PASS }
+        val exit = when {
+            hasError -> 1
+            strict && (strictFail || hardFail) -> 1
+            else -> 0
+        }
+        println(
+            when {
+                hasError -> "结果：有求解/输入错误（退出码 1）"
+                exit == 1 -> "结果：--strict 未通过（有门槛未达标或证据缺失，退出码 1）"
+                hardFail -> "结果：报告已生成；存在硬约束违规（默认退出码 0，--strict 时为 1）"
+                else -> "结果：报告已生成（默认退出码 0；加 --strict 才按门槛判断）"
+            },
+        )
+        return exit
+    }
+
+    private fun resolveDir(argument: String?): File {
+        val dir = if (argument != null) {
+            Cli.resolvePath(argument)
+        } else {
+            val root = Cli.repoRoot()
+                ?: throw InputError(
+                    "找不到仓库根（含 settings.gradle.kts 与 core-test/golden 的目录）；" +
+                        "请用 --dir 指定，或设置 GUITARSCORE_ROOT",
+                )
+            File(root, "core-test/golden/scores")
+        }
+        if (!dir.isDirectory) throw InputError("不是目录或不存在：${dir.path}")
+        return dir
+    }
+
+    private fun runOne(annotationFile: File): RouteRow {
+        val name = annotationFile.name.removeSuffix(".annotation.json")
+        return try {
+            val annotation = GoldenAnnotationReader.read(annotationFile)
+            val musicXml = File(annotationFile.parentFile, annotation.slug + ".musicxml")
+            if (!musicXml.isFile) throw InputError("标注对应的 MusicXML 不存在：${musicXml.path}")
+            val actualSha = sha256(musicXml.readBytes())
+            val declaredSha = annotation.musicXmlSha256
+            if (declaredSha != null && !declaredSha.equals(actualSha, ignoreCase = true)) {
+                throw InputError("MusicXML 哈希与标注不符：${musicXml.name}")
+            }
+
+            val loaded = Pipeline.load(musicXml)
+            val outcome = Pipeline.solve(loaded, maxCandidates = 3)
+            if (outcome is SolveOutcome.Failed) {
+                return RouteRow.failed(name, outcome.message)
+            }
+            val result = (outcome as SolveOutcome.Ok).result
+            val solution = result.candidates.firstOrNull()
+                ?: return RouteRow.failed(name, "求解器没有返回候选（无解 ${result.unsolvable.size} 条）")
+
+            val expected = annotation.recommended
+            val rank1 = solution.assignments.associateBy { it.note_id }
+            val sounding = loaded.soundingEvents
+            var exact = 0
+            var stringFret = 0
+            var noteTop3 = 0
+            for (event in sounding) {
+                val expectedAssignment = expected.byNoteId[event.note_id] ?: continue
+                val actual = rank1[event.note_id] ?: continue
+                val sameStringFret =
+                    actual.string_id == expectedAssignment.stringId && actual.fret == expectedAssignment.fret
+                if (sameStringFret) {
+                    stringFret++
+                    if (actual.left_finger == expectedAssignment.leftFinger) exact++
+                }
+                if (coversNote(result.candidates, event.note_id, expectedAssignment)) noteTop3++
+            }
+            val pieceTop3 = result.candidates.any { candidate ->
+                annotation.candidates.any { coversPiece(candidate, sounding, it.byNoteId) }
+            }
+
+            val melody = melodyProxy(loaded, rank1)
+            val positionChanges = positionChanges(loaded, rank1)
+            RouteRow(
+                name = name,
+                measures = loaded.score.measures.size,
+                notes = sounding.size,
+                texture = textureOf(loaded),
+                exact = exact,
+                stringFret = stringFret,
+                pieceTop3 = pieceTop3,
+                noteTop3 = noteTop3,
+                h1to5Violations = HardConstraintVerifier.recheck(loaded, solution).size,
+                slurViolations = SlurSemanticsVerifier.recheck(loaded.score, solution).size,
+                melodyNotes = melody.notes,
+                melodyStringChanges = melody.changes,
+                positionChanges = positionChanges,
+                candidates = result.candidates.size,
+                status = annotation.status,
+                parseMs = loaded.parseMs,
+                expandMs = loaded.expandMs,
+                solveMs = outcome.solveMs,
+                error = null,
+            )
+        } catch (e: InputError) {
+            RouteRow.failed(name, e.message ?: "输入错误")
+        }
+    }
+
+    private fun coversNote(candidates: List<FingeringSolution>, noteId: String, expected: AnnotationAssignment): Boolean =
+        candidates.any { candidate ->
+            val actual = candidate.assignments.firstOrNull { it.note_id == noteId } ?: return@any false
+            actual.string_id == expected.stringId &&
+                actual.fret == expected.fret &&
+                actual.left_finger == expected.leftFinger
+        }
+
+    private fun coversPiece(
+        candidate: FingeringSolution,
+        sounding: List<LinearEvent>,
+        expectedById: Map<String, AnnotationAssignment>,
+    ): Boolean {
+        val actualById = candidate.assignments.associateBy { it.note_id }
+        for (event in sounding) {
+            val expected = expectedById[event.note_id] ?: return false
+            val actual = actualById[event.note_id] ?: return false
+            if (actual.string_id != expected.stringId) return false
+            if (actual.fret != expected.fret) return false
+            if (actual.left_finger != expected.leftFinger) return false
+        }
+        return true
+    }
+
+    private fun textureOf(loaded: LoadedScore): Texture {
+        val counts = loaded.soundingEvents.groupingBy { it.pass_number to it.onset_tick }.eachCount()
+        return if (counts.values.any { it > 1 }) Texture.POLY else Texture.MONO
+    }
+
+    /** 每个 onset 选最高音当旋律代理，再统计相邻旋律音的换弦次数。 */
+    private fun melodyProxy(loaded: LoadedScore, rank1: Map<String, FingeringAssignment>): MelodyStats {
+        val groups = loaded.soundingEvents
+            .groupBy { it.pass_number to it.onset_tick }
+            .values
+            .sortedBy { group -> group.minOf { it.linear_index } }
+        val strings = ArrayList<Int>()
+        for (group in groups) {
+            val melodyEvent = group
+                .filter { it.pitch_midi != null }
+                .sortedWith(
+                    compareByDescending<LinearEvent> { it.pitch_midi!! }
+                        .thenBy { it.linear_index },
+                )
+                .firstOrNull() ?: continue
+            val assignment = rank1[melodyEvent.note_id] ?: continue
+            strings += assignment.string_id
+        }
+        return MelodyStats(notes = strings.size, changes = countStringChanges(strings))
+    }
+
+    /** 只看含按弦音（fret>0）的 onset 组；相邻组 `position` 不同计一次。 */
+    private fun positionChanges(loaded: LoadedScore, rank1: Map<String, FingeringAssignment>): Int {
+        val groups = loaded.soundingEvents
+            .groupBy { it.pass_number to it.onset_tick }
+            .values
+            .sortedBy { group -> group.minOf { it.linear_index } }
+        val positions = ArrayList<Int>()
+        for (group in groups) {
+            val assignments = group.mapNotNull { rank1[it.note_id] }
+            if (assignments.none { it.fret > 0 }) continue
+            val pressed = assignments.filter { it.fret > 0 }
+            positions += pressed.maxOf { it.position }
+        }
+        return countPositionChanges(positions)
+    }
+
+    private fun thresholdChecks(rows: List<RouteRow>): List<ThresholdCheck> {
+        val notes = rows.sumOf { it.notes }
+        val single = rows.filter { it.texture == Texture.MONO }
+        val poly = rows.filter { it.texture == Texture.POLY }
+        val singleNotes = single.sumOf { it.notes }
+        val polyNotes = poly.sumOf { it.notes }
+        val hard = rows.sumOf { it.h1to5Violations } + rows.sumOf { it.slurViolations }
+        val melodyNotes = rows.sumOf { it.melodyNotes }
+        val melodyChanges = rows.sumOf { it.melodyStringChanges }
+        val measures = rows.sumOf { it.measures }
+        val positionChanges = rows.sumOf { it.positionChanges }
+        val top3 = ratio(rows.sumOf { it.noteTop3 }, notes)
+        val melodyPerTen = if (melodyNotes == 0) 0.0 else melodyChanges.toDouble() / melodyNotes * 10.0
+        val positionPerMeasure = if (measures == 0) 0.0 else positionChanges.toDouble() / measures
+        val longMono = rows.filter { it.measures >= 32 && it.texture == Texture.MONO }
+
+        return listOf(
+            ThresholdCheck(
+                "硬约束违反数",
+                "当前复检 $hard 条（H1–H5 ${rows.sumOf { it.h1to5Violations }} / H10-H11 ${rows.sumOf { it.slurViolations }}）；" +
+                    "门槛 0；H-06..H-09、H-12..H-32 未纳入，不能视为全量通过",
+                if (hard == 0) CheckStatus.PASS else CheckStatus.FAIL,
+            ),
+            ThresholdCheck(
+                "top-1 单声部",
+                if (singleNotes == 0) {
+                    "无样本；门槛 ≥75%"
+                } else {
+                    "${ratio(single.sumOf { it.exact }, singleNotes).percent()}（${singleNotes} 音）；门槛 ≥75%"
+                },
+                when {
+                    singleNotes == 0 -> CheckStatus.UNKNOWN
+                    ratio(single.sumOf { it.exact }, singleNotes) >= 0.75 -> CheckStatus.PASS
+                    else -> CheckStatus.FAIL
+                },
+            ),
+            ThresholdCheck(
+                "top-1 复音",
+                if (polyNotes == 0) {
+                    "无样本；门槛 ≥55%"
+                } else {
+                    "${ratio(poly.sumOf { it.exact }, polyNotes).percent()}（${polyNotes} 音）；门槛 ≥55%"
+                },
+                when {
+                    polyNotes == 0 -> CheckStatus.UNKNOWN
+                    ratio(poly.sumOf { it.exact }, polyNotes) >= 0.55 -> CheckStatus.PASS
+                    else -> CheckStatus.FAIL
+                },
+            ),
+            ThresholdCheck(
+                "前三候选覆盖率",
+                "逐音 ${top3.percent()}；逐曲 ${rows.count { it.pieceTop3 }}/${rows.size}；门槛 ≥85%（按逐音）",
+                if (notes > 0 && top3 >= 0.85) CheckStatus.PASS else CheckStatus.FAIL,
+            ),
+            ThresholdCheck(
+                "旋律换弦率",
+                if (melodyNotes == 0) {
+                    "无样本；门槛 ≤3 次/10 音"
+                } else {
+                    "${String.format(Locale.US, "%.2f", melodyPerTen)} 次/10 音" +
+                        "（代理：换弦 $melodyChanges / 每个 onset 最高音 $melodyNotes）；" +
+                        "无人工标定的旋律声部，不能作为门槛结论；目标 ≤3"
+                },
+                CheckStatus.UNKNOWN,
+            ),
+            ThresholdCheck(
+                "换把频次",
+                "${String.format(Locale.US, "%.2f", positionPerMeasure)} 次/小节（换把 $positionChanges / 小节 $measures）；门槛 ≤0.6",
+                if (measures > 0 && positionPerMeasure <= 0.6) CheckStatus.PASS else CheckStatus.FAIL,
+            ),
+            ThresholdCheck(
+                "32 小节单声部求解耗时",
+                if (longMono.isEmpty()) {
+                    "无 32 小节以上单声部样本（当前最长 ${rows.maxOfOrNull { it.measures } ?: 0} 小节）；门槛 <200 ms"
+                } else {
+                    "${longMono.maxOf { it.solveMs }.ms()} ms（最长一首）；门槛 <200 ms"
+                },
+                if (longMono.isEmpty()) {
+                    CheckStatus.UNKNOWN
+                } else if (longMono.maxOf { it.solveMs } < 200.0) {
+                    CheckStatus.PASS
+                } else {
+                    CheckStatus.FAIL
+                },
+            ),
+        )
+    }
+
+    private fun perTen(changes: Int, notes: Int): String =
+        if (notes == 0) "-" else String.format(Locale.US, "%.2f", changes.toDouble() / notes * 10.0)
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { byte ->
+            (byte.toInt() and 0xFF).toString(16).padStart(2, '0')
+        }
+}
+
+/** 织体的机械分类：任一 onset 多音即「复音」，否则「单声部」。 */
+internal enum class Texture(val label: String) {
+    MONO("单声部"),
+    POLY("复音"),
+}
+
+/** 相邻旋律代理音的换弦次数。 */
+internal fun countStringChanges(strings: List<Int>): Int =
+    strings.zipWithNext().count { (a, b) -> a != b }
+
+/** 相邻含按弦音 onset 组的把位变化次数。 */
+internal fun countPositionChanges(positions: List<Int>): Int =
+    positions.zipWithNext().count { (a, b) -> a != b }
+
+internal class MelodyStats(val notes: Int, val changes: Int)
+
+internal enum class CheckStatus(val mark: String) {
+    PASS("✓"),
+    FAIL("✗"),
+    UNKNOWN("?"),
+}
+
+internal class ThresholdCheck(val label: String, val detail: String, val status: CheckStatus)
+
+private class RouteRow(
+    val name: String,
+    val measures: Int,
+    val notes: Int,
+    val texture: Texture,
+    val exact: Int,
+    val stringFret: Int,
+    val pieceTop3: Boolean,
+    val noteTop3: Int,
+    val h1to5Violations: Int,
+    val slurViolations: Int,
+    val melodyNotes: Int,
+    val melodyStringChanges: Int,
+    val positionChanges: Int,
+    val candidates: Int,
+    val status: String,
+    val parseMs: Double,
+    val expandMs: Double,
+    val solveMs: Double,
+    val error: String?,
+) {
+    companion object {
+        fun failed(name: String, message: String): RouteRow = RouteRow(
+            name = name,
+            measures = 0,
+            notes = 0,
+            texture = Texture.MONO,
+            exact = 0,
+            stringFret = 0,
+            pieceTop3 = false,
+            noteTop3 = 0,
+            h1to5Violations = 0,
+            slurViolations = 0,
+            melodyNotes = 0,
+            melodyStringChanges = 0,
+            positionChanges = 0,
+            candidates = 0,
+            status = "",
+            parseMs = 0.0,
+            expandMs = 0.0,
+            solveMs = 0.0,
+            error = message,
+        )
+    }
+}

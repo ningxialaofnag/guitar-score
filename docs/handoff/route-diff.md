@@ -142,7 +142,7 @@
 
 **下一步（按依赖排序）：**
 
-1. 先在 `docs/handoff/route-diff.md` 的基础上补十段回归集与指标脚本（F-07/F-08），否则改动算法无法判断回归；
+1. 先在 `docs/handoff/route-diff.md` 的基础上补十段回归集与指标脚本（F-07/F-08），否则改动算法无法判断回归；指标脚本已落 `score-lint route-metrics`，实测与边界见 [route-metrics.md](route-metrics.md)；十段回归集尚未建；
 2. 排版侧先做不影响现有视觉基线的 `needsFretLabel` 推导/契约讨论与 `AnnotationLevel` 设计，再做 pima/圈号分区（需更新视觉基线）；
 3. 指法侧先做乐句切分 + 趋势（F-01/F-03，不改变手型搜索核心），再做旋律优先（F-02）；
 4. 契约清理（C-1/C-2/C-3）走 A0 的 PATCH/RFC，不与算法改动混在一个提交里。
