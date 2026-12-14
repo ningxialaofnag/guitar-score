@@ -52,6 +52,12 @@ cards:
     commit: c6e54be
     note: 候选枚举 38 个测试全绿；与指板表双向一致；300 音热态 2.5 µs/页；遗留 6 项规则待裁决
 
+  T-0206:
+    state: done
+    at: "2026-12-14"
+    commit: b3f23ba
+    note: score-lint 四子命令端到端跑通；五首合计 250 ms；发现连音种类丢失致导出谱不可弹（已补契约 slur_kinds）、KbHandle 无生产实现、timeline 无 tempo、capo 未进求解器
+
   T-0203:
     state: done
     at: "2026-12-14"
