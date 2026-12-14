@@ -52,6 +52,12 @@ cards:
     commit: c6e54be
     note: 候选枚举 38 个测试全绿；与指板表双向一致；300 音热态 2.5 µs/页；遗留 6 项规则待裁决
 
+  T-0305:
+    state: doing
+    at: "2026-12-14"
+    commit: 9ac901e
+    note: 渲染层与 :ui 模块落地，15 条契约测试；整页 0.55–0.96 ms；发现解析器 pitch_name 填发声音导致整页低八度，待 A2 修
+
   T-0202:
     state: doing
     at: "2026-12-14"
