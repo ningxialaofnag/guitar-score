@@ -2,6 +2,8 @@
 
 > 角色 A6 · 2026-12-14 · 机器：Mac16,8 / Apple M4 Pro（12 核）/ 24 GB / macOS 27.0.1
 > 结论先行：**两个模型能在 onnxruntime 上跑通，但按 oemer 默认参数，单页 CPU 推理约 103–119 s、后处理约 17–22 s，端到端约 123–125 s；离 15 s 预算差 7–8 倍。加上第一个模型的训练数据是非商用许可，oemer 不能按原样作为产品主引擎。** 详见第 6 节。
+>
+> **2026-12-14 追加（§9，评审轮）**：真实吉他谱页（五线谱 + TAB）能跑通但结果结构性错误（TAB 被当第二谱表，谱号/拍号/音高全错，109.89 s）；本仓合成样例页直接在后处理崩溃。**路线裁决以 ADR-011 为准，吉他谱输入必须先做版面切分。**
 
 ---
 
@@ -498,3 +500,59 @@ oemer 的 `inference.py` 在 macOS 上默认用 `CoreMLExecutionProvider`；本�
 | `docs/handoff/assets/oemer-teaser.jpg` | 本次实测的检测结果缩略图（证据） |
 
 没有修改 `contracts/`、`agents/`、`docs/adr/`、`README.md` 或其他 `core/` 模块；没有 git commit / push。
+
+---
+
+## 9. 追加实测：吉他谱（五线谱 + TAB）实图（2026-12-14，T-0008 评审轮）
+
+A0 评审 T-0008 时补跑：把「真实出版吉他谱页」和「本仓合成样例页」分别喂给 `oemer==0.1.8`，
+回答「吉他的『五线谱 + TAB』双谱表输入到底能不能直接吃」。环境在本机重建（原 `/tmp` 环境已清）：
+
+```bash
+uv venv --python ~/.local/bin/python3.12 venv
+uv pip install --python venv/bin/python --no-deps "oemer==0.1.8"   # wheel 自带 checkpoints/*/arch.json、metadata.pkl 与 sklearn_models/*.model
+uv pip install --python venv/bin/python numpy pillow onnxruntime scipy scikit-learn matplotlib tqdm typing_extensions "opencv-python-headless<5"
+# onnxruntime-gpu 没有 macOS wheel，所以必须 --no-deps；两个 model.onnx 软链到 core/omr/models/
+# 注意：oemer.ete 不会自动建 -o 输出目录，先 mkdir -p
+```
+
+> 输入说明：真实出版谱是 IMSLP/Wikimedia 上的 Sor Op.60 No.1 校订版（PPS 110330，©2012 Pierre Perol-Schneider），
+> **只在本机做研究性测试，不入库**；页图与输出都留在 `/tmp/omrprobe/`，按上一段可复现。合成样例页就是 `../样本-吉他/lagrima.pdf`。
+
+### 9.1 结果
+
+| 输入 | 页内容 | 结果 | 耗时 | 关键事实 |
+|---|---|---|---:|---|
+| 真实出版谱 Sor Op.60 No.1 第 1 页（PDF→PNG 150 dpi，1240×1754） | 3 行「单谱表 + 6 线 TAB」+ 调弦示意 | **跑通**，产出 MusicXML（26,224 B）与 teaser | **109.89 s** | 见 9.2 |
+| 合成样例 `lagrima.pdf` 第 1 页（1240×1754） | 4 行「五线谱 + TAB」 | **崩溃**：`symbol_extraction.parse_clefs_keys` → `bbox.merge_nearby_bbox` IndexError（空 bbox 未保护） | 119.70 s 后崩 | 检出 8 个谱表带（把 TAB 也算谱表） |
+| 同上裁掉 TAB、只留 4 个五线谱系统（1240×470） | 4 个单谱表系统 | **同一处崩溃** | 113.68 s 后崩 | 合成样例的谱号/调号像素没进 seg 通道 3 → 空 bbox |
+| 对照：oemer 自带 `tabi.png`（钢琴大谱表） | 2 谱表 | pipeline 走完；仅因 `-o` 目录未建在写文件一步 FileNotFoundError | 177 s（与上行并行抢 CPU） | 环境可复现 §3 的结论 |
+
+CoreML EP 两次会话日志一致：`unet_big` 只把 **86/1577** 个节点交给 CoreML、`seg_net` 是 **94/1619**——其余回退 CPU。
+
+### 9.2 真实吉他谱页的输出是错的（结构层面）
+
+`omr/sor/sor-op60-real.musicxml` 的结构统计：
+
+| 项 | 实测 | 应该是 |
+|---|---|---|
+| `part-name` / `staves` | `Piano` / `2` | 吉他单谱表（+ 独立 TAB） |
+| 谱号 | 两个都是 **F（bass）** | 上谱表 G（8 下） |
+| `<time>` 元素 | **0 个** | 4/4 |
+| 小节数 | 16 | 16（对了） |
+| 音符事件 | 94（67 个带音高 + 27 个休止） | 页面约 16 小节、每小节 4 个四分音符上下 |
+| 时长类型 | 63 个 quarter + 4 个 half | 有全/二分/八分等 |
+| 音高分布 | 以 **B2(12)、E3(9)、D3(7)、F3(7)、G3(7)** 为主 | 页面上是 C 大调、旋律在 G3–C5 一带 |
+
+teaser 图（`omr/sor/sor-op60-real_teaser.png`）直接显示了原因：**每个 TAB 谱表开头都被标了 `F_CLEF`**——
+oemer 把 6 线 TAB 当成第二个（低音）谱表，TAB 里的品位数字被当成符头参与音高计算，于是音高分布被低音数字污染。
+
+### 9.3 结论（给 ADR-011 的证据）
+
+1. **oemer 能「跑通」真实吉他谱页，但结果结构性错误**：TAB 被当第二谱表、谱号全错、无拍号、音高分布不对。
+   → 吉他谱（含 TAB）**必须先做版面切分**，把 TAB 系统从谱面拆出去；TAB 走独立管线（T-0507B），五线谱系统才可能喂 oemer。
+2. **后处理很脆弱**：同一个后处理在我们的合成样例页上直接 `IndexError`（空 bbox 路径没保护），
+   说明这 4,186 行启发式在移植为 Kotlin 时必须重写异常路径并配回归语料——不能按「翻译 4,000 行」估工期。
+3. **CoreML 只接住 5%–6% 的节点**（86/1577、94/1619），Mac 上两次观测一致；「iPad ANE 会加速」仍无证据，
+   真机耗时仍必须实测。
+4. **耗时同量级**：真实吉他页 109.89 s/页（Mac CPU、默认参数，比钢琴页 123–125 s 略快），仍远超 15 s 交互预算。

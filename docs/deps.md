@@ -100,6 +100,9 @@
 | PaddleOCR 检测/识别 | 谱面文字 | Apache-2.0 | 🟢 可端上 |
 | YOLOX / RT-DETR / PP-YOLOE | 元素定位 | Apache-2.0 | 🟢 可端上，需微调 |
 | Basic Pitch | 起音/音高 | Apache-2.0 | 🟢 可端上 |
+| **oemer 权重 `unet_big/model.onnx`**（oemer 0.1.8 Release `checkpoints`，SHA256 见 `core/omr/models/FETCH.md`） | 五线谱线/符号分割 | 代码 MIT；**权重受训练数据限制**：上游 README 写 1st model 用 CvcMuscima-Distortions 训练，CVC-MUSCIMA 下载条款为「non-commercial and research purposes only」，MIT 不覆盖权重 | 🔴 **仅研究/原型**：不进 Apache-2.0 发行包；本地原型可用。商用前需版权方书面确认（T-0008 / ADR-011） |
+| **oemer 权重 `seg_net/model.onnx`** | 符头/符干/谱号等分割 | 代码 MIT；训练数据 DeepScores-extended（DeepScoresV2 经 API 核实为 CC BY 4.0，可商用但需署名） | 🟡 权重许可较 unet 清楚，但与 unet 同链使用，整体仍受上一行约束 |
+| **oemer SVM 分类器**（`sklearn_models/*.model`：clef/rests/rests_above8/sfn） | 谱号/休止符/升降号分类（推理期用） | 随 oemer 仓库分发（MIT）；**训练数据未在报告中标明** | 🟡 待确认（不作为独立引入项；随权重链一起评估） |
 | Audiveris 内置分类器 | 符号识别 | AGPL-3.0 | 🟡 仅 AGPL 路线；安卓可跑，iOS 不可 |
 | Ultralytics YOLO 系列 | 检测 | AGPL-3.0 | 🔴 不可用；端上用 YOLOX 等 Apache 替代 |
 | Qwen 系列 | 辅助理解 | **逐版本不同**：部分 Apache-2.0，部分自有许可 | 🟡 用前查该版本 LICENSE |
