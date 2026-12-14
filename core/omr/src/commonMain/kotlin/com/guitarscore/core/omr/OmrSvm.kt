@@ -271,22 +271,44 @@ class OmrGlyphClassifier(val model: OmrSvmModel) {
     fun predict(region: GrayImage): OmrSvmPrediction =
         model.predict(resizeGlyphFeatures(region, model.width, model.height))
 
-    fun predict(classMap: OmrClassMap, blob: OmrBlob): OmrSvmPrediction {
-        require(blob.channel in 0 until classMap.channels) {
-            "blob 通道 ${blob.channel} 超出类别图通道数 ${classMap.channels}"
+    fun predict(classMap: OmrClassMap, blob: OmrBlob): OmrSvmPrediction =
+        predict(classMap, blob.rect, blob.channel, excludeRects = emptyList())
+
+    /**
+     * 按任意矩形（例如合并后不再对应单个连通域的休止符候选框）裁出 [channel] 的二值 mask
+     * 并分类。矩形夹进类别图边界，完全在图外即拒绝。
+     *
+     * [excludeRects] 内与矩形相交的像素会被涂黑（不参与 mask）：休止符裁剪时用它把同一通道里的
+     * 小节线、已匹配符头的符干减掉，接近 oemer 先在原图上 `stems_rests - group_map - 小节线`
+     * 再取区域的做法。排除按包围盒近似（无法从 [OmrBlob] 取到逐像素集合）。
+     */
+    fun predict(
+        classMap: OmrClassMap,
+        rect: PixelRect,
+        channel: Int,
+        excludeRects: List<PixelRect> = emptyList(),
+    ): OmrSvmPrediction {
+        require(channel in 0 until classMap.channels) {
+            "blob 通道 $channel 超出类别图通道数 ${classMap.channels}"
         }
-        val rect = blob.rect.clampTo(classMap.width, classMap.height)
-        require(!rect.isEmpty) { "blob 包围盒 ${blob.rect} 完全落在类别图外（${classMap.width}×${classMap.height}）" }
-        val pixels = ByteArray(rect.width * rect.height)
-        for (row in 0 until rect.height) {
-            val y = rect.top + row
-            for (col in 0 until rect.width) {
-                val x = rect.left + col
-                if (classMap.classAt(x, y) == blob.channel) {
-                    pixels[row * rect.width + col] = 255.toByte()
+        val clamped = rect.clampTo(classMap.width, classMap.height)
+        require(!clamped.isEmpty) { "候选框 $rect 完全落在类别图外（${classMap.width}×${classMap.height}）" }
+        val pixels = ByteArray(clamped.width * clamped.height)
+        for (row in 0 until clamped.height) {
+            val y = clamped.top + row
+            for (col in 0 until clamped.width) {
+                val x = clamped.left + col
+                if (classMap.classAt(x, y) != channel) continue
+                var excluded = false
+                for (exclude in excludeRects) {
+                    if (x >= exclude.left && x < exclude.right && y >= exclude.top && y < exclude.bottom) {
+                        excluded = true
+                        break
+                    }
                 }
+                if (!excluded) pixels[row * clamped.width + col] = 255.toByte()
             }
         }
-        return predict(GrayImage(rect.width, rect.height, pixels))
+        return predict(GrayImage(clamped.width, clamped.height, pixels))
     }
 }

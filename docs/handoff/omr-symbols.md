@@ -108,9 +108,9 @@ for (s in symbols) {
 
 ## 7. 仍未做
 
-- **休止符分类**：`rests` / `rests_above8` 模型引擎已支持（真实权重验证通过），但还没有
-  休止符候选框提取与两阶段流程（oemer 先从符干通道减掉符干组/小节线区域、再按几何过滤）；
-  谱号/调号通道的形态学开闭与 bbox 合并也还没移植；
+- **休止符分类**：已在第八批完成，见 `omr-rests.md`（`OmrRestDetector`：排除小节线与已匹配
+  符头的符干、聚类合并、两阶段 `rests`/`rests_above8`）；谱号/调号通道的形态学开闭与 bbox
+  合并仍没移植；
 - **调号与临时记号落位**：分类出的 `SHARP/FLAT/NATURAL` 还没按位置分「调号（谱表开头）」
   与「临时记号（符头左侧）」，也没写进 `OmrSystemReading` / `OmrNotationReader`；
 - 真实 ONNX 模型端到端与平台侧 onnxruntime 三端适配器；
