@@ -1,0 +1,78 @@
+package com.guitarscore.app
+
+import com.guitarscore.contract.ParseException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class BundledLibraryTest {
+
+    @Test
+    fun entries_have_unique_ids_and_bundled_assets() {
+        val ids = BundledLibrary.entries.map { it.id }
+        assertEquals(ids.size, ids.toSet().size, "曲库 id 不能重复")
+        assertTrue(BundledLibrary.entries.isNotEmpty())
+        for (entry in BundledLibrary.entries) {
+            assertTrue(entry.title.isNotBlank(), "${entry.id} 缺标题")
+            assertTrue(entry.composer.isNotBlank(), "${entry.id} 缺作曲家")
+            val path = BundledLibrary.assetPath(entry)
+            val bytes = readBundledAsset(path)
+            assertNotNull(bytes, "随包资源缺失：$path")
+            assertTrue(bytes.isNotEmpty(), "资源为空：$path")
+        }
+    }
+
+    @Test
+    fun unknown_id_and_missing_asset_are_null_not_crash() {
+        assertNull(BundledLibrary.find("no-such-score"))
+        assertNull(readBundledAsset("Scores/no-such-score.musicxml"))
+    }
+}
+
+class ScoreDocumentBuilderTest {
+
+    @Test
+    fun every_bundled_score_builds_a_nonempty_layout() {
+        for (entry in BundledLibrary.entries) {
+            val bytes = readBundledAsset(BundledLibrary.assetPath(entry))!!
+            val document = ScoreDocumentBuilder.build(entry, bytes)
+            assertTrue(document.pageCount >= 1, "${entry.id} 没有排出页")
+            assertTrue(document.systemCount >= 1, "${entry.id} 没有排出谱行")
+            assertTrue(document.timelineEventCount > 0, "${entry.id} 时间轴是空的")
+            assertTrue(document.noteCount > 0, "${entry.id} 谱面没有音符")
+            assertEquals(16, document.measureCount, "${entry.id} 黄金集应为 16 小节")
+            assertTrue(document.candidateCount in 1..3, "${entry.id} 候选数越界：${document.candidateCount}")
+            assertTrue(document.layout.pages.isNotEmpty(), "${entry.id} 页列表为空")
+            // 第一页至少画了东西：谱行里必须有字形（不是空白页）
+            val firstSystem = document.layout.pages.first().systems.first()
+            assertTrue(firstSystem.glyphs.isNotEmpty(), "${entry.id} 第一行没有字形")
+        }
+    }
+
+    @Test
+    fun malformed_musicxml_fails_loudly_instead_of_returning_an_empty_score() {
+        val entry = BundledLibrary.entries.first()
+        assertFailsWith<ParseException> {
+            ScoreDocumentBuilder.build(entry, "这不是 MusicXML".encodeToByteArray())
+        }
+    }
+}
+
+class LaunchArgumentsTest {
+
+    @Test
+    fun parses_open_flag_with_score_id() {
+        assertEquals("sor-op60-no1-c-major", LaunchArguments.parseOpenScoreId(listOf("--open", "sor-op60-no1-c-major")))
+        assertEquals("tarrega-lagrima-e", LaunchArguments.parseOpenScoreId(listOf("-AppleLanguages", "(zh)", "--open", "tarrega-lagrima-e")))
+    }
+
+    @Test
+    fun no_flag_or_missing_value_returns_null() {
+        assertNull(LaunchArguments.parseOpenScoreId(emptyList()))
+        assertNull(LaunchArguments.parseOpenScoreId(listOf("--open")))
+        assertNull(LaunchArguments.parseOpenScoreId(listOf("--open", "")))
+    }
+}
