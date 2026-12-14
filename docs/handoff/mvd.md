@@ -35,8 +35,9 @@ bash _ci/mvd_package.sh
 
 | 项 | 值 |
 |---|---|
-| 应用 | `ios/build/GuitarScore-release.app`（35.2 MB / 9 个文件） |
-| 压缩包 | `dist/mvd/GuitarScore-0.1.0-mvd-<commit>.zip`（**11.3 MB**） |
+| 应用 | `ios/build/GuitarScore-release.app`（35,160,826 B / 9 个文件） |
+| 压缩包 | `dist/mvd/GuitarScore-0.1.0-mvd-179bd5a.zip`（**11,391,345 B ≈ 11.4 MB**） |
+| sha256 | `2544b61a4fcfc223b99c78bb8625af8441b46a0f3cdd2747cb3244b3c46af77a` |
 | manifest | `dist/mvd/manifest.json`（提交、体积、sha256、曲目、功能、限制） |
 | 平台 | `ios-simulator-arm64 (iPad)`，release，`com.guitarscore.app` 0.1.0 |
 | 预算检查 | 安装包 ≤120 MB ✅；单曲 ≤2 MB ✅；超预算脚本直接失败 |
@@ -176,10 +177,12 @@ bash _ci/mvd_package.sh
 ```
 
 - `:ios:app:jvmTest`：**59 tests / 0 failures**（新增 `EditIntegrationTest` 6 条）。
+- 全量 JVM 测试（各模块 `jvmTest --rerun-tasks`）：**631 tests / 0 failures / 0 skipped**
+  （fingering 207、semantic 83、ui 77、musicxml 60、layout 64、righthand 39、theory 32、model 10、app 59）。
 - 编辑演示：64 个音可编辑，C3 `5弦3品⓷ → 6弦8品⓵`，邻音重算 true，整段重排后
   修改值保持；页面新品位/手指已更新（截图 `assets/mvd-edit-demo.png`）。
-- 包体：release `.app` 35.2 MB，zip 11.3 MB，均低于 120 MB；五首单曲 15–22 KB。
-- 详细 manifest、sha256 见 `dist/mvd/manifest.json`（构建机本地，不入库）。
+- 包体：release `.app` 35.2 MB，zip 11.4 MB，均低于 120 MB；五首单曲 15–22 KB。
+- 本次包由干净树 `179bd5a` 打出；详细 manifest 见 `dist/mvd/manifest.json`（构建机本地，不入库）。
 
 ## 5. 文件与探针
 

@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 24 张，导入→指法→排版→播放/光标、演奏模式与手写批注已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 25 张，MVD 包与性能打表已出；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
 
 waves:
   W0: doing
@@ -104,11 +104,17 @@ cards:
     commit: 343a781
     note: 手写笔批注层：看谱页新增批注模式，墨迹画在独立于 ScoreRenderer 的覆盖层 Canvas 上，绘制与指针事件只读 renderer.currentTransform()（不自行推算变换）；批注存字形锚点+逻辑像素相对偏移，另存 Documents/Annotations/<score_id>.msa（MSA1 文本、坏文件不崩、全清删文件）；工具条加撤销、清除本页、缩放 100/125/150/200%；锚点优先级 notehead>rest>其它带事件字形>线，失锚跳过不猜；ZOOM/SCROLL/PAGE_TURN/MODE_SWITCH 四事件双向通道；app 测试 53 全绿（新增 14）；jvm 实测输入管线 0.0035 ms/点、覆盖层 50 笔 2000 点重锚 0.9 ms/帧；模拟器实测 100% 与 150% 墨迹贴同一符头、重启后仍在（3 张截图）。缺口：真实 Apple Pencil 与触摸手势未实测（无头模拟器不能注入触摸，演示笔画走同一条 builder 管线）、50 ms 含上屏未测、批注不进演奏/导出、无橡皮/重做/笔色、无多端同步、批注模式无手掌拒绝、安卓/鸿蒙未接
 
+  T-0404:
+    state: done
+    at: "2026-12-14"
+    commit: 179bd5a
+    note: MVD 包（模拟器 release）与第 14 章 23 项打表。包：dist/mvd zip 11.4 MB / .app 35.2 MB / sha256 2544b61a，manifest 含提交、功能与预算检查；A4 补接指法编辑后 MVD 功能矩阵齐（曲库/导入/看谱/编辑/播放/演奏/批注，两张 release 截图）。打表：6 项本机达标、5 项部分、2 项未达标、10 项未测/未开工，不宣称全部达标。未达标：N-11 品位数字实测 10.14 pt < 16 磅（口径待 A0 裁决、无字号断言）、N-20 前三覆盖 78.0% < 80%（缺握把状态）。全量 jvm 631 tests / 0 失败；G0（A8）通过。缺口：真机签名与真机性能、安卓/鸿蒙、编辑不落盘、N-14…N-17/N-22…N-27 未测
+
   T-0305:
     state: done
     at: "2026-12-14"
     commit: —
-    note: 指法编辑与锁定：FingeringEditSession（校验→写回 user_modified→局部重算→复核）+ Compose 面板 + 只读投影，10+6 个测试。真实乐谱剧本：C3 5弦3品⓷→6弦8品⓵，邻音重算=true，整段重算后逐字段不变。解锁后必须被改回来（非空洞证据）。缺口：代价字段会过期（不可用于打分）、无撤销、未在真机点过、右手沿用旧值。顺带补掉 KbHandle 生产实现（FingeringKnowledgeBase），删除 score-lint 的临时实现，黄金集逐字段不变
+    note: 指法编辑与锁定：FingeringEditSession（校验→写回 user_modified→局部重算→复核）+ Compose 面板 + 只读投影，10+6 个测试。真实乐谱剧本：C3 5弦3品⓷→6弦8品⓵，邻音重算=true，整段重算后逐字段不变。解锁后必须被改回来（非空洞证据）。缺口：代价字段会过期（不可用于打分）、无撤销、未在真机点过、右手沿用旧值。T-0404 集成时由 A4 补接 iPad 外壳（f47c815：EditHost + 看谱页编辑入口 + --edit/--edit-demo，app 59 个测试）。顺带补掉 KbHandle 生产实现（FingeringKnowledgeBase），删除 score-lint 的临时实现，黄金集逐字段不变
 
   T-0202:
     state: done
