@@ -42,6 +42,7 @@
 | 契约符合性测试（**16 条**，jvm 实跑；iOS 同源） | `ui/src/commonTest/kotlin/com/guitarscore/ui/render/RendererContractTest.kt` |
 | 整页截图（iPad Pro 13" 设备像素 2064×2752） | [`assets/render-page-1.png`](assets/render-page-1.png) |
 | 演奏模式截图（线距 2.88 mm，T-0303 后一行三小节） | [`assets/render-performance-page-1.png`](assets/render-performance-page-1.png) |
+| **演奏模式视图**（当前行 ±1 + 高亮 + 淡出 + 自动推进，T-0304） | [`performance-mode.md`](performance-mode.md) · [`assets/render-performance-mode.png`](assets/render-performance-mode.png) |
 | 字形探针（谱号/符头/休止符/圈号/数字/pima 并排） | [`assets/glyph-probe.png`](assets/glyph-probe.png) |
 | Bravura.otf（OFL-1.1，872 KB） | `ui/src/commonMain/resources/Bravura.otf` |
 
@@ -64,8 +65,15 @@ ui/                                   ← :ui，KMP + Compose Multiplatform
     render/SystemPainter.kt           逐字形落笔（唯一读 Glyph 的地方）
     render/ScoreRenderer.kt           Renderer 契约实现（withTarget 帧作用域 + currentTransform）
     render/MusicFontBytes.kt          平台缝：读随包 Bravura
+    performance/                      演奏模式（T-0304，纯逻辑 + 绘制，不依赖 Score 的排版）
+      PerformanceViewRules.kt         可见行数/行间隙/高亮/淡出/动画时长/点击映射
+      RowTiming.kt                    RowTimingSource + ScoreTempoRowTiming（tempo_map 积分）
+      PerformanceSession.kt           自动推进状态机 + 可注入时钟（暂停/继续/手动）
+      PerformanceViewport.kt          可见行子集、行槽位、行距、淡出比例、线距实测
+      PerformanceViewPainter.kt       取子集 + 平移 + 淡出 + 高亮；只读 SystemLayout
   src/skikoMain/kotlin/com/guitarscore/ui/
     ScorePageView.kt                  @Composable 看谱组件（Canvas 宿主，给出 Transform）
+    PerformanceScoreView.kt           @Composable 演奏模式（取子集 + 居中 + 淡出 + 滚动动画 + 点击=踏板）
     render/SkiaMusicFont.kt           Skia 直连字体度量 + 文字绘制（逐字形定位）
     render/DrawScopeRenderTarget.kt   窗口内后端（Compose DrawScope）
     render/SkiaRenderTarget.kt        离屏后端（skia 栅格 Canvas，用于出图/导出）
@@ -73,6 +81,7 @@ ui/                                   ← :ui，KMP + Compose Multiplatform
   src/iosMain/...  MusicFontBytes.ios.kt     NSBundle 读 Bravura.otf
   src/commonTest/  Fakes.kt（记录式后端 + 假字体 + 合成 system）
                    RendererContractTest.kt（16 条断言）
+                   performance/*Test.kt（演奏模式 55 条：时间/状态机/子集/绘制/排版接口）
 
 ui/preview/                           ← :ui:preview，开发用可执行程序（不是业务模块）
   build.gradle.kts                    jvm only + compose.desktop.application
@@ -477,6 +486,10 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 ./gradlew :ui:preview:run --args="--no-window"
 # 演奏模式（线距 2.88 mm；T-0303 后一行三小节，见 layout-skeleton.md §5）
 ./gradlew :ui:preview:run --args="--no-window --performance"
+# 演奏模式视图（当前行 ±1 + 高亮 + 淡出 + 自动推进；出 render-performance-mode.png）
+# 同时打印行时间表与注入时钟的自动推进模拟，见 performance-mode.md
+./gradlew :ui:preview:run --args="--no-window --performance-view"
+./gradlew :ui:preview:run --args="--no-window --performance-view --performance-row 2"
 # 字体度量表 + 探针字形图
 ./gradlew :ui:preview:run --args="--no-window --font-probe"
 # 打印前 N 个字形几何（核对「渲染层读到的就是排版给的坐标」）
@@ -492,6 +505,16 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 ---
 
 ## 8. 给下一张卡的接口点
+
+**T-0304 演奏模式（A3，本轮）— 已完成**
+- 视图：`PerformanceScoreView(layout, session)`；`LayoutRules.PERFORMANCE` +
+  `LayoutMode.PERFORMANCE` 由宿主构建，本视图只取子集/平移/装饰；
+- 自动推进：`PerformanceSession.from(layout, ScoreTempoRowTiming(score))`，
+  提前量 `AutoAdvanceRules.lead_seconds`（默认 2 s），暂停/继续/手动推进见
+  [`performance-mode.md`](performance-mode.md) §5；
+- 出图：`--performance-view`，产物 `assets/render-performance-mode.png`；
+- **未做**：反复/跳转的时间展开（等 `LinearTimeline` 版 `RowTimingSource`）、
+  真实听音跟随、Android `RenderTarget`——详见 `performance-mode.md` §8。
 
 **T-0301 纵向避让（A3 自己）**
 - 渲染层不改 y；避让分配器插在 `GlyphFactory` 里（见 `layout-skeleton.md` §11）；

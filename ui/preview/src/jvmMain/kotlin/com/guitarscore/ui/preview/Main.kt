@@ -1,11 +1,15 @@
 package com.guitarscore.ui.preview
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -27,7 +31,17 @@ import com.guitarscore.core.layout.LayoutRules
 import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.ScoreSemantics
+import com.guitarscore.ui.PerformanceScoreView
 import com.guitarscore.ui.ScorePageView
+import com.guitarscore.ui.performance.AutoAdvanceRules
+import com.guitarscore.ui.performance.ManualPerformanceClock
+import com.guitarscore.ui.performance.PerformanceRunState
+import com.guitarscore.ui.performance.PerformanceSession
+import com.guitarscore.ui.performance.PerformanceViewPainter
+import com.guitarscore.ui.performance.PerformanceViewRules
+import com.guitarscore.ui.performance.PerformanceViewport
+import com.guitarscore.ui.performance.RowTiming
+import com.guitarscore.ui.performance.ScoreTempoRowTiming
 import com.guitarscore.ui.render.RenderRules
 import com.guitarscore.ui.render.ScoreRenderer
 import com.guitarscore.ui.render.SkiaRenderTarget
@@ -83,6 +97,38 @@ fun main(args: Array<String>) {
 
     // ── 4. 渲染 ───────────────────────────────────────────────────────────
     val font = SkiaMusicFont.loadBundled()
+
+    // 演奏模式（按行放大）：不是「再画一张整页」，而是取当前行 ±N + 行高亮 + 自动推进。
+    // 与普通预览分开走，避免 --performance 出图的行为被悄悄改掉。
+    if (options.performanceView) {
+        val rowTimings = ScoreTempoRowTiming(score).rows(layout)
+        renderPerformanceMode(
+            scoreFile = scoreFile,
+            layout = layout,
+            rowTimings = rowTimings,
+            rules = rules,
+            scale = options.scale,
+            outDir = outDir,
+            font = font,
+            initialRow = options.performanceRow,
+            parseMs = parseMs,
+            expandMs = expandMs,
+            layoutMs = layoutMs,
+            timelineEvents = timeline.events.size,
+            noteCount = score.measures.sumOf { m -> m.voices.sumOf { it.events.size } },
+            measures = score.measures.size,
+        )
+        if (options.showWindow && layout.system_count > 0) {
+            val session = PerformanceSession(
+                row_timings = rowTimings,
+                auto_advance = AutoAdvanceRules(),
+                initial_row = options.performanceRow.coerceIn(0, layout.system_count - 1),
+            )
+            openPerformanceWindow(layout, session, scoreFile.name)
+        }
+        return
+    }
+
     val renderer = ScoreRenderer(RenderRules.PRINT, font)
     val pages = layout.pages.size.coerceAtMost(options.maxPages)
     val scale = options.scale
@@ -408,6 +454,159 @@ private fun openWindow(layout: LayoutResult, title: String) {
     }
 }
 
+// ── 演奏模式（按行放大）─────────────────────────────────────────────────
+
+/**
+ * 出一张演奏模式图，并把「自动推进会怎么走」打印出来。
+ *
+ * 自动推进不是靠真实音源驱动的：它读 `Score.tempo_map` 算出每行的秒数，
+ * 再用注入的 [ManualPerformanceClock] 把整首曲子跑一遍。这样「行末前 2 秒切行」
+ * 是**可复现的数字**，不是「看起来会动」。
+ */
+private fun renderPerformanceMode(
+    scoreFile: File,
+    layout: LayoutResult,
+    rowTimings: List<RowTiming>,
+    rules: LayoutRules,
+    scale: Double,
+    outDir: File,
+    font: SkiaMusicFont,
+    initialRow: Int,
+    parseMs: Double,
+    expandMs: Double,
+    layoutMs: Double,
+    timelineEvents: Int,
+    noteCount: Int,
+    measures: Int,
+) {
+    fun f(value: Double, digits: Int = 2) = "%.${digits}f".format(java.util.Locale.US, value)
+    println()
+    println("═══ 演奏模式（按行放大）═══")
+    println("谱面：$measures 小节 / $noteCount 谱面事件 / $timelineEvents 线性事件 / ${layout.system_count} 行")
+    println("链路：解析 ${f(parseMs)} ms → 展开 ${f(expandMs)} ms → 排版 ${f(layoutMs)} ms")
+    if (layout.system_count == 0 || rowTimings.isEmpty()) {
+        println("空谱：没有可显示的行，跳过出图。")
+        return
+    }
+
+    val viewRules = PerformanceViewRules.DEFAULT
+    val autoRules = AutoAdvanceRules()
+    val measuredMm = PerformanceViewport.staffSpaceMm(layout, rules.px_per_mm)
+    val rowPitch = PerformanceViewport.rowPitchPx(layout, viewRules, RenderRules.PRINT.fallback_space_px)
+    val row = initialRow.coerceIn(0, layout.system_count - 1)
+
+    println()
+    println("线距实测：${if (measuredMm != null) f(measuredMm) else "?"} mm（规则 ${rules.staff_space_mm} mm，px/mm ${rules.px_per_mm}）")
+    println("当前行：$row / ${layout.system_count - 1}；可见 ±${viewRules.neighbor_rows} 行；行距 ${f(rowPitch)} 逻辑 px")
+    println("滚动：${viewRules.scroll_duration_millis} ms；提前量：${f(autoRules.lead_seconds)} s；淡出：${f(viewRules.dim_alpha_first_neighbor)}")
+    println()
+    println("行时间（按 Score.tempo_map 分段积分，提前量 ${f(autoRules.lead_seconds)} s）：")
+    println("  行  system  小节      start(s)   end(s)    duration(s)  advance_at(s)")
+    for (index in rowTimings.indices) {
+        val timing = rowTimings[index]
+        val span = layout.system(index).measure_span
+        println(
+            "  ${index.toString().padStart(2)}  ${index.toString().padStart(6)}  " +
+                "${("${span.from}..${span.to}").padEnd(8)}  " +
+                "${f(timing.start_seconds).padStart(8)}  ${f(timing.end_seconds).padStart(7)}  " +
+                "${f(timing.duration_seconds).padStart(11)}  ${f(autoRules.advanceAtSeconds(timing)).padStart(12)}",
+        )
+    }
+
+    // 自动推进模拟：注入 ManualPerformanceClock，10 ms 步进，把整首曲子跑一遍。
+    println()
+    println("自动推进模拟（注入时钟，10 ms 步进；不依赖真实音源）：")
+    val simClock = ManualPerformanceClock(0L)
+    val sim = PerformanceSession(rowTimings, autoRules, simClock, initial_row = 0)
+    println("  t=0.000s 行 0（system 0）；下一行还有 ${sim.nextAutoAdvanceInMillis() ?: 0} ms")
+    var previous = sim.current_row
+    var elapsedMillis = 0L
+    while (sim.run_state == PerformanceRunState.PLAYING && elapsedMillis < MAX_SIM_MILLIS) {
+        simClock.advanceBy(10L)
+        elapsedMillis += 10L
+        sim.onFrame()
+        if (sim.current_row != previous) {
+            println(
+                "  t=${f(elapsedMillis / 1000.0, 3)}s 行 ${sim.current_row}" +
+                    "（system ${rowTimings[sim.current_row].system_index}），状态 ${sim.run_state}",
+            )
+            previous = sim.current_row
+        }
+    }
+
+    // 出图：与窗口内同一条绘制路径（PerformanceViewPainter → Skia/Compose DrawScope）。
+    val width = (layout.viewport.width_px * scale).roundToInt()
+    val height = (layout.viewport.height_px * scale).roundToInt()
+    val (surface, canvas) = SkiaRenderTarget.rasterSurface(width, height)
+    val target = SkiaRenderTarget(canvas, font)
+    val painter = PerformanceViewPainter(viewRules, RenderRules.PRINT, font)
+    val xform = Transform(scale_x = scale, scale_y = scale, translate_x = 0.0, translate_y = 0.0)
+    // 预热 3 次，再测 10 次取中位数（与整页渲染同口径：只计 paint，不含 PNG 编码）。
+    repeat(3) {
+        surface.canvas.clear(0xFFFFFFFF.toInt())
+        painter.paint(layout, row.toFloat(), target, xform)
+    }
+    val samples = (0 until 10).map {
+        surface.canvas.clear(0xFFFFFFFF.toInt())
+        val started = System.nanoTime()
+        painter.paint(layout, row.toFloat(), target, xform)
+        (System.nanoTime() - started) / 1e6
+    }
+    surface.canvas.clear(0xFFFFFFFF.toInt())
+    val stats = painter.paint(layout, row.toFloat(), target, xform)
+    val drawMs = samples.sorted()[samples.size / 2]
+    val pngFile = File(outDir, "render-performance-mode.png")
+    pngFile.writeBytes(surface.makeImageSnapshot().encodeToData(EncodedImageFormat.PNG)?.bytes ?: ByteArray(0))
+    println()
+    println(
+        "出图：${f(drawMs)} ms（10 次中位数，已预热），行 ${stats.drawn_system_indices}，${stats.glyph_total} 个字形，" +
+            "高亮带 ${f(stats.focus_band_height_px)} px → ${pngFile.path}",
+    )
+    println("淡出：${stats.fade_alpha_by_system.entries.joinToString { "system ${it.key} α=${f(it.value)}" }}")
+    println()
+    println("对照基线：core-test/visual/baseline/10-performance.png 是「单个 system 在 PERFORMANCE 规则下」")
+    println("的渲染基线。本视图没有改 SystemPainter / RenderRules / 字体，只在其上做取子集、平移、")
+    println("高亮与淡出；视觉回归应保持 0 像素差异（见 bash _ci/visual-check.sh 的输出）。")
+    println("谱面文件：${scoreFile.name}")
+}
+
+/** 自动推进模拟的上限：10 分钟。防止坏数据把模拟跑成死循环。 */
+private const val MAX_SIM_MILLIS: Long = 600_000L
+
+/** 演奏模式预览窗口：左右键/点击直接走会话的公开动作，便于人工验证暂停/继续。 */
+private fun openPerformanceWindow(layout: LayoutResult, session: PerformanceSession, title: String) {
+    application {
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "A3 演奏模式 — $title",
+            state = rememberWindowState(size = DpSize(1032.dp, 1376.dp)),
+        ) {
+            Column(Modifier.fillMaxSize().background(Color(0xFFE8E8EE))) {
+                Row(Modifier.fillMaxWidth().padding(8.dp)) {
+                    BasicText(
+                        text = "演奏模式 · 点击视图 = 前进一行并暂停自动 · 行 ${session.current_row + 1}/${session.row_count}",
+                        modifier = Modifier.weight(1f),
+                    )
+                    BasicText(
+                        text = "暂停/继续",
+                        modifier = Modifier.padding(8.dp).clickable { session.togglePause() },
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    BasicText(
+                        text = "下一行",
+                        modifier = Modifier.padding(8.dp).clickable { session.onPedalPress() },
+                    )
+                }
+                PerformanceScoreView(
+                    layout = layout,
+                    session = session,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                )
+            }
+        }
+    }
+}
+
 // ── 输入 ────────────────────────────────────────────────────────────────
 
 private data class Options(
@@ -415,6 +614,10 @@ private data class Options(
     val out: String? = null,
     val showWindow: Boolean = true,
     val performance: Boolean = false,
+    /** 演奏模式视图（当前行 ±N + 高亮 + 自动推进）；隐含 [performance] = true。 */
+    val performanceView: Boolean = false,
+    /** 出图时把第几行放在视口中心；越界夹到首/末行。 */
+    val performanceRow: Int = 1,
     val scale: Double = 2.0,
     val maxPages: Int = 3,
     val benchIterations: Int = 20,
@@ -436,6 +639,10 @@ private data class Options(
                 when (val arg = args[index]) {
                     "--no-window" -> options = options.copy(showWindow = false)
                     "--performance" -> options = options.copy(performance = true)
+                    "--performance-view" -> options = options.copy(performance = true, performanceView = true)
+                    "--performance-row" -> options = options.copy(
+                        performanceRow = args.getOrNull(++index)?.toIntOrNull() ?: options.performanceRow,
+                    )
                     "--font-probe" -> options = options.copy(fontProbe = true)
                     "--debug-glyphs" -> options = options.copy(debugGlyphs = args.getOrNull(++index)?.toIntOrNull() ?: 20)
                     "--score" -> options = options.copy(score = args.getOrNull(++index))
