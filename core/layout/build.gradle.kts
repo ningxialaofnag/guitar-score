@@ -25,6 +25,11 @@ kotlin {
             api(project(":contracts"))
             api(project(":core:model"))
         }
+        // 排版的行为断言全部在 commonTest（同一份断言 jvm + iOS 都要成立）；
+        // 只有“打印耗时”这类诊断输出的落点差异留给平台，不进 jvmTest。
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
     }
 }
 
