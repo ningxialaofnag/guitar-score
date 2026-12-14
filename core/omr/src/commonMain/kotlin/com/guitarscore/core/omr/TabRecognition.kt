@@ -15,12 +15,30 @@ data class TabRecognitionConfig(
     val onLineToleranceInPitches: Double = 0.4,
     /** 字形（或合并后字形）到最近谱线距离 ≤ 该值时参与 pima/圈号识别（带外缘装饰忽略）。 */
     val annotationMaxDistanceInPitches: Double = 1.8,
-    /** 品位数字最小高度。 */
-    val minGlyphHeightInPitches: Double = 0.45,
+    /** 品位数字最小高度（行距）。真实出版谱数字约 0.87–0.93 行距，弦名文字约 0.53 行距。 */
+    val minGlyphHeightInPitches: Double = 0.6,
     /** 字形（含合并后的 pima）最大高度。 */
     val maxGlyphHeightInPitches: Double = 1.8,
-    /** 字形最大宽度；避免长横线/文字行被当成字形。 */
+    /** 基础字形最大宽度；避免长横线/文字行被当成字形（圈号等候选仍按此上限）。 */
     val maxGlyphWidthInPitches: Double = 2.4,
+    /** 压线品位数字宽度下限/上限（行距）；上限用来剔除弦名文字与 TAB 花体谱号碎片。 */
+    val minFretGlyphWidthInPitches: Double = 0.3,
+    val maxFretGlyphWidthInPitches: Double = 1.15,
+    /** 压线品位数字最大高度（行距）；真实品位数字约 0.87–0.93，花体 TAB 谱号碎片约 1.4–1.5。 */
+    val maxFretGlyphHeightInPitches: Double = 1.25,
+    /** 线外标注（pima）合并后的宽度下限/上限（行距）。 */
+    val minAnnotationWidthInPitches: Double = 0.2,
+    val maxAnnotationWidthInPitches: Double = 0.9,
+    /** 线外标注（pima）合并后的最小高度（行距）；pima 字母比品位数字矮。 */
+    val minAnnotationHeightInPitches: Double = 0.35,
+    /** 线外标注最大高宽比；小节线被谱线擦断后的 2–3px 细竖条（高宽比 ≥4）据此排除。 */
+    val maxAnnotationAspectRatio: Double = 3.0,
+    /**
+     * TAB 识别自己用的自适应二值化偏移 C（`pixel < 窗口均值 - C`）。
+     * 版面切分的默认 C=10 会把抗锯齿灰边也算成笔画（数字变粗，3/8 易混）；
+     * 实测 C=40 时真实出版页的品位数字全部判对。传 0 表示跟随 [LayoutConfig.adaptiveC]。
+     */
+    val glyphBinarizationC: Int = 40,
     /** 单个字形最小面积（像素）。 */
     val minGlyphAreaPx: Int = 6,
     /** 删除谱线时，行内连续暗像素长度 ≥ 该值才算「谱线」（数字横笔画短于它）。 */
@@ -38,6 +56,8 @@ data class TabRecognitionConfig(
     val maxFret: Int = 24,
     /** pima 字母吸附到最近品位事件的水平距离上限（行距）。 */
     val pimaAttachDistanceInPitches: Double = 2.0,
+    /** pima 字母吸附到品位事件的垂直距离上限（行距）；防止把五线谱/文字里的字母吸到 TAB 上。 */
+    val pimaAttachVerticalDistanceInPitches: Double = 1.3,
 ) {
     init {
         require(onLineToleranceInPitches > 0.0) { "onLineToleranceInPitches 必须为正：$onLineToleranceInPitches" }
@@ -47,6 +67,21 @@ data class TabRecognitionConfig(
         require(minGlyphHeightInPitches > 0.0) { "minGlyphHeightInPitches 必须为正" }
         require(maxGlyphHeightInPitches > minGlyphHeightInPitches) { "maxGlyphHeightInPitches 必须大于最小高度" }
         require(maxGlyphWidthInPitches > 0.0) { "maxGlyphWidthInPitches 必须为正" }
+        require(minFretGlyphWidthInPitches > 0.0 && maxFretGlyphWidthInPitches >= minFretGlyphWidthInPitches) {
+            "品位数字宽度范围无效：$minFretGlyphWidthInPitches..$maxFretGlyphWidthInPitches"
+        }
+        require(maxFretGlyphWidthInPitches <= maxGlyphWidthInPitches) {
+            "maxFretGlyphWidthInPitches 不能大于 maxGlyphWidthInPitches"
+        }
+        require(maxFretGlyphHeightInPitches >= minGlyphHeightInPitches && maxFretGlyphHeightInPitches <= maxGlyphHeightInPitches) {
+            "maxFretGlyphHeightInPitches 须在最小/最大字形高度之间"
+        }
+        require(minAnnotationWidthInPitches > 0.0 && maxAnnotationWidthInPitches >= minAnnotationWidthInPitches) {
+            "标注宽度范围无效：$minAnnotationWidthInPitches..$maxAnnotationWidthInPitches"
+        }
+        require(minAnnotationHeightInPitches > 0.0) { "minAnnotationHeightInPitches 必须为正" }
+        require(maxAnnotationAspectRatio >= 1.0) { "maxAnnotationAspectRatio 至少 1：$maxAnnotationAspectRatio" }
+        require(glyphBinarizationC >= 0) { "glyphBinarizationC 不能为负：$glyphBinarizationC" }
         require(minGlyphAreaPx >= 1) { "minGlyphAreaPx 至少 1" }
         require(staffLineRunInPitches > 0.0) { "staffLineRunInPitches 必须为正" }
         require(maxDigitGapInGlyphHeights >= 0.0) { "maxDigitGapInGlyphHeights 不能为负" }
@@ -55,6 +90,7 @@ data class TabRecognitionConfig(
         require(ringMinHoleRatio in 0.0..1.0) { "ringMinHoleRatio 须在 [0,1]：$ringMinHoleRatio" }
         require(maxFret in 0..36) { "maxFret 须在 0..36：$maxFret" }
         require(pimaAttachDistanceInPitches >= 0.0) { "pimaAttachDistanceInPitches 不能为负" }
+        require(pimaAttachVerticalDistanceInPitches >= 0.0) { "pimaAttachVerticalDistanceInPitches 不能为负" }
     }
 }
 
@@ -167,7 +203,10 @@ class TabRecognizer(
         if (tabSystems.isEmpty()) {
             return TabPageReading(image.width, image.height, emptyList(), listOf(WARN_NO_TAB_SYSTEMS))
         }
-        val binary = OmrBinarizer.adaptiveMean(image, layoutConfig)
+        val binary = OmrBinarizer.adaptiveMean(
+            image,
+            if (config.glyphBinarizationC > 0) layoutConfig.copy(adaptiveC = config.glyphBinarizationC) else layoutConfig,
+        )
         val systems = tabSystems.map { readSystem(binary, image.width, image.height, it) }
         return TabPageReading(image.width, image.height, systems, emptyList())
     }
@@ -191,7 +230,7 @@ class TabRecognizer(
             return TabSystemReading(system.index, lines.size, pitch, emptyList(), emptyList(), emptyList(), warnings)
         }
 
-        val glyphs = extractGlyphs(binary, pageWidth, band, lines, pitch)
+        val glyphs = mergeAcrossLines(extractGlyphs(binary, pageWidth, band, lines, pitch), lines, pitch)
             .filter { passesBaseFilter(it, pitch) }
 
         val consumed = BooleanArray(glyphs.size)
@@ -256,11 +295,15 @@ class TabRecognizer(
                 }
             }
             val heightInPitches = glyph.height / pitch
+            val widthInPitches = glyph.width / pitch
             if (nearestDistance <= config.onLineToleranceInPitches * pitch) {
-                if (heightInPitches >= config.minGlyphHeightInPitches && glyph.area >= config.minGlyphAreaPx) {
+                if (heightInPitches in config.minGlyphHeightInPitches..config.maxFretGlyphHeightInPitches &&
+                    widthInPitches in config.minFretGlyphWidthInPitches..config.maxFretGlyphWidthInPitches &&
+                    glyph.area >= config.minGlyphAreaPx
+                ) {
                     fretGlyphs += FretGlyph(glyph, string = nearestIndex + 1)
                 }
-                // 压在线上但太小的碎片（谱线残留）不是数字也不是标注，丢弃。
+                // 压在线上但太小/太宽（谱线残留、弦名文字、花体谱号碎片）不是数字也不是标注，丢弃。
             } else if (nearestDistance <= config.annotationMaxDistanceInPitches * pitch) {
                 annotationGlyphs += glyph
             }
@@ -312,21 +355,34 @@ class TabRecognizer(
         // 4) 线外标注：先竖向合并（i 的点与竖笔），再按 pima 分类并吸附最近事件。
         val mergedAnnotations = mergeVertical(annotationGlyphs, pitch)
         val pima = ArrayList<TabPima>()
+        var unattachedPimas = 0
         for (glyph in mergedAnnotations) {
-            if (glyph.height / pitch < config.minGlyphHeightInPitches || glyph.area < config.minGlyphAreaPx) continue
+            val heightInPitches = glyph.height / pitch
+            val widthInPitches = glyph.width / pitch
+            if (heightInPitches < config.minAnnotationHeightInPitches || glyph.area < config.minGlyphAreaPx) continue
+            if (widthInPitches !in config.minAnnotationWidthInPitches..config.maxAnnotationWidthInPitches) continue
+            if (heightInPitches / widthInPitches > config.maxAnnotationAspectRatio) continue
             val prediction = classifier.classify(glyph, TabGlyphAlphabet.PIMA)
             val finger = prediction.label ?: continue
             if (finger !in PIMA_FINGERS) continue
             var nearestEvent: Int? = null
             var nearestDistance = Double.MAX_VALUE
             for (e in events.indices) {
-                val distance = abs(events[e].x - glyph.centroidX)
+                val event = events[e]
+                val eventCenterY = (event.rect.top + event.rect.bottom) / 2.0
+                if (abs(eventCenterY - glyph.centroidY) > config.pimaAttachVerticalDistanceInPitches * pitch) continue
+                val distance = abs(event.x - glyph.centroidX)
                 if (distance < nearestDistance) {
                     nearestDistance = distance
                     nearestEvent = e
                 }
             }
             val attached = nearestEvent?.takeIf { nearestDistance <= config.pimaAttachDistanceInPitches * pitch }
+            if (attached == null) {
+                // 附近没有品位事件的字母候选多为标题/弦名/谱号文字，不当作右手指法输出，只记数量。
+                unattachedPimas++
+                continue
+            }
             pima += TabPima(
                 systemIndex = system.index,
                 finger = finger,
@@ -340,6 +396,7 @@ class TabRecognizer(
         markers.sortBy { it.x }
         pima.sortBy { it.x }
         if (unrecognizedMarkers > 0) warnings += "$WARN_STRING_MARKER_UNRECOGNIZED:$unrecognizedMarkers"
+        if (unattachedPimas > 0) warnings += "$WARN_PIMA_UNATTACHED:$unattachedPimas"
 
         return TabSystemReading(
             systemIndex = system.index,
@@ -399,6 +456,44 @@ class TabRecognizer(
 
     private fun centerY(glyph: TabGlyph): Double = (glyph.rect.top + glyph.rect.bottom) / 2.0
 
+    /**
+     * 修复「谱线擦除把压在连续谱线上的数字切成上下两半」：在每一条谱线上下各找
+     * 「下沿贴着线」的上半块与「上沿贴着线」的下半块，横向重叠 ≥ 较窄者 60% 且合并后
+     * 不超高就并回一个字形。只合并跨线的一对，避免把相邻两弦上的数字并成一个（它们的
+     * 间隙在两条线中间，不贴任何线）。
+     */
+    private fun mergeAcrossLines(glyphs: List<TabGlyph>, lines: List<StaffLine>, pitch: Double): List<TabGlyph> {
+        val remaining = glyphs.toMutableList()
+        for (line in lines) {
+            val tolerance = max(2.0, line.thickness / 2.0 + 1.5)
+            var changed = true
+            while (changed) {
+                changed = false
+                loop@ for (i in remaining.indices) {
+                    val upper = remaining[i]
+                    if (upper.rect.top >= line.y) continue
+                    if (abs(upper.rect.bottom - line.y) > tolerance) continue
+                    for (j in remaining.indices) {
+                        if (i == j) continue
+                        val lower = remaining[j]
+                        if (lower.rect.bottom <= line.y) continue
+                        if (abs(lower.rect.top - line.y) > tolerance) continue
+                        val overlap = min(upper.rect.right, lower.rect.right) - max(upper.rect.left, lower.rect.left)
+                        val minWidth = min(upper.width, lower.width)
+                        if (minWidth <= 0 || overlap < 0.6 * minWidth) continue
+                        val combinedHeight = max(upper.rect.bottom, lower.rect.bottom) - min(upper.rect.top, lower.rect.top)
+                        if (combinedHeight > config.maxGlyphHeightInPitches * pitch) continue
+                        remaining[i] = unionGlyphs(upper, lower)
+                        remaining.removeAt(j)
+                        changed = true
+                        break@loop
+                    }
+                }
+            }
+        }
+        return remaining
+    }
+
     /** 线外标注的竖向合并：横向重叠 ≥ 较窄者一半、竖向间隙 ≤ 0.4 行距、合并后不超高。 */
     private fun mergeVertical(glyphs: List<TabGlyph>, pitch: Double): List<TabGlyph> {
         val remaining = glyphs.toMutableList()
@@ -448,7 +543,8 @@ class TabRecognizer(
             height = height,
             mask = mask,
             area = area,
-            holeArea = a.holeArea + b.holeArea,
+            // 被谱线切开的环/数字合并后要重新统计封闭空洞，不能直接相加（两半各自没有完整洞）。
+            holeArea = enclosedHoleArea(mask, width, height),
             centroidX = centroidX,
             centroidY = centroidY,
         )
@@ -630,6 +726,7 @@ class TabRecognizer(
         const val WARN_FRET_UNRECOGNIZED = "fret_unrecognized"
         const val WARN_FRET_OUT_OF_RANGE = "fret_out_of_range"
         const val WARN_STRING_MARKER_UNRECOGNIZED = "string_marker_unrecognized"
+        const val WARN_PIMA_UNATTACHED = "pima_unattached"
 
         private val PIMA_FINGERS = setOf("p", "i", "m", "a")
 
