@@ -15,8 +15,10 @@ import com.guitarscore.core.layout.LayoutRules
 import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.ScoreSemantics
+import com.guitarscore.app.performance.PerformanceDocument
 import com.guitarscore.app.playback.PlaybackPlan
 import com.guitarscore.app.playback.PlaybackPlanBuilder
+import com.guitarscore.ui.performance.ScoreTempoRowTiming
 import kotlin.time.TimeSource
 
 /**
@@ -41,6 +43,8 @@ data class ScoreDocument(
     val elapsedMs: Double,
     /** 播放时间表（T-0401）：由展开后的时间轴派生，不持有 LinearTimeline 本身。 */
     val playback: PlaybackPlan,
+    /** 演奏模式（T-0402）：按行放大的排版 + 每行演奏时间，进入演奏模式时直接用。 */
+    val performance: PerformanceDocument,
     /**
      * 线性序号 → 谱面位置（T-0401，按下标对齐 timeline 的 linear_index）。
      *
@@ -93,6 +97,18 @@ object ScoreDocumentBuilder {
         val timeline = ScoreSemantics.expand(score)
         val fingering = solve(score, timeline)
         val layout = layout(score, timeline, fingering)
+        val performanceLayout = layout(
+            score = score,
+            timeline = timeline,
+            fingering = fingering,
+            rules = LayoutRules.PERFORMANCE,
+            mode = LayoutMode.PERFORMANCE,
+        )
+        // 行时间按记谱顺序从 tempo_map 积分（不展开反复，见 PerformanceDocument 的说明）。
+        val performance = PerformanceDocument(
+            layout = performanceLayout,
+            rowTimings = ScoreTempoRowTiming(score).rows(performanceLayout),
+        )
         val playback = PlaybackPlanBuilder.build(score, timeline)
         val (cursorPages, cursorSystems) = cursorLocations(layout, timeline)
 
@@ -108,6 +124,7 @@ object ScoreDocumentBuilder {
             candidateCount = fingering.candidates.size,
             elapsedMs = started.elapsedNow().inWholeMicroseconds / 1000.0,
             playback = playback,
+            performance = performance,
             cursorPages = cursorPages,
             cursorSystems = cursorSystems,
         )
@@ -181,6 +198,8 @@ object ScoreDocumentBuilder {
         score: Score,
         timeline: com.guitarscore.contract.LinearTimeline,
         fingering: FingeringResult,
+        rules: LayoutRules = LayoutRules.PAGE,
+        mode: LayoutMode = LayoutMode.PAGE,
     ): LayoutResult {
         val viewport = Viewport(
             width_px = PAGE_WIDTH_PX,
@@ -188,12 +207,12 @@ object ScoreDocumentBuilder {
             orientation = Orientation.PORTRAIT,
             scale = 1.0,
         )
-        return ScoreLayoutEngine(LayoutRules.PAGE).build(
+        return ScoreLayoutEngine(rules).build(
             score = score,
             timeline = timeline,
             fingering = fingering,
             vp = viewport,
-            mode = LayoutMode.PAGE,
+            mode = mode,
         )
     }
 }

@@ -12,8 +12,15 @@ fun MainViewController(): UIViewController {
     val arguments = NSProcessInfo.processInfo.arguments.filterIsInstance<String>()
     val initialScoreId = LaunchArguments.parseOpenScoreId(arguments)
     val autoplay = LaunchArguments.parseAutoplay(arguments)
+    val performance = LaunchArguments.parsePerformance(arguments)
+    val performanceLocked = LaunchArguments.parsePerformanceLocked(arguments)
     val controller = ComposeUIViewController {
-        GuitarScoreApp(initialScoreId = initialScoreId, autoplay = autoplay)
+        GuitarScoreApp(
+            initialScoreId = initialScoreId,
+            autoplay = autoplay,
+            initialPerformance = performance,
+            initialPerformanceLocked = performanceLocked,
+        )
     }
     appRootViewController = controller
     return controller

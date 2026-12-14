@@ -62,13 +62,13 @@ import kotlinx.coroutines.withContext
  * 任何坐标/指法/音高都不在这里算——那些全在 core/ 与 LayoutResult 里。
  */
 
-private val PAPER = Color(0xFFFAF7F0)
-private val INK = Color(0xFF2B2A26)
-private val MUTED = Color(0xFF8A8375)
-private val ACCENT = Color(0xFF7A5C3E)
-private val CARD = Color(0xFFFFFFFF)
-private val DISABLED_BG = Color(0xFFE7E0D2)
-private val DISABLED_FG = Color(0xFFB0A897)
+internal val PAPER = Color(0xFFFAF7F0)
+internal val INK = Color(0xFF2B2A26)
+internal val MUTED = Color(0xFF8A8375)
+internal val ACCENT = Color(0xFF7A5C3E)
+internal val CARD = Color(0xFFFFFFFF)
+internal val DISABLED_BG = Color(0xFFE7E0D2)
+internal val DISABLED_FG = Color(0xFFB0A897)
 
 /**
  * 启动参数的解析：`--open <曲库 id>` 直接打开某首曲子（默认停在曲库）。
@@ -81,6 +81,12 @@ object LaunchArguments {
     const val OPEN_FLAG = "--open"
     const val AUTOPLAY_FLAG = "--autoplay"
 
+    /** 调试：打开曲子后直接进演奏模式（无头模拟器验收 T-0402 用）。 */
+    const val PERFORMANCE_FLAG = "--performance"
+
+    /** 调试：演奏模式启动时就处于防误触锁定状态（验证锁定界面用）。 */
+    const val PERFORMANCE_LOCKED_FLAG = "--performance-locked"
+
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
@@ -89,6 +95,12 @@ object LaunchArguments {
 
     /** 调试用：`--autoplay` 让打开的曲子自动开始播放（无头模拟器里验收播放/光标用）。 */
     fun parseAutoplay(args: List<String>): Boolean = AUTOPLAY_FLAG in args
+
+    /** 调试用：`--performance` 直接进入演奏模式。 */
+    fun parsePerformance(args: List<String>): Boolean = PERFORMANCE_FLAG in args
+
+    /** 调试用：`--performance-locked` 启动时即锁定防误触（仅截图/验收用）。 */
+    fun parsePerformanceLocked(args: List<String>): Boolean = PERFORMANCE_LOCKED_FLAG in args
 }
 
 /**
@@ -99,7 +111,12 @@ object LaunchArguments {
  * 装载全部放在 [Dispatchers.Default]，主线程只负责状态。
  */
 @Composable
-fun GuitarScoreApp(initialScoreId: String? = null, autoplay: Boolean = false) {
+fun GuitarScoreApp(
+    initialScoreId: String? = null,
+    autoplay: Boolean = false,
+    initialPerformance: Boolean = false,
+    initialPerformanceLocked: Boolean = false,
+) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val scope = rememberCoroutineScope()
     var userEntries by remember { mutableStateOf<List<LibraryEntry>>(emptyList()) }
@@ -151,7 +168,14 @@ fun GuitarScoreApp(initialScoreId: String? = null, autoplay: Boolean = false) {
             },
         )
     } else {
-        ReaderScreen(entry = selected, library = library, autoplay = autoplay, onBack = { selectedId = null })
+        ReaderScreen(
+            entry = selected,
+            library = library,
+            autoplay = autoplay,
+            initialPerformance = initialPerformance,
+            initialPerformanceLocked = initialPerformanceLocked,
+            onBack = { selectedId = null },
+        )
     }
 }
 
@@ -270,7 +294,14 @@ private fun LibraryRow(entry: LibraryEntry, onClick: () -> Unit, onDelete: (() -
 }
 
 @Composable
-private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, autoplay: Boolean, onBack: () -> Unit) {
+private fun ReaderScreen(
+    entry: LibraryEntry,
+    library: UserLibrary,
+    autoplay: Boolean,
+    initialPerformance: Boolean,
+    initialPerformanceLocked: Boolean,
+    onBack: () -> Unit,
+) {
     var document by remember { mutableStateOf<ScoreDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -282,6 +313,8 @@ private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, autoplay: Bo
     var loopEnabled by remember { mutableStateOf(false) }
     var speedIndex by remember { mutableStateOf(0) }
     var currentRate by remember { mutableStateOf(SPEED_STEPS[0]) }
+    // 演奏模式（T-0402）：与整页看谱互切；--performance 启动参数直接进入。
+    var performanceMode by remember(entry.id) { mutableStateOf(initialPerformance) }
     // 每帧自增；只在 Canvas 的 draw 阶段读 .value，不触发整屏重组。
     val frameTick = remember { mutableStateOf(0L) }
 
@@ -298,6 +331,7 @@ private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, autoplay: Bo
         pageIndex = 0
         speedIndex = 0
         currentRate = SPEED_STEPS[0]
+        performanceMode = initialPerformance
         val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
         if (bytes == null) {
             error = "找不到曲谱资源：${entry.id}"
@@ -367,13 +401,37 @@ private fun ReaderScreen(entry: LibraryEntry, library: UserLibrary, autoplay: Bo
         }
     }
 
+    val loaded = document
+    if (performanceMode && loaded != null) {
+        PerformanceScreen(
+            entry = entry,
+            performance = loaded.performance,
+            initialLocked = initialPerformanceLocked,
+            onExit = { performanceMode = false },
+        )
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(PAPER)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        TopBar(entry = entry, onBack = onBack)
+        TopBar(
+            entry = entry,
+            onBack = onBack,
+            onPerformance = {
+                // 进演奏模式前先停掉整页播放：演奏模式有自己的自动推进，不让两套时钟一起跑。
+                player?.let { p ->
+                    if (p.isPlaying) {
+                        p.pause()
+                        playing = false
+                    }
+                }
+                performanceMode = true
+            },
+        )
 
         Box(
             modifier = Modifier
@@ -464,7 +522,7 @@ private fun rateText(rate: Double): String {
 }
 
 @Composable
-private fun TopBar(entry: LibraryEntry, onBack: () -> Unit) {
+private fun TopBar(entry: LibraryEntry, onBack: () -> Unit, onPerformance: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -492,6 +550,15 @@ private fun TopBar(entry: LibraryEntry, onBack: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        BasicText(
+            text = "演奏",
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(ACCENT)
+                .clickable(onClick = onPerformance)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            style = TextStyle(fontSize = 14.sp, color = Color.White),
+        )
     }
 }
 
