@@ -28,6 +28,10 @@ interface LayoutEngine {
      * 后置：
      * - 所有 system 的 `measure_span` 覆盖全部小节，不重叠、不遗漏；
      * - `linear_index_span` 覆盖全部线性事件，且 `event_x.size == span 长度`；
+     * - **线性序号一律取 [timeline] 的 `events[i].linear_index`，排版层不得自行按
+     *   (measure_index, onset) 编号**——有反复时两者不同，自行编号会让光标与
+     *   高亮错位（T-0207 实测踩到过）。`timeline.score_revision` 与
+     *   `score.score_revision` 不一致时必须拒绝并返回过期错误，不得静默排版；
      * - `event_x` 严格升序（同一时刻的和弦音共享同一个 x，因此允许相等）；
      * - 五线谱/六线谱共用同一 `event_x`，渲染层不得有第二套；
      * - `built_from` 记录引擎/字体/规则版本，便于复现；
@@ -41,6 +45,7 @@ interface LayoutEngine {
      */
     fun build(
         score: Score,
+        timeline: LinearTimeline,
         fingering: FingeringResult,
         vp: Viewport,
         mode: LayoutMode,

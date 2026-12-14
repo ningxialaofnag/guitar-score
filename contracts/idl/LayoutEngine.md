@@ -15,7 +15,9 @@
 
 | 项 | 规定 |
 |---|---|
-| 签名 | `build(score, fingering, vp, mode, opts = LayoutOptions()): LayoutResult` |
+| 签名 | `build(score, timeline, fingering, vp, mode, opts = LayoutOptions()): LayoutResult` |
+> **`timeline` 是必需的**（2026-12-14 补，RFC-2026-002）：线性序号一律取 `timeline.events[i].linear_index`。有反复的谱面里，(measure_index, onset) 编号与线性序号不同，排版层自行编号会让光标与高亮错位。`timeline.score_revision` 与 `score.score_revision` 不一致时返回过期错误。
+
 | 前置 | `score.score_revision == fingering.timeline_revision`；视口宽高 > 0 |
 | 覆盖 | 所有 system 的 `measure_span` 覆盖全部小节，不重叠不遗漏；`linear_index_span` 覆盖全部事件 |
 | 对齐 | `event_x.size == linear_index_span 长度`；同一时刻和弦共享同一 x，因此允许相等；总体非降序 |

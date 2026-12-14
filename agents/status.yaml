@@ -52,6 +52,12 @@ cards:
     commit: c6e54be
     note: 候选枚举 38 个测试全绿；与指板表双向一致；300 音热态 2.5 µs/页；遗留 6 项规则待裁决
 
+  T-0207:
+    state: done
+    at: "2026-12-14"
+    commit: f4bccac
+    note: 排版骨架 33 条断言；event_x 唯一来源（差 0.0）；200 小节重排 0.99 ms（预算 200 ms）；竖屏 7 行。契约补 timeline 参数后需适配
+
   T-0101:
     state: done
     at: "2026-12-14"
