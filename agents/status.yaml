@@ -41,10 +41,16 @@ cards:
     note: CMP 自绘谱面可行性 spike：iOS 目标、Skia 绘制性能、SMuFL 字体、缩放重排
 
   T-0002:
+    state: done
+    at: "2026-12-14"
+    commit: cb2d971
+    note: 120 位逐点断言（32 个测试全绿），standard/drop_d/dadgad，capo 显式叠加，不可达显式报错；iosArm64 编译通过
+
+  T-0101:
     state: doing
     at: "2026-12-14"
     commit: —
-    note: 定弦与指板表 120 位全对，支持任意 Tuning 与变调夹
+    note: 演奏顺序展开与死循环防护，含反复/一二房/D.S./D.C./Coda
 
   T-0004:
     state: doing

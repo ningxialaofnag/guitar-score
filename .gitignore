@@ -13,3 +13,8 @@ __pycache__/
 
 # Kotlin 2.x 会在根生成 .kotlin/（会话缓存，不入库）
 .kotlin/
+
+# oemer 模型权重（约 68MB，不入库；用 core/omr/models/FETCH.md 下的脚本获取）
+core/omr/models/*.onnx
+core/omr/models/**/*.onnx
+core/omr/models/**/*.pkl
