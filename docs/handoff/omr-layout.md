@@ -1,9 +1,9 @@
-# 识别通道首批：版面切分（T-0507）
+# 识别通道首批：版面切分与模型输入预处理（T-0507）
 
 > 角色 A6 · 2026-12-14 · 机器：Mac16,8 / Apple M4 Pro（12 核）/ 24 GB / macOS 27.0.1
 > 依据：ADR-011（oemer 降为参照实现、吉他谱输入先做版面切分）。
-> 本轮交付 **版面切分器**（`core/omr`）+ 边界回归用例 + 真实页面验证；onnxruntime 推理封装与
-> 后处理移植仍留在 T-0507 后续批次。
+> 本轮交付 **版面切分器** 与 **oemer 风格模型输入预处理**（`core/omr`）+ 边界回归用例 +
+> 真实页面验证；onnxruntime 会话注入与输出合并/后处理移植仍留在 T-0507 后续批次。
 
 ## 1. 做了什么、为什么先做它
 
@@ -19,7 +19,9 @@ ADR-011 的证据：oemer 直接吃「五线谱 + TAB」页会把 TAB 当成第�
 | `.../PageLayout.kt` | `StaffKind`（NOTATION / TAB / UNKNOWN）、`StaffLine`、`StaffSystem`（线 + 线距 + 内容带）、`PageLayout`（`notationSystems()` / `tabSystems()` / `unknownSystems()` / `warnings`） |
 | `.../LayoutConfig.kt` | 算法参数与默认值（下表），全部有范围校验 |
 | `.../LayoutDetector.kt` | `LayoutDetector(config).detect(image)` 与便捷函数 `detectPageLayout(image)` |
+| `.../OmrPreprocessor.kt` | `OmrModelSpec`（UNET_BIG 256 / SEG_NET 288）、`OmrPreprocessor`（缩放→切窗→装批）、`OmrPreprocessedPage`、`OmrInputBatch` |
 | `core/omr/src/commonTest/.../LayoutDetectorTest.kt` | 18 个用例（合成页绘图、边界输入、契约对接） |
+| `core/omr/src/commonTest/.../OmrPreprocessorTest.kt` | 8 个用例（缩放目标、窗口位置、批次布局、单像素取值、小图补白、双线性、前置条件） |
 | `core/omr/src/jvmTest/.../LayoutDetectorJvmFixtureTest.kt` | 可选的真实页面验证（`OMR_LAYOUT_FIXTURES` 指向 PNG 目录才跑） |
 
 删除 `Placeholder.kt`（模块已有真实实现）。`core/omr/build.gradle.kts` 只加了
@@ -34,7 +36,8 @@ val notation = layout.notationSystems()                  // 只把这些系统�
 val tab = layout.tabSystems()                             // 交给 T-0507B 的独立管线
 for (system in notation) {
     val crop = image.crop(system.band)                    // 带不重叠、页内、包含自己的谱线
-    // 后续批次：crop → 预处理 → onnxruntime
+    val preprocessed = OmrPreprocessor(OmrModelSpec.UNET_BIG).preprocess(crop)
+    // preprocessed.batches：uint8 RGB NHWC 张量批次 → 交平台侧注入的 onnxruntime 会话
 }
 ```
 
@@ -64,6 +67,28 @@ for (system in notation) {
 | `adaptiveWindowMin` / `Divisor` | 21 / 32 | 1240×1754 页窗口 39px（与原型脚本一致） |
 | `adaptiveC` | 10 | 与实测原型一致 |
 
+## 2b. 模型输入预处理（`OmrPreprocessor`）
+
+严格按 `docs/handoff/oemer-spike.md` §2.1 的 oemer 0.1.8 行为实现，不依赖 onnxruntime：
+
+1. **缩放到约 3.675M 像素**：`ratio = sqrt(3_675_000 / (w*h))`，四舍五入（oemer 源码上界写成
+   `435000` 少一个 0，导致任何页面都被缩放；本实现照实复现，`targetPixels` 可参数化）。
+   双线性插值（与 cv2 默认 INTER_LINEAR 同思路，不保证逐位一致）。
+   实测 1240×1754 → 1612×2280（3,675,360 px，误差 <0.01%）。
+2. **切窗口**：窗口 = 模型输入边长（`UNET_BIG` 256 / `SEG_NET` 288），步长 128；
+   一条轴上的起点为 `0, 128, …` 直到 `length - window`，边缘窗口平移回图内（会重复覆盖）。
+3. **组装 uint8 RGB NHWC 批次**：灰度三通道取同一值，**不做归一化**（ONNX 首节点自己 Cast），
+   每批 16 个窗口；`OmrInputBatch.rgbUint8[(b*W + y)*W + x)*3 + c]`，`c=0,1,2` 对应 R、G、B。
+4. **小图补白**：缩放后仍小于窗口的页面用白色（255）补到窗口边长，不抛异常；
+   `OmrPreprocessedPage.padded` 标记是否补过。空图在 `preprocess` 前就抛 `IllegalArgumentException`
+   （调用方缺陷，与版面切分的「边界输入返回空结果」约定区分：空图不会走到预处理）。
+
+测试用例（`OmrPreprocessorTest`，8 个全绿）：默认窗口 256/288、1240×1754 的缩放尺寸、
+坐标轴窗口位置含边缘平移（12 个 x 起点、步长 128、末位 1356）、80×60 页的批次布局与逐像素
+RGB 取值、16 窗口按 3 装批的批次切分与行优先顺序、20×10 小图补白不崩、双线性常量/角点/中心值、
+空图与非法参数的显式拒绝。**本批未验证**：与 cv2 缩放结果的逐位对比、真实 ONNX 会话调用的
+张量名/形状对接、重叠窗口输出合并（argmax / 平均）。
+
 ## 3. 真实页面验证（本机实测）
 
 测试图不入库（出版谱有版权，见 `oemer-spike.md` §9）。运行方式：
@@ -83,6 +108,9 @@ OMR_LAYOUT_FIXTURES=/tmp/omrprobe/png JAVA_HOME=$(bash _ci/jdk-home.sh) \
 
 与页面实际结构一致：合成样例是 4 组「五线谱 + TAB」；真实页 3 组；钢琴页 10 个五线谱系统（没有 TAB）。
 切版耗时在毫秒级，相对 oemer 的 100+ s 可以忽略；但**这本身不是识别结果**，只是把输入喂对。
+在真实页面上再跑一遍整条「切版 → 裁剪 → 预处理」链路的耗时与张量形状没有单独记录——预处理
+目前只在合成小图上验证（见 §2b）；真实页面的 `OmrPreprocessor` 结果可在后续批次用
+`OMR_LAYOUT_FIXTURES` 同样的方式补测。
 
 ## 4. 边界回归语料（含 oemer 两个崩溃用例的对应物）
 
@@ -113,8 +141,9 @@ oemer 原型的崩溃点：`symbol_extraction.parse_clefs_keys` → `bbox.merge_
 - **4 线组归 UNKNOWN**：不猜成五线谱，宁可让人工/下一阶段处理；UNKNOWN 系统不进五线谱引擎。
 - **不做跨页合并**，不识别谱号/调号/拍号（那是后续音符/符号后处理）。
 - **PNG/JPEG 解码未进 core**：按平台依赖铁律留给平台侧；GRAY8 已可直接对接。
-- **未接 onnxruntime**：本批只做版面切分；推理封装（模型输入预处理/切 patch/会话注入）是 T-0507
-  下一批，仍需过 ADR-011 的真机/语料/许可三关才能定为产品主引擎。
+- **未接 onnxruntime**：本批做了版面切分 + 模型输入预处理（缩放/切窗/装批）；会话注入、
+  张量喂入、输出合并（重叠窗口平均 + argmax）与符号/音符后处理翻译仍是 T-0507 后续批次。
+  主引擎资格仍需过 ADR-011 的真机/语料/许可三关。
 
 ## 6. 本次变更
 
@@ -124,7 +153,9 @@ oemer 原型的崩溃点：`symbol_extraction.parse_clefs_keys` → `bbox.merge_
 | `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/PageLayout.kt` | 新增 |
 | `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/LayoutConfig.kt` | 新增 |
 | `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/LayoutDetector.kt` | 新增 |
+| `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/OmrPreprocessor.kt` | 新增 |
 | `core/omr/src/commonTest/kotlin/com/guitarscore/core/omr/LayoutDetectorTest.kt` | 新增（18 用例） |
+| `core/omr/src/commonTest/kotlin/com/guitarscore/core/omr/OmrPreprocessorTest.kt` | 新增（8 用例） |
 | `core/omr/src/jvmTest/kotlin/com/guitarscore/core/omr/LayoutDetectorJvmFixtureTest.kt` | 新增（真实页面验证，按环境变量启用） |
 | `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/Placeholder.kt` | 删除 |
 | `core/omr/build.gradle.kts` | 只加 commonTest 的 kotlin("test") |
