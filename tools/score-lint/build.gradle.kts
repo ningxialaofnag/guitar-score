@@ -45,6 +45,10 @@ dependencies {
     implementation(project(":core:semantic"))
     implementation(project(":core:fingering"))
     implementation(project(":core:musicxml"))
+    // T-0506 转谱出口：听到的音 → 可编辑谱面，再由本工具导出/复检。
+    implementation(project(":core:audio"))
+    // T-0506 的可执行验收：转谱产物必须在测试里真的往返一次（JVM 侧用 JUnit4，与 KMP 模块同框架）。
+    testImplementation(kotlin("test-junit"))
 }
 
 // 让 `./gradlew :tools:score-lint:run --args="golden"` 在仓库根目录下执行：

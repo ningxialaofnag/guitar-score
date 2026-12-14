@@ -234,6 +234,15 @@ internal class JsonView(private val value: Json, val path: String) {
         return field.value
     }
 
+    fun doubleOrNull(key: String): Double? {
+        val field = (value as? Json.Obj)?.fields?.get(key) ?: return null
+        return when (field) {
+            is Json.Num -> field.value
+            Json.Null -> null
+            else -> throw JsonParseException("$path.$key 期待数字或 null")
+        }
+    }
+
     private fun field(key: String): Json {
         val obj = value as? Json.Obj ?: throw JsonParseException("$path 期待对象，才能读键 $key")
         return obj.fields[key] ?: throw JsonParseException("$path 缺少字段 $key")

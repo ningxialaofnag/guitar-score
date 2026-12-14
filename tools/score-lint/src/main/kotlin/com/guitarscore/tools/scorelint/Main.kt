@@ -57,6 +57,9 @@ internal object Cli {
               只跑导入 + 展开 + 校验，打印全部 validate 问题（按 measure_index 排序）。
           score-lint bench <file.musicxml>... [--budget-ms 400]
               批量求解并打表：解析/展开/求解/总耗时、代价、硬约束违反、置信度。
+          score-lint transcribe <notes.json> [-o out.musicxml] [--bpm N] [--title T] [--grid N] [--finger]
+              转谱出口（T-0506）：把「听到的音」量化成单声部谱面并导出 MusicXML；
+              输入是检测结果 JSON（notes[].t/midi/conf），不是音频；--finger 再接 A1 求解指法。
           score-lint golden [--dir core-test/golden/scores]
               跑黄金集，与标注逐音对比：首选一致率、弦品一致率、前三覆盖、耗时。
           score-lint --help
@@ -88,6 +91,7 @@ internal object Cli {
             "check" -> CheckCommand.run(rest)
             "bench" -> BenchCommand.run(rest)
             "golden" -> GoldenCommand.run(rest)
+            "transcribe" -> TranscribeCommand.run(rest)
             else -> throw UsageError("未知子命令：$command")
         }
     }
