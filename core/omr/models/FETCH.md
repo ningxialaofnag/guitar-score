@@ -93,3 +93,21 @@ shasum -a 256 \
 - 模型版本必须和 `oemer==0.1.8` 的 `checkpoints` tag 绑定；上游目前没有为权重发版号，升级前重新跑本目录的 SHA256 校验。
 
 > 许可提醒：oemer 代码是 MIT，但第一个模型（`1st_model.onnx`）的训练数据是 CVC-MUSCIMA 派生的 `CvcMuscima-Distortions`，CVC-MUSCIMA 的使用条款是**非商用、仅研究**。在法务确认权重可以商用之前，不要把这两个权重打进商业发行包。详见 `docs/handoff/oemer-spike.md` 第 6 节。
+
+## 5. 导出为 Kotlin 侧 GSVM 格式
+
+4 个 `sklearn_models/*.model` 是 sklearn RBF-SVC 的 pickle dict，Kotlin 侧
+（`core/omr/.../OmrSvm.kt`）用自定义的 GSVM 二进制格式推理，不再需要 sklearn/ONNX。
+导出脚本 `core/omr/models/export_gsvm.py`（需要 `numpy` 与 `scikit-learn`）：
+
+```bash
+python -m venv /tmp/omrvenv && /tmp/omrvenv/bin/pip install numpy scikit-learn
+/tmp/omrvenv/bin/python core/omr/models/export_gsvm.py \
+  --models-dir core/omr/models/sklearn_models --out-dir /tmp/gsvm \
+  --cases 64 --seed 12345 --verify
+OMR_GSVM_FIXTURES=/tmp/gsvm JAVA_HOME=$(bash _ci/jdk-home.sh) \
+  ./gradlew :core:omr:jvmTest --tests '*OmrSvmModelJvmFixtureTest*'
+```
+
+导出的 `.gsvm` 同样**不要提交**（与权重相同的许可限制）；格式与验证结果见
+`docs/handoff/omr-symbols.md`。
