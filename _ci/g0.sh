@@ -163,13 +163,24 @@ else
 fi
 
 # ── 6. 提交信息与卡号 ────────────────────────────────────────
-MSG=$(git log -1 --pretty=%B 2>/dev/null || true)
+# 判「被检查的那个提交」，不是 HEAD：CI 里跑 --range 时，HEAD 之上可能还压着
+# 钩子自动生成的 chore(progress) 记账提交，拿 HEAD 判会把业务提交的卡号误报成缺失。
+MSG_REF="HEAD"
+if [ -n "${G0_RANGE:-}" ]; then
+  MSG_REF="${G0_RANGE##*..}"
+  [ -n "$MSG_REF" ] || MSG_REF="HEAD"
+fi
+MSG=$(git log -1 --pretty=%B "$MSG_REF" 2>/dev/null || true)
 if printf '%s' "$MSG" | grep -qE '^[a-z]+\([a-z0-9./-]+\): .+'; then
   ok "提交信息格式"
 else
   bad "提交信息不符合 <type>(<scope>): <subject>"
 fi
-if printf '%s' "$MSG" | grep -qE 'T-[0-9]{4}B?'; then
+# 进度页刷新是 bin/sync.sh 生成的记账提交，天然没有卡号；它也不承载业务改动，
+# 要求它写卡号只会逼人伪造一个。其它任何提交都必须能追溯到卡。
+if printf '%s' "$MSG" | grep -qE '^chore\(progress\):'; then
+  ok "提交信息关联任务卡（记账提交豁免）"
+elif printf '%s' "$MSG" | grep -qE 'T-[0-9]{4}B?'; then
   ok "提交信息关联任务卡"
 else
   bad "提交信息没写卡号（T-XXXX）"
@@ -179,8 +190,14 @@ fi
 # 数据与样本文件不算「代码改动规模」：黄金集标注、测试样本、迁移脚本这类
 # 内容本身就是数据，按行数卡它们只会逼人把一份数据拆成十几个提交。
 DATA_GLOB='core-test/golden/.*\\.json$|.*\\.musicxml$|.*\\.schema\\.json$|core-test/visual/.*\\.png$'
-FILES=$(git diff --name-only "$BASE"...HEAD 2>/dev/null | grep -vE "$DATA_GLOB" | wc -l | tr -d ' ')
-LINES=$(git diff --numstat "$BASE"...HEAD 2>/dev/null \
+# 有 --range 时按区间算规模：否则在 main 上提交之后 `main...HEAD` 恒为空，
+# 规模检查会永远报「0 文件」，等于这条门自己失效了。
+DIFF_SPEC="${BASE}...HEAD"
+if [ -n "${G0_RANGE:-}" ]; then
+  DIFF_SPEC=$(printf '%s' "$G0_RANGE" | sed 's/\.\.\./\.\./')
+fi
+FILES=$(git diff --name-only "$DIFF_SPEC" 2>/dev/null | grep -vE "$DATA_GLOB" | wc -l | tr -d ' ')
+LINES=$(git diff --numstat "$DIFF_SPEC" 2>/dev/null \
   | grep -vE "$DATA_GLOB" \
   | awk '{f=($1=="-")?0:$1; d=($2=="-")?0:$2; s+=f+d} END{print s+0}')
 if [ "${FILES:-0}" -le 40 ] && [ "${LINES:-0}" -le 800 ]; then
