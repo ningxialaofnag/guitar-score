@@ -138,8 +138,13 @@ else
 fi
 
 # ── 7. 改动规模 ──────────────────────────────────────────────
-FILES=$(git diff --name-only "$BASE"...HEAD 2>/dev/null | wc -l | tr -d ' ')
-LINES=$(git diff --shortstat "$BASE"...HEAD 2>/dev/null | grep -oE '[0-9]+ insertion|[0-9]+ deletion' | grep -oE '^[0-9]+' | paste -sd+ - | bc 2>/dev/null || echo 0)
+# 数据与样本文件不算「代码改动规模」：黄金集标注、测试样本、迁移脚本这类
+# 内容本身就是数据，按行数卡它们只会逼人把一份数据拆成十几个提交。
+DATA_GLOB='core-test/golden/.*\\.json$|.*\\.musicxml$|.*\\.schema\\.json$'
+FILES=$(git diff --name-only "$BASE"...HEAD 2>/dev/null | grep -vE "$DATA_GLOB" | wc -l | tr -d ' ')
+LINES=$(git diff --numstat "$BASE"...HEAD 2>/dev/null \
+  | grep -vE "$DATA_GLOB" \
+  | awk '{f=($1=="-")?0:$1; d=($2=="-")?0:$2; s+=f+d} END{print s+0}')
 if [ "${FILES:-0}" -le 40 ] && [ "${LINES:-0}" -le 800 ]; then
   ok "改动规模（$FILES 文件 / ${LINES:-0} 行）"
 else
