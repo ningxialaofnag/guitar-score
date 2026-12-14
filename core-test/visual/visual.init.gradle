@@ -1,0 +1,51 @@
+// T-0306 视觉回归：不修改任何 build.gradle.kts / settings.gradle.kts。
+//
+// 把 core-test/visual/src 挂进 :ui:preview 的 jvmMain，注册两个 JavaExec 任务：
+//   visualCheck     渲染十张当前图 → 与 core-test/visual/baseline 逐像素比 → 失败非零退出
+//   visualBaseline  重新生成十张基线（只应由人工在看清图后执行）
+//
+// 用法：
+//   ./gradlew -I core-test/visual/visual.init.gradle :ui:preview:visualCheck
+//   ./gradlew -I core-test/visual/visual.init.gradle :ui:preview:visualBaseline
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def preview = root.project(':ui:preview')
+    def kotlinExt = preview.extensions.getByName('kotlin')
+    kotlinExt.sourceSets.getByName('jvmMain').kotlin.srcDir(root.file('core-test/visual/src'))
+
+    def runtime = preview.configurations.getByName('jvmRuntimeClasspath')
+    def jar = preview.tasks.named('jvmJar')
+    def baselineDir = root.file('core-test/visual/baseline').absolutePath
+    def actualDir = root.file('build/visual/actual').absolutePath
+    def diffDir = root.file('build/visual/diff').absolutePath
+    def visualMainClass = 'com.guitarscore.visual.VisualMainKt'
+
+    preview.tasks.register('visualCheck', JavaExec) {
+        group = 'verification'
+        description = 'T-0306 视觉回归：十张当前图与 baseline 逐像素比对'
+        dependsOn(jar)
+        classpath = preview.files(jar, runtime)
+        mainClass = visualMainClass
+        systemProperty('guitarscore.root', root.projectDir.absolutePath)
+        args('check', baselineDir, actualDir, diffDir)
+    }
+
+    preview.tasks.register('visualBaseline', JavaExec) {
+        group = 'verification'
+        description = 'T-0306 视觉回归：重新生成十张基线（需人工看图确认）'
+        dependsOn(jar)
+        classpath = preview.files(jar, runtime)
+        mainClass = visualMainClass
+        systemProperty('guitarscore.root', root.projectDir.absolutePath)
+        args('baseline', baselineDir)
+    }
+    preview.tasks.register('visualList', JavaExec) {
+        group = 'verification'
+        description = 'T-0306 视觉回归：列出十个用例与选择理由'
+        dependsOn(jar)
+        classpath = preview.files(jar, runtime)
+        mainClass = visualMainClass
+        systemProperty('guitarscore.root', root.projectDir.absolutePath)
+        args('list')
+    }
+}

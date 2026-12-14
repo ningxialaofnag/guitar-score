@@ -1,0 +1,850 @@
+package com.guitarscore.visual
+
+import com.guitarscore.contract.CONTRACT_VERSION
+import com.guitarscore.contract.Event
+import com.guitarscore.contract.FingeringResult
+import com.guitarscore.contract.LayoutMode
+import com.guitarscore.contract.LayoutOptions
+import com.guitarscore.contract.LayoutResult
+import com.guitarscore.contract.LinearTimeline
+import com.guitarscore.contract.Measure
+import com.guitarscore.contract.Orientation
+import com.guitarscore.contract.Part
+import com.guitarscore.contract.PitchStep
+import com.guitarscore.contract.PlaybackStructure
+import com.guitarscore.contract.Repeat
+import com.guitarscore.contract.Score
+import com.guitarscore.contract.ScoreMeta
+import com.guitarscore.contract.ScoreSource
+import com.guitarscore.contract.Slur
+import com.guitarscore.contract.SlurKind
+import com.guitarscore.contract.SourceProvenance
+import com.guitarscore.contract.SourceType
+import com.guitarscore.contract.TieState
+import com.guitarscore.contract.TimeSignature
+import com.guitarscore.contract.Transform
+import com.guitarscore.contract.Viewport
+import com.guitarscore.contract.Voice
+import com.guitarscore.contract.bridge.toContractTuning
+import com.guitarscore.core.layout.LayoutRules
+import com.guitarscore.core.layout.ScoreLayoutEngine
+import com.guitarscore.core.model.Pitch
+import com.guitarscore.core.model.Tuning as ModelTuning
+import com.guitarscore.core.semantic.ScoreSemantics
+import com.guitarscore.ui.render.RenderRules
+import com.guitarscore.ui.render.ScoreRenderer
+import com.guitarscore.ui.render.SkiaMusicFont
+import com.guitarscore.ui.render.SkiaRenderTarget
+import org.jetbrains.skia.EncodedImageFormat
+import java.awt.image.BufferedImage
+import java.io.ByteArrayInputStream
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.system.exitProcess
+
+/*
+ * T-0306 视觉回归：十个关键用例 + 固定视口基线 + 像素比对。
+ *
+ * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
+ * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
+ * 一看就错。这里把「眼睛检查」变成可重复的机器检查。
+ *
+ * 输入用直接构造的 Score（不是 MusicXML）：十个用例需要精确控制空弦 0 + 左手圈号、
+ * 19 品两位数字、六弦同品横按、跨小节延音链等，MusicXML 夹具反而要绕过解析器与
+ * DemoFingering 的自动指法，不可控。构造 Score 走的是排版层公开入口，与真实链路同构。
+ *
+ * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
+ * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
+ * 视口固定 800×1000、scale=1.0，所以十张基线可以逐像素比。
+ *
+ * 命令：
+ *   baseline <outDir>                          生成（或更新）十张基线
+ *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
+ */
+
+private const val VIEW_W = 800
+private const val VIEW_H = 1000
+private const val TPQ = 480
+private const val QUARTER = 480L
+private const val BAR = 1920L
+private const val PART_ID = "P1"
+private const val REVISION = 1L
+
+// ── 比对口径 ────────────────────────────────────────────────────────────
+// 像素判「不同」的门槛：单通道差 > 16/255。抗锯齿在同一套 Skia/字体/机器上是确定的，
+// 但留一点余量，避免极小的浮点抖动被判成回归。
+private const val PIXEL_DELTA = 16
+// 全图差异像素上限：0.01% × 800×1000 = 80 px。一个符头 1 px 位移约产生 100+ 个差异
+// 像素，会红；几十个抗锯齿边缘像素不会。
+private const val MAX_CHANGED_RATIO = 0.0001
+// 全图平均差（0..255）上限：80 个全黑差异像素摊到 80 万像素上约 0.026，留 3 倍余量。
+private const val MAX_MEAN_DIFF = 0.08
+// 16×16 分块最大差异率上限：6%（约 15 px）。抓「局部小字形挪 1 px」——全图差异率
+// 可能只有 0.006%，但那一块的变化很显眼。
+private const val MAX_BLOCK_RATIO = 0.06
+private const val BLOCK = 16
+
+private val PITCH_STEPS = listOf(
+    PitchStep.C, PitchStep.C, PitchStep.D, PitchStep.D, PitchStep.E, PitchStep.F,
+    PitchStep.F, PitchStep.G, PitchStep.G, PitchStep.A, PitchStep.A, PitchStep.B,
+)
+private val SHARP_PITCH_CLASSES = setOf(1, 3, 6, 8, 10)
+
+private data class VisualCase(
+    val id: String,
+    val title: String,
+    val why: String,
+    val score: Score,
+    val rules: LayoutRules = LayoutRules.PAGE,
+    val mode: LayoutMode = LayoutMode.PAGE,
+    val expectedPrintedEvents: Int? = null,
+    val expectedTimelineEvents: Int? = null,
+)
+
+private data class RenderedCase(
+    val case: VisualCase,
+    val timeline: LinearTimeline,
+    val layout: LayoutResult,
+    val glyphCounts: Map<String, Int>,
+    val glyphs: List<com.guitarscore.contract.Glyph>,
+    val image: BufferedImage,
+    val pngBytes: ByteArray,
+)
+
+private data class CompareResult(
+    val changedPixels: Int,
+    val totalPixels: Int,
+    val changedRatio: Double,
+    val meanDiff: Double,
+    val maxBlockRatio: Double,
+    val worstBlock: String,
+    val passed: Boolean,
+    val failure: String?,
+)
+
+fun main(args: Array<String>) {
+    System.setProperty("java.awt.headless", "true")
+    when (args.firstOrNull()) {
+        "baseline" -> {
+            val outDir = File(args.getOrNull(1) ?: error("缺少输出目录"))
+            val cases = cases()
+            renderAll(cases, outDir)
+            println()
+            println("已生成 ${cases.size} 张基线 → ${outDir.path}")
+            println("用例说明：core-test/visual/README.md；基线清单：${outDir.path}/manifest.txt")
+        }
+        "check" -> {
+            val baselineDir = File(args.getOrNull(1) ?: error("缺少基线目录"))
+            val actualDir = File(args.getOrNull(2) ?: error("缺少当前图目录"))
+            val diffDir = File(args.getOrNull(3) ?: error("缺少差异图目录"))
+            val code = checkAll(cases(), baselineDir, actualDir, diffDir)
+            exitProcess(code)
+        }
+        "list" -> cases().forEach { case ->
+            println("${case.id}\t${case.title}")
+            println("  ${case.why}")
+        }
+        else -> {
+            System.err.println("用法：VisualMain baseline <outDir> | check <baselineDir> <actualDir> <diffDir> | list")
+            exitProcess(2)
+        }
+    }
+}
+
+// ── 十个用例 ────────────────────────────────────────────────────────────
+
+private fun cases(): List<VisualCase> = listOf(
+    openStringCase(),
+    highPositionCase(),
+    fullBarreCase(),
+    partialBarreCase(),
+    chordCase(),
+    ledgerLinesCase(),
+    crossBarTieCase(),
+    slursCase(),
+    repeatsCase(),
+    performanceCase(),
+)
+
+/**
+ * 1. 空弦音：品位数字 0 + 左手圈号 + 右手 pima 同时出现。
+ * 三条文字通路（数字/圈/字母）在六线谱上叠在同一根弦的上下两侧，任何一条字号或
+ * 居中口径错了，单看截图都不明显，但指法已经不可读。
+ */
+private fun openStringCase(): VisualCase {
+    val events = listOf(
+        note("m0e0", 0, 0, 64, string = 1, fret = 0, left = 1, right = "p"),
+        note("m0e1", 0, 480, 59, string = 2, fret = 0, left = 1, right = "i"),
+        note("m0e2", 0, 960, 55, string = 3, fret = 0, left = 1, right = "m"),
+        note("m0e3", 0, 1440, 64, string = 1, fret = 0, left = 1, right = "a"),
+    )
+    return VisualCase(
+        id = "01-open-string",
+        title = "空弦音：0 品 + 左手圈号 + 右手 pima",
+        why = "三条文字通路叠在同一根弦上下；字号/居中错 1 px 就不可读",
+        score = scoreOf("01-open-string", listOf(measure(0, events))),
+        expectedPrintedEvents = 4,
+    )
+}
+
+/**
+ * 2. 高把位：品位 19/17 是两位数，文字宽度按 2 个字符算。
+ * 若沿用 1 个字符的宽度，数字中心会偏、相邻列会挤；19 品也是真实曲目会到的位置。
+ */
+private fun highPositionCase(): VisualCase {
+    val events = listOf(
+        note("m0e0", 0, 0, 69, string = 4, fret = 19, left = 4, right = "m"),
+        note("m0e1", 0, 480, 72, string = 3, fret = 17, left = 3, right = "i"),
+        note("m0e2", 0, 960, 74, string = 3, fret = 19, left = 4, right = "a"),
+    )
+    return VisualCase(
+        id = "02-high-position",
+        title = "高把位：两位品位数字 19/17",
+        why = "两位数的 text width 与居中；按 1 字符算会把数字画偏",
+        score = scoreOf("02-high-position", listOf(measure(0, events))),
+        expectedPrintedEvents = 3,
+    )
+}
+
+/**
+ * 3. 全横按：同一品 5 品、六根弦同时按，六列圈号/品位数字挤在同一个 x。
+ * 这是纵向避让最极端的输入：弦距 2 space，而文字盒 1.3 space，圈号与上位弦的
+ * 品位数字必然抢位置；避让只能改 y，不能改 x（F-04）。
+ */
+private fun fullBarreCase(): VisualCase {
+    val events = listOf(
+        note("m0e0", 0, 0, 69, string = 1, fret = 5, left = 1, right = "p", chord = "c1"),
+        note("m0e1", 0, 0, 64, string = 2, fret = 5, left = 1, right = "i", chord = "c1"),
+        note("m0e2", 0, 0, 60, string = 3, fret = 5, left = 1, right = "m", chord = "c1"),
+        note("m0e3", 0, 0, 55, string = 4, fret = 5, left = 1, right = "a", chord = "c1"),
+        note("m0e4", 0, 0, 50, string = 5, fret = 5, left = 1, right = "p", chord = "c1"),
+        note("m0e5", 0, 0, 45, string = 6, fret = 5, left = 1, right = "i", chord = "c1"),
+    )
+    return VisualCase(
+        id = "03-full-barre",
+        title = "全横按：同一品六根弦，六个圈号挤在一列",
+        why = "纵向避让的极限；圈号/数字重叠时是画丢了还是叠在一起",
+        score = scoreOf("03-full-barre", listOf(measure(0, events))),
+        expectedPrintedEvents = 6,
+    )
+}
+
+/**
+ * 4. 部分横按：3 根弦同品 7 品。比全横按少三根弦，但圈号仍在同一列；
+ * 同时覆盖「部分横按」这一真实指法形态。
+ */
+private fun partialBarreCase(): VisualCase {
+    val events = listOf(
+        note("m0e0", 0, 0, 71, string = 1, fret = 7, left = 1, right = "p", chord = "c1"),
+        note("m0e1", 0, 0, 66, string = 2, fret = 7, left = 1, right = "i", chord = "c1"),
+        note("m0e2", 0, 0, 62, string = 3, fret = 7, left = 1, right = "m", chord = "c1"),
+    )
+    return VisualCase(
+        id = "04-partial-barre",
+        title = "部分横按：3 根弦同品 7 品",
+        why = "部分横按时圈号仍在同一列；三根弦的避让是否压到相邻弦",
+        score = scoreOf("04-partial-barre", listOf(measure(0, events))),
+        expectedPrintedEvents = 3,
+    )
+}
+
+/**
+ * 5. 和弦：四根弦同时发声、品位各不相同（0/1/0/2），低位音需要 1–3 条加线。
+ * 纵向避让在「符头 + 加线 + 品位数字 + 圈号 + pima」五类字形同时出现时最容易出错。
+ */
+private fun chordCase(): VisualCase {
+    val events = listOf(
+        note("m0e0", 0, 0, 64, string = 1, fret = 0, left = null, right = "p", chord = "c1"),
+        note("m0e1", 0, 0, 60, string = 2, fret = 1, left = 1, right = "i", chord = "c1"),
+        note("m0e2", 0, 0, 55, string = 3, fret = 0, left = null, right = "m", chord = "c1"),
+        note("m0e3", 0, 0, 52, string = 4, fret = 2, left = 2, right = "a", chord = "c1"),
+    )
+    return VisualCase(
+        id = "05-chord",
+        title = "和弦：4 根弦、品位 0/1/0/2，含 1–3 条加线",
+        why = "符头/加线/数字/圈号/pima 五类字形同列；避让压线最容易被忽略",
+        score = scoreOf("05-chord", listOf(measure(0, events))),
+        expectedPrintedEvents = 4,
+    )
+}
+
+/**
+ * 6. 谱表外音：C4 需要 1 条加线，A3 需要 2 条加线。
+ * 加线画窄了会被符头盖住（T-0303 的坑），画宽了会伸到相邻列；只看坐标看不出来。
+ */
+private fun ledgerLinesCase(): VisualCase {
+    val events = listOf(
+        note("m0e0", 0, 0, 60, string = 2, fret = 1, left = 1, right = "i"),
+        note("m0e1", 0, 480, 57, string = 3, fret = 2, left = 2, right = "m"),
+        note("m0e2", 0, 960, 55, string = 3, fret = 0, left = null, right = "a"),
+    )
+    return VisualCase(
+        id = "06-ledger-lines",
+        title = "谱表外音：C4 一条加线、A3 两条加线",
+        why = "加线太窄会被符头整条盖住；线下音是否真的多出一条线",
+        score = scoreOf("06-ledger-lines", listOf(measure(0, events))),
+        expectedPrintedEvents = 3,
+    )
+}
+
+/**
+ * 7. 延音线跨小节：8 小节，m3 末音与 m4 首音同音相连（G4）。
+ * 排版按记谱顺序只印一遍；延音链跨过的断行边界不许断（F-03），所以两端必须同行。
+ * 渲染层还没有画延音弧（见交接单 §6.5），这条用例守的是「两端在同一行、且各印一次」。
+ */
+private fun crossBarTieCase(): VisualCase {
+    val measures = (0 until 8).map { measureIndex ->
+        val pattern = listOf(64, 67, 64, 60) // E4 G4 E4 C4
+        val events = pattern.mapIndexed { eventIndex, midi ->
+            val global = measureIndex * 4 + eventIndex
+            val isTieStart = measureIndex == 3 && eventIndex == 3
+            val isTieStop = measureIndex == 4 && eventIndex == 0
+            val tie = when {
+                isTieStart -> TieState(is_tie_start = true, is_tie_stop = false, tie_group_id = "t1")
+                isTieStop -> TieState(is_tie_start = false, is_tie_stop = true, tie_group_id = "t1")
+                else -> null
+            }
+            val (string, fret) = when (midi) {
+                67 -> 1 to 3
+                64 -> 1 to 0
+                else -> 2 to 1
+            }
+            note(
+                noteId = "m${measureIndex}e$eventIndex",
+                measureIndex = measureIndex,
+                onset = eventIndex * QUARTER,
+                midi = midi,
+                string = string,
+                fret = fret,
+                left = if (fret == 0) null else ((fret - 1) % 4) + 1,
+                right = if (isTieStop) null else listOf("p", "i", "m", "a")[global % 4],
+                tie = tie,
+            )
+        }
+        measure(measureIndex, events)
+    }
+    return VisualCase(
+        id = "07-cross-bar-tie",
+        title = "延音线跨小节：m3 末音 → m4 首音（G4）",
+        why = "延音链两端必须同行、各印一次；断行错开会把时值读成两个音",
+        score = scoreOf("07-cross-bar-tie", measures),
+        expectedPrintedEvents = 32,
+        expectedTimelineEvents = 32,
+    )
+}
+
+/**
+ * 8. 连音线：滑音（s1）、击弦（s2）、勾弦（s3）串在同一根 2 弦上。
+ * 渲染层还没有画弧（交接单 §6.5）；这条用例守的是「目标音不画右手 pima」（F-03）
+ * 与四个音的弦/品/圈号落点——弧以后加上时，基线会红，正好逼人看一眼。
+ */
+private fun slursCase(): VisualCase {
+    val events = listOf(
+        note("m0e0", 0, 0, 60, string = 2, fret = 1, left = 1, right = "p", slurIds = listOf("s1")),
+        note("m0e1", 0, 480, 62, string = 2, fret = 3, left = 3, right = null, slurIds = listOf("s1", "s2")),
+        note("m0e2", 0, 960, 64, string = 2, fret = 5, left = 4, right = null, slurIds = listOf("s2", "s3")),
+        note("m0e3", 0, 1440, 62, string = 2, fret = 3, left = 3, right = null, slurIds = listOf("s3")),
+    )
+    val slurs = listOf(
+        Slur("s1", "m0e0", "m0e1", SlurKind.SLIDE),
+        Slur("s2", "m0e1", "m0e2", SlurKind.HAMMER_ON),
+        Slur("s3", "m0e2", "m0e3", SlurKind.PULL_OFF),
+    )
+    return VisualCase(
+        id = "08-slurs",
+        title = "连音线：滑音/击弦/勾弦，目标音无右手 pima",
+        why = "连音目标音不画右手标记（F-03）；弧未实现，基线先钉住现有落点",
+        score = scoreOf("08-slurs", listOf(measure(0, events)), slurs = slurs),
+        expectedPrintedEvents = 4,
+    )
+}
+
+/**
+ * 9. 反复：2 小节演奏两遍，排版只印一遍（RFC-2026-003）。
+ * 时间轴 16 个线性事件、谱面 8 个事件；如果哪天改成按遍数印，图会变成 4 小节宽。
+ */
+private fun repeatsCase(): VisualCase {
+    val measures = listOf(
+        measure(0, listOf(
+            note("m0e0", 0, 0, 64, 1, 0, null, "p"),
+            note("m0e1", 0, 480, 67, 1, 3, 3, "i"),
+            note("m0e2", 0, 960, 64, 1, 0, null, "m"),
+            note("m0e3", 0, 1440, 60, 2, 1, 1, "a"),
+        )),
+        measure(1, listOf(
+            note("m1e0", 1, 0, 67, 1, 3, 3, "p"),
+            note("m1e1", 1, 480, 64, 1, 0, null, "i"),
+            note("m1e2", 1, 960, 60, 2, 1, 1, "m"),
+            note("m1e3", 1, 1440, 64, 1, 0, null, "a"),
+        )),
+    )
+    val playback = PlaybackStructure(
+        repeats = listOf(Repeat(from_measure_index = 0, to_measure_index = 1, times = 2)),
+        voltas = emptyList(),
+        jumps = emptyList(),
+    )
+    return VisualCase(
+        id = "09-repeats",
+        title = "反复：2 小节演奏两遍，谱面只印一遍",
+        why = "按遍数印会把 2 小节印成 4 小节；截图尺寸/列数会立刻变",
+        score = scoreOf("09-repeats", measures, playback = playback),
+        expectedPrintedEvents = 8,
+        expectedTimelineEvents = 16,
+    )
+}
+
+/**
+ * 10. 演奏模式：线距 2.88 mm（LayoutRules.PERFORMANCE）+ PERFORMANCE 分页（一行一页）。
+ * 线距放大 1.92 倍后，所有「以 space 为单位」的规则必须同步放大；写死 px 的地方会露馅。
+ */
+private fun performanceCase(): VisualCase {
+    val events = listOf(
+        note("m0e0", 0, 0, 64, 1, 0, null, "p"),
+        note("m0e1", 0, 480, 65, 1, 1, 1, "i"),
+        note("m0e2", 0, 960, 67, 1, 3, 3, "m"),
+        note("m0e3", 0, 1440, 69, 1, 5, 4, "a"),
+        note("m0e4", 1, 0, 71, 1, 7, 4, "p"),
+        note("m0e5", 1, 480, 72, 1, 8, 4, "i"),
+        note("m0e6", 1, 960, 74, 1, 10, 4, "m"),
+        note("m0e7", 1, 1440, 76, 1, 12, 4, "a"),
+    )
+    return VisualCase(
+        id = "10-performance",
+        title = "演奏模式：线距 2.88 mm，一行放大",
+        why = "放大后仍以 space 为单位；任何写死 px 的字号/留白都会错位",
+        score = scoreOf(
+            "10-performance",
+            listOf(measure(0, events.take(4)), measure(1, events.drop(4))),
+        ),
+        rules = LayoutRules.PERFORMANCE,
+        mode = LayoutMode.PERFORMANCE,
+        expectedPrintedEvents = 8,
+    )
+}
+
+// ── Score 构造 ──────────────────────────────────────────────────────────
+
+private fun note(
+    noteId: String,
+    measureIndex: Int,
+    onset: Long,
+    midi: Int,
+    string: Int,
+    fret: Int,
+    left: Int?,
+    right: String?,
+    chord: String? = null,
+    tie: TieState? = null,
+    slurIds: List<String> = emptyList(),
+): Event {
+    val pitch = Pitch(midi)
+    val classIndex = pitch.pitchClass
+    return Event(
+        note_id = noteId,
+        measure_index = measureIndex,
+        voice_index = 0,
+        staff_index = 0,
+        onset_tick = onset,
+        duration_tick = QUARTER,
+        pitch_midi = midi,
+        pitch_name = pitch.fullName,
+        step = PITCH_STEPS[classIndex],
+        alter = if (classIndex in SHARP_PITCH_CLASSES) 1 else 0,
+        octave = pitch.octave,
+        accidental_display = null,
+        is_rest = false,
+        is_grace = false,
+        grace_steal_time = null,
+        chord_id = chord,
+        tie = tie,
+        slur_ids = slurIds,
+        articulations = emptyList(),
+        ornaments = emptyList(),
+        techniques = null,
+        dynamics = null,
+        velocity = null,
+        stem_direction = null,
+        beam_group_id = null,
+        string_id = string,
+        fret = fret,
+        left_finger = left,
+        right_finger = right,
+        fingering_confidence = null,
+        fingering_source = null,
+        review_status = null,
+    )
+}
+
+private fun measure(index: Int, events: List<Event>, duration: Long = BAR): Measure = Measure(
+    measure_index = index,
+    number = "${index + 1}",
+    start_tick = index * duration,
+    duration_ticks = duration,
+    voices = listOf(Voice(voice_index = 0, part_id = PART_ID, staff_index = 0, events = events)),
+)
+
+private fun scoreOf(
+    id: String,
+    measures: List<Measure>,
+    playback: PlaybackStructure = PlaybackStructure(emptyList(), emptyList(), emptyList()),
+    slurs: List<Slur> = emptyList(),
+): Score = Score(
+    version = CONTRACT_VERSION,
+    score_id = id,
+    score_revision = REVISION,
+    meta = ScoreMeta(title = id, composer = "T-0306 visual", arranger = null, copyright = null, source_note = null),
+    source = ScoreSource(
+        provenance = SourceProvenance.MANUAL,
+        type = SourceType.MANUAL,
+        source_file_ref = null,
+        musicxml_version = null,
+        raw_assets = emptyList(),
+    ),
+    tuning = ModelTuning.Standard.toContractTuning(tuningId = "standard"),
+    capo = 0,
+    ticks_per_quarter = TPQ,
+    parts = listOf(Part(part_id = PART_ID, name = "Guitar", instrument = "classical_guitar", staff_count = 1)),
+    measures = measures,
+    playback_map = playback,
+    slurs = slurs,
+    tempo_map = emptyList(),
+    key_signatures = emptyList(),
+    time_signatures = listOf(TimeSignature(measure_index = 0, beats = 4, beat_type = 4)),
+    rehearsal_marks = emptyList(),
+    revision_history = emptyList(),
+    unparsed_nodes = emptyList(),
+)
+
+/** 指法未就绪：空候选。排版契约允许这种输入先出谱骨架（真实链路里 A1 求解器还没接）。 */
+private fun emptyFingering(score: Score): FingeringResult = FingeringResult(
+    version = CONTRACT_VERSION,
+    timeline_revision = score.score_revision,
+    algo_version = "visual/empty-fingering",
+    locked_note_ids = emptySet(),
+    candidate_count = 0,
+    selected_candidate_rank = 0,
+    candidates = emptyList(),
+    unsolvable = emptyList(),
+)
+
+// ── 渲染 ────────────────────────────────────────────────────────────────
+
+private fun renderAll(cases: List<VisualCase>, outDir: File): List<RenderedCase> {
+    outDir.mkdirs()
+    val font = SkiaMusicFont.loadBundled()
+    println("视觉回归基线：${cases.size} 用例，视口 ${VIEW_W}×${VIEW_H}，字体 ${font.musicFamily}/${font.textFamily}")
+    val rendered = cases.map { case ->
+        val result = renderCase(case, font)
+        val file = File(outDir, "${case.id}.png")
+        file.writeBytes(result.pngBytes)
+        println(
+            "  ${case.id.padEnd(20)} ${result.layout.system_count} 行  " +
+                "${result.image.width}×${result.image.height}  " +
+                "${result.pngBytes.size / 1024} KB  字形 ${result.glyphCounts.values.sum()}",
+        )
+        result
+    }
+    writeManifest(outDir, rendered)
+    return rendered
+}
+
+private fun renderCase(case: VisualCase, font: SkiaMusicFont): RenderedCase {
+    val timeline = ScoreSemantics.expand(case.score)
+    val viewport = Viewport(
+        width_px = VIEW_W.toDouble(),
+        height_px = VIEW_H.toDouble(),
+        orientation = Orientation.PORTRAIT,
+        scale = 1.0,
+    )
+    val layout = ScoreLayoutEngine(case.rules).build(
+        score = case.score,
+        timeline = timeline,
+        fingering = emptyFingering(case.score),
+        vp = viewport,
+        mode = case.mode,
+        opts = LayoutOptions(),
+    )
+    check(layout.pages.size == 1) {
+        "${case.id} 固定视口下应只有一页，实际 ${layout.pages.size} 页；" +
+            "请缩短用例或调整视口（基线必须 800×1000）"
+    }
+
+    val page = layout.pages[0]
+    val (surface, canvas) = SkiaRenderTarget.rasterSurface(VIEW_W, VIEW_H)
+    val target = SkiaRenderTarget(canvas, font)
+    val renderer = ScoreRenderer(RenderRules.PRINT, font)
+    val transform = Transform(scale_x = 1.0, scale_y = 1.0, translate_x = 0.0, translate_y = 0.0)
+    renderer.withTarget(target) {
+        for (system in page.systems) renderer.draw(system, transform)
+    }
+    val png = surface.makeImageSnapshot().encodeToData(EncodedImageFormat.PNG)?.bytes
+        ?: error("${case.id} PNG 编码失败")
+    val image = ImageIO.read(ByteArrayInputStream(png)) ?: error("${case.id} PNG 解码失败")
+
+    val glyphs = page.systems.flatMap { it.glyphs }
+    val counts = glyphs.groupingBy { it.kind }.eachCount().toSortedMap()
+    return RenderedCase(case, timeline, layout, counts, glyphs, image, png)
+}
+
+private fun writeManifest(outDir: File, rendered: List<RenderedCase>) {
+    val text = buildString {
+        appendLine("# T-0306 视觉基线清单（由 :ui:preview:visualBaseline 生成）")
+        appendLine("# 视口 ${VIEW_W}×${VIEW_H}，scale=1.0，字体 Bravura；线距 1.50 mm（10 号用例 2.88 mm）")
+        for (result in rendered) {
+            val case = result.case
+            val kinds = result.glyphCounts.entries.joinToString(",") { "${it.key}=${it.value}" }
+            appendLine(
+                "${case.id}\t${result.image.width}x${result.image.height}\t" +
+                    "systems=${result.layout.system_count}\t" +
+                    "timeline=${result.timeline.events.size}\t" +
+                    "glyphs=${result.glyphCounts.values.sum()}\t$kinds\t${case.title}",
+            )
+        }
+    }
+    File(outDir, "manifest.txt").writeText(text)
+}
+
+// ── 比对 ────────────────────────────────────────────────────────────────
+
+private fun checkAll(
+    cases: List<VisualCase>,
+    baselineDir: File,
+    actualDir: File,
+    diffDir: File,
+): Int {
+    actualDir.mkdirs()
+    diffDir.mkdirs()
+    val font = SkiaMusicFont.loadBundled()
+    println("视觉回归：${cases.size} 用例，视口 ${VIEW_W}×${VIEW_H}，字体 ${font.musicFamily}/${font.textFamily}")
+    println(
+        "判据：单通道差 > $PIXEL_DELTA 记为差异；全图差异 ≤ ${"%.4f".format(MAX_CHANGED_RATIO * 100)}%" +
+            "、平均差 ≤ $MAX_MEAN_DIFF、16×16 分块差异 ≤ ${"%.0f".format(MAX_BLOCK_RATIO * 100)}%",
+    )
+    var failures = 0
+    for (case in cases) {
+        val baselineFile = File(baselineDir, "${case.id}.png")
+        if (!baselineFile.isFile) {
+            println("  ✗ ${case.id.padEnd(20)} 基线不存在：${baselineFile.path}")
+            failures++
+            continue
+        }
+        val rendered = renderCase(case, font)
+        val actualFile = File(actualDir, "${case.id}.png")
+        actualFile.writeBytes(rendered.pngBytes)
+        // 结构自检：先确认这张图确实画出了本用例要考的字形，避免「基线本身就是错的」。
+        val structural = structuralProblems(case, rendered)
+        val baseline = ImageIO.read(baselineFile) ?: error("读不了基线：${baselineFile.path}")
+        val diffFile = File(diffDir, "${case.id}.diff.png")
+        val result = compare(baseline, rendered.image, diffFile)
+        val ok = result.passed && structural.isEmpty()
+        if (!ok) failures++
+        val marker = if (ok) "✓" else "✗"
+        println(
+            "  $marker ${case.id.padEnd(20)} 差异 ${"%7.4f".format(result.changedRatio * 100)}%  " +
+                "(${result.changedPixels} px)  平均 ${"%6.4f".format(result.meanDiff)}  " +
+                "最大分块 ${"%5.1f".format(result.maxBlockRatio * 100)}%  " +
+                "字形 ${rendered.glyphCounts.values.sum()}",
+        )
+        if (!result.passed) {
+            println("      ${result.failure}  差异图：${diffFile.path}")
+        }
+        if (structural.isNotEmpty()) {
+            println("      字形分布：${rendered.glyphCounts.entries.joinToString { "${it.key}=${it.value}" }}")
+        }
+        structural.forEach { println("      结构自检未过：$it") }
+    }
+    println()
+    if (failures == 0) {
+        println("视觉回归通过：${cases.size}/${cases.size} 用例在阈值内")
+    } else {
+        println("视觉回归失败：$failures/${cases.size} 用例超出阈值或结构自检未过")
+        println("差异图目录：${diffDir.path}")
+    }
+    return if (failures == 0) 0 else 1
+}
+
+private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<String> {
+    val problems = ArrayList<String>()
+    val counts = rendered.glyphCounts
+    val printed = rendered.layout.pages.sumOf { page -> page.systems.sumOf { it.event_x.size } }
+    case.expectedPrintedEvents?.let {
+        if (printed != it) problems += "印出事件数 $printed ≠ 预期 $it（只印一遍/和弦列）"
+    }
+    case.expectedTimelineEvents?.let {
+        if (rendered.timeline.events.size != it) {
+            problems += "时间轴事件数 ${rendered.timeline.events.size} ≠ 预期 $it（反复展开）"
+        }
+    }
+    fun fretTexts(): List<String> = rendered.glyphs.filter { it.kind == "fret_number" }.map { it.text ?: "" }
+    when (case.id) {
+        "01-open-string" -> {
+            if (fretTexts().size != 4 || fretTexts().any { it != "0" }) problems += "应有 4 个品位数字 0"
+            if ((counts["left_finger"] ?: 0) < 4) problems += "应有 4 个左手圈号"
+            if ((counts["right_finger"] ?: 0) < 4) problems += "应有 4 个右手 pima"
+        }
+        "02-high-position" -> {
+            if (fretTexts().size != 3 || fretTexts().any { it.length != 2 }) {
+                problems += "应有 3 个两位数品位（实际 ${fretTexts()}）"
+            }
+        }
+        "03-full-barre" -> {
+            // 六根弦的品位数字是第 4 级，必须全部保留；圈号/pima 是第 5/6 级，
+            // 在极端拥挤时按 VerticalAvoidance 的设计被丢弃（本用例正是要钉住这个现状）。
+            if (fretTexts().size != 6 || fretTexts().any { it != "5" }) problems += "应有 6 个品位数字 5"
+            if ((counts["left_finger"] ?: 0) < 1) problems += "至少应保留 1 个左手圈号"
+        }
+        "04-partial-barre" -> {
+            if (fretTexts().size != 3 || fretTexts().any { it != "7" }) problems += "应有 3 个品位数字 7"
+            if ((counts["left_finger"] ?: 0) < 1) problems += "至少应保留 1 个左手圈号"
+        }
+        "05-chord" -> {
+            if ((counts["notehead"] ?: 0) < 4) problems += "应有 4 个符头"
+            if ((counts["ledger_line"] ?: 0) < 3) problems += "低位和弦应有加线"
+            if ((counts["left_finger"] ?: 0) < 1) problems += "至少应保留 1 个左手圈号"
+        }
+        "06-ledger-lines" -> {
+            if ((counts["ledger_line"] ?: 0) < 3) problems += "C4/A3 至少应有 3 条加线"
+            if ((counts["right_finger"] ?: 0) < 3) problems += "三个音都应有右手 pima"
+        }
+        "07-cross-bar-tie" -> {
+            val tieStart = rendered.timeline.events.first { it.note_id == "m3e3" }
+            val tieStop = rendered.timeline.events.first { it.note_id == "m4e0" }
+            val xStart = rendered.layout.eventX(tieStart.linear_index)
+            val xStop = rendered.layout.eventX(tieStop.linear_index)
+            fun systemOf(x: Double): Int? {
+                for (page in rendered.layout.pages) {
+                    for (system in page.systems) {
+                        if (system.event_x.any { abs(it - x) < 1e-9 }) return system.system_index
+                    }
+                }
+                return null
+            }
+            val startSystem = systemOf(xStart)
+            val stopSystem = systemOf(xStop)
+            if (startSystem == null || stopSystem == null || startSystem != stopSystem) {
+                problems += "延音链两端不在同一 system（$startSystem vs $stopSystem，设计上必须同行）"
+            }
+            if ((counts["right_finger"] ?: 0) >= printed) {
+                problems += "延音终点不应画右手 pima（实际 ${counts["right_finger"]}/$printed）"
+            }
+        }
+        "08-slurs" -> {
+            // 4 个音里只有源音有右手 p；后三个是滑/击/勾的目标音，F-03 要求为空。
+            if ((counts["right_finger"] ?: 0) != 1) {
+                problems += "连音目标音不应画右手 pima（实际 ${counts["right_finger"]} 个，应为 1）"
+            }
+        }
+        "09-repeats" -> {
+            val printed = rendered.layout.pages.sumOf { p -> p.systems.sumOf { it.event_x.size } }
+            if (rendered.timeline.events.size != printed * 2) {
+                problems += "时间轴 ${rendered.timeline.events.size} 个事件、谱面印 $printed 个；应为 2:1"
+            }
+        }
+        "10-performance" -> {
+            if (case.rules.staff_space_mm != 2.88) problems += "演奏模式线距应为 2.88 mm"
+            if (case.mode != LayoutMode.PERFORMANCE) problems += "应为 PERFORMANCE 分页"
+        }
+    }
+    return problems
+}
+
+private fun compare(baseline: BufferedImage, actual: BufferedImage, diffFile: File): CompareResult {
+    if (baseline.width != actual.width || baseline.height != actual.height) {
+        return CompareResult(
+            changedPixels = 0,
+            totalPixels = 0,
+            changedRatio = 1.0,
+            meanDiff = 255.0,
+            maxBlockRatio = 1.0,
+            worstBlock = "-",
+            passed = false,
+            failure = "尺寸不一致：基线 ${baseline.width}×${baseline.height}，当前 ${actual.width}×${actual.height}",
+        )
+    }
+    val width = baseline.width
+    val height = baseline.height
+    val total = width * height
+    val blocksX = ceil(width.toDouble() / BLOCK).toInt()
+    val blocksY = ceil(height.toDouble() / BLOCK).toInt()
+    val blockChanged = IntArray(blocksX * blocksY)
+    val blockPixels = IntArray(blocksX * blocksY)
+    val diff = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+    var changed = 0
+    var sum = 0L
+    var maxBlockRatio = 0.0
+    var worstBlock = "-"
+    for (y in 0 until height) {
+        val blockY = y / BLOCK
+        for (x in 0 until width) {
+            val a = baseline.getRGB(x, y)
+            val b = actual.getRGB(x, y)
+            val delta = maxChannelDelta(a, b)
+            sum += delta.toLong()
+            val block = blockY * blocksX + x / BLOCK
+            blockPixels[block]++
+            val isChanged = delta > PIXEL_DELTA
+            if (isChanged) {
+                changed++
+                blockChanged[block]++
+            }
+            val out = if (isChanged) {
+                0xFFFF0000.toInt()
+            } else {
+                val gray = luminance(a)
+                if (gray >= 250) 0xFFFFFFFF.toInt() else 0xFFBFBFBF.toInt()
+            }
+            diff.setRGB(x, y, out)
+        }
+    }
+    for (i in blockPixels.indices) {
+        if (blockPixels[i] == 0) continue
+        val ratio = blockChanged[i].toDouble() / blockPixels[i]
+        if (ratio > maxBlockRatio) {
+            maxBlockRatio = ratio
+            val bx = i % blocksX
+            val by = i / blocksX
+            worstBlock = "x=${bx * BLOCK}..${minOf(width - 1, bx * BLOCK + BLOCK - 1)}," +
+                "y=${by * BLOCK}..${minOf(height - 1, by * BLOCK + BLOCK - 1)}"
+        }
+    }
+    if (changed > 0 || maxBlockRatio > 0.0) {
+        ImageIO.write(diff, "png", diffFile)
+    }
+    val changedRatio = changed.toDouble() / total
+    val meanDiff = sum.toDouble() / total
+    val failure = when {
+        changedRatio > MAX_CHANGED_RATIO ->
+            "全图差异率 ${"%.4f".format(changedRatio * 100)}% > ${"%.4f".format(MAX_CHANGED_RATIO * 100)}%"
+        meanDiff > MAX_MEAN_DIFF -> "平均差 ${"%.4f".format(meanDiff)} > $MAX_MEAN_DIFF"
+        maxBlockRatio > MAX_BLOCK_RATIO ->
+            "分块最大差异 ${"%.1f".format(maxBlockRatio * 100)}% > ${"%.0f".format(MAX_BLOCK_RATIO * 100)}%（${worstBlock}）"
+        else -> null
+    }
+    return CompareResult(
+        changedPixels = changed,
+        totalPixels = total,
+        changedRatio = changedRatio,
+        meanDiff = meanDiff,
+        maxBlockRatio = maxBlockRatio,
+        worstBlock = worstBlock,
+        passed = failure == null,
+        failure = failure,
+    )
+}
+
+private fun maxChannelDelta(a: Int, b: Int): Int {
+    val dr = abs(((a shr 16) and 0xFF) - ((b shr 16) and 0xFF))
+    val dg = abs(((a shr 8) and 0xFF) - ((b shr 8) and 0xFF))
+    val db = abs((a and 0xFF) - (b and 0xFF))
+    return max(dr, max(dg, db))
+}
+
+private fun luminance(rgb: Int): Int {
+    val r = (rgb shr 16) and 0xFF
+    val g = (rgb shr 8) and 0xFF
+    val b = rgb and 0xFF
+    return (r * 299 + g * 587 + b * 114) / 1000
+}
