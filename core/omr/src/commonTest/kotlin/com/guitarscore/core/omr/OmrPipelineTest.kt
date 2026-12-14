@@ -6,6 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.math.abs
 
 class OmrPipelineTest {
 
@@ -209,4 +210,53 @@ class OmrPipelineTest {
             )
         }
     }
+
+    private fun lineRecognizer(deskewer: OmrDeskewer? = OmrDeskewer()): Pair<OmrPageRecognizer, IntArray> {
+        val unetSpec = OmrModelSpec.UNET_BIG.copy(patchSize = 64, outputChannels = 3)
+        val segSpec = OmrModelSpec.SEG_NET.copy(patchSize = 64, outputChannels = 4)
+        val (unetSession, unetCalls) = backgroundSession(unetSpec)
+        val (segSession, _) = backgroundSession(segSpec)
+        val target = 200.0 * 240.0
+        val recognizer = OmrPageRecognizer(
+            unetInference = OmrInference(unetSession, OmrPreprocessor(unetSpec, targetPixels = target, step = 32, batchSize = 4)),
+            segInference = OmrInference(segSession, OmrPreprocessor(segSpec, targetPixels = target, step = 32, batchSize = 4)),
+            deskewer = deskewer,
+        )
+        return recognizer to unetCalls
+    }
+
+    @Test
+    fun recognizeLeavesStraightPageUntouchedByDefaultDeskew() {
+        val image = syntheticLineImage()
+        val (recognizer, _) = lineRecognizer()
+        val reading = recognizer.recognize(image)
+        assertEquals(0.0, reading.skewAngleDegrees, "平直页面估计角度应为 0")
+        assertTrue(!reading.deskewApplied, "平直页面不应重采样")
+        assertTrue(reading.warnings.none { it.contains("倾斜") }, "不应有倾斜警告：${reading.warnings}")
+        assertEquals(2, reading.sourceLayout.systems.size, "原图五线谱 + TAB 都应切出")
+    }
+
+    @Test
+    fun recognizeCorrectsTiltedPageBeforeLayout() {
+        val tilted = GrayImageRotator.rotate(syntheticLineImage(), 2.0)
+        val (recognizer, _) = lineRecognizer()
+        val reading = recognizer.recognize(tilted)
+        assertTrue(reading.deskewApplied, "倾斜 +2° 的页面应触发校正")
+        assertTrue(abs(reading.skewAngleDegrees - 2.0) <= 0.3, "估计角度应接近 2°：${reading.skewAngleDegrees}")
+        assertTrue(reading.warnings.any { it.contains("倾斜") && it.contains("已校正") }, "warnings 应说明已校正：${reading.warnings}")
+        assertEquals(2, reading.sourceLayout.systems.size, "校正后仍应切出五线谱 + TAB 两个系统")
+        assertEquals(1, reading.sourceLayout.notationSystems().size)
+        assertEquals(0, reading.notes.size, "背景类别图不应产生音符")
+    }
+
+    @Test
+    fun deskewerCanBeDisabledToMatchLegacyBehavior() {
+        val tilted = GrayImageRotator.rotate(syntheticLineImage(), 2.0)
+        val (recognizer, _) = lineRecognizer(deskewer = null)
+        val reading = recognizer.recognize(tilted)
+        assertTrue(!reading.deskewApplied)
+        assertEquals(0.0, reading.skewAngleDegrees)
+        assertTrue(reading.warnings.none { it.contains("倾斜") })
+    }
+
 }

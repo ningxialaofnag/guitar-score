@@ -78,9 +78,40 @@ val map = OmrInference(session, preprocessor).infer(image, options)
 - `:core:omr:compileKotlinIosArm64` 编译通过。
 - 用例覆盖：直线 0°、三个已知倾斜角估计误差、2.5° 校正后残余、平直页不重采样、空白页/1×1/空图不可靠且不崩溃、旋转方向与全白页、非法参数拒绝；取消（预处理前/批次后）、超时（注入时钟 600ms×2 > 1000ms，精确记录 elapsed=1200）、`inferPreprocessed` 取消、宽松超时跑完 6 批、非法选项拒绝。
 
-## 5. 仍未做
+## 5. 仍未做（第五批时的清单）
 
 - 符头空心/实心与符干节奏、符号类别分类（谱号/调号/变音记号/休止符）、临时记号落位到符头、TAB 品位管线；
 - 平台侧 onnxruntime 三端适配器与真实模型端到端；
-- 去倾斜结果接入默认预处理链（现在由调用方显式调用 `deskew`）、分系统倾斜、透视/弯曲校正；
+- 分系统倾斜、透视/弯曲校正；
 - 三关（真机耗时、20 页真值语料、版权方许可）仍未满足。
+
+> 其中「去倾斜接入默认链」已在第 15 批完成（见 §6）；符头/节奏/符号/临时记号/整页管线/
+> JVM ONNX 适配器分别见 `omr-rhythm.md`、`omr-symbols.md`、`omr-accidental-scope.md`、
+> `omr-pipeline.md`、`omr-onnx.md`；TAB 识别已随 ADR-012 删除。
+
+## 6. 第 15 批：去倾斜接入默认识别链（T-0507）
+
+**改动**：`OmrPageRecognizer` 新增构造参数 `deskewer: OmrDeskewer? = OmrDeskewer()`（默认开启）。
+`recognize(image)` 的顺序变为「先去倾斜 → 原图版面切分 → 涂白 TAB → 两次模型推理 → 模型页切版 →
+后处理 → 指法检测」。角度低于 `minCorrectionDegrees`（默认 0.1°）或估计不可靠时**不重采样**，
+后续流程拿到的还是原始对象；只有真正倾斜的页面才做双线性旋转（宽高不变）。
+
+- `OmrPageReading` 新增两个带默认值的字段：`skewAngleDegrees`（估计的内容倾斜角，正=向右下斜）
+  与 `deskewApplied`（本次是否真的重采样校正）。`postprocess()` 拿不到原图，恒为 `0.0 / false`。
+- 真正校正时 `warnings` 追加一条说明：「页面倾斜 X.XX° 已校正（双线性旋转，宽高不变）」。
+- 坐标口径：`sourceLayout`/`layout`/所有 `notes`/`fingerings` 的坐标都在**校正后**的页面上；
+  校正保持宽高不变，因此像素坐标与原图仅是旋转关系（没有现成的逆变换矩阵，需要回映原图的
+  调用方请自行用 `GrayImageRotator.rotate(image, +angle)` 复算）。调用方如果已经自己 deskew 过，
+  必须传 `deskewer = null` 避免二次旋转。
+- 取消/超时只覆盖推理批次的边界；去倾斜估计（真实页 10–45 ms）不检查 `OmrRunOptions`。
+
+**验证**（本批新增 `OmrPipelineTest` 3 个用例，共 6 个）：
+- 平直合成页（五线谱 + TAB）：`skewAngleDegrees == 0.0`、`deskewApplied == false`、无倾斜 warning，
+  原图两个系统照常切出；
+- 同一页 `GrayImageRotator.rotate(+2.0°)` 后：`deskewApplied == true`，估计角度与 2° 误差 ≤ 0.3°，
+  warnings 含「倾斜…已校正」，校正后仍切出五线谱 + TAB 两个系统；
+- `deskewer = null`：对同样的倾斜页不校正、字段为 0/false、无倾斜 warning（旧行为）。
+
+`./gradlew :core:omr:jvmTest` 141 个用例全过；全仓 `./gradlew jvmTest` 909 个用例全过、0 失败；
+`:core:omr:compileKotlinIosArm64` 通过。真实电子排版页（lagrima/sor/romance/alhambra）第五批实测均 0°，
+默认链对它们不重采样（只增加 10–45 ms 估计）；真实 114 s/页级模型端到端耗时不受影响。

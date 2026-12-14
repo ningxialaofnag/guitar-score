@@ -1,5 +1,7 @@
 package com.guitarscore.core.omr
 
+import kotlin.math.roundToInt
+
 /**
  * 一页五线谱的整条识别结果（T-0507 整页管线）。
  *
@@ -34,12 +36,23 @@ data class OmrPageReading(
     val symbolReading: OmrNotationSymbolReading?,
     val warnings: List<String>,
     val fingerings: List<OmrFingering> = emptyList(),
+    /**
+     * 整页去倾斜估计出的内容倾斜角（度；正数=内容向右下斜，顺时针）。
+     * 默认链路下 [recognize] 先校正再切版，因此 [sourceLayout]/[layout] 都在这张**校正后**的
+     * 坐标系里（宽高与原图相同）；未注入去倾斜器或 [deskewApplied] 为 false 时为 0.0。
+     */
+    val skewAngleDegrees: Double = 0.0,
+    /** 本次识别是否真的重采样校正过（角度低于阈值/估计不可靠时为 false，不重采样）。 */
+    val deskewApplied: Boolean = false,
 )
 
 /**
  * 整页识别编排（T-0507）：把此前各批部件串成「一页灰度图 → [OmrPageReading]」。
  *
  * 流程：
+ * 0. 默认先做全局去倾斜（[deskewer]，可传 null 关闭）：角度 ≥ 0.1° 才双线性旋转重采样，
+ *    平直页不重采样直接进后续步骤；[OmrPageReading.skewAngleDegrees]/[deskewApplied]
+ *    记录这次估计与是否校正，后续所有坐标都在校正后的页面上；
  * 1. 原图版面切分（[detectPageLayout]）；把非五线谱系统（TAB/UNKNOWN）的带涂白
  *    （[notationOnlyPage]），保证 oemer 模型只吃五线谱，原图 TAB 不被当成低音谱表，
  *    也不被识别为任何乐谱结果；
@@ -65,6 +78,11 @@ class OmrPageRecognizer(
     private val shapeExtractor: OmrShapeExtractor = OmrShapeExtractor(),
     private val noteAssigner: OmrNoteAssigner = OmrNoteAssigner(),
     private val fingeringDetector: OmrFingeringDetector? = null,
+    /**
+     * 去倾斜器；默认 [OmrDeskewer] 默认参数（±7°、阈值 0.1°）。传 null 关闭，
+     * 等价于旧版行为（调用方若已经自行 deskew 过，务必传 null 避免二次旋转）。
+     */
+    private val deskewer: OmrDeskewer? = OmrDeskewer(),
 ) {
     init {
         require(unetInference.preprocessor.spec.outputChannels > OmrUnetChannel.SYMBOL) {
@@ -78,8 +96,12 @@ class OmrPageRecognizer(
     /** 对一页灰度图跑完整识别。取消/超时由两个 [OmrInference] 的 [OmrRunOptions] 协作检查。 */
     fun recognize(image: GrayImage, options: OmrRunOptions? = null): OmrPageReading {
         require(image.width > 0 && image.height > 0) { "空图不能识别：${image.width}x${image.height}" }
-        val sourceLayout = detectPageLayout(image)
-        val notationPage = notationOnlyPage(image, sourceLayout)
+        // 默认链路先去倾斜：通直页不重采样（applied=false 原图对象），倾斜页校正后所有坐标
+        // 都落在这张同宽高、已回正的页面上。
+        val skew = deskewer?.deskew(image)
+        val page = skew?.image ?: image
+        val sourceLayout = detectPageLayout(page)
+        val notationPage = notationOnlyPage(page, sourceLayout)
 
         val unetMap = unetInference.infer(notationPage, options)
         val segMap = segInference.infer(notationPage, options)
@@ -90,11 +112,30 @@ class OmrPageRecognizer(
 
         val modelPage = unetInference.preprocessor.preparePage(notationPage)
         val layout = detectPageLayout(modelPage)
-        val reading = postprocess(layout, sourceLayout, unetMap, segMap)
-        if (fingeringDetector == null || reading.notes.isEmpty()) return reading
+        var reading = postprocess(layout, sourceLayout, unetMap, segMap)
+        if (skew != null && skew.estimate.reliable) {
+            val warnings = if (skew.applied) {
+                reading.warnings + "页面倾斜 ${formatSkew(skew.estimate.angleDegrees)}° 已校正（双线性旋转，宽高不变）"
+            } else {
+                reading.warnings
+            }
+            reading = reading.copy(
+                warnings = warnings,
+                skewAngleDegrees = skew.estimate.angleDegrees,
+                deskewApplied = skew.applied,
+            )
+        }
+        val detector = fingeringDetector
+        if (detector == null || reading.notes.isEmpty()) return reading
         // 指法检测吃 modelPage（与 layout/notes 同一坐标系），并把候选挂到最近音符下标。
-        val fingerings = fingeringDetector.detectForReading(modelPage, layout, reading.notes)
+        val fingerings = detector.detectForReading(modelPage, layout, reading.notes)
         return reading.copy(fingerings = fingerings)
+    }
+
+    private fun formatSkew(angle: Double): String {
+        val hundredths = (kotlin.math.abs(angle) * 100.0).roundToInt()
+        val sign = if (angle < 0) "-" else ""
+        return "$sign${hundredths / 100}.${(hundredths % 100).toString().padStart(2, '0')}"
     }
 
     /**
