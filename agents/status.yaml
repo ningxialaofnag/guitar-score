@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 28 张，W5 听音链路推进（PCM 采集/降噪/分块 + 起音检测 + 音高检测已落地）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 29 张，W5 听音链路推进（PCM 采集/降噪/分块 + 起音检测 + 音高检测 + 节拍网格与增量对齐已落地）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
 
 waves:
   W0: doing
@@ -116,6 +116,11 @@ cards:
     commit: a98ba9a
     note: PCM 采集接入层落地（A5 core/audio + A4 iOS 装配）。公共管线：交错 Float→单声道下混、DC 阻断+55 Hz 高通、零延迟自适应扩展器（20 分位噪声底、阈值 3×、attack 1 ms/release 80 ms、增益 0.05…1）、512 帧分块与样本数时间戳；18 个 core/audio 测试全绿，白噪声实测衰减 18.6 dB，512 帧 DSP 0.010 ms/块（预算 20 ms）。iOS 用 AVAudioEngine + 512 帧 tap（playAndRecord/measurement、44.1 kHz、5 ms IO 缓冲、异步权限），新增「听音自检」页（--audio-check/--audio-check-start）与 NSMicrophoneUsageDescription；app 67 测试全绿（新增 8）。模拟器无头 CoreSimulator 的 AVAudioEngine 会 abort，已显式拒绝并显示错误（截图 docs/handoff/assets/audio-check-error.png）。缺口：真机采集与声学延迟未测（N-14/T-0007）、安卓/鸿蒙平台实现未接、降噪只压间歇噪声；ADR-005 仍为提议。
 
+  T-0504:
+    state: done
+    at: "2026-12-14"
+    commit: b1732cb
+    note: 校准器落地（A5 core/audio）。CalibratorImpl：时间轴预压成「攻击组」，每音只在 [游标, 游标+lookahead) 常数窗口内匹配，时间模型以上一次匹配为锚点做局部外推（误差不随曲长累积），速度用间隔比在线滑动（乘法对称门 0.5×…2.0×）。候选代价 = 时间（按节奏容差归一，上限 6）+ 音高差（半音 0.6，上限 1.2）+ 跳过代价 2.5/音；跳过代价必须明显高于错音代价，否则晚于容差的音会被判成漏音并整体错位一格（实测过）。密度保护用相对间隔（<谱面间隔 0.55 → 多音），连续 3 个切 ONSET_ONLY 降级并明示。跳小节时不瞬移：flushOverdue 把超时音逐个判漏音（门槛 max(0.8 s, 5×容差)），游标始终连续。契约缺口两个：LinearTimeline 不带 tempo→用 CalibratorConfig.secondsPerTickHint 注入或从第二个匹配自估；OnsetEvent 不带音高→契约外重载 feed(onsets, pitches) 配对 PitchResult，只走契约则一律 UNDETERMINED 不进分母。实测：单音 1.40 µs（100 音）/0.87 µs（3000 音），3000 音/100 音=0.62（预算 8 ms）；10 分钟 1200 音 ±25% 速度波动全部判对（漏音 0、多音 0、accuracy 1.00）；六根空弦从真实检测器到校准器端到端跑通。两个实测坑：非对称速度门导致 +19% 棘轮偏移（改乘法对称门）、时值偏差用全曲末速导致 383 个误判 duration_short（改为记录每音判定时的局部速度）。core/audio 51→72 测试（新增 21，含 1 个端到端），jvm+iosArm64 都能编。缺口：重叠拨弦时起音置信度掉到 0.50–0.54 → 那些音判 UNDETERMINED 排除在正确率外，待 T-0508 用真实录音标定；和弦只判听到的那一个音，chord_missing_note 留给 T-0505；未接界面。见 docs/handoff/calibrator.md。
   T-0503:
     state: done
     at: "2026-12-14"
