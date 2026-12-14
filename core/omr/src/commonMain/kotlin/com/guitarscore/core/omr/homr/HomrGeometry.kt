@@ -15,6 +15,7 @@
  */
 package com.guitarscore.core.omr.homr
 
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -60,7 +61,7 @@ class HomrRotatedBox(
     val key: String get() = "$cx,$cy,$width,$height,$angle"
 
     fun getCenterExtrapolated(x: Double): Double =
-        (x - cx) * kotlin.math.tan(angle / 180.0 * Math.PI) + cy
+        (x - cx) * kotlin.math.tan(angle / 180.0 * PI) + cy
 
     fun isOverlapping(other: HomrRotatedBox): Boolean {
         if (!canShapesPossiblyTouch(other)) return false
@@ -101,8 +102,8 @@ class HomrRotatedBox(
         ) {
             return false
         }
-        val leftAngle = kotlin.math.tan(left.angle * Math.PI / 180.0)
-        val rightAngle = kotlin.math.tan(right.angle * Math.PI / 180.0)
+        val leftAngle = kotlin.math.tan(left.angle * PI / 180.0)
+        val rightAngle = kotlin.math.tan(right.angle * PI / 180.0)
         val leftY = (centerX - left.cx) * leftAngle + left.cy
         val rightY = (centerX - right.cx) * rightAngle + right.cy
         return abs(leftY - rightY) <= tolerance
@@ -143,7 +144,7 @@ data class HomrRotatedRect(
 
 /** cv2.boxPoints: four corners in OpenCV's order. */
 fun HomrGeometry_boxPoints(rect: HomrRotatedRect): List<HomrPoint> {
-    val a = rect.angle * Math.PI / 180.0
+    val a = rect.angle * PI / 180.0
     val cosA = cos(a)
     val sinA = sin(a)
     val ux = rect.width / 2 * cosA
@@ -206,7 +207,7 @@ object HomrGeometry {
             val dx = hull[1].x - hull[0].x
             val dy = hull[1].y - hull[0].y
             val length = sqrt(dx * dx + dy * dy)
-            val raw = atan2(dy, dx) * 180.0 / Math.PI
+            val raw = atan2(dy, dx) * 180.0 / PI
             val theta = normalizeHalfQuadrant(raw)
             val quarterTurns = ((raw - theta) / 90.0).roundToInt()
             val cx = (hull[0].x + hull[1].x) / 2
@@ -227,11 +228,11 @@ object HomrGeometry {
         for (i in hull.indices) {
             val a = hull[i]
             val b = hull[(i + 1) % hull.size]
-            val theta = normalizeHalfQuadrant(atan2(b.y - a.y, b.x - a.x) * 180.0 / Math.PI)
+            val theta = normalizeHalfQuadrant(atan2(b.y - a.y, b.x - a.x) * 180.0 / PI)
             candidates += round9(theta)
         }
         for (theta in candidates) {
-            val rad = theta * Math.PI / 180.0
+            val rad = theta * PI / 180.0
             val ux = cos(rad)
             val uy = sin(rad)
             val vx = -sin(rad)
@@ -286,9 +287,9 @@ object HomrGeometry {
         val wf = w.toFloat()
         val hf = h.toFloat()
         val af = angle.toFloat()
-        val _angle = af.toDouble() * Math.PI / 180.0
-        val b = Math.cos(_angle).toFloat() * 0.5f
-        val a = Math.sin(_angle).toFloat() * 0.5f
+        val _angle = af.toDouble() * PI / 180.0
+        val b = cos(_angle).toFloat() * 0.5f
+        val a = sin(_angle).toFloat() * 0.5f
         val ah = a * hf
         val aw = a * wf
         val bh = b * hf
@@ -312,7 +313,7 @@ object HomrGeometry {
         if (w1 <= 0.0 || h1 <= 0.0 || w2 <= 0.0 || h2 <= 0.0) return false
         val pts1 = rectPointsFloat(cx1, cy1, w1, h1, a1)
         val pts2 = rectPointsFloat(cx2, cy2, w2, h2, a2)
-        var samePointEps = 1e-6f * Math.max((w1.toFloat() * h1.toFloat()), (w2.toFloat() * h2.toFloat()))
+        var samePointEps = 1e-6f * max(w1.toFloat() * h1.toFloat(), w2.toFloat() * h2.toFloat())
         // same rect fast path: replicate the corner comparison
         var same = true
         for (i in 0 until 4) {

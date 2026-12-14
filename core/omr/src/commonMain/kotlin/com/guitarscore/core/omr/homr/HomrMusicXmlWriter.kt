@@ -194,7 +194,7 @@ private fun voices(measure: HomrXmlMeasure): List<MutableList<HomrXmlItem>> {
     val firstOnStaff = LinkedHashMap<Int, Int>()
     for ((index, voice) in voices.withIndex()) {
         for (item in voice) {
-            if (item is HomrXmlNote) firstOnStaff.putIfAbsent(item.staff, index)
+            if (item is HomrXmlNote && item.staff !in firstOnStaff) firstOnStaff[item.staff] = index
         }
     }
     for (item in measure.items) {

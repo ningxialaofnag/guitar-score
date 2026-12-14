@@ -45,7 +45,7 @@ class HomrOmrAdapter {
         rawAssetSha256: String = "0".repeat(64),
         pageWarnings: List<String> = emptyList(),
     ): OmrPageResult {
-        val parsed = MusicXmlScoreParser().parse(result.musicXml.toByteArray(), ScoreFormat.MUSICXML)
+        val parsed = MusicXmlScoreParser().parse(result.musicXml.encodeToByteArray(), ScoreFormat.MUSICXML)
         val score = parsed.copy(
             source = parsed.source.copy(
                 provenance = SourceProvenance.OMR,

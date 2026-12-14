@@ -299,7 +299,7 @@ object HomrSymbolCleanup {
     private fun findSingleThrees(measure: List<List<TripletNote>>, symbols: List<HomrEncodedSymbol>): LinkedHashMap<String, Three> {
         // key = places joined + "|" + value
         val found = LinkedHashMap<String, Pair<MutableSet<Int>, Boolean>>()
-        val voices = measure.flatMap { chord -> chord.map { it.voice } }.toSortedSet()
+        val voices = measure.flatMap { chord -> chord.map { it.voice } }.toSet().sorted()
         for (voice in voices) {
             val chords = ArrayList<Pair<Int, List<Int>>>()
             for ((place, chord) in measure.withIndex()) {

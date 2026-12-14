@@ -77,6 +77,9 @@
   与权重 CC BY-SA 署名未落地；M3 许可文件已就绪。
 - **小节级 bbox**：当前按符号给框；小节/系统级区域可由音符 bbox 聚合，未单独实现。
 - **准确率验收（P4）**：清晰现代印刷谱/真实老教材的分项指标与单页修正计时尚未跑。
+- **KMP 编译**：本轮已修掉 commonMain 中的 JVM-only API（`Math.*` → `kotlin.math.*`、`Map.putIfAbsent`、
+  `toSortedSet()`、iOS 下 `String.toByteArray()` → `encodeToByteArray()`），
+  `:core:omr:compileKotlinIosSimulatorArm64` 与 `:ios:app:compileKotlinIosSimulatorArm64` 均通过。
 
 ## 3. 已知数值差异（沿用 P2）
 
