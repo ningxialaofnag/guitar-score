@@ -95,6 +95,18 @@ fun main(args: Array<String>) {
     )
     val layoutMs = (System.nanoTime() - layoutStart) / 1e6
 
+    // ── 3b. 指法编辑界面（T-0305）：真求解 + 剧本 + 面板出图，不走普通渲染 ──────
+    if (options.edit) {
+        runEditMode(
+            layout = layout,
+            timeline = timeline,
+            scoreName = scoreFile.name,
+            outDir = outDir,
+            showWindow = options.showWindow,
+        )
+        return
+    }
+
     // ── 4. 渲染 ───────────────────────────────────────────────────────────
     val font = SkiaMusicFont.loadBundled()
 
@@ -616,6 +628,8 @@ private data class Options(
     val performance: Boolean = false,
     /** 演奏模式视图（当前行 ±N + 高亮 + 自动推进）；隐含 [performance] = true。 */
     val performanceView: Boolean = false,
+    /** 指法编辑界面（T-0305）：真求解一遍并在真实乐谱上跑「改指法→重算不覆盖」剧本。 */
+    val edit: Boolean = false,
     /** 出图时把第几行放在视口中心；越界夹到首/末行。 */
     val performanceRow: Int = 1,
     val scale: Double = 2.0,
@@ -640,6 +654,7 @@ private data class Options(
                     "--no-window" -> options = options.copy(showWindow = false)
                     "--performance" -> options = options.copy(performance = true)
                     "--performance-view" -> options = options.copy(performance = true, performanceView = true)
+                    "--edit" -> options = options.copy(edit = true)
                     "--performance-row" -> options = options.copy(
                         performanceRow = args.getOrNull(++index)?.toIntOrNull() ?: options.performanceRow,
                     )

@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /*
- * 桌面预览宿主（T-0305 的验收工具，不是业务模块）。
+ * 桌面预览宿主（T-0303 / T-0305 的验收工具，不是业务模块）。
  *
  * 它是仓库里**唯一**把 MusicXML → Score → Semantics(LinearTimeline) → Layout → Render
  * 串起来的地方。之所以单独一个 Gradle 工程而不是塞进 :ui：
@@ -33,6 +33,10 @@ kotlin {
             implementation(project(":core:layout"))
             implementation(project(":core:semantic"))
             implementation(project(":core:musicxml"))
+            // 指法编辑界面（T-0305）要真求解器：面板本身在 :ui，锁定语义在 :core:fingering。
+            // 这条依赖留在预览程序里，:ui 的依赖表不变（它仍然看不见求解器）。
+            implementation(project(":core:fingering"))
+            implementation(project(":core:theory"))
             implementation(compose.desktop.currentOs)
         }
     }

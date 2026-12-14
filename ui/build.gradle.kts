@@ -1,7 +1,8 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /*
- * L7 渲染层（T-0305，A3）：三端共享的「看谱」界面与 Renderer 实现。
+ * L7 渲染层（T-0303，A4）：三端共享的「看谱」界面与 Renderer 实现。
+ * 指法编辑面板（T-0305）也在这里，但只是 Compose 组件 + 只读投影，不含求解逻辑。
  *
  * 为什么不是 core/ 里的一个模块：core/ 九模块对平台零依赖（F-05），而渲染是九个接口里
  * 唯一允许直接调平台绘图 API 的那个（contracts/idl/Renderer.md §1）。因此渲染实现放在
