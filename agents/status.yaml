@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，许可证 Apache-2.0；42 张卡完成 34 张。W0 收口到 7/8：黄金集五首通过 A0 验收（工程态，专家复核记为外部依赖），ADR-011 裁决 OMR 路线（oemer 降为参照实现、吉他谱先做版面切分、真机/语料/许可三关并入 T-0507 进入条件），唯一未完成的是 T-0007 真机音频延迟（需真机）。W5 听音链路收官；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通；CI 骨架收口（ADR-010）。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，许可证 Apache-2.0；42 张卡完成 34 张、进行中 2 张。W0 收口到 7/8：黄金集五首通过 A0 验收（工程态，专家复核记为外部依赖），ADR-011 裁决 OMR 路线（oemer 降为参照实现、吉他谱先做版面切分、真机/语料/许可三关并入 T-0507 进入条件），唯一未完成的是 T-0007 真机音频延迟（需真机）。T-0507 首批版面切分落地（五线谱/TAB 系统切分 + 边界回归语料，19 个 jvm 测试）。W5 听音链路收官；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通；CI 骨架收口（ADR-010）。
 
 waves:
   W0: doing
@@ -220,6 +220,12 @@ cards:
     at: "2026-12-14"
     commit: d9f0131
     note: CI 骨架收口（A8）。新增 _ci/ci.sh 单入口：把 G0 八条包成「一次运行 = 一个退出码 + 一份机读报告」，门禁逻辑仍只在 g0.sh 一处（判定规则一条未改，只加 CI=1 无颜色输出与 G0_RANGE 提交区间）；--quick/--full 控制视觉回归，--strict 只把「因环境缺件而未验证」的跳过升级为失败（Makefile 那几条「未接入」不算，否则 CI 天天红）；报告 build/ci/report.{txt,json}（when/commit/role/range/mode/strict/exit/checks[]/counts）。实测三形态：full+strict 通过 20/失败 0/跳过 3（未验证 0，退出 0）；quick 通过 9/0/4（退出 0）；无 JDK 时严格模式明确红并列出未验证项（退出 1）。新增 .github/workflows/ci.yml 可移植定义：gate job 跑 macOS（iOS 必须 macOS 宿主），ohos job 写好但由 OHOS_RUNNER 变量控制、默认不跑。**三目标取舍见 ADR-010**：ohosArm64 不在上游 Kotlin（KGP 2.4.10 搜不到 ohos）且需 CPF 工具链（上游 2.2.21 + Gradle 8.14.1）+ OHOS SDK，故本卡门禁强制 jvm+iosArm64，ohos 归 T-0601 独立 lane 验证；ADR-009 的「三目标全绿」措辞已同步收窄。远端 runner 现状记在 docs/handoff/ci.md §6：主远端 Gitee 是 Linux 容器编不了 iOS，Gitee Go 需控制台开通，当前门禁在提交时本地跑、结论随提交推到 Gitee。缺口：无常驻远端 runner；pre-push 钩子未挂门禁（拿不到提交角色）；G0 的静态检查/单元测试/构建三条仍 skip（无 Makefile，归 T-0404）；报告 section 恒 null。
+
+
+  T-0507:
+    state: doing
+    at: "2026-12-14"
+    note: 首批「版面切分」落地（A6 core/omr，8903ca9/d630156）：GrayImage/PixelRect + LayoutConfig + LayoutDetector，纯 Kotlin 零平台依赖（jvm+iosArm64 编译通过，新增 19 个 jvm 测试全绿）。算法：自适应均值二值化（列和+滑动和，无整图积分）→ 桥接断口（≤页宽/60）的候选行，同时要求跨度≥页宽×0.30 且暗像素密度≥0.70（防噪点整行误检：实测噪点≈0.5、真实谱线≥0.86）→ 线带合并（>8px 黑带丢弃）→ 线距突变（>1.5×）或满 6 条换组 → 5 线=NOTATION、6 线=TAB、其余 UNKNOWN、<4 线丢弃 → 内容带外扩 2.5×线距并按上下系统中线裁开（不重叠）。真实页面验证（OMR_LAYOUT_FIXTURES=/tmp/omrprobe/png）：lagrima-p1 4+4、sor-op60-real 3+3、tabi 10 个五线谱，单页 2–6 ms；边界语料 18 例（空白/全黑/空图/过小/粗黑带/单线/噪点/断线/4线UNKNOWN/带不重叠/裁剪后重新切版/确定性/GRAY8契约/PNG拒绝）全部通过且不抛异常。缺口：不做倾斜校正、系统左右取整页宽、未接 onnxruntime 推理封装（模型预处理/切 patch/会话注入）与后处理移植；三关（真机/语料/许可）仍未满足。见 docs/handoff/omr-layout.md
 
 milestones:
   - id: M0
