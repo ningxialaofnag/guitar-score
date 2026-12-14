@@ -46,6 +46,12 @@ cards:
     commit: cb2d971
     note: 120 位逐点断言（32 个测试全绿），standard/drop_d/dadgad，capo 显式叠加，不可达显式报错；iosArm64 编译通过
 
+  T-0104:
+    state: done
+    at: "2026-12-14"
+    commit: c6e54be
+    note: 候选枚举 38 个测试全绿；与指板表双向一致；300 音热态 2.5 µs/页；遗留 6 项规则待裁决
+
   T-0101:
     state: done
     at: "2026-12-14"
