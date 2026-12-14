@@ -51,3 +51,64 @@ $PY tools/omr-corpus/compare.py --corpus /tmp/omr-corpus/corpus \
   （要拿到真实扫描件才能关 T-0008）。渲染器每页只有 1–2 行谱，内容比例远小于真实书页。
 - 对比只按 (小节, 发声音高) 多重集匹配，不管 voice/onset、不管符干/符尾/连线；
   时值只对命中的音判 WHOLE/HALF/QUARTER，八分及更短/UNKNOWN 算不可判。
+
+## P0：外部引擎（homr）同台评测
+
+`docs/handoff/omr-engine-benchmark.md` 记录了 2026-12-14 的 P0 结果。新增工具：
+
+| 文件 | 作用 |
+|---|---|
+| `mask`（`omr-corpus` 子命令） | 走与 Kotlin 链一致的「去倾斜 → 版面切分 → TAB 系统涂白」，输出只含五线谱的整页 PNG，供外部引擎对照 |
+| `render_osmd.js` | 用真实制谱引擎 OSMD（VexFlow）把 `sources.tsv` 的 20 份 MusicXML 渲染成完整清晰印刷页；`:ui:preview` 不画调号/拍号、符干、临时记号、连线，不能当准确率语料 |
+| `build_printed_corpus.py` | 把 OSMD 渲染页做成 clear（p01–p10）+ 合成退化 oldbook（p11–p20）语料与 manifest（退化仍非真实扫描件） |
+| `run_homr_pages.sh` | 对一组 PNG 逐页跑 homr（CPU、`--no-title`），输出 MusicXML 与耗时 |
+| `homr_musicxml_to_tsv.py` | homr MusicXML → `compare.py` 口径 TSV；默认按吉他 8vb 将书面音高降 12 半音对齐发声音高，`--source-score` 可自动按源谱八度谱号判断 |
+| `fetch_homr_models.py` | 从 GitHub release 取 6 个 ONNX 模型（API 302 直链 + 并行 Range），校验 zip 并解压到已安装 homr 包目录；网络差时用 |
+
+OSMD 语料一键步骤（Node 依赖 `opensheetmusicdisplay@3.0.0` + `playwright-core` 不进仓库）：
+
+```bash
+cd /tmp && npm install opensheetmusicdisplay@3.0.0 playwright-core
+cd /Users/kevin/看谱软件/guitar-score
+OSMD_BUNDLE=/tmp/osmd-render/node_modules/opensheetmusicdisplay/build/opensheetmusicdisplay.min.js \
+CHROME_EXECUTABLE=<chrome-headless-shell> \
+PLAYWRIGHT_CORE=<playwright-core目录> \
+  node tools/omr-corpus/render_osmd.js --repo . --out /tmp/osmd-render/printed
+PY=/Users/kevin/.cache/homr-venv/bin/python
+$PY tools/omr-corpus/build_printed_corpus.py --printed /tmp/osmd-render/printed --out /tmp/osmd-corpus
+```
+
+homr 侧（参考环境：`homr==1.0.0`、`onnxruntime==1.32.0`、CPU）：
+
+```bash
+# 1) homr CLI 跑整页（clear 与 oldbook 各一次）
+HOMR_BIN=$HOME/.cache/homr-venv/bin/homr \
+  bash tools/omr-corpus/run_homr_pages.sh /tmp/osmd-corpus/clear /tmp/homr-out/clear
+# 2) MusicXML → TSV（--source-score 用于判断源谱是否有 8vb）
+while IFS=$'\t' read -r id src; do
+  $PY tools/omr-corpus/homr_musicxml_to_tsv.py \
+    --xml /tmp/homr-out/clear/$id.musicxml --out /tmp/homr-out/tsv/$id.tsv \
+    --id $id --source-score "$src"
+done < tools/omr-corpus/sources.tsv
+# 3) 同一口径对比（clear 与 oldbook 的 TSV 放同一个目录，manifest 用 /tmp/osmd-corpus）
+$PY tools/omr-corpus/compare.py --corpus /tmp/osmd-corpus \
+  --truth /tmp/omr-corpus/truth --omr /tmp/homr-out/tsv --out /tmp/homr-out/report
+```
+
+> homr 的模型（6 个 ONNX，来自 release `onnx_checkpoints`）与 venv 都在 `~/.cache/`，不进仓库。
+> 模型清单、SHA-256 与许可核查见 `docs/handoff/omr-engine-benchmark.md`、`docs/handoff/omr-homr-license.md`。
+
+## P1：homr 接入验证（`homr` 子命令）
+
+`omr-corpus homr` 调用外部 homr CLI（进程调用，不拷贝 homr 代码）产出 MusicXML，再用现有
+`core/musicxml` 解析器进内部 Score；可选 `--tsv`（compare.py 同口径）和 `--library <目录>`
+（按 ADR-006 写入 `<score_id>.musicxml` 曲库文件）。说明与实测见 `docs/handoff/omr-homr-p1.md`。
+
+```bash
+export JAVA_HOME=$(bash _ci/jdk-home.sh)
+./gradlew :tools:omr-corpus:installDist
+BIN=tools/omr-corpus/build/install/omr-corpus/bin/omr-corpus
+HOMR_BIN=$HOME/.cache/homr-venv/bin/homr "$BIN" homr \
+  --page page.png --out page.musicxml --tsv page.tsv --id page \
+  [--library <曲库目录>] [--timeout-sec 300]
+```

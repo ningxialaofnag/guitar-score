@@ -3,6 +3,9 @@ package com.guitarscore.tools.omrcorpus
 import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.omr.GrayImage
+import com.guitarscore.core.omr.OmrDeskewer
+import com.guitarscore.core.omr.detectPageLayout
+import com.guitarscore.core.omr.notationOnlyPage
 import com.guitarscore.core.omr.OmrInference
 import com.guitarscore.core.omr.OmrModelSpec
 import com.guitarscore.core.omr.OmrPageRecognizer
@@ -25,6 +28,9 @@ import kotlin.system.exitProcess
  * 两个子命令：
  * - `truth --score <musicxml> --out <tsv>`：导出印出音符的 TSV 真值；
  * - `recognize --page <png> --models <dir> --gsvm <dir> --out <tsv>`：真实 ONNX 整页识别成 TSV。
+ * - `mask --page <png> --out <png>`：去倾斜 + 版面切分后把 TAB 系统涂白，供外部引擎（homr）同台评测。
+ * - `homr --page <png> --out <musicxml>`：调用外部 homr CLI → MusicXML → 现有 MusicXML 解析器 → 内部 Score；
+ *   可输出同口径 TSV 与按 ADR-006 写入曲库目录（T-0008 P1；不拷贝 homr 代码）。
  *
  * 对比与聚合在 tools/omr-corpus/compare.py。
  */
@@ -34,6 +40,8 @@ fun main(args: Array<String>) {
         when (args[0]) {
             "truth" -> truth(args.drop(1))
             "recognize" -> recognize(args.drop(1))
+            "mask" -> mask(args.drop(1))
+            "homr" -> homr(args.drop(1))
             "-h", "--help" -> { usage(); 0 }
             else -> { System.err.println("未知子命令：${args[0]}"); usage(); 2 }
         }
@@ -45,13 +53,16 @@ fun main(args: Array<String>) {
     exitProcess(code)
 }
 
-private fun usage(): Nothing {
+internal fun usage(): Nothing {
     System.err.println(
         """
         用法：
           omr-corpus truth --score <musicxml> --out <tsv>
           omr-corpus recognize --page <png> --models <dir> --gsvm <dir> --out <tsv>
                               [--id <page_id>] [--threads <intra-op threads，默认 0=ORT 默认>]
+          omr-corpus mask --page <png> --out <png>
+          omr-corpus homr --page <png> --out <musicxml> [--tsv <tsv>] [--library <dir>]
+                            [--id <page_id>] [--homr <homr 可执行文件>] [--timeout-sec <秒>]
 
         退出码：0 成功；2 用法/输入/内部错误。
         """.trimIndent(),
@@ -59,7 +70,7 @@ private fun usage(): Nothing {
     exitProcess(2)
 }
 
-private fun option(args: List<String>, name: String): String? {
+internal fun option(args: List<String>, name: String): String? {
     val i = args.indexOf("--$name")
     return if (i >= 0) args.getOrNull(i + 1) else null
 }
@@ -115,6 +126,35 @@ internal fun truthTsv(scoreFile: File): String {
         }
     }
     return sb.toString()
+}
+
+/**
+ * 供外部 OMR 引擎（homr）同台评测：走与本项目识别链一致的「去倾斜 → 版面切分 → TAB 系统涂白」，
+ * 输出只保留五线谱系统的整页灰度 PNG（保持原页尺寸与坐标系）。本命令不跑任何模型。
+ */
+private fun mask(args: List<String>): Int {
+    val pageFile = option(args, "page")?.let { File(it) } ?: usage()
+    val outFile = option(args, "out")?.let { File(it) } ?: usage()
+    val image = loadGray(pageFile.toPath())
+    val deskew = OmrDeskewer().deskew(image)
+    val layout = detectPageLayout(deskew.image)
+    val masked = notationOnlyPage(deskew.image, layout)
+    val out = BufferedImage(masked.width, masked.height, BufferedImage.TYPE_BYTE_GRAY)
+    for (y in 0 until masked.height) {
+        for (x in 0 until masked.width) {
+            val v = masked.pixels[y * masked.width + x].toInt() and 0xFF
+            out.setRGB(x, y, (v shl 16) or (v shl 8) or v)
+        }
+    }
+    outFile.parentFile?.mkdirs()
+    ImageIO.write(out, "png", outFile)
+    println(
+        "mask: ${pageFile.name} ${image.width}x${image.height} deskew=${deskew.applied} " +
+            "angle=${"%.3f".format(java.util.Locale.US, deskew.estimate.angleDegrees)} " +
+            "notation=${layout.notationSystems().size} tab=${layout.tabSystems().size} " +
+            "unknown=${layout.unknownSystems().size} → ${outFile.path}",
+    )
+    return 0
 }
 
 private fun loadGray(file: Path): GrayImage {

@@ -125,3 +125,15 @@
 1. 解决模型下载（镜像/手工预置 6 个 ONNX 模型到 homr 缓存目录）。
 2. 跑 P0 第 1 页对比，把真实数字写进 `omr-engine-benchmark.md`。
 3. 按 P1 建 `tools/omr-homr` 骨架；同时更新 T-0008 / T-0507 备注指向本计划。
+
+## 6. 执行记录
+
+- 2026-12-14 P0 已执行，结果与限制见 `omr-engine-benchmark.md`：在 OSMD 真实排版清晰语料上
+  homr F1 0.977（清晰 10 页）、0.894（合成退化 10 页），显著高于同图语料上的现有 Kotlin 链；
+  但自研 `:ui:preview` 语料缺调号/拍号/符干/临时记号/连线，不能当 92% 验收语料；真实老教材
+  扫描件仍待作者提供。
+- P1 实际落在 `tools/omr-corpus` 的 `homr` 子命令（而非新开 `tools/omr-homr`，以守住 A6 写权
+  边界）：外部 homr CLI → MusicXML → 现有 `MusicXmlScoreParser` → 内部 Score，跑通 20 页
+  OSMD 语料与 `score-lint check/solve` 下游链路；详见 `omr-homr-p1.md`。
+- 许可：P1 只调用 homr CLI，没有拷贝 homr 代码；P2 若移植 homr 代码，需作者先确认
+  「Apache-2.0 主体 + 少量 AGPL-3.0 派生文件」的混排方案（见 `omr-homr-license.md`）。

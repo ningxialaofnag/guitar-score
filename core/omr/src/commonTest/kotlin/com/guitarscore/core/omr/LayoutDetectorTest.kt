@@ -312,6 +312,24 @@ class LayoutDetectorTest {
     }
 
     @Test
+    fun farFullWidthBorderLineDoesNotTurnNotationIntoTab() {
+        // T-0008 oldbook p11/p15 实测：退化页顶部一条远离谱表、但与谱线等宽的页边线，
+        // 与 5 线谱被分成一组后凑成 6 线，整组被误判成 TAB，TAB 涂白后五线谱整页消失。
+        val page = whitePage(640, 480)
+        fillRect(page, 24, 10, 616, 12, BLACK)
+        drawStaff(page, topRowY = 100, lines = 5, pitch = 10, left = 24, right = 616)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(
+            listOf(StaffKind.NOTATION),
+            layout.systems.map { it.kind },
+            "远离谱表的等宽页边线应被丢弃，不能把五线谱变成 TAB（警告：${layout.warnings}）",
+        )
+        assertEquals(listOf(5), layout.systems.map { it.lineCount })
+    }
+
+    @Test
     fun shortHorizontalLineDoesNotJoinStaff() {
         // 谱线上方/下方接近的短横线（符梁、文字下划线、TAB 上方短线）不应并入谱线组：
         // 横向范围与组内中位范围差超过 extentTolerancePitches×线距。

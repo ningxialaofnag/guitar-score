@@ -186,7 +186,34 @@ class LayoutDetector(
             }
         }
         if (current.isNotEmpty()) groups.add(current)
-        return groups
+        // 组的前两条线只有一对间距时，pitch 就等于这条间距，任何第二条线都会被接受；
+        // 若它其实是一条远离谱表的页边线/装饰线（合成退化页 p11/p15 顶部实测），会一直
+        // 留在组里把 5 线谱变成 6 线、误判成 TAB。分组结束后按组内中位线距把这种异常
+        // 大间隔拆开，碎片会由 minStaffLines 过滤掉。
+        val normalized = ArrayList<List<DetectedStaffLine>>(groups.size)
+        for (group in groups) normalized += splitOutlierGaps(group)
+        return normalized
+    }
+
+    private fun splitOutlierGaps(group: List<DetectedStaffLine>): List<List<DetectedStaffLine>> {
+        if (group.size < 3) return listOf(group)
+        val gaps = DoubleArray(group.size - 1) { group[it + 1].y - group[it].y }
+        val sorted = gaps.sorted()
+        val mid = sorted.size / 2
+        val median = if (sorted.size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2.0
+        val threshold = median * config.groupingGapRatio
+        var splitAt = -1
+        var maxGap = threshold
+        for (i in gaps.indices) {
+            if (gaps[i] > maxGap) {
+                maxGap = gaps[i]
+                splitAt = i
+            }
+        }
+        if (splitAt < 0) return listOf(group)
+        val left = group.subList(0, splitAt + 1)
+        val right = group.subList(splitAt + 1, group.size)
+        return splitOutlierGaps(left) + splitOutlierGaps(right)
     }
 
     private fun medianEdge(group: List<DetectedStaffLine>, edge: (DetectedStaffLine) -> Int): Int {
