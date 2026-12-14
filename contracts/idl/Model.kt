@@ -597,12 +597,19 @@ data class SystemLayout(
     val page_index: Int,
     /** 本行覆盖的谱面小节范围，闭区间。 */
     val measure_span: MeasureSpan,
-    /** 本行覆盖的线性事件范围，闭区间；与 [event_x] 一一对应。 */
+    /**
+     * 本行覆盖的线性事件范围，闭区间。
+     * **允许因反复而非连续**：同一小节可能出现第 1 遍与第 2 遍的索引。
+     * 与 [event_x] **不**要求等长——见 [event_x] 的说明。
+     */
     val linear_index_span: LinearSpan,
     val y_top: Double,
     val y_bottom: Double,
     /**
-     * 本行所有事件的横向坐标，逻辑像素，升序排列，长度 = span 长度。
+     * 本行**印出**的列横向坐标，逻辑像素，行内升序。同一时刻的和弦共享一项。
+     * 长度等于本行印出的列数，**不等于** [linear_index_span] 长度：排版按记谱顺序
+     * 印一遍，反复段落不重复印，因此行内项数少于（或等于）span 覆盖的线性事件数。
+     * 线性序号到列位置的映射由 [LayoutResult.eventX] 提供。
      * 五线谱、六线谱、指法标记、光标、错误高亮、批注锚点全部只读这里（F-04）。
      */
     val event_x: List<Px>,

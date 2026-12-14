@@ -22,7 +22,7 @@
 
 | 前置 | `score.score_revision == fingering.timeline_revision`；视口宽高 > 0 |
 | 覆盖 | **排版按记谱顺序，每个小节恰好出现一次**；`measure_span` 按记谱顺序推进，单 system 内 `from <= to`；`linear_index_span` 允许因反复非连续；同一 `note_id` 的多遍共享同一个 `event_x` |
-| 对齐 | `event_x.size == linear_index_span 长度`；同一时刻和弦共享同一 x，因此允许相等；总体非降序 |
+| 对齐 | `event_x` 按**本行印出顺序**排列（同一时刻和弦共享一项）；`eventX(li)` 返回该线性事件对应谱面位置的 x；**只有无反复谱面**才等于 `event_x[li - span.from]`；行内非降序 |
 | 共用 | 同一线性事件在五线谱与六线谱上 `eventX` 完全相同（断言 <0.5 px） |
 | 记录 | `built_from` 记 engine/font/rules 版本 |
 | 派生物 | 不写回 Score、不入库；只可缓存，随时可重建 |
@@ -36,7 +36,7 @@
 | 成员 | 规定 |
 |---|---|
 | `system(index)` | `0 until system_count`；越界 `IndexOutOfBoundsException`；返回子集内相对坐标与整页一致 |
-| `eventX(linearIndex)` | 全系统唯一横向来源；`0 until event_count`；返回值等于包含该事件的 system 的 `event_x[linearIndex - span.from]` |
+| `eventX(linearIndex)` | 全系统唯一横向来源；`0 until event_count`；返回该线性事件**对应的谱面位置**的 x（多遍共享同一 x）；无反复时等于 `event_x[li - span.from]` |
 | `invalidate(reason)` | 只置标记；幂等；不同原因累加；不重建、不抛异常 |
 | `is_valid` | `invalidation_reasons.isEmpty()` |
 | 失效后 | 旧坐标可读用于收尾，但不得用于新帧；调用方必须重建 |
@@ -62,7 +62,7 @@
 **怎么验**：
 
 1. 同一事件分别读五线谱/六线谱绘制路径，断言 x 差 <0.5 px。
-2. 取 `system(k)`，对其中每个事件断言 `eventX(li) - system(k).event_x[li - span.from] == 0.0`。
+2. 取 `system(k)`，对其中每个事件断言 `eventX(li)` 落在该 system 内，且**无反复谱面**上等于 `system(k).event_x[li - span.from]`；有反复谱面上断言同一 `note_id` 的多遍 `eventX` 相等。
 3. 用 `PERFORMANCE` 模式取单 system，缩放后断言相对坐标（相邻事件 x 差）不变。
 4. 静态检查：渲染模块不得出现“时间比例/总宽”一类 x 计算（评审 + grep）。
 

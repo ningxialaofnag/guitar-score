@@ -112,7 +112,8 @@ interface LayoutResult {
      *
      * 这是全系统唯一的横向坐标入口（F-04）。同一事件在五线谱与六线谱上返回值相同。
      * 前置：`linearIndex in 0 until event_count`；越界抛 [IndexOutOfBoundsException]。
-     * 后置：与包含该事件的 `SystemLayout.event_x[linearIndex - span.from]` 完全相等。
+     * 后置：返回该线性事件**对应的谱面位置**的 x；同一 `note_id` 的多遍返回同一个值。
+     * 无反复谱面上等于 `SystemLayout.event_x[linearIndex - span.from]`。
      * 失效：`is_valid == false` 时仍返回旧值，但调用方必须先重建再用于新帧。
      */
     fun eventX(linearIndex: LinearIndex): Px
