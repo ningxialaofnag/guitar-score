@@ -88,6 +88,9 @@ import hashlib, os, sys
 root = "contracts"
 h = hashlib.sha256()
 for dirpath, dirnames, filenames in os.walk(root):
+    # 剪掉构建产物：G0 自己会跑 Gradle，contracts/build/ 会被反复改写，
+    # 把它算进快照会让这个门结果不确定（同一份源码两次跑出不同哈希）。
+    dirnames[:] = sorted(d for d in dirnames if d != "build")
     dirnames.sort()
     for name in sorted(filenames):
         if name in (".snapshot", ".gitkeep", "build.gradle.kts"):
