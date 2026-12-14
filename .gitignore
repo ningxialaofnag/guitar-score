@@ -10,3 +10,6 @@ out/
 node_modules/
 __pycache__/
 *.pyc
+
+# Kotlin 2.x 会在根生成 .kotlin/（会话缓存，不入库）
+.kotlin/

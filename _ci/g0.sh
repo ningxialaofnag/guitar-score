@@ -34,6 +34,23 @@ else
   skip "单元测试：还没有测试入口（0a 定语言后接上）"
 fi
 
+# ── 2b. KMP 目标编译（T-0004：jvm 与 iosArm64 必须同时能编）────
+# iOS 是首发平台，任何一次提交把 core/ 编译搞坏都要在这里红，而不是等到打包。
+if [ -x ./gradlew ]; then
+  KMP_LOG=$(mktemp -t g0-kmp)
+  bash _ci/kmp-target-check.sh >"$KMP_LOG" 2>&1
+  KMP_RC=$?
+  tail -25 "$KMP_LOG"
+  rm -f "$KMP_LOG"
+  case $KMP_RC in
+    0) ok "KMP 目标编译（jvm + iosArm64）" ;;
+    2) skip "KMP 目标编译：本机没有 JDK 17+（未验证，不算通过）" ;;
+    *) bad "KMP 目标编译失败（jvm / iosArm64 至少一个）" ;;
+  esac
+else
+  skip "KMP 目标编译：还没有 gradlew（T-0004 之前）"
+fi
+
 # ── 3. 边界：写权 + 依赖方向 + 平台依赖 ────────────────────────
 if [ -n "$ROLE" ]; then
   BA=(--role "$ROLE" --base "$BASE")
@@ -49,8 +66,16 @@ fi
 
 if [ -f Makefile ] && grep -q '^deps:' Makefile; then
   make -s deps 2>&1 | tail -20 && ok "依赖方向（make deps）" || bad "依赖方向违规"
+elif [ -x ./gradlew ] && DEPS_JDK=$(bash _ci/jdk-home.sh); then
+  # T-0004 起依赖方向由根任务 checkCoreDependencies 机器化：
+  # 反向/越层依赖、平台专属库、未登记外部库都在这里红。
+  if JAVA_HOME="$DEPS_JDK" ./gradlew --console=plain -q checkCoreDependencies 2>&1 | tail -20; then
+    ok "依赖方向与平台库（checkCoreDependencies）"
+  else
+    bad "依赖方向违规（checkCoreDependencies）"
+  fi
 else
-  skip "依赖方向：tools/lint-deps 未实现（W0 T-0004 交付）"
+  skip "依赖方向：没有 JDK 17+ 或 gradlew，未能验证（不算通过）"
 fi
 
 PLAT=$(grep -rIl --include='*.py' --include='*.kt' --include='*.java' --include='*.dart' --include='*.ts' \

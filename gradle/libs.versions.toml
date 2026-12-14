@@ -1,0 +1,10 @@
+[versions]
+# Kotlin 版本同时决定 KGP 与 Kotlin/Native 工具链；升级前先跑 _ci/kmp-target-check.sh。
+kotlin = "2.4.10"
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+
+# 目前 core/ 只用 Kotlin 标准库 + kotlin-test，且都是 Multiplatform 产物。
+# 引入任何第三方库前：先在 docs/deps.md 登记（名称/版本/用途/许可证/落点），
+# 再确认它对 iosArm64 发布 klib —— 平台专属库一律进 core/ 就红。

@@ -1,0 +1,109 @@
+import org.gradle.api.artifacts.ModuleDependency
+import org.gradle.api.artifacts.ProjectDependency
+
+// 根构建：只做三件事——声明 Kotlin 插件（不应用）、统一坐标、把关 core/ 依赖方向。
+// 平台外壳（android/ ios/ ohos/）是后续波次的事，这里不引入任何平台插件。
+
+plugins {
+    alias(libs.plugins.kotlin.multiplatform) apply false
+}
+
+allprojects {
+    group = "com.guitarscore"
+    version = "0.1.0-SNAPSHOT"
+}
+
+// ── core/ 依赖方向（F-05 / docs/architecture.md 三条切线原则）─────────────
+// 上层可依赖下层，下层不许反向依赖。新增模块或依赖时必须同步改这张表。
+val coreModuleDependencies: Map<String, Set<String>> = mapOf(
+    "core:model" to emptySet(),
+    "core:theory" to setOf("core:model"),
+    "core:semantic" to setOf("core:model"),
+    "core:fingering" to setOf("core:model", "core:theory"),
+    // righthand 目前只吃数据模型；右手分配与指法求解的耦合留到 T-0204 再定，
+    // 提前依赖 fingering 会让 A1 两条算法线互相锁死。
+    "core:righthand" to setOf("core:model"),
+    "core:layout" to setOf("core:model"),
+    "core:audio" to setOf("core:model"),
+    "core:musicxml" to setOf("core:model"),
+    "core:omr" to setOf("core:model"),
+)
+
+// core/ 允许的第三方依赖：Multiplatform 的基础库。平台专属库永远不放行。
+val allowedLibraryGroupPrefixes = listOf(
+    "org.jetbrains.kotlin",
+    "org.jetbrains.kotlinx",
+)
+
+val platformLibraryGroupPrefixes = listOf(
+    "android",
+    "androidx",
+    "com.android",
+    "com.google.android",
+    "okhttp3",
+    "com.squareup.okhttp3",
+    "io.reactivex",
+)
+
+tasks.register("checkCoreDependencies") {
+    group = "verification"
+    description = "校验 core/ 九模块的项目依赖方向与平台库禁令"
+
+    doLast {
+        val problems = mutableListOf<String>()
+
+        coreModuleDependencies.forEach { (modulePath, allowed) ->
+            val target = project(":$modulePath")
+            val projectDeps = sortedSetOf<String>()
+            val libraryDeps = sortedSetOf<String>()
+
+            // 只看源集自己声明的依赖配置。KMP 会生成
+            // swiftPMDependenciesForLockFilesMetadataClasspathDependencies 这类聚合配置，
+            // 它天然包含全工程的项目依赖，算进来会误报。
+            val relevantSuffixes = listOf("Api", "Implementation", "CompileOnly", "RuntimeOnly")
+            target.configurations.forEach { configuration ->
+                if (relevantSuffixes.none { configuration.name.endsWith(it) }) return@forEach
+                configuration.dependencies.forEach { dependency ->
+                    when (dependency) {
+                        is ProjectDependency -> projectDeps += dependency.path.removePrefix(":")
+                        is ModuleDependency -> dependency.group?.let { libraryDeps += "$it:${dependency.name}" }
+                    }
+                }
+            }
+
+            projectDeps.forEach { dependency ->
+                if (dependency == modulePath) {
+                    problems += "$modulePath 依赖了自己"
+                } else if (dependency !in allowed) {
+                    problems += "$modulePath → $dependency 不在允许列表 ${allowed.sorted()} 里（禁止反向/越层依赖）"
+                }
+            }
+
+            libraryDeps.forEach { coordinate ->
+                val group = coordinate.substringBefore(':')
+                when {
+                    platformLibraryGroupPrefixes.any { group == it || group.startsWith("$it.") } ->
+                        problems += "$modulePath 引入了平台专属库 $coordinate（core/ 必须零平台依赖）"
+                    allowedLibraryGroupPrefixes.none { group == it || group.startsWith("$it.") } ->
+                        problems += "$modulePath 引入了未登记的外部库 $coordinate；先更新 docs/deps.md 与允许列表"
+                }
+            }
+
+            if (projectDeps.isNotEmpty() || libraryDeps.isNotEmpty()) {
+                logger.lifecycle(
+                    "  ${modulePath.padEnd(18)} 项目依赖=${projectDeps.sorted()} 外部库=${libraryDeps.sorted()}"
+                )
+            }
+        }
+
+        if (problems.isNotEmpty()) {
+            throw GradleException(
+                buildString {
+                    appendLine("core/ 依赖边界检查未通过：")
+                    problems.forEach { appendLine("  ✗ $it") }
+                }
+            )
+        }
+        logger.lifecycle("✓ core/ 依赖方向与平台库禁令检查通过（九模块）")
+    }
+}
