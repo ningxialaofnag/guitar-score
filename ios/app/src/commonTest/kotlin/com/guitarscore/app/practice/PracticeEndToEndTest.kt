@@ -330,6 +330,34 @@ class PracticeEndToEndTest {
         assertTrue(m.report.summary.accuracy != null)
         assertTrue(m.maxLatencySeconds < 0.15)
     }
+
+    @Test
+    fun ignore_last_problem_feeds_ignored_error_note_ids_for_ignore_rate() {
+        val platform = BlockPlatform()
+        val controller = PracticeController(
+            platform = platform,
+            timeline = timeline(),
+            secondsPerTickHint = secondsPerTick,
+            clock = CalibratorClock { 1_767_000_000_000L },
+        )
+        assertTrue(controller.start())
+        // 谱面第 1 音是 E3（52），故意弹成 A3（57）→ 应判 WRONG_PITCH（其他音不弹）。
+        val audio = FloatArray((0.6 * sampleRate).toInt())
+        addPluck(audio, leadSeconds, 57)
+        var offset = 0
+        while (offset < audio.size && controller.snapshot().live.problems.isEmpty()) {
+            val size = minOf(512, audio.size - offset)
+            platform.emit(audio.copyOfRange(offset, offset + size), offset.toDouble() / sampleRate)
+            offset += size
+        }
+        val live = controller.snapshot().live
+        assertTrue(live.problems.isNotEmpty(), "应至少判出一个错音/漏音")
+        assertTrue(controller.ignoreLastProblem(), "有错音时 ignoreLastProblem 应返回 true")
+        val result = controller.finish() ?: error("finish 应返回结果")
+        assertEquals(1, result.digest.ignored_errors)
+        assertEquals(1, result.report.ignored_error_note_ids.size)
+        assertTrue(!controller.ignoreLastProblem(), "收尾后不能再改判定")
+    }
 }
 
 
@@ -453,4 +481,5 @@ class PracticeControllerFailureTest {
         assertEquals(false, controller.setStrictness(Strictness.LENIENT))
         assertEquals(Strictness.STRICT, controller.snapshot().strictness)
     }
+
 }

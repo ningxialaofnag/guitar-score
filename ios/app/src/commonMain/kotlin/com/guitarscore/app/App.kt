@@ -72,10 +72,12 @@ import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackLoop
 import com.guitarscore.app.playback.PlaybackPlayer
 import com.guitarscore.app.playback.createPlaybackAudio
+import com.guitarscore.app.telemetry.AppTelemetry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.TimeSource
 
 /*
  * iPad 客户端外壳的界面（T-0303）：**曲库 → 整页看谱**两屏。
@@ -212,8 +214,12 @@ fun GuitarScoreApp(
     var libraryError by remember { mutableStateOf<String?>(null) }
     var selectedId by remember { mutableStateOf(initialScoreId) }
     var audioCheck by remember { mutableStateOf(initialAudioCheck) }
+    // T-0602：可关闭的匿名统计开关（默认开，界面底部可一键关闭并清除本地队列）。
+    var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
 
     LaunchedEffect(Unit) {
+        // T-0602：上次进程若在核心逻辑执行中非正常结束，启动时补一条 unclean_exit 崩溃事件。
+        AppTelemetry.recoverInterruptedOperation()
         userEntries = withContext(Dispatchers.Default) {
             library.adoptPendingImports()
             library.entries()
@@ -264,6 +270,11 @@ fun GuitarScoreApp(
                 }
             },
             onAudioCheck = { audioCheck = true },
+            telemetryEnabled = telemetryEnabled,
+            onToggleTelemetry = {
+                telemetryEnabled = !telemetryEnabled
+                AppTelemetry.setEnabled(telemetryEnabled)
+            },
         )
     } else {
         ReaderScreen(
@@ -292,6 +303,8 @@ private fun LibraryScreen(
     onImport: () -> Unit,
     onDelete: (LibraryEntry) -> Unit,
     onAudioCheck: () -> Unit,
+    telemetryEnabled: Boolean,
+    onToggleTelemetry: () -> Unit,
 ) {
     val bundledCount = entries.count { it.source == LibrarySource.BUNDLED }
     val userCount = entries.count { it.source == LibrarySource.USER }
@@ -364,6 +377,17 @@ private fun LibraryScreen(
                 Spacer(Modifier.height(10.dp))
             }
         }
+        Spacer(Modifier.height(8.dp))
+        // T-0602：匿名统计开关。不埋谱面内容/文件名/批注文字/录音，关闭即清空未上报队列。
+        BasicText(
+            text = "匿名统计已${if (telemetryEnabled) "开启" else "关闭"} · 只记耗时与结果，不含谱面内容 · " +
+                "点此${if (telemetryEnabled) "关闭并清除" else "开启"}",
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onToggleTelemetry)
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
+        )
     }
 }
 
@@ -631,6 +655,7 @@ private fun PracticeSidePanel(
     onStrictness: (Strictness) -> Unit,
     onStart: () -> Unit,
     onFinish: () -> Unit,
+    onIgnoreLastError: () -> Unit,
     onClose: () -> Unit,
 ) {
     val status = state?.status ?: CaptureStatus.IDLE
@@ -735,6 +760,11 @@ private fun PracticeSidePanel(
             PracticeReportView(report, digest)
         } else if (live != null && live.active) {
             PracticeLiveView(live)
+            // T-0602：忽略误报率的真实用户动作入口（契约 ignored_error_note_ids）。
+            if (live.problems.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                PanelButton(label = "把最近一条错音记为误报", enabled = true, onClick = onIgnoreLastError)
+            }
         } else {
             BasicText(
                 text = "点「开始听音」后对着麦克风弹奏。演奏按谱面顺序推进；等不到音高的起音会按" +
@@ -989,6 +1019,8 @@ private fun ReaderScreen(
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    // T-0602：一次「打开这首歌」的会话 id，把 score_open / solve / edit / practice 串起来。
+    val scoreSession = remember(entry.id) { AppTelemetry.newSessionId() }
     var document by remember { mutableStateOf<ScoreDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -1035,6 +1067,7 @@ private fun ReaderScreen(
 
     // 换曲子时重新装载。读盘、求解都是 CPU/IO 活，必须离开主线程（A4：不在主线程调 solve）。
     LaunchedEffect(entry.id) {
+        val loadStarted = TimeSource.Monotonic.markNow()
         loading = true
         document = null
         error = null
@@ -1069,22 +1102,54 @@ private fun ReaderScreen(
         val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
         if (bytes == null) {
             error = "找不到曲谱资源：${entry.id}"
+            AppTelemetry.recordScoreOpen(
+                ok = false,
+                durationMs = loadStarted.elapsedNow().inWholeMicroseconds / 1000.0,
+                noteCount = 0,
+                scoreSession = scoreSession,
+                errorKind = "missing_asset",
+            )
             loading = false
             return@LaunchedEffect
         }
+        // T-0602：装载成功后的批注等步骤不属于核心管线；失败时不重复记 score_open。
+        var loadCoreOk = false
         try {
-            val loaded = withContext(Dispatchers.Default) {
-                val host = ScoreDocumentBuilder.buildEditHost(entry, bytes)
-                // --edit-demo：在后台完成一次确定性改指法 + 页面重排（不占主线程）。
-                val demo = if (initialEditDemo) host.applyEditDemo() else null
-                val rows = host.rows()
-                val wantsEdit = initialEdit || initialEditDemo
-                val selected = if (wantsEdit) demo?.noteId ?: rows.firstOrNull()?.noteId else null
-                val options = selected?.let { host.optionsFor(it) } ?: emptyList()
-                LoadedEditState(host, rows, selected, options, demo, wantsEdit)
+            // T-0602：核心装载管线执行期间写运行标记——原生信号崩溃时下次启动也能报出符号。
+            AppTelemetry.beginOperation("ScoreDocumentBuilder.buildEditHost")
+            val loaded = try {
+                withContext(Dispatchers.Default) {
+                    val host = ScoreDocumentBuilder.buildEditHost(entry, bytes)
+                    // --edit-demo：在后台完成一次确定性改指法 + 页面重排（不占主线程）。
+                    val demo = if (initialEditDemo) host.applyEditDemo() else null
+                    val rows = host.rows()
+                    val wantsEdit = initialEdit || initialEditDemo
+                    val selected = if (wantsEdit) demo?.noteId ?: rows.firstOrNull()?.noteId else null
+                    val options = selected?.let { host.optionsFor(it) } ?: emptyList()
+                    LoadedEditState(host, rows, selected, options, demo, wantsEdit)
+                }
+            } finally {
+                AppTelemetry.endOperation()
             }
             editHost = loaded.host
             document = loaded.host.document
+            loadCoreOk = true
+            // T-0602：打开谱面成功率 + 指法求解耗时分布。
+            val loadedDoc = loaded.host.document
+            AppTelemetry.recordScoreOpen(
+                ok = true,
+                durationMs = loadStarted.elapsedNow().inWholeMicroseconds / 1000.0,
+                noteCount = loadedDoc.noteCount,
+                scoreSession = scoreSession,
+            )
+            AppTelemetry.recordFingeringSolve(
+                durationMs = loadedDoc.solveElapsedMs,
+                eventCount = loadedDoc.timelineEventCount,
+                assignmentCount = loaded.host.assignmentCount(),
+                candidateCount = loadedDoc.candidateCount,
+                algoVersion = loadedDoc.algoVersion,
+                scoreSession = scoreSession,
+            )
             editRows = loaded.rows
             if (loaded.wantsEdit && editMode) {
                 editSelectedId = loaded.selected
@@ -1110,6 +1175,16 @@ private fun ReaderScreen(
             annotationLoaded = true
         } catch (t: Throwable) {
             error = t.message ?: t::class.simpleName ?: "未知错误"
+            if (!loadCoreOk) {
+                AppTelemetry.recordCrash("ScoreDocumentBuilder.buildEditHost", t, scoreSession = scoreSession)
+                AppTelemetry.recordScoreOpen(
+                    ok = false,
+                    durationMs = loadStarted.elapsedNow().inWholeMicroseconds / 1000.0,
+                    noteCount = 0,
+                    scoreSession = scoreSession,
+                    errorKind = t::class.simpleName ?: "Throwable",
+                )
+            }
         } finally {
             loading = false
         }
@@ -1358,6 +1433,15 @@ private fun ReaderScreen(
                     )
                 }
                 val (text, isError) = editMessageFor(applied.outcome)
+                // T-0602：手动修改率——分子是此刻用户改过的音数，分母是指法条数。
+                val appliedOutcome = applied.outcome
+                AppTelemetry.recordFingeringEdit(
+                    action = if (appliedOutcome is FingeringEditResult.Applied) "apply" else "rejected",
+                    editedNotes = host.userModifiedCount(),
+                    assignmentCount = host.assignmentCount(),
+                    scoreSession = scoreSession,
+                    neighborsRecomputed = (appliedOutcome as? FingeringEditResult.Applied)?.neighborsRecomputed,
+                )
                 // 新排版替换旧排版（页面、演奏模式与 cursor 映射一起更新）。
                 document = applied.document
                 editRows = applied.rows
@@ -1396,6 +1480,12 @@ private fun ReaderScreen(
                         "已解锁：下一次重算可能改回这个音"
                     }
                     editMessageIsError = false
+                    AppTelemetry.recordFingeringEdit(
+                        action = if (state.locked) "lock" else "unlock",
+                        editedNotes = host.userModifiedCount(),
+                        assignmentCount = host.assignmentCount(),
+                        scoreSession = scoreSession,
+                    )
                 }
             } finally {
                 editBusy = false
@@ -1516,7 +1606,12 @@ private fun ReaderScreen(
                                     val current = practiceController
                                     if (current != null) {
                                         current.setStrictness(practiceStrictness)
-                                        current.start()
+                                        if (current.start()) {
+                                            AppTelemetry.recordPracticeStart(
+                                                strictness = practiceStrictness.name,
+                                                scoreSession = scoreSession,
+                                            )
+                                        }
                                         practiceState = current.snapshot()
                                         frameTick.value += 1
                                     }
@@ -1524,9 +1619,43 @@ private fun ReaderScreen(
                                 onFinish = {
                                     val current = practiceController
                                     if (current != null) {
-                                        current.finish()
+                                        val finishStarted = TimeSource.Monotonic.markNow()
+                                        // T-0602：收尾同样写运行标记；异常被边界接住并记崩溃符号。
+                                        val result = try {
+                                            AppTelemetry.beginOperation("PracticeSession.finish")
+                                            current.finish().also { AppTelemetry.endOperation() }
+                                        } catch (t: Throwable) {
+                                            AppTelemetry.endOperation()
+                                            AppTelemetry.recordCrash(
+                                                "PracticeController.finish",
+                                                t,
+                                                scoreSession = scoreSession,
+                                            )
+                                            null
+                                        }
                                         practiceState = current.snapshot()
+                                        if (result != null) {
+                                            val summary = result.report.summary
+                                            AppTelemetry.recordPracticeFinish(
+                                                scoreSession = scoreSession,
+                                                reportMs = finishStarted.elapsedNow().inWholeMicroseconds / 1000.0,
+                                                totalNotes = summary.total_notes,
+                                                judgedNotes = summary.judged_notes,
+                                                correctNotes = summary.correct_notes,
+                                                wrongNotes = summary.wrong_notes,
+                                                missedNotes = summary.missed_notes,
+                                                undeterminedNotes = summary.undetermined_notes,
+                                                accuracy = summary.accuracy,
+                                                ignoredErrors = result.digest.ignored_errors,
+                                                correctedNotes = result.digest.corrected_notes,
+                                                degraded = result.report.degradation.reason != null,
+                                            )
+                                        }
                                     }
+                                },
+                                onIgnoreLastError = {
+                                    practiceController?.ignoreLastProblem()
+                                    practiceState = practiceController?.snapshot()
                                 },
                                 onClose = { exitPractice() },
                             )

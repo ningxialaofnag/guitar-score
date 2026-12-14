@@ -43,6 +43,10 @@ data class ScoreDocument(
     val candidateCount: Int,
     /** 求解 + 排版的总耗时（毫秒，桌面测试与模拟器数字只作量级参考）。 */
     val elapsedMs: Double,
+    /** 只算指法求解（束搜索）的耗时（毫秒）；T-0602 耗时分布埋点用，不含解析/排版。 */
+    val solveElapsedMs: Double,
+    /** 指法结果的算法版本（`FingeringResult.algo_version`）；T-0602 随事件记录，复现问题用。 */
+    val algoVersion: String,
     /**
      * T-0508：校准器冷启动的「秒/tick」提示，由谱面第一个速度标记（缺省 120 BPM）与
      * `ticks_per_quarter` 换算。`LinearTimeline` 契约不带 tempo，只能从装配层注入；
@@ -116,7 +120,9 @@ object ScoreDocumentBuilder {
         val score = MusicXmlScoreParser().parse(bytes, ScoreFormat.MUSICXML)
         val timeline = ScoreSemantics.expand(score)
         val solver = solverFor(score)
+        val solveStarted = TimeSource.Monotonic.markNow()
         val fingering = solve(score, timeline, solver)
+        val solveElapsedMs = solveStarted.elapsedNow().inWholeMicroseconds / 1000.0
         val layout = layout(score, timeline, fingering)
         // 行时间按记谱顺序从 tempo_map 积分（不展开反复，见 PerformanceDocument 的说明）。
         val performance = performanceDocument(score, timeline, fingering)
@@ -134,6 +140,8 @@ object ScoreDocumentBuilder {
             noteCount = noteCount,
             candidateCount = fingering.candidates.size,
             elapsedMs = started.elapsedNow().inWholeMicroseconds / 1000.0,
+            solveElapsedMs = solveElapsedMs,
+            algoVersion = fingering.algo_version,
             secondsPerTickHint = secondsPerTickHint(score),
             playback = playback,
             performance = performance,

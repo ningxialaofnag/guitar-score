@@ -178,6 +178,20 @@ class PracticeController(
         session?.ignoreErrors(noteIds)
     }
 
+    /**
+     * T-0602：把最近一条判定为错音/漏音的音记为误报（契约 `ignored_error_note_ids`）。
+     * 只在实时练习中有效；没有错音时返回 false。它让「忽略误报率」有真实的用户动作来源。
+     */
+    fun ignoreLastProblem(): Boolean {
+        val current = session ?: return false
+        val live = current.snapshot()
+        if (live.finished) return false
+        val mark = live.problems.lastOrNull() ?: return false
+        val noteId = timeline.events.getOrNull(mark.linearIndex)?.note_id ?: return false
+        current.ignoreErrors(listOf(noteId))
+        return true
+    }
+
     /** 用户手工纠正某音判定（必须在 finish 前调用；收尾后调用无效果）。 */
     fun correct(noteId: NoteId, judgement: com.guitarscore.contract.Judgement) {
         session?.correct(noteId, judgement)

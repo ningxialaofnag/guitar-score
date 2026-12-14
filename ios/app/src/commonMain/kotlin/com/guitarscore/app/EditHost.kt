@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import com.guitarscore.app.telemetry.AppTelemetry
 import com.guitarscore.contract.FingeringAssignment
 import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.contract.Score
@@ -91,6 +92,14 @@ internal class ScoreEditHost(
     /** 当前 assignment（测试与调试用；界面用 [rows]）。 */
     fun assignmentFor(noteId: String): FingeringAssignment? = editSession?.assignmentFor(noteId)
 
+    /** 当前指法条数（T-0602「手动修改率」分母）。无会话时为 0。 */
+    fun assignmentCount(): Int =
+        editSession?.current?.candidates?.firstOrNull()?.assignments?.size ?: 0
+
+    /** 当前被用户手动改过的音数（T-0602「手动修改率」分子；解锁会清掉标记，计数随之下降）。 */
+    fun userModifiedCount(): Int =
+        editSession?.current?.candidates?.firstOrNull()?.assignments?.count { it.user_modified } ?: 0
+
     /**
      * T-0508：实时练习需要的展开时间轴。界面不直接使用它（只交给 [PracticeController]），
      * 所以这里仍是外壳私有的装配入口，F-04 的「界面拿不到时间轴」不变。
@@ -123,6 +132,7 @@ internal class ScoreEditHost(
             session.apply(FingeringEdit(noteId, stringNumber, fret, finger))
         } catch (t: Exception) {
             // 会话内部不变式异常不应把界面打崩：如实上报为拒绝（不吞 Error）。
+            AppTelemetry.recordCrash("FingeringEditSession.apply", t)
             return FingeringEditResult.Rejected(
                 "INTERNAL_ERROR",
                 t.message ?: t::class.simpleName ?: "编辑失败",
