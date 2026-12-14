@@ -2,13 +2,14 @@ package com.guitarscore.app.audio
 
 import com.guitarscore.contract.OnsetEvent
 import com.guitarscore.contract.PcmChunk
+import com.guitarscore.contract.PitchResult
 import com.guitarscore.contract.StreamCtx
 import com.guitarscore.core.audio.AudioCaptureConfig
 import com.guitarscore.core.audio.AudioPipeline
 import com.guitarscore.core.audio.CapturedPcmBlock
+import com.guitarscore.core.audio.GuitarAudioAnalyzer
 import com.guitarscore.core.audio.LevelReading
-import com.guitarscore.core.audio.OnsetDetector
-import com.guitarscore.core.audio.OnsetDetectorConfig
+import com.guitarscore.core.audio.PitchTracker
 import kotlin.concurrent.Volatile
 import kotlin.time.TimeSource
 
@@ -41,6 +42,18 @@ data class CaptureSnapshot(
     val lastOnsetSeconds: Double? = null,
     val lastOnsetConfidence: Double? = null,
     val lastOnsetStrength: Double? = null,
+    /** T-0503：本次采集完成音高分析的次数。 */
+    val pitches: Long = 0,
+    val pitchDspAvgMillis: Double = 0.0,
+    val pitchDspMaxMillis: Double = 0.0,
+    /** 因为缓冲过期或排队过长而丢掉的取窗数；非 0 说明采集有长空档。 */
+    val droppedPitchWindows: Long = 0,
+    val lastPitchMidi: Int? = null,
+    val lastPitchFrequencyHz: Double? = null,
+    val lastPitchCents: Double? = null,
+    val lastPitchConfidence: Double? = null,
+    val lastPitchTimeSeconds: Double? = null,
+    val lastPitchAlgorithm: String? = null,
 )
 
 /**
@@ -78,7 +91,8 @@ class AudioCaptureSession(
 ) {
     private var pipeline: AudioPipeline? = null
     private var chunkListener: ((PcmChunk) -> Unit)? = null
-    private var onsetDetector: OnsetDetector? = null
+    private var analyzer: GuitarAudioAnalyzer? = null
+    private var pitchTracker: PitchTracker? = null
 
     private var totalDspNanos = 0L
     private var maxDspNanos = 0L
@@ -89,6 +103,8 @@ class AudioCaptureSession(
     private var onsetCount = 0L
     private var onsetDspNanos = 0L
     private var lastOnset: OnsetEvent? = null
+    private var pitchCount = 0L
+    private var lastPitch: PitchResult? = null
 
     @Volatile
     private var snapshot: CaptureSnapshot = CaptureSnapshot(platformName = platform.platformName)
@@ -105,7 +121,8 @@ class AudioCaptureSession(
         if (current.status == CaptureStatus.RUNNING || current.status == CaptureStatus.STARTING) return
 
         pipeline = null
-        onsetDetector = null
+        analyzer = null
+        pitchTracker = null
         totalDspNanos = 0
         maxDspNanos = 0
         blockCount = 0
@@ -115,6 +132,8 @@ class AudioCaptureSession(
         onsetCount = 0
         onsetDspNanos = 0
         lastOnset = null
+        pitchCount = 0
+        lastPitch = null
         snapshot = current.copy(
             status = CaptureStatus.STARTING,
             message = "正在请求麦克风…",
@@ -133,6 +152,16 @@ class AudioCaptureSession(
             lastOnsetSeconds = null,
             lastOnsetConfidence = null,
             lastOnsetStrength = null,
+            pitches = 0,
+            pitchDspAvgMillis = 0.0,
+            pitchDspMaxMillis = 0.0,
+            droppedPitchWindows = 0,
+            lastPitchMidi = null,
+            lastPitchFrequencyHz = null,
+            lastPitchCents = null,
+            lastPitchConfidence = null,
+            lastPitchTimeSeconds = null,
+            lastPitchAlgorithm = null,
         )
 
         val started = platform.start(config, ::onBlock, ::onError)
@@ -148,8 +177,10 @@ class AudioCaptureSession(
         platform.stop()
         pipeline?.reset()
         pipeline = null
-        onsetDetector?.reset()
-        onsetDetector = null
+        analyzer?.reset()
+        analyzer = null
+        pitchTracker?.reset()
+        pitchTracker = null
         val current = snapshot
         if (current.status != CaptureStatus.ERROR) {
             snapshot = current.copy(status = CaptureStatus.IDLE, message = "已停止")
@@ -167,17 +198,28 @@ class AudioCaptureSession(
         chunkCount += output.chunks.size
         samplesReceived += block.samples.size / block.channelCount
         droppedSamples += block.droppedSamples
-        val detector = onsetDetector ?: OnsetDetector(OnsetDetectorConfig(), block.sampleRateHz)
-            .also { onsetDetector = it }
+        val current = analyzer ?: GuitarAudioAnalyzer(block.sampleRateHz).also {
+            analyzer = it
+            pitchTracker = it.createTracker()
+        }
+        val tracker = pitchTracker
         val ctx = StreamCtx("capture", 0.0, block.sampleRateHz, config.frameSizeSamples)
         for (chunk in output.chunks) {
             chunkListener?.invoke(chunk)
+            // 先入音高取窗的缓冲，再处理起音：本块分析的是**之前**已凑满的窗。
+            if (tracker != null) {
+                for (result in tracker.feed(chunk)) {
+                    pitchCount++
+                    lastPitch = result
+                }
+            }
             val onsetMark = TimeSource.Monotonic.markNow()
-            val events = detector.onset(chunk, ctx)
+            val events = current.onset(chunk, ctx)
             onsetDspNanos += onsetMark.elapsedNow().inWholeNanoseconds
             for (event in events) {
                 onsetCount++
                 lastOnset = event
+                tracker?.onOnset(event)
             }
         }
 
@@ -201,6 +243,20 @@ class AudioCaptureSession(
             lastOnsetSeconds = lastOnset?.time_seconds,
             lastOnsetConfidence = lastOnset?.confidence,
             lastOnsetStrength = lastOnset?.strength,
+            pitches = pitchCount,
+            pitchDspAvgMillis = if (tracker == null || tracker.analysisCount == 0L) {
+                0.0
+            } else {
+                tracker.totalAnalysisNanos / 1_000_000.0 / tracker.analysisCount
+            },
+            pitchDspMaxMillis = (tracker?.maxAnalysisNanos ?: 0L) / 1_000_000.0,
+            droppedPitchWindows = tracker?.droppedWindows ?: 0,
+            lastPitchMidi = lastPitch?.midi_pitch,
+            lastPitchFrequencyHz = lastPitch?.frequency_hz,
+            lastPitchCents = lastPitch?.cents_offset,
+            lastPitchConfidence = lastPitch?.confidence,
+            lastPitchTimeSeconds = lastPitch?.time_seconds,
+            lastPitchAlgorithm = lastPitch?.algorithm,
         )
     }
 

@@ -540,10 +540,31 @@ private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
                 snap.lastOnsetStrength?.let { fmt2(it) } ?: "—",
             )
             AudioStat("起音检测耗时（平均）", "${fmt2(snap.onsetDspAvgMillis)} ms / 块")
+            Spacer(Modifier.height(10.dp))
+            BasicText(
+                text = "音高检测（T-0503 · 概率 YIN）",
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            AudioStat("已完成分析", "${snap.pitches} 次" + if (snap.droppedPitchWindows > 0) "（丢弃 ${snap.droppedPitchWindows} 窗）" else "")
+            AudioStat("最近音高", pitchText(snap))
+            AudioStat(
+                "频率 / 音分",
+                snap.lastPitchFrequencyHz?.let { hz ->
+                    "${fmt2(hz)} Hz · ${signedCents(snap.lastPitchCents ?: 0.0)} 音分"
+                } ?: "—",
+            )
+            AudioStat(
+                "置信度 / 起点",
+                snap.lastPitchConfidence?.let { conf ->
+                    "${fmt2(conf)}" + (snap.lastPitchTimeSeconds?.let { t -> " · ${fmt2(t)} s" } ?: "")
+                } ?: "—",
+            )
+            AudioStat("音高检测耗时（平均 / 峰值）", "${fmt2(snap.pitchDspAvgMillis)} / ${fmt2(snap.pitchDspMaxMillis)} ms / 窗")
             Spacer(Modifier.height(12.dp))
             BasicText(
-                text = "这一页验证「麦克风 → Float PCM → 降噪 → 固定帧长 → 起音」。" +
-                    "音高、节拍对齐、错误分级在 T-0503…T-0505；真机声学延迟还没有仪器数据。",
+                text = "这一页验证「麦克风 → Float PCM → 降噪 → 固定帧长 → 起音 → 音高」。" +
+                    "起音后等 30 ms 再取 70 ms 窗做概率 YIN，所以音高比起音晚约 0.1 s 出现。" +
+                    "节拍对齐、错误分级在 T-0504/T-0505；真机声学延迟还没有仪器数据。",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }
@@ -600,6 +621,23 @@ private fun AudioStat(label: String, value: String) {
 private fun fmt1(value: Double): String = "${((value * 10.0).roundToInt() / 10.0)}"
 
 private fun fmt2(value: Double): String = "${((value * 100.0).roundToInt() / 100.0)}"
+
+/** 音分带符号显示：偏低是负的，把「-」显式写出来。 */
+private fun signedCents(cents: Double): String {
+    val rounded = (cents * 10.0).roundToInt() / 10.0
+    return if (rounded > 0.0) "+$rounded" else "$rounded"
+}
+
+/**
+ * 音高文本：`detected` 为假时显示「未检出」，而不是把 null 塞进界面。
+ * 名字直接由 MIDI 号推，避免为了一行文案把 core/model 的 Pitch 带进界面层。
+ */
+private fun pitchText(snap: CaptureSnapshot): String {
+    val midi = snap.lastPitchMidi ?: return "未检出"
+    val names = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+    val name = names[midi % 12] + (midi / 12 - 1)
+    return "$name（MIDI $midi）"
+}
 
 @Composable
 private fun ReaderScreen(

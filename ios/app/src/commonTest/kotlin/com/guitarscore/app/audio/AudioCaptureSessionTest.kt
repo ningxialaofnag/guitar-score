@@ -127,6 +127,53 @@ class AudioCaptureSessionTest {
         assertTrue(snap.onsetDspAvgMillis >= 0.0)
     }
 
+    @Test
+    fun `pitch is analysed after each onset and published in the snapshot`() {
+        val platform = FakePlatform()
+        val session = AudioCaptureSession(platform, AudioCaptureConfig(noiseSuppression = false))
+        session.start()
+
+        // 10 块静音暖机 + 40 块 440 Hz（相位连续，共 0.46 s），让起音后的取窗凑满。
+        repeat(10) { platform.emit(FloatArray(512)) }
+        var sample = 0L
+        repeat(40) {
+            val block = FloatArray(512) { i ->
+                val t = (sample + i).toDouble() / 44_100.0
+                (0.5 * sin(2.0 * PI * 440.0 * t)).toFloat()
+            }
+            sample += 512
+            platform.emit(block)
+        }
+
+        val snap = session.snapshot()
+        assertEquals(CaptureStatus.RUNNING, snap.status)
+        assertTrue(snap.onsets >= 1, "应有起音，实际 ${snap.onsets}")
+        assertTrue(snap.pitches >= 1, "起音后应完成至少一次音高分析，实际 ${snap.pitches}")
+        assertEquals(69, snap.lastPitchMidi, "440 Hz 应判 A4(MIDI 69)")
+        val at = assertNotNull(snap.lastPitchTimeSeconds)
+        // 起音 ≈0.116 s + 30 ms settle ⇒ 窗起点 ≈0.146 s。
+        assertTrue(at in 0.13..0.18, "取窗起点 $at 应落在起音后 30 ms 附近")
+        assertTrue(assertNotNull(snap.lastPitchFrequencyHz) in 430.0..450.0)
+        assertTrue(kotlin.math.abs(assertNotNull(snap.lastPitchCents)) <= 5.0)
+        assertTrue(assertNotNull(snap.lastPitchConfidence) > 0.6)
+        assertEquals("probabilistic_yin/1.0", snap.lastPitchAlgorithm)
+        assertEquals(0L, snap.droppedPitchWindows)
+        assertTrue(snap.pitchDspAvgMillis >= 0.0)
+        assertTrue(snap.pitchDspMaxMillis >= snap.pitchDspAvgMillis)
+    }
+
+    @Test
+    fun `silence never publishes a pitch`() {
+        val platform = FakePlatform()
+        val session = AudioCaptureSession(platform)
+        session.start()
+        repeat(30) { platform.emit(FloatArray(512)) }
+        val snap = session.snapshot()
+        assertEquals(0L, snap.onsets)
+        assertEquals(0L, snap.pitches)
+        assertNull(snap.lastPitchMidi)
+    }
+
     private class FakePlatform(
         private val startResult: Boolean = true,
     ) : PlatformAudioCapture {
