@@ -1,6 +1,7 @@
 package com.guitarscore.core.audio
 
 import com.guitarscore.contract.CONTRACT_VERSION
+import com.guitarscore.contract.ManualCorrection
 import com.guitarscore.contract.CalibOptions
 import com.guitarscore.contract.Calibrator
 import com.guitarscore.contract.ConfidenceTier
@@ -19,6 +20,7 @@ import com.guitarscore.contract.OnsetEvent
 import com.guitarscore.contract.PitchResult
 import com.guitarscore.contract.PracticeReport
 import com.guitarscore.contract.PracticeSummary
+import com.guitarscore.contract.Strictness
 import com.guitarscore.contract.throwIfCancelled
 import kotlin.math.abs
 import kotlin.math.exp
@@ -83,6 +85,7 @@ class CalibratorImpl(
     private var began = false
     private var finished = false
     private var cachedReport: PracticeReport? = null
+    private var cachedDigest: PracticeDigest? = null
 
     // ── 时间轴预计算（begin 时一次，之后只读） ─────────────────────────────
     private var measureOf: IntArray = IntArray(0)
@@ -111,6 +114,25 @@ class CalibratorImpl(
     private val judgements = ArrayList<NoteJudgement>()
     private val extras = ArrayList<ExtraNote>()
     private val ignoredNoteIds = LinkedHashSet<NoteId>()
+
+    /** 用户手工纠正的判定：note_id → (新判定, 纠正时刻)。finish 时落到 `manual_corrections`。 */
+    private val corrections = LinkedHashMap<NoteId, Correction>()
+    private class Correction(val judgement: Judgement, val atUtc: String)
+    private val manualCorrections = ArrayList<ManualCorrection>()
+    private var appliedCorrections = 0
+
+    /** 本次会话的判定门限（契约容差 × 档位）。begin 时算一次。 */
+    private var profile: ToleranceProfile = ToleranceProfile(
+        strictness = Strictness.STANDARD,
+        rhythmMs = 120.0,
+        pitchCents = 50.0,
+        durationRatio = 0.30,
+    )
+
+    // ── 对齐质量采样（报告要能说明判定本身有多可信） ────────────────────────
+    private var alignConfidenceSum = 0.0
+    private var alignConfidenceCount = 0
+    private var alignConfidenceMin = 1.0
 
     private var consecutiveFastExtras = 0
     private var degradationMode = DegradationMode.NONE
@@ -152,8 +174,10 @@ class CalibratorImpl(
         began = true
         finished = false
         cachedReport = null
+        cachedDigest = null
 
         precompute(timeline)
+        profile = opts.toleranceProfile()
 
         nextGroup = 0
         anchorTimeSeconds = 0.0
@@ -165,6 +189,12 @@ class CalibratorImpl(
         judgements.clear()
         extras.clear()
         ignoredNoteIds.clear()
+        corrections.clear()
+        manualCorrections.clear()
+        appliedCorrections = 0
+        alignConfidenceSum = 0.0
+        alignConfidenceCount = 0
+        alignConfidenceMin = 1.0
         consecutiveFastExtras = 0
         degradationMode = DegradationMode.NONE
         degradationReason = null
@@ -236,8 +266,12 @@ class CalibratorImpl(
         cachedReport?.let { return it }
 
         endedMillis = config.clock.nowEpochMillis()
-        val perNote = applyDurationDeviations(judgements)
+        // 分级顺序是有讲究的：先补时值（要用相邻音），再判「整声部缺失」（要看一小节的全貌），
+        // 最后叠人工纠正（人的判断优先级最高，且要覆盖前两步的结论）。
+        val graded = classifyMissingVoices(applyDurationDeviations(judgements))
+        val perNote = applyCorrections(graded)
         val summary = summarise(perNote)
+        val digest = buildDigest(perNote, summary)
 
         val report = PracticeReport(
             version = CONTRACT_VERSION,
@@ -252,14 +286,23 @@ class CalibratorImpl(
             per_note = perNote,
             extra_notes = extras.toList(),
             ignored_error_note_ids = ignoredNoteIds.toList(),
-            manual_corrections = emptyList(),
+            manual_corrections = manualCorrections.toList(),
             thresholds = opts.thresholds,
             degradation = Degradation(mode = degradationMode, reason = degradationReason),
         )
         cachedReport = report
+        cachedDigest = digest
         finished = true
         return report
     }
+
+    /**
+     * 报告的可读层（逐小节汇总 + 建议）。
+     *
+     * 只在 [finish] 之后有值：逐小节正确率、时值偏差、人工纠正都要等收尾才算得出来，
+     * 提前给一个「半成品摘要」反而会被界面当成最终数字显示。
+     */
+    fun digest(): PracticeDigest? = cachedDigest
 
     // ── 供外壳使用的扩展（不在契约里，但报告/界面要用） ────────────────────
 
@@ -273,6 +316,23 @@ class CalibratorImpl(
             throw ContractPreconditionException("calibrator.ignoreErrors", "session already finished")
         }
         ignoredNoteIds.addAll(noteIds)
+    }
+
+    /**
+     * 用户手工纠正某一音的判定（契约 `manual_corrections`）。
+     *
+     * 语义：人的判断优先于算法。被纠正的音在报告里按新判定计入正确率、`tier` 记
+     * CONFIRMED（人手确认过就是确定的），旧值保留在 `manual_corrections` 里可追溯。
+     * 纠正成 UNDETERMINED 时该音退出正确率分母（与低置信度同口径）。
+     *
+     * 必须在 [finish] 之前调用；重复纠正同一音以最后一次为准。
+     */
+    fun correct(noteId: NoteId, judgement: Judgement) {
+        requireSession("calibrator.correct")
+        if (finished) {
+            throw ContractPreconditionException("calibrator.correct", "session already finished")
+        }
+        corrections[noteId] = Correction(judgement, isoUtcOf(config.clock.nowEpochMillis()))
     }
 
     /** 当前游标所在攻击组的首线性序号；未开始或空谱为 null。 */
@@ -338,7 +398,9 @@ class CalibratorImpl(
     ) {
         val group = groups[groupIndex]
         val opts = options ?: return
-        val toleranceMs = opts.tolerance.rhythm_ms
+        // 判定门限 = 契约容差 × 档位；对齐代价仍走契约基准容差（见 ToleranceProfile 说明）。
+        val toleranceMs = profile.rhythmMs
+        val pitchTolerance = profile.pitchCents
         val predicted = predictedSeconds(group)
         val localScale = secondsPerTick
         val dtMs = if (predicted == null) null else (onset.time_seconds - predicted) * 1000.0
@@ -382,6 +444,17 @@ class CalibratorImpl(
                     judgement = Judgement.WRONG
                     errorType = ErrorType.WRONG_PITCH
                     suggestion = "音高差 ${observedMidi - expectedPitch} 个半音：检查按弦位置或空弦/品位"
+                }
+                // 同一个半音内但明显跑音（音分超档位门限）。吉他没有品丝的滑音是刻意的，
+                // 所以只在「音高被检出且偏差明显」时判错，而不是把所有非零偏移都算错。
+                observedCents != null && abs(observedCents) > pitchTolerance -> {
+                    judgement = Judgement.WRONG
+                    errorType = ErrorType.WRONG_PITCH
+                    suggestion = if (observedCents > 0) {
+                        "偏高 ${observedCents.toInt()} 音分：左手指别按得太靠琴桥"
+                    } else {
+                        "偏低 ${(-observedCents).toInt()} 音分：按弦没按实或指位太靠琴枕"
+                    }
                 }
                 dtMs != null && abs(dtMs) > toleranceMs -> {
                     judgement = Judgement.WRONG
@@ -457,6 +530,9 @@ class CalibratorImpl(
 
         val quality = if (dtMs == null) 0.9 else exp(-0.5 * square(dtMs / (2.0 * toleranceMs)))
         alignConfidence = (alignConfidence * 0.8 + quality * 0.2).coerceIn(0.05, 1.0)
+        alignConfidenceSum += alignConfidence
+        alignConfidenceCount++
+        if (alignConfidence < alignConfidenceMin) alignConfidenceMin = alignConfidence
     }
 
     private fun markMissed(groupIndex: Int, out: MutableList<NoteJudgement>, confidence: Double) {
@@ -622,7 +698,7 @@ class CalibratorImpl(
                 var judgement = current.judgement
                 var errorType = current.error_type
                 var suggestion = current.suggested_fix
-                if (judgement == Judgement.CORRECT && abs(ratio) > opts.tolerance.duration_ratio) {
+                if (judgement == Judgement.CORRECT && abs(ratio) > profile.durationRatio) {
                     judgement = Judgement.WRONG
                     errorType = if (ratio < 0) ErrorType.DURATION_SHORT else ErrorType.DURATION_LONG
                     suggestion = if (ratio < 0) {
@@ -642,6 +718,139 @@ class CalibratorImpl(
         return result
     }
 
+    /**
+     * 把「整个声部都没弹」从普通漏音里分出来（[ErrorType.VOICE_MISSING]）。
+     *
+     * 判据要求三件事同时成立，任一条不满足就保持 `MISSED_NOTE`：
+     * 1. 该 (小节, 声部) 的音数 ≥ [MIN_VOICE_RUN]；
+     * 2. 这一组**全部**漏；
+     * 3. 同一小节里**另一个声部确实出声了**（有 CORRECT 或 WRONG）。
+     *
+     * 为什么需要第 3 条：只弹旋律不弹伴奏，与「这一段整体没弹」在逐音层面完全一样，
+     * 区别在于「同一小节里别的声部有没有被弹出来」。没有这条判据，一次整体停顿
+     * 会被误标成「声部缺失」，练习建议就会指错方向。
+     */
+    private fun classifyMissingVoices(source: List<NoteJudgement>): List<NoteJudgement> {
+        if (source.size < MIN_VOICE_RUN) return source
+        val buckets = LinkedHashMap<Pair<Int, Int>, MutableList<Int>>()
+        source.forEachIndexed { index, judged ->
+            buckets.getOrPut(judged.measure_index to judged.voice_index) { ArrayList() }.add(index)
+        }
+        if (buckets.size < 2) return source
+
+        val played = HashSet<Pair<Int, Int>>()
+        for ((key, indices) in buckets) {
+            if (indices.any {
+                    val judgement = source[it].judgement
+                    judgement == Judgement.CORRECT || judgement == Judgement.WRONG
+                }
+            ) {
+                played.add(key)
+            }
+        }
+
+        var changed = 0
+        val result = source.toMutableList()
+        for ((key, indices) in buckets) {
+            if (indices.size < MIN_VOICE_RUN) continue
+            if (indices.any { source[it].judgement != Judgement.MISSED }) continue
+            val otherVoicePlayed = played.any { it.first == key.first && it.second != key.second }
+            if (!otherVoicePlayed) continue
+            for (index in indices) {
+                result[index] = result[index].copy(
+                    error_type = ErrorType.VOICE_MISSING,
+                    suggested_fix = "第 ${key.first + 1} 小节的第 ${key.second + 1} 声部整段没有弹：" +
+                        "先拆开两个声部各弹一遍再合",
+                )
+                changed++
+            }
+        }
+        return if (changed == 0) source else result
+    }
+
+    /** 叠加人工纠正，并按线性序生成 `manual_corrections`。 */
+    private fun applyCorrections(source: List<NoteJudgement>): List<NoteJudgement> {
+        if (corrections.isEmpty()) return source
+        val result = ArrayList<NoteJudgement>(source.size)
+        for (judged in source) {
+            val correction = corrections[judged.note_id]
+            if (correction == null) {
+                result.add(judged)
+                continue
+            }
+            val newJudgement = correction.judgement
+            manualCorrections.add(
+                ManualCorrection(
+                    note_id = judged.note_id,
+                    old_value = judged.judgement.wire,
+                    new_value = newJudgement.wire,
+                    corrected_at_utc = correction.atUtc,
+                ),
+            )
+            appliedCorrections++
+            val errorType = when (newJudgement) {
+                Judgement.CORRECT -> null
+                Judgement.MISSED -> ErrorType.MISSED_NOTE
+                Judgement.UNDETERMINED -> ErrorType.UNDETERMINED
+                Judgement.EXTRA -> ErrorType.EXTRA_NOTE
+                Judgement.WRONG -> judged.error_type?.takeIf {
+                    it != ErrorType.MISSED_NOTE && it != ErrorType.VOICE_MISSING
+                } ?: ErrorType.WRONG_PITCH
+            }
+            result.add(
+                judged.copy(
+                    judgement = newJudgement,
+                    tier = if (newJudgement == Judgement.UNDETERMINED) {
+                        ConfidenceTier.UNDETERMINED
+                    } else {
+                        ConfidenceTier.CONFIRMED
+                    },
+                    confidence = if (newJudgement == Judgement.UNDETERMINED) 0.0 else 1.0,
+                    error_type = errorType,
+                    suggested_fix = if (newJudgement == Judgement.CORRECT) {
+                        "已人工纠正为正确"
+                    } else {
+                        "已人工纠正为 ${newJudgement.wire}"
+                    },
+                ),
+            )
+        }
+        return result
+    }
+
+    private fun buildDigest(perNote: List<NoteJudgement>, summary: PracticeSummary): PracticeDigest {
+        val measures = measureDigests(perNote)
+        val weakest = weakestMeasures(measures)
+        val mean = if (alignConfidenceCount == 0) {
+            alignConfidence
+        } else {
+            alignConfidenceSum / alignConfidenceCount
+        }
+        val alignment = AlignmentQuality(
+            final_confidence = alignConfidence,
+            mean_confidence = mean,
+            min_confidence = if (alignConfidenceCount == 0) alignConfidence else alignConfidenceMin,
+            seconds_per_tick = if (scaleKnown) secondsPerTick else null,
+            degraded = degradationMode != DegradationMode.NONE,
+        )
+        return PracticeDigest(
+            summary = summary,
+            measures = measures,
+            weakest_measures = weakest,
+            alignment = alignment,
+            tips = practiceTips(
+                summary = summary,
+                weakest = weakest,
+                perNote = perNote,
+                alignment = alignment,
+                degradationReason = degradationReason,
+                ignoredErrors = ignoredNoteIds.size,
+            ),
+            ignored_errors = ignoredNoteIds.size,
+            corrected_notes = appliedCorrections,
+        )
+    }
+
     private fun summarise(perNote: List<NoteJudgement>): PracticeSummary {
         var correct = 0
         var wrong = 0
@@ -656,6 +865,8 @@ class CalibratorImpl(
                 Judgement.UNDETERMINED, Judgement.EXTRA -> Unit
             }
             if (judged.tier == ConfidenceTier.UNDETERMINED) undetermined++
+            // 注意：UNDETERMINED 也计入 error_counts（它是契约 ErrorType 的一员）。
+            // 「证据不足」不参与正确率，但它仍然是这一类判定，报告要能看出有多少。
             judged.error_type?.let { errorCounts[it.wire] = (errorCounts[it.wire] ?: 0) + 1 }
         }
         val counted = perNote.filter {
@@ -801,5 +1012,8 @@ class CalibratorImpl(
         const val TEMPO_GATE_HIGH = 2.0
 
         const val DEFAULT_ALIGN_CONFIDENCE = 0.90
+
+        /** 判定「整声部缺失」最少要连续多少音都没弹。 */
+        const val MIN_VOICE_RUN = 2
     }
 }

@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 29 张，W5 听音链路推进（PCM 采集/降噪/分块 + 起音检测 + 音高检测 + 节拍网格与增量对齐已落地）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 30 张，W5 听音链路推进（PCM 采集/降噪/分块 + 起音检测 + 音高检测 + 增量对齐 + 错误分级与逐音报告已落地）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
 
 waves:
   W0: doing
@@ -116,6 +116,11 @@ cards:
     commit: a98ba9a
     note: PCM 采集接入层落地（A5 core/audio + A4 iOS 装配）。公共管线：交错 Float→单声道下混、DC 阻断+55 Hz 高通、零延迟自适应扩展器（20 分位噪声底、阈值 3×、attack 1 ms/release 80 ms、增益 0.05…1）、512 帧分块与样本数时间戳；18 个 core/audio 测试全绿，白噪声实测衰减 18.6 dB，512 帧 DSP 0.010 ms/块（预算 20 ms）。iOS 用 AVAudioEngine + 512 帧 tap（playAndRecord/measurement、44.1 kHz、5 ms IO 缓冲、异步权限），新增「听音自检」页（--audio-check/--audio-check-start）与 NSMicrophoneUsageDescription；app 67 测试全绿（新增 8）。模拟器无头 CoreSimulator 的 AVAudioEngine 会 abort，已显式拒绝并显示错误（截图 docs/handoff/assets/audio-check-error.png）。缺口：真机采集与声学延迟未测（N-14/T-0007）、安卓/鸿蒙平台实现未接、降噪只压间歇噪声；ADR-005 仍为提议。
 
+  T-0505:
+    state: done
+    at: "2026-12-14"
+    commit: PENDING
+    note: 错误分级 + 逐音报告落地（A5 core/audio）。三档严格度 = 契约容差 × 系数（STRICT 0.6× / STANDARD 1.0× / LENIENT 1.6×），由 CalibOptions.toleranceProfile() 换算：档位只收紧判定门限，不动 F-10 的 0.6 置信度下限（否则「证据不足」会被改判成「错」），也不改对齐代价（否则换档位光标轨迹会漂）。错误类型这次真正产出的三类：同半音内 |音分| 超门限 → wrong_pitch（带偏高/偏低建议，STANDARD 50 音分，之前一直没消费 cents_offset）；整声部没弹 → voice_missing（判据三条：该声部音数≥2、全漏、同小节另一声部确实出声，缺第三条会把整体停顿误标成声部缺失）；置信度 <suspect → undetermined 且不计分母，建议里指向设备/噪声而不是「多练」。报告新增 PracticeDigest（逐小节correct/(total−undetermined) 与总表同口径、最弱小节取 3、对齐质量均值/最低/末尾、规则式建议最多 4 条、顺序=重要度）与 renderPracticeReport() 纯文本渲染；契约的 manual_corrections 这次填上了：correct(noteId, judgement) 人手改判优先于算法、tier 记 CONFIRMED、旧值留痕、改成 UNDETERMINED 时退出分母（与 ignoreErrors 的分工：忽略是「别算我头上」，纠正是「到底错没错」）。刻意不改的口径：error_counts 仍含 undetermined（契约 ErrorType 的一员，且「error_counts 之和 == 有 error_type 的音数」已被旧用例钉住）。实测：core/audio 72→84 测试（新增 12），全量 jvm 726/0 失败，G0（ROLE=A5）通过含视觉回归 10/10 与 KMP 双目标。缺口：chord_missing_note/sustain_short/slide_ornament_anomaly 仍不产出（要多基频与包络，T-0508 与真实录音一起做，不伪造）；PracticeDigest 未接界面（练习结束页属 T-0508）；阈值只在合成信号标定；逐小节不区分反复。见 docs/handoff/practice-report.md。
   T-0504:
     state: done
     at: "2026-12-14"
