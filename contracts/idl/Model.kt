@@ -619,7 +619,15 @@ data class SystemLayout(
 
 data class Glyph(
     val glyph_id: String,
-    /** notehead / stem / beam / tie / slur / accidental / string_line / fret_number / left_finger / right_finger / barline / clef / other */
+    /**
+     * 字形种类。`kind` 是开放字符串（schema 只要求非空），新增种类不需要改契约：
+     * notehead / stem / beam / tie / slur / accidental / ledger_line / staff_line /
+     * string_line / fret_number / left_finger / right_finger / barline / clef / rest / other。
+     *
+     * `ledger_line`（谱表外的加线）与 `notehead` 同属最高优先级、不可移动，
+     * 且是其他标记避让时的障碍（T-0301）。
+     */
+
     val kind: String,
     val x: Double,
     val y: Double,
