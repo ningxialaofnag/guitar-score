@@ -191,6 +191,10 @@ class HomrStaff(val grid: List<HomrStaffPoint>) {
     val averageUnitSize: Double = homrMedian(grid.map { it.averageUnitSize })
     val yTolerance: Double = 4 * averageUnitSize
 
+    /** Symbols placed on this staff (barlines + detected noteheads). */
+    val symbols: MutableList<HomrStaffSymbol> = ArrayList()
+    var isGrandStaff: Boolean = false
+
     fun getAt(x: Double): HomrStaffPoint? {
         var closest = grid[0]
         var best = abs(grid[0].x - x)
@@ -208,6 +212,64 @@ class HomrStaff(val grid: List<HomrStaffPoint>) {
         val point = getAt(item.cx) ?: return false
         if (item.cy > point.y.last() + yTolerance || item.cy < point.y.first() - yTolerance) return false
         return true
+    }
+
+    fun isOnStaffZone(item: HomrEllipseBox): Boolean {
+        val point = getAt(item.cx) ?: return false
+        if (item.cy > point.y.last() + yTolerance || item.cy < point.y.first() - yTolerance) return false
+        return true
+    }
+
+    fun addSymbol(symbol: HomrStaffSymbol) { symbols.add(symbol) }
+
+    fun getNotes(): List<HomrNote> = symbols.filterIsInstance<HomrNote>()
+
+    /** homr Staff.merge: keeps x positions present in both grids, merges the line y values. */
+    fun merge(other: HomrStaff): HomrStaff {
+        val gridA = HashMap<Int, HomrStaffPoint>()
+        for (p in grid) gridA[kotlin.math.round(p.x).toInt()] = p
+        val gridB = HashMap<Int, HomrStaffPoint>()
+        for (p in other.grid) gridB[kotlin.math.round(p.x).toInt()] = p
+        val xs = gridA.keys.intersect(gridB.keys).sorted()
+        val mergedGrid = xs.map { gridA[it]!!.merge(gridB[it]!!) }
+        require(mergedGrid.isNotEmpty()) { "Staff.merge: grids have no x position in common" }
+        val result = HomrStaff(mergedGrid)
+        result.symbols.addAll(symbols)
+        result.symbols.addAll(other.symbols)
+        result.isGrandStaff = true
+        return result
+    }
+
+    /** homr Staff.split: inverse of merge. */
+    fun split(): Pair<HomrStaff, HomrStaff>? {
+        val gridWithTen = grid.filter { it.y.size == 10 }
+        if (gridWithTen.isEmpty()) return null
+        val upper = HomrStaff(gridWithTen.map { HomrStaffPoint(it.x, it.y.take(5), it.angle) })
+        val lower = HomrStaff(gridWithTen.map { HomrStaffPoint(it.x, it.y.drop(5), it.angle) })
+        val boundary = homrMedian(gridWithTen.map { (it.y[4] + it.y[5]) / 2 })
+        for (symbol in symbols) {
+            if (symbol.center.y < boundary) upper.addSymbol(symbol) else lower.addSymbol(symbol)
+        }
+        return upper to lower
+    }
+
+    fun extendToXRange(minX: Int, maxX: Int): HomrStaff {
+        val g = grid.toMutableList()
+        if (minX >= 0 && minX < g[0].x) g.add(0, HomrStaffPoint(minX.toDouble(), g[0].y, g[0].angle))
+        if (maxX >= 0 && maxX > g[g.size - 1].x) g.add(HomrStaffPoint(maxX.toDouble(), g[g.size - 1].y, g[g.size - 1].angle))
+        return HomrStaff(g)
+    }
+
+    fun transformCoordinates(transform: (Double, Double) -> Pair<Double, Double>): HomrStaff {
+        val newGrid = grid.map { p ->
+            val xy = p.y.map { transform(p.x, it) }
+            val avgX = xy.sumOf { it.first } / xy.size
+            HomrStaffPoint(avgX, xy.map { it.second }, p.angle)
+        }
+        val copy = HomrStaff(newGrid)
+        copy.symbols.addAll(symbols.map { it.transformed(transform) })
+        copy.isGrandStaff = isGrandStaff
+        return copy
     }
 }
 

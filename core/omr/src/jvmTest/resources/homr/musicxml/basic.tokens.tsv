@@ -1,0 +1,16 @@
+ARGS	0		
+TITLE	Basic
+INHERITED	none
+STAFF	0
+SYM	timeSignature3/4	.	.	.	.	.		
+SYM	clef_G2	.	.	.	.	upper		
+SYM	keySignature_1	.	.	.	.	.		
+SYM	note_4	C4	_	_	_	upper		
+SYM	note_8	D4	_	_	beamStart	upper		
+SYM	note_8	E4	_	_	beamStop	upper		
+SYM	note_4.	F4	N	staccato	_	upper		
+SYM	barline	.	.	.	.	.		
+SYM	note_4	G4	_	_	slurStart	upper		
+SYM	note_4	G4	_	_	slurStop	upper		
+SYM	note_4	C5	_	fermata_accent	_	upper		
+SYM	barline	.	.	.	.	.		

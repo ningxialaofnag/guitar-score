@@ -1,0 +1,36 @@
+ARGS	0		
+TITLE	Directions
+INHERITED	none
+STAFF	0
+SYM	timeSignature4/4	.	.	.	.	.		
+SYM	clef_G2	.	.	.	.	upper		
+SYM	keySignature_0	.	.	.	.	.		
+SYM	note_4	C4	_	_	_	upper		
+SYM	dynamic_mf	.	.	.	.	upper		
+SYM	note_4	D4	_	_	_	upper		
+SYM	dynamic_empty	.	.	dynamic_piu	.	upper		
+SYM	note_4	E4	_	_	_	upper		
+SYM	note_4	F4	_	_	_	upper		
+SYM	repeatEnd	.	.	.	.	.		
+SYM	voltaStart	.	.	.	.	.		
+SYM	octaveShift_8va	.	.	.	.	upper		
+SYM	note_4	G4	_	_	_	upper		
+SYM	note_4	A4	_	_	_	upper		
+SYM	octaveShiftStop	.	.	.	.	upper		
+SYM	note_4	B4	_	_	_	upper		
+SYM	note_4	C5	_	_	_	upper		
+SYM	barline	.	.	.	.	.		
+SYM	voltaStop	.	.	.	.	.		
+SYM	newline	.	.	.	.	.		
+SYM	note_4	D5	_	_	_	upper		
+SYM	note_4	E5	_	_	_	upper		
+SYM	note_4	F5	_	_	_	upper		
+SYM	note_4	G5	_	_	_	upper		
+SYM	doublebarline	.	.	.	.	.		
+SYM	repeatStart	.	.	.	.	.		
+SYM	note_4	A5	_	_	slurStart	upper		
+SYM	note_4	B5	_	_	slurStop	upper		
+SYM	note_4	C6	_	_	_	upper		
+SYM	note_4	D6	_	_	_	upper		
+SYM	bolddoublebarline	.	.	.	.	.		
+SYM	newline	.	.	.	.	.		

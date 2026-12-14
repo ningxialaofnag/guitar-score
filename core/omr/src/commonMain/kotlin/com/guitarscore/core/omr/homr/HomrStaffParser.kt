@@ -1,0 +1,205 @@
+/*
+ * Kotlin port of homr 1.0.0 staff_parsing.py (parse_staff_image, _assign_parts,
+ * _measure_rests_like, parse_staffs) on top of the prepared staff image, the
+ * transformer decoder and number recognition.
+ *
+ * Derived from homr 1.0.0 (AGPL-3.0-or-later, app permission).
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * Additional permission: homr app permission (core/omr/LICENSE-HOMR.md)
+ */
+package com.guitarscore.core.omr.homr
+
+import com.guitarscore.core.omr.GrayImage
+
+typealias HomrPointToInput = (Double, Double) -> Pair<Double, Double>
+
+object HomrStaffParser {
+    private fun layoutOf(row: HomrMultiStaff): List<Boolean> = row.staffs.map { it.isGrandStaff }
+
+    private fun slotsInLayout(row: List<Boolean>, layout: List<Boolean>): List<Int>? {
+        val matches = ArrayList<List<Int>>()
+        fun choose(start: Int, chosen: MutableList<Int>) {
+            if (chosen.size == row.size) {
+                matches.add(chosen.toList())
+                return
+            }
+            val need = row.size - chosen.size
+            for (i in start..layout.size - need) {
+                if (layout[i] == row[chosen.size]) {
+                    chosen.add(i)
+                    choose(i + 1, chosen)
+                    chosen.removeAt(chosen.size - 1)
+                }
+            }
+        }
+        choose(0, ArrayList())
+        return if (matches.size == 1) matches[0] else null
+    }
+
+    private fun assignParts(staffs: List<HomrMultiStaff>): List<List<Int>>? {
+        val layouts = staffs.map { layoutOf(it) }.toSet()
+        val largest = layouts.maxByOrNull { it.size }!!
+        if (layouts.any { it.size == largest.size && it != largest }) return null
+        val result = ArrayList<List<Int>>()
+        for (row in staffs) {
+            val slots = slotsInLayout(layoutOf(row), largest) ?: return null
+            result.add(slots)
+        }
+        return result
+    }
+
+    private fun leadingSigns(symbols: List<HomrEncodedSymbol>, prefixes: List<String>): List<HomrEncodedSymbol> {
+        val result = ArrayList<HomrEncodedSymbol>()
+        for (symbol in symbols) {
+            if (symbol.rhythm.startsWith("note") || symbol.rhythm.startsWith("rest") ||
+                symbol.rhythm.startsWith("measureRest") || "barline" in symbol.rhythm
+            ) break
+            val matches = prefixes.any { symbol.rhythm.startsWith(it) }
+            if (matches) {
+                if (result.isNotEmpty() && prefixes.any { result.last().rhythm.startsWith(it) }) {
+                    if (result.last().rhythm.startsWith("clef") || symbol.rhythm.startsWith("clef")) {
+                        result.add(HomrEncodedSymbol("chord"))
+                    }
+                }
+                result.add(symbol)
+            }
+        }
+        return result
+    }
+
+    private fun measureRestsLike(
+        symbols: List<HomrEncodedSymbol>,
+        isGrandStaff: Boolean,
+        clefs: List<HomrEncodedSymbol>?,
+    ): List<HomrEncodedSymbol> {
+        val positions = if (isGrandStaff) listOf("upper", "lower") else listOf("upper")
+        val result = ArrayList<HomrEncodedSymbol>()
+        if (clefs != null) result.addAll(clefs)
+        result.addAll(leadingSigns(symbols, listOf("keySignature", "timeSignature")).filter { it.rhythm != "chord" })
+        var inMeasure = false
+        for (symbol in symbols) {
+            if ((symbol.rhythm.startsWith("note") || symbol.rhythm.startsWith("rest")) && !inMeasure) {
+                for ((i, position) in positions.withIndex()) {
+                    if (i > 0) result.add(HomrEncodedSymbol("chord"))
+                    result.add(HomrEncodedSymbol("measureRest", position = position))
+                }
+                inMeasure = true
+            } else if ("barline" in symbol.rhythm || "repeat" in symbol.rhythm) {
+                result.add(HomrEncodedSymbol(symbol.rhythm))
+                inMeasure = false
+            }
+        }
+        return result
+    }
+
+    private fun symbolCenter(symbol: HomrEncodedSymbol): HomrPoint? {
+        val c = symbol.coordinates ?: return null
+        if (symbol.rhythm.startsWith("chord")) return null
+        if (c.first.isNaN() || c.second.isNaN()) return null
+        return HomrPoint(c.first.toDouble(), c.second.toDouble())
+    }
+
+    /**
+     * parse_staff_image: prepare the staff image, run the transformer, read number
+     * symbols and map every symbol center back to the page (and optionally input image).
+     */
+    fun parseStaffImage(
+        index: Int,
+        staff: HomrStaff,
+        image: GrayImage,
+        regions: HomrStaffRegions,
+        transformer: HomrStaffToScore,
+        numberSession: HomrOnnxSession?,
+        pageToInput: HomrPointToInput = { x, y -> x to y },
+        onPrepared: ((Int, HomrPreparedStaff) -> Unit)? = null,
+        onStage: ((Int, String, GrayImage) -> Unit)? = null,
+    ): List<HomrEncodedSymbol> {
+        val prepared = HomrStaffParsing.prepareStaffImage(staff, image, regions) { name, img ->
+            onStage?.invoke(index, name, img)
+        }
+        onPrepared?.invoke(index, prepared)
+        var result = transformer.predict(prepared.image)
+        if (!prepared.staff.isGrandStaff) {
+            result = result.filter { HomrVocabulary.isUpperOrHasNoPosition(it.position) }
+        }
+        result = HomrNumberRecognition.readNumbers(
+            numberSession, prepared.image.pixels, prepared.image.width, prepared.image.height,
+            result, prepared.staff,
+        )
+        return result.map { symbol ->
+            val center = symbolCenter(symbol)
+            if (center == null) symbol
+            else {
+                val pagePoint = prepared.mapping.toPage(center.x, center.y)
+                val inputPoint = pageToInput(pagePoint.x, pagePoint.y)
+                symbol.copy(imageCoordinates = inputPoint.first.toFloat() to inputPoint.second.toFloat())
+            }
+        }
+    }
+
+    /**
+     * parse_staffs: parse every voice of every system, clean up the token stream and
+     * return one token list per voice/part (same order as homr).
+     */
+    fun parseStaffs(
+        multiStaffsIn: List<HomrMultiStaff>,
+        image: GrayImage,
+        transformer: HomrStaffToScore,
+        numberSession: HomrOnnxSession?,
+        selectedStaff: Int = -1,
+        pageToInput: HomrPointToInput = { x, y -> x to y },
+        onPrepared: ((Int, HomrPreparedStaff) -> Unit)? = null,
+        onStage: ((Int, String, GrayImage) -> Unit)? = null,
+    ): List<List<HomrEncodedSymbol>> {
+        var multiStaffs = multiStaffsIn
+        var parts = multiStaffs.map { row -> row.staffs.indices.toList() }
+        if (multiStaffs.map { it.staffs.size }.toSet().size > 1) {
+            val assigned = assignParts(multiStaffs)
+            if (assigned == null) {
+                multiStaffs = multiStaffs.flatMap { it.breakApart() }
+                parts = multiStaffs.map { listOf(0) }
+            } else {
+                parts = assigned
+            }
+        }
+        val numberOfVoices = multiStaffs.maxOf { it.staffs.size }
+        val layout = multiStaffs.first { it.staffs.size == numberOfVoices }.let { layoutOf(it) }
+        var i = 0
+        val results = HashMap<Pair<Int, Int>, List<HomrEncodedSymbol>>()
+        val regions = HomrStaffRegions(multiStaffs)
+        for (voice in 0 until numberOfVoices) {
+            for ((staffIndex, row) in multiStaffs.withIndex()) {
+                if (voice !in parts[staffIndex]) continue
+                if (selectedStaff >= 0 && staffIndex != selectedStaff) {
+                    i++
+                    continue
+                }
+                val staff = row.staffs[parts[staffIndex].indexOf(voice)]
+                val resultStaff = parseStaffImage(i, staff, image, regions, transformer, numberSession, pageToInput, onPrepared, onStage)
+                i++
+                if (resultStaff.isEmpty()) continue
+                results[staffIndex to voice] = resultStaff
+            }
+        }
+        val voices = ArrayList<List<HomrEncodedSymbol>>()
+        for (voice in 0 until numberOfVoices) {
+            val resultForVoice = ArrayList<HomrEncodedSymbol>()
+            for ((staffIndex, slots) in parts.withIndex()) {
+                var symbols: List<HomrEncodedSymbol>? = results[staffIndex to voice]
+                val shown = slots.mapNotNull { results[staffIndex to it] }
+                if (voice !in slots && shown.isNotEmpty()) {
+                    val sortedKeys = results.keys.sortedWith(compareBy({ it.first }, { it.second }))
+                    val clefKey = sortedKeys.firstOrNull { it.second == voice }
+                    val clefs = clefKey?.let { leadingSigns(results[it]!!, listOf("clef")) }
+                    symbols = measureRestsLike(shown[0], layout[voice], clefs)
+                }
+                if (symbols == null) continue
+                resultForVoice.addAll(symbols)
+                resultForVoice.add(HomrEncodedSymbol("newline"))
+            }
+            voices.add(HomrSymbolCleanup.cleanUpVoice(resultForVoice))
+        }
+        return voices
+    }
+}

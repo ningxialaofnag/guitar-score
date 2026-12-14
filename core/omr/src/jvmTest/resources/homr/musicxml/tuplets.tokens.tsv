@@ -1,0 +1,20 @@
+ARGS	0		
+TITLE	Tuplets
+INHERITED	none
+STAFF	0
+SYM	timeSignature4/4	.	.	.	.	.		
+SYM	clef_G2	.	.	.	.	upper		
+SYM	keySignature_0	.	.	.	.	.		
+SYM	note_12	C4	_	_	beamStart	upper		
+SYM	note_12	D4	_	_	beamContinue	upper		
+SYM	note_12	E4	_	_	beamStop	upper		
+SYM	note_4	F4	_	_	_	upper		
+SYM	note_2	G4	_	_	_	upper		
+SYM	barline	.	.	.	.	.		
+SYM	note_16	C5	_	_	beamStart	upper		
+SYM	note_16	D5	_	_	beamContinue	upper		
+SYM	note_16	E5	_	_	beamContinue	upper		
+SYM	note_16	F5	_	_	beamStop	upper		
+SYM	note_4	G5	_	_	_	upper		
+SYM	note_2	A5	_	_	_	upper		
+SYM	barline	.	.	.	.	.		

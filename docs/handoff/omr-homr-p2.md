@@ -106,8 +106,62 @@
     边界上的归属差异）。`HomrStaffDetectionRefTest` 通过。
   - 已知残余差异：`minAreaRect` 用 double 实现，OpenCV 旋转卡壳是 float32，个别中心/尺寸差 1 ulp
     （≤0.0005 px）；极少数轴对齐贴边判定因此翻转，最多影响一个锚点/一个重采样点，不影响谱表范围与线位置。
-- 下一步：M3 其余部分（note_detection、bar_line_detection、staff_relations、staff_regions、staff_dewarping）；
-  然后 M4 transformer（encoder/decoder/staff2score）与 M5（number_recognition/system_repair/MusicXML）。
+- **M3 其余部分完成（2026-12-15）**：
+  - `HomrEllipse.kt`：`fitEllipse`（OpenCV fitEllipseNoDirect 两阶段拟合，法方程解；真实页 200 个
+    符头中心/尺寸与 OpenCV 差 <0.001 px，角度/长宽对调属同一椭圆）、`ellipse2Poly`、
+    `createBoundingEllipses`（合并组按 minAreaRect 重拟合，与 Python 输出同中心同尺寸，仅 45° 并列
+    情形交换长宽/角度）。
+  - `HomrNoteDetection.kt`、`HomrBarLineDetection.kt`：符头/符干合并、符头簇拆分、bar line 过滤与挂载。
+    真实页：200 符头、569 符干、239 条 bar 候选；bar line 检测 37 条 vs Python 36 条（ours 包含
+    Python 的全部 36 条，多的一条来自符头中位高度 15.0 vs 14.849 的阈值边界）；用我们自己的
+    bar line 做谱表检测仍得到同样的 8 个谱表。
+  - `HomrStaffRelations.kt`、`HomrImageOps.kt`：staff_relations_pdmx2（竖排配对）与 staff_pieces_h1
+    （同行残片合并）两个模型、page_channels（INTER_AREA 缩放、5 通道、float32）、crop 重采样、
+    np.interp/polyfit 外推、group_staffs/join_staff_pieces。参考页 8 个 staff 输出 8 个单 staff 系统
+    （所有 pair 概率 separate≈1.0），与 Python 一致。
+  - `HomrStaffRegions.kt`、`HomrDewarp.kt`、`HomrStaffParsing.kt`：区域计算、staff 准备流程
+    （缩放/裁剪/去透视/去边黑块/白底画布 256×1280）与坐标映射；Delaunay 用 Bowyer-Watson
+    替代 Subdiv2D（共圆并列时对角线可能不同），warp 用目标三角形内 inverse mapping + 双线性采样。
+  - `HomrModel.kt`、`HomrSystemRepair.kt`、`HomrSymbolCleanup.kt`、`HomrNumberRecognition.kt`、
+    `HomrStaffParser.kt`、`HomrPipeline.kt`：Staff/MultiStaff 模型、system_repair 全量、
+    remove_duplicated_symbols + triplet_restoration、numbers_v1 数字识别（Otsu、warpAffine、多测度休止符）、
+    parse_staffs 多声部装配与页面/原图坐标映射。
+- **M4 transformer 完成**：`HomrTransformer.kt`（encoder/decoder/KV cache/贪心解码/staff2score、
+  256×1280 归一化、TrOmr 画布、OpenCV INTER_LINEAR 8U 缩放）。对照：合成 staff 上 token 全同、
+  encoder max diff <1e-3；真实 staff_00 上 28 个 token 字段全同、encoder diff <1e-3、attention
+  坐标最大差 2.09 px（JVM ORT 1.20 vs Python ORT 的 fp32 累加顺序差异）；`HomrTransformerParityTest` 通过。
+- **M5 MusicXML 生成完成**：`HomrMusicXml*.kt`（music_xml 包 + music_xml_generator 全量移植，
+  ElementTree 风格精确输出）。`HomrMusicXmlParityTest` 5 个测试：p02 真实页 + 8 组合成 token 的
+  11 份 XML 与 Python `generate_xml` **逐字节一致**；p02 DOM 结构检查（16 小节、69 音符）。
+- **端到端 `omr-corpus homr-kotlin`**：新增子命令，直接跑纯 Kotlin 链：页面 RGB → autocrop →
+  resize/CLAHE → segnet → 符号检测 → staff 检测/关系/system repair → staff 准备/去透视 →
+  transformer + 数字识别 → cleanup → MusicXML；模型目录布局与 homr 安装包一致，单页 2173×3071
+  本机 CPU 实测约 9–10 秒（JVM，8 线程；参考页）。
+- **端到端对照（真实页 doc01 p0033，8 系统）**：
+  - 8 个 staff、8 个单 staff 系统、34 小节、216/217 个音高音符与 Python 完全一致；
+  - 最终 token 372（Python）vs 374（Kotlin），LCS 369 → **98.66%**；差异 4 处：
+    staff 1 的 A6→B6、staff 3 的 C4→D3 与 G4→G3、staff 6 的 lift b→_；另 cleanup 多 1 个和弦音。
+  - 用同一组我们的 staff 图像（`/tmp/homr-full-ref/ours_staffs`）在 Python 参考实现上重跑
+    `parse_staffs`，得到与 Kotlin **完全相同的 374 个 token**：说明 parse_staffs、数字识别、
+    cleanup、MusicXML 装配与 Python 行为一致；剩余差异全部来自上游图像数值噪声。
+  - 图像差异来源（逐条解释）：
+    1. `minAreaRect` 用 double 实现，OpenCV 旋转卡壳是 float32：多数 fragment 参数差 ≤1 ulp
+       （≤0.0005 px），个别轴对齐贴边判定翻转 → 锚点 201 vs 202、个别 staff 网格点差 1–6 个；
+       staff 1 的 maxY 差 0.4 px 使该 staff 后续缩放因子略变（裁剪图宽 1293 vs 1299），导致
+       1 个音高 token 翻转。
+    2. 本机 OpenCV 5.1.0 的 resize 走 KleidiCV/carotene HAL，舍入与规范 C++ 定点实现差 ≤1 灰度
+       （重下采样可达 4）；Kotlin 实现的是规范算法。参考 staff 图像与我们的 staff 图像：多数
+       staff 最终画布 max diff ≤3 灰度（差异像素约 1–3%），个别 1 灰度差已足以让 transformer
+       在一两个低置信 token 上翻转（C4/D3、G4/G3、lift b/_）。
+    3. Bowyer-Watson vs OpenCV Subdiv2D 的共圆并列对角线不同：中间 dewarped 图像差异大，但
+       经过裁剪到 staff 区域后最终画布差异仍 ≤3 灰度（除 staff 1 的缩放差异）。
+  - `HomrFullPipelineParityTest` 固化该对照（缺 /tmp/homr-full-ref 或模型时跳过）：
+    断言 staff 数 8、系统结构、每 voice LCS≥98%、MusicXML 34 小节。
+- **M6 平台接入（未开始）**：core 的接口只依赖 [HomrOnnxSession]；Android（ORT Java）与 iOS
+  （ORT Objective-C API）适配器、后台任务/取消/进度、About 许可页尚未落地。
+  当前只有 JVM 适配器 `JvmHomrOnnxSession`（tools/omr-corpus）与纯逻辑测试。
+- 下一步（P2 收尾）：平台 ONNX Runtime 绑定与 App 内后台识别入口；再把 M3 的 float32 细节
+  （可选）对齐以消掉 staff 1 的网格差异，然后进入 P3（吉他 8vb 后处理、校对闭环、bbox）。
 - 平台绑定（Android/iOS ONNX Runtime）尚未开始；P2 的完成时间受此影响，App 内识别入口仍待 P3。
 
 ## 6. 风险与注意

@@ -1,0 +1,16 @@
+ARGS	0		
+TITLE	Grace
+INHERITED	none
+STAFF	0
+SYM	timeSignature4/4	.	.	.	.	.		
+SYM	clef_G2_8vb	.	.	.	.	upper		
+SYM	keySignature_0	.	.	.	.	.		
+SYM	note_8G	C5	_	_	_	upper	10.5	20.5
+SYM	note_4	C5	_	_	_	upper	11.399999618530273	25.600000381469727
+SYM	note_4	E5	_	_	slurStart	upper		
+SYM	note_4	E5	_	_	slurStop	upper2		
+SYM	note_4	G5	_	_	_	upper		
+SYM	barline	.	.	.	.	.		
+SYM	note_2	A4	_	trill_tremolo	_	upper		
+SYM	note_2	B4	_	arpeggiate_accentStrong	_	upper		
+SYM	barline	.	.	.	.	.		

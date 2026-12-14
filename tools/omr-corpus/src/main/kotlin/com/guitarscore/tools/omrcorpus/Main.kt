@@ -42,6 +42,7 @@ fun main(args: Array<String>) {
             "recognize" -> recognize(args.drop(1))
             "mask" -> mask(args.drop(1))
             "homr" -> homr(args.drop(1))
+            "homr-kotlin" -> homrKotlin(args.drop(1))
             "-h", "--help" -> { usage(); 0 }
             else -> { System.err.println("未知子命令：${args[0]}"); usage(); 2 }
         }
@@ -63,6 +64,8 @@ internal fun usage(): Nothing {
           omr-corpus mask --page <png> --out <png>
           omr-corpus homr --page <png> --out <musicxml> [--tsv <tsv>] [--library <dir>]
                             [--id <page_id>] [--homr <homr 可执行文件>] [--timeout-sec <秒>]
+          omr-corpus homr-kotlin --page <png> --out <musicxml> [--models <homr 包目录>]
+                            [--tsv <tsv>] [--library <dir>] [--title <标题>] [--threads <n>]
 
         退出码：0 成功；2 用法/输入/内部错误。
         """.trimIndent(),
