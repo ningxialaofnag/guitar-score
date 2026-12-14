@@ -19,7 +19,7 @@ import kotlin.math.abs
  *
  * | 级 | 内容 | 为什么在这一级 |
  * |---|---|---|
- * | 1 | 符头与谱线（含小节线） | 承载音高与弦位。动它 = 直接把音画错，任何避让都不许碰 |
+ * | 1 | 符头、谱线、加线（含小节线） | 承载音高与弦位。动它 = 直接把音画错，任何避让都不许碰 |
  * | 2 | 临时记号、调号、拍号、谱号 | 决定「这个音怎么读」。它们与符头/谱线绑定（临时记号必须贴着符头、谱号必须落在 G 线上），一挪就改变读法 |
  * | 3 | 延音线、连音线 | 两个端点是已定位的符头；弧线只在两点之间，端点一动就指向别的音 |
  * | 4 | 品位数字 | 六线谱的核心信息。丢了读者不知道弹几品，而且它是「这个音在哪根弦」的唯一锚点，必须**居中在弦线上** |
@@ -114,12 +114,14 @@ import kotlin.math.abs
  *
  * - **只改 y**：`x / width / text / event_linear_index / kind` 全部原样带出，
  *   所以「字形中心 = event_x」的断言不受影响（F-04）。
- * - **不把符头当障碍**：符头属于第 1 级、绝不移动。本卡用「带」保证标记不越过最后一条
- *   五线谱线（满足「不许压谱线」），带内的冲突只在标记之间解决，不拿符头做障碍。
- *   理由：符头一旦（因记谱音区或别的上游问题）落进六线谱区，把品位数字推离弦线比让它
- *   们重叠更坏——TAB 的读法就靠「数字在哪根弦上」。本仓真发生过一次
- *   （`docs/handoff/renderer.md` §6.1 的整页低一个八度，已由 T-0103 修在解析器侧，
- *   提交 `91d5e5e`）：教训是修上游，不是在排版层把字母挪开。
+ * - **符头/休止符/加线当障碍（T-0303 起）**：它们属于第 1 级、绝不移动，但**落在标记带里时**
+ *   必须当固定障碍，让标记绕开（[VerticalPriority.blocksMarkers]）。T-0301 当时把它们完全
+ *   当空气，理由是「符头若因上游 bug 落进六线谱区，把品位数字推离弦线比让它们重叠更坏」，
+ *   教训是「修上游、不是在排版层把字母挪开」。T-0303 的前提变了：八度已修（`91d5e5e`），
+ *   低音区（C4/A3/G3）**按记谱本来就该**落在五线谱末线下方，那里正是标记带的上沿——
+ *   不是 bug，是正常音域。此时让圈号压住符头/加线才是真的画错，所以改为让路。
+ *   结构线（谱线/弦线/小节线/谱号）仍然不算障碍：品位数字必须**居中在弦线上**，
+ *   把它推开就读不出是哪根弦（渲染层在数字背后断线，见 `renderer.md` §3.1）。
  * - **不改数量以外的结构**：除丢弃外，字形顺序与发射顺序一致，`glyph_id` 按最终顺序编号。
  */
 
@@ -133,7 +135,7 @@ internal enum class VerticalPriority(
     val rank: Int,
     val movable: Boolean,
 ) {
-    /** 第 1 级：符头、谱线、小节线（休止符按符头同级处理）——绝对不能动。 */
+    /** 第 1 级：符头、谱线、加线、小节线（休止符按符头同级处理）——绝对不能动。 */
     NOTEHEAD_AND_STAFF(1, movable = false),
 
     /** 第 2 级：临时记号、调号、拍号、谱号——与符头/谱线绑定，不能挪。 */
@@ -161,7 +163,7 @@ internal enum class VerticalPriority(
          * 认不出的返回 null（分配器原样保留、不移动——宁可不动，也不要凭猜测挪一个未知字形）。
          */
         fun of(kind: String): VerticalPriority? = when (kind) {
-            "notehead", "rest", "staff_line", "string_line", "barline" -> NOTEHEAD_AND_STAFF
+            "notehead", "rest", "staff_line", "string_line", "barline", "ledger_line" -> NOTEHEAD_AND_STAFF
             "clef", "accidental" -> ACCIDENTAL_AND_SIGNATURE
             "tie", "slur" -> TIE_AND_SLUR
             "fret_number" -> FRET_NUMBER
@@ -169,6 +171,24 @@ internal enum class VerticalPriority(
             "right_finger" -> RIGHT_FINGER
             "other" -> DECORATION
             else -> null
+        }
+
+        /**
+         * 这个不可移动的字形是不是**标记必须让路的障碍**（T-0303）。
+         *
+         * - `notehead` / `rest` / `ledger_line`：落在谱面事件位置上的**实心小盒**。它们进了
+         *   标记带（低音区就是这种情况）就必须当障碍——否则圈号会画在符头/加线上，
+         *   低音区的音高反而更读不出来。这正是「第 1 级不可移动、其他标记给它让路」的落点。
+         * - `staff_line` / `string_line` / `barline` / `clef`：**贯穿整行/整列的结构线**。
+         *   品位数字本来就居中在弦线上（渲染层在数字背后断开弦线，`renderer.md` §3.1），
+         *   小节线也不该把数字推开；把它们当障碍会把每一个标记都挤走。所以它们不算障碍。
+         *
+         * 判据按 kind 而不是按优先级：同属第 1 级的字形里，「实心盒」与「结构线」的
+         * 避让语义相反，这一条无法用 rank 表达。
+         */
+        fun blocksMarkers(kind: String): Boolean = when (kind) {
+            "notehead", "rest", "ledger_line" -> true
+            else -> false
         }
     }
 }
@@ -323,7 +343,21 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
             )
         if (order.isEmpty()) return column
 
-        val placed = ArrayList<PlacedBox>(order.size)
+        // 先把「不可移动且是实心盒」的字形（符头/休止符/加线，T-0303）按固定障碍放进占位表：
+        // 标记必须绕开它们。落在带外的不用登记——带内的候选位置不可能与带外的盒子相交。
+        // 结构线（谱线/弦线/小节线/谱号）不登记，理由见 [VerticalPriority.blocksMarkers]。
+        val placed = ArrayList<PlacedBox>(order.size + column.size)
+        for (index in column.indices) {
+            val priority = priorities[index] ?: continue
+            if (priority.movable) continue
+            val draft = column[index]
+            if (!VerticalPriority.blocksMarkers(draft.kind)) continue
+            val top = draft.y
+            val bottom = top + draft.height
+            if (bottom <= bandTop || top >= bandBottom) continue
+            placed.add(PlacedBox(top = top, bottom = bottom))
+        }
+
         val kept = BooleanArray(column.size) { true }
         // 本列「已经丢过的最小 rank」（= 丢过的最高优先级）。更低的标记不再占位。
         var yieldThreshold = Int.MAX_VALUE

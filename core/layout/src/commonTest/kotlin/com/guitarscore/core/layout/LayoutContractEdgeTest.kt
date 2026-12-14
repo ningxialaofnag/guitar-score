@@ -55,7 +55,9 @@ class LayoutContractEdgeTest {
         // 0.2.0：反复段落由「按遍数展开」改为「按记谱顺序只印一遍」（RFC-2026-003）。
         // 0.3.0：加纵向避让（T-0301）——字形 y 与字形集合都可能变（极端拥挤时丢弃低优先级标记），
         // 语义变了就必须换版本号，缓存键才不会串。
-        assertEquals("layout-engine/0.3.0", withOverride.built_from.engine_version)
+        // 0.4.0：谱号占位/首列缩进 + 谱表外加线 + 谱表间隙 2 → 4 space（T-0303）——
+        // x（首列）、y（低音区/加线）与字形集合（新增 ledger_line）都变了。
+        assertEquals("layout-engine/0.4.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))

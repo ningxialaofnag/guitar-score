@@ -13,8 +13,9 @@
 渲染层已经是**产品代码**：`contracts.Renderer` 有了真实实现，跑在 Compose Multiplatform
 （桌面 + iOS 同一份 Skiko 后端），只读 `SystemLayout`、不算任何横向坐标；
 真实乐谱（黄金集 Sor Op.60 No.1）从 **MusicXML → Score → LinearTimeline → Layout → Render**
-全链路出一整页，**整页绘制 0.55–0.96 ms / 137 字形**（spike 基线 7.04 ms / 1440 字形，
-折合每字形 5.4 µs vs 4.9 µs，**没有退化**）。
+全链路出一整页，**整页绘制 0.58–0.96 ms / 146 字形**（spike 基线 7.04 ms / 1440 字形，
+折合每字形 4.0–6.6 µs vs 4.9 µs，**同一量级，没有退化**；T-0303 加了谱表外加线，
+字形数 137 → 146。多次运行有 ±30% 抖动，量级不变）。
 
 **上一轮报的「整页低一个八度」已修并复验**（解析器 `91d5e5e`；本卡重跑 `:ui:preview`
 实测：五线谱上 32 个符头**全部**落在理论位置 +0.005 px = 0.0006 space，见 §6.1）。
@@ -23,10 +24,10 @@
 | 问题 | 归属 | 状态 |
 |---|---|---|
 | ~~音符整体比记谱低一个八度（`clef-octave-change=-1`）~~ | A2 解析器 `pitch_name` | **已修（91d5e5e）**，复验通过，见 §6.1 |
-| 第一列音符压在谱号上、且左半挂出谱线起点 | 排版层列起点（`event_x[0] == system 左端`） | 未做，测量见 §6.7 |
-| 低音区（A3/G3，4/32 音）压在六线谱首线上 | 排版层 `staff_to_tab_gap_spaces`（只有 2.0 space） | 未做，见 §6.7 |
-| 谱表外的音没有加线（C4/G3/A3 缺 1–2 条 ledger line） | 排版层尚未产出 `ledger_line` 字形 | 未做，见 §6.5 |
-| 六线谱品位数字/圈号与相邻弦线的数字重叠 | T-0301 纵向避让 | 未做（排版层已知缺口） |
+| 第一列音符压在谱号上、且左半挂出谱线起点 | 排版层列起点（`event_x[0] == system 左端`） | **已修（T-0303）**：首列推到谱号之后，见 §6.7a |
+| 低音区（A3/G3，4/32 音）压在六线谱首线上 | 排版层 `staff_to_tab_gap_spaces`（只有 2.0 space） | **已修（T-0303）**：提到 4.0 space，见 §6.7b |
+| 谱表外的音没有加线（C4/G3/A3 缺 1–2 条 ledger line） | 排版层尚未产出 `ledger_line` 字形 | **已修（T-0303）**：新增 `ledger_line`，见 §6.5 |
+| 六线谱品位数字/圈号与相邻弦线的数字重叠 | T-0301 纵向避让 | 已修（T-0301），T-0303 又补了「标记让开符头/加线」 |
 | 没有符干/符桁/连音线弧/临时记号/反复记号 | 排版层尚未产出这些 glyph | 未做 |
 | Android 目标、iOS 应用外壳 | A4 | 未做（渲染层已留好平台缝，见 §2.3） |
 
@@ -38,9 +39,9 @@
 |---|---|
 | `:ui` 模块（Renderer 实现 + 看谱组件 + 字体） | `ui/src/` |
 | `:ui:preview` 全链路预览程序（桌面窗口 + 离屏出图 + 实测） | `ui/preview/src/jvmMain/` |
-| 契约符合性测试（15 条，jvm 实跑；iOS 同源） | `ui/src/commonTest/kotlin/com/guitarscore/ui/render/RendererContractTest.kt` |
+| 契约符合性测试（**16 条**，jvm 实跑；iOS 同源） | `ui/src/commonTest/kotlin/com/guitarscore/ui/render/RendererContractTest.kt` |
 | 整页截图（iPad Pro 13" 设备像素 2064×2752） | [`assets/render-page-1.png`](assets/render-page-1.png) |
-| 演奏模式截图（线距 2.88 mm，一行四小节） | [`assets/render-performance-page-1.png`](assets/render-performance-page-1.png) |
+| 演奏模式截图（线距 2.88 mm，T-0303 后一行三小节） | [`assets/render-performance-page-1.png`](assets/render-performance-page-1.png) |
 | 字形探针（谱号/符头/休止符/圈号/数字/pima 并排） | [`assets/glyph-probe.png`](assets/glyph-probe.png) |
 | Bravura.otf（OFL-1.1，872 KB） | `ui/src/commonMain/resources/Bravura.otf` |
 
@@ -71,7 +72,7 @@ ui/                                   ← :ui，KMP + Compose Multiplatform
   src/jvmMain/...  MusicFontBytes.jvm.kt     classpath 读 Bravura（-Dguitarscore.bravura 可覆盖）
   src/iosMain/...  MusicFontBytes.ios.kt     NSBundle 读 Bravura.otf
   src/commonTest/  Fakes.kt（记录式后端 + 假字体 + 合成 system）
-                   RendererContractTest.kt（15 条断言）
+                   RendererContractTest.kt（16 条断言）
 
 ui/preview/                           ← :ui:preview，开发用可执行程序（不是业务模块）
   build.gradle.kts                    jvm only + compose.desktop.application
@@ -164,7 +165,7 @@ renderer.withTarget(target) { page.systems.forEach { renderer.draw(it, xform) } 
 没绑定就 `draw` 会**立刻抛异常**（不是静默画空白）。后端只在帧作用域内存在，
 不跨帧持有绘制状态。
 
-### 3.4 契约测试（15 条，`commonTest`）
+### 3.4 契约测试（16 条，`commonTest`）
 
 对应 `contracts/test/RendererConformanceTest.kt` 的五条，加本实现特有守护：
 
@@ -182,6 +183,7 @@ renderer.withTarget(target) { page.systems.forEach { renderer.draw(it, xform) } 
 | `fret_number_uses_glyph_height_as_font_size_and_cuts_the_string_line` | 字号 = `glyph.height`；弦线断口盖住数字 |
 | `left_finger_uses_smufl_fingering_not_circled_digits` | 不用 U+2460；圆环半径 = 盒半宽 − 线宽/2 |
 | `unknown_glyph_kinds_are_skipped_and_counted_not_thrown` | 未知 kind 不崩 |
+| `ledger_lines_are_drawn_as_short_horizontal_lines_through_the_glyph_center` | **T-0303**：`ledger_line` 按谱线同一种画法落笔（线心 = `y + height/2`），不再被跳过 |
 | `missing_music_font_degrades_to_geometry_without_tofu` | 字体缺失时符头画椭圆、圈号降级为普通数字、**不往 MUSIC 面塞码位** |
 | `empty_system_draws_nothing_and_does_not_crash` | 空 system |
 | `draw_outside_with_target_fails_loudly` | 未绑定后端立刻报错 |
@@ -250,18 +252,18 @@ spike 的结论是「用 Bravura `U+E881`，不要 U+2460」。本轮把它验�
 
 | 场景 | 实测 | 备注 |
 |---|---|---|
-| **整页（2 行 / 137 字形 / 32 音）** | **0.55–0.96 ms**（中位 0.57） | 黄金集 Sor Op.60 No.1，16 小节 |
-| **单行**（契约预算 ≤4 ms） | **0.20–0.52 ms** | 2 行页里最慢一行 |
-| 演奏模式一页（1 行 / 75 字形，2.88 mm） | 0.83 ms | 线距 ×1.92，字形更大但笔画数不变 |
-| 链路：解析 → 展开 → 排版 | 43–54 ms → 3 ms → 8–9 ms | 解析是 MusicXML 冷启动，与渲染无关 |
+| **整页（2 行 / 146 字形 / 32 音）** | **0.58–0.96 ms**（中位 0.65–0.86，视机器负载） | 黄金集 Sor Op.60 No.1，16 小节；T-0303 后字形 137 → 146 |
+| **单行**（契约预算 ≤4 ms） | **0.47–0.52 ms** | 2 行页里最慢一行 |
+| 演奏模式一页（1 行 / 63 字形，2.88 mm） | 0.32–0.91 ms | 线距 ×1.92，字形更大但笔画数不变 |
+| 链路：解析 → 展开 → 排版 | 47–54 ms → 3.8 ms → 11.6–12.3 ms | 解析是 MusicXML 冷启动，与渲染无关；排版比 T-0303 前多约 0.3 ms（加线 + 障碍） |
 
 **和 spike 基线比（不同负载，按每字形归一）**：
 
 | | spike T-0005 | 本卡（真实数据） |
 |---|---|---|
-| 单页耗时 | 7.04 ms | 0.57 ms |
-| 音符 / 字形 | 480 / 1440 | 32 / 137 |
-| **每字形** | **4.9 µs** | **5.4 µs**（+10%） |
+| 单页耗时 | 7.04 ms | 0.58–0.96 ms（取 0.86 折算） |
+| 音符 / 字形 | 480 / 1440 | 32 / 146 |
+| **每字形** | **4.9 µs** | **5.9 µs**（+20%） |
 | 文字字形占比 | 50% | 62%（含 21 个圈号圆环） |
 
 结论：**没有退化**。每字形贵 10% 的原因是可解释的——文字类字形占比更高，而且
@@ -355,17 +357,26 @@ Compose `ImageBitmap(w,h)` 会抛
 `No Compose UI graphics implementation is registered` —— `PlatformGraphicsRegistry`
 要等 Compose 运行时初始化。离屏出图因此走 skia 栅格 Canvas。
 
-### 6.5 排版层还没产出的字形
+### 6.5 排版层还没产出的字形（`ledger_line` 已于 T-0303 补齐）
 
-符干、符桁、连音线弧、临时记号、调号/拍号宽度、反复记号（`|:` `:|`、一二房）、
-双小节线、弱起小节、**谱表外加线（`ledger_line`）** —— 都还没有对应 `Glyph.kind`。
-渲染层对未知 kind 的处理是**跳过并记账**（`RenderStats.unknown_kinds`），所以排版层
-以后新增 kind 时不会崩，但也不会自动画出来：新增一种 kind 需要在 `SystemPainter` 里
-加一个分支 + 一条断言。
+**已补：谱表外加线（`ledger_line`）**。T-0303 在排版层算出「每个谱表外的音需要哪几条线位」，
+渲染层只多了一条分支（与谱线同一画法：线心 = `y + height/2`、线粗 = `height`、横向只用
+`x / width`），`ui/jvmTest` 加了一条契约测试（16 条）。实测：第 1 个 system（前 8 小节 / 32 个音）
+**11 条加线**（C4 ×3 各 1 条、A3 ×1 与 G3 ×3 各 2 条），第 2 个 system **9 条**
+（C4 ×3、A3 ×1、G3 ×2），整页 20 条；`:ui:preview --debug-glyphs` 逐条可核
+（`drawn_by_kind` 是按 system 记的，最后一次 draw 显示 9）。
 
-加线是这一轮最扎眼的一个缺口：八度修好之后，本页 32 个音里有 7 个在谱表外
-（C4 ×3 需 1 条加线、A3 ×1 与 G3 ×3 需 2 条），没有加线时它们看起来是「浮在谱表下方
-的一排黑点」，读者无法判断音高。加线的宽度规则（两侧各出 0.25 space 左右）也要排版层定。
+宽度是这一轮唯一「规格要改」的地方：需求写的是 ~1.2 space（「比符头略宽」），
+但符头墨迹就是 1.18 space（9.20 px），1.2 的线每侧只出 **0.08 px**；渲染层先画线、
+后画符头，于是**坐在加线上的音（C4/A3）把线整条盖住**，图上完全看不出有加线。
+改成 **1.7 space**（每侧 0.26 space 出边）后线在符头两侧都露出来，制谱惯例也是这个比例。
+规则字段：`LayoutRules.ledger_line_width_spaces`，并有 `require` 保证每侧出边
+≥ `MIN_LEDGER_OVERHANG_SPACES`（0.2 space）。
+
+仍未产出：符干、符桁、连音线弧、临时记号、调号/拍号宽度、反复记号（`|:` `:|`、一二房）、
+双小节线、弱起小节。渲染层对未知 kind 的处理是**跳过并记账**
+（`RenderStats.unknown_kinds`），所以排版层以后新增 kind 时不会崩，但也不会自动画出来：
+新增一种 kind 需要在 `SystemPainter` 里加一个分支 + 一条断言。
 
 反复记号需要新数据（记号在小节里的位置），`LayoutResult` 现在没有；
 `layout-skeleton.md` §7 第 3 条已经写明，不要在渲染层临时补算 x。
@@ -377,58 +388,73 @@ Compose `ImageBitmap(w,h)` 会抛
 **绘制规则（`RenderRules`/`SystemPainter`）一行都不用改**，这正是 `RenderTarget`
 抽象要买到的东西。本轮没做，因为仓库里还没有 Android 的 Compose 外壳工程。
 
-### 6.7 【八度修好后暴露的】两处排版间距问题（都在排版层）
+### 6.7 两处排版间距问题 —— T-0303 已修（都在排版层）
 
 这两条在低八度时代被掩盖了：所有音符都往下沉到六线谱里，看不出「列起点」和「低音区」
 的问题。八度一修，它们立刻出现在截图上。**渲染层不做任何补偿**——x/y 都是排版给的。
 
-**(a) 第一列音符压在谱号上，且左半挂出谱线起点**
+**(a) 第一列音符压在谱号上，且左半挂出谱线起点 → 已修：首列推到谱号之后**
 
-| 量 | 值 |
-|---|---|
-| 五线谱/六线谱线起点 `staff_line.x` | 46.80 |
-| 谱号占位盒 `clef` | x = 49.14 = 起点 + 0.30 space，w = 15.60 = 2.00 space（`clef_width_spaces`） |
-| 第一个音的列 `event_x[0]` | **46.80 = system 左端** |
-| 符头盒（宽 1.18 space） | 42.20 … 51.40 |
+修法选的是「列 0 推到谱号占位之后」而不是「谱号画到左边距里」：
+谱号在制谱惯例里就画在**谱线之上、首列之前**（谱线从 system 左端起画），挪到页边距里
+会让谱线左边空出一截、谱号悬在页边，而且打印装订侧没有余量。所以谱线起点不动，
+只把「可放音符的那一段」右移。
 
-→ 符头中心正好落在 system 左端（左右各挂出 0.59 space，左半在谱线之外）；
-谱号占位盒从 +0.3 到 +2.3 space，**第一列与谱号重叠 0.44 space**（Bravura 的 G 谱号
-墨迹实际宽 2.68 space，比 2.0 的占位盒更宽，所以重叠在渲染上是必然的）。
+| 量 | T-0303 前 | 现在 |
+|---|---|---|
+| 谱线起点 `staff_line.x` | 46.80 | **46.80（不变）** |
+| 谱号占位盒 | x = 49.14，w = 15.60（2.0 space，装不下墨迹） | x = 49.14，**w = 21.84（2.8 space）** |
+| 谱号墨迹（Bravura 实宽 2.68 space） | 49.14 … 70.08 | 49.14 … **70.08** |
+| 首列 `event_x[0]` | **46.80 = system 左端**（符头 42.20 … 51.40） | **80.34 = 起点 + 33.54（4.3 space）**（符头 **75.74 … 84.94**） |
+| 首列符头 ↔ 谱号占位盒 | 重叠 **0.44 space** | **净空 4.76 px = 0.61 space** |
+| 首列符头 ↔ 谱号墨迹 | 重叠 | 净空 **5.66 px = 0.73 space** |
 
-两种读法，选一个就行（都要 A2 定，`core/layout`）：
+规则拆成三段（都可调，且在 `init` 里交叉校验）：
+`clef_inset_spaces = 0.3`（谱号离谱线起点）+ `clef_width_spaces = 2.8`（覆盖墨迹 2.68）
++ `clef_first_column_gap_spaces = 1.2`（谱号盒右缘到首列中心，必须 ≥ 半个符头宽 0.59）
+= **`system_indent_spaces` = 4.3 space**。谱线仍从页面左边界画起，被内缩的只有音符那一段，
+可用宽相应减 4.3 space（`ScoreLayoutEngine` 的 `contentLeft / contentWidth`）。
 
-1. 列 0 应推到谱号之后：`event_x[0] ≥ 起点 + 3.0 space`（2.0 占位 + 0.5 内边距 + 符头半宽）；
-2. 或谱号本来就该画在 system 左端**之前**（左边距），那 `clef.x` 应是 `起点 − 2.3 space`。
+**(b) 低音区压在六线谱首线上 → 已修：谱表间隙 2.0 → 4.0 space**
 
-**(b) 低音区压在六线谱首线上**
+| 量 | T-0303 前 | 现在 |
+|---|---|---|
+| 五线谱底线（线心） | 101.40 | 101.40 |
+| 六线谱首线（线心） | 117.00 | **132.60** |
+| 净空（`staff_to_tab_gap_spaces`） | 15.60 px = 2.00 space | **31.20 px = 4.00 space** |
+| A3（s = −4）符头中心 | 117.00（**压在六线谱首线线心上**） | 117.00（谱表之外，末线下方 2 space，**离六线谱首线 2.0 space**） |
+| G3（s = −5）符头中心 | 120.90（**在六线谱内部**） | 120.90，符头下缘 124.60，**离六线谱首线 1.03 space** |
 
-| 量 | 值 |
-|---|---|
-| 五线谱底线（线心） | 101.40 |
-| 六线谱首线（线心） | 117.00 |
-| 净空 | **15.60 px = 2.00 space**（`staff_to_tab_gap_spaces`） |
-| A3（idx 8） | y = 117.00 → **正好压在六线谱首线线心上** |
-| G3（idx 4/20/28） | y = 120.90 = 首线下 0.5 space → **在六线谱内部** |
+所以 4 space 的净空按「2 条加线 + 一个符头 + 一点余量」定的：最远的 G3 符头下缘在末线下方
+2.98 space，谱表间隙 4 space 留出 1 space 余量；本页 4 个低音（A3 ×1、G3 ×3）不再进六线谱。
 
-本页 32 个音里有 **4 个（12.5%）** 落在这里；左手指法的圈号又在弦线上方 1.25 space
-（= 107.25），和 C4（109.20）也挤在同一带。练耳常识：吉他书写音域到 G3（8vb 谱号下
-是低音区常客），需要 2 条加线 ≈ 3 space 的谱表外空间。**建议 `staff_to_tab_gap_spaces`
-由 2.0 提到 ≥4.0**（并预留 T-0301 避让后的位移），否则低音区永远打架。
+**代价（如实记账）**：每行高 21 → 23 space。竖屏整页仍是 **7 行**（1282.4 / 179.4 = 7.15，
+原 7.83），但 2.88 mm 演奏模式下一行由 4 小节降为 3 小节——**那部分是 (a) 的谱号缩进造成的**
+（64.4 px/行），不是这个间隙；见 `layout-skeleton.md` §5 的重算。
 
-### 6.8 谱号/占位盒的比例（供美术裁决，本轮没改）
+### 6.7.1 谱表外加线（`ledger_line`）：T-0303 新增，见 §6.5
+
+第 1 个 system 的 7 个谱表外音现在都有加线：C4 ×3 各 1 条、A3 ×1 与 G3 ×3 各 2 条
+（共 11 条；整页 2 个 system 共 20 条）。
+线位是半 space 的偶数倍，渲染层只按排版给的 `x / y / width / height` 落笔。
+
+### 6.8 谱号/占位盒的比例（横向已按墨迹修正，纵向仍供美术裁决）
 
 `Glyph.width/height` 的语义是**排版占位框**（`LayoutRules` 的 KDoc 写明「谱号占位宽」），
-不是墨迹尺寸；渲染层的画法是「把字体的真实墨迹居中放进占位框」。两者的差：
+不是墨迹尺寸；渲染层的画法是「把字体的真实墨迹按左缘对齐、垂直居中放进占位框」。两者的差：
 
-| 字形 | 占位盒 | Bravura 墨迹 | 溢出 |
+| 字形 | 占位盒（T-0303 后） | Bravura 墨迹 | 溢出 |
 |---|---|---|---|
-| G 谱号 | 2.00 × 4.00 space | 2.68 × **6.77** space | 上下各 1.29 / 1.48 space |
+| G 谱号 | **2.80** × 4.00 space | 2.68 × **6.77** space | 横向已覆盖（+0.12）；**上下仍各 1.29 / 1.48 space** |
 | 符头 | 1.18 × 0.95 space | 1.18 × 1.00 space | 可忽略 |
+| 加线 | 1.70 × 0.085 space | —（矢量线） | 无 |
 
-所以谱号在视觉上比谱表高 1.69 倍（真实 G 谱号本来就这么高，是 Bravura 的原生比例），
-但它**不会违反占位约定**：渲染层没放大也没缩小，只是墨迹溢出了占位框。若美术觉得偏大，
-正确做法是调 `RenderRules.music_em_spaces`（谱表级 em 现在是 4 space）或换 SMuFL 的
-clef 视觉对齐规则，**不该按占位框缩放**——缩放会把符头也带偏。
+**横向**这一轮按墨迹修正了（2.0 → 2.8 space）：占位盒原先比墨迹窄 0.68 space，才会让
+「谱号占位 + 首列偏移」低估实际重叠（§6.7a）。**纵向**仍溢出：谱号视觉上比谱表高 1.69 倍
+（真实 G 谱号本来就这么高，是 Bravura 的原生比例）。渲染层没放大也没缩小，
+所以它**不违反占位约定**。若美术觉得偏大，正确做法是调 `RenderRules.music_em_spaces`
+（谱表级 em 现在是 4 space）或换 SMuFL 的 clef 视觉对齐规则，**不该按占位框缩放**——
+缩放会把符头也带偏。
 
 ---
 
@@ -442,14 +468,14 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 ./gradlew :ui:compileKotlinIosArm64
 ./gradlew :ui:linkDebugFrameworkIosSimulatorArm64
 
-# 契约测试（15 条）
+# 契约测试（16 条）
 ./gradlew :ui:jvmTest
 
 # 全链路预览：出图 + 实测 + 开窗
 ./gradlew :ui:preview:run
 # 只出图（无人值守）
 ./gradlew :ui:preview:run --args="--no-window"
-# 演奏模式（线距 2.88 mm，一行四小节）
+# 演奏模式（线距 2.88 mm；T-0303 后一行三小节，见 layout-skeleton.md §5）
 ./gradlew :ui:preview:run --args="--no-window --performance"
 # 字体度量表 + 探针字形图
 ./gradlew :ui:preview:run --args="--no-window --font-probe"
@@ -492,9 +518,20 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 - 已由 A2 处理（`91d5e5e`）：`pitch_name` 改填**书写**拼写；本卡复验 32/32 落在网格上。
 - 复核命令：`--debug-glyphs 22`，第一个音盒中心应为 **109.20**（= 谱线线心 101.40 + 1 space）。
 - 若哪天又出现同类偏移，**先量 `(y − 线心) / space` 是否为 0.5 的整数倍**，再判断是解析器
-  还是排版；渲染层永远只画排版给的 y（有 15 条契约测试钉着）。
+  还是排版；渲染层永远只画排版给的 y（有 16 条契约测试钉着）。
 
-**A2 新报的两处间距（§6.7 / §6.8）**
-- 列 0 与谱号重叠、左半挂出谱线起点 —— 抬 `event_x[0]` 或把谱号挪到左边距；
-- `staff_to_tab_gap_spaces` 2.0 → ≥4.0，给低音区留出 2 条加线的位置；
-- `ledger_line` 字形（§6.5）—— 本页有 7 个音在谱表外，缺加线时音高不可读。
+**T-0303 三处排版正确性 — 已完成（本轮，排版层改完、渲染层只多一条 kind）**
+- (a) 首列让过谱号：`LayoutRules.system_indent_spaces` = 4.3 space；`clef_width_spaces` 2.0 → 2.8；
+- (b) `staff_to_tab_gap_spaces` 2.0 → 4.0（每页仍 7 行；2.88 mm 下一行 4 → 3 小节）；
+- (c) `ledger_line`：整页 20 条（system 0 = 11、system 1 = 9），宽 1.7 space
+  （原计划的 1.2 会被符头盖住，见 §6.5）；
+- 渲染层新增：`SystemPainter` 的 `KIND_LEDGER_LINE` 分支 + 一条契约测试（16 条）；
+- 规则版本 1.1.0 → 1.2.0；`ENGINE_VERSION` 0.3.0 → 0.4.0（缓存键会换，缓存要重建）。
+
+**已知未做（下一张卡）**
+- 末列音符正好压在收尾小节线上（**T-0303 之前就这样**，见 §6.7 旁注）：最后一列被两端对齐
+  钉在右边界，收尾小节线也画在右边界。修法同 (a)：让收尾小节线在右边界、末列左移半个符头，
+  或把右边界让出半个符头宽——会动对齐与 `event_x.last()` 的断言，属于独立卡。
+- 反复记号、符干符桁、临时记号、调号/拍号宽度：仍缺数据/字形（§6.5）。
+- 演奏模式一行 3 小节的密度：若产品要回到 4 小节，该调 `page_margin_spaces` 或给
+  PERFORMANCE 一套更小的边距，**不要**把首列塞回谱号底下。

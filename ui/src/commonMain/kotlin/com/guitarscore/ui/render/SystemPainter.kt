@@ -65,7 +65,9 @@ internal class SystemPainter(
 
         for (glyph in sys.glyphs) {
             val ok = when (glyph.kind) {
-                KIND_STAFF_LINE, KIND_STRING_LINE -> {
+                // 加线与谱线同一种画法（横线，线心 = y + height/2，线粗 = height）：
+                // 排版层给的就是这三个数，渲染层没有第二套线位置。
+                KIND_STAFF_LINE, KIND_STRING_LINE, KIND_LEDGER_LINE -> {
                     drawLine(glyph, frame, target)
                     true
                 }
@@ -300,6 +302,7 @@ internal class SystemPainter(
     }
 
     private companion object {
+        const val KIND_LEDGER_LINE = "ledger_line"
         const val KIND_STAFF_LINE = "staff_line"
         const val KIND_STRING_LINE = "string_line"
         const val KIND_BARLINE = "barline"

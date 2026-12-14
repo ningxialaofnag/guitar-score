@@ -96,6 +96,10 @@ class LayoutLineBreakTest {
         // 视口刚好装下 2 个小节多一点：没有延音线时第 0 行放 2 小节；
         // 第 2 小节首音被延音线连向第 1 小节末音时，边界被封 → 提前到第 1 小节线断开，
         // 延音两端一起落到第 2 个 system（对齐/宽度仍然守得住）。
+        //
+        // 宽度 T-0303 由 320 提到 330：谱号占位（0.3 + 2.8 + 1.2 = 4.3 space = 33.54 px）
+        // 要从可用宽里扣掉，320 px 时扣完只剩 192.9 px，连「2 小节 = 7 × 28.08 = 196.6 px」
+        // 都装不下，对照分支会退化成 1 小节/行、断言测不到「延音线让断行提前」这件事。
         val measures = (0 until 4).map { measureIndex ->
             val tieStart = if (measureIndex == 1) {
                 tie(isStart = true, isStop = false, groupId = "t2")
@@ -115,7 +119,7 @@ class LayoutLineBreakTest {
                 event("m${measureIndex}e3", measureIndex, onset = 1440, midi = 64, stringId = 2, fret = 1, tie = tieStart),
             )
         }
-        val tied = buildLayout(scoreOf(measures), viewport = portraitViewport(width = 320.0))
+        val tied = buildLayout(scoreOf(measures), viewport = portraitViewport(width = 330.0))
 
         val tieStartLinear = 1 * 4 + 3
         val tieStopLinear = 2 * 4 + 0
@@ -133,7 +137,7 @@ class LayoutLineBreakTest {
                 },
             )
         }
-        val untied = buildLayout(scoreOf(untiedMeasures), viewport = portraitViewport(width = 320.0))
+        val untied = buildLayout(scoreOf(untiedMeasures), viewport = portraitViewport(width = 330.0))
         assertEquals(1, untied.system(0).measure_span.to, "无延音线时第 0 行覆盖第 0、1 小节")
         assertEquals(0, tied.system(0).measure_span.to, "延音线封住第 1/2 小节之间的线后，提前在第 0 小节线断开")
     }

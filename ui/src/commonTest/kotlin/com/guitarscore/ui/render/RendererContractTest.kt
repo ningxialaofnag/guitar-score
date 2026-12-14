@@ -236,6 +236,30 @@ class RendererContractTest {
     }
 
     @Test
+    fun ledger_lines_are_drawn_as_short_horizontal_lines_through_the_glyph_center() {
+        // T-0303：排版层新产出 `ledger_line`（谱表外加线）。渲染层对它的画法与谱线一致：
+        // 横线、线心 = y + height/2、线粗 = height，横向范围只用 x / width。
+        val x = 33.0
+        val width = 1.2 * SyntheticSystems.SPACE
+        val ledger = Glyph("led1", "ledger_line", x - width / 2, 80.0, width, 0.66, null, 0)
+        val sys = SyntheticSystems.simple(listOf(x), extraGlyphs = listOf(ledger))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        // 5 条谱线 + 6 条弦线 + 1 条加线
+        assertEquals(12, target.lines.size, "加线必须画出来，而不是被当成未知 kind 跳过")
+        assertEquals(1, renderer.last_stats.drawn_by_kind["ledger_line"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+
+        val line = target.lines.last()
+        assertEquals(x - width / 2.0, line.x0, exact)
+        assertEquals(x + width / 2.0, line.x1, exact)
+        assertEquals(80.0 + 0.33, line.y0, exact, "线心 = glyph.y + height/2")
+        assertEquals(line.y0, line.y1, exact, "加线必须是水平的")
+        assertEquals(maxOf(0.66, rules.min_stroke_device_px), line.width, exact)
+    }
+
+    @Test
     fun unknown_glyph_kinds_are_skipped_and_counted_not_thrown() {
         val extra = Glyph("x1", "stem", 10.0, 10.0, 1.0, 30.0, null, 0)
         val sys = SyntheticSystems.simple(listOf(10.0), extraGlyphs = listOf(extra))

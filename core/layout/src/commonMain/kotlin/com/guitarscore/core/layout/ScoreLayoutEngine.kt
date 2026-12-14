@@ -65,14 +65,32 @@ import kotlin.time.TimeSource
  * system 外，按比例把剩余宽度摊进间距，并强制最后一列精确落在右边界；最后一个
  * system 允许不满（契约允许「可选择不拉满」，也避免单行被拉成稀疏谱）。
  *
- * # 五、分页与竖屏行数（[LayoutRules] 的 2 space 弦距）
+ * # 五、分页与竖屏行数（[LayoutRules] 的 2 space 弦距 + 4 space 谱表间隙）
  *
- * 一个 system 的纵向内容是：五线谱 4 space + 间隙 2 space + 六线谱
- * 5 × [LayoutRules.tab_string_spacing_spaces] space = 16 space，加上下留白 5 space
- * 共 21 space。iPad Pro 13" 竖屏（1032×1376 逻辑 px，线距 1.50 mm ≈ 7.8 space px）：
- * 可用高 1282.4 px / 163.8 px ≈ **7.83 → 每页 7 行**。
- * 如果按五线谱的 1 space 弦距算（spike 明确说会压品位数字），则变成每页 10 行 ——
- * 这就是 spike「整页行数由 10 降到 7」在实现里的落点。
+ * 一个 system 的纵向内容是：五线谱 4 space + 间隙 4 space（T-0303 由 2 提到 4，
+ * 给低音区的 2 条加线留位置）+ 六线谱 5 × [LayoutRules.tab_string_spacing_spaces] space
+ * = 18 space，加上下留白 5 space 共 23 space。iPad Pro 13" 竖屏（1032×1376 逻辑 px，
+ * 线距 1.50 mm ≈ 7.8 space px）：
+ * 可用高 1282.4 px / 179.4 px ≈ **7.15 → 每页 7 行**（与 T-0303 之前同为 7 行；见
+ * `LayoutPageTest` 的重算）。
+ * 如果按五线谱的 1 space 弦距算（spike 明确说会压品位数字），则变成每页 9 行 ——
+ * 这就是 spike「整页行数被弦距压掉」在实现里的落点。
+ *
+ * 横向同理：每个 system 首列之前要让出 `system_indent_spaces`（谱号占位，
+ * [LayoutRules.system_indent_spaces]），所以「一行放几个小节」按 `usable_width − indent`
+ * 算。1.50 mm 下 8 小节/行（25 system）不变；2.88 mm 下由 4 小节/行降为 3 小节/行
+ * （200 小节 → 67 system / 23 页，`LayoutPerformanceTest` 每次重测并打印）。
+ * 这不是回归：旧值能放下 4 小节，是因为首列音符**压在谱号上**（§6.7a 的 bug）。
+ *
+ * # 五之二、谱号占位与谱表外加线（T-0303）
+ *
+ * - **首列让过谱号**：`clef.x = 左边界 + clef_inset_spaces`，谱号占位宽 2.8 space
+ *   （覆盖 Bravura 墨迹 2.68 space），首列中心在 `左边界 + system_indent_spaces`
+ *   （0.3 + 2.8 + 1.2 = 4.3 space）。谱线仍从页面左边界画起；可放音符的宽度相应扣掉
+ *   indent。见 [LayoutRules.system_indent_spaces] 与 `LayoutStructureTest`。
+ * - **加线**（`GlyphFactory.emitLedgerLines`）：谱表外的音按半 space 线位补 `ledger_line`
+ *   字形（第 1 级、不可移动）；`staff_to_tab_gap_spaces = 4` 保证 2 条加线的低音区不
+ *   压到六线谱首线。
  *
  * # 六、纵向避让（T-0301，只改 y）
  *
@@ -93,16 +111,17 @@ import kotlin.time.TimeSource
  * 分列 → 断行 → 两端对齐 → 分页 → 字形 → 纵向避让）。T-0301 加入避让后重测
  * （预热 3 次后取 7 次中位数，多轮）：
  *
- * - 线距 1.50 mm（竖屏整页，25 system / 4 页）：**1.42–2.40 ms**
- * - 切到 2.88 mm（50 system / 17 页）：**1.32–2.44 ms**
- * - 2.88 mm 演奏模式（一行一页，50 页）：**1.25–1.68 ms**
- * - 其中**纵向避让**（800 列 / 2400 个标记）：稳态 **0.138–0.147 ms**（独立预热 10 轮后
- *   取 9 轮中位数），首次进入（JIT 未编译）0.11–0.65 ms；**预算 5 ms → 余量 ≥34 倍**。
- * - 契约预算 200 ms（N-06），最慢 2.44 ms → 余量 **≥82 倍**。
+ * - 线距 1.50 mm（竖屏整页，25 system / 4 页）：**1.4–2.1 ms**
+ * - 切到 2.88 mm（67 system / 23 页，T-0303 前是 50/17 —— 见 §五的横向说明）：
+ *   **1.3–1.9 ms**
+ * - 2.88 mm 演奏模式（一行一页，67 页）：**1.2–1.5 ms**
+ * - 其中**纵向避让**（800 列 / 2400 个标记，带加线/符头障碍）：稳态
+ *   **0.13–0.24 ms**（独立预热 10 轮后取 9 轮中位数），**预算 5 ms → 余量 ≥20 倍**。
+ * - 契约预算 200 ms（N-06），最慢 2.1 ms → 余量 **≥95 倍**。
  *
  * 区间而不是单点：本机同时跑着并行卡的 Gradle 构建，同一份代码安静时 1.3–1.5 ms
- * （与 T-0207 交接单记录的 1.38–1.50 ms 一致）、有竞争时 2.3–2.4 ms。不管哪一档，
- * 都离 200 ms 很远；避让本身的稳态值不受这个影响（0.14 ms 上下）。
+ * （与 T-0207 交接单记录的 1.38–1.50 ms 一致）、有竞争时 2.0–2.1 ms。不管哪一档，
+ * 都离 200 ms 很远；避让本身的稳态值不受这个影响（0.13–0.24 ms）。
  *
  * T-0207 那一版比「按演奏顺序展开」慢约 0.3 ms：多的是逐小节摊平、建「线性序号 → 列」
  * 映射、以及谱面事件要保留多遍的 `linear_indices`；单声部小节不重复排序
@@ -118,6 +137,7 @@ import kotlin.time.TimeSource
  * # 八、已知限制（如实列出，不在本卡范围内）
  *
  * 1. 未做符干、符桁、连音线弧、临时记号、调号/拍号宽度；谱号只占位不画字形。
+ * 2. 谱表外加线只覆盖「音高需要的横线」，还没有临时记号（#/♭）与 8va 括号。
  * 3. 未画反复记号/一二房：排版只印一遍是对的，但页面上**还看不出哪里是反复**
  *    （没有 `|:` / `:|` 与房号）。反复记号的绘制属于渲染层（T-0306 视觉回归）。
  * 4. 末行不拉满、慢速乐段不压缩（没有「宁可挤一点也不换行」的手工断行覆盖）。
@@ -160,7 +180,13 @@ class ScoreLayoutEngine(
         // 2) 页面几何 + 断行。
         val kind = mode.toKind()
         val geometry = PageGeometry.of(rules, vp.width_px, vp.height_px, kind, vp.orientation)
-        val slices = breakSystems(columns, gaps, blocked, geometry.usable_width) {
+        // 谱号占住 system 首列之前的横向空间（T-0303）：首列中心 = 左边界 + indent，
+        // 可放音符的宽度相应减少，否则首列的符头左半会挂到谱线外、右半压住谱号。
+        val indentPx = rules.system_indent_spaces * rules.space_px
+        val contentLeft = geometry.left_margin + indentPx
+        val contentWidth = (geometry.usable_width - indentPx).coerceAtLeast(rules.space_px)
+        val contentRight = contentLeft + contentWidth
+        val slices = breakSystems(columns, gaps, blocked, contentWidth) {
             opts.cancellation.throwIfCancelled(CONTRACT_NAME)
         }
         applyMeasureCoverage(slices, score)
@@ -189,8 +215,8 @@ class ScoreLayoutEngine(
             val xs = positionColumns(
                 slice = slice,
                 gaps = gaps,
-                leftMargin = geometry.left_margin,
-                usableWidth = geometry.usable_width,
+                leftMargin = contentLeft,
+                usableWidth = contentWidth,
                 justify = justified,
             )
 
@@ -244,7 +270,7 @@ class ScoreLayoutEngine(
                 xs = xs,
                 justified = justified,
                 leftMargin = geometry.left_margin,
-                rightEdge = geometry.right_edge,
+                rightEdge = contentRight,
                 yTop = yTop,
                 columns = columns,
                 ledger = avoidanceLedger,
@@ -459,6 +485,13 @@ class ScoreLayoutEngine(
         hash.add(rules.px_per_mm)
         hash.add(rules.tab_string_spacing_spaces)
         hash.add(rules.marker_max_displacement_spaces)
+        // T-0303 新增/改动的几何字段一并进哈希：`rules_version` 仍是主键，但同一份规则集
+        // 被代码里换掉某一个字段（测试常用 `LayoutRules(...)` 局部改）时不能沿用旧缓存。
+        hash.add(rules.staff_to_tab_gap_spaces)
+        hash.add(rules.clef_inset_spaces)
+        hash.add(rules.clef_width_spaces)
+        hash.add(rules.clef_first_column_gap_spaces)
+        hash.add(rules.ledger_line_width_spaces)
         hash.add(printedEventCount)
         for (system in systems) {
             hash.add(system.system_index)
@@ -477,7 +510,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.3.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.4.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

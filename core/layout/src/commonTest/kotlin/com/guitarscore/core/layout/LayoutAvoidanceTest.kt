@@ -337,6 +337,15 @@ class LayoutAvoidanceTest {
         assertEquals(VerticalPriority.NOTEHEAD_AND_STAFF, VerticalPriority.of("string_line"))
         assertEquals(VerticalPriority.NOTEHEAD_AND_STAFF, VerticalPriority.of("barline"))
         assertEquals(VerticalPriority.NOTEHEAD_AND_STAFF, VerticalPriority.of("rest"))
+        // T-0303：谱表外加线属于第 1 级（符头与谱线），不可移动、其它标记让路。
+        assertEquals(VerticalPriority.NOTEHEAD_AND_STAFF, VerticalPriority.of("ledger_line"))
+        assertTrue(VerticalPriority.blocksMarkers("ledger_line"))
+        assertTrue(VerticalPriority.blocksMarkers("notehead"))
+        assertTrue(VerticalPriority.blocksMarkers("rest"))
+        // 结构线不是障碍：品位数字必须居中在弦线上、小节线不该推开数字。
+        for (kind in listOf("staff_line", "string_line", "barline", "clef")) {
+            assertFalse(VerticalPriority.blocksMarkers(kind), "$kind 不该被当成标记的障碍")
+        }
 
         assertEquals(VerticalPriority.ACCIDENTAL_AND_SIGNATURE, VerticalPriority.of("clef"))
         assertEquals(VerticalPriority.ACCIDENTAL_AND_SIGNATURE, VerticalPriority.of("accidental"))

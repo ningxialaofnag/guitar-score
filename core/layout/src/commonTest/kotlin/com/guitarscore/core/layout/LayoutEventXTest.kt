@@ -158,6 +158,14 @@ class LayoutEventXTest {
                     )
 
                     "rest" -> assertEquals(eventX, glyph.x + glyph.width / 2.0, 1e-9)
+
+                    // T-0303：加线也以 event_x 为中线（x ± 半宽），没有第二套横向坐标。
+                    "ledger_line" -> assertEquals(
+                        eventX,
+                        glyph.x + glyph.width / 2.0,
+                        1e-9,
+                        "加线中心必须落在 event_x 上（glyph=${glyph.glyph_id}）",
+                    )
                     "left_finger", "right_finger" -> assertEquals(
                         eventX,
                         glyph.x + glyph.width / 2.0,

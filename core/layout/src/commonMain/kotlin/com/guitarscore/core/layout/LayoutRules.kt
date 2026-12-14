@@ -40,6 +40,11 @@ package com.guitarscore.core.layout
  * @property staff_line_count 五线谱线数，恒为 5。
  * @property tab_string_count 六线谱线数，恒为 6（F-06：特殊调弦改弦音高，不改线数）。
  * @property staff_to_tab_gap_spaces 五线谱末线与六线谱首线之间的空隙（space）。
+ *   **默认 4.0**（T-0303 由 2.0 提高）：五线谱下方需要放「2 条加线 + 一个符头」的
+ *   低音区（A3 需 2 条加线、G3 落在第 2 条加线之下的空格里），最远到末线下方
+ *   2.5 space + 半个符头高 ≈ 3.0 space；2.0 space 时 A3 正好压在六线谱首线上、G3
+ *   落进六线谱内部（`docs/handoff/renderer.md` §6.7b 的实测）。取 4.0 后低音区与
+ *   六线谱首线之间仍有 ≈1 space 净空。
  * @property system_padding_top_spaces system 上方的额外留白（space），用于谱号/力度/临时记号。
  * @property system_padding_bottom_spaces system 下方的额外留白（space），用于右手标记/踏板。
  * @property page_margin_spaces 页面四边距（space）。竖屏整页 6 space。
@@ -56,7 +61,21 @@ package com.guitarscore.core.layout
  *   留白，不用于判定字号**（spike：advance 不能用来判字号）。
  * @property staff_line_thickness_spaces 谱线粗（space），spike 实测 0.085 space。
  * @property barline_thickness_spaces 小节线粗（space）。
- * @property clef_width_spaces 谱号占位宽（space）。
+ * @property clef_width_spaces 谱号占位宽（space）。**2.8 而不是 2.0**：占位盒的语义是
+ *   「渲染层要占住的横向空间」，而 Bravura 的 G 谱号墨迹实宽 2.68 space（`docs/handoff/
+ *   renderer.md` §6.8 实测）。2.0 的占位盒即使不打仗也装不下墨迹，谱号会溢到第一列上；
+ *   2.8 = 2.68 向上取整，留给抗锯齿 0.12 space。
+ * @property clef_inset_spaces 谱号占位盒左边缘与谱线起点之间的水平距离（space）。
+ *   0.30 是制谱惯例的「谱号不贴着线头」，也是本仓 T-0207 以来一直画的偏移
+ *   （原先写死在 `GlyphFactory` 里，T-0303 挪进规则集，算法里不再有魔数）。
+ * @property clef_first_column_gap_spaces 谱号占位盒右边缘到**首列中心**的水平距离（space）。
+ *   必须 ≥ 半个符头宽（见 `init` 的 require），否则首列符头会压在谱号上——这正是
+ *   T-0303 修的第二处错误（旧实现里首列中心 = 谱线起点，符头左半挂在线外）。
+ * @property ledger_line_width_spaces 加线（`ledger_line`）宽（space）。
+ *   **1.7 而不是「比符头略宽」的 1.2**：符头墨迹宽 1.18 space（实测 9.20 px），
+ *   取 1.2 时加线每侧只出 0.01 space ≈ 0.08 px，而渲染层是「先画线、再画符头」——
+ *   于是「坐在加线上的音」（C4、A3）把整条线盖住，图上**完全看不出有加线**（T-0303
+ *   出图实测）。制谱惯例是每侧出约 1/4 space，取 1.18 + 2 × 0.26 = 1.70。
  * @property trailing_barline_spaces 末 system 不拉满时，最后一个音符到收尾小节线的距离（space）。
  * @property marker_max_displacement_spaces 单个标记为了避让可以离开自己锚点的最大纵向距离（space）。
  *   默认 4.0 ≈ 两根六线谱弦距：足够把被压住的圈号/pima 让到相邻弦的空位，又不会让它
@@ -70,7 +89,7 @@ data class LayoutRules(
     val tab_string_spacing_spaces: Double = 2.0,
     val staff_line_count: Int = 5,
     val tab_string_count: Int = 6,
-    val staff_to_tab_gap_spaces: Double = 2.0,
+    val staff_to_tab_gap_spaces: Double = 4.0,
     val system_padding_top_spaces: Double = 3.0,
     val system_padding_bottom_spaces: Double = 2.0,
     val page_margin_spaces: Double = 6.0,
@@ -84,7 +103,10 @@ data class LayoutRules(
     val text_char_width_spaces: Double = 0.62,
     val staff_line_thickness_spaces: Double = 0.085,
     val barline_thickness_spaces: Double = 0.12,
-    val clef_width_spaces: Double = 2.0,
+    val clef_width_spaces: Double = 2.8,
+    val clef_inset_spaces: Double = 0.3,
+    val clef_first_column_gap_spaces: Double = 1.2,
+    val ledger_line_width_spaces: Double = 1.7,
     val trailing_barline_spaces: Double = 2.0,
     val marker_max_displacement_spaces: Double = 4.0,
 ) {
@@ -98,6 +120,25 @@ data class LayoutRules(
         }
         require(staff_line_count >= 2) { "五线谱至少 2 条线，实际 $staff_line_count" }
         require(tab_string_count >= 1) { "六线谱至少 1 条线，实际 $tab_string_count" }
+        require(staff_to_tab_gap_spaces >= 0.0) { "staff_to_tab_gap_spaces 不能为负" }
+        require(clef_inset_spaces >= 0.0) { "clef_inset_spaces 不能为负" }
+        require(clef_width_spaces > 0.0) { "clef_width_spaces 必须 > 0" }
+        // 首列符头以「首列中心」为锚、左右各半宽；谱号占位盒到首列中心若不足半个符头宽，
+        // 符头必然压在谱号上（T-0303 修的就是这个）。
+        require(clef_first_column_gap_spaces >= notehead_width_spaces / 2.0) {
+            "clef_first_column_gap_spaces=$clef_first_column_gap_spaces 小于半个符头宽 " +
+                "${notehead_width_spaces / 2.0}：首列符头会压在谱号占位盒上"
+        }
+        require(ledger_line_width_spaces >= notehead_width_spaces) {
+            "ledger_line_width_spaces=$ledger_line_width_spaces 小于符头宽 $notehead_width_spaces：" +
+                "加线会比符头窄，制谱惯例相反"
+        }
+        // 坐在加线上的音会把线中段盖住（渲染层先画线、后画符头）：两侧必须留出可见的出边，
+        // 否则「有加线」与「没加线」在图上没有区别。
+        require(ledger_line_width_spaces >= notehead_width_spaces + MIN_LEDGER_OVERHANG_SPACES * 2.0) {
+            "ledger_line_width_spaces=$ledger_line_width_spaces 每侧出边不足 " +
+                "$MIN_LEDGER_OVERHANG_SPACES space：符头会把加线整条盖住"
+        }
         require(page_margin_spaces >= 0.0) { "page_margin_spaces 不能为负" }
         require(system_padding_top_spaces >= 0.0 && system_padding_bottom_spaces >= 0.0) {
             "system 留白不能为负"
@@ -128,6 +169,16 @@ data class LayoutRules(
     val content_height_spaces: Double
         get() = staff_height_spaces + staff_to_tab_gap_spaces + tab_height_spaces
 
+    /**
+     * system 左端让给谱号的水平宽度（space），**测量到首列中心**：
+     * 谱号左边距 + 谱号占位宽 + 谱号到首列的间距。
+     *
+     * 谱线仍然从页面左边缘（`page_margin`）画起——谱号画在谱线之上、首列之前，
+     * 这是制谱惯例；这一段的宽度必须从「可放音符的水平空间」里扣掉，否则首列会压谱号。
+     */
+    val system_indent_spaces: Double
+        get() = clef_inset_spaces + clef_width_spaces + clef_first_column_gap_spaces
+
     /** 相邻 system 的重复间距（内容高 + 上下留白），单位 space。分页容量由它决定。 */
     val system_pitch_spaces: Double
         get() = content_height_spaces + system_padding_top_spaces + system_padding_bottom_spaces
@@ -140,8 +191,11 @@ data class LayoutRules(
     val tab_string_spacing_px: Double get() = tab_string_spacing_spaces * space_px
 
     companion object {
+        /** 加线在符头两侧的最小出边（space）。见 [ledger_line_width_spaces]。 */
+        const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
+
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.1.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.2.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -160,7 +214,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.1.0-space2.88mm",
+            rules_version = "layout-rules/1.2.0-space2.88mm",
         )
     }
 }

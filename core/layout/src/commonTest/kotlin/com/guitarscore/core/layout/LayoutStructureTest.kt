@@ -270,13 +270,20 @@ class LayoutStructureTest {
     fun every_system_except_the_last_is_justified_to_both_margins() {
         val rules = LayoutRules()
         val layout = buildLayout(simpleScore(60))
-        val left = rules.page_margin_px
+        // 左边界是「谱线起点 + 谱号占位」——T-0303 起首列必须让过谱号，不再贴页面左边距。
+        val left = rules.page_margin_px + rules.system_indent_spaces * rules.space_px
         val right = IPAD13_PORTRAIT_WIDTH - rules.page_margin_px
 
         for (index in 0 until layout.system_count - 1) {
             val system = layout.system(index)
-            assertEquals(left, system.event_x.first(), 1e-9, "system $index 必须贴左边界")
+            assertEquals(left, system.event_x.first(), 1e-9, "system $index 的谱线起点必须贴页面左边距")
             assertEquals(right, system.event_x.last(), 1e-9, "system $index 必须贴右边界")
+        }
+
+        // 谱线仍然从页面左边距画起（谱号画在谱线之上、首列之前）——首列只在音符那一侧内缩。
+        for (index in 0 until layout.system_count) {
+            val staffLine = layout.system(index).glyphs.first { it.kind == "staff_line" }
+            assertEquals(rules.page_margin_px, staffLine.x, 1e-9, "谱线起点不该跟着首列一起右移")
         }
 
         // 最后一个 system 允许不拉满（契约明确允许）。
@@ -288,6 +295,41 @@ class LayoutStructureTest {
     }
 
     // ── glyph 结构 ─────────────────────────────────────────────────────────
+
+    @Test
+    fun first_column_starts_after_the_clef_placeholder() {
+        // T-0303 (a)：旧实现里首列中心 = 谱线起点，符头左半挂在谱线外、右半压着谱号
+        // （`docs/handoff/renderer.md` §6.7a 实测重叠 0.44 space）。现在首列中心 = 谱线起点
+        // + system_indent（谱号左边距 + 谱号占位宽 + 到首列的间距）。
+        val rules = LayoutRules()
+        val space = rules.space_px
+        assertEquals(4.3, rules.system_indent_spaces, 1e-9, "0.3 + 2.8 + 1.2")
+        // 占位盒必须装得下 Bravura 的 G 谱号墨迹（2.68 space，renderer.md §6.8）。
+        assertTrue(
+            rules.clef_width_spaces >= 2.68,
+            "谱号占位宽 ${rules.clef_width_spaces} 装不下 2.68 space 的墨迹",
+        )
+
+        val layout = buildLayout(simpleScore(60))
+        for (index in 0 until layout.system_count) {
+            val system = layout.system(index)
+            val clef = system.glyphs.single { it.kind == "clef" }
+            val firstHead = system.glyphs.first { it.kind == "notehead" }
+
+            assertEquals(
+                rules.page_margin_px + rules.system_indent_spaces * space,
+                system.event_x.first(),
+                1e-9,
+                "system $index 的首列必须让过谱号",
+            )
+            assertTrue(
+                firstHead.x >= clef.x + clef.width - 1e-9,
+                "system $index 的首列符头压在谱号上：符头左缘 ${firstHead.x} < 谱号右缘 ${clef.x + clef.width}",
+            )
+            // 谱号也仍在谱线起点之后（谱号画在谱线之上，不是画到页边距里）。
+            assertEquals(rules.page_margin_px + rules.clef_inset_spaces * space, clef.x, 1e-9)
+        }
+    }
 
     @Test
     fun glyphs_encode_two_space_tab_strings_and_five_line_staff() {

@@ -14,7 +14,22 @@ import kotlin.time.TimeSource
  * - `text` 只对文本型字形非空：品位数字 = "5"，左手圈号 = "2"（渲染层映射到 Bravura
  *   U+E880+n），右手 = "p"/"i"/"m"/"a"；
  * - `Glyph.kind` 用契约示例里的名字；五线谱线用 "staff_line"，六线谱线用 "string_line"，
- *   两者必须能被渲染层区分（线宽/抗锯齿一致，只是语义不同）。
+ *   两者必须能被渲染层区分（线宽/抗锯齿一致，只是语义不同）；谱表外的加线用
+ *   "ledger_line"（T-0303 新增，**契约 `Glyph.kind` 是开放字符串**，不需要加枚举值）。
+ *
+ * # 谱表外加线（`ledger_line`，T-0303）
+ *
+ * 五线谱的最下面一条线是 E4（[VerticalMapper.E4_DIATONIC_INDEX]），每个自然音级差半个
+ * space。线位是**偶数步**（E4 = 0、C4 = −2、A3 = −4 …），空格是奇数步。于是「一个音要
+ * 几条加线」有一条纯算术规则（[VerticalMapper.ledgerLineSteps]）：
+ *
+ * - 谱表下方：从 −2 起、每 −2 加一条，直到不高于本音（A3 = −4 → 2 条；G3 = −5 → 2 条；
+ *   C4 = −2 → 1 条）；
+ * - 谱表上方：从 +10 起、每 +2 加一条，直到不低于本音（A5 = +10 → 1 条）。
+ *
+ * 这些数字与本页实测的 7 个谱表外音（C4×3 / A3×1 / G3×3）逐一对得上，见
+ * `docs/handoff/renderer.md` §6.5。加线是第 1 级（符头与谱线）字形：不可移动，
+ * 其他标记（圈号/pima/品位数字）给它让路（[VerticalAvoidance]）。
  *
  * # 两阶段：先发射草稿，再纵向分配（T-0301）
  *
@@ -41,14 +56,59 @@ internal class VerticalMapper(
     val tab_bottom: Double = tab_top + rules.tab_height_spaces * space
     val content_bottom: Double get() = tab_bottom
 
+    /** 五线谱最上面一条线的「半 space 步数」（E4 = 0 起算）：5 线 → 8。 */
+    private val topLineStep: Int = (rules.staff_line_count - 1) * 2
+
     /** 五线谱上的 y：符头中心。基准是「最下面一条线 = E4（吉他谱写作谱面 E4）」。 */
     fun staffY(event: LayoutEvent): Double {
         if (event.is_rest) return staff_bottom - 2.0 * space // 休止符居中于第三线附近
+        val steps = staffSteps(event) ?: return staff_bottom - 2.0 * space
+        return staffStepsY(steps)
+    }
+
+    /** 半 space 步数 → 符头中心 y（E4 在最下面一条线上）。 */
+    fun staffStepsY(steps: Int): Double = staff_bottom - steps * space / 2.0
+
+    /**
+     * 本音相对 E4 的半 space 步数：每升高一个自然音级 +1，所以线位是偶数步。
+     * 没有可用的音高时返回 null（调用方退化到休止符位置）。
+     */
+    fun staffSteps(event: LayoutEvent): Int? {
+        if (event.is_rest) return null
         val diatonic = diatonicIndexOf(event.source.pitch_name)
             ?: midiDiatonicIndex(event.source.pitch_midi)
-        if (diatonic == null) return staff_bottom - 2.0 * space
-        val steps = diatonic - E4_DIATONIC_INDEX
-        return staff_bottom - steps * space / 2.0
+            ?: return null
+        return diatonic - E4_DIATONIC_INDEX
+    }
+
+    /**
+     * 一个音需要的加线线位（半 space 步数，升序）。规则见文件头：
+     *
+     * - 谱表上方（steps > topLineStep）：从 topLineStep + 2 起，每 +2 一条，直到 ≤ steps；
+     * - 谱表下方（steps < 0）：从 −2 起，每 −2 一条，直到 ≥ steps；
+     * - 谱表内（0 ≤ steps ≤ topLineStep）：一条都不要。
+     *
+     * 判据是「线位 ≤ 本音」而不是「空格 ≤ 本音」：A3（−4）自己坐在第 2 条加线上，
+     * 也要画第 2 条；G3（−5）在第 2 条加线下方的空格里，只画到第 2 条。
+     */
+    fun ledgerLineSteps(steps: Int): List<Int> {
+        if (steps > topLineStep) {
+            val out = ArrayList<Int>(2)
+            var line = topLineStep + 2
+            while (line <= steps) {
+                out.add(line)
+                line += 2
+            }
+            return out
+        }
+        if (steps >= 0) return emptyList()
+        val out = ArrayList<Int>(2)
+        var line = -2
+        while (line >= steps) {
+            out.add(line)
+            line -= 2
+        }
+        return out
     }
 
     /** 六线谱上某根弦的线 y。第 1 弦（最细）在最上，第 6 弦在最下（制谱惯例）。 */
@@ -152,9 +212,12 @@ internal class GlyphFactory(private val rules: LayoutRules) {
             )
         }
         // 3) 谱号占位（真正的 G 谱号由渲染层按 SMuFL 4 space 尺度画）
+        //    占位宽 2.8 space 覆盖 Bravura 墨迹实宽 2.68 space；首列中心由排版放在
+        //    `clef_inset + clef_width + clef_first_column_gap` 之后（LayoutRules），
+        //    所以谱号与第一列音符不再重叠。
         drafts.addDraft(
             kind = "clef",
-            x = leftMargin + 0.3 * space,
+            x = leftMargin + rules.clef_inset_spaces * space,
             y = vertical.staffLineYs().first(),
             width = rules.clef_width_spaces * space,
             height = rules.staff_height_spaces * space,
@@ -175,10 +238,11 @@ internal class GlyphFactory(private val rules: LayoutRules) {
                 chunks.add(GlyphChunk(listOf(barlineDraft(barlineX, vertical)), GlyphChunk.NO_COLUMN))
             }
 
-            val columnDrafts = ArrayList<GlyphDraft>(column.events.size * 3)
+            val columnDrafts = ArrayList<GlyphDraft>(column.events.size * 4)
             for (event in column.events) {
                 emitEventGlyphs(columnDrafts, event, x, vertical)
             }
+            removeDuplicateLedgerLines(columnDrafts)
             if (columnDrafts.isNotEmpty()) {
                 chunks.add(GlyphChunk(columnDrafts, offset))
             }
@@ -232,6 +296,12 @@ internal class GlyphFactory(private val rules: LayoutRules) {
                 eventLinearIndex = event.primary_linear_index,
             )
             return
+        }
+
+        // 谱表外加线（第 1 级，不可移动）：先加线、后符头，制谱惯例是线在符头之下。
+        val steps = vertical.staffSteps(event)
+        if (steps != null) {
+            emitLedgerLines(columnDrafts, event, x, steps, vertical)
         }
 
         // 五线谱符头：x 由「列」唯一决定，左右各半宽，保证符头中心 = event_x。
@@ -293,6 +363,57 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         }
     }
 
+    /**
+     * 谱表外加线：每个需要的线位画一条短横线，**中心 = event_x**、宽
+     * [LayoutRules.ledger_line_width_spaces] = 1.7 space（符头 1.18 + 每侧 0.26 出边，
+     * 取 1.2 时符头会把线整条盖住——见该字段的 KDoc）。线粗与谱线同值，渲染层按
+     * `height` 当线粗、按 `y + height/2` 当线心（与 `staff_line` 同一个画法）。
+     */
+    private fun emitLedgerLines(
+        columnDrafts: MutableList<GlyphDraft>,
+        event: LayoutEvent,
+        x: Double,
+        steps: Int,
+        vertical: VerticalMapper,
+    ) {
+        val space = rules.space_px
+        val width = rules.ledger_line_width_spaces * space
+        val thickness = rules.staff_line_thickness_spaces * space
+        val lineSteps = vertical.ledgerLineSteps(steps)
+        for (lineStep in lineSteps) {
+            columnDrafts.addDraft(
+                kind = "ledger_line",
+                x = x - width / 2.0,
+                y = vertical.staffStepsY(lineStep) - thickness / 2.0,
+                width = width,
+                height = thickness,
+                text = null,
+                eventLinearIndex = event.primary_linear_index,
+            )
+        }
+    }
+
+    /**
+     * 同一列里两个音可能共用同一条加线（和弦里的 C4 + A3 都要 C4 那条线），
+     * 只保留最先发射的一条——否则同一条线会被画两遍（重叠处抗锯齿变黑）。
+     * 普通列没有加线（数量 < 2 直接返回），不复制列表。
+     */
+    private fun removeDuplicateLedgerLines(columnDrafts: MutableList<GlyphDraft>) {
+        if (columnDrafts.count { it.kind == LEDGER_LINE_KIND } < 2) return
+        val kept = ArrayList<GlyphDraft>(columnDrafts.size)
+        val keptLineYs = ArrayList<Double>(2)
+        for (draft in columnDrafts) {
+            if (draft.kind == LEDGER_LINE_KIND) {
+                val sameLine = keptLineYs.any { kotlin.math.abs(it - draft.y) < LEDGER_LINE_SAME_Y_EPSILON }
+                if (sameLine) continue
+                keptLineYs.add(draft.y)
+            }
+            kept.add(draft)
+        }
+        columnDrafts.clear()
+        columnDrafts.addAll(kept)
+    }
+
     private fun barlineDraft(x: Double, vertical: VerticalMapper): GlyphDraft = GlyphDraft(
         kind = "barline",
         x = x,
@@ -337,5 +458,13 @@ internal class GlyphFactory(private val rules: LayoutRules) {
                 event_linear_index = eventLinearIndex,
             ),
         )
+    }
+
+    private companion object {
+        /** 谱表外加线的 kind（契约 `Glyph.kind` 是开放字符串，见文件头）。 */
+        const val LEDGER_LINE_KIND: String = "ledger_line"
+
+        /** 两条加线「同一个线位」的判据（逻辑 px）：1e-9 远小于线距，只吃掉浮点噪声。 */
+        const val LEDGER_LINE_SAME_Y_EPSILON: Double = 1e-9
     }
 }

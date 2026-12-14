@@ -14,8 +14,8 @@
 排版骨架已经成立：**输入 = Score + LinearTimeline + FingeringResult + Viewport**，
 输出 = **按记谱顺序**切好的 system（每个小节恰好印一次）、以及全系统唯一的一套 `event_x`；
 `timeline` 只提供「线性序号 → 谱面位置」的映射。
-200 小节 / 800 事件的整曲重排实测 **1.1–1.5 ms**（预算 200 ms，余量 ≥130 倍），
-`jvmTest` 42 条断言、`iosArm64` 编译都在门里。
+200 小节 / 800 事件的整曲重排实测 **1.4–2.1 ms**（预算 200 ms，余量 ≥95 倍），
+`jvmTest` **64 条断言**、`iosArm64` 编译都在门里。
 
 它**还不是一张好看的谱**：没有纵向避让、没有符干/符桁/连音线弧/临时记号/调号拍号宽度，
 反复段落只印一遍但**还没画反复记号**。这些明确列在第 7 节，不是「应该没问题」。
@@ -27,7 +27,7 @@
 | `core/layout/.../GlyphFactory.kt` | 字形装配（骨架字形），坐标只从 `event_x` 派生 |
 | `core/layout/.../ScoreLayoutEngine.kt` | `LayoutEngine.build` 实现、前置条件、预算/取消、`built_from`、`layout_id` |
 | `core/layout/.../ScoreLayoutResult.kt` | `LayoutResult` 实现；额外提供按 system 失效（实现扩展） |
-| `core/layout/src/commonTest/...` | 42 条断言（结构 / event_x / 断行 / 分页 / 反复与映射 / 契约边界 / 性能） |
+| `core/layout/src/commonTest/...` | **64 条断言**（结构 / event_x / 断行 / 分页 / 反复与映射 / 避让 / 加线 / 契约边界 / 性能） |
 
 ---
 
@@ -120,32 +120,43 @@ gap(i) = (minimum_note_spacing_spaces
 
 ---
 
-## 5. 纵向几何与分页：为什么是 7 行而不是 10 行
+## 5. 纵向几何与分页：为什么是 7 行而不是 9 行
 
-一个 system 的内容高（以 space 为单位）：
+**T-0303 重算过**（`staff_to_tab_gap_spaces` 2.0 → 4.0，给低音区的 2 条加线留位置；
+推导见 `renderer.md` §6.7b）。一个 system 的内容高（以 space 为单位）：
 
 ```
 五线谱 4（5 线，线距 1 space）
-+ 空隙 2（staff_to_tab_gap_spaces）
++ 空隙 4（staff_to_tab_gap_spaces；原 2）
 + 六线谱 5 × 2（6 弦，弦距 2 space）= 10
-= 16 space
-system 重复间距 = 16 + 上留白 3 + 下留白 2 = 21 space
+= 18 space（原 16）
+system 重复间距 = 18 + 上留白 3 + 下留白 2 = 23 space（原 21）
 ```
 
-线距 1.50 mm、5.20 px/mm → 1 space = 7.8 px → 21 space = **163.8 px**。
+线距 1.50 mm、5.20 px/mm → 1 space = 7.8 px → 23 space = **179.4 px**。
 iPad Pro 13" 竖屏逻辑分辨率 1032×1376，页边距 6 space = 46.8 px：
 
 ```
 可用高 = 1376 − 2×46.8 = 1282.4 px
-1282.4 / 163.8 = 7.83  → 每页 7 行
+1282.4 / 179.4 = 7.15  → 每页 7 行（T-0303 前是 7.83 → 同为 7 行）
 ```
 
-反事实：若把六线谱弦距改成**五线谱的 1 space**，内容高变 11 space、重复间距 16 space = 124.8 px，
-`1282.4 / 124.8 = 10.27` → **每页 10 行**。这正是 spike T-0005 说「弦距 2 space 会把整页行数
-从 10 压到 7」在实现里的落点，`LayoutPageTest` 两条断言分别钉住 7 与 10（且断言内容高差恰好 5 space）。
+反事实：若把六线谱弦距改成**五线谱的 1 space**，内容高变 13 space（原 11）、重复间距 18 space = 140.4 px，
+`1282.4 / 140.4 = 9.13` → **每页 9 行**（T-0303 前是 10 行：空隙多了 2 space，商从 10.27 掉到 9.13）。
+这一条是 spike T-0005「弦距 2 space 会把整页行数压下去」在实现里的落点，`LayoutPageTest`
+两条断言分别钉住 7 与 9（且断言内容高差恰好 5 space——两档只差弦距，空隙相同）。
 
-水平方向同一条约束：200 小节 / 每行 8 小节 = **25 个 system**（与弦距无关，由水平间距决定），
-所以 `200 小节` 的谱面是 4 页（25/7）。`LayoutRules.PERFORMANCE`（线距 2.88 mm）→ 50 个 system / 17 页。
+水平方向同一条约束，但**首列要让过谱号**（T-0303，(a)）：可放音符的宽度 =
+`usable_width − system_indent_spaces`（0.3 + 2.8 + 1.2 = 4.3 space，见 §6）。
+
+- 1.50 mm：可用宽 938.4 px，扣掉 33.5 px 后 904.9 px；8 小节需要 31 × 3.6 space = 111.6 space
+  = 870.5 px ≤ 904.9 → **仍是每行 8 小节 = 25 个 system = 4 页**（与 T-0303 前相同）。
+- 2.88 mm：页边距按 space 放大到 89.9 px，可用宽 852.3 px，扣掉 indent 64.4 px 后 787.9 px；
+  4 小节需要 15 × 3.6 space = 808.5 px > 787.9 → **3 小节/行 = 67 个 system / 23 页**
+  （T-0303 前是 4 小节/行 = 50 system / 17 页）。
+  **旧值放得下 4 小节，是因为首列音符压在谱号上**（renderer.md §6.7a 的 bug）；
+  修掉重叠必然要付这段横向空间。若要在大线距下保住 4 小节/行，该调的是
+  `page_margin_spaces` 或给演奏模式一套更小的边距规则，**不是**把首列塞回谱号底下。
 
 三种 `LayoutMode` 只影响分页几何（`PageGeometry`）：
 
@@ -170,9 +181,18 @@ iPad Pro 13" 竖屏逻辑分辨率 1032×1376，页边距 6 space = 46.8 px：
 - 事件字形（`notehead` / `rest` / `fret_number` / `left_finger` / `right_finger`）的
   **中心 = event_x**，且都带 `event_linear_index`；与事件无关的字形（谱线、谱号、小节线）为 `null`。
 - 尺寸（space）：符头 1.18 × 0.95；文字字号 1.30，单字符估算宽 0.62（只用于留白）；
-  谱线粗 0.085；小节线粗 0.12。全部来自 `LayoutRules`，渲染层不要各算一套。
+  谱线粗 0.085；小节线粗 0.12；加线宽 1.70。全部来自 `LayoutRules`，渲染层不要各算一套。
 - 谱线：五线谱 5 条，`y = staff_top + i × 1 space`（i = 0..4）；六线谱 6 条，
   `y = tab_top + (string − 1) × 2 space`，**1 弦在最上、6 弦在最下**。
+- **首列让过谱号**（T-0303）：谱号占位 `x = page_margin + clef_inset_spaces`（0.3 space）、
+  `width = clef_width_spaces` = **2.8 space**（覆盖 Bravura 墨迹实宽 2.68 space）；
+  首列中心 `event_x[0] = page_margin + system_indent_spaces`（0.3 + 2.8 + 1.2 = **4.3 space**），
+  因此符头左缘在谱号占位盒右缘之外。**谱线仍从 `page_margin` 画起**（谱号画在谱线之上、
+  首列之前），真正被内缩的只有「可放音符的那一段」。
+- **加线（`ledger_line`，T-0303）**：谱表外的音按线位补短横线。线心 = `y + height/2`、
+  线粗 = `height`、横向以 `event_x` 为中线、宽 1.7 space（符头 1.18 + 每侧 0.26 出边——
+  取 1.2 时符头会把线整条盖住，见 `LayoutRules.ledger_line_width_spaces`）。
+  线位是半 space 的偶数倍：谱表下方 −2、−4…（C4 = 1 条、A3/G3 = 2 条），上方 +10、+12…。
 - 五线谱音高基准：**最下面一条线 = E4**（`VerticalMapper.E4_DIATONIC_INDEX`），
   自然音级差 1 个 → 半个 space。休止符画在第三线附近。
 - 小节线：列间小节线画在「前一列到本列的中点」；行尾小节线画在内容右边界
@@ -181,9 +201,14 @@ iPad Pro 13" 竖屏逻辑分辨率 1032×1376，页边距 6 space = 46.8 px：
   （先五线谱线、再六线谱线、再谱号、再逐列事件与列间小节线、最后收尾小节线），
   所以同输入的 `glyphs` 列表逐字段相等（幂等断言依赖这一点）。
 
-`kind` 当前只会出现：`staff_line`、`string_line`、`clef`、`notehead`、`rest`、`fret_number`、
-`left_finger`、`right_finger`、`barline`。契约里其余 kind（stem / beam / tie / slur / accidental / other）
-**尚未产出**。
+`kind` 当前只会出现：`staff_line`、`string_line`、`ledger_line`、`clef`、`notehead`、`rest`、
+`fret_number`、`left_finger`、`right_finger`、`barline`。契约里其余 kind
+（stem / beam / tie / slur / accidental / other）**尚未产出**。
+
+`Glyph.kind` 在契约里是**开放字符串**（`contracts/idl/Model.kt` 的 KDoc 与
+`layout-result.schema.json` 都只给了示例列表，没有 enum），所以新增 `ledger_line`
+**不需要改契约**、也不需要 A0 盖章；但示例列表因此少了这个名字，A0 同步一下文档即可
+（本轮不动 `contracts/`）。
 
 ---
 
@@ -191,7 +216,9 @@ iPad Pro 13" 竖屏逻辑分辨率 1032×1376，页边距 6 space = 46.8 px：
 
 按对用户体验的影响排序，都属于 T-0301 / T-0306 或后续卡：
 
-1. ~~**纵向避让**~~ → **已完成（T-0301，提交 53872b7 / 0d58485）**。
+1. ~~**纵向避让**~~ → **已完成（T-0301，提交 53872b7 / 0d58485）**，**T-0303 增补**：
+   符头/休止符/加线**落进标记带时**当固定障碍（`VerticalPriority.blocksMarkers`），
+   标记绕开它们；结构线（谱线/弦线/小节线/谱号）仍然不是障碍——品位数字必须居中在弦线上。
    现在走「发射草稿 → 逐列避让 → 装配」三阶段，`VerticalAvoidance.kt` 按七级优先级排布：
    符头与谱线 > 临时记号/调号/拍号/谱号 > 延音线/连音线 > 品位数字 > 左手圈号 >
    右手 pima > 力度速度表情；第 1–3 级不可移动。纵向方向：圈号在上、品位数字居中弦线、pima 在下。
@@ -204,7 +231,9 @@ iPad Pro 13" 竖屏逻辑分辨率 1032×1376，页边距 6 space = 46.8 px：
 3. **反复在页面上看不出来**（见第 8 节）：段落只印一遍是对的，但**没有画 `|:` `:|` 与一二房**，
    读者看不出哪里要反复。渲染层要画反复记号，需要「反复记号在谱面上的位置」，
    目前 `LayoutResult` 里没有（时间轴只给线性序号 → 位置，不给记号）。
-4. 没有符干、符桁、连音线弧、临时记号、调号/拍号/速度记号宽度；谱号只占位不画字形
+4. ~~**谱表外加线**~~ → **已完成（T-0303）**：`ledger_line`（第 1 级、不可移动），
+   线位由音高算（§6），谱表间隙提到 4 space 给它留位置（§5）。
+   仍缺：符干、符桁、连音线弧、临时记号、调号/拍号/速度记号宽度；谱号只占位不画字形
    （渲染层按 SMuFL 4 space 尺度自己画）。
 5. 末行不拉满、慢速乐段不压缩；没有手工断行覆盖（「宁可挤一点也不换行」）。
 6. 断行不感知旋律/乐句；没有「避免连续 3 行在同一位置换行」一类审美规则。
@@ -257,13 +286,17 @@ iPad Pro 13" 竖屏逻辑分辨率 1032×1376，页边距 6 space = 46.8 px：
 环境：macOS 27.0.1 / arm64 / OpenJDK 21.0.2，200 小节 × 4 事件 = 800 事件的谱面，
 预热 3 次后 7 次取中位数，四轮：
 
+T-0303 重测（2026-12-14，同一台机器，同一条命令）：
+
 | 场景 | 实测 | system / 页 |
 |---|---|---|
-| 线距 1.50 mm（竖屏整页） | **1.38–1.50 ms** | 25 / 4 |
-| 切到 2.88 mm | **1.24–1.49 ms** | 50 / 17 |
-| 2.88 mm 演奏模式 | **1.11–1.23 ms** | 50 / 50 |
+| 线距 1.50 mm（竖屏整页） | **1.4–2.1 ms** | 25 / 4（不变） |
+| 切到 2.88 mm | **1.3–1.9 ms** | **67 / 23**（原 50 / 17，见 §5 的横向重算） |
+| 2.88 mm 演奏模式 | **1.2–1.5 ms** | **67 / 67**（原 50 / 50） |
+| 纵向避让（800 列 / 2400 标记） | **0.13–0.24 ms**（预算 5 ms） | — |
 
-预算 200 ms（N-06），最慢 1.50 ms → **余量 ≥130 倍**。
+预算 200 ms（N-06），最慢 2.1 ms → **余量 ≥95 倍**。
+system 数变多是「首列让过谱号」的直接后果（§5），不是排版变慢。
 比「按演奏顺序展开」那一版慢约 0.3 ms：多的是按 (小节, onset) 分列时逐小节摊平、
 把「线性序号 → 列」映射建出来（`HashMap` + 800 次查找）、以及谱面事件要保留
 `linear_indices` 列表（同一音多遍）。单声部小节不再重复排序（`Measure.scheduledEvents`），
@@ -280,17 +313,22 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 
 ---
 
-## 10. 断言地图（42 条）
+## 10. 断言地图（64 条）
+
+（数字是 `./gradlew :core:layout:jvmTest` 跑完 `build/test-results/jvmTest/*.xml` 的实测条数，
+不是估值。T-0301 加进来时这张表漏了 `LayoutAvoidanceTest`，T-0303 一并补齐。）
 
 | 测试类 | 条数 | 钉住的东西 |
 |---|---|---|
-| `LayoutStructureTest` | 14 | 覆盖完整不重叠、递进 span、纵向不重叠、越界、失效标记、过期拒绝、空指法/空谱、幂等（逐位）、两端对齐、glyph 结构、休止符、和弦共享一列 |
-| `LayoutEventXTest` | 5 | 五线谱/六线谱两条读路同值（0.0 容差）、子集坐标与整页相等、PAGE/PERFORMANCE 断行与 x 相同、SPREAD 重排后子集不变、glyph 中心 = event_x |
+| `LayoutStructureTest` | 15 | 覆盖完整不重叠、递进 span、纵向不重叠、越界、失效标记、过期拒绝、空指法/空谱、幂等（逐位）、两端对齐（首列 = 左边界 + 谱号缩进、谱线仍从页边距起）、**首列让过谱号**、glyph 结构、休止符、和弦共享一列 |
+| `LayoutEventXTest` | 5 | 五线谱/六线谱两条读路同值（0.0 容差）、子集坐标与整页相等、PAGE/PERFORMANCE 断行与 x 相同、SPREAD 重排后子集不变、glyph 中心 = event_x（含 `ledger_line`） |
 | `LayoutLineBreakTest` | 4 | 无延音时按小节线断、跨小节延音不拆、连音线不封边、延音封边后提前断行 |
-| `LayoutPageTest` | 4 | 每页 7 行（2 space 弦距）、1 space 时 10 行（反事实对照）、竖屏双页堆叠且 x 不变、横屏行数更少 |
+| `LayoutPageTest` | 4 | 每页 7 行（2 space 弦距 + 4 space 空隙，23 space/行）、1 space 时 **9 行**（反事实对照）、竖屏双页堆叠且 x 不变、横屏行数更少 |
 | `LayoutTimelineTest` | 9 | **反复只印一遍**（与非反复版 system / 小节区间 / event_x 逐位相同）、同一 note 的多遍共享 x 与列（且回跳点 x 变小）、映射覆盖全部线性事件且不同音不并列、`linear_index_span` 非连续、指法按 note_id 且一个音只印一处、过期时间轴拒绝、非连续线性序号拒绝、线性事件在乐谱里找不到时拒绝、时间轴变化改 layout_id |
-| `LayoutContractEdgeTest` | 5 | 取消、零预算、`built_from`、缓存键（viewport/mode/rules/revision）、按 system 失效 |
-| `LayoutPerformanceTest` | 1 | 200 小节重排 ≤200 ms（每次重新实测并打印） |
+| `LayoutAvoidanceTest` | 12 | 碰撞不重叠、带边界、高优先级不动、方向约定（圈上/数字中/pima 下）、同级整字高错开、极端拥挤按优先级丢弃并记账、位移上限、正常谱面零丢弃、幂等、x 不受标记影响、七级优先级表（含 `ledger_line` 与 `blocksMarkers`） |
+| `LayoutLedgerLineTest` | 8 | **加线条数**（C4=1 / A3=2 / G3=2、谱表内 0、上方 +10 起）、线位网格、中心 = event_x 且比符头宽、同列共享只画一次、第 1 级不可移动且标记让路、低音区本列标记仍居弦线、休止符无加线 |
+| `LayoutContractEdgeTest` | 5 | 取消、零预算、`built_from`（engine 0.4.0）、缓存键（viewport/mode/rules/revision）、按 system 失效 |
+| `LayoutPerformanceTest` | 2 | 200 小节重排 ≤200 ms、避让 ≤5 ms（每次重新实测并打印） |
 
 加断言时的约定：**不要**写「差不多个位数」的容差——坐标断言用 `0.0` / `1e-9`；
 幂等断言用 `List.equals` 与 `toBits()`；所有断言都写在 `commonTest`（同一份在 jvm 与 iOS 上都要成立）。
@@ -308,6 +346,15 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 - 已知取舍：拥挤时低优先级**整类丢弃**（不变式干净，代价是六音密集和弦会丢掉全部 pima）；
   「就近」可能把圈号推到弦线下方（要严格分侧就得加侧向约束、牺牲可放置数）。
 
+**T-0303 三处排版正确性 — 已完成（本轮）**
+- (a) 首列让过谱号：`LayoutRules.system_indent_spaces`（0.3 + 2.8 + 1.2 = 4.3 space），
+  `ScoreLayoutEngine` 用它算 `contentLeft / contentWidth`，**可放音符的宽度因此减少**；
+  `clef_width_spaces` 2.0 → 2.8（覆盖 Bravura 墨迹 2.68）；
+- (b) `staff_to_tab_gap_spaces` 2.0 → 4.0：每页 7 行不变，但 2.88 mm 下 4 小节/行 → 3 小节/行（§5）；
+- (c) `ledger_line`：`GlyphFactory.emitLedgerLines` + `VerticalMapper.ledgerLineSteps`；
+  第 1 级、不可移动；`VerticalPriority.blocksMarkers` 让符头/休止符/加线成为标记的障碍；
+- 规则版本 1.1.0 → **1.2.0**，`ENGINE_VERSION` 0.3.0 → **0.4.0**（几何与字形集合都变了）。
+
 **T-0302 按 system 取子集**
 - 已实现：`LayoutResult.system(i)` + `eventX(li)`，子集内是页面坐标、相对间距不变；
 - `PERFORMANCE` 模式已经是一行一页（`pages.size == system_count`，每页 1 个 system），
@@ -319,6 +366,9 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
   `timeline.events[li].pass_number` 自己标，不能指望 x 区分；`Glyph.event_linear_index`
   取的是**最早一遍**的序号，别拿它当「当前播放位置」。
 - 反复记号、谱号字形、符干符桁都需要新数据（见第 7 节第 3、4 条），不要在渲染层临时补算 x。
+- `ledger_line` 已由排版层产出（T-0303），渲染层按谱线同一种画法落笔（线心 = `y + height/2`）；
+  新增 kind 时记得在 `SystemPainter` 加一条分支 + 一条契约测试，否则会被记进
+  `RenderStats.unknown_kinds` 而不画出来。
 
 ---
 
@@ -336,7 +386,12 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
    32 小节反复 5 次就印成 160 小节——产品直接用不了。它不是 A/B 方案里的一个选项，
    是第一版实现的前提错了。教训：**发现前提错就当轮停手**，别在错误框架上继续铺测试；
    这版为此删掉了两条属于旧框架的断言（回跳换行、按遍切链），而不是把它们放宽成「差不多」。
-6. **`event_x.size == span 长度` 与「span 允许非连续」互斥**：`LayoutEngine.md` 的
+6. **改一个间距会连锁三处**（T-0303 实测代价）：把 `staff_to_tab_gap_spaces` 从 2 提到 4，
+   除了行数（7 行没变，但 1-space 反事实从 10 行变 9 行）以外，还会改变**避让带的高度**，
+   进而改变「六弦墙」这类极端拥挤断言的 placed/dropped 计数。同类还有：首列缩进会改变
+   `usableWidth`，让窄视口断行断言的 fixture 宽度（320 px）连一整个小节都装不下。
+   做法：**先算清楚要动哪几条断言、为什么动**，再改；不要为了「测试全绿」去放宽断言。
+7. **`event_x.size == span 长度` 与「span 允许非连续」互斥**：`LayoutEngine.md` 的
    「对齐」条款与 `eventX` 的「等于 `event_x[li - span.from]`」仍是旧的连续假设
    （`SystemLayout` 的 KDoc 也还写着「长度 = span 长度」）。实现按「`event_x` 按印出顺序、
    `eventX` 查映射」落地：无反复谱面上两者数值仍然相同，有反复时只有 `eventX` 可用。
