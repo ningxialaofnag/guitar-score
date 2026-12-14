@@ -6,6 +6,9 @@ import org.gradle.api.artifacts.ProjectDependency
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
+    // :ui 与 :ui:preview 用；根这里只声明版本，不应用。
+    alias(libs.plugins.compose.multiplatform) apply false
+    alias(libs.plugins.compose.compiler) apply false
 }
 
 allprojects {

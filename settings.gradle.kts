@@ -44,3 +44,13 @@ include(
     ":core:musicxml",
     ":core:omr",
 )
+
+// L7 渲染层（T-0305 / A3）：三端共享的 Compose Multiplatform 看谱界面与 Renderer 实现。
+// core/ 必须零平台依赖，所以渲染不在 core/layout 里做；ui 是 core 之上的展示层，
+// 只依赖 :contracts（Renderer/LayoutResult/Glyph）与 :core:layout（LayoutResult 实现），
+// 不依赖 :core:semantic（渲染层拿不到时间轴，F-04 就从结构上不可能违反）。
+include(":ui")
+
+// 桌面预览宿主：唯一允许把 MusicXML → Score → Timeline → Layout 全链路串起来的地方。
+// 它是开发用的可执行程序，不是业务模块；:ui 本身对 :core:semantic/:core:musicxml 零依赖。
+include(":ui:preview")

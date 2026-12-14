@@ -60,7 +60,7 @@ roles:
   A3:
     name: 排版渲染
     goal: 让五线谱和六线谱共用同一套横坐标，并保证竖屏下「看得清」。
-    write: [core/layout/, docs/handoff/]
+    write: [core/layout/, docs/handoff/, ui/]
     read: ["*"]
     forbid:
       - 不自算第二套坐标

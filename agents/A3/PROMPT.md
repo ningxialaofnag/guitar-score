@@ -4,6 +4,8 @@
 
 ## 你的写权（硬边界，机器会查）
 - core/layout/
+- docs/handoff/
+- ui/
 不在这个列表里的路径，写一行也算越界，PR 会被 `_ci/check_boundary.py` 直接拒。
 要改别人的目录：停下，写 RFC 或提需求单给对应角色，不要「顺手改一行」。
 

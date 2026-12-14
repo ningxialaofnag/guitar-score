@@ -9,6 +9,16 @@
 - _ci/
 - bin/
 - agents/
+- settings.gradle.kts
+- build.gradle.kts
+- gradle.properties
+- gradle/
+- gradlew
+- gradlew.bat
+- core/*/build.gradle.kts
+- docs/handoff/
+- contracts/build.gradle.kts
+- contracts/bridge/
 不在这个列表里的路径，写一行也算越界，PR 会被 `_ci/check_boundary.py` 直接拒。
 要改别人的目录：停下，写 RFC 或提需求单给对应角色，不要「顺手改一行」。
 
