@@ -27,7 +27,7 @@ cards:
     state: doing
     at: "2026-12-14"
     commit: 9d8da91
-    note: 许可证定 Apache-2.0；产品明确不做服务端，故 AGPL/GPL 一律不可用。Audiveris 三处不成立（Java 桌面进不了移动端／AGPL 上不了架／无服务端），识别候选收敛为四条，见 ADR-004
+    note: 许可证现为 Apache-2.0；因不做 iOS、不做服务端，AGPL 路线重新变为可行——改 AGPL 可内置 Audiveris（安卓端上跑），且能挡下游闭源商业化。待拍板，见 ADR-003 二次更正与 ADR-004
   T-0004:
     state: doing
     at: "2026-12-14"
