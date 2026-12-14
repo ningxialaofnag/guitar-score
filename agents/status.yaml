@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 30 张，W5 听音链路推进（PCM 采集/降噪/分块 + 起音检测 + 音高检测 + 增量对齐 + 错误分级与逐音报告已落地）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 31 张，W5 听音链路收官（PCM 采集/降噪 + 起音 + 音高 + 增量对齐 + 错误分级与逐音报告 + 转谱出口：演奏经量化与延音线拆分产出可编辑单声部谱面，命令行导出 MusicXML 并往返复检）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
 
 waves:
   W0: doing
@@ -116,6 +116,11 @@ cards:
     commit: a98ba9a
     note: PCM 采集接入层落地（A5 core/audio + A4 iOS 装配）。公共管线：交错 Float→单声道下混、DC 阻断+55 Hz 高通、零延迟自适应扩展器（20 分位噪声底、阈值 3×、attack 1 ms/release 80 ms、增益 0.05…1）、512 帧分块与样本数时间戳；18 个 core/audio 测试全绿，白噪声实测衰减 18.6 dB，512 帧 DSP 0.010 ms/块（预算 20 ms）。iOS 用 AVAudioEngine + 512 帧 tap（playAndRecord/measurement、44.1 kHz、5 ms IO 缓冲、异步权限），新增「听音自检」页（--audio-check/--audio-check-start）与 NSMicrophoneUsageDescription；app 67 测试全绿（新增 8）。模拟器无头 CoreSimulator 的 AVAudioEngine 会 abort，已显式拒绝并显示错误（截图 docs/handoff/assets/audio-check-error.png）。缺口：真机采集与声学延迟未测（N-14/T-0007）、安卓/鸿蒙平台实现未接、降噪只压间歇噪声；ADR-005 仍为提议。
 
+  T-0506:
+    state: done
+    at: "2026-12-14"
+    commit: 7dae87b
+    note: 转谱出口（单声部）落地（A5 core/audio + A8 score-lint）。ScoreTranscriber 把「听到的音」整理成可编辑谱面：丢低置信度音/负时间/重复同音（丢音记原因）→ 拍速（显式 bpm，否则起音间隔中位数，折进 60…160 BPM，音太少退回兜底）→ 起音吸附十六分网格（相邻至少一格，防止 5 ms 内的两次误检被压成同一 tick；起点吸到 tick 0，不把准备时间写成休止）→ 时值取到下一个起音、末音取前面时值中位数 → 跨小节拆成延音线起止段（中间段起止都为 true，同一 tie_group_id，F-03：终点不挂右手）→ 单声部 Score。同网格多音写成和弦（首音 chord_id=null、其余指向首音 note_id），重复同音只留一个。刻意固定的口径：调号一律 C 大调 + 升号拼写（单声部猜调号会猜错，错调号比没调号更糟）、指法全留空（--finger 才走 A1）、所有音 review_status=pending、不检测断音所以不产出休止。pairDetections 用 0.25 s 窗口把 OnsetEvent 与 PitchResult 配对、置信度取较小值，配不上音高的起音不猜音。报告 TranscriptionReport 给 accepted/dropped/chordOnsets/bpm+来源/吸附偏差均值与最大/事件数/小节数/needsReview+四类原因（同时发声、未落网格、拍速是估的、有音被丢）。命令行 score-lint transcribe 读检测结果 JSON、导出 MusicXML 再重新导入复检（音高与起音位置逐条一致才退出 0）；--finger 复用真实 Pipeline 求解并回写，实测 12/12 指法写回、硬约束 0 违反。实测：core/audio 84→104 测试（新增 20），score-lint 新增 6 个用例，全量 jvm 726→752 / 0 失败，G0（A5、A8 各一次）通过含 KMP 双目标；产物 docs/handoff/assets/transcribed-demo.musicxml 与用 :ui:preview 渲染的 transcribed-demo.png（4 小节 / 12 字形组）。缺口：契约 SourceProvenance 没有「转谱」取值（现用 MANUAL + source_note，需 A0 RFC，编号 N-15）；不检测断音/休止；复调只写成和弦不解析声部走向；拍速只有相对意义；未接界面（练习结束页与导出入口属 T-0508/A4）；阈值只在合成时间戳验过。见 docs/handoff/transcription.md。
   T-0505:
     state: done
     at: "2026-12-14"
