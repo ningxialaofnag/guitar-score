@@ -52,6 +52,12 @@ cards:
     commit: c6e54be
     note: 候选枚举 38 个测试全绿；与指板表双向一致；300 音热态 2.5 µs/页；遗留 6 项规则待裁决
 
+  T-0202:
+    state: doing
+    at: "2026-12-14"
+    commit: —
+    note: 六项软代价，权重外置到 rules/ 版本化，可解释分项
+
   T-0201:
     state: done
     at: "2026-12-14"
