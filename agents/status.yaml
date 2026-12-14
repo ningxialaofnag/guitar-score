@@ -19,20 +19,38 @@ waves:
 
 cards:
   T-0001:
-    state: doing
+    state: done
     at: "2026-12-14"
-    commit: 72939ec
-    note: 契约区目录与哈希快照锁已就位；9 个接口 IDL、5 个 schema 与符合性测试待写
+    commit: 2f2c8f4
+    note: 九个接口 IDL + 行为契约 + 五个 JSON Schema + 九个符合性测试骨架；schema 校验与 Kotlin 编译均通过；遗留 Q1–Q13 待 A1/A2/A5/A6 复核
   T-0006:
-    state: doing
+    state: done
     at: "2026-12-14"
     commit: 9d8da91
     note: 已落定：许可证维持 Apache-2.0；识别引擎定为 oemer（MIT，ONNX 模型 + 三端 onnxruntime）；Audiveris 因 iPad 无 JVM 出局，与许可证无关。见 ADR-004、ADR-009
+  T-0008:
+    state: doing
+    at: "2026-12-14"
+    commit: —
+    note: oemer 模型下载与 onnxruntime 实测中；同时统计后处理移植量
+
+  T-0005:
+    state: doing
+    at: "2026-12-14"
+    commit: —
+    note: CMP 自绘谱面可行性 spike：iOS 目标、Skia 绘制性能、SMuFL 字体、缩放重排
+
+  T-0002:
+    state: doing
+    at: "2026-12-14"
+    commit: —
+    note: 定弦与指板表 120 位全对，支持任意 Tuning 与变调夹
+
   T-0004:
     state: doing
     at: "2026-12-14"
-    commit: 7a25902
-    note: G0 八条 + 写权边界检查可跑；语言已定 KMP，CI 需接 jvm/iosArm64/ohosArm64 三目标与 kmp-target-check
+    commit: 4ab7234
+    note: KMP 三目标骨架与 kmp-target-check 已接，G0 本地全绿（含依赖方向与契约快照）；剩远端 CI 流水线与 ohosArm64 工具链接入
 
 milestones:
   - id: M0
