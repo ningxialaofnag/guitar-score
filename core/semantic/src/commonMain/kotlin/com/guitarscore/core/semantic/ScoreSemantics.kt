@@ -22,8 +22,8 @@ import com.guitarscore.contract.Semantics
  * - [expand]：把反复/一二房/D.C./D.S./Coda/Fine 展开成唯一线性序列。详细规则、
  *   死循环防护口径、线性序号语义与“拿不准的记谱规则”都写在 [PlaybackExpander] 的
  *   KDoc 里（那份是权威说明，避免两处各写一套）。
- * - [validate]：返回结构化问题列表，不抛异常。检查项与未实现项（变音作用域
- *   R1–R7 属 T-0102）写在 [ScoreValidator] 的 KDoc 里。
+ * - [validate]：返回结构化问题列表，不抛异常。检查项（含变音作用域 R1–R7）与
+ *   口径写在 [ScoreValidator] 的 KDoc 里；作用域解析本身在 [AccidentalResolver]。
  *
  * ## 扩展重载
  *

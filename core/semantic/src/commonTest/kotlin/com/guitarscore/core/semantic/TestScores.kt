@@ -1,11 +1,14 @@
 package com.guitarscore.core.semantic
 
+import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.Jump
 import com.guitarscore.contract.JumpKind
+import com.guitarscore.contract.KeyMode
+import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.contract.Measure
 import com.guitarscore.contract.Part
@@ -85,6 +88,7 @@ internal fun event(
 ): Event {
     val sounding = !rest
     val pitchClass = ((midi % 12) + 12) % 12
+    val alter = if (!sounding) null else if (pitchClass in SHARP_PITCH_CLASSES) 1 else 0
     return Event(
         note_id = noteId,
         measure_index = measureIndex,
@@ -95,9 +99,15 @@ internal fun event(
         pitch_midi = if (sounding) midi else null,
         pitch_name = if (sounding) Pitch(midi).fullName else null,
         step = if (sounding) PITCH_STEPS[pitchClass] else null,
-        alter = if (!sounding) null else if (pitchClass in SHARP_PITCH_CLASSES) 1 else 0,
+        alter = alter,
         octave = if (sounding) midi / 12 - 1 else null,
-        accidental_display = null,
+        // 谱面自洽：有升降就必须写出对应的临时记号，否则 validate 会（正确地）报
+        // ACCIDENTAL_REQUIRED。需要“缺记号”的用例请用 spelled() 显式构造。
+        accidental_display = when (alter) {
+            1 -> AccidentalDisplay.SHARP
+            -1 -> AccidentalDisplay.FLAT
+            else -> null
+        },
         is_rest = rest,
         is_grace = grace,
         grace_steal_time = null,
@@ -120,6 +130,85 @@ internal fun event(
         review_status = null,
     )
 }
+
+/** 十二个音名到半音数的偏移（C=0）。 */
+private val STEP_SEMITONES: Map<PitchStep, Int> = mapOf(
+    PitchStep.C to 0,
+    PitchStep.D to 2,
+    PitchStep.E to 4,
+    PitchStep.F to 5,
+    PitchStep.G to 7,
+    PitchStep.A to 9,
+    PitchStep.B to 11,
+)
+
+/** 书写音高 → MIDI：`12 * (octave + 1) + step + alter`。 */
+internal fun midiOfSpelling(step: PitchStep, alter: Int, octave: Int): Int =
+    12 * (octave + 1) + (STEP_SEMITONES[step] ?: 0) + alter
+
+/**
+ * 按**书写拼写**构造一个音：`step / alter / octave` 显式给出，`pitch_midi` 由它们推出。
+ *
+ * 变音作用域用例不能用 [event]（它按 MIDI 反推拼写、且默认没有临时记号），
+ * 否则“写的是什么”和“听起来是什么”搅在一起，正好是 R6/R7 要分开的两件事。
+ */
+@Suppress("LongParameterList")
+internal fun spelled(
+    noteId: String,
+    measureIndex: Int,
+    step: PitchStep,
+    octave: Int,
+    alter: Int = 0,
+    onset: Long = 0L,
+    duration: Long = WHOLE_BAR,
+    voiceIndex: Int = 0,
+    staffIndex: Int = 0,
+    display: AccidentalDisplay? = null,
+    tie: TieState? = null,
+    grace: Boolean = false,
+    stringId: Int? = null,
+    fret: Int? = null,
+): Event {
+    val midi = midiOfSpelling(step, alter, octave)
+    return Event(
+        note_id = noteId,
+        measure_index = measureIndex,
+        voice_index = voiceIndex,
+        staff_index = staffIndex,
+        onset_tick = onset,
+        duration_tick = if (grace) 0L else duration,
+        pitch_midi = midi,
+        pitch_name = Pitch(midi).fullName,
+        step = step,
+        alter = alter,
+        octave = octave,
+        accidental_display = display,
+        is_rest = false,
+        is_grace = grace,
+        grace_steal_time = null,
+        chord_id = null,
+        tie = tie,
+        slur_ids = emptyList(),
+        articulations = emptyList(),
+        ornaments = emptyList(),
+        techniques = null,
+        dynamics = null,
+        velocity = null,
+        stem_direction = null,
+        beam_group_id = null,
+        string_id = stringId,
+        fret = fret,
+        left_finger = null,
+        right_finger = null,
+        fingering_confidence = null,
+        fingering_source = null,
+        review_status = null,
+    )
+}
+
+/** 一条调号声明。 */
+internal fun keySignature(measureIndex: Int, fifths: Int, mode: KeyMode = KeyMode.MAJOR): KeySignature =
+    KeySignature(measure_index = measureIndex, fifths = fifths, mode = mode)
 
 internal fun tie(isStart: Boolean, isStop: Boolean, groupId: String): TieState =
     TieState(is_tie_start = isStart, is_tie_stop = isStop, tie_group_id = groupId)
@@ -172,6 +261,7 @@ internal fun scoreOf(
     voltas: List<Volta> = emptyList(),
     jumps: List<Jump> = emptyList(),
     slurs: List<Slur> = emptyList(),
+    keySignatures: List<KeySignature> = emptyList(),
     timeSignatures: List<TimeSignature> = listOf(TimeSignature(measure_index = 0, beats = 4, beat_type = 4)),
     ticksPerQuarter: Int = TPQ,
 ): Score = Score(
@@ -194,7 +284,7 @@ internal fun scoreOf(
     playback_map = PlaybackStructure(repeats = repeats, voltas = voltas, jumps = jumps),
     slurs = slurs,
     tempo_map = emptyList(),
-    key_signatures = emptyList(),
+    key_signatures = keySignatures,
     time_signatures = timeSignatures,
     rehearsal_marks = emptyList(),
     revision_history = emptyList(),

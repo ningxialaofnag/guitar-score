@@ -25,11 +25,32 @@ import com.guitarscore.contract.Volta
  * - 延音线与连音线的 F-03 断言（终点右手为空、hammer/pull 同弦、两端音高关系）；
  * - 指法字段范围与“同一时刻同弦不同品”冲突。
  *
- * ## 尚未实现（留给 T-0102）
+ * ## 变音作用域（T-0102）
  *
- * 变音记号作用域 R1–R7（含 tie 跨小节延续）没有实现：`Event` 上虽然有
- * `step/alter/octave/accidental_display`，但作用域计算要按 `(小节, 八度, 音名)`
- * 建状态机，属于 T-0102 的范围。在这里返回“看起来合规”反而危险，因此显式不做。
+ * 用 [AccidentalResolver] 按契约 R1–R7 把每个音的最终 alter 解出来，再与
+ * `Event.alter` 比对。口径写死如下，都写进 [AccidentalResolver] 的 KDoc：
+ *
+ * - **权威关系**：`Event.alter` 是“这个音实际怎么拼写”的数据权威，`accidental_display`
+ *   是谱面上的墨。二者冲突报 [IssueCodes.ACCIDENTAL_ALTER_MISMATCH]；
+ *   `alter` 与“调号+作用域”算出来的值冲突且没有临时记号，报
+ *   [IssueCodes.ACCIDENTAL_REQUIRED]——包括“同小节前面有 ♯，这里写 ♮ 却没写还原号”
+ *   和“调号本来给 F♯，这里要 F 却没写还原号”两种常见错法。
+ * - **来源可区分**：[AlterSource] 区分“调号给的 / 本音临时记号写的 / 同小节继承的 /
+ *   跨小节延音线带过来的”，校对界面按它显示依据（契约暂未暴露该方法，见
+ *   [AccidentalResolver] 的“与契约的关系”一节）。
+ * - **多写的记号**：临时记号与作用域里的值相同时报 [IssueCodes.ACCIDENTAL_REDUNDANT]
+ *   （warn）——包括“无意义的还原号”。提醒性质的记号是合法排版习惯，所以不是 error。
+ * - **调号自身**：`fifths` 越界、挂到不存在的小节、同一小节重复声明、列表不按小节
+ *   递增，各有一条 error。
+ * - **只查拼写，不查发声音高**：不拿 `pitch_midi` 反推拼写。古典吉他的移八度谱号
+ *   （R6）与 8va（R7）本来就让“书写音高”和“发声音高”差 12，`capo` 再差几品；
+ *   拿 midi 反查会整首误报。R6/R7 因此在本层的体现是“作用域只按书写音名判定”，
+ *   有用例（同一书写音高、midi 差 12，解出的 alter 必须相同）。
+ * - **缺拼写的音不判定**：`step/octave/alter` 任一为 null（MIDI 导入没有谱面拼写）
+ *   单列在 `AccidentalResolution.unresolved_note_ids`，不猜、不补、不报错。
+ * - **反复边界**：作用域是记谱级事实，按书写顺序解析一次；状态过小节线即清空，
+ *   反复边界一定在小节线上，所以不会互相污染（有用例断言全曲反复时每个线性事件
+ *   的 alter 都等于其书写音的解析值）。
  *
  * ## 返回顺序（契约要求稳定）
  *
@@ -61,12 +82,14 @@ internal class ScoreValidator(private val score: Score) {
     fun validate(): List<Issue> {
         if (measureCount == 0) return emptyList()
 
+        checkKeySignatures()
         checkMeasureStructure()
         checkMeasureDurations()
         checkRepeats()
         checkVoltas()
         checkJumps()
         checkTies()
+        checkAccidentals()
         checkSlurs()
         checkEventFields()
         checkStringConflicts()
@@ -509,6 +532,27 @@ internal class ScoreValidator(private val score: Score) {
                                 event.note_id,
                             )
                         }
+                        val spellingDiffers = previous.step != null &&
+                            event.step != null &&
+                            (
+                                previous.step != event.step ||
+                                    previous.octave != event.octave ||
+                                    previous.alter != event.alter
+                                )
+                        if (previous.pitch_midi == event.pitch_midi && spellingDiffers) {
+                            report(
+                                IssueSeverity.ERROR,
+                                IssueCodes.TIE_SPELLING_MISMATCH,
+                                "延音链 $groupId：${previous.note_id}(" +
+                                    "${previous.step}${previous.alter?.let { alterSuffix(it) }}" +
+                                    "${previous.octave}) → ${event.note_id}(" +
+                                    "${event.step}${event.alter?.let { alterSuffix(it) }}" +
+                                    "${event.octave}) 发声音高相同但拼写不同；延音线必须连同一个" +
+                                    "书写音高，异名同音要用连音线",
+                                event.measure_index,
+                                event.note_id,
+                            )
+                        }
                         if (previous.tie?.is_tie_start != true) {
                             report(
                                 IssueSeverity.ERROR,
@@ -661,6 +705,153 @@ internal class ScoreValidator(private val score: Score) {
         }
     }
 
+    // ── 调号（R1） ──────────────────────────────────────────────────────────
+
+    private fun checkKeySignatures() {
+        val keys = score.key_signatures
+
+        for (key in keys) {
+            if (key.fifths !in MIN_FIFTHS..MAX_FIFTHS) {
+                report(
+                    IssueSeverity.ERROR,
+                    IssueCodes.KEY_SIGNATURE_OUT_OF_RANGE,
+                    "调号的 fifths=${key.fifths} 超出 -7..7；五度圈最多 7 个升号或 7 个降号",
+                    key.measure_index,
+                )
+            }
+            if (key.measure_index !in measureIndices) {
+                report(
+                    IssueSeverity.ERROR,
+                    IssueCodes.KEY_SIGNATURE_MEASURE_INVALID,
+                    "调号挂在不存在的小节 ${key.measure_index}（有效范围 0..${measureCount - 1}）",
+                    key.measure_index,
+                )
+            }
+        }
+
+        keys.groupBy { it.measure_index }.forEach { (measureIndex, declared) ->
+            if (declared.size > 1) {
+                report(
+                    IssueSeverity.ERROR,
+                    IssueCodes.KEY_SIGNATURE_DUPLICATE,
+                    "小节 $measureIndex 声明了 ${declared.size} 个调号" +
+                        "（fifths=${declared.map { it.fifths }}）；同一个小节只能有一个生效调号",
+                    measureIndex,
+                )
+            }
+        }
+
+        keys.zipWithNext().forEach { (previous, current) ->
+            if (current.measure_index < previous.measure_index) {
+                report(
+                    IssueSeverity.ERROR,
+                    IssueCodes.KEY_SIGNATURE_OUT_OF_ORDER,
+                    "调号列表不是按小节递增：${previous.measure_index} → ${current.measure_index}；" +
+                        "R1 要求“生效到下一调号”，无序列表会让生效区间不确定",
+                    current.measure_index,
+                )
+            }
+        }
+    }
+
+    // ── 变音作用域（R1–R7） ─────────────────────────────────────────────────
+
+    private fun checkAccidentals() {
+        for (event in eventsInScoreOrder) {
+            if (event.is_rest && (event.step != null || event.octave != null || event.alter != null || event.accidental_display != null)) {
+                report(
+                    IssueSeverity.ERROR,
+                    IssueCodes.REST_HAS_SPELLING,
+                    "休止符 ${event.note_id} 不应有谱面拼写" +
+                        "（step=${event.step} octave=${event.octave} alter=${event.alter}" +
+                        " accidental=${event.accidental_display?.wire}）",
+                    event.measure_index,
+                    event.note_id,
+                )
+            }
+        }
+
+        val resolution = AccidentalResolver(score).resolve()
+        for (resolved in resolution.alterations) {
+            if (resolved.written_alter !in MIN_ALTER..MAX_ALTER) {
+                report(
+                    IssueSeverity.ERROR,
+                    IssueCodes.ALTER_OUT_OF_RANGE,
+                    "事件 ${resolved.note_id} 的 alter=${resolved.written_alter} 超出 " +
+                        "-2..+2；谱面只能写重升/重降，更极端的拼写请用等音改写",
+                    resolved.measure_index,
+                    resolved.note_id,
+                )
+                continue
+            }
+
+            val display = resolved.accidental
+            if (display == null) {
+                if (resolved.resolved_alter != resolved.written_alter) {
+                    report(
+                        IssueSeverity.ERROR,
+                        IssueCodes.ACCIDENTAL_REQUIRED,
+                        missingAccidentalMessage(resolved),
+                        resolved.measure_index,
+                        resolved.note_id,
+                    )
+                }
+            } else {
+                val symbolAlter = absoluteAlterOf(display)
+                if (symbolAlter != resolved.written_alter) {
+                    report(
+                        IssueSeverity.ERROR,
+                        IssueCodes.ACCIDENTAL_ALTER_MISMATCH,
+                        "事件 ${resolved.note_id} 写着 ${display.wire}（绝对 alter=$symbolAlter），" +
+                            "但 alter=${resolved.written_alter}；记号和音高拼写必须一致" +
+                            "（重升/重降必须是 ±2）",
+                        resolved.measure_index,
+                        resolved.note_id,
+                    )
+                } else if (symbolAlter == resolved.prior_alter) {
+                    report(
+                        IssueSeverity.WARN,
+                        IssueCodes.ACCIDENTAL_REDUNDANT,
+                        "事件 ${resolved.note_id} 的 ${display.wire} 没有改变任何东西：" +
+                            "作用域里本来就被 ${describeScope(resolved)} 定成 alter=$symbolAlter；" +
+                            "提醒性质的记号合法，但如果是误写请删掉",
+                        resolved.measure_index,
+                        resolved.note_id,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun missingAccidentalMessage(resolved: ResolvedAlteration): String {
+        val spelling = "${resolved.step}${alterSuffix(resolved.written_alter)}${resolved.octave}"
+        val scope = describeScope(resolved)
+        return when (resolved.source) {
+            AlterSource.INHERITED_IN_MEASURE ->
+                "事件 ${resolved.note_id}（$spelling）没有临时记号，但同小节前面 " +
+                    "${resolved.inherited_from} 的临时记号仍生效（alter=${resolved.prior_alter}）；" +
+                    "要还原必须显式写还原号"
+            AlterSource.TIE_CARRIED ->
+                "事件 ${resolved.note_id}（$spelling）没有临时记号，但跨小节延音线把 " +
+                    "${resolved.inherited_from} 的 alter=${resolved.prior_alter} 带进了本小节；" +
+                    "要改音高必须显式写临时记号"
+            AlterSource.KEY_SIGNATURE ->
+                "事件 ${resolved.note_id}（$spelling）没有临时记号，按" + 
+                    "$scope 应为 alter=${resolved.prior_alter}，数据却是 alter=${resolved.written_alter}"
+            AlterSource.WRITTEN_ACCIDENTAL ->
+                "事件 ${resolved.note_id}（$spelling）的临时记号缺失；按" + 
+                    "$scope 应为 alter=${resolved.prior_alter}"
+        }
+    }
+
+    private fun describeScope(resolved: ResolvedAlteration): String = when (resolved.source) {
+        AlterSource.KEY_SIGNATURE ->
+            "调号 fifths=${resolved.key_fifths}（${resolved.step} 的 alter=${resolved.key_alter}）"
+        AlterSource.INHERITED_IN_MEASURE, AlterSource.TIE_CARRIED ->
+            "前面已生效的 alter=${resolved.prior_alter}"
+        AlterSource.WRITTEN_ACCIDENTAL -> "本音自己的临时记号"
+    }
+
     // ── 事件字段与同弦冲突 ──────────────────────────────────────────────────
 
     private fun checkEventFields() {
@@ -772,6 +963,18 @@ internal class ScoreValidator(private val score: Score) {
 
     private companion object {
         val RIGHT_FINGERS: Set<String> = setOf("p", "i", "m", "a")
+
+        const val MIN_FIFTHS: Int = -7
+        const val MAX_FIFTHS: Int = 7
+        const val MIN_ALTER: Int = -2
+        const val MAX_ALTER: Int = 2
+
+        /** alter 的书写后缀，只用于 message。 */
+        fun alterSuffix(alter: Int): String = when {
+            alter > 0 -> "#".repeat(alter)
+            alter < 0 -> "b".repeat(-alter)
+            else -> ""
+        }
 
         /** 契约要求稳定顺序：measure_index → note_id → code；null 排最前。 */
         val ISSUE_ORDER: Comparator<Issue> = compareBy(
