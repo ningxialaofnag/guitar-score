@@ -1,7 +1,5 @@
 package com.guitarscore.core.omr
 
-import kotlin.math.roundToInt
-
 /**
  * 一个符头候选被定位到某个五线谱系统、并换算成谱表位置（T-0507 后处理的音符级第一批）。
  *
@@ -45,19 +43,11 @@ class OmrNoteAssigner {
     fun assign(noteheads: List<OmrBlob>, layout: PageLayout): List<OmrNotehead> {
         val systems = layout.notationSystems()
         return noteheads.map { blob ->
-            val system = systems.firstOrNull { system ->
-                val band = system.band
-                blob.centroidY >= band.top && blob.centroidY < band.bottom
-            }
+            val system = locateNotationSystem(blob.centroidY, systems)
             if (system == null) {
                 OmrNotehead(blob, null, null)
             } else {
-                require(system.linePitchPx > 0.0) {
-                    "系统 #${system.index} 的行距必须为正：${system.linePitchPx}"
-                }
-                val halfSpace = system.linePitchPx / 2.0
-                val step = ((blob.centroidY - system.topLineY) / halfSpace).roundToInt()
-                OmrNotehead(blob, system.index, step)
+                OmrNotehead(blob, system.index, staffStepAt(blob.centroidY, system))
             }
         }
     }
