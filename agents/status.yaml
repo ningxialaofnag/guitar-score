@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 27 张，W5 听音链路推进（PCM 采集/降噪/分块 + 起音检测已落地）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 28 张，W5 听音链路推进（PCM 采集/降噪/分块 + 起音检测 + 音高检测已落地）；导入→指法→排版→播放/光标、演奏模式、手写批注与指法编辑已端到端跑通。
 
 waves:
   W0: doing
@@ -115,6 +115,12 @@ cards:
     at: "2026-12-14"
     commit: a98ba9a
     note: PCM 采集接入层落地（A5 core/audio + A4 iOS 装配）。公共管线：交错 Float→单声道下混、DC 阻断+55 Hz 高通、零延迟自适应扩展器（20 分位噪声底、阈值 3×、attack 1 ms/release 80 ms、增益 0.05…1）、512 帧分块与样本数时间戳；18 个 core/audio 测试全绿，白噪声实测衰减 18.6 dB，512 帧 DSP 0.010 ms/块（预算 20 ms）。iOS 用 AVAudioEngine + 512 帧 tap（playAndRecord/measurement、44.1 kHz、5 ms IO 缓冲、异步权限），新增「听音自检」页（--audio-check/--audio-check-start）与 NSMicrophoneUsageDescription；app 67 测试全绿（新增 8）。模拟器无头 CoreSimulator 的 AVAudioEngine 会 abort，已显式拒绝并显示错误（截图 docs/handoff/assets/audio-check-error.png）。缺口：真机采集与声学延迟未测（N-14/T-0007）、安卓/鸿蒙平台实现未接、降噪只压间歇噪声；ADR-005 仍为提议。
+
+  T-0503:
+    state: done
+    at: "2026-12-14"
+    commit: 7edc511
+    note: 音高检测落地（A5 core/audio + A4 装配）。PitchDetector：70 ms 窗（3087 样本）算 CMNDF，合并谐波等价的谷（k=2..8、容差 3%，等价于 YIN「取第一个过阈谷」但用相对比较），剩余候选做「差函数高斯权重 × 音高对数正态先验」的后验分布取最大后验，再用三点抛物线插值拿到亚样本精度；置信度 = 后验质量 × 周期性清晰度 × 周期数可靠性 × 频域谐波能量占比折扣。关键的频域校验解决了一个实测发现的虚报：500 Hz+530 Hz 的双音在时域上表现为「516 Hz 载波被 30 Hz 包络调制」，纯 YIN 给出 516 Hz/置信度 0.95，加 4096 点 FFT 的谐波能量占比（单音上限仅约 0.50，阈值 0.25…0.40）后压到 0.0。PitchTracker 起音后等 30 ms 再取 70 ms 窗（避开拨弦瞬态），GuitarAudioAnalyzer 闭合 AudioAnalyzer 接口。core/audio 51 测试（新增 23），app 70（新增 2），全量 693 全绿；六根空弦 40/45/50/55/59/64 全对、音分偏差 ≤0.07，单窗最慢 1.01 ms（预算 120 ms），白噪声 20 窗 0 误报。采集快照新增 7 个音高字段，听音自检页可见。缺口：阈值/置信度只在合成信号标定，真实尼龙弦录音待 T-0508；无 HMM，孤立八度误判仍可能；谐波关系双音（E2+B3）数学不可分，由 T-0505 降级为只判起音。见 docs/handoff/pitch-detection.md。
 
   T-0502:
     state: done
