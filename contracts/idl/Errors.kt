@@ -44,6 +44,8 @@ enum class ParseErrorCode(val wire: String) {
     TRUNCATED("truncated"),
     /** 格式版本不受支持。 */
     UNSUPPORTED_VERSION("unsupported_version"),
+    /** 格式本身明确不支持（例如 .mxl 压缩包、MIDI）。与「版本不对」区分开。 */
+    UNSUPPORTED_FORMAT("unsupported_format"),
     /** 文本编码无法解码。 */
     ENCODING("encoding"),
     /** 结构合法但没有可用的乐谱内容。 */

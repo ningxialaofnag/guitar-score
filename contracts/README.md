@@ -270,3 +270,18 @@ bash _ci/g0.sh --seal
 - [协作与门禁](../docs/process.md) —— 冻结项、权限矩阵、变更分级、G0/G1
 - [ADR](../docs/adr/README.md) —— KMP、Apache-2.0、oemer、鸿蒙原生、CMP
 - [开发手册 v1.2](../docs/spec/) —— §3 契约、§5 分工、§8 门禁（原文权威）
+
+## 11. 已知限制（第一版接受，不是缺陷遗漏）
+
+这些是 T-0103 实现时确认的边界，写在这里避免下一个人以为是 bug：
+
+| 限制 | 影响 | 何时能解 |
+|---|---|---|
+| `Score` 没有谱号集合 | 只支持小节**开头**的谱号与八度位移；小节中途换谱号保留原文进 `unparsed_nodes`，不参与音高换算 | 需要真实曲目证明这是常见写法时再加字段 |
+| `KeySignature` / `TimeSignature` 没有 `part_id` | 多声部异调号/异拍号时，冲突的那一份语义丢失（原文进 unparsed） | 同上的触发条件 |
+| `UnparsedNode` 没有绝对兄弟位置 | H2 的「按路径放回原位」只能做到「父元素 + 同父顺序」，不能插回已知兄弟之间 | 校对界面需要精确回填时再加 |
+| `ScoreParser` 没有导出方法 | 往返测试用的 `MusicXmlWriter` 是 `core/musicxml` 的模块本地 API | 若别的格式也要导出，再提为契约 |
+| `Score` 没有歌词字段 | `lyric` 只做识别 + 保留原文 | 歌词功能立项时 |
+| `Event` 没有显式 `type/dot/tuplet` | 由 `duration_tick` 与拍号反推；极端跨小节连音可能推不准 | 排版需要精确音符类型时 |
+
+**新增 `ParseErrorCode.UNSUPPORTED_FORMAT`**（2026-12-14）：把「格式本身不支持」（`.mxl`、MIDI）与「版本不对」（`UNSUPPORTED_VERSION`）分开，导入层报错文案才能准确。
