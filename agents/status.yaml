@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-14"
-note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 21 张，两条功能链（导入→指法、排版→渲染→演奏模式）已端到端跑通。
+note: 平台矩阵 iPad 首发 + 安卓 + 鸿蒙 NEXT，技术栈 KMP+CMP，识别引擎 oemer(MIT)，许可证 Apache-2.0；42 张卡完成 22 张，导入→指法→排版→播放/光标与演奏模式已端到端跑通。
 
 waves:
   W0: doing
@@ -86,6 +86,12 @@ cards:
     at: "2026-12-14"
     commit: 9ac901e
     note: 渲染层与 :ui 已落地（0.55–0.96 ms 整页，三张渲染图）；iPad 外壳 :ios:app 已在 iPad Pro 13" 模拟器跑通「曲库 → 整页看谱」并出 GuitarScore-debug.app 与真实截屏；**用户曲库按 ADR-006 落地**：Documents/Library/<score_id>.musicxml + Documents/Inbox 转正 + 文档选择器按钮，:ios:app 14 个测试通过，模拟器实测放入一份带独立元数据的 MusicXML 后自动入库、列出并能打开排出整页谱面（docs/handoff/assets/ios-library-user-import.png、ios-reader-user-import.png）；缺安卓/鸿蒙外壳、文档选择器点击验证、真机签名包
+
+  T-0401:
+    state: done
+    at: "2026-12-14"
+    commit: 99d2162
+    note: 播放计划（tempo_map 积分 + 反复每遍独立计时）+ Karplus-Strong 占位音源（22.05 kHz 单声道 WAV，Sor 16 小节 2.2 MB、合成 18.5 ms）+ 音频时钟驱动播放器（暂停/续播/0.25–2×/整曲循环与每遍 +0.05× 提速）；iOS AVAudioPlayer 实际发声与音频会话；看谱页播放/暂停、速度、循环按钮与光标层（x 只取 eventX，draw 时读音频时钟）；31 个 app 测试全绿（新增 17）；模拟器 --autoplay 实测 3s→8s 光标推进、CoreAudio 日志确认 22050Hz/1ch/Int16 播放中。缺口：真机 ≤16ms 显示延迟未用仪器测、音源为占位音色、无声部音量、演奏模式未接播放、无踏板联动、无头模拟器未点过按钮
 
   T-0305:
     state: done
