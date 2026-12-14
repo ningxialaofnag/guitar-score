@@ -15,7 +15,7 @@ if [ "${1:-}" = "--status" ]; then
   BR=$(git rev-parse --abbrev-ref HEAD)
   AHEAD=$(git rev-list --count "gitee/$BR..$BR" 2>/dev/null || echo "?")
   BEHIND=$(git rev-list --count "$BR..gitee/$BR" 2>/dev/null || echo "?")
-  echo "分支 $BR：领先 Gitee $AHEAD 个提交，落后 $BEHIND 个"
+  echo "分支 ${BR}：领先 Gitee $AHEAD 个提交，落后 $BEHIND 个"
   echo "最近同步记录："
   tail -6 "$LOG" 2>/dev/null || echo "（还没有同步过）"
   exit 0
