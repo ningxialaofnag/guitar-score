@@ -191,12 +191,14 @@ iPad Pro 13" 竖屏逻辑分辨率 1032×1376，页边距 6 space = 46.8 px：
 
 按对用户体验的影响排序，都属于 T-0301 / T-0306 或后续卡：
 
-1. **纵向避让（T-0301 的正题，未做）**。左手圈号画在弦线上方 1.25 space、右手字母在下方 1.25 space，
-   弦距 2 space → 相邻弦的圈号/字母与品位数字**可能重叠**。目前没有任何碰撞检测。
-   接入点已经准备好：所有事件字形都在 `GlyphFactory.emitEventGlyphs` 里产生，且都指向
-   `event_linear_index`，可以在「生成字形」与「装配 system」之间插一个纵向分配器；
-   `LayoutRules.system_padding_top_spaces / system_padding_bottom_spaces` 就是留给它的余量。
-   **避让只许改 y，不许改 x**（x 是 F-04 的唯一来源）。
+1. ~~**纵向避让**~~ → **已完成（T-0301，提交 53872b7 / 0d58485）**。
+   现在走「发射草稿 → 逐列避让 → 装配」三阶段，`VerticalAvoidance.kt` 按七级优先级排布：
+   符头与谱线 > 临时记号/调号/拍号/谱号 > 延音线/连音线 > 品位数字 > 左手圈号 >
+   右手 pima > 力度速度表情；第 1–3 级不可移动。纵向方向：圈号在上、品位数字居中弦线、pima 在下。
+   每列取「锚点 + 已放置盒的正上/正下方边界点」为候选，选最近位移；位移上限 4 space。
+   极端拥挤不抛异常，丢弃并记账（不变式：留下的最高 rank ≤ 丢弃的最低 rank）。
+   实测整页 200 小节 / 800 列 / 2400 标记 **0.138–0.147 ms**（预算 5 ms）。
+   **只改 y，x 一律来自 `event_x`**——测试钉住了「event_x 不受标记数量影响」。
 2. **空小节不占宽度**。没有事件的小节不产生列，因此不出现在行宽里，只在 `measure_span` 里记账；
    谱面上会表现为「小节号连续但少一条小节线」。修法要引入「空小节占位列」，会动断行与对齐，属于新卡。
 3. **反复在页面上看不出来**（见第 8 节）：段落只印一遍是对的，但**没有画 `|:` `:|` 与一二房**，
@@ -297,13 +299,14 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 
 ## 11. 给下一张卡的接口点
 
-**T-0301 纵向避让**
-- 在 `GlyphFactory` 里插纵向分配器（输入是本 system 的字形包围盒 + 所属弦线 y），只改 `y`；
-- 需要避让的对象：`left_finger`（圈号）、`right_finger`（pima）与相邻弦的 `fret_number`；
-- 七级优先级的判据从 `LayoutEvent`（`string_id` / `fret` / `left_finger` / `right_finger` / `source`）取，
-  不要重新算指法；
-- 余量预算：`system_padding_top/bottom_spaces`（3 / 2 space）；行高不够时**先在行内挪**，
-  再考虑加高 system（会改分页行数，必须同时更新 `LayoutPageTest` 的 7 行断言与本文第 5 节）。
+**T-0301 纵向避让 — 已完成**
+- 实现在 `VerticalAvoidance.kt`：`MarkerPriority` 七级枚举 + 逐列分配器 + `AvoidanceReport` 记账；
+- 接入点是 `GlyphFactory.emitEventGlyphs` 的三阶段改写，只改 `y`，`x` 从 `event_x` 原样带出；
+- 新增规则 `marker_max_displacement_spaces = 4.0`，`DEFAULT_RULES_VERSION` 1.0.0 → 1.1.0，
+  `ENGINE_VERSION` 0.2.0 → 0.3.0（规则进 `layout_id` 哈希）；
+- `ScoreLayoutResult.avoidance` 是实现扩展、非契约字段；
+- 已知取舍：拥挤时低优先级**整类丢弃**（不变式干净，代价是六音密集和弦会丢掉全部 pima）；
+  「就近」可能把圈号推到弦线下方（要严格分侧就得加侧向约束、牺牲可放置数）。
 
 **T-0302 按 system 取子集**
 - 已实现：`LayoutResult.system(i)` + `eventX(li)`，子集内是页面坐标、相对间距不变；
