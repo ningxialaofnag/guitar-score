@@ -61,6 +61,10 @@ include(":ui:preview")
 // 依赖 musicxml/semantic/fingering/theory，把全链路串起来；core/ 的依赖方向表不变。
 include(":tools:score-lint")
 
+// T-0507：真实 ONNX Runtime 的 JVM 侧适配器与真实模型端到端验证（纯 JVM 验证模块，
+// 不是业务模块；core/ 必须零平台依赖，所以 onnxruntime 依赖只在这里出现）。
+include(":tools:omr-onnx")
+
 // T-0303：iPad 应用外壳（A4）。与 :ui:preview、:tools:score-lint 同性质——**装配层**：
 // 把 MusicXML → Timeline → 求解指法 → 排版 → 看谱 全链路串起来，并产出 iOS framework。
 // :ui 的依赖表不变（它仍然看不见 semantic/musicxml）；jvm 目标只用于跑外壳的单元测试。
