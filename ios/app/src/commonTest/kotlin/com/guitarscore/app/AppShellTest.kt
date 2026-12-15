@@ -94,6 +94,21 @@ class LaunchArgumentsTest {
     }
 
     @Test
+    fun parses_tuner_and_metronome_tool_flags() {
+        assertTrue(LaunchArguments.parseTuner(listOf("--tuner")))
+        assertTrue(LaunchArguments.parseTuner(listOf("--tuner-demo")))
+        assertTrue(!LaunchArguments.parseTuner(emptyList()))
+        assertNull(LaunchArguments.parseTunerDemoCents(listOf("--tuner")))
+        assertEquals(-12.0, LaunchArguments.parseTunerDemoCents(listOf("--tuner-demo")))
+        assertEquals(0.0, LaunchArguments.parseTunerDemoCents(listOf("--tuner-demo", "0")))
+        assertTrue(LaunchArguments.parseMetronome(listOf("--metronome")))
+        assertTrue(LaunchArguments.parseMetronome(listOf("--metronome-start")))
+        assertTrue(LaunchArguments.parseMetronomeStart(listOf("--metronome", "--metronome-start")))
+        assertTrue(!LaunchArguments.parseMetronome(emptyList()))
+        assertTrue(!LaunchArguments.parseMetronomeStart(emptyList()))
+    }
+
+    @Test
     fun parses_practice_flag() {
         assertTrue(LaunchArguments.parsePractice(listOf("--open", "sor-op60-no1-c-major", "--practice")))
         assertTrue(!LaunchArguments.parsePractice(listOf("--open", "sor-op60-no1-c-major")))

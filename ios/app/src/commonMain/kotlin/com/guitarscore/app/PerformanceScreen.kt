@@ -55,6 +55,9 @@ internal fun PerformanceScreen(
     entry: LibraryEntry,
     performance: PerformanceDocument,
     initialLocked: Boolean = false,
+    metronomeRunning: Boolean = false,
+    onOpenTuner: () -> Unit = {},
+    onOpenMetronome: () -> Unit = {},
     onExit: () -> Unit,
 ) {
     val session = remember(performance) { performance.newSession() }
@@ -136,7 +139,11 @@ internal fun PerformanceScreen(
                         style = TextStyle(fontSize = 12.sp, color = MUTED),
                     )
                 }
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(10.dp))
+                TunerIconButton(onClick = onOpenTuner)
+                Spacer(Modifier.width(8.dp))
+                MetronomeIconButton(running = metronomeRunning, onClick = onOpenMetronome)
+                Spacer(Modifier.width(10.dp))
                 PerformanceChip(label = "锁定防误触", dark = true, onClick = { locked = true })
             }
 

@@ -34,6 +34,7 @@ fun MainViewController(): UIViewController {
     val spread = LaunchArguments.parseSpread(arguments)
     val page = LaunchArguments.parsePage(arguments)
     val tuner = LaunchArguments.parseTuner(arguments)
+    val tunerDemo = LaunchArguments.parseTunerDemoCents(arguments)
     val metronome = LaunchArguments.parseMetronome(arguments)
     val metronomeStart = LaunchArguments.parseMetronomeStart(arguments)
     val controller = ComposeUIViewController {
@@ -62,6 +63,7 @@ fun MainViewController(): UIViewController {
             initialSpread = spread,
             initialPage = page,
             initialTuner = tuner,
+            initialTunerDemoCents = tunerDemo,
             initialMetronome = metronome,
             initialMetronomeStart = metronomeStart,
         )

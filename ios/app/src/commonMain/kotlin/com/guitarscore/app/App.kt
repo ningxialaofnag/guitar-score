@@ -80,10 +80,15 @@ import com.guitarscore.app.audio.CaptureSnapshot
 import com.guitarscore.app.audio.CaptureStatus
 import com.guitarscore.app.audio.createAcousticLoopback
 import com.guitarscore.app.audio.createPlatformAudioCapture
-import com.guitarscore.app.metronome.MetronomeScreen
+import com.guitarscore.app.metronome.ClickTrack
+import com.guitarscore.app.metronome.MetronomeBeat
+import com.guitarscore.app.metronome.MetronomePanel
+import com.guitarscore.app.metronome.MetronomeSpec
+import com.guitarscore.app.metronome.createMetronomeAudio
+import com.guitarscore.app.metronome.metronomeBeatAt
 import com.guitarscore.app.practice.PracticeController
 import com.guitarscore.app.practice.PracticeTranscription
-import com.guitarscore.app.tuner.TunerScreen
+import com.guitarscore.app.tuner.TunerPanel
 import com.guitarscore.app.practice.PracticeUiState
 import com.guitarscore.core.audio.MeasureDigest
 import com.guitarscore.core.audio.PracticeMark
@@ -205,10 +210,13 @@ object LaunchArguments {
     /** 调试/验收：启动即打开「关于与许可」页。 */
     const val ABOUT_FLAG = "--about"
 
-    /** 调试/验收：启动即打开「调音器」页（T-0303 工具）。 */
+    /** 调试/验收：启动即打开「调音器」浮层（T-0303 工具）。 */
     const val TUNER_FLAG = "--tuner"
 
-    /** 调试/验收：启动即打开「节拍器」页（T-0303 工具）。 */
+    /** 调试/验收：`--tuner-demo <cents>` 不启麦克风，显示一个固定读数的调音浮层（截图用）。 */
+    const val TUNER_DEMO_FLAG = "--tuner-demo"
+
+    /** 调试/验收：启动即打开「节拍器」浮层（T-0303 工具）。 */
     const val METRONOME_FLAG = "--metronome"
 
     /** 调试/验收：与 `--metronome` 一起用，进入即自动开始打拍（无头模拟器没有点击注入）。 */
@@ -288,10 +296,18 @@ object LaunchArguments {
     fun parseAbout(args: List<String>): Boolean = ABOUT_FLAG in args
 
     /** 调试/验收用：`--tuner` 启动直接进调音器页。 */
-    fun parseTuner(args: List<String>): Boolean = TUNER_FLAG in args
+    fun parseTuner(args: List<String>): Boolean = TUNER_FLAG in args || TUNER_DEMO_FLAG in args
+
+    /** 调试/验收：`--tuner-demo [cents]`；不给数字时默认偏低 12 音分。 */
+    fun parseTunerDemoCents(args: List<String>): Double? {
+        val index = args.indexOf(TUNER_DEMO_FLAG)
+        if (index < 0) return null
+        return args.getOrNull(index + 1)?.toDoubleOrNull() ?: -12.0
+    }
 
     /** 调试/验收用：`--metronome` 启动直接进节拍器页。 */
-    fun parseMetronome(args: List<String>): Boolean = METRONOME_FLAG in args
+    fun parseMetronome(args: List<String>): Boolean =
+        METRONOME_FLAG in args || METRONOME_START_FLAG in args
 
     /** 调试/验收用：`--metronome` 进入后自动开始（配合 --metronome 使用）。 */
     fun parseMetronomeStart(args: List<String>): Boolean = METRONOME_START_FLAG in args
@@ -352,6 +368,7 @@ fun GuitarScoreApp(
     initialSettings: Boolean = false,
     initialAbout: Boolean = false,
     initialTuner: Boolean = false,
+    initialTunerDemoCents: Double? = null,
     initialMetronome: Boolean = false,
     initialMetronomeStart: Boolean = false,
 ) {
@@ -365,7 +382,7 @@ fun GuitarScoreApp(
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
     var tunerOpen by remember { mutableStateOf(initialTuner) }
-    var metronomeOpen by remember { mutableStateOf(initialMetronome) }
+    var metronomeOpen by remember { mutableStateOf(initialMetronome && !initialMetronomeStart) }
     var omrState by remember { mutableStateOf<OmrUiState?>(null) }
     var omrJob by remember { mutableStateOf<Job?>(null) }
     var lastOmrFile by remember { mutableStateOf<PickedRecognitionFile?>(null) }
@@ -374,6 +391,54 @@ fun GuitarScoreApp(
     var importError by remember { mutableStateOf<String?>(null) }
     // T-0602：可关闭的匿名统计开关（默认开，在「设置」里关闭并清除本地队列）。
     var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
+
+    // T-0303 改版：节拍器不再独占一页，而是作为 App 级后台状态跨曲库/看谱/演奏存活。
+    // 音频引擎放在根部，浮层只负责显示与改参数；离开浮层（看谱/演奏）节拍器继续走。
+    var metronomeSpec by remember { mutableStateOf(MetronomeSpec()) }
+    var metronomeRunning by remember { mutableStateOf(initialMetronomeStart) }
+    var metronomeActive by remember { mutableStateOf(false) }
+    var metronomeBeat by remember { mutableStateOf<MetronomeBeat?>(null) }
+    var metronomeError by remember { mutableStateOf<String?>(null) }
+    val metronomeAudio = remember { createMetronomeAudio() }
+    DisposableEffect(Unit) {
+        onDispose { metronomeAudio.release() }
+    }
+    LaunchedEffect(metronomeRunning, metronomeSpec) {
+        if (!metronomeRunning) {
+            metronomeBeat = null
+            metronomeActive = false
+            return@LaunchedEffect
+        }
+        metronomeError = null
+        try {
+            val loaded = metronomeAudio.loadWav(ClickTrack.wav(metronomeSpec))
+            val started = loaded && metronomeAudio.play()
+            if (!started) {
+                metronomeError = "音频输出不可用（模拟器无音频设备时也会这样）"
+                metronomeActive = false
+                metronomeRunning = false
+                return@LaunchedEffect
+            }
+            metronomeActive = true
+            while (true) {
+                metronomeBeat = metronomeBeatAt(metronomeSpec, metronomeAudio.positionSeconds)
+                delay(16)
+            }
+        } finally {
+            metronomeAudio.stop()
+            metronomeActive = false
+        }
+    }
+
+    // 打开调音器要听清琴弦，先把正在走的节拍器停掉；之后要练琴再点节拍器重新开始。
+    val openTuner = {
+        if (metronomeRunning) metronomeRunning = false
+        tunerOpen = true
+    }
+    val openMetronome = {
+        metronomeError = null
+        metronomeOpen = true
+    }
 
     // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
     // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
@@ -534,19 +599,6 @@ fun GuitarScoreApp(
         return
     }
 
-    if (tunerOpen) {
-        TunerScreen(onBack = { tunerOpen = false })
-        return
-    }
-
-    if (metronomeOpen) {
-        MetronomeScreen(
-            initialRunning = initialMetronomeStart,
-            onBack = { metronomeOpen = false },
-        )
-        return
-    }
-
     if (showAbout) {
         AboutScreen(onBack = { showAbout = false })
         return
@@ -694,6 +746,7 @@ fun GuitarScoreApp(
     val allEntries = BundledLibrary.entries + userEntries
     val selected = allEntries.firstOrNull { it.id == selectedId }
 
+    Box(Modifier.fillMaxSize()) {
     if (selected == null) {
         LibraryScreen(
             entries = allEntries,
@@ -727,8 +780,9 @@ fun GuitarScoreApp(
                 }
             },
             onAudioCheck = { audioCheck = true },
-            onTuner = { tunerOpen = true },
-            onMetronome = { metronomeOpen = true },
+            onTuner = openTuner,
+            onMetronome = openMetronome,
+            metronomeRunning = metronomeActive,
             onRecognitionImport = {
                 libraryError = null
                 importError = null
@@ -751,6 +805,9 @@ fun GuitarScoreApp(
             initialPractice = initialPractice,
             initialSpread = initialSpread,
             initialPage = initialPage,
+            onOpenTuner = openTuner,
+            onOpenMetronome = openMetronome,
+            metronomeRunning = metronomeActive,
             onScoreSaved = {
                 scope.launch {
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
@@ -758,6 +815,28 @@ fun GuitarScoreApp(
             },
             onBack = { selectedId = null },
         )
+    }
+
+    // 调音器/节拍器浮层盖在当前页面上：看谱/演奏时不占页，也不打断节拍器。
+    if (tunerOpen) {
+        TunerPanel(
+            demoCents = initialTunerDemoCents,
+            onClose = { tunerOpen = false },
+        )
+    }
+    if (metronomeOpen) {
+        MetronomePanel(
+            spec = metronomeSpec,
+            running = metronomeRunning,
+            active = metronomeActive,
+            beat = metronomeBeat,
+            error = metronomeError,
+            onSpecChange = { metronomeSpec = it },
+            onStart = { metronomeRunning = true },
+            onStop = { metronomeRunning = false },
+            onClose = { metronomeOpen = false },
+        )
+    }
     }
 }
 
@@ -844,6 +923,7 @@ private fun LibraryScreen(
     onAudioCheck: () -> Unit,
     onTuner: () -> Unit,
     onMetronome: () -> Unit,
+    metronomeRunning: Boolean,
     onRecognitionImport: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -900,7 +980,11 @@ private fun LibraryScreen(
                     .padding(horizontal = 16.dp, vertical = 9.dp),
                 style = TextStyle(fontSize = 14.sp, color = if (importing) DISABLED_FG else Color.White),
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
+            TunerIconButton(onClick = onTuner)
+            Spacer(Modifier.width(8.dp))
+            MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
+            Spacer(Modifier.width(12.dp))
             BasicText(
                 text = "设置",
                 modifier = Modifier
@@ -909,22 +993,6 @@ private fun LibraryScreen(
                     .clickable(onClick = onSettings)
                     .padding(horizontal = 14.dp, vertical = 9.dp),
                 style = TextStyle(fontSize = 14.sp, color = ACCENT),
-            )
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(text = "练琴工具", style = TextStyle(fontSize = 14.sp, color = MUTED))
-            Spacer(Modifier.width(14.dp))
-            ToolCard(
-                title = "调音器",
-                subtitle = "6 根弦 · 标准定弦 · 自动/锁定弦",
-                onClick = onTuner,
-            )
-            Spacer(Modifier.width(10.dp))
-            ToolCard(
-                title = "节拍器",
-                subtitle = "20–300 BPM · 细分 · 重音 · Tap 测速",
-                onClick = onMetronome,
             )
         }
         if (error != null) {
@@ -953,29 +1021,6 @@ private fun LibraryScreen(
                 )
                 Spacer(Modifier.height(10.dp))
             }
-        }
-    }
-}
-
-@Composable
-private fun ToolCard(title: String, subtitle: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(CARD)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column {
-            BasicText(
-                text = title,
-                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK),
-            )
-            BasicText(
-                text = subtitle,
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
-            )
         }
     }
 }
@@ -1752,6 +1797,9 @@ private fun ReaderScreen(
     initialSpread: Boolean? = null,
     initialPage: Int = 0,
     onScoreSaved: () -> Unit = {},
+    onOpenTuner: () -> Unit = {},
+    onOpenMetronome: () -> Unit = {},
+    metronomeRunning: Boolean = false,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -2091,6 +2139,9 @@ private fun ReaderScreen(
             entry = entry,
             performance = loaded.performance,
             initialLocked = initialPerformanceLocked,
+            metronomeRunning = metronomeRunning,
+            onOpenTuner = onOpenTuner,
+            onOpenMetronome = onOpenMetronome,
             onExit = { performanceMode = false },
         )
         return
@@ -2270,6 +2321,9 @@ private fun ReaderScreen(
         TopBar(
             entry = entry,
             onBack = onBack,
+            onTuner = onOpenTuner,
+            onMetronome = onOpenMetronome,
+            metronomeRunning = metronomeRunning,
             onPerformance = {
                 // 进演奏模式前先停掉整页播放：演奏模式有自己的自动推进，不让两套时钟一起跑。
                 exitPractice()
@@ -2598,7 +2652,14 @@ private fun rateText(rate: Double): String {
 }
 
 @Composable
-private fun TopBar(entry: LibraryEntry, onBack: () -> Unit, onPerformance: () -> Unit) {
+private fun TopBar(
+    entry: LibraryEntry,
+    onBack: () -> Unit,
+    onTuner: () -> Unit,
+    onMetronome: () -> Unit,
+    metronomeRunning: Boolean,
+    onPerformance: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2626,6 +2687,10 @@ private fun TopBar(entry: LibraryEntry, onBack: () -> Unit, onPerformance: () ->
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        TunerIconButton(onClick = onTuner)
+        Spacer(Modifier.width(8.dp))
+        MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
+        Spacer(Modifier.width(10.dp))
         BasicText(
             text = "演奏",
             modifier = Modifier
