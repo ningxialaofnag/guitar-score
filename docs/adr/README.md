@@ -3913,6 +3913,50 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `docs/handoff/route-arcs.md`、`docs/handoff/route-arc-extents.md`、
   `docs/handoff/route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`、`README.md`。
 
+### ADR-069：校对页以改拍号声明消除小节长度误报（T-0507）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0507 自主推进批次，A6 执行）
+- 相关任务卡：T-0507（识别通道 / 校对闭环）
+- 证据：`ProofreadingEdits.setTimeSignature`、`effectiveTimeSignature`、`timeSignatureChoices`；
+  `ProofreadingFlowTest` 新增 2 例（11→13）；全仓 `jvmTest` 1470→1472 全绿；
+  iOS Release 模拟器清晰页 64 音/0 错/5577 ms；详见
+  [`docs/handoff/omr-time-signature.md`](../handoff/omr-time-signature.md)。
+
+#### 背景
+
+- 真实扫描页的拍号会被识别错（9/8 读成 4/4，每小节 2400 tick），整页报
+  `MEASURE_DURATION_MISMATCH`；此前校对页只能逐音改时值，没有改拍号的入口。
+- `Score.time_signatures` 已按小节建模、`MusicXmlWriter` 已按小节导出，
+  `ScoreValidator` 已按生效拍号重算名义小节长度；缺的只是人工改声明这一步。
+
+#### 决定
+
+1. 只改拍号声明：`setTimeSignature(score, measureIndex, beats, beatType)` 只动
+   `Score.time_signatures`，不改音符时值、小节长度与 `start_tick`；校验/保存门禁沿用
+   `ScoreSemantics.validate` 重算的结果。
+2. 目标小节没有拍号声明时插入，已有时替换（同一小节只留一条）；生效拍号已是目标值时
+   返回原对象且不升修订号。
+3. 输入护栏：小节越界、拍数不在 1..32、分母不在 {1,2,4,8,16,32}、名义长度非正时返回 null；
+   UI 只给 10 个常见拍号预设，不提供任意 N/D 输入。
+4. 入口放在校对页右栏、校验计数之下；目标小节取选中音符所在小节，未选时取第 1 小节；
+   当前生效拍号带 ✓。点击走既有 `withScore` 重算路径并清空已保存状态。
+5. 不改契约、schema、MusicXML、layout 规则与引擎版本。
+
+#### 后果
+
+- 正面：拍号读错的页一次点击就能让多条小节长度错误消失，且音符/小节结构逐项不变；
+  导出/再导入保留修改。真实扫描页此前只能确认或逐音修的堵点被打开一条。
+- 代价/已知边界：不拆分/合并小节、不改时值；若改完拍号长度仍不符，仍需逐音修或等后续小节编辑。
+  只有 10 个预设、不含 C/¢ 特殊拍号；不删除后续小节的拍号声明；目标小节只能靠选中音符选择，
+  无 `note_id` 的问题卡不会移动目标。
+- 未做/保留：调号、连线、小节级增删/拆分仍无界面；未在真实扫描页逐页复核；未在 Android 或
+  iOS 触摸上走查（本机模拟器无自动点击工具，改动由单元测试覆盖）。
+- 影响：`ios/app`（`omr/OmrProofreading.kt`、`omr/ProofreadingScreen.kt`、`App.kt`、
+  `omr/ProofreadingFlowTest.kt`）、`docs/handoff/omr-time-signature.md`（新）、
+  `docs/handoff/omr-proofreading-edits.md`、`docs/handoff/omr-homr-p3.md`、
+  `agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
