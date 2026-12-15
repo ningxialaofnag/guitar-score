@@ -87,6 +87,9 @@ internal class MinWidthModel(
         var leftExtent = 0.0
         var rightExtent = 0.0
         val columnBeamed = column.events.any { it.source.beam_group_id in beamedGroups }
+        // L-D10：相邻二度的临时记号错开后，高音记号的左移量也进包络/宽度，
+        // 与 GlyphFactory 共用同一个对照表。
+        val accidentalShifts = AccidentalStagger.shiftsSpaces(column, rules, vertical::staffSteps)
         val columnDirection = Rhythm.explicitDirection(column) ?: Rhythm.defaultDirection(
             column.events.filter { !it.is_rest }.mapNotNull { vertical.staffSteps(it) },
             rules.staff_line_count - 1,
@@ -103,6 +106,7 @@ internal class MinWidthModel(
             }
 
             val accidental = event.source.accidental_display
+            val accidentalShift = accidentalShifts[event.source.note_id] ?: 0.0
             val steps = vertical.staffSteps(event)
             val hasLedger = steps != null && vertical.ledgerLineSteps(steps).isNotEmpty()
 
@@ -115,7 +119,9 @@ internal class MinWidthModel(
                     rules.grace_notehead_width_spaces,
                     rules.grace_slash_width_spaces,
                 )
-                if (accidental != null) staffWidth += rules.accidental_width_spaces
+                if (accidental != null) {
+                    staffWidth += rules.accidental_width_spaces + accidentalShift
+                }
                 if (hasLedger) {
                     staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces)
                 }
@@ -127,7 +133,8 @@ internal class MinWidthModel(
                     headHalf
                 }
                 val accidentalLeft = if (accidental != null) {
-                    headHalf + rules.accidental_gap_spaces + rules.accidental_width_spaces
+                    headHalf + rules.accidental_gap_spaces + rules.accidental_width_spaces +
+                        accidentalShift
                 } else {
                     0.0
                 }
@@ -137,7 +144,7 @@ internal class MinWidthModel(
                 var staffWidth = rules.notehead_width_spaces
                 staffWidth += dotAdvance
                 if (accidental != null) {
-                    staffWidth += rules.accidental_width_spaces
+                    staffWidth += rules.accidental_width_spaces + accidentalShift
                 }
                 val eventValue = Rhythm.valueOf(event, ticksPerQuarter)
                 val hasOwnFlag = !columnBeamed && (eventValue?.flags ?: 0) > 0
@@ -157,7 +164,7 @@ internal class MinWidthModel(
                 }
                 val accidentalLeft = if (accidental != null) {
                     rules.notehead_width_spaces / 2.0 + rules.accidental_gap_spaces +
-                        rules.accidental_width_spaces
+                        rules.accidental_width_spaces + accidentalShift
                 } else {
                     0.0
                 }

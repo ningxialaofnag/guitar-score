@@ -524,10 +524,17 @@ class ScoreLayoutEngine(
             column.events.any { it.source.accidental_display != null }
         }
         if (!hasAccidental) return 0.0
+        // L-D10：和弦相邻二度会让高音记号再左移，首列让白按最坏的一列算。
+        val vertical = VerticalMapper(rules, staff_top = 0.0)
+        val maxStagger = columns.maxOfOrNull { column ->
+            AccidentalStagger.shiftsSpaces(column, rules, vertical::staffSteps)
+                .values.maxOrNull() ?: 0.0
+        } ?: 0.0
         val reserve = rules.notehead_width_spaces / 2.0 +
             rules.accidental_gap_spaces +
             rules.accidental_width_spaces -
-            rules.clef_first_column_gap_spaces
+            rules.clef_first_column_gap_spaces +
+            maxStagger
         return reserve.coerceAtLeast(0.0)
     }
 
@@ -760,7 +767,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.16.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.17.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

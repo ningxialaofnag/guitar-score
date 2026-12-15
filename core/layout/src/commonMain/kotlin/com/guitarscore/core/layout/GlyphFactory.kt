@@ -321,8 +321,18 @@ internal class GlyphFactory(
             // 左手圈号按指号去重：同一列多个音写同一个指号（横按）只画一次，见
             // VerticalSpacing.leftMarkerCount。
             val seenLeftFingers = HashSet<Int>()
+            // L-D10：和弦里相邻二度的临时记号错开一列（低者不动，高者左移）。
+            val accidentalShifts = AccidentalStagger.shiftsSpaces(column, rules, vertical::staffSteps)
             for (event in column.events) {
-                emitEventGlyphs(columnDrafts, event, x, vertical, leftMarkerTop, seenLeftFingers)
+                emitEventGlyphs(
+                    columnDrafts,
+                    event,
+                    x,
+                    vertical,
+                    leftMarkerTop,
+                    seenLeftFingers,
+                    accidentalShiftSpaces = accidentalShifts[event.source.note_id] ?: 0.0,
+                )
             }
             removeDuplicateLedgerLines(columnDrafts)
             val rhythmInfo = plan.columnInfo[slice.first_column + offset]
@@ -399,6 +409,8 @@ internal class GlyphFactory(
         leftMarkerTop: Double,
         /** 本列已经发射过的左手指号；同一个指号只发射第一个圈号（横按去重）。 */
         seenLeftFingers: MutableSet<Int>,
+        /** 本音临时记号额外左移量（space）；同列相邻二度由 [AccidentalStagger] 给出。 */
+        accidentalShiftSpaces: Double = 0.0,
     ) {
         val space = rules.space_px
 
@@ -434,7 +446,7 @@ internal class GlyphFactory(
 
         // L-D6a 临时记号：在所有标注层级都发射；x 在符头左侧，中心 y 与符头同高。
         event.source.accidental_display?.let { accidental ->
-            emitAccidental(columnDrafts, event, accidental, x, vertical)
+            emitAccidental(columnDrafts, event, accidental, x, vertical, accidentalShiftSpaces)
         }
 
         // 五线谱符头：x 由「列」唯一决定，左右各半宽，保证符头中心 = event_x。
@@ -593,6 +605,7 @@ internal class GlyphFactory(
         accidental: AccidentalDisplay,
         x: Double,
         vertical: VerticalMapper,
+        shiftSpaces: Double,
     ) {
         val space = rules.space_px
         val width = rules.accidental_width_spaces * space
@@ -602,7 +615,7 @@ internal class GlyphFactory(
         val centerY = vertical.staffY(event)
         columnDrafts.addDraft(
             kind = "accidental",
-            x = x - noteheadHalf - gap - width,
+            x = x - noteheadHalf - gap - width - shiftSpaces * space,
             y = centerY - height / 2.0,
             width = width,
             height = height,
