@@ -90,7 +90,7 @@ L-D6c 当时把弧排在「全部 system 生成之后追加」，因此弧不参
 | 视觉回归 | `07-cross-bar-tie`、`08-slurs`、`13-slur-across-systems` 三张按新几何重出；其余 **25 张逐文件未变**；**28/28 0 px**；基线字节合计 629449→629466（约 614 KB，单张仍 ≤200 KB，`manifest.txt` 未变） |
 | 平台编译 | 本轮改动后 `:core:layout:compileKotlinIosArm64`、`:ui:compileKotlinIosArm64`、`:ios:app:compileKotlinIosArm64`、`:android:androidApp:assembleDebug` 通过 |
 | 排版性能 | `LayoutPerformanceTest` 通过，仍远低于 200 ms 预算（无弧基准走 `hasArcLinks` 快速路径；有弧谱面多一次弧预生成，未单独打表） |
-| G0 | 见 §5 的提交与各角色门（A3 实现/测试、A7 视觉、A0 文档） |
+| G0 | A3（实现/测试）、A7（三张视觉基线 + 视觉 README）、A0（文档：本文件、ADR-067、route-* 补记、status）分别通过；A0 首个文档提交因同批包含 A7 写权的 `core-test/visual/README.md` 被门禁标出越界，该文件已由后续 A7 提交（`cbf13ff`）接管；已推送历史未改写，详见 §5 |
 
 `07` 的延音弧、`08` 的三条连音弧、`13` 的跨行半弧均逐张看过新基线：弧没有压到
 TAB 圈号/品位数字，行间距按实测撑开；旧 25 张（无弧）没有变化，证明只影响有弧谱面。
@@ -116,8 +116,11 @@ TAB 圈号/品位数字，行间距按实测撑开；旧 25 张（无弧）没�
 
 ## 5. 提交记录
 
-- 本批实现与测试：`feat(layout)`（ScoreLayoutEngine 预生成弧参与实测 + SystemVerticalExtents
-  弧归列 + ArcExtentsTest + 版本断言）、`test(visual)`（3 张基线重出）、
-  `docs(handoff)`（本文件、ADR-067、route-arcs/route-vertical-extents/route-diff 补记、
-  status/PROGRESS 刷新）。提交号见 `git log`；G0 角色 A3（实现/测试）、A7（视觉）、
-  A0（文档）。
+- 本批实现与测试：`feat(layout)`（`b811d10`，ScoreLayoutEngine 预生成弧参与实测 +
+  SystemVerticalExtents 弧归列 + ArcExtentsTest + 版本断言）、`test(visual)`（`822db2d`，3 张
+  基线重出）、`docs(handoff)`（`ea994cf`，本文件、ADR-067、route-arcs/
+  route-vertical-extents/route-diff 补记、status/PROGRESS 刷新）、接管的 A7 提交
+  `cbf13ff`（视觉 README 的三角色回归点标注）以及收尾 `docs(handoff)` 提交（本段 G0 记录）。
+  G0：A3（实现/测试）与 A7（视觉基线、README）通过；A0 的 `ea994cf` 因同时改动了
+  A7 写权的 `core-test/visual/README.md` 被边界门禁挡下 `1 处`，已由 `cbf13ff` 接管该文件
+  并在本收尾提交只改 `docs/`；已推送历史未改写（远端是自动备份，改写会破坏镜像）。
