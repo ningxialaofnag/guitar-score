@@ -358,13 +358,12 @@ internal class GlyphFactory(
             }
             removeDuplicateLedgerLines(columnDrafts)
             if (column.is_grace) {
-                stemGroups.firstOrNull()?.let { group ->
+                for (group in stemGroups) {
                     emitGraceRhythmGlyphs(
                         columnDrafts = columnDrafts,
-                        column = column,
                         x = x,
                         vertical = vertical,
-                        direction = group.direction,
+                        group = group,
                     )
                 }
             } else {
@@ -792,31 +791,33 @@ internal class GlyphFactory(
      *
      * 装饰音已在 [emitEventGlyphs] 画了小符头；本函数只补节奏骨架：一根按
      * [LayoutRules.grace_note_scale] 缩短/缩细的符干，以及一条穿过符头/符干的斜杠。
-     * 同一列的装饰音和弦共用一根符干和一条斜杠。装饰音 0 tick，契约不保存
-     * MusicXML 的 `<type>`，所以本批**不发符尾/符杠**，也不猜时值——这是已知限制。
+     * L-D13 起每个符干组（同一声部的装饰音和弦）各发一根符干和一条斜杠；同向的
+     * 多个声部按 L-D12 规则错位，斜杠也随声部走。装饰音 0 tick，契约不保存
+     * MusicXML 的 `<type>`，所以仍**不发符尾/符杠**，也不猜时值——这是已知限制。
      * 渲染层只按字形盒画斜线，方向与长度都来自这里，不另算坐标。
      */
     private fun emitGraceRhythmGlyphs(
         columnDrafts: MutableList<GlyphDraft>,
-        column: LayoutColumn,
         x: Double,
         vertical: VerticalMapper,
-        direction: StemDirection?,
+        group: StemGroupInfo,
     ) {
-        val notes = column.events.filter { !it.is_rest }
+        val notes = group.events
         if (notes.isEmpty()) return
+        val direction = group.direction
         if (direction == null) return
         val space = rules.space_px
         val headHalf = rules.grace_notehead_width_spaces * space / 2.0
         val thickness = rules.grace_stem_thickness_spaces * space
         val length = rules.grace_stem_length_spaces * space
+        val voiceShiftPx = group.xOffsetSpaces * space
         val centers = notes.map { vertical.staffY(it) }
         val highest = centers.min()
         val lowest = centers.max()
         val anchor = notes.first().primary_linear_index
         val stemX = when (direction) {
-            StemDirection.UP -> x + headHalf - thickness
-            StemDirection.DOWN -> x - headHalf
+            StemDirection.UP -> x + voiceShiftPx + headHalf - thickness
+            StemDirection.DOWN -> x + voiceShiftPx - headHalf
         }
         val stemTop: Double
         val stemBottom: Double
@@ -846,7 +847,7 @@ internal class GlyphFactory(
         val slashCenterY = centers.sum() / centers.size
         columnDrafts.addDraft(
             kind = GRACE_SLASH_KIND,
-            x = x - slashWidth / 2.0,
+            x = x + voiceShiftPx - slashWidth / 2.0,
             y = slashCenterY - slashHeight / 2.0,
             width = slashWidth,
             height = slashHeight,

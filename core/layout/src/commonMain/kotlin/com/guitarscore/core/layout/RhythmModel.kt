@@ -250,7 +250,7 @@ internal data class StemGroupInfo(
  */
 internal class RhythmPlan(
     val columns: List<LayoutColumn>,
-    rules: LayoutRules,
+    private val rules: LayoutRules,
     private val ticksPerQuarter: Int,
 ) {
     private val vertical = VerticalMapper(rules, staff_top = 0.0)
@@ -261,18 +261,28 @@ internal class RhythmPlan(
         val validIds = Rhythm.validBeamGroupIds(columns, ticksPerQuarter)
         Rhythm.beamEntries(columns).mapNotNull { (id, groupEntries) ->
             if (id !in validIds) return@mapNotNull null
-            val explicit = groupEntries.asSequence()
-                .mapNotNull { it.second.source.stem_direction }
+            val voiceIndex = groupEntries.first().second.source.voice_index
+            val columnIndices = groupEntries.map { it.first }.distinct().sorted()
+            // L-D13：带符杠的和弦按「本声部在本组这些列里的全部音」定方向。此前只
+            // 看带 `beam_group_id` 的音；和弦只有最高音带 id 时，方向会被那一个音
+            // 带偏，低音在同一根符干上却被迫反向。
+            val voiceNotes = columnIndices.flatMap { columnIndex ->
+                columns[columnIndex].events.filter {
+                    !it.is_rest && !it.is_grace && it.source.voice_index == voiceIndex
+                }
+            }
+            val explicit = voiceNotes.asSequence()
+                .mapNotNull { it.source.stem_direction }
                 .firstOrNull()
             val direction = explicit ?: Rhythm.defaultDirection(
-                groupEntries.mapNotNull { vertical.staffSteps(it.second) },
+                voiceNotes.mapNotNull { vertical.staffSteps(it) },
                 middleLineStep,
             )
             BeamGroupPlan(
                 groupId = id,
                 direction = direction,
-                voiceIndex = groupEntries.first().second.source.voice_index,
-                columnIndices = groupEntries.map { it.first }.distinct().sorted(),
+                voiceIndex = voiceIndex,
+                columnIndices = columnIndices,
             )
         }
     }
@@ -307,21 +317,28 @@ internal class RhythmPlan(
     /**
      * L-D11：同 onset 的多声部各自成组，[GlyphFactory] 按组发符干/符尾。
      *
-     * 装饰音列仍共用一根符干（L-D6g 的行为）；普通列按 `voice_index` 分组，
+     * L-D13：装饰音列也按 `voice_index` 拆组；单声部装饰音和弦仍只有一组（L-D6g），
+     * 多声部共列时各发各的符干/斜杠并按同向规则错位。普通列按 `voice_index` 分组，
      * 单声部列只有一组——因此单声部谱面与 L-D6b 逐位一致。
      */
     val columnStemGroups: List<List<StemGroupInfo>> = columns.mapIndexed { index, column ->
         if (column.is_grace) {
             val notes = column.events.filter { !it.is_rest }
-            listOf(
+            val groups = notes.groupBy { it.source.voice_index }.values.map { groupEvents ->
+                val direction = Rhythm.explicitDirection(groupEvents)
+                    ?: Rhythm.defaultDirection(
+                        groupEvents.mapNotNull { vertical.staffSteps(it) },
+                        middleLineStep,
+                    )
                 StemGroupInfo(
-                    voiceIndex = notes.firstOrNull()?.source?.voice_index ?: 0,
-                    events = notes,
-                    value = Rhythm.columnValue(notes, ticksPerQuarter),
-                    direction = columnInfo[index].direction,
+                    voiceIndex = groupEvents.first().source.voice_index,
+                    events = groupEvents,
+                    value = Rhythm.columnValue(groupEvents, ticksPerQuarter),
+                    direction = direction,
                     beamGroupId = null,
-                ),
-            )
+                )
+            }
+            offsetSameDirection(groups, headWidth = rules.grace_notehead_width_spaces)
         } else {
             val notes = column.events.filter { !it.is_rest && !it.is_grace }
             val groups = notes.groupBy { it.source.voice_index }.values.map { groupEvents ->
@@ -345,11 +362,24 @@ internal class RhythmPlan(
             }
             // L-D12：同一方向有多个声部时，按平均线位给除最低者外的声部一个符头宽
             // 的右移量；方向相反的两路声部保持原位（视觉 18 等既有谱面不变）。
-            val offsets = MultiVoiceDisplacement.offsets(groups, rules, vertical::staffSteps)
-            groups.map { group ->
-                val offset = offsets[group.voiceIndex]
-                if (offset == null) group else group.copy(xOffsetSpaces = offset)
-            }
+            offsetSameDirection(groups)
+        }
+    }
+
+    /** 同向声部按平均线位错位；普通列步长为普通符头宽，装饰音列用装饰音符头宽。 */
+    private fun offsetSameDirection(
+        groups: List<StemGroupInfo>,
+        headWidth: Double = rules.notehead_width_spaces,
+    ): List<StemGroupInfo> {
+        val offsets = MultiVoiceDisplacement.offsets(
+            groups,
+            rules,
+            vertical::staffSteps,
+            headWidthSpaces = headWidth,
+        )
+        return groups.map { group ->
+            val offset = offsets[group.voiceIndex]
+            if (offset == null) group else group.copy(xOffsetSpaces = offset)
         }
     }
 

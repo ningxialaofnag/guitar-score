@@ -124,17 +124,19 @@ internal class MinWidthModel(
             if (event.is_grace) {
                 // L-D6g：装饰音小符头 + 斜杠。斜杠居中并比符头宽，是装饰音列的主要
                 // 横向包络；不画附点/符尾（契约不保存装饰音类型，0 tick 不猜时值）。
+                // L-D13：多声部装饰音按声部错位；与普通列一样把声部位移计入包络。
+                val voiceShift = rhythmPlan?.stemGroupFor(event)?.xOffsetSpaces ?: 0.0
                 val headHalf = rules.grace_notehead_width_spaces / 2.0
                 val slashHalf = rules.grace_slash_width_spaces / 2.0
                 var staffWidth = maxOf(
                     rules.grace_notehead_width_spaces,
                     rules.grace_slash_width_spaces,
-                )
+                ) + voiceShift
                 if (accidental != null) {
                     staffWidth += rules.accidental_width_spaces + accidentalShift
                 }
                 if (hasLedger) {
-                    staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces)
+                    staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces + voiceShift)
                 }
                 width5 = maxOf(width5, staffWidth)
 
@@ -149,8 +151,17 @@ internal class MinWidthModel(
                 } else {
                     0.0
                 }
-                leftExtent = maxOf(leftExtent, slashHalf, styleHalf, accidentalLeft)
-                rightExtent = maxOf(rightExtent, slashHalf, styleHalf)
+                leftExtent = maxOf(
+                    leftExtent,
+                    slashHalf - voiceShift,
+                    styleHalf - voiceShift,
+                    accidentalLeft - voiceShift,
+                )
+                rightExtent = maxOf(
+                    rightExtent,
+                    slashHalf + voiceShift,
+                    styleHalf + voiceShift,
+                )
             } else {
                 val headShift = secondShifts.shiftSpaces(event)
                 val dotShift = if (dots > 0) secondShifts.dotShiftSpaces(event) else 0.0

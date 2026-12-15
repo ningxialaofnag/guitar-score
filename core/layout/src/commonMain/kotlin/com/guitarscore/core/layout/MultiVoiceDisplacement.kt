@@ -9,7 +9,8 @@ import com.guitarscore.contract.StemDirection
  * `event_x` 右缘、向下贴左缘。若两个声部都向上（或都向下），它们会共用同一根符干
  * 的位置，符头也叠在同一个 x 上。本对象在同一方向的声部之间按**平均线位**排序，
  * 最低的声部留在 `event_x`，其余依次右移一个
- * [LayoutRules.notehead_width_spaces]。这样：
+ * [LayoutRules.notehead_width_spaces]；L-D13 的装饰音列用 `headWidthSpaces =
+ * grace_notehead_width_spaces`。这样：
  *
  * - 两路同向声部：较低的一路原位，较高的一路右移一个符头宽（与 L-D10b 二度高音
  *   右移的读法一致，符头右缘与另一路的符头左缘刚好相接）；
@@ -34,6 +35,8 @@ internal object MultiVoiceDisplacement {
         groups: List<StemGroupInfo>,
         rules: LayoutRules,
         stepsOf: (LayoutEvent) -> Int?,
+        /** 同向声部的步长；普通列用普通符头宽，装饰音列用缩小的装饰音符头宽。 */
+        headWidthSpaces: Double = rules.notehead_width_spaces,
     ): Map<Int, Double> {
         if (groups.size < 2) return emptyMap()
         val shifts = HashMap<Int, Double>()
@@ -54,7 +57,7 @@ internal object MultiVoiceDisplacement {
                 }
                 .sortedWith(compareBy({ it.second }, { it.first.voiceIndex }))
             for (index in 1 until ordered.size) {
-                shifts[ordered[index].first.voiceIndex] = index * rules.notehead_width_spaces
+                shifts[ordered[index].first.voiceIndex] = index * headWidthSpaces
             }
         }
         return shifts
