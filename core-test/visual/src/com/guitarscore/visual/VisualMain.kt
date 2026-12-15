@@ -48,7 +48,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：十二个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：十三个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -60,7 +60,7 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以十二张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以十三张基线可以逐像素比。
  *
  * 命令：
  *   baseline <outDir>                          生成（或更新）十张基线
@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 十二个用例 ──────────────────────────────────────────────────────────
+// ── 十三个用例 ──────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -174,6 +174,7 @@ private fun cases(): List<VisualCase> = listOf(
     performanceCase(),
     accidentalCase(),
     rhythmCase(),
+    slurAcrossSystemCase(),
 )
 
 /**
@@ -302,7 +303,7 @@ private fun ledgerLinesCase(): VisualCase {
 /**
  * 7. 延音线跨小节：8 小节，m3 末音与 m4 首音同音相连（G4）。
  * 排版按记谱顺序只印一遍；延音链跨过的断行边界不许断（F-03），所以两端必须同行。
- * 渲染层还没有画延音弧（见交接单 §6.5），这条用例守的是「两端在同一行、且各印一次」。
+ * 这条用例同时守「两端在同一行、且各印一次」与「L-D6c 的延音弧只有一条」。
  */
 private fun crossBarTieCase(): VisualCase {
     val measures = (0 until 8).map { measureIndex ->
@@ -347,8 +348,8 @@ private fun crossBarTieCase(): VisualCase {
 
 /**
  * 8. 连音线：滑音（s1）、击弦（s2）、勾弦（s3）串在同一根 2 弦上。
- * 渲染层还没有画弧（交接单 §6.5）；这条用例守的是「目标音不画右手 pima」（F-03）
- * 与四个音的弦/品/圈号落点——弧以后加上时，基线会红，正好逼人看一眼。
+ * 这条用例守的是「目标音不画右手 pima」（F-03）、四个音的弦/品/圈号落点，
+ * 以及 L-D6c 的三条连音弧。
  */
 private fun slursCase(): VisualCase {
     val events = listOf(
@@ -365,9 +366,52 @@ private fun slursCase(): VisualCase {
     return VisualCase(
         id = "08-slurs",
         title = "连音线：滑音/击弦/勾弦，目标音无右手 pima",
-        why = "连音目标音不画右手标记（F-03）；弧未实现，基线先钉住现有落点",
+        why = "连音目标音不画右手标记（F-03）；三条弧必须各自连到相邻符头",
         score = scoreOf("08-slurs", listOf(measure(0, events)), slurs = slurs),
         expectedPrintedEvents = 4,
+    )
+}
+
+/**
+ * 13. 连音线跨行：m4 首音 → m6 末音。连音线不是延音线，允许跨 system（F-03）；
+ * 跨行时起点行画到行尾、终点行从行首起，不能把弧整条丢掉，也不能因此拆行。
+ */
+private fun slurAcrossSystemCase(): VisualCase {
+    val measures = (0 until 8).map { measureIndex ->
+        val pattern = listOf(64, 67, 64, 60)
+        val events = pattern.mapIndexed { eventIndex, midi ->
+            val isStart = measureIndex == 4 && eventIndex == 0
+            val isStop = measureIndex == 6 && eventIndex == 3
+            val (string, fret) = when (midi) {
+                67 -> 1 to 3
+                64 -> 1 to 0
+                else -> 2 to 1
+            }
+            note(
+                noteId = "m${measureIndex}e$eventIndex",
+                measureIndex = measureIndex,
+                onset = eventIndex * QUARTER,
+                midi = midi,
+                string = string,
+                fret = fret,
+                left = if (fret == 0) null else ((fret - 1) % 4) + 1,
+                right = if (isStop) null else listOf("p", "i", "m", "a")[(measureIndex * 4 + eventIndex) % 4],
+                slurIds = if (isStart || isStop) listOf("s-cross") else emptyList(),
+            )
+        }
+        measure(measureIndex, events)
+    }
+    return VisualCase(
+        id = "13-slur-across-systems",
+        title = "连音线跨行：m4 首音 → m6 末音",
+        why = "连音线允许跨行：起点行画到行尾、终点行从行首起（行尾/行首半弧）",
+        score = scoreOf(
+            "13-slur-across-systems",
+            measures,
+            slurs = listOf(Slur("s-cross", "m4e0", "m6e3", SlurKind.LEGATO)),
+        ),
+        expectedPrintedEvents = 32,
+        expectedTimelineEvents = 32,
     )
 }
 
@@ -807,11 +851,34 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
             if ((counts["right_finger"] ?: 0) >= printed) {
                 problems += "延音终点不应画右手 pima（实际 ${counts["right_finger"]}/$printed）"
             }
+            if ((counts["tie"] ?: 0) != 1) {
+                problems += "应有 1 条延音弧（m3 末音 → m4 首音），实际 ${counts["tie"] ?: 0}"
+            }
         }
         "08-slurs" -> {
             // 4 个音里只有源音有右手 p；后三个是滑/击/勾的目标音，F-03 要求为空。
             if ((counts["right_finger"] ?: 0) != 1) {
                 problems += "连音目标音不应画右手 pima（实际 ${counts["right_finger"]} 个，应为 1）"
+            }
+            if ((counts["slur"] ?: 0) != 3) {
+                problems += "应有 3 条连音弧（滑音/击弦/勾弦），实际 ${counts["slur"] ?: 0}"
+            }
+        }
+        "13-slur-across-systems" -> {
+            if (rendered.layout.system_count < 2) {
+                problems += "跨行用例必须至少 2 个 system（实际 ${rendered.layout.system_count}）"
+            }
+            val startIndex = rendered.timeline.events.first { it.note_id == "m4e0" }.linear_index
+            val stopIndex = rendered.timeline.events.first { it.note_id == "m6e3" }.linear_index
+            val slurs = rendered.glyphs.filter { it.kind == "slur" }
+            if (slurs.size < 2) {
+                problems += "跨行连音线应拆成至少 2 段半弧（实际 ${slurs.size}）"
+            }
+            if (slurs.none { it.event_linear_index == startIndex }) {
+                problems += "缺少挂在起点事件 $startIndex 上的起点半弧"
+            }
+            if (slurs.none { it.event_linear_index == stopIndex }) {
+                problems += "缺少挂在终点事件 $stopIndex 上的终点半弧"
             }
         }
         "09-repeats" -> {
