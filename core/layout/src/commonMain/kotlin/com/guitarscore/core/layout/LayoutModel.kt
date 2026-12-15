@@ -59,6 +59,7 @@ internal data class LayoutEvent(
     val onset_tick: Tick get() = source.onset_tick
     val duration_tick: Tick get() = source.duration_tick
     val is_rest: Boolean get() = source.is_rest
+    val is_grace: Boolean get() = source.is_grace
 
     /**
      * 字形关联的线性序号：同一谱面位置的多遍里取**最早的一遍**。
@@ -371,7 +372,10 @@ internal class SpacingModel(
     fun gaps(columns: List<LayoutColumn>): DoubleArray {
         val minimumPx = rules.minimum_note_spacing_spaces * rules.space_px
         val gaps = DoubleArray(columns.size) { minimumPx }
-        val widthModel = MinWidthModel(rules)
+        // L-D6b：有效符杠组内的音符不逐音符尾，宽度模型必须知道哪些组真的成杠，
+        // 否则会把已经连成符杠的八分/十六分也按符尾留白（右包络多出 1.25 space）。
+        val beamedGroups = Rhythm.validBeamGroupIds(columns, ticksPerQuarter.toInt())
+        val widthModel = MinWidthModel(rules, ticksPerQuarter.toInt(), beamedGroups)
         val metrics = Array(columns.size) { index ->
             widthModel.metrics(columns[index])
         }
@@ -418,18 +422,23 @@ internal class SpacingModel(
  * 断行时**禁止切开**的边界：`blocked[b] == true` 表示「第 b 列不能成为新 system 的
  * 第一列」。
  *
- * 判据是延音链（F-03：延音线与连音线是两套结构，这里只约束延音线）。同一条
- * `tie_group_id` 的事件若分处不同的列，则它们之间的所有边界都不许断——
- * 这正是「跨小节延音线两端不能分到不同 system」。
+ * 判据是延音链（F-03：延音线与连音线是两套结构，这里只约束延音线）与**有效符杠组**
+ * （L-D6b）。同一条 `tie_group_id` 或同一个 `beam_group_id` 的事件若分处不同的列，
+ * 则它们之间的所有边界都不许断——这正是「跨小节延音线两端不能分到不同 system」和
+ * 「符杠不能被断到两行」的落点。
+ *
+ * 符杠组只算有效的（至少两列、组内每个事件都是八分及更短，见
+ * [Rhythm.validBeamGroupIds]）；单列组、含四分音符的组不会因为一个无效 id 就封死
+ * 断行点。
  *
  * 连音线（`slur_ids`）**不**在此列：连音线在制谱惯例里允许跨行（行尾/行首画半弧），
- * 而延音线跨行会让「时值合并」读不出来。这条区别来自 F-03。
+ * 而延音线/符杠跨行会让「时值合并」或「哪几个音一组」读不出来。这条区别来自 F-03。
  *
- * 列是**记谱顺序**的（RFC-2026-003），所以同一条延音链的列在列表里单调递增，
+ * 列是**记谱顺序**的（RFC-2026-003），所以同一条链的列在列表里单调递增，
  * 取首末两列即可；不需要像「按遍数展开」那样按遍切链——那种切法是旧框架的产物，
  * 已经随 RFC-2026-003 一起删掉。
  */
-internal fun blockedBoundaries(columns: List<LayoutColumn>): BooleanArray {
+internal fun blockedBoundaries(columns: List<LayoutColumn>, ticksPerQuarter: Int = 480): BooleanArray {
     val blocked = BooleanArray(columns.size + 2)
     if (columns.isEmpty()) return blocked
 
@@ -446,6 +455,25 @@ internal fun blockedBoundaries(columns: List<LayoutColumn>): BooleanArray {
     val diff = IntArray(columns.size + 2)
     for ((group, first) in firstColumn) {
         markChain(diff, first, lastColumn.getValue(group))
+    }
+
+    // L-D6b：有效符杠组同样跨行禁断。组内可能穿插别的列（多声部），所以按组内首末列
+    // 把中间全部边界标上；这与延音链用同一种差分写法。
+    val validBeamIds = Rhythm.validBeamGroupIds(columns, ticksPerQuarter)
+    if (validBeamIds.isNotEmpty()) {
+        val beamFirst = LinkedHashMap<String, Int>()
+        val beamLast = HashMap<String, Int>()
+        for (index in columns.indices) {
+            for (event in columns[index].events) {
+                val group = event.source.beam_group_id ?: continue
+                if (group !in validBeamIds) continue
+                beamFirst.getOrPut(group) { index }
+                beamLast[group] = index
+            }
+        }
+        for ((group, first) in beamFirst) {
+            markChain(diff, first, beamLast.getValue(group))
+        }
     }
 
     var running = 0

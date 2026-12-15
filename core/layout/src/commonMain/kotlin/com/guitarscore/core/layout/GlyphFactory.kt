@@ -2,6 +2,7 @@ package com.guitarscore.core.layout
 
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.StemDirection
 import kotlin.math.max
 import kotlin.time.TimeSource
 
@@ -189,6 +190,13 @@ internal class GlyphFactory(
      * 只影响**发射哪些字形**，不影响列、x、断行、分页与 system 高。
      */
     private val annotation: AnnotationLevel = AnnotationLevel.FULL,
+    /** 每四分音符 tick 数，用于 L-D6b 从时值推导符干/符尾/符杠。 */
+    private val ticksPerQuarter: Int = 480,
+    /**
+     * 引擎按全局列算好的节奏计划；null 时本类按传入的 [columns] 现算（单独构造
+     * `GlyphFactory` 的测试用）。引擎复用同一份计划，避免每个 system 重扫全部列。
+     */
+    private val rhythmPlan: RhythmPlan? = null,
 ) {
 
     private val avoidance = VerticalAvoidance(rules)
@@ -211,6 +219,10 @@ internal class GlyphFactory(
     ): List<Glyph> {
         val space = rules.space_px
         val vertical = VerticalMapper(rules, staff_top = yTop)
+        // L-D6b：节奏计划按全局列算（符杠组跨列），每个 system 只取本片的列。
+        // 符杠组本身不允许跨 system（blockedBoundaries），但这里仍按「组是否完整落在
+        // 本片内」决定成杠，防止数据异常时把组切一半却又不发符尾。
+        val plan = rhythmPlan ?: RhythmPlan(columns, rules, ticksPerQuarter)
         val drafts = ArrayList<GlyphDraft>()
 
         // 不拉满的末行：谱线画到最后一个音符之后一点，而不是硬撑到页宽。
@@ -303,10 +315,35 @@ internal class GlyphFactory(
                 emitEventGlyphs(columnDrafts, event, x, vertical, leftMarkerTop, seenLeftFingers)
             }
             removeDuplicateLedgerLines(columnDrafts)
+            val rhythmInfo = plan.columnInfo[slice.first_column + offset]
+            val beamGroup = rhythmInfo.beamGroupId?.let { id ->
+                plan.beamGroups.firstOrNull { it.groupId == id }
+            }
+            val beamedHere = beamGroup != null && beamGroup.columnIndices.all {
+                it in slice.first_column until slice.end_column
+            }
+            emitColumnRhythmGlyphs(
+                columnDrafts = columnDrafts,
+                column = column,
+                x = x,
+                vertical = vertical,
+                info = rhythmInfo,
+                beamedHere = beamedHere,
+            )
             if (columnDrafts.isNotEmpty()) {
                 chunks.add(GlyphChunk(columnDrafts, offset))
             }
         }
+
+        // 4b) 符杠：一个有效组画一次，落在组尾列块里（这样画在组内所有符干之后）。
+        emitBeamGlyphs(
+            chunks = chunks,
+            groups = plan.beamGroups,
+            xs = xs,
+            columns = columns,
+            slice = slice,
+            vertical = vertical,
+        )
 
         // 5) 收尾小节线
         chunks.add(GlyphChunk(listOf(barlineDraft(contentRight, vertical)), GlyphChunk.NO_COLUMN))
@@ -384,13 +421,17 @@ internal class GlyphFactory(
         // 五线谱符头：x 由「列」唯一决定，左右各半宽，保证符头中心 = event_x。
         val noteheadWidth = rules.notehead_width_spaces * space
         val noteheadHeight = rules.notehead_height_spaces * space
+        // L-D6b：二分/全音符用空心符头；text 记 "half"/"whole"（开放 kind 的语义文本，
+        // 渲染层映射 Bravura 的 noteheadHalf；全音符也用二分符头，因为字体里的全音符
+        // 符头宽 1.688 space，会超出排版盒 1.18 space）。
+        val openHead = Rhythm.valueOf(event, ticksPerQuarter)?.takeIf { it.isOpenHead }?.wire
         columnDrafts.addDraft(
             kind = "notehead",
             x = x - noteheadWidth / 2.0,
             y = vertical.staffY(event) - noteheadHeight / 2.0,
             width = noteheadWidth,
             height = noteheadHeight,
-            text = null,
+            text = openHead,
             eventLinearIndex = event.primary_linear_index,
         )
 
@@ -503,6 +544,291 @@ internal class GlyphFactory(
             text = accidental.wire,
             eventLinearIndex = event.primary_linear_index,
         )
+    }
+
+    /**
+     * 一列的符干与（逐音符尾时的）符尾（L-D6b）。
+     *
+     * 符干锚点：
+     * - 向上：贴在符头右缘，`x = event_x + 符头半宽 − 符干粗`；
+     * - 向下：贴在符头左缘，`x = event_x − 符头半宽`；
+     * - 一根符干从最远符头中心起再伸出 [LayoutRules.stem_length_spaces]；
+     * - 同列（和弦/多声部同时发声）共用一根符干与一个符尾。
+     *
+     * 符尾只从符干右侧伸出，位置在符干端点：上符干在顶端（墨迹向下），下符干在底端
+     * （墨迹向上）。`text` 是语义 token（如 `"eighth_up"`），渲染层映射 SMuFL 码位。
+     *
+     * 成杠的列不在本函数画符干/符尾：符干长度要由整组的符杠线决定，放在
+     * [emitBeamGlyphs] 里一起画。本函数若 `beamedHere` 为真只跳过。
+     */
+    private fun emitColumnRhythmGlyphs(
+        columnDrafts: MutableList<GlyphDraft>,
+        column: LayoutColumn,
+        x: Double,
+        vertical: VerticalMapper,
+        info: ColumnRhythmInfo,
+        beamedHere: Boolean,
+    ) {
+        val value = info.value ?: return
+        if (!value.needsStem || beamedHere) return
+        val notes = column.events.filter { !it.is_rest && !it.is_grace }
+        if (notes.isEmpty()) return
+        val direction = info.direction ?: return
+        val space = rules.space_px
+        val noteheadHalf = rules.notehead_width_spaces * space / 2.0
+        val thickness = rules.stem_thickness_spaces * space
+        val centers = notes.map { vertical.staffY(it) }
+        val highest = centers.min()
+        val lowest = centers.max()
+        val anchorIndex = notes.first().primary_linear_index
+        val stemX = when (direction) {
+            StemDirection.UP -> x + noteheadHalf - thickness
+            StemDirection.DOWN -> x - noteheadHalf
+        }
+        val stemTop: Double
+        val stemBottom: Double
+        when (direction) {
+            StemDirection.UP -> {
+                stemTop = highest - rules.stem_length_spaces * space
+                stemBottom = lowest
+            }
+            StemDirection.DOWN -> {
+                stemTop = highest
+                stemBottom = lowest + rules.stem_length_spaces * space
+            }
+        }
+        columnDrafts.addDraft(
+            kind = STEM_KIND,
+            x = stemX,
+            y = stemTop,
+            width = thickness,
+            height = stemBottom - stemTop,
+            text = null,
+            eventLinearIndex = anchorIndex,
+        )
+        // 成杠且在本 system 内时上面已经返回；能走到这里就是逐音符尾（包括符杠组被
+        // 异常切开的兜底），所以用 value.flags 而不是 info.flags（后者对成杠列为 0）。
+        if (value.flags <= 0) return
+        // 逐音符尾：上符干符尾盒从端点向下，下符干从端点向上（墨迹盒只是元数据，
+        // 渲染层用真实字体墨迹对齐端点）。
+        val flagWidth = rules.flag_width_spaces * space
+        val flagHeight = rules.flag_height_spaces * space
+        val flagX = stemX + thickness
+        val flagY = when (direction) {
+            StemDirection.UP -> stemTop
+            StemDirection.DOWN -> stemBottom - flagHeight
+        }
+        val token = "${value.wire}_${direction.wire}"
+        columnDrafts.addDraft(
+            kind = FLAG_KIND,
+            x = flagX,
+            y = flagY,
+            width = flagWidth,
+            height = flagHeight,
+            text = token,
+            eventLinearIndex = anchorIndex,
+        )
+    }
+
+    /**
+     * 有效符杠组的符干与符杠（L-D6b）。
+     *
+     * 组方向取整组的显式声明或按整组音符的离中线距离定；整组符杠高度由「组内最高/最低
+     * 符头中心再伸出 stem_length」决定，因此最外侧音符的符干仍至少有标准长度，其余音符
+     * 随音符位置自然伸长。多层符杠：第一层必跨全组；第二层及以后只连接该层所需的列，
+     * 单列用短桩（stub），短桩在组首向右、组尾向左、孤立时向左。
+     *
+     * 只处理完整落在本 system 内的组；不完整的组在 [emitColumnRhythmGlyphs] 已退回逐音
+     * 符尾。符杠字形是水平矩形（`kind="beam"`）；斜杠/缺口留给后续批次。
+     */
+    private fun emitBeamGlyphs(
+        chunks: MutableList<GlyphChunk>,
+        groups: List<BeamGroupPlan>,
+        xs: DoubleArray,
+        columns: List<LayoutColumn>,
+        slice: SystemSlice,
+        vertical: VerticalMapper,
+    ) {
+        if (groups.isEmpty()) return
+        val space = rules.space_px
+        val noteheadHalf = rules.notehead_width_spaces * space / 2.0
+        val thickness = rules.stem_thickness_spaces * space
+        val beamThickness = rules.beam_thickness_spaces * space
+        val beamGap = rules.beam_gap_spaces * space
+        for (group in groups) {
+            if (group.columnIndices.isEmpty()) continue
+            if (group.columnIndices.any { it !in slice.first_column until slice.end_column }) continue
+            val direction = group.direction
+            val groupColumns = group.columnIndices.map { globalIndex ->
+                val column = columns[globalIndex]
+                val x = xs[globalIndex - slice.first_column]
+                val centers = column.events
+                    .filter { !it.is_rest && !it.is_grace }
+                    .map { vertical.staffY(it) }
+                val stemX = when (direction) {
+                    StemDirection.UP -> x + noteheadHalf - thickness
+                    StemDirection.DOWN -> x - noteheadHalf
+                }
+                BeamGroupColumn(
+                    globalIndex = globalIndex,
+                    topCenter = centers.minOrNull() ?: vertical.staffY(column.events.first()),
+                    bottomCenter = centers.maxOrNull() ?: vertical.staffY(column.events.first()),
+                    flags = Rhythm.columnValue(column, ticksPerQuarter)?.flags ?: 0,
+                    anchor = column.events.firstOrNull { !it.is_rest }?.primary_linear_index,
+                    stemX = stemX,
+                )
+            }
+            val beamY = when (direction) {
+                StemDirection.UP ->
+                    groupColumns.minOf { it.topCenter } - rules.stem_length_spaces * space
+                StemDirection.DOWN ->
+                    groupColumns.maxOf { it.bottomCenter } + rules.stem_length_spaces * space
+            }
+            val stemTop = when (direction) {
+                StemDirection.UP -> beamY + beamThickness
+                StemDirection.DOWN -> beamY - beamThickness
+            }
+            // 符干：从最远符头中心到符杠的内缘；组内所有列共用组方向。
+            for (col in groupColumns) {
+                val top: Double
+                val bottom: Double
+                when (direction) {
+                    StemDirection.UP -> {
+                        top = stemTop
+                        bottom = col.bottomCenter
+                    }
+                    StemDirection.DOWN -> {
+                        top = col.topCenter
+                        bottom = stemTop
+                    }
+                }
+                appendToColumnChunk(
+                    chunks,
+                    col.globalIndex - slice.first_column,
+                    GlyphDraft(
+                        kind = STEM_KIND,
+                        x = col.stemX,
+                        y = top,
+                        width = thickness,
+                        height = bottom - top,
+                        text = null,
+                        event_linear_index = col.anchor,
+                    ),
+                )
+            }
+            val maxLevels = groupColumns.maxOf { it.flags }
+            if (maxLevels <= 0) continue
+            val anchor = groupColumns.first().anchor
+            for (level in 0 until maxLevels) {
+                // level=0 为主符杠，跨全组；更外层只覆盖 flags > level 的连续列。
+                if (level == 0) {
+                    addBeamSegment(
+                        chunks,
+                        lastOffset = groupColumns.last().globalIndex - slice.first_column,
+                        x0 = groupColumns.first().stemX,
+                        x1 = groupColumns.last().stemX + thickness,
+                        beamY = beamY,
+                        level = level,
+                        direction = direction,
+                        beamThickness = beamThickness,
+                        beamGap = beamGap,
+                        anchor = anchor,
+                    )
+                    continue
+                }
+                if (groupColumns.none { it.flags > level }) continue
+                // 按组列序列切成连续 run。
+                val runs = ArrayList<List<BeamGroupColumn>>()
+                var run = ArrayList<BeamGroupColumn>()
+                for (col in groupColumns) {
+                    if (col.flags > level) {
+                        run.add(col)
+                    } else if (run.isNotEmpty()) {
+                        runs.add(run)
+                        run = ArrayList()
+                    }
+                }
+                if (run.isNotEmpty()) runs.add(run)
+                for (thisRun in runs) {
+                    val first = thisRun.first()
+                    val last = thisRun.last()
+                    val x0: Double
+                    val x1: Double
+                    if (thisRun.size >= 2) {
+                        x0 = first.stemX
+                        x1 = last.stemX + thickness
+                    } else {
+                        val atGroupStart = first.globalIndex == groupColumns.first().globalIndex
+                        val atGroupEnd = first.globalIndex == groupColumns.last().globalIndex
+                        val stub = rules.beam_stub_width_spaces * space
+                        if (atGroupStart && !atGroupEnd) {
+                            x0 = first.stemX
+                            x1 = first.stemX + stub
+                        } else {
+                            x0 = first.stemX + thickness - stub
+                            x1 = first.stemX + thickness
+                        }
+                    }
+                    addBeamSegment(
+                        chunks,
+                        lastOffset = last.globalIndex - slice.first_column,
+                        x0 = x0,
+                        x1 = x1,
+                        beamY = beamY,
+                        level = level,
+                        direction = direction,
+                        beamThickness = beamThickness,
+                        beamGap = beamGap,
+                        anchor = anchor,
+                    )
+                }
+            }
+        }
+    }
+
+    /** 把一组符杠笔画追加到 [lastOffset] 列块；符杠画在组内符干之后。 */
+    private fun addBeamSegment(
+        chunks: MutableList<GlyphChunk>,
+        lastOffset: Int,
+        x0: Double,
+        x1: Double,
+        beamY: Double,
+        level: Int,
+        direction: StemDirection,
+        beamThickness: Double,
+        beamGap: Double,
+        anchor: Int?,
+    ) {
+        val step = beamThickness + beamGap
+        val y = when (direction) {
+            StemDirection.UP -> beamY + level * step
+            StemDirection.DOWN -> beamY - beamThickness - level * step
+        }
+        appendToColumnChunk(
+            chunks,
+            lastOffset,
+            GlyphDraft(
+                kind = BEAM_KIND,
+                x = x0,
+                y = y,
+                width = x1 - x0,
+                height = beamThickness,
+                text = null,
+                event_linear_index = anchor,
+            ),
+        )
+    }
+
+    /** 向某一列块追加草稿；该列块一定存在（符杠组内的列都有符头）。 */
+    private fun appendToColumnChunk(
+        chunks: MutableList<GlyphChunk>,
+        offset: Int,
+        draft: GlyphDraft,
+    ) {
+        val index = chunks.indexOfFirst { it.column_offset == offset }
+        if (index < 0) return
+        val chunk = chunks[index]
+        chunks[index] = GlyphChunk(chunk.drafts + draft, offset)
     }
 
     /**
@@ -666,6 +992,16 @@ internal class GlyphFactory(
         )
     }
 
+    /** 符杠组内一列的计算结果（[emitBeamGlyphs] 内部用）。 */
+    private data class BeamGroupColumn(
+        val globalIndex: Int,
+        val topCenter: Double,
+        val bottomCenter: Double,
+        val flags: Int,
+        val anchor: Int?,
+        val stemX: Double,
+    )
+
     /**
      * 一张「块」= 一段同属的字形草稿。[column_offset] ≥ 0 表示某一列的标记（要走避让），
      * [NO_COLUMN] 表示非列块（小节线等固定字形，原样并入）。
@@ -711,6 +1047,11 @@ internal class GlyphFactory(
 
         /** 临时记号的 kind（契约 `Glyph.kind` 是开放字符串；L-D6a）。 */
         const val ACCIDENTAL_KIND: String = "accidental"
+
+        /** 符干/符尾/符杠的 kind（契约 `Glyph.kind` 示例里已有；L-D6b）。 */
+        const val STEM_KIND: String = "stem"
+        const val FLAG_KIND: String = "flag"
+        const val BEAM_KIND: String = "beam"
 
         /** 符头/休止的 kind：把位号必须避开它们的包围盒。 */
         const val NOTEHEAD_KIND: String = "notehead"

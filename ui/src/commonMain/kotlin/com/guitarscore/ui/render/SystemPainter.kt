@@ -83,8 +83,11 @@ internal class SystemPainter(
                 KIND_RIGHT_FINGER -> drawRightFinger(glyph, frame, target)
                 KIND_POSITION -> drawPosition(glyph, frame, target)
                 KIND_ACCIDENTAL -> drawAccidental(glyph, space, frame, target)
+                KIND_STEM -> drawStem(glyph, frame, target)
+                KIND_FLAG -> drawFlag(glyph, space, frame, target)
+                KIND_BEAM -> drawBeam(glyph, frame, target)
                 else -> {
-                    // 契约里还有 stem / beam / tie / slur 等 kind，排版层尚未产出。
+                    // 契约里还有 tie / slur 等 kind，排版层尚未产出。
                     // 不认识的 kind 一律跳过并记账——不猜、不抛，保证排版层新增字形时渲染不会崩。
                     unknown.add(glyph.kind)
                     false
@@ -152,12 +155,16 @@ internal class SystemPainter(
     }
 
     /**
-     * 符头：把 SMuFL 黑符头的**墨迹中心**对到字形盒中心。
+     * 符头：把 SMuFL 符头的**墨迹中心**对到字形盒中心。
      *
      * 盒中心 = 排版的 `event_x`（`GlyphFactory` 按 `x ± 字宽/2` 装配），所以这一步
      * 既画得准，也不会制造第二套横向坐标。没有音乐字体时画椭圆，不用豆腐块。
+     * L-D6b：`text` 为 "half"/"whole" 时用二分符头（空心）；全音符也复用二分符头
+     * （字体里 noteheadWhole 宽 1.688 space，会超出排版盒 1.18 space；有没有符干
+     * 已经区分二分与全音符）。
      */
     private fun drawNotehead(glyph: Glyph, space: Double, frame: Frame, target: RenderTarget): Boolean {
+        val symbol = Smufl.notehead(glyph.text)
         val centerX = frame.px(glyph.x + glyph.width / 2.0)
         val centerY = frame.py(glyph.y + glyph.height / 2.0)
         if (!font.hasMusicFace) {
@@ -171,11 +178,76 @@ internal class SystemPainter(
             return true
         }
         val em = frame.dy(rules.music_em_spaces * space)
-        val ink = font.inkBounds(Smufl.NOTEHEAD_BLACK, em, FontFace.MUSIC)
+        val ink = font.inkBounds(symbol, em, FontFace.MUSIC)
         target.text(
-            text = Smufl.NOTEHEAD_BLACK,
+            text = symbol,
             x = centerX - ink.centerX,
             baselineY = centerY - ink.centerY,
+            em = em,
+            face = FontFace.MUSIC,
+            color = rules.ink,
+        )
+        return true
+    }
+
+    // ── 节奏字形（L-D6b）────────────────────────────────────────────────────
+
+    /**
+     * 符干：实心矩形。排版层已按符头中心与规则算好 x/y/width/height；渲染层不再
+     * 决定方向或长度（那是排版层的事），只按盒子落笔。
+     */
+    private fun drawStem(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
+        target.fillRect(
+            x = frame.px(glyph.x),
+            y = frame.py(glyph.y),
+            width = frame.dx(glyph.width),
+            height = frame.dy(glyph.height),
+            color = rules.ink,
+        )
+        return true
+    }
+
+    /** 符杠：水平矩形（当前只产出水平符杠；斜杠留给后续批次）。 */
+    private fun drawBeam(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
+        target.fillRect(
+            x = frame.px(glyph.x),
+            y = frame.py(glyph.y),
+            width = frame.dx(glyph.width),
+            height = frame.dy(glyph.height),
+            color = rules.ink,
+        )
+        return true
+    }
+
+    /**
+     * 符尾（`flag` 字形，L-D6b）：排版层的 `text` 是 "eighth_up" 等语义 token，
+     * `x` = 符干右缘，`y` 是符尾盒顶。
+     *
+     * 关键约定：**上符干的符尾墨迹从符干端点向下伸，下符干向上伸**（SMuFL flag
+     * 的 origin 在符干端点）。所以不能按盒中心对齐，必须把墨迹的顶/底边对到杆端：
+     * 上符干端点 = 盒顶（`glyph.y`），下符干端点 = 盒底（`glyph.y + height`）。
+     * 这样多旗符尾（16/32/64 分）的旗尖也不会跑到符干端点之外。
+     */
+    private fun drawFlag(glyph: Glyph, space: Double, frame: Frame, target: RenderTarget): Boolean {
+        val token = glyph.text ?: return false
+        val symbol = Smufl.flag(token) ?: return false
+        val up = token.endsWith("_up")
+        val stemX = frame.px(glyph.x)
+        val tipY = if (up) frame.py(glyph.y) else frame.py(glyph.y + glyph.height)
+        if (!font.hasMusicFace) {
+            // 降级：从杆端向右甩一条短斜线，至少能看出这里有符尾。
+            val reach = frame.dx(space * 0.9)
+            val drop = frame.dy(space * (if (up) 1.1 else -1.1))
+            target.line(stemX, tipY, stemX + reach, tipY + drop, frame.stroke(space * 0.22), rules.ink)
+            return true
+        }
+        val em = frame.dy(rules.music_em_spaces * space)
+        val ink = font.inkBounds(symbol, em, FontFace.MUSIC)
+        val baselineY = if (up) tipY - ink.top else tipY - ink.bottom
+        target.text(
+            text = symbol,
+            x = stemX - ink.left,
+            baselineY = baselineY,
             em = em,
             face = FontFace.MUSIC,
             color = rules.ink,
@@ -371,5 +443,8 @@ internal class SystemPainter(
         const val KIND_RIGHT_FINGER = "right_finger"
         const val KIND_POSITION = "position"
         const val KIND_ACCIDENTAL = "accidental"
+        const val KIND_STEM = "stem"
+        const val KIND_FLAG = "flag"
+        const val KIND_BEAM = "beam"
     }
 }

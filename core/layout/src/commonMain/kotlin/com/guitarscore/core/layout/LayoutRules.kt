@@ -106,6 +106,18 @@ package com.guitarscore.core.layout
  *   默认 4.0 ≈ 两根六线谱弦距：足够把被压住的圈号/pima 让到相邻弦的空位，又不会让它
  *   「跑到离自己那根弦两丈远」。超上限的标记不是硬挤，而是按优先级丢弃并记账
  *   （见 `VerticalAvoidance` 文件头 §5）。
+ * @property stem_length_spaces 符干从最远符头中心伸出的长度（space），默认 3.5。制谱惯例
+ *   3.5 space；和弦按最高/最低音头再伸出这个长度，符杠组则让整组最外端满足它。
+ *   改它只影响符干/符尾/符杠的纵向几何，不改变 x，但仍必须同时升 [rules_version]。
+ * @property stem_thickness_spaces 符干宽（space），默认 0.10。
+ * @property flag_width_spaces 符尾墨迹的横向包络（space），默认 1.25（Bravura 最宽约
+ *   1.224）。符尾只往符干右侧伸出，因此只进入右包络，不进左包络。
+ * @property flag_height_spaces 符尾字形的纵向包络（space），默认 3.9。只用于字形盒与
+ *   调试/测试；渲染按真实字体的墨迹高度对齐，不拿它当字号。
+ * @property beam_thickness_spaces 符杠粗（space），默认 0.50。
+ * @property beam_gap_spaces 相邻两层符杠之间的净空（space），默认 0.25。
+ * @property beam_stub_width_spaces 组内只有一根短音符时的次层符杠短桩长度（space），
+ *   默认 1.25；短桩方向由该列在组内的位置决定（组首向右、组尾向左、孤立则向左）。
  */
 data class LayoutRules(
     val rules_version: String = DEFAULT_RULES_VERSION,
@@ -141,6 +153,13 @@ data class LayoutRules(
     val trailing_barline_spaces: Double = 2.0,
     val position_label_gap_spaces: Double = 0.40,
     val marker_max_displacement_spaces: Double = 4.0,
+    val stem_length_spaces: Double = 3.5,
+    val stem_thickness_spaces: Double = 0.10,
+    val flag_width_spaces: Double = 1.25,
+    val flag_height_spaces: Double = 3.9,
+    val beam_thickness_spaces: Double = 0.50,
+    val beam_gap_spaces: Double = 0.25,
+    val beam_stub_width_spaces: Double = 1.25,
 ) {
 
     init {
@@ -215,6 +234,27 @@ data class LayoutRules(
         require(position_label_gap_spaces >= 0.0) {
             "position_label_gap_spaces 不能为负，实际 $position_label_gap_spaces"
         }
+        require(stem_length_spaces > 0.0) {
+            "stem_length_spaces 必须 > 0，实际 $stem_length_spaces"
+        }
+        require(stem_thickness_spaces > 0.0) {
+            "stem_thickness_spaces 必须 > 0，实际 $stem_thickness_spaces"
+        }
+        require(flag_width_spaces > 0.0) {
+            "flag_width_spaces 必须 > 0，实际 $flag_width_spaces"
+        }
+        require(flag_height_spaces > 0.0) {
+            "flag_height_spaces 必须 > 0，实际 $flag_height_spaces"
+        }
+        require(beam_thickness_spaces > 0.0) {
+            "beam_thickness_spaces 必须 > 0，实际 $beam_thickness_spaces"
+        }
+        require(beam_gap_spaces >= 0.0) {
+            "beam_gap_spaces 不能为负，实际 $beam_gap_spaces"
+        }
+        require(beam_stub_width_spaces > 0.0) {
+            "beam_stub_width_spaces 必须 > 0，实际 $beam_stub_width_spaces"
+        }
     }
 
     // ── 由 space 派生的几何（不参与 data class equals，纯函数） ──────────────
@@ -258,7 +298,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.6.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.7.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -277,7 +317,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.6.0-space2.88mm",
+            rules_version = "layout-rules/1.7.0-space2.88mm",
         )
     }
 }

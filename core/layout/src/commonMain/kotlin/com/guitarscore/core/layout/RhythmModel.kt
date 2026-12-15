@@ -1,0 +1,198 @@
+package com.guitarscore.core.layout
+
+import com.guitarscore.contract.StemDirection
+
+/**
+ * 记谱时值（L-D6b）：从 `duration_tick` 反推符头填充、符干、符尾/符杠层数。
+ *
+ * 契约 `Event` 没有 `type`/`dot` 字段，但时值积分（tick）已足以区分基本音符：
+ * 以四分音符为 1，`whole=4, half=2, quarter=1, eighth=0.5, sixteenth=0.25, ...`。
+ * 附点时值（1.5、0.75 等）取「不大于它的最大基本时值」，因此附点四分 → 四分、
+ * 附点八分 → 八分；附点本身仍由后续批次/契约 PATCH 负责，不影响这里的符干/符尾。
+ *
+ * 三连音/连音组的时值会落到两个基本值之间（如 0.333、0.667），同样向下取整。
+ * 比 64 分音符更短的时值按 64 分音符处理（SMuFL 还有更短符尾，但当前没有场景）。
+ */
+internal enum class NoteValue(val baseQuarters: Double, val flags: Int) {
+    WHOLE(4.0, 0),
+    HALF(2.0, 0),
+    QUARTER(1.0, 0),
+    EIGHTH(0.5, 1),
+    SIXTEENTH(0.25, 2),
+    THIRTY_SECOND(0.125, 3),
+    SIXTY_FOURTH(0.0625, 4),
+    ;
+
+    /** 全音符没有符干；二分及更短都有。 */
+    val needsStem: Boolean get() = this != WHOLE
+
+    /** 二分/全音符是空心符头；四分及更短是实心符头。 */
+    val isOpenHead: Boolean get() = this == WHOLE || this == HALF
+
+    /** 文本/字形 wire 名（小写）：whole/half/quarter/eighth/... */
+    val wire: String get() = name.lowercase()
+}
+
+/** 时值与符干的纯函数；排版与宽度模型共用，避免各自算一套。 */
+internal object Rhythm {
+
+    private val VALUES_DESC: List<NoteValue> = NoteValue.entries.sortedByDescending { it.baseQuarters }
+
+    /**
+     * 从时值取基本音符值。装饰音（`duration_tick=0`）返回 null：本批不给装饰音画
+     * 符干/符尾/符杠，避免把 0 tick 误判成某个时值。
+     */
+    fun valueOf(event: LayoutEvent, ticksPerQuarter: Int): NoteValue? {
+        if (event.is_rest || event.is_grace) return null
+        return valueOf(event.duration_tick, ticksPerQuarter)
+    }
+
+    fun valueOf(durationTick: Long, ticksPerQuarter: Int): NoteValue? {
+        if (durationTick <= 0L) return null
+        val tpq = if (ticksPerQuarter > 0) ticksPerQuarter.toDouble() else 480.0
+        val quarters = durationTick.toDouble() / tpq
+        return VALUES_DESC.firstOrNull { quarters + TIME_EPSILON >= it.baseQuarters }
+            ?: NoteValue.SIXTY_FOURTH
+    }
+
+    /** 一列最带「节奏信息」的音符：取基本时值最短的那个（附点/连音不影响符尾层数）。 */
+    fun columnValue(column: LayoutColumn, ticksPerQuarter: Int): NoteValue? =
+        column.events.asSequence()
+            .filter { !it.is_rest && !it.is_grace }
+            .mapNotNull { valueOf(it, ticksPerQuarter) }
+            .minByOrNull { it.baseQuarters }
+
+    /** 一列里第一个显式声明的符干方向（和弦各音通常相同，取第一个声明）。 */
+    fun explicitDirection(column: LayoutColumn): StemDirection? =
+        column.events.asSequence()
+            .filter { !it.is_rest }
+            .mapNotNull { it.source.stem_direction }
+            .firstOrNull()
+
+    /**
+     * 默认符干方向：五线谱中线以下向上、中线以上向下；跨中线的和弦看哪一侧离中线更远，
+     * 距离相等时向下（与「中线音向下」的惯例一致，避免中线音没有依据地向上）。
+     */
+    fun defaultDirection(steps: List<Int>, middleLineStep: Int): StemDirection {
+        if (steps.isEmpty()) return StemDirection.DOWN
+        val lowest = steps.min()
+        val highest = steps.max()
+        if (highest < middleLineStep) return StemDirection.UP
+        if (lowest > middleLineStep) return StemDirection.DOWN
+        val above = highest - middleLineStep
+        val below = middleLineStep - lowest
+        return if (below > above) StemDirection.UP else StemDirection.DOWN
+    }
+
+    /**
+     * 有效的符杠组：至少跨两列，且组内每个事件都有符尾（八分及更短）。
+     *
+     * 单列组、含四分/二分/全音符的组、含休止符/装饰音的组都不算；这些事件退回
+     * 逐音符尾，不画一根跨不过去的符杠。组 id 只来自契约 `Event.beam_group_id`。
+     */
+    fun validBeamGroupIds(columns: List<LayoutColumn>, ticksPerQuarter: Int): Set<String> {
+        val entries = beamEntries(columns)
+        val valid = LinkedHashSet<String>()
+        for ((id, groupEntries) in entries) {
+            if (groupEntries.map { it.first }.distinct().size < 2) continue
+            val allFlagged = groupEntries.all { (_, event) ->
+                val value = Rhythm.valueOf(event, ticksPerQuarter) ?: return@all false
+                value.flags > 0
+            }
+            if (allFlagged) valid.add(id)
+        }
+        return valid
+    }
+
+    /** 全部带 `beam_group_id` 的事件，按组 id 首次出现顺序。 */
+    internal fun beamEntries(columns: List<LayoutColumn>): Map<String, List<Pair<Int, LayoutEvent>>> {
+        val entries = LinkedHashMap<String, MutableList<Pair<Int, LayoutEvent>>>()
+        for ((index, column) in columns.withIndex()) {
+            for (event in column.events) {
+                val id = event.source.beam_group_id ?: continue
+                entries.getOrPut(id) { ArrayList() }.add(index to event)
+            }
+        }
+        return entries
+    }
+
+    private const val TIME_EPSILON: Double = 1e-9
+}
+
+/** 一列在 L-D6b 里的节奏信息。 */
+internal data class ColumnRhythmInfo(
+    /** 本列最短音符的基本时值；休止/装饰音列为 null。 */
+    val value: NoteValue?,
+    /** 符干方向；没有音符时为 null。 */
+    val direction: StemDirection?,
+    /** 本列所属的有效符杠组；逐音符尾时为 null。 */
+    val beamGroupId: String?,
+)
+
+/** 一个有效符杠组（按首次出现的列序排列）。 */
+internal data class BeamGroupPlan(
+    val groupId: String,
+    val direction: StemDirection,
+    /** 组内各列在整份 [RhythmPlan] 的 column 列表中的下标，升序、去重。 */
+    val columnIndices: List<Int>,
+)
+
+/**
+ * 全局节奏计划（L-D6b）：每一列的时值/方向/是否成杠，以及全部有效符杠组。
+ *
+ * 在 `LayoutModel` 的列上只算一次；排版字形和最小宽度模型都读同一份计划，保证
+ * 「宽度里算了符尾」与「实际发了符尾」不会各算一套。符杠组跨列，所以必须按全局
+ * 列算，不能只按单个 system 算（断行禁止切开有效符杠组，见 `blockedBoundaries`）。
+ */
+internal class RhythmPlan(
+    val columns: List<LayoutColumn>,
+    rules: LayoutRules,
+    private val ticksPerQuarter: Int,
+) {
+    private val vertical = VerticalMapper(rules, staff_top = 0.0)
+    private val middleLineStep: Int = rules.staff_line_count - 1
+
+    /** 有效符杠组：先确定组方向，再让列信息引用它。 */
+    val beamGroups: List<BeamGroupPlan> = run {
+        val validIds = Rhythm.validBeamGroupIds(columns, ticksPerQuarter)
+        Rhythm.beamEntries(columns).mapNotNull { (id, groupEntries) ->
+            if (id !in validIds) return@mapNotNull null
+            val explicit = groupEntries.asSequence()
+                .mapNotNull { it.second.source.stem_direction }
+                .firstOrNull()
+            val direction = explicit ?: Rhythm.defaultDirection(
+                groupEntries.mapNotNull { vertical.staffSteps(it.second) },
+                middleLineStep,
+            )
+            BeamGroupPlan(
+                groupId = id,
+                direction = direction,
+                columnIndices = groupEntries.map { it.first }.distinct().sorted(),
+            )
+        }
+    }
+
+    private val beamGroupById: Map<String, BeamGroupPlan> = beamGroups.associateBy { it.groupId }
+
+    /** 每列的节奏信息，按 [columns] 下标索引。没有音符的列（纯休止/空列）value=null。 */
+    val columnInfo: List<ColumnRhythmInfo> = columns.mapIndexed { index, column ->
+        val value = Rhythm.columnValue(column, ticksPerQuarter)
+        val beamGroup = column.events.mapNotNull { it.source.beam_group_id }
+            .asSequence()
+            .mapNotNull { beamGroupById[it] }
+            .firstOrNull { index in it.columnIndices }
+        val direction = if (value == null) {
+            null
+        } else {
+            beamGroup?.direction ?: Rhythm.explicitDirection(column) ?: Rhythm.defaultDirection(
+                column.events.filter { !it.is_rest }.mapNotNull { vertical.staffSteps(it) },
+                middleLineStep,
+            )
+        }
+        ColumnRhythmInfo(
+            value = value,
+            direction = direction,
+            beamGroupId = beamGroup?.groupId,
+        )
+    }
+}

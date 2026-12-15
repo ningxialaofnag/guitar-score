@@ -128,6 +128,10 @@ import kotlin.time.TimeSource
  * （与 T-0207 交接单记录的 1.38–1.50 ms 一致）、有竞争时 2.0–2.1 ms。不管哪一档，
  * 都离 200 ms 很远；避让本身的稳态值不受这个影响（0.13–0.24 ms）。
  *
+ * L-D6b 加入节奏字形后，同一 `LayoutPerformanceTest` 在安静环境测得 1.50 mm
+ * **3.4 ms**、2.88 mm **3.0 ms**、演奏模式 **2.3 ms**（`RhythmPlan` 按全局列只
+ * 算一次、所有 system 复用；若每个 system 重算会到 ~9 ms）。仍远低于 200 ms 预算。
+ *
  * T-0207 那一版比「按演奏顺序展开」慢约 0.3 ms：多的是逐小节摊平、建「线性序号 → 列」
  * 映射、以及谱面事件要保留多遍的 `linear_indices`；单声部小节不重复排序
  * （`Measure.scheduledEvents`）是主要优化点。T-0301 的避让是逐列贪心（候选位置完备、
@@ -141,8 +145,9 @@ import kotlin.time.TimeSource
  *
  * # 八、已知限制（如实列出，不在本卡范围内）
  *
- * 1. 未做附点、符干、符尾、符桁、连音线弧、调号/拍号宽度；谱号只占位不画字形。
- *    临时记号已由 L-D6a 补上（`accidental` 字形 + 不对称横向包络）。
+ * 1. 未做附点、连音线弧、调号/拍号宽度；谱号只占位不画字形。临时记号已由 L-D6a
+ *    补上，符干/符尾/符杠与空心符头已由 L-D6b 补上（斜符杠、休止符时值、装饰音
+ *    符干与系统上留白重算仍未做）。
  * 2. 谱表外加线只覆盖「音高需要的横线」，还没有 8va 括号。
  * 3. 未画反复记号/一二房：排版只印一遍是对的，但页面上**还看不出哪里是反复**
  *    （没有 `|:` / `:|` 与房号）。反复记号的绘制属于渲染层（T-0306 视觉回归）。
@@ -187,7 +192,10 @@ class ScoreLayoutEngine(
 
         val spacing = SpacingModel(rules, score.ticks_per_quarter)
         val gaps = spacing.gaps(columns)
-        val blocked = blockedBoundaries(columns)
+        val blocked = blockedBoundaries(columns, score.ticks_per_quarter)
+        // L-D6b：节奏计划只依赖全局列与规则，按一次算好给所有 system 的 GlyphFactory；
+        // 每个 system 重算会随着行数线性放大（200 小节实测从 ~2 ms 涨到 ~9 ms）。
+        val rhythmPlan = RhythmPlan(columns, rules, score.ticks_per_quarter)
 
         // 2) 页面几何 + 断行。
         val kind = mode.toKind()
@@ -309,7 +317,7 @@ class ScoreLayoutEngine(
                 firstColumn = slice.first_column,
                 columnCount = slice.column_count,
             )
-            val glyphs = GlyphFactory(sliceRules, annotation).build(
+            val glyphs = GlyphFactory(sliceRules, annotation, score.ticks_per_quarter, rhythmPlan).build(
                 systemIndex = index,
                 slice = slice,
                 xs = xs,
@@ -600,7 +608,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.9.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.10.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

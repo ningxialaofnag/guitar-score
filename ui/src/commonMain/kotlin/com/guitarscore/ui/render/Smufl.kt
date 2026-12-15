@@ -19,6 +19,9 @@ object Smufl {
     /** 黑符头（四分/八分等实心音符）。 */
     const val NOTEHEAD_BLACK: String = "\uE0A4"
 
+    /** 二分符头（空心；全音符也复用这个字形，见 [notehead]）。 */
+    const val NOTEHEAD_HALF: String = "\uE0A3"
+
     /** 四分休止符。骨架阶段所有休止符都用它（时值区分属排版层，还没产出）。 */
     const val REST_QUARTER: String = "\uE4E5"
 
@@ -69,6 +72,40 @@ object Smufl {
         "double_sharp" -> "\uD834\uDD2A"
         "double_flat" -> "\uD834\uDD2B"
         else -> null
+    }
+
+    /**
+     * 符头样式：排版层在 `notehead` 的 `text` 里记 "half"/"whole" 表示空心；空（或
+     * 未知值）是实心黑符头。全音符用二分符头字形——Bravura 的 noteheadWhole 宽
+     * 1.688 space，会超出排版盒的 1.18 space；二分/全音符的区分由「有没有符干」完成。
+     */
+    fun notehead(style: String?): String = when (style?.trim()?.lowercase()) {
+        "half", "whole" -> NOTEHEAD_HALF
+        else -> NOTEHEAD_BLACK
+    }
+
+    /**
+     * 符尾语义 token → SMuFL 码位。排版层发的 token 形如 "eighth_up"、
+     * "sixteenth_down"（排版层内部的时值枚举不在渲染层，token 是两边共同约定的
+     * 开放文本）。未知值/方向返回 null，由调用方降级或跳过。
+     */
+    fun flag(token: String): String? {
+        val normalized = token.trim().lowercase()
+        val directionUp = when {
+            normalized.endsWith("_up") -> true
+            normalized.endsWith("_down") -> false
+            else -> return null
+        }
+        val name = normalized.removeSuffix(if (directionUp) "_up" else "_down")
+        val base = when (name) {
+            "eighth" -> 0xE240
+            "sixteenth" -> 0xE242
+            "thirty_second" -> 0xE244
+            "sixty_fourth" -> 0xE246
+            "hundred_twenty_eighth" -> 0xE248
+            else -> return null
+        }
+        return (base + if (directionUp) 0 else 1).toChar().toString()
     }
 
     private val VALID_RIGHT_HAND = setOf("p", "i", "m", "a", "e", "c")

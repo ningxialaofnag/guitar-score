@@ -1,5 +1,7 @@
 package com.guitarscore.core.layout
 
+import com.guitarscore.contract.StemDirection
+
 /**
  * 横向最小宽度模型（《双谱表排版技术路线》§4.2–4.3 / L-D2）。
  *
@@ -13,8 +15,9 @@ package com.guitarscore.core.layout
  * - **五线谱侧 width5**：符头宽；有临时记号时加
  *   [LayoutRules.accidental_width_spaces]（L-D6a 起字形由 [GlyphFactory] 发射，见
  *   [extentsSpaces]）；有谱表外加线时与
- *   [LayoutRules.ledger_line_width_spaces] 取大。附点尚未进契约模型（`Event` 没有
- *   附点字段），未计入；符干/符尾属 L-D6。
+ *   [LayoutRules.ledger_line_width_spaces] 取大。L-D6b 起逐音符尾（没有有效符杠组时）
+ *   再加 [LayoutRules.flag_width_spaces]：符尾只从符干右侧伸出，所以它只扩大**右**包络。
+ *   附点尚未进契约模型（`Event` 没有附点字段），未计入。
  * - **六线谱侧 widthT**：品位数字（按位数 × [LayoutRules.text_char_width_spaces]，
  *   10–19 的两位数按两位算）、左手圈号（字高）、右手 pima
  *   （字高 × [LayoutRules.pima_width_font_heights]）的最大值。
@@ -24,8 +27,8 @@ package com.guitarscore.core.layout
  * 路线 §4.3 写 `widthT = 品位数字宽 + 圈号宽 + pima 宽`。L-D8 把圈号放在
  * `ABOVE_TAB`、pima 放在 `BELOW_TAB`，与本列品位数字共用同一个 `event_x`，三者横向
  * 完全重叠；这时需要的是包络宽度 max，不是求和（求和会把每一列都撑到 3.5 space 以上，
- * 与路线的三区设计自相矛盾）。width5 的临时记号/附点是与符头**横向相邻**的，所以仍是
- * 相加。裁决见 ADR-047。
+ * 与路线的三区设计自相矛盾）。width5 的临时记号是与符头**横向相邻**的，所以仍是
+ * 相加（附点将来同样按相加处理）。裁决见 ADR-047。
  *
  * ## 与标注层级无关
  *
@@ -47,12 +50,23 @@ package com.guitarscore.core.layout
  *
  * ## 已知限制
  *
- * - width5 只加符头宽与临时记号宽，未含附点/符干/符尾/装饰音（L-D6 字形尚未实现）；
- * - widthT 未含符干（L-D6）；
+ * - width5 只加符头宽、临时记号宽与逐音符尾宽，未含附点/装饰音；符干位于符头半宽内，
+ *   不单列；成杠音符不逐音符尾，因此不额外计符尾宽（符杠只在相邻列之间，不超出列包络）；
+ * - widthT 未含符干（符干在五线谱侧，不进 TAB）；
  * - 附点仍未计入（契约没有字段）；
  * - 把位号不走本模型，由 L-D9 的纵向叠放处理。
  */
-internal class MinWidthModel(private val rules: LayoutRules) {
+internal class MinWidthModel(
+    private val rules: LayoutRules,
+    /** 与 [SpacingModel] 相同的分辨率，用于从 `duration_tick` 推导符尾。 */
+    private val ticksPerQuarter: Int = 480,
+    /**
+     * 有效符杠组 id（[Rhythm.validBeamGroupIds]）。组内音符不逐音符尾；默认空集时
+     * 所有带 `beam_group_id` 的事件都按逐音符尾估算——独立构造本模型的测试用默认值
+     * 即可覆盖普通（无符杠）场景。
+     */
+    private val beamedGroups: Set<String> = emptySet(),
+) {
 
     /** 仅用于把音高映射成半 space 步数以判断是否需要加线；y 坐标不参与。 */
     private val vertical = VerticalMapper(rules, staff_top = 0.0)
@@ -72,6 +86,11 @@ internal class MinWidthModel(private val rules: LayoutRules) {
         var widthT = 0.0
         var leftExtent = 0.0
         var rightExtent = 0.0
+        val columnBeamed = column.events.any { it.source.beam_group_id in beamedGroups }
+        val columnDirection = Rhythm.explicitDirection(column) ?: Rhythm.defaultDirection(
+            column.events.filter { !it.is_rest }.mapNotNull { vertical.staffSteps(it) },
+            rules.staff_line_count - 1,
+        )
         for (event in column.events) {
             if (event.is_rest) {
                 width5 = maxOf(width5, rules.notehead_width_spaces)
@@ -85,6 +104,11 @@ internal class MinWidthModel(private val rules: LayoutRules) {
             val accidental = event.source.accidental_display
             if (accidental != null) {
                 staffWidth += rules.accidental_width_spaces
+            }
+            val eventValue = Rhythm.valueOf(event, ticksPerQuarter)
+            val hasOwnFlag = !columnBeamed && (eventValue?.flags ?: 0) > 0
+            if (hasOwnFlag) {
+                staffWidth += rules.flag_width_spaces
             }
             val steps = vertical.staffSteps(event)
             val hasLedger = steps != null && vertical.ledgerLineSteps(steps).isNotEmpty()
@@ -107,6 +131,17 @@ internal class MinWidthModel(private val rules: LayoutRules) {
             }
             leftExtent = maxOf(leftExtent, staffHalf, accidentalLeft)
             rightExtent = maxOf(rightExtent, staffHalf)
+            if (hasOwnFlag) {
+                // 符尾只从符干右侧伸出：上符干起于符头右缘，下符干起于符头左缘。
+                val flagRight = when (columnDirection) {
+                    StemDirection.UP ->
+                        rules.notehead_width_spaces / 2.0 + rules.flag_width_spaces
+                    StemDirection.DOWN ->
+                        -rules.notehead_width_spaces / 2.0 +
+                            rules.stem_thickness_spaces + rules.flag_width_spaces
+                }
+                rightExtent = maxOf(rightExtent, flagRight)
+            }
 
             // 与 GlyphFactory.emitEventGlyphs 的发射条件保持一致：没有合法弦号就不画
             // 六线谱侧任何字形，宽度需求为 0。
