@@ -3,6 +3,7 @@ package com.guitarscore.app
 import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.LayoutMode
 import com.guitarscore.contract.LayoutResult
+import com.guitarscore.contract.MODEL_VERSION
 import com.guitarscore.contract.Orientation
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreFormat
@@ -278,19 +279,48 @@ object ScoreDocumentBuilder {
         solver: FingeringSolverImpl,
     ): FingeringResult {
         val kb = FingeringKnowledgeBase().load(score.tuning.tuning_id)
-        // 参数全部取契约默认（束宽 64 / 3 候选 / 400 ms / 48 手型），与 score-lint 和黄金集
-        // 打分同口径：同一首曲子从哪个入口解，结果必须一样。
+        // 参数取契约默认（束宽 64 / 3 候选 / 48 手型），与 score-lint 和黄金集打分同口径：
+        // 同一首曲子从哪个入口解，结果必须一样。
+        // 预算例外：契约的 400 ms 是「单页硬预算」，曲库里的长曲一首排好几页，整曲一次
+        // 求解仍只给 400 ms 时 32 小节以上的曲子会以 BudgetExceededException 整体打不开
+        // （实测 2×16 小节就抛）。这里按不含指法的排版先数出页数，每页给 400 ms；
+        // 仍是整曲一次求解，不切断跨页的把位连续性（分页独立求解会改变整曲结果）。
         return solver.solve(
             timeline,
             kb,
             SolveOptions(
                 beam_width = BEAM_WIDTH,
                 max_candidates = 3,
-                time_budget_ms = TIME_BUDGET_MS,
+                time_budget_ms = solveBudgetMs(score, timeline),
                 max_shapes_per_event = MAX_SHAPES_PER_EVENT,
             ),
         )
     }
+
+    /**
+     * 整曲求解预算：页数 × 单页 400 ms。
+     *
+     * 页数取自「不含指法」的排版；指法只影响字形内容与避让，不参与断系统，正常与最终
+     * 排版的页数一致。排版本身失败时退回单页预算（与改动前行为相同）。
+     */
+    private fun solveBudgetMs(score: Score, timeline: LinearTimeline): Int {
+        val pageCount = runCatching {
+            layout(score, timeline, emptyFingering(timeline)).pages.size
+        }.getOrDefault(1).coerceAtLeast(1)
+        return TIME_BUDGET_MS * pageCount
+    }
+
+    /** 只给排版占位的空指法结果（页数预演用，不进最终文档）。 */
+    private fun emptyFingering(timeline: LinearTimeline): FingeringResult = FingeringResult(
+        version = MODEL_VERSION,
+        timeline_revision = timeline.score_revision,
+        algo_version = "",
+        locked_note_ids = emptySet(),
+        candidate_count = 0,
+        selected_candidate_rank = 0,
+        candidates = emptyList(),
+        unsolvable = emptyList(),
+    )
 
     private fun layout(
         score: Score,

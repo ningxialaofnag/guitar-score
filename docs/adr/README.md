@@ -1314,6 +1314,46 @@ U match 2071→2140、条件召回 **80.5%→86.5%**、总体召回 79.8%→85.8
 - 只处理位置取整歧义；多声部 x 交错与同度声部归属仍未解决。真实出版谱 138 页指法未重跑，
   手写体与真机耗时仍在。**T-0507 保持 doing**。
 
+### ADR-029：长曲求解预算按排版页数放大（每页 400 ms），仍整曲一次求解
+
+- 日期：2026-12-15
+- 决策人：A4（T-0303 自主推进批次）
+- 相关任务卡：T-0303、T-0203（≤400 ms 口径）
+
+#### 背景
+
+契约 `SolveOptions.time_budget_ms` 默认 400 ms，注释是「**单页**硬预算」，超时抛
+`BudgetExceededException`。外壳（与 `tools/score-lint` 默认）把整曲 `LinearTimeline`
+一次交给 `solve`：2×16 小节（32 小节）就在 release 模拟器上以 401 ms 抛预算异常，曲库打不开。
+JVM `bench --budget-ms 60000` 实测 16/32/48/64/128 小节求解 13.2/30.8/36.2/51.4/120.1 ms，
+算法本身远低于 400 ms，问题是预算口径（整曲 vs 单页）。
+
+#### 候选方案
+
+- **A. 保持 400 ms 整曲求解**（基线）：32 小节以上长曲整首打不开。
+- **B. 按页切成多次 solve、每页 400 ms 再合并候选**（选中方向之一，但本批不做）：
+  切断跨页把位链会改变整曲结果，还要合并各页候选与 `unsolvable`，改动面大。
+- **C. 预演排版数出页数，预算 = 页数 × 400 ms，仍整曲一次 solve**（选中）。
+- **D. 把契约 `time_budget_ms` 默认值调大**：改契约且丢失单页 ≤400 ms 的保护。
+
+#### 决定
+
+选 C。`ScoreDocumentBuilder.solveBudgetMs` 先用不含指法的空 `FingeringResult` 跑一次排版
+（`layout(score, timeline, emptyFingering(timeline)).pages.size`），再给
+`time_budget_ms = 400 × 页数`；排版预演失败退回单页预算。选不选 B 留待以后若单页成本
+本身逼近 400 ms 时再议。
+
+#### 后果
+
+- 单页曲目预算不变（400 ms），T-0203 的 ≤400 ms 口径不受影响。
+- 64 小节（预演 2 页）→ 800 ms、128 小节（预演 3 页）→ 1200 ms：release 模拟器两首都能
+  打开（截图 `docs/handoff/reader-spread.md` §4）；预演页数与最终排版页数一致。
+- Kotlin/Native **debug** 构建慢一个数量级以上：debug 模拟器 32 小节（1 页）仍 400 ms 超时、
+  64 小节（800 ms 预算）仍 801 ms 超时。属调试构建现象，产品用 release；后续可把
+  `BudgetExceededException` 翻成中文提示。
+- `tools/score-lint` 只 `bench` 有 `--budget-ms`，其余子命令与 `Pipeline` 默认仍 400 ms，
+  长曲预算问题未改，记后续。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

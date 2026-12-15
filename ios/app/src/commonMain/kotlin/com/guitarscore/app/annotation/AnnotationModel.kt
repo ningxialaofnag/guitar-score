@@ -345,6 +345,23 @@ object AnnotationEditing {
     fun clearPage(doc: AnnotationDocument, pageIndex: Int): AnnotationDocument =
         doc.copy(strokes = doc.strokes.filter { it.anchor.pageIndex != pageIndex })
 
+    /**
+     * 撤销这几页上的最后一笔（对开双页用：两页同时可见时，「撤销」应撤掉用户最近
+     * 画的那一笔，不管它落在左页还是右页）；这些页上没有笔画时原样返回。
+     */
+    fun undoOnPages(doc: AnnotationDocument, pageIndexes: Collection<Int>): AnnotationDocument {
+        if (pageIndexes.isEmpty()) return doc
+        val index = doc.strokes.indexOfLast { it.anchor.pageIndex in pageIndexes }
+        if (index < 0) return doc
+        return doc.copy(strokes = doc.strokes.filterIndexed { i, _ -> i != index })
+    }
+
+    /** 清除这几页上的全部笔画（对开双页的「清除本页」= 清掉眼前这两页）。 */
+    fun clearPages(doc: AnnotationDocument, pageIndexes: Collection<Int>): AnnotationDocument {
+        if (pageIndexes.isEmpty()) return doc
+        return doc.copy(strokes = doc.strokes.filter { it.anchor.pageIndex !in pageIndexes })
+    }
+
     /** 清除整首曲子的批注。 */
     fun clearAll(doc: AnnotationDocument): AnnotationDocument = doc.copy(strokes = emptyList())
 }
