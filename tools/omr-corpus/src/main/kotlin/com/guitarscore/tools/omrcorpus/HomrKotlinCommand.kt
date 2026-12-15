@@ -133,18 +133,18 @@ internal fun homrKotlin(args: List<String>): Int {
         }
         if (dumpFingerings != null) {
             dumpFingerings.parent?.let { Files.createDirectories(it) }
-            val sb = StringBuilder("kind\tsource\tvalue\tcx\tcy\tconfidence\tvoice\ttoken\n")
+            val sb = StringBuilder("kind\tsource\tvalue\tcx\tcy\tconfidence\tvoice\ttoken\tnote_id\n")
             for (f in result.fingerings) {
-                sb.append("L\tcandidate\t${f.finger}\t${f.centerX}\t${f.centerY}\t${f.confidence}\t\t\n")
+                sb.append("L\tcandidate\t${f.finger}\t${f.centerX}\t${f.centerY}\t${f.confidence}\t\t\t\n")
             }
             for (m in result.fingeringMatches) {
-                sb.append("L\tmatch\t${m.finger}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\n")
+                sb.append("L\tmatch\t${m.finger}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\t${m.noteId ?: ""}\n")
             }
             for (f in result.rightHandFingerings) {
-                sb.append("R\tcandidate\t${f.letter}\t${f.centerX}\t${f.centerY}\t${f.confidence}\t\t\n")
+                sb.append("R\tcandidate\t${f.letter}\t${f.centerX}\t${f.centerY}\t${f.confidence}\t\t\t\n")
             }
             for (m in result.rightHandFingeringMatches) {
-                sb.append("R\tmatch\t${m.letter}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\n")
+                sb.append("R\tmatch\t${m.letter}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\t${m.noteId ?: ""}\n")
             }
             Files.writeString(dumpFingerings, sb.toString())
         }

@@ -367,3 +367,45 @@ class OmrRightHandFingeringDetector(val config: OmrRightHandFingeringConfig = ..
 - **限制**：138 页里只多找到 1 个贴符干字母——印刷谱里压符干本就少见，收益小但精确
   （1/1 目视为真、0 新增假阳性、0 丢失）；贴**加线**字母（水平短行程，不在竖扫范围）、
   手写体、力度 p 语义、真机耗时仍在。**T-0507 仍 doing**。
+
+### 6.10 指法候选落点 note_id 与校对页采用（第 26 批）
+
+**问题**：§6.3.2 要求「归属最近音符 → 映射 LeftFinger/RightFinger」。候选的挂接此前只在
+`HomrFingeringMatch` / `HomrRightHandFingeringMatch` 里存 `(voiceIndex, tokenIndex)`，App 校对页
+只显示候选个数，用户既看不出候选属于哪个音，也没有「采用」入口——ADR-013/014 决定不自动写入
+（出版谱圈号多为弦号；p 可能是力度记号），说「必须由人在校对页确认」，但确认入口此前不存在。
+
+**改法**：
+
+1. 核心 `HomrFingeringMatch` / `HomrRightHandFingeringMatch` 增加 `noteId: String? = null`，
+   口径同 `MusicXmlScoreParser` 的 `n{part+1}-{measureIndex}-{seq}`。`HomrPipeline` 在挂接时用
+   生成器持有的**同一符号实例**（`document.notes.firstOrNull { it.symbol === symbol }?.noteId`）
+   解析；该 token 没有生成音符时为 null。`omr-corpus homr-kotlin --dump-fingerings` 的 TSV 在末尾
+   增加 `note_id` 列（其余列与行序不变）。
+2. `ProofreadingEdits.applyRightHandFingering(score, noteId, letter)`：校对页人工确认后，把
+   p/i/m/a 写到该事件的 `right_finger`，`fingering_source = FingeringSource.ORIGINAL_PRINT`
+   （契约对应路线文档的 ORIGINAL_FINGERING）；不改音高/时值/其他指法字段，也不改
+   `review_status`（音高/时值仍是自动识别结果）。非法字母、找不到音、休止符/装饰音返回 null，
+   不产出部分修改的 Score。
+3. 校对页：选中一个音后，若它有右手候选，在音符编辑区显示「字母 + 置信百分比」，点字母即
+   采用（写进当前 Score 并重跑乐理校验、清 `savedScoreId`）；已采用且来源为 ORIGINAL_PRINT 的
+   按钮显示 ✓。候选计数行提示「可能含力度记号；选中音后点字母可写入指法」。
+   **圈号候选仍只显示计数**：出版谱圈号多为弦号（ADR-013），把它采用为 LeftFinger 还是
+   string_id 需要单列交互，本批不做，不自动写。
+4. 自动识别结果不变：`HomrOmrAdapter` 的 Score 事件仍不带指法，警告文案不变；只有用户在校对页
+   逐音点选后才写 `right_finger`。
+
+**验证**：
+
+- `:core:omr:jvmTest` **199**、`:tools:omr-corpus:test` **18**、`:ios:app:jvmTest` **98** 全绿。
+  `ProofreadingFlowTest` 8→**9**：采用 `m` 后目标事件 `right_finger=m`、
+  `fingering_source=ORIGINAL_PRINT`、`score_revision+1`、其他事件逐字段不变；导出 MusicXML 含
+  `<pluck>m</pluck>` 且再解析回 `m`；非法字母、未知 note_id、休止符均返回 null。
+- **真实 6 模型端到端**（CPU）：doc12 p0030 右手挂接 17 个、圈号挂接 8 个（共 25）**全部带
+  note_id**，且 25/25 均出现在按解析器口径从生成的 MusicXML 重建的 246 个 note_id 集合里
+  （即「归属最近音符」现在能让校对页定位到具体事件）；doc01 p0084 右手 30 + 圈号 8（共 38）
+  全部有效、doc16 p0001 0/0。右手候选/挂接数与前批一致（17/30/0），没有改变识别结果。
+- **构建**：`:ios:app:compileKotlinIosArm64`、`:android:androidApp:assembleDebug` 通过。
+- **限制**：圈号候选的「弦号/左手指」语义确认与采用不在本批；本批把右手采用链路打通，UI 没有在
+  模拟器里逐屏走（junit 只覆盖数据层 Edited Score 与导出）。贴加线字母、手写体、力度 p 语义、
+  真机耗时仍在。**T-0507 仍 doing**。

@@ -36,7 +36,13 @@ class HomrPipelineSessions(
     val numbers: HomrOnnxSession? = null,
 )
 
-/** A detected handwritten fingering circle linked to a recognized token (candidate only). */
+/**
+ * A detected handwritten fingering circle linked to a recognized token (candidate only).
+ *
+ * [noteId] is the generated MusicXML note id of the matched token (same id as
+ * `MusicXmlScoreParser`), so the proofreading page can adopt the candidate onto one
+ * concrete event. It is null when the token produced no generated note.
+ */
 data class HomrFingeringMatch(
     val voiceIndex: Int,
     val tokenIndex: Int,
@@ -45,9 +51,14 @@ data class HomrFingeringMatch(
     val centerX: Double,
     val centerY: Double,
     val radius: Double,
+    val noteId: String? = null,
 )
 
-/** A detected right-hand fingering letter linked to a recognized note token (candidate only). */
+/**
+ * A detected right-hand fingering letter linked to a recognized note token (candidate only).
+ *
+ * [noteId]: see [HomrFingeringMatch.noteId].
+ */
 data class HomrRightHandFingeringMatch(
     val voiceIndex: Int,
     val tokenIndex: Int,
@@ -55,6 +66,7 @@ data class HomrRightHandFingeringMatch(
     val confidence: Double,
     val centerX: Double,
     val centerY: Double,
+    val noteId: String? = null,
 )
 
 class HomrRecognitionResult(
@@ -224,6 +236,13 @@ class HomrPipeline(
         val fingerings = fingeringCandidates?.fingerings ?: emptyList()
         val rightHandFingerings = fingeringCandidates?.rightHandFingerings ?: emptyList()
         val fingeringLayout = fingeringCandidates?.layout
+        // Token → generated note id. The MusicXML builder keeps the exact same symbol
+        // instances that parseStaffs returned, so identity finds the generated note even when
+        // two tokens carry equal text fields.
+        fun generatedNoteId(voiceIndex: Int, tokenIndex: Int): String? {
+            val symbol = voices.getOrNull(voiceIndex)?.getOrNull(tokenIndex) ?: return null
+            return document.notes.firstOrNull { it.symbol === symbol }?.noteId
+        }
         val noteTokens = ArrayList<Pair<Int, Int>>()
         val noteCenters = ArrayList<Pair<Float, Float>>()
         for ((vi, voice) in voices.withIndex()) for ((ti, sym) in voice.withIndex()) {
@@ -243,7 +262,11 @@ class HomrPipeline(
             }
             val limit = maxOf(4.0 * f.radius, 80.0)
             if (best >= 0 && bestD <= limit * limit) {
-                HomrFingeringMatch(noteTokens[best].first, noteTokens[best].second, f.finger, f.confidence, f.centerX, f.centerY, f.radius)
+                val (voiceIndex, tokenIndex) = noteTokens[best]
+                HomrFingeringMatch(
+                    voiceIndex, tokenIndex, f.finger, f.confidence, f.centerX, f.centerY, f.radius,
+                    noteId = generatedNoteId(voiceIndex, tokenIndex),
+                )
             } else null
         }
         val pimaTokens = ArrayList<Pair<Int, Int>>()
@@ -271,8 +294,10 @@ class HomrPipeline(
                 }
             }
             if (best >= 0) {
+                val (voiceIndex, tokenIndex) = pimaTokens[best]
                 HomrRightHandFingeringMatch(
-                    pimaTokens[best].first, pimaTokens[best].second, f.letter, f.confidence, f.centerX, f.centerY,
+                    voiceIndex, tokenIndex, f.letter, f.confidence, f.centerX, f.centerY,
+                    noteId = generatedNoteId(voiceIndex, tokenIndex),
                 )
             } else null
         }
