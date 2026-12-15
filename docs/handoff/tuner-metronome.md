@@ -1,0 +1,152 @@
+# 录音降噪调研 + 调音器 + 节拍器（T-0303）
+
+> 2026-12-15 第 3 批（A4 客户端外壳，按用户 2026-12-15 晚要求）：①「拨弦录进来要过滤、
+> 去找别人的算法」；②把**调音器**和**节拍器**做进 App——「调音器搞准了，其他音道理一样」。
+
+## 1. 录音降噪：别人怎么做，我们现在做了什么
+
+### 1.1 调研（开源实现）
+
+| 项目/来源 | 做法 |
+|---|---|
+| [tobi01001/android-guitar-notes-learner](https://github.com/tobi01001/android-guitar-notes-learner)（audio 分析文档） | 采集源优先级 **UNPROCESSED（Android 10+）> VOICE_RECOGNITION > MIC**——避开系统 AGC/降噪/回声消除，因为「系统处理会扭曲频率检测要的波形」；**一阶 IIR 高通 60 Hz**（去隆隆声/触碰噪声/直流）；**RMS 噪声门**（默认阈值 0.01 ≈ −40 dB，低于阈值不跑音高检测）；**自动灵敏度**（滚窗 RMS → 目标 0.1，0.5–2.0×，每步限 0.9–1.1 平滑）；音高检测 **YIN + 抛物线插值**（±1–7 Hz，优于自相关的 ±5–10 Hz，八度错误更少）；后续增强：自适应阈值（低 SNR 放宽 0.05→0.25）、多周期校验、YIN+FFT 混合（±1–2 Hz）。 |
+| [logSol/tuner](https://github.com/logsol/tuner) | 自相关/YIN 优于 FFT（FFT 分辨率与时间窗强绑定，「FFT 不是做调音器的好办法」）；八度跳变是 PDA 的结构性问题，解法：时间粘性（沿用前一帧的八度）、过滤八度、八度免疫检测；**离群值丢弃**（均值/标准差）；前置**带通 + 汉明窗**；环形缓冲。 |
+| [konLiogka/stringSync](https://github.com/konLiogka/stringSync) | Android 吉他调音器：8192 样本**汉明窗** → **YIN（CMNDF + 绝对阈值 0.1 + 抛物线插值 + 八度分段阈值）**；明确指出**自动调音有八度跳变**，手动选弦（在目标音 ±cents 范围内判断）更准。 |
+| [thetwom/Tuner](https://github.com/thetwom/Tuner)（F-Droid 上的科学向调音器） | **自相关 + FFT 频谱**两路，相位信息 + 多项式拟合提精度；可调 FFT 窗长/窗型/重叠；十二平均律。 |
+| TarsosDSP 的 YIN（[pitch_capture 文档转述](https://pub.dev/documentation/pitch_capture/0.0.2/pitch_detector_algorithm_yin/Yin-class.html)） | 社区通用 YIN 实现（Joren Six / Paul Brossier），被大量调音器项目复用。 |
+
+**共性结论**：调音器不是「原始波形丢进去看频率」，而是
+**采集源选干净的（关系统 AGC/降噪）→ 直流/高通（多数 60 Hz 或 55 Hz）→ 噪声门 → YIN 类时域算法（+可选 FFT 校验）→ 抛物线插值 → 平滑/离群剔除 → 十二平均律换算 cents**。
+FFT 单纯找峰精度不够（窗长短 → 分辨率差；窗长 → 慢），所以主流用 YIN/自相关 + 插值。
+
+### 1.2 本仓现状（此前已有，本批未重写）
+
+`core/audio` 的实时链路已经实现了这套的绝大部分（T-0501/T-0503）：
+
+- [NoiseSuppressor.kt](../../core/audio/src/commonMain/kotlin/com/guitarscore/core/audio/NoiseSuppressor.kt)：
+  **直流阻断**（10 Hz）+ **RBJ 二阶 Butterworth 高通 55 Hz**（Q=0.707，零算法延迟，避免 STFT
+  帧移与预振铃吃掉 N-14 的 20 ms 采集预算）+ **自适应扩展器噪声门**（按块 RMS，底噪 ×3 与
+  −54 dBFS 取下限，1 ms attack / 80 ms release，最低增益 0.05 ≈ −26 dB）；
+- `PitchDetector`（[PitchDetector.kt](../../core/audio/src/commonMain/kotlin/com/guitarscore/core/audio/PitchDetector.kt)）：
+  **概率 YIN**（CMNDF + 谐波等价候选合并 + 对数正态先验 + 抛物线插值）+ **频域谐波能量校验**
+  （4096 点 FFT，挡住「两个相差几十赫兹的音被当成中间那个」的伪周期），置信度四项相乘，
+  70 ms 窗；T-0503 起被练习/校准与自检页共用；
+- iOS 采集（[AudioCapture.ios.kt](../../ios/app/src/iosMain/kotlin/com/guitarscore/app/audio/AudioCapture.ios.kt)）用
+  `AVAudioSession` category=playAndRecord、**mode=measurement**——按 Apple 文档这是关掉系统
+  通话 AGC/降噪的模式，已经符合「采集源要干净」；
+- 起音后取窗（`PitchTracker`）有 30 ms settle，避免在拨弦瞬态上做 YIN。
+
+### 1.3 本批改动与验证
+
+- **Android 采集源**（[AudioCapture.android.kt](../../ios/app/src/androidMain/kotlin/com/guitarscore/app/audio/AudioCapture.android.kt)）：
+  原来固定 `MediaRecorder.AudioSource.MIC`。现改为 **Android 10(API 29)+ 优先
+  `AudioSource.UNPROCESSED`，初始化失败回退 `MIC`**（与调研里 android-guitar-notes-learner
+  的优先级一致：UNPROCESSED 绕过 AGC/降噪/回声消除）。只编译验证，未在真实安卓平板/模拟器上
+  听音——列后续。
+- **端到端测试**（[TunerTest.kt](../../ios/app/src/commonTest/kotlin/com/guitarscore/app/tuner/TunerTest.kt)，
+  `:ios:app:jvmTest`）：合成拨弦 = 基频 + 5 个**非谐泛音**（衰减、不同幅度）+ **直流 0.02** +
+  **50 Hz 交流声 0.06** + **白噪声 0.012**，先让环境声走 0.15 s（噪声门学底噪）再拨弦，
+  **经 `NoiseSuppressor` 512 样本分块 → `PitchDetector` 90 ms 窗**：
+  - 六根空弦 E2/A2/D3/G3/B3/E4 全部检出，**与标准频率偏差 ≤ 5 音分**；
+  - 人为失谐 −30/−12/+20/+35 音分的 E2，**测量误差 ≤ 4 音分**、且都不判「准了」；
+  - 只有直流 + 50 Hz 交流声 + 白噪声（无拨弦）→ **不判有音高**（detected=false，置信度 < 0.6）。
+- **后续可做**：50 Hz 工频**陷波**（二阶 notch Q≈8）——现有 55 Hz 二阶高通在 50 Hz 只衰减约
+  1 dB，上表测试虽然 50 Hz 交流声 0.06 没影响检出，但更强/更大的工频干扰下值得加；已记录为
+  `core/audio`（A5 写权）的待办，本批未动 core。更强的谱减/维纳滤波只适合离线报告，不进
+  实时链路（延迟与瞬态损失）。
+
+## 2. 调音器（6 根弦）
+
+### 2.1 算法
+
+- 十二平均律 A4 = 440 Hz：`cents = 1200·log2(f / f_ref)`，`midi = 69 + 12·log2(f / 440)`；
+- 标准定弦 6→1：E2 82.41、A2 110、D3 146.83、G3 196、B3 246.94、E4 329.63 Hz；
+- 音高检测直接复用 `PitchDetector`（概率 YIN + 频域谐波校验），**不另写第二套**；
+- **连续取窗**（不是起音触发）：分析窗 90 ms（低音 E2 一窗 7.4 个周期，比默认 70 ms 稳）、
+  hop 60 ms（约 16 次/秒读数），搜索 60–1200 Hz（覆盖松弦到 12 品泛音），置信度门限 0.6；
+- **平滑/判稳**（`TunerCore`）：最近 5 帧**中位数**（单帧泛音误判/抖动不带走指针）；
+  **跳变 > 250 音分清空历史**（换弦/换音不拖慢）；中位数在 **±5 音分内且连续 2 帧**才判
+  「准了」；置信度不足或未检出直接清空历史，不拿旧读数充数；
+- **自动选弦 vs 锁定弦**：自动模式取音分距离最近的弦；用户可点 6/A2 等按钮**锁定目标弦**
+  （手动模式下不猜弦、不换弦，直接给相对目标弦的音分）——开源实现普遍指出自动模式有八度/
+  邻弦跳变，手动选弦更可靠；
+- 采集与降噪和练习/校准用**同一条** `AudioPipeline`（直流阻断 + 55 Hz 高通 + 自适应噪声门）。
+
+### 2.2 代码
+
+| 文件 | 内容 |
+|---|---|
+| [Tuner.kt](../../ios/app/src/commonMain/kotlin/com/guitarscore/app/tuner/Tuner.kt) | `GuitarString`/`StandardTuning`/`centsBetween`/`NoteNames`/`TunerCore`/`TunerReading`（纯逻辑） |
+| [TunerEngine.kt](../../ios/app/src/commonMain/kotlin/com/guitarscore/app/tuner/TunerEngine.kt) | 平台采集 → `AudioPipeline` → 滚动窗 → `PitchDetector` → `TunerCore`；`TunerSnapshot` 给 UI 轮询 |
+| [TunerScreen.kt](../../ios/app/src/commonMain/kotlin/com/guitarscore/app/tuner/TunerScreen.kt) | 调音器界面：自动/6 根弦按钮、音符/频率/音分、±50 音分指针（准区间浅绿带）、电平/噪声底/置信度/分析耗时 |
+
+### 2.3 验证
+
+- `TunerTest` 12 例全过：弦频率表、音分换算、音名、最近弦、中位数抗离群、低置信/静音拒绝、
+  换弦清空历史、手动锁定不切换、连续 2 帧判稳、六弦带噪检测 ≤5 音分、失谐测量、纯噪声不误报。
+- 模拟器（release，iPad Pro 13" M5 模拟器，iOS 26.5）`--tuner` 界面正常渲染
+  （`docs/handoff/assets/ios-tuner-2026-12-15.png`）。**模拟器无麦克风输入**，实际拨弦读数
+  未在真机验（T-0007 的真机麦克风链路同理待测）；检测算法本身由上面的合成链路测试覆盖。
+- 未做：夹持式/内置麦克风增益设置、不同 A4 基准（440 以外）、降弦/特殊定弦选择（当前标准
+  定弦；`StandardTuning` 是表，扩展只需加表项）。
+
+## 3. 节拍器
+
+### 3.1 调研（开源实现）
+
+| 项目/来源 | 做法 |
+|---|---|
+| [py-metronome for Android](https://zenodo.org/records/24681694)（Nicolas Vaughan，**GPL-3.0-or-later**，v1.2；[源码](https://github.com/nivaca/py-metronome-android)） | 20–300 BPM；1–16 拍/小节，首拍重音可关；八分/三连/十六分细分；7 种音色；**tap tempo 取最近间隔中位数**、停顿 2 秒重开；**每个 click 放在送往扬声器的声音的精确采样位置**，不用会被系统推迟的定时器，所以任意速度都不漂；**向系统查询「哪个样本什么时候离开扬声器」**来同步视觉；蓝牙时两拍间加极微弱噪声防止链路休眠吞掉第一下；锁屏继续响（前台服务+通知）。 |
+| [dariaciobanu13/Metronom](https://github.com/dariaciobanu13/Metronom) | `AudioTrack` 流式 PCM；**`System.nanoTime()` 累计下一拍时刻**（加而不是重置，防漂移）；首拍 1.5× 幅度重音；三种合成 click：1000 Hz 正弦 `exp(-15t)`、800 Hz `exp(-8t)`、1200 Hz + 白噪声 `exp(-25t)`；延迟补偿预设（扬声器 50 ms / 耳机 20 ms）。 |
+
+**共性结论**：节拍器要准，点击**不是**普通定时器循环播短音，而是①按样本精确排布（循环音频
+或流式 PCM 连续写）②视觉按音频时钟走 ③重音/细分用不同音色与幅度 ④tap tempo 用中位数。
+我们选了「**一小节循环音频**」：比流式调度简单，且 iOS/Android 都有采样级无缝循环原语。
+
+### 3.2 实现
+
+- **点击烘焙**（[Metronome.kt](../../ios/app/src/commonMain/kotlin/com/guitarscore/app/metronome/Metronome.kt)）：
+  一小节循环 PCM16（44.1 kHz 单声道），点击位于 `round(i · subdivisionSeconds · sampleRate)`
+  （每次独立取整，不累计漂移）；正拍 1000 Hz 幅度 0.55、首拍重音 1500 Hz 幅度 0.85（×1.5）、
+  细分 1000 Hz 幅度 0.24 且衰减更快；0.8 ms 线性起音（避免爆音）+ `exp(-70t)` 衰减；40 ms 长；
+- **平台循环**（[MetronomeAudio.kt](../../ios/app/src/commonMain/kotlin/com/guitarscore/app/metronome/MetronomeAudio.kt)
+  + 三个 actual）：
+  - iOS [MetronomeAudio.ios.kt](../../ios/app/src/iosMain/kotlin/com/guitarscore/app/metronome/MetronomeAudio.ios.kt)：
+    `AVAudioPlayer`，`numberOfLoops = -1`，整小节缓冲无缝循环；`positionSeconds = currentTime % duration`；
+  - Android [MetronomeAudio.android.kt](../../ios/app/src/androidMain/kotlin/com/guitarscore/app/metronome/MetronomeAudio.android.kt)：
+    `AudioTrack` **MODE_STATIC** + `setLoopPoints(0, frames, -1)`（WAV 解析在
+    [WavPcm16.kt](../../ios/app/src/commonMain/kotlin/com/guitarscore/app/metronome/WavPcm16.kt)，
+    `playbackHeadPosition % frames` 取循环位置）；没用 MediaPlayer 是因为其循环点有间隙；
+  - jvm 静默（只跑单测）。
+- **UI**（[MetronomeScreen.kt](../../ios/app/src/commonMain/kotlin/com/guitarscore/app/metronome/MetronomeScreen.kt)）：
+  BPM 大字 + −10/−1/+1/+10；Tap 测速；每小节拍数 2/3/4/5/6/8/12；细分 四分/八分/三连/十六分；
+  首拍重音开关；拍点圆点（重音更大）按**音频时钟**高亮当前拍（`metronomeBeatAt` 取模循环）；
+  改参数时重新生成并从头循环；
+- **Tap 测速**：`TapTempo` 取最近 8 个间隔的中位数，间隔 > 2 s 视为新一轮，夹在 20–300 BPM。
+
+### 3.3 验证
+
+- `MetronomeTest` 10 例全过：规格/边界（20–300、1–16 拍、细分 1–4）、点击样本位置精确、
+  一小节 PCM 长度与重音/正拍/细分的 RMS 关系、点击间静音、WAV 头与 PCM 往返、`parseWavPcm16`
+  拒绝非 WAV、拍位置换算（循环回绕、负位置、进度、细分、重音开关）、Tap 中位数、停顿重置、
+  上下限夹取。
+- 模拟器（release）：`--metronome` 页面正常；`--metronome --metronome-start` 自动开始后
+  **状态变「停止」、拍点高亮到第 2/4 拍**（`docs/handoff/assets/ios-metronome-running-2026-12-15.png`、
+  `ios-metronome-2026-12-15.png`、`ios-tuner-2026-12-15.png`）——说明 AVAudioPlayer 循环播放
+  在模拟器上启动成功、界面按音频时钟推进；**没有听感验证**（模拟器静音/无耳机），也**没有
+  测长时漂移**（10 分钟）。
+- 安卓未在模拟器/真机验证（只 `assembleDebug` 通过）；AudioTrack 静态循环是已知需真机确认的
+  路径。蓝牙/锁屏/后台继续响未做（py-metronome 的前台服务与蓝牙保活等列后续）。
+
+## 4. 入口与调试参数
+
+- 曲库页新增「练琴工具」一行：**调音器**、**节拍器**两张卡（[App.kt](../../ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt)）；
+- 返回键链：调音器/节拍器 → 曲库（Android `PlatformBackHandler` 与 iOS 返回按钮）；
+- 调试启动参数：`--tuner`、`--metronome`、`--metronome-start`（配合前两个；无头模拟器无法注入
+  点击）。
+
+## 5. 测试计数
+
+`:ios:app:jvmTest` **118 → 140**（TunerTest 12 + MetronomeTest 10），全绿；
+`:ios:app:compileKotlinIosArm64`、`:android:androidApp:assembleDebug` 通过；
+`ROLE=A4 _ci/g0.sh` 通过。改动全部在 `ios/` 与 `docs/handoff/`（A4 写权）。
