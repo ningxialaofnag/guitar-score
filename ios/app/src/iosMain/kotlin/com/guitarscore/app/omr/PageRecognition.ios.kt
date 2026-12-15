@@ -216,6 +216,7 @@ actual fun recognizePageOnDevice(
         val pipeline = HomrPipeline(
             HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers),
             skipTabSystems = true,
+            assumeGuitarOctaveClef = true,
         )
         return pipeline.recognizePage(
             rgb = HomrRgbImage(width, height, rgb),
