@@ -183,3 +183,19 @@ TEAM_ID=XXXXXXXXXX bash ios/run_on_mac.sh
 - **待办**：用户在 iPad 上点信任后，`xcrun devicectl device process launch --device "$UDID"
   com.guitarscore.app` 重试启动，再按 §4 采集「实测采集→回调」数据，填 T-0007 数据表。
   T-0007 仍是「待真机数据」。
+
+## 8. My Mac (Designed for iPad) 签名路径结果（2026-12-15 晚）
+
+- 拿到 Team H2W6D9SVD3 与 Apple Development 证书后，`TEAM_ID=H2W6D9SVD3 bash ios/run_on_mac.sh`
+  跑通：`xcodebuild -destination 'platform=macOS,arch=arm64,variant=Designed for iPad'
+  -allowProvisioningUpdates -allowProvisioningDeviceRegistration` 构建成功、包装成
+  `Wrapper/GuitarScore.app` 并 `open`，脚本退出 0。
+- 但 macOS Gatekeeper 弹出系统提示：
+  「“GuitarScore”供“kevin fang”用于个人测试目的。此 App 仅供个人测试使用。如果想要启用此 App，
+  请打开“隐私与安全”设置。」（进程 `CoreServicesUIAgent` 的窗口；点「好」后调起的 GuitarScore
+  进程随即退出）。
+- 这是 macOS 对个人团队签名 App 的首次放行流程，**需要用户在 Mac 上手动操作**：
+  系统设置 → 隐私与安全性 → 向下到「安全性」→ 对 GuitarScore 点「仍要打开」（可能需要密码/触屏 ID），
+  然后重新 `open ios/build/macos-ipad/GuitarScore.app`。本会话没有代点该确认。
+- 结论：Mac 路径的构建、包装、签名、自动注册已通，**只剩 Gatekeeper 首次放行（用户）**；
+  即便放行，T-0007 正式数据仍以 iPad 为准（Mac 是另一套音频栈，只能作旁证）。
