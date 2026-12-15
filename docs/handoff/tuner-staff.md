@@ -61,8 +61,10 @@
     局部 `assets/ios-tuner-staff-zoom-2026-12-16.png`。
   - `--tuner-demo 0`：符头与「当前 G3 · 准了」变绿；局部
     `assets/ios-tuner-staff-intune-2026-12-16.png`。
-- 真机本轮未验：iPad 锁着，`devicectl` 无法代输锁屏密码，脚本也不碰密码；模拟器验证同一套
-  commonMain 绘制代码。Android 未点验。
+- 真机：已用 `ios/sign_and_install.sh` 把新包签名安装到 iPad（日志 `App installed`、
+  `BUILD SUCCEEDED`）；因设备锁屏，`devicectl` 启动被拒（Locked），未能在真机看界面。
+  解锁后可直接启动 `--tuner-demo -12` / `--tuner` 复核；脚本不代输锁屏密码。模拟器验证的
+  是同一套 commonMain 绘制代码。Android 未点验。
 - G0：代码提交 `d0f79d9` 以 A4 跑完整 G0（含视觉回归，29/29 0 px）通过；文档/状态提交
   以 A0 通过（`VISUAL_SKIP=1`，仅文档改动）。
 
