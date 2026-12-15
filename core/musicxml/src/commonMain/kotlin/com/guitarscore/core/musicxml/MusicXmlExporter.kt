@@ -1,6 +1,7 @@
 package com.guitarscore.core.musicxml
 
 import com.guitarscore.contract.Event
+import com.guitarscore.contract.HarmonicKind
 import com.guitarscore.contract.Jump
 import com.guitarscore.contract.JumpKind
 import com.guitarscore.contract.KeySignature
@@ -642,7 +643,14 @@ private class Writer(private val score: Score) {
     private fun writeTechnical(event: Event, starts: List<Slur>, stops: List<Slur>) {
         line(5, "<technical>")
         event.string_id?.let { line(6, "<string>$it</string>") }
-        event.fret?.let { line(6, "<fret>$it</fret>") }
+        // 泛音节点/人工泛音左手品在 MusicXML 里只能借 <fret> 表达：事件本身没写 fret 时，
+        // 用 techniques.harmonic 的节点补上，否则往返会丢掉 H-16 所需的唯一位置信息。
+        (event.fret ?: event.techniques?.harmonic?.let { harmonic ->
+            when (harmonic.kind) {
+                HarmonicKind.NATURAL -> harmonic.node
+                HarmonicKind.ARTIFICIAL -> harmonic.left_fret
+            }
+        })?.let { line(6, "<fret>$it</fret>") }
         event.left_finger?.let { line(6, "<fingering>$it</fingering>") }
         event.right_finger?.let { line(6, "<pluck>$it</pluck>") }
         event.techniques?.harmonic?.let { harmonic ->

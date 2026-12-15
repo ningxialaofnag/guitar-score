@@ -38,6 +38,7 @@ import com.guitarscore.contract.VibratoTechnique
 import com.guitarscore.contract.Voice
 import com.guitarscore.contract.Volta
 import com.guitarscore.contract.bridge.toContractTuning
+import com.guitarscore.core.model.HarmonicNodes
 import com.guitarscore.core.model.Pitch
 import com.guitarscore.core.model.Tuning as ModelTuning
 
@@ -951,6 +952,9 @@ private class MusicXmlImporter(
             durationTick = if (isGrace) 0L else durationTick,
             isRest = isRest,
             isGrace = isGrace,
+            openMidiByString = (1..6).associateWith { stringId ->
+                state.tuning[stringId] ?: STANDARD_OPEN_MIDI_BY_STRING.getValue(stringId)
+            },
         )
         builder.stepIndex = stepIndex
         builder.alter = alter
@@ -2035,6 +2039,14 @@ private class MusicXmlImporter(
 
 private const val SCORE_ROOT = "/score-partwise"
 
+/** 品位上限；与指板表一致（0 空弦，19 最高品）。 */
+private const val STANDARD_MAX_FRET: Int = 19
+
+/** 标准定弦 1..6 弦空弦 MIDI；EventBuilder 是顶层类，不能直接读 Parser 的私有 companion。 */
+private val STANDARD_OPEN_MIDI_BY_STRING: Map<Int, Int> = mapOf(
+    1 to 64, 2 to 59, 3 to 55, 4 to 50, 5 to 45, 6 to 40,
+)
+
 private class PendingUnparsed(
     val parentPath: String,
     val raw: String,
@@ -2162,6 +2174,8 @@ private class EventBuilder(
     val durationTick: Tick,
     val isRest: Boolean,
     val isGrace: Boolean,
+    /** 解析时的定弦快照（1..6 弦空弦 MIDI）；用于反推人工泛音触弦节点。 */
+    val openMidiByString: Map<Int, Int>,
 ) {
     var stepIndex: Int? = null
     var alter: Int = 0
@@ -2224,7 +2238,35 @@ private class EventBuilder(
             techniques = if (harmonicKind != null || vibrato) {
                 Techniques(
                     harmonic = harmonicKind?.let { kind ->
-                        HarmonicTechnique(kind = kind, node = null, left_fret = null, right_node = null)
+                        when (kind) {
+                            // 自然泛音：MusicXML 的 <fret> 通常就是触弦节点。只在它是合法节点时
+                            // 采用；不是节点则留 null，让引擎按 12/7/5/4 枚举。
+                            HarmonicKind.NATURAL -> HarmonicTechnique(
+                                kind = kind,
+                                node = fret?.takeIf { it in HarmonicNodes.intervalsByNode },
+                                left_fret = null,
+                                right_node = null,
+                            )
+
+                            // 人工泛音：<fret> 是左手按弦品；触弦节点 MusicXML 没有数值字段，
+                            // 但可由「实际发声音高 −（该弦空弦 + 按弦品）」反推 12/7/5/4。
+                            HarmonicKind.ARTIFICIAL -> {
+                                val left = fret?.takeIf { it in 1..STANDARD_MAX_FRET }
+                                val right = if (left != null && stringId != null && midi != null) {
+                                    openMidiByString[stringId]?.let { open ->
+                                        HarmonicNodes.inferArtificialNode(midi, open, left)
+                                    }
+                                } else {
+                                    null
+                                }
+                                HarmonicTechnique(
+                                    kind = kind,
+                                    node = null,
+                                    left_fret = left,
+                                    right_node = right,
+                                )
+                            }
+                        }
                     },
                     tremolo = null,
                     // MusicXML 的 wavy-line 不携带深度/速度；契约字段必填，0 表示未指定。
