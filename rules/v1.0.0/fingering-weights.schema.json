@@ -191,6 +191,27 @@
         "string_reuse_damping": {
           "type": "number",
           "minimum": 0
+        },
+        "same_string_high_neighbor_bonus": {
+          "type": "number",
+          "minimum": 0,
+          "description": "§6.4 可选：旋律空弦周围是同弦高把位音时的加分（从空弦代价减去）。"
+        },
+        "adjacent_string_penalty": {
+          "type": "number",
+          "minimum": 0,
+          "description": "§6.4 可选：旋律空弦周围是相邻弦按弦音时的小幅减分。"
+        },
+        "consecutive_open_penalty": {
+          "type": "number",
+          "minimum": 0,
+          "description": "§6.4 可选：同一乐句内连续多个空弦的明显减分。"
+        },
+        "high_position_fret": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 19,
+          "description": "§6.4 可选：「高把位」的起始品。"
         }
       }
     },

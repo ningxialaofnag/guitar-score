@@ -576,3 +576,22 @@ route-metrics 的硬约束列仍未纳入 H-32。反复谱的真实演奏体验�
 
 **仍未交付**：跨反复边界的连音按 `pass_number` 分组、route-metrics 的硬约束列纳入
 H-32、§6.4 空弦按乐句/时值加权。§7.12 的「反复谱进入编辑会失去会话」已不成立。
+
+## 7.14 §6.4 空弦乐句语境（2026-12-16，指标不变）
+
+`route-metrics` 新增 `--open-string-context` / `--no-open-string-context`（默认开），
+求解模式行多一项「空弦乐句语境=开/关」；`Pipeline.solve` 把
+`FingeringSolverSettings.useOpenStringContext` 透传给求解器。
+
+同一脚本重跑：五首 top-1 72.4%、弦品 99.7%、前三 96.7%、换把 0.49、硬约束 0/0；
+十段 68.0% / 91.8% / 95.1% / 0.46、硬约束 0/0，逐项与 §7.13 相同；
+`--no-open-string-context` 也是这两组基线（默认开关不改变两套语料的既定最优解，
+即新规则在现有机器标注上没有把任何音从原推荐上挤走）。测试：
+`SoftCostModelTest` +5、`BeamFingeringSolverTest` +1；`:core:fingering:jvmTest`
+297→303、全仓 `jvmTest` 1218→1224。详见
+[route-open-string.md](route-open-string.md)、ADR-043。
+
+**仍未交付**：跨反复边界的连音按 `pass_number` 分组、route-metrics 的硬约束列纳入
+H-32；§6.4 的角色/长音类权重（`melodyExtra`/`sustainedExtra`/`bassRelief`）仍随
+`useVoiceContext` 开关（默认关）；排版侧的标注层级/宽度/字形等差异仍按
+[route-diff.md](route-diff.md) §2 排队。

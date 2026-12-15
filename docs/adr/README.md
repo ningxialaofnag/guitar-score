@@ -2185,6 +2185,100 @@ H-32 的路线口径是「用户不应看到同一段音乐有两套指法」，
   的 H-32 行、`route-repeat-consistency.md` 与 `route-metrics.md` 的限制说明、
   `agents/status.yaml` 的 T-0203/T-0205。
 
+### ADR-043：§6.4 空弦的乐句语境规则独立于声部语境（T-0203）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0
+- 相关任务卡：T-0203 / T-0206
+- 证据：`OpenStringRouteContext`、`SoftCostModel` 的 `openStringRouteCost`、
+  `SoftCostModelTest` 新增 5 例、`BeamFingeringSolverTest` 新增 1 例、
+  `:core:fingering:jvmTest` 297→303、全仓 `jvmTest` 1218→1224；
+  详见 [`docs/handoff/route-open-string.md`](../handoff/route-open-string.md)。
+
+#### 背景
+
+路线 §6.4 把空弦的物理/演奏事实拆成四条软规则加一条硬规则：
+
+| 场景 | 方向 | 本批前状态 |
+|---|---|---|
+| 旋律音，周围是同弦高把位音 | 加分 | 未实现 |
+| 旋律音，周围是相邻弦的音 | 小幅减分 | 未实现 |
+| 和声音，低音声部 | 加分 | 已有 `bassRelief`，但只在 `useVoiceContext` 打开时进入 |
+| 连续多个空弦 | 明显减分 | 未实现（只有「空弦→同弦按掉」的消音 `stringReuseDamping`） |
+| 需要揉弦的抒情长音 | 判不可行 | 已是硬约束 H-15 |
+
+F-02（ADR-034）把阶段 B 重建的声部角色/长音放进 `SoftCostEventContext`，只有
+`useVoiceContext` 打开才生效；当时黄金集五首 top-1 72.1%→65.3%、换把 0.50→0.68，
+所以默认关闭。空弦分项里的固定项（`timbre/control/treble/melody/sustained`、
+`bassRelief`、`stoppedOpportunity`、`damping`）都已有，但「乐句/周围」三类规则
+完全缺失，且 `openStringCost` 每个落位先 `max(0, …)`，加分无法为负。
+
+#### 候选方案
+
+- **A. 把阶段 B 的角色/长音无条件交给 `openStringCost`**：等于默认打开 F-02 的
+  声部语境在空弦分项里的部分。实测十段回归 top-1 68.0%→50.8%、弦品 91.8%→76.2%
+  （03 四音和弦 75.0%→12.5%、04 开放和弦 100.0%→31.3%）：2 拍和弦被当作长音，
+  开放弦的 `melodyExtra + sustainedExtra` 加价把原标注的开放和弦整类挤掉；
+  黄金集五首不变。否决。
+- **B. 新增只服务空弦分项的乐句语境**（选中）：只承载旋律音下标与「是否同乐句」，
+  角色/长音权重保持原开关，不改变 F-02 的标定结论。
+- **C. 新增契约字段表达四类规则**：否决，`cost_breakdown` 七键与 `position ≥ 0`
+  是冻结契约，本批只扩引擎内明细。
+- **D. 把四类权重写死在求解器里**：否决，数值应在 `rules/` 并可由加载器回退。
+
+#### 决定
+
+选 **B**：
+
+- `rules/v1.0.0/fingering-weights.yaml` 的 `open_string` 新增四个可选键：
+  `same_string_high_neighbor_bonus` 0.12、`adjacent_string_penalty` 0.06、
+  `consecutive_open_penalty` 0.25、`high_position_fret` 5（= 5 品起算高把位）。
+  加载器按 `shift.base_position_cost` 的先例做成可选键，缺省继承内置默认；
+  schema 同步但 `required` 列表不变，旧规则文件仍可解析。
+- 新增 `OpenStringRouteContext(fromMelodyNoteIndex, toMelodyNoteIndex, samePhrase)`。
+  `SoftCostModel.evaluateTransition/evaluateTransitionTotal` 新增可选
+  `openStringContext`；`evaluate` 新增 `openStringContexts`（第 0 项只保留接口
+  一致性，实际形状级评估不读它）。`openStringRouteCost` 计算三类规则：
+  - 当前事件的旋律空弦：前一个旋律音在同弦 `>= highPositionFret` 品 → 减
+    `sameStringHighNeighborBonus`；在相邻弦的按弦音 → 加 `adjacentStringPenalty`；
+  - 作为 `from` 的旋律空弦：后一个旋律音做同样的判断（在进入下一个事件时补记，
+    使 `evaluateTransition` 与候选回溯重算用同一对 `from`/`to` 得到同一数值）；
+  - 同一乐句内 `from`、`to` 都含空弦 → 加一次 `consecutiveOpenPenalty`。
+  两个空弦相邻不重复计入「相邻弦」规则（归连续空弦规则）；`samePhrase=false` 不累计。
+- `openStringCost` 的逐落位贡献改为**可正可负**（低音抵扣/邻音加分可以为负），
+  分项合计在事件末尾夹到非负；`combinedOpenCost` 把 `openStringCost`、
+  `damping`、`route` 合并后再夹到非负。明细保留真实符号，契约 `position ≥ 0` 不变。
+- `BeamFingeringSolver` 用阶段 B 的 `melodyNoteIndex` 和乐句归属组装语境；
+  `FingeringSolverSettings.useOpenStringContext` 默认开启，`false` 用于 A/B；
+  `expand`（缓存键不变，因为同一步语境相同）与 `buildCandidate` 回溯用同一函数；
+  `prepare` 的形状静态代价不变（不因本批启用角色/长音）。
+- `ALGO_VERSION`：`fingering-soft-cost/1.2.0`→`1.3.0`（公式新增）、
+  `fingering-beam/1.6.0`→`1.7.0`（搜索接入新公式）。
+- A8 给 `score-lint route-metrics` 加 `--open-string-context` /
+  `--no-open-string-context`（默认开）并在求解模式行显示；`Pipeline.solve` 透传。
+
+#### 后果
+
+- 测试：`SoftCostModelTest` 新增 5 例（同弦高把位加分、相邻弦减分、连续空弦只在
+  乐句内、快路径与明细逐位一致、序列评估接受语境）；`BeamFingeringSolverTest`
+  新增 1 例（强连续空弦罚分下求解器改走按弦、关闭开关回到空弦），并把暴力参照
+  补上空弦语境与旋律破坏分，保证「引擎 vs 穷举」比较的是同一套公式。
+  `:core:fingering:jvmTest` 297→303、全仓 `jvmTest` 1218→1224 全绿。
+- 两套语料指标逐项不变：五首 72.4% / 99.7% / 96.7% / 0.49，十段
+  68.0% / 91.8% / 95.1% / 0.46，硬约束 0/0。权重对照：连续空弦 0.25 不变，
+  0.35 起黄金集 top-1 72.4→71.8、弦品 99.7→99.2，十段 68.0→66.4、91.8→90.2；
+  同弦加分 0.12、相邻弦 0.06 在 0.25 下不变。
+- 限制：旋律音取阶段 B 的重建（声部信息或每事件最高音），不是人工旋律标注；
+  首次求解的事件没有前驱转移，不套邻音/连续规则；低音加分、旋律/长音音色加权
+  仍只在 `useVoiceContext` 打开时生效（默认关，F-02 标定）；4 键是未标定的初始
+  工程值；两套语料无「真实扫描 → 演奏者复核」验证。
+- 影响：`core/fingering`（`SoftCostModel`、`SoftCostTypes`、`SoftCostRules`、
+  `SoftCostRulesDefaults`、`SoftCostRulesLoader`、`BeamFingeringSolver`、
+  `FingeringSolverImpl` 与测试）、`rules/v1.0.0/fingering-weights.{yaml,schema.json}`、
+  `tools/score-lint`（`Pipeline`、`RouteMetricsCommand`）、
+  `docs/handoff/route-open-string.md`、`route-diff.md` 的 F-09 行、
+  `route-metrics.md` 的 §7.14、`agents/status.yaml` 的 T-0203/T-0206。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

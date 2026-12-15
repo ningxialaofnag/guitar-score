@@ -85,6 +85,18 @@ open_string:
   stopped_opportunity: 0.30
   melody_stop_justification: 0.6
   string_reuse_damping: 0.10
+  # 路线 §6.4 空弦的乐句/时值/音色加权（T-0203，2026-12-16）。
+  # 以下四键为**可选**键：旧规则文件缺省时继承引擎内置默认。
+  # - same_string_high_neighbor_bonus：旋律空弦的相邻旋律音在同弦高把位
+  #   （>= high_position_fret）时，空弦反而更亮 → 空弦代价减免；
+  # - adjacent_string_penalty：旋律空弦的相邻旋律音在相邻弦的按弦音上
+  #   → 音色跳变的小幅加价；
+  # - consecutive_open_penalty：同一乐句里相邻事件都含空弦 → 失去音色控制的明显加价；
+  # - high_position_fret：「高把位」的起始品（0 为空弦不适用）。
+  same_string_high_neighbor_bonus: 0.12
+  adjacent_string_penalty: 0.06
+  consecutive_open_penalty: 0.25
+  high_position_fret: 5
 
 # 常用指型：命中标准指型给很小的固定代价；未命中明显更高。横按的**物理压力**
 # 另加 T-0201 的 barreCost（按把位分段：低把位 1.0 / 中 0.8 / 高 0.65）。
