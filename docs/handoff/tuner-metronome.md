@@ -476,8 +476,11 @@ TUNER_REAL_AUDIO_DIR="$PWD/build/tuner-corpus/wav" \
 
 ### 7.5 仍然没验的
 
-- iPad 真机上的实时麦克风、输入增益、权限、48 kHz 路径仍未验证；已安装到 iPad 的包是
-  修复前构建，需要在解锁后重新签名安装（或重跑 `ios/sign_and_install.sh`）再拨弦验收。
+- iPad 真机上的实时麦克风、输入增益、权限、48 kHz 路径仍未验证。本轮已重跑
+  `ios/sign_and_install.sh`（xcodebuild Release + Apple Development 签名，`BUILD SUCCEEDED`），
+  `devicectl` 报 `App installed`，修复后的包已装到 iPad；但设备仍锁屏，启动被
+  SBMainWorkspace 以 `Locked` 拒绝。解锁后直接 `-- --tuner-demo -40` 与 `-- --tuner`
+  拨弦即可补真机读数，无需重装（免费签名 7 天有效，过期需重签）。
 - 这 18 个样本是真实尼龙弦古典吉他，但不是用户那台琴/用户房间的声学环境；绝对音高
   偏差只能说明当时那把琴的调音状态。
 - 真实录音测试依赖外部语料，CI/G0 不设置 `TUNER_REAL_AUDIO_DIR` 时会跳过，不能把
