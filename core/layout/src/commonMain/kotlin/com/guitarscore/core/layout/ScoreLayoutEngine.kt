@@ -153,6 +153,12 @@ import kotlin.time.TimeSource
 class ScoreLayoutEngine(
     /** 规则集。换线距（1.50 → 2.88 mm）就是换一个 [LayoutRules]，算法代码不动。 */
     val rules: LayoutRules = LayoutRules(),
+    /**
+     * 标注密度（路线 §7.2；ADR-044）。只决定**发射哪些字形**（六线谱弦线/品位数字/圈号/
+     * pima），不参与列、x、断行、分页与 system 几何；默认 [AnnotationLevel.FULL] 与
+     * 平台接入前的产品输出逐字形相同。
+     */
+    val annotation: AnnotationLevel = AnnotationLevel.FULL,
 ) : LayoutEngine {
 
     override fun build(
@@ -196,7 +202,7 @@ class ScoreLayoutEngine(
             LayoutModeKind.PERFORMANCE -> 1
             else -> pageCapacity(geometry, rules)
         }
-        val glyphFactory = GlyphFactory(rules)
+        val glyphFactory = GlyphFactory(rules, annotation)
         // 纵向避让的记账本（T-0301）：一次 build 一个，最后汇总进结果的 `avoidance`。
         val avoidanceLedger = AvoidanceLedger()
         val eventCount = timeline.events.size
@@ -313,7 +319,7 @@ class ScoreLayoutEngine(
 
         return ScoreLayoutResult(
             version = MODEL_VERSION,
-            layout_id = buildLayoutId(score, timeline, vp, mode, builtFrom, systems, printedEventCount),
+            layout_id = buildLayoutId(score, timeline, vp, mode, builtFrom, systems, printedEventCount, annotation),
             score_revision = score.score_revision,
             viewport = vp,
             mode = mode,
@@ -461,6 +467,7 @@ class ScoreLayoutEngine(
         builtFrom: BuiltFrom,
         systems: List<SystemLayout>,
         printedEventCount: Int,
+        annotation: AnnotationLevel,
     ): String {
         val hash = StableHash64()
         hash.add(score.score_id)
@@ -481,6 +488,8 @@ class ScoreLayoutEngine(
         hash.add(builtFrom.engine_version)
         hash.add(builtFrom.font_version)
         hash.add(builtFrom.rules_version)
+        // 标注层级改变字形集合（六线谱弦线/品位数字/圈号/pima），必须进缓存键。
+        hash.add(annotation.wire)
         hash.add(rules.staff_space_mm)
         hash.add(rules.px_per_mm)
         hash.add(rules.tab_string_spacing_spaces)
@@ -510,7 +519,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.4.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.5.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

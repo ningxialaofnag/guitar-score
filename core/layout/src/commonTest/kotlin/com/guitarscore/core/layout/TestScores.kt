@@ -365,6 +365,9 @@ internal fun fingeringAssignment(
     fret: Int,
     leftFinger: Int?,
     rightFinger: String?,
+    position: Int = 1,
+    barreGroupId: String? = null,
+    isHold: Boolean = false,
 ): FingeringAssignment = FingeringAssignment(
     note_id = noteId,
     linear_index = linearIndex,
@@ -373,10 +376,10 @@ internal fun fingeringAssignment(
     fret = fret,
     left_finger = leftFinger,
     right_finger = rightFinger,
-    barre_group_id = null,
+    barre_group_id = barreGroupId,
     hand_shape_id = null,
-    position = 1,
-    is_hold = false,
+    position = position,
+    is_hold = isHold,
     is_slide = false,
     candidate_rank = 1,
     total_cost = 0.0,
@@ -404,6 +407,9 @@ internal fun buildLayout(
     viewport: Viewport = portraitViewport(),
     mode: LayoutMode = LayoutMode.PAGE,
     rules: LayoutRules = LayoutRules(),
+    annotation: AnnotationLevel = AnnotationLevel.FULL,
     opts: LayoutOptions = LayoutOptions(),
 ): ScoreLayoutResult =
-    ScoreLayoutEngine(rules).build(score, timeline, fingering, viewport, mode, opts) as ScoreLayoutResult
+    ScoreLayoutEngine(rules, annotation).build(
+        score, timeline, fingering, viewport, mode, opts,
+    ) as ScoreLayoutResult

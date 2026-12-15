@@ -156,7 +156,14 @@ internal class VerticalMapper(
  * `glyphs` 列表逐项相等（幂等断言依赖这一点）。纵向避让只在列内调整 y / 丢弃低优先级标记，
  * 不改变这个顺序。
  */
-internal class GlyphFactory(private val rules: LayoutRules) {
+internal class GlyphFactory(
+    private val rules: LayoutRules,
+    /**
+     * 标注密度四档（ADR-044 / 路线 §7.2）。由 [ScoreLayoutEngine] 的构造参数传入，
+     * 只影响**发射哪些字形**，不影响列、x、断行、分页与 system 高。
+     */
+    private val annotation: AnnotationLevel = AnnotationLevel.FULL,
+) {
 
     private val avoidance = VerticalAvoidance(rules)
 
@@ -199,17 +206,20 @@ internal class GlyphFactory(private val rules: LayoutRules) {
                 eventLinearIndex = null,
             )
         }
-        // 2) 六线谱弦线：间距必须 = tab_string_spacing_spaces space（默认 2 space）
-        vertical.tabLineYs().forEach { lineY ->
-            drafts.addDraft(
-                kind = "string_line",
-                x = leftMargin,
-                y = lineY - rules.staff_line_thickness_spaces * space / 2.0,
-                width = lineWidth,
-                height = rules.staff_line_thickness_spaces * space,
-                text = null,
-                eventLinearIndex = null,
-            )
+        // 2) 六线谱弦线：间距必须 = tab_string_spacing_spaces space（默认 2 space）。
+        //    NONE（纯谱）隐藏整块六线谱，连弦线都不发射（路线 §7.2 表）。
+        if (annotation.showsTab) {
+            vertical.tabLineYs().forEach { lineY ->
+                drafts.addDraft(
+                    kind = "string_line",
+                    x = leftMargin,
+                    y = lineY - rules.staff_line_thickness_spaces * space / 2.0,
+                    width = lineWidth,
+                    height = rules.staff_line_thickness_spaces * space,
+                    text = null,
+                    eventLinearIndex = null,
+                )
+            }
         }
         // 3) 谱号占位（真正的 G 谱号由渲染层按 SMuFL 4 space 尺度画）
         //    占位宽 2.8 space 覆盖 Bravura 墨迹实宽 2.68 space；首列中心由排版放在
@@ -323,7 +333,7 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         val textHeight = rules.text_font_height_spaces * space
 
         val fret = event.fret
-        if (fret != null) {
+        if (fret != null && annotation.showsFretLabel(event.needs_fret_label)) {
             val digits = fret.toString().length
             val textWidth = digits * rules.text_char_width_spaces * space
             columnDrafts.addDraft(
@@ -337,7 +347,7 @@ internal class GlyphFactory(private val rules: LayoutRules) {
             )
         }
 
-        event.left_finger?.let { finger ->
+        if (annotation.showsFingering) event.left_finger?.let { finger ->
             columnDrafts.addDraft(
                 kind = "left_finger",
                 x = x - textHeight / 2.0,
@@ -349,7 +359,7 @@ internal class GlyphFactory(private val rules: LayoutRules) {
             )
         }
 
-        event.right_finger?.let { finger ->
+        if (annotation.showsPima) event.right_finger?.let { finger ->
             val width = textHeight * 0.8
             columnDrafts.addDraft(
                 kind = "right_finger",
@@ -414,15 +424,19 @@ internal class GlyphFactory(private val rules: LayoutRules) {
         columnDrafts.addAll(kept)
     }
 
-    private fun barlineDraft(x: Double, vertical: VerticalMapper): GlyphDraft = GlyphDraft(
-        kind = "barline",
-        x = x,
-        y = vertical.staffLineYs().first(),
-        width = rules.barline_thickness_spaces * rules.space_px,
-        height = vertical.content_bottom - vertical.staffLineYs().first(),
-        text = null,
-        event_linear_index = null,
-    )
+    private fun barlineDraft(x: Double, vertical: VerticalMapper): GlyphDraft {
+        // NONE 下六线谱隐藏，小节线只画到五线谱末线；否则贯穿到 TAB 末线。
+        val bottom = if (annotation.showsTab) vertical.content_bottom else vertical.staff_bottom
+        return GlyphDraft(
+            kind = "barline",
+            x = x,
+            y = vertical.staffLineYs().first(),
+            width = rules.barline_thickness_spaces * rules.space_px,
+            height = bottom - vertical.staffLineYs().first(),
+            text = null,
+            event_linear_index = null,
+        )
+    }
 
     /**
      * 一张「块」= 一段同属的字形草稿。[column_offset] ≥ 0 表示某一列的标记（要走避让），

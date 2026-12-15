@@ -74,6 +74,15 @@ internal data class LayoutEvent(
     val left_finger: Int? get() = fingering?.left_finger ?: source.left_finger
     val right_finger: String? get() = fingering?.right_finger ?: source.right_finger
 
+    /**
+     * 品位数字是否需要单独标（ADR-044 / 路线 F-D3）。
+     *
+     * 用**指法结果的把位**参与推导；没有指法结果时 `position` 未知，[FretLabelPolicy]
+     * 保守返回 true（照旧标出所有非空弦品位数字），不会误省。
+     */
+    val needs_fret_label: Boolean
+        get() = FretLabelPolicy.needsFretLabel(fret, fingering?.position, left_finger)
+
     /** 所属延音链；非延音事件为 null。延音线是「不可拆组」的依据。 */
     val tie_group_id: String? get() = source.tie?.tie_group_id
 }

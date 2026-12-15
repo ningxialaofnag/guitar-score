@@ -1,0 +1,152 @@
+package com.guitarscore.core.layout
+
+import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.Score
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+/**
+ * 标注密度四档（路线 §7.2；ADR-044）。
+ *
+ * 一个 4 音小节：空弦、自然位置（把位 1 + ① → 1 品）、伸展（把位 1 + ④ → 5 品）、
+ * 低音空弦。四档共用同一份排版骨架，只有字形集合变。
+ */
+class AnnotationLevelTest {
+
+    private val score: Score = scoreOf(
+        measures = listOf(
+            monophonicMeasure(
+                0,
+                event("m0e0", 0, onset = 0, midi = 64, stringId = 2, fret = 0, rightFinger = "p"),
+                event(
+                    "m0e1", 0, onset = QUARTER, midi = 65, stringId = 2, fret = 1,
+                    leftFinger = 1, rightFinger = "i",
+                ),
+                event(
+                    "m0e2", 0, onset = 2 * QUARTER, midi = 68, stringId = 2, fret = 5,
+                    leftFinger = 4, rightFinger = "m",
+                ),
+                event("m0e3", 0, onset = 3 * QUARTER, midi = 40, stringId = 6, fret = 0, rightFinger = "a"),
+            ),
+        ),
+    )
+
+    private val fingering = fingeringWithAssignments(
+        score.score_revision,
+        listOf(
+            fingeringAssignment("m0e0", 0, 2, 0, null, "p", position = 0),
+            fingeringAssignment("m0e1", 1, 2, 1, 1, "i", position = 1),
+            fingeringAssignment("m0e2", 2, 2, 5, 4, "m", position = 1),
+            fingeringAssignment("m0e3", 3, 6, 0, null, "a", position = 0),
+        ),
+    )
+
+    private fun layout(level: AnnotationLevel): ScoreLayoutResult =
+        buildLayout(score, fingering = fingering, annotation = level)
+
+    private fun ScoreLayoutResult.allGlyphs(): List<Glyph> =
+        pages.flatMap { page -> page.systems }.flatMap { system -> system.glyphs }
+
+    private fun ScoreLayoutResult.ofKind(kind: String): List<Glyph> =
+        allGlyphs().filter { it.kind == kind }
+
+    @Test
+    fun full_labels_every_fret_including_open_strings() {
+        val layout = layout(AnnotationLevel.FULL)
+        assertEquals(listOf("0", "1", "5", "0"), layout.ofKind("fret_number").map { it.text })
+        assertEquals(listOf("1", "4"), layout.ofKind("left_finger").map { it.text })
+        assertEquals(listOf("p", "i", "m", "a"), layout.ofKind("right_finger").map { it.text })
+        assertEquals(6, layout.ofKind("string_line").size, "FULL 显示六根弦线")
+        assertEquals(4, layout.ofKind("notehead").size)
+    }
+
+    @Test
+    fun performance_only_marks_the_exception_fret_number() {
+        val layout = layout(AnnotationLevel.PERFORMANCE)
+        assertEquals(listOf("5"), layout.ofKind("fret_number").map { it.text }, "只有伸展音标 5 品")
+        assertEquals(listOf("1", "4"), layout.ofKind("left_finger").map { it.text }, "圈号照旧显示")
+        assertEquals(listOf("p", "i", "m", "a"), layout.ofKind("right_finger").map { it.text }, "pima 照旧显示")
+        assertEquals(6, layout.ofKind("string_line").size)
+    }
+
+    @Test
+    fun minimal_keeps_the_tab_lines_but_drops_all_finger_markers() {
+        val layout = layout(AnnotationLevel.MINIMAL)
+        assertTrue(layout.ofKind("fret_number").isEmpty())
+        assertTrue(layout.ofKind("left_finger").isEmpty())
+        assertTrue(layout.ofKind("right_finger").isEmpty())
+        assertEquals(6, layout.ofKind("string_line").size, "MINIMAL 仍保留弦线")
+        assertEquals(4, layout.ofKind("notehead").size)
+    }
+
+    @Test
+    fun none_hides_the_tab_and_shortens_barlines_to_the_staff() {
+        val layout = layout(AnnotationLevel.NONE)
+        assertTrue(layout.ofKind("string_line").isEmpty(), "NONE 隐藏六线谱弦线")
+        assertTrue(layout.ofKind("fret_number").isEmpty())
+        assertTrue(layout.ofKind("left_finger").isEmpty())
+        assertTrue(layout.ofKind("right_finger").isEmpty())
+        assertEquals(5, layout.ofKind("staff_line").size, "五线谱不动")
+        assertEquals(4, layout.ofKind("notehead").size)
+        val rules = LayoutRules()
+        val staffHeight = rules.staff_height_spaces * rules.space_px
+        val barlines = layout.ofKind("barline")
+        assertTrue(barlines.isNotEmpty())
+        for (barline in barlines) {
+            assertEquals(staffHeight, barline.height, 1e-9, "NONE 小节线只画到五线谱末线")
+        }
+    }
+
+    @Test
+    fun annotation_level_does_not_move_coordinates_or_pagination() {
+        val full = layout(AnnotationLevel.FULL)
+        for (level in AnnotationLevel.entries) {
+            val other = layout(level)
+            assertEquals(full.event_count, other.event_count, "$level 的事件数")
+            assertEquals(full.system_count, other.system_count, "$level 的行数")
+            assertEquals(full.pages.size, other.pages.size, "$level 的页数")
+            for (index in 0 until full.system_count) {
+                val a = full.system(index)
+                val b = other.system(index)
+                assertEquals(a.measure_span, b.measure_span)
+                assertEquals(a.linear_index_span, b.linear_index_span)
+                assertEquals(a.y_top, b.y_top, "$level 行 $index y_top")
+                assertEquals(a.y_bottom, b.y_bottom, "$level 行 $index y_bottom")
+                assertEquals(a.event_x, b.event_x, "$level 行 $index event_x")
+            }
+            assertEquals(full.eventX(0), other.eventX(0), "$level eventX 唯一入口不变")
+        }
+    }
+
+    @Test
+    fun layout_id_distinguishes_the_four_levels() {
+        val ids = AnnotationLevel.entries.map { layout(it).layout_id }
+        assertEquals(ids.size, ids.distinct().size, "标注层级必须进 layout_id 缓存键")
+    }
+
+    @Test
+    fun default_engine_output_is_full() {
+        val default = buildLayout(score, fingering = fingering)
+        val full = layout(AnnotationLevel.FULL)
+        assertEquals(full.allGlyphs(), default.allGlyphs(), "默认构造必须与显式 FULL 逐字形相同")
+        assertEquals(full.layout_id, default.layout_id)
+    }
+
+    @Test
+    fun performance_without_fingering_labelling_is_conservative() {
+        // 空指法：没有 position，non-open 品位数字全部保留；空弦仍不标（PERFORMANCE 口径）。
+        val layout = buildLayout(score, annotation = AnnotationLevel.PERFORMANCE)
+        assertEquals(listOf("1", "5"), layout.ofKind("fret_number").map { it.text })
+    }
+
+    @Test
+    fun performance_is_not_full_and_none_is_not_performance() {
+        val full = layout(AnnotationLevel.FULL)
+        val performance = layout(AnnotationLevel.PERFORMANCE)
+        val none = layout(AnnotationLevel.NONE)
+        assertNotEquals(full.allGlyphs().size, performance.allGlyphs().size)
+        assertNotEquals(performance.allGlyphs(), none.allGlyphs())
+    }
+}
