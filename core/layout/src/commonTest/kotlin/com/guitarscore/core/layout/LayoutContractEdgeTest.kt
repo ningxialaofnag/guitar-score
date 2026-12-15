@@ -64,7 +64,8 @@ class LayoutContractEdgeTest {
         // 0.10.0：L-D6b 符干/符尾/符杠与空心符头。
         // 0.11.0：L-D6c 延音线/连音线弧（跨 system 时为行尾/行首半弧）。
         // 0.12.0：L-D6d 附点（Event.dots / 旧数据按时值推断）与宽度右包络。
-        assertEquals("layout-engine/0.12.0", withOverride.built_from.engine_version)
+        // 0.13.0：L-D6e 休止符时值字形（text 语义 token + 全休止符原点在线 4）。
+        assertEquals("layout-engine/0.13.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))

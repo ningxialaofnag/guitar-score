@@ -56,6 +56,32 @@ internal object Rhythm {
     }
 
     /**
+     * 休止符的时值字形（L-D6e）：与音符同一个 `duration_tick` → 基本时值映射，但
+     * 休止符不参与符干/符尾推导。`duration_tick <= 0`（缺时值/异常数据）保守退回四分
+     * 休止，保持本批之前「所有休止都画四分」的读法；非休止符返回 null。
+     */
+    fun restValueOf(event: LayoutEvent, ticksPerQuarter: Int): NoteValue? {
+        if (!event.is_rest) return null
+        // 全小节休止：从 0 开始且时值覆盖整个小节。制谱惯例不论拍号都画全休止符；
+        // 不先看小节时长的话，3/4 的 1440 tick 会被 valueOf 取成二分休止（2 ≤ 3 < 4）。
+        if (event.onset_tick <= 0L &&
+            event.measure_duration_tick > 0L &&
+            event.duration_tick >= event.measure_duration_tick
+        ) {
+            return NoteValue.WHOLE
+        }
+        return valueOf(event.duration_tick, ticksPerQuarter) ?: NoteValue.QUARTER
+    }
+
+    /**
+     * 休止符字形**原点**相对五线谱中线的竖向偏移（space，正数=向上）。
+     * SMuFL 规定全休止符挂在线 4（staff position 2，即中线以上 1 space），二分及
+     * 更短休止符的原点在中线；渲染层按这个原点落笔，而不是按墨迹盒中心居中。
+     */
+    fun restOriginAboveMiddleSpaces(value: NoteValue, rules: LayoutRules): Double =
+        if (value == NoteValue.WHOLE) rules.whole_rest_staff_position_steps * 0.5 else 0.0
+
+    /**
      * 谱面附点个数（L-D6d）。契约 1.1.0 `Event.dots`：
      * - 非 null：以印刷值为准（0=明确无附点；N=附点个数）；
      * - null：旧数据/手工构造/音频转写等未携带来源，退回按时值保守推断

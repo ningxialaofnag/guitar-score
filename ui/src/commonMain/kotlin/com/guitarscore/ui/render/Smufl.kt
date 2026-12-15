@@ -22,8 +22,19 @@ object Smufl {
     /** 二分符头（空心；全音符也复用这个字形，见 [notehead]）。 */
     const val NOTEHEAD_HALF: String = "\uE0A3"
 
-    /** 四分休止符。骨架阶段所有休止符都用它（时值区分属排版层，还没产出）。 */
+    /** 全休止符（挂在线 4 下方）。 */
+    const val REST_WHOLE: String = "\uE4E3"
+
+    /** 二分休止符（坐在中线 3 上方）。 */
+    const val REST_HALF: String = "\uE4E4"
+
+    /** 四分休止符（旧数据/未知 token 的兼容默认值）。 */
     const val REST_QUARTER: String = "\uE4E5"
+
+    const val REST_EIGHTH: String = "\uE4E6"
+    const val REST_SIXTEENTH: String = "\uE4E7"
+    const val REST_THIRTY_SECOND: String = "\uE4E8"
+    const val REST_SIXTY_FOURTH: String = "\uE4E9"
 
     /** 临时记号（SMuFL accidentals 区 U+E260..U+E264）。 */
     const val ACCIDENTAL_FLAT: String = "\uE260"
@@ -82,6 +93,22 @@ object Smufl {
     fun notehead(style: String?): String = when (style?.trim()?.lowercase()) {
         "half", "whole" -> NOTEHEAD_HALF
         else -> NOTEHEAD_BLACK
+    }
+
+    /**
+     * 休止符语义 token → SMuFL 码位（L-D6e）。排版层发 `whole`/`half`/`quarter`/
+     * `eighth`/`sixteenth`/`thirty_second`/`sixty_fourth`；null（旧数据）或未知值退回
+     * 四分休止，不塞 .notdef。更短的休止（128 分及以下）暂不产出。
+     */
+    fun rest(wire: String?): String = when (wire?.trim()?.lowercase()) {
+        "whole" -> REST_WHOLE
+        "half" -> REST_HALF
+        "quarter" -> REST_QUARTER
+        "eighth" -> REST_EIGHTH
+        "sixteenth" -> REST_SIXTEENTH
+        "thirty_second" -> REST_THIRTY_SECOND
+        "sixty_fourth" -> REST_SIXTY_FOURTH
+        else -> REST_QUARTER
     }
 
     /**

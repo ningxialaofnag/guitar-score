@@ -53,6 +53,13 @@ internal data class LayoutEvent(
     /** 映射到本谱面事件的线性序号，升序；时间轴没覆盖它时为空列表。 */
     val linear_indices: List<LinearIndex>,
     val fingering: FingeringAssignment?,
+    /**
+     * 所属小节的记谱时长（tick），由 [layoutModel] 从外层 `Measure.duration_ticks`
+     * 带入。L-D6e：全小节休止（`onset=0` 且时值 ≥ 小节时长）在 2/4、3/4、6/8 等
+     * 拍号里也要画成全休止符；没有这个上下文时只能按基本时值取整（3/4 会误判
+     * 二分休止）。手工构造的测试事件默认 0（不启用全小节判定）。
+     */
+    val measure_duration_tick: Tick = 0L,
 ) {
     val note_id: NoteId get() = source.note_id
     val measure_index: Int get() = source.measure_index
@@ -149,6 +156,7 @@ private class PrintedEvent(
     val fingering: FingeringAssignment?,
     /** `measure.start_tick + source.onset_tick`；用外层 Measure 的起点，不自己累加。 */
     val absolute_onset_tick: Tick,
+    val measure_duration_tick: Tick,
 ) {
     val linearIndices: MutableList<LinearIndex> = ArrayList(1)
 }
@@ -186,6 +194,7 @@ internal fun layoutModel(
                 source = event,
                 fingering = fingeringByNote[event.note_id],
                 absolute_onset_tick = measure.start_tick + event.onset_tick,
+                measure_duration_tick = measure.duration_ticks,
             )
             // Event.note_id 在同一次解析内唯一；重名会让「线性序号 → 谱面位置」有歧义。
             if (byNoteId.put(event.note_id, printedEvent) != null) {
@@ -285,6 +294,7 @@ private fun buildColumns(events: List<PrintedEvent>): List<LayoutColumn> {
                     source = event.source,
                     linear_indices = event.linearIndices.sorted(),
                     fingering = event.fingering,
+                    measure_duration_tick = event.measure_duration_tick,
                 ),
             )
             index++

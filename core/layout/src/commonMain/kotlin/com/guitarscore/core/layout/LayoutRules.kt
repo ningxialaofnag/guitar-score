@@ -128,6 +128,10 @@ package com.guitarscore.core.layout
  * @property arc_min_span_spaces 跨行半弧的最小水平跨度（space），默认 1.0。行尾的
  *   最后一个符头中心正好在系统右边界上（两端对齐的结果），从符头右缘到行尾会没有
  *   水平空间；此时把半弧向右延伸这个最小跨度，避免「连音线跨行时起点半弧消失」。
+ * @property whole_rest_staff_position_steps 全休止符在 SMuFL 里的竖直原点（staff
+ *   position，半 space 为一步），默认 2（中线以上 1 space，即第四线）。全休止符从该线
+ *   向下悬挂；二分及更短休止符的原点都在中线（0 步）。改它只影响休止符字形 y，
+ *   必须同时升 [rules_version]。
  */
 data class LayoutRules(
     val rules_version: String = DEFAULT_RULES_VERSION,
@@ -181,6 +185,8 @@ data class LayoutRules(
     val augmentation_dot_radius_spaces: Double = 0.18,
     val augmentation_dot_gap_spaces: Double = 0.32,
     val augmentation_dot_spacing_spaces: Double = 0.50,
+    /** L-D6e：全休止符原点（SMuFL staff position，半 space 步），2 = 第四线。 */
+    val whole_rest_staff_position_steps: Int = 2,
 ) {
 
     init {
@@ -267,6 +273,9 @@ data class LayoutRules(
         require(augmentation_dot_spacing_spaces > 0.0) {
             "augmentation_dot_spacing_spaces 必须 > 0，实际 $augmentation_dot_spacing_spaces"
         }
+        require(whole_rest_staff_position_steps in 0..8) {
+            "whole_rest_staff_position_steps 必须在 0..8（0 = 中线，2 = 第四线），实际 $whole_rest_staff_position_steps"
+        }
         require(stem_thickness_spaces > 0.0) {
             "stem_thickness_spaces 必须 > 0，实际 $stem_thickness_spaces"
         }
@@ -340,7 +349,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.9.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.10.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -359,7 +368,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.9.0-space2.88mm",
+            rules_version = "layout-rules/1.10.0-space2.88mm",
         )
     }
 }

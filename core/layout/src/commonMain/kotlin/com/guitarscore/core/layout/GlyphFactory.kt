@@ -401,15 +401,23 @@ internal class GlyphFactory(
         val space = rules.space_px
 
         if (event.is_rest) {
+            // L-D6e：休止符字形由时值决定（whole/half/quarter/...），`text` 是语义
+            // token，渲染层映射 SMuFL。字形盒中心 = 休止符字形原点（SMuFL staff
+            // position）：全休止符挂在线 4（中线以上 1 space），其余在中线。渲染层
+            // 按原点落笔——全休止符向下悬挂、二分休止符坐在中线上，而不是把墨迹
+            // 居中到中线。盒宽高沿用符头尺寸（旧数据保持兼容），宽度模型不另算。
+            val restValue = Rhythm.restValueOf(event, ticksPerQuarter) ?: NoteValue.QUARTER
             val width = rules.notehead_width_spaces * space
             val height = rules.notehead_height_spaces * space
+            val centerY = vertical.staffY(event) -
+                Rhythm.restOriginAboveMiddleSpaces(restValue, rules) * space
             columnDrafts.addDraft(
                 kind = "rest",
                 x = x - width / 2.0,
-                y = vertical.staffY(event) - height / 2.0,
+                y = centerY - height / 2.0,
                 width = width,
                 height = height,
-                text = null,
+                text = restValue.wire,
                 eventLinearIndex = event.primary_linear_index,
             )
             emitAugmentationDots(columnDrafts, event, x, vertical)

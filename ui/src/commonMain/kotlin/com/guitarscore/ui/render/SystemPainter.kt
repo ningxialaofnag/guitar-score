@@ -328,11 +328,16 @@ internal class SystemPainter(
             return true
         }
         val em = frame.dy(rules.music_em_spaces * space)
-        val ink = font.inkBounds(Smufl.REST_QUARTER, em, FontFace.MUSIC)
+        val symbol = Smufl.rest(glyph.text)
+        val ink = font.inkBounds(symbol, em, FontFace.MUSIC)
+        // 字形盒中心是 SMuFL 原点（布局层已按休止符种类放到中线/第四线），不是墨迹
+        // 中心：全休止符从原点向下悬挂、二分休止符从原点向上坐，其他休止符以原点
+        // 为基准上下伸展。横向仍按墨迹居中到事件 x。
+        val originY = frame.py(glyph.y + glyph.height / 2.0)
         target.text(
-            text = Smufl.REST_QUARTER,
+            text = symbol,
             x = frame.px(glyph.x + glyph.width / 2.0) - ink.centerX,
-            baselineY = frame.py(glyph.y + glyph.height / 2.0) - ink.centerY,
+            baselineY = originY,
             em = em,
             face = FontFace.MUSIC,
             color = rules.ink,
