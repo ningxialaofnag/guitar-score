@@ -2603,6 +2603,80 @@ space，圈号再占 1.3 space，加上 0.3 倍字号间距（0.39），4.0 spac
   `docs/handoff/route-min-width.md`（新）、`route-diff.md` 的 L-D2/L-D10/下一步、
   `agents/status.yaml` 的 T-0301/T-0306。
 
+### ADR-048：临时记号字形与左右不对称包络（L-D6a，T-0301）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6a）、T-0306（视觉回归）
+- 证据：`core/layout` 的 `MinWidthModel.kt`/`LayoutModel.kt`/`LayoutRules.kt`/
+  `GlyphFactory.kt`/`ScoreLayoutEngine.kt`/`VerticalAvoidance.kt`，`ui/render` 的
+  `Smufl.kt`/`SystemPainter.kt`；`AccidentalGlyphTest` 7 例、`MinWidthTest` +1、
+  `RendererContractTest` +2；`:core:layout:jvmTest` 113→121、`:ui:jvmTest` 79→81、
+  全仓 `jvmTest` 1292 例全绿；视觉回归 11/11 0 px；iOS arm64/Android debug 编译通过；
+  G0 A0/A7/A3 通过（`86c6c5a`/`374df80`/`abba1b8`/`ebc1437`）；详见
+  [`docs/handoff/route-accidental.md`](../handoff/route-accidental.md)。
+
+#### 背景
+
+《双谱表排版技术路线》§5.3/§6.2 要求临时记号由排版层产出（不能由渲染层临时画），
+§4.2 要求它进入 `width5`。L-D2（ADR-047）已按 `Event.accidental_display` 预留 1.0
+space 名义宽度，但 `GlyphFactory` 尚未发射 `accidental`、`SystemPainter` 把它当未知
+kind 跳过；L-D2 同时记录「临时记号只占左侧，不对称包络 `rightExtent[i] +
+leftExtent[i+1]` 待字形落地后收紧」。真实 MusicXML 导入已经会由
+`AccidentalInference` 填充该字段，所以缺口会对用户可见（有变音的音不显示记号）。
+
+#### 决定
+
+1. **字形接口**：发射开放 `Glyph.kind = "accidental"`（不改契约），`text` 用
+   `AccidentalDisplay.wire`（natural/sharp/flat/double_sharp/double_flat）。渲染层
+   `Smufl.accidental` 映射到 Bravura E260–E264；无音乐字体时降级为正文符号
+   ♯/♭/♮/𝄪/𝄫，不往 MUSIC 面塞码位。所有四档标注层级（**包括 NONE**）都发射。
+2. **几何**：中心 y = 音符头中心；右边缘 = 符头左边缘 − `accidental_gap_spaces`；
+   宽度 `accidental_width_spaces`、高度 `accidental_height_spaces`（只作避让盒）。
+   所有坐标仍从 `event_x` 派生，不产生第二套横向来源（F-04）。
+3. **不对称包络**：`minWidth` 名义公式保持路线原样；新增
+   `MinWidthModel.extentsSpaces` 给实际左右包络，间距下限取
+   `max((minWidth[i]+minWidth[i+1])/2, rightExtent[i] + leftExtent[i+1])`。
+   无临时记号时第三项与第二项恒等；有记号时默认 gap 0.10 下实际包络 0.59+1.69=2.28
+   space（名义半宽和 1.68/2.18 偏小）。**不选**「只保留对称公式」：记号字形会压住
+   前一列；**不选**「直接把 width5 改成左右各加半个记号」：会让没有记号的右侧也膨胀，
+   且与 L-D2 已验收的名义宽度不一致。
+4. **首列谱号留白**：只要谱面存在任意临时记号，就在 `system_indent_spaces` 之外统一
+   多让 0.49 space（`符头半宽 0.59 + gap 0.10 + 记号宽 1.00 − clef_first_column_gap
+   1.20`），保证任意行首的临时记号不压谱号占位盒。**不选**「按行首动态预留」：断行在
+   构造 system 前完成，且会让不同行首列基线不一致；代价是含记号的谱面每行少 0.49
+   space，无记号谱面不受影响。
+5. **避让**：临时记号已是第 2 级（不可移动）；把 `"accidental"` 纳入
+   `VerticalPriority.blocksMarkers`，并在把位号障碍集合中包含它——低音区伸进 TAB
+   标记带、或高音区伸向五线谱上方时，可移动标记与把位号必须绕开。
+6. **同列和弦不做横向错开**：同列事件共用 `event_x`（F-04）且第 2 级不可移动；
+   相邻二度的两个临时记号会共用 x，留待以后引入「同列事件横向偏移」时另裁决。
+7. 规则与缓存键：`LayoutRules` 新增 `accidental_gap_spaces = 0.10`、
+   `accidental_height_spaces = 2.4`；`accidental_width_spaces` 由 `>= 0` 收紧为
+   `> 0`；规则版本 1.5.0→1.6.0（演奏预设同步）、`ENGINE_VERSION` 0.8.0→0.9.0；
+   `layout_id` 哈希追加两个新字段。`contracts/` 未改。
+8. **视觉门禁**：新增第 11 个视觉用例 `11-accidentals`；`_ci/visual-check.sh` 不再
+   硬编码基线条数，由 `VisualMain` 按用例逐个核对；`_ci/g0.sh` 的通过行同步去掉写死
+   的用例数。十张旧基线逐文件未变。
+
+#### 后果
+
+- 正面：变音真正画出来且能被 SMuFL 渲染；有记号列的间距下限按实际左右包络成立，
+  窄间距下 L-02 的碰撞由 `AccidentalGlyphTest` 钉住；首列不压谱号；NONE 纯五线谱
+  也不会丢变音记号；视觉回归首次覆盖临时记号。
+- 代价：含任一临时记号的谱面**每行**少 0.49 space 可用宽度，断行可能比旧版提前；
+  临时记号列比旧版多让 0.10 space 的 gap；`accidental_width_spaces=0` 的旧自定义规则
+  现在会被构造期拒绝。
+- 未做（留 L-D6b/L-D6c/L-D10）：附点（契约缺字段）、符干/符尾/符杠、延音线/连音线弧、
+  调号/拍号字形；同列和弦相邻二度的横向错开；真实导入谱的逐页视觉复核；通用 L-02
+  整 system 包围盒断言；L-D4 纯五线谱重排与「高把位密集 16 分」视觉场景。
+- 影响：`core/layout`（`MinWidthModel`/`LayoutModel`/`LayoutRules`/`GlyphFactory`/
+  `ScoreLayoutEngine`/`VerticalAvoidance` 及 4 个测试文件）、`ui/render`（`Smufl`/
+  `SystemPainter`/`RendererContractTest`）、`core-test/visual`（VisualMain/README/
+  baseline/manifest/init）、`_ci/visual-check.sh`、`_ci/g0.sh`、
+  `docs/handoff/route-accidental.md`（新）、`route-diff.md`、`route-min-width.md`、
+  `agents/status.yaml` 的 T-0301/T-0306。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

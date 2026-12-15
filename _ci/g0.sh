@@ -80,7 +80,7 @@ else
 fi
 
 # ── 2c. 视觉回归（T-0306）──────────────────────────────────────
-# 渲染十个关键用例并与基线逐像素比对。渲染层没改动时可用 VISUAL_SKIP=1 跳过：
+# 渲染当前全部视觉用例并与基线逐像素比对。渲染层没改动时可用 VISUAL_SKIP=1 跳过：
 #   VISUAL_SKIP=1 ROLE=A7 bash _ci/g0.sh
 # 默认跑；本机没有 JDK 17+ 时如实标「未验证」，不假装通过。
 if [ "${VISUAL_SKIP:-0}" = "1" ]; then
@@ -92,7 +92,7 @@ elif [ -x ./gradlew ] && bash _ci/jdk-home.sh >/dev/null 2>&1; then
   tail -40 "$VISUAL_LOG"
   rm -f "$VISUAL_LOG"
   case $VISUAL_RC in
-    0) ok "视觉回归（10 用例，阈值内）" ;;
+    0) ok "视觉回归（逐用例比对，阈值内）" ;;
     2) skip "视觉回归：本机没有 JDK 17+（未验证，不算通过）" ;;
     *) bad "视觉回归：有用例超出阈值（差异图 build/visual/diff/）" ;;
   esac
