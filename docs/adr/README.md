@@ -1916,6 +1916,69 @@ MusicXML 的 wavy-line 没有深度/速度字段。
 - 影响：`core/musicxml`（MusicXmlParser/MusicXmlExporter）、
   `docs/handoff/route-vibrato.md`、route-diff F-09/H-15、route-metrics §7.9 注记。
 
+### ADR-039：H-16 泛音节点表 12/7/5/4，人工泛音用左手品 + 触弦节点
+
+- 状态：已接受
+- 日期：2026-12-16
+- 决策人：A0（T-0103/T-0203 自主推进批次；A1 执行引擎、A2 执行 MusicXML）
+- 相关任务卡：T-0103、T-0203；承接 H-16（与 H-04 的音高例外）
+
+#### 背景
+
+路线 H-16 要求泛音必须落在泛音点，自然/人工泛音分开；H-04 又明确把泛音排除在
+「音高 = 空弦 + 品数」之外。现有候选枚举只按音高反查指板表，泛音会落到普通按弦
+位置；MusicXML 解析器虽能读出 `<harmonic><natural/></harmonic>` /
+`<artificial/>`，但 `node/left_fret/right_node` 恒为 null，真实导入也不会触发
+H-16。路线写「自然泛音在 12/7/5/4 品附近，人工泛音单独处理」，而详细方案 §3.7
+只列自然节点 5/7/12、并曾把人工泛音列为降级不参与优化，需要明确本项目的口径。
+
+#### 候选方案
+
+- **A. 只支持 5/7/12 节点**：与路线 v1.0 H-16 写出的 12/7/5/4 不一致，
+  4 品（1/5 弦长，第 5 分音）确实是自然泛音点；否决。
+- **B. 泛音按普通候选求解，只在代价里加罚分**：违反 H-16「必须落在泛音点」，
+  代价无法阻止无解/错位，且会落到普通按法；否决。
+- **C. 新增共用节点表；自然泛音的品=节点，人工泛音的品=左手品 + 单独记节点；
+  MusicXML 用 `<fret>/<string>` 归一节点，缺失/非法时按无解处理**（选中）。
+- **D. 为节点/左手品/右侧节点扩契约字段**：契约 `HarmonicTechnique` 已有
+  `node/left_fret/right_node`，引擎内部用 `FretCandidate.soundingMidi/harmonicNode`
+  足以表达，MusicXML 的标准元素也能承载 `<fret>`；不改冻结契约；否决。
+- **E. 人工泛音严格按详细方案降级为「保留源指法、不参与优化」**：与路线
+  「人工泛音单独处理」相比，本批选择独立候选通道，仍强制节点与音高匹配；
+  若作者后续要求严格降级，可再收紧，不影响本 ADR 的节点硬约束；暂不选。
+
+#### 决定
+
+选 **C**：
+
+- `core/model/HarmonicNodes` 统一节点→音程：12→+12、7→+19、5→+24、4→+28；
+  实际发声音高自然泛音 = 空弦 + 节点音程，人工泛音 = 空弦 + 左手品 + 节点音程。
+- 自然泛音候选：弦 1..6 × 节点（未指定时 12/7/5/4，指定时只允许该节点），只保留
+  发声音高等于目标音高的位置；节点非法或没有匹配弦 → 无候选（物理无解）。
+- 人工泛音候选：`left_fret` 1..19、`right_node` 在节点表内，且发声音高匹配；
+  候选的 `fret` 是左手品，`harmonicNode` 是触弦节点，两者不混用。
+- `FingeringNote.harmonic` 默认 null，旧问题逐位不变；引擎可从未指定的源
+  `fret/string/pitch` 反推节点，但显式非法值不静默修正。延音终点的泛音回填源音。
+- `FretCandidate` 新增 `soundingMidi/harmonicNode/harmonicKind`；延音/同音检查与
+  界面编辑使用实际发声音高。自然泛音不作为横按候选；`hasOpenAlternative` 跳过泛音。
+- MusicXML：自然泛音 `<fret>` 是节点时写 `node`；人工泛音 `<fret>` 是左手品，
+  用音高差反推 `right_node`。导出在 `Event.fret == null` 时用节点/左手品补
+  `<fret>`；`right_node` 不直接写入，靠再次导入反推。
+
+#### 后果
+
+- `HarmonicConstraintTest` 13 例、`MusicXmlHarmonicTest` 8 例；
+  `:core:fingering:jvmTest` 273→286、`:core:musicxml:jvmTest` 67→75、
+  全仓 `jvmTest` 1186→1207 全绿。
+- route-metrics 语料无泛音，五首 72.4/99.7/96.7/0.49、十段
+  68.0/91.8/95.1/0.46、H 0/0 逐项不变；iOS arm64 与 Android assembleDebug 通过。
+- 限制：MusicXML 的 base/touching/sounding-pitch 未换算，书写音高按实际发声音高
+  解释；没有 `<fret>/<string>` 的人工泛音无法反推节点；3 品节点不在本批；
+  人工泛音的「严格降级」与节点 5/7/12 vs 12/7/5/4 的口径已记录，供作者裁决。
+- 影响：`core/model`（节点表）、`core/fingering`（候选/求解/编辑）、
+  `core/musicxml`（解析/导出）、`docs/handoff/route-harmonic.md`、
+  `route-diff` 的 H-16/F-09 行。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
