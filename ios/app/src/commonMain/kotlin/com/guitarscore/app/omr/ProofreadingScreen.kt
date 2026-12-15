@@ -486,6 +486,26 @@ private fun ReadyPanel(
                     "${model.proof.page.unparsed_symbols.size} 个",
                 style = TextStyle(fontSize = 11.sp, color = MUTED),
             )
+            run {
+                val qm = model.quality.metrics
+                val spacing = qm.staffLineSpacingPx?.let { "${(it * 10).roundToInt() / 10.0} px" } ?: "—"
+                val skew = (qm.skewAngleDegrees * 10).roundToInt() / 10.0
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "页面质量：线距 $spacing · 倾斜 ${skew}° · 锐度 ${qm.sharpness.roundToInt()} · " +
+                        "双峰缺失 ${(qm.bimodalMissingFraction * 100).roundToInt()}% · " +
+                        "谱线断裂 ${(qm.lineBreakFraction * 100).roundToInt()}% · " +
+                        "五线谱 ${qm.notationSystemCount} 组",
+                    style = TextStyle(fontSize = 11.sp, color = MUTED),
+                )
+                for (warning in model.quality.warnings) {
+                    Spacer(Modifier.height(3.dp))
+                    BasicText(
+                        text = "⚠ ${warning.message}",
+                        style = TextStyle(fontSize = 12.sp, color = WARN_COLOR),
+                    )
+                }
+            }
             if (state.savedScoreId != null) {
                 Spacer(Modifier.height(6.dp))
                 BasicText(
