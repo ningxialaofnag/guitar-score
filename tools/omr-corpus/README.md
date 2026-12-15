@@ -84,6 +84,27 @@ python3 tools/omr-corpus/t0008_summary.py \
     --out /tmp/omr-public-real/report/t0008-20page.md
 ```
 
+## 清晰现代印刷谱 30 页（GAPS 真实吉他 20 + OSMD 10）
+
+阶段 5 的「自建三十页测试集」口径：OSMD 清晰 10 页（p01–p10，见上文 P0 语料）+ GAPS 20 页
+（g01–g20，新增 `gaps_real.py`）。GAPS（[xavriley/GAPS](https://huggingface.co/datasets/xavriley/GAPS)，
+MIT）是 300 首古典吉他独奏演奏的 MusicXML/MIDI/录音对齐数据；脚本钉 revision 与逐文件
+SHA-256，取 20 首，只留 P1 五线谱（P2 TAB 不渲染），把 `transpose -12` 折成 8vb 谱号，
+每首取前至多 20 小节，OSMD 渲染后 `homr-kotlin --guitar-8vb`。数据不进仓库。
+
+```bash
+CHROME_EXECUTABLE=... PLAYWRIGHT_CORE=... OSMD_BUNDLE=... \
+  ~/.cache/homr-venv/bin/python tools/omr-corpus/gaps_real.py --out /tmp/omr-gaps-real
+# OSMD 10 页用 homr-kotlin --guitar-8vb 重跑（/tmp/omr-clear30-osmd/）后合并：
+~/.cache/homr-venv/bin/python tools/omr-corpus/merge_clear30.py \
+  --osmd-dir /tmp/osmd-corpus-fixed --osmd-truth /tmp/omr-corpus/truth \
+  --osmd-omr /tmp/omr-clear30-osmd --gaps /tmp/omr-gaps-real --out /tmp/omr-clear30
+```
+
+结果见 `docs/handoff/omr-clear30.md`：30 页 F1 **0.988**（OSMD 1.000 / GAPS 0.987），严格小节级
+0.862，小节数/边界 30/30 页一致；GAPS 20 页自带 2177 个左手指法与 79 个右手 pima 真值，
+待后续量化指法通道。
+
 ## P0：外部引擎（homr）同台评测
 
 `docs/handoff/omr-engine-benchmark.md` 记录了 2026-12-14 的 P0 结果。新增工具：
@@ -96,6 +117,8 @@ python3 tools/omr-corpus/t0008_summary.py \
 | `run_homr_pages.sh` | 对一组 PNG 逐页跑 homr（CPU、`--no-title`），输出 MusicXML 与耗时 |
 | `homr_musicxml_to_tsv.py` | homr MusicXML → `compare.py` 口径 TSV；先把 homr 已折进 `<pitch>` 的 `clef-octave-change` 还原成标准书写音高，再按吉他 8vb 降 12 半音对齐发声音高；`--source-score` 自动按源谱八度谱号判断，`--normalized-xml` 可落盘标准 MusicXML |
 | `fetch_homr_models.py` | 从 GitHub release 取 6 个 ONNX 模型（API 302 直链 + 并行 Range），校验 zip 并解压到已安装 homr 包目录；网络差时用 |
+| `gaps_real.py` | GAPS 真实吉他 MusicXML 20 页：下载/校验 → 规范化（去 TAB、transpose→8vb、前 20 小节）→ OSMD 渲染 → truth → homr-kotlin → compare |
+| `merge_clear30.py` | 把 OSMD 清晰 10 页与 GAPS 20 页合并成 30 页清晰集报告（只合并、不重识别） |
 | `real_sweep.py` | 真实曲谱 PDF 全量扫描：按 SHA-256 去重 → 逐页渲染（pypdfium2）→ homr 目录模式（批次共用 ONNX 会话）→ 逐页 XML/JSON/teaser + 汇总 `summary.md/json`；模板见文末「真实曲谱全量扫描」 |
 
 OSMD 语料一键步骤（Node 依赖 `opensheetmusicdisplay@3.0.0` + `playwright-core` 不进仓库）：
