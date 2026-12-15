@@ -75,7 +75,8 @@ import kotlin.time.TimeSource
  * `LayoutPageTest` 的重算）。L-D8 起含「低音区符头 + 左手圈号」的行会按
  * [VerticalSpacing] 自适应加高 staff↔tab gap，这些行的 pitch 变大；分页改成按每行
  * 实际 pitch 顺序装填，因此可能比 7 行少（`VerticalZonesTest.adaptive_gap_repaginates...`）。
- * 没有圈号或没有低音区的普通行仍保持 23 space 的默认 pitch。
+ * 没有圈号或没有低音区的普通行仍保持 23 space 的默认 pitch；L-D6h 起，符干/符杠/加线
+ * 等实际越过固定留白/间距的行也会按实测撑高（见 §五之三）。
  * 如果按五线谱的 1 space 弦距算（spike 明确说会压品位数字），则变成每页 9 行 ——
  * 这就是 spike「整页行数被弦距压掉」在实现里的落点。
  *
@@ -94,6 +95,18 @@ import kotlin.time.TimeSource
  * - **加线**（`GlyphFactory.emitLedgerLines`）：谱表外的音按半 space 线位补 `ledger_line`
  *   字形（第 1 级、不可移动）；`staff_to_tab_gap_spaces = 4` 保证 2 条加线的低音区不
  *   压到六线谱首线。
+ *
+ * # 五之三、逐行纵向实测（L-D6h，2026-12-16）
+ *
+ * 上/下留白（`system_padding_top_spaces` / `_bottom_spaces`）与 staff↔tab 间距都不再是
+ * 固定值：`ScoreLayoutEngine.build` 分两阶段（3a 测量 / 3b 生成）。3a 先用 `yTop=0`、
+ * 完整标注层 FULL 生成一次本行字形，`SystemVerticalExtents.measure` 量出本行实际
+ * 最高/最低字形与每列五线谱侧越过末线的最低点（含符干、符杠、符尾、加线、把位号、
+ * 装饰音、休止符；符杠按几何覆盖归列），再算出只增不减的上留白、下留白与 gap，
+ * 并按本行实际 pitch 分页；3b 再用最终 `yTop` 与真实标注层级正式生成字形与 `eventX`。
+ * 测量固定用 FULL、TAB 标记按完整指法数据计数，因此切换标注层级不改变行高/分页
+ * （L-D5 稳定性）。没有越界的普通行几何逐位不变（视觉 16/16 0 px）。
+ * 延音线/连音线弧在全部 system 生成后追加，仍不参与本批测量（见 `route-arcs.md`）。
  *
  * # 六、纵向避让（T-0301，只改 y）
  *
@@ -147,7 +160,9 @@ import kotlin.time.TimeSource
  *
  * 1. 未做附点、连音线弧、调号/拍号宽度；谱号只占位不画字形。临时记号已由 L-D6a
  *    补上，符干/符尾/符杠与空心符头已由 L-D6b 补上（斜符杠由 L-D6f、休止符时值
- *    由 L-D6e、装饰音小符头/符干/斜杠由 L-D6g 补上；符杠缺口与系统上留白重算仍未做）。
+ *    由 L-D6e、装饰音小符头/符干/斜杠由 L-D6g 补上；L-D6h 起上/下留白与 staff↔tab gap
+ *    按本行实际字形实测，只增不减（见下方 §五之三；`SystemVerticalExtents`）；
+ *    符杠缺口仍未做）。
  * 2. 谱表外加线只覆盖「音高需要的横线」，还没有 8va 括号。
  * 3. 未画反复记号/一二房：排版只印一遍是对的，但页面上**还看不出哪里是反复**
  *    （没有 `|:` / `:|` 与房号）。反复记号的绘制属于渲染层（T-0306 视觉回归）。
@@ -224,10 +239,6 @@ class ScoreLayoutEngine(
         val pageAvailablePx = geometry.page_height - 2.0 * geometry.top_margin
         var currentPage = 0
         var pageUsedPx = 0.0
-        // 把位号（L-D9）：状态跨 system 保留，只在物理把位变化处产出（ADR-045）。
-        val positionLabelPlanner = PositionLabelPlanner()
-        // 纵向避让的记账本（T-0301）：一次 build 一个，最后汇总进结果的 `avoidance`。
-        val avoidanceLedger = AvoidanceLedger()
         val eventCount = timeline.events.size
         // linear_index → (system 下标, 该事件在本 system event_x 里的下标)
         val systemByLinearIndex = IntArray(eventCount) { UNMAPPED }
@@ -238,6 +249,23 @@ class ScoreLayoutEngine(
         val arcAnchors = HashMap<String, ArcNoteAnchor>()
         val arcSystemGeometries = ArrayList<ArcSystemGeometry>(slices.size)
         var printedEventCount = 0
+
+        // ── 3a) L-D6h 纵向实测：量出每行真正的上下需求，再决定分页与 yTop。 ──
+        //
+        // 为什么不能沿用固定留白：L-D8 只按「低音区符头 + 左手圈号」算 staff↔tab gap，
+        // 上/下留白一直是 3.0 / 2.0 space。而符干、符杠（L-D6b/L-D6f）、装饰音（L-D6g）、
+        // 把位号（L-D9）与加线实际画出来可能比这更高/更低——极端高音的斜符杠会进入相邻
+        // system 的空间，下符干/混合和弦会压到 ABOVE_TAB 的圈号或六线谱首线。
+        //
+        // 做法：先用「临时 yTop = 0 + 完整标注层 FULL」生成一次本行字形，量出实际
+        // 最小/最大 y 与五线谱侧越过末线的最低点，得到只增不减的上留白、下留白和 gap；
+        // 再用这些规则分页（本行 pitch 会变大），最后用最终 yTop 正式生成字形。
+        // 用 FULL 测量而不是实际 annotation，是为了让切换标注层级不改变行高/分页
+        // （L-D5 的稳定性）；TAB 侧标记的数量/保留也按完整指法数据算，与 L-D8 一致。
+        val plans = ArrayList<SystemVerticalPlan>(slices.size)
+        // 把位号（L-D9）：状态跨 system 保留，只在物理把位变化处产出（ADR-045）。
+        // 在测量阶段按行依次调用一次，结果同时用于正式生成，避免推进两次状态。
+        val positionLabelPlanner = PositionLabelPlanner()
         for (index in slices.indices) {
             if (index % CANCEL_CHECK_INTERVAL == 0) {
                 opts.cancellation.throwIfCancelled(CONTRACT_NAME)
@@ -260,32 +288,103 @@ class ScoreLayoutEngine(
                 firstColumn = slice.first_column,
                 columnCount = slice.column_count,
             )
-            val sliceRules = if (gapSpaces > rules.staff_to_tab_gap_spaces + 1e-9) {
+            val baseRules = if (gapSpaces > rules.staff_to_tab_gap_spaces + 1e-9) {
                 rules.copy(staff_to_tab_gap_spaces = gapSpaces)
             } else {
                 rules
             }
-            val contentPx = sliceRules.content_height_px
-            val pitchPx = sliceRules.system_pitch_px
+            val positionLabels = positionLabelPlanner.plan(
+                columns = columns,
+                firstColumn = slice.first_column,
+                columnCount = slice.column_count,
+            )
+            // 测量用一次性记账本：正式结果的 avoidance 汇总只来自 3b 的正式生成。
+            val measured = GlyphFactory(
+                baseRules,
+                AnnotationLevel.FULL,
+                score.ticks_per_quarter,
+                rhythmPlan,
+            ).build(
+                systemIndex = index,
+                slice = slice,
+                xs = xs,
+                justified = justified,
+                leftMargin = geometry.left_margin,
+                rightEdge = contentRight,
+                yTop = 0.0,
+                columns = columns,
+                ledger = AvoidanceLedger(),
+                positionLabels = positionLabels,
+            )
+            val extent = SystemVerticalExtents.measure(
+                rules = baseRules,
+                glyphs = measured,
+                columns = columns,
+                firstColumn = slice.first_column,
+                columnCount = slice.column_count,
+                xs = xs,
+                columnByLinearIndex = model.columnByLinearIndex,
+            )
+            val sliceRules = baseRules.copy(
+                staff_to_tab_gap_spaces = extent.staffToTabGapSpaces,
+                system_padding_top_spaces = extent.topPaddingSpaces,
+                system_padding_bottom_spaces = extent.bottomPaddingSpaces,
+            )
+            val topPaddingPx = sliceRules.system_padding_top_spaces * sliceRules.space_px
+            val bottomPaddingPx = sliceRules.system_padding_bottom_spaces * sliceRules.space_px
+            val pitchPx = sliceRules.content_height_px + topPaddingPx + bottomPaddingPx
             val pageIndex: Int
             val yTop: Double
             if (kind == LayoutModeKind.PERFORMANCE) {
                 pageIndex = index
-                yTop = geometry.top_margin +
-                    sliceRules.system_padding_top_spaces * sliceRules.space_px
+                yTop = geometry.top_margin + topPaddingPx
             } else {
                 if (pageUsedPx > 0.0 && pageUsedPx + pitchPx > pageAvailablePx + 1e-9) {
                     currentPage++
                     pageUsedPx = 0.0
                 }
                 pageIndex = currentPage
-                yTop = geometry.top_margin +
-                    sliceRules.system_padding_top_spaces * sliceRules.space_px +
-                    pageUsedPx
+                yTop = geometry.top_margin + topPaddingPx + pageUsedPx
                 pageUsedPx += pitchPx
             }
-            val yBottom = yTop + contentPx
+            plans.add(
+                SystemVerticalPlan(
+                    index = index,
+                    slice = slice,
+                    xs = xs,
+                    justified = justified,
+                    rules = sliceRules,
+                    pageIndex = pageIndex,
+                    yTop = yTop,
+                    positionLabels = positionLabels,
+                ),
+            )
+        }
+
+        // ── 3b) 用最终几何正式生成字形、事件映射与弧锚点。 ──
+        // 纵向避让的记账本（T-0301）：一次 build 一个，最后汇总进结果的 `avoidance`。
+        val avoidanceLedger = AvoidanceLedger()
+        for (plan in plans) {
+            val index = plan.index
+            val slice = plan.slice
+            val sliceRules = plan.rules
+            val xs = plan.xs
+            val yTop = plan.yTop
+            val yBottom = yTop + sliceRules.content_height_px
             val arcVertical = VerticalMapper(sliceRules, staff_top = yTop)
+
+            val glyphs = GlyphFactory(sliceRules, annotation, score.ticks_per_quarter, rhythmPlan).build(
+                systemIndex = index,
+                slice = slice,
+                xs = xs,
+                justified = plan.justified,
+                leftMargin = geometry.left_margin,
+                rightEdge = contentRight,
+                yTop = yTop,
+                columns = columns,
+                ledger = avoidanceLedger,
+                positionLabels = plan.positionLabels,
+            )
 
             // event_x 按**印出来的顺序**一项一个事件；同一列的事件共享列 x（F-04）。
             // 重复的段落只印一次，所以一项 event_x 可能对应多个线性序号。
@@ -328,28 +427,10 @@ class ScoreLayoutEngine(
                 LinearSpan(from = 0, to = 0)
             }
 
-            val positionLabels = positionLabelPlanner.plan(
-                columns = columns,
-                firstColumn = slice.first_column,
-                columnCount = slice.column_count,
-            )
-            val glyphs = GlyphFactory(sliceRules, annotation, score.ticks_per_quarter, rhythmPlan).build(
-                systemIndex = index,
-                slice = slice,
-                xs = xs,
-                justified = justified,
-                leftMargin = geometry.left_margin,
-                rightEdge = contentRight,
-                yTop = yTop,
-                columns = columns,
-                ledger = avoidanceLedger,
-                positionLabels = positionLabels,
-            )
-
             systemList.add(
                 SystemLayout(
                     system_index = index,
-                    page_index = pageIndex,
+                    page_index = plan.pageIndex,
                     measure_span = MeasureSpan(from = slice.measure_from, to = slice.measure_to),
                     linear_index_span = span,
                     y_top = yTop,
@@ -361,7 +442,7 @@ class ScoreLayoutEngine(
             // 行首半弧从谱线左端开始（跨行连音线在制谱惯例里从行首起）；行尾半弧到
             // 本行谱线实际结束处为止（末尾系统不满行时谱线按 trailing barline 收缩，
             // 和 GlyphFactory 使用同一规则）。
-            val systemRight = if (justified) {
+            val systemRight = if (plan.justified) {
                 contentRight
             } else if (xs.isNotEmpty()) {
                 xs[xs.size - 1] + sliceRules.trailing_barline_spaces * sliceRules.space_px
@@ -663,11 +744,23 @@ class ScoreLayoutEngine(
         return "layout-${hash.hex()}"
     }
 
+    /** 3a 量完一行后交给 3b 的定型结果（L-D6h）。 */
+    private data class SystemVerticalPlan(
+        val index: Int,
+        val slice: SystemSlice,
+        val xs: DoubleArray,
+        val justified: Boolean,
+        val rules: LayoutRules,
+        val pageIndex: Int,
+        val yTop: Double,
+        val positionLabels: List<PositionLabel>,
+    )
+
     internal companion object {
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.15.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.16.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

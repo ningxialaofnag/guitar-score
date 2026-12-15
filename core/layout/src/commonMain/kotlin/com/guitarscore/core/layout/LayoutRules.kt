@@ -44,9 +44,12 @@ package com.guitarscore.core.layout
  *   低音区（A3 需 2 条加线、G3 落在第 2 条加线之下的空格里），最远到末线下方
  *   2.5 space + 半个符头高 ≈ 3.0 space；2.0 space 时 A3 正好压在六线谱首线上、G3
  *   落进六线谱内部（`docs/handoff/renderer.md` §6.7b 的实测）。取 4.0 后低音区与
- *   六线谱首线之间仍有 ≈1 space 净空。
- * @property system_padding_top_spaces system 上方的额外留白（space），用于谱号/力度/临时记号。
- * @property system_padding_bottom_spaces system 下方的额外留白（space），用于右手标记/踏板。
+ *   六线谱首线之间仍有 ≈1 space 净空。L-D6h 起这只是下限：符干/符杠/加线实际越过
+ *   五线谱末线时，按行实测把 gap 撑大（见 `SystemVerticalExtents`）。
+ * @property system_padding_top_spaces system 上方的最小额外留白（space），用于谱号/力度/临时记号。
+ *   L-D6h 起 `ScoreLayoutEngine` 按本行实际字形实测，只增不减（见 `SystemVerticalExtents`）。
+ * @property system_padding_bottom_spaces system 下方的最小额外留白（space），用于右手标记/踏板；
+ *   同样按本行实际字形实测，只增不减。
  * @property page_margin_spaces 页面四边距（space）。竖屏整页 6 space。
  * @property spread_gutter_spaces 双页模式两页之间的订口中缝（space）。
  * @property minimum_note_spacing_spaces 相邻事件的最小水平间距（space）。2 space 是
