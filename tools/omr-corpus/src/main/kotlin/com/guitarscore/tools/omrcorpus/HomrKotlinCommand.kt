@@ -40,6 +40,7 @@ internal fun homrKotlin(args: List<String>): Int {
     val dumpStages = option(args, "dump-stages")?.let { Paths.get(it) }
     val dumpStaffInfo = option(args, "dump-staff-info")?.let { Paths.get(it) }
     val dumpTokens = option(args, "dump-tokens")?.let { Paths.get(it) }
+    val guitarOctave = args.contains("--guitar-8vb")
 
     val image: BufferedImage = Files.newInputStream(page).use { ImageIO.read(it) }
         ?: error("无法解码图片：$page")
@@ -77,6 +78,7 @@ internal fun homrKotlin(args: List<String>): Int {
         val started = System.nanoTime()
         val result: HomrRecognitionResult = HomrPipeline(
             HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers),
+            assumeGuitarOctaveClef = guitarOctave,
         ).recognizePage(
             HomrRgbImage(width, height, rgb), title = title,
             onPreparedStaff = if (dumpStaffs != null) { index, prepared ->

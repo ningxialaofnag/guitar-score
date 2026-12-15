@@ -66,6 +66,7 @@ internal fun usage(): Nothing {
                             [--id <page_id>] [--homr <homr 可执行文件>] [--timeout-sec <秒>]
           omr-corpus homr-kotlin --page <png> --out <musicxml> [--models <homr 包目录>]
                             [--tsv <tsv>] [--library <dir>] [--title <标题>] [--threads <n>]
+                            [--guitar-8vb]   # 把未标 8vb 的普通 G2 按吉他惯例降八度
 
         退出码：0 成功；2 用法/输入/内部错误。
         """.trimIndent(),

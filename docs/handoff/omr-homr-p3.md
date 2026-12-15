@@ -72,14 +72,18 @@
 - 真实老版吉他谱常把 8vb 省写成普通 G2：谱面音高是书写音高，实际发声低一个八度。
   real-sweep 的 1,544 个 `ok` 页里有 1,238 页是普通 G2、仅 244 页带 `G2(-1)`；此前链路只处理
   显式 8vb，真实页实音整体高一个八度（例如 p0033 首音书写 C5 被当成 MIDI 72）。
-- `HomrPipeline` 新增 `assumeGuitarOctaveClef`（默认 `true`，本产品是吉他谱）：在
-  `normalizeClefOctaves` 生成标准 MusicXML 时，把未带八度记号的 G2 写成语义等价的
+- `HomrPipeline` 新增 `assumeGuitarOctaveClef`（默认 `false`；本产品在 iOS/Android
+  识别入口显式开启，CLI 用 `--guitar-8vb` 开启）：在 `normalizeClefOctaves` 生成标准
+  MusicXML 时，把未带八度记号的 G2 写成语义等价的
   `<clef-octave-change>-1</clef-octave-change>`，`<pitch>` 保持书写音高；显式
-  `clef_G2_8vb` / `clef_G2_8va` 原样保留，不重复位移。设为 `false` 可关闭。
+  `clef_G2_8vb` / `clef_G2_8va` 原样保留，不重复位移。core 默认关闭是为了不改变
+  homr 对照与 20 页自建语料：其中 p20 `transcribed-demo.musicxml` 本来就没有 8vb 谱号，
+  全局开启会把这份非吉他写法样本整体误降八度。
 - 回归：`GuitarOctaveNormalizationTest.plainGuitarTrebleClefGetsImplicit8vb` 断言普通 G2 下
   书写 C5 解析为发声中音 C4（MIDI 60），并保留关闭开关的对照用例；真实扫描页 doc01 p0033
-  重新跑通（2,173×3,071、8 系统、217 音符），首音书写 C5 现在输出 `soundingMidi=60`。
-  与 homr 1.0.0 的 token LCS 与 bbox 对照测试继续通过。
+  用 `omr-corpus homr-kotlin --guitar-8vb` 重新跑通（2,173×3,071、8 系统、217 音符），
+  首音书写 C5 现在输出 `soundingMidi=60`。与 homr 1.0.0 的 token LCS 与 bbox 对照测试
+  继续通过。
 
 ## 2. 尚未完成（P3 剩余，不粉饰）
 

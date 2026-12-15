@@ -68,9 +68,13 @@ class HomrPipeline(
     /**
      * P3 guitar rule: old guitar editions often print a plain G2 clef and still expect
      * sounding pitch an octave below written pitch. Treat plain G2 as 8vb; explicit
-     * G2 8vb/8va tokens are left alone. On by default for this guitar app.
+     * G2 8vb/8va tokens are left alone.
+     *
+     * Off by default so generic homr parity and the 20-page reference corpus (which
+     * includes a non-guitar plain-G2 sample) are unaffected. The iOS/Android app entry
+     * points enable it; the CLI exposes `--guitar-8vb` for guitar scans.
      */
-    private val assumeGuitarOctaveClef: Boolean = true,
+    private val assumeGuitarOctaveClef: Boolean = false,
 ) {
     fun recognizePage(
         rgb: HomrRgbImage,
