@@ -2043,6 +2043,71 @@ route-diff 把 H-23 记为未对齐，任务卡问「7 品大跳是高代价还�
   `docs/handoff/route-large-jump.md`、`route-diff` 的 H-23/H-08 行、
   `route-metrics.md` 的边界说明。
 
+### ADR-041：H-32 反复两遍指法一致按「同一 `note_id` 的每次出现落位相同」执行
+
+#### 背景
+
+路线 v1.0 §5.4 H-32：「反复展开后的同一小节在两遍中的指法必须一致；用户不应看到
+同一段音乐有两套指法。」现实状态是：`PlaybackExpander` 会把反复展开、同一 `note_id`
+每遍出现一次（`linear_index` 不同），但 `BeamFingeringSolver` 逐个线性事件独立求，
+没有任何跨遍一致性约束；route-diff 记为「未见」。同时 `FingeringSolverImpl.prepare`
+用 `note_id → (step, noteIndex)` 的表定位延音/连音端点，反复时会被后一遍覆盖，
+延音端点会指错、连音会多配对出重复约束，真实反复谱甚至会在 `FingeringProblem`
+初始化时抛异常。
+
+**歧义**：H-32 写的是「同一小节两遍一致」，引擎里可判定的是「同一 `note_id` 各次
+出现一致」。二者在本项目的数据模型里等价——反复展开出来的每个音都保留原 `note_id`，
+每个小节两遍的音集合相同。需要裁决的是：哪些字段算「指法」、首次出现是否也被钉死、
+以及这条约束是硬约束还是软代价。
+
+#### 候选方案
+
+- **A. 求解后再按 `note_id` 复制后一遍的指法**：不改搜索，输出前统一。会把后一遍
+  的连音/换把时间可解性绕开（前一遍的指法在后一遍可能不可弹），也改变不了搜索里
+  已经剪掉的路径；否决。
+- **B. 把重复小节折叠成一次求解再复制**：需要重建问题/线性事件映射，且「同一小节」
+  与展开后 `linear_index` 的对应关系在二房/反复嵌套下容易出错；本批不做，保留为
+  编辑层改造时的可选实现。
+- **C. 软代价**：与 H-32 的「必须」字面冲突；「两遍不同」会直接让用户看到两套指法，
+  不是可接受的高代价；否决。
+- **D. 硬约束，只对后续出现设限**：束搜索扩展目标手型时，沿路径祖先取首次出现的
+  （弦、品、手指），后续出现必须相同，否则剪枝；首次出现自由选（选中）。
+- **E. 在问题预处理阶段把所有后续出现强制成 `forcedPlacements`**：需要先知道首次
+  出现的选择，而它正是要求解的东西；等于退回方案 A/B；否决。
+
+#### 决定
+
+选 **D**：
+
+- 引擎口径：同一 `note_id` 首次出现后的每次出现，其 `(弦号, 品位, 左手手指)` 必须
+  等于首次出现；不一致的候选手型在代价计算/转移缓存之前剪掉。右手是左手的后置
+  pass、按 `note_id` 取指法，左手一致后两遍右手自然一致（测试同时断言右手）。
+- 实现：`BeamFingeringSolver.buildRepeatNeeds()` 记录每个 `note_id` 的首次出现；
+  扩展某事件时 `repeatRequirementsFor(stepIndex, node)` 沿 `Node.parent` 链找到
+  首次出现的节点并读其落位；`satisfiesRepeat` 在 `augment` 之后比较。查找不到
+  首次出现（`solveRange` 窗口跨过反复）时跳过该要求。
+- 契约入口修复：`FingeringSolverImpl.prepare` 用 `linear_index → (step, noteIndex)`
+  的两个数组定位延音/连音端点，不再用 `note_id` 建表；连音配对改为「起点（事件
+  `slur_kinds` 含该 id）→ 下一个出现」，无法识别起点（旧时间轴）才退回旧的相邻配对。
+- `ALGO_VERSION` 不升（沿用 H-11/H-15/H-16/H-23 的约束类改动口径）；契约、软代价、
+  候选规则均未变。没有反复的输入逐位不变。
+- 不新增契约字段，不引入按 `pass_number` 的配对（留作 §限制）。
+
+#### 后果
+
+- 新增 `RepeatConsistencyTest` 4 例（冲突连音判无解 + 不同 id 对照、反复逐音一致、
+  反复连音按起点配对、反复延音按 `linear_index` 配对）；`:core:fingering:jvmTest`
+  290→294、全仓 `jvmTest` 1211→1215 全绿。把两处生产改动暂存只跑新测试时 3/4 失败。
+- route-metrics 五首 72.4/99.7/96.7/0.49、十段 68.0/91.8/95.1/0.46、H 0/0 逐项不变
+  （黄金集与十段语料没有反复）。
+- 限制：`resolveLocal` 与 `FingeringEditSession` 仍按 `note_id` 建表并明确拒绝重复
+  `note_id`，反复谱可以整段求解/展示，但进入指法编辑会失去会话；窗口跨过反复时
+  H-32 只在窗口内执行；跨反复边界的连音仍按「起点 → 下一个出现」近似，未按
+  `pass_number` 分组；`route-metrics` 的硬约束列仍只统计 H1–H5 / H10–H11。
+- 影响：`core/fingering`（`BeamFingeringSolver`、`FingeringSolverImpl` 与测试）、
+  `docs/handoff/route-repeat-consistency.md`、`route-diff` 的 H-32 行、
+  `route-metrics.md` 的边界说明与 §7.12。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

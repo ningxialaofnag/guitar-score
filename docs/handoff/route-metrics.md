@@ -105,8 +105,8 @@ score-lint route-metrics
 
 - 未改 `contracts/`、`rules/`、求解器权重；第一批未构建十段回归谱（第二批已建，见 §6）；
 - 硬约束 H-06..H-09、H-12..H-32 的自动统计还未进入本命令（H-08 滑音种类消费、H-15、
-  H-16、H-23 已于 2026-12-16 落引擎侧，其中 H-23 另有黄金集独立复检；H-32 仍未做。
-  见 [route-diff.md](route-diff.md)）；
+  H-16、H-23、H-32 已于 2026-12-16 落引擎侧，其中 H-23 另有黄金集独立复检；H-32
+  的自动证据是 `RepeatConsistencyTest`，见 [route-diff.md](route-diff.md)）；
 - 下一步：①给十段回归集补人工旋律声部标注并复核；
   ②把 H-06..H-32 的现有校验纳入 route-metrics 的硬约束计数；
   ③按度量结果处理连音语义、前三覆盖与换把频率，再重跑全量对照。
@@ -492,7 +492,7 @@ ADR-035）：`PositionSpanBand` 提供 0–4 品极限 4、5–8 品极限 5、9
 按 position 查表）。`--melody-*` 等 A/B 开关、`--strict` 门槛与本命令输出格式均未变。
 
 **未交付**：路线表的舒适跨度尚未用来改软代价（`TensionModel` 四段保持原样）；
-§6.4 的空弦按乐句/时值重加权仍是后续项；H-15 揉弦不得空弦已于 2026-12-16 落引擎侧，MusicXML 的 `<wavy-line>` 入口也已接（[route-vibrato.md](route-vibrato.md)），但本命令的硬约束列仍未纳入 H-15。H-23 大跳硬违反也已落引擎侧与黄金集独立复检（[route-large-jump.md](route-large-jump.md)），同样未进入本命令的硬约束列。
+§6.4 的空弦按乐句/时值重加权仍是后续项；H-15 揉弦不得空弦已于 2026-12-16 落引擎侧，MusicXML 的 `<wavy-line>` 入口也已接（[route-vibrato.md](route-vibrato.md)），但本命令的硬约束列仍未纳入 H-15。H-23 大跳硬违反也已落引擎侧与黄金集独立复检（[route-large-jump.md](route-large-jump.md)），同样未进入本命令的硬约束列。H-32 反复两遍一致也已落引擎侧（[route-repeat-consistency.md](route-repeat-consistency.md)），同样未进入本命令的硬约束列。
 
 ## 7.10 F-05：候选按总代价排序、补位与界面提示（2026-12-16，指标不变）
 
@@ -542,3 +542,23 @@ F-09 的初始束宽 64 保持；`BeamFingeringSolver` 新增 `useAdaptiveBeamWi
 **未交付/限制**：初始 8 未采用；「全部路径代价高于阈值」触发未实现，改用束宽耗尽；
 默认关闭，App/UI 未使用；真实语料上的质量收益未验证。F-04 仍记部分对齐，待作者对
 F-09 与路线 v1.1 裁决。
+
+## 7.12 H-32：反复两遍同一指法（2026-12-16，指标不变）
+
+`BeamFingeringSolver` 新增跨遍一致性硬约束（详见
+[route-repeat-consistency.md](route-repeat-consistency.md)、ADR-041）：同一 `note_id`
+在展开后的时间轴里出现多次时，后续出现的（弦、品、左手手指）必须与首次出现一致，
+否则剪枝；`FingeringSolverImpl.prepare` 的延音/连音端点定位从 `note_id` 改为
+`linear_index`，连音按「起点 → 下一个出现」配对，反复谱不再因 `note_id` 覆盖而
+抛异常或多配连音。`ALGO_VERSION` 不升（约束类改动口径）。
+
+同一脚本重跑：五首 top-1 72.4%、弦品 99.7%、前三 96.7%、换把 0.49、
+硬约束 0/0；十段 68.0% / 91.8% / 95.1% / 0.46，逐项与 §7.11 相同。原因是
+黄金集五首与十段回归里都没有反复记号，约束不触发。
+
+测试：`:core:fingering:jvmTest` 290→294（`RepeatConsistencyTest` 4 例，其中 3 例在
+旧实现上失败）；全仓 `jvmTest` 1211→1215。
+
+**未交付/限制**：编辑/局部重算仍按 `note_id` 建表（反复谱进入编辑会失去会话）；
+窗口跨过反复时 H-32 只在窗口内执行；跨反复边界的连音仍为近似配对；
+route-metrics 的硬约束列仍未纳入 H-32。反复谱的真实演奏体验（尤其编辑）待后续批次。

@@ -111,7 +111,9 @@ tarrega-lagrima-e: 出现 unsolvable [UnsolvableNote(linearIndex=4,
 - `route-metrics` 的硬约束列仍只统计 H1–H5 / H10–H11；`HardConstraintVerifier` 未加入
   H-23。H-23 的自动证据是引擎测试、黄金集独立复检与无解回归。工具侧计数留后续批次。
 - H-08（滑音种类消费）在本批顺手更新了 route-diff 的陈旧状态；H-32（反复两遍
-  同一 `note_id` 指法一致）与 §6.4 空弦按乐句/时值加权仍是后续项。
+  同一 `note_id` 指法一致）已于 2026-12-16 落引擎侧（见
+  [route-repeat-consistency.md](route-repeat-consistency.md)）；§6.4 空弦按乐句/
+  时值加权仍是后续项。
 
 ## 7. 证据位置
 
