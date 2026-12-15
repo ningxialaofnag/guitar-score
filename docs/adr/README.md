@@ -2543,6 +2543,66 @@ space，圈号再占 1.3 space，加上 0.3 倍字号间距（0.39），4.0 spac
   测试）、`core-test/visual`（十张基线与 README/注释）、`docs/handoff/route-tab-zones.md`
   （新）、`route-diff.md` 的 L-D8/L-D10/下一步、`agents/status.yaml` 的 T-0301。
 
+### ADR-047：横向最小宽度模型（MinWidthModel）与间距下限（T-0301）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D2）、T-0306（视觉回归，复核）
+- 证据：`MinWidthModel.kt`（新）、`LayoutModel.kt`（`SpacingModel`）、`LayoutRules.kt`、
+  `GlyphFactory.kt`、`ScoreLayoutEngine.kt`；`MinWidthTest` 11 例、
+  `LayoutContractEdgeTest` 版本断言更新；`:core:layout:jvmTest` 102→113、全仓 `jvmTest`
+  全绿；视觉回归 10/10 0 px；iOS arm64/Android debug 编译通过；G0 A3 通过
+  （`89d5571` 实现 / `16a7aeb` 测试）；详见 [`docs/handoff/route-min-width.md`](../handoff/route-min-width.md)。
+
+#### 背景
+
+《双谱表排版技术路线》§4.2–4.3 要求 `minWidth = max(width5, widthT, MIN_EVENT_WIDTH)`，
+相邻中心距不小于 `(minWidth[i-1] + minWidth[i]) / 2`；§4.2 特别指出高把位 10–19 的
+两位数品位必须按两位算宽。差异表 L-D2 记录旧实现只用固定 2.0 space 最小间距，
+品位数字/圈号/pima/加线都没有进入间距模型，也没有两位数专项测试。
+
+#### 决定
+
+1. 新增 `MinWidthModel` 计算每列最小宽度：
+   - `width5 = 符头宽`（休止符同）`+ 临时记号宽（Event.accidental_display 存在时）
+     + 与加线宽取大`；
+   - `widthT = max(品位数字位数 × 0.62, 圈号字高 1.3, pima 字高 × 0.8)`；
+   - `minWidth = max(width5, widthT, minimum_event_width_spaces = 1.5)`。
+   和弦/多声部列对每侧取最宽事件，不相加；不读取 `AnnotationLevel`（按 FULL 最坏情况）。
+2. `SpacingModel.gaps` 改为
+   `gap(i) = max(时间弹性间距, (minWidth[i] + minWidth[i+1]) / 2) × space_px`；
+   最后一项仍是 `minimum_note_spacing_spaces × space_px`；
+   `maximum_note_spacing_spaces` 只封顶弹性项，不封顶宽度下限。两端对齐只放大 gap。
+3. **widthT 取 max 而非路线字面的求和**：L-D8 三区使品位数字/圈号/pima 共用一个
+   `event_x`、横向完全重叠，求和会与三区设计冲突并把默认谱面大范围重排。`width5`
+   的临时记号/附点是横向相邻的，仍相加。
+4. **宽度不随标注层级变化**：保持 ADR-044/L-D5 的「切换层级不改变 x/断行/分页」；
+   路线「按显示层级决定品位数字宽是否为 0」在几何上按 FULL 口径实现，层级只过滤字形。
+5. 新增 `LayoutRules` 字段 `minimum_event_width_spaces = 1.5`、
+   `accidental_width_spaces = 1.0`、`pima_width_font_heights = 0.8` 并做构造期校验；
+   `GlyphFactory` 的 pima 宽改用同一字段。`DEFAULT_RULES_VERSION` 1.4.0→1.5.0
+   （演奏预设同步 1.5.0-space2.88mm），`ENGINE_VERSION` 0.7.0→0.8.0；`layout_id` 追加
+   最小间距/弹性/上限与上述宽度字段，以及符头/文字尺寸。`contracts/` 未改。
+6. 默认几何：常规列最大半宽和 1.30 space < 默认 2.0 space，无临时记号谱面逐像素不变
+   （视觉 10/10 0 px、基线未重出）；相邻两列都带临时记号时宽度和 2.18 space 超过默认
+   2.0，自动加宽。
+
+#### 后果
+
+- 正面：L-D2 的 `width5/widthT/minWidth` 与半宽和间距在引擎侧落地；两位数品位有专项
+  断言；加线、临时记号（预留）、圈号、pima 的字形宽度统一进模型；规则版本与缓存键
+  覆盖新字段。默认视觉与行为不变，现有谱面无需重出基线。
+- 代价：带相邻临时记号的谱面（多数由 MusicXML 导入的临时记号）会比旧版多出最多
+  0.18 space 的列距；首次引入 `minimum_event_width_spaces = 1.5` 后，未来把
+  `minimum_note_spacing_spaces` 调到 1.5 以下会看到宽度下限接管（这是有意的）。
+- 未做（留 L-D6 或另批）：附点（契约 `Event` 无字段）、符干/符尾/符杠/装饰音宽度、
+  临时记号只占左侧的不对称包络（`rightExtent[i] + leftExtent[i+1]`）、
+  「高把位密集 16 分」整页/视觉场景、真实乐谱逐页复核、`NONE` 纯五线谱重排（L-D4）。
+- 影响：`core/layout`（新增 `MinWidthModel.kt`/`MinWidthTest.kt`；改 `LayoutModel.kt`/
+  `LayoutRules.kt`/`GlyphFactory.kt`/`ScoreLayoutEngine.kt`/`LayoutContractEdgeTest.kt`）、
+  `docs/handoff/route-min-width.md`（新）、`route-diff.md` 的 L-D2/L-D10/下一步、
+  `agents/status.yaml` 的 T-0301/T-0306。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
