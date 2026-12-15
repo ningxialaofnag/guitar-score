@@ -6,7 +6,7 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
- * 零延迟降噪：直流阻断 + 55 Hz 高通 + 自适应扩展器（soft noise gate）。
+ * 零延迟降噪：直流阻断 + 55 Hz 高通 + 50 Hz 工频陷波 + 自适应扩展器（soft noise gate）。
  *
  * 选择「扩展器」而不是谱减法的三个理由：
  * 1. **延迟**：起音检测（T-0502）的 60 ms 预算里不能再塞 STFT 的重叠相加延迟与预振铃；
@@ -23,9 +23,11 @@ class NoiseSuppressor(
     private val sampleRateHz: Int,
     highPassHz: Double = 55.0,
     private val enabled: Boolean = true,
+    notchHz: Double = 50.0,
 ) {
     private val dc = DcBlocker(sampleRateHz)
     private val highPass = BiquadHighPass(sampleRateHz, highPassHz)
+    private val notch = if (notchHz > 0.0) BiquadNotch(sampleRateHz, notchHz) else null
 
     /** 只把「像底噪」的块放进历史；绝对值 0.04 约 -28 dBFS，再高就当成信号。 */
     private val history = FloatArray(128)
@@ -55,7 +57,8 @@ class NoiseSuppressor(
 
         var sumSquares = 0.0
         for (i in samples.indices) {
-            val filtered = dc.process(highPass.process(samples[i].toDouble()))
+            val highPassed = highPass.process(samples[i].toDouble())
+            val filtered = notch?.process(highPassed) ?: highPassed
             scratch[i] = filtered.toFloat()
             sumSquares += filtered * filtered
         }
@@ -84,6 +87,7 @@ class NoiseSuppressor(
     fun reset() {
         dc.reset()
         highPass.reset()
+        notch?.reset()
         historyCount = 0
         historyIndex = 0
         noiseFloorRms = INITIAL_FLOOR
