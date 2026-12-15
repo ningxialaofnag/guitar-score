@@ -112,14 +112,16 @@ L-D6b 的符杠高度是组内最高音（上符干）或最低音（下符干�
    只做倾斜。
 2. **量化**：斜率只做千分比 token 量化，符杠端点没有吸附到半 space/整 space 的
    制谱网格；真实出版谱的斜度标定未做。
-3. **系统留白**：斜符杠可能比旧水平符杠更靠近系统上/下边界；`system_padding_*`
-   仍未按符干/符杠重算，极端高音/低音会进入相邻 system 留白（与 L-D6b/L-D9 的既有
-   极限同类）。`12-rhythm` 的约 2.4 space 上冲是当前默认上限。
+3. **系统留白（L-D6h 已补上）**：斜符杠可能比旧水平符杠更靠近系统上/下边界；
+   L-D6h 起 `system_padding_*` 与 staff↔tab gap 按本行实际字形实测、只增不减，极端
+   高音/低音的斜符杠不再进入相邻 system 留白（[route-vertical-extents.md](route-vertical-extents.md)、
+   ADR-055）；`12-rhythm` 的约 2.4 space 上冲仍在默认 3.0 space 上留白内，视觉不变。
 4. **符头碰撞**：斜符杠不避让相邻符头/加线；后续应在 `VerticalAvoidance` 或专门
    的 beam collision pass 里统一处理。
 5. **装饰音符干**：L-D6g 已补独立列、小符头、缩小的符干与斜杠；装饰音类型/符尾仍未进契约，0 tick 不猜时值。
 6. **128 分及更短休止**、休止符 `display-step/display-octave` 仍按 L-D6e 限制。
 7. **真实导入谱**：MusicXML 的 `beam_group_id` 完整度取决于上游；本批没有在真实
    曲目页上逐页目视复核斜符杠。
-8. **下一步**：符杠缺口与短桩；系统上/下留白按符干/符杠重算；L-D10 高把位密集
-   16 分整页场景；装饰音类型需契约 PATCH/RFC。
+8. **下一步**：符杠缺口与短桩；L-D10 高把位密集 16 分整页场景；装饰音类型需
+   契约 PATCH/RFC。系统上/下留白按符干/符杠重算已由 L-D6h 补上
+   （[route-vertical-extents.md](route-vertical-extents.md)）。

@@ -144,8 +144,9 @@ ADR-031 已确定：契约 `position=0`（开放把位）与 `position=1` **是�
 - **高音 + 宽标签可能超出本行顶部留白**：系统间距没有为「谱表上方的高音符头/加线 +
   再叠一个字高的把位号」预留空间。记谱 E6 已在谱表上方 3 space，其换把号会进入上一行
   TAB 下方留白（`system_padding_bottom_spaces` 区域），可能与上一行最低的 pima/第 6 弦线
-  在极端情况下相交。本批不改 `system_padding_top/bottom`（会改分页与视觉基线，属于
-  另一张排版卡）；这一点在 `GlyphFactory` 的 KDoc 与 ADR-045 里明说。
+  在极端情况下相交。**L-D6h 已按实际字形逐行实测并撑开上留白**（只增不减、按实际
+  pitch 分页，见 [route-vertical-extents.md](route-vertical-extents.md)、ADR-055），
+  本条限制关闭；把位号的横向宽度仍是字符估算。
 - **横向宽度是字符估算**（`text_char_width_spaces × 字符数`），与品位数字同口径；
   没有按字体实测 advance。两个把位号只在真实触碰时纵向错开，允许高度继续上移。
 - **把位号不参与 `event_x` 计算**：它不改变列宽/最小间距/断行，只作为独立字形；

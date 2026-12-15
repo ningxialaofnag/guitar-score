@@ -9,7 +9,7 @@
 > 后续（2026-12-16）：本文「未做」中的延音线/连音线弧已由 L-D6c 补上，见
 > [`route-arcs.md`](route-arcs.md)；斜符杠已由 L-D6f 补上，见
 > [`route-beam-slope.md`](route-beam-slope.md)；装饰音独立列与小符头/符干/斜杠已由
-> L-D6g 补上，见 [`route-grace.md`](route-grace.md)。符杠缺口、装饰音类型、系统留白等
+> L-D6g 补上，见 [`route-grace.md`](route-grace.md)。系统留白/gap 由 L-D6h 按行实测补上，见 [`route-vertical-extents.md`](route-vertical-extents.md)。符杠缺口、装饰音类型等
 > 其余限制仍以本文为准。
 
 ---
@@ -30,7 +30,8 @@ L-D6 的节奏字形落地：`GlyphFactory` 从契约 `Event.duration_tick` 推�
 `12-rhythm` 覆盖全/二分、符干上下、逐音符尾、八分/十六分符杠；重跑 **12/12 全 0 px**。
 iOS arm64 与 Android `assembleDebug` 编译通过。（上段是 L-D6b 当时状态；此后
 L-D6c 弧、L-D6d 附点、L-D6e 休止符时值、L-D6f 斜符杠、L-D6g 装饰音小符头/符干/
-斜杠均已落地；仍缺符杠缺口、装饰音类型与系统留白重算。**L-D6 仍是部分对齐**。）
+斜杠均已落地；L-D6h 补上逐行纵向实测（上/下留白与 gap）。仍缺符杠缺口、装饰音类型与
+弧参与纵向测量。**L-D6 仍是部分对齐**。）
 
 ## 1. 路线规格与差异
 
@@ -158,9 +159,9 @@ kind 走未知跳过。契约 `Event` 已带 `stem_direction`（枚举 UP/DOWN�
 
 1. **符号形状**：符杠已可倾斜（L-D6f，见 `route-beam-slope.md`）；仍无符杠缺口、
    折线，未按斜率避让相邻符头；
-2. **系统留白**：符干/符杠可能超出谱表上方（显式上符干或跨中线和弦的高音），系统上
-   留白仍是 3 space，未按符干重算；极端情况会进入上一行 TAB 下方的留白区（与把位号
-   L-D9 的既有极限同类）；
+2. **系统留白（L-D6h 已补上）**：符干/符杠可能超出谱表上方（显式上符干或跨中线和弦
+   的高音）；L-D6h 起逐行按实际字形实测上/下留白与 staff↔tab gap（只增不减、按实际
+   pitch 分页，见 [route-vertical-extents.md](route-vertical-extents.md)）；剩余是弧不参与测量；
 3. **多声部**：同一列（同 onset）按一根符干/一个符尾处理；同列属于多个符杠组时只取
    第一个出现的组；本批不做按声部分离符干；
 4. **装饰音**：L-D6g 已画小符头/缩小的符干/斜杠并独立成列；契约不保存装饰音类型，0 tick 仍不猜符尾/符杠/附点；
@@ -180,5 +181,5 @@ kind 走未知跳过。契约 `Event` 已带 `stem_direction`（枚举 UP/DOWN�
 1. L-D6c 连音线/延音线弧已完成（`route-arcs.md`）；
 2. L-D6d 附点已完成（契约 1.1.0 `Event.dots`；`route-dots.md`、ADR-051）；
 3. 休止符时值字形已完成（L-D6e）；装饰音符干/小符头/斜杠已完成（L-D6g），装饰音类型仍待契约；
-4. 符杠缺口、系统上留白按符干重算（斜符杠已由 L-D6f 补上）；
+4. 符杠缺口（系统上留白按符干重算已由 L-D6h 补上）；
 5. L-D10 高把位密集 16 分整页视觉场景、带临时记号和弦场景。

@@ -225,6 +225,13 @@
 7. 真实曲库复核：bundled 五首的 App 层测试未因本批改坐标断言而失败（`jvmTest` 全绿），
    但尚未逐页目视复核所有真实曲目；建议在下一批用 release 模拟器过一遍 Sor/Lagrima。
 
+**补记（2026-12-16，L-D6h）**：本文件的 `VerticalSpacing` 公式仍是 staff↔tab gap 的
+**下限**。`ScoreLayoutEngine` 现在逐行按实际字形实测，再把符合本文件——「低音 + 圈号按列
+配对、只增不减」——的 gap 与符干/符杠/加线的下探合并取 max；上/下留白同样实测，分页按
+实际行高装填。普通行几何不变（视觉 16/16 0 px）。把位号也纳入上留白实测，因此本文件
+限制 5 的「把位号进入上一行留白」关闭。详见 [route-vertical-extents.md](route-vertical-extents.md)、
+ADR-055。
+
 ## 6. 提交与 G0
 
 - `bc0e49c feat(layout): L-D8 三区纵向分区与自适应谱表间距（T-0301）`（A3）

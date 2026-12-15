@@ -175,7 +175,7 @@ pima 宽度从写死的 `textHeight * 0.8` 改为 `textHeight * rules.pima_width
    符杠与空心符头（逐音符尾宽进 `width5`/右包络；成杠不预留符尾宽；符干在符头半宽内
    不单列；见 `route-rhythm.md`）；L-D6d 已补上附点（契约 1.1.0 `Event.dots`，
    `dotAdvance` 进 `width5`/右包络；见 `route-dots.md`）。仍要补的宽度项：
-   - 装饰音、斜符杠/符杠缺口、系统上留白按符干重算；
+   - 装饰音、斜符杠/符杠缺口（系统上留白按符干重算已由 L-D6h 补上）；
    - 把位号与上方标记的统一避让（ADR-045 的极端高音限制）仍在。
 2. **不对称包络**：已由 L-D6a 落地（实际左右包络进间距下限；窄间距 L-02 碰撞断言在
    `AccidentalGlyphTest`）。通用「任意两个字形包围盒不相交」的整 system 断言仍未加。

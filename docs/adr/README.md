@@ -3071,6 +3071,67 @@ L-D6b 把 `duration_tick=0` 的装饰音排除在时值推导之外，结果 `is
   `docs/handoff/route-grace.md`（新）、`route-diff.md`、`route-rhythm.md`、
   `agents/status.yaml` 的 T-0301/T-0306。
 
+### ADR-055：逐行纵向实测——上/下留白与 staff↔tab gap 按实际字形重算（L-D6h，T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6h/纵向实测）、T-0306（视觉回归）
+- 证据：新增 `core/layout/SystemVerticalExtents.kt`；
+  `ScoreLayoutEngine.build` 的 3a 测量 / 3b 生成两阶段与 `SystemVerticalPlan`；
+  `VerticalExtentsTest` 新增 6 例；`:core:layout:jvmTest` 184→**190**、
+  全仓 `jvmTest` 1368→**1374** 例全绿；视觉 **16/16 0 px**（未重出基线）；
+  iOS arm64 / Android `assembleDebug` 通过；详见
+  [`docs/handoff/route-vertical-extents.md`](../handoff/route-vertical-extents.md)。
+
+#### 背景
+
+L-D8 只为「低音区符头 + 左手圈号」按列算过 staff↔tab gap；上/下留白固定 3.0 / 2.0
+space。L-D6b 符干/符杠、L-D6f 斜符杠、L-D6g 装饰音、L-D9 把位号与加线都会打破固定
+留白：E4→C6 的显式上符杠顶端离五线谱首线 3.93 space（> 3.0），E4 下符干到末线下
+3.5 space、A3+E4 下符杠到 5.5 space（固定 4.0 gap 还要放 1.3+0.39/0.65 space 的
+ABOVE_TAB 圈号）。这些越界此前没有测量，可能进入相邻 system 的留白或压住圈号。
+
+#### 决定
+
+1. **两阶段生成。** `ScoreLayoutEngine.build` 先对每行以 `yTop=0`、完整标注层 FULL
+   生成一次字形（一次性 `AvoidanceLedger`），`SystemVerticalExtents.measure` 量出
+   需求；再以最终 `yTop`、真实标注层级正式生成字形/`event_x`/弧锚点与分页。
+2. **量上下与五线谱侧越界。** 最小/最大 y；五线谱侧 kinds（`staff_line`/`clef`/
+   `ledger_line`/`notehead`/`rest`/`stem`/`flag`/`beam`/`dot`/`accidental`/
+   `grace_slash`/`position`）越过五线谱末线的最低点。六线谱侧与贯通 `barline` 不算；
+   `tie`/`slur` 生成后追加，本批不量。
+3. **逐列配对。** 非符杠字形按 `event_linear_index` 归列；符杠按几何覆盖范围归到
+   跨过的每一列（容差 = 符头半宽 + 符干粗 + 0.05 space）。每列 gap = 本列最低点 +
+   本列 `leftMarkerCount×字号` + 本列 `leftMarkerReservePx`；与 L-D8 同口径。禁止
+   把全行最大保留配给全行最低音（`01-open-string` 会从 4.665 抬到 4.925 space）。
+4. **只增不减。** gap 以 L-D8 值为下限，上/下留白以 `system_padding_*` 为下限；
+   分页按 `content + topPadding + bottomPadding`；`y_top` 仍是五线谱首线、`y_bottom`
+   仍是六线谱末线。下留白也量，但 `bandBottom` 当前限制 TAB 标记在其内，实测不触发。
+5. **测量固定 FULL。** 行高/分页/`event_x` 不随标注层级变化（L-D5 稳定性）；
+   TAB 标记按完整指法数据计数。代价是 NONE 也按 FULL 的留白/高度排布。
+6. **版本。** `ENGINE_VERSION` 0.15.0→**0.16.0**；`LayoutRules` 默认值未改
+   （1.12.0）、无新规则字段、`RenderRules` 未改、契约/schema/MusicXML 未改；
+   `layout_id` 已含 `y_top/y_bottom`。
+7. **视觉门禁。** 普通行几何逐位不变，16/16 基线 0 px 未重出；新增 6 例单元测试
+   覆盖上符杠撑高、下符干撑 gap、逐列配对回归、符杠跨列归因、四档标注稳定、
+   窄视口分页。
+
+#### 后果
+
+- 正面：极端高音的向上斜符杠不再越过页面上边距/上一行留白；低音与混合和弦的下
+  符干/下符杠不再压住 ABOVE_TAB 圈号或六线谱首线；分页按实际行高装填，稳定可复现；
+  切换标注层级不改变行高/分页/`event_x`；默认 16 张视觉基线逐像素不变。
+- 代价/已知边界：两遍字形生成（200 小节 1.50 mm 约 3.4→5.4 ms，预算 200 ms）；
+  弧仍不参与纵向测量；符杠跨列按整体最低点计入各列（保守上界）；下留白当前不触发；
+  `NONE` 仍按 FULL 的留白；真实出版谱未逐页复核。
+- 未做（后续）：L-D10 高把位密集 16 分整页/视觉场景、三声部交织、四音和弦+临时
+  记号；符杠缺口；弧参与纵向测量；装饰音类型进契约；力度、调号/拍号。
+- 影响：`core/layout`（新增 `SystemVerticalExtents.kt`、`ScoreLayoutEngine.kt`、
+  `LayoutRules.kt`、`VerticalExtentsTest.kt`、`LayoutContractEdgeTest.kt`）、
+  `docs/handoff/route-vertical-extents.md`（新）、`route-diff.md`、各前置
+  `route-*.md` 的下一步/限制补记、`docs/adr/README.md`、`agents/status.yaml`
+  的 T-0301/T-0306；渲染层与基线无改动。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

@@ -124,5 +124,7 @@ MNX 文档把二者的 conventional staff position 分别写作 2 和 0），不
 5. **宽度模型**：`MinWidthModel` 对休止符仍按符头宽 1.18 space 占位；Bravura 的
    六十四分休止墨迹宽约 1.69 space，默认 2.0 space 间距足够，但规则把最小间距调得
    很小时相邻休止符可能相碰。本批未为每类休止符单独扩宽。
-6. **系统留白**：系统上下留白/分页仍未按高休止符（六十四分向下 3 space）重算。
+6. **系统留白（L-D6h 已补上）**：高休止符（六十四分向下 3 space）等实际字形现在按行
+   参与上/下留白与 gap 的实测（只增不减、按实际 pitch 分页，见
+   [route-vertical-extents.md](route-vertical-extents.md)）；本批只改休止符字形。
 7. **下一步**：斜符杠/符杠缺口、装饰音符干；L-D10 的高把位密集 16 分整页场景仍待补。
