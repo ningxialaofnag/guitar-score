@@ -1243,7 +1243,8 @@ class SoftCostModel(
          *
          * 1.1.0：换把加基础换把位成本；声部项不再计换把；空弦按弦折扣只给旋律长音。
          * 1.3.0：空弦新增路线 §6.4 的乐句语境规则（同弦高把位邻音加分 / 相邻弦减分 /
-         * 连续空弦减分），并经 [OpenStringRouteContext] 同时接上重建声部与长音语境。
+         * 连续空弦减分），通过 [OpenStringRouteContext] 传入旋律下标与乐句归属；
+         * 角色/长音语境仍随 `useVoiceContext` 开关，不因本项默认打开。
          */
         const val ALGO_VERSION: String = "fingering-soft-cost/1.3.0"
 
