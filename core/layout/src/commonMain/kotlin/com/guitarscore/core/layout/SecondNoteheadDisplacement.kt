@@ -21,6 +21,10 @@ package com.guitarscore.core.layout
  * 只影响实际发射的字形 x（`event_x` 不变、F-04 不受影响）、宽度模型的右包络与弧端点；
  * 不含二度同列的谱面（所有既有视觉基线除 19 外）完全不触发。装饰音列（L-D6g）
  * 不参与本批，仍按原样共 x。
+ *
+ * L-D12：已被同向声部整体右移的符头不参与二度奇偶错位（由
+ * [MultiVoiceDisplacement] 负责把同向声部分开），否则「同向两声部正好是二度」会
+ * 被连移两次；方向相反、没有声部错位的二度仍按本类处理。
  */
 internal class SecondNoteheadShifts(
     /** note_id → 符头额外右移量（space）。 */
@@ -51,12 +55,19 @@ internal object SecondNoteheadDisplacement {
         column: LayoutColumn,
         rules: LayoutRules,
         stepsOf: (LayoutEvent) -> Int?,
+        /**
+         * L-D12：同向声部已经整体右移的距离。已被声部错位移开的符头不再参与二度
+         * 奇偶错位，否则「同向两声部正好是二度」会被连移两次（两倍符头宽）。
+         * 方向相反、没有声部错位的二度仍按 L-D10b 处理。
+         */
+        voiceShiftOf: (LayoutEvent) -> Double = { 0.0 },
     ): SecondNoteheadShifts {
         if (column.is_grace) return SecondNoteheadShifts.NONE
 
         val byStep = LinkedHashMap<Int, MutableList<String>>()
         for (event in column.events) {
             if (event.is_rest) continue
+            if (voiceShiftOf(event) > 0.0) continue
             val steps = stepsOf(event) ?: continue
             byStep.getOrPut(steps) { ArrayList(1) }.add(event.source.note_id)
         }

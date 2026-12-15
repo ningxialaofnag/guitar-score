@@ -234,6 +234,11 @@ internal data class StemGroupInfo(
     val direction: StemDirection?,
     /** 本组在本列所属的有效符杠组；逐音符尾时为 null。 */
     val beamGroupId: String?,
+    /**
+     * L-D12：同向符干声部的横向错位量（space）。方向相反的声部为 0；同一方向按
+     * 平均线位从低到高分别留 0、1、2… 个符头宽。TAB 侧标记不跟着移动。
+     */
+    val xOffsetSpaces: Double = 0.0,
 )
 
 /**
@@ -319,7 +324,7 @@ internal class RhythmPlan(
             )
         } else {
             val notes = column.events.filter { !it.is_rest && !it.is_grace }
-            notes.groupBy { it.source.voice_index }.values.map { groupEvents ->
+            val groups = notes.groupBy { it.source.voice_index }.values.map { groupEvents ->
                 val beamGroup = groupEvents.asSequence()
                     .mapNotNull { it.source.beam_group_id }
                     .mapNotNull { beamGroupById[it] }
@@ -337,6 +342,13 @@ internal class RhythmPlan(
                     direction = direction,
                     beamGroupId = beamGroup?.groupId,
                 )
+            }
+            // L-D12：同一方向有多个声部时，按平均线位给除最低者外的声部一个符头宽
+            // 的右移量；方向相反的两路声部保持原位（视觉 18 等既有谱面不变）。
+            val offsets = MultiVoiceDisplacement.offsets(groups, rules, vertical::staffSteps)
+            groups.map { group ->
+                val offset = offsets[group.voiceIndex]
+                if (offset == null) group else group.copy(xOffsetSpaces = offset)
             }
         }
     }

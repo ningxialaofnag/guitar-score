@@ -323,8 +323,26 @@ internal class GlyphFactory(
             val seenLeftFingers = HashSet<Int>()
             // L-D10：和弦里相邻二度的临时记号错开一列（低者不动，高者左移）。
             val accidentalShifts = AccidentalStagger.shiftsSpaces(column, rules, vertical::staffSteps)
+            // L-D11：同 onset 的多声部按声部各自成组，各自发符干/符尾；单声部仍只有
+            // 一组（与 L-D6b 逐位一致）。符杠组完整落在本行时，该声部的符干交给
+            // emitBeamGlyphs 画，其余组仍走逐音符干/符尾。
+            val stemGroups = plan.columnStemGroups[slice.first_column + offset]
+            // L-D12：同向声部的整体右移量，按音逐项传给五线谱侧发射（TAB 不移动）。
+            val voiceShiftByNoteId = buildMap {
+                for (group in stemGroups) {
+                    if (group.xOffsetSpaces == 0.0) continue
+                    for (groupEvent in group.events) {
+                        put(groupEvent.note_id, group.xOffsetSpaces)
+                    }
+                }
+            }
             // L-D10b：和弦里相邻二度的符头左右错位（低音不动，奇数位右移一个符头宽）。
-            val secondShifts = SecondNoteheadDisplacement.of(column, rules, vertical::staffSteps)
+            // L-D12：已被同向声部整体移开的音不再叠加二度错位，避免同一音被移两次。
+            val secondShifts = SecondNoteheadDisplacement.of(
+                column,
+                rules,
+                vertical::staffSteps,
+            ) { event -> voiceShiftByNoteId[event.note_id] ?: 0.0 }
             for (event in column.events) {
                 emitEventGlyphs(
                     columnDrafts,
@@ -335,13 +353,10 @@ internal class GlyphFactory(
                     seenLeftFingers,
                     accidentalShiftSpaces = accidentalShifts[event.source.note_id] ?: 0.0,
                     secondShifts = secondShifts,
+                    voiceShiftSpaces = voiceShiftByNoteId[event.source.note_id] ?: 0.0,
                 )
             }
             removeDuplicateLedgerLines(columnDrafts)
-            // L-D11：同 onset 的多声部按声部各自成组，各自发符干/符尾；单声部仍只有
-            // 一组（与 L-D6b 逐位一致）。符杠组完整落在本行时，该声部的符干交给
-            // emitBeamGlyphs 画，其余组仍走逐音符干/符尾。
-            val stemGroups = plan.columnStemGroups[slice.first_column + offset]
             if (column.is_grace) {
                 stemGroups.firstOrNull()?.let { group ->
                     emitGraceRhythmGlyphs(
@@ -382,6 +397,7 @@ internal class GlyphFactory(
             columns = columns,
             slice = slice,
             vertical = vertical,
+            plan = plan,
         )
 
         // 5) 收尾小节线
@@ -432,6 +448,8 @@ internal class GlyphFactory(
         accidentalShiftSpaces: Double = 0.0,
         /** 本列二度符头错位表（L-D10b）；空表时几何与之前逐位一致。 */
         secondShifts: SecondNoteheadShifts = SecondNoteheadShifts.NONE,
+        /** L-D12：本音所属声部的整体右移量（space）；方向相反/单声部为 0。 */
+        voiceShiftSpaces: Double = 0.0,
     ) {
         val space = rules.space_px
 
@@ -463,14 +481,30 @@ internal class GlyphFactory(
         val steps = vertical.staffSteps(event)
         // L-D10b：被右移的符头，其加线、附点都跟着符头走；临时记号仍留在整列左侧。
         val headShiftSpaces = secondShifts.shiftSpaces(event)
+        // L-D12：同向声部的整体右移也带着加线/附点/临时记号走，避免记号留在邻声部
+        // 的符头旁。TAB 侧仍锚在 event_x（品位数/圈号/pima 不随五线谱横向错位）。
+        val voiceShiftPx = voiceShiftSpaces * space
         val headShiftPx = headShiftSpaces * space
         if (steps != null) {
-            emitLedgerLines(columnDrafts, event, x + headShiftPx, steps, vertical)
+            emitLedgerLines(
+                columnDrafts,
+                event,
+                x + voiceShiftPx + headShiftPx,
+                steps,
+                vertical,
+            )
         }
 
         // L-D6a 临时记号：在所有标注层级都发射；x 在符头左侧，中心 y 与符头同高。
         event.source.accidental_display?.let { accidental ->
-            emitAccidental(columnDrafts, event, accidental, x, vertical, accidentalShiftSpaces)
+            emitAccidental(
+                columnDrafts,
+                event,
+                accidental,
+                x + voiceShiftPx,
+                vertical,
+                accidentalShiftSpaces,
+            )
         }
 
         // 五线谱符头：x 由「列」唯一决定，左右各半宽；默认符头中心 = event_x。
@@ -492,7 +526,7 @@ internal class GlyphFactory(
         }
         columnDrafts.addDraft(
             kind = "notehead",
-            x = x + headShiftPx - noteheadWidth / 2.0,
+            x = x + voiceShiftPx + headShiftPx - noteheadWidth / 2.0,
             y = vertical.staffY(event) - noteheadHeight / 2.0,
             width = noteheadWidth,
             height = noteheadHeight,
@@ -503,7 +537,7 @@ internal class GlyphFactory(
             emitAugmentationDots(
                 columnDrafts,
                 event,
-                x,
+                x + voiceShiftPx,
                 vertical,
                 dotShiftSpaces = secondShifts.dotShiftSpaces(event),
                 dotDropSpaces = secondShifts.dotDropSpaces(event),
@@ -675,7 +709,8 @@ internal class GlyphFactory(
      *
      * L-D11 之前，一列（同 onset 的和弦/多声部）共用这一组；现在多声部按
      * `voice_index` 拆成 [StemGroupInfo]，每个声部各自发符干/符尾。单声部列仍只有
-     * 一组，几何与旧行为逐位相同。
+     * 一组，几何与旧行为逐位相同。L-D12 起同向声部的符干随
+     * [StemGroupInfo.xOffsetSpaces] 一起右移，与另一声部的符干/符头分开。
      *
      * 符尾只从符干右侧伸出，位置在符干端点：上符干在顶端（墨迹向下），下符干在底端
      * （墨迹向上）。`text` 是语义 token（如 `"eighth_up"`），渲染层映射 SMuFL 码位。
@@ -702,9 +737,10 @@ internal class GlyphFactory(
         val highest = centers.min()
         val lowest = centers.max()
         val anchorIndex = notes.first().primary_linear_index
+        val voiceX = x + group.xOffsetSpaces * space
         val stemX = when (direction) {
-            StemDirection.UP -> x + noteheadHalf - thickness
-            StemDirection.DOWN -> x - noteheadHalf
+            StemDirection.UP -> voiceX + noteheadHalf - thickness
+            StemDirection.DOWN -> voiceX - noteheadHalf
         }
         val stemTop: Double
         val stemBottom: Double
@@ -840,6 +876,7 @@ internal class GlyphFactory(
         columns: List<LayoutColumn>,
         slice: SystemSlice,
         vertical: VerticalMapper,
+        plan: RhythmPlan,
     ) {
         if (groups.isEmpty()) return
         val space = rules.space_px
@@ -862,9 +899,15 @@ internal class GlyphFactory(
                     column.events.filter { !it.is_rest && !it.is_grace }
                 }
                 val centers = groupEvents.map { vertical.staffY(it) }
+                // L-D12：本符杠组所在声部在该列的横向偏移（同向声部错位时非 0）。
+                val voiceShift = plan.columnStemGroups[globalIndex]
+                    .firstOrNull { it.voiceIndex == group.voiceIndex }
+                    ?.xOffsetSpaces
+                    ?: 0.0
+                val voiceX = x + voiceShift * space
                 val stemX = when (direction) {
-                    StemDirection.UP -> x + noteheadHalf - thickness
-                    StemDirection.DOWN -> x - noteheadHalf
+                    StemDirection.UP -> voiceX + noteheadHalf - thickness
+                    StemDirection.DOWN -> voiceX - noteheadHalf
                 }
                 BeamGroupColumn(
                     globalIndex = globalIndex,

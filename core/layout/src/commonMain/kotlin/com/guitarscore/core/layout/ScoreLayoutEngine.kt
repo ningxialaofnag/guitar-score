@@ -403,7 +403,7 @@ class ScoreLayoutEngine(
                     column,
                     sliceRules,
                     arcVertical::staffSteps,
-                )
+                ) { event -> rhythmPlan.stemGroupFor(event)?.xOffsetSpaces ?: 0.0 }
                 for (event in column.events) {
                     eventX.add(x)
                     for (linearIndex in event.linear_indices) {
@@ -413,12 +413,16 @@ class ScoreLayoutEngine(
                         spanTo = maxOf(spanTo, linearIndex)
                     }
                     if (!event.is_rest) {
+                        val stemGroup = rhythmPlan.stemGroupFor(event)
                         arcAnchors[event.note_id] = ArcNoteAnchor(
                             systemIndex = index,
-                            x = x + secondShifts.shiftSpaces(event) * sliceRules.space_px,
+                            // L-D12：同向声部的整体右移也带走弧端点；否则弧会从邻声部
+                            // 的符头起/止。
+                            x = x + (secondShifts.shiftSpaces(event) +
+                                (stemGroup?.xOffsetSpaces ?: 0.0)) * sliceRules.space_px,
                             centerY = arcVertical.staffY(event),
                             // L-D11：多声部时弧的拱向跟随该音所属声部的符干方向。
-                            direction = rhythmPlan.stemGroupFor(event)?.direction ?: columnDirection,
+                            direction = stemGroup?.direction ?: columnDirection,
                             linearIndex = event.primary_linear_index,
                         )
                     }
@@ -775,7 +779,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.19.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.20.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

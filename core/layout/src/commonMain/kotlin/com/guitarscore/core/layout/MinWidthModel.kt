@@ -96,7 +96,11 @@ internal class MinWidthModel(
         // 与 GlyphFactory 共用同一个对照表。
         val accidentalShifts = AccidentalStagger.shiftsSpaces(column, rules, vertical::staffSteps)
         // L-D10b：相邻二度符头右移/附点右排，右包络与名义宽度同步计入。
-        val secondShifts = SecondNoteheadDisplacement.of(column, rules, vertical::staffSteps)
+        val secondShifts = SecondNoteheadDisplacement.of(
+            column,
+            rules,
+            vertical::staffSteps,
+        ) { event -> rhythmPlan?.stemGroupFor(event)?.xOffsetSpaces ?: 0.0 }
         val columnDirection = Rhythm.explicitDirection(column) ?: Rhythm.defaultDirection(
             column.events.filter { !it.is_rest }.mapNotNull { vertical.staffSteps(it) },
             rules.staff_line_count - 1,
@@ -150,17 +154,20 @@ internal class MinWidthModel(
             } else {
                 val headShift = secondShifts.shiftSpaces(event)
                 val dotShift = if (dots > 0) secondShifts.dotShiftSpaces(event) else 0.0
+                // L-D11：同 onset 多声部时，每个声部按自己的符杠组/时值决定是否逐音
+                // 符尾。只看整列是否「有人成杠」会漏掉另一声部的符尾宽度。
+                val stemGroup = rhythmPlan?.stemGroupFor(event)
+                // L-D12：同向声部的整体右移量；方向相反/单声部为 0。
+                val voiceShift = stemGroup?.xOffsetSpaces ?: 0.0
                 // 二度段里的附点排在段内最右符头之后；没有附点则只看符头本身。
                 var staffWidth = rules.notehead_width_spaces +
+                    voiceShift +
                     (if (dots > 0) maxOf(headShift, dotShift) else headShift)
                 staffWidth += dotAdvance
                 if (accidental != null) {
                     staffWidth += rules.accidental_width_spaces + accidentalShift
                 }
                 val eventValue = Rhythm.valueOf(event, ticksPerQuarter)
-                // L-D11：同 onset 多声部时，每个声部按自己的符杠组/时值决定是否逐音
-                // 符尾。只看整列是否「有人成杠」会漏掉另一声部的符尾宽度。
-                val stemGroup = rhythmPlan?.stemGroupFor(event)
                 val hasOwnFlag = if (stemGroup != null) {
                     stemGroup.beamGroupId == null && (stemGroup.value?.flags ?: 0) > 0
                 } else {
@@ -171,7 +178,10 @@ internal class MinWidthModel(
                     staffWidth += rules.flag_width_spaces
                 }
                 if (hasLedger) {
-                    staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces + headShift)
+                    staffWidth = maxOf(
+                        staffWidth,
+                        rules.ledger_line_width_spaces + headShift + voiceShift,
+                    )
                 }
                 width5 = maxOf(width5, staffWidth)
 
@@ -182,16 +192,23 @@ internal class MinWidthModel(
                     rules.notehead_width_spaces / 2.0
                 }
                 val accidentalLeft = if (accidental != null) {
-                    rules.notehead_width_spaces / 2.0 + rules.accidental_gap_spaces +
-                        rules.accidental_width_spaces + accidentalShift
+                    maxOf(
+                        0.0,
+                        rules.notehead_width_spaces / 2.0 + rules.accidental_gap_spaces +
+                            rules.accidental_width_spaces + accidentalShift - voiceShift,
+                    )
                 } else {
                     0.0
                 }
-                leftExtent = maxOf(leftExtent, staffHalf, accidentalLeft)
+                leftExtent = maxOf(
+                    leftExtent,
+                    maxOf(0.0, staffHalf - voiceShift),
+                    accidentalLeft,
+                )
                 rightExtent = maxOf(
                     rightExtent,
-                    staffHalf + headShift,
-                    rules.notehead_width_spaces / 2.0 + dotShift + dotAdvance,
+                    staffHalf + headShift + voiceShift,
+                    rules.notehead_width_spaces / 2.0 + dotShift + dotAdvance + voiceShift,
                 )
                 if (hasOwnFlag) {
                     // 符尾只从符干右侧伸出：上符干起于符头右缘，下符干起于符头左缘。
@@ -202,7 +219,7 @@ internal class MinWidthModel(
                             -rules.notehead_width_spaces / 2.0 +
                                 rules.stem_thickness_spaces + rules.flag_width_spaces
                     }
-                    rightExtent = maxOf(rightExtent, flagRight)
+                    rightExtent = maxOf(rightExtent, flagRight + voiceShift)
                 }
             }
 
