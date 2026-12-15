@@ -1,8 +1,8 @@
 // T-0306 视觉回归：不修改任何 build.gradle.kts / settings.gradle.kts。
 //
 // 把 core-test/visual/src 挂进 :ui:preview 的 jvmMain，注册两个 JavaExec 任务：
-//   visualCheck     渲染二十八张当前图 → 与 core-test/visual/baseline 逐像素比 → 失败非零退出
-//   visualBaseline  重新生成二十八张基线（只应由人工在看清图后执行）
+//   visualCheck     渲染二十九张当前图 → 与 core-test/visual/baseline 逐像素比 → 失败非零退出
+//   visualBaseline  重新生成二十九张基线（只应由人工在看清图后执行）
 //
 // 用法：
 //   ./gradlew -I core-test/visual/visual.init.gradle :ui:preview:visualCheck
@@ -22,7 +22,7 @@ gradle.projectsEvaluated {
 
     preview.tasks.register('visualCheck', JavaExec) {
         group = 'verification'
-        description = 'T-0306 视觉回归：二十八张当前图与 baseline 逐像素比对'
+        description = 'T-0306 视觉回归：二十九张当前图与 baseline 逐像素比对'
         dependsOn(jar)
         classpath = preview.files(jar, runtime)
         mainClass = visualMainClass
@@ -32,7 +32,7 @@ gradle.projectsEvaluated {
 
     preview.tasks.register('visualBaseline', JavaExec) {
         group = 'verification'
-        description = 'T-0306 视觉回归：重新生成二十八张基线（需人工看图确认）'
+        description = 'T-0306 视觉回归：重新生成二十九张基线（需人工看图确认）'
         dependsOn(jar)
         classpath = preview.files(jar, runtime)
         mainClass = visualMainClass
@@ -41,7 +41,7 @@ gradle.projectsEvaluated {
     }
     preview.tasks.register('visualList', JavaExec) {
         group = 'verification'
-        description = 'T-0306 视觉回归：列出二十八个用例与选择理由'
+        description = 'T-0306 视觉回归：列出二十九个用例与选择理由'
         dependsOn(jar)
         classpath = preview.files(jar, runtime)
         mainClass = visualMainClass
