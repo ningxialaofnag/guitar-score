@@ -47,9 +47,9 @@ $PY tools/omr-corpus/compare.py --corpus /tmp/omr-corpus/corpus \
 
 ## 已知限制
 
-- 20 页都是本项目渲染器生成的「清晰印刷页」与**合成退化**的旧书样式；真实老扫描另见
-  `docs/handoff/omr-public-real.md`（2026-12-15，7 页 CC0 人工核验页；仍不足 T-0008 要求的
-  10 页）。渲染器每页只有 1–2 行谱，内容比例远小于真实书页。
+- 本目录默认的 20 页是「清晰印刷页」与**合成退化**的旧书样式；真实老扫描另见
+  `docs/handoff/omr-public-real.md`（2026-12-15，10 页人工核验：7 页 CC0 + 3 页 CollabScore）。
+  渲染器每页只有 1–2 行谱，内容比例远小于真实书页。
 - 对比只按 (小节, 发声音高) 多重集匹配，不管 voice/onset、不管符干/符尾/连线；
   新 TSV 有精确 `quarterBeats`；旧 TSV 仍只对命中的音判 WHOLE/HALF/QUARTER。
 
@@ -63,7 +63,26 @@ $PY tools/omr-corpus/compare.py --corpus /tmp/omr-corpus/corpus \
 ~/.cache/homr-venv/bin/python tools/omr-corpus/public_real.py --out /tmp/omr-public-real
 ```
 
+加上下面 3 页 CollabScore 后是 10 页真实老扫描，与清晰 10 页合成 T-0008 的 20 页口径；
 结果与限制见 `docs/handoff/omr-public-real.md`。
+
+## 真实老扫描补充（CollabScore，CC BY-NC-SA 4.0）
+
+`collabscore_real.py` 从 [collabscore/dataset](https://github.com/collabscore/dataset) 固定提交取
+3 首 Saint-Saëns 的 p1：按 `page` 注释从人工校订的 MusicXML 里裁出第 1 页小节，并从
+Gallica/BnF IIIF 下载原书扫描。该数据集是 **CC BY-NC-SA 4.0**，只用于内部非商业评测，
+需显式 `--accept-noncommercial`，页面图/真值不进仓库。
+
+```bash
+# 先跑 public_real.py 得到 7 页；再 --append 追加这 3 页并重算 10 页报告
+~/.cache/homr-venv/bin/python tools/omr-corpus/collabscore_real.py \
+    --out /tmp/omr-public-real --append --accept-noncommercial
+# 合并清晰 10 页，得到 T-0008 的 20 页口径
+python3 tools/omr-corpus/t0008_summary.py \
+    --clear /tmp/osmd-corpus-fixed/report-homr-kotlin-exact/report.json \
+    --real /tmp/omr-public-real/report/report.json \
+    --out /tmp/omr-public-real/report/t0008-20page.md
+```
 
 ## P0：外部引擎（homr）同台评测
 
