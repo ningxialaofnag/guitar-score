@@ -1,11 +1,14 @@
 package com.guitarscore.app.omr
 
 import com.guitarscore.contract.AccidentalDisplay
+import com.guitarscore.contract.AlterSource
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.ImageFormat
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.KeyMode
+import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.RasterPage
 import com.guitarscore.contract.Score
@@ -417,6 +420,193 @@ object ProofreadingEdits {
     }
 
     private val TIME_SIGNATURE_DENOMINATORS = setOf(1, 2, 4, 8, 16, 32)
+
+    /** 调号按钮的候选（常见调号，标签同时给出关系大/小调名）。 */
+    data class KeySignatureChoice(val fifths: Int, val label: String)
+
+    /**
+     * 15 个调号（-7..7）。按钮只选五度圈位置；大调/小调模式沿用目标小节当前生效调号，
+     * 不改写 `KeyMode`。标签同时列出关系大调与小调，方便按谱面文字对照。
+     */
+    fun keySignatureChoices(): List<KeySignatureChoice> = listOf(
+        KeySignatureChoice(0, "C/Am"),
+        KeySignatureChoice(1, "G/Em"),
+        KeySignatureChoice(2, "D/Bm"),
+        KeySignatureChoice(3, "A/F♯m"),
+        KeySignatureChoice(4, "E/C♯m"),
+        KeySignatureChoice(5, "B/G♯m"),
+        KeySignatureChoice(6, "F♯/D♯m"),
+        KeySignatureChoice(7, "C♯/A♯m"),
+        KeySignatureChoice(-1, "F/Dm"),
+        KeySignatureChoice(-2, "B♭/Gm"),
+        KeySignatureChoice(-3, "E♭/Cm"),
+        KeySignatureChoice(-4, "A♭/Fm"),
+        KeySignatureChoice(-5, "D♭/B♭m"),
+        KeySignatureChoice(-6, "G♭/E♭m"),
+        KeySignatureChoice(-7, "C♭/A♭m"),
+    )
+
+    /** 某小节生效的调号（取 measure_index 不大于该小节的最后一个声明）。 */
+    fun effectiveKeySignature(score: Score, measureIndex: Int): KeySignature? =
+        score.key_signatures
+            .filter { it.measure_index <= measureIndex }
+            .maxByOrNull { it.measure_index }
+
+    /** 当前调号的中文名，例如「G 大调」「e 小调」；fifths 越界时只回显数字。 */
+    fun keySignatureLabel(fifths: Int, mode: KeyMode): String {
+        val names = if (mode == KeyMode.MINOR) MINOR_KEY_NAMES else MAJOR_KEY_NAMES
+        val name = names[fifths] ?: return "fifths=$fifths"
+        return if (mode == KeyMode.MINOR) "$name 小调" else "$name 大调"
+    }
+
+    private val MAJOR_KEY_NAMES = mapOf(
+        -7 to "C♭", -6 to "G♭", -5 to "D♭", -4 to "A♭", -3 to "E♭", -2 to "B♭", -1 to "F",
+        0 to "C", 1 to "G", 2 to "D", 3 to "A", 4 to "E", 5 to "B", 6 to "F♯", 7 to "C♯",
+    )
+
+    private val MINOR_KEY_NAMES = mapOf(
+        -7 to "a♭", -6 to "e♭", -5 to "b♭", -4 to "f", -3 to "c", -2 to "g", -1 to "d",
+        0 to "a", 1 to "e", 2 to "b", 3 to "f♯", 4 to "c♯", 5 to "g♯", 6 to "d♯", 7 to "a♯",
+    )
+
+    private val SHARP_KEY_ORDER = listOf("F", "C", "G", "D", "A", "E", "B")
+    private val FLAT_KEY_ORDER = listOf("B", "E", "A", "D", "G", "C", "F")
+
+    private fun keyAlterOf(step: String, fifths: Int): Int = when {
+        fifths > 0 && step in SHARP_KEY_ORDER.take(fifths) -> 1
+        fifths < 0 && step in FLAT_KEY_ORDER.take(-fifths) -> -1
+        else -> 0
+    }
+
+    private fun pitchNameOf(step: PitchStep, alter: Int, octave: Int): String {
+        val suffix = when {
+            alter > 0 -> "#".repeat(alter)
+            alter < 0 -> "b".repeat(-alter)
+            else -> ""
+        }
+        return "${step.wire}$suffix$octave"
+    }
+
+    /**
+     * 改写从 [measureIndex] 起生效的调号，并按谱面重新读取受调号决定的音高。
+     *
+     * 规则：
+     * - 调号信号：在目标小节插入或替换（同一小节只留一条）；生效调号已等于目标 fifths
+     *   时返回原对象，不升修订号；大调/小调模式沿用原调号（没有原调号时按大调）。
+     * - 受影响区间是从目标小节到下一个调号声明之前；没有下一个声明就一直到曲末。
+     * - 区间内此前由**调号**决定 alter 的音（`AlterSource.KEY_SIGNATURE`）按新调号重读：
+     *   书写音名/八度不变，`alter` 改为新调号在该音名的升降，`pitch_midi` 同步移动半音数；
+     *   有临时记号、同小节继承或跨小节延音线携带的音保持原音高（临时记号是绝对音高）。
+     * - 一条延音链的链首在受影响区间且由调号决定时，整条链一起移动，避免两端音高不一致。
+     * - 改动后对该区间（以及被移动的延音链落到的其他小节）重新归一化临时记号，
+     *   补出/去掉因调号变化而需要/多余的记号，口径与 [transposeNote] 相同。
+     * - 目标小节越界、fifths 不在 -7..7、重读后音高超出 0..127 时返回 null。
+     */
+    fun setKeySignature(score: Score, measureIndex: Int, fifths: Int): Score? {
+        if (measureIndex !in score.measures.indices) return null
+        if (fifths !in -7..7) return null
+        val current = effectiveKeySignature(score, measureIndex)
+        if ((current?.fifths ?: 0) == fifths) return score
+        val mode = current?.mode ?: KeyMode.MAJOR
+        val updatedKeys = score.key_signatures
+            .filter { it.measure_index != measureIndex }
+            .plus(KeySignature(measure_index = measureIndex, fifths = fifths, mode = mode))
+            .sortedBy { it.measure_index }
+        val nextChange = updatedKeys
+            .filter { it.measure_index > measureIndex }
+            .minOfOrNull { it.measure_index }
+        val affected = score.measures
+            .filter { it.measure_index >= measureIndex && (nextChange == null || it.measure_index < nextChange) }
+            .map { it.measure_index }
+            .toSet()
+        if (affected.isEmpty()) return null
+
+        val resolved = ScoreSemantics.resolveAccidentals(score).alterations.associateBy { it.note_id }
+        val ordered = score.measures
+            .sortedBy { it.measure_index }
+            .flatMap { measure ->
+                measure.voices
+                    .flatMap { it.events }
+                    .sortedWith(
+                        compareBy(
+                            { it.onset_tick },
+                            { if (it.is_grace) 0 else 1 },
+                            { it.voice_index },
+                            { it.note_id },
+                        ),
+                    )
+            }
+
+        // note_id -> 半音位移。调号决定的音按新调号移动；延音链整链同移。
+        val shifts = HashMap<String, Int>()
+        val touchedMeasures = affected.toMutableSet()
+        val chainHead = LinkedHashMap<String, Event>()
+        ordered.forEach { event ->
+            val group = event.tie?.tie_group_id ?: return@forEach
+            if (group !in chainHead) chainHead[group] = event
+        }
+        val selectedChains = HashSet<String>()
+        for ((group, head) in chainHead) {
+            if (head.measure_index !in affected) continue
+            val old = resolved[head.note_id] ?: continue
+            if (old.source != AlterSource.KEY_SIGNATURE) continue
+            val delta = keyAlterOf(old.step, fifths) - old.key_alter
+            if (delta == 0) continue
+            selectedChains += group
+            ordered.filter { it.tie?.tie_group_id == group }.forEach { event ->
+                shifts[event.note_id] = delta
+                touchedMeasures += event.measure_index
+            }
+        }
+        for (event in ordered) {
+            if (event.tie?.tie_group_id in selectedChains) continue
+            if (event.measure_index !in affected) continue
+            val old = resolved[event.note_id] ?: continue
+            if (old.source != AlterSource.KEY_SIGNATURE) continue
+            val delta = keyAlterOf(old.step, fifths) - old.key_alter
+            if (delta != 0) shifts[event.note_id] = delta
+        }
+
+        val movedMeasures = score.measures.map { measure ->
+            if (shifts.isEmpty()) return@map measure
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { event ->
+                            val delta = shifts[event.note_id] ?: return@map event
+                            val newMidi = event.pitch_midi?.let { old ->
+                                (old + delta).takeIf { it in 0..127 } ?: return null
+                            }
+                            val newAlter = (event.alter ?: 0) + delta
+                            val step = event.step
+                            val octave = event.octave
+                            event.copy(
+                                pitch_midi = newMidi,
+                                pitch_name = if (step != null && octave != null) {
+                                    pitchNameOf(step, newAlter, octave)
+                                } else {
+                                    event.pitch_name
+                                },
+                                alter = newAlter,
+                                // 让后续归一化按新调号重新决定记号，避免旧记号与新 alter 矛盾。
+                                accidental_display = null,
+                            )
+                        },
+                    )
+                },
+            )
+        }
+        val candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = movedMeasures,
+            key_signatures = updatedKeys,
+        )
+        var normalized = candidate
+        for (measureIndexToNormalize in touchedMeasures.sorted()) {
+            normalized = normalizeAccidentals(normalized, measureIndexToNormalize)
+        }
+        return normalized
+    }
 
     /** 当前时值的显示名；非标准时值显示 tick 数。 */
     fun durationLabel(ticks: Long, ticksPerQuarter: Int): String =

@@ -790,6 +790,17 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onSetKeySignature = { measureIndex, fifths ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.setKeySignature(
+                    current.model.score,
+                    measureIndex,
+                    fifths,
+                )
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onSetTimeSignature = { measureIndex, beats, beatType ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.setTimeSignature(

@@ -55,6 +55,7 @@ import com.guitarscore.contract.BoundingBox
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.core.model.Pitch
 import com.guitarscore.core.omr.OmrPageQuality
@@ -84,6 +85,7 @@ internal fun ProofreadingScreen(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
+    onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
@@ -167,6 +169,7 @@ internal fun ProofreadingScreen(
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
                 onAdoptStringNumber = onAdoptStringNumber,
                 onAdoptLeftHandFinger = onAdoptLeftHandFinger,
+                onSetKeySignature = onSetKeySignature,
                 onSetTimeSignature = onSetTimeSignature,
                 onUndo = onUndo,
                 onRedo = onRedo,
@@ -424,6 +427,7 @@ private fun ReadyPanel(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
+    onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
@@ -683,6 +687,14 @@ private fun ReadyPanel(
                 )
             }
             Spacer(Modifier.height(6.dp))
+            KeySignatureEditor(
+                measureIndex = selectedMeasureIndex,
+                current = ProofreadingEdits.effectiveKeySignature(model.score, selectedMeasureIndex),
+                onSet = { fifths ->
+                    onSetKeySignature(selectedMeasureIndex, fifths)
+                },
+            )
+            Spacer(Modifier.height(6.dp))
             TimeSignatureEditor(
                 measureIndex = selectedMeasureIndex,
                 current = ProofreadingEdits.effectiveTimeSignature(model.score, selectedMeasureIndex),
@@ -778,6 +790,42 @@ private fun ReadyPanel(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun KeySignatureEditor(
+    measureIndex: Int,
+    current: KeySignature?,
+    onSet: (Int) -> Unit,
+) {
+    val choices = remember { ProofreadingEdits.keySignatureChoices() }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
+        BasicText(
+            text = "调号（第 ${measureIndex + 1} 小节生效）：" +
+                (current?.let { ProofreadingEdits.keySignatureLabel(it.fifths, it.mode) } ?: "按 C 大调") +
+                " · 选中哪个小节的音符就改该小节起的调号",
+            style = TextStyle(fontSize = 11.sp, color = MUTED),
+        )
+        Spacer(Modifier.height(3.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for (choice in choices) {
+                val active = (current?.fifths ?: 0) == choice.fifths
+                SmallButton(
+                    text = choice.label + if (active) " ✓" else "",
+                    enabled = !active,
+                ) { onSet(choice.fifths) }
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+        BasicText(
+            text = "按谱面重读：受调号决定的音跟随新调号（音高改变）；有临时记号、" +
+                "同小节继承或延音线的音保持原音高；改后重算校验",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+        )
     }
 }
 

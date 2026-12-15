@@ -3,8 +3,10 @@ package com.guitarscore.app.omr
 import com.guitarscore.app.UserLibrary
 import com.guitarscore.app.UserScoreStore
 import com.guitarscore.contract.AccidentalDisplay
+import com.guitarscore.contract.AlterSource
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
@@ -122,6 +124,126 @@ private fun nineEightMeasuresXml(): String = buildString {
 """,
             )
         }
+        append("    </measure>\n")
+    }
+    append("</part>\n</score-partwise>\n")
+}
+
+private fun noteXml(
+    step: String,
+    octave: Int,
+    alter: Int? = null,
+    accidental: String? = null,
+    tie: String? = null,
+): String = buildString {
+    append("      <note>\n")
+    append("        <pitch><step>$step</step>")
+    if (alter != null) append("<alter>$alter</alter>")
+    append("<octave>$octave</octave></pitch>\n")
+    append("        <duration>1</duration>\n")
+    if (tie != null) append("        <tie type=\"$tie\"/>\n")
+    append("        <voice>1</voice>\n")
+    append("        <type>quarter</type>\n")
+    if (accidental != null) append("        <accidental>$accidental</accidental>\n")
+    if (tie != null) append("        <notations><tied type=\"$tie\"/></notations>\n")
+    append("      </note>\n")
+}
+
+private fun restXml(): String =
+    "      <note><rest/><duration>1</duration><voice>1</voice><type>quarter</type></note>\n"
+
+private fun guitarAttributesXml(keyFifths: Int = 0, mode: String = "major", includeKey: Boolean = true): String =
+    buildString {
+        append("      <attributes>\n")
+        append("        <divisions>1</divisions>\n")
+        if (includeKey) {
+            append("        <key><fifths>$keyFifths</fifths><mode>$mode</mode></key>\n")
+        }
+        append("        <time><beats>4</beats><beat-type>4</beat-type></time>\n")
+        append("        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>\n")
+        append("      </attributes>\n")
+    }
+
+/**
+ * 两小节 C 大调：每小节都是 F 自然（无记号）、F♯（显式升号）、F 自然（显式还原号）、G。
+ * 第 1 个 F 由调号决定，第 2/3 个带显式临时记号。
+ */
+private fun keyedFNotesXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>key signature test</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    for (measure in 1..2) {
+        append("    <measure number=\"$measure\">\n")
+        if (measure == 1) append(guitarAttributesXml())
+        append(noteXml("F", 4))
+        append(noteXml("F", 4, alter = 1, accidental = "sharp"))
+        append(noteXml("F", 4, accidental = "natural"))
+        append(noteXml("G", 4))
+        append("    </measure>\n")
+    }
+    append("</part>\n</score-partwise>\n")
+}
+
+/** 三小节 C 大调，第 3 小节再显式声明一次 C：用于验证改调号只影响区间。 */
+private fun keyRangesXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>key range test</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    for (measure in 1..3) {
+        append("    <measure number=\"$measure\">\n")
+        if (measure == 1) append(guitarAttributesXml())
+        if (measure == 3) append(guitarAttributesXml(includeKey = true))
+        append(noteXml("F", 4))
+        repeat(3) { append(restXml()) }
+        append("    </measure>\n")
+    }
+    append("</part>\n</score-partwise>\n")
+}
+
+/** 两小节 C 大调，第 1 小节 F 延音到第 2 小节 F（整条链由调号决定）。 */
+private fun keyTieXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>key tie test</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    for (measure in 1..2) {
+        append("    <measure number=\"$measure\">\n")
+        if (measure == 1) append(guitarAttributesXml())
+        append(noteXml("F", 4, tie = if (measure == 1) "start" else "stop"))
+        repeat(3) { append(restXml()) }
+        append("    </measure>\n")
+    }
+    append("</part>\n</score-partwise>\n")
+}
+
+/** 两小节 d 小调（fifths=-1, mode=minor），全是休止符；只用来验证调号模式保留。 */
+private fun minorRestsXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>minor key test</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    for (measure in 1..2) {
+        append("    <measure number=\"$measure\">\n")
+        if (measure == 1) append(guitarAttributesXml(keyFifths = -1, mode = "minor"))
+        repeat(4) { append(restXml()) }
         append("    </measure>\n")
     }
     append("</part>\n</score-partwise>\n")
@@ -676,6 +798,183 @@ class ProofreadingFlowTest {
     fun unsavedChangesDependOnHavingASavedScoreId() {
         assertTrue(omrHasUnsavedChanges(savedScoreId = null))
         assertFalse(omrHasUnsavedChanges(savedScoreId = "mx-saved"))
+    }
+
+    @Test
+    fun keySignatureEditRereadsKeyDerivedNotesAndKeepsExplicitAccidentals() {
+        val score = MusicXmlScoreParser().parse(keyedFNotesXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val before = score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(8, before.size)
+        val resolution = ScoreSemantics.resolveAccidentals(score).alterations.associateBy { it.note_id }
+        val keyDerived = before.filter {
+            it.step == PitchStep.F && resolution[it.note_id]?.source == AlterSource.KEY_SIGNATURE
+        }
+        val explicitSharps = before.filter { it.accidental_display == AccidentalDisplay.SHARP }
+        val explicitNaturals = before.filter { it.accidental_display == AccidentalDisplay.NATURAL }
+        assertEquals(2, keyDerived.size, "每小节一个由 C 大调决定的无记号 F")
+        assertEquals(2, explicitSharps.size)
+        assertEquals(2, explicitNaturals.size)
+        assertTrue(explicitSharps.all { it.alter == 1 })
+        assertTrue(explicitNaturals.all { it.alter == 0 })
+
+        val edited = ProofreadingEdits.setKeySignature(score, 0, 1)
+        assertNotNull(edited)
+        assertEquals(score.score_revision + 1, edited.score_revision)
+        assertEquals(listOf(0 to 1), edited.key_signatures.map { it.measure_index to it.fifths })
+        assertEquals(KeyMode.MAJOR, edited.key_signatures.single().mode)
+
+        val after = edited.measures.flatMap { it.voices }.flatMap { it.events }.associateBy { it.note_id }
+        for (old in keyDerived) {
+            val new = after.getValue(old.note_id)
+            assertEquals(1, new.alter, "C 大调的 F 在 G 大调里应读成 F♯")
+            assertEquals(old.pitch_midi!! + 1, new.pitch_midi, "调号决定的音发声音高随新调号移动")
+            assertEquals(PitchStep.F, new.step)
+            assertEquals(old.octave, new.octave)
+            assertEquals("F#${old.octave}", new.pitch_name)
+            assertNull(new.accidental_display, "由新调号决定的音不需要再画升号")
+        }
+        for (old in explicitSharps) {
+            val new = after.getValue(old.note_id)
+            assertEquals(old.pitch_midi, new.pitch_midi, "显式升号的音保持原音高")
+            assertEquals(1, new.alter)
+            assertNull(new.accidental_display, "G 大调本来就有 F♯，显式升号变成多余记号应去掉")
+        }
+        for (old in explicitNaturals) {
+            val new = after.getValue(old.note_id)
+            assertEquals(old.pitch_midi, new.pitch_midi, "显式还原号的音保持原音高")
+            assertEquals(0, new.alter)
+            assertEquals(AccidentalDisplay.NATURAL, new.accidental_display)
+        }
+        assertTrue(
+            ScoreSemantics.validate(edited).none {
+                it.severity == IssueSeverity.ERROR ||
+                    it.code == IssueCodes.ACCIDENTAL_REQUIRED ||
+                    it.code == IssueCodes.ACCIDENTAL_REDUNDANT ||
+                    it.code == IssueCodes.ACCIDENTAL_ALTER_MISMATCH
+            },
+            "改调号后临时记号应重新归一化：${ScoreSemantics.validate(edited)}",
+        )
+
+        val xml = MusicXmlWriter.write(edited)
+        assertTrue(xml.contains("<fifths>1</fifths>"))
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(edited.key_signatures, reparsed.key_signatures)
+        val reparsedEvents = reparsed.measures
+            .sortedBy { it.measure_index }
+            .flatMap { it.voices.sortedBy { v -> v.voice_index } }
+            .flatMap { it.events }
+            .sortedWith(compareBy({ it.onset_tick }, { it.note_id }))
+            .map { Triple(it.pitch_midi, it.alter, it.accidental_display) }
+        val editedEvents = edited.measures
+            .sortedBy { it.measure_index }
+            .flatMap { it.voices.sortedBy { v -> v.voice_index } }
+            .flatMap { it.events }
+            .sortedWith(compareBy({ it.onset_tick }, { it.note_id }))
+            .map { Triple(it.pitch_midi, it.alter, it.accidental_display) }
+        assertEquals(editedEvents, reparsedEvents, "导出再导入保留改后的音高、拼写和临时记号")
+    }
+
+    @Test
+    fun keySignatureEditStartsAtChosenMeasureAndStopsBeforeNextDeclaration() {
+        val score = MusicXmlScoreParser().parse(keyRangesXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val fNotes = score.measures
+            .sortedBy { it.measure_index }
+            .flatMap { it.voices.flatMap { v -> v.events } }
+            .filter { it.step == PitchStep.F }
+            .sortedBy { it.measure_index }
+        assertEquals(listOf(0, 1, 2), fNotes.map { it.measure_index })
+
+        val edited = ProofreadingEdits.setKeySignature(score, 1, 1)
+        assertNotNull(edited)
+        assertEquals(
+            listOf(0 to 0, 1 to 1, 2 to 0),
+            edited.key_signatures.map { it.measure_index to it.fifths },
+        )
+        val editedF = edited.measures
+            .sortedBy { it.measure_index }
+            .flatMap { it.voices.flatMap { v -> v.events } }
+            .filter { it.step == PitchStep.F }
+            .sortedBy { it.measure_index }
+        assertEquals(listOf(0, 1, 0), editedF.map { it.alter })
+        assertEquals(fNotes[0].pitch_midi, editedF[0].pitch_midi, "目标小节之前不变")
+        assertEquals(fNotes[1].pitch_midi!! + 1, editedF[1].pitch_midi, "目标小节内按 G 大调变 F♯")
+        assertEquals(fNotes[2].pitch_midi, editedF[2].pitch_midi, "下一个调号声明之后回到 C 大调")
+        assertEquals(1, ProofreadingEdits.effectiveKeySignature(edited, 1)?.fifths)
+        assertEquals(0, ProofreadingEdits.effectiveKeySignature(edited, 2)?.fifths)
+
+        // 生效调号已经是目标值时不产生新修订号。
+        assertEquals(score, ProofreadingEdits.setKeySignature(score, 0, 0))
+        assertEquals(score, ProofreadingEdits.setKeySignature(score, 2, 0))
+        assertNull(ProofreadingEdits.setKeySignature(score, -1, 1))
+        assertNull(ProofreadingEdits.setKeySignature(score, 3, 1))
+        assertNull(ProofreadingEdits.setKeySignature(score, 0, 8))
+        assertNull(ProofreadingEdits.setKeySignature(score, 0, -8))
+    }
+
+    @Test
+    fun keySignatureEditMovesTiedChainTogether() {
+        val score = MusicXmlScoreParser().parse(keyTieXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val before = score.measures
+            .sortedBy { it.measure_index }
+            .flatMap { it.voices.flatMap { v -> v.events } }
+            .filter { !it.is_rest }
+            .sortedBy { it.measure_index }
+        assertEquals(2, before.size)
+        assertNotNull(before[0].tie)
+        assertNotNull(before[1].tie)
+        val sources = ScoreSemantics.resolveAccidentals(score).alterations.associateBy { it.note_id }
+        assertEquals(AlterSource.KEY_SIGNATURE, sources[before[0].note_id]?.source)
+        assertEquals(AlterSource.TIE_CARRIED, sources[before[1].note_id]?.source)
+
+        val edited = ProofreadingEdits.setKeySignature(score, 0, 1)
+        assertNotNull(edited)
+        val after = edited.measures
+            .sortedBy { it.measure_index }
+            .flatMap { it.voices.flatMap { v -> v.events } }
+            .filter { !it.is_rest }
+            .sortedBy { it.measure_index }
+        assertEquals(2, after.size)
+        assertEquals(listOf(1, 1), after.map { it.alter }, "链首与跨小节延音终点都要按新调号移动")
+        assertEquals(before[0].pitch_midi!! + 1, after[0].pitch_midi)
+        assertEquals(before[1].pitch_midi!! + 1, after[1].pitch_midi)
+        assertEquals(before[0].tie?.tie_group_id, after[0].tie?.tie_group_id)
+        assertEquals(before[1].tie?.tie_group_id, after[1].tie?.tie_group_id)
+        assertTrue(
+            ScoreSemantics.validate(edited).none {
+                it.severity == IssueSeverity.ERROR ||
+                    it.code == IssueCodes.ACCIDENTAL_REQUIRED ||
+                    it.code == IssueCodes.ACCIDENTAL_REDUNDANT
+            },
+            "延音链整体移动后应仍通过乐理校验：${ScoreSemantics.validate(edited)}",
+        )
+    }
+
+    @Test
+    fun keySignatureEditPreservesModeAndRejectsInvalidInput() {
+        val score = MusicXmlScoreParser().parse(minorRestsXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(KeyMode.MINOR, ProofreadingEdits.effectiveKeySignature(score, 0)?.mode)
+        assertEquals("d 小调", ProofreadingEdits.effectiveKeySignature(score, 0)?.let {
+            ProofreadingEdits.keySignatureLabel(it.fifths, it.mode)
+        })
+        assertEquals("b 小调", ProofreadingEdits.keySignatureLabel(2, KeyMode.MINOR))
+        assertEquals("G 大调", ProofreadingEdits.keySignatureLabel(1, KeyMode.MAJOR))
+
+        val edited = ProofreadingEdits.setKeySignature(score, 0, 2)
+        assertNotNull(edited)
+        assertEquals(listOf(0 to 2), edited.key_signatures.map { it.measure_index to it.fifths })
+        assertEquals(KeyMode.MINOR, edited.key_signatures.single().mode, "只改五度圈位置，保留原大/小调模式")
+        assertEquals(score, ProofreadingEdits.setKeySignature(score, 0, -1))
+        assertNull(ProofreadingEdits.setKeySignature(score, -1, 2))
+        assertNull(ProofreadingEdits.setKeySignature(score, 2, 2))
+        assertNull(ProofreadingEdits.setKeySignature(score, 0, 8))
+        assertNull(ProofreadingEdits.setKeySignature(score, 0, -8))
+
+        val choices = ProofreadingEdits.keySignatureChoices()
+        assertEquals(15, choices.size)
+        assertEquals((-7..7).toList(), choices.map { it.fifths }.sorted())
+        assertEquals(choices.size, choices.distinctBy { it.fifths }.size)
+        assertTrue(choices.any { it.fifths == 7 && it.label == "C♯/A♯m" })
+        assertTrue(choices.any { it.fifths == -7 && it.label == "C♭/A♭m" })
     }
 
 }
