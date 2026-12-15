@@ -77,8 +77,9 @@ internal fun usage(): Nothing {
                               # 圈号指法 1–4 候选（T-0507），--strings-out 另写圈内弦号 5–6（第 28 批）；
                               # crop-dir 输出放大截图供人工核对（弦号截图文件名带 s 前缀）
           omr-corpus pima --page <png> [--out <tsv>] [--crop-dir <dir>] [--no-deskew]
-                              [--min-conf <0..1，调试漏检用>]
-                              # 右手字母 p/i/m/a 候选（T-0507 第 21 批）；crop-dir 输出放大截图
+                              [--min-conf <0..1，调试漏检用>] [--no-neighbor]
+                              # 右手字母 p/i/m/a 候选（T-0507 第 21 批）；crop-dir 输出放大截图；
+                              # --no-neighbor 关闭第 34 批同排紧邻字形过滤（只在排查文字误检/召回时用）
           omr-corpus digits --page <png> [--out <tsv>] [--crop-dir <dir>] [--no-deskew]
                               [--min-conf <0..1，调试漏检用>] [--min-height <倍线距>] [--no-neighbor]
                               # 未圈左手数字 0–4 候选（T-0507 第 29 批）；crop-dir 输出放大截图
@@ -392,15 +393,17 @@ private fun pima(args: List<String>): Int {
     val image = if (args.contains("--no-deskew")) raw else OmrDeskewer().deskew(raw).image
     val layout = detectPageLayout(image)
     val minConf = option(args, "min-conf")?.toDoubleOrNull()
+    val baseConfig = if (minConf != null) {
+        OmrRightHandFingeringConfig(
+            minLetterConfidence = minConf,
+            minDetachedLetterConfidence = minConf,
+        )
+    } else {
+        OmrRightHandFingeringConfig()
+    }
+    // 第 41 批：与 digits 的 --no-neighbor 对齐，排查第 34 批文字过滤删掉的候选是文字还是真字母。
     val detector = OmrRightHandFingeringDetector(
-        if (minConf != null) {
-            OmrRightHandFingeringConfig(
-                minLetterConfidence = minConf,
-                minDetachedLetterConfidence = minConf,
-            )
-        } else {
-            OmrRightHandFingeringConfig()
-        },
+        if (args.contains("--no-neighbor")) baseConfig.copy(rejectAdjacentGlyphs = false) else baseConfig,
     )
     val t0 = System.nanoTime()
     val found = detector.detect(image, layout)
