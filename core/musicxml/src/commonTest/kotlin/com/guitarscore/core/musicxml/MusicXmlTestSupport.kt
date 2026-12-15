@@ -151,6 +151,8 @@ private fun assertEventEquals(expected: Event, actual: Event, where: String) {
         same("is_rest", is_rest, a.is_rest)
         same("is_grace", is_grace, a.is_grace)
         same("grace_steal_time", grace_steal_time, a.grace_steal_time)
+        same("grace_type", grace_type, a.grace_type)
+        same("grace_slash", grace_slash, a.grace_slash)
         same("chord_id", chord_id, a.chord_id)
         same("tie", tie, a.tie)
         same("slur_ids", slur_ids, a.slur_ids)

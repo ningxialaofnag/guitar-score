@@ -789,7 +789,8 @@ private class MusicXmlImporter(
         val notePath = "$measurePath/note[$seq]"
         val noteId = noteId(part.partIndex, measureIndex, seq)
         val isChord = note.child("chord") != null
-        val isGrace = note.child("grace") != null
+        val graceElement = note.child("grace")
+        val isGrace = graceElement != null
         val isCue = note.child("cue") != null
 
         val staffIndex = resolveStaffIndex(note, notePath)
@@ -825,6 +826,44 @@ private class MusicXmlImporter(
             note.child("time-modification")?.let {
                 recordUnparsed(notePath, it, "与 <type> 一起无法与 duration 对齐的连音记号")
             }
+        }
+        // L-D6l / 契约 1.2.0：装饰音的 <type> 与 <grace slash>。
+        // 装饰音 duration_tick 恒为 0，无法从时值反推类型；解析时直接保存印刷类型
+        // 与斜杠语义，排版层据此画符尾/是否画斜杠。非装饰音两个字段恒为 null。
+        val graceType: String? = if (isGrace) {
+            note.child("type")?.let { typeElement ->
+                val raw = typeElement.trimmedText.lowercase()
+                if (raw in GRACE_NOTE_TYPES) {
+                    raw
+                } else {
+                    recordUnparsed(
+                        notePath,
+                        typeElement,
+                        "装饰音 type=\"${typeElement.trimmedText}\" 无对应模型值；装饰音类型缺失",
+                    )
+                    null
+                }
+            }
+        } else {
+            null
+        }
+        val graceSlash: Boolean? = if (isGrace) {
+            when (val slashAttr = graceElement?.attr("slash")) {
+                // MusicXML 规范：slash 属性缺省即 no。
+                null -> false
+                "yes" -> true
+                "no" -> false
+                else -> {
+                    recordUnparsed(
+                        notePath,
+                        graceElement!!,
+                        "grace slash=\"$slashAttr\" 无对应模型值；按未携带处理",
+                    )
+                    null
+                }
+            }
+        } else {
+            null
         }
         val durationTick = when {
             isGrace -> 0L
@@ -967,6 +1006,8 @@ private class MusicXmlImporter(
         builder.accidentalDisplay = accidentalDisplay
         builder.tie = tie
         builder.dots = printedDots
+        builder.graceType = graceType
+        builder.graceSlash = graceSlash
         builder.chordGroupId = if (isChord) cursor.lastNonChordNoteId ?: noteId else noteId
         if (!isChord) cursor.lastNonChordNoteId = noteId
         note.child("grace")?.attr("steal-time-previous")?.toDoubleOrNull()?.let {
@@ -2190,6 +2231,10 @@ private class EventBuilder(
     var tie: TieState? = null
     /** L-D6d：MusicXML `<dot>` 个数；无附点为 0（不是 null）。 */
     var dots: Int? = null
+    /** L-D6l：装饰音的 <type>（小写，与 MusicXML 一致）；非装饰音恒为 null。 */
+    var graceType: String? = null
+    /** L-D6l：装饰音是否印刷斜杠（<grace slash>）；非装饰音恒为 null。 */
+    var graceSlash: Boolean? = null
     var graceStealTime: Double? = null
     var dynamics: String? = null
     var stemDirection: StemDirection? = null
@@ -2237,6 +2282,8 @@ private class EventBuilder(
             is_rest = isRest,
             is_grace = isGrace,
             grace_steal_time = if (isGrace) graceStealTime else null,
+            grace_type = if (isGrace) graceType else null,
+            grace_slash = if (isGrace) graceSlash else null,
             chord_id = chordId,
             tie = tie,
             slur_ids = slurIds.distinct().sorted(),
@@ -2301,6 +2348,15 @@ private class EventBuilder(
         )
     }
 }
+
+/**
+ * 装饰音 `<type>` 的 MusicXML 取值（契约 1.2.0 `Event.grace_type`，L-D6l）。
+ * 大小写按 MusicXML 规范为小写；解析时统一转小写。
+ */
+internal val GRACE_NOTE_TYPES: Set<String> = setOf(
+    "1024th", "512th", "256th", "128th", "64th", "32nd", "16th",
+    "eighth", "quarter", "half", "whole", "breve", "long", "maxima",
+)
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 格式识别与 tick 分辨率（导入/导出共用）

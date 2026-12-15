@@ -498,13 +498,24 @@ private class Writer(private val score: Score) {
     ) {
         line(3, "<note>")
         if (isChordMember) line(4, "<chord/>")
-        if (event.is_grace) {
-            val steal = event.grace_steal_time
-            if (steal != null) {
-                line(4, """<grace steal-time-previous="${formatNumber(steal)}"/>""")
-            } else {
-                line(4, "<grace/>")
+        val noteFragments = fragments[notePath].orEmpty()
+        val fragmentNames = noteFragments.map { rootName(it.raw_fragment) }.toSet()
+        // 无法解析的 <grace>（例如 slash 属性取值非法）已进 unparsed，由文末 appendFragments
+        // 原样写回；此时不要再生造一个 <grace>，否则一个 note 里出现两个 grace 元素。
+        val hasGraceFragment = fragmentNames.any { it == "grace" }
+        if (event.is_grace && !hasGraceFragment) {
+            // 契约 1.2.0（L-D6l）：slash=yes/no 原样写回；null（旧数据/未携带）不写属性。
+            // 解析侧按 MusicXML 规范把缺省属性记为 false，所以往返不会丢掉显式 no。
+            val attrs = StringBuilder()
+            when (event.grace_slash) {
+                true -> attrs.append(""" slash="yes"""")
+                false -> attrs.append(""" slash="no"""")
+                null -> Unit
             }
+            event.grace_steal_time?.let { steal ->
+                attrs.append(""" steal-time-previous="${formatNumber(steal)}"""")
+            }
+            if (attrs.isEmpty()) line(4, "<grace/>") else line(4, "<grace$attrs/>")
         }
         val restPath = "$notePath/rest"
         if (event.is_rest) {
@@ -527,8 +538,6 @@ private class Writer(private val score: Score) {
         }
         line(4, "<voice>${event.voice_index + 1}</voice>")
 
-        val noteFragments = fragments[notePath].orEmpty()
-        val fragmentNames = noteFragments.map { rootName(it.raw_fragment) }.toSet()
         val hasTypeFragments = fragmentNames.any { it == "type" || it == "dot" || it == "time-modification" }
         if (!hasTypeFragments && !event.is_grace && event.duration_tick > 0) {
             // L-D6d：Event.dots 是印刷附点数（null=旧数据/未携带，按旧口径由时值推）。
@@ -545,6 +554,13 @@ private class Writer(private val score: Score) {
                     line(4, "</time-modification>")
                 }
             }
+        }
+        if (!hasTypeFragments && event.is_grace) {
+            // L-D6l：装饰音 0 tick，<type> 由 Event.grace_type 原样写回；<dot/> 用
+            // Event.dots 的印刷个数（null=旧数据不写，0=明确无附点）。
+            event.grace_type?.let { line(4, "<type>$it</type>") }
+            val dots = event.dots
+            if (dots != null && dots > 0) repeat(dots) { line(4, "<dot/>") }
         }
         event.accidental_display?.let { accidental ->
             PitchCodec.accidentalXml(accidental.wire)?.let { line(4, "<accidental>$it</accidental>") }
