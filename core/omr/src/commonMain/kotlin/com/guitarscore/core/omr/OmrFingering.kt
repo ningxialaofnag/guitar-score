@@ -1,8 +1,6 @@
 package com.guitarscore.core.omr
 
 import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * 五线谱上手写的「圈号指法」（①–④，左手手指 1–4）候选（T-0507 指法标记识别）。
@@ -11,7 +9,8 @@ import kotlin.math.min
  * [noteIndex] 指向同一份 [OmrPageReading.notes] 的下标（按 x 距离最近且同系统的音符），
  * 未匹配到音符时为 null；它只是**候选**，最终用哪根弦/哪个品仍由指法算法决定。
  *
- * 只识别「圆圈包住数字 1–4」这一种写法；不识别无圈数字、左手 0/5–9、右手 p/i/m/a 字母。
+ * 只识别「圆圈包住数字 1–4」这一种写法；不识别无圈数字、左手 0/5–9、右手 p/i/m/a 字母
+ * （圈内与未圈的右手字母都由 [OmrRightHandFingeringDetector] 处理）。
  * 识别是纯图像启发式（连通域 + 圆环空心 + 内嵌数字模板），不依赖 oemer 模型，因此
  * 不改变现有 4 类符号分类的输出。
  */
@@ -87,75 +86,18 @@ class OmrFingeringDetector(
         val ink = binarize(image)
         val w = image.width
         val h = image.height
-        val total = w * h
 
         // 从页面边界泛洪所有「外部」空白；到不了的空白就是被墨迹封闭的内部空洞。
         // 圈号、字母 o/a、空心符头都会形成空洞，后续按尺寸/近方形/环内数字筛。
         // 这样不依赖「圈」是一个独立连通域：圈与谱线、延长线、音符粘在一起时也能找到它的内孔。
-        val visited = BooleanArray(total)
-        val queue = IntArray(total)
-        var head = 0
-        var tail = 0
-        fun seed(p: Int) {
-            if (!ink[p] && !visited[p]) {
-                visited[p] = true
-                queue[tail++] = p
-            }
-        }
-        for (x in 0 until w) {
-            seed(x)
-            seed((h - 1) * w + x)
-        }
-        for (y in 0 until h) {
-            seed(y * w)
-            seed(y * w + w - 1)
-        }
-        while (head < tail) {
-            val p = queue[head++]
-            val y = p / w
-            val x = p - y * w
-            if (x > 0) seed(p - 1)
-            if (x < w - 1) seed(p + 1)
-            if (y > 0) seed(p - w)
-            if (y < h - 1) seed(p + w)
-        }
-
+        // 空洞扫描抽到 OmrClosedHoleScanner，与圈内右手字母检测共用。
         val out = ArrayList<OmrFingering>()
-
-        // 逐个内部空洞。
-        for (start in 0 until total) {
-            if (ink[start] || visited[start]) continue
-            head = 0
-            tail = 0
-            queue[tail++] = start
-            visited[start] = true
-            var bx0 = w
-            var bx1 = -1
-            var by0 = h
-            var by1 = -1
-            var area = 0
-            while (head < tail) {
-                val p = queue[head++]
-                area++
-                val y = p / w
-                val x = p - y * w
-                if (x < bx0) bx0 = x
-                if (x > bx1) bx1 = x
-                if (y < by0) by0 = y
-                if (y > by1) by1 = y
-                fun grow(n: Int) {
-                    if (!ink[n] && !visited[n]) {
-                        visited[n] = true
-                        queue[tail++] = n
-                    }
-                }
-                if (x > 0) grow(p - 1)
-                if (x < w - 1) grow(p + 1)
-                if (y > 0) grow(p - w)
-                if (y < h - 1) grow(p + w)
-            }
-            val bw = bx1 - bx0 + 1
-            val bh = by1 - by0 + 1
+        for (hole in OmrClosedHoleScanner.holes(ink, w, h)) {
+            val bx0 = hole.x0
+            val by0 = hole.y0
+            val bw = hole.width
+            val bh = hole.height
+            val area = hole.area
             if (bw < config.minDiameterPx || bh < config.minDiameterPx) continue
             if (bw > config.maxDiameterPx || bh > config.maxDiameterPx) continue
             val aspect = bw.toDouble() / bh.toDouble()
@@ -163,8 +105,8 @@ class OmrFingeringDetector(
             val fill = area.toDouble() / (bw.toDouble() * bh.toDouble())
             if (fill < config.minHoleRatio || fill > config.maxHoleFill) continue
 
-            val cx = bx0 + bw / 2.0
-            val cy = by0 + bh / 2.0
+            val cx = hole.centerX
+            val cy = hole.centerY
             val system = nearestNotationSystem(cy, layout)
             if (system != null) {
                 val pitch = system.linePitchPx
@@ -175,71 +117,18 @@ class OmrFingeringDetector(
             }
 
             // 空洞范围内与 bbox 边界连通的墨迹属于圈/谱线等外部结构；
-            // 连不到边界的墨迹才是环内数字（数字不碰圈）。用局部 8 邻接泛洪。
-            val localInk = BooleanArray(bw * bh)
-            for (y in 0 until bh) {
-                for (x in 0 until bw) {
-                    if (ink[(by0 + y) * w + (bx0 + x)]) localInk[y * bw + x] = true
-                }
-            }
-            val reach = BooleanArray(bw * bh)
-            val localQueue = IntArray(bw * bh)
-            head = 0
-            tail = 0
-            fun seedInk(x: Int, y: Int) {
-                val i = y * bw + x
-                if (localInk[i] && !reach[i]) {
-                    reach[i] = true
-                    localQueue[tail++] = i
-                }
-            }
-            for (x in 0 until bw) {
-                seedInk(x, 0)
-                seedInk(x, bh - 1)
-            }
-            for (y in 0 until bh) {
-                seedInk(0, y)
-                seedInk(bw - 1, y)
-            }
-            while (head < tail) {
-                val p = localQueue[head++]
-                val y = p / bw
-                val x = p - y * bw
-                for (dy in -1..1) {
-                    val ny = y + dy
-                    if (ny !in 0 until bh) continue
-                    for (dx in -1..1) {
-                        if (dx == 0 && dy == 0) continue
-                        val nx = x + dx
-                        if (nx !in 0 until bw) continue
-                        val n = ny * bw + nx
-                        if (localInk[n] && !reach[n]) {
-                            reach[n] = true
-                            localQueue[tail++] = n
-                        }
-                    }
-                }
-            }
-            val digit = ArrayList<Int>()
-            for (y in 0 until bh) {
-                for (x in 0 until bw) {
-                    val i = y * bw + x
-                    if (localInk[i] && !reach[i]) {
-                        digit += bx0 + x
-                        digit += by0 + y
-                    }
-                }
-            }
+            // 连不到边界的墨迹才是环内数字（数字不碰圈）。
+            val digit = OmrClosedHoleScanner.innerInk(ink, w, h, hole)
             if (digit.size / 2 < config.minDigitArea) continue
-            val digitHit = classifyDigit(Hole(area, bw, bh, digit.toIntArray())) ?: continue
+            val digitHit = classifyDigit(Hole(area, bw, bh, digit)) ?: continue
             if (digitHit.confidence < config.minDigitConfidence) continue
 
             // 洞的 bbox 是圈内沿；向外补 2 px 近似圈外沿（仅用于展示框/半径，不参与判定）。
             val grow = 2
             val left = (bx0 - grow).coerceAtLeast(0)
             val top = (by0 - grow).coerceAtLeast(0)
-            val right = (bx1 + 1 + grow).coerceAtMost(w)
-            val bottom = (by1 + 1 + grow).coerceAtMost(h)
+            val right = (hole.x1 + 1 + grow).coerceAtMost(w)
+            val bottom = (hole.y1 + 1 + grow).coerceAtMost(h)
             out += OmrFingering(
                 finger = digitHit.finger,
                 centerX = cx,
@@ -351,123 +240,14 @@ class OmrFingeringDetector(
         return mask
     }
 
-    /** 把空洞内暗像素归一化成 5×7 网格，与 1–4 模板做软 IoU。 */
+    /**
+     * 把空洞内暗像素归一化成 5×7 网格，与 0–9 模板做软 IoU（模板与分类在 [OmrCircleDigits]，
+     * 与圈内右手字母的数字复核共用）；只产出 1–4，5–9 与 0 分对后丢弃。
+     */
     private fun classifyDigit(hole: Hole): Digit? {
-        val pixels = hole.digitPixels
-        val digitArea = pixels.size / 2
-        if (digitArea < config.minDigitArea) return null
-        var minX = Int.MAX_VALUE
-        var maxX = Int.MIN_VALUE
-        var minY = Int.MAX_VALUE
-        var maxY = Int.MIN_VALUE
-        for (i in 0 until digitArea) {
-            val x = pixels[2 * i]
-            val y = pixels[2 * i + 1]
-            if (x < minX) minX = x
-            if (x > maxX) maxX = x
-            if (y < minY) minY = y
-            if (y > maxY) maxY = y
-        }
-        val dw = maxX - minX + 1
-        val dh = maxY - minY + 1
-        if (dw <= 0 || dh <= 0) return null
-        // 数字在圆里应当是瘦高的；正方形/横躺的小黑块通常是环内噪点或符号残片。
-        val aspect = dw.toDouble() / dh.toDouble()
-        if (aspect > 1.1 || aspect < 0.18) return null
-        if (dw >= hole.holeWidth * 0.92 || dh >= hole.holeHeight * 0.92) return null
-
-        val grid = DoubleArray(GRID_W * GRID_H)
-        // 等比缩放并在网格内居中：不能用紧包围盒硬拉伸到 5×7，
-        // 否则像「1」这样只占 3 列的窄数字会被横向拉宽、和模板对不上。
-        val scale = max(dw.toDouble() / GRID_W, dh.toDouble() / GRID_H)
-        val offsetX = (GRID_W - dw / scale) / 2.0
-        val offsetY = (GRID_H - dh / scale) / 2.0
-        for (i in 0 until digitArea) {
-            val gx = ((pixels[2 * i] - minX) / scale + offsetX).toInt().coerceIn(0, GRID_W - 1)
-            val gy = ((pixels[2 * i + 1] - minY) / scale + offsetY).toInt().coerceIn(0, GRID_H - 1)
-            grid[gy * GRID_W + gx] += 1.0
-        }
-        for (i in grid.indices) grid[i] /= (scale * scale)
-
-        var bestFinger = -1
-        var bestScore = 0.0
-        for ((finger, template) in TEMPLATES) {
-            var inter = 0.0
-            var union = 0.0
-            for (i in grid.indices) {
-                val v = grid[i].coerceIn(0.0, 1.0)
-                val t = template[i].toDouble()
-                inter += min(v, t)
-                union += max(v, t)
-            }
-            val score = if (union <= 0.0) 0.0 else inter / union
-            if (score > bestScore) {
-                bestScore = score
-                bestFinger = finger
-            }
-        }
-        if (bestFinger < 0) return null
-        // 模板集含 0–9：5–9 与 0 只为把「不是 1–4」的形状正确分走，不产出候选。
-        if (bestFinger !in 1..4) return null
-        return Digit(bestFinger, bestScore)
-    }
-
-    private companion object {
-        const val GRID_W = 5
-        const val GRID_H = 7
-
-        /**
-         * 5×7 软模板：0–9 各三套，取自 Times New Roman / Georgia / Arial 的数字字形
-         * （每套一个 35 位十六进制串，行优先；0–F 对应格内覆盖率 0.0–1.0）。
-         * 保留 0 与 5–9 是为了把非 1–4 的圈号分到正确类别再丢弃，而不是让它们以低分误撞进 1–4。
-         * 实测：在 40 个真实圈号数字（doc12 p0030 与 doc21 p0021，含 0/5/6）上，
-         * 5×7 多字体模板 40/40 分类正确；8×12 同字体模板只有 30/40（该字体的「4」会丢）。
-         */
-        val TEMPLATES: List<Pair<Int, FloatArray>> = listOf(
-            digitTemplate(0, "085804808495059A505A950694708407470"),
-            digitTemplate(0, "0131059294D203CF101ED203C592A401310"),
-            digitTemplate(0, "1BBB176067A202AB202BA203A760671BBB1"),
-            digitTemplate(1, "04C0000D0000C0000C0000C0000C0002E30"),
-            digitTemplate(1, "36D3035F2001F2001F2001F2001F204AFB4"),
-            digitTemplate(1, "003B006CC0052C0001B0001C0001C0001B0"),
-            digitTemplate(2, "1ACA0400B5000830009000610052016DBC7"),
-            digitTemplate(2, "05740A40A7B308B001C406820B988876766"),
-            digitTemplate(2, "1BBC38603B0004A002C204C303C100BEDDA"),
-            digitTemplate(3, "08CA0100C100170018D100086000634A650"),
-            digitTemplate(3, "286B287097001B3028920005BB305A57692"),
-            digitTemplate(3, "2BBA174085003B3018B30003AA40592BBB2"),
-            digitTemplate(4, "001C0007D0052C0240C0A88E7233D2000C0"),
-            digitTemplate(4, "002E0018E0081E0620D0B99F9000E0000D0"),
-            digitTemplate(4, "002E000BE0085D0390C0C87E6455E4000C0"),
-            digitTemplate(5, "03DD4081001BE60002D300055000625B630"),
-            digitTemplate(5, "0EDD72600047850341A70005BB306958691"),
-            digitTemplate(5, "1FDD6480007BB91650880002CB40692BBA1"),
-            digitTemplate(6, "00752093004B540981B5A50596705608570"),
-            digitTemplate(6, "018601B10078650B72A7C304B9605919691"),
-            digitTemplate(6, "1ABC276046B4860CA397B302B860491ABB2"),
-            digitTemplate(7, "3DDD8300630009000180006300090001700"),
-            digitTemplate(7, "CDCDA600630008000620018000720018000"),
-            digitTemplate(7, "BDDEC000B30078001D1005900094000C200"),
-            digitTemplate(8, "17481560742D58006D50372D36505618461"),
-            digitTemplate(8, "296A2850596C2751ADC1B207BC202C49683"),
-            digitTemplate(8, "2BBB1760774A3B44B8B3B203AA404A2BBB2"),
-            digitTemplate(9, "1758074075A50595A188045B30048014600"),
-            digitTemplate(9, "296A1A4069C303C7A28B04587002B106710"),
-            digitTemplate(9, "2CBA1A4058B203B793AB0684A630762BB90"),
-        )
-
-        fun digitTemplate(finger: Int, hex: String): Pair<Int, FloatArray> {
-            require(hex.length == GRID_W * GRID_H) { "模板 $finger 长度应为 ${GRID_W * GRID_H}：${hex.length}" }
-            val out = FloatArray(GRID_W * GRID_H) { i ->
-                val v = when (val c = hex[i]) {
-                    in '0'..'9' -> c - '0'
-                    in 'A'..'F' -> c - 'A' + 10
-                    in 'a'..'f' -> c - 'a' + 10
-                    else -> error("模板 $finger 含非十六进制字符：$c")
-                }
-                v / 15f
-            }
-            return finger to out
-        }
+        val hit = OmrCircleDigits.classify(hole.digitPixels, hole.holeWidth, hole.holeHeight, config.minDigitArea)
+            ?: return null
+        if (hit.digit !in 1..4) return null
+        return Digit(hit.digit, hit.confidence)
     }
 }
