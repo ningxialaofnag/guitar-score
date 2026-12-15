@@ -136,6 +136,9 @@ class LayoutEventXTest {
     @Test
     fun glyph_coordinates_are_derived_from_event_x_only() {
         // F-04 的「渲染层不许自算」在排版侧的等价断言：字形中心只能来自 event_x ± 半个字宽。
+        // L-D10b 的例外：同列相邻二度的奇数位符头在 event_x 之上右移一个符头宽；
+        // 本夹具是单音列（无二度），下面这些「中心 = event_x」的断言仍逐位成立，
+        // 二度错位由 SecondNoteheadTest 单独覆盖。
         val layout = buildLayout(simpleScore(60))
         for (index in 0 until layout.system_count) {
             val system = layout.system(index)

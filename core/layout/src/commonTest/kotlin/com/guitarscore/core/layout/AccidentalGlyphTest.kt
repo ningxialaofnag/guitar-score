@@ -98,7 +98,8 @@ class AccidentalGlyphTest {
     @Test
     fun chord_seconds_stagger_the_upper_accidental_one_column_left() {
         // L-D10：F#4 与 G4 是相邻二度（F/G 步数相差 1），又都带临时记号。低音记号
-        // 保持原位，高音记号向左让出一个记号宽，两个盒不重叠；符头仍共用 event_x。
+        // 保持原位，高音记号向左让出一个记号宽，两个盒不重叠。
+        // L-D10b：符头另外错位（高音符头右移一个符头宽），但 `event_x` 仍是同一个。
         val low = event("n1", 0, midi = 66, stringId = 2, fret = 2, chordId = "c1").sharp()
         val high = event("n2", 0, midi = 67, stringId = 1, fret = 3, chordId = "c1")
             .copy(accidental_display = AccidentalDisplay.NATURAL)
@@ -115,10 +116,10 @@ class AccidentalGlyphTest {
             accidentals[1].x + width <= accidentals[0].x + 1e-9,
             "错开后高音记号右缘不得压住低音记号左缘",
         )
-        // 两者仍是同一个 event_x 的列（符头共用 x），错开的只是记号。
+        // 两者仍是同一个 event_x 的列；记号错开在左、符头错位在右，互不替代。
         val heads = glyphs.filter { it.kind == "notehead" }
         assertEquals(2, heads.size)
-        assertEquals(heads[0].x, heads[1].x, 1e-9)
+        assertEquals(rules.notehead_width_spaces * space, heads[1].x - heads[0].x, 1e-9, "L-D10b 高音符头右移一个符头宽")
         assertEquals(result.eventX(0), result.eventX(1), 1e-9)
     }
 
