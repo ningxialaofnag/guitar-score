@@ -9,6 +9,7 @@ import com.guitarscore.contract.LinearEvent
 import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.contract.MidiPitch
 import com.guitarscore.contract.PlaybackMapEntry
+import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.StringTuning
 import com.guitarscore.contract.TieState
 import com.guitarscore.contract.Tuning
@@ -105,8 +106,17 @@ internal object ContractTimelineFixture {
         review_status = null,
     )
 
-    /** 把一组事件按顺序展开成时间轴（`linear_index == 下标`）。 */
-    fun timeline(events: List<Event>, revision: Long = 1L): LinearTimeline {
+    /**
+     * 把一组事件按顺序展开成时间轴（`linear_index == 下标`）。
+     *
+     * @param slurKinds 起点事件的 `slur_id → 种类`，键是 note_id。终点不给。
+     *   不传就等于旧时间轴（`slur_kinds` 全空），求解器按 LEGATO 回退。
+     */
+    fun timeline(
+        events: List<Event>,
+        revision: Long = 1L,
+        slurKinds: Map<String, Map<String, SlurKind>> = emptyMap(),
+    ): LinearTimeline {
         val linear = events.mapIndexed { index, event ->
             LinearEvent(
                 linear_index = index,
@@ -120,6 +130,7 @@ internal object ContractTimelineFixture {
                 pitch_midi = event.pitch_midi,
                 is_rest = event.is_rest,
                 source_event = event,
+                slur_kinds = slurKinds[event.note_id] ?: emptyMap(),
             )
         }
         val playback = linear.map { event ->

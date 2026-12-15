@@ -80,10 +80,10 @@ data class FingeringSolverSettings(
  *
  * 1. `LinearTimeline` 没有 tempo / `ticks_per_quarter`：换把可行性依赖毫秒，只能由
  *    [FingeringSolverSettings] 给默认值。同一份谱面换速度后，硬约束判定会不同。
- * 2. `LinearTimeline` 只带 `slur_ids`，不带 `Score.slurs` 的连音**种类**：
- *    `hammer_on`/`pull_off`/`slide` 在本层不可区分，只能按 `LEGATO` 处理
- *    （同弦 + 目标右手为空）。`is_slide` 因此恒为 false。引擎本身支持三种连音
- *    （见 [FingeringSlur]），A2/A0 把种类补进时间轴后即可无损打开。
+ * 2. ~~`LinearTimeline` 只带 `slur_ids`，不带 `Score.slurs` 的连音种类~~
+ *    **已补**：A2 展开时把起点事件的 `slur_id → 种类` 带进 `LinearEvent.slur_kinds`，
+ *    本层据此设置 `FingeringSlur.kind`（hammer_on/pull_off 要求同弦同把位，
+ *    slide 两端 `is_slide=true`）；只有空 map（旧时间轴或悬挂引用）才退回 `LEGATO`。
  * 3. `SolveOptions.locked_note_ids` 只说「不许改」，没有携带锁定值：本实现从
  *    `LinearEvent.source_event` 的 `string_id/fret/left_finger` 取原值（导入谱带的
  *    既有指法就是它）；没有原值的锁视为无法保持，整体失败（契约 H4 的「无法保持时
@@ -453,6 +453,13 @@ class FingeringSolverImpl(
         val stepOfLinear: IntArray,
     )
 
+    /** 一个连音端点：所在手型与音下标，以及在「它是起点」时从事件上取到的种类。 */
+    private data class SlurOccurrence(
+        val chordIndex: Int,
+        val noteIndex: Int,
+        val kind: SlurKind?,
+    )
+
     private fun prepare(
         timeline: LinearTimeline,
         forced: Map<String, ForcedPlacement>,
@@ -543,13 +550,18 @@ class FingeringSolverImpl(
             }
         }
 
-        // 连音：同一个 slur_id 的相邻端点配对。种类不可得 → LEGATO（见类 KDoc 缺口 2）。
+        // 连音：同一个 slur_id 的相邻端点配对。种类取起点事件的 `slur_kinds`（契约：
+        // 只有作为起点的那个事件带种类）；拿不到（空 map / 旧时间轴）才退回 LEGATO。
         val slurs = ArrayList<FingeringSlur>()
-        val slurOccurrences = LinkedHashMap<String, MutableList<Pair<Int, Int>>>()
+        val slurOccurrences = LinkedHashMap<String, MutableList<SlurOccurrence>>()
         for (event in events) {
             val position = noteKey[event.note_id] ?: continue
             for (slurId in event.source_event.slur_ids) {
-                slurOccurrences.getOrPut(slurId) { mutableListOf() } += position
+                slurOccurrences.getOrPut(slurId) { mutableListOf() } += SlurOccurrence(
+                    chordIndex = position.first,
+                    noteIndex = position.second,
+                    kind = event.slur_kinds[slurId],
+                )
             }
         }
         for ((_, occurrences) in slurOccurrences) {
@@ -557,14 +569,15 @@ class FingeringSolverImpl(
             for (index in 1 until occurrences.size) {
                 val from = occurrences[index - 1]
                 val to = occurrences[index]
-                if (from.first == to.first) continue
-                val ordered = if (from.first < to.first) from to to else to to from
+                if (from.chordIndex == to.chordIndex) continue
+                val ordered = if (from.chordIndex < to.chordIndex) from to to else to to from
                 slurs += FingeringSlur(
-                    fromChordIndex = ordered.first.first,
-                    fromNoteIndex = ordered.first.second,
-                    toChordIndex = ordered.second.first,
-                    toNoteIndex = ordered.second.second,
-                    kind = SlurKind.LEGATO,
+                    fromChordIndex = ordered.first.chordIndex,
+                    fromNoteIndex = ordered.first.noteIndex,
+                    toChordIndex = ordered.second.chordIndex,
+                    toNoteIndex = ordered.second.noteIndex,
+                    // 种类在起点事件上；相邻两遍起点判定按时间轴顺序，不是按 note_id。
+                    kind = ordered.first.kind ?: SlurKind.LEGATO,
                 )
             }
         }
@@ -902,4 +915,3 @@ class FingeringSolverImpl(
         private const val WEIGHTS_VERSION_PREFIX = "rules/"
     }
 }
-
