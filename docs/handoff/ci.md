@@ -30,12 +30,18 @@ bash _ci/ci.sh --out build/ci               # 报告目录（默认 build/ci）
 |---|---|---|
 | `--role A#` | 交给 `check_boundary.py` 的角色；决定写权边界怎么判 | 空（G0 会判红，这是有意的） |
 | `--range R` | 显式提交区间，如 `HEAD~1..HEAD` | 空 |
-| `--base B` | 没有 range 时跟哪个分支比 | `main` |
+| `--base B` | 没有 range 时跟哪个分支比 | CI `main`；本地自动取最近业务提交的父提交 |
 | `--quick` / `--full` | 是否跑视觉回归 | `full` |
 | `--strict` | 把「未验证」类的 skip 升级为失败 | 关 |
 | `--out DIR` | 报告目录 | `build/ci` |
 
 取范围的三级优先：`--range` > `--base`（`CI=1` 时） > 暂存区（本地 `git add` 之后）。
+
+**本地默认范围（2026-12-15 修）**：直接提交到 `main` 后 `main...HEAD` 是空区间，写权边界与
+改动规模会一直显示「0 文件」，门禁等于失效。现在不带 `BASE`/`G0_RANGE` 运行 `_ci/g0.sh` 时，
+会取最近一笔非 `chore(progress)` 的业务提交，按 `父提交..该提交` 检查；`bin/sync.sh` 异步补的
+进度记账提交会被跳过。多提交批次仍应显式传 `G0_RANGE`（如 `G0_RANGE=HEAD~3..HEAD`）；CI 行为
+不变，仍由 `_ci/ci.sh` 注入 `BASE` 或 `--range`。
 
 ## 3. 严格模式到底卡什么
 
@@ -123,6 +129,9 @@ build/ci/report.json   {when, commit, branch, role, range, mode, strict,
 ## 7. 已知缺口
 
 - **没有远端 runner**：本机是唯一执行点，人不在机器前就不会有构建。
+- **本地 G0 默认范围已修**：此前 `BASE=main` 在直接提交到 `main` 后会让边界/规模检查读到
+  空 diff；现在本地缺省检查最近一笔业务提交，见 §2。`_ci/ci.sh` 本地调用仍需显式 `--range`
+  才会得到同样的真实范围（它按 CI 语义运行）。
 - **`ohosArm64` 未验证**：见 §5，归 T-0601。
 - **pre-push 钩子没挂门禁**：`bin/hooks` 里只有 `post-commit`（推 Gitee），
   推送前不跑 `_ci/ci.sh`。原因是 pre-push 拿不到「这次是哪个角色在提交」，

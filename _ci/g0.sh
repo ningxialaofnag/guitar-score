@@ -2,7 +2,7 @@
 # G0 提交门（手册 §8.2 八条）。每次 PR 前跑一次：bash _ci/g0.sh
 # 只做「语言无关、现在就能做」的检查；还不能自动化的一律明说「未实现」，不假装通过。
 #
-#   bash _ci/g0.sh                 按当前 git 改动检查
+#   bash _ci/g0.sh                 本地默认检查最近一笔业务提交（跳过 chore(progress)）
 #   ROLE=A1 bash _ci/g0.sh         指定角色做边界检查（CI 里由 PR 作者角色注入）
 #   bash _ci/g0.sh --seal          契约快照盖章（A0 改了契约、带 RFC 时用）
 #   CI=1 G0_RANGE=HEAD~1..HEAD bash _ci/g0.sh   交给 _ci/ci.sh 时的形态（无颜色、按提交查）
@@ -11,7 +11,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 PY=${PY:-python3}
 ROLE=${ROLE:-}
-BASE=${BASE:-main}
+BASE=${BASE:-}
 RFC=${RFC:-}
 FAIL=0
 
@@ -27,7 +27,26 @@ else
   skip() { printf '  \033[33m·\033[0m %s\n' "$1"; }
 fi
 
-echo "G0 提交门　角色=${ROLE:-未指定}　基线=${BASE}"
+# 本地直接提交到 main 时，BASE=main 会让 `main...HEAD` 是空区间，写权边界与
+# 改动规模两条会永远显示 0 文件。post-commit 钩子还会异步补一笔
+# chore(progress)，所以本地缺省检查「最近一笔业务提交」，而不是 HEAD。
+# 多提交批次或 CI 请显式给 G0_RANGE / BASE。
+if [ -z "${G0_RANGE:-}" ] && [ "${CI:-0}" != "1" ] && [ -z "$BASE" ]; then
+  CHECKED_COMMIT=$(git log --format='%H%x09%s' -50 2>/dev/null \
+    | awk -F '\t' '$2 !~ /^chore\(progress\):/ {print $1; exit}')
+  if [ -n "$CHECKED_COMMIT" ]; then
+    CHECKED_PARENT=$(git rev-parse --verify -q "$CHECKED_COMMIT^" 2>/dev/null || true)
+    if [ -n "$CHECKED_PARENT" ]; then
+      G0_RANGE="$CHECKED_PARENT..$CHECKED_COMMIT"
+      echo "本地模式：检查最近一笔业务提交 ${CHECKED_COMMIT:0:7}（跳过 chore(progress) 记账提交）"
+    fi
+  fi
+fi
+if [ -z "${G0_RANGE:-}" ] && [ "${CI:-0}" = "1" ] && [ -z "$BASE" ]; then
+  BASE=main
+fi
+
+echo "G0 提交门　角色=${ROLE:-未指定}　范围=${G0_RANGE:-${BASE:-未指定}}"
 
 # ── 1. 静态检查 ────────────────────────────────────────────────
 if [ -f Makefile ] && grep -q '^lint:' Makefile; then
