@@ -33,7 +33,7 @@ class HomrOmrAdapterTest {
         coordinates = cx to cy, imageCoordinates = cx to cy, imageBox = box(cx, cy),
     )
 
-    private fun result(): HomrRecognitionResult {
+    private fun result(circledRightHand: Boolean = false): HomrRecognitionResult {
         val tokens = listOf(
             token("clef_G2_8vb", position = "upper", cx = 100f, cy = 300f),
             token("keySignature_0", position = "upper", cx = 160f, cy = 300f),
@@ -53,7 +53,7 @@ class HomrOmrAdapterTest {
         )
         val rightHand = OmrRightHandFingering(
             letter = "m", centerX = 405.0, centerY = 280.0, confidence = 0.8,
-            bbox = PixelRect(396, 266, 414, 294),
+            bbox = PixelRect(396, 266, 414, 294), circled = circledRightHand,
         )
         return HomrRecognitionResult(
             musicXml = doc.xml,
@@ -68,6 +68,18 @@ class HomrOmrAdapterTest {
             rightHandFingeringMatches = listOf(HomrRightHandFingeringMatch(0, 4, "m", 0.8, 405.0, 280.0)),
             generatedNotes = doc.notes,
         )
+    }
+
+    @Test
+    fun circledRightHandCandidateIsMentionedInWarning() {
+        val page = RasterPage("p1", 1000, 1000, 300, ImageFormat.PNG, ByteArray(4))
+        val proof = HomrOmrAdapter().toProofreadingPage(result(circledRightHand = true), page, 0, 123)
+        val warnings = proof.page.warnings
+        assertTrue(
+            warnings.any { it.contains("右手字母候选 1 个") && it.contains("其中圈内 1 个") },
+            "圈内字母要在警告里注明：$warnings",
+        )
+        assertEquals("m", proof.rightHandMatches.single().letter)
     }
 
     @Test
