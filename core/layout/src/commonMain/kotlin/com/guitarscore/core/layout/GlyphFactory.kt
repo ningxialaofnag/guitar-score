@@ -338,21 +338,37 @@ internal class GlyphFactory(
                 )
             }
             removeDuplicateLedgerLines(columnDrafts)
-            val rhythmInfo = plan.columnInfo[slice.first_column + offset]
-            val beamGroup = rhythmInfo.beamGroupId?.let { id ->
-                plan.beamGroups.firstOrNull { it.groupId == id }
+            // L-D11：同 onset 的多声部按声部各自成组，各自发符干/符尾；单声部仍只有
+            // 一组（与 L-D6b 逐位一致）。符杠组完整落在本行时，该声部的符干交给
+            // emitBeamGlyphs 画，其余组仍走逐音符干/符尾。
+            val stemGroups = plan.columnStemGroups[slice.first_column + offset]
+            if (column.is_grace) {
+                stemGroups.firstOrNull()?.let { group ->
+                    emitGraceRhythmGlyphs(
+                        columnDrafts = columnDrafts,
+                        column = column,
+                        x = x,
+                        vertical = vertical,
+                        direction = group.direction,
+                    )
+                }
+            } else {
+                for (group in stemGroups) {
+                    val beamGroup = group.beamGroupId?.let { id ->
+                        plan.beamGroups.firstOrNull { it.groupId == id }
+                    }
+                    val beamedHere = beamGroup != null && beamGroup.columnIndices.all {
+                        it in slice.first_column until slice.end_column
+                    }
+                    emitColumnRhythmGlyphs(
+                        columnDrafts = columnDrafts,
+                        group = group,
+                        x = x,
+                        vertical = vertical,
+                        beamedHere = beamedHere,
+                    )
+                }
             }
-            val beamedHere = beamGroup != null && beamGroup.columnIndices.all {
-                it in slice.first_column until slice.end_column
-            }
-            emitColumnRhythmGlyphs(
-                columnDrafts = columnDrafts,
-                column = column,
-                x = x,
-                vertical = vertical,
-                info = rhythmInfo,
-                beamedHere = beamedHere,
-            )
             if (columnDrafts.isNotEmpty()) {
                 chunks.add(GlyphChunk(columnDrafts, offset))
             }
@@ -650,37 +666,35 @@ internal class GlyphFactory(
     }
 
     /**
-     * 一列的符干与（逐音符尾时的）符尾（L-D6b）。
+     * 一组同声部音符的符干与（逐音符尾时的）符尾（L-D6b/L-D11）。
      *
      * 符干锚点：
      * - 向上：贴在符头右缘，`x = event_x + 符头半宽 − 符干粗`；
      * - 向下：贴在符头左缘，`x = event_x − 符头半宽`；
-     * - 一根符干从最远符头中心起再伸出 [LayoutRules.stem_length_spaces]；
-     * - 同列（和弦/多声部同时发声）共用一根符干与一个符尾。
+     * - 一根符干从本组最远符头中心起再伸出 [LayoutRules.stem_length_spaces]。
+     *
+     * L-D11 之前，一列（同 onset 的和弦/多声部）共用这一组；现在多声部按
+     * `voice_index` 拆成 [StemGroupInfo]，每个声部各自发符干/符尾。单声部列仍只有
+     * 一组，几何与旧行为逐位相同。
      *
      * 符尾只从符干右侧伸出，位置在符干端点：上符干在顶端（墨迹向下），下符干在底端
      * （墨迹向上）。`text` 是语义 token（如 `"eighth_up"`），渲染层映射 SMuFL 码位。
      *
-     * 成杠的列不在本函数画符干/符尾：符干长度要由整组的符杠线决定，放在
+     * 成杠的组不在本函数画符干/符尾：符干长度要由整组的符杠线决定，放在
      * [emitBeamGlyphs] 里一起画。本函数若 `beamedHere` 为真只跳过。
      */
     private fun emitColumnRhythmGlyphs(
         columnDrafts: MutableList<GlyphDraft>,
-        column: LayoutColumn,
+        group: StemGroupInfo,
         x: Double,
         vertical: VerticalMapper,
-        info: ColumnRhythmInfo,
         beamedHere: Boolean,
     ) {
-        if (column.is_grace) {
-            emitGraceRhythmGlyphs(columnDrafts, column, x, vertical, info)
-            return
-        }
-        val value = info.value ?: return
+        val value = group.value ?: return
         if (!value.needsStem || beamedHere) return
-        val notes = column.events.filter { !it.is_rest && !it.is_grace }
+        val notes = group.events
         if (notes.isEmpty()) return
-        val direction = info.direction ?: return
+        val direction = group.direction ?: return
         val space = rules.space_px
         val noteheadHalf = rules.notehead_width_spaces * space / 2.0
         val thickness = rules.stem_thickness_spaces * space
@@ -714,7 +728,7 @@ internal class GlyphFactory(
             eventLinearIndex = anchorIndex,
         )
         // 成杠且在本 system 内时上面已经返回；能走到这里就是逐音符尾（包括符杠组被
-        // 异常切开的兜底），所以用 value.flags 而不是 info.flags（后者对成杠列为 0）。
+        // 异常切开的兜底），所以用本组 value.flags。
         if (value.flags <= 0) return
         // 逐音符尾：上符干符尾盒从端点向下，下符干从端点向上（墨迹盒只是元数据，
         // 渲染层用真实字体墨迹对齐端点）。
@@ -751,11 +765,11 @@ internal class GlyphFactory(
         column: LayoutColumn,
         x: Double,
         vertical: VerticalMapper,
-        info: ColumnRhythmInfo,
+        direction: StemDirection?,
     ) {
         val notes = column.events.filter { !it.is_rest }
         if (notes.isEmpty()) return
-        val direction = info.direction ?: return
+        if (direction == null) return
         val space = rules.space_px
         val headHalf = rules.grace_notehead_width_spaces * space / 2.0
         val thickness = rules.grace_stem_thickness_spaces * space
@@ -840,9 +854,14 @@ internal class GlyphFactory(
             val groupColumns = group.columnIndices.map { globalIndex ->
                 val column = columns[globalIndex]
                 val x = xs[globalIndex - slice.first_column]
-                val centers = column.events
-                    .filter { !it.is_rest && !it.is_grace }
-                    .map { vertical.staffY(it) }
+                // L-D11：符干长度/符尾层数只看本符杠组所属声部；同 onset 另一声部
+                // 的音不能把符干拉长或增加符杠层数。
+                val groupEvents = column.events.filter {
+                    !it.is_rest && !it.is_grace && it.source.voice_index == group.voiceIndex
+                }.ifEmpty {
+                    column.events.filter { !it.is_rest && !it.is_grace }
+                }
+                val centers = groupEvents.map { vertical.staffY(it) }
                 val stemX = when (direction) {
                     StemDirection.UP -> x + noteheadHalf - thickness
                     StemDirection.DOWN -> x - noteheadHalf
@@ -851,8 +870,8 @@ internal class GlyphFactory(
                     globalIndex = globalIndex,
                     topCenter = centers.minOrNull() ?: vertical.staffY(column.events.first()),
                     bottomCenter = centers.maxOrNull() ?: vertical.staffY(column.events.first()),
-                    flags = Rhythm.columnValue(column, ticksPerQuarter)?.flags ?: 0,
-                    anchor = column.events.firstOrNull { !it.is_rest }?.primary_linear_index,
+                    flags = Rhythm.columnValue(groupEvents, ticksPerQuarter)?.flags ?: 0,
+                    anchor = groupEvents.firstOrNull()?.primary_linear_index,
                     stemX = stemX,
                 )
             }

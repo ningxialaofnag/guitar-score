@@ -413,6 +413,11 @@ internal fun mapLinearIndicesToColumns(columns: List<LayoutColumn>, eventCount: 
 internal class SpacingModel(
     private val rules: LayoutRules,
     ticksPerQuarter: Int,
+    /**
+     * L-D11：引擎传入同一份节奏计划，让宽度模型按声部知道符尾/符杠；直接构造
+     * 本模型的测试不传，退回按列估算。
+     */
+    private val rhythmPlan: RhythmPlan? = null,
 ) {
     private val ticksPerQuarter: Double = if (ticksPerQuarter > 0) ticksPerQuarter.toDouble() else 480.0
 
@@ -428,7 +433,7 @@ internal class SpacingModel(
         // L-D6b：有效符杠组内的音符不逐音符尾，宽度模型必须知道哪些组真的成杠，
         // 否则会把已经连成符杠的八分/十六分也按符尾留白（右包络多出 1.25 space）。
         val beamedGroups = Rhythm.validBeamGroupIds(columns, ticksPerQuarter.toInt())
-        val widthModel = MinWidthModel(rules, ticksPerQuarter.toInt(), beamedGroups)
+        val widthModel = MinWidthModel(rules, ticksPerQuarter.toInt(), beamedGroups, rhythmPlan)
         val metrics = Array(columns.size) { index ->
             widthModel.metrics(columns[index])
         }

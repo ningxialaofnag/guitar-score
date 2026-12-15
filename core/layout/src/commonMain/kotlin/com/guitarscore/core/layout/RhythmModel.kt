@@ -123,14 +123,22 @@ internal object Rhythm {
 
     /** 一列最带「节奏信息」的音符：取基本时值最短的那个（附点/连音不影响符尾层数）。 */
     fun columnValue(column: LayoutColumn, ticksPerQuarter: Int): NoteValue? =
-        column.events.asSequence()
+        columnValue(column.events, ticksPerQuarter)
+
+    /** 一组音符（同声部/同列）里时值最短的那个；符尾层数只看这一组。 */
+    fun columnValue(events: List<LayoutEvent>, ticksPerQuarter: Int): NoteValue? =
+        events.asSequence()
             .filter { !it.is_rest && !it.is_grace }
             .mapNotNull { valueOf(it, ticksPerQuarter) }
             .minByOrNull { it.baseQuarters }
 
     /** 一列里第一个显式声明的符干方向（和弦各音通常相同，取第一个声明）。 */
     fun explicitDirection(column: LayoutColumn): StemDirection? =
-        column.events.asSequence()
+        explicitDirection(column.events)
+
+    /** 一组音符里第一个显式声明的符干方向。 */
+    fun explicitDirection(events: List<LayoutEvent>): StemDirection? =
+        events.asSequence()
             .filter { !it.is_rest }
             .mapNotNull { it.source.stem_direction }
             .firstOrNull()
@@ -200,8 +208,32 @@ internal data class ColumnRhythmInfo(
 internal data class BeamGroupPlan(
     val groupId: String,
     val direction: StemDirection,
+    /**
+     * 符杠组所属声部（取组内第一个事件的 `voice_index`）。同一 onset 的两个声部
+     * 各有符杠时，符干长度/符尾层数只能看本声部，不能把另一声部的音算进来。
+     */
+    val voiceIndex: Int,
     /** 组内各列在整份 [RhythmPlan] 的 column 列表中的下标，升序、去重。 */
     val columnIndices: List<Int>,
+)
+
+/**
+ * 一列里属于同一根符干的一组音符（L-D11）。
+ *
+ * 单声部列只有一组，几何与 L-D6b 之前逐位相同。同 onset 的多声部按 `voice_index`
+ * 拆组：每组自己的时值、显式/默认方向、符杠组；于是各声部能有自己的符干与符尾。
+ * 符头仍共用一个 `event_x`（F-04）。
+ */
+internal data class StemGroupInfo(
+    val voiceIndex: Int,
+    /** 本组在本列的音符（不含休止符/装饰音），保持列内记谱顺序。 */
+    val events: List<LayoutEvent>,
+    /** 本组最短基本时值；休止/装饰音组为 null。 */
+    val value: NoteValue?,
+    /** 本组的符干方向；没有音符时为 null。 */
+    val direction: StemDirection?,
+    /** 本组在本列所属的有效符杠组；逐音符尾时为 null。 */
+    val beamGroupId: String?,
 )
 
 /**
@@ -234,6 +266,7 @@ internal class RhythmPlan(
             BeamGroupPlan(
                 groupId = id,
                 direction = direction,
+                voiceIndex = groupEntries.first().second.source.voice_index,
                 columnIndices = groupEntries.map { it.first }.distinct().sorted(),
             )
         }
@@ -265,4 +298,58 @@ internal class RhythmPlan(
             beamGroupId = beamGroup?.groupId,
         )
     }
+
+    /**
+     * L-D11：同 onset 的多声部各自成组，[GlyphFactory] 按组发符干/符尾。
+     *
+     * 装饰音列仍共用一根符干（L-D6g 的行为）；普通列按 `voice_index` 分组，
+     * 单声部列只有一组——因此单声部谱面与 L-D6b 逐位一致。
+     */
+    val columnStemGroups: List<List<StemGroupInfo>> = columns.mapIndexed { index, column ->
+        if (column.is_grace) {
+            val notes = column.events.filter { !it.is_rest }
+            listOf(
+                StemGroupInfo(
+                    voiceIndex = notes.firstOrNull()?.source?.voice_index ?: 0,
+                    events = notes,
+                    value = Rhythm.columnValue(notes, ticksPerQuarter),
+                    direction = columnInfo[index].direction,
+                    beamGroupId = null,
+                ),
+            )
+        } else {
+            val notes = column.events.filter { !it.is_rest && !it.is_grace }
+            notes.groupBy { it.source.voice_index }.values.map { groupEvents ->
+                val beamGroup = groupEvents.asSequence()
+                    .mapNotNull { it.source.beam_group_id }
+                    .mapNotNull { beamGroupById[it] }
+                    .firstOrNull { index in it.columnIndices }
+                val direction = beamGroup?.direction
+                    ?: Rhythm.explicitDirection(groupEvents)
+                    ?: Rhythm.defaultDirection(
+                        groupEvents.mapNotNull { vertical.staffSteps(it) },
+                        middleLineStep,
+                    )
+                StemGroupInfo(
+                    voiceIndex = groupEvents.first().source.voice_index,
+                    events = groupEvents,
+                    value = Rhythm.columnValue(groupEvents, ticksPerQuarter),
+                    direction = direction,
+                    beamGroupId = beamGroup?.groupId,
+                )
+            }
+        }
+    }
+
+    /** note_id → 它在本列所属的符干组；用于符尾宽度与弧端点取该声部的方向。 */
+    private val stemGroupByNoteId: Map<String, StemGroupInfo> = buildMap {
+        columnStemGroups.forEach { groups ->
+            groups.forEach { group ->
+                group.events.forEach { put(it.note_id, group) }
+            }
+        }
+    }
+
+    /** 某个音符在本列所属的符干组；休止符/未知音返回 null。 */
+    fun stemGroupFor(event: LayoutEvent): StemGroupInfo? = stemGroupByNoteId[event.note_id]
 }

@@ -205,12 +205,13 @@ class ScoreLayoutEngine(
         val columns = model.columns
         opts.cancellation.throwIfCancelled(CONTRACT_NAME)
 
-        val spacing = SpacingModel(rules, score.ticks_per_quarter)
-        val gaps = spacing.gaps(columns)
-        val blocked = blockedBoundaries(columns, score.ticks_per_quarter)
         // L-D6b：节奏计划只依赖全局列与规则，按一次算好给所有 system 的 GlyphFactory；
         // 每个 system 重算会随着行数线性放大（200 小节实测从 ~2 ms 涨到 ~9 ms）。
+        // L-D11：同一份计划也交给间距模型，符尾宽度按声部判断。
         val rhythmPlan = RhythmPlan(columns, rules, score.ticks_per_quarter)
+        val spacing = SpacingModel(rules, score.ticks_per_quarter, rhythmPlan)
+        val gaps = spacing.gaps(columns)
+        val blocked = blockedBoundaries(columns, score.ticks_per_quarter)
 
         // 2) 页面几何 + 断行。
         val kind = mode.toKind()
@@ -416,7 +417,8 @@ class ScoreLayoutEngine(
                             systemIndex = index,
                             x = x + secondShifts.shiftSpaces(event) * sliceRules.space_px,
                             centerY = arcVertical.staffY(event),
-                            direction = columnDirection,
+                            // L-D11：多声部时弧的拱向跟随该音所属声部的符干方向。
+                            direction = rhythmPlan.stemGroupFor(event)?.direction ?: columnDirection,
                             linearIndex = event.primary_linear_index,
                         )
                     }
@@ -773,7 +775,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.18.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.19.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

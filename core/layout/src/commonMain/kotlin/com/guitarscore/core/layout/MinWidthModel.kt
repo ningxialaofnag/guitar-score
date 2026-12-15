@@ -66,6 +66,11 @@ internal class MinWidthModel(
      * 即可覆盖普通（无符杠）场景。
      */
     private val beamedGroups: Set<String> = emptySet(),
+    /**
+     * L-D11：引擎传入同一份节奏计划，按声部取符尾是否成杠及其方向；直接构造本模型
+     * 的测试可不传，退回按列估算的旧口径。
+     */
+    private val rhythmPlan: RhythmPlan? = null,
 ) {
 
     /** 仅用于把音高映射成半 space 步数以判断是否需要加线；y 坐标不参与。 */
@@ -153,7 +158,15 @@ internal class MinWidthModel(
                     staffWidth += rules.accidental_width_spaces + accidentalShift
                 }
                 val eventValue = Rhythm.valueOf(event, ticksPerQuarter)
-                val hasOwnFlag = !columnBeamed && (eventValue?.flags ?: 0) > 0
+                // L-D11：同 onset 多声部时，每个声部按自己的符杠组/时值决定是否逐音
+                // 符尾。只看整列是否「有人成杠」会漏掉另一声部的符尾宽度。
+                val stemGroup = rhythmPlan?.stemGroupFor(event)
+                val hasOwnFlag = if (stemGroup != null) {
+                    stemGroup.beamGroupId == null && (stemGroup.value?.flags ?: 0) > 0
+                } else {
+                    !columnBeamed && (eventValue?.flags ?: 0) > 0
+                }
+                val flagDirection = stemGroup?.direction ?: columnDirection
                 if (hasOwnFlag) {
                     staffWidth += rules.flag_width_spaces
                 }
@@ -182,7 +195,7 @@ internal class MinWidthModel(
                 )
                 if (hasOwnFlag) {
                     // 符尾只从符干右侧伸出：上符干起于符头右缘，下符干起于符头左缘。
-                    val flagRight = when (columnDirection) {
+                    val flagRight = when (flagDirection) {
                         StemDirection.UP ->
                             rules.notehead_width_spaces / 2.0 + rules.flag_width_spaces
                         StemDirection.DOWN ->
