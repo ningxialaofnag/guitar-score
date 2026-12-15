@@ -116,7 +116,9 @@ else
   skip "依赖方向：没有 JDK 17+ 或 gradlew，未能验证（不算通过）"
 fi
 
-PLAT=$(grep -rIl --include='*.py' --include='*.kt' --include='*.java' --include='*.dart' --include='*.ts' \
+# core/ 生产代码必须零平台依赖；jvmTest 是只在桌面 JVM 跑的参考对照测试（读本地
+# fixture 用 java.io），不会进入 iOS/Android 产物，因此扫描时排除 jvmTest。
+PLAT=$(grep -rIl --exclude-dir=jvmTest --include='*.py' --include='*.kt' --include='*.java' --include='*.dart' --include='*.ts' \
         -E '^\s*(import|from)\s+(android\.|okhttp|androidx\.|java\.io\.File)' core/ 2>/dev/null | head -5 || true)
 if [ -z "$PLAT" ]; then ok "core/ 无平台依赖"; else bad "core/ 出现平台依赖：$PLAT"; fi
 
