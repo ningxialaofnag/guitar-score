@@ -86,8 +86,9 @@ internal class SystemPainter(
                 KIND_STEM -> drawStem(glyph, frame, target)
                 KIND_FLAG -> drawFlag(glyph, space, frame, target)
                 KIND_BEAM -> drawBeam(glyph, frame, target)
+                KIND_TIE, KIND_SLUR -> drawArc(glyph, space, frame, target)
                 else -> {
-                    // 契约里还有 tie / slur 等 kind，排版层尚未产出。
+                    // 契约里还有 other 等 kind，排版层尚未产出。
                     // 不认识的 kind 一律跳过并记账——不猜、不抛，保证排版层新增字形时渲染不会崩。
                     unknown.add(glyph.kind)
                     false
@@ -216,6 +217,52 @@ internal class SystemPainter(
             height = frame.dy(glyph.height),
             color = rules.ink,
         )
+        return true
+    }
+
+    /**
+     * 延音线/连音线弧（`tie` / `slur`，L-D6c）。
+     *
+     * 排版层用二次贝塞尔曲线表示一条弧：`glyph.text` 是
+     * `"u:<左端点千分比>:<右端点千分比>"` 或 `"d:..."`，控制点在盒的水平中点，
+     * `u` 时在盒顶、`d` 时在盒底。渲染层据此重建曲线，用短折线逼近。
+     *
+     * 折线是**渲染层的笔法**，不是第二套坐标：端点、拱高、方向全部来自字形盒和
+     * text；没有按事件序号或总宽重新定位。24 段对 1.5 mm 线距的弧已经足够平滑，
+     * 也不依赖 Skia/Compose 的 Path API（三端共用同一套图元）。
+     */
+    private fun drawArc(glyph: Glyph, space: Double, frame: Frame, target: RenderTarget): Boolean {
+        val token = glyph.text ?: return false
+        val parts = token.split(':')
+        if (parts.size != 3) return false
+        val above = when (parts[0]) {
+            "u" -> true
+            "d" -> false
+            else -> return false
+        }
+        val left = parts[1].toIntOrNull()?.takeIf { it in 0..1000 } ?: return false
+        val right = parts[2].toIntOrNull()?.takeIf { it in 0..1000 } ?: return false
+        if (glyph.width <= 0.0 || glyph.height <= 0.0) return false
+
+        val x0 = frame.px(glyph.x)
+        val x1 = frame.px(glyph.x + glyph.width)
+        val y0 = frame.py(glyph.y + glyph.height * (left / 1000.0))
+        val y1 = frame.py(glyph.y + glyph.height * (right / 1000.0))
+        val controlX = (x0 + x1) / 2.0
+        val controlY = frame.py(if (above) glyph.y else glyph.y + glyph.height)
+        val stroke = frame.stroke(rules.arc_stroke_spaces * space)
+
+        var prevX = x0
+        var prevY = y0
+        for (step in 1..ARC_SEGMENTS) {
+            val t = step.toDouble() / ARC_SEGMENTS
+            val inverse = 1.0 - t
+            val x = inverse * inverse * x0 + 2.0 * inverse * t * controlX + t * t * x1
+            val y = inverse * inverse * y0 + 2.0 * inverse * t * controlY + t * t * y1
+            target.line(prevX, prevY, x, y, stroke, rules.ink)
+            prevX = x
+            prevY = y
+        }
         return true
     }
 
@@ -446,5 +493,10 @@ internal class SystemPainter(
         const val KIND_STEM = "stem"
         const val KIND_FLAG = "flag"
         const val KIND_BEAM = "beam"
+        const val KIND_TIE = "tie"
+        const val KIND_SLUR = "slur"
+
+        /** 二次贝塞尔曲线的折线段数；只影响曲线平滑度，不参与坐标决定。 */
+        const val ARC_SEGMENTS: Int = 24
     }
 }

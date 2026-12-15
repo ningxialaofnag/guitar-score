@@ -118,6 +118,16 @@ package com.guitarscore.core.layout
  * @property beam_gap_spaces 相邻两层符杠之间的净空（space），默认 0.25。
  * @property beam_stub_width_spaces 组内只有一根短音符时的次层符杠短桩长度（space），
  *   默认 1.25；短桩方向由该列在组内的位置决定（组首向右、组尾向左、孤立则向左）。
+ * @property tie_arc_bulge_spaces 延音线弧的拱高（space），默认 0.60。拱高是弧中点相对
+ *   两端点连线中点的视觉凸出量；实际控制点偏移是它的两倍。改它只改弧字形，必须同时升
+ *   [rules_version]。
+ * @property slur_arc_bulge_spaces 连音线弧的拱高（space），默认 0.85。与
+ *   [tie_arc_bulge_spaces] 同口径；连音线跨度通常更长，所以默认更深。
+ * @property arc_endpoint_offset_spaces 弧端点从符头中心向拱向偏移的距离（space），默认
+ *   0.38。端点落在符头侧缘靠上/靠下的位置，不直接穿过符头中心。
+ * @property arc_min_span_spaces 跨行半弧的最小水平跨度（space），默认 1.0。行尾的
+ *   最后一个符头中心正好在系统右边界上（两端对齐的结果），从符头右缘到行尾会没有
+ *   水平空间；此时把半弧向右延伸这个最小跨度，避免「连音线跨行时起点半弧消失」。
  */
 data class LayoutRules(
     val rules_version: String = DEFAULT_RULES_VERSION,
@@ -160,6 +170,10 @@ data class LayoutRules(
     val beam_thickness_spaces: Double = 0.50,
     val beam_gap_spaces: Double = 0.25,
     val beam_stub_width_spaces: Double = 1.25,
+    val tie_arc_bulge_spaces: Double = 0.60,
+    val slur_arc_bulge_spaces: Double = 0.85,
+    val arc_endpoint_offset_spaces: Double = 0.38,
+    val arc_min_span_spaces: Double = 1.0,
 ) {
 
     init {
@@ -255,6 +269,18 @@ data class LayoutRules(
         require(beam_stub_width_spaces > 0.0) {
             "beam_stub_width_spaces 必须 > 0，实际 $beam_stub_width_spaces"
         }
+        require(tie_arc_bulge_spaces > 0.0) {
+            "tie_arc_bulge_spaces 必须 > 0，实际 $tie_arc_bulge_spaces"
+        }
+        require(slur_arc_bulge_spaces > 0.0) {
+            "slur_arc_bulge_spaces 必须 > 0，实际 $slur_arc_bulge_spaces"
+        }
+        require(arc_endpoint_offset_spaces >= 0.0) {
+            "arc_endpoint_offset_spaces 不能为负，实际 $arc_endpoint_offset_spaces"
+        }
+        require(arc_min_span_spaces > 0.0) {
+            "arc_min_span_spaces 必须 > 0，实际 $arc_min_span_spaces"
+        }
     }
 
     // ── 由 space 派生的几何（不参与 data class equals，纯函数） ──────────────
@@ -298,7 +324,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.7.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.8.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -317,7 +343,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.7.0-space2.88mm",
+            rules_version = "layout-rules/1.8.0-space2.88mm",
         )
     }
 }

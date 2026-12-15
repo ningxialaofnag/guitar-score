@@ -232,7 +232,11 @@ class ScoreLayoutEngine(
         // linear_index → (system 下标, 该事件在本 system event_x 里的下标)
         val systemByLinearIndex = IntArray(eventCount) { UNMAPPED }
         val offsetByLinearIndex = IntArray(eventCount) { UNMAPPED }
-        val systems = ArrayList<SystemLayout>(slices.size)
+        val systemList = ArrayList<SystemLayout>(slices.size)
+        // L-D6c：延音线/连音线弧要连到两端符头，连音线还允许跨 system。先把每个
+        // 音符的页面位置收集起来，等全部 system 生成后再按行追加弧字形。
+        val arcAnchors = HashMap<String, ArcNoteAnchor>()
+        val arcSystemGeometries = ArrayList<ArcSystemGeometry>(slices.size)
         var printedEventCount = 0
         for (index in slices.indices) {
             if (index % CANCEL_CHECK_INTERVAL == 0) {
@@ -281,6 +285,7 @@ class ScoreLayoutEngine(
                 pageUsedPx += pitchPx
             }
             val yBottom = yTop + contentPx
+            val arcVertical = VerticalMapper(sliceRules, staff_top = yTop)
 
             // event_x 按**印出来的顺序**一项一个事件；同一列的事件共享列 x（F-04）。
             // 重复的段落只印一次，所以一项 event_x 可能对应多个线性序号。
@@ -289,7 +294,9 @@ class ScoreLayoutEngine(
             var spanTo = Int.MIN_VALUE
             val eventX = ArrayList<Double>(slice.column_count)
             for (columnOffset in 0 until slice.column_count) {
-                val column = columns[slice.first_column + columnOffset]
+                val globalColumn = slice.first_column + columnOffset
+                val column = columns[globalColumn]
+                val columnDirection = rhythmPlan.columnInfo[globalColumn].direction
                 val x = xs[columnOffset]
                 for (event in column.events) {
                     eventX.add(x)
@@ -298,6 +305,15 @@ class ScoreLayoutEngine(
                         offsetByLinearIndex[linearIndex] = offset
                         spanFrom = minOf(spanFrom, linearIndex)
                         spanTo = maxOf(spanTo, linearIndex)
+                    }
+                    if (!event.is_rest) {
+                        arcAnchors[event.note_id] = ArcNoteAnchor(
+                            systemIndex = index,
+                            x = x,
+                            centerY = arcVertical.staffY(event),
+                            direction = columnDirection,
+                            linearIndex = event.primary_linear_index,
+                        )
                     }
                     offset++
                 }
@@ -330,7 +346,7 @@ class ScoreLayoutEngine(
                 positionLabels = positionLabels,
             )
 
-            systems.add(
+            systemList.add(
                 SystemLayout(
                     system_index = index,
                     page_index = pageIndex,
@@ -342,7 +358,34 @@ class ScoreLayoutEngine(
                     glyphs = glyphs.toList(),
                 ),
             )
+            // 行首半弧从谱线左端开始（跨行连音线在制谱惯例里从行首起）；行尾半弧到
+            // 本行谱线实际结束处为止（末尾系统不满行时谱线按 trailing barline 收缩，
+            // 和 GlyphFactory 使用同一规则）。
+            val systemRight = if (justified) {
+                contentRight
+            } else if (xs.isNotEmpty()) {
+                xs[xs.size - 1] + sliceRules.trailing_barline_spaces * sliceRules.space_px
+            } else {
+                contentRight
+            }
+            arcSystemGeometries.add(
+                ArcSystemGeometry(
+                    staffTop = yTop,
+                    leftBoundaryX = geometry.left_margin,
+                    rightBoundaryX = systemRight,
+                ),
+            )
         }
+
+        // L-D6c：按已收集的音符锚点追加延音线/连音线弧（不改变既有字形顺序与 id）。
+        val systems = appendArcGlyphs(
+            systems = systemList,
+            score = score,
+            columns = columns,
+            rules = rules,
+            anchors = arcAnchors,
+            geometries = arcSystemGeometries,
+        )
 
         // 4) 分页：页面本身只是 system 的分组 + 分页标记。
         val pages = buildPages(systems)
@@ -583,6 +626,11 @@ class ScoreLayoutEngine(
         hash.add(rules.accidental_gap_spaces)
         hash.add(rules.accidental_height_spaces)
         hash.add(rules.pima_width_font_heights)
+        // L-D6c：弧的拱高/端点偏移会改变 tie/slur 字形，必须进缓存键。
+        hash.add(rules.tie_arc_bulge_spaces)
+        hash.add(rules.slur_arc_bulge_spaces)
+        hash.add(rules.arc_endpoint_offset_spaces)
+        hash.add(rules.arc_min_span_spaces)
         hash.add(rules.notehead_width_spaces)
         hash.add(rules.text_font_height_spaces)
         hash.add(rules.text_char_width_spaces)
@@ -608,7 +656,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.10.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.11.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"
