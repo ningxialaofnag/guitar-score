@@ -105,7 +105,15 @@
 
 ## 6. 提交与 G0
 
-（G0 结果待补。）
+- `d1d9cb8 docs(adr): ADR-042 反复谱的编辑与局部重算按 linear_index（T-0203）`
+  — A0 G0 通过（KMP jvm+iosArm64、视觉回归 10/10、写权 6 文件全在 A0 范围、
+  契约快照未变；规模 6 文件 / 217 行）。
+- `c6c7930 feat(fingering): 反复谱指法编辑与局部重算按 linear_index（T-0203）`
+  — A1 G0 通过（KMP jvm+iosArm64、视觉回归 10/10、写权 3 文件全在 A1 范围、
+  契约快照未变；规模 3 文件 / 366 行）；另单独验证 `:core:fingering` 的
+  jvm + iosArm64 编译与 `:android:androidApp:assembleDebug` 通过（Android 需
+  `ANDROID_HOME=~/Library/Android/sdk`）。
+- 本小节 `docs(handoff)` 提交只补 G0 结果（A0 范围）。
 
 ## 7. 证据位置
 
