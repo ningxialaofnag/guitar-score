@@ -567,6 +567,7 @@ class FingeringSolverImpl(
                     // 契约里这两个字段都在（voice_index 在 LinearEvent 上，staff_index 在源事件上）。
                     voiceIndex = event.voice_index,
                     staffIndex = event.source_event.staff_index,
+                    vibrato = event.source_event.techniques?.vibrato != null,
                 )
                 stepOfLinear[event.linear_index] = stepIndex
                 noteKey[event.note_id] = stepIndex to noteIndex

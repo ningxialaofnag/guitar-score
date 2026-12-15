@@ -374,8 +374,10 @@ class MelodyLinePlanner(
 
     private fun candidatesFor(problem: FingeringProblem, note: FingeringNote): List<FretCandidate> {
         val all = candidateEnumerator.enumerate(note.midi)
-        val forced = problem.forcedPlacements[note.noteId] ?: return all
-        return all.filter {
+        // 与搜索共享同一物理事实（H-15）：需要揉弦的音不能把空弦当作旋律首选档。
+        val playable = if (note.vibrato) all.filterNot { it.isOpen } else all
+        val forced = problem.forcedPlacements[note.noteId] ?: return playable
+        return playable.filter {
             it.stringNumber == forced.stringNumber && it.fret == forced.fret
         }
     }

@@ -163,6 +163,9 @@ data class FingeringChord(
  *   用 `(staffIndex, voiceIndex)` 的惯例顺序；两者都缺时退回「每事件最高音」。
  * @property staffIndex 契约 `staff_index`（0 起，从 `event.source_event` 带入）；
  *   没有谱表信息时为 null。双谱表时低谱表优先。
+ * @property vibrato 契约 `Event.techniques.vibrato != null`：这个音需要揉弦。
+ *   路线 H-15 要求此类音**不得为空弦**，候选生成阶段就过滤掉品位 0 的落位；
+ *   过滤后没有任何落位时按物理无解处理，不退化为空弦。默认 false，旧问题逐位不变。
  */
 data class FingeringNote(
     val noteId: String,
@@ -170,6 +173,7 @@ data class FingeringNote(
     val midi: Int,
     val voiceIndex: Int? = null,
     val staffIndex: Int? = null,
+    val vibrato: Boolean = false,
 ) {
 
     init {

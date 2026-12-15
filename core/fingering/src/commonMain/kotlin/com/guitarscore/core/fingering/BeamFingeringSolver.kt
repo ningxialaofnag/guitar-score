@@ -969,8 +969,11 @@ class BeamFingeringSolver(
 
         private fun candidatesFor(note: FingeringNote): List<FretCandidate> {
             val all = candidateEnumerator.enumerate(note.midi)
-            val forced = problem.forcedPlacements[note.noteId] ?: return all
-            return all.filter {
+            // 路线 H-15：需要揉弦的音不得为空弦。在候选生成阶段就排除品位 0；
+            // 若因此没有任何落位，上层按该事件物理无解报告，不退化成空弦。
+            val playable = if (note.vibrato) all.filterNot { it.isOpen } else all
+            val forced = problem.forcedPlacements[note.noteId] ?: return playable
+            return playable.filter {
                 it.stringNumber == forced.stringNumber && it.fret == forced.fret
             }
         }

@@ -12,6 +12,7 @@ import com.guitarscore.contract.PlaybackMapEntry
 import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.StringTuning
 import com.guitarscore.contract.TieState
+import com.guitarscore.contract.Techniques
 import com.guitarscore.contract.Tuning
 import com.guitarscore.contract.WeightTable
 
@@ -49,6 +50,7 @@ internal object ContractTimelineFixture {
      * @param slurIds 连音线引用（同一条线共享 id）。
      * @param existingFingering 已有指法（用于测锁定）。
      * @param existingRightFinger 导入谱里已有的右手手指（T-0204 测 H4 的右手锁）。
+     * @param techniques 演奏法；需要揉弦（H-15）的测试传 `Techniques(vibrato = …)`。
      */
     fun note(
         noteId: String,
@@ -63,6 +65,7 @@ internal object ContractTimelineFixture {
         slurIds: List<String> = emptyList(),
         existingFingering: Triple<Int, Int, Int?>? = null,
         existingRightFinger: String? = null,
+        techniques: Techniques? = null,
     ): Event = Event(
         note_id = noteId,
         measure_index = measureIndex,
@@ -92,7 +95,7 @@ internal object ContractTimelineFixture {
         slur_ids = slurIds,
         articulations = emptyList(),
         ornaments = emptyList(),
-        techniques = null,
+        techniques = techniques,
         dynamics = null,
         velocity = null,
         stem_direction = null,
