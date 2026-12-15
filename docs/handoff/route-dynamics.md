@@ -138,7 +138,7 @@ omr 258、righthand 39、semantic 83、theory 32、ios:app 179、ui 94）。
 ## 4. 下一步
 
 1. **调号/拍号**（L-D6 剩余的谱表级字形，需占首列前的横向空间并重复到各行）；
-2. 符杠缺口、装饰音类型/符尾（L-D6 剩余）；
+2. 装饰音类型/符尾（L-D6 剩余；符杠缺口已由 L-D6k 补，见 [route-beam-gap.md](route-beam-gap.md)）；
 3. 力度与速度/表情的横向分区、发夹线、UI 编辑入口（另开批次）；
 4. 同向声部跨列统一 voice lane、TAB 是否跟随的裁决；
 5. 弧参与 `SystemVerticalExtents`、真实出版谱逐页视觉抽查。

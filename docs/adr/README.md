@@ -3535,6 +3535,68 @@ kind。L-D6 的差异表一直把「调号/拍号」列为未做；谱面因此�
   `manifest.txt`、重出的 23 张基线）、`docs/handoff/route-key-time-signatures.md`（新）、
   `route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-063：符杠短桩缺口（次层 beamlet 与相邻符干的最小净空）（T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6 的「符杠缺口」项）、T-0306（视觉回归）
+- 证据：`GlyphFactory.kt` 的 `emitBeamGlyphs`（次层 run 保留组内下标 + 短桩缺口裁剪）；
+  `LayoutRules.kt` 的 `beam_stub_gap_spaces` 与规则版本 1.15.0（演奏预设同步）；
+  `ScoreLayoutEngine.kt` 的 `layout_id` 加入符杠厚度/层间距/短桩长度/缺口与引擎
+  0.24.0；`RhythmGlyphTest` 26→**32 例**（新增 6 例）；`:core:layout:jvmTest`
+  236→**242**、全仓 `jvmTest` 1431→**1437** 全绿；新增视觉 `25-beam-stubs`
+  （22 事件、99 字形、13 条符杠含 4 根短桩、2 个符尾），旧 24 张逐文件未变、
+  **25/25 0 px**，基线 24→25 张、455→476 KB；iOS arm64、ui arm64、ios:app 与
+  Android assembleDebug 通过；详见
+  [`docs/handoff/route-beam-gap.md`](../handoff/route-beam-gap.md)。
+
+#### 背景
+
+L-D6b 起次层符杠会在「只需连一根符干」的列画短桩（beamlet）：组首向右、组尾与
+孤立短桩向左，名义长度 1.25 space。这个长度是固定值，没有检查短桩自由端与目标方向
+相邻符干的距离——在窄间距（或未来更紧的规则）下短桩可能顶到/压过相邻符干；L-D6f
+的斜符杠文档一直把「符杠缺口」列为未做。制谱惯例要求 beamlet 在碰到它**不该连接**的
+符干之前留一个净空。该净空是横向几何，与斜度、厚度无关。
+
+#### 决定
+
+1. **新增规则字段 `beam_stub_gap_spaces = 0.50`（space）**，进 `layout_id` 并升
+   `rules_version` 到 1.15.0；构造期校验 ≥ 0.0。缺口定义是「短桩自由端到目标方向
+   相邻符干」的最小净空。取 0.50 而非 0.25：常规列最小间距由
+   `minimum_event_width_spaces=1.5` 兜底，1.25 长短桩只剩 0.25，缺口 0.25 永远
+   不触发；0.50 使 1.5 space 窄间距下短桩缩到 1.0、恰好留 0.50，而默认 2.0+ 间距下
+   保持原长（缺口约 0.75 space）。
+2. **缺口优先于长度**：短桩取 `min(名义长度, 到相邻符干留缺口后的可用宽)`；
+   可用宽 ≤ 0 时**不发射**该短桩（不画 0/负宽字形）。不为短桩反推/放大横向间距，
+   `event_x` 与断行不变。
+3. **方向沿用旧口径**：组首（非组尾）向右；组尾与孤立向左。本批不改方向，避免既有
+   观感变化；孤立的中间短桩仍一律向左。
+4. **只处理单列 run**：跨两列及以上的次层 run 两端都接在符干上，长度不变；主符杠
+   不变。次层 run 由 `flags > level` 的连续列组成。
+5. **缓存键**：`layout_id` 追加符杠厚度、层间距、短桩长度、短桩缺口四个字段；前三者
+   是此前遗漏的既有几何字段。引擎 0.23.0→0.24.0。
+6. **顺带修正规则版本漂移**：L-D6j 时演奏预设仍写 `1.13.0-space2.88mm`，与当时文档
+   声称的 `1.14.0-space2.88mm` 不一致；本批统一为 `1.15.0-space2.88mm`（仅缓存键
+   影响，不改几何）。
+7. **验证**：新增 6 例布局测试（两端缺口/默认保持原长/孤立向左/放不下省略/负值校验/
+   缓存键）；新增视觉 25 并放大目视图；旧 24 张零变化；契约/schema/MusicXML/
+   `RenderRules` 未改。
+
+#### 后果
+
+- 正面：次层短桩不会在窄间距下顶到相邻符干；默认谱面完全不变（短桩仍 1.25 space）；
+  规则化后可调；缓存键补全了符杠几何字段。
+- 代价/已知边界：缺口只在同组相邻符干之间检查；不检查其它声部/插在中间的装饰音列
+  符干；不反推横向间距，极端间距下短桩会缩短甚至消失；孤立短桩方向未按节拍选择；
+  跨声部符干次序颠倒时按几何可用宽省略；真实出版谱未逐页复核。
+- 未做（后续）：装饰音类型/符尾（需契约）；孤立短桩按节拍/邻近方向选择；跨列统一
+  voice lane；128 分及更短休止；力度横向分区/发夹线。
+- 影响：`core/layout`（`GlyphFactory.kt`、`LayoutRules.kt`、`ScoreLayoutEngine.kt`、
+  `RhythmGlyphTest.kt`、`LayoutContractEdgeTest.kt`）、`core-test/visual`
+  （`VisualMain.kt`、`README.md`、`baseline/25-beam-stubs.png`、`manifest.txt`）、
+  `_ci/visual-check.sh`（用例数注释）、`docs/handoff/route-beam-gap.md`（新）、
+  `docs/handoff/route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
