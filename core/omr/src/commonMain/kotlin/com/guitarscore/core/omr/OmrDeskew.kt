@@ -44,7 +44,7 @@ data class OmrDeskewResult(
  * [minDarkPixels] 时判为不可靠；对纯文字页也适用，因为文字基线同样是水平结构。
  */
 class OmrDeskewer(
-    val maxAngleDegrees: Double = 7.0,
+    val maxAngleDegrees: Double = 12.0,
     val coarseStepDegrees: Double = 0.5,
     val fineStepDegrees: Double = 0.05,
     val minDarkPixels: Int = 500,
