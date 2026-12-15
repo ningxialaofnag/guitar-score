@@ -64,6 +64,19 @@ data class FingeringSolverSettings(
 }
 
 /**
+ * 一次求解的契约结果 + 引擎侧诊断（F-06）。
+ *
+ * @property result 契约 `FingeringResult`（与 `solve` 逐字段相同）。
+ * @property diagnostics 引擎诊断；空问题的快速路径（整曲休止）为 null。
+ * @property engineElapsedMs 引擎计时（与 `diagnostics.elapsedMs` 相同）。
+ */
+data class FingeringSolveReport(
+    val result: FingeringResult,
+    val diagnostics: FingeringDiagnostics?,
+    val engineElapsedMs: Long,
+)
+
+/**
  * 契约 [`FingeringSolver`] 的实现（T-0203 / T-0205 的接口层）。
  *
  * ## 职责划分
@@ -122,7 +135,20 @@ class FingeringSolverImpl(
         timeline: LinearTimeline,
         kb: KbHandle,
         opts: SolveOptions,
-    ): FingeringResult {
+    ): FingeringResult = solveWithDiagnostics(timeline, kb, opts).result
+
+    /**
+     * 与 [solve] 完全相同的求解，但连同引擎侧诊断（F-06）一起返回。
+     *
+     * 契约 `FingeringResult` 冻结、不放诊断字段，所以诊断只在引擎侧出口用；工具
+     * （`score-lint`）或以后的界面调用这里取诊断。诊断不参与搜索/排序，结果与 [solve]
+     * 逐字段相同（同一次搜索的产物）。
+     */
+    fun solveWithDiagnostics(
+        timeline: LinearTimeline,
+        kb: KbHandle,
+        opts: SolveOptions,
+    ): FingeringSolveReport {
         validateTimeline(timeline, "solve")
         if (opts.beam_width <= 0) {
             throw ContractPreconditionException("solve", "beam_width 必须 > 0：${opts.beam_width}")
@@ -170,11 +196,16 @@ class FingeringSolverImpl(
             rules = rulesForCall,
         )
         // T-0204：右手分配是左手的后置 pass。锁定音的右手保持导入谱里的原值（H4）。
-        return applyRightHand(
+        val result = applyRightHand(
             timeline = timeline,
             result = solved,
             pinned = pinnedRightFingers(timeline, opts.locked_note_ids),
             contractName = "solve",
+        )
+        return FingeringSolveReport(
+            result = result,
+            diagnostics = search.diagnostics,
+            engineElapsedMs = search.elapsedMs,
         )
     }
 

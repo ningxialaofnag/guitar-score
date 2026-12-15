@@ -175,12 +175,16 @@ data class FingeringCandidate(
  * @property unsolvable 物理无解的音；非空时 [candidates] 为空（契约语义）。
  * @property algorithmVersion 本引擎的算法版本，供契约 `algo_version` 拼接。
  * @property elapsedMs 实测耗时（毫秒）；用于性能报告，不参与任何决策。
+ * @property diagnostics 路线 §9.3 的可选诊断（F-06）；不参与搜索/排序/代价，只做观察。
+ *   契约 `FingeringResult` 冻结，所以诊断只留在引擎侧，由 `FingeringSolverImpl` 的
+ *   `solveWithDiagnostics` 取用；普通 `solve` 投影时丢弃。旧调用方不构造它时为 null。
  */
 data class FingeringSearchResult(
     val candidates: List<FingeringCandidate>,
     val unsolvable: List<UnsolvableNote>,
     val algorithmVersion: String,
     val elapsedMs: Long,
+    val diagnostics: FingeringDiagnostics? = null,
 ) {
 
     init {
@@ -458,9 +462,19 @@ class BeamFingeringSolver(
         private val objectives: List<Objective> =
             Objective.entries.take(settings.maxCandidates)
 
+        /** F-06：发生束宽截断的事件下标（升序去重）；只做诊断，不影响搜索。 */
+        private val truncatedSteps: MutableSet<Int> = sortedSetOf()
+
+        /** F-06：预处理阶段手型枚举总数（含被 `maxShapesPerEvent` 截掉的）。 */
+        private var shapesEnumeratedTotal: Int = 0
+
+        /** F-06：手型数超过 `maxShapesPerEvent` 而被截断的事件数。 */
+        private var shapesCappedEvents: Int = 0
+
         fun execute(): FingeringSearchResult {
             val startMark = TimeSource.Monotonic.markNow()
             val unsolvable = mutableListOf<UnsolvableNote>()
+            val unsolvableClusters = mutableListOf<UnsolvableCluster>()
             for (stepIndex in range) {
                 deadline.check()
                 val step = steps[stepIndex] ?: continue
@@ -468,14 +482,17 @@ class BeamFingeringSolver(
                     for (note in step.chord.notes) {
                         unsolvable += UnsolvableNote(note.linearIndex, note.noteId, NO_COMBINATION)
                     }
+                    unsolvableClusters += clusterOf(stepIndex, step.chord, NO_COMBINATION)
                 }
             }
             if (unsolvable.isNotEmpty()) {
+                val elapsed = startMark.elapsedNow().inWholeMilliseconds
                 return FingeringSearchResult(
                     candidates = emptyList(),
                     unsolvable = unsolvable,
                     algorithmVersion = ALGO_VERSION,
-                    elapsedMs = startMark.elapsedNow().inWholeMilliseconds,
+                    elapsedMs = elapsed,
+                    diagnostics = buildDiagnostics(unsolvableClusters, null, elapsed),
                 )
             }
 
@@ -491,13 +508,16 @@ class BeamFingeringSolver(
                     beams = expand(stepIndex, beams)
                     if (beams.all { it.isEmpty() }) {
                         val chord = problem.chords[stepIndex]
+                        unsolvableClusters += clusterOf(stepIndex, chord, NO_FEASIBLE_TRANSITION)
+                        val elapsed = startMark.elapsedNow().inWholeMilliseconds
                         return FingeringSearchResult(
                             candidates = emptyList(),
                             unsolvable = chord.notes.map {
                                 UnsolvableNote(it.linearIndex, it.noteId, NO_FEASIBLE_TRANSITION)
                             },
                             algorithmVersion = ALGO_VERSION,
-                            elapsedMs = startMark.elapsedNow().inWholeMilliseconds,
+                            elapsedMs = elapsed,
+                            diagnostics = buildDiagnostics(unsolvableClusters, null, elapsed),
                         )
                     }
                 }
@@ -531,11 +551,83 @@ class BeamFingeringSolver(
                 }
             }
 
+            val elapsed = startMark.elapsedNow().inWholeMilliseconds
             return FingeringSearchResult(
                 candidates = candidates,
                 unsolvable = emptyList(),
                 algorithmVersion = ALGO_VERSION,
-                elapsedMs = startMark.elapsedNow().inWholeMilliseconds,
+                elapsedMs = elapsed,
+                diagnostics = buildDiagnostics(unsolvableClusters, candidates.firstOrNull(), elapsed),
+            )
+        }
+
+        // ── F-06 诊断 ─────────────────────────────────────────────────────
+
+        private fun clusterOf(stepIndex: Int, chord: FingeringChord, reason: String): UnsolvableCluster =
+            UnsolvableCluster(
+                step = stepIndex,
+                measureIndex = chord.measureIndex,
+                reason = reason,
+                noteCount = chord.notes.size,
+                noteIds = chord.notes.map { it.noteId },
+            )
+
+        /**
+         * 汇总本次求解的诊断。**不参与任何决策**：读的只是已固定的乐句、跟踪到的截断步数
+         * 与主候选的逐事件代价。乐句趋势在这里重算一次（与搜索用的 `trendByStep` 同一
+         * 函数），只做展示，不参与排序。
+         */
+        private fun buildDiagnostics(
+            clusters: List<UnsolvableCluster>,
+            primary: FingeringCandidate?,
+            elapsedMs: Long,
+        ): FingeringDiagnostics {
+            val scale = if (usePhraseTrend) trendCostScale else 0.0
+            val inRange = phrases.filter { it.lastStep >= range.first && it.firstStep <= range.last }
+            val phraseDiagnostics = inRange.map { phrase ->
+                val first = maxOf(phrase.firstStep, range.first)
+                val last = minOf(phrase.lastStep, range.last)
+                val trend = PhraseTrendPlanner.trend(problem, phrase)
+                val effective = if (trend.kind == PhraseTrendKind.ARC) {
+                    trend.strength
+                } else {
+                    (trend.strength * scale).coerceIn(0.0, 1.0)
+                }
+                PhraseDiagnostic(
+                    index = phrase.index,
+                    firstStep = first,
+                    lastStep = last,
+                    startMeasure = problem.chords[first].measureIndex,
+                    endMeasure = problem.chords[last].measureIndex,
+                    stepCount = last - first + 1,
+                    noteCount = (first..last).sumOf { problem.chords[it].noteCount },
+                    boundaryAfter = phrase.boundaryAfter,
+                    trendKind = trend.kind,
+                    trendStrength = trend.strength,
+                    trendEffectiveStrength = effective,
+                    truncatedSteps = truncatedSteps.count { it in first..last },
+                )
+            }
+            val truncatedInRange = truncatedSteps.filter { it in range.first..range.last }
+            val truncatedPhrases = phraseDiagnostics.count { it.truncatedSteps > 0 }
+            val stepCount = range.last - range.first + 1
+            val noteCount = (range.first..range.last).sumOf { problem.chords[it].noteCount }
+            return FingeringDiagnostics(
+                rangeFirstStep = range.first,
+                rangeLastStep = range.last,
+                steps = stepCount,
+                notes = noteCount,
+                phrases = phraseDiagnostics,
+                unsolvableClusters = clusters.sortedBy { it.step },
+                beamWidth = settings.beamWidth,
+                beamTruncatedSteps = truncatedInRange,
+                beamTruncatedPhrases = truncatedPhrases,
+                shapesEnumerated = shapesEnumeratedTotal,
+                shapesCappedEvents = shapesCappedEvents,
+                // 当前 FingeringProblem 不携带声部角色，软代价语境恒为空 → 全部 unknown。
+                voiceRoles = VoiceRoleCounts(melody = 0, bass = 0, inner = 0, unknown = noteCount),
+                costTotals = primary?.stepCosts?.let { CostTotals.of(it) },
+                elapsedMs = elapsedMs,
             )
         }
 
@@ -580,10 +672,12 @@ class BeamFingeringSolver(
                     ),
                 )
                 val capped = if (preparedShapes.size > settings.maxShapesPerEvent) {
+                    shapesCappedEvents++
                     preparedShapes.subList(0, settings.maxShapesPerEvent).toList()
                 } else {
                     preparedShapes
                 }
+                shapesEnumeratedTotal += preparedShapes.size
                 prepared[stepIndex] = PreparedStep(chord, capped)
             }
             // 握把（N-20）：只给 CLASSIC_POSITIONS 目标追加「整段和弦形状」的手型选项。
@@ -719,7 +813,12 @@ class BeamFingeringSolver(
                     baseNodes
                 }
                 val sorted = nodes.sortedWith(nodeComparator(objective))
-                if (sorted.size > settings.beamWidth) sorted.subList(0, settings.beamWidth).toList() else sorted
+                if (sorted.size > settings.beamWidth) {
+                    truncatedSteps += range.first
+                    sorted.subList(0, settings.beamWidth).toList()
+                } else {
+                    sorted
+                }
             }
         }
 
@@ -918,6 +1017,7 @@ class BeamFingeringSolver(
                 augmentedSlots?.values?.forEach { slot -> slot.node?.let { collected += it } }
                 collected.sortWith(nodeComparator(objective))
                 val taken = if (collected.size > settings.beamWidth) {
+                    truncatedSteps += stepIndex
                     collected.subList(0, settings.beamWidth).toList()
                 } else {
                     collected
