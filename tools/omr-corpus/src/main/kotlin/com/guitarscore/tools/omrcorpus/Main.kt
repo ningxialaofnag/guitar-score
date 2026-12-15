@@ -275,7 +275,7 @@ private fun pima(args: List<String>): Int {
 
     val pageId = pageFile.nameWithoutExtension
     val sb = StringBuilder()
-    sb.append("page\tletter\tcx\tcy\tconfidence\tsystem\tx0\ty0\tx1\ty1\n")
+    sb.append("page\tletter\tcx\tcy\tconfidence\tsystem\tx0\ty0\tx1\ty1\tcircled\n")
     for (c in found) {
         sb.append(
             listOf(
@@ -286,6 +286,7 @@ private fun pima(args: List<String>): Int {
                 "%.2f".format(java.util.Locale.US, c.confidence),
                 c.systemIndex ?: -1,
                 c.bbox.left, c.bbox.top, c.bbox.right, c.bbox.bottom,
+                if (c.circled) 1 else 0,
             ).joinToString("\t"),
         ).append("\n")
     }

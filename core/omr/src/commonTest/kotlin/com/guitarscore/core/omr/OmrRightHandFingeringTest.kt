@@ -41,6 +41,17 @@ class OmrRightHandFingeringTest {
             for (x in x0..x1) ink(x, y)
         }
 
+        fun ring(cx: Int, cy: Int, rOuter: Int, stroke: Int) {
+            for (y in cy - rOuter - 1..cy + rOuter + 1) {
+                for (x in cx - rOuter - 1..cx + rOuter + 1) {
+                    val d = (x - cx) * (x - cx) + (y - cy) * (y - cy)
+                    val rOut = rOuter.toDouble()
+                    val rIn = (rOuter - stroke).toDouble()
+                    if (d <= rOut * rOut && d >= rIn * rIn) ink(x, y)
+                }
+            }
+        }
+
         fun image() = GrayImage(w, h, px)
     }
 
@@ -91,6 +102,26 @@ class OmrRightHandFingeringTest {
         "....##...", ".#####...", "######...", "...###...", "...###...", "...###...",
         "...###...", "...###...", "...###...", "...###...", "...###...", "...###...",
         "...###...", "...###...", "...###...", "..#####..", "#########",
+    )
+
+    // 真实粗体圈号数字 6 / 2 的内孔字形点阵（取自本机抽样页的内孔墨迹，只保留字形像素）。
+    // 它们在 20×12 字母模板下会分别被认成 a（0.54 / 0.51），必须靠 5×7 数字复核拒绝。
+    private val boldCircledSix = arrayOf(
+        ".....###########..", ".....###########..", "...#############..", "...####.....######",
+        "..#####.....######", "#####.............", ".####.............", "############......",
+        "#############.....", "###############...", "################..", "################..",
+        "#####.......######", "#####.......######", "#####.......######", "#####.......######",
+        "#####.......######", "#####.......######", "..###.......######", "..###.......######",
+        "...#############..", "...#############..", ".....##########...",
+    )
+    private val boldCircledTwo = arrayOf(
+        ".....######......", "...##########....", "..############...", ".#####....#####..",
+        "######.....#####.", "#####......#####.", ".####......#####.", "...........#####.",
+        "...........#####.", "..........######.", "..........#####..", "........####.....",
+        ".......#####.....", "......#####......", ".....#####.......", "....###..........",
+        "...###.........##", ".####..........##", "####..........###", "####.........####",
+        "#################", "#################", "#################", "#################",
+        ".##........###.#.",
     )
 
     private fun staffLayout(w: Int, h: Int, pitch: Double = 20.0): PageLayout = PageLayout(
@@ -177,6 +208,72 @@ class OmrRightHandFingeringTest {
         val detector = OmrRightHandFingeringDetector()
         val result = detector.detect(c.image(), staffLayout(300, 260))
         assertTrue(result.isEmpty(), "数字、实心符头与无点竖笔都不应产出右手字母：$result")
+    }
+
+    @Test
+    fun detectsCircledLettersAndSuppressesUncircledDuplicates() {
+        val c = staffCanvas()
+        // 谱表上方四个圈内字母（圈外半径 22、笔画 2、内半径 20；线距 20 → 圈径约 2.2 × 线距）。
+        // 字形的 (中心, 左上角) 按各自的点阵尺寸摆放，保证字形不碰圈。
+        c.ring(50, 70, 22, 2); c.glyph(35, 61, glyphM)
+        c.ring(100, 70, 22, 2); c.glyph(95, 56, glyphI)
+        c.ring(150, 70, 22, 2); c.glyph(142, 61, glyphA)
+        c.ring(200, 70, 22, 2); c.glyph(191, 57, glyphP)
+        val layout = staffLayout(300, 260)
+        val detector = OmrRightHandFingeringDetector()
+        val result = detector.detect(c.image(), layout)
+        assertEquals(4, result.size, "应只产出 4 个圈内字母、不重复产出环内字形：$result")
+        val expected = listOf("m" to 50.0, "i" to 100.0, "a" to 150.0, "p" to 200.0)
+        for ((letter, cx) in expected) {
+            val hit = result.minByOrNull { kotlin.math.abs(it.centerX - cx) }
+            assertTrue(hit != null && kotlin.math.abs(hit.centerX - cx) <= 1.5, "x≈$cx 应有候选：$result")
+            assertEquals(letter, hit.letter, "x≈$cx 应识别为 $letter：$result")
+            assertTrue(hit.circled, "x≈$cx 应标记为圈内字母：$result")
+            assertEquals(70.0, hit.centerY, 1.5)
+            assertTrue(hit.confidence >= detector.config.minCircledLetterConfidence)
+        }
+        // 关掉圈内字母开关时，不能把圈内字形报成「未圈」字母。
+        val off = OmrRightHandFingeringDetector(OmrRightHandFingeringConfig(detectCircledLetters = false))
+        assertTrue(off.detect(c.image(), layout).none { it.circled }, "关闭时不应有 circled 候选")
+    }
+
+    @Test
+    fun circledDigitsAndEmptyRingsAreNotRightHandLetters() {
+        val c = staffCanvas()
+        c.ring(50, 70, 22, 2); c.scaled(45, 63, digit1, 2)   // 圈内 1：枚举里的拒绝类
+        c.ring(100, 70, 22, 2); c.scaled(93, 59, digit2, 3)  // 圈内 2
+        c.ring(150, 70, 22, 2)                               // 空圈
+        c.ring(200, 70, 22, 2); c.scaled(197, 66, digit1, 1) // 圈内小点/竖笔
+        val result = OmrRightHandFingeringDetector().detect(c.image(), staffLayout(300, 260))
+        assertTrue(result.isEmpty(), "圈内数字、空圈、圈内小竖笔都不应产出右手字母：$result")
+    }
+
+    @Test
+    fun circledLetterTouchingStaffLineIsStillDetected() {
+        val c = staffCanvas()
+        // 圈外沿正好压在谱表最上线（y=120）上：圆圈与谱线连成大连通域，但内孔仍封闭。
+        c.ring(150, 98, 22, 2); c.glyph(142, 89, glyphA)
+        val layout = staffLayout(300, 260)
+        val result = OmrRightHandFingeringDetector().detect(c.image(), layout)
+        val hit = result.singleOrNull { it.circled }
+        assertTrue(hit != null, "沾谱线的圈内 a 应被检出：$result")
+        assertEquals("a", hit.letter)
+        assertEquals(0, hit.systemIndex)
+    }
+
+    @Test
+    fun digitVetoRejectsBoldCircledDigitsThatResembleALetter() {
+        val c = staffCanvas()
+        c.ring(50, 70, 22, 2); c.glyph(41, 59, boldCircledSix)
+        c.ring(120, 70, 22, 2); c.glyph(112, 58, boldCircledTwo)
+        val layout = staffLayout(300, 260)
+        // 把圈内字母阈值放到 0.45 时，这两个字形在 20×12 字母模板下会得到 a 0.54 / 0.51；
+        // 5×7 数字复核（6 得 0.69、2 类得 0.55）应把它们按数字拒绝。
+        val loose = OmrRightHandFingeringDetector(
+            OmrRightHandFingeringConfig(minCircledLetterConfidence = 0.45),
+        )
+        val result = loose.detect(c.image(), layout)
+        assertTrue(result.isEmpty(), "圈内粗体数字 6/2 不应被认成字母：$result")
     }
 
     @Test
