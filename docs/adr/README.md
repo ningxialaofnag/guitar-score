@@ -551,7 +551,50 @@ C. **以作者新版为准：同步文档与任务卡（41 张），删除 TAB �
   25 个挂接（右手 17 + 圈号 8）全部带 note_id 且 25/25 都存在于生成的 246 个 note_id；doc01 p0084
   38/38 有效、doc16 p0001 0/0；右手候选数不变。iOS/Android 编译通过。贴加线字母、手写体、
   力度 p 语义、真机耗时与圈号采用仍在；T-0507 仍 doing。详见 `docs/handoff/omr-fingering.md` §6.10。
+- 第 27 批（2026-12-15 圈号候选采用）：校对页对选中音的圈号候选逐个给出「弦N」「左N」两个按钮——
+  人工点选才把 1–6 写成 `string_id` 或把 1–4 写成 `left_finger`，来源记 `ORIGINAL_PRINT`（新增
+  `ProofreadingEdits.applyStringNumber` / `applyLeftHandFinger`，复用 `writeFingering`；不改
+  音高/时值/其他指法字段与 `review_status`，越界/未知音/休止符/装饰音返回 null，不校验音高与
+  该弦是否相容）。自动识别结果不变，导出对应 `<string>` / `<fingering>` 并再解析回同值。
+  `:ios:app:jvmTest` 98→**99**（`ProofreadingFlowTest` 9→10）全绿，iOS/Android 编译通过；
+  UI 未逐屏走，圈内 5–6 弦号与未圈 0–4 指法仍是别的语义通道。贴加线字母、手写体、力度 p 语义、
+  真机耗时仍在；T-0507 仍 doing。详见 `docs/handoff/omr-fingering.md` §6.11、ADR-015。
 - 真实页与截图有版权，只在本机评测、不进仓库；复现命令与阈值见 `docs/handoff/omr-fingering.md` §6。
+
+### ADR-015：圈号候选在核对页人工采用，弦号 / 左手指二选一
+
+- 状态：已接受（2026-12-15）
+- 决定人：A0（DSH 执行落地）
+- 相关任务卡：T-0507
+- 证据：`docs/handoff/omr-fingering.md` §6（138 页抽样与语义观察）、ADR-013（出版谱圈号多为弦号，
+  项目 F-07 约定为左手指法，两者相反）。
+
+#### 背景
+
+ADR-013 规定圈号候选不自动写入，但校对页一直没有「采用」入口；第 26 批只打通了右手字母的采用。
+圈号的语义与出版谱常见含义相反，既可能指弦号（真实出版谱），也可能指左手指法（项目 F-07），
+无法从像素确定，必须由人确认且明确选哪一种含义。
+
+#### 决定
+
+1. `ProofreadingEdits.applyStringNumber(score, noteId, 1..6)` 写 `string_id`；
+   `applyLeftHandFinger(score, noteId, 1..4)` 写 `left_finger`；两者都把 `fingering_source`
+   记为 `ORIGINAL_PRINT`，不改音高/时值/其他指法字段与 `review_status`，不自动写。
+2. 校对页选中音后，逐候选显示「弦N」「左N」按钮；已采用（同值且来源 ORIGINAL_PRINT）显示 ✓。
+   越界数字、未知音、休止符/装饰音返回 null；不校验音高与该弦是否相容——这是原谱转写，矛盾交给
+   乐理校验提示。
+3. 圈内 5–6 的弦号、未圈 0–4 的指法、力度 p 语义仍是另外的识别通道，本决定不涉及。
+
+#### 不选其他方案的理由
+
+- **不选自动把圈号写成弦号或手指**：违反 ADR-013 与 F-07；真实出版谱与自有排版会被认错。
+- **不选只支持一种含义**：真实出版谱与项目规格相反，强行绑定一种会把另一类用户搞错。
+
+#### 后果
+
+- 圈号候选现在可被人工采用到具体音的弦号或左手手指，导出 MusicXML 含 `<string>` / `<fingering>`。
+- 测试：`:ios:app:jvmTest` 98→99、`ProofreadingFlowTest` 9→10 全绿；iOS/Android 编译通过。
+- UI 未在模拟器逐屏走；T-0507 仍 doing。
 
 ## 与冻结项的关系
 

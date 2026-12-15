@@ -409,3 +409,35 @@ class OmrRightHandFingeringDetector(val config: OmrRightHandFingeringConfig = ..
 - **限制**：圈号候选的「弦号/左手指」语义确认与采用不在本批；本批把右手采用链路打通，UI 没有在
   模拟器里逐屏走（junit 只覆盖数据层 Edited Score 与导出）。贴加线字母、手写体、力度 p 语义、
   真机耗时仍在。**T-0507 仍 doing**。
+
+### 6.11 圈号候选的人工采用：弦号 / 左手指二选一（第 27 批）
+
+**问题**：第 26 批打通了右手字母的「选中音 → 点字母 → 写入 `right_finger`」，但圈号候选仍只显示
+计数。出版谱圈号多为弦号、项目 F-07 约定为左手指法（ADR-013），两种语义像素上无法区分；用户
+既无法把 ⓷ 写成该音的弦号，也无法写成左手手指，等于这类候选只能看不能用。
+
+**改法**：
+
+1. `ProofreadingEdits.applyStringNumber(score, noteId, stringNumber)`：人工确认后把 1–6 写到该音的
+   `string_id`，`fingering_source = FingeringSource.ORIGINAL_PRINT`；`applyLeftHandFinger(score,
+   noteId, finger)` 把 1–4 写到 `left_finger`，同样记 `ORIGINAL_PRINT`。都复用私有的
+   `writeFingering`（只替换目标事件、`score_revision + 1`），不改音高/时值/其他指法字段与
+   `review_status`；找不到音、休止符/装饰音、越界数字返回 null；不校验音高与该弦是否相容
+   （原谱转写，矛盾交给乐理校验提示）。
+2. 校对页：选中音后，若它有圈号候选，逐个显示「圈号 N 置信度%」+ 两个按钮「弦N」「左N」，
+   点哪个写入对应字段并重算校验、清 `savedScoreId`；当前事件已按同值 ORIGINAL_PRINT 采用时按钮
+   显示 ✓。计数行文案改为「圈号候选 …（可能是弦号或左手指法；选中音后可选用作弦号或左手，不自动写入）」。
+3. 自动识别结果不变：`HomrOmrAdapter` 生成的 Score 仍不带指法；只有用户在校对页逐音点选才写
+   `string_id` / `left_finger`。导出 MusicXML 对应 `<technical><string>N</string>` /
+   `<fingering>N</fingering>`。
+
+**验证**：
+
+- `:ios:app:jvmTest` **99** 全绿（`ProofreadingFlowTest` 9→**10**）：采用弦号后 `string_id=3`、
+  `left_finger/right_finger` 仍 null、来源 `ORIGINAL_PRINT`、`score_revision+1`、其余事件逐字段
+  不变、校验无 ERROR、导出含 `<string>3</string>` 且再解析回 3；采用左手指后 `left_finger=2`、
+  `string_id` 仍 null、导出含 `<fingering>2</fingering>` 且再解析回 2；越界数字（0/7、0/5）、
+  未知音、休止符均返回 null。`:core:omr:jvmTest` 199、`:tools:omr-corpus:test` 18 未受影响。
+  `:ios:app:compileKotlinIosArm64`、`:android:androidApp:assembleDebug` 通过。
+- **限制**：UI 未在模拟器里逐屏走（junit 只覆盖数据层与导出）；圈内 5–6 的弦号、未圈 0–4 的
+  指法仍是别的语义通道，不在本批。贴加线字母、手写体、力度 p 语义、真机耗时仍在。**T-0507 仍 doing**。
