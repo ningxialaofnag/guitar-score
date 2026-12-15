@@ -3957,6 +3957,48 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `docs/handoff/omr-proofreading-edits.md`、`docs/handoff/omr-homr-p3.md`、
   `agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-070：调音器用吉他记谱的 C 调高音谱表显示当前音高（T-0303）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0303 用户当日追加要求，A4 执行）
+- 相关任务卡：T-0303（客户端外壳/工具）
+- 证据：`TunerNotation.kt`、`TunerPanel.kt` 的 `TunerStaff`/`drawTunerStaff`；
+  `TunerStaffTest` 4 例；`:ios:app:jvmTest` 181→185、全仓 `jvmTest` 1472→1476
+  全绿；iPad Pro 13 模拟器 Release `--tuner-demo -12`/`0` 截图；详见
+  [`docs/handoff/tuner-staff.md`](../handoff/tuner-staff.md)。
+
+#### 背景
+
+- 用户要求调音器上有一个 C 调的五线谱参照：五条线、当前检测到的音画出来，
+  调音时有「现在是什么音、在哪条线/间」的直观参照。
+- 直接画**实际音高**时，6 弦 E2 在高音谱表下要约六条加线，会把小画布挤满；调音器
+  也没有独立的乐谱页排版可用。需要在「正确」与「可读」之间选一种显示口径。
+
+#### 决定
+
+1. 用**吉他记谱音高**（实际音高 + 12）画在 C 调（无调号）高音谱表上；谱号用 Bravura
+   `G_CLEF`，下方加小 `8` 表示 8vb。读数仍显示实际音高（`noteName`）。
+2. 谱表位置以高音谱表第一线 E4 为零点，按记谱字母/八度算线间步数；标准定弦六根弦落在
+   −7..+7，全部在一个谱表内（低音 E 三条下加线、高音 E 第四间）。
+3. 黑键只用升号（C♯/D♯/F♯/G♯/A♯）并在符头左侧画升号；C 调不画调号；当前音取
+   `NoteNames.nearest(frequencyHz)`（与 `noteName` 同口径）。
+4. 谱表放在调音器弦列/音孔下方、整宽；读数 ±5 音分内（`inTune`）时符头与标题行
+   变绿。画布独立于 `core/layout` 与 `Score`，不写入 Glyph 数据、不进视觉基线。
+5. 无音乐字体时退化：谱号画正文 `G`、符头画椭圆、升号画 `#`；不引入新依赖。
+
+#### 后果
+
+- 正面：调音时多了一个谱面参照，六根空弦的音都停在同一个高音谱表内；谱号/符头用
+  已有 Bravura 渲染，与看谱页视觉一致；不改调音算法与既有界面指标。
+- 代价/已知边界：只画最近一个十二平均律音的**位置**，不把音分偏差映射成符头上下偏移；
+  无目标弦空心参照；调号固定 C 调、黑键只用升号；极端音域加线可能超出 112dp 画布；
+  `--tuner-demo` 固定第 3 弦，低音加线只能靠单测覆盖。
+- 未做/保留：真机实时拨弦与 Android 触摸验证（iPad 锁屏、脚本不代输密码）；
+  完整调号/降号、目标音虚线、手指位置、把位等。
+- 影响：`ios/app`（`tuner/TunerNotation.kt`（新）、`tuner/TunerPanel.kt`、
+  `tuner/TunerStaffTest.kt`（新））、`docs/handoff/tuner-staff.md`（新）、
+  `docs/handoff/tuner-metronome.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
