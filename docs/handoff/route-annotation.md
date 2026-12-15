@@ -120,6 +120,6 @@
   契约快照未变；规模 9 文件 / 413 行）。
 - `90c8ab9 docs(adr): ADR-044 标注四档与 needsFretLabel 推导（T-0301）`
   — A0 G0 通过（4 文件 / 206 行；ADR-044、route-diff、route-annotation、status）。
-- `:core:layout:jvmTest` 79 例全绿（新 15 例）；完整 `jvmTest` 与平台编译由 G0 的
-  KMP 目标（jvm+iosArm64）与视觉回归覆盖。
+- `:core:layout:jvmTest` 79 例全绿（新 15 例）；平台编译由 G0 的 KMP 目标
+  （jvm+iosArm64）覆盖，完整全仓 `jvmTest` 本批未跑。
 - 本小节 `docs(handoff)` 提交只补 G0 结果（T-0301）。
