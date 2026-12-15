@@ -85,9 +85,9 @@
 
 ## 4. 限制与下一步
 
-- **平台没有切换入口**：`ScoreDocumentBuilder` 仍用 `ScoreLayoutEngine(rules)` 默认
-  `FULL`；四档目前只在引擎/测试可用。下一批在 App 接标注层级切换（默认 `PERFORMANCE`、
-  可选 `FULL`），需重排 `ScoreDocument` 或按层重建布局，并补模拟器截图。
+- **平台没有切换入口（已由 §7 平台接入解决）**：本批当时 `ScoreDocumentBuilder` 仍用
+  `ScoreLayoutEngine(rules)` 默认 `FULL`，四档只在引擎/测试可用；§7 已接 App 层级切换、
+  默认 `PERFORMANCE` 并补了模拟器截图。
 - **把位号（L-D9）未做**：换把检测、罗马数字字形、五线谱上方定位都在后续；
   `MINIMAL` 的「只留把位」要等它。
 - **pima/圈号纵向分区（L-D8）未做**：当前仍是按弦就近标注 + 逐列避让；`ABOVE_TAB` /
@@ -123,3 +123,50 @@
 - `:core:layout:jvmTest` 79 例全绿（新 15 例）；平台编译由 G0 的 KMP 目标
   （jvm+iosArm64）覆盖，完整全仓 `jvmTest` 本批未跑。
 - 本小节 `docs(handoff)` 提交只补 G0 结果（T-0301）。
+
+
+## 7. 平台接入（T-0301 补，2026-12-16）
+
+- **产品默认改为 `PERFORMANCE`**：`ScoreDocumentBuilder.build` / `buildEditHost` /
+  `rebuildDocument` 增加 `annotation` 参数（默认 `DEFAULT_ANNOTATION_LEVEL =
+  AnnotationLevel.PERFORMANCE`），整页与演奏模式两套排版同时按层级生成。引擎
+  `ScoreLayoutEngine` 的默认仍是 `FULL`（视觉回归与引擎测试不受影响）。
+- **`ScoreEditHost`** 保存最近一次参与排版的指法结果与当前层级：
+  `setAnnotationLevel(level)` 换层级时用同一份指法重排整页+演奏模式并返回新文档
+  （指法、播放表、行时间、音符数都不变）；改指法/`reSolveAll` 后沿用当前层级；
+  同层级是幂等 no-op。改指法后的重建也带层级。
+- **App 偏好**：`ScoreAnnotationSettings` 平台缝——iOS `NSUserDefaults`
+  （`com.guitarscore.annotation.level`）、Android SharedPreferences（`display` 文件）、
+  JVM 内存实现；未设置时 `PERFORMANCE`，未知/损坏值退回 `PERFORMANCE`。
+- **界面**：设置页新增「谱面标注」四档卡片（说明随档变化）；看谱工具栏新增
+  「标注·全部/演奏/极简/纯谱」按钮按 `FULL → PERFORMANCE → MINIMAL → NONE → FULL`
+  循环切换（记住到偏好）；**进入指法编辑模式强制 `FULL`**（校对场景，含空弦 `0`），
+  此时工具栏按钮禁用，退出后恢复用户偏好；层级变化经 `LaunchedEffect` 在
+  `Dispatchers.Default` 重排当前文档，不重新求解指法。
+- **启动参数**：`--annotation-level <full|performance|minimal|none>`（iOS 模拟器/真机
+  验收用）；缺值或未知值返回 null，不覆盖已保存偏好；`--settings` 可直达设置页。
+- **测试**：新增 `ScoreAnnotationPreferenceTest` 8 例（wire 回退与默认、内存偏好、
+  默认 `PERFORMANCE` 比 `FULL` 少标、四档坐标/分页不变、`NONE` 隐藏弦线与全部标记、
+  宿主切换幂等且不改播放表/坐标、改指法/重算保留层级、启动参数解析）；`EditIntegrationTest`
+  的 `loadHost` 显式用 `FULL`（它断言全标下的品位/手指字形）。`:ios:app:jvmTest`
+  171 → **179 全绿**；`:ios:app:compileKotlinIosArm64` 与 `:android:androidApp:assembleDebug`
+  通过。
+- **模拟器实测**（iPad Pro 13-inch (M5) / iPadOS 26.5，release 包）：`--open
+  sor-op60-no1-c-major` 默认页显示 `标注·演奏`（档位标签在工具栏），品位数字只在
+  例外处出现、圈号与 pima 仍在；四档截图
+  `assets/ios-annotation-{performance,full,minimal,none}-2026-12-16.png`、
+  `assets/ios-settings-annotation-2026-12-16.png`（设置页选中「演奏默认」）；用
+  `xcrun simctl spawn booted defaults write com.guitarscore.app com.guitarscore.annotation.level minimal`
+  后不带参数启动，显示 `标注·极简`（`assets/ios-annotation-pref-minimal-2026-12-16.png`），
+  验证 NSUserDefaults 读取路径。
+- **限制**：iOS 模拟器无点击注入，设置页/工具栏点击切换与 NSUserDefaults 写入路径
+  未在模拟器点验（读取路径与单元测试已验证）；Android 模拟器本批未起，Android 只过
+  编译；把位号（L-D9）未做，`PERFORMANCE` 藏掉自然位置的品位数字却没有把位号可推导
+  （这是当前最主要的演奏可读性缺口）；`NONE` 的 TAB 区留白；换层级不重算指法与播放表。
+
+## 8. 提交与 G0（平台接入补）
+
+- `155a220 feat(app): 谱面标注四档接入 App，产品默认 PERFORMANCE（T-0301）` —— A4 G0
+  通过（KMP jvm+iosArm64、视觉回归 10/10 全 0 px、17 个改动文件全在 A4 写权内、契约
+  快照未变；改动规模 11 文件 / 516 行）。
+- 本 docs 提交（ADR-044 补记、route-diff、route-annotation、status）走 A0 G0。

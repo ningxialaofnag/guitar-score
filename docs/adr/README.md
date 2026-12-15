@@ -2348,6 +2348,24 @@ F-02（ADR-034）把阶段 B 重建的声部角色/长音放进 `SoftCostEventCo
 - 代价：`needsFretLabel` 不由指法阶段产出，上游（编辑/校对）拿不到；`MINIMAL` 因
   L-D9 把位号未实现，暂时等于「无标注的六线谱」；`NONE` 仍占用 TAB 的竖向高度、
   不改分页；标注档位的视觉基线还需在 App 接入后补。
+
+#### 补记（平台接入，2026-12-16）
+
+- 本批（`155a220`）把产品默认切到 `PERFORMANCE`：`ScoreDocumentBuilder` 的
+  `build/buildEditHost/rebuildDocument` 增 `annotation` 参数（默认
+  `DEFAULT_ANNOTATION_LEVEL = PERFORMANCE`），`ScoreEditHost.setAnnotationLevel`
+  用同一份指法重排整页+演奏模式（播放表/行时间不变）；引擎 `ScoreLayoutEngine`
+  默认仍 `FULL`。
+- App 偏好 `ScoreAnnotationSettings`（iOS `NSUserDefaults` / Android
+  `SharedPreferences` / JVM 内存），未设置或未知值退回 `PERFORMANCE`；设置页四档
+  卡片、看谱工具栏「标注·X」循环切换、`--annotation-level` 启动参数；**编辑指法
+  （校对场景）强制 `FULL`**——保持本 ADR「FULL = 校对模式」的原意，不因默认降级
+  丢掉全标。
+- 证据：`ScoreAnnotationPreferenceTest` 8 例、`:ios:app:jvmTest` 171→179 全绿、
+  iOS arm64 与 Android `assembleDebug` 通过、模拟器四档/设置页/偏好读取截图；
+  详见 [`docs/handoff/route-annotation.md`](../handoff/route-annotation.md) §7。
+- 仍开放：把位号（L-D9）未落，`PERFORMANCE` 藏掉自然位置数字却没有把位可推导；
+  `NONE` 不重排页；模拟器点击切换、Android 点击与偏好写入路径未点验。
 - 影响：`core/layout`（新增 `AnnotationLevel.kt`、`FretLabelPolicy.kt`；改
   `GlyphFactory.kt`、`LayoutModel.kt`、`ScoreLayoutEngine.kt` 与测试/夹具）、
   `docs/handoff/route-annotation.md`、`route-diff.md` 的 F-D3/L-D5/L-D7/L-D10/C-3、
