@@ -170,7 +170,13 @@ class FingeringEditSession(
     private val eventsByNoteId: Map<String, LinearEvent> =
         timeline.events.associateBy { it.note_id }
 
-    /** 主候选的逐音 assignment（UI 渲染用）；无候选时为空。 */
+    /**
+     * 主候选的逐音 assignment（UI 渲染用）；无候选时为空。
+     *
+     * 反复谱里同一 `note_id` 在每个线性出现位置上各有一条 assignment（H-32 要求它们
+     * 指法一致）。这里按 `note_id` 取代表值，供界面「这个音现在怎么按」使用；需要
+     * 区分两遍时必须按 `linear_index` 查 `current.candidates[].assignments`。
+     */
     fun assignments(): Map<String, FingeringAssignment> =
         current.candidates.firstOrNull()?.assignments?.associateBy { it.note_id } ?: emptyMap()
 
@@ -285,39 +291,43 @@ class FingeringEditSession(
                 check.failure ?: "${edit.stringNumber} 弦 ${edit.fret} 品与同一和弦里的其它音冲突",
             )
 
-        val before = assignments()
-        val old = before[edit.noteId]
-            ?: return EditOutcome.Rejected(
+        val beforeByLinear = current.candidates.firstOrNull()
+            ?.assignments
+            ?.associateBy { it.linear_index }
+            ?: emptyMap()
+        if (beforeByLinear[event.linear_index] == null) {
+            return EditOutcome.Rejected(
                 EditRejection.UNKNOWN_NOTE,
                 "${edit.noteId} 在当前结果里没有 assignment",
             )
-        val edited = old.copy(
-            string_id = edit.stringNumber,
+        }
+        // 反复谱（H-32）：同一个 note_id 的每一遍都必须指向同一个新指法，但
+        // linear_index / chord_id / 累计代价等身份字段要各自保留，不能拿编辑这一遍的
+        // 那一条去覆盖别的遍——否则合并时每遍的 linear_index 会被压成一个。
+        val stagedAssignment = withEditedNote(
+            result = current,
+            noteId = edit.noteId,
+            stringNumber = edit.stringNumber,
             fret = edit.fret,
-            left_finger = edit.leftFinger?.number,
-            // 手型相关的派生字段必须跟着改，否则冻结后界面上会显示「3 弦 5 品、把位 2」
-            // 这种自相矛盾的组合。代价字段不在这里编（见类注释「代价字段会过期」）。
+            leftFinger = edit.leftFinger?.number,
             position = shape.position,
-            hand_shape_id = shape.signature,
-            barre_group_id = barreIdFor(shape, edit.stringNumber, edit.fret),
-            user_modified = true,
         )
         // 手型是整只手共享的：同一和弦里其它音虽然弦品不变，但它们引用的 hand_shape_id /
         // position / barre_group_id 必须跟着换，否则一次编辑后同一和弦会显示两种手型。
-        val staged = withChordMetadata(withAssignment(current, edited), event, shape)
+        val staged = withChordMetadata(stagedAssignment, event, shape)
 
         val result = solver.resolveLocal(timeline, staged, listOf(event.linear_index))
         val after = result.candidates.firstOrNull()
             ?.assignments
-            ?.associateBy { it.note_id }
+            ?.associateBy { it.linear_index }
             ?: return EditOutcome.Rejected(
                 EditRejection.SHAPE_CONFLICT,
                 "局部重算没有返回候选，编辑未生效",
             )
-        val kept = after[edit.noteId]
+        val kept = after[event.linear_index]
             ?: return EditOutcome.Rejected(
                 EditRejection.UNKNOWN_NOTE,
-                "局部重算丢了音 ${edit.noteId}，编辑未生效",
+                "局部重算丢了音 ${edit.noteId}（linear ${event.linear_index}），编辑未生效",
             )
         // 自查：冻结段必须原样保留用户值。走到这里说明引擎与「整和弦冻结」口径不一致，
         // 属于实现缺陷而不是用户输入问题，所以用 check 而不是 Rejected。
@@ -331,8 +341,8 @@ class FingeringEditSession(
                 "${kept.left_finger}"
         }
 
-        val neighborsChanged = after.entries.any { (noteId, value) ->
-            noteId != edit.noteId && before[noteId] != value
+        val neighborsChanged = after.any { (linearIndex, value) ->
+            linearIndex != event.linear_index && beforeByLinear[linearIndex] != value
         }
         current = result
         return EditOutcome.Applied(result, neighborsRecomputed = neighborsChanged)
@@ -512,14 +522,32 @@ class FingeringEditSession(
         return if (barre.fret == fret && barre.covers(stringNumber)) barre.signature else null
     }
 
-    private fun withAssignment(
+    /** 把同一个 `note_id` 的所有出现（反复的每一遍）都改成新指法，各自保留线性身份字段。 */
+    private fun withEditedNote(
         result: FingeringResult,
-        assignment: FingeringAssignment,
+        noteId: String,
+        stringNumber: Int,
+        fret: Int,
+        leftFinger: Int?,
+        position: Int,
     ): FingeringResult = result.copy(
         candidates = result.candidates.map { candidate ->
             candidate.copy(
-                assignments = candidate.assignments.map {
-                    if (it.note_id == assignment.note_id) assignment else it
+                assignments = candidate.assignments.map { assignment ->
+                    if (assignment.note_id != noteId) {
+                        assignment
+                    } else {
+                        assignment.copy(
+                            string_id = stringNumber,
+                            fret = fret,
+                            left_finger = leftFinger,
+                            // 手型相关的派生字段必须跟着改，否则冻结后界面上会显示
+                            // 「3 弦 5 品、把位 2」这种自相矛盾的组合。代价字段不在这里编
+                            // （见类注释「代价字段会过期」）。
+                            position = position,
+                            user_modified = true,
+                        )
+                    }
                 },
             )
         },

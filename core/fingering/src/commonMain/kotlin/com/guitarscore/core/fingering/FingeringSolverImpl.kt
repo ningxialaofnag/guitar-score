@@ -283,9 +283,36 @@ class FingeringSolverImpl(
             }
         }
 
-        val previousByNote = previousPrimary.assignments.associateBy { it.note_id }
-        if (previousByNote.size != previousPrimary.assignments.size) {
-            throw ContractPreconditionException("resolveLocal", "prev 里出现重复 note_id")
+        // H-32：反复展开后同一 note_id 在每个 linear_index 上各有一条 assignment。
+        // 每个出现位置必须按 linear_index 取回自己的那一条，不能再按 note_id 建表
+        // （那会把前一遍的 linear_index、累计代价与事件下标覆盖成后一遍的）。
+        val previousByLinear = LinkedHashMap<Int, FingeringAssignment>()
+        for (assignment in previousPrimary.assignments) {
+            if (previousByLinear.put(assignment.linear_index, assignment) != null) {
+                throw ContractPreconditionException(
+                    "resolveLocal",
+                    "prev 里出现重复 linear_index：${assignment.linear_index}",
+                )
+            }
+        }
+        val previousByNote = LinkedHashMap<String, FingeringAssignment>()
+        for (assignment in previousPrimary.assignments) {
+            val first = previousByNote[assignment.note_id]
+            if (first == null) {
+                previousByNote[assignment.note_id] = assignment
+            } else if (
+                first.string_id != assignment.string_id ||
+                first.fret != assignment.fret ||
+                first.left_finger != assignment.left_finger
+            ) {
+                throw ContractPreconditionException(
+                    "resolveLocal",
+                    "prev 里 ${assignment.note_id} 的多遍指法不一致（H-32）：" +
+                        "linear ${first.linear_index} 是 ${first.string_id} 弦 ${first.fret} 品 / " +
+                        "手指 ${first.left_finger}，linear ${assignment.linear_index} 是 " +
+                        "${assignment.string_id} 弦 ${assignment.fret} 品 / 手指 ${assignment.left_finger}",
+                )
+            }
         }
         val locked = LinkedHashSet(prev.locked_note_ids)
         for (candidate in prev.candidates) {
@@ -294,12 +321,12 @@ class FingeringSolverImpl(
             }
         }
 
-        val prepared = prepare(
+        var prepared = prepare(
             timeline = timeline,
             forced = forcedPlacementsFromPrevious(locked, previousByNote),
             settings = settings,
         )
-        val problem = prepared.problem
+        var problem = prepared.problem
 
         // 窗口小节：dirty 的最小/最大谱面小节 ± 2。
         val dirtyMeasures = dirty.map { timeline.events[it].score_measure_index }
@@ -311,6 +338,58 @@ class FingeringSolverImpl(
             val inWindow = problem.chords[step].measureIndex in windowFrom..windowTo
             val containsLocked = problem.chords[step].notes.any { it.noteId in locked }
             frozenSteps[step] = !inWindow || containsLocked
+        }
+
+        // H-32 跨窗口：同一 note_id 的各次出现若不在同一个可重算段里（中间隔着冻结事件，
+        // 或自身就是冻结事件），段内搜索看不到它的首次出现，H-32 无法在段内比对。
+        // 此时把该 note_id 钉在 prev 的值上，保证局部重算后两遍仍然一致；若把它留在
+        // 段内自由求解，前一遍改了、后一遍仍是旧值，就会退回「同一段音乐两套指法」。
+        val segmentOfStep = IntArray(problem.stepCount) { -1 }
+        var segmentCount = 0
+        var scanStep = 0
+        while (scanStep < problem.stepCount) {
+            if (frozenSteps[scanStep]) {
+                scanStep++
+                continue
+            }
+            var scanEnd = scanStep
+            while (scanEnd + 1 < problem.stepCount && !frozenSteps[scanEnd + 1]) scanEnd++
+            for (index in scanStep..scanEnd) segmentOfStep[index] = segmentCount
+            segmentCount++
+            scanStep = scanEnd + 1
+        }
+        val occurrencesByNote = LinkedHashMap<String, MutableList<Int>>()
+        for ((stepIndex, chord) in problem.chords.withIndex()) {
+            for (note in chord.notes) {
+                occurrencesByNote.getOrPut(note.noteId) { mutableListOf() } += stepIndex
+            }
+        }
+        val splitRepeats = LinkedHashMap<String, ForcedPlacement>()
+        for ((noteId, steps) in occurrencesByNote) {
+            if (steps.size <= 1) continue
+            val segments = steps.map { segmentOfStep[it] }.distinct()
+            if (segments.size == 1 && segments[0] >= 0) continue
+            val previous = previousByNote[noteId]
+                ?: throw ContractPreconditionException(
+                    "resolveLocal",
+                    "反复音 $noteId 在 prev 里没有 assignment，无法保持两遍一致",
+                )
+            splitRepeats[noteId] = ForcedPlacement(
+                stringNumber = previous.string_id,
+                fret = previous.fret,
+                leftFinger = previous.left_finger?.let { LeftFinger.ofNumber(it) },
+            )
+        }
+        if (splitRepeats.isNotEmpty()) {
+            val combinedForced = LinkedHashMap<String, ForcedPlacement>()
+            combinedForced.putAll(forcedPlacementsFromPrevious(locked, previousByNote))
+            combinedForced.putAll(splitRepeats)
+            prepared = prepare(
+                timeline = timeline,
+                forced = combinedForced,
+                settings = settings,
+            )
+            problem = prepared.problem
         }
 
         val engine = BeamFingeringSolver(
@@ -328,7 +407,7 @@ class FingeringSolverImpl(
             maxAdaptiveBeamWidth = settings.maxAdaptiveBeamWidth,
         )
 
-        val recomputed = HashMap<String, FingeredNote>() // noteId -> 新 assignment
+        val recomputed = HashMap<Int, FingeredNote>() // linear_index -> 新 assignment
         val segmentCosts = HashMap<Int, CostBreakdown>() // step -> 新事件代价
         var step = 0
         while (step < problem.stepCount) {
@@ -339,7 +418,7 @@ class FingeringSolverImpl(
             var end = step
             while (end + 1 < problem.stepCount && !frozenSteps[end + 1]) end++
             val segment = step..end
-            val boundary = buildBoundary(problem, segment, previousByNote)
+            val boundary = buildBoundary(problem, segment, previousByLinear)
             val search = engine.solveRange(
                 problem = problem,
                 range = segment,
@@ -349,7 +428,7 @@ class FingeringSolverImpl(
             )
             val candidate = search.candidates.firstOrNull()
             if (candidate != null) {
-                for (note in candidate.notes) recomputed[note.noteId] = note
+                for (note in candidate.notes) recomputed[note.linearIndex] = note
                 for ((index, cost) in candidate.stepCosts.withIndex()) {
                     segmentCosts[segment.first + index] = cost
                 }
@@ -363,7 +442,6 @@ class FingeringSolverImpl(
         var runningCost = 0.0
         var lastStep = -1
         for (event in timeline.events) {
-            val noteId = event.note_id
             val assignmentStep = stepOfLinear[event.linear_index]
             if (assignmentStep < 0) continue
             if (assignmentStep != lastStep) {
@@ -372,16 +450,16 @@ class FingeringSolverImpl(
                 runningCost += if (recomputedCost != null) {
                     costTotal(recomputedCost)
                 } else {
-                    val firstNoteId = problem.chords[assignmentStep].notes.first().noteId
-                    val previous = previousByNote[firstNoteId]
+                    val firstLinear = problem.chords[assignmentStep].notes.first().linearIndex
+                    val previous = previousByLinear[firstLinear]
                         ?: throw ContractPreconditionException(
                             "resolveLocal",
-                            "prev 缺少 $firstNoteId 的 assignment，无法沿用窗口外代价",
+                            "prev 缺少 linear $firstLinear 的 assignment，无法沿用窗口外代价",
                         )
                     costTotal(previous.cost_breakdown)
                 }
             }
-            val newNote = recomputed[noteId]
+            val newNote = recomputed[event.linear_index]
             if (newNote != null) {
                 merged += toContractAssignment(
                     note = newNote,
@@ -391,10 +469,11 @@ class FingeringSolverImpl(
                     userModified = false,
                 )
             } else {
-                val previous = previousByNote[noteId]
+                val previous = previousByLinear[event.linear_index]
                     ?: throw ContractPreconditionException(
                         "resolveLocal",
-                        "prev 缺少 $noteId 的 assignment，局部重算不能丢音",
+                        "prev 缺少 ${event.note_id}（linear ${event.linear_index}）的 assignment，" +
+                            "局部重算不能丢音",
                     )
                 merged += previous.copy(candidate_rank = 1)
             }
@@ -406,7 +485,7 @@ class FingeringSolverImpl(
         for (index in problem.chords.indices) {
             val chord = problem.chords[index]
             val cost = segmentCosts[index]
-                ?: previousByNote[chord.notes.first().noteId]?.cost_breakdown
+                ?: previousByLinear[chord.notes.first().linearIndex]?.cost_breakdown
                 ?: continue
             totalCost += costTotal(cost)
         }
@@ -436,7 +515,7 @@ class FingeringSolverImpl(
         // 否则右手的 DP 会顺着链一路改到窗口外，H4 就破了。
         val windowPins = LinkedHashMap<String, RightHandFinger>()
         for (assignment in merged) {
-            if (assignment.note_id in recomputed) continue
+            if (assignment.linear_index in recomputed) continue
             val finger = RightHandFinger.ofWire(assignment.right_finger) ?: continue
             windowPins[assignment.note_id] = finger
         }
@@ -803,15 +882,15 @@ class FingeringSolverImpl(
     private fun buildBoundary(
         problem: FingeringProblem,
         segment: IntRange,
-        previousByNote: Map<String, FingeringAssignment>,
+        previousByLinear: Map<Int, FingeringAssignment>,
     ): SearchBoundary {
         val startShape = if (segment.first > 0) {
-            shapeOf(problem, segment.first - 1, previousByNote)
+            shapeOf(problem, segment.first - 1, previousByLinear)
         } else {
             null
         }
         val endShape = if (segment.last + 1 < problem.stepCount) {
-            shapeOf(problem, segment.last + 1, previousByNote)
+            shapeOf(problem, segment.last + 1, previousByLinear)
         } else {
             null
         }
@@ -821,7 +900,7 @@ class FingeringSolverImpl(
             val chord = problem.chords[segment.first]
             if (tie.endMs <= chord.onsetMs) continue
             val source = problem.chords[tie.fromChordIndex].notes[tie.fromNoteIndex]
-            val previous = previousByNote[source.noteId] ?: continue
+            val previous = previousByLinear[source.linearIndex] ?: continue
             startHeldTies += HeldTie(
                 noteId = source.noteId,
                 stringNumber = previous.string_id,
@@ -834,7 +913,7 @@ class FingeringSolverImpl(
         for (slur in problem.slurs) {
             if (slur.fromChordIndex >= segment.first || slur.toChordIndex < segment.first) continue
             val source = problem.chords[slur.fromChordIndex].notes[slur.fromNoteIndex]
-            val previous = previousByNote[source.noteId] ?: continue
+            val previous = previousByLinear[source.linearIndex] ?: continue
             startPendingSlurs += PendingSlur(
                 toChordIndex = slur.toChordIndex,
                 toNoteIndex = slur.toNoteIndex,
@@ -854,15 +933,16 @@ class FingeringSolverImpl(
     private fun shapeOf(
         problem: FingeringProblem,
         stepIndex: Int,
-        previousByNote: Map<String, FingeringAssignment>,
+        previousByLinear: Map<Int, FingeringAssignment>,
     ): HandShape {
         val chord = problem.chords[stepIndex]
         val placements = ArrayList<FingerPlacement>(chord.notes.size)
         for ((noteIndex, note) in chord.notes.withIndex()) {
-            val assignment = previousByNote[note.noteId]
+            val assignment = previousByLinear[note.linearIndex]
                 ?: throw ContractPreconditionException(
                     "resolveLocal",
-                    "prev 里缺少 ${note.noteId} 的 assignment，无法重建固定手型",
+                    "prev 里缺少 ${note.noteId}（linear ${note.linearIndex}）的 assignment，" +
+                        "无法重建固定手型",
                 )
             val candidate = enumerator.candidateAt(assignment.string_id, assignment.fret)
                 ?: throw ContractPreconditionException(
@@ -884,7 +964,7 @@ class FingeringSolverImpl(
                 "prev 的固定手型非法（第 ${stepIndex + 1} 个事件）：${error.message}",
             )
         }
-        val expectedPosition = previousByNote[chord.notes.first().noteId]?.position
+        val expectedPosition = previousByLinear[chord.notes.first().linearIndex]?.position
         if (expectedPosition != null && shape.position != expectedPosition) {
             throw ContractPreconditionException(
                 "resolveLocal",
