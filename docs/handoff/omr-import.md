@@ -139,8 +139,8 @@ suspend fun recognizePickedFile(..., inspection: PageInspection? = null): Proofr
 - iOS 相机在模拟器只验证到权限弹窗；真实拍照（含真机首次授权、HEIC 转换）未测。
 - Android 相册在 API 33+ 走的 `ACTION_PICK_IMAGES` 与照片选择器的显示名（返回 `26.png` 而非
   原文件名）已实测；API 26–28 的 `ACTION_GET_CONTENT` 回退未单独跑。
-- 相机/相册来源的 EXIF 方向未处理（当前解码与文件来源一致，依赖平台解码器方向）；
-  手机竖拍照片的 90° 旋转可能影响质量评分与版面，这一条应在真机验证时单独检查。
+- 相机/相册来源的 EXIF 方向：Android 已在第 45 批转正（见 §8），iOS 的 Skia 解码器本来就
+  按 EXIF 转正（实测确认）；PNG 的 eXIf 块与 TIFF 字节序以外的元数据未处理。
 - Android 相机在 API 29 以下直接提示不支持；未做旧系统存储权限路径。
 - 页面质量阈值仍是方案原值、只在合成/清晰页与模拟器相机场景上验证；本次相机照片
   （无谱表）给出 3 条警告证明提示链路，但不是「拍糊的真实谱页」的阈值标定。
@@ -161,3 +161,70 @@ export ANDROID_HOME=$HOME/Library/Android/sdk
 adb install -r android/app/build/outputs/apk/debug/androidApp-debug.apk
 adb shell am start -n com.guitarscore.app/com.guitarscore.app.android.MainActivity
 ```
+
+## 8. 第 45 批：EXIF 方向转正（2026-12-15）
+
+### 8.1 问题
+
+手机竖拍照片通常把像素按横躺存进 JPEG，再用 EXIF Orientation=6 告诉查看器「顺时针转 90°」。
+平台解码器的行为不一样：
+
+- **Android** `BitmapFactory.decodeByteArray` 不应用 EXIF（返回未旋转像素）——竖拍谱页会横躺
+  进质量评分与版面切分，容易误报「未检测到五线谱」；
+- **iOS** Skia `Image.makeFromEncoded` 已经按 EXIF 转正——**不能**再手工转一次。
+
+### 8.2 改动
+
+- 新增 `ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ExifOrientation.kt`：
+  `JpegExifOrientationReader.read(bytes)` 只读 JPEG 的 APP1 `Exif\0\0` TIFF（II/MM 两种字节序）
+  里 IFD0 的 `0x0112` 标签（1..8，损坏/缺失/越界都按正常处理）；`applyExifOrientation(rgb,
+  width, height, orientation)` 在交错 RGB 上实现 EXIF 1..8 全部 8 种变换（含转置/镜像，
+  5–8 交换宽高），正常方向零拷贝返回原数组。
+- Android `pageRecognition.android.kt`：图片解码后按 `JpegExifOrientationReader.read(bytes)`
+  转正，再用转正后的 RGB 建 `ImageBitmap`（RGB 与校对页的 bbox 叠加同向）；PDF 不受影响。
+- iOS 解码器**不改**（代码曾加过同样的转正，实测被转两次后整页横躺、识别报「未检测到五线谱」，
+  已回退）。原因写在 `ExifOrientation.kt` 注释里，避免以后「两头都补」。
+
+### 8.3 实测（2026-12-15）
+
+测试图：把 `docs/handoff/assets/render-page-1.png`（2064×2752 正页）的**原始像素**逆时针转
+90°（存成 2752×2064），写入 EXIF Orientation=6，`/tmp/omr-exif6.jpg`。
+
+```bash
+python3 - <<'EOF'
+from PIL import Image
+src = Image.open('docs/handoff/assets/render-page-1.png').convert('RGB')
+stored = src.rotate(90, expand=True)
+exif = Image.Exif(); exif[0x0112] = 6
+stored.save('/tmp/omr-exif6.jpg', 'JPEG', quality=92, exif=exif)
+EOF
+```
+
+- **iOS**（iPad Pro 13" M5 模拟器，`--omr-demo` 打包时把测试页换成该 JPEG）：
+  显示为竖向正页，**校对页 64 音 / 0 错 / 5191 ms**（`ios-exif6-proofreading-2026-12-15.png`，回退 iOS 手工转正后的当前构建）
+  → 证明 Skia 已应用 EXIF，iOS 无需改动。
+- **Android**（Pixel Tablet 模拟器，Android 16 / API 36）：
+  `adb push /tmp/omr-exif6.jpg /sdcard/Pictures/` + `MEDIA_SCANNER_SCAN_FILE` 广播后，
+  MediaStore 记录 `width=2752 height=2064 orientation=90`；曲库「识别导入 → 相册 → 选 29.jpg」
+  进入**识别前检查**，左侧整页预览已是 2064×2752 正向页面，质量行「线距 16.0 px · 倾斜 0.0° ·
+  锐度 1476 · 双峰缺失 2% · 谱线断裂 1% · 五线谱 2 组」、无警告（`android-exif6-precheck-2026-12-15.png`）；
+  点「开始识别」后校对页 **64 音 / 0 错 / 0 警 / 15732 ms**
+  （`android-exif6-proofreading-2026-12-15.png`）。
+  修复前同文件会被 `BitmapFactory` 原样解成 2752×2064 横躺页（未保留旧 APK 截图，依据见 §8.1 文档行为与 MediaStore orientation=90）。
+
+### 8.4 测试
+
+- 新增 `ios/app/src/commonTest/kotlin/com/guitarscore/app/omr/ExifOrientationTest.kt` 12 例：
+  正常方向零拷贝、三种翻转/180°、90°/270° 交换宽高、转置/横置、连续两次 90°=180°、
+  II/MM 两种字节序、跳过 APP0/非 Exif APP1、越界/截断/非 JPEG、未知值与无标签、遇 SOS 停止解析。
+- `:ios:app:jvmTest` 144→156（全部通过）；`:ios:app:compileKotlinIosArm64`、
+  `:android:androidApp:assembleDebug` 通过；未改 `core/`，沿用 `core:omr` 258 / `core:audio` 110。
+
+### 8.5 限制
+
+- 只读 JPEG（含 APP1 Exif 的 TIFF 字节序）；HEIC 原始字节不走这条路径（iOS 相册已先转 JPEG，
+  Android 照片选择器返回的也是可直接解码的 JPEG/HEIC，HEIC 不经过 `JpegExifOrientationReader`，
+  需真机 HEIC 来源确认平台解码器是否已转正）。
+- PNG 的 `eXIf` 块、TIFF 内其他元数据未处理。
+- Android 相机来源走的也是同一解码入口，逻辑上已覆盖，但本次验证用的是相册里的同一 JPEG，
+  没有在模拟器相机上重拍一张带 EXIF 的竖图。
