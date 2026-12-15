@@ -1625,8 +1625,79 @@ ADR-011 把 oemer 降为参照实现，主引擎留待三关。2026-12-14 作者
 - 影响：`core/fingering`（FingeringDiagnostics 新文件、BeamFingeringSolver/
   FingeringSolverImpl 改动、FingeringDiagnosticsTest 10 例）、`tools/score-lint`
   （Pipeline、RouteMetricsCommand、RouteMetricsTest +1）、
-  `docs/handoff/fingering-diagnostics.md`（新）、route-diff F-06、route-metrics §7.7、
-  route-phrases §5。
+    `docs/handoff/fingering-diagnostics.md`（新）、route-diff F-06、route-metrics §7.7、
+    route-phrases §5。
+
+### ADR-034：F-02 旋律优先先落为可校准的旋律代价（阶段 B 旋律线 + 阶段 C 软锚点）
+
+- 状态：已接受
+- 日期：2026-12-16
+- 决策人：A0（T-0203 自主推进批次，A1 执行）
+- 相关任务卡：T-0203（指法求解）、T-0206（route-metrics）；承接
+  `docs/handoff/route-diff.md` F-02「未对齐」
+
+#### 背景
+
+路线 §4.2–4.3 要求三阶段流水线：阶段 A 乐句切分 → 阶段 B 独立求旋律线（输出
+候选弦品**集合**并按连贯性排序）→ 阶段 C 以旋律位置为锚做和声填充与 4a/4b/4c
+冲突裁决（旋律不动、和声让路）。此前 `BeamFingeringSolver` 在所有音的手型上做
+一层束搜索，`SoftCostModel` 虽然有 `VoiceRole.MELODY` 系数，但
+`FingeringProblem` 不带声部信息、`FingeringSolverImpl` 也不构造语境，角色恒为
+unknown、`melody` 项恒为 0；`FingeringDiagnostics` 的「声部重建」只是空表。
+
+#### 候选方案
+
+- **A. 把 4b 破坏分当主排序键（硬「旋律不动」）**：最贴路线字面，但开发中实测
+  初版阶段 B 权重下五首 top-1 72.1→56.1%、弦品 99.5→78.9%、前三 96.7→77.8%、
+  换把 0.50→0.84（复音 top-1 45.2%、前三 77.8% 直接破 F-08 门槛）；把阶段 B 权重
+  校准后仍硬优先（只作用于 least_effort）也只有 top-1 66.9%、弦品 90.0%、换把 0.56，
+  前三回到 95.1%。否决为默认：阶段 B 只按连贯性选位置，没有空弦/常用指型/保留指
+  语义，用未标定的子模型覆盖整首指法的代价大于收益。
+- **B. 权重取较大值（0.25，类比 F-03 的 trendCostScale）**：五首 top-1 66.9%、
+  弦品 90.0%、前三 95.1%、换把 0.56，虽然门槛刚好都过，但相比基线明显倒退，
+  复音 top-1 仅 55.2%。否决为默认，保留为可配置上限。
+- **C. 旋律 4b 破坏分乘小权重（0.005）计入契约 `melody`（选中）**：旋律位置仍是
+  软偏好，和声侧继续自由枚举；权重 0.005 时五首 top-1 72.4%（单 89.1/复音 63.5）、
+  弦品 99.7%、前三 96.7%、换把 0.49、旋律换弦 8.37/10（基线 72.1/99.5/96.7/0.50/8.41）；
+  十段逐项与基线相同。方案满足「默认不倒退」并交付可观测的 4b 放松记录。
+- **D. 阶段 B 的角色/连接也立即进软代价（useVoiceContext=true）**：五首
+  top-1 69.4%（单 81.3/复音 63.1）、换把 0.56；十段单声部 top-1 71.4→61.9%，
+  唯一收益是旋律换弦 8.41→8.08/5.27→5.14。否决为默认，保留显式开关。
+
+#### 决定
+
+选 **C**。`core/fingering/MelodyLine.kt` 落阶段 B：`MelodyLinePlanner` 按
+`(staff_index, voice_index)` 惯例顺序、单声部/无标记取每事件最高音、>2 声部且交叉
+事件占比 >0.25 退化并标 `uncertain`；按 F-01 乐句做前向/后向 DP（跨句传上一句最优
+终止落位），输出每事件按 `(pathCost, 弦, 品)` 排序的候选与首选档，4b 破坏分=
+逆趋势 2 分 + 品距 0.25/品 + 换弦 1 分。阶段 C 在 `BeamFingeringSolver` 把
+`deviation × melodyDeviationWeight` 加进目标事件的软代价与契约 `melody` 字段
+（明细 `kind="melody"`）；搜索与 `buildCandidate` 用同一个值。声部角色重建
+（旋律/低音/内声部）进诊断。默认
+`useMelodyFirst=true`、`melodyDeviationWeight=0.005`、`useVoiceContext=false`；
+`FingeringSolverSettings` 同步；`ALGO_VERSION` `fingering-beam/1.3.0 → 1.4.0`。
+`FingeringProblem.FingeringNote` 新增 `voiceIndex/staffIndex` 可选字段，
+`FingeringDiagnostics` 新增旋律来源/不确定/事件数/放宽步/破坏分（均有默认值）。
+
+#### 后果
+
+- 五首/十段：硬约束 0/0、top-1 72.4/68.0、弦品 99.7/91.8、前三 96.7/95.1、
+  换把 0.49/0.46；所有路线门槛仍通过（十段单声部 71.4% 是既有缺口）。F-02 的效果
+  在默认权重下很小（五首 top-1 +0.3 点、换把 −0.01、旋律换弦 −0.04/10），**不应
+  宣称旋律优先已经满足路线意图**——它只是「已接入且不倒退」的第一版。
+- 硬「旋律不动、和声让路」、4a 显式二次放宽、4c 的人工指定提示**未交付**；
+  `route-diff` F-02 记「部分对齐（初标定）」。硬优先留待阶段 B 权重经专家标注
+  标定后再做；届时需要重跑黄金集/十段和真实扫描页。
+- 诊断：五首现在有 旋律 276 / 低音 50 / 内声部 43 / 未知 0（不再是 369/369 unknown）；
+  主候选 15 个事件用了非首选档（4b 破坏分合计 34.75）；`melody` 代价占比约 0.4%。
+  `melodySource` 在五首都是 `EVENT_HIGHEST`（每首只有一个 voice）。
+- 权重/交叉阈值/方向分/品距分都是初始工程值；标注仍 `pending_expert_review`。
+- 契约未变、`SoftCostModel` 公式未变；只改求解器层与诊断/工具可选输出。
+- 影响：`core/fingering`（MelodyLine 新文件、FingeringProblem/FingeringSolverImpl/
+  BeamFingeringSolver/FingeringDiagnostics、测试 251→265）、`tools/score-lint`
+  （Pipeline/RouteMetricsCommand/RouteMetricsTest、新增 4 个 A/B 开关）、
+  `docs/handoff/route-melody.md`（新）、route-diff F-02、route-metrics §7.8、
+  `docs/handoff/fingering-diagnostics.md` 的后续说明。
 
 ## 与冻结项的关系
 

@@ -16,8 +16,10 @@
 
 1. **lagrima 有 1 个事件步真的把束宽 64 截断了**（其余四首与十段集 0 步）；
 2. **声部角色全部是 `unknown`**（369/369 音）：`FingeringProblem` 不携带声部角色，
-   `FingeringSolverImpl` 也不构造 `SoftCostEventContext`——「声部重建」目前是空白，
-   这不是本批引入的，而是 F-02 的入口。
+   `FingeringSolverImpl` 也不构造 `SoftCostEventContext`——「声部重建」当时是空白，
+   这是 F-02 的入口。
+   **2026-12-16 更新**：F-02 已落地阶段 B 旋律线，声部角色不再全 unknown（见 §6、
+   [route-melody.md](route-melody.md)）。
 
 ## 1. 路线 §9.3 的每一项现在在哪里
 
@@ -27,7 +29,7 @@
 | 无解簇 | `unsolvableClusters`（按事件聚合：步、小节、原因码、音数、`note_id`） | 诊断行暂不直接打印（`FingeringDiagnostics.unsolvableClusters` 有值；无解时 `route-metrics` 的该曲会走失败行，不进入诊断段） | 按事件聚合 `NO_STRING_FRET_COMBINATION` / `NO_FEASIBLE_TRANSITION` |
 | 硬约束违反 | **引擎不填**（所有转移都在搜索时被 `HardConstraintFilter` 剪掉，违反 = 0 是构造保证） | 表格的 `H1–H5`、`H10/11` 列与门槛核对行：由 `HardConstraintVerifier` / `SlurSemanticsVerifier` 独立复检 | 只复检 H1–H5 与 H10/H11；H-06..H-09、H-12..H-32 仍未纳入（与之前相同，不能视为全量通过） |
 | 束宽耗尽乐句 | `beamTruncatedPhrases`、`beamTruncatedSteps`、每句 `truncatedSteps` | `束宽 64 耗尽乐句 X（步 Y）`；`-v` 每句 `截断步=` | 任一个目标在手型排序/扩展后被截到 `beamWidth` 即记一步；初始事件也算一步 |
-| 声部重建 | `voiceRoles`（旋律/低音/内声部/未知计数） | `声部角色 旋律…/低音…/内声部…/未知…` | **当前恒为全 unknown**：问题里没有声部角色，软代价语境也没构造；表是如实报告覆盖，不是声部分离结果 |
+| 声部重建 | `voiceRoles`（旋律/低音/内声部/未知计数） | `声部角色 旋律…/低音…/内声部…/未知…` | F-06 单独落地时恒为全 unknown；**F-02 起**由阶段 B 的 `MelodyLine.rolesByStep` 按音高重建（旋律=每事件最高/旋律组最高，低音=剩余最低，其余内声部），不是真正的多声部分离。见 §6 |
 | 代价占比 | `costTotals`（主候选逐事件代价求和，七项） | `move … stretch … hold … melody … righthand … barre … position …` | 是主候选（rank 1）的占比；`righthand` 恒 0（右手是后置 pass，不进束搜索）；总代价 0 时占比记 0 |
 | 耗时 | `elapsedMs`（= `FingeringSearchResult.elapsedMs`） | 诊断行的 `求解 N ms`；表格的 `求解ms` 列仍是整条链路（解析→展开→求解） | 诊断里的耗时只含引擎搜索（不含解析/展开/右手后置 pass） |
 
@@ -118,11 +120,33 @@ righthand 均 0。逐段明细见 `--diagnostics` 输出。
   重跑并记诊断」与 F-09/束宽冻结冲突（F-04）；本批只**记录**截断，不改束宽策略。
   lagrima 的那 1 步是否影响选中的 rank-1 还需单独验证（此前 F-09 记录 64 与 256 的
   rank-1 代价相同，但那时没有逐句截断信息）。
-- **声部重建是空表**：`voiceRoles` 只是如实报告；实现声部分离/旋律线求解属于 F-02，
-  会改变软代价与黄金集基线，应单独一批并标定。
+- **声部重建是空表（F-06 单独时）**：`voiceRoles` 只是如实报告；F-02 起已由阶段 B
+  填充（见 §6），仍是按音高的重建、不是多声部分离。
 - **硬约束诊断只在工具侧**：引擎诊断没有逐条 violation；工具侧只复检 H1–H5 /
   H10-H11。若要让界面显示违反明细，需要把 `HardConstraintVerifier` 或等价的引擎侧
   复检结果接进诊断。
 - 诊断的 `elapsedMs` 只含引擎搜索；端到端耗时看 `route-metrics` 表格的 `求解ms`。
 - 成本占比只统计主候选（rank 1）的逐事件代价；rank 2/3 的占比未输出。
 - `--diagnostics` 目前只在 `route-metrics` 里；`golden`/`bench` 等子命令未接。
+
+## 6. F-02 更新（2026-12-16）
+
+阶段 B 的旋律线与阶段 C 软锚点落地后（详见 [route-melody.md](route-melody.md)、
+ADR-034），诊断新增/变化：
+
+- `FingeringDiagnostics` 新增字段（都有默认值，旧构造不破）：
+  `melodySource`（`MelodySource`：声部顺序 / 每事件最高音 / 退化）、
+  `melodyUncertain`、`melodyEvents`、`melodyRelaxedSteps`（主候选实际用了非首选档
+  旋律落位的事件下标，升序）、`melodyDeviationTotal`（4b 破坏分合计）。
+- `voiceRoles` 现在来自 `MelodyLine.rolesByStep`：五首合计 旋律 276 / 低音 50 /
+  内声部 43 / 未知 0（此前 369/369 unknown）；十段 122 音同样有角色。
+- 五首首份 F-02 诊断：主候选 15 个事件用了非首选档旋律落位、4b 破坏分合计 34.750；
+  `melody` 代价占比 0.4%。`melodySource` 全部 `EVENT_HIGHEST`（五首各只有一个
+  voice），`melodyUncertain` 0。
+- `renderDiagnosticLine` 追加 `旋律线 来源…（不确定）/放宽步 N/4b 破坏分合计 X`；
+  合计行追加「旋律线 不确定 N 首、放宽步 M、4b 破坏分合计 X」。
+- 旧限制中「`useVoiceContext` 尚未接」已变为**可选项但默认关闭**（A/B 显示会拉低
+  单声部一致率，见 route-melody.md §3.2）。
+- 测试：`FingeringDiagnosticsTest` 中「声部角色全 unknown」的 3 处断言随 F-02 更新
+  （改为断言角色计数与旋律来源/不确定）；新增 `MelodyLineTest` 10 例、
+  `MelodyFirstSolverTest` 4 例。
