@@ -2,6 +2,7 @@ package com.guitarscore.core.omr
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -176,6 +177,113 @@ class OmrRightHandFingeringTest {
         val detector = OmrRightHandFingeringDetector()
         val result = detector.detect(c.image(), staffLayout(300, 260))
         assertTrue(result.isEmpty(), "数字、实心符头与无点竖笔都不应产出右手字母：$result")
+    }
+
+    @Test
+    fun detectsLettersTouchingBeamOutsideStaff() {
+        val c = staffCanvas()
+        // 谱表上方的符梁：4 行厚、110 px 长。a 的右侧笔画（x=42）与符梁左端在第 70..73 行
+        // 重叠，与符梁连成一个大连通域；擦掉符梁后字形本身基本完好。
+        for (y in 70..73) c.hLine(42, 160, y)
+        c.glyph(30, 62, glyphA)
+        val layout = staffLayout(300, 260)
+        val result = OmrRightHandFingeringDetector().detect(c.image(), layout)
+        assertTrue(result.any { it.letter == "a" }, "贴符梁的 a 应被检出（字形未削、按默认阈值）：$result")
+
+        val off = OmrRightHandFingeringDetector(OmrRightHandFingeringConfig(detachBeamRuns = false))
+        val without = off.detect(c.image(), layout)
+        assertTrue(
+            without.none { it.letter == "a" },
+            "关掉符梁擦除时贴符梁字母应与符梁合成大连通域而漏检：$without",
+        )
+    }
+
+    @Test
+    fun croppedBeamLettersNeedLowerDetachedThreshold() {
+        val c = staffCanvas()
+        // m 的底行、i 的竖笔底端正好落在符梁顶行（y=79）：被擦掉接触行后字高变矮，
+        // 顶部行比对分数低于默认 0.54；调低 minDetachedLetterConfidence 可召回，但假阳性会增多。
+        for (y in 79..82) c.hLine(30, 140, y)
+        c.glyph(40, 62, glyphM)
+        c.glyph(110, 53, glyphI)
+        val layout = staffLayout(300, 260)
+        val strict = OmrRightHandFingeringDetector().detect(c.image(), layout)
+        assertTrue(
+            strict.none { it.letter == "m" || it.letter == "i" },
+            "默认阈值下被削掉接触行的字形分数不够：$strict",
+        )
+        val loose = OmrRightHandFingeringDetector(
+            OmrRightHandFingeringConfig(minDetachedLetterConfidence = 0.45),
+        ).detect(c.image(), layout)
+        assertTrue(loose.any { it.letter == "m" }, "调低被削阈值后 m 应可检出：$loose")
+        assertTrue(loose.any { it.letter == "i" }, "调低被削阈值后 i 应可检出：$loose")
+    }
+
+    @Test
+    fun beamThresholdMustExceedLedgerLineWidth() {
+        for (bad in listOf(0.0, 1.0, 1.75)) {
+            assertFailsWith<IllegalArgumentException>("beamRunLengthPitches=$bad 应被拒绝") {
+                OmrRightHandFingeringDetector(OmrRightHandFingeringConfig(beamRunLengthPitches = bad))
+            }
+        }
+        OmrRightHandFingeringDetector(OmrRightHandFingeringConfig(beamRunLengthPitches = 1.76))
+    }
+
+    @Test
+    fun singleRowLongRunIsNotTreatedAsBeam() {
+        val c = staffCanvas()
+        c.glyph(40, 62, glyphM)
+        // 单独一行长横线穿过字形（类似斜体文字的连笔）：不是符梁（符梁至少 3 行厚），不应被擦除。
+        c.hLine(20, 120, 77)
+        val result = OmrRightHandFingeringDetector().detect(c.image(), staffLayout(300, 260))
+        assertTrue(result.none { it.letter == "m" }, "单行长行程不应被当符梁擦掉后把字形切成候选：$result")
+    }
+
+    @Test
+    fun rejectsNarrowTallDottedStemTouchingBeam() {
+        val c = staffCanvas()
+        // 符干（4 px 宽、30 行高）顶上有一个点号（断奏点/附点），底端贴符梁：
+        // 擦掉符梁后呈「又窄又高带点」的形状，容易被模板认成 i，应被贴梁 i 的尺寸规则排除。
+        for (y in 90..93) c.hLine(20, 160, y)
+        for (y in 60..89) for (x in 100..103) c.ink(x, y)
+        for (y in 54..57) for (x in 100..103) c.ink(x, y)
+        val result = OmrRightHandFingeringDetector().detect(c.image(), staffLayout(300, 260))
+        assertTrue(result.none { it.letter == "i" }, "符干+点号不应被当成贴梁的 i：$result")
+    }
+
+    @Test
+    fun beamEndResidueAboveStemIsNotAnIDot() {
+        val c = staffCanvas()
+        // 符梁（4 行厚）下方残留一个 4×4 小块（符梁端头/擦除残角），再下面是一根独立的符干：
+        // 残角不应被当成 i 的点把符干拼成字母 i。
+        for (y in 50..53) c.hLine(20, 160, y)
+        for (y in 55..57) for (x in 100..103) c.ink(x, y)   // 残角（紧贴符梁下方）
+        for (y in 59..88) for (x in 100..103) c.ink(x, y)   // 符干，顶端与残角隔 2 px
+        val result = OmrRightHandFingeringDetector().detect(c.image(), staffLayout(300, 260))
+        assertTrue(result.none { it.letter == "i" }, "符梁残角不应被当成 i 的点：$result")
+    }
+
+    @Test
+    fun thickStaffLineIsNotErasedAndDetachedToFormLetter() {
+        val c = Canvas(300, 260)
+        for (y in 120..200 step 20) for (dy in -1..1) c.hLine(0, 299, y + dy)
+        // 字形最低一行贴着最上面一条谱线（墨迹 119..121 行）：应保持与谱线连通而不被切成字母。
+        c.glyph(40, 102, glyphM)
+        val layout = PageLayout(
+            300, 260,
+            listOf(
+                StaffSystem(
+                    index = 0,
+                    kind = StaffKind.NOTATION,
+                    lines = (0 until 5).map { StaffLine(y = 120.0 + it * 20.0, thickness = 3) },
+                    linePitchPx = 20.0,
+                    band = PixelRect(0, 0, 300, 260),
+                ),
+            ),
+            emptyList(),
+        )
+        val result = OmrRightHandFingeringDetector().detect(c.image(), layout)
+        assertTrue(result.none { it.letter == "m" }, "谱线自身的最外行不应被当长行程擦掉而切出假字母：$result")
     }
 
     @Test

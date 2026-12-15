@@ -260,7 +260,14 @@ private fun pima(args: List<String>): Int {
     val layout = detectPageLayout(image)
     val minConf = option(args, "min-conf")?.toDoubleOrNull()
     val detector = OmrRightHandFingeringDetector(
-        if (minConf != null) OmrRightHandFingeringConfig(minLetterConfidence = minConf) else OmrRightHandFingeringConfig(),
+        if (minConf != null) {
+            OmrRightHandFingeringConfig(
+                minLetterConfidence = minConf,
+                minDetachedLetterConfidence = minConf,
+            )
+        } else {
+            OmrRightHandFingeringConfig()
+        },
     )
     val t0 = System.nanoTime()
     val found = detector.detect(image, layout)

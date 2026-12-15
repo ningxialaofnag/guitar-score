@@ -55,6 +55,11 @@ data class OmrRightHandFingeringConfig(
     /** 字母模板软 IoU 的最低接受值。 */
     val minLetterConfidence: Double = 0.54,
     /**
+     * 贴着符梁（[detachBeamRuns] 分离出来）的字母被削掉了接触行，模板比对只比字形
+     * 仍存在的顶部若干行（见 [classifyLetter]），分数与未削字形不可直接比较。
+     */
+    val minDetachedLetterConfidence: Double = 0.54,
+    /**
      * 平均笔画深度（欧氏距离变换均值）相对线距的上限。常规印刷字母约 0.06–0.085；
      * 粗体动态记号/标题/实心符头约 0.09–0.25。用来把「p/m 动态记号、文字、符头」挡在
      * 模板匹配之外（模板对 'a' 与数字 2、'i' 与 1 的区分仍不够强，这一条必不可少）。
@@ -64,20 +69,29 @@ data class OmrRightHandFingeringConfig(
     val matchMaxPitchDistance: Double = 2.5,
     /** 挂接音符的最大纵向距离（× 线距）；页脚页码、谱表上方标题等离音符太远会被排除。 */
     val matchMaxVerticalPitches: Double = 8.0,
+    /**
+     * 谱表外贴着符梁的字母会和符梁合成一个大连通域而被尺寸门限丢弃。打开后在连通域
+     * 之前把谱表外、长度 ≥ [beamRunLengthPitches] × 线距的水平墨迹行程（符梁）擦掉，
+     * 并上下各扩一行（接触行通常就是字母与符梁的接缝），让字母重新独立出来。
+     * 加线实测约 1.7–1.8 × 线距，阈值取 2.0 不会误擦加线；谱线在五条线之间，不参与。
+     */
+    val detachBeamRuns: Boolean = true,
+    val beamRunLengthPitches: Double = 2.0,
 )
 
 /**
  * 右手字母检测器（T-0507 第 21 批）。
  *
- * 算法：Otsu 二值化 → 整页 8 邻接连通域 → 按最近的 NOTATION 系统线距筛掉与谱线重叠的
- * 连通域，保留谱表外、字形大小的连通域 → 把紧贴竖笔上方的小点并入（组成带点的 i）→
+ * 算法：Otsu 二值化 → 谱表外擦掉水平长行程符梁（贴符梁字母分离出来）→ 整页 8 邻接连通域
+ * → 按最近的 NOTATION 系统线距筛掉与谱线重叠的连通域，保留谱表外、字形大小的连通域 →
+ * 把紧贴竖笔上方的小点并入（组成带点的 i）→
  * 把字形等比归一化到 20×12 网格与 168 个字体模板（p/i/m/a 与数字、罗马数字、f/l/t）做软 IoU
  * → 再用字形尺寸/宽高比与平均笔画深度门限收尾。结果按阅读顺序排序。
  *
  * 已知取舍：
- * - 字母与符干/符梁/加线**粘连**时会和它们合成大连通域而漏检（真实页里约 15%–20%，
- *   例如《Romance de Amor》第 60 小节的「m m i」贴着符梁）。不做长行程去除，因为那会把
- *   字母自身削断反而更糟。
+ * - 贴着**符梁**的字母由长行程擦除找回（T-0507 第 23 批）；贴着符干、加线的仍会漏。
+ *   擦除会把与符梁重叠的那一两行字母笔画一并去掉，所以这类字形的宽高比与高度门限放宽
+ *   （[Glyph.detached]）。不做竖直符干擦除：符干经过字母旁边时会把字母自身削断。
  * - 只搜五条谱线之外；排在谱表内的字母（少见）不识别。也不检查字母是否与符干同侧。
  * - 模板只覆盖 Times New Roman / Georgia / Arial 的正体、斜体、粗斜体，字体风格差异大的
  *   版本召回会下降。
@@ -93,9 +107,15 @@ class OmrRightHandFingeringDetector(
         require(config.minWidthPitches > 0.0) { "minWidthPitches 必须为正：${config.minWidthPitches}" }
         require(config.maxWidthPitches > config.minWidthPitches) { "maxWidthPitches 须大于 minWidthPitches" }
         require(config.minLetterConfidence in 0.0..1.0) { "minLetterConfidence 须在 0..1：${config.minLetterConfidence}" }
+        require(config.minDetachedLetterConfidence in 0.0..1.0) {
+            "minDetachedLetterConfidence 须在 0..1：${config.minDetachedLetterConfidence}"
+        }
         require(config.maxMeanStrokeDepthPitchRatio > 0.0) { "maxMeanStrokeDepthPitchRatio 必须为正" }
         require(config.matchMaxPitchDistance > 0.0) { "matchMaxPitchDistance 必须为正" }
         require(config.matchMaxVerticalPitches > 0.0) { "matchMaxVerticalPitches 必须为正" }
+        require(config.beamRunLengthPitches > 1.75) {
+            "beamRunLengthPitches 须大于加线宽度（约 1.75 × 线距）：${config.beamRunLengthPitches}"
+        }
     }
 
     /**
@@ -110,6 +130,8 @@ class OmrRightHandFingeringDetector(
         val w = image.width
         val h = image.height
         val total = w * h
+        val beamMask = BooleanArray(total)
+        if (config.detachBeamRuns) eraseBeamRuns(ink, beamMask, w, h, systems)
 
         val glyphs = ArrayList<Glyph>()
         val dots = ArrayList<Dot>()
@@ -212,14 +234,19 @@ class OmrRightHandFingeringDetector(
                 bh <= config.dotMaxSizePitches * pitch &&
                 area <= config.dotMaxArea
             if (smallDot) {
-                dots += Dot(x0, y0, x1 + 1, y1 + 1, area, queue.copyOf(tail))
+                // 贴着符梁的小点多半是符梁擦除后的残角（符梁端头），不是 i 的点，不能用来合并。
+                val dotDetached = config.detachBeamRuns && touchesBeam(beamMask, w, h, x0, y0, x1 + 1, y1 + 1)
+                dots += Dot(x0, y0, x1 + 1, y1 + 1, area, queue.copyOf(tail), dotDetached)
                 continue
             }
             if (bh < config.minHeightPitches * pitch || bh > config.maxHeightPitches * pitch) continue
             if (bw < config.minWidthPitches * pitch || bw > config.maxWidthPitches * pitch) continue
             if (area < config.minGlyphArea) continue
             if (bw > config.maxFlatAspect * max(bh, 1)) continue
-            glyphs += Glyph(x0, y0, x1 + 1, y1 + 1, area, hit.system.index, pitch, queue.copyOf(tail), false)
+            val detached = config.detachBeamRuns && touchesBeam(beamMask, w, h, x0, y0, x1 + 1, y1 + 1)
+            glyphs += Glyph(
+                x0, y0, x1 + 1, y1 + 1, area, hit.system.index, pitch, queue.copyOf(tail), false, detached,
+            )
         }
 
         // 把紧贴竖笔上方的小点并入：'i' 在二值图里天然拆成「竖笔 + 点」两个连通域。
@@ -234,6 +261,7 @@ class OmrRightHandFingeringDetector(
             for (j in dots.indices) {
                 if (usedDots[j]) continue
                 val d = dots[j]
+                if (d.detached) continue
                 if (abs(d.centerX - gcx) > config.dotMaxOffsetPitches * g.pitch) continue
                 val gap = (g.y0 - d.y1).toDouble()
                 if (gap < 0.0 || gap > config.dotMaxGapPitches * g.pitch) continue
@@ -266,9 +294,13 @@ class OmrRightHandFingeringDetector(
                 val y = p / w - g.y0
                 if (x in 0 until gw && y in 0 until gh) mask[y * gw + x] = true
             }
-            val letterHit = classifyLetter(mask, gw, gh) ?: continue
+            val letterHit = classifyLetter(
+                mask, gw, gh,
+                if (g.detached) config.minDetachedLetterConfidence else config.minLetterConfidence,
+                g.detached,
+            ) ?: continue
             if (letterHit.letter == "i" && !g.hasDot) continue
-            if (!passesSizeGate(letterHit.letter, gw, gh, g.pitch)) continue
+            if (!passesSizeGate(letterHit.letter, gw, gh, g.pitch, g.detached)) continue
             if (meanStrokeDepth(mask, gw, gh) > config.maxMeanStrokeDepthPitchRatio * g.pitch) continue
             out += OmrRightHandFingering(
                 letter = letterHit.letter,
@@ -333,6 +365,8 @@ class OmrRightHandFingeringDetector(
         val pitch: Double,
         var pixels: IntArray,
         var hasDot: Boolean,
+        /** 是否贴着刚被擦掉的符梁；这类字形被削掉接触行，宽高/高度门限放宽。 */
+        val detached: Boolean,
     )
 
     private class Dot(
@@ -342,6 +376,7 @@ class OmrRightHandFingeringDetector(
         val y1: Int,
         val area: Int,
         val pixels: IntArray,
+        val detached: Boolean,
     ) {
         val centerX: Double get() = (x0 + x1) / 2.0
     }
@@ -371,17 +406,140 @@ class OmrRightHandFingeringDetector(
         return SystemHit(chosen, bestDist)
     }
 
-    private fun passesSizeGate(letter: String, w: Int, h: Int, pitch: Double): Boolean {
+    private fun passesSizeGate(letter: String, w: Int, h: Int, pitch: Double, cropped: Boolean): Boolean {
         val wf = w / pitch
         val hf = h / pitch
         val aspect = w.toDouble() / h.toDouble()
         return when (letter) {
-            "i" -> wf in 0.18..0.62 && hf in 1.15..1.8
-            "a" -> wf in 0.45..1.2 && hf in 0.75..1.35 && aspect in 0.5..1.05
-            "m" -> wf in 0.85..1.75 && hf in 0.75..1.35 && aspect in 1.05..1.9
-            "p" -> wf in 0.45..1.15 && hf in 1.0..1.8 && aspect in 0.4..0.95
+            // 贴着符梁被擦掉接触行后：高度下限降到 0.55–0.85 × 线距，宽高比上限相应放宽。
+            // 贴符梁的 i 如果又窄又高（宽 <0.32、高 >1.5 × 线距），多半是符干 + 上方点号，
+            // 不是字母 i（真实字母 i 的点与竖笔加在一起宽 0.35–0.5、高 1.1–1.65）。
+            "i" -> !(cropped && wf < 0.32 && hf > 1.5) &&
+                wf in 0.18..0.62 && hf in (if (cropped) 0.85 else 1.15)..1.8
+            "a" -> wf in 0.45..1.2 && hf in (if (cropped) 0.55 else 0.75)..1.35 &&
+                aspect in 0.5..(if (cropped) 1.4 else 1.05)
+            "m" -> wf in 0.85..1.75 && hf in (if (cropped) 0.55 else 0.75)..1.35 &&
+                aspect in 1.05..(if (cropped) 2.6 else 1.9)
+            "p" -> wf in 0.45..1.15 && hf in (if (cropped) 0.75 else 1.0)..1.8 &&
+                aspect in 0.4..(if (cropped) 1.2 else 0.95)
             else -> false
         }
+    }
+
+    /**
+     * 把谱表外、长度 ≥ [OmrRightHandFingeringConfig.beamRunLengthPitches] × 线距的
+     * 水平墨迹行程（符梁）连同其上下各一行从 [ink] 里擦掉，并记到 [beamMask]。
+     *
+     * 只在「离最近 NOTATION 系统谱表外、且在搜索边距内」的行上做：谱表内的五条谱线、
+     * 谱线之间的区域都不动，所以不会动到谱线本身。先扫完整页再统一擦，避免同一符梁的
+     * 下一行被上一行扩行后切碎、残留断片。
+     */
+    private fun eraseBeamRuns(
+        ink: BooleanArray,
+        beamMask: BooleanArray,
+        w: Int,
+        h: Int,
+        systems: List<StaffSystem>,
+    ) {
+        val rowPitch = DoubleArray(h)
+        for (y in 0 until h) {
+            var best: StaffSystem? = null
+            var bestDist = Double.MAX_VALUE
+            for (s in systems) {
+                // 谱线有厚度：把最上/最下一条谱线的墨迹（含 1 px 抗锯齿边）也算作谱表内，
+                // 否则会把谱线自身最外一行当成长行程擦掉，把加线/变音记号从谱线上切下来。
+                val topEdge = s.topLineY - s.lines.first().thickness / 2.0 - 1.0
+                val bottomEdge = s.bottomLineY + s.lines.last().thickness / 2.0 + 1.0
+                val d = when {
+                    y < topEdge -> topEdge - y
+                    y > bottomEdge -> y - bottomEdge
+                    else -> {
+                        best = null
+                        bestDist = -1.0
+                        break
+                    }
+                }
+                if (d < bestDist) {
+                    bestDist = d
+                    best = s
+                }
+            }
+            if (bestDist < 0.0) continue
+            val s = best ?: continue
+            if (s.linePitchPx <= 0.0) continue
+            if (bestDist > s.linePitchPx * config.systemSearchMarginPitches) continue
+            rowPitch[y] = s.linePitchPx
+        }
+        val runs = ArrayList<IntArray>() // y, x0, x1
+        for (y in 0 until h) {
+            val pitch = rowPitch[y]
+            if (pitch <= 0.0) continue
+            val limit = config.beamRunLengthPitches * pitch
+            val row = y * w
+            var x = 0
+            while (x < w) {
+                if (!ink[row + x]) {
+                    x++
+                    continue
+                }
+                var e = x + 1
+                while (e < w && ink[row + e]) e++
+                if (e - x > limit) runs.add(intArrayOf(y, x, e))
+                x = e
+            }
+        }
+        // 只擦「竖着连成至少 3 行」的水平长行程（符梁的厚度特征）。单行长行程常是斜体文字的
+        // 连笔、重音/装饰横线（例如 "Tamulionis" 的连笔在 Otsu 图里恰好 41 px），
+        // 若也擦掉会把文字切成片段、产生假字母（实测）。真实符梁厚 4–10 行且相邻行重叠。
+        for (i in runs.indices) {
+            val a = runs[i]
+            var bandRows = 0
+            val yLo = max(0, a[0] - 3)
+            val yHi = min(h - 1, a[0] + 3)
+            for (yy in yLo..yHi) {
+                var hit = false
+                for (j in runs.indices) {
+                    val b = runs[j]
+                    if (b[0] != yy) continue
+                    val overlap = min(a[2], b[2]) - max(a[1], b[1])
+                    val shorter = min(a[2] - a[1], b[2] - b[1])
+                    if (overlap * 2 >= shorter) {
+                        hit = true
+                        break
+                    }
+                }
+                if (hit) bandRows++
+            }
+            if (bandRows < 3) continue
+            val y = a[0]
+            val x0 = a[1]
+            val x1 = a[2]
+            for (yy in max(0, y - 1)..min(h - 1, y + 1)) {
+                if (rowPitch[yy] <= 0.0) continue
+                val row = yy * w
+                for (x in x0 until x1) {
+                    ink[row + x] = false
+                    beamMask[row + x] = true
+                }
+            }
+        }
+    }
+
+    /** 字形包围盒（[x0,x1) × [y0,y1)）四周一圈是否碰到被擦掉的符梁。 */
+    private fun touchesBeam(mask: BooleanArray, w: Int, h: Int, x0: Int, y0: Int, x1: Int, y1: Int): Boolean {
+        val ya = max(0, y0 - 1)
+        val yb = min(h - 1, y1)
+        for (x in x0 until x1) {
+            if (mask[ya * w + x]) return true
+            if (mask[yb * w + x]) return true
+        }
+        val xa = max(0, x0 - 1)
+        val xb = min(w - 1, x1)
+        for (y in y0 until y1) {
+            if (mask[y * w + xa]) return true
+            if (mask[y * w + xb]) return true
+        }
+        return false
     }
 
     /** Otsu 全局阈值：返回「是墨迹」的布尔掩码（8 位灰度 0=黑，与圈号检测同一套规则）。 */
@@ -419,11 +577,15 @@ class OmrRightHandFingeringDetector(
         return mask
     }
 
-    /** 等比缩放到 20×12 网格并在网格内居中，累加覆盖率（与模板生成同一算法）。 */
-    private fun normalizeGrid(mask: BooleanArray, w: Int, h: Int): FloatArray {
+    /**
+     * 等比缩放到 20×12 网格并累加覆盖率（与模板生成同一算法）。
+     * [topAnchored] 时垂直方向贴顶（不再垂直居中），供被符梁削掉底部接触行的字形使用；
+     * 返回的实际占用行数见 [gridRowsUsed]。
+     */
+    private fun normalizeGrid(mask: BooleanArray, w: Int, h: Int, topAnchored: Boolean = false): FloatArray {
         val scale = max(w.toDouble() / OmrRightHandLetterTemplates.GRID_W, h.toDouble() / OmrRightHandLetterTemplates.GRID_H)
         val offsetX = (OmrRightHandLetterTemplates.GRID_W - w / scale) / 2.0
-        val offsetY = (OmrRightHandLetterTemplates.GRID_H - h / scale) / 2.0
+        val offsetY = if (topAnchored) 0.0 else (OmrRightHandLetterTemplates.GRID_H - h / scale) / 2.0
         val grid = FloatArray(OmrRightHandLetterTemplates.GRID_W * OmrRightHandLetterTemplates.GRID_H)
         for (y in 0 until h) {
             for (x in 0 until w) {
@@ -438,19 +600,41 @@ class OmrRightHandFingeringDetector(
         return grid
     }
 
-    private fun classifyLetter(mask: BooleanArray, w: Int, h: Int): LetterHit? {
+    /**
+     * 贴顶归一化时字形完整占用的网格行数（1..GRID_H）。用 floor：只比「整行都在」的
+     * 顶部行，底部被符梁覆盖的不完整行不参与比对。
+     */
+    private fun gridRowsUsed(w: Int, h: Int): Int {
+        val scale = max(w.toDouble() / OmrRightHandLetterTemplates.GRID_W, h.toDouble() / OmrRightHandLetterTemplates.GRID_H)
+        return kotlin.math.floor(h / scale).toInt().coerceIn(1, OmrRightHandLetterTemplates.GRID_H)
+    }
+
+    private fun classifyLetter(
+        mask: BooleanArray,
+        w: Int,
+        h: Int,
+        minConfidence: Double,
+        topAnchored: Boolean,
+    ): LetterHit? {
         if (w <= 0 || h <= 0) return null
-        val grid = normalizeGrid(mask, w, h)
+        val grid = normalizeGrid(mask, w, h, topAnchored)
+        // 贴符梁字形只比仍存在的顶部行，底部被符梁覆盖的行不与模板比较（否则必然扣分）。
+        val rows = if (topAnchored) gridRowsUsed(w, h) else OmrRightHandLetterTemplates.GRID_H
+        val cols = OmrRightHandLetterTemplates.GRID_W
         var bestLetter = ""
         var bestScore = 0.0
         for (t in OmrRightHandLetterTemplates.ALL) {
             var inter = 0.0
             var union = 0.0
-            for (i in grid.indices) {
-                val v = grid[i].toDouble()
-                val u = t.coverage[i].toDouble()
-                inter += min(v, u)
-                union += max(v, u)
+            for (y in 0 until rows) {
+                val off = y * cols
+                for (x in 0 until cols) {
+                    val i = off + x
+                    val v = grid[i].toDouble()
+                    val u = t.coverage[i].toDouble()
+                    inter += min(v, u)
+                    union += max(v, u)
+                }
             }
             val score = if (union <= 0.0) 0.0 else inter / union
             if (score > bestScore) {
@@ -458,7 +642,7 @@ class OmrRightHandFingeringDetector(
                 bestLetter = t.letter
             }
         }
-        if (bestScore < config.minLetterConfidence) return null
+        if (bestScore < minConfidence) return null
         if (bestLetter != "p" && bestLetter != "i" && bestLetter != "m" && bestLetter != "a") return null
         return LetterHit(bestLetter, bestScore)
     }
