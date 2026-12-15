@@ -34,22 +34,24 @@ import kotlin.math.abs
  * 当前 [GlyphFactory] 也还没有产出 2、3、7 级的字形（临时记号/延音线/力度都没有），
  * 但映射表已经写死在 [VerticalPriority.of]，将来新增 kind 时按表登记即可，算法不用改。
  *
- * # 二、纵向方向约定（本卡按古典吉他谱惯例定下来）
+ * # 二、纵向方向约定（L-D8 起按路线 §7.4 三区，不再「按弦就近」）
  *
- * - **品位数字：居中在弦线上**（渲染层在数字背后断开弦线，见 `docs/handoff/renderer.md` §3.1）。
- *   不放在某一侧：它是弦的「属性」，离开弦线就读不出是哪根弦。
- * - **左手圈号：弦线之上**。左手在指板一侧，谱面上就是弦线上方；它的默认盒（中心在弦线上
- *   方 1.25 space）与自己的品位数字盒本来就重叠 0.05 space，所以每一次都会被错开一点点，
- *   一旦相邻弦也挤，它可以继续向上让。
- * - **右手 pima：弦线之下**。右手在音的「演奏侧」，谱面上是弦线下方；
- *   `LayoutRules.system_padding_bottom_spaces` 的注释本来就写着「用于右手标记/踏板」——
- *   这条方向不是本卡发明的，是 T-0207 已经留在规则里的约定（交接单 §7.1 同样写明
- *   「左手圈号画在弦线上方 1.25 space、右手字母在下方 1.25 space」），本卡沿用并把它变成
- *   可避让的约束。
+ * - **品位数字（TAB 区）：居中在弦线上**（渲染层在数字背后断开弦线，见
+ *   `docs/handoff/renderer.md` §3.1）。不放在某一侧：它是弦的「属性」，离开弦线就读不出
+ *   是哪根弦。
+ * - **左手圈号（ABOVE_TAB）：统一在六线谱之上**。锚点 = 第 1 条弦线 − 保留距离 − 字号；
+ *   保留距离取 max(0.3 倍字号, 首弦有品位数字时的 0.5 倍字号)，所以圈号不会压在首弦
+ *   品位数字上。一列里**同一个指号只画一次**（同一根手指按多弦 = 横按），不同指号
+ *   依次向上叠；低音区的符头/加线占住了这里的下半截时，引擎在 `VerticalSpacing` 里
+ *   按路线 §7.4「拉开两谱表之间的距离」把这行的 staff↔tab gap 加高，而不是丢圈号。
+ * - **右手 pima（BELOW_TAB）：统一在六线谱之下**。锚点 = 第 6 条弦线 + 0.3 倍字号；
+ *   下留白 `system_padding_bottom_spaces`（默认 2 space）只够一行 pima，多出来的按
+ *   优先级丢弃并记账。
  *
- * 于是同一根弦上三者的默认顺序是：**圈号（上）— 品位数字（中）— pima（下）**，
- * 与「左手在指板侧、右手在演奏侧」的物理直觉一致，也让左右手标记分居弦线两侧，
- * 不会同时抢同一块空白。
+ * 三区**互不侵占**（路线 L-13）：圈号盒整体在首线之上、pima 盒整体在末线之下、品位数字
+ * 居中；实际边界由 [TabVerticalZones] 给出。区与区之间**各自独立**处理容量与优先级，
+ * 所以「BELOW_TAB 的 pima 放不下」不会连带把「ABOVE_TAB 的圈号」丢掉（旧实现整列共用
+ * 一个 `yieldThreshold`，L-D8 起按区各自记账）。
  *
  * # 三、算法：三段固定顺序，没有「差不多」的启发式
  *
@@ -69,7 +71,7 @@ import kotlin.math.abs
  *
  * # 四、边界与上限
  *
- * 合法纵向带（每行固定）：
+ * 合法纵向带（每个 system 一条）：
  *
  * ```
  * band_top    = staff_bottom + staff_line_thickness/2      ← 不许压到最后一条五线谱线
@@ -81,8 +83,20 @@ import kotlin.math.abs
  * 下界是 `LayoutRules.system_padding_bottom_spaces`（默认 2 space），落在这段留白里不会碰到
  * 下一行（下一行的内容还要再往下 3 space 的 `system_padding_top_spaces`）。
  *
+ * L-D8 起每个标记还受**自己所在区**的约束（[TabVerticalZones.boxBounds]）：
+ *
+ * - ABOVE_TAB：盒底 ≤ 首线 − 标记保留（`TabVerticalZones.aboveZoneBottom`）；
+ * - TAB：品位数字的盒心必须落在首线与末线之间；
+ * - BELOW_TAB：盒顶 ≥ 末线 + [LayoutRules.tab_marker_gap_font_heights] × 字号。
+ *
+ * 这些区的坐标来自 runtime 的 `staff_to_tab_gap`，而该 gap 由
+ * [VerticalSpacing.requiredStaffToTabGapSpaces] 按行计算（低音区 + 左手圈号时加高）。
+ * 因此 `VerticalAvoidance` 自己不猜高度，只读 `TabVerticalZones`。
+ *
  * 位移上限：[LayoutRules.marker_max_displacement_spaces]（默认 4 space ≈ 两根弦的间距）。
  * 它管的是「别为了避让跑到离自己的弦两丈远」——带只保证不出这一行，上限保证不出这一列。
+ * 圈号最多 4 个不同指号，叠放最大位移 3.9 space ≤ 4.0，所以正常数据下不会因上限
+ * 丢圈号；pima 下留白只放一行。
  *
  * # 五、丢弃与记账
  *
@@ -92,13 +106,12 @@ import kotlin.math.abs
  * [AvoidanceDropReason.DISPLACEMENT_LIMIT]（空位存在但超上限）、
  * [AvoidanceDropReason.PRIORITY_YIELD]（本列已有更高优先级标记没放下，它不再占位）。
  *
- * **丢弃顺序是严格按优先级的**：高优先级先放，放不下的先丢；一旦本列有某个优先级丢过，
- * 比它更低优先级的标记即使还有空位也不再放（记 `PRIORITY_YIELD`）。这样「同一列里
- * 不可能出现丢了高优先级、却印了低优先级」——这条不变式是测试钉的
- * （`LayoutAvoidanceTest.extreme_crowding_drops_lowest_priority_and_records_it` 断言
- * `kept.max(rank) <= dropped.min(rank)`）。
- * 代价是极端拥挤时（例如六音和弦每音都带圈号+pima）低优先级会被整类丢光；这是
- * 「低优先级给高优先级让路」的直接后果，比「信息多但优先级倒挂」更可解释。
+ * **丢弃顺序是严格按区、按优先级的**：高优先级先放，放不下的先丢；**同一个区**里某个
+ * 优先级丢过之后，比它更低优先级的标记即使还有空位也不再放（记 `PRIORITY_YIELD`）。
+ * 这样「同一区里不可能出现丢了高优先级、却印了低优先级」——这条不变式由
+ * `LayoutAvoidanceTest.extreme_crowding_drops_lowest_priority_and_records_it` 按区断言。
+ * 不同区的容量互不借用：L-D8 起 ABOVE_TAB / TAB / BELOW_TAB 三区各丢各的、各留各的，
+ * 例如 BELOW_TAB 只放一行 pima 不会让 ABOVE_TAB 的圈号跟着消失。
  *
  * # 六、为什么只做列内避让，不做列间
  *
@@ -147,10 +160,10 @@ internal enum class VerticalPriority(
     /** 第 4 级：品位数字——六线谱核心信息，居中在弦线上。 */
     FRET_NUMBER(4, movable = true),
 
-    /** 第 5 级：左手手指圈号——弦线之上。 */
+    /** 第 5 级：左手手指圈号——ABOVE_TAB（六线谱之上）。 */
     LEFT_FINGER(5, movable = true),
 
-    /** 第 6 级：右手 pima——弦线之下。 */
+    /** 第 6 级：右手 pima——BELOW_TAB（六线谱之下）。 */
     RIGHT_FINGER(6, movable = true),
 
     /** 第 7 级：其他装饰（力度、速度、表情）——可以挪可以省。 */
@@ -325,11 +338,26 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
         bandTop: Double,
         bandBottom: Double,
         ledger: AvoidanceLedger,
+        /**
+         * L-D8 三区几何。传 null 时退化为「整段带内自由避让」（T-0301 旧语义，只给
+         * 单测与无法构造 TAB 几何的调用方）；[GlyphFactory] 始终传入。
+         */
+        zones: TabVerticalZones? = null,
     ): List<GlyphDraft> {
         val capPx = rules.marker_max_displacement_spaces * rules.space_px
         val priorities = arrayOfNulls<VerticalPriority>(column.size)
         for (index in column.indices) {
             priorities[index] = VerticalPriority.of(column[index].kind)
+        }
+        val bounds = arrayOfNulls<TabVerticalZones.BoxBounds>(column.size)
+        val zoneOf = arrayOfNulls<TabZone>(column.size)
+        if (zones != null) {
+            for (index in column.indices) {
+                val draft = column[index]
+                if (priorities[index]?.movable != true) continue
+                zoneOf[index] = TabZone.of(draft.kind)
+                bounds[index] = zones.boxBounds(draft.kind, draft.height)
+            }
         }
 
         val order = column.indices
@@ -359,13 +387,16 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
         }
 
         val kept = BooleanArray(column.size) { true }
-        // 本列「已经丢过的最小 rank」（= 丢过的最高优先级）。更低的标记不再占位。
-        var yieldThreshold = Int.MAX_VALUE
+        // 每个区「已经丢过的最小 rank」（= 丢过的最高优先级）；同区里更低的标记不再占位。
+        // L-D8 起三区互不侵占，所以「ABOVE_TAB 丢了一个圈号」不会让 BELOW_TAB 的 pima
+        // 跟着消失——两区各有各的容量。旧语义（zones == null）只有一个区。
+        val yieldThreshold = IntArray(TabZone.entries.size) { Int.MAX_VALUE }
 
         for (index in order) {
             val draft = column[index]
             val priority = priorities[index]!!
-            if (priority.rank > yieldThreshold) {
+            val zone = zoneOf[index] ?: TabZone.TAB
+            if (priority.rank > yieldThreshold[zone.ordinal]) {
                 kept[index] = false
                 ledger.recordDropped(
                     droppedMarker(systemIndex, columnOffset, draft, priority, AvoidanceDropReason.PRIORITY_YIELD),
@@ -373,13 +404,14 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
                 continue
             }
 
+            val boxBounds = bounds[index] ?: TabVerticalZones.BoxBounds(bandTop, bandBottom)
             val slot = findSlot(
                 anchorTop = draft.y,
                 height = draft.height,
                 prefersUpward = prefersUpward(priority),
                 placed = placed,
-                bandTop = bandTop,
-                bandBottom = bandBottom,
+                minTop = boxBounds.minTop,
+                maxBottom = boxBounds.maxBottom,
                 capPx = capPx,
             )
             val top = slot.top
@@ -391,7 +423,7 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
                     AvoidanceDropReason.BAND_EXHAUSTED
                 }
                 ledger.recordDropped(droppedMarker(systemIndex, columnOffset, draft, priority, reason))
-                yieldThreshold = minOf(yieldThreshold, priority.rank)
+                yieldThreshold[zone.ordinal] = minOf(yieldThreshold[zone.ordinal], priority.rank)
                 continue
             }
 
@@ -413,8 +445,9 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
         height: Double,
         prefersUpward: Boolean,
         placed: List<PlacedBox>,
-        bandTop: Double,
-        bandBottom: Double,
+        /** 本标记所在区的盒顶下限与盒底下限（L-D8；zones == null 时就是整段合法带）。 */
+        minTop: Double,
+        maxBottom: Double,
         capPx: Double,
     ): SlotResult {
         var best: Double? = null
@@ -428,7 +461,7 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
                 slot % 2 == 1 -> placed[slot / 2].top - height
                 else -> placed[slot / 2 - 1].bottom
             }
-            if (candidate < bandTop - EPSILON || candidate + height > bandBottom + EPSILON) continue
+            if (candidate < minTop - EPSILON || candidate + height > maxBottom + EPSILON) continue
             if (placed.any { overlaps(candidate, height, it) }) continue
             freeInsideBand = true
             val displacement = abs(candidate - anchorTop)
@@ -475,8 +508,8 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
         /**
          * 距离相同时的偏好方向：pima 继续向下，其余向上。
          *
-         * 理由：pima 的本职区域在弦线下方，向下错开不会侵占品位数字；而左手圈号与品位数字
-         * 的默认区域在弦线上方/弦线上，向上错开更符合「不挡品位数字」的读谱习惯。
+         * 理由：pima 在 BELOW_TAB 里向下叠；左手圈号在 ABOVE_TAB 里向上叠，都不会侵占
+         * TAB 区的品位数字。品位数字同级冲突时向上错开，不挡下方弦线。
          */
         fun prefersUpward(priority: VerticalPriority): Boolean =
             priority != VerticalPriority.RIGHT_FINGER

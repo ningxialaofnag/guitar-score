@@ -72,7 +72,10 @@ import kotlin.time.TimeSource
  * = 18 space，加上下留白 5 space 共 23 space。iPad Pro 13" 竖屏（1032×1376 逻辑 px，
  * 线距 1.50 mm ≈ 7.8 space px）：
  * 可用高 1282.4 px / 179.4 px ≈ **7.15 → 每页 7 行**（与 T-0303 之前同为 7 行；见
- * `LayoutPageTest` 的重算）。
+ * `LayoutPageTest` 的重算）。L-D8 起含「低音区符头 + 左手圈号」的行会按
+ * [VerticalSpacing] 自适应加高 staff↔tab gap，这些行的 pitch 变大；分页改成按每行
+ * 实际 pitch 顺序装填，因此可能比 7 行少（`VerticalZonesTest.adaptive_gap_repaginates...`）。
+ * 没有圈号或没有低音区的普通行仍保持 23 space 的默认 pitch。
  * 如果按五线谱的 1 space 弦距算（spike 明确说会压品位数字），则变成每页 9 行 ——
  * 这就是 spike「整页行数被弦距压掉」在实现里的落点。
  *
@@ -94,16 +97,18 @@ import kotlin.time.TimeSource
  *
  * # 六、纵向避让（T-0301，只改 y）
  *
- * 六线谱的品味数字/左手圈号/右手 pima 由同一根弦线上下的三块区域分走，弦距只有 2 space
- * 而文字盒高 1.3 space，相邻弦之间必然互相压。`GlyphFactory` 先按锚点发射草稿，再由
- * [VerticalAvoidance] 逐列分配：按七级优先级定序、取最近空位、不重叠；带外或超过
+ * 六线谱的品味数字/左手圈号/右手 pima 由三区 `ABOVE_TAB` / `TAB` / `BELOW_TAB` 分走
+ * （L-D8，路线 §7.4）。`GlyphFactory` 先按锚点发射草稿，再由 [VerticalAvoidance] 逐列
+ * 分配：按七级优先级定序、取最近空位、不重叠；区外或超过
  * [LayoutRules.marker_max_displacement_spaces] 的标记按优先级丢弃并记进
  * `ScoreLayoutResult.avoidance`。**只改 y**：`event_x` 与「字形中心 = event_x」不受影响。
  *
  * 优先级、方向约定与算法依据全部写在 `VerticalAvoidance.kt` 的文件头 KDoc 里；
- * 本节只记它对整体几何的影响：标记不会越过最后一条五线谱线，也不会越过
- * `tab_bottom + system_padding_bottom_spaces`，所以 `SystemLayout` 的 y_top/y_bottom
- * 与分页行数（每页 7 行）都不变——避让不重新分页。
+ * 本节只记它对整体几何的影响：圈号统一在首线之上、pima 统一在末线之下，所以标记不会
+ * 越过最后一条五线谱线，也不会越过 `tab_bottom + system_padding_bottom_spaces`。
+ * **L-D8 起 y_top/y_bottom 不再固定**：`VerticalSpacing` 会在低音区 + 圈号时加高本行
+ * gap，分页按实际 pitch 顺序装填（见上节与 `LayoutRules.staff_to_tab_gap_spaces` 的
+ * 注释）。没有这类内容的行与 T-0303 时的几何完全一致。
  *
  * # 七、性能（实测，2026-12-14，macOS 27.0.1 / arm64 / OpenJDK 21.0.2）
  *
@@ -198,11 +203,14 @@ class ScoreLayoutEngine(
         applyMeasureCoverage(slices, score)
 
         // 3) 逐 system：对齐 → 纵向位置 → 字形 → 线性序号映射。
-        val capacity = when (kind) {
-            LayoutModeKind.PERFORMANCE -> 1
-            else -> pageCapacity(geometry, rules)
-        }
-        val glyphFactory = GlyphFactory(rules, annotation)
+        //
+        // L-D8 起每个 system 的 staff↔tab 间距可以不同（低音区 + 左手圈号时按路线 §7.4
+        // 「拉开两谱表之间的距离」自动加高）。因此分页改成按实际高度顺序装填，不再假设
+        // 所有 system 共用同一个 system_pitch / capacity。默认几何下结果与旧的
+        // `index / capacity` 完全一致（同 pitch 的贪心装填）。PERFORMANCE 仍是一行一页。
+        val pageAvailablePx = geometry.page_height - 2.0 * geometry.top_margin
+        var currentPage = 0
+        var pageUsedPx = 0.0
         // 把位号（L-D9）：状态跨 system 保留，只在物理把位变化处产出（ADR-045）。
         val positionLabelPlanner = PositionLabelPlanner()
         // 纵向避让的记账本（T-0301）：一次 build 一个，最后汇总进结果的 `avoidance`。
@@ -228,19 +236,38 @@ class ScoreLayoutEngine(
                 justify = justified,
             )
 
+            // L-D8 纵向自适应：按本行所有列求出需要的 staff↔tab gap（只增不减）。
+            val gapSpaces = VerticalSpacing.requiredStaffToTabGapSpaces(
+                rules = rules,
+                columns = columns,
+                firstColumn = slice.first_column,
+                columnCount = slice.column_count,
+            )
+            val sliceRules = if (gapSpaces > rules.staff_to_tab_gap_spaces + 1e-9) {
+                rules.copy(staff_to_tab_gap_spaces = gapSpaces)
+            } else {
+                rules
+            }
+            val contentPx = sliceRules.content_height_px
+            val pitchPx = sliceRules.system_pitch_px
             val pageIndex: Int
-            val slot: Int
+            val yTop: Double
             if (kind == LayoutModeKind.PERFORMANCE) {
                 pageIndex = index
-                slot = 0
+                yTop = geometry.top_margin +
+                    sliceRules.system_padding_top_spaces * sliceRules.space_px
             } else {
-                pageIndex = index / capacity
-                slot = index % capacity
+                if (pageUsedPx > 0.0 && pageUsedPx + pitchPx > pageAvailablePx + 1e-9) {
+                    currentPage++
+                    pageUsedPx = 0.0
+                }
+                pageIndex = currentPage
+                yTop = geometry.top_margin +
+                    sliceRules.system_padding_top_spaces * sliceRules.space_px +
+                    pageUsedPx
+                pageUsedPx += pitchPx
             }
-            val yTop = geometry.top_margin +
-                rules.system_padding_top_spaces * rules.space_px +
-                slot * rules.system_pitch_px
-            val yBottom = yTop + rules.content_height_px
+            val yBottom = yTop + contentPx
 
             // event_x 按**印出来的顺序**一项一个事件；同一列的事件共享列 x（F-04）。
             // 重复的段落只印一次，所以一项 event_x 可能对应多个线性序号。
@@ -277,7 +304,7 @@ class ScoreLayoutEngine(
                 firstColumn = slice.first_column,
                 columnCount = slice.column_count,
             )
-            val glyphs = glyphFactory.build(
+            val glyphs = GlyphFactory(sliceRules, annotation).build(
                 systemIndex = index,
                 slice = slice,
                 xs = xs,
@@ -510,10 +537,15 @@ class ScoreLayoutEngine(
         hash.add(rules.clef_first_column_gap_spaces)
         hash.add(rules.ledger_line_width_spaces)
         hash.add(rules.position_label_gap_spaces)
+        hash.add(rules.tab_marker_gap_font_heights)
         hash.add(printedEventCount)
         for (system in systems) {
             hash.add(system.system_index)
             hash.add(system.page_index)
+            // L-D8：每个 system 的 staff↔tab 间距可能因低音区 + 左手圈号而不同；y 进缓存键，
+            // 否则「相同 event_x/glyph 数、不同自适应高度」的两份结果会撞 layout_id。
+            hash.add(system.y_top)
+            hash.add(system.y_bottom)
             hash.add(system.measure_span.from)
             hash.add(system.measure_span.to)
             hash.add(system.linear_index_span.from)
@@ -528,7 +560,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.6.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.7.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"
