@@ -337,14 +337,90 @@ class RendererContractTest {
     }
 
     @Test
+    fun smufl_maps_flag_and_open_notehead_tokens() {
+        assertEquals(Smufl.NOTEHEAD_HALF, Smufl.notehead("half"))
+        assertEquals(Smufl.NOTEHEAD_HALF, Smufl.notehead("whole"))
+        assertEquals(Smufl.NOTEHEAD_BLACK, Smufl.notehead(null))
+        assertEquals(Smufl.NOTEHEAD_BLACK, Smufl.notehead("quarter"))
+        assertEquals("\uE240", Smufl.flag("eighth_up"))
+        assertEquals("\uE241", Smufl.flag("eighth_down"))
+        assertEquals("\uE242", Smufl.flag("sixteenth_up"))
+        assertEquals("\uE243", Smufl.flag("sixteenth_down"))
+        assertEquals("\uE244", Smufl.flag("thirty_second_up"))
+        assertEquals("\uE246", Smufl.flag("sixty_fourth_up"))
+        assertEquals(null, Smufl.flag("eighth_sideways"))
+        assertEquals(null, Smufl.flag("unknown_up"))
+    }
+
+    @Test
+    fun rhythm_glyphs_are_drawn_and_flag_aligns_to_the_stem_tip() {
+        // L-D6b：空心符头、符干、符杠、符尾都必须是已识别的 kind；符尾的墨迹边要对到
+        // 排版给出的杆端（上符干对墨迹顶、下符干对墨迹底），不能按盒中心放。
+        val space = SyntheticSystems.SPACE
+        val noteW = 1.18 * space
+        val noteH = 0.95 * space
+        val flagWidth = 1.25 * space
+        val flagHeight = 3.9 * space
+        val halfHead = Glyph("half", "notehead", 100.0, 100.0, noteW, noteH, "half", 0)
+        val stem = Glyph("stem", "stem", 120.0, 80.0, 0.8, 28.0, null, 0)
+        val beam = Glyph("beam", "beam", 120.0, 80.0, 30.0, 4.0, null, 0)
+        val flagUp = Glyph("flagUp", "flag", 120.8, 110.0, flagWidth, flagHeight, "eighth_up", 0)
+        val flagDown = Glyph(
+            "flagDown",
+            "flag",
+            140.0,
+            100.0,
+            flagWidth,
+            flagHeight,
+            "eighth_down",
+            0,
+        )
+        val sys = SyntheticSystems.simple(
+            listOf(10.0),
+            extraGlyphs = listOf(halfHead, stem, beam, flagUp, flagDown),
+        )
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["stem"])
+        assertEquals(1, renderer.last_stats.drawn_by_kind["beam"])
+        assertEquals(2, renderer.last_stats.drawn_by_kind["flag"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+        assertEquals(1, target.textOps(Smufl.NOTEHEAD_HALF).size, "half 符头必须用空心字形")
+        assertTrue(
+            target.rects.any { kotlin.math.abs(it.width - 0.8) < 1e-12 && kotlin.math.abs(it.height - 28.0) < 1e-12 },
+            "符干必须画成实心矩形",
+        )
+        assertTrue(
+            target.rects.any { kotlin.math.abs(it.width - 30.0) < 1e-12 && kotlin.math.abs(it.height - 4.0) < 1e-12 },
+            "符杠必须画成实心矩形",
+        )
+
+        val upOp = target.textOps(Smufl.flag("eighth_up")!!).single()
+        val upInk = font.inkBounds(upOp.text, upOp.em, FontFace.MUSIC)
+        assertEquals(flagUp.y, upOp.baselineY + upInk.top, exact, "上符尾墨迹顶 = 杆端")
+        assertEquals(flagUp.x, upOp.x + upInk.left, exact, "符尾左缘贴符干右缘")
+
+        val downOp = target.textOps(Smufl.flag("eighth_down")!!).single()
+        val downInk = font.inkBounds(downOp.text, downOp.em, FontFace.MUSIC)
+        assertEquals(
+            flagDown.y + flagDown.height,
+            downOp.baselineY + downInk.bottom,
+            exact,
+            "下符尾墨迹底 = 杆端",
+        )
+        assertEquals(flagDown.x, downOp.x + downInk.left, exact)
+    }
+
+    @Test
     fun unknown_glyph_kinds_are_skipped_and_counted_not_thrown() {
-        val extra = Glyph("x1", "stem", 10.0, 10.0, 1.0, 30.0, null, 0)
+        val extra = Glyph("x1", "tie", 10.0, 10.0, 1.0, 30.0, null, 0)
         val sys = SyntheticSystems.simple(listOf(10.0), extraGlyphs = listOf(extra))
         val target = RecordingRenderTarget()
         draw(target, sys)
 
-        assertEquals(setOf("stem"), renderer.last_stats.unknown_kinds)
-        assertEquals(1, renderer.last_stats.skipped_by_kind["stem"])
+        assertEquals(setOf("tie"), renderer.last_stats.unknown_kinds)
+        assertEquals(1, renderer.last_stats.skipped_by_kind["tie"])
         assertTrue(renderer.last_stats.drawn_by_kind.keys.containsAll(
             listOf("staff_line", "string_line", "clef", "notehead", "fret_number", "left_finger", "right_finger"),
         ))

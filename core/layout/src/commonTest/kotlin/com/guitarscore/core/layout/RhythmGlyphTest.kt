@@ -1,0 +1,364 @@
+package com.guitarscore.core.layout
+
+import com.guitarscore.contract.Event
+import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.StemDirection
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * L-D6b：符干/符尾/符杠与空心符头。
+ *
+ * 覆盖四层：
+ * 1. 时值枚举（含附点向下取整）与默认/显式符干方向；
+ * 2. 单音符干几何、空心符头、逐音符尾的 token/位置；
+ * 3. 符杠组：全组符杠、两层符杠、混合时值的次层部分符杠、无效组退回逐音符尾；
+ * 4. 横向模型：逐音符尾扩大右包络与 width5，成杠音符不逐音符尾；符杠组跨行禁断。
+ */
+class RhythmGlyphTest {
+
+    private val rules = LayoutRules()
+    private val space = rules.space_px
+    private val stemThickness = rules.stem_thickness_spaces * space
+    private val noteheadHalf = rules.notehead_width_spaces * space / 2.0
+
+    private fun scoreOfEvents(vararg events: Event) = scoreOf(listOf(monophonicMeasure(0, *events)))
+    private fun glyphsOf(result: ScoreLayoutResult): List<Glyph> = result.system(0).glyphs
+
+    private fun columnOf(vararg events: Event, onset: Long = 0L): LayoutColumn {
+        val layoutEvents = events.mapIndexed { index, event ->
+            LayoutEvent(source = event, linear_indices = listOf(index), fingering = null)
+        }
+        return LayoutColumn(
+            events = layoutEvents,
+            is_measure_start = true,
+            absolute_onset_tick = onset,
+        )
+    }
+
+    // ── 时值/方向原语 ──────────────────────────────────────────────────────
+
+    @Test
+    fun duration_to_basic_note_value_and_dotted_round_down() {
+        assertEquals(NoteValue.WHOLE, Rhythm.valueOf(1920L, TPQ))
+        assertEquals(NoteValue.HALF, Rhythm.valueOf(960L, TPQ))
+        assertEquals(NoteValue.QUARTER, Rhythm.valueOf(480L, TPQ))
+        assertEquals(NoteValue.EIGHTH, Rhythm.valueOf(240L, TPQ))
+        assertEquals(NoteValue.SIXTEENTH, Rhythm.valueOf(120L, TPQ))
+        assertEquals(NoteValue.THIRTY_SECOND, Rhythm.valueOf(60L, TPQ))
+        assertEquals(NoteValue.SIXTY_FOURTH, Rhythm.valueOf(30L, TPQ))
+        // 附点四分 720 → 四分；附点八分 360 → 八分（附点本身不在本批）。
+        assertEquals(NoteValue.QUARTER, Rhythm.valueOf(720L, TPQ))
+        assertEquals(NoteValue.EIGHTH, Rhythm.valueOf(360L, TPQ))
+        // 0 tick（装饰音/缺时值）不猜时值。
+        assertNull(Rhythm.valueOf(0L, TPQ))
+    }
+
+    @Test
+    fun default_direction_uses_middle_line_and_farthest_chord_side() {
+        // 5 线谱中线是半 space 步 4。
+        assertEquals(StemDirection.UP, Rhythm.defaultDirection(listOf(0), 4))
+        assertEquals(StemDirection.DOWN, Rhythm.defaultDirection(listOf(8), 4))
+        assertEquals(StemDirection.DOWN, Rhythm.defaultDirection(listOf(4), 4))
+        // C4(-2)+E5(7)：下方离中线 6，上方离中线 3 → 向上。
+        assertEquals(StemDirection.UP, Rhythm.defaultDirection(listOf(-2, 7), 4))
+        // C4(-2)+G5(10)：下方 6、上方 6，相等 → 向下。
+        assertEquals(StemDirection.DOWN, Rhythm.defaultDirection(listOf(-2, 10), 4))
+    }
+
+    // ── 单音符干与空心符头 ─────────────────────────────────────────────────
+
+    @Test
+    fun quarter_notes_get_stems_with_default_directions_and_no_flags() {
+        val low = event("low", 0, onset = 0, midi = 60)
+        val high = event("high", 0, onset = QUARTER, midi = 76)
+        val result = buildLayout(scoreOfEvents(low, high))
+        val glyphs = glyphsOf(result)
+        val stems = glyphs.filter { it.kind == "stem" }
+        assertEquals(2, stems.size, "两个四分音符各一根符干")
+        assertTrue(glyphs.none { it.kind == "flag" }, "四分音符没有符尾")
+
+        val lowX = result.eventX(0)
+        val highX = result.eventX(1)
+        val lowHead = glyphs.single { it.kind == "notehead" && it.event_linear_index == 0 }
+        val highHead = glyphs.single { it.kind == "notehead" && it.event_linear_index == 1 }
+        val lowCenter = lowHead.y + lowHead.height / 2.0
+        val highCenter = highHead.y + highHead.height / 2.0
+        val lowStem = stems.single { it.event_linear_index == 0 }
+        val highStem = stems.single { it.event_linear_index == 1 }
+
+        // 低音（中线以下）向上：符干贴在符头右缘，从符头中心再伸 3.5 space。
+        assertEquals(lowX + noteheadHalf - stemThickness, lowStem.x, 1e-9)
+        assertEquals(lowCenter - rules.stem_length_spaces * space, lowStem.y, 1e-9)
+        assertEquals(rules.stem_length_spaces * space, lowStem.height, 1e-9)
+        // 高音（中线以上）向下：贴在符头左缘，从符头中心向下伸 3.5 space。
+        assertEquals(highX - noteheadHalf, highStem.x, 1e-9)
+        assertEquals(highCenter, highStem.y, 1e-9)
+        assertEquals(rules.stem_length_spaces * space, highStem.height, 1e-9)
+    }
+
+    @Test
+    fun explicit_stem_direction_overrides_the_default() {
+        // C4 默认向上；显式向下后符干在左缘向下，八分符尾也必须是 down 变体。
+        val low = event("low", 0, onset = 0, duration = 240L, midi = 60)
+            .copy(stem_direction = StemDirection.DOWN)
+        val result = buildLayout(scoreOfEvents(low))
+        val glyphs = glyphsOf(result)
+        val head = glyphs.single { it.kind == "notehead" }
+        val headCenter = head.y + head.height / 2.0
+        val stem = glyphs.single { it.kind == "stem" }
+        assertEquals(result.eventX(0) - noteheadHalf, stem.x, 1e-9)
+        assertEquals(headCenter, stem.y, 1e-9)
+        assertEquals("eighth_down", glyphs.single { it.kind == "flag" }.text)
+    }
+
+    @Test
+    fun half_and_whole_heads_are_open_and_whole_has_no_stem() {
+        val whole = glyphsOf(buildLayout(scoreOfEvents(event("w", 0, duration = 1920L))))
+        assertEquals("whole", whole.single { it.kind == "notehead" }.text)
+        assertTrue(whole.none { it.kind == "stem" }, "全音符没有符干")
+
+        val half = glyphsOf(buildLayout(scoreOfEvents(event("h", 0, duration = 960L))))
+        assertEquals("half", half.single { it.kind == "notehead" }.text)
+        assertEquals(1, half.count { it.kind == "stem" }, "二分音符有符干")
+    }
+
+    @Test
+    fun eighth_sixteenth_thirty_second_and_sixty_fourth_emit_their_flag_tokens() {
+        val expected = mapOf(
+            240L to "eighth_up",
+            120L to "sixteenth_up",
+            60L to "thirty_second_up",
+            30L to "sixty_fourth_up",
+        )
+        for ((duration, token) in expected) {
+            val glyphs = glyphsOf(
+                buildLayout(scoreOfEvents(event("n", 0, duration = duration, midi = 60))),
+            )
+            assertEquals(1, glyphs.count { it.kind == "stem" }, "duration=$duration 应有符干")
+            assertEquals(token, glyphs.single { it.kind == "flag" }.text, "duration=$duration 的符尾 token")
+        }
+    }
+
+    @Test
+    fun dotted_durations_reuse_the_underlying_note_value() {
+        // 附点四分：仍有符干、无符尾；附点八分：一层符尾。
+        val dottedQuarter = glyphsOf(buildLayout(scoreOfEvents(event("dq", 0, duration = 720L))))
+        assertEquals(1, dottedQuarter.count { it.kind == "stem" })
+        assertTrue(dottedQuarter.none { it.kind == "flag" })
+
+        val dottedEighth = glyphsOf(buildLayout(scoreOfEvents(event("de", 0, duration = 360L))))
+        assertEquals("eighth_up", dottedEighth.single { it.kind == "flag" }.text)
+    }
+
+    @Test
+    fun chord_column_shares_one_stem_and_one_flag() {
+        val low = event("l", 0, onset = 0, duration = 240L, midi = 60, chordId = "c1")
+        val high = event("h", 0, onset = 0, duration = 240L, midi = 72, chordId = "c1")
+        val glyphs = glyphsOf(buildLayout(scoreOfEvents(low, high)))
+        assertEquals(1, glyphs.count { it.kind == "stem" }, "同列和弦共用一根符干")
+        assertEquals(1, glyphs.count { it.kind == "flag" }, "同列和弦共用一个符尾")
+    }
+
+    @Test
+    fun rests_do_not_get_stems_or_flags() {
+        val glyphs = glyphsOf(buildLayout(scoreOfEvents(event("r", 0, duration = 240L, rest = true))))
+        assertTrue(glyphs.none { it.kind == "stem" })
+        assertTrue(glyphs.none { it.kind == "flag" })
+    }
+
+    @Test
+    fun annotation_level_none_still_emits_rhythm_glyphs() {
+        // 音符/符干/符尾决定节奏，不是指法提示；NONE 只隐藏六线谱标记。
+        val score = scoreOfEvents(event("n", 0, duration = 240L, midi = 60))
+        val none = glyphsOf(buildLayout(score, annotation = AnnotationLevel.NONE))
+        assertEquals(1, none.count { it.kind == "stem" })
+        assertEquals(1, none.count { it.kind == "flag" })
+    }
+
+    // ── 符杠组 ─────────────────────────────────────────────────────────────
+
+    @Test
+    fun two_beamed_eighths_have_one_primary_beam_and_no_flags() {
+        val first = event("a", 0, onset = 0, duration = 240L, midi = 60)
+            .copy(beam_group_id = "b1")
+        val second = event("b", 0, onset = 240L, duration = 240L, midi = 64)
+            .copy(beam_group_id = "b1")
+        val result = buildLayout(scoreOfEvents(first, second))
+        val glyphs = glyphsOf(result)
+        val stems = glyphs.filter { it.kind == "stem" }.sortedBy { it.x }
+        assertEquals(2, stems.size)
+        assertTrue(glyphs.none { it.kind == "flag" }, "成杠的八分不逐音符尾")
+        val beam = glyphs.single { it.kind == "beam" }
+        val thickness = rules.beam_thickness_spaces * space
+
+        // 符杠横跨首末符干的外缘（上符干在符头右缘，最右到右缘）。
+        val firstX = result.eventX(0) + noteheadHalf - stemThickness
+        val lastX = result.eventX(1) + noteheadHalf
+        assertEquals(firstX, beam.x, 1e-9)
+        assertEquals(lastX - firstX, beam.width, 1e-9)
+        assertEquals(thickness, beam.height, 1e-9)
+
+        val heads = glyphs.filter { it.kind == "notehead" }
+        val highestCenter = heads.minOf { it.y + it.height / 2.0 }
+        assertEquals(highestCenter - rules.stem_length_spaces * space, beam.y, 1e-9)
+        // 两根符干都收在符杠内缘（上符干顶 = 符杠下缘）；组的最高音决定共同高度。
+        for (stem in stems) {
+            assertEquals(beam.y + thickness, stem.y, 1e-9)
+        }
+    }
+
+    @Test
+    fun sixteenth_beam_group_has_two_full_width_beams() {
+        val events = (0 until 4).map { index ->
+            event("n$index", 0, onset = index * 120L, duration = 120L, midi = 60 + index)
+                .copy(beam_group_id = "sixteenths")
+        }
+        val result = buildLayout(scoreOf(listOf(monophonicMeasure(0, *events.toTypedArray()))))
+        val glyphs = glyphsOf(result)
+        val beams = glyphs.filter { it.kind == "beam" }.sortedBy { it.y }
+        assertEquals(2, beams.size, "十六分音符两层符杠")
+        assertTrue(glyphs.none { it.kind == "flag" })
+        assertEquals(beams[0].x, beams[1].x, 1e-9)
+        assertEquals(beams[0].width, beams[1].width, 1e-9)
+        assertEquals(
+            rules.beam_thickness_spaces * space + rules.beam_gap_spaces * space,
+            beams[1].y - beams[0].y,
+            1e-9,
+            "第二层符杠在首层下方一个符杠高 + 净空",
+        )
+    }
+
+    @Test
+    fun mixed_group_secondary_beam_covers_only_the_sixteenths() {
+        val first = event("a", 0, onset = 0, duration = 120L, midi = 60)
+            .copy(beam_group_id = "mixed")
+        val second = event("b", 0, onset = 120L, duration = 120L, midi = 62)
+            .copy(beam_group_id = "mixed")
+        val third = event("c", 0, onset = 240L, duration = 240L, midi = 64)
+            .copy(beam_group_id = "mixed")
+        val result = buildLayout(scoreOfEvents(first, second, third))
+        val glyphs = glyphsOf(result)
+        val beams = glyphs.filter { it.kind == "beam" }.sortedBy { it.y }
+        val stems = glyphs.filter { it.kind == "stem" }.sortedBy { it.x }
+        assertEquals(2, beams.size, "十六分两层、八分一层 → 两条符杠")
+        assertEquals(3, stems.size)
+        // 主符杠跨全组三根符干；次层只跨前两根十六分。
+        val fullWidth = stems.last().x + stemThickness - stems.first().x
+        val secondaryWidth = stems[1].x + stemThickness - stems[0].x
+        assertEquals(fullWidth, beams[0].width, 1e-9)
+        assertEquals(stems.first().x, beams[0].x, 1e-9)
+        assertEquals(secondaryWidth, beams[1].width, 1e-9)
+        assertEquals(stems.first().x, beams[1].x, 1e-9)
+        assertTrue(secondaryWidth < fullWidth)
+        assertTrue(glyphs.none { it.kind == "flag" })
+    }
+
+    @Test
+    fun invalid_beam_group_falls_back_to_individual_flags() {
+        // 组里混入四分音符：整组不成杠，八分退回逐音符尾（四分本来就没有符尾）。
+        val a = event("a", 0, onset = 0, duration = 240L, midi = 60).copy(beam_group_id = "bad")
+        val b = event("b", 0, onset = 240L, duration = 240L, midi = 62).copy(beam_group_id = "bad")
+        val c = event("c", 0, onset = 480L, duration = 480L, midi = 64).copy(beam_group_id = "bad")
+        val glyphs = glyphsOf(buildLayout(scoreOfEvents(a, b, c)))
+        assertTrue(glyphs.none { it.kind == "beam" }, "无效组不能画符杠")
+        assertEquals(2, glyphs.count { it.kind == "flag" }, "两个八分退回逐音符尾")
+        assertEquals(3, glyphs.count { it.kind == "stem" })
+    }
+
+    @Test
+    fun single_note_beam_group_falls_back_to_a_flag() {
+        val only = event("only", 0, duration = 240L, midi = 60).copy(beam_group_id = "alone")
+        val glyphs = glyphsOf(buildLayout(scoreOfEvents(only)))
+        assertTrue(glyphs.none { it.kind == "beam" }, "单列组不算有效符杠组")
+        assertEquals(1, glyphs.count { it.kind == "flag" }, "单列组必须有逐音符尾")
+    }
+
+    // ── 断行禁断 ────────────────────────────────────────────────────────────
+
+    @Test
+    fun valid_beam_group_blocks_a_system_break_between_its_columns() {
+        val first = columnOf(
+            event("a", 0, onset = 0, duration = 240L, midi = 60).copy(beam_group_id = "b"),
+            onset = 0L,
+        )
+        val second = columnOf(
+            event("b", 0, onset = 240L, duration = 240L, midi = 62).copy(beam_group_id = "b"),
+            onset = 240L,
+        )
+        val third = columnOf(
+            event("c", 0, onset = 480L, duration = 480L, midi = 64),
+            onset = 480L,
+        )
+        val blocked = blockedBoundaries(listOf(first, second, third), TPQ)
+        assertTrue(blocked[1], "符杠组内两列之间禁止断行")
+        assertTrue(!blocked[2], "符杠组之后的小节线仍可断行")
+    }
+
+    @Test
+    fun invalid_beam_group_does_not_block_a_system_break() {
+        // 四分音符组成的组不成杠，不应封死断行点。
+        val first = columnOf(
+            event("a", 0, onset = 0, duration = 480L, midi = 60).copy(beam_group_id = "bad"),
+            onset = 0L,
+        )
+        val second = columnOf(
+            event("b", 0, onset = 480L, duration = 480L, midi = 62).copy(beam_group_id = "bad"),
+            onset = 480L,
+        )
+        val blocked = blockedBoundaries(listOf(first, second), TPQ)
+        assertTrue(!blocked[1], "无效组不能封死断行")
+    }
+
+    // ── 横向模型 ────────────────────────────────────────────────────────────
+
+    private val narrowRules = LayoutRules(
+        minimum_note_spacing_spaces = 0.5,
+        quarter_note_extra_spacing_spaces = 0.0,
+        minimum_event_width_spaces = 0.1,
+    )
+
+    @Test
+    fun unflagged_eighth_widens_width5_and_right_extent() {
+        // E4 在五线谱内，没有加线；避免加线宽 1.7 干扰符尾宽度断言。
+        val eighth = event("e", 0, duration = 240L, midi = 64)
+        val model = MinWidthModel(narrowRules)
+        val metrics = model.metrics(columnOf(eighth))
+        assertEquals(1.18 + 1.25, metrics.minWidthSpaces, 1e-9, "符头 + 符尾名义宽度")
+        assertEquals(0.59, metrics.extents.leftSpaces, 1e-9)
+        assertEquals(0.59 + 1.25, metrics.extents.rightSpaces, 1e-9, "上符干符尾只扩右包络")
+    }
+
+    @Test
+    fun down_stem_flag_extends_right_by_flag_width_from_the_left_stem() {
+        val high = event("h", 0, duration = 240L, midi = 76)
+        val metrics = MinWidthModel(narrowRules).metrics(columnOf(high))
+        assertEquals(0.59, metrics.extents.leftSpaces, 1e-9)
+        // 下符干在符头左缘，旗从杆右侧伸出：−0.59 + 0.10 + 1.25 = 0.76。
+        assertEquals(0.76, metrics.extents.rightSpaces, 1e-9)
+    }
+
+    @Test
+    fun beamed_eighths_do_not_reserve_flag_width_in_spacing() {
+        val a = columnOf(
+            event("a", 0, onset = 0, duration = 240L, midi = 64).copy(beam_group_id = "b"),
+            onset = 0L,
+        )
+        val b = columnOf(
+            event("b", 0, onset = 240L, duration = 240L, midi = 66).copy(beam_group_id = "b"),
+            onset = 240L,
+        )
+        val gaps = SpacingModel(narrowRules, TPQ).gaps(listOf(a, b))
+        assertEquals(1.18, gaps[0] / narrowRules.space_px, 1e-9, "成杠八分只按符头半宽和留白")
+    }
+
+    @Test
+    fun unbeamed_eighths_use_flag_packed_extent_for_spacing() {
+        val a = columnOf(event("a", 0, onset = 0, duration = 240L, midi = 64), onset = 0L)
+        val b = columnOf(event("b", 0, onset = 240L, duration = 240L, midi = 66), onset = 240L)
+        val gaps = SpacingModel(narrowRules, TPQ).gaps(listOf(a, b))
+        assertEquals(2.43, gaps[0] / narrowRules.space_px, 1e-9, "右包络 1.84 + 左 0.59 = 2.43")
+    }
+}
