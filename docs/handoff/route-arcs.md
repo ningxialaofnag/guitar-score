@@ -147,6 +147,8 @@ L-D6c 因此不是「再加一种字形」那么简单，而是「等所有 syst
 7. **休止符/装饰音**：连音端点若是休止或没有 lyric-like 的锚点则跳过；装饰音符干
    仍未做；
 8. **宽度**：弧不改变 `MinWidthModel`/间距；弧的纵向越界目前不引发横向避让。
+   L-D10b 起弧端点 x 跟随被右移的二度符头（引擎用同一张错位表，见
+   [`route-second-noteheads.md`](route-second-noteheads.md)）。
 
 ## 5. 下一步
 

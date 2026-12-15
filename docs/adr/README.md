@@ -3175,6 +3175,54 @@ L-D10 场景表缺高把位密集 16 分、三声部交织、四音和弦+临时
   `_ci/visual-check.sh`、`visual.init.gradle`、baseline 17–19 与 manifest）、
   `docs/handoff/route-ld10.md`（新）、`route-diff.md`、`agents/status.yaml`。
 
+### ADR-057：同列二度音的符头左右错位（T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D10）、T-0306（视觉回归）
+- 证据：`core/layout/SecondNoteheadDisplacement.kt`，`GlyphFactory`/`MinWidthModel`/
+  `ScoreLayoutEngine` 的引用；`SecondNoteheadTest` 9 例；`:core:layout:jvmTest`
+  194→**203**、全仓 `jvmTest` 1378→**1387** 全绿；视觉 **20/20 0 px**
+  （`19-chord-accidentals` 重出、新增 `20-second-clusters`；旧 18 张逐文件未变）；
+  详见 [`docs/handoff/route-second-noteheads.md`](../handoff/route-second-noteheads.md)。
+
+#### 背景
+
+L-D10 只错开了相邻二度的**临时记号**，两个二度符头仍共用 `event_x`、叠成一团。
+传统制谱同列二度的符头必须横向错开；用 Bravura 实际墨迹实测，窄错开（0.5–0.6
+space）仍重叠 27–32%，错开一个符头宽（1.18 space）才完全分开。
+
+#### 决定
+
+1. **低音不动、按奇偶位右移符头。** 同列非休止符按 `staffSteps` 分组、连续自然音级
+   的段内奇数位（从低到高）符头右移一个 `notehead_width_spaces`；两音二度即高音
+   右移。三音以上按奇偶交替（第 0、2、4… 位不动）。`event_x` 不变（F-04）。
+2. **符干/符尾/符杠留在原位。** 上符干仍贴低音右缘，恰是被右移高音的左缘；下符干
+   仍贴低音左缘。装饰音列不参与本批（`column.is_grace` 返回空表）。
+3. **附属字形跟随。** 被移符头的加线与弧端点跟符头走；同线位加线合并成横向并集以
+   盖过被移符头；附点统一排到段内最右符头右侧；两音二度且低音在线上时，低音附点
+   改放到线下方一个间（Gould）。临时记号仍留在整列左侧记号列，L-D10 错开保持。
+4. **宽度。** `MinWidthModel` 把符头右移量与附点右排量计入 `width5` 与右包络；
+   无二度的列逐位不变。`LayoutRules` 1.12.0、`RenderRules`、契约/schema/MusicXML
+   均不改；引擎 `layout-engine/0.17.0→0.18.0`。
+5. **验证。** 新增 9 例单元测试钉两/三音、声部、加线、附点、延音线、记号列与后列
+   间距；新增视觉用例 20（4 小节 20 事件）并与 19 一起重出基线。
+
+#### 后果
+
+- 正面：二度符头不再重叠；连续二度不重叠且不移动符干；加线盖过右移符头；附点、
+  弧端点与符头对齐；省略号位宽度模型不会让后一列压住被移符头。
+- 代价/已知边界：三音以上连续二度的附点纵向避让未做；装饰音列不参与；同 onset
+  多声部仍共用符干；弧仍不进纵向避让/分页；真实出版谱未逐页复核。
+- 未做（后续）：同 onset 多声部独立符干；三音以上附点；装饰音二度；符杠缺口、
+  装饰音类型/符尾、力度、调号/拍号。
+- 影响：`core/layout`（新增 `SecondNoteheadDisplacement.kt`、`SecondNoteheadTest.kt`，
+  `GlyphFactory`、`MinWidthModel`、`ScoreLayoutEngine`、`AccidentalGlyphTest`、
+  `LayoutContractEdgeTest`）、`core-test/visual`（`VisualMain.kt`、`README.md`、
+  `_ci/visual-check.sh`、baseline 19/20 与 manifest）、
+  `docs/handoff/route-second-noteheads.md`（新）、`route-ld10.md`、`route-diff.md`、
+  `agents/status.yaml`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
