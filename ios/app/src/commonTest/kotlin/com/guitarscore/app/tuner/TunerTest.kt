@@ -174,6 +174,18 @@ class TunerTest {
         assertTrue(result.confidence < 0.6)
     }
 
+    @Test
+    fun strong_mains_hum_does_not_pull_the_e2_reading() {
+        val e2 = StandardTuning.byNumber.getValue(6)
+        val result = analyzeNoisyPluck(e2.frequencyHz, 0.0, humAmplitude = 0.45)
+        assertTrue(result.detected, "强 50 Hz 交流声下 E2 未检出")
+        val cents = centsBetween(result.frequencyHz, e2.frequencyHz)
+        assertTrue(abs(cents) <= 5.0, "强交流声下 E2 测得 ${result.frequencyHz} Hz（${cents} 音分）")
+
+        val noise = analyzeNoiseOnly(humAmplitude = 0.45)
+        assertFalse(noise.detected, "强交流声本身被误判成音高 ${noise.frequencyHz}")
+    }
+
     private class AnalysisResult(val detected: Boolean, val frequencyHz: Double, val confidence: Double)
 
     /**
@@ -181,7 +193,11 @@ class TunerTest {
      * + 50 Hz 交流声 0.06 + 白噪声 0.012。先让环境噪声走 0.15 s（噪声门学会底噪），
      * 再拨弦；分析窗取拨弦后 60–150 ms。
      */
-    private fun analyzeNoisyPluck(frequencyHz: Double, detuneCents: Double): AnalysisResult {
+    private fun analyzeNoisyPluck(
+        frequencyHz: Double,
+        detuneCents: Double,
+        humAmplitude: Double = 0.06,
+    ): AnalysisResult {
         val sampleRate = 44_100
         val totalSeconds = 1.3
         val noiseSeconds = 0.15
@@ -193,7 +209,7 @@ class TunerTest {
             state = nextNoise(state)
             val white = ((state ushr 16) and 0xFFFF) / 32768.0 - 1.0
             val t = i.toDouble() / sampleRate
-            var v = 0.012 * white + 0.02 + 0.06 * sin(2.0 * PI * 50.0 * t)
+            var v = 0.012 * white + 0.02 + humAmplitude * sin(2.0 * PI * 50.0 * t)
             if (i >= onset) {
                 val st = (i - onset).toDouble() / sampleRate
                 val amps = doubleArrayOf(1.0, 0.55, 0.35, 0.24, 0.18, 0.12)
@@ -247,7 +263,7 @@ class TunerTest {
         )
     }
 
-    private fun analyzeNoiseOnly(): AnalysisResult {
+    private fun analyzeNoiseOnly(humAmplitude: Double = 0.06): AnalysisResult {
         val sampleRate = 44_100
         val totalSamples = (0.8 * sampleRate).toInt()
         val raw = FloatArray(totalSamples)
@@ -256,7 +272,7 @@ class TunerTest {
             state = nextNoise(state)
             val white = ((state ushr 16) and 0xFFFF) / 32768.0 - 1.0
             val t = i.toDouble() / sampleRate
-            raw[i] = (0.012 * white + 0.02 + 0.06 * sin(2.0 * PI * 50.0 * t)).toFloat()
+            raw[i] = (0.012 * white + 0.02 + humAmplitude * sin(2.0 * PI * 50.0 * t)).toFloat()
         }
         val suppressor = NoiseSuppressor(sampleRateHz = sampleRate, highPassHz = 55.0, enabled = true)
         var position = 0

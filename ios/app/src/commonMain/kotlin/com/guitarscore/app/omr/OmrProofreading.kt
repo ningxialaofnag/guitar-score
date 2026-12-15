@@ -10,6 +10,8 @@ import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.RasterPage
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.TieState
+import com.guitarscore.core.omr.OmrPageQuality
+import com.guitarscore.core.omr.OmrPageQualityAnalyzer
 import com.guitarscore.core.omr.homr.HomrNoStaffDetectedException
 import com.guitarscore.core.omr.homr.HomrRecognitionCancelledException
 import com.guitarscore.core.semantic.IssueCodes
@@ -28,6 +30,8 @@ class ProofreadingModel(
     val proof: HomrProofreadingPage,
     val issues: List<Issue>,
     val elapsedMs: Long,
+    /** 识别前的页面质量评分（方案 §6.2；不阻止继续识别，只提示用户）。 */
+    val quality: OmrPageQuality,
 ) {
     val score: Score get() = proof.page.score
     val errorCount: Int get() = issues.count { it.severity == IssueSeverity.ERROR }
@@ -45,6 +49,7 @@ class ProofreadingModel(
             proof = proof.copy(page = page),
             issues = ScoreSemantics.validate(newScore),
             elapsedMs = elapsedMs,
+            quality = quality,
         )
     }
 }
@@ -548,6 +553,13 @@ suspend fun recognizePickedFile(
         onProgress("解码页面")
         val decoded = decodeRecognitionPage(file.bytes, file.name, pageIndex)
         if (cancelled()) throw HomrRecognitionCancelledException()
+        onProgress("页面质量检查")
+        val quality = OmrPageQualityAnalyzer.analyzeRgb(
+            rgb = decoded.rgb,
+            width = decoded.width,
+            height = decoded.height,
+        )
+        if (cancelled()) throw HomrRecognitionCancelledException()
         val recognized = recognizePageOnDevice(
             rgb = decoded.rgb,
             width = decoded.width,
@@ -585,6 +597,7 @@ suspend fun recognizePickedFile(
             proof = proof,
             issues = ScoreSemantics.validate(proof.page.score),
             elapsedMs = elapsed,
+            quality = quality,
         )
     } catch (e: HomrNoStaffDetectedException) {
         throw IllegalStateException("未检测到五线谱：可能是封面/文字页、页面过小或全是 TAB（TAB 不识别）", e)
