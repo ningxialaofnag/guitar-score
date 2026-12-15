@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +55,7 @@ import com.guitarscore.contract.BoundingBox
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.TimeSignature
 import com.guitarscore.core.model.Pitch
 import com.guitarscore.core.omr.OmrPageQuality
 import kotlin.math.max
@@ -82,6 +84,7 @@ internal fun ProofreadingScreen(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
+    onSetTimeSignature: (Int, Int, Int) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -161,6 +164,7 @@ internal fun ProofreadingScreen(
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
                 onAdoptStringNumber = onAdoptStringNumber,
                 onAdoptLeftHandFinger = onAdoptLeftHandFinger,
+                onSetTimeSignature = onSetTimeSignature,
             )
         }
     }
@@ -340,6 +344,7 @@ private fun ReadyPanel(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
+    onSetTimeSignature: (Int, Int, Int) -> Unit,
 ) {
     val model = state.model
     // 选中项按页图像身份记住：改音高/时值会换 model，但不应丢掉当前选中的音。
@@ -350,6 +355,9 @@ private fun ReadyPanel(
             .flatMap { it.events }
             .associateBy { it.note_id }
     }
+    // 拍号编辑的目标小节：选中音符所在小节；未选中时从第 1 小节开始。
+    val selectedMeasureIndex = (selectedNoteId?.let { events[it]?.measure_index } ?: 0)
+        .coerceIn(0, max(0, model.score.measures.size - 1))
     Row(
         modifier = Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -577,7 +585,15 @@ private fun ReadyPanel(
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
+            TimeSignatureEditor(
+                measureIndex = selectedMeasureIndex,
+                current = ProofreadingEdits.effectiveTimeSignature(model.score, selectedMeasureIndex),
+                onSet = { beats, beatType ->
+                    onSetTimeSignature(selectedMeasureIndex, beats, beatType)
+                },
+            )
+            Spacer(Modifier.height(6.dp))
             val candidates = model.proof.fingeringMatches.size
             val stringNumberCandidates = model.proof.stringNumberMatches.size
             val pimaCandidates = model.proof.rightHandMatches.size
@@ -665,6 +681,41 @@ private fun ReadyPanel(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TimeSignatureEditor(
+    measureIndex: Int,
+    current: TimeSignature?,
+    onSet: (Int, Int) -> Unit,
+) {
+    val choices = remember { ProofreadingEdits.timeSignatureChoices() }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
+        BasicText(
+            text = "拍号（第 ${measureIndex + 1} 小节生效）：" +
+                (current?.let { "${it.beats}/${it.beat_type}" } ?: "未声明") +
+                " · 选中哪个小节的音符就改该小节起的拍号",
+            style = TextStyle(fontSize = 11.sp, color = MUTED),
+        )
+        Spacer(Modifier.height(3.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for (choice in choices) {
+                val active = current?.beats == choice.beats && current.beat_type == choice.beatType
+                SmallButton(
+                    text = choice.label + if (active) " ✓" else "",
+                    enabled = !active,
+                ) { onSet(choice.beats, choice.beatType) }
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+        BasicText(
+            text = "只改拍号（小节线预算），不改音符时值；改后立即重算校验",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+        )
     }
 }
 

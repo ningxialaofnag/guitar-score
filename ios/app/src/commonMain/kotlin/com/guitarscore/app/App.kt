@@ -763,6 +763,19 @@ fun GuitarScoreApp(
                     omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
                 }
             },
+            onSetTimeSignature = { measureIndex, beats, beatType ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.setTimeSignature(
+                    current.model.score,
+                    measureIndex,
+                    beats,
+                    beatType,
+                )
+                if (fixed != null) {
+                    val updated = current.model.withScore(fixed)
+                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                }
+            },
             onToggleAck = { issue ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val key = issueKey(issue)

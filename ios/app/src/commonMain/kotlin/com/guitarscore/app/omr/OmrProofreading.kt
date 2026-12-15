@@ -9,6 +9,7 @@ import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.RasterPage
 import com.guitarscore.contract.Score
+import com.guitarscore.contract.TimeSignature
 import com.guitarscore.contract.TieState
 import com.guitarscore.core.omr.OmrPageQuality
 import com.guitarscore.core.omr.OmrPageQualityAnalyzer
@@ -279,6 +280,54 @@ object ProofreadingEdits {
             measures = retimed,
         )
     }
+
+    /** 拍号按钮的候选（常见拍号）。 */
+    data class TimeSignatureChoice(val beats: Int, val beatType: Int, val label: String)
+
+    fun timeSignatureChoices(): List<TimeSignatureChoice> = listOf(
+        TimeSignatureChoice(2, 4, "2/4"),
+        TimeSignatureChoice(3, 4, "3/4"),
+        TimeSignatureChoice(4, 4, "4/4"),
+        TimeSignatureChoice(6, 8, "6/8"),
+        TimeSignatureChoice(9, 8, "9/8"),
+        TimeSignatureChoice(12, 8, "12/8"),
+        TimeSignatureChoice(2, 2, "2/2"),
+        TimeSignatureChoice(3, 8, "3/8"),
+        TimeSignatureChoice(5, 4, "5/4"),
+        TimeSignatureChoice(7, 8, "7/8"),
+    )
+
+    /** 某小节生效的拍号（取 measure_index 不大于该小节的最后一个声明）。 */
+    fun effectiveTimeSignature(score: Score, measureIndex: Int): TimeSignature? =
+        score.time_signatures
+            .filter { it.measure_index <= measureIndex }
+            .maxByOrNull { it.measure_index }
+
+    /**
+     * 改写从 [measureIndex] 起生效的拍号：只改 `Score.time_signatures`，不改音符时值、
+     * 小节长度与后续 `start_tick`。改完由 `ScoreSemantics.validate` 重新判断
+     * `MEASURE_DURATION_MISMATCH` 是否消失（例如 9/8 被识别成 4/4 时可直接改拍号）。
+     *
+     * - 该小节没有拍号声明时插入一条；已有则替换（同一小节只留一条）。
+     * - 生效拍号已经是目标值时不产生改动（返回原对象，不升修订号）。
+     * - 小节下标越界、拍数不在 1..32、分母不在 {1,2,4,8,16,32} 或拍号长度不是正数时返回 null。
+     */
+    fun setTimeSignature(score: Score, measureIndex: Int, beats: Int, beatType: Int): Score? {
+        if (measureIndex !in score.measures.indices) return null
+        if (beats !in 1..32) return null
+        if (beatType !in TIME_SIGNATURE_DENOMINATORS) return null
+        val expected = score.ticks_per_quarter.toLong() * 4L / beatType.toLong() * beats.toLong()
+        if (expected <= 0L) return null
+        val current = effectiveTimeSignature(score, measureIndex)
+        if (current != null && current.beats == beats && current.beat_type == beatType) return score
+        val updated = score.time_signatures
+            .filter { it.measure_index != measureIndex }
+            .plus(TimeSignature(measure_index = measureIndex, beats = beats, beat_type = beatType))
+            .sortedBy { it.measure_index }
+        return score.copy(score_revision = score.score_revision + 1, time_signatures = updated)
+    }
+
+    private val TIME_SIGNATURE_DENOMINATORS = setOf(1, 2, 4, 8, 16, 32)
 
     /** 当前时值的显示名；非标准时值显示 tick 数。 */
     fun durationLabel(ticks: Long, ticksPerQuarter: Int): String =

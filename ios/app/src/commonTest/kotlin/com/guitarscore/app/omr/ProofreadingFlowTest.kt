@@ -88,6 +88,44 @@ private fun chromaticPairXml(): String = """
     </score-partwise>
 """.trimIndent()
 
+/** 两个 9/8 小节（每小节 9 个八分音符），但拍号被写成 4/4：用于拍号修正测试。 */
+private fun nineEightMeasuresXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>9/8 misread as 4/4</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    for (measure in 1..2) {
+        append("    <measure number=\"$measure\">\n")
+        if (measure == 1) {
+            append(
+                """      <attributes>
+        <divisions>2</divisions>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+      </attributes>
+""",
+            )
+        }
+        repeat(9) {
+            append(
+                """      <note>
+        <pitch><step>C</step><octave>4</octave></pitch>
+        <duration>1</duration>
+        <voice>1</voice>
+        <type>eighth</type>
+      </note>
+""",
+            )
+        }
+        append("    </measure>\n")
+    }
+    append("</part>\n</score-partwise>\n")
+}
+
 class ProofreadingFlowTest {
     @Test
     fun rightHandCandidateIsAdoptedOntoItsNoteWithOriginalPrintSource() {
@@ -484,5 +522,105 @@ class ProofreadingFlowTest {
             },
         )
         assertTrue(ScoreSemantics.validate(edited).none { it.severity == IssueSeverity.ERROR })
+    }
+
+    @Test
+    fun timeSignatureEditFixesNineEightMisreadWithoutTouchingNotes() {
+        val score = MusicXmlScoreParser().parse(
+            nineEightMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(2, score.measures.size)
+        assertEquals(
+            2,
+            ScoreSemantics.validate(score).count { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "4/4 拍号与每小节 9 个八分音符不符，两个小节都应报错",
+        )
+        assertEquals(
+            "4/4",
+            ProofreadingEdits.effectiveTimeSignature(score, 0)?.let { "${it.beats}/${it.beat_type}" },
+        )
+        assertEquals(
+            ProofreadingEdits.effectiveTimeSignature(score, 0),
+            ProofreadingEdits.effectiveTimeSignature(score, 1),
+            "后续小节继承第 1 小节的拍号",
+        )
+
+        val eventsBefore = score.measures.flatMap { it.voices }.flatMap { it.events }
+        val edited = ProofreadingEdits.setTimeSignature(score, 0, 9, 8)
+        assertNotNull(edited)
+        assertEquals(score.score_revision + 1, edited.score_revision)
+        assertEquals(
+            listOf(0 to "9/8"),
+            edited.time_signatures.map { it.measure_index to "${it.beats}/${it.beat_type}" },
+        )
+        assertEquals(
+            eventsBefore,
+            edited.measures.flatMap { it.voices }.flatMap { it.events },
+            "改拍号不改音符",
+        )
+        assertEquals(score.measures.map { it.start_tick }, edited.measures.map { it.start_tick })
+        assertEquals(score.measures.map { it.duration_ticks }, edited.measures.map { it.duration_ticks })
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "改成 9/8 后小节长度匹配",
+        )
+
+        // 生效拍号已是目标值：不产生新修订号。
+        assertEquals(edited, ProofreadingEdits.setTimeSignature(edited, 0, 9, 8))
+
+        // 导出/再导入保留拍号，小节长度仍匹配。
+        val xml = MusicXmlWriter.write(edited)
+        assertTrue(xml.contains("<beats>9</beats>") && xml.contains("<beat-type>8</beat-type>"))
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(
+            listOf(0 to "9/8"),
+            reparsed.time_signatures.map { it.measure_index to "${it.beats}/${it.beat_type}" },
+        )
+        assertEquals(2, reparsed.measures.size)
+        assertTrue(
+            ScoreSemantics.validate(reparsed).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+        )
+    }
+
+    @Test
+    fun timeSignatureEditStartsAtChosenMeasureAndRejectsInvalidInput() {
+        val score = MusicXmlScoreParser().parse(
+            nineEightMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+
+        // 只在第 2 小节改成 9/8：第 2 小节错误消失，第 1 小节仍报。
+        val edited = ProofreadingEdits.setTimeSignature(score, 1, 9, 8)
+        assertNotNull(edited)
+        assertEquals(
+            listOf(0 to "4/4", 1 to "9/8"),
+            edited.time_signatures.map { it.measure_index to "${it.beats}/${it.beat_type}" },
+        )
+        assertEquals(
+            listOf(0),
+            ScoreSemantics.validate(edited)
+                .filter { it.code == IssueCodes.MEASURE_DURATION_MISMATCH }
+                .map { it.measure_index },
+        )
+
+        // 同一小节已有声明时替换而不是追加。
+        val replaced = ProofreadingEdits.setTimeSignature(score, 0, 3, 4)
+        assertNotNull(replaced)
+        assertEquals(
+            listOf(0 to "3/4"),
+            replaced.time_signatures.map { it.measure_index to "${it.beats}/${it.beat_type}" },
+        )
+
+        val choices = ProofreadingEdits.timeSignatureChoices()
+        assertTrue(choices.contains(ProofreadingEdits.TimeSignatureChoice(9, 8, "9/8")))
+        assertEquals(choices.size, choices.distinctBy { it.beats to it.beatType }.size)
+
+        assertNull(ProofreadingEdits.setTimeSignature(score, -1, 4, 4))
+        assertNull(ProofreadingEdits.setTimeSignature(score, 2, 4, 4))
+        assertNull(ProofreadingEdits.setTimeSignature(score, 0, 0, 4))
+        assertNull(ProofreadingEdits.setTimeSignature(score, 0, 33, 4))
+        assertNull(ProofreadingEdits.setTimeSignature(score, 0, 4, 3))
+        assertNull(ProofreadingEdits.setTimeSignature(score, 0, 4, 64))
     }
 }
