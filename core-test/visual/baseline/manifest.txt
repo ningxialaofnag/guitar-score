@@ -17,6 +17,6 @@
 15-rhythm-rests	800x1000	systems=1	timeline=8	glyphs=22	barline=2,clef=1,rest=8,staff_line=5,string_line=6	休止符时值：全/二分/四分/八分/十六分/三十二分/六十四分
 16-grace-notes	800x1000	systems=1	timeline=20	glyphs=125	barline=3,clef=1,fret_number=20,grace_slash=8,ledger_line=3,left_finger=19,notehead=20,right_finger=20,staff_line=5,stem=20,string_line=6	装饰音：独立小符头列、符干与斜杠
 17-dense-sixteenths	800x1000	systems=2	timeline=32	glyphs=202	barline=2,beam=16,clef=2,fret_number=32,left_finger=32,notehead=32,right_finger=32,staff_line=10,stem=32,string_line=12	高把位密集 16 分：两位品位、四音一组符杠
-18-three-voices	800x1000	systems=1	timeline=24	glyphs=158	barline=2,clef=1,flag=8,fret_number=24,ledger_line=32,left_finger=24,notehead=24,right_finger=16,staff_line=5,stem=16,string_line=6	三声部交织：同拍共列、拍间内声部穿行
+18-three-voices	800x1000	systems=1	timeline=24	glyphs=166	barline=2,clef=1,flag=8,fret_number=24,ledger_line=32,left_finger=24,notehead=24,right_finger=16,staff_line=5,stem=24,string_line=6	三声部交织：同拍共列、拍间内声部穿行
 19-chord-accidentals	800x1000	systems=1	timeline=16	glyphs=85	accidental=8,barline=2,clef=1,fret_number=16,ledger_line=11,left_finger=12,notehead=16,right_finger=4,staff_line=5,stem=4,string_line=6	四音和弦加临时记号与部分横按伸展
 20-second-clusters	800x1000	systems=1	timeline=20	glyphs=98	accidental=2,barline=4,clef=1,dot=3,fret_number=20,ledger_line=6,left_finger=10,notehead=20,right_finger=10,staff_line=5,stem=10,string_line=6,tie=1	二度符头错位：两/三/四音连续二度、附点、加线与延音线

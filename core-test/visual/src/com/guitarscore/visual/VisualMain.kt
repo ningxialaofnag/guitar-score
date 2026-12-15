@@ -750,7 +750,7 @@ private fun threeVoicesCase(): VisualCase {
     return VisualCase(
         id = "18-three-voices",
         title = "三声部交织：同拍共列、拍间内声部穿行",
-        why = "同一 onset 的三个声部只占一个 x，符头/品位数字/圈号各自可见；拍间八分音符不能与拍点重叠",
+        why = "同一 onset 的三声部只占一个 x，但符头/品位数字/圈号各自可见；L-D11 起拍点上的旋律与低音各一根符干、拍间八分独立带尾",
         score = scoreOf("18-three-voices", measures),
         expectedPrintedEvents = 24,
     )
@@ -1299,6 +1299,14 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
         "18-three-voices" -> {
             if ((counts["notehead"] ?: 0) != 24) problems += "两个小节各 12 个音，应有 24 个符头"
             if (fretTexts().size != 24) problems += "三声部 24 个品位数字都应有"
+            // L-D11：拍点列 v0(melody)+v2(bass) 各一根符干（4 拍 × 2 × 2 小节 = 16），
+            // 拍间 v1(inner) 八分各一根（4 × 2 = 8）；v1 未成杠的八分各有一个符尾。
+            if ((counts["stem"] ?: 0) != 24) {
+                problems += "三声部应有 24 根符干（拍点 16 + 拍间 8），实际 ${counts["stem"] ?: 0}"
+            }
+            if ((counts["flag"] ?: 0) != 8) {
+                problems += "三声部拍间 8 个八分应各有一个符尾，实际 ${counts["flag"] ?: 0}"
+            }
             val distinctPerSystem = rendered.layout.pages.sumOf { page ->
                 page.systems.sumOf { it.event_x.toSet().size }
             }
