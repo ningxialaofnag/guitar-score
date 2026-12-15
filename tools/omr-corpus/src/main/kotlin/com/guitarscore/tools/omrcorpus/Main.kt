@@ -91,6 +91,7 @@ internal fun usage(): Nothing {
                             [--tsv <tsv>] [--library <dir>] [--title <标题>] [--threads <n>]
                             [--dump-fingerings <tsv>]   # 左右手指法候选/挂接（只读诊断，不写 MusicXML）
                             [--guitar-8vb]   # 把未标 8vb 的普通 G2 按吉他惯例降八度
+                            [--drop-duplicate-pitches]   # 回到 homr 参考行为：丢弃和弦内同音同位置重复音符
 
         退出码：0 成功；2 用法/输入/内部错误。
         """.trimIndent(),

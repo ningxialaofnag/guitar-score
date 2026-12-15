@@ -154,6 +154,13 @@ class HomrPipeline(
      * points enable it; the CLI exposes `--guitar-8vb` for guitar scans.
      */
     private val assumeGuitarOctaveClef: Boolean = false,
+    /**
+     * 第 37 批：多声部同度（两个声部同一音高、同一时刻）在谱面上是两个符头，homr 的
+     * remove_duplicated_symbols 会把和弦内同音同位置的重复 note token 丢掉，GAPS 20 页
+     * 因此少 82 音。开启后保留重复 note token（休止符仍去重）；默认开启，homr 参考对照
+     * 测试显式关闭。
+     */
+    private val keepDuplicatePitchNotes: Boolean = true,
 ) {
     fun recognizePage(
         rgb: HomrRgbImage,
@@ -260,6 +267,7 @@ class HomrPipeline(
             selectedStaff = -1, pageToInput = pageToInput, onPrepared = onPreparedStaff, onStage = onStaffStage,
             isCancelled = isCancelled,
             onStaffProgress = { done, total -> onProgress?.invoke("识别音符 $done/$total") },
+            keepDuplicatePitchNotes = keepDuplicatePitchNotes,
         )
         checkCancelled()
         onProgress?.invoke("生成 MusicXML")

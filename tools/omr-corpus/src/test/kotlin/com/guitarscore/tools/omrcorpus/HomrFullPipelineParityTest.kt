@@ -81,7 +81,12 @@ class HomrFullPipelineParityTest {
         val pieces = JvmHomrOnnxSession.open(model("staff_relations", "staff_pieces_h1-"))
         val numbers = JvmHomrOnnxSession.open(model("number_recognition", "numbers_v1"))
         try {
-            val result = HomrPipeline(HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers))
+            // 第 37 批：本测试对照 homr 参考 token 流；产品默认保留多声部同度重复音符，
+            // 这里显式关闭以保持参考行为。
+            val result = HomrPipeline(
+                HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers),
+                keepDuplicatePitchNotes = false,
+            )
                 .recognizePage(HomrRgbImage(w, h, rgb))
             assertEquals(8, result.staffCount, "detected staff count")
             assertEquals(List(8) { 1 }, result.systemStaffCounts, "systems")

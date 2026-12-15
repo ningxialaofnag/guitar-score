@@ -78,4 +78,38 @@ class HomrSymbolsTest {
         assertTrue(none.isEmpty())
         assertEquals(inert.toString(), unchanged.toString())
     }
+
+    @Test
+    fun duplicatePitchNotesAreKeptOnlyWhenRequested() {
+        // 多声部同度：同一和弦里两条同音高、同位置的 note token（GAPS 20 页缺音的
+        // 主要来源，见 HomrSymbolCleanup.removeDuplicatedSymbols 第 37 批注释）。
+        val symbols = listOf(
+            HomrEncodedSymbol("note_8", pitch = "F3", position = "upper2"),
+            HomrEncodedSymbol("chord"),
+            HomrEncodedSymbol("note_2", pitch = "F3", position = "upper2"),
+            HomrEncodedSymbol("barline"),
+        )
+        val reference = HomrSymbolCleanup.cleanUpVoice(symbols)
+        assertEquals(1, reference.count { it.rhythm.startsWith("note") }, "homr reference keeps one note")
+        val kept = HomrSymbolCleanup.cleanUpVoice(symbols, keepDuplicateNotes = true)
+        val notes = kept.filter { it.rhythm.startsWith("note") }
+        assertEquals(2, notes.size, "multi-voice unison keeps both notes")
+        assertEquals(listOf("note_8", "note_2"), notes.map { it.rhythm })
+        assertTrue(kept.any { it.rhythm == "barline" })
+    }
+
+    @Test
+    fun duplicateRestsAreStillDroppedWhenKeepingDuplicateNotes() {
+        // 休止符重复只是解码器重复预测，保留会改变小节时值，因此在两种模式下都去重。
+        val symbols = listOf(
+            HomrEncodedSymbol("rest_8", position = "upper"),
+            HomrEncodedSymbol("chord"),
+            HomrEncodedSymbol("rest_2", position = "upper"),
+            HomrEncodedSymbol("barline"),
+        )
+        for (keep in listOf(false, true)) {
+            val cleaned = HomrSymbolCleanup.cleanUpVoice(symbols, keepDuplicateNotes = keep)
+            assertEquals(1, cleaned.count { it.rhythm.startsWith("rest") }, "rests deduplicated keep=$keep")
+        }
+    }
 }

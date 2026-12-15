@@ -118,13 +118,26 @@ private fun cleanupOnlyKeepLowerStaffIfThereIsAClef(chords: List<List<HomrEncode
     return allResults
 }
 
-private fun cleanupRemoveDuplicatedPitches(chord: List<HomrEncodedSymbol>): List<HomrEncodedSymbol> {
+private fun cleanupRemoveDuplicatedPitches(
+    chord: List<HomrEncodedSymbol>,
+    keepDuplicateNotes: Boolean = false,
+): List<HomrEncodedSymbol> {
     if (chord.size <= 1 || !(chord[0].rhythm.startsWith("note") || chord[0].rhythm.startsWith("rest"))) return chord
     val byPitch = LinkedHashMap<String, HomrEncodedSymbol>()
     val order = ArrayList<String>()
+    val kept = ArrayList<HomrEncodedSymbol>()
     for (symbol in chord) {
         val key = symbol.pitch + " " + symbol.position
         if (key in byPitch) {
+            // 第 37 批：多声部同度（两个声部同一音高、同一时刻）在谱面上是两个符头，
+            // 解码器会输出两条同音同位置的 note token；homr 的 remove_duplicated_symbols
+            // 会丢掉其中一条，GAPS 20 页因此少 82 个音（93 个缺失音里的 88%）。
+            // 开启时保留这些 note token（休止符仍去重），由 MusicXML 生成器按声部分配。
+            // 默认关闭以保持对 homr 参考行为的严格对照。
+            if (keepDuplicateNotes && symbol.rhythm.startsWith("note")) {
+                kept.add(symbol)
+                continue
+            }
             // Reference keeps the first occurrence (it writes to by_pitch[pitch], not [key]).
             if (symbol.getDuration().fraction.gt(byPitch[key]!!.getDuration().fraction)) {
                 byPitch[symbol.pitch] = symbol
@@ -132,8 +145,10 @@ private fun cleanupRemoveDuplicatedPitches(chord: List<HomrEncodedSymbol>): List
         } else {
             byPitch[key] = symbol
             order.add(key)
+            kept.add(symbol)
         }
     }
+    if (keepDuplicateNotes) return kept
     return order.map { byPitch[it]!! }
 }
 
@@ -173,14 +188,23 @@ private fun cleanupRemoveRedundantClefsKeysAndTimeSignatures(chords: List<List<H
 }
 
 object HomrSymbolCleanup {
-    /** remove_duplicated_symbols (vocabulary.py). */
-    fun removeDuplicatedSymbols(symbols: List<HomrEncodedSymbol>, cleanupTuplets: Boolean = true): List<HomrEncodedSymbol> {
+    /**
+     * remove_duplicated_symbols (vocabulary.py).
+     *
+     * [keepDuplicateNotes]（第 37 批）保留同一和弦内同音高、同位置的重复 note token，
+     * 用于恢复多声部同度的第二个音；默认 false 与 homr 参考一致。
+     */
+    fun removeDuplicatedSymbols(
+        symbols: List<HomrEncodedSymbol>,
+        cleanupTuplets: Boolean = true,
+        keepDuplicateNotes: Boolean = false,
+    ): List<HomrEncodedSymbol> {
         var chords = cleanupGroupIntoChords(symbols)
         if (cleanupTuplets) {
             chords = cleanupFixOverEagerTuplets(chords).mapTo(ArrayList()) { it.toMutableList() }
             chords = cleanupOnlyKeepLowerStaffIfThereIsAClef(chords).mapTo(ArrayList()) { it.toMutableList() }
         }
-        chords = chords.map { cleanupRemoveDuplicatedPitches(it).toMutableList() }.toMutableList()
+        chords = chords.map { cleanupRemoveDuplicatedPitches(it, keepDuplicateNotes).toMutableList() }.toMutableList()
         chords = cleanupRemoveRedundantClefsKeysAndTimeSignatures(chords).mapTo(ArrayList()) { it.toMutableList() }
         return cleanupFlattenChords(chords)
     }
@@ -422,6 +446,6 @@ object HomrSymbolCleanup {
     }
 
     /** parse_staffs._clean_up_voice. */
-    fun cleanUpVoice(symbols: List<HomrEncodedSymbol>): List<HomrEncodedSymbol> =
-        restoreUnmarkedTriplets(removeDuplicatedSymbols(symbols))
+    fun cleanUpVoice(symbols: List<HomrEncodedSymbol>, keepDuplicateNotes: Boolean = false): List<HomrEncodedSymbol> =
+        restoreUnmarkedTriplets(removeDuplicatedSymbols(symbols, keepDuplicateNotes = keepDuplicateNotes))
 }

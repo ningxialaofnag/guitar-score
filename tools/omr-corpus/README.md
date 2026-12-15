@@ -107,6 +107,11 @@ CHROME_EXECUTABLE=... PLAYWRIGHT_CORE=... OSMD_BUNDLE=... \
 0.862，小节数/边界 30/30 页一致；GAPS 20 页自带 2177 个左手指法与 79 个右手 pima 真值，
 待后续量化指法通道。
 
+> 2026-12-15 第 37 批起 `homr-kotlin`（与 App 的 `HomrPipeline`）默认保留多声部同度的重复
+> 音符 token（homr 参考的 `remove_duplicated_symbols` 会丢弃）；30 页指标变为 F1 **0.9896**、
+> 严格小节级 **0.8868**。要复跑 homr 参考行为（旧基线）加 `--drop-duplicate-pitches`；
+> 详见 `docs/handoff/omr-unison.md`、ADR-024。
+
 ## P0：外部引擎（homr）同台评测
 
 `docs/handoff/omr-engine-benchmark.md` 记录了 2026-12-14 的 P0 结果。新增工具：

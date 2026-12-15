@@ -204,6 +204,11 @@ object HomrStaffParser {
         onStage: ((Int, String, GrayImage) -> Unit)? = null,
         isCancelled: (() -> Boolean)? = null,
         onStaffProgress: ((Int, Int) -> Unit)? = null,
+        /**
+         * 第 37 批：保留和弦内同音同位置的重复音符（多声部同度）。默认 false 与 homr
+         * 的 remove_duplicated_symbols 行为一致；产品路径由 HomrPipeline 开启。
+         */
+        keepDuplicatePitchNotes: Boolean = false,
     ): List<List<HomrEncodedSymbol>> {
         var multiStaffs = multiStaffsIn
         var parts = multiStaffs.map { row -> row.staffs.indices.toList() }
@@ -268,7 +273,7 @@ object HomrStaffParser {
                 resultForVoice.addAll(symbols)
                 resultForVoice.add(HomrEncodedSymbol("newline"))
             }
-            voices.add(HomrSymbolCleanup.cleanUpVoice(resultForVoice))
+            voices.add(HomrSymbolCleanup.cleanUpVoice(resultForVoice, keepDuplicateNotes = keepDuplicatePitchNotes))
         }
         return voices
     }

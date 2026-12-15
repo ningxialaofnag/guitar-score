@@ -42,6 +42,9 @@ internal fun homrKotlin(args: List<String>): Int {
     val dumpTokens = option(args, "dump-tokens")?.let { Paths.get(it) }
     val dumpFingerings = option(args, "dump-fingerings")?.let { Paths.get(it) }
     val guitarOctave = args.contains("--guitar-8vb")
+    // 第 37 批：默认保留多声部同度的重复音符；--drop-duplicate-pitches 回到 homr
+    // remove_duplicated_symbols 的参考行为（排查对照用）。
+    val dropDuplicatePitches = args.contains("--drop-duplicate-pitches")
 
     val image: BufferedImage = Files.newInputStream(page).use { ImageIO.read(it) }
         ?: error("无法解码图片：$page")
@@ -96,6 +99,7 @@ internal fun homrKotlin(args: List<String>): Int {
         val result: HomrRecognitionResult = HomrPipeline(
             HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers),
             assumeGuitarOctaveClef = guitarOctave,
+            keepDuplicatePitchNotes = !dropDuplicatePitches,
         ).recognizePage(
             HomrRgbImage(width, height, rgb), title = title,
             onPreparedStaff = if (dumpStaffs != null) { index, prepared ->
