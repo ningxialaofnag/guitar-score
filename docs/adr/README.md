@@ -3274,6 +3274,62 @@ L-D6b 起同一列（同 onset 的和弦/多声部）只发一根符干、一个
   `docs/handoff/route-multivoice.md`（新）、`route-ld10.md`、`route-second-noteheads.md`、
   `route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-059：同向多声部的符头/符干横向错位（T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D11/L-D12）、T-0306（视觉回归）
+- 证据：`core/layout/MultiVoiceDisplacement.kt`（新）、`RhythmModel.kt` 的
+  `StemGroupInfo.xOffsetSpaces`、`GlyphFactory`/`MinWidthModel`/
+  `SecondNoteheadDisplacement`/`ScoreLayoutEngine` 的引用；
+  `MultiVoiceStemTest` 6→**12 例**；`:core:layout:jvmTest` 209→**215**、全仓
+  `jvmTest` 1393→**1399** 全绿；新增视觉 `21-three-voice-offset`（43 字形），
+  **21/21 0 px**，基线 20→21 张、366→378 KB；详见
+  [`docs/handoff/route-voice-offset.md`](../handoff/route-voice-offset.md)。
+
+#### 背景
+
+L-D11 让同 onset 的每个声部各有符干/符尾，但符干只能贴在 `event_x` 的左右两侧；
+同向的两个声部（例如两路都向上的旋律/中音）会共用同一根符干的位置，符头仍叠在
+同一个 x 上。L-D11 的已知限制与视觉 18 都暴露了这一点。
+
+#### 决定
+
+1. **按符干方向分组，按平均线位排等级。** `MultiVoiceDisplacement` 取同一列里同方向
+   的 `StemGroupInfo`，按组内音符 `staffSteps` 平均值从低到高排序；最低者偏移 0，
+   其余依次右移一个 `notehead_width_spaces`。平均线位相同按 `voice_index` 稳定排序。
+   反向声部不参与，所以两路一上一下的既有谱面（视觉 18 等）逐位不变。
+2. **一个符头宽。** 与 L-D10b 的二度高音右移一致（Bravura 符头盒相接）；不新增规则
+   字段。三路同向依次留 0/1/2 个符头宽，列宽随之增长。
+3. **五线谱侧整组跟随。** 符头、加线、附点、临时记号、符干、符尾、符杠与弧端点都
+   使用 `xOffsetSpaces`；`MinWidthModel` 同步左右包络。TAB 的品位数字/圈号/pima
+   仍共用 `event_x`。
+4. **避免与二度错位叠加。** `SecondNoteheadDisplacement.of` 新增 `voiceShiftOf`，
+   已被声部移开的音不再进入二度奇偶段；否则「同向两声部正好是二度」会被移两次。
+   方向相反的二度仍按 L-D10b 处理。
+5. **版本。** 引擎 `layout-engine/0.19.0→0.20.0`；`LayoutRules`、`RenderRules`、
+   契约/schema/MusicXML 均不改。
+6. **验证。** 新增视觉 21（1 小节 2 列 6 音，首列三声部中两路同向相差一个符头宽）；
+   新增 6 例单元测试覆盖三路等级、列宽、成杠、延音线端点、临时记号、加线/附点。
+
+#### 后果
+
+- 正面：同 onset 同向声部的符头/符干不再重合；两路同向、三路同向都有确定性几何；
+  反向两声部、单声部与既有 20 张视觉零变化；宽度模型不会让后一列压住被移符头；
+  弧与临时记号随音符走。
+- 代价/已知边界：每列独立决定偏移，跨列 voice lane 未做；三路以上按 0/1/2… 线性
+  增长；装饰音和弦仍共用符干；带符杠和弦的组方向仍只看带 `beam_group_id` 的音；
+  TAB 不跟随；真实出版谱未逐页复核；三音以上连续二度附点仍未纵向避让。
+- 未做（后续）：装饰音多声部分组、带符杠和弦全组方向、跨列统一 voice lane、
+  TAB 是否跟随的裁决、符杠缺口、装饰音类型/符尾、力度、调号/拍号。
+- 影响：`core/layout`（新增 `MultiVoiceDisplacement.kt`，改 `RhythmModel.kt`、
+  `GlyphFactory.kt`、`SecondNoteheadDisplacement.kt`、`MinWidthModel.kt`、
+  `ScoreLayoutEngine.kt`、`MultiVoiceStemTest.kt`、`Ld10ScenarioTest.kt`、
+  `LayoutContractEdgeTest.kt`）、`core-test/visual`（`VisualMain.kt`、`README.md`、
+  `baseline/21-three-voice-offset.png`、`manifest.txt`、`_ci/visual-check.sh`）、
+  `docs/handoff/route-voice-offset.md`（新）、`route-multivoice.md`、`route-diff.md`、
+  `agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
