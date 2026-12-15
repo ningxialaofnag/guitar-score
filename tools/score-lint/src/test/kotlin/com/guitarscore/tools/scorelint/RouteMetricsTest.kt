@@ -2,6 +2,7 @@ package com.guitarscore.tools.scorelint
 
 import com.guitarscore.core.fingering.CostTotals
 import com.guitarscore.core.fingering.FingeringDiagnostics
+import com.guitarscore.core.fingering.MelodySource
 import com.guitarscore.core.fingering.PhraseBoundaryReason
 import com.guitarscore.core.fingering.PhraseDiagnostic
 import com.guitarscore.core.fingering.PhraseTrendKind
@@ -144,11 +145,18 @@ class RouteMetricsTest {
             voiceRoles = VoiceRoleCounts(melody = 0, bass = 0, inner = 0, unknown = 3),
             costTotals = CostTotals(1.0, 1.0, 2.0, 0.0, 0.0, 3.0, 3.0),
             elapsedMs = 12,
+            melodySource = MelodySource.EVENT_HIGHEST,
+            melodyUncertain = true,
+            melodyEvents = 2,
+            melodyRelaxedSteps = listOf(1),
+            melodyDeviationTotal = 2.25,
         )
         val line = renderDiagnosticLine(diagnostics)
         assertTrue(line.contains("乐句 1"), line)
         assertTrue(line.contains("束宽 64 耗尽乐句 1（步 1）"), line)
         assertTrue(line.contains("声部角色 旋律0/低音0/内声部0/未知3"), line)
+        assertTrue(line.contains("旋律线 来源每事件最高音（不确定）"), line)
+        assertTrue(line.contains("放宽步 1、4b 破坏分合计 2.25"), line)
         assertTrue(line.contains("move 10.0%"), line)
         assertTrue(line.contains("barre 30.0%"), line)
         assertTrue(line.contains("求解 12 ms"), line)

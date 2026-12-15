@@ -19,6 +19,7 @@ import com.guitarscore.core.fingering.FingeringKnowledgeBase
 import com.guitarscore.core.fingering.FingeringSolverImpl
 import com.guitarscore.core.fingering.FingeringSolverSettings
 import com.guitarscore.core.fingering.FingeringDiagnostics
+import com.guitarscore.core.fingering.MelodyLinePlanner
 import com.guitarscore.core.fingering.SoftCostRules
 import com.guitarscore.core.model.Tuning as ModelTuning
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
@@ -99,6 +100,9 @@ internal object Pipeline {
         loaded: LoadedScore,
         maxCandidates: Int = 3,
         timeBudgetMs: Int = DEFAULT_TIME_BUDGET_MS,
+        useMelodyFirst: Boolean = true,
+        melodyDeviationWeight: Double = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT,
+        useVoiceContext: Boolean = false,
     ): SolveOutcome {
         if (loaded.soundingEvents.isEmpty()) {
             // 整曲没有发声事件：契约求解器明确拒绝这种输入（不是崩溃），这里给空结果。
@@ -109,6 +113,9 @@ internal object Pipeline {
             settings = FingeringSolverSettings(
                 defaultTempoBpm = tempo,
                 defaultTicksPerQuarter = loaded.score.ticks_per_quarter,
+                useMelodyFirst = useMelodyFirst,
+                melodyDeviationWeight = melodyDeviationWeight,
+                useVoiceContext = useVoiceContext,
             ),
         )
         // 知识库句柄：生产实现已在 :core:fingering 的 FingeringKnowledgeBase（T-0305 顺手

@@ -5,6 +5,7 @@ import com.guitarscore.contract.FingeringSolution
 import com.guitarscore.contract.LinearEvent
 import com.guitarscore.core.fingering.CostTotals
 import com.guitarscore.core.fingering.FingeringDiagnostics
+import com.guitarscore.core.fingering.MelodyLinePlanner
 import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
@@ -31,7 +32,12 @@ import java.util.Locale
  *
  * `--diagnostics` 打印 F-06 的引擎侧诊断：乐句（切分理由/趋势/截断步数）、束宽耗尽、
  * 手型枚举量、声部角色覆盖、主候选代价七项占比与求解耗时；`-v` 再展开逐乐句明细。
- * 诊断不改契约、不影响上面的任何指标。
+ * 诊断不改契约、不影响上面的任何指标。F-02 起还打印旋律线来源/不确定标记/4b 放宽步数。
+ *
+ * `--no-melody-first` 关闭 F-02 旋律优先（`melodyDeviationWeight` 置 0），
+ * `--melody-weight <x>` 临时覆盖初始权重（默认 0.005），`--no-voice-context` 关闭声部
+ * 角色/连接进入软代价（本来默认关闭）。这三个开关只用于 A/B 标定，不改变度量口径；
+ * 对照见 `docs/handoff/route-melody.md`。
  *
  * 黄金集五首仍是 `pending_expert_review`（协议 §0），所以默认退出码 0、只报告；
  * `--strict` 才按门槛给退出码 1。即便 `--strict` 通过，也只能说明当前这套机器标注
@@ -45,6 +51,9 @@ internal object RouteMetricsCommand {
         var verbose = false
         var showMisses = false
         var showDiagnostics = false
+        var useMelodyFirst = true
+        var melodyDeviationWeight = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT
+        var useVoiceContext = false
         var index = 0
         while (index < args.size) {
             when (val arg = args[index]) {
@@ -53,6 +62,15 @@ internal object RouteMetricsCommand {
                 "-v", "--verbose" -> verbose = true
                 "--misses" -> showMisses = true
                 "--diagnostics" -> showDiagnostics = true
+                "--no-melody-first" -> useMelodyFirst = false
+                "--voice-context" -> useVoiceContext = true
+                "--no-voice-context" -> useVoiceContext = false
+                "--melody-weight" -> {
+                    val raw = args.getOrNull(++index)
+                        ?: throw UsageError("--melody-weight 需要一个非负数")
+                    melodyDeviationWeight = raw.toDoubleOrNull()
+                        ?: throw UsageError("--melody-weight 不是数字：$raw")
+                }
                 else -> {
                     if (arg.startsWith("-")) throw UsageError("未知选项：$arg")
                     throw UsageError("route-metrics 不接受位置参数；用 --dir 指定目录（当前：$arg）")
@@ -74,11 +92,16 @@ internal object RouteMetricsCommand {
         printField("样本", "${annotations.size} 首")
         printField("口径", "路线 §8.3；* 旋律列=每个 onset 的最高音代理（非人工旋律声部）；复音=任一 onset 同时多音")
         printField(
+            "求解模式",
+            "旋律优先=${if (useMelodyFirst) "开" else "关"}（权重 $melodyDeviationWeight）；" +
+                "声部语境=${if (useVoiceContext) "开" else "关"}",
+        )
+        printField(
             "边界",
             "硬约束只复检 H1–H5 与 H10/H11；H-06..H-09、H-12..H-32 尚未纳入本命令",
         )
 
-        val rows = annotations.map { runOne(it) }
+        val rows = annotations.map { runOne(it, useMelodyFirst, melodyDeviationWeight, useVoiceContext) }
         val scored = rows.filter { it.error == null }
 
         println()
@@ -236,7 +259,12 @@ internal object RouteMetricsCommand {
         return dir
     }
 
-    private fun runOne(annotationFile: File): RouteRow {
+    private fun runOne(
+        annotationFile: File,
+        useMelodyFirst: Boolean,
+        melodyDeviationWeight: Double,
+        useVoiceContext: Boolean,
+    ): RouteRow {
         val name = annotationFile.name.removeSuffix(".annotation.json")
         return try {
             val annotation = GoldenAnnotationReader.read(annotationFile)
@@ -249,7 +277,13 @@ internal object RouteMetricsCommand {
             }
 
             val loaded = Pipeline.load(musicXml)
-            val outcome = Pipeline.solve(loaded, maxCandidates = 3)
+            val outcome = Pipeline.solve(
+                loaded,
+                maxCandidates = 3,
+                useMelodyFirst = useMelodyFirst,
+                melodyDeviationWeight = melodyDeviationWeight,
+                useVoiceContext = useVoiceContext,
+            )
             if (outcome is SolveOutcome.Failed) {
                 return RouteRow.failed(name, outcome.message)
             }
@@ -519,6 +553,8 @@ internal fun renderDiagnosticLine(d: FingeringDiagnostics): String {
         "手型枚举 ${d.shapesEnumerated}（被单事件上限截断 ${d.shapesCappedEvents} 次）、" +
         "束宽 ${d.beamWidth} 耗尽乐句 ${d.beamTruncatedPhrases}（步 ${d.beamTruncatedSteps.size}）、" +
         "声部角色 旋律${roles.melody}/低音${roles.bass}/内声部${roles.inner}/未知${roles.unknown}、" +
+        "旋律线 来源${d.melodySource?.label ?: "-"}${if (d.melodyUncertain) "（不确定）" else ""}" +
+        "、放宽步 ${d.melodyRelaxedSteps.size}、4b 破坏分合计 ${d.melodyDeviationTotal}、" +
         "代价占比 $costText、求解 ${d.elapsedMs} ms"
 }
 
@@ -538,6 +574,9 @@ private fun printDiagnostics(rows: List<RouteRow>, verbose: Boolean) {
     val totalBass = scored.sumOf { it.diagnostics!!.voiceRoles.bass }
     val totalInner = scored.sumOf { it.diagnostics!!.voiceRoles.inner }
     val totalUnknown = scored.sumOf { it.diagnostics!!.voiceRoles.unknown }
+    val uncertainPieces = scored.count { it.diagnostics!!.melodyUncertain }
+    val totalMelodyRelaxed = scored.sumOf { it.diagnostics!!.melodyRelaxedSteps.size }
+    val totalMelodyDeviation = scored.sumOf { it.diagnostics!!.melodyDeviationTotal }
     val totalCost = scored.mapNotNull { it.diagnostics!!.costTotals }
         .fold(CostTotals.ZERO) { acc, c ->
             CostTotals(
@@ -553,6 +592,8 @@ private fun printDiagnostics(rows: List<RouteRow>, verbose: Boolean) {
     println(
         "  合计：乐句 $totalPhrases、束宽耗尽乐句 $totalPhraseTruncated（步 $totalStepsTruncated）、" +
             "声部角色 旋律$totalMelody/低音$totalBass/内声部$totalInner/未知$totalUnknown、" +
+            "旋律线 不确定${uncertainPieces}首、放宽步 $totalMelodyRelaxed、4b 破坏分合计 " +
+            String.format(Locale.US, "%.3f", totalMelodyDeviation) + "、" +
             "代价占比 move ${totalCost.share(totalCost.move).percent()} stretch ${totalCost.share(totalCost.stretch).percent()} " +
             "hold ${totalCost.share(totalCost.hold).percent()} melody ${totalCost.share(totalCost.melody).percent()} " +
             "righthand ${totalCost.share(totalCost.righthand).percent()} barre ${totalCost.share(totalCost.barre).percent()} " +
