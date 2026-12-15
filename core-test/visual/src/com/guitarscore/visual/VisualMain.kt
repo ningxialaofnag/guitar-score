@@ -48,7 +48,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：十四个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：十五个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -60,7 +60,7 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以十四张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以十五张基线可以逐像素比。
  *
  * 命令：
  *   baseline <outDir>                          生成（或更新）十张基线
@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 十四个用例 ──────────────────────────────────────────────────────────
+// ── 十五个用例 ──────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -176,6 +176,7 @@ private fun cases(): List<VisualCase> = listOf(
     rhythmCase(),
     slurAcrossSystemCase(),
     dotsCase(),
+    rhythmRestsCase(),
 )
 
 /**
@@ -604,6 +605,37 @@ private fun dotsCase(): VisualCase {
     )
 }
 
+/**
+ * 15. 休止符时值（L-D6e）：全/二分/四分/八分/十六分/三十二分/六十四分。
+ *
+ * 最怕画错成：所有休止符还是四分形状、全休止符没有挂在第四线而是居中、二分休止符
+ * 没有坐在中线上、长休止符（十六分/六十四分）被墨迹居中后整体上移、或休止符长出
+ * 符干/符尾。第 1 小节放一个全休止符（挂在线 4 下方），第 2 小节依次是二分（坐
+ * 中线 3 上方）、四分、八分、十六分、三十二分和两个六十四分（填满 4/4）。
+ */
+private fun rhythmRestsCase(): VisualCase {
+    val whole = restEvent("m0r0", 0, 0, BAR)
+    val measure1 = listOf(
+        restEvent("m1r0", 1, 0, HALF),
+        restEvent("m1r1", 1, 960, QUARTER),
+        restEvent("m1r2", 1, 1440, EIGHTH),
+        restEvent("m1r3", 1, 1680, SIXTEENTH),
+        restEvent("m1r4", 1, 1800, 60L),
+        restEvent("m1r5", 1, 1860, 30L),
+        restEvent("m1r6", 1, 1890, 30L),
+    )
+    return VisualCase(
+        id = "15-rhythm-rests",
+        title = "休止符时值：全/二分/四分/八分/十六分/三十二分/六十四分",
+        why = "全休止符挂在线 4、二分坐在中线、短休止符不能因墨迹居中而上移，且不产生符干/符尾",
+        score = scoreOf(
+            "15-rhythm-rests",
+            listOf(measure(0, listOf(whole)), measure(1, measure1)),
+        ),
+        expectedPrintedEvents = 8,
+    )
+}
+
 // ── Score 构造 ──────────────────────────────────────────────────────────
 
 private fun note(
@@ -657,6 +689,26 @@ private fun note(
         review_status = null,
     )
 }
+
+/** 休止符：音高/弦品/左右手字段全部清空，只保留时值与小节位置。 */
+private fun restEvent(
+    noteId: String,
+    measureIndex: Int,
+    onset: Long,
+    duration: Long,
+): Event = note(noteId, measureIndex, onset, 64, 1, 0, null, null).copy(
+    duration_tick = duration,
+    is_rest = true,
+    pitch_midi = null,
+    pitch_name = null,
+    step = null,
+    alter = null,
+    octave = null,
+    string_id = null,
+    fret = null,
+    left_finger = null,
+    right_finger = null,
+)
 
 private fun measure(index: Int, events: List<Event>, duration: Long = BAR): Measure = Measure(
     measure_index = index,
