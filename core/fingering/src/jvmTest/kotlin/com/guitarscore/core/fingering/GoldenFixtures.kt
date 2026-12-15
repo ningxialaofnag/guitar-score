@@ -523,7 +523,13 @@ internal object GoldenFixtures {
                 )
             }
         }
-        return FingeringProblem(chords = chords, ties = ties, slurs = slurs)
+        return FingeringProblem(
+            chords = chords,
+            ties = ties,
+            slurs = slurs,
+            // 路线 §4.1/§4.4 乐句切分与趋势按拍算：四分音符毫秒 = 60000 / tempo。
+            quarterMs = 60_000.0 / annotation.tempoBpm,
+        )
     }
 
     private val STEP_PC = mapOf(

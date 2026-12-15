@@ -529,6 +529,120 @@ class SoftCostModelTest {
         assertTrue(result.weighted.total > 0.0)
     }
 
+    // ── 7. 乐句趋势（路线 §4.4/F-03） ──────────────────────────────────────
+
+    @Test
+    fun trajectoryCostIsZeroWithoutTrendAndWithNoShift() {
+        val from = t0201Step(singleNoteShape(1, 1), onsetMs = 0.0)
+        val up = t0201Step(singleNoteShape(1, 5), onsetMs = 1000.0)
+        val baseline = model.evaluateTransition(from, up)
+        val withNull = model.evaluateTransition(from, up, trend = null)
+        assertEquals(baseline.total, withNull.total, 0.0, "trend=null 必须与旧结果逐位相同")
+
+        // 同一把位：没有换把，趋势不加价。
+        val same = t0201Step(singleNoteShape(1, 1), onsetMs = 1000.0)
+        val sameWithTrend = model.evaluateTransition(
+            from,
+            same,
+            trend = PhraseTrendContext(PhraseTrendKind.UP, 1.0, 1.0),
+        )
+        assertEquals(0.0, sameWithTrend.raw.shift, 1e-12)
+
+        // 平缓或强度 0：不加价，也不产生明细。
+        val flat = model.evaluateTransition(
+            from,
+            up,
+            trend = PhraseTrendContext(PhraseTrendKind.FLAT, 0.0, 1.0),
+        )
+        assertEquals(baseline.raw.shift, flat.raw.shift, 1e-12)
+        assertTrue(flat.raw.details.none { it.subKind == "phrase_trend" })
+    }
+
+    @Test
+    fun trendPenalizesMovesByDirectionAndProgress() {
+        val low = t0201Step(singleNoteShape(1, 1), onsetMs = 0.0)
+        val high = t0201Step(singleNoteShape(1, 5), onsetMs = 1000.0)
+        // 向下换把要用时间递增的一对事件（高把位在前、低把位在后）。
+        val highFirst = t0201Step(singleNoteShape(1, 5), onsetMs = 0.0)
+        val lowAfter = t0201Step(singleNoteShape(1, 1), onsetMs = 1000.0)
+        val upBase = model.evaluateTransition(low, high).raw.shift
+        val downBase = model.evaluateTransition(highFirst, lowAfter).raw.shift
+        assertTrue(upBase > 0.0 && downBase > 0.0)
+
+        // 上行乐句：向上换把在末事件（progress=1）加 1×base；首事件（progress=0）不加。
+        val upLate = model.evaluateTransition(
+            low,
+            high,
+            trend = PhraseTrendContext(PhraseTrendKind.UP, 1.0, 1.0),
+        )
+        val upEarly = model.evaluateTransition(
+            low,
+            high,
+            trend = PhraseTrendContext(PhraseTrendKind.UP, 1.0, 0.0),
+        )
+        assertEquals(upBase * 2.0, upLate.raw.shift, 1e-9)
+        assertEquals(upBase, upEarly.raw.shift, 1e-9)
+        // 上行乐句里向下换把：恒定加价（与趋势相反）。
+        val against = model.evaluateTransition(
+            highFirst,
+            lowAfter,
+            trend = PhraseTrendContext(PhraseTrendKind.UP, 1.0, 0.0),
+        )
+        assertEquals(downBase * 2.0, against.raw.shift, 1e-9)
+
+        // 下行乐句：向下换把越早越贵，越晚越省。
+        val downEarly = model.evaluateTransition(
+            highFirst,
+            lowAfter,
+            trend = PhraseTrendContext(PhraseTrendKind.DOWN, 1.0, 0.0),
+        )
+        val downLate = model.evaluateTransition(
+            highFirst,
+            lowAfter,
+            trend = PhraseTrendContext(PhraseTrendKind.DOWN, 1.0, 1.0),
+        )
+        assertEquals(downBase * 2.0, downEarly.raw.shift, 1e-9)
+        assertEquals(downBase, downLate.raw.shift, 1e-9)
+
+        // 强度缩放：strength=0.5 只加 0.5×base。
+        val half = model.evaluateTransition(
+            low,
+            high,
+            trend = PhraseTrendContext(PhraseTrendKind.UP, 0.5, 1.0),
+        )
+        assertEquals(upBase * 1.5, half.raw.shift, 1e-9)
+    }
+
+    @Test
+    fun arcTrendMultipliesShiftPenaltyByThree() {
+        val low = t0201Step(singleNoteShape(1, 1), onsetMs = 0.0)
+        val high = t0201Step(singleNoteShape(1, 5), onsetMs = 1000.0)
+        val base = model.evaluateTransition(low, high).raw.shift
+        val arc = model.evaluateTransition(
+            low,
+            high,
+            trend = PhraseTrendContext(PhraseTrendKind.ARC, 1.0, 0.5),
+        )
+        assertEquals(base * 3.0, arc.raw.shift, 1e-9, "环绕型换把惩罚 ×3")
+        assertTrue(arc.raw.details.any { it.subKind == "phrase_trend" && it.value == base * 2.0 })
+    }
+
+    @Test
+    fun trendDetailMatchesFastTotalPath() {
+        val from = t0201Step(singleNoteShape(1, 1), onsetMs = 0.0)
+        val to = t0201Step(singleNoteShape(1, 5), onsetMs = 1000.0)
+        val trend = PhraseTrendContext(PhraseTrendKind.UP, 0.6, 0.75)
+        val assessment = model.hardConstraints.checkTransition(from, to).shift
+        val detailed = model.evaluateTransition(from, to, assessment, trend = trend)
+        val fast = model.evaluateTransitionTotal(from, to, assessment, trend = trend)
+        assertEquals(detailed.total, fast, 0.0, "排序用快路径必须与明细逐位相同")
+        val trendDetail = detailed.raw.details.single { it.subKind == "phrase_trend" }
+        val baseShift = model.evaluateTransition(from, to, assessment).raw.shift
+        assertEquals(detailed.raw.shift - baseShift, trendDetail.value, 1e-9)
+        // 契约 move 项（加权后的 shift）必须包含趋势代价。
+        assertTrue(detailed.weighted.move > model.evaluateTransition(from, to, assessment).weighted.move)
+    }
+
     // ── 测试用和弦 ────────────────────────────────────────────────────────
 
     /** A 小调开放和弦 x02210：5:0 / 4:2⓶ / 3:2⓷ / 2:1⓵ / 1:0。 */

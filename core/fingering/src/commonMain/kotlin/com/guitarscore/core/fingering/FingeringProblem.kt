@@ -27,16 +27,24 @@ import com.guitarscore.core.theory.FretboardTable
  * @property slurs 连音线（击/勾/滑/圆滑）：左手侧硬约束是「两端同弦」，击勾弦还要求
  *   两端同一把位；右手侧（目标右手为空）由 T-0204 的右手后置 pass 负责，不在本问题里。
  * @property forcedPlacements 锁定音 → 必须保持的弦/品/手指（H4）。没有条目的音自由求解。
+ * @property quarterMs 一个四分音符的毫秒数（= 60000 / tempo）。路线 §4.1/§4.4 的乐句
+ *   切分与趋势需要「长音/休止/拍」的时间口径；默认 500 ms（120 BPM）与
+ *   [FingeringSolverSettings.defaultTempoBpm] 的默认值一致。调用方知道真实速度时**必须**
+ *   传入，否则同一份谱在不同速度下的乐句切分不同。
  */
 data class FingeringProblem(
     val chords: List<FingeringChord>,
     val ties: List<FingeringTie> = emptyList(),
     val slurs: List<FingeringSlur> = emptyList(),
     val forcedPlacements: Map<String, ForcedPlacement> = emptyMap(),
+    val quarterMs: Double = 500.0,
 ) {
 
     init {
         require(chords.isNotEmpty()) { "问题至少要有一个发声事件；整曲休止不应调用求解器" }
+        require(quarterMs.isFinite() && quarterMs > 0.0) {
+            "quarterMs 必须是正有限数，实际 $quarterMs"
+        }
         for (index in 1 until chords.size) {
             require(chords[index].onsetMs > chords[index - 1].onsetMs) {
                 "事件必须按 onsetMs 严格递增；第 ${index} 与第 ${index + 1} 个事件分别是 " +
