@@ -2,8 +2,11 @@ package com.guitarscore.app.omr
 
 import com.guitarscore.core.omr.homr.HomrRecognitionResult
 
-actual fun pickRecognitionFile(onResult: (PickedRecognitionFile?) -> Unit) {
-    onResult(null)
+actual fun pickRecognitionSource(
+    source: RecognitionSource,
+    onResult: (RecognitionPickResult) -> Unit,
+) {
+    onResult(RecognitionPickResult.Unavailable("桌面测试目标不提供${source.label}选择"))
 }
 
 actual fun recognitionPageCount(bytes: ByteArray, name: String): Int = 1
@@ -24,3 +27,7 @@ actual fun recognizePageOnDevice(
 }
 
 actual fun recognitionModelStatus(): String = "桌面测试目标不提供 ONNX Runtime 模型"
+
+actual fun pickRecognitionFile(onResult: (PickedRecognitionFile?) -> Unit) {
+    onResult(null)
+}

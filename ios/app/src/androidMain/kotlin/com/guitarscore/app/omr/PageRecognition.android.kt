@@ -16,12 +16,45 @@ import com.guitarscore.core.omr.homr.HomrRgbImage
 import java.io.File
 import kotlin.math.roundToInt
 
+actual fun pickRecognitionSource(
+    source: RecognitionSource,
+    onResult: (RecognitionPickResult) -> Unit,
+) {
+    when (source) {
+        RecognitionSource.FILE -> AndroidHost.openDocument(
+            AndroidHost.REQUEST_RECOGNITION_FILE,
+            arrayOf("image/*", "application/pdf"),
+        ) { name, bytes ->
+            if (bytes == null) {
+                onResult(RecognitionPickResult.Cancelled)
+            } else {
+                onResult(RecognitionPickResult.Picked(PickedRecognitionFile(name.ifBlank { "page" }, bytes)))
+            }
+        }
+        RecognitionSource.PHOTO_LIBRARY -> AndroidHost.openImagePicker(
+            AndroidHost.REQUEST_RECOGNITION_ALBUM,
+        ) { name, bytes ->
+            if (bytes == null) {
+                onResult(RecognitionPickResult.Cancelled)
+            } else {
+                onResult(RecognitionPickResult.Picked(PickedRecognitionFile(name.ifBlank { "photo.jpg" }, bytes)))
+            }
+        }
+        RecognitionSource.CAMERA -> AndroidHost.captureImage { name, bytes, error ->
+            when {
+                bytes != null -> onResult(
+                    RecognitionPickResult.Picked(PickedRecognitionFile(name.ifBlank { "camera.jpg" }, bytes)),
+                )
+                error != null -> onResult(RecognitionPickResult.Unavailable(error))
+                else -> onResult(RecognitionPickResult.Cancelled)
+            }
+        }
+    }
+}
+
 actual fun pickRecognitionFile(onResult: (PickedRecognitionFile?) -> Unit) {
-    AndroidHost.openDocument(
-        AndroidHost.REQUEST_RECOGNITION_FILE,
-        arrayOf("image/*", "application/pdf"),
-    ) { name, bytes ->
-        if (bytes == null) onResult(null) else onResult(PickedRecognitionFile(name.ifBlank { "page" }, bytes))
+    pickRecognitionSource(RecognitionSource.FILE) { result ->
+        onResult((result as? RecognitionPickResult.Picked)?.file)
     }
 }
 

@@ -106,5 +106,8 @@
     <!-- T-0501：实时校准要听麦克风。iOS 17 起没有这一项会直接崩溃，不是弹窗。 -->
     <key>NSMicrophoneUsageDescription</key>
     <string>用于实时听音校准：听你弹到哪里、哪个音不准。录音只在本机处理，不上传。</string>
+    <!-- T-0507 相册/相机导入：相机拍谱面。相册走 PHPicker（系统选择器）不需要相册权限声明。 -->
+    <key>NSCameraUsageDescription</key>
+    <string>用于拍摄谱面页并识别成乐谱。照片只在本机处理，不上传。</string>
 </dict>
 </plist>

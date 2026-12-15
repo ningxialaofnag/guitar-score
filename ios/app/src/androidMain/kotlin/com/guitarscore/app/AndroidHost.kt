@@ -1,12 +1,15 @@
 package com.guitarscore.app
 
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import java.io.File
 import kotlin.concurrent.thread
@@ -22,6 +25,10 @@ import kotlin.concurrent.thread
 object AndroidHost {
     const val REQUEST_SCORE_FILE = 1001
     const val REQUEST_RECOGNITION_FILE = 1002
+    /** T-0507 相册导入（系统照片选择器 / 旧系统 GET_CONTENT）。 */
+    const val REQUEST_RECOGNITION_ALBUM = 1003
+    /** T-0507 相机导入（系统相机写入 MediaStore）。 */
+    const val REQUEST_RECOGNITION_CAMERA = 1004
     const val REQUEST_RECORD_AUDIO = 2001
 
     @Volatile
@@ -36,6 +43,14 @@ object AndroidHost {
 
     private val pendingDocuments = HashMap<Int, PendingDocument>()
     private val pendingPermissions = HashMap<Int, (Boolean) -> Unit>()
+
+    /** 相机导入：系统相机把照片写到 [uri]，结果里 UI 侧再按这个请求码取回。 */
+    private class PendingCapture(
+        val uri: Uri,
+        val onResult: (name: String, bytes: ByteArray?, error: String?) -> Unit,
+    )
+
+    private var pendingCapture: PendingCapture? = null
 
     fun install(activity: Activity) {
         applicationContext = activity.applicationContext
@@ -88,6 +103,70 @@ object AndroidHost {
             }
     }
 
+    /**
+     * T-0507 相册导入：API 33+ 走系统照片选择器（MediaStore.ACTION_PICK_IMAGES），
+     * 旧系统退回 ACTION_GET_CONTENT；两者都不需要存储权限。取消时 name 为空串、bytes 为 null。
+     */
+    fun openImagePicker(requestCode: Int, onResult: (name: String, bytes: ByteArray?) -> Unit) {
+        val activity = currentActivity
+        if (activity == null) {
+            onResult("", null)
+            return
+        }
+        pendingDocuments[requestCode] = PendingDocument(onResult)
+        val intent = if (Build.VERSION.SDK_INT >= 33) {
+            Intent(MediaStore.ACTION_PICK_IMAGES).apply { type = "image/*" }
+        } else {
+            Intent(Intent.ACTION_GET_CONTENT).apply {
+                type = "image/*"
+                addCategory(Intent.CATEGORY_OPENABLE)
+            }
+        }
+        runCatching { activity.startActivityForResult(intent, requestCode) }
+            .onFailure {
+                pendingDocuments.remove(requestCode)
+                onResult("", null)
+            }
+    }
+
+    /**
+     * T-0507 相机导入：系统相机把照片写进 MediaStore 的 Pictures/GuitarScore（API 29+ 不需要
+     * 存储权限；更老的系统明确报不可用而不是悄悄失败）。回调 [error] 非空表示不可用/失败。
+     */
+    fun captureImage(onResult: (name: String, bytes: ByteArray?, error: String?) -> Unit) {
+        val activity = currentActivity
+        if (activity == null) {
+            onResult("", null, "界面尚未就绪，请稍后再试")
+            return
+        }
+        if (Build.VERSION.SDK_INT < 29) {
+            onResult("", null, "Android 9 及以下暂不支持相机导入，请改用相册或文件导入")
+            return
+        }
+        val resolver = context().contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "guitarscore-${System.currentTimeMillis()}.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/GuitarScore")
+        }
+        val uri = runCatching { resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) }.getOrNull()
+        if (uri == null) {
+            onResult("", null, "无法创建相机照片文件，请检查存储空间")
+            return
+        }
+        pendingCapture = PendingCapture(uri, onResult)
+        val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+            putExtra(MediaStore.EXTRA_OUTPUT, uri)
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+        runCatching { activity.startActivityForResult(intent, REQUEST_RECOGNITION_CAMERA) }
+            .onFailure {
+                pendingCapture = null
+                runCatching { resolver.delete(uri, null, null) }
+                onResult("", null, "这台设备没有可用相机应用，请改用相册或文件导入")
+            }
+    }
+
     fun requestPermission(permission: String, requestCode: Int, onResult: (Boolean) -> Unit) {
         val activity = currentActivity
         if (activity == null) {
@@ -104,6 +183,25 @@ object AndroidHost {
 
     /** 由 MainActivity.onActivityResult 转发。 */
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_RECOGNITION_CAMERA) {
+            val capture = pendingCapture ?: return
+            pendingCapture = null
+            if (resultCode != Activity.RESULT_OK) {
+                // 用户取消：删掉刚插入的空占位，相册里不留垃圾。
+                runCatching { context().contentResolver.delete(capture.uri, null, null) }
+                capture.onResult("", null, null)
+                return
+            }
+            thread(name = "guitar-score-camera") {
+                val name = displayName(capture.uri)
+                val bytes = readUriBytes(capture.uri)
+                if (bytes == null) runCatching { context().contentResolver.delete(capture.uri, null, null) }
+                mainHandler.post {
+                    capture.onResult(name, bytes, if (bytes == null) "相机照片读取失败，请重拍" else null)
+                }
+            }
+            return
+        }
         val pending = pendingDocuments.remove(requestCode) ?: return
         val uri = data?.data
         if (resultCode != Activity.RESULT_OK || uri == null) {

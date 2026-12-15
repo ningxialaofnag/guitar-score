@@ -19,21 +19,46 @@ import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import platform.CoreGraphics.CGSizeMake
+import platform.AVFoundation.AVAuthorizationStatusAuthorized
+import platform.AVFoundation.AVAuthorizationStatusDenied
+import platform.AVFoundation.AVAuthorizationStatusNotDetermined
+import platform.AVFoundation.AVAuthorizationStatusRestricted
+import platform.AVFoundation.AVCaptureDevice
+import platform.AVFoundation.AVMediaTypeVideo
+import platform.AVFoundation.authorizationStatusForMediaType
+import platform.AVFoundation.requestAccessForMediaType
 import platform.Foundation.NSBundle
 import platform.Foundation.NSData
+import platform.Foundation.NSDate
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSURL
 import platform.Foundation.dataWithBytes
 import platform.Foundation.dataWithContentsOfFile
+import platform.Foundation.timeIntervalSince1970
 import platform.PDFKit.PDFDocument
 import platform.PDFKit.kPDFDisplayBoxMediaBox
+import platform.PhotosUI.PHPickerConfiguration
+import platform.PhotosUI.PHPickerFilter
+import platform.PhotosUI.PHPickerResult
+import platform.PhotosUI.PHPickerViewController
+import platform.PhotosUI.PHPickerViewControllerDelegateProtocol
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
+import platform.UIKit.UIImage
+import platform.UIKit.UIImageJPEGRepresentation
+import platform.UIKit.UIImagePickerController
+import platform.UIKit.UIImagePickerControllerDelegateProtocol
+import platform.UIKit.UIImagePickerControllerOriginalImage
+import platform.UIKit.UIImagePickerControllerSourceType
 import platform.UIKit.UIImagePNGRepresentation
+import platform.UIKit.UINavigationControllerDelegateProtocol
+import platform.UIKit.UIViewController
 import platform.UniformTypeIdentifiers.UTTypeImage
 import platform.UniformTypeIdentifiers.UTTypePDF
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 import platform.posix.memcpy
 
 private fun bytesFromNSData(data: NSData?): ByteArray? {
@@ -55,9 +80,26 @@ private fun nsDataFromBytes(bytes: ByteArray): NSData? {
 }
 
 private var activeRecognitionPickerDelegate: RecognitionFilePickerDelegate? = null
+private var activePhotoPickerDelegate: PhotoRecognitionPickerDelegate? = null
+private var activeCameraPickerDelegate: CameraRecognitionPickerDelegate? = null
+
+/** 主线程回调：PHPicker 的图片读取完成在后台队列，界面状态只能在主线程改。 */
+private fun deliverOnMain(block: () -> Unit) {
+    dispatch_async(dispatch_get_main_queue()) { block() }
+}
+
+private fun imageNameForBytes(bytes: ByteArray, prefix: String): String {
+    val stamp = (NSDate().timeIntervalSince1970 * 1000).toLong()
+    val extension = when {
+        bytes.size >= 4 && bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte() &&
+            bytes[2] == 0x4E.toByte() && bytes[3] == 0x47.toByte() -> "png"
+        else -> "jpg"
+    }
+    return "$prefix-$stamp.$extension"
+}
 
 private class RecognitionFilePickerDelegate(
-    private val onResult: (PickedRecognitionFile?) -> Unit,
+    private val onResult: (RecognitionPickResult) -> Unit,
 ) : NSObject(), UIDocumentPickerDelegateProtocol {
     override fun documentPicker(
         controller: UIDocumentPickerViewController,
@@ -68,32 +110,166 @@ private class RecognitionFilePickerDelegate(
         val path = url?.path
         val bytes = if (path != null) bytesFromNSData(NSData.dataWithContentsOfFile(path)) else null
         if (url == null || bytes == null) {
-            onResult(null)
+            onResult(RecognitionPickResult.Failed("所选文件读取失败"))
             return
         }
-        onResult(PickedRecognitionFile(url.lastPathComponent ?: "page", bytes))
+        onResult(RecognitionPickResult.Picked(PickedRecognitionFile(url.lastPathComponent ?: "page", bytes)))
     }
 
     override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
         activeRecognitionPickerDelegate = null
-        onResult(null)
+        onResult(RecognitionPickResult.Cancelled)
+    }
+}
+
+private class PhotoRecognitionPickerDelegate(
+    private val onResult: (RecognitionPickResult) -> Unit,
+) : NSObject(), PHPickerViewControllerDelegateProtocol {
+    override fun picker(picker: PHPickerViewController, didFinishPicking: List<*>) {
+        activePhotoPickerDelegate = null
+        picker.dismissViewControllerAnimated(true, completion = null)
+        val result = didFinishPicking.firstOrNull() as? PHPickerResult
+        if (result == null) {
+            onResult(RecognitionPickResult.Cancelled)
+            return
+        }
+        val provider = result.itemProvider
+        // 相册里常见 HEIC：先要 public.jpeg（系统转码成 JPEG），拿不到再退回 public.image 原始字节。
+        provider.loadDataRepresentationForTypeIdentifier("public.jpeg") { data, _ ->
+            val jpeg = bytesFromNSData(data)
+            if (jpeg != null) {
+                deliverOnMain {
+                    onResult(
+                        RecognitionPickResult.Picked(
+                            PickedRecognitionFile(imageNameForBytes(jpeg, "photo"), jpeg),
+                        ),
+                    )
+                }
+            } else {
+                provider.loadDataRepresentationForTypeIdentifier("public.image") { raw, _ ->
+                    val bytes = bytesFromNSData(raw)
+                    deliverOnMain {
+                        if (bytes != null) {
+                            onResult(
+                                RecognitionPickResult.Picked(
+                                    PickedRecognitionFile(imageNameForBytes(bytes, "photo"), bytes),
+                                ),
+                            )
+                        } else {
+                            onResult(RecognitionPickResult.Failed("相册照片读取失败"))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private class CameraRecognitionPickerDelegate(
+    private val onResult: (RecognitionPickResult) -> Unit,
+) : NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
+    override fun imagePickerController(
+        picker: UIImagePickerController,
+        didFinishPickingMediaWithInfo: Map<Any?, *>,
+    ) {
+        activeCameraPickerDelegate = null
+        picker.dismissViewControllerAnimated(true, completion = null)
+        val image = didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage
+        val data = image?.let { UIImageJPEGRepresentation(it, 0.95) }
+        val bytes = bytesFromNSData(data)
+        if (bytes == null) {
+            onResult(RecognitionPickResult.Failed("相机照片读取失败"))
+        } else {
+            onResult(RecognitionPickResult.Picked(PickedRecognitionFile(imageNameForBytes(bytes, "camera"), bytes)))
+        }
+    }
+
+    override fun imagePickerControllerDidCancel(picker: UIImagePickerController) {
+        activeCameraPickerDelegate = null
+        picker.dismissViewControllerAnimated(true, completion = null)
+        onResult(RecognitionPickResult.Cancelled)
+    }
+}
+
+private fun presentCameraController(root: UIViewController, onResult: (RecognitionPickResult) -> Unit) {
+    val picker = UIImagePickerController()
+    picker.sourceType = UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypeCamera
+    picker.allowsEditing = false
+    val delegate = CameraRecognitionPickerDelegate(onResult)
+    activeCameraPickerDelegate = delegate
+    picker.delegate = delegate
+    root.presentViewController(picker, animated = true, completion = null)
+}
+
+private fun presentPhotoPicker(root: UIViewController, onResult: (RecognitionPickResult) -> Unit) {
+    val configuration = PHPickerConfiguration()
+    configuration.filter = PHPickerFilter.imagesFilter
+    configuration.selectionLimit = 1
+    val picker = PHPickerViewController(configuration = configuration)
+    val delegate = PhotoRecognitionPickerDelegate(onResult)
+    activePhotoPickerDelegate = delegate
+    picker.delegate = delegate
+    root.presentViewController(picker, animated = true, completion = null)
+}
+
+actual fun pickRecognitionSource(
+    source: RecognitionSource,
+    onResult: (RecognitionPickResult) -> Unit,
+) {
+    val root = appRootViewController
+    if (root == null) {
+        onResult(RecognitionPickResult.Failed("界面尚未就绪，请稍后再试"))
+        return
+    }
+    when (source) {
+        RecognitionSource.FILE -> {
+            val picker = UIDocumentPickerViewController(
+                forOpeningContentTypes = listOf(UTTypeImage, UTTypePDF),
+                asCopy = true,
+            )
+            val delegate = RecognitionFilePickerDelegate(onResult)
+            activeRecognitionPickerDelegate = delegate
+            picker.delegate = delegate
+            root.presentViewController(picker, animated = true, completion = null)
+        }
+        RecognitionSource.PHOTO_LIBRARY -> presentPhotoPicker(root, onResult)
+        RecognitionSource.CAMERA -> {
+            if (!UIImagePickerController.isSourceTypeAvailable(
+                    UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypeCamera,
+                )
+            ) {
+                onResult(
+                    RecognitionPickResult.Unavailable("这台设备没有可用相机（模拟器无相机），请改用相册或文件导入"),
+                )
+                return
+            }
+            val cameraHint = "相机权限被拒绝：到「设置 → 隐私与安全性 → 相机」允许「吉他谱务」后再拍，或改用相册/文件导入"
+            when (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo)) {
+                AVAuthorizationStatusAuthorized -> presentCameraController(root, onResult)
+                AVAuthorizationStatusNotDetermined -> {
+                    // requestAccessForMediaType 的回调在任意队列；present 必须回主线程。
+                    AVCaptureDevice.requestAccessForMediaType(AVMediaTypeVideo) { granted ->
+                        deliverOnMain {
+                            if (granted) {
+                                presentCameraController(root, onResult)
+                            } else {
+                                onResult(RecognitionPickResult.Unavailable(cameraHint))
+                            }
+                        }
+                    }
+                }
+                AVAuthorizationStatusDenied, AVAuthorizationStatusRestricted ->
+                    onResult(RecognitionPickResult.Unavailable(cameraHint))
+                else -> onResult(RecognitionPickResult.Unavailable(cameraHint))
+            }
+        }
     }
 }
 
 actual fun pickRecognitionFile(onResult: (PickedRecognitionFile?) -> Unit) {
-    val root = appRootViewController
-    if (root == null) {
-        onResult(null)
-        return
+    pickRecognitionSource(RecognitionSource.FILE) { result ->
+        onResult((result as? RecognitionPickResult.Picked)?.file)
     }
-    val picker = UIDocumentPickerViewController(
-        forOpeningContentTypes = listOf(UTTypeImage, UTTypePDF),
-        asCopy = true,
-    )
-    val delegate = RecognitionFilePickerDelegate(onResult)
-    activeRecognitionPickerDelegate = delegate
-    picker.delegate = delegate
-    root.presentViewController(picker, animated = true, completion = null)
 }
 
 actual fun recognitionPageCount(bytes: ByteArray, name: String): Int {
