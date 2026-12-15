@@ -48,7 +48,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：二十一个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：二十二个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -60,10 +60,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以二十一张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以二十二张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）二十一张基线
+ *   baseline <outDir>                          生成（或更新）二十二张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十一个用例 ────────────────────────────────────────────────────────
+// ── 二十二个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -183,6 +183,7 @@ private fun cases(): List<VisualCase> = listOf(
     chordAccidentalsCase(),
     secondClustersCase(),
     threeVoiceOffsetCase(),
+    graceAndBeamedChordCase(),
 )
 
 /**
@@ -890,6 +891,59 @@ private fun threeVoiceOffsetCase(): VisualCase {
     )
 }
 
+/**
+ * 22. 装饰音多声部符干与带符杠和弦全组方向（L-D13）。
+ *
+ * m0：同一装饰音和弦里两个声部共享 `chord_id`，v0 向上、v1 向下；两条符文各贴
+ * 各的符头侧，不再共用一根符干/一条斜杠。
+ * m1：四个八分和弦只有最高音带 `beam_group_id`，同声部低音 G3 把整组方向拉成
+ * UP。最怕画错成：两个装饰音声部仍叠成一根符干；符杠方向只看最高音而向下。
+ */
+private fun graceAndBeamedChordCase(): VisualCase {
+    val g0 = graceNote("m0g0", 0, 0, 72, 1, 8, 3, "a").copy(
+        voice_index = 0,
+        chord_id = "grace-chord",
+        stem_direction = StemDirection.UP,
+    )
+    val g1 = graceNote("m0g1", 0, 0, 48, 5, 3, 3, "m").copy(
+        voice_index = 1,
+        chord_id = "grace-chord",
+        stem_direction = StemDirection.DOWN,
+    )
+    val main0 = note("m0e0", 0, 0, 64, 1, 0, null, "p").copy(
+        voice_index = 0,
+        duration_tick = BAR,
+        stem_direction = StemDirection.UP,
+    )
+    val main1 = note("m0e1", 0, 0, 60, 2, 1, 1, "i").copy(
+        voice_index = 1,
+        duration_tick = BAR,
+        stem_direction = StemDirection.DOWN,
+    )
+    val m0 = measureWithVoices(0, listOf(listOf(g0, main0), listOf(g1, main1)))
+
+    val chords = (0 until 4).flatMap { index ->
+        val high = note(
+            "m1h$index", 1, index * EIGHTH, 74, 1, 10, 4, "a",
+            chord = "chord$index",
+        ).copy(duration_tick = EIGHTH, beam_group_id = "m1-beam")
+        val low = note(
+            "m1l$index", 1, index * EIGHTH, 55, 4, 5, 2, "m",
+            chord = "chord$index",
+        ).copy(duration_tick = EIGHTH)
+        listOf(high, low)
+    }
+    val m1 = measure(1, chords + restEvent("m1r", 1, 4 * EIGHTH, 2 * EIGHTH))
+
+    return VisualCase(
+        id = "22-grace-beamed-chords",
+        title = "装饰音多声部符干 + 带符杠和弦全组方向",
+        why = "装饰音和弦按声部拆符干/斜杠；只有最高音带 beam id 的和弦也要按本声部全组音定符杠方向",
+        score = scoreOf("22-grace-beamed-chords", listOf(m0, m1)),
+        expectedPrintedEvents = 13,
+    )
+}
+
 // ── Score 构造 ──────────────────────────────────────────────────────────
 
 private fun note(
@@ -1381,6 +1435,20 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
             }
             if (shifted != 1) {
                 problems += "首列应只有较高的同向上声部右移一个符头宽（实际 $shifted 个）"
+            }
+        }
+        "22-grace-beamed-chords" -> {
+            if ((counts["grace_slash"] ?: 0) != 2) {
+                problems += "两个装饰音声部应各有一条斜杠（实际 ${counts["grace_slash"] ?: 0}）"
+            }
+            if ((counts["stem"] ?: 0) != 6) {
+                problems += "应有 6 根符干：装饰音 2 + 成杠和弦 4（实际 ${counts["stem"] ?: 0}）"
+            }
+            if ((counts["beam"] ?: 0) != 1) {
+                problems += "四个八分和弦应合成一条主符杠（实际 ${counts["beam"] ?: 0}）"
+            }
+            if ((counts["flag"] ?: 0) != 0) {
+                problems += "成杠和弦与全音符不应有逐音符尾（实际 ${counts["flag"] ?: 0}）"
             }
         }
     }
