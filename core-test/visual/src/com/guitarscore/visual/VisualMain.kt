@@ -210,9 +210,10 @@ private fun highPositionCase(): VisualCase {
 }
 
 /**
- * 3. 全横按：同一品 5 品、六根弦同时按，六列圈号/品位数字挤在同一个 x。
- * 这是纵向避让最极端的输入：弦距 2 space，而文字盒 1.3 space，圈号与上位弦的
- * 品位数字必然抢位置；避让只能改 y，不能改 x（F-04）。
+ * 3. 全横按：同一品 5 品、六根弦同时按，六个品位数字与圈号挤在同一个 x。
+ * L-D8 后左手圈号统一在 ABOVE_TAB（同一指号同列只画一次，所以六个 ① 只剩一个）、
+ * pima 统一在 BELOW_TAB；低音区 + 圈号会自动加高本行 staff↔tab gap。
+ * 避让只能改 y，不能改 x（F-04）。
  */
 private fun fullBarreCase(): VisualCase {
     val events = listOf(
@@ -233,8 +234,8 @@ private fun fullBarreCase(): VisualCase {
 }
 
 /**
- * 4. 部分横按：3 根弦同品 7 品。比全横按少三根弦，但圈号仍在同一列；
- * 同时覆盖「部分横按」这一真实指法形态。
+ * 4. 部分横按：3 根弦同品 7 品。比全横按少三根弦，三个音都写指 1，L-D8 去重后
+ * 只剩一个圈号；同时覆盖「部分横按」这一真实指法形态。
  */
 private fun partialBarreCase(): VisualCase {
     val events = listOf(
@@ -253,7 +254,8 @@ private fun partialBarreCase(): VisualCase {
 
 /**
  * 5. 和弦：四根弦同时发声、品位各不相同（0/1/0/2），低位音需要 1–3 条加线。
- * 纵向避让在「符头 + 加线 + 品位数字 + 圈号 + pima」五类字形同时出现时最容易出错。
+ * 纵向避让在「符头 + 加线 + 品位数字 + 圈号 + pima」五类字形同时出现时最容易出错；
+ * L-D8 后圈号（指 1、2 各一个）在 ABOVE_TAB，pima 只放一行在 BELOW_TAB。
  */
 private fun chordCase(): VisualCase {
     val events = listOf(
