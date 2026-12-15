@@ -201,9 +201,11 @@ iPad Pro 13" 竖屏逻辑分辨率 1032×1376，页边距 6 space = 46.8 px：
   （先五线谱线、再六线谱线、再谱号、再逐列事件与列间小节线、最后收尾小节线），
   所以同输入的 `glyphs` 列表逐字段相等（幂等断言依赖这一点）。
 
-`kind` 当前只会出现：`staff_line`、`string_line`、`ledger_line`、`clef`、`notehead`、`rest`、
-`fret_number`、`left_finger`、`right_finger`、`barline`。契约里其余 kind
-（stem / beam / tie / slur / accidental / other）**尚未产出**。
+`kind` 当前会出现：`staff_line`、`string_line`、`ledger_line`、`clef`、`notehead`、`rest`、
+`fret_number`、`left_finger`、`right_finger`、`barline`、`accidental`、`position`、
+`stem`、`flag`、`beam`、`tie`、`slur`。契约示例里的 `other` 仍**未产出**。
+（`position` 是 L-D9 新增的开放 kind；`tie`/`slur` 的几何编码见
+[`route-arcs.md`](route-arcs.md)。）
 
 `Glyph.kind` 在契约里是**开放字符串**（`contracts/idl/Model.kt` 的 KDoc 与
 `layout-result.schema.json` 都只给了示例列表，没有 enum），所以新增 `ledger_line`

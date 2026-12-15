@@ -20,7 +20,7 @@ Android debug 编译通过。**L-D2 记为已对齐（引擎侧）**。2026-12-1
 记号真实字形与左右不对称包络（见 `route-accidental.md`、ADR-048）；2026-12-16 L-D6b 又补上
 逐音符尾宽度（`width5 += flag_width`、右包络按符干右缘 + flag_width；成杠音符不逐音
 符尾也不预留；见 `route-rhythm.md`、ADR-049）。剩余宽度项（附点、装饰音、斜符杠）
-随后续 L-D6c/契约 PATCH 一起补。
+随后续契约 PATCH 等一起补。
 
 ## 1. 路线规格
 

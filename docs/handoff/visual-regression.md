@@ -4,6 +4,12 @@
 > 落盘：2026-12-14。所有数字为本机实测；「未做」的地方写「未做」。
 > 前置阅读：[`renderer.md`](renderer.md)（渲染层与已知缺口）、
 > [`layout-skeleton.md`](layout-skeleton.md)（Glyph 坐标约定）。
+>
+> 注（2026-12-16）：本文是 T-0306 初版（10 个用例）的记录；用例后来扩到 13 个
+> （11 临时记号、12 节奏、13 跨行连音线），当前口径以
+> [`core-test/visual/README.md`](../../core-test/visual/README.md) 为准。下文「十个」「10/10」
+> 等数字保留当时状态；延音线/连音线弧已由 L-D6c 补上（见
+> [`route-arcs.md`](route-arcs.md)）。
 
 ---
 
@@ -216,7 +222,8 @@ bash _ci/visual-check.sh
 - 不做「墨迹质心/结构相似度」的像素级诊断；当前指标只回答「变了多少、变在哪一块」。
 - 不做多页截图；十个用例都保证固定视口下只有一页。以后用例变长需要扩展为
   `case + page` 命名。
-- 不画 tie/slur 弧、不画横按括号、不改纵向避让——这些是排版/渲染层的活，本卡只钉现状。
+- 当时不画 tie/slur 弧（L-D6c 已补，见 `route-arcs.md`）、不画横按括号、不改纵向避让——
+  这些是排版/渲染层的活，本卡只钉现状。
 - `_ci/` 在 `agents/roster.yaml` 里属于 **A0/A8** 的写权（A0 在列表中更靠前，所以
   `check_boundary.py` 报 A0）；A7 的写权只有 `core-test/`、`docs/handoff/`。本卡按任务书
   新建 `_ci/visual-check.sh` 并在 `_ci/g0.sh` 只加 2c 段。若把 `_ci/` 一起 staged 再以

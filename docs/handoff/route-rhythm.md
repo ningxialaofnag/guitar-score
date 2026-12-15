@@ -5,6 +5,9 @@
 > 前置阅读：[`route-accidental.md`](route-accidental.md)（L-D6a 临时记号）、
 > [`route-min-width.md`](route-min-width.md)（L-D2 宽度模型）、
 > [`route-diff.md`](route-diff.md)（L-D6/L-D10）。
+>
+> 后续（2026-12-16）：本文「未做」中的延音线/连音线弧已由 L-D6c 补上，见
+> [`route-arcs.md`](route-arcs.md)；其余限制仍以本文为准。
 
 ---
 

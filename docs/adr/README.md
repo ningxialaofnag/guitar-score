@@ -2756,6 +2756,74 @@ L-D6a 之后 `GlyphFactory` 仍只发实心符头，没有符干/符尾/符杠�
   `docs/handoff/route-rhythm.md`（新）、`route-min-width.md`、`route-diff.md`、
   `agents/status.yaml` 的 T-0301/T-0306。
 
+### ADR-050：延音线与连音线弧（L-D6c，T-0301）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6c）、T-0306（视觉回归）
+- 证据：`core/layout` 的 `ArcModel.kt`（新）/`LayoutRules.kt`/
+  `ScoreLayoutEngine.kt`，`ui/render` 的 `RenderRules.kt`/`SystemPainter.kt`；
+  `ArcGlyphTest` 10 例、`RendererContractTest` 弧重建 1 例与未知 kind 样例更新；
+  `:core:layout:jvmTest` 142→152、`:ui:jvmTest` 83→84、全仓 `jvmTest` **1326 例**
+  全绿；视觉 13 例、`07`/`08` 回填真实弧与新增 `13-slur-across-systems`、
+  **13/13 0 px**；iOS arm64 与 Android `assembleDebug` 通过；G0 A3 `4175e88`/
+  `6300a02`、A7 `f160715`、A8 `af9f71d` 通过；详见
+  [`docs/handoff/route-arcs.md`](../handoff/route-arcs.md)。
+
+#### 背景
+
+路线 L-D6 还缺延音线/连音线弧。契约已有 `Event.tie`、`Event.slur_ids` 与
+`Score.slurs`，也已有 `tie`/`slur` 的开放 kind 示例，但排版层没有产出；`GlyphFactory`
+只看见单个 system，连音线又允许跨行（F-03），因此不能在单行发射阶段完成。契约
+`Glyph` 没有曲线控制点字段，本批不改契约。
+
+#### 决定
+
+1. **在引擎层全局追加**：逐 system 排版时收集音符锚点与每行左右边界，全部 system 完后
+   由 `ArcModel.appendArcGlyphs` 追加 `tie`/`slur` 字形。既有字形顺序、`glyph_id` 与
+   几何不变；**不选**在 `GlyphFactory` 里看邻列（跨行做不了），也**不选**在渲染层按
+   `event_x` 重算（违反 F-04）。
+2. **延音线**：同一 `tie_group_id` 的印刷顺序成员中，相邻 `a.is_tie_start` 且
+   `b.is_tie_stop` 生成 `a→b`；中间事件同时起止自然成两段；缺端点不猜。延音链的
+   断行禁断保持原样。
+3. **连音线**：按 `Score.slurs` 的 `from_note_id`→`to_note_id`；端点锚点不存在时跳过。
+   `Event.slur_ids` 只是引用，不重复生成；`SlurKind` 暂不改变形状。
+4. **端点与拱向**：起点符头右缘 → 终点符头左缘，端点沿拱向从符头中心偏移
+   0.38 space；拱向取符干反方向（全音符用列默认方向），连音线整条按起点符干。
+   延音线拱高 0.60 space、连音线 0.85 space。
+5. **跨行半弧**：起点行画到谱线右端，中间行画满整行，终点行从谱线左端（谱号之前）
+   画到目标音符；中间行高度按两端谱表相对高度线性过渡。行尾最后列的中心会被两端
+   对齐推到右边界，此时用 `arc_min_span_spaces=1.0` 让起点半弧至少延伸到符头右缘后
+   1 space，避免弧宽为负而消失。
+6. **字形编码**：盒表示弧的包围盒；`text` 为
+   `"u:<左端点千分比>:<右端点千分比>"` 或 `"d:..."`。`u` 控制点在盒顶、`d` 在盒底；
+   渲染层据此重建二次贝塞尔曲线并用 24 段短折线落笔（不需要 Path API）。笔宽放在
+   `RenderRules.arc_stroke_spaces=0.10`。
+7. **规则与缓存键**：`LayoutRules` 新增 `tie_arc_bulge_spaces`、
+   `slur_arc_bulge_spaces`、`arc_endpoint_offset_spaces`、`arc_min_span_spaces`；
+   规则 1.7.0→1.8.0（演奏预设同步）、`ENGINE_VERSION` 0.10.0→0.11.0；
+   `layout_id` 加入四个字段；`RenderRules` 1.0.0→1.1.0。`contracts/` 未改。
+8. **视觉门禁**：`07`、`08` 重出，新增 `13-slur-across-systems`（8 小节/2 行，连音线
+   从 m4e0 跨到 m6e3，上一行画起点半弧、下一行画终点半弧）；其余 10 张逐文件未变，
+   13/13 0 px。
+
+#### 后果
+
+- 正面：延音线和连音线第一次真正画出；跨行连音线不再丢弧或拆行；弧的几何全部来自
+  排版层的字形盒，渲染层没有第二套 x；规则版本、引擎版本与视觉用例同步更新。
+- 代价/已知边界：弧不进纵向避让、不改变分页高度，高音/低音极端位置可能探出留白或
+  压到 TAB 标记带；不做多弧错层；连音线不按端点或种类换向；跨行中间行只是线性过渡；
+  行尾最后列起弧会略微越过谱线右端（`arc_min_span` 的兜底）；`tie`/`slur` 仍只是
+  `Score.slurs` 的可见化，不改变乐理校验。
+- 未做（留 L-D6d 及以后）：附点（需契约 PATCH）、休止符时值字形、装饰音符干、
+  斜符杠/缺口、系统上留白重算、力度、调号/拍号；L-D10 的整页场景仍未补。
+- 影响：`core/layout`（`ArcModel` 新文件、`LayoutRules`/`ScoreLayoutEngine` 及测试）、
+  `ui/render`（`RenderRules`/`SystemPainter` 及测试）、`core-test/visual`
+  （VisualMain/README/baseline/manifest）、`_ci/visual-check.sh`、
+  `docs/handoff/route-arcs.md`（新）、`route-diff.md`、`route-min-width.md`、
+  `route-rhythm.md`、`layout-skeleton.md`、`renderer.md`、`visual-regression.md`、
+  `agents/status.yaml` 的 T-0301/T-0306。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
