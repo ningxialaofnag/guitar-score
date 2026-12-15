@@ -1750,6 +1750,9 @@ unknown、`melody` 项恒为 0；`FingeringDiagnostics` 的「声部重建」只
   （G0 默认只编 `core:model`，未覆盖 `core:fingering` 的 iOS 目标）。
 - 限制：路线表的跨度值是初始工程值、未用演奏者样本标定；舒适跨度只记录未进硬约束；
   路线 §6.4「旋律长音不得空弦」等仍是未接入的硬规则；标注仍 `pending_expert_review`。
+- F-09 的空弦条款不在本批范围：空弦软代价沿用既有实现，既没有按乐句重加权，
+  也没有实现所有场景的正负号；所以 **F-09 整体仍记「部分对齐」，只有其中的硬伸展
+  与 H-11 已对齐**，不能对外称 F-09 全部完成。
 - 影响：`core/fingering`（PositionSpanBand 新文件、HandShapeEnumerator 与其测试）、
   `docs/handoff/route-stretch.md`（新）、route-diff F-09/H-11、route-metrics §7.9。
 
