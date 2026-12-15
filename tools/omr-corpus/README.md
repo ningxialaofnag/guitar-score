@@ -138,6 +138,7 @@ CHROME_EXECUTABLE=... PLAYWRIGHT_CORE=... OSMD_BUNDLE=... \
 | `gaps_real.py` | GAPS 真实吉他 MusicXML 20 页：下载/校验 → 规范化（去 TAB、transpose→8vb、前 20 小节）→ OSMD 渲染 → truth → homr-kotlin → compare |
 | `merge_clear30.py` | 把 OSMD 清晰 10 页与 GAPS 20 页合并成 30 页清晰集报告（只合并、不重识别） |
 | `gaps_fingering.py` | GAPS 20 页的印刷左手指法（未圈 0–4）通道评估：truth 带指法列 → homr-kotlin --dump-fingerings → OMR MusicXML 再解析出 note_id→(小节,音高) → 与真值对齐后统计候选/挂接/挂对/误挂；第 32 批起还解析真值 XML 的原始 0 空弦判对错并计入附加精度；第 33 批起加右手 p/i/m/a 通道评估（GAPS 可见的 `<words>` 单字母按 direction 拍位归属最高音，`<pluck>` 页面不渲染不计；L/S 在本语料无真值）（第 31 批建，见 `docs/handoff/omr-fingering.md` §6.14–6.16） |
+| `fingering_survey.py` | 真实出版谱指法四通道候选抽样（第 41 批）：逐页跑 `fingering/pima/digits` 并汇总 `all_*.tsv` + `summary.json/md`（候选数、有候选页、取值分布、检测耗时；`--skip-run` 复用、`--workers` 并发）；无真值只出候选计数，页面/TSV 不入仓库（见 `docs/handoff/omr-fingering.md` §6.22） |
 | `real_sweep.py` | 真实曲谱 PDF 全量扫描：按 SHA-256 去重 → 逐页渲染（pypdfium2）→ homr 目录模式（批次共用 ONNX 会话）→ 逐页 XML/JSON/teaser + 汇总 `summary.md/json`；模板见文末「真实曲谱全量扫描」 |
 
 OSMD 语料一键步骤（Node 依赖 `opensheetmusicdisplay@3.0.0` + `playwright-core` 不进仓库）：
