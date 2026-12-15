@@ -325,7 +325,7 @@ private fun ReadyPanel(
             Spacer(Modifier.height(4.dp))
             val candidates = model.proof.fingeringMatches.size
             BasicText(
-                text = "手写指法候选 $candidates 个（仅候选，不写入自动结果） · 未映射符号 " +
+                text = "圈号候选 $candidates 个（可能是弦号或指法，仅候选，不写入自动结果） · 未映射符号 " +
                     "${model.proof.page.unparsed_symbols.size} 个",
                 style = TextStyle(fontSize = 11.sp, color = MUTED),
             )

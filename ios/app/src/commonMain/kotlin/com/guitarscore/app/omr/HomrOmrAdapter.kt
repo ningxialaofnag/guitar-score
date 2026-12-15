@@ -108,7 +108,7 @@ class HomrOmrAdapter {
             )
         }
         if (result.fingerings.isNotEmpty()) {
-            warnings += "检测到手写指法候选 ${result.fingerings.size} 个：仅作为候选，未写入自动识别结果"
+            warnings += "检测到圈号候选 ${result.fingerings.size} 个（出版谱里可能是弦号，项目排版约定为指法）：仅作为候选，未写入自动识别结果"
         }
         val quality = if (warnings.isEmpty()) PageQuality(1.0, emptyList()) else PageQuality(1.0, warnings)
         return OmrPageResult(

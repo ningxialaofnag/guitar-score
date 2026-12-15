@@ -79,7 +79,7 @@ class HomrOmrAdapterTest {
         val events = omr.score.measures.flatMap { it.voices }.flatMap { it.events }
         assertTrue(events.all { it.string_id == null && it.fret == null && it.left_finger == null && it.right_finger == null })
         assertEquals(1, proof.fingeringMatches.size)
-        assertTrue(omr.warnings.any { it.contains("手写指法候选") })
+        assertTrue(omr.warnings.any { it.contains("圈号候选") })
         // 8vb: written C5/E5/G5/C5 sound an octave lower (60, 64, 67, 60).
         val midis = events.filter { !it.is_rest }.sortedBy { it.onset_tick + it.measure_index * 1000 }.map { it.pitch_midi }
         assertTrue(midis.containsAll(listOf(60, 64, 67)))
