@@ -23,6 +23,8 @@ import platform.AVFAudio.setPreferredSampleRate
 import platform.Foundation.NSLog
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import platform.posix.CLOCK_UPTIME_RAW
+import platform.posix.clock_gettime_nsec_np
 import platform.posix.getenv
 import kotlin.concurrent.Volatile
 
@@ -59,6 +61,13 @@ private class IosAudioCapture : PlatformAudioCapture {
     private var latencyMillis: Double? = null
 
     override val estimatedLatencyMillis: Double? get() = latencyMillis
+
+    // T-0007：每次输入回调按 AVFAudio 的 hostTime 实时计算「块首样本时刻 → 回调执行」。
+    // 只在回调线程更新，界面读引用；数值是观测值，不是结构估计。
+    @Volatile
+    private var measured: MeasuredCaptureLatency? = null
+
+    override val measuredCaptureLatency: MeasuredCaptureLatency? get() = measured
 
     override fun start(
         config: AudioCaptureConfig,
@@ -106,6 +115,7 @@ private class IosAudioCapture : PlatformAudioCapture {
         } catch (_: Throwable) {
         }
         latencyMillis = null
+        measured = null
     }
 
     private fun startEngine(
@@ -170,7 +180,8 @@ private class IosAudioCapture : PlatformAudioCapture {
                 bus = 0u,
                 bufferSize = config.frameSizeSamples.toUInt(),
                 format = format,
-            ) { buffer: AVAudioPCMBuffer?, _: AVAudioTime? ->
+            ) { buffer: AVAudioPCMBuffer?, whenTime: AVAudioTime? ->
+                recordCallbackLatency(whenTime)
                 val pcm = buffer ?: return@installTapOnBus
                 val frames = pcm.frameLength.toInt()
                 if (frames <= 0) return@installTapOnBus
@@ -202,6 +213,7 @@ private class IosAudioCapture : PlatformAudioCapture {
                 return
             }
             deliveredSamples = 0
+            measured = null
             latencyMillis =
                 (session.IOBufferDuration * 1000.0) +
                     (input.presentationLatency * 1000.0) +
@@ -210,5 +222,30 @@ private class IosAudioCapture : PlatformAudioCapture {
         } catch (t: Throwable) {
             onError("iOS 采集启动失败：${t.message ?: t::class.simpleName ?: "未知错误"}")
         }
+    }
+
+    /**
+     * T-0007：输入 tap 的 when.hostTime 是这块首样本进入系统的时刻；回调里的
+     * CLOCK_UPTIME_RAW（mach_absolute_time 同一时基，纳秒）是它交给我们的时刻。
+     * 差值就是「采集 → 回调」实测延迟。
+     * 首块或时钟异常（差值 < 0）不计入，避免把系统时钟抖动写成负延迟。
+     */
+    private fun recordCallbackLatency(whenTime: AVAudioTime?) {
+        if (whenTime == null || !whenTime.hostTimeValid) return
+        val startedAt = whenTime.hostTime
+        val nowNanos = clock_gettime_nsec_np(CLOCK_UPTIME_RAW.toUInt())
+        val nowMillis = nowNanos.toDouble() / 1_000_000.0
+        val millis = nowMillis - AVAudioTime.secondsForHostTime(startedAt) * 1000.0
+        if (millis.isNaN() || millis < 0.0 || millis > 5_000.0) return
+        val previous = measured
+        val count = (previous?.samples ?: 0L) + 1
+        val total = (previous?.avgMillis ?: 0.0) * (count - 1) + millis
+        measured = MeasuredCaptureLatency(
+            lastMillis = millis,
+            avgMillis = total / count,
+            minMillis = minOf(previous?.minMillis ?: millis, millis),
+            maxMillis = maxOf(previous?.maxMillis ?: millis, millis),
+            samples = count,
+        )
     }
 }

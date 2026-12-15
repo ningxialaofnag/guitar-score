@@ -35,6 +35,24 @@ class AudioCaptureSessionTest {
     }
 
     @Test
+    fun `measured capture latency is copied into the snapshot`() {
+        val platform = FakePlatform()
+        val latency = MeasuredCaptureLatency(
+            lastMillis = 12.5,
+            avgMillis = 11.0,
+            minMillis = 9.0,
+            maxMillis = 13.0,
+            samples = 8,
+        )
+        platform.measured = latency
+        val session = AudioCaptureSession(platform)
+        session.start()
+        platform.emit(FloatArray(512) { 0.1f })
+
+        assertEquals(latency, session.snapshot().measuredLatency)
+    }
+
+    @Test
     fun `stereo block counts frames not floats and emits a mono chunk`() {
         val platform = FakePlatform()
         val session = AudioCaptureSession(platform, AudioCaptureConfig(noiseSuppression = false))
@@ -179,6 +197,8 @@ class AudioCaptureSessionTest {
     ) : PlatformAudioCapture {
         override val platformName: String = "fake"
         override val estimatedLatencyMillis: Double? = 12.0
+        var measured: MeasuredCaptureLatency? = null
+        override val measuredCaptureLatency: MeasuredCaptureLatency? get() = measured
         var started = false
         var stopped = false
         private var onBlock: ((CapturedPcmBlock) -> Unit)? = null
