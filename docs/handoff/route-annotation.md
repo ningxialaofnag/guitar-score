@@ -38,8 +38,8 @@
   `staff_height_spaces × space_px`；其他层级小节线不变。
 - **把位号（L-D9）未实现**：`GlyphFactory` 还不发 `position` 字形，所以 `MINIMAL` 现在
   等于「弦线 + 五线谱骨架」；表里的「换把处标」留待 L-D9。
-- `NONE` 仍保留同一套 system 高度/分页（TAB 区变成空白），不改断行与页数；这是本批
-  的有意限制，等 L-D8 纵向分区或「纯五线谱重排」另开批次。
+- `NONE` 当时仍保留同一套 system 高度/分页（TAB 区变成空白），不改断行与页数；这条
+  有意限制已由 2026-12-16 的 L-D4 纯五线谱重排关闭（`route-pure-staff.md`、ADR-066）。
 
 ### 2.2 `needsFretLabel` 推导（路线 §6.4 / F-D3）
 
@@ -92,7 +92,8 @@
   `MINIMAL` 的「只留把位」要等它。
 - **pima/圈号纵向分区（L-D8）未做**：当前仍是按弦就近标注 + 逐列避让；`ABOVE_TAB` /
   `BELOW_TAB` 固定分区另开批次。
-- `NONE` 不重算页面（TAB 区留白）；纯五线谱重排/字号缩小/横向滚动（L-D4）未做。
+- `NONE` 已由 L-D4 纯五线谱重排（不占 TAB 竖向空间、按纯谱分页，见 `route-pure-staff.md`）；
+  弹性空隙显式压缩/字号缩小/横向滚动（L-D4 其余步骤）未做。
 - 标注四档的**视觉基线**：当前 10 个视觉用例都是默认 `FULL`；`PERFORMANCE` /
   `MINIMAL` / `NONE` 的视觉效果需在 App 接入后补截图或渲染用例。
 - `needsFretLabel` 是排版层推导，未写回 `FingeringResult`/`FingeringAssignment`，

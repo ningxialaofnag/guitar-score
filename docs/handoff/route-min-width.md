@@ -184,8 +184,8 @@ pima 宽度从写死的 `textHeight * 0.8` 改为 `textHeight * rules.pima_width
 4. **真实乐谱复核**：L-D2 时五首黄金集没有 `accidental_display` 字形（无 `<accidental>`
    且补记规则未触发相邻记号）；L-D6a 已加第 11 个构造谱视觉用例，真实导入谱的临时
    记号逐页复核仍未做。
-5. `NONE` 的纯五线谱重排（L-D4）与字号缩小/横向滚动仍未做；`NONE` 仍占 TAB 竖向空间。
-   L-D4 属于溢出处理，与本批的「最小宽度 / 间距下限」是两件事。
+5. `NONE` 的纯五线谱重排（L-D4）已由 `route-pure-staff.md` 落地（不占 TAB 竖向空间）；
+   弹性空隙显式压缩/字号缩小/横向滚动仍未做。
 
 ## 6. 文件清单
 

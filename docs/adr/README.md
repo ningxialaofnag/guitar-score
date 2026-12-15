@@ -3730,6 +3730,70 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `_ci/visual-check.sh`、`docs/handoff/route-short-rests.md`（新）、
   `docs/handoff/route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-066：NONE 纯五线谱按五线谱高重排，不再保留六线谱竖向空白（L-D4，T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D4 的纯五线谱重排）、T-0304/T-0305（App 层级切换）、
+  T-0306（视觉回归）
+- 证据：`core/layout/.../LayoutRules.kt` 的 `contentHeightSpaces(annotation)` /
+  `contentHeightPx(annotation)`；`ScoreLayoutEngine.kt` 的 `pureStaff`/`measureAnnotation`
+  与 3a/3b 分页；`SystemVerticalExtents.measure` 的 `contentHeightPx` 参数；
+  `GlyphFactory.kt` 的纯谱力度锚点；`PureStaffReflowTest` 4 例；`:core:layout:jvmTest`
+  257→261、`:ios:app:jvmTest` 保持 179、全仓 `jvmTest` 1458→1462 全绿；新增视觉
+  `28-pure-staff`（7 行、544 字形、NONE），旧 27 张逐文件未变、28/28 0 px，基线
+  27→28 张、526→614 KB；iOS arm64、ui arm64、ios:app 与 Android assembleDebug 通过；
+  详见 [`docs/handoff/route-pure-staff.md`](../handoff/route-pure-staff.md)。
+
+#### 背景
+
+- L-D5 为保证四档切换不改变分页，测量固定用 FULL 字形；NONE 虽隐藏六线谱字形，
+  仍按完整双谱表内容高（4 + 4 + 10 = 18 space，加留白 23 space）分页，一页只放
+  约 7 行，纯谱留下大块空白；各交接单把「纯五线谱重排（L-D4）」记为未做。
+- NONE 下力度仍锚在六线谱下方（`tab_bottom` 下的一行 pima 位置），纯谱中悬空一大截。
+- L-D8 的 `VerticalSpacing` 用完整指法数据算 staff↔tab gap；对纯谱没有六线谱标记
+  的输入仍会按低音+圈号把 gap 撑大（虽然不画六线谱）。
+
+#### 决定
+
+1. **按标注层级取内容高**：`LayoutRules.contentHeightSpaces(annotation)` 在
+   `annotation.showsTab` 为真时取 `content_height_spaces`，NONE 取
+   `staff_height_spaces`（4 space）。不新增规则字段、不升规则版本；引擎版本
+   `0.26.0→0.27.0`，`layout_id` 已含 `annotation.wire` 与 `system.y_top/y_bottom`。
+2. **NONE 走纯谱测量与分页，其余三档保持逐位不变**：3a 测量用 `measureAnnotation`
+   （NONE→NONE、其余→FULL）；`SystemVerticalExtents.measure` 增 `contentHeightPx`
+   参数（默认旧值，现有调用不变），NONE 传五线谱高，使「下越界」按五线谱末线量，
+   下符干/加线/力度按实测撑高下留白；NONE 跳过 L-D8 的 tab gap 自适应。
+3. **横向不动**：`breakSystems` 与 `positionColumns` 不变，因此 system 数、
+   `measure_span`、`event_x` 四档一致；NONE 只改 `page_index`、`y_top/y_bottom` 与
+   页数（通常更少），这是对 L-D5「分页稳定」的有意例外，只针对 NONE。
+4. **纯谱力度锚点**：NONE 下力度顶边从 `staff_bottom + dynamic_gap` 起算，并与本行
+   最低五线谱侧字形（下符干/加线/谱线等）底边取较大者；仍不进纵向避让、不改
+   `event_x`。FULL/PERFORMANCE/MINIMAL 的力度位置逐位不变。
+5. **不改契约/schema/MusicXML/RenderRules**：NONE 仍是 `AnnotationLevel` 枚举值，
+   `Glyph.kind` 仍开放；App 通过既有 `ScoreEditHost.setAnnotationLevel` 重排。
+6. **视觉**：新增 `28-pure-staff`（20 小节 × 8 个八分音符、NONE、7 行、544 字形），
+   旧 27 张逐文件未变。
+
+#### 后果
+
+- 正面：NONE 真正成为「只留五线谱」的版式，页数更少；横向位置与双谱表完全同源；
+  力度不再悬在六线谱占位的空白里；FULL/PERFORMANCE/MINIMAL 与旧视觉基线零变化；
+  无契约/RFC 成本。
+- 代价/已知边界：NONE 与其他三档的页码/ `y_top` 不再逐位相同，切回双谱表时页码按
+  新分页重算（阅读进度应按 system/事件而非旧页码定位）；NONE 隐藏把位号与全部指法
+  提示；纯谱上/下留白仍以 3/2 space 为下限。
+- 未做：路线 §4.4 的其余溢出步骤（弹性空隙显式压缩、字号下限缩小、仅编辑态横向
+  滚动）与弧参与纵向测量；真实出版谱纯谱分页与可读性未逐页抽查。
+- 影响：`core/layout`（`LayoutRules.kt`、`ScoreLayoutEngine.kt`、
+  `SystemVerticalExtents.kt`、`GlyphFactory.kt`、`PureStaffReflowTest.kt`（新）、
+  `AnnotationLevelTest.kt`、`VerticalExtentsTest.kt`、`PositionLabelTest.kt`、
+  `LayoutContractEdgeTest.kt`）、`ios/app`（`ScoreAnnotationPreferenceTest.kt`）、
+  `core-test/visual`（`VisualMain.kt`、`README.md`、`visual.init.gradle`、
+  `baseline/manifest.txt`、`baseline/28-pure-staff.png`）、`_ci/visual-check.sh`、
+  `docs/handoff/route-pure-staff.md`（新）、`docs/handoff/route-diff.md`、
+  `agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
