@@ -25,11 +25,14 @@ import com.guitarscore.contract.UnparsedSymbol
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.omr.homr.HomrFingeringMatch
 import com.guitarscore.core.omr.homr.HomrRecognitionResult
+import com.guitarscore.core.omr.homr.HomrRightHandFingeringMatch
 
 /** The proofreading page: contract OMR result plus unapplied handwritten fingering candidates. */
 data class HomrProofreadingPage(
     val page: OmrPageResult,
     val fingeringMatches: List<HomrFingeringMatch>,
+    /** 右手 p/i/m/a 字母候选（未圈，按音符挂接）；仅候选，不写入事件。 */
+    val rightHandMatches: List<HomrRightHandFingeringMatch> = emptyList(),
 )
 
 class HomrOmrAdapter {
@@ -110,6 +113,9 @@ class HomrOmrAdapter {
         if (result.fingerings.isNotEmpty()) {
             warnings += "检测到圈号候选 ${result.fingerings.size} 个（出版谱里可能是弦号，项目排版约定为指法）：仅作为候选，未写入自动识别结果"
         }
+        if (result.rightHandFingerings.isNotEmpty()) {
+            warnings += "检测到右手字母候选 ${result.rightHandFingerings.size} 个（p/i/m/a，仅作为候选，未写入自动识别结果；力度记号 p/mf 等也可能被识别，请校对确认）"
+        }
         val quality = if (warnings.isEmpty()) PageQuality(1.0, emptyList()) else PageQuality(1.0, warnings)
         return OmrPageResult(
             version = CONTRACT_VERSION,
@@ -134,6 +140,7 @@ class HomrOmrAdapter {
     ): HomrProofreadingPage = HomrProofreadingPage(
         page = toOmrPageResult(result, page, pageIndex, elapsedMs, rawAssetSha256, pageWarnings),
         fingeringMatches = result.fingeringMatches,
+        rightHandMatches = result.rightHandFingeringMatches,
     )
 
     private fun normalize(left: Double, top: Double, w: Double, h: Double, pageW: Double, pageH: Double): BoundingBox {

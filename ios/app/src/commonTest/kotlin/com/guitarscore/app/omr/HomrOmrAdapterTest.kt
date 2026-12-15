@@ -5,11 +5,13 @@ import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.NoteProvenance
 import com.guitarscore.contract.RasterPage
 import com.guitarscore.core.omr.OmrFingering
+import com.guitarscore.core.omr.OmrRightHandFingering
 import com.guitarscore.core.omr.PixelRect
 import com.guitarscore.core.omr.homr.HomrEncodedSymbol
 import com.guitarscore.core.omr.homr.HomrFingeringMatch
 import com.guitarscore.core.omr.homr.HomrImageBox
 import com.guitarscore.core.omr.homr.HomrRecognitionResult
+import com.guitarscore.core.omr.homr.HomrRightHandFingeringMatch
 import com.guitarscore.core.omr.homr.HomrXmlGeneratorArguments
 import com.guitarscore.core.omr.homr.generateHomrMusicXmlDocument
 import com.guitarscore.core.musicxml.MusicXmlWriter
@@ -49,6 +51,10 @@ class HomrOmrAdapterTest {
             finger = 1, centerX = 310.0, centerY = 290.0, radius = 8.0, confidence = 0.9,
             bbox = PixelRect(302, 282, 318, 298),
         )
+        val rightHand = OmrRightHandFingering(
+            letter = "m", centerX = 405.0, centerY = 280.0, confidence = 0.8,
+            bbox = PixelRect(396, 266, 414, 294),
+        )
         return HomrRecognitionResult(
             musicXml = doc.xml,
             voices = listOf(tokens),
@@ -58,6 +64,8 @@ class HomrOmrAdapterTest {
             height = 1000,
             fingerings = listOf(fingering),
             fingeringMatches = listOf(HomrFingeringMatch(0, 3, 1, 0.9, 310.0, 290.0, 8.0)),
+            rightHandFingerings = listOf(rightHand),
+            rightHandFingeringMatches = listOf(HomrRightHandFingeringMatch(0, 4, "m", 0.8, 405.0, 280.0)),
             generatedNotes = doc.notes,
         )
     }
@@ -79,7 +87,10 @@ class HomrOmrAdapterTest {
         val events = omr.score.measures.flatMap { it.voices }.flatMap { it.events }
         assertTrue(events.all { it.string_id == null && it.fret == null && it.left_finger == null && it.right_finger == null })
         assertEquals(1, proof.fingeringMatches.size)
+        assertEquals(1, proof.rightHandMatches.size)
+        assertEquals("m", proof.rightHandMatches.single().letter)
         assertTrue(omr.warnings.any { it.contains("圈号候选") })
+        assertTrue(omr.warnings.any { it.contains("右手字母候选") }, "pima 候选要提示可能包含力度记号：${omr.warnings}")
         // 8vb: written C5/E5/G5/C5 sound an octave lower (60, 64, 67, 60).
         val midis = events.filter { !it.is_rest }.sortedBy { it.onset_tick + it.measure_index * 1000 }.map { it.pitch_midi }
         assertTrue(midis.containsAll(listOf(60, 64, 67)))
