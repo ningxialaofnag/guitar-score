@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T-0306 视觉回归：渲染十个关键用例 → 与 core-test/visual/baseline 逐像素比 → 超阈值非零退出。
+# T-0306 视觉回归：渲染十一个关键用例 → 与 core-test/visual/baseline 逐像素比 → 超阈值非零退出。
 #
 #   bash _ci/visual-check.sh                 正常检查（G0 默认调用）
 #   VISUAL_SKIP=1 bash _ci/visual-check.sh   跳过（渲染没改时用；G0 会显示「已跳过」）
@@ -25,12 +25,14 @@ export JAVA_HOME="$JDK"
 BASELINE=core-test/visual/baseline
 shopt -s nullglob
 files=("$BASELINE"/*.png)
-if [ ${#files[@]} -ne 10 ]; then
-  echo "视觉回归：基线应有 10 张，实际 ${#files[@]} 张（$BASELINE）"
+# 不再在这里硬编码基线条数：用例与基线逐个对应由 VisualMain 检查（缺哪个用例的基线
+# 就会失败，多出的旧基线不影响本次判定）。这里只保证目录非空与体积预算。
+if [ ${#files[@]} -eq 0 ]; then
+  echo "视觉回归：基线目录为空（$BASELINE）"
   exit 1
 fi
 
-# 基线预算是仓库体积的一部分：单张 ≤200 KB，十张合计 ≤1.5 MB。
+# 基线预算是仓库体积的一部分：单张 ≤200 KB，十一张合计 ≤1.5 MB。
 total=0
 for f in "${files[@]}"; do
   size=$(wc -c < "$f" | tr -d ' ')
