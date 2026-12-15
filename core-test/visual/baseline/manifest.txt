@@ -22,3 +22,4 @@
 20-second-clusters	800x1000	systems=1	timeline=20	glyphs=98	accidental=2,barline=4,clef=1,dot=3,fret_number=20,ledger_line=6,left_finger=10,notehead=20,right_finger=10,staff_line=5,stem=10,string_line=6,tie=1	二度符头错位：两/三/四音连续二度、附点、加线与延音线
 21-three-voice-offset	800x1000	systems=1	timeline=6	glyphs=43	barline=1,clef=1,fret_number=6,ledger_line=4,left_finger=6,notehead=6,right_finger=2,staff_line=5,stem=6,string_line=6	同 onset 三声部：同向声部按线位右移一个符头宽
 22-grace-beamed-chords	800x1000	systems=1	timeline=13	glyphs=77	barline=2,beam=1,clef=1,fret_number=12,grace_slash=2,ledger_line=13,left_finger=10,notehead=12,rest=1,right_finger=6,staff_line=5,stem=6,string_line=6	装饰音多声部符干 + 带符杠和弦全组方向
+23-dynamics	800x1000	systems=1	timeline=9	glyphs=57	barline=2,clef=1,dynamic=4,fret_number=8,ledger_line=3,left_finger=4,notehead=8,rest=1,right_finger=8,staff_line=5,stem=7,string_line=6	力度记号：六线谱下方、整行 pima 之下

@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十二个用例 ────────────────────────────────────────────────────────
+// ── 二十三个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -184,6 +184,7 @@ private fun cases(): List<VisualCase> = listOf(
     secondClustersCase(),
     threeVoiceOffsetCase(),
     graceAndBeamedChordCase(),
+    dynamicsCase(),
 )
 
 /**
@@ -944,6 +945,47 @@ private fun graceAndBeamedChordCase(): VisualCase {
     )
 }
 
+/**
+ * 23. 力度记号（L-D6i）。
+ *
+ * m0：p / mf 在四分音符列上；m1：f 在首拍，双音和弦两音都写 mp（同列同值只画一次），
+ * 末拍休止。m1 的和弦同列有两枚不同 pima（i/m），会把 pima 行叠成两行；力度必须落在
+ * 整行 pima 的最下方，不能压住第二个 pima。最怕画错成：力度压到 pima/弦线；同列同值
+ * 重复画两次；力度越出本行下留白撞到下一行。
+ */
+private fun dynamicsCase(): VisualCase {
+    val m0 = measure(
+        0,
+        listOf(
+            note("m0e0", 0, 0, 64, 2, 0, null, "p").copy(dynamics = "p"),
+            note("m0e1", 0, 480, 67, 2, 3, 2, "i"),
+            note("m0e2", 0, 960, 64, 2, 0, null, "p").copy(dynamics = "mf"),
+            note("m0e3", 0, 1440, 60, 2, 1, 1, "m"),
+        ),
+    )
+    val chordLow = note("m1e1l", 1, 480, 55, 4, 5, 2, "m", chord = "m1-chord")
+        .copy(dynamics = "mp")
+    val chordHigh = note("m1e1h", 1, 480, 64, 1, 0, null, "i", chord = "m1-chord")
+        .copy(dynamics = "mp")
+    val m1 = measure(
+        1,
+        listOf(
+            note("m1e0", 1, 0, 64, 2, 0, null, "p").copy(dynamics = "f"),
+            chordHigh,
+            chordLow,
+            note("m1e2", 1, 960, 67, 2, 3, 2, "i"),
+            restEvent("m1r", 1, 1440, QUARTER),
+        ),
+    )
+    return VisualCase(
+        id = "23-dynamics",
+        title = "力度记号：六线谱下方、整行 pima 之下",
+        why = "同列同值只画一次；力度排在 pima 行之下、不压指法、不越出本行下留白",
+        score = scoreOf("23-dynamics", listOf(m0, m1)),
+        expectedPrintedEvents = 9,
+    )
+}
+
 // ── Score 构造 ──────────────────────────────────────────────────────────
 
 private fun note(
@@ -1449,6 +1491,37 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
             }
             if ((counts["flag"] ?: 0) != 0) {
                 problems += "成杠和弦与全音符不应有逐音符尾（实际 ${counts["flag"] ?: 0}）"
+            }
+        }
+        "23-dynamics" -> {
+            val dynamics = rendered.glyphs.filter { it.kind == "dynamic" }
+            if (dynamics.size != 4) {
+                problems += "应有 4 个力度字形（p/mf/f/mp，和弦同列同值去重；实际 ${dynamics.size}）"
+            }
+            if (dynamics.map { it.text }.toSet() != setOf("p", "mf", "f", "mp")) {
+                problems += "力度文本不符（实际 ${dynamics.map { it.text }}）"
+            }
+            for (page in rendered.layout.pages) {
+                for (system in page.systems) {
+                    val pimaBottom = system.glyphs
+                        .filter { it.kind == "right_finger" }
+                        .maxOfOrNull { it.y + it.height }
+                    val dynamicTop = system.glyphs
+                        .filter { it.kind == "dynamic" }
+                        .minOfOrNull { it.y }
+                    if (pimaBottom != null && dynamicTop != null && dynamicTop < pimaBottom) {
+                        problems += "system ${system.system_index} 的力度压到了 pima 行" +
+                            "（力度顶 $dynamicTop < pima 底 $pimaBottom）"
+                    }
+                    // 力度在本行内容区（六线谱底 y_bottom）之下，由实测撑高的下留白承载。
+                    val dynamicBottom = system.glyphs
+                        .filter { it.kind == "dynamic" }
+                        .maxOfOrNull { it.y + it.height }
+                    if (dynamicBottom != null && dynamicBottom <= system.y_bottom) {
+                        problems += "system ${system.system_index} 的力度底 $dynamicBottom " +
+                            "应落在内容区 y_bottom ${system.y_bottom} 之下"
+                    }
+                }
             }
         }
     }
