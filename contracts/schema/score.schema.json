@@ -3,7 +3,7 @@
   "$id": "https://guitar-score.local/contracts/schema/score.schema.json",
   "title": "Score",
   "description": "统一乐谱数据模型（方案 5.1–5.8）。字段集由冻结项 F-01 固定；每个根对象带 version。乐谱作者写下的反复/跳转结构在 playback_map，展开后的 PlaybackMapEntry[] 在 LinearTimeline（不是本对象）。",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "object",
   "additionalProperties": false,
   "required": [

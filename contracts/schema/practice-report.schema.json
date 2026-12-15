@@ -3,7 +3,7 @@
   "$id": "https://guitar-score.local/contracts/schema/practice-report.schema.json",
   "title": "PracticeReport",
   "description": "一次练习/校准的逐音报告（方案 11.6 / 11.8）：逐音对错、置信度、三档分级、错误类型、正确率口径。置信度 <0.6 判为无法判定，不计入正确率（F-10）。",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -35,7 +35,7 @@ typealias LinearIndex = Int
 typealias MidiPitch = Int
 
 /** 契约文档版本（非单份乐谱的数据版本）。 */
-const val CONTRACT_VERSION: String = "1.0.0"
+const val CONTRACT_VERSION: String = "1.1.0"
 
 /** 数据模型版本。每个根对象都带 `version`，用于兼容判断。 */
 const val MODEL_VERSION: String = CONTRACT_VERSION
@@ -360,6 +360,18 @@ data class Event(
     val fingering_confidence: Double?,
     val fingering_source: FingeringSource?,
     val review_status: ReviewStatus?,
+    /**
+     * 谱面附点个数（MusicXML `<dot>` 的个数，L-D6d 新增；MINOR 可选字段）。
+     *
+     * - `null`：未携带（旧数据、手工构造或来源无法判定）；排版层可按时值保守推断。
+     * - `0`：明确无附点。
+     * - `1..N`：印刷的附点个数（不设上限；一个/两个更常见）。
+     *
+     * 为什么不能用 `duration_tick` 代替：附点时值可以推回基本时值，但带连音记号的
+     * 附点（如三连音里的附点八分）时值会落到无附点的基本值上，必须保留印刷的附点；
+     * 旧数据没有此字段时以 `null` 保持兼容。契约 1.0.0 → 1.1.0（MINOR）。
+     */
+    val dots: Int? = null,
 )
 
 /** 方案 5.3 的延音状态。只能挂在一个事件上，不建全曲对象。 */

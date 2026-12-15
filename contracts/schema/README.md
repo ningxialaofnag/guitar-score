@@ -1,6 +1,6 @@
 # 数据 Schema 索引（JSON Schema draft 2020-12）
 
-> 契约版本 `1.0.0`。每个文件都是合法 JSON Schema；每个文件顶层带 `version`（契约文档版本），根数据对象另带实例级 `version`（数据模型版本）。
+> 契约版本 `1.1.0`。每个文件都是合法 JSON Schema；每个文件顶层带 `version`（契约文档版本），根数据对象另带实例级 `version`（数据模型版本）。`event.schema.json` 的 `dots` 为 1.1.0 新增可选字段（附点个数）。
 
 ## 五个 schema
 
