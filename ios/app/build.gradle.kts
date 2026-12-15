@@ -96,6 +96,8 @@ kotlin {
         // T-0507：Android 侧 ONNX Runtime 的 Java 绑定（与 JVM 验证工具同一套 Java API）。
         androidMain.dependencies {
             implementation(libs.onnxruntime.android)
+            // T-0303：系统返回键（BackHandler）只在 Android 实现。
+            implementation(libs.androidx.activity.compose)
         }
     }
 }

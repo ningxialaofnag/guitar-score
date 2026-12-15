@@ -252,6 +252,22 @@ fun GuitarScoreApp(
     // T-0602：可关闭的匿名统计开关（默认开，界面底部可一键关闭并清除本地队列）。
     var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
 
+    // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
+    // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
+    PlatformBackHandler(
+        enabled = audioCheck || showAbout || omrState != null || selectedId != null,
+    ) {
+        when {
+            audioCheck -> audioCheck = false
+            showAbout -> showAbout = false
+            omrState != null -> {
+                omrJob?.cancel()
+                omrState = null
+            }
+            selectedId != null -> selectedId = null
+        }
+    }
+
     fun startRecognition(file: PickedRecognitionFile, pageIndex: Int) {
         omrJob?.cancel()
         val pageCount = runCatching { recognitionPageCount(file.bytes, file.name) }.getOrDefault(1).coerceAtLeast(1)
