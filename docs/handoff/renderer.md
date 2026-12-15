@@ -147,7 +147,7 @@ ui/preview/                           ← :ui:preview，开发用可执行程序
 | `barline` | `glyph.x`，宽 = `width` | `glyph.y`，高 = `height` | 填充矩形 |
 | `clef` | 墨迹左缘对齐 `glyph.x` | 基线 = 从下往上第 2 条谱线 | SMuFL G 谱号，em = 4 space |
 | `notehead` | **墨迹中心 = 字形盒中心** | 同上 | SMuFL `U+E0A4`，em = 4 space |
-| `rest` | 墨迹中心 = 盒中心 | 同上 | SMuFL `U+E4E5` |
+| `rest` | 墨迹水平中心 = 盒中心 | **盒心 = SMuFL 原点**（全休止符第四线，其余中线） | `Smufl.rest(text)` 映射 `U+E4E3..U+E4E9`（null/未知 → `U+E4E5`）；字形按基线落在盒心，全休止符向下挂、二分向上坐 |
 | `fret_number` | 中心 = 盒中心（按 advance 居中） | 用 capHeight 居中到弦线 | 字号 = `glyph.height`；弦线在数字背后断开 |
 | `left_finger` | 中心 = 盒中心 | 同上 | **矢量圆环 + SMuFL fingering 数字**（§4.3） |
 | `right_finger` | 中心 = 盒中心 | capHeight 居中 | 正文字体 p/i/m/a，字号 = `glyph.height` |

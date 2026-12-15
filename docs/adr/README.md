@@ -2897,6 +2897,73 @@ L-D6a 之后 `GlyphFactory` 仍只发实心符头，没有符干/符尾/符杠�
   `route-arcs.md`、`route-rhythm.md`、`route-min-width.md`、`agents/status.yaml` 的
   T-0301/T-0306。
 
+### ADR-052：休止符时值字形（L-D6e，T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6e）、T-0306（视觉回归）
+- 证据：`Rhythm.restValueOf` / `Rhythm.restOriginAboveMiddleSpaces`、
+  `GlyphFactory` 的 `rest` 字形、`LayoutEvent.measure_duration_tick`、
+  `Smufl.rest` / `SystemPainter.drawRest`（`core/layout`、`ui/render`）；
+  `RestGlyphTest` 10 例（core/layout）+ 3 例（ui）、`LayoutContractEdgeTest` 版本断言；
+  `:core:layout:jvmTest` 160→**170**、`:ui:jvmTest` 85→**88**、全仓 `jvmTest`
+  **1352 例**全绿；视觉 15 例（新增 `15-rhythm-rests`，旧 14 张逐文件未变），
+  **15/15 0 px**；iOS arm64 与 Android `assembleDebug` 通过；详见
+  [`docs/handoff/route-rests.md`](../handoff/route-rests.md)。
+
+#### 背景
+
+L-D6b 起节奏字形已按 `duration_tick` 画出二分/全音符空心符头、符干、符尾、符杠，
+但所有休止符仍固定画成四分休止（`Smufl.REST_QUARTER`），`GlyphFactory` 的 `rest`
+盒子 `text` 为 null。古典吉他谱中休止符并不少见，尤其 3/4、6/8 的全小节休止；如果
+只按基本时值向下取整，3/4 的 1440 tick 全小节休止会得到二分休止（2 ≤ 3 < 4），
+形状错误。上一批（L-D6d）临时用附点四分休止规避了该缺口。
+
+#### 决定
+
+1. **不新增契约字段**。`rest` 字形 `text` 从 null 改为语义 token
+   `whole/half/quarter/eighth/sixteenth/thirty_second/sixty_fourth`（`NoteValue.wire`），
+   旧数据 null 由渲染层退回四分。`Rhythm.valueOf` 仍对休止符返回 null；新增
+   `restValueOf(event, tpq)` 专供休止符。
+2. **全小节休止用排版内部上下文判定**：`LayoutEvent` 增加默认 0 的内部字段
+   `measure_duration_tick`，由 `layoutModel` 从 `Measure.duration_ticks` 带入；
+   `restValueOf` 在 `onset_tick==0 && measure_duration_tick>0 && duration_tick>=小节时长`
+   时返回 `WHOLE`。2/4、3/4、6/8 的全小节休止因此也画全休止符；不是所有长休止都
+   当全休止，避免把 3/4 里真正的二分休止（960 tick）误升级。手工构造的 `LayoutEvent`
+   默认 0，不启用该判定；`duration_tick<=0` 退回四分。
+3. **按 SMuFL 原点定位，而不是墨迹中心**：排版层把 `rest` 字形盒中心放在 SMuFL
+   原点——全休止符为 staff position 2（中线以上 1 space，第四线），二分及更短为
+   中线；渲染层 `drawRest` 让基线落在盒心，横向仍按墨迹居中以保持 `event_x`。
+   这样全休止符从第四线向下悬挂、二分坐在中线 3 上，十六分/六十四分等不规则字形
+   由 Bravura 轮廓自然上下伸展，不再被墨迹居中后整体上移。
+4. **规则与版本**：新增 `LayoutRules.whole_rest_staff_position_steps=2`（0 = 中线，
+   2 = 第四线；构造期校验 0..8）；规则 1.9.0→**1.10.0**（演奏预设
+   `1.10.0-space2.88mm`）、`ENGINE_VERSION` 0.12.0→**0.13.0**、`layout_id` 加入该
+   字段。`RenderRules` 不加参数——渲染层只把字形盒中心当原点，映射表仍是 SMuFL。
+5. **视觉门禁**：新增第 15 个用例 `15-rhythm-rests`（2 小节、8 个休止符，覆盖全/
+   二分/四分/八分/十六分/三十二分/六十四分并填满 4/4）；14 张旧基线逐文件未变，
+   普通检查 15/15 0 px。
+
+#### 后果
+
+- 正面：休止符第一次按真实时值出字形；全小节休止不再在 3/4、6/8 等拍号下错画成
+  二分；休止符高度可达六十四分（墨迹向下 3 space），渲染按字体真实原点而非一个
+  “符头盒”的近似中心；规则字段/缓存键/版本号齐全。
+- 代价/已知边界：`LayoutEvent` 增加一个内部字段（非契约、默认值兼容手工测试）；
+  `<rest measure="yes">` 没有契约字段，仍靠 `duration_tick` 与内部小节时长识别，
+  若导入数据把全小节休止时值写得短于小节时长仍会按时值取整；128 分及更短休止
+  未支持（按六十四分处理）；`display-step/display-octave` 未进契约，不能把休止符
+  移出中线；没有音乐字体时所有休止符仍降级成同一个小方块；系统上下留白/分页
+  未按高休止符重算。
+- 未做（后续）：斜符杠/符杠缺口、装饰音符干、128 分及更短休止、休止符显示位置、
+  系统上下留白按符干/休止符重算、力度、调号/拍号。
+- 影响：`core/layout`（LayoutRules/RhythmModel/GlyphFactory/LayoutModel/
+  ScoreLayoutEngine/RestGlyphTest/LayoutContractEdgeTest）、`ui/render`
+  （Smufl/SystemPainter/RestGlyphTest）、`core-test/visual`（VisualMain/README/
+  baseline/manifest/15-rhythm-rests.png）、`_ci/visual-check.sh`（注释同步）、
+  `docs/handoff/route-rests.md`（新）、`route-diff.md`、`renderer.md`、
+  `agents/status.yaml` 的 T-0301/T-0306。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
