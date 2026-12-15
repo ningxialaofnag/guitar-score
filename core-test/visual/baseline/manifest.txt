@@ -15,3 +15,4 @@
 13-slur-across-systems	800x1000	systems=2	timeline=32	glyphs=185	barline=8,clef=2,fret_number=32,ledger_line=8,left_finger=16,notehead=32,right_finger=31,slur=2,staff_line=10,stem=32,string_line=12	连音线跨行：m4 首音 → m6 末音
 14-dots	800x1000	systems=1	timeline=10	glyphs=70	barline=3,beam=2,clef=1,dot=9,flag=1,fret_number=9,left_finger=6,notehead=9,rest=1,right_finger=9,staff_line=5,stem=9,string_line=6	附点：单点/复附点、休止符附点与附点八分成杠
 15-rhythm-rests	800x1000	systems=1	timeline=8	glyphs=22	barline=2,clef=1,rest=8,staff_line=5,string_line=6	休止符时值：全/二分/四分/八分/十六分/三十二分/六十四分
+16-grace-notes	800x1000	systems=1	timeline=20	glyphs=125	barline=3,clef=1,fret_number=20,grace_slash=8,ledger_line=3,left_finger=19,notehead=20,right_finger=20,staff_line=5,stem=20,string_line=6	装饰音：独立小符头列、符干与斜杠

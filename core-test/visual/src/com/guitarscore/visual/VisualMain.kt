@@ -48,7 +48,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：十五个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：十六个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -60,7 +60,7 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以十五张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以十六张基线可以逐像素比。
  *
  * 命令：
  *   baseline <outDir>                          生成（或更新）十张基线
@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 十五个用例 ──────────────────────────────────────────────────────────
+// ── 十六个用例 ──────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -177,6 +177,7 @@ private fun cases(): List<VisualCase> = listOf(
     slurAcrossSystemCase(),
     dotsCase(),
     rhythmRestsCase(),
+    graceCase(),
 )
 
 /**
@@ -636,6 +637,50 @@ private fun rhythmRestsCase(): VisualCase {
     )
 }
 
+/**
+ * 16. 装饰音（L-D6g）：主音之前的独立小符头列、缩小的符干与斜杠；同一 onset 的多个
+ * 装饰音各占一列，装饰音和弦共用一根符干。最怕画错成：装饰音还是普通符头、符干仍是
+ * 全长、斜杠方向反了、多个装饰音被撑成普通列宽、或装饰音吞掉主音的符干/符杠/品位数字。
+ */
+private fun graceCase(): VisualCase {
+    val m0 = listOf(
+        graceNote("m0g0", 0, 0, 65, 1, 1, 1, "i"),
+        note("m0e0", 0, 0, 64, 1, 0, null, "p"),
+        graceNote("m0g1", 0, 480, 69, 1, 5, 1, "i"),
+        note("m0e1", 0, 480, 67, 1, 3, 2, "m"),
+        graceNote("m0g2", 0, 960, 71, 1, 7, 3, "i"),
+        note("m0e2", 0, 960, 69, 1, 5, 1, "a"),
+        graceNote("m0g3", 0, 1440, 72, 1, 8, 2, "i"),
+        note("m0e3", 0, 1440, 71, 1, 7, 3, "m"),
+    )
+    val m1 = listOf(
+        graceNote("m1g0", 1, 0, 62, 2, 3, 2, "i"),
+        graceNote("m1g1", 1, 0, 64, 2, 5, 3, "m"),
+        note("m1e0", 1, 0, 67, 1, 3, 2, "p"),
+        note("m1e1", 1, 480, 69, 1, 5, 1, "i"),
+        note("m1e2", 1, 960, 71, 1, 7, 3, "m"),
+        note("m1e3", 1, 1440, 72, 1, 8, 2, "a"),
+    )
+    val m2 = listOf(
+        graceNote("m2g0", 2, 0, 76, 1, 12, 1, "a"),
+        note("m2e0", 2, 0, 69, 1, 5, 1, "p"),
+        graceNote("m2g1", 2, 480, 52, 4, 2, 2, "i"),
+        note("m2e1", 2, 480, 62, 2, 3, 2, "m"),
+        note("m2e2", 2, 960, 67, 1, 3, 2, "i"),
+        note("m2e3", 2, 1440, 71, 1, 7, 3, "a"),
+    )
+    return VisualCase(
+        id = "16-grace-notes",
+        title = "装饰音：独立小符头列、符干与斜杠",
+        why = "装饰音要小、排在主音前、斜杠穿过符头；多个装饰音要紧凑，不能吞掉主音或把它推成普通列",
+        score = scoreOf(
+            "16-grace-notes",
+            listOf(measure(0, m0), measure(1, m1), measure(2, m2)),
+        ),
+        expectedPrintedEvents = 20,
+    )
+}
+
 // ── Score 构造 ──────────────────────────────────────────────────────────
 
 private fun note(
@@ -708,6 +753,22 @@ private fun restEvent(
     fret = null,
     left_finger = null,
     right_finger = null,
+)
+
+/** 装饰音：0 tick 的小音符，音高/弦品与主音同源；视觉用例只关心字形几何。 */
+private fun graceNote(
+    noteId: String,
+    measureIndex: Int,
+    onset: Long,
+    midi: Int,
+    string: Int,
+    fret: Int,
+    left: Int?,
+    right: String?,
+): Event = note(noteId, measureIndex, onset, midi, string, fret, left, right).copy(
+    is_grace = true,
+    duration_tick = 0L,
+    grace_steal_time = null,
 )
 
 private fun measure(index: Int, events: List<Event>, duration: Long = BAR): Measure = Measure(
