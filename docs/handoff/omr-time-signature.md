@@ -10,7 +10,7 @@
 本轮补上**小节级拍号修正**：改拍号声明，让既有 `ScoreSemantics.validate` 的拍号长度校验
 按新拍号重算，奏效时多条 `MEASURE_DURATION_MISMATCH` 一次消失。
 
-不在本轮：调号、连线、小节增删/拆分（仍无界面）。
+不在本轮：调号、连线、小节增删/拆分（仍无界面）。撤销/重做已由 [`omr-undo.md`](omr-undo.md) 补上。
 
 ## 规则（`ProofreadingEdits`，`ios/app/commonMain`）
 

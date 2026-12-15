@@ -86,6 +86,6 @@ iOS P3 校对页落地时只能把 `SLUR_PITCH_SAME` 转成延音线、对其余
 
 - 调号、连线、小节级增删/拆分没有界面；拍号已由
   [`omr-time-signature.md`](omr-time-signature.md) 补上。
-- 没有撤销/重做栈；改动后只能反向操作或重新识别当前页。
+- 撤销/重做已由 [`omr-undo.md`](omr-undo.md) 补上（当前页 32 步）；跨页/跨会话仍不保留。
 - 跨小节延音两端不自动联动，仍需两步修改。
 - 真机与外部依赖项不变，见 `android-shell.md` / `omr-homr-plan.md`。
