@@ -47,6 +47,15 @@ data class LayoutConfig(
     val maxStaffLines: Int = 6,
 
     /**
+     * 分组阶段最多收多少条线（T-0507 第 35 批）。分组结束后 [LayoutDetector] 会按组内
+     * 中位线距把离群的线拆开（符梁、页边线），再按 [maxStaffLines] 分类；若分组阶段就在
+     * 6 条截断，谱表上方先混进来的符梁行会把真正的第 5 条谱线挤到下一组丢掉
+     * （GAPS g19 实测：符梁 3623.5/3812.5 混入后组内凑满 6 条，底下的 3951.5 被踢出，
+     * 5 线谱剩 4 线判成 UNKNOWN）。
+     */
+    val maxGroupingLines: Int = 12,
+
+    /**
      * 相邻线距超过「当前组线距 × 这个比值」就另起一组。
      * 实测组内线距 11–15 px，组间（五线谱↔TAB 或两行系统之间）≥38 px，1.5 足够分开。
      */
@@ -61,6 +70,19 @@ data class LayoutConfig(
      * GAPS 20 页首行系统里被 "Steel Guitar" 接长的那条中线曾因此把整组拆散。
      */
     val extentTolerancePitches: Double = 4.0,
+
+    /**
+     * 一条新线比组内中位宽度「长太多」就另起一组（T-0507 第 35 批）。
+     *
+     * GAPS g07/g11/g19 实测：谱表上方的符梁在逐行扫描里也是候选「线」（跨度占页宽
+     * 15%–23%，刚好过 [minLineSpanFraction]，密度也够），紧挨着的中位线距只有 4 px，
+     * 最下面一根谱线（全宽 2122 px）到来时 gap 12.5 px 仍不超过「上一根梁→谱线」的
+     * 1.5 倍，于是它被并进只有 334 px 宽的符梁组：符梁组 2 条被丢，真正的谱表只剩
+     * 4 条被判成 UNKNOWN，整行的指法/字母识别都跳过。这里限制新线不能比组内中位
+     * 宽度长太多（见 [groupingGapRatio] 与 [extentTolerancePitches] 的「只挡更长」）；
+     * 乐器名把谱线接长几百像素（约 1.2 倍）仍远低于这个上限。
+     */
+    val extentMaxLengthRatio: Double = 2.0,
 
     /** 系统带在线条上下各外扩多少倍线距。上下系统之间按中点裁开，不会重叠。 */
     val marginSpaces: Double = 2.5,
@@ -86,8 +108,12 @@ data class LayoutConfig(
         require(maxStaffLines >= minStaffLines && maxStaffLines <= 6) {
             "maxStaffLines 须在 [$minStaffLines, 6]：$maxStaffLines"
         }
+        require(maxGroupingLines >= maxStaffLines) {
+            "maxGroupingLines 不能小于 maxStaffLines：$maxGroupingLines"
+        }
         require(groupingGapRatio > 1.0) { "groupingGapRatio 须 > 1：$groupingGapRatio" }
         require(extentTolerancePitches > 0.0) { "extentTolerancePitches 须 > 0：$extentTolerancePitches" }
+        require(extentMaxLengthRatio > 1.0) { "extentMaxLengthRatio 须 > 1：$extentMaxLengthRatio" }
         require(marginSpaces >= 0.0) { "marginSpaces 不能为负：$marginSpaces" }
         require(adaptiveWindowDivisor >= 1) { "adaptiveWindowDivisor 至少 1" }
         require(adaptiveWindowMin >= 3) { "adaptiveWindowMin 至少 3" }

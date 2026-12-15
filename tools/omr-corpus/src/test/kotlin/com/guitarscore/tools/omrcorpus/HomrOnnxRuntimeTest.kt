@@ -23,7 +23,7 @@ class HomrOnnxRuntimeTest {
     fun runsSegnetWithNamedFloatTensor() {
         val dir = homrPackageDir() ?: return
         val segnet = File(dir, "segmentation").listFiles()?.firstOrNull {
-            it.name.startsWith("segnet_308-") && it.name.endsWith(".onnx")
+            it.name.startsWith("segnet_308-") && it.name.endsWith(".onnx") && !it.name.endsWith("_fp16.onnx")
         } ?: return
         val session = JvmHomrOnnxSession.open(segnet.toPath(), intraOpThreads = 2)
         try {

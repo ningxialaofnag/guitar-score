@@ -163,4 +163,18 @@ class HomrFingerMatchingTest {
         assertTrue(match(emptyList(), listOf(note(0, 0.0, 0.0))).isEmpty())
         assertTrue(match(listOf(candidate(1, 0.0, 0.0)), emptyList()).isEmpty())
     }
+
+    @Test
+    fun identicalUnisonNotesBreakTieByWrittenNoteOrder() {
+        // 第 35 批：两声部同度共用一个符头中心，y/x 完全相同；候选应落到先写出的音
+        // （note_id 序号较小者），与 GAPS g01 真值一致，而不是落到低音声部。
+        val earlier = HomrFingerNote(0, 0, "n1-4-1", 0, 4, 0, 177.6, 1320.1)
+        val later = HomrFingerNote(0, 1, "n1-4-17", 0, 4, 0, 177.6, 1320.1)
+        val candidates = listOf(candidate(2, 177.0, 1153.0))
+
+        val assignments = match(candidates, listOf(later, earlier))
+
+        assertEquals(1, assignments.size)
+        assertEquals(1, assignments.single().noteIndex, "应挂到 note_id 序号较小的 n1-4-1")
+    }
 }

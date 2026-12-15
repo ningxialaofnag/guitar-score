@@ -365,6 +365,27 @@ class LayoutDetectorTest {
     }
 
     @Test
+    fun shortBeamAboveStaffDoesNotStealTheTopStaffLine() {
+        // GAPS g07/g11/g19 实测：谱表上方符梁的某些行也是「候选谱线」（宽度 ~15–23% 页宽）。
+        // 当最后一根符梁候选与顶线之间只隔 12.5 px 时，旧代码按「单线条组 pitch=gap」
+        // 让全宽顶线并进 334 px 宽的符梁组；符梁组 2 条被丢、顶线也被带走，5 线谱剩 4 线
+        // 判成 UNKNOWN，整行指法/右手字母都识别不到。
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 100, lines = 5, pitch = 10, left = 40, right = 600)
+        // 谱表上方一根短横条（符梁），比页宽短得多，但过了 minLineSpanFraction=0.15。
+        fillRect(page, 300, 89, 500, 91, BLACK)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(
+            listOf(StaffKind.NOTATION),
+            layout.systems.map { it.kind },
+            "短符梁不能把顶线带走（警告：${layout.warnings}）",
+        )
+        assertEquals(listOf(5), layout.systems.map { it.lineCount })
+    }
+
+    @Test
     fun gray8RasterPageConvertsAndDetects() {
         val page = whitePage(640, 480)
         drawStaff(page, topRowY = 60, lines = 5, pitch = 10)

@@ -128,6 +128,7 @@ object HomrStaffParser {
         onPrepared: ((Int, HomrPreparedStaff) -> Unit)? = null,
         onStage: ((Int, String, GrayImage) -> Unit)? = null,
         isCancelled: (() -> Boolean)? = null,
+        inheritedClef: String? = null,
     ): List<HomrEncodedSymbol> {
         if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
         val prepared = HomrStaffParsing.prepareStaffImage(staff, image, regions) { name, img ->
@@ -142,9 +143,25 @@ object HomrStaffParser {
             numberSession, prepared.image.pixels, prepared.image.width, prepared.image.height,
             result, prepared.staff,
         )
-        return result.map { symbol ->
+        // 第 35 批：解码器的 attention 位置对个别音符有几十像素偏差，用检测到的符头中心
+        // 校正（只作为新字段 noteheadCenter，不改 coordinates/imageCoordinates/对 homr 的对照）。
+        val aligned = if (prepared.staff.isGrandStaff) {
+            HomrNoteheadAlignment.Result(emptyMap(), inheritedClef)
+        } else {
+            HomrNoteheadAlignment.align(
+                result, prepared.staff.getNotes(), inheritedClef, prepared.staff.averageUnitSize,
+            )
+        }
+        return result.mapIndexed { index, symbol ->
+            val noteheadInput = aligned.centers[index]?.let { nh ->
+                val page = prepared.mapping.toPage(nh.x, nh.y)
+                val input = pageToInput(page.x, page.y)
+                input.first.toFloat() to input.second.toFloat()
+            }
             val center = symbolCenter(symbol)
-            if (center == null) symbol
+            if (center == null) {
+                if (noteheadInput == null) symbol else symbol.copy(noteheadCenter = noteheadInput)
+            }
             else {
                 val pagePoint = prepared.mapping.toPage(center.x, center.y)
                 val inputPoint = pageToInput(pagePoint.x, pagePoint.y)
@@ -166,6 +183,7 @@ object HomrStaffParser {
                 symbol.copy(
                     imageCoordinates = inputPoint.first.toFloat() to inputPoint.second.toFloat(),
                     imageBox = HomrImageBox(left, top, right, bottom),
+                    noteheadCenter = noteheadInput,
                 )
             }
         }
@@ -202,6 +220,9 @@ object HomrStaffParser {
         val layout = multiStaffs.first { it.staffs.size == numberOfVoices }.let { layoutOf(it) }
         var i = 0
         val results = HashMap<Pair<Int, Int>, List<HomrEncodedSymbol>>()
+        // 第 35 批：符头位置校正需要该谱表开头生效的谱号；homr 只在第一个谱表输出谱号，
+        // 后面的谱表沿用上一谱表的最后一个谱号。按 voice 记录，给下一个谱表继承。
+        val voiceClefs = HashMap<Int, String?>()
         val regions = HomrStaffRegions(multiStaffs)
         val totalStaffs = multiStaffs.indices.sumOf { staffIndex ->
             val row = multiStaffs[staffIndex]
@@ -221,12 +242,13 @@ object HomrStaffParser {
                 val staff = row.staffs[parts[staffIndex].indexOf(voice)]
                 val resultStaff = parseStaffImage(
                     i, staff, image, regions, transformer, numberSession, pageToInput, onPrepared, onStage,
-                    isCancelled,
+                    isCancelled, inheritedClef = voiceClefs[voice],
                 )
                 i++
                 onStaffProgress?.invoke(i, totalStaffs)
                 if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
                 if (resultStaff.isEmpty()) continue
+                resultStaff.lastOrNull { it.rhythm.startsWith("clef_") }?.let { voiceClefs[voice] = it.rhythm }
                 results[staffIndex to voice] = resultStaff
             }
         }

@@ -809,3 +809,84 @@ measure 内的拍位归属该时刻最高音（旋律音）；`<words>` 单字�
 `OmrRightHandFingeringTest.rejectsLettersThatArePartOfAnAdjacentWord`）；
 `:tools:omr-corpus:test` 19、`:ios:app:jvmTest` 102 全绿；`:core:omr:compileKotlinIosArm64`
 通过。
+
+### 6.18 音符 token 位置用检测到的符头中心校正；版面切分两处修复（第 35 批）
+
+第 34 批结尾的两个短板（U 密集指法、R 召回）本批都从上源头查：
+**音符 token 的 x/y 来自解码器 attention，个别 token 会偏几十像素**；homr 参考实现也一样
+（它的 MusicXML 不写这些坐标，所以没人受影响）。本项目的指法挂接、邻字过滤（音符列）
+都依赖它们，偏差会让指法挂到相邻音甚至相邻小节：GAPS g07 第 2 小节末的右手 i 被挂到
+第 3 小节首音；42 个音符里 8 个 x 偏 45–145 px（约 2–7 倍线距）。
+
+**音符位置校正**（`core/omr/homr/HomrNoteheadAlignment.kt`，新字段
+`HomrEncodedSymbol.noteheadCenter`，不修改 `coordinates`/`imageCoordinates` 与 MusicXML 的
+`imgpos` 注释）：
+
+- 符头检测（`HomrNoteDetection.addNotesToStaffs`）已给出每个符头中心与线间位置
+  `HomrNote.position`。同一五线谱上 `position` 与音名全音阶步数 `d` 之差是常数（由谱号决定：
+  G2 为 `position = d - 29`，其他谱号在 `CLEF_OFFSETS` 里按同法列出；八度后缀不影响）。
+- `parseStaffImage` 在识别完音符后按 token 顺序走：沿 `clef_*` token 维护当前谱号（本谱表
+  没有谱号时用上一谱表继承的，`parseStaffs` 按 voice 记录），对每个音符 token 取同
+  `position` 的未用符头里 x 最近的；优先只用 x 不小于「上一个已配符头」的候选（同和弦/
+  同音的多个符头 x 相同），多声部错位时退回不限 x；配不上的保持原坐标。
+- **两声部同度共用一个符头**（GAPS g01 实测：两个 E3 token 只有 1 个符头）：同 position、
+  同 x（1.0 倍线距内）的已用符头由第二个 token **复用**，不再消耗下一个同音高符头
+  （否则第二个 token 会拿走下一小节的同名音，整串 note_id 错位）。两个同度音 y/x 完全
+  相同时，`HomrFingerMatcher` 组内按 y、x 后再按 note_id 序号升序配对（与写入顺序一致），
+  否则候选会落到低音声部（g01 有 18 个这样的候选）。
+- `HomrPipeline` 的 `fingerNotes`（U/R/L/S 共用）与 U 的音符列上下文都改用
+  `noteheadCenter ?: imageCoordinates`。`--dump-tokens` 末尾新增两列符头中心供排查。
+
+**版面切分两处修复**（GAPS g07/g11/g19 有整行谱表被判成 UNKNOWN，整行指法/字母都跳过）：
+
+1. `extentMaxLengthRatio=2.0`（新）：谱表上方符梁的某些行也是候选线（宽 15%–23% 页宽），
+   单线条组 `pitch=gap` 让全宽顶线（2122 px）并进 334 px 宽的符梁组，符梁组被丢、顶线被
+   带走，5 线谱剩 4 线。新线比组内中位宽度长超过 2 倍即另起一组（乐器名接长约 1.2 倍
+   不受影响）。
+2. `maxGroupingLines=12`（新）：分组阶段先多收几行，再按 `splitOutlierGaps` 拆离群线；
+   旧的 6 行截断会让先混进来的符梁行把真正的第 5 条谱线挤到下一组（g19：符梁 + 5 线凑满
+   6 条，底线丢失）。
+
+GAPS 20 页版面：`UNKNOWN` 系统 3→0（g07/g11/g19 全恢复 5 线 NOTATION）。138 页真实出版谱
+抽样（`/tmp/fingering-survey/pages`，去倾斜后）基线→本批：无 UNKNOWN 页 81→93、UNKNOWN
+系统 54→52；逐系统 NOTATION 净增：TAB→NOTATION 25、UNKNOWN→NOTATION 18（+43），
+NOTATION→UNKNOWN 15、NOTATION→TAB 6（−21）。后两项是已知代价（个别页面分组边界变化），
+下一批若继续动版面要逐页核对；指法检测只取 NOTATION 系统。
+
+**GAPS 20 页结果**（`/tmp/omr-gaps-fing-b35f`）：
+
+| 指标 | 第 34 批 | 第 35 批 |
+|---|---:|---:|
+| U 候选 / match | 2192 / 2066 | **2208 / 2113** |
+| U 挂接 / 挂对 | 1581 / 1477 | **1611 / 1525** |
+| U 条件召回（/1902） | 77.7% | **80.2%**（1525/1902） |
+| U 总体召回（/1924） | 76.8% | **79.3%** |
+| U 附加精度（含 0，/2054→/1835） | 81.9% | **95.2%**（1747/1835） |
+| 1–4 音上精度 | 93.4% | **94.6%**（1529/1616） |
+| 误挂 / 值错 / 冲突音 | 250 / 105 / 10 | **266 / 87 / 6** |
+| 空弦 0 挂对 / 错 | 198 / 16 | **218 / 1** |
+| R 候选 / match / 挂接 | 63 / 60 / 50 | **75 / 72 / 68** |
+| R 挂对 / 值错 / 误挂 | 45 / 5 / 10 | **66 / 2 / 3** |
+| R 条件召回（/78） | 57.7% | **84.6%**（66/78） |
+| R 总体召回（/79） | 57.0% | **83.5%** |
+| R 附加精度（/81→/68） | 75.0% | **97.1%** |
+
+- **R 是本批最大收益**：g07 31→51（候选 45→57，恢复对 UNKNOWN 系统的检测）、g09 11→12，
+  误挂 10→3（g07 7→2、g09 2→0、g01 1→1）。剩余 2 个值错 i↔m、3 个误挂是 g07 的力度/孤立字母。
+- **U 逐页**：g10 228→287、g07 136→157、g14 52→63、g16 41→51、g13 78→86、g09 40→48、
+  g02 67→72、g11 59→60、g01 37→38；下降：g06 86→66、g20 66→52、g18 89→79、g12 92→84、
+  g03 33→25、g04 45→40、g19 24→19、g05 40→36、g15 94→91。净 +48。
+- **残留下降的原因（已知）**：符头的 `position` 是像素按 0.5 线距取整，个别符头跨过半步
+  边界会差 1（g06 实测 E3 符头 `position=-7`、按谱号应为 -6；本批曾放宽 ±1 但会让 attention
+  x 偏 6 倍线距的正位符头被相邻音抢走，净收益为负，已撤回）。下一步可在 `HomrNote` 里保存
+  连续 position 值，只对「跨半步边界」的符头放宽 ±1；另有多声部 x 交错时 token 顺序非
+  单调的长串错位。U 误挂 250→266、精度 1–4 93.4%→94.6%（值错 105→87、空弦 0 错 16→1）。
+- 测试：`:core:omr:jvmTest` 228→**238**（新增 `HomrNoteheadAlignmentTest` 8 个、
+  `HomrFingerMatchingTest.identicalUnisonNotesBreakTieByWrittenNoteOrder`、
+  `LayoutDetectorTest.shortBeamAboveStaffDoesNotStealTheTopStaffLine`）；
+  `:tools:omr-corpus:test` 19、`:ios:app:jvmTest` 102、`:core:omr:compileKotlinIosArm64` 全绿；
+  4 个 ONNX 对照测试的模型选择排除 `_fp16.onnx`（homr 包同时含 fp16/fp32，`listFiles()` 顺序
+  不保证命中 fp32）。
+- 限制：本批未动 U 的相邻字形阈值与 L/S 通道；低音/多声部音符的 `noteheadCenter` 仍可能
+  配错；真实扫描/拍照页、手写体、真机耗时未测；真实 138 页只验了版面，未重跑指法全量。
+  **T-0507 仍 doing**。见 ADR-022。

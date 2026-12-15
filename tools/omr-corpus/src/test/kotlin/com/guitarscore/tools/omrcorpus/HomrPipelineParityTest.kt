@@ -39,7 +39,7 @@ class HomrPipelineParityTest {
         if (!dir.isDirectory) return
         val models = homrPackageDir() ?: return
         val segnetFile = File(models, "segmentation").listFiles()?.firstOrNull {
-            it.name.startsWith("segnet_308-") && it.name.endsWith(".onnx")
+            it.name.startsWith("segnet_308-") && it.name.endsWith(".onnx") && !it.name.endsWith("_fp16.onnx")
         } ?: return
 
         val (inW, inH) = readInts(File(dir, "meta.txt"))

@@ -144,7 +144,7 @@ internal object HomrFingerMatcher {
         val result = ArrayList<HomrFingerAssignment>()
         for ((key, candidateIndices) in byGroup) {
             val noteIndices = groups.getValue(key).sortedWith(
-                compareBy<Int>({ notes[it].y }, { notes[it].x }),
+                compareBy<Int>({ notes[it].y }, { notes[it].x }, { noteSequence(notes[it].noteId) }),
             )
             val orderedCandidates = candidateIndices.sortedWith(
                 compareBy<Int>({ candidates[it].y }, { candidates[it].x }),
@@ -180,4 +180,12 @@ internal object HomrFingerMatcher {
     }
 
     private fun pitchOr(value: Double): Double = if (value > 0.0) value else 12.0
+
+    /**
+     * 第 35 批：两声部同度（同音高同时值）共用同一符头中心时 y/x 完全相同；按 note_id
+     * 的序号（n{part}-{measure}-{seq} 的 seq）升序配对，与生成 MusicXML 的书写顺序一致，
+     * 指法优先落到先写出的那个音上（GAPS g01 实测：不然会落到低音声部、判成误挂）。
+     */
+    private fun noteSequence(noteId: String?): Int =
+        noteId?.substringAfterLast('-')?.toIntOrNull() ?: Int.MAX_VALUE
 }

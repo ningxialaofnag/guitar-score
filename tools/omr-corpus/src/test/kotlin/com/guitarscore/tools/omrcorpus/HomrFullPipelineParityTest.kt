@@ -70,7 +70,7 @@ class HomrFullPipelineParityTest {
 
         fun model(sub: String, prefix: String): java.nio.file.Path {
             val md = File(models, sub)
-            val f = md.listFiles()?.firstOrNull { it.name.startsWith(prefix) && it.name.endsWith(".onnx") }
+            val f = md.listFiles()?.firstOrNull { it.name.startsWith(prefix) && it.name.endsWith(".onnx") && !it.name.endsWith("_fp16.onnx") }
                 ?: error("missing model $sub/$prefix*")
             return f.toPath()
         }

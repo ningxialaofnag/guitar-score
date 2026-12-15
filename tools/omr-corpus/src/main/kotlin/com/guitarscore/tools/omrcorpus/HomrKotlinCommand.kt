@@ -128,11 +128,13 @@ internal fun homrKotlin(args: List<String>): Int {
                 for (sym in voice) {
                     // 第 31 批：加原图坐标（imageCoordinates）与生成 note_id，排查指法挂接落点；
                     // 前 8 列保持原样（staff 空间坐标），旧测试/脚本不用改。
+                    // 第 35 批：末尾再加检测符头中心（noteheadCenter，原图坐标），用于排查指法挂接。
                     val noteId = result.generatedNotes.firstOrNull { it.symbol === sym }?.noteId ?: ""
                     sb.append(
                         "${sym.rhythm}\t${sym.pitch}\t${sym.lift}\t${sym.articulation}\t${sym.slur}" +
                             "\t${sym.position}\t${sym.coordinates?.first}\t${sym.coordinates?.second}" +
-                            "\t${sym.imageCoordinates?.first}\t${sym.imageCoordinates?.second}\t$noteId\n",
+                            "\t${sym.imageCoordinates?.first}\t${sym.imageCoordinates?.second}\t$noteId" +
+                            "\t${sym.noteheadCenter?.first ?: ""}\t${sym.noteheadCenter?.second ?: ""}\n",
                     )
                 }
             }

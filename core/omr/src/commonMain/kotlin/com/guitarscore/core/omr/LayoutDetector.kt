@@ -172,13 +172,19 @@ class LayoutDetector(
             val gap = line.y - current.last().y
             val pitch = if (current.size >= 2) medianGap(current) else gap
             val extentTolerance = pitch * config.extentTolerancePitches
+            // 第 35 批：新线比组内中位宽度长太多（如符梁组只有 334 px、下一根是全宽 2122 px
+            // 的谱线）说明是另一类对象，不能并进组里——否则谱线会被符梁「带走」，5 线谱
+            // 剩 4 线被判成 UNKNOWN（GAPS g07/g11/g19 实测）。
+            val width = line.right - line.left
+            val notGrosslyLonger = width <= medianWidth(current) * config.extentMaxLengthRatio + extentTolerance
             // 横向范围只挡「明显更短」的线：谱线被乐器名（如 "Steel Guitar"）、小节线或
             // 符干碰到的行会向左右延伸，比组内中位范围**更长**，这不是另一条短横线。
             // 早期用左右端绝对差会把第一行谱表里被乐器名接长的那条中线踢出组，整组
             // 5 线被拆成 2+1+2 三个碎片丢掉（GAPS 20 页的 g02/g10 实测首行系统丢失）。
             val fits = gap > 0.0 &&
                 gap <= pitch * config.groupingGapRatio &&
-                current.size < config.maxStaffLines &&
+                current.size < config.maxGroupingLines &&
+                notGrosslyLonger &&
                 line.left <= medianEdge(current) { it.left } + extentTolerance &&
                 line.right >= medianEdge(current) { it.right } - extentTolerance
             if (fits) {
@@ -223,6 +229,11 @@ class LayoutDetector(
     private fun medianEdge(group: List<DetectedStaffLine>, edge: (DetectedStaffLine) -> Int): Int {
         val values = group.map(edge).sorted()
         return values[values.size / 2]
+    }
+
+    private fun medianWidth(group: List<DetectedStaffLine>): Int {
+        val widths = group.map { it.right - it.left }.sorted()
+        return widths[widths.size / 2]
     }
 
     private fun medianGap(group: List<DetectedStaffLine>): Double {

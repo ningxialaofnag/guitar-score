@@ -32,7 +32,7 @@ class HomrSegnetParityTest {
     fun segnetMasksMatchHomrReference() {
         val dir = homrPackageDir() ?: return
         val segnetFile = File(dir, "segmentation").listFiles()?.firstOrNull {
-            it.name.startsWith("segnet_308-") && it.name.endsWith(".onnx")
+            it.name.startsWith("segnet_308-") && it.name.endsWith(".onnx") && !it.name.endsWith("_fp16.onnx")
         } ?: return
         val width = 480
         val height = 360

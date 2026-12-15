@@ -157,6 +157,11 @@ data class HomrEncodedSymbol(
     var imageCoordinates: Pair<Float, Float>? = null,
     /** Bounding box in the input image, derived from staff geometry (P3 location). */
     var imageBox: HomrImageBox? = null,
+    /**
+     * 检测到的符头中心（原图坐标，T-0507 第 35 批）。解码器的 imageCoordinates 对个别音符
+     * 会偏几十像素；指法挂接与校对定位优先用这个位置，见 [HomrNoteheadAlignment]。
+     */
+    var noteheadCenter: Pair<Float, Float>? = null,
 ) : Comparable<HomrEncodedSymbol> {
 
     fun isTuplet(): Boolean = removeTuplet().rhythm != rhythm

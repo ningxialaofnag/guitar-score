@@ -283,7 +283,9 @@ class HomrPipeline(
         val fingerNotes = ArrayList<HomrFingerNote>()
         for ((vi, voice) in voices.withIndex()) for ((ti, sym) in voice.withIndex()) {
             if (!sym.rhythm.startsWith("note")) continue
-            val c = sym.imageCoordinates ?: continue
+            // 第 35 批：优先用检测到的符头中心——解码器 attention 的 x 对个别音符会偏
+            // 几十像素，曾把 GAPS g07 的指法挂到相邻音甚至下一小节（见 HomrNoteheadAlignment）。
+            val c = sym.noteheadCenter ?: sym.imageCoordinates ?: continue
             val generated = document.notes.firstOrNull { it.symbol === sym } ?: continue
             fingerNotes += HomrFingerNote(
                 voiceIndex = vi,
