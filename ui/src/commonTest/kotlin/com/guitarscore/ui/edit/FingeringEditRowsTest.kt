@@ -29,6 +29,23 @@ import kotlin.test.assertTrue
 class FingeringEditRowsTest {
 
     @Test
+    fun candidateHintExplainsShortfallAndRecommendation() {
+        assertEquals("当前没有候选指法", fingeringCandidateHint(0))
+        assertEquals(
+            "只找到 1 条不同候选（最多 3 条）；第 1 条按总代价推荐，不是正确性判断",
+            fingeringCandidateHint(1),
+        )
+        assertEquals(
+            "只找到 2 条不同候选（最多 3 条）；第 1 条按总代价推荐，不是正确性判断",
+            fingeringCandidateHint(2),
+        )
+        assertEquals(
+            "候选 3 条，按总代价排序；第 1 条为推荐，不是正确性判断",
+            fingeringCandidateHint(3),
+        )
+    }
+
+    @Test
     fun rowsFollowTimelineOrderNotAssignmentOrder() {
         val events = listOf(
             event("a", midi = 48),

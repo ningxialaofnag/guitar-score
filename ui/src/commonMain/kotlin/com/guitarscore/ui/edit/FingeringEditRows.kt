@@ -67,6 +67,21 @@ fun fingerSymbol(finger: Int?): String = when (finger) {
 }
 
 /**
+ * 指法编辑面板的候选说明（F-05）。
+ *
+ * 求解器最多给 3 条候选，但只有保留的束里确实有更多不同完整解时才会补满；不足 3 条
+ * 必须如实外显，不能由界面伪造。同时明确「第 1 条只是按总代价推荐的默认解，不是
+ * 正确性判断」，避免用户把推荐位当成标准答案。
+ */
+fun fingeringCandidateHint(candidateCount: Int): String = when {
+    candidateCount <= 0 -> "当前没有候选指法"
+    candidateCount < 3 -> "只找到 $candidateCount 条不同候选（最多 3 条）；" +
+        "第 1 条按总代价推荐，不是正确性判断"
+    else -> "候选 $candidateCount 条，按总代价排序；" +
+        "第 1 条为推荐，不是正确性判断"
+}
+
+/**
  * 把契约结果投影成可编辑的行。
  *
  * 行的顺序 = 时间轴顺序（不是 assignment 顺序）：用户是在谱面上按小节看音的，

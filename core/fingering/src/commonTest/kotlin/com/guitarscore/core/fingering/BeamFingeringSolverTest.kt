@@ -346,6 +346,24 @@ class BeamFingeringSolverTest {
             result.candidates[0].totalCost <= result.candidates.drop(1).minOf { it.totalCost } + 1e-9,
             "rank 1 仍必须是最低代价",
         )
+        assertTrue(
+            result.candidates.zipWithNext().all { (a, b) -> a.totalCost <= b.totalCost + 1e-9 },
+            "候选必须按总代价升序：${result.candidates.map { it.totalCost }}",
+        )
+    }
+
+    @Test
+    fun fewerThanThreeDistinctCandidatesAreReportedWithoutPadding() {
+        // E2 只能落在 6 弦空弦：束里只有一个完整解，F-05 允许少给，但必须如实报 1 条。
+        val result = engine.solve(FingeringProblem(chords = listOf(chord(0.0, 40))), settings)
+        assertEquals(1, result.candidates.size, "只有一个可行解时不得用重复候选补到 3")
+        assertEquals(1, result.candidateCount)
+        assertEquals(1, result.candidates.single().rank)
+        assertEquals(CandidateLabel.LEAST_EFFORT, result.candidates.single().label)
+        assertEquals(
+            result.candidates.size,
+            result.candidates.map { it.assignmentSignature() }.distinct().size,
+        )
     }
 
     @Test
