@@ -68,6 +68,17 @@ $PY tools/omr-corpus/compare.py --corpus /tmp/omr-corpus/corpus \
 加上下面 3 页 CollabScore 后是 10 页真实老扫描，与清晰 10 页合成 T-0008 的 20 页口径；
 结果与限制见 `docs/handoff/omr-public-real.md`。
 
+3 页 CC0 真值（Mister Gallagher p1/p2/p3）的上游 `page.musicxml` 与扫描页分页错位；
+`real_page_audit.py` 只在另外的 `truth-audited/` 里做两处结构修正（p1 合并被拆开的 2/4
+小节；p2 最后一小节移到 p3 开头），并断言修正后小节数 22/17/17。原始 `truth/` 不动，
+两个口径都可复跑；审计结果见 `docs/handoff/omr-public-real.md` §8。
+
+```bash
+~/.cache/homr-venv/bin/python tools/omr-corpus/real_page_audit.py \
+    --out /tmp/omr-public-real --omr /tmp/omr-public-real/omr
+# 产出 audited/*.musicxml、truth-audited/*.tsv、report-audited/
+```
+
 ## 真实老扫描补充（CollabScore，CC BY-NC-SA 4.0）
 
 `collabscore_real.py` 从 [collabscore/dataset](https://github.com/collabscore/dataset) 固定提交取
