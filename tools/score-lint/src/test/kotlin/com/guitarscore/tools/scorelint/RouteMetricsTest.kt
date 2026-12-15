@@ -1,7 +1,14 @@
 package com.guitarscore.tools.scorelint
 
+import com.guitarscore.core.fingering.CostTotals
+import com.guitarscore.core.fingering.FingeringDiagnostics
+import com.guitarscore.core.fingering.PhraseBoundaryReason
+import com.guitarscore.core.fingering.PhraseDiagnostic
+import com.guitarscore.core.fingering.PhraseTrendKind
+import com.guitarscore.core.fingering.VoiceRoleCounts
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * 路线 §8.3 的机械统计量只做相邻比较。
@@ -103,6 +110,48 @@ class RouteMetricsTest {
             classifyMiss(1, 2, 1, listOf(missCandidate(1, 1, 2, null))),
             "期望按弦、候选给成空弦 → 弦品对但手指不同",
         )
+    }
+
+    @Test
+    fun `诊断行汇报乐句束宽截断声部角色与代价占比`() {
+        val diagnostics = FingeringDiagnostics(
+            rangeFirstStep = 0,
+            rangeLastStep = 1,
+            steps = 2,
+            notes = 3,
+            phrases = listOf(
+                PhraseDiagnostic(
+                    index = 0,
+                    firstStep = 0,
+                    lastStep = 1,
+                    startMeasure = 0,
+                    endMeasure = 0,
+                    stepCount = 2,
+                    noteCount = 3,
+                    boundaryAfter = PhraseBoundaryReason.END,
+                    trendKind = PhraseTrendKind.UP,
+                    trendStrength = 0.75,
+                    trendEffectiveStrength = 0.1875,
+                    truncatedSteps = 1,
+                ),
+            ),
+            unsolvableClusters = emptyList(),
+            beamWidth = 64,
+            beamTruncatedSteps = listOf(0),
+            beamTruncatedPhrases = 1,
+            shapesEnumerated = 10,
+            shapesCappedEvents = 1,
+            voiceRoles = VoiceRoleCounts(melody = 0, bass = 0, inner = 0, unknown = 3),
+            costTotals = CostTotals(1.0, 1.0, 2.0, 0.0, 0.0, 3.0, 3.0),
+            elapsedMs = 12,
+        )
+        val line = renderDiagnosticLine(diagnostics)
+        assertTrue(line.contains("乐句 1"), line)
+        assertTrue(line.contains("束宽 64 耗尽乐句 1（步 1）"), line)
+        assertTrue(line.contains("声部角色 旋律0/低音0/内声部0/未知3"), line)
+        assertTrue(line.contains("move 10.0%"), line)
+        assertTrue(line.contains("barre 30.0%"), line)
+        assertTrue(line.contains("求解 12 ms"), line)
     }
 
     private fun missCandidate(

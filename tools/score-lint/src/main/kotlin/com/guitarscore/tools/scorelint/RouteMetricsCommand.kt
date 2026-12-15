@@ -3,6 +3,8 @@ package com.guitarscore.tools.scorelint
 import com.guitarscore.contract.FingeringAssignment
 import com.guitarscore.contract.FingeringSolution
 import com.guitarscore.contract.LinearEvent
+import com.guitarscore.core.fingering.CostTotals
+import com.guitarscore.core.fingering.FingeringDiagnostics
 import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
@@ -27,6 +29,10 @@ import java.util.Locale
  * 弦/品/指纹，并标出是「弦品对、只有指纹不同」还是「弦品也不同」。它只诊断
  * N-20 的前三覆盖率，不改变任何指标口径。
  *
+ * `--diagnostics` 打印 F-06 的引擎侧诊断：乐句（切分理由/趋势/截断步数）、束宽耗尽、
+ * 手型枚举量、声部角色覆盖、主候选代价七项占比与求解耗时；`-v` 再展开逐乐句明细。
+ * 诊断不改契约、不影响上面的任何指标。
+ *
  * 黄金集五首仍是 `pending_expert_review`（协议 §0），所以默认退出码 0、只报告；
  * `--strict` 才按门槛给退出码 1。即便 `--strict` 通过，也只能说明当前这套机器标注
  * 上的度量达标，不能对外声称「与专家一致」。
@@ -38,6 +44,7 @@ internal object RouteMetricsCommand {
         var strict = false
         var verbose = false
         var showMisses = false
+        var showDiagnostics = false
         var index = 0
         while (index < args.size) {
             when (val arg = args[index]) {
@@ -45,6 +52,7 @@ internal object RouteMetricsCommand {
                 "--strict" -> strict = true
                 "-v", "--verbose" -> verbose = true
                 "--misses" -> showMisses = true
+                "--diagnostics" -> showDiagnostics = true
                 else -> {
                     if (arg.startsWith("-")) throw UsageError("未知选项：$arg")
                     throw UsageError("route-metrics 不接受位置参数；用 --dir 指定目录（当前：$arg）")
@@ -191,6 +199,8 @@ internal object RouteMetricsCommand {
             }
         }
 
+        if (showDiagnostics) printDiagnostics(scored, verbose)
+
         println()
         val hasError = rows.any { it.error != null }
         val hardFail = scored.any { it.h1to5Violations > 0 || it.slurViolations > 0 }
@@ -296,6 +306,7 @@ internal object RouteMetricsCommand {
                 solveMs = outcome.solveMs,
                 misses = misses,
                 error = null,
+                diagnostics = outcome.diagnostics,
             )
         } catch (e: InputError) {
             RouteRow.failed(name, e.message ?: "输入错误")
@@ -493,6 +504,78 @@ internal object RouteMetricsCommand {
         }
 }
 
+internal fun renderDiagnosticLine(d: FingeringDiagnostics): String {
+    val roles = d.voiceRoles
+    val cost = d.costTotals
+    val costText = if (cost == null) {
+        "无解"
+    } else {
+        "move ${cost.share(cost.move).percent()} stretch ${cost.share(cost.stretch).percent()} " +
+            "hold ${cost.share(cost.hold).percent()} melody ${cost.share(cost.melody).percent()} " +
+            "righthand ${cost.share(cost.righthand).percent()} barre ${cost.share(cost.barre).percent()} " +
+            "position ${cost.share(cost.position).percent()}"
+    }
+    return "乐句 ${d.phraseCount}、事件步 ${d.steps}、音 ${d.notes}、" +
+        "手型枚举 ${d.shapesEnumerated}（被单事件上限截断 ${d.shapesCappedEvents} 次）、" +
+        "束宽 ${d.beamWidth} 耗尽乐句 ${d.beamTruncatedPhrases}（步 ${d.beamTruncatedSteps.size}）、" +
+        "声部角色 旋律${roles.melody}/低音${roles.bass}/内声部${roles.inner}/未知${roles.unknown}、" +
+        "代价占比 $costText、求解 ${d.elapsedMs} ms"
+}
+
+private fun printDiagnostics(rows: List<RouteRow>, verbose: Boolean) {
+    val scored = rows.filter { it.error == null && it.diagnostics != null }
+    if (scored.isEmpty()) {
+        println()
+        println("诊断（F-06）：没有可用的引擎诊断")
+        return
+    }
+    println()
+    println("诊断（F-06；引擎侧可选诊断，未扩契约字段；标注仍待复核）")
+    val totalPhrases = scored.sumOf { it.diagnostics!!.phraseCount }
+    val totalPhraseTruncated = scored.sumOf { it.diagnostics!!.beamTruncatedPhrases }
+    val totalStepsTruncated = scored.sumOf { it.diagnostics!!.beamTruncatedSteps.size }
+    val totalMelody = scored.sumOf { it.diagnostics!!.voiceRoles.melody }
+    val totalBass = scored.sumOf { it.diagnostics!!.voiceRoles.bass }
+    val totalInner = scored.sumOf { it.diagnostics!!.voiceRoles.inner }
+    val totalUnknown = scored.sumOf { it.diagnostics!!.voiceRoles.unknown }
+    val totalCost = scored.mapNotNull { it.diagnostics!!.costTotals }
+        .fold(CostTotals.ZERO) { acc, c ->
+            CostTotals(
+                move = acc.move + c.move,
+                stretch = acc.stretch + c.stretch,
+                hold = acc.hold + c.hold,
+                melody = acc.melody + c.melody,
+                righthand = acc.righthand + c.righthand,
+                barre = acc.barre + c.barre,
+                position = acc.position + c.position,
+            )
+        }
+    println(
+        "  合计：乐句 $totalPhrases、束宽耗尽乐句 $totalPhraseTruncated（步 $totalStepsTruncated）、" +
+            "声部角色 旋律$totalMelody/低音$totalBass/内声部$totalInner/未知$totalUnknown、" +
+            "代价占比 move ${totalCost.share(totalCost.move).percent()} stretch ${totalCost.share(totalCost.stretch).percent()} " +
+            "hold ${totalCost.share(totalCost.hold).percent()} melody ${totalCost.share(totalCost.melody).percent()} " +
+            "righthand ${totalCost.share(totalCost.righthand).percent()} barre ${totalCost.share(totalCost.barre).percent()} " +
+            "position ${totalCost.share(totalCost.position).percent()}",
+    )
+    for (row in scored) {
+        val d = row.diagnostics!!
+        println("  ${row.name}: ${renderDiagnosticLine(d)}")
+        if (verbose) {
+            for (phrase in d.phrases) {
+                println(
+                    "    #${phrase.index} 事件 ${phrase.firstStep}..${phrase.lastStep} " +
+                        "（${phrase.stepCount} 步、${phrase.noteCount} 音）小节 ${phrase.startMeasure}..${phrase.endMeasure} " +
+                        "切分=${phrase.boundaryAfter.label} 趋势=${phrase.trendKind.label}" +
+                        "（原始 ${String.format(Locale.US, "%.2f", phrase.trendStrength)}/" +
+                        "有效 ${String.format(Locale.US, "%.2f", phrase.trendEffectiveStrength)}）" +
+                        " 截断步=${phrase.truncatedSteps}",
+                )
+            }
+        }
+    }
+}
+
 /** 织体的机械分类：任一 onset 多音即「复音」，否则「单声部」。 */
 internal enum class Texture(val label: String) {
     MONO("单声部"),
@@ -610,6 +693,7 @@ private class RouteRow(
     val solveMs: Double,
     val misses: List<NoteMiss>,
     val error: String?,
+    val diagnostics: FingeringDiagnostics? = null,
 ) {
     companion object {
         fun failed(name: String, message: String): RouteRow = RouteRow(

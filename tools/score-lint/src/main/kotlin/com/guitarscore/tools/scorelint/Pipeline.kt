@@ -18,6 +18,7 @@ import com.guitarscore.contract.Tuning as ContractTuning
 import com.guitarscore.core.fingering.FingeringKnowledgeBase
 import com.guitarscore.core.fingering.FingeringSolverImpl
 import com.guitarscore.core.fingering.FingeringSolverSettings
+import com.guitarscore.core.fingering.FingeringDiagnostics
 import com.guitarscore.core.fingering.SoftCostRules
 import com.guitarscore.core.model.Tuning as ModelTuning
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
@@ -121,8 +122,8 @@ internal object Pipeline {
         )
         val start = System.nanoTime()
         return try {
-            val result = solver.solve(loaded.timeline, knowledgeBase, options)
-            SolveOutcome.Ok(result, elapsedMs(start))
+            val report = solver.solveWithDiagnostics(loaded.timeline, knowledgeBase, options)
+            SolveOutcome.Ok(report.result, elapsedMs(start), report.diagnostics)
         } catch (e: ContractException) {
             SolveOutcome.Failed(e.message ?: e::class.simpleName ?: "未知契约错误", elapsedMs(start))
         } catch (e: IllegalArgumentException) {
@@ -175,7 +176,11 @@ internal class LoadedScore(
 
 /** 求解结果：成功带契约 `FingeringResult`，失败带人话原因（用于退出码 1）。 */
 internal sealed interface SolveOutcome {
-    class Ok(val result: FingeringResult, val solveMs: Double) : SolveOutcome
+    class Ok(
+        val result: FingeringResult,
+        val solveMs: Double,
+        val diagnostics: FingeringDiagnostics? = null,
+    ) : SolveOutcome
     class Failed(val message: String, val solveMs: Double) : SolveOutcome
 }
 
@@ -186,4 +191,3 @@ internal fun LinearEvent.isPureTieStop(): Boolean {
 }
 
 internal fun LinearEvent.isSounding(): Boolean = !is_rest && pitch_midi != null && !isPureTieStop()
-
