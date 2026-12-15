@@ -152,6 +152,12 @@ internal fun homrKotlin(args: List<String>): Int {
             for (m in result.rightHandFingeringMatches) {
                 sb.append("R\tmatch\t${m.letter}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\t${m.noteId ?: ""}\n")
             }
+            for (f in result.uncircledFingers) {
+                sb.append("U\tcandidate\t${f.finger}\t${f.centerX}\t${f.centerY}\t${f.confidence}\t\t\t\n")
+            }
+            for (m in result.uncircledFingerMatches) {
+                sb.append("U\tmatch\t${m.finger}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\t${m.noteId ?: ""}\n")
+            }
             Files.writeString(dumpFingerings, sb.toString())
         }
         val noteCount = result.voices.sumOf { v -> v.count { it.rhythm.startsWith("note") } }

@@ -8,6 +8,7 @@ import com.guitarscore.core.omr.OmrFingeringDetector
 import com.guitarscore.core.omr.OmrFingeringConfig
 import com.guitarscore.core.omr.OmrRightHandFingeringConfig
 import com.guitarscore.core.omr.OmrRightHandFingeringDetector
+import com.guitarscore.core.omr.OmrUncircledFingerDetector
 import com.guitarscore.core.omr.detectPageLayout
 import com.guitarscore.core.omr.notationOnlyPage
 import com.guitarscore.core.omr.OmrInference
@@ -47,6 +48,7 @@ fun main(args: Array<String>) {
             "mask" -> mask(args.drop(1))
             "fingering" -> fingering(args.drop(1))
             "pima" -> pima(args.drop(1))
+            "digits" -> digits(args.drop(1))
             "layout" -> layout(args.drop(1))
             "homr" -> homr(args.drop(1))
             "homr-kotlin" -> homrKotlin(args.drop(1))
@@ -76,6 +78,9 @@ internal fun usage(): Nothing {
           omr-corpus pima --page <png> [--out <tsv>] [--crop-dir <dir>] [--no-deskew]
                               [--min-conf <0..1，调试漏检用>]
                               # 右手字母 p/i/m/a 候选（T-0507 第 21 批）；crop-dir 输出放大截图
+          omr-corpus digits --page <png> [--out <tsv>] [--crop-dir <dir>] [--no-deskew]
+                              [--min-conf <0..1，调试漏检用>]
+                              # 未圈左手数字 0–4 候选（T-0507 第 29 批）；crop-dir 输出放大截图
           omr-corpus layout --page <png> [--no-deskew]
                               # 打印版面检测结果（系统、线数、线距、内容带），供排查真实页漏检
           omr-corpus homr --page <png> --out <musicxml> [--tsv <tsv>] [--library <dir>]
@@ -284,6 +289,79 @@ private fun fingering(args: List<String>): Int {
     println(
         "fingering: ${pageFile.name} ${image.width}x${image.height} -> ${found.size} candidates " +
             "(${strings.size} circled string numbers) in $ms ms " +
+            "(systems=${layout.notationSystems().size})",
+    )
+    return 0
+}
+
+
+/**
+ * 未圈左手数字 0–4 候选扫描（T-0507 第 29 批）。与 [fingering]/[pima] 同一套命令行约定：
+ * 去倾斜（可关）→ 版面 → 纯图像检测，输出候选 TSV；`--crop-dir` 把每个候选连同周围
+ * 3 倍线距的上下文放大 3 倍存 PNG。真实页与截图有版权，只在本机核对、不进仓库。
+ */
+private fun digits(args: List<String>): Int {
+    val pageFile = option(args, "page")?.let { File(it) } ?: usage()
+    val outFile = option(args, "out")?.let { File(it) }
+    val cropDir = option(args, "crop-dir")?.let { File(it) }
+    val raw = loadGray(pageFile.toPath())
+    val image = if (args.contains("--no-deskew")) raw else OmrDeskewer().deskew(raw).image
+    val layout = detectPageLayout(image)
+    val minConf = option(args, "min-conf")?.toDoubleOrNull()
+    val detector = OmrUncircledFingerDetector(
+        if (minConf != null) {
+            com.guitarscore.core.omr.OmrUncircledFingerConfig(minDigitConfidence = minConf)
+        } else {
+            com.guitarscore.core.omr.OmrUncircledFingerConfig()
+        },
+    )
+    val t0 = System.nanoTime()
+    val found = detector.detect(image, layout)
+    val ms = (System.nanoTime() - t0) / 1_000_000
+
+    val pageId = pageFile.nameWithoutExtension
+    val sb = StringBuilder()
+    sb.append("page\tfinger\tcx\tcy\tconfidence\tsystem\tx0\ty0\tx1\ty1\n")
+    for (c in found) {
+        sb.append(
+            listOf(
+                pageId,
+                c.finger,
+                "%.1f".format(java.util.Locale.US, c.centerX),
+                "%.1f".format(java.util.Locale.US, c.centerY),
+                "%.2f".format(java.util.Locale.US, c.confidence),
+                c.systemIndex ?: -1,
+                c.bbox.left, c.bbox.top, c.bbox.right, c.bbox.bottom,
+            ).joinToString("\t"),
+        ).append("\n")
+    }
+    outFile?.let {
+        it.parentFile?.mkdirs()
+        it.writeText(sb.toString())
+    }
+
+    if (cropDir != null && found.isNotEmpty()) {
+        cropDir.mkdirs()
+        for ((i, c) in found.withIndex()) {
+            val box = c.bbox
+            val system = layout.systems.getOrNull(c.systemIndex ?: -1)
+            val margin = maxOf(12, ((system?.linePitchPx ?: 12.0) * 3.0).toInt())
+            val x0 = (box.left - margin).coerceAtLeast(0)
+            val y0 = (box.top - margin).coerceAtLeast(0)
+            val x1 = (box.right + margin).coerceAtMost(image.width)
+            val y1 = (box.bottom + margin).coerceAtMost(image.height)
+            val scale = 3
+            val out = BufferedImage((x1 - x0) * scale, (y1 - y0) * scale, BufferedImage.TYPE_BYTE_GRAY)
+            val g = out.createGraphics()
+            g.drawImage(grayToBuffered(image, x0, y0, x1 - x0, y1 - y0), 0, 0, (x1 - x0) * scale, (y1 - y0) * scale, null)
+            g.dispose()
+            val name = "%s-%02d-f%d-conf%.2f.png".format(pageId, i, c.finger, c.confidence)
+            ImageIO.write(out, "png", File(cropDir, name))
+        }
+    }
+
+    println(
+        "digits: ${pageFile.name} ${image.width}x${image.height} -> ${found.size} candidates in $ms ms " +
             "(systems=${layout.notationSystems().size})",
     )
     return 0

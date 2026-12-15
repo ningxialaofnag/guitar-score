@@ -484,3 +484,65 @@ class OmrRightHandFingeringDetector(val config: OmrRightHandFingeringConfig = ..
   三页耗时 9.0 / 8.7 / 10.3 s，识别音数与前批一致（236/263/301 音符 token）。
 - **限制**：未圈 0–4 左手手指、圈内 0/7–9、贴加线字母、手写体、力度 p 语义、真机耗时仍未解决；
   本批 UI 未在模拟器里逐屏走（junit 只覆盖数据层与导出）；**T-0507 仍 doing**。
+
+### 6.13 未圈左手数字 0–4（第 29 批）
+
+**问题**：ADR-013 记录了出版谱的事实：真实出版吉他谱普遍用**未圈数字 0–4**标左手手指
+（0=空弦、1–4=食指–小指），圈号 1–6 多为弦号；第 24–28 批只做了圈号 1–6 与右手 p/i/m/a，
+笔记仍写着「未圈 0–4 的指法是另一个语义通道」。这是 T-0507「指法标记识别」剩余的最大缺口。
+
+**改法**：
+
+1. 核心新增 `OmrUncircledFinger`（finger 0–4、center、confidence、bbox、systemIndex/noteIndex）
+   与 `OmrUncircledFingerDetector`（commonMain，纯图像）：
+   Otsu 二值化 → 整页 8 邻接连通域 → 只保留五线谱系统五条谱线之外、字形尺寸/面积合理的连通域
+   （高度 1.05–1.9 × 线距、宽度 0.15–1.15 × 线距）→ 落在圆形空洞里的字形跳过（圈内数字由
+   `OmrFingeringDetector` 产出，同一标记不双通道重复）→ 20×12 右手字母模板若最高分为
+   p/i/m/a 则按字母拒绝（小写 p 在 5×7 数字模板下会被误判为 0：0.52）→ 5×7 多字体数字模板
+   （`OmrCircleDigits.classifyGlyph`，与圈内数字共用）只收 0–4（门限 0.45）→ 平均笔画深度
+   ≤ 0.11 × 线距（指法数字实测约 0.074–0.095；粗体拍号/页码更大）→ 上下文过滤：
+   正上方 0.6×线距内有孤立小点按字母 i 拒绝；右下 0.7×线距内有句点按反复记号「1.」「2.」拒绝；
+   左右 1.2×线距内紧邻同尺寸字形（高度比 0.45–2.4）按罗马数字/多位数字/文字行整组拒绝。
+   低阈值 0.45 与圈号检测一致；实际真页命中分数 0.50–0.86。
+2. 接入：`OmrPageReading.uncircledFingers`（`OmrPageRecognizer` 可选注入 `uncircledFingerDetector`，
+   默认 null，注入后 `recognize` 在 modelPage 上检测并挂到最近音符）；`HomrPipeline` 默认启用
+   （`detectFingeringCandidates` 第 4 个参数，去倾斜→版面→检测→`DeskewMapping` 转回原图坐标），
+   新增 `HomrUncircledFingerMatch`（带 note_id，按 note token 横向最近 ≤2.5×线距、纵向 ≤8×线距）
+   与 `HomrRecognitionResult.uncircledFingers/uncircledFingerMatches`。自动识别结果不改。
+3. App：`HomrProofreadingPage.uncircledFingerMatches` 透传；warnings 增加「未圈左手数字候选 N 个
+   （0–4；出版谱常用作左手指法，仅作为候选）」。校对页选中音后逐候选显示「未圈 N 置信度%」：
+   1–4 给「左N」按钮（走既有 `applyLeftHandFinger`，人工点选才写 `left_finger`，来源
+   ORIGINAL_PRINT）；0 只显示「0 = 空弦（契约用 left_finger=null，不需要写入）」，不提供写入。
+   计数行增加「未圈左手数字候选 N 个」。
+4. CLI：新增 `omr-corpus digits --page … [--out] [--crop-dir] [--no-deskew] [--min-conf]`（与
+   `fingering`/`pima` 同一约定，crop 文件名 `doc-id-fN-conf.png`）；`homr-kotlin --dump-fingerings`
+   增加 `U` 行（candidate/match，末列 note_id）。
+
+**验证**：
+
+- `:core:omr:jvmTest` **203→213** 全绿：新增 `OmrUncircledFingerTest` 9 例（0–4 顺序检出、
+  5–9 拒绝、圈内数字不在未圈通道重复、字母 p 拒绝、带点 1 按 i 拒绝、右下句点按反复记号拒绝、
+  贴邻字形整组拒绝、挂接最近音符、超距不挂接）；`HomrFingeringCandidatesTest` 新增 1 例验证
+  斜页（1.5°）去倾斜后检出数字并映射回原图。`:ios:app:jvmTest` **100→102** 全绿：
+  `HomrOmrAdapterTest` 验证未圈数字透传/警告/带 note_id/不写入事件；`ProofreadingFlowTest`
+  验证 1–4 采用为 left_finger（来源 ORIGINAL_PRINT、导出 `<fingering>1</fingering>` 往返、
+  其余事件不变、不引入 ERROR），0 不可写入、休止符拒绝。`:tools:omr-corpus:test` 18 全绿。
+  iOS/Android 编译通过。
+- **138 页真实出版谱抽样**（与第 25/28 批同一批 `/tmp/fingering-survey/pages`，23 本 × 6 页）：
+  **2593 个候选 / 107 页**（0:328、1:919、2:394、3:288、4:664），逐页计数 1–114 个，检测
+  约 120–140 ms/页（含整页空洞扫描与连通域）。doc12 p0030 66 个（该页两个真实指法组
+  `0 1 3 4`、`1 2 4 1` 的 8 个数字全部检出且逐张目视正确，另有开头 2 等）；doc15 p0006
+  114 个（已核对 4、1、2 等）；doc16 p0008 70 个、doc21 p0021 86 个目视与真实指法一致；
+  低候选页抽查：doc04 p0009、doc08 p0034、doc19 p0018、doc19 p0031、doc20 p0042 的候选为真。
+  **已知误报/误判**：和弦名文字（doc03 p0031 的 `C9/ad`，9 的笔画被判 0）、页面小竖块
+  （doc11 p0002）、粗体数字「28」中的 2（doc02 p0005）、方框内的反复/结尾数字
+  （doc14 p0012，边框未纳入间距判断）、粗体实心字体的 4 被判 1（doc17 p0003）；这些多在
+  低候选页且挂接不到音符或可在校对页人工忽略。高候选页（有大量真实指法）未见成片误报。
+- **真实 6 模型端到端**（CPU，`homr-kotlin --guitar-8vb --dump-fingerings`）：doc12 p0030
+  U 候选 66 / 挂接 61（note_id 全部在重建的 246 个 note_id 内；L 14/8、R 17/17、S 3/3 与第 28
+  批不变）；doc01 p0084 U 2/2（290 个 note_id 内）；doc16 p0001 U 25/25（333 个 note_id 内）；
+  三页耗时 9.7 / 9.7 / 11.4 s。挂接失败的 5 个候选在 doc12 p0030，均为横向距离超过
+  2.5×线距或没有音符 token 的位置。
+- **限制**：只识别谱表外的未圈数字（两线之间不识别）；贴着符梁/符干/加线的数字未做擦除分离；
+  手写体未覆盖；0 只作提示不写值；低候选页的误报见上；本批 UI 未在模拟器里逐屏运行（junit
+  只覆盖数据层/导出）；真机耗时仍缺。**T-0507 仍 doing**。

@@ -4,6 +4,7 @@ import com.guitarscore.core.omr.GrayImage
 import com.guitarscore.core.omr.GrayImageRotator
 import com.guitarscore.core.omr.OmrFingeringDetector
 import com.guitarscore.core.omr.OmrRightHandFingeringDetector
+import com.guitarscore.core.omr.OmrUncircledFingerDetector
 import com.guitarscore.core.omr.PageLayout
 import com.guitarscore.core.omr.PixelRect
 import com.guitarscore.core.omr.StaffKind
@@ -35,8 +36,14 @@ class HomrFingeringCandidatesTest {
     )
 
     private val digit5 = arrayOf("#####", "#....", "####.", "....#", "....#", "#...#", ".###.")
+    private val digit2 = arrayOf(".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####")
 
-    private fun page(glyphLeft: Int, glyphTop: Int, circledFiveAt: Pair<Int, Int>? = null): GrayImage {
+    private fun page(
+        glyphLeft: Int,
+        glyphTop: Int,
+        circledFiveAt: Pair<Int, Int>? = null,
+        uncircledDigitAt: Pair<Int, Int>? = null,
+    ): GrayImage {
         val w = 640
         val h = 480
         val px = ByteArray(w * h) { 255.toByte() }
@@ -65,6 +72,14 @@ class HomrFingeringCandidatesTest {
             val left = cx - 5 * scale / 2
             for (gy in digit5.indices) for (gx in digit5[gy].indices) {
                 if (digit5[gy][gx] != '#') continue
+                for (sy in 0 until scale) for (sx in 0 until scale) ink(left + gx * scale + sx, top + gy * scale + sy)
+            }
+        }
+        if (uncircledDigitAt != null) {
+            val (left, top) = uncircledDigitAt
+            val scale = 4
+            for (gy in digit2.indices) for (gx in digit2[gy].indices) {
+                if (digit2[gy][gx] != '#') continue
                 for (sy in 0 until scale) for (sx in 0 until scale) ink(left + gx * scale + sx, top + gy * scale + sy)
             }
         }
@@ -138,6 +153,34 @@ class HomrFingeringCandidatesTest {
             "未倾斜页不应平移：direct=$direct found=$found",
         )
         assertEquals(direct.bbox, found.bbox)
+    }
+
+    @Test
+    fun uncircledDigitIsDetectedAndMappedBackOnSkewedPage() {
+        // 第 29 批：未圈左手数字 0–4 同样要先去倾斜再检测，并把候选坐标映射回原图。
+        val upright = page(300, 120, uncircledDigitAt = 420 to 100)
+        val base = OmrUncircledFingerDetector().detect(upright, layout())
+        val direct = base.singleOrNull { it.finger == 2 }
+        assertNotNull(direct, "未倾斜页应检出一个 2：$base")
+        assertEquals(0, direct.systemIndex)
+        assertTrue(direct.centerY < 200.0, "候选应在谱表上方：${direct.centerY}")
+
+        val skewed = GrayImageRotator.rotate(upright, 1.5)
+        val result = detectFingeringCandidates(
+            skewed,
+            OmrFingeringDetector(),
+            OmrRightHandFingeringDetector(),
+            OmrUncircledFingerDetector(),
+        )
+        val found = result.uncircledFingers.singleOrNull { it.finger == 2 }
+        assertNotNull(found, "斜页去倾斜后应仍检出 2：${result.uncircledFingers}")
+        assertEquals(0, found.systemIndex, "系统编号应来自去倾斜后的版面")
+        val distance = hypot(found.centerX - 430.0, found.centerY - 114.0)
+        assertTrue(distance <= 8.0, "映射回原图后应落在数字附近（偏差 $distance px）：$found")
+        assertTrue(
+            found.bbox.left >= 0 && found.bbox.right <= 640 && found.bbox.top >= 0 && found.bbox.bottom <= 480,
+            "映射后的包围盒应仍在页面内：${found.bbox}",
+        )
     }
 
     @Test
