@@ -51,7 +51,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：二十八个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：二十九个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -63,10 +63,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以二十八张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以二十九张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）二十八张基线
+ *   baseline <outDir>                          生成（或更新）二十九张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -163,7 +163,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十八个用例 ────────────────────────────────────────────────────────
+// ── 二十九个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -194,6 +194,7 @@ private fun cases(): List<VisualCase> = listOf(
     graceTypesCase(),
     shortRestsCase(),
     pureStaffCase(),
+    arcStackCase(),
 )
 
 /**
@@ -1181,6 +1182,49 @@ private fun pureStaffCase(): VisualCase {
     )
 }
 
+private fun arcStackCase(): VisualCase {
+    // L-D6c 补记二：两条嵌套连音线（m0）+ 两条同端点连音线（m1）。
+    // 全部符干向下，弧都在上方，便于看错层；端点仍必须贴着符头。
+    val outerSlur = note("m0e0", 0, 0, 67, 1, 3, 3, "p", slurIds = listOf("s-outer"))
+        .copy(stem_direction = StemDirection.DOWN)
+    val m0e1 = note(
+        "m0e1", 0, 480, 71, 1, 7, 4, null, slurIds = listOf("s-outer", "s-inner"),
+    ).copy(stem_direction = StemDirection.DOWN)
+    val m0e2 = note(
+        "m0e2", 0, 960, 69, 1, 5, 3, null, slurIds = listOf("s-inner", "s-outer"),
+    ).copy(stem_direction = StemDirection.DOWN)
+    val m0e3 = note("m0e3", 0, 1440, 67, 1, 3, 2, null, slurIds = listOf("s-outer"))
+        .copy(stem_direction = StemDirection.DOWN)
+    val m0 = measure(0, listOf(outerSlur, m0e1, m0e2, m0e3))
+
+    val m1e0 = note("m1e0", 1, 0, 67, 1, 3, 3, "p").copy(stem_direction = StemDirection.DOWN)
+    val m1e1 = note(
+        "m1e1", 1, 480, 69, 1, 5, 4, null, slurIds = listOf("s-dup-a", "s-dup-b"),
+    ).copy(stem_direction = StemDirection.DOWN)
+    val m1e2 = note(
+        "m1e2", 1, 960, 71, 1, 7, 2, null, slurIds = listOf("s-dup-a", "s-dup-b"),
+    ).copy(stem_direction = StemDirection.DOWN)
+    val m1e3 = note("m1e3", 1, 1440, 67, 1, 3, 3, null).copy(stem_direction = StemDirection.DOWN)
+    val m1 = measure(1, listOf(m1e0, m1e1, m1e2, m1e3))
+
+    return VisualCase(
+        id = "29-arc-stack",
+        title = "多弧错层：嵌套连音线与同端点连音线",
+        why = "嵌套时长弧要让到短弧外侧，同端点两条弧不能重合；端点仍贴符头，不能把行高撑出页边",
+        score = scoreOf(
+            "29-arc-stack",
+            listOf(m0, m1),
+            slurs = listOf(
+                Slur("s-outer", "m0e0", "m0e3", SlurKind.LEGATO),
+                Slur("s-inner", "m0e1", "m0e2", SlurKind.LEGATO),
+                Slur("s-dup-a", "m1e1", "m1e2", SlurKind.LEGATO),
+                Slur("s-dup-b", "m1e1", "m1e2", SlurKind.LEGATO),
+            ),
+        ),
+        expectedPrintedEvents = 8,
+    )
+}
+
 private fun dynamicsCase(): VisualCase {
     val m0 = measure(
         0,
@@ -1837,6 +1881,18 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
                 if (abs(height - staffHeight) > 1e-6) {
                     problems += "纯五线谱行高应为 $staffHeight，实际 $height（含六线谱空高）"
                 }
+            }
+        }
+        "29-arc-stack" -> {
+            if ((counts["slur"] ?: 0) != 4) {
+                problems += "应有 4 条连音弧（嵌套 2 + 同端点 2），实际 ${counts["slur"] ?: 0}"
+            }
+            val slurs = rendered.glyphs.filter { it.kind == "slur" }
+            val duplicate = slurs.groupBy { it.x to it.width }.values.filter { it.size == 2 }
+            if (duplicate.size != 1) {
+                problems += "应恰有一对同端点弧（同 x/宽），实际 ${duplicate.size} 对"
+            } else if (duplicate.single().distinctBy { it.y to it.height }.size != 2) {
+                problems += "同端点的两条弧仍完全重合，没有错层"
             }
         }
     }
