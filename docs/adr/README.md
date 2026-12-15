@@ -2964,6 +2964,55 @@ L-D6b 起节奏字形已按 `duration_tick` 画出二分/全音符空心符头�
   `docs/handoff/route-rests.md`（新）、`route-diff.md`、`renderer.md`、
   `agents/status.yaml` 的 T-0301/T-0306。
 
+### ADR-053：斜符杠（L-D6f，T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6f）、T-0306（视觉回归）
+- 证据：`GlyphFactory` 的符杠斜度/整组平移与符干端点、
+  `LayoutRules.beam_slope_limit_spaces_per_space`、`SystemPainter.drawBeam`
+  （`core/layout`、`ui/render`）；`RhythmGlyphTest` 新增 5 例、
+  `RendererContractTest` 新增 1 例；`:core:layout:jvmTest` 170→**175**、
+  `:ui:jvmTest` 88→**89**、全仓 `jvmTest` **1358 例**全绿；视觉 15 例
+  （`12-rhythm` 与 `14-dots` 重出，其余 13 张逐文件未变），**15/15 0 px**；
+  iOS arm64 与 Android `assembleDebug` 通过；详见
+  [`docs/handoff/route-beam-slope.md`](../handoff/route-beam-slope.md)。
+
+#### 背景
+
+L-D6b 把符杠画成水平矩形，高度取组内最高音（上符干）或最低音（下符干）的符干端点。
+上行/下行音型中，低音或高音一侧的符干会被迫拉长，看起来像整组吊在一根横梁上；
+中间高音如果只按首末音取斜度，又会被斜线切短符干。L-D6f 补上斜度与整组约束。
+
+#### 决定
+
+1. **不新增契约字段**。`Glyph.kind` 仍为 `beam`；`text=null` 表示水平符杠（与 L-D6b
+   兼容），斜符杠写 `s:<千分比>`，表示每逻辑 px 横向的纵向位移（canvas y 向下为正）。
+2. **斜率来自首末列外缘期望值**：上符干 `topCenter − stem_length`，下符干
+   `bottomCenter + stem_length`；原始斜率夹到 ±`beam_slope_limit_spaces_per_space`
+   （默认 0.5，范围 0..2）。
+3. **整组平移**：上符干若中间音要求更高，整条斜线向上平移；下符干反之向下平移，
+   保证组内每根符干不短于原水平口径。主/次符杠与符干端点都从同一条斜线派生。
+4. **渲染用粗线**：`SystemPainter.drawBeam` 对 `s:` token 按盒中心画一条粗线（默认
+   butt 端帽），得到实心四边形；水平符杠仍用 `fillRect`。不新增跨平台多边形图元。
+5. **规则/版本**：新增 `beam_slope_limit_spaces_per_space`；规则 1.10.0→**1.11.0**
+   （演奏预设同步）、`ENGINE_VERSION` 0.13.0→**0.14.0**、`layout_id` 加该字段；
+   `RenderRules` 不变。
+6. **视觉门禁**：`12-rhythm`（十六分/八分符杠）与 `14-dots`（附点八分+十六分）
+   因真实斜度重出，其余 13 张未变；普通检查 15/15 0 px。
+
+#### 后果
+
+- 正面：符杠跟随首末音符倾斜；中间高音不会让符干变短；主/次符杠与符干共享同一
+  斜线；水平符杠及 `text=null` 的旧结果与缓存数据保持兼容。
+- 代价/已知边界：斜度只做千分比 token 量化，未吸附半/整 space 制谱网格；符杠
+  端点按首末外缘决定，未做符头/加线碰撞；`system_padding_*` 未按符干/符杠重算，
+  极端音高仍可能进入相邻 system 留白；符杠缺口、装饰音符干、128 分及更短休止仍缺。
+- 影响：`core/layout`（GlyphFactory/LayoutRules/ScoreLayoutEngine/RhythmGlyphTest/
+  LayoutContractEdgeTest）、`ui/render`（SystemPainter/RendererContractTest）、
+  `core-test/visual`（12-rhythm.png、14-dots.png）、`docs/handoff/route-beam-slope.md`
+  （新）、`route-diff.md`、`route-rhythm.md`、`renderer.md`、`agents/status.yaml`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
