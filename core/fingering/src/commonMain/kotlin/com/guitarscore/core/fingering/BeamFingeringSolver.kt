@@ -603,6 +603,16 @@ class BeamFingeringSolver(
         private val holdStarts: Set<Pair<Int, Int>> =
             problem.ties.map { it.fromChordIndex to it.fromNoteIndex }.toSet()
 
+        /**
+         * 路线 H-32（反复两遍同一小节指法一致）：同一 `note_id` 在时间轴里出现多次时，
+         * 后面每一次的 (弦, 品, 左手手指) 都必须与首次出现一致。
+         *
+         * 键是「当前事件下标」，值是该事件里需要和更早出现对齐的音。首次出现本身
+         * 不受限（它只是给后面的出现立规矩）。同 `note_id` 在同一个和弦里重复已被
+         * [FingeringChord] 的校验拒绝，所以首次出现一定在更早的事件里。
+         */
+        private val repeatNeeds: Map<Int, List<RepeatNeed>> = buildRepeatNeeds()
+
         private val objectives: List<Objective> =
             Objective.entries.take(settings.maxCandidates)
 
@@ -989,6 +999,82 @@ class BeamFingeringSolver(
             return true
         }
 
+        // ── H-32 反复一致性 ────────────────────────────────────────────────
+
+        /**
+         * 扫描整份问题，找出每个 `note_id` 的首次出现；之后的每次出现都在所属事件上
+         * 记一条 [RepeatNeed]。
+         */
+        private fun buildRepeatNeeds(): Map<Int, List<RepeatNeed>> {
+            val first = HashMap<String, Pair<Int, Int>>()
+            val needs = LinkedHashMap<Int, MutableList<RepeatNeed>>()
+            for ((stepIndex, chord) in problem.chords.withIndex()) {
+                for ((noteIndex, note) in chord.notes.withIndex()) {
+                    val firstOccurrence = first[note.noteId]
+                    if (firstOccurrence == null) {
+                        first[note.noteId] = stepIndex to noteIndex
+                    } else {
+                        needs.getOrPut(stepIndex) { mutableListOf() } += RepeatNeed(
+                            noteId = note.noteId,
+                            noteIndex = noteIndex,
+                            firstStep = firstOccurrence.first,
+                            firstNoteIndex = firstOccurrence.second,
+                        )
+                    }
+                }
+            }
+            return needs
+        }
+
+        /**
+         * 从 [node] 的祖先里取首次出现的落位，得到本事件必须保持的 (弦, 品, 手指)。
+         *
+         * 首次出现不在当前束链上（`solveRange` 局部重算窗口跨过了反复）时跳过该要求；
+         * 这与「整段求解必然执行、局部窗口内尽力执行」的边界一致，窗口外的反复由
+         * 下一次整段求解补齐。
+         */
+        private fun repeatRequirementsFor(
+            stepIndex: Int,
+            node: Node,
+        ): List<RepeatPlacement>? {
+            val needs = repeatNeeds[stepIndex] ?: return null
+            val required = ArrayList<RepeatPlacement>(needs.size)
+            for (need in needs) {
+                var cursor: Node? = node
+                var found: FingerPlacement? = null
+                while (cursor != null) {
+                    if (cursor.step == need.firstStep) {
+                        found = cursor.shape.placementFor(need.firstNoteIndex)
+                        break
+                    }
+                    if (cursor.step < need.firstStep) break
+                    cursor = cursor.parent
+                }
+                if (found == null) continue
+                required += RepeatPlacement(
+                    noteIndex = need.noteIndex,
+                    stringNumber = found.stringNumber,
+                    fret = found.fret,
+                    finger = found.finger,
+                )
+            }
+            return required.ifEmpty { null }
+        }
+
+        /** 目标手型是否保持首次出现的 (弦, 品, 手指)。手指也算「指法一致」的一部分。 */
+        private fun satisfiesRepeat(
+            required: List<RepeatPlacement>,
+            shape: HandShape,
+        ): Boolean {
+            for (requirement in required) {
+                val placement = shape.placementFor(requirement.noteIndex) ?: return false
+                if (placement.stringNumber != requirement.stringNumber) return false
+                if (placement.fret != requirement.fret) return false
+                if (placement.finger != requirement.finger) return false
+            }
+            return true
+        }
+
         // ── 初始束 ────────────────────────────────────────────────────────
 
         private fun initialBeams(): List<List<Node>> {
@@ -1109,6 +1195,7 @@ class BeamFingeringSolver(
 
                 for (node in beam) {
                     deadline.check()
+                    val repeatRequired = repeatRequirementsFor(stepIndex, node)
                     val parentChord = problem.chords[node.step]
                     val fromStep = HandShapeStep(
                         shape = node.shape,
@@ -1135,6 +1222,9 @@ class BeamFingeringSolver(
                             val augmented = augment(effective, holdsAtTarget, chordNoteIds) ?: continue
                             effective = augmented.shape
                             effectiveIds = augmented.noteIds
+                        }
+                        if (repeatRequired != null && !satisfiesRepeat(repeatRequired, effective)) {
+                            continue
                         }
                         if (hasPendingSlurs && !slurTargetsSatisfied(node.pendingSlurs, stepIndex, effective)) {
                             continue
@@ -1809,6 +1899,22 @@ class BeamFingeringSolver(
         val deviation: Int,
         /** 旋律 4b 破坏分 × 权重（F-02）；关闭旋律优先/权重 0 时恒 0，已计入 [cost]。 */
         val melodyPenalty: Double,
+    )
+
+    /** H-32：本事件里的一个后续出现，必须复用 [firstStep] 首次出现时的落位。 */
+    private class RepeatNeed(
+        val noteId: String,
+        val noteIndex: Int,
+        val firstStep: Int,
+        val firstNoteIndex: Int,
+    )
+
+    /** H-32：从首次出现取到的落位，按本事件的手型音下标比对。 */
+    private class RepeatPlacement(
+        val noteIndex: Int,
+        val stringNumber: Int,
+        val fret: Int,
+        val finger: LeftFinger?,
     )
 
     private class Node(

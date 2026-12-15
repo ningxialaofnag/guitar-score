@@ -521,6 +521,8 @@ class FingeringSolverImpl(
         val chordIndex: Int,
         val noteIndex: Int,
         val kind: SlurKind?,
+        /** 该出现是连音起点（契约只给起点填 `slur_kinds`）。 */
+        val isStart: Boolean = false,
     )
 
     /**
@@ -560,7 +562,9 @@ class FingeringSolverImpl(
 
         val chords = ArrayList<FingeringChord>(groups.size)
         val stepOfLinear = IntArray(events.size) { -1 }
-        val noteKey = HashMap<String, Pair<Int, Int>>() // note_id -> (step, noteIndex)
+        // H-32：反复展开后同一 note_id 会出现在多个 linear_index 上，延音/连音的配对
+        // 必须按 linear_index 定位，不能用 note_id 建表（后一遍会覆盖前一遍的位置）。
+        val noteIndexOfLinear = IntArray(events.size) { -1 }
         for ((onsetTick, groupEvents) in groups) {
             val sorted = groupEvents.sortedBy { it.linear_index }
             val sounding = ArrayList<LinearEvent>(sorted.size)
@@ -591,7 +595,7 @@ class FingeringSolverImpl(
                     harmonic = harmonicOf(event, midi),
                 )
                 stepOfLinear[event.linear_index] = stepIndex
-                noteKey[event.note_id] = stepIndex to noteIndex
+                noteIndexOfLinear[event.linear_index] = noteIndex
             }
             val chordId = if (sorted.size > 1) sorted.first().note_id else null
             chords += FingeringChord(
@@ -637,8 +641,10 @@ class FingeringSolverImpl(
             val eventVibrato = event.source_event.techniques?.vibrato != null
             val eventHarmonic = harmonicOf(event, pitch)
             if (tie.is_tie_start && !tie.is_tie_stop) {
-                val position = noteKey[event.note_id] ?: continue
-                openTies.getOrPut(pitch) { ArrayList() } += position
+                val stepIndex = stepOfLinear[event.linear_index]
+                if (stepIndex < 0) continue
+                openTies.getOrPut(pitch) { ArrayList() } +=
+                    (stepIndex to noteIndexOfLinear[event.linear_index])
             } else if (tie.is_tie_stop && !tie.is_tie_start) {
                 val stack = openTies[pitch]
                 if (stack.isNullOrEmpty()) continue
@@ -664,30 +670,37 @@ class FingeringSolverImpl(
                         endMs = (event.onset_tick + event.duration_tick) * tickToMs,
                     )
                 }
-                noteKey[event.note_id]?.let { openTies.getOrPut(pitch) { ArrayList() } += it }
+                val stepIndex = stepOfLinear[event.linear_index]
+                if (stepIndex >= 0) {
+                    openTies.getOrPut(pitch) { ArrayList() } +=
+                        (stepIndex to noteIndexOfLinear[event.linear_index])
+                }
             }
         }
 
-        // 连音：同一个 slur_id 的相邻端点配对。种类取起点事件的 `slur_kinds`（契约：
-        // 只有作为起点的那个事件带种类）；拿不到（空 map / 旧时间轴）才退回 LEGATO。
+        // 连音：同一个 slur_id 的端点配对。契约保证只有起点事件带 `slur_kinds`，所以
+        // 起点 = `slur_kinds` 里含该 id 的出现，配给它的下一个出现；老时间轴（slur_kinds
+        // 全空）无法区分起点，退回旧口径「相邻出现两两配对」。反复展开后每个 slur_id 会
+        // 出现「起点、终点、起点、终点」，只有按起点配对才不会把前一遍终点配给后一遍起点。
         val slurs = ArrayList<FingeringSlur>()
         val slurOccurrences = LinkedHashMap<String, MutableList<SlurOccurrence>>()
         for (event in events) {
-            val position = noteKey[event.note_id] ?: continue
+            val stepIndex = stepOfLinear[event.linear_index]
+            if (stepIndex < 0) continue
+            val noteIndex = noteIndexOfLinear[event.linear_index]
             for (slurId in event.source_event.slur_ids) {
                 slurOccurrences.getOrPut(slurId) { mutableListOf() } += SlurOccurrence(
-                    chordIndex = position.first,
-                    noteIndex = position.second,
+                    chordIndex = stepIndex,
+                    noteIndex = noteIndex,
                     kind = event.slur_kinds[slurId],
+                    isStart = event.slur_kinds.containsKey(slurId),
                 )
             }
         }
         for ((_, occurrences) in slurOccurrences) {
             if (occurrences.size < 2) continue
-            for (index in 1 until occurrences.size) {
-                val from = occurrences[index - 1]
-                val to = occurrences[index]
-                if (from.chordIndex == to.chordIndex) continue
+            fun addSlur(from: SlurOccurrence, to: SlurOccurrence) {
+                if (from.chordIndex == to.chordIndex) return
                 val ordered = if (from.chordIndex < to.chordIndex) from to to else to to from
                 slurs += FingeringSlur(
                     fromChordIndex = ordered.first.chordIndex,
@@ -697,6 +710,17 @@ class FingeringSolverImpl(
                     // 种类在起点事件上；相邻两遍起点判定按时间轴顺序，不是按 note_id。
                     kind = ordered.first.kind ?: SlurKind.LEGATO,
                 )
+            }
+            val starts = occurrences.indices.filter { occurrences[it].isStart }
+            if (starts.isEmpty()) {
+                for (index in 1 until occurrences.size) {
+                    addSlur(occurrences[index - 1], occurrences[index])
+                }
+            } else {
+                for (startIndex in starts) {
+                    val target = occurrences.getOrNull(startIndex + 1) ?: continue
+                    addSlur(occurrences[startIndex], target)
+                }
             }
         }
 
