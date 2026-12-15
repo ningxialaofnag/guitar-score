@@ -156,6 +156,22 @@ class TunerTest {
     }
 
     @Test
+    fun all_six_open_strings_detected_with_ninety_ms_window_at_48k() {
+        // T-0303：90 ms 窗在 48 kHz 上是 4320 个样本，超过 PitchDetector 旧的固定 4096 FFT；
+        // 修复前谐波校验会整帧返回 0，iPad 若跑在 48 kHz 调音器将完全没读数。
+        for (string in StandardTuning.strings) {
+            val result = analyzeNoisyPluck(string.frequencyHz, detuneCents = 0.0, sampleRate = 48_000)
+            assertTrue(result.detected, "${string.label} 48 kHz 未检出")
+            assertTrue(result.confidence >= 0.6, "${string.label} 48 kHz 置信度 ${result.confidence}")
+            val cents = centsBetween(result.frequencyHz, string.frequencyHz)
+            assertTrue(
+                abs(cents) <= 5.0,
+                "${string.label} 48 kHz 测得 ${result.frequencyHz} Hz（${cents} 音分）",
+            )
+        }
+    }
+
+    @Test
     fun detuned_string_is_measured_in_cents() {
         val e2 = StandardTuning.byNumber.getValue(6)
         for (offset in listOf(-30.0, -12.0, 20.0, 35.0)) {
@@ -197,8 +213,8 @@ class TunerTest {
         frequencyHz: Double,
         detuneCents: Double,
         humAmplitude: Double = 0.06,
+        sampleRate: Int = 44_100,
     ): AnalysisResult {
-        val sampleRate = 44_100
         val totalSeconds = 1.3
         val noiseSeconds = 0.15
         val totalSamples = (totalSeconds * sampleRate).toInt()

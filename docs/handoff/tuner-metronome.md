@@ -392,3 +392,93 @@ G0 其余检查（KMP 编译、视觉回归、写权边界 A4、依赖方向、�
 `agents/status.yaml` 已把 T-0303 记为 done。音孔版真机截图在设备解锁后再次尝试
 `devicectl device process launch ... -- --tuner-demo -40`，仍返回 `Locked`，留作外部项；
 真琴弦读数同样需要用户拨弦。两者不阻塞交付。
+
+## 7. 2026-12-15 23:20 真实录音回放：发现并修复 48 kHz 音高检测 bug
+
+### 7.1 目的与语料
+
+真机读数要用户拨弦，而 iPad 当时仍锁屏（`devicectl` 报 `Locked`）。先在用户提供真机之前，
+用公开的真实古典吉他录音走一遍 App 同一个 `TunerEngine`，验证「接入真琴声」这一段。
+
+- 语料：[Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound) 的
+  **Meta Nylon Guitar**，CC0 1.0，固定 commit `514c926efecdb3c7812bf00eedf8e5c8d61dd681`；
+  尼龙弦古典吉他，六根空弦 × `Vel01Finger` / `Vel02Pick` / `Vel03Pick` 三个动态层 = 18 个
+  48 kHz 单声道 OGG 预览（仓库自带 `SHA256SUMS`）。
+- 取数：`tools/tuner-corpus/fetch_open_strings.sh` 下载并按 `SHA256SUMS` 逐个校验，
+  用 `ffmpeg` 解码成 48 kHz / 16-bit 单声道 WAV；数据放 `build/tuner-corpus`，不进仓库。
+  脚本里的 ffmpeg 必须加 `-nostdin`：否则它在 for 循环里会吃掉下一个文件名的首字符
+  （实测 `INSGuitar...` 变成 `NSGuitar...`）。
+- 回放：`TunerRealAudioTest` 用一个只读 PCM 文件的假 `PlatformAudioCapture` 驱动真实
+  `TunerEngine`，采集、降噪、90 ms 取窗、音高检测、平滑全部走 App 代码。
+
+### 7.2 发现：48 kHz × 90 ms 的音高永远检不出
+
+`PitchDetector` 的频域谐波校验固定用 4096 点 FFT，旧实现 `harmonicSupport` 开头是
+`if (length > FFT_SIZE) return 0.0`。TunerEngine 的默认分析窗是 90 ms：
+
+| 采样率 | 90 ms 样本数 | 旧 FFT 校验 | 结果 |
+|---|---:|---|---|
+| 44.1 kHz | 3969 | 3969 ≤ 4096 | 正常 |
+| 48 kHz | 4320 | 4320 > 4096 → 0 | **谐波支撑 0 → 置信度 0 → 全部未检出** |
+
+`AudioCaptureConfig.preferredSampleRateHz` 写的是 44.1 kHz，但 iOS 实际交付的采样率由
+`AVAudioSession` / 硬件决定，iPad 完全可能跑在 48 kHz。此前的合成测试都在 44.1 kHz，
+真机又只验过 OMR 和采集延迟，没做过调音器真弦读数，所以这个 bug 一直藏着。
+
+修复前实测（同一份真实 A2 录音）：
+
+- 48 kHz 走 `TunerEngine`：`analyses=66`、`detections=0`、读数为空；
+- 同一录音重采样到 44.1 kHz：检出 110.14 Hz（conf 0.998）；
+- 合成 110 Hz 在 48 kHz / 90 ms 不检出，在 44.1 kHz 检出。
+
+### 7.3 修复
+
+`harmonicSupport` 不再在窗长 > 4096 时直接判零：谐波校验只取前
+`min(length, 4096)` 个样本，Hann 窗长度取 `min(analysisSamples, 4096)`；YIN 音高估计仍用
+完整分析窗。44.1 kHz × 90 ms 的窗长与窗函数和原来逐值一致，既有基线不变。
+
+测试：
+
+- `:core:audio` 新增 `48 kHz tuner window of 90 ms is detected`（六根空弦各 4320 样本的
+  合成谐波音，全部检出并判对 MIDI）；
+- `:ios:app` 的 `TunerTest` 新增 48 kHz 的端到端合成拨弦（同一个噪声门 + 音高检测链路）；
+- `TunerRealAudioTest`（`ios/app/src/jvmTest`，JVM 专用）用 18 个真实空弦录音走完整
+  `TunerEngine`；没有设置 `TUNER_REAL_AUDIO_DIR` 时跳过（外部语料，CI 不依赖）。
+
+### 7.4 修复后的真实录音结果
+
+命令（先取数、再跑测试）：
+
+```bash
+tools/tuner-corpus/fetch_open_strings.sh
+TUNER_REAL_AUDIO_DIR="$PWD/build/tuner-corpus/wav" \
+  ./gradlew :ios:app:jvmTest --tests '*TunerRealAudioTest*' --info
+```
+
+18/18 检出，18/18 自动选弦正确；同一根弦三个动态层的读数极差最大 **4.9 音分**（B3）。
+中位音高相对标准定弦的音分（负 = 偏低，正 = 偏高）：
+
+| 弦 | Vel01Finger | Vel02Pick | Vel03Pick | 三层极差 |
+|---|---:|---:|---:|---:|
+| 1 弦 E4 | −9.1 | −9.1 | −8.4 | 0.7 |
+| 2 弦 B3 | −6.3 | −5.1 | −1.4 | 4.9 |
+| 3 弦 G3 | −5.6 | −3.6 | −2.8 | 2.8 |
+| 4 弦 D3 | −1.8 | +0.4 | −0.5 | 2.2 |
+| 5 弦 A2 | +1.2 | +1.5 | +1.1 | 0.4 |
+| 6 弦 E2 | −5.9 | −2.7 | −1.7 | 4.2 |
+
+这些音分是这把琴在录制时的实际音高（高音 E 偏低了约 9 音分），**不是算法误差**；
+测试不把 A=440 当录音真值，只断言：能检出、自动选中正确的弦、音分偏差不超过 50 音分
+（防八度/邻弦级粗错）、同一根弦三层中位数极差 ≤ 5 音分。
+
+测试计数：`:core:audio:jvmTest` 111、`:ios:app:jvmTest` 168，均全绿（后者含未设置
+`TUNER_REAL_AUDIO_DIR` 时直接返回的真实录音用例）。
+
+### 7.5 仍然没验的
+
+- iPad 真机上的实时麦克风、输入增益、权限、48 kHz 路径仍未验证；已安装到 iPad 的包是
+  修复前构建，需要在解锁后重新签名安装（或重跑 `ios/sign_and_install.sh`）再拨弦验收。
+- 这 18 个样本是真实尼龙弦古典吉他，但不是用户那台琴/用户房间的声学环境；绝对音高
+  偏差只能说明当时那把琴的调音状态。
+- 真实录音测试依赖外部语料，CI/G0 不设置 `TUNER_REAL_AUDIO_DIR` 时会跳过，不能把
+  「测试通过」当成「真实录音已跑」。
