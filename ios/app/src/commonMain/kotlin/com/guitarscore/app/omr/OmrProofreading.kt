@@ -54,6 +54,39 @@ class ProofreadingModel(
     }
 }
 
+/**
+ * 识别前检查（T-0507 相册/相机导入）：页面已解码、质量已评分（方案 §6.2），
+ * 还没有跑 6 个 homr 模型。界面先展示预览与警告，用户确认「开始识别」才继续。
+ */
+class PageInspection(
+    val file: PickedRecognitionFile,
+    val pageIndex: Int,
+    val pageCount: Int,
+    val decoded: DecodedPageImage,
+    val quality: OmrPageQuality,
+)
+
+/** 只解码页面并做质量评分（不跑识别模型）；供识别前检查页前置展示。 */
+suspend fun inspectPickedPage(
+    file: PickedRecognitionFile,
+    pageIndex: Int,
+): PageInspection = withContext(Dispatchers.Default) {
+    val pageCount = recognitionPageCount(file.bytes, file.name).coerceAtLeast(1)
+    require(pageIndex in 0 until pageCount) { "页码超出范围：$pageIndex / $pageCount" }
+    val decoded = decodeRecognitionPage(file.bytes, file.name, pageIndex)
+    PageInspection(
+        file = file,
+        pageIndex = pageIndex,
+        pageCount = pageCount,
+        decoded = decoded,
+        quality = OmrPageQualityAnalyzer.analyzeRgb(
+            rgb = decoded.rgb,
+            width = decoded.width,
+            height = decoded.height,
+        ),
+    )
+}
+
 class OmrTimeoutException(val timeoutMs: Long) : Exception("识别超时（>${timeoutMs / 1000} 秒）")
 class OmrCancelledException : Exception("已取消识别")
 
@@ -62,6 +95,14 @@ sealed interface OmrUiState {
     val fileName: String
     val pageIndex: Int
     val pageCount: Int
+
+    /** 识别前检查：等用户确认后才跑模型（手动从文件/相册/相机导入时走这里）。 */
+    data class QualityGate(
+        override val fileName: String,
+        override val pageIndex: Int,
+        override val pageCount: Int,
+        val inspection: PageInspection,
+    ) : OmrUiState
 
     data class Running(
         override val fileName: String,
@@ -534,6 +575,8 @@ suspend fun recognizePickedFile(
     timeoutMs: Long = 60_000,
     isCancelled: () -> Boolean = { false },
     onProgress: (String) -> Unit = {},
+    /** 识别前检查页已经解码并评过质量时传进来，避免重复解码；null 则在本函数内解码。 */
+    inspection: PageInspection? = null,
 ): ProofreadingModel = withContext(Dispatchers.Default) {
     val started = TimeSource.Monotonic.markNow()
     var timeoutTriggered = false
@@ -548,17 +591,18 @@ suspend fun recognizePickedFile(
         }
     }
     try {
-        val pageCount = recognitionPageCount(file.bytes, file.name).coerceAtLeast(1)
+        val checked = if (inspection != null) {
+            inspection
+        } else {
+            onProgress("解码页面")
+            val decoded = inspectPickedPage(file, pageIndex)
+            onProgress("页面质量检查")
+            decoded
+        }
+        val pageCount = checked.pageCount
         require(pageIndex in 0 until pageCount) { "页码超出范围：$pageIndex / $pageCount" }
-        onProgress("解码页面")
-        val decoded = decodeRecognitionPage(file.bytes, file.name, pageIndex)
-        if (cancelled()) throw HomrRecognitionCancelledException()
-        onProgress("页面质量检查")
-        val quality = OmrPageQualityAnalyzer.analyzeRgb(
-            rgb = decoded.rgb,
-            width = decoded.width,
-            height = decoded.height,
-        )
+        val decoded = checked.decoded
+        val quality = checked.quality
         if (cancelled()) throw HomrRecognitionCancelledException()
         val recognized = recognizePageOnDevice(
             rgb = decoded.rgb,

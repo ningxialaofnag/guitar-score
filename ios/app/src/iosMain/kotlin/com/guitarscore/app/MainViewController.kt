@@ -24,6 +24,10 @@ fun MainViewController(): UIViewController {
     val practice = LaunchArguments.parsePractice(arguments)
     val omrDemo = LaunchArguments.parseOmrDemo(arguments)
     val omrPage = LaunchArguments.parseOmrPage(arguments)
+    val omrPreview = LaunchArguments.parseOmrPreview(arguments)
+    val omrPreviewAuto = LaunchArguments.parseOmrPreviewAuto(arguments)
+    val importChooser = LaunchArguments.parseImportChooser(arguments)
+    val importSource = LaunchArguments.parseImportSource(arguments)
     val settings = LaunchArguments.parseSettings(arguments)
     val about = LaunchArguments.parseAbout(arguments)
     val spread = LaunchArguments.parseSpread(arguments)
@@ -47,6 +51,10 @@ fun MainViewController(): UIViewController {
             initialPractice = practice,
             initialOmrDemo = omrDemo,
             initialOmrPage = omrPage,
+            initialOmrPreview = omrPreview,
+            initialOmrPreviewAuto = omrPreviewAuto,
+            initialImportChooser = importChooser,
+            initialImportSource = importSource,
             initialSettings = settings,
             initialAbout = about,
             initialSpread = spread,

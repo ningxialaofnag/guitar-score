@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import com.guitarscore.app.omr.RecognitionSource
 import com.guitarscore.contract.ParseException
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -110,5 +111,40 @@ class LaunchArgumentsTest {
         assertTrue(LaunchArguments.parseAbout(listOf("--about")))
         assertTrue(!LaunchArguments.parseAbout(listOf("--settings")))
         assertTrue(!LaunchArguments.parseAbout(emptyList()))
+    }
+
+    @Test
+    fun parses_import_source_flags() {
+        assertTrue(LaunchArguments.parseImportChooser(listOf("--import-source")))
+        assertTrue(!LaunchArguments.parseImportChooser(emptyList()))
+        assertTrue(!LaunchArguments.parseImportChooser(listOf("--omr-demo")))
+        assertEquals(RecognitionSource.PHOTO_LIBRARY, LaunchArguments.parseImportSource(listOf("--import-album")))
+        assertEquals(RecognitionSource.CAMERA, LaunchArguments.parseImportSource(listOf("--import-camera")))
+        assertNull(LaunchArguments.parseImportSource(listOf("--import-source")))
+        assertNull(LaunchArguments.parseImportSource(emptyList()))
+        assertEquals(RecognitionSource.FILE, LaunchArguments.parseImportSource(listOf("--import-file")))
+        // 同时给多个时优先级固定：文件 > 相册 > 相机（只用于无头验收，行为要确定）。
+        assertEquals(
+            RecognitionSource.FILE,
+            LaunchArguments.parseImportSource(listOf("--import-camera", "--import-album", "--import-file")),
+        )
+        assertEquals(
+            RecognitionSource.PHOTO_LIBRARY,
+            LaunchArguments.parseImportSource(listOf("--import-camera", "--import-album")),
+        )
+    }
+
+    @Test
+    fun parses_omr_preview_flag() {
+        assertTrue(LaunchArguments.parseOmrPreview(listOf("--omr-demo", "--omr-preview")))
+        assertTrue(!LaunchArguments.parseOmrPreview(listOf("--omr-demo")))
+        assertTrue(!LaunchArguments.parseOmrPreview(emptyList()))
+    }
+
+    @Test
+    fun parses_omr_preview_auto_flag() {
+        assertTrue(LaunchArguments.parseOmrPreviewAuto(listOf("--omr-preview", "--omr-preview-auto")))
+        assertTrue(!LaunchArguments.parseOmrPreviewAuto(listOf("--omr-preview")))
+        assertTrue(!LaunchArguments.parseOmrPreviewAuto(emptyList()))
     }
 }

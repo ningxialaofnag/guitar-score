@@ -62,7 +62,11 @@ import com.guitarscore.app.omr.PickedRecognitionFile
 import com.guitarscore.app.omr.ProofreadingEdits
 import com.guitarscore.app.omr.ProofreadingScreen
 import com.guitarscore.app.omr.issueKey
-import com.guitarscore.app.omr.pickRecognitionFile
+import com.guitarscore.app.omr.PageInspection
+import com.guitarscore.app.omr.RecognitionPickResult
+import com.guitarscore.app.omr.RecognitionSource
+import com.guitarscore.app.omr.inspectPickedPage
+import com.guitarscore.app.omr.pickRecognitionSource
 import com.guitarscore.app.omr.recognitionPageCount
 import com.guitarscore.app.omr.recognizePickedFile
 import com.guitarscore.core.musicxml.MusicXmlWriter
@@ -172,6 +176,24 @@ object LaunchArguments {
     /** 调试/验收：`--omr-page <页码>` 配合 `--omr-demo` 指定 PDF 页（0 起）。 */
     const val OMR_PAGE_FLAG = "--omr-page"
 
+    /** 调试/验收：`--omr-preview` 配合 `--omr-demo` 只解码并停在「识别前检查」页，不跑模型。 */
+    const val OMR_PREVIEW_FLAG = "--omr-preview"
+
+    /** 调试/验收：`--omr-preview-auto` 配合 `--omr-preview` 在检查页停一会儿后自动开始识别（无头验证检查页→校对页用）。 */
+    const val OMR_PREVIEW_AUTO_FLAG = "--omr-preview-auto"
+
+    /** 调试/验收：启动直接打开「识别导入」来源选择页（文件/相册/相机）。 */
+    const val IMPORT_SOURCE_FLAG = "--import-source"
+
+    /** 调试/验收：启动直接拉起相册选择器（T-0507 相册导入）。 */
+    const val IMPORT_ALBUM_FLAG = "--import-album"
+
+    /** 调试/验收：启动直接拉起相机（模拟器上应显示不可用提示）。 */
+    const val IMPORT_CAMERA_FLAG = "--import-camera"
+
+    /** 调试/验收：启动直接拉起文件选择器（图片/PDF）。 */
+    const val IMPORT_FILE_FLAG = "--import-file"
+
     /** 调试/验收：启动即打开「设置」页（无头模拟器截图验收用）。 */
     const val SETTINGS_FLAG = "--settings"
 
@@ -232,6 +254,23 @@ object LaunchArguments {
         val index = args.indexOf(OMR_PAGE_FLAG)
         if (index < 0) return 0
         return args.getOrNull(index + 1)?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    }
+
+    /** 调试/验收用：`--omr-preview` 只做解码 + 质量评分，停在识别前检查页。 */
+    fun parseOmrPreview(args: List<String>): Boolean = OMR_PREVIEW_FLAG in args
+
+    /** 调试/验收用：`--omr-preview-auto` 检查页停留后自动继续识别。 */
+    fun parseOmrPreviewAuto(args: List<String>): Boolean = OMR_PREVIEW_AUTO_FLAG in args
+
+    /** 调试/验收用：`--import-source` 打开来源选择页（文件/相册/相机）。 */
+    fun parseImportChooser(args: List<String>): Boolean = IMPORT_SOURCE_FLAG in args
+
+    /** 调试/验收用：`--import-file` / `--import-album` / `--import-camera` 启动即拉起对应选择器（文件 > 相册 > 相机）。 */
+    fun parseImportSource(args: List<String>): RecognitionSource? = when {
+        IMPORT_FILE_FLAG in args -> RecognitionSource.FILE
+        IMPORT_ALBUM_FLAG in args -> RecognitionSource.PHOTO_LIBRARY
+        IMPORT_CAMERA_FLAG in args -> RecognitionSource.CAMERA
+        else -> null
     }
 
     /** 调试/验收用：`--settings` 启动直接进设置页。 */
@@ -297,6 +336,10 @@ fun GuitarScoreApp(
     initialPage: Int = 0,
     initialOmrDemo: Boolean = false,
     initialOmrPage: Int = 0,
+    initialOmrPreview: Boolean = false,
+    initialOmrPreviewAuto: Boolean = false,
+    initialImportChooser: Boolean = false,
+    initialImportSource: RecognitionSource? = null,
     initialSettings: Boolean = false,
     initialAbout: Boolean = false,
     initialTuner: Boolean = false,
@@ -317,6 +360,9 @@ fun GuitarScoreApp(
     var omrState by remember { mutableStateOf<OmrUiState?>(null) }
     var omrJob by remember { mutableStateOf<Job?>(null) }
     var lastOmrFile by remember { mutableStateOf<PickedRecognitionFile?>(null) }
+    // T-0507：识别导入来源选择（文件/相册/相机）与来源错误提示。
+    var importChooser by remember { mutableStateOf(initialImportChooser || initialImportSource != null) }
+    var importError by remember { mutableStateOf<String?>(null) }
     // T-0602：可关闭的匿名统计开关（默认开，在「设置」里关闭并清除本地队列）。
     var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
 
@@ -324,7 +370,7 @@ fun GuitarScoreApp(
     // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
         enabled = audioCheck || tunerOpen || metronomeOpen || showAbout || showSettings ||
-            omrState != null || selectedId != null,
+            omrState != null || importChooser || selectedId != null,
     ) {
         when {
             audioCheck -> audioCheck = false
@@ -336,18 +382,48 @@ fun GuitarScoreApp(
                 omrJob?.cancel()
                 omrState = null
             }
+            importChooser -> {
+                importError = null
+                importChooser = false
+            }
             selectedId != null -> selectedId = null
         }
     }
 
-    fun startRecognition(file: PickedRecognitionFile, pageIndex: Int) {
+    /** 识别（T-0507）：先解码 + 页面质量评分；手动导入停在检查页，其他路径（重试/翻页/演示）直接识别。 */
+    fun startRecognition(
+        file: PickedRecognitionFile,
+        pageIndex: Int,
+        stopAtQualityGate: Boolean = false,
+        precomputed: PageInspection? = null,
+        autoContinueAfterGate: Boolean = false,
+    ) {
         omrJob?.cancel()
-        val pageCount = runCatching { recognitionPageCount(file.bytes, file.name) }.getOrDefault(1).coerceAtLeast(1)
+        val pageCount = precomputed?.pageCount
+            ?: runCatching { recognitionPageCount(file.bytes, file.name) }.getOrDefault(1).coerceAtLeast(1)
         val clampedPage = pageIndex.coerceIn(0, pageCount - 1)
         var jobRef: Job? = null
         val job = scope.launch {
-            omrState = OmrUiState.Running(file.name, clampedPage, pageCount, "准备")
+            val initialProgress = if (precomputed == null) "解码页面" else "准备"
+            omrState = OmrUiState.Running(file.name, clampedPage, pageCount, initialProgress)
             try {
+                val inspection = precomputed ?: inspectPickedPage(file, clampedPage)
+                val current = omrState
+                val samePage = current is OmrUiState.Running &&
+                    current.fileName == file.name && current.pageIndex == clampedPage
+                if (stopAtQualityGate) {
+                    if (samePage) {
+                        omrState = OmrUiState.QualityGate(file.name, clampedPage, pageCount, inspection)
+                    }
+                    if (!autoContinueAfterGate) return@launch
+                    // 无头验收：让检查页停留一会儿（截图用）再自动继续识别。
+                    delay(1500)
+                    if (jobRef?.isActive != false) {
+                        omrState = OmrUiState.Running(file.name, clampedPage, pageCount, "准备")
+                    }
+                } else if (samePage) {
+                    omrState = current.copy(progress = "准备")
+                }
                 val model = recognizePickedFile(
                     file = file,
                     pageIndex = clampedPage,
@@ -355,18 +431,19 @@ fun GuitarScoreApp(
                     isCancelled = { jobRef?.isActive == false },
                     onProgress = { progress ->
                         scope.launch(Dispatchers.Main) {
-                            val current = omrState
-                            if (current is OmrUiState.Running &&
-                                current.fileName == file.name && current.pageIndex == clampedPage
+                            val latest = omrState
+                            if (latest is OmrUiState.Running &&
+                                latest.fileName == file.name && latest.pageIndex == clampedPage
                             ) {
-                                omrState = current.copy(progress = progress)
+                                omrState = latest.copy(progress = progress)
                             }
                         }
                     },
+                    inspection = inspection,
                 )
-                val current = omrState
-                if (current is OmrUiState.Running && current.fileName == file.name &&
-                    current.pageIndex == clampedPage
+                val latest = omrState
+                if (latest is OmrUiState.Running && latest.fileName == file.name &&
+                    latest.pageIndex == clampedPage
                 ) {
                     omrState = OmrUiState.Ready(file.name, clampedPage, pageCount, model)
                 }
@@ -389,6 +466,23 @@ fun GuitarScoreApp(
         omrJob = job
     }
 
+    /** T-0507：打开来源选择器并把结果映射成界面行为（取消不改界面，不可用/失败给原因）。 */
+    fun chooseRecognitionSource(source: RecognitionSource) {
+        importError = null
+        pickRecognitionSource(source) { result ->
+            when (result) {
+                is RecognitionPickResult.Picked -> {
+                    importChooser = false
+                    lastOmrFile = result.file
+                    startRecognition(result.file, 0, stopAtQualityGate = true)
+                }
+                RecognitionPickResult.Cancelled -> Unit
+                is RecognitionPickResult.Unavailable -> importError = "${source.label}不可用：${result.message}"
+                is RecognitionPickResult.Failed -> importError = "${source.label}失败：${result.message}"
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         // T-0602：上次进程若在核心逻辑执行中非正常结束，启动时补一条 unclean_exit 崩溃事件。
         AppTelemetry.recoverInterruptedOperation()
@@ -406,9 +500,20 @@ fun GuitarScoreApp(
             } else {
                 val file = PickedRecognitionFile("omr-page.png", bytes)
                 lastOmrFile = file
-                startRecognition(file, initialOmrPage)
+                startRecognition(
+                    file = file,
+                    pageIndex = initialOmrPage,
+                    stopAtQualityGate = initialOmrPreview,
+                    autoContinueAfterGate = initialOmrPreview && initialOmrPreviewAuto,
+                )
             }
         }
+    }
+
+    LaunchedEffect(initialImportSource) {
+        val source = initialImportSource ?: return@LaunchedEffect
+        importChooser = true
+        chooseRecognitionSource(source)
     }
 
     if (audioCheck) {
@@ -450,6 +555,18 @@ fun GuitarScoreApp(
         return
     }
 
+    if (importChooser) {
+        RecognitionImportScreen(
+            error = importError,
+            onChoose = { source -> chooseRecognitionSource(source) },
+            onBack = {
+                importError = null
+                importChooser = false
+            },
+        )
+        return
+    }
+
     val activeOmr = omrState
     if (activeOmr != null) {
         ProofreadingScreen(
@@ -461,6 +578,15 @@ fun GuitarScoreApp(
             onBack = {
                 omrJob?.cancel()
                 omrState = null
+            },
+            onStartRecognition = {
+                val gate = omrState as? OmrUiState.QualityGate ?: return@ProofreadingScreen
+                startRecognition(
+                    file = gate.inspection.file,
+                    pageIndex = gate.pageIndex,
+                    stopAtQualityGate = false,
+                    precomputed = gate.inspection,
+                )
             },
             onRetry = {
                 lastOmrFile?.let { startRecognition(it, activeOmr.pageIndex) }
@@ -595,12 +721,8 @@ fun GuitarScoreApp(
             onMetronome = { metronomeOpen = true },
             onRecognitionImport = {
                 libraryError = null
-                pickRecognitionFile { file ->
-                    if (file != null) {
-                        lastOmrFile = file
-                        startRecognition(file, 0)
-                    }
-                }
+                importError = null
+                importChooser = true
             },
             onSettings = { showSettings = true },
         )
@@ -625,6 +747,78 @@ fun GuitarScoreApp(
                 }
             },
             onBack = { selectedId = null },
+        )
+    }
+}
+
+/** T-0507 识别导入来源选择：文件（图片/PDF）、相册、相机。 */
+@Composable
+private fun RecognitionImportScreen(
+    error: String?,
+    onChoose: (RecognitionSource) -> Unit,
+    onBack: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PAPER)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(horizontal = 28.dp, vertical = 22.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                BasicText(
+                    text = "识别导入",
+                    style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
+                )
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    text = "选择图片来源；解码后先看页面质量提示，确认后才开始识别",
+                    style = TextStyle(fontSize = 14.sp, color = MUTED),
+                )
+            }
+            BasicText(
+                text = "返回曲库",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(DISABLED_BG)
+                    .clickable(onClick = onBack)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = ACCENT),
+            )
+        }
+        if (error != null) {
+            Spacer(Modifier.height(12.dp))
+            BasicText(
+                text = "⚠ $error",
+                style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)),
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            for (source in RecognitionSource.entries) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(CARD)
+                        .clickable { onChoose(source) }
+                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                ) {
+                    BasicText(
+                        text = source.label,
+                        style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    BasicText(text = source.hint, style = TextStyle(fontSize = 13.sp, color = MUTED))
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        BasicText(
+            text = "提示：TAB 系统不识别，只由算法生成；PDF 多页请在「文件」里选；" +
+                "相机/相册不可用时会在这里说明原因并提示改用其他来源。",
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
         )
     }
 }

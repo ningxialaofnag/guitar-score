@@ -266,12 +266,6 @@ actual fun pickRecognitionSource(
     }
 }
 
-actual fun pickRecognitionFile(onResult: (PickedRecognitionFile?) -> Unit) {
-    pickRecognitionSource(RecognitionSource.FILE) { result ->
-        onResult((result as? RecognitionPickResult.Picked)?.file)
-    }
-}
-
 actual fun recognitionPageCount(bytes: ByteArray, name: String): Int {
     if (!name.lowercase().endsWith(".pdf") && !(bytes.size >= 4 && bytes[0] == '%'.code.toByte() &&
             bytes[1] == 'P'.code.toByte() && bytes[2] == 'D'.code.toByte() && bytes[3] == 'F'.code.toByte())

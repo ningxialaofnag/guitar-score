@@ -77,6 +77,3 @@ expect fun recognizePageOnDevice(
 
 /** Human-readable reason when model files are missing from the app bundle. */
 expect fun recognitionModelStatus(): String
-
-/** 旧接口（过渡保留）：等价于 [RecognitionSource.FILE] 来源。 */
-expect fun pickRecognitionFile(onResult: (PickedRecognitionFile?) -> Unit)

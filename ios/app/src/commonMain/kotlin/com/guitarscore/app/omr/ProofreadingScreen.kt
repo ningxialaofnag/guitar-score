@@ -55,6 +55,7 @@ import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.core.model.Pitch
+import com.guitarscore.core.omr.OmrPageQuality
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -69,6 +70,7 @@ internal fun ProofreadingScreen(
     state: OmrUiState,
     onCancel: () -> Unit,
     onBack: () -> Unit,
+    onStartRecognition: () -> Unit,
     onRetry: () -> Unit,
     onReprocessPage: (Int) -> Unit,
     onSave: () -> Unit,
@@ -91,7 +93,7 @@ internal fun ProofreadingScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 BasicText(
-                    text = "识别校对",
+                    text = if (state is OmrUiState.QualityGate) "识别前检查" else "识别校对",
                     style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK),
                 )
                 Spacer(Modifier.height(4.dp))
@@ -119,6 +121,11 @@ internal fun ProofreadingScreen(
             }
             when (state) {
                 is OmrUiState.Running -> PillButton("取消", enabled = true, onClick = onCancel)
+                is OmrUiState.QualityGate -> {
+                    PillButton("返回曲库", enabled = true, onClick = onBack)
+                    Spacer(Modifier.width(8.dp))
+                    PillButton("开始识别", enabled = true, onClick = onStartRecognition)
+                }
                 else -> {
                     PillButton("返回曲库", enabled = true, onClick = onBack)
                     Spacer(Modifier.width(8.dp))
@@ -142,6 +149,7 @@ internal fun ProofreadingScreen(
         Spacer(Modifier.height(14.dp))
         when (state) {
             is OmrUiState.Running -> RunningPanel(state)
+            is OmrUiState.QualityGate -> QualityGatePanel(state)
             is OmrUiState.Failed -> FailedPanel(state, onRetry = onRetry, onBack = onBack)
             is OmrUiState.Ready -> ReadyPanel(
                 state = state,
@@ -169,6 +177,102 @@ private fun PillButton(text: String, enabled: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 14.dp, vertical = 9.dp),
         style = TextStyle(fontSize = 14.sp, color = if (enabled) Color.White else DISABLED_FG),
     )
+}
+
+/** 页面质量指标 + 警告：识别前检查页与识别后校对页共用同一段展示（T-0507）。 */
+@Composable
+private fun QualitySummary(quality: OmrPageQuality) {
+    val qm = quality.metrics
+    val spacing = qm.staffLineSpacingPx?.let { "${(it * 10).roundToInt() / 10.0} px" } ?: "—"
+    val skew = (qm.skewAngleDegrees * 10).roundToInt() / 10.0
+    BasicText(
+        text = "页面质量：线距 $spacing · 倾斜 ${skew}° · 锐度 ${qm.sharpness.roundToInt()} · " +
+            "双峰缺失 ${(qm.bimodalMissingFraction * 100).roundToInt()}% · " +
+            "谱线断裂 ${(qm.lineBreakFraction * 100).roundToInt()}% · " +
+            "五线谱 ${qm.notationSystemCount} 组",
+        style = TextStyle(fontSize = 11.sp, color = MUTED),
+    )
+    for (warning in quality.warnings) {
+        Spacer(Modifier.height(3.dp))
+        BasicText(
+            text = "⚠ ${warning.message}",
+            style = TextStyle(fontSize = 12.sp, color = WARN_COLOR),
+        )
+    }
+}
+
+/** 识别前检查（T-0507）：左边整页预览，右边质量评分与警告，确认后才跑模型。 */
+@Composable
+private fun QualityGatePanel(state: OmrUiState.QualityGate) {
+    val inspection = state.inspection
+    val quality = inspection.quality
+    Row(
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(1.15f)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(16.dp))
+                .background(CARD)
+                .padding(10.dp),
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val rect = fitRect(inspection.decoded.width, inspection.decoded.height, size.width, size.height)
+                if (rect.width <= 0f || rect.height <= 0f) return@Canvas
+                drawImage(
+                    image = inspection.decoded.bitmap,
+                    dstOffset = IntOffset(rect.left.roundToInt(), rect.top.roundToInt()),
+                    dstSize = IntSize(rect.width.roundToInt(), rect.height.roundToInt()),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(16.dp))
+                .background(CARD)
+                .padding(18.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            BasicText(
+                text = "识别前检查",
+                style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            Spacer(Modifier.height(8.dp))
+            BasicText(
+                text = "页面已解码。先看质量提示；识别约 4–10 秒，点右上角「开始识别」才会跑模型。",
+                style = TextStyle(fontSize = 13.sp, color = MUTED),
+            )
+            Spacer(Modifier.height(14.dp))
+            QualitySummary(quality)
+            Spacer(Modifier.height(12.dp))
+            if (quality.warnings.isEmpty()) {
+                BasicText(
+                    text = "页面质量没有警告，可以直接开始识别。",
+                    style = TextStyle(fontSize = 13.sp, color = OK_COLOR),
+                )
+            } else {
+                BasicText(
+                    text = "有 ${quality.warnings.size} 条页面质量警告：识别仍可继续，但可能需要在识别后校对；" +
+                        "建议返回后重拍或重选一张更清晰、正对、光线均匀的页面。",
+                    style = TextStyle(fontSize = 13.sp, color = WARN_COLOR),
+                )
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    text = "点右上角「返回曲库」后重新选择来源即可重拍/重选。",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            BasicText(
+                text = "提示：TAB 系统不识别，只由算法生成；PDF 多页请在「文件」里选。",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+        }
+    }
 }
 
 @Composable
@@ -486,26 +590,8 @@ private fun ReadyPanel(
                     "${model.proof.page.unparsed_symbols.size} 个",
                 style = TextStyle(fontSize = 11.sp, color = MUTED),
             )
-            run {
-                val qm = model.quality.metrics
-                val spacing = qm.staffLineSpacingPx?.let { "${(it * 10).roundToInt() / 10.0} px" } ?: "—"
-                val skew = (qm.skewAngleDegrees * 10).roundToInt() / 10.0
-                Spacer(Modifier.height(4.dp))
-                BasicText(
-                    text = "页面质量：线距 $spacing · 倾斜 ${skew}° · 锐度 ${qm.sharpness.roundToInt()} · " +
-                        "双峰缺失 ${(qm.bimodalMissingFraction * 100).roundToInt()}% · " +
-                        "谱线断裂 ${(qm.lineBreakFraction * 100).roundToInt()}% · " +
-                        "五线谱 ${qm.notationSystemCount} 组",
-                    style = TextStyle(fontSize = 11.sp, color = MUTED),
-                )
-                for (warning in model.quality.warnings) {
-                    Spacer(Modifier.height(3.dp))
-                    BasicText(
-                        text = "⚠ ${warning.message}",
-                        style = TextStyle(fontSize = 12.sp, color = WARN_COLOR),
-                    )
-                }
-            }
+            Spacer(Modifier.height(4.dp))
+            QualitySummary(model.quality)
             if (state.savedScoreId != null) {
                 Spacer(Modifier.height(6.dp))
                 BasicText(

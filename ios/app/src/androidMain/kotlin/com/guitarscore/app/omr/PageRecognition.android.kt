@@ -52,12 +52,6 @@ actual fun pickRecognitionSource(
     }
 }
 
-actual fun pickRecognitionFile(onResult: (PickedRecognitionFile?) -> Unit) {
-    pickRecognitionSource(RecognitionSource.FILE) { result ->
-        onResult((result as? RecognitionPickResult.Picked)?.file)
-    }
-}
-
 private fun hasPdfMagic(bytes: ByteArray): Boolean =
     bytes.size >= 4 && bytes[0] == '%'.code.toByte() && bytes[1] == 'P'.code.toByte() &&
         bytes[2] == 'D'.code.toByte() && bytes[3] == 'F'.code.toByte()

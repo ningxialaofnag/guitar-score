@@ -27,7 +27,3 @@ actual fun recognizePageOnDevice(
 }
 
 actual fun recognitionModelStatus(): String = "桌面测试目标不提供 ONNX Runtime 模型"
-
-actual fun pickRecognitionFile(onResult: (PickedRecognitionFile?) -> Unit) {
-    onResult(null)
-}
