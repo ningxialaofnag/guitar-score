@@ -2108,6 +2108,83 @@ route-diff 把 H-23 记为未对齐，任务卡问「7 品大跳是高代价还�
   `docs/handoff/route-repeat-consistency.md`、`route-diff` 的 H-32 行、
   `route-metrics.md` 的边界说明与 §7.12。
 
+### ADR-042：反复谱的指法编辑与局部重算按 `linear_index` 存取，跨段反复音钉在 prev
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0
+- 相关任务卡：T-0203 / T-0205
+- 证据：`RepeatEditingTest` 3 例、`:core:fingering:jvmTest` 294→297、全仓
+  `jvmTest` 1215→1218；详见 [`docs/handoff/route-repeat-editing.md`](../handoff/route-repeat-editing.md)。
+
+#### 背景
+
+ADR-041 让 H-32 成为搜索硬约束，但留下一条明确限制：`resolveLocal` 明确拒绝
+`prev` 里出现重复 `note_id`，`FingeringEditSession` 的 `eventsByNoteId` /
+`assignments()` 也按 `note_id` 建表。反复谱能整段求解和展示，但进入指法编辑后：
+
+- `apply` 取 `assignmentFor(noteId)` 只拿到聚合后的最后一遍，写回时 `withAssignment`
+  用那一条 assignment 对象覆盖所有同名出现，两遍的 `linear_index` 被压成一个；
+- `resolveLocal` 的 `previousByNote` 会把前一遍的 `linear_index`、事件下标与累计
+  代价覆盖成后一遍的，随后直接抛「prev 里出现重复 note_id」；
+- `reSolveAll` 在锁定一个反复音后，窗口被冻结事件切成多段，段内的
+  `solveRange` 找不到首次出现，H-32 只在段内执行，可能把同一个音解成两套。
+
+H-32 的路线口径是「用户不应看到同一段音乐有两套指法」，编辑不可用等于这条约束
+只在展示层成立。需要裁决的是编辑 API 粒度、身份字段归属与跨段一致性。
+
+#### 候选方案
+
+- **A. 把编辑入口改成 `(noteId, pass / linear_index)`**：用户要按遍改，等于允许
+  同一段音乐两套指法，与 H-32 直接冲突；还要改契约、UI 与钉住语义，否决。
+- **B. 反复谱禁用编辑并提示**：等于接受现状，用户无法微调反复乐句；反复是真实
+  曲谱的常态，不选。
+- **C. 公开 API 仍以 `noteId` 为单位、内部全部按 `linear_index` 存取**（选中）：
+  改一个音 = 它的所有出现一起改，恰好符合 H-32；每遍的 `linear_index`、代价等
+  身份字段各自保留。
+- **D. 跨段时整段重解或退回全曲 `solve`**：局部重算预算是 120 ms，整段/全曲会
+  超预算且改变契约 N-08 的语义；不选。改为把跨段反复音钉在 `prev` 值上。
+- **E. 段内照旧、跨段允许两遍不同**：违反 H-32，不选。
+
+#### 决定
+
+选 **C**：
+
+- `resolveLocal` 以 `previousByLinear` 存取旧的每遍数据（边界手型、跨窗口延音/
+  连音、窗口外代价值与逐字段沿用、总代价求和、`windowPins` 全部改按
+  `linear_index`）；`previousByNote` 仅用于锁定值与反复一致性校验。`prev` 里同一
+  `note_id` 的各遍 `(string, fret, left_finger)` 若不一致，直接抛
+  `ContractPreconditionException`，不猜以哪遍为准。
+- 新解按 `linear_index` 存；合并时每个出现位置各取各的新/旧值。
+- 重算段切好后统计每个 `note_id` 的出现步：若不在同一个可重算段（被冻结事件
+  隔开或自身落在冻结步），把它并入 `forcedPlacements`（钉在 `prev`）并重新
+  `prepare`；原锁定音同样保留在强制表。这样段内搜索不需要看到首次出现也
+  不会产出两套指法。
+- `FingeringEditSession`：`apply` 用 `event.linear_index` 找旧 assignment；新增
+  `withEditedNote`，对同名 `note_id` 的所有出现只改共享字段（弦/品/左手指/
+  `position`/`user_modified`），每条保留自己的 `linear_index`、`chord_id`、代价
+  字段；`withChordMetadata` 仍按和弦 `note_id` 集合统一手型元数据；重算后按
+  `linear_index` 检查保留值与邻音变化；`assignments()` 继续给 UI 一个按
+  `note_id` 的代表值（H-32 下各遍相同）。
+- 不改契约、不改搜索算法与软代价、不升 `ALGO_VERSION`；右手后置 pass 未改
+  （按 `note_id` 写右手，左手一致后两遍右手一致）。
+
+#### 后果
+
+- 新增 `RepeatEditingTest` 3 例（`resolveLocal` 接受反复结果并保留每个出现、
+  编辑反复音两遍同时生效且身份字段不被压扁、锁定/解锁 + 整段重算跨段仍一致）；
+  把两处生产改动暂存只跑新测试 3/3 失败。`:core:fingering:jvmTest` 294→297、
+  全仓 `jvmTest` 1215→1218 全绿。
+- route-metrics 五首 72.4/99.7/96.7/0.49、十段 68.0/91.8/95.1/0.46、H 0/0 逐项
+  不变（两套语料无反复，求解口径未改）。
+- 限制：跨反复边界的连音仍按「起点 → 下一个出现」近似，未按 `pass_number`
+  分组；编辑入口仍 per `note_id`，不提供「只改这一遍」；跨段反复音被钉在
+  `prev` 值上，不能借局部重算重新选型；`prev` 两遍不一致时抛前置条件异常；
+  右手后置 pass 仍按 `note_id` 写；未在真实反复扫描谱上验证。
+- 影响：`core/fingering`（`FingeringSolverImpl`、`FingeringEditSession` 与
+  `RepeatEditingTest`）、`docs/handoff/route-repeat-editing.md`、`route-diff`
+  的 H-32 行、`route-repeat-consistency.md` 与 `route-metrics.md` 的限制说明、
+  `agents/status.yaml` 的 T-0203/T-0205。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

@@ -106,6 +106,8 @@ H-32 也能过）；恢复实现后 4/4 通过。`:core:fingering:jvmTest` 290�
   并展示，但**进入指法编辑会退回无会话**（App 里 `runCatching { FingeringEditSession(...) }.getOrNull()`）。
   要把编辑也支持反复，需要把编辑/局部重算的公开入口从 `noteId` 改到
   `linear_index` 或 `(noteId, pass)`，不在本批范围。
+
+  **2026-12-16 后续批已解决**：`resolveLocal` 与 `FingeringEditSession` 改为按 `linear_index` 存取、编辑一个反复音会更新它的所有出现、跨段反复音钉在 `prev`；见 [route-repeat-editing.md](route-repeat-editing.md)、ADR-042。本文件其余限制（跨反复边界连音、工具侧计数、§6.4）仍有效。
 - **局部窗口跨反复**：`solveRange` 的祖先链从窗口前一个事件开始，首次出现若在
   更早的遍外，H-32 的要求在本窗口内无法比对，因此跳过；边界仍由整段求解保证。
 - **连音跨反复边界**：若一条连音在反复区间内起、到区间外才结束，起点在每一遍
