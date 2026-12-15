@@ -2824,6 +2824,79 @@ L-D6a 之后 `GlyphFactory` 仍只发实心符头，没有符干/符尾/符杠�
   `route-rhythm.md`、`layout-skeleton.md`、`renderer.md`、`visual-regression.md`、
   `agents/status.yaml` 的 T-0301/T-0306。
 
+### ADR-051：附点与 Event.dots（L-D6d，T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A2/A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6d）、T-0306（视觉回归）、T-0103（MusicXML
+  入口/导出）
+- 证据：契约 1.1.0 `Event.dots`；`Rhythm.dotsOf`/`GlyphFactory.emitAugmentationDots`/
+  `MinWidthModel`（`core/layout`）；`drawDot`（`ui/render`）；`MusicXmlDotsTest` 4 例、
+  `DotGlyphTest` 8 例、`RendererContractTest` 点圆心/半径 1 例；
+  `:core:musicxml:jvmTest` 75→79、`:core:layout:jvmTest` 152→160、`:ui:jvmTest` 84→85、
+  全仓 `jvmTest` **1339 例**全绿；视觉 14 例（14-dots 新增，旧 13 张未变），
+  **14/14 0 px**；iOS arm64 与 Android `assembleDebug` 通过；详见
+  [`docs/handoff/route-dots.md`](../handoff/route-dots.md)。
+
+#### 背景
+
+路线 L-D6 要求附点进入字形与宽度，但 `Event` 只有 `duration_tick`、没有附点（也没有
+`type`/`time-modification`）。附点时值虽可推回基本时值，但同一时值可以有不同的记号
+组合：附点八分三连音（`eighth + dot + time-modification 3:2`）与普通八分都是
+240 tick @ 480。只按时值猜会在排版与导出时把前者降级成普通八分，因此需要把印刷的
+附点个数带进模型。路线文档把这一步写作「契约 PATCH」，按契约分级它实际是**新增可选
+字段的 MINOR**。
+
+#### 决定
+
+1. **契约 MINOR 1.1.0**：`Event` 末尾新增 `val dots: Int? = null`。`0` 表示明确无附点，
+   `1..N` 表示印刷附点数（不设上限），`null` 表示旧数据/手工构造/未携带。新增字段是
+   可选的，1.0.0 数据仍可读；`CONTRACT_VERSION`/`MODEL_VERSION` 1.0.0→1.1.0（RFC-2026-004）。
+   `event.schema.json` 增加可选 `dots`（integer/null，minimum 0），5 个 schema 与文档头
+   同步升 1.1.0，快照重盖章。**不选**「把附点塞进 `articulations`/`ornaments`」——
+   它们是演奏法/装饰音而非时值记号，且会违反 F-01 的字段语义。
+2. **解析/导出**：MusicXML 解析直接记录 `note.childrenOf("dot").size`（无 dot 记 0）；
+   与 `type`/`duration` 不一致时仍如实记录印刷信息并把原始 `<type>/<dot>` 放进
+   `unparsed_nodes`。导出 `notatedType(..., preferredDots)` 在 `dots != null` 时只尝试该
+   附点数（例如附点八分三连音），找不到精确组合则省略 `<type>`、不伪造附点；有未解析
+   `<type>/<dot>/<time-modification>` 片段时仍由片段写回，避免重复 `<dot/>`。
+3. **显式优先、null 保守推断**：`Rhythm.dotsOf` 先读 `Event.dots`；null 时用
+   `inferredDots`（基本时值 × (2 − 2^-dots)，最多 3 个附点）。显式 0 不推断。这样
+   1.0.0 数据中「附点时值隐含附点」的读法保留，而明确无附点/附点三连音都按契约走。
+4. **附点字形**：开放 kind `dot`，在音符/休止符**右侧**发射：中心 x = 右缘 + gap +
+   radius + i×spacing；符头在线（`staffSteps` 偶数）时上移半个 space、在间里时与符头
+   同高；休止符居中于中线，点落在中线上方。`NONE` 层级仍发射（节奏不是指法提示）。
+   半径/间隙/中心距为 `LayoutRules` 新字段 `augmentation_dot_radius_spaces=0.18`、
+   `augmentation_dot_gap_spaces=0.32`、`augmentation_dot_spacing_spaces=0.50`；
+   规则 1.8.0→1.9.0（演奏预设同步）、`ENGINE_VERSION` 0.11.0→0.12.0、`layout_id` 加入
+   3 个字段。**不选**改 `RenderRules`：渲染层只按字形盒画实心圆，没有新的落笔参数。
+5. **宽度**：`dotAdvance = gap + 2×radius + (dots−1)×spacing`；`width5` 相加，实际
+   右包络取 `max(符头/加线半宽, 符头半宽 + dotAdvance)`，休止符同样；`SpacingModel` 的
+   包络下限自然生效；`widthT` 不变。附点只占右侧，不改变左包络。
+6. **视觉门禁**：新增第 14 个用例 `14-dots`（3 小节：单点/复点/休止符附点/
+   附点八分+十六分成杠），旧 13 张逐文件未变；`VISUAL_UPDATE=1` 只新增 14 的基线，
+   普通检查 14/14 0 px。
+
+#### 后果
+
+- 正面：MusicXML 的附点第一次进入统一模型并可无损往返；附点三连音等「同值不同记号」
+  不再被时值推断合并；排版层第一次产出真正的附点，宽度/间距与字形同源；
+  `Event.dots` 为后续导入器（音频/手录）提供明确的印刷信息入口。
+- 代价/已知边界：契约 MINOR 一次（版本 1.1.0，所有模型 `version` 随之变化）；
+  `Event` 新增一个字段，严格匹配字面字段表的旧序列化方需要允许未知可选字段
+  （schema 已允许、Kotlin 默认 null）；附点仍未进纵向避让，和弦第二度音的点可能落在
+  同一 y，本批不横向错开；休止符时值字形仍未实现（当前所有休止都画成四分休止），
+  视觉 14 特意采用附点四分休止；导出在有未解析片段时以片段为准，不合并字段编辑。
+- 未做（后续）：休止符时值字形、装饰音符干、斜符杠/缺口、系统上留白按符干重算、
+  力度、调号/拍号；L-D10 的整页/密集场景仍未补。
+- 影响：`contracts/`（Model/schema/README/快照）、`core/musicxml`（Parser/Exporter/
+  MusicXmlDotsTest）、`core/layout`（RhythmModel/GlyphFactory/LayoutRules/MinWidthModel/
+  ScoreLayoutEngine/DotGlyphTest）、`ui/render`（SystemPainter/RendererContractTest）、
+  `core-test/visual`（VisualMain/README/baseline/manifest/14-dots.png）、
+  `_ci/visual-check.sh`、`docs/handoff/route-dots.md`（新）、`route-diff.md`、
+  `route-arcs.md`、`route-rhythm.md`、`route-min-width.md`、`agents/status.yaml` 的
+  T-0301/T-0306。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
