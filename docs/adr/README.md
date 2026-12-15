@@ -3597,6 +3597,82 @@ L-D6b 起次层符杠会在「只需连一根符干」的列画短桩（beamlet�
   `_ci/visual-check.sh`（用例数注释）、`docs/handoff/route-beam-gap.md`（新）、
   `docs/handoff/route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-064：装饰音类型/斜杠进契约与符尾渲染（T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3/A2 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6 的「装饰音类型/符尾」项）、T-0306（视觉回归）、T-0103（MusicXML 双向保真）
+- 证据：`contracts/idl/Model.kt` 的 `Event.grace_type`/`grace_slash` 与契约 1.2.0
+  （RFC-2026-005）；`MusicXmlParser`/`MusicXmlExporter` 解析与写回 `<type>`、`<grace slash>`；
+  `RhythmModel.kt` 的 `GraceNoteShape`/`graceShapeOf`/`drawsGraceSlash`；
+  `GlyphFactory.emitGraceRhythmGlyphs` 的缩放符尾、条件斜杠、缩放附点；
+  `ui/SystemPainter.drawFlag` 的 `grace:<千分比>:` 前缀与 `Smufl.flag` 256th–1024th 映射；
+  新增 `MusicXmlGraceTest` 5 例、`GraceTypeGlyphTest` 12 例、`RendererContractTest` +1；
+  `:core:musicxml:jvmTest` 79→84、`:core:layout:jvmTest` 242→254、`:ui:jvmTest` 101→102、
+  全仓 `jvmTest` 1437→1455 全绿；新增视觉 `26-grace-types`
+  （22 事件、141 字形、`flag=10`、`grace_slash=6`、`dot=2`），旧 25 张逐文件未变、
+  26/26 0 px，基线 25→26 张、476→504 KB；iOS arm64、ui arm64、ios:app 与 Android
+  assembleDebug 通过；详见
+  [`docs/handoff/route-grace-types.md`](../handoff/route-grace-types.md)。
+
+#### 背景
+
+L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + 缩放符干 + 斜杠，但当时
+契约只有 `is_grace`/`grace_steal_time`：MusicXML 的 `<type>` 与 `<grace slash>` 被解析器
+静默丢弃，所有装饰音只能画成同一种「带斜杠的小黑符头」，八分/十六分倚音没有符尾，
+短倚音与非斜杠倚音也无法区分。装饰音 `duration_tick=0`，不能从时值猜类型——必须
+把印刷事实放进契约。
+
+#### 决定
+
+1. **契约 MINOR + RFC-2026-005**：`Event` 末尾新增可选
+   `grace_type: String? = null`（MusicXML `<type>`，14 个标准小写值）与
+   `grace_slash: Boolean? = null`；契约 1.1.0→1.2.0，五个 schema 与文档头同步并重盖章。
+   不选「把类型塞进 `ornaments`/`articulations`」：既有字段语义不同，且排版需要
+   可枚举的符尾层数；也不选「按 duration 猜」：装饰音时值恒为 0。
+2. **解析默认值按规范、旧数据保留兼容**：`<grace slash>` 缺省按 MusicXML 规范记
+   `false`（新导入无属性装饰音不画斜杠）；`grace_slash=null` 仅表示旧数据/手工构造，
+   排版沿用 L-D6g 画斜杠。未知 `<type>`/非法 slash 取值进 `unparsed_nodes` 保留原文，
+   模型值留空，不猜。导出写回 `slash="yes|no"`（null 不写属性）与 `<type>`，装饰音
+   `<dot/>` 按 `Event.dots` 写回；未解析的 `<grace>` 片段导致不生成第二个 grace 元素。
+3. **符尾按类型、按 0.75 缩放**：`Rhythm.graceShapeOf` 把 eighth..1024th 映射为
+   1..8 层符尾（quarter 及更长 0 层）；排版发 `flag` 字形，token 为
+   `grace:<千分比>:<wire>_<dir>`，几何用 `flag_width/height × grace_note_scale`，
+   上/下符干仍对齐杆端；渲染层剥掉前缀后复用普通 SMuFL 符尾映射（新增 256th/512th/
+   1024th 码位）。装饰音和弦取组内符尾最多/时值最短的类型，只发一个符尾。
+4. **斜杠语义进 `grace_slash`**：`false` 不发 `grace_slash` 字形；`true`/`null` 保持
+   L-D6g 几何（穿过小符头）。本批不改斜杠几何为「穿过符干/符尾」，避免既有视觉变化。
+5. **缩放附点**：`Event.dots` 对装饰音同样生效；`emitAugmentationDots` 增加
+   `noteheadWidthSpaces`/`scale` 参数，半径/间隙/中心距 × grace_note_scale，右缘从
+   缩小后的符头起算；旧数据 dots=null 时 `dotsOf(0 tick)=0`，不会凭空多出附点。
+6. **宽度同源**：`MinWidthModel` 装饰音分支按同一声部组读 `grace_slash`/`grace_type`/
+   `dots`：false 时不计斜杠宽，符尾按符干方向加右包络，附点加 width5/右包络；
+   与 GlyphFactory 的组级判定共用 `Rhythm` 函数，避免「画了但没留宽」或反之。
+7. **版本**：`LayoutRules` 无新字段，但布局行为变化，规则 1.15.0→1.16.0（演奏预设
+   `1.16.0-space2.88mm`）；`ENGINE_VERSION` 0.24.0→0.25.0；`RenderRules` 不变
+   （仍 1.2.0）。
+8. **验证**：5 + 12 + 1 例新测试；新增视觉 26（覆盖 10 个符尾、6 个斜杠、2 个附点），
+   旧 25 张零变化；iOS arm64 / ui arm64 / ios:app / Android 编译通过；各提交 G0 通过。
+
+#### 后果
+
+- 正面：契约首次能区分装饰音印刷类型与斜杠语义；八分/十六分倚音等有正确符尾层数
+  与缩放；装饰音附点可按印刷绘制；解析/导出保真；旧 16 号视觉与旧数据 null 行为不变。
+- 代价/已知边界：斜杠仍穿过小符头而非符干；quarter 及更长装饰音仍画小黑符头+符干；
+  装饰音仍不参与符杠（`validBeamGroupIds` 排除装饰音）；新导入缺省 slash 的装饰音
+  不再画斜杠，与旧数据 null 有可见差异；临时记号/加线仍不缩放；真实出版谱未逐页复核。
+- 未做（后续）：128 分及更短休止符（L-D6 剩余项）；装饰音连杠与连音记号；quarter+
+  装饰音空心符头；斜杠几何改穿符干；真实谱装饰音目视抽查。
+- 影响：`contracts`（`Model.kt`、`event.schema.json`、五个 schema 与文档头、`.snapshot`）、
+  `core/musicxml`（`MusicXmlParser.kt`、`MusicXmlExporter.kt`、`MusicXmlTestSupport.kt`、
+  `MusicXmlGraceTest.kt` 新）、`core/layout`（`RhythmModel.kt`、`GlyphFactory.kt`、
+  `MinWidthModel.kt`、`LayoutRules.kt`、`ScoreLayoutEngine.kt`、`GraceTypeGlyphTest.kt` 新、
+  `LayoutContractEdgeTest.kt`）、`ui`（`Smufl.kt`、`SystemPainter.kt`、
+  `RendererContractTest.kt`）、`core-test/visual`（`VisualMain.kt`、`README.md`、
+  `visual.init.gradle`、`baseline/26-grace-types.png`、`manifest.txt`）、
+  `docs/handoff/route-grace-types.md`（新）、`route-diff.md`、`agents/status.yaml`、
+  `docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

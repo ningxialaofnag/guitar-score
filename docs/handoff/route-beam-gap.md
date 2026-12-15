@@ -132,7 +132,7 @@ omr 258、righthand 39、semantic 83、theory 32、ios:app 179、ui 101）。
 
 ## 4. 下一步
 
-1. L-D6 剩余：装饰音类型/符尾（需契约 PATCH/RFC，当前 `duration_tick=0` 不猜时值）；
+1. L-D6 剩余：128 分及更短休止（装饰音类型/符尾已由 L-D6l 补，见 [`route-grace-types.md`](route-grace-types.md)、ADR-064）；
 2. 128 分及更短休止；
 3. 拍号逐行重复风格选项、`C`/`¢`、调号非零→非零还原号；
 4. 同向声部跨列统一 voice lane、TAB 是否跟随的裁决；

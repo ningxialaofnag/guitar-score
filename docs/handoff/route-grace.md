@@ -5,6 +5,12 @@
 > 前置阅读：[`route-rhythm.md`](route-rhythm.md)（L-D6b 符干/符尾/符杠）、
 > [`route-beam-slope.md`](route-beam-slope.md)（L-D6f 斜符杠）、
 > [`route-diff.md`](route-diff.md)（L-D6/L-D10）。
+>
+> 后续（2026-12-16）：本文 §5 第 1 项「装饰音类型丢失」与 §6 第 4 项已由 L-D6l 补上
+> （[`route-grace-types.md`](route-grace-types.md)、ADR-064）：契约 1.2.0 新增
+> `Event.grace_type`/`grace_slash`，按 MusicXML `<type>` 画缩放的 1–8 层符尾、
+> `grace_slash=false` 不画斜杠、装饰音附点按 0.75 缩放；符杠缺口由 L-D6k 补上
+> （[`route-beam-gap.md`](route-beam-gap.md)）。斜杠几何仍穿过小符头，装饰音仍不连杠。
 
 ---
 
@@ -18,8 +24,9 @@ L-D6g 补上 L-D6b 留下的「装饰音 0 tick 什么都不画」：同一 onse
 装饰音不占记谱时间，同 onset 的装饰音列之间、最后一个装饰音到主音之间改用固定小间距，
 且**不套普通音符的 1.5 space 最小宽度**，多个装饰音因此不会被撑成普通列宽。
 
-**契约不保存 MusicXML 的 `<type>`，所以本批不猜装饰音时值：不画符尾、不画符杠、
-不画附点**；`is_grace` 的符头/符干/斜杠是确定能力，装饰音类型仍是缺口。
+（L-D6g 当时状态）**契约不保存 MusicXML 的 `<type>`，所以本批不猜装饰音时值：不画符尾、不画符杠、
+不画附点**；`is_grace` 的符头/符干/斜杠是确定能力，装饰音类型当时是缺口——L-D6l 已补
+`grace_type`/`grace_slash` 与符尾/附点（见文首注与 `route-grace-types.md`）。
 装饰音临时记号仍按普通大小；系统上下留白与 staff↔tab gap 已由 L-D6h 按本行实际字形重算（含装饰音小符头/斜杠，见 [route-vertical-extents.md](route-vertical-extents.md)）。**L-D6 仍部分对齐**。
 
 ## 1. 为什么先做装饰音
@@ -104,9 +111,11 @@ m2 有高/低两个装饰音。`16-grace-notes` 的 20 个事件中 8 个是装�
 
 ## 5. 已知限制
 
-1. **装饰音类型丢失。** 契约只有 `is_grace`，没有 MusicXML `<type>`/`<slash>`/带
-   符尾的装饰音类型；当前所有装饰音都画成小符头+符干+斜杠，**没有八分/十六分符尾、
-   符杠，也不画附点**。这是 L-D6g 最大的语义未完成项。
+1. **装饰音类型（L-D6g 最大缺口，已由 L-D6l 补）。** 契约 1.2.0 起有
+   `grace_type`/`grace_slash`：按 `<type>` 画 1–8 层缩放符尾（eighth–1024th），
+   `grace_slash=false` 不画斜杠，装饰音 `dots` 按 0.75 缩放；仍不连杠、quarter 及
+   更长 type 仍画小黑符头+符干，斜杠仍穿过小符头。见
+   [`route-grace-types.md`](route-grace-types.md)、ADR-064。
 2. **多声部装饰音顺序是全局的。** 同一 onset 的装饰音会被统一排到所有主音前，
    不按声部各自维护「装饰音→主音」关系；同列多声部在 L-D13 起按声部拆符干/斜杠
    （仅共享同一装饰音列时；不同 `chord_id` 的独立装饰音仍各占一列），见
@@ -115,8 +124,9 @@ m2 有高/低两个装饰音。`16-grace-notes` 的 20 个事件中 8 个是装�
 3. **临时记号/加线不缩放。** 装饰音上的升/降号和谱表外加线仍是普通尺寸；视觉上
    会显得偏大，宽度模型已按普通临时记号/加线留白，但没有按 0.75 缩放。
 4. **装饰音已纳入系统高度实测（L-D6h）。** 小符头、斜杠与缩短符干按实际字形参与本行上/下留白与 gap 的测量（只增不减，分页按实际行高；见 [route-vertical-extents.md](route-vertical-extents.md)）；装饰音临时记号/加线仍按普通大小（见上一条）。
-5. **符杠缺口仍未做。** L-D6f 的斜符杠已落，但次层短桩与相邻符干之间没有留缺口；
-   高把位密集 16 分整页场景、三声部交织、四音和弦+临时记号仍未补视觉用例。
+5. **符杠缺口（已由 L-D6k 补）。** 次层短桩自由端与相邻符干留 0.50 space 缺口
+   （[`route-beam-gap.md`](route-beam-gap.md)、ADR-063）；高把位密集 16 分整页场景、
+   三声部交织、四音和弦+临时记号已由 L-D10 系列补视觉用例。
 6. **把位号/纵向避让：** 装饰音仍可触发把位号规划，临时记号/符头也在避让障碍中；
    目前没有专门验证「装饰音列带指法/临时记号」的视觉用例。
 7. **真实导入谱：** MusicXML `<grace>` 能保留 `is_grace` 与 `grace_steal_time`，
@@ -127,5 +137,6 @@ m2 有高/低两个装饰音。`16-grace-notes` 的 20 个事件中 8 个是装�
 1. 符杠缺口与短桩（L-D6h 候选）；
 2. 系统上/下留白按符干/符杠/小符头重算 —— **L-D6h 已落**（[route-vertical-extents.md](route-vertical-extents.md)、ADR-055）；
 3. L-D10 高把位密集 16 分整页视觉场景、三声部交织、四音和弦+临时记号；
-4. 若要画装饰音类型（八分/十六分符尾、可选斜杠），先立契约 PATCH/RFC 保存
-   MusicXML `<type>` 与 slash 语义，再做排版和渲染。
+4. ~~若要画装饰音类型（八分/十六分符尾、可选斜杠），先立契约 PATCH/RFC~~ —— **L-D6l 已落**
+   （契约 1.2.0 `grace_type`/`grace_slash`；[`route-grace-types.md`](route-grace-types.md)、
+   ADR-064）。剩余：128 分及更短休止、装饰音连杠、斜杠穿符干、quarter+ 空心符头。

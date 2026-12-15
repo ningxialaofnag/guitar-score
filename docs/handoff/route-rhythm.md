@@ -9,8 +9,7 @@
 > 后续（2026-12-16）：本文「未做」中的延音线/连音线弧已由 L-D6c 补上，见
 > [`route-arcs.md`](route-arcs.md)；斜符杠已由 L-D6f 补上，见
 > [`route-beam-slope.md`](route-beam-slope.md)；装饰音独立列与小符头/符干/斜杠已由
-> L-D6g 补上，见 [`route-grace.md`](route-grace.md)。系统留白/gap 由 L-D6h 按行实测补上，见 [`route-vertical-extents.md`](route-vertical-extents.md)。符杠缺口、装饰音类型等
-> 其余限制仍以本文为准。
+> L-D6g 补上，见 [`route-grace.md`](route-grace.md)。系统留白/gap 由 L-D6h 按行实测补上，见 [`route-vertical-extents.md`](route-vertical-extents.md)。符杠缺口由 L-D6k 补上（[`route-beam-gap.md`](route-beam-gap.md)）、装饰音类型/符尾由 L-D6l 补上（[`route-grace-types.md`](route-grace-types.md)）；128 分及更短休止与弧参与纵向测量等其余限制仍以本文为准。
 
 ---
 
@@ -30,8 +29,9 @@ L-D6 的节奏字形落地：`GlyphFactory` 从契约 `Event.duration_tick` 推�
 `12-rhythm` 覆盖全/二分、符干上下、逐音符尾、八分/十六分符杠；重跑 **12/12 全 0 px**。
 iOS arm64 与 Android `assembleDebug` 编译通过。（上段是 L-D6b 当时状态；此后
 L-D6c 弧、L-D6d 附点、L-D6e 休止符时值、L-D6f 斜符杠、L-D6g 装饰音小符头/符干/
-斜杠均已落地；L-D6h 补上逐行纵向实测（上/下留白与 gap）。仍缺符杠缺口、装饰音类型与
-弧参与纵向测量。**L-D6 仍是部分对齐**。）
+斜杠均已落地；L-D6h 补上逐行纵向实测（上/下留白与 gap）；L-D6i 力度、L-D6j 调号/拍号、
+L-D6k 符杠缺口、L-D6l 装饰音类型/符尾/斜杠语义均已落地。仍缺 128 分及更短休止与
+弧参与纵向测量。**L-D6 仅剩 128 分及更短休止**。）
 
 ## 1. 路线规格与差异
 
@@ -167,7 +167,9 @@ kind 走未知跳过。契约 `Event` 已带 `stem_direction`（枚举 UP/DOWN�
    声部判断；同 onset 三声部仍只有左右两个符干位置，装饰音和弦仍共用一根符干，
    带符杠和弦的组方向仍只看带 `beam_group_id` 的音（见
    [`route-multivoice.md`](route-multivoice.md)）；
-4. **装饰音**：L-D6g 已画小符头/缩小的符干/斜杠并独立成列；契约不保存装饰音类型，0 tick 仍不猜符尾/符杠/附点；
+4. **装饰音**：L-D6g 已画小符头/缩小的符干/斜杠并独立成列；L-D6l 起契约 1.2.0 的
+   `grace_type`/`grace_slash` 驱动 1–8 层缩放符尾（eighth–1024th）、斜杠开关与缩放附点
+   （[`route-grace-types.md`](route-grace-types.md)）；仍不连杠，quarter+ 仍画小黑符头/符干；
 5. **休止符**：L-D6e 已按 `duration_tick` 画全/二分/四分/八分/十六分/三十二分/六十四分；128 分及更短仍未支持，`display-step` 未进契约；
 6. **附点**：L-D6d 已补 `Event.dots`（契约 1.1.0）与附点字形；和弦第二度点仍不横向错开；
 7. **连音线/延音线弧**：L-D6c 已发 `tie`/`slur`；多弧错层与纵向避让未做；
@@ -183,6 +185,6 @@ kind 走未知跳过。契约 `Event` 已带 `stem_direction`（枚举 UP/DOWN�
 
 1. L-D6c 连音线/延音线弧已完成（`route-arcs.md`）；
 2. L-D6d 附点已完成（契约 1.1.0 `Event.dots`；`route-dots.md`、ADR-051）；
-3. 休止符时值字形已完成（L-D6e）；装饰音符干/小符头/斜杠已完成（L-D6g），装饰音类型仍待契约；
+3. 休止符时值字形已完成（L-D6e）；装饰音符干/小符头/斜杠已完成（L-D6g），装饰音类型/符尾/斜杠语义/缩放附点已完成（L-D6l，`route-grace-types.md`、ADR-064）；128 分及更短休止仍缺；
 4. 符杠缺口（系统上留白按符干重算已由 L-D6h 补上）；
 5. L-D10 高把位密集 16 分整页视觉场景、带临时记号和弦场景。
