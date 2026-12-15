@@ -146,6 +146,13 @@ package com.guitarscore.core.layout
  * @property arc_min_span_spaces 跨行半弧的最小水平跨度（space），默认 1.0。行尾的
  *   最后一个符头中心正好在系统右边界上（两端对齐的结果），从符头右缘到行尾会没有
  *   水平空间；此时把半弧向右延伸这个最小跨度，避免「连音线跨行时起点半弧消失」。
+ * @property arc_stack_gap_spaces 同侧（同为上拱或同为下拱）重叠弧之间的最小净空
+ *   （space），默认 0.35。L-D6c 补记二：多条弧重叠时按跨度从小到大处理，后来（通常
+ *   更长、应在外侧）的弧通过**增大拱高**让开已经在里面的弧，端点仍贴符头；弧峰值
+ *   之间的距离至少要有这个净空。改它必须同时升 [rules_version]。
+ * @property arc_stack_max_shift_spaces 单条弧为错层最多额外增加的拱高（space），
+ *   默认 4.0。极端长的弧与极短的弧在端点附近重叠时，避免为拉开净空把弧拉成不可读的
+ *   深弧；达到上限后保留剩余重叠，如实记入限制。改它必须同时升 [rules_version]。
  * @property whole_rest_staff_position_steps 全休止符在 SMuFL 里的竖直原点（staff
  *   position，半 space 为一步），默认 2（中线以上 1 space，即第四线）。全休止符从该线
  *   向下悬挂；二分及更短休止符的原点都在中线（0 步）。改它只影响休止符字形 y，
@@ -226,6 +233,8 @@ data class LayoutRules(
     val slur_arc_bulge_spaces: Double = 0.85,
     val arc_endpoint_offset_spaces: Double = 0.38,
     val arc_min_span_spaces: Double = 1.0,
+    val arc_stack_gap_spaces: Double = 0.35,
+    val arc_stack_max_shift_spaces: Double = 4.0,
     /**
      * 附点（L-D6d）：半径/离音符（或休止符）右缘的间隙/多个附点的中心间距（space）。
      * 附点只向右伸，因此只扩大右包络；改这些值必须同时升 [rules_version]。
@@ -390,6 +399,12 @@ data class LayoutRules(
         require(arc_min_span_spaces > 0.0) {
             "arc_min_span_spaces 必须 > 0，实际 $arc_min_span_spaces"
         }
+        require(arc_stack_gap_spaces >= 0.0) {
+            "arc_stack_gap_spaces 不能为负，实际 $arc_stack_gap_spaces"
+        }
+        require(arc_stack_max_shift_spaces >= 0.0) {
+            "arc_stack_max_shift_spaces 不能为负，实际 $arc_stack_max_shift_spaces"
+        }
     }
 
     // ── 由 space 派生的几何（不参与 data class equals，纯函数） ──────────────
@@ -467,7 +482,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.17.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.18.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -486,7 +501,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.17.0-space2.88mm",
+            rules_version = "layout-rules/1.18.0-space2.88mm",
         )
     }
 }

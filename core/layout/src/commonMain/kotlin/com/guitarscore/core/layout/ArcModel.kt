@@ -4,6 +4,7 @@ import com.guitarscore.contract.Glyph
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.StemDirection
 import com.guitarscore.contract.SystemLayout
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -56,9 +57,12 @@ import kotlin.math.roundToInt
  *
  * ## 限制
  *
- * - 弧不进纵向避让、也不参与分页高度重算：高音弧可能超出 system 上留白，低音弧
- *   可能探入 TAB 上方的留白（与 L-D9 把位号的极限同类）；
- * - 多个连音线/延音线重叠时不做错层偏移；
+ * - 弧盒已参与 L-D6h 的上/下留白与 staff↔tab gap 实测（L-D6c 补记，ADR-067），
+ *   但仍不进入 `VerticalAvoidance` 的避让搜索：不会移动把位号、pima、圈号或品位数字；
+ * - 同侧（同为上拱或同为下拱）的弧重叠时，按**跨度从短到长**处理：较长的弧增大
+ *   拱高、向拱向让开已经放好的较短弧，端点仍贴符头（L-D6c 补记二）。这是「按弧长
+ *   排外面」的确定性规则，不是完整制谱避让：异侧弧互不影响；只为样本点上的净空
+ *   负责；达到 [LayoutRules.arc_stack_max_shift_spaces] 后保留剩余重叠；
  * - 半弧用本端音符高度，跨行后的绝对屏幕高度不连续（本来分属不同 system）；
  * - 连音线按 `Score.slurs` 画；事件上的 `slur_ids` 只作为契约引用，不重复生成弧；
  * - 不画 S 形/波浪形连线，不按连音种类（击弦/勾弦/滑音）改变形状。
@@ -104,6 +108,32 @@ private data class ArcGlyphSpec(
     val text: String,
     val eventLinearIndex: Int?,
 )
+
+/**
+ * 错层前的弧：保留端点与当前拱高，供同 system 的重叠弧判断与加高使用。
+ *
+ * 与 [ArcGlyphSpec] 分开是因为弧盒已经丢掉了「拱高」这个参数（文本里只有端点分数），
+ * 错层只能在这一步增大 `bulge`；端点 y 始终不变，所以弧仍然连在两侧符头上。
+ */
+private data class ArcDraft(
+    val kind: String,
+    val fromX: Double,
+    val toX: Double,
+    val fromY: Double,
+    val toY: Double,
+    val above: Boolean,
+    val bulge: Double,
+    val eventLinearIndex: Int?,
+) {
+    val span: Double get() = toX - fromX
+
+    /** 曲线在自身参数 t 处的高度。控制点 x 固定在两端中点，故 x(t) 对 t 线性。 */
+    fun yAt(t: Double): Double {
+        val controlY = arcControlY(fromY, toY, above, bulge)
+        val inverse = 1.0 - t
+        return inverse * inverse * fromY + 2.0 * t * inverse * controlY + t * t * toY
+    }
+}
 
 /**
  * 从排版列里收集弧请求：
@@ -160,11 +190,12 @@ internal fun appendArcGlyphs(
     val space = rules.space_px
     val noteheadHalf = rules.notehead_width_spaces * space / 2.0
     val endpointOffset = rules.arc_endpoint_offset_spaces * space
-    val specsBySystem = HashMap<Int, MutableList<ArcGlyphSpec>>()
+    val draftsBySystem = HashMap<Int, MutableList<ArcDraft>>()
 
-    fun add(systemIndex: Int, spec: ArcGlyphSpec?) {
-        if (spec == null) return
-        specsBySystem.getOrPut(systemIndex) { ArrayList() }.add(spec)
+    fun add(systemIndex: Int, draft: ArcDraft) {
+        // 与旧 arcSpec 的无效跨度判断保持一致：没有水平空间的弧不进入错层/字形。
+        if (draft.toX <= draft.fromX) return
+        draftsBySystem.getOrPut(systemIndex) { ArrayList() }.add(draft)
     }
 
     for (link in links) {
@@ -186,7 +217,7 @@ internal fun appendArcGlyphs(
         if (from.systemIndex == to.systemIndex) {
             add(
                 from.systemIndex,
-                arcSpec(link.kind, fromX, fromY, toX, toY, above, bulge, from.linearIndex),
+                ArcDraft(link.kind, fromX, toX, fromY, toY, above, bulge, from.linearIndex),
             )
             continue
         }
@@ -198,16 +229,7 @@ internal fun appendArcGlyphs(
         val startArcEndX = max(fromX + minimumHalfWidth, fromGeometry.rightBoundaryX)
         add(
             from.systemIndex,
-            arcSpec(
-                link.kind,
-                fromX,
-                fromY,
-                startArcEndX,
-                fromY,
-                above,
-                bulge,
-                from.linearIndex,
-            ),
+            ArcDraft(link.kind, fromX, startArcEndX, fromY, fromY, above, bulge, from.linearIndex),
         )
         // 中间行：整行左右边界。相对谱表高度在两端之间线性过渡。
         val relativeFrom = fromY - fromGeometry.staffTop
@@ -219,11 +241,11 @@ internal fun appendArcGlyphs(
             val y = geometry.staffTop + relativeFrom + (relativeTo - relativeFrom) * progress
             add(
                 systemIndex,
-                arcSpec(
+                ArcDraft(
                     link.kind,
                     geometry.leftBoundaryX,
-                    y,
                     geometry.rightBoundaryX,
+                    y,
                     y,
                     above,
                     bulge,
@@ -234,11 +256,11 @@ internal fun appendArcGlyphs(
         // 终点行：行首（谱号后） → 目标符头左缘。
         add(
             to.systemIndex,
-            arcSpec(
+            ArcDraft(
                 link.kind,
                 toGeometry.leftBoundaryX,
-                toY,
                 toX,
+                toY,
                 toY,
                 above,
                 bulge,
@@ -247,9 +269,11 @@ internal fun appendArcGlyphs(
         )
     }
 
-    if (specsBySystem.isEmpty()) return systems
+    if (draftsBySystem.isEmpty()) return systems
     return systems.map { system ->
-        val extra = specsBySystem[system.system_index] ?: return@map system
+        val drafts = draftsBySystem[system.system_index] ?: return@map system
+        val extra = staggerArcDrafts(drafts, rules, space).mapNotNull { it.toSpec() }
+        if (extra.isEmpty()) return@map system
         val glyphs = ArrayList<Glyph>(system.glyphs.size + extra.size)
         glyphs.addAll(system.glyphs)
         for (spec in extra) {
@@ -270,6 +294,98 @@ internal fun appendArcGlyphs(
     }
 }
 
+/** 采样点数：用 17 个等距内点（跳过两端 5%）判断两条弧是否贴得太近。 */
+private const val ARC_STACK_SAMPLE_COUNT: Int = 17
+
+/** 端点附近 5% 不参与碰撞判断：两条弧在同一符头汇合是正常的，不能据此无限加高。 */
+private const val ARC_STACK_ENDPOINT_MARGIN: Double = 0.05
+
+/**
+ * 同侧重叠弧错层。
+ *
+ * 处理顺序按水平跨度从短到长（等长时保持收集顺序），后来的弧视为更外侧的弧：
+ * 如果它与已经放好的任意一条同侧弧在采样点上都不足 [LayoutRules.arc_stack_gap_spaces]，
+ * 就增大自己的拱高，直到在那些采样点上往外让出净空。端点 `fromY/toY` 从不改动，
+ * 所以弧仍然落在符头上；只改「拱多高」。最多额外增加
+ * [LayoutRules.arc_stack_max_shift_spaces]；用尽后保留剩余重叠。
+ *
+ * 异侧弧、横向不相交的弧、无重叠的弧一律不参与，因此没有多条弧的谱面几何不变。
+ */
+private fun staggerArcDrafts(
+    drafts: List<ArcDraft>,
+    rules: LayoutRules,
+    space: Double,
+): List<ArcDraft> {
+    if (drafts.size < 2) return drafts
+    val gap = rules.arc_stack_gap_spaces * space
+    val maxShift = rules.arc_stack_max_shift_spaces * space
+    if (gap <= 0.0 || maxShift <= 0.0) return drafts
+
+    val result = drafts.toMutableList()
+    // 短弧先放、长弧后放：嵌套时长弧天然成为外侧；等长时按收集顺序，后者让路。
+    val order = drafts.indices.sortedWith(compareBy({ drafts[it].span }, { it }))
+    val placed = ArrayList<Int>(drafts.size)
+    for (index in order) {
+        var current = result[index]
+        val baseBulge = current.bulge
+        var passes = 0
+        // 一次抬升后可能碰到另一条弧，因此反复检查已放好的弧直到稳定。
+        while (passes <= placed.size) {
+            var changed = false
+            for (otherIndex in placed) {
+                val needed = stackLiftNeeded(current, result[otherIndex], gap)
+                if (needed <= 0.0) continue
+                val remaining = maxShift - (current.bulge - baseBulge)
+                if (remaining <= 1e-9) continue
+                current = current.copy(bulge = current.bulge + min(needed, remaining))
+                changed = true
+            }
+            if (!changed) break
+            passes++
+        }
+        result[index] = current
+        placed.add(index)
+    }
+    return result
+}
+
+/**
+ * 如果 [current] 与 [other] 同侧且横向相交，并在任一采样点上间距小于 [gap]，
+ * 返回把 [current] 向拱向抬到「在全部采样点上都比 [other] 外至少 gap」所需的
+ * 最小拱高增量；否则返回 0。端点固定，只有控制点随拱高移动。
+ */
+private fun stackLiftNeeded(current: ArcDraft, other: ArcDraft, gap: Double): Double {
+    if (current.above != other.above) return 0.0
+    val left = maxOf(current.fromX, other.fromX)
+    val right = minOf(current.toX, other.toX)
+    if (right - left <= 1e-9) return 0.0
+
+    var conflict = false
+    var required = 0.0
+    var samples = 0
+    for (i in 1 until ARC_STACK_SAMPLE_COUNT) {
+        val x = left + (right - left) * i / ARC_STACK_SAMPLE_COUNT
+        val tCurrent = (x - current.fromX) / current.span
+        val tOther = (x - other.fromX) / other.span
+        if (tCurrent !in ARC_STACK_ENDPOINT_MARGIN..(1.0 - ARC_STACK_ENDPOINT_MARGIN)) continue
+        if (tOther !in ARC_STACK_ENDPOINT_MARGIN..(1.0 - ARC_STACK_ENDPOINT_MARGIN)) continue
+        val yCurrent = current.yAt(tCurrent)
+        val yOther = other.yAt(tOther)
+        if (abs(yCurrent - yOther) < gap) conflict = true
+        val denominator = 4.0 * tCurrent * (1.0 - tCurrent)
+        if (denominator <= 1e-9) continue
+        val needed = if (current.above) {
+            (yCurrent - yOther + gap) / denominator
+        } else {
+            (yOther - yCurrent + gap) / denominator
+        }
+        if (needed > required) required = needed
+        samples++
+    }
+    if (!conflict || samples == 0) return 0.0
+    return maxOf(0.0, required)
+}
+
 /**
  * 弧的拱向：符干的反方向；没有方向时按音符在谱表中的上下位置兜底
  * （中线以上取上面，类似默认符干向下）。
@@ -288,6 +404,16 @@ private fun arcAbove(
 private fun arcEndpointY(anchor: ArcNoteAnchor, above: Boolean, offset: Double): Double =
     anchor.centerY + if (above) -offset else offset
 
+private fun arcControlY(fromY: Double, toY: Double, above: Boolean, bulge: Double): Double =
+    if (above) {
+        min(fromY, toY) - 2.0 * bulge
+    } else {
+        max(fromY, toY) + 2.0 * bulge
+    }
+
+private fun ArcDraft.toSpec(): ArcGlyphSpec? =
+    arcSpec(kind, fromX, fromY, toX, toY, above, bulge, eventLinearIndex)
+
 /**
  * 把一个二次贝塞尔弧的几何压进 glyph 盒。`u` 时控制点 = 盒顶，`d` 时 = 盒底；
  * 端点 y 相对盒顶的千分比写进 `text`，供渲染层还原曲线。
@@ -305,11 +431,7 @@ private fun arcSpec(
     if (toX <= fromX) return null
     // 控制点相对端点连线中点的偏移是拱高（sagitta）的两倍：二次曲线在 t=0.5
     // 处的 y 是两端点平均与控制点的平均，所以必须乘 2 才能得到视觉上的 bulge。
-    val controlY = if (above) {
-        min(fromY, toY) - 2.0 * bulge
-    } else {
-        max(fromY, toY) + 2.0 * bulge
-    }
+    val controlY = arcControlY(fromY, toY, above, bulge)
     val top = if (above) controlY else min(fromY, toY)
     val bottom = if (above) max(fromY, toY) else controlY
     val height = bottom - top
