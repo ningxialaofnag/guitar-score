@@ -185,18 +185,26 @@ class LayoutLedgerLineTest {
             }
         }
 
-        // 5.3 两个圈号都还在（没有被整类丢弃），且确实有位移发生——
-        //     没有 5.2 的「障碍」语义时，1 弦圈号会稳稳压在 G3 的符头与加线上。
+        // 5.3 L-D8：ABOVE_TAB 被 G3 的两条加线 + 符头占去下半截，引擎按路线 §7.4
+        //     「拉开两谱表之间的距离」自动把本行的 staff↔tab gap 加高，两个圈号都放得下
+        //     并上下叠放；没有标记压到加线上，也没有丢圈号。
         val leftFingers = markers.filter { it.kind == "left_finger" }
-        assertEquals(2, leftFingers.size, "两个音的圈号都在")
-        assertEquals(0, layout.avoidance.dropped_count, "这一列够空，不该丢标记")
-        assertTrue(layout.avoidance.max_displacement_px > 0.0, "必然有标记被推开")
+        assertEquals(2, leftFingers.size, "两个音的圈号都在（gap 自动加高后放得下）")
+        assertEquals(0, layout.avoidance.dropped_count, "自适应加高后不该丢标记")
+        assertEquals(2, markers.count { it.kind == "fret_number" }, "品位数字不受影响")
+        val expandedGap = stringLineY(system, 1) - staffBottom
+        assertTrue(
+            expandedGap > LayoutRules().staff_to_tab_gap_spaces * space + 1e-9,
+            "低音 G3 + 左手圈号必须把 staff↔tab gap 从默认 4 space 加高，实际 $expandedGap",
+        )
     }
 
     @Test
     fun low_bass_note_keeps_its_own_markers_on_the_string_line() {
         // 低音区的**本列标记**（6 弦的品位数字）不受加线影响：它在下方的六线谱里，
         // 两者纵向差 10 space。这条是「加线不许把正常 TAB 读法挤坏」的回归闸门。
+        // L-D8 后左手圈号被统一推到 ABOVE_TAB；G3 的两条加线 + 符头占住下半截，
+        // 引擎按路线 §7.4 自动加高本行 gap 把圈号放进去（不丢标记）。
         val measures = listOf(
             monophonicMeasure(
                 0,
@@ -208,7 +216,8 @@ class LayoutLedgerLineTest {
         val fret = system.glyphs.single { it.kind == "fret_number" }
         val sixthString = stringLineY(system, 6)
         assertEquals(sixthString, centerY(fret), 1e-9, "品位数字仍居中在自己的弦线上")
-        assertEquals(0, layout.avoidance.dropped_count, "低音区不该丢掉本列的标记")
+        assertEquals(0, layout.avoidance.dropped_count, "自适应加高后圈号放得下，不该丢")
+        assertTrue(system.glyphs.any { it.kind == "left_finger" }, "G3 的左手圈号仍在 ABOVE_TAB")
     }
 
     // ── 6. 休止符没有加线 ──────────────────────────────────────────────────
