@@ -57,6 +57,8 @@ import androidx.compose.ui.unit.sp
  * @param message 最近一次操作的结果提示（例如被拒的原因）；null 表示不显示。
  * @param messageIsError 提示是不是「失败/警告」。成功提示用绿色，失败用红色——
  *   两者共用一种颜色会让用户以为改指法一直失败。
+ * @param candidateCount 求解器实际给出的候选数（1..3）。少于 3 时明确提示「只找到
+ *   N 条不同候选」，并说明第 1 条只是推荐、不是正确性判断；界面不补造候选。
  * @param width 面板宽度。
  */
 @Composable
@@ -67,6 +69,7 @@ fun FingeringEditPanel(
     message: String?,
     modifier: Modifier = Modifier,
     messageIsError: Boolean = false,
+    candidateCount: Int = 3,
     width: androidx.compose.ui.unit.Dp = 300.dp,
     onSelect: (String) -> Unit = {},
     onApply: (FingeringEditOptionView) -> Unit = {},
@@ -82,6 +85,11 @@ fun FingeringEditPanel(
         BasicText(
             text = "指法编辑 · ${rows.size} 个音",
             style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF3A3A3A)),
+        )
+        Spacer(Modifier.height(3.dp))
+        BasicText(
+            text = fingeringCandidateHint(candidateCount),
+            style = TextStyle(fontSize = 11.sp, color = Color(0xFF8A8A8A)),
         )
         Spacer(Modifier.height(8.dp))
         Column(
