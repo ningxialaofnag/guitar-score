@@ -1,6 +1,7 @@
 package com.guitarscore.app
 
 import com.guitarscore.app.annotation.buildDemoStroke
+import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditRow
 import kotlin.test.Test
@@ -37,7 +38,8 @@ class EditIntegrationTest {
             readBundledAsset(BundledLibrary.assetPath(entry)),
             "随包资源缺失：${entry.id}",
         )
-        return ScoreDocumentBuilder.buildEditHost(entry, bytes)
+        // 这里验证的是改指法后的字形内容，固定用全标层级（默认产品层级是 PERFORMANCE）。
+        return ScoreDocumentBuilder.buildEditHost(entry, bytes, AnnotationLevel.FULL)
     }
 
     /** 找第一个「换弦换品」的替代按法：只改手指不足以证明页面真的重排了。 */

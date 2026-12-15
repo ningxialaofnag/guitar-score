@@ -1,0 +1,171 @@
+package com.guitarscore.app
+
+import com.guitarscore.core.layout.AnnotationLevel
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+/**
+ * 路线 §7.2 / ADR-044 的平台接入（T-0301 的 App 侧）：
+ * - 产品默认层级是 PERFORMANCE，编辑指法的校对场景强制 FULL；
+ * - 换层级通过 ScoreEditHost.setAnnotationLevel 重排文档（字形集合变了，坐标不变）；
+ * - 偏好存储对未知值退回默认，不崩。
+ */
+class ScoreAnnotationPreferenceTest {
+
+    private fun firstEntry() = BundledLibrary.entries.first()
+
+    private fun loadBytes(): ByteArray =
+        readBundledAsset(BundledLibrary.assetPath(firstEntry()))!!
+
+    private fun glyphKinds(document: ScoreDocument): List<String> =
+        document.layout.pages
+            .flatMap { it.systems }
+            .flatMap { it.glyphs }
+            .map { it.kind }
+
+    @Test
+    fun wire_parsing_round_trips_and_falls_back_to_product_default() {
+        for (level in AnnotationLevel.entries) {
+            assertEquals(level, annotationLevelFromWire(level.wire))
+        }
+        assertEquals(AnnotationLevel.PERFORMANCE, annotationLevelFromWire(null))
+        assertEquals(AnnotationLevel.PERFORMANCE, annotationLevelFromWire("bogus"))
+        assertEquals(AnnotationLevel.PERFORMANCE, annotationLevelFromWire(""))
+        assertEquals(AnnotationLevel.PERFORMANCE, DEFAULT_ANNOTATION_LEVEL)
+    }
+
+    @Test
+    fun in_memory_settings_starts_at_default_and_remembers_saved_level() {
+        val settings = InMemoryScoreAnnotationSettings()
+        assertEquals(AnnotationLevel.PERFORMANCE, settings.load())
+        settings.save(AnnotationLevel.MINIMAL)
+        assertEquals(AnnotationLevel.MINIMAL, settings.load())
+    }
+
+    @Test
+    fun product_default_is_performance_and_hides_more_fret_labels_than_full() {
+        val entry = firstEntry()
+        val bytes = loadBytes()
+        val performance = ScoreDocumentBuilder.build(entry, bytes)
+        val full = ScoreDocumentBuilder.build(entry, bytes, AnnotationLevel.FULL)
+
+        val perfFrets = glyphKinds(performance).count { it == "fret_number" }
+        val fullFrets = glyphKinds(full).count { it == "fret_number" }
+        assertTrue(fullFrets > 0, "全标必须含品位数字")
+        assertTrue(perfFrets < fullFrets, "PERFORMANCE 应少标自然位置与空弦：$perfFrets vs $fullFrets")
+        // 默认构造等于显式 PERFORMANCE。
+        val explicit = ScoreDocumentBuilder.build(entry, bytes, AnnotationLevel.PERFORMANCE)
+        assertEquals(glyphKinds(explicit), glyphKinds(performance))
+    }
+
+    @Test
+    fun four_levels_change_glyphs_but_not_coordinates_or_pagination() {
+        val entry = firstEntry()
+        val bytes = loadBytes()
+        val full = ScoreDocumentBuilder.build(entry, bytes, AnnotationLevel.FULL)
+        val fullSystems = full.layout.pages.flatMap { it.systems }
+
+        for (level in AnnotationLevel.entries) {
+            val document = ScoreDocumentBuilder.build(entry, bytes, level)
+            val systems = document.layout.pages.flatMap { it.systems }
+            assertEquals(full.pageCount, document.pageCount, "$level 分页必须不变")
+            assertEquals(fullSystems.size, systems.size, "$level 谱行数必须不变")
+            for ((a, b) in fullSystems.zip(systems)) {
+                assertEquals(a.measure_span, b.measure_span, "$level 小节范围必须不变")
+                assertEquals(a.event_x, b.event_x, "$level 列坐标必须不变")
+                assertEquals(a.y_top, b.y_top, "$level 行高必须不变")
+                assertEquals(a.y_bottom, b.y_bottom, "$level 行高必须不变")
+            }
+        }
+    }
+
+    @Test
+    fun none_hides_tab_lines_and_all_annotations_but_keeps_notation() {
+        val entry = firstEntry()
+        val bytes = loadBytes()
+        val none = ScoreDocumentBuilder.build(entry, bytes, AnnotationLevel.NONE)
+        val kinds = glyphKinds(none)
+        assertFalse(kinds.any { it == "string_line" }, "NONE 必须隐藏六线谱弦线")
+        assertFalse(kinds.any { it == "fret_number" }, "NONE 不印品位数字")
+        assertFalse(kinds.any { it == "left_finger" }, "NONE 不印左手圈号")
+        assertFalse(kinds.any { it == "right_finger" }, "NONE 不印右手 pima")
+        assertTrue(kinds.any { it == "notehead" }, "五线谱音符仍在")
+        assertTrue(kinds.any { it == "barline" }, "小节线仍在")
+    }
+
+    @Test
+    fun host_switch_rebuilds_and_is_idempotent_without_touching_playback_or_coordinates() {
+        val entry = firstEntry()
+        val bytes = loadBytes()
+        val host = ScoreDocumentBuilder.buildEditHost(entry, bytes)
+        assertEquals(AnnotationLevel.PERFORMANCE, host.annotation, "产品默认应为 PERFORMANCE")
+        val before = host.document
+
+        val after = host.setAnnotationLevel(AnnotationLevel.NONE)
+        assertNotSame(before.layout, after.layout, "换层级必须重建排版")
+        assertSame(host.document, after, "宿主文档必须同步换成新排版")
+        assertEquals(AnnotationLevel.NONE, host.annotation)
+        assertFalse(glyphKinds(after).any { it == "string_line" })
+        assertSame(before.playback, after.playback, "换层级不应重建播放表")
+        assertEquals(before.measureCount, after.measureCount)
+        assertEquals(before.timelineEventCount, after.timelineEventCount)
+        val beforeXs = before.layout.pages.flatMap { it.systems }.map { it.event_x }
+        val afterXs = after.layout.pages.flatMap { it.systems }.map { it.event_x }
+        assertEquals(beforeXs, afterXs, "换层级不得改列坐标")
+
+        val again = host.setAnnotationLevel(AnnotationLevel.NONE)
+        assertSame(after, again, "同层级必须是幂等 no-op")
+        assertSame(after.layout, again.layout)
+    }
+
+    @Test
+    fun level_survives_after_fingering_edit_and_re_solve() {
+        val entry = firstEntry()
+        val bytes = loadBytes()
+        val host = ScoreDocumentBuilder.buildEditHost(entry, bytes, AnnotationLevel.NONE)
+        val row = host.rows().firstOrNull { row ->
+            host.optionsFor(row.noteId).any { option ->
+                option.isCurrent.not() &&
+                    (option.stringNumber != row.stringNumber || option.fret != row.fret)
+            }
+        }
+        assertTrue(row != null, "内置曲目应至少有一个换弦换品替代按法")
+        val option = host.optionsFor(row!!.noteId).first { it.isCurrent.not() }
+        assertEquals(
+            true,
+            host.applyFingering(row.noteId, option.stringNumber, option.fret, option.leftFinger)
+                is FingeringEditResult.Applied,
+        )
+        assertEquals(AnnotationLevel.NONE, host.annotation)
+        assertFalse(
+            glyphKinds(host.document).any {
+                it == "string_line" || it == "fret_number" || it == "left_finger" || it == "right_finger"
+            },
+            "改指法重建后仍应沿用 NONE",
+        )
+
+        host.reSolveAll()
+        assertEquals(AnnotationLevel.NONE, host.annotation)
+        assertFalse(glyphKinds(host.document).any { it == "string_line" })
+    }
+
+    @Test
+    fun launch_flag_parses_all_levels_and_rejects_unknown_values() {
+        for (level in AnnotationLevel.entries) {
+            assertEquals(level, LaunchArguments.parseAnnotationLevel(listOf("--annotation-level", level.wire)))
+        }
+        assertEquals(AnnotationLevel.MINIMAL, LaunchArguments.parseAnnotationLevel(listOf("--annotation-level", "MINIMAL")))
+        assertEquals(null, LaunchArguments.parseAnnotationLevel(emptyList()))
+        assertEquals(null, LaunchArguments.parseAnnotationLevel(listOf("--annotation-level")))
+        assertEquals(null, LaunchArguments.parseAnnotationLevel(listOf("--annotation-level", "bogus")))
+        // 不干扰既有参数。
+        assertEquals(
+            "sor-op60-no1-c-major",
+            LaunchArguments.parseOpenScoreId(listOf("--annotation-level", "none", "--open", "sor-op60-no1-c-major")),
+        )
+    }
+}

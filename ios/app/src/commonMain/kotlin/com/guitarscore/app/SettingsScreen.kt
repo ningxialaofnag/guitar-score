@@ -26,6 +26,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.guitarscore.core.layout.AnnotationLevel
 
 /**
  * 设置：曲库页不再放模型状态、许可链接与匿名统计开关，全部收进这里。
@@ -35,6 +36,8 @@ import androidx.compose.ui.unit.sp
 internal fun SettingsScreen(
     telemetryEnabled: Boolean,
     onToggleTelemetry: () -> Unit,
+    annotationLevel: AnnotationLevel,
+    onSelectAnnotationLevel: (AnnotationLevel) -> Unit,
     onAbout: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -132,6 +135,48 @@ internal fun SettingsScreen(
                     } else {
                         "已关闭，点击可重新开启。"
                     },
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
+
+            // 路线 §7.2 / ADR-044：谱面标注四档。换层级要重排谱面，偏好由平台配置记住。
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                BasicText(
+                    text = "谱面标注",
+                    style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "演奏时默认只标例外；进入指法编辑时自动全标。",
+                    style = TextStyle(fontSize = 13.sp, color = MUTED),
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AnnotationLevel.entries.forEach { level ->
+                        val selected = level == annotationLevel
+                        BasicText(
+                            text = level.displayName,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (selected) ACCENT else DISABLED_BG)
+                                .clickable { onSelectAnnotationLevel(level) }
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = TextStyle(
+                                fontSize = 13.sp,
+                                color = if (selected) Color.White else INK,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                BasicText(
+                    text = annotationLevel.displayHint,
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
             }

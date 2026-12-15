@@ -2,12 +2,14 @@ package com.guitarscore.app
 
 import com.guitarscore.app.telemetry.AppTelemetry
 import com.guitarscore.contract.FingeringAssignment
+import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.contract.Score
 import com.guitarscore.core.fingering.EditOutcome
 import com.guitarscore.core.fingering.FingeringEdit
 import com.guitarscore.core.fingering.FingeringEditSession
 import com.guitarscore.core.fingering.LeftFinger
+import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditRow
 import com.guitarscore.ui.edit.fingerSymbol
@@ -61,10 +63,27 @@ internal class ScoreEditHost(
     private val timeline: LinearTimeline,
     private val editSession: FingeringEditSession?,
     initialDocument: ScoreDocument,
+    initialFingering: FingeringResult,
+    initialAnnotation: AnnotationLevel,
 ) {
 
     /** 最近一次派生数据；改指法/整段重算后整体替换。 */
     var document: ScoreDocument = initialDocument
+        private set
+
+    /**
+     * 最近一次参与排版的指法结果。
+     *
+     * 没有可编辑会话（空时间轴/无解）时 `editSession` 为 null，但换标注层级仍需用同一份
+     * 指法重排；所以宿主自己留一份，改指法/整段重算时同步更新。
+     */
+    private var currentFingering: FingeringResult = initialFingering
+
+    /**
+     * 当前标注层级（路线 §7.2）。换层级必须重排文档（字形集合变了），由
+     * [setAnnotationLevel] 负责；之后的改指法/整段重算都沿用这个层级。
+     */
+    var annotation: AnnotationLevel = initialAnnotation
         private set
 
     /** 是否有可编辑会话。false 时界面显示「不可用」说明，不崩溃。 */
@@ -140,11 +159,13 @@ internal class ScoreEditHost(
         }
         return when (outcome) {
             is EditOutcome.Applied -> {
+                currentFingering = session.current
                 document = ScoreDocumentBuilder.rebuildDocument(
                     base = document,
                     score = score,
                     timeline = timeline,
                     fingering = session.current,
+                    annotation = annotation,
                 )
                 FingeringEditResult.Applied(outcome.neighborsRecomputed)
             }
@@ -183,12 +204,36 @@ internal class ScoreEditHost(
     fun reSolveAll() {
         val session = editSession ?: return
         val resolved = session.reSolveAll()
+        currentFingering = resolved
         document = ScoreDocumentBuilder.rebuildDocument(
             base = document,
             score = score,
             timeline = timeline,
             fingering = resolved,
+            annotation = annotation,
         )
+    }
+
+    /**
+     * 切换标注层级并重排当前文档（补丁 T-0301：App 接入）。
+     *
+     * 只重建派生排版：指法结果、播放表、演奏模式行时间与 audio 都不重算；整页与演奏模式
+     * 两套排版同时换层级，`event_x`/断行/分页不变（`AnnotationLevelTest` 已锁）。
+     * 同层级是幂等 no-op，直接返回当前文档。
+     *
+     * 调用方必须在后台线程调用（排版是 CPU 工作）。
+     */
+    fun setAnnotationLevel(level: AnnotationLevel): ScoreDocument {
+        if (level == annotation) return document
+        annotation = level
+        document = ScoreDocumentBuilder.rebuildDocument(
+            base = document,
+            score = score,
+            timeline = timeline,
+            fingering = currentFingering,
+            annotation = level,
+        )
+        return document
     }
 
     /**

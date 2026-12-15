@@ -70,6 +70,7 @@ import com.guitarscore.app.omr.pickRecognitionSource
 import com.guitarscore.app.omr.recognitionPageCount
 import com.guitarscore.app.omr.recognizePickedFile
 import com.guitarscore.core.musicxml.MusicXmlWriter
+import com.guitarscore.core.layout.AnnotationLevel
 import kotlinx.coroutines.Job
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditPanel
@@ -207,6 +208,9 @@ object LaunchArguments {
     /** 调试/验收：启动即打开「设置」页（无头模拟器截图验收用）。 */
     const val SETTINGS_FLAG = "--settings"
 
+    /** 调试/验收：`--annotation-level <full|performance|minimal|none>` 指定谱面标注层级。 */
+    const val ANNOTATION_LEVEL_FLAG = "--annotation-level"
+
     /** 调试/验收：启动即打开「关于与许可」页。 */
     const val ABOUT_FLAG = "--about"
 
@@ -292,6 +296,18 @@ object LaunchArguments {
     /** 调试/验收用：`--settings` 启动直接进设置页。 */
     fun parseSettings(args: List<String>): Boolean = SETTINGS_FLAG in args
 
+    /**
+     * 调试/验收用：`--annotation-level <full|performance|minimal|none>`。
+     *
+     * 只接受引擎的 wire 值；缺参数或未知值返回 null（不覆盖用户已保存的偏好）。
+     */
+    fun parseAnnotationLevel(args: List<String>): AnnotationLevel? {
+        val index = args.indexOf(ANNOTATION_LEVEL_FLAG)
+        if (index < 0) return null
+        val wire = args.getOrNull(index + 1)?.lowercase() ?: return null
+        return AnnotationLevel.entries.firstOrNull { it.wire == wire }
+    }
+
     /** 调试/验收用：`--about` 启动直接进关于与许可页。 */
     fun parseAbout(args: List<String>): Boolean = ABOUT_FLAG in args
 
@@ -366,6 +382,7 @@ fun GuitarScoreApp(
     initialImportChooser: Boolean = false,
     initialImportSource: RecognitionSource? = null,
     initialSettings: Boolean = false,
+    initialAnnotationLevel: AnnotationLevel? = null,
     initialAbout: Boolean = false,
     initialTuner: Boolean = false,
     initialTunerDemoCents: Double? = null,
@@ -391,6 +408,17 @@ fun GuitarScoreApp(
     var importError by remember { mutableStateOf<String?>(null) }
     // T-0602：可关闭的匿名统计开关（默认开，在「设置」里关闭并清除本地队列）。
     var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
+    // 路线 §7.2 / ADR-044：谱面标注层级偏好（默认 PERFORMANCE，可在设置或看谱工具栏切换）。
+    val annotationSettings = remember { platformScoreAnnotationSettings() }
+    var annotationLevel by remember {
+        mutableStateOf(initialAnnotationLevel ?: annotationSettings.load())
+    }
+    val changeAnnotationLevel: (AnnotationLevel) -> Unit = { level ->
+        if (level != annotationLevel) {
+            annotationLevel = level
+            annotationSettings.save(level)
+        }
+    }
 
     // T-0303 改版：节拍器不再独占一页，而是作为 App 级后台状态跨曲库/看谱/演奏存活。
     // 音频引擎放在根部，浮层只负责显示与改参数；离开浮层（看谱/演奏）节拍器继续走。
@@ -611,6 +639,8 @@ fun GuitarScoreApp(
                 telemetryEnabled = !telemetryEnabled
                 AppTelemetry.setEnabled(telemetryEnabled)
             },
+            annotationLevel = annotationLevel,
+            onSelectAnnotationLevel = changeAnnotationLevel,
             onAbout = { showAbout = true },
             onBack = { showSettings = false },
         )
@@ -805,6 +835,8 @@ fun GuitarScoreApp(
             initialPractice = initialPractice,
             initialSpread = initialSpread,
             initialPage = initialPage,
+            annotationLevel = annotationLevel,
+            onChangeAnnotationLevel = changeAnnotationLevel,
             onOpenTuner = openTuner,
             onOpenMetronome = openMetronome,
             metronomeRunning = metronomeActive,
@@ -1796,6 +1828,8 @@ private fun ReaderScreen(
     initialPractice: Boolean = false,
     initialSpread: Boolean? = null,
     initialPage: Int = 0,
+    annotationLevel: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
+    onChangeAnnotationLevel: (AnnotationLevel) -> Unit = {},
     onScoreSaved: () -> Unit = {},
     onOpenTuner: () -> Unit = {},
     onOpenMetronome: () -> Unit = {},
@@ -1856,6 +1890,10 @@ private fun ReaderScreen(
     var transcriptionBusy by remember(entry.id) { mutableStateOf(false) }
     var transcriptionMessage by remember(entry.id) { mutableStateOf<String?>(null) }
     var transcriptionIsError by remember(entry.id) { mutableStateOf(false) }
+
+    // 路线 §7.2：编辑指法是校对场景，强制 FULL（全标含空弦 0）；其余场景用用户偏好。
+    // 换层级必须重排文档，不能只在渲染层过滤字形（ADR-044）。
+    val effectiveAnnotation = if (editMode) AnnotationLevel.FULL else annotationLevel
 
     // 是否实际双页：显式指定优先，否则按方向；指法编辑与校准有侧栏，谱面只放单页。
     val spreadWanted = spreadOverride ?: isLandscape
@@ -1919,7 +1957,7 @@ private fun ReaderScreen(
             AppTelemetry.beginOperation("ScoreDocumentBuilder.buildEditHost")
             val loaded = try {
                 withContext(Dispatchers.Default) {
-                    val host = ScoreDocumentBuilder.buildEditHost(entry, bytes)
+                    val host = ScoreDocumentBuilder.buildEditHost(entry, bytes, effectiveAnnotation)
                     // --edit-demo：在后台完成一次确定性改指法 + 页面重排（不占主线程）。
                     val demo = if (initialEditDemo) host.applyEditDemo() else null
                     val rows = host.rows()
@@ -1988,6 +2026,14 @@ private fun ReaderScreen(
         } finally {
             loading = false
         }
+    }
+
+    // 标注层级变化（设置页、看谱工具栏或进出编辑模式）：宿主按同一份指法重排文档。
+    // 指法、播放表与行时间都不重算；同层级时是 no-op。
+    LaunchedEffect(annotationLevel, editMode, editHost) {
+        val host = editHost ?: return@LaunchedEffect
+        if (host.annotation == effectiveAnnotation) return@LaunchedEffect
+        document = withContext(Dispatchers.Default) { host.setAnnotationLevel(effectiveAnnotation) }
     }
 
     // 批注保存：载入完成后才写盘（否则会用空文档覆盖已有批注）；全清时删除文件。
@@ -2343,6 +2389,13 @@ private fun ReaderScreen(
             canUndo = visiblePages.any { annotationDoc.strokesOnPage(it).isNotEmpty() },
             saveFailed = annotationSaveFailed,
             pointerActive = pointerActive,
+            annotation = effectiveAnnotation,
+            annotationEnabled = !editMode,
+            onCycleAnnotation = {
+                val levels = AnnotationLevel.entries
+                val next = levels[(annotationLevel.ordinal + 1) % levels.size]
+                onChangeAnnotationLevel(next)
+            },
             spread = spreadWanted,
             spreadEnabled = !practiceMode && !editMode,
             onToggleSpread = { spreadOverride = !spreadWanted },
@@ -2814,6 +2867,9 @@ private fun ReaderToolsBar(
     canUndo: Boolean,
     saveFailed: Boolean,
     pointerActive: Boolean,
+    annotation: AnnotationLevel,
+    annotationEnabled: Boolean,
+    onCycleAnnotation: () -> Unit,
     editMode: Boolean,
     practiceMode: Boolean,
     spread: Boolean,
@@ -2842,6 +2898,12 @@ private fun ReaderToolsBar(
             enabled = spreadEnabled,
             active = spread,
             onClick = onToggleSpread,
+        )
+        Spacer(Modifier.width(18.dp))
+        ToolButton(
+            label = "标注\u00B7${annotation.shortName}",
+            enabled = annotationEnabled,
+            onClick = onCycleAnnotation,
         )
         Spacer(Modifier.width(18.dp))
         ToolButton(

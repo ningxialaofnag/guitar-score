@@ -1,0 +1,81 @@
+package com.guitarscore.app
+
+import com.guitarscore.core.layout.AnnotationLevel
+
+/**
+ * 谱面标注层级的用户偏好（路线 §7.2、ADR-044）。
+ *
+ * 层级是排版输入（换层级要重排文档），所以界面切换必须走 [ScoreEditHost.setAnnotationLevel]，
+ * 不能只改渲染参数。偏好只是「记住用户选过哪一档」，不参与排版计算。
+ *
+ * 默认 [AnnotationLevel.PERFORMANCE]：路线把演奏默认定为「只标推不出来的例外」；
+ * 校对（编辑指法）时由外壳强制 [AnnotationLevel.FULL]，用户不会因为默认值丢掉全标。
+ */
+interface ScoreAnnotationSettings {
+    /** 当前保存的层级；从未设置过时返回 [DEFAULT_ANNOTATION_LEVEL]。 */
+    fun load(): AnnotationLevel
+
+    /** 记住用户选的层级。 */
+    fun save(level: AnnotationLevel)
+}
+
+/** 产品默认层级（路线 §7.2）。 */
+val DEFAULT_ANNOTATION_LEVEL: AnnotationLevel = AnnotationLevel.PERFORMANCE
+
+/**
+ * 把持久化的字符串还原成层级。
+ *
+ * 未知值（旧版本写入、存储被改坏）退回产品默认，不崩；这是偏好存储的容错，不是排版行为。
+ */
+internal fun annotationLevelFromWire(value: String?): AnnotationLevel =
+    AnnotationLevel.entries.firstOrNull { it.wire == value } ?: DEFAULT_ANNOTATION_LEVEL
+
+/** 设置页与看谱工具栏共用的层级名称。 */
+val AnnotationLevel.displayName: String
+    get() = when (this) {
+        AnnotationLevel.FULL -> "全部标注"
+        AnnotationLevel.PERFORMANCE -> "演奏默认"
+        AnnotationLevel.MINIMAL -> "极简"
+        AnnotationLevel.NONE -> "仅五线谱"
+    }
+
+/** 工具栏上的短名称（按钮宽度有限）。 */
+val AnnotationLevel.shortName: String
+    get() = when (this) {
+        AnnotationLevel.FULL -> "全部"
+        AnnotationLevel.PERFORMANCE -> "演奏"
+        AnnotationLevel.MINIMAL -> "极简"
+        AnnotationLevel.NONE -> "纯谱"
+    }
+
+/** 设置页的一行说明（如实写出当前实现边界：把位号、纯五线谱重排都还没做）。 */
+val AnnotationLevel.displayHint: String
+    get() = when (this) {
+        AnnotationLevel.FULL ->
+            "校对用：品位数字全标（含空弦 0）、左手圈号与右手 pima 都显示"
+        AnnotationLevel.PERFORMANCE ->
+            "只标推不出来的品位数字（伸展、横按特殊指位、保留音），其余留给圈号与把位推导"
+        AnnotationLevel.MINIMAL ->
+            "保留六线谱弦线，不印品位数字、圈号与 pima（把位号待后续版本）"
+        AnnotationLevel.NONE ->
+            "只留五线谱，隐藏六线谱弦线与全部指法标记；六线谱区暂时留白，不重排页"
+    }
+
+/**
+ * 平台缝：偏好存各平台的轻量配置（iOS NSUserDefaults / Android SharedPreferences）。
+ * `:ios:app` 是外壳模块，偏好属于外壳，不进 core。
+ */
+expect fun platformScoreAnnotationSettings(): ScoreAnnotationSettings
+
+/** 内存实现：jvm 单元测试与回退用。 */
+class InMemoryScoreAnnotationSettings(
+    initial: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
+) : ScoreAnnotationSettings {
+    private var level: AnnotationLevel = initial
+
+    override fun load(): AnnotationLevel = level
+
+    override fun save(level: AnnotationLevel) {
+        this.level = level
+    }
+}

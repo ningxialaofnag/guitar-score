@@ -12,6 +12,7 @@ import com.guitarscore.contract.Viewport
 import com.guitarscore.core.fingering.FingeringKnowledgeBase
 import com.guitarscore.core.fingering.FingeringSolverImpl
 import com.guitarscore.core.fingering.FingeringSolverSettings
+import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.core.layout.LayoutRules
 import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
@@ -103,8 +104,12 @@ object ScoreDocumentBuilder {
     /** 契约：`LinearTimeline` 不带 tempo，速度只能由调用方给；没有速度标记时用 120。 */
     const val DEFAULT_TEMPO_BPM: Double = 120.0
 
-    fun build(entry: LibraryEntry, bytes: ByteArray): ScoreDocument =
-        buildEditHost(entry, bytes).document
+    fun build(
+        entry: LibraryEntry,
+        bytes: ByteArray,
+        annotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
+    ): ScoreDocument =
+        buildEditHost(entry, bytes, annotation).document
 
     /**
      * 构建「文档 + 指法编辑宿主」（T-0305 集成）。
@@ -115,7 +120,11 @@ object ScoreDocumentBuilder {
      *
      * 调用方必须在后台线程调用（解析 + 求解 + 排版是 CPU 密集的）。
      */
-    internal fun buildEditHost(entry: LibraryEntry, bytes: ByteArray): ScoreEditHost {
+    internal fun buildEditHost(
+        entry: LibraryEntry,
+        bytes: ByteArray,
+        annotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
+    ): ScoreEditHost {
         val started = TimeSource.Monotonic.markNow()
 
         val score = MusicXmlScoreParser().parse(bytes, ScoreFormat.MUSICXML)
@@ -124,9 +133,9 @@ object ScoreDocumentBuilder {
         val solveStarted = TimeSource.Monotonic.markNow()
         val fingering = solve(score, timeline, solver)
         val solveElapsedMs = solveStarted.elapsedNow().inWholeMicroseconds / 1000.0
-        val layout = layout(score, timeline, fingering)
+        val layout = layout(score, timeline, fingering, annotation = annotation)
         // 行时间按记谱顺序从 tempo_map 积分（不展开反复，见 PerformanceDocument 的说明）。
-        val performance = performanceDocument(score, timeline, fingering)
+        val performance = performanceDocument(score, timeline, fingering, annotation)
         val playback = PlaybackPlanBuilder.build(score, timeline)
         val (cursorPages, cursorSystems) = cursorLocations(layout, timeline)
 
@@ -161,6 +170,8 @@ object ScoreDocumentBuilder {
             timeline = timeline,
             editSession = editSession,
             initialDocument = document,
+            initialFingering = fingering,
+            initialAnnotation = annotation,
         )
     }
 
@@ -175,13 +186,14 @@ object ScoreDocumentBuilder {
         score: Score,
         timeline: LinearTimeline,
         fingering: FingeringResult,
+        annotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     ): ScoreDocument {
-        val pageLayout = layout(score, timeline, fingering)
+        val pageLayout = layout(score, timeline, fingering, annotation = annotation)
         val (cursorPages, cursorSystems) = cursorLocations(pageLayout, timeline)
         return base.copy(
             layout = pageLayout,
             candidateCount = fingering.candidates.size,
-            performance = performanceDocument(score, timeline, fingering),
+            performance = performanceDocument(score, timeline, fingering, annotation),
             cursorPages = cursorPages,
             cursorSystems = cursorSystems,
         )
@@ -191,6 +203,7 @@ object ScoreDocumentBuilder {
         score: Score,
         timeline: LinearTimeline,
         fingering: FingeringResult,
+        annotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     ): PerformanceDocument {
         val performanceLayout = layout(
             score = score,
@@ -198,6 +211,7 @@ object ScoreDocumentBuilder {
             fingering = fingering,
             rules = LayoutRules.PERFORMANCE,
             mode = LayoutMode.PERFORMANCE,
+            annotation = annotation,
         )
         return PerformanceDocument(
             layout = performanceLayout,
@@ -328,6 +342,7 @@ object ScoreDocumentBuilder {
         fingering: FingeringResult,
         rules: LayoutRules = LayoutRules.PAGE,
         mode: LayoutMode = LayoutMode.PAGE,
+        annotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     ): LayoutResult {
         val viewport = Viewport(
             width_px = PAGE_WIDTH_PX,
@@ -335,7 +350,7 @@ object ScoreDocumentBuilder {
             orientation = Orientation.PORTRAIT,
             scale = 1.0,
         )
-        return ScoreLayoutEngine(rules).build(
+        return ScoreLayoutEngine(rules, annotation).build(
             score = score,
             timeline = timeline,
             fingering = fingering,
