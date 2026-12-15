@@ -68,8 +68,8 @@ class LayoutContractEdgeTest {
         // 0.15.0：L-D6g 装饰音独立列、小符头与斜杠（符干缩放）。
         // 0.16.0：L-D6h 纵向实测（按实际字形重算上/下留白与 staff↔tab gap）。
         // 0.17.0：L-D10 和弦相邻二度临时记号错开（左包络变大）。
-        // 0.19.0：L-D11 同 onset 多声部独立符干/符尾（右包络与弧端点方向变化）。
-        assertEquals("layout-engine/0.19.0", withOverride.built_from.engine_version)
+        // 0.20.0：L-D12 同向声部符头/符干错位（列宽、弧端点与同向符杠 x 变化）。
+        assertEquals("layout-engine/0.20.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))

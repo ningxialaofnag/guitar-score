@@ -105,7 +105,8 @@ class Ld10ScenarioTest {
         // 每拍 v0+v1+v2 共列，拍间还有 v1 单独列：4 拍 + 4 个拍间 = 8 个不同的 x。
         // system.event_x 按「印出的事件」逐项列（同列多事件重复同一个 x）。
         assertEquals(8, printed.event_x.toSet().size)
-        // 三个声部每拍两条四分 + 一条八分（16 个音）都印出来；同拍三音共享 x。
+        // 三个声部每拍两条四分 + 一条八分（16 个音）都印出来；同拍三音仍共享
+        // system.event_x，五线谱侧的同向声部按 L-D12 再整体右移。
         val allEvents = printed.glyphs.filter { it.kind == "notehead" }
         assertEquals(16, allEvents.size)
         fun linearIndex(noteId: String): Int =
@@ -122,12 +123,21 @@ class Ld10ScenarioTest {
             it.kind == "fret_number" && abs(it.x + it.width / 2.0 - xOfV0) < 1e-6
         }
         assertEquals(setOf("12", "5", "3"), fretsAtFirst.mapNotNull { it.text }.toSet())
-        // 三个声部都有自己的音高（y 不同），不得叠成一个符头。
+        // 三个声部都有自己的音高（y 不同），不得叠成一个符头；上行的 v1 与 v2
+        // 同向，v1 作为较高声部被 L-D12 右移一个符头宽。
+        val width = rules.notehead_width_spaces * rules.space_px
         val headsAtFirst = printed.glyphs.filter {
-            it.kind == "notehead" && abs(it.x + it.width / 2.0 - xOfV0) < 1e-6
+            it.kind == "notehead" && (
+                abs(it.x + it.width / 2.0 - xOfV0) < 1e-6 ||
+                    abs(it.x + it.width / 2.0 - (xOfV0 + width)) < 1e-6
+                )
         }
         assertEquals(3, headsAtFirst.size)
         assertEquals(3, headsAtFirst.map { it.y }.toSet().size)
+        val shiftedHead = headsAtFirst.single {
+            abs(it.x + it.width / 2.0 - (xOfV0 + width)) < 1e-6
+        }
+        assertEquals(linearIndex("v1e0"), shiftedHead.event_linear_index)
     }
 
     @Test

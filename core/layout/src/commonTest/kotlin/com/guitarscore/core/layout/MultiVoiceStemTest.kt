@@ -1,6 +1,7 @@
 package com.guitarscore.core.layout
 
 import com.guitarscore.contract.Score
+import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.StemDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -56,6 +57,9 @@ class MultiVoiceStemTest {
         assertEquals(x + half - thickness, lowStem.x, 1e-9)
         assertEquals(lowCenter - rules.stem_length_spaces * space, lowStem.y, 1e-9)
         assertEquals(rules.stem_length_spaces * space, lowStem.height, 1e-9)
+        // L-D12：方向相反的声部不触发同向错位，符头仍共用 event_x。
+        assertEquals(x, highHead.x + highHead.width / 2.0, 1e-9)
+        assertEquals(x, lowHead.x + lowHead.width / 2.0, 1e-9)
     }
 
     @Test
@@ -132,15 +136,181 @@ class MultiVoiceStemTest {
         val v1 = event("v1", 0, voiceIndex = 1, onset = 0, midi = 60).copy(stem_direction = StemDirection.DOWN)
         val v2 = event("v2", 0, voiceIndex = 2, onset = 0, midi = 48).copy(stem_direction = StemDirection.UP)
         val score = scoreOf(listOf(measureOf(0, listOf(listOf(v0), listOf(v1), listOf(v2)))))
-        val glyphs = glyphsOf(buildLayout(score))
+        val result = buildLayout(score)
+        val glyphs = glyphsOf(result)
         val stems = glyphs.filter { it.kind == "stem" }
         assertEquals(3, stems.size, "三声部不应被合并成一根符干")
         val byIndex = stems.associateBy { it.event_linear_index }
+        val x = result.eventX(indexOf(score, "v2"))
+        val width = rules.notehead_width_spaces * space
         val x0 = byIndex.getValue(indexOf(score, "v0")).x
         val x1 = byIndex.getValue(indexOf(score, "v1")).x
         val x2 = byIndex.getValue(indexOf(score, "v2")).x
-        assertEquals(x0, x2, 1e-9, "同为向上的两个声部共用右侧符干位置（三声部几何限制）")
-        assertTrue(x1 < x0, "向下的中间声部在左侧")
+        assertEquals(x + width + half - thickness, x0, 1e-9, "较高的上声部右移一个符头宽")
+        assertEquals(x - half, x1, 1e-9, "向下的中间声部仍在左侧")
+        assertEquals(x + half - thickness, x2, 1e-9, "较低的上声部留在原位")
+        assertEquals(width, x0 - x2, 1e-9, "同向两声部的符干应相隔一个符头宽")
+
+        val heads = glyphs.filter { it.kind == "notehead" }
+        val v0Head = heads.single { it.event_linear_index == indexOf(score, "v0") }
+        val v2Head = heads.single { it.event_linear_index == indexOf(score, "v2") }
+        assertEquals(x + width, v0Head.x + v0Head.width / 2.0, 1e-9)
+        assertEquals(x, v2Head.x + v2Head.width / 2.0, 1e-9)
+    }
+
+    @Test
+    fun three_same_direction_voices_are_offset_in_pitch_order() {
+        // 三路都向上：按平均线位从低到高偏移 0、1、2 个符头宽。
+        val high = event("high", 0, voiceIndex = 0, onset = 0, midi = 72)
+            .copy(stem_direction = StemDirection.UP)
+        val middle = event("middle", 0, voiceIndex = 1, onset = 0, midi = 60)
+            .copy(stem_direction = StemDirection.UP)
+        val low = event("low", 0, voiceIndex = 2, onset = 0, midi = 48)
+            .copy(stem_direction = StemDirection.UP)
+        val score = scoreOf(
+            listOf(measureOf(0, listOf(listOf(high), listOf(middle), listOf(low)))),
+        )
+        val result = buildLayout(score)
+        val glyphs = glyphsOf(result)
+        val width = rules.notehead_width_spaces * space
+        val x = result.eventX(indexOf(score, "low"))
+        val stems = glyphs.filter { it.kind == "stem" }
+        val stemByIndex = stems.associateBy { it.event_linear_index }
+        assertEquals(x + half - thickness, stemByIndex.getValue(indexOf(score, "low")).x, 1e-9)
+        assertEquals(x + width + half - thickness, stemByIndex.getValue(indexOf(score, "middle")).x, 1e-9)
+        assertEquals(x + 2.0 * width + half - thickness, stemByIndex.getValue(indexOf(score, "high")).x, 1e-9)
+        val heads = glyphs.filter { it.kind == "notehead" }
+        assertEquals(
+            x + 2.0 * width,
+            heads.single { it.event_linear_index == indexOf(score, "high") }.let { it.x + it.width / 2.0 },
+            1e-9,
+        )
+    }
+
+    @Test
+    fun same_direction_voice_offset_is_reserved_by_the_width_model() {
+        // 窄规则下，两路同向上声部的高声部右移一个符头宽；列距必须把右移后的
+        // 右包络算进去，否则下一列会压到被移的符头上。
+        val narrow = LayoutRules(
+            minimum_note_spacing_spaces = 1.0,
+            quarter_note_extra_spacing_spaces = 0.0,
+        )
+        val highA = event("highA", 0, voiceIndex = 0, onset = 0, midi = 72)
+            .copy(stem_direction = StemDirection.UP)
+        val highB = event("highB", 0, voiceIndex = 0, onset = 480, midi = 72)
+            .copy(stem_direction = StemDirection.UP)
+        val low = event("low", 0, voiceIndex = 1, onset = 0, midi = 48)
+            .copy(stem_direction = StemDirection.UP)
+        val score = scoreOf(
+            listOf(measureOf(0, listOf(listOf(highA, highB), listOf(low)))),
+        )
+        val result = buildLayout(score, rules = narrow)
+        val width = narrow.notehead_width_spaces
+        val gap = result.eventX(indexOf(score, "highB")) - result.eventX(indexOf(score, "highA"))
+        // 当前列右包络 = 右移一个符头宽 + 半宽；下一列左包络 = 半宽，合计 2 个符头宽。
+        assertEquals(2.0 * width * narrow.space_px, gap, 1e-6)
+    }
+
+    @Test
+    fun beamed_same_direction_voices_keep_distinct_stem_and_beam_x() {
+        // 两路同向上声部都成杠：每列两个符干分别在被移/原位，符杠也各自从自己的
+        // 符干起点出发。若 emitBeamGlyphs 仍用 event_x，符杠会从错位置画出。
+        val high0 = event("h0", 0, voiceIndex = 0, onset = 0, duration = 240, midi = 72)
+            .copy(stem_direction = StemDirection.UP, beam_group_id = "high-beam")
+        val high1 = event("h1", 0, voiceIndex = 0, onset = 240, duration = 240, midi = 74)
+            .copy(stem_direction = StemDirection.UP, beam_group_id = "high-beam")
+        val low0 = event("l0", 0, voiceIndex = 1, onset = 0, duration = 240, midi = 48)
+            .copy(stem_direction = StemDirection.UP, beam_group_id = "low-beam")
+        val low1 = event("l1", 0, voiceIndex = 1, onset = 240, duration = 240, midi = 50)
+            .copy(stem_direction = StemDirection.UP, beam_group_id = "low-beam")
+        val score = scoreOf(
+            listOf(measureOf(0, listOf(listOf(high0, high1), listOf(low0, low1)))),
+        )
+        val result = buildLayout(score)
+        val glyphs = glyphsOf(result)
+        assertEquals(4, glyphs.count { it.kind == "stem" }, "两路 × 两列 = 四根符干")
+        assertEquals(2, glyphs.count { it.kind == "beam" }, "每路一条主符杠")
+        val width = rules.notehead_width_spaces * space
+        val stems = glyphs.filter { it.kind == "stem" }.associateBy { it.event_linear_index }
+        assertEquals(
+            width,
+            stems.getValue(indexOf(score, "h0")).x - stems.getValue(indexOf(score, "l0")).x,
+            1e-9,
+        )
+        val beams = glyphs.filter { it.kind == "beam" }.sortedBy { it.x }
+        assertEquals(width, beams[1].x - beams[0].x, 1e-9)
+    }
+
+    @Test
+    fun tie_endpoints_follow_the_shifted_voice_notehead() {
+        // 高声部同向被右移一个符头宽，延音线的两端也必须跟着移到被移符头的左右缘。
+        val highStart = event("hs", 0, voiceIndex = 0, onset = 0, midi = 72, tie = tie(true, false, "t"))
+            .copy(stem_direction = StemDirection.UP)
+        val highStop = event("he", 0, voiceIndex = 0, onset = 480, midi = 72, tie = tie(false, true, "t"))
+            .copy(stem_direction = StemDirection.UP)
+        val lowStart = event("ls", 0, voiceIndex = 1, onset = 0, midi = 48)
+            .copy(stem_direction = StemDirection.UP)
+        val lowStop = event("le", 0, voiceIndex = 1, onset = 480, midi = 48)
+            .copy(stem_direction = StemDirection.UP)
+        val score = scoreOf(
+            listOf(
+                measureOf(
+                    0,
+                    listOf(
+                        listOf(highStart, highStop),
+                        listOf(lowStart, lowStop),
+                    ),
+                ),
+            ),
+        )
+        val result = buildLayout(score)
+        val tieGlyph = glyphsOf(result).single { it.kind == "tie" }
+        val startX = result.eventX(indexOf(score, "hs"))
+        val stopX = result.eventX(indexOf(score, "he"))
+        val width = rules.notehead_width_spaces * space
+        assertEquals(startX + width + half, tieGlyph.x, 1e-9)
+        assertEquals(stopX + width - half, tieGlyph.x + tieGlyph.width, 1e-9)
+    }
+
+    @Test
+    fun accidental_of_a_shifted_voice_moves_with_its_notehead() {
+        val high = event("high", 0, voiceIndex = 0, onset = 0, midi = 72)
+            .copy(stem_direction = StemDirection.UP, accidental_display = AccidentalDisplay.SHARP)
+        val low = event("low", 0, voiceIndex = 1, onset = 0, midi = 48)
+            .copy(stem_direction = StemDirection.UP)
+        val score = scoreOf(listOf(measureOf(0, listOf(listOf(high), listOf(low)))))
+        val result = buildLayout(score)
+        val glyphs = glyphsOf(result)
+        val accidental = glyphs.single { it.kind == "accidental" }
+        val x = result.eventX(indexOf(score, "high"))
+        val width = rules.notehead_width_spaces * space
+        val expected = x + width - half - rules.accidental_gap_spaces * space -
+            rules.accidental_width_spaces * space
+        assertEquals(expected, accidental.x, 1e-9)
+    }
+
+    @Test
+    fun ledger_and_dot_of_a_shifted_voice_follow_its_notehead() {
+        // 被同向错位的高声部同时带加线与附点：两者都要跟着符头一起右移。
+        val high = event("high", 0, voiceIndex = 0, onset = 0, midi = 84)
+            .copy(stem_direction = StemDirection.UP, duration_tick = 720, dots = 1)
+        val low = event("low", 0, voiceIndex = 1, onset = 0, midi = 64)
+            .copy(stem_direction = StemDirection.UP)
+        val score = scoreOf(listOf(measureOf(0, listOf(listOf(high), listOf(low)))))
+        val result = buildLayout(score)
+        val glyphs = glyphsOf(result)
+        val x = result.eventX(indexOf(score, "high"))
+        val width = rules.notehead_width_spaces * space
+        val ledgers = glyphs.filter { it.kind == "ledger_line" }
+        assertTrue(ledgers.isNotEmpty(), "C6 应有谱表上加线")
+        ledgers.forEach {
+            assertEquals(x + width, it.x + it.width / 2.0, 1e-9, "加线中心跟被移符头")
+        }
+        val dot = glyphs.single { it.kind == "dot" }
+        val expectedDotCenter = x + width + half +
+            rules.augmentation_dot_gap_spaces * space +
+            rules.augmentation_dot_radius_spaces * space
+        assertEquals(expectedDotCenter, dot.x + dot.width / 2.0, 1e-9, "附点跟被移符头")
     }
 
     @Test
