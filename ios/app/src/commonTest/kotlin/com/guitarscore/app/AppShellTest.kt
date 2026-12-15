@@ -88,6 +88,9 @@ class LaunchArgumentsTest {
         assertTrue(LaunchArguments.parseAudioCheck(listOf("--audio-check-start")))
         assertTrue(LaunchArguments.parseAudioCheckStart(listOf("--audio-check", "--audio-check-start")))
         assertTrue(!LaunchArguments.parseAudioCheckStart(emptyList()))
+        assertTrue(LaunchArguments.parseAudioCheck(listOf("--loopback-check")))
+        assertTrue(LaunchArguments.parseLoopbackCheck(listOf("--loopback-check")))
+        assertTrue(!LaunchArguments.parseLoopbackCheck(listOf("--audio-check")))
     }
 
     @Test

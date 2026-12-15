@@ -21,6 +21,7 @@ fun MainViewController(): UIViewController {
     val editDemo = LaunchArguments.parseEditDemo(arguments)
     val audioCheck = LaunchArguments.parseAudioCheck(arguments)
     val audioCheckStart = LaunchArguments.parseAudioCheckStart(arguments)
+    val loopbackCheck = LaunchArguments.parseLoopbackCheck(arguments)
     val practice = LaunchArguments.parsePractice(arguments)
     val omrDemo = LaunchArguments.parseOmrDemo(arguments)
     val omrPage = LaunchArguments.parseOmrPage(arguments)
@@ -48,6 +49,7 @@ fun MainViewController(): UIViewController {
             initialEditDemo = editDemo,
             initialAudioCheck = audioCheck,
             initialAudioCheckStart = audioCheckStart,
+            initialLoopbackCheck = loopbackCheck,
             initialPractice = practice,
             initialOmrDemo = omrDemo,
             initialOmrPage = omrPage,

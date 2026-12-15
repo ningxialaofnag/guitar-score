@@ -74,9 +74,11 @@ import kotlinx.coroutines.Job
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditPanel
 import com.guitarscore.ui.edit.FingeringEditRow
+import com.guitarscore.app.audio.AcousticLoopbackResult
 import com.guitarscore.app.audio.AudioCaptureSession
 import com.guitarscore.app.audio.CaptureSnapshot
 import com.guitarscore.app.audio.CaptureStatus
+import com.guitarscore.app.audio.createAcousticLoopback
 import com.guitarscore.app.audio.createPlatformAudioCapture
 import com.guitarscore.app.metronome.MetronomeScreen
 import com.guitarscore.app.practice.PracticeController
@@ -167,6 +169,9 @@ object LaunchArguments {
     /** 调试/自检：打开自检页后立即请求麦克风（无头模拟器需要先授予麦克风权限）。 */
     const val AUDIO_CHECK_START_FLAG = "--audio-check-start"
 
+    /** 调试/验收（T-0007）：打开听音自检页并在真机上自动做 5 次声学回环（扬声器→麦克风）。 */
+    const val LOOPBACK_CHECK_FLAG = "--loopback-check"
+
     /** 调试/验收：打开曲子后直接进入实时校准模式（T-0508）。 */
     const val PRACTICE_FLAG = "--practice"
 
@@ -238,7 +243,10 @@ object LaunchArguments {
 
     /** 调试用：`--audio-check` 进听音自检页；带 `--audio-check-start` 也进同一页。 */
     fun parseAudioCheck(args: List<String>): Boolean =
-        AUDIO_CHECK_FLAG in args || AUDIO_CHECK_START_FLAG in args
+        AUDIO_CHECK_FLAG in args || AUDIO_CHECK_START_FLAG in args || LOOPBACK_CHECK_FLAG in args
+
+    /** 调试/验收：`--loopback-check` 进自检页并自动做声学回环（真机；模拟器显示不可用）。 */
+    fun parseLoopbackCheck(args: List<String>): Boolean = LOOPBACK_CHECK_FLAG in args
 
     /** 调试用：`--audio-check-start` 进自检页并自动开始采集。 */
     fun parseAudioCheckStart(args: List<String>): Boolean = AUDIO_CHECK_START_FLAG in args
@@ -331,6 +339,7 @@ fun GuitarScoreApp(
     initialEditDemo: Boolean = false,
     initialAudioCheck: Boolean = false,
     initialAudioCheckStart: Boolean = false,
+    initialLoopbackCheck: Boolean = false,
     initialPractice: Boolean = false,
     initialSpread: Boolean? = null,
     initialPage: Int = 0,
@@ -519,6 +528,7 @@ fun GuitarScoreApp(
     if (audioCheck) {
         AudioCheckScreen(
             autoStart = initialAudioCheckStart,
+            autoLoopback = initialLoopbackCheck,
             onBack = { audioCheck = false },
         )
         return
@@ -1012,12 +1022,42 @@ private fun LibraryRow(entry: LibraryEntry, onClick: () -> Unit, onDelete: (() -
 }
 
 @Composable
-private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
+private fun AudioCheckScreen(
+    autoStart: Boolean,
+    autoLoopback: Boolean = false,
+    onBack: () -> Unit,
+) {
     val session = remember { AudioCaptureSession(createPlatformAudioCapture()) }
+    val loopback = remember { createAcousticLoopback() }
     var snap by remember { mutableStateOf(session.snapshot()) }
+    var loopbackRunning by remember { mutableStateOf(false) }
+    var loopbackResult by remember { mutableStateOf<AcousticLoopbackResult?>(null) }
+    val scrollState = rememberScrollState()
+    LaunchedEffect(loopbackResult) {
+        // 结果卡片在自检页最下方；测完自动滚过去，无头真机截图也能看到结果。
+        if (loopbackResult != null) scrollState.scrollTo(scrollState.maxValue)
+    }
+    val runLoopback: () -> Unit = {
+        if (!loopbackRunning) {
+            // 同一个音频会话不能被采集引擎与回环引擎同时占用：先停采集。
+            session.stop()
+            loopbackRunning = true
+            loopbackResult = null
+            loopback.run(5) { result ->
+                loopbackResult = result
+                loopbackRunning = false
+                snap = session.snapshot()
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (autoStart) session.start()
+        if (autoLoopback) {
+            // 等首帧与权限状态稳定；真机的麦克风权限此前已由自检授予。
+            delay(500)
+            runLoopback()
+        }
         while (true) {
             snap = session.snapshot()
             delay(100)
@@ -1131,7 +1171,7 @@ private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
         ) {
             AudioStat("采样率", if (snap.sampleRateHz == 0) "—" else "${snap.sampleRateHz} Hz")
             AudioStat("内部重分块", if (snap.frameSizeSamples == 0) "—" else "${snap.frameSizeSamples} 帧 / 块")
@@ -1192,12 +1232,80 @@ private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
                 } ?: "—",
             )
             AudioStat("音高检测耗时（平均 / 峰值）", "${fmt2(snap.pitchDspAvgMillis)} / ${fmt2(snap.pitchDspMaxMillis)} ms / 窗")
+            if (loopback.available) {
+                Spacer(Modifier.height(14.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(CARD)
+                        .padding(16.dp),
+                ) {
+                    BasicText(
+                        text = "声学回环自检（T-0007 · 扬声器 → 麦克风）",
+                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    BasicText(
+                        text = "平台：${loopback.platformName}",
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    val result = loopbackResult
+                    if (result != null) {
+                        BasicText(
+                            text = result.medianRoundTripMillis?.let {
+                                "中位 ${fmt1(it)} ms · ${result.roundTripMillis.size}/${result.attempts} 次检出" +
+                                    (if (result.failures > 0) "（未检出 ${result.failures} 次）" else "")
+                            } ?: "未检出回环（尝试 ${result.attempts} 次）",
+                            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                        )
+                        if (result.roundTripMillis.isNotEmpty()) {
+                            Spacer(Modifier.height(4.dp))
+                            BasicText(
+                                text = "逐次：" + result.roundTripMillis.joinToString("、") { "${fmt1(it)} ms" },
+                                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        BasicText(
+                            text = result.message,
+                            style = TextStyle(fontSize = 12.sp, color = MUTED),
+                        )
+                    } else {
+                        BasicText(
+                            text = if (loopbackRunning) {
+                                "正在测量：先收音 250 ms 定阈值，再播放 5 次点击并检测回声…"
+                            } else {
+                                "点下方按钮连测 5 次。口径：播放节点渲染点击起音 → 麦克风捕获起音；" +
+                                    "测量期间保持环境安静、别戴耳机。"
+                            },
+                            style = TextStyle(fontSize = 12.sp, color = MUTED),
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    BasicText(
+                        text = if (loopbackRunning) "测量中…" else "声学回环自检（5 次）",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (loopbackRunning) DISABLED_BG else ACCENT)
+                            .clickable(enabled = !loopbackRunning) { runLoopback() }
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (loopbackRunning) DISABLED_FG else Color.White,
+                        ),
+                    )
+                }
+            }
+
             Spacer(Modifier.height(12.dp))
             BasicText(
                 text = "这一页验证「麦克风 → Float PCM → 降噪 → 固定帧长 → 起音 → 音高」。" +
                     "起音后等 30 ms 再取 70 ms 窗做概率 YIN，所以音高比起音晚约 0.1 s 出现。" +
                     "节拍对齐、错误分级在 T-0504/T-0505；「实测采集→回调」按输入时间戳测量，" +
-                    "不含扬声器回放与空气传播（声学回环待 T-0007 真机测试）。",
+                    "不含扬声器回放与空气传播；声学回环在下方单独实测。",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }
