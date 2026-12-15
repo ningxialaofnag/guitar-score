@@ -147,6 +147,8 @@
 - 另单独验证 `:ios:app:compileKotlinIosArm64` 与 `:android:androidApp:assembleDebug`
   （Android 需 `ANDROID_HOME=~/Library/Android/sdk`）通过；完整
   `:core:fingering:jvmTest` 303 例、全仓 `jvmTest` 1224 例全绿。
+- `17cb3f8 docs(fingering): 修正 §6.4 空弦语境版本注释（T-0203）`
+  — A1 G0 通过（写权 1 文件 / 3 行，仅注释修正）。
 - 本小节 `docs(handoff)` 提交只补 G0 结果（A0 范围）。
 
 ## 7. 证据位置
