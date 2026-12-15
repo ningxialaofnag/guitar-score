@@ -23,47 +23,76 @@ import com.guitarscore.core.theory.FretboardTable
  * 教材的标准手型；小指再往外够一品就是**伸展**（任务卡「⓵→⓸ 可达 4 品」）。⓵ 的可及恒为
  * 0 不是「食指不能动」，而是把位本来就定义在食指上——食指一动就是换把，不在单件手型里。
  *
- * [maxStretch] 允许每个手指**相对自然指距**再多伸的品数。默认 1：
- * - 跨度 <= `3 + maxStretch` 是硬上限（默认 4 品）。超过即物理上按不到，**不是**高代价；
- * - 「跨度 4~5 品算宽」的提示由 [HandShape.WIDE_SPAN_FRETS] 负责，只提示不禁止；
- * - 想让 5 品伸展进入候选池（某些演奏者的极限），把 [maxStretch] 显式调到 2 即可，
- *   跨 5 品的手型会被标成 [HandShape.isWideSpan]，但仍被枚举出来。
+ * ## 伸展跨度按把位查表（路线 §6.1 / H-11）
+ *
+ * 默认（`maxStretch == null`）不再用固定品数，而是按 [PositionSpanBand] 查表：
+ * 1–4 品极限 4、5–8 品极限 5、9 品以上极限 6。每个把位段内，各手指相对自然指距
+ * 多允许 `极限跨度 - 3` 品，因此表的「跨度」与逐指可及是同一件事的两种表达：
+ * 跨度不超过极限，且手指编号顺序（H-10）不变。
+ *
+ * [maxStretch] 非 null 时保留旧的**统一**固定伸展语义（所有把位都是 `3 + maxStretch`），
+ * 只供测试、A/B 和兼容旧调用；产品默认走路线表。超限就是物理上按不到，**不是**高代价；
+ * 接近上限的提示仍由 [HandShape.WIDE_SPAN_FRETS] 负责（跨度 >= 4 即标宽，只提示不禁止）。
  *
  * ## 不做什么
  *
- * - 不按把位分段建张力模型——那是 T-0201 的交付物；这里只有 `maxStretch` 这一个
- *   与把位无关的粗模型。
+ * - 张力/舒适度软代价仍由 T-0201 的 [TensionModel] 负责；本模块只做硬跨度表。
  * - 不建模左手拇指、手腕角度、琴颈宽度、指板弧度。
  *
  * @property maxFingers 可用手指数上限，默认 4（古典吉他左手 ⓵⓶⓷⓸）。
- * @property maxStretch 相对自然指距允许的额外伸展（品），默认 1。
+ * @property maxStretch 旧的统一伸展覆盖（品）；`null` = 使用 [PositionSpanBand] 路线表。
  */
 data class HandShapeConstraints(
     val maxFingers: Int = 4,
-    val maxStretch: Int = 1,
+    val maxStretch: Int? = null,
 ) {
 
     init {
         require(maxFingers in 1..4) { "可用手指数必须在 1..4，实际 $maxFingers" }
-        require(maxStretch in 0..FretboardTable.MAX_FRET) {
+        require(maxStretch == null || maxStretch in 0..FretboardTable.MAX_FRET) {
             "额外伸展必须在 0..${FretboardTable.MAX_FRET}，实际 $maxStretch"
         }
     }
 
     /**
-     * 硬跨度上限（品）：`最高可能手指的伸展品数`。
+     * 全部把位中最宽的硬跨度上限（品）。
      *
-     * 把位 p 之上，⓸ 最多到 `p + 3 + maxStretch`，而最低按弦品 >= p，
-     * 所以任何合法手型的跨度都不会超过 `3 + maxStretch`。默认 4。
+     * 路线表里 9 品以上允许 6 品；统一的 [maxStretch] 覆盖则是 `3 + maxStretch`。
+     * 枚举搜索用它做与把位无关的安全预剪枝，叶子处再按实际把位查表。
      */
-    val maxSpanFrets: Int get() = (LAST_FINGER_NUMBER - 1) + maxStretch
+    val maxSpanFrets: Int
+        get() = 3 + (maxStretch ?: PositionSpanBand.entries.maxOf { it.extraStretchFrets })
 
-    /** 第 [fingerNumber] 根手指（1..4）相对把位最多能到的品。 */
+    /** 实际把位 [position] 的硬跨度上限（品）。 */
+    fun maxSpanFrets(position: Int): Int = 3 + extraStretchAt(position)
+
+    /** 实际把位 [position] 上，每根手指相对自然指距多允许的品数。 */
+    fun extraStretchAt(position: Int): Int {
+        require(position in 0..FretboardTable.MAX_FRET) {
+            "把位必须在 0..${FretboardTable.MAX_FRET}，实际 $position"
+        }
+        return maxStretch ?: PositionSpanBand.of(position).extraStretchFrets
+    }
+
+    /**
+     * 第 [fingerNumber] 根手指（1..4）在**最宽把位段**相对把位最多能到的品。
+     *
+     * 仅供不关心把位的调用方/测试；实际枚举按 [maxReachFretsAt] 查表。
+     */
     fun maxReachFrets(fingerNumber: Int): Int {
         require(fingerNumber in 1..LAST_FINGER_NUMBER) {
             "手指编号必须在 1..$LAST_FINGER_NUMBER，实际 $fingerNumber"
         }
-        return (fingerNumber - 1) + maxStretch
+        return (fingerNumber - 1) +
+            (maxStretch ?: PositionSpanBand.entries.maxOf { it.extraStretchFrets })
+    }
+
+    /** 第 [fingerNumber] 根手指（1..4）在实际把位 [position] 上相对把位最多能到的品。 */
+    fun maxReachFretsAt(position: Int, fingerNumber: Int): Int {
+        require(fingerNumber in 1..LAST_FINGER_NUMBER) {
+            "手指编号必须在 1..$LAST_FINGER_NUMBER，实际 $fingerNumber"
+        }
+        return (fingerNumber - 1) + extraStretchAt(position)
     }
 
     /** 物理模型里的最后一根手指（小指）。 */
@@ -104,7 +133,7 @@ data class HandShapeConstraints(
  * | 剪枝 | 效果 |
  * |---|---|---|
  * | 每根弦只能被一个音占用 | 6 个音只能落在 6 根弦上，路径数被压到**至多 6! = 720** 个（且大多数中途就被砍掉） |
- * | 跨度超出硬上限（默认 4 品） | 一旦当前最高/最低按弦品之差超限，整棵子树直接砍（该条件单调，剪枝是精确的） |
+ * | 跨度超出全局安全上限（按把位表取最宽的 6 品） | 一旦当前最高/最低按弦品之差超限，整棵子树直接砍（该条件单调，剪枝是精确的） |
  * | 不同按弦品数超过手指数 | 一个品至少一根手指，第 5 个不同品出现时整棵子树砍掉 |
  * | 手指可达性 | 每个分支还要过「第 f 指最多到 把位+f-1+伸展」的检查 |
  * | 手型签名去重 | 同音重复（uni-son）导致的不同音→同位置映射，只保留第一次出现的形态 |
@@ -184,7 +213,8 @@ class HandShapeEnumerator(
     }
 
     override fun toString(): String =
-        "HandShapeEnumerator(maxFingers=${constraints.maxFingers}, maxStretch=${constraints.maxStretch})"
+        "HandShapeEnumerator(maxFingers=${constraints.maxFingers}, " +
+            "maxStretch=${constraints.maxStretch ?: "按把位表"})"
 
     // ── 手指组合：升序的“用哪几根手指” ────────────────────────────────────────
     // 大小固定（maxFingers <= 4），预先算好，避免每个叶子重复生成。
@@ -263,7 +293,8 @@ class HandShapeEnumerator(
                 if (!candidate.isOpen) {
                     nextLow = if (nextLow == 0) candidate.fret else minOf(nextLow, candidate.fret)
                     nextHigh = if (nextHigh == 0) candidate.fret else maxOf(nextHigh, candidate.fret)
-                    // 跨度硬上限：该条件一旦不满足，继续加音只会更差，剪枝精确。
+                    // 全局安全上限（把位表最宽 6 品）：与实际把位无关的预剪枝；
+                    // 精确的按把位跨度上限在 tryAssign 里按 position 查表。
                     if (nextHigh - nextLow > constraints.maxSpanFrets) continue
                     val fretBit = 1L shl candidate.fret
                     if (fretMask and fretBit == 0L) {
@@ -365,11 +396,19 @@ class HandShapeEnumerator(
             val lowestFret = selected[slots[0][0]]!!.fret
             val position = lowestFret - (fingers[0] - 1)
             if (position < 0) return
+            // 路线 §6.1/H-11：跨度上限按实际把位查表。手指编号顺序已由
+            // byFret/fingerSets 保证；这里再按把位限制每根手指的可及。
+            var highestFret = lowestFret
+            for (slot in slots) {
+                val fret = selected[slot[0]]!!.fret
+                if (fret > highestFret) highestFret = fret
+            }
+            if (highestFret - lowestFret > constraints.maxSpanFrets(position)) return
             for (slot in slots.indices) {
                 val finger = fingers[slot]
                 val fret = selected[slots[slot][0]]!!.fret
                 if (fret < position) return
-                if (fret - position > constraints.maxReachFrets(finger)) return
+                if (fret - position > constraints.maxReachFretsAt(position, finger)) return
             }
             addShape(slots, fingers)
         }

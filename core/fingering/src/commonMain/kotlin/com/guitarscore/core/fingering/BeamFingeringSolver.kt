@@ -517,7 +517,7 @@ class BeamFingeringSolver(
             Objective.entries.take(settings.maxCandidates)
 
         /** F-06：发生束宽截断的事件下标（升序去重）；只做诊断，不影响搜索。 */
-        private val truncatedSteps: MutableSet<Int> = sortedSetOf()
+        private val truncatedSteps: MutableSet<Int> = mutableSetOf()
 
         /** F-06：预处理阶段手型枚举总数（含被 `maxShapesPerEvent` 截掉的）。 */
         private var shapesEnumeratedTotal: Int = 0
@@ -662,7 +662,9 @@ class BeamFingeringSolver(
                     truncatedSteps = truncatedSteps.count { it in first..last },
                 )
             }
-            val truncatedInRange = truncatedSteps.filter { it in range.first..range.last }
+            val truncatedInRange = truncatedSteps
+                .filter { it in range.first..range.last }
+                .sorted()
             val truncatedPhrases = phraseDiagnostics.count { it.truncatedSteps > 0 }
             val stepCount = range.last - range.first + 1
             val noteCount = (range.first..range.last).sumOf { problem.chords[it].noteCount }

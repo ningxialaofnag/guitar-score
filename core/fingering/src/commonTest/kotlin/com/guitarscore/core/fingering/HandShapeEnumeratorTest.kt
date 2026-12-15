@@ -75,13 +75,51 @@ class HandShapeEnumeratorTest {
         assertFailsWith<IllegalArgumentException> { HandShapeConstraints(maxStretch = -1) }
 
         val standard = HandShapeConstraints()
-        assertEquals(4, standard.maxSpanFrets, "⓵..⓸ 自然 3 品 + 伸展 1 品 = 4")
+        assertEquals(6, standard.maxSpanFrets, "按把位表取最宽的一段：9 品以上极限 6 品")
+        // 路线 §6.1：1–4 品极限 4、5–8 品极限 5、9 品以上极限 6。
+        assertEquals(4, standard.maxSpanFrets(1))
+        assertEquals(4, standard.maxSpanFrets(4))
+        assertEquals(5, standard.maxSpanFrets(5))
+        assertEquals(5, standard.maxSpanFrets(8))
+        assertEquals(6, standard.maxSpanFrets(9))
+        assertEquals(6, standard.maxSpanFrets(19))
+        // 旧的统一 maxStretch 覆盖仍然可用（A/B 与兼容测试）。
         assertEquals(5, HandShapeConstraints(maxStretch = 2).maxSpanFrets)
-        // 自然指距：⓵ +0、⓶ +1、⓷ +2、⓸ +3；伸展 1 品后各 +1。
-        assertEquals(listOf(1, 2, 3, 4), (1..4).map { standard.maxReachFrets(it) })
+        assertEquals(4, HandShapeConstraints(maxStretch = 1).maxSpanFrets(19))
+        // 默认按把位表：无统一伸展时取最宽的一段（9 品以上多 3 品），
+        // 所以 finger 1..4 最多到 把位 +3/+4/+5/+6；具体把位再用 maxReachFretsAt/Frets(position) 查。
+        assertEquals(1, standard.extraStretchAt(1))
+        assertEquals(2, standard.extraStretchAt(5))
+        assertEquals(3, standard.extraStretchAt(9))
+        assertEquals(listOf(3, 4, 5, 6), (1..4).map { standard.maxReachFrets(it) })
         assertEquals(listOf(0, 1, 2, 3), (1..4).map { HandShapeConstraints(maxStretch = 0).maxReachFrets(it) })
+        assertEquals(3, standard.maxReachFretsAt(5, 2))
+        assertEquals(4, standard.maxReachFretsAt(9, 2))
         assertFailsWith<IllegalArgumentException> { standard.maxReachFrets(0) }
         assertFailsWith<IllegalArgumentException> { standard.maxReachFrets(5) }
+        assertFailsWith<IllegalArgumentException> { standard.maxSpanFrets(-1) }
+        assertFailsWith<IllegalArgumentException> { standard.maxReachFretsAt(20, 1) }
+    }
+
+    @Test
+    fun positionSpanTableAllowsWiderStretchOnlyInHigherPositions() {
+        // 低把位：1–6 = 跨 5 品，超过极限 4。
+        assertTrue(
+            enumerate(listOf(group(1 to 1), group(2 to 6))).isEmpty(),
+            "低把位极限 4：1 到 6 跨 5 品必须不可行",
+        )
+        // 中把位：5–10 = 跨 5 品，极限 5 允许（⓵+⓸，position=5）。
+        val mid = enumerate(listOf(group(1 to 5), group(2 to 10)))
+        assertTrue(mid.isNotEmpty(), "中把位极限 5：5 到 10 跨 5 品应可行")
+        assertTrue(mid.any { it.position == 5 && it.span.span == 5 })
+        // 中把位：5–11 = 跨 6 品，超过极限 5。
+        assertTrue(enumerate(listOf(group(1 to 5), group(2 to 11))).isEmpty())
+        // 高把位：9–15 = 跨 6 品，极限 6 允许（⓵+⓸，position=9）。
+        val high = enumerate(listOf(group(1 to 9), group(2 to 15)))
+        assertTrue(high.isNotEmpty(), "高把位极限 6：9 到 15 跨 6 品应可行")
+        assertTrue(high.any { it.position == 9 && it.span.span == 6 })
+        // 高把位：9–16 = 跨 7 品，超过极限 6。
+        assertTrue(enumerate(listOf(group(1 to 9), group(2 to 16))).isEmpty())
     }
 
     // ── 1. 标准 C 大调 ──────────────────────────────────────────────────────
@@ -515,9 +553,12 @@ class HandShapeEnumeratorTest {
             if (position < 0) return
             if (stopped.isNotEmpty() && fretOf.containsKey(1) && fretOf.getValue(1) != lowest) return
 
+            val extra = constraints.extraStretchAt(position)
+            val highest = stopped.maxOfOrNull { candidates[it].fret } ?: 0
+            if (stopped.isNotEmpty() && highest - lowest > constraints.maxSpanFrets(position)) return
             for (i in stopped) {
                 val finger = fingerOf[i]
-                if (candidates[i].fret - position > constraints.maxReachFrets(finger)) return
+                if (candidates[i].fret - position > (finger - 1) + extra) return
             }
 
             // 一次按多根弦的只能是 ⓵（横按）；其他手指一次一根。
