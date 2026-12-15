@@ -152,6 +152,27 @@ class OmrPageQualityTest {
     }
 
     @Test
+    fun `sparse clean page with under one percent ink is not reported as exposure`() {
+        // 大页只画两条稀疏五线谱：墨迹约 0.4%，干净页不应因墨少被判「双峰缺失」。
+        val page = whitePage(2000, 2000)
+        drawStaff(page, topRowY = 200, pitch = 16, left = 100, right = 900)
+        drawStaff(page, topRowY = 800, pitch = 16, left = 100, right = 900)
+        val quality = OmrPageQualityAnalyzer.analyze(page)
+        assertTrue(
+            quality.metrics.notationSystemCount >= 1,
+            "应检出五线谱：${quality.metrics}",
+        )
+        assertTrue(
+            quality.metrics.darkPeak != null,
+            "约 0.4% 的墨迹应仍能形成暗峰，实际 ${quality.metrics.darkPeak}",
+        )
+        assertTrue(
+            PageQualityCode.EXPOSURE !in codes(quality),
+            "干净稀疏页不应报曝光：缺失=${quality.metrics.bimodalMissingFraction}，${quality.warnings}",
+        )
+    }
+
+    @Test
     fun `blank page reports no staff`() {
         val quality = OmrPageQualityAnalyzer.analyze(whitePage(400, 300))
         assertTrue(PageQualityCode.NO_STAFF in codes(quality), "空白页应报未检出谱表：${quality.warnings}")

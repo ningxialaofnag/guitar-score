@@ -82,8 +82,12 @@ object OmrPageQualityAnalyzer {
     private const val PEAK_BAND = 24
     /** 双峰间距小于此值就不算「双峰」。 */
     private const val MIN_PEAK_SEPARATION = 64
-    /** 一个峰至少占全页像素的比例，低于它视为该峰不存在。 */
-    private const val MIN_PEAK_SHARE = 0.01
+    /**
+     * 一个峰至少占全页像素的比例，低于它视为该峰不存在。
+     * 干净印刷谱的墨迹常常不到全页 1%（实测 2064×2752 的清晰 OMR 演示页约 0.9%），
+     * 用 1% 会把干净页误报成「双峰缺失 100%」；0.1% 只挡纯白/纯灰页。
+     */
+    private const val MIN_PEAK_SHARE = 0.001
 
     fun analyzeRgb(rgb: ByteArray, width: Int, height: Int): OmrPageQuality {
         require(width >= 0 && height >= 0) { "尺寸不能为负：${width}x$height" }
