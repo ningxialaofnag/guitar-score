@@ -20,3 +20,4 @@
 18-three-voices	800x1000	systems=1	timeline=24	glyphs=166	barline=2,clef=1,flag=8,fret_number=24,ledger_line=32,left_finger=24,notehead=24,right_finger=16,staff_line=5,stem=24,string_line=6	三声部交织：同拍共列、拍间内声部穿行
 19-chord-accidentals	800x1000	systems=1	timeline=16	glyphs=85	accidental=8,barline=2,clef=1,fret_number=16,ledger_line=11,left_finger=12,notehead=16,right_finger=4,staff_line=5,stem=4,string_line=6	四音和弦加临时记号与部分横按伸展
 20-second-clusters	800x1000	systems=1	timeline=20	glyphs=98	accidental=2,barline=4,clef=1,dot=3,fret_number=20,ledger_line=6,left_finger=10,notehead=20,right_finger=10,staff_line=5,stem=10,string_line=6,tie=1	二度符头错位：两/三/四音连续二度、附点、加线与延音线
+21-three-voice-offset	800x1000	systems=1	timeline=6	glyphs=43	barline=1,clef=1,fret_number=6,ledger_line=4,left_finger=6,notehead=6,right_finger=2,staff_line=5,stem=6,string_line=6	同 onset 三声部：同向声部按线位右移一个符头宽

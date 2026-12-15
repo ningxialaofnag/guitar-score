@@ -48,7 +48,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：二十个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：二十一个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -60,10 +60,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以二十张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以二十一张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）二十张基线
+ *   baseline <outDir>                          生成（或更新）二十一张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十个用例 ──────────────────────────────────────────────────────────
+// ── 二十一个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -182,6 +182,7 @@ private fun cases(): List<VisualCase> = listOf(
     threeVoicesCase(),
     chordAccidentalsCase(),
     secondClustersCase(),
+    threeVoiceOffsetCase(),
 )
 
 /**
@@ -859,6 +860,36 @@ private fun secondClustersCase(): VisualCase {
     )
 }
 
+/**
+ * 21. 同 onset 三声部：两路上行声部按线位从低到高留 0/1 个符头宽（L-D12）。
+ * 最怕画错成：同向声部共用一根符干/一个符头 x；符头被移走后符干没跟上；
+ * 被移的符头与下一列撞上；或者 TAB 的品位数字也跟着离开 event_x。
+ */
+private fun threeVoiceOffsetCase(): VisualCase {
+    val v0 = listOf(
+        note("m0v0e0", 0, 0, 67, 1, 3, 3, "p"),
+        note("m0v0e1", 0, 480, 69, 1, 5, 4, "p"),
+    ).map { it.copy(voice_index = 0, stem_direction = StemDirection.UP) }
+    val v1 = listOf(
+        note("m0v1e0", 0, 0, 60, 2, 1, 1, "i"),
+        note("m0v1e1", 0, 480, 62, 2, 3, 3, "i"),
+    ).map { it.copy(voice_index = 1, stem_direction = StemDirection.DOWN) }
+    val v2 = listOf(
+        note("m0v2e0", 0, 0, 55, 4, 5, 2, "m"),
+        note("m0v2e1", 0, 480, 57, 4, 7, 2, "m"),
+    ).map { it.copy(voice_index = 2, stem_direction = StemDirection.UP) }
+    return VisualCase(
+        id = "21-three-voice-offset",
+        title = "同 onset 三声部：同向声部按线位右移一个符头宽",
+        why = "两路上行声部分别留 0/1 个符头宽；符干、符头随声部走，TAB 品位数字仍共用 event_x",
+        score = scoreOf(
+            "21-three-voice-offset",
+            listOf(measureWithVoices(0, listOf(v0, v1, v2))),
+        ),
+        expectedPrintedEvents = 6,
+    )
+}
+
 // ── Score 构造 ──────────────────────────────────────────────────────────
 
 private fun note(
@@ -1324,6 +1355,33 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
             }
             if ((counts["notehead"] ?: 0) != 16) problems += "应有 16 个符头"
             if (fretTexts().size != 16) problems += "应有 16 个品位数字"
+        }
+        "21-three-voice-offset" -> {
+            if ((counts["notehead"] ?: 0) != 6) problems += "应有 6 个符头"
+            if ((counts["stem"] ?: 0) != 6) problems += "同 onset 三声部应各有一根符干（共 6 根）"
+            if (fretTexts().size != 6) problems += "三声部 6 个品位数字都应有"
+            val rules = rendered.case.rules
+            val width = rules.notehead_width_spaces * rules.space_px
+            val baseIndex = rendered.timeline.events.first { it.note_id == "m0v2e0" }.linear_index
+            val baseX = rendered.layout.eventX(baseIndex)
+            val firstHeads = rendered.glyphs.filter { glyph ->
+                glyph.kind == "notehead" && (
+                    abs(glyph.x + glyph.width / 2.0 - baseX) < 1e-6 ||
+                        abs(glyph.x + glyph.width / 2.0 - (baseX + width)) < 1e-6
+                    )
+            }
+            if (firstHeads.size != 3) {
+                problems += "首列应有 3 个符头（实际 ${firstHeads.size}）"
+            }
+            if (firstHeads.map { it.y }.toSet().size != 3) {
+                problems += "首列三声部应各有自己的 y"
+            }
+            val shifted = firstHeads.count {
+                abs(it.x + it.width / 2.0 - (baseX + width)) < 1e-6
+            }
+            if (shifted != 1) {
+                problems += "首列应只有较高的同向上声部右移一个符头宽（实际 $shifted 个）"
+            }
         }
     }
     return problems
