@@ -155,3 +155,31 @@ TEAM_ID=XXXXXXXXXX bash ios/run_on_mac.sh
 | iPad 模拟器 | 能（已用） | 不能（无音频输入） |
 | Mac 原生 Designed for iPad | 签名后能 | 能（Mac 麦克风，**旁证**） |
 | iPad 真机 | 能 | 能（**T-0007 正式口径**） |
+
+## 7. iPad 首次签名安装结果（2026-12-15 晚，自动）
+
+- **Team ID 来源**：`defaults read com.apple.dt.Xcode` 的 `IDEProvisioningTeamByIdentifier`
+  里有 `H2W6D9SVD3 = "kevin fang (Personal Team)"`（用户已登录的 Apple ID 个人团队）。
+  已写入 `~/.config/guitar-score/team_id`，之后 `bash ios/sign_and_install.sh` 直接取用。
+- **签名证书自动生成**：`xcodebuild -allowProvisioningUpdates -allowProvisioningDeviceRegistration`
+  首次运行即创建了 `Apple Development: pcmsc@qq.com (HV72AWSHHK)`（证书 OU = H2W6D9SVD3），
+  本机从 0 个签名身份变为 1 个；描述文件 `iOS Team Provisioning Profile: com.guitarscore.app`
+  的 `TeamIdentifier` 为 H2W6D9SVD3，`ProvisionedDevices` 含 iPad
+  `00008103-001C38AA2223001E`（devicectl UDID `2A9CF620-B744-51CE-B6E8-9AC5F1700109`）。
+- **Release 真机构建 + 安装成功**：`ios/sign_and_install.sh`（`TEAM_ID=H2W6D9SVD3`）
+  走完 `xcodebuild ... build` → `devicectl device install app`，日志 `App installed:`。
+- **首次启动被系统拦截**：`devicectl device process launch` 返回
+  `The operation couldn't be completed. Unable to launch com.guitarscore.app because it has an
+  invalid code signature, inadequate entitlements or its profile has not been explicitly trusted
+  by the user. (FBSOpenApplicationErrorDomain error 3)`。这是免费开发证书的首次安装信任流程，
+  Mac 侧无法代劳。**请在 iPad 上**：设置 → 通用 → VPN 与设备管理 →
+  `Apple Development: pcmsc@qq.com` → 信任，然后回到主屏幕打开 GuitarScore。
+  信任后即可进入「听音自检」做 §4 的测量。
+- **脚本修正**：
+  - `echo "Bundle ID：$BUNDLE_ID（…"` 在中文括号前被 bash 当成变量名的一部分
+    （`BUNDLE_ID�: unbound variable`），改为 `${BUNDLE_ID}`；
+  - 启动失败不再 `|| true` 吞掉：识别「profile has not been explicitly trusted」时给出iPad
+    信任操作指引，其他错误打印日志并退出 1。
+- **待办**：用户在 iPad 上点信任后，`xcrun devicectl device process launch --device "$UDID"
+  com.guitarscore.app` 重试启动，再按 §4 采集「实测采集→回调」数据，填 T-0007 数据表。
+  T-0007 仍是「待真机数据」。

@@ -90,5 +90,19 @@ APP="$HOME/Library/Developer/Xcode/DerivedData/GuitarScore-xcode/Build/Products/
 echo "安装到 iPad…"
 xcrun devicectl device install app --device "$UDID" "$APP"
 echo "启动 GuitarScore…"
-xcrun devicectl device process launch --device "$UDID" "$BUNDLE_ID" || true
-echo "完成。真机上的构建已签名，免费账号 7 天后需重新运行本脚本。"
+launch_log=/tmp/guitarscore-launch.log
+if xcrun devicectl device process launch --device "$UDID" "$BUNDLE_ID" >"$launch_log" 2>&1; then
+  echo "完成。真机上的构建已签名，免费账号 7 天后需重新运行本脚本。"
+else
+  if grep -q "profile has not been explicitly trusted" "$launch_log"; then
+    # 免费 Personal Team 的首次安装：系统要求用户在设备上手动信任开发者证书，
+    # Mac 侧无法代劳（不是签名或安装失败）。
+    echo "已安装，但首次启动被 iOS 拦下：开发者证书尚未信任。"
+    echo "请在 iPad 上：设置 → 通用 → VPN 与设备管理 → \"Apple Development: …\" → 信任，"
+    echo "然后从主屏幕打开 GuitarScore。之后每次重装 7 天内无需重复信任。"
+    exit 0
+  fi
+  echo "已安装，但启动失败，日志：" >&2
+  tail -15 "$launch_log" >&2
+  exit 1
+fi
