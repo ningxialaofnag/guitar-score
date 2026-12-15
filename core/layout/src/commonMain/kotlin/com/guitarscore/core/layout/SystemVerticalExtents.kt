@@ -39,12 +39,15 @@ internal data class SystemVerticalExtent(
  *
  * 关键约定：
  * - **五线谱侧**字形（符头/加线/符干/符尾/符杠/附点/临时记号/装饰音/把位号/休止符、
- *   谱号与谱线）向下越过五线谱末线时，会与 ABOVE_TAB 的圈号以及六线谱首线争空间；
- *   `staffToTabGapSpaces` 需要 ≥ 这些字形的最低点 + 本行最厚的「首线以上标记」堆叠。
+ *   延音线/连音线弧、谱号与谱线）向下越过五线谱末线时，会与 ABOVE_TAB 的圈号以及
+ *   六线谱首线争空间；`staffToTabGapSpaces` 需要 ≥ 这些字形的最低点 + 本行最厚的
+ *   「首线以上标记」堆叠。
  * - **六线谱侧**字形（弦线/品位数字/圈号/pima）不参与上面的「最低点」测量；它们由
  *   gap 决定的位置已经在 `glyphs` 里，只用于上下留白的最大/最小 y。
- * - 延音线/连音线弧（L-D6c）是在所有 system 生成之后才追加的，**不参与本批测量**，
- *   仍沿用固定留白（记录在交接单限制里）。
+ * - 延音线/连音线弧（L-D6c）在引擎测量阶段以 `staff_top=0` 的同一套几何预生成后参与
+ *   本测量（L-D6c 补记）：弧盒越出五线谱首线/末线会撑高上/下留白；向下的弧与符杠
+ *   一样按横向覆盖归列，参与 `staffToTabGapSpaces` 的逐列配对。按列归属取弧的整段
+ *   水平范围（保守），不按 `event_linear_index` 只算一个端点列。
  *
  * @param rules 本行规则的基准（含 L-D8 已放大的 gap）；`glyphs` 必须是在同一份 rules、
  *   `staff_top = 0` 下生成的，否则 y 不能直接比较。
@@ -63,9 +66,9 @@ internal object SystemVerticalExtents {
     /**
      * 属于五线谱一侧、可能向下侵入两谱表间距的字形种类。
      *
-     * 不含：`string_line` / `fret_number` / `left_finger` / `right_finger`（六线谱一侧）、
-     * `barline`（从五线谱首线拉到六线谱末线的贯通线，不属于任何一侧的越界）、`tie` / `slur`
-     * （生成后追加，本批不量，见文件头）。
+ * 不含：`string_line` / `fret_number` / `left_finger` / `right_finger`（六线谱一侧）、
+ * `barline`（从五线谱首线拉到六线谱末线的贯通线，不属于任何一侧的越界）。
+ * `tie` / `slur` 也在这里，但按横向覆盖归列（同符杠），不使用事件锚点。
      */
     private val STAFF_SIDE_KINDS: Set<String> = setOf(
         "staff_line",
@@ -80,6 +83,8 @@ internal object SystemVerticalExtents {
         "accidental",
         "grace_slash",
         "position",
+        "tie",
+        "slur",
     )
 
     fun measure(
@@ -104,6 +109,7 @@ internal object SystemVerticalExtents {
         val columnExtents = DoubleArray(columnCount)
         val beamTolerance = rules.notehead_width_spaces * space / 2.0 +
             rules.stem_thickness_spaces * space + 0.05 * space
+        val arcTolerance = rules.notehead_width_spaces * space / 2.0 + 0.05 * space
         for (glyph in glyphs) {
             val top = glyph.y
             val bottom = glyph.y + glyph.height
@@ -112,9 +118,10 @@ internal object SystemVerticalExtents {
             if (glyph.kind !in STAFF_SIDE_KINDS) continue
             val extent = bottom - staffBottom
             if (extent <= 0.0) continue
-            if (glyph.kind == "beam") {
-                val left = glyph.x - beamTolerance
-                val right = glyph.x + glyph.width + beamTolerance
+            if (glyph.kind == "beam" || glyph.kind == "tie" || glyph.kind == "slur") {
+                val tolerance = if (glyph.kind == "beam") beamTolerance else arcTolerance
+                val left = glyph.x - tolerance
+                val right = glyph.x + glyph.width + tolerance
                 for (offset in 0 until columnCount) {
                     val cx = xs[offset]
                     if (cx >= left && cx <= right && extent > columnExtents[offset]) {

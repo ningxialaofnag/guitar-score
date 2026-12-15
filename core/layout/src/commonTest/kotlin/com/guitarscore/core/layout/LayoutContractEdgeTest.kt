@@ -73,7 +73,8 @@ class LayoutContractEdgeTest {
         // 0.25.0：L-D6l 装饰音类型符尾/斜杠语义/缩放附点（契约 1.2.0）。
         // 0.26.0：L-D6m 时值映射扩到 128–1024 分（音符符尾/休止符字形）。
         // 0.27.0：L-D4 纯五线谱（NONE）不占六线谱竖向空间，按纯谱重排分页。
-        assertEquals("layout-engine/0.27.0", withOverride.built_from.engine_version)
+        // 0.28.0：L-D6c 补记 延音线/连音线弧参与纵向实测（撑高留白/gap，改分页）。
+        assertEquals("layout-engine/0.28.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))

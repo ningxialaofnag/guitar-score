@@ -4,6 +4,7 @@ import com.guitarscore.contract.BudgetExceededException
 import com.guitarscore.contract.BuiltFrom
 import com.guitarscore.contract.ContractPreconditionException
 import com.guitarscore.contract.FingeringResult
+import com.guitarscore.contract.Glyph
 import com.guitarscore.contract.LayoutEngine
 import com.guitarscore.contract.LayoutMode
 import com.guitarscore.contract.LayoutOptions
@@ -106,7 +107,9 @@ import kotlin.time.TimeSource
  * 并按本行实际 pitch 分页；3b 再用最终 `yTop` 与真实标注层级正式生成字形与 `eventX`。
  * 测量固定用 FULL、TAB 标记按完整指法数据计数，因此切换标注层级不改变行高/分页
  * （L-D5 稳定性）。没有越界的普通行几何逐位不变（视觉 16/16 0 px）。
- * 延音线/连音线弧在全部 system 生成后追加，仍不参与本批测量（见 `route-arcs.md`）。
+ * 延音线/连音线弧仍在全部 system 生成后追加，但 L-D6c 补记起在测量阶段先按
+ * `staff_top=0` 预生成同一套弧，让弧盒参与上/下留白与逐列 gap 实测（只增不减）；
+ * 最终弧的 y 相对谱表不变，跨行中间的整行弧按横向覆盖归列（见 `route-arcs.md`）。
  *
  * # 五之四、纯五线谱重排（L-D4，2026-12-16）
  *
@@ -281,7 +284,7 @@ class ScoreLayoutEngine(
         // 再用这些规则分页（本行 pitch 会变大），最后用最终 yTop 正式生成字形。
         // 用 FULL 测量而不是实际 annotation，是为了让切换标注层级不改变行高/分页
         // （L-D5 的稳定性）；TAB 侧标记的数量/保留也按完整指法数据算，与 L-D8 一致。
-        val plans = ArrayList<SystemVerticalPlan>(slices.size)
+        val measurements = ArrayList<SystemMeasurement>(slices.size)
         // L-D4 纯五线谱重排：NONE 只留五线谱，不占六线谱的间隙与弦线高度。
         // 其余三档仍按完整双谱表测量与分页，所以 FULL/PERFORMANCE/MINIMAL 之间
         // 行高、分页与 event_x 仍逐位一致（L-D5 稳定性）。
@@ -290,6 +293,14 @@ class ScoreLayoutEngine(
         // 把位号（L-D9）：状态跨 system 保留，只在物理把位变化处产出（ADR-045）。
         // 在测量阶段按行依次调用一次，结果同时用于正式生成，避免推进两次状态。
         val positionLabelPlanner = PositionLabelPlanner()
+        // L-D6c 补记：弧在 3b 才按最终 yTop 追加。这里先以每行 staff_top=0 预生成
+        // 同一套弧，让弧参与纵向实测；弧相对谱表的高度不依赖分页，所以预生成量到的
+        // 上/下越界与最终弧一致。
+        val measureArcAnchors = HashMap<String, ArcNoteAnchor>()
+        val measureArcGeometries = ArrayList<ArcSystemGeometry>(slices.size)
+        // 没有弧的谱面（绝大多数）不走预生成：弧锚点收集与第二次字形表构建都省掉，
+        // 性能用例的 800 事件谱面保持原耗时。
+        val hasArcLinks = arcLinks(columns, score).isNotEmpty()
         for (index in slices.indices) {
             if (index % CANCEL_CHECK_INTERVAL == 0) {
                 opts.cancellation.throwIfCancelled(CONTRACT_NAME)
@@ -355,19 +366,108 @@ class ScoreLayoutEngine(
                 positionLabels = positionLabels,
                 signatures = systemSignatures,
             )
-            val extent = SystemVerticalExtents.measure(
-                rules = baseRules,
-                contentHeightPx = baseRules.contentHeightPx(measureAnnotation),
-                glyphs = measured,
+
+            if (hasArcLinks) {
+                // 弧锚点与系统几何：staff_top=0，与 `measured` 同一坐标系。x 的两种位移
+                // （二度符头错位、同向声部右移）与 3b 用同一张表，保证量到的弧就是会画出的弧。
+                val measureVertical = VerticalMapper(baseRules, staff_top = 0.0)
+                for (columnOffset in 0 until slice.column_count) {
+                    val globalColumn = slice.first_column + columnOffset
+                    val column = columns[globalColumn]
+                    val columnDirection = rhythmPlan.columnInfo[globalColumn].direction
+                    val x = xs[columnOffset]
+                    val secondShifts = SecondNoteheadDisplacement.of(
+                        column,
+                        baseRules,
+                        measureVertical::staffSteps,
+                    ) { event -> rhythmPlan.stemGroupFor(event)?.xOffsetSpaces ?: 0.0 }
+                    for (event in column.events) {
+                        if (event.is_rest) continue
+                        val stemGroup = rhythmPlan.stemGroupFor(event)
+                        measureArcAnchors[event.note_id] = ArcNoteAnchor(
+                            systemIndex = index,
+                            x = x + (secondShifts.shiftSpaces(event) +
+                                (stemGroup?.xOffsetSpaces ?: 0.0)) * baseRules.space_px,
+                            centerY = measureVertical.staffY(event),
+                            direction = stemGroup?.direction ?: columnDirection,
+                            linearIndex = event.primary_linear_index,
+                        )
+                    }
+                }
+                val measureSystemRight = if (justified) {
+                    contentRight
+                } else if (xs.isNotEmpty()) {
+                    xs[xs.size - 1] + baseRules.trailing_barline_spaces * baseRules.space_px
+                } else {
+                    contentRight
+                }
+                measureArcGeometries.add(
+                    ArcSystemGeometry(
+                        staffTop = 0.0,
+                        leftBoundaryX = geometry.left_margin,
+                        rightBoundaryX = measureSystemRight,
+                    ),
+                )
+            }
+            measurements.add(
+                SystemMeasurement(
+                    index = index,
+                    slice = slice,
+                    xs = xs,
+                    justified = justified,
+                    rules = baseRules,
+                    positionLabels = positionLabels,
+                    signatures = systemSignatures,
+                    glyphs = measured,
+                ),
+            )
+        }
+
+        // 把预生成的弧并入测量字形；没有弧的谱面直接用测量字形，不做多余复制。
+        val measuredGlyphLists = if (hasArcLinks) {
+            val measuredSystems = measurements.map { m ->
+                SystemLayout(
+                    system_index = m.index,
+                    page_index = 0,
+                    measure_span = MeasureSpan(from = m.slice.measure_from, to = m.slice.measure_to),
+                    linear_index_span = LinearSpan(from = 0, to = 0),
+                    y_top = 0.0,
+                    y_bottom = 0.0,
+                    event_x = emptyList(),
+                    glyphs = m.glyphs,
+                )
+            }
+            appendArcGlyphs(
+                systems = measuredSystems,
+                score = score,
                 columns = columns,
-                firstColumn = slice.first_column,
-                columnCount = slice.column_count,
-                xs = xs,
+                rules = rules,
+                anchors = measureArcAnchors,
+                geometries = measureArcGeometries,
+            ).map { it.glyphs }
+        } else {
+            measurements.map { it.glyphs }
+        }
+
+        val plans = ArrayList<SystemVerticalPlan>(slices.size)
+        for (position in measurements.indices) {
+            if (position % CANCEL_CHECK_INTERVAL == 0) {
+                opts.cancellation.throwIfCancelled(CONTRACT_NAME)
+            }
+            val m = measurements[position]
+            val extent = SystemVerticalExtents.measure(
+                rules = m.rules,
+                contentHeightPx = m.rules.contentHeightPx(measureAnnotation),
+                glyphs = measuredGlyphLists[position],
+                columns = columns,
+                firstColumn = m.slice.first_column,
+                columnCount = m.slice.column_count,
+                xs = m.xs,
                 columnByLinearIndex = model.columnByLinearIndex,
             )
-            val sliceRules = baseRules.copy(
+            val sliceRules = m.rules.copy(
                 staff_to_tab_gap_spaces = if (pureStaff) {
-                    baseRules.staff_to_tab_gap_spaces
+                    m.rules.staff_to_tab_gap_spaces
                 } else {
                     extent.staffToTabGapSpaces
                 },
@@ -380,7 +480,7 @@ class ScoreLayoutEngine(
             val pageIndex: Int
             val yTop: Double
             if (kind == LayoutModeKind.PERFORMANCE) {
-                pageIndex = index
+                pageIndex = m.index
                 yTop = geometry.top_margin + topPaddingPx
             } else {
                 if (pageUsedPx > 0.0 && pageUsedPx + pitchPx > pageAvailablePx + 1e-9) {
@@ -393,15 +493,15 @@ class ScoreLayoutEngine(
             }
             plans.add(
                 SystemVerticalPlan(
-                    index = index,
-                    slice = slice,
-                    xs = xs,
-                    justified = justified,
+                    index = m.index,
+                    slice = m.slice,
+                    xs = m.xs,
+                    justified = m.justified,
                     rules = sliceRules,
                     pageIndex = pageIndex,
                     yTop = yTop,
-                    positionLabels = positionLabels,
-                    signatures = systemSignatures,
+                    positionLabels = m.positionLabels,
+                    signatures = m.signatures,
                 ),
             )
         }
@@ -894,6 +994,17 @@ class ScoreLayoutEngine(
     }
 
     /** 3a 量完一行后交给 3b 的定型结果（L-D6h）。 */
+    private data class SystemMeasurement(
+        val index: Int,
+        val slice: SystemSlice,
+        val xs: DoubleArray,
+        val justified: Boolean,
+        val rules: LayoutRules,
+        val positionLabels: List<PositionLabel>,
+        val signatures: SystemSignatures,
+        val glyphs: List<Glyph>,
+    )
+
     private data class SystemVerticalPlan(
         val index: Int,
         val slice: SystemSlice,
@@ -910,7 +1021,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.27.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.28.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"
