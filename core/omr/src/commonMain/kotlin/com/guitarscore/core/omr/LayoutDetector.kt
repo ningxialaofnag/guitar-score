@@ -28,6 +28,19 @@ class LayoutDetector(
     private val config: LayoutConfig = LayoutConfig.DEFAULT,
 ) {
 
+    /**
+     * 调试用：只跑二值化 + 行扫描，返回**未分组**的候选谱线，每行
+     * `y thickness left right`（T-0507 第 36 批，`omr-corpus layout --dump-lines` 使用）。
+     * 不改变检测行为。
+     */
+    fun dumpDetectedLines(image: GrayImage): List<String> {
+        if (image.width < MIN_SIDE || image.height < MIN_SIDE) return emptyList()
+        val mask = binarize(image)
+        return detectStaffLines(mask, image.width, image.height).map {
+            "${it.y} ${it.thickness} ${it.left} ${it.right}"
+        }
+    }
+
     fun detect(image: GrayImage): PageLayout {
         val width = image.width
         val height = image.height
@@ -161,7 +174,8 @@ class LayoutDetector(
 
     // ── 分组与分类 ──────────────────────────────────────────────────────────
 
-    private fun groupLines(lines: List<DetectedStaffLine>): List<List<DetectedStaffLine>> {
+    private fun groupLines(linesIn: List<DetectedStaffLine>): List<List<DetectedStaffLine>> {
+        val lines = mergeDuplicateLines(linesIn)
         val groups = ArrayList<List<DetectedStaffLine>>()
         var current = ArrayList<DetectedStaffLine>()
         for (line in lines) {
@@ -173,8 +187,9 @@ class LayoutDetector(
             val pitch = if (current.size >= 2) medianGap(current) else gap
             val extentTolerance = pitch * config.extentTolerancePitches
             // 第 35 批：新线比组内中位宽度长太多（如符梁组只有 334 px、下一根是全宽 2122 px
-            // 的谱线）说明是另一类对象，不能并进组里——否则谱线会被符梁「带走」，5 线谱
-            // 剩 4 线被判成 UNKNOWN（GAPS g07/g11/g19 实测）。
+            // 的谱线）说明是另一类对象，不能并进组里——否则谱线会被符梁「带走」。
+            // 第 36 批：同一条谱线被行扫描拆出的重复行先合并，剩余的单线碎片不会再让
+            // 后面的整排谱线被「长太多」拆走。
             val width = line.right - line.left
             val notGrosslyLonger = width <= medianWidth(current) * config.extentMaxLengthRatio + extentTolerance
             // 横向范围只挡「明显更短」的线：谱线被乐器名（如 "Steel Guitar"）、小节线或
@@ -201,8 +216,64 @@ class LayoutDetector(
         // 留在组里把 5 线谱变成 6 线、误判成 TAB。分组结束后按组内中位线距把这种异常
         // 大间隔拆开，碎片会由 minStaffLines 过滤掉。
         val normalized = ArrayList<List<DetectedStaffLine>>(groups.size)
-        for (group in groups) normalized += splitOutlierGaps(group)
+        for (group in groups) {
+            for (part in splitOutlierGaps(group)) normalized += dropGrosslyShortLines(part)
+        }
         return normalized
+    }
+
+    /**
+     * 第 36 批：同一条谱线偶尔被行扫描拆成上下两行（例如 y=469 的全宽行和 y=472 的
+     * 右侧短行），两行都不连续，行带合并（只合并相邻行）把它们留成两条候选线。这类
+     * 重复行会让后面的分组以短行为基准把整排谱线拆碎。相邻候选线的间距小于「前后
+     * 相邻间距较小者」的 [DUPLICATE_LINE_RATIO] 倍时视为同一谱线的重复行：保留较宽
+     * 那条的 y 与左右范围，厚度相加。
+     */
+    private fun mergeDuplicateLines(lines: List<DetectedStaffLine>): List<DetectedStaffLine> {
+        if (lines.size < 2) return lines
+        val out = ArrayList<DetectedStaffLine>(lines.size)
+        var i = 0
+        while (i < lines.size) {
+            var cur = lines[i]
+            var last = i
+            while (last + 1 < lines.size) {
+                val next = lines[last + 1]
+                val gap = next.y - cur.y
+                // 用候选对「前后两侧」的相邻间距估算局部线距：末尾那对谱线后面是系统间
+                // 大空白，只看后一段会把正常的最后两条谱线误并成一条。
+                var ref = Double.MAX_VALUE
+                if (i > 0) ref = min(ref, lines[i].y - lines[i - 1].y)
+                if (last + 2 < lines.size) ref = min(ref, lines[last + 2].y - next.y)
+                if (gap <= 0.0 || ref == Double.MAX_VALUE || gap > ref * DUPLICATE_LINE_RATIO) break
+                // 保留较宽那条的范围与 y：短行常只覆盖谱线的一段（或被谱线外的
+                // 符号拉长），取并集会把范围撑到后面谱线之外，让后续谱线被误拒。
+                val curWidth = cur.right - cur.left
+                val nextWidth = next.right - next.left
+                cur = if (curWidth >= nextWidth) {
+                    DetectedStaffLine(cur.y, cur.thickness + next.thickness, cur.left, cur.right)
+                } else {
+                    DetectedStaffLine(next.y, cur.thickness + next.thickness, next.left, next.right)
+                }
+                last++
+            }
+            out += cur
+            i = last + 1
+        }
+        return out
+    }
+
+    /**
+     * 第 36 批：组内宽度远小于中位宽度的线是符梁/碎片（同一系统的谱线等长）。符梁与
+     * 谱线贴得近时（间距不超过 1.5 倍线距）离群间隔拆不开它，组内会多留一条线，5 线谱
+     * 被判成 6 线 TAB；这里按 [LayoutConfig.minLineWidthRatio] 去掉。
+     */
+    private fun dropGrosslyShortLines(group: List<DetectedStaffLine>): List<DetectedStaffLine> {
+        if (group.size < 2) return group
+        val median = medianWidth(group)
+        if (median <= 0) return group
+        val threshold = median * config.minLineWidthRatio
+        val kept = group.filter { it.right - it.left >= threshold }
+        return if (kept.isEmpty()) group else kept
     }
 
     private fun splitOutlierGaps(group: List<DetectedStaffLine>): List<List<DetectedStaffLine>> {
@@ -314,6 +385,9 @@ class LayoutDetector(
 
         /** 断口桥接的最小宽度：小图也至少 8px，否则 1/60 页宽在 200px 小图上只有 3px。 */
         const val MIN_GAP_TOLERANCE_PX = 8
+
+        /** 相邻候选线间距 ≤ 前后相邻间距较小者的这么多倍时，视为同一条谱线的重复行。 */
+        private const val DUPLICATE_LINE_RATIO = 0.35
     }
 }
 

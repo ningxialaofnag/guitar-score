@@ -75,14 +75,23 @@ data class LayoutConfig(
      * 一条新线比组内中位宽度「长太多」就另起一组（T-0507 第 35 批）。
      *
      * GAPS g07/g11/g19 实测：谱表上方的符梁在逐行扫描里也是候选「线」（跨度占页宽
-     * 15%–23%，刚好过 [minLineSpanFraction]，密度也够），紧挨着的中位线距只有 4 px，
-     * 最下面一根谱线（全宽 2122 px）到来时 gap 12.5 px 仍不超过「上一根梁→谱线」的
-     * 1.5 倍，于是它被并进只有 334 px 宽的符梁组：符梁组 2 条被丢，真正的谱表只剩
-     * 4 条被判成 UNKNOWN，整行的指法/字母识别都跳过。这里限制新线不能比组内中位
-     * 宽度长太多（见 [groupingGapRatio] 与 [extentTolerancePitches] 的「只挡更长」）；
-     * 乐器名把谱线接长几百像素（约 1.2 倍）仍远低于这个上限。
+     * 15%–23%），紧挨着的中位线距只有 4 px，最下面一根谱线（全宽 2122 px）到来时
+     * gap 12.5 px 仍不超过 1.5 倍线距，于是它被并进只有 334 px 宽的符梁组，5 线谱剩
+     * 4 线被判成 UNKNOWN。这里限制新线不能比组内中位宽度长太多；乐器名把谱线接长
+     * 几百像素（约 1.2 倍）仍远低于这个上限。
      */
     val extentMaxLengthRatio: Double = 2.0,
+
+    /**
+     * 组内宽度小于中位宽度这个比例的线，视为符梁/碎片并去掉（T-0507 第 36 批）。
+     *
+     * 谱表上方的符梁在逐行扫描里也是候选「线」（跨度占页宽 15%–23%），当它与谱线
+     * 贴得近（间距 ≤ [groupingGapRatio]×线距）时，离群间隔分不开它；组内会多出第 6 条
+     * 线，5 线谱被判成 TAB，整行指法/字母被跳过（GAPS 20 页实测）。同一系统的谱线等长，
+     * 按中位宽度去掉明显更短的线即可；半宽比例 0.5 也能容下被乐器名/小节线接长的行。
+     * 被短行拆开的同一条谱线（重复行）由 LayoutDetector 在分组前合并。
+     */
+    val minLineWidthRatio: Double = 0.5,
 
     /** 系统带在线条上下各外扩多少倍线距。上下系统之间按中点裁开，不会重叠。 */
     val marginSpaces: Double = 2.5,
@@ -114,6 +123,9 @@ data class LayoutConfig(
         require(groupingGapRatio > 1.0) { "groupingGapRatio 须 > 1：$groupingGapRatio" }
         require(extentTolerancePitches > 0.0) { "extentTolerancePitches 须 > 0：$extentTolerancePitches" }
         require(extentMaxLengthRatio > 1.0) { "extentMaxLengthRatio 须 > 1：$extentMaxLengthRatio" }
+        require(minLineWidthRatio > 0.0 && minLineWidthRatio < 1.0) {
+            "minLineWidthRatio 须在 (0, 1)：$minLineWidthRatio"
+        }
         require(marginSpaces >= 0.0) { "marginSpaces 不能为负：$marginSpaces" }
         require(adaptiveWindowDivisor >= 1) { "adaptiveWindowDivisor 至少 1" }
         require(adaptiveWindowMin >= 3) { "adaptiveWindowMin 至少 3" }

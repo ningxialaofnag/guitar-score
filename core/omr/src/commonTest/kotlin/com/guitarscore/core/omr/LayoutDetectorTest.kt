@@ -365,6 +365,26 @@ class LayoutDetectorTest {
     }
 
     @Test
+    fun splitTopStaffLineRowIsMergedBeforeGrouping() {
+        // 真实出版谱 doc02-p0030/doc09-p0037 实测：顶线被行扫描拆成「全宽一行 + 3 px 下方的
+        // 右侧短行」；不合并时短行会单独成组，后面的谱线再被「比短行长太多」挡掉，5 线谱
+        // 只剩 4 线判成 UNKNOWN。合并时保留较宽那行的范围与 y。
+        val page = whitePage(640, 480)
+        fillRect(page, 24, 96, 616, 98, BLACK) // 顶线：y=96..97 全宽
+        fillRect(page, 400, 99, 616, 101, BLACK) // 顶线的右侧短行：y=99..100
+        drawStaff(page, topRowY = 109, lines = 4, pitch = 10) // 其余四条谱线
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(
+            listOf(StaffKind.NOTATION),
+            layout.systems.map { it.kind },
+            "顶线被拆成两行时仍应合成一个 5 线谱（警告：${layout.warnings}）",
+        )
+        assertEquals(listOf(5), layout.systems.map { it.lineCount })
+    }
+
+    @Test
     fun shortBeamAboveStaffDoesNotStealTheTopStaffLine() {
         // GAPS g07/g11/g19 实测：谱表上方符梁的某些行也是「候选谱线」（宽度 ~15–23% 页宽）。
         // 当最后一根符梁候选与顶线之间只隔 12.5 px 时，旧代码按「单线条组 pitch=gap」

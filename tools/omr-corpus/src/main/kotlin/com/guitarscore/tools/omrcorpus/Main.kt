@@ -9,6 +9,7 @@ import com.guitarscore.core.omr.OmrFingeringConfig
 import com.guitarscore.core.omr.OmrRightHandFingeringConfig
 import com.guitarscore.core.omr.OmrRightHandFingeringDetector
 import com.guitarscore.core.omr.OmrUncircledFingerDetector
+import com.guitarscore.core.omr.LayoutDetector
 import com.guitarscore.core.omr.detectPageLayout
 import com.guitarscore.core.omr.notationOnlyPage
 import com.guitarscore.core.omr.OmrInference
@@ -82,7 +83,7 @@ internal fun usage(): Nothing {
                               [--min-conf <0..1，调试漏检用>] [--min-height <倍线距>] [--no-neighbor]
                               # 未圈左手数字 0–4 候选（T-0507 第 29 批）；crop-dir 输出放大截图
                               # --min-height / --no-neighbor 只用于排查漏检/上下文过滤（第 33 批）
-          omr-corpus layout --page <png> [--no-deskew]
+          omr-corpus layout --page <png> [--no-deskew] [--dump-lines]
                               # 打印版面检测结果（系统、线数、线距、内容带），供排查真实页漏检
           omr-corpus homr --page <png> --out <musicxml> [--tsv <tsv>] [--library <dir>]
                             [--id <page_id>] [--homr <homr 可执行文件>] [--timeout-sec <秒>]
@@ -471,6 +472,9 @@ private fun layout(args: List<String>): Int {
     val deskew = OmrDeskewer().deskew(raw)
     val image = if (args.contains("--no-deskew")) raw else deskew.image
     val layout = detectPageLayout(image)
+    if (args.contains("--dump-lines")) {
+        for (line in LayoutDetector().dumpDetectedLines(image)) println("  rawline: $line")
+    }
     println(
         "layout: ${pageFile.name} ${image.width}x${image.height} deskew=${deskew.applied} " +
             "angle=${"%.3f".format(java.util.Locale.US, deskew.estimate.angleDegrees)} " +
