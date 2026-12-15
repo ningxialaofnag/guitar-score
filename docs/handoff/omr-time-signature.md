@@ -55,6 +55,8 @@
   `docs/handoff/assets/ios-omr-time-signature-2026-12-16.png`）。
   本轮未自动化模拟器点击（本机无 idb/cliclick），点击后的模型替换与校验变化由上面测试覆盖；
   Android 真机/模拟器未点验。
+- G0：代码提交 `0bb8d7c` 以 A4 跑完整 G0（含视觉回归，29/29 0 px）通过；
+  文档/状态提交以 A0 通过（`VISUAL_SKIP=1`，仅文档改动）。
 
 ## 限制
 
