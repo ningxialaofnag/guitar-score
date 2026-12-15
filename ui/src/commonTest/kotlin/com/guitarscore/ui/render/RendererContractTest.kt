@@ -413,14 +413,50 @@ class RendererContractTest {
     }
 
     @Test
+    fun tie_and_slur_arcs_rebuild_the_encoded_quadratic_curve() {
+        // L-D6c：弧的 text 编码 `u/d:<左端点千分比>:<右端点千分比>`；控制点在盒中点
+        // 的水平位置，u 时在盒顶、d 时在盒底。渲染层只按字形盒重建，只画不算第二套坐标。
+        // d:0:0：两端点在盒顶，控制点在盒底 → 向下拱；u:1000:1000 反之。
+        val tie = Glyph("tie", "tie", 100.0, 50.0, 100.0, 20.0, "d:0:0", 0)
+        val slur = Glyph("slur", "slur", 120.0, 100.0, 100.0, 10.0, "u:1000:1000", 0)
+        val sys = SyntheticSystems.simple(emptyList(), extraGlyphs = listOf(tie, slur))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["tie"])
+        assertEquals(1, renderer.last_stats.drawn_by_kind["slur"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+        // 5 条谱线 + 6 条弦线 + 两条弧各 24 段。
+        assertEquals(11 + 2 * 24, target.lines.size)
+        val stroke = rules.arc_stroke_spaces * SyntheticSystems.SPACE
+
+        val tieLines = target.lines.subList(11, 11 + 24)
+        assertEquals(100.0, tieLines.first().x0, exact)
+        assertEquals(50.0, tieLines.first().y0, exact, "向下弧的起点在盒顶")
+        assertEquals(200.0, tieLines.last().x1, exact)
+        assertEquals(50.0, tieLines.last().y1, exact, "向下弧的终点在盒顶")
+        assertTrue(tieLines.any { it.y0 > 55.0 }, "向下弧中点应下探到端点连线之外")
+        assertEquals(stroke, tieLines.first().width, exact, "弧笔宽来自 RenderRules")
+
+        val slurLines = target.lines.subList(11 + 24, 11 + 2 * 24)
+        assertEquals(120.0, slurLines.first().x0, exact)
+        assertEquals(110.0, slurLines.first().y0, exact, "向上弧的起点在盒底")
+        assertEquals(220.0, slurLines.last().x1, exact)
+        assertEquals(110.0, slurLines.last().y1, exact, "向上弧的终点在盒底")
+        assertTrue(slurLines.any { it.y0 < 108.0 }, "向上弧中点应上探")
+    }
+
+    @Test
     fun unknown_glyph_kinds_are_skipped_and_counted_not_thrown() {
-        val extra = Glyph("x1", "tie", 10.0, 10.0, 1.0, 30.0, null, 0)
+        // "other" 是契约 kind 示例里尚未在渲染层实现的一个；tie/slur 已由 L-D6c 支持，
+        // 不能再拿来当未知 kind 的样例。
+        val extra = Glyph("x1", "other", 10.0, 10.0, 1.0, 30.0, null, 0)
         val sys = SyntheticSystems.simple(listOf(10.0), extraGlyphs = listOf(extra))
         val target = RecordingRenderTarget()
         draw(target, sys)
 
-        assertEquals(setOf("tie"), renderer.last_stats.unknown_kinds)
-        assertEquals(1, renderer.last_stats.skipped_by_kind["tie"])
+        assertEquals(setOf("other"), renderer.last_stats.unknown_kinds)
+        assertEquals(1, renderer.last_stats.skipped_by_kind["other"])
         assertTrue(renderer.last_stats.drawn_by_kind.keys.containsAll(
             listOf("staff_line", "string_line", "clef", "notehead", "fret_number", "left_finger", "right_finger"),
         ))

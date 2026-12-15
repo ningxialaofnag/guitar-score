@@ -62,7 +62,8 @@ class LayoutContractEdgeTest {
         // 0.8.0：L-D2 最小横向宽度模型（MinWidthModel）——间距取下限
         // max(时间弹性间距, (minWidth[i]+minWidth[i+1])/2)；默认谱面几何不变。
         // 0.10.0：L-D6b 符干/符尾/符杠与空心符头。
-        assertEquals("layout-engine/0.10.0", withOverride.built_from.engine_version)
+        // 0.11.0：L-D6c 延音线/连音线弧（跨 system 时为行尾/行首半弧）。
+        assertEquals("layout-engine/0.11.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))
