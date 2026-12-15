@@ -80,6 +80,10 @@ class HardConstraintPerformanceTest {
                     singleNoteShape(2, 1)
                 } else if (i % 5 == 0 && stepIndex == 1) {
                     singleNoteShape(2, 1)
+                } else if (i % 10 == 0) {
+                    // H-23 之后随机大跳几乎每条序列都必违反；每 10 条留一条全空弦尾段，
+                    // 保证批次里仍有可行序列，能同时测到接受与拒绝两条路径。
+                    allOpenShape()
                 } else {
                     pool[(i * 7 + stepIndex * 3) % pool.size]
                 }

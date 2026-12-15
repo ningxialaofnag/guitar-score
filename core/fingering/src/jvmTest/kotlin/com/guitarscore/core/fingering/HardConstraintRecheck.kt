@@ -196,6 +196,27 @@ internal class HardConstraintRecheck(private val piece: GoldenPiece) {
             }
         }
 
+        // H23：相邻事件簇的单次换把不得超过 7 品；中间没有可落脚事件簇就不能「拆两次」。
+        // 两端都有按弦音时左手才有把手锚点；全空弦事件簇不参与（与引擎口径一致）。
+        val anchoredPositions = groups.entries
+            .sortedBy { it.key }
+            .map { (onset, group) ->
+                val fretted = group.filter { it.fret > 0 }
+                onset to if (fretted.isEmpty()) null else maxOf(1, group.first().position)
+            }
+        for (i in 1 until anchoredPositions.size) {
+            val (previousOnset, previousPosition) = anchoredPositions[i - 1]
+            val (onset, position) = anchoredPositions[i]
+            if (previousPosition != null && position != null) {
+                val distance = kotlin.math.abs(position - previousPosition)
+                if (distance > MAX_SINGLE_SHIFT_FRETS) {
+                    out += "$where: H23 换把 $previousOnset → $onset 跨越 $distance 品" +
+                        "（$previousPosition → $position），超过单次上限 " +
+                        "$MAX_SINGLE_SHIFT_FRETS 品"
+                }
+            }
+        }
+
         // H9：延音。
         for (event in piece.events) {
             val note = byNoteId[event.noteId]
@@ -276,3 +297,6 @@ internal class HardConstraintRecheck(private val piece: GoldenPiece) {
         }
     }
 }
+
+/** H-23 的单次换把品距上限（路线 v1.0；与 `HardConstraintConfig.largeJumpFrets` 默认值一致）。 */
+private const val MAX_SINGLE_SHIFT_FRETS = 7

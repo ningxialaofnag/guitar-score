@@ -171,8 +171,8 @@ data class FingerSequence(
  * 序列级硬约束的种类；[ruleId] 可直接映射到契约 `rule_violation.rule_id`。
  *
  * 这些全部是 `severity=error` 的硬约束：违反数必须为 0（DoD 第 1 条）。
- * 注意「大跳把位」**不在**这里——它是 [ShiftAssessment.isLargeJump] 的高代价提示，不是禁止；
- * 理由见 [HardConstraintFilter]。
+ * 注意 7 品本身不违反 H-23，仍由 [ShiftAssessment.isLargeJump] 交给软代价提示；真正
+ * 硬违反的是超过单次上限、中间又没有可落脚事件簇的 [LARGE_JUMP_NOT_SPLIT]。
  */
 enum class HardConstraintKind(val ruleId: String) {
     /** 相邻手型的换把时间不够（required > 1.4 × available）。 */
@@ -186,6 +186,9 @@ enum class HardConstraintKind(val ruleId: String) {
 
     /** 延音在同一根弦上换了品，原音消失。 */
     TIE_FRET_CHANGED("HARD_TIE_FRET_CHANGED"),
+
+    /** H-23：单次换把有效品距超过上限，中间没有可落脚的事件簇可拆成两次。 */
+    LARGE_JUMP_NOT_SPLIT("HARD_LARGE_JUMP_NOT_SPLIT"),
     ;
 }
 
@@ -250,11 +253,16 @@ data class HardConstraintViolation(
  * 0 品。计算距离时用 `max(1, position)`，否则「开放把位 → 第 5 把位」会被算成 5 品，
  * 实际只有 4 品（1 → 5）。这是本实现相对详细方案公式的一个明确修正。
  *
- * **大跳（>= [HardConstraintConfig.largeJumpFrets] 品）不是硬违反**：
- * 详细的换把时间公式已经用「时间够不够」判定物理可行性；再叠一个固定品数禁令会
- * 在慢速长音上误杀（10 品的大跳在一拍 1000 ms 里完全来得及），在快速乐句上又会放过
- * 小距离但时间不够的换把。所以 7 品只作为 [isLargeJump] 高代价提示，由 T-0202 的
- * 换把代价去加价。
+ * **H-23：同一次换把不得跨越超过 [HardConstraintConfig.largeJumpFrets] 品（默认 7）**。
+ * 一次转移对应相邻两个事件簇之间的一次换把；有效品距超过阈值时，中间没有可落脚的事件簇，
+ * 无法拆成两次，因此是硬违反 [HardConstraintKind.LARGE_JUMP_NOT_SPLIT]。有中间事件簇时，
+ * 求解器逐事件推进，每一段转移单独受这条约束检查。恰好 7 品不违反，但仍由 [isLargeJump]
+ * 交给 T-0202 的换把代价加价。
+ *
+ * **全空弦手型不设锚点**：换把的前提是手停在某个按弦位置；源或目标手型没有任何按弦音
+ * （`stops` 为空）时，左手不固定在琴颈上，没有「一次换把」可谈，H-23 不适用。否则
+ * Lágrima 第 1 小节「空弦 B/E 和弦 → 第一弦 12 品旋律 E」这种正常写法会因中间没有
+ * 事件簇而整曲无解（ADR-040 记录了这个反例与裁决）。
  *
  * @property fromStep 源事件（0 基）。
  * @property toStep 目标事件（0 基）。
@@ -268,9 +276,13 @@ data class HardConstraintViolation(
  * @property ratio `requiredMs / availableMs`。
  * @property maxAllowedRatio 硬违反阈值（默认 1.4）。
  * @property barreInvolved 源/目标任一手型有横按（换把乘 1.4）。
- * @property isFeasible `ratio <= maxAllowedRatio`。
- * @property isLargeJump `fretDistance >= largeJumpFrets`；只提示高代价，不禁止。
- * @property largeJumpFrets 大跳提示阈值（默认 7）。
+ * @property isFeasible `ratio <= maxAllowedRatio` 且未超出 H-23 品距上限。
+ * @property isLargeJump `fretDistance >= largeJumpFrets`；软代价加价提示（7 品也标）。
+ * @property exceedsMaxJump 有效品距 > largeJumpFrets，且源/目标手型都有按弦音
+ *   （全空弦手型不设把手锚点，H-23 不适用）；H-23 硬违反。
+ * @property largeJumpFrets 单次换把最大品距 / 大跳提示阈值（默认 7）。
+ * @property handAnchored 源、目标手型是否都有按弦音（左手有把手锚点）；全空弦手型为
+ *   false，此时 H-23 不适用。
  */
 data class ShiftAssessment(
     val fromStep: Int,
@@ -288,6 +300,8 @@ data class ShiftAssessment(
     val isFeasible: Boolean,
     val isLargeJump: Boolean,
     val largeJumpFrets: Int,
+    val exceedsMaxJump: Boolean,
+    val handAnchored: Boolean,
 ) {
 
     init {
@@ -316,11 +330,14 @@ data class ShiftAssessment(
         require(maxAllowedRatio.isFinite() && maxAllowedRatio > 0.0) {
             "硬违反阈值必须是正有限数，实际 $maxAllowedRatio"
         }
-        require(isFeasible == (ratio <= maxAllowedRatio)) {
-            "isFeasible 必须与 ratio/maxAllowedRatio 一致"
+        require(isFeasible == (ratio <= maxAllowedRatio && !exceedsMaxJump)) {
+            "isFeasible 必须与 ratio/maxAllowedRatio 及 H-23 品距上限一致"
         }
         require(isLargeJump == (fretDistance >= largeJumpFrets)) {
             "isLargeJump 必须与品距/阈值一致"
+        }
+        require(exceedsMaxJump == (handAnchored && fretDistance > largeJumpFrets)) {
+            "exceedsMaxJump 必须与 H-23 品距上限及手型锚点一致"
         }
         require(largeJumpFrets in 1..19) { "大跳阈值必须在 1..19，实际 $largeJumpFrets" }
     }
@@ -334,6 +351,7 @@ data class ShiftAssessment(
             "ratio=${formatNumber(ratio)}，" +
             (if (isFeasible) "可行" else "不可行") +
             (if (barreInvolved) "，含横按" else "") +
+            (if (exceedsMaxJump) "，H-23 超出单次换把上限" else "") +
             (if (isLargeJump) "，大跳提示" else "") + ")"
 }
 
@@ -408,7 +426,7 @@ data class SequenceCheck(
     /** 硬约束违反数；契约要求为 0。 */
     val violationCount: Int get() = violations.size
 
-    /** 大跳提示数（不是违反，交给 T-0202 加价）。 */
+    /** 大跳提示数（单次换把有效品距 >= largeJumpFrets，交给 T-0202 软代价加价；不是违反）。 */
     val largeJumpCount: Int get() = shifts.count { it.isLargeJump }
 
     override fun toString(): String =
@@ -426,7 +444,8 @@ data class SequenceCheck(
  * @property shiftPerFretMs 每移动一品的额外时间（毫秒）。
  * @property barreShiftMultiplier 源/目标手型有横按时的时间乘数。
  * @property maxShiftRatio 硬违反阈值：`required / available > maxShiftRatio` 即物理上来不及。
- * @property largeJumpFrets 大跳提示阈值（品）；只提示高代价，不是硬约束。
+ * @property largeJumpFrets 单次换把最大品距（H-23）；超过即硬违反
+ *   [HardConstraintKind.LARGE_JUMP_NOT_SPLIT]，同时是软代价「大跳」提示阈值（默认 7）。
  */
 data class HardConstraintConfig(
     val shiftBaseMs: Double = 90.0,
@@ -526,20 +545,21 @@ data class HardConstraintFilterResult(
  * 换弦/松弦再按，延音一定断 → `HARD_TIE_STRING_CHANGED`。同一根弦不同品同音（标准
  * 定弦下不可能）归到 `HARD_TIE_FRET_CHANGED`。
  *
- * ### 4. 大跳把位：高代价，不是硬约束
+ * ### 4. 大跳把位：H-23 硬违反
  *
- * 任务卡问「相邻手型把位跳超过阈值（如 7 品）标为硬性不可行还是高代价」。
- * **判断：高代价，不是硬性不可行。** 依据：
+ * 路线 H-23：「同一次换把不得跨越超过 7 个品；超过必须拆成两次，且中间要有可落脚的
+ * 事件簇。」任务卡曾问「超过阈值标为硬性不可行还是高代价」，旧实现选了高代价；按路线
+ * （技术分叉走 ADR-040）改为硬约束：
  *
- * - 物理可行性已经由第 1 条的时间模型决定。10 品的大跳在 1000 ms 的长音里
- *   `required = 310 ms`，完全来得及；7 品的跳在 125 ms 的 16 分音符里
- *   `required = 244 ms`，时间不够，会被第 1 条判死。固定品数禁令会在慢速长音上误杀，
- *   在快速小跳上又漏判。
- * - 但大跳在音乐上确实更贵：跨两个以上把位需要提前准备/引导指，音色和连贯性都更差。
- *   所以保留 [ShiftAssessment.isLargeJump]（默认 >= 7 品）给 T-0202 的换把代价加价，
- *   并对 UI 暴露「这里是大跳」。
- * - 7 品这个数不是物理常数，是演奏惯例（一个把位通常覆盖 4–5 品，跨 7 品至少跨两个
- *   把位）；可通过 [HardConstraintConfig.largeJumpFrets] 调整。
+ * - 一次转移 = 相邻两个事件簇之间的一次换把，没有中间事件簇可落脚；
+ * - 有效品距超过 [HardConstraintConfig.largeJumpFrets]（默认 7）→
+ *   [HardConstraintKind.LARGE_JUMP_NOT_SPLIT]；搜索直接剪掉这条转移，整条序列不可行；
+ * - 有中间事件簇时，求解器逐事件推进，每一段转移都单独受这条约束检查，等价于「拆成
+ *   两次」；中间落脚点就是那个真实的事件簇，不引入虚拟手位或契约新字段；
+ * - 源或目标手型全部是空弦时，左手没有按弦锚点，H-23 不适用（见 [ShiftAssessment]）；
+ * - 恰好 7 品合法，`isLargeJump` 仍交给 T-0202 的软代价加价；
+ * - 7 品是演奏惯例（一个把位通常覆盖 4–5 品，跨 7 品至少跨两个把位），可通过
+ *   [HardConstraintConfig.largeJumpFrets] 调整。
  *
  * ## 不做什么
  *
@@ -695,6 +715,8 @@ class HardConstraintFilter(
                 (if (barreInvolved) config.barreShiftMultiplier else 1.0)
         }
         val ratio = required / available
+        val anchored = from.shape.stops.isNotEmpty() && to.shape.stops.isNotEmpty()
+        val exceedsMaxJump = anchored && distance > config.largeJumpFrets
         return ShiftAssessment(
             fromStep = fromStep,
             toStep = toStep,
@@ -708,14 +730,33 @@ class HardConstraintFilter(
             ratio = ratio,
             maxAllowedRatio = config.maxShiftRatio,
             barreInvolved = barreInvolved,
-            isFeasible = ratio <= config.maxShiftRatio,
+            isFeasible = ratio <= config.maxShiftRatio && !exceedsMaxJump,
             isLargeJump = distance >= config.largeJumpFrets,
             largeJumpFrets = config.largeJumpFrets,
+            exceedsMaxJump = exceedsMaxJump,
+            handAnchored = anchored,
         )
     }
 
     private fun shiftViolation(shift: ShiftAssessment): HardConstraintViolation {
         val direction = if (shift.toPosition >= shift.fromPosition) "上行" else "下行"
+        if (shift.exceedsMaxJump) {
+            val openNote = if (shift.fromPosition == 0 || shift.toPosition == 0) {
+                "（开放把位按 1 品算）"
+            } else {
+                ""
+            }
+            val message = "第 ${shift.toStep + 1} 个事件：${direction}换把 " +
+                "${shift.fromPosition} → ${shift.toPosition}" +
+                "$openNote，有效移动 ${shift.fretDistance} 品，超过 H-23 单次换把上限 " +
+                "${shift.largeJumpFrets} 品，且中间没有可落脚的事件簇，必须拆成两次换把。"
+            return HardConstraintViolation(
+                kind = HardConstraintKind.LARGE_JUMP_NOT_SPLIT,
+                stepIndex = shift.toStep,
+                fromStepIndex = shift.fromStep,
+                message = message,
+            )
+        }
         val barreNote = if (shift.barreInvolved) {
             "（含横按 ×${formatNumber(config.barreShiftMultiplier)}）"
         } else {

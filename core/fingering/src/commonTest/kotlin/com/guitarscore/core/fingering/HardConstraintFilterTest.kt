@@ -13,7 +13,8 @@ import kotlin.test.assertTrue
  * 1. 换把可行性（把位差 + 时间间隔；16 分音符内换 5 把不现实）；
  * 2. 保留音/延音（目标不继续按 ⇒ 断）；
  * 3. 同一音的重复按法（同音不同弦 ⇒ 物理上必须换弦）；
- * 4. 大跳把位：判断为**高代价而非硬禁止**，时间模型负责硬可行性。
+ * 4. 大跳把位：H-23 超过 7 品且中间没有可落脚事件簇 → 硬违反；7 品本身合法，
+ *    仍由软代价加价。
  *
  * 另外验证输入契约、确定性、批量过滤的「通过 ⇔ 违反数 = 0」性质。
  */
@@ -138,33 +139,117 @@ class HardConstraintFilterTest {
         assertFalse(check.shift.isLargeJump)
     }
 
-    // ── 4. 大跳：高代价而非硬禁止 ─────────────────────────────────────────
+    // ── 4. H-23：单次换把不得超过 7 品，中间要有可落脚的事件簇 ───────────────
 
     @Test
-    fun sevenFretJumpIsFlaggedButNotAHardViolationWhenTimeAllows() {
+    fun sevenFretJumpIsWithinTheLimitAndNotAHardViolationWhenTimeAllows() {
         val check = filter.checkTransition(
             from = step(singleNoteShape(1, 1), 0.0),
             to = step(singleNoteShape(1, 8), 1000.0),
         )
         assertEquals(7, check.shift.fretDistance)
+        assertFalse(check.shift.exceedsMaxJump)
         assertEquals(244.0, check.shift.requiredMs, 1e-12)
         assertTrue(check.shift.isLargeJump)
-        assertTrue(check.isFeasible, "一拍 1000 ms 里 7 品大跳物理可行，不应硬禁止")
+        assertTrue(check.isFeasible, "7 品是上限内的单次换把，不硬禁止")
         assertEquals(0, check.violationCount)
 
         val sixFrets = filter.checkTransition(
             from = step(singleNoteShape(1, 1), 0.0),
             to = step(singleNoteShape(1, 7), 1000.0),
         )
+        assertFalse(sixFrets.shift.exceedsMaxJump)
         assertFalse(sixFrets.shift.isLargeJump)
+    }
 
-        val tenFrets = filter.checkTransition(
+    @Test
+    fun eightFretJumpWithNoIntermediateClusterIsAHardViolation() {
+        // H-23：超过 7 品必须拆成两次，且中间要有可落脚的事件簇；相邻两事件之间没有
+        // 中间簇，所以 8 品换把直接不可行——即使时间非常充裕。
+        val check = filter.checkTransition(
             from = step(singleNoteShape(1, 1), 0.0),
-            to = step(singleNoteShape(1, 11), 1000.0),
+            to = step(singleNoteShape(1, 9), 1000.0),
         )
-        assertEquals(10, tenFrets.shift.fretDistance)
-        assertTrue(tenFrets.isFeasible)
-        assertTrue(tenFrets.shift.isLargeJump)
+        assertEquals(8, check.shift.fretDistance)
+        assertTrue(check.shift.exceedsMaxJump)
+        assertTrue(check.shift.isLargeJump)
+        assertFalse(check.shift.isFeasible)
+        assertEquals(266.0, check.shift.requiredMs, 1e-12)
+        assertFalse(check.isFeasible)
+        assertEquals(1, check.violationCount)
+        val violation = check.violations.single()
+        assertEquals(HardConstraintKind.LARGE_JUMP_NOT_SPLIT, violation.kind)
+        assertEquals("HARD_LARGE_JUMP_NOT_SPLIT", violation.ruleId)
+        assertEquals(1, violation.stepIndex)
+        assertTrue(violation.message.contains("H-23"), violation.message)
+        assertTrue(violation.message.contains("7 品"), violation.message)
+        assertTrue(violation.message.contains("中间没有可落脚的事件簇"), violation.message)
+
+        // 时间再长也不改变结论：这是结构约束，不是时间约束。
+        val plentyOfTime = filter.checkTransition(
+            from = step(singleNoteShape(1, 1), 0.0),
+            to = step(singleNoteShape(1, 9), 60000.0),
+        )
+        assertEquals(1, plentyOfTime.violationCount)
+        assertEquals(HardConstraintKind.LARGE_JUMP_NOT_SPLIT, plentyOfTime.violations.single().kind)
+
+        // 向下同样受上限约束：11 → 1 也是 8 品（开放把位按 1 品算）。
+        val down = filter.checkTransition(
+            from = step(singleNoteShape(1, 11), 0.0),
+            to = step(singleNoteShape(1, 1), 1000.0),
+        )
+        assertEquals(10, down.shift.fretDistance)
+        assertTrue(down.shift.exceedsMaxJump)
+        assertFalse(down.isFeasible)
+    }
+
+    @Test
+    fun maxJumpFretsIsConfigurable() {
+        // 阈值可调：把上限放宽到 9 品后，8 品（1 → 9）的时间不足仍由时间模型判，
+        // 8 品在 200 ms 时 ratio = 266/200 = 1.33 可行，在 180 ms 时 1.478 不可行。
+        val loose = HardConstraintFilter(HardConstraintConfig(largeJumpFrets = 9))
+        val fast = loose.checkTransition(
+            from = step(singleNoteShape(1, 1), 0.0),
+            to = step(singleNoteShape(1, 9), 200.0),
+        )
+        assertFalse(fast.shift.exceedsMaxJump)
+        assertTrue(fast.isFeasible)
+        val tight = loose.checkTransition(
+            from = step(singleNoteShape(1, 1), 0.0),
+            to = step(singleNoteShape(1, 9), 180.0),
+        )
+        assertFalse(tight.isFeasible)
+        assertEquals(HardConstraintKind.SHIFT_NOT_ENOUGH_TIME, tight.violations.single().kind)
+    }
+
+    @Test
+    fun allOpenShapeHasNoHandAnchorForTheJumpLimit() {
+        // Lágrima 第 1 小节反例：空弦和弦（B/E 空弦）→ 第一弦 12 品旋律 E。
+        // 源手型没有按弦音，左手不固定在琴颈上，没有「一次换把」可谈：11 品也不违反 H-23。
+        val upToTwelfth = filter.checkTransition(
+            from = step(allOpenShape(), 0.0),
+            to = step(singleNoteShape(1, 12), 1000.0),
+        )
+        assertEquals(11, upToTwelfth.shift.fretDistance)
+        assertTrue(upToTwelfth.shift.isLargeJump)
+        assertFalse(upToTwelfth.shift.exceedsMaxJump)
+        assertFalse(upToTwelfth.violations.any { it.kind == HardConstraintKind.LARGE_JUMP_NOT_SPLIT })
+
+        // 反向同理：从 12 品回到空弦，目标没有按弦锚点。
+        val backToOpen = filter.checkTransition(
+            from = step(singleNoteShape(1, 12), 0.0),
+            to = step(allOpenShape(), 1000.0),
+        )
+        assertFalse(backToOpen.shift.exceedsMaxJump)
+
+        // 但两端都有按弦音时，8 品就是硬违反——全空弦豁免不能放宽有锚点的换把。
+        val anchored = filter.checkTransition(
+            from = step(singleNoteShape(1, 4), 0.0),
+            to = step(singleNoteShape(1, 12), 1000.0),
+        )
+        assertEquals(8, anchored.shift.fretDistance)
+        assertTrue(anchored.shift.exceedsMaxJump)
+        assertEquals(HardConstraintKind.LARGE_JUMP_NOT_SPLIT, anchored.violations.single().kind)
     }
 
     // ── 2. 保留音 / 延音 ──────────────────────────────────────────────────

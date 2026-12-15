@@ -45,7 +45,8 @@ class SoftCostModelTest {
         assertEquals(4 * basePositionCost + 0.03748, mid.raw.shift, 1e-3)
         assertTrue(mid.raw.shift > 0.0)
 
-        // 8 品、200 ms：ratio = 266/200 = 1.33（仍可行），另有 8 品大跳。
+        // 8 品、200 ms：ratio = 266/200 = 1.33，另计 8 品大跳加价。H-23 下这条转移
+        // 本身已是硬违反（>7 品无中间落脚）；软代价模型只算代价、不判可行性。
         val high = model.evaluateTransition(
             from,
             t0201Step(singleNoteShape(1, 9), onsetMs = 200.0),
