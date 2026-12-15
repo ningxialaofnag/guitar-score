@@ -1,6 +1,7 @@
 package com.guitarscore.visual
 
 import com.guitarscore.contract.CONTRACT_VERSION
+import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.LayoutMode
@@ -46,19 +47,19 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：十个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：十一个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
  * 一看就错。这里把「眼睛检查」变成可重复的机器检查。
  *
- * 输入用直接构造的 Score（不是 MusicXML）：十个用例需要精确控制空弦 0 + 左手圈号、
+ * 输入用直接构造的 Score（不是 MusicXML）：这些用例需要精确控制空弦 0 + 左手圈号、
  * 19 品两位数字、六弦同品横按、跨小节延音链等，MusicXML 夹具反而要绕过解析器与
  * DemoFingering 的自动指法，不可控。构造 Score 走的是排版层公开入口，与真实链路同构。
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以十张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以十一张基线可以逐像素比。
  *
  * 命令：
  *   baseline <outDir>                          生成（或更新）十张基线
@@ -154,7 +155,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 十个用例 ────────────────────────────────────────────────────────────
+// ── 十一个用例 ──────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -167,6 +168,7 @@ private fun cases(): List<VisualCase> = listOf(
     slursCase(),
     repeatsCase(),
     performanceCase(),
+    accidentalCase(),
 )
 
 /**
@@ -427,6 +429,29 @@ private fun performanceCase(): VisualCase {
     )
 }
 
+/**
+ * 11. 临时记号：升/降/还原三种记号贴在各自符头左侧，带临时记号的谱面为谱号留出
+ * 首列余量。最怕画错成：记号压在符头上、与符头不同高、首列记号压进谱号、或者
+ * 只按旧对称半宽留白导致记号撞上前一列。
+ */
+private fun accidentalCase(): VisualCase {
+    val flat = note("m0e1", 0, 480, 70, 1, 6, 3, "m", accidental = AccidentalDisplay.FLAT)
+        .copy(pitch_name = "Bb4", step = PitchStep.B, alter = -1)
+    val events = listOf(
+        note("m0e0", 0, 0, 66, 1, 2, 2, "i", accidental = AccidentalDisplay.SHARP),
+        flat,
+        note("m0e2", 0, 960, 73, 1, 9, 4, "a", accidental = AccidentalDisplay.SHARP),
+        note("m0e3", 0, 1440, 67, 1, 3, 2, "p", accidental = AccidentalDisplay.NATURAL),
+    )
+    return VisualCase(
+        id = "11-accidentals",
+        title = "临时记号：升/降/还原贴在符头左侧",
+        why = "记号只占左侧；压符头、首列压谱号或不对称留白错都会立刻看见",
+        score = scoreOf("11-accidentals", listOf(measure(0, events))),
+        expectedPrintedEvents = 4,
+    )
+}
+
 // ── Score 构造 ──────────────────────────────────────────────────────────
 
 private fun note(
@@ -441,6 +466,7 @@ private fun note(
     chord: String? = null,
     tie: TieState? = null,
     slurIds: List<String> = emptyList(),
+    accidental: AccidentalDisplay? = null,
 ): Event {
     val pitch = Pitch(midi)
     val classIndex = pitch.pitchClass
@@ -456,7 +482,7 @@ private fun note(
         step = PITCH_STEPS[classIndex],
         alter = if (classIndex in SHARP_PITCH_CLASSES) 1 else 0,
         octave = pitch.octave,
-        accidental_display = null,
+        accidental_display = accidental,
         is_rest = false,
         is_grace = false,
         grace_steal_time = null,
@@ -748,6 +774,18 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
         "10-performance" -> {
             if (case.rules.staff_space_mm != 2.88) problems += "演奏模式线距应为 2.88 mm"
             if (case.mode != LayoutMode.PERFORMANCE) problems += "应为 PERFORMANCE 分页"
+        }
+        "11-accidentals" -> {
+            val accidentals = rendered.glyphs
+                .filter { it.kind == "accidental" }
+                .map { it.text }
+            if (accidentals.size != 4) {
+                problems += "应有 4 个临时记号（实际 ${accidentals.size}）"
+            }
+            if (!accidentals.containsAll(listOf("sharp", "flat", "natural"))) {
+                problems += "应含 sharp/flat/natural 三种记号（实际 $accidentals）"
+            }
+            if ((counts["notehead"] ?: 0) != 4) problems += "应有 4 个符头"
         }
     }
     return problems

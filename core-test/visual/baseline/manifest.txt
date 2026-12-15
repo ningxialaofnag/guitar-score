@@ -10,3 +10,4 @@
 08-slurs	800x1000	systems=1	timeline=4	glyphs=27	barline=1,clef=1,fret_number=4,ledger_line=1,left_finger=4,notehead=4,right_finger=1,staff_line=5,string_line=6	连音线：滑音/击弦/勾弦，目标音无右手 pima
 09-repeats	800x1000	systems=1	timeline=16	glyphs=44	barline=2,clef=1,fret_number=8,ledger_line=2,left_finger=4,notehead=8,right_finger=8,staff_line=5,string_line=6	反复：2 小节演奏两遍，谱面只印一遍
 10-performance	800x1000	systems=1	timeline=8	glyphs=45	barline=2,clef=1,fret_number=8,left_finger=7,notehead=8,right_finger=8,staff_line=5,string_line=6	演奏模式：线距 2.88 mm，一行放大
+11-accidentals	800x1000	systems=1	timeline=4	glyphs=33	accidental=4,barline=1,clef=1,fret_number=4,left_finger=4,notehead=4,right_finger=4,staff_line=5,string_line=6	临时记号：升/降/还原贴在符头左侧
