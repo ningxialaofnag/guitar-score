@@ -549,6 +549,47 @@ class BeamFingeringSolver(
                 }
                 prepared[stepIndex] = PreparedStep(chord, capped)
             }
+            // 握把（N-20）：只给 CLASSIC_POSITIONS 目标追加「整段和弦形状」的手型选项。
+            // rank 1/2 的手型与排序保持不变（写入的候选仍是逐音 assignment，握把里面的
+            // 静默按弦只存在于搜索状态里）。
+            val gripBuilder = GripShapeBuilder(shapeEnumerator, candidateEnumerator)
+            // 每个握把窗口只指定一个「经典握把」（按 食指锚定 → 低把位 → 伸展 → 手指数 → 指号和
+            // → 签名 排序取最优），窗口内每个事件得到它的发声子集 + 静默按弦手型。
+            val gripOptions = HashMap<Int, HandShape>()
+            for (window in gripBuilder.windows(problem.chords, range, problem.forcedPlacements)) {
+                val designated = window.gripShapes.minWithOrNull(
+                    compareBy<HandShape>(
+                        { anchorPenalty(it) },
+                        { classicPenalty(it.position) },
+                        { it.fingerCount },
+                        { fingerSum(it) },
+                        { it.maxStretch },
+                        { it.signature },
+                    ),
+                ) ?: continue
+                for (stepIndex in window.firstStep..window.lastStep) {
+                    val chord = problem.chords[stepIndex]
+                    val eventShape = gripBuilder.eventShape(chord, designated, window.pitches) ?: continue
+                    gripOptions[stepIndex] = eventShape
+                }
+            }
+            for (stepIndex in range) {
+                val step = prepared[stepIndex] ?: continue
+                if (step.shapes.isEmpty()) continue
+                val designated = gripOptions[stepIndex] ?: continue
+                if (step.shapes.any { it.shape.signature == designated.signature }) continue
+                val chord = step.chord
+                if (!matchesForced(designated, chord)) continue
+                val grip = PreparedShape(
+                    shape = designated,
+                    cost = costModel.evaluateShapeTotal(designated),
+                    deviation = naturalFingerDeviation(designated, chord.notes.size),
+                )
+                // 契约 max_shapes_per_event：CLASSIC 的手型表同样 ≤ 上限，握把顶掉最后一个
+                // （代价最高的）普通发声手型；其它目标的手型表不变。
+                val classic = step.shapes.take(maxOf(0, settings.maxShapesPerEvent - 1)) + grip
+                prepared[stepIndex] = PreparedStep(chord, step.shapes, classic, designated.signature)
+            }
             return prepared
         }
 
@@ -577,7 +618,7 @@ class BeamFingeringSolver(
         private fun initialBeams(): List<List<Node>> {
             val startStep = range.first
             val boundaryShape = boundary?.startShape
-            val nodes: List<Node> = if (boundaryShape != null) {
+            if (boundaryShape != null) {
                 val startNode = Node(
                     step = startStep - 1,
                     shape = boundaryShape,
@@ -590,6 +631,7 @@ class BeamFingeringSolver(
                     fingerPenalty = boundaryShape.fingerCount,
                     fingerSum = fingerSum(boundaryShape),
                     deviation = 0,
+                    gripMisses = 0,
                     lastStoppedPosition = if (boundaryShape.stops.isEmpty()) {
                         null
                     } else {
@@ -600,31 +642,45 @@ class BeamFingeringSolver(
                     parent = null,
                 )
                 boundaryNode = startNode
-                listOf(startNode)
-            } else {
-                val step = steps[startStep] ?: error("range 起点没有准备手型")
-                step.shapes.mapIndexed { index, prepared ->
-                    val shape = prepared.shape
-                    Node(
-                        step = startStep,
-                        shape = shape,
-                        shapeIndex = index,
-                        noteIds = step.chord.notes.map { it.noteId },
-                        cost = prepared.cost,
-                        moveCount = 0,
-                        positionPenalty = classicPenalty(shape.position),
-                        anchorPenalty = anchorPenalty(shape),
-                        fingerPenalty = shape.fingerCount,
-                        fingerSum = fingerSum(shape),
-                        deviation = prepared.deviation,
-                        lastStoppedPosition = if (shape.stops.isEmpty()) null else shape.position,
-                        activeTies = activeTiesStartingAt(startStep, shape),
-                        pendingSlurs = pendingSlursStartingAt(startStep, shape),
-                        parent = null,
-                    )
+                return objectives.map { objective ->
+                    val sorted = listOf(startNode).sortedWith(nodeComparator(objective))
+                    if (sorted.size > settings.beamWidth) sorted.subList(0, settings.beamWidth).toList() else sorted
                 }
             }
+            val step = steps[startStep] ?: error("range 起点没有准备手型")
+            fun nodeFor(prepared: PreparedShape, index: Int): Node {
+                val shape = prepared.shape
+                return Node(
+                    step = startStep,
+                    shape = shape,
+                    shapeIndex = index,
+                    noteIds = step.chord.notes.map { it.noteId },
+                    cost = prepared.cost,
+                    moveCount = 0,
+                    positionPenalty = classicPenalty(shape.position),
+                    anchorPenalty = anchorPenalty(shape),
+                    fingerPenalty = shape.fingerCount,
+                    fingerSum = fingerSum(shape),
+                    deviation = prepared.deviation,
+                    gripMisses = if (step.gripSignature != null && shape.signature != step.gripSignature) 1 else 0,
+                    lastStoppedPosition = if (shape.stops.isEmpty()) null else shape.position,
+                    activeTies = activeTiesStartingAt(startStep, shape),
+                    pendingSlurs = pendingSlursStartingAt(startStep, shape),
+                    parent = null,
+                )
+            }
+            val baseNodes = step.shapes.mapIndexed { index, prepared -> nodeFor(prepared, index) }
+            val classicNodes = if (step.classicShapes === step.shapes) {
+                baseNodes
+            } else {
+                step.classicShapes.mapIndexed { index, prepared -> nodeFor(prepared, index) }
+            }
             return objectives.map { objective ->
+                val nodes = if (objective == Objective.CLASSIC_POSITIONS) {
+                    classicNodes
+                } else {
+                    baseNodes
+                }
                 val sorted = nodes.sortedWith(nodeComparator(objective))
                 if (sorted.size > settings.beamWidth) sorted.subList(0, settings.beamWidth).toList() else sorted
             }
@@ -657,7 +713,14 @@ class BeamFingeringSolver(
                     newBeams.add(emptyList())
                     continue
                 }
-                val slots = Array(step.shapes.size) { Slot() }
+                // 握把（N-20）：只有 CLASSIC_POSITIONS 目标把手型选项扩展到「整段和弦形状」。
+                // 其余目标只用本事件的发声手型，rank 1/2 的行为逐位不变。
+                val targetShapes = if (objective == Objective.CLASSIC_POSITIONS) {
+                    step.classicShapes
+                } else {
+                    step.shapes
+                }
+                val slots = Array(targetShapes.size) { Slot() }
                 var augmentedSlots: LinkedHashMap<String, Slot>? = null
 
                 for (node in beam) {
@@ -671,8 +734,17 @@ class BeamFingeringSolver(
                     val holdsAtTarget = node.activeTies.filter { it.endMs > chord.onsetMs }
                     val hasPendingSlurs = node.pendingSlurs.isNotEmpty()
 
-                    for (targetIndex in step.shapes.indices) {
-                        val prepared = step.shapes[targetIndex]
+                    for (targetIndex in targetShapes.indices) {
+                        val prepared = targetShapes[targetIndex]
+                        val stepGripMiss = if (
+                            objective == Objective.CLASSIC_POSITIONS &&
+                            step.gripSignature != null &&
+                            prepared.shape.signature != step.gripSignature
+                        ) {
+                            1
+                        } else {
+                            0
+                        }
                         var effective = prepared.shape
                         var effectiveIds = chordNoteIds
                         if (holdsAtTarget.isNotEmpty()) {
@@ -687,7 +759,7 @@ class BeamFingeringSolver(
                         val stepCost: Double
                         val cacheable = holdsAtTarget.isEmpty() && !hasPendingSlurs && node.shapeIndex >= 0
                         if (cacheable) {
-                            val key = cacheKey(node.shapeIndex, targetIndex)
+                            val key = cacheKey(objectiveIndex, node.shapeIndex, targetIndex)
                             val cached = cache[key]
                             if (cached != null) {
                                 if (!cached.feasible) continue
@@ -716,12 +788,13 @@ class BeamFingeringSolver(
                         val newFinger = node.fingerPenalty + effective.fingerCount
                         val newFingerSum = node.fingerSum + fingerSum(effective)
                         val newDeviation = node.deviation + prepared.deviation
+                        val newGripMisses = node.gripMisses + stepGripMiss
 
                         if (holdsAtTarget.isEmpty()) {
                             val slot = slots[targetIndex]
                             if (!beats(
                                     objective, newCost, newMove, newPenalty,
-                                    newAnchor, newFinger, newFingerSum, newDeviation, slot,
+                                    newAnchor, newFinger, newFingerSum, newDeviation, newGripMisses, slot,
                                 )
                             ) continue
                             slot.cost = newCost
@@ -731,6 +804,7 @@ class BeamFingeringSolver(
                             slot.fingerPenalty = newFinger
                             slot.fingerSum = newFingerSum
                             slot.deviation = newDeviation
+                            slot.gripMisses = newGripMisses
                             slot.node = createNode(
                                 stepIndex = stepIndex,
                                 shape = effective,
@@ -743,6 +817,7 @@ class BeamFingeringSolver(
                                 fingerPenalty = newFinger,
                                 fingerSum = newFingerSum,
                                 deviation = newDeviation,
+                                gripMisses = newGripMisses,
                                 lastStoppedPosition = if (effective.stops.isEmpty()) {
                                     node.lastStoppedPosition
                                 } else {
@@ -763,7 +838,7 @@ class BeamFingeringSolver(
                             val slot = map.getOrPut(holdsKey) { Slot() }
                             if (!beats(
                                     objective, newCost, newMove, newPenalty,
-                                    newAnchor, newFinger, newFingerSum, newDeviation, slot,
+                                    newAnchor, newFinger, newFingerSum, newDeviation, newGripMisses, slot,
                                 )
                             ) continue
                             slot.cost = newCost
@@ -773,6 +848,7 @@ class BeamFingeringSolver(
                             slot.fingerPenalty = newFinger
                             slot.fingerSum = newFingerSum
                             slot.deviation = newDeviation
+                            slot.gripMisses = newGripMisses
                             slot.node = createNode(
                                 stepIndex = stepIndex,
                                 shape = effective,
@@ -785,6 +861,7 @@ class BeamFingeringSolver(
                                 fingerPenalty = newFinger,
                                 fingerSum = newFingerSum,
                                 deviation = newDeviation,
+                                gripMisses = newGripMisses,
                                 lastStoppedPosition = if (effective.stops.isEmpty()) {
                                     node.lastStoppedPosition
                                 } else {
@@ -796,7 +873,7 @@ class BeamFingeringSolver(
                     }
                 }
 
-                val collected = ArrayList<Node>(step.shapes.size + 4)
+                val collected = ArrayList<Node>(targetShapes.size + 4)
                 for (slot in slots) slot.node?.let { collected += it }
                 augmentedSlots?.values?.forEach { slot -> slot.node?.let { collected += it } }
                 collected.sortWith(nodeComparator(objective))
@@ -822,6 +899,7 @@ class BeamFingeringSolver(
             fingerPenalty: Int,
             fingerSum: Int,
             deviation: Int,
+            gripMisses: Int,
             lastStoppedPosition: Int?,
             parent: Node,
         ): Node {
@@ -855,6 +933,7 @@ class BeamFingeringSolver(
                 fingerPenalty = fingerPenalty,
                 fingerSum = fingerSum,
                 deviation = deviation,
+                gripMisses = gripMisses,
                 lastStoppedPosition = lastStoppedPosition,
                 activeTies = activeTies,
                 pendingSlurs = pendingSlurs,
@@ -970,6 +1049,20 @@ class BeamFingeringSolver(
                     openHolds += hold
                     continue
                 }
+                // 握把（N-20）：目标手型里可能已经有这个延音的静默落位——同一根弦、同一个品、
+                // 同一根手指就是「手指还按在那里」，延音自然延续；不同落位/手指则是手型
+                // 与延音矛盾，这条转移物理上不成立，直接剪掉。
+                val existing = placements.firstOrNull {
+                    it.stringNumber == hold.candidate.stringNumber
+                }
+                if (existing != null) {
+                    if (existing.fret != hold.candidate.fret ||
+                        existing.finger != hold.leftFinger
+                    ) {
+                        return null
+                    }
+                    continue
+                }
                 placements += FingerPlacement(nextIndex, hold.candidate, hold.leftFinger)
                 ids += hold.noteId
                 nextIndex++
@@ -981,7 +1074,8 @@ class BeamFingeringSolver(
             }
             for (hold in openHolds) {
                 val stringNumber = hold.candidate.stringNumber
-                if (shape.placements.any { it.stringNumber == stringNumber }) return null
+                // 静默的「空弦落位」不按任何品，不算把空弦按掉；只有按弦落位/横按覆盖才冲突。
+                if (shape.stops.any { it.stringNumber == stringNumber }) return null
                 if (shape.barre?.covers(stringNumber) == true) return null
             }
             return Augmented(shape, ids)
@@ -1077,16 +1171,46 @@ class BeamFingeringSolver(
                 }
 
                 val barre = node.shape.barre
+                // 握把（N-20）手型里的横按可能只在本事件有 1 根弦发声（其余在静默按弦里）。
+                // 契约的 barre_group_id 按 assignment 分组：事件内发声成员不足 2 根时不算
+                // 一个横按组（否则独立复检会报「横按组只覆盖 1 根弦」）；有同品不同指的音
+                // 落在横按区间里时也不挂（成员手指必须一致）。
+                val soundingPlacements = chord.notes.indices.mapNotNull { node.shape.placementFor(it) }
+                val barreSoundingMembers = if (barre == null) {
+                    emptyList()
+                } else {
+                    soundingPlacements.filter {
+                        !it.isOpen && it.fret == barre.fret &&
+                            barre.covers(it.stringNumber) && it.finger == LeftFinger.INDEX
+                    }
+                }
+                val barreSameFretInside = if (barre == null) {
+                    emptyList()
+                } else {
+                    soundingPlacements.filter {
+                        !it.isOpen && it.fret == barre.fret && barre.covers(it.stringNumber)
+                    }
+                }
+                val activeBarre = if (
+                    barre != null &&
+                    barreSoundingMembers.size >= 2 &&
+                    barreSameFretInside.size == barreSoundingMembers.size
+                ) {
+                    barre
+                } else {
+                    null
+                }
                 for (noteIndex in chord.notes.indices) {
                     val note = chord.notes[noteIndex]
                     val placement = node.shape.placementFor(noteIndex)
                         ?: error("回溯时手型里找不到音 $noteIndex")
                     val barreId = if (
-                        barre != null &&
-                        barre.fret == placement.fret &&
-                        barre.covers(placement.stringNumber)
+                        activeBarre != null &&
+                        placement.finger == LeftFinger.INDEX &&
+                        activeBarre.fret == placement.fret &&
+                        activeBarre.covers(placement.stringNumber)
                     ) {
-                        barre.signature
+                        activeBarre.signature
                     } else {
                         null
                     }
@@ -1156,6 +1280,7 @@ class BeamFingeringSolver(
             fingerPenalty: Int,
             fingerSum: Int,
             deviation: Int,
+            gripMisses: Int,
             slot: Slot,
         ): Boolean = when (objective) {
             Objective.LEAST_EFFORT ->
@@ -1168,16 +1293,19 @@ class BeamFingeringSolver(
                         ))
 
             Objective.CLASSIC_POSITIONS ->
-                anchorPenalty < slot.anchorPenalty ||
-                    (anchorPenalty == slot.anchorPenalty && (
-                        positionPenalty < slot.positionPenalty ||
-                            (positionPenalty == slot.positionPenalty && (
-                                fingerPenalty < slot.fingerPenalty ||
-                                    (fingerPenalty == slot.fingerPenalty && (
-                                        fingerSum < slot.fingerSum ||
-                                            (fingerSum == slot.fingerSum && (
-                                                cost < slot.cost ||
-                                                    (cost == slot.cost && deviation < slot.deviation)
+                gripMisses < slot.gripMisses ||
+                    (gripMisses == slot.gripMisses && (
+                        anchorPenalty < slot.anchorPenalty ||
+                            (anchorPenalty == slot.anchorPenalty && (
+                                positionPenalty < slot.positionPenalty ||
+                                    (positionPenalty == slot.positionPenalty && (
+                                        fingerPenalty < slot.fingerPenalty ||
+                                            (fingerPenalty == slot.fingerPenalty && (
+                                                fingerSum < slot.fingerSum ||
+                                                    (fingerSum == slot.fingerSum && (
+                                                        cost < slot.cost ||
+                                                            (cost == slot.cost && deviation < slot.deviation)
+                                                        ))
                                                 ))
                                         ))
                                 ))
@@ -1189,6 +1317,7 @@ class BeamFingeringSolver(
             Objective.FEWEST_MOVES -> compareBy({ it.moveCount }, { it.cost }, { it.deviation })
             Objective.CLASSIC_POSITIONS ->
                 compareBy(
+                    { it.gripMisses },
                     { it.anchorPenalty },
                     { it.positionPenalty },
                     { it.fingerPenalty },
@@ -1204,6 +1333,10 @@ class BeamFingeringSolver(
     private class PreparedStep(
         val chord: FingeringChord,
         val shapes: List<PreparedShape>,
+        /** CLASSIC_POSITIONS 目标专用的手型列表（普通 + 握把，总数仍 ≤ maxShapesPerEvent）。 */
+        val classicShapes: List<PreparedShape> = shapes,
+        /** 该事件所属握把窗口指定握把的事件手型签名；不在握把窗口/无握把为 null。 */
+        val gripSignature: String? = null,
     )
 
     private class PreparedShape(
@@ -1224,6 +1357,7 @@ class BeamFingeringSolver(
         val fingerPenalty: Int,
         val fingerSum: Int,
         val deviation: Int,
+        val gripMisses: Int,
         val lastStoppedPosition: Int?,
         val activeTies: List<ActiveTie>,
         val pendingSlurs: List<PendingSlur>,
@@ -1260,6 +1394,7 @@ class BeamFingeringSolver(
         var fingerPenalty: Int = Int.MAX_VALUE
         var fingerSum: Int = Int.MAX_VALUE
         var deviation: Int = Int.MAX_VALUE
+        var gripMisses: Int = Int.MAX_VALUE
         var node: Node? = null
     }
 
@@ -1291,7 +1426,7 @@ class BeamFingeringSolver(
          *
          * 搜索组织、去重规则、tie-break、候选目标、代价快路径任一定义变化都必须升版。
          */
-        const val ALGO_VERSION: String = "fingering-beam/1.1.0"
+        const val ALGO_VERSION: String = "fingering-beam/1.2.0"
 
         /** 「经典把位」的免费区间上限：把位 ≤ 4 不扣分（S6 教学曲目优先低把位）。 */
         const val CLASSIC_FREE_POSITION: Int = 4
@@ -1343,7 +1478,16 @@ class BeamFingeringSolver(
             return deviation
         }
 
-        private fun cacheKey(fromShapeIndex: Int, toShapeIndex: Int): Long =
-            (fromShapeIndex.toLong() shl 32) or (toShapeIndex.toLong() and 0xFFFF_FFFFL)
+        /**
+         * 转移缓存键：目标（objective）+ 前手型下标 + 目标手型下标。
+         *
+         * CLASSIC_POSITIONS 的手型表与其它目标不同（含握把、可能顶掉尾部普通手型），
+         * 下标不再跨目标共享，所以 objective 必须进键。
+         */
+        private fun cacheKey(objectiveIndex: Int, fromShapeIndex: Int, toShapeIndex: Int): Long =
+            (objectiveIndex.toLong() shl 40) or
+                ((fromShapeIndex + 1).toLong() shl 20) or
+                ((toShapeIndex + 1).toLong() and 0xFFFFFL)
+
     }
 }
