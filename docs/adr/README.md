@@ -3132,6 +3132,49 @@ ABOVE_TAB 圈号）。这些越界此前没有测量，可能进入相邻 system
   `route-*.md` 的下一步/限制补记、`docs/adr/README.md`、`agents/status.yaml`
   的 T-0301/T-0306；渲染层与基线无改动。
 
+### ADR-056：相邻二度临时记号错开与 L-D10 场景（T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D10）、T-0306（视觉回归）
+- 证据：`core/layout/AccidentalStagger.kt`、`GlyphFactory`/`MinWidthModel`/
+  `ScoreLayoutEngine` 的引用；`AccidentalGlyphTest` +1、`Ld10ScenarioTest` 3 例；
+  `:core:layout:jvmTest` 190→**194**、全仓 `jvmTest` 1374→**1378** 全绿；视觉
+  **19/19 0 px**（新增 17/18/19 三张，旧 16 张逐文件未变）；详见
+  [`docs/handoff/route-ld10.md`](../handoff/route-ld10.md)。
+
+#### 背景
+
+L-D10 场景表缺高把位密集 16 分、三声部交织、四音和弦+临时记号的整页/视觉场景；
+同时 `route-accidental.md` 已记录「同列和弦相邻二度的临时记号共用 x」这个可见缺陷。
+传统制谱遇二度时，高音记号要向左再让一列，否则两个记号重叠不可读。
+
+#### 决定
+
+1. **只错开记号，不错开符头。** 同列 `accidental_display != null` 的音按
+   `staffSteps` 排序；自然音级步数连续相差 1 的段内，从低到高第 i 个记号左移
+   `i × accidental_width_spaces`。低音不动，`event_x`/符头不变。
+2. **宽度一致。** `MinWidthModel` 把错开量计入 `width5` 与左包络；首列谱号让白取
+   全曲最大 stagger（与 L-D6a 的全曲统一预留同口径）。无相邻二度记号的谱面零变化。
+3. **版本。** 引擎 `layout-engine/0.16.0→0.17.0`（几何可能变化）；不改
+   `LayoutRules` 默认值（仍 1.12.0）、`RenderRules`、契约/schema/MusicXML。
+4. **场景夹具。** 直接构造 `Score` 的新视觉用例 17/18/19：两位品位密集 16 分、
+   三声部同拍共列、四音和弦两对二度+部分横按/伸展；每例都加结构化字形断言。
+
+#### 后果
+
+- 正面：二度记号不再叠在同一 x；四音和弦的记号、品位数字、圈号与 pima 可读；
+  高把位两位数品位在密集 16 分下不撞列；三声部同拍共享一列且三声部标签都在。
+- 代价/已知边界：二度**符头**仍共用 x；连续三个以上二度记号逐个左移（通常制谱只分
+  两列）；首列让白按全曲最坏情况统一，略保守。
+- 未做（后续）：二度符头左右错位；同 onset 多声部独立符干；BELOW_TAB 多行 pima；
+  三声部的演奏者可读性复核；符杠缺口、装饰音类型、力度、调号/拍号。
+- 影响：`core/layout`（新增 `AccidentalStagger.kt`，`GlyphFactory`、
+  `MinWidthModel`、`ScoreLayoutEngine`、`AccidentalGlyphTest`、`LayoutContractEdgeTest`、
+  `Ld10ScenarioTest`（新））、`core-test/visual`（`VisualMain.kt`、`README.md`、
+  `_ci/visual-check.sh`、`visual.init.gradle`、baseline 17–19 与 manifest）、
+  `docs/handoff/route-ld10.md`（新）、`route-diff.md`、`agents/status.yaml`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
