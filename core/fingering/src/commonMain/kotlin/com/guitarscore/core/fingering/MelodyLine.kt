@@ -373,9 +373,9 @@ class MelodyLinePlanner(
     // ── 候选与路径 ────────────────────────────────────────────────────────
 
     private fun candidatesFor(problem: FingeringProblem, note: FingeringNote): List<FretCandidate> {
-        val all = candidateEnumerator.enumerate(note.midi)
-        // 与搜索共享同一物理事实（H-15）：需要揉弦的音不能把空弦当作旋律首选档。
-        val playable = if (note.vibrato) all.filterNot { it.isOpen } else all
+        // 与搜索共享同一物理事实：H-15（揉弦不得空弦）与 H-16（泛音只落在泛音点）
+        // 都在这里执行，旋律首选档不能把「引擎永远选不到的位置」当成锚点。
+        val playable = HarmonicCandidates.candidatesFor(candidateEnumerator, note)
         val forced = problem.forcedPlacements[note.noteId] ?: return playable
         return playable.filter {
             it.stringNumber == forced.stringNumber && it.fret == forced.fret

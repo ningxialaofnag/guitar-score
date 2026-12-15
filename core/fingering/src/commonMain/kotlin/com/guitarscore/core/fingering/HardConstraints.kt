@@ -147,7 +147,7 @@ data class FingerSequence(
                         "延音目标落位不存在：第 ${tie.toStep + 1} 个事件的 " +
                             "${tie.toNoteIndex} 号音",
                     )
-                require(source.candidate.midi == target.candidate.midi) {
+                require(source.candidate.soundingMidi == target.candidate.soundingMidi) {
                     "延音连接两端必须同音高：第 ${tie.fromStep + 1} 个事件的 " +
                         "${source.pitchName} 接到第 ${tie.toStep + 1} 个事件的 " +
                         "${target.pitchName}"
@@ -768,7 +768,7 @@ class HardConstraintFilter(
                 ?: throw IllegalArgumentException(
                     "延音目标落位不存在：第 ${toStep + 1} 个事件的 $toNoteIndex 号音",
                 )
-            require(source.candidate.midi == target.candidate.midi) {
+            require(source.candidate.soundingMidi == target.candidate.soundingMidi) {
                 "延音连接两端必须同音高：${source.pitchName} vs ${target.pitchName}"
             }
         }
@@ -894,7 +894,8 @@ class HardConstraintFilter(
         step: HandShapeStep,
         source: FingerPlacement,
     ): FingerPlacement? = step.shape.placements.firstOrNull {
-        it.stringNumber != source.stringNumber && it.candidate.midi == source.candidate.midi
+        it.stringNumber != source.stringNumber &&
+            it.candidate.soundingMidi == source.candidate.soundingMidi
     }
 
     /** 目标事件上实际按住 [stringNumber] 弦 [fret] 品的手指；没有则为 null。 */

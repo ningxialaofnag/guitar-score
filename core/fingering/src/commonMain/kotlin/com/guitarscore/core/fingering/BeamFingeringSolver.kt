@@ -968,10 +968,9 @@ class BeamFingeringSolver(
         }
 
         private fun candidatesFor(note: FingeringNote): List<FretCandidate> {
-            val all = candidateEnumerator.enumerate(note.midi)
-            // 路线 H-15：需要揉弦的音不得为空弦。在候选生成阶段就排除品位 0；
-            // 若因此没有任何落位，上层按该事件物理无解报告，不退化成空弦。
-            val playable = if (note.vibrato) all.filterNot { it.isOpen } else all
+            // 路线 H-15（揉弦不得空弦）与 H-16（泛音只落在泛音点）都在候选生成阶段
+            // 执行；若因此没有任何落位，上层按该事件物理无解报告，不退化成普通按法。
+            val playable = HarmonicCandidates.candidatesFor(candidateEnumerator, note)
             val forced = problem.forcedPlacements[note.noteId] ?: return playable
             return playable.filter {
                 it.stringNumber == forced.stringNumber && it.fret == forced.fret

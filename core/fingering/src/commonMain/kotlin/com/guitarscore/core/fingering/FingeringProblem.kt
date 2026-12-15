@@ -1,5 +1,6 @@
 package com.guitarscore.core.fingering
 
+import com.guitarscore.contract.HarmonicTechnique
 import com.guitarscore.contract.SlurKind
 import com.guitarscore.core.theory.FretboardTable
 
@@ -166,6 +167,11 @@ data class FingeringChord(
  * @property vibrato 契约 `Event.techniques.vibrato != null`：这个音需要揉弦。
  *   路线 H-15 要求此类音**不得为空弦**，候选生成阶段就过滤掉品位 0 的落位；
  *   过滤后没有任何落位时按物理无解处理，不退化为空弦。默认 false，旧问题逐位不变。
+ * @property harmonic 契约 `Event.techniques.harmonic`：这个音是泛音。
+ *   路线 H-16 要求泛音必须落在泛音点（12/7/5/4），自然与人工泛音分开：
+ *   自然泛音的 `node` 是触弦节点；人工泛音的 `left_fret` 是左手按弦品、
+ *   `right_node` 是触弦节点。候选生成只产出真正落在节点且发声音高匹配的落位；
+ *   缺字段或节点非法时没有候选、按物理无解报告。默认 null，旧问题逐位不变。
  */
 data class FingeringNote(
     val noteId: String,
@@ -174,6 +180,7 @@ data class FingeringNote(
     val voiceIndex: Int? = null,
     val staffIndex: Int? = null,
     val vibrato: Boolean = false,
+    val harmonic: HarmonicTechnique? = null,
 ) {
 
     init {

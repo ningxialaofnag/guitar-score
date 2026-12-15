@@ -256,18 +256,24 @@ class FingeringEditSession(
                 },
             )
         }
-        val candidate = try {
-            candidateEnumerator.candidateAt(edit.stringNumber, edit.fret)
-        } catch (_: IllegalArgumentException) {
-            null
-        } ?: return EditOutcome.Rejected(
-            EditRejection.UNPLAYABLE_POSITION,
-            "${edit.stringNumber} 弦 ${edit.fret} 品超出可发声音域",
-        )
-        if (candidate.midi != pitch) {
+        val candidate = candidateForEvent(event, edit.stringNumber, edit.fret)
+            ?: return EditOutcome.Rejected(
+                if (event.source_event.techniques?.harmonic != null) {
+                    EditRejection.WRONG_PITCH
+                } else {
+                    EditRejection.UNPLAYABLE_POSITION
+                },
+                if (event.source_event.techniques?.harmonic != null) {
+                    "${edit.stringNumber} 弦 ${edit.fret} 品不是这个泛音可用的触弦节点/按弦品"
+                } else {
+                    "${edit.stringNumber} 弦 ${edit.fret} 品超出可发声音域"
+                },
+            )
+        // 路线 H-16：泛音候选的实际发声由触弦节点换算，不能直接拿 position 的按弦音高比较。
+        if (candidate.soundingMidi != pitch) {
             return EditOutcome.Rejected(
                 EditRejection.WRONG_PITCH,
-                "${edit.stringNumber} 弦 ${edit.fret} 品发的是 ${candidate.pitchName}，" +
+                "${edit.stringNumber} 弦 ${edit.fret} 品发的是 ${Pitch(candidate.soundingMidi).fullName}，" +
                     "${edit.noteId} 要求 ${Pitch(pitch).fullName}",
             )
         }
@@ -368,14 +374,17 @@ class FingeringEditSession(
         if (event.is_rest) return emptyList()
         val currentAssignment = assignmentFor(noteId)
         val options = ArrayList<FingeringOption>()
-        for (candidate in candidateEnumerator.enumerate(pitch)) {
+        for (candidate in HarmonicCandidates.candidatesFor(
+            candidateEnumerator,
+            fingeringNoteOf(event, pitch),
+        )) {
             if (candidate.isOpen) {
                 if (validateChordShape(event, candidate, null).shape != null) {
                     options += FingeringOption(
                         stringNumber = candidate.stringNumber,
                         fret = candidate.fret,
                         leftFinger = null,
-                        pitchName = candidate.pitchName,
+                        pitchName = Pitch(candidate.soundingMidi).fullName,
                         isCurrent = currentAssignment.matches(candidate, null),
                     )
                 }
@@ -387,7 +396,7 @@ class FingeringEditSession(
                     stringNumber = candidate.stringNumber,
                     fret = candidate.fret,
                     leftFinger = finger,
-                    pitchName = candidate.pitchName,
+                    pitchName = Pitch(candidate.soundingMidi).fullName,
                     isCurrent = currentAssignment.matches(candidate, finger),
                 )
             }
@@ -399,6 +408,51 @@ class FingeringEditSession(
 
     /** 手型校验结果：通过时 [shape] 非空，冲突时 [shape] 为 null 且 [failure] 是原因。 */
     private class ChordShapeCheck(val shape: HandShape?, val failure: String?)
+
+    /**
+     * 路线 H-16：取得一个事件在指定弦/品上的候选。
+     *
+     * 普通音走 [FretCandidateEnumerator.candidateAt]；泛音必须属于该事件自己的
+     * 泛音候选集合（自然泛音在节点、人工泛音在左手按弦品），不能任选普通按法。
+     */
+    private fun candidateForEvent(
+        event: LinearEvent,
+        stringNumber: Int,
+        fret: Int,
+    ): FretCandidate? {
+        val pitch = event.pitch_midi ?: return null
+        if (event.source_event.techniques?.harmonic == null) {
+            return try {
+                candidateEnumerator.candidateAt(stringNumber, fret)
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+        return HarmonicCandidates.candidatesFor(
+            candidateEnumerator,
+            fingeringNoteOf(event, pitch),
+        ).firstOrNull { it.stringNumber == stringNumber && it.fret == fret }
+    }
+
+    /** 把一个线性事件转成引擎候选需要的 [FingeringNote]（含 H-15/H-16 信息）。 */
+    private fun fingeringNoteOf(event: LinearEvent, pitch: Int): FingeringNote {
+        val source = event.source_event
+        return FingeringNote(
+            noteId = event.note_id,
+            linearIndex = event.linear_index,
+            midi = pitch,
+            vibrato = source.techniques?.vibrato != null,
+            harmonic = HarmonicCandidates.normalize(
+                harmonic = source.techniques?.harmonic,
+                sourceFret = source.fret,
+                sourceString = source.string_id,
+                soundingMidi = pitch,
+                openMidiOf = { stringNumber ->
+                    candidateEnumerator.table.position(stringNumber, 0).midi
+                },
+            ),
+        )
+    }
 
     /**
      * 把「被编辑的落位 + 同和弦其它音的当前落位」拼成一个手型，用 [HandShape] 的不变式
@@ -424,10 +478,9 @@ class FingeringEditSession(
                     ?: return ChordShapeCheck(null, "${mate.note_id} 在当前结果里没有 assignment")
                 val matePitch = mate.pitch_midi
                     ?: return ChordShapeCheck(null, "${mate.note_id} 没有音高")
-                val mateCandidate = candidateEnumerator
-                    .candidateAt(assignment.string_id, assignment.fret)
+                val mateCandidate = candidateForEvent(mate, assignment.string_id, assignment.fret)
                     ?: return ChordShapeCheck(null, "${mate.note_id} 的指法不可达")
-                if (mateCandidate.midi != matePitch) {
+                if (mateCandidate.soundingMidi != matePitch) {
                     return ChordShapeCheck(null, "${mate.note_id} 的指法音高与谱面不一致")
                 }
                 val mateFinger = assignment.left_finger?.let { LeftFinger.ofNumber(it) }

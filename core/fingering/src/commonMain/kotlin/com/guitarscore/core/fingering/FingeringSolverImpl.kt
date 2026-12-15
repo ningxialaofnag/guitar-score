@@ -7,6 +7,7 @@ import com.guitarscore.contract.FingeringAssignment
 import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.FingeringSolution
 import com.guitarscore.contract.FingeringSolver
+import com.guitarscore.contract.HarmonicTechnique
 import com.guitarscore.contract.KbHandle
 import com.guitarscore.contract.LinearEvent
 import com.guitarscore.contract.LinearTimeline
@@ -19,6 +20,7 @@ import com.guitarscore.core.righthand.RightHandFinger
 import com.guitarscore.core.righthand.RightHandPass
 import com.guitarscore.core.righthand.RightHandPassOptions
 import com.guitarscore.core.righthand.TremoloSettings
+import com.guitarscore.core.theory.FretboardTable
 
 /**
  * 求解器的运行参数。
@@ -521,6 +523,24 @@ class FingeringSolverImpl(
         val kind: SlurKind?,
     )
 
+    /**
+     * 路线 H-16：把源事件的泛音信息归一成引擎可判定的形态。
+     *
+     * 契约 `Event.techniques.harmonic` 是权威；MusicXML 的 `<fret>` 等源指法
+     * 只在字段缺省时兜底。`FretboardTable.standard` 与 `FingeringSolverImpl` 的
+     * 候选枚举器使用同一张标准定弦表（本类没有注入自定义定弦的入口）。
+     */
+    private fun harmonicOf(event: LinearEvent, midi: Int): HarmonicTechnique? =
+        HarmonicCandidates.normalize(
+            harmonic = event.source_event.techniques?.harmonic,
+            sourceFret = event.source_event.fret,
+            sourceString = event.source_event.string_id,
+            soundingMidi = midi,
+            openMidiOf = { stringNumber ->
+                FretboardTable.standard.position(stringNumber, 0).midi
+            },
+        )
+
     private fun prepare(
         timeline: LinearTimeline,
         forced: Map<String, ForcedPlacement>,
@@ -568,6 +588,7 @@ class FingeringSolverImpl(
                     voiceIndex = event.voice_index,
                     staffIndex = event.source_event.staff_index,
                     vibrato = event.source_event.techniques?.vibrato != null,
+                    harmonic = harmonicOf(event, midi),
                 )
                 stepOfLinear[event.linear_index] = stepIndex
                 noteKey[event.note_id] = stepIndex to noteIndex
@@ -598,11 +619,23 @@ class FingeringSolverImpl(
             notes[source.second] = note.copy(vibrato = true)
             chords[source.first] = chord.copy(notes = notes)
         }
+        // H-16：泛音标记同样可能只写在延音终点上（被延音的音才是要轻触/按弦的音）。
+        // 配对成功后把旗标回填给源音，避免「前音普通按法、延音终点泛音」绕过泛音点约束。
+        fun markTieSourceHarmonic(source: Pair<Int, Int>, harmonic: HarmonicTechnique?) {
+            if (harmonic == null) return
+            val chord = chords[source.first]
+            val note = chord.notes[source.second]
+            if (note.harmonic != null) return
+            val notes = chord.notes.toMutableList()
+            notes[source.second] = note.copy(harmonic = harmonic)
+            chords[source.first] = chord.copy(notes = notes)
+        }
         for (event in events) {
             val tie = event.source_event.tie ?: continue
             if (event.is_rest) continue
             val pitch = event.pitch_midi ?: continue
             val eventVibrato = event.source_event.techniques?.vibrato != null
+            val eventHarmonic = harmonicOf(event, pitch)
             if (tie.is_tie_start && !tie.is_tie_stop) {
                 val position = noteKey[event.note_id] ?: continue
                 openTies.getOrPut(pitch) { ArrayList() } += position
@@ -611,6 +644,7 @@ class FingeringSolverImpl(
                 if (stack.isNullOrEmpty()) continue
                 val source = stack.removeAt(stack.lastIndex)
                 if (eventVibrato) markTieSourceVibrato(source)
+                markTieSourceHarmonic(source, eventHarmonic)
                 ties += FingeringTie(
                     fromChordIndex = source.first,
                     fromNoteIndex = source.second,
@@ -623,6 +657,7 @@ class FingeringSolverImpl(
                 if (!stack.isNullOrEmpty()) {
                     val source = stack.removeAt(stack.lastIndex)
                     if (eventVibrato) markTieSourceVibrato(source)
+                    markTieSourceHarmonic(source, eventHarmonic)
                     ties += FingeringTie(
                         fromChordIndex = source.first,
                         fromNoteIndex = source.second,

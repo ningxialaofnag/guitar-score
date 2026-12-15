@@ -36,6 +36,24 @@ data class FretCandidate(
     val leftFinger: LeftFinger?,
     val isBarreCandidate: Boolean,
     val naiveCost: Double,
+    /**
+     * 这个候选**实际发声**的 MIDI 音高。
+     *
+     * 普通按法等于 [position] 的音高；泛音候选按触弦节点换算（例如 1 弦 12 品自然
+     * 泛音发 E5=76，但 [position] 的记谱按弦音高只有 E4+12=76 恰好相同；7/5/4 品
+     * 节点则会高于按弦音高）。路线 H-16 的「泛音必须落在泛音点上」由候选生成保证，
+     * 这里让延音/同音校验仍能按实际发声音高比较，不把泛音误判成别的音。
+     */
+    val soundingMidi: Int = position.midi,
+    /**
+     * 泛音触弦节点（12/7/5/4）；普通按法为 null。
+     *
+     * 自然泛音的 [position].fret 就是节点；人工泛音的 [position].fret 是左手按弦品，
+     * 节点只记在这里，两者不可混为一谈。
+     */
+    val harmonicNode: Int? = null,
+    /** 泛音类型；普通按法为 null。 */
+    val harmonicKind: com.guitarscore.contract.HarmonicKind? = null,
 ) : Comparable<FretCandidate> {
 
     init {
@@ -48,6 +66,13 @@ data class FretCandidate(
         }
         require(naiveCost.isFinite() && naiveCost >= 0.0) {
             "朴素代价必须是非负有限数，实际 $naiveCost"
+        }
+        require(soundingMidi in 0..127) { "实际发声音高必须在 0..127：$soundingMidi" }
+        require(harmonicNode == null || harmonicNode in 1..FretboardTable.MAX_FRET) {
+            "泛音节点必须在 1..${FretboardTable.MAX_FRET}：$harmonicNode"
+        }
+        require((harmonicNode == null) == (harmonicKind == null)) {
+            "泛音节点与泛音类型必须同时给出：node=$harmonicNode, kind=$harmonicKind"
         }
     }
 

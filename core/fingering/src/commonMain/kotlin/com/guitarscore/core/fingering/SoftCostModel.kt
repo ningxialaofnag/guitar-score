@@ -663,6 +663,9 @@ class SoftCostModel(
      * 一个物理上换不过去的音算成「本来能空弦」。
      */
     private fun hasOpenAlternative(shape: HandShape, placement: FingerPlacement): Boolean {
+        // 泛音的实际发声音高不等于按弦位置的音高，不能用「同音高有没有空弦」来算
+        // 机会成本；泛音本身也不是可用空弦替代的普通按法。
+        if (placement.candidate.harmonicNode != null) return false
         val usedStrings = shape.placements.map { it.stringNumber }.toSet()
         val barre = shape.barre
         return fretboard.positionsFor(placement.candidate.midi).any { position ->
