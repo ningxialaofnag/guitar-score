@@ -34,6 +34,7 @@ import com.guitarscore.contract.TieState
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.contract.Tuning
 import com.guitarscore.contract.UnparsedNode
+import com.guitarscore.contract.VibratoTechnique
 import com.guitarscore.contract.Voice
 import com.guitarscore.contract.Volta
 import com.guitarscore.contract.bridge.toContractTuning
@@ -121,6 +122,12 @@ private class MusicXmlImporter(
 
     /** technical 连音的 start/stop 栈。 */
     private val technicalStarts = LinkedHashMap<String, ArrayDeque<String>>()
+
+    /**
+     * 进行中的 wavy-line：value 为 true 表示这是 trill（同一音符带 `<trill-mark/>`），
+     * false 表示 vibrato。MusicXML 的 wavy-line 没有深度/速度，H-15 只看是否非空。
+     */
+    private val activeWavyLines = HashMap<WavyLineKey, Boolean>()
 
     private val measureAccs = ArrayList<MeasureAccumulator>()
     private val partAccs = ArrayList<PartAccumulator>()
@@ -958,6 +965,7 @@ private class MusicXmlImporter(
         }
 
         handleNoteChildren(note, builder, notePath, beamState, suspiciousBeams)
+        applyWavyLineState(builder, isChord)
 
         voice.events += builder
         buildersByNoteId[noteId] = builder
@@ -1083,6 +1091,15 @@ private class MusicXmlImporter(
 
                     "ornaments" -> for (ornament in child.children) {
                         builder.ornaments += ornament.localName
+                        if (ornament.localName == "wavy-line") {
+                            val type = ornament.attr("type")
+                            if (type != null) {
+                                builder.wavyLines += WavyLineEvent(
+                                    type = type,
+                                    number = ornament.attr("number") ?: "1",
+                                )
+                            }
+                        }
                     }
 
                     "technical" -> handleTechnical(child, builder, notePath)
@@ -1224,6 +1241,37 @@ private class MusicXmlImporter(
                 child,
                 "harmonic/${child.localName} 未换算为 node/left_fret/right_node",
             )
+        }
+    }
+
+    /**
+     * 把 wavy-line 的 start/stop 跨度映射成事件上的 [EventBuilder.vibrato]。
+     *
+     * - `trill-mark` 与 wavy-line start 在同一音符：这是颤音，不是 vibrato；
+     * - 只有 wavy-line（没有 trill-mark）：这是 vibrato，开始音到结束音都标；
+     * - 和弦只在承载 wavy-line 的音符上标；小节内后续和弦成员不重复标，
+     *   避免把伴奏空弦也按 H-15 强行按成非空弦。
+     */
+    private fun applyWavyLineState(builder: EventBuilder, isChord: Boolean) {
+        val trillOnNote = builder.ornaments.contains("trill-mark")
+        for (line in builder.wavyLines) {
+            if (line.type == "start") {
+                activeWavyLines[WavyLineKey(builder.voiceKey, line.number)] = trillOnNote
+            }
+        }
+        val activeVibrato = activeWavyLines.any { (key, isTrill) ->
+            !isTrill && key.voiceKey == builder.voiceKey
+        }
+        val carriesWavyLine = builder.wavyLines.isNotEmpty()
+        if (activeVibrato && !builder.isRest && !builder.isGrace && (!isChord || carriesWavyLine)) {
+            builder.vibrato = true
+            // wavy-line 已由 vibrato 字段表达；导出时按跨度重新生成 start/stop。
+            builder.ornaments.removeAll { it == "wavy-line" }
+        }
+        for (line in builder.wavyLines) {
+            if (line.type == "stop") {
+                activeWavyLines.remove(WavyLineKey(builder.voiceKey, line.number))
+            }
         }
     }
 
@@ -2006,6 +2054,10 @@ private data class VoiceKey(
     val staffIndex: Int,
 )
 
+private data class WavyLineKey(val voiceKey: VoiceKey, val number: String)
+
+private class WavyLineEvent(val type: String, val number: String)
+
 private data class PartInfo(
     val id: String,
     val name: String,
@@ -2131,6 +2183,8 @@ private class EventBuilder(
     val slurIds: MutableList<String> = ArrayList()
     val articulations: MutableList<String> = ArrayList()
     val ornaments: MutableList<String> = ArrayList()
+    val wavyLines: MutableList<WavyLineEvent> = ArrayList()
+    var vibrato: Boolean = false
 
     fun build(voiceIndex: Int): Event {
         val sounding = !isRest
@@ -2167,16 +2221,21 @@ private class EventBuilder(
             slur_ids = slurIds.distinct().sorted(),
             articulations = articulations.distinct(),
             ornaments = ornaments.distinct(),
-            techniques = harmonicKind?.let { kind ->
+            techniques = if (harmonicKind != null || vibrato) {
                 Techniques(
-                    harmonic = HarmonicTechnique(kind = kind, node = null, left_fret = null, right_node = null),
+                    harmonic = harmonicKind?.let { kind ->
+                        HarmonicTechnique(kind = kind, node = null, left_fret = null, right_node = null)
+                    },
                     tremolo = null,
-                    vibrato = null,
+                    // MusicXML 的 wavy-line 不携带深度/速度；契约字段必填，0 表示未指定。
+                    vibrato = if (vibrato) VibratoTechnique(depth = 0.0, rate = 0.0) else null,
                     barre = null,
                     rasgueado = null,
                     percussive = null,
                     pizzicato = null,
                 )
+            } else {
+                null
             },
             dynamics = dynamics,
             velocity = null,

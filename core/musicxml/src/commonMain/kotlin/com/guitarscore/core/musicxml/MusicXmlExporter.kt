@@ -69,6 +69,11 @@ private class Writer(private val score: Score) {
     private val slurStarts: Map<String, List<Slur>> = score.slurs.groupBy { it.from_note_id }
     private val slurStops: Map<String, List<Slur>> = score.slurs.groupBy { it.to_note_id }
 
+    /** vibrato 跨度的首尾音：MusicXML 用 wavy-line start/stop 表达，每段跨度只写一次。 */
+    private val vibratoBoundaries: Pair<Set<String>, Set<String>> = computeVibratoBoundaries()
+    private val vibratoStarts: Set<String> = vibratoBoundaries.first
+    private val vibratoStops: Set<String> = vibratoBoundaries.second
+
     private val repeatsByFrom: Map<Int, List<Repeat>> =
         score.playback_map.repeats.groupBy { it.from_measure_index }
     private val repeatsByTo: Map<Int, List<Repeat>> =
@@ -549,11 +554,19 @@ private class Writer(private val score: Score) {
 
         val starts = slurStarts[event.note_id].orEmpty()
         val stops = slurStops[event.note_id].orEmpty()
+        val vibratoStart = event.note_id in vibratoStarts
+        val vibratoStop = event.note_id in vibratoStops
+        // 导入时 vibrato 的 wavy-line 已收进 techniques.vibrato；导出按跨度重新生成。
+        // 非 vibrato 的 wavy-line（例如 trill 的波浪线）仍保留在 ornaments 里按原样写。
+        val visibleOrnaments = event.ornaments.filterNot {
+            it == "wavy-line" && event.techniques?.vibrato != null
+        }
         val hasTechnical = event.techniques?.harmonic != null || event.string_id != null ||
             event.fret != null || event.left_finger != null || event.right_finger != null ||
             starts.any { it.kind != SlurKind.LEGATO } || stops.any { it.kind != SlurKind.LEGATO }
         val hasNotations = starts.isNotEmpty() || stops.isNotEmpty() ||
-            event.articulations.isNotEmpty() || event.ornaments.isNotEmpty() || hasTechnical
+            event.articulations.isNotEmpty() || visibleOrnaments.isNotEmpty() ||
+            vibratoStart || vibratoStop || hasTechnical
         if (hasNotations) {
             line(4, "<notations>")
             event.tie?.let { tie ->
@@ -574,9 +587,11 @@ private class Writer(private val score: Score) {
                 for (articulation in otherArticulations) line(6, "<$articulation/>")
                 line(5, "</articulations>")
             }
-            if (event.ornaments.isNotEmpty()) {
+            if (visibleOrnaments.isNotEmpty() || vibratoStart || vibratoStop) {
                 line(5, "<ornaments>")
-                for (ornament in event.ornaments) line(6, "<$ornament/>")
+                for (ornament in visibleOrnaments) line(6, "<$ornament/>")
+                if (vibratoStart) line(6, """<wavy-line type="start"/>""")
+                if (vibratoStop) line(6, """<wavy-line type="stop"/>""")
                 line(5, "</ornaments>")
             }
             if (hasTechnical) writeTechnical(event, starts, stops)
@@ -717,6 +732,43 @@ private class Writer(private val score: Score) {
             ),
         )
     }
+
+    /**
+     * 每个 (part, voice) 的 vibrato 连续段只保留首尾两个 wavy-line。
+     * 跨小节继续用 measureIndex 排序；声部内休止/非 vibrato 会切断连续段。
+     */
+    private fun computeVibratoBoundaries(): Pair<Set<String>, Set<String>> {
+        val starts = HashSet<String>()
+        val stops = HashSet<String>()
+        val byVoice = LinkedHashMap<Pair<String, Int>, MutableList<Pair<Int, Event>>>()
+        score.measures.forEachIndexed { measureIndex, measure ->
+            for (voice in measure.voices) {
+                val events = byVoice.getOrPut(voice.part_id to voice.voice_index) { ArrayList() }
+                for (event in voice.events) events += measureIndex to event
+            }
+        }
+        for (events in byVoice.values) {
+            // 和弦的伴奏成员不算跨度断点：vibrato 线跟着主音符走。
+            val ordered = events.filter { (_, event) ->
+                event.techniques?.vibrato != null || !event.isChordMember()
+            }.sortedWith(
+                compareBy({ it.first }, { it.second.onset_tick }, { it.second.note_id }),
+            )
+            for (index in ordered.indices) {
+                val event = ordered[index].second
+                if (event.techniques?.vibrato == null) continue
+                if (index == 0 || ordered[index - 1].second.techniques?.vibrato == null) {
+                    starts += event.note_id
+                }
+                if (index == ordered.lastIndex || ordered[index + 1].second.techniques?.vibrato == null) {
+                    stops += event.note_id
+                }
+            }
+        }
+        return starts to stops
+    }
+
+    private fun Event.isChordMember(): Boolean = chord_id != null && chord_id != note_id
 
     /** 未解析片段的父路径用的是源文档 note 下标；取 `note_id` 里的 seq。 */
     private fun sourceSeq(event: Event): Int {
