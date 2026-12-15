@@ -17,9 +17,10 @@ import kotlin.math.sqrt
  * [detectForReading] 挂到音符后会被改成该音符所在系统（纯 [detect] 里只是离该字形最近的
  * 五线谱系统，可能因高音符带很多加线而不准）。**只是候选，不写入自动识别结果**。
  *
- * 只识别未圈的小写字母；圈内的 p/i/m/a、圈内数字、未圈数字都不在本类输出范围内
- * （圈内 1–4 由 [OmrFingeringDetector] 处理）。它也不区分「指法 p」与「力度记号 p」：
- * 两者字形一样，必须由人在校对页确认。
+ * 识别未圈的小写字母，以及小圆圈里的 p/i/m/a（规格 §6.3.2，结果 `circled=true`，见
+ * [OmrRightHandFingeringConfig.detectCircledLetters]）；圈内数字 1–4 由 [OmrFingeringDetector]
+ * 处理，圈内其它数字与未圈数字不在本类输出范围内。
+ * 它也不区分「指法 p」与「力度记号 p」：两者字形一样，必须由人在校对页确认。
  */
 data class OmrRightHandFingering(
     /** p=拇指、i=食指、m=中指、a=无名指。 */
@@ -32,6 +33,8 @@ data class OmrRightHandFingering(
     val bbox: PixelRect,
     val systemIndex: Int? = null,
     val noteIndex: Int? = null,
+    /** 是否画在小圆圈里（规格 §6.3.2「圆形区域内的字形识别为 1–4 或 p/i/m/a」）；未圈字母为 false。 */
+    val circled: Boolean = false,
 )
 
 /** 右手字母识别参数；默认值按 300 dpi、线距约 20 px 的印刷谱标定。 */
@@ -77,12 +80,36 @@ data class OmrRightHandFingeringConfig(
      */
     val detachBeamRuns: Boolean = true,
     val beamRunLengthPitches: Double = 2.0,
+    /**
+     * 规格 §6.3.2：圆形区域内的字形也要识别为数字 1–4 或字母 p/i/m/a。
+     * 打开后先按封闭空洞找小圆圈（与 [OmrFingeringDetector] 同一套空洞法，圆圈沾着谱线也能找到内孔），
+     * 再把环内墨迹与同一套 20×12 模板比对，只产出 p/i/m/a。模板里数字 0–9、罗马数字、f/l/t 是
+     * 拒绝类，所以圈内弦号数字不会被认成字母。
+     */
+    val detectCircledLetters: Boolean = true,
+    /**
+     * 圈内字母的模板软 IoU 最低接受值。真实 138 页抽样里，粗体圈号数字 6/2 在字母模板下
+     * 只得到 0.54/0.51，把默认值定在 0.55 可挡掉它们；0.45–0.50 只作调试。
+     */
+    val minCircledLetterConfidence: Double = 0.55,
+    /** 圈空洞边长（px）下限；线距门限更紧时会先被线距门限拦下。 */
+    val circleMinDiameterPx: Int = 8,
+    /** 圈空洞边长相对线距的上下限，与 [OmrFingeringConfig.pitchDiameterMin] / [OmrFingeringConfig.pitchDiameterMax] 同值。 */
+    val circleDiameterMinPitches: Double = 0.65,
+    val circleDiameterMaxPitches: Double = 2.8,
+    /** 圈空洞包围盒的宽高比范围（近方形才是圈）。 */
+    val circleMinAspect: Double = 0.72,
+    val circleMaxAspect: Double = 1.38,
+    /** 圈空洞空白面积占其包围盒的比例范围（环内还要装字母，填充率更低些）。 */
+    val circleMinHoleFill: Double = 0.12,
+    val circleMaxHoleFill: Double = 0.80,
 )
 
 /**
  * 右手字母检测器（T-0507 第 21 批）。
  *
  * 算法：Otsu 二值化 → 谱表外擦掉水平长行程符梁（贴符梁字母分离出来）→ 整页 8 邻接连通域
+ * → 封闭空洞里的圈内字母（规格 §6.3.2，`circled=true`）→
  * → 按最近的 NOTATION 系统线距筛掉与谱线重叠的连通域，保留谱表外、字形大小的连通域 →
  * 把紧贴竖笔上方的小点并入（组成带点的 i）→
  * 把字形等比归一化到 20×12 网格与 168 个字体模板（p/i/m/a 与数字、罗马数字、f/l/t）做软 IoU
@@ -92,6 +119,8 @@ data class OmrRightHandFingeringConfig(
  * - 贴着**符梁**的字母由长行程擦除找回（T-0507 第 23 批）；贴着符干、加线的仍会漏。
  *   擦除会把与符梁重叠的那一两行字母笔画一并去掉，所以这类字形的宽高比与高度门限放宽
  *   （[Glyph.detached]）。不做竖直符干擦除：符干经过字母旁边时会把字母自身削断。
+ * - 圈内字母要求字形完整落在圈的内孔里；字母碰到圆圈（innerInk 会把它当成与圈连通的墨迹）
+ *   或圆圈不是封闭的（圆环断口）时会漏。圈内弦号数字因模板拒绝类不会产出字母。
  * - 只搜五条谱线之外；排在谱表内的字母（少见）不识别。也不检查字母是否与符干同侧。
  * - 模板只覆盖 Times New Roman / Georgia / Arial 的正体、斜体、粗斜体，字体风格差异大的
  *   版本召回会下降。
@@ -116,6 +145,19 @@ class OmrRightHandFingeringDetector(
         require(config.beamRunLengthPitches > 1.75) {
             "beamRunLengthPitches 须大于加线宽度（约 1.75 × 线距）：${config.beamRunLengthPitches}"
         }
+        require(config.minCircledLetterConfidence in 0.0..1.0) {
+            "minCircledLetterConfidence 须在 0..1：${config.minCircledLetterConfidence}"
+        }
+        require(config.circleMinDiameterPx >= 3) { "circleMinDiameterPx 至少为 3：${config.circleMinDiameterPx}" }
+        require(config.circleDiameterMaxPitches > config.circleDiameterMinPitches) {
+            "circleDiameterMaxPitches 须大于 circleDiameterMinPitches"
+        }
+        require(config.circleMinAspect > 0.0 && config.circleMaxAspect > config.circleMinAspect) {
+            "circleMinAspect/circleMaxAspect 须为正且后者更大"
+        }
+        require(config.circleMinHoleFill in 0.0..1.0 && config.circleMaxHoleFill in config.circleMinHoleFill..1.0) {
+            "circleMinHoleFill/circleMaxHoleFill 须在 0..1 且后者不小于前者"
+        }
     }
 
     /**
@@ -132,6 +174,9 @@ class OmrRightHandFingeringDetector(
         val total = w * h
         val beamMask = BooleanArray(total)
         if (config.detachBeamRuns) eraseBeamRuns(ink, beamMask, w, h, systems)
+        // 规格 §6.3.2 的「圆形区域内的字形」：先在封闭空洞里找圈内字母；这些圆圈与环内字形
+        // 在后面的连通域扫描里不再重复产出（见 belongsToCircledMark）。
+        val circled = if (config.detectCircledLetters) detectCircledLetters(ink, w, h, systems) else emptyList()
 
         val glyphs = ArrayList<Glyph>()
         val dots = ArrayList<Dot>()
@@ -227,6 +272,7 @@ class OmrRightHandFingeringDetector(
             }
             val bw = x1 - x0 + 1
             val bh = y1 - y0 + 1
+            if (circled.isNotEmpty() && belongsToCircledMark(x0, y0, x1 + 1, y1 + 1, circled)) continue
             val hit = nearestNotationSystem(y0, y1 + 1, systems) ?: continue
             val pitch = hit.system.linePitchPx
             if (pitch <= 0.0) continue
@@ -284,6 +330,7 @@ class OmrRightHandFingeringDetector(
         }
 
         val out = ArrayList<OmrRightHandFingering>()
+        for (c in circled) out += c.result
         for (g in glyphs) {
             val gw = g.x1 - g.x0
             val gh = g.y1 - g.y0
@@ -354,6 +401,158 @@ class OmrRightHandFingeringDetector(
     }
 
     // ── 内部 ─────────────────────────────────────────────────────
+
+    /** 圈内右手字母候选：结果本身 + 它所在空洞（用于在连通域扫描时排掉重复字形）。 */
+    private class CircledLetter(val result: OmrRightHandFingering, val hole: OmrClosedHole)
+
+    /**
+     * 找「小圆圈 + 环内字母」（规格 §6.3.2「圆形区域内的字形识别为 1–4 或 p/i/m/a」）。
+     *
+     * 用与圈号数字相同的封闭空洞法：圆圈常沾着谱线/符干，整块连通域会很大，但内孔仍封闭。
+     * 环内墨迹与未圈字母走同一套 20×12 模板与拒绝类（数字 0–9、罗马数字、f/l/t），所以圈内
+     * 弦号数字不会被认成字母。内字形必须完整落在空洞里（碰到圈时 innerInk 取不到它，会漏）。
+     */
+    private fun detectCircledLetters(
+        ink: BooleanArray,
+        w: Int,
+        h: Int,
+        systems: List<StaffSystem>,
+    ): List<CircledLetter> {
+        val out = ArrayList<CircledLetter>()
+        for (hole in OmrClosedHoleScanner.holes(ink, w, h)) {
+            val bw = hole.width
+            val bh = hole.height
+            if (bw < config.circleMinDiameterPx || bh < config.circleMinDiameterPx) continue
+            val aspect = bw.toDouble() / bh.toDouble()
+            if (aspect < config.circleMinAspect || aspect > config.circleMaxAspect) continue
+            val fill = hole.area.toDouble() / (bw.toDouble() * bh.toDouble())
+            if (fill < config.circleMinHoleFill || fill > config.circleMaxHoleFill) continue
+            // 圈内字母应排在谱表外（音符上方/下方）；与谱线竖直重叠的空洞不算。
+            val hit = nearestNotationSystem(hole.y0, hole.y1 + 1, systems) ?: continue
+            val pitch = hit.system.linePitchPx
+            if (pitch <= 0.0) continue
+            val diameter = (bw + bh) / 2.0
+            if (diameter < pitch * config.circleDiameterMinPitches ||
+                diameter > pitch * config.circleDiameterMaxPitches
+            ) continue
+
+            val pixels = OmrClosedHoleScanner.innerInk(ink, w, h, hole)
+            val area = pixels.size / 2
+            if (area < config.minGlyphArea) continue
+            var minX = Int.MAX_VALUE
+            var maxX = Int.MIN_VALUE
+            var minY = Int.MAX_VALUE
+            var maxY = Int.MIN_VALUE
+            for (i in 0 until area) {
+                val x = pixels[2 * i]
+                val y = pixels[2 * i + 1]
+                if (x < minX) minX = x
+                if (x > maxX) maxX = x
+                if (y < minY) minY = y
+                if (y > maxY) maxY = y
+            }
+            val gw = maxX - minX + 1
+            val gh = maxY - minY + 1
+            if (gw <= 0 || gh <= 0) continue
+            // 内字形要比空洞小一圈：贴着圈/被圈切掉一截的不算。
+            if (gw >= bw || gh >= bh) continue
+            // 圈内字母比圈小，尺寸门限只做基本合理性检查（相对线距）。
+            if (gh < 0.25 * pitch || gh > 1.8 * pitch) continue
+            if (gw < 0.06 * pitch || gw > 2.3 * pitch) continue
+
+            val mask = BooleanArray(gw * gh)
+            for (i in 0 until area) {
+                val x = pixels[2 * i] - minX
+                val y = pixels[2 * i + 1] - minY
+                if (x in 0 until gw && y in 0 until gh) mask[y * gw + x] = true
+            }
+            val letterHit = classifyLetter(
+                mask, gw, gh,
+                config.minCircledLetterConfidence,
+                topAnchored = false,
+            ) ?: continue
+            // 'i' 必须有独立的点；只剩一根竖笔不算。
+            if (letterHit.letter == "i" && countInkComponents(mask, gw, gh) < 2) continue
+            if (meanStrokeDepth(mask, gw, gh) > config.maxMeanStrokeDepthPitchRatio * pitch) continue
+            // 圈内数字复核：真实粗体圈号（弦号 1–6）在 20×12 字母模板下可能像 a
+            // （实测 6→a 0.54、2→a 0.51），用 5×7 数字模板再分一次，数字得分不低于字母就按数字拒绝。
+            // 'i' 例外：它必须有独立的点（两个连通域），而数字 1 是单连通域，两者不冲突。
+            val digitHit = OmrCircleDigits.classify(pixels, bw, bh, config.minGlyphArea)
+            if (digitHit != null && !(letterHit.letter == "i" && digitHit.digit == 1) &&
+                digitHit.confidence >= letterHit.confidence
+            ) continue
+
+            // 展示框取圈外沿（洞 bbox 外扩 2 px），中心取圈心；挂接按中心。
+            val grow = 2
+            val left = (hole.x0 - grow).coerceAtLeast(0)
+            val top = (hole.y0 - grow).coerceAtLeast(0)
+            val right = (hole.x1 + 1 + grow).coerceAtMost(w)
+            val bottom = (hole.y1 + 1 + grow).coerceAtMost(h)
+            out += CircledLetter(
+                OmrRightHandFingering(
+                    letter = letterHit.letter,
+                    centerX = hole.centerX,
+                    centerY = hole.centerY,
+                    confidence = letterHit.confidence,
+                    bbox = PixelRect(left, top, right, bottom),
+                    systemIndex = hit.system.index,
+                    noteIndex = null,
+                    circled = true,
+                ),
+                hole,
+            )
+        }
+        return out
+    }
+
+    /**
+     * 这个连通域是不是某个已检出圈内字母的一部分：
+     * - 环内字形/点：包围盒落在空洞内；
+     * - 圆圈本身：包围盒包住整个空洞。
+     */
+    private fun belongsToCircledMark(x0: Int, y0: Int, x1: Int, y1: Int, circled: List<CircledLetter>): Boolean {
+        for (c in circled) {
+            val hole = c.hole
+            if (x0 >= hole.x0 && y0 >= hole.y0 && x1 <= hole.x1 + 1 && y1 <= hole.y1 + 1) return true
+            if (x0 <= hole.x0 && y0 <= hole.y0 && x1 >= hole.x1 + 1 && y1 >= hole.y1 + 1) return true
+        }
+        return false
+    }
+
+    /** 掩码里的 8 邻接墨迹连通域个数（圈内 'i' 的点与竖笔应是两个）。 */
+    private fun countInkComponents(mask: BooleanArray, w: Int, h: Int): Int {
+        val seen = BooleanArray(mask.size)
+        val queue = IntArray(mask.size)
+        var components = 0
+        for (start in mask.indices) {
+            if (!mask[start] || seen[start]) continue
+            components++
+            var head = 0
+            var tail = 0
+            seen[start] = true
+            queue[tail++] = start
+            while (head < tail) {
+                val p = queue[head++]
+                val y = p / w
+                val x = p - y * w
+                for (dy in -1..1) {
+                    val ny = y + dy
+                    if (ny !in 0 until h) continue
+                    for (dx in -1..1) {
+                        if (dx == 0 && dy == 0) continue
+                        val nx = x + dx
+                        if (nx !in 0 until w) continue
+                        val n = ny * w + nx
+                        if (mask[n] && !seen[n]) {
+                            seen[n] = true
+                            queue[tail++] = n
+                        }
+                    }
+                }
+            }
+        }
+        return components
+    }
 
     private class Glyph(
         var x0: Int,
