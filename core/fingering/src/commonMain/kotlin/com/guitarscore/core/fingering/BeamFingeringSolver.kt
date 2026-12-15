@@ -294,14 +294,23 @@ data class PendingSlur(
  *
  * 不是同一解抖动出来的变体，而是三个**不同的优化目标**各跑一遍同一套束搜索：
  *
- * | rank | label | 目标 |
+ * | rank | label | 目标（依次比较） |
  * |---|---|---|
  * | 1 | `least_effort` | 最小加权总代价（主目标，契约默认应用） |
  * | 2 | `fewest_moves` | 最少换把，换把数相同再比总代价 |
- * | 3 | `classic_positions` | 把位 ≤ [CLASSIC_FREE_POSITION] 的最多，再比总代价 |
+ * | 3 | `classic_positions` | 食指锚定偏差 → 把位 ≤ [CLASSIC_FREE_POSITION] → 手指数 → 手指编号和 → 总代价 |
  *
- * 三条都过同一套硬约束（违反 = 0）。如果某个目标得到的逐音 `(弦, 品, 手指)` 向量与已有
- * 候选完全相同（[FingeringCandidate.assignmentSignature]），该候选被丢弃——宁少不重复。
+ * `classic_positions` 的三项细化口径（N-20，2026-12-16）：
+ * - **食指锚定**：把位按契约是食指所在品；「最低按弦品 − 把位」越小越贴近古典指法
+ *   （高音旋律/和弦根音由食指在当前位置按住，而不是留在低把位用 ⓷⓸ 去够）；
+ * - **手指数**：同一按法能用横按 ⓵ 盖住最低品一侧时，优先于每弦一指（Bm/F 型）；
+ * - **手指编号和**：同一个按法集合取编号更小、连续的一组（⓵⓶⓷ 优先于 ⓵⓷⓸）。
+ * 这三项只作用于 rank 3 目标，不进代价模型、不影响 rank 1 的 `least_effort`。
+ *
+ * 三条都过同一套硬约束（违反 = 0）。如果某个目标的最优叶与该目标束里已有候选的逐音
+ * `(弦, 品, 手指)` 向量相同（[FingeringCandidate.assignmentSignature]），沿该目标的束
+ * 往下找第一条**不同**的完整路径（N-20：过去直接丢弃，导致候选常只剩 1–2 条，而缺漏
+ * 音多是「弦品相同、手指不同」的次优解释）；束里确实没有不同完整解时才少给。
  *
  * ## 代价快路径
  *
@@ -466,15 +475,23 @@ class BeamFingeringSolver(
             }
 
             val candidates = ArrayList<FingeringCandidate>()
+            val takenSignatures = HashSet<String>()
             for (objectiveIndex in objectives.indices) {
+                if (candidates.size >= settings.maxCandidates) break
                 deadline.check()
-                val best = beams[objectiveIndex].minWithOrNull(nodeComparator(objectives[objectiveIndex]))
-                    ?: continue
-                if (best.step != lastStep) continue
-                val candidate = buildCandidate(best, candidates.size + 1, objectives[objectiveIndex].label)
-                val signature = candidate.assignmentSignature()
-                if (candidates.any { it.assignmentSignature() == signature }) continue
-                candidates += candidate
+                val objective = objectives[objectiveIndex]
+                val ordered = beams[objectiveIndex].sortedWith(nodeComparator(objective))
+                // N-20：三个目标可能收敛到同一条逐音指法（2026-12-16 前直接丢弃），
+                // 但同一目标束里往往还留着次优的**不同手指/不同把位**解释——黄金集
+                // 缺漏里 63/81 音正是「弦品相同、手指不同」。所以去重时沿该目标的
+                // 束往下找第一条与已选候选不同的完整路径，而不是只取束首。
+                for (node in ordered) {
+                    if (node.step != lastStep) continue
+                    val candidate = buildCandidate(node, candidates.size + 1, objective.label)
+                    if (!takenSignatures.add(candidate.assignmentSignature())) continue
+                    candidates += candidate
+                    break
+                }
             }
 
             return FingeringSearchResult(
@@ -569,6 +586,9 @@ class BeamFingeringSolver(
                     cost = 0.0,
                     moveCount = 0,
                     positionPenalty = 0,
+                    anchorPenalty = anchorPenalty(boundaryShape),
+                    fingerPenalty = boundaryShape.fingerCount,
+                    fingerSum = fingerSum(boundaryShape),
                     deviation = 0,
                     lastStoppedPosition = if (boundaryShape.stops.isEmpty()) {
                         null
@@ -593,6 +613,9 @@ class BeamFingeringSolver(
                         cost = prepared.cost,
                         moveCount = 0,
                         positionPenalty = classicPenalty(shape.position),
+                        anchorPenalty = anchorPenalty(shape),
+                        fingerPenalty = shape.fingerCount,
+                        fingerSum = fingerSum(shape),
                         deviation = prepared.deviation,
                         lastStoppedPosition = if (shape.stops.isEmpty()) null else shape.position,
                         activeTies = activeTiesStartingAt(startStep, shape),
@@ -689,14 +712,24 @@ class BeamFingeringSolver(
                         val newCost = node.cost + stepCost
                         val newMove = node.moveCount + moveIncrement(node, effective)
                         val newPenalty = node.positionPenalty + classicPenalty(effective.position)
+                        val newAnchor = node.anchorPenalty + anchorPenalty(effective)
+                        val newFinger = node.fingerPenalty + effective.fingerCount
+                        val newFingerSum = node.fingerSum + fingerSum(effective)
                         val newDeviation = node.deviation + prepared.deviation
 
                         if (holdsAtTarget.isEmpty()) {
                             val slot = slots[targetIndex]
-                            if (!beats(objective, newCost, newMove, newPenalty, newDeviation, slot)) continue
+                            if (!beats(
+                                    objective, newCost, newMove, newPenalty,
+                                    newAnchor, newFinger, newFingerSum, newDeviation, slot,
+                                )
+                            ) continue
                             slot.cost = newCost
                             slot.moveCount = newMove
                             slot.positionPenalty = newPenalty
+                            slot.anchorPenalty = newAnchor
+                            slot.fingerPenalty = newFinger
+                            slot.fingerSum = newFingerSum
                             slot.deviation = newDeviation
                             slot.node = createNode(
                                 stepIndex = stepIndex,
@@ -706,6 +739,9 @@ class BeamFingeringSolver(
                                 cost = newCost,
                                 moveCount = newMove,
                                 positionPenalty = newPenalty,
+                                anchorPenalty = newAnchor,
+                                fingerPenalty = newFinger,
+                                fingerSum = newFingerSum,
                                 deviation = newDeviation,
                                 lastStoppedPosition = if (effective.stops.isEmpty()) {
                                     node.lastStoppedPosition
@@ -725,10 +761,17 @@ class BeamFingeringSolver(
                             val map = augmentedSlots
                                 ?: LinkedHashMap<String, Slot>().also { augmentedSlots = it }
                             val slot = map.getOrPut(holdsKey) { Slot() }
-                            if (!beats(objective, newCost, newMove, newPenalty, newDeviation, slot)) continue
+                            if (!beats(
+                                    objective, newCost, newMove, newPenalty,
+                                    newAnchor, newFinger, newFingerSum, newDeviation, slot,
+                                )
+                            ) continue
                             slot.cost = newCost
                             slot.moveCount = newMove
                             slot.positionPenalty = newPenalty
+                            slot.anchorPenalty = newAnchor
+                            slot.fingerPenalty = newFinger
+                            slot.fingerSum = newFingerSum
                             slot.deviation = newDeviation
                             slot.node = createNode(
                                 stepIndex = stepIndex,
@@ -738,6 +781,9 @@ class BeamFingeringSolver(
                                 cost = newCost,
                                 moveCount = newMove,
                                 positionPenalty = newPenalty,
+                                anchorPenalty = newAnchor,
+                                fingerPenalty = newFinger,
+                                fingerSum = newFingerSum,
                                 deviation = newDeviation,
                                 lastStoppedPosition = if (effective.stops.isEmpty()) {
                                     node.lastStoppedPosition
@@ -772,6 +818,9 @@ class BeamFingeringSolver(
             cost: Double,
             moveCount: Int,
             positionPenalty: Int,
+            anchorPenalty: Int,
+            fingerPenalty: Int,
+            fingerSum: Int,
             deviation: Int,
             lastStoppedPosition: Int?,
             parent: Node,
@@ -802,6 +851,9 @@ class BeamFingeringSolver(
                 cost = cost,
                 moveCount = moveCount,
                 positionPenalty = positionPenalty,
+                anchorPenalty = anchorPenalty,
+                fingerPenalty = fingerPenalty,
+                fingerSum = fingerSum,
                 deviation = deviation,
                 lastStoppedPosition = lastStoppedPosition,
                 activeTies = activeTies,
@@ -1100,6 +1152,9 @@ class BeamFingeringSolver(
             cost: Double,
             moveCount: Int,
             positionPenalty: Int,
+            anchorPenalty: Int,
+            fingerPenalty: Int,
+            fingerSum: Int,
             deviation: Int,
             slot: Slot,
         ): Boolean = when (objective) {
@@ -1113,9 +1168,19 @@ class BeamFingeringSolver(
                         ))
 
             Objective.CLASSIC_POSITIONS ->
-                positionPenalty < slot.positionPenalty ||
-                    (positionPenalty == slot.positionPenalty && (
-                        cost < slot.cost || (cost == slot.cost && deviation < slot.deviation)
+                anchorPenalty < slot.anchorPenalty ||
+                    (anchorPenalty == slot.anchorPenalty && (
+                        positionPenalty < slot.positionPenalty ||
+                            (positionPenalty == slot.positionPenalty && (
+                                fingerPenalty < slot.fingerPenalty ||
+                                    (fingerPenalty == slot.fingerPenalty && (
+                                        fingerSum < slot.fingerSum ||
+                                            (fingerSum == slot.fingerSum && (
+                                                cost < slot.cost ||
+                                                    (cost == slot.cost && deviation < slot.deviation)
+                                                ))
+                                        ))
+                                ))
                         ))
         }
 
@@ -1123,7 +1188,14 @@ class BeamFingeringSolver(
             Objective.LEAST_EFFORT -> compareBy({ it.cost }, { it.deviation })
             Objective.FEWEST_MOVES -> compareBy({ it.moveCount }, { it.cost }, { it.deviation })
             Objective.CLASSIC_POSITIONS ->
-                compareBy({ it.positionPenalty }, { it.cost }, { it.deviation })
+                compareBy(
+                    { it.anchorPenalty },
+                    { it.positionPenalty },
+                    { it.fingerPenalty },
+                    { it.fingerSum },
+                    { it.cost },
+                    { it.deviation },
+                )
         }
     }
 
@@ -1148,6 +1220,9 @@ class BeamFingeringSolver(
         val cost: Double,
         val moveCount: Int,
         val positionPenalty: Int,
+        val anchorPenalty: Int,
+        val fingerPenalty: Int,
+        val fingerSum: Int,
         val deviation: Int,
         val lastStoppedPosition: Int?,
         val activeTies: List<ActiveTie>,
@@ -1181,6 +1256,9 @@ class BeamFingeringSolver(
         var cost: Double = Double.POSITIVE_INFINITY
         var moveCount: Int = Int.MAX_VALUE
         var positionPenalty: Int = Int.MAX_VALUE
+        var anchorPenalty: Int = Int.MAX_VALUE
+        var fingerPenalty: Int = Int.MAX_VALUE
+        var fingerSum: Int = Int.MAX_VALUE
         var deviation: Int = Int.MAX_VALUE
         var node: Node? = null
     }
@@ -1213,7 +1291,7 @@ class BeamFingeringSolver(
          *
          * 搜索组织、去重规则、tie-break、候选目标、代价快路径任一定义变化都必须升版。
          */
-        const val ALGO_VERSION: String = "fingering-beam/1.0.0"
+        const val ALGO_VERSION: String = "fingering-beam/1.1.0"
 
         /** 「经典把位」的免费区间上限：把位 ≤ 4 不扣分（S6 教学曲目优先低把位）。 */
         const val CLASSIC_FREE_POSITION: Int = 4
@@ -1226,6 +1304,27 @@ class BeamFingeringSolver(
 
         private fun classicPenalty(position: Int): Int =
             max(0, position - CLASSIC_FREE_POSITION)
+
+        /**
+         * 「食指锚定」偏差（N-20）：当前手型的最低按弦品比把位高几品。
+         *
+         * 把位按契约是**食指所在品**；食指不参与（或按在更低的品）时，[HandShape.position]
+         * 由「最低品 − (最低手指号 − 1)」反推。经典吉他指法里高音旋律或和弦根音通常由
+         * 食指在当前位置按住（把位跟随音高），而不是留在低把位用 ⓷⓸ 去够。这个量只给
+         * [Objective.CLASSIC_POSITIONS] 用，不进入代价模型，不影响 rank 1 的 least_effort。
+         */
+        private fun anchorPenalty(shape: HandShape): Int {
+            if (shape.stops.isEmpty()) return 0
+            val lowest = shape.stops.minOf { it.fret }
+            return max(0, lowest - shape.position)
+        }
+
+        /**
+         * 手指编号之和（N-20）：同一个按法集合可以用 ⓵⓶⓷ 或 ⓵⓷⓸，
+         * 经典指法取编号更小、连续的那组。只给 [Objective.CLASSIC_POSITIONS] 做细粒度取舍。
+         */
+        private fun fingerSum(shape: HandShape): Int =
+            shape.stops.sumOf { it.finger?.number ?: 0 }
 
         /**
          * 手型相对 T-0104「单音自然手指初判」偏离的手指个数。

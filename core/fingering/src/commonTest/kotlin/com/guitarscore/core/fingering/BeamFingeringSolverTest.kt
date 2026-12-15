@@ -1,5 +1,6 @@
 package com.guitarscore.core.fingering
 
+import com.guitarscore.contract.CandidateLabel
 import com.guitarscore.contract.SlurKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -265,6 +266,86 @@ class BeamFingeringSolverTest {
                 "rank 1 必须是最低代价：${result.candidates[0].totalCost} vs ${other.totalCost}",
             )
         }
+    }
+
+    @Test
+    fun classicPositionsPrefersIndexAnchoredShape() {
+        // 先按 1 弦 3 品（把位 3），再弹 B4：least_effort 为少换把用 4 指留在把位 4 够到
+        // 7 品；classic_positions 应让食指落在 7 品（把位 7、anchor 偏差 0）。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 67), // G4：1 弦 3 品
+                chord(900.0, 71), // B4：1 弦 7 品 / 2 弦 12 品 / 3 弦 16 品
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        val least = result.candidates.first { it.label == CandidateLabel.LEAST_EFFORT }
+        val classic = result.candidates.firstOrNull { it.label == CandidateLabel.CLASSIC_POSITIONS }
+        assertTrue(classic != null, "应输出 classic_positions 候选：${result.candidates.map { it.label }}")
+        val leastHigh = least.notes.last()
+        val classicHigh = classic.notes.last()
+        assertEquals(7, classicHigh.fret, "classic 候选应把 B4 放在 1 弦 7 品")
+        assertEquals(LeftFinger.INDEX, classicHigh.leftFinger, "classic 候选的 7 品应由食指按")
+        assertEquals(7, classicHigh.position, "食指在 7 品即把位 7")
+        assertTrue(
+            leastHigh.leftFinger != classicHigh.leftFinger || leastHigh.position != classicHigh.position,
+            "least_effort 不应与 classic 完全相同（否则这个用例没区分度）：$leastHigh vs $classicHigh",
+        )
+    }
+
+    @Test
+    fun classicPositionsPrefersBarreOverExtraFinger() {
+        // Bm 发声集合（B2/F#3/D4/F#4）：横按 ⓵ 在 2 品盖 5/1 弦，⓶ 按 2 弦 3 品、⓷ 按 4 弦 4 品；
+        // 与「每弦一指（⓵⓶⓷⓸）」相比 anchor 同为 0、把位同为 2，但手指数 3 < 4。
+        val problem = FingeringProblem(
+            chords = listOf(chord(0.0, 47, 54, 62, 66)),
+        )
+        val result = engine.solve(problem, settings)
+        val classic = result.candidates.firstOrNull { it.label == CandidateLabel.CLASSIC_POSITIONS }
+        assertTrue(classic != null, "应输出 classic_positions 候选：${result.candidates.map { it.label }}")
+        val byMidi = classic.notes.associateBy { it.noteId }
+        val notes = classic.notes
+        val fSharp3 = notes.first { it.stringNumber == 4 && it.fret == 4 }
+        val d4 = notes.first { it.stringNumber == 2 && it.fret == 3 }
+        val b2 = notes.first { it.stringNumber == 5 && it.fret == 2 }
+        val fSharp4 = notes.first { it.stringNumber == 1 && it.fret == 2 }
+        assertEquals(LeftFinger.RING, fSharp3.leftFinger, "4 弦 4 品应由 ⓷ 按")
+        assertEquals(LeftFinger.MIDDLE, d4.leftFinger, "2 弦 3 品应由 ⓶ 按")
+        assertEquals(LeftFinger.INDEX, b2.leftFinger, "5 弦 2 品应由 ⓵ 按")
+        assertEquals(LeftFinger.INDEX, fSharp4.leftFinger, "1 弦 2 品应由 ⓵ 按")
+        assertEquals(3, classic.notes.mapNotNull { it.leftFinger }.distinct().size, "横按解只用 3 根手指")
+        assertTrue(byMidi.isNotEmpty())
+    }
+
+    @Test
+    fun alternativeDistinctCandidatesFillUpToMaxCandidates() {
+        // 三个目标收敛到同一逐音指法时，过去只返回 1–2 条；现在沿各自束找次优的不同路径，
+        // 只要束里还有不同的完整解就把候选补到 max_candidates。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48),
+                chord(900.0, 55),
+                chord(1800.0, 60),
+                chord(2700.0, 64),
+                chord(3600.0, 60, 64),
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        assertEquals(3, result.candidates.size, "应能补满 3 条不同候选：${result.candidates.map { it.label }}")
+        assertEquals(
+            result.candidates.size,
+            result.candidates.map { it.assignmentSignature() }.distinct().size,
+            "候选之间必须逐音不同",
+        )
+        assertEquals(
+            listOf(CandidateLabel.LEAST_EFFORT, CandidateLabel.FEWEST_MOVES, CandidateLabel.CLASSIC_POSITIONS),
+            result.candidates.map { it.label },
+            "每条候选仍对应一个目标标签",
+        )
+        assertTrue(
+            result.candidates[0].totalCost <= result.candidates.drop(1).minOf { it.totalCost } + 1e-9,
+            "rank 1 仍必须是最低代价",
+        )
     }
 
     @Test
