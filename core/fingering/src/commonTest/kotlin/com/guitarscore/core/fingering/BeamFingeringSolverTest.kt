@@ -487,6 +487,37 @@ class BeamFingeringSolverTest {
 
     // ── 暴力枚举 ──────────────────────────────────────────────────────────
 
+    @Test
+    fun phraseTrendOnlyAddsNonNegativeCostAndCanBeDisabled() {
+        // 上升乐句：C3 G3 C4 E5，每步 500 ms、同一小节 → 单乐句，首末差 +28 半音；
+        // 末音 E5 只能在 1 弦 12 品附近，必然要从低把位换上去。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 48),
+                chord(500.0, 55),
+                chord(1000.0, 60),
+                chord(1500.0, 76),
+            ),
+        )
+        val offBySwitch = BeamFingeringSolver(usePhraseTrend = false)
+            .solve(problem, settings.copy(maxCandidates = 1))
+            .candidates.single()
+        val offByScale = BeamFingeringSolver(trendCostScale = 0.0)
+            .solve(problem, settings.copy(maxCandidates = 1))
+            .candidates.single()
+        assertEquals(offBySwitch.totalCost, offByScale.totalCost, 0.0, "两种关闭方式必须等价")
+        assertEquals(offBySwitch.notes.map { it.stringNumber to it.fret }, offByScale.notes.map { it.stringNumber to it.fret })
+
+        val on = BeamFingeringSolver()
+            .solve(problem, settings.copy(maxCandidates = 1))
+            .candidates.single()
+        assertTrue(on.totalCost >= offBySwitch.totalCost, "趋势代价只能加非负值")
+        // 明细里必须能看到趋势项；总明细与 totalCost 逐项相加一致。
+        val trendDetails = on.notes.flatMap { it.cost.details }.filter { it.kind == "move" && it.description.contains("乐句趋势") }
+        assertTrue(trendDetails.isNotEmpty(), "上升乐句应出现乐句趋势明细")
+        assertTrue(trendDetails.all { it.value >= 0.0 })
+    }
+
     /**
      * 穷举所有「每步一个手型」的组合（硬约束过滤），返回最小总代价。
      *
@@ -501,6 +532,12 @@ class BeamFingeringSolverTest {
         val shapesPerStep = problem.chords.map { chord ->
             shapeEnumerator.enumerate(chord.notes.map { enumerator.enumerate(it.midi) })
         }
+        // 与引擎同口径：乐句趋势代价（路线 §4.4）也要进穷举，否则比较的就不是同一套公式。
+        val trendByStep = PhraseTrendPlanner.contexts(
+            problem,
+            PhraseSegmenter(engine.phraseConfig).segment(problem),
+            engine.trendCostScale,
+        )
         var best = Double.POSITIVE_INFINITY
 
         fun walk(step: Int, previous: HandShape?, cost: Double) {
@@ -523,7 +560,12 @@ class BeamFingeringSolverTest {
                     val to = HandShapeStep(shape, chord.onsetMs, chord.durationMs)
                     val check = hardConstraints.checkTransition(from, to)
                     if (!check.isFeasible) continue
-                    stepCost = model.evaluateTransition(from, to, check.shift).total
+                    stepCost = model.evaluateTransition(
+                        from,
+                        to,
+                        check.shift,
+                        trend = trendByStep[step],
+                    ).total
                 }
                 walk(step + 1, shape, cost + stepCost)
             }

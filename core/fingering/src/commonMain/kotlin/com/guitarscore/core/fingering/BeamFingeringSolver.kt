@@ -276,6 +276,12 @@ data class PendingSlur(
  *
  * ## 组织方式
  *
+ * 0. **乐句（路线 §4.1/F-01）**：先由 [PhraseSegmenter] 把问题切成乐句，束搜索按乐句
+ *    推进；跨乐句只传**终止状态**（当前手型 + 各目标累计量），历史仅通过父指针保留给
+ *    回溯，不进入下一句的代价。因为每步早已按手型签名做 Viterbi 归并，这等价于此前
+ *    的逐事件扫描（数值逐位相同），只是把「乐句」显式化成搜索单位，并给路线 §4.4 的
+ *    乐句趋势（F-03）提供语境。乐句边界不切断延音/连音：它们由节点的
+ *    `activeTies`/`pendingSlurs` 随终止状态跨句传递。
  * 1. **状态** = (当前事件下标, 当前手型, 累计代价)。手型是 T-0105 的 [HandShape]，
  *    一个事件的手型同时决定该事件所有音的弦/品/手指，因此不会把「同时发声的音」拆成
  *    互相矛盾的独立选择。
@@ -333,13 +339,26 @@ data class PendingSlur(
  * @property shapeEnumerator T-0105 手型枚举器。
  * @property candidateEnumerator T-0104 候选枚举器。
  * @property hardConstraints T-0201 硬约束滤镜。
+ * @property phraseConfig 路线 §4.1 的乐句切分配置（最少/最多小节、休止与长音的拍数门限）。
+ * @property trendCostScale 路线 §4.4 趋势代价的强度缩放（默认 0.25，初标定：0.5/1.0 会使
+ *   五首与标注一致度下滑 1.6–3.2 点，见 ADR-032；0 等价于关闭趋势代价，用于 A/B 对照）。
+ * @property usePhraseTrend 是否启用趋势代价（false 时趋势恒不生效，乐句仍用于搜索单位）。
  */
 class BeamFingeringSolver(
     val costModel: SoftCostModel = SoftCostModel(),
     val shapeEnumerator: HandShapeEnumerator = HandShapeEnumerator(),
     val candidateEnumerator: FretCandidateEnumerator = FretCandidateEnumerator(),
     val hardConstraints: HardConstraintFilter = HardConstraintFilter(),
+    val phraseConfig: PhraseSegmentationConfig = PhraseSegmentationConfig(),
+    val trendCostScale: Double = 0.25,
+    val usePhraseTrend: Boolean = true,
 ) {
+
+    init {
+        require(trendCostScale.isFinite() && trendCostScale >= 0.0) {
+            "趋势代价缩放必须是非负有限数：$trendCostScale"
+        }
+    }
 
     /**
      * 整段求解（契约 `solve` 的引擎入口）。
@@ -405,6 +424,18 @@ class BeamFingeringSolver(
 
         private val steps: List<PreparedStep?> = prepare()
 
+        /** 路线 §4.1 的乐句（覆盖整个问题；[range] 取交集后逐句推进）。 */
+        private val phrases: List<FingeringPhrase> =
+            PhraseSegmenter(phraseConfig).segment(problem)
+
+        /** 每个事件的乐句趋势语境（路线 §4.4）；关闭趋势或缩放为 0 时为空表。 */
+        private val trendByStep: Map<Int, PhraseTrendContext> =
+            if (usePhraseTrend && trendCostScale > 0.0) {
+                PhraseTrendPlanner.contexts(problem, phrases, trendCostScale)
+            } else {
+                emptyMap()
+            }
+
         private val tiesFrom: Map<Int, List<ActiveTieSource>> =
             problem.ties.groupBy { it.fromChordIndex }.mapValues { (_, ties) ->
                 ties.map { ActiveTieSource(it.fromNoteIndex, it.endMs) }
@@ -450,19 +481,25 @@ class BeamFingeringSolver(
 
             var beams: List<List<Node>> = initialBeams()
             val firstToExpand = if (boundary?.startShape == null) range.first + 1 else range.first
-            for (stepIndex in firstToExpand..range.last) {
-                deadline.check()
-                beams = expand(stepIndex, beams)
-                if (beams.all { it.isEmpty() }) {
-                    val chord = problem.chords[stepIndex]
-                    return FingeringSearchResult(
-                        candidates = emptyList(),
-                        unsolvable = chord.notes.map {
-                            UnsolvableNote(it.linearIndex, it.noteId, NO_FEASIBLE_TRANSITION)
-                        },
-                        algorithmVersion = ALGO_VERSION,
-                        elapsedMs = startMark.elapsedNow().inWholeMilliseconds,
-                    )
+            // F-01：按乐句推进；每句结束时保留的束就是传给下一句的终止状态。
+            for (phrase in phrases) {
+                val phraseFirst = maxOf(phrase.firstStep, firstToExpand)
+                val phraseLast = minOf(phrase.lastStep, range.last)
+                if (phraseFirst > phraseLast) continue
+                for (stepIndex in phraseFirst..phraseLast) {
+                    deadline.check()
+                    beams = expand(stepIndex, beams)
+                    if (beams.all { it.isEmpty() }) {
+                        val chord = problem.chords[stepIndex]
+                        return FingeringSearchResult(
+                            candidates = emptyList(),
+                            unsolvable = chord.notes.map {
+                                UnsolvableNote(it.linearIndex, it.noteId, NO_FEASIBLE_TRANSITION)
+                            },
+                            algorithmVersion = ALGO_VERSION,
+                            elapsedMs = startMark.elapsedNow().inWholeMilliseconds,
+                        )
+                    }
                 }
             }
 
@@ -703,6 +740,9 @@ class BeamFingeringSolver(
             val step = steps[stepIndex] ?: error("扩展了一个未准备的事件 $stepIndex")
             val chord = step.chord
             val chordNoteIds = chord.notes.map { it.noteId }
+            // 路线 §4.4 的趋势语境：同一步的所有转移共用同一进度/强度，因此缓存按
+            // (目标, 源手型, 目标手型) 建键仍然有效。
+            val trend = trendByStep[stepIndex]
             val cache = HashMap<Long, CachedTransition>()
             val newBeams = ArrayList<List<Node>>(beams.size)
 
@@ -771,14 +811,14 @@ class BeamFingeringSolver(
                                     cache[key] = CachedTransition(false, 0.0)
                                     continue
                                 }
-                                stepCost = costModel.evaluateTransitionTotal(fromStep, toStep, check.shift)
+                                stepCost = costModel.evaluateTransitionTotal(fromStep, toStep, check.shift, trend = trend)
                                 cache[key] = CachedTransition(true, stepCost)
                             }
                         } else {
                             val toStep = HandShapeStep(effective, chord.onsetMs, chord.durationMs)
                             val check = hardConstraints.checkTransition(fromStep, toStep)
                             if (!check.isFeasible) continue
-                            stepCost = costModel.evaluateTransitionTotal(fromStep, toStep, check.shift)
+                            stepCost = costModel.evaluateTransitionTotal(fromStep, toStep, check.shift, trend = trend)
                         }
 
                         val newCost = node.cost + stepCost
@@ -1105,6 +1145,8 @@ class BeamFingeringSolver(
                 val node = path[index]
                 val chord = problem.chords[node.step]
                 val parent = node.parent
+                // 与 expand 用同一个趋势语境重算明细，保证排序数值与展示明细逐位一致。
+                val trend = trendByStep[node.step]
                 val evaluation: SoftCostEvaluation
                 val fromIds: List<String>
                 if (parent == null || parent === boundaryNode) {
@@ -1122,7 +1164,7 @@ class BeamFingeringSolver(
                         require(check.isFeasible) {
                             "回溯时发现一条不可行的转移，说明搜索与校验口径不一致"
                         }
-                        evaluation = costModel.evaluateTransition(fromStep, toStep, check.shift)
+                        evaluation = costModel.evaluateTransition(fromStep, toStep, check.shift, trend = trend)
                         fromIds = parent.noteIds
                     }
                 } else {
@@ -1136,7 +1178,7 @@ class BeamFingeringSolver(
                     require(check.isFeasible) {
                         "回溯时发现一条不可行的转移，说明搜索与校验口径不一致"
                     }
-                    evaluation = costModel.evaluateTransition(fromStep, toStep, check.shift)
+                    evaluation = costModel.evaluateTransition(fromStep, toStep, check.shift, trend = trend)
                     fromIds = parent.noteIds
                 }
 
@@ -1426,7 +1468,7 @@ class BeamFingeringSolver(
          *
          * 搜索组织、去重规则、tie-break、候选目标、代价快路径任一定义变化都必须升版。
          */
-        const val ALGO_VERSION: String = "fingering-beam/1.2.0"
+        const val ALGO_VERSION: String = "fingering-beam/1.3.0"
 
         /** 「经典把位」的免费区间上限：把位 ≤ 4 不扣分（S6 教学曲目优先低把位）。 */
         const val CLASSIC_FREE_POSITION: Int = 4

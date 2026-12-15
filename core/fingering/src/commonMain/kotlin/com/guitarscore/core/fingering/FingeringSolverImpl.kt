@@ -588,6 +588,9 @@ class FingeringSolverImpl(
                 ties = ties,
                 slurs = slurs,
                 forcedPlacements = forced,
+                // 路线 §4.1/§4.4：乐句切分与趋势要按拍算。这里的 tickToMs 已由调用方给的
+                // 速度与 ticks_per_quarter 换算，四分音符毫秒 = ticks_per_quarter × tickToMs。
+                quarterMs = settings.defaultTicksPerQuarter * tickToMs,
             ),
             stepOfLinear = stepOfLinear,
         )
