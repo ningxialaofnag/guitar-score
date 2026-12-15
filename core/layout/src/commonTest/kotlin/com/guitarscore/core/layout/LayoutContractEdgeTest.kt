@@ -67,7 +67,8 @@ class LayoutContractEdgeTest {
         // 0.14.0：L-D6f 斜符杠（beam.text 携带斜率千分比；水平符杠仍 text=null）。
         // 0.15.0：L-D6g 装饰音独立列、小符头与斜杠（符干缩放）。
         // 0.16.0：L-D6h 纵向实测（按实际字形重算上/下留白与 staff↔tab gap）。
-        assertEquals("layout-engine/0.16.0", withOverride.built_from.engine_version)
+        // 0.17.0：L-D10 和弦相邻二度临时记号错开（左包络变大）。
+        assertEquals("layout-engine/0.17.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))
