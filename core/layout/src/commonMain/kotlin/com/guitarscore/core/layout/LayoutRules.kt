@@ -58,9 +58,15 @@ package com.guitarscore.core.layout
  *   `MIN_EVENT_WIDTH`）。默认 1.5：大于当前最宽的单个文字标记（圈号 1.3 space），
  *   让字形宽度都小于下限时事件仍有最基本的占位。它与 [minimum_note_spacing_spaces]
  *   是两件事：前者是事件自身宽度，后者是相邻中心距的地板（L-D2）。
- * @property accidental_width_spaces 临时记号占用的横向宽度（space），默认 1.0。
- *   目前排版层尚未发射临时记号字形（L-D6），但 L-D2 的 width5 按契约
- *   `Event.accidental_display` 预留，避免以后加字形再改一遍 event_x。
+ * @property accidental_width_spaces 临时记号字形的宽度（space），默认 1.0。
+ *   L-D2 的 width5 按契约 `Event.accidental_display` 预留，L-D6a 起 [GlyphFactory]
+ *   发射同宽的字形；改它同时改变名义宽度与实际左包络。
+ * @property accidental_gap_spaces 临时记号与符头之间的水平间隙（space），默认 0.10。
+ *   实际左包络 = 符头半宽 + 该间隙 + [accidental_width_spaces]；改它必须同时升
+ *   [rules_version]。
+ * @property accidental_height_spaces 临时记号字形的避让盒高度（space），默认 2.4。
+ *   渲染层用 SMuFL 的 4-space em 并按墨迹居中；这个高度只用于纵向避让/障碍判定，
+ *   不决定字体字号。改它必须同时升 [rules_version]。
  * @property pima_width_font_heights 右手 pima 字母的宽度，以文字字号为单位（默认 0.8）。
  *   宽度模型与 [GlyphFactory] 共用同一个值，防止「算的宽度」和「画的字形」各写一份。
  * @property notehead_width_spaces 符头宽（space），SMuFL 黑符头约 1.18 space。
@@ -118,6 +124,8 @@ data class LayoutRules(
     val maximum_note_spacing_spaces: Double = 8.0,
     val minimum_event_width_spaces: Double = 1.5,
     val accidental_width_spaces: Double = 1.0,
+    val accidental_gap_spaces: Double = 0.10,
+    val accidental_height_spaces: Double = 2.4,
     val pima_width_font_heights: Double = 0.8,
     val notehead_width_spaces: Double = 1.18,
     val notehead_height_spaces: Double = 0.95,
@@ -174,8 +182,14 @@ data class LayoutRules(
         require(minimum_event_width_spaces > 0.0) {
             "minimum_event_width_spaces 必须 > 0，实际 $minimum_event_width_spaces"
         }
-        require(accidental_width_spaces >= 0.0) {
-            "accidental_width_spaces 不能为负，实际 $accidental_width_spaces"
+        require(accidental_width_spaces > 0.0) {
+            "accidental_width_spaces 必须 > 0，实际 $accidental_width_spaces"
+        }
+        require(accidental_gap_spaces >= 0.0) {
+            "accidental_gap_spaces 不能为负，实际 $accidental_gap_spaces"
+        }
+        require(accidental_height_spaces > 0.0) {
+            "accidental_height_spaces 必须 > 0，实际 $accidental_height_spaces"
         }
         require(pima_width_font_heights > 0.0) {
             "pima_width_font_heights 必须 > 0，实际 $pima_width_font_heights"
@@ -244,7 +258,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.5.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.6.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -263,7 +277,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.5.0-space2.88mm",
+            rules_version = "layout-rules/1.6.0-space2.88mm",
         )
     }
 }

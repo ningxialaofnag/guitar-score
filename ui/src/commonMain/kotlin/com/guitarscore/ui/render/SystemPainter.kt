@@ -82,8 +82,9 @@ internal class SystemPainter(
                 KIND_LEFT_FINGER -> drawLeftFinger(glyph, space, frame, target)
                 KIND_RIGHT_FINGER -> drawRightFinger(glyph, frame, target)
                 KIND_POSITION -> drawPosition(glyph, frame, target)
+                KIND_ACCIDENTAL -> drawAccidental(glyph, space, frame, target)
                 else -> {
-                    // 契约里还有 stem / beam / tie / slur / accidental 等 kind，排版层尚未产出。
+                    // 契约里还有 stem / beam / tie / slur 等 kind，排版层尚未产出。
                     // 不认识的 kind 一律跳过并记账——不猜、不抛，保证排版层新增字形时渲染不会崩。
                     unknown.add(glyph.kind)
                     false
@@ -299,6 +300,42 @@ internal class SystemPainter(
         return true
     }
 
+    /**
+     * 临时记号（L-D6a，`accidental` 字形）：排版层给的是符头左侧的盒（x/width）与
+     * 字形盒中心 y；这里只按盒中心与 SMuFL 墨迹中心落笔，不再算横向偏移。
+     * 文本是契约 wire 值（sharp/flat/...）；无音乐字体时降级为正文字符 ♯/♭/♮。
+     */
+    private fun drawAccidental(
+        glyph: Glyph,
+        space: Double,
+        frame: Frame,
+        target: RenderTarget,
+    ): Boolean {
+        val wire = glyph.text ?: return false
+        val centerX = frame.px(glyph.x + glyph.width / 2.0)
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        val symbol = Smufl.accidental(wire)
+        if (symbol != null && font.hasMusicFace) {
+            val em = frame.dy(rules.music_em_spaces * space)
+            val ink = font.inkBounds(symbol, em, FontFace.MUSIC)
+            target.text(
+                text = symbol,
+                x = centerX - ink.centerX,
+                baselineY = centerY - ink.centerY,
+                em = em,
+                face = FontFace.MUSIC,
+                color = rules.ink,
+            )
+            return true
+        }
+        val fallback = Smufl.accidentalFallback(wire) ?: return false
+        val em = frame.dy(emFor(glyph))
+        val advance = font.advance(fallback, em, FontFace.TEXT)
+        val baselineY = centerY + font.capHeight(em, FontFace.TEXT) / 2.0
+        target.text(fallback, centerX - advance / 2.0, baselineY, em, FontFace.TEXT, rules.ink)
+        return true
+    }
+
     /** 右手字母 p/i/m/a：正文字体，按大写高度视觉居中。 */
     private fun drawRightFinger(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
         val raw = glyph.text ?: return false
@@ -333,5 +370,6 @@ internal class SystemPainter(
         const val KIND_LEFT_FINGER = "left_finger"
         const val KIND_RIGHT_FINGER = "right_finger"
         const val KIND_POSITION = "position"
+        const val KIND_ACCIDENTAL = "accidental"
     }
 }

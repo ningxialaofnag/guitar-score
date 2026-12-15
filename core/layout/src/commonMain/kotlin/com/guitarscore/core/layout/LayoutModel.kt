@@ -348,10 +348,13 @@ internal fun mapLinearIndicesToColumns(columns: List<LayoutColumn>, eventCount: 
  * 太短）。系数、上下限都在 [LayoutRules] 里。
  *
  * 宽度下限来自 [MinWidthModel]：每个事件的宽度需求由五线谱侧（符头/临时记号/加线）
- * 与六线谱侧（品位数字位数/圈号/pima）取大，相邻中心距不得小于两者半宽之和。默认
- * 2.0 space 的时间间距大于常规字形半宽和（品位/圈号/pima 最大 1.3 space 左右），所以
- * 无临时记号的常规谱面几何不变；把最小间距调小、或相邻两列都带临时记号（宽度和 2.18
- * space）时这一项才接管。两端对齐只放大 gap，因此不会破坏这个下限。
+ * 与六线谱侧（品位数字位数/圈号/pima）取大，相邻中心距不得小于
+ * `max((minWidth[i]+minWidth[i+1])/2, rightExtent[i] + leftExtent[i+1])`。
+ * 前一项是 L-D2 的路线公式；后一项是 L-D6a 临时记号字形落地后的**实际左右包络**
+ * （临时记号只占符头左侧，左侧比右侧宽）。无临时记号时左右包络相等，两项等价。
+ * 默认 2.0 space 的时间间距大于常规字形间距下限，所以无临时记号的常规谱面几何不变；
+ * 把最小间距调小、或前/后列带临时记号（前一列无记号 + 后一列有记号时下限 = 0.59 +
+ * 1.69 = 2.28 space）时这一项才接管。两端对齐只放大 gap，因此不会破坏这个下限。
  */
 internal class SpacingModel(
     private val rules: LayoutRules,
@@ -369,15 +372,18 @@ internal class SpacingModel(
         val minimumPx = rules.minimum_note_spacing_spaces * rules.space_px
         val gaps = DoubleArray(columns.size) { minimumPx }
         val widthModel = MinWidthModel(rules)
-        val minWidths = DoubleArray(columns.size) { index ->
-            widthModel.minWidthSpaces(columns[index])
+        val metrics = Array(columns.size) { index ->
+            widthModel.metrics(columns[index])
         }
         for (index in 0 until columns.size - 1) {
+            val current = metrics[index]
+            val next = metrics[index + 1]
+            val symmetricFloor = (current.minWidthSpaces + next.minWidthSpaces) / 2.0
+            val envelopeFloor = current.extents.rightSpaces + next.extents.leftSpaces
             gaps[index] = gapBetween(
                 columns[index],
                 columns[index + 1],
-                minWidths[index],
-                minWidths[index + 1],
+                max(symmetricFloor, envelopeFloor),
             )
         }
         return gaps
@@ -386,8 +392,7 @@ internal class SpacingModel(
     private fun gapBetween(
         current: LayoutColumn,
         next: LayoutColumn,
-        currentMinWidthSpaces: Double,
-        nextMinWidthSpaces: Double,
+        widthFloorSpaces: Double,
     ): Double {
         var delta = next.absolute_onset_tick - current.absolute_onset_tick
 
@@ -400,7 +405,6 @@ internal class SpacingModel(
         val elastic = rules.quarter_note_extra_spacing_spaces * sqrt(quarters)
         val spacingSpaces = (rules.minimum_note_spacing_spaces + elastic)
             .coerceAtMost(rules.maximum_note_spacing_spaces)
-        val widthFloorSpaces = (currentMinWidthSpaces + nextMinWidthSpaces) / 2.0
         return max(spacingSpaces, widthFloorSpaces) * rules.space_px
     }
 

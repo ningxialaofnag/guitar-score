@@ -11,8 +11,8 @@ package com.guitarscore.core.layout
  * ## 两侧需求
  *
  * - **五线谱侧 width5**：符头宽；有临时记号时加
- *   [LayoutRules.accidental_width_spaces]（临时记号字形本身由 L-D6 才发射，这里按契约
- *   `Event.accidental_display` 预留，避免以后加字形再改一遍 x）；有谱表外加线时与
+ *   [LayoutRules.accidental_width_spaces]（L-D6a 起字形由 [GlyphFactory] 发射，见
+ *   [extentsSpaces]）；有谱表外加线时与
  *   [LayoutRules.ledger_line_width_spaces] 取大。附点尚未进契约模型（`Event` 没有
  *   附点字段），未计入；符干/符尾属 L-D6。
  * - **六线谱侧 widthT**：品位数字（按位数 × [LayoutRules.text_char_width_spaces]，
@@ -35,12 +35,21 @@ package com.guitarscore.core.layout
  * FULL↔PERFORMANCE 会重排整页。这里用最坏情况（FULL）作几何上限，层级只过滤发射的
  * 字形。该决定同样记在 ADR-047。
  *
+ * ## 实际左右包络（L-D6a）
+ *
+ * [minWidthSpaces] 仍是路线公式的「名义宽度」，用于半宽和下限；临时记号字形落地后，
+ * 它只占符头左侧，左右包络于是不对称。新增 [extentsSpaces] 给出真实包络：
+ * 左侧 = max(符头/加线半宽, 符头半宽 + [LayoutRules.accidental_gap_spaces] +
+ * [LayoutRules.accidental_width_spaces])，右侧仍是符头/加线半宽与六线谱标记半宽的最大值。
+ * [SpacingModel] 的间距下限因此取
+ * `max((minWidth[i]+minWidth[i+1])/2, rightExtent[i] + leftExtent[i+1])`。
+ * 常规（无临时记号）列的左右包络相等，几何与 L-D2 逐位相同。
+ *
  * ## 已知限制
  *
  * - width5 只加符头宽与临时记号宽，未含附点/符干/符尾/装饰音（L-D6 字形尚未实现）；
  * - widthT 未含符干（L-D6）；
- * - 两侧都以 `event_x` 为中心、按总宽各半使用（路线 §4.3 的对称修正）；临时记号实际
- *   只占左侧，左右不对称的精确包络未做，默认 2.0 space 最小间距内不碰撞；
+ * - 附点仍未计入（契约没有字段）；
  * - 把位号不走本模型，由 L-D9 的纵向叠放处理。
  */
 internal class MinWidthModel(private val rules: LayoutRules) {
@@ -48,43 +57,97 @@ internal class MinWidthModel(private val rules: LayoutRules) {
     /** 仅用于把音高映射成半 space 步数以判断是否需要加线；y 坐标不参与。 */
     private val vertical = VerticalMapper(rules, staff_top = 0.0)
 
-    /** 一列的最小宽度（space）。 */
-    fun minWidthSpaces(column: LayoutColumn): Double {
+    /**
+     * 一列的最小宽度（space，路线 §4.3 的 `max(width5, widthT, MIN_EVENT_WIDTH)`）。
+     * 这是名义宽度（半宽和的基数），不含 L-D6a 的不对称包络；间距还要看 [extentsSpaces]。
+     */
+    fun minWidthSpaces(column: LayoutColumn): Double = metrics(column).minWidthSpaces
+
+    /** 一列实际的左右包络（space）；无临时记号时两边都等于 minWidth 的一半。 */
+    fun extentsSpaces(column: LayoutColumn): HorizontalExtents = metrics(column).extents
+
+    /** 一次遍历同时算名义最小宽度与左右实际包络，避免两处公式漂移。 */
+    fun metrics(column: LayoutColumn): ColumnWidthMetrics {
         var width5 = 0.0
         var widthT = 0.0
+        var leftExtent = 0.0
+        var rightExtent = 0.0
         for (event in column.events) {
             if (event.is_rest) {
                 width5 = maxOf(width5, rules.notehead_width_spaces)
+                val half = rules.notehead_width_spaces / 2.0
+                leftExtent = maxOf(leftExtent, half)
+                rightExtent = maxOf(rightExtent, half)
                 continue
             }
 
             var staffWidth = rules.notehead_width_spaces
-            if (event.source.accidental_display != null) {
+            val accidental = event.source.accidental_display
+            if (accidental != null) {
                 staffWidth += rules.accidental_width_spaces
             }
             val steps = vertical.staffSteps(event)
-            if (steps != null && vertical.ledgerLineSteps(steps).isNotEmpty()) {
+            val hasLedger = steps != null && vertical.ledgerLineSteps(steps).isNotEmpty()
+            if (hasLedger) {
                 staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces)
             }
             width5 = maxOf(width5, staffWidth)
+
+            // 实际包络：加线比符头宽时向两侧出边；临时记号只占左侧，并与符头留 gap。
+            val staffHalf = if (hasLedger) {
+                maxOf(rules.notehead_width_spaces, rules.ledger_line_width_spaces) / 2.0
+            } else {
+                rules.notehead_width_spaces / 2.0
+            }
+            val accidentalLeft = if (accidental != null) {
+                rules.notehead_width_spaces / 2.0 + rules.accidental_gap_spaces +
+                    rules.accidental_width_spaces
+            } else {
+                0.0
+            }
+            leftExtent = maxOf(leftExtent, staffHalf, accidentalLeft)
+            rightExtent = maxOf(rightExtent, staffHalf)
 
             // 与 GlyphFactory.emitEventGlyphs 的发射条件保持一致：没有合法弦号就不画
             // 六线谱侧任何字形，宽度需求为 0。
             val stringId = event.string_id
             if (stringId == null || stringId !in 1..rules.tab_string_count) continue
 
+            var tabWidth = 0.0
             val fret = event.fret
             if (fret != null) {
                 val digits = fret.toString().length
-                widthT = maxOf(widthT, digits * rules.text_char_width_spaces)
+                tabWidth = maxOf(tabWidth, digits * rules.text_char_width_spaces)
             }
             if (event.left_finger != null) {
-                widthT = maxOf(widthT, rules.text_font_height_spaces)
+                tabWidth = maxOf(tabWidth, rules.text_font_height_spaces)
             }
             if (event.right_finger != null) {
-                widthT = maxOf(widthT, rules.text_font_height_spaces * rules.pima_width_font_heights)
+                tabWidth = maxOf(
+                    tabWidth,
+                    rules.text_font_height_spaces * rules.pima_width_font_heights,
+                )
             }
+            widthT = maxOf(widthT, tabWidth)
+            leftExtent = maxOf(leftExtent, tabWidth / 2.0)
+            rightExtent = maxOf(rightExtent, tabWidth / 2.0)
         }
-        return maxOf(width5, widthT, rules.minimum_event_width_spaces)
+        val minWidth = maxOf(width5, widthT, rules.minimum_event_width_spaces)
+        return ColumnWidthMetrics(
+            minWidthSpaces = minWidth,
+            extents = HorizontalExtents(leftSpaces = leftExtent, rightSpaces = rightExtent),
+        )
     }
 }
+
+/** 一列的实际横向包络（space，相对 event_x 中心）。 */
+internal data class HorizontalExtents(
+    val leftSpaces: Double,
+    val rightSpaces: Double,
+)
+
+/** 一列的名义最小宽度与左右实际包络。 */
+internal data class ColumnWidthMetrics(
+    val minWidthSpaces: Double,
+    val extents: HorizontalExtents,
+)

@@ -30,9 +30,10 @@ import kotlin.math.abs
  * 判据一句话：**越靠上，丢了越接近「弹错」；越靠下，丢了只是「信息少一点」。**
  * 低优先级给高优先级让路；同级之间按距离就近错开。
  *
- * 第 1–3 级在本卡里**不可移动**（`movable = false`），它们只作为「不许压到」的固定物；
- * 当前 [GlyphFactory] 也还没有产出 2、3、7 级的字形（临时记号/延音线/力度都没有），
- * 但映射表已经写死在 [VerticalPriority.of]，将来新增 kind 时按表登记即可，算法不用改。
+ * 第 1–3 级在本卡里**不可移动**（`movable = false`），它们只作为「不许压到」的固定物。
+ * L-D6a 起 [GlyphFactory] 会产出第 2 级的临时记号（`accidental`，作为实心盒障碍参与
+ * TAB 区避让，见 [VerticalPriority.blocksMarkers]）；延音线/连音线与第 7 级力度仍待
+ * 后续批次，映射表已写死在 [VerticalPriority.of]。
  *
  * # 二、纵向方向约定（L-D8 起按路线 §7.4 三区，不再「按弦就近」）
  *
@@ -189,7 +190,8 @@ internal enum class VerticalPriority(
         /**
          * 这个不可移动的字形是不是**标记必须让路的障碍**（T-0303）。
          *
-         * - `notehead` / `rest` / `ledger_line`：落在谱面事件位置上的**实心小盒**。它们进了
+         * - `notehead` / `rest` / `ledger_line` / `accidental`：落在谱面事件位置上的
+         *   **实心小盒**。它们进了
          *   标记带（低音区就是这种情况）就必须当障碍——否则圈号会画在符头/加线上，
          *   低音区的音高反而更读不出来。这正是「第 1 级不可移动、其他标记给它让路」的落点。
          * - `staff_line` / `string_line` / `barline` / `clef`：**贯穿整行/整列的结构线**。
@@ -200,7 +202,7 @@ internal enum class VerticalPriority(
          * 避让语义相反，这一条无法用 rank 表达。
          */
         fun blocksMarkers(kind: String): Boolean = when (kind) {
-            "notehead", "rest", "ledger_line" -> true
+            "notehead", "rest", "ledger_line", "accidental" -> true
             else -> false
         }
     }

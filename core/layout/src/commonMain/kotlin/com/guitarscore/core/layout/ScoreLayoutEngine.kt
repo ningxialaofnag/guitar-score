@@ -141,8 +141,9 @@ import kotlin.time.TimeSource
  *
  * # 八、已知限制（如实列出，不在本卡范围内）
  *
- * 1. 未做符干、符桁、连音线弧、临时记号、调号/拍号宽度；谱号只占位不画字形。
- * 2. 谱表外加线只覆盖「音高需要的横线」，还没有临时记号（#/♭）与 8va 括号。
+ * 1. 未做附点、符干、符尾、符桁、连音线弧、调号/拍号宽度；谱号只占位不画字形。
+ *    临时记号已由 L-D6a 补上（`accidental` 字形 + 不对称横向包络）。
+ * 2. 谱表外加线只覆盖「音高需要的横线」，还没有 8va 括号。
  * 3. 未画反复记号/一二房：排版只印一遍是对的，但页面上**还看不出哪里是反复**
  *    （没有 `|:` / `:|` 与房号）。反复记号的绘制属于渲染层（T-0306 视觉回归）。
  * 4. 末行不拉满、慢速乐段不压缩（没有「宁可挤一点也不换行」的手工断行覆盖）。
@@ -193,7 +194,11 @@ class ScoreLayoutEngine(
         val geometry = PageGeometry.of(rules, vp.width_px, vp.height_px, kind, vp.orientation)
         // 谱号占住 system 首列之前的横向空间（T-0303）：首列中心 = 左边界 + indent，
         // 可放音符的宽度相应减少，否则首列的符头左半会挂到谱线外、右半压住谱号。
-        val indentPx = rules.system_indent_spaces * rules.space_px
+        // L-D6a：只要谱面含临时记号，首列就可能是带临时记号的列，其左包络比符头半宽更宽；
+        // 全曲统一多让出「临时记号左包络 − 谱号到首列的间隙」（默认 0.49 space），保证
+        // 首列临时记号不压谱号盒。保守做法换来实现简单，无临时记号的谱面几何不变。
+        val indentPx = (rules.system_indent_spaces + accidentalClefReserveSpaces(columns)) *
+            rules.space_px
         val contentLeft = geometry.left_margin + indentPx
         val contentWidth = (geometry.usable_width - indentPx).coerceAtLeast(rules.space_px)
         val contentRight = contentLeft + contentWidth
@@ -372,6 +377,28 @@ class ScoreLayoutEngine(
 
     // ── 前置条件 ───────────────────────────────────────────────────────────
 
+    /**
+     * L-D6a：含临时记号的谱面需要比 [LayoutRules.clef_first_column_gap_spaces] 多让出的
+     * 首列空间（space）。首列临时记号左边缘 = 首列中心 − (符头半宽 + gap + 记号宽)；
+     * 要求它不越过谱号盒右缘（首列中心 − clef_first_column_gap），所以
+     * 多让出 = max(0, 符头半宽 + gap + 记号宽 − clef_first_column_gap)。
+     *
+     * 这是全曲统一预留（排版的断行在构造 system 之前完成，无法预知哪一列会成为行首）；
+     * 只有谱面里存在 `accidental_display != null` 的事件时才生效，所以无临时记号的谱面
+     * 与 L-D2 / 视觉基线逐像素相同。
+     */
+    private fun accidentalClefReserveSpaces(columns: List<LayoutColumn>): Double {
+        val hasAccidental = columns.any { column ->
+            column.events.any { it.source.accidental_display != null }
+        }
+        if (!hasAccidental) return 0.0
+        val reserve = rules.notehead_width_spaces / 2.0 +
+            rules.accidental_gap_spaces +
+            rules.accidental_width_spaces -
+            rules.clef_first_column_gap_spaces
+        return reserve.coerceAtLeast(0.0)
+    }
+
     private fun validatePreconditions(
         score: Score,
         timeline: LinearTimeline,
@@ -545,6 +572,8 @@ class ScoreLayoutEngine(
         hash.add(rules.maximum_note_spacing_spaces)
         hash.add(rules.minimum_event_width_spaces)
         hash.add(rules.accidental_width_spaces)
+        hash.add(rules.accidental_gap_spaces)
+        hash.add(rules.accidental_height_spaces)
         hash.add(rules.pima_width_font_heights)
         hash.add(rules.notehead_width_spaces)
         hash.add(rules.text_font_height_spaces)
@@ -571,7 +600,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.8.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.9.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

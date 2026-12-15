@@ -1,5 +1,6 @@
 package com.guitarscore.core.layout
 
+import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.Glyph
 import kotlin.math.max
 import kotlin.time.TimeSource
@@ -30,6 +31,16 @@ import kotlin.time.TimeSource
  * 这些数字与本页实测的 7 个谱表外音（C4×3 / A3×1 / G3×3）逐一对得上，见
  * `docs/handoff/renderer.md` §6.5。加线是第 1 级（符头与谱线）字形：不可移动，
  * 其他标记（圈号/pima/品位数字）给它让路（[VerticalAvoidance]）。
+ *
+ * # 临时记号（`accidental`，L-D6a）
+ *
+ * `Event.accidental_display` 非空时，在符头左侧发射一个 `accidental` 字形：文本是契约
+ * 的 wire 值（sharp/flat/natural/double_sharp/double_flat），渲染层映射为 SMuFL 码位。
+ * 宽度 = `accidental_width_spaces`、高度 = `accidental_height_spaces`；中心 y 与符头
+ * 中心同高；右边缘与符头左边缘之间留 `accidental_gap_spaces`。x 仍派生自 `event_x`
+ * （实际左包络见 [MinWidthModel.extentsSpaces]），不进纵向避让的移动集合。
+ * 临时记号在所有标注层级（含 NONE）都发射：它决定音高，不是指法提示。
+ * 它作为标记障碍参与 TAB 区的纵向避让（低音音符头伸进标记带时）。
  *
  * # 两阶段：先发射草稿，再纵向分配（T-0301）
  *
@@ -365,6 +376,11 @@ internal class GlyphFactory(
             emitLedgerLines(columnDrafts, event, x, steps, vertical)
         }
 
+        // L-D6a 临时记号：在所有标注层级都发射；x 在符头左侧，中心 y 与符头同高。
+        event.source.accidental_display?.let { accidental ->
+            emitAccidental(columnDrafts, event, accidental, x, vertical)
+        }
+
         // 五线谱符头：x 由「列」唯一决定，左右各半宽，保证符头中心 = event_x。
         val noteheadWidth = rules.notehead_width_spaces * space
         val noteheadHeight = rules.notehead_height_spaces * space
@@ -461,6 +477,35 @@ internal class GlyphFactory(
     }
 
     /**
+     * 临时记号字形（L-D6a）：只占符头左侧，右边缘与符头左边缘留
+     * [LayoutRules.accidental_gap_spaces]；宽度/高度来自 [LayoutRules]。
+     * `text` 用契约 `AccidentalDisplay.wire`，由渲染层映射 SMuFL（排版层不持有字体）。
+     */
+    private fun emitAccidental(
+        columnDrafts: MutableList<GlyphDraft>,
+        event: LayoutEvent,
+        accidental: AccidentalDisplay,
+        x: Double,
+        vertical: VerticalMapper,
+    ) {
+        val space = rules.space_px
+        val width = rules.accidental_width_spaces * space
+        val height = rules.accidental_height_spaces * space
+        val gap = rules.accidental_gap_spaces * space
+        val noteheadHalf = rules.notehead_width_spaces * space / 2.0
+        val centerY = vertical.staffY(event)
+        columnDrafts.addDraft(
+            kind = "accidental",
+            x = x - noteheadHalf - gap - width,
+            y = centerY - height / 2.0,
+            width = width,
+            height = height,
+            text = accidental.wire,
+            eventLinearIndex = event.primary_linear_index,
+        )
+    }
+
+    /**
      * 计算把位号草稿并插回「列块之前」的顺序（列块本身保持原顺序与避让资格）。
      *
      * 输入 [chunks] 已经含全部列块与收尾小节线；把位号按列偏移升序插入，返回新列表。
@@ -538,7 +583,7 @@ internal class GlyphFactory(
             for (draft in chunk.drafts) {
                 if (
                     draft.kind == NOTEHEAD_KIND || draft.kind == REST_KIND ||
-                    draft.kind == LEDGER_LINE_KIND
+                    draft.kind == LEDGER_LINE_KIND || draft.kind == ACCIDENTAL_KIND
                 ) {
                     obstacles.add(draft)
                 }
@@ -663,6 +708,9 @@ internal class GlyphFactory(
 
         /** 把位号的 kind（契约 `Glyph.kind` 是开放字符串；L-D9）。 */
         const val POSITION_KIND: String = "position"
+
+        /** 临时记号的 kind（契约 `Glyph.kind` 是开放字符串；L-D6a）。 */
+        const val ACCIDENTAL_KIND: String = "accidental"
 
         /** 符头/休止的 kind：把位号必须避开它们的包围盒。 */
         const val NOTEHEAD_KIND: String = "notehead"
