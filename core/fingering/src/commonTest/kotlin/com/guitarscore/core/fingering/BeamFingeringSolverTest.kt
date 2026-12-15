@@ -60,6 +60,40 @@ class BeamFingeringSolverTest {
     }
 
     @Test
+    fun openStringPhraseContextIsWiredIntoTheSolverAndCanBeDisabled() {
+        // 把连续空弦罚得足够重，验证路线 §6.4 的乐句语境确实进了搜索，而不是只存在于
+        // SoftCostModel 的单元测试里；关闭开关后回到旧行为（两个 E4 都走空弦）。
+        val defaults = SoftCostRules.builtInDefault()
+        val strongRules = defaults.copy(
+            openString = defaults.openString.copy(
+                consecutiveOpenPenalty = 5.0,
+                sameStringHighNeighborBonus = 0.0,
+                adjacentStringPenalty = 0.0,
+            ),
+        )
+        val problem = FingeringProblem(
+            chords = listOf(chord(0.0, 64), chord(700.0, 64)),
+        )
+        val enabled = BeamFingeringSolver(costModel = SoftCostModel(rules = strongRules))
+            .solve(problem, settings)
+        val disabled = BeamFingeringSolver(
+            costModel = SoftCostModel(rules = strongRules),
+            useOpenStringContext = false,
+        ).solve(problem, settings)
+
+        assertEquals(
+            listOf(2 to 5, 2 to 5),
+            enabled.candidates.first().notes.map { it.stringNumber to it.fret },
+            "连续空弦被加价后，整条最优路径改走按弦（两个事件都不再吃满连续空弦代价）",
+        )
+        assertEquals(
+            listOf(1 to 0, 1 to 0),
+            disabled.candidates.first().notes.map { it.stringNumber to it.fret },
+            "关闭空弦乐句语境后应回到未加价的空弦",
+        )
+    }
+
+    @Test
     fun impossibleShiftIsPrunedAndReportedUnsolvable() {
         val problem = FingeringProblem(
             chords = listOf(
@@ -551,11 +585,37 @@ class BeamFingeringSolverTest {
             shapeEnumerator.enumerate(chord.notes.map { enumerator.enumerate(it.midi) })
         }
         // 与引擎同口径：乐句趋势代价（路线 §4.4）也要进穷举，否则比较的就不是同一套公式。
+        val phrases = PhraseSegmenter(engine.phraseConfig).segment(problem)
         val trendByStep = PhraseTrendPlanner.contexts(
             problem,
-            PhraseSegmenter(engine.phraseConfig).segment(problem),
+            phrases,
             engine.trendCostScale,
         )
+        // 与引擎同口径（T-0203）：路线 §6.4 的空弦乐句语境与 F-02 的旋律破坏分也要进穷举。
+        val melodyLine = MelodyLinePlanner(enumerator).plan(problem, phrases)
+        val samePhraseInto = BooleanArray(problem.stepCount)
+        for (phrase in phrases) {
+            for (step in phrase.firstStep + 1..phrase.lastStep) samePhraseInto[step] = true
+        }
+        fun openStringRouteInto(step: Int): OpenStringRouteContext {
+            val fromStep = step - 1
+            return OpenStringRouteContext(
+                fromMelodyNoteIndex = melodyLine.melodyNoteIndex(fromStep),
+                toMelodyNoteIndex = melodyLine.melodyNoteIndex(step),
+                samePhrase = samePhraseInto.getOrElse(step) { false },
+            )
+        }
+        fun melodyPenaltyOf(step: Int, shape: HandShape): Double {
+            if (!engine.useMelodyFirst || engine.melodyDeviationWeight <= 0.0) return 0.0
+            val melodyIndex = melodyLine.melodyNoteIndex(step)
+            val placement = shape.placementFor(melodyIndex) ?: return 0.0
+            val deviation = melodyLine.deviationAt(
+                step,
+                placement.stringNumber,
+                placement.fret,
+            ) ?: return 0.0
+            return deviation * engine.melodyDeviationWeight
+        }
         var best = Double.POSITIVE_INFINITY
 
         fun walk(step: Int, previous: HandShape?, cost: Double) {
@@ -568,7 +628,7 @@ class BeamFingeringSolverTest {
             for (shape in shapesPerStep[step]) {
                 val stepCost: Double
                 if (previous == null) {
-                    stepCost = model.evaluateShape(shape).total
+                    stepCost = model.evaluateShape(shape).total + melodyPenaltyOf(step, shape)
                 } else {
                     val from = HandShapeStep(
                         previous,
@@ -583,7 +643,8 @@ class BeamFingeringSolverTest {
                         to,
                         check.shift,
                         trend = trendByStep[step],
-                    ).total
+                        openStringContext = openStringRouteInto(step),
+                    ).total + melodyPenaltyOf(step, shape)
                 }
                 walk(step + 1, shape, cost + stepCost)
             }

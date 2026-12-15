@@ -45,6 +45,10 @@ import com.guitarscore.core.theory.FretboardTable
  * @property melodyDeviationWeight 旋律 4b 破坏分进入 `melody` 代价的初始校准权重。
  * @property useVoiceContext 是否把 F-02 重建的声部角色/旋律声部连接交给软代价模型；
  *   默认关闭（2026-12-16 对照显示会拉低黄金集 top-1，见 ADR-034）。
+ * @property useOpenStringContext 路线 §6.4 的空弦乐句语境（T-0203）：把阶段 B 重建的
+ *   旋律音下标与乐句归属交给空弦分项（同弦高把位邻音加分 / 相邻弦邻音减分 / 连续空弦
+ *   减分），只影响空弦代价（不启用声部角色/长音与声部连续性语境）。默认开启；
+ *   false 用于 A/B 对照。
  * @property useAdaptiveBeamWidth F-04 的可选自动加宽：束宽耗尽时用加倍后的束宽重跑，
  *   默认关闭（F-09 的 64 与 400 ms 预算保持）。打开后整段求解与局部重算都使用同一开关，
  *   且共享各自的硬预算。
@@ -62,6 +66,7 @@ data class FingeringSolverSettings(
     val useMelodyFirst: Boolean = true,
     val melodyDeviationWeight: Double = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT,
     val useVoiceContext: Boolean = false,
+    val useOpenStringContext: Boolean = true,
     val useAdaptiveBeamWidth: Boolean = false,
     val maxAdaptiveBeamWidth: Int = BeamSearchSettings.DEFAULT_MAX_ADAPTIVE_BEAM_WIDTH,
 ) {
@@ -197,6 +202,7 @@ class FingeringSolverImpl(
             useMelodyFirst = settings.useMelodyFirst,
             melodyDeviationWeight = settings.melodyDeviationWeight,
             useVoiceContext = settings.useVoiceContext,
+            useOpenStringContext = settings.useOpenStringContext,
         )
         val prepared = prepare(
             timeline = timeline,
@@ -398,6 +404,7 @@ class FingeringSolverImpl(
             useMelodyFirst = settings.useMelodyFirst,
             melodyDeviationWeight = settings.melodyDeviationWeight,
             useVoiceContext = settings.useVoiceContext,
+            useOpenStringContext = settings.useOpenStringContext,
         )
         val localSettings = BeamSearchSettings(
             beamWidth = settings.localBeamWidth,

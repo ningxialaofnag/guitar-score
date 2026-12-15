@@ -168,6 +168,43 @@ data class SoftCostSequenceContext(
 }
 
 /**
+ * 路线 §6.4 空弦软代价的**乐句语境**（T-0203，2026-12-16）：一对相邻事件的旋律音
+ * 下标以及是否同属一个乐句。
+ *
+ * 与 [SoftCostEventContext] 的分工：那份语境描述**单个事件**的角色/长音，只在
+ * `useVoiceContext` 打开时进入声部类软代价；本语境只服务于空弦分项，因此独立成一个
+ * 可选入口——不改变其它分项在 `useVoiceContext=false` 时的默认行为。
+ *
+ * 三类规则（路线 §6.4 的表）：
+ * 1. 旋律空弦周围（前/后一个事件的旋律音）是同弦高把位音 → 加分；
+ * 2. 旋律空弦周围是相邻弦的按弦音 → 小幅减分；
+ * 3. 同一乐句内相邻事件都含空弦 → 连续空弦明显减分（[samePhrase] 控制是否计入）。
+ *
+ * 低音空弦抵扣（`bassRelief`）、旋律与长音的音色/控制加权（`melodyExtra`、
+ * `sustainedExtra`）仍由 [SoftCostEventContext] 提供、随 `useVoiceContext` 开关，
+ * 不在本语境里重复实现，也不因本语境而默认打开。
+ *
+ * @property fromMelodyNoteIndex 前一个事件的旋律音下标（`notes` 下标）；未知为 null。
+ * @property toMelodyNoteIndex 当前事件的旋律音下标；未知为 null。
+ * @property samePhrase 两个事件是否同属一个乐句（连续空弦只在乐句内累计）。
+ */
+data class OpenStringRouteContext(
+    val fromMelodyNoteIndex: Int? = null,
+    val toMelodyNoteIndex: Int? = null,
+    val samePhrase: Boolean = true,
+) {
+
+    init {
+        require(fromMelodyNoteIndex == null || fromMelodyNoteIndex >= 0) {
+            "fromMelodyNoteIndex 不能为负：$fromMelodyNoteIndex"
+        }
+        require(toMelodyNoteIndex == null || toMelodyNoteIndex >= 0) {
+            "toMelodyNoteIndex 不能为负：$toMelodyNoteIndex"
+        }
+    }
+}
+
+/**
  * 一条可解释的代价明细。
  *
  * [contractKind] 直接给出契约 `cost_breakdown.details[].kind` 的七键之一；[subKind] 是

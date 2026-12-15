@@ -191,7 +191,8 @@ data class StretchCostParameters(
  *
  * ## 三个方向的分项
  *
- * - 弹空弦：`timbre + control + 高音弦 + 旋律 + 长音 − 低音抵扣`，夹到非负；
+ * - 弹空弦：`timbre + control + 高音弦 + 旋律 + 长音 − 低音抵扣`，事件合计夹到非负
+ *   （路线 §6.4 的乐句语境加分/减分另计，见 `OpenStringRouteContext`）；
  * - 该弹空弦却按弦：`stopped_opportunity`（旋律**长音**上为音色/揉弦而按弦时乘
  *   `melody_stop_justification` 减免）；
  * - 前一个事件空弦、后一个事件把同一根弦按掉：`string_reuse_damping`（必须消音）。
@@ -221,6 +222,19 @@ data class OpenStringCostParameters(
     val melodyStopJustification: Double,
     /** 前事件空弦、后事件按掉同弦时的消音代价。 */
     val stringReuseDamping: Double,
+    /**
+     * 路线 §6.4：旋律空弦周围是同弦高把位音时的**加分**（从空弦代价里减去）。
+     *
+     * 「周围」= 前或后一个事件的旋律音（阶段 B 重建），同弦且按在
+     * `>= [highPositionFret]` 品：换到空弦反而音色更亮。默认 0 = 关闭（旧行为）。
+     */
+    val sameStringHighNeighborBonus: Double = 0.0,
+    /** 路线 §6.4：旋律空弦周围是相邻弦按弦音时的小幅减分（音色跳变）。 */
+    val adjacentStringPenalty: Double = 0.0,
+    /** 路线 §6.4：同一乐句内相邻事件都含空弦时的明显减分（失去音色控制）。 */
+    val consecutiveOpenPenalty: Double = 0.0,
+    /** 路线 §6.4：「高把位」的起始品；同弦邻居从这一品起才触发加分。 */
+    val highPositionFret: Int = 5,
 ) {
 
     init {
@@ -252,6 +266,18 @@ data class OpenStringCostParameters(
         ) { "melody_stop_justification 必须在 0..1：$melodyStopJustification" }
         require(stringReuseDamping.isFinite() && stringReuseDamping >= 0.0) {
             "string_reuse_damping 必须是非负有限数：$stringReuseDamping"
+        }
+        require(
+            sameStringHighNeighborBonus.isFinite() && sameStringHighNeighborBonus >= 0.0,
+        ) { "same_string_high_neighbor_bonus 必须是非负有限数：$sameStringHighNeighborBonus" }
+        require(adjacentStringPenalty.isFinite() && adjacentStringPenalty >= 0.0) {
+            "adjacent_string_penalty 必须是非负有限数：$adjacentStringPenalty"
+        }
+        require(consecutiveOpenPenalty.isFinite() && consecutiveOpenPenalty >= 0.0) {
+            "consecutive_open_penalty 必须是非负有限数：$consecutiveOpenPenalty"
+        }
+        require(highPositionFret in 1..19) {
+            "high_position_fret 必须在 1..19：$highPositionFret"
         }
     }
 }

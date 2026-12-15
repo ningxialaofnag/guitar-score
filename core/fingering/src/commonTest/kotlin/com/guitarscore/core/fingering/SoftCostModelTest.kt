@@ -644,6 +644,132 @@ class SoftCostModelTest {
         assertTrue(detailed.weighted.move > model.evaluateTransition(from, to, assessment).weighted.move)
     }
 
+    // ── 3b. 路线 §6.4 空弦乐句语境（T-0203） ────────────────────────────────
+
+    @Test
+    fun sameStringHighNeighbourRewardsOpenStringMelody() {
+        val to = t0201Step(openStringShape(1), onsetMs = 2_000.0)
+        val route = OpenStringRouteContext(
+            fromMelodyNoteIndex = 0,
+            toMelodyNoteIndex = 0,
+        )
+
+        // 邻音 1 弦 3 品（低把位）：不相邻、不高把位 → 只有基础空弦代价 0.12。
+        val lowNeighbour = t0201Step(singleNoteShape(1, 3), onsetMs = 0.0)
+        val low = model.evaluateTransition(
+            from = lowNeighbour,
+            to = to,
+            openStringContext = route,
+        )
+        assertEquals(0.12, low.raw.openString, 1e-9)
+        assertFalse(low.raw.details.any { it.subKind.startsWith("open.route64") })
+
+        // 邻音 1 弦 7 品（>= highPositionFret=5）：同弦高把位 → 加分 0.12 → 0.0（夹到非负）。
+        val highNeighbour = t0201Step(singleNoteShape(1, 7), onsetMs = 0.0)
+        val high = model.evaluateTransition(
+            from = highNeighbour,
+            to = to,
+            openStringContext = route,
+        )
+        assertEquals(0.0, high.raw.openString, 1e-9)
+        val bonus = high.raw.details.single { it.subKind == "open.route64.same_string_high" }
+        assertEquals(-0.12, bonus.value, 1e-9)
+        assertTrue(high.raw.openString < low.raw.openString, "同弦高把位邻音应让空弦更便宜")
+    }
+
+    @Test
+    fun adjacentStringMelodyNeighbourPenalisesOpenString() {
+        val to = t0201Step(openStringShape(1), onsetMs = 2_000.0)
+        val route = OpenStringRouteContext(
+            fromMelodyNoteIndex = 0,
+            toMelodyNoteIndex = 0,
+            samePhrase = false,
+        )
+
+        // 邻音在 2 弦（与 1 弦相邻）的按弦音：音色跳变 +0.06。
+        val adjacent = model.evaluateTransition(
+            from = t0201Step(singleNoteShape(2, 3), onsetMs = 0.0),
+            to = to,
+            openStringContext = route,
+        )
+        assertEquals(0.18, adjacent.raw.openString, 1e-9)
+        assertEquals(
+            0.06,
+            adjacent.raw.details.single { it.subKind == "open.route64.adjacent_string" }.value,
+            1e-9,
+        )
+
+        // 邻音在 4 弦（不相邻）：不加价，回到 0.12。
+        val far = model.evaluateTransition(
+            from = t0201Step(singleNoteShape(4, 2), onsetMs = 0.0),
+            to = to,
+            openStringContext = route,
+        )
+        assertEquals(0.12, far.raw.openString, 1e-9)
+        assertFalse(far.raw.details.any { it.subKind == "open.route64.adjacent_string" })
+    }
+
+    @Test
+    fun consecutiveOpenStringsPenaliseWithinAPhraseOnly() {
+        val from = t0201Step(openStringShape(5), onsetMs = 0.0)
+        val to = t0201Step(openStringShape(1), onsetMs = 500.0)
+
+        val samePhrase = model.evaluateTransition(
+            from = from,
+            to = to,
+            openStringContext = OpenStringRouteContext(samePhrase = true),
+        )
+        assertEquals(0.12 + 0.25, samePhrase.raw.openString, 1e-9)
+        assertEquals(
+            0.25,
+            samePhrase.raw.details.single { it.subKind == "open.route64.consecutive" }.value,
+            1e-9,
+        )
+        // 乐句边界两侧各起一句：连续空弦不计。
+        val acrossPhrase = model.evaluateTransition(
+            from = from,
+            to = to,
+            openStringContext = OpenStringRouteContext(samePhrase = false),
+        )
+        assertEquals(0.12, acrossPhrase.raw.openString, 1e-9)
+        assertFalse(acrossPhrase.raw.details.any { it.subKind == "open.route64.consecutive" })
+        // 没有语境（旧行为）时不加减。
+        assertEquals(0.12, model.evaluateTransition(from, to).raw.openString, 1e-9)
+        assertTrue(samePhrase.raw.openString > acrossPhrase.raw.openString)
+    }
+
+    @Test
+    fun routeOpenStringContextMatchesFastTotalPath() {
+        val from = t0201Step(singleNoteShape(1, 7), onsetMs = 0.0)
+        val to = t0201Step(openStringShape(1), onsetMs = 2_000.0)
+        val route = OpenStringRouteContext(
+            fromMelodyNoteIndex = 0,
+            toMelodyNoteIndex = 0,
+        )
+        val assessment = model.hardConstraints.checkTransition(from, to).shift
+        val detailed = model.evaluateTransition(from, to, assessment, openStringContext = route)
+        val fast = model.evaluateTransitionTotal(from, to, assessment, openStringContext = route)
+        assertEquals(detailed.total, fast, 0.0, "排序用快路径与明细必须逐位相同")
+        assertEquals(0.0, detailed.raw.openString, 1e-9)
+    }
+
+    @Test
+    fun sequenceEvaluationAcceptsOpenStringRouteContexts() {
+        val sequence = FingerSequence(
+            listOf(
+                HandShapeStep(openStringShape(5), 0.0, 500.0),
+                HandShapeStep(openStringShape(1), 500.0, 500.0),
+            ),
+        )
+        val contexts = listOf(
+            OpenStringRouteContext(),
+            OpenStringRouteContext(samePhrase = false),
+        )
+        val evaluated = model.evaluate(sequence, openStringContexts = contexts)
+        assertEquals(0.10, evaluated.steps[0].evaluation.raw.openString, 1e-9)
+        assertEquals(0.12, evaluated.steps[1].evaluation.raw.openString, 1e-9)
+    }
+
     // ── 测试用和弦 ────────────────────────────────────────────────────────
 
     /** A 小调开放和弦 x02210：5:0 / 4:2⓶ / 3:2⓷ / 2:1⓵ / 1:0。 */

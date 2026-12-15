@@ -205,9 +205,16 @@ object SoftCostRulesLoader {
                 "stopped_opportunity",
                 "melody_stop_justification",
                 "string_reuse_damping",
+                "same_string_high_neighbor_bonus",
+                "adjacent_string_penalty",
+                "consecutive_open_penalty",
+                "high_position_fret",
             ),
             "open_string",
         )
+        val defaults = SoftCostRules.builtInDefault().openString
+        // 路线 §6.4 的空弦语境四键在 v1.0.0 期间**可选**：旧规则文件缺省时继承内置默认，
+        // 存在但非法仍然报错（可选不等于可以拼错）。与 shift.base_position_cost 同口径。
         return OpenStringCostParameters(
             timbrePenalty = mapping.requiredNode("timbre_penalty", "open_string")
                 .asDouble("open_string.timbre_penalty"),
@@ -230,6 +237,18 @@ object SoftCostRulesLoader {
                 .asDouble("open_string.melody_stop_justification"),
             stringReuseDamping = mapping.requiredNode("string_reuse_damping", "open_string")
                 .asDouble("open_string.string_reuse_damping"),
+            sameStringHighNeighborBonus =
+                mapping.optionalDouble("same_string_high_neighbor_bonus", "open_string")
+                    ?: defaults.sameStringHighNeighborBonus,
+            adjacentStringPenalty =
+                mapping.optionalDouble("adjacent_string_penalty", "open_string")
+                    ?: defaults.adjacentStringPenalty,
+            consecutiveOpenPenalty =
+                mapping.optionalDouble("consecutive_open_penalty", "open_string")
+                    ?: defaults.consecutiveOpenPenalty,
+            highPositionFret =
+                mapping.optionalInt("high_position_fret", "open_string")
+                    ?: defaults.highPositionFret,
         )
     }
 
@@ -378,6 +397,10 @@ object SoftCostRulesLoader {
     /** 可选数值键：不存在返回 null；存在但非法仍然报错（不静默吞掉拼错的值）。 */
     private fun YamlNode.Mapping.optionalDouble(key: String, path: String): Double? =
         entries.firstOrNull { it.key == key }?.value?.asDouble("$path.$key")
+
+    /** 可选整数键：不存在返回 null；存在但非法仍然报错。 */
+    private fun YamlNode.Mapping.optionalInt(key: String, path: String): Int? =
+        entries.firstOrNull { it.key == key }?.value?.asInt("$path.$key")
 
     private fun YamlNode.Mapping.checkAllowedKeys(allowed: Set<String>, path: String) {
         val unknown = entries.map { it.key }.filterNot { it in allowed }

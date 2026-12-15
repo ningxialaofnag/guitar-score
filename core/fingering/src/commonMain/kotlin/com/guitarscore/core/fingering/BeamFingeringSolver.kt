@@ -383,6 +383,10 @@ data class PendingSlur(
  *   [SoftCostModel]（旋律空弦音色/连续与声部连续性项开始生效）。关闭时为中性语境
  *   （所有角色 unknown、无连接）。**默认关闭**：2026-12-16 对照显示仅开启声部语境就会让
  *   五首 top-1 72.1%→65.3%、换把 0.50→0.68，需标注复核后再标定（见 ADR-034）。
+ * @property useOpenStringContext 路线 §6.4 的空弦乐句语境（T-0203）：把阶段 B 重建的
+ *   旋律音下标与乐句归属交给 [SoftCostModel] 的空弦分项（同弦高把位邻音加分 / 相邻
+ *   弦邻音减分 / 连续空弦减分）。**不**启用 `useVoiceContext` 的声部角色、长音与声部
+ *   连续性语境。默认开启；false 用于 A/B 对照（与 §6.4 之前的搜索逐位相同）。
  */
 class BeamFingeringSolver(
     val costModel: SoftCostModel = SoftCostModel(),
@@ -395,6 +399,7 @@ class BeamFingeringSolver(
     val useMelodyFirst: Boolean = true,
     val melodyDeviationWeight: Double = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT,
     val useVoiceContext: Boolean = false,
+    val useOpenStringContext: Boolean = true,
 ) {
 
     init {
@@ -560,6 +565,31 @@ class BeamFingeringSolver(
             } else {
                 emptyList()
             }
+
+        /**
+         * 进入 [step] 的转移是否跨乐句边界：`true` 表示 `step - 1` 与 `step` 属同一
+         * 乐句（连续空弦只在乐句内累计）。乐句覆盖整个问题，边界起点也有定义。
+         */
+        private val samePhraseInto: BooleanArray = BooleanArray(problem.stepCount).also { flags ->
+            for (phrase in phrases) {
+                for (step in phrase.firstStep + 1..phrase.lastStep) flags[step] = true
+            }
+        }
+
+        /**
+         * 路线 §6.4：进入 [stepIndex] 的转移语境（前一个事件 = `stepIndex - 1`）。
+         * 关闭时返回 null，与旧搜索逐位相同。
+         */
+        private fun openStringRouteInto(stepIndex: Int): OpenStringRouteContext? {
+            if (!useOpenStringContext) return null
+            val fromStep = stepIndex - 1
+            if (fromStep < 0 || fromStep >= problem.stepCount) return null
+            return OpenStringRouteContext(
+                fromMelodyNoteIndex = melodyLine.melodyNoteIndex(fromStep),
+                toMelodyNoteIndex = melodyLine.melodyNoteIndex(stepIndex),
+                samePhrase = samePhraseInto.getOrElse(stepIndex) { false },
+            )
+        }
 
         /**
          * 进入某事件的声部连接（同一声部的前一事件旋律音 → 本事件旋律音）。
@@ -909,7 +939,10 @@ class BeamFingeringSolver(
                     val melodyPenalty = melodyPenaltyOf(stepIndex, shape)
                     preparedShapes += PreparedShape(
                         shape = shape,
-                        cost = costModel.evaluateShapeTotal(shape, contextAt(stepIndex)) + melodyPenalty,
+                        cost = costModel.evaluateShapeTotal(
+                            shape,
+                            contextAt(stepIndex),
+                        ) + melodyPenalty,
                         deviation = naturalFingerDeviation(shape, chord.notes.size),
                         melodyPenalty = melodyPenalty,
                     )
@@ -965,7 +998,10 @@ class BeamFingeringSolver(
                 val gripPenalty = melodyPenaltyOf(stepIndex, designated)
                 val grip = PreparedShape(
                     shape = designated,
-                    cost = costModel.evaluateShapeTotal(designated, contextAt(stepIndex)) + gripPenalty,
+                    cost = costModel.evaluateShapeTotal(
+                        designated,
+                        contextAt(stepIndex),
+                    ) + gripPenalty,
                     deviation = naturalFingerDeviation(designated, chord.notes.size),
                     melodyPenalty = gripPenalty,
                 )
@@ -1173,6 +1209,9 @@ class BeamFingeringSolver(
             // 路线 §4.4 的趋势语境：同一步的所有转移共用同一进度/强度，因此缓存按
             // (目标, 源手型, 目标手型) 建键仍然有效。
             val trend = trendByStep[stepIndex]
+            // 路线 §6.4 的空弦乐句语境：同一步的所有转移共用同一对旋律/角色/乐句归属，
+            // 缓存键仍然有效。
+            val openStringRoute = openStringRouteInto(stepIndex)
             val cache = HashMap<Long, CachedTransition>()
             val newBeams = ArrayList<List<Node>>(beams.size)
 
@@ -1253,6 +1292,7 @@ class BeamFingeringSolver(
                                     fromContext = contextAt(node.step),
                                     toContext = contextAt(stepIndex),
                                     trend = trend,
+                                    openStringContext = openStringRoute,
                                 ) + prepared.melodyPenalty
                                 cache[key] = CachedTransition(true, stepCost)
                             }
@@ -1268,6 +1308,7 @@ class BeamFingeringSolver(
                                 fromContext = contextAt(node.step),
                                 toContext = contextAt(stepIndex),
                                 trend = trend,
+                                openStringContext = openStringRoute,
                             ) + prepared.melodyPenalty
                         }
 
@@ -1645,6 +1686,7 @@ class BeamFingeringSolver(
                             fromContext = contextAt(parent.step),
                             toContext = contextAt(node.step),
                             trend = trend,
+                            openStringContext = openStringRouteInto(node.step),
                         )
                         fromIds = parent.noteIds
                     }
@@ -1667,6 +1709,7 @@ class BeamFingeringSolver(
                         fromContext = contextAt(parent.step),
                         toContext = contextAt(node.step),
                         trend = trend,
+                        openStringContext = openStringRouteInto(node.step),
                     )
                     fromIds = parent.noteIds
                 }
@@ -1998,7 +2041,7 @@ class BeamFingeringSolver(
          *
          * 搜索组织、去重规则、tie-break、候选目标、代价快路径任一定义变化都必须升版。
          */
-        const val ALGO_VERSION: String = "fingering-beam/1.6.0"
+        const val ALGO_VERSION: String = "fingering-beam/1.7.0"
 
         /** 「经典把位」的免费区间上限：把位 ≤ 4 不扣分（S6 教学曲目优先低把位）。 */
         const val CLASSIC_FREE_POSITION: Int = 4

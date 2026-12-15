@@ -64,6 +64,10 @@ internal object SoftCostRulesDefaults {
             stoppedOpportunity = 0.30,
             melodyStopJustification = 0.6,
             stringReuseDamping = 0.10,
+            sameStringHighNeighborBonus = 0.12,
+            adjacentStringPenalty = 0.06,
+            consecutiveOpenPenalty = 0.25,
+            highPositionFret = 5,
         ),
         commonPattern = CommonPatternCostParameters(
             barreScale = 1.0,

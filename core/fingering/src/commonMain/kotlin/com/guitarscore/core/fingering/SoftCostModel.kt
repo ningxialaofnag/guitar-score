@@ -38,6 +38,9 @@ import kotlin.math.pow
  * - 该弹空弦却按弦：`stopped_opportunity`（按弦要花左手力气）；**只有旋律长音**为
  *   揉弦/音色而按弦时，乘 `melody_stop_justification` 减免；
  * - 前一个事件空弦、后一个事件把同一根弦按掉：`string_reuse_damping`（必须消音）。
+ * - 路线 §6.4 的乐句语境（[OpenStringRouteContext]，2026-12-16）：旋律空弦前后邻是
+ *   同弦高把位音 → 加分；是相邻弦按弦音 → 小幅减分；同一乐句内相邻事件都含空弦 →
+ *   连续空弦明显减分。特殊项在事件内可正可负，事件合计再夹到非负（契约 `position` ≥ 0）。
  *
  * 依据：空弦省左手、共鸣好、换把少，是古典吉他的常态；只有长音（不能揉弦、衰减快、
  * 无法再塑形）与高音区的音色统一才构成按弦的明确音乐理由。
@@ -169,6 +172,8 @@ class SoftCostModel(
      * @param fromContext 前事件的音角色/长音。
      * @param toContext 当前事件的音角色/长音。
      * @param trend 目标事件所在乐句的趋势语境（路线 §4.4）；`null` 或平缓时不加趋势代价。
+     * @param openStringContext 路线 §6.4 空弦分项的乐句语境（旋律音下标/是否同乐句）；
+     *   `null` 时与旧行为一致（不做三类语境规则）。
      * @throws IllegalArgumentException 事件时间不递增、声部连接下标不存在或一端重复。
      */
     fun evaluateTransition(
@@ -178,6 +183,7 @@ class SoftCostModel(
         fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
         toContext: SoftCostEventContext = SoftCostEventContext.NONE,
         trend: PhraseTrendContext? = null,
+        openStringContext: OpenStringRouteContext? = null,
     ): SoftCostEvaluation {
         val check = hardConstraints.checkTransition(from, to)
         return evaluateTransition(
@@ -188,6 +194,7 @@ class SoftCostModel(
             fromContext = fromContext,
             toContext = toContext,
             trend = trend,
+            openStringContext = openStringContext,
         )
     }
 
@@ -205,6 +212,7 @@ class SoftCostModel(
         fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
         toContext: SoftCostEventContext = SoftCostEventContext.NONE,
         trend: PhraseTrendContext? = null,
+        openStringContext: OpenStringRouteContext? = null,
     ): SoftCostEvaluation {
         require(to.onsetMs > from.onsetMs) {
             "相邻事件的 onset 必须严格递增：${from.onsetMs} → ${to.onsetMs}"
@@ -221,8 +229,13 @@ class SoftCostModel(
         val details = ArrayList<SoftCostDetail>()
         val tension = tensionModel.costOf(to.shape)
         val stretch = stretchCost(tension, to.shape, details)
-        val open = openStringCost(to.shape, toContext, details) +
-            openStringDamping(from.shape, to.shape, details)
+        val open = combinedOpenCost(
+            from = from.shape,
+            to = to.shape,
+            toContext = toContext,
+            route = openStringContext,
+            details = details,
+        )
         val common = commonPatternCost(tension, to.shape, details)
         val baseShift = shiftCost(assessment, details)
         val shift = baseShift + trendCost(assessment, baseShift, trend, details)
@@ -261,9 +274,13 @@ class SoftCostModel(
     fun evaluate(
         sequence: FingerSequence,
         context: SoftCostSequenceContext = SoftCostSequenceContext.NONE,
+        openStringContexts: List<OpenStringRouteContext> = emptyList(),
     ): SoftCostSequence {
         require(context.events.size <= sequence.steps.size) {
             "事件语境 ${context.events.size} 个，多于序列事件 ${sequence.steps.size} 个"
+        }
+        require(openStringContexts.size <= sequence.steps.size) {
+            "空弦乐句语境 ${openStringContexts.size} 个，多于序列事件 ${sequence.steps.size} 个"
         }
         for (transition in context.transitions) {
             require(transition.targetStep in 1 until sequence.steps.size) {
@@ -286,6 +303,7 @@ class SoftCostModel(
                     voiceLinks = context.linksFor(index),
                     fromContext = context.eventAt(index - 1),
                     toContext = context.eventAt(index),
+                    openStringContext = openStringContexts.getOrNull(index),
                 ),
             )
         }
@@ -340,6 +358,7 @@ class SoftCostModel(
      * @param voiceLinks 声部连接；缺省不评估声部项（本模块拿不到可靠的声部匹配）。
      * @param trend 目标事件所在乐句的趋势语境（路线 §4.4）；必须与
      *   [evaluateTransition] 的明细路径传同一个值，否则排序与展示会不一致。
+     * @param openStringContext 路线 §6.4 空弦语境；必须与 [evaluateTransition] 传同一个值。
      */
     fun evaluateTransitionTotal(
         from: HandShapeStep,
@@ -349,6 +368,7 @@ class SoftCostModel(
         fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
         toContext: SoftCostEventContext = SoftCostEventContext.NONE,
         trend: PhraseTrendContext? = null,
+        openStringContext: OpenStringRouteContext? = null,
     ): Double {
         require(to.onsetMs > from.onsetMs) {
             "相邻事件的 onset 必须严格递增：${from.onsetMs} → ${to.onsetMs}"
@@ -363,10 +383,13 @@ class SoftCostModel(
         }
         val tension = tensionModel.costOf(to.shape)
         val stretch = weights.stretch * stretchCost(tension, to.shape, null)
-        val open = weights.openString * (
-            openStringCost(to.shape, toContext, null) +
-                openStringDamping(from.shape, to.shape, null)
-            )
+        val open = weights.openString * combinedOpenCost(
+            from = from.shape,
+            to = to.shape,
+            toContext = toContext,
+            route = openStringContext,
+            details = null,
+        )
         val common = weights.commonPattern * commonPatternCost(tension, to.shape, null)
         val baseShift = shiftCost(assessment, null)
         val shift = weights.shift * (baseShift + trendCost(assessment, baseShift, trend, null))
@@ -564,6 +587,142 @@ class SoftCostModel(
 
     // ── 3. 空弦偏好 ───────────────────────────────────────────────────────
 
+    /**
+     * 空弦分项的合计原始代价：事件内静态项 + 同弦消音 + 路线 §6.4 的乐句语境规则。
+     *
+     * 事件合计夹到非负——契约 `cost_breakdown.position` 必须 ≥ 0，且「加分」只在空弦
+     * 分项内部抵消，不能把别的分项抵消掉。明细里每条仍如实保留正负号。
+     */
+    private fun combinedOpenCost(
+        from: HandShape,
+        to: HandShape,
+        toContext: SoftCostEventContext,
+        route: OpenStringRouteContext?,
+        details: MutableList<SoftCostDetail>?,
+    ): Double {
+        val raw = openStringCost(to, toContext, details) +
+            openStringDamping(from, to, details) +
+            openStringRouteCost(from, to, route, details)
+        return max(0.0, raw)
+    }
+
+    /**
+     * 路线 §6.4 的空弦乐句语境规则（T-0203，2026-12-16）。
+     *
+     * | 场景 | 方向 | 计入方式 |
+     * |---|---|---|
+     * | 旋律空弦，相邻旋律音在同弦 `>= highPositionFret` 品 | 加分（−） | 逐邻音 |
+     * | 旋律空弦，相邻旋律音在相邻弦的按弦音 | 小幅减分（+） | 逐邻音 |
+     * | 同一乐句内相邻事件都含空弦 | 明显减分（+） | 每次转移一次 |
+     *
+     * 「周围」= 前一个事件与后一个事件的旋律音；前邻在当前转移里算，后邻在下一个转移
+     * 里算（即从事件作为 `from` 时补记），因此 `evaluateTransition` 与
+     * `buildCandidate` 用同一对 `from`/`to` 得到同一数值。相邻弦规则只看**按弦**的
+     * 邻音——两个空弦相邻属于「连续多个空弦」，不重复计。低音空弦的抵扣由角色语境
+     * （`bassRelief`）处理，不在这里重复。
+     */
+    private fun openStringRouteCost(
+        from: HandShape,
+        to: HandShape,
+        context: OpenStringRouteContext?,
+        details: MutableList<SoftCostDetail>?,
+    ): Double {
+        if (context == null) return 0.0
+        val parameters = rules.openString
+        val threshold = parameters.highPositionFret
+        val fromMelody = context.fromMelodyNoteIndex?.let { from.placementFor(it) }
+        val toMelody = context.toMelodyNoteIndex?.let { to.placementFor(it) }
+        var total = 0.0
+
+        fun neighbourAdjustment(
+            open: FingerPlacement,
+            neighbour: FingerPlacement,
+            openIsTo: Boolean,
+        ) {
+            if (!open.isOpen || neighbour.isOpen) return
+            val bonusSubKind = "open.route64.same_string_high"
+            val adjacentSubKind = "open.route64.adjacent_string"
+            if (neighbour.stringNumber == open.stringNumber && neighbour.fret >= threshold) {
+                val bonus = parameters.sameStringHighNeighborBonus
+                if (bonus <= 0.0) return
+                total -= bonus
+                if (details != null) {
+                    details += SoftCostDetail(
+                        item = SoftCostItem.OPEN_STRING,
+                        subKind = bonusSubKind,
+                        description = "路线 §6.4：旋律空弦 ${open.stringNumber} 弦 ${open.pitchName} 的" +
+                            "${if (openIsTo) "前" else "后"}邻旋律音是同弦 ${neighbour.fret} 品的高把位音，" +
+                            "空弦反而音色更亮：加分 ${formatCost(bonus)}",
+                        value = -bonus,
+                        fromNoteIndex = if (openIsTo) {
+                            context.fromMelodyNoteIndex
+                        } else {
+                            context.toMelodyNoteIndex
+                        },
+                        toNoteIndex = if (openIsTo) {
+                            context.toMelodyNoteIndex
+                        } else {
+                            context.fromMelodyNoteIndex
+                        },
+                    )
+                }
+            } else if (abs(neighbour.stringNumber - open.stringNumber) == 1) {
+                val penalty = parameters.adjacentStringPenalty
+                if (penalty <= 0.0) return
+                total += penalty
+                if (details != null) {
+                    details += SoftCostDetail(
+                        item = SoftCostItem.OPEN_STRING,
+                        subKind = adjacentSubKind,
+                        description = "路线 §6.4：旋律空弦 ${open.stringNumber} 弦 ${open.pitchName} 的" +
+                            "${if (openIsTo) "前" else "后"}邻旋律音在相邻的 ${neighbour.stringNumber} 弦，" +
+                            "音色跳变：小幅减分 ${formatCost(penalty)}",
+                        value = penalty,
+                        fromNoteIndex = if (openIsTo) {
+                            context.fromMelodyNoteIndex
+                        } else {
+                            context.toMelodyNoteIndex
+                        },
+                        toNoteIndex = if (openIsTo) {
+                            context.toMelodyNoteIndex
+                        } else {
+                            context.fromMelodyNoteIndex
+                        },
+                    )
+                }
+            }
+        }
+
+        if (toMelody != null && fromMelody != null) {
+            neighbourAdjustment(open = toMelody, neighbour = fromMelody, openIsTo = true)
+            neighbourAdjustment(open = fromMelody, neighbour = toMelody, openIsTo = false)
+        }
+
+        if (
+            context.samePhrase &&
+            from.openPlacements.isNotEmpty() &&
+            to.openPlacements.isNotEmpty()
+        ) {
+            val penalty = parameters.consecutiveOpenPenalty
+            if (penalty > 0.0) {
+                total += penalty
+                if (details != null) {
+                    details += SoftCostDetail(
+                        item = SoftCostItem.OPEN_STRING,
+                        subKind = "open.route64.consecutive",
+                        description = "路线 §6.4：同一乐句内连续多个空弦（前事件空弦 " +
+                            "${from.openPlacements.size} 个、本事件空弦 ${to.openPlacements.size} 个），" +
+                            "失去音色控制：明显减分 ${formatCost(penalty)}",
+                        value = penalty,
+                        fromPosition = from.position,
+                        toPosition = to.position,
+                    )
+                }
+            }
+        }
+        return total
+    }
+
     private fun openStringCost(
         shape: HandShape,
         context: SoftCostEventContext,
@@ -587,7 +746,9 @@ class SoftCostModel(
                 val relief = if (role == VoiceRole.BASS) parameters.bassRelief else 0.0
                 val beforeClamp = parameters.timbrePenalty +
                     parameters.controlPenalty + treble + melody + sustained - relief
-                val contribution = max(0.0, beforeClamp)
+                // 路线 §6.4：空弦的特殊项可正可负——低音抵扣可以让单项为负；分项合计
+                // 在事件末尾夹到非负（契约 position ≥ 0），明细保留真实符号。
+                val contribution = beforeClamp
                 total += contribution
                 components += 1
                 if (details != null) {
@@ -602,7 +763,7 @@ class SoftCostModel(
                             "旋律 ${formatCost(melody)} + " +
                             "长音 ${formatCost(sustained)} − " +
                             "低音抵扣 ${formatCost(relief)} = ${formatCost(beforeClamp)}，" +
-                            "夹到非负后 ${formatCost(contribution)}",
+                            "（分项合计夹到非负）",
                         value = contribution,
                         fromNoteIndex = noteIndex,
                     )
@@ -652,7 +813,7 @@ class SoftCostModel(
                 toPosition = shape.position,
             )
         }
-        return total
+        return max(0.0, total)
     }
 
     /**
@@ -1081,8 +1242,10 @@ class SoftCostModel(
          * 的 `version` 表达，不混进算法版本。
          *
          * 1.1.0：换把加基础换把位成本；声部项不再计换把；空弦按弦折扣只给旋律长音。
+         * 1.3.0：空弦新增路线 §6.4 的乐句语境规则（同弦高把位邻音加分 / 相邻弦减分 /
+         * 连续空弦减分），并经 [OpenStringRouteContext] 同时接上重建声部与长音语境。
          */
-        const val ALGO_VERSION: String = "fingering-soft-cost/1.2.0"
+        const val ALGO_VERSION: String = "fingering-soft-cost/1.3.0"
 
         /**
          * 明细的稳定排序：六项枚举顺序 → 细分名 → 音下标 → 把位。
