@@ -9,6 +9,7 @@ import com.guitarscore.core.fingering.PhraseTrendKind
 import com.guitarscore.core.fingering.VoiceRoleCounts
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -160,6 +161,46 @@ class RouteMetricsTest {
         assertTrue(line.contains("move 10.0%"), line)
         assertTrue(line.contains("barre 30.0%"), line)
         assertTrue(line.contains("求解 12 ms"), line)
+    }
+
+    @Test
+    fun `诊断行汇报束宽加宽历史`() {
+        val diagnostics = FingeringDiagnostics(
+            rangeFirstStep = 0,
+            rangeLastStep = 1,
+            steps = 2,
+            notes = 2,
+            phrases = listOf(
+                PhraseDiagnostic(
+                    index = 0,
+                    firstStep = 0,
+                    lastStep = 1,
+                    startMeasure = 0,
+                    endMeasure = 0,
+                    stepCount = 2,
+                    noteCount = 2,
+                    boundaryAfter = PhraseBoundaryReason.END,
+                    trendKind = PhraseTrendKind.FLAT,
+                    trendStrength = 0.0,
+                    trendEffectiveStrength = 0.0,
+                    truncatedSteps = 0,
+                ),
+            ),
+            unsolvableClusters = emptyList(),
+            beamWidth = 128,
+            beamTruncatedSteps = emptyList(),
+            beamTruncatedPhrases = 0,
+            shapesEnumerated = 10,
+            shapesCappedEvents = 0,
+            voiceRoles = VoiceRoleCounts(melody = 2, bass = 0, inner = 0, unknown = 0),
+            costTotals = CostTotals(1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+            elapsedMs = 20,
+            beamWidthInitial = 64,
+            beamWidthsTried = listOf(64, 128),
+        )
+        val line = renderDiagnosticLine(diagnostics)
+        assertTrue(line.contains("束宽 64→128（加宽 1 次）耗尽乐句 0（步 0）"), line)
+        assertFalse(line.contains("束宽 128 耗尽"), line)
     }
 
     private fun missCandidate(

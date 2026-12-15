@@ -3,6 +3,7 @@ package com.guitarscore.tools.scorelint
 import com.guitarscore.contract.FingeringAssignment
 import com.guitarscore.contract.FingeringSolution
 import com.guitarscore.contract.LinearEvent
+import com.guitarscore.core.fingering.BeamSearchSettings
 import com.guitarscore.core.fingering.CostTotals
 import com.guitarscore.core.fingering.FingeringDiagnostics
 import com.guitarscore.core.fingering.MelodyLinePlanner
@@ -38,6 +39,10 @@ import java.util.Locale
  * `--melody-weight <x>` 临时覆盖初始权重（默认 0.005），`--no-voice-context` 关闭声部
  * 角色/连接进入软代价（本来默认关闭）。这三个开关只用于 A/B 标定，不改变度量口径；
  * 对照见 `docs/handoff/route-melody.md`。
+ * `--adaptive-beam` 打开 F-04 的自动加宽（束宽耗尽后加倍重跑），`--adaptive-beam-max <n>`
+ * 设上限（默认 256）；默认关闭，F-09 的初始 64 与 400 ms 预算不变。打开后仍受同一
+ * `time_budget_ms` 约束，超预算的行会按求解失败报告。
+ * `--beam-width <n>` 覆盖初始束宽（默认 64，只用于 A/B 与 F-04 实验；F-09 不变）。
  *
  * 黄金集五首仍是 `pending_expert_review`（协议 §0），所以默认退出码 0、只报告；
  * `--strict` 才按门槛给退出码 1。即便 `--strict` 通过，也只能说明当前这套机器标注
@@ -54,6 +59,9 @@ internal object RouteMetricsCommand {
         var useMelodyFirst = true
         var melodyDeviationWeight = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT
         var useVoiceContext = false
+        var beamWidth = Pipeline.DEFAULT_BEAM_WIDTH
+        var useAdaptiveBeamWidth = false
+        var maxAdaptiveBeamWidth = BeamSearchSettings.DEFAULT_MAX_ADAPTIVE_BEAM_WIDTH
         var index = 0
         while (index < args.size) {
             when (val arg = args[index]) {
@@ -70,6 +78,19 @@ internal object RouteMetricsCommand {
                         ?: throw UsageError("--melody-weight 需要一个非负数")
                     melodyDeviationWeight = raw.toDoubleOrNull()
                         ?: throw UsageError("--melody-weight 不是数字：$raw")
+                }
+                "--adaptive-beam" -> useAdaptiveBeamWidth = true
+                "--beam-width" -> {
+                    val raw = args.getOrNull(++index)
+                        ?: throw UsageError("--beam-width 需要一个正整数")
+                    beamWidth = raw.toIntOrNull()?.takeIf { it > 0 }
+                        ?: throw UsageError("--beam-width 必须是正整数：$raw")
+                }
+                "--adaptive-beam-max" -> {
+                    val raw = args.getOrNull(++index)
+                        ?: throw UsageError("--adaptive-beam-max 需要一个正整数")
+                    maxAdaptiveBeamWidth = raw.toIntOrNull()?.takeIf { it > 0 }
+                        ?: throw UsageError("--adaptive-beam-max 必须是正整数：$raw")
                 }
                 else -> {
                     if (arg.startsWith("-")) throw UsageError("未知选项：$arg")
@@ -94,14 +115,26 @@ internal object RouteMetricsCommand {
         printField(
             "求解模式",
             "旋律优先=${if (useMelodyFirst) "开" else "关"}（权重 $melodyDeviationWeight）；" +
-                "声部语境=${if (useVoiceContext) "开" else "关"}",
+                "声部语境=${if (useVoiceContext) "开" else "关"}；" +
+                "初始束宽=$beamWidth；" +
+                "自适应束宽=${if (useAdaptiveBeamWidth) "开（上限 $maxAdaptiveBeamWidth）" else "关"}",
         )
         printField(
             "边界",
             "硬约束只复检 H1–H5 与 H10/H11；H-06..H-09、H-12..H-32 尚未纳入本命令",
         )
 
-        val rows = annotations.map { runOne(it, useMelodyFirst, melodyDeviationWeight, useVoiceContext) }
+        val rows = annotations.map {
+            runOne(
+                it,
+                useMelodyFirst,
+                melodyDeviationWeight,
+                useVoiceContext,
+                beamWidth,
+                useAdaptiveBeamWidth,
+                maxAdaptiveBeamWidth,
+            )
+        }
         val scored = rows.filter { it.error == null }
 
         println()
@@ -264,6 +297,9 @@ internal object RouteMetricsCommand {
         useMelodyFirst: Boolean,
         melodyDeviationWeight: Double,
         useVoiceContext: Boolean,
+        beamWidth: Int,
+        useAdaptiveBeamWidth: Boolean,
+        maxAdaptiveBeamWidth: Int,
     ): RouteRow {
         val name = annotationFile.name.removeSuffix(".annotation.json")
         return try {
@@ -283,6 +319,9 @@ internal object RouteMetricsCommand {
                 useMelodyFirst = useMelodyFirst,
                 melodyDeviationWeight = melodyDeviationWeight,
                 useVoiceContext = useVoiceContext,
+                beamWidth = beamWidth,
+                useAdaptiveBeamWidth = useAdaptiveBeamWidth,
+                maxAdaptiveBeamWidth = maxAdaptiveBeamWidth,
             )
             if (outcome is SolveOutcome.Failed) {
                 return RouteRow.failed(name, outcome.message)
@@ -549,9 +588,14 @@ internal fun renderDiagnosticLine(d: FingeringDiagnostics): String {
             "righthand ${cost.share(cost.righthand).percent()} barre ${cost.share(cost.barre).percent()} " +
             "position ${cost.share(cost.position).percent()}"
     }
+    val beamText = if (d.beamWidened) {
+        "束宽 ${d.beamWidthInitial}→${d.beamWidth}（加宽 ${d.beamWideningAttempts} 次）耗尽"
+    } else {
+        "束宽 ${d.beamWidth} 耗尽"
+    }
     return "乐句 ${d.phraseCount}、事件步 ${d.steps}、音 ${d.notes}、" +
         "手型枚举 ${d.shapesEnumerated}（被单事件上限截断 ${d.shapesCappedEvents} 次）、" +
-        "束宽 ${d.beamWidth} 耗尽乐句 ${d.beamTruncatedPhrases}（步 ${d.beamTruncatedSteps.size}）、" +
+        "${beamText}乐句 ${d.beamTruncatedPhrases}（步 ${d.beamTruncatedSteps.size}）、" +
         "声部角色 旋律${roles.melody}/低音${roles.bass}/内声部${roles.inner}/未知${roles.unknown}、" +
         "旋律线 来源${d.melodySource?.label ?: "-"}${if (d.melodyUncertain) "（不确定）" else ""}" +
         "、放宽步 ${d.melodyRelaxedSteps.size}、4b 破坏分合计 ${d.melodyDeviationTotal}、" +

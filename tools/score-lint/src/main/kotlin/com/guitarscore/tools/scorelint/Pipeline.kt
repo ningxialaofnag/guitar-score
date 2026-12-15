@@ -15,10 +15,11 @@ import com.guitarscore.contract.SolveOptions
 import com.guitarscore.contract.WeightTable
 import com.guitarscore.contract.StringTuning as ContractStringTuning
 import com.guitarscore.contract.Tuning as ContractTuning
+import com.guitarscore.core.fingering.BeamSearchSettings
+import com.guitarscore.core.fingering.FingeringDiagnostics
 import com.guitarscore.core.fingering.FingeringKnowledgeBase
 import com.guitarscore.core.fingering.FingeringSolverImpl
 import com.guitarscore.core.fingering.FingeringSolverSettings
-import com.guitarscore.core.fingering.FingeringDiagnostics
 import com.guitarscore.core.fingering.MelodyLinePlanner
 import com.guitarscore.core.fingering.SoftCostRules
 import com.guitarscore.core.model.Tuning as ModelTuning
@@ -95,14 +96,20 @@ internal object Pipeline {
      *
      * @param maxCandidates 1..3（契约 `max_candidates` 的上限）。
      * @param timeBudgetMs 契约硬预算；超预算 = 质量失败，不是输入错误。
+     * @param beamWidth 初始束宽；默认 F-09 的 64，只用于 A/B 与 F-04 实验。
+     * @param useAdaptiveBeamWidth F-04 的可选自动加宽（默认关闭；打开后仍受 timeBudgetMs 约束）。
+     * @param maxAdaptiveBeamWidth 自动加宽上限。
      */
     fun solve(
         loaded: LoadedScore,
         maxCandidates: Int = 3,
         timeBudgetMs: Int = DEFAULT_TIME_BUDGET_MS,
+        beamWidth: Int = DEFAULT_BEAM_WIDTH,
         useMelodyFirst: Boolean = true,
         melodyDeviationWeight: Double = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT,
         useVoiceContext: Boolean = false,
+        useAdaptiveBeamWidth: Boolean = false,
+        maxAdaptiveBeamWidth: Int = BeamSearchSettings.DEFAULT_MAX_ADAPTIVE_BEAM_WIDTH,
     ): SolveOutcome {
         if (loaded.soundingEvents.isEmpty()) {
             // 整曲没有发声事件：契约求解器明确拒绝这种输入（不是崩溃），这里给空结果。
@@ -116,13 +123,15 @@ internal object Pipeline {
                 useMelodyFirst = useMelodyFirst,
                 melodyDeviationWeight = melodyDeviationWeight,
                 useVoiceContext = useVoiceContext,
+                useAdaptiveBeamWidth = useAdaptiveBeamWidth,
+                maxAdaptiveBeamWidth = maxAdaptiveBeamWidth,
             ),
         )
         // 知识库句柄：生产实现已在 :core:fingering 的 FingeringKnowledgeBase（T-0305 顺手
         // 补上的欠账）。工具不再自己写一份，避免两套权重映射。
         val knowledgeBase = FingeringKnowledgeBase().load(loaded.score.tuning.tuning_id)
         val options = SolveOptions(
-            beam_width = DEFAULT_BEAM_WIDTH,
+            beam_width = beamWidth,
             max_candidates = maxCandidates.coerceIn(1, 3),
             time_budget_ms = timeBudgetMs,
             max_shapes_per_event = DEFAULT_MAX_SHAPES_PER_EVENT,
