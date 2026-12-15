@@ -3013,6 +3013,64 @@ L-D6b 把符杠画成水平矩形，高度取组内最高音（上符干）或�
   `core-test/visual`（12-rhythm.png、14-dots.png）、`docs/handoff/route-beam-slope.md`
   （新）、`route-diff.md`、`route-rhythm.md`、`renderer.md`、`agents/status.yaml`。
 
+### ADR-054：装饰音独立列、小符头与斜杠（L-D6g，T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6g）、T-0306（视觉回归）
+- 证据：`LayoutModel.buildColumns` 的装饰音分列、`GlyphFactory.emitGraceRhythmGlyphs`、
+  `LayoutRules.grace_note_scale/grace_note_spacing_spaces`、
+  `SystemPainter.drawGraceSlash`（`core/layout`、`ui/render`）；
+  `GraceGlyphTest` 新增 9 例、`RendererContractTest` 新增 1 例；
+  `:core:layout:jvmTest` 175→**184**、`:ui:jvmTest` 89→**90**、
+  全仓 `jvmTest` 1358→**1368** 例全绿；视觉 16 例（新增 `16-grace-notes`，
+  旧 15 张逐文件未变），**16/16 0 px**；iOS arm64 与 Android `assembleDebug`
+  通过；详见 [`docs/handoff/route-grace.md`](../handoff/route-grace.md)。
+
+#### 背景
+
+L-D6b 把 `duration_tick=0` 的装饰音排除在时值推导之外，结果 `is_grace=true` 的事件
+在五线谱上没有任何字形（TAB 侧仍按弦品发射）。同时装饰音与主音共享 onset：若留在
+同一列，会共用一根符干/一个 x，主音 x 无法表达「装饰音在它前面」。本批先修列模型，
+再补小符头、缩小的符干和斜杠。
+
+#### 决定
+
+1. **不新增契约字段。** 同一 onset 的装饰音按书写顺序拆成主音之前的独立列；连续且
+   `chord_id` 相同的装饰音合为一列，主音仍合并在最后一列。装饰音若是小节首列，由它
+   承担 `is_measure_start`；主音列不再是小节断点。
+2. **0 tick 不猜时值。** 只发小符头、符干、斜杠，不发 `flag`/`beam`、不推断附点；
+   MusicXML `<type>`/`slash` 未进契约，装饰音类型是已知缺口。
+3. **统一缩放口径。** 新增 `grace_note_scale=0.75`（0.4..1.0），小符头、符干长/粗
+   都按该比例；斜杠盒由普通符头宽×1.10、高×0.75 派生，穿过符头/符干。
+4. **同 onset 固定小间距。** 装饰音列之间、最后一个装饰音到主音之间使用
+   `grace_note_spacing_spaces=1.2`（实际取 max(固定间距, 宽度包络下限)）；
+   装饰音列不套普通 1.5 space 最小宽度。0 tick 导致不能用时间弹性间距。
+5. **开放 kind 传比例。** `notehead.text="grace:<千分比>"` 交给渲染层缩放 Bravura
+   黑符头；`grace_slash` 是新增开放 kind，渲染层从盒左下画到右上，线宽来自
+   `RenderRules.grace_slash_stroke_spaces=0.09`。
+6. **规则/版本。** 规则 1.11.0→**1.12.0**（演奏预设同步）、`ENGINE_VERSION`
+   0.14.0→**0.15.0**、`RenderRules` 1.1.0→**1.2.0**；`layout_id` 加入缩放与间距。
+7. **视觉门禁。** 新增 `16-grace-notes`（8 个装饰音、20 个事件）；旧 15 张逐文件
+   未变，普通检查 16/16 0 px；基线 15→16 张、237→258 KB。
+
+#### 后果
+
+- 正面：装饰音第一次出现在五线谱侧，且排在主音之前、有自己的 event_x；能和主音
+  同时有不同符干方向；多个装饰音保持紧凑；主音原有符尾/符杠不受影响；装饰音不改变
+  既有非装饰音的布局与视觉基线。
+- 代价/已知边界：装饰音没有类型/符尾/符杠/斜杠开关；临时记号与加线仍按普通尺寸；
+  多声部装饰音统一排到所有主音前；不参与系统上下留白重算；真实出版谱尚未逐页复核。
+- 未做（后续）：符杠缺口、系统上/下留白按符干/符杠/小符头重算、L-D10 高把位密集
+  16 分整页场景、装饰音类型进契约。
+- 影响：`core/layout`（LayoutModel/RhythmModel/MinWidthModel/GlyphFactory/LayoutRules/
+  ScoreLayoutEngine/GraceGlyphTest/LayoutContractEdgeTest）、`ui/render`
+  （RenderRules/SystemPainter/RendererContractTest）、`core-test/visual`
+  （VisualMain/README/baseline/manifest/16-grace-notes.png）、
+  `_ci/visual-check.sh`（注释同步到 16）、
+  `docs/handoff/route-grace.md`（新）、`route-diff.md`、`route-rhythm.md`、
+  `agents/status.yaml` 的 T-0301/T-0306。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

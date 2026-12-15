@@ -146,11 +146,12 @@ ui/preview/                           ← :ui:preview，开发用可执行程序
 | `staff_line` / `string_line` | `glyph.x` .. `x+width` | `glyph.y + height/2` | 线宽 = `max(height×scale, min_stroke)` |
 | `barline` | `glyph.x`，宽 = `width` | `glyph.y`，高 = `height` | 填充矩形 |
 | `clef` | 墨迹左缘对齐 `glyph.x` | 基线 = 从下往上第 2 条谱线 | SMuFL G 谱号，em = 4 space |
-| `notehead` | **墨迹中心 = 字形盒中心** | 同上 | SMuFL `U+E0A4`，em = 4 space |
+| `notehead` | **墨迹中心 = 字形盒中心** | 同上 | SMuFL `U+E0A4`，em = 4 space；`text="grace:<千分比>"` 时按同一比例缩放（L-D6g，斜杠另画） |
 | `rest` | 墨迹水平中心 = 盒中心 | **盒心 = SMuFL 原点**（全休止符第四线，其余中线） | `Smufl.rest(text)` 映射 `U+E4E3..U+E4E9`（null/未知 → `U+E4E5`）；字形按基线落在盒心，全休止符向下挂、二分向上坐 |
 | `stem` | 盒宽 = 符干粗 | `glyph.y .. y+height` | 填充矩形 |
 | `flag` | 墨迹左缘贴 `glyph.x` | 墨迹端点对齐杆端（上符干顶 / 下符干底） | `Smufl.flag(text)` 映射 Bravura 符尾；无字体时画短斜线 |
 | `beam` | `glyph.x .. x+width` | 水平时 `y..y+height`；斜杠由 `text="s:<千分比>"` 决定右端 | 水平用填充矩形；斜符杠用粗线（butt 端帽）画实心四边形，`y` 为左端外缘 |
+| `grace_slash` | `glyph.x .. x+width` | `glyph.y .. y+height` | 从盒左下到右上画线（L-D6g）；线宽 = `RenderRules.grace_slash_stroke_spaces`，位置/长度只读盒 |
 | `fret_number` | 中心 = 盒中心（按 advance 居中） | 用 capHeight 居中到弦线 | 字号 = `glyph.height`；弦线在数字背后断开 |
 | `left_finger` | 中心 = 盒中心 | 同上 | **矢量圆环 + SMuFL fingering 数字**（§4.3） |
 | `right_finger` | 中心 = 盒中心 | capHeight 居中 | 正文字体 p/i/m/a，字号 = `glyph.height` |
@@ -386,8 +387,9 @@ Compose `ImageBitmap(w,h)` 会抛
 ≥ `MIN_LEDGER_OVERHANG_SPACES`（0.2 space）。
 
 仍未产出：力度、调号/拍号宽度、反复记号（`|:` `:|`、一二房）、双小节线、弱起小节。
-符干/符尾/符杠/临时记号/附点/休止符时值/延音线/连音线弧已由 L-D6a..L-D6f 产出
-（见 [`route-beam-slope.md`](route-beam-slope.md)、[`route-arcs.md`](route-arcs.md)）。渲染层对未知 kind 的处理是**跳过并记账**
+符干/符尾/符杠/临时记号/附点/休止符时值/延音线/连音线弧/装饰音小符头/斜杠已由
+L-D6a..L-D6g 产出（见 [`route-beam-slope.md`](route-beam-slope.md)、
+[`route-arcs.md`](route-arcs.md)、[`route-grace.md`](route-grace.md)）。渲染层对未知 kind 的处理是**跳过并记账**
 （`RenderStats.unknown_kinds`），所以排版层以后新增 kind 时不会崩，但也不会自动画出来：
 新增一种 kind 需要在 `SystemPainter` 里加一个分支 + 一条断言。
 
