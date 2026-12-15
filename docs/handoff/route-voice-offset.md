@@ -129,8 +129,11 @@ righthand 39、semantic 83、theory 32、ios:app 179、ui 90）。
 2. **三路以上同向的列宽**：按 0/1/2… 个符头宽线性增长，三路同向时列宽多出两个
    符头宽；没有压缩或交错复用。
 3. **装饰音列不参与**：`columnStemGroups` 的装饰音仍是一组，多声部装饰音和弦
-   共用一根符干（L-D6g/L-D11 限制）。
+   共用一根符干（L-D6g/L-D11 限制）。**L-D13 已补**：共享同一装饰音列的多声部按
+   `voice_index` 拆符干/斜杠；同向时以 `grace_notehead_width_spaces` 为步长错位
+   （[`route-grace-chord-beams.md`](route-grace-chord-beams.md)）。
 4. **带符杠和弦的组方向**仍只看带 `beam_group_id` 的音，未看本声部全组音符。
+   **L-D13 已补**：方向改用本声部全组音。
 5. **TAB 不跟着错位**：品位数字/圈号/pima 仍共用 `event_x`；如果希望 TAB 也按声部
    错位，需要单独裁决并改宽度模型。
 6. **真实出版谱未逐页复核**；弧仍不进 `SystemVerticalExtents`，三音以上连续二度的
@@ -138,7 +141,7 @@ righthand 39、semantic 83、theory 32、ios:app 179、ui 90）。
 
 ## 4. 下一步
 
-1. 装饰音和弦按声部拆符干；带符杠和弦的组方向改用本声部全组音符；
+1. ~~装饰音和弦按声部拆符干；带符杠和弦的组方向改用本声部全组音符~~（L-D13 已落）；
 2. 同向声部跨列的统一 voice lane（含符杠跨过单声部列）与 TAB 是否跟随的裁决；
 3. L-D6 剩余：符杠缺口、装饰音类型/符尾、力度、调号/拍号；
 4. 弧参与 `SystemVerticalExtents`；真实出版谱逐页视觉抽查；

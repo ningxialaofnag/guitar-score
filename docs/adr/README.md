@@ -3330,6 +3330,63 @@ L-D11 让同 onset 的每个声部各有符干/符尾，但符干只能贴在 `e
   `docs/handoff/route-voice-offset.md`（新）、`route-multivoice.md`、`route-diff.md`、
   `agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-060：装饰音多声部符干与带符杠和弦的全组方向（T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D13）、T-0306（视觉回归）
+- 证据：`core/layout/RhythmModel.kt` 的 `beamGroups`/`columnStemGroups`、
+  `GlyphFactory.kt` 的 `emitGraceRhythmGlyphs`、`MinWidthModel.kt` 的装饰音包络、
+  `MultiVoiceDisplacement.kt` 的 `headWidthSpaces`；`MultiVoiceStemTest` 12→**13**、
+  `GraceGlyphTest` 9→**11**，`:core:layout:jvmTest` 215→**218**、全仓 `jvmTest`
+  1399→**1402** 全绿；新增视觉 `22-grace-beamed-chords`（77 字形），**22/22 0 px**，
+  基线 21→22 张、378→397 KB；详见
+  [`docs/handoff/route-grace-chord-beams.md`](../handoff/route-grace-chord-beams.md)。
+
+#### 背景
+
+L-D11/L-D12 已让同 onset 的普通多声部各有符干/符尾并按同向错位，但留下两处：
+`column.is_grace` 仍固定一组，多声部装饰音和弦共用一根符干与一条斜杠；有效符杠组的
+方向只从带 `beam_group_id` 的事件取，和弦只有最高音带 id 时会忽略同声部低音，把整组
+方向判反。
+
+#### 决定
+
+1. **装饰音列按 `voice_index` 拆符干组。** 每组方向取本组显式声明或按本组线位默认；
+   多组同向时复用 `MultiVoiceDisplacement`，但步长是 `grace_notehead_width_spaces`
+   （0.885 space），不是普通符头宽。方向相反的两组不参与位移。单声部装饰音和弦只有
+   一组，几何与 L-D6g 逐位不变。
+2. **每个装饰音符干组各发一根符干与一条斜杠。** 符干/斜杠都跟随组的
+   `xOffsetSpaces`；斜杠中心 y 取本组音符平均高度。装饰音仍无时值、不发符尾/符杠。
+3. **装饰音宽度计入声部位移。** `MinWidthModel` 的左包络扣位移、右包络加位移、
+   名义宽度加位移，避免被右移的装饰音声部压到下一列；TAB 标记仍共用 `event_x`。
+4. **带符杠和弦的方向看本声部全组音。** 对有效符杠组，先取它覆盖的各列里同一声部的
+   全部非休止非装饰音，再找显式方向或按这些音的线位默认；不再只看带 `beam_group_id`
+   的音。`BeamGroupPlan.voiceIndex` 仍取第一个事件；同一 `beam_group_id` 跨多声部
+   的既有约定不变。
+5. **版本。** 引擎 `layout-engine/0.20.0→0.21.0`；`LayoutRules`、`RenderRules`、
+   契约/schema/MusicXML 均不改。
+6. **验证。** 新增 3 例单元测试（带符杠和弦全组方向、装饰音两声部反向拆符干/斜杠、
+   同向装饰音声部按装饰音符头宽错位）；新增视觉 22（2 小节 13 事件），旧 21 张零变化。
+
+#### 后果
+
+- 正面：共享同一装饰音列的多声部不再共用符干/斜杠；同向装饰音声部有确定性错位且
+  宽度模型同步；带符杠和弦的方向不再被单个音带偏；单声部装饰音、普通符杠与既有
+  22 张视觉零变化。
+- 代价/已知边界：不同 `chord_id` 的独立装饰音仍各占一列；装饰音仍无时值/符尾/符杠；
+  跨列统一 voice lane 未做；同一 `beam_group_id` 跨多声部仍只按第一个声部；
+  TAB 不跟随；真实出版谱未逐页复核。
+- 未做（后续）：同向声部跨列统一 voice lane、TAB 是否跟随的裁决、符杠缺口、
+  装饰音类型/符尾、力度、调号/拍号。
+- 影响：`core/layout`（`RhythmModel.kt`、`GlyphFactory.kt`、`MinWidthModel.kt`、
+  `MultiVoiceDisplacement.kt`、`ScoreLayoutEngine.kt`、`MultiVoiceStemTest.kt`、
+  `GraceGlyphTest.kt`、`LayoutContractEdgeTest.kt`）、`core-test/visual`
+  （`VisualMain.kt`、`README.md`、`baseline/22-grace-beamed-chords.png`、
+  `manifest.txt`、`_ci/visual-check.sh`）、`docs/handoff/route-grace-chord-beams.md`
+  （新）、`route-grace.md`、`route-multivoice.md`、`route-voice-offset.md`、
+  `route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

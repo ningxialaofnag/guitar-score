@@ -99,10 +99,12 @@ righthand 39、semantic 83、theory 32、ios:app 179、ui 90）。
    较低声部留在原位、其余右移一个符头宽（[`route-voice-offset.md`](route-voice-offset.md)）；
    同向三路以上按 0/1/2… 个符头宽线性增长，跨列 voice lane 仍未做。
 2. **装饰音列仍共用一根符干**：`column.is_grace` 走既有 L-D6g 单组路径；多声部装饰音
-   和弦未拆。
+   和弦未拆。**L-D13 已补**：共享同一装饰音列的多声部按 `voice_index` 拆组，各组
+   自己的符干/斜杠，并可按装饰音符头宽错位（[`route-grace-chord-beams.md`](route-grace-chord-beams.md)）。
 3. **带符杠的和弦方向仍未看全整组**：`RhythmPlan.beamGroups` 的方向只从带
    `beam_group_id` 的事件取，与 L-D6b 相同；如果只有和弦的一个音带 id，方向可能
-   只看该音。`emitBeamGlyphs` 的符干长度/层数已按本声部全部音计算。
+   只看该音。`emitBeamGlyphs` 的符干长度/层数已按本声部全部音计算。**L-D13 已补**：
+   方向改用本声部在符杠组各列里的全部非休止非装饰音。
 4. **符杠组与声部**：`BeamGroupPlan.voiceIndex` 取组内第一个事件；若数据把同
    `beam_group_id` 跨多个声部（不符合当前 MusicXML 解析器的用法），只有第一个声部
    会画符干/符杠。
@@ -113,7 +115,8 @@ righthand 39、semantic 83、theory 32、ios:app 179、ui 90）。
 ## 4. 下一步
 
 1. 三声部同 onset 的演奏模式/四档标注视觉与 App 截图（同向错位已由 L-D12 补）；
-2. 装饰音和弦按声部拆符干；带符杠和弦的组方向改用本声部全组音符；
+2. ~~装饰音和弦按声部拆符干；带符杠和弦的组方向改用本声部全组音符~~（L-D13 已落，
+   见 [`route-grace-chord-beams.md`](route-grace-chord-beams.md)）；
 3. L-D6 剩余：符杠缺口、装饰音类型/符尾、力度、调号/拍号；
 4. 弧参与 `SystemVerticalExtents`；真实出版谱逐页视觉抽查；
 5. 三音以上连续二度附点避让（L-D10b 遗留）。
