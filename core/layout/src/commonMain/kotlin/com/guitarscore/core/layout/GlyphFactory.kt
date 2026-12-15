@@ -239,6 +239,11 @@ internal class GlyphFactory(
          * 不画；[AnnotationLevel.NONE] 由引擎/本类的 `annotation.showsPosition` 拦下。
          */
         positionLabels: List<PositionLabel> = emptyList(),
+        /**
+         * L-D6j：本 system 的调号/拍号（行首与小节中途变化）。默认 NONE = 不画。
+         * 由引擎按 [SignatureContext] 生成；直接构造本类的测试可不传。
+         */
+        signatures: SystemSignatures = SystemSignatures.NONE,
     ): List<Glyph> {
         val space = rules.space_px
         val vertical = VerticalMapper(rules, staff_top = yTop)
@@ -313,6 +318,21 @@ internal class GlyphFactory(
             text = null,
             eventLinearIndex = null,
         )
+        // L-D6j：行首调号（每行重复）/拍号（曲首与变化处），紧接谱号盒右侧。
+        // 位置由引擎按同一套规则在首列前留好；本类不再另算内容左边界。
+        if (signatures.startKey != null || signatures.startTime != null) {
+            val startX = leftMargin + (
+                rules.clef_inset_spaces + rules.clef_width_spaces +
+                    rules.signature_gap_after_clef_spaces
+                ) * space
+            emitSignatureGroup(
+                drafts = drafts,
+                key = signatures.startKey,
+                time = signatures.startTime,
+                startX = startX,
+                vertical = vertical,
+            )
+        }
 
         // 4) 阶段一：逐列发射草稿 + 列间小节线，按最终顺序攒成「块」。
         //    分两阶段只是为了**只计避让**：草稿发射不算进 5 ms 预算里，也避免每列两次
@@ -328,6 +348,31 @@ internal class GlyphFactory(
             if (offset > 0 && column.is_measure_start) {
                 val barlineX = (xs[offset - 1] + x) / 2.0
                 chunks.add(GlyphChunk(listOf(barlineDraft(barlineX, vertical)), GlyphChunk.NO_COLUMN))
+            }
+            // L-D6j：小节中途的调号/拍号变化，右对齐到首列左侧（引擎已把间距
+            // 下限抬到 2 × (左包络 + 签名组宽 + 两侧间隙)，保证不会跨过小节线）。
+            if (offset > 0) {
+                val midKey = signatures.midKey[offset]
+                val midTime = signatures.midTime[offset]
+                if (midKey != null || midTime != null) {
+                    val columnLeftExtent = signatureWidthModelFor(columns)
+                        .extentsSpaces(column)
+                        .leftSpaces
+                    val groupWidth = signatureGroupWidthSpaces(rules, midKey, midTime)
+                    val groupEnd = x - (
+                        columnLeftExtent + rules.signature_gap_to_first_column_spaces
+                        ) * space
+                    val groupStart = groupEnd - groupWidth * space
+                    val midDrafts = ArrayList<GlyphDraft>(8)
+                    emitSignatureGroup(
+                        drafts = midDrafts,
+                        key = midKey,
+                        time = midTime,
+                        startX = groupStart,
+                        vertical = vertical,
+                    )
+                    chunks.add(GlyphChunk(midDrafts, GlyphChunk.NO_COLUMN))
+                }
             }
 
             val columnDrafts = ArrayList<GlyphDraft>(column.events.size * 4)
@@ -1346,6 +1391,86 @@ internal class GlyphFactory(
         columnDrafts.addAll(kept)
     }
 
+    /**
+     * L-D6j：发射一组调号+拍号字形。`startX` 是组左缘，顺序为 调号 → （间隙）→ 拍号；
+     * 调号按 [KeySignatureSymbol.staffSteps] 放在五线谱线位上，拍号分子/分母分别
+     * 居中在五线谱上、下半部。所有字形 `event_linear_index = null`（不属任何事件列），
+     * x 是显式系统前缀坐标，不派生自 `event_x`。
+     */
+    private fun emitSignatureGroup(
+        drafts: MutableList<GlyphDraft>,
+        key: KeySignatureDisplay?,
+        time: TimeSignatureDisplay?,
+        startX: Double,
+        vertical: VerticalMapper,
+    ) {
+        val space = rules.space_px
+        var cursor = startX
+        if (key != null) {
+            val symbolWidth = rules.key_signature_symbol_width_spaces * space
+            val symbolHeight = rules.accidental_height_spaces * space
+            key.symbols.forEachIndexed { index, symbol ->
+                val centerY = vertical.staffStepsY(symbol.staffSteps)
+                drafts.addDraft(
+                    kind = KEY_SIGNATURE_KIND,
+                    x = cursor,
+                    y = centerY - symbolHeight / 2.0,
+                    width = symbolWidth,
+                    height = symbolHeight,
+                    text = symbol.wire,
+                    eventLinearIndex = null,
+                )
+                cursor += symbolWidth
+                if (index != key.symbols.lastIndex) {
+                    cursor += rules.key_signature_symbol_gap_spaces * space
+                }
+            }
+        }
+        if (key != null && time != null) {
+            cursor += rules.signature_gap_between_key_and_time_spaces * space
+        }
+        if (time != null) {
+            val width = timeSignatureWidthSpaces(rules, time) * space
+            val numberHeight = rules.time_signature_number_height_spaces * space
+            // 五线谱 5 线：最下线 = 0 步、最上线 = 8 步；分子居中于上半部（6 步），
+            // 分母居中于下半部（2 步）。用 staff_line_count 派生，默认 5 线时即 6/2。
+            val topStep = (rules.staff_line_count - 1) * 2
+            val numeratorCenter = vertical.staffStepsY(topStep * 3 / 4)
+            val denominatorCenter = vertical.staffStepsY(topStep / 4)
+            drafts.addDraft(
+                kind = TIME_SIGNATURE_KIND,
+                x = cursor,
+                y = numeratorCenter - numberHeight / 2.0,
+                width = width,
+                height = numberHeight,
+                text = time.numerator,
+                eventLinearIndex = null,
+            )
+            drafts.addDraft(
+                kind = TIME_SIGNATURE_KIND,
+                x = cursor,
+                y = denominatorCenter - numberHeight / 2.0,
+                width = width,
+                height = numberHeight,
+                text = time.denominator,
+                eventLinearIndex = null,
+            )
+        }
+    }
+
+    /**
+     * L-D6j：按需构造宽度模型（只有本行含小节中途签名变化时才需要左包络）。
+     * 与引擎 [SpacingModel]/[MinWidthModel] 用同一组参数，保证签名右对齐到
+     * 真正的最小左包络，而不是另估一个值。
+     */
+    private fun signatureWidthModelFor(columns: List<LayoutColumn>): MinWidthModel =
+        MinWidthModel(
+            rules = rules,
+            ticksPerQuarter = ticksPerQuarter,
+            beamedGroups = Rhythm.validBeamGroupIds(columns, ticksPerQuarter),
+            rhythmPlan = rhythmPlan,
+        )
+
     private fun barlineDraft(x: Double, vertical: VerticalMapper): GlyphDraft {
         // NONE 下六线谱隐藏，小节线只画到五线谱末线；否则贯穿到 TAB 末线。
         val bottom = if (annotation.showsTab) vertical.content_bottom else vertical.staff_bottom
@@ -1412,6 +1537,10 @@ internal class GlyphFactory(
 
         /** 把位号的 kind（契约 `Glyph.kind` 是开放字符串；L-D9）。 */
         const val POSITION_KIND: String = "position"
+
+        /** 调号/拍号的 kind（L-D6j；契约 `Glyph.kind` 是开放字符串）。 */
+        const val KEY_SIGNATURE_KIND: String = "key_signature"
+        const val TIME_SIGNATURE_KIND: String = "time_signature"
 
         /** 临时记号的 kind（契约 `Glyph.kind` 是开放字符串；L-D6a）。 */
         const val ACCIDENTAL_KIND: String = "accidental"
