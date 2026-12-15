@@ -20,6 +20,8 @@ import com.guitarscore.contract.ScoreSource
 import com.guitarscore.contract.Slur
 import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.SourceProvenance
+import com.guitarscore.contract.KeyMode
+import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.StemDirection
 import com.guitarscore.contract.SourceType
 import com.guitarscore.contract.TieState
@@ -48,7 +50,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：二十二个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：二十四个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -60,10 +62,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以二十二张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以二十四张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）二十二张基线
+ *   baseline <outDir>                          生成（或更新）二十四张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -159,7 +161,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十三个用例 ────────────────────────────────────────────────────────
+// ── 二十四个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -185,6 +187,7 @@ private fun cases(): List<VisualCase> = listOf(
     threeVoiceOffsetCase(),
     graceAndBeamedChordCase(),
     dynamicsCase(),
+    signaturesCase(),
 )
 
 /**
@@ -953,6 +956,53 @@ private fun graceAndBeamedChordCase(): VisualCase {
  * 整行 pima 的最下方，不能压住第二个 pima。最怕画错成：力度压到 pima/弦线；同列同值
  * 重复画两次；力度越出本行下留白撞到下一行。
  */
+/**
+ * 24. 调号/拍号（L-D6j）。
+ *
+ * m0：D 大调（2 升）4/4；m1 小节中途换成 B♭ 大调（2 降）3/4。最怕画错成：
+ * 行首没有升号/拍号、拍号压到首列、中途签名跨过小节线或压住第 2 小节首音、
+ * 调号线位错（升号 F5/C5、降号 B4/E5）。
+ */
+private fun signaturesCase(): VisualCase {
+    val m0 = measure(
+        0,
+        listOf(
+            note("m0e0", 0, 0, 62, 2, 3, 2, "i"),
+            note("m0e1", 0, 480, 66, 2, 5, 4, "m"),
+            note("m0e2", 0, 960, 69, 1, 5, 2, "i"),
+            note("m0e3", 0, 1440, 74, 1, 2, 1, "a"),
+        ),
+    )
+    // 3/4 小节：事件只占 3 拍；start_tick 手动接在 m0 的 4 拍之后。
+    val m1 = measure(
+        1,
+        listOf(
+            note("m1e0", 1, 0, 65, 1, 1, 1, "i"),
+            note("m1e1", 1, 480, 69, 1, 4, 4, "m"),
+            note("m1e2", 1, 960, 74, 1, 8, 4, "a"),
+        ),
+        duration = 3 * QUARTER,
+    ).copy(start_tick = BAR)
+    return VisualCase(
+        id = "24-key-time-signature",
+        title = "调号/拍号：行首与中途变化",
+        why = "行首 2 升 + 4/4，第 2 小节中途换 2 降 + 3/4；不能跨小节线/压首列，线位要对",
+        score = scoreOf(
+            "24-key-time-signature",
+            listOf(m0, m1),
+            keySignatures = listOf(
+                KeySignature(0, 2, KeyMode.MAJOR),
+                KeySignature(1, -2, KeyMode.MAJOR),
+            ),
+            timeSignatures = listOf(
+                TimeSignature(0, 4, 4),
+                TimeSignature(1, 3, 4),
+            ),
+        ),
+        expectedPrintedEvents = 7,
+    )
+}
+
 private fun dynamicsCase(): VisualCase {
     val m0 = measure(
         0,
@@ -1100,6 +1150,8 @@ private fun scoreOf(
     measures: List<Measure>,
     playback: PlaybackStructure = PlaybackStructure(emptyList(), emptyList(), emptyList()),
     slurs: List<Slur> = emptyList(),
+    keySignatures: List<KeySignature> = emptyList(),
+    timeSignatures: List<TimeSignature> = listOf(TimeSignature(measure_index = 0, beats = 4, beat_type = 4)),
 ): Score = Score(
     version = CONTRACT_VERSION,
     score_id = id,
@@ -1120,8 +1172,8 @@ private fun scoreOf(
     playback_map = playback,
     slurs = slurs,
     tempo_map = emptyList(),
-    key_signatures = emptyList(),
-    time_signatures = listOf(TimeSignature(measure_index = 0, beats = 4, beat_type = 4)),
+    key_signatures = keySignatures,
+    time_signatures = timeSignatures,
     rehearsal_marks = emptyList(),
     revision_history = emptyList(),
     unparsed_nodes = emptyList(),
@@ -1522,6 +1574,32 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
                             "应落在内容区 y_bottom ${system.y_bottom} 之下"
                     }
                 }
+            }
+        }
+        "24-key-time-signature" -> {
+            val keys = rendered.glyphs.filter { it.kind == "key_signature" }
+            val times = rendered.glyphs.filter { it.kind == "time_signature" }
+            if (keys.map { it.text } != listOf("sharp", "sharp", "flat", "flat")) {
+                problems += "调号应为行首 2 升 + 第 2 小节 2 降（实际 ${keys.map { it.text }}）"
+            }
+            if (times.map { it.text } != listOf("4", "4", "3", "4")) {
+                problems += "拍号应为行首 4/4 + 第 2 小节 3/4（实际 ${times.map { it.text }}）"
+            }
+            val system = rendered.layout.system(0)
+            val barline = system.glyphs.first { it.kind == "barline" }
+            val midKey = keys.filter { it.text == "flat" }
+            val midTime = times.filter { it.text == "3" || (it.text == "4" && it.x > barline.x) }
+            val mid = (midKey + midTime).sortedBy { it.x }
+            if (mid.isEmpty() || mid.first().x <= barline.x) {
+                problems += "小节中途的调号/拍号必须在小节线之后（barline=${barline.x}）"
+            }
+            val m1FirstX = rendered.layout.eventX(4)
+            if (mid.any { it.x + it.width >= m1FirstX }) {
+                problems += "小节中途的调号/拍号压到了第 2 小节首列（首列 x=$m1FirstX）"
+            }
+            val clef = system.glyphs.first { it.kind == "clef" }
+            if (keys.filter { it.text == "sharp" }.any { it.x < clef.x + clef.width }) {
+                problems += "行首调号压到了谱号"
             }
         }
     }
