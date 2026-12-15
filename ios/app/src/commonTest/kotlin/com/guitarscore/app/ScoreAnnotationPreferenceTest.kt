@@ -11,7 +11,8 @@ import kotlin.test.assertTrue
 /**
  * 路线 §7.2 / ADR-044 的平台接入（T-0301 的 App 侧）：
  * - 产品默认层级是 PERFORMANCE，编辑指法的校对场景强制 FULL；
- * - 换层级通过 ScoreEditHost.setAnnotationLevel 重排文档（字形集合变了，坐标不变）；
+ * - 换层级通过 ScoreEditHost.setAnnotationLevel 重排文档（字形集合变了，横向列坐标不变；
+ *   NONE 纯五线谱按 L-D4 重新竖向分页）；
  * - 偏好存储对未知值退回默认，不崩。
  */
 class ScoreAnnotationPreferenceTest {
@@ -63,13 +64,17 @@ class ScoreAnnotationPreferenceTest {
     }
 
     @Test
-    fun four_levels_change_glyphs_but_not_coordinates_or_pagination() {
+    fun full_performance_and_minimal_keep_pagination_and_none_reflows_vertically() {
         val entry = firstEntry()
         val bytes = loadBytes()
         val full = ScoreDocumentBuilder.build(entry, bytes, AnnotationLevel.FULL)
         val fullSystems = full.layout.pages.flatMap { it.systems }
 
-        for (level in AnnotationLevel.entries) {
+        // 仍画六线谱的三档：分页、行高、列坐标全不变。
+        for (level in listOf(
+            AnnotationLevel.PERFORMANCE,
+            AnnotationLevel.MINIMAL,
+        )) {
             val document = ScoreDocumentBuilder.build(entry, bytes, level)
             val systems = document.layout.pages.flatMap { it.systems }
             assertEquals(full.pageCount, document.pageCount, "$level 分页必须不变")
@@ -81,6 +86,20 @@ class ScoreAnnotationPreferenceTest {
                 assertEquals(a.y_bottom, b.y_bottom, "$level 行高必须不变")
             }
         }
+
+        // NONE 纯五线谱：横向断行/列坐标不变，但去掉六线谱竖向空间后重新分页（L-D4）。
+        val none = ScoreDocumentBuilder.build(entry, bytes, AnnotationLevel.NONE)
+        val noneSystems = none.layout.pages.flatMap { it.systems }
+        assertEquals(fullSystems.size, noneSystems.size, "纯五线谱不改横向断行")
+        for ((a, b) in fullSystems.zip(noneSystems)) {
+            assertEquals(a.measure_span, b.measure_span, "NONE 小节范围必须不变")
+            assertEquals(a.event_x, b.event_x, "NONE 列坐标必须不变")
+            assertTrue(
+                b.y_bottom - b.y_top < a.y_bottom - a.y_top,
+                "NONE 行高必须只剩五线谱：${b.y_bottom - b.y_top} vs ${a.y_bottom - a.y_top}",
+            )
+        }
+        assertTrue(none.pageCount <= full.pageCount, "纯五线谱只能减少页数")
     }
 
     @Test
