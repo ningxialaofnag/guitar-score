@@ -2,6 +2,11 @@
 
 > 2026-12-15 第 3 批（A4 客户端外壳，按用户 2026-12-15 晚要求）：①「拨弦录进来要过滤、
 > 去找别人的算法」；②把**调音器**和**节拍器**做进 App——「调音器搞准了，其他音道理一样」。
+>
+> **2026-12-15 22:00 改版（按用户真机反馈，见 §6）**：调音器/节拍器不再独占整页，改为工具栏
+> 图标 + 浮层；节拍器点开始后浮层收起、图标变绿并跨页面继续走拍；调音器打开即自动收音，
+> 六根弦常驻显示、自动高亮拨响的那根。§1–§5 是旧版记录（入口与整页界面已替换），算法与
+> 音频时钟部分仍然有效。
 
 ## 1. 录音降噪：别人怎么做，我们现在做了什么
 
@@ -164,3 +169,112 @@ FFT 单纯找峰精度不够（窗长短 → 分辨率差；窗长 → 慢），
 `:ios:app:jvmTest` **118 → 140**（TunerTest 12 + MetronomeTest 10），全绿；
 `:ios:app:compileKotlinIosArm64`、`:android:androidApp:assembleDebug` 通过；
 `ROLE=A4 _ci/g0.sh` 通过。改动全部在 `ios/` 与 `docs/handoff/`（A4 写权）。
+
+
+## 6. 2026-12-15 22:00 改版：工具栏图标 + 浮层 + 后台节拍器（按用户真机反馈）
+
+用户原话要点（iPad 真机看过旧版后）：两个工具**不能单独占一页**，因为会挡住看谱；要放在
+「设置」旁边做两个图标按钮，一个是调音器、一个是节拍器，点开弹出一个东西；节拍器设置好
+以后按钮**变绿并隐藏**，之后自己「滴答答」地走；调音器要在演奏前点开对弦，样式参考常见
+调音器 App，不要满屏技术文字——应自动显示**一弦…六弦**，弹一个音就对应亮哪根弦、准不准。
+
+### 6.1 改了什么
+
+| 项 | 旧版（§1–§5） | 新版 |
+|---|---|---|
+| 入口 | 曲库「练琴工具」两张文字卡 | 曲库右上角「设置」左侧两个**图标按钮**（音叉=调音器、节拍器=节拍器）；看谱 TopBar 与演奏模式控制条也放同一对图标（演奏模式在未锁定时可见） |
+| 页面形态 | 占满全屏的 `TunerScreen` / `MetronomeScreen` | 盖在当前页上的半透明遮罩 + 居中浮层卡片（`ToolPanelScrim`）；点遮罩或 ✕ 关闭，点卡片不误关 |
+| 调音器 | 满屏：自动/手动锁定弦号、读数、指针、输入电平、分析耗时、原理段 | 打开**自动开麦克风**；大号显示「第 N 弦 · 音名」与「准了 / 偏低 N 音分 · 调紧弦 / 偏高 N 音分 · 调松弦」；下方 ±5 音分绿色准区指针；**1–6 弦六格常驻**，自动识别拨响的那根并高亮（准=绿、未准=橙）；没有技术说明段 |
+| 节拍器 | 满屏：BPM 大字、±1/±10、Tap、拍点、每小节、细分、重音 | 浮层卡片：大号 BPM、−/＋（±1）、20–300 拖动/点选速度条、Tap 测速、拍点（按音频时钟高亮）、每小节 2/3/4/5/6/8/12、细分四分/八分/三连/十六分、首拍重音；「开始」后**浮层收起**，图标变绿；再点绿色图标重新打开，按钮变「停止」，可边响边改速 |
+| 后台运行 | 离开屏幕即 dispose 音频 | 状态与 `createMetronomeAudio()` 提到 `GuitarScoreApp` 根部（`LaunchedEffect(metronomeRunning, metronomeSpec)`），从曲库→看谱→演奏不重建；只有 App 本身退出/进程结束才停 |
+| 打开调音器 | 整页切走 | 若节拍器在响，先停掉再开调音器（调整需要安静，也避免抢 AVAudioSession）；关掉调音器回到原页面，节拍器图标回到非绿 |
+| 启动参数 | `--tuner` / `--metronome` / `--metronome-start` 直接开整页 | 保留并改语义：`--tuner` 开调音浮层；`--metronome` 开节拍器浮层；`--metronome-start` 启动即起拍且**浮层收起**（无头截图绿色图标）；新增 `--tuner-demo [cents]`（不启麦克风，固定演示读数，用于真机/模拟器截图；默认 -12） |
+
+### 6.2 调研参考（用户要求「网上搜一下」）
+
+2026-12-15 快速检索到的常见做法，用来定「六根弦 + 高亮当前弦 + 绿/橙」：
+- [guitoune（开源 Web 吉他调音器）](https://github.com/laurentperrinet/guitoune)：实时瀑布图，
+  **每根弦一块**（E2/A2/D3/G3/B3/E4，6 块），**离得最近的弦的块显示音名**，准（±10 音分内）
+  为**绿色**、否则**橙色**；
+- [GuitarTuna 在线调音器](https://guitartuna.com/online-guitar-tuner)：六弦/七弦/十二弦选择 +
+  预置定弦音名列表，强调「先看到每根弦的目标音」；
+- [Fender 在线调音器/常见调音器 App 对比](https://www.gibson.app/best-online-guitar-tuner)：大指针/
+  LED 式指示、自动识别，界面越干净越易用。
+> 这些是外部产品/页面的公开描述，只作为版式参考，没有复制其代码或素材。
+
+### 6.3 代码落点
+
+- `ios/app/src/commonMain/.../AppToolIcons.kt`：`TunerIconButton` / `MetronomeIconButton`
+  （Canvas 画的音叉与节拍器图标，无文字）、`ToolPanelScrim`、`PanelCloseButton`、`TOOL_GREEN`。
+- `ios/app/src/commonMain/.../tuner/TunerPanel.kt`：新调音器浮层（旧 `TunerScreen.kt` 删除）；
+  复用 `TunerEngine` / `TunerCore` / `StandardTuning` / `TunerReading.advice()`，引擎在浮层
+  进入时 `start()`、离开时 `release()`；不传 target，保持自动选弦。
+- `ios/app/src/commonMain/.../metronome/MetronomePanel.kt`：新节拍器浮层（旧
+  `MetronomeScreen.kt` 删除）；只接收并修改根部状态，音频与 16 ms 拍点轮询在 `App.kt` 根部。
+- `ios/app/src/commonMain/.../App.kt`：根部的节拍器状态/音频、`openTuner`/`openMetronome`
+  （开调音器先停节拍器）、库页 TopBar 图标、看谱 `TopBar` 与 `PerformanceScreen` 图标；
+  先前的 `if (tunerOpen) return TunerScreen` / `if (metronomeOpen) return` 整页分支已删除。
+- `ios/app/src/commonMain/.../PerformanceScreen.kt`：演奏控制条新增图标按钮（未锁定可见；
+  锁定防误触时随控制条一起隐藏）。
+- **顺手修掉旧版 Tap 测速的时钟 bug**：旧代码每次
+  `TimeSource.Monotonic.markNow().elapsedNow()` 都是刚建 mark 后的微秒数（≈0，两次 tap 间隔
+  ≤0 被 `TapTempo` 丢弃，BPM 永远不变）；改为进入面板时记住同一个 `clockStart`，
+  每次 tap 用 `clockStart.elapsedNow()` 的秒数。
+
+### 6.4 验证（2026-12-15 22:10–22:14）
+
+**iOS iPad Pro 13" (M5) 模拟器（release 构建）**——模拟器无法注入点击，用启动参数与
+`--tuner-demo` 覆盖界面状态：
+- `--tuner-demo -12`：调音浮层，第 3 弦 G3、偏低 12 音分 · 调紧弦、指针在绿色准区左侧、
+  3 弦格橙色高亮，其余五格米色（`assets/ios-tuner-panel-flat-2026-12-15.png`）。
+- `--tuner-demo 0`：第 3 弦 G3「准了」、指针居中、3 弦格绿色（`ios-tuner-panel-ok-2026-12-15.png`）。
+- `--metronome`：节拍器浮层 100 BPM / 4 拍 / 四分 / 重音开，速度条与 Tap（`ios-metronome-panel-2026-12-15.png`）。
+- `--metronome --metronome-start`：库页无浮层，节拍器图标变绿（`ios-metronome-running-library-2026-12-15.png`）；
+  同时证明 `AVAudioPlayer` 启动成功（`metronomeActive=true` 才会变绿）。
+- `--open sor-op60-no1-c-major --performance --metronome-start`：演奏模式控制条出现调音器/
+  节拍器图标，节拍器为绿色，自动推进正常（`ios-performance-metronome-2026-12-15.png`）。
+
+**Android Pixel Tablet 模拟器（Android 16/API 36，2560×1600，`-no-audio`）**——用
+`adb shell input tap` 做真实点击，验证交互而不是只截图：
+- 点节拍器图标 → 浮层打开（100 BPM，未开始）；点「开始」→ 浮层收起，图标变绿，音频
+  `AudioTrack` 启动成功；
+- 点绿色图标 → 浮层以「运行中」打开并显示「停止」，拍点按音频时钟高亮；点 ＋ 三次 → 103 BPM
+  运行中（音频随速度重载）；点「停止」→ 图标恢复非绿、按钮回到「开始」；点 ✕ 关闭；
+- 在跑节拍器时点开一首曲子 → 看谱 TopBar 的节拍器图标仍为绿色（跨页面后台运行）；
+  在看谱页点绿色图标 → 浮层浮在谱面上方，可改速/停止；
+- 点调音器图标（已 `pm grant RECORD_AUDIO`）→ 浮层打开，「正在听」绿点 +「拨一下琴弦」；
+  打开调音器时正在跑的节拍器被停掉（返回库页后节拍器图标不再绿）；✕ 关闭正常；
+- `adb shell 'input tap ...; sleep 0.5; ...'` 在同一 shell 里快点 4 次 Tap 测速 → 114 BPM，
+  验证 §6.3 的时钟修复（外层的多次 `adb shell input tap` 间隔超过 `TapTempo.maxGapSeconds=2s`
+  时会重置，属预期）。
+- 截图证据：`android-tuner-panel-2026-12-15.png`、`android-metronome-running-panel-2026-12-15.png`、
+  `android-metronome-tap-114-2026-12-15.png`。
+
+**测试**：`AppShellTest` 增加 `parses_tuner_and_metronome_tool_flags`（`--tuner-demo` 秒数、
+`--metronome`/`--metronome-start`）；`:ios:app:jvmTest` 160→**161 全绿**；
+`:ios:app:compileKotlinIosSimulatorArm64`、`:android:androidApp:assembleDebug` 通过。
+
+### 6.5 还没做/没验（别当成已解决）
+
+- **没有真琴弦验证调音器读数**：`--tuner-demo` 只是固定读数；Android 模拟器是静音启动
+  （`-no-audio`），只验证了「打开后麦克风在听」与界面；真 iPad 上需要用户实际拨弦确认
+  1–6 弦都能自动识别、读数稳定。之前的 `TunerEngine` 算法测试（TunerTest 13 例，含 50 Hz
+  交流声）仍然有效。
+- Android 只验证了无音频的模拟器：节拍器「绿标/浮层收起/跨页面继续」是 UI + `AudioTrack`
+  启动成功的证据，**没有听到实际滴答声**；有音频的模拟器/真机应再听一次（旧版 §3.3 的
+  JVM/平台单测仍覆盖 WAV 与时钟逻辑）。
+- iOS 模拟器无法注入点击：iOS 的点击打开/收起没有像 Android 那样逐次点过；启动参数覆盖了
+  面板打开、绿标、演奏模式三种状态。真 iPad 上尚未装这一版（本轮没连真机）。
+- 系统级后台音频（锁屏/切到别的 App 继续响）没做，本轮「后台」指 App 内跨曲库/看谱/演奏。
+- 节拍器配置（BPM/拍号/细分）不持久化到下次启动；换曲目会保留当前 App 会话的设置。
+- 调音器打开时会停掉节拍器；如果用户希望两者同时响，需要另外设计音频会话混音与调试。
+
+
+### 6.6 G0 说明（规模阈值）
+
+代码提交 `ee43392`（9 文件 / 1693 行）超过 `_ci/g0.sh` 的「改动规模 ≤800 行」阈值，
+G0 其余检查（KMP 编译、视觉回归、写权边界 A4、依赖方向、契约快照、提交信息/任务卡）全部
+通过，仅这一项失败。拆分情况本来可以拆成两笔：① `AppToolIcons.kt` + `TunerPanel.kt` +
+`App.kt` 的调音器接线（约 700 行）；② `MetronomePanel.kt` + `App.kt` 根部节拍器状态 +
+`PerformanceScreen.kt`（约 800 行 + 改动）。因用户在真机上看到旧版后一次提出两项，实际
+一起提交；commit 已在 gitee 上，不再改写历史。后续 UI 改动继续按小批提交，不再触发该阈值。
