@@ -99,6 +99,7 @@ internal object Pipeline {
      * @param beamWidth 初始束宽；默认 F-09 的 64，只用于 A/B 与 F-04 实验。
      * @param useAdaptiveBeamWidth F-04 的可选自动加宽（默认关闭；打开后仍受 timeBudgetMs 约束）。
      * @param maxAdaptiveBeamWidth 自动加宽上限。
+     * @param useOpenStringContext 路线 §6.4 空弦乐句语境（T-0203，默认开启）；false 用于 A/B。
      */
     fun solve(
         loaded: LoadedScore,
@@ -108,6 +109,7 @@ internal object Pipeline {
         useMelodyFirst: Boolean = true,
         melodyDeviationWeight: Double = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT,
         useVoiceContext: Boolean = false,
+        useOpenStringContext: Boolean = true,
         useAdaptiveBeamWidth: Boolean = false,
         maxAdaptiveBeamWidth: Int = BeamSearchSettings.DEFAULT_MAX_ADAPTIVE_BEAM_WIDTH,
     ): SolveOutcome {
@@ -123,6 +125,7 @@ internal object Pipeline {
                 useMelodyFirst = useMelodyFirst,
                 melodyDeviationWeight = melodyDeviationWeight,
                 useVoiceContext = useVoiceContext,
+                useOpenStringContext = useOpenStringContext,
                 useAdaptiveBeamWidth = useAdaptiveBeamWidth,
                 maxAdaptiveBeamWidth = maxAdaptiveBeamWidth,
             ),

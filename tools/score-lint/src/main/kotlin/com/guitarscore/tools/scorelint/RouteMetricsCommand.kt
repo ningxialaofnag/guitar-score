@@ -59,6 +59,7 @@ internal object RouteMetricsCommand {
         var useMelodyFirst = true
         var melodyDeviationWeight = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT
         var useVoiceContext = false
+        var useOpenStringContext = true
         var beamWidth = Pipeline.DEFAULT_BEAM_WIDTH
         var useAdaptiveBeamWidth = false
         var maxAdaptiveBeamWidth = BeamSearchSettings.DEFAULT_MAX_ADAPTIVE_BEAM_WIDTH
@@ -73,6 +74,8 @@ internal object RouteMetricsCommand {
                 "--no-melody-first" -> useMelodyFirst = false
                 "--voice-context" -> useVoiceContext = true
                 "--no-voice-context" -> useVoiceContext = false
+                "--open-string-context" -> useOpenStringContext = true
+                "--no-open-string-context" -> useOpenStringContext = false
                 "--melody-weight" -> {
                     val raw = args.getOrNull(++index)
                         ?: throw UsageError("--melody-weight 需要一个非负数")
@@ -114,9 +117,10 @@ internal object RouteMetricsCommand {
         printField("口径", "路线 §8.3；* 旋律列=每个 onset 的最高音代理（非人工旋律声部）；复音=任一 onset 同时多音")
         printField(
             "求解模式",
-            "旋律优先=${if (useMelodyFirst) "开" else "关"}（权重 $melodyDeviationWeight）；" +
-                "声部语境=${if (useVoiceContext) "开" else "关"}；" +
-                "初始束宽=$beamWidth；" +
+                "旋律优先=${if (useMelodyFirst) "开" else "关"}（权重 $melodyDeviationWeight）；" +
+                    "声部语境=${if (useVoiceContext) "开" else "关"}；" +
+                    "空弦乐句语境=${if (useOpenStringContext) "开" else "关"}；" +
+                    "初始束宽=$beamWidth；" +
                 "自适应束宽=${if (useAdaptiveBeamWidth) "开（上限 $maxAdaptiveBeamWidth）" else "关"}",
         )
         printField(
@@ -130,6 +134,7 @@ internal object RouteMetricsCommand {
                 useMelodyFirst,
                 melodyDeviationWeight,
                 useVoiceContext,
+                useOpenStringContext,
                 beamWidth,
                 useAdaptiveBeamWidth,
                 maxAdaptiveBeamWidth,
@@ -297,6 +302,7 @@ internal object RouteMetricsCommand {
         useMelodyFirst: Boolean,
         melodyDeviationWeight: Double,
         useVoiceContext: Boolean,
+        useOpenStringContext: Boolean,
         beamWidth: Int,
         useAdaptiveBeamWidth: Boolean,
         maxAdaptiveBeamWidth: Int,
@@ -319,6 +325,7 @@ internal object RouteMetricsCommand {
                 useMelodyFirst = useMelodyFirst,
                 melodyDeviationWeight = melodyDeviationWeight,
                 useVoiceContext = useVoiceContext,
+                useOpenStringContext = useOpenStringContext,
                 beamWidth = beamWidth,
                 useAdaptiveBeamWidth = useAdaptiveBeamWidth,
                 maxAdaptiveBeamWidth = maxAdaptiveBeamWidth,
