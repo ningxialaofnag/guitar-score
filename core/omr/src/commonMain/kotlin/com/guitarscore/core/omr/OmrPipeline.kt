@@ -18,6 +18,9 @@ import kotlin.math.roundToInt
  *   [OmrSymbolClassifier]；未注入为空 / null）。
  * - [fingerings]：手写圈号指法（①–④）候选（需要注入 [OmrFingeringDetector]；未注入为空），
  *   已按同系统、水平最近挂到 [notes] 下标；它只是候选，不直接决定弦/品。
+ * - [rightHandFingerings]：谱表外的右手字母 p/i/m/a 候选（需要注入
+ *   [OmrRightHandFingeringDetector]；未注入为空），已按横向最近挂到 [notes] 下标；同样是候选，
+ *   不写入音符，也不区分「指法 p」与「力度记号 p」。
  * - [warnings]：版面与管线的降级说明（例如跳过的 TAB 系统不参与识别）。
  *
  * 识别范围**只有五线谱**：六线谱只由指法算法生成，不识别、不采用原图 TAB（详细方案 v1.3 §6.3.1）。
@@ -36,6 +39,7 @@ data class OmrPageReading(
     val symbolReading: OmrNotationSymbolReading?,
     val warnings: List<String>,
     val fingerings: List<OmrFingering> = emptyList(),
+    val rightHandFingerings: List<OmrRightHandFingering> = emptyList(),
     /**
      * 整页去倾斜估计出的内容倾斜角（度；正数=内容向右下斜，顺时针）。
      * 默认链路下 [recognize] 先校正再切版，因此 [sourceLayout]/[layout] 都在这张**校正后**的
@@ -78,6 +82,7 @@ class OmrPageRecognizer(
     private val shapeExtractor: OmrShapeExtractor = OmrShapeExtractor(),
     private val noteAssigner: OmrNoteAssigner = OmrNoteAssigner(),
     private val fingeringDetector: OmrFingeringDetector? = null,
+    private val rightHandFingeringDetector: OmrRightHandFingeringDetector? = null,
     /**
      * 去倾斜器；默认 [OmrDeskewer] 默认参数（±7°、阈值 0.1°）。传 null 关闭，
      * 等价于旧版行为（调用方若已经自行 deskew 过，务必传 null 避免二次旋转）。
@@ -126,10 +131,19 @@ class OmrPageRecognizer(
             )
         }
         val detector = fingeringDetector
-        if (detector == null || reading.notes.isEmpty()) return reading
-        // 指法检测吃 modelPage（与 layout/notes 同一坐标系），并把候选挂到最近音符下标。
-        val fingerings = detector.detectForReading(modelPage, layout, reading.notes)
-        return reading.copy(fingerings = fingerings)
+        if (detector != null && reading.notes.isNotEmpty()) {
+            // 指法检测吃 modelPage（与 layout/notes 同一坐标系），并把候选挂到最近音符下标。
+            val fingerings = detector.detectForReading(modelPage, layout, reading.notes)
+            reading = reading.copy(fingerings = fingerings)
+        }
+        val rightHandDetector = rightHandFingeringDetector
+        if (rightHandDetector != null) {
+            // 右手字母同样吃 modelPage；即使没有检测到音符也保留未匹配候选。
+            reading = reading.copy(
+                rightHandFingerings = rightHandDetector.detectForReading(modelPage, layout, reading.notes),
+            )
+        }
+        return reading
     }
 
     private fun formatSkew(angle: Double): String {
@@ -144,8 +158,8 @@ class OmrPageRecognizer(
      * [layout] 必须与 [unetMap]/[segMap] 同坐标系（见 [recognize] 第 3 步）；
      * 便于平台侧分步、流式或复用缓存结果。
      *
-     * 本方法拿不到原图，因此 [OmrPageReading.fingerings] 恒为空；圈号指法只在
-     * [recognize] 里用 modelPage 检测。
+     * 本方法拿不到原图，因此 [OmrPageReading.fingerings] 与
+     * [OmrPageReading.rightHandFingerings] 恒为空；两种指法只在 [recognize] 里用 modelPage 检测。
      */
     fun postprocess(
         layout: PageLayout,
