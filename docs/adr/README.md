@@ -3458,6 +3458,83 @@ L-D11/L-D12 已让同 onset 的普通多声部各有符干/符尾并按同向错
   `docs/handoff/route-dynamics.md`（新）、`route-diff.md`、`agents/status.yaml`、
   `docs/PROGRESS.md`。
 
+### ADR-062：调号/拍号（系统前缀字形、行首缩进与小节中途变化）（T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6 的「调号/拍号」项）、T-0306（视觉回归）
+- 证据：`core/layout/SignatureModel.kt`（新）；`LayoutRules.kt` 的 8 个签名字段；
+  `ScoreLayoutEngine.kt` 的行首缩进/断行预算/小节中途 gap 下限；`GlyphFactory.kt` 的
+  `emitSignatureGroup`；`ui/Smufl.kt` 的 `timeSignatureDigit`；`ui/SystemPainter.kt` 的
+  `drawTimeSignature`；`SignatureGlyphTest`（layout **10 例**、ui **7 例**）；
+  `:core:layout:jvmTest` 226→**236**、`:ui:jvmTest` 94→**101**、全仓 `jvmTest`
+  1414→**1431** 全绿；新增视觉 `24-key-time-signature`（57 字形、4 个调号符号、4 个拍号
+  数字），**24/24 0 px**，基线 23→24 张、414→455 KB；详见
+  [`docs/handoff/route-key-time-signatures.md`](../handoff/route-key-time-signatures.md)。
+
+#### 背景
+
+契约 `Score.key_signatures`（`measure_index`、`fifths`、`mode`）与
+`Score.time_signatures`（`measure_index`、`beats`、`beat_type`）从 v1 起就有，MusicXML
+解析与 OMR 生成也会写入；但排版层从未发射任何调号/拍号字形，渲染层也不知道这两个
+kind。L-D6 的差异表一直把「调号/拍号」列为未做；谱面因此只有谱号和音符，演奏者看不到
+调性、看不到拍号，也无法判断中途转调/变拍。
+
+难点与前一批的力度不同：力度可以只占纵向空间、不改 `event_x`；调号/拍号占的是**首列
+左侧的横向空间**，会改变首列 `event_x`、可用宽与断行；小节中途的变化还会插在两条
+事件列之间。契约没有「签名位置」字段，路线也没有规定拍号是否逐行重复。
+
+#### 决定
+
+1. **开放 kind `key_signature` / `time_signature`，不扩契约。** 调号每个符号一个字形
+   （`text` = 契约 `AccidentalDisplay.wire` 的 sharp/flat/natural），拍号上下各一个
+   字形（`text` 为数字串，支持 12/8）。四档标注层级（含 `NONE`）都发射：调号决定
+   音高、拍号决定节拍，不是指法提示。所有签名字形 `event_linear_index = null`，x 是
+   显式前缀坐标，不派生自 `event_x`。
+2. **调号每行重复、拍号只在曲首与变化处。** 现代制谱惯例：调号在每个 system 行首重复；
+   拍号只在曲首及变化小节显示。调号变为 0 时按旧调号线位画还原号取消；非零→非零只画
+   新调号。`mode` 不影响字形；高音谱号线位表写死在 `SignatureContext`。
+3. **行首占用首列前空间；断行用全曲最大、行内用实际。** `LayoutRules` 增加 8 个字段
+   （调号符号宽/间隙、谱号后/调拍间/到首列/小节线后间隙、拍号数字宽/高），进
+   `layout_id` 并升 `rules_version`。断行预算按全曲最大行首签名宽度（保守）；每个
+   system 生成时按本行行首实际签名取缩进与可用宽，右边界不变，后续行仍两端对齐。首列
+   中心 = 谱号缩进 + 签名组右缘后的 `clef_first_column_gap`，有临时记号时叠加已有的
+   `accidentalClefReserveSpaces`。
+4. **小节中途变化用间距下限，不造第二套 x。** 引擎对变化小节的边界把
+   `SpacingModel.gaps` 抬高到 `2 × (首列左包络 + 签名-首列间隙 + 签名组宽 + 小节线-签名
+   间隙)`（左包络来自 `MinWidthModel.extentsSpaces`）。`GlyphFactory` 把签名组右对齐到
+   「首列 x − 左包络 − 间隙」；小节线仍是相邻两列中点。两端对齐只放大 gap，因此下限
+   不会被破坏。没有强制在小节中途变化处断行。
+5. **渲染层复用临时记号映射 + 拍号数字映射。** `key_signature → drawAccidental`
+   （SMuFL E260–E264、墨迹居中、♯/♭/♮ 降级）；`time_signature → drawTimeSignature`
+   （U+E080–U+E089 逐数字画，多位数字按整组墨迹包围盒居中；无音乐字体退回正文）。
+   `RenderRules` 不新增字段。
+6. **版本。** 引擎 `layout-engine/0.22.0→0.23.0`；默认规则
+   `layout-rules/1.13.0→1.14.0`（演奏预设同步 `1.14.0-space2.88mm`）；契约/schema/
+   MusicXML/`RenderRules` 均不改。
+7. **验证。** 10 例布局测试 + 7 例渲染测试；新增视觉 24，旧 23 张全部因曲首拍号重出
+   （逐张缩略总览 + 关键 9 张放大）；iOS arm64、ui arm64、ios:app、Android assembleDebug
+   通过；G0 的 A3/A7/A0 边界检查通过。
+
+#### 后果
+
+- 正面：谱面第一次显示调号与拍号（D 大调两个升号、4/4、中途换 B♭ 两个降号 + 3/4）；
+  调号每行重复；小节中途变化不跨小节线、不压首列；无签名的谱面几何不变（首列只让过
+  谱号）；`event_x` 仍只来自列；未知/缺失签名的谱面照常排版。
+- 代价/已知边界：只按高音谱号线位（引擎当前只画 G 谱号）；拍号不逐行重复，不画
+  `C`/`¢`；非零→非零调号变化不补还原号；断行预算按全曲最大签名宽度保守，可能提前
+  断行；行首首列无临时记号时视觉上距拍号偏紧（沿用既有 `clef_first_column_gap` 口径）；
+  真实出版谱未逐页复核；无编辑入口。
+- 未做（后续）：符杠缺口、装饰音类型/符尾；拍号逐行重复风格选项；`C`/`¢`；
+  调号非零→非零的还原号；真实出版谱逐页抽查；跨列 voice lane；力度横向分区/发夹线。
+- 影响：`core/layout`（`SignatureModel.kt` 新、`LayoutRules.kt`、`ScoreLayoutEngine.kt`、
+  `GlyphFactory.kt`、`SignatureGlyphTest.kt` 新、`LayoutContractEdgeTest.kt`、
+  `LayoutLineBreakTest.kt`、`LayoutStructureTest.kt`）、`ui`（`Smufl.kt`、
+  `SystemPainter.kt`、`SignatureGlyphTest.kt` 新）、`core-test/visual`（`VisualMain.kt`、
+  `README.md`、`visual.init.gradle`、`_ci/visual-check.sh`、`baseline/24-key-time-signature.png`、
+  `manifest.txt`、重出的 23 张基线）、`docs/handoff/route-key-time-signatures.md`（新）、
+  `route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
