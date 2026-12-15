@@ -1,8 +1,8 @@
 // T-0306 视觉回归：不修改任何 build.gradle.kts / settings.gradle.kts。
 //
 // 把 core-test/visual/src 挂进 :ui:preview 的 jvmMain，注册两个 JavaExec 任务：
-//   visualCheck     渲染二十四张当前图 → 与 core-test/visual/baseline 逐像素比 → 失败非零退出
-//   visualBaseline  重新生成二十四张基线（只应由人工在看清图后执行）
+//   visualCheck     渲染二十七张当前图 → 与 core-test/visual/baseline 逐像素比 → 失败非零退出
+//   visualBaseline  重新生成二十七张基线（只应由人工在看清图后执行）
 //
 // 用法：
 //   ./gradlew -I core-test/visual/visual.init.gradle :ui:preview:visualCheck

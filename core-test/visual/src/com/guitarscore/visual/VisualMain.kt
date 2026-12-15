@@ -50,7 +50,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：二十六个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：二十七个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -62,10 +62,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以二十六张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以二十七张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）二十六张基线
+ *   baseline <outDir>                          生成（或更新）二十七张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -161,7 +161,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十六个用例 ────────────────────────────────────────────────────────
+// ── 二十七个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -190,6 +190,7 @@ private fun cases(): List<VisualCase> = listOf(
     signaturesCase(),
     beamStubsCase(),
     graceTypesCase(),
+    shortRestsCase(),
 )
 
 /**
@@ -1111,6 +1112,43 @@ private fun graceTypesCase(): VisualCase {
     )
 }
 
+/**
+ * 27. 128–1024 分时值（L-D6m）：时值枚举扩到 1024 分，音符符尾与休止符都不再回退到
+ * 64 分。TPQ 取 3840，才能精确表示 1024 分（15 tick）。
+ *
+ * m0：3 个四分 + 3 个十六分 + 128 分/256 分/512 分/1024 分/1024 分休止
+ * + 32 分/64 分音符（时值合计 15360 tick，正好 4/4）。最怕画错成：128 分及更短
+ * 休止符退回四分/六十四分字样、音符符尾层数停在 4 层、或短休止符的原点离开中线。
+ */
+private fun shortRestsCase(): VisualCase {
+    val events = listOf(
+        note("m0n0", 0, 0, 64, 2, 0, null, "p").copy(duration_tick = 3840L),
+        note("m0n1", 0, 3840, 67, 2, 3, 2, "i").copy(duration_tick = 3840L),
+        note("m0n2", 0, 7680, 69, 2, 5, 1, "m").copy(duration_tick = 3840L),
+        note("m0n3", 0, 11520, 71, 2, 7, 3, "a").copy(duration_tick = 960L),
+        note("m0n4", 0, 12480, 72, 2, 8, 2, "i").copy(duration_tick = 960L),
+        note("m0n5", 0, 13440, 74, 2, 10, 1, "m").copy(duration_tick = 960L),
+        restEvent("m0r128", 0, 14400, 120L),
+        restEvent("m0r256", 0, 14520, 60L),
+        restEvent("m0r512", 0, 14580, 30L),
+        restEvent("m0r1024a", 0, 14610, 15L),
+        restEvent("m0r1024b", 0, 14625, 15L),
+        note("m0n6", 0, 14640, 76, 2, 12, 3, "a").copy(duration_tick = 480L),
+        note("m0n7", 0, 15120, 77, 2, 13, 1, "p").copy(duration_tick = 240L),
+    )
+    return VisualCase(
+        id = "27-short-rests",
+        title = "128–1024 分时值：短休止符字形与五到八层符尾",
+        why = "128 分及更短休止符不能退回六十四分/四分；五到八层符尾要画出；短休止符原点仍在中线",
+        score = scoreOf(
+            "27-short-rests",
+            listOf(measure(0, events, duration = 15360L)),
+            ticksPerQuarter = 3840,
+        ),
+        expectedPrintedEvents = 13,
+    )
+}
+
 private fun dynamicsCase(): VisualCase {
     val m0 = measure(
         0,
@@ -1260,6 +1298,7 @@ private fun scoreOf(
     slurs: List<Slur> = emptyList(),
     keySignatures: List<KeySignature> = emptyList(),
     timeSignatures: List<TimeSignature> = listOf(TimeSignature(measure_index = 0, beats = 4, beat_type = 4)),
+    ticksPerQuarter: Int = TPQ,
 ): Score = Score(
     version = CONTRACT_VERSION,
     score_id = id,
@@ -1274,7 +1313,7 @@ private fun scoreOf(
     ),
     tuning = ModelTuning.Standard.toContractTuning(tuningId = "standard"),
     capo = 0,
-    ticks_per_quarter = TPQ,
+    ticks_per_quarter = ticksPerQuarter,
     parts = listOf(Part(part_id = PART_ID, name = "Guitar", instrument = "classical_guitar", staff_count = 1)),
     measures = measures,
     playback_map = playback,
