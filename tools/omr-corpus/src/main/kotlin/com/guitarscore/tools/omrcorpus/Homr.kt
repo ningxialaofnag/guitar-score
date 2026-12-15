@@ -228,6 +228,7 @@ internal fun omrTsv(pageId: String, score: Score, elapsedMs: Long): String {
                 octave = e.octave ?: -1,
                 alter = e.alter ?: 0,
                 rhythm = rhythm,
+                quarterBeats = beats,
             )
         }
     }
@@ -255,7 +256,9 @@ internal fun omrTsv(pageId: String, score: Score, elapsedMs: Long): String {
             "{}",
         ).joinToString("\t"),
     ).append("\n")
-    sb.append("NOTE\tpage\tindex\tmeasureIndex\tsoundingMidi\tstep\toctave\talter\trhythmValue\tsystemIndex\n")
+    sb.append(
+        "NOTE\tpage\tindex\tmeasureIndex\tsoundingMidi\tstep\toctave\talter\trhythmValue\tsystemIndex\tquarterBeats\n",
+    )
     notes.forEachIndexed { i, n ->
         sb.append(
             listOf(
@@ -269,6 +272,7 @@ internal fun omrTsv(pageId: String, score: Score, elapsedMs: Long): String {
                 n.alter.toString(),
                 n.rhythm,
                 "0",
+                "%.4f".format(java.util.Locale.US, n.quarterBeats),
             ).joinToString("\t"),
         ).append("\n")
     }
@@ -282,4 +286,5 @@ private data class ScoreEventRow(
     val octave: Int,
     val alter: Int,
     val rhythm: String,
+    val quarterBeats: Double,
 )

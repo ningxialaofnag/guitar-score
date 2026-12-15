@@ -47,10 +47,23 @@ $PY tools/omr-corpus/compare.py --corpus /tmp/omr-corpus/corpus \
 
 ## 已知限制
 
-- 20 页都是本项目渲染器生成的「清晰印刷页」与**合成退化**的旧书样式；没有真实老教材扫描件
-  （要拿到真实扫描件才能关 T-0008）。渲染器每页只有 1–2 行谱，内容比例远小于真实书页。
+- 20 页都是本项目渲染器生成的「清晰印刷页」与**合成退化**的旧书样式；真实老扫描另见
+  `docs/handoff/omr-public-real.md`（2026-12-15，7 页 CC0 人工核验页；仍不足 T-0008 要求的
+  10 页）。渲染器每页只有 1–2 行谱，内容比例远小于真实书页。
 - 对比只按 (小节, 发声音高) 多重集匹配，不管 voice/onset、不管符干/符尾/连线；
-  时值只对命中的音判 WHOLE/HALF/QUARTER，八分及更短/UNKNOWN 算不可判。
+  新 TSV 有精确 `quarterBeats`；旧 TSV 仍只对命中的音判 WHOLE/HALF/QUARTER。
+
+## 真实老扫描（CC0 人工核验）
+
+`public_real.py` 从 [liebharc/sheet-music-photos](https://github.com/liebharc/sheet-music-photos)
+固定提交取 7 页带 `page.musicxml`（人工核验）的公版扫描，按 200 dpi 渲染后走
+`truth` / `homr-kotlin` / `compare.py`。数据不进仓库。
+
+```bash
+~/.cache/homr-venv/bin/python tools/omr-corpus/public_real.py --out /tmp/omr-public-real
+```
+
+结果与限制见 `docs/handoff/omr-public-real.md`。
 
 ## P0：外部引擎（homr）同台评测
 

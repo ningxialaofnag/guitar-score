@@ -12,7 +12,7 @@
 | 真值导出 | `omr-corpus truth --score <musicxml> --out <tsv>` | 解析 MusicXML，导出**印出**音符（不按反复展开）：小节、onset、时值、发声音高 MIDI；休止符跳过 |
 | 真实模型评测 | `omr-corpus recognize --page <png> --models ... --gsvm ... --out <tsv>` | 复用 `tools/omr-onnx` 的 `OnnxRuntimeOmrSession` + `core/omr` 的 `OmrPageRecognizer`，接 4 个 GSVM 权重（clef/sfn/rests/rests_above8），输出 PAGE 与 NOTE 行（含用时、系统数、谱号读数、时值/符号/休止符分布；新增 `--threads` 限制 intra-op 线程、`--id` 指定页号） |
 | 语料生成 | `prepare_corpus.py`、`render_pages.sh` | 20 份 MusicXML 用 `:ui:preview` 渲染 1240×1754 白底页 → 裁掉空白 → `clear/p01–p10` 清晰页；p11–p20 叠加**合成退化**（旋转 ±1.6°、泛黄纸面/污渍、高斯模糊、噪声、降分辨率到 0.78–0.90、JPEG 55–75）→ `oldbook/p11–p20` |
-| 对比 | `compare.py` | 音符级 P/R/F1（按 `(小节, 发声音高)` 多重集）、小节级准确率（同小节多重集完全一致）、时值准确率（仅对命中配对；WHOLE/HALF/QUARTER 判，八分及更短/UNKNOWN 视为不可判），输出 `report.md`/`report.json` |
+| 对比 | `compare.py` | 音符级 P/R/F1（按 `(小节, 发声音高)` 多重集）、小节级准确率（同小节多重集完全一致）、时值准确率（新 TSV 用精确 `quarterBeats` 列，0.25 拍容差；旧 TSV 退回 WHOLE/HALF/QUARTER 映射）、小节序列对齐后的第二口径 F1，输出 `report.md`/`report.json` |
 | 单测 | `tools/omr-corpus/src/test/.../TruthDumpTest.kt` | 2 个用例：8 列/顺序/音高范围；反复样例**印出 65 音而不是展开 105 个线性事件** |
 
 模型（`core/omr/models/unet_big`、`seg_net`）与 4 个 GSVM 权重（`/tmp/gsvm`）都不进仓库，仍为**仅研究**（ADR-011），不得进 Apache-2.0 发行包。
@@ -87,6 +87,12 @@
 
 说明：`measure_total` 按真值小节号 0..max（含只有休止符的小节）；时值列仅统计命中的配对，
 时值可判率 = OMR 判出 WHOLE/HALF/QUARTER 的占比。
+
+> 2026-12-15 口径更新：`omr-corpus homr-kotlin` 的 NOTE 行末尾增加精确 `quarterBeats` 列；
+> `compare.py` 优先用它算时值（旧 TSV 无此列时仍走 WHOLE/HALF/QUARTER 回退），并新增小节序列
+> DP 对齐后的第二口径 F1。用新口径重跑 20 页：音高/小节数字不变（F1 0.998、小节 0.993），
+> 命中配对时值正确率 clear/oldbook/合计均为 **1.000**；下表历史数字中的时值 0.938 是旧列
+> 把八分及更短统一记为不可判造成的测量限制。真实老扫描初测见 `omr-public-real.md`。
 
 ### 3.1 观察
 
