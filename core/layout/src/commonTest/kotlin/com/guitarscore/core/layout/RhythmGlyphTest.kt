@@ -5,6 +5,8 @@ import com.guitarscore.contract.Glyph
 import com.guitarscore.contract.StemDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -381,6 +383,120 @@ class RhythmGlyphTest {
         assertEquals(stems.first().x, beams[1].x, 1e-9)
         assertTrue(secondaryWidth < fullWidth)
         assertTrue(glyphs.none { it.kind == "flag" })
+    }
+
+    // ── L-D6k：符杠短桩缺口 ────────────────────────────────────────────────
+
+    /** 窄间距下相邻列间距正好落回 1.5 space 的最小宽度下限，短桩长度会被缺口压缩。 */
+    private val tightBeamRules = LayoutRules(
+        minimum_note_spacing_spaces = 0.5,
+        quarter_note_extra_spacing_spaces = 0.0,
+    )
+
+    /** 十六分–八分–十六分：次层只有两根指向中间八分符干的短桩。 */
+    private fun stubScore() = scoreOfEvents(
+        event("a", 0, onset = 0, duration = 120L, midi = 64).copy(beam_group_id = "stubs"),
+        event("b", 0, onset = 120L, duration = 240L, midi = 66).copy(beam_group_id = "stubs"),
+        event("c", 0, onset = 360L, duration = 120L, midi = 67).copy(beam_group_id = "stubs"),
+    )
+
+    @Test
+    fun partial_beam_stubs_leave_a_gap_to_the_adjacent_stem() {
+        val glyphs = glyphsOf(buildLayout(stubScore(), rules = tightBeamRules))
+        val beams = glyphs.filter { it.kind == "beam" }
+        val stems = glyphs.filter { it.kind == "stem" }.sortedBy { it.x }
+        assertEquals(3, stems.size)
+        val primary = beams.maxByOrNull { it.width }!!
+        val stubs = beams.filter { it !== primary }.sortedBy { it.x }
+        assertEquals(2, stubs.size, "主符杠 + 组首/组尾两根次层短桩")
+        val gap = tightBeamRules.beam_stub_gap_spaces * space
+        assertEquals(stems.first().x, primary.x, 1e-9, "主符杠仍从首符干连到末符干")
+        assertEquals(stems.last().x + stemThickness, primary.x + primary.width, 1e-9)
+        val rightStub = stubs.first()
+        val leftStub = stubs.last()
+        assertEquals(stems.first().x, rightStub.x, 1e-9)
+        assertEquals(stems[1].x - gap, rightStub.x + rightStub.width, 1e-9, "组首短桩停在八分符干前一个缺口")
+        assertEquals(stems[1].x + stemThickness + gap, leftStub.x, 1e-9, "组尾短桩从八分符干后一个缺口开始")
+        assertEquals(stems.last().x + stemThickness, leftStub.x + leftStub.width, 1e-9)
+        assertEquals(1.0 * space, rightStub.width, 1e-9, "1.25 − 0.25 = 1.0 space")
+        assertEquals(1.0 * space, leftStub.width, 1e-9)
+        assertTrue(
+            rightStub.width < rules.beam_stub_width_spaces * space,
+            "窄间距下短桩必须比规则原长短",
+        )
+    }
+
+    @Test
+    fun default_spacing_keeps_the_full_stub_length() {
+        val glyphs = glyphsOf(buildLayout(stubScore()))
+        val beams = glyphs.filter { it.kind == "beam" }
+        val primary = beams.maxByOrNull { it.width }!!
+        val stubs = beams.filter { it !== primary }.sortedBy { it.x }
+        assertEquals(2, stubs.size)
+        val stubLength = rules.beam_stub_width_spaces * space
+        val gap = rules.beam_stub_gap_spaces * space
+        val stems = glyphs.filter { it.kind == "stem" }.sortedBy { it.x }
+        stubs.forEach { assertEquals(stubLength, it.width, 1e-9, "默认间距下短桩保持 1.25 space") }
+        assertEquals(stems.first().x, stubs.first().x, 1e-9)
+        assertTrue(
+            stems[1].x - (stubs.first().x + stubs.first().width) >= gap - 1e-9,
+            "默认间距下短桩自由端离八分符干的缺口已大于规则下限",
+        )
+        assertTrue(
+            stubs.last().x - (stems[1].x + stemThickness) >= gap - 1e-9,
+        )
+    }
+
+    @Test
+    fun isolated_middle_stub_points_left_and_keeps_its_gap() {
+        // 八分–十六分–八分：中间十六分的次层短桩孤立，沿用旧方向向左。
+        val score = scoreOfEvents(
+            event("a", 0, onset = 0, duration = 240L, midi = 64).copy(beam_group_id = "g"),
+            event("b", 0, onset = 240L, duration = 120L, midi = 66).copy(beam_group_id = "g"),
+            event("c", 0, onset = 360L, duration = 240L, midi = 67).copy(beam_group_id = "g"),
+        )
+        val glyphs = glyphsOf(buildLayout(score, rules = tightBeamRules))
+        val beams = glyphs.filter { it.kind == "beam" }
+        val primary = beams.maxByOrNull { it.width }!!
+        val stub = beams.single { it !== primary }
+        val stems = glyphs.filter { it.kind == "stem" }.sortedBy { it.x }
+        val gap = tightBeamRules.beam_stub_gap_spaces * space
+        assertEquals(3, stems.size)
+        assertEquals(stems[1].x + stemThickness, stub.x + stub.width, 1e-9, "孤立短桩从中间符干向左伸")
+        assertEquals(stems[0].x + stemThickness + gap, stub.x, 1e-9, "短桩自由端在前一根符干右侧留缺口")
+        assertEquals(1.0 * space, stub.width, 1e-9)
+    }
+
+    @Test
+    fun stub_is_omitted_when_the_gap_leaves_no_room() {
+        val rule = tightBeamRules.copy(
+            beam_stub_gap_spaces = 1.6,
+            rules_version = "test-stub-gap-omitted",
+        )
+        val glyphs = glyphsOf(buildLayout(stubScore(), rules = rule))
+        assertEquals(1, glyphs.count { it.kind == "beam" }, "缺口放不下时两根短桩都省略，只剩主符杠")
+        assertEquals(3, glyphs.count { it.kind == "stem" })
+        assertTrue(glyphs.filter { it.kind == "beam" }.all { it.width > 0.0 })
+    }
+
+    @Test
+    fun negative_stub_gap_is_rejected() {
+        assertFailsWith<IllegalArgumentException> {
+            LayoutRules(beam_stub_gap_spaces = -0.1)
+        }
+    }
+
+    @Test
+    fun stub_gap_rule_participates_in_the_layout_cache_key() {
+        val a = buildLayout(
+            stubScore(),
+            rules = tightBeamRules.copy(beam_stub_gap_spaces = 0.0, rules_version = "test-gap-a"),
+        )
+        val b = buildLayout(
+            stubScore(),
+            rules = tightBeamRules.copy(beam_stub_gap_spaces = 0.5, rules_version = "test-gap-a"),
+        )
+        assertNotEquals(a.layout_id, b.layout_id, "同一 rules_version 下短桩缺口变化也必须换 layout_id")
     }
 
     @Test
