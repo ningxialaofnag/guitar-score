@@ -335,7 +335,8 @@ internal class SystemPainter(
 
     /**
      * 符尾（`flag` 字形，L-D6b）：排版层的 `text` 是 "eighth_up" 等语义 token，
-     * `x` = 符干右缘，`y` 是符尾盒顶。
+     * `x` = 符干右缘，`y` 是符尾盒顶。L-D6l 起装饰音符尾另带 "grace:<千分比>:" 前缀，
+     * 以缩放后的 em 画同一套 SMuFL 符尾。
      *
      * 关键约定：**上符干的符尾墨迹从符干端点向下伸，下符干向上伸**（SMuFL flag
      * 的 origin 在符干端点）。所以不能按盒中心对齐，必须把墨迹的顶/底边对到杆端：
@@ -343,19 +344,32 @@ internal class SystemPainter(
      * 这样多旗符尾（16/32/64 分）的旗尖也不会跑到符干端点之外。
      */
     private fun drawFlag(glyph: Glyph, space: Double, frame: Frame, target: RenderTarget): Boolean {
-        val token = glyph.text ?: return false
+        // L-D6l：装饰音符尾的 token 形如 "grace:750:sixteenth_up"，前缀里的千分比是
+        // 排版层给的缩放（与装饰音小符头同一 grace_note_scale）。普通符尾没有前缀。
+        val raw = glyph.text ?: return false
+        var scale = 1.0
+        var token = raw
+        if (raw.startsWith(GRACE_SCALE_PREFIX)) {
+            val rest = raw.removePrefix(GRACE_SCALE_PREFIX)
+            val sep = rest.indexOf(':')
+            if (sep <= 0) return false
+            val milli = rest.substring(0, sep).toIntOrNull() ?: return false
+            if (milli <= 0) return false
+            scale = milli / 1000.0
+            token = rest.substring(sep + 1)
+        }
         val symbol = Smufl.flag(token) ?: return false
         val up = token.endsWith("_up")
         val stemX = frame.px(glyph.x)
         val tipY = if (up) frame.py(glyph.y) else frame.py(glyph.y + glyph.height)
         if (!font.hasMusicFace) {
             // 降级：从杆端向右甩一条短斜线，至少能看出这里有符尾。
-            val reach = frame.dx(space * 0.9)
-            val drop = frame.dy(space * (if (up) 1.1 else -1.1))
+            val reach = frame.dx(space * 0.9 * scale)
+            val drop = frame.dy(space * (if (up) 1.1 else -1.1) * scale)
             target.line(stemX, tipY, stemX + reach, tipY + drop, frame.stroke(space * 0.22), rules.ink)
             return true
         }
-        val em = frame.dy(rules.music_em_spaces * space)
+        val em = frame.dy(rules.music_em_spaces * space * scale)
         val ink = font.inkBounds(symbol, em, FontFace.MUSIC)
         val baselineY = if (up) tipY - ink.top else tipY - ink.bottom
         target.text(

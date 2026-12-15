@@ -33,6 +33,15 @@ internal enum class NoteValue(val baseQuarters: Double, val flags: Int) {
     val wire: String get() = name.lowercase()
 }
 
+/**
+ * 装饰音类型 → 符尾数与符尾语义 token 名（L-D6l，契约 1.2.0 `Event.grace_type`）。
+ *
+ * 装饰音 `duration_tick = 0`，时值不能反推类型；这里只读 MusicXML `<type>` 的小写值。
+ * quarter 及更长的 type 没有符尾（仍按 L-D6g 的小黑符头 + 符干画）；`wire` 是渲染层
+ * Smufl.flag 识别的 token 前缀（eighth / sixteenth / ... / thousand_twenty_fourth）。
+ */
+internal data class GraceNoteShape(val flags: Int, val wire: String)
+
 /** 时值与符干的纯函数；排版与宽度模型共用，避免各自算一套。 */
 internal object Rhythm {
 
@@ -113,13 +122,47 @@ internal object Rhythm {
     /**
      * 附点在音符/休止符右侧额外占用的横向宽度（space），不含音符/休止符本体。
      * 排版字形与 [MinWidthModel] 共用这一条公式：gap + 2×radius + (dots−1)×间距。
+     * L-D6l 起带 [scale]（装饰音按 grace_note_scale 缩小）；默认 1.0 与旧公式逐位一致。
      */
-    fun dotAdvanceSpaces(rules: LayoutRules, dots: Int): Double {
+    fun dotAdvanceSpaces(rules: LayoutRules, dots: Int, scale: Double = 1.0): Double {
         if (dots <= 0) return 0.0
-        return rules.augmentation_dot_gap_spaces +
+        return (rules.augmentation_dot_gap_spaces +
             rules.augmentation_dot_radius_spaces * 2.0 +
-            (dots - 1) * rules.augmentation_dot_spacing_spaces
+            (dots - 1) * rules.augmentation_dot_spacing_spaces) * scale
     }
+
+    /**
+     * L-D6l：装饰音 `<type>` → 符尾形状。只认 MusicXML 规范小写值；未知/缺失返回 null
+     * （不猜）。quarter 及更长的类型返回 0 符尾（L-D6g 的小黑符头 + 符干不变）。
+     */
+    fun graceShapeOf(type: String?): GraceNoteShape? = when (type?.trim()?.lowercase()) {
+        "eighth" -> GraceNoteShape(1, "eighth")
+        "16th" -> GraceNoteShape(2, "sixteenth")
+        "32nd" -> GraceNoteShape(3, "thirty_second")
+        "64th" -> GraceNoteShape(4, "sixty_fourth")
+        "128th" -> GraceNoteShape(5, "hundred_twenty_eighth")
+        "256th" -> GraceNoteShape(6, "two_hundred_fifty_sixth")
+        "512th" -> GraceNoteShape(7, "five_hundred_twelfth")
+        "1024th" -> GraceNoteShape(8, "thousand_twenty_fourth")
+        "quarter", "half", "whole", "breve", "long", "maxima" -> GraceNoteShape(0, "")
+        else -> null
+    }
+
+    /**
+     * L-D6l：一组装饰音（同一声部的装饰音和弦）的符尾形状。取符尾数最多的成员；
+     * 全部未知/缺失时返回 null（不画符尾，保留旧行为）。装饰音和弦各音通常同 type。
+     */
+    fun graceShapeOf(events: List<LayoutEvent>): GraceNoteShape? =
+        events.asSequence()
+            .mapNotNull { graceShapeOf(it.source.grace_type) }
+            .maxByOrNull { it.flags }
+
+    /**
+     * L-D6l：装饰音是否画斜杠。`grace_slash=false` 明确不画；`true` 或 `null`
+     * （旧数据/未携带）沿用 L-D6g 的口径画斜杠。判定按组，保证和弦只画/不画一条。
+     */
+    fun drawsGraceSlash(events: List<LayoutEvent>): Boolean =
+        events.any { it.source.grace_slash != false }
 
     /** 一列最带「节奏信息」的音符：取基本时值最短的那个（附点/连音不影响符尾层数）。 */
     fun columnValue(column: LayoutColumn, ticksPerQuarter: Int): NoteValue? =

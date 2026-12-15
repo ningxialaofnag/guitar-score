@@ -627,16 +627,23 @@ internal class GlyphFactory(
             text = openHead,
             eventLinearIndex = event.primary_linear_index,
         )
-        if (!grace) {
-            emitAugmentationDots(
-                columnDrafts,
-                event,
-                x + voiceShiftPx,
-                vertical,
-                dotShiftSpaces = secondShifts.dotShiftSpaces(event),
-                dotDropSpaces = secondShifts.dotDropSpaces(event),
-            )
-        }
+        // L-D6l：装饰音也可带附点（契约 1.1.0 `Event.dots` 打印机口径）；附点随
+        // 小符头等比缩小，右侧从缩小后的符头边缘起算。旧数据 dots=null 时
+        // `dotsOf` 对 0 tick 推断为 0，不会凭空多出附点。
+        emitAugmentationDots(
+            columnDrafts,
+            event,
+            x + voiceShiftPx,
+            vertical,
+            dotShiftSpaces = if (grace) 0.0 else secondShifts.dotShiftSpaces(event),
+            dotDropSpaces = if (grace) 0.0 else secondShifts.dotDropSpaces(event),
+            noteheadWidthSpaces = if (grace) {
+                rules.grace_notehead_width_spaces
+            } else {
+                rules.notehead_width_spaces
+            },
+            scale = if (grace) rules.grace_note_scale else 1.0,
+        )
 
         // 六线谱：只有拿到弦号才画。品位数字压在弦线上（TAB 区）；左手圈号统一在六线谱
         // 之上（ABOVE_TAB）、右手字母统一在六线谱之下（BELOW_TAB），见路线 §7.4 / L-D8。
@@ -704,13 +711,17 @@ internal class GlyphFactory(
         dotShiftSpaces: Double = 0.0,
         /** L-D10b：两音二度且低音在线上时，低音附点改放到线下方的间。 */
         dotDropSpaces: Double = 0.0,
+        /** L-D6l：附点所依附符头的宽度（space）；装饰音传缩小后的符头宽。 */
+        noteheadWidthSpaces: Double = rules.notehead_width_spaces,
+        /** L-D6l：附点半径/间隙/中心距的缩放比（装饰音 = grace_note_scale）。 */
+        scale: Double = 1.0,
     ) {
         val dots = Rhythm.dotsOf(event, ticksPerQuarter)
         if (dots <= 0) return
         val space = rules.space_px
-        val radius = rules.augmentation_dot_radius_spaces * space
-        val gap = rules.augmentation_dot_gap_spaces * space
-        val spacing = rules.augmentation_dot_spacing_spaces * space
+        val radius = rules.augmentation_dot_radius_spaces * scale * space
+        val gap = rules.augmentation_dot_gap_spaces * scale * space
+        val spacing = rules.augmentation_dot_spacing_spaces * scale * space
         val onLine = if (event.is_rest) {
             true
         } else {
@@ -718,7 +729,7 @@ internal class GlyphFactory(
         }
         val centerY = vertical.staffY(event) -
             (if (onLine) space / 2.0 else 0.0) + dotDropSpaces * space
-        val rightEdge = x + (rules.notehead_width_spaces / 2.0 + dotShiftSpaces) * space
+        val rightEdge = x + (noteheadWidthSpaces / 2.0 + dotShiftSpaces) * space
         for (index in 0 until dots) {
             val centerX = rightEdge + gap + radius + index * spacing
             columnDrafts.addDraft(
@@ -884,12 +895,16 @@ internal class GlyphFactory(
     /**
      * 装饰音的符干与斜杠（L-D6g）。
      *
-     * 装饰音已在 [emitEventGlyphs] 画了小符头；本函数只补节奏骨架：一根按
-     * [LayoutRules.grace_note_scale] 缩短/缩细的符干，以及一条穿过符头/符干的斜杠。
-     * L-D13 起每个符干组（同一声部的装饰音和弦）各发一根符干和一条斜杠；同向的
-     * 多个声部按 L-D12 规则错位，斜杠也随声部走。装饰音 0 tick，契约不保存
-     * MusicXML 的 `<type>`，所以仍**不发符尾/符杠**，也不猜时值——这是已知限制。
-     * 渲染层只按字形盒画斜线，方向与长度都来自这里，不另算坐标。
+     * 装饰音已在 [emitEventGlyphs] 画了小符头；本函数补节奏骨架：一根按
+     * [LayoutRules.grace_note_scale] 缩短/缩细的符干、可选的符尾（L-D6l）与可选斜杠。
+     * L-D13 起每个符干组（同一声部的装饰音和弦）各发一根符干；同向的多个声部按
+     * L-D12 规则错位，符尾/斜杠也随声部走。
+     *
+     * L-D6l（契约 1.2.0）起：符尾数由 `Event.grace_type` 的 MusicXML `<type>` 决定
+     * （eighth=1 … 1024th=8，quarter 及更长没有符尾），按 grace_note_scale 缩放；
+     * `Event.grace_slash=false` 时**不画**斜杠（true/null 仍画，legacy 不变）。
+     * 装饰音仍不参与符杠（组内不连杠），也不猜缺类型的时值。
+     * 渲染层只按字形盒/开放 token 画，方向与长度都来自这里，不另算坐标。
      */
     private fun emitGraceRhythmGlyphs(
         columnDrafts: MutableList<GlyphDraft>,
@@ -935,8 +950,34 @@ internal class GlyphFactory(
             text = null,
             eventLinearIndex = anchor,
         )
-        // 斜杠：盒中心在本列符头纵向中点；渲染层从盒左下画到右上。盒宽略大于符头、
-        // 高约符头高的 3/4，因此它同时穿过小符头与符干（上下符干都在符头侧缘内）。
+        // L-D6l：装饰音符尾。类型来自契约 grace_type；scale 与符头/符干同源。
+        // 渲染层 token 带 `grace:<千分比>:` 前缀，按缩放后的 em 画 SMuFL 符尾，
+        // 杆端仍是 stemTop（上）/ stemBottom（下）。
+        val shape = Rhythm.graceShapeOf(notes)
+        if (shape != null && shape.flags > 0) {
+            val scale = rules.grace_note_scale
+            val flagWidth = rules.flag_width_spaces * scale * space
+            val flagHeight = rules.flag_height_spaces * scale * space
+            val flagX = stemX + thickness
+            val flagY = when (direction) {
+                StemDirection.UP -> stemTop
+                StemDirection.DOWN -> stemBottom - flagHeight
+            }
+            val token = "$GRACE_SCALE_PREFIX${round(scale * 1000.0).toInt()}:${shape.wire}_${direction.wire}"
+            columnDrafts.addDraft(
+                kind = FLAG_KIND,
+                x = flagX,
+                y = flagY,
+                width = flagWidth,
+                height = flagHeight,
+                text = token,
+                eventLinearIndex = anchor,
+            )
+        }
+        // 斜杠（L-D6l 起按契约 grace_slash 语义）：false 不画；true/null 仍画。
+        // 盒中心在本列符头纵向中点；渲染层从盒左下画到右上。
+        if (!Rhythm.drawsGraceSlash(notes)) return
+        // 盒宽略大于符头、高约符头高的 3/4，因此它同时穿过小符头与符干。
         val slashWidth = rules.grace_slash_width_spaces * space
         val slashHeight = rules.grace_slash_height_spaces * space
         val slashCenterY = centers.sum() / centers.size

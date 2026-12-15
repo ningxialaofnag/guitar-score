@@ -160,7 +160,8 @@ object Smufl {
     /**
      * 符尾语义 token → SMuFL 码位。排版层发的 token 形如 "eighth_up"、
      * "sixteenth_down"（排版层内部的时值枚举不在渲染层，token 是两边共同约定的
-     * 开放文本）。未知值/方向返回 null，由调用方降级或跳过。
+     * 开放文本）。装饰音符尾的缩放前缀由 `SystemPainter.drawFlag` 剥离后传入。
+     * 未知值/方向返回 null，由调用方降级或跳过。
      */
     fun flag(token: String): String? {
         val normalized = token.trim().lowercase()
@@ -176,6 +177,11 @@ object Smufl {
             "thirty_second" -> 0xE244
             "sixty_fourth" -> 0xE246
             "hundred_twenty_eighth" -> 0xE248
+            // L-D6l：装饰音可由契约 <type> 明确为 256th–1024th（常规音符仍只按时值
+            // 推到 64th），SMuFL 符尾码位为 E24A/E24C/E24E（奇偶是 up/down）。
+            "two_hundred_fifty_sixth" -> 0xE24A
+            "five_hundred_twelfth" -> 0xE24C
+            "thousand_twenty_fourth" -> 0xE24E
             else -> return null
         }
         return (base + if (directionUp) 0 else 1).toChar().toString()

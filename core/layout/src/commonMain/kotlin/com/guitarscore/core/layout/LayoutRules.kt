@@ -130,7 +130,8 @@ package com.guitarscore.core.layout
  *   默认 0.5。L-D6f：符杠沿首末音符的符干端点倾斜；斜率为 0 时仍画水平矩形，非 0 时
  *   渲染层按 `beam.text = "s:<千分比>"` 画斜带。改它必须同时升 [rules_version]。
  * @property grace_note_scale 装饰音符头/符干相对普通音符的缩放比，默认 0.75。L-D6g 起
- *   装饰音独立成列（排在主音之前），符头、符干、斜杠都按这个比例缩小；改它必须同时升
+ *   装饰音独立成列（排在主音之前），符头、符干、斜杠都按这个比例缩小；L-D6l 起
+ *   符尾（按 `Event.grace_type`）与附点也按同一比例缩放；改它必须同时升
  *   [rules_version]。
  * @property grace_note_spacing_spaces 同一 onset 的装饰音列之间、以及最后一个装饰音与
  *   主音列之间的固定间距下限（space），默认 1.2。装饰音不占记谱时间，不能读时间弹性
@@ -451,7 +452,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.15.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.16.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -470,7 +471,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.15.0-space2.88mm",
+            rules_version = "layout-rules/1.16.0-space2.88mm",
         )
     }
 }

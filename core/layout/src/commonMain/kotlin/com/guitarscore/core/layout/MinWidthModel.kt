@@ -18,6 +18,8 @@ import com.guitarscore.contract.StemDirection
  *   [LayoutRules.ledger_line_width_spaces] 取大。L-D6b 起逐音符尾（没有有效符杠组时）
  *   再加 [LayoutRules.flag_width_spaces]：符尾只从符干右侧伸出，所以它只扩大**右**包络。
  *   L-D6d 起附点（`Event.dots`，旧数据按时值推断）也按相加处理：只扩大右包络。
+ *   L-D6l 起装饰音按 `grace_type` 加缩放后的符尾宽、按 `grace_slash` 决定是否计入
+ *   斜杠宽、按 `dots` 加缩放后的附点宽。
  * - **六线谱侧 widthT**：品位数字（按位数 × [LayoutRules.text_char_width_spaces]，
  *   10–19 的两位数按两位算）、左手圈号（字高）、右手 pima
  *   （字高 × [LayoutRules.pima_width_font_heights]）的最大值。
@@ -122,16 +124,33 @@ internal class MinWidthModel(
             val hasLedger = steps != null && vertical.ledgerLineSteps(steps).isNotEmpty()
 
             if (event.is_grace) {
-                // L-D6g：装饰音小符头 + 斜杠。斜杠居中并比符头宽，是装饰音列的主要
-                // 横向包络；不画附点/符尾（契约不保存装饰音类型，0 tick 不猜时值）。
+                // L-D6g：装饰音小符头 + 斜杠。L-D6l（契约 1.2.0）起按同一声部的
+                // 装饰音组读 `grace_slash`（false 不画斜杠）、`grace_type`（画符尾，
+                // 按 grace_note_scale 缩放）与 `dots`（等比缩小）。组级判定与
+                // GlyphFactory 一致，否则宽度会为画不出来的斜杠/符尾预留空间。
                 // L-D13：多声部装饰音按声部错位；与普通列一样把声部位移计入包络。
-                val voiceShift = rhythmPlan?.stemGroupFor(event)?.xOffsetSpaces ?: 0.0
+                val stemGroup = rhythmPlan?.stemGroupFor(event)
+                val groupEvents = stemGroup?.events ?: listOf(event)
+                val slashDrawn = Rhythm.drawsGraceSlash(groupEvents)
+                val shape = Rhythm.graceShapeOf(groupEvents)
+                val scale = rules.grace_note_scale
+                val voiceShift = stemGroup?.xOffsetSpaces ?: 0.0
                 val headHalf = rules.grace_notehead_width_spaces / 2.0
                 val slashHalf = rules.grace_slash_width_spaces / 2.0
+                val graceDotAdvance = Rhythm.dotAdvanceSpaces(rules, dots, scale)
                 var staffWidth = maxOf(
                     rules.grace_notehead_width_spaces,
-                    rules.grace_slash_width_spaces,
+                    if (slashDrawn) rules.grace_slash_width_spaces else 0.0,
                 ) + voiceShift
+                if (dots > 0) {
+                    staffWidth = maxOf(
+                        staffWidth,
+                        rules.grace_notehead_width_spaces + graceDotAdvance + voiceShift,
+                    )
+                }
+                if ((shape?.flags ?: 0) > 0) {
+                    staffWidth += rules.flag_width_spaces * scale
+                }
                 if (accidental != null) {
                     staffWidth += rules.accidental_width_spaces + accidentalShift
                 }
@@ -153,15 +172,34 @@ internal class MinWidthModel(
                 }
                 leftExtent = maxOf(
                     leftExtent,
-                    slashHalf - voiceShift,
+                    (if (slashDrawn) slashHalf else headHalf) - voiceShift,
                     styleHalf - voiceShift,
                     accidentalLeft - voiceShift,
                 )
                 rightExtent = maxOf(
                     rightExtent,
-                    slashHalf + voiceShift,
+                    (if (slashDrawn) slashHalf else headHalf) + voiceShift,
                     styleHalf + voiceShift,
                 )
+                if (dots > 0) {
+                    rightExtent = maxOf(
+                        rightExtent,
+                        rules.grace_notehead_width_spaces / 2.0 + graceDotAdvance + voiceShift,
+                    )
+                }
+                if ((shape?.flags ?: 0) > 0) {
+                    // 与 GlyphFactory.emitGraceRhythmGlyphs 同源：上符干的符尾从右缘
+                    // 向外，下符干从左侧符干缘向外；宽度按 grace_note_scale 缩放。
+                    val flagDirection = stemGroup?.direction ?: columnDirection
+                    val flagRight = when (flagDirection) {
+                        StemDirection.UP ->
+                            headHalf + rules.flag_width_spaces * scale
+                        StemDirection.DOWN ->
+                            -headHalf + rules.grace_stem_thickness_spaces +
+                                rules.flag_width_spaces * scale
+                    }
+                    rightExtent = maxOf(rightExtent, flagRight + voiceShift)
+                }
             } else {
                 val headShift = secondShifts.shiftSpaces(event)
                 val dotShift = if (dots > 0) secondShifts.dotShiftSpaces(event) else 0.0

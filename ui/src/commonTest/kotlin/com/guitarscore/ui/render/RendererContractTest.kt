@@ -348,6 +348,12 @@ class RendererContractTest {
         assertEquals("\uE243", Smufl.flag("sixteenth_down"))
         assertEquals("\uE244", Smufl.flag("thirty_second_up"))
         assertEquals("\uE246", Smufl.flag("sixty_fourth_up"))
+        assertEquals("\uE248", Smufl.flag("hundred_twenty_eighth_up"))
+        assertEquals("\uE249", Smufl.flag("hundred_twenty_eighth_down"))
+        assertEquals("\uE24A", Smufl.flag("two_hundred_fifty_sixth_up"))
+        assertEquals("\uE24C", Smufl.flag("five_hundred_twelfth_up"))
+        assertEquals("\uE24E", Smufl.flag("thousand_twenty_fourth_up"))
+        assertEquals("\uE24F", Smufl.flag("thousand_twenty_fourth_down"))
         assertEquals(null, Smufl.flag("eighth_sideways"))
         assertEquals(null, Smufl.flag("unknown_up"))
     }
@@ -410,6 +416,34 @@ class RendererContractTest {
             "下符尾墨迹底 = 杆端",
         )
         assertEquals(flagDown.x, downOp.x + downInk.left, exact)
+    }
+
+    @Test
+    fun grace_flag_token_scales_em_and_aligns_to_the_stem_tip() {
+        // L-D6l：装饰音符尾 token 带 `grace:<千分比>:` 前缀；渲染层剥掉前缀后按同一
+        // SMuFL 符尾映射画，em 按比例缩小，杆端对齐规则与普通符尾相同。
+        val space = SyntheticSystems.SPACE
+        val flag = Glyph(
+            "gflag",
+            "flag",
+            120.8,
+            100.0,
+            1.25 * space * 0.75,
+            3.9 * space * 0.75,
+            "grace:750:sixteenth_down",
+            0,
+        )
+        val sys = SyntheticSystems.simple(emptyList(), extraGlyphs = listOf(flag))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["flag"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+        val op = target.textOps(Smufl.flag("sixteenth_down")!!).single()
+        assertEquals(4.0 * space * 0.75, op.em, exact, "装饰音符尾按 75% em 画")
+        val ink = font.inkBounds(op.text, op.em, FontFace.MUSIC)
+        assertEquals(flag.y + flag.height, op.baselineY + ink.bottom, exact, "下符尾墨迹底 = 杆端")
+        assertEquals(flag.x, op.x + ink.left, exact, "符尾左缘贴符干右缘")
     }
 
     @Test
