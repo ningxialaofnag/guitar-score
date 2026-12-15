@@ -8,7 +8,11 @@ import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.graphics.asImageBitmap
 import com.guitarscore.app.AndroidHost
+import com.guitarscore.core.omr.homr.HomrOnnxSession
+import com.guitarscore.core.omr.homr.HomrPipeline
+import com.guitarscore.core.omr.homr.HomrPipelineSessions
 import com.guitarscore.core.omr.homr.HomrRecognitionResult
+import com.guitarscore.core.omr.homr.HomrRgbImage
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -105,7 +109,8 @@ actual fun recognitionModelStatus(): String {
     }
     val missing = REQUIRED_MODELS.filterNot { assets.contains(it) }
     if (missing.isNotEmpty()) return "缺少模型：${missing.joinToString("、")}（assets/Models）"
-    return "6 个模型齐备；Android ONNX Runtime 会话待接入"
+    val version = runCatching { ai.onnxruntime.OrtEnvironment.getEnvironment().version }.getOrNull() ?: "unknown"
+    return "ONNX Runtime Android $version · 6 个模型齐备"
 }
 
 actual fun recognizePageOnDevice(
@@ -116,5 +121,34 @@ actual fun recognizePageOnDevice(
     onProgress: (String) -> Unit,
     isCancelled: () -> Boolean,
 ): HomrRecognitionResult {
-    throw IllegalStateException("Android 端 OMR 尚未接入 ONNX Runtime（模型与识别链见后续批次）")
+    val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+    val sessions = ArrayList<HomrOnnxSession>(6)
+    try {
+        onProgress("加载模型")
+        // 逐个「读资产 → 建会话 → 释放字节」，不要一次性把 6 个模型（约 167 MB）都读进
+        // 堆里：模拟器堆上限下会在第三个模型 decoder 处 OOM，并表现为「缺少模型」。
+        fun openModel(name: String): AndroidHomrOnnxSession {
+            val bytes = AndroidHost.readAsset("Models/$name")
+                ?: error("缺少模型 $name（assets/Models）")
+            return AndroidHomrOnnxSession.open(bytes, threads).also { sessions.add(it) }
+        }
+        val segnet = openModel("segnet.onnx")
+        val encoder = openModel("encoder.onnx")
+        val decoder = openModel("decoder.onnx")
+        val relations = openModel("staff_relations.onnx")
+        val pieces = openModel("staff_pieces.onnx")
+        val numbers = openModel("numbers.onnx")
+        val pipeline = HomrPipeline(
+            HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers),
+            skipTabSystems = true,
+        )
+        return pipeline.recognizePage(
+            rgb = HomrRgbImage(width, height, rgb),
+            title = title,
+            isCancelled = isCancelled,
+            onProgress = onProgress,
+        )
+    } finally {
+        sessions.forEach { runCatching { it.close() } }
+    }
 }

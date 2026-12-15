@@ -92,6 +92,11 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+
+        // T-0507：Android 侧 ONNX Runtime 的 Java 绑定（与 JVM 验证工具同一套 Java API）。
+        androidMain.dependencies {
+            implementation(libs.onnxruntime.android)
+        }
     }
 }
 

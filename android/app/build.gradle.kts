@@ -1,9 +1,12 @@
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import java.io.File
+import org.gradle.api.provider.Property
 
 /*
  * 安卓应用入口（T-0303）：只放 Activity、Manifest 与随包 assets。
@@ -50,12 +53,20 @@ dependencies {
 }
 
 /**
- * 把黄金集 MusicXML（随包只读）同步到 assets/Scores；由 Variant API 注册为生成资产，
- * 不把第二份曲谱提交进仓库，也避开 AGP 9 对 SourceSet 里 Provider 的限制。
+ * 把黄金集 MusicXML（随包只读）与 homr 六个 ONNX 模型同步到 assets；由 Variant API
+ * 注册为生成资产，不把第二份曲谱/模型提交进仓库，也避开 AGP 9 对 SourceSet 里
+ * Provider 的限制。模型目录由 HOMR_MODELS_DIR 指定，缺省本机 homr 1.0.0 安装目录；
+ * 找不到模型时仍可构建，App 内识别会提示缺少模型。
  */
-abstract class SyncAndroidScores : DefaultTask() {
+abstract class SyncAndroidAssets : DefaultTask() {
     @get:InputDirectory
     abstract val sourceDir: DirectoryProperty
+
+    @get:Internal
+    abstract val modelsDir: DirectoryProperty
+
+    @get:Input
+    abstract val modelStamp: Property<String>
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -69,17 +80,49 @@ abstract class SyncAndroidScores : DefaultTask() {
         scores.mkdirs()
         src.listFiles { file -> file.isFile && file.name.endsWith(".musicxml") }
             ?.forEach { file -> file.copyTo(File(scores, file.name), overwrite = true) }
+
+        val homr = modelsDir.get().asFile
+        if (!homr.isDirectory) return
+        val models = File(dest, "Models")
+        models.mkdirs()
+        fun copyMatching(relativeDir: String, prefix: String, target: String) {
+            val dir = File(homr, relativeDir)
+            val source = dir.listFiles { file ->
+                file.isFile && file.name.startsWith(prefix) && file.name.endsWith(".onnx")
+            }?.firstOrNull()
+            if (source != null) source.copyTo(File(models, target), overwrite = true)
+        }
+        copyMatching("segmentation", "segnet_308-", "segnet.onnx")
+        copyMatching("transformer", "encoder_pytorch_model_617-", "encoder.onnx")
+        copyMatching("transformer", "decoder_pytorch_model_617-", "decoder.onnx")
+        copyMatching("staff_relations", "staff_relations_pdmx2-", "staff_relations.onnx")
+        copyMatching("staff_relations", "staff_pieces_h1-", "staff_pieces.onnx")
+        val numbers = File(homr, "number_recognition/numbers_v1.onnx")
+        if (numbers.isFile) numbers.copyTo(File(models, "numbers.onnx"), overwrite = true)
     }
 }
 
 androidComponents {
     onVariants { variant ->
-        val syncTask = tasks.register<SyncAndroidScores>(
-            "sync${variant.name.replaceFirstChar { it.uppercase() }}AndroidScores",
+        val homrDir = File(
+            System.getenv("HOMR_MODELS_DIR")
+                ?: File(System.getProperty("user.home"), ".cache/homr-venv/lib/python3.12/site-packages/homr").absolutePath,
+        )
+        val syncTask = tasks.register<SyncAndroidAssets>(
+            "sync${variant.name.replaceFirstChar { it.uppercase() }}AndroidAssets",
         ) {
             sourceDir.set(rootProject.layout.projectDirectory.dir("core-test/golden/scores"))
+            modelsDir.set(homrDir)
+            modelStamp.set(
+                if (homrDir.isDirectory) {
+                    homrDir.walkTopDown().filter { it.isFile && it.name.endsWith(".onnx") }
+                        .joinToString("|") { "${it.relativeTo(homrDir).path}:${it.length()}" }
+                } else {
+                    "missing:${homrDir.absolutePath}"
+                },
+            )
             outputDir.set(layout.buildDirectory.dir("generated/android-assets/${variant.name}"))
         }
-        variant.sources.assets?.addGeneratedSourceDirectory(syncTask, SyncAndroidScores::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(syncTask, SyncAndroidAssets::outputDir)
     }
 }
