@@ -260,6 +260,34 @@ class RendererContractTest {
     }
 
     @Test
+    fun position_glyph_is_drawn_as_centred_text_with_height_as_font_size() {
+        // L-D9：排版层新增 `position`（大写罗马数字，五线谱之上）。渲染层必须画它，
+        // 不能当成未知 kind 跳过；定位仍只用 glyph 盒（中心 = x + width/2）。
+        val height = 1.3 * SyntheticSystems.SPACE
+        val width = 3 * 0.62 * SyntheticSystems.SPACE
+        val x = 35.0
+        val y = SyntheticSystems.STAFF_TOP - 2.5 * SyntheticSystems.SPACE
+        val glyph = Glyph("pos1", "position", x - width / 2.0, y, width, height, "VII", 0)
+        val sys = SyntheticSystems.simple(listOf(x), extraGlyphs = listOf(glyph))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["position"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+        val op = target.texts.single { it.text == "VII" }
+        assertEquals(FontFace.TEXT, op.face, "罗马数字用正文字体，不是音乐字体码位")
+        assertEquals(height, op.em, exact, "契约：文本字形 height 就是字号")
+        val advance = font.advance("VII", op.em, FontFace.TEXT)
+        assertEquals(x, op.x + advance / 2.0, exact, "文本中心 = glyph 盒中心 = event_x")
+        assertEquals(
+            y + height / 2.0 + font.capHeight(op.em, FontFace.TEXT) / 2.0,
+            op.baselineY,
+            exact,
+            "大写罗马数字按 capHeight 在盒内纵向居中",
+        )
+    }
+
+    @Test
     fun unknown_glyph_kinds_are_skipped_and_counted_not_thrown() {
         val extra = Glyph("x1", "stem", 10.0, 10.0, 1.0, 30.0, null, 0)
         val sys = SyntheticSystems.simple(listOf(10.0), extraGlyphs = listOf(extra))

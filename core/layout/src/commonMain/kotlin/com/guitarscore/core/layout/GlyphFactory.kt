@@ -43,12 +43,27 @@ import kotlin.time.TimeSource
  *
  * 被丢弃的只会是第 4 级以下的标记（品位数字/圈号/pima），而且「低优先级先丢」由
  * [VerticalAvoidance] 保证；符头、谱线、小节线、谱号永远不参与分配。
+ *
+ * # 把位号（`position`，L-D9）
+ *
+ * 由 [ScoreLayoutEngine] 的跨 system 换把检测（[PositionLabelPlanner]）给出「本 system
+ * 哪些列、写什么罗马数字」；本类只负责几何：中心 = 该列 `event_x`，纵向在**五线谱之上**、
+ * 且在本列及水平重叠的相邻列最高谱面字形（符头/休止/加线）之上留
+ * [LayoutRules.position_label_gap_spaces]。它不走 [VerticalAvoidance]（那是 TAB 区的带），
+ * 因此已排在「列块之前」、按 `NO_COLUMN` 原样并入；横向重叠的已放把位号也逐个上让，
+ * 避免两个宽罗马数字（如「VIII」与「III」）在相邻列相撞。
+ *
+ * 已声明的限制：把位号在最极端的高音（如吉他记谱 E6 已在谱表上方 3 space）之上还要
+ * 再叠一个字高时，会超出本 system 的顶部留白、进入上一行 TAB 下方的留白区；系统间距
+ * 没有为「高音 + 把位号」一起预留空间（要改分页/视觉基线，另开批次）。这也意味着
+ * 把位号不参与分页重算，`y_top/y_bottom` 不变。
  */
 
 /** 纵向定位：把音高/弦号换算成页面逻辑 y。 */
 internal class VerticalMapper(
     private val rules: LayoutRules,
-    private val staff_top: Double,
+    /** 五线谱首线的 y（system 顶）；把位号放在它上方，见 [GlyphFactory.positionLabelDrafts]。 */
+    val staff_top: Double,
 ) {
     private val space = rules.space_px
     val staff_bottom: Double = staff_top + rules.staff_height_spaces * space
@@ -177,6 +192,11 @@ internal class GlyphFactory(
         yTop: Double,
         columns: List<LayoutColumn>,
         ledger: AvoidanceLedger,
+        /**
+         * 本 system 要画的把位号（列偏移相对 [slice]，按列偏移升序）。默认空列表 =
+         * 不画；[AnnotationLevel.NONE] 由引擎/本类的 `annotation.showsPosition` 拦下。
+         */
+        positionLabels: List<PositionLabel> = emptyList(),
     ): List<Glyph> {
         val space = rules.space_px
         val vertical = VerticalMapper(rules, staff_top = yTop)
@@ -261,9 +281,16 @@ internal class GlyphFactory(
         // 5) 收尾小节线
         chunks.add(GlyphChunk(listOf(barlineDraft(contentRight, vertical)), GlyphChunk.NO_COLUMN))
 
+        // 5b) 把位号：只在换把处、五线谱之上；插在对应列块之前，且不进 TAB 纵向避让。
+        val orderedChunks = if (annotation.showsPosition && positionLabels.isNotEmpty()) {
+            insertPositionLabels(chunks, positionLabels, xs, columns, slice, vertical)
+        } else {
+            chunks
+        }
+
         // 6) 阶段二（计时）：逐列避让并装配。只改 y / 丢弃，x 原样带出。
         val started = TimeSource.Monotonic.markNow()
-        for (chunk in chunks) {
+        for (chunk in orderedChunks) {
             if (chunk.column_offset == GlyphChunk.NO_COLUMN) {
                 drafts.addAll(chunk.drafts)
             } else {
@@ -404,6 +431,132 @@ internal class GlyphFactory(
     }
 
     /**
+     * 计算把位号草稿并插回「列块之前」的顺序（列块本身保持原顺序与避让资格）。
+     *
+     * 输入 [chunks] 已经含全部列块与收尾小节线；把位号按列偏移升序插入，返回新列表。
+     */
+    private fun insertPositionLabels(
+        chunks: List<GlyphChunk>,
+        labels: List<PositionLabel>,
+        xs: DoubleArray,
+        columns: List<LayoutColumn>,
+        slice: SystemSlice,
+        vertical: VerticalMapper,
+    ): List<GlyphChunk> {
+        val labelDrafts = positionLabelDrafts(labels, xs, columns, slice, chunks, vertical)
+        if (labelDrafts.isEmpty()) return chunks
+        val ordered = ArrayList<GlyphChunk>(chunks.size + labelDrafts.size)
+        var nextLabel = 0
+        for (chunk in chunks) {
+            if (chunk.column_offset != GlyphChunk.NO_COLUMN) {
+                while (
+                    nextLabel < labelDrafts.size &&
+                    labelDrafts[nextLabel].column_offset < chunk.column_offset
+                ) {
+                    ordered.add(
+                        GlyphChunk(listOf(labelDrafts[nextLabel].draft), GlyphChunk.NO_COLUMN),
+                    )
+                    nextLabel++
+                }
+                if (
+                    nextLabel < labelDrafts.size &&
+                    labelDrafts[nextLabel].column_offset == chunk.column_offset
+                ) {
+                    ordered.add(
+                        GlyphChunk(listOf(labelDrafts[nextLabel].draft), GlyphChunk.NO_COLUMN),
+                    )
+                    nextLabel++
+                }
+            }
+            ordered.add(chunk)
+        }
+        // 理论上不会走到这里（列偏移都对应某个列块）；防御性地把剩余把位号接在末尾。
+        while (nextLabel < labelDrafts.size) {
+            ordered.add(
+                GlyphChunk(listOf(labelDrafts[nextLabel].draft), GlyphChunk.NO_COLUMN),
+            )
+            nextLabel++
+        }
+        return ordered
+    }
+
+    /** 一个把位号草稿及其列偏移（用于插回 chunk 顺序）。 */
+    private class PositionLabelDraft(val column_offset: Int, val draft: GlyphDraft)
+
+    /**
+     * 把位号几何：
+     * - 横向：`x = event_x`（与列内其余字形同源，中心 = event_x，F-04）；
+     * - 纵向：底边 = `min(五线谱首线, 与把位号水平重叠的全部谱面字形顶) − gap`，
+     *   顶边再减一个字高。谱面字形 = 符头/休止/加线（包括相邻列，因为罗马数字比
+     *   品位数字宽）；已放下的把位号也作为障碍，宽标签相邻时向上错开。
+     */
+    private fun positionLabelDrafts(
+        labels: List<PositionLabel>,
+        xs: DoubleArray,
+        columns: List<LayoutColumn>,
+        slice: SystemSlice,
+        chunks: List<GlyphChunk>,
+        vertical: VerticalMapper,
+    ): List<PositionLabelDraft> {
+        val space = rules.space_px
+        val height = rules.text_font_height_spaces * space
+        val gap = rules.position_label_gap_spaces * space
+
+        val obstacles = ArrayList<GlyphDraft>()
+        for (chunk in chunks) {
+            if (chunk.column_offset == GlyphChunk.NO_COLUMN) continue
+            for (draft in chunk.drafts) {
+                if (
+                    draft.kind == NOTEHEAD_KIND || draft.kind == REST_KIND ||
+                    draft.kind == LEDGER_LINE_KIND
+                ) {
+                    obstacles.add(draft)
+                }
+            }
+        }
+
+        val placed = ArrayList<GlyphDraft>(labels.size)
+        val out = ArrayList<PositionLabelDraft>(labels.size)
+        for (label in labels) {
+            val column = columns[slice.first_column + label.column_offset]
+            val x = xs[label.column_offset]
+            val width = label.text.length * rules.text_char_width_spaces * space
+            val left = x - width / 2.0
+            val right = x + width / 2.0
+            var ceiling = vertical.staff_top
+            for (draft in obstacles) {
+                if (draft.x < right && draft.x + draft.width > left) {
+                    ceiling = minOf(ceiling, draft.y)
+                }
+            }
+            for (draft in placed) {
+                if (draft.x < right && draft.x + draft.width > left) {
+                    ceiling = minOf(ceiling, draft.y)
+                }
+            }
+            val draft = GlyphDraft(
+                kind = POSITION_KIND,
+                x = left,
+                y = ceiling - gap - height,
+                width = width,
+                height = height,
+                text = label.text,
+                event_linear_index = positionAnchorLinearIndex(column),
+            )
+            placed.add(draft)
+            out.add(PositionLabelDraft(label.column_offset, draft))
+        }
+        return out
+    }
+
+    /**
+     * 把位号挂在「第一个事件簇」上：优先取该列第一个非休止事件的谱面线性序号，
+     * 全休止列退回第一个事件；两者都没有则 null。它与 `eventX` 同列，故中心仍 = event_x。
+     */
+    private fun positionAnchorLinearIndex(column: LayoutColumn): Int? =
+        (column.events.firstOrNull { !it.is_rest } ?: column.events.firstOrNull())?.primary_linear_index
+
+    /**
      * 同一列里两个音可能共用同一条加线（和弦里的 C4 + A3 都要 C4 那条线），
      * 只保留最先发射的一条——否则同一条线会被画两遍（重叠处抗锯齿变黑）。
      * 普通列没有加线（数量 < 2 直接返回），不复制列表。
@@ -477,6 +630,13 @@ internal class GlyphFactory(
     private companion object {
         /** 谱表外加线的 kind（契约 `Glyph.kind` 是开放字符串，见文件头）。 */
         const val LEDGER_LINE_KIND: String = "ledger_line"
+
+        /** 把位号的 kind（契约 `Glyph.kind` 是开放字符串；L-D9）。 */
+        const val POSITION_KIND: String = "position"
+
+        /** 符头/休止的 kind：把位号必须避开它们的包围盒。 */
+        const val NOTEHEAD_KIND: String = "notehead"
+        const val REST_KIND: String = "rest"
 
         /** 两条加线「同一个线位」的判据（逻辑 px）：1e-9 远小于线距，只吃掉浮点噪声。 */
         const val LEDGER_LINE_SAME_Y_EPSILON: Double = 1e-9

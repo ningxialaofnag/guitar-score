@@ -81,6 +81,7 @@ internal class SystemPainter(
                 KIND_FRET_NUMBER -> drawFretNumber(glyph, space, frame, target)
                 KIND_LEFT_FINGER -> drawLeftFinger(glyph, space, frame, target)
                 KIND_RIGHT_FINGER -> drawRightFinger(glyph, frame, target)
+                KIND_POSITION -> drawPosition(glyph, frame, target)
                 else -> {
                     // 契约里还有 stem / beam / tie / slur / accidental 等 kind，排版层尚未产出。
                     // 不认识的 kind 一律跳过并记账——不猜、不抛，保证排版层新增字形时渲染不会崩。
@@ -279,6 +280,25 @@ internal class SystemPainter(
         return true
     }
 
+    /**
+     * 把位号（L-D9，`position` 字形）：大写罗马数字，正文字体。
+     *
+     * 与品位数字同样的文字通路：字号 = `glyph.height`（契约），中心 = 字形盒中心，
+     * 纵向按大写高度居中；横向位置只来自 `glyph.x / width`（它们由 `event_x` 派生）。
+     * 排版层已经把 y 放到五线谱之上并避开高音，渲染层不再算第二套纵向位置。
+     */
+    private fun drawPosition(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
+        val text = glyph.text ?: return false
+        if (text.isEmpty()) return false
+        val em = frame.dy(emFor(glyph))
+        val centerX = frame.px(glyph.x + glyph.width / 2.0)
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        val baselineY = centerY + font.capHeight(em, FontFace.TEXT) / 2.0
+        val penX = centerX - font.advance(text, em, FontFace.TEXT) / 2.0
+        target.text(text, penX, baselineY, em, FontFace.TEXT, rules.ink)
+        return true
+    }
+
     /** 右手字母 p/i/m/a：正文字体，按大写高度视觉居中。 */
     private fun drawRightFinger(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
         val raw = glyph.text ?: return false
@@ -312,5 +332,6 @@ internal class SystemPainter(
         const val KIND_FRET_NUMBER = "fret_number"
         const val KIND_LEFT_FINGER = "left_finger"
         const val KIND_RIGHT_FINGER = "right_finger"
+        const val KIND_POSITION = "position"
     }
 }

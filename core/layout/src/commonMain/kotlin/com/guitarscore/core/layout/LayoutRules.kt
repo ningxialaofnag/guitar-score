@@ -77,6 +77,9 @@ package com.guitarscore.core.layout
  *   于是「坐在加线上的音」（C4、A3）把整条线盖住，图上**完全看不出有加线**（T-0303
  *   出图实测）。制谱惯例是每侧出约 1/4 space，取 1.18 + 2 × 0.26 = 1.70。
  * @property trailing_barline_spaces 末 system 不拉满时，最后一个音符到收尾小节线的距离（space）。
+ * @property position_label_gap_spaces 把位号（`position` 字形）底边与本列最高谱面字形
+ *   （或五线谱首线）之间的空隙（space），默认 0.40。把位号只有在换把处才会出现，
+ *   所以这个值不改变常规谱面几何；调整它必须同时升 [rules_version]。
  * @property marker_max_displacement_spaces 单个标记为了避让可以离开自己锚点的最大纵向距离（space）。
  *   默认 4.0 ≈ 两根六线谱弦距：足够把被压住的圈号/pima 让到相邻弦的空位，又不会让它
  *   「跑到离自己那根弦两丈远」。超上限的标记不是硬挤，而是按优先级丢弃并记账
@@ -108,6 +111,7 @@ data class LayoutRules(
     val clef_first_column_gap_spaces: Double = 1.2,
     val ledger_line_width_spaces: Double = 1.7,
     val trailing_barline_spaces: Double = 2.0,
+    val position_label_gap_spaces: Double = 0.40,
     val marker_max_displacement_spaces: Double = 4.0,
 ) {
 
@@ -152,6 +156,9 @@ data class LayoutRules(
         require(marker_max_displacement_spaces > 0.0) {
             "marker_max_displacement_spaces 必须 > 0（0 会让任何避让都只能丢弃），实际 $marker_max_displacement_spaces"
         }
+        require(position_label_gap_spaces >= 0.0) {
+            "position_label_gap_spaces 不能为负，实际 $position_label_gap_spaces"
+        }
     }
 
     // ── 由 space 派生的几何（不参与 data class equals，纯函数） ──────────────
@@ -195,7 +202,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.2.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.3.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -214,7 +221,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.2.0-space2.88mm",
+            rules_version = "layout-rules/1.3.0-space2.88mm",
         )
     }
 }

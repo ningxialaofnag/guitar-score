@@ -16,8 +16,9 @@ package com.guitarscore.core.layout
  * 默认仍是 [FULL]（与平台接入前的产品行为逐字形相同）。路线把 [PERFORMANCE] 定为
  * 产品默认层级；等客户端接上切换入口后再改默认，避免没有退路的静默降级。
  *
- * 注意：「把位号」（L-D9）尚未实现（`GlyphFactory` 还不发 `position` 字形），所以
- * [MINIMAL] 现在只保留弦线与五线谱骨架，等把位号落地才会出现「只留把位」。
+ * 把位号（L-D9）从 2026-12-16 起由 `GlyphFactory` 在换把处发射 `position` 字形：
+ * [FULL]/[PERFORMANCE]/[MINIMAL] 都标，[NONE] 不标（见 [showsPosition]）。[MINIMAL]
+ * 因此是「弦线 + 换把处的把位号」，不再是空标注。
  */
 enum class AnnotationLevel(val wire: String) {
     /** 校对模式：全标，含空弦的 `0`。 */
@@ -26,7 +27,7 @@ enum class AnnotationLevel(val wire: String) {
     /** 演奏模式：默认提示性标注，品位数字只标推不出来的例外处。 */
     PERFORMANCE("performance"),
 
-    /** 极简：只留把位（把位号待 L-D9）与弦线。 */
+    /** 极简：只留换把处的把位号与弦线。 */
     MINIMAL("minimal"),
 
     /** 纯谱：隐藏六线谱弦线与全部指法标记，只留五线谱。 */
@@ -42,6 +43,9 @@ enum class AnnotationLevel(val wire: String) {
 
     /** 是否发射右手 pima（[FULL]/[PERFORMANCE]）。 */
     val showsPima: Boolean get() = this == FULL || this == PERFORMANCE
+
+    /** 是否在换把处发射把位号（[NONE] 纯谱不标，其余三档标；路线 §7.2 表）。 */
+    val showsPosition: Boolean get() = this != NONE
 
     /**
      * 是否发射这个音的品位数字。

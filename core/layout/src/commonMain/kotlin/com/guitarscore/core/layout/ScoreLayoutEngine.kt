@@ -203,6 +203,8 @@ class ScoreLayoutEngine(
             else -> pageCapacity(geometry, rules)
         }
         val glyphFactory = GlyphFactory(rules, annotation)
+        // 把位号（L-D9）：状态跨 system 保留，只在物理把位变化处产出（ADR-045）。
+        val positionLabelPlanner = PositionLabelPlanner()
         // 纵向避让的记账本（T-0301）：一次 build 一个，最后汇总进结果的 `avoidance`。
         val avoidanceLedger = AvoidanceLedger()
         val eventCount = timeline.events.size
@@ -270,6 +272,11 @@ class ScoreLayoutEngine(
                 LinearSpan(from = 0, to = 0)
             }
 
+            val positionLabels = positionLabelPlanner.plan(
+                columns = columns,
+                firstColumn = slice.first_column,
+                columnCount = slice.column_count,
+            )
             val glyphs = glyphFactory.build(
                 systemIndex = index,
                 slice = slice,
@@ -280,6 +287,7 @@ class ScoreLayoutEngine(
                 yTop = yTop,
                 columns = columns,
                 ledger = avoidanceLedger,
+                positionLabels = positionLabels,
             )
 
             systems.add(
@@ -501,6 +509,7 @@ class ScoreLayoutEngine(
         hash.add(rules.clef_width_spaces)
         hash.add(rules.clef_first_column_gap_spaces)
         hash.add(rules.ledger_line_width_spaces)
+        hash.add(rules.position_label_gap_spaces)
         hash.add(printedEventCount)
         for (system in systems) {
             hash.add(system.system_index)
@@ -519,7 +528,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.5.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.6.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

@@ -59,7 +59,7 @@ class LayoutContractEdgeTest {
         // x（首列）、y（低音区/加线）与字形集合（新增 ledger_line）都变了。
         // 0.5.0：新增标注密度四档（AnnotationLevel，ADR-044）——默认 FULL 输出不变，
         // 但字形集合随层级可变、layout_id 必须把层级算进缓存键。
-        assertEquals("layout-engine/0.5.0", withOverride.built_from.engine_version)
+        assertEquals("layout-engine/0.6.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))

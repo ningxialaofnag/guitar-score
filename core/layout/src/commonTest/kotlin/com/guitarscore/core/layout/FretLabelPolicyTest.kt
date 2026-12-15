@@ -19,8 +19,21 @@ class FretLabelPolicyTest {
         assertFalse(FretLabelPolicy.needsFretLabel(fret = 4, position = 3, leftFinger = 2))
         assertFalse(FretLabelPolicy.needsFretLabel(fret = 5, position = 3, leftFinger = 3))
         assertFalse(FretLabelPolicy.needsFretLabel(fret = 6, position = 3, leftFinger = 4))
-        // 开放把位：position 0 时中指的自然落点是 1 品。
-        assertFalse(FretLabelPolicy.needsFretLabel(fret = 1, position = 0, leftFinger = 2))
+    }
+
+    @Test
+    fun open_position_zero_is_normalised_to_physical_position_one() {
+        // 契约 position=0（开放把位）与 1 同属第一把位（ADR-031）：把位号显示 I，
+        // 所以公式必须用物理把位 max(1, position)。⓶ 按 1 品 / ⓷ 按 2 品在「I」下
+        // 不是自然落点（I+②−1=2），必须标品位数字，否则读者会推出高 1 品的错音。
+        assertTrue(FretLabelPolicy.needsFretLabel(fret = 1, position = 0, leftFinger = 2))
+        assertTrue(FretLabelPolicy.needsFretLabel(fret = 2, position = 0, leftFinger = 3))
+        assertTrue(FretLabelPolicy.needsFretLabel(fret = 3, position = 0, leftFinger = 4))
+        // 同一物理把位写成 1 时判定相同（position 0/1 没有语义分叉）。
+        assertTrue(FretLabelPolicy.needsFretLabel(fret = 1, position = 1, leftFinger = 2))
+        // 第一把位的自然落点照旧不标：①→1 品、②→2 品。
+        assertFalse(FretLabelPolicy.needsFretLabel(fret = 1, position = 1, leftFinger = 1))
+        assertFalse(FretLabelPolicy.needsFretLabel(fret = 2, position = 1, leftFinger = 2))
     }
 
     @Test
