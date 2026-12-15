@@ -2279,6 +2279,80 @@ F-02（ADR-034）把阶段 B 重建的声部角色/长音放进 `SoftCostEventCo
   `docs/handoff/route-open-string.md`、`route-diff.md` 的 F-09 行、
   `route-metrics.md` 的 §7.14、`agents/status.yaml` 的 T-0203/T-0206。
 
+### ADR-044：标注密度四档做排版构造选项，`needsFretLabel` 由排版层推导（T-0301）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0
+- 相关任务卡：T-0301（排版渲染）
+- 证据：`AnnotationLevel`、`FretLabelPolicy`、`GlyphFactory` 过滤、
+  `ScoreLayoutEngine` 的 `annotation` 构造参数与 `layout_id` 哈希；
+  `AnnotationLevelTest` 9 例、`FretLabelPolicyTest` 6 例、`:core:layout:jvmTest` 64→79；
+  G0（A3）通过且视觉回归 10/10 全 0 px；
+  详见 [`docs/handoff/route-annotation.md`](../handoff/route-annotation.md)。
+
+#### 背景
+
+《双谱表排版技术路线》§6.4 要求：默认不显示品位数字，只有「推不出来」的位置才标
+（伸展手型、横按加特殊指位、保留音/非同步指位；空弦不标）；§7.2 定义四档标注
+`AnnotationLevel{FULL, PERFORMANCE, MINIMAL, NONE}`。差异表 [route-diff.md](../handoff/route-diff.md)
+的 F-D3/L-D5/L-D7/C-3 记录了三处不对齐：
+
+1. `GlyphFactory` 在 `fret != null` 时总是发射 `fret_number`，没有任何显示层级；
+2. 契约 `FingeringAssignment` 与 `Glyph` 都没有 `needsFretLabel` 字段；
+3. 路线说 `needsFretLabel` 由指法阶段输出，但本项目把 `FingeringResult` 视为冻结契约，
+   为它加字段要走 PATCH 与重盖章。
+
+#### 候选方案
+
+- **A. 契约 PATCH：`FingeringAssignment.needsFretLabel` + `LayoutOptions.annotation_level`**
+  （否决）：功能最贴近路线字面，但要改 `contracts/idl/Model.kt`、schema、符合性测试、
+  快照与所有构造点，并且把「显示层级」（一个纯排版决策）塞进指法契约；现有
+  `FingeringAssignment` 已有 `fret/left_finger/position`，足够推导，属于「数据结构
+  差异按既有契约映射」的范围。
+- **B. 排版层推导**（选中）：在 `core/layout` 新增 `AnnotationLevel` 枚举与
+  `FretLabelPolicy`；`ScoreLayoutEngine(rules, annotation)` 接收层级，`GlyphFactory`
+  按层级过滤字形；`needsFretLabel` 是 `LayoutEvent` 的派生属性。`contracts/` 不动。
+- **C. 把层级放进 `LayoutRules`**（否决）：`LayoutRules` 的语义是几何规则
+  （`rules_version` 进 `built_from` 与缓存键，改默认值必须升版本）；标注密度不改变
+  x/y/断行/分页，混进去会让「规则版本变化」同时可能只是换了一档标注。作为引擎
+  构造参数更清楚，`layout_id` 单独把 `annotation.wire` 算进哈希即可。
+- **D. 只在渲染层隐藏字形**（否决）：`Glyph` 已在排版阶段产生，避让/丢弃记录与
+  `layout_id` 都以排版输出为准；渲染层再过滤会绕开排版层的唯一真相，且无法表达
+  `NONE` 下小节线缩短。
+
+#### 决定
+
+选 **B**：
+
+- `AnnotationLevel` 放在 `core/layout`，四档按路线 §7.2 表控制：`FULL` 全标（含空弦
+  `0`）；`PERFORMANCE` 只标 `needsFretLabel=true`；`MINIMAL` 只留弦线；`NONE` 隐藏
+  `string_line`、其余全不标。`ScoreLayoutEngine` 构造参数默认 `FULL`，与接入前的
+  产品输出逐字形相同（视觉基线 10/10 不变）。
+- `FretLabelPolicy.needsFretLabel(fret, position, leftFinger)` 用路线的一品一指前提
+  `fret == position + left_finger − 1`：不等即例外（伸展/横按特殊指位/保留音非同步）；
+  空弦（`fret=0`）恒 false；缺指法或缺 `position` 保守 true。`LayoutEvent.needs_fret_label`
+  取**指法结果**的 `position` 与选中后的弦品/手指；无指法时回退到 `Event` 字段但
+  `position` 未知 → true。
+- `NONE` 的小节线只画到五线谱末线；其余层级不变。四档都不改列、`event_x`、断行、
+  分页与 `system.y_top/y_bottom`。
+- `ENGINE_VERSION` `layout-engine/0.4.0` → `0.5.0`；`layout_id` 哈希加入
+  `annotation.wire`；`LayoutRules` / `layout-rules/1.2.0` 不变。
+- 产品默认：本批保持 `FULL`（当前 `ScoreDocumentBuilder` 与 App 没有层级切换）。
+  路线把 `PERFORMANCE` 定为产品默认；等 App 有切换入口（能回到 `FULL`）后再改默认，
+  避免静默把校对模式唯一的全标退掉。
+
+#### 后果
+
+- 正面：四档可在引擎/测试中使用，`PERFORMANCE` 的「只标例外」有可复算的判定；
+  契约零改动、快照不变；默认输出与视觉基线 10/10（0 px 差异）不变。
+- 代价：`needsFretLabel` 不由指法阶段产出，上游（编辑/校对）拿不到；`MINIMAL` 因
+  L-D9 把位号未实现，暂时等于「无标注的六线谱」；`NONE` 仍占用 TAB 的竖向高度、
+  不改分页；标注档位的视觉基线还需在 App 接入后补。
+- 影响：`core/layout`（新增 `AnnotationLevel.kt`、`FretLabelPolicy.kt`；改
+  `GlyphFactory.kt`、`LayoutModel.kt`、`ScoreLayoutEngine.kt` 与测试/夹具）、
+  `docs/handoff/route-annotation.md`、`route-diff.md` 的 F-D3/L-D5/L-D7/L-D10/C-3、
+  `agents/status.yaml` 的 T-0301。`contracts/` 未改。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

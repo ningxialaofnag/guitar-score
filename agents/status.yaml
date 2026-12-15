@@ -67,7 +67,7 @@ cards:
     state: done
     at: "2026-12-14"
     commit: 53872b7
-    note: 七级优先级纵向避让，55 个测试（含变异验证）；整页 2400 标记 0.14 ms；只改 y，x 一律来自 event_x
+    note: 七级优先级纵向避让，55 个测试（含变异验证）；整页 2400 标记 0.14 ms；只改 y，x 一律来自 event_x 2026-12-16（L-D5/L-D7 标注四档 + needsFretLabel，引擎侧）：A3 新增 AnnotationLevel（FULL/PERFORMANCE/MINIMAL/NONE，按路线 §7.2 控制弦线/品位数字/圈号/pima）作为 ScoreLayoutEngine(rules, annotation) 构造参数与 GlyphFactory 过滤；FretLabelPolicy 从 (fret, position, left_finger) 推导 needsFretLabel（fret != position+finger−1 即伸展/横按特殊指位/保留音非同步；空弦恒 false；缺指法保守 true）；NONE 隐藏 string_line、小节线只到五线谱末线；只改字形集合，event_x/断行/分页/system 高不变；layout_id 加层级、ENGINE_VERSION 0.4.0→0.5.0；默认 FULL 与旧输出逐字形一致（视觉回归 10/10 全 0 px）。AnnotationLevelTest 9 + FretLabelPolicyTest 6，:core:layout:jvmTest 64→79；G0 A3 通过（9 文件/413 行）。限制：App 尚无层级切换入口（默认仍 FULL）、把位号 L-D9 未做（MINIMAL 暂无把位号）、NONE 仍占 TAB 竖向空间、pima/圈号纵向分区 L-D8 未做。见 docs/handoff/route-annotation.md、ADR-044。
 
   T-0205:
     state: done

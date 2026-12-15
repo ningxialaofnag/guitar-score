@@ -42,7 +42,7 @@
 |---|---|---|---|
 | F-D1 | `FingeringResult{assignments, clusters, diagnostics, candidates}` | 契约 `FingeringResult{version, timeline_revision, algo_version, locked_note_ids, candidate_count, selected_candidate_rank, candidates, unsolvable}`；`candidates` 是 `FingeringSolution` | **数据结构差异**。`clusters` 不单独输出：`assignments` 按事件簇共享 `hand_shape_id`/`chord_id`，可从 assignment 重建簇；`diagnostics` 无对应字段，见 F-06。契约不改 |
 | F-D2 | 每音 `NoteAssignment` 带 `source: ORIGINAL_FINGERING / ALGORITHM / USER_FIXED` 与 `confidence` | 契约 `FingeringAssignment` 有 `string_id/fret/left_finger/right_finger/barre_group_id/hand_shape_id/position/is_hold/is_slide/candidate_rank/total_cost/cost_breakdown/rule_violations/user_modified/algo_version`，**没有 source / confidence**；`FingeringSource` 枚举在 `Event` 上（`AUTO/USER/IMPORTED/ORIGINAL_PRINT`） | **数据结构差异**。现有把“来源”放在 `Event` 而不是 assignment；新路线要的“原谱指法候选”需要从 OMR/导入把来源带到 `Event`。契约若要加每音来源，走 PATCH；在此之前由上层从 `Event.fingering_source` 反推 |
-| F-D3 | 每音带 `needsFretLabel: Boolean` | 契约 `FingeringAssignment` 与 `Glyph` 均无此字段；`core/layout` 无 `needsFretLabel` 读取点。但 `FingeringAssignment` 已有 `fret`、`left_finger`、`position`，可计算 `(fret - position) == (finger - 1)`（空弦按路线为 false） | **数据结构差异**。字段不在契约中，无法按路线原样新增；可在排版适配层按公式推导，或走契约 PATCH。注意路线自己说“由指法阶段输出”，需作者确认是否接受适配层推导 |
+| F-D3 | 每音带 `needsFretLabel: Boolean` | 2026-12-16 已落**排版层推导**：新增 `FretLabelPolicy.needsFretLabel(fret, position, leftFinger)` 与 `LayoutEvent.needs_fret_label`，按 `fret != position + left_finger − 1` 判例外（伸展 / 横按特殊指位 / 保留音非同步；空弦恒 false；缺指法或 `position` 保守 true）；契约 `FingeringAssignment` / `Glyph` 仍无该字段，未改契约（ADR-044）。见 `docs/handoff/route-annotation.md` | **已对齐（计算结果；实现位置不同）**：路线说「由指法阶段输出」，本项目由排版层从 `(fret, position, left_finger)` 推导，数值等价；指法阶段不感知，也不进 `FingeringResult`。若要反向供编辑/校对使用需另开契约 PATCH |
 | F-D4 | `LeftFinger{I,M,R,P}`、`RightFinger{P,I,M,A}` 枚举 | 契约左手是 `Int?` 1..4（空弦 null），右手是 `String?`（"p"/"i"/"m"/"a"），内部引擎有 `LeftFinger` 枚举但投影到契约时转成 Int；`FingeringSource` 契约值为 `ORIGINAL_PRINT` 而路线写 `ORIGINAL_FINGERING` | **数据结构差异**。映射：`I/M/R/P ↔ 1/2/3/4`，空弦 null；`RightFinger` 同名但以 wire 字符串存；`ORIGINAL_PRINT` 等同于路线的“原谱指法”，路线值名改名会造成破坏性变更，不改 |
 | F-D5 | `HandShape{fingering: Map<LeftFinger, FretPosition>, barre, position}` | `core/fingering/HandShape.kt` 是 `placements: List<FingerPlacement> + barre: Barre? + position`；`FingerPlacement{noteIndex, candidate: FretCandidate, finger}`；`Barre` 有 `fret/stringRange/stoppedStringCount` | **语义兼容**。路线说“复用，不重构”；`(noteIndex, candidate, finger)` 与路线 `fretPosition` 可一一投影，不需要改造 |
 | F-D6 | 每次求解输出 `Diagnostics.costBreakdown` | 每条候选逐音有七项 `CostBreakdown` 与 `CostDetail`，但全曲汇总的 `costBreakdown`/耗时字段没有 | **部分对齐**。可从 assignment 汇总；耗时只在引擎侧测试打印，不在结果里。作为工具侧输出，暂不扩契约 |
@@ -96,12 +96,12 @@
 | L-D2 | §4.3 最小宽度 `minWidth = max(width5,widthT,MIN_EVENT_WIDTH)`；`widthT` 要算品位位数、圈号、pima、符干；高把位两位数按位置分别算 | `SpacingModel.gapBetween` 用 `minimum_note_spacing_spaces(2.0) + quarter_note_extra_spacing_spaces × sqrt(Δ四分音符)`，没有读取字形宽度/品位位数；`LayoutRules` 只有常量最小间距 2.0 space；`GlyphFactory` 发出的 `fret_number` 没有参与 `gaps` 计算。现有测试以最小间距和各种音符间距为主，没有“高把位密集 16 分 + 两位数品位”的宽度专项测试 | **部分对齐**。2.0 space 对当前字形（两位品位 1.24 space、符头 1.18 space）在多数情况下已大于碰撞所需，但没有按路线公式证明；临时记号/加线参与横向宽度也未实现（见 L-D6） | 按路线补 `width5/widthT` 计算与碰撞回归（特别是 10 品以上 16 分）。这属于“算法语义”，以路线为准，但要先加 golden/视觉基线 |
 | L-D3 | §4.3–4.5 时间比例 + 最小间距修正 + 两端对齐；两侧同时落位 | 现有以“列内 onset 差”算间距，`positionColumns` 只按比例拉伸自然间距（不压缩），`breakSystems` 每列一个 x，两侧读同一 `event_x`；`tests/LayoutEventXTest.five_line_and_tab_views_share_the_same_event_x` | **部分对齐**。统一坐标与两端对齐的骨架已有；但理想位置不是严格 `onset/measureDuration × 可用宽`，而是 sqrt 弹性 + 线性拉伸；路线未要求必须时间比例（只说“理想位置”和“按最小间距修正”），需作者确认现有间距模型是否可作为实现 | 保留现有间距模型（已有实测 0.55–0.96 ms 整页与视觉基线）；把“宽度下界”补成显式约束，而不是重写时间比例 |
 | L-D4 | §4.4 溢出处理顺序：减小弹性空隙 → 换行 → 缩小字号（不低于下限）→ 允许横向滚动（仅编辑） | `breakSystems` 按 `gaps` 贪心装箱；整小节放不下时**宁可超宽**也不拆小节（延音链优先，`LayoutModel.breakSystems` 注释 2）；没有字号缩小、没有横向滚动、没有编辑模式开关 | **部分对齐**。换行有；“缩小字号/滚动”没有。当前设计把延音链不拆与整小节作为最高优先级，这比路线流程更保守 | 保留“不拆延音/不拆小节”；新增“字号缩小/横向滚动”前需设备侧确认。作为设计差异记录 |
-| L-D5 | §6.4 默认不显示品位数字；`FULL`/`PERFORMANCE`/`MINIMAL`/`NONE` 四档标注；`needsFretLabel` 决定例外处标数字 | `GlyphFactory` 在 `fret != null` 时**总是**发射 `fret_number`；契约/实现检索不到 `AnnotationLevel` 或 `needsFretLabel`；没有“显示层级”入口 | **未对齐**。当前 `:ui`/iPad 只有“全标”一种显示，等价 `FULL`，演奏/极简/纯谱模式做不到去掉品位数字而保留其他标注 | 需契约 PATCH 加 `AnnotationLevel`（或排版选项），并让布局按层级决定是否发射 `fret_number`；`needsFretLabel` 按 F-D3 处理。此项直接影响视觉回归（10 个基线） |
+| L-D5 | §6.4 默认不显示品位数字；`FULL`/`PERFORMANCE`/`MINIMAL`/`NONE` 四档标注；`needsFretLabel` 决定例外处标数字 | 2026-12-16 已落**引擎侧**：新增 `AnnotationLevel` 枚举作为 `ScoreLayoutEngine(rules, annotation)` 构造参数（默认 `FULL`，无契约变更），`GlyphFactory` 按档过滤 `string_line`/`fret_number`/`left_finger`/`right_finger`（`NONE` 连小节线也只画到五线谱末线）；四档 `event_x`/断行/分页/system 高不变；`layout_id` 含层级、`ENGINE_VERSION` 0.5.0；见 `docs/handoff/route-annotation.md`、ADR-044 | **部分对齐（引擎侧）**：产品入口（`ScoreDocumentBuilder`/App）尚无层级切换，默认仍 `FULL`（视觉回归 10/10 不变）；`PERFORMANCE` 的「仅例外处标」已可算，`MINIMAL` 的「只留把位」缺 L-D9 把位号；`NONE` 保留 TAB 竖向空白、不重排页 | App 接层级切换并把产品默认改为 `PERFORMANCE`（需重排文档 + 新截图/视觉用例）；L-D9 把位号、L-D8 纵向分区、L-D4 纯五线谱重排另开批次 |
 | L-D6 | §5.3/§6.2 五线谱与六线谱侧的横向需求：临时记号、附点、符干、符尾、小节线、谱号、符头、加线、品位数字、圈号、pima 全部进入字形与宽度 | 现有 `GlyphFactory` 只发射 `staff_line`/`string_line`/`ledger_line`/`barline`/`clef`/`notehead`/`rest`/`fret_number`/`left_finger`/`right_finger`；**没有**临时记号、附点、符干、符尾、符杠、连音线、连音线弧、力度、拍号/调号等字形。`ui/SystemPainter` 的 `when (glyph.kind)` 也只绘制这些类型 | **未对齐**（五线谱排版尚是最小骨架）。这些字形若由渲染层临时画，会绕过 `event_x` 与碰撞检查，违反路线坐标唯一来源 | 列为后续布局卡；所有新字形必须由 `GlyphFactory` 生产，才能进避让与碰撞 |
-| L-D7 | §6.4 伸展、横按特殊指位、保留音非递增处必须显示品位数字；空弦不显示 | 当前总是显示品位，所以这些“例外”视觉上都有；但没有 `needsFretLabel` 判定，也没有“只在这一处显示”的能力 | **未对齐**（被 L-D5 覆盖） | 依赖 L-D5 / F-D3 |
+| L-D7 | §6.4 伸展、横按特殊指位、保留音非递增处必须显示品位数字；空弦不显示 | 2026-12-16 已落：`FretLabelPolicy` 三条例外由同一判定式覆盖（`fret != position + left_finger − 1`），空弦恒 false，`PERFORMANCE` 只在这些音上发 `fret_number`；`FULL` 仍全标（含空弦 `0`，校对模式）；见 `docs/handoff/route-annotation.md`、ADR-044 | **已对齐（引擎侧）**：横按本身（食指在把位品）不标、横按上的伸展音标；保留音按当前把位失配判 true；无指法时保守全标。等待 App 入口与真实谱视觉验收 | App 接层级切换后用人眼/截图复核「哪些音标了」；若指法 `position` 缺失/错误会退化为全标 |
 | L-D8 | §6.5 右手 pima 位于六线谱下方（上方被左手圈号占用）；§7.4 纵向三区 `ABOVE_TAB`/`TAB`/`BELOW_TAB` 互不侵占 | `GlyphFactory.emitEventGlyphs` 把左手圈号放在**该音符所在弦线**上方 1.25 space、pima 放在同一弦线下方 1.25 space；`VerticalAvoidance` 只是在同一列附近做错位/丢弃，没有“整个 TAB 上方/下方”的固定分区语义。`LayoutAvoidanceTest` 的“default_vertical_order_is_left_above_fret_above_right”是按每列相对次序断言 | **未对齐**。当前是“按弦就近标注”，路线是“统一在 TAB 上方/下方”；对 1–6 弦混排时圈号会落在弦间，与路线“区高”要求不一致 | 这是标注布局语义差异。按路线改需重排 glyph 的 y、更新 10 个视觉基线与避让测试；建议单开一个批次，不动 `event_x` |
 | L-D9 | §7.3 把位号只在换把处标注，大写罗马数字，标在第一个事件簇正上方（五线谱之上） | `LayoutEvent` 读 assignment 的 `position`，但 `GlyphFactory` 没有 `position` 字形；契约 `Glyph.kind` 也没有 `position`（它是开放字符串，可加）；`ui` 只在编辑面板显示“把位 N”，不在谱面标注 | **未对齐** | 需 `position` 字形与换把检测（依赖指法输出的 `position`）；标注层级里 MINIMAL 仍需把位号，见路线 §7.2 |
-| L-D10 | §11.3 测试场景：高把位密集 16 分、四音和弦全标注、带临时记号和弦、三声部交织、部分横按+伸展、四种标注层级、竖屏↔演奏模式来回 | 现有测试覆盖：五线谱/TAB 共 x、system 子集、PAGE/PERFORMANCE/SPREAD 的断行与坐标、10 个视觉用例、避让、加线、多声部列共享、反复只印一遍；缺：两位数品位密集、临时记号（未产生字形）、四种层级、needsFretLabel、部分横按+伸展、模式切换的可逆坐标 | **部分对齐** | 按场景表逐项补测试，先补与现有实现相关的四项（两位数、模式可逆、四音全标注、部分横按） |
+| L-D10 | §11.3 测试场景：高把位密集 16 分、四音和弦全标注、带临时记号和弦、三声部交织、部分横按+伸展、四种标注层级、竖屏↔演奏模式来回 | 2026-12-16 补了四种标注层级（`AnnotationLevelTest` 9 例：字形集合、坐标/分页不变、缓存键、默认 FULL、无指法保守）与 `needsFretLabel`（`FretLabelPolicyTest` 6 例：自然/伸展/横按+伸展/保留音/空弦/缺指法）；原有覆盖：五线谱/TAB 共 x、system 子集、PAGE/PERFORMANCE/SPREAD 断行与坐标、10 个视觉用例、避让、加线、多声部列共享、反复只印一遍；缺：两位数品位密集、临时记号（未产生字形）、三声部交织、四音和弦全标注、部分横按+伸展、模式切换的可逆坐标 | **部分对齐** | 按场景表逐项补测试；下一个排版批次优先 pima/圈号纵向分区（L-D8）或把位号（L-D9），再补两位数/四音和弦 |
 
 ### 2.2 与交互的坐标同步
 
@@ -117,7 +117,7 @@
 |---|---|---|---|
 | C-1 | 契约 `OmrOptions.detect_tab: Boolean = true` 仍存在，且 `contracts/idl/OmrEngine.md` 仍写着“五线谱与 TAB 独立识别、交叉校验”“不丢 TAB” | 与详细方案 v1.3 §6.3.1、ADR-012（TAB 不识别）**语义冲突**；任何按契约默认值实现的调用方都会误以为要检测 TAB。当前 `core/omr` 已移除 TAB 识别，只保留涂白跳过 | **待 RFC/契约 PATCH**：把 `detect_tab` 标废弃或改默认 false，并同步契约说明与符合性测试。本次不动契约；已在 `docs/handoff/route-alignment.md` 记录 |
 | C-2 | `OmrEngine.md` 手写指法条款要求 `is_handwritten_fingering == true` 不得写入 Score 指法 | 新路线明确不通过原图 TAB 取指法、仅从五线谱取原谱指法（§6.3.2），且 `FingeringSource` 用三值；契约的 `ORIGINAL_PRINT/IMPORTED/AUTO/USER` 与“手写不写入”条款需要重新对齐 | 待作者/A0 确认是否保留“手写指法不写入”；当前 OMR 尚未接 `Score` 写入路径，不影响现有测试 |
-| C-3 | 排版路线 `AnnotationLevel`、`needsFretLabel`、`DisplayMode`(PAGE/PERFORMANCE/SPREAD)、`GlyphOwner`、`layer` 在契约中没有对应字段；现有契约用 `LayoutMode`、`event_x` 列表、`Glyph.kind` 字符串 | 无法按路线原样用数据结构表达；按路线 §14“数据结构差异以现有实现为准”需写映射/适配层，但 `AnnotationLevel`/`needsFretLabel` 是功能必需，不能只当字段名差异 | 待 A0 走 PATCH（加可选字段/选项）或明确由排版层推导；`needsFretLabel` 推导规则已在 F-D3 |
+| C-3 | 排版路线 `AnnotationLevel`、`needsFretLabel`、`DisplayMode`(PAGE/PERFORMANCE/SPREAD)、`GlyphOwner`、`layer` 在契约中没有对应字段；现有契约用 `LayoutMode`、`event_x` 列表、`Glyph.kind` 字符串 | 2026-12-16 已裁决（ADR-044）：`AnnotationLevel` 做成 `core/layout` 的排版构造参数（**不扩契约**）；`needsFretLabel` 由 `FretLabelPolicy` 从 `(fret, position, left_finger)` 推导（F-D3）；`DisplayMode` 继续映射到现有 `LayoutMode`；`GlyphOwner`/`layer` 暂不引入，靠 `Glyph.kind` 与字形顺序 | **已裁决（不需要契约 PATCH）**：功能由排版层提供；`contracts/` 未动、快照未变、`LayoutOptions` 不加字段。代价是上游（指法/OMR）拿不到该布尔值、界面切换层级需重排 |
 | C-4 | `FingeringSource` 契约值 `ORIGINAL_PRINT` 与路线 `ORIGINAL_FINGERING` 名称不同；契约另有 `AUTO/USER/IMPORTED` 四值，路线只有三值 | 枚举值不等价映射会产生歧义（尤其 `IMPORTED` 对应路线哪一类） | 契约不改；在适配层定义：`ORIGINAL_PRINT → 原谱指法`、`AUTO → ALGORITHM`、`USER → USER_FIXED`、`IMPORTED → ALGORITHM`（导入文件指法按“非识别”处理），并由作者确认 |
 
 ---
@@ -130,18 +130,18 @@
 2. 坐标唯一来源、游标、批注锚点已对齐，保持；
 3. 右手后置、空弦软代价、`TensionModel` 分段软代价保留；
 4. 束宽维持 64（F-09 优先于路线 §6.5 的初始值 8），但记录作者需改路线文本或解除 F-09；
-5. 明确未对齐且以路线为准的算法项：乐句切分、旋律优先、趋势、10 段回归集；排版侧：`minWidth` 宽度约束、标注四档、`needsFretLabel`、pima/圈号纵向分区、把位号、缺的符干/符梁等字形。按把位分段的硬伸展已于 2026-12-16 落地（F-09/H-11，`route-stretch.md`）；§6.4 空弦乐句语境同日落地（`route-open-string.md`、ADR-043）；H-08 滑音种类消费与 H-23 大跳硬违反同日落地（`route-large-jump.md`、ADR-040）。
+5. 明确未对齐且以路线为准的算法项：乐句切分、旋律优先、趋势、10 段回归集；排版侧：`minWidth` 宽度约束、pima/圈号纵向分区、把位号、缺的符干/符梁等字形。按把位分段的硬伸展已于 2026-12-16 落地（F-09/H-11，`route-stretch.md`）；§6.4 空弦乐句语境同日落地（`route-open-string.md`、ADR-043）；H-08 滑音种类消费与 H-23 大跳硬违反同日落地（`route-large-jump.md`、ADR-040）；标注四档与 `needsFretLabel` 已落排版引擎侧（`route-annotation.md`、ADR-044），平台入口待接。
 
 **需要作者/A0 裁决（现有冻结项或契约冲突）：**
 
 - F-04 束宽 8 vs F-09 64；
 - F-02 三阶段 vs 详细方案 §7 的整体手型束搜索（新路线说以本路线为准，但会改变已标定的黄金集基线）；
 - C-1 `OmrOptions.detect_tab` 与 TAB 识别条款的契约清理；
-- C-3 `AnnotationLevel`/`needsFretLabel` 是加契约还是排版推导。
+- ~~C-3 `AnnotationLevel`/`needsFretLabel` 是加契约还是排版推导~~ → 已裁决：排版选项 + 排版层推导（ADR-044，2026-12-16）。
 
 **下一步（按依赖排序）：**
 
 1. 先在 `docs/handoff/route-diff.md` 的基础上补十段回归集与指标脚本（F-07/F-08），否则改动算法无法判断回归；指标脚本已落 `score-lint route-metrics`，十段回归集已建在 `core-test/route-segments/`；实测与边界见 [route-metrics.md](route-metrics.md)；
-2. 排版侧先做不影响现有视觉基线的 `needsFretLabel` 推导/契约讨论与 `AnnotationLevel` 设计，再做 pima/圈号分区（需更新视觉基线）；
+2. 排版侧：`needsFretLabel` 推导与 `AnnotationLevel` 已落引擎侧（`route-annotation.md`）；下一步 App 接层级切换、pima/圈号分区（L-D8，需更新视觉基线）、把位号（L-D9）；
 3. 指法侧先做乐句切分 + 趋势（F-01/F-03，不改变手型搜索核心），再做旋律优先（F-02）——F-01/F-03 已于 2026-12-16 落地初版（部分/已对齐，见 §1.1 与 `route-phrases.md`）；F-06 诊断同日落引擎侧/工具侧（`fingering-diagnostics.md`）；F-02 阶段 B/阶段 C 软锚点同日落地初版（部分对齐，`route-melody.md`），声部角色已填上（黄金集 276/50/43/0）；
 4. 契约清理（C-1/C-2/C-3）走 A0 的 PATCH/RFC，不与算法改动混在一个提交里。
