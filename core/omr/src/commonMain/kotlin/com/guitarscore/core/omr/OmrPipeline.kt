@@ -23,6 +23,9 @@ import kotlin.math.roundToInt
  * - [rightHandFingerings]：谱表外的右手字母 p/i/m/a 候选（需要注入
  *   [OmrRightHandFingeringDetector]；未注入为空），已按横向最近挂到 [notes] 下标；同样是候选，
  *   不写入音符，也不区分「指法 p」与「力度记号 p」。
+ * - [uncircledFingers]：谱表外的未圈数字 0–4 左手手指候选（需要注入
+ *   [OmrUncircledFingerDetector]；未注入为空），已按横向最近挂到 [notes] 下标；同样是候选，
+ *   不写入音符（0 在契约里对应 `left_finger = null` 的空弦）。
  * - [warnings]：版面与管线的降级说明（例如跳过的 TAB 系统不参与识别）。
  *
  * 识别范围**只有五线谱**：六线谱只由指法算法生成，不识别、不采用原图 TAB（详细方案 v1.3 §6.3.1）。
@@ -43,6 +46,7 @@ data class OmrPageReading(
     val fingerings: List<OmrFingering> = emptyList(),
     val circledStringNumbers: List<OmrCircledStringNumber> = emptyList(),
     val rightHandFingerings: List<OmrRightHandFingering> = emptyList(),
+    val uncircledFingers: List<OmrUncircledFinger> = emptyList(),
     /**
      * 整页去倾斜估计出的内容倾斜角（度；正数=内容向右下斜，顺时针）。
      * 默认链路下 [recognize] 先校正再切版，因此 [sourceLayout]/[layout] 都在这张**校正后**的
@@ -86,6 +90,7 @@ class OmrPageRecognizer(
     private val noteAssigner: OmrNoteAssigner = OmrNoteAssigner(),
     private val fingeringDetector: OmrFingeringDetector? = null,
     private val rightHandFingeringDetector: OmrRightHandFingeringDetector? = null,
+    private val uncircledFingerDetector: OmrUncircledFingerDetector? = null,
     /**
      * 去倾斜器；默认 [OmrDeskewer] 默认参数（±7°、阈值 0.1°）。传 null 关闭，
      * 等价于旧版行为（调用方若已经自行 deskew 过，务必传 null 避免二次旋转）。
@@ -150,6 +155,13 @@ class OmrPageRecognizer(
                 rightHandFingerings = rightHandDetector.detectForReading(modelPage, layout, reading.notes),
             )
         }
+        val digitDetector = uncircledFingerDetector
+        if (digitDetector != null) {
+            // 未圈左手数字 0–4 同样吃 modelPage；只产出候选，不写入音符。
+            reading = reading.copy(
+                uncircledFingers = digitDetector.detectForReading(modelPage, layout, reading.notes),
+            )
+        }
         return reading
     }
 
@@ -165,8 +177,8 @@ class OmrPageRecognizer(
      * [layout] 必须与 [unetMap]/[segMap] 同坐标系（见 [recognize] 第 3 步）；
      * 便于平台侧分步、流式或复用缓存结果。
      *
-     * 本方法拿不到原图，因此 [OmrPageReading.fingerings] 与
-     * [OmrPageReading.rightHandFingerings] 恒为空；两种指法只在 [recognize] 里用 modelPage 检测。
+     * 本方法拿不到原图，因此 [OmrPageReading.fingerings]、[OmrPageReading.rightHandFingerings] 与
+     * [OmrPageReading.uncircledFingers] 恒为空；这些指法只在 [recognize] 里用 modelPage 检测。
      */
     fun postprocess(
         layout: PageLayout,
