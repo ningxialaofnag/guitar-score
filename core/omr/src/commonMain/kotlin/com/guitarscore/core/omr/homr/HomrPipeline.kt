@@ -367,29 +367,35 @@ class HomrPipeline(
                 )
             } else null
         }
-        val uncircledMatches = uncircledFingers.mapNotNull { f ->
-            val pitch = fingeringLayout?.systems?.getOrNull(f.systemIndex ?: -1)?.linePitchPx ?: 12.0
-            var best = -1
-            var bestDx = Double.MAX_VALUE
-            var bestDy = Double.MAX_VALUE
-            for (i in pimaCenters.indices) {
-                val dx = kotlin.math.abs(pimaCenters[i].first - f.centerX)
-                if (dx > 2.5 * pitch) continue
-                val dy = kotlin.math.abs(pimaCenters[i].second - f.centerY)
-                if (dy > 8.0 * pitch) continue
-                if (dx < bestDx || (dx == bestDx && dy < bestDy)) {
-                    best = i
-                    bestDx = dx
-                    bestDy = dy
-                }
-            }
-            if (best >= 0) {
-                val (voiceIndex, tokenIndex) = pimaTokens[best]
-                HomrUncircledFingerMatch(
-                    voiceIndex, tokenIndex, f.finger, f.confidence, f.centerX, f.centerY,
-                    noteId = generatedNoteId(voiceIndex, tokenIndex),
-                )
-            } else null
+        // 指法数字是和弦内竖排的：先按 (part, 小节, start) 把音符分组，再按纵向顺序
+        // 一一配对（第 32 批，ADR-019）。旧逻辑逐个候选取最近音符，会把整列数字都
+        // 挂到最高的那个音上。
+        val fingerNotes = ArrayList<HomrFingerNote>()
+        for ((vi, voice) in voices.withIndex()) for ((ti, sym) in voice.withIndex()) {
+            if (!sym.rhythm.startsWith("note")) continue
+            val c = sym.imageCoordinates ?: continue
+            val generated = document.notes.firstOrNull { it.symbol === sym } ?: continue
+            fingerNotes += HomrFingerNote(
+                voiceIndex = vi,
+                tokenIndex = ti,
+                noteId = generated.noteId,
+                partIndex = generated.partIndex,
+                measureIndex = generated.measureIndex,
+                start = generated.start,
+                x = c.first.toDouble(),
+                y = c.second.toDouble(),
+            )
+        }
+        val uncircledAssignments = HomrFingerMatcher.match(uncircledFingers, fingerNotes) { f ->
+            fingeringLayout?.systems?.getOrNull(f.systemIndex ?: -1)?.linePitchPx ?: 12.0
+        }
+        val uncircledMatches = uncircledAssignments.map { a ->
+            val f = uncircledFingers[a.candidateIndex]
+            val n = fingerNotes[a.noteIndex]
+            HomrUncircledFingerMatch(
+                n.voiceIndex, n.tokenIndex, f.finger, f.confidence, f.centerX, f.centerY,
+                noteId = n.noteId,
+            )
         }
         return HomrRecognitionResult(
             musicXml = xml,

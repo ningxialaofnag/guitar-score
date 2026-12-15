@@ -33,8 +33,12 @@ data class OmrUncircledFinger(
 
 /** 未圈左手数字识别参数；默认值按 300 dpi、线距约 20 px 的印刷谱标定。 */
 data class OmrUncircledFingerConfig(
-    /** 字形高度相对线距的上下限（实测印刷指法约 1.3–1.5 倍线距；字母 x 字高约 1.0）。 */
-    val minHeightPitches: Double = 1.05,
+    /**
+     * 字形高度相对线距的上下限。真实出版谱指法约 1.3–1.5 倍线距；OSMD/GAPS 渲染页的
+     * 数字只有 1.0 倍线距（20 px 线距下高 20 px 的「1」「2」），旧下限 1.05 正好把
+     * 所有 20 px 高的字形挡掉——数字 1 召回只有 49%（其余 96%+）的主因（第 32 批）。
+     */
+    val minHeightPitches: Double = 0.9,
     val maxHeightPitches: Double = 1.9,
     val minWidthPitches: Double = 0.15,
     val maxWidthPitches: Double = 1.15,

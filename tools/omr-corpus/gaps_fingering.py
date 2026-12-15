@@ -12,8 +12,8 @@
      是否被 U 通道挂上且值相等。
 
 口径与限制：
-- 只评 1–4。契约 left_finger 只存 1–4（0=空弦只提示不写入），所以 0 单独只报
-  「真值里印了几个 0 / U 检出几个 0 / 挂上几个」；0 的挂接正确性无法在契约内判定。
+- 契约 left_finger 只存 1–4（0=空弦只提示不写入），所以主指标只评 1–4；0 的候选/挂接另
+  从真值 XML 的原始 <fingering>0</fingering> 判对错（第 32 批起），写进附加精度（含空弦 0）。
 - 音符对齐不看 onset/voice（与 compare.py 一致）；和弦里同音高的重复音可能错配，
   此时按出现顺序配对。
 - U 候选（candidate）里包含未挂上音符的，也有挂到音符上的（match）。真值里指法印在
@@ -103,7 +103,25 @@ def raw_zero_count(xml_path: Path) -> int:
     return len(re.findall(r"<fingering>\s*0\s*</fingering>", xml_path.read_text(encoding="utf-8")))
 
 
-def evaluate_page(page_id, truth, omr, dump_rows, zeros):
+def read_xml_fingers(xml_path: Path):
+    """真值 XML 每个 note 的原始指法（含 0 空弦）。note_id 口径与 MusicXmlParser 一致：
+    小节下标从 0 开始；seq 按文档中全部 <note>（含休止/倚音）顺序计数；按 part 编号 n{part+1}。"""
+    text = xml_path.read_text(encoding="utf-8")
+    out = {}
+    for pi, part in enumerate(re.finditer(r"<part(?=[\s>/])[^>]*>(.*?)</part>", text, re.S)):
+        for mi, m in enumerate(re.finditer(r"<measure[^>]*>(.*?)</measure>", part.group(1), re.S)):
+            seq = 0
+            for mm in re.finditer(r"<note[^>]*>(.*?)</note>", m.group(1), re.S):
+                body = mm.group(0)
+                seq += 1
+                if "<rest" in body:
+                    continue
+                f = re.search(r"<fingering[^>]*>\s*(\d+)\s*</fingering>", body)
+                out[f"n{pi + 1}-{mi}-{seq}"] = f.group(1) if f else ""
+    return out
+
+
+def evaluate_page(page_id, truth, omr, dump_rows, zeros, raw_fingers):
     cands, matches, by_note, conflicts = dump_rows
     pairs = align(truth, omr)
     matched_truth = {id(t): o for t, o in pairs}
@@ -128,9 +146,10 @@ def evaluate_page(page_id, truth, omr, dump_rows, zeros):
         else:
             wrong[(t["left_finger"], m["finger"])] += 1
 
-    # U match 落到哪些音上：真值有 1–4 指法（对齐后）：对/错；真值音无指法：误挂；
-    # 不在对齐结果里的音（OMR 多出的音或无法对齐）：不可判
-    judged_ok = judged_bad = spurious = other = unmatched_id = 0
+    # U match 落到哪些音上：真值有 1–4 指法（对齐后）：对/错；真值是空弦 0（原始 XML）：对/错；
+    # 真值音没有任何指法：误挂；不在对齐结果里的音（OMR 多出的音或无法对齐）：不可判
+    judged_ok = judged_bad = zero_ok = zero_bad = spurious = other = unmatched_id = 0
+    spurious_by_finger = Counter()
     for m in matches:
         nid = m["note_id"]
         if nid not in omr_note_ids:
@@ -146,9 +165,16 @@ def evaluate_page(page_id, truth, omr, dump_rows, zeros):
                 judged_ok += 1
             else:
                 judged_bad += 1
+        elif raw_fingers.get(t["note_id"]) == "0":
+            # 真值是空弦 0：契约 left_finger 不存 0，但原始 XML 有标记，可判候选 0 的对错
+            if m["finger"] == 0:
+                zero_ok += 1
+            else:
+                zero_bad += 1
         else:
-            # 真值这个音没有可表示的 1–4 指法；可能是空弦 0（契约不收）或被识别成别的
+            # 真值这个音没有任何指法：误挂
             spurious += 1
+            spurious_by_finger[m["finger"]] += 1
 
     row = {
         "page": page_id,
@@ -167,7 +193,10 @@ def evaluate_page(page_id, truth, omr, dump_rows, zeros):
         "wrong_pairs": {f"{a}->{b}": n for (a, b), n in sorted(wrong.items())},
         "judged_ok": judged_ok,
         "judged_bad": judged_bad,
+        "zero_match_ok": zero_ok,
+        "zero_match_bad": zero_bad,
         "spurious": spurious,
+        "spurious_by_finger": dict(sorted(spurious_by_finger.items())),
         "match_on_unaligned_note": other,
         "match_on_unknown_note_id": unmatched_id,
         "truth_zero_marks": zeros,
@@ -239,7 +268,8 @@ def main() -> int:
         omr = parse_truth(notes_file)
         dump = parse_dump(dump_file)
         zeros = raw_zero_count(norm_dir / f"{page_id}.xml")
-        row = evaluate_page(page_id, truth, omr, dump, zeros)
+        raw_fingers = read_xml_fingers(norm_dir / f"{page_id}.xml")
+        row = evaluate_page(page_id, truth, omr, dump, zeros, raw_fingers)
         rows.append(row)
         print(
             f"{page_id} 真值指法 {row['truth_fingered_1_4']:>3} 候选 {row['u_candidates']:>3} "
@@ -277,7 +307,10 @@ def main() -> int:
         "wrong_pairs": {f"{a}->{b}": n for (a, b), n in sorted(wrong.items())},
         "judged_ok": total("judged_ok"),
         "judged_bad": total("judged_bad"),
+        "zero_match_ok": total("zero_match_ok"),
+        "zero_match_bad": total("zero_match_bad"),
         "spurious": total("spurious"),
+        "spurious_by_finger": total_dict("spurious_by_finger"),
         "match_on_unaligned_note": total("match_on_unaligned_note"),
         "match_on_unknown_note_id": total("match_on_unknown_note_id"),
         "truth_zero_marks": total("truth_zero_marks"),
@@ -308,10 +341,17 @@ def main() -> int:
                  f"{pct(summary['correct'], summary['truth_fingered_matched_note'])}")
     lines.append(f"- 总体召回（全部真值 1–4 指法）：{summary['correct']}/{summary['truth_fingered_1_4']} = "
                  f"{pct(summary['correct'], summary['truth_fingered_1_4'])}")
-    lines.append(f"- 附加精度（按 U match 计，落在已对齐真值音上的值对率）："
-                 f"{summary['judged_ok']}/{summary['judged_ok'] + summary['judged_bad'] + summary['spurious']} = "
-                 f"{pct(summary['judged_ok'], summary['judged_ok'] + summary['judged_bad'] + summary['spurious'])}"
-                 f"（其中值错 {summary['judged_bad']}、真值无 1–4 指法 {summary['spurious']}）")
+    precise_num = summary['judged_ok'] + summary['zero_match_ok']
+    precise_den = (summary['judged_ok'] + summary['judged_bad'] + summary['zero_match_ok'] +
+                   summary['zero_match_bad'] + summary['spurious'])
+    lines.append(f"- 附加精度（按 U match 计，1–4 与空弦 0 都算值对）："
+                 f"{precise_num}/{precise_den} = {pct(precise_num, precise_den)}"
+                 f"（1–4 音上值对 {summary['judged_ok']}、值错 {summary['judged_bad']}；"
+                 f"空弦 0 音上 {summary['zero_match_ok']} 对 / {summary['zero_match_bad']} 错；"
+                 f"真值无任何指法的音上误挂 {summary['spurious']}）")
+    lines.append(f"- 1–4 真值音上的附加精度：{summary['judged_ok']}/"
+                 f"{summary['judged_ok'] + summary['judged_bad']} = "
+                 f"{pct(summary['judged_ok'], summary['judged_ok'] + summary['judged_bad'])}")
     lines.append(f"- 挂接率（真值有指法的音中至少一条 U match）：{summary['attached']}/"
                  f"{summary['truth_fingered_matched_note']} = "
                  f"{pct(summary['attached'], summary['truth_fingered_matched_note'])}")
@@ -319,13 +359,15 @@ def main() -> int:
                  f"U match {summary['u_matches']}（按值 {summary['u_matches_by_finger']}）；"
                  f"同一音多条挂接的冲突音 {summary['note_conflicts']} 个"
                  f"（条件召回/挂对的「挂上」按该音首条 match 判；附加精度按每条 match 判）")
-    lines.append(f"- 误挂明细（真值音无 1–4 指法）{summary['spurious']} 个；"
+    lines.append(f"- 误挂明细（真值该音没有任何指法）{summary['spurious']} 个，按候选取值 "
+                 f"{summary['spurious_by_finger']}；"
                  f"其余 U match：落在未对齐 OMR 音 {summary['match_on_unaligned_note']} 个、"
                  f"note_id 在 OMR 里找不到 {summary['match_on_unknown_note_id']} 个")
     lines.append(f"- 值错明细（真值→识别）：{summary['wrong_pairs']}")
     lines.append(f"- 空弦 0：真值印出 {summary['truth_zero_marks']} 个；U 检出候选 "
-                 f"{summary['u_candidates_zero']} 个、挂接 {summary['u_matches_zero']} 个"
-                 f"（契约 left_finger 只存 1–4，0 的挂接正确性不判）")
+                 f"{summary['u_candidates_zero']} 个、挂接 {summary['u_matches_zero']} 个；"
+                 f"挂到真值空弦音上值=0 {summary['zero_match_ok']} 个、值≠0 {summary['zero_match_bad']} 个"
+                 f"（契约 left_finger 只存 1–4，0 仍只作提示不写入）")
     lines.append("")
 
     report = args.work / "report"

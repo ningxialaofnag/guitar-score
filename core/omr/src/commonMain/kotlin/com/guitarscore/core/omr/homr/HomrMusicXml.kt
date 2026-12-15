@@ -41,6 +41,8 @@ data class HomrGeneratedNote(
     val measureIndex: Int,
     val seq: Int,
     val symbol: HomrEncodedSymbol?,
+    /** Start tick inside the measure (divisions); simultaneous notes share it. */
+    val start: Int = 0,
 )
 
 data class HomrMusicXmlDocument(
@@ -107,7 +109,12 @@ fun generateHomrMusicXmlDocument(
             for (item in writtenHomrNotes(m)) {
                 seq++
                 val sym = item.sourceSymbol ?: continue
-                notes.add(HomrGeneratedNote("n${partIndex + 1}-$measureIndex-$seq", partIndex, measureIndex, seq, sym))
+                notes.add(
+                    HomrGeneratedNote(
+                        "n${partIndex + 1}-$measureIndex-$seq", partIndex, measureIndex, seq, sym,
+                        start = item.start,
+                    ),
+                )
             }
         }
     }

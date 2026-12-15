@@ -344,6 +344,27 @@ class LayoutDetectorTest {
     }
 
     @Test
+    fun lineExtendedByInstrumentLabelStaysInStaff() {
+        // GAPS g02/g10 首行实测：乐器名 "Steel Guitar" 正好压在谱表中间那条线上，
+        // 把该行的横向范围向左接长了几百像素（远超 extentTolerancePitches×线距）。
+        // 这是「同一谱线更长」而不是另一条短横线，整组 5 线必须保留；早期对称的
+        // 左右端差检查会把这条线踢出组，5 线被拆成 2+1+2 三个碎片丢掉。
+        val page = whitePage(640, 480)
+        drawStaff(page, topRowY = 60, lines = 5, pitch = 10, left = 100, right = 600)
+        // 中间线（第三行）向左侧延伸出一条和线同厚的横条（模拟贴着线的一行乐器名）。
+        fillRect(page, 20, 80, 100, 82, BLACK)
+
+        val layout = detectPageLayout(page)
+
+        assertEquals(
+            listOf(StaffKind.NOTATION),
+            layout.systems.map { it.kind },
+            "被乐器名接长的中间线应留在组里（警告：${layout.warnings}）",
+        )
+        assertEquals(listOf(5), layout.systems.map { it.lineCount })
+    }
+
+    @Test
     fun gray8RasterPageConvertsAndDetects() {
         val page = whitePage(640, 480)
         drawStaff(page, topRowY = 60, lines = 5, pitch = 10)

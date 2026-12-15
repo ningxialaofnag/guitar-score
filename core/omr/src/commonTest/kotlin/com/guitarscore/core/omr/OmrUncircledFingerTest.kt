@@ -110,6 +110,30 @@ class OmrUncircledFingerTest {
     }
 
     @Test
+    fun acceptsDigitOnlyOnePitchTall() {
+        // OSMD/GAPS 渲染页的数字高 20 px、线距 20 px（恰好 1.0 倍线距）：旧下限 1.05 正好
+        // 把所有 20 px 高的「1」「2」挡在门外（数字 1 召回只有 49% 的主因，第 32 批）。
+        val canvas = Canvas(640, 400)
+        for (line in 0 until 5) {
+            for (x in 40 until 600) {
+                canvas.ink(x, 120 + line * 20)
+                canvas.ink(x, 121 + line * 20)
+            }
+        }
+        // 与 GAPS g04 实测字形同高同粗的 Times 风格「1」（7×20 px，线距 20 px，恰好 1.0 倍）。
+        val one = arrayOf(
+            "..###..", "#####..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..",
+            "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..",
+            "..###..", "..###..", "..###..", "#######",
+        )
+        canvas.glyph(300, 60, one, scale = 1)
+
+        val found = OmrUncircledFingerDetector().detect(canvas.image(), staffLayout(640, 400))
+
+        assertEquals(listOf(1), found.map { it.finger }, "1.0 倍线距高的 1 应被接受：$found")
+    }
+
+    @Test
     fun rejectsFiveToNine() {
         val c = Canvas(720, 300)
         val xs = listOf(60, 200, 340, 480, 620)

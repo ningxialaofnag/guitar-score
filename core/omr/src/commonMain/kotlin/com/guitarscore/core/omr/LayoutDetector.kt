@@ -172,11 +172,15 @@ class LayoutDetector(
             val gap = line.y - current.last().y
             val pitch = if (current.size >= 2) medianGap(current) else gap
             val extentTolerance = pitch * config.extentTolerancePitches
+            // 横向范围只挡「明显更短」的线：谱线被乐器名（如 "Steel Guitar"）、小节线或
+            // 符干碰到的行会向左右延伸，比组内中位范围**更长**，这不是另一条短横线。
+            // 早期用左右端绝对差会把第一行谱表里被乐器名接长的那条中线踢出组，整组
+            // 5 线被拆成 2+1+2 三个碎片丢掉（GAPS 20 页的 g02/g10 实测首行系统丢失）。
             val fits = gap > 0.0 &&
                 gap <= pitch * config.groupingGapRatio &&
                 current.size < config.maxStaffLines &&
-                kotlin.math.abs(line.left - medianEdge(current) { it.left }) <= extentTolerance &&
-                kotlin.math.abs(line.right - medianEdge(current) { it.right }) <= extentTolerance
+                line.left <= medianEdge(current) { it.left } + extentTolerance &&
+                line.right >= medianEdge(current) { it.right } - extentTolerance
             if (fits) {
                 current.add(line)
             } else {
