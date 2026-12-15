@@ -10,7 +10,8 @@ iOS P3 校对页落地时只能把 `SLUR_PITCH_SAME` 转成延音线、对其余
 本轮补上音高与时值的逐音编辑，把「识别 → 校验 → 修正 → 再校验 → 保存」接成闭环。
 
 不在本轮：调号/连线的逐音编辑、小节增删与拆分、跨小节延音的批量修正
-（拍号已由 [`omr-time-signature.md`](omr-time-signature.md) 补上）。
+（拍号已由 [`omr-time-signature.md`](omr-time-signature.md) 补上，调号已由
+[`omr-key-signature.md`](omr-key-signature.md) 补上）。
 
 ## 交互
 
@@ -84,8 +85,9 @@ iOS P3 校对页落地时只能把 `SLUR_PITCH_SAME` 转成延音线、对其余
 
 ## 仍缺
 
-- 调号、连线、小节级增删/拆分没有界面；拍号已由
-  [`omr-time-signature.md`](omr-time-signature.md) 补上。
+- 连线、小节级增删/拆分没有界面；拍号已由
+  [`omr-time-signature.md`](omr-time-signature.md) 补上，调号已由
+  [`omr-key-signature.md`](omr-key-signature.md) 补上。
 - 撤销/重做已由 [`omr-undo.md`](omr-undo.md) 补上（当前页 32 步）；跨页/跨会话仍不保留。
 - 跨小节延音两端不自动联动，仍需两步修改。
 - 真机与外部依赖项不变，见 `android-shell.md` / `omr-homr-plan.md`。

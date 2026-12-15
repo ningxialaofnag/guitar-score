@@ -170,9 +170,10 @@ Bowyer-Watson vs Subdiv2D 的共圆对角线。同一 staff 图像下，Kotlin �
   鸿蒙 `ohos/` 仍未开始（T-0601 外部工具链）。
 - **逐音修正范围**：`SLUR_PITCH_SAME`（转延音线）之外，2026-12-15 已补音高 ±半音/±八度与
   时值逐级编辑、小节内临时记号归一化、小节长度与后续起始 tick 重算
-  （见 `omr-proofreading-edits.md`）；调号、连线、小节级增删/拆分仍然没有界面
-  （拍号已由 `omr-time-signature.md` 补上）。
-  `MEASURE_DURATION_MISMATCH` 可通过改时值修复，但改音高/时值不自动改拍号或拆小节。
+  （见 `omr-proofreading-edits.md`）；拍号与调号已分别由 `omr-time-signature.md`、
+  `omr-key-signature.md` 补上；连线、小节级增删/拆分仍然没有界面。
+  `MEASURE_DURATION_MISMATCH` 可通过改时值修复，但改音高/时值不自动改拍号或拆小节；
+  改调号会按新调号重读未被临时记号/延音线固定的音。
 - **模型随包/发布**：模型与 ORT 二进制仍靠构建脚本从本机获取；正式包需要在打包流水线带上
   `HOMR_MODELS_DIR` 与模型许可说明（许可页已就绪）。
 - **真实老曲谱验收**：真实 PDF 页（如塔雷加练习曲）已能导入和校对，但深度误差（9/8 小节被读成
