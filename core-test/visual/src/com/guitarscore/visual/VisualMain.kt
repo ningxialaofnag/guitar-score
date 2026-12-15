@@ -48,7 +48,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：十九个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：二十个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -60,10 +60,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以十九张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以二十张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）十张基线
+ *   baseline <outDir>                          生成（或更新）二十张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 十九个用例 ──────────────────────────────────────────────────────────
+// ── 二十个用例 ──────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -181,6 +181,7 @@ private fun cases(): List<VisualCase> = listOf(
     denseSixteenthsCase(),
     threeVoicesCase(),
     chordAccidentalsCase(),
+    secondClustersCase(),
 )
 
 /**
@@ -790,6 +791,71 @@ private fun chordAccidentalsCase(): VisualCase {
         why = "相邻二度记号错开且不压上一列；四音和弦的品位数字/圈号/把位号全部保留；同指号只画一个圈号",
         score = scoreOf("19-chord-accidentals", listOf(measure(0, m0), measure(1, m1))),
         expectedPrintedEvents = 16,
+    )
+}
+
+/**
+ * 20. 二度符头错位（L-D10b）：两音/三音/四音连续二度、附点二度、低音区二度加线、
+ * 下符干二度、二度临时记号，以及「被右移的符头」上的延音线端点。
+ *
+ * 最怕画错成：二度高音仍压在低音上（两个符头叠成一团）；三音/四音连续二度只移一个
+ * 音、剩余音继续相撞；符干被带走或与符头脱开；附点/加线留在旧位置；延音线仍从
+ * `event_x` 起弧而不是从被右移的符头起弧。
+ */
+private fun secondClustersCase(): VisualCase {
+    val m0 = listOf(
+        // 两音二度 C4/D4。
+        note("m0a1", 0, 0, 60, 5, 3, 3, "p", chord = "a"),
+        note("m0a2", 0, 0, 62, 4, 0, null, "i", chord = "a"),
+        // 三音连续二度 C4/D4/E4：C、E 在原位，D 右移。
+        note("m0b1", 0, 480, 60, 5, 3, 3, "p", chord = "b"),
+        note("m0b2", 0, 480, 62, 4, 0, null, "i", chord = "b"),
+        note("m0b3", 0, 480, 64, 1, 0, null, "a", chord = "b"),
+        // 四音连续二度 D4/E4/F4/G4：D、F 在原位，E、G 右移。
+        note("m0c1", 0, 960, 62, 4, 0, null, "p", chord = "c"),
+        note("m0c2", 0, 960, 64, 1, 0, null, "i", chord = "c"),
+        note("m0c3", 0, 960, 65, 3, 10, 3, "m", chord = "c"),
+        note("m0c4", 0, 960, 67, 2, 8, 4, "a", chord = "c"),
+        // 二度 + 两个临时记号：D#4/E4。记号仍排在整列左侧（高音记号再左移一格）。
+        note("m0d1", 0, 1440, 63, 3, 8, 3, "p", chord = "d", accidental = AccidentalDisplay.SHARP),
+        note("m0d2", 0, 1440, 64, 2, 5, 4, "i", chord = "d", accidental = AccidentalDisplay.NATURAL),
+    )
+    val m1 = listOf(
+        // 附点二度 C4/D4：两个附点排在右移后的高音符头之后，成同一列。
+        note("m1a1", 1, 0, 60, 5, 3, 3, "p", chord = "e")
+            .copy(duration_tick = 720L, dots = 1),
+        note("m1a2", 1, 0, 62, 4, 0, null, "i", chord = "e")
+            .copy(duration_tick = 720L, dots = 1),
+        note("m1b1", 1, 720, 62, 4, 0, null, "i").copy(duration_tick = 720L, dots = 1),
+        note("m1c1", 1, 1440, 62, 4, 0, null, "i").copy(duration_tick = 480L),
+    )
+    val m2 = listOf(
+        // 低音区二度 A3/B3 + 下符干：共享的第 1 条加线要盖过 B3 的右移符头。
+        note("m2a1", 2, 0, 57, 4, 7, 2, "p", chord = "f").copy(stem_direction = StemDirection.DOWN),
+        note("m2a2", 2, 0, 59, 3, 4, 1, "i", chord = "f").copy(stem_direction = StemDirection.DOWN),
+    )
+    val m3 = listOf(
+        // 延音线从被右移的 D4 符头右缘起弧，连到下一个 D4；本小节不加附点，
+        // 避免与「弧不进纵向避让」这个独立限制混在同一个基线里。
+        note("m3a1", 3, 0, 60, 5, 3, 3, "p", chord = "g"),
+        note(
+            "m3a2", 3, 0, 62, 4, 0, null, "i", chord = "g",
+            tie = TieState(is_tie_start = true, is_tie_stop = false, tie_group_id = "second-tie"),
+        ),
+        note(
+            "m3b1", 3, 480, 62, 4, 0, null, "i",
+            tie = TieState(is_tie_start = false, is_tie_stop = true, tie_group_id = "second-tie"),
+        ),
+    )
+    return VisualCase(
+        id = "20-second-clusters",
+        title = "二度符头错位：两/三/四音连续二度、附点、加线与延音线",
+        why = "二度高音右移一个符头宽、按奇偶交替且不带走符干；加线/附点/延音线端点跟符头；记号仍留在左侧记号列",
+        score = scoreOf(
+            "20-second-clusters",
+            listOf(measure(0, m0), measure(1, m1), measure(2, m2), measure(3, m3)),
+        ),
+        expectedPrintedEvents = 20,
     )
 }
 
