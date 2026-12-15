@@ -41,6 +41,12 @@ import com.guitarscore.contract.CostBreakdown
  * @property voiceRoles 声部角色覆盖计数；当前恒为全 `unknown`。
  * @property costTotals 主候选的代价七项合计；无解时为 null。
  * @property elapsedMs 求解耗时（毫秒），与结果上的同一字段一致。
+ * @property melodySource 路线 §4.2 阶段 B 的旋律声部判定方式；没有旋律线（旧数据/
+ *   测试手工构造）时为 null。
+ * @property melodyUncertain 旋律线是否退化为「每事件最高音」并标不确定。
+ * @property melodyEvents 本次求解范围内的旋律事件数（每事件一个旋律音）。
+ * @property melodyRelaxedSteps 主候选实际用了**非首选档**旋律落位的事件（路线 §4.3 4b）。
+ * @property melodyDeviationTotal 主候选旋律落位的 4b 破坏分合计。
  */
 data class FingeringDiagnostics(
     val rangeFirstStep: Int,
@@ -57,6 +63,11 @@ data class FingeringDiagnostics(
     val voiceRoles: VoiceRoleCounts,
     val costTotals: CostTotals?,
     val elapsedMs: Long,
+    val melodySource: MelodySource? = null,
+    val melodyUncertain: Boolean = false,
+    val melodyEvents: Int = 0,
+    val melodyRelaxedSteps: List<Int> = emptyList(),
+    val melodyDeviationTotal: Double = 0.0,
 ) {
 
     init {
@@ -82,6 +93,19 @@ data class FingeringDiagnostics(
         require(shapesEnumerated >= 0) { "shapesEnumerated 不能为负：$shapesEnumerated" }
         require(shapesCappedEvents >= 0) { "shapesCappedEvents 不能为负：$shapesCappedEvents" }
         require(elapsedMs >= 0) { "elapsedMs 不能为负：$elapsedMs" }
+        require(melodyEvents >= 0) { "旋律事件数不能为负：$melodyEvents" }
+        require(melodyRelaxedSteps == melodyRelaxedSteps.sorted()) {
+            "旋律放宽事件必须按升序：$melodyRelaxedSteps"
+        }
+        require(melodyRelaxedSteps.distinct().size == melodyRelaxedSteps.size) {
+            "旋律放宽事件不能重复：$melodyRelaxedSteps"
+        }
+        require(melodyRelaxedSteps.all { it in rangeFirstStep..rangeLastStep }) {
+            "旋律放宽事件超出求解范围：$melodyRelaxedSteps"
+        }
+        require(melodyDeviationTotal.isFinite() && melodyDeviationTotal >= 0.0) {
+            "旋律破坏分合计必须是非负有限数：$melodyDeviationTotal"
+        }
     }
 
     /** 乐句数（路线 §9.3 的第一项）。 */

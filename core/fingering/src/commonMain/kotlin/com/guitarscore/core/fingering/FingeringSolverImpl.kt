@@ -38,6 +38,11 @@ import com.guitarscore.core.righthand.TremoloSettings
  *   `righthand` 键是 0.0 且七项和必须为 1.0，改它要 A0 重新标定，见
  *   `com.guitarscore.core.righthand.RightHandWeights` 的注释。
  * @property rightHandTremolo 轮指识别参数（T-0204）。
+ * @property useMelodyFirst 路线 §4.2–4.3 的旋律优先（F-02）；默认开启，false 用于 A/B
+ *   对照（与 F-02 之前的束搜索逐位相同）。
+ * @property melodyDeviationWeight 旋律 4b 破坏分进入 `melody` 代价的初始校准权重。
+ * @property useVoiceContext 是否把 F-02 重建的声部角色/旋律声部连接交给软代价模型；
+ *   默认关闭（2026-12-16 对照显示会拉低黄金集 top-1，见 ADR-034）。
  */
 data class FingeringSolverSettings(
     val defaultTempoBpm: Double = 120.0,
@@ -48,6 +53,9 @@ data class FingeringSolverSettings(
     val rightHandWeights: com.guitarscore.core.righthand.RightHandWeights =
         com.guitarscore.core.righthand.RightHandWeights.default(),
     val rightHandTremolo: TremoloSettings = TremoloSettings(),
+    val useMelodyFirst: Boolean = true,
+    val melodyDeviationWeight: Double = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT,
+    val useVoiceContext: Boolean = false,
 ) {
 
     init {
@@ -60,6 +68,9 @@ data class FingeringSolverSettings(
             "局部候选数必须在 1..3：$localMaxCandidates"
         }
         require(localTimeBudgetMs > 0) { "局部预算必须 > 0" }
+        require(melodyDeviationWeight.isFinite() && melodyDeviationWeight >= 0.0) {
+            "旋律线破坏分权重必须是非负有限数：$melodyDeviationWeight"
+        }
     }
 }
 
@@ -172,6 +183,9 @@ class FingeringSolverImpl(
                 hardConstraints = hardConstraints,
             ),
             hardConstraints = hardConstraints,
+            useMelodyFirst = settings.useMelodyFirst,
+            melodyDeviationWeight = settings.melodyDeviationWeight,
+            useVoiceContext = settings.useVoiceContext,
         )
         val prepared = prepare(
             timeline = timeline,
@@ -289,6 +303,9 @@ class FingeringSolverImpl(
         val engine = BeamFingeringSolver(
             costModel = SoftCostModel(rules = rules, hardConstraints = hardConstraints),
             hardConstraints = hardConstraints,
+            useMelodyFirst = settings.useMelodyFirst,
+            melodyDeviationWeight = settings.melodyDeviationWeight,
+            useVoiceContext = settings.useVoiceContext,
         )
         val localSettings = BeamSearchSettings(
             beamWidth = settings.localBeamWidth,

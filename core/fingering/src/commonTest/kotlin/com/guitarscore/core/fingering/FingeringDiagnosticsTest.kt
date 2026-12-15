@@ -2,6 +2,7 @@ package com.guitarscore.core.fingering
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -170,7 +171,7 @@ class FingeringDiagnosticsTest {
     }
 
     @Test
-    fun voiceRolesAreReportedAsAllUnknownUntilVoiceInfoExists() {
+    fun voiceRolesComeFromTheMelodyLineRebuild() {
         val problem = FingeringProblem(
             chords = listOf(
                 event(0.0, 0, 500.0, 48),
@@ -179,11 +180,16 @@ class FingeringDiagnosticsTest {
         )
         val diagnostics = assertNotNull(solver.solve(problem, settings).diagnostics)
         assertEquals(3, diagnostics.voiceRoles.total)
-        assertEquals(0, diagnostics.voiceRoles.melody)
-        assertEquals(0, diagnostics.voiceRoles.bass)
+        // 事件 0 单音 = 旋律；事件 1 最高音 55 = 旋律、最低音 52 = 低音。
+        assertEquals(2, diagnostics.voiceRoles.melody)
+        assertEquals(1, diagnostics.voiceRoles.bass)
         assertEquals(0, diagnostics.voiceRoles.inner)
-        assertEquals(3, diagnostics.voiceRoles.unknown)
+        assertEquals(0, diagnostics.voiceRoles.unknown)
         assertEquals(diagnostics.notes, diagnostics.voiceRoles.total)
+        // 手工构造的问题没有声部信息，和弦事件只能取最高音 → 来源 EVENT_HIGHEST、标不确定。
+        assertEquals(MelodySource.EVENT_HIGHEST, diagnostics.melodySource)
+        assertTrue(diagnostics.melodyUncertain)
+        assertEquals(2, diagnostics.melodyEvents)
     }
 
     @Test
@@ -229,7 +235,8 @@ class FingeringDiagnosticsTest {
         assertEquals(1, diagnostics.phraseCount, "窗口只覆盖第二句的 1..2")
         assertEquals(2, diagnostics.phrases.single().stepCount)
         assertEquals(2, diagnostics.phrases.single().noteCount)
-        assertEquals(2, diagnostics.voiceRoles.unknown)
+        assertEquals(2, diagnostics.voiceRoles.melody)
+        assertEquals(0, diagnostics.voiceRoles.unknown)
     }
 
     @Test
@@ -264,8 +271,11 @@ class FingeringDiagnosticsTest {
             "本夹具每个事件一个发声音，音数应与事件数一致",
         )
         assertTrue(diagnostics.phraseCount >= 1)
-        assertEquals(0, diagnostics.voiceRoles.melody)
-        assertEquals(diagnostics.notes, diagnostics.voiceRoles.unknown)
+        // 夹具每个事件一个发声音 → 每个事件都是旋律；VoiceRole 表不再全 unknown。
+        assertEquals(diagnostics.notes, diagnostics.voiceRoles.melody)
+        assertEquals(0, diagnostics.voiceRoles.unknown)
+        assertEquals(MelodySource.EVENT_HIGHEST, diagnostics.melodySource)
+        assertFalse(diagnostics.melodyUncertain, "单声部、每事件一个音，没有猜的成分")
         assertNotNull(diagnostics.costTotals)
     }
 

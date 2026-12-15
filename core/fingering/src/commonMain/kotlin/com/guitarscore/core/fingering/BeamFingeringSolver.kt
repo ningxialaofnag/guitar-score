@@ -347,6 +347,18 @@ data class PendingSlur(
  * @property trendCostScale 路线 §4.4 趋势代价的强度缩放（默认 0.25，初标定：0.5/1.0 会使
  *   五首与标注一致度下滑 1.6–3.2 点，见 ADR-032；0 等价于关闭趋势代价，用于 A/B 对照）。
  * @property usePhraseTrend 是否启用趋势代价（false 时趋势恒不生效，乐句仍用于搜索单位）。
+ * @property useMelodyFirst 是否启用路线 §4.2–4.3 的**旋律优先**（阶段 B 旋律线 →
+ *   阶段 C 以旋律为锚点）：开启时每个事件的旋律落位相对阶段 B 首选档的 4b 破坏分
+ *   乘 [melodyDeviationWeight] 后计入契约 `melody`（声部连续性）项——首选档 0 分，
+ *   非首选档按「逆趋势 2 分 + 品距 0.25/品 + 换弦 1 分」加价；和声侧的弦品选择仍
+ *   完全自由（路线 4a 由构造满足）。关闭时与原束搜索逐位相同（A/B 对照）。
+ *   默认开启；权重 0 等价于关闭。
+ * @property melodyDeviationWeight 旋律 4b 破坏分进入总代价的初始校准权重（2026-12-16；
+ *   权重与两组回归集的对照见 docs/handoff/route-melody.md）。
+ * @property useVoiceContext 是否把阶段 B 重建的声部角色与旋律声部连接交给
+ *   [SoftCostModel]（旋律空弦音色/连续与声部连续性项开始生效）。关闭时为中性语境
+ *   （所有角色 unknown、无连接）。**默认关闭**：2026-12-16 对照显示仅开启声部语境就会让
+ *   五首 top-1 72.1%→65.3%、换把 0.50→0.68，需标注复核后再标定（见 ADR-034）。
  */
 class BeamFingeringSolver(
     val costModel: SoftCostModel = SoftCostModel(),
@@ -356,11 +368,17 @@ class BeamFingeringSolver(
     val phraseConfig: PhraseSegmentationConfig = PhraseSegmentationConfig(),
     val trendCostScale: Double = 0.25,
     val usePhraseTrend: Boolean = true,
+    val useMelodyFirst: Boolean = true,
+    val melodyDeviationWeight: Double = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT,
+    val useVoiceContext: Boolean = false,
 ) {
 
     init {
         require(trendCostScale.isFinite() && trendCostScale >= 0.0) {
             "趋势代价缩放必须是非负有限数：$trendCostScale"
+        }
+        require(melodyDeviationWeight.isFinite() && melodyDeviationWeight >= 0.0) {
+            "旋律线破坏分权重必须是非负有限数：$melodyDeviationWeight"
         }
     }
 
@@ -426,8 +444,6 @@ class BeamFingeringSolver(
 
         private val deadline = Deadline(contractName, settings.timeBudgetMs, cancellation)
 
-        private val steps: List<PreparedStep?> = prepare()
-
         /** 路线 §4.1 的乐句（覆盖整个问题；[range] 取交集后逐句推进）。 */
         private val phrases: List<FingeringPhrase> =
             PhraseSegmenter(phraseConfig).segment(problem)
@@ -439,6 +455,44 @@ class BeamFingeringSolver(
             } else {
                 emptyMap()
             }
+
+        /** 路线 §4.2 阶段 B 的旋律线（独立求解；F-02）。 */
+        private val melodyLine: MelodyLine =
+            MelodyLinePlanner(candidateEnumerator).plan(problem, phrases)
+
+        /**
+         * 路线 §4.2 重建的声部语境（F-02）：角色随事件、旋律声部连接随转移。
+         * [useVoiceContext] 关闭时为空表 → 代价模型拿不到任何角色（中性）。
+         */
+        private val eventContexts: List<SoftCostEventContext> =
+            if (useVoiceContext) {
+                melodyLine.rolesByStep.map { roles -> SoftCostEventContext(roles = roles) }
+            } else {
+                emptyList()
+            }
+
+        /**
+         * 进入某事件的声部连接（同一声部的前一事件旋律音 → 本事件旋律音）。
+         * 只有 `useVoiceContext` 开启且上一个事件存在时才有；跨乐句保留（声部连续不因
+         * 乐句边界断开，与路由 §4.1 只传终止状态的口径一致）。
+         */
+        private val voiceLinksByTarget: Map<Int, List<VoiceLink>> =
+            if (useVoiceContext) {
+                val links = HashMap<Int, List<VoiceLink>>(problem.stepCount)
+                for (step in 1 until problem.stepCount) {
+                    links[step] = listOf(
+                        VoiceLink(
+                            fromNoteIndex = melodyLine.melodyNoteIndex(step - 1),
+                            toNoteIndex = melodyLine.melodyNoteIndex(step),
+                        ),
+                    )
+                }
+                links
+            } else {
+                emptyMap()
+            }
+
+        private val steps: List<PreparedStep?> = prepare()
 
         private val tiesFrom: Map<Int, List<ActiveTieSource>> =
             problem.ties.groupBy { it.fromChordIndex }.mapValues { (_, ties) ->
@@ -612,6 +666,39 @@ class BeamFingeringSolver(
             val truncatedPhrases = phraseDiagnostics.count { it.truncatedSteps > 0 }
             val stepCount = range.last - range.first + 1
             val noteCount = (range.first..range.last).sumOf { problem.chords[it].noteCount }
+            // 路线 §4.2：声部角色来自阶段 B 的重建（旋律/低音/内声部），不再是全 unknown。
+            var melodyCount = 0
+            var bassCount = 0
+            var innerCount = 0
+            var unknownCount = 0
+            for (step in range) {
+                for (role in melodyLine.rolesByStep[step]) {
+                    when (role) {
+                        VoiceRole.MELODY -> melodyCount++
+                        VoiceRole.BASS -> bassCount++
+                        VoiceRole.INNER -> innerCount++
+                        VoiceRole.UNKNOWN -> unknownCount++
+                    }
+                }
+            }
+            // 主候选实际用了非首选档旋律落位的事件（路线 §4.3 4b）与破坏分合计。
+            val relaxedSteps = ArrayList<Int>()
+            var melodyDeviationTotal = 0.0
+            if (primary != null) {
+                val assignedByNote = primary.notes.associateBy { it.noteId }
+                for (step in range) {
+                    val melodyIndex = melodyLine.melodyNoteIndex(step)
+                    val note = problem.chords[step].notes[melodyIndex]
+                    val assignment = assignedByNote[note.noteId] ?: continue
+                    val deviation = melodyLine.deviationAt(
+                        step,
+                        assignment.stringNumber,
+                        assignment.fret,
+                    ) ?: continue
+                    melodyDeviationTotal += deviation
+                    if (deviation > 0.0) relaxedSteps += step
+                }
+            }
             return FingeringDiagnostics(
                 rangeFirstStep = range.first,
                 rangeLastStep = range.last,
@@ -624,14 +711,48 @@ class BeamFingeringSolver(
                 beamTruncatedPhrases = truncatedPhrases,
                 shapesEnumerated = shapesEnumeratedTotal,
                 shapesCappedEvents = shapesCappedEvents,
-                // 当前 FingeringProblem 不携带声部角色，软代价语境恒为空 → 全部 unknown。
-                voiceRoles = VoiceRoleCounts(melody = 0, bass = 0, inner = 0, unknown = noteCount),
+                voiceRoles = VoiceRoleCounts(
+                    melody = melodyCount,
+                    bass = bassCount,
+                    inner = innerCount,
+                    unknown = unknownCount,
+                ),
                 costTotals = primary?.stepCosts?.let { CostTotals.of(it) },
                 elapsedMs = elapsedMs,
+                melodySource = melodyLine.source,
+                melodyUncertain = melodyLine.uncertain,
+                melodyEvents = stepCount,
+                melodyRelaxedSteps = relaxedSteps,
+                melodyDeviationTotal = melodyDeviationTotal,
             )
         }
 
         // ── 预处理：候选与手型 ─────────────────────────────────────────────
+
+        /** 某事件的软代价语境；[useVoiceContext] 关闭或下标越界时为中性语境。 */
+        private fun contextAt(stepIndex: Int): SoftCostEventContext =
+            eventContexts.getOrNull(stepIndex) ?: SoftCostEventContext.NONE
+
+        /** 进入某事件的旋律声部连接；没有前一个事件或关闭声部语境时为空。 */
+        private fun voiceLinksInto(stepIndex: Int): List<VoiceLink> =
+            voiceLinksByTarget[stepIndex] ?: emptyList()
+
+        /**
+         * 某事件手型的**旋律线代价**（路线 §4.2–4.3）：旋律音落位相对阶段 B 首选档的
+         * 4b 破坏分 × [melodyDeviationWeight]，首选档为 0；关闭旋律优先或权重为 0 时恒 0。
+         *
+         * 阶段 B 的候选集合包含该旋律音的全部可落位（锁定音只有锁那个），所以这里
+         * 不会「找不到」；找不到（例如手型缺旋律音）时按 0 处理，不额外剪枝——路线 4c
+         * 的「无解」仍由物理不行而非旋律候选缺失决定。
+         */
+        private fun melodyPenaltyOf(stepIndex: Int, shape: HandShape): Double {
+            if (!useMelodyFirst || melodyDeviationWeight <= 0.0) return 0.0
+            val melodyIndex = melodyLine.melodyNoteIndex(stepIndex)
+            val placement = shape.placementFor(melodyIndex) ?: return 0.0
+            val deviation = melodyLine.deviationAt(stepIndex, placement.stringNumber, placement.fret)
+                ?: return 0.0
+            return deviation * melodyDeviationWeight
+        }
 
         private fun prepare(): List<PreparedStep?> {
             val prepared = ArrayList<PreparedStep?>(problem.stepCount)
@@ -657,10 +778,12 @@ class BeamFingeringSolver(
                 if (shapes.isNotEmpty()) shapes = shapes.filter { matchesForced(it, chord) }
                 val preparedShapes = ArrayList<PreparedShape>(shapes.size)
                 for (shape in shapes) {
+                    val melodyPenalty = melodyPenaltyOf(stepIndex, shape)
                     preparedShapes += PreparedShape(
                         shape = shape,
-                        cost = costModel.evaluateShapeTotal(shape),
+                        cost = costModel.evaluateShapeTotal(shape, contextAt(stepIndex)) + melodyPenalty,
                         deviation = naturalFingerDeviation(shape, chord.notes.size),
+                        melodyPenalty = melodyPenalty,
                     )
                 }
                 preparedShapes.sortWith(
@@ -711,10 +834,12 @@ class BeamFingeringSolver(
                 if (step.shapes.any { it.shape.signature == designated.signature }) continue
                 val chord = step.chord
                 if (!matchesForced(designated, chord)) continue
+                val gripPenalty = melodyPenaltyOf(stepIndex, designated)
                 val grip = PreparedShape(
                     shape = designated,
-                    cost = costModel.evaluateShapeTotal(designated),
+                    cost = costModel.evaluateShapeTotal(designated, contextAt(stepIndex)) + gripPenalty,
                     deviation = naturalFingerDeviation(designated, chord.notes.size),
+                    melodyPenalty = gripPenalty,
                 )
                 // 契约 max_shapes_per_event：CLASSIC 的手型表同样 ≤ 上限，握把顶掉最后一个
                 // （代价最高的）普通发声手型；其它目标的手型表不变。
@@ -910,14 +1035,30 @@ class BeamFingeringSolver(
                                     cache[key] = CachedTransition(false, 0.0)
                                     continue
                                 }
-                                stepCost = costModel.evaluateTransitionTotal(fromStep, toStep, check.shift, trend = trend)
+                                stepCost = costModel.evaluateTransitionTotal(
+                                    from = fromStep,
+                                    to = toStep,
+                                    assessment = check.shift,
+                                    voiceLinks = voiceLinksInto(stepIndex),
+                                    fromContext = contextAt(node.step),
+                                    toContext = contextAt(stepIndex),
+                                    trend = trend,
+                                ) + prepared.melodyPenalty
                                 cache[key] = CachedTransition(true, stepCost)
                             }
                         } else {
                             val toStep = HandShapeStep(effective, chord.onsetMs, chord.durationMs)
                             val check = hardConstraints.checkTransition(fromStep, toStep)
                             if (!check.isFeasible) continue
-                            stepCost = costModel.evaluateTransitionTotal(fromStep, toStep, check.shift, trend = trend)
+                            stepCost = costModel.evaluateTransitionTotal(
+                                from = fromStep,
+                                to = toStep,
+                                assessment = check.shift,
+                                voiceLinks = voiceLinksInto(stepIndex),
+                                fromContext = contextAt(node.step),
+                                toContext = contextAt(stepIndex),
+                                trend = trend,
+                            ) + prepared.melodyPenalty
                         }
 
                         val newCost = node.cost + stepCost
@@ -1251,7 +1392,7 @@ class BeamFingeringSolver(
                 val fromIds: List<String>
                 if (parent == null || parent === boundaryNode) {
                     if (parent == null) {
-                        evaluation = costModel.evaluateShape(node.shape)
+                        evaluation = costModel.evaluateShape(node.shape, contextAt(node.step))
                         fromIds = node.noteIds
                     } else {
                         val fromStep = HandShapeStep(
@@ -1264,7 +1405,15 @@ class BeamFingeringSolver(
                         require(check.isFeasible) {
                             "回溯时发现一条不可行的转移，说明搜索与校验口径不一致"
                         }
-                        evaluation = costModel.evaluateTransition(fromStep, toStep, check.shift, trend = trend)
+                        evaluation = costModel.evaluateTransition(
+                            from = fromStep,
+                            to = toStep,
+                            assessment = check.shift,
+                            voiceLinks = voiceLinksInto(node.step),
+                            fromContext = contextAt(parent.step),
+                            toContext = contextAt(node.step),
+                            trend = trend,
+                        )
                         fromIds = parent.noteIds
                     }
                 } else {
@@ -1278,18 +1427,46 @@ class BeamFingeringSolver(
                     require(check.isFeasible) {
                         "回溯时发现一条不可行的转移，说明搜索与校验口径不一致"
                     }
-                    evaluation = costModel.evaluateTransition(fromStep, toStep, check.shift, trend = trend)
+                    evaluation = costModel.evaluateTransition(
+                        from = fromStep,
+                        to = toStep,
+                        assessment = check.shift,
+                        voiceLinks = voiceLinksInto(node.step),
+                        fromContext = contextAt(parent.step),
+                        toContext = contextAt(node.step),
+                        trend = trend,
+                    )
                     fromIds = parent.noteIds
                 }
 
-                cumulative += evaluation.total
+                // F-02：旋律落位相对阶段 B 首选档的 4b 破坏分 × 权重，记入契约 `melody`
+                // （声部连续性）——搜索（expand）与明细重算（这里）必须用同一个值。
+                val melodyPenalty = melodyPenaltyOf(node.step, node.shape)
+                cumulative += evaluation.total + melodyPenalty
                 val weighted = evaluation.weighted
-                val details = toCostDetails(weighted.details, fromIds, node.noteIds)
+                val details = toCostDetails(weighted.details, fromIds, node.noteIds).toMutableList()
+                if (melodyPenalty > 0.0) {
+                    val melodyIndex = melodyLine.melodyNoteIndex(node.step)
+                    val melodyNoteId = problem.chords[node.step].notes[melodyIndex].noteId
+                    val parentMelody = parent?.let {
+                        problem.chords[it.step].notes[melodyLine.melodyNoteIndex(it.step)].noteId
+                    }
+                    details += CostDetail(
+                        kind = "melody",
+                        description = "旋律落位偏离阶段 B 首选档：4b 破坏分 × 权重 " +
+                            "$melodyDeviationWeight = $melodyPenalty（逆趋势 2、品距 0.25/品、换弦 1）",
+                        value = melodyPenalty,
+                        from_position = parent?.shape?.position ?: node.shape.position,
+                        to_position = node.shape.position,
+                        from_note_id = parentMelody,
+                        to_note_id = melodyNoteId,
+                    )
+                }
                 val breakdown = CostBreakdown(
                     move = weighted.move,
                     stretch = weighted.stretch,
                     hold = weighted.hold,
-                    melody = weighted.melody,
+                    melody = weighted.melody + melodyPenalty,
                     righthand = weighted.righthand,
                     barre = weighted.barre,
                     position = weighted.position,
@@ -1424,7 +1601,8 @@ class BeamFingeringSolver(
             deviation: Int,
             gripMisses: Int,
             slot: Slot,
-        ): Boolean = when (objective) {
+        ): Boolean {
+            return when (objective) {
             Objective.LEAST_EFFORT ->
                 cost < slot.cost || (cost == slot.cost && deviation < slot.deviation)
 
@@ -1452,11 +1630,13 @@ class BeamFingeringSolver(
                                         ))
                                 ))
                         ))
+            }
         }
 
         private fun nodeComparator(objective: Objective): Comparator<Node> = when (objective) {
             Objective.LEAST_EFFORT -> compareBy({ it.cost }, { it.deviation })
-            Objective.FEWEST_MOVES -> compareBy({ it.moveCount }, { it.cost }, { it.deviation })
+            Objective.FEWEST_MOVES ->
+                compareBy({ it.moveCount }, { it.cost }, { it.deviation })
             Objective.CLASSIC_POSITIONS ->
                 compareBy(
                     { it.gripMisses },
@@ -1485,6 +1665,8 @@ class BeamFingeringSolver(
         val shape: HandShape,
         val cost: Double,
         val deviation: Int,
+        /** 旋律 4b 破坏分 × 权重（F-02）；关闭旋律优先/权重 0 时恒 0，已计入 [cost]。 */
+        val melodyPenalty: Double,
     )
 
     private class Node(
@@ -1568,7 +1750,7 @@ class BeamFingeringSolver(
          *
          * 搜索组织、去重规则、tie-break、候选目标、代价快路径任一定义变化都必须升版。
          */
-        const val ALGO_VERSION: String = "fingering-beam/1.3.0"
+        const val ALGO_VERSION: String = "fingering-beam/1.4.0"
 
         /** 「经典把位」的免费区间上限：把位 ≤ 4 不扣分（S6 教学曲目优先低把位）。 */
         const val CLASSIC_FREE_POSITION: Int = 4
