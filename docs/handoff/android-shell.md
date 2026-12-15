@@ -170,6 +170,7 @@ $ANDROID_HOME/emulator/emulator -avd guitar-tablet -no-window -no-audio -no-boot
 | 84 页 PDF 解码/页数/翻页 | 通过，第 1 页判封面无谱；第 9 页识别 19.498 s、5 个时值错误，与 iOS 一致 |
 | 校对页逐音音高/时值修正 | 通过：C4 升半音为 C#4 并保存（MusicXML `alter=1` + sharp）；1/4 改为附点1/4 触发小节长度错误并禁用保存，退回后清零；详见 `omr-proofreading-edits.md` |
 | 首屏模型状态 | `ONNX Runtime Android 1.20.0 · 6 个模型齐备` |
+| 鸿蒙兼容层代理（Android 10/API 29） | 通过（代理环境，非鸿蒙真机）：安装、冷启动、曲库、整页看谱、系统文件选择器、OMR（修复 fp16 segnet 随包回归后 64 音/0 错，23.53 s）、保存曲库并再次打开；详见 `harmony-compat.md` |
 | 校准模式进入/退出 | 通过：未开始 → 开始听音 → 听音中（当前第 1 小节、结构延迟约 31.6 ms）→ 结束并查看报告（已完成/再练一次），无崩溃 |
 | 麦克风权限弹窗与采集启动 | 通过：`RECORD_AUDIO` 系统弹窗，授权后显示 `Android AudioRecord` 采集中；未喂真实琴声，判定正确性未在本批验证 |
 | 演奏模式踏板/外接键盘 | 通过：PageDown（`input keyevent --delay 100 93`）第 1/6 行·自动推进中 → 第 2/6 行·自动已暂停；触屏（锁定按钮）后首击仍生效、锁定防误触后仍前进一行；无会话时按键交回系统；真蓝牙踏板未测 |
@@ -185,7 +186,10 @@ $ANDROID_HOME/emulator/emulator -avd guitar-tablet -no-window -no-audio -no-boot
 4. **麦克风/播放**：校准模式已在带 `-allow-host-audio` 的模拟器验证权限弹窗、采集启动
    （听音中/结构延迟 31.6 ms）与结束报告；尚未喂真实琴声验证判定，也未在真机测
    AudioRecord/MediaPlayer 的声音输入输出。
-5. **鸿蒙**：`ohos/` 仍是空的，T-0601 未开始。
+5. **鸿蒙**：第一版按 ADR-008（v1.2 手册口径）走传统鸿蒙兼容层（HarmonyOS 2–4.x 的 APK 兼容环境），
+   HarmonyOS NEXT 原生适配顺延。Android 10/API 29 代理环境已通过，**真华为设备仍缺**；
+   T-0601 暂记阻塞，见 `harmony-compat.md`。同时修复了 Android 随包误选 fp16 segnet 的回归
+   （`android/app/build.gradle.kts` 跳过 `*_fp16.onnx`，缺 fp32 源文件时构建失败）。
 6. **蓝牙踏板/外接键盘**：安卓只验证了 `adb input keyevent` 注入（`--delay 100`），
    真实蓝牙翻页器与 OTG 键盘未测。
 
@@ -193,8 +197,8 @@ $ANDROID_HOME/emulator/emulator -avd guitar-tablet -no-window -no-audio -no-boot
 
 | 能力 | iOS | Android | 鸿蒙 |
 |---|---|---|---|
-| 曲库/整页看谱 | 已有，模拟器验证 | 已有，模拟器验证 | 无 |
-| OMR（homr + ORT） | 已接（2026-12-15 P3） | 已接（2026-12-15，图像/PDF 实测） | 无 |
-| 音频采集/播放 | AVAudio | AudioRecord/MediaPlayer（未真机） | 无 |
-| 文档选择器 | UIDocumentPickerViewController | ACTION_OPEN_DOCUMENT | 无 |
-| 演奏踏板/外接键盘 | 已接，模拟器按键注入验证 | 已接，模拟器 `input keyevent` 验证（未接真蓝牙） | 无 |
+| 曲库/整页看谱 | 已有，模拟器验证 | 已有，模拟器验证 | 兼容层复用同一 APK；API 29 代理通过，真鸿蒙待验 |
+| OMR（homr + ORT） | 已接（2026-12-15 P3） | 已接（2026-12-15，图像/PDF 实测） | 兼容层复用同一 APK；API 29 代理通过（含 fp16 回归修复） |
+| 音频采集/播放 | AVAudio | AudioRecord/MediaPlayer（未真机） | 兼容层沿用 Android 实现，真机未测 |
+| 文档选择器 | UIDocumentPickerViewController | ACTION_OPEN_DOCUMENT | 兼容层沿用 Android 实现，真机未测 |
+| 演奏踏板/外接键盘 | 已接，模拟器按键注入验证 | 已接，模拟器 `input keyevent` 验证（未接真蓝牙） | 兼容层沿用 Android 实现，真机未测 |

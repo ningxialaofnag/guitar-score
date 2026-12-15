@@ -1,4 +1,5 @@
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
@@ -57,6 +58,11 @@ dependencies {
  * 注册为生成资产，不把第二份曲谱/模型提交进仓库，也避开 AGP 9 对 SourceSet 里
  * Provider 的限制。模型目录由 HOMR_MODELS_DIR 指定，缺省本机 homr 1.0.0 安装目录；
  * 找不到模型时仍可构建，App 内识别会提示缺少模型。
+ *
+ * T-0601：homr 的模型目录会同时出现 fp16 与 fp32 变体。Kotlin 侧 segnet 只接受
+ * fp32，所以这里与 ios/stage_resources.sh 一样跳过 `*_fp16.onnx`，并拒绝「目录里
+ * 有模型、但某个模型只有 fp16」的构建——否则 APK 能打出来，识别时才报
+ * 「segnet input must be float32, model has FLOAT16」。
  */
 abstract class SyncAndroidAssets : DefaultTask() {
     @get:InputDirectory
@@ -87,10 +93,17 @@ abstract class SyncAndroidAssets : DefaultTask() {
         models.mkdirs()
         fun copyMatching(relativeDir: String, prefix: String, target: String) {
             val dir = File(homr, relativeDir)
-            val source = dir.listFiles { file ->
-                file.isFile && file.name.startsWith(prefix) && file.name.endsWith(".onnx")
-            }?.firstOrNull()
-            if (source != null) source.copyTo(File(models, target), overwrite = true)
+            val matches = dir.listFiles { file ->
+                file.isFile && file.name.startsWith(prefix) && file.name.endsWith(".onnx") &&
+                    !file.name.endsWith("_fp16.onnx")
+            }.orEmpty()
+            if (matches.size != 1) {
+                throw GradleException(
+                    "模型 $target 需要恰好 1 个 fp32 源文件（$relativeDir/${prefix}*，跳过 *_fp16.onnx），" +
+                        "实际 ${matches.size} 个；模型目录存在时不允许静默缺少模型。",
+                )
+            }
+            matches[0].copyTo(File(models, target), overwrite = true)
         }
         copyMatching("segmentation", "segnet_308-", "segnet.onnx")
         copyMatching("transformer", "encoder_pytorch_model_617-", "encoder.onnx")
