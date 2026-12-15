@@ -15,11 +15,15 @@ import kotlin.math.min
  * 2. 逐行扫描，允许小断口桥接，统计暗像素跨度 ≥ 页宽×[LayoutConfig.minLineSpanFraction] 的行；
  * 3. 相邻候选行合并成谱线带，丢掉过厚（> [LayoutConfig.maxLineThicknessPx]）的黑带，
  *    并记录该带的横向范围（取带内跨度最大的一行）；
- * 4. 按线距与横向范围分组：线距突变（> 组内线距×[LayoutConfig.groupingGapRatio]）、
- *    横向范围与组内中位范围差超过 [LayoutConfig.extentTolerancePitches]×线距、或满 6 条即换组
- *    （短行尾系统与 TAB 上方的短横线/符梁都会被这一步分开）；
- * 5. 线数 5 → 五线谱，6 → TAB，其余 → UNKNOWN；每组线数 ≥ [LayoutConfig.minStaffLines] 才保留；
- * 6. 每组按线距外扩 [LayoutConfig.marginSpaces] 倍得到内容带，并在相邻系统间按中线裁开。
+ * 4. 合并同一条谱线被行扫描拆出的相邻重复行（间距 ≤ 前后相邻间距较小者的 0.35 倍，
+ *    保留较宽那条；T-0507 第 36 批）；
+ * 5. 按线距、横向范围与宽度比分组成组：线距突变（> 组内线距×[LayoutConfig.groupingGapRatio]）、
+ *    横向范围与组内中位范围差超过 [LayoutConfig.extentTolerancePitches]×线距、新线比组内
+ *    中位宽度长超过 [LayoutConfig.extentMaxLengthRatio] 倍、或满
+ *    [LayoutConfig.maxGroupingLines] 条即换组；分组后按组内中位线距拆离群间隔，再按组内
+ *    中位宽度去掉短于 [LayoutConfig.minLineWidthRatio] 的符梁/碎片；
+ * 6. 线数 5 → 五线谱，6 → TAB，其余 → UNKNOWN；每组线数 ≥ [LayoutConfig.minStaffLines] 才保留；
+ * 7. 每组按线距外扩 [LayoutConfig.marginSpaces] 倍得到内容带，并在相邻系统间按中线裁开。
  *
  * 边界输入（空图、空白页、全黑页、噪点页、单线、粗黑带）都返回空结果 + warning，**不抛异常**。
  * 已知局限：不做倾斜校正（小角度倾斜靠断口桥接容忍）；不做跨页合并；系统左右边界取整页宽。
