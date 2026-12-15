@@ -1699,6 +1699,60 @@ unknown、`melody` 项恒为 0；`FingeringDiagnostics` 的「声部重建」只
   `docs/handoff/route-melody.md`（新）、route-diff F-02、route-metrics §7.8、
   `docs/handoff/fingering-diagnostics.md` 的后续说明。
 
+### ADR-035：伸展硬约束改为按把位分段查表（路线 §6.1 / H-11）
+
+- 状态：已接受
+- 日期：2026-12-16
+- 决策人：A0（T-0203 自主推进批次，A1 执行）
+- 相关任务卡：T-0203；承接 `docs/handoff/route-diff.md` F-09 / H-11
+
+#### 背景
+
+路线 §6.1 明确禁止用固定品数写伸展约束：琴枕端品距最大、高把位品距只有低把位约一半，
+固定上限会「低把位判太松、高把位判太死」。路线给出的初始表是 1–4 品极限 4、5–8 品
+极限 5、9 品以上极限 6；超出即不可行，不是罚分。此前 `HandShapeConstraints` 只有
+固定 `maxStretch = 1`（任何把位都跨 4 品），`TensionModel` 的分段只在软代价里。
+
+#### 候选方案
+
+- **A. 保持固定 4 品（`maxStretch = 1`）**：与路线明文冲突，高把位正常指法被判死；
+  否决。
+- **B. 全局放到最宽（统一 6 品）**：高把位对了，但低把位允许 5/6 品，正是路线要避免的
+  「低把位太松」；否决。
+- **C. 按路线三段表作为硬约束（选中）**：把位 0–4 极限 4、5–8 极限 5、9–19 极限 6；
+  保留 ⓵..⓸ 的自然指距与手指顺序，把表的额外伸展（极限−3）换算到每指可及；统一
+  `maxStretch` 仅作为兼容/A-B 覆盖。
+- **D. 只改测试/工具，求解器默认仍固定**：产品链路不会真正使用新表，等于没落地；
+  否决。
+
+#### 决定
+
+选 **C**。新增 `PositionSpanBand`（`LOW 0–4` / `MID 5–8` / `HIGH 9–19`，舒适 3/4/5、
+极限 4/5/6），`HandShapeConstraints` 默认按表查极限；`maxStretch` 改为可空（`null` =
+按把位表，整数 = 旧的统一覆盖）。搜索期用全表最宽的 6 品做安全预剪枝；叶子按实际
+`position` 校验跨度上限与每指可及（把位 + 手指号 − 1 + 额外伸展），并保留 H-10 顺序。
+把位 0 是开放锚点，按琴枕端最低段处理。`TensionModel` 的软代价与四段不变；空弦
+`open_string` 软代价不变；契约、权重、`ALGO_VERSION` 均不变。
+
+#### 后果
+
+- 硬伸展与路线表一致，且求解器、GripShapeBuilder、测试共用同一个默认枚举器；
+  新表扩大的是可行域，现有五首/十段最优解未使用新增的 5/6 品跨度，因此所有路线指标
+  逐项不变：五首 top-1 72.4%、弦品 99.7%、前三 96.7%、换把 0.49；十段 68.0% /
+  91.8% / 95.1% / 0.46；硬约束 0/0。
+- `:core:fingering:jvmTest` 265→266（新增按把位段的可/不可行专测；独立暴力参照
+  改为按实际 position 查表）。
+- 兼容：`HandShapeConstraints(maxStretch = k)` 的旧统一语义仍保留，只供 A/B 与旧调用；
+  默认（不传）已切换到路线表。`maxSpanFrets` 无参属性现在是全表最宽 6（安全上界），
+  具体把位用重载 `maxSpanFrets(position)`。
+- 顺修 F-06 遗留：`BeamFingeringSolver.truncatedSteps` 的 JVM-only `sortedSetOf()` 换成
+  `mutableSetOf()` 并在构造诊断前排序；`:ios:app:compileKotlinIosArm64` 恢复通过
+  （G0 默认只编 `core:model`，未覆盖 `core:fingering` 的 iOS 目标）。
+- 限制：路线表的跨度值是初始工程值、未用演奏者样本标定；舒适跨度只记录未进硬约束；
+  路线 §6.4「旋律长音不得空弦」等仍是未接入的硬规则；标注仍 `pending_expert_review`。
+- 影响：`core/fingering`（PositionSpanBand 新文件、HandShapeEnumerator 与其测试）、
+  `docs/handoff/route-stretch.md`（新）、route-diff F-09/H-11、route-metrics §7.9。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
