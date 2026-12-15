@@ -6,6 +6,7 @@ import com.guitarscore.contract.NoteProvenance
 import com.guitarscore.contract.RasterPage
 import com.guitarscore.core.omr.OmrFingering
 import com.guitarscore.core.omr.OmrRightHandFingering
+import com.guitarscore.core.omr.OmrUncircledFinger
 import com.guitarscore.core.omr.PixelRect
 import com.guitarscore.core.omr.OmrCircledStringNumber
 import com.guitarscore.core.omr.homr.HomrEncodedSymbol
@@ -14,6 +15,7 @@ import com.guitarscore.core.omr.homr.HomrImageBox
 import com.guitarscore.core.omr.homr.HomrRecognitionResult
 import com.guitarscore.core.omr.homr.HomrRightHandFingeringMatch
 import com.guitarscore.core.omr.homr.HomrStringNumberMatch
+import com.guitarscore.core.omr.homr.HomrUncircledFingerMatch
 import com.guitarscore.core.omr.homr.HomrXmlGeneratorArguments
 import com.guitarscore.core.omr.homr.generateHomrMusicXmlDocument
 import com.guitarscore.core.musicxml.MusicXmlWriter
@@ -35,7 +37,12 @@ class HomrOmrAdapterTest {
         coordinates = cx to cy, imageCoordinates = cx to cy, imageBox = box(cx, cy),
     )
 
-    private fun result(circledRightHand: Boolean = false, withCircledString: Boolean = false): HomrRecognitionResult {
+    private fun result(
+        circledRightHand: Boolean = false,
+        withCircledString: Boolean = false,
+        uncircledFinger: Int = 2,
+        withUncircled: Boolean = false,
+    ): HomrRecognitionResult {
         val tokens = listOf(
             token("clef_G2_8vb", position = "upper", cx = 100f, cy = 300f),
             token("keySignature_0", position = "upper", cx = 160f, cy = 300f),
@@ -62,6 +69,10 @@ class HomrOmrAdapterTest {
             bbox = PixelRect(302, 270, 318, 286),
         )
         val circledStringNoteId = doc.notes.firstOrNull { it.symbol === tokens[3] }?.noteId
+        val uncircled = OmrUncircledFinger(
+            finger = uncircledFinger, centerX = 312.0, centerY = 292.0, confidence = 0.8,
+            bbox = PixelRect(302, 280, 322, 304),
+        )
         return HomrRecognitionResult(
             musicXml = doc.xml,
             voices = listOf(tokens),
@@ -77,6 +88,10 @@ class HomrOmrAdapterTest {
             } else emptyList(),
             rightHandFingerings = listOf(rightHand),
             rightHandFingeringMatches = listOf(HomrRightHandFingeringMatch(0, 4, "m", 0.8, 405.0, 280.0)),
+            uncircledFingers = if (withUncircled) listOf(uncircled) else emptyList(),
+            uncircledFingerMatches = if (withUncircled) {
+                listOf(HomrUncircledFingerMatch(0, 3, uncircledFinger, 0.8, 312.0, 292.0, noteId = circledStringNoteId))
+            } else emptyList(),
             generatedNotes = doc.notes,
         )
     }
@@ -106,6 +121,23 @@ class HomrOmrAdapterTest {
         assertTrue(!match.noteId.isNullOrEmpty(), "弦号候选要带 note_id 才能在校对页采用")
         val events = proof.page.score.measures.flatMap { it.voices }.flatMap { it.events }
         assertTrue(events.all { it.string_id == null }, "弦号候选不得写入自动识别结果")
+    }
+
+    @Test
+    fun uncircledLeftHandDigitIsPropagatedWithWarningAndNeverAppliedToScore() {
+        val page = RasterPage("p1", 1000, 1000, 300, ImageFormat.PNG, ByteArray(4))
+        val proof = HomrOmrAdapter().toProofreadingPage(
+            result(withUncircled = true, uncircledFinger = 3), page, 0, 123,
+        )
+        assertTrue(
+            proof.page.warnings.any { it.contains("未圈左手数字候选 1 个") },
+            "未圈左手数字要在警告里注明：${proof.page.warnings}",
+        )
+        val match = proof.uncircledFingerMatches.single()
+        assertEquals(3, match.finger)
+        assertTrue(!match.noteId.isNullOrEmpty(), "未圈指法候选要带 note_id 才能在校对页采用")
+        val events = proof.page.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertTrue(events.all { it.left_finger == null }, "未圈指法候选不得写入自动识别结果")
     }
 
     @Test

@@ -132,6 +132,46 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun uncircledLeftHandDigitAdoptsAsLeftFingerButOpenStringZeroIsNotWritten() {
+        // 第 29 批：未圈 1–4 采用为 left_finger（来源 ORIGINAL_PRINT），0=空弦不写入
+        // （契约用 left_finger=null 表示空弦，MusicXML 也只会写 1–4 的 <fingering>）。
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val events = score.measures.flatMap { it.voices }.flatMap { it.events }
+        val note = events.first { !it.is_rest }
+        assertNull(note.left_finger)
+
+        val adopted = ProofreadingEdits.applyLeftHandFinger(score, note.note_id, 1)
+        assertNotNull(adopted)
+        val adoptedNote = adopted.measures.flatMap { it.voices }.flatMap { it.events }
+            .single { it.note_id == note.note_id }
+        assertEquals(1, adoptedNote.left_finger)
+        assertEquals(FingeringSource.ORIGINAL_PRINT, adoptedNote.fingering_source)
+        assertNull(adoptedNote.string_id)
+        assertNull(adoptedNote.right_finger)
+        assertEquals(
+            events.filter { it.note_id != note.note_id },
+            adopted.measures.flatMap { it.voices }.flatMap { it.events }.filter { it.note_id != note.note_id },
+        )
+        assertTrue(
+            ScoreSemantics.validate(adopted).none { it.severity == IssueSeverity.ERROR },
+            "adopting an uncircled finger must not introduce analyzer errors",
+        )
+        val xml = MusicXmlWriter.write(adopted)
+        assertTrue(xml.contains("<fingering>1</fingering>"), "export must write the adopted uncircled finger")
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(
+            1,
+            reparsed.measures.flatMap { it.voices }.flatMap { it.events }
+                .single { it.note_id == note.note_id }.left_finger,
+        )
+
+        // 0（空弦）不是可写入的 left_finger；校对页只显示提示，不提供写入按钮。
+        assertNull(ProofreadingEdits.applyLeftHandFinger(score, note.note_id, 0))
+        val rest = events.first { it.is_rest }
+        assertNull(ProofreadingEdits.applyLeftHandFinger(score, rest.note_id, 1))
+    }
+
+    @Test
     fun circledCandidateCanBeAdoptedAsStringNumberOrLeftFinger() {
         val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val events = score.measures.flatMap { it.voices }.flatMap { it.events }

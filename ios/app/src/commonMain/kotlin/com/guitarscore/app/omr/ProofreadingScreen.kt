@@ -415,6 +415,43 @@ private fun ReadyPanel(
                         )
                     }
                 }
+                val uncircledCandidates = model.proof.uncircledFingerMatches
+                    .filter { it.noteId == selectedForFinger }
+                    .distinctBy { it.finger }
+                for (candidate in uncircledCandidates) {
+                    val asFinger = candidate.finger in 1..4 &&
+                        selectedEvent.left_finger == candidate.finger &&
+                        selectedEvent.fingering_source == FingeringSource.ORIGINAL_PRINT
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        BasicText(
+                            text = "未圈 ${candidate.finger} ${(candidate.confidence * 100).roundToInt()}%",
+                            style = TextStyle(fontSize = 12.sp, color = MUTED),
+                            modifier = Modifier.width(96.dp),
+                        )
+                        if (candidate.finger == 0) {
+                            BasicText(
+                                text = "0 = 空弦（契约用 left_finger=null，不需要写入）",
+                                style = TextStyle(fontSize = 10.sp, color = MUTED),
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            SmallButton(
+                                text = "左${candidate.finger}" + if (asFinger) " ✓" else "",
+                                enabled = true,
+                            ) { onAdoptLeftHandFinger(selectedForFinger, candidate.finger) }
+                            BasicText(
+                                text = "出版谱未圈数字是左手指法，点选后写入该音",
+                                style = TextStyle(fontSize = 10.sp, color = MUTED),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
             }
         }
         Column(
@@ -440,10 +477,12 @@ private fun ReadyPanel(
             val candidates = model.proof.fingeringMatches.size
             val stringNumberCandidates = model.proof.stringNumberMatches.size
             val pimaCandidates = model.proof.rightHandMatches.size
+            val digitCandidates = model.proof.uncircledFingerMatches.size
             BasicText(
                 text = "圈号候选 $candidates 个（可能是弦号或左手指法；选中音后可选用作弦号或左手，不自动写入） · " +
                     "圈内弦号候选 $stringNumberCandidates 个（⑤/⑥） · " +
-                    "右手字母候选 $pimaCandidates 个（p/i/m/a，可能含力度记号；选中音后点字母可写入指法） · 未映射符号 " +
+                    "右手字母候选 $pimaCandidates 个（p/i/m/a，可能含力度记号；选中音后点字母可写入指法） · " +
+                    "未圈左手数字候选 $digitCandidates 个（0–4，出版谱常用作指法；选中音后点「左N」写入） · 未映射符号 " +
                     "${model.proof.page.unparsed_symbols.size} 个",
                 style = TextStyle(fontSize = 11.sp, color = MUTED),
             )
