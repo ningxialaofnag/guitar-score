@@ -1,13 +1,14 @@
 # T-0306 视觉基线清单（由 :ui:preview:visualBaseline 生成）
 # 视口 800×1000，scale=1.0，字体 Bravura；线距 1.50 mm（10 号用例 2.88 mm）
-01-open-string	800x1000	systems=1	timeline=4	glyphs=32	barline=1,clef=1,fret_number=4,ledger_line=3,left_finger=4,notehead=4,right_finger=4,staff_line=5,string_line=6	空弦音：0 品 + 左手圈号 + 右手 pima
-02-high-position	800x1000	systems=1	timeline=3	glyphs=25	barline=1,clef=1,fret_number=3,left_finger=3,notehead=3,right_finger=3,staff_line=5,string_line=6	高把位：两位品位数字 19/17
-03-full-barre	800x1000	systems=1	timeline=6	glyphs=32	barline=1,clef=1,fret_number=6,ledger_line=5,left_finger=1,notehead=6,right_finger=1,staff_line=5,string_line=6	全横按：同一品六根弦，六个圈号挤在一列
-04-partial-barre	800x1000	systems=1	timeline=3	glyphs=21	barline=1,clef=1,fret_number=3,left_finger=1,notehead=3,right_finger=1,staff_line=5,string_line=6	部分横按：3 根弦同品 7 品
-05-chord	800x1000	systems=1	timeline=4	glyphs=27	barline=1,clef=1,fret_number=4,ledger_line=3,left_finger=2,notehead=4,right_finger=1,staff_line=5,string_line=6	和弦：4 根弦、品位 0/1/0/2，含 1–3 条加线
-06-ledger-lines	800x1000	systems=1	timeline=3	glyphs=29	barline=1,clef=1,fret_number=3,ledger_line=5,left_finger=2,notehead=3,right_finger=3,staff_line=5,string_line=6	谱表外音：C4 一条加线、A3 两条加线
-07-cross-bar-tie	800x1000	systems=2	timeline=32	glyphs=151	barline=8,clef=2,fret_number=32,ledger_line=8,left_finger=16,notehead=32,right_finger=31,staff_line=10,string_line=12	延音线跨小节：m3 末音 → m4 首音（G4）
-08-slurs	800x1000	systems=1	timeline=4	glyphs=27	barline=1,clef=1,fret_number=4,ledger_line=1,left_finger=4,notehead=4,right_finger=1,staff_line=5,string_line=6	连音线：滑音/击弦/勾弦，目标音无右手 pima
-09-repeats	800x1000	systems=1	timeline=16	glyphs=44	barline=2,clef=1,fret_number=8,ledger_line=2,left_finger=4,notehead=8,right_finger=8,staff_line=5,string_line=6	反复：2 小节演奏两遍，谱面只印一遍
-10-performance	800x1000	systems=1	timeline=8	glyphs=45	barline=2,clef=1,fret_number=8,left_finger=7,notehead=8,right_finger=8,staff_line=5,string_line=6	演奏模式：线距 2.88 mm，一行放大
-11-accidentals	800x1000	systems=1	timeline=4	glyphs=33	accidental=4,barline=1,clef=1,fret_number=4,left_finger=4,notehead=4,right_finger=4,staff_line=5,string_line=6	临时记号：升/降/还原贴在符头左侧
+01-open-string	800x1000	systems=1	timeline=4	glyphs=36	barline=1,clef=1,fret_number=4,ledger_line=3,left_finger=4,notehead=4,right_finger=4,staff_line=5,stem=4,string_line=6	空弦音：0 品 + 左手圈号 + 右手 pima
+02-high-position	800x1000	systems=1	timeline=3	glyphs=28	barline=1,clef=1,fret_number=3,left_finger=3,notehead=3,right_finger=3,staff_line=5,stem=3,string_line=6	高把位：两位品位数字 19/17
+03-full-barre	800x1000	systems=1	timeline=6	glyphs=33	barline=1,clef=1,fret_number=6,ledger_line=5,left_finger=1,notehead=6,right_finger=1,staff_line=5,stem=1,string_line=6	全横按：同一品六根弦，六个圈号挤在一列
+04-partial-barre	800x1000	systems=1	timeline=3	glyphs=22	barline=1,clef=1,fret_number=3,left_finger=1,notehead=3,right_finger=1,staff_line=5,stem=1,string_line=6	部分横按：3 根弦同品 7 品
+05-chord	800x1000	systems=1	timeline=4	glyphs=28	barline=1,clef=1,fret_number=4,ledger_line=3,left_finger=2,notehead=4,right_finger=1,staff_line=5,stem=1,string_line=6	和弦：4 根弦、品位 0/1/0/2，含 1–3 条加线
+06-ledger-lines	800x1000	systems=1	timeline=3	glyphs=32	barline=1,clef=1,fret_number=3,ledger_line=5,left_finger=2,notehead=3,right_finger=3,staff_line=5,stem=3,string_line=6	谱表外音：C4 一条加线、A3 两条加线
+07-cross-bar-tie	800x1000	systems=2	timeline=32	glyphs=183	barline=8,clef=2,fret_number=32,ledger_line=8,left_finger=16,notehead=32,right_finger=31,staff_line=10,stem=32,string_line=12	延音线跨小节：m3 末音 → m4 首音（G4）
+08-slurs	800x1000	systems=1	timeline=4	glyphs=31	barline=1,clef=1,fret_number=4,ledger_line=1,left_finger=4,notehead=4,right_finger=1,staff_line=5,stem=4,string_line=6	连音线：滑音/击弦/勾弦，目标音无右手 pima
+09-repeats	800x1000	systems=1	timeline=16	glyphs=52	barline=2,clef=1,fret_number=8,ledger_line=2,left_finger=4,notehead=8,right_finger=8,staff_line=5,stem=8,string_line=6	反复：2 小节演奏两遍，谱面只印一遍
+10-performance	800x1000	systems=1	timeline=8	glyphs=53	barline=2,clef=1,fret_number=8,left_finger=7,notehead=8,right_finger=8,staff_line=5,stem=8,string_line=6	演奏模式：线距 2.88 mm，一行放大
+11-accidentals	800x1000	systems=1	timeline=4	glyphs=37	accidental=4,barline=1,clef=1,fret_number=4,left_finger=4,notehead=4,right_finger=4,staff_line=5,stem=4,string_line=6	临时记号：升/降/还原贴在符头左侧
+12-rhythm	800x1000	systems=1	timeline=12	glyphs=68	barline=3,beam=3,clef=1,flag=2,fret_number=12,ledger_line=1,notehead=12,right_finger=12,staff_line=5,stem=11,string_line=6	节奏字形：空心符头、符干方向、符尾与符杠

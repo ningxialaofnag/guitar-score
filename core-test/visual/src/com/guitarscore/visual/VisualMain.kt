@@ -20,6 +20,7 @@ import com.guitarscore.contract.ScoreSource
 import com.guitarscore.contract.Slur
 import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.SourceProvenance
+import com.guitarscore.contract.StemDirection
 import com.guitarscore.contract.SourceType
 import com.guitarscore.contract.TieState
 import com.guitarscore.contract.TimeSignature
@@ -47,7 +48,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：十一个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：十二个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -59,7 +60,7 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以十一张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以十二张基线可以逐像素比。
  *
  * 命令：
  *   baseline <outDir>                          生成（或更新）十张基线
@@ -70,6 +71,9 @@ private const val VIEW_W = 800
 private const val VIEW_H = 1000
 private const val TPQ = 480
 private const val QUARTER = 480L
+private const val EIGHTH = 240L
+private const val SIXTEENTH = 120L
+private const val HALF = 960L
 private const val BAR = 1920L
 private const val PART_ID = "P1"
 private const val REVISION = 1L
@@ -155,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 十一个用例 ──────────────────────────────────────────────────────────
+// ── 十二个用例 ──────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -169,6 +173,7 @@ private fun cases(): List<VisualCase> = listOf(
     repeatsCase(),
     performanceCase(),
     accidentalCase(),
+    rhythmCase(),
 )
 
 /**
@@ -449,6 +454,50 @@ private fun accidentalCase(): VisualCase {
         why = "记号只占左侧；压符头、首列压谱号或不对称留白错都会立刻看见",
         score = scoreOf("11-accidentals", listOf(measure(0, events))),
         expectedPrintedEvents = 4,
+    )
+}
+
+
+/**
+ * 12. 节奏字形：全音符（空心、无符干）、二分音符（空心、有符干）、符干朝上/朝下、
+ * 逐音八分符尾、八分符杠组、十六分符杠组（两层符杠）。最怕画错成：全音符还长符干、
+ * 二分音符符头仍是实心、符尾长在杆端之外、符杠组被断到两行或层数不对。
+ */
+private fun rhythmCase(): VisualCase {
+    val whole = note("m0e0", 0, 0, 64, 1, 0, null, "p")
+        .copy(duration_tick = BAR)
+    val halfUp = note("m1e0", 1, 0, 60, 2, 0, null, "i")
+        .copy(duration_tick = HALF, stem_direction = StemDirection.UP)
+    val halfDown = note("m1e1", 1, 960, 76, 1, 0, null, "m")
+        .copy(duration_tick = HALF, stem_direction = StemDirection.DOWN)
+    val sixteenths = listOf(
+        note("m2e0", 2, 0, 64, 1, 0, null, "p").copy(duration_tick = SIXTEENTH, beam_group_id = "sixteenths"),
+        note("m2e1", 2, 120, 67, 2, 0, null, "i").copy(duration_tick = SIXTEENTH, beam_group_id = "sixteenths"),
+        note("m2e2", 2, 240, 71, 3, 0, null, "m").copy(duration_tick = SIXTEENTH, beam_group_id = "sixteenths"),
+        note("m2e3", 2, 360, 74, 4, 0, null, "a").copy(duration_tick = SIXTEENTH, beam_group_id = "sixteenths"),
+    )
+    val eighths = listOf(
+        note("m2e4", 2, 480, 76, 1, 0, null, "p").copy(duration_tick = EIGHTH, beam_group_id = "eighths"),
+        note("m2e5", 2, 720, 72, 2, 0, null, "i").copy(duration_tick = EIGHTH, beam_group_id = "eighths"),
+    )
+    val singleFlags = listOf(
+        note("m2e6", 2, 960, 69, 3, 0, null, "m").copy(duration_tick = EIGHTH),
+        note("m2e7", 2, 1200, 67, 4, 0, null, "a").copy(duration_tick = EIGHTH),
+    )
+    val lastQuarter = note("m2e8", 2, 1440, 64, 1, 0, null, "p")
+    return VisualCase(
+        id = "12-rhythm",
+        title = "节奏字形：空心符头、符干方向、符尾与符杠",
+        why = "全音符不能有符干、二分符头要空心、符尾必须在杆端、两层符杠和成组断行不能错",
+        score = scoreOf(
+            "12-rhythm",
+            listOf(
+                measure(0, listOf(whole)),
+                measure(1, listOf(halfUp, halfDown)),
+                measure(2, sixteenths + eighths + singleFlags + lastQuarter),
+            ),
+        ),
+        expectedPrintedEvents = 12,
     )
 }
 
@@ -786,6 +835,22 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
                 problems += "应含 sharp/flat/natural 三种记号（实际 $accidentals）"
             }
             if ((counts["notehead"] ?: 0) != 4) problems += "应有 4 个符头"
+        }
+        "12-rhythm" -> {
+            // 全音符没有符干；二分/十六分/八分/四分都应只画一根符干（同列和弦共享）。
+            val openHeads = rendered.glyphs.count {
+                it.kind == "notehead" && (it.text == "half" || it.text == "whole")
+            }
+            if (openHeads != 3) problems += "应有 3 个空心符头（全音符 1 + 二分 2），实际 $openHeads"
+            if ((counts["stem"] ?: 0) != 11) {
+                problems += "应有 11 根符干（全音符 0，其余每列 1 根），实际 ${counts["stem"] ?: 0}"
+            }
+            if ((counts["beam"] ?: 0) != 3) {
+                problems += "应有 3 条符杠（十六分 2 层 + 八分 1 层），实际 ${counts["beam"] ?: 0}"
+            }
+            if ((counts["flag"] ?: 0) != 2) {
+                problems += "应有 2 个逐音符尾（两个未成杠的八分），实际 ${counts["flag"] ?: 0}"
+            }
         }
     }
     return problems
