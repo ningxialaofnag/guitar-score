@@ -41,7 +41,7 @@ gradle.projectsEvaluated {
     }
     preview.tasks.register('visualList', JavaExec) {
         group = 'verification'
-        description = 'T-0306 视觉回归：列出二十四个用例与选择理由'
+        description = 'T-0306 视觉回归：列出二十六个用例与选择理由'
         dependsOn(jar)
         classpath = preview.files(jar, runtime)
         mainClass = visualMainClass

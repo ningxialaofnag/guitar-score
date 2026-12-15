@@ -50,7 +50,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：二十五个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：二十六个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -62,10 +62,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以二十四张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以二十六张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）二十四张基线
+ *   baseline <outDir>                          生成（或更新）二十六张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -161,7 +161,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十五个用例 ────────────────────────────────────────────────────────
+// ── 二十六个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -189,6 +189,7 @@ private fun cases(): List<VisualCase> = listOf(
     dynamicsCase(),
     signaturesCase(),
     beamStubsCase(),
+    graceTypesCase(),
 )
 
 /**
@@ -1051,6 +1052,61 @@ private fun beamStubsCase(): VisualCase {
         title = "符杠短桩缺口：部分次层符杠不碰相邻符干",
         why = "短桩必须停在相邻符干前留缺口；全宽次层符杠与主符杠不能缩短；短桩方向不能反",
         score = scoreOf("25-beam-stubs", listOf(measure(0, m0), measure(1, m1))),
+        expectedPrintedEvents = 22,
+    )
+}
+
+/**
+ * 26. 装饰音类型与符尾（L-D6l）：契约 1.2.0 的 grace_type / grace_slash / dots。
+ *
+ * m0：slash=true 的三连装饰音（eighth/16th/32nd）与一个 64th，附在季度主音前；
+ * m1：slash=false 不画斜杠的装饰音（eighth/16th/64th），最后一个带附点；
+ * m2：128th（5 层符尾）与 1024th（8 层符尾）+ 一个带附点的无斜杠 eighth。
+ * 最怕画错成：符尾没按类型画/层数错、符尾仍是普通大小没缩放、斜杠 false 还画、
+ * 附点仍按普通符头尺寸/位置、杆端没对齐，或旧 16 号用例（grace_slash=null）被改掉。
+ */
+private fun graceTypesCase(): VisualCase {
+    val m0 = listOf(
+        graceNote("m0g0", 0, 0, 65, 1, 1, 1, "i").copy(grace_type = "eighth", grace_slash = true),
+        graceNote("m0g1", 0, 0, 67, 1, 3, 2, "m").copy(grace_type = "16th", grace_slash = true),
+        graceNote("m0g2", 0, 0, 69, 1, 5, 1, "a").copy(grace_type = "32nd", grace_slash = true),
+        note("m0e0", 0, 0, 64, 1, 0, null, "p"),
+        graceNote("m0g3", 0, 480, 67, 1, 3, 2, "m").copy(grace_type = "64th", grace_slash = true),
+        note("m0e1", 0, 480, 64, 1, 0, null, "p"),
+        note("m0e2", 0, 960, 69, 1, 5, 1, "a"),
+        note("m0e3", 0, 1440, 71, 1, 7, 3, "m"),
+    )
+    val m1 = listOf(
+        graceNote("m1g0", 1, 0, 62, 2, 3, 2, "i").copy(grace_type = "eighth", grace_slash = false),
+        note("m1e0", 1, 0, 59, 2, 0, null, "p"),
+        graceNote("m1g1", 1, 480, 65, 1, 1, 1, "i").copy(grace_type = "16th", grace_slash = false),
+        note("m1e1", 1, 480, 64, 1, 0, null, "p"),
+        note("m1e2", 1, 960, 67, 1, 3, 2, "m"),
+        graceNote("m1g2", 1, 1440, 69, 1, 5, 1, "a").copy(
+            grace_type = "64th",
+            grace_slash = false,
+            dots = 1,
+        ),
+        note("m1e3", 1, 1440, 71, 1, 7, 3, "m"),
+    )
+    val m2 = listOf(
+        graceNote("m2g0", 2, 0, 76, 1, 12, 1, "a").copy(grace_type = "128th", grace_slash = true),
+        note("m2e0", 2, 0, 76, 1, 12, 1, "a"),
+        graceNote("m2g1", 2, 480, 79, 1, 15, 3, "m").copy(grace_type = "1024th", grace_slash = true),
+        note("m2e1", 2, 480, 76, 1, 12, 1, "a"),
+        graceNote("m2g2", 2, 960, 65, 1, 1, 1, "i").copy(
+            grace_type = "eighth",
+            grace_slash = false,
+            dots = 1,
+        ),
+        note("m2e2", 2, 960, 64, 1, 0, null, "p"),
+        note("m2e3", 2, 1440, 69, 1, 5, 1, "a"),
+    )
+    return VisualCase(
+        id = "26-grace-types",
+        title = "装饰音类型与符尾：eighth–1024th、斜杠开关与附点",
+        why = "符尾按 <type> 画并缩放到 75%、杆端对齐；斜杠 false 不画；附点按比例缩小；旧 16 号用例不重出",
+        score = scoreOf("26-grace-types", listOf(measure(0, m0), measure(1, m1), measure(2, m2))),
         expectedPrintedEvents = 22,
     )
 }
