@@ -34,6 +34,17 @@ internal data class HomrFingerAssignment(
 )
 
 /**
+ * 一个待挂接指法候选的位置（第 33 批）：[x]/[y] 是原图像素坐标，[pitch] 是该候选所在
+ * 系统的线距。四种通道（圈号手指 L、圈号弦号 S、右手字母 R、未圈数字 U）都换算成
+ * 这个形状后交给同一套和弦竖排挂接规则，避免每个通道各写一遍。
+ */
+internal data class HomrFingerPoint(
+    val x: Double,
+    val y: Double,
+    val pitch: Double,
+)
+
+/**
  * 印刷未圈指法（0–4）到音符的挂接规则（T-0507 第 32 批，ADR-019）。
  *
  * 出版谱把一个和弦（或同一时刻不同声部）的多个指法**竖着叠在最高音上方**，
@@ -72,6 +83,19 @@ internal object HomrFingerMatcher {
         candidates: List<OmrUncircledFinger>,
         notes: List<HomrFingerNote>,
         linePitchOf: (OmrUncircledFinger) -> Double,
+    ): List<HomrFingerAssignment> = match(
+        candidates.map { HomrFingerPoint(it.centerX, it.centerY, linePitchOf(it)) },
+        notes,
+    )
+
+    /**
+     * 通用入口：候选点与音符按 (part, 小节, start) 分组，组内候选与音符都按 y 从上到下
+     * 一一配对；不满足「在组最高音上方」的候选退回旧的「横向最近、纵向最近」规则。
+     * 返回的下标对应入参列表下标。
+     */
+    fun match(
+        candidates: List<HomrFingerPoint>,
+        notes: List<HomrFingerNote>,
     ): List<HomrFingerAssignment> {
         if (candidates.isEmpty() || notes.isEmpty()) return emptyList()
 
@@ -91,7 +115,7 @@ internal object HomrFingerMatcher {
         val byGroup = HashMap<Triple<Int, Int, Int>, MutableList<Int>>()
         val fallback = ArrayList<Int>()
         for ((ci, c) in candidates.withIndex()) {
-            val pitch = pitchOr(linePitchOf(c))
+            val pitch = pitchOr(c.pitch)
             val dxLimit = MAX_HORIZONTAL_PITCHES * pitch
             var bestKey: Triple<Int, Int, Int>? = null
             var bestDx = Double.MAX_VALUE
@@ -99,15 +123,15 @@ internal object HomrFingerMatcher {
             for ((key, indices) in groups) {
                 val topY = groupInfo.getValue(key)
                 // 候选必须在组的最高音上方（含小容差），否则属于别的组（或谱表下方）。
-                if (c.centerY > topY + STACK_TOP_MARGIN_PITCHES * pitch) continue
-                if (c.centerY < topY - MAX_STACK_ABOVE_PITCHES * pitch) continue
+                if (c.y > topY + STACK_TOP_MARGIN_PITCHES * pitch) continue
+                if (c.y < topY - MAX_STACK_ABOVE_PITCHES * pitch) continue
                 var dx = Double.MAX_VALUE
                 for (i in indices) {
-                    val d = abs(c.centerX - notes[i].x)
+                    val d = abs(c.x - notes[i].x)
                     if (d < dx) dx = d
                 }
                 if (dx > dxLimit) continue
-                val topDistance = abs(c.centerY - topY)
+                val topDistance = abs(c.y - topY)
                 if (dx < bestDx - EPSILON || (abs(dx - bestDx) <= EPSILON && topDistance < bestTopDistance)) {
                     bestKey = key
                     bestDx = dx
@@ -123,7 +147,7 @@ internal object HomrFingerMatcher {
                 compareBy<Int>({ notes[it].y }, { notes[it].x }),
             )
             val orderedCandidates = candidateIndices.sortedWith(
-                compareBy<Int>({ candidates[it].centerY }, { candidates[it].centerX }),
+                compareBy<Int>({ candidates[it].y }, { candidates[it].x }),
             )
             val paired = minOf(noteIndices.size, orderedCandidates.size)
             for (i in 0 until paired) {
@@ -135,14 +159,14 @@ internal object HomrFingerMatcher {
         // 保留对非 OSMD 风格谱（指法排在下方）的兼容。
         for (ci in fallback) {
             val c = candidates[ci]
-            val pitch = pitchOr(linePitchOf(c))
+            val pitch = pitchOr(c.pitch)
             var best = -1
             var bestDx = Double.MAX_VALUE
             var bestDy = Double.MAX_VALUE
             for (i in notes.indices) {
-                val dx = abs(notes[i].x - c.centerX)
+                val dx = abs(notes[i].x - c.x)
                 if (dx > MAX_HORIZONTAL_PITCHES * pitch) continue
-                val dy = abs(notes[i].y - c.centerY)
+                val dy = abs(notes[i].y - c.y)
                 if (dy > MAX_VERTICAL_PITCHES * pitch) continue
                 if (dx < bestDx - EPSILON || (abs(dx - bestDx) <= EPSILON && dy < bestDy)) {
                     best = i

@@ -30,6 +30,7 @@ import argparse
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -97,6 +98,151 @@ def align(truth, omr):
         if b:
             pairs.append((t, b.pop(0)))
     return pairs
+
+
+def parse_pima_dump(path: Path):
+    """homr-kotlin --dump-fingerings 的 R 行（右手字母 p/i/m/a）。"""
+    cands, matches = [], []
+    by_note = defaultdict(list)
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("kind\t"):
+            continue
+        c = line.split("\t")
+        if c[0] != "R":
+            continue
+        if c[1] == "candidate":
+            cands.append({"letter": c[2], "cx": float(c[3]), "cy": float(c[4]),
+                          "confidence": float(c[5])})
+        elif c[1] == "match":
+            m = {"letter": c[2], "cx": float(c[3]), "cy": float(c[4]),
+                 "confidence": float(c[5]), "voice": c[6], "token": c[7], "note_id": c[8]}
+            matches.append(m)
+            by_note[m["note_id"]].append(m)
+    return cands, matches, by_note
+
+
+def pima_words_by_note_id(xml_path: Path):
+    """真值 XML 里可见的右手字母 `<words>p/i/m/a</words>` → {truth note_id: letter}。
+
+    第 33 批（GAPS 右手通道评估）：
+    - GAPS P1 的右手字母是 `<direction><words>`（`<pluck>` 在 P2 TAB 或 OSMD 不渲染的
+      位置，页面不可见），所以只把 `<words>` 单字母当可见真值；
+    - OSMD 把单词排在 direction 所在拍的上方、归属该时刻的最高音（旋律音），所以按
+      measure 内时间位置找同一时刻最高音的音符；
+    - note_id 口径同 MusicXmlParser：按 part/mesure 内全部 `<note>`（含休止/倚音）顺序计数。
+    限制：同一时刻多个可见方向的叠排、跨声部归属、direction 自带 `<offset>` 都未建模；
+    GAPS 20 页实测都是每拍一个单字母、无 offset。
+    """
+    root = ET.parse(xml_path).getroot()
+    part = root.find("part")
+    if part is None:
+        return {}
+    out = {}
+    steps = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+    for mi, measure in enumerate(part.findall("measure")):
+        seqs = {}
+        seq = 0
+        for child in measure:
+            if child.tag == "note":
+                seq += 1
+                seqs[id(child)] = f"n1-{mi}-{seq}"
+        starts = {}
+        pitches = {}
+        words = []
+        pos = 0
+        last = 0
+        for child in measure:
+            if child.tag == "note":
+                dur = child.find("duration")
+                if child.find("chord") is not None:
+                    s = last
+                else:
+                    s = pos
+                    last = s
+                    if dur is not None:
+                        pos += int(dur.text)
+                starts[id(child)] = s
+                p = child.find("pitch")
+                if p is not None:
+                    pitches[id(child)] = 12 * (int(p.findtext("octave")) + 1) + \
+                        steps[p.findtext("step")] + int(p.findtext("alter") or 0)
+            elif child.tag == "backup":
+                pos -= int(child.find("duration").text)
+            elif child.tag == "forward":
+                pos += int(child.find("duration").text)
+            elif child.tag == "direction":
+                w = child.find(".//words")
+                if w is not None and (w.text or "").strip() in ("p", "i", "m", "a"):
+                    words.append((pos, w.text.strip()))
+        if not words:
+            continue
+        for wpos, letter in words:
+            cands = [(pitches[el_id], nid) for el_id, nid in seqs.items()
+                     if starts.get(el_id) == wpos and el_id in pitches]
+            if not cands:
+                continue
+            _, nid = max(cands)
+            out.setdefault(nid, letter)
+    return out
+
+
+def evaluate_pima(page_id, truth, omr, pima_by_truth, dump_r):
+    """R 通道评估：与 U 相同按 (小节, 音高) 对齐，再看真值可见字母是否挂上且值相等。"""
+    cands, matches, by_note = dump_r
+    pairs = align(truth, omr)
+    matched_omr = {id(o): t for t, o in pairs}
+    expected = {}
+    for t, o in pairs:
+        letter = pima_by_truth.get(t["note_id"])
+        if letter is not None:
+            expected[o["note_id"]] = letter
+    attached = correct = wrong = 0
+    wrong_pairs = Counter()
+    for nid, letter in expected.items():
+        ms = by_note.get(nid)
+        if not ms:
+            continue
+        attached += 1
+        if any(m["letter"] == letter for m in ms):
+            correct += 1
+        else:
+            wrong += 1
+            wrong_pairs[f"{letter}->{ms[0]['letter']}"] += 1
+    omr_ids = {o["note_id"] for o in omr}
+    ok = bad = spurious = other = unknown_id = 0
+    for m in matches:
+        nid = m["note_id"]
+        if nid not in omr_ids:
+            unknown_id += 1
+            continue
+        o = next((x for x in omr if x["note_id"] == nid), None)
+        if o is None or id(o) not in matched_omr:
+            other += 1
+            continue
+        t = matched_omr[id(o)]
+        want = pima_by_truth.get(t["note_id"])
+        if want is None:
+            spurious += 1
+        elif m["letter"] == want:
+            ok += 1
+        else:
+            bad += 1
+    return {
+        "page": page_id,
+        "truth_letters": sum(1 for t in truth if t["note_id"] in pima_by_truth),
+        "truth_aligned": len(expected),
+        "r_candidates": len(cands),
+        "r_matches": len(matches),
+        "r_attached": attached,
+        "r_correct": correct,
+        "r_wrong": wrong,
+        "r_wrong_pairs": {k: v for k, v in sorted(wrong_pairs.items())},
+        "r_judged_ok": ok,
+        "r_judged_bad": bad,
+        "r_spurious": spurious,
+        "r_match_on_unaligned": other,
+        "r_match_unknown_id": unknown_id,
+    }
 
 
 def raw_zero_count(xml_path: Path) -> int:
@@ -270,6 +416,11 @@ def main() -> int:
         zeros = raw_zero_count(norm_dir / f"{page_id}.xml")
         raw_fingers = read_xml_fingers(norm_dir / f"{page_id}.xml")
         row = evaluate_page(page_id, truth, omr, dump, zeros, raw_fingers)
+        # 第 33 批：右手 p/i/m/a 通道（GAPS 可见的 <words> 单字母；L/S 在本语料没有真值）
+        pima_truth = pima_words_by_note_id(norm_dir / f"{page_id}.xml")
+        row.update(
+            evaluate_pima(page_id, truth, omr, pima_truth, parse_pima_dump(dump_file)),
+        )
         rows.append(row)
         print(
             f"{page_id} 真值指法 {row['truth_fingered_1_4']:>3} 候选 {row['u_candidates']:>3} "
@@ -317,7 +468,26 @@ def main() -> int:
         "u_candidates_zero": total("u_candidates_zero"),
         "u_matches_zero": total("u_matches_zero"),
         "note_conflicts": total("note_conflicts"),
+        # 第 33 批：右手 p/i/m/a 通道
+        "pima_truth_letters": total("truth_letters"),
+        "pima_truth_aligned": total("truth_aligned"),
+        "r_candidates": total("r_candidates"),
+        "r_matches": total("r_matches"),
+        "r_attached": total("r_attached"),
+        "r_correct": total("r_correct"),
+        "r_wrong": total("r_wrong"),
+        "r_judged_ok": total("r_judged_ok"),
+        "r_judged_bad": total("r_judged_bad"),
+        "r_spurious": total("r_spurious"),
+        "r_match_on_unaligned": total("r_match_on_unaligned"),
+        "r_match_unknown_id": total("r_match_unknown_id"),
     }
+    r_wrong = Counter()
+    for r in rows:
+        for k, n in r["r_wrong_pairs"].items():
+            a, b = k.split("->")
+            r_wrong[(a, b)] += n
+    summary["r_wrong_pairs"] = {f"{a}->{b}": n for (a, b), n in sorted(r_wrong.items())}
 
     lines = []
     lines.append("# GAPS 20 页印刷左手指法（未圈 0–4）通道评估\n")
@@ -368,6 +538,35 @@ def main() -> int:
                  f"{summary['u_candidates_zero']} 个、挂接 {summary['u_matches_zero']} 个；"
                  f"挂到真值空弦音上值=0 {summary['zero_match_ok']} 个、值≠0 {summary['zero_match_bad']} 个"
                  f"（契约 left_finger 只存 1–4，0 仍只作提示不写入）")
+    lines.append("")
+    lines.append("## 右手 p/i/m/a 通道（第 33 批）\n")
+    lines.append("真值取真值 XML 里 OSMD 实际渲染的 `<words>p/i/m/a</words>`（`<pluck>` 页面不渲染、不计），"
+                 "按 direction 的拍位归属该时刻最高音（旋律音）。GAPS 的 `<string>` 只在 P2 TAB 声部、"
+                 "左手指法渲染成未圈数字，所以 L/S 通道在本语料没有真值，不在此评估。\n")
+    lines.append("| 页 | 真值字母 | 真值音对齐 | R candidate | R match | 挂接 | 挂对 | 误挂 |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    for r in rows:
+        if r["truth_letters"] or r["r_candidates"] or r["r_matches"]:
+            lines.append(f"| {r['page']} | {r['truth_letters']} | {r['truth_aligned']} | "
+                         f"{r['r_candidates']} | {r['r_matches']} | {r['r_attached']} | "
+                         f"{r['r_correct']} | {r['r_spurious']} |")
+    lines.append(f"| **合计** | **{summary['pima_truth_letters']}** | **{summary['pima_truth_aligned']}** | "
+                 f"**{summary['r_candidates']}** | **{summary['r_matches']}** | **{summary['r_attached']}** | "
+                 f"**{summary['r_correct']}** | **{summary['r_spurious']}** |")
+    lines.append("")
+    lines.append(f"- 条件召回（真值字母且音符对齐，R 挂上且字母对）：{summary['r_correct']}/"
+                 f"{summary['pima_truth_aligned']} = "
+                 f"{pct(summary['r_correct'], summary['pima_truth_aligned'])}")
+    lines.append(f"- 总体召回（全部可见真值字母）：{summary['r_correct']}/{summary['pima_truth_letters']} = "
+                 f"{pct(summary['r_correct'], summary['pima_truth_letters'])}")
+    lines.append(f"- 附加精度（按 R match 计）：{summary['r_judged_ok']}/"
+                 f"{summary['r_judged_ok'] + summary['r_judged_bad'] + summary['r_spurious']} = "
+                 f"{pct(summary['r_judged_ok'], summary['r_judged_ok'] + summary['r_judged_bad'] + summary['r_spurious'])}"
+                 f"（真值有字母的音上值对 {summary['r_judged_ok']}、值错 {summary['r_judged_bad']}；"
+                 f"真值无字母的音上误挂 {summary['r_spurious']}；"
+                 f"落在未对齐 OMR 音 {summary['r_match_on_unaligned']}、note_id 找不到 "
+                 f"{summary['r_match_unknown_id']}）")
+    lines.append(f"- 值错明细（真值→识别）：{summary['r_wrong_pairs']}")
     lines.append("")
 
     report = args.work / "report"

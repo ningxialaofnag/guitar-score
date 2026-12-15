@@ -134,6 +134,21 @@ class HomrFingerMatchingTest {
     }
 
     @Test
+    fun genericPointsMatchRightHandLettersFarAboveTheChord() {
+        // 第 33 批：GAPS g07 的右手字母排在指法/符梁上方 8–12 倍线距；旧的 R 规则纵向只给
+        // 8 倍线距，整列漏挂。通用入口用 MAX_STACK_ABOVE_PITCHES=13，仍按和弦顺序配对。
+        val notes = listOf(note(0, 200.0, 300.0), note(1, 204.0, 322.0))
+        val points = listOf(
+            HomrFingerPoint(200.0, 90.0, pitch), // 距最高音 10.5 倍线距
+            HomrFingerPoint(199.0, 108.0, pitch),
+        )
+        val assignments = HomrFingerMatcher.match(points, notes)
+        assertEquals(2, assignments.size)
+        assertEquals(0, candidateIndexToNote(assignments, 0))
+        assertEquals(1, candidateIndexToNote(assignments, 1))
+    }
+
+    @Test
     fun singleNoteWithDigitAboveIsStillAttached() {
         val notes = listOf(note(0, 200.0, 300.0))
         val candidates = listOf(candidate(2, 198.0, 250.0))

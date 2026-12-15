@@ -36,9 +36,10 @@ data class OmrUncircledFingerConfig(
     /**
      * 字形高度相对线距的上下限。真实出版谱指法约 1.3–1.5 倍线距；OSMD/GAPS 渲染页的
      * 数字只有 1.0 倍线距（20 px 线距下高 20 px 的「1」「2」），旧下限 1.05 正好把
-     * 所有 20 px 高的字形挡掉——数字 1 召回只有 49%（其余 96%+）的主因（第 32 批）。
+     * 所有 20 px 高的字形挡掉——数字 1 召回只有 49%（其余 96%+）的主因（第 32 批降到 0.9）。
+     * 倚音的指法跟着小音符一起缩小到 0.85 倍（GAPS g15/g17 实测 17 px），第 33 批再降到 0.8。
      */
-    val minHeightPitches: Double = 0.9,
+    val minHeightPitches: Double = 0.8,
     val maxHeightPitches: Double = 1.9,
     val minWidthPitches: Double = 0.15,
     val maxWidthPitches: Double = 1.15,

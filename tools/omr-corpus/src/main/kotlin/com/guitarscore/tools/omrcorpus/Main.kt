@@ -79,8 +79,9 @@ internal fun usage(): Nothing {
                               [--min-conf <0..1，调试漏检用>]
                               # 右手字母 p/i/m/a 候选（T-0507 第 21 批）；crop-dir 输出放大截图
           omr-corpus digits --page <png> [--out <tsv>] [--crop-dir <dir>] [--no-deskew]
-                              [--min-conf <0..1，调试漏检用>]
+                              [--min-conf <0..1，调试漏检用>] [--min-height <倍线距>] [--no-neighbor]
                               # 未圈左手数字 0–4 候选（T-0507 第 29 批）；crop-dir 输出放大截图
+                              # --min-height / --no-neighbor 只用于排查漏检/上下文过滤（第 33 批）
           omr-corpus layout --page <png> [--no-deskew]
                               # 打印版面检测结果（系统、线数、线距、内容带），供排查真实页漏检
           omr-corpus homr --page <png> --out <musicxml> [--tsv <tsv>] [--library <dir>]
@@ -315,13 +316,15 @@ private fun digits(args: List<String>): Int {
     val image = if (args.contains("--no-deskew")) raw else OmrDeskewer().deskew(raw).image
     val layout = detectPageLayout(image)
     val minConf = option(args, "min-conf")?.toDoubleOrNull()
-    val detector = OmrUncircledFingerDetector(
-        if (minConf != null) {
-            com.guitarscore.core.omr.OmrUncircledFingerConfig(minDigitConfidence = minConf)
-        } else {
-            com.guitarscore.core.omr.OmrUncircledFingerConfig()
-        },
+    val minHeight = option(args, "min-height")?.toDoubleOrNull()
+    val baseConfig = com.guitarscore.core.omr.OmrUncircledFingerConfig()
+    // 第 33 批：--min-height / --no-neighbor 只用于排查字号门限与相邻字形过滤（默认值不变）。
+    val digitsConfig = baseConfig.copy(
+        minDigitConfidence = minConf ?: baseConfig.minDigitConfidence,
+        minHeightPitches = minHeight ?: baseConfig.minHeightPitches,
+        neighborMaxGapPitches = if (args.contains("--no-neighbor")) 0.0 else baseConfig.neighborMaxGapPitches,
     )
+    val detector = OmrUncircledFingerDetector(digitsConfig)
     val t0 = System.nanoTime()
     val found = detector.detect(image, layout)
     val ms = (System.nanoTime() - t0) / 1_000_000
