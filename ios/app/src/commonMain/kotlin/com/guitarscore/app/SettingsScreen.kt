@@ -1,0 +1,140 @@
+package com.guitarscore.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/**
+ * 设置：曲库页不再放模型状态、许可链接与匿名统计开关，全部收进这里。
+ * 「关于与许可」再进一层，承载版权/引用/借鉴与模型状态信息。
+ */
+@Composable
+internal fun SettingsScreen(
+    telemetryEnabled: Boolean,
+    onToggleTelemetry: () -> Unit,
+    onAbout: () -> Unit,
+    onBack: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PAPER)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(horizontal = 28.dp, vertical = 22.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "设置",
+                style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),
+                modifier = Modifier.weight(1f),
+            )
+            BasicText(
+                text = "返回曲库",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(ACCENT)
+                    .clickable(onClick = onBack)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = Color.White),
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .clickable(onClick = onAbout)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    BasicText(
+                        text = "关于与许可",
+                        style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    BasicText(
+                        text = "应用信息、开源许可与致谢",
+                        style = TextStyle(fontSize = 13.sp, color = MUTED),
+                    )
+                }
+                BasicText(
+                    text = "查看",
+                    style = TextStyle(fontSize = 13.sp, color = ACCENT),
+                )
+            }
+
+            // T-0602：匿名统计开关。不埋谱面内容/文件名/批注文字/录音，关闭即清空未上报队列。
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .clickable(onClick = onToggleTelemetry)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        BasicText(
+                            text = "匿名统计",
+                            style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        BasicText(
+                            text = "只记录耗时与结果，不含谱面内容",
+                            style = TextStyle(fontSize = 13.sp, color = MUTED),
+                        )
+                    }
+                    BasicText(
+                        text = if (telemetryEnabled) "已开启" else "已关闭",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (telemetryEnabled) ACCENT else DISABLED_BG)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        style = TextStyle(
+                            fontSize = 13.sp,
+                            color = if (telemetryEnabled) Color.White else MUTED,
+                        ),
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                BasicText(
+                    text = if (telemetryEnabled) {
+                        "点击可关闭并清除尚未上报的本地队列。"
+                    } else {
+                        "已关闭，点击可重新开启。"
+                    },
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
+        }
+    }
+}

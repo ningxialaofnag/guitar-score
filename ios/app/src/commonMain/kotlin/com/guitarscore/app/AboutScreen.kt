@@ -45,7 +45,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
                 modifier = Modifier.weight(1f),
             )
             BasicText(
-                text = "返回曲库",
+                text = "返回设置",
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(ACCENT)

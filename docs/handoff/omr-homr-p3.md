@@ -160,9 +160,9 @@ Bowyer-Watson vs Subdiv2D 的共圆对角线。同一 staff 图像下，Kotlin �
 
 ### 4.4 许可页与模型状态
 
-- 曲库底部显示「本机识别：ONNX Runtime x.y · 6 个模型齐备 / 缺少模型清单」；「关于与许可」页
-  写明：Uses homr ... licensed under AGPL-3.0、homr app permission、派生代码 AGPL-3.0-or-later、
-  模型 CC BY-SA 4.0 署名、ONNX Runtime MIT，以及本机模型状态。
+- 2026-12-15 起曲库页底部不再显示模型状态/许可链接/统计开关：改为曲库顶部「设置」→「关于与许可」页，
+  写明 Uses homr ... licensed under AGPL-3.0、homr app permission、派生代码 AGPL-3.0-or-later、
+  模型 CC BY-SA 4.0 署名、ONNX Runtime MIT，以及本机模型状态（ONNX Runtime x.y · 6 个模型齐备 / 缺少模型清单）。
 
 ### 4.5 仍缺（外部/后续）
 

@@ -61,7 +61,6 @@ import com.guitarscore.app.omr.ProofreadingEdits
 import com.guitarscore.app.omr.ProofreadingScreen
 import com.guitarscore.app.omr.issueKey
 import com.guitarscore.app.omr.pickRecognitionFile
-import com.guitarscore.app.omr.recognitionModelStatus
 import com.guitarscore.app.omr.recognitionPageCount
 import com.guitarscore.app.omr.recognizePickedFile
 import com.guitarscore.core.musicxml.MusicXmlWriter
@@ -158,6 +157,12 @@ object LaunchArguments {
     /** 调试/验收：`--omr-page <页码>` 配合 `--omr-demo` 指定 PDF 页（0 起）。 */
     const val OMR_PAGE_FLAG = "--omr-page"
 
+    /** 调试/验收：启动即打开「设置」页（无头模拟器截图验收用）。 */
+    const val SETTINGS_FLAG = "--settings"
+
+    /** 调试/验收：启动即打开「关于与许可」页。 */
+    const val ABOUT_FLAG = "--about"
+
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
@@ -205,6 +210,12 @@ object LaunchArguments {
         return args.getOrNull(index + 1)?.toIntOrNull()?.coerceAtLeast(0) ?: 0
     }
 
+    /** 调试/验收用：`--settings` 启动直接进设置页。 */
+    fun parseSettings(args: List<String>): Boolean = SETTINGS_FLAG in args
+
+    /** 调试/验收用：`--about` 启动直接进关于与许可页。 */
+    fun parseAbout(args: List<String>): Boolean = ABOUT_FLAG in args
+
     /** 调试用：`--zoom <倍率>`；非法或越界（0.5..4）返回 null。 */
     fun parseZoom(args: List<String>): Float? {
         val index = args.indexOf(ZOOM_FLAG)
@@ -237,6 +248,8 @@ fun GuitarScoreApp(
     initialPractice: Boolean = false,
     initialOmrDemo: Boolean = false,
     initialOmrPage: Int = 0,
+    initialSettings: Boolean = false,
+    initialAbout: Boolean = false,
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val scope = rememberCoroutineScope()
@@ -245,21 +258,23 @@ fun GuitarScoreApp(
     var libraryError by remember { mutableStateOf<String?>(null) }
     var selectedId by remember { mutableStateOf(initialScoreId) }
     var audioCheck by remember { mutableStateOf(initialAudioCheck) }
-    var showAbout by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(initialAbout) }
+    var showSettings by remember { mutableStateOf(initialSettings) }
     var omrState by remember { mutableStateOf<OmrUiState?>(null) }
     var omrJob by remember { mutableStateOf<Job?>(null) }
     var lastOmrFile by remember { mutableStateOf<PickedRecognitionFile?>(null) }
-    // T-0602：可关闭的匿名统计开关（默认开，界面底部可一键关闭并清除本地队列）。
+    // T-0602：可关闭的匿名统计开关（默认开，在「设置」里关闭并清除本地队列）。
     var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
 
     // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
     // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
-        enabled = audioCheck || showAbout || omrState != null || selectedId != null,
+        enabled = audioCheck || showAbout || showSettings || omrState != null || selectedId != null,
     ) {
         when {
             audioCheck -> audioCheck = false
-            showAbout -> showAbout = false
+            showAbout -> showAbout = false // 回到设置
+            showSettings -> showSettings = false
             omrState != null -> {
                 omrJob?.cancel()
                 omrState = null
@@ -349,6 +364,19 @@ fun GuitarScoreApp(
 
     if (showAbout) {
         AboutScreen(onBack = { showAbout = false })
+        return
+    }
+
+    if (showSettings) {
+        SettingsScreen(
+            telemetryEnabled = telemetryEnabled,
+            onToggleTelemetry = {
+                telemetryEnabled = !telemetryEnabled
+                AppTelemetry.setEnabled(telemetryEnabled)
+            },
+            onAbout = { showAbout = true },
+            onBack = { showSettings = false },
+        )
         return
     }
 
@@ -502,13 +530,7 @@ fun GuitarScoreApp(
                     }
                 }
             },
-            modelStatus = remember { recognitionModelStatus() },
-            onAbout = { showAbout = true },
-            telemetryEnabled = telemetryEnabled,
-            onToggleTelemetry = {
-                telemetryEnabled = !telemetryEnabled
-                AppTelemetry.setEnabled(telemetryEnabled)
-            },
+            onSettings = { showSettings = true },
         )
     } else {
         ReaderScreen(
@@ -538,10 +560,7 @@ private fun LibraryScreen(
     onDelete: (LibraryEntry) -> Unit,
     onAudioCheck: () -> Unit,
     onRecognitionImport: () -> Unit,
-    modelStatus: String,
-    onAbout: () -> Unit,
-    telemetryEnabled: Boolean,
-    onToggleTelemetry: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val bundledCount = entries.count { it.source == LibrarySource.BUNDLED }
     val userCount = entries.count { it.source == LibrarySource.USER }
@@ -596,6 +615,16 @@ private fun LibraryScreen(
                     .padding(horizontal = 16.dp, vertical = 9.dp),
                 style = TextStyle(fontSize = 14.sp, color = if (importing) DISABLED_FG else Color.White),
             )
+            Spacer(Modifier.width(10.dp))
+            BasicText(
+                text = "设置",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(DISABLED_BG)
+                    .clickable(onClick = onSettings)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = ACCENT),
+            )
         }
         if (error != null) {
             Spacer(Modifier.height(10.dp))
@@ -624,32 +653,6 @@ private fun LibraryScreen(
                 Spacer(Modifier.height(10.dp))
             }
         }
-        Spacer(Modifier.height(8.dp))
-        BasicText(
-            text = "本机识别：$modelStatus",
-            style = TextStyle(fontSize = 11.sp, color = MUTED),
-            modifier = Modifier.padding(horizontal = 6.dp),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
-                text = "关于与许可",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onAbout)
-                    .padding(horizontal = 6.dp, vertical = 6.dp),
-                style = TextStyle(fontSize = 12.sp, color = ACCENT),
-            )
-        }
-        // T-0602：匿名统计开关。不埋谱面内容/文件名/批注文字/录音，关闭即清空未上报队列。
-        BasicText(
-            text = "匿名统计已${if (telemetryEnabled) "开启" else "关闭"} · 只记耗时与结果，不含谱面内容 · " +
-                "点此${if (telemetryEnabled) "关闭并清除" else "开启"}",
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onToggleTelemetry)
-                .padding(horizontal = 6.dp, vertical = 6.dp),
-            style = TextStyle(fontSize = 12.sp, color = MUTED),
-        )
     }
 }
 

@@ -102,4 +102,13 @@ class LaunchArgumentsTest {
         assertTrue(!LaunchArguments.parseAutoplay(listOf("--open", "sor-op60-no1-c-major")))
         assertTrue(!LaunchArguments.parseAutoplay(emptyList()))
     }
+
+    @Test
+    fun parses_settings_and_about_flags() {
+        assertTrue(LaunchArguments.parseSettings(listOf("--settings")))
+        assertTrue(!LaunchArguments.parseSettings(emptyList()))
+        assertTrue(LaunchArguments.parseAbout(listOf("--about")))
+        assertTrue(!LaunchArguments.parseAbout(listOf("--settings")))
+        assertTrue(!LaunchArguments.parseAbout(emptyList()))
+    }
 }

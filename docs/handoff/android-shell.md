@@ -113,7 +113,7 @@ buffer 后谱号/指法圈/符头恢复正常（`android-reader.png`）。这是
 
 **系统返回键**：新增 commonMain 的 `PlatformBackHandler(enabled, onBack)`（Android 用
 `androidx.activity.compose.BackHandler`，iOS/jvm 为空实现）。`GuitarScoreApp` 按当前最上层
-界面回退：听音自检 / 关于与许可 / 识别校对（取消后台识别）/ 看谱 → 曲库；都在曲库时
+界面回退：听音自检 / 关于与许可 / 设置 / 识别校对（取消后台识别）/ 看谱 → 曲库（关于返回设置）；都在曲库时
 `enabled=false`，交给系统退出。模拟器实测读谱页按返回键回到曲库，不再直接退出。
 
 ### 3. 构建

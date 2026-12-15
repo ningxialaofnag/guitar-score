@@ -13,7 +13,7 @@
 | 门面 / 平台缝 | `.../telemetry/AppTelemetry.kt` | `expect` 存储/开关/设备/时钟/运行标记 + `AppTelemetry`（调用点只认它；异常全吞）；`newSessionId()`、`recoverInterruptedOperation()` |
 | iOS 落点 | `ios/app/src/iosMain/.../telemetry/Telemetry.ios.kt` | `Documents/Telemetry/events.jsonl`、`operation.marker`、`NSUserDefaults` 开关（默认开）、机型/系统/版本（模拟器取 `SIMULATOR_MODEL_IDENTIFIER`） |
 | jvm 落点 | `ios/app/src/jvmMain/.../telemetry/Telemetry.jvm.kt` | 内存实现，只给 `:ios:app:jvmTest` 用（不写盘） |
-| 接线 | `ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt`、`ScoreDocument.kt`、`EditHost.kt`、`practice/PracticeController.kt` | 六个事件接到 `ReaderScreen` 装载、指法编辑/锁定、听音校准开始/结束；曲库页底部开关；`ignoreLastProblem()` 给「忽略误报率」真实入口 |
+| 接线 | `ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt`、`ScoreDocument.kt`、`EditHost.kt`、`practice/PracticeController.kt` | 六个事件接到 `ReaderScreen` 装载、指法编辑/锁定、听音校准开始/结束；设置页「匿名统计」开关（2026-12-15 从曲库页底部移入设置页，曲库页不再显示任何版权/统计信息）；`ignoreLastProblem()` 给「忽略误报率」真实入口 |
 | 测试 | `ios/app/src/commonTest/.../telemetry/TelemetryTest.kt`（10 个）、`practice/PracticeEndToEndTest.kt`（+1） | 编解码、开关/清空、队列上限、环境字段、六项指标口径、unclean_exit 恢复、忽略误报写入契约字段 |
 
 **为什么放应用外壳、不动 `core/`**：埋点是应用层职责（A4），不是业务算法；`core/` 依赖表与
@@ -74,7 +74,7 @@
 |---|---|
 | 事件队列 | iOS：`Documents/Telemetry/events.jsonl`（一行一条 JSON，原子写）；Android：`filesDir/Telemetry/events.jsonl`（开关与运行标记在 SharedPreferences `telemetry`）；jvm：内存 |
 | 上限 | 500 条，超出丢最旧；写入失败静默丢弃（不抛异常进界面） |
-| 开关 | 曲库页底部「匿名统计已开启/关闭 · 点此关闭并清除 / 开启」；iOS 持久化在 `NSUserDefaults` 键 `com.guitarscore.telemetry.enabled`（默认开），Android 在 SharedPreferences；**关闭即清空未上报队列** |
+| 开关 | 设置页「匿名统计」卡片（显示已开启/已关闭，点击整行切换；关闭即清空未上报队列）；iOS 持久化在 `NSUserDefaults` 键 `com.guitarscore.telemetry.enabled`（默认开），Android 在 SharedPreferences；**关闭即清空未上报队列** |
 | 运行标记 | iOS：`Documents/Telemetry/operation.marker`；关闭开关时不再写，启动恢复时无条件清除 |
 | 读取/导出 | `AppTelemetry.rawLines()`（JSONL 原行）与 `AppTelemetry.metrics()`（六项指标聚合）；`TelemetryMetrics.render()` 输出人读文本。当前没有界面导出按钮。 |
 | 网络上报 | **未接**：本仓不做服务端，也没有可用的上报端点；事件只落本机队列，等待后续接入传输层（需要后端地址与隐私协议）。本轮没有伪造一条「已上传」的链路。 |
@@ -98,7 +98,7 @@
 | `./gradlew :ios:app:compileKotlinIosArm64` | 通过（iOS actual 的 Foundation/`utsname`/`NSUserDefaults` 均编译通过） |
 | 模拟器实测（iPad Pro 13-inch (M5)，iPadOS 26.5，`bash ios/build_app.sh` + `simctl`） | 打开 `sor-op60-no1-c-major` 后落盘：`score_open{ok=true, duration_ms=474, note_count=64, device_model=iPad17,4, os_version=iPadOS 26.5, app_version=0.1.0}` 与 `fingering_solve{duration_ms=261, event_count=64, assignment_count=64, candidate_count=2, algo_version=fingering-beam/1.0.0+rules/1.0.0+righthand-dp/1.0.0}` |
 | unclean_exit 恢复 | 终止应用后写入 `operation.marker=ScoreDocumentBuilder.buildEditHost`，重启后事件队列新增 `crash{kind=unclean_exit, symbol=ScoreDocumentBuilder.buildEditHost, device_model=iPad17,4}`，标记文件被清除 |
-| 开关界面 | 曲库页底部显示「匿名统计已开启 · 只记耗时与结果，不含谱面内容 · 点此关闭并清除」（截图 `docs/handoff/assets/telemetry-library.png`） |
+| 开关界面 | 原曲库页底部那一行已移除；现为「曲库 → 设置 → 匿名统计」卡片（截图 `docs/handoff/assets/ios-settings-2026-12-15.png`；曲库页截图 `docs/handoff/assets/ios-library-settings-entry-2026-12-15.png`） |
 | 开关行为 | jvm 单测：关闭后不再写入、清空队列；重新开启后恢复写入 |
 
 ## 7. 缺口与下一步
@@ -109,4 +109,4 @@
    `fingering_solve`）；鸿蒙仍缺一套 `actual`。
 3. **真机信号级崩溃未实测**：`unclean_exit` 只在模拟器上验证了恢复逻辑；原生符号化（signal handler / 崩溃转储）属后续增强。
 4. **日志分级与诊断包导出**：§15.3 还提到日志分级与导出诊断包给用户反馈用；本轮只做了事件队列与 `rawLines()/metrics()` 接口，没有界面导出按钮与日志分级。
-5. **界面开关只验证了默认态**：模拟器无头环境不能点底部文字，关闭/开启行为由 jvm 单测覆盖。
+5. **界面开关只验证了默认态**：模拟器无头环境不能点头部/设置页控件，默认态截图由 `--settings` 启动参数验收，关闭/开启行为由 jvm 单测覆盖。
