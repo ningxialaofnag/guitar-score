@@ -52,8 +52,15 @@ import com.guitarscore.app.TOOL_AMBER
 import com.guitarscore.app.TOOL_GREEN
 import com.guitarscore.app.ToolPanelScrim
 import com.guitarscore.app.audio.CaptureStatus
+import com.guitarscore.ui.render.ComposeRenderTarget
+import com.guitarscore.ui.render.FontFace
+import com.guitarscore.ui.render.MusicFont
+import com.guitarscore.ui.render.RenderTarget
+import com.guitarscore.ui.render.Smufl
+import com.guitarscore.ui.render.rememberMusicFont
 import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -325,6 +332,178 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
                 }
             }
         }
+
+        // 五线谱参照（2026-12-16 用户要求）：放在弦列/音孔下面，用 C 调高音谱号
+        // 把当前检测到的音画成符头，调音时多一个音高位置的参照物。
+        Spacer(Modifier.height(16.dp))
+        TunerStaff(reading = reading)
+    }
+}
+
+/**
+ * 调音器的五线谱参照：C 调（无调号）高音谱号 + 五条线，当前音高画成符头。
+ * 吉他记谱比实际音高高八度（8vb），低音 E2 落在 E3（三条下加线），便于在一个谱表内
+ * 放下六根空弦的音高；音名读数仍用实际音高（上方 `reading.noteName`）。
+ */
+@Composable
+private fun TunerStaff(reading: TunerReading?) {
+    val font = rememberMusicFont()
+    val pitch = reading?.let { staffPitchForReading(it) }
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        BasicText(
+            text = "五线谱参照 · C 调 · 高音谱号",
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
+        )
+        Spacer(Modifier.weight(1f))
+        BasicText(
+            text = when {
+                reading == null -> "等待拨弦"
+                reading.inTune -> "当前 ${reading.noteName} · 准了"
+                else -> "当前 ${reading.noteName}"
+            },
+            style = TextStyle(
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (reading?.inTune == true) TUNE_GREEN else INK,
+            ),
+        )
+    }
+    Spacer(Modifier.height(2.dp))
+    Canvas(Modifier.fillMaxWidth().height(112.dp)) {
+        drawTunerStaff(
+            target = ComposeRenderTarget(this, font),
+            font = font,
+            pitch = pitch,
+            inTune = reading?.inTune == true,
+        )
+    }
+    BasicText(
+        text = "C 调无升降号；吉他记谱比实际音高高八度（8vb），拨弦时看这个位置参照",
+        style = TextStyle(fontSize = 10.sp, color = MUTED),
+    )
+}
+
+private const val TUNER_STAFF_INK: Int = 0xFF2B2A26.toInt()
+private const val TUNER_STAFF_GREEN: Int = 0xFF2E9E44.toInt()
+
+/**
+ * 画五线谱、C 调高音谱号（带 8vb 小 8）、加线与当前符头。
+ *
+ * 坐标全部在本 Canvas 内按 dp→px 计算，不依赖排版层；这是调音器的一块参照图，
+ * 不是 Score 的乐谱页，所以不产生 Glyph / layout 数据。
+ */
+private fun DrawScope.drawTunerStaff(
+    target: RenderTarget,
+    font: MusicFont,
+    pitch: StaffPitch?,
+    inTune: Boolean,
+) {
+    val staffLeft = 4.dp.toPx().toDouble()
+    val staffRight = size.width.toDouble() - 4.dp.toPx().toDouble()
+    val gap = 8.5.dp.toPx().toDouble()
+    val bottomLineY = size.height.toDouble() * 0.58
+    val lineWidth = max(1.0, gap * 0.12)
+
+    for (index in 0 until 5) {
+        val y = bottomLineY - index * gap
+        target.line(staffLeft, y, staffRight, y, lineWidth, TUNER_STAFF_INK)
+    }
+
+    if (font.hasMusicFace) {
+        // 高音谱号基线在第二线（G 线）；按墨迹左缘对齐，避免字体左边距把谱号推歪。
+        val clefEm = gap * 4f
+        val clefInk = font.inkBounds(Smufl.G_CLEF, clefEm, FontFace.MUSIC)
+        target.text(
+            text = Smufl.G_CLEF,
+            x = staffLeft + 2.dp.toPx().toDouble() - clefInk.left,
+            baselineY = bottomLineY - gap,
+            em = clefEm,
+            face = FontFace.MUSIC,
+            color = TUNER_STAFF_INK,
+        )
+        // 吉他记谱比实音高八度，谱号下加小 8（8vb）。
+        target.text(
+            text = "8",
+            x = staffLeft + gap * 1.9,
+            baselineY = bottomLineY + gap * 3.2,
+            em = gap * 1.05,
+            face = FontFace.TEXT,
+            color = TUNER_STAFF_INK,
+        )
+    } else {
+        target.text(
+            text = "G",
+            x = staffLeft + 5.dp.toPx().toDouble(),
+            baselineY = bottomLineY - gap,
+            em = gap * 2.6,
+            face = FontFace.TEXT,
+            color = TUNER_STAFF_INK,
+        )
+    }
+
+    val shown = pitch ?: return
+    val noteX = size.width.toDouble() * 0.46
+    val noteY = bottomLineY - shown.stepsFromBottomLine * (gap / 2.0)
+    val staffInk = if (inTune) TUNER_STAFF_GREEN else TUNER_STAFF_INK
+    val ledgerHalf = gap * 1.45
+    if (shown.stepsFromBottomLine <= -2) {
+        var step = -2
+        while (step >= shown.stepsFromBottomLine) {
+            val y = bottomLineY - step * (gap / 2.0)
+            target.line(noteX - ledgerHalf, y, noteX + ledgerHalf, y, lineWidth, TUNER_STAFF_INK)
+            step -= 2
+        }
+    } else if (shown.stepsFromBottomLine >= 10) {
+        var step = 10
+        while (step <= shown.stepsFromBottomLine) {
+            val y = bottomLineY - step * (gap / 2.0)
+            target.line(noteX - ledgerHalf, y, noteX + ledgerHalf, y, lineWidth, TUNER_STAFF_INK)
+            step += 2
+        }
+    }
+
+    val noteEm = gap * 4.0
+    if (shown.sharp) {
+        val accidentalX = noteX - gap * 1.9
+        if (font.hasMusicFace) {
+            val ink = font.inkBounds(Smufl.ACCIDENTAL_SHARP, noteEm, FontFace.MUSIC)
+            target.text(
+                text = Smufl.ACCIDENTAL_SHARP,
+                x = accidentalX - ink.centerX,
+                baselineY = noteY - ink.centerY,
+                em = noteEm,
+                face = FontFace.MUSIC,
+                color = staffInk,
+            )
+        } else {
+            target.text(
+                text = "#",
+                x = accidentalX - gap * 0.5,
+                baselineY = noteY + gap * 0.6,
+                em = gap * 1.8,
+                face = FontFace.TEXT,
+                color = staffInk,
+            )
+        }
+    }
+    if (font.hasMusicFace) {
+        val ink = font.inkBounds(Smufl.NOTEHEAD_BLACK, noteEm, FontFace.MUSIC)
+        target.text(
+            text = Smufl.NOTEHEAD_BLACK,
+            x = noteX - ink.centerX,
+            baselineY = noteY - ink.centerY,
+            em = noteEm,
+            face = FontFace.MUSIC,
+            color = staffInk,
+        )
+    } else {
+        target.oval(
+            cx = noteX,
+            cy = noteY,
+            radiusX = gap * 0.65,
+            radiusY = gap * 0.46,
+            color = staffInk,
+        )
     }
 }
 
