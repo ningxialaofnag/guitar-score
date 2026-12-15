@@ -4,6 +4,8 @@ import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.omr.GrayImage
 import com.guitarscore.core.omr.OmrDeskewer
+import com.guitarscore.core.omr.OmrFingeringDetector
+import com.guitarscore.core.omr.OmrFingeringConfig
 import com.guitarscore.core.omr.detectPageLayout
 import com.guitarscore.core.omr.notationOnlyPage
 import com.guitarscore.core.omr.OmrInference
@@ -41,6 +43,8 @@ fun main(args: Array<String>) {
             "truth" -> truth(args.drop(1))
             "recognize" -> recognize(args.drop(1))
             "mask" -> mask(args.drop(1))
+            "fingering" -> fingering(args.drop(1))
+            "layout" -> layout(args.drop(1))
             "homr" -> homr(args.drop(1))
             "homr-kotlin" -> homrKotlin(args.drop(1))
             "-h", "--help" -> { usage(); 0 }
@@ -62,6 +66,11 @@ internal fun usage(): Nothing {
           omr-corpus recognize --page <png> --models <dir> --gsvm <dir> --out <tsv>
                               [--id <page_id>] [--threads <intra-op threads，默认 0=ORT 默认>]
           omr-corpus mask --page <png> --out <png>
+          omr-corpus fingering --page <png> [--out <tsv>] [--crop-dir <dir>] [--no-deskew]
+                              [--min-conf <0..1，调试漏检用>]
+                              # 圈号指法 1–4 候选（T-0507）；crop-dir 输出放大截图供人工核对
+          omr-corpus layout --page <png> [--no-deskew]
+                              # 打印版面检测结果（系统、线数、线距、内容带），供排查真实页漏检
           omr-corpus homr --page <png> --out <musicxml> [--tsv <tsv>] [--library <dir>]
                             [--id <page_id>] [--homr <homr 可执行文件>] [--timeout-sec <秒>]
           omr-corpus homr-kotlin --page <png> --out <musicxml> [--models <homr 包目录>]
@@ -161,10 +170,124 @@ private fun mask(args: List<String>): Int {
     return 0
 }
 
+/**
+ * 圈号指法候选扫描（T-0507）：去倾斜（可关）→ 版面 → 纯图像检测，输出候选 TSV。
+ * 真实出版谱有版权，页面与截图只在本地、不进仓库；`--crop-dir` 把每个候选连同周围 3 倍线距
+ * 的上下文放大 3 倍存 PNG，供人工核对是真圈号还是误报。
+ */
+private fun fingering(args: List<String>): Int {
+    val pageFile = option(args, "page")?.let { File(it) } ?: usage()
+    val outFile = option(args, "out")?.let { File(it) }
+    val cropDir = option(args, "crop-dir")?.let { File(it) }
+    val raw = loadGray(pageFile.toPath())
+    val image = if (args.contains("--no-deskew")) raw else OmrDeskewer().deskew(raw).image
+    val layout = detectPageLayout(image)
+    val minConf = option(args, "min-conf")?.toDoubleOrNull()
+    val detector = OmrFingeringDetector(
+        if (minConf != null) OmrFingeringConfig(minDigitConfidence = minConf) else OmrFingeringConfig(),
+    )
+    val t0 = System.nanoTime()
+    val found = detector.detect(image, layout)
+    val ms = (System.nanoTime() - t0) / 1_000_000
+
+    val pageId = pageFile.nameWithoutExtension
+    val sb = StringBuilder()
+    sb.append("page\tfinger\tcx\tcy\tradius\tconfidence\tsystem\tx0\ty0\tx1\ty1\n")
+    for (c in found) {
+        sb.append(
+            listOf(
+                pageId,
+                c.finger,
+                "%.1f".format(java.util.Locale.US, c.centerX),
+                "%.1f".format(java.util.Locale.US, c.centerY),
+                "%.1f".format(java.util.Locale.US, c.radius),
+                "%.2f".format(java.util.Locale.US, c.confidence),
+                c.systemIndex ?: -1,
+                c.bbox.left, c.bbox.top, c.bbox.right, c.bbox.bottom,
+            ).joinToString("\t"),
+        ).append("\n")
+    }
+    outFile?.let {
+        it.parentFile?.mkdirs()
+        it.writeText(sb.toString())
+    }
+
+    if (cropDir != null && found.isNotEmpty()) {
+        cropDir.mkdirs()
+        for ((i, c) in found.withIndex()) {
+            val box = c.bbox
+            val system = layout.systems.getOrNull(c.systemIndex ?: -1)
+            val margin = maxOf(12, ((system?.linePitchPx ?: 12.0) * 3.0).toInt())
+            val x0 = (box.left - margin).coerceAtLeast(0)
+            val y0 = (box.top - margin).coerceAtLeast(0)
+            val x1 = (box.right + margin).coerceAtMost(image.width)
+            val y1 = (box.bottom + margin).coerceAtMost(image.height)
+            val scale = 3
+            val out = BufferedImage((x1 - x0) * scale, (y1 - y0) * scale, BufferedImage.TYPE_BYTE_GRAY)
+            val g = out.createGraphics()
+            g.drawImage(grayToBuffered(image, x0, y0, x1 - x0, y1 - y0), 0, 0, (x1 - x0) * scale, (y1 - y0) * scale, null)
+            g.dispose()
+            val name = "%s-%02d-f%d-conf%.2f.png".format(pageId, i, c.finger, c.confidence)
+            ImageIO.write(out, "png", File(cropDir, name))
+        }
+    }
+
+    println(
+        "fingering: ${pageFile.name} ${image.width}x${image.height} -> ${found.size} candidates in $ms ms " +
+            "(systems=${layout.notationSystems().size})",
+    )
+    return 0
+}
+
+private fun grayToBuffered(image: GrayImage, x0: Int, y0: Int, w: Int, h: Int): BufferedImage {
+    val out = BufferedImage(w, h, BufferedImage.TYPE_BYTE_GRAY)
+    for (y in 0 until h) {
+        for (x in 0 until w) {
+            val v = image.pixels[(y0 + y) * image.width + (x0 + x)].toInt() and 0xFF
+            out.setRGB(x, y, (v shl 16) or (v shl 8) or v)
+        }
+    }
+    return out
+}
+
+/** 版面检测结果（T-0507 调试）：真实页漏检/带范围不对时直接看系统与内容带。 */
+private fun layout(args: List<String>): Int {
+    val pageFile = option(args, "page")?.let { File(it) } ?: usage()
+    val raw = loadGray(pageFile.toPath())
+    val deskew = OmrDeskewer().deskew(raw)
+    val image = if (args.contains("--no-deskew")) raw else deskew.image
+    val layout = detectPageLayout(image)
+    println(
+        "layout: ${pageFile.name} ${image.width}x${image.height} deskew=${deskew.applied} " +
+            "angle=${"%.3f".format(java.util.Locale.US, deskew.estimate.angleDegrees)} " +
+            "notation=${layout.notationSystems().size} tab=${layout.tabSystems().size} " +
+            "unknown=${layout.unknownSystems().size}",
+    )
+    for (s in layout.systems) {
+        println(
+            "  system ${s.index} ${s.kind} lines=${s.lines.size} pitch=${"%.1f".format(java.util.Locale.US, s.linePitchPx)} " +
+                "linesY=${s.lines.joinToString(",") { "%.1f".format(java.util.Locale.US, it.y) }} " +
+                "band=${s.band.top}..${s.band.bottom}",
+        )
+    }
+    for (w in layout.warnings) println("  warning: $w")
+    return 0
+}
+
 private fun loadGray(file: Path): GrayImage {
     val image: BufferedImage = Files.newInputStream(file).use { ImageIO.read(it) }
         ?: error("无法解码图片：$file")
     val pixels = ByteArray(image.width * image.height)
+    // 灰度 PNG 直接取栅格值；getRGB 会把灰度经线性灰度色彩空间转成 sRGB，阈值和笔画粗细都会变。
+    if (image.type == BufferedImage.TYPE_BYTE_GRAY || image.type == BufferedImage.TYPE_USHORT_GRAY) {
+        val raster = image.raster
+        for (y in 0 until image.height) {
+            for (x in 0 until image.width) {
+                pixels[y * image.width + x] = (raster.getSample(x, y, 0) and 0xFF).toByte()
+            }
+        }
+        return GrayImage(image.width, image.height, pixels)
+    }
     for (y in 0 until image.height) {
         for (x in 0 until image.width) {
             val rgb = image.getRGB(x, y)

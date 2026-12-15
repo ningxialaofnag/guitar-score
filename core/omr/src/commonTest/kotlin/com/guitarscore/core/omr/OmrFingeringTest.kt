@@ -54,6 +54,25 @@ class OmrFingeringTest {
             digit(cx, cy, digitRows, scale)
         }
 
+        fun hLine(x0: Int, y: Int, x1: Int, thickness: Int = 2) {
+            for (dy in 0 until thickness) for (x in x0..x1) ink(x, y + dy)
+        }
+
+        fun rect(x0: Int, y0: Int, x1: Int, y1: Int, thickness: Int = 3) {
+            for (dx in 0 until thickness) {
+                for (x in x0 + dx..x1 - dx) {
+                    ink(x, y0 + dx)
+                    ink(x, y1 - dx)
+                }
+            }
+            for (dy in 0 until thickness) {
+                for (y in y0 + dy..y1 - dy) {
+                    ink(x0 + dy, y)
+                    ink(x1 - dy, y)
+                }
+            }
+        }
+
         fun image() = GrayImage(w, h, px)
     }
 
@@ -84,14 +103,15 @@ class OmrFingeringTest {
         c.circled(72, 40, d2)
         c.circled(116, 40, d3)
         c.circled(160, 40, d4)
-        val result = OmrFingeringDetector().detect(c.image(), staffLayout(220, 80))
+        val detector = OmrFingeringDetector()
+        val result = detector.detect(c.image(), staffLayout(220, 80))
         assertEquals(listOf(1, 2, 3, 4), result.map { it.finger })
         assertEquals(4, result.size)
         val xs = listOf(28.0, 72.0, 116.0, 160.0)
         for (i in result.indices) {
             assertEquals(xs[i], result[i].centerX, 1.5, "第 $i 个中心 x")
             assertEquals(40.0, result[i].centerY, 1.5, "第 $i 个中心 y")
-            assertTrue(result[i].confidence >= 0.55, "置信度应过门限：${result[i].confidence}")
+            assertTrue(result[i].confidence >= detector.config.minDigitConfidence, "置信度应过门限：${result[i].confidence}")
             result[i].bbox.let { assertTrue(abs(it.width - it.height) <= 2) }
         }
     }
@@ -146,6 +166,66 @@ class OmrFingeringTest {
         val result = OmrFingeringDetector().detectForReading(c.image(), tabLayout, listOf(tabNote))
         // detect 在没有 NOTATION 系统时不拒绝候选，但挂接阶段不把 TAB 音符算作目标。
         assertTrue(result.all { it.noteIndex == null })
+    }
+
+    @Test
+    fun attachesCircledFingeringsBelowTheStaffBand() {
+        // 真页上圆号常排在低音加线下方，会落在系统内容带之外（例：doc02 p0034 的 ④
+        // 在带底下方约 1.2×线距）。带上下各多容忍 2×线距后仍应归到最近系统并挂到音符。
+        val c = Canvas(220, 140)
+        c.circled(60, 75, d3)   // 带底 60 下方 1.5×线距
+        c.circled(180, 110, d1) // 带底下方 5×线距：超出容忍，不应挂接
+        val layout = PageLayout(
+            220, 140,
+            listOf(
+                StaffSystem(
+                    index = 0,
+                    kind = StaffKind.NOTATION,
+                    lines = (0 until 5).map { StaffLine(y = 20.0 + it * 10.0, thickness = 1) },
+                    linePitchPx = 10.0,
+                    band = PixelRect(0, 0, 220, 60),
+                ),
+            ),
+            warnings = emptyList(),
+        )
+        val result = OmrFingeringDetector().detectForReading(c.image(), layout, listOf(note(40.0)))
+        assertEquals(2, result.size)
+        assertEquals(0, result[0].systemIndex, "带下方的 ③ 仍应归到 system 0")
+        assertEquals(0, result[0].noteIndex, "带下方的 ③ 应挂到最近的音符")
+        assertNull(result[1].systemIndex, "离带底 5×线距的 ① 不应归到任何系统")
+        assertNull(result[1].noteIndex)
+    }
+
+    @Test
+    fun detectsCircleAttachedToHoldLine() {
+        // 真实出版谱常见「③——」：圆环与水平延长线连成同一连通域，整体宽高比远大于方环。
+        val c = Canvas(260, 80)
+        c.ring(50, 30, 13, 2)
+        c.digit(50, 30, d3, 2)
+        c.hLine(62, 30, 150, 2)
+        c.ring(210, 60, 13, 2)
+        c.digit(210, 60, d2, 2)
+        c.hLine(110, 60, 198, 2)
+        val result = OmrFingeringDetector().detect(c.image())
+        assertEquals(listOf(3, 2), result.map { it.finger }, "两个连线的圈都应在延长线两端被检出：$result")
+        assertEquals(2, result.size, "相邻滑窗应去重")
+        assertEquals(50.0, result[0].centerX, 2.5)
+        assertEquals(30.0, result[0].centerY, 2.5)
+        assertEquals(210.0, result[1].centerX, 2.5)
+    }
+
+    @Test
+    fun rejectsUncircledDigitInsideEnclosedStaffWhitespace() {
+        // 真实页上谱线/符干/符梁围出的矩形空白里会有未圈的数字（如 0、4 指法），
+        // 不能把它当成「圈内数字」产出候选；空洞填充率接近 0.9，应被上限 0.80 排除。
+        val c = Canvas(140, 120)
+        c.rect(20, 15, 110, 105, 4)
+        c.digit(65, 85, d1, 2)
+        val result = OmrFingeringDetector().detect(c.image())
+        assertTrue(
+            result.none { it.centerX in 20.0..110.0 && it.centerY in 15.0..105.0 },
+            "矩形空白里的未圈数字不应产出候选：$result",
+        )
     }
 
     private fun blob(x: Double, y: Double) = OmrBlob(
