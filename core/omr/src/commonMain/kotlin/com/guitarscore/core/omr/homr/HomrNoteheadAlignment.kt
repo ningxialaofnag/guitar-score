@@ -65,6 +65,18 @@ internal object HomrNoteheadAlignment {
      */
     private const val UNISON_REUSE_PITCHES = 1.0
 
+    /**
+     * 解码器 attention 与检测符头的最大允许距离（× 线距），第 40 批。
+     *
+     * GAPS 20 页实测：正确挂上指法的音里 attention 到符头的 x 偏移 p95=139 px（约 7 个线距），
+     * 但序列里缺符头/多声部同度时，回退分支会抓「同 position 的下一个未用符头」——往往是
+     * 下一小节甚至下一系统的同音高符头，偏移 400–1600 px。错误中心会把音符列拆错、把指法
+     * 挂到别的时值的音上（g01 m10 B3 抢走 m11 的符头，g02 m1 八分音符 F3 跳到下一小节）。
+     * 超过 8 个线距就不如保留解码器位置：离线用 GAPS 20 页模拟（同参数挂接器）U 挂对
+     * 1536→1612、误挂 243→215，8.0 在 7.0–10.0 扫描里最好。
+     */
+    private const val MAX_ATTENTION_OFFSET_PITCHES = 8.0
+
     class Result(
         /** 入参 symbols 下标 → 符头中心（与入参 `coordinates` 同一坐标系）。 */
         val centers: Map<Int, HomrPoint>,
@@ -128,6 +140,7 @@ internal object HomrNoteheadAlignment {
             val used = BooleanArray(notes.size)
             val centers = HashMap<Int, HomrPoint>()
             var lastX = Double.NEGATIVE_INFINITY
+            val maxOffset = abs(linePitch) * MAX_ATTENTION_OFFSET_PITCHES
             for (t in tokens) {
                 val target = t.diatonic + offset
                 // 两声部同度共用一个符头：同位置、同 x 已用过的符头直接复用，不消耗新符头。
@@ -154,6 +167,7 @@ internal object HomrNoteheadAlignment {
                     if (n.center.x < lastX - tolerance) continue
                     val dx = abs(n.center.x - t.x)
                     val dy = abs(n.center.y - t.y)
+                    if (dx > maxOffset || dy > maxOffset) continue
                     // x 优先；x 几乎相同（同音高的和弦内重复）时看 y。
                     val score = dx * 1000.0 + dy
                     if (score < bestScore) {
@@ -167,6 +181,7 @@ internal object HomrNoteheadAlignment {
                         if (used[i] || n.position != target) continue
                         val dx = abs(n.center.x - t.x)
                         val dy = abs(n.center.y - t.y)
+                        if (dx > maxOffset || dy > maxOffset) continue
                         val score = dx * 1000.0 + dy
                         if (score < bestScore) {
                             bestScore = score

@@ -86,16 +86,30 @@ class HomrNoteheadAlignmentTest {
     @Test
     fun monotonicOrderDisambiguatesRepeatedSamePitchWithBadAttentionX() {
         // g07 的实际情形：A5(501) 之后的 G5 token x=459 处于两个 G5 符头 366 与 530 之间且
-        // 更靠近 530；单纯最近会选 530（这里选对），但 x=420 时最近会选 366（错的）——
-        // 序列约束（x 不小于上一个已配符头）把它推到 530。
+        // 更靠近 530；单纯最近会选 530（这里选对），但 x=440 时最近会选 366（错的）——
+        // 序列约束（x 不小于上一个已配符头）把它推到 530（偏移 90 px ≈ 7.7 线距，仍在
+        // 第 40 批的 8 线距上限内）。
         val symbols = listOf(
             HomrEncodedSymbol("clef_G2"),
             token("A5", 501.0, 93.0),
-            token("G5", 420.0, 99.0),
+            token("G5", 440.0, 99.0),
         )
         val aligned = HomrNoteheadAlignment.align(symbols, G2Notes(), inheritedClef = null, linePitch = unit)
         assertEquals(HomrPoint(501.0, 94.3), aligned.centers[1])
         assertEquals(HomrPoint(530.0, 99.7), aligned.centers[2])
+    }
+
+    @Test
+    fun noteheadFarBeyondTheAttentionOffsetIsNotStolenFromAnotherMeasure() {
+        // GAPS g02 m1 实测：同谱表同 position 的下一个小节符头在 x=530（偏移约 430 px），
+        // 按旧规则会抓过来当本音符头，导致音符列拆分错误。第 40 批：超过 8 线距的候选
+        // 不采用，该 token 保持无中心（上游退回解码器坐标）。
+        val symbols = listOf(
+            HomrEncodedSymbol("clef_G2"),
+            token("G5", 100.0, 99.0),
+        )
+        val aligned = HomrNoteheadAlignment.align(symbols, G2Notes(), inheritedClef = null, linePitch = unit)
+        assertTrue(1 !in aligned.centers)
     }
 
     @Test
