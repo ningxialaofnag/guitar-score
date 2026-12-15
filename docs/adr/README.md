@@ -2464,6 +2464,7 @@ Giuliani 36 音里 3/33；整曲按记谱顺序的 raw 位置变化分别有 45/
   `VerticalZonesTest` 8 例、`LayoutAvoidanceTest`/`LayoutLedgerLineTest`/
   `LayoutContractEdgeTest` 更新；`:core:layout:jvmTest` 94→102、全仓 `jvmTest` 全绿；
   视觉基线 10/10 重出后 0 px；提交 `bc0e49c`（实现）/`4912ed8`（测试）/`6e5f57f`（基线）；
+  历史合并 `e181da9`（保留自动推送的 `5316b70` 与拆分链，说明见交接单 §6）；
   详见 [`docs/handoff/route-tab-zones.md`](../handoff/route-tab-zones.md)。
 
 #### 背景

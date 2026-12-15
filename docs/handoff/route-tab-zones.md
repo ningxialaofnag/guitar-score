@@ -233,6 +233,12 @@
 - 本交接单、ADR-046、`route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md` 的
   A0 docs 提交（hash 以提交后为准）。
 - 提交后由 `bin/sync.sh`（post-commit hook）后台推 Gitee；GitHub 由既有 5 分钟镜像同步。
+- **推送竞态说明**：首次未拆分前提交的 `5316b70`（实现+测试合计 987 行）已被 post-commit
+  钩子自动推到 Gitee 并镜像到 GitHub；随后为通过 G0 的 800 行上限把它拆成
+  `bc0e49c`（实现 481 行）与 `4912ed8`（测试 506 行）。因为 GitHub 镜像脚本**不 force**，
+  不能强推重写远端；最终用 `e181da9`（`-s ours` 合并，tree 与 `31548a3` 完全相同）把
+  `5316b70` 合入第二父，第一父链保留 `bc0e49c → 4912ed8 → 6e5f57f → 31548a3 → e181da9`。
+  `5316b70` 是等价的合并提交，审计时按本节说明视为已拆分的中间态。
 
 ## 7. 证据位置
 
