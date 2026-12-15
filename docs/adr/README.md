@@ -2454,6 +2454,94 @@ Giuliani 36 音里 3/33；整曲按记谱顺序的 raw 位置变化分别有 45/
   `route-diff.md` 的 F-D3/L-D5/L-D7/L-D9/L-D10、`route-annotation.md` §9、
   `agents/status.yaml` 的 T-0301；模拟器截图资产四张。
 
+### ADR-046：六线谱三区纵向分区、同位指号去重与按行自适应谱表间距（T-0301）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行；视觉基线由 A7 重出）
+- 相关任务卡：T-0301（排版渲染；L-D8）；T-0306（视觉回归）
+- 证据：`VerticalZones.kt`（新）、`VerticalSpacing.kt`（新）、`VerticalAvoidance.kt`、
+  `GlyphFactory.kt`、`ScoreLayoutEngine.kt`、`LayoutRules.kt`；
+  `VerticalZonesTest` 8 例、`LayoutAvoidanceTest`/`LayoutLedgerLineTest`/
+  `LayoutContractEdgeTest` 更新；`:core:layout:jvmTest` 94→102、全仓 `jvmTest` 全绿；
+  视觉基线 10/10 重出后 0 px；提交 `bc0e49c`（实现）/`4912ed8`（测试）/`6e5f57f`（基线）；
+  详见 [`docs/handoff/route-tab-zones.md`](../handoff/route-tab-zones.md)。
+
+#### 背景
+
+《双谱表排版技术路线》§7.4 要求六线谱侧分 `ABOVE_TAB` / `TAB` / `BELOW_TAB` 三区互不
+侵占：左手圈号统一在六线谱上方、品位数字居中在弦线上、右手 pima 统一在六线谱下方；
+§7.4 还给出初始工程值（ABOVE_TAB ≥1.2 倍字号、BELOW_TAB ≥1.0 倍字号、标记距最近弦线
+≥0.3 倍字号）与空间不足时的优先级（保证不重叠 → 拉开两谱表之间的距离 → 缩小字号 →
+减少本行小节数）。差异表 L-D8 记录旧实现：圈号/ pima 分别贴「自己那根弦」上方/下方
+1.25 space，再逐列避让——1–6 弦混排时圈号落在弦间，不满足「统一在 TAB 上方/下方」。
+
+`staff_to_tab_gap_spaces = 4.0`（T-0303）是为了让低音区 C4/A3/G3 的符头加线落在五线谱
+末线之下，并没有为「低音符头 + 左手圈号」两者同时留空间：G3 的符头盒底在末线下 2.975
+space，圈号再占 1.3 space，加上 0.3 倍字号间距（0.39），4.0 space 放不下；E3 更低。
+如果只是把圈号挪到 TAB 上方，常见低音和弦会丢掉圈号（视觉用例 03/05 会一个都不剩）。
+
+#### 候选方案
+
+- **A. 保持按弦就近 + 逐列避让**（否决）：不满足路线 §7.4 的固定分区语义（L-13），
+  1–6 弦混排时圈号可能位于 TAB 内部，且与 pima 的「上方/下方」约定不一致。
+- **B. 三区固定 + 同列同指号去重 + 按行自适应加高 staff↔tab gap**（选中）：
+  - 左手圈号锚点 = 首线 − 保留 − 字号，保留 = max(0.3 倍字号, 首弦有品位数字时的
+    0.5 倍字号)，同列不同指号依次向上叠；右手 pima 锚点 = 末线 + 0.3 倍字号；
+  - 同一列同一位左手指号只画一次：一只手 1–4 各只有一个，同值出现在多个音上只可能是
+    同一根手指按多弦（横按/全横按）；全横按六根弦都写 1 时画一个 ① 才是制谱惯例，
+    画六个 ① 既重复又把 gap 拉到 14 space；
+  - 每行需要的 gap = 该行含圈号的列中「最低符头盒底 + 不同圈号数 × 字号 + 首线保留」，
+    只增不减；`ScoreLayoutEngine` 按每行实际 `system_pitch` 顺序装填分页；
+  - BELOW_TAB 维持路线初始区高（1.0 倍字号，默认下留白 2 space 只放一行 pima），多余
+    pima 按区容量丢弃并记账；TAB 区品位数字照旧居中。
+- **C. 全曲统一加大 gap**（否决）：只有少数行带低音 + 圈号，全曲加大 gap 会让所有页都
+  从每页 7 行降到 6 行；路线 §7.4 的空间不足优先级也允许按行处理（「减少本行小节数」）。
+- **D. 保持固定 gap，空间不足就丢圈号或缩字号**（否决）：低音 G3/E3 上按圈号是常见
+  指法，丢了会让「用圈号推品位」的 `PERFORMANCE` 推导失效；路线把「拉开距离」排在
+  「缩小字号」之前。缩字号会破坏四档统一的字形尺寸口径。
+- **E. 为了多个 pima 同时加大下留白**（否决，留待后续）：路线 BELOW_TAB 初始区高
+  1.0 倍字号只容一行；和弦音块通常不逐个写 pima。先按区容量丢弃并记账，避免页高被
+  和弦大幅抬高；若作者需要可后续改 `system_padding_bottom_spaces` 或分行动态下间距。
+- **F. 扩冻结契约表达区高/新旧锚点**（否决）：三区几何是排版实现、`Glyph.kind` 开放；
+  不改 `Glyph`/`LayoutResult` 冻结字段，也不为显示决策扩 `FingeringAssignment`。
+
+#### 决定
+
+选 **B**：
+
+- 新增 `TabZone`（`ABOVE_TAB`/`TAB`/`BELOW_TAB`）与 `TabVerticalZones`；
+  `VerticalAvoidance.resolve` 增加 `zones` 参数，按区限制合法 y、按区维护
+  `yieldThreshold`（ABOVE_TAB 丢圈号不再连带丢 BELOW_TAB 的 pima）。
+- `GlyphFactory`：左手圈号按指号去重后发草稿，锚点统一在首线之上；pima 锚点统一在
+  末线之下；品位数字仍居中在弦线。
+- 新增 `VerticalSpacing`：按行计算需要的 `staff_to_tab_gap_spaces`（含低音符头盒底、
+  不同左手指号数、首弦品位数字向上 0.65 space 的突出）；`ScoreLayoutEngine` 为每行
+  生成 `sliceRules = rules.copy(staff_to_tab_gap_spaces = …)`，分页改为按实际 pitch
+  顺序装填；`PERFORMANCE` 仍一行一页。
+- `LayoutRules` 新增 `tab_marker_gap_font_heights = 0.30`（构造期校验 ≥0.3 倍字号），
+  `DEFAULT_RULES_VERSION` 1.3.0→1.4.0（演奏预设同步 1.4.0-space2.88mm），
+  `ENGINE_VERSION` 0.6.0→0.7.0；`layout_id` 加入 `tab_marker_gap_font_heights` 与
+  `system.y_top/y_bottom`（自适应高度进缓存键）。`contracts/` 未改。
+- gap 的计算不读标注层级（用完整指法数据），所以切换 `FULL/PERFORMANCE/MINIMAL`
+  仍不改变列、断行、分页与 y；`NONE` 仍保留 TAB 区（L-D4 未做）。
+
+#### 后果
+
+- 正面：L-D8 的三区语义落地；左手圈号不再落在弦间；低音和弦不再丢圈号；全横按只画
+  一个 ①；视觉回归十张基线逐张看过并重出，L-12/L-13 有单元测试与整页断言。
+- 代价：含「低音区符头 + 不同指号圈号」的 system 会变高，可能让每页行数少于 7
+  （合成测试在 640 高视口下默认 3 行/页 → 自适应 2 行/页）；这种影响只在需要的行，
+  不影响无低音/无圈号的普通行。BELOW_TAB 一行 pima 的上限仍在，和弦多个 pima 会丢并
+  记 `AvoidanceReport`。同列同指号只画一次后，圈号只挂在该列第一个发射事件的
+  `event_linear_index` 上，逐音高亮可能只认其中一个音（已知限制）。
+- 未改：`event_x`、断行、列内字形顺序；`FULL/PERFORMANCE/MINIMAL` 的层级表；
+  `contracts/` 快照。`position` 与「极端高音 + 把位号」的限制仍在（ADR-045），
+  `NONE` 纯五线谱重排仍待 L-D4。
+- 影响：`core/layout`（新增 `VerticalZones.kt`/`VerticalSpacing.kt`；改
+  `VerticalAvoidance.kt`/`GlyphFactory.kt`/`ScoreLayoutEngine.kt`/`LayoutRules.kt` 与
+  测试）、`core-test/visual`（十张基线与 README/注释）、`docs/handoff/route-tab-zones.md`
+  （新）、`route-diff.md` 的 L-D8/L-D10/下一步、`agents/status.yaml` 的 T-0301。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
