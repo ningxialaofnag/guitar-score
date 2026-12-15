@@ -48,7 +48,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：十六个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：十九个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -60,7 +60,7 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以十六张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以十九张基线可以逐像素比。
  *
  * 命令：
  *   baseline <outDir>                          生成（或更新）十张基线
@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 十六个用例 ──────────────────────────────────────────────────────────
+// ── 十九个用例 ──────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -178,6 +178,9 @@ private fun cases(): List<VisualCase> = listOf(
     dotsCase(),
     rhythmRestsCase(),
     graceCase(),
+    denseSixteenthsCase(),
+    threeVoicesCase(),
+    chordAccidentalsCase(),
 )
 
 /**
@@ -681,6 +684,115 @@ private fun graceCase(): VisualCase {
     )
 }
 
+/**
+ * 17. 高把位密集 16 分（L-D10）：两位品位 12–15、八分/十六分成组符杠、全部指法与把位号。
+ * 最怕画错成：两位数品位按一位算宽度导致相邻列相撞；符杠层数/断行错了；高音符干把行顶
+ * 撑出页面；或者标注在密集列里被避让掉。
+ */
+private fun denseSixteenthsCase(): VisualCase {
+    fun measureEvents(measureIndex: Int): List<Event> = (0 until 16).map { index ->
+        val fret = 12 + index % 4
+        val midi = 76 + index % 4
+        note(
+            "m${measureIndex}e$index",
+            measureIndex,
+            index * SIXTEENTH,
+            midi,
+            1,
+            fret,
+            index % 4 + 1,
+            listOf("p", "i", "m", "a")[index % 4],
+        ).copy(
+            duration_tick = SIXTEENTH,
+            stem_direction = StemDirection.UP,
+            beam_group_id = "m${measureIndex}g${index / 4}",
+        )
+    }
+    return VisualCase(
+        id = "17-dense-sixteenths",
+        title = "高把位密集 16 分：两位品位、四音一组符杠",
+        why = "两位数品位不能撞列；16 分符杠两层；高把位指法与符干不能出界",
+        score = scoreOf(
+            "17-dense-sixteenths",
+            listOf(measure(0, measureEvents(0)), measure(1, measureEvents(1))),
+        ),
+        expectedPrintedEvents = 32,
+    )
+}
+
+/**
+ * 18. 三声部交织（L-D10）：旋律/内声部/低音同一时刻共列、不同时刻错开。
+ * 最怕画错成：同 onset 的多个声部各占一列、音头/品位数字互相覆盖、或某个声部整段丢失。
+ */
+private fun threeVoicesCase(): VisualCase {
+    val measures = (0 until 2).map { measureIndex ->
+        val melody = (0 until 4).map { index ->
+            note(
+                "m${measureIndex}v0e$index", measureIndex, index * QUARTER, 72 + index, 1,
+                12 + index, 1, "p",
+            ).copy(voice_index = 0, chord_id = "m${measureIndex}v0e$index")
+        }
+        val inner = (0 until 4).map { index ->
+            note(
+                "m${measureIndex}v1e$index", measureIndex,
+                EIGHTH + index * QUARTER, 64 + index, 2, 5, 2, "i",
+            ).copy(duration_tick = EIGHTH, voice_index = 1, chord_id = "m${measureIndex}v1e$index")
+        }
+        val bass = (0 until 4).map { index ->
+            note(
+                "m${measureIndex}v2e$index", measureIndex, index * QUARTER, 48 + index, 6,
+                3 + index, 3, "m",
+            ).copy(voice_index = 2, chord_id = "m${measureIndex}v2e$index")
+        }
+        measureWithVoices(measureIndex, listOf(melody, inner, bass))
+    }
+    return VisualCase(
+        id = "18-three-voices",
+        title = "三声部交织：同拍共列、拍间内声部穿行",
+        why = "同一 onset 的三个声部只占一个 x，符头/品位数字/圈号各自可见；拍间八分音符不能与拍点重叠",
+        score = scoreOf("18-three-voices", measures),
+        expectedPrintedEvents = 24,
+    )
+}
+
+/**
+ * 19. 四音和弦 + 临时记号（L-D10）：相邻二度的记号横向错开，高把位和弦带把位号。
+ * 最怕画错成：二度记号叠在同一 x；四音和弦的品位数字/圈号被丢；合弦互相压住。
+ */
+private fun chordAccidentalsCase(): VisualCase {
+    val m0 = listOf(
+        // 和弦 A：D#3/E3 与 G#4/A4 两对二度。
+        note("m0a1", 0, 0, 51, 5, 6, 1, "p", chord = "c0").copy(accidental_display = AccidentalDisplay.SHARP),
+        note("m0a2", 0, 0, 52, 4, 2, 2, "p", chord = "c0").copy(accidental_display = AccidentalDisplay.NATURAL),
+        note("m0a3", 0, 0, 68, 2, 9, 3, "p", chord = "c0").copy(accidental_display = AccidentalDisplay.SHARP),
+        note("m0a4", 0, 0, 69, 1, 5, 4, "p", chord = "c0").copy(accidental_display = AccidentalDisplay.NATURAL),
+        // 和弦 B：F#3/G3 与 A#4/B4 两对二度。
+        note("m0b1", 0, 960, 54, 4, 4, 1, "i", chord = "c1").copy(accidental_display = AccidentalDisplay.SHARP),
+        note("m0b2", 0, 960, 55, 3, 0, 0, "i", chord = "c1").copy(accidental_display = AccidentalDisplay.NATURAL),
+        note("m0b3", 0, 960, 70, 2, 11, 3, "i", chord = "c1").copy(accidental_display = AccidentalDisplay.SHARP),
+        note("m0b4", 0, 960, 71, 1, 7, 4, "i", chord = "c1").copy(accidental_display = AccidentalDisplay.NATURAL),
+    )
+    val m1 = listOf(
+        // 部分横按 + 伸展：2–4 弦同品 7（食指 1 只画一个圈号），1 弦 10 品（指 4）。
+        note("m1a1", 1, 0, 52, 5, 7, 1, "p", chord = "barre"),
+        note("m1a2", 1, 0, 57, 4, 7, 1, "p", chord = "barre"),
+        note("m1a3", 1, 0, 62, 3, 7, 1, "p", chord = "barre"),
+        note("m1a4", 1, 0, 74, 1, 10, 4, "p", chord = "barre"),
+        // 高把位四音和弦：12 品横按 + 10 品伸展。
+        note("m1b1", 1, 960, 60, 4, 10, 4, "m", chord = "high"),
+        note("m1b2", 1, 960, 67, 3, 12, 1, "m", chord = "high"),
+        note("m1b3", 1, 960, 71, 2, 12, 1, "m", chord = "high"),
+        note("m1b4", 1, 960, 76, 1, 12, 1, "m", chord = "high"),
+    )
+    return VisualCase(
+        id = "19-chord-accidentals",
+        title = "四音和弦加临时记号与部分横按伸展",
+        why = "相邻二度记号错开且不压上一列；四音和弦的品位数字/圈号/把位号全部保留；同指号只画一个圈号",
+        score = scoreOf("19-chord-accidentals", listOf(measure(0, m0), measure(1, m1))),
+        expectedPrintedEvents = 16,
+    )
+}
+
 // ── Score 构造 ──────────────────────────────────────────────────────────
 
 private fun note(
@@ -777,6 +889,17 @@ private fun measure(index: Int, events: List<Event>, duration: Long = BAR): Meas
     start_tick = index * duration,
     duration_ticks = duration,
     voices = listOf(Voice(voice_index = 0, part_id = PART_ID, staff_index = 0, events = events)),
+)
+
+/** 多声部小节：voices 的下标即 voice_index（三声部 L-D10 用例）。 */
+private fun measureWithVoices(
+    index: Int,
+    voices: List<List<Event>>,
+    duration: Long = BAR,
+): Measure = measure(index, voices.firstOrNull().orEmpty()).copy(
+    voices = voices.mapIndexed { voiceIndex, events ->
+        Voice(voice_index = voiceIndex, part_id = PART_ID, staff_index = 0, events = events)
+    },
 )
 
 private fun scoreOf(
@@ -1098,6 +1221,35 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
             if ((counts["flag"] ?: 0) != 2) {
                 problems += "应有 2 个逐音符尾（两个未成杠的八分），实际 ${counts["flag"] ?: 0}"
             }
+        }
+        "17-dense-sixteenths" -> {
+            if (fretTexts().size != 32 || fretTexts().any { it.length != 2 }) {
+                problems += "应有 32 个两位数品位数字（实际 ${fretTexts().size} 个，示例 ${fretTexts().take(8)}）"
+            }
+            if ((counts["stem"] ?: 0) != 32) problems += "应有 32 根符干"
+            if ((counts["beam"] ?: 0) < 16) problems += "八组十六分至少 16 条符杠（两层）"
+            if ((counts["left_finger"] ?: 0) < 32) problems += "密集 16 分的左手圈号不应被大量丢弃"
+        }
+        "18-three-voices" -> {
+            if ((counts["notehead"] ?: 0) != 24) problems += "两个小节各 12 个音，应有 24 个符头"
+            if (fretTexts().size != 24) problems += "三声部 24 个品位数字都应有"
+            val distinctPerSystem = rendered.layout.pages.sumOf { page ->
+                page.systems.sumOf { it.event_x.toSet().size }
+            }
+            if (distinctPerSystem != 16) {
+                problems += "每小节 4 个拍点列 + 4 个拍间列，两小节应共 16 个不同 x（实际 $distinctPerSystem）"
+            }
+        }
+        "19-chord-accidentals" -> {
+            if ((counts["accidental"] ?: 0) != 8) {
+                problems += "两个和弦各 4 个记号，应有 8 个临时记号（实际 ${counts["accidental"] ?: 0}）"
+            }
+            val accidentalXs = rendered.glyphs.filter { it.kind == "accidental" }.map { it.x }.toSet()
+            if (accidentalXs.size != 4) {
+                problems += "两对二度应形成 4 个不同记号 x（低音原位 + 高音左移），实际 ${accidentalXs.size}"
+            }
+            if ((counts["notehead"] ?: 0) != 16) problems += "应有 16 个符头"
+            if (fretTexts().size != 16) problems += "应有 16 个品位数字"
         }
     }
     return problems
