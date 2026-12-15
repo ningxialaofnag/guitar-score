@@ -20,17 +20,26 @@ import kotlin.time.TimeSource
  * 节点数通常远小于 64（同一时刻的合法手型很少超过 48），所以束宽只在真正爆量的合成输入
  * 上才成为约束。
  *
- * @property beamWidth 束宽，F-09 默认 64，必须 > 0。
+ * @property beamWidth 初始束宽，F-09 默认 64，必须 > 0。
  * @property maxCandidates 输出候选数 1..3（契约 `candidate_count` 上限）。
  * @property maxShapesPerEvent 单事件手型上限（契约 `SolveOptions.max_shapes_per_event` 默认 48）。
  *   枚举出的手型按「代价 → 手指自然度 → 把位 → 签名」排序后截断。
  * @property timeBudgetMs 硬预算；超时抛 [BudgetExceededException]，不返回半成品。
+ * @property useAdaptiveBeamWidth 路线 §6.5 / F-04 的自动加宽研究开关，**默认关闭**：
+ *   打开后，若某次尝试的诊断报告束宽截断，就用加倍后的束宽从头重跑，直到不再截断或
+ *   达到 [maxAdaptiveBeamWidth]。默认关闭是为了不改变 F-09 的初始 64 与 400 ms 单页
+ *   预算；加宽只应在调用方愿意承担更高耗时时启用。判定只看诊断（结构性条件），
+ *   不等耗时，因此同输入同种子仍得到同输出（预算耗尽仍是契约错误）。
+ * @property maxAdaptiveBeamWidth 自动加宽的上限；只有当 `beamWidth < maxAdaptiveBeamWidth`
+ *   时才继续加倍。默认 256（64 → 128 → 256）。
  */
 data class BeamSearchSettings(
     val beamWidth: Int = 64,
     val maxCandidates: Int = 3,
     val maxShapesPerEvent: Int = 48,
     val timeBudgetMs: Int = 400,
+    val useAdaptiveBeamWidth: Boolean = false,
+    val maxAdaptiveBeamWidth: Int = DEFAULT_MAX_ADAPTIVE_BEAM_WIDTH,
 ) {
 
     init {
@@ -40,11 +49,15 @@ data class BeamSearchSettings(
         }
         require(maxShapesPerEvent > 0) { "单事件手型上限必须 > 0，实际 $maxShapesPerEvent" }
         require(timeBudgetMs > 0) { "时间预算必须 > 0，实际 $timeBudgetMs" }
+        require(maxAdaptiveBeamWidth > 0) { "自适应束宽上限必须 > 0，实际 $maxAdaptiveBeamWidth" }
     }
 
     companion object {
         /** 契约 `candidate_count` 的上限（schema maxItems = 3）。 */
         const val MAX_CANDIDATES: Int = 3
+
+        /** 自适应束宽的默认上限：初始 64 时最多加到 256（两次加倍）。 */
+        const val DEFAULT_MAX_ADAPTIVE_BEAM_WIDTH: Int = 256
     }
 }
 
@@ -408,14 +421,14 @@ class BeamFingeringSolver(
         settings: BeamSearchSettings = BeamSearchSettings(),
         contractName: String = "solve",
         cancellation: CancellationToken = CancellationToken.NONE,
-    ): FingeringSearchResult = Run(
+    ): FingeringSearchResult = solveAdaptive(
         problem = problem,
         settings = settings,
         range = 0 until problem.stepCount,
         boundary = null,
         contractName = contractName,
         cancellation = cancellation,
-    ).execute()
+    )
 
     /**
      * 只求解 [range] 这一段（`resolveLocal` 用）；窗口外的状态由 [boundary] 固定。
@@ -435,14 +448,78 @@ class BeamFingeringSolver(
         settings: BeamSearchSettings = BeamSearchSettings(),
         contractName: String = "resolveLocal",
         cancellation: CancellationToken = CancellationToken.NONE,
-    ): FingeringSearchResult = Run(
+    ): FingeringSearchResult = solveAdaptive(
         problem = problem,
         settings = settings,
         range = range,
         boundary = boundary,
         contractName = contractName,
         cancellation = cancellation,
-    ).execute()
+    )
+
+    /**
+     * F-04 的可选自动加宽：先按 [BeamSearchSettings.beamWidth] 跑；诊断报告「束宽耗尽」
+     * 时把束宽加倍再跑，直到不再耗尽或达到 [BeamSearchSettings.maxAdaptiveBeamWidth]。
+     *
+     * 判定只看结构性的截断诊断，不看耗时，所以结果不随机器速度变化；每次尝试共享同一个
+     * 契约预算（[BeamSearchSettings.timeBudgetMs]），超时仍按契约抛
+     * [BudgetExceededException]，不会偷偷放宽预算。默认关闭时只跑一次，候选与代价与
+     * F-04 之前相同。
+     */
+    private fun solveAdaptive(
+        problem: FingeringProblem,
+        settings: BeamSearchSettings,
+        range: IntRange,
+        boundary: SearchBoundary?,
+        contractName: String,
+        cancellation: CancellationToken,
+    ): FingeringSearchResult {
+        val deadline = Deadline(contractName, settings.timeBudgetMs, cancellation)
+        val widthsTried = ArrayList<Int>()
+        var width = settings.beamWidth
+        var totalSearchMs = 0L
+        while (true) {
+            deadline.check()
+            widthsTried += width
+            val attemptSettings = if (width == settings.beamWidth) {
+                settings
+            } else {
+                settings.copy(beamWidth = width)
+            }
+            val result = Run(
+                problem = problem,
+                settings = attemptSettings,
+                range = range,
+                boundary = boundary,
+                contractName = contractName,
+                cancellation = cancellation,
+                sharedDeadline = deadline,
+            ).execute()
+            totalSearchMs += result.elapsedMs
+            val diagnostics = result.diagnostics
+            val shouldWiden = settings.useAdaptiveBeamWidth &&
+                diagnostics != null &&
+                diagnostics.beamExhausted &&
+                width < settings.maxAdaptiveBeamWidth
+            if (shouldWiden) {
+                width = nextBeamWidth(width, settings.maxAdaptiveBeamWidth)
+                continue
+            }
+            val patchedDiagnostics = diagnostics?.copy(
+                beamWidthInitial = settings.beamWidth,
+                beamWidthsTried = widthsTried.toList(),
+                elapsedMs = totalSearchMs,
+            )
+            return result.copy(
+                elapsedMs = totalSearchMs,
+                diagnostics = patchedDiagnostics,
+            )
+        }
+    }
+
+    /** 下一档束宽：加倍，但不超过上限；调用方保证当前宽度 < 上限。 */
+    private fun nextBeamWidth(current: Int, max: Int): Int =
+        minOf(current.toLong() * 2L, max.toLong()).toInt()
 
     private inner class Run(
         private val problem: FingeringProblem,
@@ -451,9 +528,11 @@ class BeamFingeringSolver(
         private val boundary: SearchBoundary?,
         contractName: String,
         private val cancellation: CancellationToken,
+        sharedDeadline: Deadline? = null,
     ) {
 
-        private val deadline = Deadline(contractName, settings.timeBudgetMs, cancellation)
+        private val deadline: Deadline =
+            sharedDeadline ?: Deadline(contractName, settings.timeBudgetMs, cancellation)
 
         /** 路线 §4.1 的乐句（覆盖整个问题；[range] 取交集后逐句推进）。 */
         private val phrases: List<FingeringPhrase> =
@@ -1811,7 +1890,7 @@ class BeamFingeringSolver(
          *
          * 搜索组织、去重规则、tie-break、候选目标、代价快路径任一定义变化都必须升版。
          */
-        const val ALGO_VERSION: String = "fingering-beam/1.5.0"
+        const val ALGO_VERSION: String = "fingering-beam/1.6.0"
 
         /** 「经典把位」的免费区间上限：把位 ≤ 4 不扣分（S6 教学曲目优先低把位）。 */
         const val CLASSIC_FREE_POSITION: Int = 4

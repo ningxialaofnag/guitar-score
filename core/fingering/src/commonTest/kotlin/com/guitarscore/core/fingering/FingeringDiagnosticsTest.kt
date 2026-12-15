@@ -109,6 +109,89 @@ class FingeringDiagnosticsTest {
     }
 
     @Test
+    fun adaptiveBeamWidensOnTruncationAndRecoversNarrowBeamFalseUnsolvable() {
+        // 5 ms 内从 G2（43）到 A4（69）：束宽 1 只保留第一个事件的最低代价手型，后面转移
+        // 全被剪掉，形成「束太窄造成的假无解」；加宽后能找到可行路径。
+        val problem = FingeringProblem(
+            chords = listOf(
+                event(0.0, 0, 500.0, 43),
+                event(5.0, 0, 500.0, 69),
+            ),
+        )
+        val narrowSettings = settings.copy(beamWidth = 1, maxCandidates = 1)
+        val narrow = solver.solve(problem, narrowSettings)
+        assertTrue(narrow.candidates.isEmpty(), "束宽 1 应复现假无解：${narrow.unsolvable}")
+
+        val adaptive = solver.solve(
+            problem,
+            narrowSettings.copy(useAdaptiveBeamWidth = true, maxAdaptiveBeamWidth = 64),
+        )
+        val diagnostics = assertNotNull(adaptive.diagnostics)
+        assertTrue(adaptive.candidates.isNotEmpty(), "加宽后必须恢复出候选")
+        assertEquals(1, diagnostics.beamWidthInitial)
+        assertTrue(diagnostics.beamWidened, "必须发生至少一次加倍重跑：${diagnostics.beamWidthsTried}")
+        assertTrue(diagnostics.beamWidth > 1)
+        assertTrue(
+            diagnostics.beamWidthsTried.zipWithNext().all { (a, b) -> b > a },
+            "每次重跑都要严格加宽：${diagnostics.beamWidthsTried}",
+        )
+        assertFalse(diagnostics.beamExhausted, "最终宽度应不再截断：${diagnostics.beamWidthsTried}")
+        assertTrue(diagnostics.beamTruncatedSteps.isEmpty())
+        assertEquals(
+            diagnostics.beamWidthsTried.size - 1,
+            diagnostics.beamWideningAttempts,
+        )
+
+        // 重跑的结果必须与「直接用最终宽度跑一次」逐候选一致：加宽不是另一套搜索。
+        val direct = solver.solve(
+            problem,
+            narrowSettings.copy(beamWidth = diagnostics.beamWidth),
+        )
+        assertEquals(
+            direct.candidates.map { it.assignmentSignature() },
+            adaptive.candidates.map { it.assignmentSignature() },
+        )
+        assertEquals(
+            direct.candidates.map { it.totalCost },
+            adaptive.candidates.map { it.totalCost },
+        )
+    }
+
+    @Test
+    fun adaptiveBeamStopsAtCapAndNeverChangesTheDefault() {
+        val problem = FingeringProblem(
+            chords = listOf(
+                event(0.0, 0, 500.0, 43),
+                event(5.0, 0, 500.0, 69),
+                event(50.0, 0, 500.0, 69),
+            ),
+        )
+        // 上限 2：1→2 后仍截断也不能再涨，必须停下并如实报告截断。
+        val capped = solver.solve(
+            problem,
+            settings.copy(
+                beamWidth = 1,
+                maxCandidates = 1,
+                useAdaptiveBeamWidth = true,
+                maxAdaptiveBeamWidth = 2,
+            ),
+        )
+        val cappedDiagnostics = assertNotNull(capped.diagnostics)
+        assertEquals(listOf(1, 2), cappedDiagnostics.beamWidthsTried)
+        assertEquals(2, cappedDiagnostics.beamWidth)
+        assertEquals(1, cappedDiagnostics.beamWideningAttempts)
+        assertTrue(cappedDiagnostics.beamExhausted, "达到上限后仍截断必须如实报告")
+
+        // 默认开关关闭：同样输入仍只用 1，不会偷偷加宽。
+        val plain = solver.solve(problem, settings.copy(beamWidth = 1, maxCandidates = 1))
+        val plainDiagnostics = assertNotNull(plain.diagnostics)
+        assertEquals(listOf(1), plainDiagnostics.beamWidthsTried)
+        assertFalse(plainDiagnostics.beamWidened)
+        assertEquals(0, plainDiagnostics.beamWideningAttempts)
+        assertEquals(1, plainDiagnostics.beamWidth)
+    }
+
+    @Test
     fun costTotalsMatchPrimaryCandidateAndSharesSumToOne() {
         val problem = FingeringProblem(
             chords = listOf(

@@ -33,8 +33,10 @@ import com.guitarscore.contract.CostBreakdown
  * @property notes 本次求解范围内的发声音数。
  * @property phrases 范围内的乐句诊断（按事件下标升序）。
  * @property unsolvableClusters 无解簇；按事件聚合，无解为空。
- * @property beamWidth 本次使用的束宽（F-09 默认 64）。
- * @property beamTruncatedSteps 曾经把某个目标的束截断到 `beamWidth` 的事件下标（升序、去重）。
+ * @property beamWidth 最终一次尝试使用的束宽（F-09 默认 64；启用 F-04 自动加宽后可能是
+ *   加宽后的值，初始值见 [beamWidthInitial]）。
+ * @property beamTruncatedSteps 最终一次尝试中曾经把某个目标的束截断到 `beamWidth` 的事件
+ *   下标（升序、去重）。加宽重跑成功不再截断时这里会是空表，加宽历史见 [beamWidthsTried]。
  * @property beamTruncatedPhrases 至少有一个截断步的乐句数。
  * @property shapesEnumerated 预处理阶段手型枚举的总数（含被 `maxShapesPerEvent` 截掉的）。
  * @property shapesCappedEvents 手型数超过 `maxShapesPerEvent` 而被截断的事件数。
@@ -47,6 +49,10 @@ import com.guitarscore.contract.CostBreakdown
  * @property melodyEvents 本次求解范围内的旋律事件数（每事件一个旋律音）。
  * @property melodyRelaxedSteps 主候选实际用了**非首选档**旋律落位的事件（路线 §4.3 4b）。
  * @property melodyDeviationTotal 主候选旋律落位的 4b 破坏分合计。
+ * @property beamWidthInitial 本次求解最初的束宽（[BeamSearchSettings.beamWidth]）；
+ *   没有加宽时等于 [beamWidth]。
+ * @property beamWidthsTried 实际尝试过的束宽（严格递增）；第一个是 [beamWidthInitial]，
+ *   最后一个是 [beamWidth]。大于 1 项即发生过 F-04 自动加倍重跑。
  */
 data class FingeringDiagnostics(
     val rangeFirstStep: Int,
@@ -68,6 +74,8 @@ data class FingeringDiagnostics(
     val melodyEvents: Int = 0,
     val melodyRelaxedSteps: List<Int> = emptyList(),
     val melodyDeviationTotal: Double = 0.0,
+    val beamWidthInitial: Int = beamWidth,
+    val beamWidthsTried: List<Int> = listOf(beamWidth),
 ) {
 
     init {
@@ -106,6 +114,18 @@ data class FingeringDiagnostics(
         require(melodyDeviationTotal.isFinite() && melodyDeviationTotal >= 0.0) {
             "旋律破坏分合计必须是非负有限数：$melodyDeviationTotal"
         }
+        require(beamWidthInitial > 0) { "初始束宽必须 > 0：$beamWidthInitial" }
+        require(beamWidthsTried.isNotEmpty()) { "尝试过的束宽不能为空" }
+        require(beamWidthsTried.all { it > 0 }) { "尝试过的束宽必须 > 0：$beamWidthsTried" }
+        require(beamWidthsTried.first() == beamWidthInitial) {
+            "第一个尝试束宽 ${beamWidthsTried.first()} 必须等于初始束宽 $beamWidthInitial"
+        }
+        require(beamWidthsTried.last() == beamWidth) {
+            "最后一个尝试束宽 ${beamWidthsTried.last()} 必须等于最终束宽 $beamWidth"
+        }
+        require(beamWidthsTried.zipWithNext().all { (a, b) -> b > a }) {
+            "尝试过的束宽必须严格递增：$beamWidthsTried"
+        }
     }
 
     /** 乐句数（路线 §9.3 的第一项）。 */
@@ -113,6 +133,12 @@ data class FingeringDiagnostics(
 
     /** 是否出现束宽截断（= 束宽耗尽乐句）。 */
     val beamExhausted: Boolean get() = beamTruncatedSteps.isNotEmpty()
+
+    /** 是否发生过 F-04 自动加倍重跑。 */
+    val beamWidened: Boolean get() = beamWidthsTried.size > 1
+
+    /** 自动加倍重跑的次数（0 = 只跑了初始束宽）。 */
+    val beamWideningAttempts: Int get() = beamWidthsTried.size - 1
 }
 
 /**

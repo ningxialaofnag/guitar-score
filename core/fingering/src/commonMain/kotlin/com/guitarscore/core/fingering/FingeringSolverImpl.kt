@@ -43,6 +43,10 @@ import com.guitarscore.core.righthand.TremoloSettings
  * @property melodyDeviationWeight 旋律 4b 破坏分进入 `melody` 代价的初始校准权重。
  * @property useVoiceContext 是否把 F-02 重建的声部角色/旋律声部连接交给软代价模型；
  *   默认关闭（2026-12-16 对照显示会拉低黄金集 top-1，见 ADR-034）。
+ * @property useAdaptiveBeamWidth F-04 的可选自动加宽：束宽耗尽时用加倍后的束宽重跑，
+ *   默认关闭（F-09 的 64 与 400 ms 预算保持）。打开后整段求解与局部重算都使用同一开关，
+ *   且共享各自的硬预算。
+ * @property maxAdaptiveBeamWidth 自动加宽上限；默认 256（64 → 128 → 256）。
  */
 data class FingeringSolverSettings(
     val defaultTempoBpm: Double = 120.0,
@@ -56,6 +60,8 @@ data class FingeringSolverSettings(
     val useMelodyFirst: Boolean = true,
     val melodyDeviationWeight: Double = MelodyLinePlanner.DEFAULT_DEVIATION_WEIGHT,
     val useVoiceContext: Boolean = false,
+    val useAdaptiveBeamWidth: Boolean = false,
+    val maxAdaptiveBeamWidth: Int = BeamSearchSettings.DEFAULT_MAX_ADAPTIVE_BEAM_WIDTH,
 ) {
 
     init {
@@ -70,6 +76,9 @@ data class FingeringSolverSettings(
         require(localTimeBudgetMs > 0) { "局部预算必须 > 0" }
         require(melodyDeviationWeight.isFinite() && melodyDeviationWeight >= 0.0) {
             "旋律线破坏分权重必须是非负有限数：$melodyDeviationWeight"
+        }
+        require(maxAdaptiveBeamWidth > 0) {
+            "自适应束宽上限必须 > 0：$maxAdaptiveBeamWidth"
         }
     }
 }
@@ -199,6 +208,8 @@ class FingeringSolverImpl(
                 maxCandidates = minOf(opts.max_candidates, BeamSearchSettings.MAX_CANDIDATES),
                 maxShapesPerEvent = opts.max_shapes_per_event,
                 timeBudgetMs = opts.time_budget_ms,
+                useAdaptiveBeamWidth = settings.useAdaptiveBeamWidth,
+                maxAdaptiveBeamWidth = settings.maxAdaptiveBeamWidth,
             ),
             contractName = "solve",
             cancellation = opts.cancellation,
@@ -311,6 +322,8 @@ class FingeringSolverImpl(
             beamWidth = settings.localBeamWidth,
             maxCandidates = settings.localMaxCandidates,
             timeBudgetMs = settings.localTimeBudgetMs,
+            useAdaptiveBeamWidth = settings.useAdaptiveBeamWidth,
+            maxAdaptiveBeamWidth = settings.maxAdaptiveBeamWidth,
         )
 
         val recomputed = HashMap<String, FingeredNote>() // noteId -> 新 assignment
