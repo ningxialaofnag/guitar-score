@@ -29,6 +29,11 @@ import kotlin.math.abs
  *
  * 只输出「符头中心」，不改 token 的 `coordinates`（homr 对照与 MusicXML 注释仍用原值）。
  * 只在单五线谱上启用：大谱表（10 线）的 position 还带上下谱表偏移，这里不处理。
+ *
+ * 第 42 批：符头 `position` 是「最近谱线 + 半线距取整」得到的整数；符头中心恰好落在两个
+ * 位置中间时，几像素的检测噪声就能让它落到相邻位置（GAPS g06 的 E3 实测 -7 vs -6）。
+ * 只对这类「取整边界附近」的符头（[HomrNote.positionAmbiguous]）允许 ±1 位置匹配；
+ * 第 36 批对所有符头放宽 ±1 会让音符抢走相邻音高的符头，净收益为负已撤回。
  */
 internal object HomrNoteheadAlignment {
     /** 谱号（不含 `_8vb` / `_8va` 八度后缀）→ `position - d` 的常数。 */
@@ -76,6 +81,12 @@ internal object HomrNoteheadAlignment {
      * 1536→1612、误挂 243→215，8.0 在 7.0–10.0 扫描里最好。
      */
     private const val MAX_ATTENTION_OFFSET_PITCHES = 8.0
+
+    /** 符头位置是否接受：精确相等，或符头在取整边界附近时接受 ±1（第 42 批）。 */
+    private fun acceptsPosition(note: HomrNote, target: Int): Boolean {
+        if (note.position == target) return true
+        return note.positionAmbiguous && abs(note.position - target) == 1
+    }
 
     class Result(
         /** 入参 symbols 下标 → 符头中心（与入参 `coordinates` 同一坐标系）。 */
@@ -148,7 +159,7 @@ internal object HomrNoteheadAlignment {
                 var bestReuseScore = Double.MAX_VALUE
                 val reuseLimit = abs(linePitch) * UNISON_REUSE_PITCHES
                 for ((i, n) in notes.withIndex()) {
-                    if (!used[i] || n.position != target) continue
+                    if (!used[i] || !acceptsPosition(n, target)) continue
                     val dx = abs(n.center.x - t.x)
                     if (dx <= reuseLimit && dx < bestReuseScore) {
                         bestReuseScore = dx
@@ -163,7 +174,7 @@ internal object HomrNoteheadAlignment {
                 var bestScore = Double.MAX_VALUE
                 // 先只看 x 不小于上一符头的候选；同和弦多个符头 x 相同（带容差）。
                 for ((i, n) in notes.withIndex()) {
-                    if (used[i] || n.position != target) continue
+                    if (used[i] || !acceptsPosition(n, target)) continue
                     if (n.center.x < lastX - tolerance) continue
                     val dx = abs(n.center.x - t.x)
                     val dy = abs(n.center.y - t.y)
@@ -178,7 +189,7 @@ internal object HomrNoteheadAlignment {
                 if (best < 0) {
                     // 多声部错位时同谱表内 x 可以不单调：退回不限 x，仍排除已用符头。
                     for ((i, n) in notes.withIndex()) {
-                        if (used[i] || n.position != target) continue
+                        if (used[i] || !acceptsPosition(n, target)) continue
                         val dx = abs(n.center.x - t.x)
                         val dy = abs(n.center.y - t.y)
                         if (dx > maxOffset || dy > maxOffset) continue

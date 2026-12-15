@@ -9,6 +9,8 @@
  */
 package com.guitarscore.core.omr.homr
 
+import kotlin.math.abs
+
 enum class HomrStemDirection { UP, DOWN }
 
 /** homr SymbolOnStaff: a symbol attached to a staff, positioned by its center. */
@@ -30,9 +32,26 @@ class HomrNote(
     val stem: HomrRotatedBox?,
     val stemDirection: HomrStemDirection?,
     override var center: HomrPoint = HomrPoint(box.cx, box.cy),
+    /**
+     * 连续位置（第 42 批）：与 [position] 同单位（半线距 = 0.5 线距），保留取整前的小数。
+     * 缺省等于 [position]，即手工构造的符头不做边界判断。
+     */
+    val continuousPosition: Double = position.toDouble(),
 ) : HomrStaffSymbol {
+    /**
+     * 符头中心是否落在两个位置的取整边界附近。|连续位置 − 取整位置| 最大 0.5，
+     * 越接近 0.5 越可能被噪声推到相邻位置；只有这样的符头才允许按 ±1 位置匹配。
+     */
+    val positionAmbiguous: Boolean
+        get() = abs(continuousPosition - position) >= POSITION_AMBIGUITY_MARGIN
+
     override fun copySymbol(): HomrStaffSymbol =
-        HomrNote(box, position, stem, stemDirection, center)
+        HomrNote(box, position, stem, stemDirection, center, continuousPosition)
+
+    companion object {
+        /** 离取整边界还剩的距离（半线距）；0.5 即正好在边界上。 */
+        const val POSITION_AMBIGUITY_MARGIN: Double = 0.35
+    }
 }
 
 /** homr BarLine: the box and the center placed on the staff middle line. */

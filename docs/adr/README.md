@@ -1268,6 +1268,46 @@ U match 2071→2140、条件召回 **80.5%→86.5%**、总体召回 79.8%→85.8
   9.4 线距改为 7.7 线距以落在上限内；`:core:omr:jvmTest` 245、`:tools:omr-corpus:test` 19、
   `:ios:app:jvmTest` 103、`:android:androidApp:assembleDebug` 全绿。
 
+### ADR-028：符头连续位置，仅取整边界附近（±0.35 半线距）接受 ±1 位置匹配
+
+- 状态：已接受
+- 日期：2026-12-15
+- 决策人：A0（T-0507 自主推进批次）
+- 相关任务卡：T-0507
+
+#### 背景
+
+第 35 批的 `HomrNoteheadAlignment` 要求检测符头的 `position` 与 token 目标位置完全相等。
+`position` 由 `2*(y.size-bestIdx) + round(2*distance/averageUnitSize) - 1` 得到，单位半线距；
+符头中心恰好落在两个位置中间时（连续位置 .5），几像素噪声就能取整到相邻位置，该符头被拒，
+退回解码器 `imageCoordinates`。第 36 批试过对所有符头放宽 ±1：GAPS 20 页挂对 1525→1516，
+已撤回；第 35 批记录 g06 的 E3 实测 −7 vs −6。
+
+#### 候选方案
+
+- **A. 保持精确相等（基线）**：边界符头永远配不上；挂对 1650。
+- **B. 所有符头放宽 ±1（第 36 批）**：会抢相邻音高的真实符头，挂对净下降。
+- **C. 保留连续位置，只对 `|continuous − rounded| ≥ 0.35`（离边界 0.15 半线距内）的符头
+  接受 ±1**（选中）。
+- **D. 改 `position` 本身不取整**：会改变生成 MusicXML 的位置口径与既有对照，范围过大。
+
+#### 决定
+
+选 C。`HomrNote` 新增 `continuousPosition`（缺省等于 `position`，手工构造不做边界判断）
+与 `positionAmbiguous`；`HomrStaffPoint.findContinuousPositionInUnitSizes` 与取整版同源；
+`HomrNoteheadAlignment.acceptsPosition` 在三处候选筛选统一使用。阈值
+`POSITION_AMBIGUITY_MARGIN = 0.35`（0.25 挂对 1671、0.35 1677、0.45 1671）。
+
+#### 后果
+
+- GAPS 20 页 U 通道：挂接 1692→1707、挂对 **1650→1677**（+27）、误挂 208→206，
+  条件召回 86.5%→87.9%、总体 85.8%→87.2%；上升 8 页、下降 3 页、持平 9 页
+  （g10 +8、g07 +7、g13 +6、g08 +5、g05 +3、g17 +2、g18 +2、g04 +1；g12 −5、g03 −1、g06 −1）。
+- 测试 `HomrNoteheadAlignmentTest` 245→248（3 例：4.45 接受 5、5.45 接受 4、4.10 只接受 4）；
+  `:core:omr:jvmTest`、`:ios:app:jvmTest`、`:tools:omr-corpus:test`、G0 A6 通过。
+- 只处理位置取整歧义；多声部 x 交错与同度声部归属仍未解决。真实出版谱 138 页指法未重跑，
+  手写体与真机耗时仍在。**T-0507 保持 doing**。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

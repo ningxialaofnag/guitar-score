@@ -176,6 +176,21 @@ class HomrStaffPoint(val x: Double, yIn: List<Double>, val angle: Double) {
         val distanceInUnitSizes = homrRound(2 * distance / averageUnitSize)
         return 2 * (y.size - bestIdx) + distanceInUnitSizes - 1
     }
+
+    /** 连续位置（不取整，单位同 [findPositionInUnitSizes]）：第 42 批用于判断取整边界。 */
+    fun findContinuousPositionInUnitSizes(box: HomrRotatedBox): Double {
+        var bestIdx = 0
+        var bestDist = Double.MAX_VALUE
+        for (i in y.indices) {
+            val d = abs(y[i] - box.cy)
+            if (d < bestDist) {
+                bestDist = d
+                bestIdx = i
+            }
+        }
+        val distance = y[bestIdx] - box.cy
+        return 2 * (y.size - bestIdx) + 2 * distance / averageUnitSize - 1
+    }
 }
 
 /** homr Staff: the resampled grid of a five (or ten) line staff. */

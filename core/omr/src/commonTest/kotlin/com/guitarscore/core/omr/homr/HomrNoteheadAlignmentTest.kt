@@ -24,6 +24,20 @@ class HomrNoteheadAlignmentTest {
         HomrPoint(x, y),
     )
 
+    private fun noteWithContinuousPosition(
+        position: Int,
+        continuousPosition: Double,
+        x: Double,
+        y: Double,
+    ): HomrNote = HomrNote(
+        HomrEllipseBox(x, y, 10.0, 8.0, 0.0, emptyList()),
+        position,
+        null,
+        null,
+        HomrPoint(x, y),
+        continuousPosition,
+    )
+
     private fun token(
         pitch: String,
         x: Double,
@@ -184,6 +198,34 @@ class HomrNoteheadAlignmentTest {
         assertEquals(HomrPoint(720.0, 128.0), aligned.centers[1])
         assertEquals(HomrPoint(720.0, 128.0), aligned.centers[2])
         assertEquals(HomrPoint(790.0, 128.2), aligned.centers[3])
+    }
+
+    @Test
+    fun noteheadOnTheRoundingBoundaryIsAcceptedForTheNeighbouringStep() {
+        // 第 42 批：连续位置 4.45 取整为 4，离 4/5 边界只剩 0.05 个半线距（约 0.3 px）；
+        // 解码器 token 给的音高对应 position 5（G2 下 B4），应是同一个符头。
+        val notes = listOf(noteWithContinuousPosition(4, 4.45, 100.0, 100.0))
+        val symbols = listOf(HomrEncodedSymbol("clef_G2"), token("B4", 100.0, 94.0))
+        val aligned = HomrNoteheadAlignment.align(symbols, notes, inheritedClef = null, linePitch = unit)
+        assertEquals(HomrPoint(100.0, 100.0), aligned.centers[1])
+    }
+
+    @Test
+    fun noteheadOnTheRoundingBoundaryIsAlsoAcceptedFromAbove() {
+        // 对称情形：连续位置 5.45 取整为 5，token 对应 position 4（G2 下 A4）。
+        val notes = listOf(noteWithContinuousPosition(5, 5.45, 100.0, 100.0))
+        val symbols = listOf(HomrEncodedSymbol("clef_G2"), token("A4", 100.0, 106.0))
+        val aligned = HomrNoteheadAlignment.align(symbols, notes, inheritedClef = null, linePitch = unit)
+        assertEquals(HomrPoint(100.0, 100.0), aligned.centers[1])
+    }
+
+    @Test
+    fun noteheadWellInsideTheStepKeepsExactPositionOnly() {
+        // 连续位置 4.1 离边界很远：不是取整歧义，不能拿来顶替 position 5 的符头。
+        val notes = listOf(noteWithContinuousPosition(4, 4.10, 100.0, 100.0))
+        val symbols = listOf(HomrEncodedSymbol("clef_G2"), token("B4", 100.0, 94.0))
+        val aligned = HomrNoteheadAlignment.align(symbols, notes, inheritedClef = null, linePitch = unit)
+        assertTrue(aligned.centers.isEmpty())
     }
 
 }

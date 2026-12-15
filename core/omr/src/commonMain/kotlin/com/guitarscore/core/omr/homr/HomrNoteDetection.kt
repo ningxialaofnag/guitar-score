@@ -151,8 +151,13 @@ object HomrNoteDetection {
                     if (nh.width < 0.5 * p2.averageUnitSize || nh.width > 3 * p2.averageUnitSize ||
                         nh.height < 0.5 * p2.averageUnitSize || nh.height > 2 * p2.averageUnitSize
                     ) continue
-                    val position = p2.findPositionInUnitSizes(HomrRotatedBox(nh.cx, nh.cy, nh.width, nh.height, nh.angle))
-                    val note = HomrNote(nh, position, split.stem, split.stemDirection, HomrPoint(nh.cx, nh.cy))
+                    val nhBox = HomrRotatedBox(nh.cx, nh.cy, nh.width, nh.height, nh.angle)
+                    val position = p2.findPositionInUnitSizes(nhBox)
+                    val continuousPosition = p2.findContinuousPositionInUnitSizes(nhBox)
+                    val note = HomrNote(
+                        nh, position, split.stem, split.stemDirection, HomrPoint(nh.cx, nh.cy),
+                        continuousPosition,
+                    )
                     result.add(note)
                     staff.addSymbol(note)
                 }

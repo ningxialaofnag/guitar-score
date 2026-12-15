@@ -1146,3 +1146,32 @@ g04/g06/g08/g18/g20 的整列错位）。真值 1–4 指法里 305 个未挂接
 `:ios:app:jvmTest` 103；新脚本在 2 页自测与 138 页全量（`--workers 4`）上跑通。
 **T-0507 保持 doing**（剩余外部依赖：真机耗时、单页修正 ≤3 分钟需真人、homr 权重/训练数据
 对外分发法务确认）。
+
+### 6.23 符头连续位置：仅取整边界附近的符头接受 ±1 位置（第 42 批，2026-12-15）
+
+**问题**：`HomrNote.position` 由 `2*(y.size - bestIdx) + round(2*distance/averageUnitSize) - 1` 取整得到，
+单位是半线距。符头中心恰好落在两个音高位置的中间时（连续的 `2*distance/averageUnitSize` 是 .5），
+几像素的检测噪声就能让它取整到相邻位置。第 35 批的 `HomrNoteheadAlignment` 只接受 `position` 完全相等，
+这类符头就被判为不存在、退回解码器 `imageCoordinates`；第 36 批试过对**所有**符头放宽 ±1
+（GAPS 20 页挂对 1525→1516，已撤回），会把相邻音高的符头错配给别的 token。
+
+**做法**：
+- `HomrNote` 新增 `continuousPosition`（未取整，单位同 `position`；缺省等于 `position`，手工构造不做边界判断）；
+  `positionAmbiguous = |continuousPosition - position| >= 0.35`，即离取整边界（±0.5）不足 0.15 个半线距。
+- `HomrStaffPoint.findContinuousPositionInUnitSizes`（`HomrNoteDetection` 调）与取整版用同一最近谱线与
+  `averageUnitSize`，只是不 round。
+- `HomrNoteheadAlignment.acceptsPosition`：精确相等照旧；只有 `positionAmbiguous` 的符头才接受 ±1，
+  三处候选筛选（同度复用、x 单调、不限 x 回退）统一使用。
+
+**GAPS 20 页**（同一脚本/同一基线第 40 批；U 通道）：候选 2209 不变，挂接 **1692→1707**（+15），
+挂对 **1650→1677**（+27），误挂 208→206，条件召回 **86.5%→87.9%**、总体召回 **85.8%→87.2%**。
+逐页：上升 8 页（g10 +8、g07 +7、g13 +6、g08 +5、g05 +3、g17 +2、g18 +2、g04 +1），
+下降 3 页（g12 −5、g03 −1、g06 −1），持平 9 页；净 +27。
+阈值扫描（`POSITION_AMBIGUITY_MARGIN`）：0.25→挂对 1671、0.35→1677、0.45→1671；取 0.35。
+
+**测试**：`HomrNoteheadAlignmentTest` 新增 3 例（4.45→position 4 接受 position 5；5.45→position 5
+接受 position 4；4.10 精确匹配，不接受 position 5）；`:core:omr:jvmTest` 245→248、`:ios:app:jvmTest`、
+`:tools:omr-corpus:test`、G0 A6 通过。
+
+**限制**：只处理位置取整边界，不解决多声部 x 交错与同度声部归属；真实出版谱指法未重跑。
+T-0507 仍 doing。
