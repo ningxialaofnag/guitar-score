@@ -212,6 +212,10 @@ class ScoreLayoutEngine(
         val rhythmPlan = RhythmPlan(columns, rules, score.ticks_per_quarter)
         val spacing = SpacingModel(rules, score.ticks_per_quarter, rhythmPlan)
         val gaps = spacing.gaps(columns)
+        // L-D6j：调号/拍号。先算出所有签名与间距下限（小节中途的签名变化需要在
+        // 该小节线前留出签名组宽度，取间距下限而不是新造第二套 x 来源）。
+        val signatures = SignatureContext(score, rules)
+        applySignatureGapFloors(columns, gaps, signatures, rhythmPlan, score.ticks_per_quarter)
         val blocked = blockedBoundaries(columns, score.ticks_per_quarter)
 
         // 2) 页面几何 + 断行。
@@ -222,11 +226,14 @@ class ScoreLayoutEngine(
         // L-D6a：只要谱面含临时记号，首列就可能是带临时记号的列，其左包络比符头半宽更宽；
         // 全曲统一多让出「临时记号左包络 − 谱号到首列的间隙」（默认 0.49 space），保证
         // 首列临时记号不压谱号盒。保守做法换来实现简单，无临时记号的谱面几何不变。
-        val indentPx = (rules.system_indent_spaces + accidentalClefReserveSpaces(columns)) *
-            rules.space_px
-        val contentLeft = geometry.left_margin + indentPx
-        val contentWidth = (geometry.usable_width - indentPx).coerceAtLeast(rules.space_px)
-        val contentRight = contentLeft + contentWidth
+        val accidentalReserve = accidentalClefReserveSpaces(columns)
+        // L-D6j：断行预算按全曲最大行首签名预留（哪一个小节会成为行首要断行后才知道），
+        // 每个 system 生成时再按本行行首实际签名取较小的缩进；行尾仍贴同一右边界。
+        val maxIndentSpaces = rules.system_indent_spaces + accidentalReserve +
+            signatures.maxStartReserveSpaces()
+        val breakIndentPx = maxIndentSpaces * rules.space_px
+        val contentWidth = (geometry.usable_width - breakIndentPx).coerceAtLeast(rules.space_px)
+        val contentRight = geometry.left_margin + geometry.usable_width
         val slices = breakSystems(columns, gaps, blocked, contentWidth) {
             opts.cancellation.throwIfCancelled(CONTRACT_NAME)
         }
@@ -275,11 +282,19 @@ class ScoreLayoutEngine(
             val slice = slices[index]
             // 最后一个 system 不拉满；其余按比例拉满到右边界。
             val justified = index < slices.size - 1
+            // L-D6j：本行行首实际要画的调号/拍号决定本行缩进与可用宽（没有签名的行
+            // 不浪费空间；断行预算已按全曲最大签名宽度留好，所以不会放不下）。
+            val systemSignatures = systemSignaturesFor(signatures, slice, columns)
+            val indentSpaces = rules.system_indent_spaces + accidentalReserve +
+                signatures.startReserveSpaces(slice.measure_from)
+            val systemLeft = geometry.left_margin + indentSpaces * rules.space_px
+            val systemWidth = (geometry.usable_width - indentSpaces * rules.space_px)
+                .coerceAtLeast(rules.space_px)
             val xs = positionColumns(
                 slice = slice,
                 gaps = gaps,
-                leftMargin = contentLeft,
-                usableWidth = contentWidth,
+                leftMargin = systemLeft,
+                usableWidth = systemWidth,
                 justify = justified,
             )
 
@@ -317,6 +332,7 @@ class ScoreLayoutEngine(
                 columns = columns,
                 ledger = AvoidanceLedger(),
                 positionLabels = positionLabels,
+                signatures = systemSignatures,
             )
             val extent = SystemVerticalExtents.measure(
                 rules = baseRules,
@@ -359,6 +375,7 @@ class ScoreLayoutEngine(
                     pageIndex = pageIndex,
                     yTop = yTop,
                     positionLabels = positionLabels,
+                    signatures = systemSignatures,
                 ),
             )
         }
@@ -386,6 +403,7 @@ class ScoreLayoutEngine(
                 columns = columns,
                 ledger = avoidanceLedger,
                 positionLabels = plan.positionLabels,
+                signatures = plan.signatures,
             )
 
             // event_x 按**印出来的顺序**一项一个事件；同一列的事件共享列 x（F-04）。
@@ -549,6 +567,81 @@ class ScoreLayoutEngine(
             rules.clef_first_column_gap_spaces +
             maxStagger
         return reserve.coerceAtLeast(0.0)
+    }
+
+    /**
+     * L-D6j：把「某小节起有调号/拍号变化」所需的签名组宽度写成**间距下限**：
+     * 该小节线到签名组左缘、签名组到首列左包络之间都要留出规则间隙。
+     *
+     * 签名组的位置由 GlyphFactory 右对齐到「首列 x − 左包络 − 间隙」，小节线仍是
+     * 相邻两列的中点。因此 prev→next 的间距至少要是
+     * `2 × (左包络 + 签名组宽 + 签名-首列间隙 + 小节线-签名间隙)`，否则签名会
+     * 跨过小节线或压到首列。只在确实有变化的边界抬高（普通边界行为不变）。
+     */
+    private fun applySignatureGapFloors(
+        columns: List<LayoutColumn>,
+        gaps: DoubleArray,
+        signatures: SignatureContext,
+        rhythmPlan: RhythmPlan,
+        ticksPerQuarter: Int,
+    ) {
+        val beamed = Rhythm.validBeamGroupIds(columns, ticksPerQuarter = ticksPerQuarter)
+        val widthModel = MinWidthModel(rules, ticksPerQuarter, beamed, rhythmPlan)
+        for (index in 1 until columns.size) {
+            val column = columns[index]
+            if (!column.is_measure_start) continue
+            val measureIndex = column.measure_index
+            val key = signatures.keyChangeAt(measureIndex)
+            val time = signatures.timeChangeAt(measureIndex)
+            if (key == null && time == null) continue
+            val groupWidth = signatures.groupWidthSpaces(key, time)
+            val leftExtent = widthModel.extentsSpaces(column).leftSpaces
+            val floorSpaces = 2.0 * (
+                leftExtent +
+                    rules.signature_gap_to_first_column_spaces +
+                    groupWidth +
+                    rules.signature_gap_after_barline_spaces
+                )
+            val boundary = index - 1
+            val floorPx = floorSpaces * rules.space_px
+            if (gaps[boundary] < floorPx) gaps[boundary] = floorPx
+        }
+    }
+
+    /** 本 system 的行首签名与小节中途变化（按相对列偏移）。 */
+    private fun systemSignaturesFor(
+        signatures: SignatureContext,
+        slice: SystemSlice,
+        columns: List<LayoutColumn>,
+    ): SystemSignatures {
+        var startKey: KeySignatureDisplay? = null
+        var startTime: TimeSignatureDisplay? = null
+        var midKey: MutableMap<Int, KeySignatureDisplay>? = null
+        var midTime: MutableMap<Int, TimeSignatureDisplay>? = null
+        for (offset in 0 until slice.column_count) {
+            val column = columns[slice.first_column + offset]
+            if (!column.is_measure_start) continue
+            val measureIndex = column.measure_index
+            if (offset == 0) {
+                startKey = signatures.systemStartKey(measureIndex)
+                startTime = signatures.systemStartTime(measureIndex)
+            } else {
+                signatures.keyChangeAt(measureIndex)?.let { display ->
+                    val map = midKey ?: HashMap<Int, KeySignatureDisplay>().also { midKey = it }
+                    map[offset] = display
+                }
+                signatures.timeChangeAt(measureIndex)?.let { display ->
+                    val map = midTime ?: HashMap<Int, TimeSignatureDisplay>().also { midTime = it }
+                    map[offset] = display
+                }
+            }
+        }
+        return SystemSignatures(
+            startKey = startKey,
+            startTime = startTime,
+            midKey = midKey ?: emptyMap(),
+            midTime = midTime ?: emptyMap(),
+        )
     }
 
     private fun validatePreconditions(
@@ -778,13 +871,14 @@ class ScoreLayoutEngine(
         val pageIndex: Int,
         val yTop: Double,
         val positionLabels: List<PositionLabel>,
+        val signatures: SystemSignatures,
     )
 
     internal companion object {
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.22.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.23.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

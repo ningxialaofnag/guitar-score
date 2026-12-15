@@ -43,6 +43,13 @@ object Smufl {
     const val ACCIDENTAL_DOUBLE_SHARP: String = "\uE263"
     const val ACCIDENTAL_DOUBLE_FLAT: String = "\uE264"
 
+    /**
+     * 拍号数字（SMuFL time signatures 区 U+E080–U+E089）：`'0'` → U+E080、`'4'` → U+E084。
+     * 12/8 这类两位数字由渲染层逐字排，不在这里预组合。非数字返回 null。
+     */
+    fun timeSignatureDigit(digit: Char): String? =
+        if (digit in '0'..'9') (TIME_SIGNATURE_BASE + (digit - '0')).toChar().toString() else null
+
     /** 左手指法圈号的起始码位：fingering0 = U+E880 … fingering9 = U+E889。 */
     const val FINGERING_BASE: Int = 0xE880
 
@@ -173,6 +180,8 @@ object Smufl {
         }
         return (base + if (directionUp) 0 else 1).toChar().toString()
     }
+
+    private const val TIME_SIGNATURE_BASE = 0xE080
 
     private val VALID_RIGHT_HAND = setOf("p", "i", "m", "a", "e", "c")
 }

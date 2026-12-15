@@ -84,6 +84,9 @@ internal class SystemPainter(
                 KIND_POSITION -> drawPosition(glyph, frame, target)
                 KIND_DYNAMIC -> drawDynamic(glyph, space, frame, target)
                 KIND_ACCIDENTAL -> drawAccidental(glyph, space, frame, target)
+                // L-D6j：调号临时记号与临时记号共用墨迹居中/降级绘制；拍号数字单独画。
+                KIND_KEY_SIGNATURE -> drawAccidental(glyph, space, frame, target)
+                KIND_TIME_SIGNATURE -> drawTimeSignature(glyph, space, frame, target)
                 KIND_STEM -> drawStem(glyph, frame, target)
                 KIND_FLAG -> drawFlag(glyph, space, frame, target)
                 KIND_BEAM -> drawBeam(glyph, frame, target)
@@ -560,6 +563,57 @@ internal class SystemPainter(
         return true
     }
 
+    /**
+     * 拍号数字（L-D6j，`time_signature` 字形）：排版层一个分子/分母各给一个字形盒，
+     * 盒中心就是数字组的墨迹中心；这里按 SMuFL time signature 区逐字排。12/8 的
+     * 两位分子按数字组的总墨迹包围盒水平居中，垂直按数字包围盒中心对齐。无音乐
+     * 字体时退回正文字体画整个数字串。
+     */
+    private fun drawTimeSignature(
+        glyph: Glyph,
+        space: Double,
+        frame: Frame,
+        target: RenderTarget,
+    ): Boolean {
+        val text = glyph.text?.trim().orEmpty()
+        if (text.isEmpty() || text.any { it !in '0'..'9' }) return false
+        val centerX = frame.px(glyph.x + glyph.width / 2.0)
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        if (font.hasMusicFace) {
+            val em = frame.dy(rules.music_em_spaces * space)
+            val symbols = text.mapNotNull { Smufl.timeSignatureDigit(it) }
+            if (symbols.size != text.length) return false
+            val inks = symbols.map { font.inkBounds(it, em, FontFace.MUSIC) }
+            val advances = symbols.map { font.advance(it, em, FontFace.MUSIC) }
+            var cursor = 0.0
+            var left = Double.MAX_VALUE
+            var right = -Double.MAX_VALUE
+            var top = Double.MAX_VALUE
+            var bottom = -Double.MAX_VALUE
+            for (index in symbols.indices) {
+                val ink = inks[index]
+                left = minOf(left, cursor + ink.left)
+                right = maxOf(right, cursor + ink.right)
+                top = minOf(top, ink.top)
+                bottom = maxOf(bottom, ink.bottom)
+                cursor += advances[index]
+            }
+            val penX = centerX - (left + right) / 2.0
+            val baselineY = centerY - (top + bottom) / 2.0
+            cursor = penX
+            for (index in symbols.indices) {
+                target.text(symbols[index], cursor, baselineY, em, FontFace.MUSIC, rules.ink)
+                cursor += advances[index]
+            }
+            return true
+        }
+        val em = frame.dy(rules.text_em_spaces * space)
+        val advance = font.advance(text, em, FontFace.TEXT)
+        val baselineY = centerY + font.capHeight(em, FontFace.TEXT) / 2.0
+        target.text(text, centerX - advance / 2.0, baselineY, em, FontFace.TEXT, rules.ink)
+        return true
+    }
+
     /** 右手字母 p/i/m/a：正文字体，按大写高度视觉居中。 */
     private fun drawRightFinger(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
         val raw = glyph.text ?: return false
@@ -596,6 +650,8 @@ internal class SystemPainter(
         const val KIND_POSITION = "position"
         const val KIND_DYNAMIC = "dynamic"
         const val KIND_ACCIDENTAL = "accidental"
+        const val KIND_KEY_SIGNATURE = "key_signature"
+        const val KIND_TIME_SIGNATURE = "time_signature"
         const val KIND_STEM = "stem"
         const val KIND_FLAG = "flag"
         const val KIND_BEAM = "beam"

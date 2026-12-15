@@ -175,6 +175,22 @@ data class LayoutRules(
     val dynamic_height_spaces: Double = 2.4,
     val dynamic_width_per_char_spaces: Double = 1.4,
     val dynamic_gap_below_markers_spaces: Double = 0.5,
+    /**
+     * 调号/拍号（L-D6j）：系统前缀里每个调号临时记号的盒宽与彼此间隙。Bravura 升/降
+     * 记号在 4-space em 下墨迹宽约 0.9–1.0 space，默认 1.0；线位见 [SignatureContext]。
+     * 改任一值必须同时升 [rules_version]。
+     */
+    val key_signature_symbol_width_spaces: Double = 1.0,
+    val key_signature_symbol_gap_spaces: Double = 0.25,
+    /** 谱号盒右缘到签名组左缘、调号到拍号、以及签名组到首列的实际间隙（space）。 */
+    val signature_gap_after_clef_spaces: Double = 0.5,
+    val signature_gap_between_key_and_time_spaces: Double = 0.5,
+    val signature_gap_to_first_column_spaces: Double = 0.6,
+    /** 小节中途签名变化时，签名组左缘到小节线的净间隙（只用于间距下限）。 */
+    val signature_gap_after_barline_spaces: Double = 0.3,
+    /** 拍号每个数字的盒宽与单个数字的盒高（Bravura 时间签名数字 0.5 em 高）。 */
+    val time_signature_digit_width_spaces: Double = 1.8,
+    val time_signature_number_height_spaces: Double = 2.0,
     val notehead_width_spaces: Double = 1.18,
     val notehead_height_spaces: Double = 0.95,
     val text_font_height_spaces: Double = 1.30,
@@ -275,6 +291,21 @@ data class LayoutRules(
         }
         require(dynamic_gap_below_markers_spaces >= 0.0) {
             "dynamic_gap_below_markers_spaces 不能为负，实际 $dynamic_gap_below_markers_spaces"
+        }
+        require(key_signature_symbol_width_spaces > 0.0) {
+            "key_signature_symbol_width_spaces 必须 > 0，实际 $key_signature_symbol_width_spaces"
+        }
+        require(key_signature_symbol_gap_spaces >= 0.0) {
+            "key_signature_symbol_gap_spaces 不能为负，实际 $key_signature_symbol_gap_spaces"
+        }
+        require(signature_gap_after_clef_spaces >= 0.0 && signature_gap_between_key_and_time_spaces >= 0.0) {
+            "签名间隙不能为负"
+        }
+        require(signature_gap_to_first_column_spaces >= 0.0 && signature_gap_after_barline_spaces >= 0.0) {
+            "签名与首列/小节线的间隙不能为负"
+        }
+        require(time_signature_digit_width_spaces > 0.0 && time_signature_number_height_spaces > 0.0) {
+            "拍号数字尺寸必须 > 0"
         }
         // 路线 §7.4 / L-12：圈号/pima 与最近弦线的间距 ≥ 0.3 倍字号；0 会让标记贴线。
         require(tab_marker_gap_font_heights >= 0.30) {
@@ -411,7 +442,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.13.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.14.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。

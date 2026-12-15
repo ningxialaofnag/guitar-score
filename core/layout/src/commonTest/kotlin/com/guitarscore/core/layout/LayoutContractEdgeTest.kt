@@ -69,7 +69,8 @@ class LayoutContractEdgeTest {
         // 0.16.0：L-D6h 纵向实测（按实际字形重算上/下留白与 staff↔tab gap）。
         // 0.17.0：L-D10 和弦相邻二度临时记号错开（左包络变大）。
         // 0.22.0：L-D6i 力度记号字形（六线谱下方，实测下留白）。
-        assertEquals("layout-engine/0.22.0", withOverride.built_from.engine_version)
+        // 0.23.0：L-D6j 调号/拍号系统前缀（首行/行首缩进与签名字形）。
+        assertEquals("layout-engine/0.23.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))
