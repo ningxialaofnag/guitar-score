@@ -97,3 +97,61 @@
 - `ios/build_app.sh` 模拟器 debug：成功；`--audio-check` 截图确认新增「实测采集→回调」行。
 - `ios/build_app.sh` 真机 release 未签名包：成功（修模型通配后）。
 - 本机签名身份仍为 0、Xcode 账号仍未登录，**签名构建与安装本身尚未在本机跑过**。
+- 2026-12-15 晚确认：Xcode 有 `My Mac (Designed for iPad)` 目标；未签名构建成功，但 macOS 拒绝未签名/ad-hoc 包（`incorrect executable format` / `-10673`），详见 §6。
+
+## 6. Apple 芯片 Mac 上运行同一个 iPad 应用（"Designed for iPad"）
+
+用户 2026-12-15 晚提示本机是 Apple 芯片 MacBook，可按「Designed for iPad」运行 iPad 应用；
+此路径与真机共用同一套 Xcode 签名，**可以直接看效果并抓图**，但**仍是 Mac 的音频栈**，
+T-0007 的正式目标机型数据必须来自 iPad；Mac 数据只能作为旁证。
+
+### 6.1 已确认的事实（2026-12-15 实测）
+
+- 本机 Xcode 27.2 的 `-showdestinations` 列出了
+  `{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], name:My Mac }`，
+  说明工程可直接选「My Mac (Designed for iPad)」运行，不需要改工程为 Mac Catalyst。
+- 用 `-destination 'platform=macOS,arch=arm64,variant=Designed for iPad'` 加
+  `CODE_SIGNING_ALLOWED=NO` **能构建成功**，产物仍是 `Debug-iphoneos/GuitarScore.app`
+  （arm64、`DTPlatformName=iphoneos`）。
+- 但 macOS **不会**运行未签名或 ad-hoc 签名的 iphoneos 包：
+  - 直接 `open .../GuitarScore.app` → `The application cannot be opened because it has an
+    incorrect executable format.`
+  - 按系统结构包成 `GuitarScore.app/Wrapper/GuitarScore.app` + `WrappedBundle` 软链，
+    ad-hoc 签名后 `open` → `_LSOpenURLsWithCompletionHandler() failed with error -10673.`
+  - 本机 `security find-identity -v -p codesigning` 仍是 **0 valid identities**，
+    Xcode 尚未登录 Apple ID；这就是当前唯一阻塞。未签名包**不能**当作本路径已验证。
+  -（参考：真正安装的 iPad 应用如 `/Applications/MuseScore.app` 是
+   `Wrapper/MuseScore.app` + `WrappedBundle` 结构，且有 Apple 团队签名与 App Store 元数据；
+   Xcode 的「My Mac (Designed for iPad)」运行也要求 Team 描述文件包含这台 Mac。）
+
+### 6.2 登录 Apple ID 后的用法
+
+```bash
+# 与 iPad 共用同一个 Team；脚本会调用 xcodebuild 自动签名并包装成系统结构
+bash ios/run_on_mac.sh
+# 已有多个签名身份时显式指定
+TEAM_ID=XXXXXXXXXX bash ios/run_on_mac.sh
+```
+
+脚本 `ios/run_on_mac.sh`：
+- 构建目标 `platform=macOS,arch=arm64,variant=Designed for iPad`，Debug 配置；
+- `-allowProvisioningUpdates -allowProvisioningDeviceRegistration` 自动注册本机 Mac 到 Team；
+- 把产物包装到 `ios/build/macos-ipad/GuitarScore.app`（`Wrapper/` + `WrappedBundle`）并 `open`；
+- 没有签名身份时在构建前退出并提示登录 Xcode，不浪费编译时间。
+
+**状态：脚本已写好但成功路径尚未验证**（本机没有签名身份）；首次登录后需要实跑一次，
+确认 macOS 是否接受这个由 xcodebuild 签名、但没有 App Store `BundleMetadata.plist` 的外层包装。
+若系统仍拒绝，备选是直接在 Xcode GUI 选「My Mac (Designed for iPad)」点 Run，或使用真机 iPad。
+
+### 6.3 模拟器（已经能看效果）
+
+`xcrun simctl` 的 iPad 模拟器一直在跑同一份 commonMain 界面，之前所有 iOS 截图都来自它；
+本机 Xcode 安装没有 `Simulator.app`（`Contents/Developer/Applications` 不存在），所以只能无头
+`simctl` 启动/截图，模拟器没有可用的麦克风输入（`--audio-check-start` 明确报
+「iOS 模拟器没有可用的实时麦克风输入」）。因此：
+
+| 路径 | 能看界面/抓图 | 能测真实麦克风采集→回调 |
+|---|---|---|
+| iPad 模拟器 | 能（已用） | 不能（无音频输入） |
+| Mac 原生 Designed for iPad | 签名后能 | 能（Mac 麦克风，**旁证**） |
+| iPad 真机 | 能 | 能（**T-0007 正式口径**） |
