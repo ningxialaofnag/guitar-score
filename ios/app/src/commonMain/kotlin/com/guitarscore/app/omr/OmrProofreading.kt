@@ -128,7 +128,84 @@ sealed interface OmrUiState {
         val acknowledged: Set<String> = emptySet(),
         val savedScoreId: String? = null,
         val saveError: String? = null,
-    ) : OmrUiState
+        /** 校对页的撤销/重做历史；换页重新识别会清零。 */
+        val history: ProofreadingHistory = ProofreadingHistory(),
+    ) : OmrUiState {
+
+        /**
+         * 校对页把一次成功的乐谱修改放进状态：只有乐谱真的变化才入栈，
+         * 新修改清空重做栈，同时清掉「已保存」标记让保存按钮回来。
+         * 无操作（例如把拍号设成当前已有值）不产生历史。
+         */
+        fun withEditedScore(newScore: Score): Ready {
+            if (newScore == model.score) return this
+            return copy(
+                model = model.withScore(newScore),
+                savedScoreId = null,
+                saveError = null,
+                history = history.record(model.score),
+            )
+        }
+
+        fun undoEdit(): Ready {
+            val (nextHistory, previous) = history.undo(model.score) ?: return this
+            return copy(
+                model = model.withScore(previous),
+                savedScoreId = null,
+                saveError = null,
+                history = nextHistory,
+            )
+        }
+
+        fun redoEdit(): Ready {
+            val (nextHistory, nextScore) = history.redo(model.score) ?: return this
+            return copy(
+                model = model.withScore(nextScore),
+                savedScoreId = null,
+                saveError = null,
+                history = nextHistory,
+            )
+        }
+    }
+}
+
+/** 校对页最多保留的撤销步数（超出丢最旧的一步）。 */
+const val MAX_PROOFREADING_UNDO = 32
+
+/**
+ * 纯数据的历史栈：`undoStack` 存修改前的乐谱快照，`redoStack` 存被撤销的乐谱。
+ * 不依赖界面，便于在单测里直接验证「改 → 撤 → 重做 → 新修改清空重做」。
+ */
+data class ProofreadingHistory(
+    val undoStack: List<Score> = emptyList(),
+    val redoStack: List<Score> = emptyList(),
+) {
+    val canUndo: Boolean get() = undoStack.isNotEmpty()
+    val canRedo: Boolean get() = redoStack.isNotEmpty()
+
+    /** 记录一次新修改之前的状态：重做栈被清空，撤销栈只留最近 32 步。 */
+    fun record(previous: Score): ProofreadingHistory = copy(
+        undoStack = (undoStack + previous).takeLast(MAX_PROOFREADING_UNDO),
+        redoStack = emptyList(),
+    )
+
+    /** 没有可撤销项时返回 null；否则返回新历史与应恢复的乐谱。 */
+    fun undo(current: Score): Pair<ProofreadingHistory, Score>? {
+        val previous = undoStack.lastOrNull() ?: return null
+        return copy(
+            undoStack = undoStack.dropLast(1),
+            redoStack = (redoStack + current).takeLast(MAX_PROOFREADING_UNDO),
+        ) to previous
+    }
+
+    /** 没有可重做项时返回 null；否则返回新历史与应重新应用的乐谱。 */
+    fun redo(current: Score): Pair<ProofreadingHistory, Score>? {
+        val next = redoStack.lastOrNull() ?: return null
+        return copy(
+            undoStack = (undoStack + current).takeLast(MAX_PROOFREADING_UNDO),
+            redoStack = redoStack.dropLast(1),
+        ) to next
+    }
 }
 
 /** Stable identity of an analyzer issue across re-validation. */

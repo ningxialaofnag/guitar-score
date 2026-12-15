@@ -85,6 +85,8 @@ internal fun ProofreadingScreen(
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -165,6 +167,8 @@ internal fun ProofreadingScreen(
                 onAdoptStringNumber = onAdoptStringNumber,
                 onAdoptLeftHandFinger = onAdoptLeftHandFinger,
                 onSetTimeSignature = onSetTimeSignature,
+                onUndo = onUndo,
+                onRedo = onRedo,
             )
         }
     }
@@ -345,6 +349,8 @@ private fun ReadyPanel(
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
 ) {
     val model = state.model
     // 选中项按页图像身份记住：改音高/时值会换 model，但不应丢掉当前选中的音。
@@ -583,6 +589,21 @@ private fun ReadyPanel(
                 BasicText(
                     text = "${model.elapsedMs} ms",
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SmallButton("撤销", enabled = state.history.canUndo, onClick = onUndo)
+                Spacer(Modifier.width(6.dp))
+                SmallButton("重做", enabled = state.history.canRedo, onClick = onRedo)
+                Spacer(Modifier.width(8.dp))
+                BasicText(
+                    text = "保留最近 $MAX_PROOFREADING_UNDO 步；换页会重新识别",
+                    style = TextStyle(fontSize = 10.sp, color = MUTED),
+                    modifier = Modifier.weight(1f),
                 )
             }
             Spacer(Modifier.height(6.dp))

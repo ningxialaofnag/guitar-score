@@ -13,6 +13,7 @@ import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.core.semantic.ScoreSemantics
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -623,4 +624,52 @@ class ProofreadingFlowTest {
         assertNull(ProofreadingEdits.setTimeSignature(score, 0, 4, 3))
         assertNull(ProofreadingEdits.setTimeSignature(score, 0, 4, 64))
     }
+    @Test
+    fun editHistoryUndoesRedoesAndNewEditClearsRedo() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val note = score.measures.flatMap { it.voices }.flatMap { it.events }.first { !it.is_rest }
+        val edited = ProofreadingEdits.transposeNote(score, note.note_id, 1)
+        assertNotNull(edited)
+        var history = ProofreadingHistory()
+        assertFalse(history.canUndo)
+        assertFalse(history.canRedo)
+        assertNull(history.undo(edited))
+
+        // 修改后入栈：撤销恢复旧谱，重做恢复新谱，两步都只动状态不动乐谱对象本身。
+        history = history.record(score)
+        assertTrue(history.canUndo)
+        val undone = history.undo(edited)
+        assertNotNull(undone)
+        assertEquals(score, undone.second)
+        val afterUndo = undone.first
+        assertFalse(afterUndo.canUndo)
+        assertTrue(afterUndo.canRedo)
+
+        val redone = afterUndo.redo(score)
+        assertNotNull(redone)
+        assertEquals(edited, redone.second)
+        assertTrue(redone.first.canUndo)
+        assertFalse(redone.first.canRedo)
+
+        // 从撤销后的状态再改一次（这里改拍号）应清空重做栈。
+        val newer = ProofreadingEdits.setTimeSignature(score, 0, 3, 4)
+        assertNotNull(newer)
+        val afterNewEdit = afterUndo.record(score)
+        assertFalse(afterNewEdit.canRedo)
+        assertEquals(score, afterNewEdit.undo(newer)?.second)
+        assertNull(afterNewEdit.redo(newer))
+    }
+
+    @Test
+    fun editHistoryKeepsOnlyTheMostRecentUndoSteps() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        var history = ProofreadingHistory()
+        for (revision in 1..(MAX_PROOFREADING_UNDO + 5)) {
+            history = history.record(score.copy(score_revision = revision.toLong()))
+        }
+        assertEquals(MAX_PROOFREADING_UNDO, history.undoStack.size)
+        assertEquals(6L, history.undoStack.first().score_revision)
+        assertEquals((MAX_PROOFREADING_UNDO + 5).toLong(), history.undoStack.last().score_revision)
+    }
+
 }

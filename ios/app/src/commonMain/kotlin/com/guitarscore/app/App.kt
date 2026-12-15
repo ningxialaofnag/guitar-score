@@ -719,48 +719,42 @@ fun GuitarScoreApp(
                 val noteId = issue.note_id ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.applySlurAsTie(current.model.score, noteId)
                 if (fixed != null) {
-                    val updated = current.model.withScore(fixed)
-                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                    omrState = current.withEditedScore(fixed)
                 }
             },
             onTransposeNote = { noteId, semitones ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.transposeNote(current.model.score, noteId, semitones)
                 if (fixed != null) {
-                    val updated = current.model.withScore(fixed)
-                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                    omrState = current.withEditedScore(fixed)
                 }
             },
             onSetNoteDuration = { noteId, durationTick ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.setNoteDuration(current.model.score, noteId, durationTick)
                 if (fixed != null) {
-                    val updated = current.model.withScore(fixed)
-                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                    omrState = current.withEditedScore(fixed)
                 }
             },
             onAdoptRightHandFingering = { noteId, letter ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.applyRightHandFingering(current.model.score, noteId, letter)
                 if (fixed != null) {
-                    val updated = current.model.withScore(fixed)
-                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                    omrState = current.withEditedScore(fixed)
                 }
             },
             onAdoptStringNumber = { noteId, stringNumber ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.applyStringNumber(current.model.score, noteId, stringNumber)
                 if (fixed != null) {
-                    val updated = current.model.withScore(fixed)
-                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                    omrState = current.withEditedScore(fixed)
                 }
             },
             onAdoptLeftHandFinger = { noteId, finger ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.applyLeftHandFinger(current.model.score, noteId, finger)
                 if (fixed != null) {
-                    val updated = current.model.withScore(fixed)
-                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                    omrState = current.withEditedScore(fixed)
                 }
             },
             onSetTimeSignature = { measureIndex, beats, beatType ->
@@ -772,8 +766,7 @@ fun GuitarScoreApp(
                     beatType,
                 )
                 if (fixed != null) {
-                    val updated = current.model.withScore(fixed)
-                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                    omrState = current.withEditedScore(fixed)
                 }
             },
             onToggleAck = { issue ->
@@ -781,6 +774,14 @@ fun GuitarScoreApp(
                 val key = issueKey(issue)
                 val nextAck = if (key in current.acknowledged) current.acknowledged - key else current.acknowledged + key
                 omrState = current.copy(acknowledged = nextAck)
+            },
+            onUndo = {
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                omrState = current.undoEdit()
+            },
+            onRedo = {
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                omrState = current.redoEdit()
             },
         )
         return
