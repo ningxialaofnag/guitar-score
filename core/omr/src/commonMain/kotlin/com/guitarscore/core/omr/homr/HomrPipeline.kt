@@ -65,6 +65,12 @@ class HomrPipeline(
      * the fingering algorithm. Off by default to keep homr-generated parity.
      */
     private val skipTabSystems: Boolean = false,
+    /**
+     * P3 guitar rule: old guitar editions often print a plain G2 clef and still expect
+     * sounding pitch an octave below written pitch. Treat plain G2 as 8vb; explicit
+     * G2 8vb/8va tokens are left alone. On by default for this guitar app.
+     */
+    private val assumeGuitarOctaveClef: Boolean = true,
 ) {
     fun recognizePage(
         rgb: HomrRgbImage,
@@ -177,6 +183,7 @@ class HomrPipeline(
         val document = generateHomrMusicXmlDocument(
             HomrXmlGeneratorArguments(largePage = largePage), voices, title, inheritedTimes,
             normalizeClefOctaves = true,
+            assumeGuitarOctaveClef = assumeGuitarOctaveClef,
         )
         val xml = document.xml
         // P3: handwritten fingering circles stay candidate-only; never mutate the

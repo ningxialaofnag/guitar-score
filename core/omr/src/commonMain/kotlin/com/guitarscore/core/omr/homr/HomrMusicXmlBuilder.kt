@@ -53,6 +53,13 @@ internal class HomrPartBuilder(
     inherited: HomrTimeSignature?,
     /** Keep the written pitch for clef-octave-change (standard MusicXML); see generateHomrMusicXml. */
     private val normalizeClefOctaves: Boolean = false,
+    /**
+     * Guitar rule: a plain treble clef (G2 without an octave mark) is an 8vb clef,
+     * i.e. the written pitch sounds an octave lower. Only effective together with
+     * [normalizeClefOctaves], which keeps the note pitch written; a raw homr token
+     * list has no note-octave value to distinguish.
+     */
+    private val assumeGuitarOctaveClef: Boolean = false,
 ) {
     private val groups: List<HomrSymbolChord> = groupIntoChords(voice)
     private val divisionInfo: HomrDivisionInfo = divisionAndMeasureLengths(groups)
@@ -179,12 +186,20 @@ internal class HomrPartBuilder(
             if (clef.rhythm.startsWith("clef")) {
                 val signAndLine = clef.rhythm.split("_")[1]
                 val octaves = HomrVocabulary.octavesOfClef(clef.rhythm)
+                val emittedOctaves = if (
+                    normalizeClefOctaves && assumeGuitarOctaveClef &&
+                    signAndLine == "G2" && octaves == 0
+                ) {
+                    -1
+                } else {
+                    octaves
+                }
                 val staff = getStaff(clef)
                 val clefItem = HomrXmlClef(
                     staff = staff,
                     sign = signAndLine[0].toString(),
                     line = signAndLine[1].toString(),
-                    octaveChange = octaves,
+                    octaveChange = emittedOctaves,
                     time = time,
                 )
                 measure.items.add(clefItem)

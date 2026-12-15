@@ -44,4 +44,36 @@ class GuitarOctaveNormalizationTest {
         val legacy = generateHomrMusicXml(HomrXmlGeneratorArguments(), tokens, "guitar", null)
         assertTrue(legacy.contains("<step>C</step><octave>4</octave>"), "homr legacy folds octave into pitch")
     }
+
+    @Test
+    fun plainGuitarTrebleClefGetsImplicit8vb() {
+        val tokens = listOf(voice("clef_G2"))
+        val xml = generateHomrMusicXml(
+            HomrXmlGeneratorArguments(), tokens, "guitar", null,
+            normalizeClefOctaves = true,
+            assumeGuitarOctaveClef = true,
+        )
+        assertTrue(
+            xml.contains("<clef-octave-change>-1</clef-octave-change>"),
+            "plain G2 must be written as an explicit 8vb clef",
+        )
+        assertTrue(xml.contains("<step>C</step><octave>5</octave>"), "written C5 expected")
+        val score = MusicXmlScoreParser().parse(xml.toByteArray(), ScoreFormat.MUSICXML)
+        val midis = score.measures.flatMap { m -> m.voices.flatMap { v -> v.events.filter { !it.is_rest } } }
+            .map { it.pitch_midi }
+        assertEquals(listOf(60, 64, 67, 60), midis, "sounding MIDI under implicit guitar 8vb")
+    }
+
+    @Test
+    fun implicitGuitarOctaveIsOptInAndLeavesPlainG2AloneWhenOff() {
+        val tokens = listOf(voice("clef_G2"))
+        val xml = generateHomrMusicXml(
+            HomrXmlGeneratorArguments(), tokens, "guitar", null,
+            normalizeClefOctaves = true,
+        )
+        assertTrue(
+            !xml.contains("<clef-octave-change>"),
+            "plain G2 must stay plain unless the guitar rule is enabled",
+        )
+    }
 }

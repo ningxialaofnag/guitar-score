@@ -58,6 +58,11 @@ fun generateHomrMusicXmlDocument(
     title: String,
     inheritedTimes: List<HomrTimeSignature?>? = null,
     normalizeClefOctaves: Boolean = false,
+    /**
+     * Guitar rule: plain G2 clefs mean 8vb (written pitch sounds an octave lower).
+     * Only meaningful with [normalizeClefOctaves].
+     */
+    assumeGuitarOctaveClef: Boolean = false,
 ): HomrMusicXmlDocument {
     val root = HomrXmlElement("score-partwise", linkedMapOf("version" to "4.0"))
     root.children.add(buildWork(title))
@@ -84,7 +89,10 @@ fun generateHomrMusicXmlDocument(
         if (inheritedTimes != null && index < inheritedTimes.size) {
             inherited = inheritedTimes[index]
         }
-        HomrPartBuilder(staff, part, if (index == 0) metronome else null, inherited, normalizeClefOctaves).build()
+        HomrPartBuilder(
+            staff, part, if (index == 0) metronome else null, inherited,
+            normalizeClefOctaves, assumeGuitarOctaveClef,
+        ).build()
         for (complete in HOMR_XML_PASSES) complete(part)
     }
     shortenMeasureRestsInPickup(parts)
@@ -112,7 +120,10 @@ fun generateHomrMusicXml(
     title: String,
     inheritedTimes: List<HomrTimeSignature?>? = null,
     normalizeClefOctaves: Boolean = false,
-): String = generateHomrMusicXmlDocument(args, staffs, title, inheritedTimes, normalizeClefOctaves).xml
+    assumeGuitarOctaveClef: Boolean = false,
+): String = generateHomrMusicXmlDocument(
+    args, staffs, title, inheritedTimes, normalizeClefOctaves, assumeGuitarOctaveClef,
+).xml
 
 /**
  * The last time signature of each part of a generated MusicXML document, e.g. to

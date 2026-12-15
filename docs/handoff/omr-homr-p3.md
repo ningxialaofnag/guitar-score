@@ -67,6 +67,20 @@
   的 ERROR 级问题提示，不在导出前静默改成延音线（改与不改都要让用户看到依据）。校对界面需支持
   这类问题的逐条确认/修正，这也是 P3 剩余 UI 工作的一部分。
 
+### 1.7 吉他省写 8vb 规则（普通 G2 谱号）
+
+- 真实老版吉他谱常把 8vb 省写成普通 G2：谱面音高是书写音高，实际发声低一个八度。
+  real-sweep 的 1,544 个 `ok` 页里有 1,238 页是普通 G2、仅 244 页带 `G2(-1)`；此前链路只处理
+  显式 8vb，真实页实音整体高一个八度（例如 p0033 首音书写 C5 被当成 MIDI 72）。
+- `HomrPipeline` 新增 `assumeGuitarOctaveClef`（默认 `true`，本产品是吉他谱）：在
+  `normalizeClefOctaves` 生成标准 MusicXML 时，把未带八度记号的 G2 写成语义等价的
+  `<clef-octave-change>-1</clef-octave-change>`，`<pitch>` 保持书写音高；显式
+  `clef_G2_8vb` / `clef_G2_8va` 原样保留，不重复位移。设为 `false` 可关闭。
+- 回归：`GuitarOctaveNormalizationTest.plainGuitarTrebleClefGetsImplicit8vb` 断言普通 G2 下
+  书写 C5 解析为发声中音 C4（MIDI 60），并保留关闭开关的对照用例；真实扫描页 doc01 p0033
+  重新跑通（2,173×3,071、8 系统、217 音符），首音书写 C5 现在输出 `soundingMidi=60`。
+  与 homr 1.0.0 的 token LCS 与 bbox 对照测试继续通过。
+
 ## 2. 尚未完成（P3 剩余，不粉饰）
 
 - **校对界面**：`ios:app` 目前只有曲库/看谱/编辑/演奏/批注/听音页，没有「识别导入 → 校对」页面；
