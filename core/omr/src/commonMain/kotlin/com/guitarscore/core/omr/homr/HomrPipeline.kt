@@ -12,13 +12,20 @@
 package com.guitarscore.core.omr.homr
 
 import com.guitarscore.core.omr.GrayImage
+import com.guitarscore.core.omr.OmrDeskewer
 import com.guitarscore.core.omr.OmrFingering
 import com.guitarscore.core.omr.OmrFingeringDetector
 import com.guitarscore.core.omr.OmrRightHandFingering
 import com.guitarscore.core.omr.OmrRightHandFingeringDetector
+import com.guitarscore.core.omr.PageLayout
+import com.guitarscore.core.omr.PixelRect
 import com.guitarscore.core.omr.detectPageLayout
 import com.guitarscore.core.omr.notationOnlyPage
 import com.guitarscore.core.omr.StaffKind
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.sin
 
 class HomrPipelineSessions(
     val segnet: HomrOnnxSession,
@@ -211,13 +218,12 @@ class HomrPipeline(
         val detector = fingeringDetector
         val rightHandDetector = rightHandFingeringDetector
         val originalGray = if (detector != null || rightHandDetector != null) HomrGrayscale.fromRgb(rgb) else null
-        val layout = originalGray?.let { runCatching { detectPageLayout(it) }.getOrNull() }
-        val fingerings = if (detector != null && originalGray != null) {
-            runCatching { detector.detect(originalGray, layout) }.getOrDefault(emptyList())
-        } else emptyList()
-        val rightHandFingerings = if (rightHandDetector != null && originalGray != null && layout != null) {
-            runCatching { rightHandDetector.detect(originalGray, layout) }.getOrDefault(emptyList())
-        } else emptyList()
+        val fingeringCandidates = originalGray?.let {
+            detectFingeringCandidates(it, detector, rightHandDetector)
+        }
+        val fingerings = fingeringCandidates?.fingerings ?: emptyList()
+        val rightHandFingerings = fingeringCandidates?.rightHandFingerings ?: emptyList()
+        val fingeringLayout = fingeringCandidates?.layout
         val noteTokens = ArrayList<Pair<Int, Int>>()
         val noteCenters = ArrayList<Pair<Float, Float>>()
         for ((vi, voice) in voices.withIndex()) for ((ti, sym) in voice.withIndex()) {
@@ -249,15 +255,7 @@ class HomrPipeline(
             pimaCenters.add(c)
         }
         val rightHandMatches = rightHandFingerings.mapNotNull { f ->
-            val pitch = layout?.systems?.filter { it.kind == StaffKind.NOTATION }?.minByOrNull { sys ->
-                val top = sys.lines.first().y
-                val bottom = sys.lines.last().y
-                when {
-                    f.centerY < top -> top - f.centerY
-                    f.centerY > bottom -> f.centerY - bottom
-                    else -> 0.0
-                }
-            }?.linePitchPx ?: 12.0
+            val pitch = fingeringLayout?.systems?.getOrNull(f.systemIndex ?: -1)?.linePitchPx ?: 12.0
             var best = -1
             var bestDx = Double.MAX_VALUE
             var bestDy = Double.MAX_VALUE
@@ -291,5 +289,86 @@ class HomrPipeline(
             rightHandFingeringMatches = rightHandMatches,
             generatedNotes = document.notes,
         )
+    }
+}
+
+/** 手指法候选检测结果：候选坐标均已回到传入原图的坐标系。 */
+internal class HomrFingeringCandidates(
+    val fingerings: List<OmrFingering>,
+    val rightHandFingerings: List<OmrRightHandFingering>,
+    /** 去倾斜图上的版面（系统编号与候选的 `systemIndex` 对应）；切版失败时为 null。 */
+    val layout: PageLayout?,
+)
+
+/**
+ * 在整页原图上找左手圈号与右手字母候选。
+ *
+ * 斜页上直接对原图做 [detectPageLayout] 会得到 0 个系统（doc12 p0030 原图实测 systems=0，
+ * 去倾斜后 7 个），右手字母一个都出不来。这里与 [OmrPageRecognizer] 一样先整页去倾斜，
+ * 再做版面与字形检测，最后把候选坐标按同一角度转回原图，供校对页叠加与音符挂接。
+ */
+internal fun detectFingeringCandidates(
+    originalGray: GrayImage,
+    fingeringDetector: OmrFingeringDetector?,
+    rightHandDetector: OmrRightHandFingeringDetector?,
+): HomrFingeringCandidates {
+    if (fingeringDetector == null && rightHandDetector == null) {
+        return HomrFingeringCandidates(emptyList(), emptyList(), null)
+    }
+    val deskew = runCatching { OmrDeskewer().deskew(originalGray) }.getOrNull()
+    val detectionGray = deskew?.image ?: originalGray
+    val layout = runCatching { detectPageLayout(detectionGray) }.getOrNull()
+    val detectedFingerings = if (fingeringDetector != null) {
+        runCatching { fingeringDetector.detect(detectionGray, layout) }.getOrDefault(emptyList())
+    } else emptyList()
+    val detectedRightHand = if (rightHandDetector != null && layout != null) {
+        runCatching { rightHandDetector.detect(detectionGray, layout) }.getOrDefault(emptyList())
+    } else emptyList()
+    val mapping = deskew?.takeIf { it.applied }?.let {
+        DeskewMapping(it.estimate.angleDegrees, originalGray.width, originalGray.height)
+    }
+    val fingerings = if (mapping != null) {
+        detectedFingerings.map { f ->
+            val (x, y) = mapping.point(f.centerX, f.centerY)
+            f.copy(centerX = x, centerY = y, bbox = mapping.rect(f.bbox))
+        }
+    } else detectedFingerings
+    val rightHandFingerings = if (mapping != null) {
+        detectedRightHand.map { f ->
+            val (x, y) = mapping.point(f.centerX, f.centerY)
+            f.copy(centerX = x, centerY = y, bbox = mapping.rect(f.bbox))
+        }
+    } else detectedRightHand
+    return HomrFingeringCandidates(fingerings, rightHandFingerings, layout)
+}
+
+/**
+ * 去倾斜图 → 原图坐标的映射。与 [OmrDeskewer.deskew] 里 `rotate(image, -angle)` 互逆：
+ * 若去倾斜把原图旋转了 -angle，则候选坐标要按 +angle 绕同一中心转回去。
+ */
+private class DeskewMapping(angleDegrees: Double, private val width: Int, private val height: Int) {
+    private val cosA = cos(angleDegrees * PI / 180.0)
+    private val sinA = sin(angleDegrees * PI / 180.0)
+    private val cx = (width - 1) / 2.0
+    private val cy = (height - 1) / 2.0
+
+    fun point(x: Double, y: Double): Pair<Double, Double> {
+        val dx = x - cx
+        val dy = y - cy
+        return (cx + dx * cosA - dy * sinA) to (cy + dx * sinA + dy * cosA)
+    }
+
+    fun rect(bbox: PixelRect): PixelRect {
+        val corners = listOf(
+            point(bbox.left.toDouble(), bbox.top.toDouble()),
+            point(bbox.right.toDouble(), bbox.top.toDouble()),
+            point(bbox.left.toDouble(), bbox.bottom.toDouble()),
+            point(bbox.right.toDouble(), bbox.bottom.toDouble()),
+        )
+        val left = floor(corners.minOf { it.first }).toInt().coerceIn(0, width)
+        val top = floor(corners.minOf { it.second }).toInt().coerceIn(0, height)
+        val right = kotlin.math.ceil(corners.maxOf { it.first }).toInt().coerceIn(0, width)
+        val bottom = kotlin.math.ceil(corners.maxOf { it.second }).toInt().coerceIn(0, height)
+        return PixelRect(left, top, right, bottom)
     }
 }

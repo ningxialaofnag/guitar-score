@@ -211,3 +211,24 @@ class OmrRightHandFingeringDetector(val config: OmrRightHandFingeringConfig = ..
 - **不改变 MusicXML/音符**：候选项只进 `OmrPageReading`/`HomrRecognitionResult` 与校对页。
   T-0507 仍为 doing；真实设备耗时三关仍未满足。
 - 相关记录：ADR-014（`docs/adr/README.md`）。
+
+### 6.6 homr 管线端到端接线与去倾斜修复（第 22 批）
+
+- **发现并修复**：`HomrPipeline` 原先直接对未去倾斜原图 `detectPageLayout`，斜页得到 0 个系统，
+  `rightHandFingerings` 恒为空——doc12 p0030 原图实测 `systems=0`、去倾斜后 7 个（pima 的 `--no-deskew`
+  对照也是 0）。现抽出 `detectFingeringCandidates`：`OmrDeskewer` 整页去倾斜 → 版面 → 字形/圈号检测 →
+  用 `DeskewMapping` 按同一角度把中心和 bbox 转回原图坐标（校对页叠加、音符挂接都用原图坐标）。
+  左手圈号与右手字母走同一条路径。
+- **回归测试**：`HomrFingeringCandidatesTest`（合成 1.5° 斜页检出 `m` 且映射回原图中心 ≤3px；
+  平直页坐标不变）。
+- **CLI**：`omr-corpus homr-kotlin --dump-fingerings <tsv>` 输出左右手候选与挂接行；灰度 PNG 直接读
+  栅格值并复制 R=G=B（ImageIO 的 `getRGB` 会把灰度当线性空间转 sRGB，同一页实测 pima 候选从 15
+  掉到 10）。App 端 iOS `Bitmap.readPixels`、Android `Bitmap.getPixels` 得到的也是 R=G=B，CLI 与之同口径。
+- **真实模型端到端**（6 个 homr 模型，CPU，无标题/无 8vb）：
+  - doc12 p0030：8.5 s，右手 **15 候选 / 15 挂接**（a1/i5/m4/p5），与 §6.4 的独立 pima 检测一致；
+    左手圈号 14 候选 / 9 挂接。15 个候选按映射后坐标逐个裁剪目视，落点都在原图字母上。
+  - doc01 p0084：8.9 s，右手 **30 候选 / 29 挂接**（a3/i26/p1），与 §6.4 一致（1 个 i 未挂到音符）。
+  - doc16 p0001：10.6 s，右手 **0 候选**（该页只有未圈左手数字与力度），负对照成立。
+  - 管线输出仍只是候选：MusicXML 与 voices 不因手指法改变；`rightHandFingerings` 的
+    `systemIndex`/`layout` 来自去倾斜后的版面。
+- 本批**未**解决：贴符梁/符干字母的召回（§6.4 的 15/19）、圈内 pima、字体覆盖。后续批次继续。

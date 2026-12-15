@@ -40,6 +40,7 @@ internal fun homrKotlin(args: List<String>): Int {
     val dumpStages = option(args, "dump-stages")?.let { Paths.get(it) }
     val dumpStaffInfo = option(args, "dump-staff-info")?.let { Paths.get(it) }
     val dumpTokens = option(args, "dump-tokens")?.let { Paths.get(it) }
+    val dumpFingerings = option(args, "dump-fingerings")?.let { Paths.get(it) }
     val guitarOctave = args.contains("--guitar-8vb")
 
     val image: BufferedImage = Files.newInputStream(page).use { ImageIO.read(it) }
@@ -47,13 +48,29 @@ internal fun homrKotlin(args: List<String>): Int {
     val width = image.width
     val height = image.height
     val rgb = ByteArray(width * height * 3)
-    for (y in 0 until height) {
-        for (x in 0 until width) {
-            val v = image.getRGB(x, y)
-            val i = (y * width + x) * 3
-            rgb[i] = ((v shr 16) and 0xFF).toByte()
-            rgb[i + 1] = ((v shr 8) and 0xFF).toByte()
-            rgb[i + 2] = (v and 0xFF).toByte()
+    // 灰度 PNG 直接取栅格值再复制到 R=G=B：ImageIO 的 getRGB 会把灰度当线性色彩空间
+    // 转 sRGB，笔画对比度被改（pima 抽样实测同一页候选从 15 掉到 10）。App 端解码
+    // 灰度页得到的也是 R=G=B 的原始采样，CLI 要与 App 同口径。
+    if (image.type == BufferedImage.TYPE_BYTE_GRAY) {
+        val raster = image.raster
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                val gray = raster.getSample(x, y, 0) and 0xFF
+                val i = (y * width + x) * 3
+                rgb[i] = gray.toByte()
+                rgb[i + 1] = gray.toByte()
+                rgb[i + 2] = gray.toByte()
+            }
+        }
+    } else {
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                val v = image.getRGB(x, y)
+                val i = (y * width + x) * 3
+                rgb[i] = ((v shr 16) and 0xFF).toByte()
+                rgb[i + 1] = ((v shr 8) and 0xFF).toByte()
+                rgb[i + 2] = (v and 0xFF).toByte()
+            }
         }
     }
 
@@ -113,6 +130,23 @@ internal fun homrKotlin(args: List<String>): Int {
                 }
             }
             Files.writeString(dumpTokens, sb.toString())
+        }
+        if (dumpFingerings != null) {
+            dumpFingerings.parent?.let { Files.createDirectories(it) }
+            val sb = StringBuilder("kind\tsource\tvalue\tcx\tcy\tconfidence\tvoice\ttoken\n")
+            for (f in result.fingerings) {
+                sb.append("L\tcandidate\t${f.finger}\t${f.centerX}\t${f.centerY}\t${f.confidence}\t\t\n")
+            }
+            for (m in result.fingeringMatches) {
+                sb.append("L\tmatch\t${m.finger}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\n")
+            }
+            for (f in result.rightHandFingerings) {
+                sb.append("R\tcandidate\t${f.letter}\t${f.centerX}\t${f.centerY}\t${f.confidence}\t\t\n")
+            }
+            for (m in result.rightHandFingeringMatches) {
+                sb.append("R\tmatch\t${m.letter}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\n")
+            }
+            Files.writeString(dumpFingerings, sb.toString())
         }
         val noteCount = result.voices.sumOf { v -> v.count { it.rhythm.startsWith("note") } }
         if (tsv != null) {
