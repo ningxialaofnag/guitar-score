@@ -588,10 +588,21 @@ class FingeringSolverImpl(
         // 延音：同音高配对（起点 → 纯终点），终点给出 endMs。
         val ties = ArrayList<FingeringTie>()
         val openTies = HashMap<Int, ArrayList<Pair<Int, Int>>>()
+        // H-15：纯延音终点不进入 chords，但终点上的揉弦标记要求被延音的那个源音
+        // 也不能是空弦；配对成功时把旗标补给源音。若源音早已按揉弦过滤则幂等。
+        fun markTieSourceVibrato(source: Pair<Int, Int>) {
+            val chord = chords[source.first]
+            val note = chord.notes[source.second]
+            if (note.vibrato) return
+            val notes = chord.notes.toMutableList()
+            notes[source.second] = note.copy(vibrato = true)
+            chords[source.first] = chord.copy(notes = notes)
+        }
         for (event in events) {
             val tie = event.source_event.tie ?: continue
             if (event.is_rest) continue
             val pitch = event.pitch_midi ?: continue
+            val eventVibrato = event.source_event.techniques?.vibrato != null
             if (tie.is_tie_start && !tie.is_tie_stop) {
                 val position = noteKey[event.note_id] ?: continue
                 openTies.getOrPut(pitch) { ArrayList() } += position
@@ -599,6 +610,7 @@ class FingeringSolverImpl(
                 val stack = openTies[pitch]
                 if (stack.isNullOrEmpty()) continue
                 val source = stack.removeAt(stack.lastIndex)
+                if (eventVibrato) markTieSourceVibrato(source)
                 ties += FingeringTie(
                     fromChordIndex = source.first,
                     fromNoteIndex = source.second,
@@ -610,6 +622,7 @@ class FingeringSolverImpl(
                 val stack = openTies[pitch]
                 if (!stack.isNullOrEmpty()) {
                     val source = stack.removeAt(stack.lastIndex)
+                    if (eventVibrato) markTieSourceVibrato(source)
                     ties += FingeringTie(
                         fromChordIndex = source.first,
                         fromNoteIndex = source.second,

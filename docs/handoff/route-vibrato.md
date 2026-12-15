@@ -20,19 +20,24 @@ H-15：需要揉弦（vibrato）的音**不得为空弦**。空弦没有左手�
   路径（`unsolvable`），不会退回空弦。
 - `MelodyLinePlanner.candidatesFor` 同样过滤，保证 F-02 的旋律「首选档」也不把
   空弦当作可行位置；否则首选档会是引擎永远选不到的空弦，并产生错误的旋律破坏分。
+- 纯延音终点不进入 `chords`，但揉弦标记可以记在延音终点上：配对成功时把终点的
+  `vibrato` 回填给被延音的源音，源音候选随之过滤（幂等）。否则「前音空弦、延音
+  终点揉弦」会绕过 H-15。
 - 契约未改：`FingeringNote` 是引擎内部问题结构，`FingeringResult` 不带此旗标；
   诊断结构也未新增字段。
 
 ## 3. 验证
 
-- 新增 `VibratoConstraintTest` 3 例：
+- 新增 `VibratoConstraintTest` 4 例：
   1. E4 无揉弦时选 1 弦空弦；`vibrato=true` 时改选 2 弦 5 品，且旋律代价为 0
      （证明旋律首选档也遵守 H-15）。
   2. E2 在标准定弦上只有 6 弦空弦；`vibrato=true` 时没有候选并报 1 条
      `unsolvable`，不造空弦退路。
   3. 通过 `FingeringSolverImpl.solve(LinearTimeline, …)` 走契约入口，源事件
      `techniques.vibrato` 非空时输出 2 弦 5 品（证明转换接线）。
-- `:core:fingering:jvmTest` **269 → 272** 全绿。
+  4. 源音是空弦 E4、纯延音终点带揉弦：源音仍改为 2 弦 5 品，且只有 1 条
+     assignment（纯终点不产生新 assignment）；终点不带揉弦时保持 1 弦空弦。
+- `:core:fingering:jvmTest` **269 → 273** 全绿。
 - 五首 / 十段 route-metrics 逐项不变（五首 72.4/99.7/96.7/0.49、十段
   68.0/91.8/95.1/0.46，硬约束 0/0）：现有语料没有 vibrato 事件，本批只改变
   带揉弦音符的可行域。

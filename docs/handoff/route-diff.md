@@ -67,7 +67,7 @@
 | H-12 | 横按覆盖指定弦范围内的所有弦 | `HandShape`/`Barre` 用 `stringRange` 连续区间，要求 1..6 且覆盖区间等于按响弦最小..最大；区间内空弦报错 | 已有（按“覆盖=弦区间”建模，非按每个不发声弦单独判断） |
 | H-13 | 横按时其余手指伸展从横按手指起算 | 食指在最低按弦品，其余手指从把位起算（`HandShape` 强制食指=最低按弦品；`HandShapeEnumerator` 按 `position+finger-1` 检查） | 部分（模型把“横按手指”固定为食指；非食指横按不生成，见枚举器已知限制） |
 | H-14 | 空弦不分配左手手指 | `FingerPlacement` 不变式 `candidate.isOpen == (finger == null)` | 已有 |
-| H-15 | 需要揉弦（vibrato）的音不得为空弦 | 2026-12-16 已落引擎侧：`FingeringNote.vibrato` 由 `LinearEvent.source_event.techniques.vibrato != null` 带入；`BeamFingeringSolver` 与 `MelodyLinePlanner` 的候选生成都过滤品位 0，过滤后无候选按物理无解报告；`VibratoConstraintTest` 3 例、`:core:fingering:jvmTest` 269→272；见 `docs/handoff/route-vibrato.md` | **已对齐（引擎侧）**。MusicXML 的 `<wavy-line>` 尚未写入 `vibrato`，真实导入暂不触发；H-16 泛音未做 | A2 另开批次补 MusicXML 揉弦往返（需区分 trill-mark）；H-16 与 §6.4 空弦软权重继续排在后续 |
+| H-15 | 需要揉弦（vibrato）的音不得为空弦 | 2026-12-16 已落引擎侧：`FingeringNote.vibrato` 由 `LinearEvent.source_event.techniques.vibrato != null` 带入；`BeamFingeringSolver` 与 `MelodyLinePlanner` 的候选生成都过滤品位 0，过滤后无候选按物理无解报告，纯延音终点上的揉弦旗标回填源音；`VibratoConstraintTest` 4 例、`:core:fingering:jvmTest` 269→273；见 `docs/handoff/route-vibrato.md` | **已对齐（引擎侧）**。MusicXML 的 `<wavy-line>` 尚未写入 `vibrato`，真实导入暂不触发；H-16 泛音未做 | A2 另开批次补 MusicXML 揉弦往返（需区分 trill-mark）；H-16 与 §6.4 空弦软权重继续排在后续 |
 | H-16 | 泛音必须落在泛音点，自然/人工泛音分开 | 检索不到 `harmonic`；候选枚举不区分泛音 | **未见** |
 | H-20 | 换把必须在可用时间窗内 | `HardConstraintFilter` 的换把模型：`availableMs = nextOnset - curOnset`，`ratio = required/available`，超阈值拒绝 | 已有（阈值 1.4× 等为初始工程值） |
 | H-21 | 时间不够判不可行，不是罚分 | 同上，`checkTransition` 返回不可行，`BeamFingeringSolver` 直接剪枝 | 已有 |

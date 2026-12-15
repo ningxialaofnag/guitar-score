@@ -1,6 +1,6 @@
 package com.guitarscore.core.fingering
 
-import com.guitarscore.contract.HarmonicTechnique
+import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.SolveOptions
 import com.guitarscore.contract.Techniques
 import com.guitarscore.contract.VibratoTechnique
@@ -101,5 +101,45 @@ class VibratoConstraintTest {
         val assignment = assertNotNull(result.candidates.single().assignments.singleOrNull())
         assertEquals(2, assignment.string_id, "源事件的 vibrato 必须传到引擎")
         assertEquals(5, assignment.fret)
+    }
+
+    @Test
+    fun vibratoOnAPureTieStopAlsoForbidsTheHeldOpenString() {
+        // 揉弦记在延音终点上时，被延音保持的源音同样不能是空弦。
+        fun solve(stopVibrato: Boolean): FingeringResult {
+            val start = ContractTimelineFixture.note(
+                noteId = "t1",
+                measureIndex = 0,
+                onsetTick = 0,
+                durationTick = 480,
+                midi = 64,
+                tieStart = true,
+            )
+            val stop = ContractTimelineFixture.note(
+                noteId = "t2",
+                measureIndex = 0,
+                onsetTick = 480,
+                durationTick = 480,
+                midi = 64,
+                tieStop = true,
+                techniques = if (stopVibrato) techniquesWithVibrato() else null,
+            )
+            return FingeringSolverImpl().solve(
+                ContractTimelineFixture.timeline(listOf(start, stop)),
+                FakeKbHandle(),
+                SolveOptions(beam_width = 64, max_candidates = 1, time_budget_ms = 5_000),
+            )
+        }
+
+        val plain = solve(stopVibrato = false)
+        val plainAssignment = plain.candidates.single().assignments.singleOrNull()
+        assertEquals(1, plainAssignment?.string_id)
+        assertEquals(0, plainAssignment?.fret)
+
+        val vibrato = solve(stopVibrato = true)
+        val assignment = vibrato.candidates.single().assignments.singleOrNull()
+        assertEquals(2, assignment?.string_id, "延音终点上的揉弦必须回到源音")
+        assertEquals(5, assignment?.fret)
+        assertEquals(1, vibrato.candidates.single().assignments.size, "纯延音终点不产生第二条 assignment")
     }
 }
