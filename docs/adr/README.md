@@ -40,14 +40,14 @@ C. ……
 
 ## 开工前必须落定的九条
 
-这九条不定，阶段 1 就是在流沙上盖楼。前四条里任何一条结论翻转，都会改变整个项目骨架。**当前已落定六条**：ADR-001（KMP）、ADR-003（Apache-2.0）、ADR-004（oemer）、ADR-006（本地存储）、ADR-008（鸿蒙：v1 兼容层优先）、ADR-009（CMP 三端）。
+这九条不定，阶段 1 就是在流沙上盖楼。前四条里任何一条结论翻转，都会改变整个项目骨架。**当前已落定六条**：ADR-001（KMP）、ADR-003（Apache-2.0）、ADR-004（识别引擎，已由 ADR-030 定为 homr）、ADR-006（本地存储）、ADR-008（鸿蒙：v1 兼容层优先）、ADR-009（CMP 三端）。
 
 | 编号 | 主题 | 候选 | 关掉的卡 | 状态 |
 |---|---|---|---|---|
 | ADR-001 | 实现语言与构建工具 | **已选 Kotlin Multiplatform（KMP）**，`core/` 一套编到 jvm / iosArm64 / ohosArm64；UI 用 Compose Multiplatform | T-0004、全部 core 开发 | ✅ 已接受（见 ADR-009） |
 | ADR-002 | 渲染方案 | **已选 B 全自研**：Compose Multiplatform（Skia）自绘布局与符号，不用 VexFlow/OSMD/WebView | T-0005、T-0207 | ✅ 已接受 |
 | ADR-003 | 许可证 | 已选 **Apache-2.0**（`LICENSE` 已于 2026-12-14 加入仓库） | T-0006，并决定 ADR-004 的可选集 | ✅ 已接受 |
-| ADR-004 | 识别引擎 | **已选 oemer（MIT）**：两个 UNet 分割模型 + SVM 分类，ONNX 模型，三端原生 onnxruntime 推理；后处理约 5000 行 Python 需重写为 Kotlin | T-0008、T-0507 | ✅ 已接受 |
+| ADR-004 | 识别引擎 | 原选 oemer（MIT）；**2026-12-15 由 ADR-030 改定 homr 1.0.0 为主引擎**（AGPL-3.0 附 app permission，权重 CC BY-SA 4.0，6 个 ONNX 模型 + Kotlin 移植管线），oemer 降为参照实现 | T-0008、T-0507 | ✅ 已接受（主引擎结论被 ADR-030 取代） |
 | ADR-005 | 音频链路 | **已接受**：AVAudioEngine + AVAudioSinkNode、内部 512 帧、零延迟扩展器；真机每块 256 帧、采集→回调 7.8 ms；声学回环（扬声器→麦克风）两轮均 5/5 次检出，`play()`→捕获中位 32.9 / 29.7 ms（节点时间映射 7.0 / 6.98 ms，引擎报告输出呈现延迟 3.3 ms）；蓝牙路由与真实琴弦复验待外部条件 | T-0007、T-0501 | ✅ 已接受（2026-12-15） |
 | ADR-006 | 本地存储格式 | **已选**：原始 MusicXML 即单曲文件（`Documents/Library/<score_id>.musicxml`），布局/指法/时间轴等派生物一律不落盘；用户编辑旁路文件 `edits.json` 键为稳定 ID | T-0303、T-0305 | ✅ 已接受（见下文） |
 | ADR-007 | 指法权重初值与标定方法 | 专家三档标注 vs 两两偏好；权重表初值与 `rules/` 版本方案 | T-0003、T-0202、T-0203 | ⬜ 待落定 |
@@ -188,7 +188,7 @@ C. ……
 
 ### ADR-004：识别引擎 —— oemer（MIT）
 
-- 状态：已接受（2026-12-14）
+- 状态：已接受（2026-12-14）；**识别主引擎结论已被 ADR-030（2026-12-15）取代**（homr 为主引擎，oemer 降为参照实现）。以下正文是当时的决策记录。
 - 决定：采用 [oemer](https://github.com/BreezeWhite/oemer) 的两个 UNet 分割模型 + 三分类 SVM，模型为 ONNX，三端用原生 onnxruntime 推理（iOS `onnxruntime-objc`、安卓 `onnxruntime-android`、鸿蒙 `@ohos/onnxruntime`）。后处理重写为 Kotlin 共享模块。
 - 背景：**iPad 是首发平台**，App Store 不允许 JVM 运行时，iPad 无 JIT —— Audiveris（Java + JavaFX）在 iOS 上不可行。因此必须是编译型或纯模型方案。
 - 为什么是 oemer：
@@ -322,7 +322,7 @@ T-0004 的交付写的是「CI 流水线（jvm/iosArm64/ohosArm64 三目标全�
 
 ### ADR-011：OMR 路线 —— oemer 降为参照实现，吉他谱先做版面切分，主引擎等三关再定
 
-- 状态：已接受（2026-12-14）；**第 2 条中被 ADR-012 修订**：TAB 不再识别，只做版面切分后涂白跳过
+- 状态：已接受（2026-12-14）；**第 2 条中被 ADR-012 修订**：TAB 不再识别，只做版面切分后涂白跳过；**「不选 homr」与「主引擎等三关再定」已被 ADR-030（2026-12-15）取代**：homr 为主引擎，oemer 保持参照实现
 - 决定人：A0（T-0008 评审）
 - 相关任务卡：T-0008、T-0507（原 T-0507B 已由 ADR-012 删除）
 - 证据：[`docs/handoff/oemer-spike.md`](../handoff/oemer-spike.md) §6、§9
@@ -1371,6 +1371,84 @@ JVM `bench --budget-ms 60000` 实测 16/32/48/64/128 小节求解 13.2/30.8/36.2
   `BudgetExceededException` 翻成中文提示。
 - `tools/score-lint` 只 `bench` 有 `--budget-ms`，其余子命令与 `Pipeline` 默认仍 400 ms，
   长曲预算问题未改，记后续。
+
+### ADR-030：识别主引擎改为 homr 1.0.0（oemer 降为参照实现）
+
+- 状态：已接受（2026-12-15 补记；作者 2026-12-14 批准按 homr 改造，2026-12-15 确认混合许可）
+- 决策人：A0（执行作者 2026-12-14 的决定）
+- 相关任务卡：T-0008（done）、T-0507（doing）
+- 证据：[`docs/handoff/omr-homr-plan.md`](../handoff/omr-homr-plan.md)、
+  [`docs/handoff/omr-engine-benchmark.md`](../handoff/omr-engine-benchmark.md)、
+  [`docs/handoff/omr-homr-license.md`](../handoff/omr-homr-license.md)、
+  [`docs/handoff/omr-homr-p2.md`](../handoff/omr-homr-p2.md)、
+  [`docs/handoff/omr-homr-p3.md`](../handoff/omr-homr-p3.md)
+
+#### 背景
+
+ADR-004 选 oemer 后，T-0008 实测暴露 125 s/页、权重训练数据非商用、无吉他语义；
+ADR-011 把 oemer 降为参照实现，主引擎留待三关。2026-12-14 作者决定改用成熟开源实现作参照
+（协议允许的直接搬、不允许的照做法重写），并要求先做同台评测再决定接入；P0 评测后结论是「换」。
+本 ADR 补记这一技术分叉（P1/P2 已按决定执行）。
+
+#### 新证据（P0/P1/P2，均可复跑）
+
+1. **准确率**：同图 20 页（10 页修正后的清晰 OSMD + 10 页合成退化老教材），homr 1.0.0
+   音符级 F1 **0.998**、严格小节级 **0.993**；同图 Kotlin 简化后处理基线 F1 **0.018**、
+   小节 0/139（旧 `:ui:preview` 语料 0.360）。差距不是调参能补的。
+2. **管线完整**：谱表检测/去透视、staff relations、transformer encoder/decoder、数字识别、
+   cleanup、system repair、MusicXML；6 个模型全部 ONNX。
+3. **许可可执行**：homr 代码 AGPL-3.0 附 **app permission**（允许与 Apache-2.0 主体组合，
+   但 homr 派生文件仍须 AGPL 并公开对应源码），权重 CC BY-SA 4.0（需署名）；作者 2026-12-15
+   明确接受「仓库主体 Apache-2.0 + 从 homr 移植的部分保持 AGPL 并写声明」。
+4. **端上可行**：Kotlin 移植的 M3–M5 与 Python homr 在真实扫描页 token LCS **98.66%**，
+   同一 staff 输入 374 个 token 完全一致；iOS/Android 的 ONNX Runtime 适配器与 App 内
+   导入→校对→保存闭环已跑通；iPad 真机清晰页 **4.14 s**、真实扫描页 **8.10 s**
+   （远低于 ADR-011 的 120 s 判据）。清晰印刷谱 30 页 F1 **0.9896**；真实老扫描 10 页
+   按审计真值 F1 **0.9978**。
+
+#### 候选
+
+- **A. 继续 oemer + 自写后处理** → 否决：同图 F1 0.018；后处理约 4,186 行启发式，
+  且写死了钢琴大谱表假设（ADR-011 背景）。
+- **B. Audiveris** → 否决：iPad 无 JVM，App Store 也走不通（ADR-004/011 已论证）。
+- **C. 其它开源引擎（Transcoda 等）** → 否决：没有超过 homr 的公开证据；部分权重为
+  CC BY-NC，且同为钢琴谱假设。继续等「更完美」引擎只会让识别线停摆。
+- **D. 继续等 ADR-011 的三关再定主引擎** → 否决：三关是为 oemer 设的；homr 的许可、
+  性能、准确率已有更直接证据。
+- **E. 自训轻量模型** → 暂不做：需要真值语料与训练周期，当前更快更稳的是采用已有完整实现的 homr。
+- **F. 采用 homr 1.0.0**（选这个）。
+
+#### 决定
+
+1. **homr 1.0.0 为识别主引擎**；oemer 降为参照实现，不再作为发行入口。TAB 不识别、
+   只由算法生成（ADR-012）不变。
+2. 按 P1/P2 计划把 homr 管线移植进 `core/omr/.../homr/`（Kotlin），用 Python 参考做
+   对照测试；iOS/Android 用 ONNX Runtime 跑同一批模型；App 的识别、校对、指法候选与
+   候选采用都走这条链。
+3. 许可照 `core/omr/LICENSE-HOMR.md`：homr 派生文件保留 AGPL-3.0-or-later + homr app
+   permission 许可头，随仓库公开对应源码；App 关于页显示 `Uses homr ... AGPL-3.0` 与
+   权重 CC BY-SA 4.0 署名；不搬训练代码。
+4. 对外分发前仍需用户提供法务确认：训练数据条款（ImageNet 预训练骨干、GrandStaff 来源等）
+   与 App Store / TestFlight 对 AGPL 源码提供方式的要求（T-0507 外部项）。
+5. 真实古典吉他扫描页逐音真值、单页人工修正 ≤3 分钟（三人中位数）、Android 真机计时
+   仍为 T-0507 验收项，不由本 ADR 代替。
+
+#### 后果
+
+- ADR-004 的主引擎结论被取代；ADR-011 的「不选 homr」「主引擎等三关再定」被取代。
+  ADR-011 其余结论（TAB 不识别、识别走后台导入 1–2 分钟、`unet_big` 不进发行包）仍有效。
+- 仓库成为「主体 Apache-2.0 + 许可例外目录」的混合许可项目；`docs/deps.md`、App 关于页、
+  `core/omr/LICENSE-HOMR.md` 必须随 homr 派生文件变化保持同步。
+- 清晰印刷谱 30 页与真实老扫描 10 页已有可复跑评测；真实吉他扫描 1,644 页仍无逐音真值，
+  不能用结构统计冒充准确率。
+- 后续调 homr 管线时，以 `docs/handoff/omr-homr-p2.md` 的对照测试（Homr*ParityTest）
+  与 G0 A6 为回归门。
+
+#### 何时重开
+
+- 法务明确认定训练数据或分发方式不可行；
+- 出现证据明显更好、许可可执行的端上 OMR 引擎；
+- 真实吉他扫描逐音真值与人工修正计时显示 homr 链路不达验收（这两项缺外部输入）。
 
 ## 与冻结项的关系
 

@@ -128,9 +128,9 @@
 
 | 方向 | 候选 | 状态 |
 |---|---|---|
-| 乐谱识别 | oemer：两个 UNet 分割模型 + 三分类 SVM，ONNX，三端原生 onnxruntime | **条件接受**（ADR-004）。实测 125 s/页超预算 8 倍、权重受 CVC-MUSCIMA 限制、无吉他语义；改为后台导入 1–2 分钟，两周内过性能/许可/准确率三关，否则转自研 |
+| 乐谱识别 | **homr 1.0.0**：谱表检测/去透视、staff relations、transformer encoder/decoder 等 6 个 ONNX 模型 + Kotlin 移植管线 | **已采用**（ADR-030，取代 ADR-004/011 的主引擎结论）；oemer 降为参照实现。iOS/Android 已用 ONNX Runtime 接入，iPad 真机清晰页 4.14 s、真实扫描页 8.10 s。许可为 AGPL-3.0 附 app permission，权重 CC BY-SA 4.0，见 `core/omr/LICENSE-HOMR.md` |
 | 乐谱渲染 | **Compose Multiplatform（Skia）自绘**：布局引擎 + SMuFL(Bravura) 符号 | 已定（ADR-002）。实测整页 7.04 ms / 滚动 59.7 fps / 重排 8.15 ms，比 WebView+VexFlow 快 2.2–3.2 倍 |
-| 音频分析 | 概率 YIN（端上）/ CREPE（云端）/ Basic Pitch（起音与转录） | 路线已定，待实测延迟（T-0007） |
+| 音频分析 | 概率 YIN（端上）/ CREPE（云端）/ Basic Pitch（起音与转录） | **概率 YIN 已落地**（T-0503）；真机声学回环 5/5 次检出，采集→回调 7.8 ms（ADR-005） |
 | 指法算法 | 候选枚举、动态规划、束搜索、和弦与横按模板 | 古典吉他声部/保留音/右手/换把/伸展规则**自研**，不照搬流行吉他权重 |
 | 实现语言 | **Kotlin Multiplatform（KMP）**：`core/` 一套 Kotlin 编到 JVM / Native / ohosArm64 | 已定（ADR-009）。UI 用 Compose Multiplatform，Android / iPad 共享，鸿蒙走 CMP 官方 ohos 分支 |
 
