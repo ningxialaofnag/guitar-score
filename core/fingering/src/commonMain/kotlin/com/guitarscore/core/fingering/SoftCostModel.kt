@@ -168,6 +168,7 @@ class SoftCostModel(
      * @param voiceLinks 前事件的音 → 当前事件的音的声部对应；空表示不评估声部项。
      * @param fromContext 前事件的音角色/长音。
      * @param toContext 当前事件的音角色/长音。
+     * @param trend 目标事件所在乐句的趋势语境（路线 §4.4）；`null` 或平缓时不加趋势代价。
      * @throws IllegalArgumentException 事件时间不递增、声部连接下标不存在或一端重复。
      */
     fun evaluateTransition(
@@ -176,6 +177,7 @@ class SoftCostModel(
         voiceLinks: List<VoiceLink> = emptyList(),
         fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
         toContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        trend: PhraseTrendContext? = null,
     ): SoftCostEvaluation {
         val check = hardConstraints.checkTransition(from, to)
         return evaluateTransition(
@@ -185,6 +187,7 @@ class SoftCostModel(
             voiceLinks = voiceLinks,
             fromContext = fromContext,
             toContext = toContext,
+            trend = trend,
         )
     }
 
@@ -192,6 +195,7 @@ class SoftCostModel(
      * 已经算过 [ShiftAssessment] 的转移；避免束搜索里硬约束滤镜与代价模型重复计算换把。
      *
      * @param assessment 来自 T-0201 的换把评估，必须与 [from]/[to] 的把位一致。
+     * @param trend 目标事件所在乐句的趋势语境（路线 §4.4）；`null` 或平缓时不加趋势代价。
      */
     fun evaluateTransition(
         from: HandShapeStep,
@@ -200,6 +204,7 @@ class SoftCostModel(
         voiceLinks: List<VoiceLink> = emptyList(),
         fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
         toContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        trend: PhraseTrendContext? = null,
     ): SoftCostEvaluation {
         require(to.onsetMs > from.onsetMs) {
             "相邻事件的 onset 必须严格递增：${from.onsetMs} → ${to.onsetMs}"
@@ -219,7 +224,8 @@ class SoftCostModel(
         val open = openStringCost(to.shape, toContext, details) +
             openStringDamping(from.shape, to.shape, details)
         val common = commonPatternCost(tension, to.shape, details)
-        val shift = shiftCost(assessment, details)
+        val baseShift = shiftCost(assessment, details)
+        val shift = baseShift + trendCost(assessment, baseShift, trend, details)
         val retention = retentionCost(from.shape, to.shape, details)
         val voice = voiceLeadingCost(
             from = from,
@@ -332,6 +338,8 @@ class SoftCostModel(
      * @param to 当前事件。
      * @param assessment T-0201 的换把评估（已由硬约束滤镜算过，避免重复计算）。
      * @param voiceLinks 声部连接；缺省不评估声部项（本模块拿不到可靠的声部匹配）。
+     * @param trend 目标事件所在乐句的趋势语境（路线 §4.4）；必须与
+     *   [evaluateTransition] 的明细路径传同一个值，否则排序与展示会不一致。
      */
     fun evaluateTransitionTotal(
         from: HandShapeStep,
@@ -340,6 +348,7 @@ class SoftCostModel(
         voiceLinks: List<VoiceLink> = emptyList(),
         fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
         toContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        trend: PhraseTrendContext? = null,
     ): Double {
         require(to.onsetMs > from.onsetMs) {
             "相邻事件的 onset 必须严格递增：${from.onsetMs} → ${to.onsetMs}"
@@ -359,7 +368,8 @@ class SoftCostModel(
                 openStringDamping(from.shape, to.shape, null)
             )
         val common = weights.commonPattern * commonPatternCost(tension, to.shape, null)
-        val shift = weights.shift * shiftCost(assessment, null)
+        val baseShift = shiftCost(assessment, null)
+        val shift = weights.shift * (baseShift + trendCost(assessment, baseShift, trend, null))
         val retention = weights.retention * retentionCost(from.shape, to.shape, null)
         val voice = weights.voiceLeading * voiceLeadingCost(
             from = from,
@@ -374,6 +384,70 @@ class SoftCostModel(
     }
 
     // ── 1. 换把 ───────────────────────────────────────────────────────────
+
+    /**
+     * 路线 §4.4 的**乐句趋势代价**（F-03），加在第 1 项换把（契约 `move`）里。
+     *
+     * 只对真实的把位变化计费（`fretDistance == 0` 时恒 0），按 `baseShift`（基础换把 +
+     * 时间项 + 大跳项）的倍数追加：
+     *
+     * | 趋势 | 换把方向 | 追加倍数 |
+     * |---|---|---|
+     * | 上行（首末差 ≥ +7） | 向上 | `strength × progress`（越早越省 → 提前换把） |
+     * | 上行 | 向下 | `strength × 1`（与趋势相反的移动加价） |
+     * | 下行（首末差 ≤ −7） | 向下 | `strength × (1 − progress)`（越晚越省 → 延迟换把） |
+     * | 下行 | 向上 | `strength × 1` |
+     * | 环绕 | 任意 | `2`（合计 ×3，路线原文「换把惩罚 ×3」） |
+     * | 平缓 | 任意 | 0 |
+     *
+     * `strength` 由幅度定强弱（`min(1, |首末差| / 12)`；环绕恒 1），`progress` 是目标
+     * 事件在乐句里的 0..1 进度。方向按**有效品位**（`max(1, position)`）比较，与
+     * [ShiftAssessment.fretDistance] 同口径（0 与 1 同属第一把位，不互相算方向变化）。
+     *
+     * 结果恒非负；`details` 非空时追加一条 `subKind = "phrase_trend"` 的明细，
+     * 与 [evaluateTransitionTotal] 用同一公式，保证排序数值与明细逐位一致。
+     */
+    private fun trendCost(
+        assessment: ShiftAssessment,
+        baseShift: Double,
+        trend: PhraseTrendContext?,
+        details: MutableList<SoftCostDetail>?,
+    ): Double {
+        if (trend == null || !trend.isActive) return 0.0
+        if (assessment.fretDistance <= 0 || baseShift <= 0.0) return 0.0
+        val movingUp = assessment.effectiveToFret > assessment.effectiveFromFret
+        val factor = when (trend.kind) {
+            PhraseTrendKind.UP -> if (movingUp) trend.progress else 1.0
+            PhraseTrendKind.DOWN -> if (!movingUp) 1.0 - trend.progress else 1.0
+            PhraseTrendKind.ARC -> 2.0
+            PhraseTrendKind.FLAT -> 0.0
+        }
+        val extra = baseShift * trend.strength * factor
+        if (extra <= 0.0) return 0.0
+        if (details != null) {
+            val timing = when (trend.kind) {
+                PhraseTrendKind.UP ->
+                    if (movingUp) "上行乐句提前换把（进度 ${formatCost(trend.progress)}）"
+                    else "上行乐句里向下换把（与趋势相反）"
+                PhraseTrendKind.DOWN ->
+                    if (!movingUp) "下行乐句延迟换把（进度 ${formatCost(trend.progress)}）"
+                    else "下行乐句里向上换把（与趋势相反）"
+                PhraseTrendKind.ARC -> "环绕型乐句换把惩罚 ×3"
+                PhraseTrendKind.FLAT -> "平缓乐句"
+            }
+            details += SoftCostDetail(
+                item = SoftCostItem.SHIFT,
+                subKind = "phrase_trend",
+                description = "乐句趋势代价：$timing，强度 ${formatCost(trend.strength)}，" +
+                    "基础换把成本 ${formatCost(baseShift)} × 倍数 " +
+                    "${formatCost(trend.strength * factor)} = ${formatCost(extra)}",
+                value = extra,
+                fromPosition = assessment.fromPosition,
+                toPosition = assessment.toPosition,
+            )
+        }
+        return extra
+    }
 
     private fun shiftCost(
         assessment: ShiftAssessment,
@@ -1005,7 +1079,7 @@ class SoftCostModel(
          *
          * 1.1.0：换把加基础换把位成本；声部项不再计换把；空弦按弦折扣只给旋律长音。
          */
-        const val ALGO_VERSION: String = "fingering-soft-cost/1.1.0"
+        const val ALGO_VERSION: String = "fingering-soft-cost/1.2.0"
 
         /**
          * 明细的稳定排序：六项枚举顺序 → 细分名 → 音下标 → 把位。
