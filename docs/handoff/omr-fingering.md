@@ -1034,8 +1034,8 @@ g04/g06/g08/g18/g20 的整列错位）。真值 1–4 指法里 305 个未挂接
 7 1607、6 1596；8.0 最好。离线模拟不含数字检测的上下文列（本批实际还改了候选列，
 见下），只用于选阈值。
 
-**验证**（`tools/omr-corpus/gaps_fingering.py`，GAPS 20 页；基线为第 39 批提交
-`a552e00` 的代码重跑 `/tmp/omr-gaps-fing-b39x`，本批 `/tmp/omr-gaps-fing-b40`）：
+**验证**（`tools/omr-corpus/gaps_fingering.py`，GAPS 20 页；基线为第 39 批代码提交
+`1602e0d` 重跑 `/tmp/omr-gaps-fing-b39x`，本批 `/tmp/omr-gaps-fing-b40`）：
 
 | 指标 | 基线（第 39 批） | 本批（第 40 批） |
 |---|---:|---:|
