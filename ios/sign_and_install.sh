@@ -64,7 +64,7 @@ fi
 echo "Team ID：$TEAM_ID"
 echo "设备 UDID：$UDID"
 BUNDLE_ID=${BUNDLE_ID:-com.guitarscore.app}
-echo "Bundle ID：$BUNDLE_ID（免费 Team 若报标识符不可用，可 BUNDLE_ID=com.<你的名字>.guitarscore 重跑）"
+echo "Bundle ID：${BUNDLE_ID}（免费 Team 若报标识符不可用，可 BUNDLE_ID=com.<你的名字>.guitarscore 重跑）"
 echo "开始签名构建（Xcode 自动创建/更新免费描述文件；首次会编译 Kotlin framework，几分钟）…"
 
 set +e
