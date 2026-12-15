@@ -63,6 +63,12 @@ internal data class HomrFingerPoint(
  * 已知限制：检测只漏掉部分数字时，剩下的候选仍按从上到下的顺序配到最上面的音符
  * （OSMD 用天际线把数字贴在最上方符干/符梁之上，缺少的数字不留一列空位，
  * 仅凭几何无法判定缺的是哪一层）；这一部分只能靠提高数字召回降低。
+ *
+ * 第 39 批：解码器偶尔会把一个音符的 `start` 标错（甚至把邻小节的音符塞进本小节
+ * 的 onset），同一 onset 组里因此混进横向很远的孤立音符。组内再按检测到的符头 x
+ * 拆成「音符列」（列内相邻 x 差 ≤ [COLUMN_TOLERANCE_PITCHES] 倍线距），候选只和
+ * 同一列的音符配对；只拆不并——把不同 onset 组按 x 合并的试验会让跨声部/跨谱表
+ * 音符混进同一列，GAPS 20 页误挂反而增加（ADR-026）。
  */
 internal object HomrFingerMatcher {
     /** 候选到音符的最大横向距离（× 线距）。 */
@@ -77,73 +83,80 @@ internal object HomrFingerMatcher {
     /** 退回旧规则时的纵向距离上限（× 线距）。 */
     const val MAX_VERTICAL_PITCHES: Double = 8.0
 
+    /**
+     * 同一 onset 组内把音符拆成「音符列」的 x 容差（× 线距）。和弦符头 x 几乎相同，
+     * 被解码器标错 onset 的孤立音符则离本列很远；0.75 在 GAPS 20 页上与 0.5–1.0
+     * 结果相同，且给二度错位的符头留了余量。
+     */
+    const val COLUMN_TOLERANCE_PITCHES: Double = 0.75
+
     private const val EPSILON = 1e-9
 
     fun match(
         candidates: List<OmrUncircledFinger>,
         notes: List<HomrFingerNote>,
         linePitchOf: (OmrUncircledFinger) -> Double,
+        columnTolerancePx: Double = 0.0,
     ): List<HomrFingerAssignment> = match(
         candidates.map { HomrFingerPoint(it.centerX, it.centerY, linePitchOf(it)) },
         notes,
+        columnTolerancePx,
     )
 
     /**
-     * 通用入口：候选点与音符按 (part, 小节, start) 分组，组内候选与音符都按 y 从上到下
-     * 一一配对；不满足「在组最高音上方」的候选退回旧的「横向最近、纵向最近」规则。
-     * 返回的下标对应入参列表下标。
+     * 通用入口：候选点与音符按 (part, 小节, start) 分组；`columnTolerancePx > 0` 时再把
+     * 每个 onset 组内横向相隔超过容差的音符拆成独立的音符列（第 39 批）。组内候选与音符
+     * 都按 y 从上到下一一配对；不满足「在组最高音上方」的候选退回旧的「横向最近、
+     * 纵向最近」规则。返回的下标对应入参列表下标。
      */
     fun match(
         candidates: List<HomrFingerPoint>,
         notes: List<HomrFingerNote>,
+        columnTolerancePx: Double = 0.0,
     ): List<HomrFingerAssignment> {
         if (candidates.isEmpty() || notes.isEmpty()) return emptyList()
 
-        val groups = LinkedHashMap<Triple<Int, Int, Int>, MutableList<Int>>()
-        for (i in notes.indices) {
-            val n = notes[i]
-            val key = Triple(n.partIndex, n.measureIndex, n.start)
-            groups.getOrPut(key) { ArrayList() }.add(i)
-        }
-        // 预计算每组的最高音与横向最左/最右，避免每个候选重复扫组内音符。
-        val groupInfo = groups.mapValues { (_, indices) ->
+        val groups = noteGroups(notes, columnTolerancePx)
+        // 预计算每组的最高音，避免每个候选重复扫组内音符。
+        val groupTop = DoubleArray(groups.size)
+        for (gi in groups.indices) {
             var top = Double.MAX_VALUE
-            for (i in indices) if (notes[i].y < top) top = notes[i].y
-            top
+            for (i in groups[gi]) if (notes[i].y < top) top = notes[i].y
+            groupTop[gi] = top
         }
 
-        val byGroup = HashMap<Triple<Int, Int, Int>, MutableList<Int>>()
+        val byGroup = HashMap<Int, MutableList<Int>>()
         val fallback = ArrayList<Int>()
         for ((ci, c) in candidates.withIndex()) {
             val pitch = pitchOr(c.pitch)
             val dxLimit = MAX_HORIZONTAL_PITCHES * pitch
-            var bestKey: Triple<Int, Int, Int>? = null
+            var bestGroup: Int = -1
             var bestDx = Double.MAX_VALUE
             var bestTopDistance = Double.MAX_VALUE
-            for ((key, indices) in groups) {
-                val topY = groupInfo.getValue(key)
+            for (gi in groups.indices) {
+                val topY = groupTop[gi]
                 // 候选必须在组的最高音上方（含小容差），否则属于别的组（或谱表下方）。
                 if (c.y > topY + STACK_TOP_MARGIN_PITCHES * pitch) continue
                 if (c.y < topY - MAX_STACK_ABOVE_PITCHES * pitch) continue
                 var dx = Double.MAX_VALUE
-                for (i in indices) {
+                for (i in groups[gi]) {
                     val d = abs(c.x - notes[i].x)
                     if (d < dx) dx = d
                 }
                 if (dx > dxLimit) continue
                 val topDistance = abs(c.y - topY)
                 if (dx < bestDx - EPSILON || (abs(dx - bestDx) <= EPSILON && topDistance < bestTopDistance)) {
-                    bestKey = key
+                    bestGroup = gi
                     bestDx = dx
                     bestTopDistance = topDistance
                 }
             }
-            if (bestKey != null) byGroup.getOrPut(bestKey) { ArrayList() }.add(ci) else fallback.add(ci)
+            if (bestGroup >= 0) byGroup.getOrPut(bestGroup) { ArrayList() }.add(ci) else fallback.add(ci)
         }
 
         val result = ArrayList<HomrFingerAssignment>()
-        for ((key, candidateIndices) in byGroup) {
-            val noteIndices = groups.getValue(key).sortedWith(
+        for ((gi, candidateIndices) in byGroup) {
+            val noteIndices = groups[gi].sortedWith(
                 compareBy<Int>({ notes[it].y }, { notes[it].x }, { noteSequence(notes[it].noteId) }),
             )
             val orderedCandidates = candidateIndices.sortedWith(
@@ -177,6 +190,39 @@ internal object HomrFingerMatcher {
             if (best >= 0) result += HomrFingerAssignment(ci, best)
         }
         return result
+    }
+
+    /**
+     * 先按 (part, 小节, start) 收集 onset 组；容差 > 0 时在组内按符头 x 排序并拆成列。
+     * 列的顺序按 onset 组出现顺序、组内按 x 升序，保持候选/音符分组与结果顺序稳定。
+     */
+    private fun noteGroups(
+        notes: List<HomrFingerNote>,
+        columnTolerancePx: Double,
+    ): List<MutableList<Int>> {
+        val byOnset = LinkedHashMap<Triple<Int, Int, Int>, MutableList<Int>>()
+        for (i in notes.indices) {
+            val n = notes[i]
+            byOnset.getOrPut(Triple(n.partIndex, n.measureIndex, n.start)) { ArrayList() }.add(i)
+        }
+        if (columnTolerancePx <= 0.0) return byOnset.values.toList()
+        val columns = ArrayList<MutableList<Int>>(byOnset.size)
+        for (indices in byOnset.values) {
+            val sorted = indices.sortedWith(compareBy<Int>({ notes[it].x }, { notes[it].y }))
+            var current = ArrayList<Int>()
+            var lastX = Double.NaN
+            for (i in sorted) {
+                val x = notes[i].x
+                if (current.isNotEmpty() && x - lastX > columnTolerancePx) {
+                    columns.add(current)
+                    current = ArrayList()
+                }
+                current.add(i)
+                lastX = x
+            }
+            if (current.isNotEmpty()) columns.add(current)
+        }
+        return columns
     }
 
     private fun pitchOr(value: Double): Double = if (value > 0.0) value else 12.0

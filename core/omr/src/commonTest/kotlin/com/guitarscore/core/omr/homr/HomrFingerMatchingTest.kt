@@ -47,7 +47,8 @@ class HomrFingerMatchingTest {
     private fun match(
         candidates: List<OmrUncircledFinger>,
         notes: List<HomrFingerNote>,
-    ): List<HomrFingerAssignment> = HomrFingerMatcher.match(candidates, notes) { pitch }
+        columnTolerancePx: Double = 0.0,
+    ): List<HomrFingerAssignment> = HomrFingerMatcher.match(candidates, notes, { pitch }, columnTolerancePx)
 
     @Test
     fun stackedChordDigitsFollowVerticalNoteOrder() {
@@ -162,6 +163,60 @@ class HomrFingerMatchingTest {
     fun emptyInputsReturnNoAssignments() {
         assertTrue(match(emptyList(), listOf(note(0, 0.0, 0.0))).isEmpty())
         assertTrue(match(listOf(candidate(1, 0.0, 0.0)), emptyList()).isEmpty())
+    }
+
+    @Test
+    fun strayNoteAtFarXDoesNotTakeAStackedDigit() {
+        // 第 39 批：同一 onset 组里混进一个横向很远的孤立音符（GAPS g04/g15：解码器把音符
+        // 的 onset 标错，甚至塞进邻小节的 onset）。按符头 x 拆列后，两个数字只与同列的两个
+        // 音一一配对，孤立音拿不到数字。
+        val notes = listOf(
+            note(0, 200.0, 300.0, start = 0),
+            note(1, 205.0, 330.0, start = 0),
+            note(2, 600.0, 320.0, start = 0),
+        )
+        val candidates = listOf(candidate(2, 200.0, 250.0), candidate(3, 201.0, 280.0))
+
+        val assignments = match(candidates, notes, columnTolerancePx = 15.0)
+
+        assertEquals(2, assignments.size)
+        assertEquals(listOf(0, 1), assignments.map { it.noteIndex }, "数字应配对同列的两个音，而不是孤立音")
+        assertEquals(1, candidateIndexToNote(assignments, 1), "第二个数字落到第二个音")
+    }
+
+    @Test
+    fun withoutColumnToleranceTheStrayNoteStillTakesTheSecondDigit() {
+        // 对照：容差为 0 时保持旧的 onset 分组（同 onset 全在一个组），第二个数字会配到
+        // y 更小的孤立音（y=320 在 y=330 之前）。保留此测试说明新参数的默认行为不变。
+        val notes = listOf(
+            note(0, 200.0, 300.0, start = 0),
+            note(1, 205.0, 330.0, start = 0),
+            note(2, 600.0, 320.0, start = 0),
+        )
+        val candidates = listOf(candidate(2, 200.0, 250.0), candidate(3, 201.0, 280.0))
+
+        val assignments = match(candidates, notes)
+
+        assertEquals(2, assignments.size)
+        assertEquals(listOf(0, 2), assignments.map { it.noteIndex })
+    }
+
+    @Test
+    fun columnToleranceSplitsButDoesNotMergeDifferentStarts() {
+        // 第 39 批只做「拆列」。两个不同 onset 的音即使 x 几乎相同也不合并：候选若都归到
+        // 先出现的那一组，多出来的候选保持未挂接，不会跨 onset 挂到另一个音上。
+        // 把不同 onset 按 x 合并的试验在 GAPS 20 页上误挂增加（267→275），故不采用。
+        val notes = listOf(
+            note(0, 200.0, 300.0, start = 0),
+            note(1, 202.0, 330.0, start = 480),
+        )
+        val candidates = listOf(candidate(2, 200.0, 250.0), candidate(3, 201.0, 280.0))
+
+        val assignments = match(candidates, notes, columnTolerancePx = 15.0)
+
+        assertEquals(1, assignments.size)
+        assertEquals(0, assignments.single().noteIndex)
+        assertEquals(0, assignments.single().candidateIndex)
     }
 
     @Test

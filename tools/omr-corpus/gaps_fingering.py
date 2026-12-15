@@ -381,7 +381,9 @@ def main() -> int:
     env = java_env(root)
     corpus = args.corpus
     norm_dir, corpus_dir = corpus / "normalized", corpus / "corpus"
-    pages = sorted(p.stem for p in corpus_dir.glob("g*.png"))
+    # g01_teaser.png 等预览图不是评测页（第 39 批：旧 glob 把预览页也当成页面，
+    # 找不到 normalized/g01_teaser.xml 直接失败）；只收 gNN。
+    pages = sorted(p.stem for p in corpus_dir.glob("g*.png") if re.fullmatch(r"g\d{2}", p.stem))
     if args.pages:
         wanted = {p.strip() for p in args.pages.split(",") if p.strip()}
         pages = [p for p in pages if p in wanted]

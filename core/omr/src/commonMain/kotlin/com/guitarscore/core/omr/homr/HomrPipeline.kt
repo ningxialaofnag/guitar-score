@@ -320,10 +320,17 @@ class HomrPipeline(
         val fingeringLayout = fingeringCandidates?.layout
         fun linePitchOfSystem(index: Int?): Double =
             fingeringLayout?.systems?.getOrNull(index ?: -1)?.linePitchPx ?: 12.0
+        // 第 39 批：同一 onset 组内按符头 x 拆音符列，孤立/错 onset 的音符不再把整列指法
+        // 抢走。容差用整页系统中位线距，四个通道共用同一套分组。
+        val pageLinePitch = fingeringLayout?.systems?.map { it.linePitchPx }
+            ?.filter { it > 0.0 }?.takeIf { it.isNotEmpty() }
+            ?.let { homrMedian(it) } ?: 12.0
+        val fingerColumnTolerancePx = pageLinePitch * HomrFingerMatcher.COLUMN_TOLERANCE_PITCHES
 
         val fingeringAssignments = HomrFingerMatcher.match(
             fingerings.map { HomrFingerPoint(it.centerX, it.centerY, linePitchOfSystem(it.systemIndex)) },
             fingerNotes,
+            columnTolerancePx = fingerColumnTolerancePx,
         )
         val matches = fingeringAssignments.map { a ->
             val f = fingerings[a.candidateIndex]
@@ -338,6 +345,7 @@ class HomrPipeline(
                 HomrFingerPoint(it.centerX, it.centerY, linePitchOfSystem(it.systemIndex))
             },
             fingerNotes,
+            columnTolerancePx = fingerColumnTolerancePx,
         )
         val stringNumberMatches = stringNumberAssignments.map { a ->
             val f = circledStringNumbers[a.candidateIndex]
@@ -352,6 +360,7 @@ class HomrPipeline(
                 HomrFingerPoint(it.centerX, it.centerY, linePitchOfSystem(it.systemIndex))
             },
             fingerNotes,
+            columnTolerancePx = fingerColumnTolerancePx,
         )
         val rightHandMatches = rightHandAssignments.map { a ->
             val f = rightHandFingerings[a.candidateIndex]
@@ -361,9 +370,12 @@ class HomrPipeline(
                 noteId = n.noteId,
             )
         }
-        val uncircledAssignments = HomrFingerMatcher.match(uncircledFingers, fingerNotes) { f ->
-            linePitchOfSystem(f.systemIndex)
-        }
+        val uncircledAssignments = HomrFingerMatcher.match(
+            uncircledFingers,
+            fingerNotes,
+            { f -> linePitchOfSystem(f.systemIndex) },
+            fingerColumnTolerancePx,
+        )
         val uncircledMatches = uncircledAssignments.map { a ->
             val f = uncircledFingers[a.candidateIndex]
             val n = fingerNotes[a.noteIndex]
