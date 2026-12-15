@@ -3858,6 +3858,61 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `docs/handoff/route-rhythm.md`、`docs/handoff/route-diff.md`、`agents/status.yaml`、
   `docs/PROGRESS.md`。
 
+### ADR-068：同 system、同侧重叠的延音/连音弧增大拱高错层（L-D6c 补记二，T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；L-D6c 的补记二）、T-0306（视觉回归）
+- 证据：`ArcModel.kt` 的 `ArcDraft`、`staggerArcDrafts`、`stackLiftNeeded`；
+  `ArcStackTest` 4 例；`:core:layout:jvmTest` 265→269、全仓 `jvmTest` 1466→1470
+  全绿；视觉新增 `29-arc-stack`、旧 28 张逐文件未变、29/29 0 px；
+  详见 [`docs/handoff/route-arc-stack.md`](../handoff/route-arc-stack.md)。
+
+#### 背景
+
+- ADR-050 的弧实现留下「多条弧重叠时不做错层偏移」的限制；ADR-067 让弧进入
+  L-D6h 的纵向实测后，重叠弧若仍叠在一起，行高/gap 也会把两条弧当同一块弧盒。
+- 弧的端点必须连在符头上；整体平移会把弧从符头拉开。同一 system 内能改的纵向
+  自由度只有拱高（控制点），而增大外侧弧的拱高既不改端点、也不制造第二套 x/y 来源。
+
+#### 决定
+
+1. **同 system、同侧、横向相交才参与**：每行弧先变成 `ArcDraft`，只比较
+   `above` 相同的弧；`above` 不同（一上一下）、横向不相交或纵向已分开的弧不处理。
+2. **按跨度从短到长处理**：短弧先放；等长时保持收集顺序。后来（通常更长）的弧
+   若与已放好的弧冲突，由它增大拱高向外让，因此嵌套关系自然得到「外长内短」。
+3. **冲突定义与抬升量**：在两条弧的重叠区间取 17 个等距内点，跳过任一条弧自身
+   `t∈[0,0.05]∪[0.95,1]` 的端点区；若任一点 `|y1-y2| < arc_stack_gap_spaces`
+   即冲突。用二次曲线 y 对拱高的解析系数（控制点 x 在中点时 y 的变化为
+   `4t(1-t)·Δ`）求出使当前弧在所有采样点上都比已放弧外 `gap` 的最小拱高增量；
+   一轮后仍冲突则继续检查，最多「已放弧数+1」轮。端点 y 从不改变。
+4. **上限**：单条弧的额外拱高不超过 `arc_stack_max_shift_spaces`；达到上限后保留
+   剩余重叠，不丢弧，也不把异常数据放大成不可读的深弧。
+5. **版本**：`LayoutRules` 新增 `arc_stack_gap_spaces=0.35`、
+   `arc_stack_max_shift_spaces=4.0`；规则 `1.17.0→1.18.0`（演奏预设
+   `1.18.0-space2.88mm`）、`ENGINE_VERSION 0.28.0→0.29.0`；`layout_id` 加两个
+   字段。契约、schema、MusicXML、`RenderRules` 不变。
+6. **视觉**：新增 29-arc-stack（m0 嵌套两条、m1 同端点两条）；旧 28 张逐文件
+   未变，29/29 0 px；基线 614→631 KB（实际 629466→646926 字节）。
+
+#### 后果
+
+- 正面：同端点/嵌套弧不再完全重合；端点仍贴符头；错层在 3a 测量前完成，弧盒
+  自动进入上/下留白与 gap；无多条弧的谱面几何/字形与旧结果逐位一致；无契约成本。
+- 代价/已知边界：只按跨度决定内外，不按音乐层级；只为 17 个内点（跳过 5% 端点区）
+  负责，采样点之间理论上仍可能有细交叉；达到 4.0 space 上限后保留重叠；
+  同端点弧的较外弧会明显更深；弧与把位号/力度/符干的行内碰撞、`VerticalAvoidance`
+  弧障碍、跨行统一层号仍不做。
+- 未做/保留：真实出版谱逐页复核、异侧弧与其他元素的综合避让、整行跨 system 的
+  弧层级、L-D4 路线 §4.4 其余溢出步骤。`route-arcs.md` §4.2 与
+  `route-arc-extents.md` §4.3 的「多弧错层未做」自本 ADR 起失效。
+- 影响：`core/layout`（`ArcModel.kt`、`LayoutRules.kt`、`ScoreLayoutEngine.kt`、
+  `ArcStackTest.kt`（新）、`LayoutContractEdgeTest.kt`）、`core-test/visual`
+  （`VisualMain.kt`、`README.md`、`baseline/manifest.txt`、`baseline/29-arc-stack.png`）、
+  `_ci/visual-check.sh`、`docs/handoff/route-arc-stack.md`（新）、
+  `docs/handoff/route-arcs.md`、`docs/handoff/route-arc-extents.md`、
+  `docs/handoff/route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`、`README.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
