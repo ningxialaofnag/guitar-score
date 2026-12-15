@@ -441,3 +441,46 @@ class OmrRightHandFingeringDetector(val config: OmrRightHandFingeringConfig = ..
   `:ios:app:compileKotlinIosArm64`、`:android:androidApp:assembleDebug` 通过。
 - **限制**：UI 未在模拟器里逐屏走（junit 只覆盖数据层与导出）；圈内 5–6 的弦号、未圈 0–4 的
   指法仍是别的语义通道，不在本批。贴加线字母、手写体、力度 p 语义、真机耗时仍在。**T-0507 仍 doing**。
+
+### 6.12 圈内弦号 5–6 的独立通道（第 28 批）
+
+**问题**：第 20 批起 `OmrCircleDigits` 已能分对 0–9，但 `OmrFingeringDetector` 只把 1–4 作为候选，
+5–6 分对后直接丢弃（ADR-013 决定 1）。真实出版谱圈号 1–6 多为弦号（ADR-013），其中 ⑤/⑥ **不可能**
+是左手指，等于这批候选看得见类别却用不上；校对页只有 1–4 的「弦N/左N」按钮。
+
+**改法**：
+
+1. 核心 `OmrFingeringDetector` 新增 `detectCircled(image, layout): OmrCircledNumbers`：一次空洞扫描同时
+   产出 `fingerings`（1–4，`OmrFingering`）与 `stringNumbers`（5–6，新 `OmrCircledStringNumber`）；数字分类
+   接受 1–6，0/7–9 仍丢弃。`detect()` 与 `detectStringNumbers()` 保留、各取一路；`detectCircledForReading`
+   对两条通道做同样的「同系统、水平最近」挂接。旧 `OmrPageRecognizer` 的 `OmrPageReading` 新增
+   `circledStringNumbers` 字段，识别时一次扫描同时填两条通道。
+2. `HomrPipeline`：`HomrFingeringCandidates` 增加 `stringNumbers`（`detectFingeringCandidates` 用同一次
+   `detectCircled`，去倾斜后映射回原图）；`HomrRecognitionResult` 增加 `circledStringNumbers` 与
+   `stringNumberMatches`（新 `HomrStringNumberMatch`，含 `noteId`，与 `HomrFingeringMatch` 用同一套
+   token→生成音符解析）。
+3. App：`HomrProofreadingPage` 增加 `stringNumberMatches`；`HomrOmrAdapter` 透传并在 warnings 注明
+   「圈内弦号候选 N 个（⑤/⑥，只可能是弦号）」；校对页选中音后对 5/6 候选只显示「弦5/弦6」按钮
+   （人工点选才写 `string_id`，走第 27 批的 `applyStringNumber`；不自动写入），计数行加圈内弦号数。
+4. CLI：`omr-corpus fingering` 新增 `--strings-out <tsv>`（crop 文件名带 `s` 前缀，便于目视核对）；
+   `homr-kotlin --dump-fingerings` 增加 `S` 行（candidate / match，含 note_id）；`--out` 的 1–4 格式不变。
+
+**验证**：
+
+- `:core:omr:jvmTest` **203** 全绿（199 → 203：`OmrFingeringTest` 新增 3 个用例——⑤/⑥ 只进弦号通道、
+  0/7–9 两条通道都不产出、弦号按同系统水平最近挂接；`HomrFingeringCandidatesTest` 新增 1 个斜页用例
+  验证去倾斜后检出 ⑤ 并按 DeskewMapping 映射回原图）。`:ios:app:jvmTest` **100** 全绿（99 → 100：
+  `HomrOmrAdapterTest` 验证弦号候选透传、警告、带 note_id 且不写入事件）。`:tools:omr-corpus:test` 18 全绿。
+  `:ios:app:compileKotlinIosArm64`、`:android:androidApp:assembleDebug` 通过。
+- **138 页真实出版谱抽样**（与第 25 批同一批 `/tmp/fingering-survey/pages`）：1–4 圈号仍为 **268** 行
+  （与上批逐行数量一致，未被新通道影响）；新增圈内弦号 **90** 个（⑤ 53、⑥ 37），分布在 **37** 页；
+  每页 1–6 行，检出读数 60–82 ms/页。doc00 p0061（8 个）、doc12 p0030（3 个：2×⑤+1×⑥）、
+  doc21 p0021（4 个）、doc15 p0020（7 个）、doc13 p0001（5 个）、doc15 p0011（5 个）、doc19 p0011（2 个）、
+  doc00 p0018（1 个）等 11 张放大截图逐一目视为真圈内 5/6；其中 doc12 p0030 第 20 批曾记为「5/6 排除」，
+  现在 3 个都能作为弦号候选出现，与 14 个 1–4 圈号并存。
+- **真实 6 模型端到端**（CPU，`homr-kotlin --guitar-8vb --dump-fingerings`）：doc12 p0030 新增 S 候选 3、
+  3/3 挂接（note_id `n1-0-2` / `n1-24-1` / `n1-24-2`，三者均在按解析器口径重建的 246 个 note_id 中），
+  L 候选 14/挂接 8、R 候选 17/17 与本批前一致；doc01 p0084 与 doc16 p0001 该页无 5/6，S 行 0/0；
+  三页耗时 9.0 / 8.7 / 10.3 s，识别音数与前批一致（236/263/301 音符 token）。
+- **限制**：未圈 0–4 左手手指、圈内 0/7–9、贴加线字母、手写体、力度 p 语义、真机耗时仍未解决；
+  本批 UI 未在模拟器里逐屏走（junit 只覆盖数据层与导出）；**T-0507 仍 doing**。

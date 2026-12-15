@@ -18,6 +18,8 @@ import kotlin.math.roundToInt
  *   [OmrSymbolClassifier]；未注入为空 / null）。
  * - [fingerings]：手写圈号指法（①–④）候选（需要注入 [OmrFingeringDetector]；未注入为空），
  *   已按同系统、水平最近挂到 [notes] 下标；它只是候选，不直接决定弦/品。
+ * - [circledStringNumbers]：圈内 5–6 的弦号候选（同一 [OmrFingeringDetector]；未注入为空），
+ *   与 [fingerings] 一次扫描产出；5–6 不可能是左手指，所以单独成通道，同样是候选。
  * - [rightHandFingerings]：谱表外的右手字母 p/i/m/a 候选（需要注入
  *   [OmrRightHandFingeringDetector]；未注入为空），已按横向最近挂到 [notes] 下标；同样是候选，
  *   不写入音符，也不区分「指法 p」与「力度记号 p」。
@@ -39,6 +41,7 @@ data class OmrPageReading(
     val symbolReading: OmrNotationSymbolReading?,
     val warnings: List<String>,
     val fingerings: List<OmrFingering> = emptyList(),
+    val circledStringNumbers: List<OmrCircledStringNumber> = emptyList(),
     val rightHandFingerings: List<OmrRightHandFingering> = emptyList(),
     /**
      * 整页去倾斜估计出的内容倾斜角（度；正数=内容向右下斜，顺时针）。
@@ -131,10 +134,14 @@ class OmrPageRecognizer(
             )
         }
         val detector = fingeringDetector
-        if (detector != null && reading.notes.isNotEmpty()) {
-            // 指法检测吃 modelPage（与 layout/notes 同一坐标系），并把候选挂到最近音符下标。
-            val fingerings = detector.detectForReading(modelPage, layout, reading.notes)
-            reading = reading.copy(fingerings = fingerings)
+        if (detector != null) {
+            // 圈号检测吃 modelPage（与 layout/notes 同一坐标系），一次扫描同时产出
+            // 左手 1–4 与弦号 5–6 两条通道，并把候选挂到最近音符下标。
+            val circled = detector.detectCircledForReading(modelPage, layout, reading.notes)
+            reading = reading.copy(
+                fingerings = circled.fingerings,
+                circledStringNumbers = circled.stringNumbers,
+            )
         }
         val rightHandDetector = rightHandFingeringDetector
         if (rightHandDetector != null) {

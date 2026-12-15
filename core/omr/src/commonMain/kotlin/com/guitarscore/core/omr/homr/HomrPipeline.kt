@@ -12,6 +12,8 @@
 package com.guitarscore.core.omr.homr
 
 import com.guitarscore.core.omr.GrayImage
+import com.guitarscore.core.omr.OmrCircledNumbers
+import com.guitarscore.core.omr.OmrCircledStringNumber
 import com.guitarscore.core.omr.OmrDeskewer
 import com.guitarscore.core.omr.OmrFingering
 import com.guitarscore.core.omr.OmrFingeringDetector
@@ -55,6 +57,23 @@ data class HomrFingeringMatch(
 )
 
 /**
+ * A detected circled string number (⑤/⑥) linked to a recognized token (candidate only).
+ *
+ * 5–6 cannot be left-hand fingers, so the circle can only be a string number (ADR-013).
+ * [noteId]: see [HomrFingeringMatch.noteId].
+ */
+data class HomrStringNumberMatch(
+    val voiceIndex: Int,
+    val tokenIndex: Int,
+    val stringNumber: Int,
+    val confidence: Double,
+    val centerX: Double,
+    val centerY: Double,
+    val radius: Double,
+    val noteId: String? = null,
+)
+
+/**
  * A detected right-hand fingering letter linked to a recognized note token (candidate only).
  *
  * [noteId]: see [HomrFingeringMatch.noteId].
@@ -79,6 +98,9 @@ class HomrRecognitionResult(
     /** Handwritten fingering candidates from OmrFingeringDetector (never auto-applied to notes). */
     val fingerings: List<OmrFingering> = emptyList(),
     val fingeringMatches: List<HomrFingeringMatch> = emptyList(),
+    /** Circled string numbers ⑤/⑥ from the same detector scan (never auto-applied). */
+    val circledStringNumbers: List<OmrCircledStringNumber> = emptyList(),
+    val stringNumberMatches: List<HomrStringNumberMatch> = emptyList(),
     /** Right-hand p/i/m/a candidates from OmrRightHandFingeringDetector (never auto-applied). */
     val rightHandFingerings: List<OmrRightHandFingering> = emptyList(),
     val rightHandFingeringMatches: List<HomrRightHandFingeringMatch> = emptyList(),
@@ -234,6 +256,7 @@ class HomrPipeline(
             detectFingeringCandidates(it, detector, rightHandDetector)
         }
         val fingerings = fingeringCandidates?.fingerings ?: emptyList()
+        val circledStringNumbers = fingeringCandidates?.stringNumbers ?: emptyList()
         val rightHandFingerings = fingeringCandidates?.rightHandFingerings ?: emptyList()
         val fingeringLayout = fingeringCandidates?.layout
         // Token → generated note id. The MusicXML builder keeps the exact same symbol
@@ -265,6 +288,24 @@ class HomrPipeline(
                 val (voiceIndex, tokenIndex) = noteTokens[best]
                 HomrFingeringMatch(
                     voiceIndex, tokenIndex, f.finger, f.confidence, f.centerX, f.centerY, f.radius,
+                    noteId = generatedNoteId(voiceIndex, tokenIndex),
+                )
+            } else null
+        }
+        val stringNumberMatches = circledStringNumbers.mapNotNull { f ->
+            var best = -1
+            var bestD = Double.MAX_VALUE
+            for (i in noteCenters.indices) {
+                val dx = noteCenters[i].first - f.centerX
+                val dy = noteCenters[i].second - f.centerY
+                val d2 = dx * dx + dy * dy
+                if (d2 < bestD) { bestD = d2; best = i }
+            }
+            val limit = maxOf(4.0 * f.radius, 80.0)
+            if (best >= 0 && bestD <= limit * limit) {
+                val (voiceIndex, tokenIndex) = noteTokens[best]
+                HomrStringNumberMatch(
+                    voiceIndex, tokenIndex, f.stringNumber, f.confidence, f.centerX, f.centerY, f.radius,
                     noteId = generatedNoteId(voiceIndex, tokenIndex),
                 )
             } else null
@@ -310,6 +351,8 @@ class HomrPipeline(
             height = height,
             fingerings = fingerings,
             fingeringMatches = matches,
+            circledStringNumbers = circledStringNumbers,
+            stringNumberMatches = stringNumberMatches,
             rightHandFingerings = rightHandFingerings,
             rightHandFingeringMatches = rightHandMatches,
             generatedNotes = document.notes,
@@ -320,6 +363,8 @@ class HomrPipeline(
 /** 手指法候选检测结果：候选坐标均已回到传入原图的坐标系。 */
 internal class HomrFingeringCandidates(
     val fingerings: List<OmrFingering>,
+    /** 圈内弦号 5–6 候选。 */
+    val stringNumbers: List<OmrCircledStringNumber> = emptyList(),
     val rightHandFingerings: List<OmrRightHandFingering>,
     /** 去倾斜图上的版面（系统编号与候选的 `systemIndex` 对应）；切版失败时为 null。 */
     val layout: PageLayout?,
@@ -338,14 +383,22 @@ internal fun detectFingeringCandidates(
     rightHandDetector: OmrRightHandFingeringDetector?,
 ): HomrFingeringCandidates {
     if (fingeringDetector == null && rightHandDetector == null) {
-        return HomrFingeringCandidates(emptyList(), emptyList(), null)
+        return HomrFingeringCandidates(
+            fingerings = emptyList(),
+            stringNumbers = emptyList(),
+            rightHandFingerings = emptyList(),
+            layout = null,
+        )
     }
     val deskew = runCatching { OmrDeskewer().deskew(originalGray) }.getOrNull()
     val detectionGray = deskew?.image ?: originalGray
     val layout = runCatching { detectPageLayout(detectionGray) }.getOrNull()
-    val detectedFingerings = if (fingeringDetector != null) {
-        runCatching { fingeringDetector.detect(detectionGray, layout) }.getOrDefault(emptyList())
-    } else emptyList()
+    val detectedCircled = if (fingeringDetector != null) {
+        runCatching { fingeringDetector.detectCircled(detectionGray, layout) }
+            .getOrDefault(OmrCircledNumbers(emptyList(), emptyList()))
+    } else OmrCircledNumbers(emptyList(), emptyList())
+    val detectedFingerings = detectedCircled.fingerings
+    val detectedStringNumbers = detectedCircled.stringNumbers
     val detectedRightHand = if (rightHandDetector != null && layout != null) {
         runCatching { rightHandDetector.detect(detectionGray, layout) }.getOrDefault(emptyList())
     } else emptyList()
@@ -358,13 +411,19 @@ internal fun detectFingeringCandidates(
             f.copy(centerX = x, centerY = y, bbox = mapping.rect(f.bbox))
         }
     } else detectedFingerings
+    val stringNumbers = if (mapping != null) {
+        detectedStringNumbers.map { f ->
+            val (x, y) = mapping.point(f.centerX, f.centerY)
+            f.copy(centerX = x, centerY = y, bbox = mapping.rect(f.bbox))
+        }
+    } else detectedStringNumbers
     val rightHandFingerings = if (mapping != null) {
         detectedRightHand.map { f ->
             val (x, y) = mapping.point(f.centerX, f.centerY)
             f.copy(centerX = x, centerY = y, bbox = mapping.rect(f.bbox))
         }
     } else detectedRightHand
-    return HomrFingeringCandidates(fingerings, rightHandFingerings, layout)
+    return HomrFingeringCandidates(fingerings, stringNumbers, rightHandFingerings, layout)
 }
 
 /**
