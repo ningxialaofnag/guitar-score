@@ -29,6 +29,8 @@ package com.guitarscore.ui.render
  *   由 [fret_hole_padding_spaces] 控制。
  * @property arc_stroke_spaces 延音线/连音线弧的笔宽（space），默认 0.10。排版层只给
  *   弧的端点与拱高（glyph 盒 + text），笔宽属于「怎么落笔」，因此放在这里。
+ * @property grace_slash_stroke_spaces 装饰音斜杠的笔宽（space），默认 0.09。斜杠的
+ *   盒位置/长度来自排版层，这里只管线粗。
  */
 data class RenderRules(
     val rules_version: String = DEFAULT_RULES_VERSION,
@@ -57,6 +59,7 @@ data class RenderRules(
     /** 无法判断字形高度时的兜底字号（space）。只用于防御性分支。 */
     val fallback_glyph_em_spaces: Double = 1.30,
     val arc_stroke_spaces: Double = 0.10,
+    val grace_slash_stroke_spaces: Double = 0.09,
     /**
      * system 里连两条谱线都没有时（空 system / 坏数据）用的兜底 space（逻辑 px）。
      * 1.50 mm × 5.20 px/mm = 7.8，与 `LayoutRules.PAGE` 一致；只为让降级路径有个确定值，
@@ -75,11 +78,14 @@ data class RenderRules(
         require(finger_ring_stroke_spaces >= 0.0) { "圈号线宽不能为负" }
         require(finger_ring_digit_em_ratio in 0.1..1.0) { "圈内数字比例必须在 0.1..1.0" }
         require(arc_stroke_spaces > 0.0) { "arc_stroke_spaces 必须 > 0" }
+        require(grace_slash_stroke_spaces > 0.0) {
+            "grace_slash_stroke_spaces 必须 > 0"
+        }
     }
 
     companion object {
         /** 默认规则版本；改任何影响观感的字段都要升版本（视觉回归按它分组）。 */
-        const val DEFAULT_RULES_VERSION: String = "render-rules/1.1.0"
+        const val DEFAULT_RULES_VERSION: String = "render-rules/1.2.0"
 
         /** 印刷默认：白纸黑墨。 */
         val PRINT: RenderRules = RenderRules()

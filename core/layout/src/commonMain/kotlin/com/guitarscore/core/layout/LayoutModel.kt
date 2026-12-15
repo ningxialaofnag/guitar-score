@@ -113,6 +113,12 @@ internal class LayoutColumn(
     /** 小节内相对 onset（tick）。 */
     val onset_tick: Tick = events.first().onset_tick
 
+    /**
+     * 本列是否是一列装饰音（L-D6g）。装饰音不占记谱时间，同一 onset 的装饰音会按
+     * 书写顺序拆成主音之前的独立列；主音列不含装饰音，所以这个判断对两列是互斥的。
+     */
+    val is_grace: Boolean get() = events.isNotEmpty() && events.all { it.is_grace }
+
     /** 本列涉及的延音链集合（去重、保持首次出现顺序，便于复现）。 */
     val tie_groups: List<String> = buildList {
         events.forEach { event ->
@@ -173,7 +179,8 @@ private class PrintedEvent(
  * 3. 逐个线性事件按 `note_id` 找到谱面事件、把线性序号挂上去，并核对
  *    `score_measure_index` 与该事件所在小节一致；对不上说明时间轴与乐谱不是同一份
  *    内容，拒绝——否则 `eventX(li)` 无处可指；
- * 4. 按 `(measure_index, 绝对 onset)` 把相邻谱面事件折成列；
+ * 4. 按 `(measure_index, 绝对 onset)` 把相邻谱面事件折成列；L-D6g 起同一 onset 的
+ *    装饰音另拆成主音之前的独立列（装饰音和弦仍一列）；
  * 5. 反查 `linear_index → 列`，供 `eventX` 与光标使用。
  */
 internal fun layoutModel(
@@ -274,41 +281,77 @@ private fun attachLinearIndices(
 /**
  * 把「同一小节、同一绝对 onset」的相邻谱面事件折成列。
  *
- * 列内事件保持记谱顺序（onset → voice → note_id）。`is_measure_start` 标出每个小节的
- * 第一个列——断行只允许发生在这些边界上（以及小节内部被延音链封住时另行处理）。
+ * L-D6g：同一 onset 的装饰音不占记谱时间，不能和主音共用一根符干 / 一个 x。它们按
+ * 书写顺序拆成主音之前的独立列；装饰音和弦（连续且 `chord_id` 相同）仍共用一列，
+ * 主音仍合并在最后一列。列内事件保持记谱顺序（onset → voice → note_id）。
+ *
+ * `is_measure_start` 标出每个小节的第一个列——装饰音若是小节首列，也由它成为首列，
+ * 主音列不再是断点。这样装饰音与主音永远同属一个小节，断行只可能发生在小节线上。
  */
 private fun buildColumns(events: List<PrintedEvent>): List<LayoutColumn> {
     val columns = ArrayList<LayoutColumn>(events.size)
     var index = 0
     while (index < events.size) {
         val first = events[index]
-        val group = ArrayList<LayoutEvent>(2)
+        val group = ArrayList<PrintedEvent>(2)
         while (
             index < events.size &&
             events[index].source.measure_index == first.source.measure_index &&
             events[index].absolute_onset_tick == first.absolute_onset_tick
         ) {
-            val event = events[index]
-            group.add(
+            group.add(events[index])
+            index++
+        }
+        val grace = group.filter { it.source.is_grace }
+        for (graceGroup in graceColumnGroups(grace)) {
+            addLayoutColumn(columns, graceGroup)
+        }
+        val main = group.filterNot { it.source.is_grace }
+        if (main.isNotEmpty()) addLayoutColumn(columns, main)
+    }
+    return columns
+}
+
+/**
+ * 把同一 onset 的装饰音按「连续的相同 chord_id」分组：装饰音和弦共用一列，前后两个
+ * 独立的装饰音（`chord_id=null` 或 id 不同）各占一列。不排序、不推断，保持书写顺序。
+ */
+private fun graceColumnGroups(events: List<PrintedEvent>): List<List<PrintedEvent>> {
+    if (events.isEmpty()) return emptyList()
+    val groups = ArrayList<List<PrintedEvent>>()
+    var current = ArrayList<PrintedEvent>()
+    var chordId: String? = null
+    for (event in events) {
+        val nextChord = event.source.chord_id
+        if (current.isNotEmpty() && nextChord != null && nextChord == chordId) {
+            current.add(event)
+        } else {
+            if (current.isNotEmpty()) groups.add(current)
+            current = ArrayList<PrintedEvent>().also { it.add(event) }
+            chordId = nextChord
+        }
+    }
+    if (current.isNotEmpty()) groups.add(current)
+    return groups
+}
+
+private fun addLayoutColumn(columns: MutableList<LayoutColumn>, events: List<PrintedEvent>) {
+    val first = events.first()
+    columns.add(
+        LayoutColumn(
+            events = events.map { event ->
                 LayoutEvent(
                     source = event.source,
                     linear_indices = event.linearIndices.sorted(),
                     fingering = event.fingering,
                     measure_duration_tick = event.measure_duration_tick,
-                ),
-            )
-            index++
-        }
-        columns.add(
-            LayoutColumn(
-                events = group,
-                is_measure_start = columns.isEmpty() ||
-                    columns.last().measure_index != first.source.measure_index,
-                absolute_onset_tick = first.absolute_onset_tick,
-            ),
-        )
-    }
-    return columns
+                )
+            },
+            is_measure_start = columns.isEmpty() ||
+                columns.last().measure_index != first.source.measure_index,
+            absolute_onset_tick = first.absolute_onset_tick,
+        ),
+    )
 }
 
 /**
@@ -410,6 +453,12 @@ internal class SpacingModel(
     ): Double {
         var delta = next.absolute_onset_tick - current.absolute_onset_tick
 
+        // L-D6g：装饰音与主音（或相邻装饰音）共享同一个 onset，不占记谱时间。它们之间
+        // 用固定小间距，不能沿用「时间差 ≤ 0 退回本列时值」的坏数据兜底（主音的长时值
+        // 会把装饰音推出去）。宽度包络下限仍取较大值，临时记号/品位数字不会相撞。
+        if (delta <= 0L && (current.is_grace || next.is_grace)) {
+            return max(rules.grace_note_spacing_spaces, widthFloorSpaces) * rules.space_px
+        }
         if (delta <= 0L) {
             // 数据里的记谱时间不单调（坏数据）时不能让间距塌成 0；退回本列时值。
             delta = current.events.maxOf { it.duration_tick }.coerceAtLeast(1L)

@@ -438,12 +438,19 @@ internal class GlyphFactory(
         }
 
         // 五线谱符头：x 由「列」唯一决定，左右各半宽，保证符头中心 = event_x。
-        val noteheadWidth = rules.notehead_width_spaces * space
-        val noteheadHeight = rules.notehead_height_spaces * space
+        // L-D6g：装饰音用小符头，`text="grace:<千分比>"` 告诉渲染层按同一比例缩放
+        // Bravura 黑符头；比例由排版规则给出，渲染层不自己决定大小。
+        val grace = event.is_grace
+        val noteheadWidth = (if (grace) rules.grace_notehead_width_spaces else rules.notehead_width_spaces) * space
+        val noteheadHeight = (if (grace) rules.grace_notehead_height_spaces else rules.notehead_height_spaces) * space
         // L-D6b：二分/全音符用空心符头；text 记 "half"/"whole"（开放 kind 的语义文本，
         // 渲染层映射 Bravura 的 noteheadHalf；全音符也用二分符头，因为字体里的全音符
         // 符头宽 1.688 space，会超出排版盒 1.18 space）。
-        val openHead = Rhythm.valueOf(event, ticksPerQuarter)?.takeIf { it.isOpenHead }?.wire
+        val openHead = if (grace) {
+            "$GRACE_SCALE_PREFIX${round(rules.grace_note_scale * 1000.0).toInt()}"
+        } else {
+            Rhythm.valueOf(event, ticksPerQuarter)?.takeIf { it.isOpenHead }?.wire
+        }
         columnDrafts.addDraft(
             kind = "notehead",
             x = x - noteheadWidth / 2.0,
@@ -453,7 +460,7 @@ internal class GlyphFactory(
             text = openHead,
             eventLinearIndex = event.primary_linear_index,
         )
-        emitAugmentationDots(columnDrafts, event, x, vertical)
+        if (!grace) emitAugmentationDots(columnDrafts, event, x, vertical)
 
         // 六线谱：只有拿到弦号才画。品位数字压在弦线上（TAB 区）；左手圈号统一在六线谱
         // 之上（ABOVE_TAB）、右手字母统一在六线谱之下（BELOW_TAB），见路线 §7.4 / L-D8。
@@ -627,6 +634,10 @@ internal class GlyphFactory(
         info: ColumnRhythmInfo,
         beamedHere: Boolean,
     ) {
+        if (column.is_grace) {
+            emitGraceRhythmGlyphs(columnDrafts, column, x, vertical, info)
+            return
+        }
         val value = info.value ?: return
         if (!value.needsStem || beamedHere) return
         val notes = column.events.filter { !it.is_rest && !it.is_grace }
@@ -685,6 +696,74 @@ internal class GlyphFactory(
             height = flagHeight,
             text = token,
             eventLinearIndex = anchorIndex,
+        )
+    }
+
+    /**
+     * 装饰音的符干与斜杠（L-D6g）。
+     *
+     * 装饰音已在 [emitEventGlyphs] 画了小符头；本函数只补节奏骨架：一根按
+     * [LayoutRules.grace_note_scale] 缩短/缩细的符干，以及一条穿过符头/符干的斜杠。
+     * 同一列的装饰音和弦共用一根符干和一条斜杠。装饰音 0 tick，契约不保存
+     * MusicXML 的 `<type>`，所以本批**不发符尾/符杠**，也不猜时值——这是已知限制。
+     * 渲染层只按字形盒画斜线，方向与长度都来自这里，不另算坐标。
+     */
+    private fun emitGraceRhythmGlyphs(
+        columnDrafts: MutableList<GlyphDraft>,
+        column: LayoutColumn,
+        x: Double,
+        vertical: VerticalMapper,
+        info: ColumnRhythmInfo,
+    ) {
+        val notes = column.events.filter { !it.is_rest }
+        if (notes.isEmpty()) return
+        val direction = info.direction ?: return
+        val space = rules.space_px
+        val headHalf = rules.grace_notehead_width_spaces * space / 2.0
+        val thickness = rules.grace_stem_thickness_spaces * space
+        val length = rules.grace_stem_length_spaces * space
+        val centers = notes.map { vertical.staffY(it) }
+        val highest = centers.min()
+        val lowest = centers.max()
+        val anchor = notes.first().primary_linear_index
+        val stemX = when (direction) {
+            StemDirection.UP -> x + headHalf - thickness
+            StemDirection.DOWN -> x - headHalf
+        }
+        val stemTop: Double
+        val stemBottom: Double
+        when (direction) {
+            StemDirection.UP -> {
+                stemTop = highest - length
+                stemBottom = lowest
+            }
+            StemDirection.DOWN -> {
+                stemTop = highest
+                stemBottom = lowest + length
+            }
+        }
+        columnDrafts.addDraft(
+            kind = STEM_KIND,
+            x = stemX,
+            y = stemTop,
+            width = thickness,
+            height = stemBottom - stemTop,
+            text = null,
+            eventLinearIndex = anchor,
+        )
+        // 斜杠：盒中心在本列符头纵向中点；渲染层从盒左下画到右上。盒宽略大于符头、
+        // 高约符头高的 3/4，因此它同时穿过小符头与符干（上下符干都在符头侧缘内）。
+        val slashWidth = rules.grace_slash_width_spaces * space
+        val slashHeight = rules.grace_slash_height_spaces * space
+        val slashCenterY = centers.sum() / centers.size
+        columnDrafts.addDraft(
+            kind = GRACE_SLASH_KIND,
+            x = x - slashWidth / 2.0,
+            y = slashCenterY - slashHeight / 2.0,
+            width = slashWidth,
+            height = slashHeight,
+            text = null,
+            eventLinearIndex = anchor,
         )
     }
 
@@ -1170,6 +1249,10 @@ internal class GlyphFactory(
         /** 符头/休止的 kind：把位号必须避开它们的包围盒。 */
         const val NOTEHEAD_KIND: String = "notehead"
         const val REST_KIND: String = "rest"
+
+        /** 装饰音斜杠的 kind 与符头缩放 token 前缀（L-D6g）。 */
+        const val GRACE_SLASH_KIND: String = "grace_slash"
+        const val GRACE_SCALE_PREFIX: String = "grace:"
 
         /** 两条加线「同一个线位」的判据（逻辑 px）：1e-9 远小于线距，只吃掉浮点噪声。 */
         const val LEDGER_LINE_SAME_Y_EPSILON: Double = 1e-9

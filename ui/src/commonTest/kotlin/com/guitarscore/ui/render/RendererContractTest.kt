@@ -435,6 +435,55 @@ class RendererContractTest {
     }
 
     @Test
+    fun grace_notehead_scales_from_its_token_and_grace_slash_draws_the_box_diagonal() {
+        // L-D6g：小符头字号由排版层 token `grace:<千分比>` 决定；斜杠从字形盒左下
+        // 画到右上，渲染层不按音符重算长度/方向。
+        val space = SyntheticSystems.SPACE
+        val head = Glyph(
+            "ghead",
+            "notehead",
+            100.0,
+            80.0,
+            0.885 * space,
+            0.7125 * space,
+            "grace:750",
+            0,
+        )
+        val slash = Glyph(
+            "gslash",
+            "grace_slash",
+            98.0,
+            78.0,
+            1.298 * space,
+            0.7125 * space,
+            null,
+            0,
+        )
+        val sys = SyntheticSystems.simple(emptyList(), extraGlyphs = listOf(head, slash))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["notehead"])
+        assertEquals(1, renderer.last_stats.drawn_by_kind["grace_slash"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+        val op = target.textOps(Smufl.NOTEHEAD_BLACK).single()
+        assertEquals(4.0 * space * 0.75, op.em, exact, "小符头按 75% em 画")
+        assertEquals(
+            100.0 + head.width / 2.0,
+            op.x + font.advance(op.text, op.em, FontFace.MUSIC) / 2.0,
+            exact,
+            "缩放后墨迹中心仍对到字形盒中心",
+        )
+
+        val line = target.lines.single {
+            kotlin.math.abs(it.x0 - slash.x) < exact && kotlin.math.abs(it.x1 - (slash.x + slash.width)) < exact
+        }
+        assertEquals(slash.y + slash.height, line.y0, exact, "斜杠从左下起")
+        assertEquals(slash.y, line.y1, exact, "斜杠到右上止")
+        assertEquals(0.09 * space, line.width, exact)
+    }
+
+    @Test
     fun augmentation_dot_is_a_filled_circle_at_the_glyph_box_center() {
         val dot = Glyph("dot", "dot", 100.0, 80.0, 3.0, 3.0, null, 0)
         val sys = SyntheticSystems.simple(emptyList(), extraGlyphs = listOf(dot))

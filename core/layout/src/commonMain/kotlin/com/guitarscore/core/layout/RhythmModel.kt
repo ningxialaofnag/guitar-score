@@ -39,8 +39,8 @@ internal object Rhythm {
     private val VALUES_DESC: List<NoteValue> = NoteValue.entries.sortedByDescending { it.baseQuarters }
 
     /**
-     * 从时值取基本音符值。装饰音（`duration_tick=0`）返回 null：本批不给装饰音画
-     * 符干/符尾/符杠，避免把 0 tick 误判成某个时值。
+     * 从时值取基本音符值。装饰音（`duration_tick=0`）返回 null：0 tick 不能被猜成
+     * 某个时值；装饰音的小符头/符干/斜杠由 L-D6g 单独处理。
      */
     fun valueOf(event: LayoutEvent, ticksPerQuarter: Int): NoteValue? {
         if (event.is_rest || event.is_grace) return null
@@ -188,7 +188,7 @@ internal object Rhythm {
 
 /** 一列在 L-D6b 里的节奏信息。 */
 internal data class ColumnRhythmInfo(
-    /** 本列最短音符的基本时值；休止/装饰音列为 null。 */
+    /** 本列最短音符的基本时值；休止/装饰音列为 null（装饰音仍由 [direction] 给出符干方向）。 */
     val value: NoteValue?,
     /** 符干方向；没有音符时为 null。 */
     val direction: StemDirection?,
@@ -248,7 +248,10 @@ internal class RhythmPlan(
             .asSequence()
             .mapNotNull { beamGroupById[it] }
             .firstOrNull { index in it.columnIndices }
-        val direction = if (value == null) {
+        // L-D6g：装饰音列没有时值（value=null），但仍需要符干方向；休止符/空列才是
+        // 真正没有方向和符干的列。主音列里不会混入装饰音（LayoutModel 已拆分）。
+        val hasNotes = column.events.any { !it.is_rest }
+        val direction = if (!hasNotes) {
             null
         } else {
             beamGroup?.direction ?: Rhythm.explicitDirection(column) ?: Rhythm.defaultDirection(

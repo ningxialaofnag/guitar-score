@@ -50,8 +50,9 @@ import com.guitarscore.contract.StemDirection
  *
  * ## 已知限制
  *
- * - width5 只加符头宽、临时记号宽、逐音符尾宽与附点宽，未含装饰音；符干位于符头半宽内，
- *   不单列；成杠音符不逐音符尾，因此不额外计符尾宽（符杠只在相邻列之间，不超出列包络）；
+ * - width5 加符头宽、临时记号宽、逐音符尾宽与附点宽；L-D6g 的装饰音列改算缩小的
+ *   符头与斜杠包络（不套 minimum_event_width）；符干位于符头半宽内，不单列；成杠音符
+ *   不逐音符尾，因此不额外计符尾宽（符杠只在相邻列之间，不超出列包络）；
  * - widthT 未含符干（符干在五线谱侧，不进 TAB）；
  * - 把位号不走本模型，由 L-D9 的纵向叠放处理。
  */
@@ -101,48 +102,78 @@ internal class MinWidthModel(
                 continue
             }
 
-            var staffWidth = rules.notehead_width_spaces
-            staffWidth += dotAdvance
             val accidental = event.source.accidental_display
-            if (accidental != null) {
-                staffWidth += rules.accidental_width_spaces
-            }
-            val eventValue = Rhythm.valueOf(event, ticksPerQuarter)
-            val hasOwnFlag = !columnBeamed && (eventValue?.flags ?: 0) > 0
-            if (hasOwnFlag) {
-                staffWidth += rules.flag_width_spaces
-            }
             val steps = vertical.staffSteps(event)
             val hasLedger = steps != null && vertical.ledgerLineSteps(steps).isNotEmpty()
-            if (hasLedger) {
-                staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces)
-            }
-            width5 = maxOf(width5, staffWidth)
 
-            // 实际包络：加线比符头宽时向两侧出边；临时记号只占左侧，并与符头留 gap。
-            val staffHalf = if (hasLedger) {
-                maxOf(rules.notehead_width_spaces, rules.ledger_line_width_spaces) / 2.0
-            } else {
-                rules.notehead_width_spaces / 2.0
-            }
-            val accidentalLeft = if (accidental != null) {
-                rules.notehead_width_spaces / 2.0 + rules.accidental_gap_spaces +
-                    rules.accidental_width_spaces
-            } else {
-                0.0
-            }
-            leftExtent = maxOf(leftExtent, staffHalf, accidentalLeft)
-            rightExtent = maxOf(rightExtent, staffHalf, rules.notehead_width_spaces / 2.0 + dotAdvance)
-            if (hasOwnFlag) {
-                // 符尾只从符干右侧伸出：上符干起于符头右缘，下符干起于符头左缘。
-                val flagRight = when (columnDirection) {
-                    StemDirection.UP ->
-                        rules.notehead_width_spaces / 2.0 + rules.flag_width_spaces
-                    StemDirection.DOWN ->
-                        -rules.notehead_width_spaces / 2.0 +
-                            rules.stem_thickness_spaces + rules.flag_width_spaces
+            if (event.is_grace) {
+                // L-D6g：装饰音小符头 + 斜杠。斜杠居中并比符头宽，是装饰音列的主要
+                // 横向包络；不画附点/符尾（契约不保存装饰音类型，0 tick 不猜时值）。
+                val headHalf = rules.grace_notehead_width_spaces / 2.0
+                val slashHalf = rules.grace_slash_width_spaces / 2.0
+                var staffWidth = maxOf(
+                    rules.grace_notehead_width_spaces,
+                    rules.grace_slash_width_spaces,
+                )
+                if (accidental != null) staffWidth += rules.accidental_width_spaces
+                if (hasLedger) {
+                    staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces)
                 }
-                rightExtent = maxOf(rightExtent, flagRight)
+                width5 = maxOf(width5, staffWidth)
+
+                val styleHalf = if (hasLedger) {
+                    maxOf(rules.grace_notehead_width_spaces, rules.ledger_line_width_spaces) / 2.0
+                } else {
+                    headHalf
+                }
+                val accidentalLeft = if (accidental != null) {
+                    headHalf + rules.accidental_gap_spaces + rules.accidental_width_spaces
+                } else {
+                    0.0
+                }
+                leftExtent = maxOf(leftExtent, slashHalf, styleHalf, accidentalLeft)
+                rightExtent = maxOf(rightExtent, slashHalf, styleHalf)
+            } else {
+                var staffWidth = rules.notehead_width_spaces
+                staffWidth += dotAdvance
+                if (accidental != null) {
+                    staffWidth += rules.accidental_width_spaces
+                }
+                val eventValue = Rhythm.valueOf(event, ticksPerQuarter)
+                val hasOwnFlag = !columnBeamed && (eventValue?.flags ?: 0) > 0
+                if (hasOwnFlag) {
+                    staffWidth += rules.flag_width_spaces
+                }
+                if (hasLedger) {
+                    staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces)
+                }
+                width5 = maxOf(width5, staffWidth)
+
+                // 实际包络：加线比符头宽时向两侧出边；临时记号只占左侧，并与符头留 gap。
+                val staffHalf = if (hasLedger) {
+                    maxOf(rules.notehead_width_spaces, rules.ledger_line_width_spaces) / 2.0
+                } else {
+                    rules.notehead_width_spaces / 2.0
+                }
+                val accidentalLeft = if (accidental != null) {
+                    rules.notehead_width_spaces / 2.0 + rules.accidental_gap_spaces +
+                        rules.accidental_width_spaces
+                } else {
+                    0.0
+                }
+                leftExtent = maxOf(leftExtent, staffHalf, accidentalLeft)
+                rightExtent = maxOf(rightExtent, staffHalf, rules.notehead_width_spaces / 2.0 + dotAdvance)
+                if (hasOwnFlag) {
+                    // 符尾只从符干右侧伸出：上符干起于符头右缘，下符干起于符头左缘。
+                    val flagRight = when (columnDirection) {
+                        StemDirection.UP ->
+                            rules.notehead_width_spaces / 2.0 + rules.flag_width_spaces
+                        StemDirection.DOWN ->
+                            -rules.notehead_width_spaces / 2.0 +
+                                rules.stem_thickness_spaces + rules.flag_width_spaces
+                    }
+                    rightExtent = maxOf(rightExtent, flagRight)
+                }
             }
 
             // 与 GlyphFactory.emitEventGlyphs 的发射条件保持一致：没有合法弦号就不画
@@ -169,7 +200,13 @@ internal class MinWidthModel(
             leftExtent = maxOf(leftExtent, tabWidth / 2.0)
             rightExtent = maxOf(rightExtent, tabWidth / 2.0)
         }
-        val minWidth = maxOf(width5, widthT, rules.minimum_event_width_spaces)
+        // L-D6g：装饰音列是有意缩小的，不套普通事件的 1.5 space 下限；否则多个装饰音
+        // 会被撑开到和主音一样宽。宽度仍由符头/斜杠/品位数字的实际包络撑着。
+        val minWidth = if (column.is_grace) {
+            maxOf(width5, widthT)
+        } else {
+            maxOf(width5, widthT, rules.minimum_event_width_spaces)
+        }
         return ColumnWidthMetrics(
             minWidthSpaces = minWidth,
             extents = HorizontalExtents(leftSpaces = leftExtent, rightSpaces = rightExtent),

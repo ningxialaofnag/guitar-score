@@ -121,6 +121,12 @@ package com.guitarscore.core.layout
  * @property beam_slope_limit_spaces_per_space 符杠纵向斜率上限（space 纵向 / space 横向），
  *   默认 0.5。L-D6f：符杠沿首末音符的符干端点倾斜；斜率为 0 时仍画水平矩形，非 0 时
  *   渲染层按 `beam.text = "s:<千分比>"` 画斜带。改它必须同时升 [rules_version]。
+ * @property grace_note_scale 装饰音符头/符干相对普通音符的缩放比，默认 0.75。L-D6g 起
+ *   装饰音独立成列（排在主音之前），符头、符干、斜杠都按这个比例缩小；改它必须同时升
+ *   [rules_version]。
+ * @property grace_note_spacing_spaces 同一 onset 的装饰音列之间、以及最后一个装饰音与
+ *   主音列之间的固定间距下限（space），默认 1.2。装饰音不占记谱时间，不能读时间弹性
+ *   间距；实际间距仍取它与宽度包络下限的较大值。改它必须同时升 [rules_version]。
  * @property tie_arc_bulge_spaces 延音线弧的拱高（space），默认 0.60。拱高是弧中点相对
  *   两端点连线中点的视觉凸出量；实际控制点偏移是它的两倍。改它只改弧字形，必须同时升
  *   [rules_version]。
@@ -178,6 +184,8 @@ data class LayoutRules(
     val beam_gap_spaces: Double = 0.25,
     val beam_stub_width_spaces: Double = 1.25,
     val beam_slope_limit_spaces_per_space: Double = 0.5,
+    val grace_note_scale: Double = 0.75,
+    val grace_note_spacing_spaces: Double = 1.2,
     val tie_arc_bulge_spaces: Double = 0.60,
     val slur_arc_bulge_spaces: Double = 0.85,
     val arc_endpoint_offset_spaces: Double = 0.38,
@@ -301,6 +309,12 @@ data class LayoutRules(
         require(beam_slope_limit_spaces_per_space in 0.0..2.0) {
             "beam_slope_limit_spaces_per_space 必须在 0..2，实际 $beam_slope_limit_spaces_per_space"
         }
+        require(grace_note_scale in 0.4..1.0) {
+            "grace_note_scale 必须在 0.4..1.0，实际 $grace_note_scale"
+        }
+        require(grace_note_spacing_spaces > 0.0) {
+            "grace_note_spacing_spaces 必须 > 0，实际 $grace_note_spacing_spaces"
+        }
         require(tie_arc_bulge_spaces > 0.0) {
             "tie_arc_bulge_spaces 必须 > 0，实际 $tie_arc_bulge_spaces"
         }
@@ -351,12 +365,31 @@ data class LayoutRules(
     /** 六线谱相邻弦线的像素间距。测试与渲染层都读这里，不许各自算。 */
     val tab_string_spacing_px: Double get() = tab_string_spacing_spaces * space_px
 
+    /** 装饰音符头宽（space）。 */
+    val grace_notehead_width_spaces: Double get() = notehead_width_spaces * grace_note_scale
+
+    /** 装饰音符头高（space）。 */
+    val grace_notehead_height_spaces: Double get() = notehead_height_spaces * grace_note_scale
+
+    /** 装饰音符干长（space）：按同一比例缩短，仍从最远符头中心起算。 */
+    val grace_stem_length_spaces: Double get() = stem_length_spaces * grace_note_scale
+
+    /** 装饰音符干宽（space）。 */
+    val grace_stem_thickness_spaces: Double get() = stem_thickness_spaces * grace_note_scale
+
+    /**
+     * 装饰音斜杠的包围盒（space）。斜杠从盒左下到右上，穿过符头/符干；宽度略大于符头，
+     * 两端各出一点，高度约为符头高的 3/4。渲染层只负责按盒画线，不重算方向/长度。
+     */
+    val grace_slash_width_spaces: Double get() = notehead_width_spaces * 1.10
+    val grace_slash_height_spaces: Double get() = notehead_height_spaces * 0.75
+
     companion object {
         /** 加线在符头两侧的最小出边（space）。见 [ledger_line_width_spaces]。 */
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.11.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.12.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -375,7 +408,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.11.0-space2.88mm",
+            rules_version = "layout-rules/1.12.0-space2.88mm",
         )
     }
 }

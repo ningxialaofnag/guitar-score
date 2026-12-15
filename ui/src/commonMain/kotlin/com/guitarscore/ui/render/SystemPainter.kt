@@ -86,6 +86,7 @@ internal class SystemPainter(
                 KIND_STEM -> drawStem(glyph, frame, target)
                 KIND_FLAG -> drawFlag(glyph, space, frame, target)
                 KIND_BEAM -> drawBeam(glyph, frame, target)
+                KIND_GRACE_SLASH -> drawGraceSlash(glyph, space, frame, target)
                 KIND_DOT -> drawDot(glyph, frame, target)
                 KIND_TIE, KIND_SLUR -> drawArc(glyph, space, frame, target)
                 else -> {
@@ -166,7 +167,14 @@ internal class SystemPainter(
      * 已经区分二分与全音符）。
      */
     private fun drawNotehead(glyph: Glyph, space: Double, frame: Frame, target: RenderTarget): Boolean {
-        val symbol = Smufl.notehead(glyph.text)
+        // L-D6g：`grace:<千分比>` 是装饰音小符头（L-D6g）。比例来自排版层的 token，
+        // 渲染层不自己决定字号；没有 token 时走原来的 half/whole/black 映射。
+        val graceScale = glyph.text
+            ?.takeIf { it.startsWith(GRACE_SCALE_PREFIX) }
+            ?.removePrefix(GRACE_SCALE_PREFIX)
+            ?.toIntOrNull()
+            ?.let { milli -> if (milli > 0) milli / 1000.0 else null }
+        val symbol = if (graceScale != null) Smufl.NOTEHEAD_BLACK else Smufl.notehead(glyph.text)
         val centerX = frame.px(glyph.x + glyph.width / 2.0)
         val centerY = frame.py(glyph.y + glyph.height / 2.0)
         if (!font.hasMusicFace) {
@@ -179,7 +187,7 @@ internal class SystemPainter(
             )
             return true
         }
-        val em = frame.dy(rules.music_em_spaces * space)
+        val em = frame.dy(rules.music_em_spaces * space * (graceScale ?: 1.0))
         val ink = font.inkBounds(symbol, em, FontFace.MUSIC)
         target.text(
             text = symbol,
@@ -187,6 +195,27 @@ internal class SystemPainter(
             baselineY = centerY - ink.centerY,
             em = em,
             face = FontFace.MUSIC,
+            color = rules.ink,
+        )
+        return true
+    }
+
+    /**
+     * 装饰音斜杠（L-D6g）：字形盒的竖向范围就是斜杠的两端，渲染层从盒左下画到
+     * 右上。线宽来自渲染规则；位置/长度由排版层的盒决定，不按音符重算。
+     */
+    private fun drawGraceSlash(
+        glyph: Glyph,
+        space: Double,
+        frame: Frame,
+        target: RenderTarget,
+    ): Boolean {
+        target.line(
+            x0 = frame.px(glyph.x),
+            y0 = frame.py(glyph.y + glyph.height),
+            x1 = frame.px(glyph.x + glyph.width),
+            y1 = frame.py(glyph.y),
+            width = frame.dy(rules.grace_slash_stroke_spaces * space),
             color = rules.ink,
         )
         return true
@@ -532,6 +561,8 @@ internal class SystemPainter(
         const val KIND_STEM = "stem"
         const val KIND_FLAG = "flag"
         const val KIND_BEAM = "beam"
+        const val KIND_GRACE_SLASH = "grace_slash"
+        const val GRACE_SCALE_PREFIX = "grace:"
         const val KIND_DOT = "dot"
         const val KIND_TIE = "tie"
         const val KIND_SLUR = "slur"

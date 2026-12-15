@@ -146,8 +146,8 @@ import kotlin.time.TimeSource
  * # 八、已知限制（如实列出，不在本卡范围内）
  *
  * 1. 未做附点、连音线弧、调号/拍号宽度；谱号只占位不画字形。临时记号已由 L-D6a
- *    补上，符干/符尾/符杠与空心符头已由 L-D6b 补上（斜符杠、休止符时值、装饰音
- *    符干与系统上留白重算仍未做）。
+ *    补上，符干/符尾/符杠与空心符头已由 L-D6b 补上（斜符杠由 L-D6f、休止符时值
+ *    由 L-D6e、装饰音小符头/符干/斜杠由 L-D6g 补上；符杠缺口与系统上留白重算仍未做）。
  * 2. 谱表外加线只覆盖「音高需要的横线」，还没有 8va 括号。
  * 3. 未画反复记号/一二房：排版只印一遍是对的，但页面上**还看不出哪里是反复**
  *    （没有 `|:` / `:|` 与房号）。反复记号的绘制属于渲染层（T-0306 视觉回归）。
@@ -639,6 +639,9 @@ class ScoreLayoutEngine(
         hash.add(rules.whole_rest_staff_position_steps)
         // L-D6f：符杠斜率上限改变符杠/符干几何。
         hash.add(rules.beam_slope_limit_spaces_per_space)
+        // L-D6g：装饰音缩放/间距改变小符头、符干、斜杠与列间距。
+        hash.add(rules.grace_note_scale)
+        hash.add(rules.grace_note_spacing_spaces)
         hash.add(rules.notehead_width_spaces)
         hash.add(rules.text_font_height_spaces)
         hash.add(rules.text_char_width_spaces)
@@ -664,7 +667,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.14.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.15.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

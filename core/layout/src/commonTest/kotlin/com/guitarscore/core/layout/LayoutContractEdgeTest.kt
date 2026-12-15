@@ -65,7 +65,8 @@ class LayoutContractEdgeTest {
         // 0.11.0：L-D6c 延音线/连音线弧（跨 system 时为行尾/行首半弧）。
         // 0.12.0：L-D6d 附点（Event.dots / 旧数据按时值推断）与宽度右包络。
         // 0.14.0：L-D6f 斜符杠（beam.text 携带斜率千分比；水平符杠仍 text=null）。
-        assertEquals("layout-engine/0.14.0", withOverride.built_from.engine_version)
+        // 0.15.0：L-D6g 装饰音独立列、小符头与斜杠（符干缩放）。
+        assertEquals("layout-engine/0.15.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))
