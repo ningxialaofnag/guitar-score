@@ -4,6 +4,15 @@ kotlin = "2.4.10"
 # Compose Multiplatform。ADR-002 定「自研渲染」后由 :ui 使用；JVM 桌面与 iOS 共用同一
 # Skia/skiko 后端（docs/handoff/render-spike.md §2 实测）。升级前重跑 :ui 的契约测试与预览。
 compose = "1.13.0"
+# Android Gradle Plugin（AGP 9.x）。T-0303 安卓外壳：KMP 库模块用
+# `com.android.kotlin.multiplatform.library`（AGP 9 起 `com.android.library`
+# 不再能与 KMP 插件同模块共存），应用入口单独放 `:android:app`。
+agp = "9.1.1"
+
+activity-compose = "1.13.0"
+
+[libraries]
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
@@ -12,6 +21,8 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 # Compose 编译器插件必须与 Kotlin 同版本（官方要求）。
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 
 # 目前 core/ 只用 Kotlin 标准库 + kotlin-test，且都是 Multiplatform 产物。
 # 引入任何第三方库前：先在 docs/deps.md 登记（名称/版本/用途/许可证/落点），

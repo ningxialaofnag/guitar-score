@@ -11,6 +11,10 @@ plugins {
     // :ui 与 :ui:preview 用；根这里只声明版本，不应用。
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.compose.compiler) apply false
+    // T-0303 安卓外壳：应用入口用 com.android.application，KMP 库模块用
+    // com.android.kotlin.multiplatform.library（AGP 9 的 Android-KMP 插件）。
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.kmp.library) apply false
 }
 
 allprojects {

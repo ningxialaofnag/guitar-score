@@ -74,3 +74,11 @@ include(":tools:omr-corpus")
 // 把 MusicXML → Timeline → 求解指法 → 排版 → 看谱 全链路串起来，并产出 iOS framework。
 // :ui 的依赖表不变（它仍然看不见 semantic/musicxml）；jvm 目标只用于跑外壳的单元测试。
 include(":ios:app")
+
+// T-0303 安卓外壳入口：只放 Activity/Manifest/Assets；共享 UI 与业务在 :ios:app
+// 的 Android 目标（历史模块名，源码结构见 docs/handoff/android-shell.md）。
+include(":android:app")
+
+// 避免与共享模块 :ios:app（项目名 app）同名：AGP 9 的跨模块资源依赖按项目名关联，
+// 两个 app 会让 processDebugResources 依赖到自己。
+project(":android:app").name = "androidApp"

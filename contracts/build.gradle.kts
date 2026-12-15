@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kmp.library)
 }
 
 // 契约模块（T-0004）：源码不搬家，把 contracts/idl 与 contracts/test 直接指成源集。
@@ -12,6 +13,16 @@ plugins {
 // bridge/  T-0004 新增的「契约 DTO ↔ core/model 运行期值对象」映射，故意与 idl
 //          分开，避免把适配代码混进契约本身。
 kotlin {
+    // T-0303 安卓外壳：core/ 仍零平台依赖，只多一个 Android 编译目标供外壳消费。
+    androidLibrary {
+        namespace = "com.guitarscore.contracts"
+        compileSdk = 37
+        minSdk = 26
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
     // 字节码固定 JVM 17，与其余 core/ 模块一致。
     jvm {
         compilerOptions {

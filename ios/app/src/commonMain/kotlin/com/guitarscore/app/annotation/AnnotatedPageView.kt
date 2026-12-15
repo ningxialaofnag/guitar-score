@@ -23,10 +23,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.contract.Transform
-import com.guitarscore.ui.rememberSkiaMusicFont
-import com.guitarscore.ui.render.DrawScopeRenderTarget
+import com.guitarscore.ui.render.ComposeRenderTarget
 import com.guitarscore.ui.render.RenderRules
 import com.guitarscore.ui.render.ScoreRenderer
+import com.guitarscore.ui.render.rememberMusicFont
 
 /**
  * 带手写笔批注覆盖层的谱页（T-0403）。
@@ -63,7 +63,7 @@ fun AnnotatedPageView(
     syncBridge: AnnotationSyncBridge? = null,
     onStrokeCommitted: (AnnotationStroke) -> Unit = {},
 ) {
-    val font = rememberSkiaMusicFont()
+    val font = rememberMusicFont()
     val renderer = remember(rules, font) { ScoreRenderer(rules, font) }
     val page = layout.pages.getOrNull(pageIndex)
     // pointerInput 协程的生命周期跨越多次重组，回调与笔画列表必须读最新值，
@@ -103,7 +103,7 @@ fun AnnotatedPageView(
         if (vp.width_px <= 0.0) return@Canvas
         val fit = size.width / vp.width_px
         val xform = Transform(scale_x = fit, scale_y = fit, translate_x = 0.0, translate_y = 0.0)
-        val target = DrawScopeRenderTarget(this, font)
+        val target = ComposeRenderTarget(this, font)
         renderer.withTarget(target) {
             for (system in page.systems) renderer.draw(system, xform)
         }

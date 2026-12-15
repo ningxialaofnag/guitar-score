@@ -84,7 +84,7 @@ cards:
     state: doing
     at: "2026-12-14"
     commit: 9ac901e
-    note: 渲染层与 :ui 已落地（0.55–0.96 ms 整页，三张渲染图）；iPad 外壳 :ios:app 已在 iPad Pro 13" 模拟器跑通「曲库 → 整页看谱」并出 GuitarScore-debug.app 与真实截屏；**用户曲库按 ADR-006 落地**：Documents/Library/<score_id>.musicxml + Documents/Inbox 转正 + 文档选择器按钮，:ios:app 14 个测试通过，模拟器实测放入一份带独立元数据的 MusicXML 后自动入库、列出并能打开排出整页谱面（docs/handoff/assets/ios-library-user-import.png、ios-reader-user-import.png）；缺安卓/鸿蒙外壳、文档选择器点击验证、真机签名包
+    note: 渲染层与 :ui 已落地（0.55–0.96 ms 整页，三张渲染图）；iPad 外壳 :ios:app 已在 iPad Pro 13" 模拟器跑通「曲库 → 整页看谱」并出 GuitarScore-debug.app 与真实截屏；**用户曲库按 ADR-006 落地**：Documents/Library/<score_id>.musicxml + Documents/Inbox 转正 + 文档选择器按钮，:ios:app 14 个测试通过，模拟器实测放入一份带独立元数据的 MusicXML 后自动入库、列出并能打开排出整页谱面（docs/handoff/assets/ios-library-user-import.png、ios-reader-user-import.png）。2026-12-15 安卓外壳第一版：AGP 9.1.1 + Android-KMP 目标给 core/contracts/ui/:ios:app 加 Android 产物；桌面/iOS/Android 共用 ScorePageView/PerformanceScoreView 与 Bravura；新增 AndroidMusicFont + ComposeRenderTarget；:android:androidApp 打包 11 MB debug APK。Pixel Tablet（Android 16/API 36）模拟器实测：冷启动曲库五首、打开 Sor/Adelita 整页谱面（谱号/指法圈/六线谱均正确）、系统文档选择器导入 .musicxml 入库（files/Library/<score_id>.musicxml）并再次打开、听音自检显示 Android AudioRecord；:android:androidApp:assembleDebug、全部 Android core/ui 编译、:ui/:ios:app jvmTest、iOS 编译通过。缺口：Android OMR/ORT 与模型未接（首屏如实提示）、真实安卓平板未验、无 BackHandler、求解 400 ms 硬预算在模拟器上偶发 401 ms 超时后重试成功、鸿蒙外壳未出、iOS 真机签名包未出。详见 docs/handoff/android-shell.md。
 
   T-0401:
     state: done

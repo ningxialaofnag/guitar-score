@@ -23,11 +23,22 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
  */
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
 }
 
 kotlin {
+    // T-0303 安卓外壳：core/ 仍零平台依赖，只多一个 Android 编译目标供外壳消费。
+    androidLibrary {
+        namespace = "com.guitarscore.ui"
+        compileSdk = 37
+        minSdk = 26
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
     // 目标名必须是 jvm()（不是 jvm("desktop")）：验收命令是 :ui:compileKotlinJvm，
     // 而且安卓侧也要用同一个 jvm 产物。
     jvm {
@@ -64,6 +75,12 @@ kotlin {
 
         commonTest.dependencies {
             implementation(kotlin("test"))
+        }
+
+        // 安卓壳复用同一份 Bravura.otf：commonMain/resources 是唯一来源，挂进 Android 的
+        // JVM 资源，由 MusicFontBytes.android.kt 从 classpath 读取（不复制第二份字体）。
+        androidMain {
+            resources.srcDir("src/commonMain/resources")
         }
 
         // 桌面要一份 skiko 本地库（Windows/macOS/Linux 各自的 .dylib/.so）。

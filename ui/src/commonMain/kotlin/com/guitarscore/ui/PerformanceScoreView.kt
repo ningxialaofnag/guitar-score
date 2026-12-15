@@ -20,9 +20,10 @@ import com.guitarscore.ui.performance.PerformanceRunState
 import com.guitarscore.ui.performance.PerformanceSession
 import com.guitarscore.ui.performance.PerformanceViewPainter
 import com.guitarscore.ui.performance.PerformanceViewRules
-import com.guitarscore.ui.render.DrawScopeRenderTarget
+import com.guitarscore.ui.render.ComposeRenderTarget
 import com.guitarscore.ui.render.RenderRules
-import com.guitarscore.ui.render.SkiaMusicFont
+import com.guitarscore.ui.render.rememberMusicFont
+import com.guitarscore.ui.render.MusicFont
 
 /**
  * 演奏模式看谱视图：只画当前行与上下各 N 行，当前行垂直居中并高亮，上下行淡出，
@@ -73,10 +74,10 @@ fun PerformanceScoreView(
     rules: PerformanceViewRules = PerformanceViewRules.DEFAULT,
     renderRules: RenderRules = RenderRules.PRINT,
     background: Color = Color.White,
-    font: SkiaMusicFont? = null,
+    font: MusicFont? = null,
 ) {
     // 无条件调用，避免「font 由 null 变非 null」时组合槽位数量变化（Compose 的规则）。
-    val bundledFont = rememberSkiaMusicFont()
+    val bundledFont = rememberMusicFont()
     val musicFont = font ?: bundledFont
     val painter = remember(rules, renderRules, musicFont) {
         PerformanceViewPainter(rules, renderRules, musicFont)
@@ -126,7 +127,7 @@ fun PerformanceScoreView(
         val fit = size.width / vp.width_px
         val logicalHeight = if (fit > 0.0) size.height / fit else vp.height_px
         val xform = Transform(scale_x = fit, scale_y = fit, translate_x = 0.0, translate_y = 0.0)
-        val target = DrawScopeRenderTarget(this, musicFont)
+        val target = ComposeRenderTarget(this, musicFont)
         painter.paint(layout, scroll.value, target, xform, logicalHeight)
     }
 }

@@ -17,11 +17,26 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
  */
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
 }
 
 kotlin {
+    // T-0303 安卓外壳：共享外壳（曲库/看谱/校对等 commonMain 代码）多一个 Android 目标，
+    // 平台差异全部收在 androidMain 的 actual 里；安装入口在 :android:app。
+    androidLibrary {
+        namespace = "com.guitarscore.app"
+        compileSdk = 37
+        minSdk = 26
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+        androidResources {
+            enable = true
+        }
+    }
+
     jvm {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)

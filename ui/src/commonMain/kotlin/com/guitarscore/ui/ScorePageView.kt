@@ -8,10 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.contract.Transform
-import com.guitarscore.ui.render.DrawScopeRenderTarget
+import com.guitarscore.ui.render.ComposeRenderTarget
 import com.guitarscore.ui.render.RenderRules
 import com.guitarscore.ui.render.ScoreRenderer
-import com.guitarscore.ui.render.SkiaMusicFont
+import com.guitarscore.ui.render.rememberMusicFont
+import com.guitarscore.ui.render.MusicFont
 
 /**
  * 看谱视图：把一页 `PageLayout` 画出来。
@@ -38,7 +39,7 @@ fun ScorePageView(
     scale: Double? = null,
     background: Color = Color.White,
 ) {
-    val font = rememberSkiaMusicFont()
+    val font = rememberMusicFont()
     val renderer = remember(rules, font) { ScoreRenderer(rules, font) }
     val page = layout.pages.getOrNull(pageIndex)
 
@@ -48,18 +49,10 @@ fun ScorePageView(
         val fit = if (vp.width_px > 0.0) size.width / vp.width_px else 1.0
         val s = scale ?: fit
         val xform = Transform(scale_x = s, scale_y = s, translate_x = 0.0, translate_y = 0.0)
-        val target = DrawScopeRenderTarget(this, font)
+        val target = ComposeRenderTarget(this, font)
         renderer.withTarget(target) {
             for (system in page.systems) renderer.draw(system, xform)
         }
     }
 }
 
-/**
- * 进程内复用的音乐字体句柄。
- *
- * 字体（Bravura.otf，872 KB）只解析一次，`SkiaMusicFont` 内部再按 (face, em) 缓存
- * Skia `Font` 对象；重复组合不会重复加载。字体缺失时返回降级实例（不抛异常）。
- */
-@Composable
-fun rememberSkiaMusicFont(): SkiaMusicFont = remember { SkiaMusicFont.loadBundled() }
