@@ -2,6 +2,7 @@ package com.guitarscore.core.layout
 
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.Score
 import com.guitarscore.contract.StemDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,6 +25,9 @@ class GraceGlyphTest {
         scoreOf(listOf(monophonicMeasure(0, *events)))
 
     private fun glyphsOf(result: ScoreLayoutResult): List<Glyph> = result.system(0).glyphs
+
+    private fun indexOf(score: Score, noteId: String): Int =
+        timelineOf(score).events.first { it.note_id == noteId }.linear_index
 
     private fun headCenterY(head: Glyph): Double = head.y + head.height / 2.0
 
@@ -190,5 +194,62 @@ class GraceGlyphTest {
     fun grace_rule_fields_are_validated() {
         assertFailsWith<IllegalArgumentException> { LayoutRules(grace_note_scale = 0.3) }
         assertFailsWith<IllegalArgumentException> { LayoutRules(grace_note_spacing_spaces = 0.0) }
+    }
+
+    @Test
+    fun grace_chord_with_two_voices_gets_a_stem_and_slash_per_voice() {
+        // L-D13：同一个装饰音和弦里出现两个声部（共享 chord_id）时，不再共用一根
+        // 符干/一条斜杠；方向相反的两个声部分居符头两侧。
+        val g0 = event("g0", 0, voiceIndex = 0, onset = 0, grace = true, midi = 72, chordId = "gc")
+            .copy(stem_direction = StemDirection.UP)
+        val g1 = event("g1", 0, voiceIndex = 1, onset = 0, grace = true, midi = 48, chordId = "gc")
+            .copy(stem_direction = StemDirection.DOWN)
+        val m0 = event("m0", 0, voiceIndex = 0, onset = 0, duration = 1920, midi = 64)
+        val m1 = event("m1", 0, voiceIndex = 1, onset = 0, duration = 1920, midi = 60)
+        val score = scoreOf(listOf(measureOf(0, listOf(listOf(g0, m0), listOf(g1, m1)))))
+        val result = buildLayout(score)
+        val glyphs = glyphsOf(result)
+        val x = result.eventX(indexOf(score, "g0"))
+        assertEquals(x, result.eventX(indexOf(score, "g1")), 1e-9, "共享 chord_id 仍占同一列")
+        val headHalf = rules.grace_notehead_width_spaces * space / 2.0
+        val thickness = rules.grace_stem_thickness_spaces * space
+        val stems = glyphs.filter { it.kind == "stem" }
+        assertEquals(2, stems.size, "两个声部各一根装饰音符干")
+        val g0Stem = stems.single { it.event_linear_index == indexOf(score, "g0") }
+        val g1Stem = stems.single { it.event_linear_index == indexOf(score, "g1") }
+        assertEquals(x + headHalf - thickness, g0Stem.x, 1e-9, "UP 声部贴右缘")
+        assertEquals(x - headHalf, g1Stem.x, 1e-9, "DOWN 声部贴左缘")
+        assertEquals(2, glyphs.count { it.kind == "grace_slash" }, "每个声部各一条斜杠")
+    }
+
+    @Test
+    fun same_direction_grace_voices_are_offset_by_a_grace_head_width() {
+        // 两个都向上的装饰音声部：低音留在 event_x，高音右移一个**装饰音符头**宽。
+        val g0 = event("g0", 0, voiceIndex = 0, onset = 0, grace = true, midi = 72, chordId = "gc")
+            .copy(stem_direction = StemDirection.UP)
+        val g1 = event("g1", 0, voiceIndex = 1, onset = 0, grace = true, midi = 48, chordId = "gc")
+            .copy(stem_direction = StemDirection.UP)
+        val m0 = event("m0", 0, voiceIndex = 0, onset = 0, duration = 1920, midi = 64)
+        val m1 = event("m1", 0, voiceIndex = 1, onset = 0, duration = 1920, midi = 60)
+        val score = scoreOf(listOf(measureOf(0, listOf(listOf(g0, m0), listOf(g1, m1)))))
+        val result = buildLayout(score)
+        val glyphs = glyphsOf(result)
+        val x = result.eventX(indexOf(score, "g0"))
+        val headHalf = rules.grace_notehead_width_spaces * space / 2.0
+        val thickness = rules.grace_stem_thickness_spaces * space
+        val graceWidth = rules.grace_notehead_width_spaces * space
+        val stems = glyphs.filter { it.kind == "stem" }
+        val lowStem = stems.single { it.event_linear_index == indexOf(score, "g1") }
+        val highStem = stems.single { it.event_linear_index == indexOf(score, "g0") }
+        assertEquals(x + headHalf - thickness, lowStem.x, 1e-9, "较低的装饰音声部留在原位")
+        assertEquals(
+            x + graceWidth + headHalf - thickness,
+            highStem.x,
+            1e-9,
+            "较高的装饰音声部右移一个装饰音符头宽",
+        )
+        val slashes = glyphs.filter { it.kind == "grace_slash" }
+        assertEquals(2, slashes.size)
+        assertEquals(graceWidth, slashes.maxOf { it.x } - slashes.minOf { it.x }, 1e-9)
     }
 }

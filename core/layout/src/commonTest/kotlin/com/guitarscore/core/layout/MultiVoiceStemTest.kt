@@ -334,4 +334,38 @@ class MultiVoiceStemTest {
         assertEquals(setOf("d", "u"), tokens, "向上的声部弧在下（d），向下的声部弧在上（u）")
         assertEquals(4, glyphs.count { it.kind == "stem" }, "两个声部 × 两个音各一根符干")
     }
+
+    @Test
+    fun beam_group_direction_uses_all_chord_notes_in_the_voice() {
+        // L-D13：只有和弦最高音带 beam_group_id。旧逻辑只看这个高音（D5 在中线上方）
+        // 会把方向判成 DOWN；同声部的低音 G3 说明整个和弦应向上。
+        val high0 = event("high0", 0, voiceIndex = 0, onset = 0, duration = 240, midi = 74)
+            .copy(beam_group_id = "chord-beam")
+        val low0 = event("low0", 0, voiceIndex = 0, onset = 0, duration = 240, midi = 55)
+        val high1 = event("high1", 0, voiceIndex = 0, onset = 240, duration = 240, midi = 74)
+            .copy(beam_group_id = "chord-beam")
+        val low1 = event("low1", 0, voiceIndex = 0, onset = 240, duration = 240, midi = 55)
+        val score = scoreOf(
+            listOf(measureOf(0, listOf(listOf(high0, low0, high1, low1)))),
+        )
+        val result = buildLayout(score)
+        val glyphs = glyphsOf(result)
+        assertEquals(1, glyphs.count { it.kind == "beam" }, "两个八分和弦应成一条主符杠")
+        assertEquals(2, glyphs.count { it.kind == "stem" }, "两个和弦各一根符干")
+        val stems = glyphs.filter { it.kind == "stem" }.associateBy { it.event_linear_index }
+        for (noteId in listOf("high0", "high1")) {
+            val stem = stems.getValue(indexOf(score, noteId))
+            assertEquals(
+                result.eventX(indexOf(score, noteId)) + half - thickness,
+                stem.x,
+                1e-9,
+                "全体和弦按低音 G3 判为 UP：符干必须贴在符头右侧",
+            )
+        }
+        val beam = glyphs.single { it.kind == "beam" }
+        val lowestHeadCenterY = glyphs
+            .filter { it.kind == "notehead" }
+            .maxOf { it.y + it.height / 2.0 }
+        assertTrue(beam.y < lowestHeadCenterY, "UP 的符杠应在符头上方")
+    }
 }
