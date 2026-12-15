@@ -189,6 +189,43 @@ class HomrMusicXmlParityTest {
     }
 
     @Test
+    fun generatedNoteIdsFollowWrittenNoteOrderInMultiVoiceMeasures() {
+        // 同一时刻第二个声部（upper2）的 token 排在前面（真实页 g01 第 2 小节就是这样）：
+        // 写 XML 时 voice 1 先写，若按插入顺序编号，n1-0-* 就与 MusicXmlScoreParser
+        // （按文档里 <note> 出现顺序编号）错位（T-0507 第 31 批修复）。
+        val tokens = listOf(
+            HomrEncodedSymbol(rhythm = "note_4", pitch = "F4", position = "upper2"),
+            HomrEncodedSymbol(rhythm = "note_16", pitch = "F4", position = "upper"),
+            HomrEncodedSymbol(rhythm = "note_16", pitch = "A5", position = "upper"),
+            HomrEncodedSymbol(rhythm = "note_16", pitch = "A5", position = "upper"),
+        )
+        val document = generateHomrMusicXmlDocument(
+            HomrXmlGeneratorArguments(largePage = false),
+            listOf(tokens),
+            "",
+        )
+        val root = parseXml(document.xml).documentElement
+        val measures = childElements(childElements(root, "part")[0], "measure")
+        val notes = childElements(measures[0], "note")
+        val genById = document.notes.associateBy { it.noteId }
+        var seq = 0
+        val pitches = ArrayList<String>()
+        for (noteEl in notes) {
+            seq++
+            val pitchEl = childElements(noteEl, "pitch").firstOrNull() ?: continue
+            val pitch = (textOf(pitchEl, "step") ?: "") + (textOf(pitchEl, "octave") ?: "")
+            val gen = assertNotNull(genById["n1-0-$seq"], "生成侧缺少 n1-0-$seq")
+            assertEquals(pitch, gen.symbol?.pitch, "n1-0-$seq 应指向文档里的第 $seq 个 <note>")
+            pitches.add(pitch)
+        }
+        assertEquals(
+            listOf("F4", "A5", "A5", "F4"),
+            pitches.take(4),
+            "文档顺序应是先 voice 1（16 分）再 voice 2（4 分）",
+        )
+    }
+
+    @Test
     fun p02StructuralChecksMatchReference() {
         val fixture = readFixture("p02")
         val actual = parseXml(generate(fixture))

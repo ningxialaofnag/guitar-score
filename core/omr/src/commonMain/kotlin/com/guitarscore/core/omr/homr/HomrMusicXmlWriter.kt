@@ -221,6 +221,15 @@ private fun voices(measure: HomrXmlMeasure): List<MutableList<HomrXmlItem>> {
     return voices
 }
 
+/**
+ * 这个小节里的音符按 [writePart] 实际写出的顺序（先按 voice 升序，再按时间；休止符与和弦成员
+ * 也是 `<note>`）。[MusicXmlScoreParser] 的 note_id `n{part}-{measure}-{seq}` 是按文档里
+ * `<note>` 的出现顺序编号的，所以生成侧的 note_id（T-0507 第 31 批修正前按插入顺序编号，
+ * 复声部小节会与解析结果错位）必须用这个顺序。
+ */
+internal fun writtenHomrNotes(measure: HomrXmlMeasure): List<HomrXmlNote> =
+    voices(measure).flatMap { voice -> voice.filterIsInstance<HomrXmlNote>() }
+
 internal fun writePart(part: HomrXmlPart): HomrXmlElement {
     val xml = HomrXmlElement("part", linkedMapOf("id" to part.id))
     for ((number, measure) in part.measures.withIndex()) {
