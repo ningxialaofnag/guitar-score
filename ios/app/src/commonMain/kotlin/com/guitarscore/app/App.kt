@@ -73,6 +73,7 @@ import com.guitarscore.app.audio.CaptureSnapshot
 import com.guitarscore.app.audio.CaptureStatus
 import com.guitarscore.app.audio.createPlatformAudioCapture
 import com.guitarscore.app.practice.PracticeController
+import com.guitarscore.app.practice.PracticeTranscription
 import com.guitarscore.app.practice.PracticeUiState
 import com.guitarscore.core.audio.MeasureDigest
 import com.guitarscore.core.audio.PracticeMark
@@ -545,6 +546,11 @@ fun GuitarScoreApp(
             initialEdit = initialEdit,
             initialEditDemo = initialEditDemo,
             initialPractice = initialPractice,
+            onScoreSaved = {
+                scope.launch {
+                    userEntries = withContext(Dispatchers.Default) { library.entries() }
+                }
+            },
             onBack = { selectedId = null },
         )
     }
@@ -935,6 +941,10 @@ private fun PracticeSidePanel(
     onStart: () -> Unit,
     onFinish: () -> Unit,
     onIgnoreLastError: () -> Unit,
+    transcriptionBusy: Boolean,
+    transcriptionMessage: String?,
+    transcriptionIsError: Boolean,
+    onExportTranscription: () -> Unit,
     onClose: () -> Unit,
 ) {
     val status = state?.status ?: CaptureStatus.IDLE
@@ -1037,6 +1047,34 @@ private fun PracticeSidePanel(
         Spacer(Modifier.height(12.dp))
         if (report != null && digest != null) {
             PracticeReportView(report, digest)
+            Spacer(Modifier.height(12.dp))
+            BasicText(
+                text = "转谱出口（单声部）",
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            Spacer(Modifier.height(4.dp))
+            BasicText(
+                text = "把这次演奏听到的音整理成可编辑谱面草稿并存入曲库。不检测休止，" +
+                    "复调或节奏没落在网格上会要求人工校对。",
+                style = TextStyle(fontSize = 11.sp, color = MUTED, lineHeight = 16.sp),
+            )
+            Spacer(Modifier.height(6.dp))
+            PanelButton(
+                label = if (transcriptionBusy) "正在导出…" else "导出转谱到曲库",
+                enabled = !transcriptionBusy,
+                onClick = onExportTranscription,
+            )
+            transcriptionMessage?.let { message ->
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    text = message,
+                    style = TextStyle(
+                        fontSize = 11.sp,
+                        color = if (transcriptionIsError) Color(0xFFB3261E) else ACCENT,
+                        lineHeight = 16.sp,
+                    ),
+                )
+            }
         } else if (live != null && live.active) {
             PracticeLiveView(live)
             // T-0602：忽略误报率的真实用户动作入口（契约 ignored_error_note_ids）。
@@ -1295,6 +1333,7 @@ private fun ReaderScreen(
     initialEdit: Boolean,
     initialEditDemo: Boolean,
     initialPractice: Boolean = false,
+    onScoreSaved: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -1343,6 +1382,10 @@ private fun ReaderScreen(
     var practiceController by remember(entry.id) { mutableStateOf<PracticeController?>(null) }
     var practiceState by remember(entry.id) { mutableStateOf<PracticeUiState?>(null) }
     var practiceStrictness by remember(entry.id) { mutableStateOf(Strictness.STANDARD) }
+    // T-0506 转谱出口：练习结束后把这次听到的音导出成可编辑谱面并存入曲库。
+    var transcriptionBusy by remember(entry.id) { mutableStateOf(false) }
+    var transcriptionMessage by remember(entry.id) { mutableStateOf<String?>(null) }
+    var transcriptionIsError by remember(entry.id) { mutableStateOf(false) }
 
     // 换曲子时重新装载。读盘、求解都是 CPU/IO 活，必须离开主线程（A4：不在主线程调 solve）。
     LaunchedEffect(entry.id) {
@@ -1884,6 +1927,8 @@ private fun ReaderScreen(
                                 onStart = {
                                     val current = practiceController
                                     if (current != null) {
+                                        transcriptionMessage = null
+                                        transcriptionIsError = false
                                         current.setStrictness(practiceStrictness)
                                         if (current.start()) {
                                             AppTelemetry.recordPracticeStart(
@@ -1935,6 +1980,49 @@ private fun ReaderScreen(
                                 onIgnoreLastError = {
                                     practiceController?.ignoreLastProblem()
                                     practiceState = practiceController?.snapshot()
+                                },
+                                transcriptionBusy = transcriptionBusy,
+                                transcriptionMessage = transcriptionMessage,
+                                transcriptionIsError = transcriptionIsError,
+                                onExportTranscription = {
+                                    val current = practiceController
+                                    if (current != null && !transcriptionBusy) {
+                                        transcriptionBusy = true
+                                        transcriptionMessage = null
+                                        transcriptionIsError = false
+                                        scope.launch {
+                                            try {
+                                                val outcome = withContext(Dispatchers.Default) {
+                                                    PracticeTranscription.exportToLibrary(
+                                                        onsets = current.recordedOnsetEvents(),
+                                                        pitches = current.recordedPitchResults(),
+                                                        title = "转谱：" + entry.title,
+                                                        library = library,
+                                                    )
+                                                }
+                                                onScoreSaved()
+                                                val report = outcome.transcription.report
+                                                transcriptionMessage = buildString {
+                                                    append(
+                                                        "已保存到曲库：${outcome.saved.title}" +
+                                                            "（${report.measures} 小节 / ${report.acceptedNotes} 个音）",
+                                                    )
+                                                    if (report.needsReview) {
+                                                        append("\n需要人工校对：")
+                                                        append(report.reviewReasons.joinToString("；"))
+                                                    } else {
+                                                        append("\n这版草稿没有触发校对提示。")
+                                                    }
+                                                }
+                                            } catch (t: Throwable) {
+                                                transcriptionIsError = true
+                                                transcriptionMessage =
+                                                    "转谱失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                                            } finally {
+                                                transcriptionBusy = false
+                                            }
+                                        }
+                                    }
                                 },
                                 onClose = { exitPractice() },
                             )

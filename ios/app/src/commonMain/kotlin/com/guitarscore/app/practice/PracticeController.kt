@@ -6,15 +6,19 @@ import com.guitarscore.app.audio.PlatformAudioCapture
 import com.guitarscore.contract.CalibOptions
 import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.contract.NoteId
+import com.guitarscore.contract.OnsetEvent
+import com.guitarscore.contract.PitchResult
 import com.guitarscore.contract.PracticeReport
 import com.guitarscore.contract.Strictness
 import com.guitarscore.core.audio.CalibratorClock
 import com.guitarscore.core.audio.CalibratorConfig
+import com.guitarscore.core.audio.HeardNote
 import com.guitarscore.core.audio.PracticeDigest
 import com.guitarscore.core.audio.PracticeLiveSnapshot
 import com.guitarscore.core.audio.PracticeResult
 import com.guitarscore.core.audio.PracticeSession
 import com.guitarscore.core.audio.PracticeSessionConfig
+import com.guitarscore.core.audio.ScoreTranscriber
 import kotlin.concurrent.Volatile
 
 /**
@@ -79,16 +83,28 @@ class PracticeController(
     @Volatile
     private var digest: PracticeDigest? = null
 
+    /**
+     * 本次练习听到的起音与音高（T-0506 转谱出口的数据源）。
+     * 每开始一次新练习清空；采集线程串行回调里整体替换，界面在收尾后读取。
+     */
+    @Volatile
+    private var recordedOnsets: List<OnsetEvent> = emptyList()
+
+    @Volatile
+    private var recordedPitches: List<PitchResult> = emptyList()
+
     /** 本次练习是否发生过采集错误（麦克风被拒/无输入）；界面要显示原因。 */
     @Volatile
     private var lastError: String? = null
 
     init {
         capture.setOnsetListener { onset ->
+            recordedOnsets = recordedOnsets + onset
             val current = session
             if (current != null) live = current.onOnset(onset)
         }
         capture.setPitchListener { pitch ->
+            recordedPitches = recordedPitches + pitch
             val current = session
             if (current != null) live = current.onPitch(pitch)
         }
@@ -142,6 +158,8 @@ class PracticeController(
         report = null
         digest = null
         lastError = null
+        recordedOnsets = emptyList()
+        recordedPitches = emptyList()
         val newSession = PracticeSession(
             timeline = timeline,
             options = CalibOptions(strictness = strictness),
@@ -201,4 +219,15 @@ class PracticeController(
     fun release() {
         capture.stop()
     }
+
+    /**
+     * 这次练习听到的音（起音 + 音高配对）。没有可用音高时返回空列表。
+     * 供 T-0506 转谱出口使用；它在收尾后读，结果稳定。
+     */
+    fun heardNotes(): List<HeardNote> =
+        ScoreTranscriber.pairDetections(recordedOnsets, recordedPitches)
+
+    /** 本次练习的原始起音/音高快照（收尾后读取稳定），供转谱出口装配。 */
+    fun recordedOnsetEvents(): List<OnsetEvent> = recordedOnsets
+    fun recordedPitchResults(): List<PitchResult> = recordedPitches
 }
