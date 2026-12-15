@@ -76,3 +76,5 @@
   `ios/app/.../App.kt`（候选数透传）。
 - 测试：`BeamFingeringSolverTest`、`FingeringEditRowsTest`。
 - 决策：`docs/adr/README.md` ADR-036。
+- 远端同步：Gitee 上由提交流程自动推送的同内容合并提交 `f8e63ae` 已通过
+  `a6f2208` 与按角色拆分的提交合并对齐（内容无差异），避免改写远端历史。
