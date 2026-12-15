@@ -1569,6 +1569,65 @@ ADR-011 把 oemer 降为参照实现，主引擎留待三关。2026-12-14 作者
   `docs/handoff/route-phrases.md`（新）、`route-metrics.md` §0/§7.6、`route-diff.md`
   F-01/F-03 行、`GoldenFixtures` 传 `quarterMs`。
 
+### ADR-033：F-06 诊断只加在引擎侧与工具侧，不扩冻结契约
+
+- 状态：已接受
+- 日期：2026-12-16
+- 决策人：A0（T-0203 自主推进批次，A1 执行）
+- 相关任务卡：T-0203；承接 `docs/handoff/route-diff.md` F-06「未对齐」
+
+#### 背景
+
+路线 §9.3 要求必须输出诊断：乐句数、无解簇、硬约束违反、束宽耗尽乐句、声部重建、
+代价占比、耗时。契约 `FingeringResult` / `FingeringSolution` 已冻结且判分/黄金集
+一致性依赖它，F-06 的 route-diff 建议「因契约冻结，先在引擎侧/工具侧加可选诊断，
+不要直接扩契约字段」。
+
+#### 候选方案
+
+- **A. 直接扩契约 `FingeringResult.diagnostics`**：跨端可见、最完整，但改冻结 DTO
+  要 A0 走 PATCH + schema + 符合性测试 + 黄金集快照，且 UI 还没有消费方。否决
+  （留给需要界面展示时再走 PATCH）。
+- **B. 只在 `route-metrics` 里临时算**（读 assignment 反推乐句/束宽）：束宽截断与
+  枚举量是搜索内部事实，事后反推不到；会变成假诊断。否决。
+- **C. 引擎侧 `FingeringDiagnostics` + `FingeringSolverImpl.solveWithDiagnostics`
+  + `score-lint route-metrics --diagnostics`（选中）**：诊断在搜索过程中顺手记录，
+  只读、不参与决策；`solve` 仍只回契约结果，结果与 `solveWithDiagnostics` 逐字段
+  相同；工具按需打印。契约零改动。
+- **D. 不做**：F-06 一直是「没有入口」，也无法解释 lagrima 的束宽截断与
+  `barre` 占七成。否决。
+
+#### 决定
+
+选 **C**。`FingeringDiagnostics` 记录范围、步数/音数、逐句诊断（切分理由、趋势原始
+与有效强度、截断步）、无解簇（按事件聚合）、束宽截断步/乐句、手型枚举与单事件上限
+截断数、声部角色覆盖、主候选代价七项合计与引擎耗时。`FingeringSearchResult` 新增
+可空 `diagnostics`（引擎类型，不是契约 DTO）。`solve` 改为 `solveWithDiagnostics(...).result`。
+`route-metrics` 新增 `--diagnostics`（`-v` 展开逐乐句），默认输出与 `--strict` 语义不变。
+
+#### 后果
+
+- 五首：52 乐句，**lagrima 有 1 个事件步束宽 64 被截断**（其余 0），26 个事件的手型集
+  被 `maxShapesPerEvent=48` 截断；十段：21 乐句、0 截断、9 个事件被单事件上限截断。
+  这些是此前不可见的事实，但本批不据此调参。
+- **声部角色全部 unknown**（369/369、122/122 音）：`FingeringProblem` 没有声部角色，
+  `FingeringSolverImpl` 也没构造 `SoftCostEventContext`；「声部重建」诊断目前只是
+  覆盖率空表，实现它属于 F-02。
+- 代价占比：五首 move 9.7% / hold 14.7% / barre 70.5% / position 5.1%；
+  stretch、melody、righthand 全 0（伸展硬约束独立、声部角色缺失、右手后置）。
+  barre 占七成是后续标定的输入。
+- 硬约束违反仍由工具侧 `HardConstraintVerifier`/`SlurSemanticsVerifier` 复检
+  （只 H1–H5/H10-H11）；引擎诊断不宣称「0 违反」，无解簇只在无解路径有值。
+- 契约未变、`ALGO_VERSION` 未升（诊断不改变算法/代价/候选）；黄金集与十段指标逐项不变。
+- 限制：UI/Android/iPad 通过契约拿不到诊断；`resolveLocal` 不聚合诊断；束宽耗尽只记录、
+  不自动加倍重跑（路线 §6.5 与 F-09/F-04 的冲突仍在）；`--diagnostics` 只在
+  `route-metrics` 有。
+- 影响：`core/fingering`（FingeringDiagnostics 新文件、BeamFingeringSolver/
+  FingeringSolverImpl 改动、FingeringDiagnosticsTest 10 例）、`tools/score-lint`
+  （Pipeline、RouteMetricsCommand、RouteMetricsTest +1）、
+  `docs/handoff/fingering-diagnostics.md`（新）、route-diff F-06、route-metrics §7.7、
+  route-phrases §5。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

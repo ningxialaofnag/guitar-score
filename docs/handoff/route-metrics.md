@@ -416,3 +416,17 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 测试：`:core:fingering:jvmTest` 222→241（新增 `PhraseSegmentationTest` 14、
 `SoftCostModelTest` +3、`BeamFingeringSolverTest` +1；原有穷举最优性测试的穷举侧也
 带趋势语境）；`GoldenFixtures` 传入真实 `quarterMs`。
+
+## 7.7 F-06 诊断（2026-12-16，不改指标）
+
+`score-lint route-metrics --diagnostics` 现在额外打印引擎侧诊断（`-v` 展开逐乐句）：
+乐句数/切点理由/趋势、束宽耗尽乐句、手型枚举与被单事件上限截断数、声部角色覆盖、
+主候选代价七项占比、引擎求解耗时。实现与完整口径见
+[fingering-diagnostics.md](fingering-diagnostics.md)；契约未扩字段，默认输出与
+`--strict` 门槛不变，五首/十段所有指标与 §7.6 逐项相同。
+
+首份数据：五首 52 句、束宽 64 耗尽 1 个事件步（lagrima）、26 个事件的手型被
+`maxShapesPerEvent=48` 截断、声部角色 369/369 unknown、代价占比 barre 70.5% /
+hold 14.7% / move 9.7% / position 5.1%（stretch、melody、righthand 为 0）；
+十段 21 句、0 截断、9 个事件被单事件上限截断。声部角色全 unknown 说明
+「声部重建」仍是空表（`FingeringProblem` 不带声部信息），是 F-02 的入口。
