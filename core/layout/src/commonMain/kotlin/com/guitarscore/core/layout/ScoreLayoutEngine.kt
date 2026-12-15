@@ -833,6 +833,12 @@ class ScoreLayoutEngine(
         hash.add(rules.whole_rest_staff_position_steps)
         // L-D6f：符杠斜率上限改变符杠/符干几何。
         hash.add(rules.beam_slope_limit_spaces_per_space)
+        // L-D6k：符杠短桩长度/缺口改变次层符杠字形（同一 rules_version 下局部改字段
+        // 也要换 layout_id）；同时把一直由符杠几何使用、此前未显式入哈希的厚度/层间距补上。
+        hash.add(rules.beam_thickness_spaces)
+        hash.add(rules.beam_gap_spaces)
+        hash.add(rules.beam_stub_width_spaces)
+        hash.add(rules.beam_stub_gap_spaces)
         // L-D6g：装饰音缩放/间距改变小符头、符干、斜杠与列间距。
         hash.add(rules.grace_note_scale)
         hash.add(rules.grace_note_spacing_spaces)
@@ -878,7 +884,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.23.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.24.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

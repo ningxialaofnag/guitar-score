@@ -964,6 +964,9 @@ internal class GlyphFactory(
      * [LayoutRules.beam_slope_limit_spaces_per_space] 内，零斜率仍是水平矩形）；倾斜时
      * 字形盒只记录左端外缘，`text="s:<千分比>"` 记录「每逻辑 px 横向的纵向位移」。
      * 内层符杠与符干端点都从同一条斜线派生，渲染层不重新决定斜度。
+     * L-D6k：只连一根符干的次层短桩（组首右指、组尾/孤立左指）在自由端与目标方向的
+     * 相邻符干之间保留 [LayoutRules.beam_stub_gap_spaces] 的缺口；短桩按缺口缩短，
+     * 空间为 0 时省略。跨两根及以上符干的符杠两端本来就接在符干上，不受影响。
      */
     private fun emitBeamGlyphs(
         chunks: MutableList<GlyphChunk>,
@@ -1108,37 +1111,48 @@ internal class GlyphFactory(
                     continue
                 }
                 if (groupColumns.none { it.flags > level }) continue
-                // 按组列序列切成连续 run。
-                val runs = ArrayList<List<BeamGroupColumn>>()
-                var run = ArrayList<BeamGroupColumn>()
-                for (col in groupColumns) {
-                    if (col.flags > level) {
-                        run.add(col)
-                    } else if (run.isNotEmpty()) {
-                        runs.add(run)
-                        run = ArrayList()
+                // 按组列序列切成连续 run（保留组内下标，短桩缺口要拿相邻列的符干）。
+                val runs = ArrayList<IntRange>()
+                var runStart = -1
+                for (index in groupColumns.indices) {
+                    if (groupColumns[index].flags > level) {
+                        if (runStart < 0) runStart = index
+                    } else if (runStart >= 0) {
+                        runs.add(runStart until index)
+                        runStart = -1
                     }
                 }
-                if (run.isNotEmpty()) runs.add(run)
+                if (runStart >= 0) runs.add(runStart until groupColumns.size)
                 for (thisRun in runs) {
-                    val first = thisRun.first()
-                    val last = thisRun.last()
+                    val first = groupColumns[thisRun.first]
+                    val last = groupColumns[thisRun.last]
                     val x0: Double
                     val x1: Double
-                    if (thisRun.size >= 2) {
+                    if (thisRun.last > thisRun.first) {
                         x0 = first.stemX
                         x1 = last.stemX + thickness
                     } else {
-                        val atGroupStart = first.globalIndex == groupColumns.first().globalIndex
-                        val atGroupEnd = first.globalIndex == groupColumns.last().globalIndex
+                        // L-D6k：短桩（只连一根符干的次层符杠）自由端必须与目标方向的
+                        // 相邻符干留缺口。组首向右指向下一列、组尾/孤立向左指向前一列。
+                        // 缺口优先于短桩长度：放不下时缩短；连一根短桩都放不下则不画。
+                        val atGroupStart = thisRun.first == 0
+                        val atGroupEnd = thisRun.first == groupColumns.lastIndex
                         val stub = rules.beam_stub_width_spaces * space
+                        val gap = rules.beam_stub_gap_spaces * space
                         if (atGroupStart && !atGroupEnd) {
+                            val nextStemX = groupColumns[thisRun.first + 1].stemX
                             x0 = first.stemX
-                            x1 = first.stemX + stub
+                            x1 = minOf(first.stemX + stub, nextStemX - gap)
                         } else {
-                            x0 = first.stemX + thickness - stub
+                            val previousStemX = if (thisRun.first > 0) {
+                                groupColumns[thisRun.first - 1].stemX
+                            } else {
+                                first.stemX
+                            }
+                            x0 = maxOf(first.stemX + thickness - stub, previousStemX + thickness + gap)
                             x1 = first.stemX + thickness
                         }
+                        if (x1 - x0 <= 0.0) continue
                     }
                     addBeamSegment(
                         chunks,
