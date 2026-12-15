@@ -74,8 +74,10 @@ import com.guitarscore.app.audio.AudioCaptureSession
 import com.guitarscore.app.audio.CaptureSnapshot
 import com.guitarscore.app.audio.CaptureStatus
 import com.guitarscore.app.audio.createPlatformAudioCapture
+import com.guitarscore.app.metronome.MetronomeScreen
 import com.guitarscore.app.practice.PracticeController
 import com.guitarscore.app.practice.PracticeTranscription
+import com.guitarscore.app.tuner.TunerScreen
 import com.guitarscore.app.practice.PracticeUiState
 import com.guitarscore.core.audio.MeasureDigest
 import com.guitarscore.core.audio.PracticeMark
@@ -176,6 +178,15 @@ object LaunchArguments {
     /** 调试/验收：启动即打开「关于与许可」页。 */
     const val ABOUT_FLAG = "--about"
 
+    /** 调试/验收：启动即打开「调音器」页（T-0303 工具）。 */
+    const val TUNER_FLAG = "--tuner"
+
+    /** 调试/验收：启动即打开「节拍器」页（T-0303 工具）。 */
+    const val METRONOME_FLAG = "--metronome"
+
+    /** 调试/验收：与 `--metronome` 一起用，进入即自动开始打拍（无头模拟器没有点击注入）。 */
+    const val METRONOME_START_FLAG = "--metronome-start"
+
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
@@ -229,6 +240,15 @@ object LaunchArguments {
     /** 调试/验收用：`--about` 启动直接进关于与许可页。 */
     fun parseAbout(args: List<String>): Boolean = ABOUT_FLAG in args
 
+    /** 调试/验收用：`--tuner` 启动直接进调音器页。 */
+    fun parseTuner(args: List<String>): Boolean = TUNER_FLAG in args
+
+    /** 调试/验收用：`--metronome` 启动直接进节拍器页。 */
+    fun parseMetronome(args: List<String>): Boolean = METRONOME_FLAG in args
+
+    /** 调试/验收用：`--metronome` 进入后自动开始（配合 --metronome 使用）。 */
+    fun parseMetronomeStart(args: List<String>): Boolean = METRONOME_START_FLAG in args
+
     /** 调试用：`--zoom <倍率>`；非法或越界（0.5..4）返回 null。 */
     fun parseZoom(args: List<String>): Float? {
         val index = args.indexOf(ZOOM_FLAG)
@@ -279,6 +299,9 @@ fun GuitarScoreApp(
     initialOmrPage: Int = 0,
     initialSettings: Boolean = false,
     initialAbout: Boolean = false,
+    initialTuner: Boolean = false,
+    initialMetronome: Boolean = false,
+    initialMetronomeStart: Boolean = false,
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val scope = rememberCoroutineScope()
@@ -289,6 +312,8 @@ fun GuitarScoreApp(
     var audioCheck by remember { mutableStateOf(initialAudioCheck) }
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
+    var tunerOpen by remember { mutableStateOf(initialTuner) }
+    var metronomeOpen by remember { mutableStateOf(initialMetronome) }
     var omrState by remember { mutableStateOf<OmrUiState?>(null) }
     var omrJob by remember { mutableStateOf<Job?>(null) }
     var lastOmrFile by remember { mutableStateOf<PickedRecognitionFile?>(null) }
@@ -298,10 +323,13 @@ fun GuitarScoreApp(
     // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
     // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
-        enabled = audioCheck || showAbout || showSettings || omrState != null || selectedId != null,
+        enabled = audioCheck || tunerOpen || metronomeOpen || showAbout || showSettings ||
+            omrState != null || selectedId != null,
     ) {
         when {
             audioCheck -> audioCheck = false
+            tunerOpen -> tunerOpen = false
+            metronomeOpen -> metronomeOpen = false
             showAbout -> showAbout = false // 回到设置
             showSettings -> showSettings = false
             omrState != null -> {
@@ -387,6 +415,19 @@ fun GuitarScoreApp(
         AudioCheckScreen(
             autoStart = initialAudioCheckStart,
             onBack = { audioCheck = false },
+        )
+        return
+    }
+
+    if (tunerOpen) {
+        TunerScreen(onBack = { tunerOpen = false })
+        return
+    }
+
+    if (metronomeOpen) {
+        MetronomeScreen(
+            initialRunning = initialMetronomeStart,
+            onBack = { metronomeOpen = false },
         )
         return
     }
@@ -550,6 +591,8 @@ fun GuitarScoreApp(
                 }
             },
             onAudioCheck = { audioCheck = true },
+            onTuner = { tunerOpen = true },
+            onMetronome = { metronomeOpen = true },
             onRecognitionImport = {
                 libraryError = null
                 pickRecognitionFile { file ->
@@ -595,6 +638,8 @@ private fun LibraryScreen(
     onImport: () -> Unit,
     onDelete: (LibraryEntry) -> Unit,
     onAudioCheck: () -> Unit,
+    onTuner: () -> Unit,
+    onMetronome: () -> Unit,
     onRecognitionImport: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -662,6 +707,22 @@ private fun LibraryScreen(
                 style = TextStyle(fontSize = 14.sp, color = ACCENT),
             )
         }
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(text = "练琴工具", style = TextStyle(fontSize = 14.sp, color = MUTED))
+            Spacer(Modifier.width(14.dp))
+            ToolCard(
+                title = "调音器",
+                subtitle = "6 根弦 · 标准定弦 · 自动/锁定弦",
+                onClick = onTuner,
+            )
+            Spacer(Modifier.width(10.dp))
+            ToolCard(
+                title = "节拍器",
+                subtitle = "20–300 BPM · 细分 · 重音 · Tap 测速",
+                onClick = onMetronome,
+            )
+        }
         if (error != null) {
             Spacer(Modifier.height(10.dp))
             BasicText(
@@ -688,6 +749,29 @@ private fun LibraryScreen(
                 )
                 Spacer(Modifier.height(10.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun ToolCard(title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(CARD)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            BasicText(
+                text = title,
+                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            BasicText(
+                text = subtitle,
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
         }
     }
 }

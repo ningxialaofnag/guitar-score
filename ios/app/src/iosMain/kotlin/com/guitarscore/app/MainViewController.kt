@@ -28,6 +28,9 @@ fun MainViewController(): UIViewController {
     val about = LaunchArguments.parseAbout(arguments)
     val spread = LaunchArguments.parseSpread(arguments)
     val page = LaunchArguments.parsePage(arguments)
+    val tuner = LaunchArguments.parseTuner(arguments)
+    val metronome = LaunchArguments.parseMetronome(arguments)
+    val metronomeStart = LaunchArguments.parseMetronomeStart(arguments)
     val controller = ComposeUIViewController {
         GuitarScoreApp(
             initialScoreId = initialScoreId,
@@ -48,6 +51,9 @@ fun MainViewController(): UIViewController {
             initialAbout = about,
             initialSpread = spread,
             initialPage = page,
+            initialTuner = tuner,
+            initialMetronome = metronome,
+            initialMetronomeStart = metronomeStart,
         )
     }
     appRootViewController = controller

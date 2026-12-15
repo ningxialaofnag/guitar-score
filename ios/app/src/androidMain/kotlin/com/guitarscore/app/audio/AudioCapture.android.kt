@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.Build
 import com.guitarscore.app.AndroidHost
 import com.guitarscore.core.audio.AudioCaptureConfig
 import com.guitarscore.core.audio.CapturedPcmBlock
@@ -97,15 +98,32 @@ private class AndroidAudioCapture : PlatformAudioCapture {
                 return false
             }
             val bufferBytes = maxOf(minBuffer, frame * 2 * 4)
-            val created = AudioRecord(
-                MediaRecorder.AudioSource.MIC,
-                sampleRate,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-                bufferBytes,
-            )
-            if (created.state != AudioRecord.STATE_INITIALIZED) {
-                created.release()
+            // 采集音源：Android 10+ 优先 UNPROCESSED——绕过系统 AGC、降噪与回声消除。
+            // 调音/校准要的是真实波形，系统为通话做的「美化」会把衰减的泛音和微弱音头
+            // 抹掉，音高判断会飘（开源调音器的共同结论，见 docs/handoff/tuner-metronome.md）。
+            // 设备不支持 UNPROCESSED 时退回 MIC；初始化失败才报错。
+            val sources = buildList {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    add(MediaRecorder.AudioSource.UNPROCESSED)
+                }
+                add(MediaRecorder.AudioSource.MIC)
+            }
+            var created: AudioRecord? = null
+            for (source in sources) {
+                val candidate = AudioRecord(
+                    source,
+                    sampleRate,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    bufferBytes,
+                )
+                if (candidate.state == AudioRecord.STATE_INITIALIZED) {
+                    created = candidate
+                    break
+                }
+                candidate.release()
+            }
+            if (created == null) {
                 onError("AudioRecord 初始化失败")
                 return false
             }
