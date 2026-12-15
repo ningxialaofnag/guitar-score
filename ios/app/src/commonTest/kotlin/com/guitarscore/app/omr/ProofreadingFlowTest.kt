@@ -672,4 +672,10 @@ class ProofreadingFlowTest {
         assertEquals((MAX_PROOFREADING_UNDO + 5).toLong(), history.undoStack.last().score_revision)
     }
 
+    @Test
+    fun unsavedChangesDependOnHavingASavedScoreId() {
+        assertTrue(omrHasUnsavedChanges(savedScoreId = null))
+        assertFalse(omrHasUnsavedChanges(savedScoreId = "mx-saved"))
+    }
+
 }

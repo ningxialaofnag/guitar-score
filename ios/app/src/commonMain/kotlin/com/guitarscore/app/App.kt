@@ -58,6 +58,7 @@ import com.guitarscore.app.annotation.platformAnnotationStore
 import com.guitarscore.app.omr.OmrCancelledException
 import com.guitarscore.app.omr.OmrTimeoutException
 import com.guitarscore.app.omr.OmrUiState
+import com.guitarscore.app.omr.OmrLeaveConfirmDialog
 import com.guitarscore.app.omr.PickedRecognitionFile
 import com.guitarscore.app.omr.ProofreadingEdits
 import com.guitarscore.app.omr.ProofreadingScreen
@@ -351,6 +352,12 @@ object LaunchArguments {
     }
 }
 
+/** 校对页有未保存内容时，用户想返回曲库或换页，先确认再执行。 */
+private sealed interface OmrPendingLeave {
+    data object BackToLibrary : OmrPendingLeave
+    data class SwitchPage(val pageIndex: Int) : OmrPendingLeave
+}
+
 /**
  * 应用根：曲库列表与看谱两态。
  *
@@ -403,6 +410,7 @@ fun GuitarScoreApp(
     var omrState by remember { mutableStateOf<OmrUiState?>(null) }
     var omrJob by remember { mutableStateOf<Job?>(null) }
     var lastOmrFile by remember { mutableStateOf<PickedRecognitionFile?>(null) }
+    var pendingOmrLeave by remember { mutableStateOf<OmrPendingLeave?>(null) }
     // T-0507：识别导入来源选择（文件/相册/相机）与来源错误提示。
     var importChooser by remember { mutableStateOf(initialImportChooser || initialImportSource != null) }
     var importError by remember { mutableStateOf<String?>(null) }
@@ -475,14 +483,20 @@ fun GuitarScoreApp(
             omrState != null || importChooser || selectedId != null,
     ) {
         when {
+            pendingOmrLeave != null -> pendingOmrLeave = null
             audioCheck -> audioCheck = false
             tunerOpen -> tunerOpen = false
             metronomeOpen -> metronomeOpen = false
             showAbout -> showAbout = false // 回到设置
             showSettings -> showSettings = false
             omrState != null -> {
-                omrJob?.cancel()
-                omrState = null
+                val ready = omrState as? OmrUiState.Ready
+                if (ready?.hasUnsavedChanges == true) {
+                    pendingOmrLeave = OmrPendingLeave.BackToLibrary
+                } else {
+                    omrJob?.cancel()
+                    omrState = null
+                }
             }
             importChooser -> {
                 importError = null
@@ -661,15 +675,22 @@ fun GuitarScoreApp(
 
     val activeOmr = omrState
     if (activeOmr != null) {
+        Box(Modifier.fillMaxSize()) {
         ProofreadingScreen(
             state = activeOmr,
             onCancel = {
+                pendingOmrLeave = null
                 omrJob?.cancel()
                 omrState = null
             },
             onBack = {
-                omrJob?.cancel()
-                omrState = null
+                if (activeOmr is OmrUiState.Ready && activeOmr.hasUnsavedChanges) {
+                    pendingOmrLeave = OmrPendingLeave.BackToLibrary
+                } else {
+                    pendingOmrLeave = null
+                    omrJob?.cancel()
+                    omrState = null
+                }
             },
             onStartRecognition = {
                 val gate = omrState as? OmrUiState.QualityGate ?: return@ProofreadingScreen
@@ -684,8 +705,20 @@ fun GuitarScoreApp(
                 lastOmrFile?.let { startRecognition(it, activeOmr.pageIndex) }
             },
             onReprocessPage = { pageIndex ->
-                val file = (activeOmr as? OmrUiState.Ready)?.model?.file ?: lastOmrFile
-                if (file != null) startRecognition(file, pageIndex)
+                if (activeOmr is OmrUiState.Ready && activeOmr.hasUnsavedChanges) {
+                    pendingOmrLeave = OmrPendingLeave.SwitchPage(pageIndex)
+                } else {
+                    val file = (activeOmr as? OmrUiState.Ready)?.model?.file
+                        ?: (activeOmr as? OmrUiState.QualityGate)?.inspection?.file
+                        ?: lastOmrFile
+                    if (file != null) {
+                        startRecognition(
+                            file,
+                            pageIndex,
+                            stopAtQualityGate = activeOmr is OmrUiState.QualityGate,
+                        )
+                    }
+                }
             },
             onSave = {
                 val ready = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
@@ -784,6 +817,43 @@ fun GuitarScoreApp(
                 omrState = current.redoEdit()
             },
         )
+        val pending = pendingOmrLeave
+        if (pending != null && activeOmr is OmrUiState.Ready) {
+            val title: String
+            val message: String
+            val leaveLabel: String
+            when (pending) {
+                OmrPendingLeave.BackToLibrary -> {
+                    title = "本页还没保存"
+                    message = "返回曲库会丢掉这一页的识别结果和未保存的修改。\n若要保留，请先点「继续校对」，再保存到曲库。"
+                    leaveLabel = "放弃并离开"
+                }
+                is OmrPendingLeave.SwitchPage -> {
+                    title = "第 ${activeOmr.pageIndex + 1} 页还没保存"
+                    message = "换到第 ${pending.pageIndex + 1} 页会重新识别并丢掉当前页的识别结果和修改。\n若要保留，请先点「继续校对」并保存。"
+                    leaveLabel = "放弃并换页"
+                }
+            }
+            OmrLeaveConfirmDialog(
+                title = title,
+                message = message,
+                leaveLabel = leaveLabel,
+                onStay = { pendingOmrLeave = null },
+                onLeave = {
+                    pendingOmrLeave = null
+                    when (pending) {
+                        OmrPendingLeave.BackToLibrary -> {
+                            omrJob?.cancel()
+                            omrState = null
+                        }
+                        is OmrPendingLeave.SwitchPage -> {
+                            startRecognition(activeOmr.model.file, pending.pageIndex)
+                        }
+                    }
+                },
+            )
+        }
+        }
         return
     }
 

@@ -107,8 +107,9 @@ internal fun ProofreadingScreen(
                 } else {
                     "单页"
                 }
+                val savedLabel = if (state is OmrUiState.Ready && state.hasUnsavedChanges) " · 尚未保存" else ""
                 BasicText(
-                    text = "${state.fileName} · $pageLabel",
+                    text = "${state.fileName} · $pageLabel$savedLabel",
                     style = TextStyle(fontSize = 13.sp, color = MUTED),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -154,7 +155,7 @@ internal fun ProofreadingScreen(
         Spacer(Modifier.height(14.dp))
         when (state) {
             is OmrUiState.Running -> RunningPanel(state)
-            is OmrUiState.QualityGate -> QualityGatePanel(state)
+            is OmrUiState.QualityGate -> QualityGatePanel(state, onReprocessPage = onReprocessPage)
             is OmrUiState.Failed -> FailedPanel(state, onRetry = onRetry, onBack = onBack)
             is OmrUiState.Ready -> ReadyPanel(
                 state = state,
@@ -174,13 +175,67 @@ internal fun ProofreadingScreen(
     }
 }
 
+/**
+ * 离开校对页前的确认浮层：用于返回曲库/换页会丢掉未保存的识别结果或修改时。
+ * 由 App 在 ProofreadingScreen 之上覆盖显示，返回键先关闭本浮层。
+ */
 @Composable
-private fun PillButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun OmrLeaveConfirmDialog(
+    title: String,
+    message: String,
+    leaveLabel: String,
+    onStay: () -> Unit,
+    onLeave: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0x99000000))
+            .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .width(440.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(CARD)
+                .padding(24.dp),
+        ) {
+            BasicText(
+                text = title,
+                style = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            Spacer(Modifier.height(10.dp))
+            BasicText(
+                text = message,
+                style = TextStyle(fontSize = 14.sp, color = INK),
+            )
+            Spacer(Modifier.height(18.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PillButton("继续校对", enabled = true, onClick = onStay)
+                Spacer(Modifier.width(8.dp))
+                PillButton(leaveLabel, enabled = true, onClick = onLeave, background = Color(0xFFB3261E))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PillButton(
+    text: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    background: Color = ACCENT,
+) {
     BasicText(
         text = text,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(if (enabled) ACCENT else DISABLED_BG)
+            .background(if (enabled) background else DISABLED_BG)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),
         style = TextStyle(fontSize = 14.sp, color = if (enabled) Color.White else DISABLED_FG),
@@ -211,7 +266,7 @@ private fun QualitySummary(quality: OmrPageQuality) {
 
 /** 识别前检查（T-0507）：左边整页预览，右边质量评分与警告，确认后才跑模型。 */
 @Composable
-private fun QualityGatePanel(state: OmrUiState.QualityGate) {
+private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (Int) -> Unit) {
     val inspection = state.inspection
     val quality = inspection.quality
     Row(
@@ -245,6 +300,27 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate) {
                 .padding(18.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
+            if (state.pageCount > 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PillButton("上一页", state.pageIndex > 0, onClick = { onReprocessPage(state.pageIndex - 1) })
+                    Spacer(Modifier.width(8.dp))
+                    PillButton(
+                        "下一页",
+                        state.pageIndex < state.pageCount - 1,
+                        onClick = { onReprocessPage(state.pageIndex + 1) },
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    BasicText(
+                        text = "换页只重新检查页面质量，不会立即识别",
+                        style = TextStyle(fontSize = 11.sp, color = MUTED),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+            }
             BasicText(
                 text = "识别前检查",
                 style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK),
@@ -386,7 +462,7 @@ private fun ReadyPanel(
                     PillButton("下一页", state.pageIndex < state.pageCount - 1, onClick = { onReprocessPage(state.pageIndex + 1) })
                     Spacer(Modifier.width(10.dp))
                     BasicText(
-                        text = "换页会重新识别并丢弃本页未保存修改",
+                        text = "换页会重新识别；本页未保存时会先确认",
                         style = TextStyle(fontSize = 11.sp, color = MUTED),
                     )
                 }

@@ -133,6 +133,12 @@ sealed interface OmrUiState {
     ) : OmrUiState {
 
         /**
+         * 当前页是否有尚未写入曲库的内容：识别完成或修改后 `savedScoreId` 为空。
+         * 返回曲库/换页前会据此提示，避免识别结果或手工修改被静默丢弃。
+         */
+        val hasUnsavedChanges: Boolean get() = omrHasUnsavedChanges(savedScoreId)
+
+        /**
          * 校对页把一次成功的乐谱修改放进状态：只有乐谱真的变化才入栈，
          * 新修改清空重做栈，同时清掉「已保存」标记让保存按钮回来。
          * 无操作（例如把拍号设成当前已有值）不产生历史。
@@ -168,6 +174,12 @@ sealed interface OmrUiState {
         }
     }
 }
+
+/**
+ * 校对页当前是否有未保存内容：识别完成或后续修改都会清空 `savedScoreId`。
+ * 单独抽成纯函数，方便在没有完整识别模型时测试离开确认条件。
+ */
+fun omrHasUnsavedChanges(savedScoreId: String?): Boolean = savedScoreId == null
 
 /** 校对页最多保留的撤销步数（超出丢最旧的一步）。 */
 const val MAX_PROOFREADING_UNDO = 32
