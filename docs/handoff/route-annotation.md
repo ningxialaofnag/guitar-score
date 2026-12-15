@@ -112,3 +112,14 @@
   `LayoutContractEdgeTest.kt`；
 - 决策：`docs/adr/README.md` 的 ADR-044；差异表 `route-diff.md` 的 F-D3/L-D5/L-D7/L-D10/C-3；
 - 状态：`agents/status.yaml` 的 T-0301。
+
+## 6. 提交与 G0
+
+- `c95cc12 feat(layout): 标注密度四档与 needsFretLabel 推导（T-0301）`
+  — A3 G0 通过（KMP jvm+iosArm64、视觉回归 10/10 全 0 px、写权 9 文件全在 A3 范围、
+  契约快照未变；规模 9 文件 / 413 行）。
+- `90c8ab9 docs(adr): ADR-044 标注四档与 needsFretLabel 推导（T-0301）`
+  — A0 G0 通过（4 文件 / 206 行；ADR-044、route-diff、route-annotation、status）。
+- `:core:layout:jvmTest` 79 例全绿（新 15 例）；完整 `jvmTest` 与平台编译由 G0 的
+  KMP 目标（jvm+iosArm64）与视觉回归覆盖。
+- 本小节 `docs(handoff)` 提交只补 G0 结果（T-0301）。
