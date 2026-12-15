@@ -349,6 +349,99 @@ class BeamFingeringSolverTest {
     }
 
     @Test
+    fun gripHoldsAChordShapeAcrossArpeggioEvents() {
+        // A 小调分解和弦（A2 / E3 / A3 / C4）：真实演奏按 Am 手型整体按住，
+        // 4 弦 2 品 ⓶、3 弦 2 品 ⓷、2 弦 1 品 ⓵；不是逐音换手指。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 45), // A2 5 弦空弦
+                chord(900.0, 52), // E3 4 弦 2 品
+                chord(1800.0, 57), // A3 3 弦 2 品
+                chord(2700.0, 60), // C4 2 弦 1 品
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        val classic = result.candidates.first { it.label == CandidateLabel.CLASSIC_POSITIONS }
+        val byId = classic.notes.associateBy { it.noteId }
+        assertEquals(LeftFinger.MIDDLE, byId.getValue("n-900-0").leftFinger, "4 弦 2 品 ⓶")
+        assertEquals(LeftFinger.RING, byId.getValue("n-1800-0").leftFinger, "3 弦 2 品 ⓷")
+        assertEquals(LeftFinger.INDEX, byId.getValue("n-2700-0").leftFinger, "2 弦 1 品 ⓵")
+        // rank 1 的逐音指法不受握把影响（仍然逐音 ⓶/⓶/⓶）。
+        val least = result.candidates.first { it.label == CandidateLabel.LEAST_EFFORT }
+        assertEquals(LeftFinger.MIDDLE, least.notes.first { it.noteId == "n-900-0" }.leftFinger)
+        assertEquals(LeftFinger.MIDDLE, least.notes.first { it.noteId == "n-1800-0" }.leftFinger)
+    }
+
+    @Test
+    fun gripReusesABarreAcrossEventsWithoutFakeBarreGroup() {
+        // Bm 横按：6 弦 2 品 ⓵、3 弦 4 品 ⓷、2 弦 3 品 ⓶、1 弦 2 品 ⓵ 是同一个握把。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 42), // F#2（6 弦 2 品）
+                chord(900.0, 59, 62), // B3 + D4
+                chord(1800.0, 66), // F#4
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        val classic = result.candidates.first { it.label == CandidateLabel.CLASSIC_POSITIONS }
+        val byId = classic.notes.associateBy { it.noteId }
+        assertEquals(6 to 2, byId.getValue("n-0-0").stringNumber to byId.getValue("n-0-0").fret)
+        assertEquals(LeftFinger.INDEX, byId.getValue("n-0-0").leftFinger, "6 弦 2 品 ⓵（横按）")
+        assertEquals(LeftFinger.RING, byId.getValue("n-900-0").leftFinger, "3 弦 4 品 ⓷")
+        assertEquals(LeftFinger.MIDDLE, byId.getValue("n-900-1").leftFinger, "2 弦 3 品 ⓶")
+        assertEquals(LeftFinger.INDEX, byId.getValue("n-1800-0").leftFinger, "1 弦 2 品 ⓵（横按）")
+        // 契约的 barre_group_id 按事件内 assignment 分组：每个事件都只有 1 根弦在 2 品上
+        // 发声，不构成横按组（否则独立复检报「横按组只覆盖 1 根弦」）。
+        assertTrue(
+            classic.notes.all { it.barreGroupId == null },
+            "握把的静默横按不得在单音事件上伪造 barre_group_id：$classic",
+        )
+        // rank 1 仍是逐音最省力（3 弦 4 品 ⓸），握把只影响 classic 候选。
+        val least = result.candidates.first { it.label == CandidateLabel.LEAST_EFFORT }
+        assertEquals(LeftFinger.PINKY, least.notes.first { it.noteId == "n-900-0" }.leftFinger)
+    }
+
+    @Test
+    fun gripWindowStopsBeforeAHighMelodyNote() {
+        // 开放 E 小调和弦之后接一个 1 弦 7 品的高音旋律：把高音并进握把会把整个手型
+        // 拖到 7 把位（窗口应按低把位截至和弦事件），高音仍按经典口径由食指锚定在 7 品。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 40), // E2
+                chord(900.0, 55, 59, 64), // G3 + B3 + E4
+                chord(1800.0, 71), // B4 = 1 弦 7 品
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        val classic = result.candidates.first { it.label == CandidateLabel.CLASSIC_POSITIONS }
+        val high = classic.notes.first { it.noteId == "n-1800-0" }
+        assertEquals(1 to 7, high.stringNumber to high.fret)
+        assertEquals(LeftFinger.INDEX, high.leftFinger, "高音旋律由食指锚定在 7 品")
+        assertEquals(7, high.position)
+        // 和弦事件仍用空弦手型（没被握把拖到高把位）。
+        assertTrue(classic.notes.filter { it.stepIndex == 1 }.all { it.fret == 0 }, "和弦事件应全部是空弦")
+    }
+
+    @Test
+    fun twoArbitrarySingleNotesAreNotAGrip() {
+        // 两个任意相邻单音（G4、B4）几乎总能拼成一个形状，但那不是握把：
+        // classic 仍按食指锚定（1 弦 3 品、1 弦 7 品），不会把 G4 挪到 2 弦 8 品。
+        val problem = FingeringProblem(
+            chords = listOf(
+                chord(0.0, 67), // G4
+                chord(900.0, 71), // B4
+            ),
+        )
+        val result = engine.solve(problem, settings)
+        val classic = result.candidates.first { it.label == CandidateLabel.CLASSIC_POSITIONS }
+        val low = classic.notes.first { it.noteId == "n-0-0" }
+        val high = classic.notes.first { it.noteId == "n-900-0" }
+        assertEquals(1 to 3, low.stringNumber to low.fret, "G4 仍应在 1 弦 3 品")
+        assertEquals(1 to 7, high.stringNumber to high.fret, "B4 仍应在 1 弦 7 品")
+        assertEquals(LeftFinger.INDEX, high.leftFinger)
+    }
+
+    @Test
     fun maxCandidatesOneRunsOnlyThePrimaryObjective() {
         val problem = FingeringProblem(
             chords = listOf(chord(0.0, 48), chord(900.0, 55)),
