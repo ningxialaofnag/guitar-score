@@ -82,6 +82,7 @@ internal class SystemPainter(
                 KIND_LEFT_FINGER -> drawLeftFinger(glyph, space, frame, target)
                 KIND_RIGHT_FINGER -> drawRightFinger(glyph, frame, target)
                 KIND_POSITION -> drawPosition(glyph, frame, target)
+                KIND_DYNAMIC -> drawDynamic(glyph, space, frame, target)
                 KIND_ACCIDENTAL -> drawAccidental(glyph, space, frame, target)
                 KIND_STEM -> drawStem(glyph, frame, target)
                 KIND_FLAG -> drawFlag(glyph, space, frame, target)
@@ -488,6 +489,42 @@ internal class SystemPainter(
     }
 
     /**
+     * 力度记号（L-D6i，`dynamic` 字形）：排版层把盒中心放在 `event_x`、盒顶放在
+     * 六线谱下方；这里按盒中心把 SMuFL 力度字形墨迹居中。已知 token（p/pp/mf/ff…）
+     * 映射 Bravura Dynamics 区；未知自由文本（如 "cresc."）退回正文字体，不丢内容。
+     */
+    private fun drawDynamic(
+        glyph: Glyph,
+        space: Double,
+        frame: Frame,
+        target: RenderTarget,
+    ): Boolean {
+        val wire = glyph.text?.trim() ?: return false
+        if (wire.isEmpty()) return false
+        val centerX = frame.px(glyph.x + glyph.width / 2.0)
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        val symbol = Smufl.dynamic(wire)
+        if (symbol != null && font.hasMusicFace) {
+            val em = frame.dy(rules.music_em_spaces * space)
+            val ink = font.inkBounds(symbol, em, FontFace.MUSIC)
+            target.text(
+                text = symbol,
+                x = centerX - ink.centerX,
+                baselineY = centerY - ink.centerY,
+                em = em,
+                face = FontFace.MUSIC,
+                color = rules.ink,
+            )
+            return true
+        }
+        val em = frame.dy(rules.text_em_spaces * space)
+        val advance = font.advance(wire, em, FontFace.TEXT)
+        val baselineY = centerY + font.capHeight(em, FontFace.TEXT) / 2.0
+        target.text(wire, centerX - advance / 2.0, baselineY, em, FontFace.TEXT, rules.ink)
+        return true
+    }
+
+    /**
      * 临时记号（L-D6a，`accidental` 字形）：排版层给的是符头左侧的盒（x/width）与
      * 字形盒中心 y；这里只按盒中心与 SMuFL 墨迹中心落笔，不再算横向偏移。
      * 文本是契约 wire 值（sharp/flat/...）；无音乐字体时降级为正文字符 ♯/♭/♮。
@@ -557,6 +594,7 @@ internal class SystemPainter(
         const val KIND_LEFT_FINGER = "left_finger"
         const val KIND_RIGHT_FINGER = "right_finger"
         const val KIND_POSITION = "position"
+        const val KIND_DYNAMIC = "dynamic"
         const val KIND_ACCIDENTAL = "accidental"
         const val KIND_STEM = "stem"
         const val KIND_FLAG = "flag"

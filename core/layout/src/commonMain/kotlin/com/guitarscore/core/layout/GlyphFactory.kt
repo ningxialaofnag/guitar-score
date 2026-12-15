@@ -2,6 +2,7 @@ package com.guitarscore.core.layout
 
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.LinearIndex
 import com.guitarscore.contract.StemDirection
 import kotlin.math.abs
 import kotlin.math.max
@@ -52,6 +53,18 @@ import kotlin.time.TimeSource
  * 点落在其上方的间里，在间里时点与该音同高；休止符居中于中线，点落在中线之上。
  * 和弦各音分别发射（第二度相邻音的附点可能落在同一 y，本批不横向错开，已知限制）。
  * 附点是节奏字形，NONE 层级仍发射；不改 x，只进入 [MinWidthModel] 的右包络。
+ *
+ * # 力度记号（`dynamic`，L-D6i）
+ *
+ * `Event.dynamics` 非空时，在六线谱下方（pima 行之下，留
+ * `dynamic_gap_below_markers_spaces`）发射一个 `dynamic` 字形：同一列里相同值的力度
+ * 只发一次（MusicXML 解析把同 onset 的所有事件都写上同一力度），不同值各自一次。
+ * x 仍以 `event_x` 为盒中心；文本是契约原值（`p`/`mf`/`ff`…），渲染层映射 SMuFL
+ * 力度码位，未知文本按正文字体兜底。力度不是指法提示，四档标注层级都发射；它不参与
+ * 纵向避让（不在 TAB 三区），而是排在**本行全部 pima 行之下**（每列 pima 可能被避让
+ * 叠加多行，所以取整行已落位 pima 的最低点），再由 `SystemVerticalExtents.measure`
+ * 的实际字形底边撑高本行下留白，因此不会压到下一行。宽度仅为估算，不参与 `event_x`/
+ * 最小宽度；相邻列的长力度文本可能在横向上压到邻列（未做横向避让，记在限制里）。
  *
  * # 两阶段：先发射草稿，再纵向分配（T-0301）
  *
@@ -249,6 +262,9 @@ internal class GlyphFactory(
         // L-D8 三区：ABOVE_TAB（圈号）/ TAB（品位数字）/ BELOW_TAB（pima），彼此不侵占。
         val textHeight = rules.text_font_height_spaces * space
         val markerGapPx = rules.tab_marker_gap_font_heights * textHeight
+        // L-D6i：力度记号排在整行 TAB 与 pima 行之下；行高由实测底边撑开。
+        val dynamicTopPx = vertical.tab_bottom + markerGapPx + textHeight +
+            rules.dynamic_gap_below_markers_spaces * space
         val zones = TabVerticalZones(
             bandTop = bandTop,
             bandBottom = bandBottom,
@@ -302,6 +318,9 @@ internal class GlyphFactory(
         //    分两阶段只是为了**只计避让**：草稿发射不算进 5 ms 预算里，也避免每列两次
         //    单调时钟调用（800 列实测会吃掉构建时间的 7%）。
         val chunks = ArrayList<GlyphChunk>(slice.column_count * 2)
+        // 力度字形不进 VerticalAvoidance（TAB 三区之外），先记下 (x, 文本, 锚点)，
+        // 等本行 pima 全部落位后再统一放到它们下方。
+        val pendingDynamics = ArrayList<PendingDynamic>(slice.column_count)
         for (offset in 0 until slice.column_count) {
             val column = columns[slice.first_column + offset]
             val x = xs[offset]
@@ -383,6 +402,16 @@ internal class GlyphFactory(
                     )
                 }
             }
+            // L-D6i：同列同值的力度只发一次；不同声部在同 onset 写了不同力度时各自发。
+            val dynamicValues = column.events
+                .mapNotNull { it.source.dynamics?.trim()?.takeIf { value -> value.isNotEmpty() } }
+                .distinct()
+            for (value in dynamicValues) {
+                val anchor = column.events.first { it.source.dynamics?.trim() == value }
+                pendingDynamics.add(
+                    PendingDynamic(x, value, anchor.primary_linear_index),
+                )
+            }
             if (columnDrafts.isNotEmpty()) {
                 chunks.add(GlyphChunk(columnDrafts, offset))
             }
@@ -427,6 +456,27 @@ internal class GlyphFactory(
                     ),
                 )
             }
+        }
+        // L-D6i：等本行 pima 全部落位后，把力度统一定位到整行最低 pima 之下；不进避让。
+        val pimaBottom = drafts
+            .filter { it.kind == "right_finger" }
+            .maxOfOrNull { it.y + it.height }
+        val dynamicY = maxOf(
+            dynamicTopPx,
+            (pimaBottom ?: Double.NEGATIVE_INFINITY) +
+                rules.dynamic_gap_below_markers_spaces * space,
+        )
+        for (pending in pendingDynamics) {
+            val width = rules.dynamic_width_per_char_spaces * pending.text.length * space
+            drafts.addDraft(
+                kind = "dynamic",
+                x = pending.x - width / 2.0,
+                y = dynamicY,
+                width = width,
+                height = rules.dynamic_height_spaces * space,
+                text = pending.text,
+                eventLinearIndex = pending.eventLinearIndex,
+            )
         }
         ledger.addElapsed(started.elapsedNow().inWholeNanoseconds)
 
@@ -1389,3 +1439,10 @@ internal class GlyphFactory(
         const val BEAM_SLOPE_EPSILON: Double = 1e-3
     }
 }
+
+/** L-D6i：待定位的力度记号（x 中心、文本、锚定事件）；y 由整行 pima 的最低点决定。 */
+private data class PendingDynamic(
+    val x: Double,
+    val text: String,
+    val eventLinearIndex: LinearIndex?,
+)

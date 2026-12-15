@@ -165,6 +165,16 @@ data class LayoutRules(
     val accidental_gap_spaces: Double = 0.10,
     val accidental_height_spaces: Double = 2.4,
     val pima_width_font_heights: Double = 0.8,
+    /**
+     * 力度记号（L-D6i，`Event.dynamics` → `dynamic` 字形）。字形盒高默认 2.4 space
+     * （Bravura 在 4-space em 下 `f`/`ff` 墨迹高约 2.38 space）；每字符宽度只是**估算**
+     * （排版层不知道 SMuFL 的实际 advance，默认 1.4 space），只用于字形盒/Hit-test，
+     * 不参与 `event_x` 或最小宽度；与下方 pima 行之间留默认 0.5 space。改任一值必须
+     * 同时升 [rules_version]。
+     */
+    val dynamic_height_spaces: Double = 2.4,
+    val dynamic_width_per_char_spaces: Double = 1.4,
+    val dynamic_gap_below_markers_spaces: Double = 0.5,
     val notehead_width_spaces: Double = 1.18,
     val notehead_height_spaces: Double = 0.95,
     val text_font_height_spaces: Double = 1.30,
@@ -257,6 +267,15 @@ data class LayoutRules(
         }
         require(notehead_width_spaces > 0.0 && notehead_height_spaces > 0.0) { "符头尺寸必须 > 0" }
         require(text_font_height_spaces > 0.0 && text_char_width_spaces > 0.0) { "文字尺寸必须 > 0" }
+        require(dynamic_height_spaces > 0.0) {
+            "dynamic_height_spaces 必须 > 0，实际 $dynamic_height_spaces"
+        }
+        require(dynamic_width_per_char_spaces > 0.0) {
+            "dynamic_width_per_char_spaces 必须 > 0，实际 $dynamic_width_per_char_spaces"
+        }
+        require(dynamic_gap_below_markers_spaces >= 0.0) {
+            "dynamic_gap_below_markers_spaces 不能为负，实际 $dynamic_gap_below_markers_spaces"
+        }
         // 路线 §7.4 / L-12：圈号/pima 与最近弦线的间距 ≥ 0.3 倍字号；0 会让标记贴线。
         require(tab_marker_gap_font_heights >= 0.30) {
             "tab_marker_gap_font_heights=$tab_marker_gap_font_heights 小于路线下限 0.3 倍字号"
@@ -392,7 +411,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.12.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.13.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -411,7 +430,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.12.0-space2.88mm",
+            rules_version = "layout-rules/1.13.0-space2.88mm",
         )
     }
 }

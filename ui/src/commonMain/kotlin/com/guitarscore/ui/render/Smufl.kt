@@ -112,6 +112,45 @@ object Smufl {
     }
 
     /**
+     * 力度语义 token → SMuFL 码位（L-D6i）。排版层发契约原值（"p"/"mf"/"ff"…），
+     * 这里按 SMuFL Dynamics 区 U+E520–U+E53D 映射。未知值/自由文本返回 null，由调用方
+     * 退回正文字体绘制，不塞 .notdef。
+     */
+    fun dynamic(wire: String?): String? = when (wire?.trim()?.lowercase()) {
+        "p" -> "\uE520"
+        "m" -> "\uE521"
+        "f" -> "\uE522"
+        "r" -> "\uE523"
+        "s" -> "\uE524"
+        "z" -> "\uE525"
+        "n" -> "\uE526"
+        "pppppp" -> "\uE527"
+        "ppppp" -> "\uE528"
+        "pppp" -> "\uE529"
+        "ppp" -> "\uE52A"
+        "pp" -> "\uE52B"
+        "mp" -> "\uE52C"
+        "mf" -> "\uE52D"
+        "pf" -> "\uE52E"
+        "ff" -> "\uE52F"
+        "fff" -> "\uE530"
+        "ffff" -> "\uE531"
+        "fffff" -> "\uE532"
+        "ffffff" -> "\uE533"
+        "fp" -> "\uE534"
+        "fz" -> "\uE535"
+        "sf" -> "\uE536"
+        "sfp" -> "\uE537"
+        "sfpp" -> "\uE538"
+        "sfz" -> "\uE539"
+        "sfzp" -> "\uE53A"
+        "sffz" -> "\uE53B"
+        "rf" -> "\uE53C"
+        "rfz" -> "\uE53D"
+        else -> null
+    }
+
+    /**
      * 符尾语义 token → SMuFL 码位。排版层发的 token 形如 "eighth_up"、
      * "sixteenth_down"（排版层内部的时值枚举不在渲染层，token 是两边共同约定的
      * 开放文本）。未知值/方向返回 null，由调用方降级或跳过。
