@@ -48,7 +48,7 @@ C. ……
 | ADR-002 | 渲染方案 | **已选 B 全自研**：Compose Multiplatform（Skia）自绘布局与符号，不用 VexFlow/OSMD/WebView | T-0005、T-0207 | ✅ 已接受 |
 | ADR-003 | 许可证 | 已选 **Apache-2.0**（`LICENSE` 已于 2026-12-14 加入仓库） | T-0006，并决定 ADR-004 的可选集 | ✅ 已接受 |
 | ADR-004 | 识别引擎 | **已选 oemer（MIT）**：两个 UNet 分割模型 + SVM 分类，ONNX 模型，三端原生 onnxruntime 推理；后处理约 5000 行 Python 需重写为 Kotlin | T-0008、T-0507 | ✅ 已接受 |
-| ADR-005 | 音频链路 | **接口/缓冲参数已由 T-0501 落地为提议**：44.1 kHz、512 帧、零延迟扩展器；真机声学延迟待 T-0007 实测后转「已接受」 | T-0007、T-0501 | 🟡 提议（待真机延迟） |
+| ADR-005 | 音频链路 | **接口/缓冲参数已由 T-0501 落地为提议**：内部 512 帧、零延迟扩展器；2026-12-15 真机把 tap 换成 `AVAudioSinkNode`，实测每块 256 帧、采集→回调 7.8 ms（采集 20 ms 预算达标）；声学回环/回放/蓝牙待测 | T-0007、T-0501 | 🟡 提议（采集已达标，待剩余链路） |
 | ADR-006 | 本地存储格式 | **已选**：原始 MusicXML 即单曲文件（`Documents/Library/<score_id>.musicxml`），布局/指法/时间轴等派生物一律不落盘；用户编辑旁路文件 `edits.json` 键为稳定 ID | T-0303、T-0305 | ✅ 已接受（见下文） |
 | ADR-007 | 指法权重初值与标定方法 | 专家三档标注 vs 两两偏好；权重表初值与 `rules/` 版本方案 | T-0003、T-0202、T-0203 | ⬜ 待落定 |
 | ADR-008 | 鸿蒙策略 | **v1 兼容层优先（2026-12-15 按开发手册 v1.2 修订）**：第一版交付 Android APK，在传统鸿蒙（HarmonyOS 2–4.x）的 Android 兼容层跑通，T-0601 交付兼容性报告；HarmonyOS NEXT 不加载 APK，原生适配（CMP ohos 分支 + `ohosArm64` 产 `.so` + ArkTS 壳）顺延，容器方案否决 | T-0601 | ✅ 已接受（v1 范围修订） |
@@ -124,10 +124,13 @@ C. ……
 准入规则：优先选 Apache-2.0 / MIT 的权重（Whisper、PaddleOCR、Qwen 系中的 Apache 版本等）；命中 AGPL 的按上文边界处理；非商业许可的一律不用。每个权重与代码依赖同等登记：来源、版本、许可证、体积。
 
 
-### ADR-005：音频链路（提议）
+### ADR-005：音频链路（提议，采集路径已真机更新）
 
-- 状态：**提议**（T-0501 已给出接口与参数；真机声学延迟未测，暂不转「已接受」）
+- 状态：**提议**（2026-12-15 真机实测采集→回调 7.8 ms，N-14 采集预算达标；
+  声学回环/回放/蓝牙仍未测，暂不转「已接受」）
 - 日期：2026-12-14
+- 修订：2026-12-15（真机实测后把 tap 换成 AVAudioSinkNode，见 §10 与
+  `docs/handoff/device-signing.md` §10）
 - 决策人：A0（待 T-0007 实测签字）
 - 相关任务卡：T-0007 / T-0501 / T-0502
 
@@ -135,7 +138,7 @@ C. ……
 
 | 方案 | 做法 | 代价/风险 |
 |---|---|---|
-| A **AVAudioEngine tap（选定）** | `inputNode.installTapOnBus` 512 帧，`measurement` 模式，公共层降噪/分块 | 需要自己处理权限、路由、格式；真机延迟待测 |
+| A **AVAudioEngine + AVAudioSinkNode（选定，2026-12-15 修订）** | `inputNode → AVAudioSinkNode`，`measurement` 模式，公共层降噪/分块；真机交付 256 帧/块 | 需要自己处理权限、路由、格式；每块仍有 FloatArray 分配，待观察 GC 抖动 |
 | B AVAudioRecorder | 录到文件，再读文件分析 | 违背「不做成录完再分析」；回调延迟高 |
 | C AudioQueue / 低层 AudioUnit | 自己搭回调与缓冲 | 延迟可控但代码量大、三端各写一套 |
 
@@ -144,7 +147,9 @@ C. ……
 1. 平台边界：平台只交**交错 Float PCM + 采样率 + 声道 + 连续时间戳**；
    降噪、下混、固定 512 帧分块放 `core/audio`，三端共用。
 2. 缓冲参数：目标 44.1 kHz、512 帧/块（11.6 ms）、`preferredIOBufferDuration=5 ms`；
-   实际采样率以平台 `inputFormat` 为准，不在公共层重采样。
+   实际采样率以平台 `inputFormat` 为准，不在公共层重采样。**平台回调块由系统决定**：
+   iPadOS 27.2.1 上 `AVAudioSinkNode` 给 48 kHz / 256 帧（5.33 ms），旧 `installTapOnBus`
+   请求 512 帧却被抬成 4800 帧（100 ms，见 ADR-005 修订记录）。
 3. 降噪：55 Hz 高通 + 零延迟自适应扩展器；**不做 STFT 谱减**（延迟/预振铃会伤起音）。
 4. 权限与路由：`playAndRecord` + `measurement`；权限异步，拒绝时显示可操作的错误。
 5. 模拟器：无头 CoreSimulator 的 `AVAudioEngine` 会 abort，显式拒绝实时采集；
@@ -154,7 +159,8 @@ C. ……
 
 - B 录完再分析，实时链路从结构上就不成立；
 - C 在 iPad 首发阶段引入三端各一套 AudioQueue/AudioUnit 回调，工期与风险都高于
-  AVAudioEngine；如果 T-0007 实测 512 帧 + 5 ms IO 仍不满足 20 ms，再降级到 C。
+  AVAudioEngine；先试了 tap 的 512 帧（实测 4800 帧、104.6 ms，不达标），换 `AVAudioSinkNode`
+  后实测 256 帧 / 7.8 ms 已达标，因此暂不降级到 C；若后续真实琴声/声学回环仍不满足，再降级到 C。
 
 #### 后果
 
