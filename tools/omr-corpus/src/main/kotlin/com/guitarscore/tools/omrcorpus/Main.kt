@@ -104,7 +104,8 @@ internal fun option(args: List<String>, name: String): String? {
 /**
  * 真值口径：MusicXML 的**印出**事件（不按反复展开），按 (measure_index, onset_tick,
  * voice_index, note_id) 排序；休止符跳过；发声音高用契约的 `pitch_midi`。
- * TSV 列：measure_index, order, onset_tick, duration_tick, quarter_beats, pitch_midi, pitch_name, note_id
+ * TSV 列：measure_index, order, onset_tick, duration_tick, quarter_beats, pitch_midi, pitch_name, note_id,
+ * left_finger, right_finger, string_id（后三列为印刷指法/弦号，无则空；T-0507 第 31 批加的，供指法真值评估）
  */
 private fun truth(args: List<String>): Int {
     val scoreFile = option(args, "score")?.let { File(it) } ?: usage()
@@ -125,7 +126,10 @@ internal fun truthTsv(scoreFile: File): String {
     val sb = StringBuilder()
     sb.append("# source=${scoreFile.name}\n")
     sb.append("# score_id=${score.score_id} ticks_per_quarter=${score.ticks_per_quarter} measures=${score.measures.size}\n")
-    sb.append("measure_index\torder\tonset_tick\tduration_tick\tquarter_beats\tpitch_midi\tpitch_name\tnote_id\n")
+    sb.append(
+        "measure_index\torder\tonset_tick\tduration_tick\tquarter_beats\tpitch_midi\tpitch_name\tnote_id" +
+            "\tleft_finger\tright_finger\tstring_id\n",
+    )
     var order = 0
     var total = 0
     for (measure in score.measures.sortedBy { it.measure_index }) {
@@ -147,6 +151,9 @@ internal fun truthTsv(scoreFile: File): String {
                     midi,
                     e.pitch_name ?: "?",
                     e.note_id,
+                    e.left_finger ?: "",
+                    e.right_finger ?: "",
+                    e.string_id ?: "",
                 ).joinToString("\t"),
             ).append("\n")
         }

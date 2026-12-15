@@ -102,8 +102,9 @@ fun generateHomrMusicXmlDocument(
     for ((partIndex, part) in parts.withIndex()) {
         for ((measureIndex, m) in part.measures.withIndex()) {
             var seq = 0
-            for (item in m.items) {
-                if (item !is HomrXmlNote) continue
+            // 与 writePart 写出 `<note>` 的顺序一致（先 voice 后时间），这样 note_id 才和
+            // MusicXmlScoreParser 解析同一份 XML 时给出的 note_id 一一对应（T-0507 第 31 批）。
+            for (item in writtenHomrNotes(m)) {
                 seq++
                 val sym = item.sourceSymbol ?: continue
                 notes.add(HomrGeneratedNote("n${partIndex + 1}-$measureIndex-$seq", partIndex, measureIndex, seq, sym))

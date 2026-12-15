@@ -698,6 +698,52 @@ T-0008 的 20 页口径是「清晰 10 + 真实老扫描 10」，都不能当作
 - 30 页语料是清晰印刷谱（MusicXML 渲染），不是扫描；老扫描与手写批注另按 `omr-public-real.md`
   和后续工作覆盖。
 
+### ADR-018：OMR 音符 note_id 与「写出的 `<note>` 文档顺序」绑定
+
+- 日期：2026-12-15
+- 决定人：A0（DSH 执行落地）
+- 相关任务卡：T-0507（第 31 批）
+- 证据：`docs/handoff/omr-fingering.md` §6.14、`docs/handoff/omr-clear30.md`
+
+#### 背景
+
+`MusicXmlScoreParser` 的 note_id 是 `n{part+1}-{measureIndex}-{seq}`，seq 是小节内 `<note>`
+元素在文档中的出现顺序（含休止符与和弦成员）。homr 生成侧 `HomrGeneratedNote` 原来按
+`m.items` 插入顺序数 seq；但 `HomrMusicXmlWriter` 写出时按 voice 升序再按时间排序
+（`rebalance_voices` 会把 `upper2` 等第二声部排进 voice 2），复声部小节两个顺序不同。
+于是同一 note_id 在生成侧解析侧指向不同音符：第 26 批的「note_id 存在」校验因两边数量相同
+而全部通过，但真实页 g01 的 U 通道 39 个指法只有 1 个挂对；`HomrOmrAdapter` 的音符 bbox、
+L/R/S/U 候选的采用也都会错位到同小节另一个音。
+
+#### 决定
+
+1. **生成侧 note_id 必须使用解析侧的编号空间**：`HomrMusicXml` 的 seq 改为按
+   `writtenHomrNotes(measure)` 的顺序计数；该函数与 `writePart` 共用同一个 `voices(measure)`
+   排序来源（先 voice 升序，再时间；休止符、和弦成员、装饰音都算 `<note>`）。
+2. 生成与解析同一份 MusicXML 后，`note_id ↔ 第 seq 个 <note>` 必须一致；用单测
+   `HomrMusicXmlParityTest.generatedNoteIdsFollowWrittenNoteOrderInMultiVoiceMeasures` 钉住
+   （`upper2` 四分 + `upper` 十六分的复声部小节）。
+3. 所有按 note_id 关联的东西（bbox、图标候选挂接、校对页采用、真值评估）都以此为准；
+   以后若要改编号方案需同时改生成器、解析器与 ADR。
+
+#### 不选其他方案的理由
+
+- **让解析器改用生成侧插入顺序**：解析结果必须从序列化后的 XML 重新得到，文档顺序是唯一
+  双方都能看到的顺序；且 note_id 还要跨「导出→再解析」保持稳定。
+- **只修 U 通道的挂接键**：bbox 与 L/R/S 通道同样用该 note_id，且已落盘/导出路径依赖它，
+  只修一个通道会留下其他错位。
+- **按 (小节, 音高) 做候选关联**：同音高重复音、和弦、休止符都会冲突，且和校对页采用的
+  「选中具体音」语义不符。
+
+#### 后果
+
+- 修复后 g01 U 通道挂对 1 → 24/39；GAPS 20 页基线（1–4 真值 1924、候选 1541、挂接 883、
+  挂对 750）成为后续指法改进的对照。20 页空弦 0 真值 253 个只统计、不写入。
+- 复声部小节的 bbox 与候选挂接从「存在但错位」变为正确；既有流水线 parity 测试（token LCS、
+  bbox 断言）均不变。
+- 生成侧 note_id 的具体字符串在复声部小节发生变化；项目尚未持久化这些 id 到用户数据，
+  无需迁移。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

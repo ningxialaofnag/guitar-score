@@ -28,7 +28,7 @@ class TruthDumpTest {
         val rows = rows("simple_monophonic.musicxml")
         assertEquals(16, rows.size, "simple_monophonic 印出 16 个音符")
         rows.forEach { cols ->
-            assertEquals(8, cols.size, "8 列：$cols")
+            assertEquals(11, cols.size, "11 列（8 列音符 + 左/右手指法 + 弦号）：$cols")
             val measure = cols[0].toInt()
             val quarter = cols[4].toDouble()
             val midi = cols[5].toInt()
@@ -48,5 +48,21 @@ class TruthDumpTest {
         val rows = tsv.lines().filter { it.isNotBlank() && !it.startsWith("#") }.drop(1)
         assertEquals(65, rows.size)
         assertTrue(tsv.contains("measures=16"))
+    }
+
+    @Test
+    fun fingeringColumnsAreExportedAndEmptyWhenAbsent() {
+        // three_voices 的小节里有 <fingering>3</fingering>；没有指法的行三列都为空
+        val rows = rows("three_voices.musicxml")
+        val fingered = rows.filter { it[8] == "3" }
+        assertTrue(fingered.isNotEmpty(), "应导出 left_finger=3")
+        fingered.forEach { cols ->
+            assertEquals("p", cols[9], "同一音符的 pluck 导出 right_finger")
+            assertEquals("5", cols[10], "同一音符的 technical/string 导出 string_id")
+        }
+        val simple = rows("simple_monophonic.musicxml")
+        simple.forEach { cols ->
+            assertEquals("", cols[8], "无指法行的 left_finger 应为空")
+        }
     }
 }

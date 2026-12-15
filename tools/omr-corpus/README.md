@@ -44,6 +44,8 @@ $PY tools/omr-corpus/compare.py --corpus /tmp/omr-corpus/corpus \
 `truth` 输出 MusicXML 的**印出**事件（不按反复展开），按
 `(measure_index, onset_tick, voice_index, note_id)` 排序，跳过休止符；`pitch_midi` 是契约的发声音高
 （吉他记谱低八度）。20 份源谱都只占 1 页，所以真值小节 0..N 与单页版面一一对应。
+第 31 批起 TSV 末尾追加 `left_finger / right_finger / string_id` 三列（印刷指法/弦号，无则空；
+指法 0=空弦不写入契约 `left_finger`，只在 GAPS 真值评估时另从源 XML 计数）。
 
 ## 已知限制
 
@@ -119,6 +121,7 @@ CHROME_EXECUTABLE=... PLAYWRIGHT_CORE=... OSMD_BUNDLE=... \
 | `fetch_homr_models.py` | 从 GitHub release 取 6 个 ONNX 模型（API 302 直链 + 并行 Range），校验 zip 并解压到已安装 homr 包目录；网络差时用 |
 | `gaps_real.py` | GAPS 真实吉他 MusicXML 20 页：下载/校验 → 规范化（去 TAB、transpose→8vb、前 20 小节）→ OSMD 渲染 → truth → homr-kotlin → compare |
 | `merge_clear30.py` | 把 OSMD 清晰 10 页与 GAPS 20 页合并成 30 页清晰集报告（只合并、不重识别） |
+| `gaps_fingering.py` | GAPS 20 页的印刷左手指法（未圈 0–4）通道评估：truth 带指法列 → homr-kotlin --dump-fingerings → OMR MusicXML 再解析出 note_id→(小节,音高) → 与真值对齐后统计候选/挂接/挂对/误挂与 0 空弦计数（第 31 批，见 `docs/handoff/omr-fingering.md` §6.14） |
 | `real_sweep.py` | 真实曲谱 PDF 全量扫描：按 SHA-256 去重 → 逐页渲染（pypdfium2）→ homr 目录模式（批次共用 ONNX 会话）→ 逐页 XML/JSON/teaser + 汇总 `summary.md/json`；模板见文末「真实曲谱全量扫描」 |
 
 OSMD 语料一键步骤（Node 依赖 `opensheetmusicdisplay@3.0.0` + `playwright-core` 不进仓库）：
