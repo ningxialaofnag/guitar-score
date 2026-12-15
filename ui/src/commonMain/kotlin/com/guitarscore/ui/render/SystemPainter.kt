@@ -221,8 +221,29 @@ internal class SystemPainter(
         return true
     }
 
-    /** 符杠：水平矩形（当前只产出水平符杠；斜杠留给后续批次）。 */
+    /**
+     * 符杠：水平时画矩形；L-D6f 的斜符杠用 `text="s:<千分比>"` 标记，按同一条
+     * 中心线画一条「粗线」（Skia/Compose 默认 butt 端帽），得到两端垂直于斜带的
+     * 实心四边形。斜度由排版层给出，渲染层不按音符重算。
+     */
     private fun drawBeam(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
+        val token = glyph.text
+        if (token != null) {
+            if (!token.startsWith(SLOPE_PREFIX)) return false
+            val milli = token.removePrefix(SLOPE_PREFIX).toIntOrNull() ?: return false
+            val slope = milli / 1000.0
+            val leftCenter = glyph.y + glyph.height / 2.0
+            val rightCenter = leftCenter + slope * glyph.width
+            target.line(
+                x0 = frame.px(glyph.x),
+                y0 = frame.py(leftCenter),
+                x1 = frame.px(glyph.x + glyph.width),
+                y1 = frame.py(rightCenter),
+                width = frame.dy(glyph.height),
+                color = rules.ink,
+            )
+            return true
+        }
         target.fillRect(
             x = frame.px(glyph.x),
             y = frame.py(glyph.y),
@@ -514,6 +535,9 @@ internal class SystemPainter(
         const val KIND_DOT = "dot"
         const val KIND_TIE = "tie"
         const val KIND_SLUR = "slur"
+
+        /** L-D6f 斜符杠的 `Glyph.text` 前缀：后跟每 px 横向位移的千分比。 */
+        const val SLOPE_PREFIX = "s:"
 
         /** 二次贝塞尔曲线的折线段数；只影响曲线平滑度，不参与坐标决定。 */
         const val ARC_SEGMENTS: Int = 24

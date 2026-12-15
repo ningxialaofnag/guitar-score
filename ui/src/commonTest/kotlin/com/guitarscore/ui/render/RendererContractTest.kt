@@ -413,6 +413,28 @@ class RendererContractTest {
     }
 
     @Test
+    fun sloped_beam_is_drawn_as_a_thick_line_following_its_slope_token() {
+        // L-D6f：斜符杠用粗线（butt 端帽）画成四边形；左右端中心 y 由
+        // `s:<千分比>` 与字形宽度决定，渲染层不能按水平矩形或音符重算。
+        val beam = Glyph("slope", "beam", 100.0, 80.0, 40.0, 4.0, "s:-250", 0)
+        val sys = SyntheticSystems.simple(listOf(10.0), extraGlyphs = listOf(beam))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["beam"])
+        val op = target.lines.single { it.x0 == 100.0 && abs(it.width - 4.0) < 1e-12 }
+        assertEquals(100.0, op.x0, exact)
+        assertEquals(140.0, op.x1, exact)
+        assertEquals(82.0, op.y0, exact, "左端中心 = y + 符杠粗/2")
+        assertEquals(72.0, op.y1, exact, "右端中心随 -0.25 × 40 px 斜度上移 10 px")
+        assertEquals(4.0, op.width, exact, "线宽就是符杠粗")
+        assertTrue(
+            target.rects.none { abs(it.width - 40.0) < 1e-12 && abs(it.height - 4.0) < 1e-12 },
+            "斜符杠不能再按水平矩形画",
+        )
+    }
+
+    @Test
     fun augmentation_dot_is_a_filled_circle_at_the_glyph_box_center() {
         val dot = Glyph("dot", "dot", 100.0, 80.0, 3.0, 3.0, null, 0)
         val sys = SyntheticSystems.simple(emptyList(), extraGlyphs = listOf(dot))

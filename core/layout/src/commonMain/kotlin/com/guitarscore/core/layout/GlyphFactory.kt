@@ -3,7 +3,9 @@ package com.guitarscore.core.layout
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.Glyph
 import com.guitarscore.contract.StemDirection
+import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.round
 import kotlin.time.TimeSource
 
 /*
@@ -695,7 +697,10 @@ internal class GlyphFactory(
      * 单列用短桩（stub），短桩在组首向右、组尾向左、孤立时向左。
      *
      * 只处理完整落在本 system 内的组；不完整的组在 [emitColumnRhythmGlyphs] 已退回逐音
-     * 符尾。符杠字形是水平矩形（`kind="beam"`）；斜杠/缺口留给后续批次。
+     * 符尾。L-D6f：符杠沿首末列的外缘倾斜（限制在
+     * [LayoutRules.beam_slope_limit_spaces_per_space] 内，零斜率仍是水平矩形）；倾斜时
+     * 字形盒只记录左端外缘，`text="s:<千分比>"` 记录「每逻辑 px 横向的纵向位移」。
+     * 内层符杠与符干端点都从同一条斜线派生，渲染层不重新决定斜度。
      */
     private fun emitBeamGlyphs(
         chunks: MutableList<GlyphChunk>,
@@ -734,28 +739,62 @@ internal class GlyphFactory(
                     stemX = stemX,
                 )
             }
-            val beamY = when (direction) {
-                StemDirection.UP ->
-                    groupColumns.minOf { it.topCenter } - rules.stem_length_spaces * space
-                StemDirection.DOWN ->
-                    groupColumns.maxOf { it.bottomCenter } + rules.stem_length_spaces * space
+            // 外缘（UP 的顶边 / DOWN 的底边）：每个符干至少 3.5 space 的旧口径。
+            val stemLength = rules.stem_length_spaces * space
+            val desiredOuter = groupColumns.map { col ->
+                when (direction) {
+                    StemDirection.UP -> col.topCenter - stemLength
+                    StemDirection.DOWN -> col.bottomCenter + stemLength
+                }
             }
-            val stemTop = when (direction) {
-                StemDirection.UP -> beamY + beamThickness
-                StemDirection.DOWN -> beamY - beamThickness
+            val firstX = groupColumns.first().stemX
+            val lastX = groupColumns.last().stemX
+            val spanX = lastX - firstX
+            val rawSlope = if (spanX > 0.0) {
+                (desiredOuter.last() - desiredOuter.first()) / spanX
+            } else {
+                0.0
             }
+            val slope = rawSlope.coerceIn(
+                -rules.beam_slope_limit_spaces_per_space,
+                rules.beam_slope_limit_spaces_per_space,
+            )
+            // 先按首末音决定斜线，再整体平移，保证组内每个音（尤其中间的高音/低音）
+            // 的符干都不短于标准长度。UP：斜线必须不高于（y ≤）每个 desired；
+            // DOWN：斜线必须不低于（y ≥）每个 desired。
+            val unshifted = groupColumns.mapIndexed { index, col ->
+                desiredOuter.first() + slope * (col.stemX - firstX)
+            }
+            val shift = when (direction) {
+                StemDirection.UP -> groupColumns.indices
+                    .maxOfOrNull { index -> unshifted[index] - desiredOuter[index] }
+                    ?.coerceAtLeast(0.0) ?: 0.0
+                StemDirection.DOWN -> groupColumns.indices
+                    .maxOfOrNull { index -> desiredOuter[index] - unshifted[index] }
+                    ?.coerceAtLeast(0.0) ?: 0.0
+            }
+            val baseOuter = when (direction) {
+                StemDirection.UP -> desiredOuter.first() - shift
+                StemDirection.DOWN -> desiredOuter.first() + shift
+            }
+            fun outerAt(x: Double): Double = baseOuter + slope * (x - firstX)
+            fun primaryTopAt(x: Double): Double = when (direction) {
+                StemDirection.UP -> outerAt(x)
+                StemDirection.DOWN -> outerAt(x) - beamThickness
+            }
+            val slopeToken = beamSlopeToken(slope)
             // 符干：从最远符头中心到符杠的内缘；组内所有列共用组方向。
             for (col in groupColumns) {
                 val top: Double
                 val bottom: Double
                 when (direction) {
                     StemDirection.UP -> {
-                        top = stemTop
+                        top = outerAt(col.stemX) + beamThickness
                         bottom = col.bottomCenter
                     }
                     StemDirection.DOWN -> {
                         top = col.topCenter
-                        bottom = stemTop
+                        bottom = outerAt(col.stemX) - beamThickness
                     }
                 }
                 appendToColumnChunk(
@@ -783,7 +822,8 @@ internal class GlyphFactory(
                         lastOffset = groupColumns.last().globalIndex - slice.first_column,
                         x0 = groupColumns.first().stemX,
                         x1 = groupColumns.last().stemX + thickness,
-                        beamY = beamY,
+                        primaryTopY = primaryTopAt(groupColumns.first().stemX),
+                        slopeToken = slopeToken,
                         level = level,
                         direction = direction,
                         beamThickness = beamThickness,
@@ -830,7 +870,8 @@ internal class GlyphFactory(
                         lastOffset = last.globalIndex - slice.first_column,
                         x0 = x0,
                         x1 = x1,
-                        beamY = beamY,
+                        primaryTopY = primaryTopAt(x0),
+                        slopeToken = slopeToken,
                         level = level,
                         direction = direction,
                         beamThickness = beamThickness,
@@ -848,7 +889,8 @@ internal class GlyphFactory(
         lastOffset: Int,
         x0: Double,
         x1: Double,
-        beamY: Double,
+        primaryTopY: Double,
+        slopeToken: String?,
         level: Int,
         direction: StemDirection,
         beamThickness: Double,
@@ -857,8 +899,8 @@ internal class GlyphFactory(
     ) {
         val step = beamThickness + beamGap
         val y = when (direction) {
-            StemDirection.UP -> beamY + level * step
-            StemDirection.DOWN -> beamY - beamThickness - level * step
+            StemDirection.UP -> primaryTopY + level * step
+            StemDirection.DOWN -> primaryTopY - level * step
         }
         appendToColumnChunk(
             chunks,
@@ -869,10 +911,23 @@ internal class GlyphFactory(
                 y = y,
                 width = x1 - x0,
                 height = beamThickness,
-                text = null,
+                text = slopeToken,
                 event_linear_index = anchor,
             ),
         )
+    }
+
+    /**
+     * 把符杠斜率编码为开放 `text` token：`"s:<千分比>"`。
+     *
+     * 斜率是「每逻辑 px 横向的纵向位移」（y 轴向下为正），千分比取整后最多 1 px
+     * 对应 0.001 px 的误差；水平符杠仍用 null，与 L-D6b 的旧字形完全兼容。
+     */
+    private fun beamSlopeToken(slope: Double): String? {
+        if (abs(slope) < BEAM_SLOPE_EPSILON) return null
+        val milli = round(slope * 1000.0).toInt()
+        if (milli == 0) return null
+        return "s:$milli"
     }
 
     /** 向某一列块追加草稿；该列块一定存在（符杠组内的列都有符头）。 */
@@ -1118,5 +1173,8 @@ internal class GlyphFactory(
 
         /** 两条加线「同一个线位」的判据（逻辑 px）：1e-9 远小于线距，只吃掉浮点噪声。 */
         const val LEDGER_LINE_SAME_Y_EPSILON: Double = 1e-9
+
+        /** 斜率小于 1/1000 px/px 时按水平处理，避免无意义的 token。 */
+        const val BEAM_SLOPE_EPSILON: Double = 1e-3
     }
 }

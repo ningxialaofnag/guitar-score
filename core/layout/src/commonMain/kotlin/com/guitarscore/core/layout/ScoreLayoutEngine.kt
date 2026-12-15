@@ -637,6 +637,8 @@ class ScoreLayoutEngine(
         hash.add(rules.augmentation_dot_spacing_spaces)
         // L-D6e：全休止符原点（staff position）改变休止符字形 y。
         hash.add(rules.whole_rest_staff_position_steps)
+        // L-D6f：符杠斜率上限改变符杠/符干几何。
+        hash.add(rules.beam_slope_limit_spaces_per_space)
         hash.add(rules.notehead_width_spaces)
         hash.add(rules.text_font_height_spaces)
         hash.add(rules.text_char_width_spaces)
@@ -662,7 +664,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.13.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.14.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

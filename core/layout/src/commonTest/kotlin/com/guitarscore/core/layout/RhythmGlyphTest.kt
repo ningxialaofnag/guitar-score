@@ -26,6 +26,8 @@ class RhythmGlyphTest {
 
     private fun scoreOfEvents(vararg events: Event) = scoreOf(listOf(monophonicMeasure(0, *events)))
     private fun glyphsOf(result: ScoreLayoutResult): List<Glyph> = result.system(0).glyphs
+    private fun beamSlope(beam: Glyph): Double? =
+        beam.text?.removePrefix("s:")?.toDoubleOrNull()?.div(1000.0)
 
     private fun columnOf(vararg events: Event, onset: Long = 0L): LayoutColumn {
         val layoutEvents = events.mapIndexed { index, event ->
@@ -184,7 +186,8 @@ class RhythmGlyphTest {
     fun two_beamed_eighths_have_one_primary_beam_and_no_flags() {
         val first = event("a", 0, onset = 0, duration = 240L, midi = 60)
             .copy(beam_group_id = "b1")
-        val second = event("b", 0, onset = 240L, duration = 240L, midi = 64)
+        // 同音高：L-D6f 之后等高符杠应保持零斜率，几何与 L-D6b 完全一致。
+        val second = event("b", 0, onset = 240L, duration = 240L, midi = 60)
             .copy(beam_group_id = "b1")
         val result = buildLayout(scoreOfEvents(first, second))
         val glyphs = glyphsOf(result)
@@ -208,6 +211,130 @@ class RhythmGlyphTest {
         for (stem in stems) {
             assertEquals(beam.y + thickness, stem.y, 1e-9)
         }
+    }
+
+    // ── 斜符杠（L-D6f） ─────────────────────────────────────────────────────
+
+    @Test
+    fun sloped_beam_follows_first_and_last_note_while_stems_keep_standard_length() {
+        // C4→E4，符干向上；符杠应沿两音的符干端点向右上倾斜（canvas y 减小）。
+        val first = event("a", 0, onset = 0, duration = 240L, midi = 60)
+            .copy(beam_group_id = "slope", stem_direction = StemDirection.UP)
+        val second = event("b", 0, onset = 240L, duration = 240L, midi = 64)
+            .copy(beam_group_id = "slope", stem_direction = StemDirection.UP)
+        val result = buildLayout(scoreOfEvents(first, second))
+        val glyphs = glyphsOf(result)
+        val beam = glyphs.single { it.kind == "beam" }
+        val firstStem = glyphs.single { it.kind == "stem" && it.event_linear_index == 0 }
+        val secondStem = glyphs.single { it.kind == "stem" && it.event_linear_index == 1 }
+        val firstHead = glyphs.single { it.kind == "notehead" && it.event_linear_index == 0 }
+        val secondHead = glyphs.single { it.kind == "notehead" && it.event_linear_index == 1 }
+        val stemLength = rules.stem_length_spaces * space
+        val firstDesired = firstHead.y + firstHead.height / 2.0 - stemLength
+        val secondDesired = secondHead.y + secondHead.height / 2.0 - stemLength
+        val expectedSlope = (secondDesired - firstDesired) / (secondStem.x - firstStem.x)
+        val slope = beamSlope(beam)
+
+        assertTrue(slope != null && slope < 0.0, "上符干从低到高应向右上倾斜，实际 token=${beam.text}")
+        assertEquals(expectedSlope, slope, 0.001)
+        // 首音是组首且无中间音，平移量为 0：左端外缘就是首音的 desired 高度。
+        assertEquals(firstDesired, beam.y, 1e-9)
+        // 符干端点贴在斜符杠的下缘（外缘 + 符杠粗），不是固定在水平线上。
+        assertEquals(beam.y + rules.beam_thickness_spaces * space, firstStem.y, 1e-9)
+        val secondOuter = beam.y + slope * (secondStem.x - beam.x)
+        assertEquals(
+            secondOuter + rules.beam_thickness_spaces * space,
+            secondStem.y,
+            0.02,
+            "第二根符干顶必须跟随斜符杠的下缘",
+        )
+        assertEquals(rules.beam_thickness_spaces * space, beam.height, 1e-9)
+    }
+
+    @Test
+    fun beam_slope_is_clamped_by_the_rule() {
+        // C4→C6 的落差远超每 space 0.5 space 的默认上限；符杠斜度必须被夹住。
+        val first = event("a", 0, onset = 0, duration = 240L, midi = 60)
+            .copy(beam_group_id = "steep", stem_direction = StemDirection.UP)
+        val second = event("b", 0, onset = 240L, duration = 240L, midi = 84)
+            .copy(beam_group_id = "steep", stem_direction = StemDirection.UP)
+        val beam = glyphsOf(buildLayout(scoreOfEvents(first, second))).single { it.kind == "beam" }
+        assertEquals(
+            -rules.beam_slope_limit_spaces_per_space,
+            beamSlope(beam)!!,
+            0.001,
+            "超限斜率应夹到规则上限（符号保留）",
+        )
+    }
+
+    @Test
+    fun zero_slope_rule_keeps_legacy_horizontal_beam() {
+        val rules = rules.copy(
+            rules_version = "test-horizontal-beam",
+            beam_slope_limit_spaces_per_space = 0.0,
+        )
+        val first = event("a", 0, onset = 0, duration = 240L, midi = 60)
+            .copy(beam_group_id = "flat", stem_direction = StemDirection.UP)
+        val second = event("b", 0, onset = 240L, duration = 240L, midi = 64)
+            .copy(beam_group_id = "flat", stem_direction = StemDirection.UP)
+        val glyphs = glyphsOf(buildLayout(scoreOfEvents(first, second), rules = rules))
+        val beam = glyphs.single { it.kind == "beam" }
+        assertNull(beam.text, "斜率上限为 0 时退回 L-D6b 的水平符杠 token=null")
+        val stems = glyphs.filter { it.kind == "stem" }
+        assertTrue(stems.all { it.y == beam.y + rules.beam_thickness_spaces * rules.space_px })
+    }
+
+    @Test
+    fun interior_high_note_raises_sloped_beam_so_no_stem_becomes_short() {
+        // 两端 C4/D4 决定一个浅斜度，但中间 C6 的符干要求把整条斜线整体上移。
+        val first = event("a", 0, onset = 0, duration = 240L, midi = 60)
+            .copy(beam_group_id = "interior", stem_direction = StemDirection.UP)
+        val middle = event("b", 0, onset = 240L, duration = 240L, midi = 84)
+            .copy(beam_group_id = "interior", stem_direction = StemDirection.UP)
+        val last = event("c", 0, onset = 480L, duration = 240L, midi = 62)
+            .copy(beam_group_id = "interior", stem_direction = StemDirection.UP)
+        val result = buildLayout(scoreOfEvents(first, middle, last))
+        val glyphs = glyphsOf(result)
+        val beam = glyphs.single { it.kind == "beam" }
+        val middleStem = glyphs.single { it.kind == "stem" && it.event_linear_index == 1 }
+        val middleHead = glyphs.single { it.kind == "notehead" && it.event_linear_index == 1 }
+        val stemLength = rules.stem_length_spaces * space
+        val thickness = rules.beam_thickness_spaces * space
+        val middleDesired = middleHead.y + middleHead.height / 2.0 - stemLength
+        assertEquals(
+            middleDesired + thickness,
+            middleStem.y,
+            1e-9,
+            "最高的中间音必须正好以标准长度接到斜符杠（否则其符干会被斜线切短）",
+        )
+        for (stem in glyphs.filter { it.kind == "stem" }) {
+            val head = glyphs.single {
+                it.kind == "notehead" && it.event_linear_index == stem.event_linear_index
+            }
+            val bottom = head.y + head.height / 2.0
+            assertTrue(bottom - stem.y >= stemLength - thickness - 1e-9, "所有符干都不短于标准长度")
+        }
+    }
+
+    @Test
+    fun downward_beams_slope_to_the_lower_last_note() {
+        // G5→C5，符干向下；符杠在音符下方，应向右下倾斜（canvas y 增大）。
+        val first = event("a", 0, onset = 0, duration = 240L, midi = 79)
+            .copy(beam_group_id = "down", stem_direction = StemDirection.DOWN)
+        val second = event("b", 0, onset = 240L, duration = 240L, midi = 70)
+            .copy(beam_group_id = "down", stem_direction = StemDirection.DOWN)
+        val glyphs = glyphsOf(buildLayout(scoreOfEvents(first, second)))
+        val beam = glyphs.single { it.kind == "beam" }
+        val slope = beamSlope(beam)
+        assertTrue(slope != null && slope > 0.0, "下符干从高到低应向右下倾斜，实际 token=${beam.text}")
+        val stems = glyphs.filter { it.kind == "stem" }.sortedBy { it.x }
+        val thickness = rules.beam_thickness_spaces * space
+        // DOWN 的 beam.y 是上缘；符干底贴在符杠上缘，随斜度变化。
+        assertEquals(beam.y, stems.first().let { it.y + it.height }, 1e-9)
+        val secondStem = stems.last()
+        val secondTop = beam.y + slope * (secondStem.x - beam.x)
+        // token 的斜率是千分比整数；与排版层内部精确值差 ≤ 0.05 px（100 px 宽时）。
+        assertEquals(secondTop, secondStem.y + secondStem.height, 0.05)
     }
 
     @Test
