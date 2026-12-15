@@ -327,6 +327,65 @@ class OmrRightHandFingeringTest {
     }
 
     @Test
+    fun detectsLetterTouchingStemOutsideStaff() {
+        val c = staffCanvas()
+        // 谱表上方一根符干（3 px 宽、78 行高 ≈ 3.9×线距）；a 的右侧笔画（x=45..46）与符干重叠，
+        // 不擦符干时整个连通域高约 4×线距而被尺寸门限丢掉。
+        for (y in 40..117) for (x in 45..47) c.ink(x, y)
+        c.glyph(30, 62, glyphA)
+        val layout = staffLayout(300, 260)
+        val result = OmrRightHandFingeringDetector().detect(c.image(), layout)
+        assertTrue(result.any { it.letter == "a" }, "贴符干的 a 应被检出：$result")
+        assertTrue(
+            result.all { it.letter == "a" && it.centerY < 120.0 },
+            "符干擦除不应顺带产出别的候选：$result",
+        )
+
+        val off = OmrRightHandFingeringDetector(OmrRightHandFingeringConfig(detachStemRuns = false))
+        val without = off.detect(c.image(), layout)
+        assertTrue(
+            without.none { it.letter == "a" },
+            "关掉符干擦除时贴符干字母应与符干合成大连通域而漏检：$without",
+        )
+    }
+
+    @Test
+    fun stemEraseKeepsOwnIStrokeAndDot() {
+        val c = staffCanvas()
+        c.glyph(90, 51, glyphI)
+        val layout = staffLayout(300, 260)
+        val on = OmrRightHandFingeringDetector().detect(c.image(), layout)
+        assertEquals(1, on.size, "i 自己的竖笔（约 0.9×线距）不应被当符干擦掉：$on")
+        assertEquals("i", on.single().letter)
+        val off = OmrRightHandFingeringDetector(OmrRightHandFingeringConfig(detachStemRuns = false))
+        assertEquals(1, off.detect(c.image(), layout).size, "关掉符干擦除时 i 仍应检出")
+    }
+
+    @Test
+    fun dottedStemAloneIsNotAnIAfterStemErase() {
+        val c = staffCanvas()
+        // 谱表上方的符干 + 顶端断奏点：擦掉符干后只剩一个小点，不应被拼成字母 i。
+        for (y in 59..117) for (x in 100..103) c.ink(x, y)
+        for (y in 55..58) for (x in 100..103) c.ink(x, y)
+        val result = OmrRightHandFingeringDetector().detect(c.image(), staffLayout(300, 260))
+        assertTrue(result.none { it.letter == "i" }, "符干+点号不应被当成 i：$result")
+        assertTrue(result.isEmpty(), "符干+点号擦除后不应产出任何候选：$result")
+    }
+
+    @Test
+    fun stemThresholdMustExceedLetterHeight() {
+        for (bad in listOf(0.0, 1.0, 1.5, 1.99)) {
+            assertFailsWith<IllegalArgumentException>("stemRunLengthPitches=$bad 应被拒绝") {
+                OmrRightHandFingeringDetector(OmrRightHandFingeringConfig(stemRunLengthPitches = bad))
+            }
+        }
+        OmrRightHandFingeringDetector(OmrRightHandFingeringConfig(stemRunLengthPitches = 2.0))
+        assertFailsWith<IllegalArgumentException>("stemRunMaxWidthPitches=0 应被拒绝") {
+            OmrRightHandFingeringDetector(OmrRightHandFingeringConfig(stemRunMaxWidthPitches = 0.0))
+        }
+    }
+
+    @Test
     fun singleRowLongRunIsNotTreatedAsBeam() {
         val c = staffCanvas()
         c.glyph(40, 62, glyphM)
