@@ -158,17 +158,30 @@ data class FingeringChord(
  * @property noteId 契约 `note_id`。
  * @property linearIndex 契约 `linear_index`；同一事件内升序。
  * @property midi 实际发声音高（已含谱号八度位移与 capo）。
+ * @property voiceIndex 契约 `voice_index`（0 起，从 `LinearEvent` 带入）；直接构造
+ *   [FingeringProblem] 的调用方拿不到声部信息时为 null。路线 §4.2 的旋律声部判定
+ *   用 `(staffIndex, voiceIndex)` 的惯例顺序；两者都缺时退回「每事件最高音」。
+ * @property staffIndex 契约 `staff_index`（0 起，从 `event.source_event` 带入）；
+ *   没有谱表信息时为 null。双谱表时低谱表优先。
  */
 data class FingeringNote(
     val noteId: String,
     val linearIndex: Int,
     val midi: Int,
+    val voiceIndex: Int? = null,
+    val staffIndex: Int? = null,
 ) {
 
     init {
         require(noteId.isNotBlank()) { "note_id 不能为空" }
         require(linearIndex >= 0) { "linear_index 不能为负：$linearIndex" }
         require(midi in 0..127) { "MIDI 音高必须在 0..127：$midi" }
+        require(voiceIndex == null || voiceIndex >= 0) {
+            "voice_index 不能为负：$voiceIndex"
+        }
+        require(staffIndex == null || staffIndex >= 0) {
+            "staff_index 不能为负：$staffIndex"
+        }
     }
 }
 

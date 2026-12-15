@@ -529,7 +529,15 @@ class FingeringSolverImpl(
                     "solve",
                     "发声事件 ${event.note_id} 没有 pitch_midi",
                 )
-                notes += FingeringNote(event.note_id, event.linear_index, midi)
+                notes += FingeringNote(
+                    noteId = event.note_id,
+                    linearIndex = event.linear_index,
+                    midi = midi,
+                    // 路线 §4.2：旋律声部按 (staff_index, voice_index) 的惯例顺序判定；
+                    // 契约里这两个字段都在（voice_index 在 LinearEvent 上，staff_index 在源事件上）。
+                    voiceIndex = event.voice_index,
+                    staffIndex = event.source_event.staff_index,
+                )
                 stepOfLinear[event.linear_index] = stepIndex
                 noteKey[event.note_id] = stepIndex to noteIndex
             }
