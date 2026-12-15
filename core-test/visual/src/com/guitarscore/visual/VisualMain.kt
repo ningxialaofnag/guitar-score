@@ -48,7 +48,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：十三个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：十四个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -60,7 +60,7 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以十三张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以十四张基线可以逐像素比。
  *
  * 命令：
  *   baseline <outDir>                          生成（或更新）十张基线
@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 十三个用例 ──────────────────────────────────────────────────────────
+// ── 十四个用例 ──────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -175,6 +175,7 @@ private fun cases(): List<VisualCase> = listOf(
     accidentalCase(),
     rhythmCase(),
     slurAcrossSystemCase(),
+    dotsCase(),
 )
 
 /**
@@ -545,6 +546,64 @@ private fun rhythmCase(): VisualCase {
     )
 }
 
+/**
+ * 14. 附点（L-D6d）：单点/复附点、休止符附点、附点八分与十六分同组符杠。
+ * 最怕画错成：点落在符头左边或本来在间里的音被上移、复点横向间距不对、
+ * 休止符没有点、成杠音符的点被符杠/符尾吞掉、或者点撞到下一列。
+ */
+private fun dotsCase(): VisualCase {
+    val measure0 = listOf(
+        note("m0e0", 0, 0, 64, 1, 0, null, "p").copy(duration_tick = 720L, dots = 1),
+        note("m0e1", 0, 720, 65, 1, 1, 1, "i").copy(duration_tick = 360L, dots = 1),
+        note("m0e2", 0, 1080, 67, 1, 3, 3, "m").copy(duration_tick = 840L, dots = 2),
+    )
+    // 用附点四分休止（720）而不是附点二分：休止符时值字形尚未实现，渲染层目前
+    // 把任何休止都画成四分休止；本用例只钉附点，避免把错误的二分休止形状写进基线。
+    val dottedQuarterRest = note("m1e0", 1, 0, 64, 1, 0, null, null).copy(
+        is_rest = true,
+        duration_tick = 720L,
+        pitch_midi = null,
+        pitch_name = null,
+        step = null,
+        alter = null,
+        octave = null,
+        string_id = null,
+        fret = null,
+        left_finger = null,
+        right_finger = null,
+        dots = 1,
+    )
+    val measure1 = listOf(
+        dottedQuarterRest,
+        note("m1e1", 1, 720, 67, 1, 3, 3, "p").copy(duration_tick = 720L, dots = 1),
+        note("m1e2", 1, 1440, 64, 1, 0, null, "p").copy(duration_tick = 480L, dots = 0),
+    )
+    val measure2 = listOf(
+        note("m2e0", 2, 0, 64, 1, 0, null, "p").copy(
+            duration_tick = 360L,
+            beam_group_id = "dotbeam",
+            dots = 1,
+        ),
+        note("m2e1", 2, 360, 65, 2, 1, 1, "i").copy(
+            duration_tick = 120L,
+            beam_group_id = "dotbeam",
+            dots = 0,
+        ),
+        note("m2e2", 2, 480, 67, 1, 3, 3, "m").copy(duration_tick = 720L, dots = 1),
+        note("m2e3", 2, 1200, 71, 1, 7, 4, "a").copy(duration_tick = 720L, dots = 1),
+    )
+    return VisualCase(
+        id = "14-dots",
+        title = "附点：单点/复附点、休止符附点与附点八分成杠",
+        why = "点要在符头右侧、在线上时落在上方间里；复点间距、休止符附点、成杠音符的右包络不能错",
+        score = scoreOf(
+            "14-dots",
+            listOf(measure(0, measure0), measure(1, measure1), measure(2, measure2)),
+        ),
+        expectedPrintedEvents = 10,
+    )
+}
+
 // ── Score 构造 ──────────────────────────────────────────────────────────
 
 private fun note(
@@ -902,6 +961,14 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
                 problems += "应含 sharp/flat/natural 三种记号（实际 $accidentals）"
             }
             if ((counts["notehead"] ?: 0) != 4) problems += "应有 4 个符头"
+        }
+        "14-dots" -> {
+            // 9 个点：m0 1+1+2=4，m1 休止符点+单点=2，m2 1+0+1+1=3。
+            if ((counts["dot"] ?: 0) != 9) {
+                problems += "应有 9 个附点（实际 ${counts["dot"] ?: 0}）"
+            }
+            if ((counts["rest"] ?: 0) != 1) problems += "应有 1 个休止符"
+            if ((counts["notehead"] ?: 0) != 9) problems += "应有 9 个符头"
         }
         "12-rhythm" -> {
             // 全音符没有符干；二分/十六分/八分/四分都应只画一根符干（同列和弦共享）。
