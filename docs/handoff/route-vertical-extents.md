@@ -110,9 +110,9 @@ L-D8 只为「低音区符头 + 左手圈号」按列算过 staff↔tab gap；�
 
 ## 5. 已知限制
 
-1. **延音线/连音线弧不参与测量。** `appendArcGlyphs` 在全部 system 生成之后追加，
-   弧仍沿用固定留白；极端低音/高音上的弧仍可能进入相邻 system 或页边距
-   （与 L-D6c/L-D6g 的既有记录一致）。
+1. **延音线/连音线弧不参与测量。** —— **已被 L-D6c 补记改掉**（2026-12-16，ADR-067）：
+   引擎在 3a 以 `staff_top=0` 预生成弧并交给本对象测量，弧盒撑高上/下留白与逐列 gap；
+   见 [`route-arc-extents.md`](route-arc-extents.md)。多弧错层与行内避让仍未做。
 2. **下留白实测当前恒等于 2.0 space。** `VerticalAvoidance` 已把 TAB 标记限制在
    规则下留白内；若未来有字形突破 `bandBottom`（例如多行 pima/踏板标记），才会触发。
 3. **符杠按覆盖范围归列时用整体最低点。** 斜符杠的最低点在某一端，却把整条符杠的
@@ -133,7 +133,7 @@ L-D8 只为「低音区符头 + 左手圈号」按列算过 staff↔tab gap；�
 
 1. ~~L-D10 高把位密集 16 分整页/视觉场景、三声部交织、四音和弦+临时记号~~ —— 已由 L-D10 系列补（`route-ld10.md` 等）；
 2. ~~符杠缺口与短桩~~ —— **L-D6k 已落**（`route-beam-gap.md`、ADR-063）；
-3. 弧参与纵向测量（先解决弧在 system 全部生成之后追加的顺序问题）；
+3. ~~弧参与纵向测量（先解决弧在 system 全部生成之后追加的顺序问题）~~ —— **已由 L-D6c 补记落到**（[route-arc-extents.md](route-arc-extents.md)、ADR-067）；
 4. ~~装饰音类型进契约（RFC：保存 MusicXML `<type>` 与 `<slash>`），再做符尾/符杠~~ ——
    **L-D6l 已落**（[`route-grace-types.md`](route-grace-types.md)、ADR-064）；剩余装饰音连杠；
 5. 调号/拍号（**L-D6j 已落**，见 [`route-key-time-signatures.md`](route-key-time-signatures.md)）；力度已由 L-D6i 补上，见 [`route-dynamics.md`](route-dynamics.md)；

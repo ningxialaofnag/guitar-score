@@ -391,3 +391,6 @@ core-test/visual/
 5. 已知限制：quarter 及更长的装饰音 type 仍画小黑符头 + 符干（不改空心符头）；装饰音
    仍不参与符杠；旧数据 null 斜杠保持旧行为；真实出版谱未逐页复核。见
    `docs/handoff/route-grace-types.md`、ADR-064。
+
+> 2026-12-16 L-D6c 补记：延音线/连音线弧参与纵向实测后，`07-cross-bar-tie`、`08-slurs`、
+> `13-slur-across-systems` 三张按新几何重出（弧撑高行距/gap）；其余 25 张逐文件未变。

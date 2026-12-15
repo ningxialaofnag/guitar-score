@@ -3794,6 +3794,70 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `docs/handoff/route-pure-staff.md`（新）、`docs/handoff/route-diff.md`、
   `agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-067：延音线 / 连音线弧参与逐行纵向实测（L-D6c 补记，T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；L-D6c 的补记）、T-0306（视觉回归）
+- 证据：`ScoreLayoutEngine.kt` 3a 的弧预生成与 `hasArcLinks` 快速路径；
+  `SystemVerticalExtents.kt` 的 `STAFF_SIDE_KINDS`、arcTolerance 与整段覆盖归列；
+  `ArcExtentsTest` 4 例；`:core:layout:jvmTest` 261→265、全仓 `jvmTest` 1462→1466
+  全绿；视觉 07/08/13 重出、旧 25 张逐文件未变、28/28 0 px；
+  详见 [`docs/handoff/route-arc-extents.md`](../handoff/route-arc-extents.md)。
+
+#### 背景
+
+- L-D6c（ADR-050）把延音线/连音线弧放在所有 system 生成后追加，因此 L-D6h
+  （ADR-055）的逐行实测看不到弧：高音上的上拱弧可能越出 `system_padding_top_spaces=3.0`，
+  低音上的下拱弧可能越过默认 4.0 space 的 staff↔tab gap，压到 ABOVE_TAB 的圈号。
+- 弧锚点已经跟随二度符头错位（L-D10b）、同向声部右移（L-D12）与本声部符干方向
+  （L-D11）；测量若另算一份锚点，会与实际画出的弧不一致。
+- `appendArcGlyphs` 依赖所有 system 的锚点；但弧的 y 相对所属谱表只由锚点 y、端点
+  偏移与拱高决定，不依赖分页后的绝对 `yTop`，因此可在 `staff_top=0` 的测量坐标系
+  里提前生成。
+
+#### 决定
+
+1. **3a 预生成弧，再量行高**：在 `ScoreLayoutEngine` 的测量循环中，用与 3b 完全
+   相同的锚点公式（`SecondNoteheadDisplacement`、`stemGroup.xOffsetSpaces`、
+   `stemGroup.direction ?: columnInfo.direction`、`VerticalMapper staffY`）和系统
+   几何（`staffTop=0`、左边界、末尾谱线右边界），把既有 `appendArcGlyphs` 的输出
+   并入测量字形；3b 仍按最终 `yTop` 重新生成最终弧。
+2. **测量纳入弧，按覆盖归列**：`SystemVerticalExtents.STAFF_SIDE_KINDS` 增加
+   `tie`/`slur`。上/下越界仍按所有字形盒的 minY/maxY；向下的弧与符杠一样按水平
+   覆盖把「弧底越过五线谱末线」的量记到它跨过的每一列，再与 L-D8 的圈号堆叠逐列
+   配对求 gap。弧容差 = 符头半宽 + 0.05 space（覆盖两端符头列）。中间行弧的
+   `event_linear_index` 为 null，按覆盖归列后也参与本行测量。
+3. **只增不减**：弧只撑大留白/gap 与分页高度，不压缩既有间距；无弧或弧在谱表内的
+   行与旧几何逐位一致。最终弧的几何、锚点、渲染与 `VerticalAvoidance` 的避让搜索
+   均不改。
+4. **无弧谱面走快速路径**：先用 `arcLinks(columns, score)` 判断是否有可成弧的延音/
+   连音；没有时不收集锚点、不建临时 `SystemLayout`、不复制字形表，保持 800 事件
+   基准的耗时量级。
+5. **版本**：`ENGINE_VERSION` `0.27.0→0.28.0`；`LayoutRules`、规则版本 1.17.0、
+   `RenderRules`、契约/schema/MusicXML 全部未改。
+6. **视觉**：仅 07-cross-bar-tie、08-slurs、13-slur-across-systems 三张按新几何重出；
+   旧 25 张逐文件未变；28/28 0 px。
+
+#### 后果
+
+- 正面：弧不再依赖固定留白，低音向下的弧不会压到 ABOVE_TAB 圈号；高音向上的弧
+  把行顶撑到弧盒；跨行连音线的中间行半弧也参与本行 gap；行高/分页与最终字形同源；
+  无弧谱面几何与旧视觉完全不变；无契约/RFC 成本。
+- 代价/已知边界：弧盒含控制点，比实际贝塞尔极值外扩一个拱高（tie 0.60、slur
+  0.85 space），留白偏保守；向下弧按整段水平覆盖把弧底越界记到所有跨过的列，不按
+  曲线逐列高度插值；弧笔宽 0.10 space（半宽 0.05）在盒内，但未单独计笔宽。
+- 未做/保留：多弧错层、弧与把位号的行内碰撞、`VerticalAvoidance` 的弧障碍、跨行
+  中间弧的视觉连续、真实出版谱逐页复核。`route-arcs.md` §4.1 与
+  `route-vertical-extents.md` §4.1 的「弧不参与纵向实测」限制自本 ADR 起失效。
+- 影响：`core/layout`（`ScoreLayoutEngine.kt`、`SystemVerticalExtents.kt`、
+  `ArcExtentsTest.kt`（新）、`LayoutContractEdgeTest.kt`）、`core-test/visual`
+  （`baseline/07-cross-bar-tie.png`、`baseline/08-slurs.png`、
+  `baseline/13-slur-across-systems.png`）、`docs/handoff/route-arc-extents.md`（新）、
+  `docs/handoff/route-arcs.md`、`docs/handoff/route-vertical-extents.md`、
+  `docs/handoff/route-rhythm.md`、`docs/handoff/route-diff.md`、`agents/status.yaml`、
+  `docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

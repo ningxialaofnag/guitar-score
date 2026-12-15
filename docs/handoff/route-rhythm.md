@@ -162,7 +162,7 @@ kind 走未知跳过。契约 `Event` 已带 `stem_direction`（枚举 UP/DOWN�
    折线，未按斜率避让相邻符头；
 2. **系统留白（L-D6h 已补上）**：符干/符杠可能超出谱表上方（显式上符干或跨中线和弦
    的高音）；L-D6h 起逐行按实际字形实测上/下留白与 staff↔tab gap（只增不减、按实际
-   pitch 分页，见 [route-vertical-extents.md](route-vertical-extents.md)）；剩余是弧不参与测量；
+   pitch 分页，见 [route-vertical-extents.md](route-vertical-extents.md)）；弧参与测量已由 L-D6c 补记落到（[route-arc-extents.md](route-arc-extents.md)、ADR-067）；
 3. **多声部**：L-D11 已按 `voice_index` 拆符干/符尾/符杠，并让符尾宽度与弧方向按
    声部判断；同 onset 三声部仍只有左右两个符干位置，装饰音和弦仍共用一根符干，
    带符杠和弦的组方向仍只看带 `beam_group_id` 的音（见
@@ -172,7 +172,7 @@ kind 走未知跳过。契约 `Event` 已带 `stem_direction`（枚举 UP/DOWN�
    （[`route-grace-types.md`](route-grace-types.md)）；仍不连杠，quarter+ 仍画小黑符头/符干；
 5. **休止符**：L-D6e 已按 `duration_tick` 画全/二分/四分/八分/十六分/三十二分/六十四分；128–1024 分已由 L-D6m 补上，`display-step` 未进契约；
 6. **附点**：L-D6d 已补 `Event.dots`（契约 1.1.0）与附点字形；和弦第二度点仍不横向错开；
-7. **连音线/延音线弧**：L-D6c 已发 `tie`/`slur`；多弧错层与纵向避让未做；
+7. **连音线/延音线弧**：L-D6c 已发 `tie`/`slur`；L-D6c 补记起弧参与行高/gap 实测（[route-arc-extents.md](route-arc-extents.md)、ADR-067），多弧错层与行内避让未做；
 8. **L-D10 场景**：高把位密集 16 分的整页/视觉场景未补；本批只加了单元测试与
    `12-rhythm` 视觉用例；
 9. **真实导入谱**：未逐页复核（上一批已记）；OMR/MusicXML 的 `beam_group_id` 是否
