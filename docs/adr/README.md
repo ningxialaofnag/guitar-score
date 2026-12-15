@@ -3223,6 +3223,57 @@ space）仍重叠 27–32%，错开一个符头宽（1.18 space）才完全分�
   `docs/handoff/route-second-noteheads.md`（新）、`route-ld10.md`、`route-diff.md`、
   `agents/status.yaml`。
 
+### ADR-058：同 onset 多声部独立符干/符尾（T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D10/L-D11）、T-0306（视觉回归）
+- 证据：`core/layout/RhythmModel.kt` 的 `StemGroupInfo`/`columnStemGroups`/
+  `stemGroupFor`，`GlyphFactory`、`MinWidthModel`、`ScoreLayoutEngine` 的引用；
+  `MultiVoiceStemTest` 6 例；`:core:layout:jvmTest` 203→**209**、全仓 `jvmTest`
+  1387→**1393** 全绿；视觉 **20/20 0 px**（`18-three-voices` 重出，158→166 字形；
+  其余 19 张逐文件未变）；详见
+  [`docs/handoff/route-multivoice.md`](../handoff/route-multivoice.md)。
+
+#### 背景
+
+L-D6b 起同一列（同 onset 的和弦/多声部）只发一根符干、一个符尾；L-D10 的三声部
+视觉因此三声部同拍只有一根符干。传统制谱上两个声部同 onset 应各有符干，符干仍
+只能贴在符头左右两侧，所以「按声部分组 + 各自方向」是在不移动 `event_x` 的前提下
+最小改法。
+
+#### 决定
+
+1. **按 `voice_index` 分组。** `RhythmPlan.columnStemGroups` 把普通列的音符按声部
+   拆成 `StemGroupInfo`；每组自己的最短时值、默认/显式方向、有效符杠组。单声部列
+   仍只有一组，既有几何逐位不变；装饰音列仍是一组（L-D6g）。
+2. **符尾是否成杠按组决定。** `GlyphFactory` 逐组发符干/符尾；本组完整成杠时跳过
+   逐音符干，交给 `emitBeamGlyphs`。`BeamGroupPlan` 带 `voiceIndex`，
+   `emitBeamGlyphs` 的符干长度/符尾层数只看本声部。
+3. **宽度与弧同口径。** `SpacingModel` 把 `RhythmPlan` 传给 `MinWidthModel`，按
+   声部判断符尾右包络；`ArcNoteAnchor.direction` 取本声部方向。
+4. **版本。** 引擎 `layout-engine/0.18.0→0.19.0`；`LayoutRules`、`RenderRules`、
+   契约/schema/MusicXML 均不改。
+5. **验证。** 新增 6 例：两声部符干、成杠/逐音混合、符尾宽度、双声部各自成杠、
+   三声部三组、延音弧按声部方向；`18-three-voices` 重出（拍点 16→24 根符干，
+   8 个符尾不变）。
+
+#### 后果
+
+- 正面：同 onset 两声部各有符干/符尾/符杠；符尾宽度不因同列有人成杠而漏算；同列
+  两声部的延音线按各自符干方向拱起；单声部既有谱面逐像素不变。
+- 代价/已知边界：同 onset 三声部仍只有左右两个符干位置（两个向上声部共用右侧），
+  真正三路分开需要下一步符头/符干错位；装饰音和弦仍共用一根符干；带符杠和弦的组
+  方向仍只看带 `beam_group_id` 的音；真实出版谱未逐页复核。
+- 未做（后续）：三声部第三种几何、装饰音多声部分组、带符杠和弦方向、符杠缺口、
+  装饰音类型/符尾、力度、调号/拍号。
+- 影响：`core/layout`（`RhythmModel.kt`、`GlyphFactory.kt`、`MinWidthModel.kt`、
+  `LayoutModel.kt`、`ScoreLayoutEngine.kt`、`MultiVoiceStemTest.kt` 新、
+  `LayoutContractEdgeTest.kt`）、`core-test/visual`（`VisualMain.kt`、`README.md`、
+  `baseline/18-three-voices.png`、`manifest.txt`）、
+  `docs/handoff/route-multivoice.md`（新）、`route-ld10.md`、`route-second-noteheads.md`、
+  `route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

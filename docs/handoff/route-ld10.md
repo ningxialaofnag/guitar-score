@@ -112,7 +112,8 @@ L-D10 的场景表补齐了三个整页/视觉场景：**高把位两位品位�
    部分重叠；L-D10b 已改为低音不动、奇数位符头右移一个符头宽，并同步加线、附点、
    弧锚点与宽度模型，见 §6 与 `route-second-noteheads.md`。
 2. **同 onset 多声部共用符干**。三声部同拍只有一根符干、一个符头方向；每声部独立
-   符干/符尾/符杠需扩展 `RhythmPlan` 的「列内按声部分组」。
+   符干/符尾/符杠需扩展 `RhythmPlan` 的「列内按声部分组」（**L-D11 已补**，
+   见 [`route-multivoice.md`](route-multivoice.md)）。
 3. **BELOW_TAB 只有一行 pima**。三声部同列第二个 pima 被丢弃；见 L-D8 记录。
 4. **连续三个以上二度记号** 采用逐个再左移的保守规则，真实制谱通常两列；后续可
    收窄。
@@ -124,7 +125,7 @@ L-D10 的场景表补齐了三个整页/视觉场景：**高把位两位品位�
 ## 5. 下一步
 
 1. ~~二度符头左右错位（接本批的记号错开），并处理符干/加线连接~~（已由 L-D10b 完成）；
-2. 同 onset 多声部独立符干/符尾（至少两路），再接三声部视觉；
+2. ~~同 onset 多声部独立符干/符尾（至少两路），再接三声部视觉~~（已由 L-D11 完成）；
 3. 三声部 + 演奏模式/四档标注的 App 真机复核与截图；
 4. L-D6 剩余：符杠缺口、装饰音类型、力度、调号/拍号；
 5. 弧参与 `SystemVerticalExtents` 测量；真实出版谱逐页视觉抽查。
@@ -146,3 +147,20 @@ L-D10 的场景表补齐了三个整页/视觉场景：**高把位两位品位�
   符干、弧仍不进纵向避让。
 
 详见 [`route-second-noteheads.md`](route-second-noteheads.md)、ADR-057。
+
+## 7. L-D11 补记：同 onset 多声部独立符干/符尾（2026-12-16）
+
+§4.2 与 §5.2 的遗留项已由下一批 L-D11 补齐：
+
+- `RhythmPlan.columnStemGroups` 按 `voice_index` 把同列音符分组，每组自己的时值、
+  显式/默认方向与有效符杠组；`GlyphFactory` 按组发符干/符尾，`BeamGroupPlan`
+  带 `voiceIndex`，`emitBeamGlyphs` 的符干长度/层数只看本声部；
+- `MinWidthModel` 传入同一份 `RhythmPlan`，符尾宽度按声部判断；弧的拱向改用音符所属
+  声部的方向；引擎 `0.18.0→0.19.0`，规则/契约/RenderRules 未改；
+- `MultiVoiceStemTest` 6 例；`:core:layout:jvmTest` 203→209、全仓 jvmTest
+  1387→1393；视觉 `18-three-voices` 重出（158→166 字形），其余 19 张未变，
+  20/20 0 px；
+- 限制：同 onset 三声部仍只有左右两个符干位置，装饰音和弦仍共用一根符干，带符杠
+  和弦的组方向仍只取带 `beam_group_id` 的音，真实出版谱未逐页复核。
+
+详见 [`route-multivoice.md`](route-multivoice.md)、ADR-058。
