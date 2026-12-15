@@ -44,6 +44,10 @@ class RestGlyphTest {
         assertEquals(Smufl.REST_SIXTEENTH, Smufl.rest("sixteenth"))
         assertEquals(Smufl.REST_THIRTY_SECOND, Smufl.rest("thirty_second"))
         assertEquals(Smufl.REST_SIXTY_FOURTH, Smufl.rest("sixty_fourth"))
+        assertEquals(Smufl.REST_HUNDRED_TWENTY_EIGHTH, Smufl.rest("hundred_twenty_eighth"))
+        assertEquals(Smufl.REST_TWO_HUNDRED_FIFTY_SIXTH, Smufl.rest("two_hundred_fifty_sixth"))
+        assertEquals(Smufl.REST_FIVE_HUNDRED_TWELFTH, Smufl.rest("five_hundred_twelfth"))
+        assertEquals(Smufl.REST_THOUSAND_TWENTY_FOURTH, Smufl.rest("thousand_twenty_fourth"))
         assertEquals(Smufl.REST_QUARTER, Smufl.rest(null), "旧数据没有 token 时保持四分休止")
         assertEquals(Smufl.REST_QUARTER, Smufl.rest("breve"), "未知值退回四分，不塞 .notdef")
     }
@@ -58,6 +62,10 @@ class RestGlyphTest {
             "sixteenth" to Smufl.REST_SIXTEENTH,
             "thirty_second" to Smufl.REST_THIRTY_SECOND,
             "sixty_fourth" to Smufl.REST_SIXTY_FOURTH,
+            "hundred_twenty_eighth" to Smufl.REST_HUNDRED_TWENTY_EIGHTH,
+            "two_hundred_fifty_sixth" to Smufl.REST_TWO_HUNDRED_FIFTY_SIXTH,
+            "five_hundred_twelfth" to Smufl.REST_FIVE_HUNDRED_TWELFTH,
+            "thousand_twenty_fourth" to Smufl.REST_THOUSAND_TWENTY_FOURTH,
         )
         val space = SyntheticSystems.SPACE
         val expectedCenterX = 20.0 + 1.18 * space / 2.0

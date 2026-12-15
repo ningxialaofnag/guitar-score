@@ -61,6 +61,36 @@ class RhythmGlyphTest {
     }
 
     @Test
+    fun durations_below_sixty_fourth_map_to_128_through_1024() {
+        // 1024 分需要 TPQ 是 256 的整数倍：3840 时 128 分=120、256 分=60、
+        // 512 分=30、1024 分=15 tick；比 1024 分更短的时值也封顶到 1024 分。
+        assertEquals(NoteValue.HUNDRED_TWENTY_EIGHTH, Rhythm.valueOf(120L, 3840))
+        assertEquals(NoteValue.TWO_HUNDRED_FIFTY_SIXTH, Rhythm.valueOf(60L, 3840))
+        assertEquals(NoteValue.FIVE_HUNDRED_TWELFTH, Rhythm.valueOf(30L, 3840))
+        assertEquals(NoteValue.THOUSAND_TWENTY_FOURTH, Rhythm.valueOf(15L, 3840))
+        assertEquals(NoteValue.THOUSAND_TWENTY_FOURTH, Rhythm.valueOf(1L, 3840))
+    }
+
+    @Test
+    fun notes_below_sixty_fourth_emit_their_own_flag_tokens() {
+        val expected = mapOf(
+            120L to "hundred_twenty_eighth_up",
+            60L to "two_hundred_fifty_sixth_up",
+            30L to "five_hundred_twelfth_up",
+            15L to "thousand_twenty_fourth_up",
+        )
+        for ((duration, token) in expected) {
+            val score = scoreOf(
+                listOf(monophonicMeasure(0, event("n", 0, duration = duration, midi = 60), duration = 480L)),
+                ticksPerQuarter = 3840,
+            )
+            val glyphs = glyphsOf(buildLayout(score))
+            assertEquals(token, glyphs.single { it.kind == "flag" }.text, "duration=$duration 的符尾 token")
+            assertEquals(1, glyphs.count { it.kind == "stem" })
+        }
+    }
+
+    @Test
     fun default_direction_uses_middle_line_and_farthest_chord_side() {
         // 5 线谱中线是半 space 步 4。
         assertEquals(StemDirection.UP, Rhythm.defaultDirection(listOf(0), 4))

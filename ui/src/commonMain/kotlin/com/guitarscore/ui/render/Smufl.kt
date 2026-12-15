@@ -35,6 +35,10 @@ object Smufl {
     const val REST_SIXTEENTH: String = "\uE4E7"
     const val REST_THIRTY_SECOND: String = "\uE4E8"
     const val REST_SIXTY_FOURTH: String = "\uE4E9"
+    const val REST_HUNDRED_TWENTY_EIGHTH: String = "\uE4EA"
+    const val REST_TWO_HUNDRED_FIFTY_SIXTH: String = "\uE4EB"
+    const val REST_FIVE_HUNDRED_TWELFTH: String = "\uE4EC"
+    const val REST_THOUSAND_TWENTY_FOURTH: String = "\uE4ED"
 
     /** 临时记号（SMuFL accidentals 区 U+E260..U+E264）。 */
     const val ACCIDENTAL_FLAT: String = "\uE260"
@@ -103,9 +107,10 @@ object Smufl {
     }
 
     /**
-     * 休止符语义 token → SMuFL 码位（L-D6e）。排版层发 `whole`/`half`/`quarter`/
-     * `eighth`/`sixteenth`/`thirty_second`/`sixty_fourth`；null（旧数据）或未知值退回
-     * 四分休止，不塞 .notdef。更短的休止（128 分及以下）暂不产出。
+     * 休止符语义 token → SMuFL 码位（L-D6e，L-D6m 扩到 1024 分）。排版层发 `whole`/
+     * `half`/`quarter`/`eighth`/`sixteenth`/`thirty_second`/`sixty_fourth`/
+     * `hundred_twenty_eighth`/`two_hundred_fifty_sixth`/`five_hundred_twelfth`/
+     * `thousand_twenty_fourth`；null（旧数据）或未知值退回四分休止，不塞 .notdef。
      */
     fun rest(wire: String?): String = when (wire?.trim()?.lowercase()) {
         "whole" -> REST_WHOLE
@@ -115,6 +120,10 @@ object Smufl {
         "sixteenth" -> REST_SIXTEENTH
         "thirty_second" -> REST_THIRTY_SECOND
         "sixty_fourth" -> REST_SIXTY_FOURTH
+        "hundred_twenty_eighth" -> REST_HUNDRED_TWENTY_EIGHTH
+        "two_hundred_fifty_sixth" -> REST_TWO_HUNDRED_FIFTY_SIXTH
+        "five_hundred_twelfth" -> REST_FIVE_HUNDRED_TWELFTH
+        "thousand_twenty_fourth" -> REST_THOUSAND_TWENTY_FOURTH
         else -> REST_QUARTER
     }
 

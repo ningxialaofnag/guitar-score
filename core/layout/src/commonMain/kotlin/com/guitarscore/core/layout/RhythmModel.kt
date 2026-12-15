@@ -11,7 +11,9 @@ import com.guitarscore.contract.StemDirection
  * 附点八分 → 八分；附点本身由契约 1.1.0 的 `Event.dots` 与 L-D6d 负责（见 [dotsOf]）。
  *
  * 三连音/连音组的时值会落到两个基本值之间（如 0.333、0.667），同样向下取整。
- * 比 64 分音符更短的时值按 64 分音符处理（SMuFL 还有更短符尾，但当前没有场景）。
+ * L-D6m 起覆盖到 1024 分（SMuFL `rest128th`–`rest1024th`、符尾码位 E248–E24F）；
+ * 比 1024 分音符更短的时值按 1024 分处理。更短的 ticks 能否精确表示取决于
+ * `ticks_per_quarter`（1024 分需要 TPQ 是 256 的整数倍）。
  */
 internal enum class NoteValue(val baseQuarters: Double, val flags: Int) {
     WHOLE(4.0, 0),
@@ -21,6 +23,10 @@ internal enum class NoteValue(val baseQuarters: Double, val flags: Int) {
     SIXTEENTH(0.25, 2),
     THIRTY_SECOND(0.125, 3),
     SIXTY_FOURTH(0.0625, 4),
+    HUNDRED_TWENTY_EIGHTH(0.03125, 5),
+    TWO_HUNDRED_FIFTY_SIXTH(0.015625, 6),
+    FIVE_HUNDRED_TWELFTH(0.0078125, 7),
+    THOUSAND_TWENTY_FOURTH(0.00390625, 8),
     ;
 
     /** 全音符没有符干；二分及更短都有。 */
@@ -61,7 +67,7 @@ internal object Rhythm {
         val tpq = if (ticksPerQuarter > 0) ticksPerQuarter.toDouble() else 480.0
         val quarters = durationTick.toDouble() / tpq
         return VALUES_DESC.firstOrNull { quarters + TIME_EPSILON >= it.baseQuarters }
-            ?: NoteValue.SIXTY_FOURTH
+            ?: NoteValue.THOUSAND_TWENTY_FOURTH
     }
 
     /**

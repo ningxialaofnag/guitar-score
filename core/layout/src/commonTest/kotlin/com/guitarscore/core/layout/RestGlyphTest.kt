@@ -140,6 +140,45 @@ class RestGlyphTest {
     }
 
     @Test
+    fun rests_below_sixty_fourth_use_their_own_tokens_and_stay_on_the_middle_line() {
+        // 128 分及更短需要 TPQ 是 256 的整数倍才能精确表示；这里用 3840
+        // （128 分=120、256 分=60、512 分=30、1024 分=15 tick），整小节 225 tick。
+        val events = listOf(
+            rest(120L, "r128").copy(onset_tick = 0L),
+            rest(60L, "r256").copy(onset_tick = 120L),
+            rest(30L, "r512").copy(onset_tick = 180L),
+            rest(15L, "r1024").copy(onset_tick = 210L),
+        )
+        val result = buildLayout(
+            scoreOf(
+                listOf(monophonicMeasure(0, *events.toTypedArray(), duration = 225L)),
+                ticksPerQuarter = 3840,
+            ),
+        )
+        val glyphs = glyphsOf(result)
+        val rests = glyphs.filter { it.kind == "rest" }.sortedBy { it.x }
+        assertEquals(
+            listOf(
+                "hundred_twenty_eighth",
+                "two_hundred_fifty_sixth",
+                "five_hundred_twelfth",
+                "thousand_twenty_fourth",
+            ),
+            rests.map { it.text },
+        )
+        val middle = middleLineY(glyphs)
+        rests.forEach { glyph ->
+            assertEquals(
+                middle,
+                glyph.y + glyph.height / 2.0,
+                1e-9,
+                "${glyph.text} 休止符原点仍在中线",
+            )
+        }
+        assertTrue(glyphs.none { it.kind == "stem" || it.kind == "flag" })
+    }
+
+    @Test
     fun whole_rest_origin_is_configurable_through_layout_rules() {
         val shifted = buildLayout(
             scoreOfEvents(rest(1920L)),
