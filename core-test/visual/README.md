@@ -193,6 +193,8 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 5. 已知限制：高休止符（六十四分向下约 3 space）仍不参与系统上下留白的重算；128 分
    及更短休止、MusicXML `display-step/display-octave` 未支持；没有音乐字体时所有
    休止符降级成同一个小方块。
+6. manifest 复核：`15-rhythm-rests` 的字形计数为 `barline=2,clef=1,rest=8,staff_line=5,string_line=6`，
+   `stem`/`flag`/`beam`/`notehead` 均为 0；这与「8 个休止符各自只有时值字形」一致。
 
 ## 目录
 
