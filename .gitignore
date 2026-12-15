@@ -23,3 +23,8 @@ core/omr/models/**/*.pkl
 ios/third_party/
 # 随应用包的 homr 模型（CC BY-SA 4.0，不进库；ios/build_app.sh 从本地目录拷贝）
 ios/build/**/Models/
+
+# Xcode 工程：GuitarScore.xcodeproj 由 ios/xcode/project.yml 生成并入库；本地缓存与用户状态不入库
+ios/xcode/DerivedData/
+xcuserdata/
+*.xcuserstate

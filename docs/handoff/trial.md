@@ -41,6 +41,12 @@ SKIP_BUILD=1 bash _ci/rollback_drill.sh
 
 ## 3. 真机安装与签名的现实路径
 
+> 2026-12-15 晚更新：已补最小 Xcode 工程 `ios/xcode/GuitarScore.xcodeproj`
+> （`ios/xcode/project.yml` 生成，只做签名/安装壳，界面和资源仍与 `build_app.sh` 共用）。
+> 用户有 iPad 后，在 Xcode 登录 Apple ID，运行 `bash ios/sign_and_install.sh` 即可自动
+> 申请免费 Team 描述文件、签名、安装并启动；iPad 就绪前的准备与 T-0007 测量埋点见
+> `docs/handoff/device-signing.md`。下面 1–3 条为原有备选路径，保留作参考。
+
 先说明现状：仓库是 `swiftc` 直接链接 KMP 静态 framework 的组装方式，**没有 `.xcodeproj`**。所以：
 
 1. **没有 Apple 开发者账号（免费 Apple ID）**：用 [Sideloadly](https://sideloadly.io/) 或 AltStore 在本机对 `device-unsigned.ipa` 重签并装到 iPad。免费账号的个人 Team 签名 **7 天过期**，到期需重签；最多同时 3 个自签 App。装之前要在 iPad「设置 → 隐私与安全性 → 开发者模式」打开，并在「VPN与设备管理」信任开发者。

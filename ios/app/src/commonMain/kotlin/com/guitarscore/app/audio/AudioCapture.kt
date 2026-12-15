@@ -17,6 +17,20 @@ import kotlin.time.TimeSource
 enum class CaptureStatus { IDLE, STARTING, RUNNING, ERROR }
 
 /**
+ * T-0007：平台实测的采集回调延迟，单位毫秒。
+ *
+ * 口径是「输入块首样本的时刻（AVAudioEngine 的 AVFAudio 时间戳 hostTime）→ 回调实际执行」。
+ * 它包含输入设备/驱动与系统缓冲，**不含**扬声器回放与空气传播；声学回环另测。
+ */
+data class MeasuredCaptureLatency(
+    val lastMillis: Double,
+    val avgMillis: Double,
+    val minMillis: Double,
+    val maxMillis: Double,
+    val samples: Long,
+)
+
+/**
  * 采集快照。音频线程只整体替换这个不可变对象，界面每 100 ms 读一次；
  * 不在音频回调里碰 Compose 状态，避免每 11.6 ms 触发一次组合。
  */
@@ -35,6 +49,8 @@ data class CaptureSnapshot(
     val inputLevel: LevelReading = LevelReading(-120.0, -120.0),
     val noiseFloorDbfs: Double = -120.0,
     val estimatedLatencyMillis: Double? = null,
+    /** T-0007：真机按输入时间戳实测的采集回调延迟；不支持或未测时为 null。 */
+    val measuredLatency: MeasuredCaptureLatency? = null,
     /** T-0502：本次采集累计起音数。 */
     val onsets: Long = 0,
     /** 起音检测每块平均耗时；与 DSP 耗时分开，方便定位是 FFT 还是降噪。 */
@@ -67,6 +83,12 @@ interface PlatformAudioCapture {
     val platformName: String
     /** 结构性延迟估计（IO 缓冲 + 引擎报告值），**不是**声学往返实测。 */
     val estimatedLatencyMillis: Double?
+    /**
+     * T-0007：按输入块时间戳实测的采集回调延迟。默认 null（平台未实现/无法测）。
+     * 与 [estimatedLatencyMillis] 的区别：前者是测出来的，后者是 IO 缓冲加报告值。
+     */
+    val measuredCaptureLatency: MeasuredCaptureLatency?
+        get() = null
 
     fun start(
         config: AudioCaptureConfig,
@@ -164,6 +186,7 @@ class AudioCaptureSession(
             dspMaxMillis = 0.0,
             inputLevel = LevelReading(-120.0, -120.0),
             noiseFloorDbfs = -120.0,
+            measuredLatency = null,
             onsets = 0,
             onsetDspAvgMillis = 0.0,
             lastOnsetSeconds = null,
@@ -258,6 +281,7 @@ class AudioCaptureSession(
             inputLevel = output.inputLevel,
             noiseFloorDbfs = output.noiseFloorDbfs,
             estimatedLatencyMillis = platform.estimatedLatencyMillis,
+            measuredLatency = platform.measuredCaptureLatency,
             onsets = onsetCount,
             onsetDspAvgMillis = if (chunkCount == 0L) 0.0 else onsetDspNanos / 1_000_000.0 / chunkCount,
             lastOnsetSeconds = lastOnset?.time_seconds,

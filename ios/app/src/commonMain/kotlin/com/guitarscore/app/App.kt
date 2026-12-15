@@ -826,6 +826,13 @@ private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
                 snap.estimatedLatencyMillis?.let { "${fmt1(it)} ms（IO 缓冲 + 引擎报告，不是声学实测）" }
                     ?: "—",
             )
+            AudioStat(
+                "实测采集→回调",
+                snap.measuredLatency?.let {
+                    "平均 ${fmt1(it.avgMillis)} ms（最小 ${fmt1(it.minMillis)} / 最大 ${fmt1(it.maxMillis)}，" +
+                        "${it.samples} 块，按输入时间戳测量）"
+                } ?: "—（真机采集中自动测量）",
+            )
             Spacer(Modifier.height(10.dp))
             BasicText(
                 text = "起音检测（T-0502）",
@@ -866,7 +873,8 @@ private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
             BasicText(
                 text = "这一页验证「麦克风 → Float PCM → 降噪 → 固定帧长 → 起音 → 音高」。" +
                     "起音后等 30 ms 再取 70 ms 窗做概率 YIN，所以音高比起音晚约 0.1 s 出现。" +
-                    "节拍对齐、错误分级在 T-0504/T-0505；真机声学延迟还没有仪器数据。",
+                    "节拍对齐、错误分级在 T-0504/T-0505；「实测采集→回调」按输入时间戳测量，" +
+                    "不含扬声器回放与空气传播（声学回环待 T-0007 真机测试）。",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }

@@ -1,0 +1,79 @@
+# 真机签名用的 Xcode 工程（T-0303 / T-0007 / T-0603 的签名路径）。
+#
+# 生成：cd ios/xcode && xcodegen
+# 签名安装（需要 Xcode 里登录过 Apple ID，见 docs/handoff/device-signing.md）：
+#   TEAM_ID=<你的 Team ID> bash ios/sign_and_install.sh
+#
+# 为什么另建工程：ios/build_app.sh 用 swiftc 直出、不签名，适合模拟器与未签名真机包；
+# 真机安装要 Xcode 的自动签名（免费个人 Team 7 天有效），这里只增加「签名壳」，
+# 界面与逻辑仍全部在 Kotlin framework 里，资源清单与 build_app.sh 共用 stage_resources.sh。
+name: GuitarScore
+options:
+  bundleIdPrefix: com.guitarscore
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "2"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+targets:
+  GuitarScore:
+    type: application
+    platform: iOS
+    sources:
+      - path: ../host/main.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.guitarscore.app
+        PRODUCT_NAME: GuitarScore
+        INFOPLIST_FILE: ../host/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_STYLE: Automatic
+        SUPPORTS_MACCATALYST: "NO"
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-framework"
+          - "GuitarScoreApp"
+          - "-framework"
+          - "onnxruntime"
+      configs:
+        Debug:
+          FRAMEWORK_SEARCH_PATHS:
+            - "$(inherited)"
+            - "$(SRCROOT)/../app/build/bin/iosArm64/debugFramework"
+            - "$(SRCROOT)/../third_party/onnxruntime/onnxruntime.xcframework/ios-arm64"
+          KOTLIN_FRAMEWORK_TASK: ":ios:app:linkDebugFrameworkIosArm64"
+        Release:
+          FRAMEWORK_SEARCH_PATHS:
+            - "$(inherited)"
+            - "$(SRCROOT)/../app/build/bin/iosArm64/releaseFramework"
+            - "$(SRCROOT)/../third_party/onnxruntime/onnxruntime.xcframework/ios-arm64"
+          KOTLIN_FRAMEWORK_TASK: ":ios:app:linkReleaseFrameworkIosArm64"
+    preBuildScripts:
+      - name: Build Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          cd "$SRCROOT/../.."
+          export JAVA_HOME="${JAVA_HOME:-$(bash _ci/jdk-home.sh)}"
+          ./gradlew --console=plain -q "$KOTLIN_FRAMEWORK_TASK"
+    postBuildScripts:
+      - name: Stage app resources
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          # 字体、曲库、许可、homr 模型与 build_app.sh 共用同一份清单。
+          bash "$SRCROOT/../stage_resources.sh" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+schemes:
+  GuitarScore:
+    build:
+      targets:
+        GuitarScore: all
+    run:
+      config: Debug
+    archive:
+      config: Release
