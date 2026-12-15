@@ -20,7 +20,7 @@ import java.util.Locale
  * | top-1 一致率 | 求解器 rank 1 的 (弦, 品, 左手指) 与标注 rank 1 完全相同的发声音数 / 发声音数 |
  * | 前三覆盖 | 逐音：top-3 任一候选在该音上与标注 rank 1 相同；逐曲：top-3 任一候选整曲吻合标注任一候选 |
  * | 旋律换弦率 | 每个 onset 取最高音当旋律代理；相邻旋律音换弦次数 / 旋律音数 × 10 |
- * | 换把频次 | 按 onset 分组，只看含按弦音（fret>0）的组；相邻组 `position` 不同计一次；次数 / 小节数 |
+ * | 换把频次 | 按 onset 分组，只看含按弦音（fret>0）的组；相邻组**物理把位** `max(1, position)` 不同计一次（契约 `position=0` 开放把位与 `position=1` 食指在 1 品是同一个手位，不能互相算换把）；次数 / 小节数 |
  * | 求解耗时 | 解析→展开→求解三段中的求解段；路线要求「32 小节单声部 < 200 ms」 |
  *
  * `--misses` 列出 top-3 未覆盖的每个音：期望的弦/品/指纹，以及每条候选实际给的
@@ -373,7 +373,14 @@ internal object RouteMetricsCommand {
         return MelodyStats(notes = strings.size, changes = countStringChanges(strings))
     }
 
-    /** 只看含按弦音（fret>0）的 onset 组；相邻组 `position` 不同计一次。 */
+    /**
+     * 只看含按弦音（fret>0）的 onset 组；相邻组**物理把位**不同计一次。
+     *
+     * 契约 `position=0` 是「开放把位」（手在 1 品附近）、`position=1` 是「食指在 1 品」，
+     * 两者物理上是同一个手位；不归一化就会把同一手位里 0↔1 的指尖选择误计为换把
+     * （2026-12-16 实测：五首 66 次里 25 次是这种假换把）。归一化口径与
+     * `HardConstraints` 的 `effectiveFromFret = max(1, position)` 一致。
+     */
     private fun positionChanges(loaded: LoadedScore, rank1: Map<String, FingeringAssignment>): Int {
         val groups = loaded.soundingEvents
             .groupBy { it.pass_number to it.onset_tick }
@@ -384,7 +391,7 @@ internal object RouteMetricsCommand {
             val assignments = group.mapNotNull { rank1[it.note_id] }
             if (assignments.none { it.fret > 0 }) continue
             val pressed = assignments.filter { it.fret > 0 }
-            positions += pressed.maxOf { it.position }
+            positions += physicalPosition(pressed.maxOf { it.position })
         }
         return countPositionChanges(positions)
     }
@@ -456,7 +463,7 @@ internal object RouteMetricsCommand {
             ),
             ThresholdCheck(
                 "换把频次",
-                "${String.format(Locale.US, "%.2f", positionPerMeasure)} 次/小节（换把 $positionChanges / 小节 $measures）；门槛 ≤0.6",
+                "${String.format(Locale.US, "%.2f", positionPerMeasure)} 次/小节（换把 $positionChanges / 小节 $measures；物理把位：开放 0 与食指 1 品同属第一把位）；门槛 ≤0.6",
                 if (measures > 0 && positionPerMeasure <= 0.6) CheckStatus.PASS else CheckStatus.FAIL,
             ),
             ThresholdCheck(
@@ -499,6 +506,12 @@ internal fun countStringChanges(strings: List<Int>): Int =
 /** 相邻含按弦音 onset 组的把位变化次数。 */
 internal fun countPositionChanges(positions: List<Int>): Int =
     positions.zipWithNext().count { (a, b) -> a != b }
+
+/**
+ * 物理把位：契约 `position=0`（开放把位，手在 1 品附近）与 `position=1`（食指在 1 品）
+ * 都是第一把位。与 `HardConstraints` 的 `effectiveFromFret = max(1, position)` 同口径。
+ */
+internal fun physicalPosition(position: Int): Int = maxOf(1, position)
 
 internal class MelodyStats(val notes: Int, val changes: Int)
 

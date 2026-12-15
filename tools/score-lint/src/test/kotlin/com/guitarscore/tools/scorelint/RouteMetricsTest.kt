@@ -30,6 +30,29 @@ class RouteMetricsTest {
     }
 
     @Test
+    fun `换把按物理把位计——开放0与食指1品同为第一把位`() {
+        assertEquals(1, physicalPosition(0))
+        assertEquals(1, physicalPosition(1))
+        assertEquals(5, physicalPosition(5))
+        // 同一手位里 0↔1 来回摆不算换把；跨到第 2 把位才算一次。
+        assertEquals(
+            0,
+            countPositionChanges(listOf(0, 1, 0, 1).map { physicalPosition(it) }),
+            "开放把位 0 与食指 1 品之间不能计换把",
+        )
+        assertEquals(
+            1,
+            countPositionChanges(listOf(0, 1, 2, 2).map { physicalPosition(it) }),
+            "0/1 → 2 才是一次换把",
+        )
+        assertEquals(
+            2,
+            countPositionChanges(listOf(0, 2, 2, 0).map { physicalPosition(it) }),
+            "跨把位往返各计一次",
+        )
+    }
+
+    @Test
     fun `缺漏分类只看弦品是否全对`() {
         val fingerOnly = listOf(
             missCandidate(1, 5, 3, 3),
