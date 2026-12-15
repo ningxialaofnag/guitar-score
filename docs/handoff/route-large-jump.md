@@ -79,6 +79,9 @@ tarrega-lagrima-e: 出现 unsolvable [UnsolvableNote(linearIndex=4,
      4→12 品（8 品）仍硬违反。
 - `HardConstraintRecheckTest` +1；`:core:fingering:jvmTest` 286→**290**；
   全仓 `jvmTest` 1207→**1211** 全绿。
+- `HardConstraintPerformanceTest` 的 1000 条合成序列每 10 条留一条全空弦尾段：
+  H-23 后随机大跳几乎每条序列都违反，否则「批次里既有可行也有不可行」的前提会测不到；
+  批次规模与性能断言不变。
 - 黄金集五首 `GoldenSetReportTest` 全部求解成功且独立硬约束复检 0；
   `route-metrics` 五首 72.4/99.7/96.7/0.49、十段 68.0/91.8/95.1/0.46、
   硬约束列 0/0 与 H1–H11 违反 0 逐项不变（语料没有超过 7 品且两端有锚点的
