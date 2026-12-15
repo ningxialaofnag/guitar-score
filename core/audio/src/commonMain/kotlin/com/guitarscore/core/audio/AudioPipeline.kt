@@ -21,6 +21,7 @@ class AudioPipeline(
         sampleRateHz = sampleRateHz,
         highPassHz = config.highPassHz,
         enabled = config.noiseSuppression,
+        notchHz = config.mainsNotchHz,
     )
     private val chunker = PcmChunker(sampleRateHz, config.frameSizeSamples)
 

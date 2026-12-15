@@ -75,3 +75,48 @@ internal class BiquadHighPass(private val sampleRateHz: Int, cutoffHz: Double) {
         z2 = 0.0
     }
 }
+
+/**
+ * RBJ 二阶陷波（默认 Q=8，约 6 Hz 带宽）：专门压 50 Hz 工频。
+ *
+ * 为什么在 55 Hz 高通之外还要它：二阶高通在 50 Hz 只衰减约 1 dB，交流声/接地环流
+ * 一样能进 YIN；而直接把高通截止提高会削到吉他最低空弦 E2(82.4 Hz) 的基频。
+ * 陷波是逐样本因果 IIR，算法延迟 0，不影响起音/采集预算。
+ * 50 Hz 陷波对 E2 的额外衰减约 0.5 dB，对 110 Hz 以上基本无感。
+ */
+internal class BiquadNotch(private val sampleRateHz: Int, centerHz: Double, q: Double = 8.0) {
+    private val b0: Double
+    private val b1: Double
+    private val b2: Double
+    private val a1: Double
+    private val a2: Double
+
+    private var z1 = 0.0
+    private var z2 = 0.0
+
+    init {
+        val nyquist = sampleRateHz / 2.0
+        val fc = centerHz.coerceIn(1.0, nyquist * 0.95)
+        val w0 = 2.0 * PI * fc / sampleRateHz
+        val cosW = cos(w0)
+        val alpha = sin(w0) / (2.0 * q.coerceAtLeast(0.1))
+        val a0 = 1.0 + alpha
+        b0 = 1.0 / a0
+        b1 = (-2.0 * cosW) / a0
+        b2 = 1.0 / a0
+        a1 = (-2.0 * cosW) / a0
+        a2 = (1.0 - alpha) / a0
+    }
+
+    fun process(x: Double): Double {
+        val y = b0 * x + z1
+        z1 = b1 * x - a1 * y + z2
+        z2 = b2 * x - a2 * y
+        return y
+    }
+
+    fun reset() {
+        z1 = 0.0
+        z2 = 0.0
+    }
+}

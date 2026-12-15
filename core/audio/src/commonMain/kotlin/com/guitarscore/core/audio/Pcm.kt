@@ -19,6 +19,8 @@ data class AudioCaptureConfig(
     val noiseSuppression: Boolean = true,
     /** 吉他的最低空弦 E2=82.4 Hz，55 Hz 高通只切掉隆隆声与直流，不削基频。 */
     val highPassHz: Double = 55.0,
+    /** 工频陷波中心（默认中国 50 Hz；设为 0 关闭）。55 Hz 高通对 50 Hz 只衰减约 1 dB。 */
+    val mainsNotchHz: Double = 50.0,
 )
 
 /**

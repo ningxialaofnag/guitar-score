@@ -168,6 +168,34 @@ class NoiseSuppressorTest {
     }
 
     @Test
+    fun `mains notch removes 50 hz hum while leaving the low e string alone`() {
+        val hum = sine(50.0, 0.5, rate, rate)
+        val humOut = process(NoiseSuppressor(rate), hum.copyOf(), block)
+        val humFrom = humOut.size - 20 * block
+        val humInputRms = rms(hum.copyOfRange(humFrom, hum.size))
+        val humOutputRms = rms(humOut.copyOfRange(humFrom, humOut.size))
+        val humAttenuationDb = 20.0 * kotlin.math.log10(humInputRms / humOutputRms)
+        println("mains notch: 50Hz input=$humInputRms output=$humOutputRms attenuation=${humAttenuationDb}dB")
+        assertTrue(humAttenuationDb > 25.0, "50 Hz 应被陷波压掉（至少 25 dB），实际 ${humAttenuationDb}dB")
+
+        val withoutNotch = process(NoiseSuppressor(rate, notchHz = 0.0), hum.copyOf(), block)
+        val withoutRms = rms(withoutNotch.copyOfRange(humFrom, withoutNotch.size))
+        assertTrue(
+            humOutputRms < withoutRms * 0.1,
+            "开启陷波后 50 Hz 应比关闭时低 20 dB 以上：开=${humOutputRms} 关=${withoutRms}",
+        )
+
+        val e2 = sine(82.41, 0.2, rate, rate)
+        val e2Out = process(NoiseSuppressor(rate), e2.copyOf(), block)
+        val e2InputRms = rms(e2.copyOfRange(humFrom, e2.size))
+        val e2OutputRms = rms(e2Out.copyOfRange(humFrom, e2Out.size))
+        assertTrue(
+            e2OutputRms > e2InputRms * 0.9,
+            "E2 82.41 Hz 不应被 50 Hz 陷波削掉：输入=$e2InputRms 输出=$e2OutputRms",
+        )
+    }
+
+    @Test
     fun `bypass leaves samples untouched`() {
         val suppressor = NoiseSuppressor(rate, enabled = false)
         val input = floatArrayOf(0f, 0.5f, -0.5f)
