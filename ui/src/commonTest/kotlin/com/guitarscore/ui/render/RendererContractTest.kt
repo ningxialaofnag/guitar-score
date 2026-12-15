@@ -288,6 +288,55 @@ class RendererContractTest {
     }
 
     @Test
+    fun accidental_glyph_is_drawn_from_smufl_and_centered_in_box() {
+        // L-D6a：排版层新增 `accidental`（事件 text = 契约 wire 值）。渲染层必须把 wire
+        // 映射到 SMuFL，按字形盒中心与墨迹中心落笔，不能当成未知 kind 跳过。
+        val x = 44.0
+        val width = 1.0 * SyntheticSystems.SPACE
+        val height = 2.4 * SyntheticSystems.SPACE
+        val y = 70.0
+        val glyph = Glyph("acc1", "accidental", x - width / 2.0, y, width, height, "sharp", 0)
+        val sys = SyntheticSystems.simple(listOf(x), extraGlyphs = listOf(glyph))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["accidental"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+        val symbol = Smufl.accidental("sharp")!!
+        assertEquals(Smufl.ACCIDENTAL_SHARP, symbol)
+        val op = target.textOps(symbol).single()
+        assertEquals(FontFace.MUSIC, op.face)
+        assertEquals(rules.music_em_spaces * SyntheticSystems.SPACE, op.em, exact)
+        val ink = font.inkBounds(symbol, op.em, FontFace.MUSIC)
+        assertEquals(x, op.x + ink.centerX, exact, "横向中心 = 字形盒中心 = event_x 左侧的记号盒")
+        assertEquals(y + height / 2.0, op.baselineY + ink.centerY, exact, "纵向中心 = 字形盒中心")
+    }
+
+    @Test
+    fun accidental_falls_back_to_text_symbol_without_music_font() {
+        val noMusic = ScoreRenderer(rules, FakeMusicFont(hasMusicFace = false))
+        val x = 44.0
+        val glyph = Glyph(
+            "acc1",
+            "accidental",
+            x - 0.5 * SyntheticSystems.SPACE,
+            70.0,
+            1.0 * SyntheticSystems.SPACE,
+            2.4 * SyntheticSystems.SPACE,
+            "flat",
+            0,
+        )
+        val sys = SyntheticSystems.simple(listOf(x), extraGlyphs = listOf(glyph))
+        val target = RecordingRenderTarget()
+        noMusic.withTarget(target) { noMusic.draw(sys, ScoreRenderer.UNIT) }
+
+        assertTrue(target.musicTexts().isEmpty(), "没有音乐字体时不得往 MUSIC 面塞码位")
+        assertTrue(target.texts.any { it.face == FontFace.TEXT && it.text == "\u266D" })
+        assertEquals(1, noMusic.last_stats.drawn_by_kind["accidental"])
+        assertTrue(noMusic.last_stats.unknown_kinds.isEmpty())
+    }
+
+    @Test
     fun unknown_glyph_kinds_are_skipped_and_counted_not_thrown() {
         val extra = Glyph("x1", "stem", 10.0, 10.0, 1.0, 30.0, null, 0)
         val sys = SyntheticSystems.simple(listOf(10.0), extraGlyphs = listOf(extra))

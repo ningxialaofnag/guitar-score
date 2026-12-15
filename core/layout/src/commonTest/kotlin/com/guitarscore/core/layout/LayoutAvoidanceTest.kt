@@ -358,6 +358,8 @@ class LayoutAvoidanceTest {
         assertTrue(VerticalPriority.blocksMarkers("ledger_line"))
         assertTrue(VerticalPriority.blocksMarkers("notehead"))
         assertTrue(VerticalPriority.blocksMarkers("rest"))
+        // L-D6a：临时记号是第 2 级固定盒，低音区进标记带时必须让 ABOVE_TAB 标记绕开。
+        assertTrue(VerticalPriority.blocksMarkers("accidental"))
         // 结构线不是障碍：品位数字必须居中在弦线上、小节线不该推开数字。
         for (kind in listOf("staff_line", "string_line", "barline", "clef")) {
             assertFalse(VerticalPriority.blocksMarkers(kind), "$kind 不该被当成标记的障碍")

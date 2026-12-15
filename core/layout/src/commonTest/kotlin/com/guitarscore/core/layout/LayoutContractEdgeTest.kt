@@ -61,7 +61,8 @@ class LayoutContractEdgeTest {
         // 但字形集合随层级可变、layout_id 必须把层级算进缓存键。
         // 0.8.0：L-D2 最小横向宽度模型（MinWidthModel）——间距取下限
         // max(时间弹性间距, (minWidth[i]+minWidth[i+1])/2)；默认谱面几何不变。
-        assertEquals("layout-engine/0.8.0", withOverride.built_from.engine_version)
+        // 0.9.0：L-D6a 临时记号字形 + 实际左右包络（不对称间距下限）+ 首列谱号留白。
+        assertEquals("layout-engine/0.9.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))
