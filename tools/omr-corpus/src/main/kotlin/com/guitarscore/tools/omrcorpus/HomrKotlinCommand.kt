@@ -140,6 +140,12 @@ internal fun homrKotlin(args: List<String>): Int {
             for (m in result.fingeringMatches) {
                 sb.append("L\tmatch\t${m.finger}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\t${m.noteId ?: ""}\n")
             }
+            for (s in result.circledStringNumbers) {
+                sb.append("S\tcandidate\t${s.stringNumber}\t${s.centerX}\t${s.centerY}\t${s.confidence}\t\t\t\n")
+            }
+            for (m in result.stringNumberMatches) {
+                sb.append("S\tmatch\t${m.stringNumber}\t${m.centerX}\t${m.centerY}\t${m.confidence}\t${m.voiceIndex}\t${m.tokenIndex}\t${m.noteId ?: ""}\n")
+            }
             for (f in result.rightHandFingerings) {
                 sb.append("R\tcandidate\t${f.letter}\t${f.centerX}\t${f.centerY}\t${f.confidence}\t\t\t\n")
             }

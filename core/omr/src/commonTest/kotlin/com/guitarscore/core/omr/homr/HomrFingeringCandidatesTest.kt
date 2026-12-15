@@ -34,7 +34,9 @@ class HomrFingeringCandidatesTest {
         "...###.......####.......###..", "..#####......####......#####.", ".########..########..########",
     )
 
-    private fun page(glyphLeft: Int, glyphTop: Int): GrayImage {
+    private val digit5 = arrayOf("#####", "#....", "####.", "....#", "....#", "#...#", ".###.")
+
+    private fun page(glyphLeft: Int, glyphTop: Int, circledFiveAt: Pair<Int, Int>? = null): GrayImage {
         val w = 640
         val h = 480
         val px = ByteArray(w * h) { 255.toByte() }
@@ -50,6 +52,21 @@ class HomrFingeringCandidatesTest {
         }
         for (gy in glyphM.indices) for (gx in glyphM[gy].indices) {
             if (glyphM[gy][gx] == '#') ink(glyphLeft + gx, glyphTop + gy)
+        }
+        if (circledFiveAt != null) {
+            val (cx, cy) = circledFiveAt
+            val r = 14
+            for (y in cy - r..cy + r) for (x in cx - r..cx + r) {
+                val d = (x - cx) * (x - cx) + (y - cy) * (y - cy)
+                if (d <= r * r && d >= (r - 2) * (r - 2)) ink(x, y)
+            }
+            val scale = 2
+            val top = cy - 7 * scale / 2
+            val left = cx - 5 * scale / 2
+            for (gy in digit5.indices) for (gx in digit5[gy].indices) {
+                if (digit5[gy][gx] != '#') continue
+                for (sy in 0 until scale) for (sx in 0 until scale) ink(left + gx * scale + sx, top + gy * scale + sy)
+            }
         }
         return GrayImage(w, h, px)
     }
@@ -121,5 +138,38 @@ class HomrFingeringCandidatesTest {
             "未倾斜页不应平移：direct=$direct found=$found",
         )
         assertEquals(direct.bbox, found.bbox)
+    }
+
+    @Test
+    fun circledStringNumberIsDetectedAndMappedBackOnSkewedPage() {
+        // 第 28 批：圈内 ⑤ 是弦号通道；斜页去倾斜后仍应检出并映射回原图。
+        val upright = page(300, 120, circledFiveAt = 480 to 350)
+        val base = OmrFingeringDetector().detectCircled(upright, layout())
+        assertTrue(base.fingerings.isEmpty(), "⑤ 不应进左手 1–4 通道：${base.fingerings}")
+        val direct = base.stringNumbers.singleOrNull { it.stringNumber == 5 }
+        assertNotNull(direct, "未倾斜页应检出一个 ⑤：${base.stringNumbers}")
+        assertTrue(direct.confidence >= OmrFingeringDetector().config.minDigitConfidence, "置信度：${direct.confidence}")
+        assertEquals(0, direct.systemIndex)
+
+        val skewed = GrayImageRotator.rotate(upright, 1.5)
+        val result = detectFingeringCandidates(skewed, OmrFingeringDetector(), OmrRightHandFingeringDetector())
+        val found = result.stringNumbers.singleOrNull { it.stringNumber == 5 }
+        assertNotNull(found, "斜页去倾斜后应仍检出 ⑤：${result.stringNumbers}")
+        // 候选坐标是在**倾斜后的输入图**里的位置：把直立页上的圈心按去倾斜的逆映射
+        // 旋转回倾斜图，再与检出的中心比较（与 HomrPipeline 的 DeskewMapping 同一公式）。
+        val angle = 1.5 * kotlin.math.PI / 180.0
+        val pcx = (640 - 1) / 2.0
+        val pcy = (480 - 1) / 2.0
+        val ddx = direct.centerX - pcx
+        val ddy = direct.centerY - pcy
+        val expectedX = pcx + ddx * kotlin.math.cos(angle) - ddy * kotlin.math.sin(angle)
+        val expectedY = pcy + ddx * kotlin.math.sin(angle) + ddy * kotlin.math.cos(angle)
+        val distance = hypot(found.centerX - expectedX, found.centerY - expectedY)
+        assertTrue(distance <= 3.0, "映射回原图后的中心应落在圈号上（偏差 $distance px）：$found")
+        assertEquals(0, found.systemIndex, "系统编号应来自去倾斜后的版面")
+        assertTrue(
+            found.bbox.left >= 0 && found.bbox.right <= 640 && found.bbox.top >= 0 && found.bbox.bottom <= 480,
+            "映射后的包围盒应仍在页面内：${found.bbox}",
+        )
     }
 }

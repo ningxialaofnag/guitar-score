@@ -80,6 +80,12 @@ class OmrFingeringTest {
     private val d2 = arrayOf(".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####")
     private val d3 = arrayOf(".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###.")
     private val d4 = arrayOf("...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#.")
+    private val d5 = arrayOf("#####", "#....", "####.", "....#", "....#", "#...#", ".###.")
+    private val d6 = arrayOf(".###.", "#....", "#....", "####.", "#...#", "#...#", ".###.")
+    private val d0 = arrayOf(".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###.")
+    private val d7 = arrayOf("#####", "....#", "...#.", "..#..", "..#..", "..#..", "..#..")
+    private val d8 = arrayOf(".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###.")
+    private val d9 = arrayOf(".###.", "#...#", "#...#", ".####", "....#", "....#", ".###.")
 
     private fun staffLayout(w: Int, h: Int, pitch: Double = 10.0): PageLayout = PageLayout(
         pageWidth = w,
@@ -226,6 +232,60 @@ class OmrFingeringTest {
             result.none { it.centerX in 20.0..110.0 && it.centerY in 15.0..105.0 },
             "矩形空白里的未圈数字不应产出候选：$result",
         )
+    }
+
+    @Test
+    fun detectsCircledFiveAndSixAsStringNumbers() {
+        // 第 28 批：圈内 5–6 是弦号（ADR-013），走单独通道，不能混进左手 1–4。
+        val c = Canvas(220, 80)
+        c.circled(50, 40, d5)
+        c.circled(150, 40, d6)
+        val detector = OmrFingeringDetector()
+        val circled = detector.detectCircled(c.image(), staffLayout(220, 80))
+        assertTrue(circled.fingerings.isEmpty(), "5/6 不应出现在左手通道：${circled.fingerings}")
+        assertEquals(listOf(5, 6), circled.stringNumbers.map { it.stringNumber })
+        assertEquals(2, circled.stringNumbers.size)
+        for ((i, x) in listOf(50.0, 150.0).withIndex()) {
+            assertEquals(x, circled.stringNumbers[i].centerX, 1.5, "第 $i 个弦号中心 x")
+            assertEquals(40.0, circled.stringNumbers[i].centerY, 1.5, "第 $i 个弦号中心 y")
+            assertTrue(
+                circled.stringNumbers[i].confidence >= detector.config.minDigitConfidence,
+                "置信度应过门限：${circled.stringNumbers[i].confidence}",
+            )
+        }
+        assertTrue(detector.detect(c.image(), staffLayout(220, 80)).isEmpty(), "detect() 仍只产出左手 1–4")
+        assertEquals(2, detector.detectStringNumbers(c.image(), staffLayout(220, 80)).size)
+    }
+
+    @Test
+    fun rejectsOtherCircledDigitsInBothChannels() {
+        val c = Canvas(300, 80)
+        c.circled(25, 40, d0)
+        c.circled(65, 40, d5)
+        c.circled(105, 40, d6)
+        c.circled(145, 40, d7)
+        c.circled(185, 40, d8)
+        c.circled(225, 40, d9)
+        val circled = OmrFingeringDetector().detectCircled(c.image())
+        assertTrue(circled.fingerings.isEmpty(), "0/5–9 都不应进左手通道：${circled.fingerings}")
+        assertEquals(listOf(5, 6), circled.stringNumbers.map { it.stringNumber }, "只保留 5/6：${circled.stringNumbers}")
+        val xs = circled.stringNumbers.map { it.centerX }
+        assertTrue(xs.none { abs(it - 25.0) < 3.0 || abs(it - 145.0) < 3.0 || abs(it - 185.0) < 3.0 || abs(it - 225.0) < 3.0 })
+    }
+
+    @Test
+    fun attachesCircledStringNumbersToNearestNote() {
+        val c = Canvas(220, 80)
+        c.circled(60, 40, d5)
+        c.circled(180, 40, d6)
+        val layout = staffLayout(220, 80)
+        val circled = OmrFingeringDetector()
+            .detectCircledForReading(c.image(), layout, listOf(note(38.0), note(67.0)))
+        assertEquals(listOf(5, 6), circled.stringNumbers.map { it.stringNumber })
+        assertEquals(1, circled.stringNumbers[0].noteIndex, "60 号圈离 x=67 的音符更近（且同系统）")
+        assertEquals(0, circled.stringNumbers[1].systemIndex)
+        assertNull(circled.stringNumbers[1].noteIndex, "180 号圈离最近音符超过 2.5×线距，应为未匹配候选")
+        assertTrue(circled.fingerings.isEmpty())
     }
 
     private fun blob(x: Double, y: Double) = OmrBlob(

@@ -70,8 +70,9 @@ internal fun usage(): Nothing {
                               [--id <page_id>] [--threads <intra-op threads，默认 0=ORT 默认>]
           omr-corpus mask --page <png> --out <png>
           omr-corpus fingering --page <png> [--out <tsv>] [--crop-dir <dir>] [--no-deskew]
-                              [--min-conf <0..1，调试漏检用>]
-                              # 圈号指法 1–4 候选（T-0507）；crop-dir 输出放大截图供人工核对
+                              [--strings-out <tsv>] [--min-conf <0..1，调试漏检用>]
+                              # 圈号指法 1–4 候选（T-0507），--strings-out 另写圈内弦号 5–6（第 28 批）；
+                              # crop-dir 输出放大截图供人工核对（弦号截图文件名带 s 前缀）
           omr-corpus pima --page <png> [--out <tsv>] [--crop-dir <dir>] [--no-deskew]
                               [--min-conf <0..1，调试漏检用>]
                               # 右手字母 p/i/m/a 候选（T-0507 第 21 批）；crop-dir 输出放大截图
@@ -185,6 +186,7 @@ private fun mask(args: List<String>): Int {
 private fun fingering(args: List<String>): Int {
     val pageFile = option(args, "page")?.let { File(it) } ?: usage()
     val outFile = option(args, "out")?.let { File(it) }
+    val stringsOutFile = option(args, "strings-out")?.let { File(it) }
     val cropDir = option(args, "crop-dir")?.let { File(it) }
     val raw = loadGray(pageFile.toPath())
     val image = if (args.contains("--no-deskew")) raw else OmrDeskewer().deskew(raw).image
@@ -194,7 +196,9 @@ private fun fingering(args: List<String>): Int {
         if (minConf != null) OmrFingeringConfig(minDigitConfidence = minConf) else OmrFingeringConfig(),
     )
     val t0 = System.nanoTime()
-    val found = detector.detect(image, layout)
+    val circled = detector.detectCircled(image, layout)
+    val found = circled.fingerings
+    val strings = circled.stringNumbers
     val ms = (System.nanoTime() - t0) / 1_000_000
 
     val pageId = pageFile.nameWithoutExtension
@@ -218,6 +222,25 @@ private fun fingering(args: List<String>): Int {
         it.parentFile?.mkdirs()
         it.writeText(sb.toString())
     }
+    if (stringsOutFile != null) {
+        val sb2 = StringBuilder("page\tstring\tcx\tcy\tradius\tconfidence\tsystem\tx0\ty0\tx1\ty1\n")
+        for (c in strings) {
+            sb2.append(
+                listOf(
+                    pageId,
+                    c.stringNumber,
+                    "%.1f".format(java.util.Locale.US, c.centerX),
+                    "%.1f".format(java.util.Locale.US, c.centerY),
+                    "%.1f".format(java.util.Locale.US, c.radius),
+                    "%.2f".format(java.util.Locale.US, c.confidence),
+                    c.systemIndex ?: -1,
+                    c.bbox.left, c.bbox.top, c.bbox.right, c.bbox.bottom,
+                ).joinToString("\t"),
+            ).append("\n")
+        }
+        stringsOutFile.parentFile?.mkdirs()
+        stringsOutFile.writeText(sb2.toString())
+    }
 
     if (cropDir != null && found.isNotEmpty()) {
         cropDir.mkdirs()
@@ -238,9 +261,29 @@ private fun fingering(args: List<String>): Int {
             ImageIO.write(out, "png", File(cropDir, name))
         }
     }
+    if (cropDir != null && strings.isNotEmpty()) {
+        cropDir.mkdirs()
+        for ((i, c) in strings.withIndex()) {
+            val box = c.bbox
+            val system = layout.systems.getOrNull(c.systemIndex ?: -1)
+            val margin = maxOf(12, ((system?.linePitchPx ?: 12.0) * 3.0).toInt())
+            val x0 = (box.left - margin).coerceAtLeast(0)
+            val y0 = (box.top - margin).coerceAtLeast(0)
+            val x1 = (box.right + margin).coerceAtMost(image.width)
+            val y1 = (box.bottom + margin).coerceAtMost(image.height)
+            val scale = 3
+            val out = BufferedImage((x1 - x0) * scale, (y1 - y0) * scale, BufferedImage.TYPE_BYTE_GRAY)
+            val g = out.createGraphics()
+            g.drawImage(grayToBuffered(image, x0, y0, x1 - x0, y1 - y0), 0, 0, (x1 - x0) * scale, (y1 - y0) * scale, null)
+            g.dispose()
+            val name = "%s-%02d-s%d-conf%.2f.png".format(pageId, i, c.stringNumber, c.confidence)
+            ImageIO.write(out, "png", File(cropDir, name))
+        }
+    }
 
     println(
-        "fingering: ${pageFile.name} ${image.width}x${image.height} -> ${found.size} candidates in $ms ms " +
+        "fingering: ${pageFile.name} ${image.width}x${image.height} -> ${found.size} candidates " +
+            "(${strings.size} circled string numbers) in $ms ms " +
             "(systems=${layout.notationSystems().size})",
     )
     return 0
