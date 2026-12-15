@@ -20,6 +20,14 @@
 - 84 页 PDF 测试：`omr-test.pdf · 第 1/84 页` 正确解码并判定「未检测到五线谱」（封面），
   翻到第 9 页识别 19.498 s、5 个 `MEASURE_DURATION_MISMATCH` 错误，与 iOS 同页结果一致
   （`android-omr-pdf9.png`）；
+- **校准模式（T-0508 在安卓的复核，2026-12-15）**：Pixel Tablet / API 36 模拟器
+  （`-allow-host-audio`）打开 Sor Op.60 No.1 的「校准」：侧栏从「未开始」点「开始听音」，
+  系统弹 `Allow 吉他谱务 to record audio?`，授权后进入「听音中」，显示
+  `结构延迟约 31.6 ms`、`当前第 1 小节`、`采集：Android AudioRecord`；点
+  「结束并查看报告」显示「已完成」、本次报告（本次未弹琴，已判定 0 音，谱面共 64 音）
+  与「再练一次」，全程无崩溃（`android-calibration-mode.png`、
+  `android-calibration-report.png`）。本批未喂真实琴声，只验证界面、权限、采集启动与收尾；
+  听到音后的判定正确性仍由共享层合成测试覆盖（`calibration-integration.md`）。
 - 打开用户导入曲目有一次触发指法求解 400 ms 硬预算（`elapsed 401ms`），界面按设计
   显示「加载失败」；同曲第二次打开成功。这是模拟器/debug 构建的求解耗时贴线，
   不是逻辑错误，记在此处供后续真机打表复核。
@@ -146,6 +154,8 @@ $ANDROID_HOME/emulator/emulator -avd guitar-tablet -no-window -no-audio -no-boot
 | 84 页 PDF 解码/页数/翻页 | 通过，第 1 页判封面无谱；第 9 页识别 19.498 s、5 个时值错误，与 iOS 一致 |
 | 校对页逐音音高/时值修正 | 通过：C4 升半音为 C#4 并保存（MusicXML `alter=1` + sharp）；1/4 改为附点1/4 触发小节长度错误并禁用保存，退回后清零；详见 `omr-proofreading-edits.md` |
 | 首屏模型状态 | `ONNX Runtime Android 1.20.0 · 6 个模型齐备` |
+| 校准模式进入/退出 | 通过：未开始 → 开始听音 → 听音中（当前第 1 小节、结构延迟约 31.6 ms）→ 结束并查看报告（已完成/再练一次），无崩溃 |
+| 麦克风权限弹窗与采集启动 | 通过：`RECORD_AUDIO` 系统弹窗，授权后显示 `Android AudioRecord` 采集中；未喂真实琴声，判定正确性未在本批验证 |
 
 ## 已知缺口（下一批）
 
@@ -154,8 +164,9 @@ $ANDROID_HOME/emulator/emulator -avd guitar-tablet -no-window -no-audio -no-boot
    （硬预算 400 ms），重试成功；需真机打表确认。
 3. **包体与内存**：debug APK 含四个 ABI 的 ORT 原生库与 6 个模型共 228 MB；release
    需要按 ABI 拆包/裁剪。模拟器必须 `largeHeap` 才能过 transformer 解码。
-4. **麦克风/播放**：实际用了 AudioRecord/MediaPlayer，但模拟器无真实麦克风与扬声器，
-   只验证到「采集器名称」；真机需补测权限弹窗与声音输出。
+4. **麦克风/播放**：校准模式已在带 `-allow-host-audio` 的模拟器验证权限弹窗、采集启动
+   （听音中/结构延迟 31.6 ms）与结束报告；尚未喂真实琴声验证判定，也未在真机测
+   AudioRecord/MediaPlayer 的声音输入输出。
 5. **鸿蒙**：`ohos/` 仍是空的，T-0601 未开始。
 
 ## 三端差异
