@@ -538,6 +538,19 @@ C. **以作者新版为准：同步文档与任务卡（41 张），删除 TAB �
   138 页抽样右手 1204→1205（+1：doc07 p0063 压在符干顶端的斜体 a，放大确认；丢失 0）、
   圈号 268 不变；真实 6 模型端到端三页结果不变。贴符干缺口关闭；贴加线字母、手写体、力度 p、
   真机耗时仍在，T-0507 仍 doing。详见 `docs/handoff/omr-fingering.md` §6.9。
+- 第 26 批（2026-12-15 指法候选落点与校对采用）：规格 §6.3.2 的「归属最近音符 → 映射
+  LeftFinger/RightFinger」此前只存 `(voiceIndex, tokenIndex)`、校对页只显示候选个数，人工无法确认。
+  给 `HomrFingeringMatch` / `HomrRightHandFingeringMatch` 加 `noteId: String?`（`HomrPipeline`
+  用生成器同一符号实例解析 `n{part+1}-{measureIndex}-{seq}`，CLI 的 `--dump-fingerings` 末尾加
+  `note_id` 列）；新增 `ProofreadingEdits.applyRightHandFingering` 与校对页「选中音后点候选字母
+  采用」：人工确认才把 p/i/m/a 写进该事件的 `right_finger`，来源记 `ORIGINAL_PRINT`（契约对
+  路线文档 ORIGINAL_FINGERING 的对应值），不改音高/时值/`review_status`，不自动写；圈号候选
+  仍只显示计数（弦号/指法语义另议）。测试 `:core:omr:jvmTest` 199、`:tools:omr-corpus:test` 18、
+  `:ios:app:jvmTest` 98 全绿（`ProofreadingFlowTest` 8→9：采用后 right_finger/source/revision、
+  导出含 `<pluck>m</pluck>` 再解析回 m、非法输入返回 null）。真实 6 模型端到端：doc12 p0030
+  25 个挂接（右手 17 + 圈号 8）全部带 note_id 且 25/25 都存在于生成的 246 个 note_id；doc01 p0084
+  38/38 有效、doc16 p0001 0/0；右手候选数不变。iOS/Android 编译通过。贴加线字母、手写体、
+  力度 p 语义、真机耗时与圈号采用仍在；T-0507 仍 doing。详见 `docs/handoff/omr-fingering.md` §6.10。
 - 真实页与截图有版权，只在本机评测、不进仓库；复现命令与阈值见 `docs/handoff/omr-fingering.md` §6。
 
 ## 与冻结项的关系
