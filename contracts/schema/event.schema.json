@@ -3,7 +3,7 @@
   "$id": "https://guitar-score.local/contracts/schema/event.schema.json",
   "title": "Event (Note/Rest)",
   "description": "一个音符或休止事件。字段集由冻结项 F-01（方案 5.2）固定；类型名用 Event，但主键沿用 note_id（休止符也使用同一命名空间）。延音线 tie 与连音线 slur_ids 是两个字段，禁止合并（F-03）。",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -71,6 +71,12 @@
       "type": "integer",
       "minimum": 0,
       "description": "时值 tick；装饰音为 0，不占时间。"
+    },
+    "dots": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 3,
+      "description": "谱面附点个数（MusicXML <dot> 的个数）：null=未携带/无法判定（排版层可按 duration 保守推断），0=明确无附点，1..3=附点个数。保留印刷附点，不能用 duration_tick 代替（附点连音时值可能等同基本时值）。"
     },
     "pitch_midi": {
       "type": ["integer", "null"],

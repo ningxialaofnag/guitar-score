@@ -1,6 +1,6 @@
 # KnowledgeBase 行为契约
 
-> 契约版本 `1.0.0` · 对应 IDL [`KnowledgeBase.kt`](KnowledgeBase.kt) · 数据 schema：无独立 schema，[`score.schema.json`](../schema/score.schema.json) 内嵌 `tuning` / `weight_table` 的引用形状
+> 契约版本 `1.1.0` · 对应 IDL [`KnowledgeBase.kt`](KnowledgeBase.kt) · 数据 schema：无独立 schema，[`score.schema.json`](../schema/score.schema.json) 内嵌 `tuning` / `weight_table` 的引用形状
 
 ## 1. 职责边界
 

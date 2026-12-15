@@ -1,6 +1,6 @@
 # LayoutEngine / LayoutResult 行为契约
 
-> 契约版本 `1.0.0` · 对应 IDL [`LayoutEngine.kt`](LayoutEngine.kt) · 数据 schema：[`layout-result.schema.json`](../schema/layout-result.schema.json)
+> 契约版本 `1.1.0` · 对应 IDL [`LayoutEngine.kt`](LayoutEngine.kt) · 数据 schema：[`layout-result.schema.json`](../schema/layout-result.schema.json)
 
 ## 1. 职责边界
 

@@ -3,7 +3,7 @@
   "$id": "https://guitar-score.local/contracts/schema/layout-result.schema.json",
   "title": "LayoutResult",
   "description": "排版结果（方案 5.8）。乐谱数据描述“音乐是什么”，本结构描述“画在纸上长什么样”。派生物，不是权威数据；可缓存、可重建。event_x 是唯一横向坐标来源（F-04）。",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
