@@ -2371,6 +2371,89 @@ F-02（ADR-034）把阶段 B 重建的声部角色/长音放进 `SoftCostEventCo
   `docs/handoff/route-annotation.md`、`route-diff.md` 的 F-D3/L-D5/L-D7/L-D10/C-3、
   `agents/status.yaml` 的 T-0301。`contracts/` 未改。
 
+### ADR-045：把位号只在真实换把处标，物理把位统一到把位号与 `needsFretLabel`（T-0301）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；L-D9）
+- 证据：`PositionLabelPolicy.kt`（新）、`FretLabelPolicy.kt`、`AnnotationLevel.showsPosition`、
+  `GlyphFactory.kt` 的 `position` 字形与几何、`ScoreLayoutEngine.kt` 的跨 system 规划、
+  `ui/.../SystemPainter.kt` 的 `drawPosition`；
+  `PositionLabelTest` 14 例、`FretLabelPolicyTest` 6→7、`RendererContractTest` +1；
+  `:core:layout:jvmTest` 79→94、`:ui:jvmTest` 78→79、`:ios:app:jvmTest` 179 全绿；
+  视觉回归 10/10 全 0 px；模拟器截图
+  `docs/handoff/assets/ios-position-*-2026-12-16.png`；
+  详见 [`docs/handoff/route-position.md`](../handoff/route-position.md)。
+
+#### 背景
+
+《双谱表排版技术路线》§7.3 要求把位号「只在换把处标、大写罗马数字、标在第一个事件簇
+正上方（五线谱之上）」；§7.2 的表要求 `FULL`/`PERFORMANCE`/`MINIMAL` 在换把处标、`NONE`
+不标；§6.4 用「品位 = 把位号 + (手指号 − 1)」作为省略品位数字的依据。差异表 L-D9 记录
+现状：`LayoutEvent` 能读 `position`，但 `GlyphFactory` 不发 `position` 字形。
+
+同时存在一个契约口径问题：`FingeringAssignment.position` 是「食指所在品，0 = 开放把位」，
+求解器在食指不参与手型时按「最低按弦品 − (手指号 − 1)」反推，同属第一把位的两个音可能
+写作 0 或 1。实测 bundled 五首求解器的带按弦音音：Sor Op.60 40 音里 8 个 0、32 个 1，
+Giuliani 36 音里 3/33；整曲按记谱顺序的 raw 位置变化分别有 45/41 次。ADR-031 已把
+度量口径统一为物理把位 `max(1, position)`，但 `FretLabelPolicy` 仍用 raw `position`。
+
+#### 候选方案
+
+- **A. 把位号按 raw `position` 判换把、0 不标**（否决）：Sor Op.60 / Giuliani 会在
+  四十多处 0↔1 切换处都印「I」，而它们物理上从没离开第一把位，违背路线「不是每小节标」；
+  若只跳过 0 但把 1 当换把，0→1 仍每次印 I，噪声同样大。
+- **B. 物理把位统一到把位号与 `needsFretLabel`**（选中）：
+  - 换把检测比较 `max(1, position)`，0↔1 不算换把；
+  - 全空弦列没有把位，跳过且不改状态（与 ADR-031 度量「只看含按弦音的组」一致）；
+  - 罗马数字来自物理把位，曲首第一个有按弦音的列标出其把位（含 `I`），之后每次物理
+    把位变化才标（含换回第一把位的 `I`）；
+  - `FretLabelPolicy` 的公式同步改用 `max(1, position) + finger − 1`：显示 `I` 时，
+    原始 `position=0`、⓶ 按 1 品一类音不再被误判为自然落点、会被补标品位数字。
+- **C. 为把位号 / `needsFretLabel` 扩冻结契约**（否决）：路线 §9.4 的对接规则与 ADR-044
+  已选「数据结构差异以现有契约为准」；`Glyph.kind` 是开放字符串，`text` 可承载罗马数字，
+  不需要 PATCH，也不应为一个显示决策改 `FingeringAssignment`。
+- **D. 只在曲中换把处标、曲首不标**（否决）：路线的推导式需要读者先知道当前把位；
+  曲首没有把位号时，第一把位（含 raw 0/1 两个写法）的读者无从下手。曲首标一次也符合
+  「不是每小节标」的密度要求。
+
+#### 决定
+
+选 **B**：
+
+- `AnnotationLevel.showsPosition = this != NONE`；`FULL`/`PERFORMANCE`/`MINIMAL` 发
+  `position`，`NONE` 不发。`MINIMAL` 成为「弦线 + 换把处把位号」。
+- `PositionLabelPlanner` 跨 system 保存 `lastPosition`；列把位 = 该列第一个有按弦音且带
+  指法的事件的 `max(1, position)`；全空弦/休止/无指法列跳过且不改变状态；曲首第一个有
+  按弦音的列总是发。文本用 `PositionLabelPolicy.roman`（1..19 大写罗马数字）。
+- `position` 字形：`x` 中心 = 列 `event_x`；`y` 底边 = `min(五线谱首线, 与标签水平重叠的
+  符头/休止/加线顶, 已放同区把位号顶) − position_label_gap_spaces`，顶边再减字高；
+  不进入 TAB 区的 `VerticalAvoidance`。`event_linear_index` 锚在该列第一个非休止事件。
+- `FretLabelPolicy` 使用物理把位公式；新增 `physicalPosition(position)` 供两处共用
+  （`<=1 → 1`）。
+- `LayoutRules` 新增 `position_label_gap_spaces = 0.40`；`DEFAULT_RULES_VERSION` 1.2.0→1.3.0
+  （演奏预设同步 1.3.0-space2.88mm）；`layout_id` 哈希加入该字段；
+  `ENGINE_VERSION` 0.5.0→0.6.0。`contracts/` 未改。
+
+#### 后果
+
+- 正面：L-D9 的规则由引擎与渲染层落地；第一把位（0/1 两种写法）不再产生假换把；
+  `I` + 圈号推导与 `PERFORMANCE` 的品位省略互相一致；`MINIMAL` 有了预期内容；
+  App 无需改壳，重编后默认 `PERFORMANCE` 即显示（模拟器四张截图复核）。
+- 代价：bundled 五首中 raw 0 的按弦音补标品位数字共 23 个（Sor 8、Giuliani 3、
+  Lágrima 1、Adelita 11），`PERFORMANCE` 视觉密度略增；`position` 不改变列宽/断行，
+  宽罗马数字不与相邻列推挤；系统间距未为「极端高音 + 把位号」预留空间，记谱 E6 的换把号
+  会进入上一行 TAB 下方留白（极端情况下可能与上一行最低的 pima/第 6 弦线相交），
+  已列入限制，待 L-D4/L-D6 或系统间距另批处理；没有专家/演奏者样本验证可读性。
+- 未改：`FULL` 与 `PERFORMANCE` 的默认值（引擎 `FULL`、App `PERFORMANCE`）；
+  `event_x`、断行、分页、`y_top/y_bottom`（视觉回归 10/10 全 0 px；十例使用空指法，
+  无 `position` 字形）；`contracts/` 快照。
+- 影响：`core/layout`（新 `PositionLabelPolicy.kt`；改 `FretLabelPolicy.kt`、
+  `AnnotationLevel.kt`、`LayoutRules.kt`、`GlyphFactory.kt`、`ScoreLayoutEngine.kt` 与测试）、
+  `ui`（`SystemPainter.kt` 与测试）、`docs/handoff/route-position.md`（新）、
+  `route-diff.md` 的 F-D3/L-D5/L-D7/L-D9/L-D10、`route-annotation.md` §9、
+  `agents/status.yaml` 的 T-0301；模拟器截图资产四张。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

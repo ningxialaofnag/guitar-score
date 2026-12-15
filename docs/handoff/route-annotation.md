@@ -170,3 +170,18 @@
   通过（KMP jvm+iosArm64、视觉回归 10/10 全 0 px、17 个改动文件全在 A4 写权内、契约
   快照未变；改动规模 11 文件 / 516 行）。
 - 本 docs 提交（ADR-044 补记、route-diff、route-annotation、status）走 A0 G0。
+
+
+## 9. 后续修订：把位号（L-D9）与物理把位（ADR-045，2026-12-16）
+
+- §2.1 的「把位号（L-D9）未实现」已由后续批次解决：`GlyphFactory` 在换把处发射
+  `kind = "position"` 的大写罗马数字，`ui/SystemPainter` 新增绘制；除 `NONE` 外的
+  `FULL`/`PERFORMANCE`/`MINIMAL` 都显示，`MINIMAL` 因此成为
+  「弦线 + 换把处把位号」。见 [route-position.md](route-position.md)。
+- §2.2 的 `needsFretLabel` 公式改用**物理把位** `max(1, position)`（ADR-031、ADR-045）：
+  契约 `position=0` 与 `1` 同属第一把位、把位号统一显示 `I`，所以 `position=0` 的
+  按弦音（如 ⓶ 按 1 品）在 `I` 下不是自然落点，`PERFORMANCE` 会补标品位数字；
+  `FretLabelPolicyTest` 的对应断言已更新，`bundled` 五首共补标 23 个音。
+- §4/§7 的「把位号未做、`PERFORMANCE` 无把位可推导」不再适用；其余限制（`NONE`
+  仍占 TAB 竖向空间、极端高音+宽把位号可能进入上一行留白、无专家标定）见
+  [route-position.md](route-position.md) §4.3。
