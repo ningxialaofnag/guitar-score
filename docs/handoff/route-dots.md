@@ -102,6 +102,9 @@ null=旧数据/未携带），MusicXML 解析/导出保留 `<dot>` 个数；排�
   （本机 `ANDROID_HOME=$HOME/Library/Android/sdk`）。
 - G0：A0 契约 `75b9a70`、A2 MusicXML `15e777d`、A3 排版 `a7a07b1`、A7 视觉
   `6429e27`、A8 CI 注释 `87512aa` 通过（A3 用显式 `G0_RANGE` 复核）。
+- 推送：Gitee 远端当时已先有未修订的契约提交 `534867b`（本地随后 `--amend` 为
+  `75b9a70`）；本轮用 `git merge -s ours` 保留远端历史并保持已修正的树，再快进推送
+  （merge `15224fb`），未改写远端历史。
 
 ## 4. 限制与下一步
 
