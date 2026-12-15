@@ -213,6 +213,16 @@ internal class GlyphFactory(
         // 纵向避让的合法带：不许压最后一条五线谱线；下方可以用系统的下留白（留给右手标记）。
         val bandTop = vertical.staff_bottom + rules.staff_line_thickness_spaces * space / 2.0
         val bandBottom = vertical.tab_bottom + rules.system_padding_bottom_spaces * space
+        // L-D8 三区：ABOVE_TAB（圈号）/ TAB（品位数字）/ BELOW_TAB（pima），彼此不侵占。
+        val textHeight = rules.text_font_height_spaces * space
+        val markerGapPx = rules.tab_marker_gap_font_heights * textHeight
+        val zones = TabVerticalZones(
+            bandTop = bandTop,
+            bandBottom = bandBottom,
+            tabTop = vertical.tab_top,
+            tabBottom = vertical.tab_bottom,
+            markerGapPx = markerGapPx,
+        )
 
         // 1) 五线谱线
         vertical.staffLineYs().forEach { lineY ->
@@ -269,8 +279,17 @@ internal class GlyphFactory(
             }
 
             val columnDrafts = ArrayList<GlyphDraft>(column.events.size * 4)
+            // L-D8：左手圈号锚点 = 首线 −（首弦品位数字半高 / 规则间距）− 字号。
+            // 一列里所有圈号共用这一个锚点，再由避让依次向上叠；首弦有品位数字时
+            // 先让开数字盒（其顶在首线之上 0.65 space），否则贴规则间距。
+            val leftMarkerTop = vertical.tab_top -
+                VerticalSpacing.leftMarkerReservePx(rules, VerticalSpacing.hasTopStringFret(column, rules)) -
+                rules.text_font_height_spaces * space
+            // 左手圈号按指号去重：同一列多个音写同一个指号（横按）只画一次，见
+            // VerticalSpacing.leftMarkerCount。
+            val seenLeftFingers = HashSet<Int>()
             for (event in column.events) {
-                emitEventGlyphs(columnDrafts, event, x, vertical)
+                emitEventGlyphs(columnDrafts, event, x, vertical, leftMarkerTop, seenLeftFingers)
             }
             removeDuplicateLedgerLines(columnDrafts)
             if (columnDrafts.isNotEmpty()) {
@@ -302,6 +321,7 @@ internal class GlyphFactory(
                         bandTop = bandTop,
                         bandBottom = bandBottom,
                         ledger = ledger,
+                        zones = zones,
                     ),
                 )
             }
@@ -317,6 +337,10 @@ internal class GlyphFactory(
         event: LayoutEvent,
         x: Double,
         vertical: VerticalMapper,
+        /** 本列左手圈号盒顶的锚点（ABOVE_TAB，已含首弦品位数字/规则间距的保留）。 */
+        leftMarkerTop: Double,
+        /** 本列已经发射过的左手指号；同一个指号只发射第一个圈号（横按去重）。 */
+        seenLeftFingers: MutableSet<Int>,
     ) {
         val space = rules.space_px
 
@@ -354,10 +378,14 @@ internal class GlyphFactory(
             eventLinearIndex = event.primary_linear_index,
         )
 
-        // 六线谱：只有拿到弦号才画。品位数字压在弦线上；左手圈号在上、右手字母在下。
+        // 六线谱：只有拿到弦号才画。品位数字压在弦线上（TAB 区）；左手圈号统一在六线谱
+        // 之上（ABOVE_TAB）、右手字母统一在六线谱之下（BELOW_TAB），见路线 §7.4 / L-D8。
+        // 锚点仍是「同一列标记想待的最近位置」：圈号盒底 = 首线 − gap、pima 盒顶 = 末线 + gap；
+        // 一列多个圈号由 [VerticalAvoidance] 依次向上叠、多个 pima 依次向下叠。
         val stringId = event.string_id ?: return
         val lineY = vertical.tabLineY(stringId) ?: return
         val textHeight = rules.text_font_height_spaces * space
+        val markerGapPx = rules.tab_marker_gap_font_heights * textHeight
 
         val fret = event.fret
         if (fret != null && annotation.showsFretLabel(event.needs_fret_label)) {
@@ -375,15 +403,17 @@ internal class GlyphFactory(
         }
 
         if (annotation.showsFingering) event.left_finger?.let { finger ->
-            columnDrafts.addDraft(
-                kind = "left_finger",
-                x = x - textHeight / 2.0,
-                y = lineY - 1.25 * space - textHeight / 2.0,
-                width = textHeight,
-                height = textHeight,
-                text = finger.toString(),
-                eventLinearIndex = event.primary_linear_index,
-            )
+            if (seenLeftFingers.add(finger)) {
+                columnDrafts.addDraft(
+                    kind = "left_finger",
+                    x = x - textHeight / 2.0,
+                    y = leftMarkerTop,
+                    width = textHeight,
+                    height = textHeight,
+                    text = finger.toString(),
+                    eventLinearIndex = event.primary_linear_index,
+                )
+            }
         }
 
         if (annotation.showsPima) event.right_finger?.let { finger ->
@@ -391,7 +421,7 @@ internal class GlyphFactory(
             columnDrafts.addDraft(
                 kind = "right_finger",
                 x = x - width / 2.0,
-                y = lineY + 1.25 * space - textHeight / 2.0,
+                y = vertical.tab_bottom + markerGapPx,
                 width = width,
                 height = textHeight,
                 text = finger,

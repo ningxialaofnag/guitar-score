@@ -80,6 +80,13 @@ package com.guitarscore.core.layout
  * @property position_label_gap_spaces 把位号（`position` 字形）底边与本列最高谱面字形
  *   （或五线谱首线）之间的空隙（space），默认 0.40。把位号只有在换把处才会出现，
  *   所以这个值不改变常规谱面几何；调整它必须同时升 [rules_version]。
+ * @property tab_marker_gap_font_heights 左手圈号与第 1 条弦线、右手 pima 与第 6 条弦线的
+ *   最小间距，以「文字字号」为单位（路线 §7.4 / L-12：≥ 0.3 倍字号；默认 0.3）。
+ *   它是 L-D8 三区的锚点间隙：圈号盒底在首线之上至少这个距离、pima 盒顶在末线之下至少
+ *   这个距离。首弦有品位数字时实际保留取 0.5 倍字号（避开数字盒向上 0.65 space 的突出），
+ *   由 `VerticalSpacing` 计算。构造时校验 ≥ 0.3；改它必须同时升 [rules_version]
+ *   （进 `layout_id`）。注意它不改变默认 [staff_to_tab_gap_spaces] 的 4.0；低音区 + 圈号
+ *   会把该行的 gap 自适应加高（见 `VerticalSpacing`）。
  * @property marker_max_displacement_spaces 单个标记为了避让可以离开自己锚点的最大纵向距离（space）。
  *   默认 4.0 ≈ 两根六线谱弦距：足够把被压住的圈号/pima 让到相邻弦的空位，又不会让它
  *   「跑到离自己那根弦两丈远」。超上限的标记不是硬挤，而是按优先级丢弃并记账
@@ -104,6 +111,7 @@ data class LayoutRules(
     val notehead_height_spaces: Double = 0.95,
     val text_font_height_spaces: Double = 1.30,
     val text_char_width_spaces: Double = 0.62,
+    val tab_marker_gap_font_heights: Double = 0.30,
     val staff_line_thickness_spaces: Double = 0.085,
     val barline_thickness_spaces: Double = 0.12,
     val clef_width_spaces: Double = 2.8,
@@ -153,6 +161,19 @@ data class LayoutRules(
         }
         require(notehead_width_spaces > 0.0 && notehead_height_spaces > 0.0) { "符头尺寸必须 > 0" }
         require(text_font_height_spaces > 0.0 && text_char_width_spaces > 0.0) { "文字尺寸必须 > 0" }
+        // 路线 §7.4 / L-12：圈号/pima 与最近弦线的间距 ≥ 0.3 倍字号；0 会让标记贴线。
+        require(tab_marker_gap_font_heights >= 0.30) {
+            "tab_marker_gap_font_heights=$tab_marker_gap_font_heights 小于路线下限 0.3 倍字号"
+        }
+        // 三区至少各放得下一个标记：下方 = 下留白 - gap（默认 2.0 - 0.39 ≥ 1.3）。
+        // 上方不需要单看默认 gap：低音区 + 圈号时 `VerticalSpacing` 会按行加高，
+        // 只要 gap 本身放得下一个字形即可（默认 4.0 - 0.39 ≥ 1.3）。
+        require(staff_to_tab_gap_spaces - tab_marker_gap_font_heights * text_font_height_spaces >= text_font_height_spaces) {
+            "staff_to_tab_gap_spaces=$staff_to_tab_gap_spaces 减去标记间隙后放不下一个 ABOVE_TAB 字形"
+        }
+        require(system_padding_bottom_spaces - tab_marker_gap_font_heights * text_font_height_spaces >= text_font_height_spaces) {
+            "system_padding_bottom_spaces=$system_padding_bottom_spaces 减去标记间隙后放不下一个 BELOW_TAB 字形"
+        }
         require(marker_max_displacement_spaces > 0.0) {
             "marker_max_displacement_spaces 必须 > 0（0 会让任何避让都只能丢弃），实际 $marker_max_displacement_spaces"
         }
@@ -202,7 +223,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.3.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.4.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -221,7 +242,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.3.0-space2.88mm",
+            rules_version = "layout-rules/1.4.0-space2.88mm",
         )
     }
 }
