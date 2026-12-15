@@ -31,6 +31,7 @@ import com.guitarscore.contract.Viewport
 import com.guitarscore.contract.Voice
 import com.guitarscore.contract.bridge.toContractTuning
 import com.guitarscore.core.layout.LayoutRules
+import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.model.Pitch
 import com.guitarscore.core.model.Tuning as ModelTuning
@@ -50,7 +51,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：二十七个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：二十八个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -62,10 +63,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以二十七张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以二十八张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）二十七张基线
+ *   baseline <outDir>                          生成（或更新）二十八张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -107,6 +108,7 @@ private data class VisualCase(
     val score: Score,
     val rules: LayoutRules = LayoutRules.PAGE,
     val mode: LayoutMode = LayoutMode.PAGE,
+    val annotation: AnnotationLevel = AnnotationLevel.FULL,
     val expectedPrintedEvents: Int? = null,
     val expectedTimelineEvents: Int? = null,
 )
@@ -161,7 +163,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十七个用例 ────────────────────────────────────────────────────────
+// ── 二十八个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -191,6 +193,7 @@ private fun cases(): List<VisualCase> = listOf(
     beamStubsCase(),
     graceTypesCase(),
     shortRestsCase(),
+    pureStaffCase(),
 )
 
 /**
@@ -1149,6 +1152,35 @@ private fun shortRestsCase(): VisualCase {
     )
 }
 
+private fun pureStaffCase(): VisualCase {
+    // L-D4 纯五线谱重排：20 小节 × 8 个八分音符，NONE 层级只留五线谱。
+    // 横向断行与双谱表相同（约 4 小节/行），但行高只剩 4 space，行距与分页按纯谱重算。
+    val measures = (0 until 20).map { measureIndex ->
+        val events = (0 until 8).map { noteIndex ->
+            val midi = 64 + (measureIndex * 3 + noteIndex * 2) % 13
+            note(
+                "m${measureIndex}e$noteIndex",
+                measureIndex,
+                onset = noteIndex * EIGHTH,
+                midi = midi,
+                string = 2,
+                fret = (midi - 64) % 7,
+                left = 1,
+                right = "i",
+            ).copy(duration_tick = EIGHTH)
+        }
+        measure(measureIndex, events)
+    }
+    return VisualCase(
+        id = "28-pure-staff",
+        title = "纯五线谱重排：NONE 不占六线谱竖向空间（L-D4）",
+        why = "NONE 行高只剩 4 space、每页装更多行；横向断行与 event_x 不得随层级变化",
+        score = scoreOf("28-pure-staff", measures),
+        annotation = AnnotationLevel.NONE,
+        expectedPrintedEvents = 20 * 8,
+    )
+}
+
 private fun dynamicsCase(): VisualCase {
     val m0 = measure(
         0,
@@ -1367,7 +1399,7 @@ private fun renderCase(case: VisualCase, font: SkiaMusicFont): RenderedCase {
         orientation = Orientation.PORTRAIT,
         scale = 1.0,
     )
-    val layout = ScoreLayoutEngine(case.rules).build(
+    val layout = ScoreLayoutEngine(case.rules, case.annotation).build(
         score = case.score,
         timeline = timeline,
         fingering = emptyFingering(case.score),
@@ -1785,6 +1817,25 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
                     if (remaining == null || remaining < gap - 1e-6) {
                         problems += "向左短桩自由端离前一符干不足 ${gap}px（实际 $remaining）"
                     }
+                }
+            }
+        }
+        "28-pure-staff" -> {
+            if ((counts["string_line"] ?: 0) != 0) problems += "纯五线谱不应有六线谱弦线"
+            for (kind in listOf("fret_number", "left_finger", "right_finger", "position")) {
+                if ((counts[kind] ?: 0) != 0) problems += "纯五线谱不应有 $kind 字形"
+            }
+            if ((counts["notehead"] ?: 0) != 20 * 8) {
+                problems += "应有 160 个符头，实际 ${counts["notehead"] ?: 0}"
+            }
+            if ((counts["staff_line"] ?: 0) < 5) problems += "五条谱线必须仍在"
+            val staffHeight = case.rules.staff_height_spaces * case.rules.space_px
+            val systems = rendered.layout.pages.flatMap { it.systems }
+            if (systems.size < 2) problems += "夹具必须跨多行，实际 ${systems.size} 行"
+            for (system in systems) {
+                val height = system.y_bottom - system.y_top
+                if (abs(height - staffHeight) > 1e-6) {
+                    problems += "纯五线谱行高应为 $staffHeight，实际 $height（含六线谱空高）"
                 }
             }
         }

@@ -27,3 +27,4 @@
 25-beam-stubs	800x1000	systems=1	timeline=22	glyphs=99	barline=2,beam=13,clef=1,flag=2,fret_number=22,ledger_line=2,notehead=22,staff_line=5,stem=22,string_line=6,time_signature=2	符杠短桩缺口：部分次层符杠不碰相邻符干
 26-grace-types	800x1000	systems=1	timeline=22	glyphs=141	barline=3,clef=1,dot=2,flag=10,fret_number=22,grace_slash=6,ledger_line=1,left_finger=17,notehead=22,right_finger=22,staff_line=5,stem=22,string_line=6,time_signature=2	装饰音类型与符尾：eighth–1024th、斜杠开关与附点
 27-short-rests	800x1000	systems=1	timeline=13	glyphs=64	barline=1,clef=1,flag=5,fret_number=8,left_finger=7,notehead=8,rest=5,right_finger=8,staff_line=5,stem=8,string_line=6,time_signature=2	128–1024 分时值：短休止符字形与五到八层符尾
+28-pure-staff	800x1000	systems=7	timeline=160	glyphs=544	barline=20,clef=7,flag=160,notehead=160,staff_line=35,stem=160,time_signature=2	纯五线谱重排：NONE 不占六线谱竖向空间（L-D4）
