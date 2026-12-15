@@ -69,6 +69,25 @@ class AudioCaptureSessionTest {
     }
 
     @Test
+    fun `actual platform block frames are reported separately from configured frame size`() {
+        val platform = FakePlatform()
+        val session = AudioCaptureSession(platform)
+        session.start()
+        platform.emit(FloatArray(4800) { 0.05f })
+        platform.emit(FloatArray(512) { 0.05f })
+        platform.emit(FloatArray(512) { 0.05f })
+
+        val snap = session.snapshot()
+        // 内部重分块配置仍是 512，但平台实际交付 4800 帧的块时如实记录，不拿配置值充数。
+        assertEquals(512, snap.frameSizeSamples)
+        assertEquals(512, snap.lastBlockFrames)
+        assertEquals(512, snap.minBlockFrames)
+        assertEquals(4800, snap.maxBlockFrames)
+        assertEquals(3L, snap.blocks)
+        assertEquals(5824L, snap.samplesReceived)
+    }
+
+    @Test
     fun `platform errors surface without throwing`() {
         val platform = FakePlatform()
         val session = AudioCaptureSession(platform)

@@ -1,8 +1,8 @@
 # 真机签名与安装路径（T-0303 / T-0007 / T-0603）
 
-> 状态（2026-12-15 晚）：**本机此前没有 Apple 签名证书，也没有在 Xcode 登录 Apple ID**；
-> 用户已确认有 iPad，正在充电，尚未连接。本篇记录等待期间已准备好的签名与测量路径，
-> 以及 iPad 连上后要做的事。**真机数字尚未测量，不写伪造值。**
+> 状态（2026-12-15 19:46）：签名与安装路径已打通（§7），iPadOS 27 启动闪退已修（§9），
+> 采集已从 tap 换成 `AVAudioSinkNode` 并真机实测 **每块 256 帧 / 采集→回调 7.8 ms**（§10）；
+> 声学回环、回放与蓝牙延迟仍未测，T-0007 仍 doing。§1–§6 是等待期记录，最新结论以 §7–§10 为准。
 
 ## 1. 已完成（真机连上之前）
 
@@ -284,3 +284,66 @@ DSP 本身 0.46 ms/块不是瓶颈。下一步要换成 `AVAudioSinkNode` 或 `A
 - `assets/ipad-crash-2026-12-15-193430.ips`、`assets/ipad-crash-2026-12-15-excerpt.txt`
 - `assets/device-ipad-library-2026-12-15.png`（修复后真机曲库）
 - `assets/device-ipad-audio-check-2026-12-15.png`（真机自检：100 ms 块 / 104.6 ms 实测）
+
+## 10. T-0007 真机复测：tap 换 AVAudioSinkNode（2026-12-15 19:44–19:46）
+
+### 10.1 根因与换法
+
+§9.4 的 4800 帧不是我们的配置写错：`AVAudioNode.installTapOnBus(...bufferSize:)` 的
+bufferSize 只是建议值，文档写明的支持范围是 **[100, 400] ms**，512 帧（≈10.7 ms）的请求会被
+系统抬到 100 ms；tap 本身是「旁路观察者」，不参与音频管线。同类报告与 SinkNode 方案见
+[Apple: AVAudioSinkNodeReceiverBlock](https://developer.apple.com/documentation/avfaudio/avaudiosinknodereceiverblock)、
+[SO 79720776](https://stackoverflow.com/questions/79720776/how-can-i-set-my-ios-avaudiosession-to-return-input-buffers-of-0-1-s)、
+[SO 78974699](https://stackoverflow.com/questions/78974699/what-is-avaudioengines-max-microphone-tap-speed)。
+
+改法（`ios/app/src/iosMain/.../audio/AudioCapture.ios.kt`）：
+
+- `AVAudioEngine` 仍负责会话/路由/格式；删除 `inputNode.installTapOnBus`，改为
+  `inputNode → AVAudioSinkNode`（`attachNode` + `connect(input, to = sink, format = inputFormat)`）。
+- 接收块签名 `(AudioTimeStamp*, AVAudioFrameCount, AudioBufferList*) -> OSStatus`；直接从
+  `AudioBufferList` 按 `format.interleaved` 读交错/非交错 Float32（不调用 `AudioUnitRender`），
+  每块拷贝成交错 Float 后交公共管线。
+- 延迟口径不变：`AudioTimeStamp.mHostTime` → 回调内 `CLOCK_UPTIME_RAW`，与 §9.4 同一把尺。
+- 接口名改为 `AVAudioEngine + AVAudioSinkNode (iOS)`；模拟器仍显式拒绝实时采集。
+- `CaptureSnapshot` 新增 `lastBlockFrames / minBlockFrames / maxBlockFrames`（平台每次回调
+  **实际**交付的帧数）；自检页「分块」改为「内部重分块」，新增「平台回调块（实测）」一行，
+  不再拿配置值 512 当实测节拍。
+- 测试：`AudioCaptureSessionTest` 新增「actual platform block frames are reported separately…」
+  （`ios/app` jvmTest 103→104 全绿）；`:ios:app:compileKotlinIosArm64` 通过。
+- `bash ios/sign_and_install.sh` 重新构建 Release 真机包并安装（Team H2W6D9SVD3，UDID
+  2A9CF620-B744-51CE-B6E8-9AC5F1700109）；`xcrun devicectl device process launch ... -- --audio-check-start`
+  进入自检页。
+
+### 10.2 真机结果（iPadOS 27.2.1 / iPad Pro 12.9" 第 5 代，同一台）
+
+截图 `assets/device-ipad-audio-sink-2026-12-15.png`（采集约 36 s 时）：
+
+| 指标 | 实测值 | 对照 §9.4（tap） |
+|---|---|---|
+| 采样率 | 48000 Hz | 48000 Hz |
+| 平台回调块（实测） | **256 帧**（最小 256 / 最大 256，6817 块） | 4800 帧 |
+| 实测采集→回调 | **平均 7.8 ms**（最小 7.7 / 最大 7.9，6817 块） | 104.6 ms |
+| 内部重分块 | 512 帧 / 块 | 512 帧 / 块 |
+| 样本数 / 丢样本 | 1745408 / 0 | 1166400 / 0 |
+| DSP 平均 / 峰值 | 0.02 / 0.16 ms 每块 | 0.46 / 0.65 ms 每块 |
+| 结构延迟估计 | 7.3 ms（IO 缓冲 + 引擎报告，仅旁证） | 7.3 ms |
+| 起音数 | 37（当时没人拨弦） | 54（有琴声） |
+| 音高 | 未检出（环境安静，输入 −72.2 dBFS / 峰值 −63.0 dB） | E2 81.14 Hz、−26.9 音分、置信 0.88 |
+
+**结论**：
+
+- 每块 256 帧 @48 kHz = 5.33 ms；延迟 7.7–7.9 ms 稳定。按「输入时间戳 → 回调」口径，
+  **N-14 的采集 20 ms 预算达标**（7.8 ms < 20 ms），是这块 iPad 上实测值，不是结构估计。
+- 进程在采集 30 s 后仍存活（pid 657）；`systemCrashLogs` 最新一份仍是修复前的
+  19:34:30，本轮无新崩溃。
+- 本轮采集时没有琴声（−72 dBFS 量级只有环境噪声），**新 sink 路径尚未在真实琴声上复验
+  起音/音高**；§9.4 的 E2 检出来自旧 tap 路径。音高链路此前已有 JVM 与旧路径真机证据，
+  但换采集路径后应再测一次。
+
+### 10.3 仍未完成（T-0007 仍 doing，ADR-005 仍提议）
+
+- 需要用户在 iPad 上拨几次弦，确认 sink 路径下「起音 / 音高 / 延迟」同时有真实琴声数字。
+- 声学回环（扬声器 → 麦克风）、回放、蓝牙延迟未测；本表只覆盖采集→回调。
+- 接收块里仍每块分配 `FloatArray`（与旧 tap 路径相同）；若真机出现 GC 抖动，
+  下一步改预分配/环形缓冲。
+- 安卓/鸿蒙没有对应的实测采集延迟口径。

@@ -817,7 +817,13 @@ private fun AudioCheckScreen(autoStart: Boolean, onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState()),
         ) {
             AudioStat("采样率", if (snap.sampleRateHz == 0) "—" else "${snap.sampleRateHz} Hz")
-            AudioStat("分块", if (snap.frameSizeSamples == 0) "—" else "${snap.frameSizeSamples} 帧 / 块")
+            AudioStat("内部重分块", if (snap.frameSizeSamples == 0) "—" else "${snap.frameSizeSamples} 帧 / 块")
+            AudioStat(
+                "平台回调块（实测）",
+                if (snap.blocks == 0L) "—" else
+                    "${snap.lastBlockFrames} 帧（最小 ${snap.minBlockFrames} / 最大 ${snap.maxBlockFrames}，" +
+                        "${snap.blocks} 块）",
+            )
             AudioStat("已收块 / 已出帧", "${snap.blocks} / ${snap.chunks}")
             AudioStat("样本数 / 丢样本", "${snap.samplesReceived} / ${snap.droppedSamples}")
             AudioStat("DSP 平均 / 峰值", "${fmt2(snap.dspAvgMillis)} / ${fmt2(snap.dspMaxMillis)} ms")

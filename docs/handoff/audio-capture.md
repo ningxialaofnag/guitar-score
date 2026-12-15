@@ -1,5 +1,12 @@
 # PCM 采集封装与降噪（T-0501）
 
+> **2026-12-15 更新**：iOS 采集已从 `AVAudioEngine` 的 `installTapOnBus` 换成
+> `inputNode → AVAudioSinkNode`（tap 的 bufferSize 只支持 [100, 400] ms，真机实测 4800 帧 /
+> 104.6 ms）。iPadOS 27.2.1 真机实测：48 kHz、每块 **256 帧**、采集→回调 **7.8 ms**
+> （最小 7.7 / 最大 7.9，6817 块），N-14 的采集 20 ms 预算达标。详见
+> `docs/handoff/device-signing.md` §9–§10。下文 §0/§1/§5 里「512 帧 tap」「真机未验证」
+> 是 2026-12-14 的历史记录。
+
 > 角色 A5（听音校准）+ A4（iOS 装配）。落盘时间：2026-12-14。
 > 目标机（iPad 真机）没有；本报告把「JVM 上真跑过的数字」「iOS 模拟器能验证到哪一步」
 > 「只有真机才能验证的部分」分开写，不把结构估计冒充成声学实测。
@@ -20,7 +27,7 @@
 
 ```
 平台侧（只做麦克风缓冲 → Float）
-  ios/app/src/iosMain/.../audio/AudioCapture.ios.kt   AVAudioEngine + 512 帧 tap
+  ios/app/src/iosMain/.../audio/AudioCapture.ios.kt   AVAudioEngine inputNode → AVAudioSinkNode
   ios/app/src/jvmMain/.../audio/AudioCapture.jvm.kt   TargetDataLine（开发机自检）
         ↓ CapturedPcmBlock（交错 Float + 采样率 + 声道 + 时间戳 + 丢样本数）
 公共接入层（core/audio，零平台依赖）
@@ -134,13 +141,12 @@
 
 ## 5. 缺口（不许省略）
 
-1. **真机采集未验证**：AVAudioSession 权限弹窗、`AVAudioEngine` tap、实际采样率/IO 缓冲
-   都只在代码与编译层面成立；需要在 iPad 上跑一次自检页。
-2. **声学延迟未测**：N-14 的 20 ms 采集预算没有仪器数据；现在的数字是结构估计。
-   T-0007（音频链路延迟实测）仍未完成。2026-12-15 晚已加真机测量埋点：iOS 输入 tap 用
-   `when.hostTime` 与回调时钟相减，在「听音自检」页显示「实测采集→回调」的
-   平均/最小/最大与块数；结构估计与实测分开显示。等 iPad 连接签名后取数，
-   详见 `docs/handoff/device-signing.md` §3–4。声学回环（扬声器→麦克风）尚未做。
+1. ~~**真机采集未验证**~~ → 2026-12-15 已在 iPadOS 27.2.1 真机跑通（见
+   `docs/handoff/device-signing.md` §9–§10）；iOS 采集改用 `AVAudioSinkNode` 后每块
+   256 帧、丢样本 0。
+2. ~~**声学延迟未测**~~ → 「输入时间戳 → 回调」真机实测平均 **7.8 ms**（7.7–7.9），
+   N-14 采集 20 ms 预算按此口径达标；**声学回环（扬声器→麦克风）、回放与蓝牙延迟仍未测**，
+   T-0007 仍 doing。新 sink 路径还需要一次真实琴声输入确认起音/音高。
 3. **安卓/鸿蒙平台实现未接**：接口与公共管线已就绪，但 `AudioRecord`/Oboe 与
    `@ohos.multimedia.audio` 的实际类还没写（属 T-0601 及后续）。
 4. **降噪只压间歇噪声**：不压与琴声同时存在的宽带噪声；没有谱减/离线报告模式。

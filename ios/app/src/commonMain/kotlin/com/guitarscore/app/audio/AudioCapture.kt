@@ -40,6 +40,14 @@ data class CaptureSnapshot(
     val platformName: String = "",
     val sampleRateHz: Int = 0,
     val frameSizeSamples: Int = 0,
+    /**
+     * T-0007：平台每次回调**实际**交付的帧数（最近一块 / 最小 / 最大）。
+     * 与 [frameSizeSamples]（内部重分块配置值）分开：iOS 的 AVAudioEngine tap 曾请求 512 帧
+     * 却按 4800 帧=100 ms 交付，真实节拍只能从这里看。
+     */
+    val lastBlockFrames: Int = 0,
+    val minBlockFrames: Int = 0,
+    val maxBlockFrames: Int = 0,
     val blocks: Long = 0,
     val chunks: Long = 0,
     val samplesReceived: Long = 0,
@@ -124,6 +132,9 @@ class AudioCaptureSession(
     private var chunkCount = 0L
     private var samplesReceived = 0L
     private var droppedSamples = 0L
+    private var lastBlockFrames = 0
+    private var minBlockFrames = 0
+    private var maxBlockFrames = 0
     private var onsetCount = 0L
     private var onsetDspNanos = 0L
     private var lastOnset: OnsetEvent? = null
@@ -168,6 +179,9 @@ class AudioCaptureSession(
         chunkCount = 0
         samplesReceived = 0
         droppedSamples = 0
+        lastBlockFrames = 0
+        minBlockFrames = 0
+        maxBlockFrames = 0
         onsetCount = 0
         onsetDspNanos = 0
         lastOnset = null
@@ -178,6 +192,9 @@ class AudioCaptureSession(
             message = "正在请求麦克风…",
             sampleRateHz = 0,
             frameSizeSamples = 0,
+            lastBlockFrames = 0,
+            minBlockFrames = 0,
+            maxBlockFrames = 0,
             blocks = 0,
             chunks = 0,
             samplesReceived = 0,
@@ -236,8 +253,12 @@ class AudioCaptureSession(
         if (output.dspNanos > maxDspNanos) maxDspNanos = output.dspNanos
         blockCount++
         chunkCount += output.chunks.size
-        samplesReceived += block.samples.size / block.channelCount
+        val frames = block.samples.size / block.channelCount
+        samplesReceived += frames
         droppedSamples += block.droppedSamples
+        lastBlockFrames = frames
+        minBlockFrames = if (blockCount == 1L) frames else minOf(minBlockFrames, frames)
+        maxBlockFrames = maxOf(maxBlockFrames, frames)
         val current = analyzer ?: GuitarAudioAnalyzer(block.sampleRateHz).also {
             analyzer = it
             pitchTracker = it.createTracker()
@@ -272,6 +293,9 @@ class AudioCaptureSession(
             platformName = platform.platformName,
             sampleRateHz = block.sampleRateHz,
             frameSizeSamples = config.frameSizeSamples,
+            lastBlockFrames = lastBlockFrames,
+            minBlockFrames = minBlockFrames,
+            maxBlockFrames = maxBlockFrames,
             blocks = blockCount,
             chunks = chunkCount,
             samplesReceived = samplesReceived,
