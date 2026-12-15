@@ -87,7 +87,13 @@ tarrega-lagrima-e: 出现 unsolvable [UnsolvableNote(linearIndex=4,
 
 ### 5.1 G0 与提交
 
-（提交后回填：ADR / 引擎 / 复检记账各自的 G0 结果与提交号。）
+- `3d6daf1 docs(adr): ADR-040 H-23 大跳硬违反与全空弦豁免（T-0203）` — A0 G0 通过
+  （KMP jvm+iosArm64、视觉回归 10/10、写权 6 文件全在范围内、契约快照未变；
+  规模 6 文件 / 199 行）。
+- `1aaddb4 feat(fingering): H-23 单次换把超 7 品硬违反与全空弦豁免（T-0203）` —
+  A1 G0 通过（KMP jvm+iosArm64、视觉回归 10/10、写权 6 文件全在 A1 范围内、
+  契约快照未变；规模 6 文件 / 267 行）。
+- 本笔 `docs(handoff)` 只补本小节；G0 结果写在这里（A1 范围）。
 
 ## 6. 限制与未交付
 
