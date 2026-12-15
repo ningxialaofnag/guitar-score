@@ -204,7 +204,7 @@ score-lint route-metrics
 | 指标 | 五首 前（§7.1） | 五首 后 | 十段 前（§7.1） | 十段 后 |
 |---|---:|---:|---:|---:|
 | 前三覆盖（音） | 78.0% | **95.1%** | 75.4% | **94.3%** |
-| 前三覆盖（曲） | 0/5 | 0/5 | 5/10 | **6/10** |
+| 前三覆盖（曲） | 0/5 | 0/5 | 3/10（§6 记录，§7.1 未复测） | **6/10** |
 | top-1 一致 | 72.1% | 72.1%（不变） | 68.9% | 68.9%（不变） |
 | 单声部 / 复音 top-1 | 89.1% / 63.1% | 89.1% / 63.1% | 71.4% / 68.3% | 71.4% / 68.3% |
 | 弦品一致 | 99.7% | 99.7% | 92.6% | 92.6% |
@@ -235,7 +235,7 @@ tools/score-lint/build/install/score-lint/bin/score-lint route-metrics --dir cor
 ```
 
 代码位置：`BeamFingeringSolver.execute` 的候选选择、`Objective.CLASSIC_POSITIONS` 的
-比较器/`beats` 与 `anchorPenalty`/`fingerSum` 三个辅助量；新增用例在
+比较器/`beats` 与 `anchorPenalty`/`fingerPenalty`/`fingerSum` 辅助量；新增用例在
 `BeamFingeringSolverTest`（`classicPositionsPrefersIndexAnchoredShape`、
 `classicPositionsPrefersBarreOverExtraFinger`、`alternativeDistinctCandidatesFillUpToMaxCandidates`）。
 
