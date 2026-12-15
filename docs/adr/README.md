@@ -2677,6 +2677,85 @@ leftExtent[i+1]` 待字形落地后收紧」。真实 MusicXML 导入已经会�
   `docs/handoff/route-accidental.md`（新）、`route-diff.md`、`route-min-width.md`、
   `agents/status.yaml` 的 T-0301/T-0306。
 
+### ADR-049：节奏字形——符干/符尾/符杠与空心符头（L-D6b，T-0301）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6b）、T-0306（视觉回归）
+- 证据：`core/layout` 的 `RhythmModel.kt`（新）/`GlyphFactory.kt`/
+  `LayoutModel.kt`/`MinWidthModel.kt`/`LayoutRules.kt`/`ScoreLayoutEngine.kt`，
+  `ui/render` 的 `Smufl.kt`/`SystemPainter.kt`；`RhythmGlyphTest` 21 例、
+  `RendererContractTest` +2、`LayoutContractEdgeTest` 版本断言；`:core:layout:jvmTest`
+  121→142、`:ui:jvmTest` 81→83、全仓 `jvmTest` 1315 例全绿；视觉扩到 12 例、旧 11 张
+  按新规则重出并逐张查看、12/12 0 px；iOS arm64/Android assembleDebug 通过；G0 记录
+  见 `git log`；详见 [`docs/handoff/route-rhythm.md`](../handoff/route-rhythm.md)。
+
+#### 背景
+
+路线 §5.3/§6.2 要求符干、符尾、符杠由排版层产出；§4.2–4.3 要求它们进入 `width5`。
+L-D6a 之后 `GlyphFactory` 仍只发实心符头，没有符干/符尾/符杠；`ui/SystemPainter` 把
+`stem` 等当未知 kind 跳过。契约 `Event` 已有 `duration_tick`、`stem_direction`、
+`beam_group_id` 三个字段，因此本批不需要契约 PATCH。问题在于：`Event` 没有
+`type`/`dot` 字段，且符杠组跨列、方向与长度要由整组决定，不能按单个字形临时补画。
+
+#### 决定
+
+1. **时值由 `duration_tick` 推导**：四分音符为 1，按 4/2/1/0.5/0.25/0.125/0.0625
+   向下取最大基本时值；附点与三连音落到正确的基本时值，附点本身仍留后续与契约
+   PATCH。0 tick（装饰音）不发射节奏字形。`NoteValue` 同时给出符尾层数与是否需要符干。
+2. **空心符头**：二分/全音符的 `notehead.text` 写 `"half"`/`"whole"`；渲染层两种都用
+   Bravura 二分符头（`NOTEHEAD_HALF`）。**不选** `noteheadWhole`：其墨迹宽 1.688 space
+   会超出 1.18 space 的排版盒；二分与全音符由「有没有符干」区分。其余 `notehead.text`
+   保持 null/实心（与旧输出逐字形相同）。
+3. **符干**：开放 `kind="stem"`，实心矩形；上符干贴符头右缘、从最低符头中心向上伸到
+   「最高符头中心 − 3.5 space」；下符干贴左缘、反向。方向优先级：显式
+   `Event.stem_direction` > 有效符杠组方向 > 列默认方向（中线以下向上、以上向下；
+   跨中线和弦按离中线更远一侧，相等向下）。同列和弦/多声部共用一根符干；装饰音与
+   全音符不画符干；`NONE` 标注层级仍发射（节奏不是指法提示）。
+4. **符尾**：开放 `kind="flag"`，`text` 是语义 token（`"eighth_up"` /
+   `"sixteenth_down"` 等）；`Smufl.flag` 映射到 Bravura U+E240 起的码位，无音乐字体
+   退化为短斜线。关键约定：上符干墨迹从杆端**向下**、下符干**向上**，渲染层对齐墨迹
+   顶/底到杆端，不按盒中心。符尾只向右伸，只扩大右包络：上符干 1.84 space、下符干
+   0.76 space（默认值）。
+5. **符杠**：有效组要求至少两列、组内每个事件八分及更短（无休止/装饰音）；单列或含
+   四分音的组退回逐音符尾。组方向由组内显式声明或整组音高决定；主符杠跨全组，第
+   2..N 层只覆盖 `flags > level` 的连续列，单列发短桩（组首向右、组尾/孤立向左）。
+   符杠当前是水平矩形（`kind="beam"`），无斜杠/缺口。符杠组加入
+   `blockedBoundaries` 的差分禁断，保证不跨 system。
+6. **横向模型**：`MinWidthModel` 接收 `ticksPerQuarter` 与有效 `beamedGroups`；
+   逐音符尾时 `width5 = 符头 + 临时记号 + flag_width`，右包络按符干右缘 + 符尾宽取
+   实际值；有效符杠组内不逐音符尾，因此不计符尾宽；符干位于符头半宽内、不单列；
+   `widthT` 不变。**不选**「所有短音符一律按符尾宽度预留」：成杠音符的符杠在列间，
+   这样会在每个成杠列右多留 1.25 space，与实际的列包络不一致。
+7. 规则与缓存键：`LayoutRules` 新增 `stem_length_spaces=3.5`、
+   `stem_thickness_spaces=0.10`、`flag_width_spaces=1.25`、`flag_height_spaces=3.9`、
+   `beam_thickness_spaces=0.50`、`beam_gap_spaces=0.25`、
+   `beam_stub_width_spaces=1.25`；规则版本 1.6.0→1.7.0（演奏预设同步）、
+   `ENGINE_VERSION` 0.9.0→0.10.0；`contracts/` 未改。
+8. **视觉门禁**：新增第 12 个用例 `12-rhythm`（全/二分、符干上下、逐音符尾、八分/
+   十六分符杠）；因所有旧用例的四分音符第一次有了符干，11 张旧基线按新规则重出并
+   逐张查看（不是旧基线未变）。`_ci/visual-check.sh` 与 `VisualMain`/README 的用例数
+   同步到 12。
+
+#### 后果
+
+- 正面：节奏第一次在排版/渲染层自洽——空心符头、符干方向、符尾和多层符杠都由
+  `GlyphFactory` 产出；成杠组不跨行；`NONE` 仍保留节奏；宽度模型让窄间距下的符尾
+  不撞下一列；渲染层对符尾的杆端对齐有专门的回归断言。
+- 代价：所有旧视觉基线都因新增符干而变化（已人工看图后重出）；`stem`/`beam` 等
+  未知 kind 样例测试从 `stem` 改为 `tie`；`flag_width_spaces` 等 7 个新规则字段进入
+  规则版本与 `layout_id`。
+- 未做（留 L-D6c/L-D10）：附点、延音线/连音线弧、休止符时值字形、斜符杠/缺口、
+  装饰音符干、系统上留白按符干重算、同列多声部独立符干、高把位密集 16 分整页场景；
+  `stem`/`flag`/`beam` 未进 `VerticalAvoidance` 的障碍/优先级集合；真实导入谱逐页
+  视觉未复核。
+- 影响：`core/layout`（`RhythmModel` 新文件、`GlyphFactory`/`LayoutModel`/
+  `MinWidthModel`/`LayoutRules`/`ScoreLayoutEngine` 及测试）、`ui/render`
+  （`Smufl`/`SystemPainter`/`RendererContractTest`）、`core-test/visual`
+  （VisualMain/README/baseline/manifest）、`_ci/visual-check.sh`、
+  `docs/handoff/route-rhythm.md`（新）、`route-min-width.md`、`route-diff.md`、
+  `agents/status.yaml` 的 T-0301/T-0306。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
