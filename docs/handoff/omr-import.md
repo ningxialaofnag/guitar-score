@@ -82,7 +82,9 @@ suspend fun recognizePickedFile(..., inspection: PageInspection? = null): Proofr
   左边整页预览、右边质量指标/warnings，右上「返回曲库」+「开始识别」。
 - 「开始识别」→ `startRecognition(..., precomputed = gate.inspection)`：不再重复解码，
   60 s 识别超时也从这里起算（解码与质量评分不再计入识别预算）。
-- 原有的「重试 / 翻页 / `--omr-demo`」路径 `stopAtQualityGate=false`，行为不变。
+- 原有的「重试 / `--omr-demo`」路径 `stopAtQualityGate=false`；识别前检查页的「上一页/下一页」
+  也走 `onReprocessPage`，但传 `stopAtQualityGate=true`，换页只重新解码和质量评分、不立即识别；
+  校对页翻页仍直接重新识别（未保存时先确认）。见 `omr-unsaved-guard.md`。
 - 质量报告抽出 `QualitySummary(quality)`，识别前检查页与校对页共用，避免两处格式漂移。
 - 校验阶段（warnings 为空）显示「页面质量没有警告，可以直接开始识别。」；有 warnings 时显示
   「有 N 条页面质量警告：识别仍可继续，但可能需要在识别后校对；建议返回后重拍或重选…」。
