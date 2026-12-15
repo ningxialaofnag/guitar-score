@@ -114,7 +114,8 @@ H-16：标记为泛音的音必须落在泛音点上；自然泛音在 12/7/5/4 
   72.4/99.7/96.7/0.49，十段 68.0/91.8/95.1/0.46，硬约束 0/0，逐项不变。
 - `:ios:app:compileKotlinIosArm64` 与 `:android:androidApp:assembleDebug` 通过。
 - 提交拆成 A0（节点表/ADR/文档）、A1（引擎）、A2（MusicXML）三个独立提交，
-  分别用对应角色跑 `_ci/g0.sh`（见 §6）。
+  分别用对应角色跑 `_ci/g0.sh`：A0 `148b884`、A1 `d206b4e`、A2 `62bc554`
+  均通过（KMP 目标编译、视觉回归 10/10、依赖方向、契约快照、写入边界、提交信息/规模）。
 
 ## 5. 限制与未交付
 
@@ -150,3 +151,6 @@ H-16：标记为泛音的音必须落在泛音点上；自然泛音在 12/7/5/4 
 - 实跑：`./gradlew jvmTest`、`./gradlew :ios:app:compileKotlinIosArm64
   :android:androidApp:assembleDebug`、`route-metrics` 默认与
   `--dir core-test/route-segments/scores`
+- G0：`G0_RANGE=148b884^..148b884 ROLE=A0 bash _ci/g0.sh`、
+  `G0_RANGE=d206b4e^..d206b4e ROLE=A1 bash _ci/g0.sh`、
+  `G0_RANGE=62bc554^..62bc554 ROLE=A2 bash _ci/g0.sh` 均通过。
