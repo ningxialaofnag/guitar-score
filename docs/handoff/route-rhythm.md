@@ -9,7 +9,7 @@
 > 后续（2026-12-16）：本文「未做」中的延音线/连音线弧已由 L-D6c 补上，见
 > [`route-arcs.md`](route-arcs.md)；斜符杠已由 L-D6f 补上，见
 > [`route-beam-slope.md`](route-beam-slope.md)；装饰音独立列与小符头/符干/斜杠已由
-> L-D6g 补上，见 [`route-grace.md`](route-grace.md)。系统留白/gap 由 L-D6h 按行实测补上，见 [`route-vertical-extents.md`](route-vertical-extents.md)。符杠缺口由 L-D6k 补上（[`route-beam-gap.md`](route-beam-gap.md)）、装饰音类型/符尾由 L-D6l 补上（[`route-grace-types.md`](route-grace-types.md)）；128 分及更短休止与弧参与纵向测量等其余限制仍以本文为准。
+> L-D6g 补上，见 [`route-grace.md`](route-grace.md)。系统留白/gap 由 L-D6h 按行实测补上，见 [`route-vertical-extents.md`](route-vertical-extents.md)。符杠缺口由 L-D6k 补上（[`route-beam-gap.md`](route-beam-gap.md)）、装饰音类型/符尾由 L-D6l 补上（[`route-grace-types.md`](route-grace-types.md)）；128–1024 分时值由 L-D6m 补上（[`route-short-rests.md`](route-short-rests.md)）。弧参与纵向测量等其余限制仍以本文为准。
 
 ---
 
@@ -30,8 +30,8 @@ L-D6 的节奏字形落地：`GlyphFactory` 从契约 `Event.duration_tick` 推�
 iOS arm64 与 Android `assembleDebug` 编译通过。（上段是 L-D6b 当时状态；此后
 L-D6c 弧、L-D6d 附点、L-D6e 休止符时值、L-D6f 斜符杠、L-D6g 装饰音小符头/符干/
 斜杠均已落地；L-D6h 补上逐行纵向实测（上/下留白与 gap）；L-D6i 力度、L-D6j 调号/拍号、
-L-D6k 符杠缺口、L-D6l 装饰音类型/符尾/斜杠语义均已落地。仍缺 128 分及更短休止与
-弧参与纵向测量。**L-D6 仅剩 128 分及更短休止**。）
+L-D6k 符杠缺口、L-D6l 装饰音类型/符尾/斜杠语义、L-D6m 128–1024 分时值均已落地。
+仍缺弧参与纵向测量。**L-D6 的时间/字体项已全部补齐**。）
 
 ## 1. 路线规格与差异
 
@@ -83,8 +83,8 @@ kind 走未知跳过。契约 `Event` 已带 `stem_direction`（枚举 UP/DOWN�
 
 - 每个未成杠的八分及更短音符发一个 `flag` 字形；`text` 是开放语义 token
   `"eighth_up"` / `"sixteenth_down"` 等，渲染层 `Smufl.flag(token)` 映射到 Bravura
-  U+E240..（`eighth`/`sixteenth`/`thirty_second`/`sixty_fourth`；128 分只做了渲染层
-  映射，时值枚举当前上限 64 分）。
+  U+E240..（`eighth`/`sixteenth`/`thirty_second`/`sixty_fourth`；L-D6m 起时值枚举
+  扩到 128–1024 分，对应 `hundred_twenty_eighth`…`thousand_twenty_fourth`）。
 - 只从符干右缘向右伸，因此**只扩大右包络**：上符干 `+0.59 + 1.25 = 1.84` space，
   下符干 `−0.59 + 0.10 + 1.25 = 0.76` space；`flag_width_spaces=1.25`，
   `flag_height_spaces=3.9`（盒只是元数据，渲染按真实字体墨迹对齐）。
@@ -170,7 +170,7 @@ kind 走未知跳过。契约 `Event` 已带 `stem_direction`（枚举 UP/DOWN�
 4. **装饰音**：L-D6g 已画小符头/缩小的符干/斜杠并独立成列；L-D6l 起契约 1.2.0 的
    `grace_type`/`grace_slash` 驱动 1–8 层缩放符尾（eighth–1024th）、斜杠开关与缩放附点
    （[`route-grace-types.md`](route-grace-types.md)）；仍不连杠，quarter+ 仍画小黑符头/符干；
-5. **休止符**：L-D6e 已按 `duration_tick` 画全/二分/四分/八分/十六分/三十二分/六十四分；128 分及更短仍未支持，`display-step` 未进契约；
+5. **休止符**：L-D6e 已按 `duration_tick` 画全/二分/四分/八分/十六分/三十二分/六十四分；128–1024 分已由 L-D6m 补上，`display-step` 未进契约；
 6. **附点**：L-D6d 已补 `Event.dots`（契约 1.1.0）与附点字形；和弦第二度点仍不横向错开；
 7. **连音线/延音线弧**：L-D6c 已发 `tie`/`slur`；多弧错层与纵向避让未做；
 8. **L-D10 场景**：高把位密集 16 分的整页/视觉场景未补；本批只加了单元测试与
@@ -185,6 +185,6 @@ kind 走未知跳过。契约 `Event` 已带 `stem_direction`（枚举 UP/DOWN�
 
 1. L-D6c 连音线/延音线弧已完成（`route-arcs.md`）；
 2. L-D6d 附点已完成（契约 1.1.0 `Event.dots`；`route-dots.md`、ADR-051）；
-3. 休止符时值字形已完成（L-D6e）；装饰音符干/小符头/斜杠已完成（L-D6g），装饰音类型/符尾/斜杠语义/缩放附点已完成（L-D6l，`route-grace-types.md`、ADR-064）；128 分及更短休止仍缺；
+3. 休止符时值字形已完成（L-D6e）；装饰音符干/小符头/斜杠已完成（L-D6g），装饰音类型/符尾/斜杠语义/缩放附点已完成（L-D6l，`route-grace-types.md`、ADR-064）；128–1024 分休止已由 L-D6m 补上；
 4. 符杠缺口（系统上留白按符干重算已由 L-D6h 补上）；
 5. L-D10 高把位密集 16 分整页视觉场景、带临时记号和弦场景。

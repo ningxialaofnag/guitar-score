@@ -18,7 +18,7 @@
 
 **L-D6 仍部分对齐**：符杠缺口由 L-D6k 补、装饰音类型/符尾由 L-D6l 补（见
 [`route-beam-gap.md`](route-beam-gap.md)、[`route-grace-types.md`](route-grace-types.md)）；
-仍剩 128 分及更短休止；延音线/连音线弧仍不参与本批测量。
+当时仍剩 128 分及更短休止（后续 L-D6m 已补，见 `route-short-rests.md`）；延音线/连音线弧仍不参与本批测量。
 
 ## 1. 为什么先做逐行纵向实测
 

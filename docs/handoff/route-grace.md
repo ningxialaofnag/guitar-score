@@ -139,4 +139,4 @@ m2 有高/低两个装饰音。`16-grace-notes` 的 20 个事件中 8 个是装�
 3. L-D10 高把位密集 16 分整页视觉场景、三声部交织、四音和弦+临时记号；
 4. ~~若要画装饰音类型（八分/十六分符尾、可选斜杠），先立契约 PATCH/RFC~~ —— **L-D6l 已落**
    （契约 1.2.0 `grace_type`/`grace_slash`；[`route-grace-types.md`](route-grace-types.md)、
-   ADR-064）。剩余：128 分及更短休止、装饰音连杠、斜杠穿符干、quarter+ 空心符头。
+   ADR-064）。剩余：128 分及更短休止（随后由 L-D6m 补上，见 [`route-short-rests.md`](route-short-rests.md)）、装饰音连杠、斜杠穿符干、quarter+ 空心符头。

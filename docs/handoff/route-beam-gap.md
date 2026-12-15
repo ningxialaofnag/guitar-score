@@ -132,8 +132,8 @@ omr 258、righthand 39、semantic 83、theory 32、ios:app 179、ui 101）。
 
 ## 4. 下一步
 
-1. L-D6 剩余：128 分及更短休止（装饰音类型/符尾已由 L-D6l 补，见 [`route-grace-types.md`](route-grace-types.md)、ADR-064）；
-2. 128 分及更短休止；
+1. L-D6 剩余：128 分及更短休止（装饰音类型/符尾已由 L-D6l 补，见 [`route-grace-types.md`](route-grace-types.md)、ADR-064；休止符随后由 L-D6m 补，见 [`route-short-rests.md`](route-short-rests.md)、ADR-065）；
+2. 128 分及更短休止（随后由 L-D6m 补上，见 [`route-short-rests.md`](route-short-rests.md)）；
 3. 拍号逐行重复风格选项、`C`/`¢`、调号非零→非零还原号；
 4. 同向声部跨列统一 voice lane、TAB 是否跟随的裁决；
 5. 力度横向分区/发夹线、弧参与 `SystemVerticalExtents`；

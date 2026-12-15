@@ -3673,6 +3673,63 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `docs/handoff/route-grace-types.md`（新）、`route-diff.md`、`agents/status.yaml`、
   `docs/PROGRESS.md`。
 
+### ADR-065：时值枚举扩到 1024 分与短休止符码位（L-D6m，T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6 的「128 分及更短休止」项）、T-0306（视觉回归）
+- 证据：`core/layout/.../RhythmModel.kt` 的 `NoteValue` 新增四个枚举值与兜底改动；
+  `ui/.../Smufl.kt` 新增 `REST_HUNDRED_TWENTY_EIGHTH..REST_THOUSAND_TWENTY_FOURTH`
+  与 `rest(wire)` 映射；`RestGlyphTest`（layout）+1 例、`RhythmGlyphTest` +2 例、
+  `RestGlyphTest`（ui）断言扩展；`:core:layout:jvmTest` 254→257、`:ui:jvmTest` 保持 102、
+  全仓 `jvmTest` 1455→1458 全绿；新增视觉 `27-short-rests`（13 事件、64 字形、
+  `flag=5`、`rest=5`、TPQ 3840），旧 26 张逐文件未变、27/27 0 px，基线 26→27 张、
+  504→526 KB；iOS arm64、ui arm64、ios:app 与 Android assembleDebug 通过；详见
+  [`docs/handoff/route-short-rests.md`](../handoff/route-short-rests.md)。
+
+#### 背景
+
+- L-D6e 的 `Rhythm.restValueOf` 复用 `Rhythm.valueOf`，而后者兜底到 64 分；128 分及
+  更短休止符全部画成 64 分休止符。
+- 同一 `NoteValue` 也决定普通音符符尾层数；L-D6l 只为装饰音按 `<type>` 单独映射了
+  5–8 层符尾（`Smufl.flag` 已有 E248–E24F），没有扩普通时值上限。
+- `Smufl.rest` 只到 `sixty_fourth`（E4E9），缺 128th–1024th 的 E4EA–E4ED。
+
+#### 决定
+
+1. **扩 `NoteValue` 而不是另建休止符枚举**：新增 `HUNDRED_TWENTY_EIGHTH`（flags=5）、
+   `TWO_HUNDRED_FIFTY_SIXTH`（6）、`FIVE_HUNDRED_TWELFTH`（7）、
+   `THOUSAND_TWENTY_FOURTH`（8）；`valueOf` 兜底改为 `THOUSAND_TWENTY_FOURTH`。
+   音符与休止符共用同一时值映射，普通音符也随 `Smufl.flag` 获得 5–8 层符尾。
+2. **token 命名沿用符尾名**：`NoteValue.wire = name.lowercase()` 生成
+   `hundred_twenty_eighth` / `two_hundred_fifty_sixth` / `five_hundred_twelfth` /
+   `thousand_twenty_fourth`，与 `Smufl.flag`、L-D6l 装饰音 token 一致。
+3. **`Smufl.rest` 新增 `U+E4EA..U+E4ED`**：与 Bravura cmap 核对；null/未知仍退回四分。
+4. **不加契约字段、不改 MusicXML**：普通音符 `<type>` 不进契约，时值由
+   `duration_tick` 反推；`Rhythm.restValueOf` 的全小节休止判定不变。
+5. **精度口径**：1024 分需要 `ticks_per_quarter` 是 256 的整数倍；不引入分数 tick，
+   也不自动提升 TPQ；更短于 1024 分的时值按 1024 分处理。
+6. **版本**：无新规则字段但布局行为变化，规则 `1.16.0→1.17.0`（演奏预设
+   `1.17.0-space2.88mm`）、`ENGINE_VERSION 0.25.0→0.26.0`；`RenderRules` 不变。
+7. **视觉**：新增 `27-short-rests`，TPQ 3840，4/4 共 15360 tick；3 四分 + 3 十六分 +
+   32 分 + 64 分音符与 128/256/512/1024×2 休止符。
+
+#### 后果
+
+- 正面：L-D6 清单的「128 分及更短休止」关闭；休止符与普通音符的时值字形到 1024 分
+  连续；旧 64 分及以上的谱面几何与基线零变化；无契约/RFC 成本。
+- 代价/已知边界：TPQ 不足 256 整数倍时 1024 分无法精确表示（仍向下取整到相邻基本值）；
+  普通音符 `<type>` 仍不落库；8 层符杠的真实可读性未在出版谱复核；无音乐字体降级
+  仍不区分时值；全小节休止仍靠时长识别。
+- 未做（后续）：纯五线谱重排（L-D4）、弧参与纵向测量、带符杠 5–8 层混合时值、
+  真实谱逐页抽查。
+- 影响：`core/layout`（`RhythmModel.kt`、`LayoutRules.kt`、`ScoreLayoutEngine.kt`、
+  `RestGlyphTest.kt`、`RhythmGlyphTest.kt`、`LayoutContractEdgeTest.kt`）、
+  `ui`（`Smufl.kt`、`RestGlyphTest.kt`）、`core-test/visual`（`VisualMain.kt`、
+  `README.md`、`visual.init.gradle`、`baseline/manifest.txt`、`baseline/27-short-rests.png`）、
+  `_ci/visual-check.sh`、`docs/handoff/route-short-rests.md`（新）、
+  `docs/handoff/route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
