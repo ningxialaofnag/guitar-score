@@ -47,6 +47,9 @@ T-0601 鸿蒙真机验收到手后按 `docs/handoff/harmony-compat.md` §5 的�
 - 本机已有 `/tmp/osmd-corpus-fixed/clear/p01.png … p10.png`（与 T-0008 的 10 页清晰语料同一批）。
   `/tmp` 被清后用 `tools/omr-corpus/README.md` 的「OSMD 语料一键步骤」重建
   （`render_osmd.js` → `build_printed_corpus.py --out /tmp/osmd-corpus-fixed`）。
+- **测试包已打好在 `dist/n24/`**（`pages/` 10 张 PNG、`truth/` 10 份真值、`n24-record.csv`、`README.md`，
+  约 0.8 MB；`dist/` 不入 git，重建方式同上或见 `tools/omr-corpus/README.md`）。把 `pages/` 里的 PNG 传到
+  iPad 即可；`truth/` 只给组织者核对，不要给测试者看。
 - 把 10 张 PNG 弄到 iPad 的「文件」App（隔空投送 / iCloud Drive / 数据线都行），**保留 `pXX.png` 文件名**；
   App 里用「识别导入 → 文件」按文件名选页。
 - 参考：这 10 页在 homr-kotlin 基准上音符级 429/429（F1 1.000）；但 App 校对页还带乐理校验，
@@ -75,15 +78,20 @@ T-0601 鸿蒙真机验收到手后按 `docs/handoff/harmony-compat.md` §5 的�
 
 ```csv
 page,tester,seconds,elapsed_ms,errors,warns,infos,acknowledged,saved,note
-p01,A,0,0,0,0,0,0,是,
+p01,A,52.5,4140,0,0,0,0,是,示例行（真实结果请替换）
 ```
 
 - `seconds`：秒表读数，精确到 0.5 秒；`elapsed_ms`：校对页右上角识别耗时；
 - `errors/warns/infos`：保存时「校验 X 错 · Y 警 · Z 提」；`acknowledged`：本次用过几次「确认保留」；
 - `note`：任何卡住、改不了的错误、与谱面对不上的地方。
 
-### 1.6 结果核对（由 DSH 做，不用人做）
+### 1.6 结果核对与汇总（由 DSH/组织者做，不用测试者做）
 
+- 先把记录表汇总成 N-24 数字（逐页三人中位数、缺页/重复/无效用时/未保存、通过判定）：
+  ```bash
+  python3 tools/omr-corpus/n24_timing.py --csv dist/n24/n24-record.csv --mode formal
+  # 内测口径用 --mode internal；退出码 0 = 10 页齐全且全部通过，1 = 有缺页或未通过，2 = CSV 输入有问题
+  ```
 - 全部会话结束后，把 iPad 解锁连 Mac，取回保存的曲谱：
   ```bash
   xcrun devicectl device copy from --device 00008103-001C38AA2223001E \
@@ -91,7 +99,7 @@ p01,A,0,0,0,0,0,0,是,
     --source Documents/Library --destination /tmp/ipad-library
   ```
   （日期/设备以当次为准；失败时也可从「保存到曲库」后 App 的 Library 目录另行取回。）
-- 用 `tools/omr-corpus/compare.py` 对 `/tmp/omr-corpus/truth/p01..p10.tsv` 重算 F1，确认保存的谱与真值一致；
+- 用 `tools/omr-corpus/compare.py` 对 `dist/n24/truth/p01..p10.tsv`（或 `/tmp/omr-corpus/truth`）重算 F1，确认保存的谱与真值一致；
   数据回填本文件后，由 DSH 汇总写入 T-0507 交接。
 
 ### 1.7 结果（待填）
