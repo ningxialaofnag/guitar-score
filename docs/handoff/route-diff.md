@@ -61,7 +61,7 @@
 | H-05 | 延音目标弦品与前驱一致 | `HardConstraintFilter` 的 `TIE_*` 三类检查 + `BeamFingeringSolver` 的 `activeTies` / `augment` 强制保持 | 已有 |
 | H-06 | 连音两端同弦 | `BeamFingeringSolver.slurTargetsSatisfied` 要求 `placement.stringNumber == constraint.sourceString` | 已有 |
 | H-07 | 连音目标右手不拨 | `RightHandPass` 将 `slurTargets` 全部跳过；同弦由 H-06 保证 | 已有 |
-| H-08 | 滑音起止同弦且品差=音高差 | 引擎有 `SlurKind.SLIDE` 分支且同弦由 H-06 保证；但 `FingeringSolverImpl` 说明从 `LinearTimeline` 拿不到 `Score.slurs.kind`，一律按 `LEGATO` 处理，`is_slide` 恒 false | **未见**（受输入模型缺种类影响） |
+| H-08 | 滑音起止同弦且品差=音高差 | 2026-12-16 已落：`LinearEvent.slur_kinds` 由 A2 展开带出，`FingeringSolverImpl` 读取连音种类（缺 map 才退回 `LEGATO`），滑音两端 `is_slide=true`；`BeamFingeringSolver.slurTargetsSatisfied` 强制同弦（H-06），同弦下品差等于音高差；五首/十段 H10/H11 4→0、3→0（`route-metrics.md` §7） | **已对齐（引擎侧）** |
 | H-10 | 手指编号与品位顺序一致（允许跨品） | `HandShape` 构造按手指号升序检查品非递减 | 已有 |
 | H-11 | 伸展跨度按把位分段查表，禁止固定品数 | 2026-12-16 已落：`PositionSpanBand`（路线 §6.1 表）作为默认硬约束；`HandShapeEnumerator` 叶子按实际 position 校验跨度与每指可及，搜索期用全表最宽 6 品安全预剪枝；旧固定 `maxStretch=1` 仅保留为显式覆盖。见 `docs/handoff/route-stretch.md`、ADR-035 | **已对齐**。表值是路线初始工程值，尚未用演奏者样本标定 |
 | H-12 | 横按覆盖指定弦范围内的所有弦 | `HandShape`/`Barre` 用 `stringRange` 连续区间，要求 1..6 且覆盖区间等于按响弦最小..最大；区间内空弦报错 | 已有（按“覆盖=弦区间”建模，非按每个不发声弦单独判断） |
@@ -72,7 +72,7 @@
 | H-20 | 换把必须在可用时间窗内 | `HardConstraintFilter` 的换把模型：`availableMs = nextOnset - curOnset`，`ratio = required/available`，超阈值拒绝 | 已有（阈值 1.4× 等为初始工程值） |
 | H-21 | 时间不够判不可行，不是罚分 | 同上，`checkTransition` 返回不可行，`BeamFingeringSolver` 直接剪枝 | 已有 |
 | H-22 | 保留音未释放前手指不得他用 | `BeamFingeringSolver` 在转移时把仍按住音 `augment` 进目标手型；`HardConstraintFilter` 的 tie 检查兜底 | 已有 |
-| H-23 | 同一次换把不得跨越超过 7 品，超了必须拆两次并有中间落脚 | `HardConstraintConfig.largeJumpFrets=7` 只产生 `isLargeJump` 提示与高代价；源码明确“大跳不是硬违反” | **未对齐**。按新路线应改为硬约束，或作者确认保留现有设计（现文档 §7.7 说不是硬违反） |
+| H-23 | 同一次换把不得跨越超过 7 品，超了必须拆两次并有中间落脚 | 2026-12-16 已落：`ShiftAssessment.exceedsMaxJump` + `HardConstraintKind.LARGE_JUMP_NOT_SPLIT`（`HARD_LARGE_JUMP_NOT_SPLIT`）；相邻两事件簇有效品距 > `largeJumpFrets`（默认 7）且两端手型都有按弦音 → 硬违反，求解器剪枝；中间有事件簇时逐转移检查等价于「拆两次」，不生成虚拟落脚；源/目标全空弦（无按弦锚点）不适用（Lágrima 第 1→2 小节常规写法，反例与裁决见 ADR-040）；恰好 7 品合法，仍计 `isLargeJump` 软代价。`HardConstraintFilterTest` 4 例、`HardConstraintRecheck`/`Test` 新增 H23；`:core:fingering:jvmTest` 286→290、全仓 `jvmTest` 1207→1211；黄金集/十段 route-metrics 逐项不变。见 `route-large-jump.md`、ADR-040 | **已对齐（引擎侧 + 黄金集独立复检）**。`route-metrics` 的 H 列仍只统计 H1–H5/H10–H11；>7 品且谱面没有中间事件簇的转移会判无解 | 后续：工具侧 H-23 计数；H-32 反复一致性与 §6.4 空弦软权重 |
 | H-30 | 同一事件簇所有音由同一手型覆盖 | `BeamFingeringSolver` 状态是每个事件一个 `HandShape`，`HandShape` 覆盖该簇全部音 | 已有 |
 | H-31 | 每音有且只有一个弦品分配（无解除外） | 事件无合法手型即 `unsolvable`（`FingeringSolverImpl`/`BeamFingeringSolver`），不返回半成品 | 已有 |
 | H-32 | 反复展开后同一小节两遍的指法必须一致 | 契约 `LinearTimeline` 可含同一 `note_id` 的多遍事件；求解器逐个线性事件独立求，未看到强制“同 note_id 两遍相同”的约束；`LayoutModel` 只负责印刷一次 | **未见** |
@@ -130,13 +130,12 @@
 2. 坐标唯一来源、游标、批注锚点已对齐，保持；
 3. 右手后置、空弦软代价、`TensionModel` 分段软代价保留；
 4. 束宽维持 64（F-09 优先于路线 §6.5 的初始值 8），但记录作者需改路线文本或解除 F-09；
-5. 明确未对齐且以路线为准的算法项：乐句切分、旋律优先、趋势、10 段回归集；排版侧：`minWidth` 宽度约束、标注四档、`needsFretLabel`、pima/圈号纵向分区、把位号、缺的符干/符梁等字形。按把位分段的硬伸展已于 2026-12-16 落地（F-09/H-11，`route-stretch.md`）。
+5. 明确未对齐且以路线为准的算法项：乐句切分、旋律优先、趋势、10 段回归集；排版侧：`minWidth` 宽度约束、标注四档、`needsFretLabel`、pima/圈号纵向分区、把位号、缺的符干/符梁等字形。按把位分段的硬伸展已于 2026-12-16 落地（F-09/H-11，`route-stretch.md`）；H-08 滑音种类消费与 H-23 大跳硬违反同日落地（`route-large-jump.md`、ADR-040）。
 
 **需要作者/A0 裁决（现有冻结项或契约冲突）：**
 
 - F-04 束宽 8 vs F-09 64；
 - F-02 三阶段 vs 详细方案 §7 的整体手型束搜索（新路线说以本路线为准，但会改变已标定的黄金集基线）；
-- H-23 7 品大跳是否从高代价改为硬约束；
 - C-1 `OmrOptions.detect_tab` 与 TAB 识别条款的契约清理；
 - C-3 `AnnotationLevel`/`needsFretLabel` 是加契约还是排版推导。
 

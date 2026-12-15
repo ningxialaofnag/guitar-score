@@ -1979,6 +1979,70 @@ H-16。路线写「自然泛音在 12/7/5/4 品附近，人工泛音单独处理
   `core/musicxml`（解析/导出）、`docs/handoff/route-harmonic.md`、
   `route-diff` 的 H-16/F-09 行。
 
+### ADR-040：H-23 超过 7 品、中间无可落脚事件簇是硬违反；全空弦手型不设把手锚点
+
+#### 背景
+
+路线 v1.0 H-23：「同一次换把不得跨越超过 7 个品；超过必须拆成两次，且中间要有可落脚
+的事件簇。」现有 `HardConstraintConfig.largeJumpFrets = 7` 只生成
+`ShiftAssessment.isLargeJump`（>=7）与软代价 `large_jump_extra`；硬可行性只看
+`required / available <= 1.4`，`HardConstraints.kt` 注释明确写「大跳不是硬违反」。
+route-diff 把 H-23 记为未对齐，任务卡问「7 品大跳是高代价还是硬不可行」。
+
+按路线「算法语义以路线为准」并走 ADR 裁决：改为硬约束。但字面应用时，Lágrima
+第 1 小节末（1 弦 12 品 E5）→ 第 2 小节首（6 弦空弦 E2）这种「松开左手弹低音空弦」
+的常规写法，有效品距 11 > 7、中间没有任何事件簇，黄金集立刻出现 unsolvable
+（实测 `tarrega-lagrima-e: n1-1-1 NO_FEASIBLE_TRANSITION`）。全空弦手型没有按弦音，
+左手不固定在琴颈上；代码把「开放把位」归一成 1 品只是距离计算的约定，不是把手锚点。
+
+#### 候选方案
+
+- **A. 维持高代价**：与路线 H-23 的「不得/必须」字面冲突；否决。
+- **B. 字面硬违反（所有相邻事件簇都算）**：Lágrima 的空弦低音写法直接无解；
+  否决（有实测反例）。
+- **C. 拆段计入时间**：把 >7 品的一次转移拆成虚拟多段、各加一份基础准备时间
+  （例如 2×90 + 22d）。仍没有「中间可落脚事件簇」，且会重标大量常规换把的
+  时间判定；与路线文字不符；否决。
+- **D. 硬违反，但只在两端都有按弦音（把手锚点）时适用；超过 7 品且中间无事件簇 →
+  `HARD_LARGE_JUMP_NOT_SPLIT`；有中间事件簇时逐转移检查，等价于拆成两次**（选中）。
+- **E. 允许虚拟事件簇作中间落脚**：在谱面没有时值的位置插入中间落点，输出指法与
+  实际演奏/听感不一致，契约也没有承载字段；否决。
+
+#### 决定
+
+选 **D**：
+
+- `ShiftAssessment` 新增 `exceedsMaxJump`（H-23 硬违反）与 `handAnchored`
+  （两端手型都有按弦音）；`isFeasible = ratio <= maxShiftRatio && !exceedsMaxJump`。
+  `isLargeJump` 仍是 `>= largeJumpFrets` 的软代价提示：恰好 7 品合法、仍加价。
+- `HardConstraintKind` 新增 `LARGE_JUMP_NOT_SPLIT("HARD_LARGE_JUMP_NOT_SPLIT")`；
+  违反消息写明 H-23、有效品距、上限，以及「中间没有可落脚的事件簇」。
+- `handAnchored = from.shape.stops.isNotEmpty() && to.shape.stops.isNotEmpty()`；
+  源或目标手型全是空弦时 H-23 不适用，其余时间/延音约束照旧。
+- `HardConstraintFilter.checkTransition` 返回 H-23 违反；求解器用它剪枝，失败路径
+  使该事件无可行手型并最终报 `NO_FEASIBLE_TRANSITION`，不返回违反解。
+- 有中间事件簇时，求解器逐事件簇推进，相邻两段转移各受同一条规则检查，等价于
+  路线说的「拆两次」，中间落脚点就是那个真实的事件簇。
+- 独立复检 `HardConstraintRecheck`（jvmTest）新增 H23：相邻发声事件簇两端都有按弦音
+  时，有效把位差不得超过 7；与引擎分开计算。`route-metrics` 的 H 列和
+  `HardConstraintVerifier` 不在本 ADR 范围，仍只统计 H1–H5 / H10–H11。
+- 不改契约；`ALGO_VERSION` 不升（沿用 H-11/H-15/H-16 的约束类改动口径）；
+  软代价与 `large_jump_extra` 保留。
+
+#### 后果
+
+- `HardConstraintFilterTest` 的 H-23 用例改为 4 例（7 品合法、8 品硬违反、阈值可配、
+  全空弦无锚点）；`HardConstraintRecheckTest` +1。`:core:fingering:jvmTest`
+  286→290、全仓 `jvmTest` 1207→1211 全绿。
+- 黄金集五首均有解且 H23 独立复检 0；route-metrics 五首
+  72.4/99.7/96.7/0.49、十段 68.0/91.8/95.1/0.46、H 0/0 逐项不变；
+  iOS arm64 与 Android `assembleDebug` 编译通过。
+- 限制：>7 品且乐谱里确实没有中间事件簇的转移会判无解（不生成虚拟落脚）；
+  全空弦豁免是本 ADR 的裁决口径；route-metrics 的硬约束列尚未纳入 H-23。
+- 影响：`core/fingering`（HardConstraints 与测试复检）、
+  `docs/handoff/route-large-jump.md`、`route-diff` 的 H-23/H-08 行、
+  `route-metrics.md` 的边界说明。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
