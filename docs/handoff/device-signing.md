@@ -199,3 +199,88 @@ TEAM_ID=XXXXXXXXXX bash ios/run_on_mac.sh
   然后重新 `open ios/build/macos-ipad/GuitarScore.app`。本会话没有代点该确认。
 - 结论：Mac 路径的构建、包装、签名、自动注册已通，**只剩 Gatekeeper 首次放行（用户）**；
   即便放行，T-0007 正式数据仍以 iPad 为准（Mac 是另一套音频栈，只能作旁证）。
+
+## 9. iPad 真机启动闪退根因与修复（2026-12-15 19:33–19:37）
+
+用户已在 iPad 上完成证书信任（设置→通用→VPN 与设备管理）；再次点图标仍然立刻闪退。
+这次不是签名问题，是**启动代码在 iPadOS 27 上被系统运行时断言打断**。
+
+### 9.1 设备控制台崩溃日志（xcrun devicectl 直接取真机）
+
+```bash
+xcrun devicectl device info files --device 00008103-001C38AA2223001E --domain-type systemCrashLogs
+# GuitarScore-2026-12-15-193319/193339/193356/193415/193430.ips（每次启动一份）
+xcrun devicectl device copy from --device 00008103-001C38AA2223001E \
+  --domain-type systemCrashLogs --source GuitarScore-2026-12-15-193430.ips --destination /tmp/ipad-crash.ips
+```
+
+日志字段（完整文件 `assets/ipad-crash-2026-12-15-193430.ips`，摘要
+`assets/ipad-crash-2026-12-15-excerpt.txt`）：
+
+| 项 | 值 | 结论 |
+|---|---|---|
+| codeSigningID / Team | `com.guitarscore.app` / `H2W6D9SVD3` | 签名与描述文件正常 |
+| developerMode | 1 | 开发者模式已开 |
+| codeSigningTrustLevel | 4 | 证书已被系统信任 |
+| exception | `EXC_BREAKPOINT`（SIGTRAP） | 代码 assert，不是 `SIGKILL`/签名校验 |
+| 栈顶 | `___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke` | App 未采用 UIScene 生命周期 |
+
+区分依据：签名/描述文件/信任问题一般报 `FBSOpenApplicationErrorDomain error 3`、`invalid code
+signature`、`profile has not been explicitly trusted`，且进程根本没起来；这次是进程已启动、在
+`UIApplication workspace:didCreateScene:` 里被 UIKit 的运行时问题断言打断——**启动代码崩溃**。
+
+### 9.2 修复
+
+- 根因：`ios/host/main.swift` 只有 `UIApplicationDelegate` 自己建 `UIWindow`，`Info.plist` 没有
+  `UIApplicationSceneManifest`。iPadOS 27.2.1 把「未采用 UIScene 生命周期」升级为致命问题。
+- `ios/host/main.swift`：`AppDelegate` 不再建窗口；新增
+  `@objc(SceneDelegate) class SceneDelegate: UIResponder, UIWindowSceneDelegate`，
+  在 `scene(_:willConnectTo:options:)` 里用 `UIWindow(windowScene:)` 装 `PedalHostViewController`。
+  `@objc(SceneDelegate)` 让 plist 里的类名不带模块前缀（swiftc 直编没有 Xcode 的
+  `PRODUCT_MODULE_NAME`）。
+- `ios/host/Info.plist`：新增 `UIApplicationSceneManifest`（单场景、`UIWindowSceneSessionRoleApplication`
+  → `SceneDelegate`）。Xcode 工程与 `ios/build_app.sh` 共用这份 plist，两处路径都自动生效。
+
+### 9.3 验证（同一台真机，不是模拟器）
+
+- **Xcode 目标确认**：`xcodebuild -project ios/xcode/GuitarScore.xcodeproj -scheme GuitarScore -showdestinations`
+  列出 `{ platform:iOS, arch:arm64, id:00008103-001C38AA2223001E, name:看谱PAD }`；
+  `ios/build/sign-and-install.sh` 日志第一行是
+  `-destination platform=iOS,id=2A9CF620-B744-51CE-B6E8-9AC5F1700109`，产物
+  `Release-iphoneos/GuitarScore.app`，随后 `devicectl device install app` 安装到这台 iPad。
+  所有真机构建都是 `platform:iOS`（arm64），没有落到模拟器。
+- **模拟器回归**：`ios/build_app.sh` 重新构建并在 iPad Pro 13" 模拟器启动，曲库正常显示。
+- **真机启动**：`xcrun devicectl device process launch --device 00008103-001C38AA2223001E
+  --terminate-existing com.guitarscore.app` 后 5 秒 `devicectl device info processes` 仍能看到
+  `GuitarScore.app/GuitarScore` 进程；`devicectl device capture screenshot` 显示曲库页
+  （`assets/device-ipad-library-2026-12-15.png`）。再次列 `systemCrashLogs`，最新一份仍是
+  19:34:30，**修复后没有新的 GuitarScore 崩溃日志**。
+
+### 9.4 T-0007 真机实测数据（同一台 iPad，2026-12-15 19:37）
+
+`devicectl device process launch ... -- --audio-check-start` 自动进入「听音自检」并开始采集。
+麦克风权限此前已授予，本次未再弹窗。iPadOS 27.2.1 / iPad Pro 12.9"（第 5 代）。UI 截图
+`assets/device-ipad-audio-check-2026-12-15.png`，实测当时有琴声输入（E2 81.14 Hz、-26.9 音分）。
+
+| 指标 | 实测值 |
+|---|---|
+| 采样率 | 48000 Hz |
+| 请求分块 | 512 帧（`installTapOnBus(bufferSize: 512)`） |
+| 实际每回调块 | **4800 帧 = 100 ms**（243 块 / 24.3 s，1166400 样本） |
+| 实测采集→回调 | **平均 104.6 ms**（最小 102.5 / 最大 106.8，243 块） |
+| 结构估计 | 7.3 ms（IOBufferDuration 约 5 ms + presentationLatency + 2 ms） |
+| DSP 平均 / 峰值 | 0.46 / 0.65 ms 每块 |
+| 起音 / 音高（同一段） | 起音 54 个；E2 81.14 Hz、-26.9 音分、置信 0.88；音高 6.12 ms/窗 |
+
+**结论与缺口**：采集链路已端到端可用（真机琴声 → Float PCM → 降噪 → 起音 → 音高），但
+`AVAudioEngine.installTapOnBus` 请求的 512 帧在真机上没有生效，实际按 100 ms 块交付，所以
+「实测采集→回调」104.6 ms、远超 N-14 的 20 ms 预算；结构估计 7.3 ms 不代表 tap 的交付节拍。
+DSP 本身 0.46 ms/块不是瓶颈。下一步要换成 `AVAudioSinkNode` 或 `AudioUnit` RemoteIO 拿真正的
+小缓冲（目标 512 帧 ≈ 10.7 ms 或 240 帧 ≈ 5 ms）；改完前 T-0007 的延迟项**不达标**、ADR-005
+仍是提议。当前 UI 的「分块 512 帧/块」显示的是配置值，不是实测值，修完一并改为显示实测每块帧数。
+
+### 9.5 证据文件
+
+- `assets/ipad-crash-2026-12-15-193430.ips`、`assets/ipad-crash-2026-12-15-excerpt.txt`
+- `assets/device-ipad-library-2026-12-15.png`（修复后真机曲库）
+- `assets/device-ipad-audio-check-2026-12-15.png`（真机自检：100 ms 块 / 104.6 ms 实测）

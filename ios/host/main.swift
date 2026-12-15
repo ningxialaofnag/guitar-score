@@ -46,18 +46,36 @@ class PedalHostViewController: UIViewController {
 }
 
 class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        let w = UIWindow(frame: UIScreen.main.bounds)
+        true
+    }
+}
+
+/// iPadOS 27 起不再允许只有 UIApplicationDelegate 的窗口生命周期：
+/// 启动时 UIApplication 会因未接入 scene 生命周期在 UIKit 内部触发
+/// EXC_BREAKPOINT（日志符号
+/// `___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke`）。
+/// 所以窗口改由 SceneDelegate 建，Info.plist 声明 UIApplicationSceneManifest。
+/// `@objc(SceneDelegate)` 让 plist 里的类名不必带 Swift 模块前缀（本工程用 swiftc
+/// 直接编译，没有 Xcode 的 PRODUCT_MODULE_NAME）。
+@objc(SceneDelegate)
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let w = UIWindow(windowScene: windowScene)
         let content = MainViewControllerKt.MainViewController()
         w.rootViewController = PedalHostViewController(content: content)
         w.makeKeyAndVisible()
         window = w
-        return true
     }
 }
 

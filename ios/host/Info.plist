@@ -28,6 +28,25 @@
     </array>
     <key>UILaunchScreen</key>
     <dict/>
+    <!-- T-0303/T-0007：iPadOS 27 把「未采用 UIScene 生命周期」当成致命运行期问题，
+         启动即在 UIKit 里 EXC_BREAKPOINT。窗口由 main.swift 的 SceneDelegate 创建。 -->
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key>
+        <false/>
+        <key>UISceneConfigurations</key>
+        <dict>
+            <key>UIWindowSceneSessionRoleApplication</key>
+            <array>
+                <dict>
+                    <key>UISceneConfigurationName</key>
+                    <string>Default Configuration</string>
+                    <key>UISceneDelegateClassName</key>
+                    <string>SceneDelegate</string>
+                </dict>
+            </array>
+        </dict>
+    </dict>
     <key>UIRequiredDeviceCapabilities</key>
     <array>
         <string>arm64</string>

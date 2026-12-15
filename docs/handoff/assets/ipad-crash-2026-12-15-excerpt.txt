@@ -1,0 +1,17 @@
+设备崩溃日志摘要（iPadOS 27.2.1，GuitarScore 0.1.0 build 1，bundleID com.guitarscore.app）
+codeSigningID=com.guitarscore.app codeSigningTeamID=H2W6D9SVD3 developerMode=1 codeSigningTrustLevel=4
+exception={'codes': '0x0000000000000001, 0x000000018fcdb2d8', 'rawCodes': [1, 6707589848], 'type': 'EXC_BREAKPOINT', 'signal': 'SIGTRAP'}
+termination={'flags': 0, 'code': 5, 'namespace': 'SIGNAL', 'indicator': 'Trace/BPT trap: 5', 'byProc': 'exc handler', 'byPid': 636}
+faultingThread frames:
+  2 +0x12652d8  ___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke
+  3 +0x1bfb4  _dispatch_client_callout
+  3 +0x4b60  _dispatch_once_callout
+  2 +0x11e9a0  -[UIApplication workspace:didCreateScene:withTransitionContext:completion:]
+  2 +0x742fb4  -[UIApplicationSceneClientAgent scene:didInitializeWithEvent:completion:]
+  4 +0x23224  __95-[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:]_block_invoke
+  4 +0x9d54  -[FBSScene _callOutQueue_maybeCoalesceClientSettingsUpdates:]
+  4 +0x22668  -[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:]
+  4 +0x214d4  __93-[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:]_block_invoke.349
+  4 +0xa458  -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:]
+  4 +0x216ec  -[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:]
+  4 +0x213b4  __92-[FBSWorkspaceScenesClient createSceneWithIdentity:parameters:transitionContext:completion:]_block_invoke_2
