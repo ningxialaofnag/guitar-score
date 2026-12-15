@@ -271,11 +271,16 @@ class LayoutStructureTest {
         val rules = LayoutRules()
         val layout = buildLayout(simpleScore(60))
         // 左边界是「谱线起点 + 谱号占位」——T-0303 起首列必须让过谱号，不再贴页面左边距。
-        val left = rules.page_margin_px + rules.system_indent_spaces * rules.space_px
+        // L-D6j：曲首第一行还要让过 4/4 拍号（谱号间隙 0.5 + 数字宽 1.8）；后续行不
+        // 重复拍号（简单谱面也没有调号），仍回到谱号缩进 4.3。
         val right = IPAD13_PORTRAIT_WIDTH - rules.page_margin_px
-
+        val firstSystemExtra = rules.signature_gap_after_clef_spaces +
+            rules.time_signature_digit_width_spaces
         for (index in 0 until layout.system_count - 1) {
             val system = layout.system(index)
+            val left = rules.page_margin_px + (
+                rules.system_indent_spaces + if (index == 0) firstSystemExtra else 0.0
+                ) * rules.space_px
             assertEquals(left, system.event_x.first(), 1e-9, "system $index 的谱线起点必须贴页面左边距")
             assertEquals(right, system.event_x.last(), 1e-9, "system $index 必须贴右边界")
         }
@@ -316,11 +321,16 @@ class LayoutStructureTest {
             val clef = system.glyphs.single { it.kind == "clef" }
             val firstHead = system.glyphs.first { it.kind == "notehead" }
 
+            // L-D6j：第一行行首还有 4/4 拍号（谱号间隙 0.5 + 数字宽 1.8）。
+            val expectedLeft = rules.page_margin_px + (
+                rules.system_indent_spaces +
+                    if (index == 0) rules.signature_gap_after_clef_spaces + rules.time_signature_digit_width_spaces else 0.0
+                ) * space
             assertEquals(
-                rules.page_margin_px + rules.system_indent_spaces * space,
+                expectedLeft,
                 system.event_x.first(),
                 1e-9,
-                "system $index 的首列必须让过谱号",
+                "system $index 的首列必须让过谱号与行首签名",
             )
             assertTrue(
                 firstHead.x >= clef.x + clef.width - 1e-9,
