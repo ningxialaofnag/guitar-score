@@ -12,6 +12,7 @@ import com.guitarscore.contract.NoteId
 import com.guitarscore.contract.Orientation
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.Tick
+import kotlin.math.max
 import kotlin.math.sqrt
 
 /*
@@ -334,7 +335,8 @@ internal fun mapLinearIndicesToColumns(columns: List<LayoutColumn>, eventCount: 
 }
 
 /**
- * 水平间距模型：`gap(i) = 最小间距 + 弹性项 × sqrt(到下一个列的时值)`。
+ * 水平间距模型：`gap(i) = max(最小间距 + 弹性项 × sqrt(到下一个列的时值),
+ * (minWidth[i] + minWidth[i+1]) / 2)`（路线 §4.3 第四步 / L-D2）。
  *
  * 用「到下一个列的 tick 差」而不是「本音符时值」：长音后面紧跟短音时，排版距离由
  * 两次起音之间的时间决定，不是由长音的时值决定（否则一个全音符会把后面全推走）。
@@ -344,6 +346,12 @@ internal fun mapLinearIndicesToColumns(columns: List<LayoutColumn>, eventCount: 
  *
  * sqrt 是制谱惯例的折中（严格按时间比例会让 16 分音符挤成一条线，按对数会让长音
  * 太短）。系数、上下限都在 [LayoutRules] 里。
+ *
+ * 宽度下限来自 [MinWidthModel]：每个事件的宽度需求由五线谱侧（符头/临时记号/加线）
+ * 与六线谱侧（品位数字位数/圈号/pima）取大，相邻中心距不得小于两者半宽之和。默认
+ * 2.0 space 的时间间距大于常规字形半宽和（品位/圈号/pima 最大 1.3 space 左右），所以
+ * 无临时记号的常规谱面几何不变；把最小间距调小、或相邻两列都带临时记号（宽度和 2.18
+ * space）时这一项才接管。两端对齐只放大 gap，因此不会破坏这个下限。
  */
 internal class SpacingModel(
     private val rules: LayoutRules,
@@ -360,13 +368,27 @@ internal class SpacingModel(
     fun gaps(columns: List<LayoutColumn>): DoubleArray {
         val minimumPx = rules.minimum_note_spacing_spaces * rules.space_px
         val gaps = DoubleArray(columns.size) { minimumPx }
+        val widthModel = MinWidthModel(rules)
+        val minWidths = DoubleArray(columns.size) { index ->
+            widthModel.minWidthSpaces(columns[index])
+        }
         for (index in 0 until columns.size - 1) {
-            gaps[index] = gapBetween(columns[index], columns[index + 1])
+            gaps[index] = gapBetween(
+                columns[index],
+                columns[index + 1],
+                minWidths[index],
+                minWidths[index + 1],
+            )
         }
         return gaps
     }
 
-    private fun gapBetween(current: LayoutColumn, next: LayoutColumn): Double {
+    private fun gapBetween(
+        current: LayoutColumn,
+        next: LayoutColumn,
+        currentMinWidthSpaces: Double,
+        nextMinWidthSpaces: Double,
+    ): Double {
         var delta = next.absolute_onset_tick - current.absolute_onset_tick
 
         if (delta <= 0L) {
@@ -378,7 +400,8 @@ internal class SpacingModel(
         val elastic = rules.quarter_note_extra_spacing_spaces * sqrt(quarters)
         val spacingSpaces = (rules.minimum_note_spacing_spaces + elastic)
             .coerceAtMost(rules.maximum_note_spacing_spaces)
-        return spacingSpaces * rules.space_px
+        val widthFloorSpaces = (currentMinWidthSpaces + nextMinWidthSpaces) / 2.0
+        return max(spacingSpaces, widthFloorSpaces) * rules.space_px
     }
 
     private companion object {

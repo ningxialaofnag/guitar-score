@@ -417,7 +417,7 @@ internal class GlyphFactory(
         }
 
         if (annotation.showsPima) event.right_finger?.let { finger ->
-            val width = textHeight * 0.8
+            val width = textHeight * rules.pima_width_font_heights
             columnDrafts.addDraft(
                 kind = "right_finger",
                 x = x - width / 2.0,

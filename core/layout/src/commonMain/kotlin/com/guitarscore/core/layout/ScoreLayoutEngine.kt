@@ -538,6 +538,17 @@ class ScoreLayoutEngine(
         hash.add(rules.ledger_line_width_spaces)
         hash.add(rules.position_label_gap_spaces)
         hash.add(rules.tab_marker_gap_font_heights)
+        // L-D2：最小宽度模型读这些字段，改任一值都可能改变 gap（尤其最小间距/弹性系数
+        // 调小或字形宽度变化时），必须进缓存键。
+        hash.add(rules.minimum_note_spacing_spaces)
+        hash.add(rules.quarter_note_extra_spacing_spaces)
+        hash.add(rules.maximum_note_spacing_spaces)
+        hash.add(rules.minimum_event_width_spaces)
+        hash.add(rules.accidental_width_spaces)
+        hash.add(rules.pima_width_font_heights)
+        hash.add(rules.notehead_width_spaces)
+        hash.add(rules.text_font_height_spaces)
+        hash.add(rules.text_char_width_spaces)
         hash.add(printedEventCount)
         for (system in systems) {
             hash.add(system.system_index)
@@ -560,7 +571,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.7.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.8.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"
