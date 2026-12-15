@@ -323,6 +323,8 @@ internal class GlyphFactory(
             val seenLeftFingers = HashSet<Int>()
             // L-D10：和弦里相邻二度的临时记号错开一列（低者不动，高者左移）。
             val accidentalShifts = AccidentalStagger.shiftsSpaces(column, rules, vertical::staffSteps)
+            // L-D10b：和弦里相邻二度的符头左右错位（低音不动，奇数位右移一个符头宽）。
+            val secondShifts = SecondNoteheadDisplacement.of(column, rules, vertical::staffSteps)
             for (event in column.events) {
                 emitEventGlyphs(
                     columnDrafts,
@@ -332,6 +334,7 @@ internal class GlyphFactory(
                     leftMarkerTop,
                     seenLeftFingers,
                     accidentalShiftSpaces = accidentalShifts[event.source.note_id] ?: 0.0,
+                    secondShifts = secondShifts,
                 )
             }
             removeDuplicateLedgerLines(columnDrafts)
@@ -411,6 +414,8 @@ internal class GlyphFactory(
         seenLeftFingers: MutableSet<Int>,
         /** 本音临时记号额外左移量（space）；同列相邻二度由 [AccidentalStagger] 给出。 */
         accidentalShiftSpaces: Double = 0.0,
+        /** 本列二度符头错位表（L-D10b）；空表时几何与之前逐位一致。 */
+        secondShifts: SecondNoteheadShifts = SecondNoteheadShifts.NONE,
     ) {
         val space = rules.space_px
 
@@ -440,8 +445,11 @@ internal class GlyphFactory(
 
         // 谱表外加线（第 1 级，不可移动）：先加线、后符头，制谱惯例是线在符头之下。
         val steps = vertical.staffSteps(event)
+        // L-D10b：被右移的符头，其加线、附点都跟着符头走；临时记号仍留在整列左侧。
+        val headShiftSpaces = secondShifts.shiftSpaces(event)
+        val headShiftPx = headShiftSpaces * space
         if (steps != null) {
-            emitLedgerLines(columnDrafts, event, x, steps, vertical)
+            emitLedgerLines(columnDrafts, event, x + headShiftPx, steps, vertical)
         }
 
         // L-D6a 临时记号：在所有标注层级都发射；x 在符头左侧，中心 y 与符头同高。
@@ -449,7 +457,10 @@ internal class GlyphFactory(
             emitAccidental(columnDrafts, event, accidental, x, vertical, accidentalShiftSpaces)
         }
 
-        // 五线谱符头：x 由「列」唯一决定，左右各半宽，保证符头中心 = event_x。
+        // 五线谱符头：x 由「列」唯一决定，左右各半宽；默认符头中心 = event_x。
+        // L-D10b：同列相邻二度中，奇数位（从低到高）符头右移一个符头宽（放在符干另
+        // 一侧）；`event_x` 仍是一列唯一的横向坐标来源，被移的符头只是在它之上的
+        // 一个确定性偏移（见 [SecondNoteheadDisplacement]）。
         // L-D6g：装饰音用小符头，`text="grace:<千分比>"` 告诉渲染层按同一比例缩放
         // Bravura 黑符头；比例由排版规则给出，渲染层不自己决定大小。
         val grace = event.is_grace
@@ -465,14 +476,23 @@ internal class GlyphFactory(
         }
         columnDrafts.addDraft(
             kind = "notehead",
-            x = x - noteheadWidth / 2.0,
+            x = x + headShiftPx - noteheadWidth / 2.0,
             y = vertical.staffY(event) - noteheadHeight / 2.0,
             width = noteheadWidth,
             height = noteheadHeight,
             text = openHead,
             eventLinearIndex = event.primary_linear_index,
         )
-        if (!grace) emitAugmentationDots(columnDrafts, event, x, vertical)
+        if (!grace) {
+            emitAugmentationDots(
+                columnDrafts,
+                event,
+                x,
+                vertical,
+                dotShiftSpaces = secondShifts.dotShiftSpaces(event),
+                dotDropSpaces = secondShifts.dotDropSpaces(event),
+            )
+        }
 
         // 六线谱：只有拿到弦号才画。品位数字压在弦线上（TAB 区）；左手圈号统一在六线谱
         // 之上（ABOVE_TAB）、右手字母统一在六线谱之下（BELOW_TAB），见路线 §7.4 / L-D8。
@@ -536,6 +556,10 @@ internal class GlyphFactory(
         event: LayoutEvent,
         x: Double,
         vertical: VerticalMapper,
+        /** L-D10b：二度段里的音把附点排到本段最右符头的右侧。 */
+        dotShiftSpaces: Double = 0.0,
+        /** L-D10b：两音二度且低音在线上时，低音附点改放到线下方的间。 */
+        dotDropSpaces: Double = 0.0,
     ) {
         val dots = Rhythm.dotsOf(event, ticksPerQuarter)
         if (dots <= 0) return
@@ -548,8 +572,9 @@ internal class GlyphFactory(
         } else {
             vertical.staffSteps(event)?.let { it % 2 == 0 } ?: false
         }
-        val centerY = vertical.staffY(event) - if (onLine) space / 2.0 else 0.0
-        val rightEdge = x + rules.notehead_width_spaces * space / 2.0
+        val centerY = vertical.staffY(event) -
+            (if (onLine) space / 2.0 else 0.0) + dotDropSpaces * space
+        val rightEdge = x + (rules.notehead_width_spaces / 2.0 + dotShiftSpaces) * space
         for (index in 0 until dots) {
             val centerX = rightEdge + gap + radius + index * spacing
             columnDrafts.addDraft(
@@ -1161,19 +1186,46 @@ internal class GlyphFactory(
         (column.events.firstOrNull { !it.is_rest } ?: column.events.firstOrNull())?.primary_linear_index
 
     /**
+     * 同一列里同一线位的加线并成一条，横向取并集（L-D10b）。
+     *
      * 同一列里两个音可能共用同一条加线（和弦里的 C4 + A3 都要 C4 那条线），
-     * 只保留最先发射的一条——否则同一条线会被画两遍（重叠处抗锯齿变黑）。
-     * 普通列没有加线（数量 < 2 直接返回），不复制列表。
+     * 合并后只画一条，避免重叠处抗锯齿变黑；普通列没有加线（数量 < 2 直接返回），
+     * 不复制列表。
+     *
+     * 没有二度错位时各音共用 `event_x`，并集就是原来的 1.7 space 宽，行为与旧版
+     * 「同 y 只保留第一条」逐位相同；二度符头右移后，上音符头需要更长的加线，
+     * 只保留低音那条会让线在符头中间断掉，所以改为把同线位的所有段合并成一条
+     * 覆盖两音（横向从最左到最右）的加线。`event_linear_index` 沿用首条（同一列内
+     * 归列/避让/宽度记账都不依赖它区分多个音）。
      */
     private fun removeDuplicateLedgerLines(columnDrafts: MutableList<GlyphDraft>) {
         if (columnDrafts.count { it.kind == LEDGER_LINE_KIND } < 2) return
         val kept = ArrayList<GlyphDraft>(columnDrafts.size)
         val keptLineYs = ArrayList<Double>(2)
+        val keptLineIndices = ArrayList<Int>(2)
         for (draft in columnDrafts) {
             if (draft.kind == LEDGER_LINE_KIND) {
-                val sameLine = keptLineYs.any { kotlin.math.abs(it - draft.y) < LEDGER_LINE_SAME_Y_EPSILON }
-                if (sameLine) continue
+                val sameLineIndex = keptLineYs.indexOfFirst {
+                    kotlin.math.abs(it - draft.y) < LEDGER_LINE_SAME_Y_EPSILON
+                }
+                if (sameLineIndex >= 0) {
+                    val keptIndex = keptLineIndices[sameLineIndex]
+                    val old = kept[keptIndex]
+                    val left = minOf(old.x, draft.x)
+                    val right = maxOf(old.x + old.width, draft.x + draft.width)
+                    kept[keptIndex] = GlyphDraft(
+                        kind = old.kind,
+                        x = left,
+                        y = old.y,
+                        width = right - left,
+                        height = old.height,
+                        text = old.text,
+                        event_linear_index = old.event_linear_index,
+                    )
+                    continue
+                }
                 keptLineYs.add(draft.y)
+                keptLineIndices.add(kept.size)
             }
             kept.add(draft)
         }

@@ -397,6 +397,12 @@ class ScoreLayoutEngine(
                 val column = columns[globalColumn]
                 val columnDirection = rhythmPlan.columnInfo[globalColumn].direction
                 val x = xs[columnOffset]
+                // L-D10b：弧端点跟随被右移的二度符头（与 GlyphFactory 同一张错位表）。
+                val secondShifts = SecondNoteheadDisplacement.of(
+                    column,
+                    sliceRules,
+                    arcVertical::staffSteps,
+                )
                 for (event in column.events) {
                     eventX.add(x)
                     for (linearIndex in event.linear_indices) {
@@ -408,7 +414,7 @@ class ScoreLayoutEngine(
                     if (!event.is_rest) {
                         arcAnchors[event.note_id] = ArcNoteAnchor(
                             systemIndex = index,
-                            x = x,
+                            x = x + secondShifts.shiftSpaces(event) * sliceRules.space_px,
                             centerY = arcVertical.staffY(event),
                             direction = columnDirection,
                             linearIndex = event.primary_linear_index,
@@ -767,7 +773,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.17.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.18.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

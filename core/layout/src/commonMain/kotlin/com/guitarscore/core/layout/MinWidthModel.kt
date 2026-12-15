@@ -90,6 +90,8 @@ internal class MinWidthModel(
         // L-D10：相邻二度的临时记号错开后，高音记号的左移量也进包络/宽度，
         // 与 GlyphFactory 共用同一个对照表。
         val accidentalShifts = AccidentalStagger.shiftsSpaces(column, rules, vertical::staffSteps)
+        // L-D10b：相邻二度符头右移/附点右排，右包络与名义宽度同步计入。
+        val secondShifts = SecondNoteheadDisplacement.of(column, rules, vertical::staffSteps)
         val columnDirection = Rhythm.explicitDirection(column) ?: Rhythm.defaultDirection(
             column.events.filter { !it.is_rest }.mapNotNull { vertical.staffSteps(it) },
             rules.staff_line_count - 1,
@@ -141,7 +143,11 @@ internal class MinWidthModel(
                 leftExtent = maxOf(leftExtent, slashHalf, styleHalf, accidentalLeft)
                 rightExtent = maxOf(rightExtent, slashHalf, styleHalf)
             } else {
-                var staffWidth = rules.notehead_width_spaces
+                val headShift = secondShifts.shiftSpaces(event)
+                val dotShift = if (dots > 0) secondShifts.dotShiftSpaces(event) else 0.0
+                // 二度段里的附点排在段内最右符头之后；没有附点则只看符头本身。
+                var staffWidth = rules.notehead_width_spaces +
+                    (if (dots > 0) maxOf(headShift, dotShift) else headShift)
                 staffWidth += dotAdvance
                 if (accidental != null) {
                     staffWidth += rules.accidental_width_spaces + accidentalShift
@@ -152,7 +158,7 @@ internal class MinWidthModel(
                     staffWidth += rules.flag_width_spaces
                 }
                 if (hasLedger) {
-                    staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces)
+                    staffWidth = maxOf(staffWidth, rules.ledger_line_width_spaces + headShift)
                 }
                 width5 = maxOf(width5, staffWidth)
 
@@ -169,7 +175,11 @@ internal class MinWidthModel(
                     0.0
                 }
                 leftExtent = maxOf(leftExtent, staffHalf, accidentalLeft)
-                rightExtent = maxOf(rightExtent, staffHalf, rules.notehead_width_spaces / 2.0 + dotAdvance)
+                rightExtent = maxOf(
+                    rightExtent,
+                    staffHalf + headShift,
+                    rules.notehead_width_spaces / 2.0 + dotShift + dotAdvance,
+                )
                 if (hasOwnFlag) {
                     // 符尾只从符干右侧伸出：上符干起于符头右缘，下符干起于符头左缘。
                     val flagRight = when (columnDirection) {
