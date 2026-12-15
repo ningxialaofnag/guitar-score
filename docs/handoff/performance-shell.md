@@ -132,7 +132,13 @@ export JAVA_HOME=$(bash _ci/jdk-home.sh)
 4. **演奏模式行时间未接播放器音频**：播放与演奏模式是两条独立时间线，进入演奏模式会
    先暂停整页播放，避免两套时钟一起跑；没有做「踏板 → 播放位置跳转」的联动。
 5. **防误触是锁定开关，不是手掌/边缘识别**；需要真机触摸数据后再做。
-6. **安卓/鸿蒙外壳仍缺**（T-0303 遗留），踏板/常亮在那些平台上还没有实现。
+6. **鸿蒙外壳仍缺**（T-0303 遗留），踏板/常亮在鸿蒙上还没有实现。安卓已补：
+   `AndroidPedalBridge`（`KeyEvent.keyCode`→USB HID usage，共用 `PerformanceKeyHub`）
+   接进 `MainActivity`：根部 `focusable + onPreviewKeyEvent` 先持焦并在预览阶段收键
+   （否则触屏后 Compose 会把首个 PageDown 的 DOWN 拿去请求焦点），
+   `dispatchKeyEvent` 兜底；只在演奏会话注册时消费，忽略长按重复。Pixel Tablet 模拟器
+   实测 PageDown 前进并暂停、触屏后首击与锁定防误触时仍有效（`android-shell.md`）。
+   安卓常亮/防误触也已有；**真实蓝牙踏板仍未测**。
 7. 界面按钮（演奏入口、锁定、长按解锁）在无头模拟器里没有真实点击；逻辑由测试与启动
    参数（`--performance` / `--performance-locked`）覆盖，未做 UI 自动化。
 

@@ -72,15 +72,15 @@
 
 | 项 | 现状 |
 |---|---|
-| 事件队列 | iOS：`Documents/Telemetry/events.jsonl`（一行一条 JSON，原子写）；jvm：内存 |
+| 事件队列 | iOS：`Documents/Telemetry/events.jsonl`（一行一条 JSON，原子写）；Android：`filesDir/Telemetry/events.jsonl`（开关与运行标记在 SharedPreferences `telemetry`）；jvm：内存 |
 | 上限 | 500 条，超出丢最旧；写入失败静默丢弃（不抛异常进界面） |
-| 开关 | 曲库页底部「匿名统计已开启/关闭 · 点此关闭并清除 / 开启」；iOS 持久化在 `NSUserDefaults` 键 `com.guitarscore.telemetry.enabled`（默认开）；**关闭即清空未上报队列** |
+| 开关 | 曲库页底部「匿名统计已开启/关闭 · 点此关闭并清除 / 开启」；iOS 持久化在 `NSUserDefaults` 键 `com.guitarscore.telemetry.enabled`（默认开），Android 在 SharedPreferences；**关闭即清空未上报队列** |
 | 运行标记 | iOS：`Documents/Telemetry/operation.marker`；关闭开关时不再写，启动恢复时无条件清除 |
 | 读取/导出 | `AppTelemetry.rawLines()`（JSONL 原行）与 `AppTelemetry.metrics()`（六项指标聚合）；`TelemetryMetrics.render()` 输出人读文本。当前没有界面导出按钮。 |
 | 网络上报 | **未接**：本仓不做服务端，也没有可用的上报端点；事件只落本机队列，等待后续接入传输层（需要后端地址与隐私协议）。本轮没有伪造一条「已上传」的链路。 |
 
 > 结论口径：T-0602 的交付物（埋点表 + 六个指标 + 崩溃符号采集 + 可关）已落地；
-> 网络传输与安卓/鸿蒙外壳复用是剩余项，状态见 `agents/status.yaml`。
+> 网络传输与鸿蒙外壳是剩余项（安卓外壳已接，见 §7）；状态见 `agents/status.yaml`。
 
 ## 5. 设计取舍
 
@@ -104,7 +104,9 @@
 ## 7. 缺口与下一步
 
 1. **网络上报传输未接**：无后端地址/协议；需要产品侧给端点与隐私同意文案（T-0603 试用前定）。
-2. **安卓/鸿蒙外壳未接**：当前只有 `:ios:app` 一个外壳；`commonMain` 采集器可直接复用，补两套 `actual` 即可。
+2. **鸿蒙外壳未接**：安卓外壳已接 `Telemetry.android.kt`（`filesDir/Telemetry/events.jsonl` +
+   SharedPreferences 开关/运行标记，2026-12-15 模拟器复核：31 行事件含 `score_open`、
+   `fingering_solve`）；鸿蒙仍缺一套 `actual`。
 3. **真机信号级崩溃未实测**：`unclean_exit` 只在模拟器上验证了恢复逻辑；原生符号化（signal handler / 崩溃转储）属后续增强。
 4. **日志分级与诊断包导出**：§15.3 还提到日志分级与导出诊断包给用户反馈用；本轮只做了事件队列与 `rawLines()/metrics()` 接口，没有界面导出按钮与日志分级。
 5. **界面开关只验证了默认态**：模拟器无头环境不能点底部文字，关闭/开启行为由 jvm 单测覆盖。

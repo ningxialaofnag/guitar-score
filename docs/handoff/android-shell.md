@@ -28,6 +28,22 @@
   与「再练一次」，全程无崩溃（`android-calibration-mode.png`、
   `android-calibration-report.png`）。本批未喂真实琴声，只验证界面、权限、采集启动与收尾；
   听到音后的判定正确性仍由共享层合成测试覆盖（`calibration-integration.md`）。
+- **演奏模式踏板/外接键盘（T-0303/T-0402，2026-12-15 晚）**：新增
+  `AndroidPedalBridge`（`ios/app/src/androidMain`，`KeyEvent.keyCode`→USB HID usage，与 iOS
+  共用 `PerformanceKeyHub` 与同一张映射表），`MainActivity.dispatchKeyEvent` 在演奏会话
+  注册后消费 PageDown/↓/→/空格/Enter（前进一行并暂停自动）、PageUp/↑/←（上一行）、
+  Esc/P（暂停/继续），只处理首次按下、忽略长按重复，无会话或未映射的键原样交回系统。
+  Pixel Tablet 模拟器实测：打开 Sor、进入演奏（第 1/6 行·自动推进中），
+  `adb shell input keyevent --delay 100 93`（PageDown）→ 第 2/6 行·自动已暂停；
+  点「锁定防误触」后同一按键仍能前进一行（解锁后仍是第 2/6 行·自动已暂停）；
+  曲库页同键无副作用。
+  **踩过的坑**：触屏后 Compose 焦点系统会先把**首个导航键**（PageDown/PageUp/方向键等）
+  的 ACTION_DOWN 拿去请求根节点焦点，事件到不了 `Activity.dispatchKeyEvent`，
+  表现为「触屏后第一次踩踏板没反应、第二次正常」。修法是 `setContent` 根部加
+  `focusRequester + focusable + onPreviewKeyEvent`：根节点进入就持有焦点，按键在预览阶段
+  直接交给 `AndroidPedalBridge`（`repeatCount=0` 才处理）；`Activity.dispatchKeyEvent`
+  保留为根节点失焦时的兜底。修后实测触屏（锁定按钮）后首击 PageDown 生效。
+  未接真实蓝牙踏板。
 - 打开用户导入曲目有一次触发指法求解 400 ms 硬预算（`elapsed 401ms`），界面按设计
   显示「加载失败」；同曲第二次打开成功。这是模拟器/debug 构建的求解耗时贴线，
   不是逻辑错误，记在此处供后续真机打表复核。
@@ -156,6 +172,8 @@ $ANDROID_HOME/emulator/emulator -avd guitar-tablet -no-window -no-audio -no-boot
 | 首屏模型状态 | `ONNX Runtime Android 1.20.0 · 6 个模型齐备` |
 | 校准模式进入/退出 | 通过：未开始 → 开始听音 → 听音中（当前第 1 小节、结构延迟约 31.6 ms）→ 结束并查看报告（已完成/再练一次），无崩溃 |
 | 麦克风权限弹窗与采集启动 | 通过：`RECORD_AUDIO` 系统弹窗，授权后显示 `Android AudioRecord` 采集中；未喂真实琴声，判定正确性未在本批验证 |
+| 演奏模式踏板/外接键盘 | 通过：PageDown（`input keyevent --delay 100 93`）第 1/6 行·自动推进中 → 第 2/6 行·自动已暂停；触屏（锁定按钮）后首击仍生效、锁定防误触后仍前进一行；无会话时按键交回系统；真蓝牙踏板未测 |
+| 安卓埋点落盘 | 通过：`files/Telemetry/events.jsonl` 31 行，含 `score_open` 与 `fingering_solve`；见 `telemetry.md` |
 
 ## 已知缺口（下一批）
 
@@ -168,6 +186,8 @@ $ANDROID_HOME/emulator/emulator -avd guitar-tablet -no-window -no-audio -no-boot
    （听音中/结构延迟 31.6 ms）与结束报告；尚未喂真实琴声验证判定，也未在真机测
    AudioRecord/MediaPlayer 的声音输入输出。
 5. **鸿蒙**：`ohos/` 仍是空的，T-0601 未开始。
+6. **蓝牙踏板/外接键盘**：安卓只验证了 `adb input keyevent` 注入（`--delay 100`），
+   真实蓝牙翻页器与 OTG 键盘未测。
 
 ## 三端差异
 
@@ -177,3 +197,4 @@ $ANDROID_HOME/emulator/emulator -avd guitar-tablet -no-window -no-audio -no-boot
 | OMR（homr + ORT） | 已接（2026-12-15 P3） | 已接（2026-12-15，图像/PDF 实测） | 无 |
 | 音频采集/播放 | AVAudio | AudioRecord/MediaPlayer（未真机） | 无 |
 | 文档选择器 | UIDocumentPickerViewController | ACTION_OPEN_DOCUMENT | 无 |
+| 演奏踏板/外接键盘 | 已接，模拟器按键注入验证 | 已接，模拟器 `input keyevent` 验证（未接真蓝牙） | 无 |
