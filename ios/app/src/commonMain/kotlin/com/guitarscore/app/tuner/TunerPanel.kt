@@ -29,10 +29,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guitarscore.app.ACCENT
@@ -210,64 +217,109 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
                 modifier = Modifier.weight(1f),
                 contentAlignment = Alignment.Center,
             ) {
-                if (reading != null) {
-                    val cents = reading.cents.roundToInt()
-                    val advice = reading.advice()
-                    val (adviceText, adviceColor) = when (advice) {
-                        TuneAdvice.IN_TUNE -> "准了" to TUNE_GREEN
-                        TuneAdvice.FLAT -> "偏低 $cents 音分 · 调紧弦" to TUNE_FLAT_TEXT
-                        TuneAdvice.SHARP -> "偏高 $cents 音分 · 调松弦" to TUNE_SHARP_TEXT
+                // 古典吉他音孔：圆形的琴身木面 + 罗塞塔花环 + 深色音孔 + 六根弦；
+                // 拨响哪根弦，穿过音孔的那根弦和左边的弦格一起变色/闪烁。
+                Box(
+                    modifier = Modifier.size(288.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Canvas(Modifier.matchParentSize()) {
+                        drawGuitarSoundhole(
+                            activeNumber = reading?.target?.number,
+                            activeColor = reading?.let { tuningColor(it.cents, it.inTune) } ?: TUNE_GREEN,
+                            activeAlpha = if (reading != null && !reading.inTune && !blinkOn) 0.3f else 1f,
+                        )
                     }
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        BasicText(
-                            text = "第 ${reading.target.number} 弦 · ${reading.target.label}",
-                            style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK),
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        BasicText(
-                            text = adviceText,
-                            style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = adviceColor),
-                        )
-                        Spacer(Modifier.height(14.dp))
-                        TunerMeter(cents = reading.cents, inTune = reading.inTune)
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        BasicText(
-                            text = "拨一下琴弦",
-                            style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK),
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        BasicText(
-                            text = when (status) {
-                                CaptureStatus.STARTING -> "正在请求麦克风…"
-                                CaptureStatus.RUNNING -> "正在自动识别第 1–6 弦"
-                                CaptureStatus.ERROR -> snapshot.message ?: "无法打开麦克风"
-                                else -> "正在准备麦克风…"
-                            },
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                color = if (status == CaptureStatus.ERROR) Color(0xFFB3261E) else MUTED,
-                                textAlign = TextAlign.Center,
-                            ),
-                        )
-                        if (status == CaptureStatus.ERROR) {
-                            Spacer(Modifier.height(12.dp))
+                    if (reading != null) {
+                        val cents = reading.cents.roundToInt()
+                        val advice = reading.advice()
+                        val adviceText = when (advice) {
+                            TuneAdvice.IN_TUNE -> "准了"
+                            TuneAdvice.FLAT -> "偏低 $cents 音分 · 调紧弦"
+                            TuneAdvice.SHARP -> "偏高 $cents 音分 · 调松弦"
+                        }
+                        // 音孔内是深色底，文字用比左列更亮的黄/红/绿保证可读。
+                        val adviceColor = when (advice) {
+                            TuneAdvice.IN_TUNE -> Color(0xFF7CE89A)
+                            TuneAdvice.FLAT -> Color(0xFFF8D879)
+                            TuneAdvice.SHARP -> Color(0xFFFF8A7A)
+                        }
+                        Column(
+                            modifier = Modifier.widthIn(max = 200.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
                             BasicText(
-                                text = "重试",
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(ACCENT)
-                                    .clickable {
-                                        engine.start()
-                                        snapshot = engine.snapshot()
-                                    }
-                                    .padding(horizontal = 22.dp, vertical = 9.dp),
-                                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
+                                text = "第 ${reading.target.number} 弦",
+                                style = TextStyle(
+                                    fontSize = 13.sp,
+                                    color = Color(0xFFEADFCA).copy(alpha = 0.82f),
+                                    textAlign = TextAlign.Center,
+                                ),
                             )
+                            BasicText(
+                                text = reading.target.label,
+                                style = deepTextStyle(
+                                    fontSize = 44.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFF8EDD4),
+                                ),
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            BasicText(
+                                text = adviceText,
+                                style = deepTextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = adviceColor,
+                                ),
+                            )
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier.widthIn(max = 200.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            BasicText(
+                                text = "拨一下琴弦",
+                                style = deepTextStyle(
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFF8EDD4),
+                                ),
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            BasicText(
+                                text = when (status) {
+                                    CaptureStatus.STARTING -> "正在请求麦克风…"
+                                    CaptureStatus.RUNNING -> "正在听…"
+                                    CaptureStatus.ERROR -> snapshot.message ?: "麦克风不可用"
+                                    else -> "正在准备…"
+                                },
+                                style = TextStyle(
+                                    fontSize = 12.sp,
+                                    color = if (status == CaptureStatus.ERROR) Color(0xFFFF8A7A) else Color(0xFFD9CBB4),
+                                    textAlign = TextAlign.Center,
+                                ),
+                            )
+                            if (status == CaptureStatus.ERROR) {
+                                Spacer(Modifier.height(10.dp))
+                                BasicText(
+                                    text = "重试",
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Color(0xFFD9B678))
+                                        .clickable {
+                                            engine.start()
+                                            snapshot = engine.snapshot()
+                                        }
+                                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFF2B2A26),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
@@ -284,8 +336,6 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
 internal val TUNE_GREEN = Color(0xFF2E9E44)
 internal val TUNE_FLAT_YELLOW = Color(0xFFF2C200)
 internal val TUNE_SHARP_RED = Color(0xFFD93A3A)
-private val TUNE_FLAT_TEXT = Color(0xFF8A6A00)
-private val TUNE_SHARP_TEXT = Color(0xFFB3261E)
 
 internal fun tuningColor(cents: Double, inTune: Boolean): Color {
     if (inTune) return TUNE_GREEN
@@ -308,65 +358,102 @@ internal fun contrastingText(background: Color): Color {
     return if (luminance > 0.62f) Color(0xFF2B2A26) else Color.White
 }
 
+
+/** 音孔深色底上的字：带一点阴影，压在六根弦上也能看清。 */
+private fun deepTextStyle(
+    fontSize: TextUnit,
+    fontWeight: FontWeight,
+    color: Color,
+): TextStyle = TextStyle(
+    fontSize = fontSize,
+    fontWeight = fontWeight,
+    color = color,
+    shadow = Shadow(color = Color(0xCC000000), offset = Offset(1.5f, 2f), blurRadius = 6f),
+)
+
 /**
- * 调音指针：中间绿色带是 ±5 音分"准"区，两侧是偏低/偏高；指针按 ±50 音分线性映射。
+ * 古典吉他音孔（2026-12-15 用户追加要求："弄一个古典吉他的音孔，把这个调音器做成圆的，
+ * 就像吉他的一个音孔上面过了 6 根弦一样"）。
+ *
+ * 画法（纯 Canvas，无位图素材）：
+ * - 径向渐变木面 + 外缘深色线 → 一圈米色/深棕/橄榄绿虚线/金色的同心罗塞塔花环；
+ * - 深色音孔（占半径约 0.78）；
+ * - 六根弦横穿整个音孔，从上到下 1→6（一弦上、六弦下）；高音 1–3 弦偏银白、低音 4–6 弦偏铜色；
+ *   当前拨响的那根弦用调音颜色（低黄/高红/准绿）加粗发光，并按同一闪烁相位闪；
+ * - 中间的读数文字由调用方叠在音孔上（Canvas 在下、文字在上）。
  */
-@Composable
-private fun TunerMeter(cents: Double, inTune: Boolean) {
-    val clamped = (cents / 50.0).coerceIn(-1.0, 1.0).toFloat()
-    val pointerColor = tuningColor(cents, inTune)
-    Column(Modifier.fillMaxWidth()) {
-        Canvas(
-            modifier = Modifier.fillMaxWidth().height(62.dp),
-        ) {
-            val midY = size.height / 2f
-            val left = 12f
-            val right = size.width - 12f
-            val center = (left + right) / 2f
-            val half = (right - left) / 2f
-            // 底轨
-            drawRoundRect(
-                color = DISABLED_BG,
-                topLeft = Offset(left, midY - 3.dp.toPx()),
-                size = Size(right - left, 6.dp.toPx()),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()),
-            )
-            // ±5 音分的绿色准区
-            val inTuneHalf = half * (5f / 50f)
-            drawRoundRect(
-                color = TUNE_GREEN.copy(alpha = 0.22f),
-                topLeft = Offset(center - inTuneHalf, midY - 22.dp.toPx()),
-                size = Size(inTuneHalf * 2f, 44.dp.toPx()),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()),
-            )
-            // 刻度
-            for (i in -2..2) {
-                val x = center + half * (i / 2f)
-                val tick = if (i == 0) 14.dp.toPx() else 8.dp.toPx()
-                drawLine(
-                    color = if (i == 0) ACCENT else Color(0xFFB8B0A0),
-                    start = Offset(x, midY - tick),
-                    end = Offset(x, midY + tick),
-                    strokeWidth = if (i == 0) 2.5.dp.toPx() else 1.5.dp.toPx(),
-                )
-            }
-            // 指针
-            val x = center + half * clamped
+private fun DrawScope.drawGuitarSoundhole(activeNumber: Int?, activeColor: Color, activeAlpha: Float) {
+    val r = size.minDimension / 2f
+    val center = Offset(size.width / 2f, size.height / 2f)
+
+    // 琴身边缘的一点投影，让圆片有厚度。
+    drawCircle(Color(0x30000000), radius = r, center = Offset(center.x, center.y + r * 0.035f))
+
+    // 面板木色（径向渐变）。
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0xFFF3DDAF), Color(0xFFDDB87B)),
+            center = center,
+            radius = r,
+        ),
+        radius = r,
+        center = center,
+    )
+
+    // 罗塞塔花环：深棕外缘 + 米色带 + 深线 + 橄榄绿虚线马赛克 + 金/深棕内圈。
+    drawCircle(Color(0xFF6A4A2B), radius = r * 0.985f, center = center, style = Stroke(width = r * 0.026f))
+    drawCircle(Color(0xFFF3E3BE), radius = r * 0.955f, center = center, style = Stroke(width = r * 0.036f))
+    drawCircle(Color(0xFF6A4A2B), radius = r * 0.925f, center = center, style = Stroke(width = r * 0.014f))
+    drawCircle(
+        color = Color(0xFF4F6B4D),
+        radius = r * 0.878f,
+        center = center,
+        style = Stroke(
+            width = r * 0.064f,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(r * 0.052f, r * 0.028f), 0f),
+        ),
+    )
+    drawCircle(Color(0xFFC99A52), radius = r * 0.835f, center = center, style = Stroke(width = r * 0.020f))
+    drawCircle(Color(0xFF6A4A2B), radius = r * 0.812f, center = center, style = Stroke(width = r * 0.012f))
+
+    // 音孔：深色椭圆/正圆 + 内缘一圈木厚。
+    drawCircle(Color(0xFF1B140F), radius = r * 0.785f, center = center)
+    drawCircle(Color(0xFF0D0907), radius = r * 0.760f, center = center)
+    drawCircle(Color(0xFF3B2A1A), radius = r * 0.780f, center = center, style = Stroke(width = r * 0.026f))
+
+    // 六根弦：1 在上、6 在下，等距横穿圆面。
+    val halfSpan = r * 0.86f
+    for (i in 0 until 6) {
+        val number = i + 1
+        val y = center.y + (-0.45f + i * 0.18f) * r
+        val active = activeNumber == number
+        val width = if (active) r * 0.028f else r * 0.015f
+        val baseColor = if (number <= 3) Color(0xFFF1E4C6) else Color(0xFFD5B17A)
+        val color = if (active) activeColor.copy(alpha = activeAlpha) else baseColor.copy(alpha = 0.86f)
+        // 弦的投影。
+        drawLine(
+            color = Color(0x66000000),
+            start = Offset(center.x - halfSpan, y + r * 0.018f),
+            end = Offset(center.x + halfSpan, y + r * 0.018f),
+            strokeWidth = width,
+            cap = StrokeCap.Round,
+        )
+        if (active) {
+            // 当前弦外圈的光晕。
             drawLine(
-                color = pointerColor,
-                start = Offset(x, midY - 26.dp.toPx()),
-                end = Offset(x, midY + 26.dp.toPx()),
-                strokeWidth = 4.dp.toPx(),
+                color = activeColor.copy(alpha = 0.30f * activeAlpha),
+                start = Offset(center.x - halfSpan, y),
+                end = Offset(center.x + halfSpan, y),
+                strokeWidth = r * 0.072f,
+                cap = StrokeCap.Round,
             )
-            drawCircle(pointerColor, radius = 6.dp.toPx(), center = Offset(x, midY))
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            BasicText(text = "偏低", style = TextStyle(fontSize = 11.sp, color = MUTED))
-            BasicText(text = "准", style = TextStyle(fontSize = 11.sp, color = MUTED))
-            BasicText(text = "偏高", style = TextStyle(fontSize = 11.sp, color = MUTED))
-        }
+        drawLine(
+            color = color,
+            start = Offset(center.x - halfSpan, y),
+            end = Offset(center.x + halfSpan, y),
+            strokeWidth = width,
+            cap = StrokeCap.Round,
+        )
     }
 }
