@@ -28,4 +28,64 @@ class RouteMetricsTest {
         assertEquals(1, countPositionChanges(listOf(0, 5, 5)))
         assertEquals(2, countPositionChanges(listOf(0, 5, 2, 2)))
     }
+
+    @Test
+    fun `缺漏分类只看弦品是否全对`() {
+        val fingerOnly = listOf(
+            missCandidate(1, 5, 3, 3),
+            missCandidate(2, 5, 3, 4),
+        )
+        assertEquals(
+            MissKind.FINGER_ONLY,
+            classifyMiss(5, 3, 2, fingerOnly),
+            "弦品都对、每条候选只错手指 → 仅手指不同",
+        )
+
+        val placeWrong = listOf(
+            missCandidate(1, 5, 9, 4),
+            missCandidate(2, 6, 7, 2),
+        )
+        assertEquals(
+            MissKind.STRING_FRET_WRONG,
+            classifyMiss(5, 3, 2, placeWrong),
+            "没有任何候选在期望弦品 → 弦品也不同",
+        )
+
+        val mixed = listOf(
+            missCandidate(1, 5, 3, 3),
+            missCandidate(2, 6, 7, 2),
+        )
+        assertEquals(
+            MissKind.MIXED,
+            classifyMiss(5, 3, 2, mixed),
+            "一条弦品对、另一条弦品错 → 混合",
+        )
+        assertEquals(
+            MissKind.MIXED,
+            classifyMiss(5, 3, 2, listOf(null, missCandidate(2, 5, 3, 3))),
+            "某条候选缺这个音（弦品对但手指相同）→ 混合",
+        )
+        assertEquals(MissKind.MIXED, classifyMiss(5, 3, 2, emptyList()), "没有候选 → 混合")
+    }
+
+    @Test
+    fun `空弦的期望手指为 null 也能分类`() {
+        assertEquals(
+            MissKind.FINGER_ONLY,
+            classifyMiss(1, 0, null, listOf(missCandidate(1, 1, 0, 2))),
+            "期望空弦、候选给成按弦 → 弦品对但手指不同",
+        )
+        assertEquals(
+            MissKind.FINGER_ONLY,
+            classifyMiss(1, 2, 1, listOf(missCandidate(1, 1, 2, null))),
+            "期望按弦、候选给成空弦 → 弦品对但手指不同",
+        )
+    }
+
+    private fun missCandidate(
+        rank: Int,
+        string: Int,
+        fret: Int,
+        finger: Int?,
+    ): MissCandidate = MissCandidate(rank, "least_effort", string, fret, finger)
 }

@@ -8,7 +8,7 @@ import java.security.MessageDigest
 import java.util.Locale
 
 /**
- * `route-metrics [--dir core-test/golden/scores] [--strict]`
+ * `route-metrics [--dir core-test/golden/scores] [--strict] [--misses]`
  *
  * 按《五线谱转六线谱技术路线 v1.0》§8.3 的口径，对黄金集逐首计算验收指标。
  * 这是**度量与门槛报告**，不重写或替代 `golden` 的一致性对比：
@@ -23,6 +23,10 @@ import java.util.Locale
  * | 换把频次 | 按 onset 分组，只看含按弦音（fret>0）的组；相邻组 `position` 不同计一次；次数 / 小节数 |
  * | 求解耗时 | 解析→展开→求解三段中的求解段；路线要求「32 小节单声部 < 200 ms」 |
  *
+ * `--misses` 列出 top-3 未覆盖的每个音：期望的弦/品/指纹，以及每条候选实际给的
+ * 弦/品/指纹，并标出是「弦品对、只有指纹不同」还是「弦品也不同」。它只诊断
+ * N-20 的前三覆盖率，不改变任何指标口径。
+ *
  * 黄金集五首仍是 `pending_expert_review`（协议 §0），所以默认退出码 0、只报告；
  * `--strict` 才按门槛给退出码 1。即便 `--strict` 通过，也只能说明当前这套机器标注
  * 上的度量达标，不能对外声称「与专家一致」。
@@ -33,12 +37,14 @@ internal object RouteMetricsCommand {
         var dirArgument: String? = null
         var strict = false
         var verbose = false
+        var showMisses = false
         var index = 0
         while (index < args.size) {
             when (val arg = args[index]) {
                 "--dir" -> dirArgument = args.getOrNull(++index) ?: throw UsageError("--dir 需要一个目录")
                 "--strict" -> strict = true
                 "-v", "--verbose" -> verbose = true
+                "--misses" -> showMisses = true
                 else -> {
                     if (arg.startsWith("-")) throw UsageError("未知选项：$arg")
                     throw UsageError("route-metrics 不接受位置参数；用 --dir 指定目录（当前：$arg）")
@@ -166,6 +172,25 @@ internal object RouteMetricsCommand {
             }
         }
 
+        if (showMisses) {
+            println()
+            val totalMisses = scored.sumOf { it.misses.size }
+            val fingerOnly = scored.sumOf { row -> row.misses.count { it.kind == MissKind.FINGER_ONLY } }
+            val placeWrong = scored.sumOf { row -> row.misses.count { it.kind == MissKind.STRING_FRET_WRONG } }
+            val mixed = scored.sumOf { row -> row.misses.count { it.kind == MissKind.MIXED } }
+            println(
+                "前三未覆盖明细：共 $totalMisses 音" +
+                    "（弦品对、仅手指不同 $fingerOnly；弦品不同 $placeWrong；各候选类型不一致 $mixed）",
+            )
+            for (row in scored) {
+                if (row.misses.isEmpty()) continue
+                println("  ${row.name}（${row.misses.size} 音）：")
+                for (miss in row.misses) {
+                    println("    ${miss.noteId}: 期望 ${miss.expectedText} | ${miss.candidatesText}")
+                }
+            }
+        }
+
         println()
         val hasError = rows.any { it.error != null }
         val hardFail = scored.any { it.h1to5Violations > 0 || it.slurViolations > 0 }
@@ -228,6 +253,7 @@ internal object RouteMetricsCommand {
             var exact = 0
             var stringFret = 0
             var noteTop3 = 0
+            val misses = ArrayList<NoteMiss>()
             for (event in sounding) {
                 val expectedAssignment = expected.byNoteId[event.note_id] ?: continue
                 val actual = rank1[event.note_id] ?: continue
@@ -237,7 +263,11 @@ internal object RouteMetricsCommand {
                     stringFret++
                     if (actual.left_finger == expectedAssignment.leftFinger) exact++
                 }
-                if (coversNote(result.candidates, event.note_id, expectedAssignment)) noteTop3++
+                if (coversNote(result.candidates, event.note_id, expectedAssignment)) {
+                    noteTop3++
+                } else {
+                    misses += missOf(event.note_id, expectedAssignment, result.candidates)
+                }
             }
             val pieceTop3 = result.candidates.any { candidate ->
                 annotation.candidates.any { coversPiece(candidate, sounding, it.byNoteId) }
@@ -264,6 +294,7 @@ internal object RouteMetricsCommand {
                 parseMs = loaded.parseMs,
                 expandMs = loaded.expandMs,
                 solveMs = outcome.solveMs,
+                misses = misses,
                 error = null,
             )
         } catch (e: InputError) {
@@ -278,6 +309,27 @@ internal object RouteMetricsCommand {
                 actual.fret == expected.fret &&
                 actual.left_finger == expected.leftFinger
         }
+
+    /** top-3 没有覆盖到的音：期望与每条候选的实际给法。 */
+    private fun missOf(
+        noteId: String,
+        expected: AnnotationAssignment,
+        candidates: List<FingeringSolution>,
+    ): NoteMiss {
+        val views = candidates.map { candidate ->
+            candidate.assignments.firstOrNull { it.note_id == noteId }?.let { actual ->
+                MissCandidate(
+                    candidate.candidate_rank,
+                    candidate.label.wire,
+                    actual.string_id,
+                    actual.fret,
+                    actual.left_finger,
+                )
+            }
+        }
+        val kind = classifyMiss(expected.stringId, expected.fret, expected.leftFinger, views)
+        return NoteMiss(noteId, expected.stringId, expected.fret, expected.leftFinger, views, kind)
+    }
 
     private fun coversPiece(
         candidate: FingeringSolution,
@@ -458,6 +510,72 @@ internal enum class CheckStatus(val mark: String) {
 
 internal class ThresholdCheck(val label: String, val detail: String, val status: CheckStatus)
 
+/** 前三未覆盖的一个音。 */
+internal class NoteMiss(
+    val noteId: String,
+    val expectedString: Int,
+    val expectedFret: Int,
+    val expectedFinger: Int?,
+    val candidates: List<MissCandidate?>,
+    val kind: MissKind,
+) {
+    val expectedText: String
+        get() = "${expectedString}弦${expectedFret}品" + (expectedFinger?.let { " 指$it" } ?: " 空弦")
+
+    val candidatesText: String
+        get() = candidates.withIndex().joinToString(" | ") { (index, view) ->
+            val rank = index + 1
+            if (view == null) {
+                "候选$rank=无"
+            } else {
+                "候选$rank=${view.stringId}弦${view.fret}品" +
+                    (view.leftFinger?.let { " 指$it" } ?: " 空弦") +
+                    "（${view.label}）"
+            }
+        }
+}
+
+/** 一条候选在一个音上的实际给法。 */
+internal class MissCandidate(
+    val rank: Int,
+    val label: String,
+    val stringId: Int,
+    val fret: Int,
+    val leftFinger: Int?,
+)
+
+/** 未覆盖的原因：全是手指不同 / 弦品都不同 / 各候选类型不一致（含某条候选缺这个音）。 */
+internal enum class MissKind {
+    FINGER_ONLY,
+    STRING_FRET_WRONG,
+    MIXED,
+}
+
+/**
+ * 未覆盖原因：所有存在的候选都「弦品对、只有手指不同」→ [MissKind.FINGER_ONLY]；
+ * 没有任何候选落在期望的弦品上 → [MissKind.STRING_FRET_WRONG]；其余（含缺候选）→
+ * [MissKind.MIXED]。只看每条候选对同一个音的给法，不跨候选投票。
+ */
+internal fun classifyMiss(
+    expectedString: Int,
+    expectedFret: Int,
+    expectedFinger: Int?,
+    candidates: List<MissCandidate?>,
+): MissKind {
+    if (candidates.any { it == null }) return MissKind.MIXED
+    val present = candidates.filterNotNull()
+    if (present.isEmpty()) return MissKind.MIXED
+    val samePlace = present.all { it.stringId == expectedString && it.fret == expectedFret }
+    if (!samePlace) {
+        return if (present.none { it.stringId == expectedString && it.fret == expectedFret }) {
+            MissKind.STRING_FRET_WRONG
+        } else {
+            MissKind.MIXED
+        }
+    }
+    return if (present.all { it.leftFinger != expectedFinger }) MissKind.FINGER_ONLY else MissKind.MIXED
+}
+
 private class RouteRow(
     val name: String,
     val measures: Int,
@@ -477,6 +595,7 @@ private class RouteRow(
     val parseMs: Double,
     val expandMs: Double,
     val solveMs: Double,
+    val misses: List<NoteMiss>,
     val error: String?,
 ) {
     companion object {
@@ -499,6 +618,7 @@ private class RouteRow(
             parseMs = 0.0,
             expandMs = 0.0,
             solveMs = 0.0,
+            misses = emptyList(),
             error = message,
         )
     }

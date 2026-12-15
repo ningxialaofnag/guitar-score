@@ -3,6 +3,11 @@
 > 角色：A8 集成与发布　卡片：T-0206　落盘：2026-12-14
 > 交接对象：A0（契约/知识库）、A1（指法求解）、A2（语义/导入）、A7（黄金集）、A8 后续。
 > 本文只写**本机实际跑过**的结果；数字都是 `score-lint` 打出来的，不引用别处。
+>
+> **2026-12-16 更新**：§0 第 2 条的连音种类缺口已修——`LinearTimeline`/`LinearEvent.slur_kinds`
+> 已存在，A1 的 `FingeringSolverImpl` 已消费它；五首与十段回归集 H10/H11 均归零，
+> `route-metrics --misses` 新增，数字见 [route-metrics.md](route-metrics.md) §7。
+> 下文 §5.2 与示例里的 4 条违反保留为当时的记录。
 
 ## 0. 一句话结论
 
@@ -229,7 +234,7 @@ MusicXML 字节
 - TODO：正式实现应落在 `core/theory` 的 `StandardGuitarKnowledgeBase.load(version)`，
   工具里的适配器随之删除（`Pipeline.kt` 的 KDoc 已标 TODO）。
 
-### 5.2 连音种类在契约层丢失 → H10/H11 违反 4 条（最重要）
+### 5.2 连音种类在契约层丢失 → H10/H11 违反 4 条（2026-12-16 已修；保留当时记录）
 
 - `LinearEvent` 只有 `source_event.slur_ids`，**没有** `Score.slurs` 的 `kind`；
   `FingeringSolverImpl.prepare` 把同一个 `slur_id` 的相邻端点一律建成

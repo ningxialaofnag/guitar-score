@@ -200,14 +200,14 @@ internal object HardConstraintVerifier {
 /**
  * 连音语义复检（H10 / H11），**单独统计**，不混进 H1–H5 的「硬违反」列。
  *
- * 为什么单独：`FingeringSolverImpl` 从 `LinearTimeline` 拿不到连音种类
- * （`LinearEvent` 只带 `slur_ids`，不带 `Score.slurs` 的 `kind`），实现里把
- * hammer-on / pull-off / slide 一律当 `LEGATO` 处理（该类 KDoc 的缺口 2），
- * 因此 `is_slide` 恒为 false、击勾弦的「同把位」约束也不会生效。
+ * 为什么单独：`FingeringSolverImpl` 的连音种类来自 `LinearEvent.slur_kinds`
+ * （契约：只有起点事件带 `slur_id → 种类`；A2 展开时填入）。它仍可能因旧时间轴、
+ * 悬挂引用或投影错误与 `Score.slurs` 的权威种类不一致，所以这里单独对账；
+ * 不一致时 `is_slide` 或击勾弦「同把位」会失败。
  *
- * 本复检拿 `Score.slurs` 的**权威种类**与求解结果对账，把这条接线缺口变成可数的
- * 违反条数，而不是一句「理论上可能不一致」。修法在 core：把 `kind` 带进时间轴/
- * 求解入口，本复检即可归零。
+ * 本复检拿 `Score.slurs` 的**权威种类**与求解结果对账，把接线缺口变成可数的
+ * 违反条数，而不是一句「理论上可能不一致」。2026-12-16 起 A1 已消费 `slur_kinds`，
+ * 黄金集五首与十段回归集均为 0 条。
  */
 internal object SlurSemanticsVerifier {
 

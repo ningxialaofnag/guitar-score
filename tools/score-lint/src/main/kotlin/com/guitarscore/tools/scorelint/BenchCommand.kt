@@ -136,7 +136,7 @@ internal object BenchCommand {
         println("注：")
         println("  · 总耗时 = 解析 + 展开 + 求解；不含 JVM 启动、类加载与写文件。")
         println("  · 硬违反 = H1–H5 独立复检（音高 / 范围 / 一一对应 / 同时同弦 / 同弦时间重叠）。")
-        println("  · 连音 = H10/H11（击勾弦同把位、滑音标记）；求解器当前不区分连音种类，见 handoff。")
+        println("  · 连音 = H10/H11（击勾弦同把位、滑音标记），种类取自 LinearEvent.slur_kinds。")
         println(
             "  · 置信度 n/a：求解器当前不产出逐音置信度；该字段属识别通道（T-0507）的产物，" +
                 "指法求解侧暂不提供（FingeringAssignment 无此字段）。",
@@ -149,7 +149,7 @@ internal object BenchCommand {
         }
         rows.filter { it.error != null }.forEach { println("  · ✗ ${it.name}：${it.error}") }
         rows.filter { it.slurs > 0 }.forEach {
-            println("  · 连音语义：${it.name} ${it.slurs} 条 H10/H11（求解器当前不区分连音种类）")
+            println("  · 连音语义：${it.name} ${it.slurs} 条 H10/H11（起点事件可能缺少 slur_kinds）")
         }
 
         println()

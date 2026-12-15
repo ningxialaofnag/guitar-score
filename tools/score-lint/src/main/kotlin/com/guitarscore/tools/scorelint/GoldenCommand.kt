@@ -136,7 +136,7 @@ internal object GoldenCommand {
         println("注：")
         println("  · 前三(曲) = top-3 中存在一条与标注任一可接受候选逐音完全相同的候选；前三(音) 按音统计。")
         println("  · 硬违反 = H1–H5 独立复检；H6–H9 的完整语义由 core-test/golden/check_golden.py 覆盖。")
-        println("  · 连音 = H10/H11（击勾弦同把位、滑音两端 is_slide）；求解器当前不区分连音种类。")
+        println("  · 连音 = H10/H11（击勾弦同把位、滑音两端 is_slide），种类取自 LinearEvent.slur_kinds。")
         println("  · 耗时 = 解析 + 展开 + 求解（不含写文件与 JVM 启动）。")
         val statuses = scored.groupBy { it.status }
         if (statuses.isNotEmpty()) {
@@ -150,8 +150,8 @@ internal object GoldenCommand {
         rows.filter { it.dataProblem != null }.forEach { println("  · ⚠ ${it.name}：${it.dataProblem}") }
         rows.filter { it.slurs > 0 }.forEach { row ->
             println(
-                "  · 连音语义：${row.name} ${row.slurs} 条 H10/H11（求解器不区分连音种类；" +
-                    "core 修好后应归零，详见 docs/handoff/score-lint.md）",
+                "  · 连音语义：${row.name} ${row.slurs} 条 H10/H11（时间轴缺少起点种类时会退回 LEGATO，" +
+                    "详见 docs/handoff/score-lint.md）",
             )
         }
 
@@ -188,8 +188,8 @@ internal object GoldenCommand {
             when (exit) {
                 2 -> "结果：有输入错误（退出码 2）"
                 1 -> if (slurTotal > 0 && h15Total == 0) {
-                    "结果：有质量问题（连音语义 H10/H11 共 $slurTotal 条；H1–H5 为 0。" +
-                        "根因是求解器拿不到连音种类，见 handoff）"
+                    "结果：有质量问题（连音语义 H10/H11 共 $slurTotal 条；H1–H5 为 0；" +
+                        "先看起点事件的 slur_kinds 是否缺失，见 handoff）"
                 } else {
                     "结果：有质量问题（求解失败/硬违反/连音语义/标注与谱面音数不符，退出码 1）"
                 }

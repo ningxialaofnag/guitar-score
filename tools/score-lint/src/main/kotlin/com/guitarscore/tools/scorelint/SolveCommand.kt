@@ -125,7 +125,7 @@ internal object SolveCommand {
                 if (slurViolations.isNotEmpty()) {
                     printField(
                         "连音语义",
-                        "${slurViolations.size} 条（H10/H11 独立复检；求解器当前不区分连音种类）",
+                        "${slurViolations.size} 条（H10/H11 独立复检；种类取自 LinearEvent.slur_kinds）",
                     )
                     slurViolations.take(10).forEach { println("    ✗ $it") }
                     if (slurViolations.size > 10) println("    … 其余 ${slurViolations.size - 10} 条省略")
