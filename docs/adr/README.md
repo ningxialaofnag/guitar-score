@@ -1804,6 +1804,63 @@ N 条不同候选」，并明确第 1 条是推荐（最低总代价），不是
 - 影响：`core/fingering`（BeamFingeringSolver 候选组装）、`ui` 指法编辑面板、
   `ios/app` 编辑侧栏、`docs/handoff/route-candidates.md`（新）、route-diff F-05。
 
+### ADR-037：F-04 自动加宽只做可选机制，默认保持 F-09 的束宽 64 与 400 ms
+
+- 状态：已接受
+- 日期：2026-12-16
+- 决策人：A0（T-0203 自主推进批次，A1 执行；A8 工具证据）
+- 相关任务卡：T-0203；承接 `docs/handoff/route-diff.md` F-04
+
+#### 背景
+
+路线 §6.5 要求初始束宽 `beamWidth = 8`，「某乐句全部路径代价高于阈值」时自动加倍
+重跑并记诊断。手册冻结项 F-09 要求默认 64，且 400 ms 单页预算按 64 计算；仓库现有
+实现与性能基线都按 64。把初始值改成 8 与 F-09 直接冲突；把自动加宽默认打开则会让
+耗时随截断次数翻倍，可能破坏 400 ms 的单页保证。
+
+同时，F-06 已能报告束宽截断，但只记录不修正。合成输入上已经出现「束宽过窄导致的
+假无解」（5 ms 内 G2→A4，束宽 1 报 `NO_FEASIBLE_TRANSITION`，束宽 64 可解），说明
+重跑机制有真实价值，不能只留一条诊断。
+
+#### 候选方案
+
+- **A. 初始改为 8、自动加倍并默认开启**：直接违反 F-09，且 400 ms 预算需要重算；
+  否决。
+- **B. 只保留诊断，不做重跑**：合成用例的假无解会直接返回给用户；否决。
+- **C. 自动加宽做成可选机制，默认关闭（选中）**：初始仍 64；调用方显式打开后，
+  诊断报告束宽耗尽就用 64→128→256 重跑，共享同一预算；工具加开关与诊断；
+  等作者对 F-09 与路线 v1.1 裁决后再决定是否默认开启。
+- **D. 关闭默认值、把默认束宽降到 8**：仍违反 F-09；否决。
+
+#### 决定
+
+选 **C**。`BeamSearchSettings` 新增 `useAdaptiveBeamWidth = false` 与
+`maxAdaptiveBeamWidth = 256`；`FingeringSolverSettings` 透传；`FingeringSolverImpl`
+的 `solve` / `resolveLocal` 都可用，但默认关闭。触发条件是 **`beamExhausted`**
+（束宽耗尽）而不是没有标定的「全部路径代价高于阈值」；判定只看结构诊断、不看耗时，
+保证同输入同种子结果一致；多次尝试共享一个 `Deadline`，仍受契约 `time_budget_ms`
+约束。每次重跑是完整的搜索，不是只重跑单句；真实语料默认 64 已无截断，因此机制
+在真实语料上不改变指标。
+
+诊断：`beamWidth` 改记最终尝试宽度，新增 `beamWidthInitial`、`beamWidthsTried`；
+`beamTruncatedSteps` 只记最终尝试。`ALGO_VERSION` `fingering-beam/1.5.0`→`1.6.0`。
+
+#### 后果
+
+- 合成用例：束宽 1 的假无解经 1→2→…→64 恢复，结果与直接 64 一致；达到上限仍截断时
+  停止并如实报告。测试 `:core:fingering:jvmTest` 267→269。
+- 真实语料（`--beam-width 8 --adaptive-beam`）：五首全部加宽（8→32/64），十段 10/10
+  加宽；top-1 72.4% / 68.0%、弦品 99.7% / 91.8%、前三 96.7% / 95.1%、换把 0.49 / 0.46、
+  硬约束 0/0，逐项不变。默认 64 运行仍无截断、耗时不变。
+- 工具：`route-metrics` 新增 `--beam-width`、`--adaptive-beam`、`--adaptive-beam-max`；
+  诊断行显示加宽历史。`:tools:score-lint:test` 12→13。
+- 限制：**F-04 仍记部分对齐**——初始 8 未采用、「路径代价阈值」未实现、默认关闭，
+  App/UI 未使用；真实语料质量收益未验证。是否默认开启留给作者对 F-09/路线 v1.1 的裁决。
+- 影响：`core/fingering`（BeamFingeringSolver/FingeringDiagnostics/FingeringSolverImpl）、
+  `tools/score-lint`（Pipeline/RouteMetricsCommand/测试）、
+  `docs/handoff/route-beam-widening.md`（新）、route-diff F-04、route-metrics §7.11、
+  fingering-diagnostics 的限制说明。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

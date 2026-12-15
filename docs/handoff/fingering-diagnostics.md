@@ -119,7 +119,8 @@ righthand 均 0。逐段明细见 `--diagnostics` 输出。
 - **束宽耗尽没有自动加倍重跑**：路线 §6.5 要求「某乐句全部路径代价高于阈值则自动加倍
   重跑并记诊断」与 F-09/束宽冻结冲突（F-04）；本批只**记录**截断，不改束宽策略。
   lagrima 的那 1 步是否影响选中的 rank-1 还需单独验证（此前 F-09 记录 64 与 256 的
-  rank-1 代价相同，但那时没有逐句截断信息）。
+  rank-1 代价相同，但那时没有逐句截断信息）。**2026-12-16 更新**：F-04 已加可选
+  自动加宽（默认关闭），见 §7；本条的「只记录」是 F-06 单独落地时的状态。
 - **声部重建是空表（F-06 单独时）**：`voiceRoles` 只是如实报告；F-02 起已由阶段 B
   填充（见 §6），仍是按音高的重建、不是多声部分离。
 - **硬约束诊断只在工具侧**：引擎诊断没有逐条 violation；工具侧只复检 H1–H5 /
@@ -150,3 +151,15 @@ ADR-034），诊断新增/变化：
 - 测试：`FingeringDiagnosticsTest` 中「声部角色全 unknown」的 3 处断言随 F-02 更新
   （改为断言角色计数与旋律来源/不确定）；新增 `MelodyLineTest` 10 例、
   `MelodyFirstSolverTest` 4 例。
+
+## 7. F-04 更新（2026-12-16）
+
+- `FingeringDiagnostics` 新增字段：`beamWidthInitial`、`beamWidthsTried`
+  （严格递增的尝试宽度）；派生 `beamWidened`、`beamWideningAttempts`。
+- `beamWidth` 改记**最终一次尝试**的宽度；`beamTruncatedSteps` 只记最终尝试的截断步。
+  加宽后不再截断时，截断步为空但 `beamWidthsTried` 仍保留历史。
+- 由 `BeamSearchSettings.useAdaptiveBeamWidth`（默认关闭）触发，`beamExhausted`
+  时按 64→128→256 重跑；共享 `timeBudgetMs`，判定不看耗时。详细口径、证据与限制见
+  [route-beam-widening.md](route-beam-widening.md)、ADR-037。
+- 当前五首/十段在默认 64 下都没有截断；F-06 §3 的「lagrima 1 步截断」是更早批次的
+  实测，F-04 复核时诊断输出已为 0 步。
