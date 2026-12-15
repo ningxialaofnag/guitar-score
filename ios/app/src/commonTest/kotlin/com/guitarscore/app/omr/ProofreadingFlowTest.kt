@@ -3,6 +3,7 @@ package com.guitarscore.app.omr
 import com.guitarscore.app.UserLibrary
 import com.guitarscore.app.UserScoreStore
 import com.guitarscore.contract.AccidentalDisplay
+import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.ScoreFormat
@@ -88,6 +89,48 @@ private fun chromaticPairXml(): String = """
 """.trimIndent()
 
 class ProofreadingFlowTest {
+    @Test
+    fun rightHandCandidateIsAdoptedOntoItsNoteWithOriginalPrintSource() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val events = score.measures.flatMap { it.voices }.flatMap { it.events }
+        val note = events.first { !it.is_rest }
+        assertNull(note.right_finger)
+        assertNull(note.fingering_source)
+
+        val adopted = ProofreadingEdits.applyRightHandFingering(score, note.note_id, "m")
+        assertNotNull(adopted)
+        assertEquals(score.score_revision + 1, adopted.score_revision)
+        val adoptedNote = adopted.measures.flatMap { it.voices }.flatMap { it.events }
+            .single { it.note_id == note.note_id }
+        assertEquals("m", adoptedNote.right_finger)
+        assertEquals(FingeringSource.ORIGINAL_PRINT, adoptedNote.fingering_source)
+        // Only the target event's right-hand fields change; other events stay untouched.
+        assertEquals(
+            events.filter { it.note_id != note.note_id },
+            adopted.measures.flatMap { it.voices }.flatMap { it.events }.filter { it.note_id != note.note_id },
+        )
+        assertTrue(
+            ScoreSemantics.validate(adopted).none { it.severity == IssueSeverity.ERROR },
+            "adopting a right-hand fingering must not introduce analyzer errors",
+        )
+        // Export must carry the user-confirmed fingering as MusicXML <pluck>.
+        val xml = MusicXmlWriter.write(adopted)
+        assertTrue(xml.contains("<pluck>m</pluck>"), "export must write the adopted right-hand fingering")
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(
+            "m",
+            reparsed.measures.flatMap { it.voices }.flatMap { it.events }
+                .single { it.note_id == note.note_id }.right_finger,
+        )
+
+        // Invalid letters, unknown notes and rests are rejected without producing a score.
+        assertNull(ProofreadingEdits.applyRightHandFingering(score, note.note_id, "q"))
+        assertNull(ProofreadingEdits.applyRightHandFingering(score, note.note_id, "P"))
+        assertNull(ProofreadingEdits.applyRightHandFingering(score, "nope", "m"))
+        val rest = events.first { it.is_rest }
+        assertNull(ProofreadingEdits.applyRightHandFingering(score, rest.note_id, "m"))
+    }
+
     @Test
     fun samePitchSlurIsReportedAndCanBeConvertedToTieThenSavedAndReopened() {
         val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)

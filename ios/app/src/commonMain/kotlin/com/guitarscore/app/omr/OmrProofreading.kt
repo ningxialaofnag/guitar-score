@@ -2,6 +2,7 @@ package com.guitarscore.app.omr
 
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.Event
+import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.ImageFormat
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
@@ -98,6 +99,9 @@ fun canFixSlurAsTie(issue: Issue): Boolean =
  * Returns null when the note has no same-pitch slur to convert.
  */
 object ProofreadingEdits {
+    /** 右手字母允许采用的值（与契约 `right_finger` 一致）。 */
+    private val RIGHT_HAND_LETTERS = setOf("p", "i", "m", "a")
+
     /** 时值按钮的候选：常用音符时值与附点，按 tick 升序。 */
     data class DurationChoice(val ticks: Long, val label: String)
 
@@ -420,6 +424,36 @@ object ProofreadingEdits {
                 measure.copy(
                     voices = measure.voices.map { voice ->
                         voice.copy(events = voice.events.map(::edit))
+                    },
+                )
+            },
+        )
+    }
+
+    /**
+     * 采用一个右手字母候选（校对页人工确认，对应规格 §6.3.2 的「归属最近音符 → 映射
+     * RightFinger」）。只把 [letter] 写到该音的 `right_finger`，并把 `fingering_source`
+     * 记为 [FingeringSource.ORIGINAL_PRINT]（原谱指法；契约里对应路线文档的
+     * `ORIGINAL_FINGERING`）。不改音高/时值/其他指法字段，也不改 `review_status`（本音的
+     * 音高/时值仍是自动识别结果）。
+     *
+     * 找不到该音、目标是休止符/装饰音、字母不在 p/i/m/a 时返回 null；重复采用同一字母仍是
+     * 幂等的新 Score。
+     */
+    fun applyRightHandFingering(score: Score, noteId: String, letter: String): Score? {
+        if (letter !in RIGHT_HAND_LETTERS) return null
+        val event = findEvent(score, noteId) ?: return null
+        if (event.is_rest || event.is_grace) return null
+        val replacement = event.copy(
+            right_finger = letter,
+            fingering_source = FingeringSource.ORIGINAL_PRINT,
+        )
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(events = voice.events.map { e -> if (e.note_id == noteId) replacement else e })
                     },
                 )
             },

@@ -51,6 +51,7 @@ import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
 import com.guitarscore.app.PAPER
 import com.guitarscore.contract.BoundingBox
+import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.core.model.Pitch
@@ -76,6 +77,7 @@ internal fun ProofreadingScreen(
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
     onSetNoteDuration: (String, Long) -> Unit,
+    onAdoptRightHandFingering: (String, String) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -146,6 +148,7 @@ internal fun ProofreadingScreen(
                 onToggleAck = onToggleAck,
                 onTransposeNote = onTransposeNote,
                 onSetNoteDuration = onSetNoteDuration,
+                onAdoptRightHandFingering = onAdoptRightHandFingering,
             )
         }
     }
@@ -226,6 +229,7 @@ private fun ReadyPanel(
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
     onSetNoteDuration: (String, Long) -> Unit,
+    onAdoptRightHandFingering: (String, String) -> Unit,
 ) {
     val model = state.model
     // 选中项按页图像身份记住：改音高/时值会换 model，但不应丢掉当前选中的音。
@@ -302,6 +306,40 @@ private fun ReadyPanel(
                     onSetDuration = onSetNoteDuration,
                 )
             }
+            val selectedForFinger = selectedNoteIdNow
+            if (selectedForFinger != null && selectedEvent != null) {
+                val rightCandidates = model.proof.rightHandMatches
+                    .filter { it.noteId == selectedForFinger }
+                    .distinctBy { it.letter }
+                if (rightCandidates.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        BasicText(
+                            text = "右手指法",
+                            style = TextStyle(fontSize = 12.sp, color = MUTED),
+                            modifier = Modifier.width(48.dp),
+                        )
+                        for (candidate in rightCandidates) {
+                            val adopted = selectedEvent.right_finger == candidate.letter &&
+                                selectedEvent.fingering_source == FingeringSource.ORIGINAL_PRINT
+                            SmallButton(
+                                text = "${candidate.letter} ${(candidate.confidence * 100).roundToInt()}%" +
+                                    if (adopted) " ✓" else "",
+                                enabled = true,
+                            ) { onAdoptRightHandFingering(selectedForFinger, candidate.letter) }
+                        }
+                        BasicText(
+                            text = "原谱候选，可能含力度记号；点字母写入该音",
+                            style = TextStyle(fontSize = 10.sp, color = MUTED),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
         }
         Column(
             modifier = Modifier
@@ -327,7 +365,7 @@ private fun ReadyPanel(
             val pimaCandidates = model.proof.rightHandMatches.size
             BasicText(
                 text = "圈号候选 $candidates 个（可能是弦号或指法，仅候选，不写入自动结果） · " +
-                    "右手字母候选 $pimaCandidates 个（p/i/m/a，可能含力度记号，仅候选） · 未映射符号 " +
+                    "右手字母候选 $pimaCandidates 个（p/i/m/a，可能含力度记号；选中音后点字母可写入指法） · 未映射符号 " +
                     "${model.proof.page.unparsed_symbols.size} 个",
                 style = TextStyle(fontSize = 11.sp, color = MUTED),
             )
