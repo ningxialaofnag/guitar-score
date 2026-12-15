@@ -211,6 +211,23 @@ class OmrRightHandFingeringTest {
     }
 
     @Test
+    fun rejectsLettersThatArePartOfAnAdjacentWord() {
+        // 第 34 批：速度/表情文字（Andante mosso、con expresion、Brillante 等）里的
+        // a/i/m/p 与真指法字母同形；同一排里紧跟别的字母的字形按词语拒绝，孤立字母保留。
+        val c = staffCanvas()
+        c.glyph(40, 62, glyphP)
+        c.glyph(63, 70, glyphA) // p 与 a 间隙 5 px ≈ 0.25 倍线距，同一排词内字母
+        c.glyph(150, 62, glyphM) // 孤立字母
+        val layout = staffLayout(300, 260)
+        val result = OmrRightHandFingeringDetector().detect(c.image(), layout)
+        assertEquals(
+            listOf("m"),
+            result.map { it.letter },
+            "词内紧邻的 p/a 应整组拒绝，孤立 m 保留：$result",
+        )
+    }
+
+    @Test
     fun detectsCircledLettersAndSuppressesUncircledDuplicates() {
         val c = staffCanvas()
         // 谱表上方四个圈内字母（圈外半径 22、笔画 2、内半径 20；线距 20 → 圈径约 2.2 × 线距）。

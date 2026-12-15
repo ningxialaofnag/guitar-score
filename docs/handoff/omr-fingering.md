@@ -735,3 +735,77 @@ measure 内的拍位归属该时刻最高音（旋律音）；`<words>` 单字�
 `:tools:omr-corpus:test` 19、`:ios:app:jvmTest` 102 全绿；`:core:omr:compileKotlinIosArm64`
 通过。**T-0507 仍 doing**：g15 密集指法的相邻字形过滤、谱表内/贴谱线数字、R 的字母
 误检（文字/力度）与手写体、真机耗时未解决/未测。
+
+### 6.17 相邻字形过滤的上下文：密集指法按音符列放行、右手文字按同排字形拒绝（第 34 批）
+
+第 33 批留下的两个上下文缺口都在「字形本身没错、错在邻字」：
+
+1. 未圈数字 U 的相邻字形过滤（`neighborMaxGapPitches` 1.2 倍线距）本意是拒绝多位小节号、
+   罗马数字与页码，但 GAPS g15 的密集十六分音符指法横向间隔只有 0.3–1 倍线距，被整组拒掉
+   （g15 真值 136、候选 118）。直接关掉过滤会多出约 300 个速度/小节号候选，所以必须按
+   位置区分：**真指法直接排在音符列上方**，小节号在系统/小节线左侧、速度与表情文字虽然
+   横跨音符列上方，但相邻字形不是数字。
+2. 右手字母 R 把速度/表情文字里的 a/i/m/p 当成指法（g06「Andante mosso / con expresion /
+   Brillante」5 个、g11 3 个、g12 2 个、g13 2 个、g19 4 个，共 16 个误挂 = R 误挂的 31 个中
+   的 16 个）。真指法字母要么单独一个，要么与和弦多个字母竖排；词语里的字母是同一排紧挨
+   着的，横向间隙通常 <0.4 倍线距。
+
+**U 放行规则**（`OmrUncircledFingerConfig` 新增 4 项 + `OmrUncircledFingerDetector.detect`
+新增可选参数 `noteColumns: List<OmrFingerNoteColumn>`，默认空即保持第 33 批行为）：
+
+- 新增 `OmrFingerNoteColumn(x, y)`；`HomrPipeline` 先用识别出的音符 token 中心（原图坐标）
+  构造音符列，`OmrUncircledFingerDetector.detectForReading` 直接用 notehead 中心；去倾斜页在
+  `detectFingeringCandidates` 里用 `DeskewMapping.toDetection` 把音符列转到检测图坐标。
+- 一个紧邻字形组只在同时满足以下条件时按真指法放行，否则仍整组拒绝：
+  1. 相邻字形**全都能**按 5×7 多字体数字模板分成 0–4（`isDigitLike`，置信度 ≥
+     `minDigitConfidence` 0.45）——速度/表情文字里的字母大多分类不成数字；
+  2. 候选自身数字置信度 ≥ `neighborNoteColumnMinDigitConfidence`（**0.60**；文字误分类多为
+     0.47–0.55，真密集指法实测 ≥0.60）；
+  3. 存在一个音符列：横向偏差 ≤ `neighborNoteColumnMaxOffsetPitches`（**0.8** 线距），纵向
+     偏差在 `neighborNoteColumnMinVerticalPitches`（**2.0** 线距）到
+     `neighborNoteColumnMaxVerticalPitches`（**14** 线距）之间——小节号印在小节线正上方、
+     与首个音符近乎同高（GAPS 实测 0.85–1.9 倍线距），会被纵向下限挡住。
+- `neighborMaxGapPitches` 仍为 1.2；`neighborNoteColumnMaxOffsetPitches ≤ 0` 可完全关闭例外。
+
+**R 过滤**（`OmrRightHandFingeringConfig` 新增 `rejectAdjacentGlyphs=true`、
+`neighborMaxGapPitches=0.8`、`neighborMinHeightRatio=0.55`、`neighborMaxHeightRatio=1.8`、
+`neighborMinVerticalOverlap=0.5`）：在字形分类前，若同排另一个字号相近（高度比 0.55–1.8）、
+纵向重叠 ≥ 较矮者一半的字形与它水平间隙 ≤ 0.8 倍线距，就按词语字母拒绝。竖排的右手字母
+纵向不重叠，不会误伤。圈内字母（`circled=true`）走单独的空洞通道，不受此过滤影响。
+
+**GAPS 20 页结果**（工作目录 `/tmp/omr-gaps-fing-b34c`，页数据不入库；U 与 R 同一次运行）：
+
+| 指标 | 第 33 批 | 第 34 批 |
+|---|---:|---:|
+| U 候选 / U match | 2164 / 2042 | **2192 / 2066** |
+| U 挂接 / 挂对 | 1564 / 1465 | **1581 / 1477** |
+| U 条件召回（/1902） | 77.0% | **77.7%**（1477/1902） |
+| U 总体召回（/1924） | 76.1% | **76.8%**（1477/1924） |
+| U 附加精度（含空弦 0，/2030 → /2054） | 82.3% | 81.9%（1683/2054） |
+| 1–4 真值音上的附加精度 | 93.6%（1473/1573） | 93.4%（1485/1590） |
+| 误挂 / 值错 / 冲突音 | 243 / 100 / 10 | 250 / 105 / 10 |
+| R 候选 / R match | 86 / 81 | **63 / 60** |
+| R 挂接 / 挂对 / 值错 | 50 / 45 / 5 | 50 / 45 / 5 |
+| R 误挂 | 31 | **10** |
+| R 附加精度（/81 → /60） | 55.6% | **75.0%**（45/60） |
+| R 条件召回（/78） | 57.7% | 57.7%（未变） |
+
+- **U 逐页**：g15 挂对 88→**94**（候选 118→128、挂接 93→102）；g04 42→45；g08 113→115；
+  g20 65→66；其余页不变（g06 经两轮收紧后回到 86）。误挂 +7、值错 +5 主要来自新增真指法
+  挂到**错误的和弦音**（同一时刻某层数字缺失时，竖排配对整体上移；这是第 32 批已记录的配对
+  局限，不是新回归）。剩余仍被过滤的密集指法在 g15 等页约 8–18 个。
+- **R 逐页**：移除的 23 个候选里 21 个是误挂（g06 5、g11 3、g12 2、g13 2、g19 4、g07 7、g01 1），
+  另 2 个是未挂接文字候选；45 个挂对与 5 个值错一个没少，召回不变、误挂只剩 10 个（g07 7、
+  g09 2、g01 1，多为力度/孤立字母而非词语）。**右手字母召回仍是短板**（g07 60 个真值字母
+  只有 31 个挂对），下一步需查加线/符梁旁漏检与字母顺序。
+- **已知限制**：U 的例外仍可能让个别高置信度的小节号（如小节线右侧两位数字、恰好与音符列
+  对齐）通过；`neighborNoteColumnMinVerticalPitches` 2.0 倍线距按 GAPS/OSMD 标定，真实出版谱
+  的指法位置若更贴近符头需复核；谱表内/贴谱线数字、手写体、真机耗时仍未解决/未测；
+  力度 p 与右手 p 仍无法区分（R 的 10 个残留误挂）。**T-0507 仍 doing**。
+
+**测试**：`:core:omr:jvmTest` 225→**228**（新增
+`OmrUncircledFingerTest.keepsAdjacentDigitsDirectlyAboveNoteColumns`、
+`rejectsDigitNextToANonDigitGlyphEvenAboveNoteColumn` 与
+`OmrRightHandFingeringTest.rejectsLettersThatArePartOfAnAdjacentWord`）；
+`:tools:omr-corpus:test` 19、`:ios:app:jvmTest` 102 全绿；`:core:omr:compileKotlinIosArm64`
+通过。

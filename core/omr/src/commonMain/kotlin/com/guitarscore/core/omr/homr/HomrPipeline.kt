@@ -15,6 +15,7 @@ import com.guitarscore.core.omr.GrayImage
 import com.guitarscore.core.omr.OmrCircledNumbers
 import com.guitarscore.core.omr.OmrCircledStringNumber
 import com.guitarscore.core.omr.OmrDeskewer
+import com.guitarscore.core.omr.OmrFingerNoteColumn
 import com.guitarscore.core.omr.OmrFingering
 import com.guitarscore.core.omr.OmrFingeringDetector
 import com.guitarscore.core.omr.OmrRightHandFingering
@@ -276,14 +277,6 @@ class HomrPipeline(
         val originalGray = if (detector != null || rightHandDetector != null || digitDetector != null) {
             HomrGrayscale.fromRgb(rgb)
         } else null
-        val fingeringCandidates = originalGray?.let {
-            detectFingeringCandidates(it, detector, rightHandDetector, digitDetector)
-        }
-        val fingerings = fingeringCandidates?.fingerings ?: emptyList()
-        val circledStringNumbers = fingeringCandidates?.stringNumbers ?: emptyList()
-        val rightHandFingerings = fingeringCandidates?.rightHandFingerings ?: emptyList()
-        val uncircledFingers = fingeringCandidates?.uncircledFingers ?: emptyList()
-        val fingeringLayout = fingeringCandidates?.layout
         // 指法数字/字母是和弦内竖排的：先按 (part, 小节, start) 把音符分组，再按纵向顺序
         // 一一配对（第 32 批未圈数字 U，第 33 批推广到圈号 L/S 与右手字母 R）。旧逻辑逐个
         // 候选取最近音符，会把整列数字/字母都挂到最高的那个音上。
@@ -303,6 +296,18 @@ class HomrPipeline(
                 y = c.second.toDouble(),
             )
         }
+        // 第 34 批：未圈数字的相邻字形过滤（小节号/页码/速度文字）对「直接排在音符列上方」
+        // 的候选放行——密集十六分音符的指法横向也紧挨着，只能靠位置区分。音符列用识别出的
+        // 音符中心（原图坐标），detectFingeringCandidates 里去倾斜时会转到检测图坐标。
+        val fingerNoteColumns = fingerNotes.map { OmrFingerNoteColumn(it.x, it.y) }
+        val fingeringCandidates = originalGray?.let {
+            detectFingeringCandidates(it, detector, rightHandDetector, digitDetector, fingerNoteColumns)
+        }
+        val fingerings = fingeringCandidates?.fingerings ?: emptyList()
+        val circledStringNumbers = fingeringCandidates?.stringNumbers ?: emptyList()
+        val rightHandFingerings = fingeringCandidates?.rightHandFingerings ?: emptyList()
+        val uncircledFingers = fingeringCandidates?.uncircledFingers ?: emptyList()
+        val fingeringLayout = fingeringCandidates?.layout
         fun linePitchOfSystem(index: Int?): Double =
             fingeringLayout?.systems?.getOrNull(index ?: -1)?.linePitchPx ?: 12.0
 
@@ -401,6 +406,7 @@ internal fun detectFingeringCandidates(
     fingeringDetector: OmrFingeringDetector?,
     rightHandDetector: OmrRightHandFingeringDetector?,
     uncircledDetector: OmrUncircledFingerDetector? = null,
+    noteColumns: List<OmrFingerNoteColumn> = emptyList(),
 ): HomrFingeringCandidates {
     if (fingeringDetector == null && rightHandDetector == null && uncircledDetector == null) {
         return HomrFingeringCandidates(
@@ -422,12 +428,20 @@ internal fun detectFingeringCandidates(
     val detectedRightHand = if (rightHandDetector != null && layout != null) {
         runCatching { rightHandDetector.detect(detectionGray, layout) }.getOrDefault(emptyList())
     } else emptyList()
-    val detectedUncircled = if (uncircledDetector != null && layout != null) {
-        runCatching { uncircledDetector.detect(detectionGray, layout) }.getOrDefault(emptyList())
-    } else emptyList()
     val mapping = deskew?.takeIf { it.applied }?.let {
         DeskewMapping(it.estimate.angleDegrees, originalGray.width, originalGray.height)
     }
+    // 第 34 批：音符列在检测图坐标里交给未圈数字检测器做相邻字形过滤的例外判断。
+    val detectionNoteColumns = if (mapping != null) {
+        noteColumns.map { col ->
+            val (x, y) = mapping.toDetection(col.x, col.y)
+            OmrFingerNoteColumn(x, y)
+        }
+    } else noteColumns
+    val detectedUncircled = if (uncircledDetector != null && layout != null) {
+        runCatching { uncircledDetector.detect(detectionGray, layout, detectionNoteColumns) }
+            .getOrDefault(emptyList())
+    } else emptyList()
     val fingerings = if (mapping != null) {
         detectedFingerings.map { f ->
             val (x, y) = mapping.point(f.centerX, f.centerY)
@@ -469,6 +483,13 @@ private class DeskewMapping(angleDegrees: Double, private val width: Int, privat
         val dx = x - cx
         val dy = y - cy
         return (cx + dx * cosA - dy * sinA) to (cy + dx * sinA + dy * cosA)
+    }
+
+    /** 原图坐标 → 去倾斜后的检测图坐标（[point] 的逆变换）。 */
+    fun toDetection(x: Double, y: Double): Pair<Double, Double> {
+        val dx = x - cx
+        val dy = y - cy
+        return (cx + dx * cosA + dy * sinA) to (cy - dx * sinA + dy * cosA)
     }
 
     fun rect(bbox: PixelRect): PixelRect {

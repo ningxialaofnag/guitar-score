@@ -202,6 +202,42 @@ class OmrUncircledFingerTest {
     }
 
     @Test
+    fun keepsAdjacentDigitsDirectlyAboveNoteColumns() {
+        // 第 34 批：密集十六分音符的指法横向也紧挨着（间隙 0.1–1 倍线距），和多位小节号
+        // 无法靠间距区分；直接排在音符列上方（横向 ≤0.8 倍线距）的保留，其余仍整组拒绝。
+        val c = Canvas(600, 300)
+        c.digit(100, 54, d1, 4)
+        c.digit(122, 54, d1, 4) // 间隙 2 px ≈ 0.1×线距
+        c.digit(300, 54, d3, 4)
+        c.digit(322, 54, d4, 4)
+        val columns = listOf(
+            OmrFingerNoteColumn(104.0, 130.0),
+            OmrFingerNoteColumn(126.0, 130.0),
+        )
+        val result = OmrUncircledFingerDetector().detect(c.image(), staffLayout(600, 300), columns)
+        assertEquals(
+            listOf(1, 1),
+            result.map { it.finger },
+            "只有音符列上方的相邻 1/1 保留，x=300 那组小节号仍应拒绝：$result",
+        )
+    }
+
+    @Test
+    fun rejectsDigitNextToANonDigitGlyphEvenAboveNoteColumn() {
+        // 第 34 批：速度/表情文字落在音符列上方时，相邻字形是字母而不是数字；
+        // 相邻字形不能全部分类成 0–4 的，仍按词语拒绝。
+        val c = Canvas(600, 300)
+        c.digit(100, 54, d1, 4)
+        val xShape = arrayOf(
+            "#.....#", "##...##", ".##.##.", "..###..", "..###..", ".##.##.", "##...##", "#.....#",
+        )
+        c.glyph(112, 42, xShape, 3)
+        val columns = listOf(OmrFingerNoteColumn(104.0, 130.0))
+        val result = OmrUncircledFingerDetector().detect(c.image(), staffLayout(600, 300), columns)
+        assertTrue(result.isEmpty(), "相邻的非数字字形应让这组字形被拒绝：$result")
+    }
+
+    @Test
     fun attachesToNearestNoteOfSameSystem() {
         val c = Canvas(600, 300)
         c.digit(300, 54, d2, 4)

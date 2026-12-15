@@ -31,6 +31,20 @@ data class OmrUncircledFinger(
     val noteIndex: Int? = null,
 )
 
+/**
+ * 一个音符列（第 34 批）：原图坐标里的音符中心 x/y，供相邻字形过滤判断「这个字形是否
+ * 正排在某个音符上方」。
+ *
+ * 出版谱的密集十六分音符指法横向间隔只有约 0.3–1 倍线距，和多位数/小节号/页码/速度标记
+ * 的字间间隙无法用间距区分；区别在上下文——真指法直接排在音符列上方（实测 GAPS 页
+ * 横向偏差 ≤0.75 倍线距、与音符中心纵向相差 ≥2.5 倍线距），相邻字形也都是数字；小节号
+ * 在系统/小节线旁且离音符列太近/太矮，速度与表情文字虽可能横跨音符列，相邻字形却是字母。
+ */
+data class OmrFingerNoteColumn(
+    val x: Double,
+    val y: Double,
+)
+
 /** 未圈左手数字识别参数；默认值按 300 dpi、线距约 20 px 的印刷谱标定。 */
 data class OmrUncircledFingerConfig(
     /**
@@ -65,6 +79,21 @@ data class OmrUncircledFingerConfig(
     /** 相邻字形与候选字形的高度比范围（排除长符干、细谱线、小点）。 */
     val neighborMinHeightRatio: Double = 0.6,
     val neighborMaxHeightRatio: Double = 1.6,
+    /**
+     * 第 34 批：相邻字形过滤的例外——候选若与某个音符列的水平偏差不超过该值（× 线距），
+     * 且纵向偏差在 [neighborNoteColumnMinVerticalPitches]–[neighborNoteColumnMaxVerticalPitches]
+     * 倍线距之间，并且相邻字形全是数字、自身置信度过关，就按真指法保留。
+     * 设为 ≤0 时永远不做例外（退回第 33 批的整组拒绝）。
+     */
+    val neighborNoteColumnMaxOffsetPitches: Double = 0.8,
+    val neighborNoteColumnMaxVerticalPitches: Double = 14.0,
+    /**
+     * 第 34 批：例外还要求候选自身与音符列至少相隔该值（× 线距）。小节号印在小节线正上方、
+     * 与首个音符中心近乎同高（GAPS 实测 0.85–1.9 倍线距），真指法总在音符/符梁之上（≥2.5 倍）。
+     */
+    val neighborNoteColumnMinVerticalPitches: Double = 2.0,
+    /** 第 34 批：例外候选自身的数字置信度下限（真密集指法实测 ≥0.60；文字误分类多为 0.47–0.55）。 */
+    val neighborNoteColumnMinDigitConfidence: Double = 0.6,
     /**
      * 右手指字母小写 i 的点会与竖笔分成两个连通域，只剩竖笔时形似数字 1。打开后，
      * 字形正上方 [dotMaxGapPitches] × 线距内存在孤立小点（[dotMaxSizePitches] × 线距内）
@@ -134,6 +163,18 @@ class OmrUncircledFingerDetector(
         require(config.neighborMinHeightRatio > 0.0 && config.neighborMaxHeightRatio > config.neighborMinHeightRatio) {
             "neighborMinHeightRatio/neighborMaxHeightRatio 须为正且后者更大"
         }
+        require(config.neighborNoteColumnMaxOffsetPitches >= 0.0) {
+            "neighborNoteColumnMaxOffsetPitches 不能为负"
+        }
+        require(config.neighborNoteColumnMaxVerticalPitches > 0.0) {
+            "neighborNoteColumnMaxVerticalPitches 必须为正"
+        }
+        require(config.neighborNoteColumnMinVerticalPitches >= 0.0) {
+            "neighborNoteColumnMinVerticalPitches 不能为负"
+        }
+        require(config.neighborNoteColumnMinDigitConfidence in 0.0..1.0) {
+            "neighborNoteColumnMinDigitConfidence 须在 0..1：${config.neighborNoteColumnMinDigitConfidence}"
+        }
         require(config.dotMaxSizePitches > 0.0) { "dotMaxSizePitches 必须为正" }
         require(config.dotMaxArea > 0) { "dotMaxArea 必须为正" }
         require(config.dotMaxGapPitches >= 0.0) { "dotMaxGapPitches 不能为负" }
@@ -158,7 +199,11 @@ class OmrUncircledFingerDetector(
      * 纯图像检测。结果按 (y, x) 阅读顺序排序；[OmrUncircledFinger.systemIndex] 是离字形
      * 最近的五线谱系统（仅按竖直距离），未经音符挂接时对高加线上的数字可能不准。
      */
-    fun detect(image: GrayImage, layout: PageLayout): List<OmrUncircledFinger> {
+    fun detect(
+        image: GrayImage,
+        layout: PageLayout,
+        noteColumns: List<OmrFingerNoteColumn> = emptyList(),
+    ): List<OmrUncircledFinger> {
         if (image.width == 0 || image.height == 0) return emptyList()
         val systems = layout.notationSystems()
         if (systems.isEmpty()) return emptyList()
@@ -170,7 +215,7 @@ class OmrUncircledFingerDetector(
         val circleBoxes = if (config.excludeCircledDigits) circleBoxes(ink, w, h, systems) else emptyList()
 
         val candidates = ArrayList<Candidate>()
-        val neighborGlyphs = ArrayList<IntArray>() // 谱表外、字形大小的连通域包围盒（下/右开）
+        val neighborGlyphs = ArrayList<NeighborGlyph>() // 谱表外、字形大小的连通域（包围盒下/右开 + 像素）
         val dots = ArrayList<Dot>()
         var queue = IntArray(4096)
         var head = 0
@@ -249,7 +294,10 @@ class OmrUncircledFingerDetector(
                 bh <= config.maxHeightPitches * 1.4 * pitch &&
                 bw >= config.minWidthPitches * 0.7 * pitch && bw <= config.maxWidthPitches * 2.5 * pitch
             ) {
-                neighborGlyphs += intArrayOf(x0, y0, x1 + 1, y1 + 1)
+                neighborGlyphs += NeighborGlyph(
+                    intArrayOf(x0, y0, x1 + 1, y1 + 1),
+                    queue.copyOf(area), // 第 34 批：相邻字形要做数字/字母分类，需要像素
+                )
             }
             // 孤立小点（字母 i 的点、反复记号「1.」的句点）：可能比候选略超出搜索边距，
             // 所以边距放宽 2.5 倍线距后再收。
@@ -275,8 +323,6 @@ class OmrUncircledFingerDetector(
             val bh = c.y1 - c.y0
             if (config.rejectDotAbove && hasDotAbove(c, dots, config)) continue
             if (config.rejectTrailingDot && hasTrailingDot(c, dots, config)) continue
-            if (config.neighborMaxGapPitches > 0.0 && hasAdjacentGlyph(c, neighborGlyphs, config)) continue
-
             val pairs = IntArray(c.area * 2)
             for (i in 0 until c.area) {
                 val p = c.pixels[i]
@@ -298,6 +344,20 @@ class OmrUncircledFingerDetector(
             if (digitHit.digit !in 0..4) continue
             if (digitHit.confidence < config.minDigitConfidence) continue
             if (OmrGlyphMetrics.meanStrokeDepth(mask, bw, bh) > config.maxMeanStrokeDepthPitchRatio * c.pitch) continue
+            if (config.neighborMaxGapPitches > 0.0) {
+                val adjacent = adjacentGlyphs(c, neighborGlyphs, config)
+                if (adjacent.isNotEmpty()) {
+                    // 第 34 批：密集十六分音符的指法横向也是紧挨着的；只有「直接排在音符列上方、
+                    // 与音符拉开距离、自身数字置信度高、且相邻字形全是可分类的数字」才按真指法
+                    // 放行。速度/表情文字（Andante mosso、con expresion、Brillante 等）的相邻
+                    // 字形多半分类不成 0–4，小节号离音符列又太近/太矮，都会被留在这道门外。
+                    val allDigits = adjacent.all {
+                        isDigitLike(it, w, config.minGlyphArea, config.minDigitConfidence)
+                    }
+                    val confident = digitHit.confidence >= config.neighborNoteColumnMinDigitConfidence
+                    if (!(allDigits && confident && isNearNoteColumn(c, noteColumns, config))) continue
+                }
+            }
 
             out += OmrUncircledFinger(
                 finger = digitHit.digit,
@@ -322,7 +382,11 @@ class OmrUncircledFingerDetector(
         layout: PageLayout,
         notes: List<OmrNotatedNote>,
     ): List<OmrUncircledFinger> {
-        val candidates = detect(image, layout)
+        val noteColumns = notes.filter { note ->
+            val si = note.systemIndex
+            si != null && layout.systemAt(si)?.kind == StaffKind.NOTATION
+        }.map { OmrFingerNoteColumn(it.notehead.centroidX, it.notehead.centroidY) }
+        val candidates = detect(image, layout, noteColumns)
         if (candidates.isEmpty() || notes.isEmpty()) return candidates
         return candidates.map { c ->
             var best = -1
@@ -367,6 +431,9 @@ class OmrUncircledFingerDetector(
     private class Dot(val x0: Int, val x1: Int, val y0: Int, val y1: Int, val pitch: Double) {
         val centerX: Double get() = (x0 + x1) / 2.0
     }
+
+    /** 同排字形：包围盒（下/右开）+ 形态像素（行优先绝对下标）。 */
+    private class NeighborGlyph(val box: IntArray, val pixels: IntArray)
 
     private class SystemHit(val system: StaffSystem, val distance: Double)
 
@@ -426,27 +493,71 @@ class OmrUncircledFingerDetector(
      * 只统计高度与候选相近（[neighborMinHeightRatio]–[neighborMaxHeightRatio] 倍）且与候选
      * 纵向重叠过半的字形；符干过高/谱线过扁的不算。
      */
-    private fun hasAdjacentGlyph(
+    private fun adjacentGlyphs(
         c: Candidate,
-        glyphs: List<IntArray>,
+        glyphs: List<NeighborGlyph>,
         config: OmrUncircledFingerConfig,
-    ): Boolean {
-        if (glyphs.isEmpty()) return false
+    ): List<NeighborGlyph> {
+        if (glyphs.isEmpty()) return emptyList()
+        val out = ArrayList<NeighborGlyph>()
         val h = c.y1 - c.y0
         val limit = config.neighborMaxGapPitches * c.pitch
         for (g in glyphs) {
-            if (g[0] == c.x0 && g[1] == c.y0 && g[2] == c.x1 && g[3] == c.y1) continue
-            val gh = g[3] - g[1]
+            val box = g.box
+            if (box[0] == c.x0 && box[1] == c.y0 && box[2] == c.x1 && box[3] == c.y1) continue
+            val gh = box[3] - box[1]
             val ratio = gh.toDouble() / h
             if (ratio < config.neighborMinHeightRatio || ratio > config.neighborMaxHeightRatio) continue
-            val overlap = min(c.y1, g[3]) - max(c.y0, g[1])
+            val overlap = min(c.y1, box[3]) - max(c.y0, box[1])
             if (overlap < 0.5 * min(h, gh)) continue
             val gap = when {
-                g[2] <= c.x0 -> c.x0 - g[2]
-                g[0] >= c.x1 -> g[0] - c.x1
+                box[2] <= c.x0 -> c.x0 - box[2]
+                box[0] >= c.x1 -> box[0] - c.x1
                 else -> 0
             }
-            if (gap <= limit) return true
+            if (gap <= limit) out += g
+        }
+        return out
+    }
+
+    /** 相邻字形是否也能按 5×7 数字模板分成 0–4（真指法数字同排时都满足；文字字母大多不满足）。 */
+    private fun isDigitLike(g: NeighborGlyph, w: Int, minArea: Int, minConfidence: Double): Boolean {
+        val box = g.box
+        val bw = box[2] - box[0]
+        val bh = box[3] - box[1]
+        if (bw <= 0 || bh <= 0 || g.pixels.size < minArea) return false
+        val pairs = IntArray(g.pixels.size * 2)
+        for (i in g.pixels.indices) {
+            val p = g.pixels[i]
+            val y = p / w
+            pairs[2 * i] = p - y * w
+            pairs[2 * i + 1] = y
+        }
+        val hit = OmrCircleDigits.classifyGlyph(pairs, minArea) ?: return false
+        return hit.digit in 0..4 && hit.confidence >= minConfidence
+    }
+
+    /**
+     * 第 34 批：候选是否直接排在某个音符列上方/下方（供相邻字形过滤的例外使用）。
+     * 窗口取得很紧（横向 0.8、纵向至少 2.0 倍线距）：真指法（含十度以上的加线音）都在里面，
+     * 而小节号与音符近乎同高、离得近或远都与真指法的窗口不同。
+     */
+    private fun isNearNoteColumn(
+        c: Candidate,
+        noteColumns: List<OmrFingerNoteColumn>,
+        config: OmrUncircledFingerConfig,
+    ): Boolean {
+        if (noteColumns.isEmpty() || config.neighborNoteColumnMaxOffsetPitches <= 0.0) return false
+        val cx = (c.x0 + c.x1) / 2.0
+        val cy = (c.y0 + c.y1) / 2.0
+        val dxLimit = config.neighborNoteColumnMaxOffsetPitches * c.pitch
+        val dyLimit = config.neighborNoteColumnMaxVerticalPitches * c.pitch
+        val dyMin = config.neighborNoteColumnMinVerticalPitches * c.pitch
+        for (col in noteColumns) {
+            if (abs(col.x - cx) > dxLimit) continue
+            val dy = abs(col.y - cy)
+            if (dy < dyMin || dy > dyLimit) continue
+            return true
         }
         return false
     }

@@ -46,6 +46,20 @@ data class OmrRightHandFingeringConfig(
     val minGlyphArea: Int = 3,
     /** 宽高比超过此值的连通域按符梁/谱线/加线排除（w > k × h）。 */
     val maxFlatAspect: Double = 4.5,
+    /**
+     * 第 34 批：同排紧邻字形过滤。速度/表情文字（Andante mosso、con expresion、Lento、
+     * Brillante 等）里的 a/i/m/p 与真指法字母字形相同，只有上下文能区分：词语中相邻字母
+     * 水平间隙通常 <0.4 倍线距，而右手字母要么单独排在音符上方、要么与和弦的多个字母
+     * 竖排（纵向分离），横向间隔都在 2 倍线距以上。打开后，候选左右 [neighborMaxGapPitches]
+     * 倍线距内有高度相近、纵向重叠过半的另一字形就拒绝。设为 ≤0 关闭该过滤。
+     */
+    val rejectAdjacentGlyphs: Boolean = true,
+    val neighborMaxGapPitches: Double = 0.8,
+    /** 相邻字形与候选的高度比范围（只把同字号文字的字母算进来）。 */
+    val neighborMinHeightRatio: Double = 0.55,
+    val neighborMaxHeightRatio: Double = 1.8,
+    /** 相邻字形与候选的纵向重叠至少要达到两者较矮者的这个比例，才算同一排文字。 */
+    val neighborMinVerticalOverlap: Double = 0.5,
     /** 字形离最近五线谱系统的内容带之外最多多少倍线距内还考虑（高音符/加线会远远超出 2.5 倍带）。 */
     val systemSearchMarginPitches: Double = 11.0,
     /** 小点（'i' 的点）最大边长（× 线距）与最大面积。 */
@@ -158,6 +172,13 @@ class OmrRightHandFingeringDetector(
         require(config.maxMeanStrokeDepthPitchRatio > 0.0) { "maxMeanStrokeDepthPitchRatio 必须为正" }
         require(config.matchMaxPitchDistance > 0.0) { "matchMaxPitchDistance 必须为正" }
         require(config.matchMaxVerticalPitches > 0.0) { "matchMaxVerticalPitches 必须为正" }
+        require(config.neighborMaxGapPitches >= 0.0) { "neighborMaxGapPitches 不能为负" }
+        require(config.neighborMinHeightRatio > 0.0 && config.neighborMaxHeightRatio > config.neighborMinHeightRatio) {
+            "neighborMinHeightRatio/neighborMaxHeightRatio 须为正且后者更大"
+        }
+        require(config.neighborMinVerticalOverlap in 0.0..1.0) {
+            "neighborMinVerticalOverlap 须在 0..1：${config.neighborMinVerticalOverlap}"
+        }
         require(config.beamRunLengthPitches > 1.75) {
             "beamRunLengthPitches 须大于加线宽度（约 1.75 × 线距）：${config.beamRunLengthPitches}"
         }
@@ -363,6 +384,7 @@ class OmrRightHandFingeringDetector(
             val gw = g.x1 - g.x0
             val gh = g.y1 - g.y0
             if (gw <= 0 || gh <= 0) continue
+            if (config.rejectAdjacentGlyphs && hasAdjacentGlyph(g, glyphs, config)) continue
             val mask = BooleanArray(gw * gh)
             for (p in g.pixels) {
                 val x = p % w - g.x0
@@ -429,6 +451,36 @@ class OmrRightHandFingeringDetector(
     }
 
     // ── 内部 ─────────────────────────────────────────────────────
+
+    /**
+     * 第 34 批：同一个字形是否与另一个字号相近、纵向重叠过半的字形水平紧邻。
+     * 速度/表情文字里的字母是连着排的；右手指法字母要么单独一个，要么竖着叠在
+     * 和弦上方（纵向不重叠），不会被误判成词语。
+     */
+    private fun hasAdjacentGlyph(
+        c: Glyph,
+        glyphs: List<Glyph>,
+        config: OmrRightHandFingeringConfig,
+    ): Boolean {
+        if (glyphs.isEmpty()) return false
+        val h = c.y1 - c.y0
+        val limit = config.neighborMaxGapPitches * c.pitch
+        for (g in glyphs) {
+            if (g === c) continue
+            val gh = g.y1 - g.y0
+            val ratio = gh.toDouble() / h
+            if (ratio < config.neighborMinHeightRatio || ratio > config.neighborMaxHeightRatio) continue
+            val overlap = min(c.y1, g.y1) - max(c.y0, g.y0)
+            if (overlap < config.neighborMinVerticalOverlap * min(h, gh)) continue
+            val gap = when {
+                g.x1 <= c.x0 -> c.x0 - g.x1
+                g.x0 >= c.x1 -> g.x0 - c.x1
+                else -> 0
+            }
+            if (gap <= limit) return true
+        }
+        return false
+    }
 
     /** 圈内右手字母候选：结果本身 + 它所在空洞（用于在连通域扫描时排掉重复字形）。 */
     private class CircledLetter(val result: OmrRightHandFingering, val hole: OmrClosedHole)
