@@ -890,3 +890,63 @@ NOTATION→UNKNOWN 15、NOTATION→TAB 6（−21）。后两项是已知代价�
 - 限制：本批未动 U 的相邻字形阈值与 L/S 通道；低音/多声部音符的 `noteheadCenter` 仍可能
   配错；真实扫描/拍照页、手写体、真机耗时未测；真实 138 页只验了版面，未重跑指法全量。
   **T-0507 仍 doing**。见 ADR-022。
+
+### 6.19 版面候选线重复行合并、组内短符梁剔除与连续符头位置实验（第 36 批）
+
+**先试后撤：符头连续 position 只对跨半步边界的符头放宽 ±1。**
+
+- 实现：`HomrNote` 增加 `continuousPosition`（`HomrStaffPoint.findContinuousPositionInUnitSizes`
+  不取整），`HomrNoteheadAlignment` 在精确位置没有可用符头时才接受
+  `|continuousPosition - target| <= 1.0` 的符头（边界候选取前缀位置偏差罚分、x 次之；
+  精确位置仍先试，顺序与同度复用保持）。`HomrNote` 的现有字段与输出不变。
+- 结果（GAPS 20 页，`/tmp/omr-gaps-fing-b36a-full`）：U match 2113→2106、挂接 1611→1605、
+  挂对 1525→**1516**（条件召回 80.2%→79.7%、总体 79.3%→78.8%），附加精度（含 0）
+  83.2%→83.0%（1–4 音上 94.6%→94.4%）、值错 87→90、误挂 266 不变、空弦 0 挂对 218→217。
+  ±1.5 对 7 个受影响页复测与 ±1.0 基本相同（g06 66 不变、g10 287→277、g16 51→49），
+  没有回收价值。**全部撤回**（`HomrNote` 未新增字段，`HomrNoteheadAlignment` 保持第 35 批
+  的精确 position 匹配）。
+- 结论：第 35 批逐页下降的根因不是「符头取整跨半步」，而是版面把个别系统拆坏后
+  音符列/候选位置整体错位；继续放宽会把真正属于相邻音级的符头抢给错 token。
+
+**版面三处修改**（`LayoutDetector` / `LayoutConfig`）：
+
+1. **重复行合并**（`mergeDuplicateLines`，分组前）：一条谱线被行扫描拆成上下两行时
+   （如全宽 y=469 与 3 px 下方的右侧短行 y=472），两行都过候选线阈值却不连续。相邻候选线
+   间距 ≤ 前后相邻间距较小者 × 0.35 时视为同一谱线的重复行：**保留较宽那条**的 y 与左右
+   范围、厚度相加。`ref` 取前后两侧间距的较小值，避免组末尾两线后面是系统间大空白时被
+   误并（合成页 5 线谱曾被并成 4 线）。
+2. **组内剔短符梁**（`dropGrosslyShortLines`，分组与 `splitOutlierGaps` 之后）：宽度小于
+   组内中位宽度 × `minLineWidthRatio`（默认 0.5）的线去掉。符梁与谱线贴得近
+   （间距 ≤ 1.5 倍线距）时离群间隔拆不开它，组内会多出第 6 条线、5 线谱被判成 TAB。
+3. 保留第 35 批的 `extentMaxLengthRatio=2.0` 与 `maxGroupingLines=12`（试过删掉宽度比：
+   138 页 NOTATION 763 比本方案 761 多 2，但 doc10-p0067 由 7 系统掉到 4、doc12-p0003 由 6
+   掉到 5，不稳定）。
+
+**验证**（同一脚本重测第 35 批与第 36 批，138 页真实出版谱去倾斜抽样
+`/tmp/fingering-survey/pages`，`omr-corpus layout`；第 35 批基线在本批重测为
+「无 UNKNOWN 页 99、UNKNOWN 系统 52」，与 §6.18 当时记录的 81→93 口径不同，以本批
+可复现的重测值为准）：
+
+| 指标 | 第 35 批（本批统一重测） | 第 36 批 |
+|---|---:|---:|
+| NOTATION 系统 | 735 | **761**（+26） |
+| TAB 系统 | 35 | **33** |
+| UNKNOWN 系统 | 52 | **43**（−9） |
+| 无 UNKNOWN 系统的页 | 99 | **103** |
+| 系统总数 | 822 | 837 |
+
+- **没有任何一页的 NOTATION 系统数下降。** 净增页示例：doc02-p0030 4→6（UNKNOWN 4→2）、
+  doc07-p0097 4→6（UNKNOWN 1→0）、doc16-p0015 6→8（UNKNOWN 1→0）、doc22-p0031 6→8
+  （UNKNOWN 1→0）、doc04-p0009 3→5、doc06-p0011 1→2、doc16-p0035 7→9、doc17-p0010 4→5。
+- **仍变差的页（如实保留）**：doc03-p0001 TAB 4→5；doc04-p0004 UNKNOWN 1→2；
+  doc04-p0009 3/0/0 → 5/0/1（NOTATION +2 但 UNKNOWN +1）；doc06-p0158 TAB 1→0、UNKNOWN 0→1；
+  doc17-p0040 UNKNOWN 0→2；doc20-p0074 UNKNOWN 0→1。
+- GAPS 20 页版面：110 个 NOTATION、0 TAB、0 UNKNOWN，与基线相同；`HomrPipeline` 的
+  `skipTabSystems` 默认 false，音符识别不走 `LayoutDetector`，指法检测的版面依赖此批重评。
+- U/R 指法通道（`gaps_fingering.py`，新代码重跑）：与第 35 批完全一致——U 候选 2208、match 2113、挂接 1611、挂对 1525（条件召回 80.2%），R 挂对 66（条件召回 84.6%），版面改动未影响 GAPS 指法通道。
+- 测试：`:core:omr:jvmTest` 238→**239**（新增 `LayoutDetectorTest.splitTopStaffLineRowIsMergedBeforeGrouping`）、
+  `:tools:omr-corpus:test` 19、`:ios:app:jvmTest` 102、`:core:omr:compileKotlinIosArm64` 全绿。
+- 新调试入口：`omr-corpus layout --page <png> --dump-lines` 打印未分组的候选线
+  `y thickness left right`（`LayoutDetector.dumpDetectedLines`，只读诊断）。
+- 限制：138 页只验版面统计、未重跑整页识别；UNKNOWN 减少对音符准确率的实际影响未测；
+  真实扫描页指法未重跑；谱表内数字、手写体、真机耗时仍未测。**T-0507 仍 doing**。见 ADR-023。

@@ -970,6 +970,55 @@ L/R/S/U 候选的采用也都会错位到同小节另一个音。
   `noteheadCenter` 只用于指法与音符列，校对 bbox 仍用 `imageCoordinates`；真实扫描页的
   指法通道未重跑；谱表内数字、手写体、真机耗时未测。**T-0507 仍 doing**。
 
+### ADR-023：版面候选线先合并重复行、组内剔短符梁；符头连续位置放宽 ±1 的尝试撤回
+
+第 35 批把「新线比组内中位宽度长太多就换组」与「分组上限 12」加进版面后，GAPS 20 页的
+符梁问题消失，但 138 页真实出版谱抽样里有些 5 线谱反而被拆成 4 线（UNKNOWN）。用
+`layout --dump-lines` 逐页核对，发现两类机制：一条谱线被行扫描拆成上下两行（全宽行 +
+3 px 下方的右侧短行），短行先成单线组、后续全宽谱线被「长太多」挡掉；以及符梁与谱线
+贴得近（间距 ≤ 1.5 倍线距）时离群间隔拆不开它，组内多出第 6 条线、5 线谱被判成 TAB。
+同时验证了第 35 批遗留假设：符头 position 跨半步取整是否是 U 挂对下降的主因。
+
+#### 决定
+
+1. `LayoutDetector.groupLines` 分组前 `mergeDuplicateLines`：相邻候选线间距 ≤ 前后相邻
+   间距较小者 × 0.35 时视为同一条谱线的重复行，**保留较宽那条**的 y 与左右范围、厚度
+   相加（不取并集，否则短行会把范围撑到后面谱线之外）。
+2. 分组与 `splitOutlierGaps` 后 `dropGrosslyShortLines`：去掉宽度 < 组内中位宽度 ×
+   `LayoutConfig.minLineWidthRatio`（默认 0.5）的线。
+3. 保留第 35 批的 `extentMaxLengthRatio=2.0` 与 `maxGroupingLines=12`。
+4. 撤回「符头连续 position 放宽 ±1」：试过 `HomrNote.continuousPosition` + 精确优先的
+   边界放宽，GAPS 20 页 U 挂对 1525→1516（挂接 1611→1605、match 2113→2106、值错 87→90、
+   误挂 266 不变），±1.5 在受影响页也无可回收；净收益为负，全部撤回。
+5. `omr-corpus layout` 新增 `--dump-lines`（`LayoutDetector.dumpDetectedLines`）输出未分组
+   候选线 `y thickness left right`，只读诊断。
+
+#### 不选其他方案的理由
+
+- **删掉宽度比，只靠合并 + 短行剔除**：138 页 NOTATION 763（比本方案 761 多 2），但
+  doc10-p0067 NOTATION 7→4（3 个系统变 UNKNOWN）、doc12-p0003 6→5 等回退，不稳定。
+- **宽度比只在单线组生效**：贴梁的符梁又会与顶线合并，合成用例
+  `shortBeamAboveStaffDoesNotStealTheTopStaffLine` 变成 TAB。
+- **重复行合并取左右并集**：doc09-p0037 的顶线右侧被短行撑宽，后续谱线被 extent 检查
+  拒掉，5 线又变回 4 线。
+- **继续放宽符头位置**：见决定 4；下降的主因不在取整，继续放宽会把属于相邻音级的
+  符头抢给错 token。
+
+#### 后果
+
+- 138 页真实出版谱去倾斜抽样（同一脚本重测第 35 批基线）：NOTATION 735→**761**、
+  TAB 35→**33**、UNKNOWN 52→**43**、无 UNKNOWN 系统页 99→**103**、系统总数 822→837；
+  没有任何一页 NOTATION 数下降。
+- 仍变差的页：doc03-p0001 TAB 4→5；doc04-p0004 UNKNOWN 1→2；doc04-p0009 3/0/0 →
+  5/0/1（NOTATION +2、UNKNOWN +1）；doc06-p0158 TAB 1→0、UNKNOWN 0→1；doc17-p0040
+  UNKNOWN 0→2；doc20-p0074 UNKNOWN 0→1。保留并留待下一批。
+- GAPS 20 页版面仍 110 个 NOTATION、0 TAB、0 UNKNOWN；指法 U/R 通道重跑：与第 35 批完全一致——U 候选 2208、match 2113、挂接 1611、挂对 1525（条件召回 80.2%），R 挂对 66（条件召回 84.6%），版面改动未影响 GAPS 指法通道。
+- 测试：`:core:omr:jvmTest` 238→**239**（`LayoutDetectorTest.splitTopStaffLineRowIsMergedBeforeGrouping`）、
+  `:tools:omr-corpus:test` 19、`:ios:app:jvmTest` 102、`:core:omr:compileKotlinIosArm64` 全绿；
+  G0 A6/A0 通过。
+- 局限：138 页只验版面统计、未重跑整页识别；真实扫描页指法未重跑；手写体、谱表内数字、
+  真机耗时仍未测。**T-0507 仍 doing**。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

@@ -205,3 +205,24 @@ oemer 原型的崩溃点：`symbol_extraction.parse_clefs_keys` → `bbox.merge_
 
 **未改动**：oemer 模型、后处理、识别链其余部件均未动；校验参数仍按原表；短行尾系统的
 `extent` 仍以整条谱线为准（系统左右边界仍取整页宽）。
+
+## 8. 2026-12-15 第 36 批：候选线重复行合并与组内短符梁剔除
+
+第 35 批的宽度比与分组上限修好了 GAPS 的符梁问题，但 138 页真实出版谱抽样里部分系统
+5 线变 4 线。`layout --dump-lines` 排查后新增两步（细节、全部页级差异与指标见
+`docs/handoff/omr-fingering.md` §6.19 与 ADR-023）：
+
+1. **分组前合并重复行**：行扫描把一条谱线拆成上下两行（如全宽行 + 3 px 下方的右侧短行），
+   两行不连续但都过谱线阈值。相邻候选线间距 ≤ 前后相邻间距较小者 × 0.35 时合并，
+   **保留较宽那条**的 y 与左右范围、厚度相加。`ref` 用前后两侧间距的较小值，避免组末尾
+   （后面是系统间大空白）两线被误并。
+2. **分组后剔短符梁**：`splitOutlierGaps` 之后按组内中位宽度去掉 `< minLineWidthRatio`
+   （默认 0.5）的线；贴得近的符梁（间距 ≤ 1.5 倍线距）不再让 5 线谱变成 6 线 TAB。
+3. 保留第 35 批的 `extentMaxLengthRatio=2.0`、`maxGroupingLines=12`。
+
+`LayoutConfig` 新增 `minLineWidthRatio=0.5`；`LayoutDetector.dumpDetectedLines` 与
+`omr-corpus layout --dump-lines` 输出未分组的 `y thickness left right` 供排查。
+
+验证（138 页，同一脚本重测基线）：NOTATION 735→761、TAB 35→33、UNKNOWN 52→43、无
+UNKNOWN 系统页 99→103、系统总数 822→837；没有任何一页 NOTATION 数下降。仍变差的页与
+GAPS 20 页（110/0/0 不变）见 §6.19。
