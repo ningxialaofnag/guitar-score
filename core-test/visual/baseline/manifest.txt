@@ -24,3 +24,4 @@
 22-grace-beamed-chords	800x1000	systems=1	timeline=13	glyphs=79	barline=2,beam=1,clef=1,fret_number=12,grace_slash=2,ledger_line=13,left_finger=10,notehead=12,rest=1,right_finger=6,staff_line=5,stem=6,string_line=6,time_signature=2	装饰音多声部符干 + 带符杠和弦全组方向
 23-dynamics	800x1000	systems=1	timeline=9	glyphs=59	barline=2,clef=1,dynamic=4,fret_number=8,ledger_line=3,left_finger=4,notehead=8,rest=1,right_finger=8,staff_line=5,stem=7,string_line=6,time_signature=2	力度记号：六线谱下方、整行 pima 之下
 24-key-time-signature	800x1000	systems=1	timeline=7	glyphs=57	barline=2,clef=1,fret_number=7,key_signature=4,left_finger=7,notehead=7,right_finger=7,staff_line=5,stem=7,string_line=6,time_signature=4	调号/拍号：行首与中途变化
+25-beam-stubs	800x1000	systems=1	timeline=22	glyphs=99	barline=2,beam=13,clef=1,flag=2,fret_number=22,ledger_line=2,notehead=22,staff_line=5,stem=22,string_line=6,time_signature=2	符杠短桩缺口：部分次层符杠不碰相邻符干

@@ -50,7 +50,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：二十四个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：二十五个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -161,7 +161,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十四个用例 ────────────────────────────────────────────────────────
+// ── 二十五个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -188,6 +188,7 @@ private fun cases(): List<VisualCase> = listOf(
     graceAndBeamedChordCase(),
     dynamicsCase(),
     signaturesCase(),
+    beamStubsCase(),
 )
 
 /**
@@ -1003,6 +1004,57 @@ private fun signaturesCase(): VisualCase {
     )
 }
 
+/**
+ * 25. 符杠短桩缺口（L-D6k）。
+ *
+ * m0：16–8–16（组首/组尾两根短桩都指向中间八分符干）、8–16–8（中间十六分孤立短桩向左）、
+ * 8–8–16（组尾短桩向左）、单个八分符尾。
+ * m1：四个十六分（两层全宽符杠）、16–16–8–8（次层跨前两根）、8–16–16（次层跨后两根）、
+ * 单个八分符尾。最怕画错成：短桩一直顶到相邻符干、短桩长度被压成 0 还画出来、
+ * 全宽次层符杠被缩短、短桩方向反了。
+ */
+private fun beamStubsCase(): VisualCase {
+    // 直接列出每组每个音的时值，避免从品位/音高反推时值看错。
+    data class N(val id: String, val onset: Long, val midi: Int, val fret: Int, val dur: Long, val group: String?)
+    fun bar(measureIndex: Int, notes: List<N>): List<Event> = notes.map { n ->
+        note("m${measureIndex}${n.id}", measureIndex, n.onset, n.midi, 1, n.fret, null, null).copy(
+            duration_tick = n.dur,
+            beam_group_id = n.group,
+        )
+    }
+    val m0 = bar(
+        0,
+        listOf(
+            N("a0", 0, 64, 0, SIXTEENTH, "a"), N("a1", 120, 65, 1, EIGHTH, "a"),
+            N("a2", 360, 67, 3, SIXTEENTH, "a"),
+            N("b0", 480, 69, 5, EIGHTH, "b"), N("b1", 720, 71, 7, SIXTEENTH, "b"),
+            N("b2", 840, 72, 8, EIGHTH, "b"),
+            N("c0", 1080, 74, 10, EIGHTH, "c"), N("c1", 1320, 76, 12, EIGHTH, "c"),
+            N("c2", 1560, 77, 13, SIXTEENTH, "c"),
+            N("d0", 1680, 79, 15, EIGHTH, null),
+        ),
+    )
+    val m1 = bar(
+        1,
+        listOf(
+            N("a0", 0, 64, 0, SIXTEENTH, "d"), N("a1", 120, 65, 1, SIXTEENTH, "d"),
+            N("a2", 240, 67, 3, SIXTEENTH, "d"), N("a3", 360, 69, 5, SIXTEENTH, "d"),
+            N("b0", 480, 71, 7, SIXTEENTH, "e"), N("b1", 600, 72, 8, SIXTEENTH, "e"),
+            N("b2", 720, 74, 10, EIGHTH, "e"), N("b3", 960, 76, 12, EIGHTH, "e"),
+            N("c0", 1200, 77, 13, EIGHTH, "f"), N("c1", 1440, 79, 15, SIXTEENTH, "f"),
+            N("c2", 1560, 81, 17, SIXTEENTH, "f"),
+            N("d0", 1680, 83, 19, EIGHTH, null),
+        ),
+    )
+    return VisualCase(
+        id = "25-beam-stubs",
+        title = "符杠短桩缺口：部分次层符杠不碰相邻符干",
+        why = "短桩必须停在相邻符干前留缺口；全宽次层符杠与主符杠不能缩短；短桩方向不能反",
+        score = scoreOf("25-beam-stubs", listOf(measure(0, m0), measure(1, m1))),
+        expectedPrintedEvents = 22,
+    )
+}
+
 private fun dynamicsCase(): VisualCase {
     val m0 = measure(
         0,
@@ -1600,6 +1652,45 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
             val clef = system.glyphs.first { it.kind == "clef" }
             if (keys.filter { it.text == "sharp" }.any { it.x < clef.x + clef.width }) {
                 problems += "行首调号压到了谱号"
+            }
+        }
+        "25-beam-stubs" -> {
+            // 主符杠 7（每组成杠一条）+ 次层全宽 2（m1 的 16-16-8-8 与 8-16-16）+ 短桩 4。
+            if ((counts["beam"] ?: 0) != 13) {
+                problems += "应有 13 条符杠（主 7 + 次层全宽 2 + 短桩 4），实际 ${counts["beam"] ?: 0}"
+            }
+            if ((counts["flag"] ?: 0) != 2) problems += "应有 2 个逐音符尾（两个单独的八分）"
+            if ((counts["stem"] ?: 0) != 22) problems += "应有 22 根符干"
+            if ((counts["notehead"] ?: 0) != 22) problems += "应有 22 个符头"
+            val spacePx = case.rules.space_px
+            val stemThickness = case.rules.stem_thickness_spaces * spacePx
+            val gap = case.rules.beam_stub_gap_spaces * spacePx
+            val stubMax = case.rules.beam_stub_width_spaces * spacePx + 1e-6
+            val stems = rendered.glyphs.filter { it.kind == "stem" }
+            val stubs = rendered.glyphs.filter { it.kind == "beam" && it.width <= stubMax }
+            if (stubs.size != 4) {
+                problems += "应有 4 根次层短桩（m0 三组 16-8-16/8-16-8/8-8-16），实际 ${stubs.size}"
+            }
+            for (stub in stubs) {
+                val attachRight = stems.any { abs(it.x - stub.x) < 1e-6 }
+                val attachLeft = stems.any { abs(it.x + stemThickness - (stub.x + stub.width)) < 1e-6 }
+                if (attachRight == attachLeft) {
+                    problems += "短桩 x=${stub.x} 应恰好一端接符干"
+                    continue
+                }
+                if (attachRight) {
+                    val next = stems.filter { it.x > stub.x + 1e-6 }.minByOrNull { it.x }
+                    val remaining = next?.let { it.x - (stub.x + stub.width) }
+                    if (remaining == null || remaining < gap - 1e-6) {
+                        problems += "向右短桩自由端离下一符干不足 ${gap}px（实际 $remaining）"
+                    }
+                } else {
+                    val prev = stems.filter { it.x < stub.x - 1e-6 }.maxByOrNull { it.x }
+                    val remaining = prev?.let { stub.x - (it.x + stemThickness) }
+                    if (remaining == null || remaining < gap - 1e-6) {
+                        problems += "向左短桩自由端离前一符干不足 ${gap}px（实际 $remaining）"
+                    }
+                }
             }
         }
     }
