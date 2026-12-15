@@ -35,7 +35,7 @@ typealias LinearIndex = Int
 typealias MidiPitch = Int
 
 /** 契约文档版本（非单份乐谱的数据版本）。 */
-const val CONTRACT_VERSION: String = "1.1.0"
+const val CONTRACT_VERSION: String = "1.2.0"
 
 /** 数据模型版本。每个根对象都带 `version`，用于兼容判断。 */
 const val MODEL_VERSION: String = CONTRACT_VERSION
@@ -372,6 +372,26 @@ data class Event(
      * 旧数据没有此字段时以 `null` 保持兼容。契约 1.0.0 → 1.1.0（MINOR）。
      */
     val dots: Int? = null,
+    /**
+     * 装饰音的 MusicXML `<type>`（L-D6l 新增；MINOR 可选字段，契约 1.1.0 → 1.2.0）。
+     *
+     * 取值与 MusicXML 的 note type 一致：`1024th`/`512th`/`256th`/`128th`/`64th`/
+     * `32nd`/`16th`/`eighth`/`quarter`/`half`/`whole`/`breve`/`long`/`maxima`。
+     * 只对 `is_grace = true` 有值；非装饰音为 null。装饰音 `duration_tick = 0`，
+     * 无法从时值反推类型，这里直接保存印刷类型，排版层据此画符尾；`null` 表示
+     * 未携带（旧数据/来源没有 `<type>`），排版层不猜。
+     */
+    val grace_type: String? = null,
+    /**
+     * 装饰音是否印刷斜杠（MusicXML `<grace slash="yes|no">`，L-D6l 新增）。
+     *
+     * - `true`：印刷斜杠（短倚音/acciaccatura 的画法）；
+     * - `false`：明确不画（MusicXML 未写 slash 属性时按规范即 `no`，解析会写 false）；
+     * - `null`：旧数据/未携带；排版层保留 L-D6g 的旧行为（装饰音画斜杠）。
+     *
+     * 非装饰音必须为 null。
+     */
+    val grace_slash: Boolean? = null,
 )
 
 /** 方案 5.3 的延音状态。只能挂在一个事件上，不建全曲对象。 */

@@ -3,7 +3,7 @@
   "$id": "https://guitar-score.local/contracts/schema/event.schema.json",
   "title": "Event (Note/Rest)",
   "description": "一个音符或休止事件。字段集由冻结项 F-01（方案 5.2）固定；类型名用 Event，但主键沿用 note_id（休止符也使用同一命名空间）。延音线 tie 与连音线 slur_ids 是两个字段，禁止合并（F-03）。",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -123,6 +123,15 @@
       "minimum": 0,
       "maximum": 1,
       "description": "装饰音从主音抢时间的比例 0..1；非装饰音必须为 null。"
+    },
+    "grace_type": {
+      "type": ["string", "null"],
+      "enum": ["1024th", "512th", "256th", "128th", "64th", "32nd", "16th", "eighth", "quarter", "half", "whole", "breve", "long", "maxima", null],
+      "description": "装饰音的 MusicXML <type>（契约 1.2.0 新增，可选）：取值与 MusicXML note type 一致；只对 is_grace=true 有值，非装饰音必须为 null；null=未携带（旧数据/来源没有 type），排版层不猜。"
+    },
+    "grace_slash": {
+      "type": ["boolean", "null"],
+      "description": "装饰音是否印刷斜杠（MusicXML <grace slash=\"yes|no\">，契约 1.2.0 新增，可选）：true=画斜杠，false=明确不画（未写 slash 属性按规范即 no，解析会写 false），null=旧数据/未携带（排版层保留 L-D6g 旧行为）。非装饰音必须为 null。"
     },
     "chord_id": {
       "type": ["string", "null"],
@@ -259,7 +268,9 @@
       "if": {"properties": {"is_grace": {"const": false}}, "required": ["is_grace"]},
       "then": {
         "properties": {
-          "grace_steal_time": {"type": "null"}
+          "grace_steal_time": {"type": "null"},
+          "grace_type": {"type": "null"},
+          "grace_slash": {"type": "null"}
         }
       }
     }

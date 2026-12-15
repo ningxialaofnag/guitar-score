@@ -1,6 +1,6 @@
 # 契约区（contracts/）
 
-> 契约版本 `1.1.0` · 任务卡 T-0001 · 唯一写权：A0
+> 契约版本 `1.2.0` · 任务卡 T-0001 · 唯一写权：A0
 >
 > **五分钟读法**：
 > 1. 先看本页「九个接口」与「五个 schema」两张表，找到你要用的那个文件；
@@ -77,7 +77,7 @@ contracts/
 | [`fingering-result.schema.json`](schema/fingering-result.schema.json) | 候选、逐音 assignment、七项代价、锁定 | 候选 ≤3；代价七键固定；硬约束违反必须空 | 必填 |
 | [`practice-report.schema.json`](schema/practice-report.schema.json) | 逐音对错、置信度、三档、错误分级、汇总 | 低置信不计入正确率；`accuracy` 口径写死 | 必填 |
 
-**每个 schema 文件顶层都有 `version: "1.1.0"`**（契约文档版本）；根数据对象另有实例级 `version`（数据模型版本）。两者都改才叫版本升级。
+**每个 schema 文件顶层都有 `version: "1.2.0"`**（契约文档版本）；根数据对象另有实例级 `version`（数据模型版本）。两者都改才叫版本升级。
 
 ---
 
