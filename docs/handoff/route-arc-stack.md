@@ -123,4 +123,16 @@ m1 两条同端点弧不再重合，端点仍贴在中间两音上。
 
 ## 5. 提交记录
 
-（待提交后补：A3 实现/测试、A7 视觉、A0 文档与 G0 结果。）
+- A3 实现与测试：`8947083`（`feat(layout)`，`ArcModel` 错层 + `LayoutRules` 字段/版本 +
+  `ArcStackTest` 4 例 + 版本断言）。
+- A7 视觉：`f6a8978`（`test(visual)`，`29-arc-stack` 新基线、`manifest.txt`、
+  `VisualMain.kt`、视觉 README）。
+- A0 文档：`f1b8363`（`chore(progress)`，路由文档、ADR-068、`route-arcs`/
+  `route-arc-extents`/`route-diff` 补记、`visual-check.sh` 用例数、`status.yaml` 与
+  生成的 `README.md`/`docs/PROGRESS.md`）。该提交本应是独立 `docs(handoff)`，但
+  `post-commit` 的进度刷新钩子在 `git add -A` 后把已暂存的 A0 文件一并收进了
+  `chore(progress)`；已推送历史不改写，按 A0 对该区间补跑 G0 通过。
+- G0：A3 首次运行仅因 A7 的 `29-arc-stack.png` 尚未提交被「未跟踪文件」边界项判为
+  越界，提交 A7 后以 `24e43bb..8947083` 重跑通过；A7（`8947083..f6a8978`）与
+  A0（`f6a8978..f1b8363`）通过；收尾文档提交再跑 A0，结果见 `git log`/本段后续
+  提交说明。
