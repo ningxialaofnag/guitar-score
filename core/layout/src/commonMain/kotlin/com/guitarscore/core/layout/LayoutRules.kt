@@ -422,6 +422,21 @@ data class LayoutRules(
         get() = content_height_spaces + system_padding_top_spaces + system_padding_bottom_spaces
 
     val content_height_px: Double get() = content_height_spaces * space_px
+
+    /**
+     * L-D4 纯五线谱重排：本标注层级下 system 的谱面内容高（space）。
+     *
+     * [AnnotationLevel.NONE] 是「只留五线谱」的纯谱，六线谱的间隙与六条弦线高度都
+     * 不再占用页面（不再像 L-D5 时期那样留一块空白）；[FULL]/[PERFORMANCE]/[MINIMAL]
+     * 仍画六线谱，内容高与 [content_height_spaces] 相同。注释层级切换的重排因此只在
+     * NONE 与其余三档之间改动竖向分页，横向断行与 `event_x` 仍完全一致。
+     */
+    internal fun contentHeightSpaces(annotation: AnnotationLevel): Double =
+        if (annotation.showsTab) content_height_spaces else staff_height_spaces
+
+    /** [contentHeightSpaces] 的像素版本。 */
+    internal fun contentHeightPx(annotation: AnnotationLevel): Double =
+        contentHeightSpaces(annotation) * space_px
     val system_pitch_px: Double get() = system_pitch_spaces * space_px
     val page_margin_px: Double get() = page_margin_spaces * space_px
 

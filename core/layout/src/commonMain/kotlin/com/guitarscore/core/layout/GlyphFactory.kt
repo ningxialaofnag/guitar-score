@@ -268,8 +268,13 @@ internal class GlyphFactory(
         val textHeight = rules.text_font_height_spaces * space
         val markerGapPx = rules.tab_marker_gap_font_heights * textHeight
         // L-D6i：力度记号排在整行 TAB 与 pima 行之下；行高由实测底边撑开。
-        val dynamicTopPx = vertical.tab_bottom + markerGapPx + textHeight +
-            rules.dynamic_gap_below_markers_spaces * space
+        // L-D4：纯五线谱（NONE）没有六线谱，力度直接排在五线谱下方。
+        val dynamicTopPx = if (annotation.showsTab) {
+            vertical.tab_bottom + markerGapPx + textHeight +
+                rules.dynamic_gap_below_markers_spaces * space
+        } else {
+            vertical.staff_bottom + rules.dynamic_gap_below_markers_spaces * space
+        }
         val zones = TabVerticalZones(
             bandTop = bandTop,
             bandBottom = bandBottom,
@@ -503,12 +508,18 @@ internal class GlyphFactory(
             }
         }
         // L-D6i：等本行 pima 全部落位后，把力度统一定位到整行最低 pima 之下；不进避让。
-        val pimaBottom = drafts
-            .filter { it.kind == "right_finger" }
-            .maxOfOrNull { it.y + it.height }
+        // L-D4：纯五线谱没有 pima，力度排在本行最低的五线谱侧字形（下符干/加线等）之下。
+        val markerBottom = if (annotation.showsTab) {
+            drafts.filter { it.kind == "right_finger" }.maxOfOrNull { it.y + it.height }
+        } else {
+            drafts.filter {
+                it.kind != "dynamic" && it.kind != "string_line" && it.kind != "fret_number" &&
+                    it.kind != "left_finger" && it.kind != "right_finger"
+            }.maxOfOrNull { it.y + it.height } ?: vertical.staff_bottom
+        }
         val dynamicY = maxOf(
             dynamicTopPx,
-            (pimaBottom ?: Double.NEGATIVE_INFINITY) +
+            (markerBottom ?: Double.NEGATIVE_INFINITY) +
                 rules.dynamic_gap_below_markers_spaces * space,
         )
         for (pending in pendingDynamics) {

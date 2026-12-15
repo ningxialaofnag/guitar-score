@@ -167,9 +167,9 @@ class VerticalExtentsTest {
             ?: error("缺少符杠")
 
     @Test
-    fun annotation_level_changes_only_glyph_set_not_system_geometry() {
+    fun annotation_level_changes_glyph_set_and_only_none_repaginates() {
         // 给高音加指法（position=12 → 把位号 XII）：FULL/PERFORMANCE/MINIMAL 会画把位号，
-        // NONE 不画。行高/分页/event_x 必须完全一致。
+        // NONE 不画；仍画六线谱的三档行高/分页/event_x 必须完全一致，NONE 走纯五线谱重排。
         val score = highUpBeamScore()
         val fingering = fingeringWithAssignments(
             score.score_revision,
@@ -182,7 +182,6 @@ class VerticalExtentsTest {
             AnnotationLevel.FULL,
             AnnotationLevel.PERFORMANCE,
             AnnotationLevel.MINIMAL,
-            AnnotationLevel.NONE,
         )
         val results = levels.map { buildLayout(score, fingering = fingering, annotation = it) }
         val baseline = results.first()
@@ -199,7 +198,12 @@ class VerticalExtentsTest {
         }
         // FULL 确实画出了把位号，NONE 没有 —— 证明这个用例真的覆盖了层级差异。
         assertTrue(baseline.system(0).glyphs.any { it.kind == "position" })
-        assertTrue(results.last().system(0).glyphs.none { it.kind == "position" })
+        val none = buildLayout(score, fingering = fingering, annotation = AnnotationLevel.NONE)
+        assertTrue(none.system(0).glyphs.none { it.kind == "position" })
+        val staffHeight = LayoutRules().staff_height_spaces * LayoutRules().space_px
+        for (s in 0 until none.system_count) {
+            assertEquals(staffHeight, none.system(s).y_bottom - none.system(s).y_top, 1e-9)
+        }
     }
 
     @Test

@@ -241,15 +241,13 @@ class PositionLabelTest {
         }
         val none = buildLayout(score, fingering = fingering, annotation = AnnotationLevel.NONE)
         assertTrue(labels(none).isEmpty(), "NONE 纯谱不标把位号")
-        // 四档仍然不改变坐标/分页。
+        // 仍画六线谱的三档不改变坐标/分页；NONE 纯五线谱只重排竖向（L-D4），x 不变。
         val full = buildLayout(score, fingering = fingering, annotation = AnnotationLevel.FULL)
         val noneSystems = none.pages.flatMap { it.systems }
         val fullSystems = full.pages.flatMap { it.systems }
         assertEquals(fullSystems.size, noneSystems.size)
         for ((a, b) in fullSystems.zip(noneSystems)) {
             assertEquals(a.event_x, b.event_x)
-            assertEquals(a.y_top, b.y_top)
-            assertEquals(a.y_bottom, b.y_bottom)
         }
     }
 
@@ -344,7 +342,7 @@ class PositionLabelTest {
     }
 
     @Test
-    fun adding_position_labels_does_not_change_event_x_or_page_geometry() {
+    fun adding_position_labels_does_not_change_event_x_or_horizontal_geometry() {
         val (score, fingering) = specScore(
             listOf(listOf(fretted(1), fretted(3), fretted(5), fretted(7))),
         )
@@ -354,8 +352,6 @@ class PositionLabelTest {
         assertEquals(full.system_count, none.system_count)
         for (index in 0 until full.system_count) {
             assertEquals(full.system(index).event_x, none.system(index).event_x)
-            assertEquals(full.system(index).y_top, none.system(index).y_top, 0.0)
-            assertEquals(full.system(index).y_bottom, none.system(index).y_bottom, 0.0)
         }
         assertFalse(labels(full).isEmpty())
         assertTrue(labels(none).isEmpty())

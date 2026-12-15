@@ -100,12 +100,11 @@ class AnnotationLevelTest {
     }
 
     @Test
-    fun annotation_level_does_not_move_coordinates_or_pagination() {
+    fun full_performance_and_minimal_keep_page_geometry_and_none_only_changes_vertical_layout() {
         val full = layout(AnnotationLevel.FULL)
-        for (level in AnnotationLevel.entries) {
+        // 仍画六线谱的三档：行高、分页、x 都与 FULL 逐位一致（L-D5 稳定性）。
+        for (level in listOf(AnnotationLevel.PERFORMANCE, AnnotationLevel.MINIMAL)) {
             val other = layout(level)
-            assertEquals(full.event_count, other.event_count, "$level 的事件数")
-            assertEquals(full.system_count, other.system_count, "$level 的行数")
             assertEquals(full.pages.size, other.pages.size, "$level 的页数")
             for (index in 0 until full.system_count) {
                 val a = full.system(index)
@@ -116,8 +115,23 @@ class AnnotationLevelTest {
                 assertEquals(a.y_bottom, b.y_bottom, "$level 行 $index y_bottom")
                 assertEquals(a.event_x, b.event_x, "$level 行 $index event_x")
             }
-            assertEquals(full.eventX(0), other.eventX(0), "$level eventX 唯一入口不变")
         }
+        // NONE 纯五线谱：不占六线谱的间隙与弦线高度（L-D4），横向断行与 event_x 不变。
+        val none = layout(AnnotationLevel.NONE)
+        assertEquals(full.event_count, none.event_count)
+        assertEquals(full.system_count, none.system_count, "纯五线谱重排不改横向断行")
+        val rules = LayoutRules()
+        val staffHeight = rules.staff_height_spaces * rules.space_px
+        for (index in 0 until full.system_count) {
+            val a = full.system(index)
+            val b = none.system(index)
+            assertEquals(a.measure_span, b.measure_span)
+            assertEquals(a.linear_index_span, b.linear_index_span)
+            assertEquals(a.event_x, b.event_x, "NONE 行 $index event_x 不变")
+            assertEquals(staffHeight, b.y_bottom - b.y_top, 1e-9, "NONE 行 $index 只有五线谱高")
+        }
+        assertEquals(full.eventX(0), none.eventX(0), "eventX 唯一入口不变")
+        assertTrue(none.pages.size <= full.pages.size, "纯五线谱不增加页数")
     }
 
     @Test

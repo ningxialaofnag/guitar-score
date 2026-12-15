@@ -48,6 +48,9 @@ internal data class SystemVerticalExtent(
  *
  * @param rules 本行规则的基准（含 L-D8 已放大的 gap）；`glyphs` 必须是在同一份 rules、
  *   `staff_top = 0` 下生成的，否则 y 不能直接比较。
+ * @param contentHeightPx 本标注层级下 system 的谱面内容高（像素）。默认取
+ *   [LayoutRules.content_height_px]；L-D4 纯五线谱（NONE）传五线谱高
+ *   （[LayoutRules.contentHeightPx]），于是「下越界」按五线谱末线而不是六线谱末线量。
  * @param glyphs 本行字形（不含弧）。
  * @param columns 全局列。
  * @param firstColumn 本行第一列的全局下标。
@@ -81,6 +84,7 @@ internal object SystemVerticalExtents {
 
     fun measure(
         rules: LayoutRules,
+        contentHeightPx: Double = rules.content_height_px,
         glyphs: List<Glyph>,
         columns: List<LayoutColumn>,
         firstColumn: Int,
@@ -90,7 +94,7 @@ internal object SystemVerticalExtents {
     ): SystemVerticalExtent {
         val space = rules.space_px
         val staffBottom = rules.staff_height_spaces * space
-        val contentPx = rules.content_height_px
+        val contentPx = contentHeightPx
         var minY = 0.0
         var maxY = contentPx
 

@@ -108,6 +108,16 @@ import kotlin.time.TimeSource
  * （L-D5 稳定性）。没有越界的普通行几何逐位不变（视觉 16/16 0 px）。
  * 延音线/连音线弧在全部 system 生成后追加，仍不参与本批测量（见 `route-arcs.md`）。
  *
+ * # 五之四、纯五线谱重排（L-D4，2026-12-16）
+ *
+ * `AnnotationLevel.NONE` 只留五线谱：系统内容高是五线谱的 4 space，不再加上
+ * `staff_to_tab_gap_spaces` 与六线谱的 10 space 空白，分页按纯谱内容高重新装填
+ * （`LayoutRules.contentHeightSpaces(annotation)`）。测量阶段改用 NONE 字形，只量
+ * 五线谱侧（符头/符干/符杠/加线/休止/调号拍号）与力度；力度在纯谱下改排在五线谱
+ * 下方（`GlyphFactory` 按 `annotation.showsTab` 选锚点），下越界按五线谱末线量。
+ * 横向断行、`event_x` 与 system 数不变；只有 NONE 与其余三档之间分页/行高不同，
+ * FULL/PERFORMANCE/MINIMAL 之间仍逐位一致。
+ *
  * # 六、纵向避让（T-0301，只改 y）
  *
  * 六线谱的品味数字/左手圈号/右手 pima 由三区 `ABOVE_TAB` / `TAB` / `BELOW_TAB` 分走
@@ -272,6 +282,11 @@ class ScoreLayoutEngine(
         // 用 FULL 测量而不是实际 annotation，是为了让切换标注层级不改变行高/分页
         // （L-D5 的稳定性）；TAB 侧标记的数量/保留也按完整指法数据算，与 L-D8 一致。
         val plans = ArrayList<SystemVerticalPlan>(slices.size)
+        // L-D4 纯五线谱重排：NONE 只留五线谱，不占六线谱的间隙与弦线高度。
+        // 其余三档仍按完整双谱表测量与分页，所以 FULL/PERFORMANCE/MINIMAL 之间
+        // 行高、分页与 event_x 仍逐位一致（L-D5 稳定性）。
+        val pureStaff = !annotation.showsTab
+        val measureAnnotation = if (pureStaff) AnnotationLevel.NONE else AnnotationLevel.FULL
         // 把位号（L-D9）：状态跨 system 保留，只在物理把位变化处产出（ADR-045）。
         // 在测量阶段按行依次调用一次，结果同时用于正式生成，避免推进两次状态。
         val positionLabelPlanner = PositionLabelPlanner()
@@ -299,12 +314,18 @@ class ScoreLayoutEngine(
             )
 
             // L-D8 纵向自适应：按本行所有列求出需要的 staff↔tab gap（只增不减）。
-            val gapSpaces = VerticalSpacing.requiredStaffToTabGapSpaces(
-                rules = rules,
-                columns = columns,
-                firstColumn = slice.first_column,
-                columnCount = slice.column_count,
-            )
+            // 纯五线谱没有六线谱侧标记，gap 不参与分页/几何；仍按规则原值保留，
+            // 使 VerticalMapper 的 TAB 坐标（仅诊断/未用）稳定。
+            val gapSpaces = if (pureStaff) {
+                rules.staff_to_tab_gap_spaces
+            } else {
+                VerticalSpacing.requiredStaffToTabGapSpaces(
+                    rules = rules,
+                    columns = columns,
+                    firstColumn = slice.first_column,
+                    columnCount = slice.column_count,
+                )
+            }
             val baseRules = if (gapSpaces > rules.staff_to_tab_gap_spaces + 1e-9) {
                 rules.copy(staff_to_tab_gap_spaces = gapSpaces)
             } else {
@@ -318,7 +339,7 @@ class ScoreLayoutEngine(
             // 测量用一次性记账本：正式结果的 avoidance 汇总只来自 3b 的正式生成。
             val measured = GlyphFactory(
                 baseRules,
-                AnnotationLevel.FULL,
+                measureAnnotation,
                 score.ticks_per_quarter,
                 rhythmPlan,
             ).build(
@@ -336,6 +357,7 @@ class ScoreLayoutEngine(
             )
             val extent = SystemVerticalExtents.measure(
                 rules = baseRules,
+                contentHeightPx = baseRules.contentHeightPx(measureAnnotation),
                 glyphs = measured,
                 columns = columns,
                 firstColumn = slice.first_column,
@@ -344,13 +366,17 @@ class ScoreLayoutEngine(
                 columnByLinearIndex = model.columnByLinearIndex,
             )
             val sliceRules = baseRules.copy(
-                staff_to_tab_gap_spaces = extent.staffToTabGapSpaces,
+                staff_to_tab_gap_spaces = if (pureStaff) {
+                    baseRules.staff_to_tab_gap_spaces
+                } else {
+                    extent.staffToTabGapSpaces
+                },
                 system_padding_top_spaces = extent.topPaddingSpaces,
                 system_padding_bottom_spaces = extent.bottomPaddingSpaces,
             )
             val topPaddingPx = sliceRules.system_padding_top_spaces * sliceRules.space_px
             val bottomPaddingPx = sliceRules.system_padding_bottom_spaces * sliceRules.space_px
-            val pitchPx = sliceRules.content_height_px + topPaddingPx + bottomPaddingPx
+            val pitchPx = sliceRules.contentHeightPx(annotation) + topPaddingPx + bottomPaddingPx
             val pageIndex: Int
             val yTop: Double
             if (kind == LayoutModeKind.PERFORMANCE) {
@@ -389,7 +415,7 @@ class ScoreLayoutEngine(
             val sliceRules = plan.rules
             val xs = plan.xs
             val yTop = plan.yTop
-            val yBottom = yTop + sliceRules.content_height_px
+            val yBottom = yTop + sliceRules.contentHeightPx(annotation)
             val arcVertical = VerticalMapper(sliceRules, staff_top = yTop)
 
             val glyphs = GlyphFactory(sliceRules, annotation, score.ticks_per_quarter, rhythmPlan).build(
@@ -884,7 +910,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.26.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.27.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"
