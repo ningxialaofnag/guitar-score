@@ -485,3 +485,50 @@ TUNER_REAL_AUDIO_DIR="$PWD/build/tuner-corpus/wav" \
   偏差只能说明当时那把琴的调音状态。
 - 真实录音测试依赖外部语料，CI/G0 不设置 `TUNER_REAL_AUDIO_DIR` 时会跳过，不能把
   「测试通过」当成「真实录音已跑」。
+
+## 8. 2026-12-15 23:35 采样率中途变化：采集与调音器重建分析链
+
+**问题**：`AudioCaptureSession` 与 `TunerEngine` 原先只在第一块 PCM 上按 `block.sampleRateHz`
+构造一次 `AudioPipeline` 与 `GuitarAudioAnalyzer` / `PitchDetector`。同一会话中途换到另一种
+采样率（iOS 输入路由/设备切换，或后续接入的蓝牙/耳麦重启采集）时，旧链仍按第一块的采样率
+解释新块：降噪滤波、分块、YIN 滑窗与谐波 FFT 的分辨率全部错位。
+
+**后果**（测试里复现）：
+
+- 调音器：旧 `PitchDetector` 按 48 kHz 构造，却收到 44.1 kHz 的 `PcmWindow`；
+  `PitchDetector.pitch` 的 `require(window.sample_rate_hz == sampleRateHz)` 直接抛
+  `IllegalArgumentException`。真机上这会发生在音频回调线程。
+- 练习/校准采集：`GuitarAudioAnalyzer` 与 `PitchTracker` 仍按 44.1 kHz 配置，
+  48 kHz 的 440 Hz 会被读成约 403 Hz（低约 1.5 个半音），而且不自报错。
+
+**做法**（改两个 `onBlock`）：
+
+- `AudioCaptureSession.onBlock`：发现 `pipeline.sampleRateHz` 与当前块不一致时，
+  `reset()` 并置空 `pipeline` / `analyzer` / `pitchTracker`，同时清空 `lastOnset` / `lastPitch`，
+  下一块按新采样率重建。
+- `TunerEngine.onBlock`：同样比对采样率；不一致时置空 `pipeline` / `detector`，清空
+  环形窗、`writeIndex`、`totalSamples`、`pendingSinceAnalysis`、`hopSamples` 与
+  `latestReading`，调用 `core.reset()`，让检测器与滑窗在下一块按新采样率重建。
+- 两次重建都不改平台层；快照的 `sampleRateHz` 本来就按块更新，累计统计（块数、样本数等）
+  保留。
+
+**测试**：
+
+- 新增 `TunerEngineTest`（commonTest，2 例）：
+  - 48 kHz 下 196 Hz 的 G3 经完整引擎（采集块 → 降噪 → YIN → 平滑）检出，选对第 3 弦，
+    音分误差 ≤ 5；
+  - 48 kHz → 44.1 kHz 中途切换后仍读 196 Hz / G3（±5 音分）。
+    该用例不依赖外部真实录音语料，CI 每次都会跑。
+- `AudioCaptureSessionTest` 新增 1 例：44.1 kHz 的 440 Hz 判 A4，切到 48 kHz 后仍判 A4、
+  测得频率在 430–450 Hz，且新块的分块采样率为 48 kHz。
+- 负向对照（临时撤掉两处重建、保留新测试）：两条切换用例都失败——调音器抛
+  `IllegalArgumentException`，采集会话读到的 MIDI 不是 A4；恢复重建后全绿。
+- `:ios:app:jvmTest` 168→171、`:core:audio:jvmTest` 111 全绿；
+  `:ios:app:compileKotlinIosArm64`、`:android:androidApp:assembleDebug` 通过。
+
+**限制**：
+
+- 只处理「新采样率的块已经送到 `onBlock`」这一层；`AVAudioSession` 的路由变化/中断通知与
+  `AVAudioEngine` 重启仍未接。若系统在路由切换时直接停止送块，需要平台层另做重启（本轮未做，
+  iPad 锁屏也无法验证蓝牙/耳麦切换）。
+- iPad 真机上的实时拨弦仍未验证（解锁后由 `ipad-watch` 类脚本或人工补）。

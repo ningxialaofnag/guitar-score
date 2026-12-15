@@ -211,6 +211,43 @@ class AudioCaptureSessionTest {
         assertNull(snap.lastPitchMidi)
     }
 
+    @Test
+    fun `sample rate change mid-session rebuilds chunking and pitch analysis`() {
+        val platform = FakePlatform()
+        val session = AudioCaptureSession(platform, AudioCaptureConfig(noiseSuppression = false))
+        val chunkRates = mutableListOf<Int>()
+        session.setChunkListener { chunkRates += it.sample_rate_hz }
+        session.start()
+
+        emitTone(platform, 44_100)
+        assertEquals(44_100, session.snapshot().sampleRateHz)
+        assertEquals(69, session.snapshot().lastPitchMidi, "44.1 kHz 的 440 Hz 应判 A4")
+
+        // 中途切到 48 kHz：旧采样率下的分块、起音与音高状态必须一起重建。
+        chunkRates.clear()
+        emitTone(platform, 48_000)
+        val snap = session.snapshot()
+        assertEquals(48_000, snap.sampleRateHz)
+        assertEquals(69, snap.lastPitchMidi, "采样率切换后 48 kHz 的 440 Hz 仍应判 A4")
+        val frequency = assertNotNull(snap.lastPitchFrequencyHz)
+        assertTrue(frequency in 430.0..450.0, "采样率切换后测得 ${frequency} Hz，应接近 440 Hz")
+        assertEquals(listOf(48_000), chunkRates.distinct(), "切换后分块应按 48 kHz 重建")
+    }
+
+    private fun emitTone(platform: FakePlatform, sampleRateHz: Int) {
+        // 10 块静音暖机 + 40 块 440 Hz（相位连续，共 0.46 s），让起音后的取窗凑满。
+        repeat(10) { platform.emit(FloatArray(512), sampleRateHz = sampleRateHz) }
+        var sample = 0L
+        repeat(40) {
+            val block = FloatArray(512) { i ->
+                val t = (sample + i).toDouble() / sampleRateHz
+                (0.5 * sin(2.0 * PI * 440.0 * t)).toFloat()
+            }
+            sample += 512
+            platform.emit(block, sampleRateHz = sampleRateHz)
+        }
+    }
+
     private class FakePlatform(
         private val startResult: Boolean = true,
     ) : PlatformAudioCapture {
@@ -238,11 +275,16 @@ class AudioCaptureSessionTest {
             stopped = true
         }
 
-        fun emit(samples: FloatArray, channels: Int = 1, dropped: Long = 0) {
+        fun emit(
+            samples: FloatArray,
+            channels: Int = 1,
+            dropped: Long = 0,
+            sampleRateHz: Int = 44_100,
+        ) {
             onBlock?.invoke(
                 CapturedPcmBlock(
                     samples = samples,
-                    sampleRateHz = 44_100,
+                    sampleRateHz = sampleRateHz,
                     channelCount = channels,
                     startTimeSeconds = 0.0,
                     droppedSamples = dropped,

@@ -152,6 +152,20 @@ class TunerEngine(
 
     private fun onBlock(block: CapturedPcmBlock) {
         if (block.sampleRateHz <= 0 || block.channelCount <= 0 || block.samples.isEmpty()) return
+        val pipelineRate = pipeline?.sampleRateHz
+        if (pipelineRate != null && pipelineRate != block.sampleRateHz) {
+            // 输入路由/设备切换可能让采样率在会话中途变化。降噪器、YIN 与滑窗长度都是按采样率
+            // 构造的，沿用旧链会把音高整体按旧采样率换算；整条分析链一起重建。
+            pipeline = null
+            detector = null
+            windowBuffer = FloatArray(0)
+            writeIndex = 0
+            totalSamples = 0
+            pendingSinceAnalysis = 0
+            hopSamples = 0
+            latestReading = null
+            core.reset()
+        }
         val currentPipeline = pipeline ?: AudioPipeline(captureConfig, block.sampleRateHz).also { pipeline = it }
         val output = currentPipeline.accept(block)
 

@@ -246,6 +246,19 @@ class AudioCaptureSession(
 
     private fun onBlock(block: CapturedPcmBlock) {
         if (block.sampleRateHz <= 0 || block.channelCount <= 0 || block.samples.isEmpty()) return
+        val pipelineRate = pipeline?.sampleRateHz
+        if (pipelineRate != null && pipelineRate != block.sampleRateHz) {
+            // 输入路由/设备切换可能让采样率在会话中途变化。降噪滤波、分块、起音与音高取窗
+            // 都按采样率构造；继续沿旧采样率会整体算错，必须一起重建并丢掉旧的历史状态。
+            pipeline?.reset()
+            analyzer?.reset()
+            pitchTracker?.reset()
+            pipeline = null
+            analyzer = null
+            pitchTracker = null
+            lastOnset = null
+            lastPitch = null
+        }
         val currentPipeline = pipeline ?: AudioPipeline(config, block.sampleRateHz).also { pipeline = it }
         val output = currentPipeline.accept(block)
 
