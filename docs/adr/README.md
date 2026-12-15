@@ -1861,6 +1861,61 @@ N 条不同候选」，并明确第 1 条是推荐（最低总代价），不是
   `docs/handoff/route-beam-widening.md`（新）、route-diff F-04、route-metrics §7.11、
   fingering-diagnostics 的限制说明。
 
+### ADR-038：MusicXML wavy-line 的揉弦口径与 0 值深度/速度
+
+- 状态：已接受
+- 日期：2026-12-16
+- 决策人：A0（T-0103/T-0203 自主推进批次，A2 执行）
+- 相关任务卡：T-0103；承接 H-15（T-0203）
+
+#### 背景
+
+H-15 的引擎硬约束已经落地（[route-vibrato.md](../handoff/route-vibrato.md)），但
+MusicXML 解析器只认 `<harmonic>`，`vibrato` 恒为 null，真实导入的乐谱不会触发它。
+MusicXML 4.0 用 `<ornaments><wavy-line>` 表示颤音或揉弦，`<trill-mark>` 也使用
+同一条波浪线；同一个元素既能表达 trill 也能表达 vibrato，不能见到 wavy-line 就
+一律写成揉弦。契约 `VibratoTechnique(depth, rate)` 的两个数值是必填项，而
+MusicXML 的 wavy-line 没有深度/速度字段。
+
+#### 候选方案
+
+- **A. 所有 wavy-line 都写 vibrato**：会把 trill-mark 的颤音误标成揉弦，导致 H-15
+  强行排除空弦；否决。
+- **B. 只有带 trill-mark 的 wavy-line 才写 vibrato**：与 MusicXML 4.0 的示例相反
+  （vibrato 示例只有 wavy-line start/stop，没有 trill-mark）；否决。
+- **C. 无 trill-mark 的 wavy-line 写 vibrato，同音带 trill-mark 时按颤音处理；
+  depth/rate 用 0.0 表示未指定；导出按连续段重建 start/stop**（选中）。
+- **D. 修改契约增加「未指定」或松开必填**：契约已经能表达「存在揉弦」，
+  H-15 只看非空，没有必要为 MusicXML 的缺失字段改冻结的契约；否决。
+
+#### 决定
+
+选 **C**。解析规则：
+
+- `wavy-line type=start` 建立跨度，`stop` 结束，`continue` 不改变跨度；键含
+  `(part, voice, staff, number)`，可跨小节。
+- 同一音符带 `<trill-mark/>` 时，该段 wavy-line 视为 trill，不写
+  `Techniques.vibrato`；只有 wavy-line、没有 trill-mark 时才写 vibrato。
+- 跨度内的主音符写 vibrato；和弦的 `<chord/>` 伴奏成员不重复写，只有自己承载
+  wavy-line 的和弦成员才写。休止符、倚音不写。
+- `VibratoTechnique(depth = 0.0, rate = 0.0)` 表示 MusicXML 未携带这两项；H-15
+  仍按 `vibrato != null` 判定。
+- 已表达为 vibrato 的 wavy-line 不留在 `Event.ornaments`；导出器按每个
+  `(part, voice)` 的连续段在首音写 start、末音写 stop，和弦的非 vibrato 成员不
+  切断连续段。
+
+#### 后果
+
+- `MusicXmlVibratoTest` 7 例：单音、跨小节、和弦、和弦跨度、continue、trill-mark
+  区分、其他装饰音保留。`:core:musicxml:jvmTest` 60→67；全仓 `jvmTest` 1186 全绿。
+- H-15 从「只有引擎侧」变成「MusicXML 导入即可触发」；五首/十段语料没有 vibrato，
+  route-metrics 逐项不变（72.4/99.7/96.7/0.49、68.0/91.8/95.1/0.46，H 0/0）。
+- 限制：外部乐谱的 depth/rate 无法表达，导入后为 0.0；非零的手工值经 MusicXML
+  往返会回到 0.0。trill 的 wavy-line 导出仍按既有 ornaments 原名写出，不重建
+  type（Score 往返仍一致）；`<barline>` 下的 wavy-line 未处理。
+- 影响：`core/musicxml`（MusicXmlParser/MusicXmlExporter）、
+  `docs/handoff/route-vibrato.md`、route-diff F-09/H-15、route-metrics §7.9 注记。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
