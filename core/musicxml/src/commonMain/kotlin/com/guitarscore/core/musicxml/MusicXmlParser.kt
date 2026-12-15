@@ -848,7 +848,7 @@ private class MusicXmlImporter(
             null
         }
         val graceSlash: Boolean? = if (isGrace) {
-            when (val slashAttr = graceElement?.attr("slash")) {
+            when (val slashAttr = graceElement.attr("slash")) {
                 // MusicXML 规范：slash 属性缺省即 no。
                 null -> false
                 "yes" -> true
@@ -856,7 +856,7 @@ private class MusicXmlImporter(
                 else -> {
                     recordUnparsed(
                         notePath,
-                        graceElement!!,
+                        graceElement,
                         "grace slash=\"$slashAttr\" 无对应模型值；按未携带处理",
                     )
                     null
