@@ -224,6 +224,21 @@ lagrima 91.3%。十段逐曲除单声部音阶 `01-single-line-scale` 50.0% 外�
 另外 `01-single-line-scale` 的 4 个缺漏是弦品选择本身（把位 0 与 5 之间无横按需求，
 经典目标按把位锚定选了另一条弦），不是手指口径问题。
 
+复跑本批数字（命令都在仓库根）：
+
+```bash
+export JAVA_HOME=$(bash _ci/jdk-home.sh)
+./gradlew :tools:score-lint:installDist
+tools/score-lint/build/install/score-lint/bin/score-lint route-metrics --misses
+tools/score-lint/build/install/score-lint/bin/score-lint route-metrics --dir core-test/route-segments/scores
+./gradlew :core:fingering:jvmTest :tools:score-lint:test
+```
+
+代码位置：`BeamFingeringSolver.execute` 的候选选择、`Objective.CLASSIC_POSITIONS` 的
+比较器/`beats` 与 `anchorPenalty`/`fingerSum` 三个辅助量；新增用例在
+`BeamFingeringSolverTest`（`classicPositionsPrefersIndexAnchoredShape`、
+`classicPositionsPrefersBarreOverExtraFinger`、`alternativeDistinctCandidatesFillUpToMaxCandidates`）。
+
 结论与边界：`前三覆盖 ≥85%` 在五首与十段上均达标；但黄金集与十段仍全部是单标注者
 机器标注、`pending_expert_review`，不得对外称「与专家一致」，`--strict` 也不用来卡
 构建；换把频次（五首 0.83 vs ≤0.6）与 32 小节单声部样本仍是未达标/未验证项。
