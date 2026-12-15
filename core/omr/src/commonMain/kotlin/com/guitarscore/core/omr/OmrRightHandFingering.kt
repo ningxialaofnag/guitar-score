@@ -3,7 +3,6 @@ package com.guitarscore.core.omr
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sqrt
 
 /**
  * 五线谱上的**右手拨弦指字母候选**（p / i / m / a，T-0507 第 21 批）。
@@ -59,7 +58,7 @@ data class OmrRightHandFingeringConfig(
     val minLetterConfidence: Double = 0.54,
     /**
      * 贴着符梁（[detachBeamRuns] 分离出来）的字母被削掉了接触行，模板比对只比字形
-     * 仍存在的顶部若干行（见 [classifyLetter]），分数与未削字形不可直接比较。
+     * 仍存在的顶部若干行（见 [OmrLetterGlyphClassifier]），分数与未削字形不可直接比较。
      */
     val minDetachedLetterConfidence: Double = 0.54,
     /**
@@ -191,7 +190,7 @@ class OmrRightHandFingeringDetector(
         if (image.width == 0 || image.height == 0) return emptyList()
         val systems = layout.notationSystems()
         if (systems.isEmpty()) return emptyList()
-        val ink = otsuInk(image)
+        val ink = OmrGlyphMetrics.otsuInk(image)
         val w = image.width
         val h = image.height
         val total = w * h
@@ -370,14 +369,14 @@ class OmrRightHandFingeringDetector(
                 val y = p / w - g.y0
                 if (x in 0 until gw && y in 0 until gh) mask[y * gw + x] = true
             }
-            val letterHit = classifyLetter(
+            val letterHit = OmrLetterGlyphClassifier.classify(
                 mask, gw, gh,
                 if (g.detached) config.minDetachedLetterConfidence else config.minLetterConfidence,
                 g.detached,
             ) ?: continue
             if (letterHit.letter == "i" && !g.hasDot) continue
             if (!passesSizeGate(letterHit.letter, gw, gh, g.pitch, g.detached)) continue
-            if (meanStrokeDepth(mask, gw, gh) > config.maxMeanStrokeDepthPitchRatio * g.pitch) continue
+            if (OmrGlyphMetrics.meanStrokeDepth(mask, gw, gh) > config.maxMeanStrokeDepthPitchRatio * g.pitch) continue
             out += OmrRightHandFingering(
                 letter = letterHit.letter,
                 centerX = (g.x0 + g.x1) / 2.0,
@@ -495,14 +494,14 @@ class OmrRightHandFingeringDetector(
                 val y = pixels[2 * i + 1] - minY
                 if (x in 0 until gw && y in 0 until gh) mask[y * gw + x] = true
             }
-            val letterHit = classifyLetter(
+            val letterHit = OmrLetterGlyphClassifier.classify(
                 mask, gw, gh,
                 config.minCircledLetterConfidence,
                 topAnchored = false,
             ) ?: continue
             // 'i' 必须有独立的点；只剩一根竖笔不算。
             if (letterHit.letter == "i" && countInkComponents(mask, gw, gh) < 2) continue
-            if (meanStrokeDepth(mask, gw, gh) > config.maxMeanStrokeDepthPitchRatio * pitch) continue
+            if (OmrGlyphMetrics.meanStrokeDepth(mask, gw, gh) > config.maxMeanStrokeDepthPitchRatio * pitch) continue
             // 圈内数字复核：真实粗体圈号（弦号 1–6）在 20×12 字母模板下可能像 a
             // （实测 6→a 0.54、2→a 0.51），用 5×7 数字模板再分一次，数字得分不低于字母就按数字拒绝。
             // 'i' 例外：它必须有独立的点（两个连通域），而数字 1 是单连通域，两者不冲突。
@@ -610,8 +609,6 @@ class OmrRightHandFingeringDetector(
     ) {
         val centerX: Double get() = (x0 + x1) / 2.0
     }
-
-    private class LetterHit(val letter: String, val confidence: Double)
 
     private class SystemHit(val system: StaffSystem, val distance: Double)
 
@@ -868,179 +865,5 @@ class OmrRightHandFingeringDetector(
             if (mask[y * w + xb]) return true
         }
         return false
-    }
-
-    /** Otsu 全局阈值：返回「是墨迹」的布尔掩码（8 位灰度 0=黑，与圈号检测同一套规则）。 */
-    private fun otsuInk(image: GrayImage): BooleanArray {
-        val pixels = image.pixels
-        val hist = IntArray(256)
-        for (p in pixels) hist[p.toInt() and 0xFF]++
-        val total = pixels.size
-        var sum = 0.0
-        for (i in 0..255) sum += i.toDouble() * hist[i]
-        var sumB = 0.0
-        var weightB = 0L
-        var bestVar = -1.0
-        var threshold = 0
-        for (t in 0..255) {
-            weightB += hist[t]
-            if (weightB == 0L) continue
-            val weightF = total - weightB
-            if (weightF == 0L) break
-            sumB += t.toDouble() * hist[t]
-            val meanB = sumB / weightB
-            val meanF = (sum - sumB) / weightF
-            val between = weightB.toDouble() * weightF.toDouble() * (meanB - meanF) * (meanB - meanF)
-            if (between > bestVar) {
-                bestVar = between
-                threshold = t
-            }
-        }
-        if (bestVar <= 0.0) return BooleanArray(pixels.size)
-        val limit = threshold.coerceIn(16, 235)
-        val mask = BooleanArray(pixels.size)
-        for (i in pixels.indices) {
-            if ((pixels[i].toInt() and 0xFF) <= limit) mask[i] = true
-        }
-        return mask
-    }
-
-    /**
-     * 等比缩放到 20×12 网格并累加覆盖率（与模板生成同一算法）。
-     * [topAnchored] 时垂直方向贴顶（不再垂直居中），供被符梁削掉底部接触行的字形使用；
-     * 返回的实际占用行数见 [gridRowsUsed]。
-     */
-    private fun normalizeGrid(mask: BooleanArray, w: Int, h: Int, topAnchored: Boolean = false): FloatArray {
-        val scale = max(w.toDouble() / OmrRightHandLetterTemplates.GRID_W, h.toDouble() / OmrRightHandLetterTemplates.GRID_H)
-        val offsetX = (OmrRightHandLetterTemplates.GRID_W - w / scale) / 2.0
-        val offsetY = if (topAnchored) 0.0 else (OmrRightHandLetterTemplates.GRID_H - h / scale) / 2.0
-        val grid = FloatArray(OmrRightHandLetterTemplates.GRID_W * OmrRightHandLetterTemplates.GRID_H)
-        for (y in 0 until h) {
-            for (x in 0 until w) {
-                if (!mask[y * w + x]) continue
-                val gx = (x / scale + offsetX).toInt().coerceIn(0, OmrRightHandLetterTemplates.GRID_W - 1)
-                val gy = (y / scale + offsetY).toInt().coerceIn(0, OmrRightHandLetterTemplates.GRID_H - 1)
-                grid[gy * OmrRightHandLetterTemplates.GRID_W + gx] += 1f
-            }
-        }
-        val inv = 1.0 / (scale * scale)
-        for (i in grid.indices) grid[i] = (grid[i] * inv).coerceIn(0.0, 1.0).toFloat()
-        return grid
-    }
-
-    /**
-     * 贴顶归一化时字形完整占用的网格行数（1..GRID_H）。用 floor：只比「整行都在」的
-     * 顶部行，底部被符梁覆盖的不完整行不参与比对。
-     */
-    private fun gridRowsUsed(w: Int, h: Int): Int {
-        val scale = max(w.toDouble() / OmrRightHandLetterTemplates.GRID_W, h.toDouble() / OmrRightHandLetterTemplates.GRID_H)
-        return kotlin.math.floor(h / scale).toInt().coerceIn(1, OmrRightHandLetterTemplates.GRID_H)
-    }
-
-    private fun classifyLetter(
-        mask: BooleanArray,
-        w: Int,
-        h: Int,
-        minConfidence: Double,
-        topAnchored: Boolean,
-    ): LetterHit? {
-        if (w <= 0 || h <= 0) return null
-        val grid = normalizeGrid(mask, w, h, topAnchored)
-        // 贴符梁字形只比仍存在的顶部行，底部被符梁覆盖的行不与模板比较（否则必然扣分）。
-        val rows = if (topAnchored) gridRowsUsed(w, h) else OmrRightHandLetterTemplates.GRID_H
-        val cols = OmrRightHandLetterTemplates.GRID_W
-        var bestLetter = ""
-        var bestScore = 0.0
-        for (t in OmrRightHandLetterTemplates.ALL) {
-            var inter = 0.0
-            var union = 0.0
-            for (y in 0 until rows) {
-                val off = y * cols
-                for (x in 0 until cols) {
-                    val i = off + x
-                    val v = grid[i].toDouble()
-                    val u = t.coverage[i].toDouble()
-                    inter += min(v, u)
-                    union += max(v, u)
-                }
-            }
-            val score = if (union <= 0.0) 0.0 else inter / union
-            if (score > bestScore) {
-                bestScore = score
-                bestLetter = t.letter
-            }
-        }
-        if (bestScore < minConfidence) return null
-        if (bestLetter != "p" && bestLetter != "i" && bestLetter != "m" && bestLetter != "a") return null
-        return LetterHit(bestLetter, bestScore)
-    }
-
-    /**
-     * 字形内墨迹像素到最近背景的欧氏距离均值（精确 1D 距离变换两遍：先行后列）。
-     * 常规印刷字母的笔画细（均值约 1.5–1.7 px @ 线距 20），粗体/实心符头显著更大，
-     * 是模板形状之外最有效的抗误报特征。
-     */
-    private fun meanStrokeDepth(mask: BooleanArray, w: Int, h: Int): Double {
-        val pw = w + 2
-        val ph = h + 2
-        val f = DoubleArray(pw * ph)
-        val inf = 1e12
-        for (y in 0 until ph) {
-            for (x in 0 until pw) {
-                val isInk = x in 1..w && y in 1..h && mask[(y - 1) * w + (x - 1)]
-                f[y * pw + x] = if (isInk) inf else 0.0
-            }
-        }
-        val n = max(pw, ph)
-        val v = IntArray(n)
-        val z = DoubleArray(n + 1)
-        val row = DoubleArray(n)
-        val out = DoubleArray(n)
-        for (y in 0 until ph) {
-            edt1d(f, y * pw, pw, out, v, z)
-            for (x in 0 until pw) f[y * pw + x] = out[x]
-        }
-        for (x in 0 until pw) {
-            for (y in 0 until ph) row[y] = f[y * pw + x]
-            edt1d(row, 0, ph, out, v, z)
-            for (y in 0 until ph) f[y * pw + x] = out[y]
-        }
-        var sum = 0.0
-        var count = 0
-        for (y in 0 until h) {
-            for (x in 0 until w) {
-                if (!mask[y * w + x]) continue
-                sum += sqrt(f[(y + 1) * pw + (x + 1)])
-                count++
-            }
-        }
-        return if (count == 0) 0.0 else sum / count
-    }
-
-    private fun edt1d(f: DoubleArray, off: Int, n: Int, out: DoubleArray, v: IntArray, z: DoubleArray) {
-        var k = 0
-        v[0] = 0
-        z[0] = Double.NEGATIVE_INFINITY
-        z[1] = Double.POSITIVE_INFINITY
-        for (q in 1 until n) {
-            var s = 0.0
-            while (true) {
-                val p = v[k]
-                s = ((f[off + q] + q.toDouble() * q) - (f[off + p] + p.toDouble() * p)) / (2.0 * q - 2.0 * p)
-                if (s <= z[k]) {
-                    k--
-                } else break
-            }
-            k++
-            v[k] = q
-            z[k] = s
-            z[k + 1] = Double.POSITIVE_INFINITY
-        }
-        k = 0
-        for (q in 0 until n) {
-            while (z[k + 1] < q) k++
-            val p = v[k]
-            out[q] = (q - p).toDouble() * (q - p) + f[off + p]
-        }
     }
 }

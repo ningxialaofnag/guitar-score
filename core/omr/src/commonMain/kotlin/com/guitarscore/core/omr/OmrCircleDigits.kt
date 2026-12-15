@@ -22,6 +22,27 @@ internal object OmrCircleDigits {
      * 或几乎顶着圈的都不算数字（返回 null）。只做形状分类，不套用「只产出 1–4」的业务过滤。
      */
     fun classify(pixels: IntArray, holeWidth: Int, holeHeight: Int, minArea: Int = 4): Hit? {
+        val box = measure(pixels, minArea) ?: return null
+        val dw = box.maxX - box.minX + 1
+        val dh = box.maxY - box.minY + 1
+        // 环里的数字要比空洞小一圈：几乎顶着圈/被圈切掉的不算。
+        if (dw >= holeWidth * 0.92 || dh >= holeHeight * 0.92) return null
+        return classifyBox(pixels, box, minArea)
+    }
+
+    /**
+     * 对**未圈字形**做 0–9 分类（T-0507 第 29 批，未圈左手数字用）：像素就是字形本身的
+     * 紧包围盒，不再有「比空洞小一圈」的约束；其余归一化与模板比对与 [classify] 完全一致。
+     * 只做形状分类，0–9 都可能返回，业务过滤由调用方决定。
+     */
+    fun classifyGlyph(pixels: IntArray, minArea: Int = 4): Hit? {
+        val box = measure(pixels, minArea) ?: return null
+        return classifyBox(pixels, box, minArea)
+    }
+
+    private class Box(val minX: Int, val maxX: Int, val minY: Int, val maxY: Int)
+
+    private fun measure(pixels: IntArray, minArea: Int): Box? {
         val digitArea = pixels.size / 2
         if (digitArea < minArea) return null
         var minX = Int.MAX_VALUE
@@ -36,13 +57,23 @@ internal object OmrCircleDigits {
             if (y < minY) minY = y
             if (y > maxY) maxY = y
         }
+        if (maxX < minX || maxY < minY) return null
+        return Box(minX, maxX, minY, maxY)
+    }
+
+    private fun classifyBox(pixels: IntArray, box: Box, minArea: Int): Hit? {
+        val digitArea = pixels.size / 2
+        if (digitArea < minArea) return null
+        val minX = box.minX
+        val maxX = box.maxX
+        val minY = box.minY
+        val maxY = box.maxY
         val dw = maxX - minX + 1
         val dh = maxY - minY + 1
         if (dw <= 0 || dh <= 0) return null
-        // 数字在圆里应当是瘦高的；正方形/横躺的小黑块通常是环内噪点或符号残片。
+        // 数字应是瘦高的；正方形/横躺的小黑块通常是噪点或符号残片。
         val aspect = dw.toDouble() / dh.toDouble()
         if (aspect > 1.1 || aspect < 0.18) return null
-        if (dw >= holeWidth * 0.92 || dh >= holeHeight * 0.92) return null
 
         val grid = DoubleArray(GRID_W * GRID_H)
         // 等比缩放并在网格内居中：不能用紧包围盒硬拉伸到 5×7，
