@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# T-0306 视觉回归：渲染十二个关键用例 → 与 core-test/visual/baseline 逐像素比 → 超阈值非零退出。
+# T-0306 视觉回归：渲染十三个关键用例 → 与 core-test/visual/baseline 逐像素比 → 超阈值非零退出。
 #
 #   bash _ci/visual-check.sh                 正常检查（G0 默认调用）
 #   VISUAL_SKIP=1 bash _ci/visual-check.sh   跳过（渲染没改时用；G0 会显示「已跳过」）
@@ -32,7 +32,7 @@ if [ ${#files[@]} -eq 0 ]; then
   exit 1
 fi
 
-# 基线预算是仓库体积的一部分：单张 ≤200 KB，十二张合计 ≤1.5 MB。
+# 基线预算是仓库体积的一部分：单张 ≤200 KB，十三张合计 ≤2.6 MB（脚本只硬拦单张）。
 total=0
 for f in "${files[@]}"; do
   size=$(wc -c < "$f" | tr -d ' ')
