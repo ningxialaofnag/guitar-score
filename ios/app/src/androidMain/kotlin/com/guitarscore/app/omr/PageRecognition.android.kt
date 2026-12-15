@@ -103,7 +103,8 @@ actual fun decodeRecognitionPage(bytes: ByteArray, name: String, pageIndex: Int)
     if (!isPdf(name, bytes)) {
         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
             ?: throw IllegalArgumentException("无法解码图片：$name")
-        return bitmapToPage(bitmap)
+        // BitmapFactory 不应用 EXIF 方向：手机竖拍照片拿到的是横躺的原始像素。
+        return orientPage(bitmapToPage(bitmap), JpegExifOrientationReader.read(bytes))
     }
     // 与 iOS 一致：识别链会把页面缩到 1920 宽，PDF 先在设备上栅格到 2400 宽留余量。
     val targetWidth = 2400
@@ -122,6 +123,24 @@ actual fun decodeRecognitionPage(bytes: ByteArray, name: String, pageIndex: Int)
             bitmapToPage(bitmap)
         }
     }
+}
+
+private fun orientPage(page: DecodedPageImage, orientation: ExifOrientation): DecodedPageImage {
+    if (orientation == ExifOrientation.NORMAL) return page
+    val oriented = applyExifOrientation(page.rgb, page.width, page.height, orientation)
+    val pixels = IntArray(oriented.width * oriented.height)
+    var si = 0
+    var i = 0
+    while (i < pixels.size) {
+        val r = oriented.rgb[si].toInt() and 0xFF
+        val g = oriented.rgb[si + 1].toInt() and 0xFF
+        val b = oriented.rgb[si + 2].toInt() and 0xFF
+        pixels[i] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        si += 3
+        i++
+    }
+    val bitmap = Bitmap.createBitmap(pixels, oriented.width, oriented.height, Bitmap.Config.ARGB_8888)
+    return DecodedPageImage(bitmap.asImageBitmap(), oriented.width, oriented.height, oriented.rgb)
 }
 
 private val REQUIRED_MODELS = listOf(
