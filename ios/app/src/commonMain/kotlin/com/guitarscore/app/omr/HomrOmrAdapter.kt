@@ -114,7 +114,10 @@ class HomrOmrAdapter {
             warnings += "检测到圈号候选 ${result.fingerings.size} 个（出版谱里可能是弦号，项目排版约定为指法）：仅作为候选，未写入自动识别结果"
         }
         if (result.rightHandFingerings.isNotEmpty()) {
-            warnings += "检测到右手字母候选 ${result.rightHandFingerings.size} 个（p/i/m/a，仅作为候选，未写入自动识别结果；力度记号 p/mf 等也可能被识别，请校对确认）"
+            val circled = result.rightHandFingerings.count { it.circled }
+            warnings += "检测到右手字母候选 ${result.rightHandFingerings.size} 个（p/i/m/a" +
+                (if (circled > 0) "，其中圈内 $circled 个" else "") +
+                "，仅作为候选，未写入自动识别结果；力度记号 p/mf 等也可能被识别，请校对确认）"
         }
         val quality = if (warnings.isEmpty()) PageQuality(1.0, emptyList()) else PageQuality(1.0, warnings)
         return OmrPageResult(
