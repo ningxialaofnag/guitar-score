@@ -17,7 +17,7 @@ import com.guitarscore.contract.StemDirection
  *   [extentsSpaces]）；有谱表外加线时与
  *   [LayoutRules.ledger_line_width_spaces] 取大。L-D6b 起逐音符尾（没有有效符杠组时）
  *   再加 [LayoutRules.flag_width_spaces]：符尾只从符干右侧伸出，所以它只扩大**右**包络。
- *   附点尚未进契约模型（`Event` 没有附点字段），未计入。
+ *   L-D6d 起附点（`Event.dots`，旧数据按时值推断）也按相加处理：只扩大右包络。
  * - **六线谱侧 widthT**：品位数字（按位数 × [LayoutRules.text_char_width_spaces]，
  *   10–19 的两位数按两位算）、左手圈号（字高）、右手 pima
  *   （字高 × [LayoutRules.pima_width_font_heights]）的最大值。
@@ -50,10 +50,9 @@ import com.guitarscore.contract.StemDirection
  *
  * ## 已知限制
  *
- * - width5 只加符头宽、临时记号宽与逐音符尾宽，未含附点/装饰音；符干位于符头半宽内，
+ * - width5 只加符头宽、临时记号宽、逐音符尾宽与附点宽，未含装饰音；符干位于符头半宽内，
  *   不单列；成杠音符不逐音符尾，因此不额外计符尾宽（符杠只在相邻列之间，不超出列包络）；
  * - widthT 未含符干（符干在五线谱侧，不进 TAB）；
- * - 附点仍未计入（契约没有字段）；
  * - 把位号不走本模型，由 L-D9 的纵向叠放处理。
  */
 internal class MinWidthModel(
@@ -92,15 +91,18 @@ internal class MinWidthModel(
             rules.staff_line_count - 1,
         )
         for (event in column.events) {
+            val dots = Rhythm.dotsOf(event, ticksPerQuarter)
+            val dotAdvance = Rhythm.dotAdvanceSpaces(rules, dots)
             if (event.is_rest) {
-                width5 = maxOf(width5, rules.notehead_width_spaces)
+                width5 = maxOf(width5, rules.notehead_width_spaces + dotAdvance)
                 val half = rules.notehead_width_spaces / 2.0
                 leftExtent = maxOf(leftExtent, half)
-                rightExtent = maxOf(rightExtent, half)
+                rightExtent = maxOf(rightExtent, half, rules.notehead_width_spaces / 2.0 + dotAdvance)
                 continue
             }
 
             var staffWidth = rules.notehead_width_spaces
+            staffWidth += dotAdvance
             val accidental = event.source.accidental_display
             if (accidental != null) {
                 staffWidth += rules.accidental_width_spaces
@@ -130,7 +132,7 @@ internal class MinWidthModel(
                 0.0
             }
             leftExtent = maxOf(leftExtent, staffHalf, accidentalLeft)
-            rightExtent = maxOf(rightExtent, staffHalf)
+            rightExtent = maxOf(rightExtent, staffHalf, rules.notehead_width_spaces / 2.0 + dotAdvance)
             if (hasOwnFlag) {
                 // 符尾只从符干右侧伸出：上符干起于符头右缘，下符干起于符头左缘。
                 val flagRight = when (columnDirection) {

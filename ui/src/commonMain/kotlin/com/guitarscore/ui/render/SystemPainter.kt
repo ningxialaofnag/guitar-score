@@ -86,6 +86,7 @@ internal class SystemPainter(
                 KIND_STEM -> drawStem(glyph, frame, target)
                 KIND_FLAG -> drawFlag(glyph, space, frame, target)
                 KIND_BEAM -> drawBeam(glyph, frame, target)
+                KIND_DOT -> drawDot(glyph, frame, target)
                 KIND_TIE, KIND_SLUR -> drawArc(glyph, space, frame, target)
                 else -> {
                     // 契约里还有 other 等 kind，排版层尚未产出。
@@ -188,6 +189,18 @@ internal class SystemPainter(
             face = FontFace.MUSIC,
             color = rules.ink,
         )
+        return true
+    }
+
+    /**
+     * 附点（L-D6d）：字形盒本身就是圆的外接方框（排版层按半径算好），
+     * 渲染层只在盒心画一个实心圆。和临时记号/符头一样，几何不从字形文本推。
+     */
+    private fun drawDot(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
+        val cx = frame.px(glyph.x + glyph.width / 2.0)
+        val cy = frame.py(glyph.y + glyph.height / 2.0)
+        val radius = kotlin.math.min(frame.dx(glyph.width), frame.dy(glyph.height)) / 2.0
+        target.oval(cx, cy, radius, radius, rules.ink)
         return true
     }
 
@@ -493,6 +506,7 @@ internal class SystemPainter(
         const val KIND_STEM = "stem"
         const val KIND_FLAG = "flag"
         const val KIND_BEAM = "beam"
+        const val KIND_DOT = "dot"
         const val KIND_TIE = "tie"
         const val KIND_SLUR = "slur"
 

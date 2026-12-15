@@ -174,6 +174,13 @@ data class LayoutRules(
     val slur_arc_bulge_spaces: Double = 0.85,
     val arc_endpoint_offset_spaces: Double = 0.38,
     val arc_min_span_spaces: Double = 1.0,
+    /**
+     * 附点（L-D6d）：半径/离音符（或休止符）右缘的间隙/多个附点的中心间距（space）。
+     * 附点只向右伸，因此只扩大右包络；改这些值必须同时升 [rules_version]。
+     */
+    val augmentation_dot_radius_spaces: Double = 0.18,
+    val augmentation_dot_gap_spaces: Double = 0.32,
+    val augmentation_dot_spacing_spaces: Double = 0.50,
 ) {
 
     init {
@@ -251,6 +258,15 @@ data class LayoutRules(
         require(stem_length_spaces > 0.0) {
             "stem_length_spaces 必须 > 0，实际 $stem_length_spaces"
         }
+        require(augmentation_dot_radius_spaces > 0.0) {
+            "augmentation_dot_radius_spaces 必须 > 0，实际 $augmentation_dot_radius_spaces"
+        }
+        require(augmentation_dot_gap_spaces >= 0.0) {
+            "augmentation_dot_gap_spaces 不能为负，实际 $augmentation_dot_gap_spaces"
+        }
+        require(augmentation_dot_spacing_spaces > 0.0) {
+            "augmentation_dot_spacing_spaces 必须 > 0，实际 $augmentation_dot_spacing_spaces"
+        }
         require(stem_thickness_spaces > 0.0) {
             "stem_thickness_spaces 必须 > 0，实际 $stem_thickness_spaces"
         }
@@ -324,7 +340,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.8.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.9.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -343,7 +359,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.8.0-space2.88mm",
+            rules_version = "layout-rules/1.9.0-space2.88mm",
         )
     }
 }

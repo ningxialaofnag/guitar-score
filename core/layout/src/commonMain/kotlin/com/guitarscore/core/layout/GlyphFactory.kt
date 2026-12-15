@@ -43,6 +43,14 @@ import kotlin.time.TimeSource
  * 临时记号在所有标注层级（含 NONE）都发射：它决定音高，不是指法提示。
  * 它作为标记障碍参与 TAB 区的纵向避让（低音音符头伸进标记带时）。
  *
+ * # 附点（`dot`，L-D6d）
+ *
+ * `Event.dots`（或旧数据按 duration 推断）非 0 时，在音符/休止符右侧发射 `dot`
+ * 字形：半径、间隙与多个附点的间距来自 [LayoutRules.augmentation_dot_*]。符头在线上时
+ * 点落在其上方的间里，在间里时点与该音同高；休止符居中于中线，点落在中线之上。
+ * 和弦各音分别发射（第二度相邻音的附点可能落在同一 y，本批不横向错开，已知限制）。
+ * 附点是节奏字形，NONE 层级仍发射；不改 x，只进入 [MinWidthModel] 的右包络。
+ *
  * # 两阶段：先发射草稿，再纵向分配（T-0301）
  *
  * 1. **发射**（[emitEventGlyphs]）：只决定「这个字形想待在哪」——x 仍然只从 `event_x` 派生
@@ -404,6 +412,7 @@ internal class GlyphFactory(
                 text = null,
                 eventLinearIndex = event.primary_linear_index,
             )
+            emitAugmentationDots(columnDrafts, event, x, vertical)
             return
         }
 
@@ -434,6 +443,7 @@ internal class GlyphFactory(
             text = openHead,
             eventLinearIndex = event.primary_linear_index,
         )
+        emitAugmentationDots(columnDrafts, event, x, vertical)
 
         // 六线谱：只有拿到弦号才画。品位数字压在弦线上（TAB 区）；左手圈号统一在六线谱
         // 之上（ABOVE_TAB）、右手字母统一在六线谱之下（BELOW_TAB），见路线 §7.4 / L-D8。
@@ -482,6 +492,44 @@ internal class GlyphFactory(
                 width = width,
                 height = textHeight,
                 text = finger,
+                eventLinearIndex = event.primary_linear_index,
+            )
+        }
+    }
+
+    /**
+     * 附点字形（L-D6d）：只向右排在符头（或休止符）后面，几何与
+     * [MinWidthModel] / [Rhythm.dotAdvanceSpaces] 同源。点中心取符头中心；
+     * 符头在线上时上移半个 space（点要落在间里），在间里时不动。
+     */
+    private fun emitAugmentationDots(
+        columnDrafts: MutableList<GlyphDraft>,
+        event: LayoutEvent,
+        x: Double,
+        vertical: VerticalMapper,
+    ) {
+        val dots = Rhythm.dotsOf(event, ticksPerQuarter)
+        if (dots <= 0) return
+        val space = rules.space_px
+        val radius = rules.augmentation_dot_radius_spaces * space
+        val gap = rules.augmentation_dot_gap_spaces * space
+        val spacing = rules.augmentation_dot_spacing_spaces * space
+        val onLine = if (event.is_rest) {
+            true
+        } else {
+            vertical.staffSteps(event)?.let { it % 2 == 0 } ?: false
+        }
+        val centerY = vertical.staffY(event) - if (onLine) space / 2.0 else 0.0
+        val rightEdge = x + rules.notehead_width_spaces * space / 2.0
+        for (index in 0 until dots) {
+            val centerX = rightEdge + gap + radius + index * spacing
+            columnDrafts.addDraft(
+                kind = DOT_KIND,
+                x = centerX - radius,
+                y = centerY - radius,
+                width = radius * 2.0,
+                height = radius * 2.0,
+                text = null,
                 eventLinearIndex = event.primary_linear_index,
             )
         }
@@ -1052,6 +1100,9 @@ internal class GlyphFactory(
         const val STEM_KIND: String = "stem"
         const val FLAG_KIND: String = "flag"
         const val BEAM_KIND: String = "beam"
+
+        /** 附点的 kind（L-D6d；契约 `Glyph.kind` 是开放字符串）。 */
+        const val DOT_KIND: String = "dot"
 
         /** 符头/休止的 kind：把位号必须避开它们的包围盒。 */
         const val NOTEHEAD_KIND: String = "notehead"

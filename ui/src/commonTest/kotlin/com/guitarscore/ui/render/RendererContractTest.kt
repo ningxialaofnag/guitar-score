@@ -413,6 +413,22 @@ class RendererContractTest {
     }
 
     @Test
+    fun augmentation_dot_is_a_filled_circle_at_the_glyph_box_center() {
+        val dot = Glyph("dot", "dot", 100.0, 80.0, 3.0, 3.0, null, 0)
+        val sys = SyntheticSystems.simple(emptyList(), extraGlyphs = listOf(dot))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["dot"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+        val oval = target.ovals.single()
+        assertEquals(101.5, oval.cx, exact)
+        assertEquals(81.5, oval.cy, exact)
+        assertEquals(1.5, oval.radiusX, exact)
+        assertEquals(1.5, oval.radiusY, exact)
+    }
+
+    @Test
     fun tie_and_slur_arcs_rebuild_the_encoded_quadratic_curve() {
         // L-D6c：弧的 text 编码 `u/d:<左端点千分比>:<右端点千分比>`；控制点在盒中点
         // 的水平位置，u 时在盒顶、d 时在盒底。渲染层只按字形盒重建，只画不算第二套坐标。

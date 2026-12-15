@@ -5,10 +5,10 @@ import com.guitarscore.contract.StemDirection
 /**
  * 记谱时值（L-D6b）：从 `duration_tick` 反推符头填充、符干、符尾/符杠层数。
  *
- * 契约 `Event` 没有 `type`/`dot` 字段，但时值积分（tick）已足以区分基本音符：
+ * 契约 `Event` 没有 `type` 字段，但时值积分（tick）已足以区分基本音符：
  * 以四分音符为 1，`whole=4, half=2, quarter=1, eighth=0.5, sixteenth=0.25, ...`。
  * 附点时值（1.5、0.75 等）取「不大于它的最大基本时值」，因此附点四分 → 四分、
- * 附点八分 → 八分；附点本身仍由后续批次/契约 PATCH 负责，不影响这里的符干/符尾。
+ * 附点八分 → 八分；附点本身由契约 1.1.0 的 `Event.dots` 与 L-D6d 负责（见 [dotsOf]）。
  *
  * 三连音/连音组的时值会落到两个基本值之间（如 0.333、0.667），同样向下取整。
  * 比 64 分音符更短的时值按 64 分音符处理（SMuFL 还有更短符尾，但当前没有场景）。
@@ -53,6 +53,46 @@ internal object Rhythm {
         val quarters = durationTick.toDouble() / tpq
         return VALUES_DESC.firstOrNull { quarters + TIME_EPSILON >= it.baseQuarters }
             ?: NoteValue.SIXTY_FOURTH
+    }
+
+    /**
+     * 谱面附点个数（L-D6d）。契约 1.1.0 `Event.dots`：
+     * - 非 null：以印刷值为准（0=明确无附点；N=附点个数）；
+     * - null：旧数据/手工构造/音频转写等未携带来源，退回按时值保守推断
+     *   （[inferredDots]）：基本时值 × (2 − 2^-dots) 恰好等于时值时取该附点数。
+     *   这保留了 1.0.0 数据「附点时值隐含附点」的读法，又不影响明确 0 的数据。
+     */
+    fun dotsOf(event: LayoutEvent, ticksPerQuarter: Int): Int {
+        event.source.dots?.let { return it.coerceAtLeast(0) }
+        return inferredDots(event.duration_tick, ticksPerQuarter)
+    }
+
+    /**
+     * 由时值推断附点（仅当 `Event.dots == null`）。最多识别 3 个附点；基本时值沿用
+     * [valueOf] 的向下取整，因此附点三连音等「时值落在两个基本值之间」的旧数据不会
+     * 被误判为附点。需要区分同值不同记号时，必须由解析方写入 `Event.dots`。
+     */
+    fun inferredDots(durationTick: Long, ticksPerQuarter: Int): Int {
+        if (durationTick <= 0L) return 0
+        val value = valueOf(durationTick, ticksPerQuarter) ?: return 0
+        val tpq = if (ticksPerQuarter > 0) ticksPerQuarter.toDouble() else 480.0
+        val quarters = durationTick.toDouble() / tpq
+        for (dots in 0..3) {
+            val factor = 2.0 - 1.0 / (1 shl dots).toDouble()
+            if (kotlin.math.abs(quarters - value.baseQuarters * factor) <= DOT_TOLERANCE) return dots
+        }
+        return 0
+    }
+
+    /**
+     * 附点在音符/休止符右侧额外占用的横向宽度（space），不含音符/休止符本体。
+     * 排版字形与 [MinWidthModel] 共用这一条公式：gap + 2×radius + (dots−1)×间距。
+     */
+    fun dotAdvanceSpaces(rules: LayoutRules, dots: Int): Double {
+        if (dots <= 0) return 0.0
+        return rules.augmentation_dot_gap_spaces +
+            rules.augmentation_dot_radius_spaces * 2.0 +
+            (dots - 1) * rules.augmentation_dot_spacing_spaces
     }
 
     /** 一列最带「节奏信息」的音符：取基本时值最短的那个（附点/连音不影响符尾层数）。 */
@@ -117,6 +157,7 @@ internal object Rhythm {
     }
 
     private const val TIME_EPSILON: Double = 1e-9
+    private const val DOT_TOLERANCE: Double = 1e-6
 }
 
 /** 一列在 L-D6b 里的节奏信息。 */
