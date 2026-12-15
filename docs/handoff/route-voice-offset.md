@@ -143,7 +143,7 @@ righthand 39、semantic 83、theory 32、ios:app 179、ui 90）。
 
 1. ~~装饰音和弦按声部拆符干；带符杠和弦的组方向改用本声部全组音符~~（L-D13 已落）；
 2. 同向声部跨列的统一 voice lane（含符杠跨过单声部列）与 TAB 是否跟随的裁决；
-3. L-D6 剩余：符杠缺口、装饰音类型/符尾、力度、调号/拍号；
+3. L-D6 剩余：符杠缺口、装饰音类型/符尾、调号/拍号（力度已由 L-D6i 补上，见 [`route-dynamics.md`](route-dynamics.md)）；
 4. 弧参与 `SystemVerticalExtents`；真实出版谱逐页视觉抽查；
 5. 三音以上连续二度附点避让（L-D10b 遗留）。
 

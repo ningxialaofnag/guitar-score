@@ -155,6 +155,7 @@ ui/preview/                           ← :ui:preview，开发用可执行程序
 | `fret_number` | 中心 = 盒中心（按 advance 居中） | 用 capHeight 居中到弦线 | 字号 = `glyph.height`；弦线在数字背后断开 |
 | `left_finger` | 中心 = 盒中心 | 同上 | **矢量圆环 + SMuFL fingering 数字**（§4.3） |
 | `right_finger` | 中心 = 盒中心 | capHeight 居中 | 正文字体 p/i/m/a，字号 = `glyph.height` |
+| `dynamic` | 中心 = 盒中心 | 墨迹中心 = 盒中心（L-D6i） | `Smufl.dynamic(text)` 映射 SMuFL 力度区（em = 4 space）；未知/无音乐字体退回正文字体 p/mf/ff…，字号 = `text_em_spaces` |
 | 其余 kind | — | — | 跳过并记账（`RenderStats.unknown_kinds`），不猜、不抛 |
 
 「space 是多少」不是写死的常量：`SystemGeometry` 从同一 system 的 `staff_line` /
@@ -386,9 +387,9 @@ Compose `ImageBitmap(w,h)` 会抛
 规则字段：`LayoutRules.ledger_line_width_spaces`，并有 `require` 保证每侧出边
 ≥ `MIN_LEDGER_OVERHANG_SPACES`（0.2 space）。
 
-仍未产出：力度、调号/拍号宽度、反复记号（`|:` `:|`、一二房）、双小节线、弱起小节。
+仍未产出：调号/拍号宽度、反复记号（`|:` `:|`、一二房）、双小节线、弱起小节。力度已由 L-D6i 产出（`dynamic` 字形，见 [`route-dynamics.md`](route-dynamics.md)）。
 符干/符尾/符杠/临时记号/附点/休止符时值/延音线/连音线弧/装饰音小符头/斜杠已由
-L-D6a..L-D6g 产出（见 [`route-beam-slope.md`](route-beam-slope.md)、
+L-D6a..L-D6g 产出；力度已由 L-D6i 产出（见 [`route-beam-slope.md`](route-beam-slope.md)、
 [`route-arcs.md`](route-arcs.md)、[`route-grace.md`](route-grace.md)）。渲染层对未知 kind 的处理是**跳过并记账**
 （`RenderStats.unknown_kinds`），所以排版层以后新增 kind 时不会崩，但也不会自动画出来：
 新增一种 kind 需要在 `SystemPainter` 里加一个分支 + 一条断言。

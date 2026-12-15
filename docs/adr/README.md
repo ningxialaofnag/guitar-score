@@ -3387,6 +3387,77 @@ L-D11/L-D12 已让同 onset 的普通多声部各有符干/符尾并按同向错
   （新）、`route-grace.md`、`route-multivoice.md`、`route-voice-offset.md`、
   `route-diff.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-061：力度记号字形（六线谱下方 + SMuFL 映射 + 同列去重）（T-0301/T-0306）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0301 自主推进批次，A3 执行）
+- 相关任务卡：T-0301（排版渲染；路线 L-D6 的「力度」项）、T-0306（视觉回归）
+- 证据：`core/layout/LayoutRules.kt` 新增 `dynamic_height_spaces`/`dynamic_width_per_char_spaces`/
+  `dynamic_gap_below_markers_spaces`；`GlyphFactory.kt` 的 `pendingDynamics` 与行末定位；
+  `ui/Smufl.kt` 的 `dynamic(wire)`；`ui/SystemPainter.kt` 的 `drawDynamic`；
+  `DynamicsGlyphTest` **8 例**、`DynamicGlyphTest` **4 例**，`:core:layout:jvmTest`
+  218→**226**、`:ui:jvmTest` 90→**94**、全仓 `jvmTest` 1402→**1414** 全绿；
+  新增视觉 `23-dynamics`（57 字形、4 个力度），**23/23 0 px**，基线 22→23 张、
+  397→414 KB；详见 [`docs/handoff/route-dynamics.md`](../handoff/route-dynamics.md)。
+
+#### 背景
+
+`Event.dynamics` 从契约 v1 起就有（MusicXML `<dynamics>` 解析器也会写入），但排版层
+从未发射任何力度字形，渲染层也不知道这个 kind。L-D6 一直把「力度」列为未做；它不像
+符干/符杠那样参与时间语义，却决定「多响」，而且是当前谱面完全缺失的表情信息。
+
+力度没有现成的目标位置：五线谱下方到六线谱之间的 gap 已被低音加线/下符干占用；
+六线谱下方是 pima 区（BELOW_TAB），pima 可能按列叠成多行；把力度排进
+`VerticalAvoidance` 会让它按第 7 级优先级被挤走或丢弃，而力度「可以省」但不应在
+有空间时被省略。另一边，契约没有力度位置字段，路线 L-D6 也没有规定力度画在哪。
+
+#### 决定
+
+1. **用开放 kind `dynamic`，不扩契约。** `text` 保留 `Event.dynamics` 的原始字符串
+   （渲染层才知道 SMuFL 码位）。四档标注层级（含 `NONE`）都发射：力度是表情记号，
+   不是指法提示。`LayoutRules` 增加三个字段：盒高 2.4 space（Bravura 在 4-space em
+   下 `f`/`ff` 墨迹高约 2.38）、每字符宽度估算 1.4 space（仅用于盒宽/Hit-test，不参与
+   `event_x`/最小宽度）、与 pima 行的间隙 0.5 space；三者进 `layout_id` 哈希并升
+   `rules_version`。
+2. **同列同值去重、不同值各发一次。** MusicXML 解析把同一方向的力度写到同 onset 的
+   全部事件（和弦音/多声部），按列 `distinct` 后只画一个；不同声部不同力度各发一个。
+   `event_linear_index` 取该值首个事件。字形排在 `drafts` 末尾，旧字形 id 不变。
+3. **排在整行 pima 之下，不进避让。** 等本行所有列经 `VerticalAvoidance` 落位后，
+   取全行 `right_finger` 的最低 `y+height`，力度盒顶 = `max(tab_bottom + pima 行保留 +
+   gap, 最低 pima 底 + gap)`；无 pima 时保留 pima 行的位置（0.39+1.30 space）以保持
+   稳定。整行统一而不是逐列，避免长力度文本横向压到邻列 pima。力度不参与
+   `event_x`/断行/分页/丢弃；`SystemVerticalExtents.measure` 按实际字形底边撑高本行
+   下留白（只增不减），因此下一行会让开，行距变大。
+4. **渲染层 SMuFL 映射 + 文本兜底。** `Smufl.dynamic` 覆盖 SMuFL Dynamics 区的常用
+   30 个值（p/pp/.../ffffff、mp/mf/pf/ff、fp/fz、sf/sfp/sfpp/sfz/sfzp/sffz、rf/rfz、
+   单字母 m/r/s/z/n），与官方表和本机 Bravura 码位核对。`drawDynamic` 对已知 token
+   用 `music_em_spaces`（1 em = 4 space）按墨迹中心对齐盒中心；未知自由文本
+   （如 `cresc.`）或无音乐字体时用 `text_em_spaces` 以正文字体居中绘制；空文本跳过
+   并记 `skipped`。`RenderRules` 不新增字段。
+5. **版本。** 引擎 `layout-engine/0.21.0→0.22.0`；默认规则
+   `layout-rules/1.12.0→1.13.0`（演奏预设同步 `1.13.0-space2.88mm`）；契约/schema/
+   MusicXML/`RenderRules` 均不改。
+6. **验证。** 8 例布局测试 + 4 例渲染测试；视觉 23（旧 22 张逐文件未变）；iOS arm64、
+   ui arm64 与 Android assembleDebug 通过；G0 的 A3/A7/A0 边界检查通过。
+
+#### 后果
+
+- 正面：谱面第一次显示力度（p/mf/ff… 及 sfz 等），位置在六线谱下方、pima 之下，
+  不压指法、不越行；同列同值不重复；未知力度文本仍可读；`event_x` 与既有 22 张视觉
+  零变化。
+- 代价/已知边界：力度盒宽是字符数估算，不参与最小宽度；**不做横向避让**，相邻列的
+  长力度文本可能横向压到邻列；`MINIMAL`/`NONE` 隐藏 pima 时力度上移到保留的 pima
+  行（行高/分页不变，L-D5 稳定）；只画单个 `Event.dynamics` 值，`cresc.`/`dim.` 发夹线
+  和速度文字未做；SMuFL 表外的拼写走正文字体；无编辑入口；真实出版谱未逐页复核。
+- 未做（后续）：调号/拍号、符杠缺口、装饰音类型/符尾、力度横向分区与发夹线、
+  跨列 voice lane、TAB 是否跟随时位裁决、弧参与纵向实测。
+- 影响：`core/layout`（`LayoutRules.kt`、`GlyphFactory.kt`、`ScoreLayoutEngine.kt`、
+  `DynamicsGlyphTest.kt`、`LayoutContractEdgeTest.kt`）、`ui`（`Smufl.kt`、
+  `SystemPainter.kt`、`DynamicGlyphTest.kt`）、`core-test/visual`（`VisualMain.kt`、
+  `README.md`、`baseline/23-dynamics.png`、`manifest.txt`、`_ci/visual-check.sh`）、
+  `docs/handoff/route-dynamics.md`（新）、`route-diff.md`、`agents/status.yaml`、
+  `docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
