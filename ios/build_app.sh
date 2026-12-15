@@ -56,7 +56,6 @@ else
   ORT_SLICE=ios-arm64_x86_64-simulator
 fi
 ORT_FW="$ROOT/ios/third_party/onnxruntime/onnxruntime.xcframework/$ORT_SLICE/onnxruntime.framework"
-HOMR_SRC=${HOMR_MODELS_DIR:-$HOME/.cache/homr-venv/lib/python3.12/site-packages/homr}
 
 export JAVA_HOME=${JAVA_HOME:-$(bash _ci/jdk-home.sh)}
 ./gradlew --console=plain -q "$GRADLE_TASK"
@@ -68,45 +67,25 @@ fi
 
 SDK=$(xcrun --sdk "$SDK_NAME" --show-sdk-path)
 rm -rf "$APP"
-mkdir -p "$APP/Scores" "$APP/Models" "$APP/Licenses" "$APP/TestPages"
+mkdir -p "$APP"
 
 cp "$ROOT/ios/host/Info.plist" "$APP/Info.plist"
-if [ "$DEVICE" = "1" ]; then
-  python3 - "$APP/Info.plist" <<'PY'
+python3 - "$APP/Info.plist" "$DEVICE" <<'PY'
 import plistlib, sys
 from pathlib import Path
 p = Path(sys.argv[1])
 d = plistlib.loads(p.read_bytes())
-d["CFBundleSupportedPlatforms"] = ["iPhoneOS"]
-d["DTPlatformName"] = "iphoneos"
+if sys.argv[2] == "1":
+    d["CFBundleSupportedPlatforms"] = ["iPhoneOS"]
+    d["DTPlatformName"] = "iphoneos"
+else:
+    d["CFBundleSupportedPlatforms"] = ["iPhoneSimulator"]
+    d["DTPlatformName"] = "iphonesimulator"
 d["MinimumOSVersion"] = "17.0"
 p.write_bytes(plistlib.dumps(d))
 PY
-fi
-cp "$ROOT/ui/src/commonMain/resources/Bravura.otf" "$APP/Bravura.otf"
-cp "$ROOT"/core-test/golden/scores/*.musicxml "$APP/Scores/"
-# 仅无头验收用：OMR_TEST_PAGE 指向一张本地扫描页，随包放进 TestPages/（不进仓库）。
-if [ -n "${OMR_TEST_PAGE:-}" ] && [ -f "$OMR_TEST_PAGE" ]; then
-  cp "$OMR_TEST_PAGE" "$APP/TestPages/omr-page.png"
-fi
-
-# ONNX Runtime 是静态 framework（NuGet 包内为 .a），已链进可执行文件，不需要随包拷贝；
-# 只需附上许可与第三方声明。
-cp "$ROOT/ios/third_party/onnxruntime/LICENSE" "$APP/Licenses/ONNX-Runtime-LICENSE.txt"
-cp "$ROOT/ios/third_party/onnxruntime/ThirdPartyNotices.txt" "$APP/Licenses/ONNX-Runtime-ThirdPartyNotices.txt"
-# homr 模型（6 个 ONNX，官方原样未修改）与许可声明；不入仓库。
-if [ -d "$HOMR_SRC" ]; then
-  cp "$HOMR_SRC/segmentation/segnet_308-"*.onnx "$APP/Models/segnet.onnx"
-  cp "$HOMR_SRC/transformer/encoder_pytorch_model_617-"*.onnx "$APP/Models/encoder.onnx"
-  cp "$HOMR_SRC/transformer/decoder_pytorch_model_617-"*.onnx "$APP/Models/decoder.onnx"
-  cp "$HOMR_SRC/staff_relations/staff_relations_pdmx2-"*.onnx "$APP/Models/staff_relations.onnx"
-  cp "$HOMR_SRC/staff_relations/staff_pieces_h1-"*.onnx "$APP/Models/staff_pieces.onnx"
-  cp "$HOMR_SRC/number_recognition/numbers_v1.onnx" "$APP/Models/numbers.onnx"
-  cp "$ROOT/core/omr/LICENSE-HOMR.md" "$APP/Licenses/homr-LICENSE.md"
-  echo "homr 模型已随包：$APP/Models"
-else
-  echo "警告：未找到 homr 模型目录（$HOMR_SRC），App 内识别将提示缺少模型" >&2
-fi
+# 随包资源由共用脚本放置（Xcode 工程也用它）。
+bash "$ROOT/ios/stage_resources.sh" "$APP"
 
 xcrun --sdk "$SDK_NAME" swiftc \
   -target "$TARGET_TRIPLE" \
