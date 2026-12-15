@@ -806,6 +806,10 @@ private class MusicXmlImporter(
         val durationUnits = note.textOf("duration")?.toLongOrNull()
         val rawTicks = durationUnits?.let { ticksOf(it, state.divisions) }
         val notated = notatedTicks(note)
+        // 印刷的附点个数（L-D6d / 契约 1.1.0 Event.dots）：直接数 <dot/> 子元素。
+        // 无法与 type/duration 对齐时仍如实记录印刷信息，同时按既有规则把原始
+        // <type>/<dot> 片段放进 unparsed_nodes；导出时由片段路径写回，避免重复。
+        val printedDots = note.childrenOf("dot").size
         if (!isGrace && rawTicks != null && rawTicks > 0L && notated != null && notated != rawTicks) {
             note.child("type")?.let {
                 recordUnparsed(
@@ -962,6 +966,7 @@ private class MusicXmlImporter(
         builder.pitchMidi = pitchMidi
         builder.accidentalDisplay = accidentalDisplay
         builder.tie = tie
+        builder.dots = printedDots
         builder.chordGroupId = if (isChord) cursor.lastNonChordNoteId ?: noteId else noteId
         if (!isChord) cursor.lastNonChordNoteId = noteId
         note.child("grace")?.attr("steal-time-previous")?.toDoubleOrNull()?.let {
@@ -2183,6 +2188,8 @@ private class EventBuilder(
     var pitchMidi: Int? = null
     var accidentalDisplay: AccidentalDisplay? = null
     var tie: TieState? = null
+    /** L-D6d：MusicXML `<dot>` 个数；无附点为 0（不是 null）。 */
+    var dots: Int? = null
     var graceStealTime: Double? = null
     var dynamics: String? = null
     var stemDirection: StemDirection? = null
@@ -2290,6 +2297,7 @@ private class EventBuilder(
             fingering_confidence = null,
             fingering_source = null,
             review_status = null,
+            dots = dots,
         )
     }
 }

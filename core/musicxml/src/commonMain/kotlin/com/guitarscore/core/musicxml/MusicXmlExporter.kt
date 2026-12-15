@@ -531,7 +531,11 @@ private class Writer(private val score: Score) {
         val fragmentNames = noteFragments.map { rootName(it.raw_fragment) }.toSet()
         val hasTypeFragments = fragmentNames.any { it == "type" || it == "dot" || it == "time-modification" }
         if (!hasTypeFragments && !event.is_grace && event.duration_tick > 0) {
-            notatedType(event.duration_tick, score.ticks_per_quarter)?.let { notated ->
+            // L-D6d：Event.dots 是印刷附点数（null=旧数据/未携带，按旧口径由时值推）。
+            // 显式给出时优先按该附点数找 type/time-modification；例如附点八分三连音
+            // 时值等于普通八分，只有靠 dots=1 才能导出回附点三连音。找不到精确组合
+            // 时不猜，宁可省略 <type> 也不伪造与 data 不符的附点。
+            notatedType(event.duration_tick, score.ticks_per_quarter, event.dots)?.let { notated ->
                 line(4, "<type>${notated.type}</type>")
                 repeat(notated.dots) { line(4, "<dot/>") }
                 notated.tuplet?.let { (actual, normal) ->
@@ -801,8 +805,13 @@ private class Writer(private val score: Score) {
         return roles
     }
 
-    /** 由时值推出 `<type>/<dot>/<time-modification>`；推不出精确值时返回 null（省略 type）。 */
-    private fun notatedType(durationTicks: Long, tpq: Int): NotatedType? {
+    /**
+     * 由时值推出 `<type>/<dot>/<time-modification>`；推不出精确值时返回 null（省略 type）。
+     *
+     * [preferredDots] 非 null 时只尝试该附点数（L-D6d）：时值本身可能有多种记号组合
+     * （附点八分三连音 == 普通八分），印刷的附点数在契约 `Event.dots` 里。
+     */
+    private fun notatedType(durationTicks: Long, tpq: Int, preferredDots: Int? = null): NotatedType? {
         val bases = listOf(
             Triple("whole", 4L, 1L),
             Triple("half", 2L, 1L),
@@ -813,8 +822,11 @@ private class Writer(private val score: Score) {
             Triple("64th", 1L, 16L),
         )
         val tuplets = listOf<Pair<Long, Long>?>(null, 3L to 2L, 5L to 4L, 7L to 4L, 5L to 2L, 2L to 3L)
+        val dotsCandidates = preferredDots?.let { listOf(it) } ?: listOf(0, 1, 2)
         for ((name, baseNum, baseDen) in bases) {
-            for (dots in 0..2) {
+            for (dots in dotsCandidates) {
+                // 极多附点不是现实谱面的需求；防止移位溢出并保持循环有界。
+                if (dots !in 0..16) continue
                 val dotsNum = (1L shl (dots + 1)) - 1L
                 val dotsDen = 1L shl dots
                 for (tuplet in tuplets) {

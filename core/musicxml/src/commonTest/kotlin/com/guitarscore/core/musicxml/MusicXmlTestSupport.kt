@@ -141,6 +141,7 @@ private fun assertEventEquals(expected: Event, actual: Event, where: String) {
         same("staff_index", staff_index, a.staff_index)
         same("onset_tick", onset_tick, a.onset_tick)
         same("duration_tick", duration_tick, a.duration_tick)
+        same("dots", dots, a.dots)
         same("pitch_midi", pitch_midi, a.pitch_midi)
         same("pitch_name", pitch_name, a.pitch_name)
         same("step", step, a.step)
