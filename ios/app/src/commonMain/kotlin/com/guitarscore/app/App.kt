@@ -431,6 +431,22 @@ fun GuitarScoreApp(
                     omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
                 }
             },
+            onAdoptStringNumber = { noteId, stringNumber ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.applyStringNumber(current.model.score, noteId, stringNumber)
+                if (fixed != null) {
+                    val updated = current.model.withScore(fixed)
+                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                }
+            },
+            onAdoptLeftHandFinger = { noteId, finger ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.applyLeftHandFinger(current.model.score, noteId, finger)
+                if (fixed != null) {
+                    val updated = current.model.withScore(fixed)
+                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                }
+            },
             onToggleAck = { issue ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val key = issueKey(issue)

@@ -132,6 +132,77 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun circledCandidateCanBeAdoptedAsStringNumberOrLeftFinger() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val events = score.measures.flatMap { it.voices }.flatMap { it.events }
+        val note = events.first { !it.is_rest }
+        assertNull(note.string_id)
+        assertNull(note.left_finger)
+        val others = { s: com.guitarscore.contract.Score ->
+            s.measures.flatMap { it.voices }.flatMap { it.events }.filter { it.note_id != note.note_id }
+        }
+
+        // Adopt as string number: only string_id + source change; export/reparse keeps it.
+        val asString = ProofreadingEdits.applyStringNumber(score, note.note_id, 3)
+        assertNotNull(asString)
+        assertEquals(score.score_revision + 1, asString.score_revision)
+        val stringNote = asString.measures.flatMap { it.voices }.flatMap { it.events }
+            .single { it.note_id == note.note_id }
+        assertEquals(3, stringNote.string_id)
+        assertNull(stringNote.left_finger)
+        assertNull(stringNote.right_finger)
+        assertEquals(FingeringSource.ORIGINAL_PRINT, stringNote.fingering_source)
+        assertEquals(others(score), others(asString))
+        assertTrue(
+            ScoreSemantics.validate(asString).none { it.severity == IssueSeverity.ERROR },
+            "adopting a string number must not introduce analyzer errors",
+        )
+        val stringXml = MusicXmlWriter.write(asString)
+        assertTrue(stringXml.contains("<string>3</string>"), "export must write the adopted string number")
+        val reparsedString = MusicXmlScoreParser().parse(stringXml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(
+            3,
+            reparsedString.measures.flatMap { it.voices }.flatMap { it.events }
+                .single { it.note_id == note.note_id }.string_id,
+        )
+
+        // Adopt as left-hand finger on the original score.
+        val asFinger = ProofreadingEdits.applyLeftHandFinger(score, note.note_id, 2)
+        assertNotNull(asFinger)
+        assertEquals(score.score_revision + 1, asFinger.score_revision)
+        val fingerNote = asFinger.measures.flatMap { it.voices }.flatMap { it.events }
+            .single { it.note_id == note.note_id }
+        assertEquals(2, fingerNote.left_finger)
+        assertNull(fingerNote.string_id)
+        assertNull(fingerNote.right_finger)
+        assertEquals(FingeringSource.ORIGINAL_PRINT, fingerNote.fingering_source)
+        assertEquals(others(score), others(asFinger))
+        assertTrue(
+            ScoreSemantics.validate(asFinger).none { it.severity == IssueSeverity.ERROR },
+            "adopting a left-hand finger must not introduce analyzer errors",
+        )
+        val fingerXml = MusicXmlWriter.write(asFinger)
+        assertTrue(fingerXml.contains("<fingering>2</fingering>"), "export must write the adopted left finger")
+        val reparsedFinger = MusicXmlScoreParser().parse(fingerXml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(
+            2,
+            reparsedFinger.measures.flatMap { it.voices }.flatMap { it.events }
+                .single { it.note_id == note.note_id }.left_finger,
+        )
+
+        // Out-of-range digits, unknown notes and rests produce no score.
+        assertNull(ProofreadingEdits.applyStringNumber(score, note.note_id, 0))
+        assertNull(ProofreadingEdits.applyStringNumber(score, note.note_id, 7))
+        assertNull(ProofreadingEdits.applyLeftHandFinger(score, note.note_id, 0))
+        assertNull(ProofreadingEdits.applyLeftHandFinger(score, note.note_id, 5))
+        assertNull(ProofreadingEdits.applyStringNumber(score, "nope", 3))
+        assertNull(ProofreadingEdits.applyLeftHandFinger(score, "nope", 2))
+        val rest = events.first { it.is_rest }
+        assertNull(ProofreadingEdits.applyStringNumber(score, rest.note_id, 3))
+        assertNull(ProofreadingEdits.applyLeftHandFinger(score, rest.note_id, 2))
+    }
+
+    @Test
     fun samePitchSlurIsReportedAndCanBeConvertedToTieThenSavedAndReopened() {
         val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val issues = ScoreSemantics.validate(score)

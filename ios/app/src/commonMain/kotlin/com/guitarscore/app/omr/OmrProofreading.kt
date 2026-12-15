@@ -460,6 +460,55 @@ object ProofreadingEdits {
         )
     }
 
+    /**
+     * 把一个圈号候选采用为该音的**弦号**（校对页人工确认）。
+     *
+     * 出版谱的圈号多数是弦号（ADR-013），项目排版约定 F-07 的圈号是左手指法；两种含义
+     * 无法从像素判定，因此只在用户点选时写入。写 `string_id` 并把 `fingering_source` 记为
+     * [FingeringSource.ORIGINAL_PRINT]，不改音高/时值/其他指法字段与 `review_status`。
+     *
+     * [stringNumber] 必须在 1..6（F-06 恒为六弦）；找不到该音、目标是休止符/装饰音时返回 null。
+     * 不校验音高与该弦是否相容——这是原谱的转写，矛盾留给乐理校验提示。
+     */
+    fun applyStringNumber(score: Score, noteId: String, stringNumber: Int): Score? {
+        if (stringNumber !in 1..6) return null
+        return writeFingering(score, noteId) { it.copy(
+            string_id = stringNumber,
+            fingering_source = FingeringSource.ORIGINAL_PRINT,
+        ) }
+    }
+
+    /**
+     * 把一个圈号候选采用为该音的**左手手指**（校对页人工确认，项目排版约定 F-07）。
+     *
+     * 写 `left_finger` 并把 `fingering_source` 记为 [FingeringSource.ORIGINAL_PRINT]，不改
+     * 弦号/品位/右手字段与 `review_status`。[finger] 必须在 1..4（F-07 只用 ⓵⓶⓷⓸）。
+     */
+    fun applyLeftHandFinger(score: Score, noteId: String, finger: Int): Score? {
+        if (finger !in 1..4) return null
+        return writeFingering(score, noteId) { it.copy(
+            left_finger = finger,
+            fingering_source = FingeringSource.ORIGINAL_PRINT,
+        ) }
+    }
+
+    /** 对命中 [noteId] 的非休止/非装饰音事件应用 [edit]，返回 revision+1 的新 Score。 */
+    private fun writeFingering(score: Score, noteId: String, edit: (Event) -> Event): Score? {
+        val event = findEvent(score, noteId) ?: return null
+        if (event.is_rest || event.is_grace) return null
+        val replacement = edit(event)
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(events = voice.events.map { e -> if (e.note_id == noteId) replacement else e })
+                    },
+                )
+            },
+        )
+    }
+
     private fun findEvent(score: Score, noteId: String): Event? {
         for (measure in score.measures) for (voice in measure.voices) for (event in voice.events) {
             if (event.note_id == noteId) return event

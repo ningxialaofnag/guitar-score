@@ -78,6 +78,8 @@ internal fun ProofreadingScreen(
     onTransposeNote: (String, Int) -> Unit,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
+    onAdoptStringNumber: (String, Int) -> Unit,
+    onAdoptLeftHandFinger: (String, Int) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -149,6 +151,8 @@ internal fun ProofreadingScreen(
                 onTransposeNote = onTransposeNote,
                 onSetNoteDuration = onSetNoteDuration,
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
+                onAdoptStringNumber = onAdoptStringNumber,
+                onAdoptLeftHandFinger = onAdoptLeftHandFinger,
             )
         }
     }
@@ -230,6 +234,8 @@ private fun ReadyPanel(
     onTransposeNote: (String, Int) -> Unit,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
+    onAdoptStringNumber: (String, Int) -> Unit,
+    onAdoptLeftHandFinger: (String, Int) -> Unit,
 ) {
     val model = state.model
     // 选中项按页图像身份记住：改音高/时值会换 model，但不应丢掉当前选中的音。
@@ -339,6 +345,47 @@ private fun ReadyPanel(
                         )
                     }
                 }
+                val circleCandidates = model.proof.fingeringMatches
+                    .filter { it.noteId == selectedForFinger }
+                    .distinctBy { it.finger }
+                if (circleCandidates.isNotEmpty()) {
+                    for (candidate in circleCandidates) {
+                        val asString = selectedEvent.string_id == candidate.finger &&
+                            selectedEvent.fingering_source == FingeringSource.ORIGINAL_PRINT
+                        val asFinger = selectedEvent.left_finger == candidate.finger &&
+                            selectedEvent.fingering_source == FingeringSource.ORIGINAL_PRINT
+                        Spacer(Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            BasicText(
+                                text = "圈号 ${candidate.finger}" +
+                                    (if (candidate.confidence > 0.0) {
+                                        " ${(candidate.confidence * 100).roundToInt()}%"
+                                    } else {
+                                        ""
+                                    }),
+                                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                                modifier = Modifier.width(72.dp),
+                            )
+                            SmallButton(
+                                text = "弦${candidate.finger}" + if (asString) " ✓" else "",
+                                enabled = true,
+                            ) { onAdoptStringNumber(selectedForFinger, candidate.finger) }
+                            SmallButton(
+                                text = "左${candidate.finger}" + if (asFinger) " ✓" else "",
+                                enabled = true,
+                            ) { onAdoptLeftHandFinger(selectedForFinger, candidate.finger) }
+                            BasicText(
+                                text = "出版谱多为弦号，项目约定为左手指；点选后写入该音",
+                                style = TextStyle(fontSize = 10.sp, color = MUTED),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
             }
         }
         Column(
@@ -364,7 +411,7 @@ private fun ReadyPanel(
             val candidates = model.proof.fingeringMatches.size
             val pimaCandidates = model.proof.rightHandMatches.size
             BasicText(
-                text = "圈号候选 $candidates 个（可能是弦号或指法，仅候选，不写入自动结果） · " +
+                text = "圈号候选 $candidates 个（可能是弦号或左手指法；选中音后可选用作弦号或左手，不自动写入） · " +
                     "右手字母候选 $pimaCandidates 个（p/i/m/a，可能含力度记号；选中音后点字母可写入指法） · 未映射符号 " +
                     "${model.proof.page.unparsed_symbols.size} 个",
                 style = TextStyle(fontSize = 11.sp, color = MUTED),
