@@ -53,6 +53,19 @@ import com.guitarscore.app.annotation.AnnotationSyncEvent
 import com.guitarscore.app.annotation.AnnotatedPageView
 import com.guitarscore.app.annotation.buildDemoStroke
 import com.guitarscore.app.annotation.platformAnnotationStore
+import com.guitarscore.app.omr.OmrCancelledException
+import com.guitarscore.app.omr.OmrTimeoutException
+import com.guitarscore.app.omr.OmrUiState
+import com.guitarscore.app.omr.PickedRecognitionFile
+import com.guitarscore.app.omr.ProofreadingEdits
+import com.guitarscore.app.omr.ProofreadingScreen
+import com.guitarscore.app.omr.issueKey
+import com.guitarscore.app.omr.pickRecognitionFile
+import com.guitarscore.app.omr.recognitionModelStatus
+import com.guitarscore.app.omr.recognitionPageCount
+import com.guitarscore.app.omr.recognizePickedFile
+import com.guitarscore.core.musicxml.MusicXmlWriter
+import kotlinx.coroutines.Job
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditPanel
 import com.guitarscore.ui.edit.FingeringEditRow
@@ -139,6 +152,12 @@ object LaunchArguments {
     /** 调试/验收：打开曲子后直接进入实时校准模式（T-0508）。 */
     const val PRACTICE_FLAG = "--practice"
 
+    /** 调试/验收：启动即识别随包的 TestPages/omr-page.png 并进入校对页（P3 模拟器验收）。 */
+    const val OMR_DEMO_FLAG = "--omr-demo"
+
+    /** 调试/验收：`--omr-page <页码>` 配合 `--omr-demo` 指定 PDF 页（0 起）。 */
+    const val OMR_PAGE_FLAG = "--omr-page"
+
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
@@ -176,6 +195,16 @@ object LaunchArguments {
     /** 调试/验收用：`--practice` 打开曲子后直接进入实时校准模式。 */
     fun parsePractice(args: List<String>): Boolean = PRACTICE_FLAG in args
 
+    /** 调试/验收用：`--omr-demo` 启动即识别随包演示扫描页。 */
+    fun parseOmrDemo(args: List<String>): Boolean = OMR_DEMO_FLAG in args
+
+    /** 调试/验收用：`--omr-page <页号>` 指定演示 PDF 的 0 起页号。 */
+    fun parseOmrPage(args: List<String>): Int {
+        val index = args.indexOf(OMR_PAGE_FLAG)
+        if (index < 0) return 0
+        return args.getOrNull(index + 1)?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    }
+
     /** 调试用：`--zoom <倍率>`；非法或越界（0.5..4）返回 null。 */
     fun parseZoom(args: List<String>): Float? {
         val index = args.indexOf(ZOOM_FLAG)
@@ -206,6 +235,8 @@ fun GuitarScoreApp(
     initialAudioCheck: Boolean = false,
     initialAudioCheckStart: Boolean = false,
     initialPractice: Boolean = false,
+    initialOmrDemo: Boolean = false,
+    initialOmrPage: Int = 0,
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val scope = rememberCoroutineScope()
@@ -214,8 +245,61 @@ fun GuitarScoreApp(
     var libraryError by remember { mutableStateOf<String?>(null) }
     var selectedId by remember { mutableStateOf(initialScoreId) }
     var audioCheck by remember { mutableStateOf(initialAudioCheck) }
+    var showAbout by remember { mutableStateOf(false) }
+    var omrState by remember { mutableStateOf<OmrUiState?>(null) }
+    var omrJob by remember { mutableStateOf<Job?>(null) }
+    var lastOmrFile by remember { mutableStateOf<PickedRecognitionFile?>(null) }
     // T-0602：可关闭的匿名统计开关（默认开，界面底部可一键关闭并清除本地队列）。
     var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
+
+    fun startRecognition(file: PickedRecognitionFile, pageIndex: Int) {
+        omrJob?.cancel()
+        val pageCount = runCatching { recognitionPageCount(file.bytes, file.name) }.getOrDefault(1).coerceAtLeast(1)
+        val clampedPage = pageIndex.coerceIn(0, pageCount - 1)
+        var jobRef: Job? = null
+        val job = scope.launch {
+            omrState = OmrUiState.Running(file.name, clampedPage, pageCount, "准备")
+            try {
+                val model = recognizePickedFile(
+                    file = file,
+                    pageIndex = clampedPage,
+                    timeoutMs = 60_000,
+                    isCancelled = { jobRef?.isActive == false },
+                    onProgress = { progress ->
+                        scope.launch(Dispatchers.Main) {
+                            val current = omrState
+                            if (current is OmrUiState.Running &&
+                                current.fileName == file.name && current.pageIndex == clampedPage
+                            ) {
+                                omrState = current.copy(progress = progress)
+                            }
+                        }
+                    },
+                )
+                val current = omrState
+                if (current is OmrUiState.Running && current.fileName == file.name &&
+                    current.pageIndex == clampedPage
+                ) {
+                    omrState = OmrUiState.Ready(file.name, clampedPage, pageCount, model)
+                }
+            } catch (e: OmrCancelledException) {
+                // 用户取消：界面已返回曲库，不再改状态。
+            } catch (e: OmrTimeoutException) {
+                if (jobRef?.isActive != false) {
+                    omrState = OmrUiState.Failed(file.name, clampedPage, pageCount, e.message ?: "识别超时")
+                }
+            } catch (t: Throwable) {
+                if (jobRef?.isActive != false) {
+                    omrState = OmrUiState.Failed(
+                        file.name, clampedPage, pageCount,
+                        t.message ?: t::class.simpleName ?: "未知错误",
+                    )
+                }
+            }
+        }
+        jobRef = job
+        omrJob = job
+    }
 
     LaunchedEffect(Unit) {
         // T-0602：上次进程若在核心逻辑执行中非正常结束，启动时补一条 unclean_exit 崩溃事件。
@@ -226,10 +310,93 @@ fun GuitarScoreApp(
         }
     }
 
+    LaunchedEffect(initialOmrDemo) {
+        if (initialOmrDemo) {
+            val bytes = readBundledAsset("TestPages/omr-page.png")
+            if (bytes == null) {
+                libraryError = "演示页缺失：TestPages/omr-page.png"
+            } else {
+                val file = PickedRecognitionFile("omr-page.png", bytes)
+                lastOmrFile = file
+                startRecognition(file, initialOmrPage)
+            }
+        }
+    }
+
     if (audioCheck) {
         AudioCheckScreen(
             autoStart = initialAudioCheckStart,
             onBack = { audioCheck = false },
+        )
+        return
+    }
+
+    if (showAbout) {
+        AboutScreen(onBack = { showAbout = false })
+        return
+    }
+
+    val activeOmr = omrState
+    if (activeOmr != null) {
+        ProofreadingScreen(
+            state = activeOmr,
+            onCancel = {
+                omrJob?.cancel()
+                omrState = null
+            },
+            onBack = {
+                omrJob?.cancel()
+                omrState = null
+            },
+            onRetry = {
+                lastOmrFile?.let { startRecognition(it, activeOmr.pageIndex) }
+            },
+            onReprocessPage = { pageIndex ->
+                val file = (activeOmr as? OmrUiState.Ready)?.model?.file ?: lastOmrFile
+                if (file != null) startRecognition(file, pageIndex)
+            },
+            onSave = {
+                val ready = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                scope.launch {
+                    try {
+                        val imported = withContext(Dispatchers.Default) {
+                            val xml = MusicXmlWriter.write(ready.model.score)
+                            library.importScore(xml.encodeToByteArray())
+                        }
+                        userEntries = withContext(Dispatchers.Default) { library.entries() }
+                        val current = omrState
+                        if (current is OmrUiState.Ready) {
+                            omrState = current.copy(savedScoreId = imported.id, saveError = null)
+                        }
+                    } catch (t: Throwable) {
+                        val current = omrState
+                        if (current is OmrUiState.Ready) {
+                            omrState = current.copy(
+                                saveError = t.message ?: t::class.simpleName ?: "未知错误",
+                            )
+                        }
+                    }
+                }
+            },
+            onOpenSaved = { id ->
+                omrState = null
+                selectedId = id
+            },
+            onFixSlur = { issue ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val noteId = issue.note_id ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.applySlurAsTie(current.model.score, noteId)
+                if (fixed != null) {
+                    val updated = current.model.withScore(fixed)
+                    omrState = current.copy(model = updated)
+                }
+            },
+            onToggleAck = { issue ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val key = issueKey(issue)
+                val nextAck = if (key in current.acknowledged) current.acknowledged - key else current.acknowledged + key
+                omrState = current.copy(acknowledged = nextAck)
+            },
         )
         return
     }
@@ -270,6 +437,17 @@ fun GuitarScoreApp(
                 }
             },
             onAudioCheck = { audioCheck = true },
+            onRecognitionImport = {
+                libraryError = null
+                pickRecognitionFile { file ->
+                    if (file != null) {
+                        lastOmrFile = file
+                        startRecognition(file, 0)
+                    }
+                }
+            },
+            modelStatus = remember { recognitionModelStatus() },
+            onAbout = { showAbout = true },
             telemetryEnabled = telemetryEnabled,
             onToggleTelemetry = {
                 telemetryEnabled = !telemetryEnabled
@@ -303,6 +481,9 @@ private fun LibraryScreen(
     onImport: () -> Unit,
     onDelete: (LibraryEntry) -> Unit,
     onAudioCheck: () -> Unit,
+    onRecognitionImport: () -> Unit,
+    modelStatus: String,
+    onAbout: () -> Unit,
     telemetryEnabled: Boolean,
     onToggleTelemetry: () -> Unit,
 ) {
@@ -338,6 +519,16 @@ private fun LibraryScreen(
                     .clickable(onClick = onAudioCheck)
                     .padding(horizontal = 14.dp, vertical = 9.dp),
                 style = TextStyle(fontSize = 14.sp, color = ACCENT),
+            )
+            Spacer(Modifier.width(10.dp))
+            BasicText(
+                text = "识别导入",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(ACCENT)
+                    .clickable(onClick = onRecognitionImport)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = Color.White),
             )
             Spacer(Modifier.width(10.dp))
             BasicText(
@@ -378,6 +569,21 @@ private fun LibraryScreen(
             }
         }
         Spacer(Modifier.height(8.dp))
+        BasicText(
+            text = "本机识别：$modelStatus",
+            style = TextStyle(fontSize = 11.sp, color = MUTED),
+            modifier = Modifier.padding(horizontal = 6.dp),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "关于与许可",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onAbout)
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                style = TextStyle(fontSize = 12.sp, color = ACCENT),
+            )
+        }
         // T-0602：匿名统计开关。不埋谱面内容/文件名/批注文字/录音，关闭即清空未上报队列。
         BasicText(
             text = "匿名统计已${if (telemetryEnabled) "开启" else "关闭"} · 只记耗时与结果，不含谱面内容 · " +

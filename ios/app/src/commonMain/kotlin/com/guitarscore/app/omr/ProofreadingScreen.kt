@@ -1,0 +1,526 @@
+package com.guitarscore.app.omr
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.guitarscore.app.ACCENT
+import com.guitarscore.app.CARD
+import com.guitarscore.app.DISABLED_BG
+import com.guitarscore.app.DISABLED_FG
+import com.guitarscore.app.INK
+import com.guitarscore.app.MUTED
+import com.guitarscore.app.PAPER
+import com.guitarscore.contract.BoundingBox
+import com.guitarscore.contract.Issue
+import com.guitarscore.contract.IssueSeverity
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+private val ERROR_COLOR = Color(0xFFB3261E)
+private val WARN_COLOR = Color(0xFF8A5A00)
+private val INFO_COLOR = Color(0xFF2F5D8A)
+private val OK_COLOR = Color(0xFF2E6B3F)
+
+@Composable
+internal fun ProofreadingScreen(
+    state: OmrUiState,
+    onCancel: () -> Unit,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    onReprocessPage: (Int) -> Unit,
+    onSave: () -> Unit,
+    onOpenSaved: (String) -> Unit,
+    onFixSlur: (Issue) -> Unit,
+    onToggleAck: (Issue) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PAPER)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                BasicText(
+                    text = "识别校对",
+                    style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                val pageLabel = if (state.pageCount > 1) {
+                    "第 ${state.pageIndex + 1}/${state.pageCount} 页"
+                } else {
+                    "单页"
+                }
+                BasicText(
+                    text = "${state.fileName} · $pageLabel",
+                    style = TextStyle(fontSize = 13.sp, color = MUTED),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (state.pageCount > 1 && state is OmrUiState.Failed) {
+                PillButton("上一页", state.pageIndex > 0, onClick = { onReprocessPage(state.pageIndex - 1) })
+                Spacer(Modifier.width(6.dp))
+                PillButton(
+                    "下一页",
+                    state.pageIndex < state.pageCount - 1,
+                    onClick = { onReprocessPage(state.pageIndex + 1) },
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            when (state) {
+                is OmrUiState.Running -> PillButton("取消", enabled = true, onClick = onCancel)
+                else -> {
+                    PillButton("返回曲库", enabled = true, onClick = onBack)
+                    Spacer(Modifier.width(8.dp))
+                    if (state is OmrUiState.Ready) {
+                        if (state.savedScoreId != null) {
+                            PillButton("打开曲谱", enabled = true, onClick = { onOpenSaved(state.savedScoreId) })
+                        } else {
+                            val unresolved = state.model.issues.count {
+                                it.severity == IssueSeverity.ERROR && issueKey(it) !in state.acknowledged
+                            }
+                            PillButton(
+                                text = if (unresolved > 0) "保存到曲库（待处理 $unresolved）" else "保存到曲库",
+                                enabled = unresolved == 0,
+                                onClick = onSave,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        when (state) {
+            is OmrUiState.Running -> RunningPanel(state)
+            is OmrUiState.Failed -> FailedPanel(state, onRetry = onRetry, onBack = onBack)
+            is OmrUiState.Ready -> ReadyPanel(
+                state = state,
+                onReprocessPage = onReprocessPage,
+                onFixSlur = onFixSlur,
+                onToggleAck = onToggleAck,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PillButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    BasicText(
+        text = text,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (enabled) ACCENT else DISABLED_BG)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        style = TextStyle(fontSize = 14.sp, color = if (enabled) Color.White else DISABLED_FG),
+    )
+}
+
+@Composable
+private fun RunningPanel(state: OmrUiState.Running) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(16.dp))
+            .background(CARD)
+            .padding(28.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        BasicText(
+            text = "正在识别…",
+            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK),
+        )
+        Spacer(Modifier.height(10.dp))
+        BasicText(text = state.progress, style = TextStyle(fontSize = 15.sp, color = ACCENT))
+        Spacer(Modifier.height(14.dp))
+        BasicText(
+            text = "识别在后台运行；可随时取消。TAB 系统不识别，只由算法生成。",
+            style = TextStyle(fontSize = 13.sp, color = MUTED),
+        )
+    }
+}
+
+@Composable
+private fun FailedPanel(state: OmrUiState.Failed, onRetry: () -> Unit, onBack: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(16.dp))
+            .background(CARD)
+            .padding(28.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        BasicText(
+            text = "识别失败",
+            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = ERROR_COLOR),
+        )
+        Spacer(Modifier.height(10.dp))
+        BasicText(
+            text = state.message,
+            style = TextStyle(fontSize = 14.sp, color = INK),
+        )
+        Spacer(Modifier.height(18.dp))
+        Row {
+            PillButton("重试", enabled = true, onClick = onRetry)
+            Spacer(Modifier.width(10.dp))
+            PillButton("返回曲库", enabled = true, onClick = onBack)
+        }
+    }
+}
+
+@Composable
+private fun ReadyPanel(
+    state: OmrUiState.Ready,
+    onReprocessPage: (Int) -> Unit,
+    onFixSlur: (Issue) -> Unit,
+    onToggleAck: (Issue) -> Unit,
+) {
+    val model = state.model
+    var selectedNoteId by remember(model) { mutableStateOf<String?>(null) }
+    val events = remember(model) {
+        model.score.measures
+            .flatMap { it.voices }
+            .flatMap { it.events }
+            .associateBy { it.note_id }
+    }
+    Row(
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1.25f)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(16.dp))
+                .background(CARD)
+                .padding(10.dp),
+        ) {
+            if (state.pageCount > 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PillButton("上一页", state.pageIndex > 0, onClick = { onReprocessPage(state.pageIndex - 1) })
+                    Spacer(Modifier.width(8.dp))
+                    PillButton("下一页", state.pageIndex < state.pageCount - 1, onClick = { onReprocessPage(state.pageIndex + 1) })
+                    Spacer(Modifier.width(10.dp))
+                    BasicText(
+                        text = "换页会重新识别并丢弃本页未保存修改",
+                        style = TextStyle(fontSize = 11.sp, color = MUTED),
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+            PageOverlay(
+                model = model,
+                selectedNoteId = selectedNoteId,
+                onSelectNote = { selectedNoteId = it },
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
+            Spacer(Modifier.height(6.dp))
+            val selected = selectedNoteId?.let { id -> model.proof.page.recognized_notes.firstOrNull { it.note_id == id } }
+            val selectedEvent = selectedNoteId?.let { events[it] }
+            BasicText(
+                text = if (selected != null && selectedNoteId != null) {
+                    "已选：${selectedNoteId} · ${selectedEvent?.pitch_name ?: "休止/无名"} · " +
+                        "原图框 ${(selected.bbox.x * 100).roundToInt()}%,${(selected.bbox.y * 100).roundToInt()}%"
+                } else {
+                    "点原图上的音符框或右侧音符列表定位；建议框越明确，定位越快。"
+                },
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+        Column(
+            modifier = Modifier
+                .weight(0.85f)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(16.dp))
+                .background(CARD)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = "校验 ${model.errorCount} 错 · ${model.warnCount} 警 · ${model.infoCount} 提",
+                    style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                    modifier = Modifier.weight(1f),
+                )
+                BasicText(
+                    text = "${model.elapsedMs} ms",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            val candidates = model.proof.fingeringMatches.size
+            BasicText(
+                text = "手写指法候选 $candidates 个（仅候选，不写入自动结果） · 未映射符号 " +
+                    "${model.proof.page.unparsed_symbols.size} 个",
+                style = TextStyle(fontSize = 11.sp, color = MUTED),
+            )
+            if (state.savedScoreId != null) {
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    text = "已保存到曲库：${state.savedScoreId}",
+                    style = TextStyle(fontSize = 12.sp, color = OK_COLOR),
+                )
+            }
+            state.saveError?.let { error ->
+                Spacer(Modifier.height(6.dp))
+                BasicText(text = "保存失败：$error", style = TextStyle(fontSize = 12.sp, color = ERROR_COLOR))
+            }
+            Spacer(Modifier.height(8.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val acked = state.acknowledged
+                if (model.issues.isEmpty()) {
+                    BasicText(
+                        text = "乐理校验无问题。",
+                        style = TextStyle(fontSize = 13.sp, color = OK_COLOR),
+                    )
+                }
+                for (issue in model.issues) {
+                    IssueCard(
+                        issue = issue,
+                        acknowledged = issueKey(issue) in acked,
+                        onSelect = { issue.note_id?.let { selectedNoteId = it } },
+                        onFixSlur = { onFixSlur(issue) },
+                        onToggleAck = { onToggleAck(issue) },
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
+                BasicText(
+                    text = "识别音符 ${model.proof.page.recognized_notes.size} 个",
+                    style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+                for (note in model.proof.page.recognized_notes) {
+                    val event = events[note.note_id]
+                    val isSelected = note.note_id == selectedNoteId
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (isSelected) Color(0x1F7A5C3E) else Color.Transparent)
+                            .clickable { selectedNoteId = note.note_id }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BasicText(
+                            text = note.note_id,
+                            style = TextStyle(fontSize = 12.sp, color = MUTED),
+                            modifier = Modifier.width(104.dp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        BasicText(
+                            text = if (event?.is_rest == true) "休止" else (event?.pitch_name ?: "—"),
+                            style = TextStyle(
+                                fontSize = 13.sp,
+                                color = INK,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            ),
+                            modifier = Modifier.weight(1f),
+                        )
+                        BasicText(
+                            text = "第 ${(note.bbox.y * model.decoded.height).roundToInt()} px",
+                            style = TextStyle(fontSize = 11.sp, color = MUTED),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IssueCard(
+    issue: Issue,
+    acknowledged: Boolean,
+    onSelect: () -> Unit,
+    onFixSlur: () -> Unit,
+    onToggleAck: () -> Unit,
+) {
+    val color = when (issue.severity) {
+        IssueSeverity.ERROR -> ERROR_COLOR
+        IssueSeverity.WARN -> WARN_COLOR
+        IssueSeverity.INFO -> INFO_COLOR
+    }
+    val label = when (issue.severity) {
+        IssueSeverity.ERROR -> "错误"
+        IssueSeverity.WARN -> "警告"
+        IssueSeverity.INFO -> "提示"
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(color.copy(alpha = 0.07f))
+            .clickable(onClick = onSelect)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "$label · ${issue.code}",
+                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = color),
+                modifier = Modifier.weight(1f),
+            )
+            if (acknowledged) {
+                BasicText(text = "已确认保留", style = TextStyle(fontSize = 11.sp, color = OK_COLOR))
+            }
+        }
+        Spacer(Modifier.height(3.dp))
+        BasicText(text = issue.message, style = TextStyle(fontSize = 13.sp, color = INK))
+        Spacer(Modifier.height(2.dp))
+        BasicText(
+            text = "小节 ${(issue.measure_index ?: -1) + 1} · ${issue.note_id ?: "无定位"}",
+            style = TextStyle(fontSize = 11.sp, color = MUTED),
+        )
+        Spacer(Modifier.height(6.dp))
+        Row {
+            if (canFixSlurAsTie(issue)) {
+                PillButton("转为延音线", enabled = true, onClick = onFixSlur)
+                Spacer(Modifier.width(8.dp))
+            }
+            PillButton(
+                text = if (acknowledged) "取消确认" else "确认保留",
+                enabled = true,
+                onClick = onToggleAck,
+            )
+        }
+    }
+}
+
+private data class FitRect(val left: Float, val top: Float, val width: Float, val height: Float)
+
+private fun fitRect(imageWidth: Int, imageHeight: Int, canvasWidth: Float, canvasHeight: Float): FitRect {
+    if (imageWidth <= 0 || imageHeight <= 0 || canvasWidth <= 0f || canvasHeight <= 0f) {
+        return FitRect(0f, 0f, 0f, 0f)
+    }
+    val scale = min(canvasWidth / imageWidth.toFloat(), canvasHeight / imageHeight.toFloat())
+    val w = imageWidth * scale
+    val h = imageHeight * scale
+    return FitRect((canvasWidth - w) / 2f, (canvasHeight - h) / 2f, w, h)
+}
+
+@Composable
+private fun PageOverlay(
+    model: ProofreadingModel,
+    selectedNoteId: String?,
+    onSelectNote: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    val notes = model.proof.page.recognized_notes
+    Canvas(
+        modifier = modifier
+            .onSizeChanged { canvasSize = it }
+            .pointerInput(model, canvasSize) {
+                detectTapGestures { position ->
+                    val rect = fitRect(
+                        model.decoded.width, model.decoded.height,
+                        canvasSize.width.toFloat(), canvasSize.height.toFloat(),
+                    )
+                    if (rect.width <= 0f) return@detectTapGestures
+                    val nx = ((position.x - rect.left) / rect.width).coerceIn(0f, 1f)
+                    val ny = ((position.y - rect.top) / rect.height).coerceIn(0f, 1f)
+                    // Nearest recognized-note bbox center in normalized coordinates.
+                    var best: String? = null
+                    var bestDistance = Float.MAX_VALUE
+                    for (note in notes) {
+                        val b = note.bbox
+                        val cx = (b.x + b.width / 2).toFloat()
+                        val cy = (b.y + b.height / 2).toFloat()
+                        val dx = nx - cx
+                        val dy = ny - cy
+                        val dist = dx * dx + dy * dy
+                        if (dist < bestDistance) {
+                            bestDistance = dist
+                            best = note.note_id
+                        }
+                    }
+                    if (best != null && bestDistance <= 0.015f * 0.015f * 4f) {
+                        onSelectNote(best)
+                    }
+                }
+            },
+    ) {
+        val rect = fitRect(model.decoded.width, model.decoded.height, size.width, size.height)
+        if (rect.width <= 0f || rect.height <= 0f) return@Canvas
+        drawImage(
+            image = model.decoded.bitmap,
+            dstOffset = IntOffset(rect.left.roundToInt(), rect.top.roundToInt()),
+            dstSize = IntSize(rect.width.roundToInt(), rect.height.roundToInt()),
+        )
+        fun drawBox(b: BoundingBox, color: Color, stroke: Float, fill: Color? = null) {
+            val x = rect.left + (b.x * rect.width).toFloat()
+            val y = rect.top + (b.y * rect.height).toFloat()
+            val w = max(1f, (b.width * rect.width).toFloat())
+            val h = max(1f, (b.height * rect.height).toFloat())
+            if (fill != null) drawRect(color = fill, topLeft = Offset(x, y), size = Size(w, h))
+            drawRect(
+                color = color,
+                topLeft = Offset(x, y),
+                size = Size(w, h),
+                style = Stroke(width = stroke),
+            )
+        }
+        for (note in notes) {
+            val selected = note.note_id == selectedNoteId
+            drawBox(
+                b = note.bbox,
+                color = if (selected) ACCENT else Color(0xAA4A4540),
+                stroke = if (selected) 3f else 1.2f,
+                fill = if (selected) ACCENT.copy(alpha = 0.18f) else null,
+            )
+        }
+        for (symbol in model.proof.page.unparsed_symbols) {
+            drawBox(b = symbol.bbox, color = Color(0x554A4540), stroke = 1f)
+        }
+    }
+}

@@ -1,0 +1,4 @@
+# ONNX Runtime C API 绑定（iOS，MIT）。只暴露 homr 推理需要的 C API 头。
+headers = onnxruntime_c_api.h
+headerFilter = onnxruntime_c_api.h
+package = com.guitarscore.app.ort

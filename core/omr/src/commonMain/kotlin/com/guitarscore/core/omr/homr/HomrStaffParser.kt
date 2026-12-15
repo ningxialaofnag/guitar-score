@@ -127,12 +127,14 @@ object HomrStaffParser {
         pageToInput: HomrPointToInput = { x, y -> x to y },
         onPrepared: ((Int, HomrPreparedStaff) -> Unit)? = null,
         onStage: ((Int, String, GrayImage) -> Unit)? = null,
+        isCancelled: (() -> Boolean)? = null,
     ): List<HomrEncodedSymbol> {
+        if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
         val prepared = HomrStaffParsing.prepareStaffImage(staff, image, regions) { name, img ->
             onStage?.invoke(index, name, img)
         }
         onPrepared?.invoke(index, prepared)
-        var result = transformer.predict(prepared.image)
+        var result = transformer.predict(prepared.image, isCancelled)
         if (!prepared.staff.isGrandStaff) {
             result = result.filter { HomrVocabulary.isUpperOrHasNoPosition(it.position) }
         }
@@ -182,6 +184,8 @@ object HomrStaffParser {
         pageToInput: HomrPointToInput = { x, y -> x to y },
         onPrepared: ((Int, HomrPreparedStaff) -> Unit)? = null,
         onStage: ((Int, String, GrayImage) -> Unit)? = null,
+        isCancelled: (() -> Boolean)? = null,
+        onStaffProgress: ((Int, Int) -> Unit)? = null,
     ): List<List<HomrEncodedSymbol>> {
         var multiStaffs = multiStaffsIn
         var parts = multiStaffs.map { row -> row.staffs.indices.toList() }
@@ -199,6 +203,13 @@ object HomrStaffParser {
         var i = 0
         val results = HashMap<Pair<Int, Int>, List<HomrEncodedSymbol>>()
         val regions = HomrStaffRegions(multiStaffs)
+        val totalStaffs = multiStaffs.indices.sumOf { staffIndex ->
+            val row = multiStaffs[staffIndex]
+            parts[staffIndex].count { voice ->
+                voice in 0 until numberOfVoices && (selectedStaff < 0 || staffIndex == selectedStaff) &&
+                    row.staffs.getOrNull(parts[staffIndex].indexOf(voice)) != null
+            }
+        }
         for (voice in 0 until numberOfVoices) {
             for ((staffIndex, row) in multiStaffs.withIndex()) {
                 if (voice !in parts[staffIndex]) continue
@@ -206,9 +217,15 @@ object HomrStaffParser {
                     i++
                     continue
                 }
+                if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
                 val staff = row.staffs[parts[staffIndex].indexOf(voice)]
-                val resultStaff = parseStaffImage(i, staff, image, regions, transformer, numberSession, pageToInput, onPrepared, onStage)
+                val resultStaff = parseStaffImage(
+                    i, staff, image, regions, transformer, numberSession, pageToInput, onPrepared, onStage,
+                    isCancelled,
+                )
                 i++
+                onStaffProgress?.invoke(i, totalStaffs)
+                if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
                 if (resultStaff.isEmpty()) continue
                 results[staffIndex to voice] = resultStaff
             }

@@ -22,6 +22,8 @@ fun MainViewController(): UIViewController {
     val audioCheck = LaunchArguments.parseAudioCheck(arguments)
     val audioCheckStart = LaunchArguments.parseAudioCheckStart(arguments)
     val practice = LaunchArguments.parsePractice(arguments)
+    val omrDemo = LaunchArguments.parseOmrDemo(arguments)
+    val omrPage = LaunchArguments.parseOmrPage(arguments)
     val controller = ComposeUIViewController {
         GuitarScoreApp(
             initialScoreId = initialScoreId,
@@ -36,6 +38,8 @@ fun MainViewController(): UIViewController {
             initialAudioCheck = audioCheck,
             initialAudioCheckStart = audioCheckStart,
             initialPractice = practice,
+            initialOmrDemo = omrDemo,
+            initialOmrPage = omrPage,
         )
     }
     appRootViewController = controller

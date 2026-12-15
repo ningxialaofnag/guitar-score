@@ -327,6 +327,7 @@ class HomrTransformerDecoder(
         context: HomrFloatTensor,
         startToken: Long = HomrTransformerConfig.BOS_TOKEN.toLong(),
         nonoteToken: Long = HomrTransformerConfig.NONOTE_TOKEN.toLong(),
+        isCancelled: (() -> Boolean)? = null,
     ): List<HomrEncodedSymbol> {
         require(
             context.shape.size == 3 && context.shape[0] == 1L && context.shape[1] >= 1L &&
@@ -351,6 +352,7 @@ class HomrTransformerDecoder(
         val symbols = ArrayList<HomrEncodedSymbol>()
 
         for (step in 0 until maxSeqLen) {
+            if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
             val inputs = LinkedHashMap<String, HomrTensor>(expectedInputNames.size)
             inputs[HomrOnnxModels.DECODER_RHYTHMS] = tokenTensor(lastRhythm)
             inputs[HomrOnnxModels.DECODER_PITCHS] = tokenTensor(lastPitch)
@@ -515,6 +517,9 @@ class HomrTransformerDecoder(
         inverse[index] ?: error("decoder $branch token index $index is outside the vocabulary")
 }
 
+/** Thrown when the caller cancels a run between decoder steps (P3 background task). */
+class HomrRecognitionCancelledException : RuntimeException("homr 识别已取消")
+
 /**
  * homr `Staff2Score` (staff2score.py): 256x1280 grayscale staff image -> symbols.
  * Callers own the platform sessions (JVM adapter, Android/iOS ORT) and close them.
@@ -529,17 +534,21 @@ class HomrStaffToScore(
     private val decoder = HomrTransformerDecoder(decoderSession, vocab, maxSeqLen)
 
     /** Equivalent to `Staff2Score.predict(image)` for a 256x1280 uint8 grayscale image. */
-    fun predict(grayImage: ByteArray): List<HomrEncodedSymbol> {
+    fun predict(grayImage: ByteArray, isCancelled: (() -> Boolean)? = null): List<HomrEncodedSymbol> {
+        if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
         val input = HomrConvertToArray.normalize(grayImage)
         val context = encoder.generate(input)
-        return decoder.generate(context)
+        if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
+        return decoder.generate(context, isCancelled = isCancelled)
     }
 
     /** GrayImage overload for an already prepared 256x1280 grayscale staff image. */
-    fun predict(image: GrayImage): List<HomrEncodedSymbol> {
+    fun predict(image: GrayImage, isCancelled: (() -> Boolean)? = null): List<HomrEncodedSymbol> {
+        if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
         val input = HomrConvertToArray.normalize(image)
         val context = encoder.generate(input)
-        return decoder.generate(context)
+        if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
+        return decoder.generate(context, isCancelled = isCancelled)
     }
 }
 

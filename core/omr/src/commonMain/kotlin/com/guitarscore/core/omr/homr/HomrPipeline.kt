@@ -74,8 +74,15 @@ class HomrPipeline(
         onPreparedStaff: ((Int, HomrPreparedStaff) -> Unit)? = null,
         onStaffStage: ((Int, String, GrayImage) -> Unit)? = null,
         onStaffsDetected: ((List<HomrStaff>) -> Unit)? = null,
+        isCancelled: (() -> Boolean)? = null,
+        onProgress: ((String) -> Unit)? = null,
     ): HomrRecognitionResult {
+        fun checkCancelled() {
+            if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
+        }
+        checkCancelled()
         // load_and_preprocess_predictions
+        onProgress?.invoke("预处理页面")
         val autocrop = HomrAutocrop.autocropWithOffset(rgb)
         val resizedRgb = HomrResize.resizeToTargetWidth(autocrop.image)
         val rawGray = HomrGrayscale.fromRgb(resizedRgb)
@@ -84,8 +91,11 @@ class HomrPipeline(
             if (layout != null && layout.systems.any { it.kind != StaffKind.NOTATION }) notationOnlyPage(rawGray, layout) else rawGray
         } else rawGray
         val preprocessed = HomrClahe.apply(gray)
+        checkCancelled()
+        onProgress?.invoke("分割谱表与符号")
         val segnet = HomrSegnet(sessions.segnet)
         val masks = segnet.run(preprocessed)
+        checkCancelled()
         val predictions = HomrInputPredictions.fromMasks(preprocessed, masks)
         val width = predictions.width
         val height = predictions.height
@@ -130,6 +140,8 @@ class HomrPipeline(
             strongStaff, width, height, staffFragments, clefsKeys, barLineBoxes, symbolsMask,
         )
         if (staffs.isEmpty()) throw HomrNoStaffDetectedException("No staffs found")
+        checkCancelled()
+        onProgress?.invoke("检测到 ${staffs.size} 个谱表，识别音符")
         HomrBarLineDetection.addBarLinesToStaffs(staffs, barLineBoxes)
         HomrNoteDetection.addNotesToStaffs(staffs, noteheadsWithStems, noteheadMask, width, height)
         onStaffsDetected?.invoke(staffs)
@@ -157,7 +169,11 @@ class HomrPipeline(
         val voices = HomrStaffParser.parseStaffs(
             multiStaffs, preprocessed, transformer, sessions.numbers,
             selectedStaff = -1, pageToInput = pageToInput, onPrepared = onPreparedStaff, onStage = onStaffStage,
+            isCancelled = isCancelled,
+            onStaffProgress = { done, total -> onProgress?.invoke("识别音符 $done/$total") },
         )
+        checkCancelled()
+        onProgress?.invoke("生成 MusicXML")
         val document = generateHomrMusicXmlDocument(
             HomrXmlGeneratorArguments(largePage = largePage), voices, title, inheritedTimes,
             normalizeClefOctaves = true,

@@ -46,6 +46,18 @@ APP_NAME=GuitarScore
 FW_DIR="$ROOT/ios/app/build/bin/$PLATFORM_TARGET/${MODE}Framework"
 APP="$ROOT/ios/build/$APP_NAME-$MODE$APP_SUFFIX.app"
 
+# P2 M6：平台 ONNX Runtime（MIT，二进制不进仓库）与 homr 模型（CC BY-SA 4.0，不进仓库）。
+# 模型来源：HOMR_MODELS_DIR，默认本机 homr 1.0.0 安装目录；缺模型时仍可构建，但 App 内识别
+# 会明确提示「缺少模型」，不会崩溃。
+bash "$ROOT/ios/fetch_onnxruntime.sh" >/dev/null
+if [ "$DEVICE" = "1" ]; then
+  ORT_SLICE=ios-arm64
+else
+  ORT_SLICE=ios-arm64_x86_64-simulator
+fi
+ORT_FW="$ROOT/ios/third_party/onnxruntime/onnxruntime.xcframework/$ORT_SLICE/onnxruntime.framework"
+HOMR_SRC=${HOMR_MODELS_DIR:-$HOME/.cache/homr-venv/lib/python3.12/site-packages/homr}
+
 export JAVA_HOME=${JAVA_HOME:-$(bash _ci/jdk-home.sh)}
 ./gradlew --console=plain -q "$GRADLE_TASK"
 
@@ -56,7 +68,7 @@ fi
 
 SDK=$(xcrun --sdk "$SDK_NAME" --show-sdk-path)
 rm -rf "$APP"
-mkdir -p "$APP/Scores"
+mkdir -p "$APP/Scores" "$APP/Models" "$APP/Licenses" "$APP/TestPages"
 
 cp "$ROOT/ios/host/Info.plist" "$APP/Info.plist"
 if [ "$DEVICE" = "1" ]; then
@@ -73,12 +85,36 @@ PY
 fi
 cp "$ROOT/ui/src/commonMain/resources/Bravura.otf" "$APP/Bravura.otf"
 cp "$ROOT"/core-test/golden/scores/*.musicxml "$APP/Scores/"
+# 仅无头验收用：OMR_TEST_PAGE 指向一张本地扫描页，随包放进 TestPages/（不进仓库）。
+if [ -n "${OMR_TEST_PAGE:-}" ] && [ -f "$OMR_TEST_PAGE" ]; then
+  cp "$OMR_TEST_PAGE" "$APP/TestPages/omr-page.png"
+fi
+
+# ONNX Runtime 是静态 framework（NuGet 包内为 .a），已链进可执行文件，不需要随包拷贝；
+# 只需附上许可与第三方声明。
+cp "$ROOT/ios/third_party/onnxruntime/LICENSE" "$APP/Licenses/ONNX-Runtime-LICENSE.txt"
+cp "$ROOT/ios/third_party/onnxruntime/ThirdPartyNotices.txt" "$APP/Licenses/ONNX-Runtime-ThirdPartyNotices.txt"
+# homr 模型（6 个 ONNX，官方原样未修改）与许可声明；不入仓库。
+if [ -d "$HOMR_SRC" ]; then
+  cp "$HOMR_SRC/segmentation/segnet_308-"*.onnx "$APP/Models/segnet.onnx"
+  cp "$HOMR_SRC/transformer/encoder_pytorch_model_617-"*.onnx "$APP/Models/encoder.onnx"
+  cp "$HOMR_SRC/transformer/decoder_pytorch_model_617-"*.onnx "$APP/Models/decoder.onnx"
+  cp "$HOMR_SRC/staff_relations/staff_relations_pdmx2-"*.onnx "$APP/Models/staff_relations.onnx"
+  cp "$HOMR_SRC/staff_relations/staff_pieces_h1-"*.onnx "$APP/Models/staff_pieces.onnx"
+  cp "$HOMR_SRC/number_recognition/numbers_v1.onnx" "$APP/Models/numbers.onnx"
+  cp "$ROOT/core/omr/LICENSE-HOMR.md" "$APP/Licenses/homr-LICENSE.md"
+  echo "homr 模型已随包：$APP/Models"
+else
+  echo "警告：未找到 homr 模型目录（$HOMR_SRC），App 内识别将提示缺少模型" >&2
+fi
 
 xcrun --sdk "$SDK_NAME" swiftc \
   -target "$TARGET_TRIPLE" \
   -sdk "$SDK" \
   -F "$FW_DIR" \
+  -F "$ORT_FW/.." \
   -framework GuitarScoreApp \
+  -framework onnxruntime \
   -o "$APP/$APP_NAME" \
   "$ROOT/ios/host/main.swift"
 
@@ -86,7 +122,7 @@ if [ "$DEVICE" = "1" ]; then
   # 真机包保持未签名：任何 codesign 都不能替用户伪造开发者证书。
   echo "真机包未签名（需 Apple 开发者证书重签后才能安装到 iPad）。"
 else
-  # 模拟器安装不验真签名，但 ad-hoc 签名能让 simctl 更省事（与 Xcode 的 "Sign to Run Locally" 同义）
+  # 模拟器安装不验真签名，但 ad-hoc 签名能让 simctl 更省事（与 Xcode 的 "Sign to Run Locally" 同义）。
   codesign --force --sign - "$APP" >/dev/null 2>&1 || true
 fi
 

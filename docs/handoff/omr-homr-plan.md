@@ -142,3 +142,8 @@
   输出把 clef-octave-change 折进音高的行为。作者同时提供了 `~/Downloads/曲谱`（25 份 PDF、
   1888 页）做真实曲谱全量扫描。P2 已落首个模块（homr 词表 Kotlin 移植 + 482 项对照测试）与许可
   文件，见 `omr-homr-p2.md`。
+
+- 2026-12-15 晚：P2 M6 的 iOS 平台 ONNX Runtime 绑定、App 内识别入口（图片/PDF）与 P3 校对界面
+  落地；真实页面/PDF 页在 iPad 模拟器完成识别、乐理校验、问题定位、SLUR→tie 修正、保存到
+  曲库/打开；许可页与「关于」页落地。Android 外壳与逐音修正仍缺，详见
+  `docs/handoff/omr-homr-p3.md` §4。

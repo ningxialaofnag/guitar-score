@@ -28,10 +28,30 @@ kotlin {
         }
     }
 
+    val ortXcframework = rootProject.file("ios/third_party/onnxruntime/onnxruntime.xcframework")
     listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "GuitarScoreApp"
             isStatic = true
+            val slice = if (iosTarget.name.contains("Simulator", ignoreCase = true)) {
+                "ios-arm64_x86_64-simulator"
+            } else {
+                "ios-arm64"
+            }
+            linkerOpts("-F" + ortXcframework.resolve("$slice/onnxruntime.framework").parentFile.absolutePath, "-framework", "onnxruntime")
+        }
+        // P2 M6：iOS 平台的 ONNX Runtime C API 绑定（二进制由 ios/fetch_onnxruntime.sh 获取）。
+        // 只放在 iosMain；:core:omr 仍零平台依赖，同 JVM 验证工具一样只实现 HomrOnnxSession 接口。
+        iosTarget.compilations.getByName("main").cinterops.create("onnxruntime") {
+            defFile(project.file("src/nativeInterop/cinterop/onnxruntime.def"))
+            val slice = if (iosTarget.name.contains("Simulator", ignoreCase = true)) {
+                "ios-arm64_x86_64-simulator"
+            } else {
+                "ios-arm64"
+            }
+            val fw = ortXcframework.resolve("$slice/onnxruntime.framework")
+            includeDirs(fw.resolve("Headers"))
+            compilerOpts("-F${fw.parentFile.absolutePath}")
         }
     }
 

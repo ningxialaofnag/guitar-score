@@ -18,3 +18,8 @@ __pycache__/
 core/omr/models/*.onnx
 core/omr/models/**/*.onnx
 core/omr/models/**/*.pkl
+
+# iOS ONNX Runtime 二进制（MIT，不进库；ios/fetch_onnxruntime.sh 获取）
+ios/third_party/
+# 随应用包的 homr 模型（CC BY-SA 4.0，不进库；ios/build_app.sh 从本地目录拷贝）
+ios/build/**/Models/

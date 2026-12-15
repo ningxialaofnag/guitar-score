@@ -187,3 +187,14 @@
   再谈移动端加速。原 P0 的 `--gpu no` 就是为此。
 - **许可**：移植文件的 AGPL 头、仓库许可例外说明、App 内 About/许可页声明三件事必须一起完成；
   目前前两件已做，第三件在 UI 层（不是 A6 写权）。
+
+## 6. P2 M6（iOS 部分，2026-12-15 晚）
+
+- 平台绑定已落 `ios:app` 的 iosMain：`IosHomrOnnxSession` 实现公共 `HomrOnnxSession` 接口，
+  ONNX Runtime 1.20.0 由 `ios/fetch_onnxruntime.sh` 从官方 NuGet 获取（MIT，静态 xcframework，
+  二进制不进库）；`core/omr` 保持零平台依赖。
+- 模拟器实测：清晰 2203×949 页约 6.6 s、真实扫描页约 15.6 s；完成后可直接进入 P3 校对页并保存
+  到曲库。性能关键修正：KV cache 输入拷贝从 Kotlin 逐元素循环改为 `memcpy`（decoder 每步
+  1 s → 10–15 ms）。
+- Android 仍缺（外壳 `android/*` 尚未开工）；iOS 真机包尚未签名/安装，模拟器与 `iosArm64`
+  框架链接均已验证。详见 `docs/handoff/omr-homr-p3.md` §4。

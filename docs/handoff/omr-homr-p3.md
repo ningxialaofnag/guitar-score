@@ -87,3 +87,73 @@
 `minAreaRect` float32 vs double 的 1 ulp 边界、OpenCV 本机 HAL 与原规范 resize 的 ≤1 灰度舍入、
 Bowyer-Watson vs Subdiv2D 的共圆对角线。同一 staff 图像下，Kotlin 与 Python `parse_staffs`
 的 374 个 token 完全一致，说明后续识别/清理/装配无行为偏差。
+
+## 4. P3 闭环落地（2026-12-15 晚，iOS 端）
+
+### 4.1 平台 ONNX Runtime（P2 M6 的 iOS 部分）
+
+- `ios/fetch_onnxruntime.sh`：从官方 NuGet 包 `Microsoft.ML.OnnxRuntime 1.20.0`（MIT）解出
+  `onnxruntime.xcframework`（真机 arm64 + 模拟器 arm64/x86_64 的静态 framework），并校验 nupkg
+  SHA-256；二进制放 `ios/third_party/`，不进 git。
+- `ios/app/src/nativeInterop/cinterop/onnxruntime.def` + `ios/app/build.gradle.kts`：Kotlin/Native
+  cinterop 绑定 ONNX Runtime C API；`ios:app` 的 `iosMain` 实现 `IosHomrOnnxSession : HomrOnnxSession`
+  （f32/f16/i64、多输入多输出、KV cache 全部走 `OrtValue` 拷贝；`core/omr` 仍零平台依赖）。
+- `ios/build_app.sh`：自动调用 fetch 脚本、最终链接 `-framework onnxruntime`；把本地 homr 的
+  6 个官方未修改 ONNX 以规范名拷进应用包 `Models/`（`HOMR_MODELS_DIR` 可覆盖来源）；同时拷
+  `Licenses/`（ONNX Runtime LICENSE/ThirdPartyNotices、homr 许可）。模型与二进制不进库。
+- 性能修正：初版在 `IosHomrOnnxSession.run` 用 Kotlin 逐元素循环拷贝 32 个 KV cache 输入，
+  模拟器 Debug 构建下每步 decoder 约 1 s（整页超 60 s 超时）。改为 `usePinned` + `memcpy`
+  后 decoder 约 10–15 ms/步、encoder 约 0.24 s、segnet 约 0.4 s/瓦片。
+- 模拟器实测（iPad Pro 13" M5，Debug 构建，4 线程）：
+  - 清晰现代排版 p01（2203×949，3 个谱表、64 音符）：**约 6.6 s/页**，0 错 0 警；
+  - 真实扫描页 `real-lagrima-p1`（2480×3509）：**约 15.6 s/页**，16 个
+    `MEASURE_DURATION_MISMATCH`（页面为 9/8，小节读出 2400 tick；属于识别质量问题，不是入口失败）；
+  - 用户 PDF《吉他练习曲全集 塔雷加》第 9 页（84 页，PDFKit 栅格 2400 宽）：约 19.7 s，71 音符、
+    5 个 `MEASURE_DURATION_MISMATCH`（该页是目录页，说明栏有迷你五线谱）。
+- 取消/超时/降级：`HomrPipeline.recognizePage` 新增 `onProgress` 与 `isCancelled`；transformer
+  decoder 每步、谱表之间、各阶段之间都会检查取消；应用层 60 s 超时抛出 `OmrTimeoutException`，
+  取消与失败不会写入曲库；模型缺失/非乐谱页/`No staffs` 都有中文原因并停在失败页，不崩溃。
+
+### 4.2 图片/PDF 识别导入
+
+- 曲库顶部新增「识别导入」，系统文档选择器接受图片与 PDF；PDF 用 PDFKit 在设备上栅格到
+  2400 宽，页码从 1 开始显示；失败页/校对页可翻上一页、下一页重新识别（PDF 的页码总数来自
+  PDFKit）。
+- 识别在 `Dispatchers.Default` 后台运行，进度按「解码页面 → 加载模型 → 分割谱表 → 识别音符
+  i/n → 生成 MusicXML → 乐理校验」显示；任何时刻可取消，回到曲库。
+- 识别完成后走 `HomrOmrAdapter`：原图 bbox、8vb 发声音高、手写指法候选（只展示不写入）、
+  乐理校验（`ScoreSemantics.validate`）统一进入 `ProofreadingModel`。
+
+### 4.3 校对界面（`ProofreadingScreen`）
+
+- 左侧原图 + 每个音符/休止的 bbox 叠加；点图上的框或右侧音符列表双向选中并高亮；bbox 来自
+  原图坐标归一化，选中的音符显示音名与原图百分比位置。
+- 右侧显示「校验 N 错 · N 警 · N 提」、识别耗时、手写指法候选数量、未映射符号数量，以及逐条
+  `Issue`（严重级别、稳定错误码、消息、小节、音符 id）。点问题可定位到对应音符框。
+- `SLUR_PITCH_SAME` 提供「转为延音线」：`ProofreadingEdits.applySlurAsTie` 移除该 slur、清掉
+  两端 `slur_ids`、写入起止 tie 与共享 `tie_group_id`，重新校验后错误消失（F-03）；其余问题
+  必须逐条「确认保留」，未处理的 ERROR 会阻止保存（按钮显示待处理数量）。
+- 保存：`MusicXmlWriter.write(score)` → `UserLibrary.importScore`，入 `Documents/Library` 并
+  在曲库出现；保存后可直接「打开曲谱」进看谱页。保存失败显示原因，不清空当前校对页。
+- 测试：`ProofreadingFlowTest` 覆盖 SLUR_PITCH_SAME 检出 → 转延音线 → 校验通过 → 写 MusicXML →
+  重新解析 tie 保留 → 入内存曲库；非同音 slur 拒绝转换；issueKey 稳定唯一。
+  `:core:omr:jvmTest`、`:ios:app:jvmTest`、`:tools:omr-corpus:test` 全绿；
+  `:ios:app:linkDebugFrameworkIosSimulatorArm64` 与 `:ios:app:linkDebugFrameworkIosArm64` 均通过。
+
+### 4.4 许可页与模型状态
+
+- 曲库底部显示「本机识别：ONNX Runtime x.y · 6 个模型齐备 / 缺少模型清单」；「关于与许可」页
+  写明：Uses homr ... licensed under AGPL-3.0、homr app permission、派生代码 AGPL-3.0-or-later、
+  模型 CC BY-SA 4.0 署名、ONNX Runtime MIT，以及本机模型状态。
+
+### 4.5 仍缺（外部/后续）
+
+- **Android 平台绑定与外壳**：`android/*` 仍是占位目录；本轮只落 iOS（iOS ORT 的 C API +
+  cinterop）。Android 需要先有外壳工程，再接 ORT Java/AAR 与 Compose 校对页。
+- **逐音修正范围**：目前可修正 `SLUR_PITCH_SAME`（转延音线）并对其余问题确认保留；音高/时值/
+  调号/连线的逐音编辑尚未做；`MEASURE_DURATION_MISMATCH` 这类无 `note_id` 的问题只能确认，
+  不能跳转到原图。
+- **模型随包/发布**：模型与 ORT 二进制仍靠构建脚本从本机获取；正式包需要在打包流水线带上
+  `HOMR_MODELS_DIR` 与模型许可说明（许可页已就绪）。
+- **真实老曲谱验收**：真实 PDF 页（如塔雷加练习曲）已能导入和校对，但深度误差（9/8 小节被读成
+  2400 tick 等）说明「辅助录入」定位不变；P4 的真值与人工修正计时仍未做。
