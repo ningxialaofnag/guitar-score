@@ -78,6 +78,31 @@ class PitchDetectorTest {
     }
 
     @Test
+    fun `48 kHz tuner window of 90 ms is detected`() {
+        // T-0303：调音器的 90 ms 窗在 48 kHz 设备上是 4320 个样本，超过旧的固定 4096 FFT；
+        // 谐波校验曾因此直接返回 0，真实录音里所有音都检不出。
+        val rate = 48_000
+        val pitchDetector = PitchDetector(
+            PitchDetectorConfig(analysisSeconds = 0.09, minFrequencyHz = 60.0, maxFrequencyHz = 1200.0),
+            rate,
+        )
+        assertEquals(4320, pitchDetector.analysisSamples)
+        val expected = listOf(82.41 to 40, 110.0 to 45, 146.83 to 50, 196.0 to 55, 246.94 to 59, 329.63 to 64)
+        for ((frequency, midi) in expected) {
+            val samples = FloatArray(pitchDetector.analysisSamples) { i ->
+                var value = 0.0
+                for (harmonic in 1..6) {
+                    value += 0.30 / harmonic * sin(2.0 * PI * frequency * harmonic * i / rate)
+                }
+                value.toFloat()
+            }
+            val result = pitchDetector.pitch(PcmWindow("w", rate, samples, 0.0))
+            assertTrue(result.detected, "48 kHz / 90 ms 的 $frequency Hz 未检出")
+            assertEquals(midi, result.midi_pitch, "48 kHz / 90 ms 的 $frequency Hz 判成了 ${result.midi_pitch}")
+        }
+    }
+
+    @Test
     fun `a plucked-string-like decaying harmonic tone keeps the fundamental`() {
         // 基频 E2 + 1..6 次谐波，各自按更高次衰减更快（尼龙弦的典型谱形）。
         val fundamental = 82.41

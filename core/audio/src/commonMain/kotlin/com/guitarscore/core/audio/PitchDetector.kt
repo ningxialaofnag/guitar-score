@@ -156,15 +156,23 @@ class PitchDetector(
     private val candidateWeights = DoubleArray(lagMaxByFrequency + 1)
 
     // ── 频域谐波校验用的缓冲 ──────────────────────────────────────────
+    /**
+     * 谐波校验最多看前 [FFT_SIZE] 个样本（FFT 长度固定 4096）。调音器的 90 ms 窗在
+     * 48 kHz 设备上是 4320 个样本，旧代码的 `length > FFT_SIZE` 守卫直接把整帧判成
+     * 「没有频谱支撑」，音高永远检不出（T-0303 真录音回放发现）。现在谐波校验只取
+     * 前 4096 个样本（85 ms）做谱检查，YIN 仍用整个分析窗；44.1 kHz × 90 ms（3969）
+     * 的窗口与基线逐值不变。
+     */
+    private val fftSamples: Int = minOf(analysisSamples, FFT_SIZE)
     private val fft = FftPlan(FFT_SIZE)
     private val fftInput = FloatArray(FFT_SIZE)
 
-    /** 周期 Hann，只覆盖前 [analysisSamples] 个样本，其余为 0（零填充到 FFT_SIZE）。 */
+    /** 周期 Hann，覆盖 [fftSamples] 个样本，其余补零到 [FFT_SIZE]。 */
     private val fftWindow = FloatArray(FFT_SIZE) { i ->
-        if (i >= analysisSamples) {
+        if (i >= fftSamples) {
             0f
         } else {
-            (0.5 - 0.5 * kotlin.math.cos(2.0 * kotlin.math.PI * i / analysisSamples)).toFloat()
+            (0.5 - 0.5 * kotlin.math.cos(2.0 * kotlin.math.PI * i / fftSamples)).toFloat()
         }
     }
     private val spectrum = FloatArray(FFT_SIZE / 2 + 1)
@@ -381,9 +389,9 @@ class PitchDetector(
      * 是因为真实录音里弦与箱体的噪声也会占掉一部分能量。
      */
     private fun harmonicSupport(samples: FloatArray, length: Int, frequencyHz: Double): Double {
-        if (length > FFT_SIZE) return 0.0
+        val usable = min(length, FFT_SIZE)
         fftInput.fill(0f)
-        samples.copyInto(fftInput, 0, 0, length)
+        samples.copyInto(fftInput, 0, 0, usable)
         fft.magnitude(fftInput, fftWindow, spectrum)
 
         var total = 0.0
@@ -449,7 +457,7 @@ class PitchDetector(
         /** 谐波等价合并最多检查到第几倍周期。 */
         const val MAX_HARMONIC: Int = 8
 
-        /** 频域校验的 FFT 点数：44.1 kHz 下 10.8 Hz/bin，够分辨 82 Hz 的前两次谐波。 */
+        /** 频域校验的 FFT 点数（4096）；长于这的分析窗只取前 4096 样本做谐波校验。 */
         const val FFT_SIZE: Int = 4096
 
         /** 契约要求未检出的置信度 < 0.6；夹到这个值而不是 0.6，避免浮点边界。 */
