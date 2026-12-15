@@ -135,7 +135,19 @@
 
 ## 6. 提交与 G0
 
-（提交后在本节补记提交哈希、角色 G0 与规模。）
+- `8ab919e feat(rules): §6.4 空弦乐句语境四键、ADR-043 与状态（T-0203）`
+  — A0 G0 通过（KMP jvm+iosArm64、视觉回归 10/10、写权 7 文件全在 A0 范围、
+  契约快照未变；规模 7 文件 / 303 行）。
+- `9423686 feat(fingering): §6.4 空弦乐句语境软代价（T-0203）`
+  — A1 G0 通过（KMP jvm+iosArm64、视觉回归 10/10、写权 9 文件全在 A1 范围、
+  契约快照未变；规模 9 文件 / 524 行）。
+- `0fb8231 feat(score-lint): route-metrics 空弦乐句语境 A/B 开关（T-0206）`
+  — A8 G0 通过（KMP jvm+iosArm64、视觉回归 10/10、写权 2 文件全在 A8 范围、
+  契约快照未变；规模 2 文件 / 16 行）；另单独跑 `:tools:score-lint:test` 通过。
+- 另单独验证 `:ios:app:compileKotlinIosArm64` 与 `:android:androidApp:assembleDebug`
+  （Android 需 `ANDROID_HOME=~/Library/Android/sdk`）通过；完整
+  `:core:fingering:jvmTest` 303 例、全仓 `jvmTest` 1224 例全绿。
+- 本小节 `docs(handoff)` 提交只补 G0 结果（A0 范围）。
 
 ## 7. 证据位置
 
