@@ -1,8 +1,10 @@
 # 真机签名与安装路径（T-0303 / T-0007 / T-0603）
 
-> 状态（2026-12-15 19:46）：签名与安装路径已打通（§7），iPadOS 27 启动闪退已修（§9），
+> 状态（2026-12-15 21:55）：签名与安装路径已打通（§7），iPadOS 27 启动闪退已修（§9），
 > 采集已从 tap 换成 `AVAudioSinkNode` 并真机实测 **每块 256 帧 / 采集→回调 7.8 ms**（§10）；
-> 声学回环、回放与蓝牙延迟仍未测，T-0007 仍 doing。§1–§6 是等待期记录，最新结论以 §7–§10 为准。
+> 声学回环（扬声器→麦克风）真机实测 **两轮均 5/5 次检出，调用 play()→麦克风捕获中位
+> 32.9 ms / 29.7 ms**（§11）。蓝牙路由与真实琴弦复验仍未测（需外部设备/用户拨弦）。
+> §1–§6 是等待期记录，最新结论以 §7–§11 为准。
 
 ## 1. 已完成（真机连上之前）
 
@@ -347,3 +349,80 @@ bufferSize 只是建议值，文档写明的支持范围是 **[100, 400] ms**，
 - 接收块里仍每块分配 `FloatArray`（与旧 tap 路径相同）；若真机出现 GC 抖动，
   下一步改预分配/环形缓冲。
 - 安卓/鸿蒙没有对应的实测采集延迟口径。
+
+
+## 11. T-0007 声学回环自检（扬声器 → 麦克风）真机实测（2026-12-15 21:55）
+
+### 11.1 为什么加这个自检
+
+§10 只测了「输入块时间戳 → 回调」；没有任何仪器量过扬声器回放、空气传播与麦克风
+输入的整条物理链。App 的「听音自检」页最下方（以及 `--loopback-check` 启动参数）新增
+声学回环自检：
+
+- 同一个 `AVAudioEngine` 上挂 `AVAudioPlayerNode` 与 `AVAudioSinkNode`，`playAndRecord` +
+  `measurement` + `defaultToSpeaker`（强制外放，避免被耳机/蓝牙路由带走）。
+- 播放 40 ms / 1.8 kHz 点击（1 ms 线性起音）；播放前先收音 250 ms，按环境峰值定自适应
+  阈值（`max(0.025, ambientPeak×3+0.01)`，上限 0.2），避免环境噪声或音量过低时误判。
+- 连测 5 次，每次间隔 300 ms；在输入 sink 回调里找第一个超过阈值的样本。
+- 两个口径分开记：
+  - **回环（节点时间基准）** = 由 `AVAudioPlayerNode.lastRenderTime` +
+    `playerTimeForNodeTime` 把 player 样本 0 换算出的 hostTime，到麦克风捕获到起音样本的
+    hostTime（块 timestamp + 样本内偏移）。不含 App 调度；
+  - **触发（`play()`）** = 调用 `play()` 前的 hostTime 到同一捕获点。含播放节点启动/调度，
+    是应用层的上界。
+- 结果落到真机 `Documents/loopback-check.txt`（`devicectl device copy from` 取回，不依赖
+  截图上小字的 OCR）；界面测完自动滚到结果卡片。
+- 仅在真机可用：iOS 模拟器没有实时音频输入（会 abort，见 §10 与 `AudioCapture.ios.kt`）；
+  Android/JVM 明确返回「不可用」，不假装测过。
+
+### 11.2 真机结果（iPadOS 27.2.1 / iPad Pro 12.9" 第 5 代 / M1，扬声器外放、未戴耳机）
+
+两轮真机测量，均为 `xcrun devicectl device process launch --device 2A9CF620-… --terminate-existing
+com.guitarscore.app -- --loopback-check`，8 s 后截图并取回 `Documents/loopback-check.txt`。
+第一轮（21:55）用初版；第二轮（22:0x）是加了引擎报告延迟诊断的第二版，并补测
+`outputNode.presentationLatency`：
+
+| 指标 | 第一轮（21:55） | 第二轮（第二版诊断） |
+|---|---|---|
+| 尝试 / 检出 | 5 / 5 | 5 / 5 |
+| 声学回环（节点时间基准 → 麦克风捕获） | **中位 7.0 ms**（逐次 7.02 ms） | **中位 6.98 ms**（5 次 6.98–7.00 ms） |
+| 触发（调用 `play()` → 麦克风捕获） | **中位 32.9 ms**（30.7–34.1 ms） | **中位 29.7 ms**（29.6–34.3 ms） |
+| 自适应阈值 | 7.1% 满幅 | 5.7% 满幅 |
+| 引擎报告：输出呈现延迟 / 输入呈现延迟 | —（初版无此字段） | 3.3 ms / 0.0 ms |
+| 引擎报告：调用 `play()` → 渲染起点 | 未单独显示 | 中位 22.7 ms（调度，不计入回环） |
+| 对照 §10：采集→回调 | 7.8 ms（输入时间戳 → 回调） | 同左 |
+| 对照 §10：平台回调块 | 256 帧 @ 48 kHz（5.33 ms） | 同左 |
+
+证据文件：第一轮 `assets/device-ipad-loopback-2026-12-15.png` /
+`device-ipad-loopback-2026-12-15.txt`；第二轮
+`assets/device-ipad-loopback-2026-12-15-run2.png` / `-run2.txt`。
+第一轮 `Documents/loopback-check.txt`：`roundTripMillis=7.0208,7.0210,7.0210,7.0210,7.0210`；
+`triggerMillis=32.8694,33.4611,34.1483,31.5823,30.7027`。
+第二轮：`roundTripMillis=7.0000,6.9793,7.0002,6.9793,6.9793`；
+`triggerMillis=32.7886,29.6650,29.6053,34.2995,29.6922`。
+
+**解读（避免把 7.0 ms 当成完整播放延迟）**：`play()` → 捕获的 30–33 ms 才是用户层面
+「App 要求发声 → 麦克风听到」的整条声学往返上界。第二轮把差拆开了：其中
+**22.7 ms 是 `play()` 到播放节点开始渲染的调度**（每次试验都 `stop→schedule→play`，节点
+重新启动的等待），不计入回环；从渲染起点到麦克风捕获是 **6.98 ms**，而引擎报告的输出
+呈现延迟是 3.3 ms，所以回环里剩下的约 3.7 ms 是空气传播 + 输入设备/驱动。两轮都远低于
+150 ms 的跟随延迟预算（约 4.5–5× 余量），但**这不是练习跟随全链路**（从真实琴声到光标
+还含起音/音高/对齐处理，见 T-0502–T-0505 与 T-0508）。
+
+**仍未测（不阻塞本表，但别当成已解决）**：
+- 蓝牙耳机/音箱路由延迟（需外部蓝牙设备）；
+- 真实琴弦的 sink 路径复验（需用户在 iPad 上拨几次弦；§10 的 E2 是旧 tap 路径的数据）；
+- 安卓/鸿蒙对应口径。
+
+**代码**：`ios/app/src/commonMain/.../audio/AcousticLoopback.kt`（结果与接口）、
+`ios/app/src/iosMain/.../audio/AcousticLoopback.ios.kt`（AVAudioEngine 回环）、
+`jvmMain`/`androidMain` 不可用实现；`App.kt` 听音自检页结果卡片与 `--loopback-check`；
+`AcousticLoopbackTest` 4 例（中位数、空列表、不可用说明、JVM 明确不可用）。
+`:ios:app:jvmTest` 156→160 全绿，`:ios:app:compileKotlinIosSimulatorArm64`、
+`:android:androidApp:assembleDebug` 通过。
+
+**第二轮诊断的意义**：把引擎报告的 `outputNode.presentationLatency`（3.3 ms）与
+`inputNode.presentationLatency`（0.0 ms）写入结果和 `loopback-check.txt`，并在消息里显示
+`play()`→渲染起点之差，用来区分输出呈现延迟与节点启动调度。它排除了「7 ms 漏算了输出
+延迟」的疑问：输出延迟由引擎报告为 3.3 ms，节点启动的 22.7 ms 是另一段调度等待，不计入
+回环窄口径，但计入 `play()`→捕获的用户口径。

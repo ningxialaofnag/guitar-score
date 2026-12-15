@@ -1,0 +1,10 @@
+T-0007 acoustic loopback (speaker -> microphone)
+platform=AVAudioEngine 扬声器→麦克风（iOS 真机）
+attempts=5 failures=0
+roundTripMedianMs=6.979333333219984
+roundTripMillis=6.999999999607098,6.979291667448706,7.000166666330188,6.979333333219984,6.979333333219984
+triggerMedianMs=29.69216700148536
+triggerMillis=32.788625667308224,29.664958334251423,29.605250667373184,34.29954166676907,29.69216700148536
+outputPresentationLatencyMs=3.2708332873880863
+inputPresentationLatencyMs=0.0
+message=声学回环实测（渲染起音→麦克风捕获）：5 次中 5 次检出；中位 7.0 ms；全部 7.0, 7.0, 7.0, 7.0, 7.0 ms。阈值 5.7% 满幅。调用 play()→渲染起点中位 22.7 ms（调度，不计入回环）；引擎报告输出呈现延迟 3.3 ms、输入 0.0 ms。
