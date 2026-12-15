@@ -8,6 +8,7 @@
 - rules/
 - docs/
 - README.md
+- LICENSE
 - agents/
 - _ci/
 - docs/handoff/

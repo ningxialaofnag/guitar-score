@@ -199,3 +199,20 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+---
+
+## 关于 homr 派生文件的许可例外（附加说明，不属于 Apache License 2.0 正文）
+
+本仓库以 Apache License 2.0 为主体，其余未标注的文件仍按 Apache-2.0 发布。
+下列从 homr（https://github.com/liebharc/homr）拷贝、翻译或改写的文件不按
+Apache-2.0 发布，而按 GNU Affero General Public License version 3 or later
+（AGPL-3.0-or-later）并附 **homr app permission** 发布：
+
+- `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/homr/` 目录下的文件；
+- 源码中标注 `SPDX-License-Identifier: AGPL-3.0-or-later` 与
+  `Additional permission: homr app permission` 的文件。
+
+这些文件的对应源码随本仓库提供。AGPL-3.0 全文、app permission 原文、
+模型权重（CC BY-SA 4.0）的署名与相关说明见 `core/omr/LICENSE-HOMR.md`
+与 `docs/handoff/omr-homr-license.md`；App 内「关于与许可」页也有声明。
