@@ -2,7 +2,9 @@ package com.guitarscore.app.omr
 
 import com.guitarscore.app.UserLibrary
 import com.guitarscore.app.UserScoreStore
+import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.musicxml.MusicXmlWriter
@@ -50,6 +52,34 @@ private fun slurSamePitchXml(): String = """
             <pitch><step>C</step><octave>4</octave></pitch>
             <duration>1</duration><voice>1</voice><type>quarter</type>
             <notations><slur type="stop" number="1"/></notations>
+          </note>
+          <note><rest/><duration>2</duration><voice>1</voice><type>half</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+private fun chromaticPairXml(): String = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <score-partwise version="4.0">
+      <work><work-title>chromatic pair</work-title></work>
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes>
+            <divisions>1</divisions>
+            <time><beats>4</beats><beat-type>4</beat-type></time>
+            <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+          </attributes>
+          <note>
+            <pitch><step>C</step><alter>1</alter><octave>4</octave></pitch>
+            <duration>1</duration><voice>1</voice><type>quarter</type>
+            <accidental>sharp</accidental>
+          </note>
+          <note>
+            <pitch><step>C</step><octave>4</octave></pitch>
+            <duration>1</duration><voice>1</voice><type>quarter</type>
+            <accidental>natural</accidental>
           </note>
           <note><rest/><duration>2</duration><voice>1</voice><type>half</type></note>
         </measure>
@@ -120,5 +150,185 @@ class ProofreadingFlowTest {
         val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val issues = ScoreSemantics.validate(score)
         assertEquals(issues.size, issues.map(::issueKey).toSet().size)
+    }
+
+    @Test
+    fun perNotePitchEditKeepsOctaveShiftAndRoundTripsThroughMusicXml() {
+        val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val first = score.measures.first().voices.first().events.first { !it.is_rest }
+        assertEquals(48, first.pitch_midi, "written C4 under an 8vb clef sounds C3")
+        assertEquals("C4", first.pitch_name)
+
+        val edited = ProofreadingEdits.transposeNote(score, first.note_id, 1)
+        assertNotNull(edited)
+        val transposed = edited.measures.first().voices.first().events.first { it.note_id == first.note_id }
+        assertEquals(49, transposed.pitch_midi)
+        assertEquals("C#4", transposed.pitch_name)
+        assertEquals(PitchStep.C, transposed.step)
+        assertEquals(1, transposed.alter)
+        assertEquals(4, transposed.octave)
+        // 显式写临时记号，导出再导入不必依赖调号猜测。
+        assertEquals(AccidentalDisplay.SHARP, transposed.accidental_display)
+        assertEquals(score.score_revision + 1, edited.score_revision)
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val again = reparsed.measures.first().voices.first().events.first { !it.is_rest }
+        assertEquals(49, again.pitch_midi)
+        assertEquals("C#4", again.pitch_name)
+        assertEquals(1, again.alter)
+
+        assertNull(ProofreadingEdits.transposeNote(score, first.note_id, 100), "out-of-range MIDI is rejected")
+        val rest = score.measures.first().voices.first().events.first { it.is_rest }
+        assertNull(ProofreadingEdits.transposeNote(score, rest.note_id, 1), "rests have no pitch")
+        assertNull(ProofreadingEdits.transposeNote(score, "missing-note", 1))
+    }
+
+    @Test
+    fun perNotePitchEditUsesFlatsInFlatKeysAndDottedDurationChoicesStayExact() {
+        val flatXml = slurSamePitchXml().replace(
+            "<time><beats>4</beats>",
+            "<key><fifths>-2</fifths></key><time><beats>4</beats>",
+        )
+        val score = MusicXmlScoreParser().parse(flatXml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        val first = score.measures.first().voices.first().events.first { !it.is_rest }
+        val edited = ProofreadingEdits.transposeNote(score, first.note_id, 1)
+        assertNotNull(edited)
+        val transposed = edited.measures.first().voices.first().events.first { it.note_id == first.note_id }
+        assertEquals("Db4", transposed.pitch_name)
+        assertEquals(PitchStep.D, transposed.step)
+        assertEquals(-1, transposed.alter)
+        assertEquals(AccidentalDisplay.FLAT, transposed.accidental_display)
+
+        val choices = ProofreadingEdits.durationChoices(480)
+        assertTrue(choices.any { it.ticks == 480L && it.label == "1/4" })
+        assertTrue(choices.any { it.ticks == 720L && it.label == "附点1/4" })
+        assertTrue(choices.zipWithNext().all { (a, b) -> a.ticks < b.ticks })
+        assertEquals(360L, ProofreadingEdits.adjacentDuration(480, 480, -1))
+        assertEquals(720L, ProofreadingEdits.adjacentDuration(480, 480, 1))
+        assertNull(ProofreadingEdits.adjacentDuration(1, 480, -1))
+    }
+
+    @Test
+    fun perNoteDurationEditRipplesFollowingEventsUpdatesMeasureAndStartTicks() {
+        val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val measure = score.measures.first()
+        val first = measure.voices.first().events.first { !it.is_rest }
+        assertEquals(480L, first.duration_tick)
+
+        // First note: quarter -> half. Everything later in the same voice moves one quarter.
+        val edited = ProofreadingEdits.setNoteDuration(score, first.note_id, 960)
+        assertNotNull(edited)
+        val events = edited.measures.first().voices.first().events
+        assertEquals(960L, events[0].duration_tick)
+        assertEquals(960L, events[1].onset_tick)
+        assertEquals(1440L, events[2].onset_tick)
+        assertEquals(2400L, edited.measures.first().duration_ticks, "measure length follows content end")
+        assertEquals(
+            1,
+            ScoreSemantics.validate(edited).count { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "5 quarters in 4/4 must be reported",
+        )
+
+        // A second measure shifts its start tick to the new end of measure 1.
+        val second = measure.copy(
+            measure_index = 1,
+            number = "2",
+            start_tick = measure.duration_ticks,
+            voices = measure.voices.map { voice ->
+                voice.copy(events = voice.events.map { it.copy(measure_index = 1) })
+            },
+        )
+        val twoMeasures = edited.copy(measures = edited.measures + second)
+        val withSecond = ProofreadingEdits.setNoteDuration(twoMeasures, first.note_id, 480)
+        assertNotNull(withSecond)
+        assertEquals(1920L, withSecond.measures[0].duration_ticks)
+        assertEquals(1920L, withSecond.measures[1].start_tick)
+        assertTrue(
+            ScoreSemantics.validate(withSecond).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "shrinking the measure back to 4/4 clears the duration error",
+        )
+
+        // Saving writes forward/backup so re-import keeps the edited durations and onsets.
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val again = reparsed.measures.first().voices.first().events
+        assertEquals(listOf(0L, 960L, 1440L), again.map { it.onset_tick })
+        assertEquals(listOf(960L, 480L, 960L), again.map { it.duration_tick })
+
+        assertNull(ProofreadingEdits.setNoteDuration(score, first.note_id, 0))
+        assertNull(ProofreadingEdits.setNoteDuration(score, first.note_id, -480))
+        val graceScore = score.copy(
+            measures = score.measures.map { m ->
+                m.copy(voices = m.voices.map { v ->
+                    v.copy(events = v.events.map { e ->
+                        if (e.note_id == first.note_id) e.copy(is_grace = true, duration_tick = 0) else e
+                    })
+                })
+            },
+        )
+        assertNull(ProofreadingEdits.setNoteDuration(graceScore, first.note_id, 240))
+    }
+
+    @Test
+    fun chordMembersShareDurationWhenOneMemberIsEdited() {
+        val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val chord = score.copy(
+            measures = score.measures.map { m ->
+                m.copy(voices = m.voices.map { v ->
+                    val events = v.events.mapIndexed { index, e ->
+                        if (index == 0 && !e.is_rest) e.copy(chord_id = e.note_id, pitch_midi = 48)
+                        else if (index == 1 && !e.is_rest) e.copy(
+                            onset_tick = 0,
+                            chord_id = v.events.first { !it.is_rest }.note_id,
+                            pitch_midi = 52,
+                        )
+                        else e
+                    }
+                    v.copy(events = events)
+                })
+            },
+        )
+        val first = chord.measures.first().voices.first().events.first { !it.is_rest }
+        val second = chord.measures.first().voices.first().events.first { it.note_id != first.note_id && !it.is_rest }
+        val edited = ProofreadingEdits.setNoteDuration(chord, first.note_id, 360)
+        assertNotNull(edited)
+        val members = edited.measures.first().voices.first().events
+            .filter { it.note_id == first.note_id || it.note_id == second.note_id }
+        assertEquals(2, members.size)
+        assertTrue(members.all { it.duration_tick == 360L }, "both chord members must take the new duration")
+    }
+
+    @Test
+    fun pitchEditRenormalizesAccidentalsInTheMeasure() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val events = score.measures.first().voices.first().events
+        val first = events.first { !it.is_rest }
+        assertEquals(AccidentalDisplay.SHARP, first.accidental_display)
+        assertEquals(AccidentalDisplay.NATURAL, events.first { it.note_id != first.note_id && !it.is_rest }.accidental_display)
+
+        // C# down a semitone becomes C natural; the later courtesy natural is now redundant.
+        val edited = ProofreadingEdits.transposeNote(score, first.note_id, -1)
+        assertNotNull(edited)
+        val after = edited.measures.first().voices.first().events
+        val editedNote = after.first { it.note_id == first.note_id }
+        assertEquals(48, editedNote.pitch_midi)
+        assertEquals("C4", editedNote.pitch_name)
+        assertNull(editedNote.accidental_display)
+        val naturalAfter = after.first { it.note_id != first.note_id && !it.is_rest }
+        assertNull(naturalAfter.accidental_display, "the now-redundant courtesy natural is removed")
+
+        val resolution = ScoreSemantics.resolveAccidentals(edited)
+        assertTrue(resolution.alterations.all { it.resolved_alter == 0 })
+        assertTrue(
+            resolution.issues.none {
+                it.code == IssueCodes.ACCIDENTAL_REDUNDANT || it.code == IssueCodes.ACCIDENTAL_REQUIRED
+            },
+        )
+        assertTrue(ScoreSemantics.validate(edited).none { it.severity == IssueSeverity.ERROR })
     }
 }

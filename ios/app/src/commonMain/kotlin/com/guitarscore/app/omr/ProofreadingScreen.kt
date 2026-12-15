@@ -53,6 +53,7 @@ import com.guitarscore.app.PAPER
 import com.guitarscore.contract.BoundingBox
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.core.model.Pitch
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -73,6 +74,8 @@ internal fun ProofreadingScreen(
     onOpenSaved: (String) -> Unit,
     onFixSlur: (Issue) -> Unit,
     onToggleAck: (Issue) -> Unit,
+    onTransposeNote: (String, Int) -> Unit,
+    onSetNoteDuration: (String, Long) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -141,6 +144,8 @@ internal fun ProofreadingScreen(
                 onReprocessPage = onReprocessPage,
                 onFixSlur = onFixSlur,
                 onToggleAck = onToggleAck,
+                onTransposeNote = onTransposeNote,
+                onSetNoteDuration = onSetNoteDuration,
             )
         }
     }
@@ -219,9 +224,12 @@ private fun ReadyPanel(
     onReprocessPage: (Int) -> Unit,
     onFixSlur: (Issue) -> Unit,
     onToggleAck: (Issue) -> Unit,
+    onTransposeNote: (String, Int) -> Unit,
+    onSetNoteDuration: (String, Long) -> Unit,
 ) {
     val model = state.model
-    var selectedNoteId by remember(model) { mutableStateOf<String?>(null) }
+    // 选中项按页图像身份记住：改音高/时值会换 model，但不应丢掉当前选中的音。
+    var selectedNoteId by remember(model.decoded) { mutableStateOf<String?>(null) }
     val events = remember(model) {
         model.score.measures
             .flatMap { it.voices }
@@ -263,11 +271,18 @@ private fun ReadyPanel(
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
             Spacer(Modifier.height(6.dp))
-            val selected = selectedNoteId?.let { id -> model.proof.page.recognized_notes.firstOrNull { it.note_id == id } }
-            val selectedEvent = selectedNoteId?.let { events[it] }
+            val selectedNoteIdNow = selectedNoteId
+            val selected = selectedNoteIdNow?.let { id -> model.proof.page.recognized_notes.firstOrNull { it.note_id == id } }
+            val selectedEvent = selectedNoteIdNow?.let { events[it] }
+            val pitchLabel = when {
+                selectedEvent == null -> "无对应事件"
+                selectedEvent.is_rest -> "休止"
+                else -> "记谱 ${selectedEvent.pitch_name ?: "—"}" +
+                    (selectedEvent.pitch_midi?.let { " · 实音 ${Pitch(it).fullName}" } ?: "")
+            }
             BasicText(
-                text = if (selected != null && selectedNoteId != null) {
-                    "已选：${selectedNoteId} · ${selectedEvent?.pitch_name ?: "休止/无名"} · " +
+                text = if (selected != null) {
+                    "已选：$selectedNoteIdNow · $pitchLabel · " +
                         "原图框 ${(selected.bbox.x * 100).roundToInt()}%,${(selected.bbox.y * 100).roundToInt()}%"
                 } else {
                     "点原图上的音符框或右侧音符列表定位；建议框越明确，定位越快。"
@@ -275,6 +290,18 @@ private fun ReadyPanel(
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
+            if (selected != null && selectedEvent != null) {
+                NoteEditControls(
+                    noteId = selectedNoteIdNow,
+                    pitchMidi = selectedEvent.pitch_midi,
+                    isRest = selectedEvent.is_rest,
+                    isGrace = selectedEvent.is_grace,
+                    durationTick = selectedEvent.duration_tick,
+                    ticksPerQuarter = model.score.ticks_per_quarter,
+                    onTranspose = onTransposeNote,
+                    onSetDuration = onSetNoteDuration,
+                )
+            }
         }
         Column(
             modifier = Modifier
@@ -376,6 +403,69 @@ private fun ReadyPanel(
             }
         }
     }
+}
+
+@Composable
+private fun NoteEditControls(
+    noteId: String,
+    pitchMidi: Int?,
+    isRest: Boolean,
+    isGrace: Boolean,
+    durationTick: Long,
+    ticksPerQuarter: Int,
+    onTranspose: (String, Int) -> Unit,
+    onSetDuration: (String, Long) -> Unit,
+) {
+    val midi = pitchMidi ?: 0
+    val pitchEditable = !isRest && !isGrace && pitchMidi != null
+    val shorter = if (isGrace) null else ProofreadingEdits.adjacentDuration(durationTick, ticksPerQuarter, -1)
+    val longer = if (isGrace) null else ProofreadingEdits.adjacentDuration(durationTick, ticksPerQuarter, 1)
+    Spacer(Modifier.height(8.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(text = "音高", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
+        SmallButton("−8度", pitchEditable && midi - 12 in 0..127) { onTranspose(noteId, -12) }
+        SmallButton("−半音", pitchEditable && midi - 1 in 0..127) { onTranspose(noteId, -1) }
+        SmallButton("＋半音", pitchEditable && midi + 1 in 0..127) { onTranspose(noteId, 1) }
+        SmallButton("＋8度", pitchEditable && midi + 12 in 0..127) { onTranspose(noteId, 12) }
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(text = "时值", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
+        SmallButton("−", shorter != null) { shorter?.let { onSetDuration(noteId, it) } }
+        BasicText(
+            text = if (isGrace) "装饰音（0）" else ProofreadingEdits.durationLabel(durationTick, ticksPerQuarter),
+            style = TextStyle(fontSize = 12.sp, color = INK),
+            modifier = Modifier.weight(1f),
+        )
+        SmallButton("＋", longer != null) { longer?.let { onSetDuration(noteId, it) } }
+    }
+    Spacer(Modifier.height(2.dp))
+    BasicText(
+        text = if (isRest) "休止符只能改时值" else "修改后立即重算乐理校验；保存前请确认所有错误",
+        style = TextStyle(fontSize = 10.sp, color = MUTED),
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
+
+@Composable
+private fun SmallButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    BasicText(
+        text = text,
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (enabled) ACCENT else DISABLED_BG)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 9.dp, vertical = 6.dp),
+        style = TextStyle(fontSize = 12.sp, color = if (enabled) Color.White else DISABLED_FG),
+    )
 }
 
 @Composable

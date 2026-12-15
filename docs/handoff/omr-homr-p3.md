@@ -148,11 +148,12 @@ Bowyer-Watson vs Subdiv2D 的共圆对角线。同一 staff 图像下，Kotlin �
 
 ### 4.5 仍缺（外部/后续）
 
-- **Android 平台绑定与外壳**：`android/*` 仍是占位目录；本轮只落 iOS（iOS ORT 的 C API +
-  cinterop）。Android 需要先有外壳工程，再接 ORT Java/AAR 与 Compose 校对页。
-- **逐音修正范围**：目前可修正 `SLUR_PITCH_SAME`（转延音线）并对其余问题确认保留；音高/时值/
-  调号/连线的逐音编辑尚未做；`MEASURE_DURATION_MISMATCH` 这类无 `note_id` 的问题只能确认，
-  不能跳转到原图。
+- **Android / 鸿蒙平台**：Android 的 ORT 绑定、外壳与校对页已接入（见 `android-shell.md`）；
+  鸿蒙 `ohos/` 仍未开始（T-0601 外部工具链）。
+- **逐音修正范围**：`SLUR_PITCH_SAME`（转延音线）之外，2026-12-15 已补音高 ±半音/±八度与
+  时值逐级编辑、小节内临时记号归一化、小节长度与后续起始 tick 重算
+  （见 `omr-proofreading-edits.md`）；调号、拍号、连线、小节级增删/拆分仍然没有界面。
+  `MEASURE_DURATION_MISMATCH` 可通过改时值修复，但改音高/时值不自动改拍号或拆小节。
 - **模型随包/发布**：模型与 ORT 二进制仍靠构建脚本从本机获取；正式包需要在打包流水线带上
   `HOMR_MODELS_DIR` 与模型许可说明（许可页已就绪）。
 - **真实老曲谱验收**：真实 PDF 页（如塔雷加练习曲）已能导入和校对，但深度误差（9/8 小节被读成

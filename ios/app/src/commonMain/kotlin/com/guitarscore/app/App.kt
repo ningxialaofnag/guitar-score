@@ -404,7 +404,23 @@ fun GuitarScoreApp(
                 val fixed = ProofreadingEdits.applySlurAsTie(current.model.score, noteId)
                 if (fixed != null) {
                     val updated = current.model.withScore(fixed)
-                    omrState = current.copy(model = updated)
+                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                }
+            },
+            onTransposeNote = { noteId, semitones ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.transposeNote(current.model.score, noteId, semitones)
+                if (fixed != null) {
+                    val updated = current.model.withScore(fixed)
+                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
+                }
+            },
+            onSetNoteDuration = { noteId, durationTick ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.setNoteDuration(current.model.score, noteId, durationTick)
+                if (fixed != null) {
+                    val updated = current.model.withScore(fixed)
+                    omrState = current.copy(model = updated, savedScoreId = null, saveError = null)
                 }
             },
             onToggleAck = { issue ->

@@ -144,6 +144,7 @@ $ANDROID_HOME/emulator/emulator -avd guitar-tablet -no-window -no-audio -no-boot
 | 读谱页按系统返回键 | 回到曲库（`PlatformBackHandler`，模拟器实测），不是退出应用 |
 | 清晰 PNG 识别 → 校对 0 错 → 保存曲库 | 通过，9.256 s，64 个音符；保存文件 `mx-ad9c3d692f6e345a58f284a5a79c824f.musicxml` |
 | 84 页 PDF 解码/页数/翻页 | 通过，第 1 页判封面无谱；第 9 页识别 19.498 s、5 个时值错误，与 iOS 一致 |
+| 校对页逐音音高/时值修正 | 通过：C4 升半音为 C#4 并保存（MusicXML `alter=1` + sharp）；1/4 改为附点1/4 触发小节长度错误并禁用保存，退回后清零；详见 `omr-proofreading-edits.md` |
 | 首屏模型状态 | `ONNX Runtime Android 1.20.0 · 6 个模型齐备` |
 
 ## 已知缺口（下一批）

@@ -1,9 +1,11 @@
 package com.guitarscore.app.omr
 
+import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.ImageFormat
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.RasterPage
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.TieState
@@ -96,6 +98,293 @@ fun canFixSlurAsTie(issue: Issue): Boolean =
  * Returns null when the note has no same-pitch slur to convert.
  */
 object ProofreadingEdits {
+    /** 时值按钮的候选：常用音符时值与附点，按 tick 升序。 */
+    data class DurationChoice(val ticks: Long, val label: String)
+
+    /**
+     * 逐音修正音高：把指定事件移动 [semitones] 个半音。
+     *
+     * 同时改发声音高 `pitch_midi` 和书写拼写 `step/alter/octave/pitch_name`，
+     * 并保留该音原有的谱号八度位移（书写值随发声音高同比移动）。书写拼写按
+     * 当前调号选升/降号体系并显式写临时记号，保证导出再导入能还原同一 alter。
+     * 休止符、装饰音、越界音高返回 null。
+     */
+    fun transposeNote(score: Score, noteId: String, semitones: Int): Score? {
+        if (semitones == 0) return score
+        val measureIndex = score.measures.indexOfFirst { measure ->
+            measure.voices.any { voice -> voice.events.any { it.note_id == noteId } }
+        }
+        if (measureIndex < 0) return null
+        val event = findEvent(score, noteId) ?: return null
+        if (event.is_rest || event.is_grace) return null
+        val oldSounding = event.pitch_midi ?: return null
+        val newSounding = oldSounding + semitones
+        if (newSounding !in 0..127) return null
+        val oldWritten = writtenMidiOf(event) ?: oldSounding
+        val newWritten = oldWritten + semitones
+        if (newWritten !in 0..127) return null
+        val spelling = spellingOf(newWritten, fifthsAt(score, measureIndex))
+        val replacement = event.copy(
+            pitch_midi = newSounding,
+            pitch_name = spelling.name,
+            step = spelling.step,
+            alter = spelling.alter,
+            octave = spelling.octave,
+            // 先清掉旧记号，再按本小节的实际作用域补最少必要记号（见 normalizeAccidentals）。
+            accidental_display = null,
+        )
+        val candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(events = voice.events.map { e -> if (e.note_id == noteId) replacement else e })
+                    },
+                )
+            },
+        )
+        return normalizeAccidentals(candidate, measureIndex)
+    }
+
+    /**
+     * 逐音修正时值：把目标音的时值改成 [durationTick]，同一时值的后续事件同步前后移动，
+     * 并重算小节长度与后续小节起始 tick。
+     *
+     * - 目标和弦成员共享新时值（一个和弦各音必须同时值）。
+     * - 后续事件按 delta 平移，保持原相对节奏；若平移后会落到目标音之前则拒绝。
+     * - 小节长度取各声部内容结束的最大值（与解析器口径一致），后续小节 start_tick 顺延。
+     * - 装饰音时值固定为 0，拒绝修改；休止符允许改时值。
+     */
+    fun setNoteDuration(score: Score, noteId: String, durationTick: Long): Score? {
+        if (durationTick <= 0) return null
+        var measureIndex = -1
+        var voiceIndex = -1
+        var target: Event? = null
+        for (mi in score.measures.indices) {
+            val measure = score.measures[mi]
+            for (vi in measure.voices.indices) {
+                val found = measure.voices[vi].events.firstOrNull { it.note_id == noteId }
+                if (found != null) {
+                    measureIndex = mi
+                    voiceIndex = vi
+                    target = found
+                    break
+                }
+            }
+            if (target != null) break
+        }
+        val event = target ?: return null
+        if (event.is_grace) return null
+        if (event.duration_tick == durationTick) return score
+
+        val chordId = event.chord_id
+        val delta = durationTick - event.duration_tick
+        val editedMeasure = score.measures[measureIndex]
+        val editedVoice = editedMeasure.voices[voiceIndex]
+        val targetIds = if (chordId != null) {
+            editedVoice.events
+                .filter { it.chord_id == chordId && it.onset_tick == event.onset_tick }
+                .map { it.note_id }
+                .toSet()
+        } else {
+            setOf(noteId)
+        }
+        val shiftedEvents = ArrayList<Event>(editedVoice.events.size)
+        for (e in editedVoice.events) {
+            val edited = when {
+                e.note_id in targetIds -> e.copy(duration_tick = durationTick)
+                e.onset_tick > event.onset_tick -> {
+                    val shifted = e.onset_tick + delta
+                    if (shifted < event.onset_tick) return null
+                    e.copy(onset_tick = shifted)
+                }
+                else -> e
+            }
+            shiftedEvents += edited
+        }
+        val newVoice = editedVoice.copy(
+            events = shiftedEvents.sortedWith(compareBy({ it.onset_tick }, { it.note_id })),
+        )
+        val newVoices = editedMeasure.voices.mapIndexed { index, voice ->
+            if (index == voiceIndex) newVoice else voice
+        }
+        val contentEnd = newVoices
+            .flatMap { it.events }
+            .maxOfOrNull { it.onset_tick + it.duration_tick }
+        val newMeasure = editedMeasure.copy(
+            duration_ticks = contentEnd ?: editedMeasure.duration_ticks,
+            voices = newVoices,
+        )
+        val newMeasures = score.measures.mapIndexed { index, measure ->
+            if (index == measureIndex) newMeasure else measure
+        }
+        var start = 0L
+        val retimed = newMeasures.map { measure ->
+            val withStart = measure.copy(start_tick = start)
+            start += withStart.duration_ticks
+            withStart
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = retimed,
+        )
+    }
+
+    /** 当前时值的显示名；非标准时值显示 tick 数。 */
+    fun durationLabel(ticks: Long, ticksPerQuarter: Int): String =
+        durationChoices(ticksPerQuarter).firstOrNull { it.ticks == ticks }?.label ?: "$ticks tick"
+
+    /** 当前时值的上一个（direction<0）或下一个（direction>0）标准时值；没有则 null。 */
+    fun adjacentDuration(ticks: Long, ticksPerQuarter: Int, direction: Int): Long? {
+        val choices = durationChoices(ticksPerQuarter)
+        return if (direction < 0) {
+            choices.lastOrNull { it.ticks < ticks }?.ticks
+        } else {
+            choices.firstOrNull { it.ticks > ticks }?.ticks
+        }
+    }
+
+    /** 由小到大覆盖 1/32 到全音符及附点；tick 不能整除的附点跳过。 */
+    fun durationChoices(ticksPerQuarter: Int): List<DurationChoice> {
+        if (ticksPerQuarter <= 0) return emptyList()
+        val tp = ticksPerQuarter.toLong()
+        val bases = listOf(
+            tp / 8 to "1/32",
+            tp / 4 to "1/16",
+            tp / 2 to "1/8",
+            tp to "1/4",
+            tp * 2 to "1/2",
+            tp * 4 to "全",
+        )
+        val seen = LinkedHashMap<Long, String>()
+        for ((base, label) in bases) {
+            if (base <= 0) continue
+            if (base !in seen) seen[base] = label
+            val dotted = base * 3 / 2
+            if (base % 2 == 0L && dotted !in seen) seen[dotted] = "附点$label"
+        }
+        return seen.entries.map { DurationChoice(it.key, it.value) }.sortedBy { it.ticks }
+    }
+
+    private data class Spelling(
+        val step: PitchStep,
+        val alter: Int,
+        val octave: Int,
+        val name: String,
+    )
+
+    private fun spellingOf(writtenMidi: Int, fifths: Int): Spelling {
+        val pc = ((writtenMidi % 12) + 12) % 12
+        val useFlats = fifths < 0
+        val step = if (useFlats) FLAT_STEPS[pc] else SHARP_STEPS[pc]
+        val alter = if (useFlats) FLAT_ALTERS[pc] else SHARP_ALTERS[pc]
+        val octave = writtenMidi / 12 - 1
+        val suffix = when {
+            alter > 0 -> "#".repeat(alter)
+            alter < 0 -> "b".repeat(-alter)
+            else -> ""
+        }
+        return Spelling(step, alter, octave, "${step.wire}$suffix$octave")
+    }
+
+    private fun writtenMidiOf(event: Event): Int? {
+        val step = event.step ?: return null
+        val octave = event.octave ?: return null
+        val semitone = when (step) {
+            PitchStep.C -> 0
+            PitchStep.D -> 2
+            PitchStep.E -> 4
+            PitchStep.F -> 5
+            PitchStep.G -> 7
+            PitchStep.A -> 9
+            PitchStep.B -> 11
+        }
+        val value = 12 * (octave + 1) + semitone + (event.alter ?: 0)
+        return value.takeIf { it in 0..127 }
+    }
+
+    private fun fifthsAt(score: Score, measureIndex: Int): Int =
+        score.key_signatures
+            .sortedBy { it.measure_index }
+            .lastOrNull { it.measure_index <= measureIndex }
+            ?.fifths ?: 0
+
+    /**
+     * 改写一个音后，小节里其他音的临时记号与新作用域可能不再匹配：
+     * - 没有记号但会被调号/前文带成别的 alter → 补一个显式记号；
+     * - 记号已经等于作用域原值 → 去掉（避免凭空制造「多余记号」警告）。
+     *
+     * 用既有 `ScoreSemantics.resolveAccidentals` 作为唯一口径反复修正，直到本小节
+     * 所有音的 resolved alter 都等于各自 written alter。只动目标小节，不碰其他小节。
+     */
+    private fun normalizeAccidentals(score: Score, measureIndex: Int): Score {
+        var current = score
+        repeat(16) {
+            val resolution = ScoreSemantics.resolveAccidentals(current)
+            val fixes = HashMap<String, AccidentalDisplay>()
+            for (alteration in resolution.alterations) {
+                if (alteration.measure_index != measureIndex) continue
+                val written = alteration.written_alter ?: continue
+                if (alteration.resolved_alter != written) {
+                    explicitAccidental(written)?.let { fixes[alteration.note_id] = it }
+                }
+            }
+            val redundant = resolution.issues
+                .filter { it.measure_index == measureIndex && it.code == IssueCodes.ACCIDENTAL_REDUNDANT }
+                .mapNotNull { it.note_id }
+                .toSet()
+            var changed = false
+            val edited = current.copy(
+                measures = current.measures.map { measure ->
+                    if (measure.measure_index != measureIndex) return@map measure
+                    measure.copy(
+                        voices = measure.voices.map { voice ->
+                            voice.copy(
+                                events = voice.events.map { e ->
+                                    val fix = fixes[e.note_id]
+                                    when {
+                                        fix != null && e.accidental_display != fix -> {
+                                            changed = true
+                                            e.copy(accidental_display = fix)
+                                        }
+                                        e.note_id in redundant && e.accidental_display != null -> {
+                                            changed = true
+                                            e.copy(accidental_display = null)
+                                        }
+                                        else -> e
+                                    }
+                                },
+                            )
+                        },
+                    )
+                },
+            )
+            current = edited
+            if (!changed) return current
+        }
+        return current
+    }
+
+    private fun explicitAccidental(alter: Int): AccidentalDisplay? = when (alter) {
+        0 -> AccidentalDisplay.NATURAL
+        1 -> AccidentalDisplay.SHARP
+        -1 -> AccidentalDisplay.FLAT
+        2 -> AccidentalDisplay.DOUBLE_SHARP
+        -2 -> AccidentalDisplay.DOUBLE_FLAT
+        else -> null
+    }
+
+    private val SHARP_STEPS = listOf(
+        PitchStep.C, PitchStep.C, PitchStep.D, PitchStep.D, PitchStep.E, PitchStep.F,
+        PitchStep.F, PitchStep.G, PitchStep.G, PitchStep.A, PitchStep.A, PitchStep.B,
+    )
+    private val SHARP_ALTERS = intArrayOf(0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0)
+    private val FLAT_STEPS = listOf(
+        PitchStep.C, PitchStep.D, PitchStep.D, PitchStep.E, PitchStep.E, PitchStep.F,
+        PitchStep.G, PitchStep.G, PitchStep.A, PitchStep.A, PitchStep.B, PitchStep.B,
+    )
+    private val FLAT_ALTERS = intArrayOf(0, -1, 0, -1, 0, 0, -1, 0, -1, 0, -1, 0)
+
     fun applySlurAsTie(score: Score, fromNoteId: String): Score? {
         val slur = score.slurs.firstOrNull { it.from_note_id == fromNoteId } ?: return null
         val from = findEvent(score, slur.from_note_id) ?: return null
