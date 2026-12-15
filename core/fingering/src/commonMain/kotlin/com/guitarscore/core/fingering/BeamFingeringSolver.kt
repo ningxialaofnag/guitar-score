@@ -171,7 +171,9 @@ data class FingeringCandidate(
 /**
  * 一次求解的完整结果（引擎侧）。
  *
- * @property candidates 1..3 条候选，按 `rank` 升序；无解时为空。
+ * @property candidates 1..3 条候选，按总代价升序（`rank` 连续递增）；无解时为空。
+ *   不足 3 条表示保留的束里已没有更多不同的完整解——不会用重复解凑数
+ *   （构造保证见 [BeamFingeringSolver] 的「候选池与排序」）。
  * @property unsolvable 物理无解的音；非空时 [candidates] 为空（契约语义）。
  * @property algorithmVersion 本引擎的算法版本，供契约 `algo_version` 拼接。
  * @property elapsedMs 实测耗时（毫秒）；用于性能报告，不参与任何决策。
@@ -300,27 +302,36 @@ data class PendingSlur(
  *    成为瓶颈（黄金集五首实测 64 与 256 的 rank-1 代价完全相同）。
  * 4. **回溯** = 每个节点存父指针；结束后从每条目标的最优叶节点回溯出整条路径。
  *
- * ## 前三候选怎么保证「不同」
+ * ## 候选池与排序（F-05）
  *
- * 不是同一解抖动出来的变体，而是三个**不同的优化目标**各跑一遍同一套束搜索：
+ * 三个**不同的优化目标**各跑一遍同一套束搜索，但候选不再「每个目标只取束首」：
  *
- * | rank | label | 目标（依次比较） |
- * |---|---|---|
- * | 1 | `least_effort` | 最小加权总代价（主目标，契约默认应用） |
- * | 2 | `fewest_moves` | 最少换把，换把数相同再比总代价 |
- * | 3 | `classic_positions` | 食指锚定偏差 → 把位 ≤ [CLASSIC_FREE_POSITION] → 手指数 → 手指编号和 → 总代价 |
+ * | 目标 | 目标内依次比较 |
+ * |---|---|
+ * | `least_effort` | 最小加权总代价（主目标，契约默认应用） |
+ * | `fewest_moves` | 最少换把，换把数相同再比总代价 |
+ * | `classic_positions` | 食指锚定偏差 → 把位 ≤ [CLASSIC_FREE_POSITION] → 手指数 → 手指编号和 → 总代价 |
  *
  * `classic_positions` 的三项细化口径（N-20，2026-12-16）：
  * - **食指锚定**：把位按契约是食指所在品；「最低按弦品 − 把位」越小越贴近古典指法
  *   （高音旋律/和弦根音由食指在当前位置按住，而不是留在低把位用 ⓷⓸ 去够）；
  * - **手指数**：同一按法能用横按 ⓵ 盖住最低品一侧时，优先于每弦一指（Bm/F 型）；
  * - **手指编号和**：同一个按法集合取编号更小、连续的一组（⓵⓶⓷ 优先于 ⓵⓷⓸）。
- * 这三项只作用于 rank 3 目标，不进代价模型、不影响 rank 1 的 `least_effort`。
+ * 这三项只作用于 `classic_positions` 目标，不进代价模型、不影响 rank 1 的
+ * `least_effort`。
  *
- * 三条都过同一套硬约束（违反 = 0）。如果某个目标的最优叶与该目标束里已有候选的逐音
- * `(弦, 品, 手指)` 向量相同（[FingeringCandidate.assignmentSignature]），沿该目标的束
- * 往下找第一条**不同**的完整路径（N-20：过去直接丢弃，导致候选常只剩 1–2 条，而缺漏
- * 音多是「弦品相同、手指不同」的次优解释）；束里确实没有不同完整解时才少给。
+ * 先从每个目标的束里取一个逐音 `(弦, 品, 手指)` 向量
+ * （[FingeringCandidate.assignmentSignature]）不同的代表；若去重后不足
+ * `settings.maxCandidates`，再把所有目标束的叶节点汇成候选池，按总代价升序补不同解，
+ * 最多 `settings.maxCandidates` 条。`label` 记录这条路径由哪个目标保留，`rank` 只表示
+ * **总代价升序**（不是对错）：rank 1 是推荐解，不是正确性判断。权重模型不变，所以
+ * rank 1 仍是 `least_effort` 的最低代价解；补位候选可能来自任何目标，标签也可以重复。
+ *
+ * 候选不足 3 条是明确的事实而不是 padding：只有保留的束里确实没有更多不同的完整解时
+ * 才会少给（候选池按路径去重，再按 assignment 签名去重）。候选数不足的说明由界面
+ * 直接显示（「仅 N 条」），不会用同一条解伪造补齐。
+ *
+ * 三个目标都过同一套硬约束（违反 = 0）。
  *
  * ## 代价快路径
  *
@@ -585,19 +596,20 @@ class BeamFingeringSolver(
                 }
             }
 
+            // F-05：先保留三个目标各自的代表（标签语义与 N-20 的经典把位诊断不变），
+            // 若去重后不足 maxCandidates，再从三个目标束的叶候选池里按总代价升序补不同解。
+            // 不把束里的全部叶直接拿来排序，是为了不把经典把位代表挤出前三。
             val candidates = ArrayList<FingeringCandidate>()
             val takenSignatures = HashSet<String>()
+            val takenPathKeys = HashSet<String>()
             for (objectiveIndex in objectives.indices) {
                 if (candidates.size >= settings.maxCandidates) break
                 deadline.check()
                 val objective = objectives[objectiveIndex]
                 val ordered = beams[objectiveIndex].sortedWith(nodeComparator(objective))
-                // N-20：三个目标可能收敛到同一条逐音指法（2026-12-16 前直接丢弃），
-                // 但同一目标束里往往还留着次优的**不同手指/不同把位**解释——黄金集
-                // 缺漏里 63/81 音正是「弦品相同、手指不同」。所以去重时沿该目标的
-                // 束往下找第一条与已选候选不同的完整路径，而不是只取束首。
                 for (node in ordered) {
                     if (node.step != lastStep) continue
+                    if (!takenPathKeys.add(pathFingerprint(node))) continue
                     val candidate = buildCandidate(node, candidates.size + 1, objective.label)
                     if (!takenSignatures.add(candidate.assignmentSignature())) continue
                     candidates += candidate
@@ -605,13 +617,38 @@ class BeamFingeringSolver(
                 }
             }
 
+            if (candidates.size < settings.maxCandidates) {
+                val pool = ArrayList<Pair<Node, CandidateLabel>>()
+                for (objectiveIndex in objectives.indices) {
+                    val label = objectives[objectiveIndex].label
+                    for (node in beams[objectiveIndex]) {
+                        if (node.step == lastStep) pool += node to label
+                    }
+                }
+                pool.sortWith(compareBy({ it.first.cost }, { it.second.ordinal }))
+                for ((node, label) in pool) {
+                    if (candidates.size >= settings.maxCandidates) break
+                    deadline.check()
+                    if (!takenPathKeys.add(pathFingerprint(node))) continue
+                    val candidate = buildCandidate(node, candidates.size + 1, label)
+                    if (!takenSignatures.add(candidate.assignmentSignature())) continue
+                    candidates += candidate
+                }
+            }
+
+            // F-05：候选位按总代价升序；rank 只是排序，不是正确性判断。label 仍记录
+            // 这条路径在哪个目标束里被保留（经典把位/最少换把/最省力），便于解释。
+            val rankedCandidates = candidates
+                .sortedWith(compareBy({ it.totalCost }, { it.rank }))
+                .mapIndexed { index, candidate -> candidate.copy(rank = index + 1) }
+
             val elapsed = startMark.elapsedNow().inWholeMilliseconds
             return FingeringSearchResult(
-                candidates = candidates,
+                candidates = rankedCandidates,
                 unsolvable = emptyList(),
                 algorithmVersion = ALGO_VERSION,
                 elapsedMs = elapsed,
-                diagnostics = buildDiagnostics(unsolvableClusters, candidates.firstOrNull(), elapsed),
+                diagnostics = buildDiagnostics(unsolvableClusters, rankedCandidates.firstOrNull(), elapsed),
             )
         }
 
@@ -1366,6 +1403,28 @@ class BeamFingeringSolver(
 
         // ── 候选组装 ──────────────────────────────────────────────────────
 
+        /**
+         * 候选池的廉价去重键：从根到叶的 (事件, 手型签名) 序列。
+         *
+         * 不直接构造 [FingeringCandidate] 是为了避免多个目标保留同一路径时重复回溯与
+         * 重算代价；最终仍用 assignment 签名排除「静默按弦不同但发声相同」的重复解。
+         */
+        private fun pathFingerprint(root: Node): String = buildString {
+            val chain = ArrayList<Node>()
+            var cursor: Node? = root
+            while (cursor != null && cursor !== boundaryNode) {
+                chain += cursor
+                cursor = cursor.parent
+            }
+            for (index in chain.indices.reversed()) {
+                val node = chain[index]
+                append(node.step)
+                append(':')
+                append(node.shape.signature)
+                append(';')
+            }
+        }
+
         private fun buildCandidate(root: Node, rank: Int, label: CandidateLabel): FingeringCandidate {
             val path = ArrayList<Node>()
             var cursor: Node? = root
@@ -1752,7 +1811,7 @@ class BeamFingeringSolver(
          *
          * 搜索组织、去重规则、tie-break、候选目标、代价快路径任一定义变化都必须升版。
          */
-        const val ALGO_VERSION: String = "fingering-beam/1.4.0"
+        const val ALGO_VERSION: String = "fingering-beam/1.5.0"
 
         /** 「经典把位」的免费区间上限：把位 ≤ 4 不扣分（S6 教学曲目优先低把位）。 */
         const val CLASSIC_FREE_POSITION: Int = 4
