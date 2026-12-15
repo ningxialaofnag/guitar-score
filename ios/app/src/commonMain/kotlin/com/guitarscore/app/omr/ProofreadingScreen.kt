@@ -386,6 +386,35 @@ private fun ReadyPanel(
                         }
                     }
                 }
+                val circledStringCandidates = model.proof.stringNumberMatches
+                    .filter { it.noteId == selectedForFinger }
+                    .distinctBy { it.stringNumber }
+                for (candidate in circledStringCandidates) {
+                    val asString = selectedEvent.string_id == candidate.stringNumber &&
+                        selectedEvent.fingering_source == FingeringSource.ORIGINAL_PRINT
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        BasicText(
+                            text = "圈内弦号 ${candidate.stringNumber} " +
+                                "${(candidate.confidence * 100).roundToInt()}%",
+                            style = TextStyle(fontSize = 12.sp, color = MUTED),
+                            modifier = Modifier.width(96.dp),
+                        )
+                        SmallButton(
+                            text = "弦${candidate.stringNumber}" + if (asString) " ✓" else "",
+                            enabled = true,
+                        ) { onAdoptStringNumber(selectedForFinger, candidate.stringNumber) }
+                        BasicText(
+                            text = "⑤/⑥ 只可能是弦号，点选后写入该音",
+                            style = TextStyle(fontSize = 10.sp, color = MUTED),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
             }
         }
         Column(
@@ -409,9 +438,11 @@ private fun ReadyPanel(
             }
             Spacer(Modifier.height(4.dp))
             val candidates = model.proof.fingeringMatches.size
+            val stringNumberCandidates = model.proof.stringNumberMatches.size
             val pimaCandidates = model.proof.rightHandMatches.size
             BasicText(
                 text = "圈号候选 $candidates 个（可能是弦号或左手指法；选中音后可选用作弦号或左手，不自动写入） · " +
+                    "圈内弦号候选 $stringNumberCandidates 个（⑤/⑥） · " +
                     "右手字母候选 $pimaCandidates 个（p/i/m/a，可能含力度记号；选中音后点字母可写入指法） · 未映射符号 " +
                     "${model.proof.page.unparsed_symbols.size} 个",
                 style = TextStyle(fontSize = 11.sp, color = MUTED),
