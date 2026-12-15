@@ -12,6 +12,8 @@
 
 > 本表的许可证以各项目 `LICENSE` 文件为准，结论需在**实际引入时复核一次**并记下版本号。项目改许可不是没有先例（如部分库从 MIT 转 BSL）。
 
+> **2026-12-15 许可例外（ADR-030）**：识别引擎 homr 1.0.0 的代码为 AGPL-3.0 并附 **homr app permission**，权重为 **CC BY-SA 4.0**。作者已接受「主体 Apache-2.0 + homr 派生文件保持 AGPL」；从 homr 拷贝/翻译的 Kotlin 文件直接放在 `core/omr/src/commonMain/kotlin/com/guitarscore/core/omr/homr/`，**不按上面的「AGPL 不得进 core」隔离**，但必须保留 `AGPL-3.0-or-later` + app permission 许可头并随仓库提供对应源码。声明见 `core/omr/LICENSE-HOMR.md` 与 `docs/handoff/omr-homr-license.md`。此例外只覆盖 homr，不适用于其他 AGPL/GPL 库。
+
 ## 候选清单（按本项目方向）
 
 ### 🟢 可搬 —— 这些随时能用
@@ -37,6 +39,7 @@
 | 库 / 组件 | 用途 | 许可证 | 怎么用 |
 |---|---|---|---|
 | Audiveris | OMR（糊谱 → MusicXML） | AGPL-3.0 | 🟡 **仅在改 AGPL 路线下可用**：安卓可跑（ART 执行 Java 字节码），iOS 不可；无服务端 |
+| **homr 1.0.0（代码）** | OMR 完整管线（谱表检测/去透视、staff relations、transformer encoder/decoder、数字、cleanup、MusicXML）；Kotlin 移植在 `core/omr/.../homr/` | **AGPL-3.0 + homr app permission** | **例外（ADR-030）**：不隔离；派生文件保留 AGPL-3.0-or-later + app permission 头并随仓库提供源码；App 关于页与随包 Licenses 展示 `Uses homr ... AGPL-3.0` |
 | Verovio | MEI/MusicXML 排版（可当对照参考） | LGPL-3.0 | 动态链接、允许替换；移动端静态打包需评估 |
 | FluidSynth | SoundFont 音源合成 | LGPL-2.1 | 动态链接，允许替换 |
 | LilyPond | 排版引擎（学习对象） | GPL-3.0 | **只读不搬**：学它的对齐与断行算法，不复制代码 |
@@ -68,23 +71,23 @@
 | 调用第三方云 API（OCR / OMR） | ❌ 同上：需要联网，且把用户谱面传出去 |
 | 仅研究 / 非商业权重 | ❌ 一律不用 |
 
-**端上能放什么，取决于主仓库选哪条许可证路线：**
+**端上能放什么，取决于主仓库选哪条许可证路线（2026-12-15 起为混合许可）：**
 
-- **Apache-2.0（现状）**：只能放 MIT / Apache-2.0 / BSD 的权重。
-- **AGPL-3.0（备选）**：可以放进 AGPL/GPL 的权重与代码（如 Audiveris），代价是自己的代码必须开源。**这是能否用 Audiveris 的唯一开关**，见 ADR-004。
+- **现状（ADR-003 + ADR-030）**：主体 Apache-2.0；识别采用 homr（AGPL-3.0 附 app permission，派生文件保持 AGPL 并公开源码）+ 官方 ONNX 权重（CC BY-SA 4.0，署名）；除此之外仍只能放 MIT / Apache-2.0 / BSD 的权重。
+- **纯 AGPL-3.0（无 app permission）**：不适用；不要借 homr 例外放行其他 AGPL/GPL 库（如 Audiveris、YOLO）。
 
 ### 按任务看，本项目的真实需求
 
 | 任务 | 宽松解（能进 App） | 只能服务端的 | 判断 |
 |---|---|---|---|
-| **谱面符号识别（OMR）** | 基本没有可用引擎 | **Audiveris（AGPL-3.0）** | 唯一真冲突点，走服务端 |
+| **谱面符号识别（OMR）** | **homr 1.0.0**（AGPL-3.0 附 app permission；权重 CC BY-SA 4.0）——见 ADR-030 例外 | —（不做服务端） | 已采用；oemer 降为参照实现，不进发行包 |
 | 谱面几何（五线检测、歪斜矫正、行分割） | OpenCV（Apache-2.0）+ 投影/形态学，**不需要模型** | — | 传统 CV 就够 |
 | 谱面元素定位（符头、符干、连音线） | YOLOX / RT-DETR / PP-YOLOE（均 Apache-2.0） | — | 有同级宽松替代 |
 | 谱面文字（标题、作曲者、速度记号） | PaddleOCR / Tesseract（均 Apache-2.0） | — | 直接用 |
 | 音频起音、音高、节奏 | librosa（ISC）+ Basic Pitch（Apache-2.0） | — | 直接用 |
 | 指法生成 | —— 不需要模型，规则 + 搜索 | — | 见 ADR-007 |
 
-**结论：六个任务里只有一个（OMR）存在硬冲突，而它刚好可以走服务端。** 其余全部有 Apache-2.0 / ISC 的现成解，直接打包进 App。
+**结论（2026-12-15）：OMR 已按 ADR-030 采用 homr 的许可例外，端上离线推理，不再走服务端；其余任务全部有 Apache-2.0 / ISC 的现成解，直接打包进 App。**
 
 ### 一个必须纠正的误解：「自研模型」≠「从零训练」
 
@@ -101,6 +104,7 @@
 | PaddleOCR 检测/识别 | 谱面文字 | Apache-2.0 | 🟢 可端上 |
 | YOLOX / RT-DETR / PP-YOLOE | 元素定位 | Apache-2.0 | 🟢 可端上，需微调 |
 | Basic Pitch | 起音/音高 | Apache-2.0 | 🟢 可端上 |
+| **homr 模型 6 个 ONNX**（segnet、encoder、decoder、staff relations、staff pieces、numbers；官方未修改，SHA-256 见 `docs/handoff/omr-engine-benchmark.md` §1.1） | 谱表检测/关系、符号识别、数字 | **CC BY-SA 4.0**（署名；修改版同许可公开） | 🟡 已采用（ADR-030）：App 关于页与随包 Licenses 署名；训练数据条款待法务确认 |
 | **oemer 权重 `unet_big/model.onnx`**（oemer 0.1.8 Release `checkpoints`，SHA256 见 `core/omr/models/FETCH.md`） | 五线谱线/符号分割 | 代码 MIT；**权重受训练数据限制**：上游 README 写 1st model 用 CvcMuscima-Distortions 训练，CVC-MUSCIMA 下载条款为「non-commercial and research purposes only」，MIT 不覆盖权重 | 🔴 **仅研究/原型**：不进 Apache-2.0 发行包；本地原型可用。商用前需版权方书面确认（T-0008 / ADR-011） |
 | **oemer 权重 `seg_net/model.onnx`** | 符头/符干/谱号等分割 | 代码 MIT；训练数据 DeepScores-extended（DeepScoresV2 经 API 核实为 CC BY 4.0，可商用但需署名） | 🟡 权重许可较 unet 清楚，但与 unet 同链使用，整体仍受上一行约束 |
 | **oemer SVM 分类器**（`sklearn_models/*.model`：clef/rests/rests_above8/sfn） | 谱号/休止符/升降号分类（推理期用） | 随 oemer 仓库分发（MIT）；**训练数据未在报告中标明** | 🟡 待确认（不作为独立引入项；随权重链一起评估） |
