@@ -101,12 +101,14 @@ score-lint check
 ```text
   问题  16 条（错误 16 / 警告 0 / 提示 0）
   ┌────┬──────┬───────────────────────────┬──────┬──────┬───────...
-  │  1 │ 错误 │ MEASURE_DURATION_MISMATCH │    0 │ -    │ 小节 0 长度 1920 tick...
+  │  1 │ 错误 │ MEASURE_DURATION_MISMATCH │    1 │ -    │ 小节 1 长度 1920 tick...
   ...
 结果：有质量问题（退出码 1）
 ```
 
 问题按 `measure_index` 升序，没有小节号的排最后；说明列按显示宽度截断到 88 列。
+面向人的「小节」列与说明里的小节号按 1 起始显示（`measure_index` 仍是 0 起始，见
+[`omr-issue-measure-numbers.md`](omr-issue-measure-numbers.md)）。
 
 ### 2.3 `bench <files...> [--budget-ms 400]`
 

@@ -79,6 +79,10 @@ iOS P3 校对页落地时只能把 `SLUR_PITCH_SAME` 转成延音线、对其余
 | 时值 1/4 → 附点1/4 | 立刻出现 `MEASURE_DURATION_MISMATCH`（小节 0 长度 2160，4/4 要求 1920），保存按钮变为「待处理 1」且禁用 |
 | 点「−」退回 1/4 | 错误清零、保存按钮恢复；音高 C#4 与选中项保留 |
 
+> 历史记录：上表的「小节 0」是当时校验消息的 0 起始结构下标；消息编号已在
+> [`omr-issue-measure-numbers.md`](omr-issue-measure-numbers.md) 统一为 1 起始（现在同一操作显示
+> 「小节 1」），校验与编辑行为不变。截图 `android-omr-edit-duration-error.png` 也保留当时的文案。
+
 ![校对页逐音编辑](assets/android-omr-edit-note.png)
 ![时值改长触发小节长度校验](assets/android-omr-edit-duration-error.png)
 ![保存后打开曲谱](assets/android-omr-edit-open.png)
