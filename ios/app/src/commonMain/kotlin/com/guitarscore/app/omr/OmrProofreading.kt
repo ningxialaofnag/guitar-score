@@ -551,8 +551,9 @@ object ProofreadingEdits {
      * 校对页「按住音符上下拖」：把 [noteId] 沿谱面线/间移动 [steps] 格并写回乐谱。
      *
      * 规则与 [diatonicTarget] 一致；延音链（同 tie_group_id）整条一起改，和 [setNotePitch]
-     * 同一口径。音高变化后原弦号/品位不再对应新音，清空这两个字段，下一次指法显示由
-     * 求解器重新给出；左右手指法保留。受影响小节重算临时记号显示。
+     * 同一口径。音高变化后原弦号/品位/左手不再对应新音：清空弦、品、左手并解除该音的
+     * 人工指法锁（其他音的人工指法不受影响），由校对页只重解本簇+相邻簇；
+     * 右手 p/i/m/a 与音高无关，保留。受影响小节重算临时记号显示。
      */
     fun shiftDiatonic(score: Score, noteId: String, steps: Int): Score? {
         if (steps == 0) return score
@@ -604,6 +605,9 @@ object ProofreadingEdits {
                                         accidental_display = null,
                                         string_id = null,
                                         fret = null,
+                                        left_finger = null,
+                                        fingering_confidence = null,
+                                        fingering_source = null,
                                     )
                                 }
                             },

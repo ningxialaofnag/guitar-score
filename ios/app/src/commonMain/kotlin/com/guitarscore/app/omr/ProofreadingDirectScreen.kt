@@ -71,6 +71,7 @@ import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.LayoutMode
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.contract.LinearTimeline
+import com.guitarscore.contract.LinearEvent
 import com.guitarscore.contract.MODEL_VERSION
 import com.guitarscore.contract.Orientation
 import com.guitarscore.contract.PageLayout
@@ -159,9 +160,13 @@ internal class DirectRender(
     val measures: Map<Int, DirectMeasureRange>,
     /** 实际用于排版/显示的指法结果（人工弦/品/手指已合入）。 */
     val fingering: FingeringResult,
+    /** 求解器原始结果（不含人工指法显示合并），供下一次局部重解复用。 */
+    val solverFingering: FingeringResult,
+    /** 这份排版对应的乐谱，用于比较下一次改动是音高、指法还是结构。 */
+    val score: Score,
 )
 
-internal fun buildDirectRender(score: Score): DirectRender {
+internal fun buildDirectRender(score: Score, previous: DirectRender? = null): DirectRender {
     val timeline = ScoreSemantics.expand(score)
     val viewport = Viewport(DIRECT_PAGE_WIDTH, DIRECT_PAGE_HEIGHT, Orientation.PORTRAIT, 1.0)
     val engine = ScoreLayoutEngine(LayoutRules.PAGE, AnnotationLevel.FULL)
@@ -177,11 +182,45 @@ internal fun buildDirectRender(score: Score): DirectRender {
     )
     // 先排版拿页数（与曲库同一个求解预算口径：每页 400 ms），再求解指法并重排。
     val preview = engine.build(score, timeline, empty, viewport, LayoutMode.PAGE)
-    val solved = runCatching {
-        solveDirectFingering(score, timeline, preview.pages.size.coerceAtLeast(1))
-    }.getOrNull()
-    val fingering = if (solved == null) empty else withManualFingering(score, solved)
-    val layout = if (solved == null) {
+    var solverResult: FingeringResult? = null
+    var displayResult: FingeringResult = empty
+    if (previous != null) {
+        when (val kind = classifyDirectEdit(previous.score, score)) {
+            DirectEditKind.FingerOnly -> {
+                // 只改指法：不重解，复用原求解结果，只重新合入人工字段。
+                val reused = previous.solverFingering
+                if (reused.candidates.isNotEmpty()) {
+                    val rebased = reused.copy(timeline_revision = timeline.score_revision)
+                    solverResult = rebased
+                    displayResult = withManualFingering(score, rebased)
+                }
+            }
+
+            is DirectEditKind.PitchOnly -> {
+                // 拖音高：只重解本簇+相邻簇；锁定的其他音连同窗口外事件保持原指法。
+                val local = runCatching {
+                    reSolvePitchClusters(score, timeline, previous.fingering, kind.noteIds)
+                }.getOrNull()
+                if (local != null) {
+                    solverResult = local
+                    displayResult = withManualFingering(score, local)
+                }
+            }
+
+            DirectEditKind.Structural -> Unit
+        }
+    }
+    if (solverResult == null) {
+        val solved = runCatching {
+            solveDirectFingering(score, timeline, preview.pages.size.coerceAtLeast(1))
+        }.getOrNull()
+        if (solved != null) {
+            solverResult = solved
+            displayResult = withManualFingering(score, solved)
+        }
+    }
+    val fingering = displayResult
+    val layout = if (solverResult == null) {
         preview
     } else {
         engine.build(score, timeline, fingering, viewport, LayoutMode.PAGE)
@@ -279,20 +318,26 @@ internal fun buildDirectRender(score: Score): DirectRender {
         signatures = signatures,
         measures = measures,
         fingering = fingering,
+        solverFingering = solverResult ?: empty,
+        score = score,
+    )
+}
+
+private fun directSolver(score: Score): FingeringSolverImpl {
+    val tempo = score.tempo_map
+        .minWithOrNull(compareBy({ it.measure_index }, { it.tick_in_measure }))
+        ?.bpm ?: 120.0
+    return FingeringSolverImpl(
+        settings = FingeringSolverSettings(
+            defaultTempoBpm = tempo,
+            defaultTicksPerQuarter = score.ticks_per_quarter,
+        ),
     )
 }
 
 private fun solveDirectFingering(score: Score, timeline: LinearTimeline, pages: Int) =
     run {
-        val tempo = score.tempo_map
-            .minWithOrNull(compareBy({ it.measure_index }, { it.tick_in_measure }))
-            ?.bpm ?: 120.0
-        val solver = FingeringSolverImpl(
-            settings = FingeringSolverSettings(
-                defaultTempoBpm = tempo,
-                defaultTicksPerQuarter = score.ticks_per_quarter,
-            ),
-        )
+        val solver = directSolver(score)
         val kb = FingeringKnowledgeBase().load(score.tuning.tuning_id)
         solver.solve(
             timeline,
@@ -305,6 +350,140 @@ private fun solveDirectFingering(score: Score, timeline: LinearTimeline, pages: 
             ),
         )
     }
+
+// ── 局部重解：只动本簇+相邻簇 ─────────────────────────────────────────────
+
+/** 两次相邻乐谱改动属于音高、指法还是结构（决定是否局部重解）。 */
+internal sealed interface DirectEditKind {
+    data class PitchOnly(val noteIds: Set<String>) : DirectEditKind
+    data object FingerOnly : DirectEditKind
+    data object Structural : DirectEditKind
+}
+
+/**
+ * 判断从 [previous] 到 [current] 改了哪类字段。
+ *
+ * 结构投影去掉音高/拼写/显隐式升降号与全部指法字段；只改音高（`pitch_midi`）→
+ * [DirectEditKind.PitchOnly]；只改指法（弦/品/左右手）或只改拼写 → FingerOnly；
+ * 其余（时值、起点、拍号、调号、小节结构……）→ Structural。
+ */
+internal fun classifyDirectEdit(previous: Score, current: Score): DirectEditKind {
+    fun projected(score: Score): Score = score.copy(
+        score_revision = 0,
+        measures = score.measures.map { measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { e ->
+                            e.copy(
+                                pitch_midi = null,
+                                pitch_name = null,
+                                step = null,
+                                alter = null,
+                                octave = null,
+                                accidental_display = null,
+                                string_id = null,
+                                fret = null,
+                                left_finger = null,
+                                right_finger = null,
+                                fingering_confidence = null,
+                                fingering_source = null,
+                            )
+                        },
+                    )
+                },
+            )
+        },
+    )
+    if (projected(previous) != projected(current)) return DirectEditKind.Structural
+    val before = previous.measures.flatMap { it.voices }.flatMap { it.events }.associateBy { it.note_id }
+    val after = current.measures.flatMap { it.voices }.flatMap { it.events }.associateBy { it.note_id }
+    val changed = before.keys.filter { before.getValue(it).pitch_midi != after[it]?.pitch_midi }.toSet()
+    return if (changed.isEmpty()) DirectEditKind.FingerOnly else DirectEditKind.PitchOnly(changed)
+}
+
+/**
+ * 拖音高后的局部指法重解（2026-12-16 用户定稿）。
+ *
+ * - 目标 = 被拖音所在的事件簇（同一 onset 的整组音）以及前后各一个事件簇；
+ * - 其余簇全部临时锁住 → 引擎窗口内也不会重排远处指法；
+ * - 用户改过（`fingering_source == USER`）的指法只在目标簇内允许为拖音让位（显示层仍以
+ *   人工字段为准）；目标簇之外的锁定指法逐字段保留；被拖音本身已在 `shiftDiatonic`
+ *   里解除人工锁、清空弦/品/左手（保留右手字母）；
+ * - 返回的是**未合入人工显示**的求解结果；调用方再用 [withManualFingering] 合入。
+ *
+ * 返回 null（无候选、目标找不到等）时调用方回退整曲求解。
+ */
+internal fun reSolvePitchClusters(
+    score: Score,
+    timeline: LinearTimeline,
+    previous: FingeringResult,
+    changedNoteIds: Set<String>,
+): FingeringResult? {
+    if (changedNoteIds.isEmpty()) return null
+    val selected = previous.candidates
+        .firstOrNull { it.candidate_rank == previous.selected_candidate_rank }
+        ?: previous.candidates.firstOrNull()
+        ?: return null
+    // 和解法同口径：同一 onset 的发声事件是一簇（休止与纯延音终点不产生手型）。
+    val groups = LinkedHashMap<Long, MutableList<LinearEvent>>()
+    for (event in timeline.events) {
+        if (event.is_rest) continue
+        val tie = event.source_event.tie
+        if (tie != null && tie.is_tie_stop && !tie.is_tie_start) continue
+        groups.getOrPut(event.onset_tick) { mutableListOf() }.add(event)
+    }
+    val clusters = groups.values.toList()
+    val targets = sortedSetOf<Int>()
+    for (i in clusters.indices) {
+        if (clusters[i].any { it.note_id in changedNoteIds }) {
+            targets += i
+            if (i > 0) targets += i - 1
+            if (i + 1 < clusters.size) targets += i + 1
+        }
+    }
+    if (targets.isEmpty()) return null
+    val targetEvents = targets.flatMap { clusters[it] }
+    val targetNoteIds = targetEvents.mapTo(HashSet()) { it.note_id }
+    val targetLinear = targetEvents.map { it.linear_index }
+    val allNoteIds = clusters.flatMap { it }.mapTo(HashSet()) { it.note_id }
+    val outsideNoteIds = allNoteIds - targetNoteIds
+    // 与当前 Score 对齐人工字段；目标簇内不写 user_modified，让它能为新音高重新求解。
+    val eventsByNote = score.measures.flatMap { it.voices }.flatMap { it.events }.associateBy { it.note_id }
+    val patchedAssignments = selected.assignments.map { a ->
+        val e = eventsByNote[a.note_id]
+        val userFull = e?.fingering_source == FingeringSource.USER && e.string_id != null && e.fret != null
+        if (userFull && e != null) {
+            a.copy(
+                string_id = e.string_id ?: a.string_id,
+                fret = e.fret ?: a.fret,
+                left_finger = if (e.fret == 0) null else e.left_finger,
+                right_finger = e.right_finger,
+                user_modified = false,
+            )
+        } else {
+            a.copy(user_modified = false)
+        }
+    }
+    val seed = FingeringResult(
+        version = previous.version,
+        timeline_revision = timeline.score_revision,
+        algo_version = previous.algo_version,
+        locked_note_ids = outsideNoteIds,
+        candidate_count = 1,
+        selected_candidate_rank = 1,
+        candidates = listOf(
+            selected.copy(
+                candidate_rank = 1,
+                assignments = patchedAssignments,
+            ),
+        ),
+        unsolvable = previous.unsolvable,
+    )
+    val resolved = directSolver(score).resolveLocal(timeline, seed, targetLinear)
+    // 临时锁只为局部窗口服务，不能留在结果里冒充用户锁。
+    return resolved.copy(locked_note_ids = previous.locked_note_ids - outsideNoteIds)
+}
 
 /**
  * 把 `Score` 里用户改过的指法合进求解结果，供六线谱显示。
@@ -547,8 +726,9 @@ internal fun DirectProofreadingPanel(
     var renderError by remember(model.decoded) { mutableStateOf<String?>(null) }
     LaunchedEffect(score) {
         renderError = null
+        val previousRender = render
         val result = runCatching {
-            withContext(Dispatchers.Default) { buildDirectRender(score) }
+            withContext(Dispatchers.Default) { buildDirectRender(score, previousRender) }
         }
         result.onSuccess { render = it }
             .onFailure { renderError = it.message ?: it::class.simpleName ?: "排版失败" }

@@ -4,6 +4,8 @@ import com.guitarscore.contract.Event
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.fingering.FingeringEditSession
+import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -214,6 +216,71 @@ class ProofreadingDirectEditsTest {
         assertEquals(3, assignment.fret)
         assertEquals(2, assignment.left_finger)
         assertEquals("p", assignment.right_finger)
+    }
+
+    @Test
+    fun pitchDragReSolvesOnlyClusterAndNeighboursAndKeepsLockedFingering() {
+        val score = parse(note("C", 4) + note("D", 4) + note("E", 4) + note("F", 4))
+        val ids = allEvents(score).map { it.note_id }
+        val dragged = ids[0]
+        val lockedAdjacent = ids[1]
+        val lockedFar = ids[3]
+        val base = buildDirectRender(score)
+        val baseAssignments = directAssignmentsByNote(base.fingering)
+
+        // 相邻簇锁定成当前求解值；远簇锁定成另一个物理可行指法，用来证明它没有被全局重排。
+        val adjacent = baseAssignments.getValue(lockedAdjacent)
+        var withAdjacentLock = requireNotNull(
+            ProofreadingEdits.applyManualFingering(
+                score, lockedAdjacent, adjacent.left_finger, adjacent.string_id, adjacent.right_finger, adjacent.fret,
+            ),
+        )
+        val adjacentRender = buildDirectRender(withAdjacentLock, base)
+        val adjacentTimeline = ScoreSemantics.expand(withAdjacentLock)
+        val session = FingeringEditSession(adjacentTimeline, adjacentRender.solverFingering)
+        val farCurrent = baseAssignments.getValue(lockedFar)
+        val farOption = session.optionsFor(lockedFar).first {
+            it.stringNumber != farCurrent.string_id || it.fret != farCurrent.fret
+        }
+        withAdjacentLock = requireNotNull(
+            ProofreadingEdits.applyManualFingering(
+                withAdjacentLock,
+                lockedFar,
+                farOption.leftFinger?.number,
+                farOption.stringNumber,
+                farCurrent.right_finger,
+                farOption.fret,
+            ),
+        )
+        val lockedRender = buildDirectRender(withAdjacentLock, adjacentRender)
+
+        val shifted = requireNotNull(ProofreadingEdits.shiftDiatonic(withAdjacentLock, dragged, 1))
+        val after = buildDirectRender(shifted, lockedRender)
+        val afterBase = directAssignmentsByNote(after.solverFingering)
+        assertEquals(
+            farOption.stringNumber,
+            afterBase.getValue(lockedFar).string_id,
+            "远簇指法不应被全局重排",
+        )
+        assertEquals(farOption.fret, afterBase.getValue(lockedFar).fret)
+        assertEquals(
+            farOption.leftFinger?.number,
+            afterBase.getValue(lockedFar).left_finger,
+        )
+
+        val afterDisplay = directAssignmentsByNote(after.fingering)
+        // 目标簇里的相邻锁定指法即使被求解器重算，显示仍以人工字段为准。
+        assertEquals(adjacent.string_id, afterDisplay.getValue(lockedAdjacent).string_id)
+        assertEquals(adjacent.fret, afterDisplay.getValue(lockedAdjacent).fret)
+        assertEquals(adjacent.left_finger, afterDisplay.getValue(lockedAdjacent).left_finger)
+        // 被拖音解除人工锁并按新音高拿到新的弦/品。
+        val oldDragged = directAssignmentsByNote(base.fingering).getValue(dragged)
+        val newDragged = afterDisplay.getValue(dragged)
+        assertTrue(
+            newDragged.string_id != oldDragged.string_id || newDragged.fret != oldDragged.fret,
+            "拖音后必须按新音高重解弦/品：old=$oldDragged new=$newDragged",
+        )
+        assertNull(allEvents(shifted).first { it.note_id == dragged }.fingering_source)
     }
 
     @Test
