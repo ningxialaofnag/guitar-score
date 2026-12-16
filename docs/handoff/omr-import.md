@@ -230,3 +230,16 @@ EOF
 - PNG 的 `eXIf` 块、TIFF 内其他元数据未处理。
 - Android 相机来源走的也是同一解码入口，逻辑上已覆盖，但本次验证用的是相册里的同一 JPEG，
   没有在模拟器相机上重拍一张带 EXIF 的竖图。
+
+## 9. N-24 样本在「文件」App 里可见（2026-12-16）
+
+- 发现：`ios/host/Info.plist` 只有 `UIFileSharingEnabled=true`，缺少
+  `LSSupportsOpeningDocumentsInPlace`。苹果要求文档共享的两个键同时为 YES；只设前者时
+  Finder 能看到 Documents，但「文件」App 不会列出本 App 的目录。此前预置到
+  `Documents/n24-pages/` 的 N-24 样本可能在测试者 iPad 的「文件」里看不到。
+- 修改：`ios/host/Info.plist` 补 `LSSupportsOpeningDocumentsInPlace=true`（注释记录了原因）。
+  识别导入的 `UIDocumentPickerViewController` 仍用 `asCopy=true`；`adoptPendingImports` 仍只扫
+  Documents 根，不会自动导入 `n24-pages/` 子目录里的样本。
+- 验证：重新签名构建并安装到 iPad，安装包 `Info.plist` 两个键均为 true；安装后 App 容器里的
+  `Documents/n24-pages/p01..p10.png` 仍为 10/10。设备当时锁屏，未进入「文件」App 目视确认
+  目录展示，也未在 Files 里重新点选样本。

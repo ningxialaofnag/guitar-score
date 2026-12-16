@@ -103,6 +103,10 @@
     <!-- Finder / 文件共享可直接往 Documents 放谱子（adoptPendingImports 扫描 Documents 根）。 -->
     <key>UIFileSharingEnabled</key>
     <true/>
+    <!-- T-0507 N-24：只设 UIFileSharingEnabled 时 Finder 可见，但「文件」App 不列出本 App 的
+         Documents；官方要求两个键同时为 YES，测试样本才能放在 n24-pages/ 里由测试者直接选。 -->
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
     <!-- T-0501：实时校准要听麦克风。iOS 17 起没有这一项会直接崩溃，不是弹窗。 -->
     <key>NSMicrophoneUsageDescription</key>
     <string>用于实时听音校准：听你弹到哪里、哪个音不准。录音只在本机处理，不上传。</string>

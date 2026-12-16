@@ -4,6 +4,13 @@
 > 设备、法务意见补齐**。本单把流程、样本、记录表和判据写成可照做的清单，不新增任何阈值。
 > 工程侧的判据出处：`docs/handoff/omr-homr-plan.md`（单页约 40 音 ≤3 分钟）、
 > `docs/handoff/omr-device-timing.md`（iPad M1 单页 ≤120 s）、ADR-011、`docs/handoff/mvd.md` N-24。
+>
+> **2026-12-16 08:18 执行状态**：N-24 的 10 张样本页已用 `devicectl device copy to` 放到这台 iPad 的
+> App 容器 `Documents/n24-pages/`（Files → 我的 iPad → 吉他谱务 → n24-pages）；随后 `copy from`
+> 核对 10/10 张 PNG 可读。为让「文件」App 真正列出本 App 的 Documents，本轮补了
+> `LSSupportsOpeningDocumentsInPlace=true`（见 `omr-import.md` §9），重新签名安装后样本仍是
+> 10/10。iPad 仍处于锁屏状态（08:15、08:17、08:18 的启动 App 均被 `Locked` 拒绝），
+> 因此 Files 里的展示位置、新调号行和 N-24 真人流程都尚未在真机目视确认；解锁后从 §1 开始。
 
 ## 0. 清单
 
@@ -52,6 +59,12 @@ T-0601 鸿蒙真机验收到手后按 `docs/handoff/harmony-compat.md` §5 的�
   iPad 即可；`truth/` 只给组织者核对，不要给测试者看。
 - 把 10 张 PNG 弄到 iPad 的「文件」App（隔空投送 / iCloud Drive / 数据线都行），**保留 `pXX.png` 文件名**；
   App 里用「识别导入 → 文件」按文件名选页。
+  - 本机已完成这一步：样本在 iPad 的 `吉他谱务` App 的 `Documents/n24-pages/`，即「文件」App 的
+    「我的 iPad → 吉他谱务 → n24-pages」。若从 App 的「文件」选择器看不到，再用隔空投送重传同一批
+    `dist/n24/pages/pXX.png`。
+- 组织者预检（**不是 N-24 证据**）：对 T-0008 清晰 10 页现有 OMR 输出跑
+  `score-lint check`，p01–p10 全部 **0 错误 / 0 警告 / 0 提示**；因此测试者在 App 里预计
+  不需要改音即可保存。若 App 界面与 CLI 预检不一致，以 App 和真人记录为准。
 - 参考：这 10 页在 homr-kotlin 基准上音符级 429/429（F1 1.000）；但 App 校对页还带乐理校验，
   实际显示的错误/警告以界面为准。**不需要改任何音、核对后直接保存，也是 N-24 的合法结果。**
 
