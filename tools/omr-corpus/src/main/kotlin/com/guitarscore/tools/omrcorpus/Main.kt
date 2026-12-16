@@ -93,6 +93,8 @@ internal fun usage(): Nothing {
                             [--dump-fingerings <tsv>]   # 左右手指法候选/挂接（只读诊断，不写 MusicXML）
                             [--guitar-8vb]   # 把未标 8vb 的普通 G2 按吉他惯例降八度
                             [--drop-duplicate-pitches]   # 回到 homr 参考行为：丢弃和弦内同音同位置重复音符
+                            [--skip-tab-systems]   # 复现 App 入口的 P3 策略：识别前把 TAB 系统带涂白
+                            [--skip-unknown-systems]   # 旧 App 行为：连同 UNKNOWN 系统带一起涂白（需配合 --skip-tab-systems；仅诊断）
 
         退出码：0 成功；2 用法/输入/内部错误。
         """.trimIndent(),

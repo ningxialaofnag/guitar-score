@@ -12,7 +12,10 @@ enum class StaffKind {
     /** 记谱谱表：五条线。 */
     NOTATION,
 
-    /** 六线 TAB：六条线。 */
+    /**
+     * 六线 TAB：六条线、且组内几乎没有符干（见 LayoutConfig.tabMaxStemColumns）。
+     * 六条线但带大量符干的组按五线谱+符梁误检处理，归 NOTATION。
+     */
     TAB,
 
     /** 线数不是 5 也不是 6（缺线、误检或特殊记谱）。保留在结果里，但不得送进五线谱引擎。 */

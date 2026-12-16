@@ -69,7 +69,7 @@ class LayoutDetector(
             return PageLayout(width, height, emptyList(), warnings)
         }
 
-        val systems = buildSystems(kept, width, height, warnings)
+        val systems = buildSystems(kept, width, height, warnings, mask)
         return PageLayout(width, height, systems, warnings)
     }
 
@@ -326,11 +326,64 @@ class LayoutDetector(
         else -> StaffKind.UNKNOWN
     }
 
+    /**
+     * 六线组里的「符干列」数：在谱线上下各一线距的纵向范围内，一条 x 列上最长的
+     * 连续暗像素长度落在 [2.2, 3.8] 倍线距的列数。真 TAB 只有小节线（≥4 倍线距）
+     * 和数字（≤1.5 倍），很少落在这个区间；五线谱的符干大量落在这里。
+     */
+    private fun verticalStemColumns(
+        mask: BooleanArray,
+        width: Int,
+        height: Int,
+        group: List<DetectedStaffLine>,
+    ): Int {
+        val pitch = medianGap(group)
+        if (pitch <= 0.0) return 0
+        val top = (group.first().y - pitch).toInt().coerceIn(0, height)
+        val bottom = (group.last().y + pitch).toInt().coerceIn(0, height)
+        if (bottom <= top) return 0
+        val left = medianEdge(group) { it.left }.coerceIn(0, width)
+        val right = medianEdge(group) { it.right }.coerceIn(left, width)
+        val minRun = pitch * 2.2
+        val maxRun = pitch * 3.8
+        var count = 0
+        for (x in left until right) {
+            var best = 0
+            var run = 0
+            for (y in top until bottom) {
+                if (mask[y * width + x]) {
+                    run++
+                    if (run > best) best = run
+                } else {
+                    run = 0
+                }
+            }
+            if (best >= minRun && best <= maxRun) count++
+        }
+        return count
+    }
+
+    private fun classifyGroup(
+        group: List<DetectedStaffLine>,
+        mask: BooleanArray,
+        width: Int,
+        height: Int,
+    ): StaffKind {
+        val lineCount = group.size
+        if (lineCount != 6) return classify(lineCount)
+        return if (verticalStemColumns(mask, width, height, group) > config.tabMaxStemColumns) {
+            StaffKind.NOTATION
+        } else {
+            StaffKind.TAB
+        }
+    }
+
     private fun buildSystems(
         groups: List<List<DetectedStaffLine>>,
         pageWidth: Int,
         pageHeight: Int,
         warnings: MutableList<String>,
+        mask: BooleanArray,
     ): List<StaffSystem> {
         val count = groups.size
         val pitches = DoubleArray(count) { medianGap(groups[it]) }
@@ -363,7 +416,7 @@ class LayoutDetector(
             if (bottom <= top) top = max(0, bottom - 1)
             prevBottom = bottom
 
-            val kind = classify(group.size)
+            val kind = classifyGroup(group, mask, pageWidth, pageHeight)
             if (kind == StaffKind.UNKNOWN) unknownCount++
             systems += StaffSystem(
                 index = i,

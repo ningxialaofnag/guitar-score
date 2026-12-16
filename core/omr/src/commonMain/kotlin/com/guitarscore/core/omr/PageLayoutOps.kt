@@ -20,6 +20,17 @@ import kotlin.math.min
 fun notationOnlyPage(image: GrayImage, layout: PageLayout): GrayImage =
     maskSystems(image, layout) { system -> system.kind != StaffKind.NOTATION }
 
+/**
+ * 只涂白 [StaffKind.TAB] 系统，[StaffKind.NOTATION] 与 [StaffKind.UNKNOWN] 都原样保留。
+ *
+ * 与 [notationOnlyPage] 的区别只在 UNKNOWN：版面检测把缺线/多线/被判掉的 4–6 线组归为
+ * UNKNOWN，其中很可能是扫描质量差的真五线谱（10 页真实老扫描里 4 页正是这样）。对 homr
+ * 管线把 UNKNOWN 也涂白会整段丢掉音乐；homr 自带的谱表检测能处理这些系统。TAB 仍绝不
+ * 送识别，守住「TAB 只由算法生成」的红线。
+ */
+fun tabOnlyPage(image: GrayImage, layout: PageLayout): GrayImage =
+    maskSystems(image, layout) { system -> system.kind == StaffKind.TAB }
+
 private fun maskSystems(
     image: GrayImage,
     layout: PageLayout,

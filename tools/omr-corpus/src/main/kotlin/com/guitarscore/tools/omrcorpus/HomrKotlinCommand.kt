@@ -45,6 +45,11 @@ internal fun homrKotlin(args: List<String>): Int {
     // 第 37 批：默认保留多声部同度的重复音符；--drop-duplicate-pitches 回到 homr
     // remove_duplicated_symbols 的参考行为（排查对照用）。
     val dropDuplicatePitches = args.contains("--drop-duplicate-pitches")
+    // App 入口（iOS/Android PageRecognition）开启 P3「跳过 TAB 系统」；加这个开关可在
+    // CLI 里复现 App 的同一路径（T-0008 真实老扫描 App 口径复跑）。
+    // --skip-unknown-systems 是旧 App 行为（UNKNOWN 也涂白），只用于诊断对照。
+    val skipTabSystems = args.contains("--skip-tab-systems")
+    val skipUnknownSystems = args.contains("--skip-unknown-systems")
 
     val image: BufferedImage = Files.newInputStream(page).use { ImageIO.read(it) }
         ?: error("无法解码图片：$page")
@@ -98,6 +103,8 @@ internal fun homrKotlin(args: List<String>): Int {
         val started = System.nanoTime()
         val result: HomrRecognitionResult = HomrPipeline(
             HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers),
+            skipTabSystems = skipTabSystems,
+            skipUnknownSystems = skipUnknownSystems,
             assumeGuitarOctaveClef = guitarOctave,
             keepDuplicatePitchNotes = !dropDuplicatePitches,
         ).recognizePage(
