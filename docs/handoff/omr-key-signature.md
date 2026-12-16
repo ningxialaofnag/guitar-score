@@ -78,6 +78,7 @@
   点「撤销」恢复 C 大调、F3、重做可用；再点 `G/Em` 并「保存到曲库」，
   得到 `mx-eef1bc870660e40920830100d7ec2b66`；用 `run-as` 读回保存的 MusicXML，
   含 `<fifths>1</fifths><mode>major</mode>`，首个受影响音写作 `F3 + <alter>1</alter>`。
+- 已用 `ios/sign_and_install.sh` 重装 iPad 真机包（`App installed`）；设备仍锁屏，`devicectl` 启动被系统拒绝（`Locked`），未在真机上点验新调号行；解锁后直接打开即可看到本版。
 - **iPad Pro 13（M5）模拟器 Release**：`--omr-demo` 清晰页 0 错 0 警，调号行与横向滚动
   按钮可见（截图 `ios-omr-key-signature-2026-12-16.png`）。未做模拟器触摸点击；真机仍锁屏。
   `--omr-demo` 需要构建时设置 `OMR_TEST_PAGE=docs/handoff/assets/render-page-1.png`，
