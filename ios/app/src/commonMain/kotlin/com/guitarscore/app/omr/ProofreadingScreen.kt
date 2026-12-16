@@ -90,6 +90,7 @@ internal fun ProofreadingScreen(
     onInsertEmptyMeasure: (Int) -> Unit,
     onAddFirstNoteToEmptyMeasure: (Int) -> String?,
     onReplaceRestWithFirstNote: (String) -> Unit,
+    onReplaceNoteWithRest: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -184,6 +185,7 @@ internal fun ProofreadingScreen(
                 onInsertEmptyMeasure = onInsertEmptyMeasure,
                 onAddFirstNoteToEmptyMeasure = onAddFirstNoteToEmptyMeasure,
                 onReplaceRestWithFirstNote = onReplaceRestWithFirstNote,
+                onReplaceNoteWithRest = onReplaceNoteWithRest,
                 onInsertNote = onInsertNote,
                 onSetNoteDuration = onSetNoteDuration,
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
@@ -452,6 +454,7 @@ private fun ReadyPanel(
     onInsertEmptyMeasure: (Int) -> Unit,
     onAddFirstNoteToEmptyMeasure: (Int) -> String?,
     onReplaceRestWithFirstNote: (String) -> Unit,
+    onReplaceNoteWithRest: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -574,6 +577,11 @@ private fun ReadyPanel(
                         if (newId != null) selectedNoteId = newId
                     },
                     onRestToFirstNote = { onReplaceRestWithFirstNote(selectedId) },
+                    onReplaceWithRest = { onReplaceNoteWithRest(selectedId) },
+                    noteToRestBlockReason = ProofreadingEdits.replaceNoteWithRestBlockReason(
+                        model.score,
+                        selectedId,
+                    ),
                     onSetDuration = onSetNoteDuration,
                 )
             }
@@ -1284,6 +1292,8 @@ private fun NoteEditControls(
     onDelete: () -> Unit,
     onInsert: (Boolean) -> Unit,
     onRestToFirstNote: () -> Unit,
+    onReplaceWithRest: () -> Unit,
+    noteToRestBlockReason: String?,
     onSetDuration: (String, Long) -> Unit,
 ) {
     val midi = pitchMidi ?: 0
@@ -1347,6 +1357,21 @@ private fun NoteEditControls(
         SmallButton("休止换音", isRest && durationTick > 0L) { onRestToFirstNote() }
         BasicText(
             text = "音符：复制所选音的音高与时值；休止：原位、同时值换成默认音高的音；装饰音不可作锚点",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(text = "休止", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
+        SmallButton("音换休止", noteToRestBlockReason == null) { onReplaceWithRest() }
+        BasicText(
+            text = noteToRestBlockReason
+                ?: "把所选音原位换成同时值休止符；和弦整组换成一条，可在右栏撤销",
             style = TextStyle(fontSize = 10.sp, color = MUTED),
             modifier = Modifier.weight(1f),
         )

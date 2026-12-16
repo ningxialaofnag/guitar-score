@@ -816,6 +816,13 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onReplaceNoteWithRest = { noteId ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.replaceNoteWithRest(current.model.score, noteId)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onInsertNote = { anchorId, before ->
                 val current = omrState as? OmrUiState.Ready
                 val inserted = current?.let {

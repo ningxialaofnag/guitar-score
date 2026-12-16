@@ -1326,6 +1326,138 @@ object ProofreadingEdits {
         return normalizeAccidentals(candidate, measureIndex)
     }
 
+    /** 音换休止的阻断原因；返回 null 表示可以换。 */
+    fun replaceNoteWithRestBlockReason(score: Score, noteId: String): String? {
+        val event = findEvent(score, noteId) ?: return "找不到这个音符"
+        return when {
+            event.is_rest -> "所选是休止符"
+            event.is_grace -> "装饰音没有时值，不能换成休止符"
+            event.duration_tick <= 0L -> "时值为 0，不能换成休止符"
+            else -> null
+        }
+    }
+
+    /**
+     * 把识别错认的音原位换成同时值休止符（休止换音的逆操作）。
+     *
+     * 规则：
+     * - 保留所选音的 `note_id`、onset、时值、声部/谱表与附点、力度；清空音高、临时记号、
+     *   指法、技法、装饰音、符干/符尾分组与延音/连音引用，得到解析器口径下的休止符。
+     * - 所选音属于和弦时，整组和弦成员一起移除，只在所选音的位置留一条休止符；
+     *   不会留下夹在其它和弦音里的休止符或悬空 `chord_id`。
+     * - 被换掉的音（含同组和弦成员）所在延音链的其余成员清空 `tie`；引用它们的连音线
+     *   整条移除并清掉其它事件的 `slur_ids`，与 `deleteNote` 一致。
+     * - 所在小节 `duration_ticks` 按剩余内容重算（口径同 `deleteNote`），后续 `start_tick`
+     *   顺次重算；正常和弦各成员同 onset/时值时小节长度不变。
+     * - 不接受休止符、装饰音、时值 ≤ 0 与未知 id。
+     */
+    fun replaceNoteWithRest(score: Score, noteId: String): Score? {
+        if (replaceNoteWithRestBlockReason(score, noteId) != null) return null
+        var measureIndex = -1
+        var target: Event? = null
+        for (mi in score.measures.indices) {
+            val found = score.measures[mi].voices
+                .flatMap { it.events }
+                .firstOrNull { it.note_id == noteId }
+            if (found != null) {
+                measureIndex = mi
+                target = found
+                break
+            }
+        }
+        val event = target ?: return null
+
+        val chordMembers = if (event.chord_id == null) {
+            emptyList()
+        } else {
+            score.measures[measureIndex].voices
+                .flatMap { it.events }
+                .filter { it.chord_id == event.chord_id }
+        }
+        val replacedIds = (chordMembers + event).mapTo(mutableSetOf()) { it.note_id }
+        val removedIds = replacedIds - noteId
+        val removedTieGroups = (chordMembers + event)
+            .mapNotNull { it.tie?.tie_group_id }
+            .toSet()
+        val removedSlurIds = score.slurs
+            .filter { it.from_note_id in replacedIds || it.to_note_id in replacedIds }
+            .mapTo(mutableSetOf()) { it.slur_id }
+
+        val rest = event.copy(
+            pitch_midi = null,
+            pitch_name = null,
+            step = null,
+            alter = null,
+            octave = null,
+            accidental_display = null,
+            is_rest = true,
+            is_grace = false,
+            grace_steal_time = null,
+            grace_type = null,
+            grace_slash = null,
+            chord_id = null,
+            tie = null,
+            slur_ids = emptyList(),
+            articulations = emptyList(),
+            ornaments = emptyList(),
+            techniques = null,
+            velocity = null,
+            stem_direction = null,
+            beam_group_id = null,
+            string_id = null,
+            fret = null,
+            left_finger = null,
+            right_finger = null,
+            fingering_confidence = null,
+            fingering_source = null,
+            review_status = null,
+        )
+
+        fun cleanup(e: Event): Event {
+            var next = e
+            if (removedTieGroups.isNotEmpty() && next.tie?.tie_group_id in removedTieGroups) {
+                next = next.copy(tie = null)
+            }
+            if (removedSlurIds.isNotEmpty() && next.slur_ids.any { it in removedSlurIds }) {
+                next = next.copy(slur_ids = next.slur_ids.filterNot { it in removedSlurIds })
+            }
+            return next
+        }
+
+        val cleaned = score.measures.mapIndexed { mi, measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events
+                            .filter { it.note_id !in removedIds }
+                            .map { if (it.note_id == noteId) rest else cleanup(it) },
+                    )
+                },
+            )
+        }
+        val editedMeasure = cleaned[measureIndex]
+        val contentEnd = editedMeasure.voices
+            .flatMap { it.events }
+            .maxOfOrNull { it.onset_tick + it.duration_tick }
+        val newMeasure = editedMeasure.copy(
+            duration_ticks = contentEnd ?: nominalMeasureTicks(score, measureIndex),
+        )
+        val newMeasures = cleaned.mapIndexed { index, measure ->
+            if (index == measureIndex) newMeasure else measure
+        }
+        var start = 0L
+        val retimed = newMeasures.map { measure ->
+            val withStart = measure.copy(start_tick = start)
+            start += withStart.duration_ticks
+            withStart
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = retimed,
+            slurs = score.slurs.filter { it.slur_id !in removedSlurIds },
+        )
+    }
+
     /** 新音默认音高：同 part 之前最近的有音高音；没有则用同 part 的谱号八度位移配 E4。 */
     private data class FirstNotePitch(
         val pitchMidi: Int,
