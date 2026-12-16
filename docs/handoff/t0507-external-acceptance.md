@@ -14,7 +14,7 @@
 > **08:24 补**：同一 Release 构建在 iPad 模拟器上正常启动并进入校对页（64 音 / 0 错 / 0 警，
 > 4961 ms，调号行可见）；模拟器「文件」App 已列出本 App 的 `n24-pages` 目录及 p01–p10 共
 > 10 项（`ios-files-n24-pages-2026-12-16.png`）。真机上仍需解锁确认入口并开始 N-24。
-> **08:40 复查**：iPad 仍未解锁，`devicectl` 启动再次返回 `Locked`。
+> **09:06 复查**：iPad 仍未解锁（08:40、09:06 两次 `devicectl` 启动均返回 `Locked`）。
 > 给四类外部对象的邀请文案、测试者说明和法务问询已整理为 `docs/handoff/t0507-outreach.md`
 > （测试者说明 `t0507-tester-instructions.md`、法务问询 `t0507-legal-inquiry.md`、
 > 邀请文案 `t0507-invite-messages.md`）；可直接发送的 zip/PDF 路径见该文件第一节。
