@@ -4248,6 +4248,37 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `ios/app`（`HomrOmrAdapter.kt`、`OmrProofreading.kt`、`ProofreadingDirectScreen.kt`、
   `ProofreadingScreen.kt`、`App.kt`）、新增测试、`docs/handoff/proofreading-direct-2.md`（新）。
 
+### ADR-078：让六线谱自己读节奏——TAB 节奏字形与中间带指法（T-0301）
+
+- 状态：已采用（2026-12-16）
+- 背景：用户给出两张吉他 TAB 参考图，要求借鉴其表示法：六线谱自己要有节奏（符干/符尾/
+  符杠）与连音/延音，左右手指标记放在五线谱与六线谱之间的空白带，谱行上方可标和弦。
+  在此之前 L-D8 把右手 pima 放在六线谱下方；六线谱本身没有节奏字形，节奏只画在五线谱。
+- 决定：
+  1. 右手 pima 从 `BELOW_TAB` 移到 `ABOVE_TAB`，与左手圈号共用谱表间带；左手先占最靠近
+     首线的一行，pima 在其上方叠放。`VerticalSpacing` 的 gap 需求按左手去重圈号 +
+     右手 pima 实际发射数计算；`SystemVerticalExtents` 同步。ABOVE_TAB 的避让不再受
+     4 space 位移上限，改用该区高度；TAB 区品位数字仍受原上限。
+  2. 六线谱下方新增开放字形 `tab_stem`/`tab_flag`/`tab_beam`：直接复用五线谱的
+     `RhythmPlan`（同一声部/时值/符杠组/短桩规则），符干一律向下，符杠水平放在末端，
+     次层向上叠。起点让过末弦数字盒，符干长度按符尾高度补足，避免符尾回到数字上。
+  3. TAB 节奏不进入 `VerticalAvoidance`，由 `SystemVerticalExtents` 按实测底边撑高下留白；
+     力度改排在 TAB 节奏之下（无节奏时贴六线谱下沿）。
+  4. FULL/PERFORMANCE/MINIMAL 都保留 TAB 节奏；NONE 隐藏。契约/schema/MusicXML/
+     `RenderRules` 不改，`LayoutRules` 1.19.0、`ENGINE_VERSION` 0.30.0。
+- 依据：`:core:layout:jvmTest` 269→271（新增 `TabRhythmGlyphTest` 2 例）、全仓
+  `jvmTest` 1584→1586 项 0 失败；`:ui:jvmTest` 102、`:ios:app:jvmTest` 285 不变；
+  iOS arm64 三模块与 Android `assembleDebug` 通过；27/29 视觉基线按新几何重出并逐张
+  查看，视觉回归 29/29 0 px（基线 631→649 KB）。
+- 后果：默认竖屏每页从 7 行变 6 行（TAB 节奏实测撑高下留白），1 space 弦距从 9 行变
+  7 行；pima 不再出现于六线谱下方。TAB 侧尚无延音/连音弧、`sl.`/`H`/`P` 技法字母、休止符
+  与装饰音节奏；多声部 TAB 符干可能重叠；pima 未按字母去重；尚未做和弦名/指板图。
+  详见 `docs/handoff/tab-rhythm.md`。
+- 影响：`core/layout`（`LayoutRules.kt`、`GlyphFactory.kt`、`VerticalZones.kt`、
+  `VerticalSpacing.kt`、`VerticalAvoidance.kt`、`SystemVerticalExtents.kt`、
+  `ScoreLayoutEngine.kt`、`MinWidthModel.kt` 及测试）、`ui/SystemPainter.kt`、
+  `core-test/visual` 27 张基线 + manifest、`docs/handoff/tab-rhythm.md`（新）。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
