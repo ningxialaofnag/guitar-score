@@ -32,6 +32,7 @@ iOS P3 校对页落地时只能把 `SLUR_PITCH_SAME` 转成延音线、对其余
 - 由原事件自身的「记谱音高 − 实音」差保留谱号八度位移：书写值随实音同向平移。
   例如 8vb 谱号下书写 C4 / 实音 C3，升半音后为书写 C#4 / 实音 C#3。
 - 升号/降号拼写按当前生效调号（`key_signatures` 五度圈）选择；本轮不改变调号。
+  只换等音写法、不升降音高的「拼写」行已由 [omr-enharmonic-spelling.md](omr-enharmonic-spelling.md) 补上。
 - **小节内临时记号归一化**：改写一个音后，用 `ScoreSemantics.resolveAccidentals`
   反复检查该小节，直到每个音的 `resolved_alter` 等于其书写 `alter`：
   - 没有记号但会被调号/前文带成别的 alter → 补显式记号（如 ♯、♮、♭）；
