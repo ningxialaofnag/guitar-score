@@ -82,6 +82,14 @@ internal fun originalNameFromStoredName(fileName: String): String =
 
 class OriginalLibrary(private val store: OriginalScoreStore) {
 
+    /**
+     * P2-12：条目列表只需要页数，不需要每次调用都把整份原谱读进来重新解析。
+     * 原谱 id 由内容哈希生成，同一 id+文件名 的页数在本次进程内不会变；缓存命中时
+     * 连 store.read 都不调用。写/删时按 id 失效，导入时直接用已读字节预热。
+     * （跨进程重启后的首次扫描仍需解析一次精确页数。）
+     */
+    private val pageCountCache = mutableMapOf<Pair<String, String>, Int>()
+
     fun entries(): List<OriginalEntry> {
         val links = store.readLinks()
         return store.list()
@@ -93,8 +101,13 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
         store.list().firstOrNull { it.id == id }?.let { entryOf(it, store.readLinks()[id]) }
 
     private fun entryOf(ref: OriginalFileRef, linkedScoreId: String?): OriginalEntry? {
-        val bytes = store.read(ref.id) ?: return null
-        val pageCount = runCatching { recognitionPageCount(bytes, ref.name) }.getOrDefault(1)
+        val cacheKey = ref.id to ref.name
+        val pageCount = pageCountCache[cacheKey] ?: run {
+            val bytes = store.read(ref.id) ?: return null
+            runCatching { recognitionPageCount(bytes, ref.name) }
+                .getOrDefault(1)
+                .also { pageCountCache[cacheKey] = it }
+        }
         return OriginalEntry(
             id = ref.id,
             name = ref.name,
@@ -112,11 +125,13 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
         require(bytes.isNotEmpty()) { "原乐谱文件为空" }
         val id = sha256Hex(bytes).take(16)
         check(store.write(id, name, bytes)) { "无法写入原乐谱：$name" }
+        val pageCount = runCatching { recognitionPageCount(bytes, name) }.getOrDefault(1).coerceAtLeast(1)
+        pageCountCache[id to name] = pageCount
         return entry(id) ?: OriginalEntry(
             id = id,
             name = name,
             kind = if (isPdfName(name)) "PDF" else "图片",
-            pageCount = 1,
+            pageCount = pageCount,
         )
     }
 
@@ -148,6 +163,7 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
     fun delete(id: String): Boolean {
         val links = store.readLinks().toMutableMap()
         val removed = store.delete(id)
+        pageCountCache.keys.removeAll { it.first == id }
         if (links.remove(id) != null) store.writeLinks(links)
         return removed
     }

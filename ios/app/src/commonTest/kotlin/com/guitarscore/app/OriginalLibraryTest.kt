@@ -10,11 +10,15 @@ import kotlin.test.assertTrue
 private class MemoryOriginalStore : OriginalScoreStore {
     private val files = LinkedHashMap<String, Pair<String, ByteArray>>()
     private var links = emptyMap<String, String>()
+    var readCount: Int = 0
 
     override fun list(): List<OriginalFileRef> =
         files.map { (id, value) -> OriginalFileRef(id, value.first) }
 
-    override fun read(id: String): ByteArray? = files[id]?.second
+    override fun read(id: String): ByteArray? {
+        readCount++
+        return files[id]?.second
+    }
 
     override fun write(id: String, name: String, bytes: ByteArray): Boolean {
         files[id] = name to bytes
@@ -118,5 +122,27 @@ class OriginalLibraryTest {
         assertTrue(stored.endsWith(".pdf"))
         assertEquals(id, originalIdFromStoredName(stored))
         assertEquals(stored.substringAfter("__"), originalNameFromStoredName(stored))
+    }
+
+    @Test
+    fun entriesReuseCachedPageCountsWithoutRereadingEveryOriginal() {
+        val store = MemoryOriginalStore()
+        val library = OriginalLibrary(store)
+        val entry = library.import("scan.png", byteArrayOf(1, 2, 3, 4))
+        assertEquals(1, entry.pageCount)
+        val afterImport = store.readCount
+
+        repeat(3) {
+            val listed = library.entries().single()
+            assertEquals(1, listed.pageCount)
+            assertEquals(entry.id, listed.id)
+        }
+        assertEquals(afterImport, store.readCount, "P2-12：缓存命中后列条目不应再读整份原谱")
+
+        // 删除后同 id+文件名再次导入必须重新预热，不能沿用旧缓存。
+        assertTrue(library.delete(entry.id))
+        val again = library.import("scan.png", byteArrayOf(1, 2, 3, 4))
+        assertEquals(1, again.pageCount)
+        assertEquals(entry.id, again.id)
     }
 }
