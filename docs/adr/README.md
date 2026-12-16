@@ -3999,6 +3999,49 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `tuner/TunerStaffTest.kt`（新））、`docs/handoff/tuner-staff.md`（新）、
   `docs/handoff/tuner-metronome.md`、`agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-071：校对页人工指法直接写三通道并记 USER 来源（T-0507）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A0（T-0507 P3 校对补齐，A4 执行）
+- 相关任务卡：T-0507（识别通道）
+- 证据：`ProofreadingEdits.applyManualFingering`、`ManualFingeringControls`、`改指法`
+  入口；`ProofreadingFlowTest` 57→58、`:ios:app:jvmTest` 229→230、全仓 `jvmTest`
+  1521→1522 全绿；Android Pixel Tablet API 36 模拟器真实点击、保存取回两版 MusicXML
+  与 `score-lint check` 0 问题；重跑延音线逐段断开 E2E 无回归；详见
+  [`docs/handoff/omr-manual-fingering.md`](../handoff/omr-manual-fingering.md)。
+
+#### 背景
+
+- 现有指法编辑只提供「采用 OMR 候选」：圈号可作弦号或左手，未圈 0–4 作左手，
+  右手字母作 p/i/m/a；候选漏检、原谱没印或想改成候选外的值时没有入口，误点候选后
+  也无法清除本音指法。
+- 契约一个 `Event` 只有一个 `fingering_source`，而三个指法字段（弦号、左手、右手）
+  共享它；人工写入任一通道时如何标记来源需要定一个口径。
+
+#### 决定
+
+1. 新增 `ProofreadingEdits.applyManualFingering(score, noteId, leftFinger, stringNumber,
+   rightLetter)`，三个参数原样写入对应字段，允许 null；三者全 null 即清除。
+2. 人工写入把 `fingering_source` 记为 `FingeringSource.USER` 并清空
+   `fingering_confidence`；三通道全空时来源清 null。目标状态相同时不升 revision。
+3. 既有「采用候选」接口保持 `ORIGINAL_PRINT`，不经过人工入口；界面人工区与候选区并存。
+4. 人工入口默认收起，选中音后由「改指法」展开，换选音符自动收起；这样不改变既有
+   左侧编辑区默认高度，延音线等后续行仍可见。
+5. 不校验音高与弦号是否相容；矛盾留给乐理校验提示。空弦 0 仍按契约不写入。
+
+#### 后果
+
+- 正面：候选漏检或原谱无指法时也能手工补齐；误识别/误点可一键清掉本音指法；
+  人工值与候选值来源可区分；沿既有导出写 `<string>`/`<fingering>`/`<pluck>`，
+  保存/撤销/未保存提示行为一致。
+- 代价/已知边界：人工改一个通道会把该音全部指法来源标 `USER`（契约单来源字段）；
+  空弦 0 无法写；只能改选中音，无批量；不检验弦/音高相容性；不重绘原图数字。
+- 未做/保留：和弦指法联动、多选、指法候选置信度人工覆盖、真机 iPad 点验
+  （设备仍锁屏）、Android 真机与手机窄屏走查。
+- 影响：`ios/app`（`omr/OmrProofreading.kt`、`omr/ProofreadingScreen.kt`、`App.kt`、
+  `omr/ProofreadingFlowTest.kt`）、`docs/handoff/omr-manual-fingering.md`（新）、
+  `agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
