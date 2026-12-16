@@ -228,7 +228,7 @@
 | W4–W6 | 18–32 | 1 | 0 | 1 | `░░░░░░░░░░` 0% |
 | **合计** | 0–32 | **41** | **39** | **2** | `██████████` 95% |
 
-> 2026-12-16（T-0301 L-D14 TAB 自身节奏 + 谱表间左右手指法）：按用户给出的吉他 TAB 参考图，六线谱新增 tab_stem/tab_flag/tab_beam（复用五线谱 RhythmPlan：同声部/时值/符杠组/短桩规则），符干一律向下、符杠水平在末端，TAB 节奏不入纵向避让而由实测下留白撑高；右手 pima 从 BELOW_TAB 移到 ABOVE_TAB，与左手圈号共用谱表间带（左手贴首线、pima 在其上），gap 按圈号+pima 实际数计算；力度改排 TAB 节奏之下。FULL/PERFORMANCE/MINIMAL 保留 TAB 节奏，NONE 隐藏；规则 1.19.0、引擎 0.30.0，契约/RenderRules 未改。默认竖屏每页 7→6 行（1 space 反事实 9→7 行）。:core:layout:jvmTest 269→271、全仓 jvmTest 1584→1586 项 0 失败，:ui:jvmTest 102 与 :ios:app:jvmTest 285 不变；iOS arm64 三模块、Android assembleDebug 通过；视觉 27/29 张重出并逐张查看、29/29 0 px（基线 631→649 KB）；G0 代码 0fd5696（A3，视觉跳过）、视觉 c50724b（A7，含视觉）通过。限制：TAB 侧尚无延音/连音弧、sl./H/P 技法字母、休止与装饰音节奏；多声部 TAB 符干可能重叠；pima 未按字母去重；和弦名/指板图未做；iPad/Android 未重新点验。下一步：TAB 弧线/技法字母、和弦名字段与 MusicXML harmony。见 docs/handoff/tab-rhythm.md、ADR-078。
+> 2026-12-16（T-0301 L-D15 六线谱自身弧与 H/P/sl. 字母）：六线谱新增 tab_tie/tab_slur/tab_technique 开放字形；在首线之上开专用弧带（高=2×本行最大拱高+端点偏移），TAB 弧端点贴品位数字宽、统一向上拱，跨行连音复用行尾/行首半弧；H/P/sl. 字母在弧内、每 slur 只出一次。弧带高度经 tabArcLaneSpacesBySystem 同传 VerticalSpacing/SystemVerticalExtents/GlyphFactory，左右手指法相对五线谱不移动；无弧行与 L-D14 逐位一致。规则 1.20.0、引擎 0.31.0，契约/RenderRules 未改。新增 TabArcGlyphTest 6 例、RendererContractTest 1 例并更新 ArcExtentsTest：:core:layout:jvmTest 271→277、:ui:jvmTest 102→103、:ios:app:jvmTest 285，全仓 jvmTest 1593 项 0 失败；iOS arm64 与 Android assembleDebug 通过；视觉新增 30-tab-arcs 并重出 07/08/13/20/29 五张，30/30 0 px（基线 649→673 KB）。限制：TAB 弧在公共弧带不按弦位起伏、同侧不做错层、缺弦/缺品不画、NONE 隐藏；和弦名/指板图、休止/装饰音 TAB 节奏未做；iPad/Android 未重新点验。下一步：和弦名字段与 MusicXML harmony、指板图。见 docs/handoff/tab-arcs.md、ADR-079。
 >
 > 更新：2026-12-16 · 逐卡明细见 [docs/PROGRESS.md](docs/PROGRESS.md)
 <!-- PROGRESS:END -->
