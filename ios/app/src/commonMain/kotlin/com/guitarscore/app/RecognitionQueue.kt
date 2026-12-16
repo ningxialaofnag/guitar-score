@@ -1,0 +1,201 @@
+package com.guitarscore.app
+
+import com.guitarscore.app.omr.PickedRecognitionFile
+
+/** 应用内识别队列的任务状态。真后台（退到系统后台继续推理）不在本阶段范围。 */
+enum class RecognitionJobStatus(val label: String) {
+    QUEUED("排队中"),
+    RUNNING("识别中"),
+    DONE("已识别"),
+    FAILED("失败"),
+    CANCELLED("已取消"),
+}
+
+/** 队列中的一页。原乐谱在入队时已经归档，失败/取消都不会丢原文件。 */
+data class RecognitionJob<T>(
+    val id: String,
+    val file: PickedRecognitionFile,
+    val pageIndex: Int,
+    val pageCount: Int,
+    val originalId: String? = null,
+    /** 只有本批第一页更新 SourceLink，避免多页 PDF 的后一页把链接抢走。 */
+    val linkOriginal: Boolean = true,
+    val status: RecognitionJobStatus = RecognitionJobStatus.QUEUED,
+    val progress: String = "排队中",
+    val message: String? = null,
+    val result: T? = null,
+    /** 识别完成后自动入库得到的指法谱 id；保存失败时可为 null。 */
+    val scoreId: String? = null,
+) {
+    val pageLabel: String
+        get() = if (pageCount > 1) "第 ${pageIndex + 1}/${pageCount} 页" else "单页"
+
+    val displayTitle: String
+        get() = "${file.name} · $pageLabel"
+}
+
+/**
+ * 纯状态机：多页/多本排队，一次只跑一项；UI 层负责启动识别与保存。
+ * 用泛型 [T] 保存结果，测试可以用轻量字符串跑状态迁移。
+ */
+data class RecognitionQueue<T>(
+    val jobs: List<RecognitionJob<T>> = emptyList(),
+    val nextId: Long = 1,
+) {
+    val running: RecognitionJob<T>?
+        get() = jobs.firstOrNull { it.status == RecognitionJobStatus.RUNNING }
+
+    val queuedCount: Int get() = jobs.count { it.status == RecognitionJobStatus.QUEUED }
+    val doneCount: Int get() = jobs.count { it.status == RecognitionJobStatus.DONE }
+    val failedCount: Int get() = jobs.count { it.status == RecognitionJobStatus.FAILED }
+    val cancelledCount: Int get() = jobs.count { it.status == RecognitionJobStatus.CANCELLED }
+    val activeCount: Int get() = queuedCount + if (running == null) 0 else 1
+    val hasUnfinished: Boolean get() = activeCount > 0
+
+    /** 顶部细条的摘要，例如「识别中 3/8 页 · 65%」。 */
+    val headline: String
+        get() {
+            val current = running
+            return when {
+                current != null ->
+                    "识别中 ${doneCount + 1}/${jobs.size} 页 · ${recognitionProgressPercent(current.progress)}%"
+                queuedCount > 0 -> "排队 ${queuedCount} 页"
+                doneCount > 0 -> "识别完成 ${doneCount} 页"
+                failedCount > 0 -> "识别失败 ${failedCount} 页"
+                cancelledCount > 0 -> "已取消 ${cancelledCount} 页"
+                else -> ""
+            }
+        }
+
+    fun enqueue(
+        file: PickedRecognitionFile,
+        pageIndex: Int,
+        pageCount: Int,
+        originalId: String? = null,
+        linkOriginal: Boolean = true,
+    ): Pair<RecognitionQueue<T>, RecognitionJob<T>> {
+        val job = RecognitionJob<T>(
+            id = "rq-$nextId",
+            file = file,
+            pageIndex = pageIndex,
+            pageCount = pageCount.coerceAtLeast(1),
+            originalId = originalId,
+            linkOriginal = linkOriginal,
+        )
+        return copy(jobs = jobs + job, nextId = nextId + 1) to job
+    }
+
+    /** 没有运行中的任务时，取出最早一个排队项并标记为运行。 */
+    fun startNext(): Pair<RecognitionQueue<T>, RecognitionJob<T>?> {
+        if (running != null) return this to null
+        val next = jobs.firstOrNull { it.status == RecognitionJobStatus.QUEUED } ?: return this to null
+        val started = next.copy(status = RecognitionJobStatus.RUNNING, progress = "准备")
+        return copy(jobs = jobs.map { if (it.id == next.id) started else it }) to started
+    }
+
+    fun progress(id: String, text: String): RecognitionQueue<T> =
+        copy(jobs = jobs.map {
+            if (it.id == id && it.status == RecognitionJobStatus.RUNNING) it.copy(progress = text) else it
+        })
+
+    fun complete(
+        id: String,
+        result: T,
+        scoreId: String?,
+        message: String? = null,
+    ): RecognitionQueue<T> =
+        copy(jobs = jobs.map {
+            if (it.id == id) {
+                it.copy(
+                    status = RecognitionJobStatus.DONE,
+                    progress = "完成",
+                    result = result,
+                    scoreId = scoreId,
+                    message = message,
+                )
+            } else {
+                it
+            }
+        })
+
+    fun fail(id: String, message: String): RecognitionQueue<T> =
+        copy(jobs = jobs.map {
+            if (it.id == id) {
+                it.copy(
+                    status = RecognitionJobStatus.FAILED,
+                    progress = "失败",
+                    message = message,
+                    result = null,
+                    scoreId = null,
+                )
+            } else {
+                it
+            }
+        })
+
+    fun cancel(id: String): RecognitionQueue<T> =
+        copy(jobs = jobs.map {
+            if (it.id == id && it.status in setOf(RecognitionJobStatus.QUEUED, RecognitionJobStatus.RUNNING)) {
+                it.copy(
+                    status = RecognitionJobStatus.CANCELLED,
+                    progress = "已取消",
+                    message = "已取消",
+                    result = null,
+                    scoreId = null,
+                )
+            } else {
+                it
+            }
+        })
+
+    /** 失败/取消的页可以重排；原乐谱 id 与页码保持不变，重新跑识别。 */
+    fun retry(id: String): RecognitionQueue<T> =
+        copy(jobs = jobs.map {
+            if (it.id == id && it.status in setOf(RecognitionJobStatus.FAILED, RecognitionJobStatus.CANCELLED)) {
+                it.copy(
+                    status = RecognitionJobStatus.QUEUED,
+                    progress = "排队中",
+                    message = null,
+                    result = null,
+                    scoreId = null,
+                )
+            } else {
+                it
+            }
+        })
+
+    /** 运行中的任务要先取消；其余状态可以直接移除。 */
+    fun remove(id: String): RecognitionQueue<T> =
+        copy(jobs = jobs.filterNot { it.id == id && it.status != RecognitionJobStatus.RUNNING })
+
+    fun clearFinished(): RecognitionQueue<T> = copy(
+        jobs = jobs.filter {
+            it.status == RecognitionJobStatus.QUEUED || it.status == RecognitionJobStatus.RUNNING
+        },
+    )
+}
+
+private val noteProgress = Regex("识别音符\\s+(\\d+)/(\\d+)")
+
+/**
+ * 把 homr 的阶段文字换算成粗略百分比。只用于不碍事的细条，不参与任何识别判断。
+ */
+fun recognitionProgressPercent(progress: String): Int {
+    noteProgress.find(progress)?.let { match ->
+        val done = match.groupValues[1].toIntOrNull() ?: 0
+        val total = match.groupValues[2].toIntOrNull() ?: 0
+        if (total > 0) return (35 + 55.0 * done / total).toInt().coerceIn(35, 90)
+    }
+    return when {
+        progress.startsWith("解码") -> 3
+        progress.startsWith("页面质量") -> 8
+        progress.startsWith("加载模型") -> 15
+        progress.startsWith("预处理") -> 22
+        progress.startsWith("分割") -> 30
+        progress.startsWith("检测到") -> 35
+        progress.startsWith("生成 MusicXML") -> 94
+        progress.startsWith("乐理校验") -> 98
+        progress.startsWith("准备") -> 1
+        else -> 5
+    }
+}
