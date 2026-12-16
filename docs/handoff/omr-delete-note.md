@@ -88,7 +88,8 @@ Debug 包、`n24-app-p01.png`（清晰页，识别 9461 ms、64 音、0 错 0 �
 
 ## 限制
 
-- 只支持删除，不支持新增缺音；小节增删/拆分仍无界面（见 [`omr-proofreading-edits.md`](omr-proofreading-edits.md)）。
+- 删音只支持删除；新增缺音已由 [`omr-insert-note.md`](omr-insert-note.md) 补上，
+  小节增删/拆分仍无界面（见 [`omr-proofreading-edits.md`](omr-proofreading-edits.md)）。
 - 真机（iPad）本轮未点验：设备仍锁屏，Android 已在模拟器真实点击验证，未在 Android 真机验证。
 - 用删音修真实老扫描页的那 8 个多出音尚未逐页走界面；本轮只验证了清晰页删音链路与保存/导出。
 - 删除后若小节长度暂时与拍号不符，需要继续用时值（或拍号）修正，或「确认保留」该错误；本轮不自动改拍号。
