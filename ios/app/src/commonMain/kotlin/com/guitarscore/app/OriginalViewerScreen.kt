@@ -57,7 +57,7 @@ internal fun OriginalViewerScreen(
     entry: OriginalEntry,
     bytes: ByteArray,
     initialPage: Int,
-    linkedScoreTitle: String?,
+    linkedScoreTitles: Map<String, String>,
     onPageChange: (Int) -> Unit,
     onOpenScore: (String) -> Unit,
     onRecognizeThisPage: (Int) -> Unit,
@@ -121,10 +121,18 @@ internal fun OriginalViewerScreen(
                     maxLines = 1,
                 )
             }
-            if (entry.linkedScoreId != null && linkedScoreTitle != null) {
-                ViewerPill("打开指法谱 · $linkedScoreTitle") { onOpenScore(entry.linkedScoreId) }
+            // P2-9：当前页有自己的指法谱时优先打开它；否则回退到本原谱首个链接，
+            // 并在按钮上写清是哪一页，避免多页 PDF 的链接看起来指错页。
+            val pageScoreId = entry.linkedScoreForPage(page)
+            val openScoreId = pageScoreId ?: entry.linkedScoreId
+            val openPage = pageScoreId?.let { page } ?: entry.linkedScorePage
+            val openScoreTitle = openScoreId?.let { linkedScoreTitles[it] }
+            if (openScoreId != null && openScoreTitle != null && openPage != null) {
+                ViewerPill("打开指法谱 · 第 ${openPage + 1} 页 · $openScoreTitle") {
+                    onOpenScore(openScoreId)
+                }
             }
-            ViewerPill(if (entry.linkedScoreId == null) "识别成指法谱" else "识别此页") {
+            ViewerPill(if (entry.linkedScoreForPage(page) == null) "识别此页" else "重新识别此页") {
                 onRecognizeThisPage(page)
             }
             ViewerPill("导出原谱") {

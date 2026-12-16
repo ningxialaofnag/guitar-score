@@ -18,8 +18,6 @@ data class RecognitionJob<T>(
     val pageIndex: Int,
     val pageCount: Int,
     val originalId: String? = null,
-    /** 只有本批第一页更新 SourceLink，避免多页 PDF 的后一页把链接抢走。 */
-    val linkOriginal: Boolean = true,
     val status: RecognitionJobStatus = RecognitionJobStatus.QUEUED,
     /**
      * 第几次尝试（第 1 轮审计：旧尝试收尾不能覆盖「已重试」的新尝试）。
@@ -77,7 +75,6 @@ data class RecognitionQueue<T>(
         pageIndex: Int,
         pageCount: Int,
         originalId: String? = null,
-        linkOriginal: Boolean = true,
     ): Pair<RecognitionQueue<T>, RecognitionJob<T>> {
         val job = RecognitionJob<T>(
             id = "rq-$nextId",
@@ -85,7 +82,6 @@ data class RecognitionQueue<T>(
             pageIndex = pageIndex,
             pageCount = pageCount.coerceAtLeast(1),
             originalId = originalId,
-            linkOriginal = linkOriginal,
         )
         return copy(jobs = jobs + job, nextId = nextId + 1) to job
     }

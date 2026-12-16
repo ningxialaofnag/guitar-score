@@ -71,6 +71,12 @@ class UserLibrary(private val store: UserScoreStore) {
         require(isSafeScoreId(id)) {
             "score_id 只允许字母、数字、点、下划线、连字符（1–80 字符）：$id"
         }
+        // R-2：iOS/macOS/Android 的默认文件系统大小写不敏感，ABC 与 abc 会落到同一个
+        // 文件名上，后导入的会静默覆盖先导入的。宁可拒绝并提示，也不能丢用户曲目。
+        val conflicting = store.list().firstOrNull { it != id && it.equals(id, ignoreCase = true) }
+        require(conflicting == null) {
+            "score_id 与已有曲目仅大小写不同，无法同时保存：$conflicting / $id"
+        }
         check(store.write(id, bytes)) { "无法写入曲库文件：$id" }
         return entryFromScore(score, id)
     }

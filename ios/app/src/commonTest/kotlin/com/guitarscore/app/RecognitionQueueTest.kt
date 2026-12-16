@@ -14,15 +14,14 @@ class RecognitionQueueTest {
     fun enqueuesMultiplePagesAndRunsOneAtATime() {
         var queue = RecognitionQueue<String>()
         val first = file()
-        queue = queue.enqueue(first, 0, 3, "original-1", linkOriginal = true).first
-        queue = queue.enqueue(first, 1, 3, "original-1", linkOriginal = false).first
+        queue = queue.enqueue(first, 0, 3, "original-1").first
+        queue = queue.enqueue(first, 1, 3, "original-1").first
         queue = queue.enqueue(file("book2.pdf"), 0, 2, "original-2").first
 
         assertEquals(3, queue.jobs.size)
         assertEquals(3, queue.queuedCount)
         assertEquals("排队 3 页", queue.headline)
-        assertTrue(queue.jobs[0].linkOriginal)
-        assertEquals(false, queue.jobs[1].linkOriginal)
+        assertEquals(listOf(0, 1, 0), queue.jobs.map { it.pageIndex })
 
         val (running1, job1) = queue.startNext()
         queue = running1

@@ -135,7 +135,11 @@ class MetadataTranslationTest {
         )
 
         // 部分成功后全部成功：下一次补齐后才会缓存。
-        val ok = translateMissingMetadata(listOf(sor), emptyMap()) { "译:$it" }
+        val ok = translateMissingMetadata(
+            listOf(sor),
+            emptyMap(),
+            MetadataTranslator { "译:$it" },
+        )
         assertEquals(0, ok.failed)
         assertEquals("译:${sor.title}", ok.cache["sor"]?.title)
     }
@@ -159,11 +163,44 @@ class MetadataTranslationTest {
             active = false // 第一次请求返回后模拟用户切回原文/离开。
             "译:$text"
         }
-        val batch = translateMissingMetadata(listOf(sor, tarrega), emptyMap(), translator) { active }
+        val batch = translateMissingMetadata(
+            listOf(sor, tarrega),
+            emptyMap(),
+            translator,
+            isActive = { active },
+        )
         assertEquals(1, calls.size, "取消后不应再发作曲家或下一首的请求")
         assertEquals(1, batch.attempted)
         assertTrue(batch.cache.isEmpty(), "半首结果不写入缓存")
         assertEquals(0, batch.translatedEntries)
+    }
+
+    @Test
+    fun cancelledBatchReportsCompletedEntriesSoTheyCanBePersisted() {
+        val calls = ArrayList<String>()
+        val snapshots = ArrayList<MetadataTranslationBatch>()
+        var active = true
+        val translator = MetadataTranslator { text ->
+            calls.add(text)
+            if (text == "Fernando Sor") {
+                // 第一首的两个字段都已返回，但第二首还没开始：模拟用户此时切回原文。
+                active = false
+            }
+            "译:$text"
+        }
+        val batch = translateMissingMetadata(
+            listOf(sor, tarrega),
+            emptyMap(),
+            translator,
+            { active },
+            { snapshots.add(it) },
+        )
+        assertEquals(1, snapshots.size, "完成一首就应回传快照")
+        assertEquals("译:Estudio en Do mayor (Op. 60 No. 1)", snapshots.single().cache["sor"]?.title)
+        assertEquals("译:Fernando Sor（1778–1839）", snapshots.single().cache["sor"]?.composer)
+        assertEquals(1, snapshots.single().translatedEntries)
+        assertEquals(1, batch.cache.size)
+        assertEquals(2, calls.size, "取消后不应再发下一首的请求")
     }
 
     @Test

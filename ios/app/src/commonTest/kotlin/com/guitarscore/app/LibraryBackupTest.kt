@@ -74,6 +74,14 @@ private class BackupMemoryAnnotationStore : AnnotationStore {
 
 class LibraryBackupTest {
 
+    private fun withScoreId(bytes: ByteArray, id: String): ByteArray =
+        bytes.decodeToString().replace(
+            "</encoding>",
+            "</encoding><miscellaneous>" +
+                "<miscellaneous-field name=\"guitarscore.score_id\">$id</miscellaneous-field>" +
+                "</miscellaneous>",
+        ).encodeToByteArray()
+
     @Test
     fun encodeDecodeRoundTripPreservesAllPartsAndUnicode() {
         val bundle = BackupBundle(
@@ -84,7 +92,7 @@ class LibraryBackupTest {
             originals = listOf(
                 BackupOriginal("orig 1", "扫描 谱 (1).png", byteArrayOf(9, 8, 7)),
             ),
-            links = mapOf("orig 1" to "mx-1"),
+            links = mapOf("orig 1" to "mx-1", "orig 1#2" to "mx-2"),
             annotations = listOf(
                 BackupAnnotation("mx-1", "MSA1\nscore mx-1\n"),
             ),
@@ -102,7 +110,7 @@ class LibraryBackupTest {
         assertEquals("扫描 谱 (1).png", decoded.originals.single().name)
         assertEquals("orig 1", decoded.originals.single().id)
         assertTrue(decoded.originals.single().bytes.contentEquals(byteArrayOf(9, 8, 7)))
-        assertEquals(mapOf("orig 1" to "mx-1"), decoded.links)
+        assertEquals(mapOf("orig 1" to "mx-1", "orig 1#2" to "mx-2"), decoded.links)
         assertEquals("MSA1\nscore mx-1\n", decoded.annotations.single().text)
         assertEquals("full", decoded.settings.annotationLevelWire)
         assertEquals(false, decoded.settings.showTabRhythm)
@@ -147,7 +155,7 @@ class LibraryBackupTest {
             originals = listOf(
                 BackupOriginal("old-original", "scan (1).png", byteArrayOf(5, 6, 7)),
             ),
-            links = mapOf("old-original" to "mx-target"),
+            links = mapOf("old-original" to "mx-target", "old-original#2" to "mx-target"),
             annotations = listOf(BackupAnnotation("mx-target", annotationText)),
             settings = BackupSettings(
                 annotationLevelWire = "full",
@@ -161,13 +169,14 @@ class LibraryBackupTest {
         assertTrue(report.ok, report.errors.toString())
         assertEquals(1, report.scores)
         assertEquals(1, report.originals)
-        assertEquals(1, report.links)
+        assertEquals(2, report.links)
         assertEquals(1, report.annotations)
         assertEquals(3, report.settings)
         assertEquals(1, library.entries().size)
         val original = originals.entries().single()
         assertEquals("scan (1).png", original.name)
         assertEquals("mx-target", original.linkedScoreId)
+        assertEquals("mx-target", original.linkedScoreForPage(2))
         assertEquals("mx-target", annotations.load("mx-target")?.scoreId)
         assertEquals(AnnotationLevel.FULL, settings.load())
         assertEquals(false, settings.loadTabRhythm())
@@ -194,6 +203,68 @@ class LibraryBackupTest {
         assertEquals(1, report.scores)
         assertEquals(1, report.errors.size)
         assertEquals(1, library.entries().size)
+    }
+
+    @Test
+    fun restoreMigratesLegacyScoreIdAndRemapsLinksAndAnnotations() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        // 不能带空格：旧批注编码 MSA1 按空格分隔 scoreId；这里测的是非白名单 ID 迁移。
+        val legacyId = "旧#编号1"
+        val legacyBytes = withScoreId(scoreBytes, legacyId)
+        val library = UserLibrary(BackupMemoryUserStore())
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val annotations = BackupMemoryAnnotationStore()
+        val bundle = BackupBundle(
+            scores = listOf(BackupScore(legacyId, legacyBytes)),
+            originals = listOf(BackupOriginal("old-original", "scan.png", byteArrayOf(5, 6, 7))),
+            links = mapOf("old-original" to legacyId),
+            annotations = listOf(
+                BackupAnnotation(legacyId, com.guitarscore.app.annotation.AnnotationCodec.encode(AnnotationDocument(legacyId))),
+            ),
+        )
+
+        val report = LibraryBackup.restore(
+            bundle,
+            library,
+            originals,
+            annotations,
+            InMemoryScoreAnnotationSettings(),
+        )
+
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.scores)
+        assertEquals(1, report.migratedScores, "R-2：旧备份里的非白名单 score_id 应迁移而不是整首失败")
+        val imported = library.entries().single()
+        assertTrue(imported.id.startsWith("legacy-"), "迁移后的 id 应是安全的内容绑定 id：${imported.id}")
+        assertEquals(imported.id, originals.entries().single().linkedScoreId, "SourceLink 应改指向迁移后的 score_id")
+        assertNotNull(annotations.load(imported.id), "批注应跟随迁移后的 score_id")
+    }
+
+    @Test
+    fun restoreMigratesCaseConflictingScoreIdsInsteadOfOverwriting() {
+        val firstBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries[0]))!!
+        val secondBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries[1]))!!
+        val firstId = "CaseScore-1"
+        val secondId = "casescore-1"
+        val library = UserLibrary(BackupMemoryUserStore())
+        val bundle = BackupBundle(
+            scores = listOf(
+                BackupScore(firstId, withScoreId(firstBytes, firstId)),
+                BackupScore(secondId, withScoreId(secondBytes, secondId)),
+            ),
+        )
+        val report = LibraryBackup.restore(
+            bundle,
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            InMemoryScoreAnnotationSettings(),
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(2, report.scores, "两首不同曲目都应保留")
+        assertEquals(1, report.migratedScores)
+        assertEquals(2, library.entries().size)
+        assertTrue(library.entries().any { it.id.startsWith("legacy-") })
     }
 
     @Test

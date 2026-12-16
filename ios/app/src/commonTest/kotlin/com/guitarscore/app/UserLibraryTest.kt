@@ -37,6 +37,14 @@ class UserLibraryTest {
         return readBundledAsset(BundledLibrary.assetPath(entry))!!
     }
 
+    private fun withScoreId(bytes: ByteArray, id: String): ByteArray =
+        bytes.decodeToString().replace(
+            "</encoding>",
+            "</encoding><miscellaneous>" +
+                "<miscellaneous-field name=\"guitarscore.score_id\">$id</miscellaneous-field>" +
+                "</miscellaneous>",
+        ).encodeToByteArray()
+
     @Test
     fun import_parses_metadata_from_musicxml_and_lists_it() {
         val store = MemoryStore()
@@ -60,6 +68,21 @@ class UserLibraryTest {
         val second = library.importScore(bundledBytes(0))
         assertEquals(first.id, second.id, "同一文件重复导入必须得到同一 score_id")
         assertEquals(1, store.files.size)
+        assertEquals(1, library.entries().size)
+    }
+
+    @Test
+    fun score_ids_that_differ_only_by_case_are_rejected_before_overwrite() {
+        val store = MemoryStore()
+        val library = UserLibrary(store)
+        val first = library.importScore(withScoreId(bundledBytes(0), "CaseScore-1"))
+        assertEquals("CaseScore-1", first.id)
+        val rejected = runCatching {
+            library.importScore(withScoreId(bundledBytes(1), "casescore-1"))
+        }
+        assertTrue(rejected.isFailure, "R-2：只差大小写的 score_id 不能在大小写不敏感文件系统上共存")
+        assertTrue(rejected.exceptionOrNull()?.message?.contains("大小写") == true)
+        assertEquals(setOf("CaseScore-1"), store.files.keys, "被拒绝的导入不能覆盖已有曲目")
         assertEquals(1, library.entries().size)
     }
 

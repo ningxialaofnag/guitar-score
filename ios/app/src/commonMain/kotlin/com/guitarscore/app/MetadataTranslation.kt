@@ -65,8 +65,8 @@ internal val bundledMetadataTranslations: Map<String, MetadataTranslation> = map
     ),
 )
 
-/** 返回 MyMemory 的原始 JSON；网络/HTTP 失败返回 null（由调用方退回原文）。 */
-expect fun fetchMetadataTranslationJson(text: String): String?
+/** 返回 MyMemory 的原始 JSON；网络/HTTP 失败或被取消返回 null（由调用方退回原文）。 */
+expect fun fetchMetadataTranslationJson(text: String, isActive: () -> Boolean): String?
 
 /**
  * 生成 MyMemory 请求 URL。`langpair` 用 autodetect，让标题/作曲家中的西语、意大利语
@@ -100,14 +100,22 @@ fun interface MetadataTranslator {
     fun translate(text: String): String?
 }
 
-private class HttpMetadataTranslator : MetadataTranslator {
-    override fun translate(text: String): String? =
-        parseMetadataTranslationJson(fetchMetadataTranslationJson(text))
+/**
+ * R-1：可取消的翻译器。`isActive` 为 false 时，平台网络请求应尽快中止
+ * （Android 断开连接、iOS 取消 NSURLSessionDataTask），而不是等超时跑完。
+ */
+fun interface CancellableMetadataTranslator {
+    fun translate(text: String, isActive: () -> Boolean): String?
 }
 
-expect fun platformMetadataTranslator(): MetadataTranslator
+private class HttpMetadataTranslator : CancellableMetadataTranslator {
+    override fun translate(text: String, isActive: () -> Boolean): String? =
+        parseMetadataTranslationJson(fetchMetadataTranslationJson(text, isActive))
+}
 
-internal fun defaultMetadataTranslator(): MetadataTranslator = HttpMetadataTranslator()
+expect fun platformMetadataTranslator(): CancellableMetadataTranslator
+
+internal fun defaultMetadataTranslator(): CancellableMetadataTranslator = HttpMetadataTranslator()
 
 /** 是否需要翻译：含拉丁字母才发请求；已是中文/日文的文字不重复翻译。 */
 internal fun needsMetadataTranslation(text: String): Boolean =
@@ -134,9 +142,13 @@ private fun translationParts(text: String): Pair<String, String> {
     return text to ""
 }
 
-private fun translateMetadataTextField(text: String, translator: MetadataTranslator): String? {
+private fun translateMetadataTextField(
+    text: String,
+    translator: CancellableMetadataTranslator,
+    isActive: () -> Boolean,
+): String? {
     val (core, suffix) = translationParts(text)
-    val translated = translator.translate(core) ?: return null
+    val translated = translator.translate(core, isActive) ?: return null
     return translated.trim() + suffix
 }
 
@@ -223,14 +235,37 @@ internal fun translateMissingMetadata(
     entries: List<LibraryEntry>,
     cache: Map<String, MetadataTranslation>,
     translator: MetadataTranslator,
+    onBatch: ((MetadataTranslationBatch) -> Unit)? = null,
 ): MetadataTranslationBatch =
-    translateMissingMetadata(entries, cache, translator) { true }
+    translateMissingMetadataCancellable(entries, cache, translator.asCancellable(), { true }, onBatch)
 
 internal fun translateMissingMetadata(
     entries: List<LibraryEntry>,
     cache: Map<String, MetadataTranslation>,
     translator: MetadataTranslator,
     isActive: () -> Boolean,
+    /**
+     * 每完成一首就回传一个快照。调用方用它把已成功条目立即写入偏好存储；
+     * 这样即使随后被取消/切回原文，已完成的译文也不会随这一批结果一起丢掉。
+     */
+    onBatch: ((MetadataTranslationBatch) -> Unit)? = null,
+): MetadataTranslationBatch =
+    translateMissingMetadataCancellable(entries, cache, translator.asCancellable(), isActive, onBatch)
+
+/** 测试/非联网调用方的同步翻译器适配：不提供在途取消，只在请求之间检查 isActive。 */
+private fun MetadataTranslator.asCancellable(): CancellableMetadataTranslator =
+    CancellableMetadataTranslator { text, _ -> translate(text) }
+
+internal fun translateMissingMetadataCancellable(
+    entries: List<LibraryEntry>,
+    cache: Map<String, MetadataTranslation>,
+    translator: CancellableMetadataTranslator,
+    isActive: () -> Boolean = { true },
+    /**
+     * 每完成一首就回传一个快照。调用方用它把已成功条目立即写入偏好存储；
+     * 这样即使随后被取消/切回原文，已完成的译文也不会随这一批结果一起丢掉。
+     */
+    onBatch: ((MetadataTranslationBatch) -> Unit)? = null,
 ): MetadataTranslationBatch {
     val updated = cache.toMutableMap()
     var attempted = 0
@@ -247,7 +282,7 @@ internal fun translateMissingMetadata(
             if (!isActive()) break
             attempted += 1
             title = seen.getOrPut("title:${entry.title}") {
-                translateMetadataTextField(entry.title, translator)
+                translateMetadataTextField(entry.title, translator, isActive)
             }
             if (title.isNullOrBlank()) {
                 failed += 1
@@ -261,7 +296,7 @@ internal fun translateMissingMetadata(
             if (!isActive()) break
             attempted += 1
             composer = seen.getOrPut("composer:${entry.composer}") {
-                translateMetadataTextField(entry.composer, translator)
+                translateMetadataTextField(entry.composer, translator, isActive)
             }
             if (composer.isNullOrBlank()) {
                 failed += 1
@@ -276,6 +311,14 @@ internal fun translateMissingMetadata(
         if (!entryFailed && (title != null || composer != null)) {
             updated[entry.id] = MetadataTranslation(title = title, composer = composer)
             translatedEntries += 1
+            onBatch?.invoke(
+                MetadataTranslationBatch(
+                    cache = updated.toMap(),
+                    attempted = attempted,
+                    failed = failed,
+                    translatedEntries = translatedEntries,
+                ),
+            )
         }
     }
     return MetadataTranslationBatch(updated, attempted, failed, translatedEntries)

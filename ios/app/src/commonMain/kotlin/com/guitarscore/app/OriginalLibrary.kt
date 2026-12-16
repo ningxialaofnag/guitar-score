@@ -10,7 +10,45 @@ data class OriginalEntry(
     val kind: String,
     val pageCount: Int,
     val linkedScoreId: String? = null,
-)
+    /**
+     * P2-9：多页原谱按页记录 SourceLink。页 0 兼容旧链接表（以原谱 id 为键），
+     * 其余页使用 `原谱id#页码` 键；每页最多指向一首指法谱，后保存的页不再覆盖前页。
+     */
+    val pageLinks: Map<Int, String> = emptyMap(),
+) {
+    /** 当前页的指法谱；旧数据只有单链接时按第 1 页处理。 */
+    fun linkedScoreForPage(page: Int): String? =
+        pageLinks[page] ?: linkedScoreId?.takeIf { pageLinks.isEmpty() }
+
+    /** 指向本原谱的所有指法谱（去重），用于从指法谱反向找原谱。 */
+    val linkedScoreIds: Set<String>
+        get() = pageLinks.values.toSet() + listOfNotNull(linkedScoreId)
+
+    /** 首个有链接的页；没有链接时为 null。 */
+    val linkedScorePage: Int?
+        get() = pageLinks.keys.minOrNull() ?: linkedScoreId?.let { 0 }
+
+    /** 某首指法谱来自本原谱的哪一页。 */
+    fun pageOfScore(scoreId: String): Int? =
+        pageLinks.entries.firstOrNull { it.value == scoreId }?.key
+            ?: linkedScoreId?.takeIf { it == scoreId && pageLinks.isEmpty() }?.let { 0 }
+}
+
+/** 链接表的复合键分隔符：score_id/原谱 id 白名单都不含 `#`，不会与 id 本身混淆。 */
+private const val ORIGINAL_PAGE_LINK_SEPARATOR = '#'
+
+/** 把链接表键拆成原谱 id 与页码；旧格式（只有原谱 id）按第 0 页处理。 */
+internal fun parseOriginalLinkKey(key: String): Pair<String, Int>? {
+    val separator = key.lastIndexOf(ORIGINAL_PAGE_LINK_SEPARATOR)
+    if (separator < 0) return key.takeIf { isSafeScoreId(it) }?.let { it to 0 }
+    val originalId = key.substring(0, separator)
+    val pageIndex = key.substring(separator + 1).toIntOrNull() ?: return null
+    if (pageIndex < 1 || !isSafeScoreId(originalId)) return null
+    return originalId to pageIndex
+}
+
+internal fun originalLinkKey(originalId: String, pageIndex: Int): String =
+    if (pageIndex == 0) originalId else "$originalId$ORIGINAL_PAGE_LINK_SEPARATOR$pageIndex"
 
 data class OriginalFileRef(val id: String, val name: String)
 
@@ -93,14 +131,14 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
     fun entries(): List<OriginalEntry> {
         val links = store.readLinks()
         return store.list()
-            .mapNotNull { ref -> entryOf(ref, links[ref.id]) }
+            .mapNotNull { ref -> entryOf(ref, links) }
             .sortedWith(compareBy({ it.name.lowercase() }, { it.id }))
     }
 
     fun entry(id: String): OriginalEntry? =
-        store.list().firstOrNull { it.id == id }?.let { entryOf(it, store.readLinks()[id]) }
+        store.list().firstOrNull { it.id == id }?.let { entryOf(it, store.readLinks()) }
 
-    private fun entryOf(ref: OriginalFileRef, linkedScoreId: String?): OriginalEntry? {
+    private fun entryOf(ref: OriginalFileRef, links: Map<String, String>): OriginalEntry? {
         val cacheKey = ref.id to ref.name
         val pageCount = pageCountCache[cacheKey] ?: run {
             val bytes = store.read(ref.id) ?: return null
@@ -108,12 +146,22 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
                 .getOrDefault(1)
                 .also { pageCountCache[cacheKey] = it }
         }
+        val pageLinks = buildMap {
+            links[ref.id]?.let { put(0, it) }
+            for ((key, scoreId) in links) {
+                val parsed = parseOriginalLinkKey(key) ?: continue
+                if (parsed.first == ref.id && parsed.second > 0) put(parsed.second, scoreId)
+            }
+        }
+        val primary = links[ref.id]
+            ?: pageLinks.toList().minByOrNull { it.first }?.second
         return OriginalEntry(
             id = ref.id,
             name = ref.name,
             kind = if (isPdfName(ref.name)) "PDF" else "图片",
             pageCount = pageCount.coerceAtLeast(1),
-            linkedScoreId = linkedScoreId,
+            linkedScoreId = primary,
+            pageLinks = pageLinks,
         )
     }
 
@@ -139,14 +187,18 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
 
     fun readBytes(id: String): ByteArray? = store.read(id)
 
-    /** 建立 / 更新 原乐谱 → 指法谱 的 SourceLink。 */
-    fun link(originalId: String, scoreId: String): Boolean {
+    /**
+     * 建立 / 更新 原乐谱某页 → 指法谱 的 SourceLink。
+     * 不指定页时沿用旧的单链接语义（第 0 页 / 第 1 页），兼容原有调用与链接表。
+     */
+    fun link(originalId: String, scoreId: String, pageIndex: Int = 0): Boolean {
         // P2-13：链接表按 Tab 分隔、按行存储，ID 里的 Tab/换行会破坏或伪造链接；
         // 这里和 score_id 白名单共用同一套安全字符约束，备份恢复也走这道闸。
-        if (!isSafeScoreId(originalId) || !isSafeScoreId(scoreId)) return false
+        if (pageIndex < 0 || !isSafeScoreId(originalId) || !isSafeScoreId(scoreId)) return false
         val links = store.readLinks().toMutableMap()
-        if (links[originalId] == scoreId) return true
-        links[originalId] = scoreId
+        val key = originalLinkKey(originalId, pageIndex)
+        if (links[key] == scoreId) return true
+        links[key] = scoreId
         return store.writeLinks(links)
     }
 
@@ -164,11 +216,27 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
         val links = store.readLinks().toMutableMap()
         val removed = store.delete(id)
         pageCountCache.keys.removeAll { it.first == id }
-        if (links.remove(id) != null) store.writeLinks(links)
+        val removedLinks = links.keys.removeAll { key ->
+            parseOriginalLinkKey(key)?.first == id
+        }
+        if (removedLinks) store.writeLinks(links)
         return removed
     }
 
-    fun linkedScore(originalId: String): String? = store.readLinks()[originalId]
+    fun linkedScore(originalId: String): String? {
+        val links = store.readLinks()
+        return links[originalId]
+            ?: links.entries.firstOrNull { parseOriginalLinkKey(it.key)?.first == originalId }?.value
+    }
+
+    /** 备份用：完整链接表（含多页复合键），按稳定顺序输出。 */
+    fun allLinks(): Map<String, String> {
+        val sorted = LinkedHashMap<String, String>()
+        store.readLinks().toList().sortedBy { it.first }.forEach { (key, scoreId) ->
+            sorted[key] = scoreId
+        }
+        return sorted
+    }
 
     private fun isPdfName(name: String): Boolean = name.trim().endsWith(".pdf", ignoreCase = true)
 }

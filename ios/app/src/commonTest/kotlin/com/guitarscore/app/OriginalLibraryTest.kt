@@ -79,6 +79,49 @@ class OriginalLibraryTest {
     }
 
     @Test
+    fun sourceLinksAreRecordedPerPageAndDoNotOverwriteEachOther() {
+        val store = MemoryOriginalStore()
+        val library = OriginalLibrary(store)
+        val entry = library.import("book.pdf", byteArrayOf(1, 2, 3))
+
+        assertTrue(library.link(entry.id, "mx-first", 0))
+        assertTrue(library.link(entry.id, "mx-third", 2))
+
+        val listed = library.entry(entry.id)!!
+        assertEquals("mx-first", listed.linkedScoreForPage(0))
+        assertEquals("mx-third", listed.linkedScoreForPage(2))
+        assertNull(listed.linkedScoreForPage(1))
+        assertEquals("mx-first", listed.linkedScoreId, "兼容字段继续指向首个/第 1 页链接")
+        assertEquals(0, listed.pageOfScore("mx-first"))
+        assertEquals(2, listed.pageOfScore("mx-third"))
+        assertEquals(setOf("mx-first", "mx-third"), listed.linkedScoreIds)
+
+        // 链接表仍是同一套 TSV；页 0 用旧键，其余页用 原谱id#页码 复合键。
+        assertEquals("mx-first", library.allLinks()[entry.id])
+        assertEquals("mx-third", library.allLinks()["${entry.id}#2"])
+        assertEquals(entry.id to 2, parseOriginalLinkKey("${entry.id}#2"))
+        assertEquals(entry.id to 0, parseOriginalLinkKey(entry.id))
+        assertNull(parseOriginalLinkKey("${entry.id}#0"))
+        assertNull(parseOriginalLinkKey("../bad#2"))
+
+        assertEquals(1, library.unlinkScore("mx-first"))
+        assertNull(library.entry(entry.id)?.linkedScoreForPage(0))
+        assertEquals("mx-third", library.entry(entry.id)?.linkedScoreForPage(2))
+        assertEquals("mx-third", library.entry(entry.id)?.linkedScoreId)
+    }
+
+    @Test
+    fun deletingOriginalRemovesAllPageLinks() {
+        val store = MemoryOriginalStore()
+        val library = OriginalLibrary(store)
+        val entry = library.import("book.pdf", byteArrayOf(1, 2, 3))
+        assertTrue(library.link(entry.id, "mx-first", 0))
+        assertTrue(library.link(entry.id, "mx-third", 2))
+        assertTrue(library.delete(entry.id))
+        assertTrue(store.readLinks().isEmpty(), "删除原谱时应清掉它的全部按页链接")
+    }
+
+    @Test
     fun emptyFileIsRejectedAndMissingReadIsNull() {
         val library = OriginalLibrary(MemoryOriginalStore())
         val rejected = runCatching { library.import("empty.png", ByteArray(0)) }

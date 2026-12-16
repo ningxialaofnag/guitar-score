@@ -2,6 +2,10 @@ package com.guitarscore.app
 
 import com.guitarscore.app.annotation.AnnotationCodec
 import com.guitarscore.app.annotation.AnnotationStore
+import com.guitarscore.app.omr.sha256Hex
+import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.musicxml.MusicXmlScoreParser
+import com.guitarscore.core.musicxml.MusicXmlWriter
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -139,8 +143,11 @@ object LibraryBackup {
                 BackupOriginal(entry.id, entry.name, it)
             }
         }
-        val links = originalLibrary.entries().mapNotNull { entry ->
-            entry.linkedScoreId?.let { entry.id to it }
+        // P2-9：按当前原谱逐页展开链接，既包含多页复合键，也不会导出已删除原谱的残链。
+        val links = originalLibrary.entries().flatMap { entry ->
+            entry.pageLinks.map { (page, scoreId) ->
+                originalLinkKey(entry.id, page) to scoreId
+            }
         }.toMap()
         val annotations = annotationStore.listIds().mapNotNull { id ->
             annotationStore.load(id)?.let { doc ->
@@ -173,10 +180,26 @@ object LibraryBackup {
     ): BackupRestoreReport {
         val errors = ArrayList<String>()
         var importedScores = 0
+        var migratedScores = 0
+        // R-2：旧备份里可能带非白名单 score_id，或仅大小写不同的两个 ID。能安全解析的
+        // 旧谱改写成内容绑定的 legacy 安全 ID；本映射同时用于重写 SourceLink 与批注的 scoreId。
+        val scoreIdMap = HashMap<String, String>()
         for (score in bundle.scores) {
             runCatching { library.importScore(score.bytes) }
-                .onSuccess { importedScores += 1 }
-                .onFailure { errors.add("指法谱 ${score.id}：${it.message ?: "导入失败"}") }
+                .onSuccess { entry ->
+                    importedScores += 1
+                    scoreIdMap[score.id] = entry.id
+                }
+                .onFailure { failure ->
+                    val migrated = runCatching { migrateLegacyScore(score.bytes, library) }.getOrNull()
+                    if (migrated != null) {
+                        importedScores += 1
+                        migratedScores += 1
+                        scoreIdMap[score.id] = migrated.id
+                    } else {
+                        errors.add("指法谱 ${score.id}：${failure.message ?: "导入失败"}")
+                    }
+                }
         }
         var importedOriginals = 0
         val idMap = HashMap<String, String>()
@@ -189,9 +212,16 @@ object LibraryBackup {
                 .onFailure { errors.add("原乐谱 ${original.name}：${it.message ?: "导入失败"}") }
         }
         var restoredLinks = 0
-        for ((oldOriginalId, scoreId) in bundle.links) {
+        for ((linkKey, scoreId) in bundle.links) {
+            val parsed = parseOriginalLinkKey(linkKey)
+            if (parsed == null) {
+                errors.add("原乐谱链接 ${linkKey}：ID 或页号不允许")
+                continue
+            }
+            val (oldOriginalId, pageIndex) = parsed
             val originalId = idMap[oldOriginalId] ?: oldOriginalId
-            runCatching { originalLibrary.link(originalId, scoreId) }
+            val mappedScoreId = scoreIdMap[scoreId] ?: scoreId
+            runCatching { originalLibrary.link(originalId, mappedScoreId, pageIndex) }
                 .onSuccess {
                     if (it) {
                         restoredLinks += 1
@@ -208,7 +238,8 @@ object LibraryBackup {
                 errors.add("批注 ${annotation.scoreId}：格式损坏")
                 continue
             }
-            runCatching { annotationStore.save(doc) }
+            val mappedDoc = scoreIdMap[doc.scoreId]?.let { doc.copy(scoreId = it) } ?: doc
+            runCatching { annotationStore.save(mappedDoc) }
                 .onSuccess { if (it) restoredAnnotations += 1 else errors.add("批注 ${doc.scoreId}：写入失败") }
                 .onFailure { errors.add("批注 ${doc.scoreId}：${it.message ?: "写入失败"}") }
         }
@@ -234,8 +265,21 @@ object LibraryBackup {
             links = restoredLinks,
             annotations = restoredAnnotations,
             settings = settingsRestored,
+            migratedScores = migratedScores,
             errors = errors,
         )
+    }
+
+    /**
+     * R-2：只迁移能正常解析的旧谱。新 id 由备份里的原始字节哈希决定，重复恢复得到
+     * 同一个安全 id；把 id 写回 MusicXML 后再走正常导入，链接与批注按映射重指向。
+     * 解析不了的坏文件仍按原错误上报，不会被伪装成迁移成功。
+     */
+    private fun migrateLegacyScore(bytes: ByteArray, library: UserLibrary): LibraryEntry? {
+        val score = MusicXmlScoreParser().parse(bytes, ScoreFormat.MUSICXML)
+        val legacyId = "legacy-" + sha256Hex(bytes).take(24)
+        val rewritten = MusicXmlWriter.writeBytes(score.copy(score_id = legacyId))
+        return library.importScore(rewritten)
     }
 
     @OptIn(ExperimentalEncodingApi::class)
@@ -277,6 +321,8 @@ data class BackupRestoreReport(
     val annotations: Int,
     val settings: Int,
     val errors: List<String>,
+    /** R-2：旧备份中非白名单/大小写冲突的 score_id 已改写成安全 id 的曲目数。 */
+    val migratedScores: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

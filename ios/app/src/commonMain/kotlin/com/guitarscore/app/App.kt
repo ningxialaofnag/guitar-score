@@ -574,6 +574,9 @@ fun GuitarScoreApp(
                     backupMessage = buildString {
                         append("已恢复：${report.scores} 首指法谱 / ${report.originals} 份原乐谱 / ")
                         append("${report.annotations} 份批注 / ${report.links} 条链接 / ${report.settings} 项设置")
+                        if (report.migratedScores > 0) {
+                            append("；${report.migratedScores} 首旧曲目的 ID 已迁移为安全 ID")
+                        }
                         if (report.errors.isNotEmpty()) {
                             append("；失败 ${report.errors.size} 项：${report.errors.first()}")
                         }
@@ -784,8 +787,9 @@ fun GuitarScoreApp(
                 }
                 scoreId = imported.id
                 withContext(Dispatchers.Default) {
-                    if (job.linkOriginal) {
-                        job.originalId?.let { originalLibrary.link(it, imported.id) }
+                    // P2-9：每一页都按页记录 SourceLink，第一页失败/取消也不会让后续页丢失链接。
+                    job.originalId?.let {
+                        originalLibrary.link(it, imported.id, job.pageIndex)
                     }
                 }
                 userEntries = withContext(Dispatchers.Default) { library.entries() }
@@ -862,13 +866,12 @@ fun GuitarScoreApp(
                 }
                 val pages = if (allPages) (0 until pageCount).toList() else listOf(0)
                 var updated = recognitionQueue
-                for ((index, page) in pages.withIndex()) {
+                for (page in pages) {
                     val (next, _) = updated.enqueue(
                         file = file,
                         pageIndex = page,
                         pageCount = pageCount,
                         originalId = original.id,
-                        linkOriginal = index == 0,
                     )
                     updated = next
                 }
@@ -953,7 +956,8 @@ fun GuitarScoreApp(
 
     // G-3：只在非原文模式下补齐缺失译文；逐首失败不影响其它曲目，原文始终可见。
     LaunchedEffect(translationMode, allEntries) {
-        if (translationMode == MetadataTranslationMode.ORIGINAL) {
+        val effectMode = translationMode
+        if (effectMode == MetadataTranslationMode.ORIGINAL) {
             translationBusy = false
             translationNotice = null
             return@LaunchedEffect
@@ -967,21 +971,39 @@ fun GuitarScoreApp(
         translationBusy = true
         translationNotice = "正在翻译 $missing 首曲目的标题与作曲家…"
         val translationJob = currentCoroutineContext()[Job]
-        val batch = withContext(Dispatchers.Default) {
-            translateMissingMetadata(allEntries, translationCache, platformMetadataTranslator()) {
-                translationJob?.isActive != false
+        try {
+            val batch = withContext(Dispatchers.Default) {
+                translateMissingMetadataCancellable(
+                    entries = allEntries,
+                    cache = translationCache,
+                    translator = platformMetadataTranslator(),
+                    isActive = { translationJob?.isActive != false },
+                    // R-1：每完成一首就先落盘。即使随后取消/切回原文，已完成译文也不会丢。
+                    onBatch = { snapshot ->
+                        annotationSettings.saveTranslationCache(
+                            encodeMetadataTranslationCache(snapshot.cache),
+                        )
+                    },
+                )
             }
-        }
-        translationCache = batch.cache
-        annotationSettings.saveTranslationCache(encodeMetadataTranslationCache(batch.cache))
-        translationBusy = false
-        translationNotice = when {
-            batch.attempted == 0 -> "没有需要翻译的外文标题"
-            batch.failed == 0 -> "翻译完成：已补齐 ${batch.translatedEntries} 首（${batch.attempted} 项）"
-            batch.failed == batch.attempted ->
-                "翻译服务不可用：${batch.failed} 项失败，已保留原文"
-            else -> "翻译完成：${batch.attempted - batch.failed} 项成功，" +
-                "${batch.failed} 项失败（保留原文）"
+            translationCache = batch.cache
+            annotationSettings.saveTranslationCache(encodeMetadataTranslationCache(batch.cache))
+            translationBusy = false
+            translationNotice = when {
+                batch.attempted == 0 -> "没有需要翻译的外文标题"
+                batch.failed == 0 -> "翻译完成：已补齐 ${batch.translatedEntries} 首（${batch.attempted} 项）"
+                batch.failed == batch.attempted ->
+                    "翻译服务不可用：${batch.failed} 项失败，已保留原文"
+                else -> "翻译完成：${batch.attempted - batch.failed} 项成功，" +
+                    "${batch.failed} 项失败（保留原文）"
+            }
+        } finally {
+            // 被取消时 withContext 会抛出，正常路径不会走到上面的赋值；这里统一从
+            // 偏好存储恢复已落盘的已完成条目，并收掉忙碌状态。
+            val persisted = decodeMetadataTranslationCache(annotationSettings.loadTranslationCache()) +
+                bundledMetadataTranslations
+            if (persisted != translationCache) translationCache = persisted
+            if (translationMode == effectMode) translationBusy = false
         }
     }
 
@@ -1102,7 +1124,8 @@ fun GuitarScoreApp(
                                 originalLibrary.import(savedModel.file.name, savedModel.file.bytes)
                             }.getOrNull()
                             if (original != null) {
-                                originalLibrary.link(original.id, imported.id)
+                                // P2-9：手工保存也记录保存的是哪一页，后保存的页不覆盖前页。
+                                originalLibrary.link(original.id, imported.id, savedModel.pageIndex)
                             }
                         }
                         userEntries = withContext(Dispatchers.Default) { library.entries() }
@@ -1733,8 +1756,13 @@ fun GuitarScoreApp(
             onOpenTuner = openTuner,
             onOpenMetronome = openMetronome,
             metronomeRunning = metronomeActive,
-            linkedOriginal = originalEntries.firstOrNull { it.linkedScoreId == selected.id },
-            onOpenOriginal = { original -> selectedOriginal = original },
+            linkedOriginal = originalEntries.firstOrNull { selected.id in it.linkedScoreIds },
+            onOpenOriginal = { original ->
+                original.pageOfScore(selected.id)?.let { page ->
+                    originalPages = originalPages + (original.id to page)
+                }
+                selectedOriginal = original
+            },
             queue = recognitionQueue,
             onOpenQueue = { showQueue = true },
             modalOverlayOpen = showQueue || activeOriginal != null,
@@ -1898,9 +1926,7 @@ fun GuitarScoreApp(
                     entry = original,
                     bytes = bytes,
                     initialPage = originalPages[original.id] ?: 0,
-                    linkedScoreTitle = original.linkedScoreId?.let { id ->
-                        allEntries.firstOrNull { it.id == id }?.title
-                    },
+                    linkedScoreTitles = allEntries.associate { it.id to it.title },
                     onPageChange = { page -> originalPages = originalPages + (original.id to page) },
                     onOpenScore = { scoreId ->
                         selectedOriginal = null
