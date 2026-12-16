@@ -434,7 +434,7 @@ internal fun reSolvePitchClusters(
         groups.getOrPut(event.onset_tick) { mutableListOf() }.add(event)
     }
     val clusters = groups.values.toList()
-    val targets = sortedSetOf<Int>()
+    val targets = mutableSetOf<Int>()
     for (i in clusters.indices) {
         if (clusters[i].any { it.note_id in changedNoteIds }) {
             targets += i
@@ -443,7 +443,7 @@ internal fun reSolvePitchClusters(
         }
     }
     if (targets.isEmpty()) return null
-    val targetEvents = targets.flatMap { clusters[it] }
+    val targetEvents = targets.sorted().flatMap { clusters[it] }
     val targetNoteIds = targetEvents.mapTo(HashSet()) { it.note_id }
     val targetLinear = targetEvents.map { it.linear_index }
     val allNoteIds = clusters.flatMap { it }.mapTo(HashSet()) { it.note_id }
@@ -743,6 +743,7 @@ internal fun DirectProofreadingPanel(
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onFillMeasureGap: (Int) -> Unit,
+    onToggleAutoRepair: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val model = state.model
@@ -769,6 +770,7 @@ internal fun DirectProofreadingPanel(
     var signaturePopup by remember(model.decoded) { mutableStateOf<DirectSignaturePopup?>(null) }
     var measureErrorFor by remember(model.decoded) { mutableStateOf<Int?>(null) }
     var originalVisible by remember { mutableStateOf(true) }
+    var autoRepairBannerVisible by remember(state.fileName, state.pageIndex) { mutableStateOf(true) }
     var scrollRequest by remember { mutableStateOf(0) }
 
     LaunchedEffect(score) {
@@ -862,9 +864,20 @@ internal fun DirectProofreadingPanel(
         }
     }
 
-    BoxWithConstraints(modifier) {
-        val wide = maxWidth >= 700.dp
-        val boxWidth = maxWidth
+    Column(modifier) {
+        val repairInfo = state.model.autoRepair
+        if (repairInfo != null && autoRepairBannerVisible) {
+            DirectAutoRepairBanner(
+                info = repairInfo,
+                canToggle = !state.history.canUndo && !state.history.canRedo,
+                onToggle = onToggleAutoRepair,
+                onDismiss = { autoRepairBannerVisible = false },
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val wide = maxWidth >= 700.dp
+            val boxWidth = maxWidth
         if (wide) {
             Row(
                 modifier = Modifier.fillMaxSize(),
@@ -988,6 +1001,63 @@ internal fun DirectProofreadingPanel(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
             }
+        }
+        }
+    }
+}
+
+// ── 自动修复横幅（T-0507 第 49 批）──────────────────────────────────────────
+
+@Composable
+private fun DirectAutoRepairBanner(
+    info: OmrAutoRepairInfo,
+    canToggle: Boolean,
+    onToggle: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var expanded by remember(info.items, info.applied) { mutableStateOf(false) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(DIRECT_SOFT)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            BasicText(
+                text = if (info.applied) "已自动修复 ${info.items.size} 处" else "已撤销自动修复（当前为原始识别）",
+                modifier = Modifier.weight(1f),
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DIRECT_SOFT_TEXT),
+            )
+            DirectChip(text = if (expanded) "收起" else "查看", selected = false) { expanded = !expanded }
+            DirectChip(
+                text = if (info.applied) "撤销" else "恢复自动修复",
+                selected = false,
+                enabled = canToggle,
+            ) { onToggle() }
+            DirectChip(text = "关闭", selected = false) { onDismiss() }
+        }
+        if (!canToggle) {
+            BasicText(
+                text = "有手动修改；先撤销自己的修改，才能切换自动修复版本。",
+                style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+            )
+        }
+        if (expanded) {
+            for (item in info.items) {
+                BasicText(
+                    text = "第 ${item.measureIndex + 1} 小节 · ${item.detail}",
+                    style = TextStyle(fontSize = 12.sp, color = DIRECT_SOFT_TEXT, lineHeight = 18.sp),
+                )
+            }
+            BasicText(
+                text = "这是识别后自动做的修正；关闭此提示不会改变乐谱。删除幽灵声部与三连音重排只改时值/声部，不改音高。",
+                style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT, lineHeight = 16.sp),
+            )
         }
     }
 }

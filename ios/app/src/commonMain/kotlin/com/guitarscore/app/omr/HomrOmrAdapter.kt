@@ -24,6 +24,7 @@ import com.guitarscore.contract.SourceType
 import com.guitarscore.contract.UnparsedSymbol
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.omr.homr.HomrFingeringMatch
+import com.guitarscore.core.omr.homr.HomrGeneratedNote
 import com.guitarscore.core.omr.homr.HomrRecognitionResult
 import com.guitarscore.core.omr.homr.HomrRightHandFingeringMatch
 import com.guitarscore.core.omr.homr.HomrStringNumberMatch
@@ -53,8 +54,12 @@ class HomrOmrAdapter {
         elapsedMs: Long,
         rawAssetSha256: String = "0".repeat(64),
         pageWarnings: List<String> = emptyList(),
+        /** 默认自动修复后的 XML；「撤销自动修复」时传入修复前的 XML。 */
+        musicXml: String = result.musicXml,
+        /** 与 [musicXml] 配套的 token 映射；默认自动修复后的映射。 */
+        generatedNotes: List<HomrGeneratedNote> = result.generatedNotes,
     ): OmrPageResult {
-        val parsed = MusicXmlScoreParser().parse(result.musicXml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        val parsed = MusicXmlScoreParser().parse(musicXml.encodeToByteArray(), ScoreFormat.MUSICXML)
         val score = parsed.copy(
             source = parsed.source.copy(
                 provenance = SourceProvenance.OMR,
@@ -73,7 +78,7 @@ class HomrOmrAdapter {
                 ),
             ),
         )
-        val generated = result.generatedNotes.associateBy { it.noteId }
+        val generated = generatedNotes.associateBy { it.noteId }
         val warnings = ArrayList<String>(pageWarnings)
         val recognized = ArrayList<RecognizedNote>()
         val width = page.width_px.toDouble()
@@ -153,8 +158,13 @@ class HomrOmrAdapter {
         elapsedMs: Long,
         rawAssetSha256: String = "0".repeat(64),
         pageWarnings: List<String> = emptyList(),
+        musicXml: String = result.musicXml,
+        generatedNotes: List<HomrGeneratedNote> = result.generatedNotes,
     ): HomrProofreadingPage = HomrProofreadingPage(
-        page = toOmrPageResult(result, page, pageIndex, elapsedMs, rawAssetSha256, pageWarnings),
+        page = toOmrPageResult(
+            result, page, pageIndex, elapsedMs, rawAssetSha256, pageWarnings,
+            musicXml = musicXml, generatedNotes = generatedNotes,
+        ),
         fingeringMatches = result.fingeringMatches,
         stringNumberMatches = result.stringNumberMatches,
         rightHandMatches = result.rightHandFingeringMatches,

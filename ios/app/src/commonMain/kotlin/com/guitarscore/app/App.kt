@@ -1041,6 +1041,10 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onToggleAutoRepair = {
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                omrState = current.toggleAutoRepair()
+            },
             onToggleAck = { issue ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val key = issueKey(issue)

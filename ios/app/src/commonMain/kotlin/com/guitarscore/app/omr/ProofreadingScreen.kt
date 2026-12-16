@@ -137,6 +137,7 @@ internal fun ProofreadingScreen(
     onSetKeyMode: (Int, KeyMode) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onFillMeasureGap: (Int) -> Unit,
+    onToggleAutoRepair: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
 ) {
@@ -234,6 +235,7 @@ internal fun ProofreadingScreen(
                 onSetKeySignature = onSetKeySignature,
                 onSetTimeSignature = onSetTimeSignature,
                 onFillMeasureGap = onFillMeasureGap,
+                onToggleAutoRepair = onToggleAutoRepair,
                 modifier = Modifier.fillMaxSize(),
             )
         }

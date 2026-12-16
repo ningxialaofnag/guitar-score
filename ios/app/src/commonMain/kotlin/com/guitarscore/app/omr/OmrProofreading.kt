@@ -22,6 +22,7 @@ import com.guitarscore.contract.UnparsedNode
 import com.guitarscore.contract.Voice
 import com.guitarscore.core.omr.OmrPageQuality
 import com.guitarscore.core.omr.OmrPageQualityAnalyzer
+import com.guitarscore.core.omr.homr.HomrAutoRepairItem
 import com.guitarscore.core.omr.homr.HomrNoStaffDetectedException
 import com.guitarscore.core.omr.homr.HomrRecognitionCancelledException
 import com.guitarscore.core.semantic.IssueCodes
@@ -31,6 +32,15 @@ import kotlin.math.roundToLong
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
+
+/** 自动修复记录 + 另一版本（修复前/后）的校对页，用于校对页切换。 */
+data class OmrAutoRepairInfo(
+    val items: List<HomrAutoRepairItem>,
+    /** 当前 model.proof 是否处于「已自动修复」版本。 */
+    val applied: Boolean,
+    /** 与当前 proof 相对的另一版本（自动修复前或后）；切换时互换。 */
+    val alternativeProof: HomrProofreadingPage? = null,
+)
 
 /** One decoded page + contract result + analyzer issues, ready for proofreading. */
 class ProofreadingModel(
@@ -43,6 +53,8 @@ class ProofreadingModel(
     val elapsedMs: Long,
     /** 识别前的页面质量评分（方案 §6.2；不阻止继续识别，只提示用户）。 */
     val quality: OmrPageQuality,
+    /** 自动修复（幽灵声部/三连音重排）的记录与可切换的另一版本；没有修复时 null。 */
+    val autoRepair: OmrAutoRepairInfo? = null,
 ) {
     val score: Score get() = proof.page.score
     val errorCount: Int get() = issues.count { it.severity == IssueSeverity.ERROR }
@@ -61,6 +73,24 @@ class ProofreadingModel(
             issues = ScoreSemantics.validate(newScore),
             elapsedMs = elapsedMs,
             quality = quality,
+            autoRepair = autoRepair,
+        )
+    }
+
+    /** 切到自动修复前/后的另一版本（保留当前版本作为下次切回的备选）。 */
+    fun toggleAutoRepair(): ProofreadingModel? {
+        val info = autoRepair ?: return null
+        val other = info.alternativeProof ?: return null
+        return ProofreadingModel(
+            file = file,
+            pageIndex = pageIndex,
+            pageCount = pageCount,
+            decoded = decoded,
+            proof = other,
+            issues = ScoreSemantics.validate(other.page.score),
+            elapsedMs = elapsedMs,
+            quality = quality,
+            autoRepair = info.copy(applied = !info.applied, alternativeProof = proof),
         )
     }
 }
@@ -160,6 +190,17 @@ sealed interface OmrUiState {
                 savedScoreId = null,
                 saveError = null,
                 history = history.record(model.score),
+            )
+        }
+
+        /** 切换自动修复版本；有手动修改（撤销/重做栈非空）时拒绝，避免丢编辑。 */
+        fun toggleAutoRepair(): Ready {
+            if (history.canUndo || history.canRedo) return this
+            val nextModel = model.toggleAutoRepair() ?: return this
+            return copy(
+                model = nextModel,
+                savedScoreId = null,
+                saveError = null,
             )
         }
 
@@ -3934,13 +3975,32 @@ suspend fun recognizePickedFile(
             format = format,
             bytes = file.bytes,
         )
-        val proof = HomrOmrAdapter().toProofreadingPage(
+        val adapter = HomrOmrAdapter()
+        val assetSha = sha256Hex(file.bytes)
+        val proof = adapter.toProofreadingPage(
             result = recognized,
             page = raster,
             pageIndex = pageIndex,
             elapsedMs = elapsed,
-            rawAssetSha256 = sha256Hex(file.bytes),
+            rawAssetSha256 = assetSha,
         )
+        // 核心在识别时同时给了「自动修复前」的 XML 与 token 映射；构造可切换的校对页。
+        val rawProof = recognized.musicXmlBeforeAutoRepair?.let { rawXml ->
+            adapter.toProofreadingPage(
+                result = recognized,
+                page = raster,
+                pageIndex = pageIndex,
+                elapsedMs = elapsed,
+                rawAssetSha256 = assetSha,
+                musicXml = rawXml,
+                generatedNotes = recognized.generatedNotesBeforeAutoRepair,
+            )
+        }
+        val autoRepair = if (recognized.autoRepairs.isNotEmpty() && rawProof != null) {
+            OmrAutoRepairInfo(items = recognized.autoRepairs, applied = true, alternativeProof = rawProof)
+        } else {
+            null
+        }
         onProgress("乐理校验")
         ProofreadingModel(
             file = file,
@@ -3951,6 +4011,7 @@ suspend fun recognizePickedFile(
             issues = ScoreSemantics.validate(proof.page.score),
             elapsedMs = elapsed,
             quality = quality,
+            autoRepair = autoRepair,
         )
     } catch (e: HomrNoStaffDetectedException) {
         throw IllegalStateException("未检测到五线谱：可能是封面/文字页、页面过小或全是 TAB（TAB 不识别）", e)
