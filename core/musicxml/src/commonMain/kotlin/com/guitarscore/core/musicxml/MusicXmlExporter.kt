@@ -1,6 +1,7 @@
 package com.guitarscore.core.musicxml
 
 import com.guitarscore.contract.Event
+import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.HarmonicKind
 import com.guitarscore.contract.Jump
 import com.guitarscore.contract.JumpKind
@@ -95,6 +96,11 @@ private class Writer(private val score: Score) {
     private val rehearsalsByMeasure: Map<Int, List<String>> = score.rehearsal_marks
         .groupBy { it.measure_index }
         .mapValues { (_, marks) -> marks.map { it.text }.distinct() }
+    private val harmoniesByMeasure: Map<Int, List<HarmonyMark>> = score.harmonies
+        .groupBy { it.measure_index }
+        .mapValues { (_, marks) ->
+            marks.sortedWith(compareBy({ it.tick_in_measure }, { it.text }, { it.kind }))
+        }
 
     /** 跳转目标小节集合：segno 目标、coda 目标、fine 目标。 */
     private val segnoTargets: Set<Int> =
@@ -222,6 +228,7 @@ private class Writer(private val score: Score) {
         val measurePath = "$PATH_ROOT/part[${partIndex + 1}]/measure[${measureIndex + 1}]"
         line(2, """<measure number="${XmlEscape.attribute(measure.number)}">""")
         writeAttributes(partIndex, part, measureIndex, measurePath)
+        writeHarmonies(measureIndex)
         writeMeasureStartMarkers(measureIndex)
         writeRehearsals(measureIndex)
         cursorTick = 0L
@@ -394,6 +401,43 @@ private class Writer(private val score: Score) {
             line(3, "<barline location=\"right\">")
             appendFragments(barlinePath, 4)
             line(3, "</barline>")
+        }
+    }
+
+    /**
+     * 和弦标记（契约 1.3.0）：写在小节开头、音符之前；`tick_in_measure > 0` 时用
+     * `<offset>` 定位（单位 divisions；导出时 divisions == ticks_per_quarter，所以
+     * offset 就是 tick 数）。解析器在 cursor=0 时读 offset，可逐字段往返。
+     */
+    private fun writeHarmonies(measureIndex: Int) {
+        val harmonies = harmoniesByMeasure[measureIndex] ?: return
+        for (harmony in harmonies) {
+            if (harmony.text.isBlank()) continue
+            line(3, "<harmony>")
+            line(4, "<root>")
+            line(5, "<root-step>${XmlEscape.text(harmony.root_step.wire)}</root-step>")
+            if (harmony.root_alter != 0) {
+                line(5, "<root-alter>${harmony.root_alter}</root-alter>")
+            }
+            line(4, "</root>")
+            val kindTextAttr = harmony.kind_text?.let {
+                " text=\"" + XmlEscape.attribute(it) + "\""
+            } ?: ""
+            line(4, "<kind$kindTextAttr>${XmlEscape.text(harmony.kind)}</kind>")
+            val bassStep = harmony.bass_step
+            if (bassStep != null) {
+                line(4, "<bass>")
+                line(5, "<bass-step>${XmlEscape.text(bassStep.wire)}</bass-step>")
+                val bassAlter = harmony.bass_alter ?: 0
+                if (bassAlter != 0) {
+                    line(5, "<bass-alter>$bassAlter</bass-alter>")
+                }
+                line(4, "</bass>")
+            }
+            if (harmony.tick_in_measure > 0) {
+                line(4, "<offset>${harmony.tick_in_measure}</offset>")
+            }
+            line(3, "</harmony>")
         }
     }
 

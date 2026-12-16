@@ -5,6 +5,7 @@ import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.HarmonicKind
 import com.guitarscore.contract.HarmonicTechnique
+import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.Jump
 import com.guitarscore.contract.JumpKind
 import com.guitarscore.contract.KeyMode
@@ -14,6 +15,7 @@ import com.guitarscore.contract.Part
 import com.guitarscore.contract.ParseErrorCode
 import com.guitarscore.contract.ParseException
 import com.guitarscore.contract.PlaybackStructure
+import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.RehearsalMark
 import com.guitarscore.contract.Repeat
 import com.guitarscore.contract.Score
@@ -137,6 +139,7 @@ private class MusicXmlImporter(
     private val timeByMeasure = LinkedHashMap<Int, TimeSignature>()
     private val tempoMarks = ArrayList<TempoMark>()
     private val rehearsalMarks = ArrayList<RehearsalMark>()
+    private val harmonyMarks = ArrayList<HarmonyMark>()
 
     private val rawRepeats = ArrayList<RepeatCandidate>()
     private val rawEndingRanges = ArrayList<EndingRange>()
@@ -217,6 +220,16 @@ private class MusicXmlImporter(
             rehearsal_marks = rehearsalMarks
                 .distinctBy { it.measure_index to it.text }
                 .sortedWith(compareBy({ it.measure_index }, { it.text })),
+            harmonies = harmonyMarks
+                .distinct()
+                .sortedWith(
+                    compareBy(
+                        { it.measure_index },
+                        { it.tick_in_measure },
+                        { it.text },
+                        { it.kind },
+                    ),
+                ),
             revision_history = emptyList(),
             unparsed_nodes = buildUnparsedNodes(),
         )
@@ -556,6 +569,10 @@ private class MusicXmlImporter(
 
                 "direction" -> handleDirection(
                     child, measureIndex, measurePath, cursor, pendingDynamics,
+                )
+
+                "harmony" -> handleHarmony(
+                    child, measureIndex, measurePath, cursor, state,
                 )
 
                 "sound" -> handleSound(child, measureIndex, cursor.cursor)
@@ -1335,6 +1352,172 @@ private class MusicXmlImporter(
         if (from == to) return
         val order = buildersByNoteId[from]?.order ?: 0L
         slurSpans += SlurSpan(from, to, kind, order)
+    }
+
+    /**
+     * `<harmony>` → [HarmonyMark]（契约 1.3.0）。
+     *
+     * 只映射 `root` / `kind` / `bass` / `offset`；`<degree>`、`<frame>`、`<staff>` 等
+     * 没有模型字段，整条 `<harmony>` 原文进 unparsed_nodes（不生成半个和弦标记），
+     * 保证 H2 往返不丢。根音/低音的升降只接受 -2..2，超出同样整条保留。
+     *
+     * `tick_in_measure` 取解析到该元素时的 `cursor + offset`：绝大多数 MusicXML 把
+     * `<harmony>` 写在音符前且不带 offset，结果就是 0；带 offset 的按 divisions 换算。
+     */
+    private fun handleHarmony(
+        el: XmlElement,
+        measureIndex: Int,
+        measurePath: String,
+        cursor: Cursor,
+        state: PartState,
+    ) {
+        fun reject(reason: String) {
+            recordUnparsed(measurePath, el, reason)
+        }
+
+        val unsupported = el.children.filter {
+            it.localName !in setOf("root", "kind", "bass", "offset")
+        }
+        if (unsupported.isNotEmpty()) {
+            reject(
+                "harmony/${unsupported.map { it.localName }.distinct().joinToString(",")} " +
+                    "没有模型字段；整条 <harmony> 保留原文",
+            )
+            return
+        }
+
+        val offsetEls = el.childrenOf("offset")
+        if (offsetEls.size > 1) {
+            reject("harmony 有多个 <offset>；无法确定小节内位置")
+            return
+        }
+        val offsetUnits = offsetEls.singleOrNull()?.let { offsetEl ->
+            offsetEl.trimmedText.trim().toLongOrNull()
+        }
+        if (offsetEls.isNotEmpty() && offsetUnits == null) {
+            reject("harmony/<offset> 不是整数；无法换算为 tick")
+            return
+        }
+
+        val rootEl = el.child("root")
+        val kindEl = el.child("kind")
+        if (rootEl == null || kindEl == null) {
+            reject("harmony 缺少 root 或 kind；无法映射为 HarmonyMark")
+            return
+        }
+        val root = parseHarmonyPitch(rootEl, "root-step", "root-alter")
+        if (root == null) {
+            reject("harmony/root 的音名或升降非法（step 需 A–G，alter 需 -2..2）")
+            return
+        }
+
+        val kindValue = kindEl.trimmedText.trim()
+        if (kindValue.isEmpty()) {
+            reject("harmony/<kind> 为空；无法映射为 HarmonyMark")
+            return
+        }
+        val kindText = kindEl.attr("text")?.trim()?.takeIf { it.isNotEmpty() }
+
+        val bassEl = el.child("bass")
+        val bass = if (bassEl == null) {
+            null
+        } else {
+            val parsed = parseHarmonyPitch(bassEl, "bass-step", "bass-alter")
+            if (parsed == null) {
+                reject("harmony/bass 的音名或升降非法（step 需 A–G，alter 需 -2..2）")
+                return
+            }
+            parsed
+        }
+
+        val tick = (
+            cursor.cursor + ticksOf(offsetUnits ?: 0L, state.divisions)
+            ).coerceAtLeast(0L)
+        val suffix = kindText ?: harmonyKindSuffix(kindValue)
+        val text = buildString {
+            append(harmonyPitchName(root.first, root.second))
+            append(suffix)
+            if (bass != null) {
+                append('/')
+                append(harmonyPitchName(bass.first, bass.second))
+            }
+        }.trim()
+        if (text.isEmpty()) {
+            reject("harmony 的显示名为空；无法映射为 HarmonyMark")
+            return
+        }
+        harmonyMarks += HarmonyMark(
+            measure_index = measureIndex,
+            tick_in_measure = tick,
+            text = text,
+            root_step = root.first,
+            root_alter = root.second,
+            kind = kindValue,
+            kind_text = kindText,
+            bass_step = bass?.first,
+            bass_alter = bass?.second,
+        )
+    }
+
+    /** 只接受 `<xxx-step>` + 可选 `<xxx-alter>`，其余子元素视为无法映射。 */
+    private fun parseHarmonyPitch(
+        holder: XmlElement,
+        stepName: String,
+        alterName: String,
+    ): Pair<PitchStep, Int>? {
+        if (holder.children.any { it.localName != stepName && it.localName != alterName }) {
+            return null
+        }
+        val stepText = holder.child(stepName)?.trimmedText?.trim() ?: return null
+        val step = PitchStep.values().firstOrNull { it.wire == stepText } ?: return null
+        val alterText = holder.child(alterName)?.trimmedText?.trim()
+        val alter = if (alterText.isNullOrEmpty()) 0 else alterText.toIntOrNull() ?: return null
+        if (alter !in -2..2) return null
+        return step to alter
+    }
+
+    private fun harmonyPitchName(step: PitchStep, alter: Int): String = when (alter) {
+        0 -> step.wire
+        1 -> step.wire + "#"
+        2 -> step.wire + "##"
+        -1 -> step.wire + "b"
+        -2 -> step.wire + "bb"
+        else -> step.wire
+    }
+
+    /**
+     * MusicXML `<kind>` 的显示后缀。`major` 不加后缀（C 就是 C）；`other` 没有
+     * 通用符号，返回空串，由 `<kind text>` 提供显示名时优先用 text（调用处处理）。
+     * 未知 kind 原样显示，至少不把信息吞掉。
+     */
+    private fun harmonyKindSuffix(kind: String): String = when (kind) {
+        "major" -> ""
+        "minor" -> "m"
+        "augmented" -> "aug"
+        "diminished" -> "dim"
+        "dominant" -> "7"
+        "major-seventh" -> "maj7"
+        "minor-seventh" -> "m7"
+        "diminished-seventh" -> "dim7"
+        "augmented-seventh" -> "aug7"
+        "half-diminished" -> "m7b5"
+        "major-minor" -> "m(maj7)"
+        "major-sixth" -> "6"
+        "minor-sixth" -> "m6"
+        "dominant-ninth" -> "9"
+        "major-ninth" -> "maj9"
+        "minor-ninth" -> "m9"
+        "dominant-11th" -> "11"
+        "major-11th" -> "maj11"
+        "minor-11th" -> "m11"
+        "dominant-13th" -> "13"
+        "major-13th" -> "maj13"
+        "minor-13th" -> "m13"
+        "suspended-second" -> "sus2"
+        "suspended-fourth" -> "sus4"
+        "power" -> "5"
+        "other" -> ""
+        else -> kind
     }
 
     // ── direction / sound / barline ─────────────────────────────────────────

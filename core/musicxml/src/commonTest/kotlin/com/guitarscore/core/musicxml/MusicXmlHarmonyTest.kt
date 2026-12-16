@@ -1,0 +1,177 @@
+package com.guitarscore.core.musicxml
+
+import com.guitarscore.contract.PitchStep
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * 契约 1.3.0：MusicXML `<harmony>` → `Score.harmonies`，并能逐字段写回。
+ *
+ * 和弦名是谱面显示内容，不是某个音符的修饰；tick 必须按小节内位置保留（同一小节
+ * 可以在第 1 拍与第 3 拍各有一个和弦）。没有模型字段的 `<degree>` / `<frame>` 等
+ * 整条保留原文，不能解析出半个和弦而丢掉其余信息。
+ */
+class MusicXmlHarmonyTest {
+
+    @Test
+    fun chord_symbols_parse_with_ticks_and_round_trip() {
+        val score = parseMusicXml(HARMONY_XML)
+        assertEquals(2, score.harmonies.size)
+
+        val c = score.harmonies[0]
+        assertEquals(0, c.measure_index)
+        assertEquals(0L, c.tick_in_measure)
+        assertEquals("C", c.text)
+        assertEquals(PitchStep.C, c.root_step)
+        assertEquals(0, c.root_alter)
+        assertEquals("major", c.kind)
+        assertNull(c.kind_text)
+        assertNull(c.bass_step)
+
+        val am = score.harmonies[1]
+        assertEquals(0, am.measure_index)
+        assertEquals(480L, am.tick_in_measure, "第二个和弦在第二拍（offset 4 divisions = 480 tick）")
+        assertEquals("Am", am.text)
+        assertEquals(PitchStep.A, am.root_step)
+        assertEquals("minor", am.kind)
+
+        val written = MusicXmlWriter.write(score)
+        assertTrue(written.contains("<harmony>"), "导出必须写回 <harmony>")
+        assertTrue(written.contains("<root-step>C</root-step>"), "根音写回")
+        assertTrue(written.contains("<kind>minor</kind>"), "kind 写回")
+        assertTrue(written.contains("<offset>480</offset>"), "非零 tick 写回 offset")
+        assertScoresEqual(score, roundTrip(score), "harmony-basic")
+    }
+
+    @Test
+    fun altered_root_kind_text_bass_and_offset_survive() {
+        val score = parseMusicXml(HARMONY_COMPLEX_XML)
+        assertEquals(2, score.harmonies.size)
+        val first = score.harmonies[0]
+        assertEquals("F#m7b5/Ab", first.text)
+        assertEquals(PitchStep.F, first.root_step)
+        assertEquals(1, first.root_alter)
+        assertEquals("half-diminished", first.kind)
+        assertEquals(PitchStep.A, first.bass_step)
+        assertEquals(-1, first.bass_alter)
+        assertEquals(240L, first.tick_in_measure)
+
+        val custom = score.harmonies[1]
+        assertEquals("Cmaj9", custom.text)
+        assertEquals("major-ninth", custom.kind)
+        assertEquals("maj9", custom.kind_text, "<kind text> 原样保留")
+        assertEquals(1440L, custom.tick_in_measure)
+
+        val written = MusicXmlWriter.write(score)
+        assertTrue(written.contains("<root-alter>1</root-alter>"))
+        assertTrue(written.contains("<kind text=\"maj9\">major-ninth</kind>"))
+        assertTrue(written.contains("<bass-step>A</bass-step>"))
+        assertTrue(written.contains("<bass-alter>-1</bass-alter>"))
+        assertTrue(written.contains("<offset>1440</offset>"))
+        assertScoresEqual(score, roundTrip(score), "harmony-complex")
+    }
+
+    @Test
+    fun unsupported_harmony_children_are_preserved_as_unparsed() {
+        val score = parseMusicXml(HARMONY_DEGREE_XML)
+        assertTrue(score.harmonies.isEmpty(), "带 degree 的 harmony 不能只解析一半")
+        assertTrue(
+            score.unparsed_nodes.any {
+                it.parent_path.endsWith("/measure[1]") && it.raw_fragment.contains("<degree>")
+            },
+            "整条 <harmony> 原文必须保留",
+        )
+        val written = MusicXmlWriter.write(score)
+        assertTrue(written.contains("<degree>"), "导出必须保留未解析节点")
+        assertScoresEqual(score, roundTrip(score), "harmony-degree-unparsed")
+    }
+
+    @Test
+    fun harmony_without_root_is_unparsed() {
+        val score = parseMusicXml(HARMONY_FUNCTION_XML)
+        assertTrue(score.harmonies.isEmpty(), "只有 function 没有 root，模型无法映射")
+        assertTrue(score.unparsed_nodes.any { it.raw_fragment.contains("<function>") })
+    }
+}
+
+private val HARMONY_XML = """
+    <score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+          <harmony>
+            <root><root-step>C</root-step></root>
+            <kind>major</kind>
+          </harmony>
+          <harmony>
+            <root><root-step>A</root-step></root>
+            <kind>minor</kind>
+            <offset>4</offset>
+          </harmony>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>
+          <note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>
+          <note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>
+          <note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+private val HARMONY_COMPLEX_XML = """
+    <score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+          <harmony>
+            <root><root-step>F</root-step><root-alter>1</root-alter></root>
+            <kind>half-diminished</kind>
+            <bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass>
+            <offset>2</offset>
+          </harmony>
+          <harmony>
+            <root><root-step>C</root-step></root>
+            <kind text="maj9">major-ninth</kind>
+            <offset>12</offset>
+          </harmony>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+private val HARMONY_DEGREE_XML = """
+    <score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes><divisions>4</divisions></attributes>
+          <harmony>
+            <root><root-step>C</root-step></root>
+            <kind>major</kind>
+            <degree><degree-value>9</degree-value><degree-alter>0</degree-alter><degree-type>add</degree-type></degree>
+          </harmony>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+private val HARMONY_FUNCTION_XML = """
+    <score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes><divisions>4</divisions></attributes>
+          <harmony>
+            <function>V</function>
+            <kind>dominant</kind>
+          </harmony>
+          <note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()

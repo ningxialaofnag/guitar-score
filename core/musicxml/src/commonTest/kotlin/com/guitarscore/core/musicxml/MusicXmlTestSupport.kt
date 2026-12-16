@@ -97,6 +97,7 @@ internal fun assertScoresEqual(expected: Score, actual: Score, label: String = "
     same("key_signatures", expected.key_signatures, actual.key_signatures)
     same("time_signatures", expected.time_signatures, actual.time_signatures)
     same("rehearsal_marks", expected.rehearsal_marks, actual.rehearsal_marks)
+    same("harmonies", expected.harmonies, actual.harmonies)
     same("revision_history", expected.revision_history, actual.revision_history)
 
     assertEquals(
