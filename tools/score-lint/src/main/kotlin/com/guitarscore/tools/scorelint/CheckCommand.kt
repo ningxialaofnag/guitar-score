@@ -71,7 +71,7 @@ internal object CheckCommand {
                         "${index + 1}",
                         severityLabel(issue.severity),
                         issue.code,
-                        issue.measure_index?.toString() ?: "-",
+                        issue.measure_index?.plus(1)?.toString() ?: "-",
                         issue.note_id ?: "-",
                         truncateToWidth(issue.message, 88),
                     )
