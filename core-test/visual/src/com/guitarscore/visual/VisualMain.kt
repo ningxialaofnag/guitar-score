@@ -4,6 +4,7 @@ import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringResult
+import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.LayoutMode
 import com.guitarscore.contract.LayoutOptions
 import com.guitarscore.contract.LayoutResult
@@ -51,7 +52,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：三十个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：三十一个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -63,10 +64,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以三十张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以三十一张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）三十张基线
+ *   baseline <outDir>                          生成（或更新）三十一张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -163,7 +164,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 三十个用例 ────────────────────────────────────────────────────────
+// ── 三十一个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -196,6 +197,7 @@ private fun cases(): List<VisualCase> = listOf(
     pureStaffCase(),
     arcStackCase(),
     tabArcsCase(),
+    chordSymbolCase(),
 )
 
 /**
@@ -1270,6 +1272,46 @@ private fun tabArcsCase(): VisualCase {
     )
 }
 
+private fun chordSymbolCase(): VisualCase {
+    // L-D16：和弦名在五线谱之上，左边缘锚 event_x；含转位/长名，检验不压符头且能叠层。
+    val m0 = measure(
+        0,
+        listOf(
+            note("m0e0", 0, 0, 60, 2, 1, 1, "p"),
+            note("m0e1", 0, 480, 64, 2, 3, 3, "i"),
+            note("m0e2", 0, 960, 67, 2, 3, 3, "m"),
+            note("m0e3", 0, 1440, 72, 1, 0, null, "a"),
+        ),
+    )
+    val m1 = measure(
+        1,
+        listOf(
+            note("m1e0", 1, 0, 53, 5, 3, 1, "p"),
+            note("m1e1", 1, 480, 57, 4, 3, 2, "i"),
+            note("m1e2", 1, 960, 60, 3, 3, 3, "m"),
+            note("m1e3", 1, 1440, 64, 2, 3, 4, "a"),
+        ),
+    )
+    return VisualCase(
+        id = "31-chord-symbols",
+        title = "和弦名：C / Am / F#m7b5/E / Dm7 / G7 / C",
+        why = "和弦名在五线谱之上，左边缘锚 event_x、不压符头；长转位名不裁剪，同列重叠时向上叠层",
+        score = scoreOf(
+            "31-chord-symbols",
+            listOf(m0, m1),
+            harmonies = listOf(
+                HarmonyMark(0, 0L, "C", PitchStep.C, 0, "major"),
+                HarmonyMark(0, 960L, "Am", PitchStep.A, 0, "minor"),
+                HarmonyMark(1, 0L, "F#m7b5/E", PitchStep.F, 1, "half-diminished", bass_step = PitchStep.E, bass_alter = 0),
+                HarmonyMark(1, 480L, "Dm7", PitchStep.D, 0, "minor-seventh"),
+                HarmonyMark(1, 960L, "G7", PitchStep.G, 0, "dominant"),
+                HarmonyMark(1, 1440L, "C", PitchStep.C, 0, "major"),
+            ),
+        ),
+        expectedPrintedEvents = 8,
+    )
+}
+
 private fun dynamicsCase(): VisualCase {
     val m0 = measure(
         0,
@@ -1420,6 +1462,7 @@ private fun scoreOf(
     keySignatures: List<KeySignature> = emptyList(),
     timeSignatures: List<TimeSignature> = listOf(TimeSignature(measure_index = 0, beats = 4, beat_type = 4)),
     ticksPerQuarter: Int = TPQ,
+    harmonies: List<HarmonyMark> = emptyList(),
 ): Score = Score(
     version = CONTRACT_VERSION,
     score_id = id,
@@ -1445,6 +1488,7 @@ private fun scoreOf(
     rehearsal_marks = emptyList(),
     revision_history = emptyList(),
     unparsed_nodes = emptyList(),
+    harmonies = harmonies,
 )
 
 /** 指法未就绪：空候选。排版契约允许这种输入先出谱骨架（真实链路里 A1 求解器还没接）。 */
@@ -1938,6 +1982,21 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
                 problems += "应恰有一对同端点弧（同 x/宽），实际 ${duplicate.size} 对"
             } else if (duplicate.single().distinctBy { it.y to it.height }.size != 2) {
                 problems += "同端点的两条弧仍完全重合，没有错层"
+            }
+        }
+        "31-chord-symbols" -> {
+            val chords = rendered.glyphs.filter { it.kind == "chord_symbol" }
+            if (chords.size != 6) problems += "应有 6 个和弦名，实际 ${chords.size}"
+            if (chords.mapNotNull { it.text }.sorted() != listOf("C", "C", "G7", "Am", "Dm7", "F#m7b5/E").sorted()) {
+                problems += "和弦名文本不对：${chords.map { it.text }}"
+            }
+            val topStaffLine = rendered.glyphs
+                .filter { it.kind == "staff_line" }
+                .minOfOrNull { it.y } ?: 0.0
+            for (chord in chords) {
+                if (chord.y + chord.height >= topStaffLine) {
+                    problems += "和弦名 ${chord.text} 必须在五线谱首线之上"
+                }
             }
         }
         "30-tab-arcs" -> {
