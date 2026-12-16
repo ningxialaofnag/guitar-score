@@ -8,11 +8,25 @@ import com.guitarscore.core.layout.AnnotationLevel
  */
 private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var level: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL
+    private var translationMode: String = MetadataTranslationMode.ORIGINAL.wire
+    private var translationCache: String? = null
 
     override fun load(): AnnotationLevel = level
 
     override fun save(level: AnnotationLevel) {
         this.level = level
+    }
+
+    override fun loadTranslationMode(): String = translationMode
+
+    override fun saveTranslationMode(wire: String) {
+        translationMode = wire
+    }
+
+    override fun loadTranslationCache(): String? = translationCache
+
+    override fun saveTranslationCache(text: String) {
+        translationCache = text
     }
 }
 

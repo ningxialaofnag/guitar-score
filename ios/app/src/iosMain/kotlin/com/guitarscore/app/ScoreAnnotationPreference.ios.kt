@@ -39,10 +39,25 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setBool(enabled, forKey = KEEP_AWAKE_KEY)
     }
 
+    override fun loadTranslationMode(): String =
+        defaults.stringForKey(TRANSLATION_MODE_KEY) ?: MetadataTranslationMode.ORIGINAL.wire
+
+    override fun saveTranslationMode(wire: String) {
+        defaults.setObject(wire, forKey = TRANSLATION_MODE_KEY)
+    }
+
+    override fun loadTranslationCache(): String? = defaults.stringForKey(TRANSLATION_CACHE_KEY)
+
+    override fun saveTranslationCache(text: String) {
+        defaults.setObject(text, forKey = TRANSLATION_CACHE_KEY)
+    }
+
     private companion object {
         const val KEY: String = "com.guitarscore.annotation.level"
         const val TAB_RHYTHM_KEY: String = "com.guitarscore.tab.rhythm"
         const val KEEP_AWAKE_KEY: String = "com.guitarscore.keep.awake"
+        const val TRANSLATION_MODE_KEY: String = "com.guitarscore.translation.mode"
+        const val TRANSLATION_CACHE_KEY: String = "com.guitarscore.translation.cache"
     }
 }
 

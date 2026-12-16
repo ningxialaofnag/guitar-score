@@ -3,6 +3,8 @@
 
     <!-- T-0508：实时校准需要麦克风；首次点击练习时由 AudioRecord actual 发起授权。 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 整改 G-3：外文标题/作曲家翻译（仅用户选择「中英对照/只中文」时访问 MyMemory）。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"

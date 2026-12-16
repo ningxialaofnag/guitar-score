@@ -35,6 +35,19 @@ interface ScoreAnnotationSettings {
     fun loadKeepAwake(): Boolean = false
 
     fun saveKeepAwake(enabled: Boolean) {}
+
+    /**
+     * G-3：谱面信息翻译的显示模式。默认只看原文，避免未经同意把曲名发给在线服务；
+     * 用户选「中英对照」或「只中文」后才开始翻译。
+     */
+    fun loadTranslationMode(): String = MetadataTranslationMode.ORIGINAL.wire
+
+    fun saveTranslationMode(wire: String) {}
+
+    /** G-3：译文缓存的纯文本编码（见 [encodeMetadataTranslationCache]）；空表示没有缓存。 */
+    fun loadTranslationCache(): String? = null
+
+    fun saveTranslationCache(text: String) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -94,10 +107,17 @@ class InMemoryScoreAnnotationSettings(
     initial: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     initialTabRhythm: Boolean = true,
     initialKeepAwake: Boolean = false,
+    initialTranslationMode: MetadataTranslationMode = MetadataTranslationMode.ORIGINAL,
+    initialTranslationCache: Map<String, MetadataTranslation> = emptyMap(),
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
     private var keepAwake: Boolean = initialKeepAwake
+    private var translationMode: String = initialTranslationMode.wire
+    private var translationCache: String? = run {
+        val text = encodeMetadataTranslationCache(initialTranslationCache)
+        if (initialTranslationCache.isEmpty()) null else text
+    }
 
     override fun load(): AnnotationLevel = level
 
@@ -115,5 +135,17 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveKeepAwake(enabled: Boolean) {
         keepAwake = enabled
+    }
+
+    override fun loadTranslationMode(): String = translationMode
+
+    override fun saveTranslationMode(wire: String) {
+        translationMode = wire
+    }
+
+    override fun loadTranslationCache(): String? = translationCache
+
+    override fun saveTranslationCache(text: String) {
+        translationCache = text
     }
 }

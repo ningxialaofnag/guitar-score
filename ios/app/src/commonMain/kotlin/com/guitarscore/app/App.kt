@@ -481,6 +481,25 @@ fun GuitarScoreApp(
             annotationSettings.saveTabRhythm(enabled)
         }
     }
+    // G-3：外文谱面信息翻译。默认只看原文；选「中英对照/只中文」才联网，失败保留原文。
+    var translationMode by remember {
+        mutableStateOf(metadataTranslationModeFromWire(annotationSettings.loadTranslationMode()))
+    }
+    var translationCache by remember {
+        mutableStateOf(decodeMetadataTranslationCache(annotationSettings.loadTranslationCache()))
+    }
+    var translationBusy by remember { mutableStateOf(false) }
+    var translationNotice by remember { mutableStateOf<String?>(null) }
+    val changeTranslationMode: (MetadataTranslationMode) -> Unit = { mode ->
+        if (mode != translationMode) {
+            translationMode = mode
+            annotationSettings.saveTranslationMode(mode.wire)
+            if (mode == MetadataTranslationMode.ORIGINAL) {
+                translationBusy = false
+                translationNotice = null
+            }
+        }
+    }
     // G-1：整库备份/恢复（批注与外壳偏好也在备份里；恢复不删除现有文件）。
     val backupAnnotationStore = remember { platformAnnotationStore() }
     var backupBusy by remember { mutableStateOf(false) }
@@ -933,6 +952,39 @@ fun GuitarScoreApp(
         chooseRecognitionSource(source)
     }
 
+    val allEntries = BundledLibrary.entries + userEntries
+
+    // G-3：只在非原文模式下补齐缺失译文；逐首失败不影响其它曲目，原文始终可见。
+    LaunchedEffect(translationMode, allEntries) {
+        if (translationMode == MetadataTranslationMode.ORIGINAL) {
+            translationBusy = false
+            translationNotice = null
+            return@LaunchedEffect
+        }
+        val missing = allEntries.count { it.id !in translationCache }
+        if (missing == 0) {
+            translationBusy = false
+            translationNotice = if (translationCache.isEmpty()) null else "译文已缓存"
+            return@LaunchedEffect
+        }
+        translationBusy = true
+        translationNotice = "正在翻译 $missing 首曲目的标题与作曲家…"
+        val batch = withContext(Dispatchers.Default) {
+            translateMissingMetadata(allEntries, translationCache, platformMetadataTranslator())
+        }
+        translationCache = batch.cache
+        annotationSettings.saveTranslationCache(encodeMetadataTranslationCache(batch.cache))
+        translationBusy = false
+        translationNotice = when {
+            batch.attempted == 0 -> "没有需要翻译的外文标题"
+            batch.failed == 0 -> "翻译完成：已补齐 $missing 首（${batch.attempted} 项）"
+            batch.failed == batch.attempted ->
+                "翻译服务不可用：${batch.failed} 项失败，已保留原文"
+            else -> "翻译完成：${batch.attempted - batch.failed} 项成功，" +
+                "${batch.failed} 项失败（保留原文）"
+        }
+    }
+
     if (audioCheck) {
         AudioCheckScreen(
             autoStart = initialAudioCheckStart,
@@ -960,6 +1012,10 @@ fun GuitarScoreApp(
             onToggleTabRhythm = { changeTabRhythm(!showTabRhythm) },
             keepAwakeEnabled = keepAwakeEnabled,
             onToggleKeepAwake = { changeKeepAwake(!keepAwakeEnabled) },
+            translationMode = translationMode,
+            translationBusy = translationBusy,
+            translationNotice = translationNotice,
+            onSelectTranslationMode = changeTranslationMode,
             backupBusy = backupBusy,
             backupMessage = backupMessage,
             onExportBackup = exportBackup,
@@ -1487,7 +1543,6 @@ fun GuitarScoreApp(
         return
     }
 
-    val allEntries = BundledLibrary.entries + userEntries
     val selected = allEntries.firstOrNull { it.id == selectedId }
 
     val activeOriginal = selectedOriginal
@@ -1547,6 +1602,9 @@ fun GuitarScoreApp(
         LibraryScreen(
             entries = allEntries,
             originalEntries = originalEntries,
+            translationMode = translationMode,
+            translations = translationCache,
+            translationNotice = translationNotice,
             queue = recognitionQueue,
             onOpenQueue = { showQueue = true },
             filter = libraryFilter,
@@ -1895,6 +1953,9 @@ private enum class LibraryFilter(val label: String) {
 private fun LibraryScreen(
     entries: List<LibraryEntry>,
     originalEntries: List<OriginalEntry>,
+    translationMode: MetadataTranslationMode,
+    translations: Map<String, MetadataTranslation>,
+    translationNotice: String?,
     queue: RecognitionQueue<ProofreadingModel>,
     onOpenQueue: () -> Unit,
     filter: LibraryFilter,
@@ -1931,9 +1992,12 @@ private fun LibraryScreen(
     val needle = librarySearchText(query.trim())
     val visibleEntries = entries
         .filter {
+            val translated = translations[it.id]
             needle.isEmpty() ||
                 librarySearchText(it.title).contains(needle) ||
-                librarySearchText(it.composer).contains(needle)
+                librarySearchText(it.composer).contains(needle) ||
+                librarySearchText(displayTranslatedTitle(it, translationMode, translated)).contains(needle) ||
+                librarySearchText(displayTranslatedComposer(it, translationMode, translated)).contains(needle)
         }
         .let { list ->
             when (sort) {
@@ -2114,6 +2178,16 @@ private fun LibraryScreen(
                 LibraryFilterChip(option.label, active = view == option) { onViewChange(option) }
             }
         }
+        if (translationNotice != null) {
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = translationNotice,
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    color = if (translationNotice.contains("失败")) Color(0xFFB3261E) else MUTED,
+                ),
+            )
+        }
         Spacer(Modifier.height(18.dp))
         Column(
             modifier = Modifier
@@ -2142,10 +2216,11 @@ private fun LibraryScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             for (entry in rowEntries) {
+                                val trans = translations[entry.id]
                                 LibraryGridCard(
                                     modifier = Modifier.weight(1f),
-                                    title = entry.title,
-                                    subtitle = "${entry.composer} · ${entry.summary}",
+                                    title = displayTranslatedTitle(entry, translationMode, trans),
+                                    subtitle = "${displayTranslatedComposer(entry, translationMode, trans)} · ${entry.summary}",
                                     badge = if (entry.source == LibrarySource.BUNDLED) "内置" else "用户",
                                     onClick = { onOpen(entry) },
                                     onLongClick = { menuScore = entry },
@@ -2157,8 +2232,11 @@ private fun LibraryScreen(
                     }
                 } else {
                     for (entry in visibleEntries) {
+                        val trans = translations[entry.id]
                         LibraryRow(
                             entry = entry,
+                            displayTitle = displayTranslatedTitle(entry, translationMode, trans),
+                            displayComposer = displayTranslatedComposer(entry, translationMode, trans),
                             onClick = { onOpen(entry) },
                             onDelete = if (entry.source == LibrarySource.USER) {
                                 { deletingScore = entry }
@@ -2231,9 +2309,10 @@ private fun LibraryScreen(
     }
     // F-1：长按菜单、更多面板与删除确认都在库页之上；删除仍走既有二次确认。
     menuScore?.let { entry ->
+        val trans = translations[entry.id]
         LibraryMenuOverlay(
-            title = entry.title,
-            subtitle = entry.composer,
+            title = displayTranslatedTitle(entry, translationMode, trans),
+            subtitle = displayTranslatedComposer(entry, translationMode, trans),
             items = scoreMenuCommands(entry).map { command ->
                 LibraryMenuItem(
                     label = command.label,
@@ -2288,9 +2367,10 @@ private fun LibraryScreen(
         )
     }
     deletingScore?.let { entry ->
+        val trans = translations[entry.id]
         LibraryDeleteConfirmDialog(
             title = "删除这首指法谱？",
-            message = "将删除《${entry.title}》及其批注；原乐谱归档不受影响。",
+            message = "将删除《${displayTranslatedTitle(entry, translationMode, trans)}》及其批注；原乐谱归档不受影响。",
             onCancel = { deletingScore = null },
             onDelete = {
                 deletingScore = null
@@ -2424,6 +2504,8 @@ private fun OriginalRow(
 @Composable
 private fun LibraryRow(
     entry: LibraryEntry,
+    displayTitle: String,
+    displayComposer: String,
     onClick: () -> Unit,
     onDelete: (() -> Unit)?,
     onExport: (() -> Unit)?,
@@ -2440,16 +2522,16 @@ private fun LibraryRow(
     ) {
         Column(Modifier.weight(1f)) {
             BasicText(
-                text = entry.title,
+                text = displayTitle,
                 style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = INK),
-                maxLines = 2,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(4.dp))
             BasicText(
-                text = "${entry.composer} · ${entry.summary}",
+                text = "$displayComposer · ${entry.summary}",
                 style = TextStyle(fontSize = 13.sp, color = MUTED),
-                maxLines = 2,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
         }

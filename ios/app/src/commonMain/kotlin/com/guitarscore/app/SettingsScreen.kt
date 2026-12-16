@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,6 +44,10 @@ internal fun SettingsScreen(
     onToggleTabRhythm: () -> Unit,
     keepAwakeEnabled: Boolean,
     onToggleKeepAwake: () -> Unit,
+    translationMode: MetadataTranslationMode,
+    translationBusy: Boolean,
+    translationNotice: String?,
+    onSelectTranslationMode: (MetadataTranslationMode) -> Unit,
     backupBusy: Boolean,
     backupMessage: String?,
     onExportBackup: () -> Unit,
@@ -122,6 +127,69 @@ internal fun SettingsScreen(
                     },
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
+            }
+
+            // 整改 G-3：标题/作曲家翻译。原文始终在；译文独立缓存，失败退回原文。
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                BasicText(
+                    text = "谱面信息翻译",
+                    style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "只翻译乐谱库里的标题与作曲家；原文不改、谱面与导出不受影响。",
+                    style = TextStyle(fontSize = 13.sp, color = MUTED),
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    MetadataTranslationMode.entries.forEach { mode ->
+                        val selected = mode == translationMode
+                        BasicText(
+                            text = mode.label,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (selected) ACCENT else DISABLED_BG)
+                                .clickable { onSelectTranslationMode(mode) }
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = TextStyle(
+                                fontSize = 13.sp,
+                                color = if (selected) Color.White else INK,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                BasicText(
+                    text = translationMode.hint,
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+                if (translationBusy || translationNotice != null) {
+                    Spacer(Modifier.height(6.dp))
+                    BasicText(
+                        text = if (translationBusy) "翻译中…" else translationNotice.orEmpty(),
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            color = if (translationNotice.orEmpty().contains("失败")) Color(0xFFB3261E) else MUTED,
+                        ),
+                    )
+                }
+                if (translationMode != MetadataTranslationMode.ORIGINAL) {
+                    Spacer(Modifier.height(6.dp))
+                    BasicText(
+                        text = "翻译使用在线服务 MyMemory；只发送标题与作曲家，不发送乐谱内容。" +
+                            "没有网络时会保留原文。",
+                        style = TextStyle(fontSize = 11.sp, color = MUTED),
+                    )
+                }
             }
 
             // 路线 §7.2 / ADR-044：谱面标注四档。换层级要重排谱面，偏好由平台配置记住。

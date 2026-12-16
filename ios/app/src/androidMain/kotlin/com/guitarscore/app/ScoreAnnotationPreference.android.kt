@@ -30,10 +30,25 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putBoolean(KEEP_AWAKE_KEY, enabled).apply()
     }
 
+    override fun loadTranslationMode(): String =
+        prefs.getString(TRANSLATION_MODE_KEY, null) ?: MetadataTranslationMode.ORIGINAL.wire
+
+    override fun saveTranslationMode(wire: String) {
+        prefs.edit().putString(TRANSLATION_MODE_KEY, wire).apply()
+    }
+
+    override fun loadTranslationCache(): String? = prefs.getString(TRANSLATION_CACHE_KEY, null)
+
+    override fun saveTranslationCache(text: String) {
+        prefs.edit().putString(TRANSLATION_CACHE_KEY, text).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
         const val KEEP_AWAKE_KEY: String = "score_keep_awake"
+        const val TRANSLATION_MODE_KEY: String = "score_translation_mode"
+        const val TRANSLATION_CACHE_KEY: String = "score_translation_cache"
     }
 }
 
