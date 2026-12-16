@@ -63,6 +63,10 @@ import com.guitarscore.contract.Volta
  * `measure_index → note_id → code → message` 升序；`null` 的小节号排在 `-1`、
  * `null` 的 note_id 排在空串，保证同一份输入的任何两次调用逐条相等。
  *
+ * **面向人的小节号**：消息里的“小节 N”“第 N 小节”用 1 起，与 App 的
+ * 「第 N 小节生效」和问题卡片「小节 N」标签一致；[Issue.measure_index] 仍是 0 起的结构下标，
+ * 消息里明确写出的 `measure_index=...` 也仍保留 0 起原值。
+ *
  * 严重度口径：`error` 必须修（展开会错或数据自相矛盾）；`warn` 可疑但可播放；
  * `info` 仅提示。本实现目前不产出 info。
  */
@@ -111,7 +115,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.MEASURE_INDEX_NOT_CONTIGUOUS,
-                    "第 $position 个小节的 measure_index=${measure.measure_index}；要求从 0 起连续递增",
+                    "第 ${position + 1} 个小节的 measure_index=${measure.measure_index}；要求从 0 起连续递增",
                     measure.measure_index,
                 )
             }
@@ -122,7 +126,7 @@ internal class ScoreValidator(private val score: Score) {
                             IssueSeverity.ERROR,
                             IssueCodes.EVENT_MEASURE_MISMATCH,
                             "事件 ${event.note_id} 的 measure_index=${event.measure_index}，" +
-                                "与外层小节 ${measure.measure_index} 不一致",
+                                "与外层小节 ${measure.measure_index + 1} 不一致",
                             event.measure_index,
                             event.note_id,
                         )
@@ -152,7 +156,7 @@ internal class ScoreValidator(private val score: Score) {
                     report(
                         IssueSeverity.ERROR,
                         IssueCodes.MEASURE_CONTENT_OVERFLOW,
-                        "小节 ${measure.measure_index} 声部 ${voice.voice_index} 的内容结束于 tick " +
+                        "小节 ${measure.measure_index + 1} 声部 ${voice.voice_index} 的内容结束于 tick " +
                             "$contentEnd，超过小节长度 ${measure.duration_ticks}",
                         measure.measure_index,
                     )
@@ -164,7 +168,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.TIME_SIGNATURE_INVALID,
-                    "小节 ${measure.measure_index} 生效的拍号 ${signature.beats}/${signature.beat_type} 非法",
+                    "小节 ${measure.measure_index + 1} 生效的拍号 ${signature.beats}/${signature.beat_type} 非法",
                     measure.measure_index,
                 )
                 continue
@@ -180,7 +184,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.MEASURE_DURATION_MISMATCH,
-                    "小节 ${measure.measure_index} 长度 ${actual} tick，与拍号 " +
+                    "小节 ${measure.measure_index + 1} 长度 ${actual} tick，与拍号 " +
                         "${signature.beats}/${signature.beat_type} 要求的 $expected tick 不符",
                     measure.measure_index,
                 )
@@ -201,7 +205,8 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.REPEAT_OUT_OF_BOUNDS,
-                    "反复 ${repeat.from_measure_index}–${repeat.to_measure_index} 超出小节范围 0..${measureCount - 1}",
+                    "反复 ${repeat.from_measure_index + 1}–${repeat.to_measure_index + 1} " +
+                        "超出小节范围 1..$measureCount",
                     repeat.from_measure_index,
                 )
                 continue
@@ -210,7 +215,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.REPEAT_INVALID_RANGE,
-                    "反复的起点 ${repeat.from_measure_index} 在终点 ${repeat.to_measure_index} 之后",
+                    "反复的起点 ${repeat.from_measure_index + 1} 在终点 ${repeat.to_measure_index + 1} 之后",
                     repeat.from_measure_index,
                 )
                 continue
@@ -235,7 +240,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.WARN,
                     IssueCodes.REPEAT_DUPLICATE,
-                    "反复 ${repeat.from_measure_index}–${repeat.to_measure_index} " +
+                    "反复 ${repeat.from_measure_index + 1}–${repeat.to_measure_index + 1} " +
                         "（${repeat.times} 遍）被声明了 ${duplicates.size} 次",
                     repeat.from_measure_index,
                 )
@@ -254,8 +259,8 @@ internal class ScoreValidator(private val score: Score) {
                     report(
                         IssueSeverity.ERROR,
                         IssueCodes.REPEAT_OVERLAP,
-                        "反复 ${a.from_measure_index}–${a.to_measure_index} 与 " +
-                            "${b.from_measure_index}–${b.to_measure_index} 部分重叠；" +
+                        "反复 ${a.from_measure_index + 1}–${a.to_measure_index + 1} 与 " +
+                            "${b.from_measure_index + 1}–${b.to_measure_index + 1} 部分重叠；" +
                             "反复只能完全分开或严格嵌套",
                         maxOf(a.from_measure_index, b.from_measure_index),
                     )
@@ -277,7 +282,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.VOLTA_OUT_OF_BOUNDS,
-                    "二房 ${volta.from_measure_index}–${volta.to_measure_index} 超出小节范围",
+                    "二房 ${volta.from_measure_index + 1}–${volta.to_measure_index + 1} 超出小节范围",
                     volta.from_measure_index,
                 )
                 continue
@@ -286,7 +291,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.VOLTA_INVALID_RANGE,
-                    "二房起点 ${volta.from_measure_index} 在终点 ${volta.to_measure_index} 之后",
+                    "二房起点 ${volta.from_measure_index + 1} 在终点 ${volta.to_measure_index + 1} 之后",
                     volta.from_measure_index,
                 )
                 continue
@@ -304,7 +309,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.VOLTA_OUTSIDE_REPEAT,
-                    "二房 ${volta.from_measure_index}–${volta.to_measure_index}" +
+                    "二房 ${volta.from_measure_index + 1}–${volta.to_measure_index + 1}" +
                         "（组 ${volta.volta_group_id}）不在任何反复区间内",
                     volta.from_measure_index,
                 )
@@ -343,7 +348,8 @@ internal class ScoreValidator(private val score: Score) {
                         report(
                             IssueSeverity.WARN,
                             IssueCodes.VOLTA_PASS_MISSING,
-                            "反复 ${owner.from_measure_index}–${owner.to_measure_index} 走 ${owner.times} 遍，" +
+                            "反复 ${owner.from_measure_index + 1}–${owner.to_measure_index + 1} " +
+                                "走 ${owner.times} 遍，" +
                                 "但二房组 $groupId 没有第 $pass 房",
                             group.minOf { it.from_measure_index },
                         )
@@ -379,7 +385,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.JUMP_SOURCE_MISSING,
-                    "跳转记号所在小节 ${jump.from_measure_index} 超出小节范围",
+                    "跳转记号所在小节 ${jump.from_measure_index + 1} 超出小节范围",
                     jump.from_measure_index,
                 )
             }
@@ -391,7 +397,7 @@ internal class ScoreValidator(private val score: Score) {
                     report(
                         IssueSeverity.WARN,
                         IssueCodes.FINE_UNREACHABLE,
-                        "Fine 所在小节 ${jump.from_measure_index} 前面没有 D.C./D.S.，展开时不会在此终止",
+                        "Fine 所在小节 ${jump.from_measure_index + 1} 前面没有 D.C./D.S.，展开时不会在此终止",
                         jump.from_measure_index,
                     )
                 }
@@ -414,7 +420,7 @@ internal class ScoreValidator(private val score: Score) {
             report(
                 IssueSeverity.ERROR,
                 IssueCodes.JUMP_TARGET_MISSING,
-                "D.C./D.S. 的目标小节 $target 不存在",
+                "D.C./D.S. 的目标小节 ${target + 1} 不存在",
                 jump.from_measure_index,
             )
         } else if (target == jump.from_measure_index) {
@@ -431,7 +437,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.FINE_TARGET_MISSING,
-                    "D.C./D.S. al Fine 声明的终止小节 $fine 不存在",
+                    "D.C./D.S. al Fine 声明的终止小节 ${fine + 1} 不存在",
                     jump.from_measure_index,
                 )
             }
@@ -441,7 +447,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.CODA_TARGET_MISSING,
-                    "D.C./D.S. al Coda 声明的 Coda 小节 $coda 不存在",
+                    "D.C./D.S. al Coda 声明的 Coda 小节 ${coda + 1} 不存在",
                     jump.from_measure_index,
                 )
             }
@@ -478,7 +484,7 @@ internal class ScoreValidator(private val score: Score) {
             report(
                 IssueSeverity.ERROR,
                 IssueCodes.TO_CODA_TARGET_MISSING,
-                "To Coda 的目标小节 $target 不存在",
+                "To Coda 的目标小节 ${target + 1} 不存在",
                 jump.from_measure_index,
             )
         }
@@ -758,7 +764,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.KEY_SIGNATURE_MEASURE_INVALID,
-                    "调号挂在不存在的小节 ${key.measure_index}（有效范围 0..${measureCount - 1}）",
+                    "调号挂在不存在的小节 ${key.measure_index + 1}（有效范围 1..$measureCount）",
                     key.measure_index,
                 )
             }
@@ -769,7 +775,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.KEY_SIGNATURE_DUPLICATE,
-                    "小节 $measureIndex 声明了 ${declared.size} 个调号" +
+                    "小节 ${measureIndex + 1} 声明了 ${declared.size} 个调号" +
                         "（fifths=${declared.map { it.fifths }}）；同一个小节只能有一个生效调号",
                     measureIndex,
                 )
@@ -781,7 +787,7 @@ internal class ScoreValidator(private val score: Score) {
                 report(
                     IssueSeverity.ERROR,
                     IssueCodes.KEY_SIGNATURE_OUT_OF_ORDER,
-                    "调号列表不是按小节递增：${previous.measure_index} → ${current.measure_index}；" +
+                    "调号列表不是按小节递增：${previous.measure_index + 1} → ${current.measure_index + 1}；" +
                         "R1 要求“生效到下一调号”，无序列表会让生效区间不确定",
                     current.measure_index,
                 )
@@ -973,7 +979,7 @@ internal class ScoreValidator(private val score: Score) {
             report(
                 IssueSeverity.ERROR,
                 IssueCodes.STRING_FRET_CONFLICT,
-                "小节 ${slot.first} 同一时刻的 ${slot.third} 弦出现多个品位 $frets" +
+                "小节 ${slot.first + 1} 同一时刻的 ${slot.third} 弦出现多个品位 $frets" +
                     "（${members.map { it.note_id }}），同一根弦同一时刻只能按一个品",
                 slot.first,
                 first.note_id,

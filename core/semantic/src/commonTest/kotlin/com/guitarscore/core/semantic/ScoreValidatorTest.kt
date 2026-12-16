@@ -65,6 +65,25 @@ class ScoreValidatorTest {
         assertEquals(listOf(IssueCodes.MEASURE_DURATION_MISMATCH), issues.map { it.code })
         assertAllErrors(issues)
         assertEquals(0, issues.single().measure_index)
+        assertEquals(
+            "小节 1 长度 2400 tick，与拍号 4/4 要求的 1920 tick 不符",
+            issues.single().message,
+        )
+    }
+
+    @Test
+    fun measureMessagesUseOneBasedNumbersButTheIssueKeepsTheZeroBasedIndex() {
+        val measures = listOf(
+            monophonicMeasure(0, event("m0", 0)),
+            monophonicMeasure(1, event("m1", 1), duration = 2400),
+        )
+        val issue = ScoreSemantics.validate(scoreOf(measures)).single()
+        assertEquals(IssueCodes.MEASURE_DURATION_MISMATCH, issue.code)
+        assertEquals(1, issue.measure_index)
+        assertEquals(
+            "小节 2 长度 2400 tick，与拍号 4/4 要求的 1920 tick 不符",
+            issue.message,
+        )
     }
 
     @Test
@@ -119,6 +138,7 @@ class ScoreValidatorTest {
         val issues = ScoreSemantics.validate(score)
         assertEquals(listOf(IssueCodes.JUMP_TARGET_MISSING), issues.map { it.code })
         assertEquals(2, issues.single().measure_index)
+        assertEquals("D.C./D.S. 的目标小节 100 不存在", issues.single().message)
     }
 
     @Test
@@ -172,6 +192,7 @@ class ScoreValidatorTest {
         )
         val issues = ScoreSemantics.validate(score)
         assertEquals(listOf(IssueCodes.REPEAT_INVALID_RANGE), issues.map { it.code })
+        assertEquals("反复的起点 4 在终点 2 之后", issues.single().message)
     }
 
     @Test
@@ -182,6 +203,7 @@ class ScoreValidatorTest {
         )
         val issues = ScoreSemantics.validate(score)
         assertEquals(listOf(IssueCodes.REPEAT_OUT_OF_BOUNDS), issues.map { it.code })
+        assertEquals("反复 1–10 超出小节范围 1..4", issues.single().message)
     }
 
     @Test
