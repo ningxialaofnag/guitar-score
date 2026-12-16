@@ -68,7 +68,7 @@ class OmrSaveRaceTest {
     }
 
     @Test
-    fun finishSaveOnlyMarksTheModelThatWasActuallyWritten() {
+    fun finishSaveComparesScoreContentNotObjectIdentity() {
         val savedModel = model()
         val ready = OmrUiState.Ready("page.png", 0, 1, savedModel).copy(saving = true)
 
@@ -77,8 +77,19 @@ class OmrSaveRaceTest {
         assertFalse(same.saving)
         assertNull(same.saveError)
 
-        // 保存期间模型被替换（编辑/撤销后都是新实例）：不能把新修改误标为已保存。
-        val edited = ready.copy(model = model()).finishSave(savedModel, "mx-1")
+        // R-5：保存期间改谱又撤销回原内容，模型/乐谱对象不同但 Score 内容相同——应标已保存。
+        val sameContentNewObject = savedModel.withScore(savedModel.score.copy())
+        assertTrue(sameContentNewObject !== savedModel)
+        val undone = ready.copy(model = sameContentNewObject).finishSave(savedModel, "mx-1")
+        assertEquals("mx-1", undone.savedScoreId)
+        assertFalse(undone.saving)
+        assertNull(undone.saveError)
+
+        // 保存期间内容真的改了：不能把新修改误标为已保存。
+        val changed = savedModel.withScore(
+            savedModel.score.copy(score_revision = savedModel.score.score_revision + 1),
+        )
+        val edited = ready.copy(model = changed).finishSave(savedModel, "mx-1")
         assertNull(edited.savedScoreId)
         assertFalse(edited.saving)
         assertNotNull(edited.saveError)

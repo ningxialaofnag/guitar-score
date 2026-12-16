@@ -239,11 +239,11 @@ sealed interface OmrUiState {
         }
 
         /**
-         * 保存完成：只有当前乐谱仍是写盘时的那个模型（引用相同）才标记已保存。
-         * 保存期间若又改过谱，保留未保存状态并提示再次保存，避免静默丢修改。
+         * 保存完成：按乐谱内容判断当前版本是否仍是写盘时的版本。保存期间改谱后又撤销回
+         * 原内容（新的对象、相同 Score）也算已保存；内容不同则保留未保存并提示再次保存。
          */
         fun finishSave(savedModel: ProofreadingModel, savedScoreId: String): Ready {
-            if (model !== savedModel) {
+            if (model.score != savedModel.score) {
                 return copy(
                     saving = false,
                     saveError = "保存期间乐谱已修改：刚才写入的是旧版本，当前修改尚未保存，请再次保存",
