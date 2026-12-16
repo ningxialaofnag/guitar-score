@@ -3027,7 +3027,7 @@ private fun DirectScorePanel(
                                             if (sigPopup.kind == "key_signature") {
                                                 val currentFifths = ProofreadingEdits
                                                     .effectiveKeySignature(score, sigPopup.measureIndex)?.fifths ?: 0
-                                                PopupCard(title = "调号") {
+                                                PopupCard(title = "调号 / 拍号") {
                                                     for (row in ProofreadingEdits.keySignatureChoices().chunked(4)) {
                                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                                             for (choice in row) {
@@ -3036,6 +3036,34 @@ private fun DirectScorePanel(
                                                                     selected = currentFifths == choice.fifths,
                                                                 ) {
                                                                     onSetKeySignature(sigPopup.measureIndex, choice.fifths)
+                                                                    onDismissPopups()
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                    BasicText(
+                                                        text = "拍号",
+                                                        style = TextStyle(
+                                                            fontSize = 12.sp,
+                                                            color = DIRECT_HINT,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                        ),
+                                                    )
+                                                    val currentTime = ProofreadingEdits
+                                                        .effectiveTimeSignature(score, sigPopup.measureIndex)
+                                                    for (row in ProofreadingEdits.timeSignatureChoices().chunked(5)) {
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            for (choice in row) {
+                                                                DirectChip(
+                                                                    text = choice.label,
+                                                                    selected = currentTime?.beats == choice.beats &&
+                                                                        currentTime.beat_type == choice.beatType,
+                                                                ) {
+                                                                    onSetTimeSignature(
+                                                                        sigPopup.measureIndex,
+                                                                        choice.beats,
+                                                                        choice.beatType,
+                                                                    )
                                                                     onDismissPopups()
                                                                 }
                                                             }
