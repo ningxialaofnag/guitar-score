@@ -249,6 +249,53 @@ private fun minorRestsXml(): String = buildString {
     append("</part>\n</score-partwise>\n")
 }
 
+/** 两小节 C 大调：第 1 小节 C4/D4 四分 + E4 二分，第 2 小节 G4 全音符；用于删音后改小节长度。 */
+private fun deleteShrinkXml(): String = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <score-partwise version="4.0">
+      <work><work-title>delete shrink</work-title></work>
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes>
+            <divisions>1</divisions>
+            <time><beats>4</beats><beat-type>4</beat-type></time>
+            <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+          </attributes>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+          <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+          <note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note>
+        </measure>
+        <measure number="2">
+          <note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+/** 第 1 小节 C4/E4/G4 和弦 + D4 + 二分休止；用于删和弦头与成员。 */
+private fun deleteChordXml(): String = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <score-partwise version="4.0">
+      <work><work-title>delete chord</work-title></work>
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes>
+            <divisions>1</divisions>
+            <time><beats>4</beats><beat-type>4</beat-type></time>
+            <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+          </attributes>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+          <note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+          <note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+          <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+          <note><rest/><duration>2</duration><voice>1</voice><type>half</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
 class ProofreadingFlowTest {
     @Test
     fun rightHandCandidateIsAdoptedOntoItsNoteWithOriginalPrintSource() {
@@ -975,6 +1022,104 @@ class ProofreadingFlowTest {
         assertEquals(choices.size, choices.distinctBy { it.fifths }.size)
         assertTrue(choices.any { it.fifths == 7 && it.label == "C♯/A♯m" })
         assertTrue(choices.any { it.fifths == -7 && it.label == "C♭/A♭m" })
+    }
+
+    @Test
+    fun deleteNoteShrinksMeasureAndShiftsLaterStarts() {
+        val score = MusicXmlScoreParser().parse(deleteShrinkXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(1920L, score.measures[0].duration_ticks)
+        val e4 = score.measures[0].voices[0].events.first { it.pitch_name == "E4" }
+
+        val edited = ProofreadingEdits.deleteNote(score, e4.note_id)
+        assertNotNull(edited)
+        assertEquals(score.score_revision + 1, edited.score_revision)
+        assertEquals(
+            listOf("C4", "D4"),
+            edited.measures[0].voices[0].events.map { it.pitch_name },
+        )
+        assertEquals(960L, edited.measures[0].duration_ticks, "删掉末尾二分音符后小节长度跟内容一起缩短")
+        assertEquals(960L, edited.measures[1].start_tick, "后续小节 start_tick 顺延")
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(
+            listOf("C4", "D4"),
+            reparsed.measures[0].voices[0].events.map { it.pitch_name },
+        )
+        assertEquals(960L, reparsed.measures[0].duration_ticks)
+        assertEquals(960L, reparsed.measures[1].start_tick)
+
+        assertNull(ProofreadingEdits.deleteNote(score, "no-such-note"))
+    }
+
+    @Test
+    fun deleteNoteReanchorsRemainingChordMembers() {
+        val score = MusicXmlScoreParser().parse(deleteChordXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val head = score.measures[0].voices[0].events.first { it.chord_id != null && it.note_id == it.chord_id }
+        assertEquals("C4", head.pitch_name)
+
+        val edited = ProofreadingEdits.deleteNote(score, head.note_id)
+        assertNotNull(edited)
+        val chord = edited.measures[0].voices[0].events.filter { it.onset_tick == 0L }
+        assertEquals(listOf("E4", "G4"), chord.map { it.pitch_name })
+        assertTrue(chord.all { it.chord_id != null }, "余下和弦成员仍共享和弦标识")
+        assertEquals(1, chord.map { it.chord_id }.distinct().size)
+        assertTrue(chord.any { it.note_id == it.chord_id }, "新和弦头必须是现存成员之一")
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedChord = reparsed.measures[0].voices[0].events.filter { it.onset_tick == 0L }
+        assertEquals(2, reparsedChord.size)
+        assertEquals(setOf("E4", "G4"), reparsedChord.map { it.pitch_name }.toSet())
+        assertEquals(1, reparsedChord.map { it.chord_id }.distinct().size)
+        assertTrue(reparsedChord.all { it.chord_id != null })
+
+        val newHead = chord.first { it.note_id == it.chord_id }
+        val afterSecond = ProofreadingEdits.deleteNote(edited, newHead.note_id)
+        assertNotNull(afterSecond)
+        val last = afterSecond.measures[0].voices[0].events.first { it.onset_tick == 0L }
+        assertEquals("G4", last.pitch_name)
+        assertNull(last.chord_id, "只剩一个音时不再带和弦标识")
+    }
+
+    @Test
+    fun deleteNoteClearsTieChainAndSlurReferences() {
+        val tieScore = MusicXmlScoreParser().parse(keyTieXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val tieStart = tieScore.measures[0].voices[0].events.first { it.tie?.is_tie_start == true }
+        val afterTieDelete = ProofreadingEdits.deleteNote(tieScore, tieStart.note_id)
+        assertNotNull(afterTieDelete)
+        val remainingTied = afterTieDelete.measures
+            .flatMap { it.voices }
+            .flatMap { it.events }
+            .filter { !it.is_rest }
+        assertEquals(1, remainingTied.size)
+        assertNull(remainingTied.single().tie, "删掉延音链一端后另一端不能悬挂")
+        assertTrue(
+            ScoreSemantics.validate(afterTieDelete).none { it.code.startsWith("TIE_") },
+            "不应留下延音线错误：${ScoreSemantics.validate(afterTieDelete)}",
+        )
+
+        val slurScore = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertTrue(slurScore.slurs.isNotEmpty())
+        val slurStart = slurScore.measures[0].voices[0].events.first { it.slur_ids.isNotEmpty() }
+        val afterSlurDelete = ProofreadingEdits.deleteNote(slurScore, slurStart.note_id)
+        assertNotNull(afterSlurDelete)
+        assertTrue(afterSlurDelete.slurs.isEmpty(), "引用被删音的连音线整条移除")
+        assertTrue(
+            afterSlurDelete.measures
+                .flatMap { it.voices }
+                .flatMap { it.events }
+                .none { it.slur_ids.isNotEmpty() },
+            "其他事件不得继续引用被删的连音线",
+        )
+        assertTrue(
+            ScoreSemantics.validate(afterSlurDelete).none { it.code.startsWith("SLUR_") },
+            "不应留下连音线错误：${ScoreSemantics.validate(afterSlurDelete)}",
+        )
     }
 
 }

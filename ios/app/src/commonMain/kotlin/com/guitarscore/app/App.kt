@@ -762,6 +762,13 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onDeleteNote = { noteId ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.deleteNote(current.model.score, noteId)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onSetNoteDuration = { noteId, durationTick ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.setNoteDuration(current.model.score, noteId, durationTick)

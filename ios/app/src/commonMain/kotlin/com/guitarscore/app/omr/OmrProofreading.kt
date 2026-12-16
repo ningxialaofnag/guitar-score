@@ -373,6 +373,140 @@ object ProofreadingEdits {
         )
     }
 
+    /**
+     * 删除一个音（或休止符）事件，用于修掉识别多出来的音。
+     *
+     * 只删事件本身，不挪动其他音的 onset；删除后按与解析器相同的口径重算所在小节
+     * 长度（取各声部 `onset + duration` 的最大值；空了就退回拍号名义长度），并顺延
+     * 后续小节的 `start_tick`，使导出再导入得到同一拍内位置。
+     *
+     * 引用清理：
+     * - 删掉的音若是某条延音链的一员，同链其余音的 `tie` 全部清空（避免留下没有对端的
+     *   延音标记）；
+     * - 引用该音的连音线整条移除，其他事件 `slur_ids` 里的引用同步去掉（避免悬挂引用）；
+     * - 删掉的是和弦头时，把 `chord_id` 重新锚到仍保留的第一个音（只有一个音就清成
+     *   null），保持余下和弦音同时发声，导出也不会出现没有头的 `<chord/>`。
+     *
+     * 找不到该音返回 null；装饰音、休止符与其他事件一样可删。
+     */
+    fun deleteNote(score: Score, noteId: String): Score? {
+        var measureIndex = -1
+        var voiceIndex = -1
+        var target: Event? = null
+        for (mi in score.measures.indices) {
+            val measure = score.measures[mi]
+            for (vi in measure.voices.indices) {
+                val found = measure.voices[vi].events.firstOrNull { it.note_id == noteId }
+                if (found != null) {
+                    measureIndex = mi
+                    voiceIndex = vi
+                    target = found
+                    break
+                }
+            }
+            if (target != null) break
+        }
+        val event = target ?: return null
+
+        val removedSlurIds = score.slurs
+            .filter { it.from_note_id == noteId || it.to_note_id == noteId }
+            .map { it.slur_id }
+            .toSet()
+        val removedTieGroup = event.tie?.tie_group_id
+        val deletedChordId = event.chord_id
+
+        fun cleanup(e: Event): Event {
+            var next = e
+            if (removedTieGroup != null && next.tie?.tie_group_id == removedTieGroup) {
+                next = next.copy(tie = null)
+            }
+            if (removedSlurIds.isNotEmpty() && next.slur_ids.any { it in removedSlurIds }) {
+                next = next.copy(slur_ids = next.slur_ids.filterNot { it in removedSlurIds })
+            }
+            return next
+        }
+
+        val cleaned = score.measures.mapIndexed { mi, measure ->
+            measure.copy(
+                voices = measure.voices.mapIndexed { vi, voice ->
+                    val remaining = voice.events
+                        .filter { it.note_id != noteId }
+                        .map(::cleanup)
+                    val events = if (mi == measureIndex && vi == voiceIndex && deletedChordId != null) {
+                        reanchorChord(remaining, deletedChordId)
+                    } else {
+                        remaining
+                    }
+                    voice.copy(events = events)
+                },
+            )
+        }
+        val editedMeasure = cleaned[measureIndex]
+        val contentEnd = editedMeasure.voices
+            .flatMap { it.events }
+            .maxOfOrNull { it.onset_tick + it.duration_tick }
+        val newMeasure = editedMeasure.copy(
+            duration_ticks = contentEnd ?: nominalMeasureTicks(score, measureIndex),
+        )
+        val newMeasures = cleaned.mapIndexed { index, measure ->
+            if (index == measureIndex) newMeasure else measure
+        }
+        var start = 0L
+        val retimed = newMeasures.map { measure ->
+            val withStart = measure.copy(start_tick = start)
+            start += withStart.duration_ticks
+            withStart
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = retimed,
+            slurs = score.slurs.filter { it.slur_id !in removedSlurIds },
+        )
+    }
+
+    /** 和弦头被删后，把同一个 chord_id 的剩余成员重新锚到一个仍存在的音上。 */
+    private fun reanchorChord(events: List<Event>, oldChordId: String): List<Event> {
+        val group = events.filter { it.chord_id == oldChordId }
+        if (group.isEmpty()) return events
+        if (group.size == 1) {
+            return events.map { e ->
+                if (e.chord_id == oldChordId) e.copy(chord_id = null) else e
+            }
+        }
+        if (events.any { it.note_id == oldChordId }) return events
+        val head = chooseChordHead(group)
+        val newChordId = head.note_id
+        return events.map { e ->
+            if (e.chord_id == oldChordId) e.copy(chord_id = newChordId) else e
+        }
+    }
+
+    /**
+     * 选保留和弦成员里导出时排在最前面的一个作新头：同 `n{part}-{measure}-{seq}`
+     * 形式时按 MusicXML 导出器的源顺序（seq 最小），否则按 note_id 字典序。
+     */
+    private fun chooseChordHead(members: List<Event>): Event {
+        val seqs = members.map { NOTE_SEQUENCE.matchEntire(it.note_id)?.groupValues?.get(3)?.toIntOrNull() }
+        return if (seqs.all { it != null }) {
+            members.minByOrNull { NOTE_SEQUENCE.matchEntire(it.note_id)!!.groupValues[3].toInt() }!!
+        } else {
+            members.minByOrNull { it.note_id }!!
+        }
+    }
+
+    /** 小节没有任何内容时，按解析器口径取生效拍号的名义长度（无拍号按 4/4）。 */
+    private fun nominalMeasureTicks(score: Score, measureIndex: Int): Long {
+        val signature = score.time_signatures
+            .filter { it.measure_index <= measureIndex }
+            .maxByOrNull { it.measure_index }
+        val beats = signature?.beats ?: 4
+        val beatType = signature?.beat_type ?: 4
+        if (beatType <= 0) return 4L * score.ticks_per_quarter
+        return beats.toLong() * 4L * score.ticks_per_quarter / beatType
+    }
+
+    private val NOTE_SEQUENCE = Regex("""^n(\d+)-(\d+)-(\d+)$""")
+
     /** 拍号按钮的候选（常见拍号）。 */
     data class TimeSignatureChoice(val beats: Int, val beatType: Int, val label: String)
 

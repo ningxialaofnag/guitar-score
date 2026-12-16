@@ -81,6 +81,7 @@ internal fun ProofreadingScreen(
     onFixSlur: (Issue) -> Unit,
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
+    onDeleteNote: (String) -> Unit,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
@@ -165,6 +166,7 @@ internal fun ProofreadingScreen(
                 onFixSlur = onFixSlur,
                 onToggleAck = onToggleAck,
                 onTransposeNote = onTransposeNote,
+                onDeleteNote = onDeleteNote,
                 onSetNoteDuration = onSetNoteDuration,
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
                 onAdoptStringNumber = onAdoptStringNumber,
@@ -423,6 +425,7 @@ private fun ReadyPanel(
     onFixSlur: (Issue) -> Unit,
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
+    onDeleteNote: (String) -> Unit,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
@@ -435,14 +438,26 @@ private fun ReadyPanel(
     val model = state.model
     // 选中项按页图像身份记住：改音高/时值会换 model，但不应丢掉当前选中的音。
     var selectedNoteId by remember(model.decoded) { mutableStateOf<String?>(null) }
-    val events = remember(model) {
+    val orderedEvents = remember(model) {
         model.score.measures
-            .flatMap { it.voices }
-            .flatMap { it.events }
-            .associateBy { it.note_id }
+            .sortedBy { it.measure_index }
+            .flatMap { measure ->
+                measure.voices
+                    .sortedBy { it.voice_index }
+                    .flatMap { it.events }
+            }
     }
-    // 拍号编辑的目标小节：选中音符所在小节；未选中时从第 1 小节开始。
-    val selectedMeasureIndex = (selectedNoteId?.let { events[it]?.measure_index } ?: 0)
+    val events = remember(orderedEvents) {
+        orderedEvents.associateBy { it.note_id }
+    }
+    val recognizedById = remember(model) {
+        model.proof.page.recognized_notes.associateBy { it.note_id }
+    }
+    // 删音后旧的选中 id 可能已不在 Score 里：用当前事件表过滤，避免继续显示已删除的音。
+    val selectedId = selectedNoteId?.takeIf { it in events }
+    val selectedEvent = selectedId?.let { events[it] }
+    val selected = selectedId?.let { recognizedById[it] }
+    val selectedMeasureIndex = (selectedEvent?.measure_index ?: 0)
         .coerceIn(0, max(0, model.score.measures.size - 1))
     Row(
         modifier = Modifier.fillMaxSize(),
@@ -474,14 +489,11 @@ private fun ReadyPanel(
             }
             PageOverlay(
                 model = model,
-                selectedNoteId = selectedNoteId,
+                selectedNoteId = selectedId,
                 onSelectNote = { selectedNoteId = it },
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
             Spacer(Modifier.height(6.dp))
-            val selectedNoteIdNow = selectedNoteId
-            val selected = selectedNoteIdNow?.let { id -> model.proof.page.recognized_notes.firstOrNull { it.note_id == id } }
-            val selectedEvent = selectedNoteIdNow?.let { events[it] }
             val pitchLabel = when {
                 selectedEvent == null -> "无对应事件"
                 selectedEvent.is_rest -> "休止"
@@ -489,28 +501,32 @@ private fun ReadyPanel(
                     (selectedEvent.pitch_midi?.let { " · 实音 ${Pitch(it).fullName}" } ?: "")
             }
             BasicText(
-                text = if (selected != null) {
-                    "已选：$selectedNoteIdNow · $pitchLabel · " +
-                        "原图框 ${(selected.bbox.x * 100).roundToInt()}%,${(selected.bbox.y * 100).roundToInt()}%"
-                } else {
-                    "点原图上的音符框或右侧音符列表定位；建议框越明确，定位越快。"
+                text = when {
+                    selectedEvent == null ->
+                        "点原图上的音符框或右侧音符列表定位；建议框越明确，定位越快。"
+                    selected != null ->
+                        "已选：$selectedId · $pitchLabel · " +
+                            "原图框 ${(selected.bbox.x * 100).roundToInt()}%,${(selected.bbox.y * 100).roundToInt()}%"
+                    else ->
+                        "已选：$selectedId · $pitchLabel · 无原图框"
                 },
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
-            if (selected != null && selectedEvent != null) {
+            if (selectedId != null && selectedEvent != null) {
                 NoteEditControls(
-                    noteId = selectedNoteIdNow,
+                    noteId = selectedId,
                     pitchMidi = selectedEvent.pitch_midi,
                     isRest = selectedEvent.is_rest,
                     isGrace = selectedEvent.is_grace,
                     durationTick = selectedEvent.duration_tick,
                     ticksPerQuarter = model.score.ticks_per_quarter,
                     onTranspose = onTransposeNote,
+                    onDelete = { onDeleteNote(selectedId) },
                     onSetDuration = onSetNoteDuration,
                 )
             }
-            val selectedForFinger = selectedNoteIdNow
+            val selectedForFinger = selectedId
             if (selectedForFinger != null && selectedEvent != null) {
                 val rightCandidates = model.proof.rightHandMatches
                     .filter { it.noteId == selectedForFinger }
@@ -751,30 +767,31 @@ private fun ReadyPanel(
                 }
                 Spacer(Modifier.height(2.dp))
                 BasicText(
-                    text = "识别音符 ${model.proof.page.recognized_notes.size} 个",
+                    text = "谱面音符 ${orderedEvents.count { !it.is_rest }} 个" +
+                        if (orderedEvents.any { it.is_rest }) " · 休止 ${orderedEvents.count { it.is_rest }} 个" else "",
                     style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
                 )
-                for (note in model.proof.page.recognized_notes) {
-                    val event = events[note.note_id]
-                    val isSelected = note.note_id == selectedNoteId
+                for (event in orderedEvents) {
+                    val note = recognizedById[event.note_id]
+                    val isSelected = event.note_id == selectedId
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (isSelected) Color(0x1F7A5C3E) else Color.Transparent)
-                            .clickable { selectedNoteId = note.note_id }
+                            .clickable { selectedNoteId = event.note_id }
                             .padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         BasicText(
-                            text = note.note_id,
+                            text = event.note_id,
                             style = TextStyle(fontSize = 12.sp, color = MUTED),
                             modifier = Modifier.width(104.dp),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         BasicText(
-                            text = if (event?.is_rest == true) "休止" else (event?.pitch_name ?: "—"),
+                            text = if (event.is_rest) "休止" else (event.pitch_name ?: "—"),
                             style = TextStyle(
                                 fontSize = 13.sp,
                                 color = INK,
@@ -783,7 +800,9 @@ private fun ReadyPanel(
                             modifier = Modifier.weight(1f),
                         )
                         BasicText(
-                            text = "第 ${(note.bbox.y * model.decoded.height).roundToInt()} px",
+                            text = note?.let {
+                                "第 ${(it.bbox.y * model.decoded.height).roundToInt()} px"
+                            } ?: "无原图框",
                             style = TextStyle(fontSize = 11.sp, color = MUTED),
                         )
                     }
@@ -873,6 +892,7 @@ private fun NoteEditControls(
     durationTick: Long,
     ticksPerQuarter: Int,
     onTranspose: (String, Int) -> Unit,
+    onDelete: () -> Unit,
     onSetDuration: (String, Long) -> Unit,
 ) {
     val midi = pitchMidi ?: 0
@@ -907,11 +927,23 @@ private fun NoteEditControls(
         SmallButton("＋", longer != null) { longer?.let { onSetDuration(noteId, it) } }
     }
     Spacer(Modifier.height(2.dp))
-    BasicText(
-        text = if (isRest) "休止符只能改时值" else "修改后立即重算乐理校验；保存前请确认所有错误",
-        style = TextStyle(fontSize = 10.sp, color = MUTED),
-        modifier = Modifier.padding(horizontal = 4.dp),
-    )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(
+            text = (if (isRest) "休止符只能改时值" else "修改后立即重算乐理校验；保存前请确认所有错误") +
+                "；删除后可在右栏「撤销」",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.weight(1f),
+        )
+        SmallButton(
+            text = if (isRest) "删除休止" else "删除此音",
+            enabled = true,
+            onClick = onDelete,
+        )
+    }
 }
 
 @Composable
@@ -1005,7 +1037,18 @@ private fun PageOverlay(
     modifier: Modifier = Modifier,
 ) {
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
-    val notes = model.proof.page.recognized_notes
+    val currentIds = model.score.measures
+        .flatMap { it.voices }
+        .flatMap { it.events }
+        .map { it.note_id }
+        .toSet()
+    val notes = model.proof.page.recognized_notes.filter { it.note_id in currentIds }
+    val unparsedSymbols = model.proof.page.unparsed_symbols.filter { symbol ->
+        val restNoteId = symbol.symbol_id
+            .takeIf { it.startsWith("rest-") }
+            ?.removePrefix("rest-")
+        restNoteId == null || restNoteId in currentIds
+    }
     Canvas(
         modifier = modifier
             .onSizeChanged { canvasSize = it }
@@ -1068,7 +1111,7 @@ private fun PageOverlay(
                 fill = if (selected) ACCENT.copy(alpha = 0.18f) else null,
             )
         }
-        for (symbol in model.proof.page.unparsed_symbols) {
+        for (symbol in unparsedSymbols) {
             drawBox(b = symbol.bbox, color = Color(0x554A4540), stroke = 1f)
         }
     }
