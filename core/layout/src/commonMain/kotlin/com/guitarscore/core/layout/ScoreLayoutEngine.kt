@@ -293,7 +293,13 @@ class ScoreLayoutEngine(
         // 其余三档仍按完整双谱表测量与分页，所以 FULL/PERFORMANCE/MINIMAL 之间
         // 行高、分页与 event_x 仍逐位一致（L-D5 稳定性）。
         val pureStaff = !annotation.showsTab
-        val measureAnnotation = if (pureStaff) AnnotationLevel.NONE else AnnotationLevel.FULL
+        // A-2 仅六线谱：只量六线谱侧字形，行高按六线谱高度（不含五线谱与中间 gap）。
+        val pureTab = !annotation.showsStaff
+        val measureAnnotation = when {
+            pureStaff -> AnnotationLevel.NONE
+            pureTab -> AnnotationLevel.TAB_ONLY
+            else -> AnnotationLevel.FULL
+        }
         // 把位号（L-D9）：状态跨 system 保留，只在物理把位变化处产出（ADR-045）。
         // 在测量阶段按行依次调用一次，结果同时用于正式生成，避免推进两次状态。
         val positionLabelPlanner = PositionLabelPlanner()
@@ -340,7 +346,7 @@ class ScoreLayoutEngine(
             // L-D8 纵向自适应：按本行所有列求出需要的 staff↔tab gap（只增不减）。
             // 纯五线谱没有六线谱侧标记，gap 不参与分页/几何；仍按规则原值保留，
             // 使 VerticalMapper 的 TAB 坐标（仅诊断/未用）稳定。
-            val gapSpaces = if (pureStaff) {
+            val gapSpaces = if (pureStaff || pureTab) {
                 rules.staff_to_tab_gap_spaces
             } else {
                 VerticalSpacing.requiredStaffToTabGapSpaces(
@@ -386,7 +392,7 @@ class ScoreLayoutEngine(
             if (hasArcLinks) {
                 // 弧锚点与系统几何：staff_top=0，与 `measured` 同一坐标系。x 的两种位移
                 // （二度符头错位、同向声部右移）与 3b 用同一张表，保证量到的弧就是会画出的弧。
-                val measureVertical = VerticalMapper(baseRules, staff_top = 0.0)
+                val measureVertical = VerticalMapper(baseRules, staff_top = 0.0, pureTab = pureTab)
                 for (columnOffset in 0 until slice.column_count) {
                     val globalColumn = slice.first_column + columnOffset
                     val column = columns[globalColumn]
@@ -440,7 +446,7 @@ class ScoreLayoutEngine(
         }
 
         // 把预生成的弧并入测量字形；没有弧的谱面直接用测量字形，不做多余复制。
-        val measuredGlyphLists = if (hasArcLinks) {
+        val measuredGlyphLists = if (hasArcLinks && annotation.showsStaff) {
             val measuredSystems = measurements.map { m ->
                 SystemLayout(
                     system_index = m.index,
@@ -483,7 +489,7 @@ class ScoreLayoutEngine(
                 tabArcLaneSpaces = if (pureStaff) 0.0 else tabArcLanes[position],
             )
             val sliceRules = m.rules.copy(
-                staff_to_tab_gap_spaces = if (pureStaff) {
+                staff_to_tab_gap_spaces = if (pureStaff || pureTab) {
                     m.rules.staff_to_tab_gap_spaces
                 } else {
                     extent.staffToTabGapSpaces
@@ -533,7 +539,7 @@ class ScoreLayoutEngine(
             val xs = plan.xs
             val yTop = plan.yTop
             val yBottom = yTop + sliceRules.contentHeightPx(annotation)
-            val arcVertical = VerticalMapper(sliceRules, staff_top = yTop)
+            val arcVertical = VerticalMapper(sliceRules, staff_top = yTop, pureTab = pureTab)
             val finalTabArcLaneSpaces = if (pureStaff) 0.0 else tabArcLanes[index]
 
             val glyphs = GlyphFactory(
@@ -665,14 +671,18 @@ class ScoreLayoutEngine(
         }
 
         // L-D6c：按已收集的音符锚点追加延音线/连音线弧（不改变既有字形顺序与 id）。
-        val systems = appendArcGlyphs(
-            systems = systemList,
-            score = score,
-            columns = columns,
-            rules = rules,
-            anchors = arcAnchors,
-            geometries = arcSystemGeometries,
-        )
+        val systems = if (annotation.showsStaff) {
+            appendArcGlyphs(
+                systems = systemList,
+                score = score,
+                columns = columns,
+                rules = rules,
+                anchors = arcAnchors,
+                geometries = arcSystemGeometries,
+            )
+        } else {
+            systemList
+        }
         // L-D15：六线谱侧延音/连音弧（含 H/P/sl. 技法字母）。只在该行有 TAB 弧时
         // 才有弧带预算与锚点；TAB 全隐藏（NONE）时不画。
         val systemsWithTabArcs = if (annotation.showsTab && tabArcAnchors.isNotEmpty()) {

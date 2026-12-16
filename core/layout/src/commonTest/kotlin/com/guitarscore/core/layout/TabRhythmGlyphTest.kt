@@ -78,4 +78,84 @@ class TabRhythmGlyphTest {
         assertTrue(tabBeams.all { it.y >= sixth - 1e-9 }, "TAB 符杠必须在六线谱下方")
         assertTrue(tabStems.all { it.y >= sixth - 1e-9 }, "TAB 符干必须在六线谱下方")
     }
+
+    @Test
+    fun beamed_triplet_eighths_get_a_3_on_the_staff_and_on_the_tab() {
+        // TPQ=480；三连音八分 = 160 tick（普通八分是 240）。契约没有连音字段，
+        // 这里验证排版按 duration 推断并在两侧各标一个 3。
+        val events = (0 until 3).map { index ->
+            event(
+                "e$index", 0,
+                onset = index * 160L,
+                duration = 160L,
+                midi = 60 + index,
+                stringId = 1 + index,
+                fret = index + 1,
+            ).copy(beam_group_id = "trip")
+        }
+        val layout = buildLayout(
+            scoreOf(listOf(monophonicMeasure(0, *events.toTypedArray(), duration = 480L))),
+        )
+        val system = layout.system(0)
+        val markers = system.glyphs.filter { it.kind == "tuplet" }
+        assertEquals(2, markers.size, "五线谱侧与六线谱侧各一个 3")
+        assertTrue(markers.all { it.text == "3" })
+        assertTrue(markers.any { it.y < system.glyphs.first { g -> g.kind == "notehead" }.y },
+            "五线谱侧的 3 在符头之上")
+        assertTrue(markers.any { it.y > sixthStringY(system) }, "六线谱侧的 3 在六线谱下方")
+        assertTrue(glyphsOf(layout, "tab_beam").isNotEmpty(), "三个八分仍成杠")
+        assertEquals(1, markers.count { it.y < sixthStringY(system) }, "五线谱侧只标一个")
+    }
+
+    @Test
+    fun unbeamed_quarter_triplets_also_get_a_3() {
+        // 四分音符三连音：d = 320 tick，d × 3/2 = 480 = 四分音符。
+        val events = (0 until 3).map { index ->
+            event(
+                "q$index", 0,
+                onset = index * 320L,
+                duration = 320L,
+                midi = 64 + index,
+                stringId = 2,
+                fret = index + 5,
+            )
+        }
+        val layout = buildLayout(
+            scoreOf(listOf(monophonicMeasure(0, *events.toTypedArray(), duration = 960L))),
+        )
+        val markers = layout.system(0).glyphs.filter { it.kind == "tuplet" }
+        assertEquals(2, markers.size, "未成杠的三连音也在两侧标 3")
+        assertTrue(glyphsOf(layout, "tab_beam").isEmpty(), "没有符杠组")
+    }
+
+    @Test
+    fun three_plain_quarter_notes_are_not_marked_as_a_triplet() {
+        val events = (0 until 3).map { index ->
+            event(
+                "p$index", 0,
+                onset = index * 480L,
+                duration = 480L,
+                midi = 64 + index,
+                stringId = 2,
+                fret = index,
+            )
+        }
+        val layout = buildLayout(
+            scoreOf(listOf(monophonicMeasure(0, *events.toTypedArray(), duration = 1440L))),
+        )
+        assertTrue(
+            layout.system(0).glyphs.none { it.kind == "tuplet" },
+            "三个普通四分音符不是三连音（d×3/2 不是基本时值）",
+        )
+    }
+
+    @Test
+    fun triplet_unit_recognizes_common_tuplet_values_but_not_plain_values() {
+        assertTrue(TripletDetection.isTripletUnit(160L, 480.0), "八分三连音")
+        assertTrue(TripletDetection.isTripletUnit(320L, 480.0), "四分三连音")
+        assertTrue(TripletDetection.isTripletUnit(80L, 480.0), "十六分三连音")
+        assertTrue(TripletDetection.isTripletUnit(640L, 480.0), "二分三连音")
+        assertTrue(!TripletDetection.isTripletUnit(240L, 480.0), "普通八分")
+        assertTrue(!TripletDetection.isTripletUnit(480L, 480.0), "普通四分")
+    }
 }

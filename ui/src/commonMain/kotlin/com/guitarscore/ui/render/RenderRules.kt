@@ -30,6 +30,8 @@ package com.guitarscore.ui.render
  * @property fret_digit_outline 品位数字的白底断口外是否再描一圈深色细边（整改 A-2：
  *   让数字从弦线上「浮」出来）。关闭时只保留白底断口。
  * @property fret_digit_outline_stroke_spaces 品位数字描边的笔宽（space）。
+ * @property show_tab_rhythm 是否绘制六线谱自身的节奏字形（符干/符尾/符杠）。默认开
+ *   （整改 A-2「留开关可关」）；关闭只影响渲染，排版仍保留这些字形与预留的纵向空间。
  * @property arc_stroke_spaces 延音线/连音线弧的笔宽（space），默认 0.10。排版层只给
  *   弧的端点与拱高（glyph 盒 + text），笔宽属于「怎么落笔」，因此放在这里。
  * @property grace_slash_stroke_spaces 装饰音斜杠的笔宽（space），默认 0.09。斜杠的
@@ -46,6 +48,7 @@ data class RenderRules(
     val fret_hole_padding_spaces: Double = 0.16,
     val fret_digit_outline: Boolean = true,
     val fret_digit_outline_stroke_spaces: Double = 0.045,
+    val show_tab_rhythm: Boolean = true,
     /**
      * 左手标记是否画成圈号：圈由渲染层用矢量圆环画出来，数字用 SMuFL fingering 码位。
      *
@@ -93,7 +96,7 @@ data class RenderRules(
 
     companion object {
         /** 默认规则版本；改任何影响观感的字段都要升版本（视觉回归按它分组）。 */
-        const val DEFAULT_RULES_VERSION: String = "render-rules/1.3.0"
+        const val DEFAULT_RULES_VERSION: String = "render-rules/1.4.0"
 
         /** 印刷默认：白纸黑墨。 */
         val PRINT: RenderRules = RenderRules()

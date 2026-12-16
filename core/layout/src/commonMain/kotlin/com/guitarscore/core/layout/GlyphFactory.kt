@@ -100,10 +100,15 @@ internal class VerticalMapper(
     private val rules: LayoutRules,
     /** 五线谱首线的 y（system 顶）；把位号放在它上方，见 [GlyphFactory.positionLabelDrafts]。 */
     val staff_top: Double,
+    /**
+     * 整改 A-2：仅六线谱视图。五线谱不画，六线谱直接顶到 system 顶（不再先留
+     * 五线谱高度与 gap），这样纯 TAB 的行高是六线谱自己的高度；其余字段口径不变。
+     */
+    private val pureTab: Boolean = false,
 ) {
     private val space = rules.space_px
     val staff_bottom: Double = staff_top + rules.staff_height_spaces * space
-    val tab_top: Double = staff_bottom + rules.staff_to_tab_gap_spaces * space
+    val tab_top: Double = if (pureTab) staff_top else staff_bottom + rules.staff_to_tab_gap_spaces * space
     val tab_bottom: Double = tab_top + rules.tab_height_spaces * space
     val content_bottom: Double get() = tab_bottom
 
@@ -258,7 +263,8 @@ internal class GlyphFactory(
         harmonies: List<HarmonyMark> = emptyList(),
     ): List<Glyph> {
         val space = rules.space_px
-        val vertical = VerticalMapper(rules, staff_top = yTop)
+        val pureTab = !annotation.showsStaff
+        val vertical = VerticalMapper(rules, staff_top = yTop, pureTab = pureTab)
         // L-D6b：节奏计划按全局列算（符杠组跨列），每个 system 只取本片的列。
         // 符杠组本身不允许跨 system（blockedBoundaries），但这里仍按「组是否完整落在
         // 本片内」决定成杠，防止数据异常时把组切一半却又不发符尾。
@@ -274,7 +280,13 @@ internal class GlyphFactory(
         val lineWidth = max(0.0, contentRight - leftMargin)
 
         // 纵向避让的合法带：不许压最后一条五线谱线；下方可以用系统的下留白（留给右手标记）。
-        val bandTop = vertical.staff_bottom + rules.staff_line_thickness_spaces * space / 2.0
+        // A-2 仅六线谱：六线谱顶到 system 顶时，中间带仍在六线谱首线之上，给左手圈号 /
+        // 右手 pima 留出与双谱表相同的空间；其余情况保持原来的「五线谱末线」边界。
+        val bandTop = if (pureTab) {
+            vertical.tab_top - rules.staff_to_tab_gap_spaces * space
+        } else {
+            vertical.staff_bottom + rules.staff_line_thickness_spaces * space / 2.0
+        }
         val bandBottom = vertical.tab_bottom + rules.system_padding_bottom_spaces * space
         // L-D8/L-D14 三区：ABOVE_TAB（圈号 + pima）/ TAB（品位数字）/
         // BELOW_TAB（TAB 节奏，不进避让器），彼此不侵占。
@@ -304,17 +316,19 @@ internal class GlyphFactory(
             tabArcLanePx = tabArcLanePx,
         )
 
-        // 1) 五线谱线
-        vertical.staffLineYs().forEach { lineY ->
-            drafts.addDraft(
-                kind = "staff_line",
-                x = leftMargin,
-                y = lineY - rules.staff_line_thickness_spaces * space / 2.0,
-                width = lineWidth,
-                height = rules.staff_line_thickness_spaces * space,
-                text = null,
-                eventLinearIndex = null,
-            )
+        // 1) 五线谱线。仅六线谱视图整块隐藏五线谱侧字形。
+        if (annotation.showsStaff) {
+            vertical.staffLineYs().forEach { lineY ->
+                drafts.addDraft(
+                    kind = "staff_line",
+                    x = leftMargin,
+                    y = lineY - rules.staff_line_thickness_spaces * space / 2.0,
+                    width = lineWidth,
+                    height = rules.staff_line_thickness_spaces * space,
+                    text = null,
+                    eventLinearIndex = null,
+                )
+            }
         }
         // 2) 六线谱弦线：间距必须 = tab_string_spacing_spaces space（默认 2 space）。
         //    NONE（纯谱）隐藏整块六线谱，连弦线都不发射（路线 §7.2 表）。
@@ -365,18 +379,20 @@ internal class GlyphFactory(
         //    占位宽 2.8 space 覆盖 Bravura 墨迹实宽 2.68 space；首列中心由排版放在
         //    `clef_inset + clef_width + clef_first_column_gap` 之后（LayoutRules），
         //    所以谱号与第一列音符不再重叠。
-        drafts.addDraft(
-            kind = "clef",
-            x = leftMargin + rules.clef_inset_spaces * space,
-            y = vertical.staffLineYs().first(),
-            width = rules.clef_width_spaces * space,
-            height = rules.staff_height_spaces * space,
-            text = null,
-            eventLinearIndex = null,
-        )
+        if (annotation.showsStaff) {
+            drafts.addDraft(
+                kind = "clef",
+                x = leftMargin + rules.clef_inset_spaces * space,
+                y = vertical.staffLineYs().first(),
+                width = rules.clef_width_spaces * space,
+                height = rules.staff_height_spaces * space,
+                text = null,
+                eventLinearIndex = null,
+            )
+        }
         // L-D6j：行首调号（每行重复）/拍号（曲首与变化处），紧接谱号盒右侧。
         // 位置由引擎按同一套规则在首列前留好；本类不再另算内容左边界。
-        if (signatures.startKey != null || signatures.startTime != null) {
+        if (annotation.showsStaff && (signatures.startKey != null || signatures.startTime != null)) {
             val startX = leftMargin + (
                 rules.clef_inset_spaces + rules.clef_width_spaces +
                     rules.signature_gap_after_clef_spaces
@@ -407,7 +423,7 @@ internal class GlyphFactory(
             }
             // L-D6j：小节中途的调号/拍号变化，右对齐到首列左侧（引擎已把间距
             // 下限抬到 2 × (左包络 + 签名组宽 + 两侧间隙)，保证不会跨过小节线）。
-            if (offset > 0) {
+            if (offset > 0 && annotation.showsStaff) {
                 val midKey = signatures.midKey[offset]
                 val midTime = signatures.midTime[offset]
                 if (midKey != null || midTime != null) {
@@ -480,12 +496,14 @@ internal class GlyphFactory(
             removeDuplicateLedgerLines(columnDrafts)
             if (column.is_grace) {
                 for (group in stemGroups) {
-                    emitGraceRhythmGlyphs(
-                        columnDrafts = columnDrafts,
-                        x = x,
-                        vertical = vertical,
-                        group = group,
-                    )
+                    if (annotation.showsStaff) {
+                        emitGraceRhythmGlyphs(
+                            columnDrafts = columnDrafts,
+                            x = x,
+                            vertical = vertical,
+                            group = group,
+                        )
+                    }
                 }
             } else {
                 for (group in stemGroups) {
@@ -495,13 +513,15 @@ internal class GlyphFactory(
                     val beamedHere = beamGroup != null && beamGroup.columnIndices.all {
                         it in slice.first_column until slice.end_column
                     }
-                    emitColumnRhythmGlyphs(
-                        columnDrafts = columnDrafts,
-                        group = group,
-                        x = x,
-                        vertical = vertical,
-                        beamedHere = beamedHere,
-                    )
+                    if (annotation.showsStaff) {
+                        emitColumnRhythmGlyphs(
+                            columnDrafts = columnDrafts,
+                            group = group,
+                            x = x,
+                            vertical = vertical,
+                            beamedHere = beamedHere,
+                        )
+                    }
                     if (annotation.showsTab) {
                         emitTabRhythmGlyphs(
                             columnDrafts = columnDrafts,
@@ -530,15 +550,17 @@ internal class GlyphFactory(
         }
 
         // 4b) 符杠：一个有效组画一次，落在组尾列块里（这样画在组内所有符干之后）。
-        emitBeamGlyphs(
-            chunks = chunks,
-            groups = plan.beamGroups,
-            xs = xs,
-            columns = columns,
-            slice = slice,
-            vertical = vertical,
-            plan = plan,
-        )
+        if (annotation.showsStaff) {
+            emitBeamGlyphs(
+                chunks = chunks,
+                groups = plan.beamGroups,
+                xs = xs,
+                columns = columns,
+                slice = slice,
+                vertical = vertical,
+                plan = plan,
+            )
+        }
         // TAB 自身的符杠：与五线谱同一批有效符杠组，但永远向下挂在六线谱下方。
         if (annotation.showsTab) {
             emitTabBeamGlyphs(
@@ -552,6 +574,18 @@ internal class GlyphFactory(
                 tabStemLengthPx = tabStemLengthPx,
             )
         }
+        // A-2 三连音 `3`：在五线谱与六线谱两侧各标一个；契约没有连音字段，按
+        // `duration_tick` 推断（见 `TupletDetection`）。找不到/非三连音就不标。
+        emitTripletMarkers(
+            chunks = chunks,
+            groups = plan.tripletGroups,
+            xs = xs,
+            columns = columns,
+            slice = slice,
+            vertical = vertical,
+            annotations = annotation,
+            plan = plan,
+        )
 
         // 5) 收尾小节线
         chunks.add(GlyphChunk(listOf(barlineDraft(contentRight, vertical)), GlyphChunk.NO_COLUMN))
@@ -594,7 +628,8 @@ internal class GlyphFactory(
         // L-D4：纯五线谱没有 TAB，力度排在本行最低的五线谱侧字形（下符干/加线等）之下。
         val markerBottom = if (annotation.showsTab) {
             drafts.filter {
-                it.kind == TAB_STEM_KIND || it.kind == TAB_FLAG_KIND || it.kind == TAB_BEAM_KIND
+                it.kind == TAB_STEM_KIND || it.kind == TAB_FLAG_KIND ||
+                    it.kind == TAB_BEAM_KIND || it.kind == TUPLET_KIND
             }.maxOfOrNull { it.y + it.height } ?: vertical.tab_bottom
         } else {
             drafts.filter {
@@ -605,8 +640,7 @@ internal class GlyphFactory(
         }
         val dynamicY = maxOf(
             dynamicTopPx,
-            (markerBottom ?: Double.NEGATIVE_INFINITY) +
-                rules.dynamic_gap_below_markers_spaces * space,
+            markerBottom + rules.dynamic_gap_below_markers_spaces * space,
         )
         for (pending in pendingDynamics) {
             val width = rules.dynamic_width_per_char_spaces * pending.text.length * space
@@ -645,6 +679,8 @@ internal class GlyphFactory(
         val space = rules.space_px
 
         if (event.is_rest) {
+            // A-2 仅六线谱：五线谱休止符不属于六线谱视图；TAB 自身不画休止符字形。
+            if (!annotation.showsStaff) return
             // L-D6e：休止符字形由时值决定（whole/half/quarter/...），`text` 是语义
             // token，渲染层映射 SMuFL。字形盒中心 = 休止符字形原点（SMuFL staff
             // position）：全休止符挂在线 4（中线以上 1 space），其余在中线。渲染层
@@ -676,27 +712,28 @@ internal class GlyphFactory(
         // 的符头旁。TAB 侧仍锚在 event_x（品位数/圈号/pima 不随五线谱横向错位）。
         val voiceShiftPx = voiceShiftSpaces * space
         val headShiftPx = headShiftSpaces * space
-        if (steps != null) {
-            emitLedgerLines(
-                columnDrafts,
-                event,
-                x + voiceShiftPx + headShiftPx,
-                steps,
-                vertical,
-            )
-        }
+        if (annotation.showsStaff) {
+            if (steps != null) {
+                emitLedgerLines(
+                    columnDrafts,
+                    event,
+                    x + voiceShiftPx + headShiftPx,
+                    steps,
+                    vertical,
+                )
+            }
 
-        // L-D6a 临时记号：在所有标注层级都发射；x 在符头左侧，中心 y 与符头同高。
-        event.source.accidental_display?.let { accidental ->
-            emitAccidental(
-                columnDrafts,
-                event,
-                accidental,
-                x + voiceShiftPx,
-                vertical,
-                accidentalShiftSpaces,
-            )
-        }
+            // L-D6a 临时记号：在画五线谱的层级都发射；x 在符头左侧，中心 y 与符头同高。
+            event.source.accidental_display?.let { accidental ->
+                emitAccidental(
+                    columnDrafts,
+                    event,
+                    accidental,
+                    x + voiceShiftPx,
+                    vertical,
+                    accidentalShiftSpaces,
+                )
+            }
 
         // 五线谱符头：x 由「列」唯一决定，左右各半宽；默认符头中心 = event_x。
         // L-D10b：同列相邻二度中，奇数位（从低到高）符头右移一个符头宽（放在符干另
@@ -715,32 +752,33 @@ internal class GlyphFactory(
         } else {
             Rhythm.valueOf(event, ticksPerQuarter)?.takeIf { it.isOpenHead }?.wire
         }
-        columnDrafts.addDraft(
-            kind = "notehead",
-            x = x + voiceShiftPx + headShiftPx - noteheadWidth / 2.0,
-            y = vertical.staffY(event) - noteheadHeight / 2.0,
-            width = noteheadWidth,
-            height = noteheadHeight,
-            text = openHead,
-            eventLinearIndex = event.primary_linear_index,
-        )
+            columnDrafts.addDraft(
+                kind = "notehead",
+                x = x + voiceShiftPx + headShiftPx - noteheadWidth / 2.0,
+                y = vertical.staffY(event) - noteheadHeight / 2.0,
+                width = noteheadWidth,
+                height = noteheadHeight,
+                text = openHead,
+                eventLinearIndex = event.primary_linear_index,
+            )
         // L-D6l：装饰音也可带附点（契约 1.1.0 `Event.dots` 打印机口径）；附点随
         // 小符头等比缩小，右侧从缩小后的符头边缘起算。旧数据 dots=null 时
         // `dotsOf` 对 0 tick 推断为 0，不会凭空多出附点。
-        emitAugmentationDots(
-            columnDrafts,
-            event,
-            x + voiceShiftPx,
-            vertical,
-            dotShiftSpaces = if (grace) 0.0 else secondShifts.dotShiftSpaces(event),
-            dotDropSpaces = if (grace) 0.0 else secondShifts.dotDropSpaces(event),
-            noteheadWidthSpaces = if (grace) {
-                rules.grace_notehead_width_spaces
-            } else {
-                rules.notehead_width_spaces
-            },
-            scale = if (grace) rules.grace_note_scale else 1.0,
-        )
+            emitAugmentationDots(
+                columnDrafts,
+                event,
+                x + voiceShiftPx,
+                vertical,
+                dotShiftSpaces = if (grace) 0.0 else secondShifts.dotShiftSpaces(event),
+                dotDropSpaces = if (grace) 0.0 else secondShifts.dotDropSpaces(event),
+                noteheadWidthSpaces = if (grace) {
+                    rules.grace_notehead_width_spaces
+                } else {
+                    rules.notehead_width_spaces
+                },
+                scale = if (grace) rules.grace_note_scale else 1.0,
+            )
+        }
 
         // 六线谱：只有拿到弦号才画。品位数字压在弦线上（TAB 区）；左手圈号与右手 pima
         // 统一在五线谱与六线谱之间的中间带（ABOVE_TAB），见路线 §7.4 / L-D8。
@@ -1542,6 +1580,109 @@ internal class GlyphFactory(
     }
 
     /**
+     * 整改 A-2：三连音 `3`。每个三连音组在五线谱侧（如有）和六线谱侧各标一个；
+     * 五线谱侧的记号放在组内最高字形之上，六线谱侧的记号放在组内 TAB 节奏字形
+     * 之下——与「六线谱下方让给节奏符号」的纵向分区一致。
+     *
+     * 只处理完整落在本 system 内的组；跨行的组不标（不会把记号画到别的行上）。
+     */
+    @Suppress("LongParameterList")
+    private fun emitTripletMarkers(
+        chunks: MutableList<GlyphChunk>,
+        groups: List<TripletGroup>,
+        xs: DoubleArray,
+        columns: List<LayoutColumn>,
+        slice: SystemSlice,
+        vertical: VerticalMapper,
+        annotations: AnnotationLevel,
+        plan: RhythmPlan,
+    ) {
+        if (groups.isEmpty()) return
+        val space = rules.space_px
+        val width = rules.text_char_width_spaces * space
+        val height = rules.text_font_height_spaces * space
+        val gap = rules.tab_marker_gap_font_heights * height
+        val staffKinds = setOf(
+            STEM_KIND, FLAG_KIND, BEAM_KIND, NOTEHEAD_KIND, REST_KIND, DOT_KIND,
+            ACCIDENTAL_KIND, LEDGER_LINE_KIND, GRACE_SLASH_KIND,
+        )
+        for (group in groups) {
+            val offsets = group.columnIndices.map { it - slice.first_column }
+            if (offsets.any { it !in 0 until slice.column_count }) continue
+            val anchors = group.columnIndices.flatMap { index ->
+                plan.columnStemGroups.getOrNull(index)
+                    ?.firstOrNull { it.voiceIndex == group.voiceIndex }
+                    ?.events
+                    ?.mapNotNull { it.primary_linear_index }
+                    ?: emptyList()
+            }.toSet()
+            if (anchors.isEmpty()) continue
+            val centerX = (xs[offsets.first()] + xs[offsets.last()]) / 2.0
+            val widthPx = width
+            // 五线谱侧：组内最高字形之上。
+            if (annotations.showsStaff) {
+                var top = Double.POSITIVE_INFINITY
+                for (chunk in chunks) {
+                    for (draft in chunk.drafts) {
+                        if (draft.kind !in staffKinds) continue
+                        val anchor = draft.event_linear_index ?: continue
+                        if (anchor in anchors && draft.y < top) top = draft.y
+                    }
+                }
+                if (top.isFinite()) {
+                    appendToColumnChunk(
+                        chunks,
+                        offsets[1],
+                        GlyphDraft(
+                            kind = TUPLET_KIND,
+                            x = centerX - widthPx / 2.0,
+                            y = top - gap - height,
+                            width = widthPx,
+                            height = height,
+                            text = "3",
+                            event_linear_index = anchors.first(),
+                        ),
+                    )
+                }
+            }
+            // 六线谱侧：组内 TAB 节奏字形之下。
+            if (annotations.showsTab) {
+                var bottom = Double.NEGATIVE_INFINITY
+                for (chunk in chunks) {
+                    for (draft in chunk.drafts) {
+                        if (
+                            draft.kind != TAB_STEM_KIND &&
+                            draft.kind != TAB_FLAG_KIND &&
+                            draft.kind != TAB_BEAM_KIND
+                        ) {
+                            continue
+                        }
+                        val anchor = draft.event_linear_index ?: continue
+                        if (anchor in anchors) {
+                            bottom = maxOf(bottom, draft.y + draft.height)
+                        }
+                    }
+                }
+                if (bottom.isFinite()) {
+                    appendToColumnChunk(
+                        chunks,
+                        offsets[1],
+                        GlyphDraft(
+                            kind = TUPLET_KIND,
+                            x = centerX - widthPx / 2.0,
+                            y = bottom + gap,
+                            width = widthPx,
+                            height = height,
+                            text = "3",
+                            event_linear_index = anchors.first(),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    /**
      * 把符杠斜率编码为开放 `text` token：`"s:<千分比>"`。
      *
      * 斜率是「每逻辑 px 横向的纵向位移」（y 轴向下为正），千分比取整后最多 1 px
@@ -1760,7 +1901,8 @@ internal class GlyphFactory(
             for (draft in chunk.drafts) {
                 if (
                     draft.kind == NOTEHEAD_KIND || draft.kind == REST_KIND ||
-                    draft.kind == LEDGER_LINE_KIND || draft.kind == ACCIDENTAL_KIND
+                    draft.kind == LEDGER_LINE_KIND || draft.kind == ACCIDENTAL_KIND ||
+                    draft.kind == TUPLET_KIND
                 ) {
                     obstacles.add(draft)
                 }
@@ -1937,14 +2079,19 @@ internal class GlyphFactory(
         )
 
     private fun barlineDraft(x: Double, vertical: VerticalMapper): GlyphDraft {
-        // NONE 下六线谱隐藏，小节线只画到五线谱末线；否则贯穿到 TAB 末线。
-        val bottom = if (annotation.showsTab) vertical.content_bottom else vertical.staff_bottom
+        // NONE 下六线谱隐藏，小节线只画到五线谱末线；TAB_ONLY 从六线谱首线画到末线；
+        // 双谱表贯穿五线谱首线到 TAB 末线。
+        val bottom = when {
+            !annotation.showsTab -> vertical.staff_bottom
+            else -> vertical.content_bottom
+        }
+        val top = if (annotation.showsStaff) vertical.staffLineYs().first() else vertical.tab_top
         return GlyphDraft(
             kind = "barline",
             x = x,
-            y = vertical.staffLineYs().first(),
+            y = top,
             width = rules.barline_thickness_spaces * rules.space_px,
-            height = bottom - vertical.staffLineYs().first(),
+            height = bottom - top,
             text = null,
             event_linear_index = null,
         )
@@ -2028,6 +2175,9 @@ internal class GlyphFactory(
 
         /** 附点的 kind（L-D6d；契约 `Glyph.kind` 是开放字符串）。 */
         const val DOT_KIND: String = "dot"
+
+        /** 三连音 `3` 的 kind（整改 A-2；契约 `Glyph.kind` 是开放字符串）。 */
+        const val TUPLET_KIND: String = "tuplet"
 
         /** 符头/休止的 kind：把位号必须避开它们的包围盒。 */
         const val NOTEHEAD_KIND: String = "notehead"

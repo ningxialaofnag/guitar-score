@@ -92,9 +92,10 @@ internal class SystemPainter(
                 KIND_BEAM -> drawBeam(glyph, frame, target)
                 // 六线谱自身的节奏字形；绘制口径与五线谱侧完全相同，只是排版层
                 // 把它们挂在六线谱下方，并且不参与五线谱侧的纵向越界测量。
-                KIND_TAB_STEM -> drawStem(glyph, frame, target)
-                KIND_TAB_FLAG -> drawFlag(glyph, space, frame, target)
-                KIND_TAB_BEAM -> drawBeam(glyph, frame, target)
+                // 整改 A-2：TAB 节奏开关（默认开）；关闭时这些字形留在排版里但不落笔。
+                KIND_TAB_STEM -> if (rules.show_tab_rhythm) drawStem(glyph, frame, target) else false
+                KIND_TAB_FLAG -> if (rules.show_tab_rhythm) drawFlag(glyph, space, frame, target) else false
+                KIND_TAB_BEAM -> if (rules.show_tab_rhythm) drawBeam(glyph, frame, target) else false
                 KIND_GRACE_SLASH -> drawGraceSlash(glyph, space, frame, target)
                 KIND_DOT -> drawDot(glyph, frame, target)
                 KIND_TIE, KIND_SLUR -> drawArc(glyph, space, frame, target)
@@ -107,6 +108,8 @@ internal class SystemPainter(
                 // A-2：六线谱左侧弦名与行首小节号；排版层给盒，渲染层只按盒右缘对齐。
                 KIND_STRING_NAME, KIND_MEASURE_NUMBER ->
                     drawRightAlignedText(glyph, frame, target)
+                // 整改 A-2：三连音 `3`，与把位号一样按盒中心居中排文字。
+                KIND_TUPLET -> drawPosition(glyph, frame, target)
                 else -> {
                     // 契约里还有 other 等 kind，排版层尚未产出。
                     // 不认识的 kind 一律跳过并记账——不猜、不抛，保证排版层新增字形时渲染不会崩。
@@ -742,6 +745,8 @@ internal class SystemPainter(
         const val KIND_CHORD_SYMBOL = "chord_symbol"
         const val KIND_STRING_NAME = "string_name"
         const val KIND_MEASURE_NUMBER = "measure_number"
+        /** 整改 A-2：三连音数字 `3`（五线谱侧在组顶上方、六线谱侧在 TAB 节奏下方）。 */
+        const val KIND_TUPLET = "tuplet"
 
         /** L-D6f 斜符杠的 `Glyph.text` 前缀：后跟每 px 横向位移的千分比。 */
         const val SLOPE_PREFIX = "s:"

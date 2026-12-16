@@ -264,6 +264,50 @@ class RendererContractTest {
     }
 
     @Test
+    fun a2_tab_rhythm_switch_off_skips_tab_rhythm_glyphs() {
+        val tabGlyphs = listOf(
+            Glyph("g-ts", "tab_stem", 10.0, 80.0, 2.0, 20.0, null, 0),
+            Glyph("g-tf", "tab_flag", 12.0, 84.0, 8.0, 16.0, "eighth_down", 0),
+            Glyph("g-tb", "tab_beam", 10.0, 100.0, 30.0, 3.0, null, 0),
+        )
+        val sys = SyntheticSystems.simple(listOf(10.0), extraGlyphs = tabGlyphs)
+        val offRules = RenderRules.PRINT.copy(show_tab_rhythm = false)
+        val offRenderer = ScoreRenderer(offRules, font)
+        val target = RecordingRenderTarget()
+        offRenderer.withTarget(target) { offRenderer.draw(sys, ScoreRenderer.UNIT) }
+        assertEquals(3, offRenderer.last_stats.skipped_by_kind.values.sum())
+        assertEquals(0, offRenderer.last_stats.drawn_by_kind["tab_stem"] ?: 0)
+        // 默认开：同一组字形仍会落笔。
+        val defaultTarget = RecordingRenderTarget()
+        draw(defaultTarget, sys)
+        assertEquals(1, renderer.last_stats.drawn_by_kind["tab_stem"])
+    }
+
+    @Test
+    fun a2_tuplet_3_is_centered_in_its_glyph_box() {
+        val glyph = Glyph(
+            glyph_id = "g-tuplet",
+            kind = "tuplet",
+            x = 60.0,
+            y = 20.0,
+            width = 8.0,
+            height = 10.0,
+            text = "3",
+            event_linear_index = null,
+        )
+        val sys = SyntheticSystems.simple(listOf(100.0), extraGlyphs = listOf(glyph))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+        val op = target.texts.single { it.face == FontFace.TEXT && it.text == "3" }
+        assertEquals(
+            glyph.x + glyph.width / 2.0,
+            op.x + font.advance("3", op.em, FontFace.TEXT) / 2.0,
+            exact,
+            "三连音 3 按盒中心居中",
+        )
+    }
+
+    @Test
     fun left_finger_uses_smufl_fingering_not_circled_digits() {
         val sys = SyntheticSystems.simple(listOf(10.0))
         val target = RecordingRenderTarget()

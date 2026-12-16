@@ -235,11 +235,15 @@ class SignatureGlyphTest {
         val score = simpleScore(2).copy(
             key_signatures = listOf(KeySignature(measure_index = 0, fifths = 1, mode = KeyMode.MAJOR)),
         )
-        for (level in AnnotationLevel.values()) {
+        // 仅六线谱不画五线谱侧的调号/拍号（整改 A-2）；其余档仍要画。
+        for (level in AnnotationLevel.entries.filter { it.showsStaff }) {
             val glyphs = layout(score, annotation = level).system(0).glyphs
             assertEquals(1, glyphs.count { it.kind == "key_signature" }, "level=$level 仍要画调号")
             assertEquals(2, glyphs.count { it.kind == "time_signature" }, "level=$level 仍要画拍号")
         }
+        val tabOnly = layout(score, annotation = AnnotationLevel.TAB_ONLY).system(0).glyphs
+        assertEquals(0, tabOnly.count { it.kind == "key_signature" }, "仅六线谱不画五线谱调号")
+        assertEquals(0, tabOnly.count { it.kind == "time_signature" }, "仅六线谱不画五线谱拍号")
     }
 
     @Test

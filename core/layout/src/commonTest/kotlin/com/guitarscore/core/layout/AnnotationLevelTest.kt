@@ -200,7 +200,7 @@ class AnnotationLevelTest {
     }
 
     @Test
-    fun layout_id_distinguishes_the_four_levels() {
+    fun layout_id_distinguishes_every_level() {
         val ids = AnnotationLevel.entries.map { layout(it).layout_id }
         assertEquals(ids.size, ids.distinct().size, "标注层级必须进 layout_id 缓存键")
     }
@@ -227,5 +227,50 @@ class AnnotationLevelTest {
         val none = layout(AnnotationLevel.NONE)
         assertNotEquals(full.allGlyphs().size, performance.allGlyphs().size)
         assertNotEquals(performance.allGlyphs(), none.allGlyphs())
+    }
+
+    @Test
+    fun tab_only_hides_the_staff_and_reflows_to_tab_height() {
+        val layout = layout(AnnotationLevel.TAB_ONLY)
+        assertTrue(layout.ofKind("staff_line").isEmpty(), "仅六线谱不画五线谱线")
+        assertTrue(layout.ofKind("clef").isEmpty(), "仅六线谱不画谱号")
+        assertTrue(layout.ofKind("notehead").isEmpty(), "仅六线谱不画五线谱符头")
+        assertTrue(layout.ofKind("stem").isEmpty(), "仅六线谱不画五线谱符干")
+        assertTrue(layout.ofKind("beam").isEmpty(), "仅六线谱不画五线谱符杠")
+        assertTrue(layout.ofKind("key_signature").isEmpty(), "仅六线谱不画调号")
+        assertTrue(layout.ofKind("time_signature").isEmpty(), "仅六线谱不画拍号")
+        assertTrue(layout.ofKind("tie").isEmpty(), "仅六线谱不画五线谱弧")
+
+        assertEquals(6, layout.ofKind("string_line").size, "六根弦线保留")
+        assertEquals(listOf("0", "1", "5", "0"), layout.ofKind("fret_number").map { it.text })
+        assertEquals(4, layout.ofKind("tab_stem").size, "TAB 自身节奏保留")
+        assertEquals(6, layout.ofKind("string_name").size / layout.system_count.coerceAtLeast(1), "每行六根弦名")
+        assertTrue(layout.ofKind("measure_number").isNotEmpty(), "小节号保留")
+
+        val rules = LayoutRules()
+        val tabHeight = rules.tab_height_spaces * rules.space_px
+        for (index in 0 until layout.system_count) {
+            val system = layout.system(index)
+            assertEquals(tabHeight, system.y_bottom - system.y_top, 1e-9, "第 $index 行只占六线谱高度")
+            val barlines = system.glyphs.filter { it.kind == "barline" }
+            assertTrue(barlines.isNotEmpty())
+            for (barline in barlines) {
+                assertEquals(tabHeight, barline.height, 1e-9, "小节线从六线谱首线画到末线")
+            }
+        }
+    }
+
+    @Test
+    fun tab_only_keeps_horizontal_positions_and_system_breaks() {
+        val full = layout(AnnotationLevel.FULL)
+        val tabOnly = layout(AnnotationLevel.TAB_ONLY)
+        assertEquals(full.event_count, tabOnly.event_count)
+        assertEquals(full.system_count, tabOnly.system_count, "仅六线谱不改横向断行")
+        for (index in 0 until full.system_count) {
+            assertEquals(full.system(index).measure_span, tabOnly.system(index).measure_span)
+            assertEquals(full.system(index).linear_index_span, tabOnly.system(index).linear_index_span)
+            assertEquals(full.system(index).event_x, tabOnly.system(index).event_x)
+        }
+        assertEquals(full.eventX(0), tabOnly.eventX(0), "eventX 唯一入口不变")
     }
 }

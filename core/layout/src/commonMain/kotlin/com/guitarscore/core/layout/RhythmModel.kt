@@ -441,6 +441,17 @@ internal class RhythmPlan(
         }
     }
 
+    /**
+     * 整改 A-2 的三连音组（推断，契约不改）：供 `GlyphFactory` 在五线谱与六线谱两侧
+     * 各标一个 `3`。检测失败/时值不是三连音时为空列表，不影响既有几何。
+     */
+    val tripletGroups: List<TripletGroup> = TripletDetection.detect(
+        columns = columns,
+        ticksPerQuarter = ticksPerQuarter,
+        beamGroups = beamGroups,
+        columnStemGroups = columnStemGroups,
+    )
+
     /** 某个音符在本列所属的符干组；休止符/未知音返回 null。 */
     fun stemGroupFor(event: LayoutEvent): StemGroupInfo? = stemGroupByNoteId[event.note_id]
 }

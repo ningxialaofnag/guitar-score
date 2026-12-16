@@ -195,4 +195,13 @@ class TabArcGlyphTest {
         assertTrue(system.glyphs.none { it.kind == "tab_tie" || it.kind == "tab_slur" })
         assertTrue(system.glyphs.none { it.kind == "tab_technique" })
     }
+
+    @Test
+    fun tab_only_keeps_tab_arcs_and_hides_staff_arcs() {
+        val result = buildLayout(tieScore(), annotation = AnnotationLevel.TAB_ONLY)
+        val system = result.system(0)
+        assertTrue(system.glyphs.any { it.kind == "tab_tie" }, "仅六线谱仍画 TAB 延音弧")
+        assertTrue(system.glyphs.none { it.kind == "tie" }, "仅六线谱不画五线谱弧")
+        assertTrue(system.glyphs.none { it.kind == "staff_line" }, "仅六线谱不画五线谱线")
+    }
 }

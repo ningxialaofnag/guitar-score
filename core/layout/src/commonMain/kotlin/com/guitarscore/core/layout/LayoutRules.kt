@@ -491,8 +491,13 @@ data class LayoutRules(
      * 仍画六线谱，内容高与 [content_height_spaces] 相同。注释层级切换的重排因此只在
      * NONE 与其余三档之间改动竖向分页，横向断行与 `event_x` 仍完全一致。
      */
-    internal fun contentHeightSpaces(annotation: AnnotationLevel): Double =
-        if (annotation.showsTab) content_height_spaces else staff_height_spaces
+    internal fun contentHeightSpaces(annotation: AnnotationLevel): Double = when {
+        // L-D4：纯五线谱只占五线谱高度。
+        !annotation.showsTab -> staff_height_spaces
+        // 整改 A-2：仅六线谱只占六线谱高度（五线谱与其间 gap 都不再预留）。
+        !annotation.showsStaff -> tab_height_spaces
+        else -> content_height_spaces
+    }
 
     /** [contentHeightSpaces] 的像素版本。 */
     internal fun contentHeightPx(annotation: AnnotationLevel): Double =
