@@ -17,5 +17,5 @@
 
 | 批次 | 状态 | 提交 | 测试/视觉/G0 | 证据 | 已知限制 |
 |---|---|---|---|---|---|
-| B0 计划 | 进行中（本提交） | 待填 | 只改 docs；不要求跑业务测试 | `docs/rectification/README.md`、`PLAN.md`、源手册副本 | 日期是目标；P1 可能顺延 |
-
+| B0 计划 | 完成 | 9f096c9（A0） | G0 通过（5 文件 / 394 行，docx/图不计） | [执行手册](README.md)、[计划](PLAN.md)、源手册副本 | 日期是目标；P1 可能顺延 |
+| B1 A-1 排版基线 | 完成 | ba37ca3（A3）/ 991df71（A7） | 全仓 `jvmTest` **1618 项 0 失败**（layout 291）；视觉 **31/31、0 px**；iOS arm64 / Android debug 编译通过；G0 A3/A7 通过 | [rectification-a1.md](../handoff/rectification-a1.md)、[前后对比图](../handoff/assets/a1-typography-before-after-2026-12-16.png)、31 张新基线 | 符头实际墨迹仍为 Bravura 标准约 1 ss；H/P/sl 技法字母保持 1.30 em 以留在弧带；整页容量 6→5 行；默认 PERFORMANCE 圈号/pima 显示策略未改（A-5 只补图例/开关）；本批无 iPad 界面截图 |

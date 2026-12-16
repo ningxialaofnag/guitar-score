@@ -228,7 +228,7 @@
 | W4–W6 | 18–32 | 1 | 0 | 1 | `░░░░░░░░░░` 0% |
 | **合计** | 0–32 | **41** | **39** | **2** | `██████████` 95% |
 
-> 2026-12-16（T-0301 看谱精简 + 指板图数据层）：按用户反馈，PERFORMANCE/FULL 六线谱品位数字全标（含 0），左手圈号只在 FULL；pima 在 PERFORMANCE 仅 PimaLabelPolicy 判为难处（轮指/轮扫/泛音、非常规手指-弦）；同 system 连续同和弦名去重；不自动生成和弦/指板图；识别校对页改 PERFORMANCE，时值弹层补「指法」入口；契约 1.4.0 增 HarmonyMark.frame + MusicXML <frame> 解析/导出（仅数据层，渲染下一批）；引擎 0.33.0。测试：musicxml 88→92、layout 283→289、全仓 jvmTest 1616 项 0 失败；视觉 31/31 0 px；iOS arm64/Android debug 编译通过；Android 模拟器重导 n24-app-p01 验证。限制：pima 为启发式、圈号 FULL 仍在、跨行和弦名仍首次出现、指板图未渲染、iPad 未点验。见 docs/handoff/annotation-density.md、ADR-081/082。
+> 2026-12-16（T-0301 整改 A-1 排版基线）：五线 0.125/符干 0.125/小节线 0.125 ss、符梁 0.5、符头盒 1.0×1.2、附点直径 0.5、文字 em 1.75、六线弦距 2.4、下留白 2.5、演奏 2.88mm；H/P/sl 技法字母保持 1.30 em 以留在弧带；规则 1.22.0、引擎 0.34.0；修掉半线粗未进 gap 与 1e-14 浮点边界误判导致的 pima 丢失；整页容量 6→5 行。测试：layout 289→291，全仓 jvmTest 1618 项 0 失败；视觉 31/31 全部重出、0 px，基线 692→828 KB；iOS arm64/Android debug 编译通过；G0 A3 ba37ca3、A7 991df71 通过。限制：符头实际墨迹仍 Bravura 标准 1 ss；视觉基线为 FULL；默认 PERFORMANCE 圈号/pima 策略不变；iPad 未点验。见 docs/handoff/rectification-a1.md、docs/rectification/STATUS.md。
 >
 > 更新：2026-12-16 · 逐卡明细见 [docs/PROGRESS.md](docs/PROGRESS.md)
 <!-- PROGRESS:END -->
