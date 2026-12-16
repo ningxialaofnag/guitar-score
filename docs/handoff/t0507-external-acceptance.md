@@ -14,6 +14,10 @@
 > **08:24 补**：同一 Release 构建在 iPad 模拟器上正常启动并进入校对页（64 音 / 0 错 / 0 警，
 > 4961 ms，调号行可见）；模拟器「文件」App 已列出本 App 的 `n24-pages` 目录及 p01–p10 共
 > 10 项（`ios-files-n24-pages-2026-12-16.png`）。真机上仍需解锁确认入口并开始 N-24。
+> **08:40 复查**：iPad 仍未解锁，`devicectl` 启动再次返回 `Locked`。
+> 给四类外部对象的邀请文案、测试者说明和法务问询已整理为 `docs/handoff/t0507-outreach.md`
+> （测试者说明 `t0507-tester-instructions.md`、法务问询 `t0507-legal-inquiry.md`、
+> 邀请文案 `t0507-invite-messages.md`）；可直接发送的 zip/PDF 路径见该文件第一节。
 
 ## 0. 清单
 
@@ -130,7 +134,7 @@ p01,A,52.5,4140,0,0,0,0,是,示例行（真实结果请替换）
 ### 2.1 需要什么
 
 - 一台 Android 平板（minSdk 26，Android 8+；建议中端设备），开 USB 调试。
-- 当前仓库只有 **debug** 签名 APK（未配置 release APK/签名；228 MB，含 6 个模型与四 ABI 的 ORT）：
+- 当前仓库只有 **debug** 签名 APK（未配置 release APK/签名；2026-12-16 实测约 279 MB，以当次构建为准；含 6 个模型与四 ABI 的 ORT）：
   ```bash
   export JAVA_HOME=$(bash _ci/jdk-home.sh)
   ./gradlew --offline :android:androidApp:assembleDebug
