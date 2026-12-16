@@ -3,7 +3,7 @@
 > 本页由 `bin/progress.py` 从 [`agents/status.yaml`](../agents/status.yaml) 生成，**不要手改**——改了下次生成就没了。
 > 最后更新：**2026-12-17**
 
-**当前状态**：2026-12-17（AUDIT-2 残留收尾）：P2-9 多页 PDF 按页记录 SourceLink（页 0 用旧键、页 n 用 原谱id#n；队列/手工保存按页写、查看器标明页码、备份恢复支持复合键）；R-1 翻译每完成一首立即落盘，取消/切模式保留已完成译文，Android/JVM 取消断开 HttpURLConnection、iOS NSURLSession 15 秒超时并取消 task；R-2 新导入拒绝仅大小写不同的 score_id，旧备份非法/冲突 ID 迁移为 legacy-内容哈希安全 ID 并重映射 SourceLink 与批注。代码 b5f8b6b（A4，15 文件/537 行，G0 通过）；全仓 jvmTest 1697 项 0 失败（ios/app 349）、工具 35、视觉 33/33 0 px；iOS arm64/simulator、Android debug 编译通过；P2-9/P2-12/R-1/R-2/R-5 均已修；另用 iPad Pro 13 模拟器 XCUITest 实点：曲库可横屏、看谱页设备横屏后仍竖屏；预置 50 页 PDF 后第 2 页链接按钮显示对应指法谱并打开正确曲目（不是真机结论）。iPad 真机仍锁屏未验。见 docs/handoff/rectification-b12c.md，截图见该文档第四节、rectification-audit2.md。
+**当前状态**：2026-12-17（B13 扫描原乐谱入口）：乐谱页「更多」新增扫描原乐谱（相机→自动裁边→单页 A4 PDF→原乐谱库→查看器）；裁边用 Otsu+行/列亮带（无透视校正），换算回原图四边内收 2px 去纸边混色；文件名按 PDF 内容哈希。代码 43c1689（A4，9 文件/661 行）+ cab15d8（A4，2 文件/22 行），均过 G0；全仓 jvmTest 1708 项 0 失败（ios/app 360）、工具 35、视觉 33/33 0 px；iOS arm64/模拟器 release/Android debug 编译通过；iPad 模拟器 XCUITest 实点菜单与相机不可用提示，--scan-demo 合成照片走通裁剪转 PDF 并打开查看器。未验真实拍照（模拟器无相机、iPad 锁屏）、多页/手动调框未做。见 docs/handoff/rectification-b13.md。
 
 ## 一眼看全
 
