@@ -217,13 +217,21 @@ class RendererContractTest {
     }
 
     @Test
-    fun fret_number_outline_is_drawn_around_the_string_cut() {
+    fun fret_number_cuts_string_line_without_outline() {
         val sys = SyntheticSystems.simple(listOf(10.0))
         val target = RecordingRenderTarget()
         draw(target, sys)
 
         assertEquals(1, target.rects.count { it.color == rules.paper }, "每列先切一个白底断口")
-        assertEquals(4, target.rects.count { it.color == rules.ink }, "断口外四边描深色细边")
+        assertEquals(0, target.rects.count { it.color == rules.ink }, "默认不再给品位数字加方框")
+
+        val outlined = RenderRules.PRINT.copy(fret_digit_outline = true)
+        val outlinedRenderer = ScoreRenderer(outlined, font)
+        val outlinedTarget = RecordingRenderTarget()
+        outlinedRenderer.withTarget(outlinedTarget) {
+            outlinedRenderer.draw(sys, ScoreRenderer.UNIT)
+        }
+        assertEquals(4, outlinedTarget.rects.count { it.color == outlined.ink }, "显式开启时仍是四边")
     }
 
     @Test
