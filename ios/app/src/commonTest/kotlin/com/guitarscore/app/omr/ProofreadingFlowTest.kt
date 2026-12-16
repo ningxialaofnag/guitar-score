@@ -2604,6 +2604,82 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun addWholeMeasureRestToEmptyMeasureFillsMeterAndRoundTrips() {
+        val parsed = MusicXmlScoreParser().parse(
+            insertableMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val inserted = assertNotNull(ProofreadingEdits.insertEmptyMeasure(parsed, 1))
+        val emptyIndex = 2
+        val knownIds = inserted.measures.flatMap { it.voices }.flatMap { it.events }.map { it.note_id }.toSet()
+        assertNull(ProofreadingEdits.addWholeMeasureRestToEmptyMeasure(parsed, 0), "有事件的小节不能放整小节休止")
+        assertNull(ProofreadingEdits.addWholeMeasureRestToEmptyMeasure(parsed, 99))
+
+        val filled = assertNotNull(ProofreadingEdits.addWholeMeasureRestToEmptyMeasure(inserted, emptyIndex))
+        assertEquals(inserted.score_revision + 1, filled.score.score_revision)
+        val measure = filled.score.measures[emptyIndex]
+        val rest = measure.voices.flatMap { it.events }.single()
+        assertTrue(rest.is_rest)
+        assertEquals(emptyIndex, rest.measure_index)
+        assertEquals(0L, rest.onset_tick)
+        assertEquals(measure.duration_ticks, rest.duration_tick, "整小节休止先占满整个小节")
+        assertEquals(1920L, rest.duration_tick)
+        assertFalse(rest.note_id in knownIds, "新休止 id 不能与全曲已有 id 冲突")
+        assertEquals(inserted.measures.map { it.duration_ticks }, filled.score.measures.map { it.duration_ticks })
+        assertEquals(inserted.measures.map { it.start_tick }, filled.score.measures.map { it.start_tick })
+        assertNull(
+            ProofreadingEdits.addWholeMeasureRestToEmptyMeasure(filled.score, emptyIndex),
+            "放过休止后不再是空小节",
+        )
+        assertTrue(
+            ScoreSemantics.validate(filled.score).none { it.severity == IssueSeverity.ERROR },
+            "整小节休止应无乐理错误：${ScoreSemantics.validate(filled.score)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(filled.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(4, reparsed.measures.size)
+        val reparsedMeasure = reparsed.measures[emptyIndex]
+        assertEquals(1920L, reparsedMeasure.duration_ticks)
+        val reparsedRest = reparsedMeasure.voices.flatMap { it.events }.single()
+        assertTrue(reparsedRest.is_rest)
+        assertEquals(0L, reparsedRest.onset_tick)
+        assertEquals(1920L, reparsedRest.duration_tick)
+        assertEquals(listOf(0L, 1920L, 3840L, 5760L), reparsed.measures.map { it.start_tick })
+
+        // 3/4 沿用生效拍号的名义长度：末小节改 3/4 并删掉一个四分音，再在末尾插空小节。
+        val lastIndex = parsed.measures.lastIndex
+        val inThreeFour = assertNotNull(ProofreadingEdits.setTimeSignature(parsed, lastIndex, 3, 4))
+        val lastNote = inThreeFour.measures[lastIndex].voices
+            .flatMap { it.events }
+            .maxByOrNull { it.onset_tick }!!
+        val trimmed = assertNotNull(ProofreadingEdits.deleteNote(inThreeFour, lastNote.note_id))
+        val appended = assertNotNull(ProofreadingEdits.insertEmptyMeasure(trimmed, lastIndex))
+        val appendedIndex = lastIndex + 1
+        val threeFour = assertNotNull(ProofreadingEdits.addWholeMeasureRestToEmptyMeasure(appended, appendedIndex))
+        val threeFourMeasure = threeFour.score.measures[appendedIndex]
+        val threeFourEvent = threeFourMeasure.voices.flatMap { it.events }.single()
+        assertTrue(threeFourEvent.is_rest)
+        assertEquals(1440L, threeFourEvent.duration_tick)
+        assertEquals(1440L, threeFourMeasure.duration_ticks)
+        assertTrue(
+            ScoreSemantics.validate(threeFour.score).none { it.severity == IssueSeverity.ERROR },
+            "3/4 整小节休止应无乐理错误：${ScoreSemantics.validate(threeFour.score)}",
+        )
+        val threeFourReparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(threeFour.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(1440L, threeFourReparsed.measures[appendedIndex].duration_ticks)
+        val reparsedThreeFourEvent = threeFourReparsed.measures[appendedIndex].voices
+            .flatMap { it.events }.single()
+        assertTrue(reparsedThreeFourEvent.is_rest)
+        assertEquals(1440L, reparsedThreeFourEvent.duration_tick)
+    }
+
+    @Test
     fun replaceRestWithFirstNotePreservesTimingAndRoundTrips() {
         val parsed = MusicXmlScoreParser().parse(
             restAfterPitchedXml().encodeToByteArray(),
