@@ -603,8 +603,7 @@ class RendererContractTest {
         val op = target.texts.single { it.text == "F#m7b5/E" }
         assertEquals(FontFace.TEXT, op.face)
         assertEquals(16.0, op.em, exact, "文本字形 height 就是字号")
-        val advance = font.advance("F#m7b5/E", op.em, FontFace.TEXT)
-        assertEquals(120.0 + 70.0 / 2.0, op.x + advance / 2.0, exact, "文字居中在字形盒内")
+        assertEquals(120.0, op.x, exact, "和弦名左对齐在字形盒左边缘（= event_x）")
     }
 
     @Test

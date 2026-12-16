@@ -102,8 +102,8 @@ internal class SystemPainter(
                 // 弧/文字相同，差别都由排版层给出的坐标和字形种类表达。
                 KIND_TAB_TIE, KIND_TAB_SLUR -> drawArc(glyph, space, frame, target)
                 KIND_TAB_TECHNIQUE -> drawPosition(glyph, frame, target)
-                // L-D16：和弦名是普通文字，排版层已把左边缘/顶边放进字形盒。
-                KIND_CHORD_SYMBOL -> drawPosition(glyph, frame, target)
+                // L-D16：和弦名左对齐在 event_x；盒宽只用于重叠检测/叠层。
+                KIND_CHORD_SYMBOL -> drawChordSymbol(glyph, frame, target)
                 else -> {
                     // 契约里还有 other 等 kind，排版层尚未产出。
                     // 不认识的 kind 一律跳过并记账——不猜、不抛，保证排版层新增字形时渲染不会崩。
@@ -504,6 +504,21 @@ internal class SystemPainter(
      * 纵向按大写高度居中；横向位置只来自 `glyph.x / width`（它们由 `event_x` 派生）。
      * 排版层已经把 y 放到五线谱之上并避开高音，渲染层不再算第二套纵向位置。
      */
+    /**
+     * L-D16：和弦名（`chord_symbol`）。与把位号同一套文字高度/基线，但**左对齐**在
+     * 字形盒左边缘（= 排版层使用的 event_x），不按盒宽居中；盒宽是按字符数估算的
+     * 重叠检测宽度，不能拿来反推落笔点。
+     */
+    private fun drawChordSymbol(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
+        val text = glyph.text?.trim() ?: return false
+        if (text.isEmpty()) return false
+        val em = frame.dy(emFor(glyph))
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        val baselineY = centerY + font.capHeight(em, FontFace.TEXT) / 2.0
+        target.text(text, frame.px(glyph.x), baselineY, em, FontFace.TEXT, rules.ink)
+        return true
+    }
+
     private fun drawPosition(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
         val text = glyph.text ?: return false
         if (text.isEmpty()) return false

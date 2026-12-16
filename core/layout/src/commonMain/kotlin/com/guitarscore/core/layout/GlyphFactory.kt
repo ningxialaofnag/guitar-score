@@ -1591,7 +1591,7 @@ internal class GlyphFactory(
         for ((harmony, offset) in anchored) {
             val text = harmony.text.trim()
             if (text.isEmpty()) continue
-            val width = text.length * rules.text_char_width_spaces * space
+            val width = text.length * rules.chord_symbol_char_width_spaces * space
             val left = xs[offset]
             val right = left + width
             var ceiling = vertical.staff_top

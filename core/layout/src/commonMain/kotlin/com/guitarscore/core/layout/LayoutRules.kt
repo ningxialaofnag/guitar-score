@@ -102,6 +102,9 @@ package com.guitarscore.core.layout
  * @property chord_symbol_gap_spaces 和弦名（`chord_symbol` 字形）底边与本列最高谱面字形
  *   （含把位号）之间的空隙（space），默认 0.40。没有和弦标记的谱面几何不变；
  *   调整它必须同时升 [rules_version]。
+ * @property chord_symbol_char_width_spaces 和弦名每个字符的保守 advance（space），
+ *   默认 0.85（大写字母 + `#`/`b`/`/` 比普通文字宽）。只用于重叠检测/叠层，不决定
+ *   渲染的落笔点（和弦名左对齐在 `event_x`）；调小会让相邻和弦名压在一起。
  * @property tab_marker_gap_font_heights 左右手标记与第 1 条弦线、TAB 节奏与第 6 条弦线的
  *   最小间距，以「文字字号」为单位（路线 §7.4 / L-12：≥ 0.3 倍字号；默认 0.3）。
  *   它是 L-D8/L-D14 分区的锚点间隙：圈号/pima 盒底在首线之上至少这个距离；首弦有品位
@@ -223,6 +226,7 @@ data class LayoutRules(
     val trailing_barline_spaces: Double = 2.0,
     val position_label_gap_spaces: Double = 0.40,
     val chord_symbol_gap_spaces: Double = 0.40,
+    val chord_symbol_char_width_spaces: Double = 0.85,
     val marker_max_displacement_spaces: Double = 4.0,
     val stem_length_spaces: Double = 3.5,
     val stem_thickness_spaces: Double = 0.10,
@@ -350,6 +354,9 @@ data class LayoutRules(
         }
         require(chord_symbol_gap_spaces >= 0.0) {
             "chord_symbol_gap_spaces 不能为负，实际 $chord_symbol_gap_spaces"
+        }
+        require(chord_symbol_char_width_spaces > 0.0) {
+            "chord_symbol_char_width_spaces 必须 > 0，实际 $chord_symbol_char_width_spaces"
         }
         require(stem_length_spaces > 0.0) {
             "stem_length_spaces 必须 > 0，实际 $stem_length_spaces"

@@ -123,6 +123,34 @@ class ChordSymbolGlyphTest {
     }
 
     @Test
+    fun horizontally_overlapping_chord_boxes_are_stacked_without_overlap() {
+        // 16 个十六分音符把列压密；长和弦名在相邻拍上盒宽相交，必须向上叠层。
+        val score = simpleScore(1, eventsPerMeasure = 16).copy(
+            harmonies = listOf(
+                chord(tick = 0L, text = "F#m7b5/E", root = PitchStep.F, kind = "half-diminished", bass = PitchStep.E),
+                chord(tick = 240L, text = "Dm7", root = PitchStep.D, kind = "minor-seventh"),
+                chord(tick = 480L, text = "G7", root = PitchStep.G, kind = "dominant"),
+                chord(tick = 720L, text = "Cmaj7", root = PitchStep.C, kind = "major-seventh"),
+            ),
+        )
+        val layout = buildLayout(score)
+        val chords = layout.system(0).glyphs.filter { it.kind == "chord_symbol" }
+        assertEquals(4, chords.size)
+        val overlappingPairs = buildList {
+            for (i in chords.indices) for (j in i + 1 until chords.size) {
+                val a = chords[i]
+                val b = chords[j]
+                if (a.x < b.x + b.width && b.x < a.x + a.width) add(a to b)
+            }
+        }
+        assertTrue(overlappingPairs.isNotEmpty(), "夹具必须产生盒宽相交的和弦名")
+        for ((a, b) in overlappingPairs) {
+            val verticalOverlap = a.y < b.y + b.height && b.y < a.y + a.height
+            assertTrue(!verticalOverlap, "${a.text} 与 ${b.text} 盒宽相交但纵向重叠")
+        }
+    }
+
+    @Test
     fun missing_bass_step_does_not_create_bass_text() {
         val score = simpleScore(1).copy(
             harmonies = listOf(chord(tick = 0L, text = "C/E", bass = PitchStep.E)),
