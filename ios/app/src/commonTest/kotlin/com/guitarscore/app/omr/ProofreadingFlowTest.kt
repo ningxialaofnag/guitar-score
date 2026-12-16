@@ -12,7 +12,10 @@ import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.contract.Jump
 import com.guitarscore.contract.JumpKind
 import com.guitarscore.contract.PlaybackStructure
+import com.guitarscore.contract.RehearsalMark
 import com.guitarscore.contract.Repeat
+import com.guitarscore.contract.Score
+import com.guitarscore.contract.TempoMark
 import com.guitarscore.contract.UnparsedNode
 import com.guitarscore.contract.Volta
 import com.guitarscore.contract.SlurKind
@@ -383,6 +386,97 @@ private fun fourMeasuresXml(): String = buildString {
         append("    </measure>\n")
     }
     append("</part>\n</score-partwise>\n")
+}
+
+/** 三小节：第 1 小节 8 个四分音符（相当于两个 4/4 被合成一个，G 大调），第 2/3 小节各 4 个。 */
+private fun measureSplitXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>split measure</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    fun note(step: String, octave: Int, tieStart: Boolean = false, tieStop: Boolean = false) {
+        append("      <note><pitch><step>$step</step><octave>$octave</octave></pitch><duration>1</duration>")
+        if (tieStart) append("<tie type=\"start\"/>")
+        if (tieStop) append("<tie type=\"stop\"/>")
+        append("<voice>1</voice><type>quarter</type>")
+        if (tieStart || tieStop) {
+            append("<notations>")
+            if (tieStart) append("<tied type=\"start\"/>")
+            if (tieStop) append("<tied type=\"stop\"/>")
+            append("</notations>")
+        }
+        append("</note>\n")
+    }
+    append("    <measure number=\"1\">\n")
+    append(
+        """      <attributes>
+        <divisions>1</divisions>
+        <key><fifths>1</fifths><mode>major</mode></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+      </attributes>
+""",
+    )
+    note("C", 4)
+    note("D", 4)
+    note("E", 4)
+    note("G", 4, tieStart = true)
+    note("G", 4, tieStop = true)
+    note("A", 4)
+    note("B", 4)
+    note("C", 5)
+    append("    </measure>\n")
+    append("    <measure number=\"2\">\n")
+    note("D", 4)
+    note("E", 4)
+    note("G", 4)
+    note("A", 4)
+    append("    </measure>\n")
+    append("    <measure number=\"3\">\n")
+    note("C", 4)
+    note("D", 4)
+    note("E", 4)
+    note("G", 4)
+    append("    </measure>\n")
+    append("</part>\n</score-partwise>\n")
+}
+
+/** 三小节：前两小节各 2 个四分音符（OMR 把一个小节误拆成两条小节线），第 3 小节 4 个。 */
+private fun spuriousBarlineXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>spurious barline</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+        <key><fifths>1</fifths><mode>major</mode></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+      </attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+    </measure>
+    <measure number="2">
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+    </measure>
+    <measure number="3">
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+    </measure>
+  </part>
+</score-partwise>
+""",
+    )
 }
 
 class ProofreadingFlowTest {
@@ -1599,6 +1693,387 @@ class ProofreadingFlowTest {
         assertTrue(
             playback.repeats.none { it.from_measure_index == it.to_measure_index && it.from_measure_index < 0 },
             "不能留下反向的反复区间",
+        )
+    }
+
+    @Test
+    fun splitMeasureMovesSecondHalfAndRemapsStructure() {
+        val parsed = MusicXmlScoreParser().parse(measureSplitXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val prepared = parsed.copy(
+            unparsed_nodes = listOf(
+                UnparsedNode("u-first", "/score-partwise/part[1]/measure[1]/attributes/x", 0, "musicxml", "<x/>", ""),
+                UnparsedNode("u-second", "/score-partwise/part[1]/measure[2]/attributes/y", 0, "musicxml", "<y/>", ""),
+                UnparsedNode("u-third", "/score-partwise/part[1]/measure[3]/attributes/z", 0, "musicxml", "<z/>", ""),
+            ),
+            tempo_map = parsed.tempo_map + listOf(
+                TempoMark(0, 1440, 88.0, null),
+                TempoMark(0, 1920, 96.0, "rit."),
+                TempoMark(1, 960, 100.0, null),
+            ),
+            rehearsal_marks = parsed.rehearsal_marks + listOf(RehearsalMark(0, "A"), RehearsalMark(1, "B")),
+        )
+        val cut = 1920L
+        assertNull(ProofreadingEdits.splitBlockReason(prepared, 0, cut))
+        assertNotNull(ProofreadingEdits.splitBlockReason(prepared, 0, 0), "小节起点不能拆")
+        assertNotNull(ProofreadingEdits.splitBlockReason(prepared, 0, prepared.measures[0].duration_ticks))
+        assertNotNull(ProofreadingEdits.splitBlockReason(prepared, -1, cut))
+        val crossing = prepared.copy(
+            measures = prepared.measures.mapIndexed { index, measure ->
+                if (index != 0) {
+                    measure
+                } else {
+                    measure.copy(
+                        voices = measure.voices.map { voice ->
+                            voice.copy(
+                                events = voice.events.map {
+                                    if (it.onset_tick == 0L) it.copy(duration_tick = 2880) else it
+                                },
+                            )
+                        },
+                    )
+                }
+            },
+        )
+        assertTrue(ProofreadingEdits.splitBlockReason(crossing, 0, cut)!!.contains("跨过"))
+        assertNull(ProofreadingEdits.splitMeasure(crossing, 0, cut), "跨过拆分点的音符不能被切开")
+        assertNull(ProofreadingEdits.splitMeasure(prepared, 0, 0))
+        assertNull(ProofreadingEdits.splitMeasure(prepared, -1, cut))
+
+        val split = assertNotNull(ProofreadingEdits.splitMeasure(prepared, 0, cut))
+        assertEquals(prepared.score_revision + 1, split.score_revision)
+        assertEquals(4, split.measures.size)
+        assertEquals(listOf("1", "1a", "2", "3"), split.measures.map { it.number })
+        assertEquals(listOf(1920L, 1920L, 1920L, 1920L), split.measures.map { it.duration_ticks })
+        assertEquals(listOf(0L, 1920L, 3840L, 5760L), split.measures.map { it.start_tick })
+        assertTrue(
+            split.measures.all { measure ->
+                measure.voices.all { voice -> voice.events.all { it.measure_index == measure.measure_index } }
+            },
+            "拆分后每个事件的外层小节下标必须重编",
+        )
+        val firstEvents = split.measures[0].voices[0].events
+        assertEquals(listOf("C4", "D4", "E4", "G4"), firstEvents.map { it.pitch_name })
+        val moved = split.measures[1].voices[0].events
+        assertEquals(listOf("G4", "A4", "B4", "C5"), moved.map { it.pitch_name })
+        assertEquals(
+            listOf(0L, 480L, 960L, 1440L),
+            moved.map { it.onset_tick },
+            "后半小节的 onset 从 0 重新起算",
+        )
+        val oldTieStop = prepared.measures[0].voices[0].events
+            .first { it.pitch_name == "G4" && it.tie?.is_tie_stop == true }
+        val movedTieStop = moved.first { it.note_id == oldTieStop.note_id }
+        assertEquals(1, movedTieStop.measure_index)
+        assertTrue(movedTieStop.tie?.is_tie_stop == true, "跨拆分的延音线必须随事件保留")
+        assertTrue(firstEvents.any { it.tie?.is_tie_start == true })
+        assertEquals(1, ProofreadingEdits.effectiveKeySignature(split, 1)?.fifths, "新小节继承原小节 G 大调")
+        assertEquals(4, ProofreadingEdits.effectiveTimeSignature(split, 1)?.beats)
+        assertTrue(split.key_signatures.none { it.measure_index == 1 }, "拆分不应新增调号声明")
+        assertTrue(split.time_signatures.none { it.measure_index == 1 }, "拆分不应新增拍号声明")
+        assertEquals(
+            listOf(0 to 1440L),
+            split.tempo_map.filter { it.bpm == 88.0 }.map { it.measure_index to it.tick_in_measure },
+        )
+        assertEquals(
+            listOf(1 to 0L),
+            split.tempo_map.filter { it.bpm == 96.0 }.map { it.measure_index to it.tick_in_measure },
+            "恰在拆分点的速度记号移到新小节 tick 0",
+        )
+        assertEquals(
+            listOf(2 to 960L),
+            split.tempo_map.filter { it.bpm == 100.0 }.map { it.measure_index to it.tick_in_measure },
+        )
+        assertEquals(listOf(0 to "A", 2 to "B"), split.rehearsal_marks.map { it.measure_index to it.text })
+        assertTrue(split.unparsed_nodes.any { it.node_id == "u-first" && it.parent_path.contains("measure[1]") })
+        assertTrue(split.unparsed_nodes.any { it.node_id == "u-second" && it.parent_path.contains("measure[3]") })
+        assertTrue(split.unparsed_nodes.any { it.node_id == "u-third" && it.parent_path.contains("measure[4]") })
+        assertTrue(
+            ScoreSemantics.validate(split).none { it.severity == IssueSeverity.ERROR },
+            "拆分后应无乐理错误：${ScoreSemantics.validate(split)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(split).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(4, reparsed.measures.size)
+        assertEquals(listOf("1", "1a", "2", "3"), reparsed.measures.map { it.number })
+        assertEquals(listOf(1920L, 1920L, 1920L, 1920L), reparsed.measures.map { it.duration_ticks })
+        assertEquals(listOf(0L, 1920L, 3840L, 5760L), reparsed.measures.map { it.start_tick })
+        assertEquals(listOf("C4", "D4", "E4", "G4"), reparsed.measures[0].voices[0].events.map { it.pitch_name })
+        assertEquals(listOf("G4", "A4", "B4", "C5"), reparsed.measures[1].voices[0].events.map { it.pitch_name })
+        assertTrue(
+            reparsed.measures[1].voices[0].events.first().tie?.is_tie_stop == true,
+            "导出再导入后跨拆分延音线仍在",
+        )
+        assertEquals(1, ProofreadingEdits.effectiveKeySignature(reparsed, 1)?.fifths)
+    }
+
+    @Test
+    fun splitMeasureRemapsPlaybackAnchorsByStartAndEnd() {
+        val parsed = MusicXmlScoreParser().parse(measureSplitXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val structured = parsed.copy(
+            playback_map = PlaybackStructure(
+                repeats = listOf(Repeat(0, 0, 2), Repeat(0, 1, 2)),
+                voltas = listOf(Volta("v", 1, 0, 1)),
+                jumps = listOf(
+                    Jump(
+                        JumpKind.DC,
+                        from_measure_index = 2,
+                        target_measure_index = 1,
+                        fine_measure_index = 0,
+                        coda_measure_index = null,
+                    ),
+                    Jump(
+                        JumpKind.TO_CODA,
+                        from_measure_index = 0,
+                        target_measure_index = 0,
+                        fine_measure_index = null,
+                        coda_measure_index = null,
+                    ),
+                    Jump(
+                        JumpKind.CODA,
+                        from_measure_index = 0,
+                        target_measure_index = null,
+                        fine_measure_index = null,
+                        coda_measure_index = null,
+                    ),
+                    Jump(
+                        JumpKind.FINE,
+                        from_measure_index = 0,
+                        target_measure_index = null,
+                        fine_measure_index = null,
+                        coda_measure_index = null,
+                    ),
+                ),
+            ),
+        )
+        val split = assertNotNull(ProofreadingEdits.splitMeasure(structured, 0, 1920))
+        val playback = split.playback_map
+        assertEquals(
+            listOf(0 to 1, 0 to 2),
+            playback.repeats.map { it.from_measure_index to it.to_measure_index },
+            "反复终点落在被拆小节时延到新小节，起点不动",
+        )
+        assertEquals(
+            listOf(0 to 2),
+            playback.voltas.map { it.from_measure_index to it.to_measure_index },
+        )
+        val dc = playback.jumps.first { it.kind == JumpKind.DC }
+        assertEquals(3, dc.from_measure_index, "原第 3 小节整体后移一位")
+        assertEquals(2, dc.target_measure_index, "D.C. 目标是原第 2 小节起点，随下标 +1")
+        assertEquals(1, dc.fine_measure_index, "Fine 是奏完原第 1 小节后触发，移到新小节")
+        val toCoda = playback.jumps.first { it.kind == JumpKind.TO_CODA }
+        assertEquals(1, toCoda.from_measure_index, "To Coda 的发出处是原小节结束，移到新小节")
+        assertEquals(0, toCoda.target_measure_index, "Coda 目标是原小节起点，留在原小节")
+        assertEquals(
+            0,
+            playback.jumps.first { it.kind == JumpKind.CODA }.from_measure_index,
+            "Coda 记号是小节起点定位，留在原小节",
+        )
+        assertEquals(
+            1,
+            playback.jumps.first { it.kind == JumpKind.FINE }.from_measure_index,
+            "Fine 是奏完原小节后触发，移到新小节",
+        )
+        assertTrue(
+            playback.repeats.all { it.from_measure_index in split.measures.indices && it.to_measure_index in split.measures.indices } &&
+                playback.voltas.all { it.from_measure_index in split.measures.indices && it.to_measure_index in split.measures.indices } &&
+                playback.jumps.all { it.from_measure_index in split.measures.indices },
+            "重映射后的播放结构不能越界",
+        )
+    }
+
+    @Test
+    fun mergeMeasuresRejoinsSpuriousBarlineAndRestoresMeasureLength() {
+        val parsed = MusicXmlScoreParser().parse(spuriousBarlineXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(listOf(960L, 960L, 1920L), parsed.measures.map { it.duration_ticks })
+        assertEquals(
+            1,
+            ScoreSemantics.validate(parsed).count { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "短首小节按弱起放行，第 2 小节作为普通小节报时值错",
+        )
+        val prepared = parsed.copy(
+            unparsed_nodes = listOf(
+                UnparsedNode("m1", "/score-partwise/part[1]/measure[1]/attributes/x", 0, "musicxml", "<x/>", ""),
+                UnparsedNode("m2", "/score-partwise/part[1]/measure[2]/attributes/x", 0, "musicxml", "<y/>", ""),
+                UnparsedNode("m3", "/score-partwise/part[1]/measure[3]/attributes/z", 0, "musicxml", "<z/>", ""),
+            ),
+            tempo_map = parsed.tempo_map + listOf(TempoMark(1, 480, 90.0, null), TempoMark(2, 0, 100.0, null)),
+        )
+        assertNull(ProofreadingEdits.mergeBlockReason(prepared, 0))
+        val merged = assertNotNull(ProofreadingEdits.mergeWithNextMeasure(prepared, 0))
+        assertEquals(prepared.score_revision + 1, merged.score_revision)
+        assertEquals(2, merged.measures.size)
+        assertEquals(listOf("1", "3"), merged.measures.map { it.number }, "合并保留第一小节显示号")
+        assertEquals(listOf(1920L, 1920L), merged.measures.map { it.duration_ticks })
+        assertEquals(listOf(0L, 1920L), merged.measures.map { it.start_tick })
+        assertTrue(
+            merged.measures.all { measure ->
+                measure.voices.all { voice -> voice.events.all { it.measure_index == measure.measure_index } }
+            },
+            "合并后所有事件的小节下标必须重编",
+        )
+        val firstEvents = merged.measures[0].voices[0].events
+        assertEquals(listOf("C4", "D4", "E4", "G4"), firstEvents.map { it.pitch_name })
+        assertEquals(
+            listOf(0L, 480L, 960L, 1440L),
+            firstEvents.map { it.onset_tick },
+            "第二小节事件后移第一小节长度",
+        )
+        assertTrue(merged.measures[1].voices[0].events.all { it.measure_index == 1 })
+        assertEquals(1, ProofreadingEdits.effectiveKeySignature(merged, 0)?.fifths)
+        assertEquals(4, ProofreadingEdits.effectiveTimeSignature(merged, 0)?.beats)
+        assertEquals(1, ProofreadingEdits.effectiveKeySignature(merged, 1)?.fifths)
+        assertEquals(
+            listOf(0 to 1440L, 1 to 0L),
+            merged.tempo_map.map { it.measure_index to it.tick_in_measure },
+            "速度记号保留小节内位置",
+        )
+        val firstFragment = merged.unparsed_nodes.first { it.node_id == "m1" }
+        val secondFragment = merged.unparsed_nodes.first { it.node_id == "m2" }
+        assertEquals("/score-partwise/part[1]/measure[1]/attributes/x", firstFragment.parent_path)
+        assertEquals("/score-partwise/part[1]/measure[1]/attributes/x", secondFragment.parent_path)
+        assertEquals(0, firstFragment.order_index)
+        assertEquals(1, secondFragment.order_index, "并入同一父路径后片段顺序不能重复")
+        assertEquals(
+            "/score-partwise/part[1]/measure[2]/attributes/z",
+            merged.unparsed_nodes.first { it.node_id == "m3" }.parent_path,
+        )
+        assertTrue(
+            ScoreSemantics.validate(merged).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "合并两半后小节长度恢复为 4/4：${ScoreSemantics.validate(merged)}",
+        )
+        assertTrue(
+            ScoreSemantics.validate(merged).none { it.severity == IssueSeverity.ERROR },
+            "合并后应无乐理错误：${ScoreSemantics.validate(merged)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(merged).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(2, reparsed.measures.size)
+        assertEquals(listOf("1", "3"), reparsed.measures.map { it.number })
+        assertEquals(listOf(1920L, 1920L), reparsed.measures.map { it.duration_ticks })
+        assertEquals(listOf("C4", "D4", "E4", "G4"), reparsed.measures[0].voices[0].events.map { it.pitch_name })
+
+        assertNotNull(ProofreadingEdits.mergeBlockReason(prepared, 2), "最后一小节没有下一小节")
+        assertNull(ProofreadingEdits.mergeWithNextMeasure(prepared, 2))
+        assertNotNull(ProofreadingEdits.mergeBlockReason(prepared, -1))
+        assertNull(ProofreadingEdits.mergeWithNextMeasure(prepared, -1))
+    }
+
+    @Test
+    fun mergeBlockReasonsCoverSignaturesAndPlaybackStarts() {
+        val score = MusicXmlScoreParser().parse(fourMeasuresXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val moving = score.copy(
+            playback_map = PlaybackStructure(
+                repeats = listOf(Repeat(0, 2, 2), Repeat(0, 1, 2)),
+                voltas = listOf(Volta("v", 1, 0, 2), Volta("v2", 1, 1, 2), Volta("v3", 1, 3, 3)),
+                jumps = listOf(
+                    Jump(
+                        JumpKind.DC,
+                        from_measure_index = 2,
+                        target_measure_index = 0,
+                        fine_measure_index = null,
+                        coda_measure_index = 3,
+                    ),
+                    Jump(
+                        JumpKind.DC,
+                        from_measure_index = 2,
+                        target_measure_index = 3,
+                        fine_measure_index = 1,
+                        coda_measure_index = null,
+                    ),
+                ),
+            ),
+        )
+        assertNull(ProofreadingEdits.mergeBlockReason(moving, 1))
+        val merged = assertNotNull(ProofreadingEdits.mergeWithNextMeasure(moving, 1))
+        assertEquals(3, merged.measures.size)
+        assertEquals(
+            listOf(0 to 1, 0 to 1),
+            merged.playback_map.repeats.map { it.from_measure_index to it.to_measure_index },
+        )
+        assertEquals(
+            listOf(0 to 1, 1 to 1, 2 to 2),
+            merged.playback_map.voltas.map { it.from_measure_index to it.to_measure_index },
+        )
+        val jumps = merged.playback_map.jumps
+        assertEquals(1, jumps[0].from_measure_index, "第二小节的跳转发声处收拢到合并后小节")
+        assertEquals(0, jumps[0].target_measure_index)
+        assertEquals(2, jumps[0].coda_measure_index, "后面小节整体 -1")
+        assertEquals(1, jumps[1].from_measure_index)
+        assertEquals(2, jumps[1].target_measure_index)
+        assertEquals(1, jumps[1].fine_measure_index, "Fine 是小节结束锚点，收拢到合并后小节")
+        assertTrue(
+            merged.playback_map.repeats.all { it.from_measure_index in merged.measures.indices && it.to_measure_index in merged.measures.indices } &&
+                merged.playback_map.voltas.all { it.from_measure_index in merged.measures.indices && it.to_measure_index in merged.measures.indices },
+            "播放结构的小节下标不能越界",
+        )
+
+        fun blocked(playback: PlaybackStructure): Score = score.copy(playback_map = playback)
+        assertNotNull(
+            ProofreadingEdits.mergeBlockReason(
+                blocked(PlaybackStructure(listOf(Repeat(2, 3, 2)), emptyList(), emptyList())),
+                1,
+            ),
+            "合并会吞掉下一小节的反复起点",
+        )
+        assertNull(
+            ProofreadingEdits.mergeWithNextMeasure(
+                blocked(PlaybackStructure(listOf(Repeat(2, 3, 2)), emptyList(), emptyList())),
+                1,
+            ),
+        )
+        assertNotNull(
+            ProofreadingEdits.mergeBlockReason(
+                blocked(PlaybackStructure(emptyList(), listOf(Volta("v", 1, 2, 2)), emptyList())),
+                1,
+            ),
+            "合并会吞掉下一小节的二房起点",
+        )
+        assertNotNull(
+            ProofreadingEdits.mergeBlockReason(
+                blocked(
+                    PlaybackStructure(
+                        emptyList(),
+                        emptyList(),
+                        listOf(Jump(JumpKind.TO_CODA, from_measure_index = 3, target_measure_index = 2, fine_measure_index = null, coda_measure_index = null)),
+                    ),
+                ),
+                1,
+            ),
+            "合并后无法定位落在下一小节起点的跳转目标",
+        )
+        assertNotNull(
+            ProofreadingEdits.mergeBlockReason(
+                blocked(
+                    PlaybackStructure(
+                        emptyList(),
+                        emptyList(),
+                        listOf(Jump(JumpKind.DC, from_measure_index = 3, target_measure_index = 0, fine_measure_index = null, coda_measure_index = 2)),
+                    ),
+                ),
+                1,
+            ),
+            "合并后无法定位落在下一小节起点的 Coda",
+        )
+
+        val signatures = MusicXmlScoreParser().parse(measureSignaturesXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertTrue(
+            ProofreadingEdits.mergeBlockReason(signatures, 0)!!.contains("调号"),
+            "下一小节换调不能压进同一小节",
+        )
+        val timeOnly = signatures.copy(key_signatures = signatures.key_signatures.filterNot { it.measure_index == 1 })
+        assertTrue(
+            ProofreadingEdits.mergeBlockReason(timeOnly, 0)!!.contains("拍号"),
+            "下一小节换拍不能压进同一小节",
+        )
+        assertNull(
+            ProofreadingEdits.mergeWithNextMeasure(signatures, 0),
+            "被拒绝的合并不能改出半截乐谱",
         )
     }
 
