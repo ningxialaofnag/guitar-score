@@ -4355,6 +4355,65 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `ProofreadingScreen.kt`、`App.kt`、测试）、`core-test/visual`（`VisualMain.kt`、新增
   第 31 张基线、README/脚本计数）、`docs/handoff/chord-symbols.md`（新）。
 
+### ADR-081：指板图数据用可选 `ChordFrame`，只认 MusicXML 显式 `<frame>`，不自动生成（T-0301）
+
+- 状态：已采用（2026-12-16）
+- 背景：用户要求五线谱/六线谱能像参考软件一样显示指板指法图；L-D16 只做了和弦名，
+  `HarmonyMark` 没有指板图字段，含 `<frame>` 的 `<harmony>` 整条进 unparsed。
+- 决定：
+  1. 契约 **1.4.0**（**RFC-2026-007**，MINOR 可选字段）：`HarmonyMark` 末尾新增
+     `frame: ChordFrame? = null`。`ChordFrame` 含 `first_fret`、`fret_count`、
+     `strings: List<ChordFrameString>`（弦号 1..6、品位 0..24、可选左手手指 1..5）、
+     `barres: List<ChordFrameBarre>`（品位、低音弦 from、高音弦 to）。未列出的弦按
+     MusicXML 语义即闷音/不弹，`fret = 0` 是空弦；只支持六弦吉他；旧 1.3.0 数据仍合法。
+  2. MusicXML 解析/导出只处理六弦 `<frame>` 的 `frame-strings`、`frame-frets`、
+     `first-fret` 与 `frame-note` 的 `string`/`fret`/`fingering`/`barre`。
+     横按必须在同一品位成对（start 在低音弦、stop 在高音弦），且起止弦确实按在该品；
+     非六弦、缺配对、品位超出图示范围等仍把整条 `<harmony>` 原文放进 `unparsed_nodes`。
+     `<degree>`/`<staff>`/`<function>` 仍不映射；导出时没有 frame 的标记不会凭空补 frame。
+  3. **不自动生成指板图**：没有显式 `<frame>` 的和弦只显示和弦名；人工输入和弦也不自动
+     推导指型。用户 2026-12-16 明确“没有和弦的地方不要写”；指板图只作为源谱数据出现。
+  4. 本 ADR 只冻结数据层（契约 + MusicXML 往返）。排版/渲染尚未接线，因此屏幕还不会
+     画网格；后续接入不得改变「只认显式数据」口径。
+- 依据：`MusicXmlHarmonyTest` 新增 4 例（`core:musicxml` 88→92）；全仓 `jvmTest` 1616 项
+  0 失败；`MusicXmlWriter` 导出的 `<frame>` 再解析逐字段一致。iOS arm64 编译通过
+  （顺手修掉横按配对里 JVM-only 的 `toSortedMap`，改 commonMain 可排序列表）。
+- 后果：带 `<frame>` 的 MusicXML 不再丢指板图，`HarmonyMark.frame` 可承载显式弦/品/手指/
+  横按；在排版渲染接入前这些数据只在模型/导出中可见。限制：只支持六弦、只映射上述字段，
+  `fret-pedal`、多指替换、指板外框等高级 frame 信息仍整条 unparsed；没有自动生成；
+  iPad/Android 真机未验证指板图显示。
+
+### ADR-082：正常看谱精简——六线谱品位数字全保留，左手圈号隐藏，pima 只标难处（T-0301）
+
+- 状态：已采用（2026-12-16）
+- 背景：用户看 Android 校对页截图反馈：六线谱上方每个音都有右手 pima（`p i m a` 一片）、
+  左手圈号“看不懂”，再加上没有和弦的位置出现了和弦，“很密集的信息，实际没啥用”。
+  截图里的 `F#m7b5/E` 是上一轮验证人工输入时手点的测试数据，不是软件自动生成。
+- 决定：
+  1. **六线谱品位数字是演奏信息，不参与精简**：`FULL` 与 `PERFORMANCE` 都显示
+     全部品位数字（含空弦 0）；`MINIMAL`/`NONE` 不显示。原因：左手圈号在默认视图隐藏后，
+     不能再靠“把位号 + 圈号”反推品位，否则六线谱无法照着弹。
+  2. **左手圈号（1–4）只在 `FULL` 显示**（校对/编辑/“全部标注”）；`PERFORMANCE`/`MINIMAL`/
+     `NONE` 不显示。圈号语义是左手食指/中指/无名指/小指，已在交接文档和设置说明里写明。
+  3. **右手 pima**：`FULL` 全显示；`PERFORMANCE` 只显示 `PimaLabelPolicy` 判为难处的音：
+     带轮指/轮扫/泛音等右手技法；`p` 在 1–3 弦、`a` 在 4–6 弦、`i`/`m` 在 6 弦；
+     弦号/手指缺失或异常；`MINIMAL`/`NONE` 不显示。求解器仍为每个音算 pima，不改指法结果。
+  4. **和弦名**：只在源谱显式 `<harmony>` 或人工输入时出现，不自动生成；同一行内连续
+     相同显示名只渲染一次（切换和弦后再回来仍显示）；显式 `<frame>` 的标记保留。
+     指板图按 ADR-081 只认显式 `<frame>`。
+  5. 识别校对页从 `FULL` 改为 `PERFORMANCE`；音符时值弹层新增“指法 / 弦 / 品 / 左右手”
+     入口，复用原指法弹层；`FULL` 设置与指法编辑模式仍可显式查看全部。
+  6. `LayoutRules` 数值不变（仍 1.21.0），`RenderRules` 不变；
+     `ScoreLayoutEngine.ENGINE_VERSION` 0.32.0→**0.33.0**（字形集合变了，缓存键必须变）。
+- 依据：`AnnotationLevelTest`、`PimaLabelPolicyTest`、`ChordSymbolGlyphTest` 覆盖新规则
+  （`core:layout` 283→289）；`ScoreAnnotationPreferenceTest` 校验默认六线谱全品位数字、
+  无圈号、pima 少于 FULL；全仓 `jvmTest` 1616 项 0 失败；视觉 31/31 0 px（FULL 基线不变）；
+  Android Pixel Tablet API 36 重新识别 n24-app-p01 截图确认无圈号/pima、六线谱数字全在、
+  无和弦（原图本来没有），点音符可见“指法”入口。
+- 后果：默认看谱与识别校对页不再被 pima/圈号铺满；删掉圈号后 TAB 仍完整可弹；代价是 pima
+  “难处”是显示启发式（不按速度/织体/教师标注），不是乐理难度分析；圈号仍存在于 `FULL`；
+  跨行相同和弦名仍会在新行首次出现；指板图渲染待后续批次；iPad 真机未重新点验。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
