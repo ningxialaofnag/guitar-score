@@ -1433,15 +1433,14 @@ private class MusicXmlImporter(
         val tick = (
             cursor.cursor + ticksOf(offsetUnits ?: 0L, state.divisions)
             ).coerceAtLeast(0L)
-        val suffix = kindText ?: harmonyKindSuffix(kindValue)
-        val text = buildString {
-            append(harmonyPitchName(root.first, root.second))
-            append(suffix)
-            if (bass != null) {
-                append('/')
-                append(harmonyPitchName(bass.first, bass.second))
-            }
-        }.trim()
+        val text = HarmonyText.format(
+            rootStep = root.first,
+            rootAlter = root.second,
+            kind = kindValue,
+            kindText = kindText,
+            bassStep = bass?.first,
+            bassAlter = bass?.second,
+        )
         if (text.isEmpty()) {
             reject("harmony 的显示名为空；无法映射为 HarmonyMark")
             return
@@ -1474,50 +1473,6 @@ private class MusicXmlImporter(
         val alter = if (alterText.isNullOrEmpty()) 0 else alterText.toIntOrNull() ?: return null
         if (alter !in -2..2) return null
         return step to alter
-    }
-
-    private fun harmonyPitchName(step: PitchStep, alter: Int): String = when (alter) {
-        0 -> step.wire
-        1 -> step.wire + "#"
-        2 -> step.wire + "##"
-        -1 -> step.wire + "b"
-        -2 -> step.wire + "bb"
-        else -> step.wire
-    }
-
-    /**
-     * MusicXML `<kind>` 的显示后缀。`major` 不加后缀（C 就是 C）；`other` 没有
-     * 通用符号，返回空串，由 `<kind text>` 提供显示名时优先用 text（调用处处理）。
-     * 未知 kind 原样显示，至少不把信息吞掉。
-     */
-    private fun harmonyKindSuffix(kind: String): String = when (kind) {
-        "major" -> ""
-        "minor" -> "m"
-        "augmented" -> "aug"
-        "diminished" -> "dim"
-        "dominant" -> "7"
-        "major-seventh" -> "maj7"
-        "minor-seventh" -> "m7"
-        "diminished-seventh" -> "dim7"
-        "augmented-seventh" -> "aug7"
-        "half-diminished" -> "m7b5"
-        "major-minor" -> "m(maj7)"
-        "major-sixth" -> "6"
-        "minor-sixth" -> "m6"
-        "dominant-ninth" -> "9"
-        "major-ninth" -> "maj9"
-        "minor-ninth" -> "m9"
-        "dominant-11th" -> "11"
-        "major-11th" -> "maj11"
-        "minor-11th" -> "m11"
-        "dominant-13th" -> "13"
-        "major-13th" -> "maj13"
-        "minor-13th" -> "m13"
-        "suspended-second" -> "sus2"
-        "suspended-fourth" -> "sus4"
-        "power" -> "5"
-        "other" -> ""
-        else -> kind
     }
 
     // ── direction / sound / barline ─────────────────────────────────────────
