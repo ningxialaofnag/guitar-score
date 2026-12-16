@@ -6,6 +6,7 @@
 > 与 1 文件/51 行两笔均通过 G0 A4，但远端最终保留 `0b09528`，故本文按远端口径记录。
 > 追加：`cf93cf4`（3 文件 / 120 行，G0 A4 通过）——浮层盖住时停用谱面双指，
 > 删除指法谱的清理逻辑抽成 `deleteScoreAndDependents` 并补 1 例单测。
+> 再追加：`af1c706`（1 文件 / 103 行，G0 A4 通过）——保存竞态与队列轻量结果往返 2 例。
 > 本轮**不改契约、不改布局/视觉规则、不改 Android 应用与鸿蒙外壳**。
 
 ## 一、修复清单
@@ -14,8 +15,8 @@
 
 | 编号 | 修复 | 证据 |
 |---|---|---|
-| P0-1 | 队列结果改为 `QueuedProofreading`（不持有 `DecodedPageImage` 的整页 RGB/bitmap）；打开队列项时按原文件/页重新解码，并只在该 file/page 仍是当前状态时落成校对页 | `App.kt` `QueuedProofreading`/`withoutDecoded`/`withDecoded`；打开路径 `Running("正在载入校对页…")`；解码失败落 `Failed` |
-| P1-1 | 保存期间 `saving=true` 禁用按钮并拒绝重入；写盘用点击时的 `savedModel`，完成后仅当当前模型引用未变才标 `savedScoreId`，否则提示“保存期间乐谱已修改…” | `OmrUiState.Ready.finishSave`；`App.kt` `onSave`；`ProofreadingScreen` 按钮“保存中…” |
+| P0-1 | 队列结果改为 `QueuedProofreading`（不持有 `DecodedPageImage` 的整页 RGB/bitmap）；打开队列项时按原文件/页重新解码，并只在该 file/page 仍是当前状态时落成校对页 | `App.kt` `QueuedProofreading`/`withoutDecoded`/`withDecoded`；打开路径 `Running("正在载入校对页…")`；解码失败落 `Failed`；`OmrSaveRaceTest` 往返 1 例 |
+| P1-1 | 保存期间 `saving=true` 禁用按钮并拒绝重入；写盘用点击时的 `savedModel`，完成后仅当当前模型引用未变才标 `savedScoreId`，否则提示“保存期间乐谱已修改…” | `OmrUiState.Ready.finishSave`；`App.kt` `onSave`；`ProofreadingScreen` 按钮“保存中…”；`OmrSaveRaceTest` 同引用/已修改 1 例 |
 | P1-2 | 试听合成增加 `playbackGeneration` 与 `playbackStartJob`；停止/改谱/离开会取消合成并释放音频，代次变化不再起播；构造/装载异常也释放 audio | `ProofreadingDirectScreen` `startPreviewPlayback` / `stopPreviewPlayback` |
 | P1-3 | 队列任务增加 `attempt`；`startNext`/`retry` 递增，`progress/complete/fail/cancel` 只在 RUNNING（cancel 含 QUEUED）且 attempt 匹配时生效 | `RecognitionQueue.kt`；`RecognitionQueueTest` 2 例 |
 | P1-4 | 原乐谱/识别队列改为盖在看谱页上的浮层，**不卸载 `ReaderScreen`**；打开/返回不再重置页码、缩放、对开、演奏/批注/编辑/练习模式，也不重新求解 | `App.kt` 把两个提前 `return` 分支移到根 `Box` 末尾；ReaderScreen 增加 `modalOverlayOpen`；原浮层根节点消费空白处点击，并禁止隐形手势与双指（`cf93cf4`） |
@@ -40,10 +41,10 @@
 
 命令均在仓库根目录执行，JDK 由 `bash _ci/jdk-home.sh` 提供：
 
-- `./gradlew :ios:app:jvmTest`：**341 项 0 失败**（上一版 332；本轮 +9 例）。
-- `./gradlew jvmTest`：**1688 项 0 失败**（各模块：core/audio 111、fingering 303、
+- `./gradlew :ios:app:jvmTest`：**343 项 0 失败**（上一版 332；本轮 +11 例）。
+- `./gradlew jvmTest`：**1690 项 0 失败**（各模块：core/audio 111、fingering 303、
   layout 301、model 10、musicxml 92、omr 265、righthand 39、semantic 84、theory 32、
-  ui 110、ios/app 341）。
+  ui 110、ios/app 343）。
 - `./gradlew :tools:score-lint:test :tools:omr-onnx:test :tools:omr-corpus:test`：
   **35 项 0 失败**。
 - `bash _ci/visual-check.sh`：**33/33，0 px**；基线未重出。
