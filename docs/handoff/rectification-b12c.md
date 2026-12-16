@@ -92,6 +92,27 @@ Tests：`UserLibraryTest` +1（大小写冲突拒绝且不覆盖）；`LibraryBa
 - 未验证：iPad 真机仍锁屏，没有做多页 PDF 逐页保存/方向锁/翻译取消的真机点击；
   Android 模拟器未重装本批包，未做真实联网取消。
 
+### 模拟器真实 UI 自动点验（2026-12-17）
+
+在 iPad Pro 13" 模拟器（2064×2752，release 包，`com.guitarscore.app`）用 XCUITest
+做了两组真实点击：
+
+- 方向锁：曲库里把设备旋到横屏，断言窗口变横；回竖屏打开第一首内置曲（看谱页），
+  再把设备旋到横屏，断言窗口仍是竖屏（`XCUIDevice.shared.orientation` +
+  `app.windows.firstMatch.frame` 断言，测试通过）。截图：
+  [看谱竖屏](assets/ios-orientation-reader-portrait-2026-12-17.png)、
+  [设备横屏后看谱仍竖屏](assets/ios-orientation-reader-device-landscape-2026-12-17.png)。
+- P2-9：模拟器容器中预置一份 50 页 `manual.pdf`（内容哈希 id 前 16 位）和
+  `.links.tsv`：页 0 → `…（8×练习曲）`、页 1（第 2 页）→ `…（4×练习曲）`。
+  XCUITest 点「原乐谱」筛选、打开 `manual.pdf`、点页码 2，页面按钮变成
+  「打开指法谱 · 第 2 页 · 多页测试曲（4×练习曲）」；再点该按钮，打开的确实是
+  `4×练习曲`。截图：
+  [第 2 页链接](assets/ios-source-link-page2-2026-12-17.png)、
+  [打开第 2 页对应的指法谱](assets/ios-source-link-page2-opened-2026-12-17.png)。
+
+这两组不是真机结论：XCUITest 仍跑在模拟器；真机锁屏状态与触感/方向锁真机效果继续
+等设备解锁。R-1 的取消/超时仍无 UI 自动化验证。
+
 ## 五、后续
 
 AUDIT-2 的 P2-9、P2-12、R-1、R-2、R-5 至此均已落地；P2-12 仍是会话内缓存，跨进程
