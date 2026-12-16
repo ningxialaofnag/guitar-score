@@ -721,6 +721,91 @@ object ProofreadingEdits {
     }
 
     /**
+     * 小节级「时值不足」快修：把小节末尾补一条休止符到拍号要求的长度。
+     *
+     * 只处理**比拍号短**的情况；缺口必须能记成单个标准/附点/三连音休止符，否则返回 null
+     * （界面会提示改用「改拍号」或逐音调整）。新休止符放在当前内容结束处，写进该小节
+     * 第一个声部；小节长度改为拍号名义长度，后续小节起点重算。不自动改拍号。
+     */
+    fun fillMeasureGapWithRest(score: Score, measureIndex: Int): Score? {
+        val measure = score.measures.getOrNull(measureIndex) ?: return null
+        if (measure.voices.isEmpty()) return null
+        val nominal = nominalMeasureTicks(score, measureIndex)
+        val contentEnd = measure.voices
+            .flatMap { it.events }
+            .maxOfOrNull { it.onset_tick + it.duration_tick } ?: 0L
+        if (measure.duration_ticks >= nominal && contentEnd >= nominal) return null
+        val insertAt = contentEnd
+        val gap = nominal - insertAt
+        if (gap <= 0) return null
+        if (durationPrettyLabel(gap, score.ticks_per_quarter) == null) return null
+        val voice = measure.voices.minByOrNull { it.voice_index } ?: return null
+        val allNoteIds = score.measures.flatMap { it.voices }.flatMap { it.events }
+            .mapTo(HashSet()) { it.note_id }
+        val partNumber = voice.events.firstOrNull()?.let { NOTE_SEQUENCE.matchEntire(it.note_id) }
+            ?.groupValues?.get(1)?.toIntOrNull()
+            ?: score.parts.indexOfFirst { it.part_id == voice.part_id }
+                .let { if (it >= 0) it + 1 else 1 }
+        val samePart = Regex("""^n${partNumber}-${measureIndex}-(\d+)$""")
+        var seq = (measure.voices.flatMap { it.events }
+            .mapNotNull { samePart.matchEntire(it.note_id)?.groupValues?.get(1)?.toIntOrNull() }
+            .maxOrNull() ?: 0) + 1
+        var newId = "n$partNumber-$measureIndex-$seq"
+        while (newId in allNoteIds) {
+            seq += 1
+            newId = "n$partNumber-$measureIndex-$seq"
+        }
+        val rest = Event(
+            note_id = newId,
+            measure_index = measureIndex,
+            voice_index = voice.voice_index,
+            staff_index = voice.events.firstOrNull()?.staff_index ?: 0,
+            onset_tick = insertAt,
+            duration_tick = gap,
+            pitch_midi = null,
+            pitch_name = null,
+            step = null,
+            alter = null,
+            octave = null,
+            accidental_display = null,
+            is_rest = true,
+            is_grace = false,
+            grace_steal_time = null,
+            chord_id = null,
+            tie = null,
+            slur_ids = emptyList(),
+            articulations = emptyList(),
+            ornaments = emptyList(),
+            techniques = null,
+            dynamics = null,
+            velocity = null,
+            stem_direction = null,
+            beam_group_id = null,
+            string_id = null,
+            fret = null,
+            left_finger = null,
+            right_finger = null,
+            fingering_confidence = null,
+            fingering_source = null,
+            review_status = null,
+            dots = if (durationEditState(gap, score.ticks_per_quarter)?.dotted == true) 1 else 0,
+        )
+        val newVoice = voice.copy(
+            events = (voice.events + rest).sortedWith(compareBy({ it.onset_tick }, { it.note_id })),
+        )
+        val newVoices = measure.voices.map { if (it.voice_index == voice.voice_index) newVoice else it }
+        val newMeasure = measure.copy(duration_ticks = nominal, voices = newVoices)
+        val newMeasures = score.measures.mapIndexed { index, m -> if (index == measureIndex) newMeasure else m }
+        var start = 0L
+        val retimed = newMeasures.map { m ->
+            val withStart = m.copy(start_tick = start)
+            start += withStart.duration_ticks
+            withStart
+        }
+        return score.copy(score_revision = score.score_revision + 1, measures = retimed)
+    }
+
+    /**
      * 所选音可切换的等音写法。
      *
      * 只有带升降号的音才提供另一个常用写法（如 C♯4 ↔ D♭4、E♯4 → F4、C♭4 → B3）；

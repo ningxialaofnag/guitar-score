@@ -1034,6 +1034,13 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onFillMeasureGap = { measureIndex ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.fillMeasureGapWithRest(current.model.score, measureIndex)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onToggleAck = { issue ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val key = issueKey(issue)

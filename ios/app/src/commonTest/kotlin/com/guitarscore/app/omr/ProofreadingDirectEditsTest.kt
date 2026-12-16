@@ -5,6 +5,7 @@ import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.core.fingering.FingeringEditSession
+import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import kotlin.test.Test
@@ -18,7 +19,7 @@ import kotlin.test.assertTrue
  */
 class ProofreadingDirectEditsTest {
 
-    private fun parse(body: String, fifths: Int = 0): Score {
+    private fun parse(body: String, fifths: Int = 0, moreMeasures: String = ""): Score {
         val xml = """
             <?xml version="1.0" encoding="UTF-8"?>
             <score-partwise version="4.0">
@@ -34,6 +35,7 @@ class ProofreadingDirectEditsTest {
                   </attributes>
                   $body
                 </measure>
+                $moreMeasures
               </part>
             </score-partwise>
         """.trimIndent()
@@ -281,6 +283,36 @@ class ProofreadingDirectEditsTest {
             "拖音后必须按新音高重解弦/品：old=$oldDragged new=$newDragged",
         )
         assertNull(allEvents(shifted).first { it.note_id == dragged }.fingering_source)
+    }
+
+    @Test
+    fun fillMeasureGapAddsRestToReachTimeSignature() {
+        // 第一个小节是完整 4/4，第二个小节只有三个四分音符（避免被当成弱起小节）。
+        val score = parse(
+            note("C", 4) + note("D", 4) + note("E", 4) + note("F", 4),
+            moreMeasures = """<measure number="2">${note("G", 4) + note("A", 4) + note("B", 4)}</measure>""",
+        )
+        assertTrue(
+            ScoreSemantics.validate(score).any {
+                it.code == IssueCodes.MEASURE_DURATION_MISMATCH && it.measure_index == 1
+            },
+            "第二个小节的三个四分音符应报时值不足",
+        )
+        val q = score.ticks_per_quarter.toLong()
+        val fixed = requireNotNull(ProofreadingEdits.fillMeasureGapWithRest(score, 1))
+        val second = fixed.measures[1]
+        val rest = second.voices.flatMap { it.events }.last()
+        assertTrue(rest.is_rest, "补出的应是休止符")
+        assertEquals(3 * q, rest.onset_tick)
+        assertEquals(q, rest.duration_tick)
+        assertEquals(4 * q, second.duration_ticks)
+        assertEquals(4 * q, rest.onset_tick + rest.duration_tick)
+        assertEquals(4 * q, second.start_tick)
+        assertTrue(
+            ScoreSemantics.validate(fixed).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "补休止后时值应正确：${ScoreSemantics.validate(fixed)}",
+        )
+        assertNull(ProofreadingEdits.fillMeasureGapWithRest(fixed, 1), "已满的小节不再补休止")
     }
 
     @Test

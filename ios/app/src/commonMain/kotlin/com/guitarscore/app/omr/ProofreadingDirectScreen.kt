@@ -643,9 +643,37 @@ private sealed interface DirectHit {
     val glyph: DirectGlyph
     data class Note(override val glyph: DirectGlyph) : DirectHit
     data class Tab(override val glyph: DirectGlyph) : DirectHit
+    data class MeasureError(val measureIndex: Int) : DirectHit {
+        override val glyph: DirectGlyph get() = DirectGlyph(
+            noteId = null, kind = "measure_error", x = 0.0, y = 0.0, width = 0.0, height = 0.0,
+            text = null, measureIndex = measureIndex, isRest = false, isGrace = false,
+        )
+    }
+
     data class SignatureHit(val signature: DirectSignature) : DirectHit {
         override val glyph: DirectGlyph get() = signature.glyph
     }
+}
+
+/** 点小节线/小节首（红线处）命中小节级错误。 */
+private fun measureErrorHit(
+    render: DirectRender,
+    errorMeasures: Set<Int>,
+    x: Float,
+    y: Float,
+    scale: Float,
+    radiusPx: Float,
+): Int? {
+    for (measure in errorMeasures) {
+        val range = render.measures[measure] ?: continue
+        val left = (range.left * scale).toFloat()
+        val top = (range.systemTop * scale).toFloat()
+        val bottom = (range.systemBottom * scale).toFloat()
+        if (abs(x - left) <= radiusPx * 0.75f && y >= top - radiusPx && y <= bottom + radiusPx) {
+            return measure
+        }
+    }
+    return null
 }
 
 private fun hitTarget(
@@ -714,6 +742,7 @@ internal fun DirectProofreadingPanel(
     onSetManualFingering: (String, Int?, Int?, String?, Int?) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
+    onFillMeasureGap: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val model = state.model
@@ -738,6 +767,7 @@ internal fun DirectProofreadingPanel(
     var durationPopupFor by remember(model.decoded) { mutableStateOf<String?>(null) }
     var fingerPopupFor by remember(model.decoded) { mutableStateOf<String?>(null) }
     var signaturePopup by remember(model.decoded) { mutableStateOf<DirectSignaturePopup?>(null) }
+    var measureErrorFor by remember(model.decoded) { mutableStateOf<Int?>(null) }
     var originalVisible by remember { mutableStateOf(true) }
     var scrollRequest by remember { mutableStateOf(0) }
 
@@ -747,6 +777,7 @@ internal fun DirectProofreadingPanel(
         }
         if (durationPopupFor != null && durationPopupFor !in events) durationPopupFor = null
         if (fingerPopupFor != null && fingerPopupFor !in events) fingerPopupFor = null
+        if (measureErrorFor != null && measureErrorFor !in score.measures.indices) measureErrorFor = null
         if (spots.isNotEmpty() && errorIndex > spots.lastIndex) errorIndex = spots.lastIndex
         if (spots.isEmpty() && errorIndex != 0) errorIndex = 0
     }
@@ -779,6 +810,7 @@ internal fun DirectProofreadingPanel(
         durationPopupFor = null
         fingerPopupFor = null
         signaturePopup = null
+        measureErrorFor = null
         val index = spots.indexOfFirst { spot ->
             noteId in spot.noteIds ||
                 (spot.noteIds.isEmpty() && measure != null && measure in spot.measures)
@@ -798,12 +830,23 @@ internal fun DirectProofreadingPanel(
     val tapSignature: (DirectSignature) -> Unit = { signature ->
         durationPopupFor = null
         fingerPopupFor = null
+        measureErrorFor = null
         signaturePopup = DirectSignaturePopup(signature.kind, signature.measureIndex, signature.glyph)
+    }
+    val tapMeasureError: (Int) -> Unit = { measure ->
+        focusedNoteId = null
+        durationPopupFor = null
+        fingerPopupFor = null
+        signaturePopup = null
+        measureErrorFor = measure
+        val index = spots.indexOfFirst { it.noteIds.isEmpty() && measure in it.measures }
+        if (index >= 0) errorIndex = index
     }
     val dismissPopups: () -> Unit = {
         durationPopupFor = null
         fingerPopupFor = null
         signaturePopup = null
+        measureErrorFor = null
     }
     val stepError: (Int) -> Unit = { direction ->
         if (spots.isNotEmpty()) {
@@ -814,6 +857,7 @@ internal fun DirectProofreadingPanel(
             durationPopupFor = null
             fingerPopupFor = null
             signaturePopup = null
+            measureErrorFor = null
             scrollRequest += 1
         }
     }
@@ -845,6 +889,7 @@ internal fun DirectProofreadingPanel(
                     durationPopupFor = durationPopupFor,
                     fingerPopupFor = fingerPopupFor,
                     signaturePopup = signaturePopup,
+                    measureErrorFor = measureErrorFor,
                     spots = spots,
                     currentSpot = currentSpot,
                     scrollRequest = scrollRequest,
@@ -852,10 +897,12 @@ internal fun DirectProofreadingPanel(
                     onTapNote = tapNote,
                     onTapTab = tapTab,
                     onTapSignature = tapSignature,
+                    onTapMeasureError = tapMeasureError,
                     onOpenDurationPopup = { noteId ->
                         durationPopupFor = noteId
                         fingerPopupFor = null
                         signaturePopup = null
+                        measureErrorFor = null
                     },
                     onDismissPopups = dismissPopups,
                     onShiftDiatonic = onShiftNoteDiatonic,
@@ -864,6 +911,7 @@ internal fun DirectProofreadingPanel(
                     onSetManualFingering = onSetManualFingering,
                     onSetKeySignature = onSetKeySignature,
                     onSetTimeSignature = onSetTimeSignature,
+                    onFillMeasureGap = onFillMeasureGap,
                     onShowOriginal = if (originalVisible) null else ({ originalVisible = true }),
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
@@ -913,6 +961,7 @@ internal fun DirectProofreadingPanel(
                     durationPopupFor = durationPopupFor,
                     fingerPopupFor = fingerPopupFor,
                     signaturePopup = signaturePopup,
+                    measureErrorFor = measureErrorFor,
                     spots = spots,
                     currentSpot = currentSpot,
                     scrollRequest = scrollRequest,
@@ -920,10 +969,12 @@ internal fun DirectProofreadingPanel(
                     onTapNote = tapNote,
                     onTapTab = tapTab,
                     onTapSignature = tapSignature,
+                    onTapMeasureError = tapMeasureError,
                     onOpenDurationPopup = { noteId ->
                         durationPopupFor = noteId
                         fingerPopupFor = null
                         signaturePopup = null
+                        measureErrorFor = null
                     },
                     onDismissPopups = dismissPopups,
                     onShiftDiatonic = onShiftNoteDiatonic,
@@ -932,6 +983,7 @@ internal fun DirectProofreadingPanel(
                     onSetManualFingering = onSetManualFingering,
                     onSetKeySignature = onSetKeySignature,
                     onSetTimeSignature = onSetTimeSignature,
+                    onFillMeasureGap = onFillMeasureGap,
                     onShowOriginal = if (originalVisible) null else ({ originalVisible = true }),
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
@@ -1195,6 +1247,7 @@ private fun DirectScorePanel(
     durationPopupFor: String?,
     fingerPopupFor: String?,
     signaturePopup: DirectSignaturePopup?,
+    measureErrorFor: Int?,
     spots: List<ErrorSpot>,
     currentSpot: ErrorSpot?,
     scrollRequest: Int,
@@ -1202,6 +1255,7 @@ private fun DirectScorePanel(
     onTapNote: (String, Int?) -> Unit,
     onTapTab: (String, Int?) -> Unit,
     onTapSignature: (DirectSignature) -> Unit,
+    onTapMeasureError: (Int) -> Unit,
     onOpenDurationPopup: (String) -> Unit,
     onDismissPopups: () -> Unit,
     onShiftDiatonic: (String, Int) -> Unit,
@@ -1210,6 +1264,7 @@ private fun DirectScorePanel(
     onSetManualFingering: (String, Int?, Int?, String?, Int?) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
+    onFillMeasureGap: (Int) -> Unit,
     onShowOriginal: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -1227,6 +1282,7 @@ private fun DirectScorePanel(
     val latestTapNote by rememberUpdatedState(onTapNote)
     val latestTapTab by rememberUpdatedState(onTapTab)
     val latestTapSignature by rememberUpdatedState(onTapSignature)
+    val latestTapMeasureError by rememberUpdatedState(onTapMeasureError)
     val latestShift by rememberUpdatedState(onShiftDiatonic)
     val latestMove by rememberUpdatedState(onMoveOnset)
     val localDensity = LocalDensity.current
@@ -1302,12 +1358,19 @@ private fun DirectScorePanel(
                                     Canvas(
                                         Modifier
                                             .fillMaxSize()
-                                            .pointerInput(shownRender, radiusPx) {
+                                            .pointerInput(shownRender, radiusPx, redMeasures) {
                                                 awaitEachGesture {
                                                     val down = awaitFirstDown(requireUnconsumed = false)
                                                     val scale = size.width.toFloat() /
                                                         shownRender.layout.viewport.width_px.toFloat()
-                                                    val hit = hitTarget(
+                                                    val hit = measureErrorHit(
+                                                        shownRender,
+                                                        redMeasures,
+                                                        down.position.x,
+                                                        down.position.y,
+                                                        scale,
+                                                        radiusPx,
+                                                    )?.let { DirectHit.MeasureError(it) } ?: hitTarget(
                                                         shownRender,
                                                         down.position.x,
                                                         down.position.y,
@@ -1424,6 +1487,9 @@ private fun DirectScorePanel(
                                                             is DirectHit.SignatureHit -> {
                                                                 latestTapSignature(hit.signature)
                                                             }
+                                                            is DirectHit.MeasureError -> {
+                                                                latestTapMeasureError(hit.measureIndex)
+                                                            }
                                                         }
                                                     } else if (mode == 1) {
                                                         val noteId = glyph.noteId
@@ -1505,27 +1571,30 @@ private fun DirectScorePanel(
                                                 )
                                             }
                                         }
-                                        // 小节级错误：红框框住这一小节（不再把整小节每个音都涂红）。
+                                        // 小节级错误：只标在小节首/小节线（红色竖线 + 顶端红点），
+                                        // 不再框住整小节，也不标每个音；点这条红线弹出「时值不足/超出」选项。
                                         for (measure in redMeasures) {
                                             val range = shownRender.measures[measure] ?: continue
                                             val focused = measure in focusMeasures
-                                            val left = (range.left * fit).toFloat()
+                                            val x = (range.left * fit).toFloat()
                                             val top = (range.systemTop * fit).toFloat()
-                                            val w = ((range.right - range.left) * fit).toFloat()
-                                            val h = ((range.systemBottom - range.systemTop) * fit).toFloat()
-                                            val radius = androidx.compose.ui.geometry.CornerRadius(8f, 8f)
-                                            drawRoundRect(
-                                                color = DIRECT_RED.copy(alpha = if (focused) 0.14f else 0.07f),
-                                                topLeft = Offset(left, top),
-                                                size = Size(w, h),
-                                                cornerRadius = radius,
-                                            )
-                                            drawRoundRect(
+                                            val bottom = (range.systemBottom * fit).toFloat()
+                                            drawLine(
                                                 color = DIRECT_RED,
-                                                topLeft = Offset(left, top),
-                                                size = Size(w, h),
-                                                cornerRadius = radius,
-                                                style = Stroke(width = (if (focused) 3.2f else 2f) * density),
+                                                start = Offset(x, top),
+                                                end = Offset(x, bottom),
+                                                strokeWidth = (if (focused) 4.6f else 3.0f) * density,
+                                            )
+                                            drawCircle(
+                                                color = DIRECT_RED,
+                                                radius = (if (focused) 5.5f else 4.2f) * density,
+                                                center = Offset(x, top + 2f * density),
+                                            )
+                                            drawLine(
+                                                color = DIRECT_RED,
+                                                start = Offset(x, top + 2f * density),
+                                                end = Offset(x + 11f * density, top + 2f * density),
+                                                strokeWidth = (if (focused) 4.6f else 3.0f) * density,
                                             )
                                         }
                                         val drag = dragPreview
@@ -1577,7 +1646,8 @@ private fun DirectScorePanel(
                                     // ── 覆盖层（都在滚动内容坐标系里，随谱面滚动）──
                                     val contentWidthPx = widthPx
                                     val contentHeightPx = heightPx.toFloat()
-                                    val anyPopup = durationPopupFor != null || fingerPopupFor != null || signaturePopup != null
+                                    val anyPopup = durationPopupFor != null || fingerPopupFor != null ||
+                                        signaturePopup != null || measureErrorFor != null
                                     if (anyPopup) {
                                         // 点空白处关闭弹出面板；同时挡住底层谱面的触摸。
                                         Box(
@@ -1851,6 +1921,76 @@ private fun DirectScorePanel(
                                             }
                                         }
                                     }
+                                    // 小节级时值错误：点小节线/小节首，给出「时值不足/超出」与处理选项。
+                                    val meMeasure = measureErrorFor
+                                    if (meMeasure != null) {
+                                        val range = shownRender.measures[meMeasure]
+                                        val m = score.measures.getOrNull(meMeasure)
+                                        if (range != null && m != null) {
+                                            val tpq = score.ticks_per_quarter.toLong()
+                                            val sig = ProofreadingEdits.effectiveTimeSignature(score, meMeasure)
+                                            val nominal = sig?.let { tpq * 4L * it.beats / it.beat_type } ?: m.duration_ticks
+                                            val actual = m.duration_ticks
+                                            val short = actual < nominal
+                                            val long = actual > nominal
+                                            val canFill = short && ProofreadingEdits.fillMeasureGapWithRest(score, meMeasure) != null
+                                            val number = m.number.ifBlank { (meMeasure + 1).toString() }
+                                            AnchoredFloating(
+                                                anchorX = (range.left * fit).toFloat() + with(localDensity) { 18.dp.toPx() },
+                                                anchorTop = (range.systemTop * fit).toFloat(),
+                                                anchorBottom = (range.systemTop * fit).toFloat(),
+                                                preferAbove = false,
+                                                contentWidthPx = contentWidthPx,
+                                                contentHeightPx = contentHeightPx,
+                                                key = "measure-error:$meMeasure:$actual:$nominal",
+                                            ) {
+                                                PopupCard(
+                                                    title = "小节 $number · " + when {
+                                                        short -> "时值不足"
+                                                        long -> "时值超出"
+                                                        else -> "小节错误"
+                                                    },
+                                                ) {
+                                                    BasicText(
+                                                        text = "当前 $actual tick，拍号 " +
+                                                            (sig?.let { "${it.beats}/${it.beat_type}" } ?: "？") +
+                                                            " 要求 $nominal tick",
+                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                    )
+                                                    if (short) {
+                                                        DirectChip(
+                                                            text = if (canFill) "补休止符到拍号" else "补休止符（缺口无法用单个时值补齐）",
+                                                            selected = false,
+                                                            enabled = canFill,
+                                                        ) {
+                                                            onFillMeasureGap(meMeasure)
+                                                            onDismissPopups()
+                                                        }
+                                                    }
+                                                    BasicText(
+                                                        text = "改拍号",
+                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                    )
+                                                    val current = ProofreadingEdits.effectiveTimeSignature(score, meMeasure)
+                                                    for (row in ProofreadingEdits.timeSignatureChoices().chunked(5)) {
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            for (choice in row) {
+                                                                DirectChip(
+                                                                    text = choice.label,
+                                                                    selected = current?.beats == choice.beats &&
+                                                                        current.beat_type == choice.beatType,
+                                                                ) {
+                                                                    onSetTimeSignature(meMeasure, choice.beats, choice.beatType)
+                                                                    onDismissPopups()
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
                                     // 调号/拍号弹出面板（点谱首符号）
                                     val sigPopup = signaturePopup
                                     if (sigPopup != null) {
