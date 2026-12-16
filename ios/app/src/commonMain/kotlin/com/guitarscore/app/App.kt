@@ -25,12 +25,14 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -413,6 +415,9 @@ fun GuitarScoreApp(
     var originalLoadError by remember { mutableStateOf<String?>(null) }
     var originalPages by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var libraryFilter by remember { mutableStateOf(LibraryFilter.ALL) }
+    var libraryQuery by remember { mutableStateOf("") }
+    var librarySort by remember { mutableStateOf(LibrarySort.TITLE) }
+    var libraryView by remember { mutableStateOf(LibraryView.LIST) }
     var importing by remember { mutableStateOf(false) }
     var libraryError by remember { mutableStateOf<String?>(null) }
     var libraryExportMessage by remember { mutableStateOf<String?>(null) }
@@ -1332,6 +1337,12 @@ fun GuitarScoreApp(
             originalEntries = originalEntries,
             filter = libraryFilter,
             onFilterChange = { libraryFilter = it },
+            query = libraryQuery,
+            onQueryChange = { libraryQuery = it },
+            sort = librarySort,
+            onSortChange = { librarySort = it },
+            view = libraryView,
+            onViewChange = { libraryView = it },
             importing = importing,
             error = libraryError,
             exportMessage = libraryExportMessage,
@@ -1572,6 +1583,16 @@ private fun RecognitionImportScreen(
     }
 }
 
+private enum class LibrarySort(val label: String) {
+    TITLE("标题"),
+    COMPOSER("作曲家"),
+}
+
+private enum class LibraryView(val label: String) {
+    LIST("列表"),
+    GRID("网格"),
+}
+
 private enum class LibraryFilter(val label: String) {
     ALL("全部"),
     FINGERED("指法谱"),
@@ -1584,6 +1605,12 @@ private fun LibraryScreen(
     originalEntries: List<OriginalEntry>,
     filter: LibraryFilter,
     onFilterChange: (LibraryFilter) -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    sort: LibrarySort,
+    onSortChange: (LibrarySort) -> Unit,
+    view: LibraryView,
+    onViewChange: (LibraryView) -> Unit,
     importing: Boolean,
     error: String?,
     exportMessage: String?,
@@ -1605,6 +1632,32 @@ private fun LibraryScreen(
     val bundledCount = entries.count { it.source == LibrarySource.BUNDLED }
     val userCount = entries.count { it.source == LibrarySource.USER }
     val originalCount = originalEntries.size
+    val needle = librarySearchText(query.trim())
+    val visibleEntries = entries
+        .filter {
+            needle.isEmpty() ||
+                librarySearchText(it.title).contains(needle) ||
+                librarySearchText(it.composer).contains(needle)
+        }
+        .let { list ->
+            when (sort) {
+                LibrarySort.TITLE -> list.sortedWith(
+                    compareBy({ librarySearchText(it.title) }, { it.id }),
+                )
+                LibrarySort.COMPOSER -> list.sortedWith(
+                    compareBy(
+                        { librarySearchText(it.composer) },
+                        { librarySearchText(it.title) },
+                        { it.id },
+                    ),
+                )
+            }
+        }
+    val visibleOriginals = originalEntries.filter {
+        needle.isEmpty() ||
+            librarySearchText(it.name).contains(needle) ||
+            librarySearchText(it.kind).contains(needle)
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1720,6 +1773,58 @@ private fun LibraryScreen(
                 modifier = Modifier.padding(start = 6.dp),
             )
         }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(CARD)
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+            ) {
+                if (query.isEmpty()) {
+                    BasicText(
+                        text = "搜索标题 / 作曲家 / 原文件名…",
+                        style = TextStyle(fontSize = 13.sp, color = MUTED),
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = TextStyle(fontSize = 14.sp, color = INK),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (query.isNotEmpty()) {
+                LibraryFilterChip("清空搜索") { onQueryChange("") }
+            }
+            BasicText(
+                text = "匹配 ${visibleEntries.size} 首指法谱 / ${visibleOriginals.size} 份原乐谱",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                modifier = Modifier.padding(start = 4.dp),
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            BasicText(text = "排序", style = TextStyle(fontSize = 12.sp, color = MUTED))
+            for (option in LibrarySort.entries) {
+                LibraryFilterChip(option.label, active = sort == option) { onSortChange(option) }
+            }
+            Spacer(Modifier.width(8.dp))
+            BasicText(text = "显示", style = TextStyle(fontSize = 12.sp, color = MUTED))
+            for (option in LibraryView.entries) {
+                LibraryFilterChip(option.label, active = view == option) { onViewChange(option) }
+            }
+        }
         Spacer(Modifier.height(18.dp))
         Column(
             modifier = Modifier
@@ -1727,58 +1832,156 @@ private fun LibraryScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
         ) {
+            key(view, filter, sort, query, visibleEntries, visibleOriginals) {
             if (filter != LibraryFilter.ORIGINALS) {
                 BasicText(
-                    text = "指法谱 · ${entries.size} 首",
+                    text = "指法谱 · ${visibleEntries.size} 首",
                     style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
-                for (entry in entries) {
-                    LibraryRow(
-                        entry = entry,
-                        onClick = { onOpen(entry) },
-                        onDelete = if (entry.source == LibrarySource.USER) {
-                            { onDelete(entry) }
-                        } else {
-                            null
-                        },
-                        onExport = if (entry.source == LibrarySource.USER) {
-                            { onExport(entry) }
-                        } else {
-                            null
-                        },
-                    )
-                    Spacer(Modifier.height(10.dp))
-                }
-            }
-            if (filter != LibraryFilter.FINGERED) {
-                BasicText(
-                    text = "原乐谱 · $originalCount 份（PDF / 图片，只读）",
-                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
-                    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
-                )
-                if (originalEntries.isEmpty()) {
+                if (visibleEntries.isEmpty()) {
                     BasicText(
-                        text = "还没有原乐谱。点顶部「导入原乐谱」可归档 PDF / 图片，再在查看器里识别。",
+                        text = "没有匹配的指法谱。",
                         style = TextStyle(fontSize = 13.sp, color = MUTED),
                         modifier = Modifier.padding(bottom = 10.dp),
                     )
                 }
-                for (original in originalEntries) {
-                    OriginalRow(
-                        entry = original,
-                        onClick = { onOpenOriginal(original) },
-                        onDelete = { onDeleteOriginal(original) },
-                    )
-                    Spacer(Modifier.height(10.dp))
+                if (view == LibraryView.GRID) {
+                    for (rowEntries in visibleEntries.chunked(2)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            for (entry in rowEntries) {
+                                LibraryGridCard(
+                                    modifier = Modifier.weight(1f),
+                                    title = entry.title,
+                                    subtitle = "${entry.composer} · ${entry.summary}",
+                                    badge = if (entry.source == LibrarySource.BUNDLED) "内置" else "用户",
+                                    onClick = { onOpen(entry) },
+                                )
+                            }
+                            if (rowEntries.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    }
+                } else {
+                    for (entry in visibleEntries) {
+                        LibraryRow(
+                            entry = entry,
+                            onClick = { onOpen(entry) },
+                            onDelete = if (entry.source == LibrarySource.USER) {
+                                { onDelete(entry) }
+                            } else {
+                                null
+                            },
+                            onExport = if (entry.source == LibrarySource.USER) {
+                                { onExport(entry) }
+                            } else {
+                                null
+                            },
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
                 }
+            }
+            if (filter != LibraryFilter.FINGERED) {
+                BasicText(
+                    text = "原乐谱 · ${visibleOriginals.size} 份（PDF / 图片，只读）",
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
+                    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
+                )
+                if (visibleOriginals.isEmpty()) {
+                    BasicText(
+                        text = if (originalEntries.isEmpty()) {
+                            "还没有原乐谱。点顶部「导入原乐谱」可归档 PDF / 图片，再在查看器里识别。"
+                        } else {
+                            "没有匹配的原乐谱。"
+                        },
+                        style = TextStyle(fontSize = 13.sp, color = MUTED),
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                }
+                if (view == LibraryView.GRID) {
+                    for (rowOriginals in visibleOriginals.chunked(2)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            for (original in rowOriginals) {
+                                LibraryGridCard(
+                                    modifier = Modifier.weight(1f),
+                                    title = original.name,
+                                    subtitle = "${original.kind} · ${original.pageCount} 页 · " +
+                                        if (original.linkedScoreId == null) "未识别" else "已识别 → 指法谱",
+                                    badge = "原谱",
+                                    onClick = { onOpenOriginal(original) },
+                                )
+                            }
+                            if (rowOriginals.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    }
+                } else {
+                    for (original in visibleOriginals) {
+                        OriginalRow(
+                            entry = original,
+                            onClick = { onOpenOriginal(original) },
+                            onDelete = { onDeleteOriginal(original) },
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
+                }
+            }
             }
         }
     }
 }
 
 @Composable
-private fun LibraryFilterChip(label: String, active: Boolean, onClick: () -> Unit) {
+private fun LibraryGridCard(
+    modifier: Modifier,
+    title: String,
+    subtitle: String,
+    badge: String,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .height(120.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(CARD)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 13.dp),
+    ) {
+        BasicText(
+            text = badge,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(DISABLED_BG)
+                .padding(horizontal = 7.dp, vertical = 2.dp),
+            style = TextStyle(fontSize = 10.sp, color = ACCENT),
+            maxLines = 1,
+        )
+        Spacer(Modifier.height(6.dp))
+        BasicText(
+            text = title,
+            style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(4.dp))
+        BasicText(
+            text = subtitle,
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun LibraryFilterChip(label: String, active: Boolean = false, onClick: () -> Unit) {
     BasicText(
         text = label,
         modifier = Modifier
