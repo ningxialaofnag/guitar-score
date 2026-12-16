@@ -15,6 +15,11 @@
 > 4961 ms，调号行可见）；模拟器「文件」App 已列出本 App 的 `n24-pages` 目录及 p01–p10 共
 > 10 项（`ios-files-n24-pages-2026-12-16.png`）。真机上仍需解锁确认入口并开始 N-24。
 > **09:22 复查**：iPad 仍未解锁（08:40、09:06、09:22 的 `devicectl` 启动均返回 `Locked`）。
+> **15:00 补**：用户已解锁 iPad 并设为永不锁屏。用 `OMR_TEST_PAGE=... bash ios/sign_and_install.sh`
+> 重新签包后真机可正常启动并识别：清晰演示页 64 音 / 0 错 / 6361 ms、真实扫描页 doc15-p0003
+> 192 音 / 4 休止 / 2 错 / 0 警 / 10803 ms（截图与过程见 `omr-triplet-duration.md` §4）。
+> 真机现在随时可用，N-24 只剩 3 位测试者到位；测完要重装不带 `OMR_TEST_PAGE` 的常规包
+> （本批已修 `stage_resources.sh` 清掉上一次留下的测试页）。
 > 给四类外部对象的邀请文案、测试者说明和法务问询已整理为 `docs/handoff/t0507-outreach.md`
 > （测试者说明 `t0507-tester-instructions.md`、法务问询 `t0507-legal-inquiry.md`、
 > 邀请文案 `t0507-invite-messages.md`）；可直接发送的 zip/PDF 路径见该文件第一节。
@@ -191,6 +196,11 @@ T-0008 的 10 页真实老扫描是声乐/钢琴旧版，不是吉他谱。这�
   约 560 KB，不入 git）；三页均约 300 dpi 灰度、无 TAB/无手写。草稿是用当前
   `omr-corpus homr-kotlin --guitar-8vb` 生成的**非真值**，问题清单见
   `dist/t0507-truth/README.md`。核对约定见 §3.2，交回格式见 §3.3。
+
+  **已知（2026-12-16 根因分析）**：三页草稿各有 2 处小节时值错，来自上游 homr 模型把三连音/
+  多声部读成普通时值或叠出额外声部（同页 Python 参考实现与 Kotlin 移植输出一致，不是移植
+  bug），详见 [`omr-triplet-duration.md`](omr-triplet-duration.md) §3。核对时按扫描图在制谱
+  软件里改即可；App 校对页现在也能把所选音时值改成三连音。
 
 ### 3.2 人工核对
 
