@@ -4089,6 +4089,54 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `omr/ProofreadingViewportTest.kt`（新））、`docs/handoff/omr-image-zoom.md`（新）、
   `agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-073：校对页用独立事件补同奏音，兼容原图映射的稳定 id（T-0507）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A4（T-0507 校对页，A0 记录）
+- 相关任务卡：T-0507（识别通道）
+- 证据：`ProofreadingEdits.insertSimultaneousNote`、`NoteEditControls`「加同奏音」；
+  `ProofreadingFlowTest` 58→61；`:ios:app:jvmTest` 235→238；全仓 `jvmTest`
+  1597 tests / 0 失败；Android 模拟器真实点击补同奏音、＋半音 4 次、保存
+  `mx-cd91957e7a20891a60383eb86ce38526`，`score-lint check` 65 事件 / 0 问题；
+  详见 [`docs/handoff/omr-simultaneous-note.md`](../handoff/omr-simultaneous-note.md)。
+
+#### 背景
+
+- OMR 可能漏识别和弦中的一个音。既有「前插/后插一个音」会顺延后续事件，
+  补出的音落在另一个时刻；「休止换音」只能替换已有休止符，无法凭空补音。
+- 校对结果需要导出为 MusicXML 后再导入仍保持 `note_id`，否则上一轮识别结果、
+  原图框与指法候选的对应关系会被重排。
+- MusicXML 的 `<chord/>` 依赖成员紧邻排列；新音的序号若为同小节最大，按源文档
+  顺序导出时排在同小节末尾，无法安全地并入原和弦。
+
+#### 决定
+
+1. 新增 `insertSimultaneousNote(score, anchorNoteId)`：复制普通发声音符的音高拼写、
+   时值、附点、声部与谱表，在**同一 onset** 叠加一个独立音符；清空和弦、延音、
+   连音、指法、力度、技法、符干符尾等字段；不移动已有事件，不改小节长度与后续
+   `start_tick`，只升 revision 并归一化临时记号。
+2. 新音使用 `n{part}-{小节}-{maxSeq+1}` 且保持为独立事件（`chord_id = null`），
+   不修改锚点所在原和弦的成员。导出器用 `forward/backup` 把它写回同一 onset，
+   再导入时 `note_id` 不变，原图框与候选映射仍有效。
+3. 校对页「同奏」行提供「加同奏音」：锚点为休止/装饰音/无音高时置灰；
+   新音自动选中，随后用既有的 −8度/−半音/＋半音/＋8度改成目标音高；
+   删除、撤销/重做、未保存标记与校验沿用既有流程。
+4. 不改识别通道、乐理校验器、MusicXML 导出格式、契约或 `core/`。
+
+#### 后果
+
+- 正面：能在不移动既有事件、不改变小节长度的前提下补回漏识别的和弦音；
+  新音与锚点同刻，保存后的 MusicXML 能被本仓解析/校验并通过 `score-lint`；
+  再导入保持 id，不破坏原图框与指法候选的对应。
+- 代价/已知边界：新音是独立事件，不是 `<chord/>` 和弦成员，也未在其他
+  MusicXML 消费软件上验证同刻独立音的显示；新音无原图框、不自动画框，
+  不复制指法/延音/连音/力度/技法；不能直接选目标音高，需随后移调。
+- 未做/保留：iPhone 窄屏、iPad 真机点验、真实老扫描页逐音补全走查。
+- 影响：`ios/app`（`omr/OmrProofreading.kt`、`omr/ProofreadingScreen.kt`、`App.kt`、
+  `omr/ProofreadingFlowTest.kt`）、`docs/handoff/omr-simultaneous-note.md`（新）、
+  `docs/handoff/assets/android-omr-simultaneous-note-*.png`（新）、
+  `agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
