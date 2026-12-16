@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2560px; height: 1600px; overflow: hidden; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    background: #FAF7F0; color: #3B2F25; -webkit-font-smoothing: antialiased;
+  }
+  .topbar { height: 104px; padding: 0 34px; display: flex; align-items: center; justify-content: space-between; }
+  .title-row { display: flex; align-items: baseline; gap: 18px; }
+  .title { font-size: 38px; font-weight: 700; letter-spacing: 0.5px; }
+  .subtitle { font-size: 17px; color: #9A8877; }
+  .actions { display: flex; align-items: center; gap: 14px; }
+  .btn { border: 0; cursor: pointer; font-family: inherit; border-radius: 14px; padding: 15px 26px; font-size: 18px; font-weight: 600; letter-spacing: 0.5px; }
+  .btn.ghost { background: #EDE4D6; color: #6F5A45; }
+  .btn.primary { background: #7A5C3E; color: #fff; padding: 15px 32px; }
+  .icon-btn { width: 54px; height: 54px; border-radius: 50%; border: 0; background: #EDE4D6; color: #6F5A45; font-size: 26px; line-height: 54px; cursor: pointer; }
+  .main { height: 1496px; padding: 0 30px 30px; display: flex; gap: 20px; }
+  .panel { background: #fff; border-radius: 24px; box-shadow: 0 10px 30px rgba(92,68,36,0.07); }
+  .original { width: 680px; padding: 22px 22px 18px; align-self: flex-start; }
+  .panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .panel-title { font-size: 23px; font-weight: 700; }
+  .loc-pill { margin-left: 6px; display: inline-flex; align-items: center; gap: 7px; background: #F3ECDF; color: #8A6A45; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 999px; }
+  .loc-pill i { width: 8px; height: 8px; border-radius: 50%; background: #C98B45; display: inline-block; }
+  .collapse { margin-left: auto; border: 0; background: #F1EADD; color: #7E664C; font-size: 15px; font-weight: 600; padding: 9px 14px; border-radius: 12px; cursor: pointer; font-family: inherit; }
+  .page-view { position: relative; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 2px 10px rgba(60,45,25,0.12); }
+  .page-view img { display: block; width: 100%; height: auto; }
+  .focus-box { position: absolute; left: 5.5%; top: 17.6%; width: 90%; height: 6.2%; border: 3px solid #D19A4E; border-radius: 6px; background: rgba(233,196,128,0.16); box-shadow: 0 0 0 4000px rgba(255,252,244,0.30); }
+  .focus-label { position: absolute; left: 7.2%; top: 13.6%; background: #C98B45; color: #fff; font-size: 14px; font-weight: 600; padding: 5px 10px; border-radius: 7px; }
+  .original .hint { margin-top: 14px; font-size: 14px; color: #9A8877; text-align: center; }
+  .score-panel { flex: 1; min-width: 0; padding: 26px 26px 18px; display: flex; flex-direction: column; align-items: center; }
+  .score-wrap { position: relative; height: 1290px; margin-top: 6px; }
+  .score-wrap > img { display: block; height: 100%; width: auto; }
+  .err-ring { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #D9483B; transform: translate(-50%, -50%); box-shadow: 0 0 0 5px rgba(217,72,59,0.12); }
+  .err-ring.focus { width: 44px; height: 44px; border-width: 3px; box-shadow: 0 0 0 7px rgba(217,72,59,0.15); }
+  .dur-pill { position: absolute; left: 7.74%; top: 5.24%; transform: translate(-50%, -175%); background: #7A5C3E; color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; padding: 6px 11px; border-radius: 9px; box-shadow: 0 5px 14px rgba(70,50,28,0.25); z-index: 3; }
+  .dur-pill:after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: #7A5C3E; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+  .dur-pill span.note { font-size: 16px; margin-right: 2px; }
+  .gesture-hint { margin-top: auto; padding: 10px 8px 2px; display: flex; justify-content: center; align-items: center; gap: 12px; color: #A08E7B; font-size: 15px; }
+  .gesture-hint b { color: #7E674F; font-weight: 600; }
+  .gesture-hint .dot { color: #C9B9A4; }
+  .rail { width: 300px; align-self: flex-start; }
+  .rail-line { background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(92,68,36,0.07); padding: 20px 14px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 16px; white-space: nowrap; }
+  .err-count { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #C43F35; }
+  .err-count i { width: 9px; height: 9px; border-radius: 50%; background: #D9483B; display: inline-block; }
+  .rail-sep { color: #C9B9A4; }
+  .nav-btn { border: 0; background: #F1EADD; color: #6F5A45; font-size: 15px; font-weight: 600; padding: 9px 11px; border-radius: 10px; cursor: pointer; font-family: inherit; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="title-row">
+      <div class="title">识别校对</div>
+      <div class="subtitle">doc15-p0003.png · 单页</div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" title="撤销">↶</button>
+      <button class="btn ghost">返回曲库</button>
+      <button class="btn primary">保存</button>
+    </div>
+  </header>
+  <main class="main">
+    <aside class="panel original">
+      <div class="panel-head">
+        <div class="panel-title">原谱</div>
+        <div class="loc-pill"><i></i>已定位 · 第 1 行</div>
+        <button class="collapse">收起 ›</button>
+      </div>
+      <div class="page-view">
+        <img src="original.png" alt="原谱扫描页">
+        <div class="focus-box"></div>
+        <div class="focus-label">当前音符</div>
+      </div>
+      <div class="hint">点识别谱上的任意音符，原图自动定位到对应区域</div>
+    </aside>
+
+    <section class="panel score-panel">
+      <div class="score-wrap">
+        <img src="score-narrow-marked.png" alt="识别谱（五线谱 + 六线谱）">
+        <div class="err-ring focus" style="left:7.74%; top:5.24%;"></div>
+        <div class="err-ring" style="left:53.65%; top:52.81%;"></div>
+        <div class="dur-pill"><span class="note">♩</span>四分</div>
+      </div>
+      <div class="gesture-hint">
+        <span>按住音符上下拖 <b>改音高</b></span><span class="dot">·</span>
+        <span>点音符上方的时值 <b>改时值</b></span><span class="dot">·</span>
+        <span>左右拖 <b>改位置</b></span><span class="dot">·</span>
+        <span>六线谱上点一下 <b>改指法</b></span>
+      </div>
+    </section>
+
+    <aside class="rail">
+      <div class="rail-line">
+        <span class="err-count"><i></i>错 2 处</span>
+        <span class="rail-sep">·</span>
+        <button class="nav-btn">上一处</button>
+        <span class="rail-sep">/</span>
+        <button class="nav-btn">下一处</button>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>
