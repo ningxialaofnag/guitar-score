@@ -12,7 +12,7 @@
 
 version: 1
 updated: "2026-12-17"
-note: 2026-12-17（B13 扫描原乐谱入口）：乐谱页「更多」新增扫描原乐谱（相机→自动裁边→单页 A4 PDF→原乐谱库→查看器）；裁边用 Otsu+行/列亮带（无透视校正），换算回原图四边内收 2px 去纸边混色；文件名按 PDF 内容哈希。代码 43c1689（A4，9 文件/661 行）+ cab15d8（A4，2 文件/22 行），均过 G0；全仓 jvmTest 1708 项 0 失败（ios/app 360）、工具 35、视觉 33/33 0 px；iOS arm64/模拟器 release/Android debug 编译通过；iPad 模拟器 XCUITest 实点菜单与相机不可用提示，--scan-demo 合成照片走通裁剪转 PDF 并打开查看器。未验真实拍照（模拟器无相机、iPad 锁屏）、多页/手动调框未做。见 docs/handoff/rectification-b13.md。
+note: 2026-12-17（B14 原谱查看器重栅格 + 跨重启记页）：原乐谱查看器 PDF 按视口×缩放分档（768–3072 px 宽）从矢量重栅格、图片按原像素（Android 整数降采样）；页码按原谱 id 存偏好，冷启动恢复并夹紧，删除清零。代码 7983c99（A4，14 文件/522 行，G0 通过）；全仓 jvmTest 1713 项 0 失败（ios/app 365）、工具 35、视觉 33/33 0 px；iOS arm64/模拟器 release/Android debug 编译通过；iPad 模拟器 XCUITest 实点第 5 页→195%→退出重启仍第 5 页（前后截图逐字节相同）；Android 模拟器 manual.pdf 第 2 页→195%→force-stop 与覆盖安装后仍第 2 页；图片原谱在两端打开。iPad 真机新包已安装但启动被 Locked 拒绝；未做图片瓦片分块/查看器双指/页号进备份同步。见 docs/handoff/rectification-b14.md。
 waves:
   W0: doing
 
