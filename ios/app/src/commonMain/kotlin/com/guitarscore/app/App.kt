@@ -1605,9 +1605,12 @@ fun GuitarScoreApp(
                     // P2-3：删除指法谱时一并清掉它的批注与指向它的 SourceLink，
                     // 否则同 score_id 重新导入/恢复备份会让旧批注复活、原谱仍显示“已识别”。
                     withContext(Dispatchers.Default) {
-                        library.delete(entry.id)
-                        backupAnnotationStore.clear(entry.id)
-                        originalLibrary.unlinkScore(entry.id)
+                        deleteScoreAndDependents(
+                            scoreId = entry.id,
+                            library = library,
+                            originalLibrary = originalLibrary,
+                            annotationStore = backupAnnotationStore,
+                        )
                     }
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
                     originalEntries = withContext(Dispatchers.Default) {
@@ -4137,6 +4140,7 @@ private fun ReaderScreen(
                             } else {
                                 null
                             },
+                            gestureEnabled = !modalOverlayOpen,
                         )
                     }
                     if (practiceMode) {
@@ -4512,6 +4516,8 @@ private fun PagePane(
     onDoubleTapZone: ((ReaderTapZone) -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     onSwipe: ((ReaderTapZone) -> Unit)? = null,
+    /** 原乐谱/队列浮层盖住时，连双指缩放也不传给被盖住的谱面。 */
+    gestureEnabled: Boolean = true,
 ) {
     val pageAspect = (document.layout.viewport.width_px / document.layout.viewport.height_px).toFloat()
     val safeIndex = pageIndex.coerceIn(0, (document.pageCount - 1).coerceAtLeast(0))
@@ -4562,7 +4568,8 @@ private fun PagePane(
                 .fillMaxWidth()
                 .verticalScroll(verticalScroll)
                 .horizontalScroll(horizontalScroll)
-                .pointerInput(Unit) {
+                .pointerInput(gestureEnabled) {
+                    if (!gestureEnabled) return@pointerInput
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         var multiTouch = false
