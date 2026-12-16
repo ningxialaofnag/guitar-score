@@ -897,6 +897,101 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun manualFretWritesFretClearsOpenStringFingerAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val events = score.measures.flatMap { it.voices }.flatMap { it.events }
+        val note = events.first { !it.is_rest }
+        val eventOf = { s: Score, id: String ->
+            s.measures.flatMap { it.voices }.flatMap { it.events }.single { it.note_id == id }
+        }
+
+        // 人工写入品位（第 4 个通道）：来源 USER、置信度清空，导出写 <fret> 并能再解析回同值。
+        val fretted = ProofreadingEdits.applyManualFingering(score, note.note_id, 2, 3, "m", 5)
+        assertNotNull(fretted)
+        assertEquals(score.score_revision + 1, fretted.score_revision)
+        val frettedNote = eventOf(fretted, note.note_id)
+        assertEquals(2, frettedNote.left_finger)
+        assertEquals(3, frettedNote.string_id)
+        assertEquals(5, frettedNote.fret)
+        assertEquals("m", frettedNote.right_finger)
+        assertEquals(FingeringSource.USER, frettedNote.fingering_source)
+        assertNull(frettedNote.fingering_confidence)
+        assertTrue(
+            ScoreSemantics.validate(fretted).none { it.severity == IssueSeverity.ERROR },
+            "manual fret must not introduce analyzer errors",
+        )
+        val xml = MusicXmlWriter.write(fretted)
+        assertTrue(xml.contains("<fret>5</fret>"))
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(5, eventOf(reparsed, note.note_id).fret)
+
+        // 同值不升 revision；改其它通道时品位随参数保留。
+        assertEquals(fretted, ProofreadingEdits.applyManualFingering(fretted, note.note_id, 2, 3, "m", 5))
+        val changedRight = ProofreadingEdits.applyManualFingering(fretted, note.note_id, 2, 3, "i", 5)
+        assertNotNull(changedRight)
+        assertEquals(5, eventOf(changedRight, note.note_id).fret)
+        assertEquals("i", eventOf(changedRight, note.note_id).right_finger)
+
+        // 品位 0 = 空弦：契约要求空弦 left_finger=null，传入的手指被清掉，其它通道保留。
+        val open = ProofreadingEdits.applyManualFingering(changedRight, note.note_id, 2, 3, "i", 0)
+        assertNotNull(open)
+        val openNote = eventOf(open, note.note_id)
+        assertEquals(0, openNote.fret)
+        assertNull(openNote.left_finger)
+        assertEquals(3, openNote.string_id)
+        assertEquals("i", openNote.right_finger)
+        assertEquals(FingeringSource.USER, openNote.fingering_source)
+        assertTrue(
+            ScoreSemantics.validate(open).none { it.severity == IssueSeverity.ERROR },
+            "open string must not carry a left-hand finger",
+        )
+
+        // 清除本音指法：品位与其它通道一起清空。
+        val cleared = ProofreadingEdits.applyManualFingering(open, note.note_id, null, null, null)
+        assertNotNull(cleared)
+        val clearedNote = eventOf(cleared, note.note_id)
+        assertNull(clearedNote.fret)
+        assertNull(clearedNote.left_finger)
+        assertNull(clearedNote.string_id)
+        assertNull(clearedNote.right_finger)
+        assertNull(clearedNote.fingering_source)
+        assertFalse(MusicXmlWriter.write(cleared).contains("<fret>"))
+        assertTrue(
+            ScoreSemantics.validate(cleared).none { it.severity == IssueSeverity.ERROR },
+            "clearing fingerings must not introduce analyzer errors",
+        )
+
+        // 越界品位、未知音、休止符拒绝。
+        assertNull(ProofreadingEdits.applyManualFingering(score, note.note_id, null, null, null, -1))
+        assertNull(ProofreadingEdits.applyManualFingering(score, note.note_id, null, null, null, 20))
+        assertNull(ProofreadingEdits.applyManualFingering(score, "nope", null, null, null, 3))
+        val rest = events.first { it.is_rest }
+        assertNull(ProofreadingEdits.applyManualFingering(score, rest.note_id, null, null, null, 3))
+    }
+
+    @Test
+    fun manualFretMakesSameStringConflictVisibleToTheAnalyzer() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val note = score.measures.flatMap { it.voices }.flatMap { it.events }.first { !it.is_rest }
+        val doubled = ProofreadingEdits.insertSimultaneousNote(score, note.note_id)
+        assertNotNull(doubled)
+
+        val first = ProofreadingEdits.applyManualFingering(doubled.score, note.note_id, null, 3, null, 5)
+        assertNotNull(first)
+        val both = ProofreadingEdits.applyManualFingering(first, doubled.noteId, null, 3, null, 7)
+        assertNotNull(both)
+        val issues = ScoreSemantics.validate(both)
+        val conflict = issues.firstOrNull { it.code == IssueCodes.STRING_FRET_CONFLICT }
+        assertNotNull(conflict, "two same-string frets at one onset must be reported: $issues")
+        assertEquals(IssueSeverity.ERROR, conflict.severity)
+
+        // 两根同时的音用同一根弦的同一个品不冲突（如横按中的八度）。
+        val sameFret = ProofreadingEdits.applyManualFingering(first, doubled.noteId, null, 3, null, 5)
+        assertNotNull(sameFret)
+        assertTrue(ScoreSemantics.validate(sameFret).none { it.code == IssueCodes.STRING_FRET_CONFLICT })
+    }
+
+    @Test
     fun samePitchSlurIsReportedAndCanBeConvertedToTieThenSavedAndReopened() {
         val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val issues = ScoreSemantics.validate(score)

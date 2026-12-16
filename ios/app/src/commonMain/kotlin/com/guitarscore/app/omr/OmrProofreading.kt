@@ -3227,14 +3227,18 @@ object ProofreadingEdits {
     /**
      * 人工填写或清除一个音的指法（校对页「人工指法」）。
      *
-     * 把 [leftFinger]（1..4 或 null）、[stringNumber]（1..6 或 null）与 [rightLetter]
-     * （p/i/m/a 或 null）**原样写入**对应字段；三者为空即清除本音指法。人工写入把
+     * 把 [leftFinger]（1..4 或 null）、[stringNumber]（1..6 或 null）、[fret]（0..19 或 null）
+     * 与 [rightLetter]（p/i/m/a 或 null）**原样写入**对应字段；四者为空即清除本音指法。
+     * [fret] 缺省为 null（不写品位），界面每次点击都要把当前品位一起传回来，否则会清掉品位。
+     * 品位为 0 表示空弦：契约规定空弦 `left_finger = null`，此时左手通道一律写 null，不写传入的手指。
+     * 人工写入把
      * `fingering_source` 记为 [FingeringSource.USER]，并清空自动识别的
      * `fingering_confidence`；从原图候选采用仍走 `applyXxx` 的 ORIGINAL_PRINT，不经过这里。
      *
      * 不存在的音、休止符、装饰音、越界取值返回 null。目标字段、来源与置信度都已等于
      * 目标状态时原样返回 [score]（不升 revision），供界面避免生成空的撤销步骤。
-     * 回写已通过 [MusicXmlWriter] 的 `string`/`fingering`/`pluck` 导出，并再解析回同值。
+     * 回写已通过 [MusicXmlWriter] 的 `string`/`fret`/`fingering`/`pluck` 导出，并再解析回同值。
+     * 品位写入后，同弦不同品的校验（`STRING_FRET_CONFLICT`）由 `ScoreSemantics.validate` 报出。
      */
     fun applyManualFingering(
         score: Score,
@@ -3242,16 +3246,21 @@ object ProofreadingEdits {
         leftFinger: Int?,
         stringNumber: Int?,
         rightLetter: String?,
+        fret: Int? = null,
     ): Score? {
         if (leftFinger != null && leftFinger !in 1..4) return null
         if (stringNumber != null && stringNumber !in 1..6) return null
+        if (fret != null && fret !in 0..19) return null
         if (rightLetter != null && rightLetter !in RIGHT_HAND_LETTERS) return null
         val event = findEvent(score, noteId) ?: return null
         if (event.is_rest || event.is_grace) return null
-        val hasFinger = leftFinger != null || stringNumber != null || rightLetter != null
+        // 空弦没有左手手指（契约「空弦为 null」）：品位为 0 时左手通道写 null。
+        val writtenFinger = if (fret == 0) null else leftFinger
+        val hasFinger = writtenFinger != null || stringNumber != null || rightLetter != null || fret != null
         val targetSource = if (hasFinger) FingeringSource.USER else null
-        if (event.left_finger == leftFinger &&
+        if (event.left_finger == writtenFinger &&
             event.string_id == stringNumber &&
+            event.fret == fret &&
             event.right_finger == rightLetter &&
             event.fingering_confidence == null &&
             event.fingering_source == targetSource
@@ -3259,8 +3268,9 @@ object ProofreadingEdits {
             return score
         }
         return writeFingering(score, noteId) { it.copy(
-            left_finger = leftFinger,
+            left_finger = writtenFinger,
             string_id = stringNumber,
+            fret = fret,
             right_finger = rightLetter,
             fingering_confidence = null,
             fingering_source = targetSource,

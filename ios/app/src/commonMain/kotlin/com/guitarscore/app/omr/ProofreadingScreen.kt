@@ -106,7 +106,7 @@ internal fun ProofreadingScreen(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
-    onSetManualFingering: (String, Int?, Int?, String?) -> Unit,
+    onSetManualFingering: (String, Int?, Int?, String?, Int?) -> Unit,
     onAddSlur: (String, String) -> Boolean,
     onDeleteSlur: (String) -> Unit,
     onSetSlurKind: (String, SlurKind) -> Unit,
@@ -490,7 +490,7 @@ private fun ReadyPanel(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
-    onSetManualFingering: (String, Int?, Int?, String?) -> Unit,
+    onSetManualFingering: (String, Int?, Int?, String?, Int?) -> Unit,
     onAddSlur: (String, String) -> Boolean,
     onDeleteSlur: (String) -> Unit,
     onSetSlurKind: (String, SlurKind) -> Unit,
@@ -1757,14 +1757,15 @@ private fun SmallButton(text: String, enabled: Boolean, onClick: () -> Unit) {
 }
 
 /**
- * 选中音的人工指法编辑：左手 1–4、弦号 1–6、右手 p/i/m/a 都可以直接改，
- * 不需要等 OMR 认出候选；「清除本音指法」把三个通道一起清空。
+ * 选中音的人工指法编辑：左手 1–4、弦号 1–6、品位 0–19、右手 p/i/m/a 都可以直接改，
+ * 不需要等 OMR 认出候选（五线谱识别不产出品位）；「清除本音指法」把四个通道一起清空。
+ * 品位 0 是空弦，点击后左手手指按契约清空；每次点击都要把其余通道的当前值传回去。
  */
 @Composable
 private fun ManualFingeringControls(
     noteId: String,
     event: Event,
-    onSet: (String, Int?, Int?, String?) -> Unit,
+    onSet: (String, Int?, Int?, String?, Int?) -> Unit,
 ) {
     val sourceLabel = when (event.fingering_source) {
         FingeringSource.AUTO -> "自动"
@@ -1774,7 +1775,7 @@ private fun ManualFingeringControls(
         null -> "无"
     }
     val hasFingering = event.left_finger != null || event.string_id != null ||
-        event.right_finger != null || event.fingering_source != null
+        event.fret != null || event.right_finger != null || event.fingering_source != null
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         Spacer(Modifier.height(4.dp))
         Row(
@@ -1787,7 +1788,7 @@ private fun ManualFingeringControls(
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
                 modifier = Modifier.weight(1f),
             )
-            SmallButton("清除本音指法", hasFingering) { onSet(noteId, null, null, null) }
+            SmallButton("清除本音指法", hasFingering) { onSet(noteId, null, null, null, null) }
         }
         Spacer(Modifier.height(2.dp))
         Row(
@@ -1803,7 +1804,7 @@ private fun ManualFingeringControls(
                 SmallButton(
                     text = finger.toString() + if (event.left_finger == finger) " ✓" else "",
                     enabled = true,
-                ) { onSet(noteId, finger, event.string_id, event.right_finger) }
+                ) { onSet(noteId, finger, event.string_id, event.right_finger, event.fret) }
             }
             Spacer(Modifier.width(6.dp))
             BasicText(text = "弦", style = TextStyle(fontSize = 12.sp, color = MUTED))
@@ -1811,7 +1812,7 @@ private fun ManualFingeringControls(
                 SmallButton(
                     text = stringNumber.toString() + if (event.string_id == stringNumber) " ✓" else "",
                     enabled = true,
-                ) { onSet(noteId, event.left_finger, stringNumber, event.right_finger) }
+                ) { onSet(noteId, event.left_finger, stringNumber, event.right_finger, event.fret) }
             }
             Spacer(Modifier.width(6.dp))
             BasicText(text = "右手", style = TextStyle(fontSize = 12.sp, color = MUTED))
@@ -1819,12 +1820,32 @@ private fun ManualFingeringControls(
                 SmallButton(
                     text = letter + if (event.right_finger == letter) " ✓" else "",
                     enabled = true,
-                ) { onSet(noteId, event.left_finger, event.string_id, letter) }
+                ) { onSet(noteId, event.left_finger, event.string_id, letter, event.fret) }
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(text = "品", style = TextStyle(fontSize = 12.sp, color = MUTED))
+            for (fret in 0..19) {
+                SmallButton(
+                    text = fret.toString() + if (event.fret == fret) " ✓" else "",
+                    enabled = true,
+                ) { onSet(noteId, event.left_finger, event.string_id, event.right_finger, fret) }
             }
         }
         Spacer(Modifier.height(2.dp))
         BasicText(
-            text = "点选只改对应通道；人工写入后整音来源记为 USER，下面识别候选的「采用」仍记原谱",
+            text = "点选只改对应通道；人工写入后整音来源记为 USER，下面识别候选的「采用」仍记原谱。" +
+                "品位 0=空弦（左手手指按契约清空），五线谱识别不给品位，需要手填；" +
+                "同弦同刻不同品会报 STRING_FRET_CONFLICT。当前：" +
+                (event.string_id?.let { "${it}弦" } ?: "弦未定") + " · " +
+                (event.fret?.let { "${it}品" } ?: "品位未定") + " · " +
+                (event.left_finger?.let { "左$it" } ?: "左手未定") + " · " +
+                (event.right_finger ?: "右手未定"),
             style = TextStyle(fontSize = 10.sp, color = MUTED),
         )
     }

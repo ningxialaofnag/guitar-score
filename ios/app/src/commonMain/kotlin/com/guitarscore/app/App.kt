@@ -906,7 +906,7 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
-            onSetManualFingering = { noteId, leftFinger, stringNumber, rightLetter ->
+            onSetManualFingering = { noteId, leftFinger, stringNumber, rightLetter, fret ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.applyManualFingering(
                     current.model.score,
@@ -914,6 +914,7 @@ fun GuitarScoreApp(
                     leftFinger,
                     stringNumber,
                     rightLetter,
+                    fret,
                 )
                 if (fixed != null) {
                     omrState = current.withEditedScore(fixed)
