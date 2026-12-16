@@ -1377,6 +1377,126 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun replaceNoteWithRestPreservesTimingAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(deleteShrinkXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val e4 = score.measures[0].voices[0].events.first { it.pitch_name == "E4" }
+        assertNull(ProofreadingEdits.replaceNoteWithRestBlockReason(score, e4.note_id))
+
+        val edited = assertNotNull(ProofreadingEdits.replaceNoteWithRest(score, e4.note_id))
+        assertEquals(score.score_revision + 1, edited.score_revision)
+        val rest = edited.measures[0].voices[0].events.single { it.note_id == e4.note_id }
+        assertTrue(rest.is_rest, "同一 note_id 的事件应原位变成休止符")
+        assertNull(rest.pitch_midi)
+        assertNull(rest.pitch_name)
+        assertNull(rest.step)
+        assertNull(rest.alter)
+        assertNull(rest.octave)
+        assertNull(rest.accidental_display)
+        assertEquals(e4.onset_tick, rest.onset_tick, "onset 不随换休止改变")
+        assertEquals(e4.duration_tick, rest.duration_tick, "时值不随换休止改变")
+        assertEquals(e4.voice_index, rest.voice_index)
+        assertEquals(e4.staff_index, rest.staff_index)
+        assertEquals(3, edited.measures[0].voices[0].events.size, "换成休止符后事件数不变")
+        assertEquals(1920L, edited.measures[0].duration_ticks, "时值保留时小节长度不变")
+        assertEquals(score.measures[1].start_tick, edited.measures[1].start_tick, "后续小节起点不变")
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.severity == IssueSeverity.ERROR },
+            "音换休止不应引入乐理错误：${ScoreSemantics.validate(edited)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedRest = reparsed.measures[0].voices[0].events.single { it.note_id == e4.note_id }
+        assertTrue(reparsedRest.is_rest)
+        assertNull(reparsedRest.pitch_midi)
+        assertEquals(e4.onset_tick, reparsedRest.onset_tick)
+        assertEquals(e4.duration_tick, reparsedRest.duration_tick)
+
+        assertNotNull(
+            ProofreadingEdits.replaceNoteWithRestBlockReason(edited, e4.note_id),
+            "休止符不能再换成休止符",
+        )
+        assertNull(ProofreadingEdits.replaceNoteWithRest(edited, e4.note_id))
+        assertNull(ProofreadingEdits.replaceNoteWithRest(score, "no-such-note"))
+    }
+
+    @Test
+    fun replaceNoteWithRestCollapsesWholeChord() {
+        val score = MusicXmlScoreParser().parse(deleteChordXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val middle = score.measures[0].voices[0].events.first { it.pitch_name == "E4" }
+        assertNotNull(middle.chord_id)
+
+        val edited = assertNotNull(ProofreadingEdits.replaceNoteWithRest(score, middle.note_id))
+        val events = edited.measures[0].voices[0].events
+        assertEquals(3, events.size, "C4/E4/G4 三个和弦成员换成一条休止符，加 D4 与末尾休止")
+        assertEquals(listOf("n1-0-2", "n1-0-4", "n1-0-5"), events.map { it.note_id })
+        val chordRest = events.first()
+        assertTrue(chordRest.is_rest)
+        assertEquals(middle.note_id, chordRest.note_id, "和弦整组换休止时保留所选音的 id")
+        assertNull(chordRest.chord_id, "休止符不带和弦标识")
+        assertEquals(0L, chordRest.onset_tick)
+        assertEquals(480L, chordRest.duration_tick)
+        assertEquals(listOf("D4"), events.filter { !it.is_rest }.map { it.pitch_name })
+        assertEquals(1920L, edited.measures[0].duration_ticks)
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.severity == IssueSeverity.ERROR },
+            "整组和弦换休止不应引入乐理错误：${ScoreSemantics.validate(edited)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedEvents = reparsed.measures[0].voices[0].events
+        assertEquals(3, reparsedEvents.size)
+        assertTrue(reparsedEvents.first().is_rest)
+        assertTrue(reparsedEvents.none { it.chord_id != null }, "整组和弦换休止后导出不应残留和弦")
+        assertEquals(listOf("D4"), reparsedEvents.filter { !it.is_rest }.map { it.pitch_name })
+    }
+
+    @Test
+    fun replaceNoteWithRestClearsTieChainAndSlurReferences() {
+        val tieScore = MusicXmlScoreParser().parse(keyTieXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val tieStart = tieScore.measures[0].voices[0].events.first { it.tie?.is_tie_start == true }
+        val afterTie = assertNotNull(ProofreadingEdits.replaceNoteWithRest(tieScore, tieStart.note_id))
+        assertTrue(
+            afterTie.measures[0].voices[0].events.first { it.note_id == tieStart.note_id }.is_rest,
+        )
+        val remainingTied = afterTie.measures
+            .flatMap { it.voices }
+            .flatMap { it.events }
+            .filter { !it.is_rest }
+        assertEquals(1, remainingTied.size)
+        assertNull(remainingTied.single().tie, "换成休止符后延音链另一端不能悬挂")
+        assertTrue(
+            ScoreSemantics.validate(afterTie).none { it.code.startsWith("TIE_") },
+            "不应留下延音线错误：${ScoreSemantics.validate(afterTie)}",
+        )
+
+        val slurScore = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertTrue(slurScore.slurs.isNotEmpty())
+        val slurStart = slurScore.measures[0].voices[0].events.first { it.slur_ids.isNotEmpty() }
+        val afterSlur = assertNotNull(ProofreadingEdits.replaceNoteWithRest(slurScore, slurStart.note_id))
+        assertTrue(
+            afterSlur.measures[0].voices[0].events.first { it.note_id == slurStart.note_id }.is_rest,
+        )
+        assertTrue(afterSlur.slurs.isEmpty(), "引用被换音的连音线整条移除")
+        assertTrue(
+            afterSlur.measures
+                .flatMap { it.voices }
+                .flatMap { it.events }
+                .none { it.slur_ids.isNotEmpty() },
+            "其他事件不得继续引用被移除的连音线",
+        )
+        assertTrue(
+            ScoreSemantics.validate(afterSlur).none { it.code.startsWith("SLUR_") },
+            "不应留下连音线错误：${ScoreSemantics.validate(afterSlur)}",
+        )
+    }
+
+    @Test
     fun insertNoteAfterShiftsLaterEventsAndRoundTripsNewId() {
         val score = MusicXmlScoreParser().parse(deleteShrinkXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val d4 = score.measures[0].voices[0].events.first { it.pitch_name == "D4" }
