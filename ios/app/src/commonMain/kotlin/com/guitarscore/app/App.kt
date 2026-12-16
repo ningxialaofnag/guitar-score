@@ -401,6 +401,8 @@ fun GuitarScoreApp(
     var userEntries by remember { mutableStateOf<List<LibraryEntry>>(emptyList()) }
     var importing by remember { mutableStateOf(false) }
     var libraryError by remember { mutableStateOf<String?>(null) }
+    var libraryExportMessage by remember { mutableStateOf<String?>(null) }
+    var libraryExportFailed by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf(initialScoreId) }
     var audioCheck by remember { mutableStateOf(initialAudioCheck) }
     var showAbout by remember { mutableStateOf(initialAbout) }
@@ -1063,6 +1065,8 @@ fun GuitarScoreApp(
             entries = allEntries,
             importing = importing,
             error = libraryError,
+            exportMessage = libraryExportMessage,
+            exportFailed = libraryExportFailed,
             onOpen = { entry -> selectedId = entry.id },
             onImport = {
                 libraryError = null
@@ -1088,6 +1092,39 @@ fun GuitarScoreApp(
                 scope.launch {
                     withContext(Dispatchers.Default) { library.delete(entry.id) }
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
+                }
+            },
+            onExport = { entry ->
+                libraryError = null
+                libraryExportFailed = false
+                libraryExportMessage = null
+                scope.launch {
+                    val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
+                    if (bytes == null) {
+                        libraryExportFailed = true
+                        libraryExportMessage = "导出失败：找不到曲谱资源"
+                        return@launch
+                    }
+                    val name = musicXmlExportFileName(
+                        title = entry.title,
+                        sourceName = null,
+                        fallbackId = entry.id,
+                    )
+                    exportMusicXmlFile(name, bytes) { result ->
+                        libraryExportFailed = false
+                        when (result) {
+                            ScoreExportResult.SAVED -> {
+                                libraryExportMessage = "已导出 $name：在系统保存位置或「文件」App 里可以找到。"
+                            }
+                            ScoreExportResult.CANCELLED -> {
+                                libraryExportMessage = null
+                            }
+                            ScoreExportResult.FAILED -> {
+                                libraryExportFailed = true
+                                libraryExportMessage = "导出失败，请重试。"
+                            }
+                        }
+                    }
                 }
             },
             onAudioCheck = { audioCheck = true },
@@ -1230,9 +1267,12 @@ private fun LibraryScreen(
     entries: List<LibraryEntry>,
     importing: Boolean,
     error: String?,
+    exportMessage: String?,
+    exportFailed: Boolean,
     onOpen: (LibraryEntry) -> Unit,
     onImport: () -> Unit,
     onDelete: (LibraryEntry) -> Unit,
+    onExport: (LibraryEntry) -> Unit,
     onAudioCheck: () -> Unit,
     onTuner: () -> Unit,
     onMetronome: () -> Unit,
@@ -1315,6 +1355,16 @@ private fun LibraryScreen(
                 style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)),
             )
         }
+        exportMessage?.let { message ->
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = message,
+                style = TextStyle(
+                    fontSize = 13.sp,
+                    color = if (exportFailed) Color(0xFFB3261E) else ACCENT,
+                ),
+            )
+        }
         Spacer(Modifier.height(18.dp))
         Column(
             modifier = Modifier
@@ -1331,6 +1381,11 @@ private fun LibraryScreen(
                     } else {
                         null
                     },
+                    onExport = if (entry.source == LibrarySource.USER) {
+                        { onExport(entry) }
+                    } else {
+                        null
+                    },
                 )
                 Spacer(Modifier.height(10.dp))
             }
@@ -1339,7 +1394,12 @@ private fun LibraryScreen(
 }
 
 @Composable
-private fun LibraryRow(entry: LibraryEntry, onClick: () -> Unit, onDelete: (() -> Unit)?) {
+private fun LibraryRow(
+    entry: LibraryEntry,
+    onClick: () -> Unit,
+    onDelete: (() -> Unit)?,
+    onExport: (() -> Unit)?,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1374,6 +1434,18 @@ private fun LibraryRow(entry: LibraryEntry, onClick: () -> Unit, onDelete: (() -
                     .clickable(onClick = onDelete)
                     .padding(horizontal = 12.dp, vertical = 7.dp),
                 style = TextStyle(fontSize = 13.sp, color = DISABLED_FG),
+            )
+        }
+        if (onExport != null) {
+            Spacer(Modifier.width(6.dp))
+            BasicText(
+                text = "导出",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(DISABLED_BG)
+                    .clickable(onClick = onExport)
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                style = TextStyle(fontSize = 13.sp, color = ACCENT),
             )
         }
     }

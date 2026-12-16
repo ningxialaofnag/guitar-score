@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -55,6 +56,9 @@ import com.guitarscore.app.DISABLED_FG
 import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
 import com.guitarscore.app.PAPER
+import com.guitarscore.app.ScoreExportResult
+import com.guitarscore.app.exportMusicXmlFile
+import com.guitarscore.app.musicXmlExportFileName
 import com.guitarscore.contract.BoundingBox
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringSource
@@ -66,7 +70,11 @@ import com.guitarscore.contract.Slur
 import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.core.model.Pitch
+import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.omr.OmrPageQuality
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -543,6 +551,12 @@ private fun ReadyPanel(
     // 原图缩放：默认整页适应；换页重新识别会回到 1 倍，修改乐谱不丢档位。
     var pageZoomIndex by remember(model.decoded) { mutableStateOf(0) }
     val pageZoom = PROOFREADING_ZOOM_STEPS[pageZoomIndex.coerceIn(0, PROOFREADING_ZOOM_STEPS.lastIndex)]
+    // 导出 MusicXML：只在本次结果已保存到曲库后出现，导出的是与曲库里相同的那一份谱；
+    // 保存后又被修改（savedScoreId 清空）时按钮随之消失，避免导出与界面不一致的旧内容。
+    val exportScope = rememberCoroutineScope()
+    var exportMessage by remember(model.decoded) { mutableStateOf<String?>(null) }
+    var exportFailed by remember(model.decoded) { mutableStateOf(false) }
+    var exportInProgress by remember(model.decoded) { mutableStateOf(false) }
     val selectMeasure: (Int) -> Unit = { index ->
         val choice = measureChoices.getOrNull(index)
         if (choice != null) {
@@ -1045,12 +1059,72 @@ private fun ReadyPanel(
             )
             Spacer(Modifier.height(4.dp))
             QualitySummary(model.quality)
-            if (state.savedScoreId != null) {
+            val savedId = state.savedScoreId
+            if (savedId != null) {
                 Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BasicText(
+                        text = "已保存到曲库：$savedId",
+                        modifier = Modifier.weight(1f),
+                        style = TextStyle(fontSize = 12.sp, color = OK_COLOR),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    SmallButton(
+                        text = if (exportInProgress) "导出中…" else "导出 MusicXML",
+                        enabled = !exportInProgress,
+                    ) {
+                        exportInProgress = true
+                        exportFailed = false
+                        exportMessage = null
+                        exportScope.launch {
+                            try {
+                                val name = musicXmlExportFileName(
+                                    title = model.score.meta.title,
+                                    sourceName = state.fileName,
+                                    fallbackId = savedId,
+                                )
+                                val bytes = withContext(Dispatchers.Default) {
+                                    MusicXmlWriter.write(model.score).encodeToByteArray()
+                                }
+                                exportMusicXmlFile(name, bytes) { result ->
+                                    exportInProgress = false
+                                    when (result) {
+                                        ScoreExportResult.SAVED -> {
+                                            exportFailed = false
+                                            exportMessage =
+                                                "已导出 $name：在系统保存位置或「文件」App 里可以找到。"
+                                        }
+                                        ScoreExportResult.CANCELLED -> {
+                                            exportMessage = null
+                                        }
+                                        ScoreExportResult.FAILED -> {
+                                            exportFailed = true
+                                            exportMessage = "导出失败，请重试。"
+                                        }
+                                    }
+                                }
+                            } catch (t: Throwable) {
+                                exportInProgress = false
+                                exportFailed = true
+                                exportMessage = "导出失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(2.dp))
                 BasicText(
-                    text = "已保存到曲库：${state.savedScoreId}",
-                    style = TextStyle(fontSize = 12.sp, color = OK_COLOR),
+                    text = "导出会把已保存的乐谱写成 MusicXML 文件，可从系统保存位置或「文件」App 取走。",
+                    style = TextStyle(fontSize = 10.sp, color = MUTED),
                 )
+                exportMessage?.let { message ->
+                    Spacer(Modifier.height(2.dp))
+                    BasicText(
+                        text = message,
+                        style = TextStyle(fontSize = 11.sp, color = if (exportFailed) ERROR_COLOR else OK_COLOR),
+                    )
+                }
             }
             state.saveError?.let { error ->
                 Spacer(Modifier.height(6.dp))

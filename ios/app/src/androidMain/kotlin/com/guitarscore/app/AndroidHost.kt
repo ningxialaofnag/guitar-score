@@ -30,6 +30,8 @@ object AndroidHost {
     /** T-0507 相机导入（系统相机写入 MediaStore）。 */
     const val REQUEST_RECOGNITION_CAMERA = 1004
     const val REQUEST_RECORD_AUDIO = 2001
+    /** 导出 MusicXML：ACTION_CREATE_DOCUMENT（SAF）。 */
+    const val REQUEST_EXPORT_MUSICXML = 3001
 
     @Volatile
     private var applicationContext: Context? = null
@@ -43,6 +45,11 @@ object AndroidHost {
 
     private val pendingDocuments = HashMap<Int, PendingDocument>()
     private val pendingPermissions = HashMap<Int, (Boolean) -> Unit>()
+
+    /** 待写入的导出文件：用户选好位置后把 bytes 写进返回的 Uri。 */
+    private class PendingWrite(val bytes: ByteArray, val onResult: (ScoreExportResult) -> Unit)
+
+    private val pendingWrites = HashMap<Int, PendingWrite>()
 
     /** 相机导入：系统相机把照片写到 [uri]，结果里 UI 侧再按这个请求码取回。 */
     private class PendingCapture(
@@ -130,6 +137,38 @@ object AndroidHost {
     }
 
     /**
+     * 用系统「保存到」面板让用户挑位置写文件（`ACTION_CREATE_DOCUMENT`）。
+     * 不需要存储权限；取消回调 [ScoreExportResult.CANCELLED]，写入失败回调
+     * [ScoreExportResult.FAILED]。回调在主线程。
+     *
+     * type 用全放开通配 MIME：DocumentsUI 对 `.musicxml` 这类没有注册 MIME 的文件名会判成
+     * 不可选或擅自追加扩展名（与 [openDocument] 同一个坑）。
+     */
+    fun saveDocument(
+        requestCode: Int,
+        suggestedName: String,
+        bytes: ByteArray,
+        onResult: (ScoreExportResult) -> Unit,
+    ) {
+        val activity = currentActivity
+        if (activity == null) {
+            onResult(ScoreExportResult.FAILED)
+            return
+        }
+        pendingWrites[requestCode] = PendingWrite(bytes, onResult)
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_TITLE, suggestedName)
+        }
+        runCatching { activity.startActivityForResult(intent, requestCode) }
+            .onFailure {
+                pendingWrites.remove(requestCode)
+                onResult(ScoreExportResult.FAILED)
+            }
+    }
+
+    /**
      * T-0507 相机导入：系统相机把照片写进 MediaStore 的 Pictures/GuitarScore（API 29+ 不需要
      * 存储权限；更老的系统明确报不可用而不是悄悄失败）。回调 [error] 非空表示不可用/失败。
      */
@@ -198,6 +237,28 @@ object AndroidHost {
                 if (bytes == null) runCatching { context().contentResolver.delete(capture.uri, null, null) }
                 mainHandler.post {
                     capture.onResult(name, bytes, if (bytes == null) "相机照片读取失败，请重拍" else null)
+                }
+            }
+            return
+        }
+        pendingWrites.remove(requestCode)?.let { pending ->
+            val uri = data?.data
+            if (resultCode != Activity.RESULT_OK || uri == null) {
+                pending.onResult(ScoreExportResult.CANCELLED)
+                return
+            }
+            thread(name = "guitar-score-export-$requestCode") {
+                val ok = runCatching {
+                    context().contentResolver.openOutputStream(uri, "wt")?.use { out ->
+                        out.write(pending.bytes)
+                        out.flush()
+                        true
+                    } ?: false
+                }.getOrDefault(false)
+                mainHandler.post {
+                    pending.onResult(
+                        if (ok) ScoreExportResult.SAVED else ScoreExportResult.FAILED,
+                    )
                 }
             }
             return
