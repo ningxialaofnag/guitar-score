@@ -57,7 +57,9 @@ import platform.UIKit.UIViewController
 import platform.UniformTypeIdentifiers.UTTypeImage
 import platform.UniformTypeIdentifiers.UTTypePDF
 import platform.darwin.NSObject
+import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_get_main_queue
 import platform.posix.memcpy
 
@@ -105,15 +107,26 @@ private class RecognitionFilePickerDelegate(
         controller: UIDocumentPickerViewController,
         didPickDocumentsAtURLs: List<*>,
     ) {
-        activeRecognitionPickerDelegate = null
         val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL
         val path = url?.path
-        val bytes = if (path != null) bytesFromNSData(NSData.dataWithContentsOfFile(path)) else null
-        if (url == null || bytes == null) {
+        if (url == null || path == null) {
+            activeRecognitionPickerDelegate = null
             onResult(RecognitionPickResult.Failed("所选文件读取失败"))
             return
         }
-        onResult(RecognitionPickResult.Picked(PickedRecognitionFile(url.lastPathComponent ?: "page", bytes)))
+        val name = url.lastPathComponent ?: "page"
+        // P2-7：大 PDF 不能在文档选择器的主线程回调里同步读成 ByteArray。
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
+            val bytes = bytesFromNSData(NSData.dataWithContentsOfFile(path))
+            deliverOnMain {
+                activeRecognitionPickerDelegate = null
+                if (bytes == null) {
+                    onResult(RecognitionPickResult.Failed("所选文件读取失败"))
+                } else {
+                    onResult(RecognitionPickResult.Picked(PickedRecognitionFile(name, bytes)))
+                }
+            }
+        }
     }
 
     override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
@@ -219,6 +232,14 @@ actual fun pickRecognitionSource(
     val root = appRootViewController
     if (root == null) {
         onResult(RecognitionPickResult.Failed("界面尚未就绪，请稍后再试"))
+        return
+    }
+    if (activeRecognitionPickerDelegate != null ||
+        activePhotoPickerDelegate != null ||
+        activeCameraPickerDelegate != null
+    ) {
+        // P2-8：系统选择器/相册/相机都只有一个 delegate 槽，已有面板时不覆盖。
+        onResult(RecognitionPickResult.Failed("已有选择器在打开，请先完成或取消"))
         return
     }
     when (source) {

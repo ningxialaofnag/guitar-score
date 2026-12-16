@@ -13,11 +13,16 @@ import platform.Foundation.dataWithBytes
 import platform.Foundation.writeToFile
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
+import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
+import platform.darwin.dispatch_get_main_queue
 
 /** 导出面板的 delegate：必须在 Kotlin 侧持有强引用，否则 present 之后回调不会来。 */
 private var activeExportDelegate: ScoreExportDelegate? = null
 private var activeExportTempPath: String? = null
+private var exportBusy = false
 
 private class ScoreExportDelegate(
     private val onResult: (ScoreExportResult) -> Unit,
@@ -66,36 +71,48 @@ actual fun exportMusicXmlFile(
         onResult(ScoreExportResult.FAILED)
         return
     }
-    val data = nsDataFromBytes(bytes)
-    if (data == null) {
+    if (activeExportDelegate != null || exportBusy) {
+        // P2-8：导出 delegate/临时路径是单槽，已有面板时不要覆盖。
         onResult(ScoreExportResult.FAILED)
         return
     }
+    exportBusy = true
     // 平台层再兜一次：名字里的目录分隔符绝不能变成路径跳转。
     val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
         .ifBlank { "guitar-score.musicxml" }
-    val fm = NSFileManager.defaultManager
     val dir = NSTemporaryDirectory() + "musicxml-export"
-    if (!fm.fileExistsAtPath(dir)) {
-        fm.createDirectoryAtPath(
-            path = dir,
-            withIntermediateDirectories = true,
-            attributes = null,
-            error = null,
-        )
-    }
     val path = "$dir/$safeName"
-    if (!data.writeToFile(path, atomically = true)) {
-        onResult(ScoreExportResult.FAILED)
-        return
+    // P2-7：写临时文件可能涉及几十 MB，放后台；UI 只能在主线程弹。
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
+        val data = nsDataFromBytes(bytes)
+        val fm = NSFileManager.defaultManager
+        val wrote = data != null && runCatching {
+            if (!fm.fileExistsAtPath(dir)) {
+                fm.createDirectoryAtPath(
+                    path = dir,
+                    withIntermediateDirectories = true,
+                    attributes = null,
+                    error = null,
+                )
+            }
+            data.writeToFile(path, atomically = true)
+        }.getOrDefault(false)
+        dispatch_async(dispatch_get_main_queue()) {
+            if (!wrote) {
+                exportBusy = false
+                onResult(ScoreExportResult.FAILED)
+                return@dispatch_async
+            }
+            exportBusy = false
+            activeExportTempPath = path
+            val delegate = ScoreExportDelegate(onResult)
+            activeExportDelegate = delegate
+            val picker = UIDocumentPickerViewController(
+                forExportingURLs = listOf(NSURL.fileURLWithPath(path)),
+                asCopy = true,
+            )
+            picker.delegate = delegate
+            root.presentViewController(picker, animated = true, completion = null)
+        }
     }
-    activeExportTempPath = path
-    val delegate = ScoreExportDelegate(onResult)
-    activeExportDelegate = delegate
-    val picker = UIDocumentPickerViewController(
-        forExportingURLs = listOf(NSURL.fileURLWithPath(path)),
-        asCopy = true,
-    )
-    picker.delegate = delegate
-    root.presentViewController(picker, animated = true, completion = null)
 }

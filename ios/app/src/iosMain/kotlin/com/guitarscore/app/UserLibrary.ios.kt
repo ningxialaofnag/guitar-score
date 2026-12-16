@@ -19,7 +19,11 @@ import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
 import platform.UniformTypeIdentifiers.UTType
 import platform.UniformTypeIdentifiers.UTTypeXML
+import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
+import platform.darwin.dispatch_get_main_queue
 import platform.posix.memcpy
 
 private fun documentsDirectory(): String {
@@ -42,6 +46,14 @@ private fun nsDataFromBytes(bytes: ByteArray): NSData? {
     if (bytes.isEmpty()) return null
     return bytes.usePinned { pinned ->
         NSData.dataWithBytes(pinned.addressOf(0), bytes.size.convert())
+    }
+}
+
+/** 读大文件放到后台队列，结果回主线程；P2-7：文档选择器回调不能同步读整文件。 */
+private fun readFileBytesAsync(path: String, onMain: (ByteArray?) -> Unit) {
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
+        val bytes = bytesFromNSData(NSData.dataWithContentsOfFile(path))
+        dispatch_async(dispatch_get_main_queue()) { onMain(bytes) }
     }
 }
 
@@ -127,15 +139,18 @@ private class ScorePickerDelegate(
         controller: UIDocumentPickerViewController,
         didPickDocumentsAtURLs: List<*>,
     ) {
-        activePickerDelegate = null
         val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL
         val path = url?.path
-        val bytes = if (path != null) {
-            bytesFromNSData(NSData.dataWithContentsOfFile(path))
-        } else {
-            null
+        if (path == null) {
+            activePickerDelegate = null
+            onResult(null)
+            return
         }
-        onResult(bytes)
+        // 读文件期间仍占着 delegate 槽，防止用户马上再点一次导入覆盖回调。
+        readFileBytesAsync(path) { bytes ->
+            activePickerDelegate = null
+            onResult(bytes)
+        }
     }
 
     override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
@@ -159,6 +174,11 @@ actual fun pickScoreFile(onResult: (ByteArray?) -> Unit) {
         onResult(null)
         return
     }
+    if (activePickerDelegate != null) {
+        // P2-8：系统选择器单槽 delegate，重复点击时不要再覆盖已打开的选择器。
+        onResult(null)
+        return
+    }
     val types: List<UTType> = listOfNotNull(
         UTTypeXML,
         UTType.typeWithIdentifier("com.guitarscore.musicxml"),
@@ -174,6 +194,10 @@ actual fun pickScoreFile(onResult: (ByteArray?) -> Unit) {
 actual fun pickBackupFile(onResult: (ByteArray?) -> Unit) {
     val root = appRootViewController
     if (root == null) {
+        onResult(null)
+        return
+    }
+    if (activePickerDelegate != null) {
         onResult(null)
         return
     }
