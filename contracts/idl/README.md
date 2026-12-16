@@ -1,6 +1,6 @@
 # IDL 索引（Kotlin / KMP commonMain）
 
-> 契约版本 `1.3.0`。这九个接口与共享类型是**唯一载体**；`core/` 的实现只能依赖这些声明，不得复制一份“差不多”的接口。1.1.0 新增 `Event.dots`（可选，附点个数），1.2.0 新增 `Event.grace_type`/`Event.grace_slash`（可选，装饰音类型/斜杠），1.3.0 新增 `Score.harmonies`（可选，和弦标记；见 `Model.kt`）。
+> 契约版本 `1.4.0`。这九个接口与共享类型是**唯一载体**；`core/` 的实现只能依赖这些声明，不得复制一份“差不多”的接口。1.1.0 新增 `Event.dots`（可选，附点个数），1.2.0 新增 `Event.grace_type`/`Event.grace_slash`（可选，装饰音类型/斜杠），1.3.0 新增 `Score.harmonies`（可选，和弦标记；见 `Model.kt`），1.4.0 为 `HarmonyMark` 新增可选 `frame`（六弦指板网格图；见 `Model.kt`）。
 
 ## 文件
 

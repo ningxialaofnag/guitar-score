@@ -35,7 +35,7 @@ typealias LinearIndex = Int
 typealias MidiPitch = Int
 
 /** 契约文档版本（非单份乐谱的数据版本）。 */
-const val CONTRACT_VERSION: String = "1.3.0"
+const val CONTRACT_VERSION: String = "1.4.0"
 
 /** 数据模型版本。每个根对象都带 `version`，用于兼容判断。 */
 const val MODEL_VERSION: String = CONTRACT_VERSION
@@ -289,6 +289,54 @@ data class HarmonyMark(
     /** 转位低音音名；没有 `<bass>` 时为 null。 */
     val bass_step: PitchStep? = null,
     val bass_alter: Int? = null,
+    /**
+     * MusicXML `<frame>` 指板网格图（契约 1.4.0 新增，可选）。
+     *
+     * `null` 表示谱面没有显式指板图；排版层可显示按根音/性质推导的常用指型，
+     * 但不会把推导结果写回 `Score`（导出时不会凭空产生 `<frame>`）。
+     *
+     * 本模型只支持六弦吉他：`strings` 中未出现的弦视为闷音/不弹，`fret = 0`
+     * 表示空弦；`first_fret` 为图示起始品位（1 = 从琴枕起），`fret_count`
+     * 为图示显示的品数。`barres` 描述横按的起止弦（高音弦号较小）。
+     */
+    val frame: ChordFrame? = null,
+)
+
+/**
+ * 六弦吉他的一个指板网格图（MusicXML `<frame>`，契约 1.4.0 新增）。
+ *
+ * MusicXML 的 string 1 是最高音弦；[ChordFrameString.string] 沿用同一口径。
+ * 缺省的弦没有对应的 `frame-note`，按规范表示闷音/不弹。
+ */
+data class ChordFrame(
+    /** 图示第一品（1 = 从琴枕起；大于 1 时图左标起始品位）。 */
+    val first_fret: Int,
+    /** 图示显示的品数。 */
+    val fret_count: Int,
+    /** 参与发声的弦；弦号 1..6，且每根弦至多出现一次。 */
+    val strings: List<ChordFrameString>,
+    /** 横按；from_string 是低音弦（弦号较大），to_string 是高音弦。 */
+    val barres: List<ChordFrameBarre> = emptyList(),
+)
+
+/** 指板图上一根弦的位置。 */
+data class ChordFrameString(
+    /** 弦号 1..6，1 为最高音弦。 */
+    val string: Int,
+    /** 品位：0 为空弦，1..24 为按弦品。 */
+    val fret: Int,
+    /** 左手手指 1..5；没有标注为 null。 */
+    val finger: Int? = null,
+)
+
+/** 指板图上的一条横按。 */
+data class ChordFrameBarre(
+    /** 横按品位（绝对品位，不是相对 first_fret 的偏移）。 */
+    val fret: Int,
+    /** 低音弦（MusicXML `<barre type="start">`，弦号较大）。 */
+    val from_string: Int,
+    /** 高音弦（MusicXML `<barre type="stop">`，弦号较小）。 */
+    val to_string: Int,
 )
 
 data class RevisionEntry(

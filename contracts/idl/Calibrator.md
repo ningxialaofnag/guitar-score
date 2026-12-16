@@ -1,6 +1,6 @@
 # Calibrator 行为契约
 
-> 契约版本 `1.3.0` · 对应 IDL [`Calibrator.kt`](Calibrator.kt) · 数据 schema：[`practice-report.schema.json`](../schema/practice-report.schema.json)
+> 契约版本 `1.4.0` · 对应 IDL [`Calibrator.kt`](Calibrator.kt) · 数据 schema：[`practice-report.schema.json`](../schema/practice-report.schema.json)
 
 ## 1. 职责边界
 
