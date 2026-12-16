@@ -77,7 +77,7 @@ class LayoutContractEdgeTest {
         // 0.29.0：L-D6c 补记二 同侧重叠弧错层（更长的弧增大拱高让开里面已放的弧）。
         // 0.31.0：L-D15 六线谱自身延音/连音弧与 H/P/sl. 技法字母（弧带）。
         // 0.35.0：A-2 行首弦名/小节号；A-1 排版基线仍在。
-        assertEquals("layout-engine/0.35.0", withOverride.built_from.engine_version)
+        assertEquals("layout-engine/0.36.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))
