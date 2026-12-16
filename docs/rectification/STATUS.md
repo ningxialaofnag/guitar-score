@@ -4,10 +4,10 @@
 
 ## 起点（2026-12-16 夜，整改前）
 
-- HEAD：`a567860`
-- 契约 1.4.0；布局引擎 0.33.0；规则 1.21.0；渲染规则 1.2.0
-- 全仓 `jvmTest`：**1616 项 0 失败**
-- 视觉回归：**31/31，0 px**
+- HEAD：`d6fad3a`（G-1 代码；本文档提交随后）
+- 契约 1.4.0；布局引擎 0.36.0；规则 1.23.0；渲染规则 1.6.0
+- 全仓 `jvmTest`：**1724 项 0 失败**
+- 视觉回归：**33/33，0 px**
 - iOS arm64 编译通过；Android debug 构建/安装通过
 - iPad 实机“看谱PAD”在线；iPad 模拟器可用；Mac 版 forScore 已安装
 - 已知：`ChordFrame` 数据层已能解析/导出 MusicXML `<frame>`，但未排版/未渲染；
@@ -29,3 +29,4 @@
 | C-1/5/6 试听与空白调号/拍号 | 完成 | 2975f95 + 02ad0d5（A4） | 全仓 `jvmTest` **1720 项 0 失败**；视觉 **33/33、0 px**；iOS arm64 / Android debug 编译通过；Android Pixel Tablet API 36 调试包真实点击 | [rectification-c156.md](../handoff/rectification-c156.md)、[试听](../handoff/assets/rectification-c156-playback.png)、[从选中音](../handoff/assets/rectification-c156-from-selected.png)、[调号/拍号弹层](../handoff/assets/rectification-c156-signature-popup.png) | 试听接入并从选中音起播；谱首空白打开调号/拍号，C 大调可加调号；试听无暂停/seek/光标、音源为占位合成；空白入口只在系统左端；iPad 真机未验 |
 | B4 审计第 1 轮（A/B） | 完成 | c639b1c（A4） | P0 0；P1 4/4 修复；P2 7/10 修复；全仓 `jvmTest` **1716 项 0 失败**（ios/app 301→302）；视觉 **33/33、0 px**；iOS arm64 / Android debug 编译通过；Android release 模拟器复核双指/批注/模式；G0 A4 通过（docs 文件另行 A0） | [AUDIT-1.md](AUDIT-1.md) | 4 项 P1：错处自动回滚、整页/100% 模式、双指重取基线、批注双指串笔；P2 剩余工具栏窄屏宽度与多页翻页纵向复位未实测 |
 | E 原乐谱库 / 查看 / SourceLink | 完成 | 2277fc1 + 04a5324（A4，拆两笔；431 + 618 行） | 全仓 `jvmTest` **1720 项 0 失败**（`OriginalLibraryTest` 4 例）；视觉 **33/33、0 px**；iOS arm64 / Android debug 编译通过；Android release 模拟器真实点击图片/84 页 PDF/识别/双向 SourceLink | [rectification-e.md](../handoff/rectification-e.md)、[乐谱页](../handoff/assets/rectification-e-home.png)、[原乐谱筛选](../handoff/assets/rectification-e-original-filter.png)、[PDF 84 页](../handoff/assets/rectification-e-pdf-viewer.png)、[识别链接](../handoff/assets/rectification-e-source-link.png) | 独立 `Originals` 存储 + 链接表；乐谱改名、全部/指法谱/原乐谱筛选、只读查看器、页/缩放、会话内记页、识别入口、双向 SourceLink；PDF 为 2400px 栅格非矢量、页码不跨重启、无相机扫描、查看器无双指、iPad 真机未验 |
+| G-1 整库备份 / 恢复 | 基本完成 | d6fad3a（A4；663 行） | 全仓 `jvmTest` **1724 项 0 失败**（`LibraryBackupTest` 4 例）；视觉 **33/33、0 px**；iOS arm64 / Android debug 编译通过；Android 模拟器 `pm clear` 后从 `.gsbk` 恢复 5 指法谱/3 原乐谱/1 链接成功 | [rectification-g1.md](../handoff/rectification-g1.md)、[备份设置页](../handoff/assets/rectification-g1-backup.png)、[恢复成功](../handoff/assets/rectification-g1-restore.png)、[恢复后的乐谱页](../handoff/assets/rectification-g1-library.png) | `.gsbk` 含指法谱/原乐谱/SourceLink/批注/标注层级与 TAB 节奏；系统「文件」/iCloud Drive 手动导出导入；**未做**：iCloud 自动同步、百度 SDK、书签、恢复不做整包预演、iOS 备份选择器未真机点验；备份不含内置曲/匿名统计/会话页号 |
