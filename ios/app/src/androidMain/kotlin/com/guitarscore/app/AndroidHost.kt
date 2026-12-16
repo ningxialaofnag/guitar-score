@@ -95,6 +95,11 @@ object AndroidHost {
             onResult("", null)
             return
         }
+        if (pendingDocuments.containsKey(requestCode)) {
+            // P2-8：同一入口重复点击时不覆盖上一次的回调。
+            onResult("", null)
+            return
+        }
         pendingDocuments[requestCode] = PendingDocument(onResult)
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -119,6 +124,10 @@ object AndroidHost {
     fun openImagePicker(requestCode: Int, onResult: (name: String, bytes: ByteArray?) -> Unit) {
         val activity = currentActivity
         if (activity == null) {
+            onResult("", null)
+            return
+        }
+        if (pendingDocuments.containsKey(requestCode)) {
             onResult("", null)
             return
         }
@@ -157,6 +166,10 @@ object AndroidHost {
             onResult(ScoreExportResult.FAILED)
             return
         }
+        if (pendingWrites.containsKey(requestCode)) {
+            onResult(ScoreExportResult.FAILED)
+            return
+        }
         pendingWrites[requestCode] = PendingWrite(bytes, onResult)
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -182,6 +195,10 @@ object AndroidHost {
         }
         if (Build.VERSION.SDK_INT < 29) {
             onResult("", null, "Android 9 及以下暂不支持相机导入，请改用相册或文件导入")
+            return
+        }
+        if (pendingCapture != null) {
+            onResult("", null, "已有相机面板在打开，请先完成或取消")
             return
         }
         val resolver = context().contentResolver
