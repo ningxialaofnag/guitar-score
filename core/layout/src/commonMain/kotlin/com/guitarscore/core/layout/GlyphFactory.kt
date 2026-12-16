@@ -721,7 +721,7 @@ internal class GlyphFactory(
         val textHeight = rules.text_font_height_spaces * space
 
         val fret = event.fret
-        if (fret != null && annotation.showsFretLabel(event.needs_fret_label)) {
+        if (fret != null && annotation.showsFretNumbers) {
             val digits = fret.toString().length
             val textWidth = digits * rules.text_char_width_spaces * space
             columnDrafts.addDraft(

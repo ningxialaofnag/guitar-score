@@ -9,7 +9,7 @@ import com.guitarscore.contract.Techniques
  * | 层级 | 弦线 | 品位数字 | 左手圈号 | 右手 pima | 把位号 |
  * |---|---|---|---|---|---|
  * | [FULL] | 显示 | 全标 | 显示 | 显示 | 换把处 |
- * | [PERFORMANCE] | 显示 | 仅例外处 | 不显示 | 仅难处 | 换把处 |
+ * | [PERFORMANCE] | 显示 | 全标 | 不显示 | 仅难处 | 换把处 |
  * | [MINIMAL] | 显示 | 不标 | 不标 | 不标 | 换把处 |
  * | [NONE] | 隐藏 | 不标 | 不标 | 不标 | 不标 |
  *
@@ -26,6 +26,10 @@ import com.guitarscore.contract.Techniques
  * 2026-12-16 用户反馈：正常看谱时右手 pima 每个音都标、左手圈号满屏，会把谱面搞得
  * 很乱。因此 [PERFORMANCE]（产品默认）不再显示左手圈号，pima 只在「难处」显示
  * （见 [PimaLabelPolicy]）；[FULL] 作为校对/编辑模式仍保留全部指法提示。
+ *
+ * 六线谱的品位数字是「按哪根弦、哪一品」的唯一承载，不参与这次精简：左手圈号藏掉
+ * 之后若再把自然位置的品位数字省掉，TAB 就无法照着弹。因此 [PERFORMANCE] 仍显示
+ * 全部品位数字（含空弦 0）；精简的只是圈号和 pima 这类解释性标记。
  */
 enum class AnnotationLevel(val wire: String) {
     /** 校对模式：全标，含空弦的 `0`。 */
@@ -77,11 +81,10 @@ enum class AnnotationLevel(val wire: String) {
     val showsPosition: Boolean get() = this != NONE
 
     /**
-     * 是否发射这个音的品位数字。
+     * 是否发射六线谱品位数字（含空弦 0）。
      *
-     * [FULL] 全标；[PERFORMANCE] 只标 [FretLabelPolicy] 判为例外的音；[MINIMAL]/[NONE]
-     * 一律不标。空弦在 [PERFORMANCE] 下 [needsFretLabel] 恒为 false，故不显示 `0`。
+     * [FULL]/[PERFORMANCE] 全标；[MINIMAL]/[NONE] 不标。PERFORMANCE 不再按
+     * [FretLabelPolicy] 省数字：用户要精简的是圈号/pima，不是「按哪一品」。
      */
-    fun showsFretLabel(needsFretLabel: Boolean): Boolean =
-        this == FULL || (this == PERFORMANCE && needsFretLabel)
+    val showsFretNumbers: Boolean get() = this == FULL || this == PERFORMANCE
 }

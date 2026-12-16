@@ -65,9 +65,13 @@ class AnnotationLevelTest {
     }
 
     @Test
-    fun performance_only_marks_the_exception_fret_number() {
+    fun performance_keeps_full_tab_but_hides_hand_markers() {
         val layout = layout(AnnotationLevel.PERFORMANCE)
-        assertEquals(listOf("5"), layout.ofKind("fret_number").map { it.text }, "只有伸展音标 5 品")
+        assertEquals(
+            listOf("0", "1", "5", "0"),
+            layout.ofKind("fret_number").map { it.text },
+            "六线谱品位数字是照谱弹的基础，默认仍全标（含空弦 0）",
+        )
         assertTrue(layout.ofKind("left_finger").isEmpty(), "正常看谱不显示左手圈号")
         assertEquals(
             listOf("p", "a"),
@@ -210,10 +214,10 @@ class AnnotationLevelTest {
     }
 
     @Test
-    fun performance_without_fingering_labelling_is_conservative() {
-        // 空指法：没有 position，non-open 品位数字全部保留；空弦仍不标（PERFORMANCE 口径）。
+    fun performance_without_fingering_still_shows_all_fret_numbers() {
+        // 空指法：没有 position，六线谱品位数字仍全部保留（含空弦 0）。
         val layout = buildLayout(score, annotation = AnnotationLevel.PERFORMANCE)
-        assertEquals(listOf("1", "5"), layout.ofKind("fret_number").map { it.text })
+        assertEquals(listOf("0", "1", "5", "0"), layout.ofKind("fret_number").map { it.text })
     }
 
     @Test

@@ -148,11 +148,11 @@ class PositionLabelTest {
         val layout = buildLayout(score, fingering = fingering, annotation = AnnotationLevel.PERFORMANCE)
         assertEquals(listOf("I"), labels(layout).map { it.text }, "0↔1 不算换把，只标一次 I")
 
-        // 物理把位统一后，position=0 的手型（② 按 1 品、③ 按 2 品）在「I」下不是自然落点，
-        // PERFORMANCE 必须补标品位；position=1 的自然落点照旧不标。
+        // 2026-12-16 之后 PERFORMANCE 直接显示全部六线谱品位数字（左手圈号不再显示，
+        // 不能靠「把位号 + 圈号」反推品位）；把位号本身仍只在 0↔1 之外换把时出现。
         val frets = layout.pages.flatMap { it.systems }.flatMap { it.glyphs }
             .filter { it.kind == "fret_number" }.map { it.text }
-        assertEquals(listOf("1", "2"), frets)
+        assertEquals(listOf("1", "1", "2", "2"), frets)
     }
 
     @Test
