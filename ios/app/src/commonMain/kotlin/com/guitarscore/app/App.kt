@@ -3,6 +3,8 @@ package com.guitarscore.app
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,12 +42,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 import com.guitarscore.app.annotation.AnnotationDocument
 import com.guitarscore.app.annotation.AnnotationEditing
@@ -2302,7 +2307,8 @@ private fun ReaderScreen(
     var annotationSaveFailed by remember(entry.id) { mutableStateOf(false) }
     // 覆盖层正在落笔（由覆盖层经同步通道通知）：期间禁用翻页按钮，避免掌缘误翻。
     var pointerActive by remember(entry.id) { mutableStateOf(false) }
-    var zoomIndex by remember(entry.id) { mutableStateOf(nearestZoomIndex(initialZoom)) }
+    var readerZoom by remember(entry.id) { mutableStateOf(readerClampZoom(initialZoom)) }
+    var readerPageSlotSize by remember(entry.id) { mutableStateOf(IntSize.Zero) }
     // 双页对开（产品 A 级「双页」）：null = 跟随屏幕方向（横屏双页、竖屏单页）；
     // true/false = 用户点按钮或启动参数显式指定，整个会话保持。屏幕方向用根容器实测尺寸判断。
     var spreadOverride by remember(entry.id) { mutableStateOf(initialSpread) }
@@ -2360,7 +2366,7 @@ private fun ReaderScreen(
         annotationLoaded = false
         annotationSaveFailed = false
         pointerActive = false
-        zoomIndex = nearestZoomIndex(initialZoom)
+        readerZoom = readerClampZoom(initialZoom)
         spreadOverride = initialSpread
         editHost = null
         editMode = initialEdit || initialEditDemo
@@ -2821,8 +2827,31 @@ private fun ReaderScreen(
             },
         )
 
+        val readerPageWidthLogical = document?.layout?.viewport?.width_px ?: 1032.0
+        val readerPageHeightLogical = document?.layout?.viewport?.height_px ?: 1376.0
+        val readerSlotWidthPx = readerPageSlotSize.width.toFloat()
+        val readerSlotHeightPx = readerPageSlotSize.height.toFloat()
+        val readerWholeZoom = readerWholePageZoom(
+            readerSlotWidthPx,
+            readerSlotHeightPx,
+            readerPageWidthLogical,
+            readerPageHeightLogical,
+        )
+        val readerActualZoom = readerActualSizeZoom(readerSlotWidthPx, readerPageWidthLogical)
+        val readerZoomPercent = readerDisplayPercent(readerZoom, readerSlotWidthPx, readerPageWidthLogical)
+        val applyReaderZoom: (Float) -> Unit = { requested ->
+            val next = readerClampZoom(requested)
+            if (next != readerZoom) {
+                readerZoom = next
+                syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM)
+            }
+        }
+
         ReaderToolsBar(
-            zoom = ZOOM_STEPS[zoomIndex.coerceIn(0, ZOOM_STEPS.lastIndex)],
+            zoom = readerZoom,
+            zoomPercent = readerZoomPercent,
+            wholePageZoom = readerWholeZoom,
+            actualSizeZoom = readerActualZoom,
             annotationMode = annotationMode,
             canUndo = visiblePages.any { annotationDoc.strokesOnPage(it).isNotEmpty() },
             saveFailed = annotationSaveFailed,
@@ -2837,18 +2866,11 @@ private fun ReaderScreen(
             spread = spreadWanted,
             spreadEnabled = !practiceMode && !editMode,
             onToggleSpread = { spreadOverride = !spreadWanted },
-            onZoomOut = {
-                if (zoomIndex > 0) {
-                    zoomIndex -= 1
-                    syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM)
-                }
-            },
-            onZoomIn = {
-                if (zoomIndex < ZOOM_STEPS.lastIndex) {
-                    zoomIndex += 1
-                    syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM)
-                }
-            },
+            onZoomOut = { applyReaderZoom(readerZoom / READER_ZOOM_STEP) },
+            onZoomIn = { applyReaderZoom(readerZoom * READER_ZOOM_STEP) },
+            onWholePage = { applyReaderZoom(readerWholeZoom) },
+            onFitWidth = { applyReaderZoom(1f) },
+            onActualSize = { applyReaderZoom(readerActualZoom) },
             editMode = editMode,
             practiceMode = practiceMode,
             onToggleEdit = { toggleEditMode() },
@@ -2892,7 +2914,8 @@ private fun ReaderScreen(
                             pageIndex = pageToDraw,
                             player = if (practiceMode) null else player,
                             frameTick = frameTick,
-                            zoom = ZOOM_STEPS[zoomIndex.coerceIn(0, ZOOM_STEPS.lastIndex)],
+                            zoom = readerZoom,
+                            onZoomChange = applyReaderZoom,
                             annotationMode = annotationMode,
                             annotationStrokes = annotationDoc.strokes,
                             syncBridge = syncBridge,
@@ -2907,7 +2930,10 @@ private fun ReaderScreen(
                     if (practiceMode) {
                         Row(Modifier.fillMaxSize()) {
                             Box(
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .onSizeChanged { readerPageSlotSize = it },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 page(pageIndex)
@@ -3025,7 +3051,10 @@ private fun ReaderScreen(
                     } else if (editMode) {
                         Row(Modifier.fillMaxSize()) {
                             Box(
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .onSizeChanged { readerPageSlotSize = it },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 page(pageIndex)
@@ -3051,7 +3080,10 @@ private fun ReaderScreen(
                         ) {
                             spreadPages.forEach { pageToDraw ->
                                 Box(
-                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .onSizeChanged { readerPageSlotSize = it },
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     page(pageToDraw)
@@ -3061,7 +3093,14 @@ private fun ReaderScreen(
                             if (spreadPages.size == 1) Spacer(Modifier.weight(1f))
                         }
                     } else {
-                        page(pageIndex)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .onSizeChanged { readerPageSlotSize = it },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            page(pageIndex)
+                        }
                     }
                 }
             }
@@ -3117,14 +3156,6 @@ private fun ReaderScreen(
 
 /** 练习速度档位：原速 → 0.75 → 0.5，点一下换下一档。 */
 private val SPEED_STEPS = listOf(1.0, 0.75, 0.5)
-
-/** 看谱缩放档位（T-0403）：批注锚定验证就靠它——缩放后墨迹仍贴在字形上。 */
-private val ZOOM_STEPS = listOf(1.0f, 1.25f, 1.5f, 2.0f)
-
-private fun nearestZoomIndex(zoom: Float): Int =
-    ZOOM_STEPS.indices.minByOrNull { kotlin.math.abs(ZOOM_STEPS[it] - zoom) } ?: 0
-
-private fun zoomText(zoom: Float): String = "${(zoom * 100f).roundToInt()}%"
 
 private val CURSOR_COLOR = Color(0xCCC0392B)
 private val PRACTICE_CURSOR_COLOR = Color(0xCC2F6FDE)
@@ -3203,6 +3234,7 @@ private fun PagePane(
     player: PlaybackPlayer?,
     frameTick: State<Long>,
     zoom: Float,
+    onZoomChange: (Float) -> Unit,
     annotationMode: Boolean,
     annotationStrokes: List<AnnotationStroke>,
     syncBridge: AnnotationSyncBridge,
@@ -3217,6 +3249,9 @@ private fun PagePane(
     // 放大后横向也可滚，缩放只改视口层的页面宽度，renders 的 Transform 仍由渲染层回传。
     val verticalScroll = rememberScrollState()
     val horizontalScroll = rememberScrollState()
+    val latestZoom by rememberUpdatedState(zoom)
+    val latestOnZoomChange by rememberUpdatedState(onZoomChange)
+    val pinchScope = rememberCoroutineScope()
     LaunchedEffect(pageIndex) { horizontalScroll.scrollTo(0) }
     LaunchedEffect(verticalScroll.value, horizontalScroll.value) {
         syncBridge.notifyFromViewport(AnnotationSyncEvent.SCROLL)
@@ -3227,7 +3262,71 @@ private fun PagePane(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(verticalScroll)
-                .horizontalScroll(horizontalScroll),
+                .horizontalScroll(horizontalScroll)
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        var pinching = false
+                        var lastDistance = 0f
+                        var lastCentroid = Offset.Zero
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val pressed = event.changes.filter { it.pressed }
+                            if (pressed.size >= 2) {
+                                if (!pinching) {
+                                    pinching = true
+                                    lastDistance = hypot(
+                                        (pressed[0].position.x - pressed[1].position.x).toDouble(),
+                                        (pressed[0].position.y - pressed[1].position.y).toDouble(),
+                                    ).toFloat()
+                                    lastCentroid = Offset(
+                                        (pressed[0].position.x + pressed[1].position.x) / 2f,
+                                        (pressed[0].position.y + pressed[1].position.y) / 2f,
+                                    )
+                                } else {
+                                    val distance = hypot(
+                                        (pressed[0].position.x - pressed[1].position.x).toDouble(),
+                                        (pressed[0].position.y - pressed[1].position.y).toDouble(),
+                                    ).toFloat()
+                                    val centroid = Offset(
+                                        (pressed[0].position.x + pressed[1].position.x) / 2f,
+                                        (pressed[0].position.y + pressed[1].position.y) / 2f,
+                                    )
+                                    if (lastDistance > 0f && distance > 0f) {
+                                        val ratio = distance / lastDistance
+                                        if (kotlin.math.abs(ratio - 1f) > 0.001f) {
+                                            latestOnZoomChange(latestZoom * ratio)
+                                        }
+                                        val panX = centroid.x - lastCentroid.x
+                                        val panY = centroid.y - lastCentroid.y
+                                        if (kotlin.math.abs(panX) > 0.01f) {
+                                            val target = (horizontalScroll.value - panX)
+                                                .roundToInt()
+                                                .coerceIn(0, horizontalScroll.maxValue)
+                                            pinchScope.launch { horizontalScroll.scrollTo(target) }
+                                        }
+                                        if (kotlin.math.abs(panY) > 0.01f) {
+                                            val target = (verticalScroll.value - panY)
+                                                .roundToInt()
+                                                .coerceIn(0, verticalScroll.maxValue)
+                                            pinchScope.launch { verticalScroll.scrollTo(target) }
+                                        }
+                                    }
+                                    lastDistance = distance
+                                    lastCentroid = centroid
+                                }
+                                event.changes.forEach { change ->
+                                    if (change.pressed) change.consume()
+                                }
+                            } else if (pinching) {
+                                event.changes.forEach { it.consume() }
+                                if (pressed.isEmpty()) break
+                            } else if (pressed.isEmpty()) {
+                                break
+                            }
+                        }
+                    }
+                },
         ) {
             Box(
                 modifier = Modifier
@@ -3304,6 +3403,9 @@ private fun PagePane(
 @Composable
 private fun ReaderToolsBar(
     zoom: Float,
+    zoomPercent: Int,
+    wholePageZoom: Float,
+    actualSizeZoom: Float,
     annotationMode: Boolean,
     canUndo: Boolean,
     saveFailed: Boolean,
@@ -3318,6 +3420,9 @@ private fun ReaderToolsBar(
     onToggleSpread: () -> Unit,
     onZoomOut: () -> Unit,
     onZoomIn: () -> Unit,
+    onWholePage: () -> Unit,
+    onFitWidth: () -> Unit,
+    onActualSize: () -> Unit,
     onToggleEdit: () -> Unit,
     onTogglePractice: () -> Unit,
     onToggleAnnotation: () -> Unit,
@@ -3328,10 +3433,31 @@ private fun ReaderToolsBar(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        ToolButton(
+            label = "整页",
+            enabled = true,
+            active = kotlin.math.abs(zoom - wholePageZoom) < 0.005f,
+            onClick = onWholePage,
+        )
+        Spacer(Modifier.width(8.dp))
+        ToolButton(
+            label = "按宽",
+            enabled = true,
+            active = kotlin.math.abs(zoom - 1f) < 0.005f,
+            onClick = onFitWidth,
+        )
+        Spacer(Modifier.width(8.dp))
+        ToolButton(
+            label = "100%",
+            enabled = true,
+            active = kotlin.math.abs(zoom - actualSizeZoom) < 0.005f,
+            onClick = onActualSize,
+        )
+        Spacer(Modifier.width(14.dp))
         ToolButton(label = "－", enabled = true, onClick = onZoomOut)
-        Spacer(Modifier.width(8.dp))
-        BasicText(text = "缩放 ${zoomText(zoom)}", style = TextStyle(fontSize = 13.sp, color = MUTED))
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
+        BasicText(text = "${zoomPercent}%", style = TextStyle(fontSize = 13.sp, color = MUTED))
+        Spacer(Modifier.width(6.dp))
         ToolButton(label = "＋", enabled = true, onClick = onZoomIn)
         Spacer(Modifier.width(18.dp))
         ToolButton(
