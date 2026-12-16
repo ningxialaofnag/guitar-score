@@ -5,6 +5,7 @@ import com.guitarscore.app.UserScoreStore
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.AlterSource
 import com.guitarscore.contract.FingeringSource
+import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeyMode
@@ -3011,6 +3012,61 @@ class ProofreadingFlowTest {
         assertNull(ProofreadingEdits.deleteMeasure(parsed, 3))
         val single = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         assertNull(ProofreadingEdits.deleteMeasure(single, 0), "单小节乐谱不能删成空谱")
+    }
+
+    @Test
+    fun measureEditsRemapHarmonyMarksWithoutDroppingOrDuplicating() {
+        val parsed = MusicXmlScoreParser().parse(
+            measureDeleteXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        fun mark(measure: Int, tick: Long, text: String) = HarmonyMark(
+            measure_index = measure,
+            tick_in_measure = tick,
+            text = text,
+            root_step = PitchStep.C,
+            root_alter = 0,
+            kind = "major",
+        )
+        val withChords = parsed.copy(
+            harmonies = listOf(
+                mark(0, 0, "C"),
+                mark(0, 960, "Am"),
+                mark(1, 0, "F"),
+                mark(2, 0, "G"),
+            ),
+        )
+
+        val deleted = assertNotNull(ProofreadingEdits.deleteMeasure(withChords, 1))
+        assertEquals(
+            listOf(0 to 0L, 0 to 960L, 1 to 0L),
+            deleted.harmonies.map { it.measure_index to it.tick_in_measure },
+            "删除第 2 小节必须丢掉它的和弦，后续和弦下标前移",
+        )
+        assertEquals(listOf("C", "Am", "G"), deleted.harmonies.map { it.text })
+
+        val split = assertNotNull(ProofreadingEdits.splitMeasure(withChords, 0, 960))
+        assertEquals(
+            listOf(0 to 0L, 1 to 0L, 2 to 0L, 3 to 0L),
+            split.harmonies.map { it.measure_index to it.tick_in_measure },
+            "拆分点前的和弦留下、拆分点后的和弦移到新小节并从 0 起算",
+        )
+        assertEquals(listOf("C", "Am", "F", "G"), split.harmonies.map { it.text })
+
+        val merged = assertNotNull(ProofreadingEdits.mergeWithNextMeasure(withChords, 0))
+        assertEquals(
+            listOf(0 to 0L, 0 to 960L, 0 to 1920L, 1 to 0L),
+            merged.harmonies.map { it.measure_index to it.tick_in_measure },
+            "合并时下一小节的和弦按第一小节长度后移",
+        )
+        assertEquals(listOf("C", "Am", "F", "G"), merged.harmonies.map { it.text })
+
+        val inserted = assertNotNull(ProofreadingEdits.insertEmptyMeasure(withChords, 0))
+        assertEquals(
+            listOf(0 to 0L, 0 to 960L, 2 to 0L, 3 to 0L),
+            inserted.harmonies.map { it.measure_index to it.tick_in_measure },
+            "插入空小节后，原第 2/3 小节的和弦下标各后移 1",
+        )
     }
 
     @Test

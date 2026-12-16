@@ -1288,6 +1288,15 @@ object ProofreadingEdits {
             key_signatures = remappedKeys,
             time_signatures = remappedTimes,
             rehearsal_marks = rehearsals,
+            harmonies = score.harmonies
+                .filter { it.measure_index != measureIndex }
+                .map { mark ->
+                    if (mark.measure_index > measureIndex) {
+                        mark.copy(measure_index = mark.measure_index - 1)
+                    } else {
+                        mark
+                    }
+                },
             unparsed_nodes = remapUnparsedAfterMeasureDeletion(score.unparsed_nodes, measureIndex),
         )
     }
@@ -1460,6 +1469,17 @@ object ProofreadingEdits {
             rehearsal_marks = score.rehearsal_marks.map {
                 if (it.measure_index > measureIndex) it.copy(measure_index = it.measure_index + 1) else it
             },
+            harmonies = score.harmonies.map { mark ->
+                when {
+                    mark.measure_index < measureIndex -> mark
+                    mark.measure_index == measureIndex && mark.tick_in_measure < cut -> mark
+                    mark.measure_index == measureIndex -> mark.copy(
+                        measure_index = measureIndex + 1,
+                        tick_in_measure = mark.tick_in_measure - cut,
+                    )
+                    else -> mark.copy(measure_index = mark.measure_index + 1)
+                }
+            },
             unparsed_nodes = remapUnparsedAfterMeasureSplit(score.unparsed_nodes, measureIndex),
         )
     }
@@ -1627,6 +1647,16 @@ object ProofreadingEdits {
             rehearsal_marks = score.rehearsal_marks.map { mark ->
                 when {
                     mark.measure_index == measureIndex + 1 -> mark.copy(measure_index = measureIndex)
+                    mark.measure_index > measureIndex + 1 -> mark.copy(measure_index = mark.measure_index - 1)
+                    else -> mark
+                }
+            },
+            harmonies = score.harmonies.map { mark ->
+                when {
+                    mark.measure_index == measureIndex + 1 -> mark.copy(
+                        measure_index = measureIndex,
+                        tick_in_measure = mark.tick_in_measure + offset,
+                    )
                     mark.measure_index > measureIndex + 1 -> mark.copy(measure_index = mark.measure_index - 1)
                     else -> mark
                 }
@@ -1835,6 +1865,9 @@ object ProofreadingEdits {
                 if (it.measure_index >= insertAt) it.copy(measure_index = it.measure_index + 1) else it
             },
             rehearsal_marks = score.rehearsal_marks.map {
+                if (it.measure_index >= insertAt) it.copy(measure_index = it.measure_index + 1) else it
+            },
+            harmonies = score.harmonies.map {
                 if (it.measure_index >= insertAt) it.copy(measure_index = it.measure_index + 1) else it
             },
             unparsed_nodes = unparsed,
