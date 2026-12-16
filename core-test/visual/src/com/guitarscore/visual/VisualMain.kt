@@ -51,7 +51,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：二十九个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：三十个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -63,10 +63,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以二十九张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以三十张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）二十九张基线
+ *   baseline <outDir>                          生成（或更新）三十张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -163,7 +163,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 二十九个用例 ────────────────────────────────────────────────────────
+// ── 三十个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -195,6 +195,7 @@ private fun cases(): List<VisualCase> = listOf(
     shortRestsCase(),
     pureStaffCase(),
     arcStackCase(),
+    tabArcsCase(),
 )
 
 /**
@@ -1225,6 +1226,50 @@ private fun arcStackCase(): VisualCase {
     )
 }
 
+private fun tabArcsCase(): VisualCase {
+    // L-D15：六线谱自己的 H/P/sl. 弧与延音线。左手/右手字母都在中间带，
+    // 六线谱弧必须另占一条带，不能压到指法、弦线或品位数字。
+    val m0 = measure(
+        0,
+        listOf(
+            note("m0e0", 0, 0, 48, 5, 3, 1, "p", slurIds = listOf("s-h")),
+            note("m0e1", 0, 480, 50, 5, 5, 3, null, slurIds = listOf("s-h", "s-p")),
+            note("m0e2", 0, 960, 48, 5, 3, 1, null, slurIds = listOf("s-p", "s-s")),
+            note("m0e3", 0, 1440, 50, 5, 5, 3, null, slurIds = listOf("s-s")),
+        ),
+    )
+    val m1 = measure(
+        1,
+        listOf(
+            note(
+                "m1e0", 1, 0, 62, 2, 3, 2, "p",
+                tie = TieState(is_tie_start = true, is_tie_stop = false, tie_group_id = "t-tab"),
+            ),
+            note(
+                "m1e1", 1, 480, 62, 2, 3, 2, null,
+                tie = TieState(is_tie_start = false, is_tie_stop = true, tie_group_id = "t-tab"),
+            ),
+            note("m1e2", 1, 960, 64, 2, 5, 4, "i"),
+            note("m1e3", 1, 1440, 60, 2, 1, 1, "m"),
+        ),
+    )
+    return VisualCase(
+        id = "30-tab-arcs",
+        title = "六线谱自身连音/延音：H/P/sl. 与 TAB 侧弧带",
+        why = "TAB 弧必须画在六线谱首线之上的专用带，H/P/sl. 在弧内且只出一次；不能压到左右手或数字",
+        score = scoreOf(
+            "30-tab-arcs",
+            listOf(m0, m1),
+            slurs = listOf(
+                Slur("s-h", "m0e0", "m0e1", SlurKind.HAMMER_ON),
+                Slur("s-p", "m0e1", "m0e2", SlurKind.PULL_OFF),
+                Slur("s-s", "m0e2", "m0e3", SlurKind.SLIDE),
+            ),
+        ),
+        expectedPrintedEvents = 8,
+    )
+}
+
 private fun dynamicsCase(): VisualCase {
     val m0 = measure(
         0,
@@ -1893,6 +1938,27 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
                 problems += "应恰有一对同端点弧（同 x/宽），实际 ${duplicate.size} 对"
             } else if (duplicate.single().distinctBy { it.y to it.height }.size != 2) {
                 problems += "同端点的两条弧仍完全重合，没有错层"
+            }
+        }
+        "30-tab-arcs" -> {
+            val tabSlurs = rendered.glyphs.filter { it.kind == "tab_slur" }
+            val tabTies = rendered.glyphs.filter { it.kind == "tab_tie" }
+            val labels = rendered.glyphs.filter { it.kind == "tab_technique" }
+            if (tabSlurs.size != 3) problems += "应有 3 条 TAB 连音弧，实际 ${tabSlurs.size}"
+            if (tabTies.size != 1) problems += "应有 1 条 TAB 延音弧，实际 ${tabTies.size}"
+            if (labels.mapNotNull { it.text }.sorted() != listOf("H", "P", "sl.").sorted()) {
+                problems += "TAB 技法字母应为 H/P/sl.，实际 ${labels.map { it.text }}"
+            }
+            val topStringY = rendered.glyphs
+                .filter { it.kind == "string_line" }
+                .minOf { it.y + it.height / 2.0 }
+            for (arc in tabSlurs + tabTies) {
+                if (arc.y + arc.height >= topStringY) {
+                    problems += "TAB 弧必须整条在六线谱首线之上：弧底=${arc.y + arc.height} 首线=$topStringY"
+                }
+                if (arc.text == null || !arc.text!!.startsWith("u:")) {
+                    problems += "TAB 弧应向上拱，实际 ${arc.text}"
+                }
             }
         }
     }
