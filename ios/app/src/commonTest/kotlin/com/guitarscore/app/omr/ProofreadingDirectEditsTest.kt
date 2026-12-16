@@ -183,6 +183,24 @@ class ProofreadingDirectEditsTest {
     }
 
     @Test
+    fun onsetSnapGridIsSixteenthOrTripletMeasureGrid() {
+        val score = parse(note("C", 4) + note("D", 4) + note("E", 4) + note("F", 4))
+        val tpq = score.ticks_per_quarter.toLong()
+        assertEquals(tpq / 4, ProofreadingEdits.onsetSnapGrid(score, 0))
+
+        // 同样四个音逐个改成 160 tick（tpq=480 的三连音八分）→ 该小节按三连音格吸附。
+        var triplet = score
+        for (event in allEvents(score)) {
+            triplet = requireNotNull(ProofreadingEdits.setNoteDuration(triplet, event.note_id, 160L))
+        }
+        assertEquals(160L, ProofreadingEdits.onsetSnapGrid(triplet, 0))
+        assertEquals(960L, ProofreadingEdits.snapOnsetToGrid(score, 0, 1000.0, 1440L))
+        assertEquals(960L, ProofreadingEdits.snapOnsetToGrid(score, 0, 1000.0, 960L))
+        assertEquals(480L, ProofreadingEdits.snapOnsetToGrid(triplet, 0, 500.0, 1440L))
+        assertEquals(0L, ProofreadingEdits.snapOnsetToGrid(score, 0, -100.0, 1440L))
+    }
+
+    @Test
     fun directRenderBuildsStaffTabAndSignatureGlyphsFromScore() {
         val score = parse(note("C", 4) + note("D", 4) + note("E", 4) + note("F", 4), fifths = 1)
         val render = buildDirectRender(score)

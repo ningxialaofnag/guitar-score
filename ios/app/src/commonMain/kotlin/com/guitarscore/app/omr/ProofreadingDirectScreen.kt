@@ -538,21 +538,9 @@ internal fun DirectProofreadingPanel(
     var originalVisible by remember { mutableStateOf(true) }
     var scrollRequest by remember { mutableStateOf(0) }
 
-    val firstPitchedNoteId = remember(score) {
-        score.measures
-            .sortedBy { it.measure_index }
-            .flatMap { it.voices.sortedBy { v -> v.voice_index } }
-            .flatMap { it.events }
-            .firstOrNull { !it.is_rest && !it.is_grace }?.note_id
-    }
-    LaunchedEffect(Unit) {
-        if (focusedNoteId == null) {
-            focusedNoteId = spots.firstOrNull()?.anchorNoteId ?: firstPitchedNoteId
-        }
-    }
     LaunchedEffect(score) {
         if (focusedNoteId != null && focusedNoteId !in events) {
-            focusedNoteId = spots.firstOrNull()?.anchorNoteId
+            focusedNoteId = null
         }
         if (durationPopupFor != null && durationPopupFor !in events) durationPopupFor = null
         if (fingerPopupFor != null && fingerPopupFor !in events) fingerPopupFor = null
@@ -1191,12 +1179,16 @@ private fun DirectScorePanel(
                                                                 val raw = eventNow.onset_tick + (dx / scale) / pxPerTick
                                                                 val beat = beatTicksFor(scoreNow, measureIndex)
                                                                 val maxOnset = max(0L, measure.duration_ticks - eventNow.duration_tick)
-                                                                val maxBeat = (maxOnset / beat).coerceAtLeast(0L)
-                                                                val rawBeat = (raw / beat).roundToInt().toLong()
-                                                                    .coerceIn(0L, maxBeat)
-                                                                val targetOnset = rawBeat * beat
+                                                                // 用户定稿：吸附基础网格（十六分；三连音小节省用三连音格），
+                                                                // 不吸整拍；跨小节移动第一版不做。
+                                                                val targetOnset = ProofreadingEdits.snapOnsetToGrid(
+                                                                    scoreNow,
+                                                                    measureIndex,
+                                                                    raw,
+                                                                    maxOnset,
+                                                                )
                                                                 lastOnset = targetOnset
-                                                                lastLabel = "第 ${rawBeat + 1} 拍"
+                                                                lastLabel = "第 ${(targetOnset / beat).toInt() + 1} 拍"
                                                                 val ratio = if (measure.duration_ticks > 0) {
                                                                     targetOnset.toDouble() / measure.duration_ticks
                                                                 } else {
@@ -1207,7 +1199,7 @@ private fun DirectScorePanel(
                                                                     noteId = noteId,
                                                                     anchor = hit.glyph,
                                                                     kind = "position",
-                                                                    label = "第 ${rawBeat + 1} 拍",
+                                                                    label = lastLabel ?: "—",
                                                                     guideX = lastGuide,
                                                                 )
                                                             }

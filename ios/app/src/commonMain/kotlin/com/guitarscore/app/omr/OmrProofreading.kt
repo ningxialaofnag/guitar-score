@@ -27,6 +27,7 @@ import com.guitarscore.core.omr.homr.HomrRecognitionCancelledException
 import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.core.semantic.ScoreSemantics
 import kotlinx.coroutines.Dispatchers
+import kotlin.math.roundToLong
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
@@ -681,6 +682,38 @@ object ProofreadingEdits {
             score_revision = score.score_revision + 1,
             measures = newMeasures,
         )
+    }
+
+    /**
+     * 校对页左右拖动吸附的**基础网格**（2026-12-16 用户定稿，T-0507）。
+     *
+     * - 普通小节：十六分音符网格 = `ticks_per_quarter / 4`。
+     * - 三连音小节：若小节内有 3:2 三连音事件（任意声部/休止），取这些小节的
+     *   三连音时值的最小值作为网格（例如 3/4 里的九个三连音八分 = 160 tick）。
+     *   不吸整拍，也不再按拍号取拍长——这样三连音与十六分都能落到各自的基础格。
+     */
+    fun onsetSnapGrid(score: Score, measureIndex: Int): Long {
+        val tpq = score.ticks_per_quarter
+        if (tpq <= 0) return 1L
+        val sixteenth = (tpq.toLong() / 4).coerceAtLeast(1L)
+        val measure = score.measures.getOrNull(measureIndex) ?: return sixteenth
+        val tripletDurations = measure.voices
+            .flatMap { it.events }
+            .filter { it.duration_tick > 0 }
+            .map { it.duration_tick }
+            .filter { durationEditState(it, tpq)?.triplet == true }
+        return tripletDurations.minOrNull()?.coerceAtLeast(1L) ?: sixteenth
+    }
+
+    /**
+     * 把拖动得到的原始 tick 吸附到 [onsetSnapGrid] 网格，并夹在 `[0, maxOnsetTick]`。
+     * `maxOnset` 通常是小节长度减去本音时值；结果保证不越过它。
+     */
+    fun snapOnsetToGrid(score: Score, measureIndex: Int, rawOnsetTick: Double, maxOnsetTick: Long): Long {
+        val grid = onsetSnapGrid(score, measureIndex)
+        val maxGridIndex = (maxOnsetTick.coerceAtLeast(0L) / grid)
+        val wanted = (rawOnsetTick / grid).roundToLong().coerceIn(0L, maxGridIndex)
+        return wanted * grid
     }
 
     /**
