@@ -38,6 +38,8 @@ internal fun SettingsScreen(
     onToggleTelemetry: () -> Unit,
     annotationLevel: AnnotationLevel,
     onSelectAnnotationLevel: (AnnotationLevel) -> Unit,
+    tabRhythmEnabled: Boolean,
+    onToggleTabRhythm: () -> Unit,
     onAbout: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -177,6 +179,71 @@ internal fun SettingsScreen(
                 Spacer(Modifier.height(10.dp))
                 BasicText(
                     text = annotationLevel.displayHint,
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
+
+            // 整改 A-2：六线谱自身节奏的开关（默认开）。只切渲染，不改排版/页数。
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .clickable(onClick = onToggleTabRhythm)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        BasicText(
+                            text = "六线谱节奏",
+                            style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        BasicText(
+                            text = "在六线谱下方画符干、符尾与符杠；五线谱仍在时两侧共用同一节奏",
+                            style = TextStyle(fontSize = 13.sp, color = MUTED),
+                        )
+                    }
+                    BasicText(
+                        text = if (tabRhythmEnabled) "已开启" else "已关闭",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (tabRhythmEnabled) ACCENT else DISABLED_BG)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        style = TextStyle(
+                            fontSize = 13.sp,
+                            color = if (tabRhythmEnabled) Color.White else MUTED,
+                        ),
+                    )
+                }
+            }
+
+            // 整改 A-5：指法记号图例。正常看谱默认不显示圈号与 pima，切到「全部标注」
+            // 或在难处才会出现；这里只解释符号，不额外打开它们。
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                BasicText(
+                    text = "指法记号图例",
+                    style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "左手圈号：1 食指 · 2 中指 · 3 无名指 · 4 小指",
+                    style = TextStyle(fontSize = 13.sp, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "右手字母：p 拇指 · i 食指 · m 中指 · a 无名指",
+                    style = TextStyle(fontSize = 13.sp, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "正常看谱默认不显示左手圈号；右手 pima 只在难处出现。切到「全部标注」才全显示。",
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
             }

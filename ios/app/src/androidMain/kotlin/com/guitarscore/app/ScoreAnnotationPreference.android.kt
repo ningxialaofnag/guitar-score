@@ -18,8 +18,15 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(KEY, level.wire).apply()
     }
 
+    override fun loadTabRhythm(): Boolean = prefs.getBoolean(TAB_RHYTHM_KEY, true)
+
+    override fun saveTabRhythm(enabled: Boolean) {
+        prefs.edit().putBoolean(TAB_RHYTHM_KEY, enabled).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
+        const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
     }
 }
 

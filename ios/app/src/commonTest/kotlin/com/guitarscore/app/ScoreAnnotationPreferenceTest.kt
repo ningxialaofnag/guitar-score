@@ -45,6 +45,24 @@ class ScoreAnnotationPreferenceTest {
         assertEquals(AnnotationLevel.PERFORMANCE, settings.load())
         settings.save(AnnotationLevel.MINIMAL)
         assertEquals(AnnotationLevel.MINIMAL, settings.load())
+        assertTrue(settings.loadTabRhythm(), "TAB 节奏默认开")
+        settings.saveTabRhythm(false)
+        assertFalse(settings.loadTabRhythm())
+    }
+
+    @Test
+    fun product_default_and_tab_only_document_differ_in_staff_glyphs() {
+        val entry = firstEntry()
+        val bytes = loadBytes()
+        val tabOnly = ScoreDocumentBuilder.build(entry, bytes, AnnotationLevel.TAB_ONLY)
+        val kinds = glyphKinds(tabOnly)
+        for (kind in listOf("staff_line", "clef", "notehead", "stem", "beam", "rest")) {
+            assertFalse(kinds.any { it == kind }, "TAB_ONLY 必须隐藏五线谱字形 $kind")
+        }
+        assertTrue(kinds.any { it == "string_line" }, "TAB_ONLY 保留六线谱弦线")
+        assertTrue(kinds.any { it == "fret_number" }, "TAB_ONLY 保留品位数字")
+        assertTrue(kinds.any { it == "tab_stem" }, "TAB_ONLY 保留 TAB 自身节奏")
+        assertTrue(kinds.any { it == "string_name" }, "TAB_ONLY 保留弦名")
     }
 
     @Test

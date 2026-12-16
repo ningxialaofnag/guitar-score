@@ -17,8 +17,20 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(level.wire, forKey = KEY)
     }
 
+    override fun loadTabRhythm(): Boolean =
+        if (defaults.objectForKey(TAB_RHYTHM_KEY) == null) {
+            true
+        } else {
+            defaults.boolForKey(TAB_RHYTHM_KEY)
+        }
+
+    override fun saveTabRhythm(enabled: Boolean) {
+        defaults.setBool(enabled, forKey = TAB_RHYTHM_KEY)
+    }
+
     private companion object {
         const val KEY: String = "com.guitarscore.annotation.level"
+        const val TAB_RHYTHM_KEY: String = "com.guitarscore.tab.rhythm"
     }
 }
 

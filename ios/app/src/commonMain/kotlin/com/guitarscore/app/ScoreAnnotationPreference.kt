@@ -18,6 +18,15 @@ interface ScoreAnnotationSettings {
 
     /** 记住用户选的层级。 */
     fun save(level: AnnotationLevel)
+
+    /**
+     * 是否绘制六线谱自身的节奏（符干/符尾/符杠）。默认开；关闭只是渲染开关，
+     * 不改排版与页数（整改 A-2）。
+     */
+    fun loadTabRhythm(): Boolean = true
+
+    /** 记住六线谱节奏开关。 */
+    fun saveTabRhythm(enabled: Boolean) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -38,6 +47,7 @@ val AnnotationLevel.displayName: String
         AnnotationLevel.PERFORMANCE -> "演奏默认"
         AnnotationLevel.MINIMAL -> "极简"
         AnnotationLevel.NONE -> "仅五线谱"
+        AnnotationLevel.TAB_ONLY -> "仅六线谱"
     }
 
 /** 工具栏上的短名称（按钮宽度有限）。 */
@@ -47,6 +57,7 @@ val AnnotationLevel.shortName: String
         AnnotationLevel.PERFORMANCE -> "演奏"
         AnnotationLevel.MINIMAL -> "极简"
         AnnotationLevel.NONE -> "纯谱"
+        AnnotationLevel.TAB_ONLY -> "六线"
     }
 
 /** 设置页的一行说明（如实写出当前实现边界：把位号、纯五线谱重排都还没做）。 */
@@ -60,6 +71,8 @@ val AnnotationLevel.displayHint: String
             "保留六线谱弦线与换把处把位号，不印品位数字、圈号与 pima"
         AnnotationLevel.NONE ->
             "只留五线谱，隐藏六线谱弦线与全部指法标记，按纯五线谱重排"
+        AnnotationLevel.TAB_ONLY ->
+            "只留六线谱弦线、品位数字与 TAB 自身节奏，隐藏五线谱；按六线谱高度重排"
     }
 
 /**
@@ -71,12 +84,20 @@ expect fun platformScoreAnnotationSettings(): ScoreAnnotationSettings
 /** 内存实现：jvm 单元测试与回退用。 */
 class InMemoryScoreAnnotationSettings(
     initial: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
+    initialTabRhythm: Boolean = true,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
+    private var tabRhythm: Boolean = initialTabRhythm
 
     override fun load(): AnnotationLevel = level
 
     override fun save(level: AnnotationLevel) {
         this.level = level
+    }
+
+    override fun loadTabRhythm(): Boolean = tabRhythm
+
+    override fun saveTabRhythm(enabled: Boolean) {
+        tabRhythm = enabled
     }
 }

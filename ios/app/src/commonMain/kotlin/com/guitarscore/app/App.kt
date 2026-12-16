@@ -76,6 +76,7 @@ import kotlinx.coroutines.Job
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditPanel
 import com.guitarscore.ui.edit.FingeringEditRow
+import com.guitarscore.ui.render.RenderRules
 import com.guitarscore.app.audio.AcousticLoopbackResult
 import com.guitarscore.app.audio.AudioCaptureSession
 import com.guitarscore.app.audio.CaptureSnapshot
@@ -430,6 +431,14 @@ fun GuitarScoreApp(
             annotationSettings.save(level)
         }
     }
+    // 整改 A-2：六线谱自身的节奏（符干/符尾/符杠）开关，默认开；只影响渲染。
+    var showTabRhythm by remember { mutableStateOf(annotationSettings.loadTabRhythm()) }
+    val changeTabRhythm: (Boolean) -> Unit = { enabled ->
+        if (enabled != showTabRhythm) {
+            showTabRhythm = enabled
+            annotationSettings.saveTabRhythm(enabled)
+        }
+    }
 
     // T-0303 改版：节拍器不再独占一页，而是作为 App 级后台状态跨曲库/看谱/演奏存活。
     // 音频引擎放在根部，浮层只负责显示与改参数；离开浮层（看谱/演奏）节拍器继续走。
@@ -658,6 +667,8 @@ fun GuitarScoreApp(
             },
             annotationLevel = annotationLevel,
             onSelectAnnotationLevel = changeAnnotationLevel,
+            tabRhythmEnabled = showTabRhythm,
+            onToggleTabRhythm = { changeTabRhythm(!showTabRhythm) },
             onAbout = { showAbout = true },
             onBack = { showSettings = false },
         )
@@ -1227,6 +1238,7 @@ fun GuitarScoreApp(
             initialPage = initialPage,
             annotationLevel = annotationLevel,
             onChangeAnnotationLevel = changeAnnotationLevel,
+            showTabRhythm = showTabRhythm,
             onOpenTuner = openTuner,
             onOpenMetronome = openMetronome,
             metronomeRunning = metronomeActive,
@@ -2255,6 +2267,7 @@ private fun ReaderScreen(
     initialPage: Int = 0,
     annotationLevel: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     onChangeAnnotationLevel: (AnnotationLevel) -> Unit = {},
+    showTabRhythm: Boolean = true,
     onScoreSaved: () -> Unit = {},
     onOpenTuner: () -> Unit = {},
     onOpenMetronome: () -> Unit = {},
@@ -2888,6 +2901,7 @@ private fun ReaderScreen(
                             onStrokeCommitted = { stroke ->
                                 annotationDoc = AnnotationEditing.addStroke(annotationDoc, stroke)
                             },
+                            showTabRhythm = showTabRhythm,
                         )
                     }
                     if (practiceMode) {
@@ -3195,6 +3209,7 @@ private fun PagePane(
     practiceLive: (() -> PracticeLiveSnapshot?)? = null,
     practiceMarks: List<PracticeMark> = emptyList(),
     onStrokeCommitted: (AnnotationStroke) -> Unit,
+    showTabRhythm: Boolean = true,
 ) {
     val pageAspect = (document.layout.viewport.width_px / document.layout.viewport.height_px).toFloat()
     val safeIndex = pageIndex.coerceIn(0, (document.pageCount - 1).coerceAtLeast(0))
@@ -3224,6 +3239,7 @@ private fun PagePane(
                     pageIndex = safeIndex,
                     strokes = annotationStrokes,
                     penEnabled = annotationMode,
+                    rules = RenderRules.PRINT.copy(show_tab_rhythm = showTabRhythm),
                     modifier = Modifier.matchParentSize(),
                     syncBridge = syncBridge,
                     onStrokeCommitted = onStrokeCommitted,
