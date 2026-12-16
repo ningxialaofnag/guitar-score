@@ -3,7 +3,7 @@
 > 本页由 `bin/progress.py` 从 [`agents/status.yaml`](../agents/status.yaml) 生成，**不要手改**——改了下次生成就没了。
 > 最后更新：**2026-12-16**
 
-**当前状态**：2026-12-16（T-0301/T-0306 整改 A-2a）：六线谱每行左侧弦名 e B G D A E、行首小节号（1 起，谱号左上，NONE 也保留）、品位数字白底断口外深色细描边；规则 1.23.0、引擎 0.35.0、渲染规则 1.3.0；contracts 未改。测试：core:layout 291→294、ui 104→106、全仓 jvmTest 1623 项 0 失败；视觉 31/31 全部重出、0 px，基线 828→924 KB；iOS arm64/Android debug 编译通过；G0 A3 b9021b2、A7 0c74d51 通过。限制：A-2 余 TAB 节奏开关/纯 TAB/三连音 3；A-4 推弦/预读当前 contracts 无字段；A-5 图例未做；描边 1x 预览偏重；iPad 未点验。见 docs/handoff/rectification-a2a.md、docs/rectification/STATUS.md。
+**当前状态**：2026-12-16（T-0301/T-0306 整改 A-2b）：新增 AnnotationLevel.TAB_ONLY（仅六线谱视图，隐藏五线谱并按六线谱高重排）、三连音 3（按 duration_tick 推断，五线谱/六线谱两侧各标）、RenderRules.show_tab_rhythm（默认开，设置页可关）与设置页指法图例；引擎 0.36.0、渲染规则 1.4.0、规则 1.23.0、contracts 未改。测试：layout 294→301、ui 106→108、ios/app 287→288；主仓 jvmTest 1633 + 工具 35 = 1668 项 0 失败；视觉 33/33、0 px（旧 31 张逐文件未变，新增 32-tab-only/33-tab-triplet，基线 873,544→934,876 字节）；iOS arm64 / Android debug 编译通过；G0 A3 1565c9f/af51f00、A7 cd4d051、A4 c94ebf0 通过。限制：A-4 推弦/预读仍缺 contracts 字段未做；TAB_ONLY 不画调号/拍号；三连音仅按 duration 推断；TAB 节奏开关只在渲染层；A-5 图例为设置页文字、左右手独立开关未做；未上 iPad 点验。见 docs/handoff/rectification-a2b.md、docs/rectification/STATUS.md。
 
 ## 一眼看全
 
