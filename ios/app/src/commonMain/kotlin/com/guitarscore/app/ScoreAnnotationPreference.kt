@@ -27,6 +27,14 @@ interface ScoreAnnotationSettings {
 
     /** 记住六线谱节奏开关。 */
     fun saveTabRhythm(enabled: Boolean) {}
+
+    /**
+     * 屏幕常亮（整改 F-1）：打开后整个 App 可见期间不自动锁屏；默认关，
+     * 按系统设置自动锁定。演奏模式本身仍保持常亮，与这个开关无关。
+     */
+    fun loadKeepAwake(): Boolean = false
+
+    fun saveKeepAwake(enabled: Boolean) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -85,9 +93,11 @@ expect fun platformScoreAnnotationSettings(): ScoreAnnotationSettings
 class InMemoryScoreAnnotationSettings(
     initial: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     initialTabRhythm: Boolean = true,
+    initialKeepAwake: Boolean = false,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
+    private var keepAwake: Boolean = initialKeepAwake
 
     override fun load(): AnnotationLevel = level
 
@@ -99,5 +109,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveTabRhythm(enabled: Boolean) {
         tabRhythm = enabled
+    }
+
+    override fun loadKeepAwake(): Boolean = keepAwake
+
+    override fun saveKeepAwake(enabled: Boolean) {
+        keepAwake = enabled
     }
 }

@@ -23,6 +23,13 @@ object ReaderSpread {
         return clamped - (clamped % PAGES_PER_SPREAD)
     }
 
+    /**
+     * 整改 F-1 / 给谱面最大化：横屏默认双页只对多页谱生效；单页谱横屏仍单页铺满，
+     * 不在右边留半屏空白。用户显式给 `--spread` / 点「双页」时无条件服从。
+     */
+    fun wantsSpread(isLandscape: Boolean, pageCount: Int, override: Boolean?): Boolean =
+        override ?: (isLandscape && pageCount > 1)
+
     /** 当前对开实际可见的页号（越界的过滤掉；`pageCount <= 0` 返回空）。 */
     fun visiblePages(pageIndex: Int, pageCount: Int, spread: Boolean): List<Int> {
         if (pageCount <= 0) return emptyList()

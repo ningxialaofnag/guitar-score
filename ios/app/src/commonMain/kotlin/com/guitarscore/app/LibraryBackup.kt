@@ -10,7 +10,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - 指法谱：原始 MusicXML 字节；
  * - 原乐谱：PDF/图片字节 + 原文件名；
  * - SourceLink 链接表；
- * - 批注（原文 `.msa` 文本）与两项外壳偏好（标注层级、TAB 节奏开关）。
+ * - 批注（原文 `.msa` 文本）与外壳偏好（标注层级、TAB 节奏开关、屏幕常亮）。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -25,7 +25,13 @@ object LibraryBackup {
         appendLine(MAGIC)
         val level = bundle.settings.annotationLevelWire
         if (level != null) {
-            appendLine("SETTINGS $level ${if (bundle.settings.showTabRhythm == true) 1 else 0}")
+            val tabRhythm = if (bundle.settings.showTabRhythm == true) "1" else "0"
+            val keepAwake = when (bundle.settings.keepScreenAwake) {
+                true -> "1"
+                false -> "0"
+                null -> "~"
+            }
+            appendLine("SETTINGS $level $tabRhythm $keepAwake")
         }
         for (score in bundle.scores) {
             appendLine("SCORE ${b64(score.id)} ${b64(score.bytes)}")
@@ -61,7 +67,8 @@ object LibraryBackup {
             val parts = line.split(' ')
             when (parts.firstOrNull()) {
                 "SETTINGS" -> {
-                    require(parts.size == 3) { "bad SETTINGS" }
+                    // 旧备份只有 3 个字段；第 4 个字段是 2026-12-16 新增的屏幕常亮。
+                    require(parts.size in 3..4) { "bad SETTINGS" }
                     val level = parts[1].takeIf { it != NO_LEVEL } ?: return@runCatching null
                     settings = BackupSettings(
                         annotationLevelWire = level,
@@ -69,6 +76,12 @@ object LibraryBackup {
                             "1" -> true
                             "0" -> false
                             else -> error("bad tab rhythm")
+                        },
+                        keepScreenAwake = when (parts.getOrNull(3)) {
+                            "1" -> true
+                            "0" -> false
+                            null, "~" -> null
+                            else -> error("bad keep awake")
                         },
                     )
                 }
@@ -142,6 +155,7 @@ object LibraryBackup {
             settings = BackupSettings(
                 annotationLevelWire = settings.load().wire,
                 showTabRhythm = settings.loadTabRhythm(),
+                keepScreenAwake = settings.loadKeepAwake(),
             ),
         )
     }
@@ -203,6 +217,11 @@ object LibraryBackup {
                 .onSuccess { settingsRestored += 1 }
                 .onFailure { errors.add("TAB 节奏设置：${it.message ?: "保存失败"}") }
         }
+        bundle.settings.keepScreenAwake?.let { enabled ->
+            runCatching { settings.saveKeepAwake(enabled) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("屏幕常亮设置：${it.message ?: "保存失败"}") }
+        }
         return BackupRestoreReport(
             scores = importedScores,
             originals = importedOriginals,
@@ -234,6 +253,7 @@ data class BackupAnnotation(val scoreId: String, val text: String)
 data class BackupSettings(
     val annotationLevelWire: String? = null,
     val showTabRhythm: Boolean? = null,
+    val keepScreenAwake: Boolean? = null,
 )
 
 data class BackupBundle(

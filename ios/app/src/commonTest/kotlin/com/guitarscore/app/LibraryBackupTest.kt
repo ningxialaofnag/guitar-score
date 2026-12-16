@@ -88,7 +88,11 @@ class LibraryBackupTest {
             annotations = listOf(
                 BackupAnnotation("mx-1", "MSA1\nscore mx-1\n"),
             ),
-            settings = BackupSettings(annotationLevelWire = "full", showTabRhythm = false),
+            settings = BackupSettings(
+                annotationLevelWire = "full",
+                showTabRhythm = false,
+                keepScreenAwake = true,
+            ),
         )
         val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
 
@@ -102,6 +106,7 @@ class LibraryBackupTest {
         assertEquals("MSA1\nscore mx-1\n", decoded.annotations.single().text)
         assertEquals("full", decoded.settings.annotationLevelWire)
         assertEquals(false, decoded.settings.showTabRhythm)
+        assertEquals(true, decoded.settings.keepScreenAwake)
     }
 
     @Test
@@ -111,6 +116,17 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nSCORE !!! !!!\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nUNKNOWN x\n".encodeToByteArray()))
         assertTrue(LibraryBackup.decode("GSBK1\n".encodeToByteArray()) != null)
+    }
+
+    @Test
+    fun legacyThreeFieldSettingsStillDecodeWithoutKeepAwake() {
+        // 2026-12-16 前的 .gsbk：SETTINGS 只有层级与 TAB 节奏两个值。
+        val decoded = assertNotNull(
+            LibraryBackup.decode("GSBK1\nSETTINGS full 0\n".encodeToByteArray()),
+        )
+        assertEquals("full", decoded.settings.annotationLevelWire)
+        assertEquals(false, decoded.settings.showTabRhythm)
+        assertNull(decoded.settings.keepScreenAwake)
     }
 
     @Test
@@ -133,7 +149,11 @@ class LibraryBackupTest {
             ),
             links = mapOf("old-original" to "mx-target"),
             annotations = listOf(BackupAnnotation("mx-target", annotationText)),
-            settings = BackupSettings(annotationLevelWire = "full", showTabRhythm = false),
+            settings = BackupSettings(
+                annotationLevelWire = "full",
+                showTabRhythm = false,
+                keepScreenAwake = true,
+            ),
         )
 
         val report = LibraryBackup.restore(bundle, library, originals, annotations, settings)
@@ -143,7 +163,7 @@ class LibraryBackupTest {
         assertEquals(1, report.originals)
         assertEquals(1, report.links)
         assertEquals(1, report.annotations)
-        assertEquals(2, report.settings)
+        assertEquals(3, report.settings)
         assertEquals(1, library.entries().size)
         val original = originals.entries().single()
         assertEquals("scan (1).png", original.name)
@@ -151,6 +171,7 @@ class LibraryBackupTest {
         assertEquals("mx-target", annotations.load("mx-target")?.scoreId)
         assertEquals(AnnotationLevel.FULL, settings.load())
         assertEquals(false, settings.loadTabRhythm())
+        assertEquals(true, settings.loadKeepAwake())
     }
 
     @Test

@@ -53,6 +53,16 @@ class ReaderSpreadTest {
     }
 
     @Test
+    fun single_page_landscape_does_not_waste_half_screen() {
+        assertEquals(false, ReaderSpread.wantsSpread(isLandscape = true, pageCount = 1, override = null))
+        assertEquals(true, ReaderSpread.wantsSpread(isLandscape = true, pageCount = 2, override = null))
+        assertEquals(false, ReaderSpread.wantsSpread(isLandscape = false, pageCount = 5, override = null))
+        // 用户显式打开时，即使只有一页也服从。
+        assertEquals(true, ReaderSpread.wantsSpread(isLandscape = true, pageCount = 1, override = true))
+        assertEquals(false, ReaderSpread.wantsSpread(isLandscape = true, pageCount = 5, override = false))
+    }
+
+    @Test
     fun single_page_turns_by_one_page() {
         assertEquals(1, ReaderSpread.nextStart(0, 3, spread = false))
         assertEquals(2, ReaderSpread.nextStart(1, 3, spread = false))

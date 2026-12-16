@@ -28,9 +28,21 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setBool(enabled, forKey = TAB_RHYTHM_KEY)
     }
 
+    override fun loadKeepAwake(): Boolean =
+        if (defaults.objectForKey(KEEP_AWAKE_KEY) == null) {
+            false
+        } else {
+            defaults.boolForKey(KEEP_AWAKE_KEY)
+        }
+
+    override fun saveKeepAwake(enabled: Boolean) {
+        defaults.setBool(enabled, forKey = KEEP_AWAKE_KEY)
+    }
+
     private companion object {
         const val KEY: String = "com.guitarscore.annotation.level"
         const val TAB_RHYTHM_KEY: String = "com.guitarscore.tab.rhythm"
+        const val KEEP_AWAKE_KEY: String = "com.guitarscore.keep.awake"
     }
 }
 

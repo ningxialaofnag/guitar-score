@@ -29,7 +29,8 @@ import androidx.compose.ui.unit.sp
 import com.guitarscore.core.layout.AnnotationLevel
 
 /**
- * 设置：曲库页不再放模型状态、许可链接与匿名统计开关，全部收进这里。
+ * 设置（F-1）：按「乐谱显示 / 识别 / 备份与文件 / 隐私与关于」分组，
+ * 不搬 forScore 的账号、商店与订阅入口；每一组只放我们真实能改或必须说明的东西。
  * 「关于与许可」再进一层，承载版权/引用/借鉴与模型状态信息。
  */
 @Composable
@@ -40,6 +41,8 @@ internal fun SettingsScreen(
     onSelectAnnotationLevel: (AnnotationLevel) -> Unit,
     tabRhythmEnabled: Boolean,
     onToggleTabRhythm: () -> Unit,
+    keepAwakeEnabled: Boolean,
+    onToggleKeepAwake: () -> Unit,
     backupBusy: Boolean,
     backupMessage: String?,
     onExportBackup: () -> Unit,
@@ -73,73 +76,49 @@ internal fun SettingsScreen(
         Spacer(Modifier.height(14.dp))
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(CARD)
-                    .clickable(onClick = onAbout)
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    BasicText(
-                        text = "关于与许可",
-                        style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    BasicText(
-                        text = "应用信息、开源许可与致谢",
-                        style = TextStyle(fontSize = 13.sp, color = MUTED),
-                    )
-                }
-                BasicText(
-                    text = "查看",
-                    style = TextStyle(fontSize = 13.sp, color = ACCENT),
-                )
-            }
+            SettingsSectionTitle("乐谱显示")
 
-            // T-0602：匿名统计开关。不埋谱面内容/文件名/批注文字/录音，关闭即清空未上报队列。
+            // 整改 F-1 / forScore Auto-lock：用户要的是「打开开关就不灭屏」，这里用正向开关。
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(CARD)
-                    .clickable(onClick = onToggleTelemetry)
+                    .clickable(onClick = onToggleKeepAwake)
                     .padding(horizontal = 18.dp, vertical = 16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         BasicText(
-                            text = "匿名统计",
+                            text = "屏幕常亮",
                             style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
                         )
                         Spacer(Modifier.height(4.dp))
                         BasicText(
-                            text = "只记录耗时与结果，不含谱面内容",
+                            text = "打开后，App 打开期间不自动锁屏；关闭则按系统设置自动锁定。",
                             style = TextStyle(fontSize = 13.sp, color = MUTED),
                         )
                     }
                     BasicText(
-                        text = if (telemetryEnabled) "已开启" else "已关闭",
+                        text = if (keepAwakeEnabled) "已开启" else "已关闭",
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (telemetryEnabled) ACCENT else DISABLED_BG)
+                            .background(if (keepAwakeEnabled) ACCENT else DISABLED_BG)
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                         style = TextStyle(
                             fontSize = 13.sp,
-                            color = if (telemetryEnabled) Color.White else MUTED,
+                            color = if (keepAwakeEnabled) Color.White else MUTED,
                         ),
                     )
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 BasicText(
-                    text = if (telemetryEnabled) {
-                        "点击可关闭并清除尚未上报的本地队列。"
+                    text = if (keepAwakeEnabled) {
+                        "当前：看谱、选曲与演奏时不自动灭屏；离开 App 后恢复系统设置。"
                     } else {
-                        "已关闭，点击可重新开启。"
+                        "当前：按系统自动锁定；进入演奏模式后仍会临时保持常亮。"
                     },
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
@@ -222,6 +201,62 @@ internal fun SettingsScreen(
                 }
             }
 
+            // 整改 A-5：指法记号图例。正常看谱默认不显示圈号与 pima，切到「全部标注」
+            // 或在难处才会出现；这里只解释符号，不额外打开它们。
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                BasicText(
+                    text = "指法记号图例",
+                    style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "左手圈号：1 食指 · 2 中指 · 3 无名指 · 4 小指",
+                    style = TextStyle(fontSize = 13.sp, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "右手字母：p 拇指 · i 食指 · m 中指 · a 无名指",
+                    style = TextStyle(fontSize = 13.sp, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "正常看谱默认不显示左手圈号；右手 pima 只在难处出现。切到「全部标注」才全显示。",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
+
+            SettingsSectionTitle("识别")
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                BasicText(
+                    text = "后台识别队列",
+                    style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "在乐谱页点「识别导入」选文件/相册/相机；PDF 可把全部页排进队列。" +
+                        "队列在应用内前台运行，退出 App 不续跑，原乐谱在入队前已归档。",
+                    style = TextStyle(fontSize = 13.sp, color = MUTED),
+                )
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    text = "识别在页面上显示细进度条；队列里可取消、重试、移除已结束项。",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
+
+            SettingsSectionTitle("备份与文件")
             // G-1：整库备份/恢复走系统「文件」面板（可存 iCloud Drive / 本地 / 其他网盘）。
             Column(
                 modifier = Modifier
@@ -276,35 +311,85 @@ internal fun SettingsScreen(
                 )
             }
 
-            // 整改 A-5：指法记号图例。正常看谱默认不显示圈号与 pima，切到「全部标注」
-            // 或在难处才会出现；这里只解释符号，不额外打开它们。
+            SettingsSectionTitle("隐私与关于")
+            // T-0602：匿名统计开关。不埋谱面内容/文件名/批注文字/录音，关闭即清空未上报队列。
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(CARD)
+                    .clickable(onClick = onToggleTelemetry)
                     .padding(horizontal = 18.dp, vertical = 16.dp),
             ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        BasicText(
+                            text = "匿名统计",
+                            style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        BasicText(
+                            text = "只记录耗时与结果，不含谱面内容",
+                            style = TextStyle(fontSize = 13.sp, color = MUTED),
+                        )
+                    }
+                    BasicText(
+                        text = if (telemetryEnabled) "已开启" else "已关闭",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (telemetryEnabled) ACCENT else DISABLED_BG)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        style = TextStyle(
+                            fontSize = 13.sp,
+                            color = if (telemetryEnabled) Color.White else MUTED,
+                        ),
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
                 BasicText(
-                    text = "指法记号图例",
-                    style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
-                )
-                Spacer(Modifier.height(4.dp))
-                BasicText(
-                    text = "左手圈号：1 食指 · 2 中指 · 3 无名指 · 4 小指",
-                    style = TextStyle(fontSize = 13.sp, color = INK),
-                )
-                Spacer(Modifier.height(4.dp))
-                BasicText(
-                    text = "右手字母：p 拇指 · i 食指 · m 中指 · a 无名指",
-                    style = TextStyle(fontSize = 13.sp, color = INK),
-                )
-                Spacer(Modifier.height(4.dp))
-                BasicText(
-                    text = "正常看谱默认不显示左手圈号；右手 pima 只在难处出现。切到「全部标注」才全显示。",
+                    text = if (telemetryEnabled) {
+                        "点击可关闭并清除尚未上报的本地队列。"
+                    } else {
+                        "已关闭，点击可重新开启。"
+                    },
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .clickable(onClick = onAbout)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    BasicText(
+                        text = "关于与许可",
+                        style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    BasicText(
+                        text = "应用信息、开源许可与致谢",
+                        style = TextStyle(fontSize = 13.sp, color = MUTED),
+                    )
+                }
+                BasicText(
+                    text = "查看",
+                    style = TextStyle(fontSize = 13.sp, color = ACCENT),
                 )
             }
         }
     }
+}
+
+@Composable
+private fun SettingsSectionTitle(text: String) {
+    BasicText(
+        text = text,
+        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+        style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
+    )
 }

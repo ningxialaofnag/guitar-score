@@ -48,6 +48,9 @@ class ScoreAnnotationPreferenceTest {
         assertTrue(settings.loadTabRhythm(), "TAB 节奏默认开")
         settings.saveTabRhythm(false)
         assertFalse(settings.loadTabRhythm())
+        assertFalse(settings.loadKeepAwake(), "屏幕常亮默认关")
+        settings.saveKeepAwake(true)
+        assertTrue(settings.loadKeepAwake())
     }
 
     @Test

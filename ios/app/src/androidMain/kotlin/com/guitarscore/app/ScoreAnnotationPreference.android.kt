@@ -24,9 +24,16 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putBoolean(TAB_RHYTHM_KEY, enabled).apply()
     }
 
+    override fun loadKeepAwake(): Boolean = prefs.getBoolean(KEEP_AWAKE_KEY, false)
+
+    override fun saveKeepAwake(enabled: Boolean) {
+        prefs.edit().putBoolean(KEEP_AWAKE_KEY, enabled).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
+        const val KEEP_AWAKE_KEY: String = "score_keep_awake"
     }
 }
 

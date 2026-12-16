@@ -58,6 +58,7 @@ internal fun PerformanceScreen(
     initialLocked: Boolean = false,
     metronomeRunning: Boolean = false,
     showTabRhythm: Boolean = true,
+    keepAwakeEnabled: Boolean = false,
     onOpenTuner: () -> Unit = {},
     onOpenMetronome: () -> Unit = {},
     onExit: () -> Unit,
@@ -72,7 +73,8 @@ internal fun PerformanceScreen(
     // 常亮：演奏时双手在琴上，不能被系统自动锁屏打断。
     DisposableEffect(Unit) {
         setKeepScreenOn(true)
-        onDispose { setKeepScreenOn(false) }
+        // 退出演奏时如果设置里的「屏幕常亮」还开着，不能把它一起关掉。
+        onDispose { setKeepScreenOn(keepAwakeEnabled) }
     }
 
     // 硬件踏板/键盘 → 当前会话。锁定防误触期间踏板仍然有效。

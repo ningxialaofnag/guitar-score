@@ -1,10 +1,13 @@
 package com.guitarscore.app
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -457,6 +460,19 @@ fun GuitarScoreApp(
             annotationSettings.save(level)
         }
     }
+    // 整改 F-1：设置里「屏幕常亮」。默认按系统自动锁定；打开后 App 可见期间不灭屏。
+    // 演奏模式内部仍单独保持常亮，退出时按这个设置恢复。
+    var keepAwakeEnabled by remember { mutableStateOf(annotationSettings.loadKeepAwake()) }
+    val changeKeepAwake: (Boolean) -> Unit = { enabled ->
+        if (enabled != keepAwakeEnabled) {
+            keepAwakeEnabled = enabled
+            annotationSettings.saveKeepAwake(enabled)
+        }
+    }
+    DisposableEffect(keepAwakeEnabled) {
+        setKeepScreenOn(keepAwakeEnabled)
+        onDispose { if (keepAwakeEnabled) setKeepScreenOn(false) }
+    }
     // 整改 A-2：六线谱自身的节奏（符干/符尾/符杠）开关，默认开；只影响渲染。
     var showTabRhythm by remember { mutableStateOf(annotationSettings.loadTabRhythm()) }
     val changeTabRhythm: (Boolean) -> Unit = { enabled ->
@@ -539,6 +555,7 @@ fun GuitarScoreApp(
                     }
                     annotationLevel = annotationSettings.load()
                     showTabRhythm = annotationSettings.loadTabRhythm()
+                    keepAwakeEnabled = annotationSettings.loadKeepAwake()
                     backupBusy = false
                     backupMessage = buildString {
                         append("已恢复：${report.scores} 首指法谱 / ${report.originals} 份原乐谱 / ")
@@ -941,6 +958,8 @@ fun GuitarScoreApp(
             onSelectAnnotationLevel = changeAnnotationLevel,
             tabRhythmEnabled = showTabRhythm,
             onToggleTabRhythm = { changeTabRhythm(!showTabRhythm) },
+            keepAwakeEnabled = keepAwakeEnabled,
+            onToggleKeepAwake = { changeKeepAwake(!keepAwakeEnabled) },
             backupBusy = backupBusy,
             backupMessage = backupMessage,
             onExportBackup = exportBackup,
@@ -1640,6 +1659,49 @@ fun GuitarScoreApp(
                     }
                 }
             },
+            onExportOriginal = { original ->
+                libraryError = null
+                libraryExportFailed = false
+                libraryExportMessage = null
+                scope.launch {
+                    val bytes = withContext(Dispatchers.Default) {
+                        runCatching { originalLibrary.readBytes(original.id) }.getOrNull()
+                    }
+                    if (bytes == null) {
+                        libraryExportFailed = true
+                        libraryExportMessage = "导出失败：找不到原乐谱文件"
+                        return@launch
+                    }
+                    exportMusicXmlFile(original.name, bytes) { result ->
+                        libraryExportFailed = false
+                        when (result) {
+                            ScoreExportResult.SAVED ->
+                                libraryExportMessage = "已导出 ${original.name}：在系统保存位置或「文件」App 里可以找到。"
+                            ScoreExportResult.CANCELLED -> libraryExportMessage = null
+                            ScoreExportResult.FAILED -> {
+                                libraryExportFailed = true
+                                libraryExportMessage = "导出失败，请重试。"
+                            }
+                        }
+                    }
+                }
+            },
+            onRecognizeOriginal = { original ->
+                libraryError = null
+                scope.launch {
+                    val bytes = withContext(Dispatchers.Default) {
+                        runCatching { originalLibrary.readBytes(original.id) }.getOrNull()
+                    }
+                    if (bytes == null) {
+                        libraryError = "识别失败：找不到原乐谱文件"
+                    } else {
+                        val file = PickedRecognitionFile(original.name, bytes)
+                        lastOmrFile = file
+                        selectedOriginal = null
+                        startRecognition(file, 0, stopAtQualityGate = true)
+                    }
+                }
+            },
             onAudioCheck = { audioCheck = true },
             onTuner = openTuner,
             onMetronome = openMetronome,
@@ -1669,6 +1731,7 @@ fun GuitarScoreApp(
             annotationLevel = annotationLevel,
             onChangeAnnotationLevel = changeAnnotationLevel,
             showTabRhythm = showTabRhythm,
+            keepAwakeEnabled = keepAwakeEnabled,
             onOpenTuner = openTuner,
             onOpenMetronome = openMetronome,
             metronomeRunning = metronomeActive,
@@ -1853,6 +1916,8 @@ private fun LibraryScreen(
     onDelete: (LibraryEntry) -> Unit,
     onDeleteOriginal: (OriginalEntry) -> Unit,
     onExport: (LibraryEntry) -> Unit,
+    onExportOriginal: (OriginalEntry) -> Unit,
+    onRecognizeOriginal: (OriginalEntry) -> Unit,
     onAudioCheck: () -> Unit,
     onTuner: () -> Unit,
     onMetronome: () -> Unit,
@@ -1889,6 +1954,25 @@ private fun LibraryScreen(
             librarySearchText(it.name).contains(needle) ||
             librarySearchText(it.kind).contains(needle)
     }
+    // F-1：长按菜单、更多面板与删除确认都只活在本页；实际删除/导出仍回调根作用域。
+    var menuScore by remember { mutableStateOf<LibraryEntry?>(null) }
+    var menuOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
+    var deletingScore by remember { mutableStateOf<LibraryEntry?>(null) }
+    var deletingOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
+    var toolsMenuVisible by remember { mutableStateOf(false) }
+    PlatformBackHandler(
+        enabled = menuScore != null || menuOriginal != null || toolsMenuVisible ||
+            deletingScore != null || deletingOriginal != null,
+    ) {
+        when {
+            deletingScore != null -> deletingScore = null
+            deletingOriginal != null -> deletingOriginal = null
+            menuScore != null -> menuScore = null
+            menuOriginal != null -> menuOriginal = null
+            toolsMenuVisible -> toolsMenuVisible = false
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1916,41 +2000,11 @@ private fun LibraryScreen(
                 )
             }
             BasicText(
-                text = "听音自检",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(DISABLED_BG)
-                    .clickable(onClick = onAudioCheck)
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                style = TextStyle(fontSize = 14.sp, color = ACCENT),
-            )
-            Spacer(Modifier.width(10.dp))
-            BasicText(
                 text = "识别导入",
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(ACCENT)
                     .clickable(onClick = onRecognitionImport)
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                style = TextStyle(fontSize = 14.sp, color = Color.White),
-            )
-            Spacer(Modifier.width(10.dp))
-            BasicText(
-                text = if (importing) "导入中…" else "导入 MusicXML",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (importing) DISABLED_BG else ACCENT)
-                    .clickable(enabled = !importing, onClick = onImport)
-                    .padding(horizontal = 16.dp, vertical = 9.dp),
-                style = TextStyle(fontSize = 14.sp, color = if (importing) DISABLED_FG else Color.White),
-            )
-            Spacer(Modifier.width(10.dp))
-            BasicText(
-                text = "导入原乐谱",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(ACCENT)
-                    .clickable(onClick = onImportOriginal)
                     .padding(horizontal = 14.dp, vertical = 9.dp),
                 style = TextStyle(fontSize = 14.sp, color = Color.White),
             )
@@ -1960,13 +2014,13 @@ private fun LibraryScreen(
             MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
             Spacer(Modifier.width(12.dp))
             BasicText(
-                text = "设置",
+                text = "···",
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(DISABLED_BG)
-                    .clickable(onClick = onSettings)
+                    .clickable { toolsMenuVisible = true }
                     .padding(horizontal = 14.dp, vertical = 9.dp),
-                style = TextStyle(fontSize = 14.sp, color = ACCENT),
+                style = TextStyle(fontSize = 14.sp, color = ACCENT, fontWeight = FontWeight.Bold),
             )
         }
         if (queue.jobs.isNotEmpty()) {
@@ -2094,6 +2148,7 @@ private fun LibraryScreen(
                                     subtitle = "${entry.composer} · ${entry.summary}",
                                     badge = if (entry.source == LibrarySource.BUNDLED) "内置" else "用户",
                                     onClick = { onOpen(entry) },
+                                    onLongClick = { menuScore = entry },
                                 )
                             }
                             if (rowEntries.size == 1) Spacer(Modifier.weight(1f))
@@ -2106,7 +2161,7 @@ private fun LibraryScreen(
                             entry = entry,
                             onClick = { onOpen(entry) },
                             onDelete = if (entry.source == LibrarySource.USER) {
-                                { onDelete(entry) }
+                                { deletingScore = entry }
                             } else {
                                 null
                             },
@@ -2115,6 +2170,7 @@ private fun LibraryScreen(
                             } else {
                                 null
                             },
+                            onLongClick = { menuScore = entry },
                         )
                         Spacer(Modifier.height(10.dp))
                     }
@@ -2151,6 +2207,7 @@ private fun LibraryScreen(
                                         if (original.linkedScoreId == null) "未识别" else "已识别 → 指法谱",
                                     badge = "原谱",
                                     onClick = { onOpenOriginal(original) },
+                                    onLongClick = { menuOriginal = original },
                                 )
                             }
                             if (rowOriginals.size == 1) Spacer(Modifier.weight(1f))
@@ -2162,7 +2219,8 @@ private fun LibraryScreen(
                         OriginalRow(
                             entry = original,
                             onClick = { onOpenOriginal(original) },
-                            onDelete = { onDeleteOriginal(original) },
+                            onDelete = { deletingOriginal = original },
+                            onLongClick = { menuOriginal = original },
                         )
                         Spacer(Modifier.height(10.dp))
                     }
@@ -2171,8 +2229,90 @@ private fun LibraryScreen(
             }
         }
     }
+    // F-1：长按菜单、更多面板与删除确认都在库页之上；删除仍走既有二次确认。
+    menuScore?.let { entry ->
+        LibraryMenuOverlay(
+            title = entry.title,
+            subtitle = entry.composer,
+            items = scoreMenuCommands(entry).map { command ->
+                LibraryMenuItem(
+                    label = command.label,
+                    destructive = command == LibraryMenuCommand.DELETE,
+                    onClick = {
+                        when (command) {
+                            LibraryMenuCommand.OPEN -> onOpen(entry)
+                            LibraryMenuCommand.RECOGNIZE -> Unit
+                            LibraryMenuCommand.EXPORT -> onExport(entry)
+                            LibraryMenuCommand.DELETE -> deletingScore = entry
+                        }
+                    },
+                )
+            },
+            onDismiss = { menuScore = null },
+        )
+    }
+    menuOriginal?.let { original ->
+        LibraryMenuOverlay(
+            title = original.name,
+            subtitle = "${original.kind} · ${original.pageCount} 页 · 只读归档",
+            items = originalMenuCommands().map { command ->
+                LibraryMenuItem(
+                    label = command.label,
+                    destructive = command == LibraryMenuCommand.DELETE,
+                    onClick = {
+                        when (command) {
+                            LibraryMenuCommand.OPEN -> onOpenOriginal(original)
+                            LibraryMenuCommand.RECOGNIZE -> onRecognizeOriginal(original)
+                            LibraryMenuCommand.EXPORT -> onExportOriginal(original)
+                            LibraryMenuCommand.DELETE -> deletingOriginal = original
+                        }
+                    },
+                )
+            },
+            onDismiss = { menuOriginal = null },
+        )
+    }
+    if (toolsMenuVisible) {
+        LibraryMenuOverlay(
+            title = "更多",
+            subtitle = "导入 MusicXML、归档原乐谱、听音自检与设置",
+            items = buildList {
+                if (!importing) {
+                    add(LibraryMenuItem("导入 MusicXML") { onImport() })
+                }
+                add(LibraryMenuItem("导入原乐谱") { onImportOriginal() })
+                add(LibraryMenuItem("听音自检") { onAudioCheck() })
+                add(LibraryMenuItem("设置") { onSettings() })
+            },
+            onDismiss = { toolsMenuVisible = false },
+        )
+    }
+    deletingScore?.let { entry ->
+        LibraryDeleteConfirmDialog(
+            title = "删除这首指法谱？",
+            message = "将删除《${entry.title}》及其批注；原乐谱归档不受影响。",
+            onCancel = { deletingScore = null },
+            onDelete = {
+                deletingScore = null
+                onDelete(entry)
+            },
+        )
+    }
+    deletingOriginal?.let { original ->
+        LibraryDeleteConfirmDialog(
+            title = "删除这份原乐谱？",
+            message = "将删除原乐谱「${original.name}」及它与指法谱的链接；已生成的指法谱保留。",
+            onCancel = { deletingOriginal = null },
+            onDelete = {
+                deletingOriginal = null
+                onDeleteOriginal(original)
+            },
+        )
+    }
+    }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LibraryGridCard(
     modifier: Modifier,
@@ -2180,13 +2320,14 @@ private fun LibraryGridCard(
     subtitle: String,
     badge: String,
     onClick: () -> Unit,
+    onLongClick: () -> Unit = onClick,
 ) {
     Column(
         modifier = modifier
             .height(120.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(CARD)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 16.dp, vertical = 13.dp),
     ) {
         BasicText(
@@ -2233,18 +2374,20 @@ private fun LibraryFilterChip(label: String, active: Boolean = false, onClick: (
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun OriginalRow(
     entry: OriginalEntry,
     onClick: () -> Unit,
     onDelete: () -> Unit,
+    onLongClick: () -> Unit = onClick,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(CARD)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -2277,19 +2420,21 @@ private fun OriginalRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LibraryRow(
     entry: LibraryEntry,
     onClick: () -> Unit,
     onDelete: (() -> Unit)?,
     onExport: (() -> Unit)?,
+    onLongClick: () -> Unit = onClick,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(CARD)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -3068,6 +3213,7 @@ private fun ReaderScreen(
     annotationLevel: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     onChangeAnnotationLevel: (AnnotationLevel) -> Unit = {},
     showTabRhythm: Boolean = true,
+    keepAwakeEnabled: Boolean = false,
     onScoreSaved: () -> Unit = {},
     onOpenTuner: () -> Unit = {},
     onOpenMetronome: () -> Unit = {},
@@ -3085,6 +3231,9 @@ private fun ReaderScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var pageIndex by remember { mutableStateOf(initialPage.coerceAtLeast(0)) }
+    // F-1 / forScore：默认不显示工具栏，把面积全部让给谱面；轻点中间显示/收起，双击中间显示选项。
+    var chromeVisible by remember(entry.id) { mutableStateOf(false) }
+    var displayOptionsVisible by remember(entry.id) { mutableStateOf(false) }
     var player by remember { mutableStateOf<PlaybackPlayer?>(null) }
     var audioReady by remember { mutableStateOf(false) }
     var audioError by remember { mutableStateOf<String?>(null) }
@@ -3148,11 +3297,25 @@ private fun ReaderScreen(
     val effectiveAnnotation = if (editMode) AnnotationLevel.FULL else annotationLevel
 
     // 是否实际双页：显式指定优先，否则按方向；指法编辑与校准有侧栏，谱面只放单页。
-    val spreadWanted = spreadOverride ?: isLandscape
+    val spreadWanted = ReaderSpread.wantsSpread(isLandscape, document?.pageCount ?: 0, spreadOverride)
     val spreadActive = spreadWanted && !practiceMode && !editMode
     val spreadActiveNow = rememberUpdatedState(spreadActive)
     // 当前可见页（对开时两页）：批注撤销/清除与页码都按它算，不再只认左页。
     val visiblePages = ReaderSpread.visiblePages(pageIndex, document?.pageCount ?: 0, spreadActive)
+    // forScore 的隐形手势只在纯看谱时生效；批注、编辑、校准各自处理触摸。
+    val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode
+    val turnReaderPage: (ReaderTapZone) -> Unit = { zone ->
+        val doc = document
+        if (doc != null) {
+            when (zone) {
+                ReaderTapZone.PREVIOUS_PAGE ->
+                    ReaderSpread.previousStart(pageIndex, doc.pageCount, spreadActive)?.let { pageIndex = it }
+                ReaderTapZone.NEXT_PAGE ->
+                    ReaderSpread.nextStart(pageIndex, doc.pageCount, spreadActive)?.let { pageIndex = it }
+                ReaderTapZone.CENTER -> Unit
+            }
+        }
+    }
 
     // 换曲子时重新装载。读盘、求解都是 CPU/IO 活，必须离开主线程（A4：不在主线程调 solve）。
     LaunchedEffect(entry.id) {
@@ -3444,6 +3607,7 @@ private fun ReaderScreen(
             initialLocked = initialPerformanceLocked,
             metronomeRunning = metronomeRunning,
             showTabRhythm = showTabRhythm,
+            keepAwakeEnabled = keepAwakeEnabled,
             onOpenTuner = onOpenTuner,
             onOpenMetronome = onOpenMetronome,
             onExit = { performanceMode = false },
@@ -3622,29 +3786,32 @@ private fun ReaderScreen(
             .onSizeChanged { isLandscape = it.width > it.height }
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        TopBar(
-            entry = entry,
-            onBack = onBack,
-            onTuner = onOpenTuner,
-            onMetronome = onOpenMetronome,
-            metronomeRunning = metronomeRunning,
-            linkedOriginal = linkedOriginal,
-            onOpenOriginal = onOpenOriginal,
-            onPerformance = {
-                // 进演奏模式前先停掉整页播放：演奏模式有自己的自动推进，不让两套时钟一起跑。
-                exitPractice()
-                player?.let { p ->
-                    if (p.isPlaying) {
-                        p.pause()
-                        playing = false
+        if (chromeVisible) {
+            TopBar(
+                entry = entry,
+                pageLabel = document?.let { ReaderSpread.pageLabel(pageIndex, it.pageCount, spreadActive) },
+                onBack = onBack,
+                onTuner = onOpenTuner,
+                onMetronome = onOpenMetronome,
+                metronomeRunning = metronomeRunning,
+                linkedOriginal = linkedOriginal,
+                onOpenOriginal = onOpenOriginal,
+                onPerformance = {
+                    // 进演奏模式前先停掉整页播放：演奏模式有自己的自动推进，不让两套时钟一起跑。
+                    exitPractice()
+                    player?.let { p ->
+                        if (p.isPlaying) {
+                            p.pause()
+                            playing = false
+                        }
                     }
+                    performanceMode = true
+                },
+            )
+            if (queue.jobs.isNotEmpty()) {
+                Box(Modifier.padding(horizontal = 18.dp, vertical = 2.dp)) {
+                    RecognitionQueueBar(queue = queue, onOpen = onOpenQueue)
                 }
-                performanceMode = true
-            },
-        )
-        if (queue.jobs.isNotEmpty()) {
-            Box(Modifier.padding(horizontal = 18.dp, vertical = 2.dp)) {
-                RecognitionQueueBar(queue = queue, onOpen = onOpenQueue)
             }
         }
 
@@ -3678,6 +3845,7 @@ private fun ReaderScreen(
         }
         LaunchedEffect(readerZoom) { syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM) }
 
+        if (chromeVisible) {
         ReaderToolsBar(
             zoomPercent = readerZoomPercent,
             zoomMode = readerZoomMode,
@@ -3718,6 +3886,7 @@ private fun ReaderScreen(
                 pointerActive = false
             },
         )
+        }
 
         Box(
             modifier = Modifier
@@ -3754,6 +3923,40 @@ private fun ReaderScreen(
                                 annotationDoc = AnnotationEditing.addStroke(annotationDoc, stroke)
                             },
                             showTabRhythm = showTabRhythm,
+                            onTapZone = if (readerGesturesEnabled) {
+                                { zone ->
+                                    when (zone) {
+                                        ReaderTapZone.CENTER -> chromeVisible = !chromeVisible
+                                        else -> turnReaderPage(zone)
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                            onDoubleTapZone = if (readerGesturesEnabled) {
+                                { zone ->
+                                    when (zone) {
+                                        ReaderTapZone.CENTER -> displayOptionsVisible = true
+                                        else -> turnReaderPage(zone)
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                            onLongPress = if (readerGesturesEnabled) {
+                                {
+                                    annotationMode = true
+                                    pointerActive = false
+                                    chromeVisible = true
+                                }
+                            } else {
+                                null
+                            },
+                            onSwipe = if (readerGesturesEnabled) {
+                                { zone -> turnReaderPage(zone) }
+                            } else {
+                                null
+                            },
                         )
                     }
                     if (practiceMode) {
@@ -3931,12 +4134,27 @@ private fun ReaderScreen(
                             page(pageIndex)
                         }
                     }
+                    if (displayOptionsVisible) {
+                        ReaderDisplayOptionsOverlay(
+                            zoomMode = readerZoomMode,
+                            zoomPercent = readerZoomPercent,
+                            spread = spreadWanted,
+                            spreadEnabled = !practiceMode && !editMode,
+                            annotation = annotationLevel,
+                            onZoomMode = { mode -> setReaderZoomMode(mode) },
+                            onZoomOut = { applyReaderZoom(readerZoom / READER_ZOOM_STEP) },
+                            onZoomIn = { applyReaderZoom(readerZoom * READER_ZOOM_STEP) },
+                            onToggleSpread = { spreadOverride = !spreadWanted },
+                            onSelectAnnotation = onChangeAnnotationLevel,
+                            onDismiss = { displayOptionsVisible = false },
+                        )
+                    }
                 }
             }
         }
 
         val doc = document
-        if (doc != null) {
+        if (doc != null && chromeVisible) {
             PagerBar(
                 document = doc,
                 pageIndex = pageIndex,
@@ -4007,6 +4225,7 @@ private fun rateText(rate: Double): String {
 @Composable
 private fun TopBar(
     entry: LibraryEntry,
+    pageLabel: String?,
     onBack: () -> Unit,
     onTuner: () -> Unit,
     onMetronome: () -> Unit,
@@ -4019,55 +4238,75 @@ private fun TopBar(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(
-            text = "‹ 乐谱",
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onBack)
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-            style = TextStyle(fontSize = 15.sp, color = ACCENT),
-        )
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BasicText(
+                text = "‹ 乐谱",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onBack)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                style = TextStyle(fontSize = 15.sp, color = ACCENT),
+            )
+            if (linkedOriginal != null) {
+                Spacer(Modifier.width(4.dp))
+                BasicText(
+                    text = "原乐谱",
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(DISABLED_BG)
+                        .clickable { onOpenOriginal(linkedOriginal) }
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    style = TextStyle(fontSize = 13.sp, color = ACCENT),
+                    maxLines = 1,
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.weight(2f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             BasicText(
                 text = entry.title,
                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            BasicText(
-                text = entry.composer,
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (pageLabel != null) {
+                Spacer(Modifier.height(2.dp))
+                BasicText(
+                    text = pageLabel,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(DISABLED_BG)
+                        .padding(horizontal = 10.dp, vertical = 3.dp),
+                    style = TextStyle(fontSize = 12.sp, color = ACCENT),
+                    maxLines = 1,
+                )
+            }
         }
-        if (linkedOriginal != null) {
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TunerIconButton(onClick = onTuner)
+            Spacer(Modifier.width(8.dp))
+            MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
             Spacer(Modifier.width(10.dp))
             BasicText(
-                text = "原乐谱",
+                text = "演奏",
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(DISABLED_BG)
-                    .clickable { onOpenOriginal(linkedOriginal) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
-                style = TextStyle(fontSize = 13.sp, color = ACCENT),
+                    .background(ACCENT)
+                    .clickable(onClick = onPerformance)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                style = TextStyle(fontSize = 14.sp, color = Color.White),
                 maxLines = 1,
             )
         }
-        TunerIconButton(onClick = onTuner)
-        Spacer(Modifier.width(8.dp))
-        MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
-        Spacer(Modifier.width(10.dp))
-        BasicText(
-            text = "演奏",
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .background(ACCENT)
-                .clickable(onClick = onPerformance)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            style = TextStyle(fontSize = 14.sp, color = Color.White),
-        )
     }
 }
 
@@ -4086,6 +4325,10 @@ private fun PagePane(
     practiceMarks: List<PracticeMark> = emptyList(),
     onStrokeCommitted: (AnnotationStroke) -> Unit,
     showTabRhythm: Boolean = true,
+    onTapZone: ((ReaderTapZone) -> Unit)? = null,
+    onDoubleTapZone: ((ReaderTapZone) -> Unit)? = null,
+    onLongPress: (() -> Unit)? = null,
+    onSwipe: ((ReaderTapZone) -> Unit)? = null,
 ) {
     val pageAspect = (document.layout.viewport.width_px / document.layout.viewport.height_px).toFloat()
     val safeIndex = pageIndex.coerceIn(0, (document.pageCount - 1).coerceAtLeast(0))
@@ -4095,7 +4338,30 @@ private fun PagePane(
     val horizontalScroll = rememberScrollState()
     val latestZoom by rememberUpdatedState(zoom)
     val latestOnZoomChange by rememberUpdatedState(onZoomChange)
+    val latestOnTapZone by rememberUpdatedState(onTapZone)
+    val latestOnDoubleTapZone by rememberUpdatedState(onDoubleTapZone)
+    val latestOnLongPress by rememberUpdatedState(onLongPress)
+    val latestOnSwipe by rememberUpdatedState(onSwipe)
     val pinchScope = rememberCoroutineScope()
+    val tapDetector = if (onTapZone != null || onDoubleTapZone != null || onLongPress != null) {
+        Modifier.pointerInput(Unit) {
+            detectTapGestures(
+                onDoubleTap = { position ->
+                    latestOnDoubleTapZone?.invoke(
+                        readerTapZone(position.x, size.width.toFloat()),
+                    )
+                },
+                onLongPress = { latestOnLongPress?.invoke() },
+                onTap = { position ->
+                    latestOnTapZone?.invoke(
+                        readerTapZone(position.x, size.width.toFloat()),
+                    )
+                },
+            )
+        }
+    } else {
+        Modifier
+    }
     LaunchedEffect(pageIndex) {
         horizontalScroll.scrollTo(0)
         verticalScroll.scrollTo(0)
@@ -4115,7 +4381,8 @@ private fun PagePane(
                 .horizontalScroll(horizontalScroll)
                 .pointerInput(Unit) {
                     awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var multiTouch = false
                         var pinching = false
                         var pinchReady = false
                         var startDistance = 0f
@@ -4125,6 +4392,7 @@ private fun PagePane(
                             val event = awaitPointerEvent()
                             val pressed = event.changes.filter { it.pressed }
                             if (pressed.size >= 2) {
+                                multiTouch = true
                                 val distance = hypot(
                                     (pressed[0].position.x - pressed[1].position.x).toDouble(),
                                     (pressed[0].position.y - pressed[1].position.y).toDouble(),
@@ -4178,11 +4446,19 @@ private fun PagePane(
                                 pinchReady = false
                                 if (pressed.isEmpty()) break
                             } else if (pressed.isEmpty()) {
+                                if (!multiTouch && horizontalScroll.maxValue == 0) {
+                                    val up = event.changes.firstOrNull()?.position ?: down.position
+                                    readerSwipeZone(
+                                        dx = up.x - down.position.x,
+                                        dy = up.y - down.position.y,
+                                        width = size.width.toFloat(),
+                                    )?.let { latestOnSwipe?.invoke(it) }
+                                }
                                 break
                             }
                         }
                     }
-                },
+                }.then(tapDetector),
         ) {
             Box(
                 modifier = Modifier
