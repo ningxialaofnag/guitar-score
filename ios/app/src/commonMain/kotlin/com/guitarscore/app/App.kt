@@ -404,8 +404,15 @@ fun GuitarScoreApp(
     initialMetronomeStart: Boolean = false,
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
+    val originalLibrary = remember { OriginalLibrary(platformOriginalScoreStore()) }
     val scope = rememberCoroutineScope()
     var userEntries by remember { mutableStateOf<List<LibraryEntry>>(emptyList()) }
+    var originalEntries by remember { mutableStateOf<List<OriginalEntry>>(emptyList()) }
+    var selectedOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
+    var originalBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var originalLoadError by remember { mutableStateOf<String?>(null) }
+    var originalPages by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var libraryFilter by remember { mutableStateOf(LibraryFilter.ALL) }
     var importing by remember { mutableStateOf(false) }
     var libraryError by remember { mutableStateOf<String?>(null) }
     var libraryExportMessage by remember { mutableStateOf<String?>(null) }
@@ -497,7 +504,7 @@ fun GuitarScoreApp(
     // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
         enabled = audioCheck || tunerOpen || metronomeOpen || showAbout || showSettings ||
-            omrState != null || importChooser || selectedId != null,
+            omrState != null || importChooser || selectedOriginal != null || selectedId != null,
     ) {
         when {
             pendingOmrLeave != null -> pendingOmrLeave = null
@@ -519,6 +526,7 @@ fun GuitarScoreApp(
                 importError = null
                 importChooser = false
             }
+            selectedOriginal != null -> selectedOriginal = null
             selectedId != null -> selectedId = null
         }
     }
@@ -623,6 +631,9 @@ fun GuitarScoreApp(
             library.adoptPendingImports()
             library.entries()
         }
+        originalEntries = withContext(Dispatchers.Default) {
+            runCatching { originalLibrary.entries() }.getOrDefault(emptyList())
+        }
     }
 
     LaunchedEffect(initialOmrDemo) {
@@ -640,6 +651,19 @@ fun GuitarScoreApp(
                     autoContinueAfterGate = initialOmrPreview && initialOmrPreviewAuto,
                 )
             }
+        }
+    }
+
+    LaunchedEffect(selectedOriginal?.id) {
+        val active = selectedOriginal
+        originalBytes = null
+        originalLoadError = null
+        if (active != null) {
+            val result = withContext(Dispatchers.Default) {
+                runCatching { originalLibrary.readBytes(active.id) }
+            }
+            result.onSuccess { if (it == null) originalLoadError = "找不到原乐谱文件" else originalBytes = it }
+                .onFailure { originalLoadError = it.message ?: "读取原乐谱失败" }
         }
     }
 
@@ -747,7 +771,18 @@ fun GuitarScoreApp(
                             val xml = MusicXmlWriter.write(ready.model.score)
                             library.importScore(xml.encodeToByteArray())
                         }
+                        withContext(Dispatchers.Default) {
+                            val original = runCatching {
+                                originalLibrary.import(ready.model.file.name, ready.model.file.bytes)
+                            }.getOrNull()
+                            if (original != null) {
+                                originalLibrary.link(original.id, imported.id)
+                            }
+                        }
                         userEntries = withContext(Dispatchers.Default) { library.entries() }
+                        originalEntries = withContext(Dispatchers.Default) {
+                            runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                        }
                         val current = omrState
                         if (current is OmrUiState.Ready) {
                             omrState = current.copy(savedScoreId = imported.id, saveError = null)
@@ -1113,7 +1148,7 @@ fun GuitarScoreApp(
             when (pending) {
                 OmrPendingLeave.BackToLibrary -> {
                     title = "本页还没保存"
-                    message = "返回曲库会丢掉这一页的识别结果和未保存的修改。\n若要保留，请先点「继续校对」，再保存到曲库。"
+                    message = "返回乐谱会丢掉这一页的识别结果和未保存的修改。\n若要保留，请先点「继续校对」，再保存到乐谱。"
                     leaveLabel = "放弃并离开"
                 }
                 is OmrPendingLeave.SwitchPage -> {
@@ -1148,15 +1183,71 @@ fun GuitarScoreApp(
     val allEntries = BundledLibrary.entries + userEntries
     val selected = allEntries.firstOrNull { it.id == selectedId }
 
+    val activeOriginal = selectedOriginal
+    if (activeOriginal != null) {
+        val bytes = originalBytes
+        if (bytes == null) {
+            Box(
+                modifier = Modifier.fillMaxSize().background(PAPER),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    BasicText(
+                        text = originalLoadError?.let { "原乐谱读取失败：$it" } ?: "正在读取原乐谱…",
+                        style = TextStyle(fontSize = 16.sp, color = if (originalLoadError != null) Color(0xFFB3261E) else MUTED),
+                    )
+                    BasicText(
+                        text = "‹ 返回乐谱",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(DISABLED_BG)
+                            .clickable { selectedOriginal = null }
+                            .padding(horizontal = 14.dp, vertical = 9.dp),
+                        style = TextStyle(fontSize = 14.sp, color = ACCENT),
+                    )
+                }
+            }
+            return
+        }
+        OriginalViewerScreen(
+            entry = activeOriginal,
+            bytes = bytes,
+            initialPage = originalPages[activeOriginal.id] ?: 0,
+            linkedScoreTitle = activeOriginal.linkedScoreId?.let { id ->
+                allEntries.firstOrNull { it.id == id }?.title
+            },
+            onPageChange = { page -> originalPages = originalPages + (activeOriginal.id to page) },
+            onOpenScore = { scoreId ->
+                selectedOriginal = null
+                selectedId = scoreId
+            },
+            onRecognizeThisPage = { page ->
+                val file = PickedRecognitionFile(activeOriginal.name, bytes)
+                lastOmrFile = file
+                selectedOriginal = null
+                startRecognition(file, page, stopAtQualityGate = true)
+            },
+            onBack = { selectedOriginal = null },
+        )
+        return
+    }
+
     Box(Modifier.fillMaxSize()) {
     if (selected == null) {
         LibraryScreen(
             entries = allEntries,
+            originalEntries = originalEntries,
+            filter = libraryFilter,
+            onFilterChange = { libraryFilter = it },
             importing = importing,
             error = libraryError,
             exportMessage = libraryExportMessage,
             exportFailed = libraryExportFailed,
             onOpen = { entry -> selectedId = entry.id },
+            onOpenOriginal = { original -> selectedOriginal = original },
             onImport = {
                 libraryError = null
                 pickScoreFile { bytes ->
@@ -1176,11 +1267,48 @@ fun GuitarScoreApp(
                     }
                 }
             },
+            onImportOriginal = {
+                libraryError = null
+                pickRecognitionSource(RecognitionSource.FILE) { result ->
+                    when (result) {
+                        is RecognitionPickResult.Picked -> {
+                            val file = result.file
+                            scope.launch {
+                                try {
+                                    withContext(Dispatchers.Default) {
+                                        originalLibrary.import(file.name, file.bytes)
+                                    }
+                                    originalEntries = withContext(Dispatchers.Default) {
+                                        runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                                    }
+                                } catch (t: Throwable) {
+                                    libraryError = "导入原乐谱失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                                }
+                            }
+                        }
+                        RecognitionPickResult.Cancelled -> Unit
+                        is RecognitionPickResult.Unavailable ->
+                            libraryError = "导入原乐谱不可用：${result.message}"
+                        is RecognitionPickResult.Failed ->
+                            libraryError = "导入原乐谱失败：${result.message}"
+                    }
+                }
+            },
             onDelete = { entry ->
                 libraryError = null
                 scope.launch {
                     withContext(Dispatchers.Default) { library.delete(entry.id) }
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
+                }
+            },
+            onDeleteOriginal = { original ->
+                libraryError = null
+                scope.launch {
+                    withContext(Dispatchers.Default) { originalLibrary.delete(original.id) }
+                    originalEntries = withContext(Dispatchers.Default) {
+                        runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                    }
+                    originalPages = originalPages - original.id
                 }
             },
             onExport = { entry ->
@@ -1248,6 +1376,8 @@ fun GuitarScoreApp(
             onOpenTuner = openTuner,
             onOpenMetronome = openMetronome,
             metronomeRunning = metronomeActive,
+            linkedOriginal = originalEntries.firstOrNull { it.linkedScoreId == selected.id },
+            onOpenOriginal = { original -> selectedOriginal = original },
             onScoreSaved = {
                 scope.launch {
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
@@ -1307,7 +1437,7 @@ private fun RecognitionImportScreen(
                 )
             }
             BasicText(
-                text = "返回曲库",
+                text = "返回乐谱",
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(DISABLED_BG)
@@ -1352,16 +1482,28 @@ private fun RecognitionImportScreen(
     }
 }
 
+private enum class LibraryFilter(val label: String) {
+    ALL("全部"),
+    FINGERED("指法谱"),
+    ORIGINALS("原乐谱"),
+}
+
 @Composable
 private fun LibraryScreen(
     entries: List<LibraryEntry>,
+    originalEntries: List<OriginalEntry>,
+    filter: LibraryFilter,
+    onFilterChange: (LibraryFilter) -> Unit,
     importing: Boolean,
     error: String?,
     exportMessage: String?,
     exportFailed: Boolean,
     onOpen: (LibraryEntry) -> Unit,
+    onOpenOriginal: (OriginalEntry) -> Unit,
     onImport: () -> Unit,
+    onImportOriginal: () -> Unit,
     onDelete: (LibraryEntry) -> Unit,
+    onDeleteOriginal: (OriginalEntry) -> Unit,
     onExport: (LibraryEntry) -> Unit,
     onAudioCheck: () -> Unit,
     onTuner: () -> Unit,
@@ -1372,6 +1514,7 @@ private fun LibraryScreen(
 ) {
     val bundledCount = entries.count { it.source == LibrarySource.BUNDLED }
     val userCount = entries.count { it.source == LibrarySource.USER }
+    val originalCount = originalEntries.size
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1384,7 +1527,7 @@ private fun LibraryScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 BasicText(
-                    text = "曲库",
+                    text = "乐谱",
                     style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
                 )
                 Spacer(Modifier.height(6.dp))
@@ -1392,6 +1535,10 @@ private fun LibraryScreen(
                     text = "$bundledCount 首内置示范曲（公有领域）" +
                         if (userCount > 0) " · $userCount 首用户导入" else "",
                     style = TextStyle(fontSize = 14.sp, color = MUTED),
+                )
+                BasicText(
+                    text = "原乐谱 $originalCount 份（只读归档，可在查看器里识别）",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
             }
             BasicText(
@@ -1422,6 +1569,16 @@ private fun LibraryScreen(
                     .clickable(enabled = !importing, onClick = onImport)
                     .padding(horizontal = 16.dp, vertical = 9.dp),
                 style = TextStyle(fontSize = 14.sp, color = if (importing) DISABLED_FG else Color.White),
+            )
+            Spacer(Modifier.width(10.dp))
+            BasicText(
+                text = "导入原乐谱",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(ACCENT)
+                    .clickable(onClick = onImportOriginal)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = Color.White),
             )
             Spacer(Modifier.width(12.dp))
             TunerIconButton(onClick = onTuner)
@@ -1455,6 +1612,24 @@ private fun LibraryScreen(
                 ),
             )
         }
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (option in LibraryFilter.entries) {
+                LibraryFilterChip(
+                    label = option.label,
+                    active = filter == option,
+                ) { onFilterChange(option) }
+            }
+            BasicText(
+                text = "原乐谱只读保存；指法谱仍是 MusicXML。",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                modifier = Modifier.padding(start = 6.dp),
+            )
+        }
         Spacer(Modifier.height(18.dp))
         Column(
             modifier = Modifier
@@ -1462,24 +1637,115 @@ private fun LibraryScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
         ) {
-            for (entry in entries) {
-                LibraryRow(
-                    entry = entry,
-                    onClick = { onOpen(entry) },
-                    onDelete = if (entry.source == LibrarySource.USER) {
-                        { onDelete(entry) }
-                    } else {
-                        null
-                    },
-                    onExport = if (entry.source == LibrarySource.USER) {
-                        { onExport(entry) }
-                    } else {
-                        null
-                    },
+            if (filter != LibraryFilter.ORIGINALS) {
+                BasicText(
+                    text = "指法谱 · ${entries.size} 首",
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
+                    modifier = Modifier.padding(bottom = 6.dp),
                 )
-                Spacer(Modifier.height(10.dp))
+                for (entry in entries) {
+                    LibraryRow(
+                        entry = entry,
+                        onClick = { onOpen(entry) },
+                        onDelete = if (entry.source == LibrarySource.USER) {
+                            { onDelete(entry) }
+                        } else {
+                            null
+                        },
+                        onExport = if (entry.source == LibrarySource.USER) {
+                            { onExport(entry) }
+                        } else {
+                            null
+                        },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
+            }
+            if (filter != LibraryFilter.FINGERED) {
+                BasicText(
+                    text = "原乐谱 · $originalCount 份（PDF / 图片，只读）",
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
+                    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
+                )
+                if (originalEntries.isEmpty()) {
+                    BasicText(
+                        text = "还没有原乐谱。点顶部「导入原乐谱」可归档 PDF / 图片，再在查看器里识别。",
+                        style = TextStyle(fontSize = 13.sp, color = MUTED),
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                }
+                for (original in originalEntries) {
+                    OriginalRow(
+                        entry = original,
+                        onClick = { onOpenOriginal(original) },
+                        onDelete = { onDeleteOriginal(original) },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun LibraryFilterChip(label: String, active: Boolean, onClick: () -> Unit) {
+    BasicText(
+        text = label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (active) ACCENT else DISABLED_BG)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 15.dp, vertical = 7.dp),
+        style = TextStyle(
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (active) Color.White else INK,
+        ),
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun OriginalRow(
+    entry: OriginalEntry,
+    onClick: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(CARD)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            BasicText(
+                text = entry.name,
+                style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(4.dp))
+            val link = entry.linkedScoreId?.let { " · 已识别 → 指法谱" } ?: " · 未识别"
+            BasicText(
+                text = "${entry.kind} · ${entry.pageCount} 页 · 只读$link",
+                style = TextStyle(fontSize = 13.sp, color = MUTED),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        BasicText(
+            text = "删除",
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(DISABLED_BG)
+                .clickable(onClick = onDelete)
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+            style = TextStyle(fontSize = 13.sp, color = DISABLED_FG),
+        )
     }
 }
 
@@ -1609,7 +1875,7 @@ private fun AudioCheckScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
-                text = "← 曲库",
+                text = "← 乐谱",
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(DISABLED_BG)
@@ -1990,13 +2256,13 @@ private fun PracticeSidePanel(
             )
             Spacer(Modifier.height(4.dp))
             BasicText(
-                text = "把这次演奏听到的音整理成可编辑谱面草稿并存入曲库。不检测休止，" +
+                text = "把这次演奏听到的音整理成可编辑谱面草稿并存入乐谱。不检测休止，" +
                     "复调或节奏没落在网格上会要求人工校对。",
                 style = TextStyle(fontSize = 11.sp, color = MUTED, lineHeight = 16.sp),
             )
             Spacer(Modifier.height(6.dp))
             PanelButton(
-                label = if (transcriptionBusy) "正在导出…" else "导出转谱到曲库",
+                label = if (transcriptionBusy) "正在导出…" else "导出转谱到乐谱",
                 enabled = !transcriptionBusy,
                 onClick = onExportTranscription,
             )
@@ -2278,6 +2544,8 @@ private fun ReaderScreen(
     onOpenTuner: () -> Unit = {},
     onOpenMetronome: () -> Unit = {},
     metronomeRunning: Boolean = false,
+    linkedOriginal: OriginalEntry? = null,
+    onOpenOriginal: (OriginalEntry) -> Unit = {},
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -2830,6 +3098,8 @@ private fun ReaderScreen(
             onTuner = onOpenTuner,
             onMetronome = onOpenMetronome,
             metronomeRunning = metronomeRunning,
+            linkedOriginal = linkedOriginal,
+            onOpenOriginal = onOpenOriginal,
             onPerformance = {
                 // 进演奏模式前先停掉整页播放：演奏模式有自己的自动推进，不让两套时钟一起跑。
                 exitPractice()
@@ -3049,7 +3319,7 @@ private fun ReaderScreen(
                                                 val report = outcome.transcription.report
                                                 transcriptionMessage = buildString {
                                                     append(
-                                                        "已保存到曲库：${outcome.saved.title}" +
+                                                        "已保存到乐谱：${outcome.saved.title}" +
                                                             "（${report.measures} 小节 / ${report.acceptedNotes} 个音）",
                                                     )
                                                     if (report.needsReview) {
@@ -3206,6 +3476,8 @@ private fun TopBar(
     onTuner: () -> Unit,
     onMetronome: () -> Unit,
     metronomeRunning: Boolean,
+    linkedOriginal: OriginalEntry? = null,
+    onOpenOriginal: (OriginalEntry) -> Unit = {},
     onPerformance: () -> Unit,
 ) {
     Row(
@@ -3213,7 +3485,7 @@ private fun TopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(
-            text = "‹ 曲库",
+            text = "‹ 乐谱",
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
                 .clickable(onClick = onBack)
@@ -3233,6 +3505,19 @@ private fun TopBar(
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (linkedOriginal != null) {
+            Spacer(Modifier.width(10.dp))
+            BasicText(
+                text = "原乐谱",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(DISABLED_BG)
+                    .clickable { onOpenOriginal(linkedOriginal) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                style = TextStyle(fontSize = 13.sp, color = ACCENT),
+                maxLines = 1,
             )
         }
         TunerIconButton(onClick = onTuner)

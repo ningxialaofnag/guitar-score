@@ -185,7 +185,7 @@ internal fun ProofreadingScreen(
             when (state) {
                 is OmrUiState.Running -> PillButton("取消", enabled = true, onClick = onCancel)
                 is OmrUiState.QualityGate -> {
-                    PillButton("返回曲库", enabled = true, onClick = onBack)
+                    PillButton("返回乐谱", enabled = true, onClick = onBack)
                     Spacer(Modifier.width(8.dp))
                     PillButton("开始识别", enabled = true, onClick = onStartRecognition)
                 }
@@ -206,7 +206,7 @@ internal fun ProofreadingScreen(
                         PillButton("↷", enabled = state.history.canRedo, onClick = onRedo)
                         Spacer(Modifier.width(8.dp))
                     }
-                    PillButton("返回曲库", enabled = true, onClick = onBack)
+                    PillButton("返回乐谱", enabled = true, onClick = onBack)
                     Spacer(Modifier.width(8.dp))
                     if (state is OmrUiState.Ready) {
                         if (state.savedScoreId != null) {
@@ -216,7 +216,7 @@ internal fun ProofreadingScreen(
                                 it.severity == IssueSeverity.ERROR && issueKey(it) !in state.acknowledged
                             }
                             PillButton(
-                                text = if (unresolved > 0) "保存到曲库（待处理 $unresolved）" else "保存到曲库",
+                                text = if (unresolved > 0) "保存到乐谱（待处理 $unresolved）" else "保存到乐谱",
                                 enabled = unresolved == 0,
                                 onClick = onSave,
                             )
@@ -435,7 +435,7 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
                 )
                 Spacer(Modifier.height(6.dp))
                 BasicText(
-                    text = "点右上角「返回曲库」后重新选择来源即可重拍/重选。",
+                    text = "点右上角「返回乐谱」后重新选择来源即可重拍/重选。",
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
             }
@@ -497,7 +497,7 @@ private fun FailedPanel(state: OmrUiState.Failed, onRetry: () -> Unit, onBack: (
         Row {
             PillButton("重试", enabled = true, onClick = onRetry)
             Spacer(Modifier.width(10.dp))
-            PillButton("返回曲库", enabled = true, onClick = onBack)
+            PillButton("返回乐谱", enabled = true, onClick = onBack)
         }
     }
 }

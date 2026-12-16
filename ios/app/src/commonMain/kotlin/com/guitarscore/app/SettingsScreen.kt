@@ -57,7 +57,7 @@ internal fun SettingsScreen(
                 modifier = Modifier.weight(1f),
             )
             BasicText(
-                text = "返回曲库",
+                text = "返回乐谱",
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(ACCENT)
