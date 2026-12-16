@@ -2393,4 +2393,28 @@ class ProofreadingFlowTest {
         )
     }
 
+    @Test
+    fun measureChoicesGiveDisplayNumberAndFirstEventForEmptyMeasures() {
+        val parsed = MusicXmlScoreParser().parse(
+            insertableMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val inserted = assertNotNull(ProofreadingEdits.insertEmptyMeasure(parsed, 1))
+        val choices = ProofreadingEdits.measureChoices(inserted)
+        assertEquals(listOf("1", "2", "2a", "3"), choices.map { it.number })
+        assertEquals(listOf(4, 4, 0, 4), choices.map { it.eventCount })
+        assertEquals(
+            listOf("n1-0-1", "n1-1-1", null, "n1-2-1"),
+            choices.map { it.firstEventId },
+            "空小节没有可选事件；后面的小节跳转要选它自己的第一个事件",
+        )
+        assertEquals(listOf(false, false, true, false), choices.map { it.isEmpty })
+
+        val filled = assertNotNull(ProofreadingEdits.addFirstNoteToEmptyMeasure(inserted, 2))
+        val filledChoice = ProofreadingEdits.measureChoices(filled.score)[2]
+        assertEquals(1, filledChoice.eventCount)
+        assertEquals(filled.noteId, filledChoice.firstEventId)
+        assertFalse(filledChoice.isEmpty)
+    }
+
 }
