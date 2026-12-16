@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,10 +25,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -322,7 +326,9 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
                 .padding(10.dp),
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val rect = fitRect(inspection.decoded.width, inspection.decoded.height, size.width, size.height)
+                val rect = ProofreadingViewport.fit(
+                    inspection.decoded.width, inspection.decoded.height, size.width, size.height,
+                )
                 if (rect.width <= 0f || rect.height <= 0f) return@Canvas
                 drawImage(
                     image = inspection.decoded.bitmap,
@@ -524,6 +530,9 @@ private fun ReadyPanel(
     var navigatedMeasureIndex by remember(model.decoded) { mutableStateOf<Int?>(null) }
     val selectedMeasureIndex = (selectedEvent?.measure_index ?: navigatedMeasureIndex ?: 0)
         .coerceIn(0, max(0, model.score.measures.size - 1))
+    // 原图缩放：默认整页适应；换页重新识别会回到 1 倍，修改乐谱不丢档位。
+    var pageZoomIndex by remember(model.decoded) { mutableStateOf(0) }
+    val pageZoom = PROOFREADING_ZOOM_STEPS[pageZoomIndex.coerceIn(0, PROOFREADING_ZOOM_STEPS.lastIndex)]
     val selectMeasure: (Int) -> Unit = { index ->
         val choice = measureChoices.getOrNull(index)
         if (choice != null) {
@@ -559,10 +568,40 @@ private fun ReadyPanel(
                 }
                 Spacer(Modifier.height(6.dp))
             }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicText(
+                    text = "原图",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                    modifier = Modifier.width(30.dp),
+                )
+                SmallButton("缩小", pageZoomIndex > 0) { pageZoomIndex -= 1 }
+                BasicText(
+                    text = "${(pageZoom * 100).roundToInt()}%",
+                    style = TextStyle(fontSize = 12.sp, color = INK),
+                    modifier = Modifier.width(40.dp),
+                )
+                SmallButton("放大", pageZoomIndex < PROOFREADING_ZOOM_STEPS.lastIndex) { pageZoomIndex += 1 }
+                SmallButton("适应", pageZoomIndex != 0) { pageZoomIndex = 0 }
+                BasicText(
+                    text = if (pageZoom > 1f) {
+                        "放大后可拖动平移；点音符框仍可选中"
+                    } else {
+                        "整页适应窗口；放大对照原图细节"
+                    },
+                    style = TextStyle(fontSize = 10.sp, color = MUTED),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(4.dp))
             PageOverlay(
                 model = model,
                 selectedNoteId = selectedId,
                 onSelectNote = { selectedNoteId = it },
+                zoom = pageZoom,
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
             Spacer(Modifier.height(6.dp))
@@ -1736,26 +1775,14 @@ private fun IssueCard(
     }
 }
 
-private data class FitRect(val left: Float, val top: Float, val width: Float, val height: Float)
-
-private fun fitRect(imageWidth: Int, imageHeight: Int, canvasWidth: Float, canvasHeight: Float): FitRect {
-    if (imageWidth <= 0 || imageHeight <= 0 || canvasWidth <= 0f || canvasHeight <= 0f) {
-        return FitRect(0f, 0f, 0f, 0f)
-    }
-    val scale = min(canvasWidth / imageWidth.toFloat(), canvasHeight / imageHeight.toFloat())
-    val w = imageWidth * scale
-    val h = imageHeight * scale
-    return FitRect((canvasWidth - w) / 2f, (canvasHeight - h) / 2f, w, h)
-}
-
 @Composable
 private fun PageOverlay(
     model: ProofreadingModel,
     selectedNoteId: String?,
     onSelectNote: (String) -> Unit,
+    zoom: Float,
     modifier: Modifier = Modifier,
 ) {
-    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     val currentIds = model.score.measures
         .flatMap { it.voices }
         .flatMap { it.events }
@@ -1768,70 +1795,140 @@ private fun PageOverlay(
             ?.removePrefix("rest-")
         restNoteId == null || restNoteId in currentIds
     }
-    Canvas(
-        modifier = modifier
-            .onSizeChanged { canvasSize = it }
-            .pointerInput(model, canvasSize) {
-                detectTapGestures { position ->
-                    val rect = fitRect(
-                        model.decoded.width, model.decoded.height,
-                        canvasSize.width.toFloat(), canvasSize.height.toFloat(),
-                    )
-                    if (rect.width <= 0f) return@detectTapGestures
-                    val nx = ((position.x - rect.left) / rect.width).coerceIn(0f, 1f)
-                    val ny = ((position.y - rect.top) / rect.height).coerceIn(0f, 1f)
-                    // Nearest recognized-note bbox center in normalized coordinates.
-                    var best: String? = null
-                    var bestDistance = Float.MAX_VALUE
-                    for (note in notes) {
-                        val b = note.bbox
-                        val cx = (b.x + b.width / 2).toFloat()
-                        val cy = (b.y + b.height / 2).toFloat()
-                        val dx = nx - cx
-                        val dy = ny - cy
-                        val dist = dx * dx + dy * dy
-                        if (dist < bestDistance) {
-                            bestDistance = dist
-                            best = note.note_id
+    BoxWithConstraints(modifier = modifier) {
+        val hScroll = rememberScrollState()
+        val vScroll = rememberScrollState()
+        val density = LocalDensity.current
+        val viewportWidth = with(density) { maxWidth.toPx() }
+        val viewportHeight = with(density) { maxHeight.toPx() }
+        val contentWidth = maxWidth * zoom
+        val contentHeight = maxHeight * zoom
+        fun noteCenterInCanvas(noteId: String): Pair<Float, Float>? {
+            val box = notes.firstOrNull { it.note_id == noteId }?.bbox ?: return null
+            val rect = ProofreadingViewport.fit(
+                model.decoded.width, model.decoded.height,
+                viewportWidth * zoom, viewportHeight * zoom,
+            )
+            if (rect.width <= 0f || rect.height <= 0f) return null
+            val cx = rect.left + (box.x + box.width / 2).toFloat() * rect.width
+            val cy = rect.top + (box.y + box.height / 2).toFloat() * rect.height
+            return cx to cy
+        }
+        fun noteFullyVisible(noteId: String): Boolean {
+            val box = notes.firstOrNull { it.note_id == noteId }?.bbox ?: return true
+            val rect = ProofreadingViewport.fit(
+                model.decoded.width, model.decoded.height,
+                viewportWidth * zoom, viewportHeight * zoom,
+            )
+            if (rect.width <= 0f || rect.height <= 0f) return true
+            val left = rect.left + box.x.toFloat() * rect.width
+            val top = rect.top + box.y.toFloat() * rect.height
+            val right = left + box.width.toFloat() * rect.width
+            val bottom = top + box.height.toFloat() * rect.height
+            return left >= hScroll.value && right <= hScroll.value + viewportWidth &&
+                top >= vScroll.value && bottom <= vScroll.value + viewportHeight
+        }
+        suspend fun centerOn(noteId: String?): Boolean {
+            val center = noteId?.let { noteCenterInCanvas(it) } ?: return false
+            hScroll.scrollTo((center.first - viewportWidth / 2f).roundToInt())
+            vScroll.scrollTo((center.second - viewportHeight / 2f).roundToInt())
+            return true
+        }
+        // 档位变化后把滚动位置放到选中音（没有就放整页）的正中，避免只看到原图左上角；
+        // 等一帧让滚动容器完成布局，maxValue 才是新的上限。
+        LaunchedEffect(zoom) {
+            withFrameNanos { }
+            if (!centerOn(selectedNoteId) || zoom <= 1f) {
+                hScroll.scrollTo(((viewportWidth * (zoom - 1f)) / 2f).roundToInt())
+                vScroll.scrollTo(((viewportHeight * (zoom - 1f)) / 2f).roundToInt())
+            }
+        }
+        // 放大状态下从右栏选中一个不在视野里的音时，把它滚到视野中间；
+        // 已经完整可见的音不动，免得点原图选中时页面在手指下跳走。
+        LaunchedEffect(selectedNoteId, zoom, viewportWidth, viewportHeight) {
+            if (zoom <= 1f) return@LaunchedEffect
+            val noteId = selectedNoteId ?: return@LaunchedEffect
+            withFrameNanos { }
+            if (noteFullyVisible(noteId)) return@LaunchedEffect
+            centerOn(noteId)
+        }
+        var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .horizontalScroll(hScroll)
+                .verticalScroll(vScroll),
+        ) {
+            Canvas(
+                modifier = Modifier
+                    .width(contentWidth)
+                    .height(contentHeight)
+                    .onSizeChanged { canvasSize = it }
+                    .pointerInput(model, canvasSize) {
+                        detectTapGestures { position ->
+                            val point = ProofreadingViewport.normalizeTap(
+                                model.decoded.width, model.decoded.height,
+                                canvasSize.width.toFloat(), canvasSize.height.toFloat(),
+                                position.x, position.y,
+                            ) ?: return@detectTapGestures
+                            val (nx, ny) = point
+                            // Nearest recognized-note bbox center in normalized coordinates.
+                            var best: String? = null
+                            var bestDistance = Float.MAX_VALUE
+                            for (note in notes) {
+                                val b = note.bbox
+                                val cx = (b.x + b.width / 2).toFloat()
+                                val cy = (b.y + b.height / 2).toFloat()
+                                val dx = nx - cx
+                                val dy = ny - cy
+                                val dist = dx * dx + dy * dy
+                                if (dist < bestDistance) {
+                                    bestDistance = dist
+                                    best = note.note_id
+                                }
+                            }
+                            if (best != null && bestDistance <= 0.015f * 0.015f * 4f) {
+                                onSelectNote(best)
+                            }
                         }
-                    }
-                    if (best != null && bestDistance <= 0.015f * 0.015f * 4f) {
-                        onSelectNote(best)
-                    }
+                    },
+            ) {
+                val rect = ProofreadingViewport.fit(
+                    model.decoded.width, model.decoded.height,
+                    size.width, size.height,
+                )
+                if (rect.width <= 0f || rect.height <= 0f) return@Canvas
+                drawImage(
+                    image = model.decoded.bitmap,
+                    dstOffset = IntOffset(rect.left.roundToInt(), rect.top.roundToInt()),
+                    dstSize = IntSize(rect.width.roundToInt(), rect.height.roundToInt()),
+                )
+                fun drawBox(b: BoundingBox, color: Color, stroke: Float, fill: Color? = null) {
+                    val x = rect.left + (b.x * rect.width).toFloat()
+                    val y = rect.top + (b.y * rect.height).toFloat()
+                    val w = max(1f, (b.width * rect.width).toFloat())
+                    val h = max(1f, (b.height * rect.height).toFloat())
+                    if (fill != null) drawRect(color = fill, topLeft = Offset(x, y), size = Size(w, h))
+                    drawRect(
+                        color = color,
+                        topLeft = Offset(x, y),
+                        size = Size(w, h),
+                        style = Stroke(width = stroke),
+                    )
                 }
-            },
-    ) {
-        val rect = fitRect(model.decoded.width, model.decoded.height, size.width, size.height)
-        if (rect.width <= 0f || rect.height <= 0f) return@Canvas
-        drawImage(
-            image = model.decoded.bitmap,
-            dstOffset = IntOffset(rect.left.roundToInt(), rect.top.roundToInt()),
-            dstSize = IntSize(rect.width.roundToInt(), rect.height.roundToInt()),
-        )
-        fun drawBox(b: BoundingBox, color: Color, stroke: Float, fill: Color? = null) {
-            val x = rect.left + (b.x * rect.width).toFloat()
-            val y = rect.top + (b.y * rect.height).toFloat()
-            val w = max(1f, (b.width * rect.width).toFloat())
-            val h = max(1f, (b.height * rect.height).toFloat())
-            if (fill != null) drawRect(color = fill, topLeft = Offset(x, y), size = Size(w, h))
-            drawRect(
-                color = color,
-                topLeft = Offset(x, y),
-                size = Size(w, h),
-                style = Stroke(width = stroke),
-            )
-        }
-        for (note in notes) {
-            val selected = note.note_id == selectedNoteId
-            drawBox(
-                b = note.bbox,
-                color = if (selected) ACCENT else Color(0xAA4A4540),
-                stroke = if (selected) 3f else 1.2f,
-                fill = if (selected) ACCENT.copy(alpha = 0.18f) else null,
-            )
-        }
-        for (symbol in unparsedSymbols) {
-            drawBox(b = symbol.bbox, color = Color(0x554A4540), stroke = 1f)
+                for (note in notes) {
+                    val selected = note.note_id == selectedNoteId
+                    drawBox(
+                        b = note.bbox,
+                        color = if (selected) ACCENT else Color(0xAA4A4540),
+                        stroke = if (selected) 3f else 1.2f,
+                        fill = if (selected) ACCENT.copy(alpha = 0.18f) else null,
+                    )
+                }
+                for (symbol in unparsedSymbols) {
+                    drawBox(b = symbol.bbox, color = Color(0x554A4540), stroke = 1f)
+                }
+            }
         }
     }
 }
