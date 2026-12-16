@@ -92,6 +92,7 @@ internal fun ProofreadingScreen(
     onReplaceRestWithFirstNote: (String) -> Unit,
     onReplaceNoteWithRest: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
+    onInsertRest: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
@@ -187,6 +188,7 @@ internal fun ProofreadingScreen(
                 onReplaceRestWithFirstNote = onReplaceRestWithFirstNote,
                 onReplaceNoteWithRest = onReplaceNoteWithRest,
                 onInsertNote = onInsertNote,
+                onInsertRest = onInsertRest,
                 onSetNoteDuration = onSetNoteDuration,
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
                 onAdoptStringNumber = onAdoptStringNumber,
@@ -456,6 +458,7 @@ private fun ReadyPanel(
     onReplaceRestWithFirstNote: (String) -> Unit,
     onReplaceNoteWithRest: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
+    onInsertRest: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
@@ -574,6 +577,10 @@ private fun ReadyPanel(
                     onDelete = { onDeleteNote(selectedId) },
                     onInsert = { before ->
                         val newId = onInsertNote(selectedId, before)
+                        if (newId != null) selectedNoteId = newId
+                    },
+                    onInsertRest = { before ->
+                        val newId = onInsertRest(selectedId, before)
                         if (newId != null) selectedNoteId = newId
                     },
                     onRestToFirstNote = { onReplaceRestWithFirstNote(selectedId) },
@@ -1291,6 +1298,7 @@ private fun NoteEditControls(
     onTranspose: (String, Int) -> Unit,
     onDelete: () -> Unit,
     onInsert: (Boolean) -> Unit,
+    onInsertRest: (Boolean) -> Unit,
     onRestToFirstNote: () -> Unit,
     onReplaceWithRest: () -> Unit,
     noteToRestBlockReason: String?,
@@ -1298,6 +1306,7 @@ private fun NoteEditControls(
 ) {
     val midi = pitchMidi ?: 0
     val pitchEditable = !isRest && !isGrace && pitchMidi != null
+    val restInsertable = !isGrace && durationTick > 0L
     val shorter = if (isGrace) null else ProofreadingEdits.adjacentDuration(durationTick, ticksPerQuarter, -1)
     val longer = if (isGrace) null else ProofreadingEdits.adjacentDuration(durationTick, ticksPerQuarter, 1)
     Spacer(Modifier.height(8.dp))
@@ -1357,6 +1366,25 @@ private fun NoteEditControls(
         SmallButton("休止换音", isRest && durationTick > 0L) { onRestToFirstNote() }
         BasicText(
             text = "音符：复制所选音的音高与时值；休止：原位、同时值换成默认音高的音；装饰音不可作锚点",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(text = "缺休止", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(40.dp))
+        SmallButton("前插休止", restInsertable) { onInsertRest(true) }
+        SmallButton("后插休止", restInsertable) { onInsertRest(false) }
+        BasicText(
+            text = if (restInsertable) {
+                "补漏识别的休止：复制所选事件时值，插在它前/后；插入后可在右栏撤销"
+            } else {
+                "装饰音没有时值，不能作插入锚点"
+            },
             style = TextStyle(fontSize = 10.sp, color = MUTED),
             modifier = Modifier.weight(1f),
         )

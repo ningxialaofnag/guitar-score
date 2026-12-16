@@ -1741,6 +1741,134 @@ object ProofreadingEdits {
         return InsertedNote(normalizeAccidentals(candidate, measureIndex), newId)
     }
 
+    /**
+     * 在所选事件前/后插入一个同时值的休止符（补 OMR 漏识别的休止）。
+     *
+     * 规则：
+     * - 锚点可以是音或休止符，只要不是装饰音且时值 > 0；未知 id 返回 null。
+     * - 新休止符复制锚点的时值与附点个数，`note_id` 沿用 `n{part}-{小节}-{序号}` 约定
+     *   （取同 part 同小节最大序号 + 1，并避开全曲已有 id）；清空音高、指法、技法、
+     *   延音/连音引用、和弦/符干符尾分组等，与解析器生成的休止符一致。
+     * - 只顺延同小节同声部 `onset >= 插入位置` 的事件（插入位置 = 锚点 onset 或
+     *   锚点 onset + 锚点时值），其他声部不动；和弦各成员同时顺延，不会拆散和弦。
+     * - 小节 `duration_ticks` 按内容重新计算（没有内容时退回生效拍号名义长度），
+     *   后续小节 `start_tick` 顺次重算。
+     * - 插入会让小节变长；若超出当前拍号，校验会报 `MEASURE_DURATION_MISMATCH`，
+     *   需再改拍号、改时值或删别的内容。本函数不自动改拍号。
+     */
+    fun insertRest(score: Score, anchorNoteId: String, before: Boolean): InsertedNote? {
+        var measureIndex = -1
+        var voiceIndex = -1
+        var target: Event? = null
+        for (mi in score.measures.indices) {
+            val measure = score.measures[mi]
+            for (vi in measure.voices.indices) {
+                val found = measure.voices[vi].events.firstOrNull { it.note_id == anchorNoteId }
+                if (found != null) {
+                    measureIndex = mi
+                    voiceIndex = vi
+                    target = found
+                    break
+                }
+            }
+            if (target != null) break
+        }
+        val anchor = target ?: return null
+        if (anchor.is_grace || anchor.duration_tick <= 0L) return null
+
+        val measure = score.measures[measureIndex]
+        val voice = measure.voices[voiceIndex]
+        val insertAt = if (before) anchor.onset_tick else anchor.onset_tick + anchor.duration_tick
+        val allNoteIds = score.measures
+            .flatMap { it.voices }
+            .flatMap { it.events }
+            .mapTo(HashSet()) { it.note_id }
+        val partNumber = NOTE_SEQUENCE.matchEntire(anchor.note_id)?.groupValues?.get(1)?.toIntOrNull()
+            ?: score.parts.indexOfFirst { it.part_id == voice.part_id }
+                .let { if (it >= 0) it + 1 else 1 }
+        val samePart = Regex("""^n${partNumber}-${measureIndex}-(\d+)$""")
+        var seq = (measure.voices
+            .flatMap { it.events }
+            .mapNotNull { samePart.matchEntire(it.note_id)?.groupValues?.get(1)?.toIntOrNull() }
+            .maxOrNull() ?: 0) + 1
+        var newId = "n$partNumber-$measureIndex-$seq"
+        while (newId in allNoteIds) {
+            seq += 1
+            newId = "n$partNumber-$measureIndex-$seq"
+        }
+        val newEvent = Event(
+            note_id = newId,
+            measure_index = measureIndex,
+            voice_index = voice.voice_index,
+            staff_index = anchor.staff_index,
+            onset_tick = insertAt,
+            duration_tick = anchor.duration_tick,
+            pitch_midi = null,
+            pitch_name = null,
+            step = null,
+            alter = null,
+            octave = null,
+            accidental_display = null,
+            is_rest = true,
+            is_grace = false,
+            grace_steal_time = null,
+            chord_id = null,
+            tie = null,
+            slur_ids = emptyList(),
+            articulations = emptyList(),
+            ornaments = emptyList(),
+            techniques = null,
+            dynamics = null,
+            velocity = null,
+            stem_direction = null,
+            beam_group_id = null,
+            string_id = null,
+            fret = null,
+            left_finger = null,
+            right_finger = null,
+            fingering_confidence = null,
+            fingering_source = null,
+            review_status = null,
+            dots = anchor.dots,
+        )
+        val shifted = voice.events.map { event ->
+            if (event.onset_tick >= insertAt) {
+                event.copy(onset_tick = event.onset_tick + anchor.duration_tick)
+            } else {
+                event
+            }
+        } + newEvent
+        val newVoice = voice.copy(
+            events = shifted.sortedWith(compareBy({ it.onset_tick }, { it.note_id })),
+        )
+        val newVoices = measure.voices.mapIndexed { index, item ->
+            if (index == voiceIndex) newVoice else item
+        }
+        val contentEnd = newVoices
+            .flatMap { it.events }
+            .maxOfOrNull { it.onset_tick + it.duration_tick }
+        val newMeasure = measure.copy(
+            duration_ticks = contentEnd ?: nominalMeasureTicks(score, measureIndex),
+            voices = newVoices,
+        )
+        val newMeasures = score.measures.mapIndexed { index, item ->
+            if (index == measureIndex) newMeasure else item
+        }
+        var start = 0L
+        val retimed = newMeasures.map { item ->
+            val withStart = item.copy(start_tick = start)
+            start += withStart.duration_ticks
+            withStart
+        }
+        return InsertedNote(
+            score.copy(
+                score_revision = score.score_revision + 1,
+                measures = retimed,
+            ),
+            newId,
+        )
+    }
+
     /** 和弦头被删后，把同一个 chord_id 的剩余成员重新锚到一个仍存在的音上。 */
     private fun reanchorChord(events: List<Event>, oldChordId: String): List<Event> {
         val group = events.filter { it.chord_id == oldChordId }
