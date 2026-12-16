@@ -123,15 +123,16 @@ import kotlin.time.TimeSource
  *
  * # 六、纵向避让（T-0301，只改 y）
  *
- * 六线谱的品味数字/左手圈号/右手 pima 由三区 `ABOVE_TAB` / `TAB` / `BELOW_TAB` 分走
- * （L-D8，路线 §7.4）。`GlyphFactory` 先按锚点发射草稿，再由 [VerticalAvoidance] 逐列
+ * 六线谱的品位数字/左手圈号/右手 pima 由 `ABOVE_TAB` / `TAB` 两区避让，
+ * L-D14 起 TAB 自身节奏直接挂在 `BELOW_TAB`（不参与避让）。`GlyphFactory` 先按锚点
+ * 发射草稿，再由 [VerticalAvoidance] 逐列
  * 分配：按七级优先级定序、取最近空位、不重叠；区外或超过
  * [LayoutRules.marker_max_displacement_spaces] 的标记按优先级丢弃并记进
  * `ScoreLayoutResult.avoidance`。**只改 y**：`event_x` 与「字形中心 = event_x」不受影响。
  *
  * 优先级、方向约定与算法依据全部写在 `VerticalAvoidance.kt` 的文件头 KDoc 里；
- * 本节只记它对整体几何的影响：圈号统一在首线之上、pima 统一在末线之下，所以标记不会
- * 越过最后一条五线谱线，也不会越过 `tab_bottom + system_padding_bottom_spaces`。
+ * 本节只记它对整体几何的影响：圈号与 pima 都在首线之上，所以标记不会越过最后一条
+ * 五线谱线；TAB 节奏在六线谱下方，由实测字形撑高 system 下留白。
  * **L-D8 起 y_top/y_bottom 不再固定**：`VerticalSpacing` 会在低音区 + 圈号时加高本行
  * gap，分页按实际 pitch 顺序装填（见上节与 `LayoutRules.staff_to_tab_gap_spaces` 的
  * 注释）。没有这类内容的行与 T-0303 时的几何完全一致。
@@ -1023,7 +1024,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.29.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.30.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

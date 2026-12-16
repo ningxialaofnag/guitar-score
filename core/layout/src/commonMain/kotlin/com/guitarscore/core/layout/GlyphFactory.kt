@@ -56,21 +56,21 @@ import kotlin.time.TimeSource
  *
  * # 力度记号（`dynamic`，L-D6i）
  *
- * `Event.dynamics` 非空时，在六线谱下方（pima 行之下，留
+ * `Event.dynamics` 非空时，在六线谱下方（六线谱自身节奏之下，留
  * `dynamic_gap_below_markers_spaces`）发射一个 `dynamic` 字形：同一列里相同值的力度
  * 只发一次（MusicXML 解析把同 onset 的所有事件都写上同一力度），不同值各自一次。
  * x 仍以 `event_x` 为盒中心；文本是契约原值（`p`/`mf`/`ff`…），渲染层映射 SMuFL
  * 力度码位，未知文本按正文字体兜底。力度不是指法提示，四档标注层级都发射；它不参与
- * 纵向避让（不在 TAB 三区），而是排在**本行全部 pima 行之下**（每列 pima 可能被避让
- * 叠加多行，所以取整行已落位 pima 的最低点），再由 `SystemVerticalExtents.measure`
+ * 纵向避让（不在 TAB 三区），而是排在**本行最低的 TAB 节奏字形之下**（没有节奏字形时
+ * 贴六线谱下沿），再由 `SystemVerticalExtents.measure`
  * 的实际字形底边撑高本行下留白，因此不会压到下一行。宽度仅为估算，不参与 `event_x`/
  * 最小宽度；相邻列的长力度文本可能在横向上压到邻列（未做横向避让，记在限制里）。
  *
  * # 两阶段：先发射草稿，再纵向分配（T-0301）
  *
  * 1. **发射**（[emitEventGlyphs]）：只决定「这个字形想待在哪」——x 仍然只从 `event_x` 派生
- *    （`x ± 半宽`，中心 = event_x），y 是锚点（品位数字居中在弦线、左手圈号在其上、
- *    右手 pima 在其下）。不产生 `Glyph`，只产生 [GlyphDraft]。
+ *    （`x ± 半宽`，中心 = event_x），y 是锚点（品位数字居中在弦线、左右手标记在其上、
+ *    TAB 节奏在六线谱下方）。不产生 `Glyph`，只产生 [GlyphDraft]。
  * 2. **纵向分配**（[VerticalAvoidance.resolve]）：逐列把同一 `event_x` 上的标记错开、
  *    或者按优先级丢弃（记账见 [AvoidanceLedger]）。**只改 y，不碰 x**（F-04）。
  * 3. **装配**：把留下的草稿按顺序转成 `Glyph`，`glyph_id` 在这里按最终下标编号，
@@ -264,14 +264,21 @@ internal class GlyphFactory(
         // 纵向避让的合法带：不许压最后一条五线谱线；下方可以用系统的下留白（留给右手标记）。
         val bandTop = vertical.staff_bottom + rules.staff_line_thickness_spaces * space / 2.0
         val bandBottom = vertical.tab_bottom + rules.system_padding_bottom_spaces * space
-        // L-D8 三区：ABOVE_TAB（圈号）/ TAB（品位数字）/ BELOW_TAB（pima），彼此不侵占。
+        // L-D8/L-D14 三区：ABOVE_TAB（圈号 + pima）/ TAB（品位数字）/
+        // BELOW_TAB（TAB 节奏，不进避让器），彼此不侵占。
         val textHeight = rules.text_font_height_spaces * space
         val markerGapPx = rules.tab_marker_gap_font_heights * textHeight
-        // L-D6i：力度记号排在整行 TAB 与 pima 行之下；行高由实测底边撑开。
+        // TAB 自身节奏：挂在六线谱之下，从末弦数字盒下方起。符尾向上卷，所以符干
+        // 必须比普通五线谱符干更长一点，保证符尾不回到六线谱数字里。
+        val tabRhythmTopPx = vertical.tab_bottom + max(markerGapPx, textHeight / 2.0)
+        val tabStemLengthPx = max(
+            rules.stem_length_spaces,
+            rules.flag_height_spaces + TAB_FLAG_CLEARANCE_SPACES,
+        ) * space
+        // L-D6i：力度记号排在整行 TAB 节奏之下；行高由实测底边撑开。
         // L-D4：纯五线谱（NONE）没有六线谱，力度直接排在五线谱下方。
         val dynamicTopPx = if (annotation.showsTab) {
-            vertical.tab_bottom + markerGapPx + textHeight +
-                rules.dynamic_gap_below_markers_spaces * space
+            vertical.tab_bottom + rules.dynamic_gap_below_markers_spaces * space
         } else {
             vertical.staff_bottom + rules.dynamic_gap_below_markers_spaces * space
         }
@@ -450,6 +457,16 @@ internal class GlyphFactory(
                         vertical = vertical,
                         beamedHere = beamedHere,
                     )
+                    if (annotation.showsTab) {
+                        emitTabRhythmGlyphs(
+                            columnDrafts = columnDrafts,
+                            group = group,
+                            x = x,
+                            tabRhythmTopPx = tabRhythmTopPx,
+                            tabStemLengthPx = tabStemLengthPx,
+                            beamedHere = beamedHere,
+                        )
+                    }
                 }
             }
             // L-D6i：同列同值的力度只发一次；不同声部在同 onset 写了不同力度时各自发。
@@ -477,6 +494,19 @@ internal class GlyphFactory(
             vertical = vertical,
             plan = plan,
         )
+        // TAB 自身的符杠：与五线谱同一批有效符杠组，但永远向下挂在六线谱下方。
+        if (annotation.showsTab) {
+            emitTabBeamGlyphs(
+                chunks = chunks,
+                groups = plan.beamGroups,
+                xs = xs,
+                columns = columns,
+                slice = slice,
+                plan = plan,
+                tabRhythmTopPx = tabRhythmTopPx,
+                tabStemLengthPx = tabStemLengthPx,
+            )
+        }
 
         // 5) 收尾小节线
         chunks.add(GlyphChunk(listOf(barlineDraft(contentRight, vertical)), GlyphChunk.NO_COLUMN))
@@ -507,14 +537,18 @@ internal class GlyphFactory(
                 )
             }
         }
-        // L-D6i：等本行 pima 全部落位后，把力度统一定位到整行最低 pima 之下；不进避让。
-        // L-D4：纯五线谱没有 pima，力度排在本行最低的五线谱侧字形（下符干/加线等）之下。
+        // L-D6i：力度统一定位到整行最低的 TAB 节奏字形之下（没有节奏字形时贴六线谱下沿）；
+        // 不进避让。pima 已移到五线谱与六线谱之间，不能再拿来当下方基准。
+        // L-D4：纯五线谱没有 TAB，力度排在本行最低的五线谱侧字形（下符干/加线等）之下。
         val markerBottom = if (annotation.showsTab) {
-            drafts.filter { it.kind == "right_finger" }.maxOfOrNull { it.y + it.height }
+            drafts.filter {
+                it.kind == TAB_STEM_KIND || it.kind == TAB_FLAG_KIND || it.kind == TAB_BEAM_KIND
+            }.maxOfOrNull { it.y + it.height } ?: vertical.tab_bottom
         } else {
             drafts.filter {
                 it.kind != "dynamic" && it.kind != "string_line" && it.kind != "fret_number" &&
-                    it.kind != "left_finger" && it.kind != "right_finger"
+                    it.kind != "left_finger" && it.kind != "right_finger" &&
+                    it.kind != TAB_STEM_KIND && it.kind != TAB_FLAG_KIND && it.kind != TAB_BEAM_KIND
             }.maxOfOrNull { it.y + it.height } ?: vertical.staff_bottom
         }
         val dynamicY = maxOf(
@@ -656,14 +690,13 @@ internal class GlyphFactory(
             scale = if (grace) rules.grace_note_scale else 1.0,
         )
 
-        // 六线谱：只有拿到弦号才画。品位数字压在弦线上（TAB 区）；左手圈号统一在六线谱
-        // 之上（ABOVE_TAB）、右手字母统一在六线谱之下（BELOW_TAB），见路线 §7.4 / L-D8。
+        // 六线谱：只有拿到弦号才画。品位数字压在弦线上（TAB 区）；左手圈号与右手 pima
+        // 统一在五线谱与六线谱之间的中间带（ABOVE_TAB），见路线 §7.4 / L-D8。
         // 锚点仍是「同一列标记想待的最近位置」：圈号盒底 = 首线 − gap、pima 盒顶 = 末线 + gap；
-        // 一列多个圈号由 [VerticalAvoidance] 依次向上叠、多个 pima 依次向下叠。
+        // 两者共用同一个 ABOVE_TAB 锚点，由 [VerticalAvoidance] 依次向上叠。
         val stringId = event.string_id ?: return
         val lineY = vertical.tabLineY(stringId) ?: return
         val textHeight = rules.text_font_height_spaces * space
-        val markerGapPx = rules.tab_marker_gap_font_heights * textHeight
 
         val fret = event.fret
         if (fret != null && annotation.showsFretLabel(event.needs_fret_label)) {
@@ -699,7 +732,7 @@ internal class GlyphFactory(
             columnDrafts.addDraft(
                 kind = "right_finger",
                 x = x - width / 2.0,
-                y = vertical.tab_bottom + markerGapPx,
+                y = leftMarkerTop,
                 width = width,
                 height = textHeight,
                 text = finger,
@@ -902,6 +935,203 @@ internal class GlyphFactory(
             eventLinearIndex = anchorIndex,
         )
     }
+
+    /**
+     * 六线谱自身的节奏骨架：符干从末弦数字盒下方垂直向下，逐音符尾挂在杆端。
+     *
+     * 与五线谱共用 [RhythmPlan] 的 `StemGroupInfo`（同一批声部/时值/符杠组），所以两边的
+     * 节奏读法一致。符干一律向下，起点在 `tab_bottom` 之下、让过末弦品位数字盒；符尾
+     * 使用 `*_down` token。成杠组在本 system 内时这里不画，由 [emitTabBeamGlyphs] 统一画。
+     */
+    private fun emitTabRhythmGlyphs(
+        columnDrafts: MutableList<GlyphDraft>,
+        group: StemGroupInfo,
+        x: Double,
+        tabRhythmTopPx: Double,
+        tabStemLengthPx: Double,
+        beamedHere: Boolean,
+    ) {
+        val value = group.value ?: return
+        if (!value.needsStem || beamedHere) return
+        if (group.events.isEmpty()) return
+        val space = rules.space_px
+        val thickness = rules.stem_thickness_spaces * space
+        val stemX = x + group.xOffsetSpaces * space - thickness / 2.0
+        val anchor = group.events.first().primary_linear_index
+        columnDrafts.addDraft(
+            kind = TAB_STEM_KIND,
+            x = stemX,
+            y = tabRhythmTopPx,
+            width = thickness,
+            height = tabStemLengthPx,
+            text = null,
+            eventLinearIndex = anchor,
+        )
+        if (value.flags <= 0) return
+        val flagWidth = rules.flag_width_spaces * space
+        val flagHeight = rules.flag_height_spaces * space
+        columnDrafts.addDraft(
+            kind = TAB_FLAG_KIND,
+            x = stemX + thickness,
+            y = tabRhythmTopPx + tabStemLengthPx - flagHeight,
+            width = flagWidth,
+            height = flagHeight,
+            text = "${value.wire}_down",
+            eventLinearIndex = anchor,
+        )
+    }
+
+    /**
+     * 六线谱侧的符杠组（与五线谱同一批有效组）。
+     *
+     * 几何比五线谱简单：所有符干从同一 `tabRhythmTop` 向下，符杠水平放在符干末端，
+     * 次层符杠向上叠（朝六线谱方向），沿用与五线谱相同的多层 run 与短桩缺口规则。
+     * 只处理完整落在本 system 的组；不完整的组在 [emitTabRhythmGlyphs] 退回逐音。
+     */
+    private fun emitTabBeamGlyphs(
+        chunks: MutableList<GlyphChunk>,
+        groups: List<BeamGroupPlan>,
+        xs: DoubleArray,
+        columns: List<LayoutColumn>,
+        slice: SystemSlice,
+        plan: RhythmPlan,
+        tabRhythmTopPx: Double,
+        tabStemLengthPx: Double,
+    ) {
+        if (groups.isEmpty()) return
+        val space = rules.space_px
+        val thickness = rules.stem_thickness_spaces * space
+        val beamThickness = rules.beam_thickness_spaces * space
+        val beamGap = rules.beam_gap_spaces * space
+        val outerY = tabRhythmTopPx + tabStemLengthPx
+        val primaryTopY = outerY - beamThickness
+        for (group in groups) {
+            if (group.columnIndices.isEmpty()) continue
+            if (group.columnIndices.any { it !in slice.first_column until slice.end_column }) continue
+            val groupColumns = group.columnIndices.map { globalIndex ->
+                val column = columns[globalIndex]
+                val x = xs[globalIndex - slice.first_column]
+                val voiceShift = plan.columnStemGroups[globalIndex]
+                    .firstOrNull { it.voiceIndex == group.voiceIndex }
+                    ?.xOffsetSpaces
+                    ?: 0.0
+                val groupEvents = column.events.filter {
+                    !it.is_rest && !it.is_grace && it.source.voice_index == group.voiceIndex
+                }.ifEmpty {
+                    column.events.filter { !it.is_rest && !it.is_grace }
+                }
+                TabBeamColumn(
+                    globalIndex = globalIndex,
+                    stemX = x + voiceShift * space - thickness / 2.0,
+                    flags = Rhythm.columnValue(groupEvents, ticksPerQuarter)?.flags ?: 0,
+                    anchor = groupEvents.firstOrNull()?.primary_linear_index
+                        ?: column.events.firstOrNull()?.primary_linear_index,
+                )
+            }
+            val anchor = groupColumns.first().anchor
+            for (col in groupColumns) {
+                appendToColumnChunk(
+                    chunks,
+                    col.globalIndex - slice.first_column,
+                    GlyphDraft(
+                        kind = TAB_STEM_KIND,
+                        x = col.stemX,
+                        y = tabRhythmTopPx,
+                        width = thickness,
+                        height = primaryTopY - tabRhythmTopPx,
+                        text = null,
+                        event_linear_index = anchor,
+                    ),
+                )
+            }
+            val maxLevels = groupColumns.maxOf { it.flags }
+            if (maxLevels <= 0) continue
+            for (level in 0 until maxLevels) {
+                if (level == 0) {
+                    addBeamSegment(
+                        chunks,
+                        lastOffset = groupColumns.last().globalIndex - slice.first_column,
+                        x0 = groupColumns.first().stemX,
+                        x1 = groupColumns.last().stemX + thickness,
+                        primaryTopY = primaryTopY,
+                        slopeToken = null,
+                        level = level,
+                        direction = StemDirection.DOWN,
+                        beamThickness = beamThickness,
+                        beamGap = beamGap,
+                        anchor = anchor,
+                        kind = TAB_BEAM_KIND,
+                    )
+                    continue
+                }
+                if (groupColumns.none { it.flags > level }) continue
+                val runs = ArrayList<IntRange>()
+                var runStart = -1
+                for (index in groupColumns.indices) {
+                    if (groupColumns[index].flags > level) {
+                        if (runStart < 0) runStart = index
+                    } else if (runStart >= 0) {
+                        runs.add(runStart until index)
+                        runStart = -1
+                    }
+                }
+                if (runStart >= 0) runs.add(runStart until groupColumns.size)
+                for (thisRun in runs) {
+                    val first = groupColumns[thisRun.first]
+                    val last = groupColumns[thisRun.last]
+                    val x0: Double
+                    val x1: Double
+                    if (thisRun.last > thisRun.first) {
+                        x0 = first.stemX
+                        x1 = last.stemX + thickness
+                    } else {
+                        val atGroupStart = thisRun.first == 0
+                        val atGroupEnd = thisRun.first == groupColumns.lastIndex
+                        val stub = rules.beam_stub_width_spaces * space
+                        val gap = rules.beam_stub_gap_spaces * space
+                        if (atGroupStart && !atGroupEnd) {
+                            val nextStemX = groupColumns[thisRun.first + 1].stemX
+                            x0 = first.stemX
+                            x1 = minOf(first.stemX + stub, nextStemX - gap)
+                        } else {
+                            val previousStemX = if (thisRun.first > 0) {
+                                groupColumns[thisRun.first - 1].stemX
+                            } else {
+                                first.stemX
+                            }
+                            x0 = maxOf(
+                                first.stemX + thickness - stub,
+                                previousStemX + thickness + gap,
+                            )
+                            x1 = first.stemX + thickness
+                        }
+                        if (x1 - x0 <= 0.0) continue
+                    }
+                    addBeamSegment(
+                        chunks,
+                        lastOffset = last.globalIndex - slice.first_column,
+                        x0 = x0,
+                        x1 = x1,
+                        primaryTopY = primaryTopY,
+                        slopeToken = null,
+                        level = level,
+                        direction = StemDirection.DOWN,
+                        beamThickness = beamThickness,
+                        beamGap = beamGap,
+                        anchor = anchor,
+                        kind = TAB_BEAM_KIND,
+                    )
+                }
+            }
+        }
+    }
+
+    private class TabBeamColumn(
+        val globalIndex: Int,
+        val stemX: Double,
+        val flags: Int,
+        val anchor: Int?,
+    )
 
     /**
      * 装饰音的符干与斜杠（L-D6g）。
@@ -1237,6 +1467,7 @@ internal class GlyphFactory(
         beamThickness: Double,
         beamGap: Double,
         anchor: Int?,
+        kind: String = BEAM_KIND,
     ) {
         val step = beamThickness + beamGap
         val y = when (direction) {
@@ -1247,7 +1478,7 @@ internal class GlyphFactory(
             chunks,
             lastOffset,
             GlyphDraft(
-                kind = BEAM_KIND,
+                kind = kind,
                 x = x0,
                 y = y,
                 width = x1 - x0,
@@ -1615,6 +1846,14 @@ internal class GlyphFactory(
         const val STEM_KIND: String = "stem"
         const val FLAG_KIND: String = "flag"
         const val BEAM_KIND: String = "beam"
+
+        /** 六线谱自身的节奏字形（开放 kind；与五线谱侧区分，避免被当成 staff-side 越界）。 */
+        const val TAB_STEM_KIND: String = "tab_stem"
+        const val TAB_FLAG_KIND: String = "tab_flag"
+        const val TAB_BEAM_KIND: String = "tab_beam"
+
+        /** TAB 符尾上卷时，回到末弦数字盒下方所需的额外净空（space）。 */
+        const val TAB_FLAG_CLEARANCE_SPACES: Double = 0.5
 
         /** 附点的 kind（L-D6d；契约 `Glyph.kind` 是开放字符串）。 */
         const val DOT_KIND: String = "dot"

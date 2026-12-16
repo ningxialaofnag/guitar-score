@@ -147,7 +147,8 @@ internal object SystemVerticalExtents {
         var requiredGap = rules.staff_to_tab_gap_spaces
         for (offset in 0 until columnCount) {
             val column = columns[firstColumn + offset]
-            val count = VerticalSpacing.leftMarkerCount(column, rules)
+            val count = VerticalSpacing.leftMarkerCount(column, rules) +
+                VerticalSpacing.rightMarkerCount(column, rules)
             val reserve = VerticalSpacing.leftMarkerReservePx(
                 rules,
                 VerticalSpacing.hasTopStringFret(column, rules),

@@ -12,17 +12,15 @@ import kotlin.test.assertTrue
 /**
  * L-D8 纵向三区（《双谱表排版技术路线》§7.4、L-12、L-13）的验收面。
  *
- * - ABOVE_TAB：左手圈号统一在六线谱之上，盒底距首线 ≥ 0.3 倍字号；
+ * - ABOVE_TAB：左手圈号与右手 pima 都在六线谱之上，盒底距首线 ≥ 0.3 倍字号；
  * - TAB：品位数字居中在弦线上；
- * - BELOW_TAB：右手 pima 统一在六线谱之下，盒顶距末线 ≥ 0.3 倍字号；
- * - 三区互不侵占；同一区内的冲突仍按优先级避让/丢弃；
- * - 分区后「ABOVE_TAB 丢圈号」不会连带丢掉 BELOW_TAB 的 pima（旧的整列优先级让路
- *   会连带，见 `LayoutAvoidanceTest.extreme_crowding...` 的分区不变式）。
+ * - BELOW_TAB：L-D14 起放六线谱自身的节奏符号（不参与本避让器）；
+ * - 三区互不侵占；ABOVE_TAB 内左右手标记按优先级叠放。
  */
 class VerticalZonesTest {
 
     @Test
-    fun left_fingers_sit_above_tab_and_pima_below_tab_with_route_gap() {
+    fun left_fingers_and_pima_share_the_middle_band_with_route_gap() {
         val rules = LayoutRules()
         val layout = buildLayout(
             scoreOf(
@@ -39,8 +37,6 @@ class VerticalZonesTest {
         val textHeight = rules.text_font_height_spaces * space
         val gap = rules.tab_marker_gap_font_heights * textHeight
         val firstString = stringLineY(system, 1)
-        val sixthString = stringLineY(system, 6)
-
         val left = system.glyphs.single { it.kind == "left_finger" }
         val right = system.glyphs.single { it.kind == "right_finger" }
         val fret = system.glyphs.single { it.kind == "fret_number" }
@@ -48,12 +44,12 @@ class VerticalZonesTest {
         // 圈号盒底 = 首线 − 0.3 倍字号（路线 §7.4 的间距下限），整体在 TAB 之上。
         assertEquals(firstString - gap, left.y + left.height, 1e-9, "圈号与第 1 弦线的间距必须 = 0.3 倍字号")
         assertTrue(left.y + left.height < firstString, "圈号必须整体在六线谱上方")
-        // pima 盒顶 = 末线 + 0.3 倍字号，整体在 TAB 之下。
-        assertEquals(sixthString + gap, right.y, 1e-9, "pima 与第 6 弦线的间距必须 = 0.3 倍字号")
-        assertTrue(right.y > sixthString, "pima 必须整体在六线谱下方")
+        // L-D14：pima 排在圈号上方，两者同处 ABOVE_TAB。
+        assertEquals(left.y, right.y + right.height, 1e-9, "pima 紧贴圈号上方")
+        assertTrue(right.y + right.height < firstString, "pima 必须在六线谱上方")
         // 品位数字仍居中在 3 弦上。
         assertEquals(stringLineY(system, 3), centerY(fret), 1e-9)
-        assertEquals(0, layout.avoidance.dropped_count, "单音列三区各放得下，不该丢标记")
+        assertEquals(0, layout.avoidance.dropped_count, "单音列左右手各一行，不该丢标记")
     }
 
     @Test
@@ -76,8 +72,6 @@ class VerticalZonesTest {
         val textHeight = rules.text_font_height_spaces * space
         val gap = rules.tab_marker_gap_font_heights * textHeight
         val firstString = stringLineY(system, 1)
-        val sixthString = stringLineY(system, 6)
-
         val lefts = system.glyphs.filter { it.kind == "left_finger" }
         assertEquals(2, lefts.size, "两个左手圈号都在 ABOVE_TAB 里上下叠放")
         assertTrue(lefts.all { it.y + it.height <= firstString - gap + 1e-9 }, "圈号不得落进 TAB 区")
@@ -85,9 +79,12 @@ class VerticalZonesTest {
         assertEquals(lefts[0].y - textHeight, lefts[1].y, 1e-9, "第二个圈号向上错开一个字高")
 
         val rights = system.glyphs.filter { it.kind == "right_finger" }
-        assertEquals(1, rights.size, "BELOW_TAB 只放得下一行 pima")
-        assertTrue(rights.single().y >= sixthString + gap - 1e-9, "pima 不得越过 BELOW_TAB 上沿")
-        assertEquals("p", rights.single().text, "先发射的 pima 留下")
+        assertEquals(2, rights.size, "两个 pima 都排在圈号上方")
+        assertTrue(
+            rights.all { it.y + it.height <= lefts.minOf { left -> left.y } + 1e-9 },
+            "pima 必须整体在圈号上方",
+        )
+        assertEquals(listOf("p", "i"), rights.map { it.text }, "pima 保留各自的发射顺序")
     }
 
     @Test
@@ -109,7 +106,6 @@ class VerticalZonesTest {
         val space = rules.space_px
         val gap = rules.tab_marker_gap_font_heights * rules.text_font_height_spaces * space
         val firstString = stringLineY(system, 1)
-        val sixthString = stringLineY(system, 6)
 
         val markers = system.glyphs.filter {
             it.kind == "fret_number" || it.kind == "left_finger" || it.kind == "right_finger"
@@ -118,12 +114,12 @@ class VerticalZonesTest {
         val rights = markers.filter { it.kind == "right_finger" }
         val frets = markers.filter { it.kind == "fret_number" }
         assertEquals(2, lefts.size, "上下两条弦的圈号都放得进 ABOVE_TAB")
-        assertEquals(1, rights.size, "两行 pima 在 BELOW_TAB 里只放得下一行")
+        assertEquals(2, rights.size, "两条弦的 pima 都与圈号共用 ABOVE_TAB")
         assertEquals(2, frets.size, "两个品位数字都在 TAB 区")
 
-        // L-13：三区互不侵占——圈号整体在首线之上、pima 整体在末线之下、品位数字居中。
+        // L-13/L-D14：圈号与 pima 整体在首线之上，节奏在末线下方，品位数字居中。
         assertTrue(lefts.all { it.y + it.height <= firstString - gap + 1e-9 }, "圈号进入 TAB 区")
-        assertTrue(rights.all { it.y >= sixthString + gap - 1e-9 }, "pima 进入 TAB 区")
+        assertTrue(rights.all { it.y + it.height <= firstString - gap + 1e-9 }, "pima 进入 TAB 区")
         assertEquals(stringLineY(system, 1), centerY(frets.single { it.text == "8" }), 1e-9)
         assertEquals(stringLineY(system, 6), centerY(frets.single { it.text == "12" }), 1e-9)
 
@@ -148,8 +144,7 @@ class VerticalZonesTest {
     @Test
     fun low_bass_chord_expands_staff_tab_gap_instead_of_losing_circles() {
         // 低音 G3（两条加线 + 符头）占住 ABOVE_TAB 的下半截：引擎必须按路线 §7.4
-        // 「拉开两谱表之间的距离」加高本行 gap、把两个圈号都放下；BELOW_TAB 容量独立，
-        // 仍只放 1 个 pima（丢的只有第 2 个 pima，不会连带丢圈号）。
+        // 「拉开两谱表之间的距离」加高本行 gap、把两个圈号与两个 pima 都放下。
         val layout = buildLayout(
             scoreOf(
                 listOf(
@@ -168,18 +163,12 @@ class VerticalZonesTest {
         val tabTop = stringLineY(system, 1)
         val expandedGap = tabTop - staffBottom
         assertEquals(2, system.glyphs.count { it.kind == "left_finger" }, "两个不同指号的圈号都在")
-        assertEquals(1, system.glyphs.count { it.kind == "right_finger" }, "BELOW_TAB 只放下 1 个 pima")
+        assertEquals(2, system.glyphs.count { it.kind == "right_finger" }, "两个 pima 都排在圈号上方")
         assertTrue(
             expandedGap > rules.staff_to_tab_gap_spaces * space + 1e-9,
             "G3 + 两个圈号必须把本行 gap 加高（实际 ${expandedGap / space} space）",
         )
-        assertEquals(
-            mapOf(VerticalPriority.RIGHT_FINGER to 1),
-            layout.avoidance.dropped_by_priority,
-            "只丢 BELOW_TAB 里放不下的第 2 个 pima，ABOVE_TAB 的圈号不受影响",
-        )
-        assertEquals("right_finger", layout.avoidance.dropped_markers.single().kind)
-        assertEquals(AvoidanceDropReason.BAND_EXHAUSTED, layout.avoidance.dropped_markers.single().reason)
+        assertEquals(0, layout.avoidance.dropped_count, "中间带自适应加高后圈号与 pima 都不丢")
         // 圈号必须仍整体在首线之上、且不压 G3 的符头/加线。
         val gap = rules.tab_marker_gap_font_heights * rules.text_font_height_spaces * space
         for (left in system.glyphs.filter { it.kind == "left_finger" }) {
@@ -197,7 +186,7 @@ class VerticalZonesTest {
     @Test
     fun four_note_chord_keeps_distinct_left_fingers_and_one_pima_row() {
         // 路线 §11.3 的「四音和弦 + 全标注」：写谱开放弦 1–4 弦（E5 B4 G4 D4），
-        // 四个指号 1/2/3/4 各不相同 → 四个圈号都要在 ABOVE_TAB 放下；BELOW_TAB 只放一行 pima。
+        // 四个指号 1/2/3/4 各不相同 → 四个圈号与四个 pima 都要在 ABOVE_TAB 放下。
         val rules = LayoutRules()
         val layout = buildLayout(
             scoreOf(
@@ -220,12 +209,8 @@ class VerticalZonesTest {
         assertEquals(setOf("1", "2", "3", "4"), lefts.map { it.text }.toSet())
         assertTrue(lefts.all { it.y + it.height <= firstString + 1e-9 }, "圈号必须整体在 TAB 之上")
         assertEquals(4, system.glyphs.count { it.kind == "fret_number" }, "四个品位数字都在 TAB 区")
-        assertEquals(1, system.glyphs.count { it.kind == "right_finger" }, "BELOW_TAB 只放得下一行 pima")
-        assertEquals(
-            mapOf(VerticalPriority.RIGHT_FINGER to 3),
-            layout.avoidance.dropped_by_priority,
-            "四个 pima 里只留下第一个，其余三个按 BELOW_TAB 容量丢弃",
-        )
+        assertEquals(4, system.glyphs.count { it.kind == "right_finger" }, "四个 pima 都排在圈号上方")
+        assertEquals(0, layout.avoidance.dropped_count, "中间带自适应加高后一个 pima 都不丢")
         // 圈号上下叠放、两两不重叠，且不压符头/加线。
         for (a in lefts.indices) {
             for (b in a + 1 until lefts.size) {
@@ -277,7 +262,8 @@ class VerticalZonesTest {
             }
             monophonicMeasure(measureIndex, *events.toTypedArray())
         }
-        val shortViewport = portraitViewport(width = 1032.0, height = 640.0)
+        // 710 高：对照版（含六线谱节奏）每页 3 行，低音圈号版每页 2 行。
+        val shortViewport = portraitViewport(width = 1032.0, height = 710.0)
         val normal = buildLayout(scoreOf(measures(low = false)), viewport = shortViewport)
         val low = buildLayout(scoreOf(measures(low = true)), viewport = shortViewport)
         val rules = LayoutRules()
@@ -302,32 +288,33 @@ class VerticalZonesTest {
             )
         }
 
-        // 顺序装填：翻页只由「上一行的实际 pitch」决定。高度 640 → 默认 pitch 每页 3 行，
-        // 自适应 pitch 每页 2 行；旧实现按统一的 3 行容量会让第二页的首行溢出页面底。
-        val defaultPitch = rules.system_pitch_px
-        val expandedPitch = low.system(0).y_bottom - low.system(0).y_top +
-            (rules.system_padding_top_spaces + rules.system_padding_bottom_spaces) * space
-        val available = 640.0 - 2.0 * rules.page_margin_px
-        assertEquals(3, (available / defaultPitch).toInt(), "默认 pitch 下每页 3 行")
-        assertEquals(2, (available / expandedPitch).toInt(), "自适应 pitch 下每页 2 行")
+        // 顺序装填：翻页只由「上一行的实际 pitch」决定。L-D14 的六线谱节奏撑高了下留白，
+        // 实际 pitch = 前一 system 的 y_top 差（比固定 system_pitch 大）。高度 710：
+        // 对照版每页 3 行、低音圈号版每页 2 行。
+        val normalPitch = normal.system(1).y_top - normal.system(0).y_top
+        val lowPitch = low.system(1).y_top - low.system(0).y_top
+        val available = 710.0 - 2.0 * rules.page_margin_px
+        assertTrue(normalPitch > rules.system_pitch_px, "节奏字形必须撑高实际 pitch")
+        assertEquals(3, (available / normalPitch).toInt(), "对照版 pitch 下每页 3 行")
+        assertEquals(2, (available / lowPitch).toInt(), "低音圈号版 pitch 下每页 2 行")
         assertEquals(3, normal.pages.first().systems.size, "对照版首页 3 行")
         assertEquals(2, low.pages.first().systems.size, "自适应版首页 2 行")
         assertTrue(low.pages.size > normal.pages.size, "变高后必须多翻一页")
 
         // 每页内的实际 y 必须按顺序装填，且行与行不重叠；行间距 = 上一行的实际 pitch。
-        for (page in listOf(normal, low).flatMap { it.pages }) {
+        for ((layout, pitch) in listOf(normal to normalPitch, low to lowPitch)) {
+            for (page in layout.pages) {
             var expectedTop = rules.page_margin_px + rules.system_padding_top_spaces * space
             for (system in page.systems) {
                 assertEquals(expectedTop, system.y_top, 1e-9, "顺序装填的 y_top 不符")
-                val pitch = system.y_bottom - system.y_top +
-                    (rules.system_padding_top_spaces + rules.system_padding_bottom_spaces) * space
                 expectedTop += pitch
             }
             val last = page.systems.last()
             assertTrue(
-                last.y_bottom + rules.system_padding_bottom_spaces * space <= 640.0 - rules.page_margin_px + 1e-9,
-                "页面最后一行不许越过页面下边距",
+                last.glyphs.maxOf { it.y + it.height } <= 710.0 - rules.page_margin_px + 1e-9,
+                "页面最后一行的全部字形（含六线谱节奏）不许越过页面下边距",
             )
+            }
         }
     }
 

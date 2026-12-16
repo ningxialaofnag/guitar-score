@@ -26,8 +26,8 @@ import com.guitarscore.contract.StemDirection
  *
  * ## widthT 为什么取最大值而不是路线字面的求和
  *
- * 路线 §4.3 写 `widthT = 品位数字宽 + 圈号宽 + pima 宽`。L-D8 把圈号放在
- * `ABOVE_TAB`、pima 放在 `BELOW_TAB`，与本列品位数字共用同一个 `event_x`，三者横向
+ * 路线 §4.3 写 `widthT = 品位数字宽 + 圈号宽 + pima 宽`。L-D8/L-D14 把圈号与 pima 都
+ * 放在 `ABOVE_TAB`，与本列品位数字共用同一个 `event_x`，三者横向
  * 完全重叠；这时需要的是包络宽度 max，不是求和（求和会把每一列都撑到 3.5 space 以上，
  * 与路线的三区设计自相矛盾）。width5 的临时记号是与符头**横向相邻**的，所以仍是
  * 相加（附点将来同样按相加处理）。裁决见 ADR-047。

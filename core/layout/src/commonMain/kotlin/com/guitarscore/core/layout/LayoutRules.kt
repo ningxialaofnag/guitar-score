@@ -48,8 +48,9 @@ package com.guitarscore.core.layout
  *   五线谱末线时，按行实测把 gap 撑大（见 `SystemVerticalExtents`）。
  * @property system_padding_top_spaces system 上方的最小额外留白（space），用于谱号/力度/临时记号。
  *   L-D6h 起 `ScoreLayoutEngine` 按本行实际字形实测，只增不减（见 `SystemVerticalExtents`）。
- * @property system_padding_bottom_spaces system 下方的最小额外留白（space），用于右手标记/踏板；
- *   同样按本行实际字形实测，只增不减。
+ * @property system_padding_bottom_spaces system 下方的最小额外留白（space），用于 TAB
+ *   自身节奏/力度；L-D14 起右手 pima 移到谱表间，不再占这里。同样按本行实际字形实测，
+ *   只增不减。
  * @property page_margin_spaces 页面四边距（space）。竖屏整页 6 space。
  * @property spread_gutter_spaces 双页模式两页之间的订口中缝（space）。
  * @property minimum_note_spacing_spaces 相邻事件的最小水平间距（space）。2 space 是
@@ -98,17 +99,18 @@ package com.guitarscore.core.layout
  * @property position_label_gap_spaces 把位号（`position` 字形）底边与本列最高谱面字形
  *   （或五线谱首线）之间的空隙（space），默认 0.40。把位号只有在换把处才会出现，
  *   所以这个值不改变常规谱面几何；调整它必须同时升 [rules_version]。
- * @property tab_marker_gap_font_heights 左手圈号与第 1 条弦线、右手 pima 与第 6 条弦线的
+ * @property tab_marker_gap_font_heights 左右手标记与第 1 条弦线、TAB 节奏与第 6 条弦线的
  *   最小间距，以「文字字号」为单位（路线 §7.4 / L-12：≥ 0.3 倍字号；默认 0.3）。
- *   它是 L-D8 三区的锚点间隙：圈号盒底在首线之上至少这个距离、pima 盒顶在末线之下至少
- *   这个距离。首弦有品位数字时实际保留取 0.5 倍字号（避开数字盒向上 0.65 space 的突出），
- *   由 `VerticalSpacing` 计算。构造时校验 ≥ 0.3；改它必须同时升 [rules_version]
+ *   它是 L-D8/L-D14 分区的锚点间隙：圈号/pima 盒底在首线之上至少这个距离；首弦有品位
+ *   数字时实际保留取 0.5 倍字号（避开数字盒向上 0.65 space 的突出），
+ *   由 `VerticalSpacing` 计算。TAB 节奏从末弦数字盒下方起。构造时校验 ≥ 0.3；改它必须同时升 [rules_version]
  *   （进 `layout_id`）。注意它不改变默认 [staff_to_tab_gap_spaces] 的 4.0；低音区 + 圈号
  *   会把该行的 gap 自适应加高（见 `VerticalSpacing`）。
  * @property marker_max_displacement_spaces 单个标记为了避让可以离开自己锚点的最大纵向距离（space）。
- *   默认 4.0 ≈ 两根六线谱弦距：足够把被压住的圈号/pima 让到相邻弦的空位，又不会让它
- *   「跑到离自己那根弦两丈远」。超上限的标记不是硬挤，而是按优先级丢弃并记账
- *   （见 `VerticalAvoidance` 文件头 §5）。
+ *   默认 4.0 ≈ 两根六线谱弦距：TAB 区的品位数字仍受它约束。L-D14 起 ABOVE_TAB 的
+ *   圈号/pima 改用该区自身高度（由 [VerticalSpacing] 预先算好），否则同列多个 pima
+ *   会被旧上限误丢。超上限的标记不是硬挤，而是按优先级丢弃并记账（见
+ *   `VerticalAvoidance` 文件头 §5）。
  * @property stem_length_spaces 符干从最远符头中心伸出的长度（space），默认 3.5。制谱惯例
  *   3.5 space；和弦按最高/最低音头再伸出这个长度，符杠组则让整组最外端满足它。
  *   改它只影响符干/符尾/符杠的纵向几何，不改变 x，但仍必须同时升 [rules_version]。
@@ -182,7 +184,7 @@ data class LayoutRules(
      * 力度记号（L-D6i，`Event.dynamics` → `dynamic` 字形）。字形盒高默认 2.4 space
      * （Bravura 在 4-space em 下 `f`/`ff` 墨迹高约 2.38 space）；每字符宽度只是**估算**
      * （排版层不知道 SMuFL 的实际 advance，默认 1.4 space），只用于字形盒/Hit-test，
-     * 不参与 `event_x` 或最小宽度；与下方 pima 行之间留默认 0.5 space。改任一值必须
+     * 不参与 `event_x` 或最小宽度；与上方 TAB 节奏字形之间留默认 0.5 space。改任一值必须
      * 同时升 [rules_version]。
      */
     val dynamic_height_spaces: Double = 2.4,
@@ -334,7 +336,7 @@ data class LayoutRules(
             "staff_to_tab_gap_spaces=$staff_to_tab_gap_spaces 减去标记间隙后放不下一个 ABOVE_TAB 字形"
         }
         require(system_padding_bottom_spaces - tab_marker_gap_font_heights * text_font_height_spaces >= text_font_height_spaces) {
-            "system_padding_bottom_spaces=$system_padding_bottom_spaces 减去标记间隙后放不下一个 BELOW_TAB 字形"
+            "system_padding_bottom_spaces=$system_padding_bottom_spaces 减去标记间隙后放不下一个 ABOVE/BELOW 字形"
         }
         require(marker_max_displacement_spaces > 0.0) {
             "marker_max_displacement_spaces 必须 > 0（0 会让任何避让都只能丢弃），实际 $marker_max_displacement_spaces"
@@ -482,7 +484,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.18.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.19.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -501,7 +503,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.18.0-space2.88mm",
+            rules_version = "layout-rules/1.19.0-space2.88mm",
         )
     }
 }

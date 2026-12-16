@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 /**
  * L-D6i：力度记号字形。
  *
- * 覆盖：同列同值去重、同列不同值各发一次；盒中心 = event_x；盒顶在 pima 行之下；
+ * 覆盖：同列同值去重、同列不同值各发一次；盒中心 = event_x；盒顶在 TAB 节奏之下；
  * 力度不改 `event_x` 与其它字形；下留白按实测撑高，下一行不压到力度；NONE 仍发射；
  * 宽度估算随 token 长度；三个新规则字段的构造校验。
  */
@@ -96,20 +96,22 @@ class DynamicsGlyphTest {
     }
 
     @Test
-    fun dynamic_sits_below_the_pima_row_and_keeps_event_x_center() {
+    fun dynamic_sits_below_the_tab_rhythm_and_keeps_event_x_center() {
         val result = buildLayout(scoreOfEvents(note("a", 0, dynamics = "mf", right = "i")))
         val glyphs = result.system(0).glyphs
-        val pima = glyphs.single { it.kind == "right_finger" }
+        val tabRhythmBottom = glyphs
+            .filter { it.kind == "tab_stem" || it.kind == "tab_flag" || it.kind == "tab_beam" }
+            .maxOf { it.y + it.height }
         val dynamic = dynamicsOf(glyphs).single()
 
         assertEquals(result.eventX(0), dynamic.x + dynamic.width / 2.0, 1e-9)
         assertEquals(rules.dynamic_height_spaces * space, dynamic.height, 1e-9)
         assertEquals(rules.dynamic_width_per_char_spaces * 2 * space, dynamic.width, 1e-9)
         assertEquals(
-            pima.y + pima.height + rules.dynamic_gap_below_markers_spaces * space,
+            tabRhythmBottom + rules.dynamic_gap_below_markers_spaces * space,
             dynamic.y,
             1e-9,
-            "力度盒顶应紧跟在 pima 行之下，中间留规则间隙",
+            "力度盒顶应紧跟在六线谱节奏之下，中间留规则间隙",
         )
     }
 

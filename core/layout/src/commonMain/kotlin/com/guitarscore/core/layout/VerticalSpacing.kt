@@ -14,14 +14,14 @@ import kotlin.math.max
  * 本文件给出**每个 system**（按该行所有列）所需的 gap：
  *
  * ```
- * 需要 gap = 本列最低的五线谱字形下缘 + 圈号个数 × 字号 + 首线之上保留
+ * 需要 gap = 本列最低的五线谱字形下缘 + (圈号 + pima) 个数 × 字号 + 首线之上保留
  * ```
  *
  * - 「最低的五线谱字形下缘」取本列所有音的符头盒底（加线总在符头之上，见
  *   `VerticalMapper.ledgerLineSteps`，所以只算符头就够）；
  * - 「首线之上保留」= max(间距下限 0.3 倍字号, 首弦有品位数字时 0.5 倍字号)：
  *   首弦的品位数字盒会向上越出弦线 0.65 space，圈号要整体排在它上面；
- * - 只有**有左手圈号的列**才需要预留；没有圈号的列维持默认 gap，低音符头可以照旧
+ * - 只有**有左手圈号或右手 pima 的列**才需要预留；没有标记的列维持默认 gap，低音符头可以照旧
  *   靠近六线谱。
  *
  * 结果只会 ≥ [LayoutRules.staff_to_tab_gap_spaces]，不会缩小默认值。所需 gap 交给
@@ -88,6 +88,24 @@ internal object VerticalSpacing {
     }
 
     /**
+     * 本列会发射的右手 pima 个数（按完整指法数据、不看标注层级，保证几何稳定）。
+     *
+     * 右手字母与左手圈号共用 ABOVE_TAB，且每个音各发射一个（不同字母表示不同弦的
+     * 演奏指），所以这里按实际发射数计；弦号无效/空弦仍按事件字段计入。
+     */
+    fun rightMarkerCount(column: LayoutColumn, rules: LayoutRules): Int {
+        var count = 0
+        for (event in column.events) {
+            if (event.is_rest) continue
+            val stringId = event.string_id ?: continue
+            if (stringId !in 1..rules.tab_string_count) continue
+            if (event.right_finger == null) continue
+            count++
+        }
+        return count
+    }
+
+    /**
      * 本 system（`columns[firstColumn until firstColumn + columnCount]`）需要的
      * `staff_to_tab_gap_spaces`。不会小于规则默认值。
      */
@@ -102,7 +120,7 @@ internal object VerticalSpacing {
         var required = rules.staff_to_tab_gap_spaces
         for (offset in 0 until columnCount) {
             val column = columns[firstColumn + offset]
-            val count = leftMarkerCount(column, rules)
+            val count = leftMarkerCount(column, rules) + rightMarkerCount(column, rules)
             if (count == 0) continue
             val lowest = lowestStaffExtentPx(rules, column)
             val reserve = leftMarkerReservePx(rules, hasTopStringFret(column, rules))

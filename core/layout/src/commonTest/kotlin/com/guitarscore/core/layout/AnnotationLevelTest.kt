@@ -60,6 +60,8 @@ class AnnotationLevelTest {
         assertEquals(listOf("p", "i", "m", "a"), layout.ofKind("right_finger").map { it.text })
         assertEquals(6, layout.ofKind("string_line").size, "FULL 显示六根弦线")
         assertEquals(4, layout.ofKind("notehead").size)
+        assertEquals(4, layout.ofKind("tab_stem").size, "FULL 的四分音符带 TAB 自身节奏")
+        assertTrue(layout.ofKind("tab_flag").isEmpty(), "四分音符无符尾")
     }
 
     @Test
@@ -69,6 +71,7 @@ class AnnotationLevelTest {
         assertEquals(listOf("1", "4"), layout.ofKind("left_finger").map { it.text }, "圈号照旧显示")
         assertEquals(listOf("p", "i", "m", "a"), layout.ofKind("right_finger").map { it.text }, "pima 照旧显示")
         assertEquals(6, layout.ofKind("string_line").size)
+        assertEquals(4, layout.ofKind("tab_stem").size, "PERFORMANCE 仍保留 TAB 自身节奏")
     }
 
     @Test
@@ -79,6 +82,7 @@ class AnnotationLevelTest {
         assertTrue(layout.ofKind("right_finger").isEmpty())
         assertEquals(6, layout.ofKind("string_line").size, "MINIMAL 仍保留弦线")
         assertEquals(4, layout.ofKind("notehead").size)
+        assertEquals(4, layout.ofKind("tab_stem").size, "MINIMAL 仍保留 TAB 自身节奏")
     }
 
     @Test
@@ -88,6 +92,9 @@ class AnnotationLevelTest {
         assertTrue(layout.ofKind("fret_number").isEmpty())
         assertTrue(layout.ofKind("left_finger").isEmpty())
         assertTrue(layout.ofKind("right_finger").isEmpty())
+        assertTrue(layout.ofKind("tab_stem").isEmpty(), "NONE 隐藏 TAB 节奏")
+        assertTrue(layout.ofKind("tab_flag").isEmpty())
+        assertTrue(layout.ofKind("tab_beam").isEmpty())
         assertEquals(5, layout.ofKind("staff_line").size, "五线谱不动")
         assertEquals(4, layout.ofKind("notehead").size)
         val rules = LayoutRules()

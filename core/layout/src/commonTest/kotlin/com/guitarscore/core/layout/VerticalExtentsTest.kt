@@ -84,13 +84,13 @@ class VerticalExtentsTest {
         )
         val contentSpaces = (system.y_bottom - system.y_top) / space
         val gapSpaces = contentSpaces - rules.staff_height_spaces - rules.tab_height_spaces
-        val expectedGap = 3.5 + rules.text_font_height_spaces +
+        val expectedGap = 3.5 + 2 * rules.text_font_height_spaces +
             rules.tab_marker_gap_font_heights * rules.text_font_height_spaces
         assertEquals(
             expectedGap,
             gapSpaces,
             1e-6,
-            "gap = 下符干最低点 3.5 + 圈号 1.30 + 首线保留 0.39",
+            "gap = 下符干最低点 3.5 + 圈号/pima 2×1.30 + 首线保留 0.39",
         )
         assertTrue(gapSpaces > rules.staff_to_tab_gap_spaces)
 
@@ -119,13 +119,13 @@ class VerticalExtentsTest {
         val gapSpaces = (system.y_bottom - system.y_top) / space -
             rules.staff_height_spaces - rules.tab_height_spaces
         val g3Extent = 2.5 + rules.notehead_height_spaces / 2.0
-        val expected = g3Extent + rules.text_font_height_spaces +
+        val expected = g3Extent + 2 * rules.text_font_height_spaces +
             rules.tab_marker_gap_font_heights * rules.text_font_height_spaces
         assertEquals(
             expected,
             gapSpaces,
             1e-6,
-            "G3 列应取自己的 0.39 首线保留，而不是 E4 列的 0.65",
+            "G3 列应取自己的 0.39 首线保留，而不是 E4 列的 0.65；并计入圈号 + pima 两行",
         )
     }
 
@@ -149,7 +149,7 @@ class VerticalExtentsTest {
             rules.staff_height_spaces - rules.tab_height_spaces
         val beamExtent = 2.0 + rules.stem_length_spaces // A3 在五线谱末线下 2.0 space，再伸 3.5
         val topStringReserve = rules.text_font_height_spaces / 2.0
-        val expected = beamExtent + rules.text_font_height_spaces + topStringReserve
+        val expected = beamExtent + 2 * rules.text_font_height_spaces + topStringReserve
         assertEquals(
             expected,
             gapSpaces,

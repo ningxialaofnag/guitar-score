@@ -18,15 +18,15 @@ import kotlin.test.assertTrue
  *
  * 1. 碰撞：必然冲突的列（品位数字 + 左手圈号 + 右手 pima 挤在同一列）避让后包围盒两两不相交；
  * 2. 优先级：高优先级（品位数字）锚点逐位不变，低优先级被推动；
- * 3. 方向约定：单弦正常列里「圈号在上、品位数字居中、pima 在下」；
+ * 3. 方向约定：单弦正常列里「pima 在上、圈号在中、品位数字在下」；
  * 4. 同级：两个完全重合的品位数字里，后到者按「就近 + 偏上」错开恰好一个字高；
  * 5. 上限：极端拥挤时按优先级丢弃并记账，不抛异常、不越带；
  * 6. 幂等与 x 不变：同输入逐字段相等；`event_x` 与字形中心完全不受标记数量影响（F-04）；
  * 7. 七级优先级表：kind → rank / movable 写死，新增 kind 时这张表必须一起改。
  *
- * L-D8（AD-046）之后，圈号统一在六线谱上方（ABOVE_TAB）、pima 统一在六线谱下方
- * （BELOW_TAB）、品位数字在 TAB 区。三区容量**各自独立**：ABOVE_TAB 丢圈号不再连带
- * 丢 BELOW_TAB 的 pima；同一区的优先级不变式仍然成立（见 `sixStringWallScore`）。
+ * L-D8（AD-046）之后，圈号在六线谱上方（ABOVE_TAB）、品位数字在 TAB 区；
+ * L-D14 起 pima 也移到 ABOVE_TAB（与圈号共用中间带），六线谱下方留给自身节奏。
+ * 三区容量**各自独立**；同一区的优先级不变式仍然成立（见 `sixStringWallScore`）。
  */
 class LayoutAvoidanceTest {
 
@@ -38,8 +38,7 @@ class LayoutAvoidanceTest {
         val markers = markerGlyphs(layout)
 
         // 3 弦 + 4 弦，每音「品位数字 + 左手圈号 + 右手 pima」= 6 个标记。
-        // L-D8：BELOW_TAB 区高只有下留白 2 space，放不下两行 pima（0.39 + 1.3 × 2 = 2.99）；
-        // 两个圈号都落在 ABOVE_TAB 里并上下叠放。所以 5 个留下、第 2 个 pima 记账丢弃。
+        // 左手圈号与 pima 都在 ABOVE_TAB 上下叠放；第二个 pima 被上方音符头挡住，按区丢弃。
         assertEquals(5, markers.size, "两个圈号 + 两个品位数字 + 一个 pima")
         assertEquals(1, layout.avoidance.dropped_count)
         assertEquals(5, layout.avoidance.placed_count)
@@ -111,26 +110,36 @@ class LayoutAvoidanceTest {
         assertEquals(lefts[0].y - textHeight, lefts[1].y, 1e-9, "第二个圈号向上叠一个字高")
         assertTrue(lefts.all { it.y + it.height <= firstString - gap + 1e-9 }, "圈号不得低于 ABOVE_TAB 下沿")
 
-        // 右手 pima 统一在 BELOW_TAB（第 6 条弦线之下，盒顶 = 末线 + gap）；下留白只够一行。
-        val sixthString = stringLineY(system, 6)
+        // L-D14：pima 与圈号共用 ABOVE_TAB，排在圈号上方。
         val rights = markers.filter { it.kind == "right_finger" }
-        assertEquals(1, rights.size, "BELOW_TAB 只放得下一行 pima")
-        assertEquals(sixthString + gap, rights.single().y, 1e-9, "pima 贴 BELOW_TAB 的锚点")
-        assertTrue(rights.single().y >= sixthString + gap - 1e-9)
+        assertEquals(1, rights.size, "中间带里仍放得下一个 pima（另一个被上方音符头挡住）")
+        assertTrue(
+            rights.single().y + rights.single().height <= firstString - gap + 1e-9,
+            "pima 不得进入 TAB 区",
+        )
+        assertTrue(
+            rights.single().y + rights.single().height <= lefts.minOf { it.y } + 1e-9,
+            "pima 排在左手圈号上方",
+        )
 
         // 被推动的是低优先级：本列最大位移来自第二个圈号（1 个字高），不会是品位数字。
         assertTrue(
             layout.avoidance.max_displacement_px > 0.0,
             "这列必然有碰撞，最大位移必须 > 0",
         )
-        assertEquals(textHeight, layout.avoidance.max_displacement_px, 1e-9, "最大位移 = 第二个圈号错开一个字高")
+        assertEquals(
+            2 * textHeight,
+            layout.avoidance.max_displacement_px,
+            1e-9,
+            "最大位移 = pima 让过两个圈号（两个字高）",
+        )
     }
 
-    // ── 3. 方向约定：圈号在上、品位数字居中、pima 在下 ─────────────────────
+    // ── 3. 方向约定：pima 在上、圈号在下、品位数字居中 ─────────────────────
 
     @Test
-    fun default_vertical_order_is_left_above_fret_above_right() {
-        // 单弦、无和弦：三者仍然互相压着 0.05 space，避让后顺序必须保持「上—中—下」。
+    fun default_vertical_order_puts_both_fingers_above_the_fret() {
+        // 单弦、无和弦：左右手都挤在 ABOVE_TAB，避让后顺序必须是「pima—圈号—品位数字」。
         val measures = listOf(
             monophonicMeasure(
                 0,
@@ -145,7 +154,7 @@ class LayoutAvoidanceTest {
         val fret = markers.single { it.kind == "fret_number" }
         val right = markers.single { it.kind == "right_finger" }
         assertTrue(left.y + left.height <= fret.y + 1e-9, "左手圈号必须在品位数字之上")
-        assertTrue(fret.y + fret.height <= right.y + 1e-9, "右手 pima 必须在品位数字之下")
+        assertTrue(right.y + right.height <= left.y + 1e-9, "右手 pima 必须在左手圈号之上")
     }
 
     // ── 4. 同级之间：就近错开，顺序稳定 ───────────────────────────────────
@@ -183,36 +192,23 @@ class LayoutAvoidanceTest {
     // ── 5. 上限：丢弃最低优先级并记账，不抛异常 ───────────────────────────
 
     @Test
-    fun extreme_crowding_drops_lowest_priority_and_records_it() {
+    fun extreme_crowding_keeps_all_markers_when_the_middle_band_grows() {
         // 六弦全响、每音都带圈号+pima：按指号去重后（1、2、3、4、1、2 → 4 个）
         // 共 6 个品位数字 + 4 个圈号 + 6 个 pima = 16 个标记。
-        // L-D8：ABOVE_TAB 按需自动加高（6 个 original 指号去重后 = 4 行 + 低音符头），
-        // 4 个圈号全部放得下；TAB 区 6 个品位数字居中；BELOW_TAB 下留白只放得下一行 pima，
-        // 余下 5 个 pima 按优先级丢弃。
+        // L-D14：ABOVE_TAB 按圈号 + pima 的堆叠数自动加高，16 个标记全部保留。
         val layout = buildLayout(sixStringWallScore())
         val report = layout.avoidance
         val kept = markerGlyphs(layout)
         val dropped = report.dropped_markers
 
         assertEquals(16, kept.size + dropped.size, "记账必须覆盖去重后的 16 个标记（没抛异常、没静默丢）")
-        assertEquals(11, report.placed_count, "6 品位数字 + 4 个去重后的圈号 + 1 pima")
-        assertEquals(5, report.dropped_count)
+        assertEquals(16, report.placed_count, "6 品位数字 + 4 个去重后的圈号 + 6 pima")
+        assertEquals(0, report.dropped_count)
         assertEquals(6, kept.count { it.kind == "fret_number" }, "品位数字是核心信息，一个都不许丢")
         assertEquals(4, kept.count { it.kind == "left_finger" }, "4 个不同指号各画一个圈号（同一指号只画一次）")
-        assertEquals(1, kept.count { it.kind == "right_finger" }, "BELOW_TAB 只放得下一行 pima")
-        assertEquals(
-            mapOf(VerticalPriority.RIGHT_FINGER to 5),
-            report.dropped_by_priority,
-            "ABOVE_TAB 被自适应加高后圈号全部放下；只丢放不下的 pima",
-        )
-        assertEquals(
-            5,
-            dropped.count { it.priority == VerticalPriority.RIGHT_FINGER && it.reason == AvoidanceDropReason.BAND_EXHAUSTED },
-            "BELOW_TAB 下留白只放得下一行 pima，其余每个都找不到空位",
-        )
+        assertEquals(6, kept.count { it.kind == "right_finger" }, "6 个 pima 都留在中间带")
 
-        // 不变式（按区）：同一区里留下的最高 rank ≤ 丢走的最低 rank —— 分区互不侵占后，
-        // 允许「ABOVE_TAB 放得下、但 BELOW_TAB 的 pima 放不下」。
+        // 不变式（按区）：同一区里留下的最高 rank ≤ 丢走的最低 rank。
         for (zone in TabZone.entries) {
             val keptMaxRank = kept.filter { TabZone.of(it.kind) == zone }
                 .maxOfOrNull { VerticalPriority.of(it.kind)!!.rank } ?: continue
@@ -221,43 +217,45 @@ class LayoutAvoidanceTest {
             assertTrue(keptMaxRank <= droppedMinRank, "$zone 优先级倒挂：kept=$keptMaxRank dropped=$droppedMinRank")
         }
 
-        // 留下的一样不许重叠，且都在位移上限内。
+        // 留下的一样不许重叠。
         for (a in kept.indices) {
             for (b in a + 1 until kept.size) {
                 assertFalse(intersects2D(kept[a], kept[b]), "丢弃后仍有重叠：${describe(kept[a])} / ${describe(kept[b])}")
             }
         }
+        // 中间带整体在首线之上，pima 不会掉进 TAB 区。
+        val system = layout.system(0)
+        val rules = LayoutRules()
+        val gap = rules.tab_marker_gap_font_heights * rules.text_font_height_spaces * rules.space_px
+        val firstString = stringLineY(system, 1)
         assertTrue(
-            report.max_displacement_px <= LayoutRules().marker_max_displacement_spaces * LayoutRules().space_px + 1e-9,
-            "位移超上限：${report.max_displacement_px}",
+            kept.filter { it.kind == "left_finger" || it.kind == "right_finger" }
+                .all { it.y + it.height <= firstString - gap + 1e-9 },
+            "圈号/pima 必须整体留在 ABOVE_TAB",
         )
-
-        // 丢弃记录能定位到行与列。
-        assertTrue(dropped.all { it.system_index == 0 && it.column_offset == 0 })
     }
 
     @Test
-    fun displacement_cap_turns_overflow_into_drops_under_the_report() {
-        // 把上限压到 0.5 space：同一区里第二个标记要错开 1 个字高（1.3 space）就超限。
-        // 两个区各自独立：TAB 区 2 个品位数字都留下；ABOVE_TAB 1 个圈号、BELOW_TAB 1 个 pima；
-        // 两个区各丢 1 个（都是 DISPLACEMENT_LIMIT）。
-        val layout = buildLayout(
-            crowdedPairScore(),
-            rules = LayoutRules(marker_max_displacement_spaces = 0.5),
+    fun displacement_cap_still_drops_a_second_fret_number_in_the_tab_zone() {
+        // 把上限压到 0.5 space：同一列两个完全重合的品位数字要错开一个字高（1.3 space），
+        // 超限后第二个按 DISPLACEMENT_LIMIT 丢弃。TAB 区仍受这个上限保护。
+        val score = scoreOf(
+            listOf(
+                measureOf(
+                    0,
+                    listOf(
+                        listOf(event("v0", 0, voiceIndex = 0, midi = 64, stringId = 2, fret = 3)),
+                        listOf(event("v1", 0, voiceIndex = 1, midi = 64, stringId = 2, fret = 3)),
+                    ),
+                ),
+            ),
         )
+        val layout = buildLayout(score, rules = LayoutRules(marker_max_displacement_spaces = 0.5))
         val report = layout.avoidance
-        assertEquals(4, report.placed_count, "2 个品位数字 + 1 个圈号 + 1 个 pima")
-        assertEquals(2, report.dropped_count)
-        assertEquals(
-            listOf(AvoidanceDropReason.DISPLACEMENT_LIMIT, AvoidanceDropReason.BAND_EXHAUSTED),
-            report.dropped_markers.map { it.reason },
-            "圈号有空位但错开 1 个字高超上限；pima 在 BELOW_TAB 里根本没有第二行的位置",
-        )
-        assertEquals(
-            listOf(VerticalPriority.LEFT_FINGER, VerticalPriority.RIGHT_FINGER),
-            report.dropped_markers.map { it.priority },
-            "第一个被丢的是 4 弦的圈号，第二个是 4 弦的 pima",
-        )
+        assertEquals(1, report.placed_count, "先到的品位数字贴弦线留下")
+        assertEquals(1, report.dropped_count)
+        assertEquals("fret_number", report.dropped_markers.single().kind)
+        assertEquals(AvoidanceDropReason.DISPLACEMENT_LIMIT, report.dropped_markers.single().reason)
         assertTrue(report.max_displacement_px <= 0.5 * LayoutRules().space_px + 1e-9)
 
         // 上限本身是规则字段：非正数直接拒绝（0 会让任何避让都只能丢弃）。

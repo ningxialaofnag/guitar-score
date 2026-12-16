@@ -90,6 +90,11 @@ internal class SystemPainter(
                 KIND_STEM -> drawStem(glyph, frame, target)
                 KIND_FLAG -> drawFlag(glyph, space, frame, target)
                 KIND_BEAM -> drawBeam(glyph, frame, target)
+                // 六线谱自身的节奏字形；绘制口径与五线谱侧完全相同，只是排版层
+                // 把它们挂在六线谱下方，并且不参与五线谱侧的纵向越界测量。
+                KIND_TAB_STEM -> drawStem(glyph, frame, target)
+                KIND_TAB_FLAG -> drawFlag(glyph, space, frame, target)
+                KIND_TAB_BEAM -> drawBeam(glyph, frame, target)
                 KIND_GRACE_SLASH -> drawGraceSlash(glyph, space, frame, target)
                 KIND_DOT -> drawDot(glyph, frame, target)
                 KIND_TIE, KIND_SLUR -> drawArc(glyph, space, frame, target)
@@ -669,6 +674,9 @@ internal class SystemPainter(
         const val KIND_STEM = "stem"
         const val KIND_FLAG = "flag"
         const val KIND_BEAM = "beam"
+        const val KIND_TAB_STEM = "tab_stem"
+        const val KIND_TAB_FLAG = "tab_flag"
+        const val KIND_TAB_BEAM = "tab_beam"
         const val KIND_GRACE_SLASH = "grace_slash"
         const val GRACE_SCALE_PREFIX = "grace:"
         const val KIND_DOT = "dot"
