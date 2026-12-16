@@ -1598,7 +1598,7 @@ private class MusicXmlImporter(
         // start 记在低音弦（弦号大），stop 记在高音弦（弦号小）。MusicXML 文档里
         // 两者不一定按弦的书写顺序排列，所以按品位分组、分别排序后配对；嵌套横按
         // 同一品位本来就不成立（两个手指压同一品同一段弦）。
-        for ((fret, marks) in barreMarks.groupBy { it.fret }.toSortedMap()) {
+        for ((fret, marks) in barreMarks.groupBy { it.fret }.toList().sortedBy { it.first }) {
             val starts = marks.filter { it.type == "start" }.map { it.string }.sortedDescending()
             val stops = marks.filter { it.type == "stop" }.map { it.string }.sortedDescending()
             if (starts.size != stops.size) {
