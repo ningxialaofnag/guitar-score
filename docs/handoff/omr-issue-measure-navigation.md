@@ -63,6 +63,10 @@ App 现有的 P3「跳过 TAB 系统」策略，不是本批改动，也不是 A
 T-0008/T-0507 里按 CLI 口径算的真实老扫描数字是否适用于 App 口径，需要下一批用
 `skipTabSystems=true` 重跑 10 页真实老扫描后判断。
 
+> 已在下一批（第 46 批）修复并验证：`skipTabSystems` 只涂 TAB、UNKNOWN 保留，并加六线组
+> 符干判据。10 页真实老扫描 App 路径从 F1 0.751 回到 0.9978，C141 在 Android 模拟器
+> 识别为 15 小节 / 210 音。见 `docs/handoff/omr-tab-skip.md`、ADR-074。
+
 ## 限制
 
 - 只有带合法 `measure_index` 的问题能回退到小节定位；两者都没有的问题仍无法定位；

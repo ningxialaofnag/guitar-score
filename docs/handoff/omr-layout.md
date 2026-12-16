@@ -96,16 +96,20 @@ RGB 取值、16 窗口按 3 装批的批次切分与行优先顺序、20×10 小
 ## 2c. 视图合成：只留五线谱或 TAB 的整页（`PageLayoutOps`）
 
 - `notationOnlyPage(image, layout)`：把 `TAB` 与 `UNKNOWN` 系统的内容带涂白，`NOTATION` 系统原样保留；
-- `tabOnlyPage(image, layout)`：对称，只保留 `TAB` 系统，给 T-0507B 的独立管线。
+- `tabOnlyPage(image, layout)`：只把 `TAB` 系统涂白，`NOTATION` 与 `UNKNOWN` 都保留
+  （2026-12-16 第 46 批实现；homr 管线跳过 TAB 时用它，原因见
+  `docs/handoff/omr-tab-skip.md`）。
 
 **为什么保持整页尺寸而不是直接喂 `system.band` 裁剪块**：oemer 的预处理按「整页目标 3.675M 像素」
 缩放，单系统带很扁（合成样例五线谱带约 1240×99），直接缩放会被放大成 6783×541 的极端长宽比；
 保持整页宽高比、只把 TAB 区域涂白，模型输入尺寸与整页一致，谱表几何也与整页坐标对齐。
 系统带之外的像素（标题、文字等）原样保留；原图不被修改（返回新 [GrayImage]）。
 
-测试（`PageLayoutOpsTest`，5 个全绿）：只留五线谱后重新切版只剩 1 个 5 线 NOTATION 系统、
+测试（`PageLayoutOpsTest`，7 个全绿）：只留五线谱后重新切版只剩 1 个 5 线 NOTATION 系统、
 只留 TAB 后只剩 1 个 6 线 TAB 系统、UNKNOWN 组在两个视图里都被移除、空切版结果返回独立拷贝、
-页面与切版结果尺寸不一致时抛 `IllegalArgumentException`。
+页面与切版结果尺寸不一致时抛 `IllegalArgumentException`；第 46 批新增
+`tabOnlyPageWhitensTabButKeepsNotationAndUnknown` 与
+`sixLinesWithStemsAreNotationNotTab`（见 §9）。
 
 ## 3. 真实页面验证（本机实测）
 
@@ -226,3 +230,18 @@ oemer 原型的崩溃点：`symbol_extraction.parse_clefs_keys` → `bbox.merge_
 验证（138 页，同一脚本重测基线）：NOTATION 735→761、TAB 35→33、UNKNOWN 52→43、无
 UNKNOWN 系统页 99→103、系统总数 822→837；没有任何一页 NOTATION 数下降。仍变差的页与
 GAPS 20 页（110/0/0 不变）见 §6.19。
+
+
+## 9. 2026-12-16 第 46 批：六线组按符干判 TAB
+
+密集吉他记谱的符梁也是一条几乎通栏的横线，与 5 条谱线等距，5 线谱会被分成 6 线并
+误判成 TAB；App 的 `skipTabSystems` 会把误判的系统带涂白，纯五线谱页因此丢音
+（doc13-p0008 6 个系统全是这样）。本批在 `LayoutDetector` 分类前对 6 线组数符干列：
+每条 x 列在谱线上下各一线距内最长连续暗像素落在 `[2.2, 3.8] × 线距` 的列数，
+超过 `LayoutConfig.tabMaxStemColumns`（默认 40）判 NOTATION，否则 TAB。真 TAB 只有
+数字（≤1.5 倍）与通高小节线（≥4 倍），实测最多 27 列；被误判的五线谱 49 列起。
+
+138 页真实出版谱抽样（同一脚本）：NOTATION 761→767、TAB 33→27、UNKNOWN 43 不变、
+含 TAB 的系统页 10→7（doc13-p0008 4 个、doc13-p0015 1 个、doc12-p0010 1 个回到
+NOTATION；doc03 的 27 个真 TAB 与 doc00 一个鬼影六线组仍为 TAB）。`PageLayoutOpsTest`
+新增 2 例（5→7）。详细验证、识别抽检与限制见 `docs/handoff/omr-tab-skip.md`、ADR-074。

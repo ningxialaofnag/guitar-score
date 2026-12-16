@@ -185,6 +185,15 @@ C141 m7 把 G3 读成 F3）、8 个多出音（p2 4 个、p3 2 个、C010 1 个�
 审计结果单独放 `truth-audited/` 与 `report-audited/`，两个口径都可复跑；T-0008 的交付
 记录仍引用原始口径。
 
+### 8.2b App 路径复核（2026-12-16 第 46 批）
+
+App 的识别入口一直开 `skipTabSystems=true`（先把非五线谱系统带涂白）。原实现把
+UNKNOWN 也涂白，这 10 页里 4 页的真五线谱被判 UNKNOWN，旧 App 路径合计 OMR 2263 /
+命中 1770 / F1 **0.751** / 严格小节 0.622。第 46 批改为只涂 TAB、UNKNOWN 交给 homr 后，
+用 CLI `--skip-tab-systems` 复跑这 10 页：OMR 2455 / 命中 2447 / F1 **0.9978** /
+严格小节 149/156 / 命中时值 0.9869，与 §8.2 基线逐页一致（本页数字不带 `--guitar-8vb`，
+这些不是吉他页）。详见 `docs/handoff/omr-tab-skip.md`。
+
 ### 8.3 复现
 
 ```bash

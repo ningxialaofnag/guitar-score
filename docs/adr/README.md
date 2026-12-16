@@ -4137,6 +4137,30 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `docs/handoff/assets/android-omr-simultaneous-note-*.png`（新）、
   `agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-074：homr 跳过 TAB 只涂 TAB，六线组先认符干再判 TAB（T-0507）
+
+- 状态：已采用（2026-12-16）
+- 背景：App 的 `skipTabSystems=true` 原先用 `notationOnlyPage` 把 TAB 与 UNKNOWN 一起
+  涂白；10 页真实老扫描里 4 页的真五线谱被判 UNKNOWN，旧 App 路径 F1 只有 0.751
+  （CLI 默认 0.9978）。密集吉他记谱的符梁与谱线等距，5 线谱又被分成 6 线误判 TAB；
+  doc13-p0008（纯五线谱）整页 6 个系统在旧 App 路径下被涂白。
+- 决定：1) homr 管线的 `skipTabSystems` 只涂 `StaffKind.TAB`（`tabOnlyPage`），UNKNOWN
+  交给 homr 自己的谱表检测；2) `LayoutDetector` 对 6 线组先数「符干列」（长度
+  `[2.2, 3.8] × 线距` 的最长连续暗像素的列数，> `LayoutConfig.tabMaxStemColumns=40`
+  判 NOTATION 而非 TAB）；3) 保留旧行为作诊断开关 `skipUnknownSystems`，CLI 用
+  `--skip-tab-systems` / `--skip-unknown-systems`。
+- 依据：10 页审计真值修复后与基线逐页一致（2455/2447/F1 0.9978/小节 149/156）；
+  138 页版面抽样 NOTATION 761→767、TAB 33→27、UNKNOWN 43 不变，6 个误判系统恢复；
+  真五线谱+TAB 页 doc03-p0001 不涂 TAB 会多读 4 个谱表 28 个假音，涂 TAB 后为 4 谱表
+  171 音。Android 模拟器 C141 从 27 小节/186 音变为 15 小节/210 音。
+- 后果：保留 UNKNOWN 可能让少数纯 TAB 页的低线组进入 homr；带节奏符干的 TAB 可能
+  被判成 NOTATION 而不跳过（无样本，未验证）。限制与验证见
+  `docs/handoff/omr-tab-skip.md`。
+- 影响：`core/omr`（`LayoutConfig`、`LayoutDetector`、`PageLayout`、`PageLayoutOps`、
+  `homr/HomrPipeline`）、`tools/omr-corpus`（`HomrKotlinCommand`、`Main`）、
+  `docs/handoff/omr-tab-skip.md`（新）、`docs/handoff/omr-layout.md`、
+  `docs/handoff/omr-homr-p3.md`、`docs/handoff/omr-public-real.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

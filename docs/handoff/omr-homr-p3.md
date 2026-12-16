@@ -58,6 +58,10 @@
 - `HomrPipeline` 新增 `skipTabSystems`（默认 false）：为 true 时在 CLAHE/segnet 之前用现有
   `detectPageLayout` 找到非五线谱系统并用 `notationOnlyPage` 整带涂白；坐标不变（涂白的是同一页面）。
   未加此步时与 homr 参考一致；加此步仍不识别 TAB、不产生 TAB 结果。
+- **2026-12-16 第 46 批修正**：原实现把 `UNKNOWN` 也涂白，10 页真实老扫描里 4 页因此丢掉
+  真五线谱（App 路径 F1 0.9978→0.751）。现在 `skipTabSystems` 默认只用 `tabOnlyPage`
+  涂 TAB，`UNKNOWN` 保留给 homr；并用符干列判据防止密集符梁的 5 线谱被误判成 TAB
+  （旧行为保留为 `skipUnknownSystems` 诊断开关）。详见 `docs/handoff/omr-tab-skip.md`、ADR-074。
 
 ### 1.6 乐理校验实跑（真实页 doc01 p0033）
 
