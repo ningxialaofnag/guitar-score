@@ -48,7 +48,7 @@ class ScoreAnnotationPreferenceTest {
     }
 
     @Test
-    fun product_default_is_performance_and_hides_more_fret_labels_than_full() {
+    fun product_default_keeps_full_tab_and_hides_hand_markers() {
         val entry = firstEntry()
         val bytes = loadBytes()
         val performance = ScoreDocumentBuilder.build(entry, bytes)
@@ -57,7 +57,20 @@ class ScoreAnnotationPreferenceTest {
         val perfFrets = glyphKinds(performance).count { it == "fret_number" }
         val fullFrets = glyphKinds(full).count { it == "fret_number" }
         assertTrue(fullFrets > 0, "全标必须含品位数字")
-        assertTrue(perfFrets < fullFrets, "PERFORMANCE 应少标自然位置与空弦：$perfFrets vs $fullFrets")
+        assertEquals(fullFrets, perfFrets, "演奏默认仍显示全部六线谱品位数字")
+        assertFalse(
+            glyphKinds(performance).any { it == "left_finger" },
+            "演奏默认不显示左手圈号",
+        )
+        assertTrue(
+            glyphKinds(full).any { it == "left_finger" },
+            "全标模式仍保留左手圈号供校对",
+        )
+        assertTrue(
+            glyphKinds(performance).count { it == "right_finger" } <
+                glyphKinds(full).count { it == "right_finger" },
+            "演奏默认只显示难处的 pima",
+        )
         // 默认构造等于显式 PERFORMANCE。
         val explicit = ScoreDocumentBuilder.build(entry, bytes, AnnotationLevel.PERFORMANCE)
         assertEquals(glyphKinds(explicit), glyphKinds(performance))

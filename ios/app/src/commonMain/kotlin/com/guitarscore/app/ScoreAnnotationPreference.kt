@@ -55,7 +55,7 @@ val AnnotationLevel.displayHint: String
         AnnotationLevel.FULL ->
             "校对用：品位数字全标（含空弦 0）、左手圈号与右手 pima 都显示"
         AnnotationLevel.PERFORMANCE ->
-            "只标推不出来的品位数字（伸展、横按特殊指位、保留音）；隐藏左手圈号，右手 pima 只在轮指/非常规换弦等难处出现"
+            "六线谱品位数字全标（含空弦 0）；不显示左手圈号，右手 pima 只在轮指/非常规换弦等难处出现"
         AnnotationLevel.MINIMAL ->
             "保留六线谱弦线与换把处把位号，不印品位数字、圈号与 pima"
         AnnotationLevel.NONE ->
