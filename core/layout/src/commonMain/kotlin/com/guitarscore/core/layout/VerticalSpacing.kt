@@ -119,6 +119,10 @@ internal object VerticalSpacing {
     ): Double {
         val space = rules.space_px
         val textHeight = rules.text_font_height_spaces * space
+        // 五线谱末线本身的半线粗也属于 ABOVE_TAB 的上界（bandTop = staff_bottom + 线粗/2）。
+        // A-1 把谱线加粗到 1/8 ss 后，这个半线粗会把「刚好放下 4 个标记」的列挤掉一个，
+        // 必须和 notehead/加线的越界一样计入 gap。
+        val staffLineHalf = rules.staff_line_thickness_spaces * space / 2.0
         var required = rules.staff_to_tab_gap_spaces
         for (offset in 0 until columnCount) {
             val column = columns[firstColumn + offset]
@@ -126,7 +130,8 @@ internal object VerticalSpacing {
             if (count == 0 && tabArcLaneSpaces <= 0.0) continue
             val lowest = lowestStaffExtentPx(rules, column)
             val reserve = leftMarkerReservePx(rules, hasTopStringFret(column, rules))
-            val needPx = lowest + count * textHeight + reserve + tabArcLaneSpaces * space
+            val needPx = maxOf(lowest, staffLineHalf) + count * textHeight + reserve +
+                tabArcLaneSpaces * space
             val needSpaces = needPx / space
             if (needSpaces > required) required = needSpaces
         }

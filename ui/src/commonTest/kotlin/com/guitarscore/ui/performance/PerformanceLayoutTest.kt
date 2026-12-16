@@ -42,15 +42,26 @@ class PerformanceLayoutTest {
     }
 
     @Test
-    fun line_spacing_is_2_88_mm_and_content_height_is_18_spaces() {
+    fun line_spacing_is_2_88_mm_and_content_height_is_20_spaces() {
         val rules = LayoutRules.PERFORMANCE
         assertEquals(2.88, rules.staff_space_mm, exact)
         assertEquals(2.88 * 5.20, rules.space_px, exact)
-        assertEquals(18.0, rules.content_height_spaces, exact, "4 谱表 + 4 间隙 + 10 六线谱")
+        assertEquals(20.0, rules.content_height_spaces, exact, "4 谱表 + 4 间隙 + 12 六线谱（A-1 弦距 2.4）")
 
         val layout = performanceLayout(simpleScore(8), rules = rules)
         val system = layout.system(0)
-        assertEquals(rules.content_height_px, system.y_bottom - system.y_top, exact)
+        // 规则的下限是 20 ss；若本行有低音/指法标记，实际 gap 会按实测撑高（L-D6h）。
+        val staffBottom = system.glyphs
+            .filter { it.kind == "staff_line" }
+            .maxOf { it.y + it.height / 2.0 }
+        val tabTop = system.glyphs
+            .filter { it.kind == "string_line" }
+            .minOf { it.y + it.height / 2.0 }
+        val actualGapSpaces = (tabTop - staffBottom) / rules.space_px
+        val expectedHeight = (
+            rules.staff_height_spaces + actualGapSpaces + rules.tab_height_spaces
+            ) * rules.space_px
+        assertEquals(expectedHeight, system.y_bottom - system.y_top, exact)
         // 谱线字形反推 space，而不是相信常量：这就是「真的生效」的判据。
         assertEquals(rules.space_px, PerformanceViewport.staffSpacePx(layout), exact)
         assertEquals(2.88, PerformanceViewport.staffSpaceMm(layout, rules.px_per_mm) ?: 0.0, exact)

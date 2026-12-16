@@ -15,6 +15,7 @@ import kotlin.test.assertFailsWith
  *
  * 默认 2.0 space 的时间间距大于当前字形宽度，所以这些用例刻意把
  * minimum_note_spacing_spaces 调小、把弹性系数设为 0，让宽度下限单独可见。
+ * A-1 后符头宽 1.20、文字字号 1.75、文字字符宽 0.84；硬编码期望已同步。
  */
 class MinWidthTest {
 
@@ -40,16 +41,16 @@ class MinWidthTest {
 
     @Test
     fun two_digit_fret_is_wider_than_one_digit() {
-        // 五线谱符头宽 1.18 大于一位品位 0.62，所以 9 品的宽度由符头决定。
+        // 五线谱符头宽 1.20 大于一位品位 0.84，所以 9 品的宽度由符头决定。
         assertEquals(
-            1.18,
+            1.20,
             widthSpaces(event("n9", 0, stringId = 2, fret = 9)),
             1e-9,
-            "一位品位 1.18（符头）",
+            "一位品位 1.20（符头）",
         )
-        // 12 品是两位数：2 × 0.62 = 1.24，超过符头宽，widthT 接管。
+        // 12 品是两位数：2 × 0.84 = 1.68，超过符头宽，widthT 接管。
         assertEquals(
-            1.24,
+            1.68,
             widthSpaces(event("n12", 0, stringId = 2, fret = 12)),
             1e-9,
             "两位数品位（10–19）必须按两位算宽",
@@ -68,8 +69,8 @@ class MinWidthTest {
             leftFinger = 1,
             rightFinger = "p",
         )
-        // max(品位 1.24, 圈号字高 1.30, pima 1.30 × 0.8 = 1.04) = 1.30。
-        assertEquals(1.30, widthSpaces(event), 1e-9)
+        // max(品位 1.68, 圈号字高 1.75, pima 1.75 × 0.8 = 1.40) = 1.75。
+        assertEquals(1.75, widthSpaces(event), 1e-9)
     }
 
     @Test
@@ -78,7 +79,7 @@ class MinWidthTest {
             event("n1", 0, stringId = 1, fret = 12, leftFinger = 1, rightFinger = "p"),
             event("n2", 0, stringId = 2, fret = 7, leftFinger = 2, rightFinger = "i"),
         )
-        assertEquals(1.30, MinWidthModel(narrowRules).minWidthSpaces(chord), 1e-9)
+        assertEquals(1.75, MinWidthModel(narrowRules).minWidthSpaces(chord), 1e-9)
     }
 
     @Test
@@ -86,9 +87,9 @@ class MinWidthTest {
         // L-D6a 已发射临时记号字形，但 minWidth 仍是 L-D2 路线公式的名义宽度
         // （符头宽 + 记号宽）；实际左右包络见 asymmetric_accidental_extents_drive_gap_floor。
         val sharp = event("n", 0, midi = 66).copy(accidental_display = AccidentalDisplay.SHARP)
-        assertEquals(2.18, widthSpaces(sharp), 1e-9, "1.18（符头）+ 1.0（临时记号）")
+        assertEquals(2.20, widthSpaces(sharp), 1e-9, "1.20（符头）+ 1.0（临时记号）")
         val plain = event("p", 0, midi = 64)
-        assertEquals(1.18, widthSpaces(plain), 1e-9)
+        assertEquals(1.20, widthSpaces(plain), 1e-9)
     }
 
     @Test
@@ -100,7 +101,7 @@ class MinWidthTest {
         // A3 在谱表下方需要 2 条加线，同样受加线宽约束。
         assertEquals(1.7, widthSpaces(event("low", 0, midi = 57)), 1e-9)
         // 谱表内的 E4 没有加线，仍是符头宽。
-        assertEquals(1.18, widthSpaces(event("mid", 0, midi = 64)), 1e-9)
+        assertEquals(1.20, widthSpaces(event("mid", 0, midi = 64)), 1e-9)
     }
 
     @Test
@@ -110,11 +111,11 @@ class MinWidthTest {
             1.5,
             widthSpaces(event("plain", 0), rules),
             1e-9,
-            "符头 1.18 小于下限 1.5 时事件宽度取 1.5",
+            "符头 1.20 小于下限 1.5 时事件宽度取 1.5",
         )
-        // 有效宽度可以大于下限：两位数品位 + 圈号 = 1.30 < 1.5，但临时记号 2.18 > 1.5。
+        // 有效宽度可以大于下限：普通符头 + 临时记号 2.20 > 1.5。
         assertEquals(
-            2.18,
+            2.20,
             widthSpaces(
                 event("sharp", 0).copy(accidental_display = AccidentalDisplay.FLAT),
                 rules,
@@ -131,8 +132,8 @@ class MinWidthTest {
         val gaps = spacing.gaps(listOf(a, b))
         val space = narrowRules.space_px
 
-        // 时间弹性间距 = 0.5 space，宽度下限 = (1.24 + 1.24) / 2 = 1.24 space。
-        assertEquals(1.24 * space, gaps[0], 1e-9, "两位数品位相邻时宽度下限必须接管")
+        // 时间弹性间距 = 0.5 space，宽度下限 = (1.68 + 1.68) / 2 = 1.68 space。
+        assertEquals(1.68 * space, gaps[0], 1e-9, "两位数品位相邻时宽度下限必须接管")
         assertEquals(0.5 * space, gaps[1], 1e-9, "最后一项仍是最小间距占位，不是宽度下限")
     }
 
@@ -142,14 +143,14 @@ class MinWidthTest {
         val a = columnOf(event("a", 0, stringId = 2, fret = 12, leftFinger = 1, rightFinger = "p"))
         val b = columnOf(event("b", 0, stringId = 2, fret = 12, leftFinger = 1, rightFinger = "p"), onset = 480L)
         val gaps = SpacingModel(rules, TPQ).gaps(listOf(a, b))
-        // 默认最小间距 2.0 space > (1.30 + 1.30) / 2，默认谱面几何不变。
+        // 默认最小间距 2.0 space > (1.75 + 1.75) / 2，默认谱面几何不变。
         assertEquals(2.0 * rules.space_px, gaps[0], 1e-9)
     }
 
     @Test
     fun accidental_columns_widen_gap_beyond_default_minimum() {
         // 弹性系数置 0，让默认最小间距 2.0 与下限直接比较。两列都带临时记号时：
-        // 名义半宽和 2.18，实际包络（右 0.59 + 左 1.69）2.28，后者接管（L-D6a）。
+        // 名义半宽和 2.20，实际包络（右 0.60 + 左 1.70）2.30，后者接管（L-D6a）。
         val rules = LayoutRules(quarter_note_extra_spacing_spaces = 0.0)
         val a = columnOf(
             event("a", 0).copy(accidental_display = AccidentalDisplay.SHARP),
@@ -160,28 +161,28 @@ class MinWidthTest {
             onset = 480L,
         )
         val gaps = SpacingModel(rules, TPQ).gaps(listOf(a, b))
-        assertEquals(2.28 * rules.space_px, gaps[0], 1e-9)
+        assertEquals(2.30 * rules.space_px, gaps[0], 1e-9)
     }
 
     @Test
     fun asymmetric_accidental_extents_drive_gap_floor() {
-        // 临时记号只占符头左侧：实际左包络 0.59 + 0.10 + 1.00 = 1.69、右包络仍 0.59；
-        // 普通列左右都是 0.59。间距下限取 max(名义半宽和, 右包络[i] + 左包络[i+1])。
+        // 临时记号只占符头左侧：实际左包络 0.60 + 0.10 + 1.00 = 1.70、右包络仍 0.60；
+        // 普通列左右都是 0.60。间距下限取 max(名义半宽和, 右包络[i] + 左包络[i+1])。
         val model = MinWidthModel(narrowRules)
         val plain = columnOf(event("plain", 0), onset = 0L)
         val sharp = columnOf(
             event("sharp", 0).copy(accidental_display = AccidentalDisplay.SHARP),
             onset = 480L,
         )
-        assertEquals(0.59, model.extentsSpaces(plain).leftSpaces, 1e-9)
-        assertEquals(0.59, model.extentsSpaces(plain).rightSpaces, 1e-9)
-        assertEquals(1.69, model.extentsSpaces(sharp).leftSpaces, 1e-9)
-        assertEquals(0.59, model.extentsSpaces(sharp).rightSpaces, 1e-9)
+        assertEquals(0.60, model.extentsSpaces(plain).leftSpaces, 1e-9)
+        assertEquals(0.60, model.extentsSpaces(plain).rightSpaces, 1e-9)
+        assertEquals(1.70, model.extentsSpaces(sharp).leftSpaces, 1e-9)
+        assertEquals(0.60, model.extentsSpaces(sharp).rightSpaces, 1e-9)
 
         val spacing = SpacingModel(narrowRules, TPQ)
         val plainThenSharp = spacing.gaps(listOf(plain, sharp))
-        // 名义半宽和 (1.18 + 2.18)/2 = 1.68；实际包络 0.59 + 1.69 = 2.28 → 2.28。
-        assertEquals(2.28, plainThenSharp[0] / narrowRules.space_px, 1e-9)
+        // 名义半宽和 (1.20 + 2.20)/2 = 1.70；实际包络 0.60 + 1.70 = 2.30 → 2.30。
+        assertEquals(2.30, plainThenSharp[0] / narrowRules.space_px, 1e-9)
         val sharpThenPlain = spacing.gaps(
             listOf(
                 columnOf(
@@ -191,8 +192,8 @@ class MinWidthTest {
                 columnOf(event("plain2", 0), onset = 480L),
             ),
         )
-        // 反方向：实际包络 0.59 + 0.59 = 1.18，名义半宽和 1.68 接管（不小于 L-D2 的下限）。
-        assertEquals(1.68, sharpThenPlain[0] / narrowRules.space_px, 1e-9)
+        // 反方向：实际包络 0.60 + 0.60 = 1.20，名义半宽和 1.70 接管（不小于 L-D2 的下限）。
+        assertEquals(1.70, sharpThenPlain[0] / narrowRules.space_px, 1e-9)
     }
 
     @Test

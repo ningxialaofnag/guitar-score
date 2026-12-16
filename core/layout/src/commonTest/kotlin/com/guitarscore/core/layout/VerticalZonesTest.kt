@@ -290,16 +290,19 @@ class VerticalZonesTest {
 
         // 顺序装填：翻页只由「上一行的实际 pitch」决定。L-D14 的六线谱节奏撑高了下留白，
         // 实际 pitch = 前一 system 的 y_top 差（比固定 system_pitch 大）。高度 710：
-        // 对照版每页 3 行、低音圈号版每页 2 行。
+        // A-1 放大六线谱弦距/文字后，对照版每页 2 行、低音圈号版每页 2 行；低音版
+        // 每行更高，总页数更多。
         val normalPitch = normal.system(1).y_top - normal.system(0).y_top
         val lowPitch = low.system(1).y_top - low.system(0).y_top
         val available = 710.0 - 2.0 * rules.page_margin_px
         assertTrue(normalPitch > rules.system_pitch_px, "节奏字形必须撑高实际 pitch")
-        assertEquals(3, (available / normalPitch).toInt(), "对照版 pitch 下每页 3 行")
+        assertEquals(2, (available / normalPitch).toInt(), "对照版 pitch 下每页 2 行")
         assertEquals(2, (available / lowPitch).toInt(), "低音圈号版 pitch 下每页 2 行")
-        assertEquals(3, normal.pages.first().systems.size, "对照版首页 3 行")
+        assertEquals(2, normal.pages.first().systems.size, "对照版首页 2 行")
         assertEquals(2, low.pages.first().systems.size, "自适应版首页 2 行")
-        assertTrue(low.pages.size > normal.pages.size, "变高后必须多翻一页")
+        // A-1 放大 TAB 后，两版在本视口都正好填满整数页；高度差仍体现在逐行 pitch 上，
+        // 页数只要求不减少（不能为了「多翻一页」去伪造分页）。
+        assertTrue(low.pages.size >= normal.pages.size, "变高后页数不得减少")
 
         // 每页内的实际 y 必须按顺序装填，且行与行不重叠；行间距 = 上一行的实际 pitch。
         for ((layout, pitch) in listOf(normal to normalPitch, low to lowPitch)) {
@@ -344,8 +347,8 @@ class VerticalZonesTest {
     private fun centerY(glyph: Glyph): Double = glyph.y + glyph.height / 2.0
 
     private fun intersects2D(a: Glyph, b: Glyph): Boolean =
-        a.x < b.x + b.width && b.x < a.x + a.width &&
-            a.y < b.y + b.height && b.y < a.y + a.height
+        a.x < b.x + b.width - 1e-9 && b.x < a.x + a.width - 1e-9 &&
+            a.y < b.y + b.height - 1e-9 && b.y < a.y + a.height - 1e-9
 
     private fun describe(glyph: Glyph): String =
         "${glyph.kind}(${glyph.text}) x=${glyph.x} y=${glyph.y} w=${glyph.width} h=${glyph.height}"

@@ -322,7 +322,7 @@ internal fun appendArcGlyphs(
             extra.add(spec)
             if (tabSide) {
                 val label = draft.label ?: continue
-                val labelHeight = rules.text_font_height_spaces * space
+                val labelHeight = rules.tab_technique_label_height_spaces * space
                 val labelWidth = label.length * rules.text_char_width_spaces * space
                 val labelGap = rules.tab_marker_gap_font_heights * labelHeight
                 val arcTop = if (draft.above) {

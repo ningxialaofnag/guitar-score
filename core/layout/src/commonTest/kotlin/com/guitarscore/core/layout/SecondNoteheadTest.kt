@@ -107,11 +107,11 @@ class SecondNoteheadTest {
         assertEquals(x, headCenterX(lowHead), eps, "低音在原位")
         assertEquals(x + width, headCenterX(middleHead), eps, "中间音（奇数位）右移一个宽")
         assertEquals(x, headCenterX(highHead), eps, "高音回到原位：与低音是三度，纵向不撞")
-        // 低音与高音纵向相距 1 space，符头高 0.95 space → 盒不重叠。
+        // 低音与高音纵向相距 1 space，符头高 1.00 space（整改 A-1）→ 边界相接，不算重叠。
         val lowCenterY = lowHead.y + lowHead.height / 2.0
         val highCenterY = highHead.y + highHead.height / 2.0
         assertEquals(space, lowCenterY - highCenterY, eps)
-        assertTrue(lowHead.height < space, "三度同 x 的符头靠 1 space 纵向间距分开")
+        assertTrue(lowHead.height <= space + eps, "三度同 x 的符头靠 1 space 纵向间距分开")
         // 符干仍在上符干的原位，不被中间音带走。
         val stem = glyphs.single { it.kind == "stem" }
         assertEquals(x + half - thickness, stem.x, eps)

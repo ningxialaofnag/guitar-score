@@ -514,8 +514,10 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
 
     companion object {
         /**
-         * 浮点比较容差。只用于「带边界 / 位移上限 / 距离相等」这类**允许恰好相等**的判断；
-         * 重叠判断不用容差——边界相接必须算不重叠，否则「错开整整一个字高」会被判成冲突。
+         * 浮点比较容差。用于「带边界 / 位移上限 / 距离相等」这类**允许恰好相等**的判断，
+         * 也用于重叠判断的边界：`height = textHeight`（如 1.75 × 7.8）与盒子的
+         * `top - height` 在浮点下可能相差 1e-14，不能因此把「正好错开一个字高」判成重叠
+         * 而丢掉标记（整改 A-1 的 4 标记列曾因这个误差丢 1 个 pima）。
          */
         const val EPSILON: Double = 1e-9
 
@@ -528,6 +530,6 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
         fun prefersUpward(priority: VerticalPriority): Boolean = true
 
         private fun overlaps(top: Double, height: Double, box: PlacedBox): Boolean =
-            top < box.bottom && box.top < top + height
+            top < box.bottom - EPSILON && box.top < top + height - EPSILON
     }
 }

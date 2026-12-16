@@ -102,6 +102,7 @@ internal object SystemVerticalExtents {
         val space = rules.space_px
         val staffBottom = rules.staff_height_spaces * space
         val contentPx = contentHeightPx
+        val staffLineHalf = rules.staff_line_thickness_spaces * space / 2.0
         var minY = 0.0
         var maxY = contentPx
 
@@ -156,7 +157,7 @@ internal object SystemVerticalExtents {
                 VerticalSpacing.hasTopStringFret(column, rules),
             )
             val needSpaces = (
-                columnExtents[offset] + count * textHeight + reserve +
+                maxOf(columnExtents[offset], staffLineHalf) + count * textHeight + reserve +
                     tabArcLaneSpaces * space
                 ) / space
             if (needSpaces > requiredGap) requiredGap = needSpaces

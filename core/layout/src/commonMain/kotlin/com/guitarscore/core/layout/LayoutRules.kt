@@ -35,8 +35,8 @@ package com.guitarscore.core.layout
  * @property staff_space_mm 五线谱线距的物理尺寸（毫米）。竖屏整页 1.50，演奏模式 2.88。
  * @property px_per_mm 逻辑像素/毫米。默认 5.20 来自 iPad Pro 13" 的竖屏逻辑分辨率
  *   （1032×1376 逻辑 px ≈ 198.6×264.7 mm）。**排版自身不查 DPI**，这是纯常量。
- * @property tab_string_spacing_spaces 六线谱相邻弦线间距（space）。**默认 2.0，别改 1.0**
- *   —— 1.0 会让品位数字压弦（spike 实测）。
+ * @property tab_string_spacing_spaces 六线谱相邻弦线间距（space）。整改 A-1 起默认
+ *   **2.40**（≥1.8 × 品位数字实际高度）；数字随之放大后仍按这个比例保持净空。
  * @property staff_line_count 五线谱线数，恒为 5。
  * @property tab_string_count 六线谱线数，恒为 6（F-06：特殊调弦改弦音高，不改线数）。
  * @property staff_to_tab_gap_spaces 五线谱末线与六线谱首线之间的空隙（space）。
@@ -73,12 +73,14 @@ package com.guitarscore.core.layout
  *   不决定字体字号。改它必须同时升 [rules_version]。
  * @property pima_width_font_heights 右手 pima 字母的宽度，以文字字号为单位（默认 0.8）。
  *   宽度模型与 [GlyphFactory] 共用同一个值，防止「算的宽度」和「画的字形」各写一份。
- * @property notehead_width_spaces 符头宽（space），SMuFL 黑符头约 1.18 space。
- * @property notehead_height_spaces 符头高（space）。
- * @property text_font_height_spaces 文字类字形（品位数字/pima/圈号）的字号（space）。
+ * @property notehead_width_spaces 符头宽（space），整改 A-1 取 1.20（≈1.2 ss 宽）。
+ * @property notehead_height_spaces 符头高（space），整改 A-1 取 1.00（1 ss 高）。
+ * @property text_font_height_spaces 文字类字形（品位数字/pima/圈号）的 em 高度（space）。
+ *   整改 A-1 取 **1.75**：正文字体大写高度约 0.70–0.72 em，实际数字高 ≥1.2 ss（满足 A-1 的
+ *   1.2 ss 下限）。同时放大圈号/ pima 的可读性。
  * @property text_char_width_spaces 单个文字字符的估算 advance（space）。**只用于排版
- *   留白，不用于判定字号**（spike：advance 不能用来判字号）。
- * @property staff_line_thickness_spaces 谱线粗（space），spike 实测 0.085 space。
+ *   留白，不用于判定字号**（spike：advance 不能用来判字号）；随字号同比从 0.62 调到 0.84。
+ * @property staff_line_thickness_spaces 谱线粗（space），整改 A-1 取 **1/8 = 0.125**。
  * @property barline_thickness_spaces 小节线粗（space）。
  * @property clef_width_spaces 谱号占位宽（space）。**2.8 而不是 2.0**：占位盒的语义是
  *   「渲染层要占住的横向空间」，而 Bravura 的 G 谱号墨迹实宽 2.68 space（`docs/handoff/
@@ -120,7 +122,7 @@ package com.guitarscore.core.layout
  * @property stem_length_spaces 符干从最远符头中心伸出的长度（space），默认 3.5。制谱惯例
  *   3.5 space；和弦按最高/最低音头再伸出这个长度，符杠组则让整组最外端满足它。
  *   改它只影响符干/符尾/符杠的纵向几何，不改变 x，但仍必须同时升 [rules_version]。
- * @property stem_thickness_spaces 符干宽（space），默认 0.10。
+ * @property stem_thickness_spaces 符干宽（space），整改 A-1 取 **1/8 = 0.125**。
  * @property flag_width_spaces 符尾墨迹的横向包络（space），默认 1.25（Bravura 最宽约
  *   1.224）。符尾只往符干右侧伸出，因此只进入右包络，不进左包络。
  * @property flag_height_spaces 符尾字形的纵向包络（space），默认 3.9。只用于字形盒与
@@ -170,12 +172,12 @@ data class LayoutRules(
     val rules_version: String = DEFAULT_RULES_VERSION,
     val staff_space_mm: Double = 1.50,
     val px_per_mm: Double = 5.20,
-    val tab_string_spacing_spaces: Double = 2.0,
+    val tab_string_spacing_spaces: Double = 2.40,
     val staff_line_count: Int = 5,
     val tab_string_count: Int = 6,
     val staff_to_tab_gap_spaces: Double = 4.0,
     val system_padding_top_spaces: Double = 3.0,
-    val system_padding_bottom_spaces: Double = 2.0,
+    val system_padding_bottom_spaces: Double = 2.5,
     val page_margin_spaces: Double = 6.0,
     val spread_gutter_spaces: Double = 8.0,
     val minimum_note_spacing_spaces: Double = 2.0,
@@ -212,13 +214,13 @@ data class LayoutRules(
     /** 拍号每个数字的盒宽与单个数字的盒高（Bravura 时间签名数字 0.5 em 高）。 */
     val time_signature_digit_width_spaces: Double = 1.8,
     val time_signature_number_height_spaces: Double = 2.0,
-    val notehead_width_spaces: Double = 1.18,
-    val notehead_height_spaces: Double = 0.95,
-    val text_font_height_spaces: Double = 1.30,
-    val text_char_width_spaces: Double = 0.62,
+    val notehead_width_spaces: Double = 1.20,
+    val notehead_height_spaces: Double = 1.00,
+    val text_font_height_spaces: Double = 1.75,
+    val text_char_width_spaces: Double = 0.84,
     val tab_marker_gap_font_heights: Double = 0.30,
-    val staff_line_thickness_spaces: Double = 0.085,
-    val barline_thickness_spaces: Double = 0.12,
+    val staff_line_thickness_spaces: Double = 0.125,
+    val barline_thickness_spaces: Double = 0.125,
     val clef_width_spaces: Double = 2.8,
     val clef_inset_spaces: Double = 0.3,
     val clef_first_column_gap_spaces: Double = 1.2,
@@ -229,7 +231,7 @@ data class LayoutRules(
     val chord_symbol_char_width_spaces: Double = 0.85,
     val marker_max_displacement_spaces: Double = 4.0,
     val stem_length_spaces: Double = 3.5,
-    val stem_thickness_spaces: Double = 0.10,
+    val stem_thickness_spaces: Double = 0.125,
     val flag_width_spaces: Double = 1.25,
     val flag_height_spaces: Double = 3.9,
     val beam_thickness_spaces: Double = 0.50,
@@ -249,11 +251,18 @@ data class LayoutRules(
      * 附点（L-D6d）：半径/离音符（或休止符）右缘的间隙/多个附点的中心间距（space）。
      * 附点只向右伸，因此只扩大右包络；改这些值必须同时升 [rules_version]。
      */
-    val augmentation_dot_radius_spaces: Double = 0.18,
+    val augmentation_dot_radius_spaces: Double = 0.25,
     val augmentation_dot_gap_spaces: Double = 0.32,
     val augmentation_dot_spacing_spaces: Double = 0.50,
     /** L-D6e：全休止符原点（SMuFL staff position，半 space 步），2 = 第四线。 */
     val whole_rest_staff_position_steps: Int = 2,
+    /**
+     * 六线谱弧内 H/P/sl. 技法字母的字号（space）。整改 A-1 把品位数字/圈号放大到
+     * 1.75 em 后，若弧内字母也同倍放大，会超出 `2 × slur bulge + endpoint offset`
+     * 的弧带（1.3 em + 0.3 倍间距刚够 1.7 ss 的弧高）。技法字母单独保持 1.30，
+     * 保证仍在弧内；改它必须同时升 [rules_version]。
+     */
+    val tab_technique_label_height_spaces: Double = 1.30,
 ) {
 
     init {
@@ -309,6 +318,9 @@ data class LayoutRules(
         }
         require(notehead_width_spaces > 0.0 && notehead_height_spaces > 0.0) { "符头尺寸必须 > 0" }
         require(text_font_height_spaces > 0.0 && text_char_width_spaces > 0.0) { "文字尺寸必须 > 0" }
+        require(tab_technique_label_height_spaces > 0.0) {
+            "tab_technique_label_height_spaces 必须 > 0，实际 $tab_technique_label_height_spaces"
+        }
         require(dynamic_height_spaces > 0.0) {
             "dynamic_height_spaces 必须 > 0，实际 $dynamic_height_spaces"
         }
@@ -498,7 +510,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.21.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.22.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -517,7 +529,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.21.0-space2.88mm",
+            rules_version = "layout-rules/1.22.0-space2.88mm",
         )
     }
 }

@@ -38,13 +38,10 @@ class LayoutAvoidanceTest {
         val markers = markerGlyphs(layout)
 
         // 3 弦 + 4 弦，每音「品位数字 + 左手圈号 + 右手 pima」= 6 个标记。
-        // 左手圈号与 pima 都在 ABOVE_TAB 上下叠放；第二个 pima 被上方音符头挡住，按区丢弃。
-        assertEquals(5, markers.size, "两个圈号 + 两个品位数字 + 一个 pima")
-        assertEquals(1, layout.avoidance.dropped_count)
-        assertEquals(5, layout.avoidance.placed_count)
-        val droppedPima = layout.avoidance.dropped_markers.single()
-        assertEquals("right_finger", droppedPima.kind)
-        assertEquals(AvoidanceDropReason.BAND_EXHAUSTED, droppedPima.reason)
+        // A-1 放大文字后 SystemVerticalExtents 会把中间带按实际字形撑高，两个 pima 都能放下。
+        assertEquals(6, markers.size, "两个圈号 + 两个品位数字 + 两个 pima")
+        assertEquals(0, layout.avoidance.dropped_count)
+        assertEquals(6, layout.avoidance.placed_count)
 
         // 两两包围盒不相交：x 与 y 同时相交才算撞。
         for (a in markers.indices) {
@@ -112,13 +109,13 @@ class LayoutAvoidanceTest {
 
         // L-D14：pima 与圈号共用 ABOVE_TAB，排在圈号上方。
         val rights = markers.filter { it.kind == "right_finger" }
-        assertEquals(1, rights.size, "中间带里仍放得下一个 pima（另一个被上方音符头挡住）")
+        assertEquals(2, rights.size, "中间带按实测加高后两个 pima 都放得下")
         assertTrue(
-            rights.single().y + rights.single().height <= firstString - gap + 1e-9,
+            rights.all { it.y + it.height <= firstString - gap + 1e-9 },
             "pima 不得进入 TAB 区",
         )
         assertTrue(
-            rights.single().y + rights.single().height <= lefts.minOf { it.y } + 1e-9,
+            rights.all { it.y + it.height <= lefts.minOf { left -> left.y } + 1e-9 },
             "pima 排在左手圈号上方",
         )
 
@@ -128,10 +125,10 @@ class LayoutAvoidanceTest {
             "这列必然有碰撞，最大位移必须 > 0",
         )
         assertEquals(
-            2 * textHeight,
+            3 * textHeight,
             layout.avoidance.max_displacement_px,
             1e-9,
-            "最大位移 = pima 让过两个圈号（两个字高）",
+            "最大位移 = 第二个 pima 让过两个圈号（三个字高）",
         )
     }
 

@@ -599,18 +599,18 @@ class RhythmGlyphTest {
         val eighth = event("e", 0, duration = 240L, midi = 64)
         val model = MinWidthModel(narrowRules)
         val metrics = model.metrics(columnOf(eighth))
-        assertEquals(1.18 + 1.25, metrics.minWidthSpaces, 1e-9, "符头 + 符尾名义宽度")
-        assertEquals(0.59, metrics.extents.leftSpaces, 1e-9)
-        assertEquals(0.59 + 1.25, metrics.extents.rightSpaces, 1e-9, "上符干符尾只扩右包络")
+        assertEquals(1.20 + 1.25, metrics.minWidthSpaces, 1e-9, "符头 + 符尾名义宽度")
+        assertEquals(0.60, metrics.extents.leftSpaces, 1e-9)
+        assertEquals(0.60 + 1.25, metrics.extents.rightSpaces, 1e-9, "上符干符尾只扩右包络")
     }
 
     @Test
     fun down_stem_flag_extends_right_by_flag_width_from_the_left_stem() {
         val high = event("h", 0, duration = 240L, midi = 76)
         val metrics = MinWidthModel(narrowRules).metrics(columnOf(high))
-        assertEquals(0.59, metrics.extents.leftSpaces, 1e-9)
-        // 下符干在符头左缘，旗从杆右侧伸出：−0.59 + 0.10 + 1.25 = 0.76。
-        assertEquals(0.76, metrics.extents.rightSpaces, 1e-9)
+        assertEquals(0.60, metrics.extents.leftSpaces, 1e-9)
+        // 下符干在符头左缘，旗从杆右侧伸出：−0.60 + 0.125 + 1.25 = 0.775。
+        assertEquals(0.775, metrics.extents.rightSpaces, 1e-9)
     }
 
     @Test
@@ -624,7 +624,7 @@ class RhythmGlyphTest {
             onset = 240L,
         )
         val gaps = SpacingModel(narrowRules, TPQ).gaps(listOf(a, b))
-        assertEquals(1.18, gaps[0] / narrowRules.space_px, 1e-9, "成杠八分只按符头半宽和留白")
+        assertEquals(1.20, gaps[0] / narrowRules.space_px, 1e-9, "成杠八分只按符头半宽和留白")
     }
 
     @Test
@@ -632,6 +632,6 @@ class RhythmGlyphTest {
         val a = columnOf(event("a", 0, onset = 0, duration = 240L, midi = 64), onset = 0L)
         val b = columnOf(event("b", 0, onset = 240L, duration = 240L, midi = 66), onset = 240L)
         val gaps = SpacingModel(narrowRules, TPQ).gaps(listOf(a, b))
-        assertEquals(2.43, gaps[0] / narrowRules.space_px, 1e-9, "右包络 1.84 + 左 0.59 = 2.43")
+        assertEquals(2.45, gaps[0] / narrowRules.space_px, 1e-9, "右包络 1.85 + 左 0.60 = 2.45")
     }
 }

@@ -156,17 +156,18 @@ class DotGlyphTest {
 
         val oneDotAdvance = Rhythm.dotAdvanceSpaces(narrow, 1)
         val twoDotAdvance = Rhythm.dotAdvanceSpaces(narrow, 2)
-        assertEquals(0.32 + 0.36, oneDotAdvance, 1e-9)
-        assertEquals(0.32 + 0.36 + 0.50, twoDotAdvance, 1e-9)
-        assertEquals(1.18, model.minWidthSpaces(plain), 1e-9)
-        assertEquals(1.18 + oneDotAdvance, model.minWidthSpaces(dotted), 1e-9)
-        assertEquals(1.18 + twoDotAdvance, model.minWidthSpaces(doubleDotted), 1e-9)
-        assertEquals(0.59, model.extentsSpaces(plain).rightSpaces, 1e-9)
-        assertEquals(0.59 + oneDotAdvance, model.extentsSpaces(dotted).rightSpaces, 1e-9)
-        assertEquals(0.59, model.extentsSpaces(dotted).leftSpaces, 1e-9, "附点只占右侧")
+        // A-1：附点直径 0.5 ss → oneDotAdvance = 0.32 gap + 0.5 直径 = 0.82。
+        assertEquals(0.32 + 0.50, oneDotAdvance, 1e-9)
+        assertEquals(0.32 + 0.50 + 0.50, twoDotAdvance, 1e-9)
+        assertEquals(1.20, model.minWidthSpaces(plain), 1e-9)
+        assertEquals(1.20 + oneDotAdvance, model.minWidthSpaces(dotted), 1e-9)
+        assertEquals(1.20 + twoDotAdvance, model.minWidthSpaces(doubleDotted), 1e-9)
+        assertEquals(0.60, model.extentsSpaces(plain).rightSpaces, 1e-9)
+        assertEquals(0.60 + oneDotAdvance, model.extentsSpaces(dotted).rightSpaces, 1e-9)
+        assertEquals(0.60, model.extentsSpaces(dotted).leftSpaces, 1e-9, "附点只占右侧")
 
-        // 窄间距下：名义半宽和 (1.86+1.18)/2=1.52，实际包络 1.27+0.59=1.86 → 1.86 接管。
+        // 窄间距下：名义半宽和 (2.02+1.20)/2=1.61，实际包络 1.42+0.60=2.02 → 2.02 接管。
         val gaps = SpacingModel(narrow, TPQ).gaps(listOf(dotted, plain))
-        assertEquals(1.86 * narrow.space_px, gaps[0], 1e-9)
+        assertEquals(2.02 * narrow.space_px, gaps[0], 1e-9)
     }
 }

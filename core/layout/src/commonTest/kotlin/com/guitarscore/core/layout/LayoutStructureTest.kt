@@ -110,11 +110,21 @@ class LayoutStructureTest {
                     system.y_bottom <= IPAD13_PORTRAIT_HEIGHT,
                     "system 不能画到页面外：y_bottom=${system.y_bottom}",
                 )
+                val staffBottom = system.glyphs
+                    .filter { it.kind == "staff_line" }
+                    .maxOf { it.y + it.height / 2.0 }
+                val tabTop = system.glyphs
+                    .filter { it.kind == "string_line" }
+                    .minOf { it.y + it.height / 2.0 }
+                val actualGapSpaces = (tabTop - staffBottom) / rules.space_px
+                val expectedHeight = (
+                    rules.staff_height_spaces + actualGapSpaces + rules.tab_height_spaces
+                    ) * rules.space_px
                 assertEquals(
-                    rules.content_height_px,
+                    expectedHeight,
                     system.y_bottom - system.y_top,
                     1e-9,
-                    "y_bottom - y_top 必须等于内容高（五线谱 + 间隙 + 六线谱）",
+                    "y_bottom - y_top 必须等于内容高（五线谱 + 本行实际间隙 + 六线谱）",
                 )
                 previousBottom = system.y_bottom
             }
@@ -236,7 +246,7 @@ class LayoutStructureTest {
             .max()
         assertEquals(sixthStringLineY, fretGlyph.y + fretGlyph.height / 2.0, 1e-9)
         assertNotNull(system.glyphs.firstOrNull { it.kind == "notehead" })
-        assertTrue(rules.tab_string_spacing_spaces == 2.0)
+        assertEquals(2.4, rules.tab_string_spacing_spaces, 1e-9)
     }
 
     // ── 幂等：同输入逐字段相等（不是「差不多」） ───────────────────────────
@@ -342,7 +352,7 @@ class LayoutStructureTest {
     }
 
     @Test
-    fun glyphs_encode_two_space_tab_strings_and_five_line_staff() {
+    fun glyphs_encode_configured_tab_strings_and_five_line_staff() {
         val rules = LayoutRules()
         val layout = buildLayout(simpleScore(4))
         val system = layout.system(0)
@@ -354,10 +364,10 @@ class LayoutStructureTest {
 
         assertEquals(rules.space_px, staffLines[1].y - staffLines[0].y, 1e-9)
         assertEquals(
-            2.0 * rules.space_px,
+            rules.tab_string_spacing_spaces * rules.space_px,
             stringLines[1].y - stringLines[0].y,
             1e-9,
-            "六线谱弦距必须是 2 space（spike T-0005 硬结论）",
+            "六线谱弦距必须等于配置值（A-1 默认 2.4 space）",
         )
         assertTrue(
             stringLines[1].y - stringLines[0].y > 1.5 * rules.space_px,
