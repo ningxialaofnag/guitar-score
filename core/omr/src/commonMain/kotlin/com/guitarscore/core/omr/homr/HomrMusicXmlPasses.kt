@@ -408,8 +408,139 @@ internal fun shortenMeasureRestsInPickup(parts: List<HomrXmlPart>) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// repair_triplet_misreads（guitar-score 第 47 批增补，homr 1.0.0 没有）
+
+/**
+ * 修真实扫描页上反复出现的两类 homr 模型误读（T-0507 第 47 批）：
+ *
+ * 1. 幽灵声部：三连音组的顶音被模型同时预测成另一声部（upper2）的四分音符。在
+ *    [rebalanceVoices] 之后，这类声部的每个音都在同谱表的另一个声部里有同
+ *    `(start, pitch)` 的音，且是该声部的严格子集。**只有「另一个声部」明确是三连音**
+ *    （它自己已含连音，或它本身就是第 2 条里将被三连音修复的声部）时才删——否则合法的
+ *    两声部同度会被误删（GAPS g02 第 2 小节实测）。
+ * 2. 超长声部：模型把三连音读成普通八分/四分（例如 3/4 小节里「6 个八分 + 1 个四分 +
+ *    2 个八分」）。若该声部没有休止/装饰音/和弦/既有连音，事件数 N 与最小时值 m 满足
+ *    `m % 3 == 0`、`N × (m × 2/3) == 小节名义长度`，则把整声部按三连音重新均分（每音
+ *    `m × 2/3`，timeModification 3:2），起点按新时值重排。
+ *
+ * 只改 XML 模型里的时值、起点、type、timeModification 与幽灵声部；音高不变。条件苛刻：
+ * 仅当小节时值与拍号不符时才触发，正常小节原样通过。
+ */
+internal fun repairTripletMisreads(part: HomrXmlPart) {
+    if (part.divisions <= 0) return
+    var beats: Int? = null
+    var beatType: Int? = null
+    for (measure in part.measures) {
+        for (item in measure.items) {
+            if (item is HomrXmlTime) {
+                item.beats.toIntOrNull()?.let { beats = it }
+                item.beatType.toIntOrNull()?.let { beatType = it }
+            }
+        }
+        val b = beats ?: continue
+        val bt = beatType?.takeIf { it > 0 } ?: continue
+        val nominal = part.divisions.toLong() * 4L * b / bt
+        if (nominal <= 0 || nominal > Int.MAX_VALUE) continue
+        // 先决定哪些超长声部可以按三连音重排，供幽灵声部判断「另一个声部是否三连音」。
+        val plans = planTripletRepairs(measure, nominal.toInt(), part.divisions)
+        removeGhostVoices(measure, plans.keys)
+        applyTripletPlans(plans)
+    }
+}
+
+private class TripletPlan(val notes: List<HomrXmlNote>, val unit: Int, val baseType: String)
+
+private fun planTripletRepairs(
+    measure: HomrXmlMeasure,
+    nominal: Int,
+    divisions: Int,
+): Map<Int, TripletPlan> {
+    val byVoice = LinkedHashMap<Int, MutableList<HomrXmlNote>>()
+    for (note in measure.notes()) byVoice.getOrPut(note.voice) { mutableListOf() }.add(note)
+    val plans = LinkedHashMap<Int, TripletPlan>()
+    for ((voice, events) in byVoice) {
+        val end = events.maxOfOrNull { it.end } ?: 0
+        if (end <= nominal) continue
+        if (events.any { it.isGrace || it.isRest || it.isChord || it.timeModification != null }) continue
+        // 一个起点只能有一个音（和弦成员共享起点，暂不处理）；每个音必须有时值。
+        val starts = events.map { it.start }.toSet()
+        if (starts.size != events.size) continue
+        val durations = events.map { it.duration ?: 0 }
+        if (durations.any { it <= 0 }) continue
+        val minDuration = durations.min()
+        if (minDuration % 3 != 0) continue
+        if (durations.any { it % minDuration != 0 }) continue
+        val unit = minDuration * 2 / 3
+        if (unit <= 0) continue
+        if (events.size.toLong() * unit != nominal.toLong()) continue
+        val baseType = noteTypeOfDuration(minDuration, divisions) ?: continue
+        plans[voice] = TripletPlan(events.sortedBy { it.start }, unit, baseType)
+    }
+    return plans
+}
+
+private fun applyTripletPlans(plans: Map<Int, TripletPlan>) {
+    for (plan in plans.values) {
+        for ((index, note) in plan.notes.withIndex()) {
+            note.start = index * plan.unit
+            note.duration = plan.unit
+            note.dots = 0
+            note.type = plan.baseType
+            note.timeModification = 3 to 2
+        }
+    }
+}
+
+private fun removeGhostVoices(measure: HomrXmlMeasure, eligibleVoices: Set<Int>) {
+    val notes = measure.notes()
+    if (notes.isEmpty()) return
+    val byVoice = LinkedHashMap<Int, MutableList<HomrXmlNote>>()
+    for (note in notes) byVoice.getOrPut(note.voice) { mutableListOf() }.add(note)
+    val identities = LinkedHashMap<Int, Set<String>>()
+    val staffOf = LinkedHashMap<Int, Int>()
+    for ((voice, events) in byVoice) {
+        val pitched = events.filter { !it.isGrace && !it.isRest }
+        if (pitched.isEmpty()) continue
+        identities[voice] = pitched.mapTo(HashSet()) {
+            "${it.staff}|${it.start}|${it.pitch!!.key()}"
+        }
+        staffOf[voice] = pitched.first().staff
+    }
+    val ghosts = HashSet<Int>()
+    for ((voice, identity) in identities) {
+        for ((other, otherIdentity) in identities) {
+            if (other == voice || staffOf[voice] != staffOf[other]) continue
+            if (identity.size >= otherIdentity.size) continue
+            if (!otherIdentity.containsAll(identity)) continue
+            val superset = byVoice[other] ?: continue
+            val supersetTuplet = superset.any { it.timeModification != null }
+            if (!supersetTuplet && other !in eligibleVoices) continue
+            ghosts.add(voice)
+            break
+        }
+    }
+    if (ghosts.isEmpty()) return
+    // 至少留一个有音高的声部，避免整小节被清空。
+    val remaining = notes.any { it.voice !in ghosts && !it.isRest }
+    if (!remaining) return
+    measure.items.removeAll { it is HomrXmlNote && it.voice in ghosts }
+}
+
+private fun noteTypeOfDuration(duration: Int, divisions: Int): String? = when (duration) {
+    divisions / 16 -> if (divisions > 0) "64th" else null
+    divisions / 8 -> if (divisions > 0) "32nd" else null
+    divisions / 4 -> if (divisions > 0) "16th" else null
+    divisions / 2 -> if (divisions > 0) "eighth" else null
+    divisions -> "quarter"
+    divisions * 2 -> "half"
+    divisions * 4 -> "whole"
+    else -> null
+}
+
 internal val HOMR_XML_PASSES: List<(HomrXmlPart) -> Unit> = listOf(
     ::rebalanceVoices,
+    ::repairTripletMisreads,
     ::convertTies,
     ::addAccidentals,
     ::addStems,
