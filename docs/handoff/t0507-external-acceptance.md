@@ -14,7 +14,7 @@
 > **08:24 补**：同一 Release 构建在 iPad 模拟器上正常启动并进入校对页（64 音 / 0 错 / 0 警，
 > 4961 ms，调号行可见）；模拟器「文件」App 已列出本 App 的 `n24-pages` 目录及 p01–p10 共
 > 10 项（`ios-files-n24-pages-2026-12-16.png`）。真机上仍需解锁确认入口并开始 N-24。
-> **09:06 复查**：iPad 仍未解锁（08:40、09:06 两次 `devicectl` 启动均返回 `Locked`）。
+> **09:22 复查**：iPad 仍未解锁（08:40、09:06、09:22 的 `devicectl` 启动均返回 `Locked`）。
 > 给四类外部对象的邀请文案、测试者说明和法务问询已整理为 `docs/handoff/t0507-outreach.md`
 > （测试者说明 `t0507-tester-instructions.md`、法务问询 `t0507-legal-inquiry.md`、
 > 邀请文案 `t0507-invite-messages.md`）；可直接发送的 zip/PDF 路径见该文件第一节。
@@ -73,6 +73,10 @@ T-0601 鸿蒙真机验收到手后按 `docs/handoff/harmony-compat.md` §5 的�
   `omr-corpus homr-kotlin --guitar-8vb` 重跑 p01–p10，再跑 `score-lint check`：
   10/10 页全部 **0 错误 / 0 警告 / 0 提示**（每页 2–5 秒）。因此测试者在 App 里预计
   不需要改音即可保存。若 App 界面与 CLI 预检不一致，以 App 和真人记录为准。
+- 组织者 App 内干跑（**不是 N-24 证据**）：2026-12-16 09:25–09:30 在 Android Pixel Tablet API 36
+  模拟器用真实点击走 `文件选择 → 识别前检查 → 开始识别 → 校对 → 保存`，10/10 页
+  **0 错 0 警 0 提**、429 音全数、全部保存成功；App 显示的识别耗时中位 5.81 s、最长 9.26 s。
+  详见 [`omr-n24-app-dry-run.md`](omr-n24-app-dry-run.md)。这仍不能替代 §1 的三人 iPad 计时。
 - 参考：这 10 页在 homr-kotlin 基准上音符级 429/429（F1 1.000）；但 App 校对页还带乐理校验，
   实际显示的错误/警告以界面为准。**不需要改任何音、核对后直接保存，也是 N-24 的合法结果。**
 
