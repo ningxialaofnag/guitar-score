@@ -216,8 +216,12 @@ internal fun ProofreadingScreen(
                                 it.severity == IssueSeverity.ERROR && issueKey(it) !in state.acknowledged
                             }
                             PillButton(
-                                text = if (unresolved > 0) "保存到乐谱（待处理 $unresolved）" else "保存到乐谱",
-                                enabled = unresolved == 0,
+                                text = when {
+                                    state.saving -> "保存中…"
+                                    unresolved > 0 -> "保存到乐谱（待处理 $unresolved）"
+                                    else -> "保存到乐谱"
+                                },
+                                enabled = !state.saving && unresolved == 0,
                                 onClick = onSave,
                             )
                         }
@@ -450,6 +454,7 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
 
 @Composable
 private fun RunningPanel(state: OmrUiState.Running) {
+    val loadingQueuedResult = state.progress.startsWith("正在载入")
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -460,11 +465,13 @@ private fun RunningPanel(state: OmrUiState.Running) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BasicText(
-            text = "正在识别…",
+            text = if (loadingQueuedResult) "正在载入校对页…" else "正在识别…",
             style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK),
         )
-        Spacer(Modifier.height(10.dp))
-        BasicText(text = state.progress, style = TextStyle(fontSize = 15.sp, color = ACCENT))
+        if (!loadingQueuedResult) {
+            Spacer(Modifier.height(10.dp))
+            BasicText(text = state.progress, style = TextStyle(fontSize = 15.sp, color = ACCENT))
+        }
         Spacer(Modifier.height(14.dp))
         BasicText(
             text = "识别在后台运行；可随时取消。TAB 系统不识别，只由算法生成。",

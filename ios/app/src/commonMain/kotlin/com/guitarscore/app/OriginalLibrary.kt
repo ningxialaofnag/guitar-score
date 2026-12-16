@@ -39,9 +39,39 @@ internal fun originalStorageFileName(id: String, name: String): String {
         }
         .joinToString("")
         .trim()
-        .take(96)
         .ifBlank { id }
-    return "$id" + "__" + safe
+    val prefix = "$id" + "__"
+    // P2-6：文件名上限是 255 字节（不是 255 个字符）。中文/emoji 一个字符 3–4 字节，
+    // 按字符截断会超限写失败；这里按 UTF-8 字节预算，保留扩展名，且不劈开代理对。
+    val remainingBytes = (255 - prefix.encodeToByteArray().size).coerceAtLeast(0)
+    val dot = safe.lastIndexOf('.')
+    val extension = if (dot > 0) safe.substring(dot) else ""
+    val usableExtension = extension.takeIf {
+        it.length in 2..16 && it.encodeToByteArray().size <= remainingBytes
+    } ?: ""
+    val base = if (usableExtension.isEmpty()) safe else safe.removeSuffix(usableExtension)
+    val baseBudget = remainingBytes - usableExtension.encodeToByteArray().size
+    return prefix + truncateUtf8(base, baseBudget) + usableExtension
+}
+
+/** 按 UTF-8 字节预算截断，保留完整 Unicode 码点；预算不足时返回空串。 */
+private fun truncateUtf8(text: String, maxBytes: Int): String {
+    if (maxBytes <= 0) return ""
+    val out = StringBuilder()
+    var used = 0
+    var index = 0
+    while (index < text.length) {
+        val high = text[index]
+        val nextIsLow = index + 1 < text.length && text[index + 1].isLowSurrogate()
+        val chars = if (high.isHighSurrogate() && nextIsLow) 2 else 1
+        val part = text.substring(index, index + chars)
+        val cost = part.encodeToByteArray().size
+        if (used + cost > maxBytes) break
+        out.append(part)
+        used += cost
+        index += chars
+    }
+    return out.toString()
 }
 
 internal fun originalIdFromStoredName(fileName: String): String =
@@ -96,10 +126,23 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
 
     /** 建立 / 更新 原乐谱 → 指法谱 的 SourceLink。 */
     fun link(originalId: String, scoreId: String): Boolean {
+        // P2-13：链接表按 Tab 分隔、按行存储，ID 里的 Tab/换行会破坏或伪造链接；
+        // 这里和 score_id 白名单共用同一套安全字符约束，备份恢复也走这道闸。
+        if (!isSafeScoreId(originalId) || !isSafeScoreId(scoreId)) return false
         val links = store.readLinks().toMutableMap()
         if (links[originalId] == scoreId) return true
         links[originalId] = scoreId
         return store.writeLinks(links)
+    }
+
+    /** 删除一首指法谱时清掉指向它的所有 SourceLink；返回清掉的条数。 */
+    fun unlinkScore(scoreId: String): Int {
+        val links = store.readLinks()
+        if (links.isEmpty()) return 0
+        val remaining = links.filterValues { it != scoreId }
+        val removed = links.size - remaining.size
+        if (removed == 0) return 0
+        return if (store.writeLinks(remaining)) removed else 0
     }
 
     fun delete(id: String): Boolean {

@@ -72,9 +72,17 @@ private class IosOriginalScoreStore : OriginalScoreStore {
 
     override fun write(id: String, name: String, bytes: ByteArray): Boolean {
         if (!ensureRoot()) return false
-        storedNames().filter { originalIdFromStoredName(it) == id }.forEach { fm.removeItemAtPath("$root/$it", error = null) }
         val data = originalNSDataFromBytes(bytes) ?: return false
-        return data.writeToFile("$root/${originalStorageFileName(id, name)}", atomically = true)
+        val targetName = originalStorageFileName(id, name)
+        // P2-11：writeToFile(atomically=true) 本身就原子替换；不要把唯一旧副本先删掉。
+        val oldNames = storedNames().filter {
+            originalIdFromStoredName(it) == id && it != targetName
+        }
+        val written = data.writeToFile("$root/$targetName", atomically = true)
+        if (written) {
+            oldNames.forEach { fm.removeItemAtPath("$root/$it", error = null) }
+        }
+        return written
     }
 
     override fun delete(id: String): Boolean {

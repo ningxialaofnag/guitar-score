@@ -61,6 +61,8 @@ import com.guitarscore.app.DISABLED_BG
 import com.guitarscore.app.DISABLED_FG
 import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
+import com.guitarscore.app.PlatformBackHandler
+import com.guitarscore.app.playback.PlaybackAudio
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackPlayer
 import com.guitarscore.app.playback.PlaybackState
@@ -102,6 +104,7 @@ import com.guitarscore.ui.render.ComposeRenderTarget
 import com.guitarscore.ui.render.RenderRules
 import com.guitarscore.ui.render.ScoreRenderer
 import com.guitarscore.ui.render.rememberMusicFont
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -984,6 +987,8 @@ internal fun DirectProofreadingPanel(
     val playbackScope = rememberCoroutineScope()
     var playbackPlayer by remember(model.decoded) { mutableStateOf<PlaybackPlayer?>(null) }
     var playbackJob by remember(model.decoded) { mutableStateOf<Job?>(null) }
+    var playbackStartJob by remember(model.decoded) { mutableStateOf<Job?>(null) }
+    var playbackGeneration by remember(model.decoded) { mutableStateOf(0) }
     var playbackPlaying by remember(model.decoded) { mutableStateOf(false) }
     var playbackBusy by remember(model.decoded) { mutableStateOf(false) }
     var playbackStatus by remember(model.decoded) { mutableStateOf("") }
@@ -1073,6 +1078,16 @@ internal fun DirectProofreadingPanel(
         signaturePopup = null
         measureErrorFor = null
     }
+    // P2-2：Android 返回键先关校对页的时值/指法/和弦/调号/小节错等弹层。
+    val anyPopupOpen = durationPopupFor != null || fingerPopupFor != null ||
+        chordPopupFor != null || signaturePopup != null ||
+        measureErrorFor != null || actionNoteId != null
+    PlatformBackHandler(enabled = anyPopupOpen) {
+        actionNoteId = null
+        slurStartId = null
+        tieStartId = null
+        dismissPopups()
+    }
     val openActions: (String) -> Unit = { noteId ->
         updatePopupsOnNote(noteId, events[noteId]?.measure_index)
         actionNoteId = noteId
@@ -1088,6 +1103,9 @@ internal fun DirectProofreadingPanel(
     }
 
     fun stopPreviewPlayback() {
+        playbackGeneration += 1
+        playbackStartJob?.cancel()
+        playbackStartJob = null
         playbackJob?.cancel()
         playbackJob = null
         playbackPlayer?.stop()
@@ -1100,22 +1118,48 @@ internal fun DirectProofreadingPanel(
 
     fun startPreviewPlayback(fromNoteId: String?) {
         stopPreviewPlayback()
+        val generation = playbackGeneration
         val scoreNow = score
         playbackBusy = true
         playbackStatus = "正在合成试听…"
-        playbackScope.launch {
-            val prepared = withContext(Dispatchers.Default) {
-                runCatching {
-                    val plan = proofreadingPlaybackPlan(scoreNow, fromNoteId)
-                    val wav = PlaybackAudioSynth.synthesizeWav(plan)
-                    val audio = createPlaybackAudio()
-                    val player = PlaybackPlayer(plan, audio)
-                    if (!player.loadWav(wav)) {
-                        player.release()
-                        error("音频不可用或无法装入试听")
-                    }
-                    player
-                }
+        playbackStartJob = playbackScope.launch {
+            var created: PlaybackPlayer? = null
+            val prepared: Result<PlaybackPlayer> = try {
+                Result.success(
+                    withContext(Dispatchers.Default) {
+                        runCatching {
+                            val plan = proofreadingPlaybackPlan(scoreNow, fromNoteId)
+                            val wav = PlaybackAudioSynth.synthesizeWav(plan)
+                            var audio: PlaybackAudio? = null
+                            var player: PlaybackPlayer? = null
+                            try {
+                                audio = createPlaybackAudio()
+                                player = PlaybackPlayer(plan, audio)
+                                if (!player.loadWav(wav)) error("音频不可用或无法装入试听")
+                                created = player
+                                player
+                            } catch (t: Throwable) {
+                                // R-4：createPlaybackAudio 成功而 Player 构造/装载抛异常时，
+                                // 也要先释放音频，不能只依赖 created（此时还没赋值）。
+                                runCatching {
+                                    if (player != null) player.release() else audio?.release()
+                                }
+                                throw t
+                            }
+                        }.getOrThrow()
+                    },
+                )
+            } catch (e: CancellationException) {
+                created?.release()
+                throw e
+            } catch (t: Throwable) {
+                created?.release()
+                Result.failure(t)
+            }
+            // 合成期间用户可能停止/改谱/离开；代次变了就丢弃并释放，绝不再自动起播。
+            if (generation != playbackGeneration) {
+                created?.release()
+                return@launch
             }
             playbackBusy = false
             prepared.onSuccess { player ->
@@ -1151,8 +1195,11 @@ internal fun DirectProofreadingPanel(
                     }
                 }
             }.onFailure { error ->
-                playbackStatus = "试听失败：${error.message ?: error::class.simpleName ?: "未知错误"}"
+                if (generation == playbackGeneration) {
+                    playbackStatus = "试听失败：${error.message ?: error::class.simpleName ?: "未知错误"}"
+                }
             }
+            if (generation == playbackGeneration) playbackStartJob = null
         }
     }
 

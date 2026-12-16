@@ -29,14 +29,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.guitarscore.app.omr.ProofreadingModel
+import com.guitarscore.app.omr.QueuedProofreading
 
 /**
  * 顶部/底部不碍事的细条：不改变当前页面，只显示识别进度。点击进入队列。
  */
 @Composable
 internal fun RecognitionQueueBar(
-    queue: RecognitionQueue<ProofreadingModel>,
+    queue: RecognitionQueue<QueuedProofreading>,
     onOpen: () -> Unit,
 ) {
     if (queue.jobs.isEmpty()) return
@@ -99,8 +99,8 @@ internal fun RecognitionQueueBar(
 
 @Composable
 internal fun RecognitionQueueScreen(
-    queue: RecognitionQueue<ProofreadingModel>,
-    onOpenJob: (RecognitionJob<ProofreadingModel>) -> Unit,
+    queue: RecognitionQueue<QueuedProofreading>,
+    onOpenJob: (RecognitionJob<QueuedProofreading>) -> Unit,
     onOpenSaved: (String) -> Unit,
     onCancel: (String) -> Unit,
     onRetry: (String) -> Unit,
@@ -172,7 +172,7 @@ internal fun RecognitionQueueScreen(
 
 @Composable
 private fun QueueJobCard(
-    job: RecognitionJob<ProofreadingModel>,
+    job: RecognitionJob<QueuedProofreading>,
     onCancel: () -> Unit,
     onRetry: () -> Unit,
     onRemove: () -> Unit,

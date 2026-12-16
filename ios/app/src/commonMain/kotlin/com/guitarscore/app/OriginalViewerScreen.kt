@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -145,19 +146,23 @@ internal fun OriginalViewerScreen(
         }
         if (entry.pageCount > 1) {
             Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            // P2-10：大 PDF 的页码条按需组合，避免一次为 300+ 页生成全部 chip。
+            LazyRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                ViewerPill("上一页", enabled = page > 0) { goPage(page - 1) }
-                for (p in 0 until entry.pageCount) {
+                item {
+                    ViewerPill("上一页", enabled = page > 0) { goPage(page - 1) }
+                }
+                items(entry.pageCount) { p ->
                     ViewerPill(
                         text = (p + 1).toString(),
                         active = p == page,
                     ) { goPage(p) }
                 }
-                ViewerPill("下一页", enabled = page < lastPage) { goPage(page + 1) }
+                item {
+                    ViewerPill("下一页", enabled = page < lastPage) { goPage(page + 1) }
+                }
             }
         }
         Spacer(Modifier.height(10.dp))

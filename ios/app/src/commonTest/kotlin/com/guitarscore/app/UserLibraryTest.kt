@@ -73,6 +73,24 @@ class UserLibraryTest {
     }
 
     @Test
+    fun score_id_path_traversal_is_rejected_before_any_write() {
+        val store = MemoryStore()
+        val library = UserLibrary(store)
+        val source = bundledBytes(0).decodeToString()
+        val evil = source.replace(
+            "</encoding>",
+            "</encoding><miscellaneous>" +
+                "<miscellaneous-field name=\"guitarscore.score_id\">../Library/evil</miscellaneous-field>" +
+                "</miscellaneous>",
+        )
+        assertFailsWith<IllegalArgumentException> {
+            library.importScore(evil.encodeToByteArray())
+        }
+        assertTrue(store.files.isEmpty(), "被拒绝的 score_id 不应写入任何文件")
+        assertTrue(library.entries().isEmpty())
+    }
+
+    @Test
     fun corrupt_stored_file_is_skipped_not_fatal() {
         val store = MemoryStore()
         val good = UserLibrary(store).importScore(bundledBytes(0))

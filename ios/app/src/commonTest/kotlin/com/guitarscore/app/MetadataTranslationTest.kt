@@ -141,6 +141,32 @@ class MetadataTranslationTest {
     }
 
     @Test
+    fun cancellationStopsFurtherRequestsAndMissingCountIgnoresPureChinese() {
+        val pending = entriesNeedingMetadataTranslation(listOf(sor, tarrega, chinese), emptyMap())
+        assertEquals(2, pending.size, "纯中文条目不进入待翻译数")
+        assertEquals(
+            1,
+            entriesNeedingMetadataTranslation(
+                listOf(sor, tarrega, chinese),
+                mapOf("sor" to MetadataTranslation(title = "已有")),
+            ).size,
+        )
+
+        val calls = ArrayList<String>()
+        var active = true
+        val translator = MetadataTranslator { text ->
+            calls.add(text)
+            active = false // 第一次请求返回后模拟用户切回原文/离开。
+            "译:$text"
+        }
+        val batch = translateMissingMetadata(listOf(sor, tarrega), emptyMap(), translator) { active }
+        assertEquals(1, calls.size, "取消后不应再发作曲家或下一首的请求")
+        assertEquals(1, batch.attempted)
+        assertTrue(batch.cache.isEmpty(), "半首结果不写入缓存")
+        assertEquals(0, batch.translatedEntries)
+    }
+
+    @Test
     fun mixed_chinese_text_is_not_sent_and_dates_are_kept_outside_translation() {
         val calls = ArrayList<String>()
         val translator = MetadataTranslator { text ->

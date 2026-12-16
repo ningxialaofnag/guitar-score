@@ -82,4 +82,41 @@ class OriginalLibraryTest {
         assertNull(library.entry("does-not-exist"))
         assertFalse(library.entries().isNotEmpty())
     }
+
+    @Test
+    fun unlinkScoreRemovesEveryLinkToThatScoreOnly() {
+        val library = OriginalLibrary(MemoryOriginalStore())
+        val first = library.import("first.png", byteArrayOf(1))
+        val second = library.import("second.png", byteArrayOf(2))
+        val third = library.import("third.png", byteArrayOf(3))
+        assertTrue(library.link(first.id, "mx-score-1"))
+        assertTrue(library.link(second.id, "mx-score-1"))
+        assertTrue(library.link(third.id, "mx-score-2"))
+
+        assertEquals(2, library.unlinkScore("mx-score-1"))
+        assertNull(library.entry(first.id)?.linkedScoreId)
+        assertNull(library.entry(second.id)?.linkedScoreId)
+        assertEquals("mx-score-2", library.entry(third.id)?.linkedScoreId)
+        assertEquals(0, library.unlinkScore("mx-score-1"))
+    }
+
+    @Test
+    fun linkRejectsIdsThatCouldBreakTheTsvFile() {
+        val library = OriginalLibrary(MemoryOriginalStore())
+        val entry = library.import("scan.jpg", byteArrayOf(1, 2, 3))
+        assertFalse(library.link(entry.id, "mx-1\nother\tvalue"))
+        assertFalse(library.link(entry.id, "../escaped"))
+        assertFalse(library.link("bad\tid", "mx-1"))
+        assertNull(library.entry(entry.id)?.linkedScoreId)
+    }
+
+    @Test
+    fun longChineseFileNameIsTruncatedByUtf8BytesAndKeepsPdfSuffix() {
+        val id = "0123456789abcdef"
+        val stored = originalStorageFileName(id, "长".repeat(100) + ".pdf")
+        assertTrue(stored.encodeToByteArray().size <= 255)
+        assertTrue(stored.endsWith(".pdf"))
+        assertEquals(id, originalIdFromStoredName(stored))
+        assertEquals(stored.substringAfter("__"), originalNameFromStoredName(stored))
+    }
 }

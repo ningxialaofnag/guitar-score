@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -73,6 +74,8 @@ import com.guitarscore.app.omr.PickedRecognitionFile
 import com.guitarscore.app.omr.ProofreadingEdits
 import com.guitarscore.app.omr.ProofreadingModel
 import com.guitarscore.app.omr.ProofreadingScreen
+import com.guitarscore.app.omr.QueuedProofreading
+import com.guitarscore.app.omr.decodeRecognitionPage
 import com.guitarscore.app.omr.issueKey
 import com.guitarscore.app.omr.PageInspection
 import com.guitarscore.app.omr.RecognitionPickResult
@@ -81,6 +84,7 @@ import com.guitarscore.app.omr.inspectPickedPage
 import com.guitarscore.app.omr.pickRecognitionSource
 import com.guitarscore.app.omr.recognitionPageCount
 import com.guitarscore.app.omr.recognizePickedFile
+import com.guitarscore.app.omr.withoutDecoded
 import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.layout.AnnotationLevel
 import kotlinx.coroutines.Job
@@ -120,6 +124,7 @@ import com.guitarscore.app.playback.createPlaybackAudio
 import com.guitarscore.app.telemetry.AppTelemetry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.TimeSource
@@ -440,7 +445,7 @@ fun GuitarScoreApp(
     var pendingOmrLeave by remember { mutableStateOf<OmrPendingLeave?>(null) }
     // G-2：应用内后台识别队列。队列活在根组合作用域里，离开校对页也继续跑；
     // 退出 App 不保证继续（iOS 的系统后台限制），原乐谱在入队时已归档。
-    var recognitionQueue by remember { mutableStateOf(RecognitionQueue<ProofreadingModel>()) }
+    var recognitionQueue by remember { mutableStateOf(RecognitionQueue<QueuedProofreading>()) }
     var queueWorker by remember { mutableStateOf<Job?>(null) }
     var queueCurrentJob by remember { mutableStateOf<Job?>(null) }
     var showQueue by remember { mutableStateOf(false) }
@@ -769,7 +774,7 @@ fun GuitarScoreApp(
      * G-2：单页识别任务。跑完自动入库并建立 SourceLink；即使自动入库失败，
      * 识别结果仍留在队列里，用户可以从队列打开校对页手动保存，原乐谱始终保留。
      */
-    suspend fun runQueueJob(job: RecognitionJob<ProofreadingModel>) {
+    suspend fun runQueueJob(job: RecognitionJob<QueuedProofreading>) {
         val activeJob = currentCoroutineContext()[Job]
         try {
             val model = recognizePickedFile(
@@ -780,7 +785,7 @@ fun GuitarScoreApp(
                 onProgress = { progress ->
                     // 回调来自 Default 调度器；回主线程改 Compose 状态。
                     scope.launch {
-                        recognitionQueue = recognitionQueue.progress(job.id, progress)
+                        recognitionQueue = recognitionQueue.progress(job.id, progress, job.attempt)
                     }
                 },
             )
@@ -805,26 +810,28 @@ fun GuitarScoreApp(
                 if (activeJob?.isActive != true) throw CancellationException("识别已取消")
                 saveNote = "已识别，但自动入库失败：${t.message ?: t::class.simpleName ?: "未知错误"}；可在校对页手动保存"
             }
-            lastOmrFile = job.file
-            recognitionQueue = recognitionQueue.complete(job.id, model, scoreId, saveNote)
+            recognitionQueue = recognitionQueue.complete(
+                job.id, model.withoutDecoded(), scoreId, saveNote, job.attempt,
+            )
             if (scoreId != null) {
                 libraryExportFailed = false
                 libraryExportMessage = "后台识别完成：${job.file.name} ${job.pageLabel} 已生成指法谱。"
             }
         } catch (e: OmrCancelledException) {
-            recognitionQueue = recognitionQueue.cancel(job.id)
+            recognitionQueue = recognitionQueue.cancel(job.id, job.attempt)
         } catch (e: CancellationException) {
-            recognitionQueue = recognitionQueue.cancel(job.id)
+            recognitionQueue = recognitionQueue.cancel(job.id, job.attempt)
             throw e
         } catch (e: OmrTimeoutException) {
-            recognitionQueue = recognitionQueue.fail(job.id, e.message ?: "识别超时")
+            recognitionQueue = recognitionQueue.fail(job.id, e.message ?: "识别超时", job.attempt)
         } catch (t: Throwable) {
             if (activeJob?.isActive != true) {
-                recognitionQueue = recognitionQueue.cancel(job.id)
+                recognitionQueue = recognitionQueue.cancel(job.id, job.attempt)
             } else {
                 recognitionQueue = recognitionQueue.fail(
                     job.id,
                     t.message ?: t::class.simpleName ?: "未知错误",
+                    job.attempt,
                 )
             }
         }
@@ -965,7 +972,7 @@ fun GuitarScoreApp(
             translationNotice = null
             return@LaunchedEffect
         }
-        val missing = allEntries.count { it.id !in translationCache }
+        val missing = entriesNeedingMetadataTranslation(allEntries, translationCache).size
         if (missing == 0) {
             translationBusy = false
             translationNotice = if (translationCache.isEmpty()) null else "译文已缓存"
@@ -973,15 +980,18 @@ fun GuitarScoreApp(
         }
         translationBusy = true
         translationNotice = "正在翻译 $missing 首曲目的标题与作曲家…"
+        val translationJob = currentCoroutineContext()[Job]
         val batch = withContext(Dispatchers.Default) {
-            translateMissingMetadata(allEntries, translationCache, platformMetadataTranslator())
+            translateMissingMetadata(allEntries, translationCache, platformMetadataTranslator()) {
+                translationJob?.isActive != false
+            }
         }
         translationCache = batch.cache
         annotationSettings.saveTranslationCache(encodeMetadataTranslationCache(batch.cache))
         translationBusy = false
         translationNotice = when {
             batch.attempted == 0 -> "没有需要翻译的外文标题"
-            batch.failed == 0 -> "翻译完成：已补齐 $missing 首（${batch.attempted} 项）"
+            batch.failed == 0 -> "翻译完成：已补齐 ${batch.translatedEntries} 首（${batch.attempted} 项）"
             batch.failed == batch.attempted ->
                 "翻译服务不可用：${batch.failed} 项失败，已保留原文"
             else -> "翻译完成：${batch.attempted - batch.failed} 项成功，" +
@@ -1043,46 +1053,6 @@ fun GuitarScoreApp(
         return
     }
 
-    if (showQueue) {
-        RecognitionQueueScreen(
-            queue = recognitionQueue,
-            onOpenJob = { job ->
-                val model = job.result
-                if (model != null) {
-                    lastOmrFile = job.file
-                    omrState = OmrUiState.Ready(
-                        fileName = job.file.name,
-                        pageIndex = job.pageIndex,
-                        pageCount = job.pageCount,
-                        model = model,
-                        savedScoreId = job.scoreId,
-                    )
-                    showQueue = false
-                }
-            },
-            onOpenSaved = { id ->
-                selectedOriginal = null
-                selectedId = id
-                showQueue = false
-            },
-            onCancel = { id ->
-                val wasRunning = recognitionQueue.jobs.firstOrNull { it.id == id }?.status ==
-                    RecognitionJobStatus.RUNNING
-                recognitionQueue = recognitionQueue.cancel(id)
-                if (wasRunning) queueCurrentJob?.cancel()
-            },
-            onRetry = { id ->
-                recognitionQueue = recognitionQueue.retry(id)
-                ensureQueueWorker()
-            },
-            onRemove = { id -> recognitionQueue = recognitionQueue.remove(id) },
-            onClearFinished = { recognitionQueue = recognitionQueue.clearFinished() },
-            onAddFile = { chooseQueueFile(allPages = false) },
-            onBack = { showQueue = false },
-        )
-        return
-    }
-
     val activeOmr = omrState
     if (activeOmr != null) {
         Box(Modifier.fillMaxSize()) {
@@ -1132,15 +1102,18 @@ fun GuitarScoreApp(
             },
             onSave = {
                 val ready = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                if (ready.saving) return@ProofreadingScreen
+                val savedModel = ready.model
+                omrState = ready.copy(saving = true, saveError = null)
                 scope.launch {
                     try {
                         val imported = withContext(Dispatchers.Default) {
-                            val xml = MusicXmlWriter.write(ready.model.score)
+                            val xml = MusicXmlWriter.write(savedModel.score)
                             library.importScore(xml.encodeToByteArray())
                         }
                         withContext(Dispatchers.Default) {
                             val original = runCatching {
-                                originalLibrary.import(ready.model.file.name, ready.model.file.bytes)
+                                originalLibrary.import(savedModel.file.name, savedModel.file.bytes)
                             }.getOrNull()
                             if (original != null) {
                                 originalLibrary.link(original.id, imported.id)
@@ -1151,13 +1124,18 @@ fun GuitarScoreApp(
                             runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                         }
                         val current = omrState
-                        if (current is OmrUiState.Ready) {
-                            omrState = current.copy(savedScoreId = imported.id, saveError = null)
+                        if (current is OmrUiState.Ready &&
+                            current.fileName == ready.fileName && current.pageIndex == ready.pageIndex
+                        ) {
+                            omrState = current.finishSave(savedModel, imported.id)
                         }
                     } catch (t: Throwable) {
                         val current = omrState
-                        if (current is OmrUiState.Ready) {
+                        if (current is OmrUiState.Ready &&
+                            current.fileName == ready.fileName && current.pageIndex == ready.pageIndex
+                        ) {
                             omrState = current.copy(
+                                saving = false,
                                 saveError = t.message ?: t::class.simpleName ?: "未知错误",
                             )
                         }
@@ -1550,56 +1528,6 @@ fun GuitarScoreApp(
     val selected = allEntries.firstOrNull { it.id == selectedId }
 
     val activeOriginal = selectedOriginal
-    if (activeOriginal != null) {
-        val bytes = originalBytes
-        if (bytes == null) {
-            Box(
-                modifier = Modifier.fillMaxSize().background(PAPER),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    BasicText(
-                        text = originalLoadError?.let { "原乐谱读取失败：$it" } ?: "正在读取原乐谱…",
-                        style = TextStyle(fontSize = 16.sp, color = if (originalLoadError != null) Color(0xFFB3261E) else MUTED),
-                    )
-                    BasicText(
-                        text = "‹ 返回乐谱",
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(DISABLED_BG)
-                            .clickable { selectedOriginal = null }
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                        style = TextStyle(fontSize = 14.sp, color = ACCENT),
-                    )
-                }
-            }
-            return
-        }
-        OriginalViewerScreen(
-            entry = activeOriginal,
-            bytes = bytes,
-            initialPage = originalPages[activeOriginal.id] ?: 0,
-            linkedScoreTitle = activeOriginal.linkedScoreId?.let { id ->
-                allEntries.firstOrNull { it.id == id }?.title
-            },
-            onPageChange = { page -> originalPages = originalPages + (activeOriginal.id to page) },
-            onOpenScore = { scoreId ->
-                selectedOriginal = null
-                selectedId = scoreId
-            },
-            onRecognizeThisPage = { page ->
-                val file = PickedRecognitionFile(activeOriginal.name, bytes)
-                lastOmrFile = file
-                selectedOriginal = null
-                startRecognition(file, page, stopAtQualityGate = true)
-            },
-            onBack = { selectedOriginal = null },
-        )
-        return
-    }
 
     Box(Modifier.fillMaxSize()) {
     if (selected == null) {
@@ -1674,8 +1602,17 @@ fun GuitarScoreApp(
             onDelete = { entry ->
                 libraryError = null
                 scope.launch {
-                    withContext(Dispatchers.Default) { library.delete(entry.id) }
+                    // P2-3：删除指法谱时一并清掉它的批注与指向它的 SourceLink，
+                    // 否则同 score_id 重新导入/恢复备份会让旧批注复活、原谱仍显示“已识别”。
+                    withContext(Dispatchers.Default) {
+                        library.delete(entry.id)
+                        backupAnnotationStore.clear(entry.id)
+                        originalLibrary.unlinkScore(entry.id)
+                    }
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
+                    originalEntries = withContext(Dispatchers.Default) {
+                        runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                    }
                 }
             },
             onDeleteOriginal = { original ->
@@ -1801,6 +1738,7 @@ fun GuitarScoreApp(
             onOpenOriginal = { original -> selectedOriginal = original },
             queue = recognitionQueue,
             onOpenQueue = { showQueue = true },
+            modalOverlayOpen = showQueue || activeOriginal != null,
             onScoreSaved = {
                 scope.launch {
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
@@ -1829,6 +1767,156 @@ fun GuitarScoreApp(
             onStop = { metronomeRunning = false },
             onClose = { metronomeOpen = false },
         )
+    }
+
+    // P1-4：原乐谱与识别队列作为浮层盖在当前的曲库/看谱页上，不卸载 ReaderScreen。
+    // 这样从看谱页去看原乐谱/队列再返回，页码、缩放、对开、演奏/批注/编辑等状态都还在。
+    if (showQueue) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PAPER)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                ),
+        ) {
+            RecognitionQueueScreen(
+                queue = recognitionQueue,
+                onOpenJob = { job ->
+                    val queued = job.result
+                    if (queued != null) {
+                        lastOmrFile = job.file
+                        val fileName = job.file.name
+                        val pageIndex = job.pageIndex
+                        val pageCount = job.pageCount
+                        val savedScoreId = job.scoreId
+                        omrState = OmrUiState.Running(fileName, pageIndex, pageCount, "正在载入校对页…")
+                        showQueue = false
+                        // P0：队列只存轻量结果；打开校对时重新解码这一页，避免多页 PDF 常驻整页图。
+                        val openJob = scope.launch {
+                            try {
+                                val decoded = withContext(Dispatchers.Default) {
+                                    decodeRecognitionPage(job.file.bytes, job.file.name, pageIndex)
+                                }
+                                if (!isActive) return@launch
+                                val current = omrState
+                                if (current is OmrUiState.Running &&
+                                    current.fileName == fileName && current.pageIndex == pageIndex
+                                ) {
+                                    omrState = OmrUiState.Ready(
+                                        fileName = fileName,
+                                        pageIndex = pageIndex,
+                                        pageCount = pageCount,
+                                        model = queued.withDecoded(decoded),
+                                        savedScoreId = savedScoreId,
+                                    )
+                                }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (t: Throwable) {
+                                if (!isActive) return@launch
+                                val current = omrState
+                                if (current is OmrUiState.Running &&
+                                    current.fileName == fileName && current.pageIndex == pageIndex
+                                ) {
+                                    omrState = OmrUiState.Failed(
+                                        fileName, pageIndex, pageCount,
+                                        "载入校对页失败：${t.message ?: t::class.simpleName ?: "未知错误"}",
+                                    )
+                                }
+                            }
+                        }
+                        omrJob = openJob
+                    }
+                },
+                onOpenSaved = { id ->
+                    selectedOriginal = null
+                    selectedId = id
+                    showQueue = false
+                },
+                onCancel = { id ->
+                    val wasRunning = recognitionQueue.jobs.firstOrNull { it.id == id }?.status ==
+                        RecognitionJobStatus.RUNNING
+                    recognitionQueue = recognitionQueue.cancel(id)
+                    if (wasRunning) queueCurrentJob?.cancel()
+                },
+                onRetry = { id ->
+                    recognitionQueue = recognitionQueue.retry(id)
+                    ensureQueueWorker()
+                },
+                onRemove = { id -> recognitionQueue = recognitionQueue.remove(id) },
+                onClearFinished = { recognitionQueue = recognitionQueue.clearFinished() },
+                onAddFile = { chooseQueueFile(allPages = false) },
+                onBack = { showQueue = false },
+            )
+        }
+    }
+
+    if (activeOriginal != null) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PAPER)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                ),
+        ) {
+            val original = activeOriginal
+            val bytes = originalBytes
+            if (bytes == null) {
+                Box(
+                    modifier = Modifier.fillMaxSize().background(PAPER),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        BasicText(
+                            text = originalLoadError?.let { "原乐谱读取失败：$it" } ?: "正在读取原乐谱…",
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                color = if (originalLoadError != null) Color(0xFFB3261E) else MUTED,
+                            ),
+                        )
+                        BasicText(
+                            text = "‹ 返回乐谱",
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(DISABLED_BG)
+                                .clickable { selectedOriginal = null }
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                            style = TextStyle(fontSize = 14.sp, color = ACCENT),
+                        )
+                    }
+                }
+            } else {
+                OriginalViewerScreen(
+                    entry = original,
+                    bytes = bytes,
+                    initialPage = originalPages[original.id] ?: 0,
+                    linkedScoreTitle = original.linkedScoreId?.let { id ->
+                        allEntries.firstOrNull { it.id == id }?.title
+                    },
+                    onPageChange = { page -> originalPages = originalPages + (original.id to page) },
+                    onOpenScore = { scoreId ->
+                        selectedOriginal = null
+                        selectedId = scoreId
+                    },
+                    onRecognizeThisPage = { page ->
+                        val file = PickedRecognitionFile(original.name, bytes)
+                        lastOmrFile = file
+                        selectedOriginal = null
+                        startRecognition(file, page, stopAtQualityGate = true)
+                    },
+                    onBack = { selectedOriginal = null },
+                )
+            }
+        }
     }
     }
 }
@@ -1960,7 +2048,7 @@ private fun LibraryScreen(
     translationMode: MetadataTranslationMode,
     translations: Map<String, MetadataTranslation>,
     translationNotice: String?,
-    queue: RecognitionQueue<ProofreadingModel>,
+    queue: RecognitionQueue<QueuedProofreading>,
     onOpenQueue: () -> Unit,
     filter: LibraryFilter,
     onFilterChange: (LibraryFilter) -> Unit,
@@ -3306,8 +3394,10 @@ private fun ReaderScreen(
     metronomeRunning: Boolean = false,
     linkedOriginal: OriginalEntry? = null,
     onOpenOriginal: (OriginalEntry) -> Unit = {},
-    queue: RecognitionQueue<ProofreadingModel> = RecognitionQueue(),
+    queue: RecognitionQueue<QueuedProofreading> = RecognitionQueue(),
     onOpenQueue: () -> Unit = {},
+    /** 原乐谱/识别队列以浮层盖在看谱页上时禁用隐形的点按/轻扫，避免穿透操作乐谱。 */
+    modalOverlayOpen: Boolean = false,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -3320,6 +3410,10 @@ private fun ReaderScreen(
     // F-1 / forScore：默认不显示工具栏，把面积全部让给谱面；轻点中间显示/收起，双击中间显示选项。
     var chromeVisible by remember(entry.id) { mutableStateOf(false) }
     var displayOptionsVisible by remember(entry.id) { mutableStateOf(false) }
+    // P2-2：Android 返回键先关显示选项浮层，不要直接退出整首曲子的看谱页。
+    PlatformBackHandler(enabled = displayOptionsVisible && !modalOverlayOpen) {
+        displayOptionsVisible = false
+    }
     var player by remember { mutableStateOf<PlaybackPlayer?>(null) }
     var audioReady by remember { mutableStateOf(false) }
     var audioError by remember { mutableStateOf<String?>(null) }
@@ -3389,7 +3483,7 @@ private fun ReaderScreen(
     // 当前可见页（对开时两页）：批注撤销/清除与页码都按它算，不再只认左页。
     val visiblePages = ReaderSpread.visiblePages(pageIndex, document?.pageCount ?: 0, spreadActive)
     // forScore 的隐形手势只在纯看谱时生效；批注、编辑、校准各自处理触摸。
-    val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode
+    val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode && !modalOverlayOpen
     val turnReaderPage: (ReaderTapZone) -> Unit = { zone ->
         val doc = document
         if (doc != null) {
@@ -4230,7 +4324,10 @@ private fun ReaderScreen(
                             onZoomMode = { mode -> setReaderZoomMode(mode) },
                             onZoomOut = { applyReaderZoom(readerZoom / READER_ZOOM_STEP) },
                             onZoomIn = { applyReaderZoom(readerZoom * READER_ZOOM_STEP) },
-                            onToggleSpread = { spreadOverride = !spreadWanted },
+                            onSelectSpread = { wanted ->
+                                // 点当前已选中的选项不反向切换；只有目标不同才改显式覆盖。
+                                if (wanted != spreadWanted) spreadOverride = wanted
+                            },
                             onSelectAnnotation = onChangeAnnotationLevel,
                             onDismiss = { displayOptionsVisible = false },
                         )

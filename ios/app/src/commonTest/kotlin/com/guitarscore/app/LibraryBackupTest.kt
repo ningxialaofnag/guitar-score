@@ -195,4 +195,27 @@ class LibraryBackupTest {
         assertEquals(1, report.errors.size)
         assertEquals(1, library.entries().size)
     }
+
+    @Test
+    fun restoreRejectsLinkIdsThatWouldCorruptTheLinksFile() {
+        val library = UserLibrary(BackupMemoryUserStore())
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val bundle = BackupBundle(
+            originals = listOf(
+                BackupOriginal("old-original", "scan.png", byteArrayOf(5, 6, 7)),
+            ),
+            links = mapOf("old-original" to "mx-1\nforged\tvalue"),
+        )
+        val report = LibraryBackup.restore(
+            bundle,
+            library,
+            originals,
+            BackupMemoryAnnotationStore(),
+            InMemoryScoreAnnotationSettings(),
+        )
+        assertEquals(1, report.originals)
+        assertEquals(0, report.links)
+        assertEquals(1, report.errors.size)
+        assertNull(originals.entries().single().linkedScoreId)
+    }
 }

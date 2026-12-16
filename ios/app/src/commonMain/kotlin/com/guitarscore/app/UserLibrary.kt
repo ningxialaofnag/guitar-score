@@ -68,7 +68,9 @@ class UserLibrary(private val store: UserScoreStore) {
     fun importScore(bytes: ByteArray): LibraryEntry {
         val score = parse(bytes)
         val id = score.score_id
-        check(id.isNotBlank()) { "score_id 为空，无法入库" }
+        require(isSafeScoreId(id)) {
+            "score_id 只允许字母、数字、点、下划线、连字符（1–80 字符）：$id"
+        }
         check(store.write(id, bytes)) { "无法写入曲库文件：$id" }
         return entryFromScore(score, id)
     }
@@ -109,4 +111,15 @@ class UserLibrary(private val store: UserScoreStore) {
         summary = "${score.measures.size} 小节 · 用户导入",
         source = LibrarySource.USER,
     )
+}
+
+/**
+ * 曲库文件名主体白名单。MusicXML 的 `guitarscore.score_id` 是不可信输入（导入文件、
+ * G-1 备份都走这里）；含 `../`、斜杠或 Windows 特殊字符的 id 会被用来覆盖/污染曲库目录。
+ * 只允许 ASCII 字母、数字、`.`、`_`、`-`，且不能是 `.` / `..` / 以点开头结尾。
+ */
+internal fun isSafeScoreId(id: String): Boolean {
+    if (id.isEmpty() || id.length > 80) return false
+    if (id == "." || id == ".." || id.startsWith(".") || id.endsWith(".")) return false
+    return id.all { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '.' || it == '_' || it == '-' }
 }

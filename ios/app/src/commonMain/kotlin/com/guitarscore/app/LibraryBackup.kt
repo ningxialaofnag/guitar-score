@@ -192,7 +192,13 @@ object LibraryBackup {
         for ((oldOriginalId, scoreId) in bundle.links) {
             val originalId = idMap[oldOriginalId] ?: oldOriginalId
             runCatching { originalLibrary.link(originalId, scoreId) }
-                .onSuccess { if (it) restoredLinks += 1 }
+                .onSuccess {
+                    if (it) {
+                        restoredLinks += 1
+                    } else {
+                        errors.add("原乐谱链接 ${oldOriginalId}：ID 含不允许的字符")
+                    }
+                }
                 .onFailure { errors.add("原乐谱链接 ${oldOriginalId}：${it.message ?: "链接失败"}") }
         }
         var restoredAnnotations = 0

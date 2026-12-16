@@ -202,7 +202,18 @@ data class MetadataTranslationBatch(
     val cache: Map<String, MetadataTranslation>,
     val attempted: Int,
     val failed: Int,
+    /** 本批成功写入缓存的曲目数（只计真正补到译文的条目）。 */
+    val translatedEntries: Int = 0,
 )
+
+/** 需要联网翻译且缓存里还没有的条目。纯中文/已有译文的条目不算缺口。 */
+internal fun entriesNeedingMetadataTranslation(
+    entries: List<LibraryEntry>,
+    cache: Map<String, MetadataTranslation>,
+): List<LibraryEntry> = entries.filter { entry ->
+    entry.id !in cache &&
+        (needsMetadataTranslation(entry.title) || needsMetadataTranslation(entry.composer))
+}
 
 /**
  * 逐首补齐缺失译文。每首最多调用 2 次（标题、作曲家）；同文复用本次结果。
@@ -212,17 +223,28 @@ internal fun translateMissingMetadata(
     entries: List<LibraryEntry>,
     cache: Map<String, MetadataTranslation>,
     translator: MetadataTranslator,
+): MetadataTranslationBatch =
+    translateMissingMetadata(entries, cache, translator) { true }
+
+internal fun translateMissingMetadata(
+    entries: List<LibraryEntry>,
+    cache: Map<String, MetadataTranslation>,
+    translator: MetadataTranslator,
+    isActive: () -> Boolean,
 ): MetadataTranslationBatch {
     val updated = cache.toMutableMap()
     var attempted = 0
     var failed = 0
+    var translatedEntries = 0
     val seen = HashMap<String, String?>()
     for (entry in entries) {
+        if (!isActive()) break
         if (updated.containsKey(entry.id)) continue
         var title: String? = null
         var composer: String? = null
         var entryFailed = false
         if (needsMetadataTranslation(entry.title)) {
+            if (!isActive()) break
             attempted += 1
             title = seen.getOrPut("title:${entry.title}") {
                 translateMetadataTextField(entry.title, translator)
@@ -236,6 +258,7 @@ internal fun translateMissingMetadata(
             }
         }
         if (needsMetadataTranslation(entry.composer)) {
+            if (!isActive()) break
             attempted += 1
             composer = seen.getOrPut("composer:${entry.composer}") {
                 translateMetadataTextField(entry.composer, translator)
@@ -252,9 +275,10 @@ internal fun translateMissingMetadata(
         // 两个字段都不需要翻译时不写缓存，避免为纯中文条目占空间。
         if (!entryFailed && (title != null || composer != null)) {
             updated[entry.id] = MetadataTranslation(title = title, composer = composer)
+            translatedEntries += 1
         }
     }
-    return MetadataTranslationBatch(updated, attempted, failed)
+    return MetadataTranslationBatch(updated, attempted, failed, translatedEntries)
 }
 
 /** 按显示模式拼出标题：中英对照用换行分隔，原文永远在译文之前。 */

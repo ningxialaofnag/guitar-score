@@ -98,6 +98,47 @@ class ProofreadingModel(
 }
 
 /**
+ * G-2 队列里保存的轻量结果：与 [ProofreadingModel] 同一份识别结果，但**不持有**
+ * 解码图像（`DecodedPageImage.bitmap` / 整页 RGB，约 50MB/页）。多页 PDF 排队时
+ * 若把完整模型塞进每个任务，10 页左右就会 OOM；校对页打开时再按原文件/页码
+ * 重新解码一页即可。
+ */
+class QueuedProofreading(
+    val file: PickedRecognitionFile,
+    val pageIndex: Int,
+    val pageCount: Int,
+    val proof: HomrProofreadingPage,
+    val issues: List<Issue>,
+    val elapsedMs: Long,
+    val quality: OmrPageQuality,
+    val autoRepair: OmrAutoRepairInfo? = null,
+) {
+    fun withDecoded(decoded: DecodedPageImage): ProofreadingModel = ProofreadingModel(
+        file = file,
+        pageIndex = pageIndex,
+        pageCount = pageCount,
+        decoded = decoded,
+        proof = proof,
+        issues = issues,
+        elapsedMs = elapsedMs,
+        quality = quality,
+        autoRepair = autoRepair,
+    )
+}
+
+/** 丢掉解码图像，只保留可排队/可复查的识别结果（G-2 多页内存修复）。 */
+fun ProofreadingModel.withoutDecoded(): QueuedProofreading = QueuedProofreading(
+    file = file,
+    pageIndex = pageIndex,
+    pageCount = pageCount,
+    proof = proof,
+    issues = issues,
+    elapsedMs = elapsedMs,
+    quality = quality,
+    autoRepair = autoRepair,
+)
+
+/**
  * 识别前检查（T-0507 相册/相机导入）：页面已解码、质量已评分（方案 §6.2），
  * 还没有跑 6 个 homr 模型。界面先展示预览与警告，用户确认「开始识别」才继续。
  */
@@ -170,6 +211,8 @@ sealed interface OmrUiState {
         val acknowledged: Set<String> = emptySet(),
         val savedScoreId: String? = null,
         val saveError: String? = null,
+        /** 保存任务进行中：避免重复点击，也避免把保存期间的新修改误标为已保存。 */
+        val saving: Boolean = false,
         /** 校对页的撤销/重做历史；换页重新识别会清零。 */
         val history: ProofreadingHistory = ProofreadingHistory(),
     ) : OmrUiState {
@@ -193,6 +236,20 @@ sealed interface OmrUiState {
                 saveError = null,
                 history = history.record(model.score),
             )
+        }
+
+        /**
+         * 保存完成：只有当前乐谱仍是写盘时的那个模型（引用相同）才标记已保存。
+         * 保存期间若又改过谱，保留未保存状态并提示再次保存，避免静默丢修改。
+         */
+        fun finishSave(savedModel: ProofreadingModel, savedScoreId: String): Ready {
+            if (model !== savedModel) {
+                return copy(
+                    saving = false,
+                    saveError = "保存期间乐谱已修改：刚才写入的是旧版本，当前修改尚未保存，请再次保存",
+                )
+            }
+            return copy(savedScoreId = savedScoreId, saving = false, saveError = null)
         }
 
         /** 切换自动修复版本；有手动修改（撤销/重做栈非空）时拒绝，避免丢编辑。 */

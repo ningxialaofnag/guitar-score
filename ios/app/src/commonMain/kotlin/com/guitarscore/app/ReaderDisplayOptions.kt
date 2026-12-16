@@ -51,7 +51,7 @@ internal fun ReaderDisplayOptionsOverlay(
     onZoomMode: (ReaderZoomMode) -> Unit,
     onZoomOut: () -> Unit,
     onZoomIn: () -> Unit,
-    onToggleSpread: () -> Unit,
+    onSelectSpread: (Boolean) -> Unit,
     onSelectAnnotation: (AnnotationLevel) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -99,8 +99,8 @@ internal fun ReaderDisplayOptionsOverlay(
 
             ReaderOptionTitle("页面布局")
             ReaderOptionRow {
-                ReaderOptionChip("单页", active = !spread, enabled = spreadEnabled) { onToggleSpread() }
-                ReaderOptionChip("双页", active = spread, enabled = spreadEnabled) { onToggleSpread() }
+                ReaderOptionChip("单页", active = !spread, enabled = spreadEnabled) { onSelectSpread(false) }
+                ReaderOptionChip("双页", active = spread, enabled = spreadEnabled) { onSelectSpread(true) }
             }
 
             ReaderOptionTitle("缩放")

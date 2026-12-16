@@ -21,6 +21,11 @@ data class RecognitionJob<T>(
     /** 只有本批第一页更新 SourceLink，避免多页 PDF 的后一页把链接抢走。 */
     val linkOriginal: Boolean = true,
     val status: RecognitionJobStatus = RecognitionJobStatus.QUEUED,
+    /**
+     * 第几次尝试（第 1 轮审计：旧尝试收尾不能覆盖「已重试」的新尝试）。
+     * startNext / retry 递增；终态迁移只在 attempt 匹配时生效。
+     */
+    val attempt: Int = 0,
     val progress: String = "排队中",
     val message: String? = null,
     val result: T? = null,
@@ -89,13 +94,23 @@ data class RecognitionQueue<T>(
     fun startNext(): Pair<RecognitionQueue<T>, RecognitionJob<T>?> {
         if (running != null) return this to null
         val next = jobs.firstOrNull { it.status == RecognitionJobStatus.QUEUED } ?: return this to null
-        val started = next.copy(status = RecognitionJobStatus.RUNNING, progress = "准备")
+        val started = next.copy(
+            status = RecognitionJobStatus.RUNNING,
+            progress = "准备",
+            attempt = next.attempt + 1,
+        )
         return copy(jobs = jobs.map { if (it.id == next.id) started else it }) to started
     }
 
-    fun progress(id: String, text: String): RecognitionQueue<T> =
+    fun progress(id: String, text: String, attempt: Int? = null): RecognitionQueue<T> =
         copy(jobs = jobs.map {
-            if (it.id == id && it.status == RecognitionJobStatus.RUNNING) it.copy(progress = text) else it
+            if (it.id == id && it.status == RecognitionJobStatus.RUNNING &&
+                (attempt == null || it.attempt == attempt)
+            ) {
+                it.copy(progress = text)
+            } else {
+                it
+            }
         })
 
     fun complete(
@@ -103,9 +118,12 @@ data class RecognitionQueue<T>(
         result: T,
         scoreId: String?,
         message: String? = null,
+        attempt: Int? = null,
     ): RecognitionQueue<T> =
         copy(jobs = jobs.map {
-            if (it.id == id) {
+            if (it.id == id && it.status == RecognitionJobStatus.RUNNING &&
+                (attempt == null || it.attempt == attempt)
+            ) {
                 it.copy(
                     status = RecognitionJobStatus.DONE,
                     progress = "完成",
@@ -118,9 +136,11 @@ data class RecognitionQueue<T>(
             }
         })
 
-    fun fail(id: String, message: String): RecognitionQueue<T> =
+    fun fail(id: String, message: String, attempt: Int? = null): RecognitionQueue<T> =
         copy(jobs = jobs.map {
-            if (it.id == id) {
+            if (it.id == id && it.status == RecognitionJobStatus.RUNNING &&
+                (attempt == null || it.attempt == attempt)
+            ) {
                 it.copy(
                     status = RecognitionJobStatus.FAILED,
                     progress = "失败",
@@ -133,9 +153,11 @@ data class RecognitionQueue<T>(
             }
         })
 
-    fun cancel(id: String): RecognitionQueue<T> =
+    fun cancel(id: String, attempt: Int? = null): RecognitionQueue<T> =
         copy(jobs = jobs.map {
-            if (it.id == id && it.status in setOf(RecognitionJobStatus.QUEUED, RecognitionJobStatus.RUNNING)) {
+            if (it.id == id && it.status in setOf(RecognitionJobStatus.QUEUED, RecognitionJobStatus.RUNNING) &&
+                (attempt == null || it.attempt == attempt)
+            ) {
                 it.copy(
                     status = RecognitionJobStatus.CANCELLED,
                     progress = "已取消",
@@ -158,6 +180,8 @@ data class RecognitionQueue<T>(
                     message = null,
                     result = null,
                     scoreId = null,
+                    // 让旧尝试的收尾（cancel/fail/complete/progress）失效。
+                    attempt = it.attempt + 1,
                 )
             } else {
                 it

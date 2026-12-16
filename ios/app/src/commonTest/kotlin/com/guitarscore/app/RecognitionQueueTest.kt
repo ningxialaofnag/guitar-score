@@ -114,4 +114,55 @@ class RecognitionQueueTest {
         removeQueue = removeQueue.fail(removeJob.id, "x").remove(removeJob.id)
         assertTrue(removeQueue.jobs.isEmpty())
     }
+
+    @Test
+    fun staleAttemptCannotCancelOrCompleteARetriedJob() {
+        var queue = RecognitionQueue<String>()
+        queue = queue.enqueue(file(), 0, 1, "original-1").first
+        val started = queue.startNext()
+        val firstAttempt = assertNotNull(started.second)
+        queue = started.first
+        assertEquals(1, firstAttempt.attempt)
+
+        // 取消失败/取消后重试：attempt 递增，旧尝试的收尾不应再改状态。
+        queue = queue.cancel(firstAttempt.id, firstAttempt.attempt)
+        queue = queue.retry(firstAttempt.id)
+        val retried = queue.jobs.single()
+        assertEquals(RecognitionJobStatus.QUEUED, retried.status)
+        assertTrue(retried.attempt > firstAttempt.attempt)
+
+        queue = queue.cancel(firstAttempt.id, firstAttempt.attempt)
+        assertEquals(RecognitionJobStatus.QUEUED, queue.jobs.single().status)
+
+        val restarted = queue.startNext()
+        val secondAttempt = assertNotNull(restarted.second)
+        queue = restarted.first
+        assertEquals(RecognitionJobStatus.RUNNING, queue.jobs.single().status)
+
+        // 旧尝试的失败/完成/进度都不能覆盖新尝试。
+        queue = queue.fail(firstAttempt.id, "旧尝试失败", firstAttempt.attempt)
+        assertEquals(RecognitionJobStatus.RUNNING, queue.jobs.single().status)
+        queue = queue.complete(firstAttempt.id, "旧结果", "mx-old", attempt = firstAttempt.attempt)
+        assertEquals(RecognitionJobStatus.RUNNING, queue.jobs.single().status)
+        queue = queue.progress(firstAttempt.id, "旧进度", firstAttempt.attempt)
+        assertEquals("准备", queue.jobs.single().progress)
+
+        queue = queue.progress(firstAttempt.id, "识别音符 5/10", secondAttempt.attempt)
+        queue = queue.complete(firstAttempt.id, "新结果", "mx-new", attempt = secondAttempt.attempt)
+        val done = queue.jobs.single()
+        assertEquals(RecognitionJobStatus.DONE, done.status)
+        assertEquals("新结果", done.result)
+        assertEquals("mx-new", done.scoreId)
+    }
+
+    @Test
+    fun terminalTransitionOnAQueuedJobIsIgnored() {
+        var queue = RecognitionQueue<String>()
+        queue = queue.enqueue(file(), 0, 1, "original-1").first
+        val job = queue.jobs.single()
+        queue = queue.complete(job.id, "x", "mx-1")
+        queue = queue.fail(job.id, "x")
+        assertEquals(RecognitionJobStatus.QUEUED, queue.jobs.single().status)
+        assertNull(queue.jobs.single().result)
+    }
 }
