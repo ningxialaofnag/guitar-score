@@ -482,6 +482,7 @@ private fun ReadyPanel(
     val emptyMeasures = remember(model) {
         model.score.measures.filter { measure -> measure.voices.all { it.events.isEmpty() } }
     }
+    val measureChoices = remember(model) { ProofreadingEdits.measureChoices(model.score) }
     // 新建连音线的两步选择：先设为起点，再选它后面的音作终点。
     var slurAnchorId by remember(model.decoded) { mutableStateOf<String?>(null) }
     val recognizedById = remember(model) {
@@ -491,8 +492,17 @@ private fun ReadyPanel(
     val selectedId = selectedNoteId?.takeIf { it in events }
     val selectedEvent = selectedId?.let { events[it] }
     val selected = selectedId?.let { recognizedById[it] }
-    val selectedMeasureIndex = (selectedEvent?.measure_index ?: 0)
+    // 空小节没有事件可选：“按小节选择”会记住它，供调号/拍号和加第一个音使用。
+    var navigatedMeasureIndex by remember(model.decoded) { mutableStateOf<Int?>(null) }
+    val selectedMeasureIndex = (selectedEvent?.measure_index ?: navigatedMeasureIndex ?: 0)
         .coerceIn(0, max(0, model.score.measures.size - 1))
+    val selectMeasure: (Int) -> Unit = { index ->
+        val choice = measureChoices.getOrNull(index)
+        if (choice != null) {
+            navigatedMeasureIndex = index
+            selectedNoteId = choice.firstEventId
+        }
+    }
     Row(
         modifier = Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -648,7 +658,7 @@ private fun ReadyPanel(
                 }
                 BasicText(
                     text = "拆分点=所选音起点，前半保持原小节号；合并保留当前小节内容与显示号；" +
-                        "插入空小节后到右栏「空小节」点「加第一个音」。" +
+                        "插入空小节后在上方小节选择里选它，再点「加第一个音」（或右栏「空小节」区）。" +
                         (splitBlocker?.let { " 拆分受限：$it" } ?: "") +
                         (mergeBlocker?.let { " 合并受限：$it" } ?: ""),
                     style = TextStyle(fontSize = 10.sp, color = MUTED),
@@ -848,6 +858,16 @@ private fun ReadyPanel(
                 )
             }
             Spacer(Modifier.height(6.dp))
+            MeasureNavigator(
+                choices = measureChoices,
+                selectedIndex = selectedMeasureIndex,
+                onSelect = selectMeasure,
+                onAddFirstNote = { index ->
+                    val newId = onAddFirstNoteToEmptyMeasure(index)
+                    if (newId != null) selectedNoteId = newId
+                },
+            )
+            Spacer(Modifier.height(6.dp))
             KeySignatureEditor(
                 measureIndex = selectedMeasureIndex,
                 current = ProofreadingEdits.effectiveKeySignature(model.score, selectedMeasureIndex),
@@ -986,6 +1006,57 @@ private fun ReadyPanel(
 }
 
 @Composable
+private fun MeasureNavigator(
+    choices: List<ProofreadingMeasureChoice>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    onAddFirstNote: (Int) -> Unit,
+) {
+    val current = choices.getOrNull(selectedIndex) ?: return
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "小节选择：第 ${selectedIndex + 1}/${choices.size} 小节" +
+                    " · 显示号 ${current.number} · 事件 ${current.eventCount}" +
+                    if (current.isEmpty) " · 空小节" else "",
+                style = TextStyle(fontSize = 11.sp, color = MUTED),
+                modifier = Modifier.weight(1f),
+            )
+            SmallButton("上一小节", selectedIndex > 0) { onSelect(selectedIndex - 1) }
+            SmallButton("下一小节", selectedIndex < choices.lastIndex) { onSelect(selectedIndex + 1) }
+            if (current.isEmpty) {
+                SmallButton("加第一个音", true) { onAddFirstNote(current.measureIndex) }
+            }
+        }
+        Spacer(Modifier.height(3.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for (choice in choices) {
+                val active = choice.measureIndex == selectedIndex
+                SmallButton(
+                    text = choice.number +
+                        (if (choice.isEmpty) "·空" else "") +
+                        (if (active) " ✓" else ""),
+                    enabled = !active,
+                ) { onSelect(choice.measureIndex) }
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+        BasicText(
+            text = "点小节号会选中该小节第一个事件；空小节没有事件，可直接点「加第一个音」；" +
+                "调号/拍号改的是这里选中的小节",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+        )
+    }
+}
+
+@Composable
 private fun KeySignatureEditor(
     measureIndex: Int,
     current: KeySignature?,
@@ -996,7 +1067,7 @@ private fun KeySignatureEditor(
         BasicText(
             text = "调号（第 ${measureIndex + 1} 小节生效）：" +
                 (current?.let { ProofreadingEdits.keySignatureLabel(it.fifths, it.mode) } ?: "按 C 大调") +
-                " · 选中哪个小节的音符就改该小节起的调号",
+                " · 选中音符或用上方小节选择，即改该小节起的调号",
             style = TextStyle(fontSize = 11.sp, color = MUTED),
         )
         Spacer(Modifier.height(3.dp))
@@ -1032,7 +1103,7 @@ private fun TimeSignatureEditor(
         BasicText(
             text = "拍号（第 ${measureIndex + 1} 小节生效）：" +
                 (current?.let { "${it.beats}/${it.beat_type}" } ?: "未声明") +
-                " · 选中哪个小节的音符就改该小节起的拍号",
+                " · 选中音符或用上方小节选择，即改该小节起的拍号",
             style = TextStyle(fontSize = 11.sp, color = MUTED),
         )
         Spacer(Modifier.height(3.dp))

@@ -240,6 +240,21 @@ fun canFixSlurAsTie(issue: Issue): Boolean =
 data class InsertedNote(val score: Score, val noteId: String)
 
 /**
+ * 校对页“按小节选择”的一项：显示号、事件数，以及跳到该小节时应选中的第一个事件。
+ *
+ * 空小节没有事件，[firstEventId] 为 null；界面据此允许直接给空小节加第一个音，
+ * 也让调号/拍号编辑能作用于没有音符的小节。
+ */
+data class ProofreadingMeasureChoice(
+    val measureIndex: Int,
+    val number: String,
+    val eventCount: Int,
+    val firstEventId: String?,
+) {
+    val isEmpty: Boolean get() = eventCount == 0
+}
+
+/**
  * P3 manual proofreading action: reinterpret a same-pitch slur as a tie (F-03).
  *
  * Removes the offending slur object and its ids from both endpoints, then marks the
@@ -249,6 +264,25 @@ data class InsertedNote(val score: Score, val noteId: String)
 object ProofreadingEdits {
     /** 右手字母允许采用的值（与契约 `right_finger` 一致）。 */
     private val RIGHT_HAND_LETTERS = setOf("p", "i", "m", "a")
+
+    /**
+     * 列出每个小节的显示号、事件数和跳转时应选中的第一个事件。
+     *
+     * 事件按 onset 取最早；同一 onset 时按 voice_index 取第一个声部，保证界面上
+     * “选小节”落到与图片/事件列表一致的第一个音。显示号为空时退回内部序号。
+     */
+    fun measureChoices(score: Score): List<ProofreadingMeasureChoice> =
+        score.measures.mapIndexed { index, measure ->
+            val events = measure.voices
+                .sortedBy { it.voice_index }
+                .flatMap { it.events }
+            ProofreadingMeasureChoice(
+                measureIndex = index,
+                number = measure.number.ifBlank { (index + 1).toString() },
+                eventCount = events.size,
+                firstEventId = events.minByOrNull { it.onset_tick }?.note_id,
+            )
+        }
 
     /** 时值按钮的候选：常用音符时值与附点，按 tick 升序。 */
     data class DurationChoice(val ticks: Long, val label: String)
