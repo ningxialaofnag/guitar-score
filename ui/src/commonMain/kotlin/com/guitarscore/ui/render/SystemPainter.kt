@@ -495,7 +495,18 @@ internal class SystemPainter(
         val musicGlyph = finger?.let { Smufl.fingering(it) }
         val digitText = musicGlyph?.takeIf { font.hasMusicFace } ?: finger?.toString() ?: return false
         val digitFace = if (musicGlyph != null && font.hasMusicFace) FontFace.MUSIC else FontFace.TEXT
-        val digitEm = if (rules.finger_ring) em * rules.finger_ring_digit_em_ratio else em
+        val digitEm = if (rules.finger_ring) {
+            val ratio = if (digitFace == FontFace.MUSIC) {
+                // Bravura 的 fingering 数字墨迹只有约 0.383 em，需要放大字号才能填满圈。
+                rules.finger_ring_digit_em_ratio
+            } else {
+                // 正文字体数字的大写高度约 0.7 em，沿用旧比例，避免撑出圆环。
+                rules.finger_ring_fallback_digit_em_ratio
+            }
+            em * ratio
+        } else {
+            em
+        }
 
         if (rules.finger_ring) {
             val boxSize = minOf(frame.dx(glyph.width), frame.dy(glyph.height))

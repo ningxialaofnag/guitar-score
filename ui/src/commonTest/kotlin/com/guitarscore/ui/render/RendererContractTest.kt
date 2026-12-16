@@ -327,6 +327,37 @@ class RendererContractTest {
     }
 
     @Test
+    fun left_finger_music_digit_uses_the_larger_smufl_em_ratio() {
+        val sys = SyntheticSystems.simple(listOf(10.0))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+        val fingerGlyph = sys.glyphs.single { it.kind == "left_finger" }
+        val op = target.texts.single { it.text == Smufl.fingering(2) && it.face == FontFace.MUSIC }
+        assertEquals(
+            fingerGlyph.height * rules.finger_ring_digit_em_ratio,
+            op.em,
+            exact,
+            "Bravura fingering 数字墨迹只有约 0.383 em，必须按更大的字号比例画进圈里",
+        )
+    }
+
+    @Test
+    fun left_finger_text_fallback_keeps_its_own_smaller_ratio() {
+        val sys = SyntheticSystems.simple(listOf(10.0))
+        val target = RecordingRenderTarget()
+        val noMusic = ScoreRenderer(rules, FakeMusicFont(hasMusicFace = false))
+        noMusic.withTarget(target) { noMusic.draw(sys, ScoreRenderer.UNIT) }
+        val fingerGlyph = sys.glyphs.single { it.kind == "left_finger" }
+        val op = target.texts.single { it.text == "2" && it.face == FontFace.TEXT }
+        assertEquals(
+            fingerGlyph.height * rules.finger_ring_fallback_digit_em_ratio,
+            op.em,
+            exact,
+            "正文字体数字大写高度约 0.7 em，不能套用音乐字体的 1.75 倍",
+        )
+    }
+
+    @Test
     fun ledger_lines_are_drawn_as_short_horizontal_lines_through_the_glyph_center() {
         // T-0303：排版层新产出 `ledger_line`（谱表外加线）。渲染层对它的画法与谱线一致：
         // 横线、线心 = y + height/2、线粗 = height，横向范围只用 x / width。

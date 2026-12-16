@@ -60,8 +60,19 @@ data class RenderRules(
     val finger_ring: Boolean = true,
     /** 圈号圆环的线宽（space）。 */
     val finger_ring_stroke_spaces: Double = 0.055,
-    /** 圈内数字的字号占包围盒的比例（数字要比圆环小一圈）。 */
-    val finger_ring_digit_em_ratio: Double = 0.78,
+    /**
+     * 圈内数字（SMuFL fingering 字形）的字号占包围盒的比例。
+     *
+     * Bravura 的 fingering 数字墨迹只有约 0.383 em（实测 U+E881..E884 高 372–383/1000 em），
+     * 旧的 0.78 乘 1.75 space 的盒高后墨迹只有约 0.5 space，放在直径 1.75 space 的圈里
+     * 太小；整改 A-2b 反馈后改为 1.75，墨迹约 1.17 space，接近品位数字高度。
+     */
+    val finger_ring_digit_em_ratio: Double = 1.75,
+    /**
+     * 没有音乐字体时改用正文数字的字号比例。正文字体数字大写高度约 0.7 em，若也乘 1.75
+     * 会撑出圆环，所以单独保留旧值 0.78。
+     */
+    val finger_ring_fallback_digit_em_ratio: Double = 0.78,
     /** 谱号基线所在线，从**下往上**数第几条（G 谱号 = 2，即第二线 = 五线谱的 G 线）。 */
     val clef_baseline_line_from_bottom: Int = 2,
     /** 无法判断字形高度时的兜底字号（space）。只用于防御性分支。 */
@@ -87,7 +98,10 @@ data class RenderRules(
         }
         require(clef_baseline_line_from_bottom >= 1) { "谱号基线至少是第 1 条线" }
         require(finger_ring_stroke_spaces >= 0.0) { "圈号线宽不能为负" }
-        require(finger_ring_digit_em_ratio in 0.1..1.0) { "圈内数字比例必须在 0.1..1.0" }
+        require(finger_ring_digit_em_ratio in 0.1..2.0) { "圈内音乐字体数字比例必须在 0.1..2.0" }
+        require(finger_ring_fallback_digit_em_ratio in 0.1..1.5) {
+            "圈内正文字体数字比例必须在 0.1..1.5"
+        }
         require(arc_stroke_spaces > 0.0) { "arc_stroke_spaces 必须 > 0" }
         require(grace_slash_stroke_spaces > 0.0) {
             "grace_slash_stroke_spaces 必须 > 0"
@@ -96,7 +110,7 @@ data class RenderRules(
 
     companion object {
         /** 默认规则版本；改任何影响观感的字段都要升版本（视觉回归按它分组）。 */
-        const val DEFAULT_RULES_VERSION: String = "render-rules/1.4.0"
+        const val DEFAULT_RULES_VERSION: String = "render-rules/1.5.0"
 
         /** 印刷默认：白纸黑墨。 */
         val PRINT: RenderRules = RenderRules()
