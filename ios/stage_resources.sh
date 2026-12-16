@@ -17,8 +17,11 @@ mkdir -p "$APP/Scores" "$APP/Models" "$APP/Licenses" "$APP/TestPages"
 cp "$ROOT/ui/src/commonMain/resources/Bravura.otf" "$APP/Bravura.otf"
 cp "$ROOT"/core-test/golden/scores/*.musicxml "$APP/Scores/"
 # 仅无头验收用：OMR_TEST_PAGE 指向一张本地扫描页，随包放进 TestPages/（不进仓库）。
+# 未设置时必须删掉上一次构建留在产物目录里的旧页，否则「常规包」会悄悄带上它。
 if [ -n "${OMR_TEST_PAGE:-}" ] && [ -f "$OMR_TEST_PAGE" ]; then
   cp "$OMR_TEST_PAGE" "$APP/TestPages/omr-page.png"
+else
+  rm -f "$APP/TestPages/omr-page.png"
 fi
 
 # ONNX Runtime 是静态 framework（NuGet 包内为 .a），已链进可执行文件，不需要随包拷贝；

@@ -4318,4 +4318,75 @@ class ProofreadingFlowTest {
         )
     }
 
+    @Test
+    fun tripletDurationChoicesEditNineEighthsIntoTripletsAndRoundTrip() {
+        // 模拟 OMR 把 3/4 小节里的 9 个三连音八分读成 9 个普通八分（小节超长 2160 tick）。
+        val xml = buildString {
+            append("""<?xml version="1.0" encoding="UTF-8"?>""")
+            append("""<score-partwise version="4.0"><part-list>""")
+            append("""<score-part id="P1"><part-name>Guitar</part-name></score-part>""")
+            append("""</part-list><part id="P1"><measure number="1"><attributes>""")
+            append("""<divisions>2</divisions><time><beats>3</beats><beat-type>4</beat-type></time>""")
+            append("""<clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>""")
+            append("""</attributes>""")
+            val pitches = listOf(
+                Triple("E", 4, 0), Triple("B", 3, 0), Triple("G", 3, 0),
+                Triple("G", 4, 0), Triple("B", 3, 0), Triple("G", 3, 0),
+                Triple("B", 4, 0), Triple("B", 3, 0), Triple("G", 3, 0),
+            )
+            for ((step, octave, _) in pitches) {
+                append("""<note><pitch><step>$step</step><octave>$octave</octave></pitch>""")
+                append("""<duration>1</duration><voice>1</voice><type>eighth</type></note>""")
+            }
+            append("""</measure></part></score-partwise>""")
+        }
+        val score = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(480, score.ticks_per_quarter)
+        assertTrue(
+            ScoreSemantics.validate(score).any { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "9 plain eighths in 3/4 must be overlong: ${ScoreSemantics.validate(score)}",
+        )
+
+        val triplets = ProofreadingEdits.tripletDurationChoices(score.ticks_per_quarter)
+        assertEquals(listOf(40L, 80L, 160L, 320L, 640L), triplets.map { it.ticks })
+        assertEquals(
+            listOf("三连音1/32", "三连音1/16", "三连音1/8", "三连音1/4", "三连音1/2"),
+            triplets.map { it.label },
+        )
+        assertTrue(ProofreadingEdits.tripletDurationChoices(500).isEmpty(), "每拍 tick 不能被 3 整除以无三连音候选")
+        // 标准时值与前后步进不变；三连音时值有独立中文名，不再显示成 160 tick。
+        assertEquals("1/8", ProofreadingEdits.durationLabel(240, 480))
+        assertEquals("三连音1/8", ProofreadingEdits.durationLabel(160, 480))
+        assertEquals("三连音1/4", ProofreadingEdits.durationLabel(320, 480))
+        assertEquals("160 tick", ProofreadingEdits.durationLabel(160, 500))
+        assertEquals(360L, ProofreadingEdits.adjacentDuration(480, 480, -1))
+        assertEquals(720L, ProofreadingEdits.adjacentDuration(480, 480, 1))
+
+        val ids = score.measures.first().voices.first().events.map { it.note_id }
+        var edited = score
+        for (id in ids) {
+            edited = requireNotNull(ProofreadingEdits.setNoteDuration(edited, id, 160L)) { "应能改成 160 tick：$id" }
+        }
+        val events = edited.measures.first().voices.first().events
+        assertEquals(ids.size, events.size)
+        assertTrue(events.all { it.duration_tick == 160L })
+        assertEquals((0 until ids.size).map { it * 160L }, events.map { it.onset_tick })
+        assertEquals(1440L, edited.measures.first().duration_ticks)
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "三连音时值合计 1440 tick = 3/4：${ScoreSemantics.validate(edited)}",
+        )
+
+        val exported = MusicXmlWriter.write(edited)
+        assertTrue(exported.contains("<time-modification>"), "160 tick 应导出为三连音记号")
+        assertTrue(exported.contains("<actual-notes>3</actual-notes>"))
+        assertTrue(exported.contains("<normal-notes>2</normal-notes>"))
+        val reparsed = MusicXmlScoreParser().parse(exported.encodeToByteArray(), ScoreFormat.MUSICXML)
+        val reparsedEvents = reparsed.measures.first().voices.first().events
+        assertEquals(ids.size, reparsedEvents.size)
+        assertTrue(reparsedEvents.all { it.duration_tick == 160L })
+        assertEquals(1440L, reparsed.measures.first().duration_ticks)
+        assertTrue(ScoreSemantics.validate(reparsed).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH })
+    }
+
 }

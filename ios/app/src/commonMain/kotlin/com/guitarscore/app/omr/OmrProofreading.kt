@@ -2623,7 +2623,9 @@ object ProofreadingEdits {
 
     /** 当前时值的显示名；非标准时值显示 tick 数。 */
     fun durationLabel(ticks: Long, ticksPerQuarter: Int): String =
-        durationChoices(ticksPerQuarter).firstOrNull { it.ticks == ticks }?.label ?: "$ticks tick"
+        durationChoices(ticksPerQuarter).firstOrNull { it.ticks == ticks }?.label
+            ?: tripletDurationChoices(ticksPerQuarter).firstOrNull { it.ticks == ticks }?.label
+            ?: "$ticks tick"
 
     /** 当前时值的上一个（direction<0）或下一个（direction>0）标准时值；没有则 null。 */
     fun adjacentDuration(ticks: Long, ticksPerQuarter: Int, direction: Int): Long? {
@@ -2653,6 +2655,35 @@ object ProofreadingEdits {
             if (base !in seen) seen[base] = label
             val dotted = base * 3 / 2
             if (base % 2 == 0L && dotted !in seen) seen[dotted] = "附点$label"
+        }
+        return seen.entries.map { DurationChoice(it.key, it.value) }.sortedBy { it.ticks }
+    }
+
+    /**
+     * 三连音（3:2）时值候选：把 1/32 到 1/2 的基本时值按 2/3 缩短，按 tick 升序。
+     *
+     * 用于两件事：
+     * - 修正 OMR 把三连音读成普通八分/十六分的情况（小节因此超长）：选中每个音改成
+     *   三连音时值，现有 [setNoteDuration] 会把后续事件一起顺延，按顺序改完一组即可；
+     * - 让 OMR 已经正确读出的三连音在界面显示成「三连音1/8」而不是「160 tick」。
+     *
+     * 只列 3:2 连音。附点三连音的时值与普通音符相等，仅凭 tick 无法区分，不在这里单列。
+     * 每拍 tick 不能被 3 整除时没有整数三连音时值，返回空表。
+     */
+    fun tripletDurationChoices(ticksPerQuarter: Int): List<DurationChoice> {
+        if (ticksPerQuarter <= 0) return emptyList()
+        val tp = ticksPerQuarter.toLong()
+        val bases = listOf(
+            tp / 8 to "1/32",
+            tp / 4 to "1/16",
+            tp / 2 to "1/8",
+            tp to "1/4",
+            tp * 2 to "1/2",
+        )
+        val seen = LinkedHashMap<Long, String>()
+        for ((base, label) in bases) {
+            if (base <= 0 || base % 3 != 0L) continue
+            seen.getOrPut(base * 2 / 3) { "三连音$label" }
         }
         return seen.entries.map { DurationChoice(it.key, it.value) }.sortedBy { it.ticks }
     }

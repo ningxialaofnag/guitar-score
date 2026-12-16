@@ -1909,6 +1909,36 @@ private fun NoteEditControls(
         )
         SmallButton("＋", longer != null) { longer?.let { onSetDuration(noteId, it) } }
     }
+    if (!isGrace) {
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(text = "三连音", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
+            Row(
+                modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for (choice in ProofreadingEdits.tripletDurationChoices(ticksPerQuarter)) {
+                    val active = durationTick == choice.ticks
+                    SmallButton(
+                        text = choice.label + if (active) "✓" else "",
+                        enabled = !active,
+                    ) { onSetDuration(noteId, choice.ticks) }
+                }
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+        BasicText(
+            text = "把所选音改成 3:2 连音时值；后续音按新时值顺延，一组三连音请按顺序逐音点。" +
+                "只改时值，不改连音线/延音；OMR 读出的三连音会显示为「三连音1/8」",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
     Spacer(Modifier.height(2.dp))
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
