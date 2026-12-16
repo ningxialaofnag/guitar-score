@@ -197,10 +197,12 @@ T-0008 的 10 页真实老扫描是声乐/钢琴旧版，不是吉他谱。这�
   `omr-corpus homr-kotlin --guitar-8vb` 生成的**非真值**，问题清单见
   `dist/t0507-truth/README.md`。核对约定见 §3.2，交回格式见 §3.3。
 
-  **已知（2026-12-16 根因分析）**：三页草稿各有 2 处小节时值错，来自上游 homr 模型把三连音/
-  多声部读成普通时值或叠出额外声部（同页 Python 参考实现与 Kotlin 移植输出一致，不是移植
-  bug），详见 [`omr-triplet-duration.md`](omr-triplet-duration.md) §3。核对时按扫描图在制谱
-  软件里改即可；App 校对页现在也能把所选音时值改成三连音。
+  **已知（2026-12-16 第 47 批后）**：`doc15-p0003` 的 2 处小节时值错与 42 个幽灵音已由
+  `repairTripletMisreads` 修掉（草稿现为 16 小节 / 150 音 / 0 错 0 警）；`doc08-p0022`
+  与 `doc15-p0011` 仍各有 2 处小节时值错（前者混合时值、后者是多出的 barline token 把
+  一个小节切开，均已定位但未修，见 [`omr-triplet-repair.md`](omr-triplet-repair.md) §4）。
+  这些来自上游 homr 模型，同页 Python 参考与 Kotlin 移植一致，不是移植 bug。核对时按扫描图
+  在制谱软件里改即可；App 校对页也能把所选音时值改成三连音。
 
 ### 3.2 人工核对
 

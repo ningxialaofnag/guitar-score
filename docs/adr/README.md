@@ -4161,6 +4161,29 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `docs/handoff/omr-tab-skip.md`（新）、`docs/handoff/omr-layout.md`、
   `docs/handoff/omr-homr-p3.md`、`docs/handoff/omr-public-real.md`。
 
+### ADR-075：真实扫描页三连音/幽灵声部在 XML 生成 pass 里修复（T-0507 第 47 批）
+
+- 状态：已采用（2026-12-16）
+- 背景：真实吉他扫描页 `doc15-p0003` 的 homr 1.0.0 Python 参考与 Kotlin 移植输出一致
+  （16 小节 / 192 音 / 2 处小节时值错）。模型把三连音组顶音同时预测成另一个 `upper2`
+  四分声部（每小节多 3 个幽灵音，共 42 个），并把 m9/m10 的三连音读成普通八分/四分混合；
+  上游 `restore_unmarked_triplets` 的「同页同值至少 3 处」门限与混合时值组不触发。
+- 决定：在 `HOMR_XML_PASSES` 里新增 guitar-score 自己的 `repairTripletMisreads` pass
+  （`rebalanceVoices` 之后）：1) 幽灵声部＝同谱表内严格 `(start,pitch)` 子集且超集声部
+  明确是三连音（已有连音或属于第 2 类）才整声部删除；2) 超长声部满足
+  「无休止/装饰/和弦/既有连音、起点互异、最小时值 m 可被 3 整除、各时值为 m 倍数、
+  N × (m×2/3) == 名义长度、m 对应基本时值」时整声部按三连音 3:2 重排起点/时值/type。
+  不修改识别模型，不改 homr 参考对照 fixture；不凭拍号之外的信息改音高。
+- 依据：`doc15-p0003` 192→150 音、2 错→0，m9/m10 与图逐音对上；10 页公共真实老扫描
+  F1 0.9978 / 严格小节 149/156 与修前完全一致；30 页清晰合成谱的修前判定只有 g18 第 18
+  小节命中，单独复跑 g18 命中时值 173→176/223，其余指标不变；新增 4 例单元测试，
+  `core:omr:jvmTest` 260→264。
+- 后果：这是启发式修复，仍可能漏修或（极端三连音声部完全同度复制时）误删声部；
+  `doc15-p0011`（多出的 barline token）与 `doc08-p0022`（混合时值）仍未修，见
+  `docs/handoff/omr-triplet-repair.md` §4。
+- 影响：`core/omr`（`homr/HomrMusicXmlPasses.kt`、新增 `HomrTripletRepairTest.kt`）、
+  `docs/handoff/omr-triplet-repair.md`（新）、`docs/handoff/t0507-external-acceptance.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
