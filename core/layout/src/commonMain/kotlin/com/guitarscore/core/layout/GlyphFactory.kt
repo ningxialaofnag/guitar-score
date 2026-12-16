@@ -749,7 +749,7 @@ internal class GlyphFactory(
             }
         }
 
-        if (annotation.showsPima) event.right_finger?.let { finger ->
+        if (annotation.showsPima(event.right_finger, event.string_id, event.source.techniques)) event.right_finger?.let { finger ->
             val width = textHeight * rules.pima_width_font_heights
             columnDrafts.addDraft(
                 kind = "right_finger",
@@ -1577,7 +1577,18 @@ internal class GlyphFactory(
                     { it.first.text },
                 ),
             )
-        if (anchored.isEmpty()) return chunks
+        // 用户反馈「不是每一个都要出现」：同一行里连续的相同和弦名只保留第一个，
+        // 避免每小节把同一个 C 再刷一遍；换了和弦之后再回到 C 仍会显示。显式
+        // `<frame>` 的标记保留（源谱自己要求画图的地方），不替它去重。
+        var previousText: String? = null
+        val visible = ArrayList<Pair<HarmonyMark, Int>>(anchored.size)
+        for (item in anchored) {
+            val text = item.first.text.trim()
+            if (item.first.frame == null && text == previousText) continue
+            visible.add(item)
+            previousText = text
+        }
+        if (visible.isEmpty()) return chunks
 
         val space = rules.space_px
         val height = rules.text_font_height_spaces * space
@@ -1586,9 +1597,9 @@ internal class GlyphFactory(
         for (chunk in chunks) {
             for (draft in chunk.drafts) obstacles.add(draft)
         }
-        val placed = ArrayList<GlyphDraft>(anchored.size)
-        val drafts = ArrayList<Pair<Int, GlyphDraft>>(anchored.size)
-        for ((harmony, offset) in anchored) {
+        val placed = ArrayList<GlyphDraft>(visible.size)
+        val drafts = ArrayList<Pair<Int, GlyphDraft>>(visible.size)
+        for ((harmony, offset) in visible) {
             val text = harmony.text.trim()
             if (text.isEmpty()) continue
             val width = text.length * rules.chord_symbol_char_width_spaces * space

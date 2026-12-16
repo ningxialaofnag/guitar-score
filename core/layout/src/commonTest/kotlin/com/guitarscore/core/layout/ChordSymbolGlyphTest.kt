@@ -160,4 +160,20 @@ class ChordSymbolGlyphTest {
         assertNotNull(symbol.text)
         assertEquals("C/E", symbol.text)
     }
+
+    @Test
+    fun consecutive_identical_chord_names_are_collapsed() {
+        // 用户反馈：和弦名不是每小节都要刷一遍。同一行连续的 C→C→Am→C 只显示 C、Am、C。
+        val score = simpleScore(1).copy(
+            harmonies = listOf(
+                chord(tick = 0L, text = "C"),
+                chord(tick = 480L, text = "C"),
+                chord(tick = 960L, text = "Am", root = PitchStep.A, kind = "minor"),
+                chord(tick = 1440L, text = "C"),
+            ),
+        )
+        val layout = buildLayout(score)
+        val chords = layout.system(0).glyphs.filter { it.kind == "chord_symbol" }
+        assertEquals(listOf("C", "Am", "C"), chords.map { it.text })
+    }
 }

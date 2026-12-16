@@ -1,12 +1,15 @@
 package com.guitarscore.core.layout
 
+import com.guitarscore.contract.Event
+import com.guitarscore.contract.Techniques
+
 /**
  * 标注密度四档（《双谱表排版技术路线》§7.2）。
  *
  * | 层级 | 弦线 | 品位数字 | 左手圈号 | 右手 pima | 把位号 |
  * |---|---|---|---|---|---|
  * | [FULL] | 显示 | 全标 | 显示 | 显示 | 换把处 |
- * | [PERFORMANCE] | 显示 | 仅例外处 | 显示 | 显示 | 换把处 |
+ * | [PERFORMANCE] | 显示 | 仅例外处 | 不显示 | 仅难处 | 换把处 |
  * | [MINIMAL] | 显示 | 不标 | 不标 | 不标 | 换把处 |
  * | [NONE] | 隐藏 | 不标 | 不标 | 不标 | 不标 |
  *
@@ -19,6 +22,10 @@ package com.guitarscore.core.layout
  * 把位号（L-D9）从 2026-12-16 起由 `GlyphFactory` 在换把处发射 `position` 字形：
  * [FULL]/[PERFORMANCE]/[MINIMAL] 都标，[NONE] 不标（见 [showsPosition]）。[MINIMAL]
  * 因此是「弦线 + 换把处的把位号」，不再是空标注。
+ *
+ * 2026-12-16 用户反馈：正常看谱时右手 pima 每个音都标、左手圈号满屏，会把谱面搞得
+ * 很乱。因此 [PERFORMANCE]（产品默认）不再显示左手圈号，pima 只在「难处」显示
+ * （见 [PimaLabelPolicy]）；[FULL] 作为校对/编辑模式仍保留全部指法提示。
  */
 enum class AnnotationLevel(val wire: String) {
     /** 校对模式：全标，含空弦的 `0`。 */
@@ -38,11 +45,33 @@ enum class AnnotationLevel(val wire: String) {
     /** 是否发射六线谱弦线与 TAB 区字形（[NONE] 隐藏）。 */
     val showsTab: Boolean get() = this != NONE
 
-    /** 是否发射左手圈号（[FULL]/[PERFORMANCE]）。 */
-    val showsFingering: Boolean get() = this == FULL || this == PERFORMANCE
+    /**
+     * 是否发射左手圈号（仅 [FULL] 校对/编辑模式；[PERFORMANCE] 正常看谱不显示）。
+     *
+     * 圈号是「左手手指 1–4」的缩写；用户反馈看不懂且信息过密，默认看谱去掉，
+     * 需要逐音核对指法时切到 [FULL]。
+     */
+    val showsFingering: Boolean get() = this == FULL
 
-    /** 是否发射右手 pima（[FULL]/[PERFORMANCE]）。 */
-    val showsPima: Boolean get() = this == FULL || this == PERFORMANCE
+    /**
+     * 这个音是否发射右手 pima。
+     *
+     * [FULL] 全显示；[PERFORMANCE] 只显示 [PimaLabelPolicy] 判为关键/难处的音；
+     * [MINIMAL]/[NONE] 不显示。
+     */
+    fun showsPima(event: Event): Boolean =
+        showsPima(event.right_finger, event.string_id, event.techniques)
+
+    /** 给排版内部模型（指法结果已覆盖字段）用的原始字段入口。 */
+    fun showsPima(
+        rightFinger: String?,
+        stringId: Int?,
+        techniques: Techniques?,
+    ): Boolean = when (this) {
+        FULL -> true
+        PERFORMANCE -> PimaLabelPolicy.needsLabel(rightFinger, stringId, techniques)
+        MINIMAL, NONE -> false
+    }
 
     /** 是否在换把处发射把位号（[NONE] 纯谱不标，其余三档标；路线 §7.2 表）。 */
     val showsPosition: Boolean get() = this != NONE

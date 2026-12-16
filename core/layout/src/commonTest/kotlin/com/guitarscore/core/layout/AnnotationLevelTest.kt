@@ -68,10 +68,64 @@ class AnnotationLevelTest {
     fun performance_only_marks_the_exception_fret_number() {
         val layout = layout(AnnotationLevel.PERFORMANCE)
         assertEquals(listOf("5"), layout.ofKind("fret_number").map { it.text }, "只有伸展音标 5 品")
-        assertEquals(listOf("1", "4"), layout.ofKind("left_finger").map { it.text }, "圈号照旧显示")
-        assertEquals(listOf("p", "i", "m", "a"), layout.ofKind("right_finger").map { it.text }, "pima 照旧显示")
+        assertTrue(layout.ofKind("left_finger").isEmpty(), "正常看谱不显示左手圈号")
+        assertEquals(
+            listOf("p", "a"),
+            layout.ofKind("right_finger").map { it.text },
+            "只显示非常规组合：2 弦用 p、6 弦用 a",
+        )
         assertEquals(6, layout.ofKind("string_line").size)
         assertEquals(4, layout.ofKind("tab_stem").size, "PERFORMANCE 仍保留 TAB 自身节奏")
+    }
+
+    @Test
+    fun performance_hides_left_fingers_and_common_pima_everywhere() {
+        // 常规组合：6 弦 p、3 弦 i、2 弦 m、1 弦 a；没有技术标记。
+        // 用户要求正常看谱不要满屏 pima，这四处都不显示。
+        val commonScore = scoreOf(
+            measures = listOf(
+                monophonicMeasure(
+                    0,
+                    event("m0e0", 0, onset = 0, midi = 40, stringId = 6, fret = 0, rightFinger = "p"),
+                    event(
+                        "m0e1", 0, onset = QUARTER, midi = 64, stringId = 3, fret = 0,
+                        leftFinger = 1, rightFinger = "i",
+                    ),
+                    event(
+                        "m0e2", 0, onset = 2 * QUARTER, midi = 65, stringId = 2, fret = 1,
+                        leftFinger = 2, rightFinger = "m",
+                    ),
+                    event(
+                        "m0e3", 0, onset = 3 * QUARTER, midi = 67, stringId = 1, fret = 3,
+                        leftFinger = 3, rightFinger = "a",
+                    ),
+                ),
+            ),
+        )
+        val commonFingering = fingeringWithAssignments(
+            commonScore.score_revision,
+            listOf(
+                fingeringAssignment("m0e0", 0, 6, 0, null, "p", position = 0),
+                fingeringAssignment("m0e1", 1, 3, 0, 1, "i", position = 1),
+                fingeringAssignment("m0e2", 2, 2, 1, 2, "m", position = 1),
+                fingeringAssignment("m0e3", 3, 1, 3, 3, "a", position = 1),
+            ),
+        )
+        val performance = buildLayout(
+            commonScore,
+            fingering = commonFingering,
+            annotation = AnnotationLevel.PERFORMANCE,
+        )
+        assertTrue(performance.ofKind("left_finger").isEmpty())
+        assertTrue(performance.ofKind("right_finger").isEmpty())
+
+        val full = buildLayout(
+            commonScore,
+            fingering = commonFingering,
+            annotation = AnnotationLevel.FULL,
+        )
+        assertEquals(listOf("1", "2", "3"), full.ofKind("left_finger").map { it.text })
+        assertEquals(listOf("p", "i", "m", "a"), full.ofKind("right_finger").map { it.text })
     }
 
     @Test
