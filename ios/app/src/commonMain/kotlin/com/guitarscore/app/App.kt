@@ -219,6 +219,9 @@ object LaunchArguments {
     /** 调试/验收：启动直接拉起文件选择器（图片/PDF）。 */
     const val IMPORT_FILE_FLAG = "--import-file"
 
+    /** 调试/验收：`--scan-demo` 用随包的 TestPages/scan-photo.jpg 跑一遍「扫描原乐谱」的裁剪与转 PDF（模拟器无相机）。 */
+    const val SCAN_DEMO_FLAG = "--scan-demo"
+
     /** 调试/验收：启动即打开「设置」页（无头模拟器截图验收用）。 */
     const val SETTINGS_FLAG = "--settings"
 
@@ -307,6 +310,9 @@ object LaunchArguments {
         else -> null
     }
 
+    /** 调试/验收用：`--scan-demo` 跑扫描原乐谱的照片→PDF 流程（不打开相机）。 */
+    fun parseScanDemo(args: List<String>): Boolean = SCAN_DEMO_FLAG in args
+
     /** 调试/验收用：`--settings` 启动直接进设置页。 */
     fun parseSettings(args: List<String>): Boolean = SETTINGS_FLAG in args
 
@@ -394,6 +400,7 @@ fun GuitarScoreApp(
     initialOmrPreviewAuto: Boolean = false,
     initialImportChooser: Boolean = false,
     initialImportSource: RecognitionSource? = null,
+    initialScanDemo: Boolean = false,
     initialSettings: Boolean = false,
     initialAnnotationLevel: AnnotationLevel? = null,
     initialAbout: Boolean = false,
@@ -950,6 +957,34 @@ fun GuitarScoreApp(
         val source = initialImportSource ?: return@LaunchedEffect
         importChooser = true
         chooseRecognitionSource(source)
+    }
+
+    LaunchedEffect(initialScanDemo) {
+        if (!initialScanDemo) return@LaunchedEffect
+        // 模拟器没有相机：用随包测试照片跑完整的「照片 → 自动裁边 → PDF → 原乐谱」链路。
+        val photo = readBundledAsset("TestPages/scan-photo.jpg")
+        if (photo == null) {
+            libraryError = "扫描演示照片缺失：TestPages/scan-photo.jpg"
+        } else {
+            val scanned = withContext(Dispatchers.Default) { scannedOriginalFromPhoto(photo) }
+            if (scanned == null) {
+                libraryError = "扫描演示失败：无法把照片转成 PDF"
+            } else {
+                try {
+                    val entry = withContext(Dispatchers.Default) {
+                        originalLibrary.import(scanned.name, scanned.bytes)
+                    }
+                    originalEntries = withContext(Dispatchers.Default) {
+                        runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                    }
+                    libraryExportFailed = false
+                    libraryExportMessage = "扫描已归档为原乐谱：${entry.name}"
+                    selectedOriginal = entry
+                } catch (t: Throwable) {
+                    libraryError = "扫描演示失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                }
+            }
+        }
     }
 
     val allEntries = BundledLibrary.entries + userEntries
@@ -1619,6 +1654,51 @@ fun GuitarScoreApp(
                     }
                 }
             },
+            onScanOriginal = {
+                libraryError = null
+                libraryExportFailed = false
+                libraryExportMessage = null
+                pickRecognitionSource(RecognitionSource.CAMERA) { result ->
+                    when (result) {
+                        is RecognitionPickResult.Picked -> {
+                            libraryExportMessage = "正在裁剪照片并生成 PDF…"
+                            scope.launch {
+                                try {
+                                    val scanned = withContext(Dispatchers.Default) {
+                                        scannedOriginalFromPhoto(result.file.bytes)
+                                    }
+                                    if (scanned == null) {
+                                        libraryExportFailed = true
+                                        libraryExportMessage = "扫描失败：无法把照片转成 PDF，请改用「导入原乐谱」"
+                                        return@launch
+                                    }
+                                    val entry = withContext(Dispatchers.Default) {
+                                        originalLibrary.import(scanned.name, scanned.bytes)
+                                    }
+                                    originalEntries = withContext(Dispatchers.Default) {
+                                        runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                                    }
+                                    libraryExportFailed = false
+                                    libraryExportMessage = "扫描已归档为原乐谱：${entry.name}"
+                                    selectedOriginal = entry
+                                } catch (t: Throwable) {
+                                    libraryExportFailed = true
+                                    libraryExportMessage = "扫描失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                                }
+                            }
+                        }
+                        RecognitionPickResult.Cancelled -> Unit
+                        is RecognitionPickResult.Unavailable -> {
+                            libraryExportFailed = true
+                            libraryExportMessage = "扫描不可用：${result.message}"
+                        }
+                        is RecognitionPickResult.Failed -> {
+                            libraryExportFailed = true
+                            libraryExportMessage = "扫描失败：${result.message}"
+                        }
+                    }
+                }
+            },
             onDelete = { entry ->
                 libraryError = null
                 scope.launch {
@@ -2091,6 +2171,7 @@ private fun LibraryScreen(
     onOpenOriginal: (OriginalEntry) -> Unit,
     onImport: () -> Unit,
     onImportOriginal: () -> Unit,
+    onScanOriginal: () -> Unit,
     onDelete: (LibraryEntry) -> Unit,
     onDeleteOriginal: (OriginalEntry) -> Unit,
     onExport: (LibraryEntry) -> Unit,
@@ -2380,7 +2461,7 @@ private fun LibraryScreen(
                 if (visibleOriginals.isEmpty()) {
                     BasicText(
                         text = if (originalEntries.isEmpty()) {
-                            "还没有原乐谱。点顶部「导入原乐谱」可归档 PDF / 图片，再在查看器里识别。"
+                            "还没有原乐谱。点顶部「导入原乐谱」归档 PDF / 图片，或用「扫描原乐谱」拍照自动裁边转 PDF；再在查看器里识别。"
                         } else {
                             "没有匹配的原乐谱。"
                         },
@@ -2471,12 +2552,13 @@ private fun LibraryScreen(
     if (toolsMenuVisible) {
         LibraryMenuOverlay(
             title = "更多",
-            subtitle = "导入 MusicXML、归档原乐谱、听音自检与设置",
+            subtitle = "导入 MusicXML、导入/扫描原乐谱、听音自检与设置",
             items = buildList {
                 if (!importing) {
                     add(LibraryMenuItem("导入 MusicXML") { onImport() })
                 }
                 add(LibraryMenuItem("导入原乐谱") { onImportOriginal() })
+                add(LibraryMenuItem("扫描原乐谱") { onScanOriginal() })
                 add(LibraryMenuItem("听音自检") { onAudioCheck() })
                 add(LibraryMenuItem("设置") { onSettings() })
             },

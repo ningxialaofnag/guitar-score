@@ -23,6 +23,12 @@ if [ -n "${OMR_TEST_PAGE:-}" ] && [ -f "$OMR_TEST_PAGE" ]; then
 else
   rm -f "$APP/TestPages/omr-page.png"
 fi
+# 扫描原乐谱无头验收：SCAN_TEST_PHOTO 指向一张本地照片，随包放进 TestPages/（不进仓库）。
+if [ -n "${SCAN_TEST_PHOTO:-}" ] && [ -f "$SCAN_TEST_PHOTO" ]; then
+  cp "$SCAN_TEST_PHOTO" "$APP/TestPages/scan-photo.jpg"
+else
+  rm -f "$APP/TestPages/scan-photo.jpg"
+fi
 
 # ONNX Runtime 是静态 framework（NuGet 包内为 .a），已链进可执行文件，不需要随包拷贝；
 # 只需附上许可与第三方声明。

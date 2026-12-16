@@ -29,6 +29,7 @@ fun MainViewController(): UIViewController {
     val omrPreviewAuto = LaunchArguments.parseOmrPreviewAuto(arguments)
     val importChooser = LaunchArguments.parseImportChooser(arguments)
     val importSource = LaunchArguments.parseImportSource(arguments)
+    val scanDemo = LaunchArguments.parseScanDemo(arguments)
     val settings = LaunchArguments.parseSettings(arguments)
     val annotationLevel = LaunchArguments.parseAnnotationLevel(arguments)
     val about = LaunchArguments.parseAbout(arguments)
@@ -58,6 +59,7 @@ fun MainViewController(): UIViewController {
             initialOmrPreviewAuto = omrPreviewAuto,
             initialImportChooser = importChooser,
             initialImportSource = importSource,
+            initialScanDemo = scanDemo,
             initialSettings = settings,
             initialAnnotationLevel = annotationLevel,
             initialAbout = about,

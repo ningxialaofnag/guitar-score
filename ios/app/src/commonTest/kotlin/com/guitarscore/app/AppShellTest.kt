@@ -160,6 +160,13 @@ class LaunchArgumentsTest {
     }
 
     @Test
+    fun parses_scan_demo_flag() {
+        assertTrue(LaunchArguments.parseScanDemo(listOf("--scan-demo")))
+        assertTrue(!LaunchArguments.parseScanDemo(listOf("--import-file")))
+        assertTrue(!LaunchArguments.parseScanDemo(emptyList()))
+    }
+
+    @Test
     fun parses_omr_preview_auto_flag() {
         assertTrue(LaunchArguments.parseOmrPreviewAuto(listOf("--omr-preview", "--omr-preview-auto")))
         assertTrue(!LaunchArguments.parseOmrPreviewAuto(listOf("--omr-preview")))
