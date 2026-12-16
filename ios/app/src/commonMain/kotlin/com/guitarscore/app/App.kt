@@ -809,6 +809,18 @@ fun GuitarScoreApp(
                     null
                 }
             },
+            onAddWholeMeasureRestToEmptyMeasure = { measureIndex ->
+                val current = omrState as? OmrUiState.Ready
+                val inserted = current?.let {
+                    ProofreadingEdits.addWholeMeasureRestToEmptyMeasure(it.model.score, measureIndex)
+                }
+                if (current != null && inserted != null) {
+                    omrState = current.withEditedScore(inserted.score)
+                    inserted.noteId
+                } else {
+                    null
+                }
+            },
             onReplaceRestWithFirstNote = { restId ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.replaceRestWithFirstNote(current.model.score, restId)

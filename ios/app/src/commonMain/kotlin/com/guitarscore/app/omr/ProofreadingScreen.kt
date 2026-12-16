@@ -89,6 +89,7 @@ internal fun ProofreadingScreen(
     onMergeMeasure: (Int) -> Unit,
     onInsertEmptyMeasure: (Int) -> Unit,
     onAddFirstNoteToEmptyMeasure: (Int) -> String?,
+    onAddWholeMeasureRestToEmptyMeasure: (Int) -> String?,
     onReplaceRestWithFirstNote: (String) -> Unit,
     onReplaceNoteWithRest: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
@@ -185,6 +186,7 @@ internal fun ProofreadingScreen(
                 onMergeMeasure = onMergeMeasure,
                 onInsertEmptyMeasure = onInsertEmptyMeasure,
                 onAddFirstNoteToEmptyMeasure = onAddFirstNoteToEmptyMeasure,
+                onAddWholeMeasureRestToEmptyMeasure = onAddWholeMeasureRestToEmptyMeasure,
                 onReplaceRestWithFirstNote = onReplaceRestWithFirstNote,
                 onReplaceNoteWithRest = onReplaceNoteWithRest,
                 onInsertNote = onInsertNote,
@@ -455,6 +457,7 @@ private fun ReadyPanel(
     onMergeMeasure: (Int) -> Unit,
     onInsertEmptyMeasure: (Int) -> Unit,
     onAddFirstNoteToEmptyMeasure: (Int) -> String?,
+    onAddWholeMeasureRestToEmptyMeasure: (Int) -> String?,
     onReplaceRestWithFirstNote: (String) -> Unit,
     onReplaceNoteWithRest: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
@@ -675,7 +678,7 @@ private fun ReadyPanel(
                 }
                 BasicText(
                     text = "拆分点=所选音起点，前半保持原小节号；合并保留当前小节内容与显示号；" +
-                        "插入空小节后在上方小节选择里选它，再点「加第一个音」（或右栏「空小节」区）。" +
+                        "插入空小节后在上方小节选择里选它，再点「加第一个音」或「放整小节休止」（或右栏「空小节」区）。" +
                         (splitBlocker?.let { " 拆分受限：$it" } ?: "") +
                         (mergeBlocker?.let { " 合并受限：$it" } ?: ""),
                     style = TextStyle(fontSize = 10.sp, color = MUTED),
@@ -883,6 +886,10 @@ private fun ReadyPanel(
                     val newId = onAddFirstNoteToEmptyMeasure(index)
                     if (newId != null) selectedNoteId = newId
                 },
+                onAddWholeRest = { index ->
+                    val newId = onAddWholeMeasureRestToEmptyMeasure(index)
+                    if (newId != null) selectedNoteId = newId
+                },
             )
             Spacer(Modifier.height(6.dp))
             KeySignatureEditor(
@@ -1004,6 +1011,10 @@ private fun ReadyPanel(
                                         val newId = onAddFirstNoteToEmptyMeasure(measure.measure_index)
                                         if (newId != null) selectedNoteId = newId
                                     }
+                                    SmallButton("放整小节休止", true) {
+                                        val newId = onAddWholeMeasureRestToEmptyMeasure(measure.measure_index)
+                                        if (newId != null) selectedNoteId = newId
+                                    }
                                     SmallButton(
                                         "删除空小节",
                                         model.score.measures.size > 1,
@@ -1073,6 +1084,7 @@ private fun MeasureNavigator(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     onAddFirstNote: (Int) -> Unit,
+    onAddWholeRest: (Int) -> Unit,
 ) {
     val current = choices.getOrNull(selectedIndex) ?: return
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
@@ -1092,6 +1104,7 @@ private fun MeasureNavigator(
             SmallButton("下一小节", selectedIndex < choices.lastIndex) { onSelect(selectedIndex + 1) }
             if (current.isEmpty) {
                 SmallButton("加第一个音", true) { onAddFirstNote(current.measureIndex) }
+                SmallButton("放整小节休止", true) { onAddWholeRest(current.measureIndex) }
             }
         }
         Spacer(Modifier.height(3.dp))
@@ -1111,7 +1124,7 @@ private fun MeasureNavigator(
         }
         Spacer(Modifier.height(2.dp))
         BasicText(
-            text = "点小节号会选中该小节第一个事件；空小节没有事件，可点「加第一个音」或在右栏空小节区删除；" +
+            text = "点小节号会选中该小节第一个事件；空小节没有事件，可点「加第一个音」「放整小节休止」或在右栏空小节区删除；" +
                 "调号/拍号改的是这里选中的小节",
             style = TextStyle(fontSize = 10.sp, color = MUTED),
         )

@@ -1261,6 +1261,77 @@ object ProofreadingEdits {
     }
 
     /**
+     * 给完全没有事件的小节放一条“整小节休止符”：在第一个声部的 tick 0 放一条
+     * 占满整个小节时值的休止符。
+     *
+     * 小节有事件、下标越界或时值非法时返回 null。休止符用 `n{part}-{measure}-{seq}`
+     * 编号且避开全曲已有 id；时值取小节当前 `duration_ticks`（没有则用当时生效
+     * 拍号的名义长度），所以小节长度与后续小节 `start_tick` 不变，也不改拍号。
+     */
+    fun addWholeMeasureRestToEmptyMeasure(score: Score, measureIndex: Int): InsertedNote? {
+        val measure = score.measures.getOrNull(measureIndex) ?: return null
+        if (measure.voices.any { it.events.isNotEmpty() }) return null
+        val voice = measure.voices.firstOrNull() ?: Voice(
+            voice_index = 0,
+            part_id = score.parts.firstOrNull()?.part_id ?: "P1",
+            staff_index = 0,
+            events = emptyList(),
+        )
+        val duration = measure.duration_ticks.takeIf { it > 0L } ?: nominalMeasureTicks(score, measureIndex)
+        if (duration <= 0L) return null
+        val restId = newNoteId(score, measureIndex, voice.part_id)
+        val rest = Event(
+            note_id = restId,
+            measure_index = measureIndex,
+            voice_index = voice.voice_index,
+            staff_index = voice.staff_index,
+            onset_tick = 0L,
+            duration_tick = duration,
+            pitch_midi = null,
+            pitch_name = null,
+            step = null,
+            alter = null,
+            octave = null,
+            accidental_display = null,
+            is_rest = true,
+            is_grace = false,
+            grace_steal_time = null,
+            chord_id = null,
+            tie = null,
+            slur_ids = emptyList(),
+            articulations = emptyList(),
+            ornaments = emptyList(),
+            techniques = null,
+            dynamics = null,
+            velocity = null,
+            stem_direction = null,
+            beam_group_id = null,
+            string_id = null,
+            fret = null,
+            left_finger = null,
+            right_finger = null,
+            fingering_confidence = null,
+            fingering_source = null,
+            review_status = null,
+            dots = null,
+        )
+        val newVoices = if (measure.voices.isEmpty()) {
+            listOf(voice.copy(events = listOf(rest)))
+        } else {
+            measure.voices.mapIndexed { index, item ->
+                if (index == 0) item.copy(events = listOf(rest)) else item
+            }
+        }
+        val candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.mapIndexed { index, item ->
+                if (index == measureIndex) item.copy(voices = newVoices) else item
+            },
+        )
+        return InsertedNote(candidate, restId)
+    }
+
+    /**
      * 把一个休止符原位换成“第一个音”：保持 `note_id`、onset、时值和声部不变，
      * 音高沿用同 part 在它之前最近的有音高的音（没有则用 E4 书写音）。用于 OMR
      * 把该音误认成休止的情况；若这个休止连着连音线，会连同那条线和其它事件上的
