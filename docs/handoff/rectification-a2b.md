@@ -61,7 +61,7 @@
 - iOS arm64 `compileKotlinIosArm64` 通过；Android debug `assembleDebug` 通过
   （需 `ANDROID_HOME=~/Library/Android/sdk`）。
 - G0：A3 `1565c9f`（13 文件/758 行）通过；A7 `cd4d051`（5 文件/147 行）通过；
-  A4 `c94ebf0`（6 文件/141 行）通过；A3 版本提交 `af51f00`（2 文件/4 行）通过。
+  A4 `c94ebf0`（6 文件/141 行）通过。
 
 ## 已知限制
 
