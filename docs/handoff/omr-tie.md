@@ -101,6 +101,8 @@ Debug 包，真实 `adb input tap`（`n24-app-p01.png`）：
   [`omr-tie-split.md`](omr-tie-split.md) 补上逐段断开。删除不会恢复连上终点时清掉的
   `right_finger`。
 - 不重绘原图延音弧，也不改 OMR 自动识别结果；只能通过选中音触发，没有全谱延音线列表。
+- 延音链音高已由 [omr-tie-transpose.md](omr-tie-transpose.md) 补上整体移调；
+  时值仍按既有规则逐个修改。
 - 真实老扫描审计口径中的 8 个多出音未逐页走界面；iPad 仍锁屏未点验；手机窄屏未走查。
 
 ## 文件

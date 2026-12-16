@@ -96,5 +96,6 @@ iOS P3 校对页落地时只能把 `SLUR_PITCH_SAME` 转成延音线、对其余
   [`omr-time-signature.md`](omr-time-signature.md) 补上，调号已由
   [`omr-key-signature.md`](omr-key-signature.md) 补上。
 - 撤销/重做已由 [`omr-undo.md`](omr-undo.md) 补上（当前页 32 步）；跨页/跨会话仍不保留。
-- 跨小节延音两端不自动联动，仍需两步修改。
+- 跨小节延音的音高联动已由 [omr-tie-transpose.md](omr-tie-transpose.md) 补上
+  （选任一音移调整条链一起改）；时值仍不自动联动。
 - 真机与外部依赖项不变，见 `android-shell.md` / `omr-homr-plan.md`。
