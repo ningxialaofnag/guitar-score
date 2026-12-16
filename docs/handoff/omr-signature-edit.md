@@ -56,7 +56,8 @@ fun setKeySignatureMode(score: Score, measureIndex: Int, mode: KeyMode): Score?
   并再解析一致；形状校验与分母列表断言；非法分母仍在 `setTimeSignature` 被拒。
 
 全仓 `jvmTest` **1554** 项 0 失败（+2）；`:ios:app:compileKotlinIosArm64` 与
-`:android:androidApp:assembleDebug` 编译通过。
+`:android:androidApp:assembleDebug` 编译通过。G0：代码提交 `ce136f2`（A4，含视觉回归
+29/29 0 px）通过；文档/状态提交以 A0（`VISUAL_SKIP=1`）通过。
 
 ### 2.2 Android 模拟器（真实点击）
 
