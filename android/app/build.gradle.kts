@@ -74,6 +74,9 @@ abstract class SyncAndroidAssets : DefaultTask() {
     @get:Input
     abstract val modelStamp: Property<String>
 
+    @get:InputFiles
+    abstract val licenseFiles: ConfigurableFileCollection
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -86,6 +89,13 @@ abstract class SyncAndroidAssets : DefaultTask() {
         scores.mkdirs()
         src.listFiles { file -> file.isFile && file.name.endsWith(".musicxml") }
             ?.forEach { file -> file.copyTo(File(scores, file.name), overwrite = true) }
+
+        // homr 许可原文随包（与 iOS stage_resources.sh 一致；AGPL app permission 要求保留声明与全文）。
+        val licenses = File(dest, "Licenses")
+        licenses.mkdirs()
+        for (file in licenseFiles.files) {
+            if (file.isFile) file.copyTo(File(licenses, file.name), overwrite = true)
+        }
 
         val homr = modelsDir.get().asFile
         if (!homr.isDirectory) return
@@ -125,6 +135,10 @@ androidComponents {
             "sync${variant.name.replaceFirstChar { it.uppercase() }}AndroidAssets",
         ) {
             sourceDir.set(rootProject.layout.projectDirectory.dir("core-test/golden/scores"))
+            licenseFiles.from(
+                rootProject.file("core/omr/LICENSE-HOMR.md"),
+                rootProject.file("core/omr/LICENSE-AGPL-3.0.txt"),
+            )
             modelsDir.set(homrDir)
             modelStamp.set(
                 if (homrDir.isDirectory) {

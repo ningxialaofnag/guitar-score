@@ -28,6 +28,9 @@ fi
 # 只需附上许可与第三方声明。
 cp "$ROOT/ios/third_party/onnxruntime/LICENSE" "$APP/Licenses/ONNX-Runtime-LICENSE.txt"
 cp "$ROOT/ios/third_party/onnxruntime/ThirdPartyNotices.txt" "$APP/Licenses/ONNX-Runtime-ThirdPartyNotices.txt"
+# homr 许可原文（ADR-003 / ADR-030）：仓库 core/omr/ 保留原文，应用包 Licenses/ 随附同一份。
+cp "$ROOT/core/omr/LICENSE-HOMR.md" "$APP/Licenses/LICENSE-HOMR.md"
+cp "$ROOT/core/omr/LICENSE-AGPL-3.0.txt" "$APP/Licenses/LICENSE-AGPL-3.0.txt"
 # homr 模型（6 个 ONNX，官方原样未修改）与许可声明；不入仓库。
 # 复制模型：目录里同时有 fp16 与 fp32 时只取 fp32（Kotlin 侧按 fp32 读取），
 # 并要求恰好命中 1 个源文件，避免同名变体让 cp 把第二个当目标目录。

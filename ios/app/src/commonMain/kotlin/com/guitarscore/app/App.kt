@@ -772,6 +772,20 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onShiftNoteDiatonic = { noteId, steps ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.shiftDiatonic(current.model.score, noteId, steps)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
+            onMoveNoteOnset = { noteId, onset ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.moveNoteOnset(current.model.score, noteId, onset)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onToggleNoteSpelling = { noteId ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.toggleNoteSpelling(current.model.score, noteId)

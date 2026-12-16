@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -72,6 +73,15 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     "homr 的 app permission 允许与采用其他许可的应用组合，条件是 homr 代码及其修改" +
                     "仍按 AGPL 公开源码，并在显著位置声明：Uses homr (https://github.com/liebharc/homr), " +
                     "licensed under AGPL-3.0。",
+                linkLabel = "打开 homr 仓库 ↗",
+                linkUrl = "https://github.com/liebharc/homr",
+            )
+            LicenseCard(
+                title = "homr 许可原文",
+                body = "仓库保留 core/omr/LICENSE-HOMR.md 与 core/omr/LICENSE-AGPL-3.0.txt 两份原文；" +
+                    "应用包 Licenses/ 目录也随附同一份 LICENSE-HOMR.md 与 AGPL-3.0 全文，供离线查阅。",
+                linkLabel = "查看 AGPL-3.0 全文 ↗",
+                linkUrl = "https://www.gnu.org/licenses/agpl-3.0.html",
             )
             LicenseCard(
                 title = "homr model weights",
@@ -95,7 +105,13 @@ internal fun AboutScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun LicenseCard(title: String, body: String) {
+private fun LicenseCard(
+    title: String,
+    body: String,
+    linkLabel: String? = null,
+    linkUrl: String? = null,
+) {
+    val uriHandler = LocalUriHandler.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -109,5 +125,17 @@ private fun LicenseCard(title: String, body: String) {
         )
         Spacer(Modifier.height(6.dp))
         BasicText(text = body, style = TextStyle(fontSize = 13.sp, color = INK, lineHeight = 20.sp))
+        if (linkUrl != null && linkLabel != null) {
+            Spacer(Modifier.height(8.dp))
+            BasicText(
+                text = linkLabel,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(ACCENT)
+                    .clickable { uriHandler.openUri(linkUrl) }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                style = TextStyle(fontSize = 13.sp, color = androidx.compose.ui.graphics.Color.White),
+            )
+        }
     }
 }

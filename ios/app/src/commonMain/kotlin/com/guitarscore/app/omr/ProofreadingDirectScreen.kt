@@ -1,0 +1,1749 @@
+package com.guitarscore.app.omr
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.guitarscore.app.ACCENT
+import com.guitarscore.app.CARD
+import com.guitarscore.app.DISABLED_BG
+import com.guitarscore.app.DISABLED_FG
+import com.guitarscore.app.INK
+import com.guitarscore.app.MUTED
+import com.guitarscore.contract.BoundingBox
+import com.guitarscore.contract.Event
+import com.guitarscore.contract.FingeringAssignment
+import com.guitarscore.contract.FingeringResult
+import com.guitarscore.contract.FingeringSolution
+import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.Issue
+import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.KeyMode
+import com.guitarscore.contract.LayoutMode
+import com.guitarscore.contract.LayoutResult
+import com.guitarscore.contract.LinearTimeline
+import com.guitarscore.contract.MODEL_VERSION
+import com.guitarscore.contract.Orientation
+import com.guitarscore.contract.PageLayout
+import com.guitarscore.contract.Score
+import com.guitarscore.contract.SolveOptions
+import com.guitarscore.contract.Transform
+import com.guitarscore.contract.Viewport
+import com.guitarscore.core.fingering.FingeringKnowledgeBase
+import com.guitarscore.core.fingering.FingeringSolverImpl
+import com.guitarscore.core.fingering.FingeringSolverSettings
+import com.guitarscore.core.layout.AnnotationLevel
+import com.guitarscore.core.layout.LayoutRules
+import com.guitarscore.core.layout.ScoreLayoutEngine
+import com.guitarscore.core.semantic.ScoreSemantics
+import com.guitarscore.ui.render.ComposeRenderTarget
+import com.guitarscore.ui.render.RenderRules
+import com.guitarscore.ui.render.ScoreRenderer
+import com.guitarscore.ui.render.rememberMusicFont
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 校对页直接操作重做（T-0507 第 48 批）
+//
+// 主视图是识别出的五线谱 + 六线谱；错处只标红（不再有音符清单 / 候选表 / 置信度）。
+// 所有修改都在谱面上完成：上下拖改音高、左右拖改拍位、点音符上方的时值弹时值、
+// 六线谱上点一下弹 ①②③④ / pima、点谱首调号/拍号弹候选。改完自动重算校验，
+// 红标随 issue 消失；侧栏只剩一行「错 N 处 · 上一处 / 下一处」；左侧原谱可收起，
+// 点谱面音符时原图自动定位到对应区域。
+//
+// 渲染与排版走产品同一条链路：ScoreSemantics.expand → 指法求解 → ScoreLayoutEngine
+// (AnnotationLevel.FULL) → ScoreRenderer。每个编辑改乐谱 revision，LaunchedEffect 在
+// Dispatchers.Default 重建排版；旧排版在重建期间继续显示（红标即时跟随校验）。
+// ─────────────────────────────────────────────────────────────────────────────
+
+private val DIRECT_RED = Color(0xFFD9483B)
+private val DIRECT_SOFT = Color(0xFFF2EBDD)
+private val DIRECT_SOFT_TEXT = Color(0xFF6F5A45)
+private val DIRECT_HINT = Color(0xFFA08B75)
+
+private const val DIRECT_PAGE_WIDTH = 1032.0
+private const val DIRECT_PAGE_HEIGHT = 1376.0
+
+// ── 排版/字形模型 ─────────────────────────────────────────────────────────────
+
+internal data class DirectGlyph(
+    val noteId: String?,
+    val kind: String,
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+    val text: String?,
+    val measureIndex: Int?,
+    val isRest: Boolean,
+    val isGrace: Boolean,
+)
+
+internal data class DirectMeasureRange(
+    val measureIndex: Int,
+    val left: Double,
+    val right: Double,
+    val contentLeft: Double,
+    val systemTop: Double,
+    val systemBottom: Double,
+)
+
+internal data class DirectSignature(
+    val kind: String,
+    val measureIndex: Int,
+    val glyph: DirectGlyph,
+)
+
+internal class DirectRender(
+    val scoreRevision: Long,
+    val layout: LayoutResult,
+    val timeline: LinearTimeline,
+    val page: PageLayout?,
+    val glyphs: List<DirectGlyph>,
+    val notes: Map<String, List<DirectGlyph>>,
+    val signatures: List<DirectSignature>,
+    val measures: Map<Int, DirectMeasureRange>,
+)
+
+internal fun buildDirectRender(score: Score): DirectRender {
+    val timeline = ScoreSemantics.expand(score)
+    val viewport = Viewport(DIRECT_PAGE_WIDTH, DIRECT_PAGE_HEIGHT, Orientation.PORTRAIT, 1.0)
+    val engine = ScoreLayoutEngine(LayoutRules.PAGE, AnnotationLevel.FULL)
+    val empty = FingeringResult(
+        version = MODEL_VERSION,
+        timeline_revision = timeline.score_revision,
+        algo_version = "",
+        locked_note_ids = emptySet(),
+        candidate_count = 0,
+        selected_candidate_rank = 0,
+        candidates = emptyList(),
+        unsolvable = emptyList(),
+    )
+    // 先排版拿页数（与曲库同一个求解预算口径：每页 400 ms），再求解指法并重排。
+    val preview = engine.build(score, timeline, empty, viewport, LayoutMode.PAGE)
+    val solved = runCatching {
+        solveDirectFingering(score, timeline, preview.pages.size.coerceAtLeast(1))
+    }.getOrNull()
+    val fingering = if (solved == null) empty else withManualFingering(score, solved)
+    val layout = if (solved == null) {
+        preview
+    } else {
+        engine.build(score, timeline, fingering, viewport, LayoutMode.PAGE)
+    }
+    val page = layout.pages.firstOrNull()
+    val glyphs = ArrayList<DirectGlyph>()
+    val signatures = ArrayList<DirectSignature>()
+    val measures = LinkedHashMap<Int, DirectMeasureRange>()
+    val noteGlyphs = LinkedHashMap<String, MutableList<DirectGlyph>>()
+    val markable = setOf("notehead", "rest", "fret_number", "left_finger", "right_finger")
+    if (page != null) {
+        for (system in page.systems) {
+            val bars = system.glyphs.filter { it.kind == "barline" }.map { it.x }.sorted()
+            val from = system.measure_span.from
+            val to = system.measure_span.to
+            val count = (to - from + 1).coerceAtLeast(1)
+            val eventGlyphs = system.glyphs.filter { g ->
+                g.kind in markable && g.event_linear_index != null
+            }
+            if (bars.size == count) {
+                for (j in 0 until count) {
+                    val measure = from + j
+                    val left = if (j == 0) 0.0 else bars[j - 1]
+                    val right = bars[j]
+                    val inMeasure = eventGlyphs.filter { g ->
+                        val e = g.event_linear_index?.let { timeline.events.getOrNull(it) }
+                        e != null && e.score_measure_index == measure
+                    }
+                    val contentLeft = inMeasure.minOfOrNull { it.x } ?: left
+                    measures[measure] = DirectMeasureRange(
+                        measureIndex = measure,
+                        left = left,
+                        right = right,
+                        contentLeft = contentLeft,
+                        systemTop = system.y_top,
+                        systemBottom = system.y_bottom,
+                    )
+                }
+            } else {
+                // 结构异常时退化为等分，仍可点、可拖；仅影响吸附的手感。
+                val leftX = system.glyphs.minOfOrNull { it.x } ?: 0.0
+                val rightX = system.glyphs.maxOfOrNull { it.x + it.width } ?: 0.0
+                val step = (rightX - leftX) / count
+                for (j in 0 until count) {
+                    val measure = from + j
+                    val inMeasure = eventGlyphs.filter { g ->
+                        val e = g.event_linear_index?.let { timeline.events.getOrNull(it) }
+                        e != null && e.score_measure_index == measure
+                    }
+                    val contentLeft = inMeasure.minOfOrNull { it.x } ?: (leftX + step * j)
+                    measures[measure] = DirectMeasureRange(
+                        measureIndex = measure,
+                        left = leftX + step * j,
+                        right = leftX + step * (j + 1),
+                        contentLeft = contentLeft,
+                        systemTop = system.y_top,
+                        systemBottom = system.y_bottom,
+                    )
+                }
+            }
+            for (g in system.glyphs) {
+                val event = g.event_linear_index?.let { timeline.events.getOrNull(it) }
+                val noteId = event?.note_id
+                val dg = DirectGlyph(
+                    noteId = noteId,
+                    kind = g.kind,
+                    x = g.x,
+                    y = g.y,
+                    width = g.width,
+                    height = g.height,
+                    text = g.text,
+                    measureIndex = event?.score_measure_index,
+                    isRest = event?.is_rest ?: false,
+                    isGrace = event?.source_event?.is_grace ?: false,
+                )
+                if (g.kind == "key_signature" || g.kind == "time_signature") {
+                    val boundary = bars.count { it < g.x - 0.01 }
+                    val measure = (from + boundary).coerceIn(from, to)
+                    signatures.add(DirectSignature(kind = g.kind, measureIndex = measure, glyph = dg))
+                }
+                if (noteId != null && g.kind in markable) {
+                    glyphs.add(dg)
+                    noteGlyphs.getOrPut(noteId) { mutableListOf() }.add(dg)
+                }
+            }
+        }
+    }
+    return DirectRender(
+        scoreRevision = score.score_revision,
+        layout = layout,
+        timeline = timeline,
+        page = page,
+        glyphs = glyphs,
+        notes = noteGlyphs,
+        signatures = signatures,
+        measures = measures,
+    )
+}
+
+private fun solveDirectFingering(score: Score, timeline: LinearTimeline, pages: Int) =
+    run {
+        val tempo = score.tempo_map
+            .minWithOrNull(compareBy({ it.measure_index }, { it.tick_in_measure }))
+            ?.bpm ?: 120.0
+        val solver = FingeringSolverImpl(
+            settings = FingeringSolverSettings(
+                defaultTempoBpm = tempo,
+                defaultTicksPerQuarter = score.ticks_per_quarter,
+            ),
+        )
+        val kb = FingeringKnowledgeBase().load(score.tuning.tuning_id)
+        solver.solve(
+            timeline,
+            kb,
+            SolveOptions(
+                beam_width = 64,
+                max_candidates = 3,
+                time_budget_ms = 2000 * pages.coerceAtLeast(1),
+                max_shapes_per_event = 48,
+            ),
+        )
+    }
+
+/**
+ * 把 `Score` 里用户改过的左手/右手手指合进求解结果，供六线谱显示。
+ *
+ * 弦号/品位始终用求解器的（校对页不提供弦/品编辑，改音高后旧弦品会失效）；
+ * 只有左手指、右手 pima 以乐谱事件里的人工选择为准。
+ */
+private fun withManualFingering(score: Score, solved: FingeringResult): FingeringResult {
+    val events = HashMap<String, Event>()
+    for (measure in score.measures) for (voice in measure.voices) for (e in voice.events) {
+        events[e.note_id] = e
+    }
+    val selected = solved.candidates
+        .firstOrNull { it.candidate_rank == solved.selected_candidate_rank }
+        ?: solved.candidates.firstOrNull()
+        ?: return solved
+    val patched: List<FingeringAssignment> = selected.assignments.map { assignment ->
+        val e = events[assignment.note_id] ?: return@map assignment
+        assignment.copy(
+            left_finger = e.left_finger ?: assignment.left_finger,
+            right_finger = e.right_finger ?: assignment.right_finger,
+        )
+    }
+    val newSelected: FingeringSolution = selected.copy(assignments = patched)
+    return solved.copy(
+        candidates = solved.candidates.map {
+            if (it.candidate_rank == selected.candidate_rank) newSelected else it
+        },
+    )
+}
+
+// ── 错处与交互模型 ───────────────────────────────────────────────────────────
+
+private class ErrorSpot(
+    val key: String,
+    val noteIds: Set<String>,
+    val measures: Set<Int>,
+    val anchorNoteId: String?,
+    val orderMeasure: Int,
+    val orderOnset: Long,
+)
+
+private fun buildErrorSpots(issues: List<Issue>, score: Score): List<ErrorSpot> {
+    val events = HashMap<String, Event>()
+    val byMeasure = HashMap<Int, MutableList<Event>>()
+    for (measure in score.measures) {
+        for (voice in measure.voices) {
+            for (e in voice.events) {
+                events[e.note_id] = e
+                byMeasure.getOrPut(e.measure_index) { mutableListOf() }.add(e)
+            }
+        }
+    }
+    class Group(val key: String, val orderMeasure: Int, val orderOnset: Long) {
+        val noteIds = LinkedHashSet<String>()
+        val measures = LinkedHashSet<Int>()
+    }
+    val groups = LinkedHashMap<String, Group>()
+    for (issue in issues) {
+        val noteId = issue.note_id?.takeIf { it in events }
+        val measure = issue.measure_index?.takeIf { it in 0 until score.measures.size }
+        val key: String
+        val orderMeasure: Int
+        val orderOnset: Long
+        if (noteId != null) {
+            val event = events[noteId]!!
+            key = "n:$noteId"
+            orderMeasure = event.measure_index
+            orderOnset = event.onset_tick
+        } else if (measure != null) {
+            key = "m:$measure"
+            orderMeasure = measure
+            orderOnset = -1L
+        } else {
+            key = "u:${issue.code}:${issue.measure_index ?: -1}:${issue.note_id.orEmpty()}:${issue.message}"
+            orderMeasure = Int.MAX_VALUE
+            orderOnset = 0L
+        }
+        val group = groups.getOrPut(key) { Group(key, orderMeasure, orderOnset) }
+        if (noteId != null) group.noteIds.add(noteId)
+        if (noteId == null && measure != null) group.measures.add(measure)
+    }
+    return groups.values
+        .map { group ->
+            val anchor: String? = when {
+                group.noteIds.isNotEmpty() -> group.noteIds.first()
+                group.measures.isNotEmpty() -> {
+                    val m = group.measures.first()
+                    val es = byMeasure[m].orEmpty()
+                        .filter { !it.is_grace }
+                        .sortedWith(compareBy({ it.onset_tick }, { it.note_id }))
+                    (es.firstOrNull { !it.is_rest } ?: es.firstOrNull())?.note_id
+                }
+                else -> null
+            }
+            ErrorSpot(
+                key = group.key,
+                noteIds = group.noteIds,
+                measures = group.measures,
+                anchorNoteId = anchor,
+                orderMeasure = group.orderMeasure,
+                orderOnset = group.orderOnset,
+            )
+        }
+        .sortedWith(compareBy({ it.orderMeasure }, { it.orderOnset }, { it.key }))
+}
+
+private fun scoreEventsById(score: Score): Map<String, Event> {
+    val map = HashMap<String, Event>()
+    for (measure in score.measures) for (voice in measure.voices) for (e in voice.events) {
+        map[e.note_id] = e
+    }
+    return map
+}
+
+private fun unionBoundingBox(boxes: List<BoundingBox>): BoundingBox? {
+    if (boxes.isEmpty()) return null
+    val left = boxes.minOf { it.x }
+    val top = boxes.minOf { it.y }
+    val right = boxes.maxOf { it.x + it.width }
+    val bottom = boxes.maxOf { it.y + it.height }
+    return BoundingBox(left, top, right - left, bottom - top)
+}
+
+private fun beatTicksFor(score: Score, measureIndex: Int): Long {
+    val tpq = score.ticks_per_quarter.toLong()
+    val signature = ProofreadingEdits.effectiveTimeSignature(score, measureIndex)
+        ?: return tpq.coerceAtLeast(1L)
+    val compound = signature.beat_type == 8 && signature.beats % 3 == 0 && signature.beats > 3
+    return if (compound) {
+        (tpq * 3 / 2).coerceAtLeast(1L)
+    } else {
+        (tpq * 4 / signature.beat_type).coerceAtLeast(1L)
+    }
+}
+
+private sealed interface DirectHit {
+    val glyph: DirectGlyph
+    data class Note(override val glyph: DirectGlyph) : DirectHit
+    data class Tab(override val glyph: DirectGlyph) : DirectHit
+    data class SignatureHit(val signature: DirectSignature) : DirectHit {
+        override val glyph: DirectGlyph get() = signature.glyph
+    }
+}
+
+private fun hitTarget(
+    render: DirectRender,
+    x: Float,
+    y: Float,
+    fit: Float,
+    radius: Float,
+): DirectHit? {
+    var best: DirectHit? = null
+    var bestDistance = Float.MAX_VALUE
+    fun consider(candidate: DirectHit) {
+        val g = candidate.glyph
+        val cx = ((g.x + g.width / 2.0) * fit).toFloat()
+        val cy = ((g.y + g.height / 2.0) * fit).toFloat()
+        val dx = x - cx
+        val dy = y - cy
+        val distance = dx * dx + dy * dy
+        if (distance < bestDistance) {
+            bestDistance = distance
+            best = candidate
+        }
+    }
+    for (g in render.glyphs) {
+        if (g.isGrace || g.noteId == null) continue
+        val hit = when (g.kind) {
+            "notehead", "rest" -> DirectHit.Note(g)
+            "fret_number", "left_finger", "right_finger" -> DirectHit.Tab(g)
+            else -> continue
+        }
+        consider(hit)
+    }
+    for (signature in render.signatures) {
+        consider(DirectHit.SignatureHit(signature))
+    }
+    val hit = best
+    if (hit == null) return null
+    val g = hit.glyph
+    val cx = ((g.x + g.width / 2.0) * fit).toFloat()
+    val cy = ((g.y + g.height / 2.0) * fit).toFloat()
+    return if (hypot((x - cx).toDouble(), (y - cy).toDouble()) <= radius) hit else null
+}
+
+private class DirectDrag(
+    val noteId: String,
+    val anchor: DirectGlyph,
+    val kind: String,
+    val label: String,
+    val guideX: Double? = null,
+)
+
+private class DirectSignaturePopup(
+    val kind: String,
+    val measureIndex: Int,
+    val fallbackGlyph: DirectGlyph,
+)
+
+// ── 页面 ───────────────────────────────────────────────────────────────────
+
+@Composable
+internal fun DirectProofreadingPanel(
+    state: OmrUiState.Ready,
+    onSetNoteDuration: (String, Long) -> Unit,
+    onShiftNoteDiatonic: (String, Int) -> Unit,
+    onMoveNoteOnset: (String, Long) -> Unit,
+    onSetManualFingering: (String, Int?, Int?, String?, Int?) -> Unit,
+    onSetKeySignature: (Int, Int) -> Unit,
+    onSetTimeSignature: (Int, Int, Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val model = state.model
+    val score = model.score
+    val errorIssues = remember(model) { model.issues.filter { it.severity == IssueSeverity.ERROR } }
+    val events = remember(score) { scoreEventsById(score) }
+    val spots = remember(errorIssues, score) { buildErrorSpots(errorIssues, score) }
+    // 排版/指法求解在后台重建；重建期间沿用旧布局（红标立即跟校验变化）。
+    var render by remember(model.decoded) { mutableStateOf<DirectRender?>(null) }
+    var renderError by remember(model.decoded) { mutableStateOf<String?>(null) }
+    LaunchedEffect(score) {
+        renderError = null
+        val result = runCatching {
+            withContext(Dispatchers.Default) { buildDirectRender(score) }
+        }
+        result.onSuccess { render = it }
+            .onFailure { renderError = it.message ?: it::class.simpleName ?: "排版失败" }
+    }
+    var focusedNoteId by remember(model.decoded) { mutableStateOf<String?>(null) }
+    var errorIndex by remember(model.decoded) { mutableStateOf(0) }
+    var durationPopupFor by remember(model.decoded) { mutableStateOf<String?>(null) }
+    var fingerPopupFor by remember(model.decoded) { mutableStateOf<String?>(null) }
+    var signaturePopup by remember(model.decoded) { mutableStateOf<DirectSignaturePopup?>(null) }
+    var originalVisible by remember { mutableStateOf(true) }
+    var scrollRequest by remember { mutableStateOf(0) }
+
+    val firstPitchedNoteId = remember(score) {
+        score.measures
+            .sortedBy { it.measure_index }
+            .flatMap { it.voices.sortedBy { v -> v.voice_index } }
+            .flatMap { it.events }
+            .firstOrNull { !it.is_rest && !it.is_grace }?.note_id
+    }
+    LaunchedEffect(Unit) {
+        if (focusedNoteId == null) {
+            focusedNoteId = spots.firstOrNull()?.anchorNoteId ?: firstPitchedNoteId
+        }
+    }
+    LaunchedEffect(score) {
+        if (focusedNoteId != null && focusedNoteId !in events) {
+            focusedNoteId = spots.firstOrNull()?.anchorNoteId
+        }
+        if (durationPopupFor != null && durationPopupFor !in events) durationPopupFor = null
+        if (fingerPopupFor != null && fingerPopupFor !in events) fingerPopupFor = null
+        if (spots.isNotEmpty() && errorIndex > spots.lastIndex) errorIndex = spots.lastIndex
+        if (spots.isEmpty() && errorIndex != 0) errorIndex = 0
+    }
+
+    val currentSpot = spots.getOrNull(errorIndex.coerceIn(0, max(0, spots.lastIndex)))
+    val focusedEvent = focusedNoteId?.let { events[it] }
+    val focusedMeasure = focusedEvent?.measure_index
+    val focusBox = remember(focusedNoteId, score, model.decoded) {
+        val recognized = model.proof.page.recognized_notes
+        val noteId = focusedNoteId
+        if (noteId != null) {
+            recognized.firstOrNull { it.note_id == noteId }?.bbox ?: run {
+                val measure = events[noteId]?.measure_index ?: return@run null
+                val ids = events.values.filter { it.measure_index == measure }.map { it.note_id }.toSet()
+                unionBoundingBox(recognized.filter { it.note_id in ids }.map { it.bbox })
+            }
+        } else {
+            null
+        }
+    }
+    val focusLabel = if (focusedMeasure != null && focusedMeasure in score.measures.indices) {
+        val number = score.measures[focusedMeasure].number.ifBlank { (focusedMeasure + 1).toString() }
+        "已定位 · 第 $number 小节"
+    } else {
+        "整页"
+    }
+
+    val updatePopupsOnNote: (String, Int?) -> Unit = { noteId, measure ->
+        focusedNoteId = noteId
+        durationPopupFor = null
+        fingerPopupFor = null
+        signaturePopup = null
+        val index = spots.indexOfFirst { spot ->
+            noteId in spot.noteIds ||
+                (spot.noteIds.isEmpty() && measure != null && measure in spot.measures)
+        }
+        if (index >= 0) errorIndex = index
+    }
+    val tapNote: (String, Int?) -> Unit = { noteId, measure ->
+        updatePopupsOnNote(noteId, measure)
+        // 轻点音符（没有拖动）直接弹出时值选项：当前时值在上方高亮。
+        // 长按/上下拖是改音高，左右拖是改拍位；三种手势对应三类校正。
+        durationPopupFor = noteId
+    }
+    val tapTab: (String, Int?) -> Unit = { noteId, measure ->
+        updatePopupsOnNote(noteId, measure)
+        fingerPopupFor = noteId
+    }
+    val tapSignature: (DirectSignature) -> Unit = { signature ->
+        durationPopupFor = null
+        fingerPopupFor = null
+        signaturePopup = DirectSignaturePopup(signature.kind, signature.measureIndex, signature.glyph)
+    }
+    val dismissPopups: () -> Unit = {
+        durationPopupFor = null
+        fingerPopupFor = null
+        signaturePopup = null
+    }
+    val stepError: (Int) -> Unit = { direction ->
+        if (spots.isNotEmpty()) {
+            val base = errorIndex.coerceIn(0, spots.lastIndex)
+            val next = (base + direction + spots.size) % spots.size
+            errorIndex = next
+            focusedNoteId = spots[next].anchorNoteId
+            durationPopupFor = null
+            fingerPopupFor = null
+            signaturePopup = null
+            scrollRequest += 1
+        }
+    }
+
+    BoxWithConstraints(modifier) {
+        val wide = maxWidth >= 700.dp
+        val boxWidth = maxWidth
+        if (wide) {
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                if (originalVisible) {
+                    val originalWidth = (boxWidth.value * 0.25f).coerceIn(220f, 320f).dp
+                    DirectOriginalPanel(
+                        model = model,
+                        focusBox = focusBox,
+                        focusLabel = focusLabel,
+                        fitByHeight = true,
+                        modifier = Modifier.width(originalWidth).fillMaxHeight(),
+                        onCollapse = { originalVisible = false },
+                    )
+                }
+                DirectScorePanel(
+                    state = state,
+                    render = render,
+                    renderError = renderError,
+                    focusNoteId = focusedNoteId,
+                    durationPopupFor = durationPopupFor,
+                    fingerPopupFor = fingerPopupFor,
+                    signaturePopup = signaturePopup,
+                    spots = spots,
+                    currentSpot = currentSpot,
+                    scrollRequest = scrollRequest,
+                    touchRadiusPx = 22.dp,
+                    onTapNote = tapNote,
+                    onTapTab = tapTab,
+                    onTapSignature = tapSignature,
+                    onOpenDurationPopup = { noteId ->
+                        durationPopupFor = noteId
+                        fingerPopupFor = null
+                        signaturePopup = null
+                    },
+                    onDismissPopups = dismissPopups,
+                    onShiftDiatonic = onShiftNoteDiatonic,
+                    onMoveOnset = onMoveNoteOnset,
+                    onSetNoteDuration = onSetNoteDuration,
+                    onSetManualFingering = onSetManualFingering,
+                    onSetKeySignature = onSetKeySignature,
+                    onSetTimeSignature = onSetTimeSignature,
+                    onShowOriginal = if (originalVisible) null else ({ originalVisible = true }),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+                DirectErrorRail(
+                    count = spots.size,
+                    onPrev = { stepError(-1) },
+                    onNext = { stepError(1) },
+                    modifier = Modifier.width(210.dp),
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DirectErrorRailContent(
+                        count = spots.size,
+                        onPrev = { stepError(-1) },
+                        onNext = { stepError(1) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    DirectChip(
+                        text = if (originalVisible) "收起原谱" else "原谱",
+                        selected = false,
+                    ) { originalVisible = !originalVisible }
+                }
+                if (originalVisible) {
+                    DirectOriginalPanel(
+                        model = model,
+                        focusBox = focusBox,
+                        focusLabel = focusLabel,
+                        fitByHeight = false,
+                        modifier = Modifier.fillMaxWidth().height(200.dp),
+                        onCollapse = { originalVisible = false },
+                    )
+                }
+                DirectScorePanel(
+                    state = state,
+                    render = render,
+                    renderError = renderError,
+                    focusNoteId = focusedNoteId,
+                    durationPopupFor = durationPopupFor,
+                    fingerPopupFor = fingerPopupFor,
+                    signaturePopup = signaturePopup,
+                    spots = spots,
+                    currentSpot = currentSpot,
+                    scrollRequest = scrollRequest,
+                    touchRadiusPx = 24.dp,
+                    onTapNote = tapNote,
+                    onTapTab = tapTab,
+                    onTapSignature = tapSignature,
+                    onOpenDurationPopup = { noteId ->
+                        durationPopupFor = noteId
+                        fingerPopupFor = null
+                        signaturePopup = null
+                    },
+                    onDismissPopups = dismissPopups,
+                    onShiftDiatonic = onShiftNoteDiatonic,
+                    onMoveOnset = onMoveNoteOnset,
+                    onSetNoteDuration = onSetNoteDuration,
+                    onSetManualFingering = onSetManualFingering,
+                    onSetKeySignature = onSetKeySignature,
+                    onSetTimeSignature = onSetTimeSignature,
+                    onShowOriginal = if (originalVisible) null else ({ originalVisible = true }),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+// ── 侧栏一行 ─────────────────────────────────────────────────────────────────
+
+@Composable
+private fun DirectErrorRail(
+    count: Int,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(CARD)
+            .padding(horizontal = 8.dp, vertical = 14.dp),
+    ) {
+        DirectErrorRailContent(count = count, onPrev = onPrev, onNext = onNext)
+    }
+}
+
+@Composable
+private fun DirectErrorRailContent(
+    count: Int,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(DIRECT_RED))
+            BasicText(
+                text = "错 $count 处",
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DIRECT_RED),
+                maxLines = 1,
+            )
+        }
+        BasicText("·", style = TextStyle(fontSize = 13.sp, color = DIRECT_HINT))
+        DirectRailButton("上一处", enabled = count > 0, onClick = onPrev)
+        BasicText("/", style = TextStyle(fontSize = 13.sp, color = DIRECT_HINT))
+        DirectRailButton("下一处", enabled = count > 0, onClick = onNext)
+    }
+}
+
+@Composable
+private fun DirectRailButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    BasicText(
+        text = text,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (enabled) DIRECT_SOFT else DISABLED_BG)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 7.dp, vertical = 5.dp),
+        style = TextStyle(
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (enabled) DIRECT_SOFT_TEXT else DISABLED_FG,
+        ),
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun DirectChip(
+    text: String,
+    selected: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    BasicText(
+        text = text,
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(
+                when {
+                    !enabled -> DISABLED_BG
+                    selected -> ACCENT
+                    else -> DIRECT_SOFT
+                },
+            )
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        style = TextStyle(
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = when {
+                !enabled -> DISABLED_FG
+                selected -> Color.White
+                else -> DIRECT_SOFT_TEXT
+            },
+        ),
+        maxLines = 1,
+    )
+}
+
+// ── 原谱（可收起、自动定位）────────────────────────────────────────────────
+
+@Composable
+private fun DirectOriginalPanel(
+    model: ProofreadingModel,
+    focusBox: BoundingBox?,
+    focusLabel: String,
+    fitByHeight: Boolean,
+    modifier: Modifier = Modifier,
+    onCollapse: (() -> Unit)? = null,
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(CARD)
+            .padding(12.dp),
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                BasicText(
+                    text = "原谱",
+                    style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.Bold, color = INK),
+                )
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(DIRECT_SOFT)
+                        .padding(horizontal = 9.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFC98B45)))
+                    BasicText(
+                        text = focusLabel,
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF8A6A45)),
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                if (onCollapse != null) {
+                    BasicText(
+                        text = "收起 ›",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(DIRECT_SOFT)
+                            .clickable(onClick = onCollapse)
+                            .padding(horizontal = 9.dp, vertical = 6.dp),
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DIRECT_SOFT_TEXT),
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val density = LocalDensity.current
+                val viewportW = with(density) { maxWidth.toPx() }
+                val viewportH = with(density) { maxHeight.toPx() }
+                val imageW = model.decoded.width
+                val imageH = model.decoded.height
+                if (imageW <= 0 || imageH <= 0 || viewportW <= 0f || viewportH <= 0f) return@BoxWithConstraints
+                val scale = if (fitByHeight) viewportH / imageH else viewportW / imageW
+                val contentWidthPx = (imageW * scale).roundToInt().coerceAtLeast(1)
+                val contentHeightPx = (imageH * scale).roundToInt().coerceAtLeast(1)
+                val hScroll = rememberScrollState()
+                val vScroll = rememberScrollState()
+                val contentWidthDp = with(density) { contentWidthPx.toDp() }
+                val contentHeightDp = with(density) { contentHeightPx.toDp() }
+                LaunchedEffect(focusBox, contentWidthPx, contentHeightPx, viewportW, viewportH) {
+                    val box = focusBox ?: return@LaunchedEffect
+                    withFrameNanos { }
+                    val centerX = (box.x + box.width / 2.0) * contentWidthPx
+                    val centerY = (box.y + box.height / 2.0) * contentHeightPx
+                    val targetX = (centerX - viewportW / 2.0).coerceAtLeast(0.0).toInt()
+                    val targetY = (centerY - viewportH / 2.0).coerceAtLeast(0.0).toInt()
+                    hScroll.scrollTo(targetX)
+                    vScroll.scrollTo(targetY)
+                }
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .horizontalScroll(hScroll)
+                        .verticalScroll(vScroll),
+                ) {
+                    Canvas(
+                        Modifier
+                            .width(contentWidthDp)
+                            .height(contentHeightDp),
+                    ) {
+                        val w = size.width
+                        val h = size.height
+                        drawImage(
+                            image = model.decoded.bitmap,
+                            dstOffset = IntOffset(0, 0),
+                            dstSize = IntSize(w.roundToInt(), h.roundToInt()),
+                        )
+                        val box = focusBox
+                        if (box != null) {
+                            var left = (box.x * w).toFloat()
+                            var top = (box.y * h).toFloat()
+                            var bw = (box.width * w).toFloat()
+                            var bh = (box.height * h).toFloat()
+                            val pad = 8.dp.toPx()
+                            if (bw + pad * 2 < 52.dp.toPx()) {
+                                val extra = (52.dp.toPx() - bw) / 2f
+                                left -= extra
+                                bw += extra * 2
+                            }
+                            if (bh + pad * 2 < 52.dp.toPx()) {
+                                val extra = (52.dp.toPx() - bh) / 2f
+                                top -= extra
+                                bh += extra * 2
+                            }
+                            left -= pad
+                            top -= pad
+                            bw += pad * 2
+                            bh += pad * 2
+                            drawRoundRect(
+                                color = Color(0x33C98B45),
+                                topLeft = Offset(left, top),
+                                size = Size(bw, bh),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),
+                            )
+                            drawRoundRect(
+                                color = Color(0xFFC98B45),
+                                topLeft = Offset(left, top),
+                                size = Size(bw, bh),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),
+                                style = Stroke(width = 3f),
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = "点识别谱上的音符，原图自动定位到对应区域",
+                style = TextStyle(fontSize = 11.sp, color = MUTED),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+// ── 识别谱主视图 ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun DirectScorePanel(
+    state: OmrUiState.Ready,
+    render: DirectRender?,
+    renderError: String?,
+    focusNoteId: String?,
+    durationPopupFor: String?,
+    fingerPopupFor: String?,
+    signaturePopup: DirectSignaturePopup?,
+    spots: List<ErrorSpot>,
+    currentSpot: ErrorSpot?,
+    scrollRequest: Int,
+    touchRadiusPx: androidx.compose.ui.unit.Dp,
+    onTapNote: (String, Int?) -> Unit,
+    onTapTab: (String, Int?) -> Unit,
+    onTapSignature: (DirectSignature) -> Unit,
+    onOpenDurationPopup: (String) -> Unit,
+    onDismissPopups: () -> Unit,
+    onShiftDiatonic: (String, Int) -> Unit,
+    onMoveOnset: (String, Long) -> Unit,
+    onSetNoteDuration: (String, Long) -> Unit,
+    onSetManualFingering: (String, Int?, Int?, String?, Int?) -> Unit,
+    onSetKeySignature: (Int, Int) -> Unit,
+    onSetTimeSignature: (Int, Int, Int) -> Unit,
+    onShowOriginal: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val score = state.model.score
+    val events = remember(score) { scoreEventsById(score) }
+    val font = rememberMusicFont()
+    val renderer = remember(font) { ScoreRenderer(RenderRules.PRINT, font) }
+    val currentRender = render
+    val updating = currentRender != null && currentRender.scoreRevision != score.score_revision
+    var dragPreview by remember { mutableStateOf<DirectDrag?>(null) }
+    var viewportSize by remember { mutableStateOf(IntSize.Zero) }
+    val scroll = rememberScrollState()
+    val latestScore by rememberUpdatedState(score)
+    val latestSpots by rememberUpdatedState(spots)
+    val latestTapNote by rememberUpdatedState(onTapNote)
+    val latestTapTab by rememberUpdatedState(onTapTab)
+    val latestTapSignature by rememberUpdatedState(onTapSignature)
+    val latestShift by rememberUpdatedState(onShiftDiatonic)
+    val latestMove by rememberUpdatedState(onMoveOnset)
+    val localDensity = LocalDensity.current
+    val radiusPx = with(localDensity) { touchRadiusPx.toPx() }
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(CARD)
+            .padding(10.dp),
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .onSizeChanged { viewportSize = it },
+            ) {
+                val shownRender = render
+                if (shownRender == null) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        BasicText(
+                            text = renderError?.let { "谱面排版失败：$it" } ?: "正在排版…",
+                            style = TextStyle(fontSize = 15.sp, color = MUTED),
+                        )
+                    }
+                } else {
+                    val pageHeightRatio = if (shownRender.layout.viewport.width_px > 0) {
+                        shownRender.layout.viewport.height_px / shownRender.layout.viewport.width_px
+                    } else {
+                        1.3
+                    }
+                    Box(Modifier.fillMaxSize()) {
+                        BoxWithConstraints(Modifier.fillMaxSize()) {
+                            val widthPx = with(localDensity) { maxWidth.toPx() }
+                            val fit = if (shownRender.layout.viewport.width_px > 0) {
+                                (widthPx / shownRender.layout.viewport.width_px).toFloat()
+                            } else {
+                                1f
+                            }
+                            val heightPx = (widthPx * pageHeightRatio).roundToInt()
+                            LaunchedEffect(scrollRequest, shownRender) {
+                                if (scrollRequest <= 0) return@LaunchedEffect
+                                val anchor = shownRender.notes[focusNoteId]
+                                    ?.firstOrNull { it.kind == "notehead" || it.kind == "rest" }
+                                    ?: return@LaunchedEffect
+                                withFrameNanos { }
+                                val target = (anchor.y * fit - viewportSize.height / 2f).toInt()
+                                scroll.animateScrollTo(target.coerceIn(0, scroll.maxValue))
+                            }
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(scroll),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(with(localDensity) { heightPx.toDp() }),
+                                ) {
+                                    val redNoteIds = remember(spots) {
+                                        val set = HashSet<String>()
+                                        for (spot in spots) set.addAll(spot.noteIds)
+                                        set
+                                    }
+                                    val redMeasures = remember(spots) {
+                                        val set = HashSet<Int>()
+                                        for (spot in spots) for (m in spot.measures) set.add(m)
+                                        set
+                                    }
+                                    val focusNotes = currentSpot?.noteIds ?: emptySet()
+                                    val focusMeasures = currentSpot?.measures ?: emptySet()
+                                    Canvas(
+                                        Modifier
+                                            .fillMaxSize()
+                                            .pointerInput(shownRender, radiusPx) {
+                                                awaitEachGesture {
+                                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                                    val scale = size.width.toFloat() /
+                                                        shownRender.layout.viewport.width_px.toFloat()
+                                                    val hit = hitTarget(
+                                                        shownRender,
+                                                        down.position.x,
+                                                        down.position.y,
+                                                        scale,
+                                                        radiusPx,
+                                                    )
+                                                    if (hit == null) return@awaitEachGesture
+                                                    down.consume()
+                                                    val downX = down.position.x
+                                                    val downY = down.position.y
+                                                    val touchSlop = viewConfiguration.touchSlop
+                                                    var dragging = false
+                                                    var mode = 0 // 0 none, 1 pitch, 2 position
+                                                    var lastSteps = 0
+                                                    var lastOnset = -1L
+                                                    var lastLabel: String? = null
+                                                    var lastGuide: Double? = null
+                                                    var released = false
+                                                    while (true) {
+                                                        val event = awaitPointerEvent()
+                                                        val change = event.changes
+                                                            .firstOrNull { it.id == down.id } ?: break
+                                                        if (!change.pressed) {
+                                                            change.consume()
+                                                            released = true
+                                                            break
+                                                        }
+                                                        change.consume()
+                                                        val dx = change.position.x - downX
+                                                        val dy = change.position.y - downY
+                                                        if (!dragging && hypot(dx.toDouble(), dy.toDouble()) > touchSlop) {
+                                                            dragging = true
+                                                            mode = when (val h = hit) {
+                                                                is DirectHit.Note ->
+                                                                    if (h.glyph.isRest) 2
+                                                                    else if (abs(dx) >= abs(dy)) 2 else 1
+                                                                else -> 0
+                                                            }
+                                                        }
+                                                        if (dragging && mode != 0) {
+                                                            val noteId = hit.glyph.noteId ?: continue
+                                                            val scoreNow = latestScore
+                                                            val eventNow = scoreEventsById(scoreNow)[noteId] ?: continue
+                                                            val measureIndex = eventNow.measure_index
+                                                            if (mode == 1) {
+                                                                val stepPx = (LayoutRules.PAGE.space_px / 2.0 * scale).toFloat()
+                                                                if (stepPx <= 0f) continue
+                                                                var steps = -((dy / stepPx).roundToInt())
+                                                                while (steps != 0 &&
+                                                                    ProofreadingEdits.diatonicTarget(scoreNow, noteId, steps) == null
+                                                                ) {
+                                                                    steps -= if (steps > 0) 1 else -1
+                                                                }
+                                                                val target = ProofreadingEdits.diatonicTarget(scoreNow, noteId, steps)
+                                                                val label = target?.name ?: eventNow.pitch_name ?: "—"
+                                                                lastSteps = steps
+                                                                lastLabel = label
+                                                                lastGuide = null
+                                                                dragPreview = DirectDrag(
+                                                                    noteId = noteId,
+                                                                    anchor = hit.glyph,
+                                                                    kind = "pitch",
+                                                                    label = label,
+                                                                )
+                                                            } else {
+                                                                val range = shownRender.measures[measureIndex] ?: continue
+                                                                val measure = scoreNow.measures.getOrNull(measureIndex)
+                                                                    ?: continue
+                                                                val width = (range.right - range.contentLeft)
+                                                                if (width <= 0.0) continue
+                                                                val pxPerTick = width / max(1L, measure.duration_ticks)
+                                                                val raw = eventNow.onset_tick + (dx / scale) / pxPerTick
+                                                                val beat = beatTicksFor(scoreNow, measureIndex)
+                                                                val maxOnset = max(0L, measure.duration_ticks - eventNow.duration_tick)
+                                                                val maxBeat = (maxOnset / beat).coerceAtLeast(0L)
+                                                                val rawBeat = (raw / beat).roundToInt().toLong()
+                                                                    .coerceIn(0L, maxBeat)
+                                                                val targetOnset = rawBeat * beat
+                                                                lastOnset = targetOnset
+                                                                lastLabel = "第 ${rawBeat + 1} 拍"
+                                                                val ratio = if (measure.duration_ticks > 0) {
+                                                                    targetOnset.toDouble() / measure.duration_ticks
+                                                                } else {
+                                                                    0.0
+                                                                }
+                                                                lastGuide = range.contentLeft + ratio * width
+                                                                dragPreview = DirectDrag(
+                                                                    noteId = noteId,
+                                                                    anchor = hit.glyph,
+                                                                    kind = "position",
+                                                                    label = "第 ${rawBeat + 1} 拍",
+                                                                    guideX = lastGuide,
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                    dragPreview = null
+                                                    if (!released) return@awaitEachGesture
+                                                    val glyph = hit.glyph
+                                                    if (!dragging || mode == 0) {
+                                                        when (hit) {
+                                                            is DirectHit.Note -> {
+                                                                val noteId = glyph.noteId
+                                                                if (noteId != null) latestTapNote(noteId, glyph.measureIndex)
+                                                            }
+                                                            is DirectHit.Tab -> {
+                                                                val noteId = glyph.noteId
+                                                                if (noteId != null) latestTapTab(noteId, glyph.measureIndex)
+                                                            }
+                                                            is DirectHit.SignatureHit -> {
+                                                                latestTapSignature(hit.signature)
+                                                            }
+                                                        }
+                                                    } else if (mode == 1) {
+                                                        val noteId = glyph.noteId
+                                                        if (noteId != null && lastSteps != 0) {
+                                                            latestShift(noteId, lastSteps)
+                                                        }
+                                                    } else if (mode == 2) {
+                                                        val noteId = glyph.noteId
+                                                        val eventNow = latestScore.let { s ->
+                                                            scoreEventsById(s)[noteId ?: ""]
+                                                        }
+                                                        if (noteId != null && eventNow != null &&
+                                                            lastOnset >= 0 && lastOnset != eventNow.onset_tick
+                                                        ) {
+                                                            latestMove(noteId, lastOnset)
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                    ) {
+                                        val xform = Transform(
+                                            scale_x = fit.toDouble(),
+                                            scale_y = fit.toDouble(),
+                                            translate_x = 0.0,
+                                            translate_y = 0.0,
+                                        )
+                                        val target = ComposeRenderTarget(this, font)
+                                        renderer.withTarget(target) {
+                                            shownRender.page?.systems?.forEach { system ->
+                                                renderer.draw(system, xform)
+                                            }
+                                        }
+                                        // 只标红错处：红色描边是唯一错误提示；当前「上一处/下一处」
+                                        // 指向的那一处再加粗，方便在谱面上找到它。
+                                        val space = LayoutRules.PAGE.space_px.toFloat()
+                                        val ringPad = 4.0f * fit
+                                        for (g in shownRender.glyphs) {
+                                            val noteId = g.noteId ?: continue
+                                            // 音符级错误把该音的符头 / 六线谱数字标红；小节级错误
+                                            // 用下面整个小节的红色方框表示，避免整小节每个音都涂红。
+                                            val red = noteId in redNoteIds
+                                            if (!red) continue
+                                            val focused = noteId in focusNotes ||
+                                                (g.measureIndex != null && g.measureIndex in focusMeasures)
+                                            val left = (g.x * fit).toFloat() - ringPad
+                                            val top = (g.y * fit).toFloat() - ringPad
+                                            val w = (g.width * fit).toFloat() + ringPad * 2
+                                            val h = (g.height * fit).toFloat() + ringPad * 2
+                                            val stroke = (if (focused) 3.2f else 2.0f) * density
+                                            if (g.kind == "notehead") {
+                                                drawOval(
+                                                    color = DIRECT_RED.copy(alpha = if (focused) 0.22f else 0.12f),
+                                                    topLeft = Offset(left, top),
+                                                    size = Size(w, h),
+                                                )
+                                                drawOval(
+                                                    color = DIRECT_RED,
+                                                    topLeft = Offset(left, top),
+                                                    size = Size(w, h),
+                                                    style = Stroke(width = stroke),
+                                                )
+                                            } else {
+                                                val radius = androidx.compose.ui.geometry.CornerRadius(
+                                                    (space * 0.6f * fit),
+                                                    (space * 0.6f * fit),
+                                                )
+                                                drawRoundRect(
+                                                    color = DIRECT_RED.copy(alpha = if (focused) 0.22f else 0.12f),
+                                                    topLeft = Offset(left, top),
+                                                    size = Size(w, h),
+                                                    cornerRadius = radius,
+                                                )
+                                                drawRoundRect(
+                                                    color = DIRECT_RED,
+                                                    topLeft = Offset(left, top),
+                                                    size = Size(w, h),
+                                                    cornerRadius = radius,
+                                                    style = Stroke(width = stroke),
+                                                )
+                                            }
+                                        }
+                                        // 小节级错误：红框框住这一小节（不再把整小节每个音都涂红）。
+                                        for (measure in redMeasures) {
+                                            val range = shownRender.measures[measure] ?: continue
+                                            val focused = measure in focusMeasures
+                                            val left = (range.left * fit).toFloat()
+                                            val top = (range.systemTop * fit).toFloat()
+                                            val w = ((range.right - range.left) * fit).toFloat()
+                                            val h = ((range.systemBottom - range.systemTop) * fit).toFloat()
+                                            val radius = androidx.compose.ui.geometry.CornerRadius(8f, 8f)
+                                            drawRoundRect(
+                                                color = DIRECT_RED.copy(alpha = if (focused) 0.14f else 0.07f),
+                                                topLeft = Offset(left, top),
+                                                size = Size(w, h),
+                                                cornerRadius = radius,
+                                            )
+                                            drawRoundRect(
+                                                color = DIRECT_RED,
+                                                topLeft = Offset(left, top),
+                                                size = Size(w, h),
+                                                cornerRadius = radius,
+                                                style = Stroke(width = (if (focused) 3.2f else 2f) * density),
+                                            )
+                                        }
+                                        val drag = dragPreview
+                                        if (drag != null) {
+                                            if (drag.kind == "position") {
+                                                val guide = drag.guideX
+                                                val measure = drag.anchor.measureIndex
+                                                    ?: events[drag.noteId]?.measure_index
+                                                val range = measure?.let { shownRender.measures[it] }
+                                                if (guide != null && range != null) {
+                                                    drawLine(
+                                                        color = ACCENT.copy(alpha = 0.85f),
+                                                        start = Offset(
+                                                            (guide * fit).toFloat(),
+                                                            (range.systemTop * fit).toFloat(),
+                                                        ),
+                                                        end = Offset(
+                                                            (guide * fit).toFloat(),
+                                                            (range.systemBottom * fit).toFloat(),
+                                                        ),
+                                                        strokeWidth = 2f * density,
+                                                        pathEffect = PathEffect.dashPathEffect(
+                                                            floatArrayOf(10f * density, 8f * density),
+                                                        ),
+                                                    )
+                                                }
+                                            }
+                                            val pad = 10f
+                                            val left = (drag.anchor.x * fit).toFloat() - pad
+                                            val top = (drag.anchor.y * fit).toFloat() - pad
+                                            val w = (drag.anchor.width * fit).toFloat() + pad * 2
+                                            val h = (drag.anchor.height * fit).toFloat() + pad * 2
+                                            drawRoundRect(
+                                                color = ACCENT.copy(alpha = 0.15f),
+                                                topLeft = Offset(left, top),
+                                                size = Size(w, h),
+                                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),
+                                            )
+                                            drawRoundRect(
+                                                color = ACCENT,
+                                                topLeft = Offset(left, top),
+                                                size = Size(w, h),
+                                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),
+                                                style = Stroke(width = 2.5f * density),
+                                            )
+                                        }
+                                    }
+
+                                    // ── 覆盖层（都在滚动内容坐标系里，随谱面滚动）──
+                                    val contentWidthPx = widthPx
+                                    val contentHeightPx = heightPx.toFloat()
+                                    val anyPopup = durationPopupFor != null || fingerPopupFor != null || signaturePopup != null
+                                    if (anyPopup) {
+                                        // 点空白处关闭弹出面板；同时挡住底层谱面的触摸。
+                                        Box(
+                                            Modifier
+                                                .matchParentSize()
+                                                .clickable { onDismissPopups() },
+                                        )
+                                    }
+                                    val focusAnchor = focusNoteId?.let { id ->
+                                        shownRender.notes[id]?.firstOrNull { it.kind == "notehead" || it.kind == "rest" }
+                                            ?: shownRender.notes[id]?.firstOrNull()
+                                    }
+                                    val focusLabel = focusNoteId?.let { id ->
+                                        val e = events[id] ?: return@let null
+                                        if (e.is_grace) null else ProofreadingEdits.durationPrettyLabel(
+                                            e.duration_tick,
+                                            score.ticks_per_quarter,
+                                        ) ?: ProofreadingEdits.durationLabel(e.duration_tick, score.ticks_per_quarter)
+                                    }
+                                    if (focusAnchor != null && focusLabel != null &&
+                                        durationPopupFor != focusNoteId && dragPreview == null
+                                    ) {
+                                        AnchoredFloating(
+                                            anchorX = ((focusAnchor.x + focusAnchor.width / 2.0) * fit).toFloat(),
+                                            anchorTop = (focusAnchor.y * fit).toFloat(),
+                                            anchorBottom = ((focusAnchor.y + focusAnchor.height) * fit).toFloat(),
+                                            preferAbove = true,
+                                            contentWidthPx = contentWidthPx,
+                                            contentHeightPx = contentHeightPx,
+                                            key = "dur-badge:$focusNoteId:$focusLabel",
+                                        ) {
+                                            BasicText(
+                                                text = focusLabel,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(9.dp))
+                                                    .background(ACCENT)
+                                                    .clickable { onOpenDurationPopup(focusNoteId) }
+                                                    .padding(horizontal = 9.dp, vertical = 6.dp),
+                                                style = TextStyle(
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.White,
+                                                ),
+                                                maxLines = 1,
+                                            )
+                                        }
+                                    }
+                                    val drag = dragPreview
+                                    if (drag != null) {
+                                        AnchoredFloating(
+                                            anchorX = ((drag.anchor.x + drag.anchor.width / 2.0) * fit).toFloat(),
+                                            anchorTop = (drag.anchor.y * fit).toFloat(),
+                                            anchorBottom = ((drag.anchor.y + drag.anchor.height) * fit).toFloat(),
+                                            preferAbove = true,
+                                            contentWidthPx = contentWidthPx,
+                                            contentHeightPx = contentHeightPx,
+                                            key = "drag:${drag.kind}:${drag.label}",
+                                        ) {
+                                            BasicText(
+                                                text = drag.label,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .background(ACCENT)
+                                                    .padding(horizontal = 11.dp, vertical = 7.dp),
+                                                style = TextStyle(
+                                                    fontSize = 17.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.White,
+                                                ),
+                                                maxLines = 1,
+                                            )
+                                        }
+                                    }
+                                    // 时值弹出面板
+                                    val durNoteId = durationPopupFor
+                                    val durEvent = durNoteId?.let { events[it] }
+                                    val durAnchor = durNoteId?.let { id ->
+                                        shownRender.notes[id]?.firstOrNull { it.kind == "notehead" || it.kind == "rest" }
+                                            ?: shownRender.notes[id]?.firstOrNull()
+                                    }
+                                    if (durNoteId != null && durEvent != null && durAnchor != null && !durEvent.is_grace) {
+                                        AnchoredFloating(
+                                            anchorX = ((durAnchor.x + durAnchor.width / 2.0) * fit).toFloat(),
+                                            anchorTop = (durAnchor.y * fit).toFloat(),
+                                            anchorBottom = ((durAnchor.y + durAnchor.height) * fit).toFloat(),
+                                            preferAbove = true,
+                                            contentWidthPx = contentWidthPx,
+                                            contentHeightPx = contentHeightPx,
+                                            key = "dur-popup:$durNoteId",
+                                        ) {
+                                            val tpq = score.ticks_per_quarter
+                                            val state = ProofreadingEdits.durationEditState(durEvent.duration_tick, tpq)
+                                            PopupCard(title = "时值 · 点选即改") {
+                                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    for (choice in ProofreadingEdits.durationBaseChoices(tpq)) {
+                                                        DirectChip(
+                                                            text = choice.label,
+                                                            selected = state?.baseTicks == choice.ticks &&
+                                                                state.dotted == false && state.triplet == false,
+                                                        ) {
+                                                            onSetNoteDuration(durNoteId, choice.ticks)
+                                                            onDismissPopups()
+                                                        }
+                                                    }
+                                                }
+                                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    DirectChip(
+                                                        text = "附点",
+                                                        selected = state?.dotted == true,
+                                                        enabled = ProofreadingEdits.dottedDuration(
+                                                            durEvent.duration_tick,
+                                                            tpq,
+                                                        ) != null,
+                                                    ) {
+                                                        ProofreadingEdits.dottedDuration(durEvent.duration_tick, tpq)
+                                                            ?.let { onSetNoteDuration(durNoteId, it) }
+                                                        onDismissPopups()
+                                                    }
+                                                    DirectChip(
+                                                        text = "三连音",
+                                                        selected = state?.triplet == true,
+                                                        enabled = ProofreadingEdits.tripletDurationOf(
+                                                            durEvent.duration_tick,
+                                                            tpq,
+                                                        ) != null,
+                                                    ) {
+                                                        ProofreadingEdits.tripletDurationOf(durEvent.duration_tick, tpq)
+                                                            ?.let { onSetNoteDuration(durNoteId, it) }
+                                                        onDismissPopups()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    // 指法弹出面板（六线谱上点一下）
+                                    val fingerNoteId = fingerPopupFor
+                                    val fingerEvent = fingerNoteId?.let { events[it] }
+                                    val fingerAnchor = fingerNoteId?.let { id ->
+                                        shownRender.notes[id]?.firstOrNull {
+                                            it.kind == "fret_number" || it.kind == "left_finger" || it.kind == "right_finger"
+                                        } ?: shownRender.notes[id]?.firstOrNull()
+                                    }
+                                    if (fingerNoteId != null && fingerEvent != null && fingerAnchor != null &&
+                                        !fingerEvent.is_rest && !fingerEvent.is_grace
+                                    ) {
+                                        AnchoredFloating(
+                                            anchorX = ((fingerAnchor.x + fingerAnchor.width / 2.0) * fit).toFloat(),
+                                            anchorTop = (fingerAnchor.y * fit).toFloat(),
+                                            anchorBottom = ((fingerAnchor.y + fingerAnchor.height) * fit).toFloat(),
+                                            preferAbove = true,
+                                            contentWidthPx = contentWidthPx,
+                                            contentHeightPx = contentHeightPx,
+                                            key = "finger-popup:$fingerNoteId",
+                                        ) {
+                                            val glyphs = shownRender.notes[fingerNoteId].orEmpty()
+                                            val effectiveLeft = glyphs.firstOrNull { it.kind == "left_finger" }
+                                                ?.text?.trim()?.toIntOrNull() ?: fingerEvent.left_finger
+                                            val effectiveRight = glyphs.firstOrNull { it.kind == "right_finger" }
+                                                ?.text?.trim() ?: fingerEvent.right_finger
+                                            PopupCard(title = "指法 · 六线谱上的音") {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                ) {
+                                                    BasicText(
+                                                        text = "左手",
+                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        modifier = Modifier.width(34.dp),
+                                                    )
+                                                    val leftLabels = listOf("①", "②", "③", "④")
+                                                    for ((index, label) in leftLabels.withIndex()) {
+                                                        DirectChip(
+                                                            text = label,
+                                                            selected = effectiveLeft == index + 1,
+                                                        ) {
+                                                            onSetManualFingering(
+                                                                fingerNoteId,
+                                                                index + 1,
+                                                                fingerEvent.string_id,
+                                                                fingerEvent.right_finger,
+                                                                fingerEvent.fret,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                ) {
+                                                    BasicText(
+                                                        text = "右手",
+                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        modifier = Modifier.width(34.dp),
+                                                    )
+                                                    for (letter in listOf("p", "i", "m", "a")) {
+                                                        DirectChip(
+                                                            text = letter,
+                                                            selected = effectiveRight == letter,
+                                                        ) {
+                                                            onSetManualFingering(
+                                                                fingerNoteId,
+                                                                fingerEvent.left_finger,
+                                                                fingerEvent.string_id,
+                                                                letter,
+                                                                fingerEvent.fret,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    // 调号/拍号弹出面板（点谱首符号）
+                                    val sigPopup = signaturePopup
+                                    if (sigPopup != null) {
+                                        val glyph = shownRender.signatures.firstOrNull {
+                                            it.kind == sigPopup.kind && it.measureIndex == sigPopup.measureIndex
+                                        }?.glyph ?: sigPopup.fallbackGlyph
+                                        AnchoredFloating(
+                                            anchorX = ((glyph.x + glyph.width / 2.0) * fit).toFloat(),
+                                            anchorTop = (glyph.y * fit).toFloat(),
+                                            anchorBottom = ((glyph.y + glyph.height) * fit).toFloat(),
+                                            preferAbove = false,
+                                            contentWidthPx = contentWidthPx,
+                                            contentHeightPx = contentHeightPx,
+                                            key = "sig-popup:${sigPopup.kind}:${sigPopup.measureIndex}",
+                                        ) {
+                                            if (sigPopup.kind == "key_signature") {
+                                                val currentFifths = ProofreadingEdits
+                                                    .effectiveKeySignature(score, sigPopup.measureIndex)?.fifths ?: 0
+                                                PopupCard(title = "调号") {
+                                                    for (row in ProofreadingEdits.keySignatureChoices().chunked(4)) {
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            for (choice in row) {
+                                                                DirectChip(
+                                                                    text = choice.label,
+                                                                    selected = currentFifths == choice.fifths,
+                                                                ) {
+                                                                    onSetKeySignature(sigPopup.measureIndex, choice.fifths)
+                                                                    onDismissPopups()
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            } else {
+                                                val current = ProofreadingEdits
+                                                    .effectiveTimeSignature(score, sigPopup.measureIndex)
+                                                PopupCard(title = "拍号") {
+                                                    for (row in ProofreadingEdits.timeSignatureChoices().chunked(5)) {
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            for (choice in row) {
+                                                                DirectChip(
+                                                                    text = choice.label,
+                                                                    selected = current?.beats == choice.beats &&
+                                                                        current.beat_type == choice.beatType,
+                                                                ) {
+                                                                    onSetTimeSignature(
+                                                                        sigPopup.measureIndex,
+                                                                        choice.beats,
+                                                                        choice.beatType,
+                                                                    )
+                                                                    onDismissPopups()
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (onShowOriginal != null) {
+                            BasicText(
+                                text = "原谱 ›",
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(6.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(DIRECT_SOFT)
+                                    .clickable(onClick = onShowOriginal)
+                                    .padding(horizontal = 9.dp, vertical = 6.dp),
+                                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DIRECT_SOFT_TEXT),
+                            )
+                        }
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp, start = 4.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (updating) {
+                    BasicText(
+                        text = "正在更新谱面…",
+                        style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = "按住音符上下拖改音高 · 左右拖改位置 · 点音符上方的时值改时值 · 六线谱上点指法 · 点谱首调号/拍号",
+                    style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PopupCard(
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(CARD)
+            .clickable(enabled = true, onClick = {})
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        BasicText(
+            text = title,
+            style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT, fontWeight = FontWeight.SemiBold),
+            maxLines = 1,
+        )
+        content()
+    }
+}
+
+@Composable
+private fun AnchoredFloating(
+    anchorX: Float,
+    anchorTop: Float,
+    anchorBottom: Float,
+    preferAbove: Boolean,
+    contentWidthPx: Float,
+    contentHeightPx: Float,
+    key: Any?,
+    content: @Composable () -> Unit,
+) {
+    var size by remember(key) { mutableStateOf(IntSize.Zero) }
+    val maxX = (contentWidthPx - size.width - 4f).coerceAtLeast(4f)
+    val x = (anchorX - size.width / 2f).coerceIn(4f, maxX)
+    var y = if (preferAbove) anchorTop - size.height - 8f else anchorBottom + 8f
+    if (preferAbove && y < 4f) y = anchorBottom + 8f
+    if (!preferAbove && y + size.height > contentHeightPx - 4f) y = anchorTop - size.height - 8f
+    val maxY = (contentHeightPx - size.height - 4f).coerceAtLeast(4f)
+    val clampedY = y.coerceIn(4f, maxY)
+    Box(
+        modifier = Modifier
+            .offset { IntOffset(x.roundToInt(), clampedY.roundToInt()) }
+            .onSizeChanged { size = it }
+            .alpha(if (size == IntSize.Zero) 0f else 1f),
+    ) {
+        content()
+    }
+}

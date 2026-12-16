@@ -503,6 +503,186 @@ object ProofreadingEdits {
         return result
     }
 
+    /** 校对页竖向拖动的目标音（谱面音级 + 调号默认升降 + 发声音高）。 */
+    data class DiatonicTarget(
+        val step: PitchStep,
+        val alter: Int,
+        val octave: Int,
+        val name: String,
+        val soundingMidi: Int,
+    )
+
+    /**
+     * 按住音符上下拖 [steps] 个「线/间」后的目标音（T-0507 第 48 批）。
+     *
+     * 一个线/间 = 一个自然音级（C D E F G A B 循环），八度随音级跨过 B/C 自动变化；
+     * 目标音名的升降号取目标小节**生效调号**在该音名上的默认变化，不继承原音临时升降号
+     * （例如 C 大调的 C♯4 向上拖一格得到 D4；G 大调的 E4 向上拖一格得到 F♯4）。
+     * 发声音高沿用原音的谱号八度位移。休止符、装饰音、缺拼写或越界返回 null。
+     */
+    fun diatonicTarget(score: Score, noteId: String, steps: Int): DiatonicTarget? {
+        val event = findEvent(score, noteId) ?: return null
+        if (event.is_rest || event.is_grace) return null
+        val step = event.step ?: return null
+        val octave = event.octave ?: return null
+        val oldSounding = event.pitch_midi ?: return null
+        val oldWritten = writtenMidiOf(event) ?: return null
+        val diatonic = octave * 7 + step.ordinal + steps
+        if (diatonic < 0) return null
+        val targetOctave = diatonic / 7
+        val targetStep = PitchStep.values()[diatonic % 7]
+        val fifths = effectiveKeySignature(score, event.measure_index)?.fifths ?: 0
+        val targetAlter = keyAlterOf(targetStep.wire, fifths)
+        val targetWritten = 12 * (targetOctave + 1) + naturalPitchClass(targetStep) + targetAlter
+        if (targetWritten !in 0..127) return null
+        val targetSounding = targetWritten - (oldWritten - oldSounding)
+        if (targetSounding !in 0..127) return null
+        return DiatonicTarget(
+            step = targetStep,
+            alter = targetAlter,
+            octave = targetOctave,
+            name = pitchNameOf(targetStep, targetAlter, targetOctave),
+            soundingMidi = targetSounding,
+        )
+    }
+
+    /**
+     * 校对页「按住音符上下拖」：把 [noteId] 沿谱面线/间移动 [steps] 格并写回乐谱。
+     *
+     * 规则与 [diatonicTarget] 一致；延音链（同 tie_group_id）整条一起改，和 [setNotePitch]
+     * 同一口径。音高变化后原弦号/品位不再对应新音，清空这两个字段，下一次指法显示由
+     * 求解器重新给出；左右手指法保留。受影响小节重算临时记号显示。
+     */
+    fun shiftDiatonic(score: Score, noteId: String, steps: Int): Score? {
+        if (steps == 0) return score
+        val event = findEvent(score, noteId) ?: return null
+        if (event.is_rest || event.is_grace) return null
+        val target = diatonicTarget(score, noteId, steps) ?: return null
+        val groupId = event.tie?.tie_group_id?.takeIf { it.isNotBlank() }
+        val tieMembers = if (groupId == null) {
+            emptyList()
+        } else {
+            score.measures.flatMap { it.voices }.flatMap { it.events }
+                .filter { it.tie?.tie_group_id == groupId }
+        }
+        val syncIds = if (
+            tieMembers.size > 1 &&
+            tieMembers.all {
+                !it.is_rest && !it.is_grace && it.pitch_midi != null && it.step != null && it.octave != null
+            }
+        ) {
+            tieMembers.mapTo(HashSet()) { it.note_id }
+        } else {
+            setOf(noteId)
+        }
+        val currentEvents = score.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { it.note_id in syncIds }
+        val unchanged = currentEvents.isNotEmpty() && currentEvents.all {
+            it.pitch_midi == target.soundingMidi &&
+                it.step == target.step &&
+                it.alter == target.alter &&
+                it.octave == target.octave
+        }
+        if (unchanged) return score
+        val candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(
+                            events = voice.events.map { e ->
+                                if (e.note_id !in syncIds) {
+                                    e
+                                } else {
+                                    e.copy(
+                                        pitch_midi = target.soundingMidi,
+                                        pitch_name = target.name,
+                                        step = target.step,
+                                        alter = target.alter,
+                                        octave = target.octave,
+                                        accidental_display = null,
+                                        string_id = null,
+                                        fret = null,
+                                    )
+                                }
+                            },
+                        )
+                    },
+                )
+            },
+        )
+        val affectedMeasures = score.measures.mapIndexedNotNull { index, measure ->
+            val touched = measure.voices.any { voice -> voice.events.any { it.note_id in syncIds } }
+            index.takeIf { touched }
+        }
+        var result = candidate
+        for (index in affectedMeasures) {
+            result = normalizeAccidentals(result, index)
+        }
+        return result
+    }
+
+    /**
+     * 校对页「音符往前往后拖」：把 [noteId] 移到小节内 [newOnsetTick]（吸附后的拍点）。
+     *
+     * 只改起点，不移动其他音、不改小节长度；和弦成员（同 chord_id、同起点）一起移动；
+     * 装饰音没有时值、不移动。起点为负或大于当前小节长度返回 null；原样返回 score。
+     * 若移动后与同声部其他音重叠或超出小节，交给乐理校验标红提示。
+     */
+    fun moveNoteOnset(score: Score, noteId: String, newOnsetTick: Long): Score? {
+        if (newOnsetTick < 0) return null
+        var measureIndex = -1
+        var voiceIndex = -1
+        var target: Event? = null
+        for (mi in score.measures.indices) {
+            val measure = score.measures[mi]
+            for (vi in measure.voices.indices) {
+                val found = measure.voices[vi].events.firstOrNull { it.note_id == noteId }
+                if (found != null) {
+                    measureIndex = mi
+                    voiceIndex = vi
+                    target = found
+                    break
+                }
+            }
+            if (target != null) break
+        }
+        val event = target ?: return null
+        if (event.is_grace) return null
+        val measure = score.measures[measureIndex]
+        if (newOnsetTick > measure.duration_ticks) return null
+        if (event.onset_tick == newOnsetTick) return score
+        val chordId = event.chord_id
+        val targetIds = if (chordId != null) {
+            measure.voices[voiceIndex].events
+                .filter { it.chord_id == chordId && it.onset_tick == event.onset_tick }
+                .map { it.note_id }
+                .toSet()
+        } else {
+            setOf(noteId)
+        }
+        val newVoice = measure.voices[voiceIndex].copy(
+            events = measure.voices[voiceIndex].events.map { e ->
+                if (e.note_id in targetIds) e.copy(onset_tick = newOnsetTick) else e
+            }.sortedWith(compareBy({ it.onset_tick }, { it.note_id })),
+        )
+        val newMeasures = score.measures.mapIndexed { index, m ->
+            if (index == measureIndex) {
+                m.copy(
+                    voices = m.voices.mapIndexed { vi, voice ->
+                        if (vi == voiceIndex) newVoice else voice
+                    },
+                )
+            } else {
+                m
+            }
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = newMeasures,
+        )
+    }
+
     /**
      * 所选音可切换的等音写法。
      *
@@ -2686,6 +2866,85 @@ object ProofreadingEdits {
             seen.getOrPut(base * 2 / 3) { "三连音$label" }
         }
         return seen.entries.map { DurationChoice(it.key, it.value) }.sortedBy { it.ticks }
+    }
+
+    /** 校对页时值弹出面板的底值（全音符到十六分），从大到小。 */
+    data class DurationBaseChoice(val ticks: Long, val label: String)
+
+    fun durationBaseChoices(ticksPerQuarter: Int): List<DurationBaseChoice> {
+        if (ticksPerQuarter <= 0) return emptyList()
+        val tp = ticksPerQuarter.toLong()
+        return listOf(
+            tp * 4 to "全音符",
+            tp * 2 to "二分",
+            tp to "四分",
+            tp / 2 to "八分",
+            tp / 4 to "十六分",
+        ).filter { it.first > 0 }.map { DurationBaseChoice(it.first, it.second) }
+    }
+
+    /** 当前时值拆成「底值 + 附点/三连音」，供弹出面板高亮当前选项。 */
+    data class DurationEditState(val baseTicks: Long, val dotted: Boolean, val triplet: Boolean)
+
+    fun durationEditState(ticks: Long, ticksPerQuarter: Int): DurationEditState? {
+        if (ticks <= 0 || ticksPerQuarter <= 0) return null
+        val tp = ticksPerQuarter.toLong()
+        val bases = listOf(tp * 4, tp * 2, tp, tp / 2, tp / 4, tp / 8).filter { it > 0 }.sorted()
+        for (base in bases) {
+            if (ticks == base) return DurationEditState(base, dotted = false, triplet = false)
+        }
+        for (base in bases) {
+            if (base % 2 == 0L && ticks == base * 3 / 2) {
+                return DurationEditState(base, dotted = true, triplet = false)
+            }
+        }
+        for (base in bases) {
+            if (base % 3 == 0L && ticks == base * 2 / 3) {
+                return DurationEditState(base, dotted = false, triplet = true)
+            }
+        }
+        return null
+    }
+
+    /**
+     * 点「附点」后的目标时值：当前已有附点则还原为底值，否则取底值 ×3/2。
+     * 底值不能整除时返回 null。
+     */
+    fun dottedDuration(ticks: Long, ticksPerQuarter: Int): Long? {
+        val state = durationEditState(ticks, ticksPerQuarter) ?: return null
+        if (state.dotted) return state.baseTicks
+        if (state.baseTicks % 2 != 0L) return null
+        return state.baseTicks * 3 / 2
+    }
+
+    /**
+     * 点「三连音」后的目标时值：当前已是三连音则还原为底值，否则取底值 ×2/3。
+     * 底值不能整除时返回 null。
+     */
+    fun tripletDurationOf(ticks: Long, ticksPerQuarter: Int): Long? {
+        val state = durationEditState(ticks, ticksPerQuarter) ?: return null
+        if (state.triplet) return state.baseTicks
+        if (state.baseTicks % 3 != 0L) return null
+        return state.baseTicks * 2 / 3
+    }
+
+    /**
+     * 校对页时值标签：如「四分」「附点四分」「三连音八分」；不认识的时值返回 null
+     * （调用方回退成 `durationLabel`）。
+     */
+    fun durationPrettyLabel(ticks: Long, ticksPerQuarter: Int): String? {
+        val state = durationEditState(ticks, ticksPerQuarter) ?: return null
+        val baseLabel = durationBaseChoices(ticksPerQuarter).firstOrNull { it.ticks == state.baseTicks }?.label
+            ?: when (state.baseTicks) {
+                ticksPerQuarter.toLong() / 8 -> "三十二分"
+                else -> null
+            } ?: return null
+        val prefix = when {
+            state.triplet -> "三连音"
+            state.dotted -> "附点"
+            else -> ""
+        }
+        return prefix + baseLabel
     }
 
     private data class Spelling(
