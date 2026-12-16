@@ -979,6 +979,148 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun enharmonicSpellingTogglesSharpAndFlatWithoutChangingSound() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val events = score.measures.first().voices.first().events
+        val first = events.first { !it.is_rest }
+        val natural = events.last { !it.is_rest }
+        assertEquals("C#4", first.pitch_name)
+        assertEquals(49, first.pitch_midi, "written C#4 under an 8vb clef sounds C#3 = 49")
+
+        val alternative = ProofreadingEdits.enharmonicSpelling(score, first.note_id)
+        assertNotNull(alternative)
+        assertEquals("Db4", alternative.name)
+        assertEquals(PitchStep.D, alternative.step)
+        assertEquals(-1, alternative.alter)
+        assertEquals(4, alternative.octave)
+        assertNull(
+            ProofreadingEdits.enharmonicSpelling(score, natural.note_id),
+            "natural notes do not offer a spelling toggle",
+        )
+        assertNull(ProofreadingEdits.enharmonicSpelling(score, "missing-note"))
+
+        val flatScore = ProofreadingEdits.toggleNoteSpelling(score, first.note_id)
+        assertNotNull(flatScore)
+        val flat = flatScore.measures.first().voices.first().events.first { it.note_id == first.note_id }
+        assertEquals(49, flat.pitch_midi, "enharmonic rewrite never changes sounding pitch")
+        assertEquals("Db4", flat.pitch_name)
+        assertEquals(PitchStep.D, flat.step)
+        assertEquals(-1, flat.alter)
+        assertEquals(4, flat.octave)
+        assertEquals(AccidentalDisplay.FLAT, flat.accidental_display)
+        assertEquals(score.score_revision + 1, flatScore.score_revision)
+        assertEquals(
+            natural.pitch_midi,
+            flatScore.measures.first().voices.first().events.first { it.note_id == natural.note_id }.pitch_midi,
+            "other notes keep their sounding pitch",
+        )
+
+        val back = ProofreadingEdits.toggleNoteSpelling(flatScore, first.note_id)
+        assertNotNull(back)
+        val sharp = back.measures.first().voices.first().events.first { it.note_id == first.note_id }
+        assertEquals("C#4", sharp.pitch_name)
+        assertEquals(PitchStep.C, sharp.step)
+        assertEquals(1, sharp.alter)
+        assertEquals(49, sharp.pitch_midi)
+        assertEquals(AccidentalDisplay.SHARP, sharp.accidental_display)
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(flatScore).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val again = reparsed.measures.first().voices.first().events.first { !it.is_rest }
+        assertEquals(49, again.pitch_midi)
+        assertEquals("Db4", again.pitch_name)
+        assertEquals(PitchStep.D, again.step)
+        assertEquals(-1, again.alter)
+        assertEquals(4, again.octave)
+
+        val rest = events.first { it.is_rest }
+        assertNull(ProofreadingEdits.toggleNoteSpelling(score, rest.note_id))
+        assertNull(ProofreadingEdits.toggleNoteSpelling(score, "missing-note"))
+    }
+
+    @Test
+    fun enharmonicSpellingCanCrossOctaveForAlteredNaturalNames() {
+        val cFlatXml = chromaticPairXml()
+            .replace(
+                "<pitch><step>C</step><alter>1</alter><octave>4</octave></pitch>",
+                "<pitch><step>C</step><alter>-1</alter><octave>4</octave></pitch>",
+            )
+            .replace("<accidental>sharp</accidental>", "<accidental>flat</accidental>")
+        val score = MusicXmlScoreParser().parse(cFlatXml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        val first = score.measures.first().voices.first().events.first { !it.is_rest }
+        assertEquals("Cb4", first.pitch_name)
+        assertEquals(47, first.pitch_midi)
+
+        val alternative = ProofreadingEdits.enharmonicSpelling(score, first.note_id)
+        assertNotNull(alternative)
+        assertEquals("B3", alternative.name)
+        assertEquals(PitchStep.B, alternative.step)
+        assertEquals(0, alternative.alter)
+        assertEquals(3, alternative.octave)
+
+        val edited = ProofreadingEdits.toggleNoteSpelling(score, first.note_id)
+        assertNotNull(edited)
+        val rewritten = edited.measures.first().voices.first().events.first { !it.is_rest }
+        assertEquals("B3", rewritten.pitch_name)
+        assertEquals(PitchStep.B, rewritten.step)
+        assertEquals(0, rewritten.alter)
+        assertEquals(3, rewritten.octave)
+        assertEquals(47, rewritten.pitch_midi)
+        assertNull(rewritten.accidental_display, "B natural needs no accidental in C major")
+    }
+
+    @Test
+    fun enharmonicSpellingChangesWholeTieChainAcrossMeasures() {
+        val base = MusicXmlScoreParser().parse(tieEditingXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val first = base.measures[0].voices.first().events.first { !it.is_rest }
+        val last = base.measures[1].voices.first().events.first { !it.is_rest }
+        val firstSharp = ProofreadingEdits.transposeNote(base, first.note_id, 1)
+        assertNotNull(firstSharp)
+        val bothSharp = ProofreadingEdits.transposeNote(firstSharp, last.note_id, 1)
+        assertNotNull(bothSharp)
+        val tied = ProofreadingEdits.addTie(bothSharp, first.note_id, last.note_id)
+        assertNotNull(tied)
+        val groupId = tied.measures[0].voices.first().events
+            .first { it.note_id == first.note_id }.tie?.tie_group_id
+        assertNotNull(groupId)
+        val group = tied.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { it.tie?.tie_group_id == groupId }
+        assertEquals(2, group.size)
+        assertTrue(group.all { it.pitch_name == "C#4" })
+
+        val edited = ProofreadingEdits.toggleNoteSpelling(tied, first.note_id)
+        assertNotNull(edited)
+        val groupAfter = edited.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { it.tie?.tie_group_id == groupId }
+        assertEquals(2, groupAfter.size)
+        assertTrue(
+            groupAfter.all {
+                it.pitch_name == "Db4" &&
+                    it.step == PitchStep.D &&
+                    it.alter == -1 &&
+                    it.octave == 4 &&
+                    it.pitch_midi == 49
+            },
+        )
+        assertEquals(listOf(0, 1), groupAfter.map { it.measure_index }.distinct().sorted())
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedFirst = reparsed.measures[0].voices.first().events.first { !it.is_rest }
+        val reparsedLast = reparsed.measures[1].voices.first().events.first { !it.is_rest }
+        assertEquals("Db4", reparsedFirst.pitch_name)
+        assertEquals("Db4", reparsedLast.pitch_name)
+        assertEquals(-1, reparsedFirst.alter)
+        assertEquals(-1, reparsedLast.alter)
+        assertTrue(reparsedFirst.tie?.is_tie_start == true)
+        assertTrue(reparsedLast.tie?.is_tie_stop == true)
+    }
+
+    @Test
     fun perNoteDurationEditRipplesFollowingEventsUpdatesMeasureAndStartTicks() {
         val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val measure = score.measures.first()

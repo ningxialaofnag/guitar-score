@@ -242,6 +242,14 @@ data class InsertedNote(val score: Score, val noteId: String)
 /** 一条延音链里相邻两音之间的连接，供校对页逐段断开与测试使用。 */
 data class TieLink(val fromNoteId: String, val toNoteId: String)
 
+/** 所选音的一种记谱拼写；只改拼写，不改发声音高。 */
+data class NoteSpelling(
+    val step: PitchStep,
+    val alter: Int,
+    val octave: Int,
+    val name: String,
+)
+
 /**
  * 校对页“按小节选择”的一项：显示号、事件数，以及跳到该小节时应选中的第一个事件。
  *
@@ -333,6 +341,119 @@ object ProofreadingEdits {
             },
         )
         return normalizeAccidentals(candidate, measureIndex)
+    }
+
+    /**
+     * 所选音可切换的等音写法。
+     *
+     * 只有带升降号的音才提供另一个常用写法（如 C♯4 ↔ D♭4、E♯4 → F4、C♭4 → B3）；
+     * 自然音返回 null，避免把 C4 改成 B♯3 这类记谱噪声。休止符、装饰音也没有等音写法。
+     */
+    fun enharmonicSpelling(score: Score, noteId: String): NoteSpelling? {
+        val event = findEvent(score, noteId) ?: return null
+        return enharmonicSpellingOf(event)
+    }
+
+    /**
+     * 等音改写：只在同一个已发声音高下换记谱拼写。
+     *
+     * - 只改 `step/alter/octave/pitch_name`，不改 `pitch_midi`、时值、指法与连音线引用。
+     * - 同一延音链的所有音一起改：MusicXML 的 tie 两端必须用同一拼写，不能让
+     *   一端 C♯、另一端 D♭。
+     * - 受影响小节重算临时记号显示（沿用 transposeNote 的 `normalizeAccidentals` 口径）。
+     * - 自然音、休止符、装饰音、未知音，以及链内发声音高/书写八度不一致的状态返回 null。
+     */
+    fun toggleNoteSpelling(score: Score, noteId: String): Score? {
+        val event = findEvent(score, noteId) ?: return null
+        val target = enharmonicSpellingOf(event) ?: return null
+        val eventWritten = writtenMidiOf(event) ?: return null
+        val eventSounding = event.pitch_midi ?: return null
+        val groupId = event.tie?.tie_group_id?.takeIf { it.isNotBlank() }
+        val affected = if (groupId == null) {
+            listOf(event)
+        } else {
+            score.measures
+                .flatMap { it.voices }
+                .flatMap { it.events }
+                .filter { it.tie?.tie_group_id == groupId }
+        }
+        for (item in affected) {
+            if (item.is_rest || item.is_grace) return null
+            if (writtenMidiOf(item) != eventWritten) return null
+            if (item.pitch_midi != eventSounding) return null
+        }
+        val ids = affected.map { it.note_id }.toSet()
+        val affectedMeasures = affected.map { it.measure_index }.distinct().sorted()
+        var candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(
+                            events = voice.events.map { e ->
+                                if (e.note_id !in ids) {
+                                    e
+                                } else {
+                                    e.copy(
+                                        pitch_name = target.name,
+                                        step = target.step,
+                                        alter = target.alter,
+                                        octave = target.octave,
+                                        accidental_display = null,
+                                    )
+                                }
+                            },
+                        )
+                    },
+                )
+            },
+        )
+        for (measureIndex in affectedMeasures) {
+            candidate = normalizeAccidentals(candidate, measureIndex)
+        }
+        return candidate
+    }
+
+    private fun enharmonicSpellingOf(event: Event): NoteSpelling? {
+        if (event.is_rest || event.is_grace) return null
+        val step = event.step ?: return null
+        val alter = event.alter ?: 0
+        val octave = event.octave ?: return null
+        // 自然音不提供等音写法；升降号音（含重升/重降）才需要改写。
+        if (alter == 0) return null
+        val written = writtenMidiOf(event) ?: return null
+        return commonSpellings(written).firstOrNull {
+            it.step != step || it.alter != alter || it.octave != octave
+        }
+    }
+
+    /** 与 writtenMidi 等音的常用拼写：自然音和单个升/降号，按音名字母序排列。 */
+    private fun commonSpellings(writtenMidi: Int): List<NoteSpelling> {
+        val result = mutableListOf<NoteSpelling>()
+        for (step in PitchStep.values()) {
+            val natural = when (step) {
+                PitchStep.C -> 0
+                PitchStep.D -> 2
+                PitchStep.E -> 4
+                PitchStep.F -> 5
+                PitchStep.G -> 7
+                PitchStep.A -> 9
+                PitchStep.B -> 11
+            }
+            for (alter in -1..1) {
+                val remainder = writtenMidi - natural - alter
+                if (remainder % 12 != 0) continue
+                val octave = remainder / 12 - 1
+                if (octave !in -1..9) continue
+                val suffix = when {
+                    alter > 0 -> "#".repeat(alter)
+                    alter < 0 -> "b".repeat(-alter)
+                    else -> ""
+                }
+                result.add(NoteSpelling(step, alter, octave, "${step.wire}$suffix$octave"))
+            }
+        }
+        return result
     }
 
     /**

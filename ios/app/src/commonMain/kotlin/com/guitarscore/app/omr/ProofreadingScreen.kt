@@ -88,6 +88,7 @@ internal fun ProofreadingScreen(
     onFixSlur: (Issue) -> Unit,
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
+    onToggleNoteSpelling: (String) -> Unit,
     onDeleteNote: (String) -> Unit,
     onDeleteMeasure: (Int) -> Unit,
     onSplitMeasure: (Int, Long) -> Unit,
@@ -190,6 +191,7 @@ internal fun ProofreadingScreen(
                 onFixSlur = onFixSlur,
                 onToggleAck = onToggleAck,
                 onTransposeNote = onTransposeNote,
+                onToggleNoteSpelling = onToggleNoteSpelling,
                 onDeleteNote = onDeleteNote,
                 onDeleteMeasure = onDeleteMeasure,
                 onSplitMeasure = onSplitMeasure,
@@ -468,6 +470,7 @@ private fun ReadyPanel(
     onFixSlur: (Issue) -> Unit,
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
+    onToggleNoteSpelling: (String) -> Unit,
     onDeleteNote: (String) -> Unit,
     onDeleteMeasure: (Int) -> Unit,
     onSplitMeasure: (Int, Long) -> Unit,
@@ -650,6 +653,8 @@ private fun ReadyPanel(
                     durationTick = selectedEvent.duration_tick,
                     ticksPerQuarter = model.score.ticks_per_quarter,
                     onTranspose = onTransposeNote,
+                    spellingAlternative = ProofreadingEdits.enharmonicSpelling(model.score, selectedId),
+                    onToggleSpelling = { onToggleNoteSpelling(selectedId) },
                     onDelete = { onDeleteNote(selectedId) },
                     onInsert = { before ->
                         val newId = onInsertNote(selectedId, before)
@@ -1527,6 +1532,8 @@ private fun NoteEditControls(
     durationTick: Long,
     ticksPerQuarter: Int,
     onTranspose: (String, Int) -> Unit,
+    spellingAlternative: NoteSpelling?,
+    onToggleSpelling: () -> Unit,
     onDelete: () -> Unit,
     onInsert: (Boolean) -> Unit,
     onAddSimultaneousNote: () -> Unit,
@@ -1552,6 +1559,27 @@ private fun NoteEditControls(
         SmallButton("−半音", pitchEditable && midi - 1 in 0..127) { onTranspose(noteId, -1) }
         SmallButton("＋半音", pitchEditable && midi + 1 in 0..127) { onTranspose(noteId, 1) }
         SmallButton("＋8度", pitchEditable && midi + 12 in 0..127) { onTranspose(noteId, 12) }
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(text = "拼写", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
+        SmallButton(
+            text = spellingAlternative?.let { "改为 ${it.name}" } ?: "等音改写",
+            enabled = spellingAlternative != null,
+        ) { onToggleSpelling() }
+        BasicText(
+            text = if (spellingAlternative != null) {
+                "只改记谱拼写，不改变发声音高；同一延音链一起改"
+            } else {
+                "自然音与休止符没有可切换的常用等音写法"
+            },
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.weight(1f),
+        )
     }
     Spacer(Modifier.height(4.dp))
     Row(
