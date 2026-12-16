@@ -68,6 +68,7 @@ import com.guitarscore.app.omr.OmrUiState
 import com.guitarscore.app.omr.OmrLeaveConfirmDialog
 import com.guitarscore.app.omr.PickedRecognitionFile
 import com.guitarscore.app.omr.ProofreadingEdits
+import com.guitarscore.app.omr.ProofreadingModel
 import com.guitarscore.app.omr.ProofreadingScreen
 import com.guitarscore.app.omr.issueKey
 import com.guitarscore.app.omr.PageInspection
@@ -80,6 +81,8 @@ import com.guitarscore.app.omr.recognizePickedFile
 import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.layout.AnnotationLevel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditPanel
 import com.guitarscore.ui.edit.FingeringEditRow
@@ -432,6 +435,12 @@ fun GuitarScoreApp(
     var omrJob by remember { mutableStateOf<Job?>(null) }
     var lastOmrFile by remember { mutableStateOf<PickedRecognitionFile?>(null) }
     var pendingOmrLeave by remember { mutableStateOf<OmrPendingLeave?>(null) }
+    // G-2：应用内后台识别队列。队列活在根组合作用域里，离开校对页也继续跑；
+    // 退出 App 不保证继续（iOS 的系统后台限制），原乐谱在入队时已归档。
+    var recognitionQueue by remember { mutableStateOf(RecognitionQueue<ProofreadingModel>()) }
+    var queueWorker by remember { mutableStateOf<Job?>(null) }
+    var queueCurrentJob by remember { mutableStateOf<Job?>(null) }
+    var showQueue by remember { mutableStateOf(false) }
     // T-0507：识别导入来源选择（文件/相册/相机）与来源错误提示。
     var importChooser by remember { mutableStateOf(initialImportChooser || initialImportSource != null) }
     var importError by remember { mutableStateOf<String?>(null) }
@@ -595,7 +604,7 @@ fun GuitarScoreApp(
     // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
         enabled = audioCheck || tunerOpen || metronomeOpen || showAbout || showSettings ||
-            omrState != null || importChooser || selectedOriginal != null || selectedId != null,
+            showQueue || omrState != null || importChooser || selectedOriginal != null || selectedId != null,
     ) {
         when {
             pendingOmrLeave != null -> pendingOmrLeave = null
@@ -603,6 +612,7 @@ fun GuitarScoreApp(
             tunerOpen -> tunerOpen = false
             metronomeOpen -> metronomeOpen = false
             showAbout -> showAbout = false // 回到设置
+            showQueue -> showQueue = false
             showSettings -> showSettings = false
             omrState != null -> {
                 val ready = omrState as? OmrUiState.Ready
@@ -715,6 +725,148 @@ fun GuitarScoreApp(
         }
     }
 
+    /**
+     * G-2：单页识别任务。跑完自动入库并建立 SourceLink；即使自动入库失败，
+     * 识别结果仍留在队列里，用户可以从队列打开校对页手动保存，原乐谱始终保留。
+     */
+    suspend fun runQueueJob(job: RecognitionJob<ProofreadingModel>) {
+        val activeJob = currentCoroutineContext()[Job]
+        try {
+            val model = recognizePickedFile(
+                file = job.file,
+                pageIndex = job.pageIndex,
+                timeoutMs = 180_000,
+                isCancelled = { activeJob?.isActive != true },
+                onProgress = { progress ->
+                    // 回调来自 Default 调度器；回主线程改 Compose 状态。
+                    scope.launch {
+                        recognitionQueue = recognitionQueue.progress(job.id, progress)
+                    }
+                },
+            )
+            var scoreId: String? = null
+            var saveNote: String? = null
+            try {
+                val imported = withContext(Dispatchers.Default) {
+                    val xml = MusicXmlWriter.write(model.score)
+                    library.importScore(xml.encodeToByteArray())
+                }
+                scoreId = imported.id
+                withContext(Dispatchers.Default) {
+                    if (job.linkOriginal) {
+                        job.originalId?.let { originalLibrary.link(it, imported.id) }
+                    }
+                }
+                userEntries = withContext(Dispatchers.Default) { library.entries() }
+                originalEntries = withContext(Dispatchers.Default) {
+                    runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                }
+            } catch (t: Throwable) {
+                if (activeJob?.isActive != true) throw CancellationException("识别已取消")
+                saveNote = "已识别，但自动入库失败：${t.message ?: t::class.simpleName ?: "未知错误"}；可在校对页手动保存"
+            }
+            lastOmrFile = job.file
+            recognitionQueue = recognitionQueue.complete(job.id, model, scoreId, saveNote)
+            if (scoreId != null) {
+                libraryExportFailed = false
+                libraryExportMessage = "后台识别完成：${job.file.name} ${job.pageLabel} 已生成指法谱。"
+            }
+        } catch (e: OmrCancelledException) {
+            recognitionQueue = recognitionQueue.cancel(job.id)
+        } catch (e: CancellationException) {
+            recognitionQueue = recognitionQueue.cancel(job.id)
+            throw e
+        } catch (e: OmrTimeoutException) {
+            recognitionQueue = recognitionQueue.fail(job.id, e.message ?: "识别超时")
+        } catch (t: Throwable) {
+            if (activeJob?.isActive != true) {
+                recognitionQueue = recognitionQueue.cancel(job.id)
+            } else {
+                recognitionQueue = recognitionQueue.fail(
+                    job.id,
+                    t.message ?: t::class.simpleName ?: "未知错误",
+                )
+            }
+        }
+    }
+
+    /** 启动/续跑队列 worker：一次只跑一页，执行中任务被取消后继续下一页。 */
+    fun ensureQueueWorker() {
+        if (queueWorker?.isActive == true) return
+        queueWorker = scope.launch {
+            while (true) {
+                val (nextQueue, job) = recognitionQueue.startNext()
+                if (job == null) break
+                recognitionQueue = nextQueue
+                val child = scope.launch { runQueueJob(job) }
+                queueCurrentJob = child
+                try {
+                    child.join()
+                } finally {
+                    queueCurrentJob = null
+                }
+            }
+            queueWorker = null
+        }
+    }
+
+    /**
+     * G-2：选中的文件先归档为原乐谱，再按页入队；[allPages] 为 true 时 PDF 每页一项。
+     * 入队后立刻回到乐谱页，识别在根作用域里继续。
+     */
+    fun enqueueRecognitionFile(file: PickedRecognitionFile, allPages: Boolean) {
+        libraryError = null
+        scope.launch {
+            try {
+                val pageCount = withContext(Dispatchers.Default) {
+                    runCatching { recognitionPageCount(file.bytes, file.name) }.getOrDefault(1)
+                }.coerceAtLeast(1)
+                val original = withContext(Dispatchers.Default) {
+                    originalLibrary.import(file.name, file.bytes)
+                }
+                originalEntries = withContext(Dispatchers.Default) {
+                    runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                }
+                val pages = if (allPages) (0 until pageCount).toList() else listOf(0)
+                var updated = recognitionQueue
+                for ((index, page) in pages.withIndex()) {
+                    val (next, _) = updated.enqueue(
+                        file = file,
+                        pageIndex = page,
+                        pageCount = pageCount,
+                        originalId = original.id,
+                        linkOriginal = index == 0,
+                    )
+                    updated = next
+                }
+                recognitionQueue = updated
+                importChooser = false
+                importError = null
+                libraryExportFailed = false
+                libraryExportMessage =
+                    "已加入后台识别队列：${file.name} ${pages.size} 页，原乐谱已归档。"
+                ensureQueueWorker()
+            } catch (t: Throwable) {
+                importError = "加入识别队列失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                libraryError = importError
+            }
+        }
+    }
+
+    /** 从系统文件选择器挑一个文件加入队列（队列页的「添加文件」与识别导入页共用）。 */
+    fun chooseQueueFile(allPages: Boolean) {
+        importError = null
+        libraryError = null
+        pickRecognitionSource(RecognitionSource.FILE) { result ->
+            when (result) {
+                is RecognitionPickResult.Picked -> enqueueRecognitionFile(result.file, allPages)
+                RecognitionPickResult.Cancelled -> Unit
+                is RecognitionPickResult.Unavailable -> importError = "文件不可用：${result.message}"
+                is RecognitionPickResult.Failed -> importError = "文件选择失败：${result.message}"
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         // T-0602：上次进程若在核心逻辑执行中非正常结束，启动时补一条 unclean_exit 崩溃事件。
         AppTelemetry.recoverInterruptedOperation()
@@ -803,10 +955,51 @@ fun GuitarScoreApp(
         RecognitionImportScreen(
             error = importError,
             onChoose = { source -> chooseRecognitionSource(source) },
+            onQueueFile = { allPages -> chooseQueueFile(allPages) },
             onBack = {
                 importError = null
                 importChooser = false
             },
+        )
+        return
+    }
+
+    if (showQueue) {
+        RecognitionQueueScreen(
+            queue = recognitionQueue,
+            onOpenJob = { job ->
+                val model = job.result
+                if (model != null) {
+                    lastOmrFile = job.file
+                    omrState = OmrUiState.Ready(
+                        fileName = job.file.name,
+                        pageIndex = job.pageIndex,
+                        pageCount = job.pageCount,
+                        model = model,
+                        savedScoreId = job.scoreId,
+                    )
+                    showQueue = false
+                }
+            },
+            onOpenSaved = { id ->
+                selectedOriginal = null
+                selectedId = id
+                showQueue = false
+            },
+            onCancel = { id ->
+                val wasRunning = recognitionQueue.jobs.firstOrNull { it.id == id }?.status ==
+                    RecognitionJobStatus.RUNNING
+                recognitionQueue = recognitionQueue.cancel(id)
+                if (wasRunning) queueCurrentJob?.cancel()
+            },
+            onRetry = { id ->
+                recognitionQueue = recognitionQueue.retry(id)
+                ensureQueueWorker()
+            },
+            onRemove = { id -> recognitionQueue = recognitionQueue.remove(id) },
+            onClearFinished = { recognitionQueue = recognitionQueue.clearFinished() },
+            onAddFile = { chooseQueueFile(allPages = false) },
+            onBack = { showQueue = false },
         )
         return
     }
@@ -1335,6 +1528,8 @@ fun GuitarScoreApp(
         LibraryScreen(
             entries = allEntries,
             originalEntries = originalEntries,
+            queue = recognitionQueue,
+            onOpenQueue = { showQueue = true },
             filter = libraryFilter,
             onFilterChange = { libraryFilter = it },
             query = libraryQuery,
@@ -1479,6 +1674,8 @@ fun GuitarScoreApp(
             metronomeRunning = metronomeActive,
             linkedOriginal = originalEntries.firstOrNull { it.linkedScoreId == selected.id },
             onOpenOriginal = { original -> selectedOriginal = original },
+            queue = recognitionQueue,
+            onOpenQueue = { showQueue = true },
             onScoreSaved = {
                 scope.launch {
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
@@ -1516,6 +1713,7 @@ fun GuitarScoreApp(
 private fun RecognitionImportScreen(
     error: String?,
     onChoose: (RecognitionSource) -> Unit,
+    onQueueFile: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -1574,6 +1772,37 @@ private fun RecognitionImportScreen(
                 }
             }
         }
+        Spacer(Modifier.height(18.dp))
+        BasicText(
+            text = "后台识别队列",
+            style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+        )
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BasicText(
+                text = "选文件：只识别第 1 页",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(ACCENT)
+                    .clickable { onQueueFile(false) }
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = Color.White),
+            )
+            BasicText(
+                text = "选 PDF：全部页",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(ACCENT)
+                    .clickable { onQueueFile(true) }
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                style = TextStyle(fontSize = 14.sp, color = Color.White),
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        BasicText(
+            text = "提交后立即回到乐谱；原乐谱先归档，识别在应用内排队。退出 App 不保证继续。",
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
+        )
         Spacer(Modifier.height(16.dp))
         BasicText(
             text = "提示：TAB 系统不识别，只由算法生成；PDF 多页请在「文件」里选；" +
@@ -1603,6 +1832,8 @@ private enum class LibraryFilter(val label: String) {
 private fun LibraryScreen(
     entries: List<LibraryEntry>,
     originalEntries: List<OriginalEntry>,
+    queue: RecognitionQueue<ProofreadingModel>,
+    onOpenQueue: () -> Unit,
     filter: LibraryFilter,
     onFilterChange: (LibraryFilter) -> Unit,
     query: String,
@@ -1737,6 +1968,10 @@ private fun LibraryScreen(
                     .padding(horizontal = 14.dp, vertical = 9.dp),
                 style = TextStyle(fontSize = 14.sp, color = ACCENT),
             )
+        }
+        if (queue.jobs.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            RecognitionQueueBar(queue = queue, onOpen = onOpenQueue)
         }
         if (error != null) {
             Spacer(Modifier.height(10.dp))
@@ -2839,6 +3074,8 @@ private fun ReaderScreen(
     metronomeRunning: Boolean = false,
     linkedOriginal: OriginalEntry? = null,
     onOpenOriginal: (OriginalEntry) -> Unit = {},
+    queue: RecognitionQueue<ProofreadingModel> = RecognitionQueue(),
+    onOpenQueue: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -3405,6 +3642,11 @@ private fun ReaderScreen(
                 performanceMode = true
             },
         )
+        if (queue.jobs.isNotEmpty()) {
+            Box(Modifier.padding(horizontal = 18.dp, vertical = 2.dp)) {
+                RecognitionQueueBar(queue = queue, onOpen = onOpenQueue)
+            }
+        }
 
         val readerPageWidthLogical = document?.layout?.viewport?.width_px ?: 1032.0
         val readerPageHeightLogical = document?.layout?.viewport?.height_px ?: 1376.0

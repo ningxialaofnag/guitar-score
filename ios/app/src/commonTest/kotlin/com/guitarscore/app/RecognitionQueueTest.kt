@@ -1,0 +1,117 @@
+package com.guitarscore.app
+
+import com.guitarscore.app.omr.PickedRecognitionFile
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class RecognitionQueueTest {
+    private fun file(name: String = "page.pdf") = PickedRecognitionFile(name, byteArrayOf(1, 2, 3))
+
+    @Test
+    fun enqueuesMultiplePagesAndRunsOneAtATime() {
+        var queue = RecognitionQueue<String>()
+        val first = file()
+        queue = queue.enqueue(first, 0, 3, "original-1", linkOriginal = true).first
+        queue = queue.enqueue(first, 1, 3, "original-1", linkOriginal = false).first
+        queue = queue.enqueue(file("book2.pdf"), 0, 2, "original-2").first
+
+        assertEquals(3, queue.jobs.size)
+        assertEquals(3, queue.queuedCount)
+        assertEquals("排队 3 页", queue.headline)
+        assertTrue(queue.jobs[0].linkOriginal)
+        assertEquals(false, queue.jobs[1].linkOriginal)
+
+        val (running1, job1) = queue.startNext()
+        queue = running1
+        assertEquals(0, job1?.pageIndex)
+        assertEquals(RecognitionJobStatus.RUNNING, queue.jobs.first().status)
+        assertEquals(3, queue.activeCount)
+
+        // 第二个 startNext 不应并行开跑；每次只跑一页。
+        val (stillRunning, job2) = queue.startNext()
+        queue = stillRunning
+        assertNull(job2)
+        assertEquals(1, queue.jobs.count { it.status == RecognitionJobStatus.RUNNING })
+    }
+
+    @Test
+    fun progressAndCompletionKeepResultAndScoreLink() {
+        var queue = RecognitionQueue<String>()
+        queue = queue.enqueue(file(), 2, 4, "original-1").first
+        val started = queue.startNext()
+        val job = assertNotNull(started.second)
+        queue = started.first.progress(job.id, "识别音符 3/10")
+
+        assertEquals(51, recognitionProgressPercent("识别音符 3/10"))
+        assertEquals(35, recognitionProgressPercent("检测到 4 个谱表，识别音符"))
+        assertEquals(98, recognitionProgressPercent("乐理校验"))
+        assertTrue(queue.headline.contains("1/1"))
+        assertTrue(queue.headline.endsWith("51%"))
+
+        queue = queue.complete(job.id, "model", "mx-1")
+        val done = queue.jobs.single()
+        assertEquals(RecognitionJobStatus.DONE, done.status)
+        assertEquals("model", done.result)
+        assertEquals("mx-1", done.scoreId)
+        assertEquals(1, queue.doneCount)
+        assertEquals("识别完成 1 页", queue.headline)
+
+        // 已完成的页不重复识别。
+        assertNull(queue.startNext().second)
+    }
+
+    @Test
+    fun failureKeepsOriginalIdAndRetryResetsIt() {
+        var queue = RecognitionQueue<String>()
+        queue = queue.enqueue(file(), 0, 1, "original-1").first
+        val started = queue.startNext()
+        val job = assertNotNull(started.second)
+        queue = started.first.fail(job.id, "未检测到五线谱")
+
+        val failed = queue.jobs.single()
+        assertEquals(RecognitionJobStatus.FAILED, failed.status)
+        assertEquals("original-1", failed.originalId)
+        assertNull(failed.result)
+        assertEquals("未检测到五线谱", failed.message)
+        assertEquals(1, queue.failedCount)
+
+        queue = queue.retry(job.id)
+        val retried = queue.jobs.single()
+        assertEquals(RecognitionJobStatus.QUEUED, retried.status)
+        assertEquals("original-1", retried.originalId)
+        assertNull(retried.message)
+        assertEquals(1, queue.queuedCount)
+    }
+
+    @Test
+    fun cancelSupportsQueuedAndRunningPagesAndClearKeepsActive() {
+        var queue = RecognitionQueue<String>()
+        queue = queue.enqueue(file(), 0, 2, "original-1").first
+        queue = queue.enqueue(file(), 1, 2, "original-1").first
+        val started = queue.startNext()
+        val running = assertNotNull(started.second)
+        queue = started.first.cancel(running.id)
+        assertEquals(RecognitionJobStatus.CANCELLED, queue.jobs.first().status)
+
+        // 取消运行项后可以继续下一项。
+        val next = queue.startNext().second
+        assertEquals(1, next?.pageIndex)
+
+        queue = queue.cancel(queue.jobs[1].id)
+        queue = queue.clearFinished()
+        assertTrue(queue.jobs.isEmpty())
+
+        var removeQueue = RecognitionQueue<String>()
+        removeQueue = removeQueue.enqueue(file(), 0, 1).first
+        val removeStarted = removeQueue.startNext()
+        val removeJob = assertNotNull(removeStarted.second)
+        removeQueue = removeStarted.first.remove(removeJob.id)
+        // 运行中不允许移除，避免后台还在写一个已删除的任务。
+        assertEquals(1, removeQueue.jobs.size)
+        removeQueue = removeQueue.fail(removeJob.id, "x").remove(removeJob.id)
+        assertTrue(removeQueue.jobs.isEmpty())
+    }
+}
