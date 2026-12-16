@@ -408,6 +408,102 @@ object ProofreadingEdits {
     }
 
     /**
+     * 校对页“音名直选”：把所选音的书写音高改成 [step] + [alter]。
+     *
+     * 八度保持当前书写八度不变，之后可用现成的 ±8度 调八度。保留谱号八度位移
+     * （如吉他 8vb：书写 C4 实音 C3），
+     * 只改 `pitch_midi` 与 `step/alter/octave/pitch_name`，不动时值、onset、指法、
+     * 连音线与延音状态。与 [transposeNote] 相同：所选音属于完整的延音链时整条链一起
+     * 改到同一音高与拼写；受影响小节重算临时记号显示。
+     * 休止符、装饰音、缺音高/拼写、未知音、alter 超出 -2..2、或目标超出 0..127 返回 null；
+     * 目标与现状完全相同返回原乐谱（不升修订号）。
+     */
+    fun setNotePitch(score: Score, noteId: String, step: PitchStep, alter: Int): Score? {
+        if (alter !in -2..2) return null
+        val event = findEvent(score, noteId) ?: return null
+        if (event.is_rest || event.is_grace) return null
+        val oldSounding = event.pitch_midi ?: return null
+        val oldWritten = writtenMidiOf(event) ?: return null
+        val oldOctave = event.octave ?: return null
+        val pitchClass = naturalPitchClass(step) + alter
+        val targetOctave = oldOctave
+        val targetWritten = 12 * (targetOctave + 1) + pitchClass
+        if (targetWritten !in 0..127) return null
+        val targetSounding = targetWritten - (oldWritten - oldSounding)
+        if (targetSounding !in 0..127) return null
+
+        val groupId = event.tie?.tie_group_id?.takeIf { it.isNotBlank() }
+        val tieMembers = if (groupId == null) {
+            emptyList()
+        } else {
+            score.measures.flatMap { it.voices }.flatMap { it.events }
+                .filter { it.tie?.tie_group_id == groupId }
+        }
+        // 与 transposeNote 同一口径：链内有休止符/装饰音或缺音高/拼写时只改当前音，
+        // 避免把不完整的事件也写成目标音高。
+        val syncIds = if (
+            tieMembers.size > 1 &&
+            tieMembers.all {
+                !it.is_rest && !it.is_grace && it.pitch_midi != null && it.step != null && it.octave != null
+            }
+        ) {
+            tieMembers.mapTo(HashSet()) { it.note_id }
+        } else {
+            setOf(noteId)
+        }
+        val currentEvents = score.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { it.note_id in syncIds }
+        val unchanged = currentEvents.isNotEmpty() && currentEvents.all {
+            it.pitch_midi == targetSounding &&
+                it.step == step &&
+                it.alter == alter &&
+                it.octave == targetOctave
+        }
+        if (unchanged) return score
+
+        val suffix = when {
+            alter > 0 -> "#".repeat(alter)
+            alter < 0 -> "b".repeat(-alter)
+            else -> ""
+        }
+        val name = "${step.wire}$suffix$targetOctave"
+        val candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(
+                            events = voice.events.map { e ->
+                                if (e.note_id !in syncIds) {
+                                    e
+                                } else {
+                                    e.copy(
+                                        pitch_midi = targetSounding,
+                                        pitch_name = name,
+                                        step = step,
+                                        alter = alter,
+                                        octave = targetOctave,
+                                        accidental_display = null,
+                                    )
+                                }
+                            },
+                        )
+                    },
+                )
+            },
+        )
+        val affectedMeasures = score.measures.mapIndexedNotNull { index, measure ->
+            val touched = measure.voices.any { voice -> voice.events.any { it.note_id in syncIds } }
+            index.takeIf { touched }
+        }
+        var result = candidate
+        for (index in affectedMeasures) {
+            result = normalizeAccidentals(result, index)
+        }
+        return result
+    }
+
+    /**
      * 所选音可切换的等音写法。
      *
      * 只有带升降号的音才提供另一个常用写法（如 C♯4 ↔ D♭4、E♯4 → F4、C♭4 → B3）；
@@ -2585,17 +2681,19 @@ object ProofreadingEdits {
     private fun writtenMidiOf(event: Event): Int? {
         val step = event.step ?: return null
         val octave = event.octave ?: return null
-        val semitone = when (step) {
-            PitchStep.C -> 0
-            PitchStep.D -> 2
-            PitchStep.E -> 4
-            PitchStep.F -> 5
-            PitchStep.G -> 7
-            PitchStep.A -> 9
-            PitchStep.B -> 11
-        }
+        val semitone = naturalPitchClass(step)
         val value = 12 * (octave + 1) + semitone + (event.alter ?: 0)
         return value.takeIf { it in 0..127 }
+    }
+
+    private fun naturalPitchClass(step: PitchStep): Int = when (step) {
+        PitchStep.C -> 0
+        PitchStep.D -> 2
+        PitchStep.E -> 4
+        PitchStep.F -> 5
+        PitchStep.G -> 7
+        PitchStep.A -> 9
+        PitchStep.B -> 11
     }
 
     private fun fifthsAt(score: Score, measureIndex: Int): Int =

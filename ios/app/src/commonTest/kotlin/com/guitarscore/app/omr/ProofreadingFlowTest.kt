@@ -1158,6 +1158,136 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun directPitchSelectionKeepsOctaveAnd8vbAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val first = score.measures.first().voices.first().events.first { !it.is_rest }
+        assertEquals(48, first.pitch_midi, "written C4 under an 8vb clef sounds C3")
+
+        // 当前书写 C4：点 G 保持八度不变 → G4（书写 67、实音 55），不是 G3。
+        val g = assertNotNull(ProofreadingEdits.setNotePitch(score, first.note_id, PitchStep.G, 0))
+        val gNote = g.measures.first().voices.first().events.first { it.note_id == first.note_id }
+        assertEquals("G4", gNote.pitch_name)
+        assertEquals(PitchStep.G, gNote.step)
+        assertEquals(0, gNote.alter)
+        assertEquals(4, gNote.octave)
+        assertEquals(55, gNote.pitch_midi, "8vb shift stays 12 semitones")
+        assertEquals(score.score_revision + 1, g.score_revision)
+
+        // G4 点 B：八度不变 → B4。
+        val b = assertNotNull(ProofreadingEdits.setNotePitch(g, first.note_id, PitchStep.B, 0))
+        val bNote = b.measures.first().voices.first().events.first { it.note_id == first.note_id }
+        assertEquals("B4", bNote.pitch_name)
+        assertEquals(PitchStep.B, bNote.step)
+        assertEquals(59, bNote.pitch_midi)
+
+        // 降 B♭4：书写 70、实音 58，并显式写降号。
+        val flat = assertNotNull(ProofreadingEdits.setNotePitch(b, first.note_id, PitchStep.B, -1))
+        val flatNote = flat.measures.first().voices.first().events.first { it.note_id == first.note_id }
+        assertEquals("Bb4", flatNote.pitch_name)
+        assertEquals(58, flatNote.pitch_midi)
+        assertEquals(AccidentalDisplay.FLAT, flatNote.accidental_display)
+
+        // 同一目标再次设置原样返回：不升修订号、不进撤销栈。
+        val unchanged = assertNotNull(ProofreadingEdits.setNotePitch(flat, first.note_id, PitchStep.B, -1))
+        assertEquals(flat, unchanged)
+        assertEquals(flat.score_revision, unchanged.score_revision)
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(flat).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val again = reparsed.measures.first().voices.first().events.first { !it.is_rest }
+        assertEquals("Bb4", again.pitch_name)
+        assertEquals(58, again.pitch_midi)
+        assertEquals(-1, again.alter)
+
+        val rest = score.measures.first().voices.first().events.first { it.is_rest }
+        assertNull(ProofreadingEdits.setNotePitch(score, rest.note_id, PitchStep.G, 0), "rests have no pitch")
+        assertNull(ProofreadingEdits.setNotePitch(score, "missing-note", PitchStep.G, 0))
+        assertNull(
+            ProofreadingEdits.setNotePitch(score, first.note_id, PitchStep.G, 3),
+            "double accidentals beyond alter -2..2 are rejected",
+        )
+        val highOctave = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(
+                            events = voice.events.map { e ->
+                                if (e.note_id == first.note_id) {
+                                    e.copy(
+                                        step = PitchStep.C,
+                                        alter = 0,
+                                        octave = 9,
+                                        pitch_midi = 108,
+                                        pitch_name = "C9",
+                                    )
+                                } else {
+                                    e
+                                }
+                            },
+                        )
+                    },
+                )
+            },
+        )
+        assertNull(
+            ProofreadingEdits.setNotePitch(highOctave, first.note_id, PitchStep.B, 0),
+            "keeping octave 9 and choosing B would exceed written MIDI 127",
+        )
+    }
+
+    @Test
+    fun directPitchSelectionMovesWholeTieChainAndLeavesOtherNotesAlone() {
+        val base = MusicXmlScoreParser().parse(tieEditingXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val first = base.measures[0].voices[0].events.filter { !it.is_rest }[0]
+        val second = base.measures[0].voices[0].events.filter { !it.is_rest }[1]
+        val third = base.measures[0].voices[0].events.filter { !it.is_rest }[2]
+        val nextMeasure = base.measures[1].voices[0].events.first()
+        val s1 = assertNotNull(ProofreadingEdits.addTie(base, first.note_id, second.note_id))
+        val s2 = assertNotNull(ProofreadingEdits.addTie(s1, second.note_id, third.note_id))
+        val tied = assertNotNull(ProofreadingEdits.addTie(s2, third.note_id, nextMeasure.note_id))
+
+        // 从链尾选中直选 D♯4：四音链（跨小节）都改成 D♯4（书写 63、实音 51）。
+        val edited = assertNotNull(ProofreadingEdits.setNotePitch(tied, nextMeasure.note_id, PitchStep.D, 1))
+        val notes = edited.measures.flatMap { it.voices }.flatMap { it.events }.filter { !it.is_rest }
+        assertEquals(4, notes.size)
+        assertTrue(notes.all { it.pitch_name == "D#4" && it.pitch_midi == 51 && it.alter == 1 && it.octave == 4 })
+        assertTrue(notes.all { it.step == PitchStep.D })
+        assertTrue(notes.all { it.tie?.tie_group_id != null }, "tie group survives a direct pitch change")
+        assertEquals(1, notes.count { it.tie!!.is_tie_start && !it.tie!!.is_tie_stop })
+        assertEquals(1, notes.count { it.tie!!.is_tie_stop && !it.tie!!.is_tie_start })
+        assertEquals(tied.score_revision + 1, edited.score_revision)
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.severity == IssueSeverity.ERROR },
+            "直选音高同步延音链后不应出现校验错误：${ScoreSemantics.validate(edited)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedNotes = reparsed.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { !it.is_rest }
+        assertEquals(listOf("D#4", "D#4", "D#4", "D#4"), reparsedNotes.map { it.pitch_name })
+        assertTrue(reparsedNotes.all { it.pitch_midi == 51 && it.alter == 1 })
+        assertEquals(4, reparsedNotes.count { it.tie?.tie_group_id != null })
+
+        // 未连延音线的同音高音不受影响。
+        val solo = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val soloNotes = solo.measures.first().voices.first().events.filter { !it.is_rest }
+        val soloFirst = soloNotes.first()
+        val changed = assertNotNull(ProofreadingEdits.setNotePitch(solo, soloFirst.note_id, PitchStep.E, 0))
+        val changedNotes = changed.measures.first().voices.first().events.filter { !it.is_rest }
+        assertEquals("E4", changedNotes.first { it.note_id == soloFirst.note_id }.pitch_name)
+        assertTrue(
+            changedNotes.filter { it.note_id != soloFirst.note_id }.all { it.pitch_name == "C4" },
+            "untied notes keep their own pitch",
+        )
+    }
+
+    @Test
     fun enharmonicSpellingTogglesSharpAndFlatWithoutChangingSound() {
         val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val events = score.measures.first().voices.first().events

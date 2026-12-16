@@ -97,6 +97,7 @@ import com.guitarscore.core.audio.PracticeMark
 import com.guitarscore.core.audio.PracticeDigest
 import com.guitarscore.core.audio.PracticeLiveSnapshot
 import com.guitarscore.contract.Judgement
+import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Strictness
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackLoop
@@ -760,6 +761,13 @@ fun GuitarScoreApp(
             onTransposeNote = { noteId, semitones ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.transposeNote(current.model.score, noteId, semitones)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
+            onSetNotePitch = { noteId, step, alter ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.setNotePitch(current.model.score, noteId, step, alter)
                 if (fixed != null) {
                     omrState = current.withEditedScore(fixed)
                 }

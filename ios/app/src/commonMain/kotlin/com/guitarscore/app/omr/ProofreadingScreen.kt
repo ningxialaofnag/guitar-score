@@ -66,6 +66,7 @@ import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.KeySignature
+import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.Slur
 import com.guitarscore.contract.SlurKind
@@ -98,6 +99,7 @@ internal fun ProofreadingScreen(
     onFixSlur: (Issue) -> Unit,
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
+    onSetNotePitch: (String, PitchStep, Int) -> Unit,
     onToggleNoteSpelling: (String) -> Unit,
     onDeleteNote: (String) -> Unit,
     onDeleteMeasure: (Int) -> Unit,
@@ -203,6 +205,7 @@ internal fun ProofreadingScreen(
                 onFixSlur = onFixSlur,
                 onToggleAck = onToggleAck,
                 onTransposeNote = onTransposeNote,
+                onSetNotePitch = onSetNotePitch,
                 onToggleNoteSpelling = onToggleNoteSpelling,
                 onDeleteNote = onDeleteNote,
                 onDeleteMeasure = onDeleteMeasure,
@@ -484,6 +487,7 @@ private fun ReadyPanel(
     onFixSlur: (Issue) -> Unit,
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
+    onSetNotePitch: (String, PitchStep, Int) -> Unit,
     onToggleNoteSpelling: (String) -> Unit,
     onDeleteNote: (String) -> Unit,
     onDeleteMeasure: (Int) -> Unit,
@@ -688,6 +692,10 @@ private fun ReadyPanel(
                     durationTick = selectedEvent.duration_tick,
                     ticksPerQuarter = model.score.ticks_per_quarter,
                     onTranspose = onTransposeNote,
+                    currentStep = selectedEvent.step,
+                    currentAlter = selectedEvent.alter ?: 0,
+                    currentOctave = selectedEvent.octave,
+                    onSetPitch = { step, alter -> onSetNotePitch(selectedId, step, alter) },
                     spellingAlternative = ProofreadingEdits.enharmonicSpelling(model.score, selectedId),
                     onToggleSpelling = { onToggleNoteSpelling(selectedId) },
                     onDelete = { onDeleteNote(selectedId) },
@@ -1764,6 +1772,10 @@ private fun NoteEditControls(
     durationTick: Long,
     ticksPerQuarter: Int,
     onTranspose: (String, Int) -> Unit,
+    currentStep: PitchStep?,
+    currentAlter: Int,
+    currentOctave: Int?,
+    onSetPitch: (PitchStep, Int) -> Unit,
     spellingAlternative: NoteSpelling?,
     onToggleSpelling: () -> Unit,
     onDelete: () -> Unit,
@@ -1777,6 +1789,7 @@ private fun NoteEditControls(
 ) {
     val midi = pitchMidi ?: 0
     val pitchEditable = !isRest && !isGrace && pitchMidi != null
+    val directPitchEditable = pitchEditable && currentStep != null && currentOctave != null
     val restInsertable = !isGrace && durationTick > 0L
     val shorter = if (isGrace) null else ProofreadingEdits.adjacentDuration(durationTick, ticksPerQuarter, -1)
     val longer = if (isGrace) null else ProofreadingEdits.adjacentDuration(durationTick, ticksPerQuarter, 1)
@@ -1791,6 +1804,52 @@ private fun NoteEditControls(
         SmallButton("−半音", pitchEditable && midi - 1 in 0..127) { onTranspose(noteId, -1) }
         SmallButton("＋半音", pitchEditable && midi + 1 in 0..127) { onTranspose(noteId, 1) }
         SmallButton("＋8度", pitchEditable && midi + 12 in 0..127) { onTranspose(noteId, 12) }
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(text = "音名", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
+        for (step in PitchStep.values()) {
+            SmallButton(
+                text = if (currentStep == step) "${step.wire}✓" else step.wire,
+                enabled = directPitchEditable,
+            ) { onSetPitch(step, 0) }
+        }
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(text = "升降", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
+        val natural = currentStep
+        SmallButton(
+            text = if (currentAlter == 0) "还原✓" else "还原",
+            enabled = directPitchEditable && natural != null,
+        ) { natural?.let { onSetPitch(it, 0) } }
+        SmallButton(
+            text = if (currentAlter == 1) "升♯✓" else "升♯",
+            enabled = directPitchEditable && natural != null,
+        ) { natural?.let { onSetPitch(it, 1) } }
+        SmallButton(
+            text = if (currentAlter == -1) "降♭✓" else "降♭",
+            enabled = directPitchEditable && natural != null,
+        ) { natural?.let { onSetPitch(it, -1) } }
+        BasicText(
+            text = when {
+                isRest -> "休止符没有音名"
+                isGrace -> "装饰音不改音高"
+                directPitchEditable ->
+                    "点音名改成同名音（八度不变），再点升降；八度用上方 ±8度"
+                else -> "缺少音名拼写，无法直选"
+            },
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.weight(1f),
+        )
     }
     if (tieLinked) {
         Spacer(Modifier.height(2.dp))
