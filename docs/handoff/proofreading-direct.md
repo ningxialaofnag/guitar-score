@@ -1,5 +1,7 @@
 # 校对页直接操作重做（T-0507 第 48 批）
 
+> 第二轮 5 条定稿与自动修复可见见 [proofreading-direct-2.md](proofreading-direct-2.md)（第 49 批）。
+
 > 2026-12-16 · A4/A6 · ios/app commonMain（iPad / Android 共用）
 > 静态原型：[proofreading-redesign-v1-main.png](assets/proofreading-redesign-v1-main.png)、
 > [proofreading-redesign-v1-interactions.png](assets/proofreading-redesign-v1-interactions.png)；
