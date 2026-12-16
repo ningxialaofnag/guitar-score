@@ -76,8 +76,8 @@ class LayoutContractEdgeTest {
         // 0.28.0：L-D6c 补记 延音线/连音线弧参与纵向实测（撑高留白/gap，改分页）。
         // 0.29.0：L-D6c 补记二 同侧重叠弧错层（更长的弧增大拱高让开里面已放的弧）。
         // 0.31.0：L-D15 六线谱自身延音/连音弧与 H/P/sl. 技法字母（弧带）。
-        // 0.34.0：整改 A-1 排版基线（线宽/符头/附点/品位数字/六线谱弦距按 ss 比例放大）。
-        assertEquals("layout-engine/0.34.0", withOverride.built_from.engine_version)
+        // 0.35.0：A-2 行首弦名/小节号；A-1 排版基线仍在。
+        assertEquals("layout-engine/0.35.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))

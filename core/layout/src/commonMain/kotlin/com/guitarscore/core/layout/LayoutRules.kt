@@ -80,6 +80,11 @@ package com.guitarscore.core.layout
  *   1.2 ss 下限）。同时放大圈号/ pima 的可读性。
  * @property text_char_width_spaces 单个文字字符的估算 advance（space）。**只用于排版
  *   留白，不用于判定字号**（spike：advance 不能用来判字号）；随字号同比从 0.62 调到 0.84。
+ * @property tab_string_name_gap_spaces 六线谱左侧弦名与弦线起点的水平间隙（space）。
+ *   弦名右对齐在这个间隙左侧；不参与 `event_x` 与横向断行。
+ * @property measure_number_gap_spaces 行首小节号与谱号占位左缘的水平间隙（space）。
+ * @property measure_number_top_gap_spaces 行首小节号盒底与五线谱首线的垂直间隙（space）。
+ *   小节号放在行首左侧、五线谱上方；不占 event_x。
  * @property staff_line_thickness_spaces 谱线粗（space），整改 A-1 取 **1/8 = 0.125**。
  * @property barline_thickness_spaces 小节线粗（space）。
  * @property clef_width_spaces 谱号占位宽（space）。**2.8 而不是 2.0**：占位盒的语义是
@@ -218,6 +223,9 @@ data class LayoutRules(
     val notehead_height_spaces: Double = 1.00,
     val text_font_height_spaces: Double = 1.75,
     val text_char_width_spaces: Double = 0.84,
+    val tab_string_name_gap_spaces: Double = 0.30,
+    val measure_number_gap_spaces: Double = 0.30,
+    val measure_number_top_gap_spaces: Double = 0.25,
     val tab_marker_gap_font_heights: Double = 0.30,
     val staff_line_thickness_spaces: Double = 0.125,
     val barline_thickness_spaces: Double = 0.125,
@@ -320,6 +328,15 @@ data class LayoutRules(
         require(text_font_height_spaces > 0.0 && text_char_width_spaces > 0.0) { "文字尺寸必须 > 0" }
         require(tab_technique_label_height_spaces > 0.0) {
             "tab_technique_label_height_spaces 必须 > 0，实际 $tab_technique_label_height_spaces"
+        }
+        require(tab_string_name_gap_spaces >= 0.0) {
+            "tab_string_name_gap_spaces 不能为负，实际 $tab_string_name_gap_spaces"
+        }
+        require(measure_number_gap_spaces >= 0.0) {
+            "measure_number_gap_spaces 不能为负，实际 $measure_number_gap_spaces"
+        }
+        require(measure_number_top_gap_spaces >= 0.0) {
+            "measure_number_top_gap_spaces 不能为负，实际 $measure_number_top_gap_spaces"
         }
         require(dynamic_height_spaces > 0.0) {
             "dynamic_height_spaces 必须 > 0，实际 $dynamic_height_spaces"
@@ -510,7 +527,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.22.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.23.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -529,7 +546,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.22.0-space2.88mm",
+            rules_version = "layout-rules/1.23.0-space2.88mm",
         )
     }
 }

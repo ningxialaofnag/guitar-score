@@ -217,6 +217,53 @@ class RendererContractTest {
     }
 
     @Test
+    fun fret_number_outline_is_drawn_around_the_string_cut() {
+        val sys = SyntheticSystems.simple(listOf(10.0))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, target.rects.count { it.color == rules.paper }, "每列先切一个白底断口")
+        assertEquals(4, target.rects.count { it.color == rules.ink }, "断口外四边描深色细边")
+    }
+
+    @Test
+    fun a2_string_names_and_measure_numbers_right_align_to_their_glyph_boxes() {
+        val stringName = Glyph(
+            glyph_id = "g-string",
+            kind = "string_name",
+            x = 40.0,
+            y = 100.0,
+            width = 5.0,
+            height = 10.0,
+            text = "e",
+            event_linear_index = null,
+        )
+        val measureNumber = Glyph(
+            glyph_id = "g-measure",
+            kind = "measure_number",
+            x = 30.0,
+            y = 20.0,
+            width = 20.0,
+            height = 10.0,
+            text = "12",
+            event_linear_index = null,
+        )
+        val sys = SyntheticSystems.simple(listOf(100.0), extraGlyphs = listOf(stringName, measureNumber))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        for (glyph in listOf(stringName, measureNumber)) {
+            val op = target.texts.single { it.face == FontFace.TEXT && it.text == glyph.text }
+            assertEquals(
+                glyph.x + glyph.width,
+                op.x + font.advance(op.text, op.em, FontFace.TEXT),
+                exact,
+                "A-2 文本必须右对齐到排版盒右缘（${glyph.kind}）",
+            )
+        }
+    }
+
+    @Test
     fun left_finger_uses_smufl_fingering_not_circled_digits() {
         val sys = SyntheticSystems.simple(listOf(10.0))
         val target = RecordingRenderTarget()

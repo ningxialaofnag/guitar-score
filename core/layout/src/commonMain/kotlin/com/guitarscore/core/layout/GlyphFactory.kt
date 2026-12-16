@@ -330,7 +330,37 @@ internal class GlyphFactory(
                     eventLinearIndex = null,
                 )
             }
+            // A-2：弦名放在六线谱左侧、谱线起点之前；不参与 event_x/横向断行。
+            // 六根弦从上到下固定 e B G D A E（第 1 弦最细，大写表示低音弦）。
+            val stringNames = listOf("e", "B", "G", "D", "A", "E")
+            val stringNameWidth = rules.text_char_width_spaces * space
+            val stringNameGap = rules.tab_string_name_gap_spaces * space
+            for (index in 0 until minOf(rules.tab_string_count, stringNames.size)) {
+                val lineY = vertical.tabLineY(index + 1) ?: continue
+                drafts.addDraft(
+                    kind = "string_name",
+                    x = leftMargin - stringNameWidth - stringNameGap,
+                    y = lineY - textHeight / 2.0,
+                    width = stringNameWidth,
+                    height = textHeight,
+                    text = stringNames[index],
+                    eventLinearIndex = null,
+                )
+            }
         }
+        // A-2：每行左上角标本行第一个小节号。位置在谱号左侧、五线谱上方，
+        // 不占 event_x，也不参与符头/标记避让；NONE 纯五线谱同样保留。
+        val measureNumberText = (slice.measure_from + 1).toString()
+        val measureNumberWidth = measureNumberText.length * rules.text_char_width_spaces * space
+        drafts.addDraft(
+            kind = "measure_number",
+            x = leftMargin - measureNumberWidth - rules.measure_number_gap_spaces * space,
+            y = vertical.staff_top - textHeight - rules.measure_number_top_gap_spaces * space,
+            width = measureNumberWidth,
+            height = textHeight,
+            text = measureNumberText,
+            eventLinearIndex = null,
+        )
         // 3) 谱号占位（真正的 G 谱号由渲染层按 SMuFL 4 space 尺度画）
         //    占位宽 2.8 space 覆盖 Bravura 墨迹实宽 2.68 space；首列中心由排版放在
         //    `clef_inset + clef_width + clef_first_column_gap` 之后（LayoutRules），

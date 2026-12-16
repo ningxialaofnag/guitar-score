@@ -104,6 +104,9 @@ internal class SystemPainter(
                 KIND_TAB_TECHNIQUE -> drawPosition(glyph, frame, target)
                 // L-D16：和弦名左对齐在 event_x；盒宽只用于重叠检测/叠层。
                 KIND_CHORD_SYMBOL -> drawChordSymbol(glyph, frame, target)
+                // A-2：六线谱左侧弦名与行首小节号；排版层给盒，渲染层只按盒右缘对齐。
+                KIND_STRING_NAME, KIND_MEASURE_NUMBER ->
+                    drawRightAlignedText(glyph, frame, target)
                 else -> {
                     // 契约里还有 other 等 kind，排版层尚未产出。
                     // 不认识的 kind 一律跳过并记账——不猜、不抛，保证排版层新增字形时渲染不会崩。
@@ -444,13 +447,24 @@ internal class SystemPainter(
 
         if (rules.cut_string_line_under_fret) {
             val pad = frame.dy(rules.fret_hole_padding_spaces * space)
+            val holeX = penX + ink.left - pad
+            val holeY = baselineY + ink.top - pad
+            val holeWidth = ink.width + 2 * pad
+            val holeHeight = ink.height + 2 * pad
             target.fillRect(
-                x = penX + ink.left - pad,
-                y = baselineY + ink.top - pad,
-                width = ink.width + 2 * pad,
-                height = ink.height + 2 * pad,
+                x = holeX,
+                y = holeY,
+                width = holeWidth,
+                height = holeHeight,
                 color = rules.paper,
             )
+            if (rules.fret_digit_outline) {
+                val stroke = frame.stroke(rules.fret_digit_outline_stroke_spaces * space)
+                target.fillRect(holeX, holeY, holeWidth, stroke, rules.ink)
+                target.fillRect(holeX, holeY + holeHeight - stroke, holeWidth, stroke, rules.ink)
+                target.fillRect(holeX, holeY, stroke, holeHeight, rules.ink)
+                target.fillRect(holeX + holeWidth - stroke, holeY, stroke, holeHeight, rules.ink)
+            }
         }
         target.text(text, penX, baselineY, em, FontFace.TEXT, rules.ink)
         return true
@@ -516,6 +530,25 @@ internal class SystemPainter(
         val centerY = frame.py(glyph.y + glyph.height / 2.0)
         val baselineY = centerY + font.capHeight(em, FontFace.TEXT) / 2.0
         target.text(text, frame.px(glyph.x), baselineY, em, FontFace.TEXT, rules.ink)
+        return true
+    }
+
+    /** A-2 行首/弦名类文本：排版盒的右缘是锚点，按实际 advance 右对齐。 */
+    private fun drawRightAlignedText(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
+        val text = glyph.text?.trim() ?: return false
+        if (text.isEmpty()) return false
+        val em = frame.dy(emFor(glyph))
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        val baselineY = centerY + font.capHeight(em, FontFace.TEXT) / 2.0
+        val right = frame.px(glyph.x + glyph.width)
+        target.text(
+            text = text,
+            x = right - font.advance(text, em, FontFace.TEXT),
+            baselineY = baselineY,
+            em = em,
+            face = FontFace.TEXT,
+            color = rules.ink,
+        )
         return true
     }
 
@@ -707,6 +740,8 @@ internal class SystemPainter(
         const val KIND_TAB_SLUR = "tab_slur"
         const val KIND_TAB_TECHNIQUE = "tab_technique"
         const val KIND_CHORD_SYMBOL = "chord_symbol"
+        const val KIND_STRING_NAME = "string_name"
+        const val KIND_MEASURE_NUMBER = "measure_number"
 
         /** L-D6f 斜符杠的 `Glyph.text` 前缀：后跟每 px 横向位移的千分比。 */
         const val SLOPE_PREFIX = "s:"
