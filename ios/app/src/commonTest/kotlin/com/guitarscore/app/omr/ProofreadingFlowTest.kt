@@ -103,6 +103,50 @@ private fun chromaticPairXml(): String = """
     </score-partwise>
 """.trimIndent()
 
+/** 三连 C4 + 休止 + 下一小节整小节 C4：用于新建/延长/删除延音线测试。 */
+private fun tieEditingXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>tie editing</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+      </attributes>
+""",
+    )
+    repeat(3) {
+        append(
+            """      <note>
+        <pitch><step>C</step><octave>4</octave></pitch>
+        <duration>1</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+""",
+        )
+    }
+    append(restXml())
+    append(
+        """    </measure>
+    <measure number="2">
+      <note>
+        <pitch><step>C</step><octave>4</octave></pitch>
+        <duration>4</duration>
+        <voice>1</voice>
+        <type>whole</type>
+      </note>
+    </measure>
+  </part>
+</score-partwise>
+""",
+    )
+}
+
 /** 两个 9/8 小节（每小节 9 个八分音符），但拍号被写成 4/4：用于拍号修正测试。 */
 private fun nineEightMeasuresXml(): String = buildString {
     append(
@@ -2813,6 +2857,229 @@ class ProofreadingFlowTest {
         )
         assertEquals(3, reparsed.measures.size)
         assertEquals(listOf("1", "2", "3"), reparsed.measures.map { it.number })
+    }
+
+    @Test
+    fun addTieConnectsAdjacentSamePitchClearsStopRightFingerAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(
+            tieEditingXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val sounding = score.measures[0].voices[0].events.filter { !it.is_rest }
+        assertEquals(3, sounding.size)
+        val first = sounding[0]
+        val second = sounding[1]
+        val third = sounding[2]
+        assertEquals(first.pitch_midi, second.pitch_midi)
+        assertNull(ProofreadingEdits.addTieBlockReason(score, first.note_id, second.note_id))
+
+        val withRight = assertNotNull(
+            ProofreadingEdits.applyRightHandFingering(score, second.note_id, "i"),
+        )
+        val tied = assertNotNull(
+            ProofreadingEdits.addTie(withRight, first.note_id, second.note_id),
+        )
+        val after = tied.measures[0].voices[0].events.associateBy { it.note_id }
+        val firstAfter = after.getValue(first.note_id)
+        val secondAfter = after.getValue(second.note_id)
+        assertTrue(firstAfter.tie!!.is_tie_start && !firstAfter.tie!!.is_tie_stop)
+        assertTrue(secondAfter.tie!!.is_tie_stop && !secondAfter.tie!!.is_tie_start)
+        assertEquals(firstAfter.tie!!.tie_group_id, secondAfter.tie!!.tie_group_id)
+        assertNull(secondAfter.right_finger, "延音终点右手必须为空（F-03）")
+        assertNull(after.getValue(third.note_id).tie)
+        assertEquals(withRight.score_revision + 1, tied.score_revision)
+        assertTrue(
+            ScoreSemantics.validate(tied).none { it.severity == IssueSeverity.ERROR },
+            "新建延音线不应引入乐理错误：${ScoreSemantics.validate(tied)}",
+        )
+
+        // A tie must go to the next same-pitch event: skipping the second C4 is refused.
+        val skipped = assertNotNull(ProofreadingEdits.addTieBlockReason(score, first.note_id, third.note_id))
+        assertTrue(skipped.contains("同音高的音"), "应指出中间还有同音：$skipped")
+        assertNull(ProofreadingEdits.addTie(score, first.note_id, third.note_id))
+        assertNull(ProofreadingEdits.addTie(score, second.note_id, first.note_id))
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(tied).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedNotes = reparsed.measures[0].voices[0].events.filter { !it.is_rest }
+        assertEquals(3, reparsedNotes.size)
+        assertTrue(reparsedNotes[0].tie?.is_tie_start == true)
+        assertTrue(reparsedNotes[1].tie?.is_tie_stop == true)
+        assertEquals(reparsedNotes[0].tie?.tie_group_id, reparsedNotes[1].tie?.tie_group_id)
+        assertNull(reparsedNotes[2].tie)
+        assertTrue(
+            ScoreSemantics.validate(reparsed).none { it.severity == IssueSeverity.ERROR },
+            "导出再导入后延音线不应变成错误：${ScoreSemantics.validate(reparsed)}",
+        )
+    }
+
+    @Test
+    fun addTieExtendsChainAcrossMeasuresAndDeleteTieClearsWholeChain() {
+        val score = MusicXmlScoreParser().parse(
+            tieEditingXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val first = score.measures[0].voices[0].events.first { !it.is_rest }
+        val second = score.measures[0].voices[0].events.filter { !it.is_rest }[1]
+        val third = score.measures[0].voices[0].events.filter { !it.is_rest }[2]
+        val nextMeasure = score.measures[1].voices[0].events.first()
+        assertNull(ProofreadingEdits.addTieBlockReason(score, second.note_id, third.note_id))
+
+        val s1 = assertNotNull(ProofreadingEdits.addTie(score, first.note_id, second.note_id))
+        val s2 = assertNotNull(ProofreadingEdits.addTie(s1, second.note_id, third.note_id))
+        val s3 = assertNotNull(ProofreadingEdits.addTie(s2, third.note_id, nextMeasure.note_id))
+        val all = s3.measures.flatMap { it.voices }.flatMap { it.events }.associateBy { it.note_id }
+        val group = all.getValue(first.note_id).tie!!.tie_group_id
+        assertTrue(
+            all.getValue(second.note_id).tie!!.let { it.is_tie_start && it.is_tie_stop },
+            "链中间的延音线成员应同时是终点与起点",
+        )
+        assertTrue(
+            all.getValue(third.note_id).tie!!.let { it.is_tie_start && it.is_tie_stop },
+        )
+        assertTrue(
+            all.getValue(nextMeasure.note_id).tie!!.let { it.is_tie_stop && !it.is_tie_start },
+        )
+        listOf(first, second, third, nextMeasure).forEach { note ->
+            assertEquals(group, all.getValue(note.note_id).tie?.tie_group_id)
+        }
+        assertTrue(
+            ScoreSemantics.validate(s3).none { it.severity == IssueSeverity.ERROR },
+            "跨小节四音延音链不应引入乐理错误：${ScoreSemantics.validate(s3)}",
+        )
+
+        // 已连出延音线的起点、已属于延音线的终点都不能再连一次。
+        assertNotNull(ProofreadingEdits.addTieBlockReason(s3, first.note_id, nextMeasure.note_id))
+        assertNotNull(ProofreadingEdits.addTieBlockReason(s3, first.note_id, second.note_id))
+
+        val cleared = assertNotNull(ProofreadingEdits.deleteTie(s3, group))
+        assertTrue(
+            cleared.measures.flatMap { it.voices }.flatMap { it.events }.all { it.tie == null },
+            "删除延音线要清除整条链，不能留下半截",
+        )
+        assertTrue(
+            ScoreSemantics.validate(cleared).none { it.severity == IssueSeverity.ERROR },
+            "删掉整条延音链后不应有悬挂引用：${ScoreSemantics.validate(cleared)}",
+        )
+        assertNull(ProofreadingEdits.deleteTie(cleared, group))
+        assertNull(ProofreadingEdits.deleteTie(cleared, " "))
+        assertNull(ProofreadingEdits.deleteTie(cleared, "tie-unknown"))
+    }
+
+    @Test
+    fun addTieRefusesRestsWrongOrderDifferentPitchSpellingAndVoices() {
+        val score = MusicXmlScoreParser().parse(
+            tieEditingXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val measure0 = score.measures[0]
+        val sounding = measure0.voices[0].events.filter { !it.is_rest }
+        val first = sounding[0]
+        val second = sounding[1]
+        val third = sounding[2]
+        val rest = measure0.voices[0].events.first { it.is_rest }
+        val nextMeasure = score.measures[1].voices[0].events.first()
+
+        assertNotNull(ProofreadingEdits.addTieBlockReason(score, first.note_id, first.note_id))
+        val reverse = assertNotNull(ProofreadingEdits.addTieBlockReason(score, second.note_id, first.note_id))
+        assertTrue(reverse.contains("之后"), "反序应提示终点在起点之后：$reverse")
+        val restReason = assertNotNull(ProofreadingEdits.addTieBlockReason(score, first.note_id, rest.note_id))
+        assertTrue(restReason.contains("休止符"), "休止符结点应被拒绝：$restReason")
+        assertNotNull(ProofreadingEdits.addTieBlockReason(score, rest.note_id, first.note_id))
+        assertNull(ProofreadingEdits.addTie(score, first.note_id, rest.note_id))
+        assertNotNull(ProofreadingEdits.addTieBlockReason(score, first.note_id, third.note_id))
+        assertNotNull(ProofreadingEdits.addTieBlockReason(score, first.note_id, nextMeasure.note_id))
+
+        // 发声音高不同
+        val differentPitch = score.copy(
+            measures = score.measures.mapIndexed { index, measure ->
+                if (index != 1) {
+                    measure
+                } else {
+                    measure.copy(
+                        voices = measure.voices.map { voice ->
+                            voice.copy(
+                                events = voice.events.map { event ->
+                                    event.copy(pitch_midi = 49)
+                                },
+                            )
+                        },
+                    )
+                }
+            },
+        )
+        val pitchReason = assertNotNull(
+            ProofreadingEdits.addTieBlockReason(differentPitch, first.note_id, nextMeasure.note_id),
+        )
+        assertTrue(pitchReason.contains("相同音高"), "不同音高应被拒绝：$pitchReason")
+
+        // 发声音高相同（仍为 48）但书写音高 D♭ 与 C 不同
+        val differentSpelling = score.copy(
+            measures = score.measures.mapIndexed { index, measure ->
+                if (index != 0) {
+                    measure
+                } else {
+                    measure.copy(
+                        voices = measure.voices.map { voice ->
+                            voice.copy(
+                                events = voice.events.map { event ->
+                                    if (event.note_id == second.note_id) {
+                                        event.copy(step = PitchStep.D, alter = -1)
+                                    } else {
+                                        event
+                                    }
+                                },
+                            )
+                        },
+                    )
+                }
+            },
+        )
+        val spellingReason = assertNotNull(
+            ProofreadingEdits.addTieBlockReason(differentSpelling, first.note_id, second.note_id),
+        )
+        assertTrue(spellingReason.contains("书写音高"), "异名同音不能用延音线：$spellingReason")
+
+        // 装饰音不作端点
+        val graceSecond = score.copy(
+            measures = score.measures.mapIndexed { index, measure ->
+                if (index != 0) {
+                    measure
+                } else {
+                    measure.copy(
+                        voices = measure.voices.map { voice ->
+                            voice.copy(
+                                events = voice.events.map { event ->
+                                    if (event.note_id == second.note_id) event.copy(is_grace = true) else event
+                                },
+                            )
+                        },
+                    )
+                }
+            },
+        )
+        assertNotNull(ProofreadingEdits.addTieBlockReason(graceSecond, first.note_id, second.note_id))
+
+        // 把第二个 C4 移到另一声部
+        val movedVoice = measure0.voices[0].copy(
+            voice_index = 1,
+            events = listOf(second.copy(voice_index = 1)),
+        )
+        val remainingVoice = measure0.voices[0].copy(
+            events = measure0.voices[0].events.filter { it.note_id != second.note_id },
+        )
+        val differentVoice = score.copy(
+            measures = score.measures.mapIndexed { index, measure ->
+                if (index != 0) measure else measure.copy(voices = listOf(remainingVoice, movedVoice))
+            },
+        )
+        val voiceReason = assertNotNull(
+            ProofreadingEdits.addTieBlockReason(differentVoice, first.note_id, second.note_id),
+        )
+        assertTrue(voiceReason.contains("声部"), "跨声部不能连延音线：$voiceReason")
+        assertNull(ProofreadingEdits.addTie(differentVoice, first.note_id, second.note_id))
     }
 
 }
