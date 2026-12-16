@@ -4279,6 +4279,41 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `ScoreLayoutEngine.kt`、`MinWidthModel.kt` 及测试）、`ui/SystemPainter.kt`、
   `core-test/visual` 27 张基线 + manifest、`docs/handoff/tab-rhythm.md`（新）。
 
+### ADR-079：六线谱自身的延音/连音弧与 H/P/sl. 技法字母（T-0301）
+
+- 状态：已采用（2026-12-16）
+- 背景：用户给出的两张 TAB 参考图中，六线谱上还有延音、连音与击弦/勾弦/滑音标记；
+  L-D14 只补了 TAB 节奏与中间带左右手指法，弧与技法字母仍只在五线谱侧或没有。
+- 决定：
+  1. 六线谱首线之上另开一条专用弧带，高 = `2 × 本行最大拱高 + 端点偏移`；延音取
+     `tie_arc_bulge_spaces`、连音取 `slur_arc_bulge_spaces`，按本行实际 link 种类取大。
+     没有 TAB 弧的行不预留，几何与 L-D14 一致。
+  2. `tabArcLaneSpacesBySystem` 只在 link 两端都有有效弦号+品位时标记该行（跨行经过的
+     每一行都标记）；同一份弧带高度传给 `VerticalSpacing`、`SystemVerticalExtents` 和
+     `GlyphFactory`。`GlyphFactory` 把左右手指法锚点整体上移，`TabVerticalZones` 的
+     `aboveZoneBottom` 同步上移，保证弧带真空出来且指法相对五线谱不移动。
+  3. 新增开放 kind `tab_tie` / `tab_slur` / `tab_technique`；TAB 弧端点 x 用 `event_x ±`
+     半个品位数字宽，y 固定在首线之上规则间距，统一向上拱；跨行弧复用五线谱弧的
+     行尾/行首/中间行几何；`tab_technique` 画在弧顶下方、弧内中点，H/P/sl. 各只出一次。
+  4. 五线谱侧 `tie`/`slur` 不变；TAB 弧不参与 `VerticalAvoidance` 的标记避让，靠
+     gap 预算和实测保证空间；同侧 TAB 弧不做错层（带高只留了一次最大拱高），五线谱侧
+     仍按原规则错层。
+  5. `LayoutRules` 1.20.0、`ENGINE_VERSION` 0.31.0；契约、schema、MusicXML 与
+     `RenderRules` 不改。
+- 依据：新增 `TabArcGlyphTest` 6 例、`RendererContractTest` 1 例并更新 `ArcExtentsTest`
+  1 处；`:core:layout:jvmTest` 271→277、`:ui:jvmTest` 102→103、`:ios:app:jvmTest` 285、
+  全仓 `jvmTest` 1593 项 0 失败；iOS arm64 与 Android debug 编译通过；视觉新增
+  `30-tab-arcs` 并重出 `07/08/13/20/29`，普通检查 30/30 0 px。
+- 后果：有 TAB 弧的行会变高；TAB 弧是六线谱上方的公共弧，不按弦位起伏；缺指法的
+  端点只画五线谱弧；PERFORMANCE/MINIMAL 隐藏部分品位数字时 TAB 弧仍按完整数据绘制；
+  同侧多条 TAB 弧会重合；尚未做和弦名/指板图与休止符/装饰音的 TAB 节奏。详见
+  `docs/handoff/tab-arcs.md`。
+- 影响：`core/layout`（`ArcModel.kt`、`TabArcModel.kt`（新）、`GlyphFactory.kt`、
+  `VerticalZones.kt`、`VerticalSpacing.kt`、`SystemVerticalExtents.kt`、
+  `ScoreLayoutEngine.kt`、`LayoutRules.kt` 及测试）、`ui/SystemPainter.kt` 与
+  `RendererContractTest.kt`、`core-test/visual`（`VisualMain.kt`、基线 5 张重出 + 新增
+  第 30 张、README/脚本计数）、`docs/handoff/tab-arcs.md`（新）。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
