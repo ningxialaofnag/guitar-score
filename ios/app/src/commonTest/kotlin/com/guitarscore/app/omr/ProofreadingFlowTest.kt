@@ -7,6 +7,7 @@ import com.guitarscore.contract.AlterSource
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeyMode
+import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.contract.Jump
@@ -16,6 +17,7 @@ import com.guitarscore.contract.RehearsalMark
 import com.guitarscore.contract.Repeat
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.TempoMark
+import com.guitarscore.contract.TimeSignature
 import com.guitarscore.contract.UnparsedNode
 import com.guitarscore.contract.Volta
 import com.guitarscore.contract.SlurKind
@@ -477,6 +479,75 @@ private fun spuriousBarlineXml(): String = buildString {
 </score-partwise>
 """,
     )
+}
+
+/** 三小节 4/4：每小节 4 个四分音符（measure1 C4 D4 E4 G4，measure2 A4 B4 C5 D5，measure3 E4 F4 G4 A4）。 */
+private fun insertableMeasuresXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>insertable measures</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    fun note(step: String, octave: Int) {
+        append(
+            "      <note><pitch><step>$step</step><octave>$octave</octave></pitch>" +
+                "<duration>1</duration><voice>1</voice><type>quarter</type></note>\n",
+        )
+    }
+    append("    <measure number=\"1\">\n")
+    append(guitarAttributesXml())
+    note("C", 4)
+    note("D", 4)
+    note("E", 4)
+    note("G", 4)
+    append("    </measure>\n")
+    append("    <measure number=\"2\">\n")
+    note("A", 4)
+    note("B", 4)
+    note("C", 5)
+    note("D", 5)
+    append("    </measure>\n")
+    append("    <measure number=\"3\">\n")
+    note("E", 4)
+    note("F", 4)
+    note("G", 4)
+    note("A", 4)
+    append("    </measure>\n")
+    append("</part>\n</score-partwise>\n")
+}
+
+/** 两小节 4/4：measure1 C4 D4 E4 G4；measure2 A4 四分 + 两个休止（四分、二分）。 */
+private fun restAfterPitchedXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>rest after pitched</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    fun note(step: String, octave: Int) {
+        append(
+            "      <note><pitch><step>$step</step><octave>$octave</octave></pitch>" +
+                "<duration>1</duration><voice>1</voice><type>quarter</type></note>\n",
+        )
+    }
+    append("    <measure number=\"1\">\n")
+    append(guitarAttributesXml())
+    note("C", 4)
+    note("D", 4)
+    note("E", 4)
+    note("G", 4)
+    append("    </measure>\n")
+    append("    <measure number=\"2\">\n")
+    note("A", 4)
+    append("      <note><rest/><duration>1</duration><voice>1</voice><type>quarter</type></note>\n")
+    append("      <note><rest/><duration>2</duration><voice>1</voice><type>half</type></note>\n")
+    append("    </measure>\n")
+    append("</part>\n</score-partwise>\n")
 }
 
 class ProofreadingFlowTest {
@@ -2074,6 +2145,251 @@ class ProofreadingFlowTest {
         assertNull(
             ProofreadingEdits.mergeWithNextMeasure(signatures, 0),
             "被拒绝的合并不能改出半截乐谱",
+        )
+    }
+
+    @Test
+    fun insertEmptyMeasureShiftsMeasuresAndPlaybackAnchors() {
+        val parsed = MusicXmlScoreParser().parse(
+            insertableMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val prepared = parsed.copy(
+            playback_map = PlaybackStructure(
+                repeats = listOf(Repeat(0, 1, 2), Repeat(1, 2, 2)),
+                voltas = listOf(Volta("v", 1, 1, 2)),
+                jumps = listOf(
+                    Jump(
+                        JumpKind.DC,
+                        from_measure_index = 2,
+                        target_measure_index = 0,
+                        fine_measure_index = 1,
+                        coda_measure_index = null,
+                    ),
+                    Jump(
+                        JumpKind.TO_CODA,
+                        from_measure_index = 1,
+                        target_measure_index = 2,
+                        fine_measure_index = null,
+                        coda_measure_index = null,
+                    ),
+                    Jump(
+                        JumpKind.CODA,
+                        from_measure_index = 2,
+                        target_measure_index = null,
+                        fine_measure_index = null,
+                        coda_measure_index = null,
+                    ),
+                ),
+            ),
+            tempo_map = parsed.tempo_map + listOf(
+                TempoMark(1, 960, 100.0, null),
+                TempoMark(2, 480, 110.0, "rit."),
+            ),
+            rehearsal_marks = parsed.rehearsal_marks + listOf(RehearsalMark(1, "A"), RehearsalMark(2, "B")),
+            key_signatures = parsed.key_signatures + KeySignature(2, 0, KeyMode.MAJOR),
+            time_signatures = parsed.time_signatures + TimeSignature(2, 4, 4),
+            unparsed_nodes = parsed.unparsed_nodes + listOf(
+                UnparsedNode("u-first", "/score-partwise/part[1]/measure[1]/attributes/x", 0, "musicxml", "<x/>", ""),
+                UnparsedNode("u-second", "/score-partwise/part[1]/measure[2]/attributes/y", 0, "musicxml", "<y/>", ""),
+                UnparsedNode("u-third", "/score-partwise/part[1]/measure[3]/attributes/z", 0, "musicxml", "<z/>", ""),
+            ),
+        )
+        assertNull(ProofreadingEdits.insertEmptyMeasure(prepared, -1))
+        assertNull(ProofreadingEdits.insertEmptyMeasure(prepared, prepared.measures.size))
+
+        val inserted = assertNotNull(ProofreadingEdits.insertEmptyMeasure(prepared, 1))
+        assertEquals(prepared.score_revision + 1, inserted.score_revision)
+        assertEquals(4, inserted.measures.size)
+        assertEquals(listOf("1", "2", "2a", "3"), inserted.measures.map { it.number })
+        assertEquals(listOf(0, 1, 2, 3), inserted.measures.map { it.measure_index })
+        assertEquals(listOf(1920L, 1920L, 1920L, 1920L), inserted.measures.map { it.duration_ticks })
+        assertEquals(listOf(0L, 1920L, 3840L, 5760L), inserted.measures.map { it.start_tick })
+        assertTrue(
+            inserted.measures[2].voices.all { it.events.isEmpty() },
+            "新小节必须没有音符也没有休止",
+        )
+        assertTrue(
+            inserted.measures.all { measure ->
+                measure.voices.all { voice -> voice.events.all { it.measure_index == measure.measure_index } }
+            },
+            "插入后每个事件的外层小节下标必须重编",
+        )
+        assertEquals(
+            listOf(0 to 1, 1 to 3),
+            inserted.playback_map.repeats.map { it.from_measure_index to it.to_measure_index },
+            "插入点落在区间内部时反复把空小节包进去，恰在上一区间末尾时不变",
+        )
+        assertEquals(
+            listOf(1 to 3),
+            inserted.playback_map.voltas.map { it.from_measure_index to it.to_measure_index },
+        )
+        val jumps = inserted.playback_map.jumps
+        assertEquals(3, jumps[0].from_measure_index)
+        assertEquals(0, jumps[0].target_measure_index)
+        assertEquals(1, jumps[0].fine_measure_index)
+        assertEquals(1, jumps[1].from_measure_index)
+        assertEquals(3, jumps[1].target_measure_index)
+        assertEquals(3, jumps[2].from_measure_index, "Coda 定位记号在插入点之后随小节 +1")
+        assertEquals(
+            listOf(1 to 960L),
+            inserted.tempo_map.filter { it.bpm == 100.0 }.map { it.measure_index to it.tick_in_measure },
+        )
+        assertEquals(
+            listOf(3 to 480L),
+            inserted.tempo_map.filter { it.bpm == 110.0 }.map { it.measure_index to it.tick_in_measure },
+        )
+        assertEquals(
+            listOf(1 to "A", 3 to "B"),
+            inserted.rehearsal_marks.map { it.measure_index to it.text },
+        )
+        assertTrue(inserted.key_signatures.none { it.measure_index == 2 }, "新空小节不新增调号声明")
+        assertTrue(inserted.key_signatures.any { it.measure_index == 3 && it.fifths == 0 })
+        assertTrue(inserted.time_signatures.none { it.measure_index == 2 }, "新空小节不新增拍号声明")
+        assertTrue(inserted.time_signatures.any { it.measure_index == 3 && it.beats == 4 })
+        assertTrue(
+            inserted.unparsed_nodes.any { it.node_id == "u-second" && it.parent_path.endsWith("measure[2]/attributes/y") },
+        )
+        assertTrue(
+            inserted.unparsed_nodes.any { it.node_id == "u-third" && it.parent_path.endsWith("measure[4]/attributes/z") },
+            "插入点之后的小节路径整体 +1",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(4, reparsed.measures.size)
+        assertEquals(listOf("1", "2", "2a", "3"), reparsed.measures.map { it.number })
+        assertEquals(listOf(1920L, 1920L, 1920L, 1920L), reparsed.measures.map { it.duration_ticks })
+        assertEquals(listOf(0L, 1920L, 3840L, 5760L), reparsed.measures.map { it.start_tick })
+        assertTrue(
+            reparsed.measures[2].voices.all { it.events.isEmpty() },
+            "导出再导入后空小节仍为空，长度按拍号名义值补回",
+        )
+    }
+
+    @Test
+    fun addFirstNoteToEmptyMeasureUsesPreviousPitchAndKeepsMeter() {
+        val parsed = MusicXmlScoreParser().parse(
+            insertableMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val inserted = assertNotNull(ProofreadingEdits.insertEmptyMeasure(parsed, 1))
+        val emptyIndex = 2
+        val previous = inserted.measures[1].voices
+            .flatMap { it.events }
+            .filter { !it.is_rest }
+            .maxByOrNull { it.onset_tick }!!
+        val knownIds = inserted.measures.flatMap { it.voices }.flatMap { it.events }.map { it.note_id }.toSet()
+        assertNull(ProofreadingEdits.addFirstNoteToEmptyMeasure(parsed, 0), "有事件的小节不能加首音")
+        assertNull(ProofreadingEdits.addFirstNoteToEmptyMeasure(parsed, 99))
+
+        val filled = assertNotNull(ProofreadingEdits.addFirstNoteToEmptyMeasure(inserted, emptyIndex))
+        assertEquals(inserted.score_revision + 1, filled.score.score_revision)
+        val measure = filled.score.measures[emptyIndex]
+        val note = measure.voices.flatMap { it.events }.single()
+        assertFalse(note.is_rest)
+        assertEquals(emptyIndex, note.measure_index)
+        assertEquals(0L, note.onset_tick)
+        assertEquals(measure.duration_ticks, note.duration_tick, "首音先占满整个小节，随后再改时值/插音")
+        assertEquals(previous.pitch_name, note.pitch_name)
+        assertEquals(previous.pitch_midi, note.pitch_midi)
+        assertEquals(previous.step, note.step)
+        assertEquals(previous.alter, note.alter)
+        assertEquals(previous.octave, note.octave)
+        assertFalse(note.note_id in knownIds, "新音 id 不能与全曲已有 id 冲突")
+        assertEquals(inserted.measures.map { it.duration_ticks }, filled.score.measures.map { it.duration_ticks })
+        assertEquals(inserted.measures.map { it.start_tick }, filled.score.measures.map { it.start_tick })
+        assertNull(
+            ProofreadingEdits.addFirstNoteToEmptyMeasure(filled.score, emptyIndex),
+            "加过首音后不再是空小节",
+        )
+        assertTrue(
+            ScoreSemantics.validate(filled.score).none { it.severity == IssueSeverity.ERROR },
+            "首音占满小节后应无乐理错误：${ScoreSemantics.validate(filled.score)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(filled.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(4, reparsed.measures.size)
+        assertEquals(1920L, reparsed.measures[emptyIndex].duration_ticks)
+        val reparsedNote = reparsed.measures[emptyIndex].voices.flatMap { it.events }.single()
+        assertFalse(reparsedNote.is_rest)
+        assertEquals(previous.pitch_name, reparsedNote.pitch_name)
+        assertEquals(previous.pitch_midi, reparsedNote.pitch_midi)
+        assertEquals(0L, reparsedNote.onset_tick)
+        assertEquals(listOf(0L, 1920L, 3840L, 5760L), reparsed.measures.map { it.start_tick })
+    }
+
+    @Test
+    fun replaceRestWithFirstNotePreservesTimingAndRoundTrips() {
+        val parsed = MusicXmlScoreParser().parse(
+            restAfterPitchedXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val measureOneEvents = parsed.measures[1].voices.flatMap { it.events }
+        val rest = measureOneEvents.first { it.is_rest }
+        val previous = measureOneEvents.first { !it.is_rest }
+        assertNull(ProofreadingEdits.replaceRestWithFirstNote(parsed, "missing"))
+        assertNull(ProofreadingEdits.replaceRestWithFirstNote(parsed, previous.note_id), "音符不能再换成音")
+
+        val converted = assertNotNull(ProofreadingEdits.replaceRestWithFirstNote(parsed, rest.note_id))
+        assertEquals(parsed.score_revision + 1, converted.score_revision)
+        assertEquals(parsed.measures.map { it.duration_ticks }, converted.measures.map { it.duration_ticks })
+        assertEquals(parsed.measures.map { it.start_tick }, converted.measures.map { it.start_tick })
+        assertEquals(
+            parsed.measures.map { measure -> measure.voices.map { it.events.size } },
+            converted.measures.map { measure -> measure.voices.map { it.events.size } },
+        )
+        val newEvent = converted.measures[1].voices.flatMap { it.events }.single { it.note_id == rest.note_id }
+        assertFalse(newEvent.is_rest)
+        assertEquals(rest.note_id, newEvent.note_id, "原位替换保留事件 id，界面选中不跳")
+        assertEquals(rest.onset_tick, newEvent.onset_tick)
+        assertEquals(rest.duration_tick, newEvent.duration_tick)
+        assertEquals(rest.voice_index, newEvent.voice_index)
+        assertEquals(previous.pitch_name, newEvent.pitch_name)
+        assertEquals(previous.pitch_midi, newEvent.pitch_midi)
+        assertEquals(previous.step, newEvent.step)
+        assertEquals(previous.alter, newEvent.alter)
+        assertEquals(previous.octave, newEvent.octave)
+        assertNull(
+            ProofreadingEdits.replaceRestWithFirstNote(converted, rest.note_id),
+            "换成音后不能再按休止符换",
+        )
+        assertTrue(
+            ScoreSemantics.validate(converted).none { it.severity == IssueSeverity.ERROR },
+            "休止换音不改变时值，应仍无乐理错误：${ScoreSemantics.validate(converted)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(converted).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val events = reparsed.measures[1].voices.flatMap { it.events }
+        assertEquals(listOf(false, false, true), events.map { it.is_rest })
+        assertEquals(listOf(0L, 480L, 960L), events.map { it.onset_tick })
+        assertEquals(listOf("A4", "A4"), events.filter { !it.is_rest }.map { it.pitch_name })
+
+        val allRests = MusicXmlScoreParser().parse(
+            fourMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val firstRest = allRests.measures[0].voices.flatMap { it.events }.first()
+        val withDefault = assertNotNull(ProofreadingEdits.replaceRestWithFirstNote(allRests, firstRest.note_id))
+        val defaultNote = withDefault.measures[0].voices.flatMap { it.events }
+            .single { it.note_id == firstRest.note_id }
+        assertEquals("E4", defaultNote.pitch_name)
+        assertEquals(
+            52,
+            defaultNote.pitch_midi,
+            "全谱没有音高可参考时按保留的吉他高音谱号 8vb 写 E4、发声音高 E3",
+        )
+        assertTrue(
+            ScoreSemantics.validate(withDefault).none { it.severity == IssueSeverity.ERROR },
+            "全休止谱面首音也不应引入时值错误：${ScoreSemantics.validate(withDefault)}",
         )
     }
 
