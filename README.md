@@ -228,7 +228,7 @@
 | W4–W6 | 18–32 | 1 | 0 | 1 | `░░░░░░░░░░` 0% |
 | **合计** | 0–32 | **41** | **39** | **2** | `██████████` 95% |
 
-> 2026-12-16（T-0301 L-D16 和弦名）：契约 1.3.0（RFC-2026-006）Score 补可选 harmonies；MusicXML harmony 解析/导出（只映射 root/kind/bass/offset，degree/frame 整条进 unparsed）；排版锚 event_x（tick 吸附前一列）、五线谱上方叠层，规则 1.21.0、引擎 0.32.0；校对页时值弹层「和弦」面板点选写入/删除，有和弦音隐藏时值徽标；小节删/拆/并/插 remap 和弦。新增 MusicXmlHarmonyTest 4、ChordSymbolGlyphTest 6、RendererContractTest 1、ProofreadingFlowTest 2；core:layout 277→283、ui 103→104、musicxml 84→88、app 285→287、全仓 jvmTest 1593→1606 项 0 失败；新增视觉 31-chord-symbols，31/31 0 px（基线 673→692 KB）；iOS arm64/Android debug 编译通过；Android Pixel Tablet API 36 模拟器真实点击 F#m7b5/E→保存取回 MusicXML→删除→撤销。限制：无指板图/OMR 自动识别；人工仅 12 种性质无文本输入；tick 吸附列；不做横向推挤；<degree> 等进 unparsed；iPad 未真机点验。见 docs/handoff/chord-symbols.md、ADR-080。下一步：指板网格图。
+> 2026-12-16（T-0301 看谱精简 + 指板图数据层）：按用户反馈，PERFORMANCE/FULL 六线谱品位数字全标（含 0），左手圈号只在 FULL；pima 在 PERFORMANCE 仅 PimaLabelPolicy 判为难处（轮指/轮扫/泛音、非常规手指-弦）；同 system 连续同和弦名去重；不自动生成和弦/指板图；识别校对页改 PERFORMANCE，时值弹层补「指法」入口；契约 1.4.0 增 HarmonyMark.frame + MusicXML <frame> 解析/导出（仅数据层，渲染下一批）；引擎 0.33.0。测试：musicxml 88→92、layout 283→289、全仓 jvmTest 1616 项 0 失败；视觉 31/31 0 px；iOS arm64/Android debug 编译通过；Android 模拟器重导 n24-app-p01 验证。限制：pima 为启发式、圈号 FULL 仍在、跨行和弦名仍首次出现、指板图未渲染、iPad 未点验。见 docs/handoff/annotation-density.md、ADR-081/082。
 >
 > 更新：2026-12-16 · 逐卡明细见 [docs/PROGRESS.md](docs/PROGRESS.md)
 <!-- PROGRESS:END -->
