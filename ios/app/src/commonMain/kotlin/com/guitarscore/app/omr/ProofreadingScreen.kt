@@ -25,11 +25,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -59,6 +61,10 @@ import com.guitarscore.app.PAPER
 import com.guitarscore.app.ScoreExportResult
 import com.guitarscore.app.exportMusicXmlFile
 import com.guitarscore.app.musicXmlExportFileName
+import com.guitarscore.app.playback.PlaybackAudioSynth
+import com.guitarscore.app.playback.PlaybackPlayer
+import com.guitarscore.app.playback.PlaybackState
+import com.guitarscore.app.playback.createPlaybackAudio
 import com.guitarscore.contract.BoundingBox
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringSource
@@ -75,6 +81,7 @@ import com.guitarscore.core.model.Pitch
 import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.omr.OmrPageQuality
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.max
@@ -1027,6 +1034,8 @@ private fun ReadyPanel(
                 )
             }
             Spacer(Modifier.height(6.dp))
+            ProofreadingPlaybackRow(model.score)
+            Spacer(Modifier.height(6.dp))
             MeasureNavigator(
                 choices = measureChoices,
                 selectedIndex = selectedMeasureIndex,
@@ -1975,6 +1984,156 @@ private fun NoteEditControls(
             text = noteToRestBlockReason
                 ?: "把所选音原位换成同时值休止符；和弦整组换成一条，可在右栏撤销",
             style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/**
+ * 校对页试听（T-0507）：按当前校正后的谱合成音频并播放，用来确认改的音高/时值/延音听起来对不对。
+ *
+ * 只复用看谱页同一套 PlaybackPlanBuilder + PlaybackAudioSynth + PlaybackPlayer，不改识别、校验或导出。
+ * - 合成在后台线程；期间按钮置灰并显示「正在合成试听音频…」；
+ * - 谱面一改（改音高/时值、增删音等）旧音频立刻停止并释放，避免听到与界面不一致的结果；
+ * - 离开校对页释放播放器；播完自动回到「试听」；
+ * - 试听状态不写乐谱、不进撤销历史、不影响「尚未保存」。
+ */
+@Composable
+private fun ProofreadingPlaybackRow(score: Score) {
+    val scope = rememberCoroutineScope()
+    val latestScore by rememberUpdatedState(score)
+    var player by remember { mutableStateOf<PlaybackPlayer?>(null) }
+    var preparedScore by remember { mutableStateOf<Score?>(null) }
+    var preparing by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf(false) }
+    var positionSeconds by remember { mutableStateOf(0.0) }
+    var durationSeconds by remember { mutableStateOf(0.0) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var generation by remember { mutableStateOf(0) }
+
+    fun dropPlayer() {
+        player?.release()
+        player = null
+        preparedScore = null
+        playing = false
+        preparing = false
+        positionSeconds = 0.0
+        durationSeconds = 0.0
+    }
+
+    // 谱面改了，之前合成的音频就是旧谱：停掉并丢弃，下次点试听重新合成。
+    LaunchedEffect(score) {
+        generation += 1
+        dropPlayer()
+        message = null
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { player?.release() }
+    }
+
+    // 播放时钟轮询（与看谱页一样读音频时钟，不按墙上时间累加）；播完自动回到待播状态。
+    LaunchedEffect(playing, player) {
+        val current = player ?: return@LaunchedEffect
+        if (!playing) return@LaunchedEffect
+        while (playing) {
+            current.update()
+            positionSeconds = current.positionSeconds
+            if (current.state != PlaybackState.PLAYING) {
+                playing = false
+                positionSeconds = 0.0
+                break
+            }
+            delay(100)
+        }
+    }
+
+    val onToggle: () -> Unit = {
+        val current = player
+        if (playing) {
+            current?.stop()
+            playing = false
+            positionSeconds = 0.0
+            message = null
+        } else if (preparing) {
+            // 合成中按钮置灰，走不到这里。
+        } else if (current != null && preparedScore == score) {
+            current.stop()
+            if (current.start()) {
+                playing = true
+                positionSeconds = 0.0
+                message = null
+            } else {
+                message = "无法播放：音频设备不可用"
+            }
+        } else {
+            preparing = true
+            message = "正在合成试听音频…"
+            val capturedGeneration = generation
+            scope.launch {
+                val built = runCatching {
+                    withContext(Dispatchers.Default) {
+                        val plan = proofreadingPlaybackPlan(score)
+                        if (plan.events.isEmpty()) null else plan to PlaybackAudioSynth.synthesizeWav(plan)
+                    }
+                }
+                if (capturedGeneration != generation || latestScore != score) {
+                    // 合成期间谱面变了（或已重新开始合成）：这份音频是旧谱的，丢弃。
+                    return@launch
+                }
+                preparing = false
+                val result = built.getOrNull()
+                if (built.isFailure) {
+                    message = "试听失败：${built.exceptionOrNull()?.message ?: "未知错误"}"
+                } else if (result == null) {
+                    message = "没有可试听的音符（整页没有发声音符）"
+                } else {
+                    val (plan, wav) = result
+                    player?.release()
+                    val p = PlaybackPlayer(plan, createPlaybackAudio())
+                    if (p.loadWav(wav)) {
+                        player = p
+                        preparedScore = score
+                        durationSeconds = p.durationSeconds
+                        if (p.start()) {
+                            playing = true
+                            positionSeconds = p.positionSeconds
+                            message = null
+                        } else {
+                            message = "无法播放：音频设备不可用"
+                        }
+                    } else {
+                        p.release()
+                        message = "无法播放：音频设备不可用"
+                    }
+                }
+            }
+        }
+    }
+
+    val shownPosition = (positionSeconds * 10).roundToInt() / 10.0
+    val shownDuration = (durationSeconds * 10).roundToInt() / 10.0
+    val statusText = when {
+        preparing -> "正在合成试听音频…"
+        playing -> "试听中 $shownPosition / $shownDuration s · 按当前校正后的谱"
+        message != null -> message.orEmpty()
+        else -> "按当前校正后的谱合成音频（含反复/跳转；与看谱页同一音源）"
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        SmallButton(
+            text = if (playing) "停止试听" else "试听",
+            enabled = !preparing,
+        ) { onToggle() }
+        BasicText(
+            text = statusText,
+            style = TextStyle(
+                fontSize = 10.sp,
+                color = if (message != null && !playing && !preparing) WARN_COLOR else MUTED,
+            ),
             modifier = Modifier.weight(1f),
         )
     }
