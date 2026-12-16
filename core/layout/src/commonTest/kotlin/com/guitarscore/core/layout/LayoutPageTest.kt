@@ -38,27 +38,27 @@ class LayoutPageTest {
     private val score = simpleScore(200)
 
     @Test
-    fun portrait_page_holds_five_systems_with_2_4_space_tab() {
+    fun portrait_page_holds_seven_systems_with_1_6_space_tab() {
         val layout = buildLayout(score)
 
         // 200 小节 / 每行 8 小节 = 25 行（与弦距无关，由水平间距决定）。
         assertEquals(25, layout.system_count)
-        assertEquals(5, layout.pages[0].systems.size, "2.4 space 弦距 + 4 space 空隙 + 六线谱节奏下竖屏每页 5 行")
+        assertEquals(7, layout.pages[0].systems.size, "1.6 space 弦距 + 4 space 空隙 + 缩短后的 TAB 节奏下竖屏每页 7 行")
 
         val rules = LayoutRules()
-        assertEquals(2.4, rules.tab_string_spacing_spaces)
+        assertEquals(1.6, rules.tab_string_spacing_spaces)
         // T-0303：空隙由 2.0 提到 4.0，为低音区的 2 条加线留位置（renderer.md §6.7b）。
         assertEquals(4.0, rules.staff_to_tab_gap_spaces)
-        // 规则字段「内容高 20 + 上留白 3 + 下留白 2.5 = 25.5 space」；L-D14 的六线谱节奏
-        // 实测仍会撑高下留白，实际分页 pitch 约 28.05 space。
-        assertEquals(20.0, rules.content_height_spaces, 1e-9)
-        assertEquals(25.5, rules.system_pitch_spaces, 1e-9)
-        assertEquals(5, (1282.4 / (28.05 * rules.space_px)).toInt(), "实际 pitch 约 218.8 px → 每页 5 行")
+        // 规则字段「内容高 16 + 上留白 3 + 下留白 2.5 = 21.5 space」；缩短后的 TAB 节奏
+        // 实测仍会撑高下留白，实际分页 pitch 约 22.125 space。
+        assertEquals(16.0, rules.content_height_spaces, 1e-9)
+        assertEquals(21.5, rules.system_pitch_spaces, 1e-9)
+        assertEquals(7, (1282.4 / (22.125 * rules.space_px)).toInt(), "实际 pitch 约 172.6 px → 每页 7 行")
 
-        // 每页都放满 5 行，最后一页放余数。
+        // 每页都放满 7 行，最后一页放余数。
         var remaining = layout.system_count
         for (page in layout.pages) {
-            val expected = minOf(5, remaining)
+            val expected = minOf(7, remaining)
             assertEquals(expected, page.systems.size, "page ${page.page_index} 行数")
             remaining -= page.systems.size
         }
@@ -76,23 +76,22 @@ class LayoutPageTest {
     }
 
     @Test
-    fun one_space_tab_would_hold_seven_systems_and_is_rejected_as_default() {
-        // 反事实对照：1 space 弦距 = spike 明确否定的配置。行数变 7，且品位数字会压弦。
-        // （T-0303 前是 10 行：空隙 2 → 4 space 后内容高由 11 变 13，行数掉 1。）
+    fun one_space_tab_would_hold_eight_systems_and_is_rejected_as_default() {
+        // 反事实对照：1 space 弦距 = spike 明确否定的配置。行数变 8，且品位数字会压弦。
         val oneSpaceRules = LayoutRules(tab_string_spacing_spaces = 1.0)
         val layout = buildLayout(score, rules = oneSpaceRules)
 
         assertEquals(25, layout.system_count, "水平断行与弦距无关")
-        assertEquals(7, layout.pages[0].systems.size, "1 space 弦距 + 六线谱节奏时竖屏每页 7 行")
+        assertEquals(8, layout.pages[0].systems.size, "1 space 弦距 + 六线谱节奏时竖屏每页 8 行")
 
-        // 诚实地把「为什么不用 10 行」钉在测试里：2.4 space 比 1 space 多占 7 个弦距。
+        // 用户反馈后默认 1.6 space 比 1 space 多占 3 个弦距。
         val twoSpace = LayoutRules()
         assertTrue(
             twoSpace.content_height_spaces > oneSpaceRules.content_height_spaces,
-            "2.4 space 弦距必须让 system 更高（这就是行数降到 5 的原因）",
+            "1.6 space 弦距必须让 system 更高",
         )
         assertEquals(
-            7.0,
+            3.0,
             twoSpace.content_height_spaces - oneSpaceRules.content_height_spaces,
             1e-9,
         )

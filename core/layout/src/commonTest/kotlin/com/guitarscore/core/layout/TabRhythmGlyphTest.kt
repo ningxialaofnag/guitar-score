@@ -38,8 +38,15 @@ class TabRhythmGlyphTest {
         val tabFlag = glyphsOf(layout, "tab_flag").single()
         val sixth = sixthStringY(system)
 
-        assertEquals("eighth_down", tabFlag.text, "TAB 符尾也向下（挂在六线谱下方）")
+        assertEquals("scale:600:eighth_down", tabFlag.text, "TAB 符尾向下，并带 0.60 缩放前缀")
         assertEquals(layout.eventX(0), tabStem.x + tabStem.width / 2.0, 1e-9, "TAB 符干中心仍 = event_x")
+        assertEquals(2.6 * rules.space_px, tabStem.height, 1e-9, "TAB 节奏符干缩短到 2.6 space")
+        assertEquals(
+            rules.flag_height_spaces * 0.60 * rules.space_px,
+            tabFlag.height,
+            1e-9,
+            "TAB 符尾盒按 0.60 缩放",
+        )
         assertTrue(tabStem.y >= sixth - 1e-9, "TAB 符干必须从六线谱末弦下方开始")
         assertTrue(tabFlag.y >= sixth - 1e-9, "TAB 符尾不得回到六线谱内")
         assertEquals(1, glyphsOf(layout, "stem").size, "五线谱仍有一根符干")

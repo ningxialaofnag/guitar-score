@@ -41,7 +41,7 @@ class SystemHeaderGlyphTest {
         for (index in 0 until layout.system_count) {
             val system = layout.system(index)
             val names = system.glyphs.filter { it.kind == "string_name" }
-            assertEquals(listOf("e", "B", "G", "D", "A", "E"), names.map { it.text }, "第 $index 行弦名")
+            assertEquals(listOf("E", "B", "G", "D", "A", "E"), names.map { it.text }, "第 $index 行弦名")
             val lines = system.glyphs.filter { it.kind == "string_line" }.sortedBy { it.y }
             assertEquals(6, lines.size)
             assertEquals(lines.minOf { it.x }, lines.first().x, 1e-9, "六条弦线共用左起点")

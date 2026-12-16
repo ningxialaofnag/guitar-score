@@ -46,7 +46,7 @@ class PerformanceLayoutTest {
         val rules = LayoutRules.PERFORMANCE
         assertEquals(2.88, rules.staff_space_mm, exact)
         assertEquals(2.88 * 5.20, rules.space_px, exact)
-        assertEquals(20.0, rules.content_height_spaces, exact, "4 谱表 + 4 间隙 + 12 六线谱（A-1 弦距 2.4）")
+        assertEquals(16.0, rules.content_height_spaces, exact, "4 谱表 + 4 间隙 + 8 六线谱（用户反馈弦距 1.6）")
 
         val layout = performanceLayout(simpleScore(8), rules = rules)
         val system = layout.system(0)

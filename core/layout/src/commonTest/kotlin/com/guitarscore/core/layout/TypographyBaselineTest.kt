@@ -29,16 +29,25 @@ class TypographyBaselineTest {
         // 正文字体大写高度约为 0.70 em（平台实际值 0.70–0.72）；用保守 0.70 校验。
         val digitVisualHeight = 0.70 * rules.text_font_height_spaces
         assertTrue(
-            digitVisualHeight >= 1.2 - 1e-9,
-            "品位数字实际高度必须 ≥1.2 ss：em=${rules.text_font_height_spaces} → $digitVisualHeight",
+            digitVisualHeight >= 1.0 - 1e-9,
+            "品位数字实际高度必须 ≥1.0 ss：em=${rules.text_font_height_spaces} → $digitVisualHeight",
         )
         assertTrue(
-            rules.tab_string_spacing_spaces >= 1.8 * digitVisualHeight - 1e-9,
-            "六线谱弦距必须 ≥1.8×数字高：${rules.tab_string_spacing_spaces} vs ${1.8 * digitVisualHeight}",
+            rules.tab_string_spacing_spaces >= rules.text_font_height_spaces - 1e-9,
+            "六线谱弦距必须装得下品位数字盒：${rules.tab_string_spacing_spaces} vs ${rules.text_font_height_spaces}",
         )
         assertTrue(
             LayoutRules.PERFORMANCE.staff_space_mm >= 2.5,
             "演奏模式整屏谱线间距 ≥2.5 mm：${LayoutRules.PERFORMANCE.staff_space_mm}",
         )
+    }
+
+    @Test
+    fun user_feedback_tab_is_more_compact_than_a1() {
+        // 用户 2026-12-16 反馈：六线谱六条线之间离得太远。弦距 2.4 → 1.6，文字 1.75 → 1.5。
+        assertEquals(1.6, rules.tab_string_spacing_spaces, 1e-9)
+        assertEquals(1.5, rules.text_font_height_spaces, 1e-9)
+        assertEquals(0.72, rules.text_char_width_spaces, 1e-9)
+        assertEquals("layout-rules/1.24.0", rules.rules_version)
     }
 }

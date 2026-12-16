@@ -294,11 +294,12 @@ internal class GlyphFactory(
         val markerGapPx = rules.tab_marker_gap_font_heights * textHeight
         val tabArcLanePx = tabArcLaneSpaces * space
         // TAB 自身节奏：挂在六线谱之下，从末弦数字盒下方起。符尾向上卷，所以符干
-        // 必须比普通五线谱符干更长一点，保证符尾不回到六线谱数字里。
+        // 必须让过缩小后的 TAB 符尾高度；TAB 节奏整体比五线谱符干短（用户反馈：
+        // 六线谱下面那排节奏线太长），符尾也按 TAB_FLAG_SCALE 缩小以保持净空。
         val tabRhythmTopPx = vertical.tab_bottom + max(markerGapPx, textHeight / 2.0)
         val tabStemLengthPx = max(
-            rules.stem_length_spaces,
-            rules.flag_height_spaces + TAB_FLAG_CLEARANCE_SPACES,
+            TAB_STEM_LENGTH_SPACES,
+            rules.flag_height_spaces * TAB_FLAG_SCALE + TAB_FLAG_CLEARANCE_SPACES,
         ) * space
         // L-D6i：力度记号排在整行 TAB 节奏之下；行高由实测底边撑开。
         // L-D4：纯五线谱（NONE）没有六线谱，力度直接排在五线谱下方。
@@ -330,7 +331,7 @@ internal class GlyphFactory(
                 )
             }
         }
-        // 2) 六线谱弦线：间距必须 = tab_string_spacing_spaces space（默认 2 space）。
+        // 2) 六线谱弦线：间距必须 = tab_string_spacing_spaces space（默认 1.5 space）。
         //    NONE（纯谱）隐藏整块六线谱，连弦线都不发射（路线 §7.2 表）。
         if (annotation.showsTab) {
             vertical.tabLineYs().forEach { lineY ->
@@ -345,8 +346,8 @@ internal class GlyphFactory(
                 )
             }
             // A-2：弦名放在六线谱左侧、谱线起点之前；不参与 event_x/横向断行。
-            // 六根弦从上到下固定 e B G D A E（第 1 弦最细，大写表示低音弦）。
-            val stringNames = listOf("e", "B", "G", "D", "A", "E")
+            // 用户反馈：原来「小写 e + 五个大写」混排看起来不统一；统一成六个大写。
+            val stringNames = listOf("E", "B", "G", "D", "A", "E")
             val stringNameWidth = rules.text_char_width_spaces * space
             val stringNameGap = rules.tab_string_name_gap_spaces * space
             for (index in 0 until minOf(rules.tab_string_count, stringNames.size)) {
@@ -1059,14 +1060,14 @@ internal class GlyphFactory(
         )
         if (value.flags <= 0) return
         val flagWidth = rules.flag_width_spaces * space
-        val flagHeight = rules.flag_height_spaces * space
+        val flagHeight = rules.flag_height_spaces * TAB_FLAG_SCALE * space
         columnDrafts.addDraft(
             kind = TAB_FLAG_KIND,
             x = stemX + thickness,
             y = tabRhythmTopPx + tabStemLengthPx - flagHeight,
             width = flagWidth,
             height = flagHeight,
-            text = "${value.wire}_down",
+            text = "$FLAG_SCALE_PREFIX${round(TAB_FLAG_SCALE * 1000.0).toInt()}:${value.wire}_down",
             eventLinearIndex = anchor,
         )
     }
@@ -2170,8 +2171,17 @@ internal class GlyphFactory(
         const val TAB_FLAG_KIND: String = "tab_flag"
         const val TAB_BEAM_KIND: String = "tab_beam"
 
+        /** TAB 节奏符干长度（space）：用户反馈六线谱下方的节奏线过长，固定为 2.6。 */
+        const val TAB_STEM_LENGTH_SPACES: Double = 2.6
+
+        /** TAB 符尾相对五线谱符尾字形的缩放比；同步缩短 TAB 节奏区的纵向覆盖。 */
+        const val TAB_FLAG_SCALE: Double = 0.60
+
         /** TAB 符尾上卷时，回到末弦数字盒下方所需的额外净空（space）。 */
-        const val TAB_FLAG_CLEARANCE_SPACES: Double = 0.5
+        const val TAB_FLAG_CLEARANCE_SPACES: Double = 0.25
+
+        /** 通用符尾缩放前缀（`scale:<千分比>:<语义 token>`）；TAB 符尾使用。 */
+        const val FLAG_SCALE_PREFIX: String = "scale:"
 
         /** 附点的 kind（L-D6d；契约 `Glyph.kind` 是开放字符串）。 */
         const val DOT_KIND: String = "dot"

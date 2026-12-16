@@ -35,8 +35,9 @@ package com.guitarscore.core.layout
  * @property staff_space_mm 五线谱线距的物理尺寸（毫米）。竖屏整页 1.50，演奏模式 2.88。
  * @property px_per_mm 逻辑像素/毫米。默认 5.20 来自 iPad Pro 13" 的竖屏逻辑分辨率
  *   （1032×1376 逻辑 px ≈ 198.6×264.7 mm）。**排版自身不查 DPI**，这是纯常量。
- * @property tab_string_spacing_spaces 六线谱相邻弦线间距（space）。整改 A-1 起默认
- *   **2.40**（≥1.8 × 品位数字实际高度）；数字随之放大后仍按这个比例保持净空。
+ * @property tab_string_spacing_spaces 六线谱相邻弦线间距（space）。整改 A-1 曾取 2.40；
+ *   用户反馈六线谱显得过于疏远，改为 **1.60**，向五线谱 1.0 space 的线距靠拢；
+ *   品位数字字号同步从 1.75 降到 1.50（实际字高约 1.05），数字盒仍低于弦距。
  * @property staff_line_count 五线谱线数，恒为 5。
  * @property tab_string_count 六线谱线数，恒为 6（F-06：特殊调弦改弦音高，不改线数）。
  * @property staff_to_tab_gap_spaces 五线谱末线与六线谱首线之间的空隙（space）。
@@ -76,10 +77,10 @@ package com.guitarscore.core.layout
  * @property notehead_width_spaces 符头宽（space），整改 A-1 取 1.20（≈1.2 ss 宽）。
  * @property notehead_height_spaces 符头高（space），整改 A-1 取 1.00（1 ss 高）。
  * @property text_font_height_spaces 文字类字形（品位数字/pima/圈号）的 em 高度（space）。
- *   整改 A-1 取 **1.75**：正文字体大写高度约 0.70–0.72 em，实际数字高 ≥1.2 ss（满足 A-1 的
- *   1.2 ss 下限）。同时放大圈号/ pima 的可读性。
+ *   整改 A-1 曾取 1.75；用户反馈六线谱弦距要收紧后，改为 **1.50**（实际数字高约 1.05 ss），
+ *   让文字盒低于 1.6 ss 的六线谱弦距，避免相邻弦的品位数字被避让推开。
  * @property text_char_width_spaces 单个文字字符的估算 advance（space）。**只用于排版
- *   留白，不用于判定字号**（spike：advance 不能用来判字号）；随字号同比从 0.62 调到 0.84。
+ *   留白，不用于判定字号**（spike：advance 不能用来判字号）；随字号同比从 0.62 调到 0.72。
  * @property tab_string_name_gap_spaces 六线谱左侧弦名与弦线起点的水平间隙（space）。
  *   弦名右对齐在这个间隙左侧；不参与 `event_x` 与横向断行。
  * @property measure_number_gap_spaces 行首小节号与谱号占位左缘的水平间隙（space）。
@@ -177,7 +178,7 @@ data class LayoutRules(
     val rules_version: String = DEFAULT_RULES_VERSION,
     val staff_space_mm: Double = 1.50,
     val px_per_mm: Double = 5.20,
-    val tab_string_spacing_spaces: Double = 2.40,
+    val tab_string_spacing_spaces: Double = 1.60,
     val staff_line_count: Int = 5,
     val tab_string_count: Int = 6,
     val staff_to_tab_gap_spaces: Double = 4.0,
@@ -221,8 +222,8 @@ data class LayoutRules(
     val time_signature_number_height_spaces: Double = 2.0,
     val notehead_width_spaces: Double = 1.20,
     val notehead_height_spaces: Double = 1.00,
-    val text_font_height_spaces: Double = 1.75,
-    val text_char_width_spaces: Double = 0.84,
+    val text_font_height_spaces: Double = 1.50,
+    val text_char_width_spaces: Double = 0.72,
     val tab_string_name_gap_spaces: Double = 0.30,
     val measure_number_gap_spaces: Double = 0.30,
     val measure_number_top_gap_spaces: Double = 0.25,
@@ -532,7 +533,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.23.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.24.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -551,7 +552,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.23.0-space2.88mm",
+            rules_version = "layout-rules/1.24.0-space2.88mm",
         )
     }
 }

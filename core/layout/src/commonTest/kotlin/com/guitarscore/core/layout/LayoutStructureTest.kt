@@ -246,7 +246,7 @@ class LayoutStructureTest {
             .max()
         assertEquals(sixthStringLineY, fretGlyph.y + fretGlyph.height / 2.0, 1e-9)
         assertNotNull(system.glyphs.firstOrNull { it.kind == "notehead" })
-        assertEquals(2.4, rules.tab_string_spacing_spaces, 1e-9)
+        assertEquals(1.6, rules.tab_string_spacing_spaces, 1e-9)
     }
 
     // ── 幂等：同输入逐字段相等（不是「差不多」） ───────────────────────────
@@ -367,7 +367,7 @@ class LayoutStructureTest {
             rules.tab_string_spacing_spaces * rules.space_px,
             stringLines[1].y - stringLines[0].y,
             1e-9,
-            "六线谱弦距必须等于配置值（A-1 默认 2.4 space）",
+            "六线谱弦距必须等于配置值（用户反馈后默认 1.6 space）",
         )
         assertTrue(
             stringLines[1].y - stringLines[0].y > 1.5 * rules.space_px,

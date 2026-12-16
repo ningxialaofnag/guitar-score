@@ -361,13 +361,18 @@ internal class SystemPainter(
      * 这样多旗符尾（16/32/64 分）的旗尖也不会跑到符干端点之外。
      */
     private fun drawFlag(glyph: Glyph, space: Double, frame: Frame, target: RenderTarget): Boolean {
-        // L-D6l：装饰音符尾的 token 形如 "grace:750:sixteenth_up"，前缀里的千分比是
-        // 排版层给的缩放（与装饰音小符头同一 grace_note_scale）。普通符尾没有前缀。
+        // L-D6l：装饰音符尾的 token 形如 "grace:750:sixteenth_up"；TAB 符尾用通用
+        // "scale:600:eighth_down"。前缀里的千分比是排版层给的缩放。
         val raw = glyph.text ?: return false
         var scale = 1.0
         var token = raw
-        if (raw.startsWith(GRACE_SCALE_PREFIX)) {
-            val rest = raw.removePrefix(GRACE_SCALE_PREFIX)
+        val scalePrefix = when {
+            raw.startsWith(GRACE_SCALE_PREFIX) -> GRACE_SCALE_PREFIX
+            raw.startsWith(SCALE_PREFIX) -> SCALE_PREFIX
+            else -> null
+        }
+        if (scalePrefix != null) {
+            val rest = raw.removePrefix(scalePrefix)
             val sep = rest.indexOf(':')
             if (sep <= 0) return false
             val milli = rest.substring(0, sep).toIntOrNull() ?: return false
@@ -747,6 +752,8 @@ internal class SystemPainter(
         const val KIND_TAB_BEAM = "tab_beam"
         const val KIND_GRACE_SLASH = "grace_slash"
         const val GRACE_SCALE_PREFIX = "grace:"
+        /** TAB 符尾的通用缩放前缀：`scale:<千分比>:<wire>_down`。 */
+        const val SCALE_PREFIX = "scale:"
         const val KIND_DOT = "dot"
         const val KIND_TIE = "tie"
         const val KIND_SLUR = "slur"

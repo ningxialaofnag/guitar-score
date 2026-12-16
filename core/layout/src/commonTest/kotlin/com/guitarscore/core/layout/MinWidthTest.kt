@@ -41,16 +41,16 @@ class MinWidthTest {
 
     @Test
     fun two_digit_fret_is_wider_than_one_digit() {
-        // 五线谱符头宽 1.20 大于一位品位 0.84，所以 9 品的宽度由符头决定。
+        // 五线谱符头宽 1.20 大于一位品位 0.72，所以 9 品的宽度由符头决定。
         assertEquals(
             1.20,
             widthSpaces(event("n9", 0, stringId = 2, fret = 9)),
             1e-9,
             "一位品位 1.20（符头）",
         )
-        // 12 品是两位数：2 × 0.84 = 1.68，超过符头宽，widthT 接管。
+        // 12 品是两位数：2 × 0.72 = 1.44，超过符头宽，widthT 接管。
         assertEquals(
-            1.68,
+            1.44,
             widthSpaces(event("n12", 0, stringId = 2, fret = 12)),
             1e-9,
             "两位数品位（10–19）必须按两位算宽",
@@ -69,8 +69,8 @@ class MinWidthTest {
             leftFinger = 1,
             rightFinger = "p",
         )
-        // max(品位 1.68, 圈号字高 1.75, pima 1.75 × 0.8 = 1.40) = 1.75。
-        assertEquals(1.75, widthSpaces(event), 1e-9)
+        // max(品位 1.44, 圈号字高 1.50, pima 1.50 × 0.8 = 1.20) = 1.50。
+        assertEquals(1.50, widthSpaces(event), 1e-9)
     }
 
     @Test
@@ -79,7 +79,7 @@ class MinWidthTest {
             event("n1", 0, stringId = 1, fret = 12, leftFinger = 1, rightFinger = "p"),
             event("n2", 0, stringId = 2, fret = 7, leftFinger = 2, rightFinger = "i"),
         )
-        assertEquals(1.75, MinWidthModel(narrowRules).minWidthSpaces(chord), 1e-9)
+        assertEquals(1.50, MinWidthModel(narrowRules).minWidthSpaces(chord), 1e-9)
     }
 
     @Test
@@ -132,8 +132,8 @@ class MinWidthTest {
         val gaps = spacing.gaps(listOf(a, b))
         val space = narrowRules.space_px
 
-        // 时间弹性间距 = 0.5 space，宽度下限 = (1.68 + 1.68) / 2 = 1.68 space。
-        assertEquals(1.68 * space, gaps[0], 1e-9, "两位数品位相邻时宽度下限必须接管")
+        // 时间弹性间距 = 0.5 space，宽度下限 = (1.44 + 1.44) / 2 = 1.44 space。
+        assertEquals(1.44 * space, gaps[0], 1e-9, "两位数品位相邻时宽度下限必须接管")
         assertEquals(0.5 * space, gaps[1], 1e-9, "最后一项仍是最小间距占位，不是宽度下限")
     }
 
