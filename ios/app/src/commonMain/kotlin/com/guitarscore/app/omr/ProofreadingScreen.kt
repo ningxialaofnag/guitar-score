@@ -482,6 +482,8 @@ private fun ReadyPanel(
     val emptyMeasures = remember(model) {
         model.score.measures.filter { measure -> measure.voices.all { it.events.isEmpty() } }
     }
+    // 空小节没有事件可选中，删除入口放在「空小节」区；确认状态随每次乐谱变化重置。
+    var pendingEmptyDelete by remember(model) { mutableStateOf<Int?>(null) }
     val measureChoices = remember(model) { ProofreadingEdits.measureChoices(model.score) }
     // 新建连音线的两步选择：先设为起点，再选它后面的音作终点。
     var slurAnchorId by remember(model.decoded) { mutableStateOf<String?>(null) }
@@ -936,24 +938,69 @@ private fun ReadyPanel(
                         text = "空小节 ${emptyMeasures.size} 个（没有音符也没有休止）",
                         style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
                     )
+                    val deleteEmptyMeasure: (Int) -> Unit = { index ->
+                        if (model.score.measures.size > 1) {
+                            val oldCount = model.score.measures.size
+                            val previousNavigated = navigatedMeasureIndex
+                            onDeleteMeasure(index)
+                            if (previousNavigated != null) {
+                                // 删除发生在当前定位小节之前/本身时，把“选中小节”留在相邻小节。
+                                navigatedMeasureIndex = when {
+                                    previousNavigated > index -> previousNavigated - 1
+                                    previousNavigated == index ->
+                                        if (index < oldCount - 1) index else index - 1
+                                    else -> previousNavigated
+                                }.coerceAtLeast(0)
+                            }
+                        }
+                    }
                     for (measure in emptyMeasures) {
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(Color(0x14B3261E))
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             BasicText(
                                 text = "第 ${measure.measure_index + 1} 小节 · 显示号 ${measure.number} · " +
                                     "长度 ${measure.duration_ticks} tick",
                                 style = TextStyle(fontSize = 12.sp, color = INK),
-                                modifier = Modifier.weight(1f),
                             )
-                            SmallButton("加第一个音", true) {
-                                val newId = onAddFirstNoteToEmptyMeasure(measure.measure_index)
-                                if (newId != null) selectedNoteId = newId
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                if (pendingEmptyDelete == measure.measure_index) {
+                                    BasicText(
+                                        text = "将删除该空小节，可在右栏撤销",
+                                        style = TextStyle(fontSize = 10.sp, color = ERROR_COLOR),
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    SmallButton("确认删除", true) {
+                                        pendingEmptyDelete = null
+                                        deleteEmptyMeasure(measure.measure_index)
+                                    }
+                                    SmallButton("取消", true) { pendingEmptyDelete = null }
+                                } else {
+                                    SmallButton("加第一个音", true) {
+                                        val newId = onAddFirstNoteToEmptyMeasure(measure.measure_index)
+                                        if (newId != null) selectedNoteId = newId
+                                    }
+                                    SmallButton(
+                                        "删除空小节",
+                                        model.score.measures.size > 1,
+                                    ) { pendingEmptyDelete = measure.measure_index }
+                                    if (model.score.measures.size <= 1) {
+                                        BasicText(
+                                            text = "至少保留一个小节",
+                                            style = TextStyle(fontSize = 10.sp, color = MUTED),
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -1049,7 +1096,7 @@ private fun MeasureNavigator(
         }
         Spacer(Modifier.height(2.dp))
         BasicText(
-            text = "点小节号会选中该小节第一个事件；空小节没有事件，可直接点「加第一个音」；" +
+            text = "点小节号会选中该小节第一个事件；空小节没有事件，可点「加第一个音」或在右栏空小节区删除；" +
                 "调号/拍号改的是这里选中的小节",
             style = TextStyle(fontSize = 10.sp, color = MUTED),
         )
