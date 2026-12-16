@@ -2417,4 +2417,47 @@ class ProofreadingFlowTest {
         assertFalse(filledChoice.isEmpty)
     }
 
+    @Test
+    fun deletingAnEmptyMeasureRestoresTheRemainingMeasureChoices() {
+        val parsed = MusicXmlScoreParser().parse(
+            insertableMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val inserted = assertNotNull(ProofreadingEdits.insertEmptyMeasure(parsed, 1))
+        val emptyIndex = inserted.measures.indexOfFirst { measure ->
+            measure.voices.all { voice -> voice.events.isEmpty() }
+        }
+        assertEquals(2, emptyIndex, "插入的空小节应位于第 2 小节之后")
+        assertNull(ProofreadingEdits.measureChoices(inserted)[emptyIndex].firstEventId)
+
+        val deleted = assertNotNull(ProofreadingEdits.deleteMeasure(inserted, emptyIndex))
+        assertEquals(3, deleted.measures.size)
+        assertEquals(listOf("1", "2", "3"), deleted.measures.map { it.number })
+        assertEquals(parsed.measures.map { it.start_tick }, deleted.measures.map { it.start_tick })
+        assertEquals(parsed.measures.map { it.duration_ticks }, deleted.measures.map { it.duration_ticks })
+        assertEquals(
+            parsed.measures.flatMap { measure -> measure.voices.flatMap { voice -> voice.events } }
+                .map { event -> event.note_id },
+            deleted.measures.flatMap { measure -> measure.voices.flatMap { voice -> voice.events } }
+                .map { event -> event.note_id },
+            "删除空小节不应改动其余事件的 id",
+        )
+        val choices = ProofreadingEdits.measureChoices(deleted)
+        assertEquals(listOf("1", "2", "3"), choices.map { it.number })
+        assertEquals(listOf(4, 4, 4), choices.map { it.eventCount })
+        assertEquals(listOf("n1-0-1", "n1-1-1", "n1-2-1"), choices.map { it.firstEventId })
+        assertTrue(choices.none { it.isEmpty }, "删掉空小节后不应再留下空小节选项")
+        assertTrue(
+            ScoreSemantics.validate(deleted).none { it.severity == IssueSeverity.ERROR },
+            "删除插入的空小节不应引入乐理错误：${ScoreSemantics.validate(deleted)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(deleted).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(3, reparsed.measures.size)
+        assertEquals(listOf("1", "2", "3"), reparsed.measures.map { it.number })
+    }
+
 }
