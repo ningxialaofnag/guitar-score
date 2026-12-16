@@ -239,6 +239,9 @@ fun canFixSlurAsTie(issue: Issue): Boolean =
 /** 在所选音前/后插入一个同音高、同时值的新音：返回新乐谱与新音的 `note_id`。 */
 data class InsertedNote(val score: Score, val noteId: String)
 
+/** 一条延音链里相邻两音之间的连接，供校对页逐段断开与测试使用。 */
+data class TieLink(val fromNoteId: String, val toNoteId: String)
+
 /**
  * 校对页“按小节选择”的一项：显示号、事件数，以及跳到该小节时应选中的第一个事件。
  *
@@ -2697,6 +2700,119 @@ object ProofreadingEdits {
             measures = updated,
         )
     }
+
+    /**
+     * 列出一条延音链里可断开的相邻连接（顺序与 [ScoreValidator] 的链内顺序一致）。
+     * 只返回真正存在的连接：前一个是 start、后一个是 stop；未知/空白 group 返回空列表。
+     */
+    fun tieLinks(score: Score, tieGroupId: String): List<TieLink> {
+        if (tieGroupId.isBlank()) return emptyList()
+        val members = tieChainMembers(score, tieGroupId)
+        return members.zipWithNext().mapNotNull { (from, to) ->
+            if (from.tie?.is_tie_start == true && to.tie?.is_tie_stop == true) {
+                TieLink(fromNoteId = from.note_id, toNoteId = to.note_id)
+            } else {
+                null
+            }
+        }
+    }
+
+    /**
+     * 只断开延音链中的一段连接（[fromNoteId] → [toNoteId]，必须链内相邻），把一条链分成
+     * 两条链，而不是像 [deleteTie] 那样整条清空。
+     *
+     * - 前缀保留原 group：from 原为「起点」则清空 tie，原为「终点+起点」则退成「终点」；
+     * - 后缀另起一个不冲突的 group：to 原为「终点+起点」则退成「起点」，原为链尾「终点」
+     *   则清空 tie；其余后缀成员跟着换 group；
+     * - 不改音高、时值、右手与连音线，也不恢复连到终点时清掉的 `right_finger`。
+     *
+     * 两端不存在、不同 group、不是相邻连接、状态不完整或任一为空时返回 null。
+     */
+    fun deleteTieLink(score: Score, fromNoteId: String, toNoteId: String): Score? {
+        if (fromNoteId == toNoteId) return null
+        val from = findEvent(score, fromNoteId) ?: return null
+        val to = findEvent(score, toNoteId) ?: return null
+        val fromTie = from.tie ?: return null
+        val toTie = to.tie ?: return null
+        val groupId = fromTie.tie_group_id
+        if (groupId.isBlank() || groupId != toTie.tie_group_id) return null
+        if (!fromTie.is_tie_start || !toTie.is_tie_stop) return null
+        val links = tieLinks(score, groupId)
+        if (links.none { it.fromNoteId == fromNoteId && it.toNoteId == toNoteId }) return null
+
+        val members = tieChainMembers(score, groupId)
+        val fromIndex = members.indexOfFirst { it.note_id == fromNoteId }
+        val toIndex = members.indexOfFirst { it.note_id == toNoteId }
+        if (fromIndex < 0 || toIndex != fromIndex + 1) return null
+
+        val suffix = if (toTie.is_tie_start) members.drop(toIndex) else emptyList()
+        val newGroupId = if (suffix.isEmpty()) {
+            null
+        } else {
+            val used = score.measures
+                .flatMap { it.voices }
+                .flatMap { it.events }
+                .mapNotNull { it.tie?.tie_group_id }
+                .toSet()
+            val base = "tie-$toNoteId-${members.last().note_id}"
+            var candidate = base
+            var suffixNumber = 1
+            while (candidate in used) {
+                suffixNumber += 1
+                candidate = "$base#$suffixNumber"
+            }
+            candidate
+        }
+        val suffixIds = suffix.map { it.note_id }.toSet()
+        val updated = score.measures.map { measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { event ->
+                            when {
+                                event.note_id == fromNoteId -> event.copy(
+                                    tie = if (fromTie.is_tie_stop) {
+                                        TieState(
+                                            is_tie_start = false,
+                                            is_tie_stop = true,
+                                            tie_group_id = groupId,
+                                        )
+                                    } else {
+                                        null
+                                    },
+                                )
+                                event.note_id == toNoteId && toTie.is_tie_start -> event.copy(
+                                    tie = TieState(
+                                        is_tie_start = true,
+                                        is_tie_stop = false,
+                                        tie_group_id = newGroupId ?: groupId,
+                                    ),
+                                )
+                                event.note_id == toNoteId -> event.copy(tie = null)
+                                event.note_id in suffixIds -> event.copy(
+                                    tie = event.tie?.copy(tie_group_id = newGroupId ?: groupId),
+                                )
+                                else -> event
+                            }
+                        },
+                    )
+                },
+            )
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = updated,
+        )
+    }
+
+    private fun tieChainMembers(score: Score, tieGroupId: String): List<Event> =
+        score.measures
+            .flatMap { it.voices }
+            .flatMap { it.events }
+            .filter { it.tie?.tie_group_id == tieGroupId }
+            .sortedWith(
+                compareBy({ it.measure_index }, { it.onset_tick }, { it.voice_index }, { it.note_id }),
+            )
 
     /**
      * 采用一个右手字母候选（校对页人工确认，对应规格 §6.3.2 的「归属最近音符 → 映射

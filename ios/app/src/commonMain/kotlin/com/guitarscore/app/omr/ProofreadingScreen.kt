@@ -103,6 +103,7 @@ internal fun ProofreadingScreen(
     onDeleteSlur: (String) -> Unit,
     onAddTie: (String, String) -> Boolean,
     onDeleteTie: (String) -> Unit,
+    onDeleteTieLink: (String, String) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onUndo: () -> Unit,
@@ -202,6 +203,7 @@ internal fun ProofreadingScreen(
                 onDeleteSlur = onDeleteSlur,
                 onAddTie = onAddTie,
                 onDeleteTie = onDeleteTie,
+                onDeleteTieLink = onDeleteTieLink,
                 onSetKeySignature = onSetKeySignature,
                 onSetTimeSignature = onSetTimeSignature,
                 onUndo = onUndo,
@@ -475,6 +477,7 @@ private fun ReadyPanel(
     onDeleteSlur: (String) -> Unit,
     onAddTie: (String, String) -> Boolean,
     onDeleteTie: (String) -> Unit,
+    onDeleteTieLink: (String, String) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onUndo: () -> Unit,
@@ -862,6 +865,7 @@ private fun ReadyPanel(
                         if (onAddTie(from, to)) tieAnchorId = null
                     },
                     onDeleteTie = onDeleteTie,
+                    onDeleteTieLink = onDeleteTieLink,
                 )
             }
         }
@@ -1333,6 +1337,7 @@ private fun TieControls(
     onSetAnchor: (String?) -> Unit,
     onAddTie: (String, String) -> Unit,
     onDeleteTie: (String) -> Unit,
+    onDeleteTieLink: (String, String) -> Unit,
 ) {
     val selectedGroupId = selectedEvent.tie?.tie_group_id
     val groupMembers = if (selectedGroupId == null) {
@@ -1393,6 +1398,7 @@ private fun TieControls(
             )
         }
         if (selectedGroupId != null) {
+            val links = ProofreadingEdits.tieLinks(score, selectedGroupId)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1403,12 +1409,39 @@ private fun TieControls(
                     style = TextStyle(fontSize = 11.sp, color = INK),
                     modifier = Modifier.weight(1f),
                 )
-                SmallButton("删除此延音线", true) { onDeleteTie(selectedGroupId) }
+                SmallButton("删除整条链", true) { onDeleteTie(selectedGroupId) }
             }
-            BasicText(
-                text = "按整条链删除；延音终点右手为空（连上时已清除）",
-                style = TextStyle(fontSize = 10.sp, color = MUTED),
-            )
+            if (links.isNotEmpty()) {
+                BasicText(
+                    text = "逐段断开（只拆成两条链）",
+                    style = TextStyle(fontSize = 10.sp, color = MUTED),
+                )
+                for (link in links) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        BasicText(
+                            text = "${link.fromNoteId} → ${link.toNoteId}",
+                            style = TextStyle(fontSize = 11.sp, color = INK),
+                            modifier = Modifier.weight(1f),
+                        )
+                        SmallButton("断开此段", true) {
+                            onDeleteTieLink(link.fromNoteId, link.toNoteId)
+                        }
+                    }
+                }
+                BasicText(
+                    text = "整条链删除只清延音状态；断开不会恢复连上终点时清掉的右手",
+                    style = TextStyle(fontSize = 10.sp, color = MUTED),
+                )
+            } else {
+                BasicText(
+                    text = "延音终点右手为空（连上时已清除）",
+                    style = TextStyle(fontSize = 10.sp, color = MUTED),
+                )
+            }
         }
     }
 }

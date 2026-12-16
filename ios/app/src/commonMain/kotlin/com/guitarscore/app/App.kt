@@ -925,6 +925,17 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onDeleteTieLink = { fromNoteId, toNoteId ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.deleteTieLink(
+                    current.model.score,
+                    fromNoteId,
+                    toNoteId,
+                )
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onSetKeySignature = { measureIndex, fifths ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.setKeySignature(
