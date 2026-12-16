@@ -4184,6 +4184,40 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
 - 影响：`core/omr`（`homr/HomrMusicXmlPasses.kt`、新增 `HomrTripletRepairTest.kt`）、
   `docs/handoff/omr-triplet-repair.md`（新）、`docs/handoff/t0507-external-acceptance.md`。
 
+### ADR-076：校对页改为在谱面上直接拖/点（T-0507 第 48 批）
+
+- 状态：已采用（2026-12-16）
+- 背景：旧校对页右侧有音符清单、符头/弦号/左右手候选、调号/拍号候选表、置信度、小节
+  导航、连音/延音/试听/增删拆并等大量面板；目标用户只有作者本人，这些调试信息既看不懂
+  也占空间。用户要求按「人直接在谱面上拖」重做。
+- 决定：1) 校对页 Ready 主视图改为识别谱（五线谱+六线谱），由
+  `ScoreSemantics.expand → 指法求解 → ScoreLayoutEngine(PAGE, FULL) → ScoreRenderer`
+  渲染；2) 错误只用红色：音符级把符头与六线谱字形标红，小节级用红色圆角框框住小节，
+  当前上一处/下一处加粗；警告/提示/置信度不显示；3) 侧栏只留一行「错 N 处 · 上一处 /
+  下一处」，N 为去重错处；4) 手势：按住音符上下拖改音高（一个自然音级，音名实时显示，
+  升降取目标小节生效调号默认值）、轻点音符弹时值（五底值+附点/三连音切换）、左右拖
+  改 onset 吸附拍点（同小节、和弦整体）、六线谱上点品位/指法弹 ①②③④ 与 pima、
+  点已画出的调号/拍号字形弹候选；5) 每次编辑继续走 `withEditedScore` 自动重算校验，
+  红标即时消失；6) 左侧原谱可收起，按识别框自动定位焦点；7) 删除旧 `ReadyPanel`
+  及全部候选/列表 composable（`ProofreadingScreen.kt` 2524→480 行）；8) 校对页指法
+  求解预算为 `2000 ms × 页数`（400 ms 在 300 个线性事件上不足），左右手人工值覆盖
+  求解器结果、弦号/品位仍用求解器；9) 旧编辑能力（音符/小节增删拆并、延音/连音、
+  试听等）只保留纯函数与测试，暂不暴露界面。
+- 依据：新增 13 例单元测试（`ProofreadingDirectEditsTest`）；`:ios:app:jvmTest`
+  268→281、全仓 `jvmTest` 1579 全绿；iOS arm64 与 Android debug 编译通过；iPad Pro 13
+  模拟器 `--omr-demo` 实测 `doc15-p0003`（0 错、150 音、六线谱指法完整）与
+  `doc15-p0011`（错 2 处、两小节红框、保存置灰），截图见
+  `docs/handoff/proofreading-direct.md` §7。
+- 后果：手势未在真机点击验证；C 大调无调号字形时不能点调号；拍号只能点已画出的位置；
+  位置拖动仅同小节；时值沿用既有顺延语义；旧增删/连线/试听入口消失；每次编辑都重解
+  指法与重排（旧排版保留到新排版就绪）。详见 `docs/handoff/proofreading-direct.md`。
+- 影响：`ios/app`（新增 `omr/ProofreadingDirectScreen.kt`、`ProofreadingScreen.kt` 删除旧
+  面板、`OmrProofreading.kt` 新增 `diatonicTarget/shiftDiatonic/moveNoteOnset` 与时值
+  面板 helper、`App.kt` 接新回调、`AboutScreen.kt` 加许可链接）、
+  `android/app/build.gradle.kts` 与 `ios/stage_resources.sh` 随包许可原文、
+  `ProofreadingDirectEditsTest.kt`（新）、`docs/handoff/proofreading-direct.md`（新）、
+  README 与许可/外部验收文档的无外部阻塞口径。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。

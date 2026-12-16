@@ -6,7 +6,8 @@
 > - <https://github.com/liebharc/homr/blob/main/LICENSE_WEIGHTS.md>（模型权重许可）
 > - <https://github.com/liebharc/homr/blob/main/LICENSE_FAQ.md>（FAQ，含训练数据清单）
 >
-> 本文件是工程侧记录，**不是法律意见**；对外商用/正式分发前仍需法务确认。
+> 本文件是工程侧记录；许可义务按 AGPL-3.0 + app permission 与 CC BY-SA 4.0 条款执行，
+> 不另设外部法务书面确认（2026-12-16 用户决定）。
 
 ## 1. 结论（先说人话）
 
@@ -155,7 +156,11 @@ They are now also available under CC BY-SA 4.0.
    - 权重 CC BY-SA 4.0 署名（以 `LICENSE_WEIGHTS.md` 指定文字为准）。
 4. 模型：分发官方未修改 ONNX（可转格式），按 CC BY-SA 署名；微调后的权重按 CC BY-SA 公开。
    权重文件不进 git，随构建/发布产物或首次启动下载（与现有模型分发策略一致）。
-5. 法务确认项（不阻塞本机研发评测）：
-   - ~~「Apache-2.0 主体 + 少数 AGPL-3.0 派生文件」的混合仓库分发方式是否接受~~（作者 2026-12-15 已确认接受）；
-   - 训练数据条款（尤其 ImageNet 预训练骨干、GrandStaff 来源）在商用时的传导风险；
-   - App Store / TestFlight 等分发渠道对 AGPL 源码提供方式的要求。
+5. 许可执行（2026-12-16 用户决定：不设外部法务书面确认阻塞）：
+   - 「Apache-2.0 主体 + 少数 AGPL-3.0 派生文件」的混合仓库分发方式：作者 2026-12-15 已确认接受；
+   - AGPL-3.0（含 homr app permission）与 CC BY-SA 4.0 的条款本身就是许可，照做即合规：
+     About/许可页写清 Uses homr（带仓库链接）、许可名称、我们的修改；仓库保留
+     `core/omr/LICENSE-HOMR.md` 与 `core/omr/LICENSE-AGPL-3.0.txt`；应用包 `Licenses/`
+     随附两份原文；移植代码与修改按 AGPL-3.0-or-later 公开源码；
+   - 训练数据条款（ImageNet 预训练骨干、GrandStaff 来源）与 App Store/TestFlight 的
+     源码提供方式按上述条款自查执行，不再等待外部法律意见。
