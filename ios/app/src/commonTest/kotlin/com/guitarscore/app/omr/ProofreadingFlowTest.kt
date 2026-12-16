@@ -4445,4 +4445,83 @@ class ProofreadingFlowTest {
         assertTrue(ScoreSemantics.validate(reparsed).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH })
     }
 
+    @Test
+    fun setHarmonyValidatesReplacesAndRoundTrips() {
+        val parsed = MusicXmlScoreParser().parse(
+            fourMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertNull(ProofreadingEdits.harmonyAt(parsed, 0, 0L))
+
+        val written = assertNotNull(
+            ProofreadingEdits.setHarmony(
+                score = parsed,
+                measureIndex = 0,
+                tickInMeasure = 0L,
+                rootStep = PitchStep.F,
+                rootAlter = 1,
+                kind = "half-diminished",
+                bassStep = PitchStep.E,
+                bassAlter = 0,
+            ),
+        )
+        assertEquals(parsed.score_revision + 1, written.score_revision)
+        val mark = assertNotNull(ProofreadingEdits.harmonyAt(written, 0, 0L))
+        assertEquals("F#m7b5/E", mark.text, "显示名与 MusicXML 导入共用同一份拼写规则")
+        assertEquals(PitchStep.F, mark.root_step)
+        assertEquals(1, mark.root_alter)
+        assertEquals("half-diminished", mark.kind)
+        assertEquals(PitchStep.E, mark.bass_step)
+        assertEquals(0, mark.bass_alter)
+        assertEquals(parsed.measures, written.measures, "只改和弦标记，不改事件/小节")
+        assertEquals(parsed.slurs, written.slurs)
+        assertEquals(parsed.unparsed_nodes, written.unparsed_nodes)
+
+        val same = assertNotNull(
+            ProofreadingEdits.setHarmony(
+                written, 0, 0L, PitchStep.F, 1, "half-diminished", bassStep = PitchStep.E, bassAlter = 0,
+            ),
+        )
+        assertEquals(written, same, "完全相同的和弦不升 revision")
+        assertTrue(same === written, "无操作原样返回同一个对象")
+
+        val replaced = assertNotNull(
+            ProofreadingEdits.setHarmony(written, 0, 0L, PitchStep.C, 0, "major"),
+        )
+        assertEquals(1, replaced.harmonies.size, "同一小节/onset 覆盖旧和弦")
+        assertEquals("C", assertNotNull(ProofreadingEdits.harmonyAt(replaced, 0, 0L)).text)
+        assertEquals(written.score_revision + 1, replaced.score_revision)
+
+        val secondBeat = assertNotNull(
+            ProofreadingEdits.setHarmony(replaced, 0, 480L, PitchStep.A, 0, "minor", kindText = "min"),
+        )
+        assertEquals(listOf(0L, 480L), secondBeat.harmonies.map { it.tick_in_measure })
+        assertEquals("Amin", assertNotNull(ProofreadingEdits.harmonyAt(secondBeat, 0, 480L)).text)
+        assertTrue(secondBeat.harmonies.any { it.text == "C" }, "其它位置的和弦保持")
+
+        val exported = MusicXmlWriter.write(secondBeat)
+        val reparsed = MusicXmlScoreParser().parse(exported.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(secondBeat.harmonies, reparsed.harmonies, "人工写入的和弦导出再导入一致")
+        assertTrue(exported.contains("<offset>480</offset>"))
+
+        val removed = assertNotNull(ProofreadingEdits.deleteHarmony(secondBeat, 0, 480L))
+        assertEquals(secondBeat.score_revision + 1, removed.score_revision)
+        assertNull(ProofreadingEdits.harmonyAt(removed, 0, 480L))
+        assertNotNull(ProofreadingEdits.harmonyAt(removed, 0, 0L), "只删指定 onset 的和弦")
+        val removeAgain = assertNotNull(ProofreadingEdits.deleteHarmony(removed, 0, 480L))
+        assertTrue(removeAgain === removed, "该处没有和弦时删除是无操作")
+
+        assertNull(ProofreadingEdits.setHarmony(parsed, -1, 0L, PitchStep.C, 0, "major"))
+        assertNull(ProofreadingEdits.setHarmony(parsed, 0, -1L, PitchStep.C, 0, "major"))
+        assertNull(ProofreadingEdits.setHarmony(parsed, 0, parsed.measures[0].duration_ticks, PitchStep.C, 0, "major"))
+        assertNull(ProofreadingEdits.setHarmony(parsed, 0, 0L, PitchStep.C, 3, "major"), "根音升降超界")
+        assertNull(ProofreadingEdits.setHarmony(parsed, 0, 0L, PitchStep.C, 0, " "), "kind 不能为空")
+        assertNull(
+            ProofreadingEdits.setHarmony(parsed, 0, 0L, PitchStep.C, 0, "major", bassStep = PitchStep.E, bassAlter = 3),
+            "低音升降超界",
+        )
+        assertNull(ProofreadingEdits.deleteHarmony(parsed, 99, 0L))
+        assertNull(ProofreadingEdits.deleteHarmony(parsed, 0, parsed.measures[0].duration_ticks))
+    }
+
 }

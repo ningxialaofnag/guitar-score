@@ -65,6 +65,7 @@ import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.FingeringSolution
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeyMode
@@ -75,6 +76,7 @@ import com.guitarscore.contract.LinearEvent
 import com.guitarscore.contract.MODEL_VERSION
 import com.guitarscore.contract.Orientation
 import com.guitarscore.contract.PageLayout
+import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.SolveOptions
 import com.guitarscore.contract.Transform
@@ -85,6 +87,7 @@ import com.guitarscore.core.fingering.FingeringSolverSettings
 import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.core.layout.LayoutRules
 import com.guitarscore.core.layout.ScoreLayoutEngine
+import com.guitarscore.core.musicxml.HarmonyText
 import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.ui.render.ComposeRenderTarget
 import com.guitarscore.ui.render.RenderRules
@@ -740,6 +743,8 @@ internal fun DirectProofreadingPanel(
     onShiftNoteDiatonic: (String, Int) -> Unit,
     onMoveNoteOnset: (String, Long) -> Unit,
     onSetManualFingering: (String, Int?, Int?, String?, Int?) -> Unit,
+    onSetHarmony: (Int, Long, HarmonyMark) -> Unit,
+    onDeleteHarmony: (Int, Long) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onFillMeasureGap: (Int) -> Unit,
@@ -767,6 +772,7 @@ internal fun DirectProofreadingPanel(
     var errorIndex by remember(model.decoded) { mutableStateOf(0) }
     var durationPopupFor by remember(model.decoded) { mutableStateOf<String?>(null) }
     var fingerPopupFor by remember(model.decoded) { mutableStateOf<String?>(null) }
+    var chordPopupFor by remember(model.decoded) { mutableStateOf<String?>(null) }
     var signaturePopup by remember(model.decoded) { mutableStateOf<DirectSignaturePopup?>(null) }
     var measureErrorFor by remember(model.decoded) { mutableStateOf<Int?>(null) }
     var originalVisible by remember { mutableStateOf(true) }
@@ -779,6 +785,7 @@ internal fun DirectProofreadingPanel(
         }
         if (durationPopupFor != null && durationPopupFor !in events) durationPopupFor = null
         if (fingerPopupFor != null && fingerPopupFor !in events) fingerPopupFor = null
+        if (chordPopupFor != null && chordPopupFor !in events) chordPopupFor = null
         if (measureErrorFor != null && measureErrorFor !in score.measures.indices) measureErrorFor = null
         if (spots.isNotEmpty() && errorIndex > spots.lastIndex) errorIndex = spots.lastIndex
         if (spots.isEmpty() && errorIndex != 0) errorIndex = 0
@@ -811,6 +818,7 @@ internal fun DirectProofreadingPanel(
         focusedNoteId = noteId
         durationPopupFor = null
         fingerPopupFor = null
+        chordPopupFor = null
         signaturePopup = null
         measureErrorFor = null
         val index = spots.indexOfFirst { spot ->
@@ -832,6 +840,7 @@ internal fun DirectProofreadingPanel(
     val tapSignature: (DirectSignature) -> Unit = { signature ->
         durationPopupFor = null
         fingerPopupFor = null
+        chordPopupFor = null
         measureErrorFor = null
         signaturePopup = DirectSignaturePopup(signature.kind, signature.measureIndex, signature.glyph)
     }
@@ -839,6 +848,7 @@ internal fun DirectProofreadingPanel(
         focusedNoteId = null
         durationPopupFor = null
         fingerPopupFor = null
+        chordPopupFor = null
         signaturePopup = null
         measureErrorFor = measure
         val index = spots.indexOfFirst { it.noteIds.isEmpty() && measure in it.measures }
@@ -847,6 +857,7 @@ internal fun DirectProofreadingPanel(
     val dismissPopups: () -> Unit = {
         durationPopupFor = null
         fingerPopupFor = null
+        chordPopupFor = null
         signaturePopup = null
         measureErrorFor = null
     }
@@ -858,6 +869,7 @@ internal fun DirectProofreadingPanel(
             focusedNoteId = spots[next].anchorNoteId
             durationPopupFor = null
             fingerPopupFor = null
+            chordPopupFor = null
             signaturePopup = null
             measureErrorFor = null
             scrollRequest += 1
@@ -901,6 +913,7 @@ internal fun DirectProofreadingPanel(
                     focusNoteId = focusedNoteId,
                     durationPopupFor = durationPopupFor,
                     fingerPopupFor = fingerPopupFor,
+                    chordPopupFor = chordPopupFor,
                     signaturePopup = signaturePopup,
                     measureErrorFor = measureErrorFor,
                     spots = spots,
@@ -914,6 +927,7 @@ internal fun DirectProofreadingPanel(
                     onOpenDurationPopup = { noteId ->
                         durationPopupFor = noteId
                         fingerPopupFor = null
+                        chordPopupFor = null
                         signaturePopup = null
                         measureErrorFor = null
                     },
@@ -922,6 +936,15 @@ internal fun DirectProofreadingPanel(
                     onMoveOnset = onMoveNoteOnset,
                     onSetNoteDuration = onSetNoteDuration,
                     onSetManualFingering = onSetManualFingering,
+                    onOpenChordPopup = { noteId ->
+                        chordPopupFor = noteId
+                        durationPopupFor = null
+                        fingerPopupFor = null
+                        signaturePopup = null
+                        measureErrorFor = null
+                    },
+                    onSetHarmony = onSetHarmony,
+                    onDeleteHarmony = onDeleteHarmony,
                     onSetKeySignature = onSetKeySignature,
                     onSetTimeSignature = onSetTimeSignature,
                     onFillMeasureGap = onFillMeasureGap,
@@ -973,6 +996,7 @@ internal fun DirectProofreadingPanel(
                     focusNoteId = focusedNoteId,
                     durationPopupFor = durationPopupFor,
                     fingerPopupFor = fingerPopupFor,
+                    chordPopupFor = chordPopupFor,
                     signaturePopup = signaturePopup,
                     measureErrorFor = measureErrorFor,
                     spots = spots,
@@ -986,6 +1010,7 @@ internal fun DirectProofreadingPanel(
                     onOpenDurationPopup = { noteId ->
                         durationPopupFor = noteId
                         fingerPopupFor = null
+                        chordPopupFor = null
                         signaturePopup = null
                         measureErrorFor = null
                     },
@@ -994,6 +1019,15 @@ internal fun DirectProofreadingPanel(
                     onMoveOnset = onMoveNoteOnset,
                     onSetNoteDuration = onSetNoteDuration,
                     onSetManualFingering = onSetManualFingering,
+                    onOpenChordPopup = { noteId ->
+                        chordPopupFor = noteId
+                        durationPopupFor = null
+                        fingerPopupFor = null
+                        signaturePopup = null
+                        measureErrorFor = null
+                    },
+                    onSetHarmony = onSetHarmony,
+                    onDeleteHarmony = onDeleteHarmony,
                     onSetKeySignature = onSetKeySignature,
                     onSetTimeSignature = onSetTimeSignature,
                     onFillMeasureGap = onFillMeasureGap,
@@ -1316,6 +1350,7 @@ private fun DirectScorePanel(
     focusNoteId: String?,
     durationPopupFor: String?,
     fingerPopupFor: String?,
+    chordPopupFor: String?,
     signaturePopup: DirectSignaturePopup?,
     measureErrorFor: Int?,
     spots: List<ErrorSpot>,
@@ -1332,6 +1367,9 @@ private fun DirectScorePanel(
     onMoveOnset: (String, Long) -> Unit,
     onSetNoteDuration: (String, Long) -> Unit,
     onSetManualFingering: (String, Int?, Int?, String?, Int?) -> Unit,
+    onOpenChordPopup: (String) -> Unit,
+    onSetHarmony: (Int, Long, HarmonyMark) -> Unit,
+    onDeleteHarmony: (Int, Long) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onFillMeasureGap: (Int) -> Unit,
@@ -1717,7 +1755,7 @@ private fun DirectScorePanel(
                                     val contentWidthPx = widthPx
                                     val contentHeightPx = heightPx.toFloat()
                                     val anyPopup = durationPopupFor != null || fingerPopupFor != null ||
-                                        signaturePopup != null || measureErrorFor != null
+                                        chordPopupFor != null || signaturePopup != null || measureErrorFor != null
                                     if (anyPopup) {
                                         // 点空白处关闭弹出面板；同时挡住底层谱面的触摸。
                                         Box(
@@ -1848,6 +1886,25 @@ private fun DirectScorePanel(
                                                             ?.let { onSetNoteDuration(durNoteId, it) }
                                                         onDismissPopups()
                                                     }
+                                                }
+                                                val chordHere = ProofreadingEdits.harmonyAt(
+                                                    score,
+                                                    durEvent.measure_index,
+                                                    durEvent.onset_tick,
+                                                )
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                ) {
+                                                    BasicText(
+                                                        text = "和弦",
+                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        modifier = Modifier.width(34.dp),
+                                                    )
+                                                    DirectChip(
+                                                        text = chordHere?.let { "改和弦（${it.text}）" } ?: "添加和弦",
+                                                        selected = false,
+                                                    ) { onOpenChordPopup(durNoteId) }
                                                 }
                                             }
                                         }
@@ -1989,6 +2046,34 @@ private fun DirectScorePanel(
                                                     )
                                                 }
                                             }
+                                        }
+                                    }
+                                    // 和弦名弹出面板（从时值弹层的「添加和弦/改和弦」进入）
+                                    val chordNoteId = chordPopupFor
+                                    val chordEvent = chordNoteId?.let { events[it] }
+                                    val chordAnchor = chordNoteId?.let { id ->
+                                        shownRender.notes[id]?.firstOrNull { it.kind == "notehead" || it.kind == "rest" }
+                                            ?: shownRender.notes[id]?.firstOrNull()
+                                    }
+                                    if (chordNoteId != null && chordEvent != null && chordAnchor != null &&
+                                        !chordEvent.is_grace
+                                    ) {
+                                        AnchoredFloating(
+                                            anchorX = ((chordAnchor.x + chordAnchor.width / 2.0) * fit).toFloat(),
+                                            anchorTop = (chordAnchor.y * fit).toFloat(),
+                                            anchorBottom = ((chordAnchor.y + chordAnchor.height) * fit).toFloat(),
+                                            preferAbove = true,
+                                            contentWidthPx = contentWidthPx,
+                                            contentHeightPx = contentHeightPx,
+                                            key = "chord-popup:$chordNoteId",
+                                        ) {
+                                            DirectChordPopup(
+                                                score = score,
+                                                event = chordEvent,
+                                                onSetHarmony = onSetHarmony,
+                                                onDeleteHarmony = onDeleteHarmony,
+                                                onDismiss = onDismissPopups,
+                                            )
                                         }
                                     }
                                     // 小节级时值错误：点小节线/小节首，给出「时值不足/超出」与处理选项。
@@ -2160,6 +2245,201 @@ private fun DirectScorePanel(
                 )
             }
         }
+    }
+}
+
+/**
+ * 校对页人工输入和弦名（契约 1.3.0）的弹出面板。
+ *
+ * 根音 / 升降 / 性质 / 低音都点选，不弹系统键盘；写入位置是小节 + 选中音的 onset。
+ * 和弦名文本走 [HarmonyText] 的同一份规则（与 MusicXML `<harmony>` 导入一致）。
+ * 同一位置已有和弦时「写入」覆盖它，「删除」移除该位置的全部和弦标记。
+ */
+@Composable
+private fun DirectChordPopup(
+    score: Score,
+    event: Event,
+    onSetHarmony: (Int, Long, HarmonyMark) -> Unit,
+    onDeleteHarmony: (Int, Long) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val existing = ProofreadingEdits.harmonyAt(score, event.measure_index, event.onset_tick)
+    val existingKey = existing?.let {
+        listOf(
+            it.root_step.wire, it.root_alter.toString(), it.kind, it.kind_text.orEmpty(),
+            it.bass_step?.wire.orEmpty(), it.bass_alter?.toString().orEmpty(),
+        ).joinToString("|")
+    } ?: "none"
+    var root by remember(existingKey) { mutableStateOf(existing?.root_step ?: PitchStep.C) }
+    var rootAlter by remember(existingKey) { mutableStateOf(existing?.root_alter ?: 0) }
+    var kind by remember(existingKey) { mutableStateOf(existing?.kind ?: "major") }
+    var kindText by remember(existingKey) { mutableStateOf(existing?.kind_text) }
+    var bass by remember(existingKey) { mutableStateOf(existing?.bass_step) }
+    var bassAlter by remember(existingKey) { mutableStateOf(existing?.bass_alter ?: 0) }
+
+    val baseKinds = listOf(
+        "major" to "大三",
+        "minor" to "m",
+        "dominant" to "7",
+        "major-seventh" to "maj7",
+        "minor-seventh" to "m7",
+        "half-diminished" to "m7b5",
+        "diminished" to "dim",
+        "augmented" to "aug",
+        "suspended-fourth" to "sus4",
+        "major-sixth" to "6",
+        "dominant-ninth" to "9",
+        "minor-ninth" to "m9",
+    )
+    val kindChoices = if (baseKinds.any { it.first == kind }) {
+        baseKinds
+    } else {
+        baseKinds + (
+            kind to (
+                existing?.kind_text?.takeIf { it.isNotBlank() }
+                    ?: HarmonyText.kindSuffix(kind).ifEmpty { kind }
+                )
+            )
+    }
+    val preview = HarmonyText.format(
+        rootStep = root,
+        rootAlter = rootAlter,
+        kind = kind,
+        kindText = kindText?.trim()?.takeIf { it.isNotEmpty() },
+        bassStep = bass,
+        bassAlter = bass?.let { bassAlter },
+    )
+    val accidentals = listOf(-2 to "♭♭", -1 to "♭", 0 to "♮", 1 to "♯", 2 to "♯♯")
+
+    PopupCard(title = "和弦 · 根音 / 性质 / 低音") {
+        BasicText(
+            text = "当前：" + (existing?.text ?: "无") + " · 写入后：" + preview,
+            style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+            maxLines = 1,
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "根音",
+                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                modifier = Modifier.width(42.dp),
+            )
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for (step in PitchStep.values()) {
+                    DirectChip(text = step.wire, selected = root == step) { root = step }
+                }
+            }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "升降",
+                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                modifier = Modifier.width(42.dp),
+            )
+            for ((alter, label) in accidentals) {
+                DirectChip(text = label, selected = rootAlter == alter) { rootAlter = alter }
+            }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "性质",
+                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                modifier = Modifier.width(42.dp),
+            )
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for ((value, label) in kindChoices) {
+                    DirectChip(text = label, selected = kind == value) {
+                        kind = value
+                        kindText = null
+                    }
+                }
+            }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "低音",
+                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                modifier = Modifier.width(42.dp),
+            )
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                DirectChip(text = "无", selected = bass == null) {
+                    bass = null
+                    bassAlter = 0
+                }
+                for (step in PitchStep.values()) {
+                    DirectChip(text = step.wire, selected = bass == step) {
+                        bass = step
+                        bassAlter = 0
+                    }
+                }
+            }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "低音升降",
+                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                modifier = Modifier.width(42.dp),
+            )
+            for ((alter, label) in accidentals) {
+                DirectChip(
+                    text = label,
+                    selected = bass != null && bassAlter == alter,
+                    enabled = bass != null,
+                ) { bassAlter = alter }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            DirectChip(text = "写入", selected = false) {
+                onSetHarmony(
+                    event.measure_index,
+                    event.onset_tick,
+                    HarmonyMark(
+                        measure_index = event.measure_index,
+                        tick_in_measure = event.onset_tick,
+                        text = preview,
+                        root_step = root,
+                        root_alter = rootAlter,
+                        kind = kind,
+                        kind_text = kindText?.trim()?.takeIf { it.isNotEmpty() },
+                        bass_step = bass,
+                        bass_alter = bass?.let { bassAlter },
+                    ),
+                )
+                onDismiss()
+            }
+            DirectChip(text = "删除", selected = false, enabled = existing != null) {
+                onDeleteHarmony(event.measure_index, event.onset_tick)
+                onDismiss()
+            }
+            DirectChip(text = "取消", selected = false) { onDismiss() }
+        }
+        BasicText(
+            text = "和弦写在小节 + 所选音的 onset；同一位置只保留一个和弦。",
+            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+        )
     }
 }
 

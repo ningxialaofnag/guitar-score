@@ -944,6 +944,34 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onSetHarmony = { measureIndex, tickInMeasure, mark ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.setHarmony(
+                    current.model.score,
+                    measureIndex,
+                    tickInMeasure,
+                    mark.root_step,
+                    mark.root_alter,
+                    mark.kind,
+                    mark.kind_text,
+                    mark.bass_step,
+                    mark.bass_alter,
+                )
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
+            onDeleteHarmony = { measureIndex, tickInMeasure ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.deleteHarmony(
+                    current.model.score,
+                    measureIndex,
+                    tickInMeasure,
+                )
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onAddSlur = { fromNoteId, toNoteId ->
                 val current = omrState as? OmrUiState.Ready
                 val fixed = current?.let {

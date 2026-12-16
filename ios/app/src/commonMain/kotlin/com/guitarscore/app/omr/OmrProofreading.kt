@@ -4,6 +4,7 @@ import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.AlterSource
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringSource
+import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.ImageFormat
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
@@ -20,6 +21,7 @@ import com.guitarscore.contract.TimeSignature
 import com.guitarscore.contract.TieState
 import com.guitarscore.contract.UnparsedNode
 import com.guitarscore.contract.Voice
+import com.guitarscore.core.musicxml.HarmonyText
 import com.guitarscore.core.omr.OmrPageQuality
 import com.guitarscore.core.omr.OmrPageQualityAnalyzer
 import com.guitarscore.core.omr.homr.HomrAutoRepairItem
@@ -3919,6 +3921,98 @@ object ProofreadingEdits {
             fingering_confidence = null,
             fingering_source = targetSource,
         ) }
+    }
+
+    /** 指定小节/onset 的第一个和弦标记；没有时返回 null。 */
+    fun harmonyAt(score: Score, measureIndex: Int, tickInMeasure: Long): HarmonyMark? =
+        score.harmonies.firstOrNull {
+            it.measure_index == measureIndex && it.tick_in_measure == tickInMeasure
+        }
+
+    /**
+     * 在指定小节/onset 写入一个（替换该处已有）和弦标记（校对页人工输入，契约 1.3.0）。
+     *
+     * `text` 由 [HarmonyText.format] 按根音/kind/低音统一拼出，与 MusicXML 导入共用同一份
+     * 显示规则。kind 为空、根音/低音升降超出 -2..2、小节或 tick 越界返回 null；同位置已有
+     * 完全相同的和弦时不升 revision 原样返回。`kindText` 用于保留 MusicXML `<kind text>`
+     * 的人工/导入显示文字；新输入通常传 null。`bassStep == null` 时忽略 `bassAlter`。
+     *
+     * 只改 `Score.harmonies` 与 `score_revision`，不触碰事件、时值、指法、连音/延音与导出
+     * 之外的字段；同一小节/onset 的旧和弦被替换，其它位置的和弦保持不变。
+     */
+    fun setHarmony(
+        score: Score,
+        measureIndex: Int,
+        tickInMeasure: Long,
+        rootStep: PitchStep,
+        rootAlter: Int,
+        kind: String,
+        kindText: String? = null,
+        bassStep: PitchStep? = null,
+        bassAlter: Int? = null,
+    ): Score? {
+        val measure = score.measures.getOrNull(measureIndex) ?: return null
+        if (tickInMeasure !in 0 until measure.duration_ticks) return null
+        if (rootAlter !in -2..2) return null
+        if (kind.isBlank()) return null
+        if (bassStep != null && bassAlter != null && bassAlter !in -2..2) return null
+        val normalizedKindText = kindText?.trim()?.takeIf { it.isNotEmpty() }
+        val normalizedBassAlter = if (bassStep == null) null else bassAlter ?: 0
+        val text = HarmonyText.format(
+            rootStep = rootStep,
+            rootAlter = rootAlter,
+            kind = kind.trim(),
+            kindText = normalizedKindText,
+            bassStep = bassStep,
+            bassAlter = normalizedBassAlter,
+        )
+        if (text.isEmpty()) return null
+        val mark = HarmonyMark(
+            measure_index = measureIndex,
+            tick_in_measure = tickInMeasure,
+            text = text,
+            root_step = rootStep,
+            root_alter = rootAlter,
+            kind = kind.trim(),
+            kind_text = normalizedKindText,
+            bass_step = bassStep,
+            bass_alter = normalizedBassAlter,
+        )
+        val existing = score.harmonies.filter {
+            it.measure_index == measureIndex && it.tick_in_measure == tickInMeasure
+        }
+        if (existing.size == 1 && existing.first() == mark) return score
+        val others = score.harmonies.filterNot {
+            it.measure_index == measureIndex && it.tick_in_measure == tickInMeasure
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            harmonies = (others + mark).sortedWith(
+                compareBy(
+                    { it.measure_index },
+                    { it.tick_in_measure },
+                    { it.text },
+                    { it.kind },
+                ),
+            ),
+        )
+    }
+
+    /**
+     * 删除指定小节/onset 的所有和弦标记；小节或 tick 越界返回 null，该位置没有和弦时
+     * 原样返回（不升 revision）。其它位置和弦与乐谱其它字段不变。
+     */
+    fun deleteHarmony(score: Score, measureIndex: Int, tickInMeasure: Long): Score? {
+        val measure = score.measures.getOrNull(measureIndex) ?: return null
+        if (tickInMeasure !in 0 until measure.duration_ticks) return null
+        val remaining = score.harmonies.filterNot {
+            it.measure_index == measureIndex && it.tick_in_measure == tickInMeasure
+        }
+        if (remaining.size == score.harmonies.size) return score
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            harmonies = remaining,
+        )
     }
 
     /** 对命中 [noteId] 的非休止/非装饰音事件应用 [edit]，返回 revision+1 的新 Score。 */

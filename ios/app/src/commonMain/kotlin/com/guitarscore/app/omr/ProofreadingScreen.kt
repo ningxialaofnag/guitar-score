@@ -70,6 +70,7 @@ import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.PitchStep
@@ -127,6 +128,8 @@ internal fun ProofreadingScreen(
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
     onSetManualFingering: (String, Int?, Int?, String?, Int?) -> Unit,
+    onSetHarmony: (Int, Long, HarmonyMark) -> Unit,
+    onDeleteHarmony: (Int, Long) -> Unit,
     onAddSlur: (String, String) -> Boolean,
     onDeleteSlur: (String) -> Unit,
     onSetSlurKind: (String, SlurKind) -> Unit,
@@ -232,6 +235,8 @@ internal fun ProofreadingScreen(
                 onShiftNoteDiatonic = onShiftNoteDiatonic,
                 onMoveNoteOnset = onMoveNoteOnset,
                 onSetManualFingering = onSetManualFingering,
+                onSetHarmony = onSetHarmony,
+                onDeleteHarmony = onDeleteHarmony,
                 onSetKeySignature = onSetKeySignature,
                 onSetTimeSignature = onSetTimeSignature,
                 onFillMeasureGap = onFillMeasureGap,
