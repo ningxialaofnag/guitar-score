@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -89,16 +90,20 @@ import com.guitarscore.core.layout.LayoutRules
 import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.HarmonyText
 import com.guitarscore.core.semantic.ScoreSemantics
+import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.ui.render.ComposeRenderTarget
 import com.guitarscore.ui.render.RenderRules
 import com.guitarscore.ui.render.ScoreRenderer
 import com.guitarscore.ui.render.rememberMusicFont
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.round
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 校对页直接操作重做（T-0507 第 48 批）
@@ -122,6 +127,128 @@ private val DIRECT_HINT = Color(0xFFA08B75)
 
 private const val DIRECT_PAGE_WIDTH = 1032.0
 private const val DIRECT_PAGE_HEIGHT = 1376.0
+
+// ── B-1 校对页缩放 / B-2 红标人话解释（纯函数，供手势和测试共用）──────────────
+
+internal enum class DirectZoomMode { FIT_WIDTH, WHOLE_PAGE, ACTUAL, CUSTOM }
+
+internal const val DIRECT_MIN_VIEW_SCALE = 0.25f
+internal const val DIRECT_MAX_VIEW_SCALE = 4f
+
+internal fun directFitWidthScale(viewportWidthPx: Float, pageWidth: Double): Float =
+    if (viewportWidthPx > 0f && pageWidth > 0.0) viewportWidthPx / pageWidth.toFloat() else 1f
+
+internal fun directWholePageScale(
+    viewportWidthPx: Float,
+    viewportHeightPx: Float,
+    pageWidth: Double,
+    pageHeight: Double,
+): Float = if (
+    viewportWidthPx > 0f && viewportHeightPx > 0f && pageWidth > 0.0 && pageHeight > 0.0
+) {
+    min(viewportWidthPx / pageWidth.toFloat(), viewportHeightPx / pageHeight.toFloat())
+} else {
+    1f
+}
+
+internal fun directClampViewScale(scale: Float): Float =
+    scale.coerceIn(DIRECT_MIN_VIEW_SCALE, DIRECT_MAX_VIEW_SCALE)
+
+internal fun directViewScaleLabel(scale: Float): String =
+    "${(directClampViewScale(scale) * 100f).roundToInt()}%"
+
+internal fun directBeatText(value: Double): String {
+    val rounded = round(value * 100.0) / 100.0
+    return if (rounded % 1.0 == 0.0) rounded.toInt().toString() else rounded.toString().trimEnd('0').trimEnd('.')
+}
+
+internal data class DirectIssueExplanation(
+    val location: String,
+    val detail: String,
+    val fix: String,
+    val extraCount: Int,
+)
+
+/**
+ * B-2：把一条校验错误翻成“哪小节哪拍、实际/要求、怎么改”。红标位置和说明由同一组
+ * `Issue` 生成，避免界面文案与实际校验口径分叉。
+ */
+internal fun explainDirectIssues(issues: List<Issue>, score: Score): DirectIssueExplanation? {
+    val issue = issues.firstOrNull() ?: return null
+    val events = scoreEventsById(score)
+    val event = issue.note_id?.let { events[it] }
+    val measureIndex = event?.measure_index
+        ?: issue.measure_index?.takeIf { it in score.measures.indices }
+    val measureNumber = measureIndex?.let { index ->
+        score.measures.getOrNull(index)?.number?.takeIf { it.isNotBlank() } ?: (index + 1).toString()
+    }
+    val base = measureNumber?.let { "第 $it 小节" } ?: "当前乐谱"
+    val location = if (event != null && measureIndex != null) {
+        val beatTicks = beatTicksFor(score, measureIndex)
+        val beat = if (beatTicks > 0) event.onset_tick / beatTicks + 1 else 1
+        "$base · 第 $beat 拍"
+    } else {
+        "$base · 整小节"
+    }
+    val extraCount = (issues.size - 1).coerceAtLeast(0)
+    return when (issue.code) {
+        IssueCodes.MEASURE_DURATION_MISMATCH -> {
+            val index = measureIndex ?: return DirectIssueExplanation(
+                location, issue.message, "点小节首红线改拍号或补休止。", extraCount,
+            )
+            val measure = score.measures.getOrNull(index) ?: return DirectIssueExplanation(
+                location, issue.message, "点小节首红线改拍号或补休止。", extraCount,
+            )
+            val signature = ProofreadingEdits.effectiveTimeSignature(score, index)
+            val tpq = score.ticks_per_quarter.coerceAtLeast(1)
+            val beatTicks = beatTicksFor(score, index)
+            val expectedTicks = signature?.let {
+                tpq.toLong() * 4L / it.beat_type.toLong() * it.beats.toLong()
+            } ?: measure.duration_ticks
+            val actualBeats = measure.duration_ticks.toDouble() / beatTicks
+            val expectedBeats = expectedTicks.toDouble() / beatTicks
+            val difference = actualBeats - expectedBeats
+            val signatureText = signature?.let { "${it.beats}/${it.beat_type}" } ?: "拍号"
+            val detail = if (difference > 0.0) {
+                "实际 ${directBeatText(actualBeats)} 拍，$signatureText 要求 " +
+                    "${directBeatText(expectedBeats)} 拍，多了 ${directBeatText(difference)} 拍。"
+            } else {
+                "实际 ${directBeatText(actualBeats)} 拍，$signatureText 要求 " +
+                    "${directBeatText(expectedBeats)} 拍，少了 ${directBeatText(-difference)} 拍。"
+            }
+            val fix = if (difference > 0.0) {
+                "多拍：点小节首红线改拍号，或删音 / 缩小时值。"
+            } else {
+                "少拍：点小节首红线补休止，或改拍号。"
+            }
+            DirectIssueExplanation(location, detail, fix, extraCount)
+        }
+        IssueCodes.MEASURE_CONTENT_OVERFLOW -> DirectIssueExplanation(
+            location,
+            "内容超出了本小节长度（${issue.message}）。",
+            "删音、缩小时值，或点小节首红线改拍号。",
+            extraCount,
+        )
+        IssueCodes.TIE_PITCH_MISMATCH -> DirectIssueExplanation(
+            location,
+            "延音线两端音高不同；延音线只用于同一个音的延长。",
+            "把链内音上下拖成同音高，或删掉这条延音线。",
+            extraCount,
+        )
+        "STRING_FRET_CONFLICT" -> DirectIssueExplanation(
+            location,
+            "同一时刻两个音落在同一根弦的同一品格，吉他无法同时弹出。",
+            "点六线谱数字改弦 / 品，或清除其中一个音的指法。",
+            extraCount,
+        )
+        else -> DirectIssueExplanation(
+            location,
+            issue.message,
+            "点对应音符修改；改完红标会自动消失。",
+            extraCount,
+        )
+    }
+}
 
 // ── 排版/字形模型 ─────────────────────────────────────────────────────────────
 
@@ -547,6 +674,7 @@ private class ErrorSpot(
     val anchorNoteId: String?,
     val orderMeasure: Int,
     val orderOnset: Long,
+    val issues: List<Issue>,
 )
 
 private fun buildErrorSpots(issues: List<Issue>, score: Score): List<ErrorSpot> {
@@ -563,6 +691,7 @@ private fun buildErrorSpots(issues: List<Issue>, score: Score): List<ErrorSpot> 
     class Group(val key: String, val orderMeasure: Int, val orderOnset: Long) {
         val noteIds = LinkedHashSet<String>()
         val measures = LinkedHashSet<Int>()
+        val issues = mutableListOf<Issue>()
     }
     val groups = LinkedHashMap<String, Group>()
     for (issue in issues) {
@@ -586,6 +715,7 @@ private fun buildErrorSpots(issues: List<Issue>, score: Score): List<ErrorSpot> 
             orderOnset = 0L
         }
         val group = groups.getOrPut(key) { Group(key, orderMeasure, orderOnset) }
+        group.issues.add(issue)
         if (noteId != null) group.noteIds.add(noteId)
         if (noteId == null && measure != null) group.measures.add(measure)
     }
@@ -609,6 +739,7 @@ private fun buildErrorSpots(issues: List<Issue>, score: Score): List<ErrorSpot> 
                 anchorNoteId = anchor,
                 orderMeasure = group.orderMeasure,
                 orderOnset = group.orderOnset,
+                issues = group.issues.toList(),
             )
         }
         .sortedWith(compareBy({ it.orderMeasure }, { it.orderOnset }, { it.key }))
@@ -1100,6 +1231,49 @@ private fun DirectAutoRepairBanner(
 // ── 侧栏一行 ─────────────────────────────────────────────────────────────────
 
 @Composable
+private fun DirectIssueExplanationCard(explanation: DirectIssueExplanation) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFFFFF2F0))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(DIRECT_RED))
+            BasicText(
+                text = "红标解释 · ${explanation.location}",
+                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DIRECT_RED),
+                maxLines = 1,
+            )
+            if (explanation.extraCount > 0) {
+                BasicText(
+                    text = "另有 ${explanation.extraCount} 条",
+                    style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                    maxLines = 1,
+                )
+            }
+        }
+        BasicText(
+            text = explanation.detail,
+            style = TextStyle(fontSize = 13.sp, color = INK),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        BasicText(
+            text = "怎么改：${explanation.fix}",
+            style = TextStyle(fontSize = 12.sp, color = DIRECT_SOFT_TEXT),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
 private fun DirectErrorRail(
     count: Int,
     onPrev: () -> Unit,
@@ -1386,6 +1560,10 @@ private fun DirectScorePanel(
     var dragPreview by remember { mutableStateOf<DirectDrag?>(null) }
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
     val scroll = rememberScrollState()
+    val hScroll = rememberScrollState()
+    val gestureScope = rememberCoroutineScope()
+    var zoomMode by remember { mutableStateOf(DirectZoomMode.FIT_WIDTH) }
+    var customScale by remember { mutableStateOf(1f) }
     val latestScore by rememberUpdatedState(score)
     val latestSpots by rememberUpdatedState(spots)
     val latestTapNote by rememberUpdatedState(onTapNote)
@@ -1396,6 +1574,33 @@ private fun DirectScorePanel(
     val latestMove by rememberUpdatedState(onMoveOnset)
     val localDensity = LocalDensity.current
     val radiusPx = with(localDensity) { touchRadiusPx.toPx() }
+    val passedWidth = render?.layout?.viewport?.width_px ?: DIRECT_PAGE_WIDTH
+    val passedHeight = render?.layout?.viewport?.height_px ?: DIRECT_PAGE_HEIGHT
+    val fitWidthScale = if (viewportSize.width > 0) {
+        directFitWidthScale(viewportSize.width.toFloat(), passedWidth)
+    } else {
+        1f
+    }
+    val wholePageScale = if (viewportSize.width > 0 && viewportSize.height > 0) {
+        directWholePageScale(
+            viewportSize.width.toFloat(),
+            viewportSize.height.toFloat(),
+            passedWidth,
+            passedHeight,
+        )
+    } else {
+        1f
+    }
+    val displayScale = when (zoomMode) {
+        DirectZoomMode.FIT_WIDTH -> fitWidthScale
+        DirectZoomMode.WHOLE_PAGE -> wholePageScale
+        DirectZoomMode.ACTUAL -> 1f
+        DirectZoomMode.CUSTOM -> directClampViewScale(customScale)
+    }
+    val latestScale by rememberUpdatedState(displayScale)
+    val currentSpotExplanation = remember(currentSpot, score) {
+        currentSpot?.let { explainDirectIssues(it.issues, score) }
+    }
 
     Box(
         modifier = modifier
@@ -1404,6 +1609,43 @@ private fun DirectScorePanel(
             .padding(10.dp),
     ) {
         Column(Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                DirectChip(
+                    text = "整页",
+                    selected = zoomMode == DirectZoomMode.WHOLE_PAGE,
+                ) { zoomMode = DirectZoomMode.WHOLE_PAGE }
+                DirectChip(
+                    text = "按宽",
+                    selected = zoomMode == DirectZoomMode.FIT_WIDTH,
+                ) { zoomMode = DirectZoomMode.FIT_WIDTH }
+                DirectChip(
+                    text = "100%",
+                    selected = zoomMode == DirectZoomMode.ACTUAL,
+                ) { zoomMode = DirectZoomMode.ACTUAL }
+                DirectChip(text = "−", selected = false) {
+                    customScale = directClampViewScale(latestScale / 1.25f)
+                    zoomMode = DirectZoomMode.CUSTOM
+                }
+                DirectChip(text = "＋", selected = false) {
+                    customScale = directClampViewScale(latestScale * 1.25f)
+                    zoomMode = DirectZoomMode.CUSTOM
+                }
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = directViewScaleLabel(displayScale),
+                    style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
+                    maxLines = 1,
+                )
+            }
+            if (currentSpotExplanation != null) {
+                Spacer(Modifier.height(5.dp))
+                DirectIssueExplanationCard(currentSpotExplanation)
+            }
+            Spacer(Modifier.height(6.dp))
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -1419,37 +1661,37 @@ private fun DirectScorePanel(
                         )
                     }
                 } else {
-                    val pageHeightRatio = if (shownRender.layout.viewport.width_px > 0) {
-                        shownRender.layout.viewport.height_px / shownRender.layout.viewport.width_px
-                    } else {
-                        1.3
-                    }
                     Box(Modifier.fillMaxSize()) {
                         BoxWithConstraints(Modifier.fillMaxSize()) {
-                            val widthPx = with(localDensity) { maxWidth.toPx() }
-                            val fit = if (shownRender.layout.viewport.width_px > 0) {
-                                (widthPx / shownRender.layout.viewport.width_px).toFloat()
-                            } else {
-                                1f
-                            }
-                            val heightPx = (widthPx * pageHeightRatio).roundToInt()
-                            LaunchedEffect(scrollRequest, shownRender) {
+                        val widthPx = (passedWidth * displayScale).toFloat()
+                        val heightPx = (passedHeight * displayScale).roundToInt().coerceAtLeast(1)
+                        val insetX = ((viewportSize.width - widthPx) / 2f).coerceAtLeast(0f)
+                        val insetY = ((viewportSize.height - heightPx) / 2f).coerceAtLeast(0f)
+                        val fit = displayScale
+                        LaunchedEffect(scrollRequest, shownRender, displayScale) {
                                 if (scrollRequest <= 0) return@LaunchedEffect
                                 val anchor = shownRender.notes[focusNoteId]
                                     ?.firstOrNull { it.kind == "notehead" || it.kind == "rest" }
                                     ?: return@LaunchedEffect
                                 withFrameNanos { }
-                                val target = (anchor.y * fit - viewportSize.height / 2f).toInt()
-                                scroll.animateScrollTo(target.coerceIn(0, scroll.maxValue))
-                            }
-                            Box(
+                                val targetY = (anchor.y * fit - viewportSize.height / 2f).toInt()
+                                val targetX = (anchor.x * fit - viewportSize.width / 2f).toInt()
+                                scroll.animateScrollTo(targetY.coerceIn(0, scroll.maxValue))
+                                hScroll.animateScrollTo(targetX.coerceIn(0, hScroll.maxValue))
+                        }
+                        Box(
                                 Modifier
                                     .fillMaxSize()
-                                    .verticalScroll(scroll),
+                                    .verticalScroll(scroll)
+                                    .horizontalScroll(hScroll),
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxWidth()
+                                        .padding(
+                                            start = with(localDensity) { insetX.toDp() },
+                                            top = with(localDensity) { insetY.toDp() },
+                                        )
+                                        .width(with(localDensity) { widthPx.roundToInt().toDp() })
                                         .height(with(localDensity) { heightPx.toDp() }),
                                 ) {
                                     val redNoteIds = remember(spots) {
@@ -1486,8 +1728,10 @@ private fun DirectScorePanel(
                                                         scale,
                                                         radiusPx,
                                                     )
-                                                    if (hit == null) return@awaitEachGesture
-                                                    down.consume()
+                                                    // 只有可拖动的音符需要独占手势；六线谱数字、调号拍号与
+                                                    // 小节红线的轻点仍然按点处理，但起手不拦单指滚动，
+                                                    // 否则从这些位置起手的平移会被当成一次轻点。
+                                                    if (hit is DirectHit.Note) down.consume()
                                                     val downX = down.position.x
                                                     val downY = down.position.y
                                                     val touchSlop = viewConfiguration.touchSlop
@@ -1498,21 +1742,100 @@ private fun DirectScorePanel(
                                                     var lastLabel: String? = null
                                                     var lastGuide: Double? = null
                                                     var released = false
+                                                    var pinchActive = false
+                                                    var pinchHappened = false
+                                                    var pinchDistance = 0f
+                                                    var pinchCentroid = Offset.Zero
                                                     while (true) {
                                                         val event = awaitPointerEvent()
+                                                        val pressedChanges = event.changes.filter { it.pressed }
+                                                        if (pressedChanges.size >= 2) {
+                                                            if (!pinchActive) {
+                                                                pinchActive = true
+                                                                pinchHappened = true
+                                                                dragging = false
+                                                                mode = 0
+                                                                dragPreview = null
+                                                                pinchDistance = hypot(
+                                                                    (pressedChanges[0].position.x -
+                                                                        pressedChanges[1].position.x).toDouble(),
+                                                                    (pressedChanges[0].position.y -
+                                                                        pressedChanges[1].position.y).toDouble(),
+                                                                ).toFloat()
+                                                                pinchCentroid = Offset(
+                                                                    (pressedChanges[0].position.x +
+                                                                        pressedChanges[1].position.x) / 2f,
+                                                                    (pressedChanges[0].position.y +
+                                                                        pressedChanges[1].position.y) / 2f,
+                                                                )
+                                                            } else {
+                                                                val distance = hypot(
+                                                                    (pressedChanges[0].position.x -
+                                                                        pressedChanges[1].position.x).toDouble(),
+                                                                    (pressedChanges[0].position.y -
+                                                                        pressedChanges[1].position.y).toDouble(),
+                                                                ).toFloat()
+                                                                val centroid = Offset(
+                                                                    (pressedChanges[0].position.x +
+                                                                        pressedChanges[1].position.x) / 2f,
+                                                                    (pressedChanges[0].position.y +
+                                                                        pressedChanges[1].position.y) / 2f,
+                                                                )
+                                                                if (pinchDistance > 0f && distance > 0f) {
+                                                                    val ratio = distance / pinchDistance
+                                                                    if (abs(ratio - 1f) > 0.001f) {
+                                                                        customScale = directClampViewScale(
+                                                                            latestScale * ratio,
+                                                                        )
+                                                                        zoomMode = DirectZoomMode.CUSTOM
+                                                                    }
+                                                                }
+                                                                // 双指平移：滚动内容跟手。
+                                                                val panX = centroid.x - pinchCentroid.x
+                                                                val panY = centroid.y - pinchCentroid.y
+                                                                if (abs(panX) > 0.01f) {
+                                                                    val target = (hScroll.value - panX)
+                                                                        .roundToInt()
+                                                                        .coerceIn(0, hScroll.maxValue)
+                                                                    gestureScope.launch { hScroll.scrollTo(target) }
+                                                                }
+                                                                if (abs(panY) > 0.01f) {
+                                                                    val target = (scroll.value - panY)
+                                                                        .roundToInt()
+                                                                        .coerceIn(0, scroll.maxValue)
+                                                                    gestureScope.launch { scroll.scrollTo(target) }
+                                                                }
+                                                                pinchDistance = distance
+                                                                pinchCentroid = centroid
+                                                            }
+                                                            event.changes.forEach { change ->
+                                                                if (change.pressed) change.consume()
+                                                            }
+                                                            continue
+                                                        }
+                                                        if (pinchActive) {
+                                                            event.changes.forEach { it.consume() }
+                                                            if (pressedChanges.isEmpty()) {
+                                                                dragPreview = null
+                                                                break
+                                                            }
+                                                            continue
+                                                        }
                                                         val change = event.changes
                                                             .firstOrNull { it.id == down.id } ?: break
                                                         if (!change.pressed) {
-                                                            change.consume()
+                                                            if (hit is DirectHit.Note) change.consume()
                                                             released = true
                                                             break
                                                         }
-                                                        change.consume()
+                                                        val activeHit = hit
+                                                        if (activeHit == null) continue
+                                                        if (activeHit is DirectHit.Note) change.consume()
                                                         val dx = change.position.x - downX
                                                         val dy = change.position.y - downY
                                                         if (!dragging && hypot(dx.toDouble(), dy.toDouble()) > touchSlop) {
                                                             dragging = true
-                                                            mode = when (val h = hit) {
+                                                            mode = when (val h = activeHit) {
                                                                 is DirectHit.Note ->
                                                                     if (h.glyph.isRest) 2
                                                                     else if (abs(dx) >= abs(dy)) 2 else 1
@@ -1520,7 +1843,7 @@ private fun DirectScorePanel(
                                                             }
                                                         }
                                                         if (dragging && mode != 0) {
-                                                            val noteId = hit.glyph.noteId ?: continue
+                                                            val noteId = activeHit.glyph.noteId ?: continue
                                                             val scoreNow = latestScore
                                                             val eventNow = scoreEventsById(scoreNow)[noteId] ?: continue
                                                             val measureIndex = eventNow.measure_index
@@ -1540,7 +1863,7 @@ private fun DirectScorePanel(
                                                                 lastGuide = null
                                                                 dragPreview = DirectDrag(
                                                                     noteId = noteId,
-                                                                    anchor = hit.glyph,
+                                                                    anchor = activeHit.glyph,
                                                                     kind = "pitch",
                                                                     label = label,
                                                                 )
@@ -1572,7 +1895,7 @@ private fun DirectScorePanel(
                                                                 lastGuide = range.contentLeft + ratio * width
                                                                 dragPreview = DirectDrag(
                                                                     noteId = noteId,
-                                                                    anchor = hit.glyph,
+                                                                    anchor = activeHit.glyph,
                                                                     kind = "position",
                                                                     label = lastLabel ?: "—",
                                                                     guideX = lastGuide,
@@ -1581,10 +1904,11 @@ private fun DirectScorePanel(
                                                         }
                                                     }
                                                     dragPreview = null
-                                                    if (!released) return@awaitEachGesture
-                                                    val glyph = hit.glyph
-                                                    if (!dragging || mode == 0) {
-                                                        when (hit) {
+                                                    if (!released || pinchHappened) return@awaitEachGesture
+                                                    val activeHit = hit ?: return@awaitEachGesture
+                                                    val glyph = activeHit.glyph
+                                                    if (!dragging) {
+                                                        when (activeHit) {
                                                             is DirectHit.Note -> {
                                                                 val noteId = glyph.noteId
                                                                 if (noteId != null) latestTapNote(noteId, glyph.measureIndex)
@@ -1594,10 +1918,10 @@ private fun DirectScorePanel(
                                                                 if (noteId != null) latestTapTab(noteId, glyph.measureIndex)
                                                             }
                                                             is DirectHit.SignatureHit -> {
-                                                                latestTapSignature(hit.signature)
+                                                                latestTapSignature(activeHit.signature)
                                                             }
                                                             is DirectHit.MeasureError -> {
-                                                                latestTapMeasureError(hit.measureIndex)
+                                                                latestTapMeasureError(activeHit.measureIndex)
                                                             }
                                                         }
                                                     } else if (mode == 1) {
