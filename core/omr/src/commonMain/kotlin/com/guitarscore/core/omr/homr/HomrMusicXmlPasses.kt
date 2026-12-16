@@ -408,6 +408,31 @@ internal fun shortenMeasureRestsInPickup(parts: List<HomrXmlPart>) {
     }
 }
 
+/** 自动修复类型：删除模型多读的幽灵声部 / 把超长声部按三连音重排。 */
+enum class HomrAutoRepairKind { GHOST_VOICE, TRIPLET_REARRANGE }
+
+/**
+ * 一次自动修复的记录（供校对页「已自动修复」查看）。
+ *
+ * @property measureIndex 0 起的谱面小节下标（与 Score.measures 顺序一致）。
+ * @property voice MusicXML 声部号。
+ * @property noteCount 删除或重排的音数。
+ */
+data class HomrAutoRepairItem(
+    val kind: HomrAutoRepairKind,
+    val partIndex: Int,
+    val measureIndex: Int,
+    val voice: Int,
+    val noteCount: Int,
+    val detail: String,
+)
+
+/** 自动修复开关；默认全开，与第 47 批模型修复口径一致。 */
+data class HomrAutoRepairOptions(
+    val deleteGhostVoices: Boolean = true,
+    val rearrangeTriplets: Boolean = true,
+)
+
 // ---------------------------------------------------------------------------
 // repair_triplet_misreads（guitar-score 第 47 批增补，homr 1.0.0 没有）
 
@@ -427,11 +452,17 @@ internal fun shortenMeasureRestsInPickup(parts: List<HomrXmlPart>) {
  * 只改 XML 模型里的时值、起点、type、timeModification 与幽灵声部；音高不变。条件苛刻：
  * 仅当小节时值与拍号不符时才触发，正常小节原样通过。
  */
-internal fun repairTripletMisreads(part: HomrXmlPart) {
+internal fun repairTripletMisreads(
+    part: HomrXmlPart,
+    partIndex: Int = 0,
+    options: HomrAutoRepairOptions = HomrAutoRepairOptions(),
+    report: MutableList<HomrAutoRepairItem>? = null,
+) {
     if (part.divisions <= 0) return
+    if (!options.deleteGhostVoices && !options.rearrangeTriplets) return
     var beats: Int? = null
     var beatType: Int? = null
-    for (measure in part.measures) {
+    for ((measureIndex, measure) in part.measures.withIndex()) {
         for (item in measure.items) {
             if (item is HomrXmlTime) {
                 item.beats.toIntOrNull()?.let { beats = it }
@@ -443,9 +474,40 @@ internal fun repairTripletMisreads(part: HomrXmlPart) {
         val nominal = part.divisions.toLong() * 4L * b / bt
         if (nominal <= 0 || nominal > Int.MAX_VALUE) continue
         // 先决定哪些超长声部可以按三连音重排，供幽灵声部判断「另一个声部是否三连音」。
-        val plans = planTripletRepairs(measure, nominal.toInt(), part.divisions)
-        removeGhostVoices(measure, plans.keys)
-        applyTripletPlans(plans)
+        val plans = if (options.rearrangeTriplets) {
+            planTripletRepairs(measure, nominal.toInt(), part.divisions)
+        } else {
+            emptyMap()
+        }
+        if (options.deleteGhostVoices) {
+            for ((voice, count) in removeGhostVoices(measure, plans.keys)) {
+                report?.add(
+                    HomrAutoRepairItem(
+                        kind = HomrAutoRepairKind.GHOST_VOICE,
+                        partIndex = partIndex,
+                        measureIndex = measureIndex,
+                        voice = voice,
+                        noteCount = count,
+                        detail = "删除幽灵声部 voice $voice：$count 个音（与三连音声部同起音同音高）",
+                    ),
+                )
+            }
+        }
+        if (options.rearrangeTriplets) {
+            for ((voice, plan) in plans) {
+                report?.add(
+                    HomrAutoRepairItem(
+                        kind = HomrAutoRepairKind.TRIPLET_REARRANGE,
+                        partIndex = partIndex,
+                        measureIndex = measureIndex,
+                        voice = voice,
+                        noteCount = plan.notes.size,
+                        detail = "voice $voice：${plan.notes.size} 个音按 3:2 三连音重排（每音 ${plan.unit} divisions）",
+                    ),
+                )
+            }
+            applyTripletPlans(plans)
+        }
     }
 }
 
@@ -492,9 +554,9 @@ private fun applyTripletPlans(plans: Map<Int, TripletPlan>) {
     }
 }
 
-private fun removeGhostVoices(measure: HomrXmlMeasure, eligibleVoices: Set<Int>) {
+private fun removeGhostVoices(measure: HomrXmlMeasure, eligibleVoices: Set<Int>): List<Pair<Int, Int>> {
     val notes = measure.notes()
-    if (notes.isEmpty()) return
+    if (notes.isEmpty()) return emptyList()
     val byVoice = LinkedHashMap<Int, MutableList<HomrXmlNote>>()
     for (note in notes) byVoice.getOrPut(note.voice) { mutableListOf() }.add(note)
     val identities = LinkedHashMap<Int, Set<String>>()
@@ -520,11 +582,13 @@ private fun removeGhostVoices(measure: HomrXmlMeasure, eligibleVoices: Set<Int>)
             break
         }
     }
-    if (ghosts.isEmpty()) return
+    if (ghosts.isEmpty()) return emptyList()
     // 至少留一个有音高的声部，避免整小节被清空。
     val remaining = notes.any { it.voice !in ghosts && !it.isRest }
-    if (!remaining) return
+    if (!remaining) return emptyList()
+    val removed = ghosts.sorted().map { it to (byVoice[it]?.size ?: 0) }
     measure.items.removeAll { it is HomrXmlNote && it.voice in ghosts }
+    return removed
 }
 
 private fun noteTypeOfDuration(duration: Int, divisions: Int): String? = when (duration) {
@@ -538,12 +602,19 @@ private fun noteTypeOfDuration(duration: Int, divisions: Int): String? = when (d
     else -> null
 }
 
-internal val HOMR_XML_PASSES: List<(HomrXmlPart) -> Unit> = listOf(
-    ::rebalanceVoices,
-    ::repairTripletMisreads,
-    ::convertTies,
-    ::addAccidentals,
-    ::addStems,
-    ::convertBeams,
-    ::markTuplets,
+/** 生成 MusicXML 时的 pass 上下文：part 下标 + 自动修复开关 + 修复记录。 */
+internal class HomrPassContext(
+    val partIndex: Int,
+    val autoRepair: HomrAutoRepairOptions,
+    val repairs: MutableList<HomrAutoRepairItem>,
+)
+
+internal val HOMR_XML_PASSES: List<(HomrXmlPart, HomrPassContext) -> Unit> = listOf(
+    { part, _ -> rebalanceVoices(part) },
+    { part, ctx -> repairTripletMisreads(part, ctx.partIndex, ctx.autoRepair, ctx.repairs) },
+    { part, _ -> convertTies(part) },
+    { part, _ -> addAccidentals(part) },
+    { part, _ -> addStems(part) },
+    { part, _ -> convertBeams(part) },
+    { part, _ -> markTuplets(part) },
 )

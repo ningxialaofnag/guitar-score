@@ -48,6 +48,8 @@ data class HomrGeneratedNote(
 data class HomrMusicXmlDocument(
     val xml: String,
     val notes: List<HomrGeneratedNote>,
+    /** 生成 XML 时自动修复了哪些音；默认空（未触发或修复关闭）。 */
+    val autoRepairs: List<HomrAutoRepairItem> = emptyList(),
 )
 
 /**
@@ -65,11 +67,13 @@ fun generateHomrMusicXmlDocument(
      * Only meaningful with [normalizeClefOctaves].
      */
     assumeGuitarOctaveClef: Boolean = false,
+    autoRepair: HomrAutoRepairOptions = HomrAutoRepairOptions(),
 ): HomrMusicXmlDocument {
     val root = HomrXmlElement("score-partwise", linkedMapOf("version" to "4.0"))
     root.children.add(buildWork(title))
     root.children.add(buildIdentification())
     root.children.add(buildDefaults(args))
+    val repairs = ArrayList<HomrAutoRepairItem>()
     val parts = staffs.mapIndexed { index, staff ->
         HomrXmlPart(
             id = getPartId(index),
@@ -95,7 +99,8 @@ fun generateHomrMusicXmlDocument(
             staff, part, if (index == 0) metronome else null, inherited,
             normalizeClefOctaves, assumeGuitarOctaveClef,
         ).build()
-        for (complete in HOMR_XML_PASSES) complete(part)
+        val ctx = HomrPassContext(index, autoRepair, repairs)
+        for (complete in HOMR_XML_PASSES) complete(part, ctx)
     }
     shortenMeasureRestsInPickup(parts)
     for (part in parts) root.children.add(writePart(part))
@@ -118,7 +123,7 @@ fun generateHomrMusicXmlDocument(
             }
         }
     }
-    return HomrMusicXmlDocument(xml, notes)
+    return HomrMusicXmlDocument(xml, notes, repairs)
 }
 
 /** Generates homr-compatible MusicXML (see [generateHomrMusicXmlDocument]). */

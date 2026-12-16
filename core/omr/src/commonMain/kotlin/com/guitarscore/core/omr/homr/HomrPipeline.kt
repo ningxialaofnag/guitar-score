@@ -128,6 +128,12 @@ class HomrRecognitionResult(
     val uncircledFingerMatches: List<HomrUncircledFingerMatch> = emptyList(),
     /** Maps generated MusicXML note_ids back to recognized tokens (P3 bboxes). */
     val generatedNotes: List<HomrGeneratedNote> = emptyList(),
+    /** 生成 MusicXML 时自动修复的记录（幽灵声部删除 / 三连音重排）。 */
+    val autoRepairs: List<HomrAutoRepairItem> = emptyList(),
+    /** 关闭自动修复时的原始 MusicXML；没有自动修复时为空。 */
+    val musicXmlBeforeAutoRepair: String? = null,
+    /** 原始 MusicXML 的 token 映射，供校对页「撤销自动修复」后重新挂 bbox。 */
+    val generatedNotesBeforeAutoRepair: List<HomrGeneratedNote> = emptyList(),
 )
 
 class HomrNoStaffDetectedException(message: String) : RuntimeException(message)
@@ -280,11 +286,26 @@ class HomrPipeline(
         )
         checkCancelled()
         onProgress?.invoke("生成 MusicXML")
+        val generatorArgs = HomrXmlGeneratorArguments(largePage = largePage)
         val document = generateHomrMusicXmlDocument(
-            HomrXmlGeneratorArguments(largePage = largePage), voices, title, inheritedTimes,
+            generatorArgs, voices, title, inheritedTimes,
             normalizeClefOctaves = true,
             assumeGuitarOctaveClef = assumeGuitarOctaveClef,
         )
+        // 同一份识别结果同时保留「自动修复前」的 XML：校对页要能查看/撤销修复。
+        val rawDocument = if (document.autoRepairs.isNotEmpty()) {
+            generateHomrMusicXmlDocument(
+                generatorArgs, voices, title, inheritedTimes,
+                normalizeClefOctaves = true,
+                assumeGuitarOctaveClef = assumeGuitarOctaveClef,
+                autoRepair = HomrAutoRepairOptions(
+                    deleteGhostVoices = false,
+                    rearrangeTriplets = false,
+                ),
+            )
+        } else {
+            null
+        }
         val xml = document.xml
         // P3: handwritten fingering circles stay candidate-only; never mutate the
         // automatic note tokens or rhythm/pitch fields.
@@ -409,6 +430,9 @@ class HomrPipeline(
             uncircledFingers = uncircledFingers,
             uncircledFingerMatches = uncircledMatches,
             generatedNotes = document.notes,
+            autoRepairs = document.autoRepairs,
+            musicXmlBeforeAutoRepair = rawDocument?.xml,
+            generatedNotesBeforeAutoRepair = rawDocument?.notes.orEmpty(),
         )
     }
 }

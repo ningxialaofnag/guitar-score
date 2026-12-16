@@ -70,11 +70,18 @@ class HomrTripletRepairTest {
             divisions = 6,
         )
         val part = partOf(listOf(measure))
-
-        repairTripletMisreads(part)
+        val report = ArrayList<HomrAutoRepairItem>()
+        repairTripletMisreads(part, partIndex = 2, report = report)
 
         val notes = measure.notes()
         assertTrue(notes.none { it.voice == 2 }, "幽灵声部应被删除：${notes.map { it.voice }}")
+        assertEquals(
+            setOf(HomrAutoRepairKind.GHOST_VOICE, HomrAutoRepairKind.TRIPLET_REARRANGE),
+            report.map { it.kind }.toSet(),
+        )
+        assertTrue(report.all { it.partIndex == 2 && it.measureIndex == 0 })
+        assertEquals(3, report.first { it.kind == HomrAutoRepairKind.GHOST_VOICE }.noteCount)
+        assertEquals(9, report.first { it.kind == HomrAutoRepairKind.TRIPLET_REARRANGE }.noteCount)
         val mainAfter = notes.filter { it.voice == 1 }.sortedBy { it.start }
         assertEquals(9, mainAfter.size)
         assertEquals((0 until 9).map { it * 2 }, mainAfter.map { it.start }, "三连音起点重排")
@@ -163,4 +170,30 @@ class HomrTripletRepairTest {
 
         assertEquals(before, measure.notes().map { Triple(it.voice, it.start, it.duration) })
     }
+    @Test
+    fun disablingRepairsLeavesMisreadXmlUntouched() {
+        // 构造一个会触发两类修复的极简 3/4 小节：voice 1 九个普通八分（超长）+ voice 2 幽灵四分。
+        val main = (0 until 9).map { i ->
+            xmlNote(1, i * 2, 2, "E", "4", "upper")
+        }
+        val ghost = listOf(
+            xmlNote(2, 0, 6, "E", "4", "upper2", type = "quarter"),
+        )
+        val measure = HomrXmlMeasure(
+            1,
+            items = (listOf<HomrXmlItem>(HomrXmlTime("3", "4")) + main + ghost).toMutableList(),
+            divisions = 6,
+        )
+        val part = partOf(listOf(measure))
+        val before = measure.notes().map { Triple(it.voice, it.start, it.duration) }
+        val report = ArrayList<HomrAutoRepairItem>()
+        repairTripletMisreads(
+            part,
+            options = HomrAutoRepairOptions(deleteGhostVoices = false, rearrangeTriplets = false),
+            report = report,
+        )
+        assertEquals(before, measure.notes().map { Triple(it.voice, it.start, it.duration) })
+        assertTrue(report.isEmpty())
+    }
+
 }
