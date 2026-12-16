@@ -650,6 +650,7 @@ private fun ReadyPanel(
                     pitchMidi = selectedEvent.pitch_midi,
                     isRest = selectedEvent.is_rest,
                     isGrace = selectedEvent.is_grace,
+                    tieLinked = selectedEvent.tie != null,
                     durationTick = selectedEvent.duration_tick,
                     ticksPerQuarter = model.score.ticks_per_quarter,
                     onTranspose = onTransposeNote,
@@ -1529,6 +1530,7 @@ private fun NoteEditControls(
     pitchMidi: Int?,
     isRest: Boolean,
     isGrace: Boolean,
+    tieLinked: Boolean,
     durationTick: Long,
     ticksPerQuarter: Int,
     onTranspose: (String, Int) -> Unit,
@@ -1559,6 +1561,14 @@ private fun NoteEditControls(
         SmallButton("−半音", pitchEditable && midi - 1 in 0..127) { onTranspose(noteId, -1) }
         SmallButton("＋半音", pitchEditable && midi + 1 in 0..127) { onTranspose(noteId, 1) }
         SmallButton("＋8度", pitchEditable && midi + 12 in 0..127) { onTranspose(noteId, 12) }
+    }
+    if (tieLinked) {
+        Spacer(Modifier.height(2.dp))
+        BasicText(
+            text = "所选音在延音链中：改音高会同步整条链（一次撤销全部恢复）",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
     }
     Spacer(Modifier.height(4.dp))
     Row(

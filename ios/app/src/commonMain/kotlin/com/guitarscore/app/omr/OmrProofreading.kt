@@ -303,7 +303,10 @@ object ProofreadingEdits {
      *
      * 同时改发声音高 `pitch_midi` 和书写拼写 `step/alter/octave/pitch_name`，
      * 并保留该音原有的谱号八度位移（书写值随发声音高同比移动）。书写拼写按
-     * 当前调号选升/降号体系并显式写临时记号，保证导出再导入能还原同一 alter。
+     * 当前调号（延音链按链首所在小节）选升/降号体系并显式写临时记号，保证
+     * 导出再导入能还原同一 alter。
+     * 若所选音属于一条延音链，链上所有音一起改成同一新音高与拼写；只改一端会
+     * 让 MusicXML 的延音两端对不上，所以编辑一个音即代表编辑这整个持续音。
      * 休止符、装饰音、越界音高返回 null。
      */
     fun transposeNote(score: Score, noteId: String, semitones: Int): Score? {
@@ -320,27 +323,66 @@ object ProofreadingEdits {
         val oldWritten = writtenMidiOf(event) ?: oldSounding
         val newWritten = oldWritten + semitones
         if (newWritten !in 0..127) return null
-        val spelling = spellingOf(newWritten, fifthsAt(score, measureIndex))
-        val replacement = event.copy(
-            pitch_midi = newSounding,
-            pitch_name = spelling.name,
-            step = spelling.step,
-            alter = spelling.alter,
-            octave = spelling.octave,
-            // 先清掉旧记号，再按本小节的实际作用域补最少必要记号（见 normalizeAccidentals）。
-            accidental_display = null,
-        )
+        val groupId = event.tie?.tie_group_id?.takeIf { it.isNotBlank() }
+        val tieMembers = if (groupId == null) {
+            emptyList()
+        } else {
+            score.measures.flatMap { it.voices }.flatMap { it.events }
+                .filter { it.tie?.tie_group_id == groupId }
+        }
+        // 链内有休止符/装饰音或缺音高时说明数据本身不完整，只改当前音，避免把
+        // 不可发声的事件也写成音高；其余情况以当前音的目标拼写统一整条链。
+        val syncIds = if (
+            tieMembers.size > 1 &&
+            tieMembers.all { !it.is_rest && !it.is_grace && it.pitch_midi != null }
+        ) {
+            tieMembers.mapTo(HashSet()) { it.note_id }
+        } else {
+            setOf(noteId)
+        }
+        // 整条链共用一个目标拼写；跨调号时沿用链首所在小节的调号，避免按链尾调号
+        // 把同一持续音写成另一种等音。
+        val spellingAt = if (syncIds.size > 1) {
+            tieMembers.minOfOrNull { it.measure_index } ?: measureIndex
+        } else {
+            measureIndex
+        }
+        val spelling = spellingOf(newWritten, fifthsAt(score, spellingAt))
         val candidate = score.copy(
             score_revision = score.score_revision + 1,
             measures = score.measures.map { measure ->
                 measure.copy(
                     voices = measure.voices.map { voice ->
-                        voice.copy(events = voice.events.map { e -> if (e.note_id == noteId) replacement else e })
+                        voice.copy(
+                            events = voice.events.map { e ->
+                                if (e.note_id !in syncIds) {
+                                    e
+                                } else {
+                                    e.copy(
+                                        pitch_midi = newSounding,
+                                        pitch_name = spelling.name,
+                                        step = spelling.step,
+                                        alter = spelling.alter,
+                                        octave = spelling.octave,
+                                        // 先清掉旧记号，再按各小节作用域补最少必要记号。
+                                        accidental_display = null,
+                                    )
+                                }
+                            },
+                        )
                     },
                 )
             },
         )
-        return normalizeAccidentals(candidate, measureIndex)
+        val affectedMeasures = score.measures.mapIndexedNotNull { index, measure ->
+            val touched = measure.voices.any { voice -> voice.events.any { it.note_id in syncIds } }
+            index.takeIf { touched }
+        }
+        var result = candidate
+        for (index in affectedMeasures) {
+            result = normalizeAccidentals(result, index)
+        }
+        return result
     }
 
     /**

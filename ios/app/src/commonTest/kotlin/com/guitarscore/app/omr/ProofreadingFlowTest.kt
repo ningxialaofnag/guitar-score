@@ -1121,6 +1121,116 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun transposingTiedNoteMovesWholeChainAcrossMeasures() {
+        val base = MusicXmlScoreParser().parse(
+            tieEditingXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val first = base.measures[0].voices[0].events.filter { !it.is_rest }[0]
+        val second = base.measures[0].voices[0].events.filter { !it.is_rest }[1]
+        val third = base.measures[0].voices[0].events.filter { !it.is_rest }[2]
+        val nextMeasure = base.measures[1].voices[0].events.first()
+        val s1 = assertNotNull(ProofreadingEdits.addTie(base, first.note_id, second.note_id))
+        val s2 = assertNotNull(ProofreadingEdits.addTie(s1, second.note_id, third.note_id))
+        val tied = assertNotNull(ProofreadingEdits.addTie(s2, third.note_id, nextMeasure.note_id))
+        val group = tied.measures[0].voices[0].events
+            .first { it.note_id == first.note_id }.tie!!.tie_group_id
+
+        // 选中第二小节的链尾，改一个半音后整条四音链（跨小节）都应一起移动。
+        val edited = assertNotNull(ProofreadingEdits.transposeNote(tied, nextMeasure.note_id, 1))
+        val editedNotes = edited.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { !it.is_rest }
+        assertEquals(listOf("C#4", "C#4", "C#4", "C#4"), editedNotes.map { it.pitch_name })
+        assertTrue(editedNotes.all { it.pitch_midi == 49 && it.alter == 1 && it.octave == 4 })
+        assertTrue(editedNotes.all { it.tie?.tie_group_id == group })
+        assertTrue(editedNotes.first().tie!!.is_tie_start)
+        assertTrue(editedNotes.last().tie!!.is_tie_stop)
+        assertEquals(tied.score_revision + 1, edited.score_revision)
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.severity == IssueSeverity.ERROR },
+            "延音链移调后不应出现校验错误：${ScoreSemantics.validate(edited)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedNotes = reparsed.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { !it.is_rest }
+        assertEquals(listOf("C#4", "C#4", "C#4", "C#4"), reparsedNotes.map { it.pitch_name })
+        assertTrue(reparsedNotes.all { it.pitch_midi == 49 && it.alter == 1 })
+        assertEquals(4, reparsedNotes.count { it.tie?.tie_group_id != null })
+    }
+
+    @Test
+    fun transposingTiedNoteLeavesUntiedSamePitchNotesAlone() {
+        val base = MusicXmlScoreParser().parse(
+            tieEditingXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val first = base.measures[0].voices[0].events.filter { !it.is_rest }[0]
+        val second = base.measures[0].voices[0].events.filter { !it.is_rest }[1]
+        val tied = assertNotNull(ProofreadingEdits.addTie(base, first.note_id, second.note_id))
+
+        val edited = assertNotNull(ProofreadingEdits.transposeNote(tied, first.note_id, 1))
+        val notes = edited.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { !it.is_rest }
+        assertEquals(listOf("C#4", "C#4", "C4", "C4"), notes.map { it.pitch_name })
+        assertEquals(listOf(49, 49, 48, 48), notes.map { it.pitch_midi })
+        assertEquals(2, notes.count { it.tie != null })
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.severity == IssueSeverity.ERROR },
+            "只改延音链不应影响同音高的非延音音：${ScoreSemantics.validate(edited)}",
+        )
+    }
+
+    @Test
+    fun transposingMalformedTieChainUnifiesEveryMember() {
+        val base = MusicXmlScoreParser().parse(
+            tieEditingXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val first = base.measures[0].voices[0].events.filter { !it.is_rest }[0]
+        val second = base.measures[0].voices[0].events.filter { !it.is_rest }[1]
+        val tied = assertNotNull(ProofreadingEdits.addTie(base, first.note_id, second.note_id))
+        // 模拟识别/编辑留下的坏延音链：两端属于同一组但音高不同。
+        val broken = tied.copy(
+            score_revision = tied.score_revision + 1,
+            measures = tied.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(
+                            events = voice.events.map { e ->
+                                if (e.note_id == second.note_id) {
+                                    e.copy(
+                                        pitch_midi = 50,
+                                        pitch_name = "D4",
+                                        step = PitchStep.D,
+                                        alter = 0,
+                                        octave = 4,
+                                    )
+                                } else {
+                                    e
+                                }
+                            },
+                        )
+                    },
+                )
+            },
+        )
+        assertTrue(ScoreSemantics.validate(broken).any { it.code == IssueCodes.TIE_PITCH_MISMATCH })
+
+        val repaired = assertNotNull(ProofreadingEdits.transposeNote(broken, first.note_id, 1))
+        val notes = repaired.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { !it.is_rest }
+        assertEquals(listOf("C#4", "C#4", "C4", "C4"), notes.map { it.pitch_name })
+        assertTrue(
+            ScoreSemantics.validate(repaired).none { it.code == IssueCodes.TIE_PITCH_MISMATCH },
+            "整条延音链统一后应修复两端音高不一致：${ScoreSemantics.validate(repaired)}",
+        )
+    }
+
+    @Test
     fun perNoteDurationEditRipplesFollowingEventsUpdatesMeasureAndStartTicks() {
         val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val measure = score.measures.first()
