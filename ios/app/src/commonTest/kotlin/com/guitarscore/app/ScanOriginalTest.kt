@@ -84,7 +84,8 @@ class ScanOriginalTest {
             imageHeight = 2268,
         )
         // 100*3024/1024=295；50*2268/768=147；右 900*3024/1024=2657；下 650*2268/768=1919。
-        assertEquals(ScanCropRect(x = 295, y = 147, width = 2362, height = 1772), scaled)
+        // 四边再向内收 2 像素去掉纸边混色。
+        assertEquals(ScanCropRect(x = 297, y = 149, width = 2358, height = 1768), scaled)
     }
 
     @Test
@@ -96,7 +97,8 @@ class ScanOriginalTest {
             imageWidth = 50,
             imageHeight = 40,
         )
-        assertEquals(ScanCropRect(x = 0, y = 0, width = 50, height = 40), scaled)
+        // 整图映射后再收 2 像素。
+        assertEquals(ScanCropRect(x = 2, y = 2, width = 46, height = 36), scaled)
         // 非正尺寸时退回整图尺寸，调用方不会裁到图外。
         val degenerate = scaleScanCropBounds(
             ScanCropRect(0, 0, 10, 10),

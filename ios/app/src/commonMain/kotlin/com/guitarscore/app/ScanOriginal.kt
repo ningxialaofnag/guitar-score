@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import com.guitarscore.app.omr.sha256Hex
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * 整改 E（手册「导入 / 扫描」两个入口）：相机拍一张谱面照片 → 尽量自动裁掉纸外背景 →
@@ -120,14 +121,25 @@ fun scaleScanCropBounds(
         .coerceIn(left + 1, imageWidth)
     val bottom = ((bounds.y + bounds.height).toLong() * imageHeight / analysisHeight).toInt()
         .coerceIn(top + 1, imageHeight)
-    return ScanCropRect(left, top, right - left, bottom - top)
+    // JPEG 与缩略图缩放会让紧贴纸边的像素混入纸外背景；换算到原图后向内收 2 像素，
+    // 避免 PDF 边缘出现一圈黑线。框太小时不收，避免把内容裁没。
+    val trim = if (min(right - left, bottom - top) > SCAN_CROP_EDGE_TRIM * 3) SCAN_CROP_EDGE_TRIM else 0
+    return ScanCropRect(
+        x = left + trim,
+        y = top + trim,
+        width = right - left - trim * 2,
+        height = bottom - top - trim * 2,
+    )
 }
+
+/** 换算到原图后从四边各收掉的像素数（见 [scaleScanCropBounds]）。 */
+private const val SCAN_CROP_EDGE_TRIM = 2
 
 /** 扫描 PDF 的文件名：内容绑定，同一张裁好的照片重复扫描不会产生多份。 */
 fun scannedPdfName(pdfBytes: ByteArray): String = "扫描-${sha256Hex(pdfBytes).take(8)}.pdf"
 
 /**
- * 平台侧：JPEG →（尽量自动裁边）→ JPEG → 单页 A4 PDF。
+ * 平台侧：JPEG →（尽量自动裁边）→ 单页 A4 PDF（Android 中间转 JPEG 质量 90）。
  * 失败或平台不支持（JVM 只用于跑单测）返回 null；成功返回 PDF 字节。
  */
 expect fun scanPhotoToPdf(jpegBytes: ByteArray): ByteArray?
