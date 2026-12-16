@@ -3,7 +3,7 @@
 > 本页由 `bin/progress.py` 从 [`agents/status.yaml`](../agents/status.yaml) 生成，**不要手改**——改了下次生成就没了。
 > 最后更新：**2026-12-16**
 
-**当前状态**：2026-12-16（整改第二轮审计与修复）：AUDIT-2 报告 P0 1/P1 6/P2 13；已修 P0-1、P1-1..6、P2-1..8、P2-10、P2-11、P2-13；代码 0b09528（A4，19 文件/845 行；本地拆分复核两笔过 G0，远端已先收单笔）+ cf93cf4（A4，3 文件/120 行）+ af1c706（A4，测试 1 文件/103 行）+ 8456251（A4，3 文件/128 行）+ 7861dc6（A4，1 文件/17 行）；全仓 jvmTest 1690、:ios:app:jvmTest 343、工具 35、视觉 33/33 0 px；iOS arm64/iosSimulatorArm64 编译、Android debug 编译通过；iPad Pro 13 模拟器 release 安装启动（无点击验收）；P2-9/12 与 R-1/R-2/R-5 列为已知限制；iPad 真机用户外出 3–4 天未验；D-2 不合并、D-3/D-4 缺样本。见 docs/rectification/AUDIT-2.md、docs/handoff/rectification-audit2.md。
+**当前状态**：2026-12-16（整改第二轮审计与修复）：AUDIT-2 报告 P0 1/P1 6/P2 13；已修 P0-1、P1-1..6、P2-1..8、P2-10、P2-11、P2-13；代码 0b09528（A4，19 文件/845 行；本地拆分复核两笔过 G0，远端已先收单笔）+ cf93cf4（A4，3 文件/120 行）+ af1c706（A4，测试 1 文件/103 行）+ 8456251（A4，3 文件/128 行）+ 7861dc6（A4，1 文件/17 行）+ 9e6df6a（A4，1 文件/4 行）；全仓 jvmTest 1690、:ios:app:jvmTest 343、工具 35、视觉 33/33 0 px；iOS arm64/iosSimulatorArm64 编译、Android debug 编译通过；iPad Pro 13 模拟器 release 安装启动（无点击验收）；P2-9/12 与 R-1/R-2/R-5 列为已知限制；iPad 真机用户外出 3–4 天未验；D-2 不合并、D-3/D-4 缺样本。见 docs/rectification/AUDIT-2.md、docs/handoff/rectification-audit2.md。
 
 ## 一眼看全
 
