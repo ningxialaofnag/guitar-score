@@ -99,6 +99,7 @@ internal fun ProofreadingScreen(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
+    onSetManualFingering: (String, Int?, Int?, String?) -> Unit,
     onAddSlur: (String, String) -> Boolean,
     onDeleteSlur: (String) -> Unit,
     onAddTie: (String, String) -> Boolean,
@@ -199,6 +200,7 @@ internal fun ProofreadingScreen(
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
                 onAdoptStringNumber = onAdoptStringNumber,
                 onAdoptLeftHandFinger = onAdoptLeftHandFinger,
+                onSetManualFingering = onSetManualFingering,
                 onAddSlur = onAddSlur,
                 onDeleteSlur = onDeleteSlur,
                 onAddTie = onAddTie,
@@ -473,6 +475,7 @@ private fun ReadyPanel(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
+    onSetManualFingering: (String, Int?, Int?, String?) -> Unit,
     onAddSlur: (String, String) -> Boolean,
     onDeleteSlur: (String) -> Unit,
     onAddTie: (String, String) -> Boolean,
@@ -515,6 +518,8 @@ private fun ReadyPanel(
     val selectedId = selectedNoteId?.takeIf { it in events }
     val selectedEvent = selectedId?.let { events[it] }
     val selected = selectedId?.let { recognizedById[it] }
+    // 人工指法默认收起：展开后左侧编辑区会变长，换选音符即收起，免得挡住延音线等后续行。
+    var manualFingeringExpanded by remember(selectedId) { mutableStateOf(false) }
     // 空小节没有事件可选：“按小节选择”会记住它，供调号/拍号和加第一个音使用。
     var navigatedMeasureIndex by remember(model.decoded) { mutableStateOf<Int?>(null) }
     val selectedMeasureIndex = (selectedEvent?.measure_index ?: navigatedMeasureIndex ?: 0)
@@ -567,19 +572,33 @@ private fun ReadyPanel(
                 else -> "记谱 ${selectedEvent.pitch_name ?: "—"}" +
                     (selectedEvent.pitch_midi?.let { " · 实音 ${Pitch(it).fullName}" } ?: "")
             }
-            BasicText(
-                text = when {
-                    selectedEvent == null ->
-                        "点原图上的音符框或右侧音符列表定位；建议框越明确，定位越快。"
-                    selected != null ->
-                        "已选：$selectedId · $pitchLabel · " +
-                            "原图框 ${(selected.bbox.x * 100).roundToInt()}%,${(selected.bbox.y * 100).roundToInt()}%"
-                    else ->
-                        "已选：$selectedId · $pitchLabel · 无原图框"
-                },
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicText(
+                    text = when {
+                        selectedEvent == null ->
+                            "点原图上的音符框或右侧音符列表定位；建议框越明确，定位越快。"
+                        selected != null ->
+                            "已选：$selectedId · $pitchLabel · " +
+                                "原图框 ${(selected.bbox.x * 100).roundToInt()}%,${(selected.bbox.y * 100).roundToInt()}%"
+                        else ->
+                            "已选：$selectedId · $pitchLabel · 无原图框"
+                    },
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                )
+                if (selectedId != null && selectedEvent != null &&
+                    !selectedEvent.is_rest && !selectedEvent.is_grace
+                ) {
+                    SmallButton(
+                        text = if (manualFingeringExpanded) "收起人工指法" else "改指法",
+                        enabled = true,
+                    ) { manualFingeringExpanded = !manualFingeringExpanded }
+                }
+            }
             if (selectedId != null && selectedEvent != null) {
                 NoteEditControls(
                     noteId = selectedId,
@@ -699,6 +718,13 @@ private fun ReadyPanel(
             }
             val selectedForFinger = selectedId
             if (selectedForFinger != null && selectedEvent != null) {
+                if (manualFingeringExpanded && !selectedEvent.is_rest && !selectedEvent.is_grace) {
+                    ManualFingeringControls(
+                        noteId = selectedForFinger,
+                        event = selectedEvent,
+                        onSet = onSetManualFingering,
+                    )
+                }
                 val rightCandidates = model.proof.rightHandMatches
                     .filter { it.noteId == selectedForFinger }
                     .distinctBy { it.letter }
@@ -1576,6 +1602,80 @@ private fun SmallButton(text: String, enabled: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 9.dp, vertical = 6.dp),
         style = TextStyle(fontSize = 12.sp, color = if (enabled) Color.White else DISABLED_FG),
     )
+}
+
+/**
+ * 选中音的人工指法编辑：左手 1–4、弦号 1–6、右手 p/i/m/a 都可以直接改，
+ * 不需要等 OMR 认出候选；「清除本音指法」把三个通道一起清空。
+ */
+@Composable
+private fun ManualFingeringControls(
+    noteId: String,
+    event: Event,
+    onSet: (String, Int?, Int?, String?) -> Unit,
+) {
+    val sourceLabel = when (event.fingering_source) {
+        FingeringSource.AUTO -> "自动"
+        FingeringSource.USER -> "人工"
+        FingeringSource.IMPORTED -> "导入"
+        FingeringSource.ORIGINAL_PRINT -> "原谱"
+        null -> "无"
+    }
+    val hasFingering = event.left_finger != null || event.string_id != null ||
+        event.right_finger != null || event.fingering_source != null
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "人工指法（当前来源：$sourceLabel）",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                modifier = Modifier.weight(1f),
+            )
+            SmallButton("清除本音指法", hasFingering) { onSet(noteId, null, null, null) }
+        }
+        Spacer(Modifier.height(2.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "左手",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+            for (finger in 1..4) {
+                SmallButton(
+                    text = finger.toString() + if (event.left_finger == finger) " ✓" else "",
+                    enabled = true,
+                ) { onSet(noteId, finger, event.string_id, event.right_finger) }
+            }
+            Spacer(Modifier.width(6.dp))
+            BasicText(text = "弦", style = TextStyle(fontSize = 12.sp, color = MUTED))
+            for (stringNumber in 1..6) {
+                SmallButton(
+                    text = stringNumber.toString() + if (event.string_id == stringNumber) " ✓" else "",
+                    enabled = true,
+                ) { onSet(noteId, event.left_finger, stringNumber, event.right_finger) }
+            }
+            Spacer(Modifier.width(6.dp))
+            BasicText(text = "右手", style = TextStyle(fontSize = 12.sp, color = MUTED))
+            for (letter in listOf("p", "i", "m", "a")) {
+                SmallButton(
+                    text = letter + if (event.right_finger == letter) " ✓" else "",
+                    enabled = true,
+                ) { onSet(noteId, event.left_finger, event.string_id, letter) }
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+        BasicText(
+            text = "点选只改对应通道；人工写入后整音来源记为 USER，下面识别候选的「采用」仍记原谱",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+        )
+    }
 }
 
 @Composable

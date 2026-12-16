@@ -2876,6 +2876,49 @@ object ProofreadingEdits {
         ) }
     }
 
+    /**
+     * 人工填写或清除一个音的指法（校对页「人工指法」）。
+     *
+     * 把 [leftFinger]（1..4 或 null）、[stringNumber]（1..6 或 null）与 [rightLetter]
+     * （p/i/m/a 或 null）**原样写入**对应字段；三者为空即清除本音指法。人工写入把
+     * `fingering_source` 记为 [FingeringSource.USER]，并清空自动识别的
+     * `fingering_confidence`；从原图候选采用仍走 `applyXxx` 的 ORIGINAL_PRINT，不经过这里。
+     *
+     * 不存在的音、休止符、装饰音、越界取值返回 null。目标字段、来源与置信度都已等于
+     * 目标状态时原样返回 [score]（不升 revision），供界面避免生成空的撤销步骤。
+     * 回写已通过 [MusicXmlWriter] 的 `string`/`fingering`/`pluck` 导出，并再解析回同值。
+     */
+    fun applyManualFingering(
+        score: Score,
+        noteId: String,
+        leftFinger: Int?,
+        stringNumber: Int?,
+        rightLetter: String?,
+    ): Score? {
+        if (leftFinger != null && leftFinger !in 1..4) return null
+        if (stringNumber != null && stringNumber !in 1..6) return null
+        if (rightLetter != null && rightLetter !in RIGHT_HAND_LETTERS) return null
+        val event = findEvent(score, noteId) ?: return null
+        if (event.is_rest || event.is_grace) return null
+        val hasFinger = leftFinger != null || stringNumber != null || rightLetter != null
+        val targetSource = if (hasFinger) FingeringSource.USER else null
+        if (event.left_finger == leftFinger &&
+            event.string_id == stringNumber &&
+            event.right_finger == rightLetter &&
+            event.fingering_confidence == null &&
+            event.fingering_source == targetSource
+        ) {
+            return score
+        }
+        return writeFingering(score, noteId) { it.copy(
+            left_finger = leftFinger,
+            string_id = stringNumber,
+            right_finger = rightLetter,
+            fingering_confidence = null,
+            fingering_source = targetSource,
+        ) }
+    }
+
     /** 对命中 [noteId] 的非休止/非装饰音事件应用 [edit]，返回 revision+1 的新 Score。 */
     private fun writeFingering(score: Score, noteId: String, edit: (Event) -> Event): Score? {
         val event = findEvent(score, noteId) ?: return null
