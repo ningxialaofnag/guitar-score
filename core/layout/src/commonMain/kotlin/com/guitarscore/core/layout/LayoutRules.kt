@@ -99,6 +99,9 @@ package com.guitarscore.core.layout
  * @property position_label_gap_spaces 把位号（`position` 字形）底边与本列最高谱面字形
  *   （或五线谱首线）之间的空隙（space），默认 0.40。把位号只有在换把处才会出现，
  *   所以这个值不改变常规谱面几何；调整它必须同时升 [rules_version]。
+ * @property chord_symbol_gap_spaces 和弦名（`chord_symbol` 字形）底边与本列最高谱面字形
+ *   （含把位号）之间的空隙（space），默认 0.40。没有和弦标记的谱面几何不变；
+ *   调整它必须同时升 [rules_version]。
  * @property tab_marker_gap_font_heights 左右手标记与第 1 条弦线、TAB 节奏与第 6 条弦线的
  *   最小间距，以「文字字号」为单位（路线 §7.4 / L-12：≥ 0.3 倍字号；默认 0.3）。
  *   它是 L-D8/L-D14 分区的锚点间隙：圈号/pima 盒底在首线之上至少这个距离；首弦有品位
@@ -219,6 +222,7 @@ data class LayoutRules(
     val ledger_line_width_spaces: Double = 1.7,
     val trailing_barline_spaces: Double = 2.0,
     val position_label_gap_spaces: Double = 0.40,
+    val chord_symbol_gap_spaces: Double = 0.40,
     val marker_max_displacement_spaces: Double = 4.0,
     val stem_length_spaces: Double = 3.5,
     val stem_thickness_spaces: Double = 0.10,
@@ -343,6 +347,9 @@ data class LayoutRules(
         }
         require(position_label_gap_spaces >= 0.0) {
             "position_label_gap_spaces 不能为负，实际 $position_label_gap_spaces"
+        }
+        require(chord_symbol_gap_spaces >= 0.0) {
+            "chord_symbol_gap_spaces 不能为负，实际 $chord_symbol_gap_spaces"
         }
         require(stem_length_spaces > 0.0) {
             "stem_length_spaces 必须 > 0，实际 $stem_length_spaces"
@@ -484,7 +491,7 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.20.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.21.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
@@ -503,7 +510,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.20.0-space2.88mm",
+            rules_version = "layout-rules/1.21.0-space2.88mm",
         )
     }
 }

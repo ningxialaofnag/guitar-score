@@ -590,6 +590,24 @@ class RendererContractTest {
     }
 
     @Test
+    fun chord_symbol_is_a_known_text_kind() {
+        // L-D16：和弦名左边缘贴 event_x、盒顶在五线谱之上；渲染层只按字形盒画正文文字，
+        // 不能因为出现新 kind 就把和弦名当成未知字形丢掉。
+        val glyph = Glyph("chord", "chord_symbol", 120.0, 40.0, 70.0, 16.0, "F#m7b5/E", 0)
+        val sys = SyntheticSystems.simple(listOf(120.0), extraGlyphs = listOf(glyph))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["chord_symbol"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+        val op = target.texts.single { it.text == "F#m7b5/E" }
+        assertEquals(FontFace.TEXT, op.face)
+        assertEquals(16.0, op.em, exact, "文本字形 height 就是字号")
+        val advance = font.advance("F#m7b5/E", op.em, FontFace.TEXT)
+        assertEquals(120.0 + 70.0 / 2.0, op.x + advance / 2.0, exact, "文字居中在字形盒内")
+    }
+
+    @Test
     fun unknown_glyph_kinds_are_skipped_and_counted_not_thrown() {
         // "other" 是契约 kind 示例里尚未在渲染层实现的一个；tie/slur 已由 L-D6c 支持，
         // 不能再拿来当未知 kind 的样例。

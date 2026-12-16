@@ -380,6 +380,7 @@ class ScoreLayoutEngine(
                 ledger = AvoidanceLedger(),
                 positionLabels = positionLabels,
                 signatures = systemSignatures,
+                harmonies = score.harmonies,
             )
 
             if (hasArcLinks) {
@@ -553,6 +554,7 @@ class ScoreLayoutEngine(
                 ledger = avoidanceLedger,
                 positionLabels = plan.positionLabels,
                 signatures = plan.signatures,
+                harmonies = score.harmonies,
             )
 
             // event_x 按**印出来的顺序**一项一个事件；同一列的事件共享列 x（F-04）。
@@ -1087,7 +1089,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.31.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.32.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

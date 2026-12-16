@@ -2,6 +2,7 @@ package com.guitarscore.core.layout
 
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.Glyph
+import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.LinearIndex
 import com.guitarscore.contract.StemDirection
 import kotlin.math.abs
@@ -250,6 +251,11 @@ internal class GlyphFactory(
          * 由引擎按 [SignatureContext] 生成；直接构造本类的测试可不传。
          */
         signatures: SystemSignatures = SystemSignatures.NONE,
+        /**
+         * 本行要画的和弦标记（契约 1.3.0 `Score.harmonies`）。默认空列表 = 不画；
+         * 按小节过滤，只取 `slice` 覆盖的小节。标记放在五线谱之上，不参与 TAB 避让。
+         */
+        harmonies: List<HarmonyMark> = emptyList(),
     ): List<Glyph> {
         val space = rules.space_px
         val vertical = VerticalMapper(rules, staff_top = yTop)
@@ -521,10 +527,17 @@ internal class GlyphFactory(
         chunks.add(GlyphChunk(listOf(barlineDraft(contentRight, vertical)), GlyphChunk.NO_COLUMN))
 
         // 5b) 把位号：只在换把处、五线谱之上；插在对应列块之前，且不进 TAB 纵向避让。
-        val orderedChunks = if (annotation.showsPosition && positionLabels.isNotEmpty()) {
+        val withPositionLabels = if (annotation.showsPosition && positionLabels.isNotEmpty()) {
             insertPositionLabels(chunks, positionLabels, xs, columns, slice, vertical)
         } else {
             chunks
+        }
+        // 5c) 和弦名（L-D16）：五线谱之上；同样插在对应列块之前，不进 TAB 避让。
+        //     没有和弦标记时 orderedChunks 与旧版逐位相同。
+        val orderedChunks = if (harmonies.isNotEmpty()) {
+            insertChordSymbols(withPositionLabels, harmonies, xs, columns, slice, vertical)
+        } else {
+            withPositionLabels
         }
 
         // 6) 阶段二（计时）：逐列避让并装配。只改 y / 丢弃，x 原样带出。
@@ -1524,6 +1537,111 @@ internal class GlyphFactory(
     }
 
     /**
+     * 和弦名（`chord_symbol`，契约 1.3.0 / L-D16）。
+     *
+     * 横向锚到「该小节内 onset 不晚于和弦 tick 的最后一列」，并左对齐在列 x 上
+     * （不是居中：和弦名往右延伸，避免与下一拍符头相撞）。tick 落在两列之间的
+     * 没有单独 x（F-04：横向位置只由列决定），吸附到前一列；小节内没有更早列时
+     * 吸附到首列。没有 onset 可吸附（空小节）的和弦不画，避免凭空占位。
+     *
+     * 纵向从五线谱首线起，扫描所有水平相交的既有字形（含符头、符杆、弧、把位号）
+     * 与先前放下的和弦名，取最高者之上再留 [LayoutRules.chord_symbol_gap_spaces]。
+     * 同一列/相邻拍重叠的多个和弦名因此向上叠层，不会压在一起。
+     */
+    private fun insertChordSymbols(
+        chunks: List<GlyphChunk>,
+        harmonies: List<HarmonyMark>,
+        xs: DoubleArray,
+        columns: List<LayoutColumn>,
+        slice: SystemSlice,
+        vertical: VerticalMapper,
+    ): List<GlyphChunk> {
+        val offsetsByMeasure = HashMap<Int, MutableList<Int>>()
+        for (offset in 0 until slice.column_count) {
+            val measure = columns[slice.first_column + offset].measure_index
+            offsetsByMeasure.getOrPut(measure) { ArrayList() }.add(offset)
+        }
+        val anchored = harmonies
+            .filter { it.measure_index in slice.measure_from..slice.measure_to }
+            .mapNotNull { harmony ->
+                val offsets = offsetsByMeasure[harmony.measure_index] ?: return@mapNotNull null
+                val chosen = offsets.lastOrNull { offset ->
+                    columns[slice.first_column + offset].onset_tick <= harmony.tick_in_measure
+                } ?: offsets.first()
+                harmony to chosen
+            }
+            .sortedWith(
+                compareBy(
+                    { it.second },
+                    { it.first.tick_in_measure },
+                    { it.first.text },
+                ),
+            )
+        if (anchored.isEmpty()) return chunks
+
+        val space = rules.space_px
+        val height = rules.text_font_height_spaces * space
+        val gap = rules.chord_symbol_gap_spaces * space
+        val obstacles = ArrayList<GlyphDraft>()
+        for (chunk in chunks) {
+            for (draft in chunk.drafts) obstacles.add(draft)
+        }
+        val placed = ArrayList<GlyphDraft>(anchored.size)
+        val drafts = ArrayList<Pair<Int, GlyphDraft>>(anchored.size)
+        for ((harmony, offset) in anchored) {
+            val text = harmony.text.trim()
+            if (text.isEmpty()) continue
+            val width = text.length * rules.text_char_width_spaces * space
+            val left = xs[offset]
+            val right = left + width
+            var ceiling = vertical.staff_top
+            for (draft in obstacles) {
+                if (draft.x < right && draft.x + draft.width > left) {
+                    ceiling = minOf(ceiling, draft.y)
+                }
+            }
+            for (draft in placed) {
+                if (draft.x < right && draft.x + draft.width > left) {
+                    ceiling = minOf(ceiling, draft.y)
+                }
+            }
+            val draft = GlyphDraft(
+                kind = CHORD_SYMBOL_KIND,
+                x = left,
+                y = ceiling - gap - height,
+                width = width,
+                height = height,
+                text = text,
+                event_linear_index = null,
+            )
+            placed.add(draft)
+            drafts.add(offset to draft)
+        }
+        if (drafts.isEmpty()) return chunks
+
+        val ordered = ArrayList<GlyphChunk>(chunks.size + drafts.size)
+        var next = 0
+        for (chunk in chunks) {
+            if (chunk.column_offset != GlyphChunk.NO_COLUMN) {
+                while (next < drafts.size && drafts[next].first < chunk.column_offset) {
+                    ordered.add(GlyphChunk(listOf(drafts[next].second), GlyphChunk.NO_COLUMN))
+                    next++
+                }
+                while (next < drafts.size && drafts[next].first == chunk.column_offset) {
+                    ordered.add(GlyphChunk(listOf(drafts[next].second), GlyphChunk.NO_COLUMN))
+                    next++
+                }
+            }
+            ordered.add(chunk)
+        }
+        while (next < drafts.size) {
+            ordered.add(GlyphChunk(listOf(drafts[next].second), GlyphChunk.NO_COLUMN))
+            next++
+        }
+        return ordered
+    }
+
+    /**
      * 计算把位号草稿并插回「列块之前」的顺序（列块本身保持原顺序与避让资格）。
      *
      * 输入 [chunks] 已经含全部列块与收尾小节线；把位号按列偏移升序插入，返回新列表。
@@ -1843,6 +1961,9 @@ internal class GlyphFactory(
 
         /** 把位号的 kind（契约 `Glyph.kind` 是开放字符串；L-D9）。 */
         const val POSITION_KIND: String = "position"
+
+        /** 和弦名的 kind（契约 `Glyph.kind` 是开放字符串；L-D16）。 */
+        const val CHORD_SYMBOL_KIND: String = "chord_symbol"
 
         /** 调号/拍号的 kind（L-D6j；契约 `Glyph.kind` 是开放字符串）。 */
         const val KEY_SIGNATURE_KIND: String = "key_signature"
