@@ -105,3 +105,19 @@ JAVA_HOME="$J" ANDROID_HOME="$HOME/Library/Android/sdk" \
 - 全仓 `jvmTest` **1691 项 0 失败**（`ios/app` 343）；视觉 33/33、0 px。
 - 仍未修：P2-9（多页 PDF 的 SourceLink 仍单链接，手工保存每页互相覆盖）、
   R-1（翻译在途请求取消/超时）、R-2（`score_id` 大小写与旧备份非白名单 id 迁移）。
+
+## 后续补记二（2026-12-17 00:20）
+
+- **P2-9 已修**：`b5f8b6b`（A4）。链接表改为按页记录（页 0 用旧键，页 n 用
+  `原谱id#n`）；队列每页、校对页手工保存都按页写链接；查看器优先打开当前页的指法谱，
+  回退时标明页码；从指法谱回原谱跳到对应页；备份/恢复支持复合键。旧单链接仍按第 1 页读取。
+- **R-1 已修**：`b5f8b6b`（A4）。翻译器改为可取消接口，Android/JVM 取消时断开
+  HttpURLConnection，iOS 改用 NSURLSession（15 秒超时 + 取消 task）；每完成一首
+  立即回传快照并落盘，取消/切模式后从偏好存储恢复已完成译文。未完成的那一首不缓存。
+- **R-2 已修**：`b5f8b6b`（A4）。新导入拒绝仅大小写不同的 score_id；旧备份中
+  非白名单/大小写冲突的 id 迁移为 `legacy-<内容哈希>`，SourceLink 与批注按映射重指向，
+  恢复报告计数并在设置页提示。设备上已存在的旧文件不做启动时主动改名。
+- 全仓 `jvmTest` **1697 项 0 失败**（`ios/app` 349）；工具 35；视觉 33/33、0 px；
+  iOS arm64/iosSimulatorArm64、Android debug 编译通过；G0 A4 通过。
+- 未验证：iPad 真机仍锁屏；多页 PDF 逐页保存/翻译取消/旧备份迁移未做真机或真实网络
+  自动化点验。详见 [rectification-b12c.md](rectification-b12c.md)。

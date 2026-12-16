@@ -228,9 +228,9 @@
 | W4–W6 | 18–32 | 1 | 0 | 1 | `░░░░░░░░░░` 0% |
 | **合计** | 0–32 | **41** | **39** | **2** | `██████████` 95% |
 
-> 2026-12-16（整改第二轮审计与修复）：AUDIT-2 报告 P0 1/P1 6/P2 13；已修 P0-1、P1-1..6、P2-1..8、P2-10、P2-11、P2-13；代码 0b09528（A4，19 文件/845 行；本地拆分复核两笔过 G0，远端已先收单笔）+ cf93cf4（A4，3 文件/120 行）+ af1c706（A4，测试 1 文件/103 行）+ 8456251（A4，3 文件/128 行）+ 7861dc6（A4，1 文件/17 行）+ 9e6df6a（A4，1 文件/4 行）；全仓 jvmTest 1690、:ios:app:jvmTest 343、工具 35、视觉 33/33 0 px；iOS arm64/iosSimulatorArm64 编译、Android debug 编译通过；iPad Pro 13 模拟器 release 安装启动（无点击验收）；P2-9/12 与 R-1/R-2/R-5 列为已知限制；iPad 真机用户外出 3–4 天未验；D-2 不合并、D-3/D-4 缺样本。见 docs/rectification/AUDIT-2.md、docs/handoff/rectification-audit2.md。
+> 2026-12-17（AUDIT-2 残留收尾）：P2-9 多页 PDF 按页记录 SourceLink（页 0 用旧键、页 n 用 原谱id#n；队列/手工保存按页写、查看器标明页码、备份恢复支持复合键）；R-1 翻译每完成一首立即落盘，取消/切模式保留已完成译文，Android/JVM 取消断开 HttpURLConnection、iOS NSURLSession 15 秒超时并取消 task；R-2 新导入拒绝仅大小写不同的 score_id，旧备份非法/冲突 ID 迁移为 legacy-内容哈希安全 ID 并重映射 SourceLink 与批注。代码 b5f8b6b（A4，15 文件/537 行，G0 通过）；全仓 jvmTest 1697 项 0 失败（ios/app 349）、工具 35、视觉 33/33 0 px；iOS arm64/simulator、Android debug 编译通过；P2-9/P2-12/R-1/R-2/R-5 均已修；iPad 真机仍锁屏未验。见 docs/handoff/rectification-b12c.md、rectification-audit2.md。
 >
-> 更新：2026-12-16 · 逐卡明细见 [docs/PROGRESS.md](docs/PROGRESS.md)
+> 更新：2026-12-17 · 逐卡明细见 [docs/PROGRESS.md](docs/PROGRESS.md)
 <!-- PROGRESS:END -->
 
 进度只维护一处输入：[`agents/status.yaml`](agents/status.yaml)。改完 `python3 bin/progress.py`，README 这块和 `docs/PROGRESS.md` 一起刷新（推送前会自动刷一次并提交）。

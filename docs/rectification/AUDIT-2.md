@@ -2,6 +2,8 @@
 
 > **复核补记（2026-12-16 晚，主代理）**：报告所列 P0-1、P1-1..6、P2-1..8、P2-10、P2-11、P2-13 已修复并在 `0b09528`（19 文件/845 行）+ `cf93cf4`（3 文件/120 行）+ `af1c706`（测试 1 文件/103 行）+ `8456251`（3 文件/128 行）+ `7861dc6`（1 文件/17 行）+ `9e6df6a`（1 文件/4 行）落地；P2-9/P2-12 与 R-1/R-2/R-5 残留为已知限制。验证见 [rectification-audit2.md](../handoff/rectification-audit2.md)。本报告下文保留审计时的状态，作为发现记录。
 
+> **复核补记二（2026-12-17）**：P2-9、P2-12、R-1、R-2、R-5 均已落地（代码 `cc69b12`、`f3829ce`、`b5f8b6b`，均过 G0 A4）；多页 SourceLink、翻译取消/超时与旧 score_id 迁移的说明见 [rectification-b12c.md](../handoff/rectification-b12c.md) 与 [rectification-audit2.md](../handoff/rectification-audit2.md) 后续补记。iPad 真机仍锁屏未验。
+
 > 范围：整改批次 A、B、C、D-1、E、F-1、F-2、G-1、G-2、G-3 的新增功能与平台缝。
 > 审计对象：HEAD `d254489`（仅文档提交）+ 工作区未提交修复（11 个文件，+353/−59）；
 > 本轮发现基于修复前基线 `b830717`。方式是独立只读静态审计（read/grep/git diff），**审计员未改源码**。
