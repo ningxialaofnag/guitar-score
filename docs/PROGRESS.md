@@ -3,7 +3,7 @@
 > 本页由 `bin/progress.py` 从 [`agents/status.yaml`](../agents/status.yaml) 生成，**不要手改**——改了下次生成就没了。
 > 最后更新：**2026-12-16**
 
-**当前状态**：2026-12-16（T-0301 L-D15 六线谱自身弧与 H/P/sl. 字母）：六线谱新增 tab_tie/tab_slur/tab_technique 开放字形；在首线之上开专用弧带（高=2×本行最大拱高+端点偏移），TAB 弧端点贴品位数字宽、统一向上拱，跨行连音复用行尾/行首半弧；H/P/sl. 字母在弧内、每 slur 只出一次。弧带高度经 tabArcLaneSpacesBySystem 同传 VerticalSpacing/SystemVerticalExtents/GlyphFactory，左右手指法相对五线谱不移动；无弧行与 L-D14 逐位一致。规则 1.20.0、引擎 0.31.0，契约/RenderRules 未改。新增 TabArcGlyphTest 6 例、RendererContractTest 1 例并更新 ArcExtentsTest：:core:layout:jvmTest 271→277、:ui:jvmTest 102→103、:ios:app:jvmTest 285，全仓 jvmTest 1593 项 0 失败；iOS arm64 与 Android assembleDebug 通过；视觉新增 30-tab-arcs 并重出 07/08/13/20/29 五张，30/30 0 px（基线 649→673 KB）。限制：TAB 弧在公共弧带不按弦位起伏、同侧不做错层、缺弦/缺品不画、NONE 隐藏；和弦名/指板图、休止/装饰音 TAB 节奏未做；iPad/Android 未重新点验。下一步：和弦名字段与 MusicXML harmony、指板图。见 docs/handoff/tab-arcs.md、ADR-079。
+**当前状态**：2026-12-16（T-0301 L-D16 和弦名）：契约 1.3.0（RFC-2026-006）Score 补可选 harmonies；MusicXML harmony 解析/导出（只映射 root/kind/bass/offset，degree/frame 整条进 unparsed）；排版锚 event_x（tick 吸附前一列）、五线谱上方叠层，规则 1.21.0、引擎 0.32.0；校对页时值弹层「和弦」面板点选写入/删除，有和弦音隐藏时值徽标；小节删/拆/并/插 remap 和弦。新增 MusicXmlHarmonyTest 4、ChordSymbolGlyphTest 6、RendererContractTest 1、ProofreadingFlowTest 2；core:layout 277→283、ui 103→104、musicxml 84→88、app 285→287、全仓 jvmTest 1593→1606 项 0 失败；新增视觉 31-chord-symbols，31/31 0 px（基线 673→692 KB）；iOS arm64/Android debug 编译通过；Android Pixel Tablet API 36 模拟器真实点击 F#m7b5/E→保存取回 MusicXML→删除→撤销。限制：无指板图/OMR 自动识别；人工仅 12 种性质无文本输入；tick 吸附列；不做横向推挤；<degree> 等进 unparsed；iPad 未真机点验。见 docs/handoff/chord-symbols.md、ADR-080。下一步：指板网格图。
 
 ## 一眼看全
 
