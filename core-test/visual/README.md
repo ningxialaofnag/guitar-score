@@ -466,3 +466,19 @@ system 下留白 2.5 ss；演奏模式 2.88 mm 不变。**旧 31 张全部重出
 4. 已知限制：符头实际墨迹仍是 Bravura 标准 1 ss；H/P/sl. 技法字母单独保持 1.30 em
    以放进弧带；视觉基线用 FULL 标注，图中仍有圈号/pima（A-5 默认策略下一批处理）。
    见 `docs/handoff/rectification-a1.md`。
+
+## 基线检查记录（2026-12-16，整改 A-2a 弦名/小节号/品位数字描边）
+
+`GlyphFactory` 每行新增 `measure_number`（谱号左侧、五线谱上方）与六条
+`string_name`（`e B G D A E`，弦线左端之外）；`RenderRules` 让品位数字的白底断口
+外再描一圈深色细边（`fret_digit_outline`，默认开；断口 padding 0.10→0.16 ss）。
+**旧 31 张全部重出**，普通检查 **31/31 全 0 px**，基线 828 → 924 KB（单张 ≤200 KB）：
+
+1. 每行首左上角可见小节号（1 起，`measure_span.from + 1`）；`28-pure-staff` 仍标小节号，
+   但不画弦名。
+2. 有六线谱的行左侧可见 `e B G D A E`；弦名右缘与弦线左端保持 0.30 ss 间隙。
+3. 品位数字周围为「白底断口 + ink 细边」；`fret_digit_outline=false` 可退回仅断弦线。
+   1x 预览的描边看起来较重，真机 2x 会更细。
+4. 已知限制：小节号只标本行首小节，未做弱起特殊编号；弦名固定标准调弦；TAB 节奏开关、
+   纯六线谱视图、三连音 `3` 与 A-4/A-5 后续切片。见
+   `docs/handoff/rectification-a2a.md`。
