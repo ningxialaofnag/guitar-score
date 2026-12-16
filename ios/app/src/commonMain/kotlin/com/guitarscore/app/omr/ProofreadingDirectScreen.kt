@@ -1775,7 +1775,16 @@ private fun DirectScorePanel(
                                             score.ticks_per_quarter,
                                         ) ?: ProofreadingEdits.durationLabel(e.duration_tick, score.ticks_per_quarter)
                                     }
-                                    if (focusAnchor != null && focusLabel != null &&
+                                    // 时值徽标画在音符上方，会和同一 onset 的和弦名重叠；有这个位置的
+                                    // 和弦时让位给和弦名（点音符仍会打开时值/和弦弹层）。
+                                    val focusHasChord = focusNoteId?.let { id ->
+                                        val e = events[id] ?: return@let false
+                                        score.harmonies.any {
+                                            it.measure_index == e.measure_index &&
+                                                it.tick_in_measure == e.onset_tick
+                                        }
+                                    } ?: false
+                                    if (focusAnchor != null && focusLabel != null && !focusHasChord &&
                                         durationPopupFor != focusNoteId && dragPreview == null
                                     ) {
                                         AnchoredFloating(
