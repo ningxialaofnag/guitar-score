@@ -138,6 +138,11 @@ fun AnnotatedPageView(
                     var discarded = false
                     pointerLoop@ while (true) {
                         val event = awaitPointerEvent()
+                        // 第二根手指落下：这是缩放/平移手势，不是批注；作废半截笔画。
+                        if (event.changes.count { it.pressed } >= 2) {
+                            discarded = true
+                            break@pointerLoop
+                        }
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break@pointerLoop
                         if (cancelGeneration != generationAtStart) {
                             discarded = true

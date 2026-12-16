@@ -896,6 +896,7 @@ internal fun DirectProofreadingPanel(
     onAddTie: (String, String) -> Boolean,
     onDeleteTie: (String) -> Unit,
     onDeleteTieLink: (String, String) -> Unit,
+    showTabRhythm: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val model = state.model
@@ -1116,6 +1117,7 @@ internal fun DirectProofreadingPanel(
                     onFillMeasureGap = onFillMeasureGap,
                     onOpenActions = openActions,
                     onShowOriginal = if (originalVisible) null else ({ originalVisible = true }),
+                    showTabRhythm = showTabRhythm,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 DirectErrorRail(
@@ -1200,6 +1202,7 @@ internal fun DirectProofreadingPanel(
                     onFillMeasureGap = onFillMeasureGap,
                     onOpenActions = openActions,
                     onShowOriginal = if (originalVisible) null else ({ originalVisible = true }),
+                    showTabRhythm = showTabRhythm,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
             }
@@ -1851,16 +1854,20 @@ private fun DirectScorePanel(
     onFillMeasureGap: (Int) -> Unit,
     onOpenActions: (String) -> Unit,
     onShowOriginal: (() -> Unit)?,
+    showTabRhythm: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val score = state.model.score
     val events = remember(score) { scoreEventsById(score) }
     val font = rememberMusicFont()
-    val renderer = remember(font) { ScoreRenderer(RenderRules.PRINT, font) }
+    val renderer = remember(font, showTabRhythm) {
+        ScoreRenderer(RenderRules.PRINT.copy(show_tab_rhythm = showTabRhythm), font)
+    }
     val currentRender = render
     val updating = currentRender != null && currentRender.scoreRevision != score.score_revision
     var dragPreview by remember { mutableStateOf<DirectDrag?>(null) }
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
+    var handledScrollRequest by remember(state.fileName, state.pageIndex) { mutableStateOf(0) }
     val scroll = rememberScrollState()
     val hScroll = rememberScrollState()
     val gestureScope = rememberCoroutineScope()
@@ -1936,12 +1943,13 @@ private fun DirectScorePanel(
                     customScale = directClampViewScale(latestScale * 1.25f)
                     zoomMode = DirectZoomMode.CUSTOM
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.width(6.dp))
                 BasicText(
                     text = directViewScaleLabel(displayScale),
                     style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
                     maxLines = 1,
                 )
+                Spacer(Modifier.weight(1f))
             }
             if (currentSpotExplanation != null) {
                 Spacer(Modifier.height(5.dp))
@@ -1971,10 +1979,13 @@ private fun DirectScorePanel(
                         val insetY = ((viewportSize.height - heightPx) / 2f).coerceAtLeast(0f)
                         val fit = displayScale
                         LaunchedEffect(scrollRequest, shownRender, displayScale) {
-                                if (scrollRequest <= 0) return@LaunchedEffect
+                                if (scrollRequest <= 0 || handledScrollRequest == scrollRequest) {
+                                    return@LaunchedEffect
+                                }
                                 val anchor = shownRender.notes[focusNoteId]
                                     ?.firstOrNull { it.kind == "notehead" || it.kind == "rest" }
                                     ?: return@LaunchedEffect
+                                handledScrollRequest = scrollRequest
                                 withFrameNanos { }
                                 val targetY = (anchor.y * fit - viewportSize.height / 2f).toInt()
                                 val targetX = (anchor.x * fit - viewportSize.width / 2f).toInt()
@@ -2045,49 +2056,49 @@ private fun DirectScorePanel(
                                                     var lastGuide: Double? = null
                                                     var released = false
                                                     var pinchActive = false
+                                                    var pinchReady = false
                                                     var pinchHappened = false
-                                                    var pinchDistance = 0f
+                                                    var pinchStartDistance = 0f
+                                                    var pinchStartScale = 1f
                                                     var pinchCentroid = Offset.Zero
                                                     while (true) {
                                                         val event = awaitPointerEvent()
                                                         val pressedChanges = event.changes.filter { it.pressed }
                                                         if (pressedChanges.size >= 2) {
+                                                            val distance = hypot(
+                                                                (pressedChanges[0].position.x -
+                                                                    pressedChanges[1].position.x).toDouble(),
+                                                                (pressedChanges[0].position.y -
+                                                                    pressedChanges[1].position.y).toDouble(),
+                                                            ).toFloat()
+                                                            val centroid = Offset(
+                                                                (pressedChanges[0].position.x +
+                                                                    pressedChanges[1].position.x) / 2f,
+                                                                (pressedChanges[0].position.y +
+                                                                    pressedChanges[1].position.y) / 2f,
+                                                            )
                                                             if (!pinchActive) {
                                                                 pinchActive = true
                                                                 pinchHappened = true
                                                                 dragging = false
                                                                 mode = 0
                                                                 dragPreview = null
-                                                                pinchDistance = hypot(
-                                                                    (pressedChanges[0].position.x -
-                                                                        pressedChanges[1].position.x).toDouble(),
-                                                                    (pressedChanges[0].position.y -
-                                                                        pressedChanges[1].position.y).toDouble(),
-                                                                ).toFloat()
-                                                                pinchCentroid = Offset(
-                                                                    (pressedChanges[0].position.x +
-                                                                        pressedChanges[1].position.x) / 2f,
-                                                                    (pressedChanges[0].position.y +
-                                                                        pressedChanges[1].position.y) / 2f,
-                                                                )
+                                                                pinchStartDistance = distance
+                                                                pinchStartScale = latestScale
+                                                                pinchCentroid = centroid
+                                                                pinchReady = true
+                                                            } else if (!pinchReady) {
+                                                                // 手指从 2→1→2：重新取基线，不沿用旧距离/质心。
+                                                                pinchReady = true
+                                                                pinchStartDistance = distance
+                                                                pinchStartScale = latestScale
+                                                                pinchCentroid = centroid
                                                             } else {
-                                                                val distance = hypot(
-                                                                    (pressedChanges[0].position.x -
-                                                                        pressedChanges[1].position.x).toDouble(),
-                                                                    (pressedChanges[0].position.y -
-                                                                        pressedChanges[1].position.y).toDouble(),
-                                                                ).toFloat()
-                                                                val centroid = Offset(
-                                                                    (pressedChanges[0].position.x +
-                                                                        pressedChanges[1].position.x) / 2f,
-                                                                    (pressedChanges[0].position.y +
-                                                                        pressedChanges[1].position.y) / 2f,
-                                                                )
-                                                                if (pinchDistance > 0f && distance > 0f) {
-                                                                    val ratio = distance / pinchDistance
+                                                                if (pinchStartDistance > 0f && distance > 0f) {
+                                                                    val ratio = distance / pinchStartDistance
                                                                     if (abs(ratio - 1f) > 0.001f) {
                                                                         customScale = directClampViewScale(
-                                                                            latestScale * ratio,
+                                                                            pinchStartScale * ratio,
                                                                         )
                                                                         zoomMode = DirectZoomMode.CUSTOM
                                                                     }
@@ -2107,7 +2118,6 @@ private fun DirectScorePanel(
                                                                         .coerceIn(0, scroll.maxValue)
                                                                     gestureScope.launch { scroll.scrollTo(target) }
                                                                 }
-                                                                pinchDistance = distance
                                                                 pinchCentroid = centroid
                                                             }
                                                             event.changes.forEach { change ->
@@ -2117,6 +2127,7 @@ private fun DirectScorePanel(
                                                         }
                                                         if (pinchActive) {
                                                             event.changes.forEach { it.consume() }
+                                                            pinchReady = false
                                                             if (pressedChanges.isEmpty()) {
                                                                 dragPreview = null
                                                                 break

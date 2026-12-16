@@ -12,8 +12,22 @@ internal const val READER_MIN_ZOOM = 0.25f
 internal const val READER_MAX_ZOOM = 4f
 internal const val READER_ZOOM_STEP = 1.25f
 
+internal enum class ReaderZoomMode { FIT_WIDTH, WHOLE_PAGE, ACTUAL, CUSTOM }
+
 internal fun readerClampZoom(zoom: Float): Float =
     zoom.coerceIn(READER_MIN_ZOOM, READER_MAX_ZOOM)
+
+internal fun readerResolveZoom(
+    mode: ReaderZoomMode,
+    customZoom: Float,
+    wholePageZoom: Float,
+    actualSizeZoom: Float,
+): Float = when (mode) {
+    ReaderZoomMode.FIT_WIDTH -> 1f
+    ReaderZoomMode.WHOLE_PAGE -> wholePageZoom
+    ReaderZoomMode.ACTUAL -> actualSizeZoom
+    ReaderZoomMode.CUSTOM -> readerClampZoom(customZoom)
+}
 
 internal fun readerWholePageZoom(
     viewportWidthPx: Float,

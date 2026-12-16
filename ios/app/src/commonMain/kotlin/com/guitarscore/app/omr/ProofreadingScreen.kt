@@ -143,6 +143,7 @@ internal fun ProofreadingScreen(
     onToggleAutoRepair: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
+    showTabRhythm: Boolean = true,
 ) {
     Column(
         modifier = Modifier
@@ -254,6 +255,7 @@ internal fun ProofreadingScreen(
                 onAddTie = onAddTie,
                 onDeleteTie = onDeleteTie,
                 onDeleteTieLink = onDeleteTieLink,
+                showTabRhythm = showTabRhythm,
                 modifier = Modifier.fillMaxSize(),
             )
         }

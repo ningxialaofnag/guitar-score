@@ -54,4 +54,13 @@ class ReaderZoomTest {
         assertEquals(READER_MIN_ZOOM, (READER_MIN_ZOOM / READER_ZOOM_STEP).let(::readerClampZoom), 0.0001f)
         assertEquals(1.25f, 1f * READER_ZOOM_STEP, 0.0001f)
     }
+
+    @Test
+    fun modeResolverRecomputesQuickModesFromCurrentSlot() {
+        assertEquals(1f, readerResolveZoom(ReaderZoomMode.FIT_WIDTH, 2f, 0.6f, 0.4f))
+        assertEquals(0.6f, readerResolveZoom(ReaderZoomMode.WHOLE_PAGE, 2f, 0.6f, 0.4f))
+        assertEquals(0.4f, readerResolveZoom(ReaderZoomMode.ACTUAL, 2f, 0.6f, 0.4f))
+        assertEquals(2f, readerResolveZoom(ReaderZoomMode.CUSTOM, 2f, 0.6f, 0.4f))
+        assertEquals(READER_MAX_ZOOM, readerResolveZoom(ReaderZoomMode.CUSTOM, 99f, 0.6f, 0.4f))
+    }
 }

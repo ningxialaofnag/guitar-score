@@ -39,6 +39,7 @@ import com.guitarscore.app.performance.applyPedalAction
 import com.guitarscore.ui.PerformanceScoreView
 import com.guitarscore.ui.performance.PerformanceRunState
 import com.guitarscore.ui.performance.PerformanceViewRules
+import com.guitarscore.ui.render.RenderRules
 
 /**
  * 演奏模式屏幕（T-0402）：按行放大 + 自动推进 + 踏板/键盘 + 常亮 + 防误触锁定。
@@ -56,6 +57,7 @@ internal fun PerformanceScreen(
     performance: PerformanceDocument,
     initialLocked: Boolean = false,
     metronomeRunning: Boolean = false,
+    showTabRhythm: Boolean = true,
     onOpenTuner: () -> Unit = {},
     onOpenMetronome: () -> Unit = {},
     onExit: () -> Unit,
@@ -95,6 +97,7 @@ internal fun PerformanceScreen(
             session = session,
             modifier = Modifier.matchParentSize(),
             rules = viewRules,
+            renderRules = RenderRules.PRINT.copy(show_tab_rhythm = showTabRhythm),
             background = PAPER,
         )
 
