@@ -8,7 +8,8 @@ import com.guitarscore.core.layout.AnnotationLevel
  * 层级是排版输入（换层级要重排文档），所以界面切换必须走 [ScoreEditHost.setAnnotationLevel]，
  * 不能只改渲染参数。偏好只是「记住用户选过哪一档」，不参与排版计算。
  *
- * 默认 [AnnotationLevel.PERFORMANCE]：路线把演奏默认定为「只标推不出来的例外」；
+ * 默认 [AnnotationLevel.PERFORMANCE]：正常看谱只保留推不出来的例外与难处提示，
+ * 不显示左手圈号、pima 只在关键处出现（2026-12-16 用户反馈：满屏指法太乱）；
  * 校对（编辑指法）时由外壳强制 [AnnotationLevel.FULL]，用户不会因为默认值丢掉全标。
  */
 interface ScoreAnnotationSettings {
@@ -54,11 +55,11 @@ val AnnotationLevel.displayHint: String
         AnnotationLevel.FULL ->
             "校对用：品位数字全标（含空弦 0）、左手圈号与右手 pima 都显示"
         AnnotationLevel.PERFORMANCE ->
-            "只标推不出来的品位数字（伸展、横按特殊指位、保留音），其余留给圈号与把位推导"
+            "只标推不出来的品位数字（伸展、横按特殊指位、保留音）；隐藏左手圈号，右手 pima 只在轮指/非常规换弦等难处出现"
         AnnotationLevel.MINIMAL ->
-            "保留六线谱弦线，不印品位数字、圈号与 pima（把位号待后续版本）"
+            "保留六线谱弦线与换把处把位号，不印品位数字、圈号与 pima"
         AnnotationLevel.NONE ->
-            "只留五线谱，隐藏六线谱弦线与全部指法标记；六线谱区暂时留白，不重排页"
+            "只留五线谱，隐藏六线谱弦线与全部指法标记，按纯五线谱重排"
     }
 
 /**

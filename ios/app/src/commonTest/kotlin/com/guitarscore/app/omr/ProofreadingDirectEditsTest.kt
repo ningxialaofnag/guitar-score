@@ -358,7 +358,7 @@ class ProofreadingDirectEditsTest {
         assertNotNull(render.page)
         // 反复在时间轴上展开两遍，但谱面仍只印一遍两个音。
         assertTrue(render.notes.size >= 2)
-        assertTrue(render.glyphs.map { it.kind }.toSet().contains("fret_number"))
+        assertTrue(render.glyphs.any { it.kind == "notehead" }, "反复谱仍要印出音符")
         assertEquals(4, render.timeline.events.size)
     }
 

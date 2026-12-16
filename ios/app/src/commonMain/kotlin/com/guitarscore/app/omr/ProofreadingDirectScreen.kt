@@ -105,12 +105,13 @@ import kotlin.math.roundToInt
 //
 // 主视图是识别出的五线谱 + 六线谱；错处只标红（不再有音符清单 / 候选表 / 置信度）。
 // 所有修改都在谱面上完成：上下拖改音高、左右拖改拍位、点音符上方的时值弹时值、
-// 六线谱上点一下弹 ①②③④ / pima、点谱首调号/拍号弹候选。改完自动重算校验，
+// 点音符弹时值/和弦/指法入口、六线谱上仍可直点例外标记、点谱首调号/拍号弹候选。改完自动重算校验，
 // 红标随 issue 消失；侧栏只剩一行「错 N 处 · 上一处 / 下一处」；左侧原谱可收起，
 // 点谱面音符时原图自动定位到对应区域。
 //
 // 渲染与排版走产品同一条链路：ScoreSemantics.expand → 指法求解 → ScoreLayoutEngine
-// (AnnotationLevel.FULL) → ScoreRenderer。每个编辑改乐谱 revision，LaunchedEffect 在
+// (AnnotationLevel.PERFORMANCE) → ScoreRenderer：正常校对不铺满圈号与 pima，
+// 需要改指法时点音符 →「指法」。每个编辑改乐谱 revision，LaunchedEffect 在
 // Dispatchers.Default 重建排版；旧排版在重建期间继续显示（红标即时跟随校验）。
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -172,7 +173,7 @@ internal class DirectRender(
 internal fun buildDirectRender(score: Score, previous: DirectRender? = null): DirectRender {
     val timeline = ScoreSemantics.expand(score)
     val viewport = Viewport(DIRECT_PAGE_WIDTH, DIRECT_PAGE_HEIGHT, Orientation.PORTRAIT, 1.0)
-    val engine = ScoreLayoutEngine(LayoutRules.PAGE, AnnotationLevel.FULL)
+    val engine = ScoreLayoutEngine(LayoutRules.PAGE, AnnotationLevel.PERFORMANCE)
     val empty = FingeringResult(
         version = MODEL_VERSION,
         timeline_revision = timeline.score_revision,
@@ -1914,6 +1915,24 @@ private fun DirectScorePanel(
                                                         text = chordHere?.let { "改和弦（${it.text}）" } ?: "添加和弦",
                                                         selected = false,
                                                     ) { onOpenChordPopup(durNoteId) }
+                                                }
+                                                if (!durEvent.is_rest && !durEvent.is_grace) {
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                    ) {
+                                                        BasicText(
+                                                            text = "指法",
+                                                            style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                            modifier = Modifier.width(34.dp),
+                                                        )
+                                                        DirectChip(
+                                                            text = "弦 / 品 / 左右手",
+                                                            selected = false,
+                                                        ) {
+                                                            onTapTab(durNoteId, durEvent.measure_index)
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
