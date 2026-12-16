@@ -2,6 +2,10 @@
 
 > 2026-12-16 · A0 / A2 / A3 / A4 / A7 · 契约 **1.3.0**（RFC-2026-006）· 承接 L-D15。
 > 主题：谱面能显示「C / Am / F#m7b5/E」这样的和弦名，导入导出不丢，扫描校对时能点选写入/删除。
+>
+> 后续补记（同日）：契约 **1.4.0**（RFC-2026-007）起 `<frame>` 解析/导出到
+> `HarmonyMark.frame: ChordFrame?`，指板图的排版/渲染尚未接线，见 `docs/adr/README.md`
+> ADR-081 与 `annotation-density.md`。和弦名只在显式数据/人工输入时出现，不自动生成。
 
 ## 1. 为什么做这一批
 
@@ -47,9 +51,11 @@ Android 模拟器真实点选（原图/识别/保存链路）的截图见 §6。
   再加到解析到该元素时的 `cursor`（绝大多数文件不带 offset，结果是 0）。
 - 只接受 `<root-step>`/`<root-alter>`、`<bass-step>`/`<bass-alter>`；step 必须 A–G，
   alter 必须 −2..2。
-- 含 `<degree>`、`<frame>`、`<staff>` 等没有模型字段的 `<harmony>` **整条**进
+- 含 `<degree>`、`<staff>` 等没有模型字段的 `<harmony>` **整条**进
   `unparsed_nodes`（不解析出半个和弦），导出时原文放回，符合 H2。
 - 只有 `<function>` 没有 `<root>` 的 `<harmony>` 同样整条保留。
+- 六弦 `<frame>` 按契约 1.4.0 映射为 `ChordFrame`（弦/品/手指/横按）；非六弦、横按不配对、
+  品位超出 `first-fret` 图示范围等仍把整条 `<harmony>` 放进 `unparsed_nodes`。
 - 多声部重复声明同一和弦时按完整结构 `distinct()`，再按 `(measure, tick, text, kind)` 排序。
 
 ### 3.2 显示名
@@ -166,6 +172,9 @@ Android 模拟器真实点选（原图/识别/保存链路）的截图见 §6。
   - 截图：`android-chord-editor-2026-12-16.png`、
     `android-chord-applied-2026-12-16.png`、`android-chord-applied-crop-2026-12-16.png`、
     `android-chord-undone-2026-12-16.png`。
+- **更正（2026-12-16 用户反馈后）**：上面那张 `F#m7b5/E` 截图是验证人工输入时临时点上去的
+  测试数据，不是软件自动识别/自动补的和弦；它已从模拟器演示谱中删除。正常导入的
+  n24-app-p01 没有和弦，校对页也不显示和弦。软件不会自动生成和弦名或指板图。
 - 未重新点验 iPad 真机/模拟器（无法注入触摸）；iOS 只做到编译。
 
 ### 6.4 提交
@@ -177,13 +186,17 @@ Android 模拟器真实点选（原图/识别/保存链路）的截图见 §6。
 
 ## 7. 限制与未做
 
-- 没有六弦指板网格图；没有 OMR 自动识别和弦名（只在 MusicXML 有 `<harmony>` 或人工输入时显示）。
-- MusicXML 的 `<degree>`（加音/变化音）、`<frame>`（指板图）、`<staff>`、`<function>` 不映射；
+- 没有六弦指板网格图的**渲染**（数据层已通，见 ADR-081）；没有 OMR 自动识别和弦名
+  （只在 MusicXML 有 `<harmony>` 或人工输入时显示）。
+- MusicXML 的 `<degree>`（加音/变化音）、`<staff>`、`<function>` 不映射；
   含这些元素的 `<harmony>` 整条保留为 unparsed，不显示。
 - 人工输入只有固定调色板（12 种性质），不能键入任意文本；`<kind text>` 只在未改性质时保留。
 - tick 不落在列上时吸附到前一列（没有独立时间轴 x）；同一小节多个同 tick 和弦只保留一个。
 - 和弦名不做横向间距/最小宽度推挤；长名与相邻拍相交时只向上叠层，可能增加行高；一行内
   没有列的空小节/越界小节不画和弦；多声部和弦没有 part 归属（`Score.harmonies` 是谱面级）。
 - 只按高音谱表的五线谱上方排；TAB 侧不显示和弦名；纯五线谱 NONE 仍显示。
+- 同一行内连续的相同和弦名只显示一次（2026-12-16 用户反馈“不是每一个都要出现”）；
+  数据本身不删，换和弦后再回来仍会显示。和弦名不自动生成：没有 `<harmony>` 也没有人工输入的
+  谱面不会凭空出现和弦。
 - 没有在其它 MusicXML 软件（MuseScore/Finale）复核导出；未在 iPad 真机点击新面板；
   Android 只在 Pixel Tablet API 36 模拟器上验证；真实老扫描页未逐页检查。
