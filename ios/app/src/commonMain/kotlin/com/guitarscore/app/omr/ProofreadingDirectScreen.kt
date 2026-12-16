@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -79,6 +80,7 @@ import com.guitarscore.contract.Orientation
 import com.guitarscore.contract.PageLayout
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Score
+import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.SolveOptions
 import com.guitarscore.contract.Transform
 import com.guitarscore.contract.Viewport
@@ -881,6 +883,19 @@ internal fun DirectProofreadingPanel(
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onFillMeasureGap: (Int) -> Unit,
     onToggleAutoRepair: () -> Unit,
+    onDeleteNote: (String) -> Unit,
+    onSplitMeasure: (Int, Long) -> Unit,
+    onMergeMeasure: (Int) -> Unit,
+    onInsertNote: (String, Boolean) -> String?,
+    onInsertRest: (String, Boolean) -> String?,
+    onReplaceNoteWithRest: (String) -> Unit,
+    onReplaceRestWithFirstNote: (String) -> Unit,
+    onAddSlur: (String, String) -> Boolean,
+    onDeleteSlur: (String) -> Unit,
+    onSetSlurKind: (String, SlurKind) -> Unit,
+    onAddTie: (String, String) -> Boolean,
+    onDeleteTie: (String) -> Unit,
+    onDeleteTieLink: (String, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val model = state.model
@@ -910,6 +925,9 @@ internal fun DirectProofreadingPanel(
     var originalVisible by remember { mutableStateOf(true) }
     var autoRepairBannerVisible by remember(state.fileName, state.pageIndex) { mutableStateOf(true) }
     var scrollRequest by remember { mutableStateOf(0) }
+    var actionNoteId by remember(model.decoded) { mutableStateOf<String?>(null) }
+    var slurStartId by remember(model.decoded) { mutableStateOf<String?>(null) }
+    var tieStartId by remember(model.decoded) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(score) {
         if (focusedNoteId != null && focusedNoteId !in events) {
@@ -918,6 +936,9 @@ internal fun DirectProofreadingPanel(
         if (durationPopupFor != null && durationPopupFor !in events) durationPopupFor = null
         if (fingerPopupFor != null && fingerPopupFor !in events) fingerPopupFor = null
         if (chordPopupFor != null && chordPopupFor !in events) chordPopupFor = null
+        if (actionNoteId != null && actionNoteId !in events) actionNoteId = null
+        if (slurStartId != null && slurStartId !in events) slurStartId = null
+        if (tieStartId != null && tieStartId !in events) tieStartId = null
         if (measureErrorFor != null && measureErrorFor !in score.measures.indices) measureErrorFor = null
         if (spots.isNotEmpty() && errorIndex > spots.lastIndex) errorIndex = spots.lastIndex
         if (spots.isEmpty() && errorIndex != 0) errorIndex = 0
@@ -992,6 +1013,19 @@ internal fun DirectProofreadingPanel(
         chordPopupFor = null
         signaturePopup = null
         measureErrorFor = null
+    }
+    val openActions: (String) -> Unit = { noteId ->
+        updatePopupsOnNote(noteId, events[noteId]?.measure_index)
+        actionNoteId = noteId
+    }
+    val selectInserted: (String?) -> Unit = { insertedId ->
+        if (insertedId != null) {
+            focusedNoteId = insertedId
+            actionNoteId = insertedId
+            slurStartId = null
+            tieStartId = null
+            scrollRequest += 1
+        }
     }
     val stepError: (Int) -> Unit = { direction ->
         if (spots.isNotEmpty()) {
@@ -1080,6 +1114,7 @@ internal fun DirectProofreadingPanel(
                     onSetKeySignature = onSetKeySignature,
                     onSetTimeSignature = onSetTimeSignature,
                     onFillMeasureGap = onFillMeasureGap,
+                    onOpenActions = openActions,
                     onShowOriginal = if (originalVisible) null else ({ originalVisible = true }),
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
@@ -1163,9 +1198,275 @@ internal fun DirectProofreadingPanel(
                     onSetKeySignature = onSetKeySignature,
                     onSetTimeSignature = onSetTimeSignature,
                     onFillMeasureGap = onFillMeasureGap,
+                    onOpenActions = openActions,
                     onShowOriginal = if (originalVisible) null else ({ originalVisible = true }),
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
+            }
+        }
+        val actionId = actionNoteId
+        val actionEvent = actionId?.let { events[it] }
+        if (actionId != null && actionEvent != null) {
+            val actionScore = score
+            val measureIndex = actionEvent.measure_index
+            val measure = actionScore.measures.getOrNull(measureIndex)
+            val measureNo = measure?.number?.takeIf { it.isNotBlank() } ?: (measureIndex + 1).toString()
+            val beatTicks = beatTicksFor(actionScore, measureIndex)
+            val beat = if (beatTicks > 0) actionEvent.onset_tick / beatTicks + 1 else 1
+            val noteLabel = if (actionEvent.is_rest) "休止" else actionEvent.pitch_name ?: "未知音高"
+            val splitReason = if (actionEvent.is_grace) {
+                "装饰音不能作为拆分点"
+            } else {
+                ProofreadingEdits.splitBlockReason(actionScore, measureIndex, actionEvent.onset_tick)
+            }
+            val mergeReason = ProofreadingEdits.mergeBlockReason(actionScore, measureIndex)
+            val tieGroup = actionEvent.tie?.tie_group_id
+            val tieLinks = tieGroup?.let { ProofreadingEdits.tieLinks(actionScore, it) }.orEmpty()
+            val tieStart = tieStartId
+            val tieProblem = when {
+                tieStart == null -> "先设为延音起点，再选后面的同音"
+                tieStart == actionId -> "不能连到自己"
+                tieStart !in events -> "延音起点已不在谱面"
+                else -> ProofreadingEdits.addTieBlockReason(actionScore, tieStart, actionId)
+            }
+            val slurStart = slurStartId
+            val slurProblem = when {
+                slurStart == null -> "先设为连音起点，再选后面的音"
+                slurStart == actionId -> "不能连到自己"
+                slurStart !in events -> "连音起点已不在谱面"
+                ProofreadingEdits.addSlur(actionScore, slurStart, actionId) == null ->
+                    "无法连接：需同一 part、起点在前、音高不同且非休止"
+                else -> null
+            }
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(Color(0x66000000))
+                    .clickable { actionNoteId = null },
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth(0.92f)
+                        .heightIn(max = 600.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(CARD)
+                        .clickable(enabled = true, onClick = {})
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BasicText(
+                            text = "校对操作 · 第 $measureNo 小节 · 第 $beat 拍 · $noteLabel",
+                            modifier = Modifier.weight(1f),
+                            style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = INK),
+                        )
+                        DirectChip(text = "关闭", selected = false) { actionNoteId = null }
+                    }
+                    BasicText(
+                        text = "这里只改当前选中的音 / 小节；每次操作都会进顶部撤销 / 重做。",
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                    )
+
+                    BasicText("音符 / 休止", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = INK))
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        DirectChip(
+                            text = if (actionEvent.is_rest) "删除此休止" else "删除此音",
+                            selected = false,
+                        ) {
+                            onDeleteNote(actionId)
+                            focusedNoteId = null
+                            actionNoteId = null
+                        }
+                        if (actionEvent.is_rest) {
+                            DirectChip(text = "休止换音", selected = false) {
+                                onReplaceRestWithFirstNote(actionId)
+                            }
+                        } else {
+                            DirectChip(
+                                text = "音换休止",
+                                selected = false,
+                                enabled = !actionEvent.is_grace,
+                            ) {
+                                onReplaceNoteWithRest(actionId)
+                                actionNoteId = null
+                            }
+                        }
+                        val canInsert = !actionEvent.is_rest && !actionEvent.is_grace
+                        DirectChip(text = "前插一个音", selected = false, enabled = canInsert) {
+                            selectInserted(onInsertNote(actionId, true))
+                        }
+                        DirectChip(text = "后插一个音", selected = false, enabled = canInsert) {
+                            selectInserted(onInsertNote(actionId, false))
+                        }
+                        val canInsertRest = !actionEvent.is_grace && actionEvent.duration_tick > 0
+                        DirectChip(text = "前插休止", selected = false, enabled = canInsertRest) {
+                            selectInserted(onInsertRest(actionId, true))
+                        }
+                        DirectChip(text = "后插休止", selected = false, enabled = canInsertRest) {
+                            selectInserted(onInsertRest(actionId, false))
+                        }
+                    }
+                    if (actionEvent.is_rest || actionEvent.is_grace) {
+                        BasicText(
+                            text = "前插 / 后插缺音需要先选一个普通发声音符（休止、装饰音不能作锚点）。",
+                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                        )
+                    }
+
+                    BasicText("小节结构", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = INK))
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        DirectChip(
+                            text = "从此音拆分",
+                            selected = false,
+                            enabled = splitReason == null,
+                        ) {
+                            onSplitMeasure(measureIndex, actionEvent.onset_tick)
+                            actionNoteId = null
+                        }
+                        DirectChip(
+                            text = "与下一小节合并",
+                            selected = false,
+                            enabled = mergeReason == null,
+                        ) {
+                            onMergeMeasure(measureIndex)
+                            actionNoteId = null
+                        }
+                    }
+                    if (splitReason != null) {
+                        BasicText("拆分：$splitReason", style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT))
+                    }
+                    if (mergeReason != null) {
+                        BasicText("合并：$mergeReason", style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT))
+                    }
+
+                    BasicText("延音线", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = INK))
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        DirectChip(
+                            text = "设为延音起点",
+                            selected = tieStartId == actionId,
+                        ) {
+                            tieStartId = actionId
+                        }
+                        DirectChip(
+                            text = "连到延音起点",
+                            selected = false,
+                            enabled = tieProblem == null,
+                        ) {
+                            val from = tieStartId
+                            if (from != null && onAddTie(from, actionId)) tieStartId = null
+                        }
+                        if (tieGroup != null) {
+                            DirectChip(text = "删除整条延音线", selected = false) {
+                                onDeleteTie(tieGroup)
+                                actionNoteId = null
+                            }
+                        }
+                    }
+                    if (tieStart != null) {
+                        BasicText(
+                            text = "延音起点：$tieStart" + (tieProblem?.let { " · $it" } ?: ""),
+                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                        )
+                    } else {
+                        BasicText(
+                            text = "先点「设为延音起点」，再选后面的同音高音符，点「连到延音起点」。",
+                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                        )
+                    }
+                    for (link in tieLinks) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            BasicText(
+                                text = "${link.fromNoteId} → ${link.toNoteId}",
+                                modifier = Modifier.weight(1f),
+                                style = TextStyle(fontSize = 12.sp, color = INK),
+                            )
+                            DirectChip(text = "断开此段", selected = false) {
+                                onDeleteTieLink(link.fromNoteId, link.toNoteId)
+                            }
+                        }
+                    }
+
+                    BasicText("连音线", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = INK))
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        DirectChip(
+                            text = "设为连音起点",
+                            selected = slurStartId == actionId,
+                        ) {
+                            slurStartId = actionId
+                        }
+                        DirectChip(
+                            text = "连到连音起点",
+                            selected = false,
+                            enabled = slurProblem == null,
+                        ) {
+                            val from = slurStartId
+                            if (from != null && onAddSlur(from, actionId)) slurStartId = null
+                        }
+                    }
+                    if (slurStart != null) {
+                        BasicText(
+                            text = "连音起点：$slurStart" + (slurProblem?.let { " · $it" } ?: ""),
+                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                        )
+                    }
+                    for (slurId in actionEvent.slur_ids) {
+                        val slur = actionScore.slurs.firstOrNull { it.slur_id == slurId }
+                        val kind = slur?.kind ?: SlurKind.LEGATO
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            BasicText(
+                                text = "连音线 $slurId · ${ProofreadingEdits.slurKindLabel(kind)}",
+                                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                            )
+                            Row(
+                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                for (choice in ProofreadingEdits.slurKindChoices()) {
+                                    DirectChip(
+                                        text = ProofreadingEdits.slurKindLabel(choice),
+                                        selected = kind == choice,
+                                        enabled = ProofreadingEdits.changeSlurKindBlockReason(
+                                            actionScore,
+                                            slurId,
+                                            choice,
+                                        ) == null,
+                                    ) {
+                                        onSetSlurKind(slurId, choice)
+                                    }
+                                }
+                                DirectChip(text = "删除此连音线", selected = false) {
+                                    onDeleteSlur(slurId)
+                                }
+                            }
+                        }
+                    }
+                    if (actionEvent.slur_ids.isEmpty()) {
+                        BasicText(
+                            text = "当前音没有连音线。新建时先点「设为连音起点」，再选后面的音。",
+                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                        )
+                    }
+                }
             }
         }
         }
@@ -1548,6 +1849,7 @@ private fun DirectScorePanel(
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onFillMeasureGap: (Int) -> Unit,
+    onOpenActions: (String) -> Unit,
     onShowOriginal: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -2258,6 +2560,20 @@ private fun DirectScorePanel(
                                                         }
                                                     }
                                                 }
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                ) {
+                                                    BasicText(
+                                                        text = "校对",
+                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        modifier = Modifier.width(34.dp),
+                                                    )
+                                                    DirectChip(
+                                                        text = "删 / 增 / 拆并 / 连线…",
+                                                        selected = false,
+                                                    ) { onOpenActions(durNoteId) }
+                                                }
                                             }
                                         }
                                     }
@@ -2396,6 +2712,20 @@ private fun DirectScorePanel(
                                                         text = "空弦没有左手手指；改品后可选 ①②③④。",
                                                         style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
                                                     )
+                                                }
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                ) {
+                                                    BasicText(
+                                                        text = "校对",
+                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        modifier = Modifier.width(34.dp),
+                                                    )
+                                                    DirectChip(
+                                                        text = "删 / 增 / 拆并 / 连线…",
+                                                        selected = false,
+                                                    ) { onOpenActions(fingerNoteId) }
                                                 }
                                             }
                                         }
