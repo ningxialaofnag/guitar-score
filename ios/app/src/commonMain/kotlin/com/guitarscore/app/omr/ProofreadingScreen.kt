@@ -98,6 +98,7 @@ internal fun ProofreadingScreen(
     onReplaceRestWithFirstNote: (String) -> Unit,
     onReplaceNoteWithRest: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
+    onAddSimultaneousNote: (String) -> String?,
     onInsertRest: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -199,6 +200,7 @@ internal fun ProofreadingScreen(
                 onReplaceRestWithFirstNote = onReplaceRestWithFirstNote,
                 onReplaceNoteWithRest = onReplaceNoteWithRest,
                 onInsertNote = onInsertNote,
+                onAddSimultaneousNote = onAddSimultaneousNote,
                 onInsertRest = onInsertRest,
                 onSetNoteDuration = onSetNoteDuration,
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
@@ -476,6 +478,7 @@ private fun ReadyPanel(
     onReplaceRestWithFirstNote: (String) -> Unit,
     onReplaceNoteWithRest: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
+    onAddSimultaneousNote: (String) -> String?,
     onInsertRest: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -650,6 +653,10 @@ private fun ReadyPanel(
                     onDelete = { onDeleteNote(selectedId) },
                     onInsert = { before ->
                         val newId = onInsertNote(selectedId, before)
+                        if (newId != null) selectedNoteId = newId
+                    },
+                    onAddSimultaneousNote = {
+                        val newId = onAddSimultaneousNote(selectedId)
                         if (newId != null) selectedNoteId = newId
                     },
                     onInsertRest = { before ->
@@ -1522,6 +1529,7 @@ private fun NoteEditControls(
     onTranspose: (String, Int) -> Unit,
     onDelete: () -> Unit,
     onInsert: (Boolean) -> Unit,
+    onAddSimultaneousNote: () -> Unit,
     onInsertRest: (Boolean) -> Unit,
     onRestToFirstNote: () -> Unit,
     onReplaceWithRest: () -> Unit,
@@ -1590,6 +1598,21 @@ private fun NoteEditControls(
         SmallButton("休止换音", isRest && durationTick > 0L) { onRestToFirstNote() }
         BasicText(
             text = "音符：复制所选音的音高与时值；休止：原位、同时值换成默认音高的音；装饰音不可作锚点",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(text = "同奏", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
+        SmallButton("加同奏音", pitchEditable) { onAddSimultaneousNote() }
+        BasicText(
+            text = "补漏识别的和弦音：在所选音同一时刻叠加一个同音高、同时值的独立音，" +
+                "随后用＋半音改成目标音高；不改变小节长度",
             style = TextStyle(fontSize = 10.sp, color = MUTED),
             modifier = Modifier.weight(1f),
         )

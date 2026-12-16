@@ -1816,6 +1816,87 @@ object ProofreadingEdits {
     }
 
     /**
+     * 在所选音同一 onset、同一时值处叠加一个“同奏音”（补 OMR 漏识别的和弦音）。
+     *
+     * 规则：
+     * - 锚点必须是普通发声音符（非休止、非装饰音、有时值）；未知 id 返回 null。
+     * - 新音复制锚点的音高拼写、时值、附点、声部与谱表，位置与锚点完全相同；
+     *   不移动任何已有事件，也不改变小节长度与后续小节 `start_tick`。
+     * - 清空和弦、延音、连音、指法、力度、技法、符干符尾等信息；新音是独立事件，
+     *   不改动锚点所在和弦的成员。导出时位于文档末尾，用 `forward/backup` 摆回
+     *   同一 onset，再导入保持 `note_id`。
+     * - 新音的 `note_id` 沿用 `n{part}-{小节}-{序号}`，取同小节最大序号 + 1 并避开
+     *   全曲已有 id；新音按当前调号/临时记号作用域归一化。
+     * - 因为新音带新的末尾序号，若把它并进原和弦的 `chord_id`，源文档顺序导出会把
+     *   和弦成员挪到后面并导致再导入时后续 `note_id` 重排；所以这里保持独立事件，
+     *   由调用方随后用「＋半音」等按钮改成目标音高。
+     */
+    fun insertSimultaneousNote(score: Score, anchorNoteId: String): InsertedNote? {
+        var measureIndex = -1
+        var voiceIndex = -1
+        var target: Event? = null
+        for (mi in score.measures.indices) {
+            val measure = score.measures[mi]
+            for (vi in measure.voices.indices) {
+                val found = measure.voices[vi].events.firstOrNull { it.note_id == anchorNoteId }
+                if (found != null) {
+                    measureIndex = mi
+                    voiceIndex = vi
+                    target = found
+                    break
+                }
+            }
+            if (target != null) break
+        }
+        val anchor = target ?: return null
+        if (anchor.is_rest || anchor.is_grace || anchor.pitch_midi == null || anchor.duration_tick <= 0) {
+            return null
+        }
+
+        val measure = score.measures[measureIndex]
+        val voice = measure.voices[voiceIndex]
+        val newId = newNoteId(score, measureIndex, voice.part_id)
+        val newEvent = anchor.copy(
+            note_id = newId,
+            accidental_display = null,
+            is_rest = false,
+            is_grace = false,
+            grace_steal_time = null,
+            chord_id = null,
+            tie = null,
+            slur_ids = emptyList(),
+            articulations = emptyList(),
+            ornaments = emptyList(),
+            techniques = null,
+            dynamics = null,
+            velocity = null,
+            stem_direction = null,
+            beam_group_id = null,
+            string_id = null,
+            fret = null,
+            left_finger = null,
+            right_finger = null,
+            fingering_confidence = null,
+            fingering_source = null,
+            review_status = null,
+        )
+        val newVoice = voice.copy(
+            events = (voice.events + newEvent).sortedWith(compareBy({ it.onset_tick }, { it.note_id })),
+        )
+        val newVoices = measure.voices.mapIndexed { index, item ->
+            if (index == voiceIndex) newVoice else item
+        }
+        val newMeasure = measure.copy(voices = newVoices)
+        val candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.mapIndexed { index, item ->
+                if (index == measureIndex) newMeasure else item
+            },
+        )
+        return InsertedNote(normalizeAccidentals(candidate, measureIndex), newId)
+    }
+
+    /**
      * 在所选事件前/后插入一个同时值的休止符（补 OMR 漏识别的休止）。
      *
      * 规则：

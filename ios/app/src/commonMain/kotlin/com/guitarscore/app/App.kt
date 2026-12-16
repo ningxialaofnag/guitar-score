@@ -847,6 +847,18 @@ fun GuitarScoreApp(
                     null
                 }
             },
+            onAddSimultaneousNote = { anchorId ->
+                val current = omrState as? OmrUiState.Ready
+                val inserted = current?.let {
+                    ProofreadingEdits.insertSimultaneousNote(it.model.score, anchorId)
+                }
+                if (current != null && inserted != null) {
+                    omrState = current.withEditedScore(inserted.score)
+                    inserted.noteId
+                } else {
+                    null
+                }
+            },
             onInsertRest = { anchorId, before ->
                 val current = omrState as? OmrUiState.Ready
                 val inserted = current?.let {
