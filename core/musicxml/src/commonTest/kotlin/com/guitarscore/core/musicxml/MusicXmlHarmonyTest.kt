@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
  * 契约 1.3.0：MusicXML `<harmony>` → `Score.harmonies`，并能逐字段写回。
  *
  * 和弦名是谱面显示内容，不是某个音符的修饰；tick 必须按小节内位置保留（同一小节
- * 可以在第 1 拍与第 3 拍各有一个和弦）。没有模型字段的 `<degree>` / `<frame>` 等
- * 整条保留原文，不能解析出半个和弦而丢掉其余信息。
+ * 可以在第 1 拍与第 3 拍各有一个和弦）。1.4.0 起六弦 `<frame>` 映射为 `ChordFrame`；
+ * 没有模型字段的 `<degree>` / 非六弦 frame 等仍整条保留原文，不能解析出半个和弦。
  */
 class MusicXmlHarmonyTest {
 
@@ -94,6 +94,71 @@ class MusicXmlHarmonyTest {
         assertTrue(score.harmonies.isEmpty(), "只有 function 没有 root，模型无法映射")
         assertTrue(score.unparsed_nodes.any { it.raw_fragment.contains("<function>") })
     }
+
+    @Test
+    fun six_string_frame_parses_and_round_trips() {
+        val score = parseMusicXml(HARMONY_FRAME_BARRE_XML)
+        assertEquals(1, score.harmonies.size)
+        val frame = score.harmonies.single().frame
+        assertTrue(frame != null, "六弦 <frame> 必须解析为 ChordFrame")
+        assertEquals(3, frame.first_fret)
+        assertEquals(4, frame.fret_count)
+        assertEquals(listOf(1, 2, 3, 4, 5), frame.strings.map { it.string })
+        assertEquals(listOf(3, 5, 5, 5, 3), frame.strings.map { it.fret })
+        assertEquals(listOf(1, 2, 4, 3, 1), frame.strings.map { it.finger })
+        assertEquals(1, frame.barres.size)
+        assertEquals(3, frame.barres.single().fret)
+        assertEquals(5, frame.barres.single().from_string)
+        assertEquals(1, frame.barres.single().to_string)
+
+        val written = MusicXmlWriter.write(score)
+        assertTrue(written.contains("<frame>"))
+        assertTrue(written.contains("<frame-strings>6</frame-strings>"))
+        assertTrue(written.contains("<frame-frets>4</frame-frets>"))
+        assertTrue(written.contains("<first-fret>3</first-fret>"))
+        assertTrue(written.contains("<barre type=\"start\"/>"))
+        assertTrue(written.contains("<barre type=\"stop\"/>"))
+        assertScoresEqual(score, roundTrip(score), "harmony-frame-barre")
+    }
+
+    @Test
+    fun frame_keeps_open_strings_and_omits_muted_strings() {
+        val score = parseMusicXml(HARMONY_FRAME_OPEN_XML)
+        val frame = score.harmonies.single().frame
+        assertTrue(frame != null)
+        assertEquals(1, frame.first_fret)
+        assertEquals(listOf(1, 2, 3, 4, 5), frame.strings.map { it.string }, "第 6 弦没有 frame-note，按规范是闷音")
+        assertEquals(listOf(0, 1, 0, 2, 3), frame.strings.map { it.fret }, "0 是空弦，不是缺省")
+        assertTrue(frame.barres.isEmpty())
+
+        val written = MusicXmlWriter.write(score)
+        assertTrue(!written.contains("<first-fret>"), "first_fret=1 时按 MusicXML 默认省略")
+        assertScoresEqual(score, roundTrip(score), "harmony-frame-open")
+    }
+
+    @Test
+    fun unsupported_frame_geometry_keeps_the_whole_harmony_unparsed() {
+        val score = parseMusicXml(HARMONY_FRAME_UKULELE_XML)
+        assertTrue(score.harmonies.isEmpty(), "四弦 frame 不能只解析出和弦名而丢掉指板图")
+        assertTrue(
+            score.unparsed_nodes.any {
+                it.raw_fragment.contains("<frame-strings>4</frame-strings>")
+            },
+            "整条 <harmony> 原文必须保留",
+        )
+        assertScoresEqual(score, roundTrip(score), "harmony-frame-ukulele")
+    }
+
+    @Test
+    fun unmatched_barre_keeps_the_whole_harmony_unparsed() {
+        val score = parseMusicXml(HARMONY_FRAME_BAD_BARRE_XML)
+        assertTrue(score.harmonies.isEmpty(), "横按没有成对 start/stop，不能只解析出半个图")
+        assertTrue(
+            score.unparsed_nodes.any {
+                it.raw_fragment.contains("<barre type=\"start\"/>")
+            },
+        )
+    }
 }
 
 private val HARMONY_XML = """
@@ -171,6 +236,103 @@ private val HARMONY_FUNCTION_XML = """
             <kind>dominant</kind>
           </harmony>
           <note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+private val HARMONY_FRAME_BARRE_XML = """
+    <score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes><divisions>4</divisions></attributes>
+          <harmony>
+            <root><root-step>C</root-step></root>
+            <kind>major</kind>
+            <frame>
+              <frame-strings>6</frame-strings>
+              <frame-frets>4</frame-frets>
+              <first-fret>3</first-fret>
+              <frame-note><string>5</string><fret>3</fret><fingering>1</fingering><barre type="start"/></frame-note>
+              <frame-note><string>4</string><fret>5</fret><fingering>3</fingering></frame-note>
+              <frame-note><string>3</string><fret>5</fret><fingering>4</fingering></frame-note>
+              <frame-note><string>2</string><fret>5</fret><fingering>2</fingering></frame-note>
+              <frame-note><string>1</string><fret>3</fret><fingering>1</fingering><barre type="stop"/></frame-note>
+            </frame>
+          </harmony>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+private val HARMONY_FRAME_OPEN_XML = """
+    <score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes><divisions>4</divisions></attributes>
+          <harmony>
+            <root><root-step>C</root-step></root>
+            <kind>major</kind>
+            <frame>
+              <frame-strings>6</frame-strings>
+              <frame-frets>5</frame-frets>
+              <frame-note><string>5</string><fret>3</fret><fingering>3</fingering></frame-note>
+              <frame-note><string>4</string><fret>2</fret><fingering>2</fingering></frame-note>
+              <frame-note><string>3</string><fret>0</fret></frame-note>
+              <frame-note><string>2</string><fret>1</fret><fingering>1</fingering></frame-note>
+              <frame-note><string>1</string><fret>0</fret></frame-note>
+            </frame>
+          </harmony>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+private val HARMONY_FRAME_UKULELE_XML = """
+    <score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes><divisions>4</divisions></attributes>
+          <harmony>
+            <root><root-step>C</root-step></root>
+            <kind>major</kind>
+            <frame>
+              <frame-strings>4</frame-strings>
+              <frame-frets>4</frame-frets>
+              <frame-note><string>4</string><fret>0</fret></frame-note>
+              <frame-note><string>3</string><fret>0</fret></frame-note>
+              <frame-note><string>2</string><fret>0</fret></frame-note>
+              <frame-note><string>1</string><fret>3</fret></frame-note>
+            </frame>
+          </harmony>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+private val HARMONY_FRAME_BAD_BARRE_XML = """
+    <score-partwise version="4.0">
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes><divisions>4</divisions></attributes>
+          <harmony>
+            <root><root-step>A</root-step></root>
+            <kind>major</kind>
+            <frame>
+              <frame-strings>6</frame-strings>
+              <frame-frets>5</frame-frets>
+              <frame-note><string>5</string><fret>0</fret></frame-note>
+              <frame-note><string>4</string><fret>2</fret><fingering>1</fingering><barre type="start"/></frame-note>
+            </frame>
+          </harmony>
+          <note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type></note>
         </measure>
       </part>
     </score-partwise>

@@ -5,6 +5,9 @@ import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.HarmonicKind
 import com.guitarscore.contract.HarmonicTechnique
+import com.guitarscore.contract.ChordFrame
+import com.guitarscore.contract.ChordFrameBarre
+import com.guitarscore.contract.ChordFrameString
 import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.Jump
 import com.guitarscore.contract.JumpKind
@@ -1357,8 +1360,8 @@ private class MusicXmlImporter(
     /**
      * `<harmony>` → [HarmonyMark]（契约 1.3.0）。
      *
-     * 只映射 `root` / `kind` / `bass` / `offset`；`<degree>`、`<frame>`、`<staff>` 等
-     * 没有模型字段，整条 `<harmony>` 原文进 unparsed_nodes（不生成半个和弦标记），
+     * 映射 `root` / `kind` / `bass` / `offset` 与六弦 `<frame>`；`<degree>`、`<staff>`
+     * 等没有模型字段，整条 `<harmony>` 原文进 unparsed_nodes（不生成半个和弦标记），
      * 保证 H2 往返不丢。根音/低音的升降只接受 -2..2，超出同样整条保留。
      *
      * `tick_in_measure` 取解析到该元素时的 `cursor + offset`：绝大多数 MusicXML 把
@@ -1376,7 +1379,7 @@ private class MusicXmlImporter(
         }
 
         val unsupported = el.children.filter {
-            it.localName !in setOf("root", "kind", "bass", "offset")
+            it.localName !in setOf("root", "kind", "bass", "offset", "frame")
         }
         if (unsupported.isNotEmpty()) {
             reject(
@@ -1430,6 +1433,17 @@ private class MusicXmlImporter(
             parsed
         }
 
+        val frameEls = el.childrenOf("frame")
+        if (frameEls.size > 1) {
+            reject("harmony 有多个 <frame>；无法确定指板图")
+            return
+        }
+        val parsedFrame = frameEls.singleOrNull()?.let { parseChordFrame(it) }
+        if (parsedFrame?.error != null) {
+            reject(parsedFrame.error!!)
+            return
+        }
+
         val tick = (
             cursor.cursor + ticksOf(offsetUnits ?: 0L, state.divisions)
             ).coerceAtLeast(0L)
@@ -1455,6 +1469,161 @@ private class MusicXmlImporter(
             kind_text = kindText,
             bass_step = bass?.first,
             bass_alter = bass?.second,
+            frame = parsedFrame?.frame,
+        )
+    }
+
+    /** `<frame>` → [ChordFrame]；失败时 [error] 说明为何整条 harmony 不能映射。 */
+    private data class ParsedChordFrame(val frame: ChordFrame?, val error: String? = null)
+
+    private data class FrameBarreMark(val fret: Int, val string: Int, val type: String)
+
+    /**
+     * 解析 MusicXML 六弦吉他指板图（契约 1.4.0）。
+     *
+     * 只接受六弦；未出现在 `<frame-note>` 里的弦按 MusicXML 语义表示闷音/不弹，
+     * `fret = 0` 表示空弦。`<barre type="start|stop">` 必须在同一品位成对，
+     * 且起止弦确实按在该品上；否则整条 harmony 进 unparsed，不保留半个图。
+     */
+    private fun parseChordFrame(frameEl: XmlElement): ParsedChordFrame {
+        fun fail(message: String): ParsedChordFrame = ParsedChordFrame(null, message)
+
+        val unknown = frameEl.children.filter {
+            it.localName !in setOf("frame-strings", "frame-frets", "first-fret", "frame-note")
+        }
+        if (unknown.isNotEmpty()) {
+            return fail(
+                "harmony/frame/${unknown.map { it.localName }.distinct().joinToString(",")} " +
+                    "没有模型字段；整条 <harmony> 保留原文",
+            )
+        }
+
+        fun singleChild(name: String): Pair<XmlElement?, String?> {
+            val matches = frameEl.childrenOf(name)
+            if (matches.size > 1) return null to "harmony/frame 有多个 <$name>"
+            return matches.singleOrNull() to null
+        }
+
+        val stringsElResult = singleChild("frame-strings")
+        if (stringsElResult.second != null) return fail(stringsElResult.second!!)
+        val stringsEl = stringsElResult.first ?: return fail("harmony/frame 缺少 <frame-strings>")
+        val stringCount = stringsEl.trimmedText.trim().toIntOrNull()
+            ?: return fail("harmony/frame/<frame-strings> 不是整数")
+        if (stringCount != 6) {
+            return fail("harmony/frame 只支持六弦吉他，实际 <frame-strings>=$stringCount")
+        }
+
+        val fretsElResult = singleChild("frame-frets")
+        if (fretsElResult.second != null) return fail(fretsElResult.second!!)
+        val fretsEl = fretsElResult.first ?: return fail("harmony/frame 缺少 <frame-frets>")
+        val fretCount = fretsEl.trimmedText.trim().toIntOrNull()
+            ?: return fail("harmony/frame/<frame-frets> 不是整数")
+        if (fretCount !in 1..24) return fail("harmony/frame/<frame-frets> 必须在 1..24")
+
+        val firstFretElResult = singleChild("first-fret")
+        if (firstFretElResult.second != null) return fail(firstFretElResult.second!!)
+        val firstFretText = firstFretElResult.first?.trimmedText?.trim()
+        val firstFret = if (firstFretText.isNullOrEmpty()) {
+            1
+        } else {
+            firstFretText.toIntOrNull() ?: return fail("harmony/frame/<first-fret> 不是整数")
+        }
+        if (firstFret !in 1..24) return fail("harmony/frame/<first-fret> 必须在 1..24")
+        if (firstFret + fretCount - 1 > 24) {
+            return fail("harmony/frame 的起始品位 + 品数超过 24")
+        }
+        val lastFret = firstFret + fretCount - 1
+
+        val noteEls = frameEl.childrenOf("frame-note")
+        if (noteEls.isEmpty()) return fail("harmony/frame 没有 <frame-note>")
+        val parsedStrings = ArrayList<ChordFrameString>(noteEls.size)
+        val stringToFret = HashMap<Int, Int>()
+        val barreMarks = ArrayList<FrameBarreMark>()
+        for (noteEl in noteEls) {
+            val noteUnknown = noteEl.children.filter {
+                it.localName !in setOf("string", "fret", "fingering", "barre")
+            }
+            if (noteUnknown.isNotEmpty()) {
+                return fail(
+                    "harmony/frame/frame-note/${noteUnknown.map { it.localName }.distinct().joinToString(",")} " +
+                        "没有模型字段",
+                )
+            }
+            val noteStringEls = noteEl.childrenOf("string")
+            val noteFretEls = noteEl.childrenOf("fret")
+            if (noteStringEls.size != 1 || noteFretEls.size != 1) {
+                return fail("harmony/frame/frame-note 必须恰好有一个 <string> 和一个 <fret>")
+            }
+            val stringNumber = noteStringEls.single().trimmedText.trim().toIntOrNull()
+                ?: return fail("harmony/frame/frame-note/<string> 不是整数")
+            if (stringNumber !in 1..6) return fail("harmony/frame/frame-note/<string> 必须在 1..6")
+            if (stringNumber in stringToFret) {
+                return fail("harmony/frame 中弦 $stringNumber 出现了多次")
+            }
+            val fret = noteFretEls.single().trimmedText.trim().toIntOrNull()
+                ?: return fail("harmony/frame/frame-note/<fret> 不是整数")
+            if (fret !in 0..24) return fail("harmony/frame/frame-note/<fret> 必须在 0..24")
+            if (fret > 0 && fret !in firstFret..lastFret) {
+                return fail(
+                    "harmony/frame/frame-note 的品位 $fret 超出图示范围 " +
+                        "$firstFret..$lastFret",
+                )
+            }
+
+            val fingeringEls = noteEl.childrenOf("fingering")
+            if (fingeringEls.size > 1) return fail("harmony/frame/frame-note 有多个 <fingering>")
+            val finger = fingeringEls.singleOrNull()?.let { fingerEl ->
+                val value = fingerEl.trimmedText.trim().toIntOrNull()
+                    ?: return fail("harmony/frame/frame-note/<fingering> 不是整数")
+                if (value !in 1..5) return fail("harmony/frame/frame-note/<fingering> 必须在 1..5")
+                value
+            }
+
+            val barreEls = noteEl.childrenOf("barre")
+            if (barreEls.size > 1) return fail("harmony/frame/frame-note 有多个 <barre>")
+            barreEls.singleOrNull()?.let { barreEl ->
+                if (fret == 0) return fail("harmony/frame 的空弦不能带横按")
+                val type = barreEl.attr("type")?.trim()
+                if (type != "start" && type != "stop") {
+                    return fail("harmony/frame/frame-note/<barre> 的 type 必须是 start 或 stop")
+                }
+                barreMarks.add(FrameBarreMark(fret, stringNumber, type))
+            }
+
+            parsedStrings.add(ChordFrameString(stringNumber, fret, finger))
+            stringToFret[stringNumber] = fret
+        }
+
+        val barres = ArrayList<ChordFrameBarre>()
+        // start 记在低音弦（弦号大），stop 记在高音弦（弦号小）。MusicXML 文档里
+        // 两者不一定按弦的书写顺序排列，所以按品位分组、分别排序后配对；嵌套横按
+        // 同一品位本来就不成立（两个手指压同一品同一段弦）。
+        for ((fret, marks) in barreMarks.groupBy { it.fret }.toSortedMap()) {
+            val starts = marks.filter { it.type == "start" }.map { it.string }.sortedDescending()
+            val stops = marks.filter { it.type == "stop" }.map { it.string }.sortedDescending()
+            if (starts.size != stops.size) {
+                return fail("harmony/frame 的横按 start/stop 数量不一致（fret=$fret）")
+            }
+            for (index in starts.indices) {
+                val from = starts[index]
+                val to = stops[index]
+                if (from <= to) {
+                    return fail("harmony/frame 的横按必须从低音弦（弦号大）到高音弦（弦号小）")
+                }
+                if (stringToFret[from] != fret || stringToFret[to] != fret) {
+                    return fail("harmony/frame 的横按起止弦没有按在该品上")
+                }
+                barres.add(ChordFrameBarre(fret = fret, from_string = from, to_string = to))
+            }
+        }
+
+        return ParsedChordFrame(
+            ChordFrame(
+                first_fret = firstFret,
+                fret_count = fretCount,
+                strings = parsedStrings.sortedBy { it.string },
+                barres = barres,
+            ),
         )
     }
 

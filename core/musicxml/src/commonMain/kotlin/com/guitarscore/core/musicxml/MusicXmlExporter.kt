@@ -1,6 +1,7 @@
 package com.guitarscore.core.musicxml
 
 import com.guitarscore.contract.Event
+import com.guitarscore.contract.ChordFrame
 import com.guitarscore.contract.HarmonyMark
 import com.guitarscore.contract.HarmonicKind
 import com.guitarscore.contract.Jump
@@ -405,9 +406,10 @@ private class Writer(private val score: Score) {
     }
 
     /**
-     * 和弦标记（契约 1.3.0）：写在小节开头、音符之前；`tick_in_measure > 0` 时用
+     * 和弦标记（契约 1.4.0）：写在小节开头、音符之前；`tick_in_measure > 0` 时用
      * `<offset>` 定位（单位 divisions；导出时 divisions == ticks_per_quarter，所以
-     * offset 就是 tick 数）。解析器在 cursor=0 时读 offset，可逐字段往返。
+     * offset 就是 tick 数）。显式指板图按 MusicXML `<frame>` 写回；没有时保持没有，
+     * 排版层自动推导的图不落盘。解析器在 cursor=0 时读 offset，可逐字段往返。
      */
     private fun writeHarmonies(measureIndex: Int) {
         val harmonies = harmoniesByMeasure[measureIndex] ?: return
@@ -434,11 +436,38 @@ private class Writer(private val score: Score) {
                 }
                 line(4, "</bass>")
             }
+            harmony.frame?.let { writeChordFrame(it) }
             if (harmony.tick_in_measure > 0) {
                 line(4, "<offset>${harmony.tick_in_measure}</offset>")
             }
             line(3, "</harmony>")
         }
+    }
+
+    /** 写六弦 `<frame>`（契约 1.4.0）；未出现的弦按 MusicXML 语义即闷音/不弹。 */
+    private fun writeChordFrame(frame: ChordFrame) {
+        line(4, "<frame>")
+        line(5, "<frame-strings>6</frame-strings>")
+        line(5, "<frame-frets>${frame.fret_count}</frame-frets>")
+        if (frame.first_fret != 1) {
+            line(5, "<first-fret>${frame.first_fret}</first-fret>")
+        }
+        // 低音弦在前（6→1），让 <barre type="start"> 先于 stop 出现，和 MusicXML
+        // 示例/多数制谱软件的输出一致，方便其它软件消费。
+        for (string in frame.strings.sortedByDescending { it.string }) {
+            line(5, "<frame-note>")
+            line(6, "<string>${string.string}</string>")
+            line(6, "<fret>${string.fret}</fret>")
+            string.finger?.let { line(6, "<fingering>$it</fingering>") }
+            val barre = when {
+                frame.barres.any { it.fret == string.fret && it.from_string == string.string } -> "start"
+                frame.barres.any { it.fret == string.fret && it.to_string == string.string } -> "stop"
+                else -> null
+            }
+            if (barre != null) line(6, "<barre type=\"$barre\"/>")
+            line(5, "</frame-note>")
+        }
+        line(4, "</frame>")
     }
 
     private fun writeRehearsals(measureIndex: Int) {
