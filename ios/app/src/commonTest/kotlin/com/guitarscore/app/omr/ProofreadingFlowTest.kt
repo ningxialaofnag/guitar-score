@@ -1758,6 +1758,123 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun insertSimultaneousNoteKeepsTimingAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(deleteShrinkXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val d4 = score.measures[0].voices[0].events.first { it.pitch_name == "D4" }
+
+        val inserted = assertNotNull(ProofreadingEdits.insertSimultaneousNote(score, d4.note_id))
+        assertEquals(score.score_revision + 1, inserted.score.score_revision)
+        val events = inserted.score.measures[0].voices[0].events
+        assertEquals(listOf(0L, 480L, 480L, 960L), events.map { it.onset_tick })
+        val newNote = events.first { it.note_id == inserted.noteId }
+        assertEquals(d4.onset_tick, newNote.onset_tick, "同奏音与锚点同时刻")
+        assertEquals(d4.duration_tick, newNote.duration_tick, "同奏音复制锚点时值")
+        assertEquals(d4.pitch_name, newNote.pitch_name)
+        assertNull(newNote.chord_id)
+        assertNull(newNote.tie)
+        assertTrue(newNote.slur_ids.isEmpty())
+        assertEquals(1920L, inserted.score.measures[0].duration_ticks, "同奏音不改变小节长度")
+        assertEquals(1920L, inserted.score.measures[1].start_tick, "后续小节 start_tick 不变")
+        assertEquals(
+            listOf(0L, 480L, 960L),
+            score.measures[0].voices[0].events.map { it.onset_tick },
+            "原事件不发生顺延",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedEvents = reparsed.measures[0].voices[0].events
+        assertEquals(4, reparsedEvents.size)
+        val reparsedNew = reparsedEvents.firstOrNull { it.note_id == inserted.noteId }
+        assertNotNull(reparsedNew, "同奏音导出再导入应保持 note_id")
+        assertEquals(480L, reparsedNew.onset_tick)
+        assertEquals(480L, reparsedNew.duration_tick)
+        assertEquals("D4", reparsedNew.pitch_name)
+        assertNull(reparsedNew.chord_id)
+        assertEquals(1920L, reparsed.measures[0].duration_ticks)
+        assertEquals(1920L, reparsed.measures[1].start_tick)
+        assertTrue(
+            ScoreSemantics.validate(reparsed).none { it.severity == IssueSeverity.ERROR },
+            "同奏音导出往返后不应产生错误：${ScoreSemantics.validate(reparsed)}",
+        )
+    }
+
+    @Test
+    fun insertSimultaneousNoteIntoExistingChordKeepsOriginalMembersAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(deleteChordXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val head = score.measures[0].voices[0].events.first { it.chord_id != null && it.chord_id == it.note_id }
+
+        val inserted = assertNotNull(ProofreadingEdits.insertSimultaneousNote(score, head.note_id))
+        val events = inserted.score.measures[0].voices[0].events
+        val chord = events.filter { it.chord_id != null }
+        assertEquals(3, chord.size, "新音不应拆散或扩写原和弦")
+        assertEquals(setOf("C4", "E4", "G4"), chord.map { it.pitch_name }.toSet())
+        assertEquals(1, chord.map { it.chord_id }.distinct().size)
+        val newNote = events.first { it.note_id == inserted.noteId }
+        assertEquals(0L, newNote.onset_tick)
+        assertEquals(480L, newNote.duration_tick)
+        assertEquals("C4", newNote.pitch_name)
+        assertNull(newNote.chord_id, "新音是独立事件，不改动原和弦")
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedEvents = reparsed.measures[0].voices[0].events
+        assertEquals(3, reparsedEvents.count { it.chord_id != null })
+        val reparsedNew = reparsedEvents.firstOrNull { it.note_id == inserted.noteId }
+        assertNotNull(reparsedNew, "同奏音导出再导入应保持 note_id")
+        assertEquals(0L, reparsedNew.onset_tick)
+        assertEquals(480L, reparsedNew.duration_tick)
+        assertEquals("C4", reparsedNew.pitch_name)
+        assertNull(reparsedNew.chord_id)
+        assertEquals(
+            setOf("C4", "E4", "G4"),
+            reparsedEvents.filter { it.chord_id != null }.map { it.pitch_name }.toSet(),
+        )
+        assertTrue(
+            ScoreSemantics.validate(reparsed).none { it.severity == IssueSeverity.ERROR },
+            "同奏音写入已有和弦后导出往返不应产生错误：${ScoreSemantics.validate(reparsed)}",
+        )
+    }
+
+    @Test
+    fun insertSimultaneousNoteRejectsRestGraceUnknownAndZeroDuration() {
+        val score = MusicXmlScoreParser().parse(deleteChordXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val rest = score.measures[0].voices[0].events.first { it.is_rest }
+        assertNull(ProofreadingEdits.insertSimultaneousNote(score, rest.note_id), "休止符不能作锚点")
+        assertNull(ProofreadingEdits.insertSimultaneousNote(score, "no-such-note"))
+
+        val d4 = score.measures[0].voices[0].events.first { it.pitch_name == "D4" }
+        fun editTarget(copy: com.guitarscore.contract.Event): com.guitarscore.contract.Score = score.copy(
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(events = voice.events.map { if (it.note_id == d4.note_id) copy else it })
+                    },
+                )
+            },
+        )
+        assertNull(
+            ProofreadingEdits.insertSimultaneousNote(
+                editTarget(d4.copy(is_grace = true, duration_tick = 0)),
+                d4.note_id,
+            ),
+            "装饰音不能作锚点",
+        )
+        assertNull(
+            ProofreadingEdits.insertSimultaneousNote(editTarget(d4.copy(duration_tick = 0)), d4.note_id),
+            "零时值不能作锚点",
+        )
+        assertNull(
+            ProofreadingEdits.insertSimultaneousNote(editTarget(d4.copy(pitch_midi = null)), d4.note_id),
+            "无音高不能作锚点",
+        )
+    }
+
+    @Test
     fun insertRestAfterNoteExtendsMeasureAndRoundTrips() {
         val score = MusicXmlScoreParser().parse(deleteShrinkXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val e4 = score.measures[0].voices[0].events.first { it.pitch_name == "E4" }
