@@ -177,13 +177,6 @@ object LaunchArguments {
     /** 调试/验收：打开曲子后直接停在某一页（0 起页号，双页时停在包含该页的那一屏）。 */
     const val PAGE_FLAG = "--page"
 
-    /**
-     * 调试/验收（T-0303 双页）：`--spread` 强制双页对开，`--single-page` 强制单页；
-     * 都不给时按屏幕方向自动（竖屏单页、横屏双页）。
-     */
-    const val SPREAD_FLAG = "--spread"
-    const val SINGLE_PAGE_FLAG = "--single-page"
-
     /** 调试：打开曲子后直接进入指法编辑模式（无头模拟器验收 T-0305 集成用）。 */
     const val EDIT_FLAG = "--edit"
 
@@ -364,12 +357,6 @@ object LaunchArguments {
         return args.getOrNull(index + 1)?.toIntOrNull()?.coerceAtLeast(0) ?: 0
     }
 
-    /** 调试/验收用：`--spread` 强制双页；`--single-page` 强制单页；都不给返回 null（按方向自动）。 */
-    fun parseSpread(args: List<String>): Boolean? = when {
-        SPREAD_FLAG in args -> true
-        SINGLE_PAGE_FLAG in args -> false
-        else -> null
-    }
 }
 
 /** 校对页有未保存内容时，用户想返回曲库或换页，先确认再执行。 */
@@ -400,7 +387,6 @@ fun GuitarScoreApp(
     initialAudioCheckStart: Boolean = false,
     initialLoopbackCheck: Boolean = false,
     initialPractice: Boolean = false,
-    initialSpread: Boolean? = null,
     initialPage: Int = 0,
     initialOmrDemo: Boolean = false,
     initialOmrPage: Int = 0,
@@ -1527,6 +1513,17 @@ fun GuitarScoreApp(
 
     val selected = allEntries.firstOrNull { it.id == selectedId }
 
+    // 看谱页强制竖屏（用户反馈）：进入 ReaderScreen 时锁定竖屏并请求窗口切到竖屏；
+    // 回到曲库/设置/操作页时解除，横屏只留给设置和操作。原乐谱/队列浮层盖在看谱页上时
+    // selected 仍非空，保持竖屏，浮层里的操作不会被横屏打断。
+    DisposableEffect(selected != null) {
+        val reading = selected != null
+        setReadingPortraitLock(reading)
+        onDispose {
+            if (reading) setReadingPortraitLock(false)
+        }
+    }
+
     val activeOriginal = selectedOriginal
 
     Box(Modifier.fillMaxSize()) {
@@ -1728,7 +1725,6 @@ fun GuitarScoreApp(
             initialEdit = initialEdit,
             initialEditDemo = initialEditDemo,
             initialPractice = initialPractice,
-            initialSpread = initialSpread,
             initialPage = initialPage,
             annotationLevel = annotationLevel,
             onChangeAnnotationLevel = changeAnnotationLevel,
@@ -3385,7 +3381,6 @@ private fun ReaderScreen(
     initialEdit: Boolean,
     initialEditDemo: Boolean,
     initialPractice: Boolean = false,
-    initialSpread: Boolean? = null,
     initialPage: Int = 0,
     annotationLevel: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     onChangeAnnotationLevel: (AnnotationLevel) -> Unit = {},
@@ -3449,10 +3444,6 @@ private fun ReaderScreen(
     }
     var readerCustomZoom by remember(entry.id) { mutableStateOf(readerClampZoom(initialZoom)) }
     var readerPageSlotSize by remember(entry.id) { mutableStateOf(IntSize.Zero) }
-    // 双页对开（产品 A 级「双页」）：null = 跟随屏幕方向（横屏双页、竖屏单页）；
-    // true/false = 用户点按钮或启动参数显式指定，整个会话保持。屏幕方向用根容器实测尺寸判断。
-    var spreadOverride by remember(entry.id) { mutableStateOf(initialSpread) }
-    var isLandscape by remember(entry.id) { mutableStateOf(false) }
 
     // 指法编辑（T-0305 集成）：宿主私有持有 timeline/session，界面只拿只读投影。
     // 所有会调用会话/求解/排版的活都在 Dispatchers.Default 里做，主线程只写状态。
@@ -3479,12 +3470,9 @@ private fun ReaderScreen(
     // 换层级必须重排文档，不能只在渲染层过滤字形（ADR-044）。
     val effectiveAnnotation = if (editMode) AnnotationLevel.FULL else annotationLevel
 
-    // 是否实际双页：显式指定优先，否则按方向；指法编辑与校准有侧栏，谱面只放单页。
-    val spreadWanted = ReaderSpread.wantsSpread(isLandscape, document?.pageCount ?: 0, spreadOverride)
-    val spreadActive = spreadWanted && !practiceMode && !editMode
-    val spreadActiveNow = rememberUpdatedState(spreadActive)
-    // 当前可见页（对开时两页）：批注撤销/清除与页码都按它算，不再只认左页。
-    val visiblePages = ReaderSpread.visiblePages(pageIndex, document?.pageCount ?: 0, spreadActive)
+    // 用户反馈（2026-12-16）：看谱只竖屏、一次一整页；横屏不再进入双页对开。
+    // 单页仍是唯一可见页，批注撤销/清除与页码都按它算。
+    val visiblePages = ReaderSpread.visiblePages(pageIndex, document?.pageCount ?: 0, spread = false)
     // forScore 的隐形手势只在纯看谱时生效；批注、编辑、校准各自处理触摸。
     val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode && !modalOverlayOpen
     val turnReaderPage: (ReaderTapZone) -> Unit = { zone ->
@@ -3492,9 +3480,9 @@ private fun ReaderScreen(
         if (doc != null) {
             when (zone) {
                 ReaderTapZone.PREVIOUS_PAGE ->
-                    ReaderSpread.previousStart(pageIndex, doc.pageCount, spreadActive)?.let { pageIndex = it }
+                    ReaderSpread.previousStart(pageIndex, doc.pageCount, spread = false)?.let { pageIndex = it }
                 ReaderTapZone.NEXT_PAGE ->
-                    ReaderSpread.nextStart(pageIndex, doc.pageCount, spreadActive)?.let { pageIndex = it }
+                    ReaderSpread.nextStart(pageIndex, doc.pageCount, spread = false)?.let { pageIndex = it }
                 ReaderTapZone.CENTER -> Unit
             }
         }
@@ -3526,7 +3514,6 @@ private fun ReaderScreen(
             ReaderZoomMode.CUSTOM
         }
         readerCustomZoom = readerClampZoom(initialZoom)
-        spreadOverride = initialSpread
         editHost = null
         editMode = initialEdit || initialEditDemo
         editRows = emptyList()
@@ -3662,16 +3649,6 @@ private fun ReaderScreen(
         syncBridge.notifyFromViewport(AnnotationSyncEvent.MODE_SWITCH)
     }
 
-    // 双页把页号对齐到对开起始页：单页翻到奇数页再切双页、或退出编辑/校准回到双页时，
-    // 不出现「左页从前一页起、把原来的页挤到右页」；页数变化（重新排版）也一并对齐。
-    LaunchedEffect(spreadActive, document) {
-        val doc = document ?: return@LaunchedEffect
-        if (spreadActive) {
-            val aligned = ReaderSpread.alignToVisible(pageIndex, doc.pageCount, spread = true)
-            if (aligned != pageIndex) pageIndex = aligned
-        }
-    }
-
     // 音频准备（T-0401）：整首合成成 WAV 后在后台装入平台播放器；不卡主线程。
     // 指法编辑会替换 document（重建排版），但播放表是同一实例，所以用 playback 作 key：
     // 改指法不会重合成音频、不会打断正在播放的练习。
@@ -3771,9 +3748,7 @@ private fun ReaderScreen(
             val doc = document
             val page = doc?.cursorPageOf(index)
             if (doc != null && page != null) {
-                // 双页时光标落在右页仍停在当前对开；落在下一对才翻屏。
-                val target = ReaderSpread.alignToVisible(page, doc.pageCount, spreadActiveNow.value)
-                if (target != pageIndex) pageIndex = target
+                if (page != pageIndex) pageIndex = page
             }
             if (!p.isPlaying) {
                 playing = false
@@ -3966,13 +3941,12 @@ private fun ReaderScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(PAPER)
-            .onSizeChanged { isLandscape = it.width > it.height }
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         if (chromeVisible) {
             TopBar(
                 entry = entry,
-                pageLabel = document?.let { ReaderSpread.pageLabel(pageIndex, it.pageCount, spreadActive) },
+                pageLabel = document?.let { ReaderSpread.pageLabel(pageIndex, it.pageCount, spread = false) },
                 onBack = onBack,
                 onTuner = onOpenTuner,
                 onMetronome = onOpenMetronome,
@@ -4043,9 +4017,6 @@ private fun ReaderScreen(
                 val next = levels[(annotationLevel.ordinal + 1) % levels.size]
                 onChangeAnnotationLevel(next)
             },
-            spread = spreadWanted,
-            spreadEnabled = !practiceMode && !editMode,
-            onToggleSpread = { spreadOverride = !spreadWanted },
             onZoomOut = { applyReaderZoom(readerZoom / READER_ZOOM_STEP) },
             onZoomIn = { applyReaderZoom(readerZoom * READER_ZOOM_STEP) },
             onWholePage = { setReaderZoomMode(ReaderZoomMode.WHOLE_PAGE) },
@@ -4288,26 +4259,6 @@ private fun ReaderScreen(
                                 onToggleLock = { toggleEditLock(it) },
                             )
                         }
-                    } else if (spreadActive) {
-                        val spreadPages = ReaderSpread.visiblePages(pageIndex, doc.pageCount, spread = true)
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            spreadPages.forEach { pageToDraw ->
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight()
-                                        .onSizeChanged { readerPageSlotSize = it },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    page(pageToDraw)
-                                }
-                            }
-                            // 最后一屏只有一页时右页留白：页宽与成对时一致，不把最后一页放大。
-                            if (spreadPages.size == 1) Spacer(Modifier.weight(1f))
-                        }
                     } else {
                         Box(
                             modifier = Modifier
@@ -4322,16 +4273,10 @@ private fun ReaderScreen(
                         ReaderDisplayOptionsOverlay(
                             zoomMode = readerZoomMode,
                             zoomPercent = readerZoomPercent,
-                            spread = spreadWanted,
-                            spreadEnabled = !practiceMode && !editMode,
                             annotation = annotationLevel,
                             onZoomMode = { mode -> setReaderZoomMode(mode) },
                             onZoomOut = { applyReaderZoom(readerZoom / READER_ZOOM_STEP) },
                             onZoomIn = { applyReaderZoom(readerZoom * READER_ZOOM_STEP) },
-                            onSelectSpread = { wanted ->
-                                // 点当前已选中的选项不反向切换；只有目标不同才改显式覆盖。
-                                if (wanted != spreadWanted) spreadOverride = wanted
-                            },
                             onSelectAnnotation = onChangeAnnotationLevel,
                             onDismiss = { displayOptionsVisible = false },
                         )
@@ -4345,12 +4290,11 @@ private fun ReaderScreen(
             PagerBar(
                 document = doc,
                 pageIndex = pageIndex,
-                spread = spreadActive,
                 onPrevious = {
-                    ReaderSpread.previousStart(pageIndex, doc.pageCount, spreadActive)?.let { pageIndex = it }
+                    ReaderSpread.previousStart(pageIndex, doc.pageCount, spread = false)?.let { pageIndex = it }
                 },
                 onNext = {
-                    ReaderSpread.nextStart(pageIndex, doc.pageCount, spreadActive)?.let { pageIndex = it }
+                    ReaderSpread.nextStart(pageIndex, doc.pageCount, spread = false)?.let { pageIndex = it }
                 },
                 audioReady = audioReady,
                 audioError = audioError,
@@ -4736,9 +4680,6 @@ private fun ReaderToolsBar(
     onCycleAnnotation: () -> Unit,
     editMode: Boolean,
     practiceMode: Boolean,
-    spread: Boolean,
-    spreadEnabled: Boolean,
-    onToggleSpread: () -> Unit,
     onZoomOut: () -> Unit,
     onZoomIn: () -> Unit,
     onWholePage: () -> Unit,
@@ -4783,13 +4724,6 @@ private fun ReaderToolsBar(
         BasicText(text = "${zoomPercent}%", style = TextStyle(fontSize = 13.sp, color = MUTED))
         Spacer(Modifier.width(6.dp))
         ToolButton(label = "＋", enabled = true, onClick = onZoomIn)
-        Spacer(Modifier.width(18.dp))
-        ToolButton(
-            label = "双页",
-            enabled = spreadEnabled,
-            active = spread,
-            onClick = onToggleSpread,
-        )
         Spacer(Modifier.width(18.dp))
         ToolButton(
             label = "标注\u00B7${annotation.shortName}",
@@ -4866,7 +4800,6 @@ private fun ToolButton(
 private fun PagerBar(
     document: ScoreDocument,
     pageIndex: Int,
-    spread: Boolean,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     audioReady: Boolean,
@@ -4884,23 +4817,23 @@ private fun PagerBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        val hasPrevious = ReaderSpread.previousStart(pageIndex, document.pageCount, spread) != null
-        val hasNext = ReaderSpread.nextStart(pageIndex, document.pageCount, spread) != null
+        val hasPrevious = ReaderSpread.previousStart(pageIndex, document.pageCount, spread = false) != null
+        val hasNext = ReaderSpread.nextStart(pageIndex, document.pageCount, spread = false) != null
         PagerButton(
-            label = if (spread) "上一屏" else "上一页",
+            label = "上一页",
             enabled = pageTurnEnabled && hasPrevious,
             onClick = onPrevious,
         )
         Spacer(Modifier.width(10.dp))
         BasicText(
-            text = "${ReaderSpread.pageLabel(pageIndex, document.pageCount, spread)} · " +
+            text = "${ReaderSpread.pageLabel(pageIndex, document.pageCount, spread = false)} · " +
                 "${document.systemCount} 行 · " +
                 "${document.measureCount} 小节",
             style = TextStyle(fontSize = 13.sp, color = MUTED),
         )
         Spacer(Modifier.width(10.dp))
         PagerButton(
-            label = if (spread) "下一屏" else "下一页",
+            label = "下一页",
             enabled = pageTurnEnabled && hasNext,
             onClick = onNext,
         )

@@ -36,7 +36,8 @@ import com.guitarscore.core.layout.AnnotationLevel
 
 /**
  * 整改 F-1：看谱页双击中间弹出的「显示选项」。对应 forScore 的 Display Options：
- * 显示模式（单页/双页）、缩放、标注等只影响看谱显示的选择，不进校对页、不改乐谱数据。
+ * 缩放、标注等只影响看谱显示的选择，不进校对页、不改乐谱数据。
+ * 看谱页固定竖屏单页（用户反馈），因此不再提供单页/双页切换。
  *
  * 这里不照搬 forScore 的全图标面板：先用文字选项把可做的东西说清楚，
  * 不把没实现的窗口/第二显示器/背景色等图标伪装成可用。
@@ -45,13 +46,10 @@ import com.guitarscore.core.layout.AnnotationLevel
 internal fun ReaderDisplayOptionsOverlay(
     zoomMode: ReaderZoomMode,
     zoomPercent: Int,
-    spread: Boolean,
-    spreadEnabled: Boolean,
     annotation: AnnotationLevel,
     onZoomMode: (ReaderZoomMode) -> Unit,
     onZoomOut: () -> Unit,
     onZoomIn: () -> Unit,
-    onSelectSpread: (Boolean) -> Unit,
     onSelectAnnotation: (AnnotationLevel) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -96,12 +94,6 @@ internal fun ReaderDisplayOptionsOverlay(
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
             Spacer(Modifier.height(14.dp))
-
-            ReaderOptionTitle("页面布局")
-            ReaderOptionRow {
-                ReaderOptionChip("单页", active = !spread, enabled = spreadEnabled) { onSelectSpread(false) }
-                ReaderOptionChip("双页", active = spread, enabled = spreadEnabled) { onSelectSpread(true) }
-            }
 
             ReaderOptionTitle("缩放")
             ReaderOptionRow {

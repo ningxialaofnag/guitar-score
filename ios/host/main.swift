@@ -1,6 +1,16 @@
 import UIKit
 import GuitarScoreApp
 
+/// 看谱时锁定竖屏；曲库/设置/工具等操作页恢复自动旋转（用户反馈 2026-12-16）。
+/// Kotlin 侧在前台/退栈时发通知，这里负责改 supportedInterfaceOrientations
+/// 并要求当前 windowScene 切到竖屏，避免 iPad 继续按横屏双页排版。
+final class ReadingOrientationPolicy {
+    static let shared = ReadingOrientationPolicy()
+    var portraitLocked = false
+}
+
+let readingOrientationNotification = Notification.Name("GuitarScoreReadingOrientationChanged")
+
 // T-0303：iPad 应用入口。
 // 不建 Xcode 工程：shell 的界面全在 Kotlin/Compose 侧（GuitarScoreApp.framework），
 // Swift 这里只负责「拿到一个 UIViewController 放进窗口」，与渲染 spike 的组装方式一致
@@ -29,6 +39,10 @@ class PedalHostViewController: UIViewController {
         content.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(content.view)
         content.didMove(toParent: self)
+    }
+
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        ReadingOrientationPolicy.shared.portraitLocked ? .portrait : .all
     }
 
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
@@ -71,11 +85,34 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         options connectionOptions: UIScene.ConnectionOptions
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(readingOrientationChanged(_:)),
+            name: readingOrientationNotification,
+            object: nil
+        )
         let w = UIWindow(windowScene: windowScene)
         let content = MainViewControllerKt.MainViewController()
         w.rootViewController = PedalHostViewController(content: content)
-        w.makeKeyAndVisible()
         window = w
+        w.makeKeyAndVisible()
+        applyReadingOrientation()
+    }
+
+    @objc private func readingOrientationChanged(_ note: Notification) {
+        let portrait = (note.userInfo?["portrait"] as? Bool) ?? false
+        ReadingOrientationPolicy.shared.portraitLocked = portrait
+        applyReadingOrientation()
+    }
+
+    private func applyReadingOrientation() {
+        window?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        guard ReadingOrientationPolicy.shared.portraitLocked,
+              let scene = window?.windowScene else { return }
+        let preferences = UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: .portrait)
+        scene.requestGeometryUpdate(preferences) { error in
+            NSLog("GuitarScore: portrait orientation request failed: %@", error.localizedDescription)
+        }
     }
 }
 

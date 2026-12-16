@@ -32,7 +32,6 @@ fun MainViewController(): UIViewController {
     val settings = LaunchArguments.parseSettings(arguments)
     val annotationLevel = LaunchArguments.parseAnnotationLevel(arguments)
     val about = LaunchArguments.parseAbout(arguments)
-    val spread = LaunchArguments.parseSpread(arguments)
     val page = LaunchArguments.parsePage(arguments)
     val tuner = LaunchArguments.parseTuner(arguments)
     val tunerDemo = LaunchArguments.parseTunerDemoCents(arguments)
@@ -62,7 +61,6 @@ fun MainViewController(): UIViewController {
             initialSettings = settings,
             initialAnnotationLevel = annotationLevel,
             initialAbout = about,
-            initialSpread = spread,
             initialPage = page,
             initialTuner = tuner,
             initialTunerDemoCents = tunerDemo,

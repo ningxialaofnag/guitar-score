@@ -59,6 +59,9 @@
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
+    <!-- 看谱竖屏锁依赖 full-screen：iPad 分屏模式下系统会忽略 App 的方向限制。 -->
+    <key>UIRequiresFullScreen</key>
+    <true/>
     <!-- CMP iOS 启动时强制校验这一项：缺了直接抛 IllegalStateException。
          它同时是 120 Hz ProMotion 的开关（见 docs/handoff/renderer.md §2.3）。 -->
     <key>CADisableMinimumFrameDurationOnPhone</key>

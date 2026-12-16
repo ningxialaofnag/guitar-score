@@ -92,15 +92,6 @@ class ReaderSpreadTest {
     }
 
     @Test
-    fun launch_arguments_parse_spread_flags() {
-        assertEquals(true, LaunchArguments.parseSpread(listOf("--spread")))
-        assertEquals(false, LaunchArguments.parseSpread(listOf("--single-page")))
-        assertNull(LaunchArguments.parseSpread(listOf("--open", "x")))
-        // 两个都给时 --spread 优先（显式双页不被单页参数覆盖）。
-        assertEquals(true, LaunchArguments.parseSpread(listOf("--single-page", "--spread")))
-    }
-
-    @Test
     fun launch_arguments_parse_page_flag() {
         assertEquals(2, LaunchArguments.parsePage(listOf("--page", "2")))
         assertEquals(0, LaunchArguments.parsePage(listOf("--page", "-1")))
