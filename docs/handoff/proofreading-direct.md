@@ -139,6 +139,10 @@
   - `doc15-p0011`（2 处时值错）：侧栏「错 2 处」，两小节红色圆角框（当前错处加粗），
     原图定位到第 6 小节；保存按钮显示「待处理 2」并置灰；
     截图 `ios-proofreading-direct-error-2026-12-16.png`。
+- **G0**：代码提交 `76fa23a` 除「改动规模（8 文件 / 4433 行，超 800 行阈值）」外其余通过——
+  本批是整页校对 UI 重写 + 删除旧面板，单提交天然很大（`ProofreadingDirectScreen.kt`
+  1749 行、`ProofreadingScreen.kt` 删 2089 行）；文档/证据提交 `213c717` 以 A0 通过
+  （`VISUAL_SKIP=1`）。后续新增改动已按文件/角色拆开提交。
 - 许可/外部（用户 2026-12-16 决定）：About 页给 homr 仓库与 AGPL-3.0 全文加了可点链接
   与「homr 许可原文」卡；`ios/stage_resources.sh` 与 Android `SyncAndroidAssets` 把
   `LICENSE-HOMR.md`、`LICENSE-AGPL-3.0.txt` 随包放 `Licenses/`；README、许可核查、
