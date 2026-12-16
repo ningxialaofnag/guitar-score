@@ -5,6 +5,7 @@ import com.guitarscore.app.UserScoreStore
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.AlterSource
 import com.guitarscore.contract.FingeringSource
+import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.KeySignature
@@ -3940,6 +3941,79 @@ class ProofreadingFlowTest {
         )
         assertTrue(voiceReason.contains("声部"), "跨声部不能连延音线：$voiceReason")
         assertNull(ProofreadingEdits.addTie(differentVoice, first.note_id, second.note_id))
+    }
+
+    @Test
+    fun issueTargetPrefersNoteThenFallsBackToMeasure() {
+        val score = MusicXmlScoreParser().parse(
+            fourMeasuresXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val eventIds = score.measures
+            .flatMap { measure -> measure.voices.flatMap { it.events } }
+            .map { it.note_id }
+            .toSet()
+        val firstNoteId = score.measures[0].voices[0].events[0].note_id
+
+        // 点名了音符：选中那个音，小节号顺手带上。
+        assertEquals(
+            IssueTarget(firstNoteId, 0),
+            issueTarget(
+                Issue(IssueSeverity.ERROR, IssueCodes.MEASURE_DURATION_MISMATCH, "时长不符", 0, firstNoteId, null),
+                eventIds,
+                score.measures.size,
+            ),
+        )
+        // 只有小节号（MEASURE_DURATION_MISMATCH 的常见形态）：回退到该小节。
+        assertEquals(
+            IssueTarget(null, 2),
+            issueTarget(
+                Issue(IssueSeverity.ERROR, IssueCodes.MEASURE_DURATION_MISMATCH, "时长不符", 2, null, null),
+                eventIds,
+                score.measures.size,
+            ),
+        )
+        // note_id 已不在当前乐谱里（例如音符被删）：回退到小节。
+        assertEquals(
+            IssueTarget(null, 1),
+            issueTarget(
+                Issue(IssueSeverity.ERROR, IssueCodes.TIE_PITCH_MISMATCH, "延音音高不一致", 1, "n0-0-0", null),
+                eventIds,
+                score.measures.size,
+            ),
+        )
+        // 只有音符、没有小节号；小节号越界但音符还在：仍能选中音符。
+        assertEquals(
+            IssueTarget(firstNoteId, 0),
+            issueTarget(
+                Issue(IssueSeverity.ERROR, IssueCodes.TIE_PITCH_MISMATCH, "延音音高不一致", null, firstNoteId, null),
+                eventIds,
+                score.measures.size,
+            ),
+        )
+        assertEquals(
+            IssueTarget(firstNoteId, 0),
+            issueTarget(
+                Issue(IssueSeverity.ERROR, IssueCodes.TIE_PITCH_MISMATCH, "延音音高不一致", 99, firstNoteId, null),
+                eventIds,
+                score.measures.size,
+            ),
+        )
+        // 两者都没有或都不命中：没有定位目标。
+        assertNull(
+            issueTarget(
+                Issue(IssueSeverity.ERROR, IssueCodes.TIE_PITCH_MISMATCH, "延音音高不一致", null, null, null),
+                eventIds,
+                score.measures.size,
+            ),
+        )
+        assertNull(
+            issueTarget(
+                Issue(IssueSeverity.ERROR, IssueCodes.TIE_PITCH_MISMATCH, "延音音高不一致", 99, null, null),
+                eventIds,
+                score.measures.size,
+            ),
+        )
     }
 
 }

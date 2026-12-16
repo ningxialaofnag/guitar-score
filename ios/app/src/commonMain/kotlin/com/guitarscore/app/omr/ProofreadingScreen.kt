@@ -1143,10 +1143,22 @@ private fun ReadyPanel(
                     )
                 }
                 for (issue in model.issues) {
+                    val target = issueTarget(issue, events.keys, measureChoices.size)
                     IssueCard(
                         issue = issue,
                         acknowledged = issueKey(issue) in acked,
-                        onSelect = { issue.note_id?.let { selectedNoteId = it } },
+                        locatorHint = if (target != null && target.noteId == null) "点此定位" else null,
+                        onSelect = {
+                            val locate = target
+                            if (locate != null) {
+                                val noteId = locate.noteId
+                                if (noteId != null) {
+                                    selectedNoteId = noteId
+                                } else {
+                                    selectMeasure(locate.measureIndex)
+                                }
+                            }
+                        },
                         onFixSlur = { onFixSlur(issue) },
                         onToggleAck = { onToggleAck(issue) },
                     )
@@ -1929,6 +1941,7 @@ private fun ManualFingeringControls(
 private fun IssueCard(
     issue: Issue,
     acknowledged: Boolean,
+    locatorHint: String?,
     onSelect: () -> Unit,
     onFixSlur: () -> Unit,
     onToggleAck: () -> Unit,
@@ -1965,7 +1978,7 @@ private fun IssueCard(
         BasicText(text = issue.message, style = TextStyle(fontSize = 13.sp, color = INK))
         Spacer(Modifier.height(2.dp))
         BasicText(
-            text = "小节 ${(issue.measure_index ?: -1) + 1} · ${issue.note_id ?: "无定位"}",
+            text = "小节 ${(issue.measure_index ?: -1) + 1} · ${issue.note_id ?: locatorHint ?: "无定位"}",
             style = TextStyle(fontSize = 11.sp, color = MUTED),
         )
         Spacer(Modifier.height(6.dp))

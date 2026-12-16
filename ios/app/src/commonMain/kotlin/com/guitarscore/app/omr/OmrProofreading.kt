@@ -236,6 +236,28 @@ fun issueKey(issue: Issue): String =
 fun canFixSlurAsTie(issue: Issue): Boolean =
     issue.severity == IssueSeverity.ERROR && issue.code == IssueCodes.SLUR_PITCH_SAME && issue.note_id != null
 
+/**
+ * 点一条校验问题时的定位目标。
+ *
+ * 优先选中 [noteId]（问题点名了音符）；没有点名音符或那个音符已不在当前乐谱里
+ * （例如被删掉）而问题带了小节号时，回退到 [measureIndex]，由界面按小节选择定位。
+ */
+data class IssueTarget(val noteId: String?, val measureIndex: Int)
+
+/**
+ * 计算 [issue] 的定位目标：`note_id` 在当前事件里就选音符；否则有合法小节号就选小节。
+ * [eventIds] 传当前乐谱全部事件的 id，[measureCount] 传小节数；两者都不命中返回 null。
+ */
+fun issueTarget(issue: Issue, eventIds: Set<String>, measureCount: Int): IssueTarget? {
+    val measure = issue.measure_index?.takeIf { it in 0 until measureCount }
+    val note = issue.note_id?.takeIf { it in eventIds }
+    return when {
+        note != null -> IssueTarget(note, measure ?: 0)
+        measure != null -> IssueTarget(null, measure)
+        else -> null
+    }
+}
+
 /** 在所选音前/后插入一个同音高、同时值的新音：返回新乐谱与新音的 `note_id`。 */
 data class InsertedNote(val score: Score, val noteId: String)
 
