@@ -139,10 +139,10 @@ private class PhotoRecognitionPickerDelegate(
     private val onResult: (RecognitionPickResult) -> Unit,
 ) : NSObject(), PHPickerViewControllerDelegateProtocol {
     override fun picker(picker: PHPickerViewController, didFinishPicking: List<*>) {
-        activePhotoPickerDelegate = null
         picker.dismissViewControllerAnimated(true, completion = null)
         val result = didFinishPicking.firstOrNull() as? PHPickerResult
         if (result == null) {
+            activePhotoPickerDelegate = null
             onResult(RecognitionPickResult.Cancelled)
             return
         }
@@ -152,6 +152,7 @@ private class PhotoRecognitionPickerDelegate(
             val jpeg = bytesFromNSData(data)
             if (jpeg != null) {
                 deliverOnMain {
+                    activePhotoPickerDelegate = null
                     onResult(
                         RecognitionPickResult.Picked(
                             PickedRecognitionFile(imageNameForBytes(jpeg, "photo"), jpeg),
@@ -162,6 +163,7 @@ private class PhotoRecognitionPickerDelegate(
                 provider.loadDataRepresentationForTypeIdentifier("public.image") { raw, _ ->
                     val bytes = bytesFromNSData(raw)
                     deliverOnMain {
+                        activePhotoPickerDelegate = null
                         if (bytes != null) {
                             onResult(
                                 RecognitionPickResult.Picked(
