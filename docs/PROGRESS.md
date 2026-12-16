@@ -3,7 +3,7 @@
 > 本页由 `bin/progress.py` 从 [`agents/status.yaml`](../agents/status.yaml) 生成，**不要手改**——改了下次生成就没了。
 > 最后更新：**2026-12-16**
 
-**当前状态**：2026-12-16（T-0301 整改 A-1 排版基线）：五线 0.125/符干 0.125/小节线 0.125 ss、符梁 0.5、符头盒 1.0×1.2、附点直径 0.5、文字 em 1.75、六线弦距 2.4、下留白 2.5、演奏 2.88mm；H/P/sl 技法字母保持 1.30 em 以留在弧带；规则 1.22.0、引擎 0.34.0；修掉半线粗未进 gap 与 1e-14 浮点边界误判导致的 pima 丢失；整页容量 6→5 行。测试：layout 289→291，全仓 jvmTest 1618 项 0 失败；视觉 31/31 全部重出、0 px，基线 692→828 KB；iOS arm64/Android debug 编译通过；G0 A3 ba37ca3、A7 991df71 通过。限制：符头实际墨迹仍 Bravura 标准 1 ss；视觉基线为 FULL；默认 PERFORMANCE 圈号/pima 策略不变；iPad 未点验。见 docs/handoff/rectification-a1.md、docs/rectification/STATUS.md。
+**当前状态**：2026-12-16（T-0301/T-0306 整改 A-2a）：六线谱每行左侧弦名 e B G D A E、行首小节号（1 起，谱号左上，NONE 也保留）、品位数字白底断口外深色细描边；规则 1.23.0、引擎 0.35.0、渲染规则 1.3.0；contracts 未改。测试：core:layout 291→294、ui 104→106、全仓 jvmTest 1623 项 0 失败；视觉 31/31 全部重出、0 px，基线 828→924 KB；iOS arm64/Android debug 编译通过；G0 A3 b9021b2、A7 0c74d51 通过。限制：A-2 余 TAB 节奏开关/纯 TAB/三连音 3；A-4 推弦/预读当前 contracts 无字段；A-5 图例未做；描边 1x 预览偏重；iPad 未点验。见 docs/handoff/rectification-a2a.md、docs/rectification/STATUS.md。
 
 ## 一眼看全
 
