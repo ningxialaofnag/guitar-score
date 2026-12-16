@@ -3,7 +3,7 @@
 > 用户看图指出：左手圈号 ①②③④ 的**圈大小可以，但圈里的数字太小、根本看不清**；
 > 品位数字大小是好的。本批只改圈内数字，不放大圈、不改品位数字、不改布局。
 
-![A-2c 放大后的左手圈](assets/rectification-a2c-fingering.png)
+![A-2c 改前/改后对比](assets/rectification-a2c-fingering-before-after.png)
 
 ## 原因
 
