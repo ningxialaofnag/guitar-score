@@ -4042,6 +4042,53 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `omr/ProofreadingFlowTest.kt`）、`docs/handoff/omr-manual-fingering.md`（新）、
   `agents/status.yaml`、`docs/PROGRESS.md`。
 
+### ADR-072：校对页原图固定档位缩放，选中音自动带回视野（T-0507）
+
+- 状态：已接受（2026-12-16）
+- 决定人：A4（T-0507 校对页，A0 记录）
+- 相关任务卡：T-0507（识别通道）
+- 证据：`ProofreadingViewport.kt`、`PageOverlay`、`ReadyPanel` 缩放行；
+  `ProofreadingViewportTest` 5 例；`:ios:app:jvmTest` 230→235、全仓 `jvmTest`
+  1522→1527 全绿；Android Pixel Tablet API 36 模拟器真实点击 100/150/200/300%、
+  拖动 250 px 后点选中框、拖出视野后选音自动居中、改音高/撤销保持 200%，
+  全程 64 音/0 错；详见
+  [`docs/handoff/omr-image-zoom.md`](../handoff/omr-image-zoom.md)。
+
+#### 背景
+
+- 校对页原图此前固定按整页等比放进左栏卡片。真实扫描页上的符头、指法和临时记号
+  可能很小，用户无法放大对照；编辑区展开后原图可视区域还会进一步变小。
+- 原图的选中框、点击命中和右侧音符列表共用同一套归一化坐标，新增缩放不能改变
+  识别坐标或导出内容，否则已有校对流程和验收截图会漂移。
+- 放大后需要看到并点击屏幕外的音符；只提供放大而不移动视野，会把原图变成一个
+  看不清又点不到的窗口。
+
+#### 决定
+
+1. 缩放只有 4 个固定档位：100%、150%、200%、300%。100% 是整页适应卡片，
+   换页（重新识别）回到 100%；改音高/时值/撤销/重做等乐谱修改不重置档位。
+2. 画布尺寸 = 原图可视区域 × 档位；原图仍用 `ProofreadingViewport.fit` 等比居中，
+   双向滚动平移由 `horizontalScroll`/`verticalScroll` 承担，不引入双指手势。
+3. 点击先经 `ProofreadingViewport.normalizeTap` 换算成原图归一化坐标，再沿用既有
+   最近识别框匹配与阈值；放大不改变命中规则。
+4. 换档后视野居中到当前选中音（没有选中则整页中心）；放大状态下从列表选中一个
+   不完整可见的音时自动滚到视野中间，完整可见的音不滚动，避免点原图时页面跳动。
+5. 只改 `ios/app` 的校对页查看方式；`ProofreadingEdits`、校验器、MusicXML 导出、
+   契约与 `core/` 识别代码不变。
+
+#### 后果
+
+- 正面：真实扫描页可放大对照；放大后点原图仍选中同一音；从列表定位屏幕外的音时
+  自动带回视野；档位与滚动逻辑有纯几何单测，吸附/越界行为可回归。
+- 代价/已知边界：只有 4 档，无双指捏合/双击/滚轮缩放；换页回 100%，不跨页保留；
+  只在校对页生效；编辑区展开时原图可视高度仍随控件变矮（既有左栏布局），
+  本次没有重排左栏；重复点同一个已选中但不在视野里的列表项不会触发自动滚动。
+- 未做/保留：iPad 真机点验（设备仍锁屏）、iOS 模拟器自动点击（只编译），
+  Android 真机平板与手机窄屏走查，真实扫描页放大清晰度目视。
+- 影响：`ios/app`（`omr/ProofreadingViewport.kt`（新）、`omr/ProofreadingScreen.kt`、
+  `omr/ProofreadingViewportTest.kt`（新））、`docs/handoff/omr-image-zoom.md`（新）、
+  `agents/status.yaml`、`docs/PROGRESS.md`。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
