@@ -228,6 +228,48 @@ private fun nineEightMeasuresXml(): String = buildString {
     append("</part>\n</score-partwise>\n")
 }
 
+/** 第 1 小节 4/4 占满 16 个十六分音符，第 2 小节 7 个十六分音符（应读成 7/16）；用于自定义 7/16 拍号。 */
+private fun sevenSixteenthXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>7/16 custom signature</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>4</divisions>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+      </attributes>
+""",
+    )
+    repeat(16) {
+        append(
+            """      <note>
+        <pitch><step>C</step><octave>5</octave></pitch>
+        <duration>1</duration>
+        <voice>1</voice>
+        <type>16th</type>
+      </note>
+""",
+        )
+    }
+    append("    </measure>\n    <measure number=\"2\">\n")
+    repeat(7) {
+        append(
+            """      <note>
+        <pitch><step>C</step><octave>5</octave></pitch>
+        <duration>1</duration>
+        <voice>1</voice>
+        <type>16th</type>
+      </note>
+""",
+        )
+    }
+    append("    </measure>\n  </part>\n</score-partwise>\n")
+}
+
 private fun noteXml(
     step: String,
     octave: Int,
@@ -1587,6 +1629,60 @@ class ProofreadingFlowTest {
         assertNull(ProofreadingEdits.setTimeSignature(score, 0, 4, 3))
         assertNull(ProofreadingEdits.setTimeSignature(score, 0, 4, 64))
     }
+
+    @Test
+    fun customTimeSignatureAcceptsSevenSixteenAndKeepsNotes() {
+        val score = MusicXmlScoreParser().parse(
+            sevenSixteenthXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(
+            1,
+            ScoreSemantics.validate(score).count { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "第 2 小节的 7 个十六分音符被读成 4/4，应报一次小节时值错",
+        )
+        val beforeEvents = score.measures.flatMap { it.voices }.flatMap { it.events }
+        val edited = ProofreadingEdits.setTimeSignature(score, 1, 7, 16)
+        assertNotNull(edited)
+        assertEquals(score.score_revision + 1, edited.score_revision)
+        assertEquals(
+            listOf(0 to "4/4", 1 to "7/16"),
+            edited.time_signatures.map { it.measure_index to "${it.beats}/${it.beat_type}" },
+        )
+        assertEquals(
+            beforeEvents,
+            edited.measures.flatMap { it.voices }.flatMap { it.events },
+            "自定义拍号同样不改音符",
+        )
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "第 2 小节改成 7/16 后 7 个十六分音符正好占满小节",
+        )
+        assertEquals(edited, ProofreadingEdits.setTimeSignature(edited, 1, 7, 16), "已是目标拍号不升修订号")
+
+        val xml = MusicXmlWriter.write(edited)
+        assertTrue(xml.contains("<beats>7</beats>") && xml.contains("<beat-type>16</beat-type>"))
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(
+            listOf(0 to "4/4", 1 to "7/16"),
+            reparsed.time_signatures.map { it.measure_index to "${it.beats}/${it.beat_type}" },
+        )
+        assertTrue(
+            ScoreSemantics.validate(reparsed).none { it.code == IssueCodes.MEASURE_DURATION_MISMATCH },
+            "自定义拍号导出再导入仍然匹配",
+        )
+
+        assertEquals(listOf(1, 2, 4, 8, 16, 32), ProofreadingEdits.timeSignatureDenominators())
+        assertTrue(ProofreadingEdits.isValidTimeSignature(7, 16))
+        assertTrue(ProofreadingEdits.isValidTimeSignature(3, 2))
+        assertTrue(ProofreadingEdits.isValidTimeSignature(32, 1))
+        assertFalse(ProofreadingEdits.isValidTimeSignature(0, 4))
+        assertFalse(ProofreadingEdits.isValidTimeSignature(33, 4))
+        assertFalse(ProofreadingEdits.isValidTimeSignature(4, 3))
+        assertFalse(ProofreadingEdits.isValidTimeSignature(4, 64))
+        assertNull(ProofreadingEdits.setTimeSignature(score, 0, 7, 3))
+    }
+
     @Test
     fun editHistoryUndoesRedoesAndNewEditClearsRedo() {
         val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
@@ -1816,6 +1912,82 @@ class ProofreadingFlowTest {
         assertEquals(choices.size, choices.distinctBy { it.fifths }.size)
         assertTrue(choices.any { it.fifths == 7 && it.label == "C♯/A♯m" })
         assertTrue(choices.any { it.fifths == -7 && it.label == "C♭/A♭m" })
+    }
+
+    @Test
+    fun keySignatureModeEditChangesOnlyModeAndPreservesNotes() {
+        val score = MusicXmlScoreParser().parse(minorRestsXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(-1, ProofreadingEdits.effectiveKeySignature(score, 0)?.fifths)
+        assertEquals(KeyMode.MINOR, ProofreadingEdits.effectiveKeySignature(score, 0)?.mode)
+        val beforeEvents = score.measures.flatMap { it.voices }.flatMap { it.events }
+        val beforeIssues = ScoreSemantics.validate(score)
+
+        // 已是目标模式：不产生新修订号。
+        assertEquals(score, ProofreadingEdits.setKeySignatureMode(score, 0, KeyMode.MINOR))
+        assertEquals(score, ProofreadingEdits.setKeySignatureMode(score, 1, KeyMode.MINOR))
+
+        val edited = ProofreadingEdits.setKeySignatureMode(score, 0, KeyMode.MAJOR)
+        assertNotNull(edited)
+        assertEquals(score.score_revision + 1, edited.score_revision)
+        assertEquals(
+            listOf(Triple(0, -1, KeyMode.MAJOR)),
+            edited.key_signatures.map { Triple(it.measure_index, it.fifths, it.mode) },
+            "只改调式，五度圈位置不变；该小节原有的调号声明被替换而不是追加",
+        )
+        assertEquals(
+            beforeEvents,
+            edited.measures.flatMap { it.voices }.flatMap { it.events },
+            "改调式不改任何音符",
+        )
+        assertEquals(
+            beforeIssues,
+            ScoreSemantics.validate(edited),
+            "调式不参与音高/临时记号校验，问题列表应完全一致",
+        )
+        val xml = MusicXmlWriter.write(edited)
+        assertTrue(xml.contains("<mode>major</mode>"))
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(edited.key_signatures, reparsed.key_signatures)
+
+        // 目标小节没有声明时按当前生效调号的五度圈位置插入；后续声明不变。
+        val ranges = MusicXmlScoreParser().parse(keyRangesXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val inserted = ProofreadingEdits.setKeySignatureMode(ranges, 1, KeyMode.MINOR)
+        assertNotNull(inserted)
+        assertEquals(
+            listOf(
+                Triple(0, 0, KeyMode.MAJOR),
+                Triple(1, 0, KeyMode.MINOR),
+                Triple(2, 0, KeyMode.MAJOR),
+            ),
+            inserted.key_signatures.map { Triple(it.measure_index, it.fifths, it.mode) },
+        )
+        assertEquals(KeyMode.MINOR, ProofreadingEdits.effectiveKeySignature(inserted, 1)?.mode)
+        assertEquals(KeyMode.MAJOR, ProofreadingEdits.effectiveKeySignature(inserted, 2)?.mode)
+        assertEquals(
+            ranges.measures.flatMap { it.voices }.flatMap { it.events },
+            inserted.measures.flatMap { it.voices }.flatMap { it.events },
+        )
+
+        // 完全没有调号声明：默认大调时 no-op，改成小调时插入 C 小调声明。
+        val plain = MusicXmlScoreParser().parse(
+            chromaticPairXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertTrue(plain.key_signatures.isEmpty())
+        assertEquals(plain, ProofreadingEdits.setKeySignatureMode(plain, 0, KeyMode.MAJOR))
+        val plainMinor = ProofreadingEdits.setKeySignatureMode(plain, 0, KeyMode.MINOR)
+        assertNotNull(plainMinor)
+        assertEquals(
+            listOf(Triple(0, 0, KeyMode.MINOR)),
+            plainMinor.key_signatures.map { Triple(it.measure_index, it.fifths, it.mode) },
+        )
+        assertEquals(
+            plain.measures.flatMap { it.voices }.flatMap { it.events },
+            plainMinor.measures.flatMap { it.voices }.flatMap { it.events },
+        )
+
+        assertNull(ProofreadingEdits.setKeySignatureMode(score, -1, KeyMode.MAJOR))
+        assertNull(ProofreadingEdits.setKeySignatureMode(score, 2, KeyMode.MAJOR))
     }
 
     @Test

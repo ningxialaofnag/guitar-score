@@ -2285,8 +2285,7 @@ object ProofreadingEdits {
      */
     fun setTimeSignature(score: Score, measureIndex: Int, beats: Int, beatType: Int): Score? {
         if (measureIndex !in score.measures.indices) return null
-        if (beats !in 1..32) return null
-        if (beatType !in TIME_SIGNATURE_DENOMINATORS) return null
+        if (!isValidTimeSignature(beats, beatType)) return null
         val expected = score.ticks_per_quarter.toLong() * 4L / beatType.toLong() * beats.toLong()
         if (expected <= 0L) return null
         val current = effectiveTimeSignature(score, measureIndex)
@@ -2299,6 +2298,45 @@ object ProofreadingEdits {
     }
 
     private val TIME_SIGNATURE_DENOMINATORS = setOf(1, 2, 4, 8, 16, 32)
+
+    /** 拍号分母的合法取值（升序），供界面和校验共用。 */
+    fun timeSignatureDenominators(): List<Int> = TIME_SIGNATURE_DENOMINATORS.sorted()
+
+    /**
+     * 拍号形状是否合法：拍数 1..32、分母在 {1,2,4,8,16,32}。
+     * 不检查小节内容长度，也不依赖 ticks_per_quarter（那是 [setTimeSignature] 自己的拒绝条件）。
+     */
+    fun isValidTimeSignature(beats: Int, beatType: Int): Boolean =
+        beats in 1..32 && beatType in TIME_SIGNATURE_DENOMINATORS
+
+    /**
+     * 改写从 [measureIndex] 起生效调号的大调/小调模式，不改五度圈位置，也不改任何音符。
+     *
+     * 规则：
+     * - 目标小节已有一条调号声明时替换它；没有声明时按当前生效调号的 fifths
+     *   （没有生效调号则按 C 大调 0）在该小节插入一条带新模式的声明。
+     * - 只影响调号声明：后续小节自己的调号声明不变（调式随之回到后续声明的模式）。
+     * - 生效调号已经是目标模式时不产生改动（返回原对象，不升修订号）；
+     *   没有调号声明且目标是默认大调时同样返回原对象。
+     * - 小节下标越界返回 null。
+     * - 模式不影响音高、临时记号与小节长度，因此不重读音符。
+     */
+    fun setKeySignatureMode(score: Score, measureIndex: Int, mode: KeyMode): Score? {
+        if (measureIndex !in score.measures.indices) return null
+        val current = effectiveKeySignature(score, measureIndex)
+        if ((current?.mode ?: KeyMode.MAJOR) == mode) return score
+        val updated = score.key_signatures
+            .filter { it.measure_index != measureIndex }
+            .plus(
+                KeySignature(
+                    measure_index = measureIndex,
+                    fifths = current?.fifths ?: 0,
+                    mode = mode,
+                ),
+            )
+            .sortedBy { it.measure_index }
+        return score.copy(score_revision = score.score_revision + 1, key_signatures = updated)
+    }
 
     /** 调号按钮的候选（常见调号，标签同时给出关系大/小调名）。 */
     data class KeySignatureChoice(val fifths: Int, val label: String)

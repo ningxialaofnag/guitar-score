@@ -64,6 +64,7 @@ import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.Slur
@@ -122,6 +123,7 @@ internal fun ProofreadingScreen(
     onDeleteTie: (String) -> Unit,
     onDeleteTieLink: (String, String) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
+    onSetKeyMode: (Int, KeyMode) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
@@ -226,6 +228,7 @@ internal fun ProofreadingScreen(
                 onDeleteTie = onDeleteTie,
                 onDeleteTieLink = onDeleteTieLink,
                 onSetKeySignature = onSetKeySignature,
+                onSetKeyMode = onSetKeyMode,
                 onSetTimeSignature = onSetTimeSignature,
                 onUndo = onUndo,
                 onRedo = onRedo,
@@ -506,6 +509,7 @@ private fun ReadyPanel(
     onDeleteTie: (String) -> Unit,
     onDeleteTieLink: (String, String) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
+    onSetKeyMode: (Int, KeyMode) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
@@ -1035,6 +1039,9 @@ private fun ReadyPanel(
                 onSet = { fifths ->
                     onSetKeySignature(selectedMeasureIndex, fifths)
                 },
+                onSetMode = { mode ->
+                    onSetKeyMode(selectedMeasureIndex, mode)
+                },
             )
             Spacer(Modifier.height(6.dp))
             TimeSignatureEditor(
@@ -1345,6 +1352,7 @@ private fun KeySignatureEditor(
     measureIndex: Int,
     current: KeySignature?,
     onSet: (Int) -> Unit,
+    onSetMode: (KeyMode) -> Unit,
 ) {
     val choices = remember { ProofreadingEdits.keySignatureChoices() }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
@@ -1367,6 +1375,29 @@ private fun KeySignatureEditor(
                 ) { onSet(choice.fifths) }
             }
         }
+        Spacer(Modifier.height(3.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "调式",
+                style = TextStyle(fontSize = 11.sp, color = MUTED),
+            )
+            val currentMode = current?.mode ?: KeyMode.MAJOR
+            for (mode in KeyMode.values()) {
+                val active = currentMode == mode
+                SmallButton(
+                    text = (if (mode == KeyMode.MINOR) "小调" else "大调") + if (active) " ✓" else "",
+                    enabled = !active,
+                ) { onSetMode(mode) }
+            }
+            BasicText(
+                text = "只改调式（大调/小调），不改音高、临时记号与上面的五度圈位置",
+                style = TextStyle(fontSize = 10.sp, color = MUTED),
+            )
+        }
         Spacer(Modifier.height(2.dp))
         BasicText(
             text = "按谱面重读：受调号决定的音跟随新调号（音高改变）；有临时记号、" +
@@ -1383,6 +1414,15 @@ private fun TimeSignatureEditor(
     onSet: (Int, Int) -> Unit,
 ) {
     val choices = remember { ProofreadingEdits.timeSignatureChoices() }
+    val denominators = remember { ProofreadingEdits.timeSignatureDenominators() }
+    val currentBeats = current?.beats ?: 4
+    val currentBeatType = current?.beat_type ?: 4
+    var customBeats by remember(measureIndex, currentBeats, currentBeatType) {
+        mutableStateOf(currentBeats)
+    }
+    var customBeatType by remember(measureIndex, currentBeats, currentBeatType) {
+        mutableStateOf(currentBeatType)
+    }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
         BasicText(
             text = "拍号（第 ${measureIndex + 1} 小节生效）：" +
@@ -1403,9 +1443,61 @@ private fun TimeSignatureEditor(
                 ) { onSet(choice.beats, choice.beatType) }
             }
         }
+        Spacer(Modifier.height(3.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "自定义",
+                style = TextStyle(fontSize = 11.sp, color = MUTED),
+            )
+            BasicText(
+                text = "拍数",
+                style = TextStyle(fontSize = 11.sp, color = MUTED),
+            )
+            SmallButton("−", customBeats > 1) { customBeats -= 1 }
+            BasicText(
+                text = customBeats.toString(),
+                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            SmallButton("+", customBeats < 32) { customBeats += 1 }
+            BasicText(
+                text = "1–32",
+                style = TextStyle(fontSize = 10.sp, color = MUTED),
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "分母",
+                style = TextStyle(fontSize = 11.sp, color = MUTED),
+            )
+            for (denominator in denominators) {
+                val active = customBeatType == denominator
+                SmallButton(
+                    text = denominator.toString() + if (active) " ✓" else "",
+                    enabled = !active,
+                ) { customBeatType = denominator }
+            }
+            val valid = ProofreadingEdits.isValidTimeSignature(customBeats, customBeatType)
+            val same = current != null &&
+                currentBeats == customBeats &&
+                currentBeatType == customBeatType
+            SmallButton(
+                text = "应用 ${customBeats}/${customBeatType}",
+                enabled = valid && !same,
+            ) { onSet(customBeats, customBeatType) }
+        }
         Spacer(Modifier.height(2.dp))
         BasicText(
-            text = "只改拍号（小节线预算），不改音符时值；改后立即重算校验",
+            text = "只改拍号（小节线预算），不改音符时值；改后立即重算校验。" +
+                "自定义可设拍数 1–32、分母 1/2/4/8/16/32，应用前先确认「应用 N/D」",
             style = TextStyle(fontSize = 10.sp, color = MUTED),
         )
     }
