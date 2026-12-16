@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +61,10 @@ import com.guitarscore.app.DISABLED_BG
 import com.guitarscore.app.DISABLED_FG
 import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
+import com.guitarscore.app.playback.PlaybackAudioSynth
+import com.guitarscore.app.playback.PlaybackPlayer
+import com.guitarscore.app.playback.PlaybackState
+import com.guitarscore.app.playback.createPlaybackAudio
 import com.guitarscore.contract.BoundingBox
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringAssignment
@@ -98,6 +103,8 @@ import com.guitarscore.ui.render.RenderRules
 import com.guitarscore.ui.render.ScoreRenderer
 import com.guitarscore.ui.render.rememberMusicFont
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
@@ -854,6 +861,51 @@ private fun hitTarget(
     return if (hypot((x - cx).toDouble(), (y - cy).toDouble()) <= radius) hit else null
 }
 
+/**
+ * C-5：C 大调没有调号字形可点。点系统左端空白时给出该行首小节的调号入口；
+ * 已有 4/4 拍号字形/音符仍走原来的 hitTarget（因为本函数只在前者返回 null 后调用）。
+ */
+private fun blankKeySignatureHit(
+    render: DirectRender,
+    x: Float,
+    y: Float,
+    scale: Float,
+    radius: Float,
+): DirectHit.SignatureHit? {
+    val systemStarts = render.measures.values
+        .groupBy { it.systemTop }
+        .values
+        .map { ranges -> ranges.minBy { it.measureIndex } }
+    for (range in systemStarts) {
+        val left = (range.left * scale).toFloat()
+        val top = (range.systemTop * scale).toFloat()
+        val bottom = (range.systemBottom * scale).toFloat()
+        if (
+            x >= left - radius &&
+            x <= left + radius * 1.8f &&
+            y >= top - radius &&
+            y <= bottom + radius
+        ) {
+            val glyph = DirectGlyph(
+                noteId = null,
+                kind = "key_signature",
+                x = range.left,
+                y = range.systemTop,
+                width = 0.0,
+                height = 0.0,
+                text = null,
+                measureIndex = range.measureIndex,
+                isRest = false,
+                isGrace = false,
+            )
+            return DirectHit.SignatureHit(
+                DirectSignature("key_signature", range.measureIndex, glyph),
+            )
+        }
+    }
+    return null
+}
+
 private class DirectDrag(
     val noteId: String,
     val anchor: DirectGlyph,
@@ -929,6 +981,12 @@ internal fun DirectProofreadingPanel(
     var actionNoteId by remember(model.decoded) { mutableStateOf<String?>(null) }
     var slurStartId by remember(model.decoded) { mutableStateOf<String?>(null) }
     var tieStartId by remember(model.decoded) { mutableStateOf<String?>(null) }
+    val playbackScope = rememberCoroutineScope()
+    var playbackPlayer by remember(model.decoded) { mutableStateOf<PlaybackPlayer?>(null) }
+    var playbackJob by remember(model.decoded) { mutableStateOf<Job?>(null) }
+    var playbackPlaying by remember(model.decoded) { mutableStateOf(false) }
+    var playbackBusy by remember(model.decoded) { mutableStateOf(false) }
+    var playbackStatus by remember(model.decoded) { mutableStateOf("") }
 
     LaunchedEffect(score) {
         if (focusedNoteId != null && focusedNoteId !in events) {
@@ -1028,6 +1086,81 @@ internal fun DirectProofreadingPanel(
             scrollRequest += 1
         }
     }
+
+    fun stopPreviewPlayback() {
+        playbackJob?.cancel()
+        playbackJob = null
+        playbackPlayer?.stop()
+        playbackPlayer?.release()
+        playbackPlayer = null
+        playbackPlaying = false
+        playbackBusy = false
+        playbackStatus = ""
+    }
+
+    fun startPreviewPlayback(fromNoteId: String?) {
+        stopPreviewPlayback()
+        val scoreNow = score
+        playbackBusy = true
+        playbackStatus = "正在合成试听…"
+        playbackScope.launch {
+            val prepared = withContext(Dispatchers.Default) {
+                runCatching {
+                    val plan = proofreadingPlaybackPlan(scoreNow, fromNoteId)
+                    val wav = PlaybackAudioSynth.synthesizeWav(plan)
+                    val audio = createPlaybackAudio()
+                    val player = PlaybackPlayer(plan, audio)
+                    if (!player.loadWav(wav)) {
+                        player.release()
+                        error("音频不可用或无法装入试听")
+                    }
+                    player
+                }
+            }
+            playbackBusy = false
+            prepared.onSuccess { player ->
+                if (playbackPlayer != null) {
+                    player.release()
+                    return@onSuccess
+                }
+                playbackPlayer = player
+                if (!player.start()) {
+                    playbackStatus = "无法开始试听"
+                    playbackPlayer = null
+                    player.release()
+                    return@onSuccess
+                }
+                playbackPlaying = true
+                playbackStatus = "试听中 0.0 / ${((player.durationSeconds * 10.0).roundToInt() / 10.0)} s"
+                playbackJob = playbackScope.launch {
+                    while (true) {
+                        player.update()
+                        if (player.state == PlaybackState.ENDED || player.state == PlaybackState.EMPTY) {
+                            playbackPlaying = false
+                            playbackStatus = "试听结束"
+                            break
+                        }
+                        val position = (player.positionSeconds * 10.0).roundToInt() / 10.0
+                        val duration = (player.durationSeconds * 10.0).roundToInt() / 10.0
+                        playbackStatus = if (fromNoteId != null) {
+                            "试听中 $position / $duration s · 从 $fromNoteId 起"
+                        } else {
+                            "试听中 $position / $duration s"
+                        }
+                        delay(100)
+                    }
+                }
+            }.onFailure { error ->
+                playbackStatus = "试听失败：${error.message ?: error::class.simpleName ?: "未知错误"}"
+            }
+        }
+    }
+
+    LaunchedEffect(score) { stopPreviewPlayback() }
+    DisposableEffect(model.decoded) {
+        onDispose { stopPreviewPlayback() }
+    }
+
     val stepError: (Int) -> Unit = { direction ->
         if (spots.isNotEmpty()) {
             val base = errorIndex.coerceIn(0, spots.lastIndex)
@@ -1044,6 +1177,37 @@ internal fun DirectProofreadingPanel(
     }
 
     Column(modifier) {
+        val canPlayFromSelected = focusedEvent != null && !focusedEvent.is_rest && !focusedEvent.is_grace
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DirectChip(
+                text = if (playbackPlaying || playbackBusy) "停止试听" else "试听",
+                selected = playbackPlaying || playbackBusy,
+            ) {
+                if (playbackPlaying || playbackBusy) {
+                    stopPreviewPlayback()
+                } else {
+                    startPreviewPlayback(null)
+                }
+            }
+            DirectChip(
+                text = "从选中音试听",
+                selected = false,
+                enabled = canPlayFromSelected,
+            ) {
+                focusedNoteId?.let { startPreviewPlayback(it) }
+            }
+            BasicText(
+                text = playbackStatus,
+                modifier = Modifier.weight(1f),
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         val repairInfo = state.model.autoRepair
         if (repairInfo != null && autoRepairBannerVisible) {
             DirectAutoRepairBanner(
@@ -2040,6 +2204,12 @@ private fun DirectScorePanel(
                                                         down.position.y,
                                                         scale,
                                                         radiusPx,
+                                                    ) ?: blankKeySignatureHit(
+                                                        shownRender,
+                                                        down.position.x,
+                                                        down.position.y,
+                                                        scale,
+                                                        radiusPx,
                                                     )
                                                     // 只有可拖动的音符需要独占手势；六线谱数字、调号拍号与
                                                     // 小节红线的轻点仍然按点处理，但起手不拦单指滚动，
@@ -2931,7 +3101,7 @@ private fun DirectScorePanel(
                 }
                 Spacer(Modifier.weight(1f))
                 BasicText(
-                    text = "按住音符上下拖改音高 · 左右拖改位置（十六分/三连音格）· 点音符改时值 · 六线谱点弦/品/指法 · 点谱首调号/拍号",
+                    text = "按住音符上下拖改音高 · 左右拖改位置（十六分/三连音格）· 点音符改时值 · 六线谱点弦/品/指法 · 点谱首空白加调号 · 点拍号改拍号",
                     style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
