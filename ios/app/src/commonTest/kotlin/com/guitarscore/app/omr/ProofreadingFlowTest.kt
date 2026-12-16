@@ -308,6 +308,31 @@ private fun deleteChordXml(): String = """
     </score-partwise>
 """.trimIndent()
 
+/** 两小节：第 1 小节 C4 四分 + D4 附点四分 + E4 八分 + F4 四分（4/4），第 2 小节全音符；用于插入附点休止。 */
+private fun dottedNoteXml(): String = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <score-partwise version="4.0">
+      <work><work-title>dotted insert rest</work-title></work>
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes>
+            <divisions>2</divisions>
+            <time><beats>4</beats><beat-type>4</beat-type></time>
+            <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+          </attributes>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+          <note><pitch><step>D</step><octave>4</octave></pitch><duration>3</duration><dot/><voice>1</voice><type>quarter</type></note>
+          <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note>
+          <note><pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+        </measure>
+        <measure number="2">
+          <note><pitch><step>G</step><octave>4</octave></pitch><duration>8</duration><voice>1</voice><type>whole</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
 /** 三小节：第 1 小节 C4 延音起点 + D4 连音起点，第 2 小节 C4 延音/连音终点，第 3 小节 G4。 */
 private fun measureDeleteXml(): String = """
     <?xml version="1.0" encoding="UTF-8"?>
@@ -1603,6 +1628,140 @@ class ProofreadingFlowTest {
         assertNull(
             ProofreadingEdits.insertNote(editTarget(d4.copy(duration_tick = 0)), d4.note_id, before = false),
             "零时值不能插入",
+        )
+    }
+
+    @Test
+    fun insertRestAfterNoteExtendsMeasureAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(deleteShrinkXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val e4 = score.measures[0].voices[0].events.first { it.pitch_name == "E4" }
+
+        val inserted = assertNotNull(ProofreadingEdits.insertRest(score, e4.note_id, before = false))
+        assertEquals(score.score_revision + 1, inserted.score.score_revision)
+        val events = inserted.score.measures[0].voices[0].events
+        assertEquals(listOf(0L, 480L, 960L, 1920L), events.map { it.onset_tick })
+        val rest = events.first { it.note_id == inserted.noteId }
+        assertTrue(rest.is_rest, "插入的新事件应是休止符")
+        assertEquals(960L, rest.duration_tick, "新休止符复制锚点时值")
+        assertNull(rest.pitch_midi)
+        assertNull(rest.chord_id)
+        assertNull(rest.tie)
+        assertTrue(rest.slur_ids.isEmpty())
+        assertEquals(2880L, inserted.score.measures[0].duration_ticks, "插入休止符后小节变长")
+        assertEquals(2880L, inserted.score.measures[1].start_tick, "后续小节 start_tick 顺延")
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedEvents = reparsed.measures[0].voices[0].events
+        assertEquals(listOf(0L, 480L, 960L, 1920L), reparsedEvents.map { it.onset_tick })
+        assertTrue(
+            reparsedEvents.any { it.note_id == inserted.noteId && it.is_rest && it.duration_tick == 960L },
+            "新休止符导出再导入应保持 note_id、休止符身份与时值",
+        )
+        assertEquals(2880L, reparsed.measures[1].start_tick)
+    }
+
+    @Test
+    fun insertRestBeforeExistingRestShiftsItAndKeepsOtherVoicesAlone() {
+        val score = MusicXmlScoreParser().parse(deleteChordXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val oldRest = score.measures[0].voices[0].events.first { it.is_rest }
+
+        val inserted = assertNotNull(ProofreadingEdits.insertRest(score, oldRest.note_id, before = true))
+        val events = inserted.score.measures[0].voices[0].events
+        val newRest = events.first { it.note_id == inserted.noteId }
+        assertTrue(newRest.is_rest)
+        assertEquals(oldRest.onset_tick, newRest.onset_tick, "前插休止落在原休止的位置")
+        assertEquals(oldRest.duration_tick, newRest.duration_tick)
+        val shiftedRest = events.first { it.note_id == oldRest.note_id }
+        assertEquals(oldRest.onset_tick + oldRest.duration_tick, shiftedRest.onset_tick, "原休止顺延一个时值")
+        assertEquals(2880L, inserted.score.measures[0].duration_ticks)
+        assertEquals(listOf("n1-0-1", "n1-0-2", "n1-0-3", "n1-0-4", "n1-0-5", "n1-0-6"), events.map { it.note_id }.sorted())
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedEvents = reparsed.measures[0].voices[0].events
+        assertTrue(reparsedEvents.any { it.note_id == inserted.noteId && it.is_rest })
+        assertTrue(reparsedEvents.any { it.note_id == oldRest.note_id && it.is_rest && it.onset_tick == oldRest.onset_tick + oldRest.duration_tick })
+    }
+
+    @Test
+    fun insertRestBeforeChordHeadShiftsWholeChordAndDoesNotSplitIt() {
+        val score = MusicXmlScoreParser().parse(deleteChordXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val head = score.measures[0].voices[0].events.first { it.chord_id != null && it.chord_id == it.note_id }
+
+        val inserted = assertNotNull(ProofreadingEdits.insertRest(score, head.note_id, before = true))
+        val events = inserted.score.measures[0].voices[0].events
+        val chord = events.filter { it.chord_id != null }
+        assertEquals(3, chord.size, "前插休止不应拆散和弦")
+        assertEquals(1, chord.map { it.chord_id }.distinct().size, "原和弦成员仍共享一个和弦标识")
+        assertEquals(listOf(480L, 480L, 480L), chord.map { it.onset_tick }, "整个和弦一起顺延")
+        val newRest = events.first { it.note_id == inserted.noteId }
+        assertEquals(0L, newRest.onset_tick)
+        assertTrue(newRest.is_rest)
+        assertNull(newRest.chord_id)
+        assertEquals(2400L, inserted.score.measures[0].duration_ticks)
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedChord = reparsed.measures[0].voices[0].events.filter { it.chord_id != null }
+        assertEquals(3, reparsedChord.size)
+        assertTrue(reparsed.measures[0].voices[0].events.any { it.note_id == inserted.noteId && it.is_rest && it.onset_tick == 0L })
+    }
+
+    @Test
+    fun insertRestCopiesDottedDuration() {
+        val score = MusicXmlScoreParser().parse(dottedNoteXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val dotted = score.measures[0].voices[0].events.first { it.dots == 1 }
+
+        val inserted = assertNotNull(ProofreadingEdits.insertRest(score, dotted.note_id, before = false))
+        val events = inserted.score.measures[0].voices[0].events
+        val newRest = events.first { it.note_id == inserted.noteId }
+        assertTrue(newRest.is_rest)
+        assertEquals(dotted.duration_tick, newRest.duration_tick, "新休止符复制附点时值")
+        assertEquals(1, newRest.dots, "新休止符复制附点个数")
+        assertEquals(dotted.onset_tick + dotted.duration_tick, newRest.onset_tick)
+        assertEquals(2640L, inserted.score.measures[0].duration_ticks)
+        assertEquals(2640L, inserted.score.measures[1].start_tick)
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertTrue(
+            reparsed.measures[0].voices[0].events.any {
+                it.note_id == inserted.noteId && it.is_rest && it.dots == 1 && it.duration_tick == dotted.duration_tick
+            },
+            "带附点的新休止符导出再导入应保持附点",
+        )
+    }
+
+    @Test
+    fun insertRestRejectsGraceZeroDurationAndUnknownId() {
+        val score = MusicXmlScoreParser().parse(deleteChordXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertNull(ProofreadingEdits.insertRest(score, "no-such-note", before = true))
+        val d4 = score.measures[0].voices[0].events.first { it.pitch_name == "D4" }
+        fun editTarget(copy: com.guitarscore.contract.Event): com.guitarscore.contract.Score = score.copy(
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(events = voice.events.map { if (it.note_id == d4.note_id) copy else it })
+                    },
+                )
+            },
+        )
+        assertNull(
+            ProofreadingEdits.insertRest(editTarget(d4.copy(is_grace = true, duration_tick = 0)), d4.note_id, before = true),
+            "装饰音不能作插入锚点",
+        )
+        assertNull(
+            ProofreadingEdits.insertRest(editTarget(d4.copy(duration_tick = 0)), d4.note_id, before = false),
+            "零时值事件不能作插入锚点",
         )
     }
 
