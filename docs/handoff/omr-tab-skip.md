@@ -119,8 +119,9 @@ doc03 两页是真实「五线谱在上、TAB 在下」的对照页（900×1272�
   识别耗时 29949 ms；与 CLI 默认路径的 15 小节 / 210 音结构一致，上一批的单声部 27 小节
   不再出现。
 - 与 CLI 的一个小差异：同一页 CLI 输出经 `score-lint check` 是 2 条时值错（小节 11、13），
-  App 校验显示 1 条（小节 11）。本批未定位该差异，留待下一批查（App 开了 8vb，且两端
-  图像解码路径不同）。
+  App 校验显示 1 条（小节 11）。用 `--skip-tab-systems --guitar-8vb` 完全复现 App 的参数组合
+  后仍是 2 条，说明差异不在 8vb 开关；更可能是 App（BitmapFactory）与 CLI（ImageIO）
+  对同一 JPEG 的解码像素差。本批未定位，留待下一批查。
 - 截图：`assets/android-omr-tab-skip-c141-2026-12-16.png`（页面为公版 CollabScore 扫描）。
 
 ### 测试
