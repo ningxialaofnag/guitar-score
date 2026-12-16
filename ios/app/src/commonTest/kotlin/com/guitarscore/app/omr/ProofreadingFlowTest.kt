@@ -1122,4 +1122,114 @@ class ProofreadingFlowTest {
         )
     }
 
+    @Test
+    fun insertNoteAfterShiftsLaterEventsAndRoundTripsNewId() {
+        val score = MusicXmlScoreParser().parse(deleteShrinkXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val d4 = score.measures[0].voices[0].events.first { it.pitch_name == "D4" }
+
+        val inserted = assertNotNull(ProofreadingEdits.insertNote(score, d4.note_id, before = false))
+        assertEquals(score.score_revision + 1, inserted.score.score_revision)
+        assertEquals("n1-0-4", inserted.noteId)
+        val events = inserted.score.measures[0].voices[0].events
+        assertEquals(listOf(0L, 480L, 960L, 1440L), events.map { it.onset_tick })
+        assertEquals(listOf("C4", "D4", "D4", "E4"), events.map { it.pitch_name })
+        val newNote = events.first { it.note_id == inserted.noteId }
+        assertEquals("D4", newNote.pitch_name)
+        assertNull(newNote.chord_id)
+        assertNull(newNote.tie)
+        assertTrue(newNote.slur_ids.isEmpty())
+        assertEquals(2400L, inserted.score.measures[0].duration_ticks, "插入一个四分音符后小节变长")
+        assertEquals(2400L, inserted.score.measures[1].start_tick, "后续小节 start_tick 顺延")
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedEvents = reparsed.measures[0].voices[0].events
+        assertEquals(listOf(0L, 480L, 960L, 1440L), reparsedEvents.map { it.onset_tick })
+        assertEquals(listOf("C4", "D4", "D4", "E4"), reparsedEvents.map { it.pitch_name })
+        assertTrue(reparsedEvents.any { it.note_id == inserted.noteId }, "新音导出再导入应保持 note_id")
+        assertEquals(2400L, reparsed.measures[1].start_tick)
+    }
+
+    @Test
+    fun insertNoteBeforeAnchorAndAddsNeededSharp() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val anchor = score.measures[0].voices[0].events.first { it.alter == 1 }
+
+        val inserted = assertNotNull(ProofreadingEdits.insertNote(score, anchor.note_id, before = true))
+        val events = inserted.score.measures[0].voices[0].events
+        assertEquals(listOf(0L, 480L, 960L, 1440L), events.map { it.onset_tick })
+        assertEquals(listOf("C#4", "C#4", "C4", null), events.map { it.pitch_name })
+        val newNote = events.first { it.note_id == inserted.noteId }
+        assertEquals(AccidentalDisplay.SHARP, newNote.accidental_display, "新音前面没有同音临时记号时需补升号")
+        assertNull(newNote.tie)
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedEvents = reparsed.measures[0].voices[0].events
+        assertEquals(listOf(0L, 480L, 960L, 1440L), reparsedEvents.map { it.onset_tick })
+        assertEquals(listOf("C#4", "C#4", "C4", null), reparsedEvents.map { it.pitch_name })
+        assertEquals(2400L, reparsed.measures[0].duration_ticks)
+    }
+
+    @Test
+    fun insertNoteAfterChordHeadKeepsChordIntactAndAddsStandaloneNote() {
+        val score = MusicXmlScoreParser().parse(deleteChordXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val head = score.measures[0].voices[0].events.first { it.chord_id != null && it.chord_id == it.note_id }
+
+        val inserted = assertNotNull(ProofreadingEdits.insertNote(score, head.note_id, before = false))
+        val events = inserted.score.measures[0].voices[0].events
+        val chord = events.filter { it.chord_id != null }
+        assertEquals(3, chord.size, "所选和弦头之后的插入不应拆散和弦")
+        assertEquals(setOf("C4", "E4", "G4"), chord.map { it.pitch_name }.toSet())
+        assertEquals(1, chord.map { it.chord_id }.distinct().size, "原和弦成员仍共享一个和弦标识")
+        val newNote = events.first { it.note_id == inserted.noteId }
+        assertEquals("C4", newNote.pitch_name)
+        assertEquals(480L, newNote.onset_tick)
+        assertNull(newNote.chord_id)
+        val d4 = events.first { it.pitch_name == "D4" }
+        assertEquals(960L, d4.onset_tick, "原和弦后的 D4 顺延")
+        assertEquals(2400L, inserted.score.measures[0].duration_ticks)
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(inserted.score).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedChord = reparsed.measures[0].voices[0].events.filter { it.chord_id != null }
+        assertEquals(3, reparsedChord.size)
+        assertEquals(setOf("C4", "E4", "G4"), reparsedChord.map { it.pitch_name }.toSet())
+        assertTrue(reparsed.measures[0].voices[0].events.any { it.note_id == inserted.noteId })
+        assertTrue(reparsed.measures[0].voices[0].events.any { it.pitch_name == "C4" && it.onset_tick == 480L && it.chord_id == null })
+    }
+
+    @Test
+    fun insertNoteRejectsRestGraceUnknownAndZeroDuration() {
+        val score = MusicXmlScoreParser().parse(deleteChordXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val rest = score.measures[0].voices[0].events.first { it.is_rest }
+        assertNull(ProofreadingEdits.insertNote(score, rest.note_id, before = true), "休止符不能作锚点")
+        assertNull(ProofreadingEdits.insertNote(score, "no-such-note", before = false))
+
+        val d4 = score.measures[0].voices[0].events.first { it.pitch_name == "D4" }
+        fun editTarget(copy: com.guitarscore.contract.Event): com.guitarscore.contract.Score = score.copy(
+            measures = score.measures.map { measure ->
+                measure.copy(
+                    voices = measure.voices.map { voice ->
+                        voice.copy(events = voice.events.map { if (it.note_id == d4.note_id) copy else it })
+                    },
+                )
+            },
+        )
+        assertNull(
+            ProofreadingEdits.insertNote(editTarget(d4.copy(is_grace = true, duration_tick = 0)), d4.note_id, before = true),
+            "装饰音不能作锚点",
+        )
+        assertNull(
+            ProofreadingEdits.insertNote(editTarget(d4.copy(duration_tick = 0)), d4.note_id, before = false),
+            "零时值不能插入",
+        )
+    }
+
 }

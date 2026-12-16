@@ -82,6 +82,7 @@ internal fun ProofreadingScreen(
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
     onDeleteNote: (String) -> Unit,
+    onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
@@ -167,6 +168,7 @@ internal fun ProofreadingScreen(
                 onToggleAck = onToggleAck,
                 onTransposeNote = onTransposeNote,
                 onDeleteNote = onDeleteNote,
+                onInsertNote = onInsertNote,
                 onSetNoteDuration = onSetNoteDuration,
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
                 onAdoptStringNumber = onAdoptStringNumber,
@@ -426,6 +428,7 @@ private fun ReadyPanel(
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
     onDeleteNote: (String) -> Unit,
+    onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
@@ -523,6 +526,10 @@ private fun ReadyPanel(
                     ticksPerQuarter = model.score.ticks_per_quarter,
                     onTranspose = onTransposeNote,
                     onDelete = { onDeleteNote(selectedId) },
+                    onInsert = { before ->
+                        val newId = onInsertNote(selectedId, before)
+                        if (newId != null) selectedNoteId = newId
+                    },
                     onSetDuration = onSetNoteDuration,
                 )
             }
@@ -893,6 +900,7 @@ private fun NoteEditControls(
     ticksPerQuarter: Int,
     onTranspose: (String, Int) -> Unit,
     onDelete: () -> Unit,
+    onInsert: (Boolean) -> Unit,
     onSetDuration: (String, Long) -> Unit,
 ) {
     val midi = pitchMidi ?: 0
@@ -942,6 +950,21 @@ private fun NoteEditControls(
             text = if (isRest) "删除休止" else "删除此音",
             enabled = true,
             onClick = onDelete,
+        )
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(text = "缺音", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
+        SmallButton("前插一个音", pitchEditable) { onInsert(true) }
+        SmallButton("后插一个音", pitchEditable) { onInsert(false) }
+        BasicText(
+            text = "复制所选音的音高与时值，插入后自动选中；休止/装饰音不可作锚点",
+            style = TextStyle(fontSize = 10.sp, color = MUTED),
+            modifier = Modifier.weight(1f),
         )
     }
 }

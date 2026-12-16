@@ -230,6 +230,9 @@ fun issueKey(issue: Issue): String =
 fun canFixSlurAsTie(issue: Issue): Boolean =
     issue.severity == IssueSeverity.ERROR && issue.code == IssueCodes.SLUR_PITCH_SAME && issue.note_id != null
 
+/** 在所选音前/后插入一个同音高、同时值的新音：返回新乐谱与新音的 `note_id`。 */
+data class InsertedNote(val score: Score, val noteId: String)
+
 /**
  * P3 manual proofreading action: reinterpret a same-pitch slur as a tie (F-03).
  *
@@ -462,6 +465,135 @@ object ProofreadingEdits {
             measures = retimed,
             slurs = score.slurs.filter { it.slur_id !in removedSlurIds },
         )
+    }
+
+    /**
+     * 在所选音之前或之后插入一个“缺音”：复制所选音的音高拼写与时值，清理和弦/延音线/
+     * 连音线/指法等音外信息，再按目标位置顺延同一小节内该声部后续事件。
+     *
+     * 位置规则：
+     * - `before = true`：新音落在所选音的 onset，该声部从所选音起的所有事件后移一个时值；
+     *   同 onset 的和弦成员一起后移，和弦关系不变。
+     * - `before = false`：新音落在所选音结束处，该声部从该处起的所有事件后移一个时值；
+     *   所选音所在和弦的其他成员不后移，新音是独立音，不进入和弦。
+     * - 新音时长等于所选音时长，不复制和弦、延音线、连音线、指法、力度、技法等。
+     * - 其他声部不移动；所在小节长度按内容重算，后续小节 `start_tick` 顺延。
+     * - 插入后对所在小节重新归一化临时记号，新音按当前作用域补必要记号。
+     *
+     * 新 `note_id` 使用 `n{part}-{measure}-{seq}`，seq 取同小节同声部最大值 + 1，
+     * 导出时排在原文档音符之后，再导入应保持这个标识。休止符、装饰音、未知 id
+     * 或非法时值返回 null。
+     */
+    fun insertNote(score: Score, anchorNoteId: String, before: Boolean): InsertedNote? {
+        var measureIndex = -1
+        var voiceIndex = -1
+        var target: Event? = null
+        for (mi in score.measures.indices) {
+            val measure = score.measures[mi]
+            for (vi in measure.voices.indices) {
+                val found = measure.voices[vi].events.firstOrNull { it.note_id == anchorNoteId }
+                if (found != null) {
+                    measureIndex = mi
+                    voiceIndex = vi
+                    target = found
+                    break
+                }
+            }
+            if (target != null) break
+        }
+        val anchor = target ?: return null
+        if (anchor.is_rest || anchor.is_grace || anchor.pitch_midi == null || anchor.duration_tick <= 0) {
+            return null
+        }
+
+        val measure = score.measures[measureIndex]
+        val voice = measure.voices[voiceIndex]
+        val insertAt = if (before) anchor.onset_tick else anchor.onset_tick + anchor.duration_tick
+        val allNoteIds = score.measures
+            .flatMap { it.voices }
+            .flatMap { it.events }
+            .mapTo(HashSet()) { it.note_id }
+        val partNumber = NOTE_SEQUENCE.matchEntire(anchor.note_id)?.groupValues?.get(1)?.toIntOrNull()
+            ?: score.parts.indexOfFirst { it.part_id == voice.part_id }
+                .let { if (it >= 0) it + 1 else 1 }
+        val samePart = Regex("""^n${partNumber}-${measureIndex}-(\d+)$""")
+        var seq = (measure.voices
+            .flatMap { it.events }
+            .mapNotNull { samePart.matchEntire(it.note_id)?.groupValues?.get(1)?.toIntOrNull() }
+            .maxOrNull() ?: 0) + 1
+        var newId = "n$partNumber-$measureIndex-$seq"
+        while (newId in allNoteIds) {
+            seq += 1
+            newId = "n$partNumber-$measureIndex-$seq"
+        }
+        val newEvent = Event(
+            note_id = newId,
+            measure_index = measureIndex,
+            voice_index = voice.voice_index,
+            staff_index = anchor.staff_index,
+            onset_tick = insertAt,
+            duration_tick = anchor.duration_tick,
+            pitch_midi = anchor.pitch_midi,
+            pitch_name = anchor.pitch_name,
+            step = anchor.step,
+            alter = anchor.alter,
+            octave = anchor.octave,
+            accidental_display = null,
+            is_rest = false,
+            is_grace = false,
+            grace_steal_time = null,
+            chord_id = null,
+            tie = null,
+            slur_ids = emptyList(),
+            articulations = emptyList(),
+            ornaments = emptyList(),
+            techniques = null,
+            dynamics = null,
+            velocity = null,
+            stem_direction = null,
+            beam_group_id = null,
+            string_id = null,
+            fret = null,
+            left_finger = null,
+            right_finger = null,
+            fingering_confidence = null,
+            fingering_source = null,
+            review_status = null,
+        )
+        val shifted = voice.events.map { event ->
+            if (event.onset_tick >= insertAt) {
+                event.copy(onset_tick = event.onset_tick + anchor.duration_tick)
+            } else {
+                event
+            }
+        } + newEvent
+        val newVoice = voice.copy(
+            events = shifted.sortedWith(compareBy({ it.onset_tick }, { it.note_id })),
+        )
+        val newVoices = measure.voices.mapIndexed { index, item ->
+            if (index == voiceIndex) newVoice else item
+        }
+        val contentEnd = newVoices
+            .flatMap { it.events }
+            .maxOfOrNull { it.onset_tick + it.duration_tick }
+        val newMeasure = measure.copy(
+            duration_ticks = contentEnd ?: measure.duration_ticks,
+            voices = newVoices,
+        )
+        val newMeasures = score.measures.mapIndexed { index, item ->
+            if (index == measureIndex) newMeasure else item
+        }
+        var start = 0L
+        val retimed = newMeasures.map { item ->
+            val withStart = item.copy(start_tick = start)
+            start += withStart.duration_ticks
+            withStart
+        }
+        val candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = retimed,
+        )
+        return InsertedNote(normalizeAccidentals(candidate, measureIndex), newId)
     }
 
     /** 和弦头被删后，把同一个 chord_id 的剩余成员重新锚到一个仍存在的音上。 */
