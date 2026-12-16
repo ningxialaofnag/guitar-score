@@ -37,6 +37,34 @@ data class MetadataTranslation(
     val composer: String? = null,
 )
 
+/**
+ * 随包五首示范曲的人工核对译文。内置曲目离线可用，并且避免机器把
+ * 「Si menor」（B 小调）误译成「降B小调」这类会误导演奏者的结果。
+ * 用户导入的曲目不走这张表，仍由在线翻译补齐。
+ */
+internal val bundledMetadataTranslations: Map<String, MetadataTranslation> = mapOf(
+    "sor-op60-no1-c-major" to MetadataTranslation(
+        title = "C大调练习曲（作品60号第1首）",
+        composer = "费尔南多·索尔（1778–1839）",
+    ),
+    "giuliani-op1-no1-c-major" to MetadataTranslation(
+        title = "C大调琶音练习曲（作品1号）",
+        composer = "毛罗·朱利亚尼（1781–1829）",
+    ),
+    "tarrega-lagrima-e" to MetadataTranslation(
+        title = "泪（前奏曲）",
+        composer = "弗朗西斯科·塔雷加（1852–1909）",
+    ),
+    "tarrega-adelita-e-minor" to MetadataTranslation(
+        title = "阿德丽塔（马祖卡舞曲）",
+        composer = "弗朗西斯科·塔雷加（1852–1909）",
+    ),
+    "sor-b-minor-study" to MetadataTranslation(
+        title = "B小调练习曲（据索尔）",
+        composer = "费尔南多·索尔（1778–1839）",
+    ),
+)
+
 /** 返回 MyMemory 的原始 JSON；网络/HTTP 失败返回 null（由调用方退回原文）。 */
 expect fun fetchMetadataTranslationJson(text: String): String?
 

@@ -190,6 +190,21 @@ class MetadataTranslationTest {
     }
 
     @Test
+    fun bundled_scores_have_curated_accurate_translations() {
+        val ids = BundledLibrary.entries.map { it.id }.toSet()
+        assertEquals(ids, bundledMetadataTranslations.keys, "五首内置示范曲都应有核对译文")
+        assertEquals(
+            "B小调练习曲（据索尔）",
+            bundledMetadataTranslations["sor-b-minor-study"]?.title,
+            "Si menor 应译 B 小调，不能交给机器译成降B小调",
+        )
+        for (entry in BundledLibrary.entries) {
+            val tr = bundledMetadataTranslations.getValue(entry.id)
+            assertTrue(!tr.title.isNullOrBlank() && !tr.composer.isNullOrBlank())
+        }
+    }
+
+    @Test
     fun in_memory_settings_remember_translation_mode_and_cache() {
         val settings = InMemoryScoreAnnotationSettings()
         assertEquals(MetadataTranslationMode.ORIGINAL, metadataTranslationModeFromWire(settings.loadTranslationMode()))

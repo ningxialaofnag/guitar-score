@@ -486,7 +486,11 @@ fun GuitarScoreApp(
         mutableStateOf(metadataTranslationModeFromWire(annotationSettings.loadTranslationMode()))
     }
     var translationCache by remember {
-        mutableStateOf(decodeMetadataTranslationCache(annotationSettings.loadTranslationCache()))
+        // 内置曲目使用人工核对译文（覆盖旧缓存）；用户导入曲目沿用已缓存译文。
+        mutableStateOf(
+            decodeMetadataTranslationCache(annotationSettings.loadTranslationCache()) +
+                bundledMetadataTranslations,
+        )
     }
     var translationBusy by remember { mutableStateOf(false) }
     var translationNotice by remember { mutableStateOf<String?>(null) }
