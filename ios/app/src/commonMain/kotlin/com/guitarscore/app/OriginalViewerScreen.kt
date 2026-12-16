@@ -41,16 +41,15 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.guitarscore.app.omr.DecodedPageImage
-import com.guitarscore.app.omr.decodeRecognitionPage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * 原乐谱只读查看器（整改 E）：PDF 每页在本机栅格到 2400 宽（与识别口径一致），
- * 图片按原像素解码；只做显示与翻页/跳页/缩放，不写回任何原文件。
+ * 原乐谱只读查看器（整改 E）：PDF 按当前显示宽度从矢量源重栅格（与识别链的
+ * 2400 px 固定栅格分开），图片按原像素解码；只做显示与翻页/跳页/缩放，不写回原文件。
  */
 @Composable
 internal fun OriginalViewerScreen(
@@ -65,22 +64,11 @@ internal fun OriginalViewerScreen(
 ) {
     val lastPage = (entry.pageCount - 1).coerceAtLeast(0)
     var page by remember(entry.id) { mutableStateOf(initialPage.coerceIn(0, lastPage)) }
-    var decoded by remember(entry.id) { mutableStateOf<DecodedPageImage?>(null) }
-    var error by remember(entry.id) { mutableStateOf<String?>(null) }
     var zoom by remember(entry.id) { mutableStateOf(1f) }
     var exportMessage by remember(entry.id) { mutableStateOf<String?>(null) }
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
 
-    LaunchedEffect(entry.id, page) {
-        decoded = null
-        error = null
-        val result = withContext(Dispatchers.Default) {
-            runCatching { decodeRecognitionPage(bytes, entry.name, page) }
-        }
-        result.onSuccess { decoded = it }
-            .onFailure { error = it.message ?: it::class.simpleName ?: "解码失败" }
-    }
     LaunchedEffect(entry.id, page) {
         zoom = 1f
         hScroll.scrollTo(0)
@@ -182,21 +170,40 @@ internal fun OriginalViewerScreen(
                 .background(CARD),
             contentAlignment = Alignment.Center,
         ) {
-            when {
-                error != null -> BasicText(
-                    text = "原乐谱页面解码失败：$error",
-                    style = TextStyle(fontSize = 15.sp, color = Color(0xFFB3261E)),
-                )
-                decoded == null -> BasicText(
-                    text = "正在解码第 ${page + 1} 页…",
-                    style = TextStyle(fontSize = 15.sp, color = MUTED),
-                )
-                else -> {
-                    val image = decoded!!
-                    BoxWithConstraints(Modifier.fillMaxSize().padding(10.dp)) {
-                        val density = LocalDensity.current
-                        val viewportW = with(density) { maxWidth.toPx() }
-                        val viewportH = with(density) { maxHeight.toPx() }
+            BoxWithConstraints(Modifier.fillMaxSize().padding(10.dp)) {
+                val density = LocalDensity.current
+                val viewportW = with(density) { maxWidth.toPx() }
+                val viewportH = with(density) { maxHeight.toPx() }
+                val targetWidth = originalPageRenderWidth(viewportW, zoom)
+                // 换页/换谱重建这两项，旧页不会短暂显示在新页上。
+                var displayed by remember(entry.id, page) { mutableStateOf<DisplayPageImage?>(null) }
+                var error by remember(entry.id, page) { mutableStateOf<String?>(null) }
+                LaunchedEffect(entry.id, page, targetWidth) {
+                    if (!originalPageNeedsRerender(displayed?.width, targetWidth)) return@LaunchedEffect
+                    // 连续点 + / − 时只渲染最后一次落档的宽度。
+                    delay(120)
+                    error = null
+                    val result = withContext(Dispatchers.Default) {
+                        runCatching {
+                            renderOriginalPageForDisplay(bytes, entry.name, page, targetWidth)
+                        }
+                    }
+                    result.onSuccess { displayed = it }
+                        .onFailure { error = it.message ?: it::class.simpleName ?: "渲染失败" }
+                }
+                when {
+                    displayed == null && error != null -> BasicText(
+                        text = "原乐谱页面渲染失败：$error",
+                        style = TextStyle(fontSize = 15.sp, color = Color(0xFFB3261E)),
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                    displayed == null -> BasicText(
+                        text = "正在渲染第 ${page + 1} 页…",
+                        style = TextStyle(fontSize = 15.sp, color = MUTED),
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                    else -> {
+                        val image = displayed!!
                         val fit = if (image.width > 0 && image.height > 0) {
                             min(viewportW / image.width, viewportH / image.height)
                         } else {
@@ -262,7 +269,8 @@ internal fun OriginalViewerScreen(
             ViewerPill("＋", enabled = zoom < 4f) { zoom = (zoom * 1.25f).coerceAtMost(4f) }
         }
         BasicText(
-            text = "原乐谱只读；缩放/翻页不会改动原文件。PDF 按 2400 px 宽栅格显示，不是矢量缩放。",
+            text = "原乐谱只读；翻页/缩放不改原文件。PDF 按显示宽度从矢量重栅格" +
+                "（最高 ${ORIGINAL_DISPLAY_MAX_RENDER_WIDTH} px 宽）；图片按原像素显示。",
             style = TextStyle(fontSize = 11.sp, color = MUTED),
             modifier = Modifier.padding(top = 4.dp),
         )

@@ -43,12 +43,22 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(TRANSLATION_CACHE_KEY, text).apply()
     }
 
+    override fun loadOriginalPage(originalId: String): Int =
+        prefs.getString(ORIGINAL_PAGE_PREFIX + originalId, null)?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+
+    override fun saveOriginalPage(originalId: String, page: Int) {
+        prefs.edit()
+            .putString(ORIGINAL_PAGE_PREFIX + originalId, page.coerceAtLeast(0).toString())
+            .apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
         const val KEEP_AWAKE_KEY: String = "score_keep_awake"
         const val TRANSLATION_MODE_KEY: String = "score_translation_mode"
         const val TRANSLATION_CACHE_KEY: String = "score_translation_cache"
+        const val ORIGINAL_PAGE_PREFIX: String = "original_page_"
     }
 }
 

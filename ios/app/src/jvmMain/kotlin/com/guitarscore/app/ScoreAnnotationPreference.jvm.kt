@@ -10,6 +10,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var level: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL
     private var translationMode: String = MetadataTranslationMode.ORIGINAL.wire
     private var translationCache: String? = null
+    private val originalPages = mutableMapOf<String, Int>()
 
     override fun load(): AnnotationLevel = level
 
@@ -27,6 +28,13 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveTranslationCache(text: String) {
         translationCache = text
+    }
+
+    override fun loadOriginalPage(originalId: String): Int =
+        originalPages[originalId]?.coerceAtLeast(0) ?: 0
+
+    override fun saveOriginalPage(originalId: String, page: Int) {
+        originalPages[originalId] = page.coerceAtLeast(0)
     }
 }
 

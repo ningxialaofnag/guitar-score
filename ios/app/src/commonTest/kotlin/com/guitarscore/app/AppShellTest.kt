@@ -167,6 +167,14 @@ class LaunchArgumentsTest {
     }
 
     @Test
+    fun parses_original_demo_name() {
+        assertEquals("manual.pdf", LaunchArguments.parseOriginalDemoName(listOf("--original-demo", "manual.pdf")))
+        assertEquals(null, LaunchArguments.parseOriginalDemoName(listOf("--original-demo")))
+        assertEquals(null, LaunchArguments.parseOriginalDemoName(listOf("--original-demo", "  ")))
+        assertEquals(null, LaunchArguments.parseOriginalDemoName(emptyList()))
+    }
+
+    @Test
     fun parses_omr_preview_auto_flag() {
         assertTrue(LaunchArguments.parseOmrPreviewAuto(listOf("--omr-preview", "--omr-preview-auto")))
         assertTrue(!LaunchArguments.parseOmrPreviewAuto(listOf("--omr-preview")))

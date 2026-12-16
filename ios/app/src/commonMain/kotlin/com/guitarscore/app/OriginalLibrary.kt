@@ -50,6 +50,36 @@ internal fun parseOriginalLinkKey(key: String): Pair<String, Int>? {
 internal fun originalLinkKey(originalId: String, pageIndex: Int): String =
     if (pageIndex == 0) originalId else "$originalId$ORIGINAL_PAGE_LINK_SEPARATOR$pageIndex"
 
+/**
+ * 原乐谱查看器的起始页：本次会话的内存值优先；冷启动从偏好里取持久化页号；
+ * 再按当前页数夹紧（内容哈希 id 不变，页数理论上不变，但偏好可能来自旧版本/坏数据）。
+ */
+internal fun originalInitialViewerPage(
+    sessionPages: Map<String, Int>,
+    settings: ScoreAnnotationSettings,
+    originalId: String,
+    pageCount: Int,
+): Int {
+    val last = (pageCount - 1).coerceAtLeast(0)
+    return (sessionPages[originalId] ?: settings.loadOriginalPage(originalId)).coerceIn(0, last)
+}
+
+/**
+ * 记下查看器当前页：会话内存与持久化偏好同时更新（跨重启记页）；
+ * 越界页不写入，返回给调用方的值已夹紧。
+ */
+internal fun rememberOriginalViewerPage(
+    sessionPages: Map<String, Int>,
+    settings: ScoreAnnotationSettings,
+    originalId: String,
+    page: Int,
+    pageCount: Int,
+): Map<String, Int> {
+    val safe = page.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+    settings.saveOriginalPage(originalId, safe)
+    return sessionPages + (originalId to safe)
+}
+
 data class OriginalFileRef(val id: String, val name: String)
 
 /**

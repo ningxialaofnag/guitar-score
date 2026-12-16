@@ -222,6 +222,9 @@ object LaunchArguments {
     /** 调试/验收：`--scan-demo` 用随包的 TestPages/scan-photo.jpg 跑一遍「扫描原乐谱」的裁剪与转 PDF（模拟器无相机）。 */
     const val SCAN_DEMO_FLAG = "--scan-demo"
 
+    /** 调试/验收：`--original-demo <原谱文件名>` 启动直接打开该原乐谱查看器（无头验收记页/重栅格用）。 */
+    const val ORIGINAL_DEMO_FLAG = "--original-demo"
+
     /** 调试/验收：启动即打开「设置」页（无头模拟器截图验收用）。 */
     const val SETTINGS_FLAG = "--settings"
 
@@ -313,6 +316,13 @@ object LaunchArguments {
     /** 调试/验收用：`--scan-demo` 跑扫描原乐谱的照片→PDF 流程（不打开相机）。 */
     fun parseScanDemo(args: List<String>): Boolean = SCAN_DEMO_FLAG in args
 
+    /** 调试/验收用：`--original-demo <文件名>` 指定启动要打开的原乐谱。 */
+    fun parseOriginalDemoName(args: List<String>): String? {
+        val index = args.indexOf(ORIGINAL_DEMO_FLAG)
+        if (index < 0) return null
+        return args.getOrNull(index + 1)?.takeIf { it.isNotBlank() }
+    }
+
     /** 调试/验收用：`--settings` 启动直接进设置页。 */
     fun parseSettings(args: List<String>): Boolean = SETTINGS_FLAG in args
 
@@ -401,6 +411,7 @@ fun GuitarScoreApp(
     initialImportChooser: Boolean = false,
     initialImportSource: RecognitionSource? = null,
     initialScanDemo: Boolean = false,
+    initialOriginalDemo: String? = null,
     initialSettings: Boolean = false,
     initialAnnotationLevel: AnnotationLevel? = null,
     initialAbout: Boolean = false,
@@ -985,6 +996,13 @@ fun GuitarScoreApp(
                 }
             }
         }
+    }
+
+    // 调试/验收：等原乐谱列表读完后按文件名直接打开查看器（与 --open <曲库 id> 同性质）。
+    LaunchedEffect(initialOriginalDemo, originalEntries) {
+        val wanted = initialOriginalDemo ?: return@LaunchedEffect
+        val entry = originalEntries.firstOrNull { it.name == wanted } ?: return@LaunchedEffect
+        if (selectedOriginal == null) selectedOriginal = entry
     }
 
     val allEntries = BundledLibrary.entries + userEntries
@@ -1726,6 +1744,8 @@ fun GuitarScoreApp(
                         runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                     }
                     originalPages = originalPages - original.id
+                    // 原谱删除后下次同名内容再导入从第 1 页开始，不继承旧页号。
+                    annotationSettings.saveOriginalPage(original.id, 0)
                 }
             },
             onExport = { entry ->
@@ -2005,9 +2025,23 @@ fun GuitarScoreApp(
                 OriginalViewerScreen(
                     entry = original,
                     bytes = bytes,
-                    initialPage = originalPages[original.id] ?: 0,
+                    // 跨重启记页：本次会话先看内存，冷启动从偏好里取；越界由查看器按页数夹紧。
+                    initialPage = originalInitialViewerPage(
+                        originalPages,
+                        annotationSettings,
+                        original.id,
+                        original.pageCount,
+                    ),
                     linkedScoreTitles = allEntries.associate { it.id to it.title },
-                    onPageChange = { page -> originalPages = originalPages + (original.id to page) },
+                    onPageChange = { page ->
+                        originalPages = rememberOriginalViewerPage(
+                            originalPages,
+                            annotationSettings,
+                            original.id,
+                            page,
+                            original.pageCount,
+                        )
+                    },
                     onOpenScore = { scoreId ->
                         selectedOriginal = null
                         selectedId = scoreId

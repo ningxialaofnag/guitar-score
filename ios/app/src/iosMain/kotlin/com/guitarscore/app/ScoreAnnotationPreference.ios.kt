@@ -52,12 +52,22 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = TRANSLATION_CACHE_KEY)
     }
 
+    override fun loadOriginalPage(originalId: String): Int =
+        defaults.stringForKey(originalPageKey(originalId))?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+
+    override fun saveOriginalPage(originalId: String, page: Int) {
+        defaults.setObject(page.coerceAtLeast(0).toString(), forKey = originalPageKey(originalId))
+    }
+
+    private fun originalPageKey(originalId: String): String = ORIGINAL_PAGE_PREFIX + originalId
+
     private companion object {
         const val KEY: String = "com.guitarscore.annotation.level"
         const val TAB_RHYTHM_KEY: String = "com.guitarscore.tab.rhythm"
         const val KEEP_AWAKE_KEY: String = "com.guitarscore.keep.awake"
         const val TRANSLATION_MODE_KEY: String = "com.guitarscore.translation.mode"
         const val TRANSLATION_CACHE_KEY: String = "com.guitarscore.translation.cache"
+        const val ORIGINAL_PAGE_PREFIX: String = "com.guitarscore.original.page."
     }
 }
 

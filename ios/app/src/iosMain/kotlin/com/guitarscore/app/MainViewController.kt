@@ -30,6 +30,7 @@ fun MainViewController(): UIViewController {
     val importChooser = LaunchArguments.parseImportChooser(arguments)
     val importSource = LaunchArguments.parseImportSource(arguments)
     val scanDemo = LaunchArguments.parseScanDemo(arguments)
+    val originalDemo = LaunchArguments.parseOriginalDemoName(arguments)
     val settings = LaunchArguments.parseSettings(arguments)
     val annotationLevel = LaunchArguments.parseAnnotationLevel(arguments)
     val about = LaunchArguments.parseAbout(arguments)
@@ -60,6 +61,7 @@ fun MainViewController(): UIViewController {
             initialImportChooser = importChooser,
             initialImportSource = importSource,
             initialScanDemo = scanDemo,
+            initialOriginalDemo = originalDemo,
             initialSettings = settings,
             initialAnnotationLevel = annotationLevel,
             initialAbout = about,

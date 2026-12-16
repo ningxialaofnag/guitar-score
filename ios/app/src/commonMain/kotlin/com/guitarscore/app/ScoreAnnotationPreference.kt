@@ -48,6 +48,14 @@ interface ScoreAnnotationSettings {
     fun loadTranslationCache(): String? = null
 
     fun saveTranslationCache(text: String) {}
+
+    /**
+     * 原乐谱查看器上次看到的页（0 起，默认 0）。按原谱 id 记，跨重启保留；
+     * 原谱来自内容哈希，同一 id 页数不变，调用方仍按当前页数夹紧。
+     */
+    fun loadOriginalPage(originalId: String): Int = 0
+
+    fun saveOriginalPage(originalId: String, page: Int) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -118,6 +126,7 @@ class InMemoryScoreAnnotationSettings(
         val text = encodeMetadataTranslationCache(initialTranslationCache)
         if (initialTranslationCache.isEmpty()) null else text
     }
+    private val originalPages = mutableMapOf<String, Int>()
 
     override fun load(): AnnotationLevel = level
 
@@ -147,5 +156,12 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveTranslationCache(text: String) {
         translationCache = text
+    }
+
+    override fun loadOriginalPage(originalId: String): Int =
+        originalPages[originalId]?.coerceAtLeast(0) ?: 0
+
+    override fun saveOriginalPage(originalId: String, page: Int) {
+        originalPages[originalId] = page.coerceAtLeast(0)
     }
 }
