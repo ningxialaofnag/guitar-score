@@ -228,7 +228,7 @@
 | W4–W6 | 18–32 | 1 | 0 | 1 | `░░░░░░░░░░` 0% |
 | **合计** | 0–32 | **41** | **39** | **2** | `██████████` 95% |
 
-> 2026-12-16（T-0301/T-0306 整改 A-2b）：新增 AnnotationLevel.TAB_ONLY（仅六线谱视图，隐藏五线谱并按六线谱高重排）、三连音 3（按 duration_tick 推断，五线谱/六线谱两侧各标）、RenderRules.show_tab_rhythm（默认开，设置页可关）与设置页指法图例；引擎 0.36.0、渲染规则 1.4.0、规则 1.23.0、contracts 未改。测试：layout 294→301、ui 106→108、ios/app 287→288；主仓 jvmTest 1633 + 工具 35 = 1668 项 0 失败；视觉 33/33、0 px（旧 31 张逐文件未变，新增 32-tab-only/33-tab-triplet，基线 873,544→934,876 字节）；iOS arm64 / Android debug 编译通过；G0 A3 1565c9f、A7 cd4d051、A4 c94ebf0 通过。限制：A-4 推弦/预读仍缺 contracts 字段未做；TAB_ONLY 不画调号/拍号；三连音仅按 duration 推断；TAB 节奏开关只在渲染层；A-5 图例为设置页文字、左右手独立开关未做；未上 iPad 点验。见 docs/handoff/rectification-a2b.md、docs/rectification/STATUS.md。
+> 2026-12-16（T-0301/T-0306 整改 A-2c，用户反馈）：左手圈号 ①②③④ 的圈大小保留，圈内数字放大——Bravura fingering 墨迹实测约 0.383 em，RenderRules.finger_ring_digit_em_ratio 0.78→1.75（只用于 SMuFL 字体），正文回退新增 finger_ring_fallback_digit_em_ratio=0.78；渲染规则 1.4.0→1.5.0，contracts/LayoutRules/ENGINE_VERSION 未改。测试：ui 108→110（+2 字号比断言），主仓 jvmTest 1633→1635 + 工具 35 = 1670 项 0 失败；视觉 33/33、0 px，28 张含圈号基线重出、5 张不变，934,876→954,823 字节；iOS arm64/Android debug 编译通过；G0 A3 1f74250（3 文件/66 行）、A7 bb8d600（28 文件/0 行，图片不计）通过。限制：只改圈内 1–4 数字，圆环/品位数字不变；1x 预览数字已接近内缘，未上 iPad 真机；正文回退未做像素验证。见 docs/handoff/rectification-a2c.md、docs/rectification/STATUS.md。
 >
 > 更新：2026-12-16 · 逐卡明细见 [docs/PROGRESS.md](docs/PROGRESS.md)
 <!-- PROGRESS:END -->
