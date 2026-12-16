@@ -4314,6 +4314,47 @@ L-D6g 把装饰音从「0 tick 什么都不画」补成独立列 + 小符头 + �
   `RendererContractTest.kt`、`core-test/visual`（`VisualMain.kt`、基线 5 张重出 + 新增
   第 30 张、README/脚本计数）、`docs/handoff/tab-arcs.md`（新）。
 
+### ADR-080：和弦名用可选 `Score.harmonies`，排版锚 `event_x`，人工输入走点选调色板（T-0301）
+
+- 状态：已采用（2026-12-16）
+- 背景：用户提供的吉他 TAB 参考图里，五线谱上方有和弦名；L-D15 后延音/连音/技法字母
+  已齐，但 `Score` 与 MusicXML 都还没有和弦标记。下一批本来要做指板网格图，但先让
+  和弦名从导入、排版、渲染到校对页输入闭环，指板图留到后续独立一批。
+- 决定：
+  1. 契约 **1.3.0**（**RFC-2026-006**，MINOR 可选字段）：`Score` 末尾新增
+     `harmonies: List<HarmonyMark> = emptyList()`；`HarmonyMark` 含
+     `measure_index`/`tick_in_measure`/`text`/`root_step`/`root_alter`/`kind`/
+     `kind_text`/`bass_step`/`bass_alter`。根音与 kind 是必填（只有 function 或
+     degree 的 `<harmony>` 不映射，整条进 unparsed），低音可选；旧 1.2.0 数据仍合法。
+  2. MusicXML 解析/导出只映射 `root`/`kind`/`bass`/`offset`；`<degree>`/`<frame>`/
+     `<staff>`/`<function>` 不支持，整条 `<harmony>` 原文进 `unparsed_nodes`，绝不解析
+     半个。显示名统一由 `HarmonyText.format` 生成（解析器与人工输入共用）；导出把
+     `<harmony>` 写在小节开头，非零 tick 用 `<offset>`（导出 divisions == TPQ）。
+  3. 和弦名是**谱面级**标记，没有 part 归属；横向必须锚在列上（F-04），没有独立拍位 x：
+     取所在小节 `onset <= tick` 的最后一列，左边缘贴 `event_x`；两列之间吸附前一列，
+     没有列的空小节/越界小节不画。纵向从五线谱首线起压过所有相交字形的最高点，再留
+     `chord_symbol_gap_spaces`；盒宽用保守字符宽，相交的多个和弦名向上叠层。
+  4. 新开放 kind `chord_symbol`；渲染层用正文字体**左对齐**，不按盒宽居中。`LayoutRules`
+     1.21.0、`ENGINE_VERSION` 0.32.0；`RenderRules` 不变。
+  5. 校对页人工输入不弹系统键盘：时值弹层的「和弦」行打开面板，根音/升降/性质/低音
+     点选，写入/删除；`ProofreadingEdits.setHarmony` 校验并替换同位置和弦（相同 no-op），
+     `deleteHarmony` 删除；所有编辑走既有撤销/重做。有和弦的音不显示时值徽标，避免它
+     遮住和弦名。小节删除/拆分/合并/插空小节同步 remap `harmonies`。
+- 依据：新增/修改 13 个测试，全仓 `jvmTest` 1593→1606 项 0 失败；新增视觉
+  `31-chord-symbols`，旧 30 张未变，31/31 0 px；iOS arm64 与 Android debug 编译通过；
+  Android Pixel Tablet API 36 模拟器真实点击写入、保存取回 MusicXML、删除、撤销。
+- 后果：导入带 `<harmony>` 的谱面与校对页人工标记都能显示和弦名；无和弦的谱面几何与
+  旧版逐位一致。代价是可见性依赖 MusicXML 或人工输入（OMR 仍不识别和弦名），人工输入
+  只有 12 种性质且不能键入任意文本；和弦名不做横向间距推挤，密集处只向上叠层；`<degree>`
+  等高级和弦信息不显示但原文保留；iPad 真机未重新点验，Android 仅在模拟器上验证。
+  详见 `docs/handoff/chord-symbols.md`。
+- 影响：`contracts/`（`Model.kt`、`score.schema.json`、版本头/快照）、
+  `core/musicxml`（`MusicXmlParser.kt`、`MusicXmlExporter.kt`、`HarmonyText.kt`、测试）、
+  `core/layout`（`GlyphFactory.kt`、`LayoutRules.kt`、`ScoreLayoutEngine.kt`、测试）、
+  `ui/SystemPainter.kt`、`ios/app`（`ProofreadingEdits`、`ProofreadingDirectScreen.kt`、
+  `ProofreadingScreen.kt`、`App.kt`、测试）、`core-test/visual`（`VisualMain.kt`、新增
+  第 31 张基线、README/脚本计数）、`docs/handoff/chord-symbols.md`（新）。
+
 ## 与冻结项的关系
 
 ADR 决定「选哪个」，冻结项（手册 F-01～F-12）决定「哪些选完就不许动」。两者配合使用：ADR-002 选完渲染方案后，`event_x` 唯一来源（F-04）等纪律才真正可执行。
