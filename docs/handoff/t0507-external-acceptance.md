@@ -11,6 +11,9 @@
 > `LSSupportsOpeningDocumentsInPlace=true`（见 `omr-import.md` §9），重新签名安装后样本仍是
 > 10/10。iPad 仍处于锁屏状态（08:15、08:17、08:18 的启动 App 均被 `Locked` 拒绝），
 > 因此 Files 里的展示位置、新调号行和 N-24 真人流程都尚未在真机目视确认；解锁后从 §1 开始。
+> **08:24 补**：同一 Release 构建在 iPad 模拟器上正常启动并进入校对页（64 音 / 0 错 / 0 警，
+> 4961 ms，调号行可见）；模拟器「文件」App 已列出本 App 的 `n24-pages` 目录及 p01–p10 共
+> 10 项（`ios-files-n24-pages-2026-12-16.png`）。真机上仍需解锁确认入口并开始 N-24。
 
 ## 0. 清单
 

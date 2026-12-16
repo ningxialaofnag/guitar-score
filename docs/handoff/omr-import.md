@@ -243,3 +243,9 @@ EOF
 - 验证：重新签名构建并安装到 iPad，安装包 `Info.plist` 两个键均为 true；安装后 App 容器里的
   `Documents/n24-pages/p01..p10.png` 仍为 10/10。设备当时锁屏，未进入「文件」App 目视确认
   目录展示，也未在 Files 里重新点选样本。
+- 模拟器补验（iPad Pro 13" M5 / iPadOS 26.5）：同一 `Info.plist` 的 Release 包安装后，
+  `--omr-demo` 正常进入校对页（64 音 / 0 错 / 0 警 / 4961 ms，调号行可见）；把样本放进
+  该 App 的 `Documents/n24-pages/` 后，在模拟器里用 `shareddocuments://<Documents 路径>`
+  打开「文件」App，页面列出目录标题 `n24-pages` 和 `p01…p10` 共 **10 项**
+  （截图 `assets/ios-files-n24-pages-2026-12-16.png`）。真机侧栏/文件选择器里的入口仍需
+  解锁后点一次确认。
