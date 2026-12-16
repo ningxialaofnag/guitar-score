@@ -3,7 +3,7 @@
   "$id": "https://guitar-score.local/contracts/schema/fingering-result.schema.json",
   "title": "FingeringResult",
   "description": "指法求解输出（方案 5.6 / 7.9）：1–3 条候选、逐音 assignment、七项代价明细、锁定标记。硬约束违反必须为 0；锁定音不得被任何候选或局部重算改动。",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -35,7 +35,7 @@ typealias LinearIndex = Int
 typealias MidiPitch = Int
 
 /** 契约文档版本（非单份乐谱的数据版本）。 */
-const val CONTRACT_VERSION: String = "1.2.0"
+const val CONTRACT_VERSION: String = "1.3.0"
 
 /** 数据模型版本。每个根对象都带 `version`，用于兼容判断。 */
 const val MODEL_VERSION: String = CONTRACT_VERSION
@@ -126,6 +126,11 @@ data class Score(
     val revision_history: List<RevisionEntry>,
     /** 无法映射进本模型的 MusicXML/识别节点，原样保留（方案 5.7）。 */
     val unparsed_nodes: List<UnparsedNode>,
+    /**
+     * 谱面和弦标记（MusicXML `<harmony>`，契约 1.3.0 新增，可选）。
+     * 位于小节级、按小节内 tick 定位，不隶属于某个声部；旧数据缺省为空。
+     */
+    val harmonies: List<HarmonyMark> = emptyList(),
 )
 
 data class ScoreMeta(
@@ -258,6 +263,32 @@ data class TimeSignature(
 data class RehearsalMark(
     val measure_index: Int,
     val text: String,
+)
+
+/**
+ * 一个和弦标记（MusicXML `<harmony>`，契约 1.3.0 新增，可选）。
+ *
+ * `text` 是谱面显示名（如 "C"、"Am"、"F#m7/E"）；`root_*` / `kind` / `bass_*`
+ * 保留 MusicXML 的结构化来源，使「解析 → 导出 → 再解析」不丢信息。没有根音的
+ * `<harmony>`（如只有 function 或自由文字）不映射，原文进 `unparsed_nodes`。
+ */
+data class HarmonyMark(
+    val measure_index: Int,
+    /** 小节内 tick 偏移；0 为小节起始。 */
+    val tick_in_measure: Tick,
+    /** 谱面显示名，非空。 */
+    val text: String,
+    /** 根音音名；来自 MusicXML `<root><root-step>`。 */
+    val root_step: PitchStep,
+    /** 根音升降：-2..2，0 为还原。 */
+    val root_alter: Int,
+    /** MusicXML `<kind>` 的取值，如 "major"、"minor-seventh"；未知时保留原值。 */
+    val kind: String,
+    /** MusicXML `<kind text="...">` 的显示文字；没有该属性时为 null。 */
+    val kind_text: String? = null,
+    /** 转位低音音名；没有 `<bass>` 时为 null。 */
+    val bass_step: PitchStep? = null,
+    val bass_alter: Int? = null,
 )
 
 data class RevisionEntry(

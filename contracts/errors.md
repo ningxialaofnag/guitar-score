@@ -1,6 +1,6 @@
 # 错误模型（errors）
 
-> 契约版本 `1.2.0` · Kotlin 声明见 [`idl/Errors.kt`](idl/Errors.kt)
+> 契约版本 `1.3.0` · Kotlin 声明见 [`idl/Errors.kt`](idl/Errors.kt)
 >
 > 原则：**能用回退/数据表达的，不要抛异常。** 异常只保留给“确实无法产出结果”或“调用方缺陷”。
 

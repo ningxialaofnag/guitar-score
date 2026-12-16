@@ -1,6 +1,6 @@
 # OmrEngine 行为契约
 
-> 契约版本 `1.2.0` · 对应 IDL [`OmrEngine.kt`](OmrEngine.kt) · 数据 schema：[`score.schema.json`](../schema/score.schema.json)
+> 契约版本 `1.3.0` · 对应 IDL [`OmrEngine.kt`](OmrEngine.kt) · 数据 schema：[`score.schema.json`](../schema/score.schema.json)
 
 ## 1. 职责边界
 
