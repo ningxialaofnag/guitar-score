@@ -2537,6 +2537,168 @@ object ProofreadingEdits {
     }
 
     /**
+     * 新建或延长一条延音线（同音相连，F-03）的阻断原因；返回 null 表示可以连。
+     *
+     * 规则：
+     * - 两端必须存在、非休止符、非装饰音，发声音高与**书写音高**（step/alter/octave）都相同；
+     * - 两端必须在同一 part、同一声部、同一谱表，且终点在乐谱顺序上晚于起点（不同时刻）；
+     * - 起点到终点之间不能再有同音高的音：延音线必须连到该声部的下一个同音；
+     * - 起点若已有 tie，只能是「仅终点」（链尾），此时延长同一条链；已经连出延音线的
+     *   起点、已经属于另一条延音线的终点都拒绝。
+     *
+     * 这也是 `addTie` 唯一的前置校验入口，避免 UI 与数据层规则不一致。
+     */
+    fun addTieBlockReason(score: Score, fromNoteId: String, toNoteId: String): String? {
+        if (fromNoteId == toNoteId) return "起点和终点不能是同一个音"
+        val from = findEvent(score, fromNoteId) ?: return "找不到起点"
+        val to = findEvent(score, toNoteId) ?: return "找不到终点"
+        if (from.is_rest || to.is_rest) return "休止符不能作延音线端点"
+        if (from.is_grace || to.is_grace) return "装饰音不能作延音线端点"
+        if (from.pitch_midi == null || to.pitch_midi == null) return "缺少音高"
+        if (from.pitch_midi != to.pitch_midi) return "延音线只能连相同音高"
+        if (from.step != to.step || from.alter != to.alter || from.octave != to.octave) {
+            return "两端书写音高不同；异名同音请用连音线"
+        }
+        var fromVoice: Triple<String, Int, Int>? = null
+        var toVoice: Triple<String, Int, Int>? = null
+        for (measure in score.measures) {
+            for (voice in measure.voices) {
+                if (voice.events.any { it.note_id == fromNoteId }) {
+                    fromVoice = Triple(voice.part_id, voice.voice_index, voice.staff_index)
+                }
+                if (voice.events.any { it.note_id == toNoteId }) {
+                    toVoice = Triple(voice.part_id, voice.voice_index, voice.staff_index)
+                }
+            }
+        }
+        if (fromVoice == null || toVoice == null) return "找不到起点或终点所在声部"
+        if (fromVoice != toVoice) return "延音线只能连同一 part、同一声部、同一谱表的音"
+        if (from.measure_index == to.measure_index && from.onset_tick == to.onset_tick) {
+            return "同一时刻的两个音不能连延音线"
+        }
+        val (fromPart, fromVoiceIndex, fromStaff) = fromVoice
+        val sameVoice = score.measures
+            .sortedBy { it.measure_index }
+            .flatMap { measure ->
+                measure.voices
+                    .filter {
+                        it.part_id == fromPart &&
+                            it.voice_index == fromVoiceIndex &&
+                            it.staff_index == fromStaff
+                    }
+                    .flatMap { it.events.sortedBy { event -> event.onset_tick } }
+            }
+        val fromIndex = sameVoice.indexOfFirst { it.note_id == fromNoteId }
+        val toIndex = sameVoice.indexOfFirst { it.note_id == toNoteId }
+        if (fromIndex < 0 || toIndex < 0) return "找不到起点或终点的顺序"
+        if (toIndex <= fromIndex) return "终点必须在起点之后"
+        val nextSamePitch = (fromIndex + 1 until toIndex)
+            .firstOrNull { sameVoice[it].pitch_midi == from.pitch_midi }
+        if (nextSamePitch != null) return "起点和终点之间还有同音高的音，延音线必须连到下一个同音"
+        val fromTie = from.tie
+        if (fromTie != null) {
+            if (fromTie.is_tie_start) return "起点已经连出延音线"
+            if (!fromTie.is_tie_stop) return "起点延音线状态不完整"
+            if (fromTie.tie_group_id.isBlank()) return "起点延音链缺少编号"
+        }
+        if (to.tie != null) return "终点已经属于另一条延音线"
+        return null
+    }
+
+    /**
+     * 在 [fromNoteId] 与 [toNoteId] 之间新建延音线，或把链尾 [fromNoteId] 延长到 [toNoteId]。
+     *
+     * - 两端都没有 tie 时新建 `tie-{from}-{to}`（冲突时追加 `#2`、`#3`…），
+     *   from 写 `is_tie_start`、to 写 `is_tie_stop`，共享同一个 `tie_group_id`；
+     * - from 是已有链的终点（stop 且非 start）时沿用原 group，把 from 变成「stop+start」、
+     *   to 变成新终点，形成三音以上的链；
+     * - 终点作为延音终点按 F-03 右手必须为空，因此会清空 to 的 `right_finger`
+     *   （不改其它指法字段与 `fingering_source`）；
+     * - 不改音高、时值、小节、连音线与 `unparsed_nodes`。
+     *
+     * 不满足 `addTieBlockReason` 时返回 null。
+     */
+    fun addTie(score: Score, fromNoteId: String, toNoteId: String): Score? {
+        if (addTieBlockReason(score, fromNoteId, toNoteId) != null) return null
+        val from = findEvent(score, fromNoteId) ?: return null
+        val to = findEvent(score, toNoteId) ?: return null
+        val existingGroup = from.tie?.tie_group_id
+        val groupId = existingGroup ?: run {
+            val used = score.measures
+                .flatMap { it.voices }
+                .flatMap { it.events }
+                .mapNotNull { it.tie?.tie_group_id }
+                .toSet()
+            val base = "tie-$fromNoteId-$toNoteId"
+            var candidate = base
+            var suffix = 1
+            while (candidate in used) {
+                suffix += 1
+                candidate = "$base#$suffix"
+            }
+            candidate
+        }
+        val fromTie = if (existingGroup != null) {
+            TieState(is_tie_start = true, is_tie_stop = true, tie_group_id = groupId)
+        } else {
+            TieState(is_tie_start = true, is_tie_stop = false, tie_group_id = groupId)
+        }
+        val toTie = TieState(is_tie_start = false, is_tie_stop = true, tie_group_id = groupId)
+        val updated = score.measures.map { measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { event ->
+                            when (event.note_id) {
+                                fromNoteId -> event.copy(tie = fromTie)
+                                toNoteId -> event.copy(tie = toTie, right_finger = null)
+                                else -> event
+                            }
+                        },
+                    )
+                },
+            )
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = updated,
+        )
+    }
+
+    /**
+     * 删除一整条延音链：把共享 [tieGroupId] 的所有事件的 `tie` 清空。
+     *
+     * 契约里一条延音链共享同一个 group id，删除其中一段会让三音以上的链断成两截，因此
+     * 这里按整条链删除（与 UI「删除此延音线」一致）。不改音高、时值与其他字段；
+     * 未知或空白 group 返回 null。
+     */
+    fun deleteTie(score: Score, tieGroupId: String): Score? {
+        if (tieGroupId.isBlank()) return null
+        var found = false
+        val updated = score.measures.map { measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { event ->
+                            if (event.tie?.tie_group_id == tieGroupId) {
+                                found = true
+                                event.copy(tie = null)
+                            } else {
+                                event
+                            }
+                        },
+                    )
+                },
+            )
+        }
+        if (!found) return null
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = updated,
+        )
+    }
+
+    /**
      * 采用一个右手字母候选（校对页人工确认，对应规格 §6.3.2 的「归属最近音符 → 映射
      * RightFinger」）。只把 [letter] 写到该音的 `right_finger`，并把 `fingering_source`
      * 记为 [FingeringSource.ORIGINAL_PRINT]（原谱指法；契约里对应路线文档的
