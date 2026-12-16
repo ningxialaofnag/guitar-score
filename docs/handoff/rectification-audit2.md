@@ -89,3 +89,19 @@ bash _ci/visual-check.sh
 JAVA_HOME="$J" ANDROID_HOME="$HOME/Library/Android/sdk" \
   ./gradlew :ios:app:compileKotlinIosArm64 :android:androidApp:assembleDebug
 ```
+
+
+## 后续补记（2026-12-17 00:10）
+
+- **R-5 已修**：`cc69b12`（A4，2 文件 / 23 行，G0 通过）。`Ready.finishSave` 改为比较
+  `model.score` 内容而不是对象引用；保存期间改谱后又撤销回原内容（新的 Score 实例、
+  结构相等）会正确标为已保存，内容真的变了仍提示「保存期间乐谱已修改」。
+  `OmrSaveRaceTest` 改为「同内容新对象」与「内容真改」两例。
+- **P2-12 已修（会话内缓存）**：`f3829ce`（A4，2 文件 / 50 行，G0 通过）。
+  `OriginalLibrary` 按 `(id, 文件名)` 缓存原谱页数；缓存命中时 `entries()` 不再
+  `store.read` 整份文件重新解析。导入用已读字节预热，删除按 id 失效。新增测试断言
+  连续列条目不会增加 `store.read` 次数。**限制**：跨进程重启后的首次扫描仍要解析每份
+  原谱一次；未写持久化页数索引文件。
+- 全仓 `jvmTest` **1691 项 0 失败**（`ios/app` 343）；视觉 33/33、0 px。
+- 仍未修：P2-9（多页 PDF 的 SourceLink 仍单链接，手工保存每页互相覆盖）、
+  R-1（翻译在途请求取消/超时）、R-2（`score_id` 大小写与旧备份非白名单 id 迁移）。
