@@ -938,6 +938,13 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onSetSlurKind = { slurId, kind ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.changeSlurKind(current.model.score, slurId, kind)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onAddTie = { fromNoteId, toNoteId ->
                 val current = omrState as? OmrUiState.Ready
                 val fixed = current?.let {

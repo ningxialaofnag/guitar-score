@@ -104,6 +104,47 @@ private fun chromaticPairXml(): String = """
     </score-partwise>
 """.trimIndent()
 
+/**
+ * 四个带弦号/品位的音：C4(s3 f5)、E4(s3 f9)、D4(s3 f7)、F4(s2 f6)；E4/D4 带右手字母。
+ * 用于连音线类型切换：C→E 可击弦、E→D 可勾弦、C→D 可滑音、C→F 跨弦不可击弦/滑音。
+ */
+private fun frettedSlurPairXml(): String = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <score-partwise version="4.0">
+      <work><work-title>fretted slur pair</work-title></work>
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes>
+            <divisions>1</divisions>
+            <time><beats>4</beats><beat-type>4</beat-type></time>
+            <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+          </attributes>
+          <note>
+            <pitch><step>C</step><octave>4</octave></pitch>
+            <duration>1</duration><voice>1</voice><type>quarter</type>
+            <notations><technical><string>3</string><fret>5</fret></technical></notations>
+          </note>
+          <note>
+            <pitch><step>E</step><octave>4</octave></pitch>
+            <duration>1</duration><voice>1</voice><type>quarter</type>
+            <notations><technical><string>3</string><fret>9</fret><pluck>m</pluck></technical></notations>
+          </note>
+          <note>
+            <pitch><step>D</step><octave>4</octave></pitch>
+            <duration>1</duration><voice>1</voice><type>quarter</type>
+            <notations><technical><string>3</string><fret>7</fret><pluck>i</pluck></technical></notations>
+          </note>
+          <note>
+            <pitch><step>F</step><octave>4</octave></pitch>
+            <duration>1</duration><voice>1</voice><type>quarter</type>
+            <notations><technical><string>2</string><fret>6</fret><pluck>a</pluck></technical></notations>
+          </note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
 /** 三连 C4 + 休止 + 下一小节整小节 C4：用于新建/延长/删除延音线测试。 */
 private fun tieEditingXml(): String = buildString {
     append(
@@ -2375,6 +2416,139 @@ class ProofreadingFlowTest {
         assertEquals(
             setOf(e4.note_id, g4.note_id),
             reparsed.slurs.map { it.to_note_id }.toSet(),
+        )
+    }
+
+    @Test
+    fun changeSlurKindToHammerClearsTargetRightHandAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(frettedSlurPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val c4 = score.measures[0].voices[0].events.first { it.pitch_name == "C4" }
+        val e4 = score.measures[0].voices[0].events.first { it.pitch_name == "E4" }
+        assertEquals("m", e4.right_finger)
+        val withSlur = assertNotNull(ProofreadingEdits.addSlur(score, c4.note_id, e4.note_id))
+        val slur = withSlur.slurs.single()
+        assertEquals(SlurKind.LEGATO, slur.kind)
+
+        val hammered = assertNotNull(ProofreadingEdits.changeSlurKind(withSlur, slur.slur_id, SlurKind.HAMMER_ON))
+        assertEquals(withSlur.score_revision + 1, hammered.score_revision)
+        assertEquals(SlurKind.HAMMER_ON, hammered.slurs.single().kind)
+        val target = hammered.measures[0].voices[0].events.first { it.note_id == e4.note_id }
+        assertNull(target.right_finger, "F-03：击弦目标音右手必须为空")
+        assertEquals(3, target.string_id, "清右手字母不得动弦号")
+        assertEquals(9, target.fret, "清右手字母不得动品位")
+        assertTrue(slur.slur_id in target.slur_ids, "改类型不得丢端点引用")
+        val sourceRefsBefore = withSlur.measures[0].voices[0].events.first { it.note_id == c4.note_id }.slur_ids
+        val sourceRefsAfter = hammered.measures[0].voices[0].events.first { it.note_id == c4.note_id }.slur_ids
+        assertEquals(sourceRefsBefore, sourceRefsAfter)
+        assertTrue(
+            ScoreSemantics.validate(hammered).none { it.code.startsWith("SLUR_") },
+            "改成击弦后不应有连音线校验错误：${ScoreSemantics.validate(hammered)}",
+        )
+        assertNull(
+            ProofreadingEdits.changeSlurKind(hammered, slur.slur_id, SlurKind.HAMMER_ON),
+            "同类型 no-op 不生成新的撤销步骤",
+        )
+        assertNull(ProofreadingEdits.changeSlurKind(hammered, "s-missing", SlurKind.HAMMER_ON))
+
+        val xml = MusicXmlWriter.write(hammered)
+        assertTrue(xml.contains("<hammer-on"), "导出必须写出 hammer-on 技术标记")
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(SlurKind.HAMMER_ON, reparsed.slurs.single().kind)
+        assertNull(
+            reparsed.measures[0].voices[0].events.first { it.note_id == e4.note_id }.right_finger,
+            "改类型后的清右手必须经 MusicXML 往返保持",
+        )
+
+        val back = assertNotNull(ProofreadingEdits.changeSlurKind(hammered, slur.slur_id, SlurKind.LEGATO))
+        assertEquals(SlurKind.LEGATO, back.slurs.single().kind)
+        assertNull(
+            back.measures[0].voices[0].events.first { it.note_id == e4.note_id }.right_finger,
+            "改回连音不自动恢复已清掉的右手字母",
+        )
+    }
+
+    @Test
+    fun changeSlurKindToPullOffAndSlideRoundTrips() {
+        val score = MusicXmlScoreParser().parse(frettedSlurPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val c4 = score.measures[0].voices[0].events.first { it.pitch_name == "C4" }
+        val e4 = score.measures[0].voices[0].events.first { it.pitch_name == "E4" }
+        val d4 = score.measures[0].voices[0].events.first { it.pitch_name == "D4" }
+
+        val pullScore = assertNotNull(ProofreadingEdits.addSlur(score, e4.note_id, d4.note_id))
+        val pulled = assertNotNull(
+            ProofreadingEdits.changeSlurKind(pullScore, pullScore.slurs.single().slur_id, SlurKind.PULL_OFF),
+        )
+        assertEquals(SlurKind.PULL_OFF, pulled.slurs.single().kind)
+        assertNull(
+            pulled.measures[0].voices[0].events.first { it.note_id == d4.note_id }.right_finger,
+            "勾弦目标音右手字母必须清空",
+        )
+        val pullXml = MusicXmlWriter.write(pulled)
+        assertTrue(pullXml.contains("<pull-off"), "导出必须写出 pull-off 技术标记")
+        val pullReparsed = MusicXmlScoreParser().parse(pullXml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(SlurKind.PULL_OFF, pullReparsed.slurs.single().kind)
+
+        val slideScore = assertNotNull(ProofreadingEdits.addSlur(score, c4.note_id, d4.note_id))
+        val slid = assertNotNull(
+            ProofreadingEdits.changeSlurKind(slideScore, slideScore.slurs.single().slur_id, SlurKind.SLIDE),
+        )
+        assertEquals(SlurKind.SLIDE, slid.slurs.single().kind)
+        assertEquals(
+            "i",
+            slid.measures[0].voices[0].events.first { it.note_id == d4.note_id }.right_finger,
+            "滑音不清目标音右手字母",
+        )
+        assertTrue(
+            ScoreSemantics.validate(slid).none { it.code.startsWith("SLUR_") },
+            "滑音校验：${ScoreSemantics.validate(slid)}",
+        )
+        val slideXml = MusicXmlWriter.write(slid)
+        assertTrue(slideXml.contains("<slide"), "导出必须写出 slide 技术标记")
+        val slideReparsed = MusicXmlScoreParser().parse(slideXml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(SlurKind.SLIDE, slideReparsed.slurs.single().kind)
+    }
+
+    @Test
+    fun changeSlurKindBlocksWrongDirectionAndStringMismatch() {
+        val score = MusicXmlScoreParser().parse(frettedSlurPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val c4 = score.measures[0].voices[0].events.first { it.pitch_name == "C4" }
+        val e4 = score.measures[0].voices[0].events.first { it.pitch_name == "E4" }
+        val d4 = score.measures[0].voices[0].events.first { it.pitch_name == "D4" }
+        val f4 = score.measures[0].voices[0].events.first { it.pitch_name == "F4" }
+
+        val rising = assertNotNull(ProofreadingEdits.addSlur(score, c4.note_id, e4.note_id))
+        val pullReason = assertNotNull(
+            ProofreadingEdits.changeSlurKindBlockReason(rising, rising.slurs.single().slur_id, SlurKind.PULL_OFF),
+        )
+        assertTrue(pullReason.contains("不低于"), "上升音不应改成勾弦：$pullReason")
+        assertNull(
+            ProofreadingEdits.changeSlurKind(rising, rising.slurs.single().slur_id, SlurKind.PULL_OFF),
+        )
+
+        val descending = assertNotNull(ProofreadingEdits.addSlur(score, e4.note_id, d4.note_id))
+        val hammerReason = assertNotNull(
+            ProofreadingEdits.changeSlurKindBlockReason(descending, descending.slurs.single().slur_id, SlurKind.HAMMER_ON),
+        )
+        assertTrue(hammerReason.contains("不高于"), "下降音不应改成击弦：$hammerReason")
+
+        val crossString = assertNotNull(ProofreadingEdits.addSlur(score, c4.note_id, f4.note_id))
+        val crossId = crossString.slurs.single().slur_id
+        assertTrue(
+            assertNotNull(
+                ProofreadingEdits.changeSlurKindBlockReason(crossString, crossId, SlurKind.HAMMER_ON),
+            ).contains("同弦"),
+        )
+        assertTrue(
+            assertNotNull(
+                ProofreadingEdits.changeSlurKindBlockReason(crossString, crossId, SlurKind.SLIDE),
+            ).contains("同弦"),
+        )
+        assertNull(ProofreadingEdits.changeSlurKindBlockReason(crossString, crossId, SlurKind.LEGATO))
+        assertNull(ProofreadingEdits.changeSlurKind(crossString, crossId, SlurKind.LEGATO), "同类型 no-op")
+        assertTrue(
+            assertNotNull(
+                ProofreadingEdits.changeSlurKindBlockReason(crossString, "s-missing", SlurKind.SLIDE),
+            ).contains("找不到"),
         )
     }
 

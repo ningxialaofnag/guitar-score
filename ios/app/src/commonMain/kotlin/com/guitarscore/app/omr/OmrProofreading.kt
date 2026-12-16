@@ -2783,6 +2783,110 @@ object ProofreadingEdits {
         )
     }
 
+    /** 校对页可选的连音线类型（只影响 `Score.slurs`，不新建/删除线）。 */
+    fun slurKindChoices(): List<SlurKind> = listOf(
+        SlurKind.LEGATO,
+        SlurKind.HAMMER_ON,
+        SlurKind.PULL_OFF,
+        SlurKind.SLIDE,
+    )
+
+    /**
+     * 把一条已有连音线改成 [kind] 的阻断原因；返回 null 表示可以改。
+     *
+     * 只检查当前谱面已经写明、能证明冲突的字段：两端音高不同、击弦/勾弦两端
+     * 已知弦号相同且品位方向正确、滑音两端已知弦号相同且品位不同。弦号/品位
+     * 仍为 null 时放行，由后续指法求解按 H10/H11 决定最终是否可行。
+     * 同类型返回 null（调用方按 no-op 处理）。
+     */
+    fun changeSlurKindBlockReason(score: Score, slurId: String, kind: SlurKind): String? {
+        val slur = score.slurs.firstOrNull { it.slur_id == slurId } ?: return "找不到这条连音线"
+        if (slur.kind == kind) return null
+        val from = findEvent(score, slur.from_note_id) ?: return "连音线起点不在谱面里"
+        val to = findEvent(score, slur.to_note_id) ?: return "连音线终点不在谱面里"
+        if (from.is_rest || to.is_rest || from.pitch_midi == null || to.pitch_midi == null) {
+            return "连音线端点必须是发声音符"
+        }
+        if (from.pitch_midi == to.pitch_midi) return "两端同音高：同音相连属于延音线"
+        when (kind) {
+            SlurKind.LEGATO -> return null
+            SlurKind.HAMMER_ON, SlurKind.PULL_OFF -> {
+                val fromString = from.string_id
+                val toString = to.string_id
+                if (fromString != null && toString != null && fromString != toString) {
+                    return "击弦/勾弦两端必须同弦（现在 $fromString 弦 → $toString 弦）"
+                }
+                val fromFret = from.fret
+                val toFret = to.fret
+                if (fromFret != null && toFret != null) {
+                    if (kind == SlurKind.HAMMER_ON && toFret <= fromFret) {
+                        return "击弦目标品 $toFret 不高于源音品 $fromFret"
+                    }
+                    if (kind == SlurKind.PULL_OFF && toFret >= fromFret) {
+                        return "勾弦目标品 $toFret 不低于源音品 $fromFret"
+                    }
+                }
+                return null
+            }
+            SlurKind.SLIDE -> {
+                val fromString = from.string_id
+                val toString = to.string_id
+                if (fromString != null && toString != null && fromString != toString) {
+                    return "滑音两端必须同弦（现在 $fromString 弦 → $toString 弦）"
+                }
+                val fromFret = from.fret
+                val toFret = to.fret
+                if (fromFret != null && toFret != null && fromFret == toFret) {
+                    return "滑音两端品位相同（$fromFret）"
+                }
+                return null
+            }
+        }
+    }
+
+    /**
+     * 把已有连音线 [slurId] 的类型改为 [kind]，统一走校对页撤销/重做。
+     *
+     * - 未知连音线、同类型、[changeSlurKindBlockReason] 有阻断原因时返回 null；
+     * - 改成击弦/勾弦时按 F-03 清空**目标音**的 `right_finger`（左手指/弦号保留）；
+     *   若目标音除右手字母外没有其它指法，连 `fingering_source`/`fingering_confidence`
+     *   一并清空；改回连音不会自动恢复被清掉的右手字母；
+     * - 端点 `slur_ids`、音高、时值、onset、延音线与小节结构都不变，`score_revision` +1。
+     */
+    fun changeSlurKind(score: Score, slurId: String, kind: SlurKind): Score? {
+        val slur = score.slurs.firstOrNull { it.slur_id == slurId } ?: return null
+        if (slur.kind == kind) return null
+        if (changeSlurKindBlockReason(score, slurId, kind) != null) return null
+        val clearTargetRightHand = kind == SlurKind.HAMMER_ON || kind == SlurKind.PULL_OFF
+        val updated = score.measures.map { measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { event ->
+                            if (clearTargetRightHand && event.note_id == slur.to_note_id &&
+                                event.right_finger != null
+                            ) {
+                                val cleared = event.copy(right_finger = null)
+                                if (cleared.left_finger == null && cleared.string_id == null) {
+                                    cleared.copy(fingering_source = null, fingering_confidence = null)
+                                } else {
+                                    cleared
+                                }
+                            } else {
+                                event
+                            }
+                        },
+                    )
+                },
+            )
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = updated,
+            slurs = score.slurs.map { if (it.slur_id == slurId) it.copy(kind = kind) else it },
+        )
+    }
+
     /**
      * 新建或延长一条延音线（同音相连，F-03）的阻断原因；返回 null 表示可以连。
      *

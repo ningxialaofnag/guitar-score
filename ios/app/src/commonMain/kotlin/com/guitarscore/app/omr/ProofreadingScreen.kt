@@ -63,6 +63,7 @@ import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.Slur
+import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.core.model.Pitch
 import com.guitarscore.core.omr.OmrPageQuality
@@ -108,6 +109,7 @@ internal fun ProofreadingScreen(
     onSetManualFingering: (String, Int?, Int?, String?) -> Unit,
     onAddSlur: (String, String) -> Boolean,
     onDeleteSlur: (String) -> Unit,
+    onSetSlurKind: (String, SlurKind) -> Unit,
     onAddTie: (String, String) -> Boolean,
     onDeleteTie: (String) -> Unit,
     onDeleteTieLink: (String, String) -> Unit,
@@ -211,6 +213,7 @@ internal fun ProofreadingScreen(
                 onSetManualFingering = onSetManualFingering,
                 onAddSlur = onAddSlur,
                 onDeleteSlur = onDeleteSlur,
+                onSetSlurKind = onSetSlurKind,
                 onAddTie = onAddTie,
                 onDeleteTie = onDeleteTie,
                 onDeleteTieLink = onDeleteTieLink,
@@ -490,6 +493,7 @@ private fun ReadyPanel(
     onSetManualFingering: (String, Int?, Int?, String?) -> Unit,
     onAddSlur: (String, String) -> Boolean,
     onDeleteSlur: (String) -> Unit,
+    onSetSlurKind: (String, SlurKind) -> Unit,
     onAddTie: (String, String) -> Boolean,
     onDeleteTie: (String) -> Unit,
     onDeleteTieLink: (String, String) -> Unit,
@@ -611,6 +615,18 @@ private fun ReadyPanel(
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
             Spacer(Modifier.height(6.dp))
+            val hasSelectedEditor = selectedId != null && selectedEvent != null
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (hasSelectedEditor) {
+                            Modifier.weight(1f).verticalScroll(rememberScrollState())
+                        } else {
+                            Modifier
+                        },
+                    ),
+            ) {
             val pitchLabel = when {
                 selectedEvent == null -> "无对应事件"
                 selectedEvent.is_rest -> "休止"
@@ -919,6 +935,7 @@ private fun ReadyPanel(
             val selectedForSlur = selectedId
             if (selectedForSlur != null && selectedEvent != null) {
                 SlurControls(
+                    score = model.score,
                     selectedNoteId = selectedForSlur,
                     selectedEvent = selectedEvent,
                     anchorNoteId = slurAnchorId?.takeIf { it in events },
@@ -930,6 +947,7 @@ private fun ReadyPanel(
                         if (onAddSlur(from, to)) slurAnchorId = null
                     },
                     onDeleteSlur = onDeleteSlur,
+                    onSetSlurKind = onSetSlurKind,
                 )
                 TieControls(
                     score = model.score,
@@ -945,6 +963,7 @@ private fun ReadyPanel(
                     onDeleteTie = onDeleteTie,
                     onDeleteTieLink = onDeleteTieLink,
                 )
+            }
             }
         }
         Column(
@@ -1308,6 +1327,7 @@ private fun TimeSignatureEditor(
 
 @Composable
 private fun SlurControls(
+    score: Score,
     selectedNoteId: String,
     selectedEvent: Event,
     anchorNoteId: String?,
@@ -1317,6 +1337,7 @@ private fun SlurControls(
     onSetAnchor: (String?) -> Unit,
     onAddSlur: (String, String) -> Unit,
     onDeleteSlur: (String) -> Unit,
+    onSetSlurKind: (String, SlurKind) -> Unit,
 ) {
     val related = slurs.filter {
         it.from_note_id == selectedNoteId || it.to_note_id == selectedNoteId
@@ -1381,23 +1402,54 @@ private fun SlurControls(
             )
         }
         for (slur in related) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                BasicText(
-                    text = "${ProofreadingEdits.slurKindLabel(slur.kind)} " +
-                        "${slur.from_note_id} → ${slur.to_note_id}",
-                    style = TextStyle(fontSize = 11.sp, color = INK),
-                    modifier = Modifier.weight(1f),
-                )
-                SmallButton("删除", true) { onDeleteSlur(slur.slur_id) }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    BasicText(
+                        text = "${ProofreadingEdits.slurKindLabel(slur.kind)} " +
+                            "${slur.from_note_id} → ${slur.to_note_id}",
+                        style = TextStyle(fontSize = 11.sp, color = INK),
+                        modifier = Modifier.weight(1f),
+                    )
+                    SmallButton("删除", true) { onDeleteSlur(slur.slur_id) }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    for (kind in ProofreadingEdits.slurKindChoices()) {
+                        val active = slur.kind == kind
+                        val blocked = !active &&
+                            ProofreadingEdits.changeSlurKindBlockReason(score, slur.slur_id, kind) != null
+                        SmallButton(
+                            text = ProofreadingEdits.slurKindLabel(kind) + if (active) " ✓" else "",
+                            enabled = !active && !blocked,
+                        ) { onSetSlurKind(slur.slur_id, kind) }
+                    }
+                }
+                val blockReason = ProofreadingEdits.slurKindChoices().firstNotNullOfOrNull { kind ->
+                    if (kind == slur.kind) {
+                        null
+                    } else {
+                        ProofreadingEdits.changeSlurKindBlockReason(score, slur.slur_id, kind)
+                    }
+                }
+                if (blockReason != null) {
+                    BasicText(
+                        text = blockReason,
+                        style = TextStyle(fontSize = 10.sp, color = WARN_COLOR),
+                        modifier = Modifier.padding(start = 44.dp),
+                    )
+                }
             }
         }
         if (related.isNotEmpty()) {
             BasicText(
-                text = "删除后可在右栏「撤销」恢复；已有连音线只有选中其端点时才会列出",
+                text = "改成击弦/勾弦会清空目标音右手字母（F-03）；删除后可在右栏「撤销」恢复；" +
+                    "已有连音线只有选中其端点时才会列出",
                 style = TextStyle(fontSize = 10.sp, color = MUTED),
             )
         }
