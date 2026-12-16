@@ -98,6 +98,10 @@ internal class SystemPainter(
                 KIND_GRACE_SLASH -> drawGraceSlash(glyph, space, frame, target)
                 KIND_DOT -> drawDot(glyph, frame, target)
                 KIND_TIE, KIND_SLUR -> drawArc(glyph, space, frame, target)
+                // L-D15：六线谱自己的延音/连音弧与弧内技法字母。绘制方式与五线谱
+                // 弧/文字相同，差别都由排版层给出的坐标和字形种类表达。
+                KIND_TAB_TIE, KIND_TAB_SLUR -> drawArc(glyph, space, frame, target)
+                KIND_TAB_TECHNIQUE -> drawPosition(glyph, frame, target)
                 else -> {
                     // 契约里还有 other 等 kind，排版层尚未产出。
                     // 不认识的 kind 一律跳过并记账——不猜、不抛，保证排版层新增字形时渲染不会崩。
@@ -682,6 +686,9 @@ internal class SystemPainter(
         const val KIND_DOT = "dot"
         const val KIND_TIE = "tie"
         const val KIND_SLUR = "slur"
+        const val KIND_TAB_TIE = "tab_tie"
+        const val KIND_TAB_SLUR = "tab_slur"
+        const val KIND_TAB_TECHNIQUE = "tab_technique"
 
         /** L-D6f 斜符杠的 `Glyph.text` 前缀：后跟每 px 横向位移的千分比。 */
         const val SLOPE_PREFIX = "s:"

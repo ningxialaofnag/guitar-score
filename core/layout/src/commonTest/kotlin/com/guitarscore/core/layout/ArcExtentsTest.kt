@@ -51,7 +51,9 @@ class ArcExtentsTest {
             arcBottom > staffBottom(system) + rules.staff_to_tab_gap_spaces * space,
             "夹具里的延音弧必须低到会越过旧 gap：弧底=$arcBottom 谱表末线=${staffBottom(system)}",
         )
-        val expectedGap = (arcBottom - staffBottom(system)) / space + reserveSpaces
+        // L-D15：六线谱侧也会画同一延音链的弧，弧带按本行最大拱高在 gap 里预留。
+        val tabArcLane = 2.0 * rules.tie_arc_bulge_spaces + rules.arc_endpoint_offset_spaces
+        val expectedGap = (arcBottom - staffBottom(system)) / space + reserveSpaces + tabArcLane
         assertEquals(expectedGap, gapSpaces(system), 1e-6, "gap 应等于弧底越界 + 首线保留")
         assertTrue(gapSpaces(system) > rules.staff_to_tab_gap_spaces, "弧参与后 gap 必须严格大于默认值")
     }

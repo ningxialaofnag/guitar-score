@@ -77,9 +77,11 @@ internal class TabVerticalZones(
     val tabTop: Double,
     val tabBottom: Double,
     val markerGapPx: Double,
+    /** L-D15：TAB 弧带高度（像素）；本行没有 TAB 弧时为 0。 */
+    val tabArcLanePx: Double = 0.0,
 ) {
     /** ABOVE_TAB 区的下边缘：左右手标记盒底不得低于这里。 */
-    val aboveZoneBottom: Double get() = tabTop - markerGapPx
+    val aboveZoneBottom: Double get() = tabTop - markerGapPx - tabArcLanePx
 
     /** BELOW_TAB 区的上边缘：节奏符号盒顶不得高于这里。 */
     val belowZoneTop: Double get() = tabBottom + markerGapPx

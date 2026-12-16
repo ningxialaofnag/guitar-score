@@ -271,6 +271,9 @@ class ScoreLayoutEngine(
         // 音符的页面位置收集起来，等全部 system 生成后再按行追加弧字形。
         val arcAnchors = HashMap<String, ArcNoteAnchor>()
         val arcSystemGeometries = ArrayList<ArcSystemGeometry>(slices.size)
+        // L-D15：六线谱弧自己的锚点与系统几何（首线 y 为 staffTop）。
+        val tabArcAnchors = HashMap<String, ArcNoteAnchor>()
+        val tabArcSystemGeometries = ArrayList<ArcSystemGeometry>(slices.size)
         var printedEventCount = 0
 
         // ── 3a) L-D6h 纵向实测：量出每行真正的上下需求，再决定分页与 yTop。 ──
@@ -301,7 +304,15 @@ class ScoreLayoutEngine(
         val measureArcGeometries = ArrayList<ArcSystemGeometry>(slices.size)
         // 没有弧的谱面（绝大多数）不走预生成：弧锚点收集与第二次字形表构建都省掉，
         // 性能用例的 800 事件谱面保持原耗时。
-        val hasArcLinks = arcLinks(columns, score).isNotEmpty()
+        val allArcLinks = arcLinks(columns, score)
+        val hasArcLinks = allArcLinks.isNotEmpty()
+        // L-D15：六线谱上方自己的弧带。只在本行确有 TAB 弧时预留；TAB 全隐藏
+        // （NONE）时不参与，保持纯五线谱重排。带高在 gap/实测/生成三处同一口径。
+        val tabArcLanes = if (hasArcLinks && annotation.showsTab) {
+            tabArcLaneSpacesBySystem(slices, columns, allArcLinks, rules)
+        } else {
+            DoubleArray(slices.size)
+        }
         for (index in slices.indices) {
             if (index % CANCEL_CHECK_INTERVAL == 0) {
                 opts.cancellation.throwIfCancelled(CONTRACT_NAME)
@@ -324,6 +335,7 @@ class ScoreLayoutEngine(
                 usableWidth = systemWidth,
                 justify = justified,
             )
+            val tabArcLaneSpaces = if (pureStaff) 0.0 else tabArcLanes[index]
 
             // L-D8 纵向自适应：按本行所有列求出需要的 staff↔tab gap（只增不减）。
             // 纯五线谱没有六线谱侧标记，gap 不参与分页/几何；仍按规则原值保留，
@@ -336,6 +348,7 @@ class ScoreLayoutEngine(
                     columns = columns,
                     firstColumn = slice.first_column,
                     columnCount = slice.column_count,
+                    tabArcLaneSpaces = tabArcLaneSpaces,
                 )
             }
             val baseRules = if (gapSpaces > rules.staff_to_tab_gap_spaces + 1e-9) {
@@ -354,6 +367,7 @@ class ScoreLayoutEngine(
                 measureAnnotation,
                 score.ticks_per_quarter,
                 rhythmPlan,
+                tabArcLaneSpaces,
             ).build(
                 systemIndex = index,
                 slice = slice,
@@ -465,6 +479,7 @@ class ScoreLayoutEngine(
                 columnCount = m.slice.column_count,
                 xs = m.xs,
                 columnByLinearIndex = model.columnByLinearIndex,
+                tabArcLaneSpaces = if (pureStaff) 0.0 else tabArcLanes[position],
             )
             val sliceRules = m.rules.copy(
                 staff_to_tab_gap_spaces = if (pureStaff) {
@@ -518,8 +533,15 @@ class ScoreLayoutEngine(
             val yTop = plan.yTop
             val yBottom = yTop + sliceRules.contentHeightPx(annotation)
             val arcVertical = VerticalMapper(sliceRules, staff_top = yTop)
+            val finalTabArcLaneSpaces = if (pureStaff) 0.0 else tabArcLanes[index]
 
-            val glyphs = GlyphFactory(sliceRules, annotation, score.ticks_per_quarter, rhythmPlan).build(
+            val glyphs = GlyphFactory(
+                sliceRules,
+                annotation,
+                score.ticks_per_quarter,
+                rhythmPlan,
+                finalTabArcLaneSpaces,
+            ).build(
                 systemIndex = index,
                 slice = slice,
                 xs = xs,
@@ -571,6 +593,21 @@ class ScoreLayoutEngine(
                             direction = stemGroup?.direction ?: columnDirection,
                             linearIndex = event.primary_linear_index,
                         )
+                        // L-D15：六线谱弧端点。x 仍取 event_x（TAB 数字不跟五线谱
+                        // 的声部/二度偏移）；y 统一在本行六线谱弧带的底线。
+                        val fret = event.fret
+                        if (annotation.showsTab && fret != null &&
+                            event.string_id in 1..sliceRules.tab_string_count
+                        ) {
+                            tabArcAnchors[event.note_id] = tabArcAnchor(
+                                systemIndex = index,
+                                x = x,
+                                tabTopY = arcVertical.tab_top,
+                                rules = sliceRules,
+                                fretText = fret.toString(),
+                                linearIndex = event.primary_linear_index,
+                            )
+                        }
                     }
                     offset++
                 }
@@ -614,6 +651,15 @@ class ScoreLayoutEngine(
                     rightBoundaryX = systemRight,
                 ),
             )
+            if (annotation.showsTab) {
+                tabArcSystemGeometries.add(
+                    ArcSystemGeometry(
+                        staffTop = arcVertical.tab_top,
+                        leftBoundaryX = geometry.left_margin,
+                        rightBoundaryX = systemRight,
+                    ),
+                )
+            }
         }
 
         // L-D6c：按已收集的音符锚点追加延音线/连音线弧（不改变既有字形顺序与 id）。
@@ -625,9 +671,24 @@ class ScoreLayoutEngine(
             anchors = arcAnchors,
             geometries = arcSystemGeometries,
         )
+        // L-D15：六线谱侧延音/连音弧（含 H/P/sl. 技法字母）。只在该行有 TAB 弧时
+        // 才有弧带预算与锚点；TAB 全隐藏（NONE）时不画。
+        val systemsWithTabArcs = if (annotation.showsTab && tabArcAnchors.isNotEmpty()) {
+            appendArcGlyphs(
+                systems = systems,
+                score = score,
+                columns = columns,
+                rules = rules,
+                anchors = tabArcAnchors,
+                geometries = tabArcSystemGeometries,
+                tabSide = true,
+            )
+        } else {
+            systems
+        }
 
         // 4) 分页：页面本身只是 system 的分组 + 分页标记。
-        val pages = buildPages(systems)
+        val pages = buildPages(systemsWithTabArcs)
 
         val elapsed = started.elapsedNow()
         if (elapsed.inWholeNanoseconds > opts.time_budget_ms.toLong() * NANOS_PER_MILLI) {
@@ -649,13 +710,15 @@ class ScoreLayoutEngine(
 
         return ScoreLayoutResult(
             version = MODEL_VERSION,
-            layout_id = buildLayoutId(score, timeline, vp, mode, builtFrom, systems, printedEventCount, annotation),
+            layout_id = buildLayoutId(
+                score, timeline, vp, mode, builtFrom, systemsWithTabArcs, printedEventCount, annotation,
+            ),
             score_revision = score.score_revision,
             viewport = vp,
             mode = mode,
             pages = pages,
             built_from = builtFrom,
-            systems = systems.toList(),
+            systems = systemsWithTabArcs.toList(),
             event_count = eventCount,
             systemByLinearIndex = systemByLinearIndex,
             offsetByLinearIndex = offsetByLinearIndex,
@@ -1024,7 +1087,7 @@ class ScoreLayoutEngine(
         /** 契约里的 `contract` 名，出现在异常信息里。 */
         const val CONTRACT_NAME: String = LAYOUT_CONTRACT_NAME
 
-        const val ENGINE_VERSION: String = "layout-engine/0.30.0"
+        const val ENGINE_VERSION: String = "layout-engine/0.31.0"
 
         /** SMuFL 字体版本占位；字体字节由平台侧注入，排版只记版本用于复现。 */
         const val FONT_VERSION: String = "smufl-bravura/1.0.0"

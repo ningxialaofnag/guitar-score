@@ -75,8 +75,8 @@ class LayoutContractEdgeTest {
         // 0.27.0：L-D4 纯五线谱（NONE）不占六线谱竖向空间，按纯谱重排分页。
         // 0.28.0：L-D6c 补记 延音线/连音线弧参与纵向实测（撑高留白/gap，改分页）。
         // 0.29.0：L-D6c 补记二 同侧重叠弧错层（更长的弧增大拱高让开里面已放的弧）。
-        // 0.30.0：L-D14 六线谱自身节奏（tab_stem/tab_flag/tab_beam）+ 左右手指法同处中间带。
-        assertEquals("layout-engine/0.30.0", withOverride.built_from.engine_version)
+        // 0.31.0：L-D15 六线谱自身延音/连音弧与 H/P/sl. 技法字母（弧带）。
+        assertEquals("layout-engine/0.31.0", withOverride.built_from.engine_version)
         assertEquals("smufl-bravura/1.0.0", withOverride.built_from.font_version)
 
         val default = buildLayout(simpleScore(4))

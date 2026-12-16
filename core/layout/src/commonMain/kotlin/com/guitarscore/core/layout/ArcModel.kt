@@ -2,6 +2,7 @@ package com.guitarscore.core.layout
 
 import com.guitarscore.contract.Glyph
 import com.guitarscore.contract.Score
+import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.StemDirection
 import com.guitarscore.contract.SystemLayout
 import kotlin.math.abs
@@ -80,6 +81,11 @@ internal data class ArcNoteAnchor(
     /** 本列符干方向；没有音符的列为 null。 */
     val direction: StemDirection?,
     val linearIndex: Int?,
+    /**
+     * 弧端点距离 x 中心的水平半径。五线谱弧用半个符头宽；六线谱弧用品位数字
+     * 文本宽度的一半（L-D15）。null 时沿用五线谱的半个符头宽，保持旧行为。
+     */
+    val endpointHalfWidthPx: Double? = null,
 )
 
 /** 一个 system 的弧所需的横向边界与谱表顶。 */
@@ -96,6 +102,8 @@ internal data class ArcLink(
     val kind: String,
     val fromNoteId: String,
     val toNoteId: String,
+    /** 六线谱侧的技术字母（H/P/sl.）；延音线或普通连音为 null。 */
+    val label: String? = null,
 )
 
 /** 还没分配 glyph_id 的弧字形。 */
@@ -124,6 +132,8 @@ private data class ArcDraft(
     val above: Boolean,
     val bulge: Double,
     val eventLinearIndex: Int?,
+    /** 六线谱侧只画一次的技法字母；五线谱侧与非标技连音为 null。 */
+    val label: String? = null,
 ) {
     val span: Double get() = toX - fromX
 
@@ -166,7 +176,13 @@ internal fun arcLinks(columns: List<LayoutColumn>, score: Score): List<ArcLink> 
     }
     for (slur in score.slurs) {
         if (slur.from_note_id != slur.to_note_id) {
-            links.add(ArcLink(SLUR_ARC_KIND, slur.from_note_id, slur.to_note_id))
+            val label = when (slur.kind) {
+                SlurKind.HAMMER_ON -> "H"
+                SlurKind.PULL_OFF -> "P"
+                SlurKind.SLIDE -> "sl."
+                SlurKind.LEGATO -> null
+            }
+            links.add(ArcLink(SLUR_ARC_KIND, slur.from_note_id, slur.to_note_id, label))
         }
     }
     return links
@@ -183,6 +199,11 @@ internal fun appendArcGlyphs(
     rules: LayoutRules,
     anchors: Map<String, ArcNoteAnchor>,
     geometries: List<ArcSystemGeometry>,
+    /**
+     * true = 六线谱自己的弧（L-D15）：输出 `tab_tie` / `tab_slur`，逐段画在
+     * 六线谱上方的专用带里，并给 H/P/sl. 追加 `tab_technique` 字母。
+     */
+    tabSide: Boolean = false,
 ): List<SystemLayout> {
     val links = arcLinks(columns, score)
     if (links.isEmpty() || anchors.isEmpty()) return systems
@@ -209,15 +230,25 @@ internal fun appendArcGlyphs(
         } else {
             rules.slur_arc_bulge_spaces
         }) * space
-        val fromX = from.x + noteheadHalf
-        val toX = to.x - noteheadHalf
+        val fromX = from.x + (from.endpointHalfWidthPx ?: noteheadHalf)
+        val toX = to.x - (to.endpointHalfWidthPx ?: noteheadHalf)
         val fromY = arcEndpointY(from, above, endpointOffset)
         val toY = arcEndpointY(to, above, endpointOffset)
 
         if (from.systemIndex == to.systemIndex) {
             add(
                 from.systemIndex,
-                ArcDraft(link.kind, fromX, toX, fromY, toY, above, bulge, from.linearIndex),
+                ArcDraft(
+                    kind = if (tabSide) tabArcKind(link.kind) else link.kind,
+                    fromX = fromX,
+                    toX = toX,
+                    fromY = fromY,
+                    toY = toY,
+                    above = above,
+                    bulge = bulge,
+                    eventLinearIndex = from.linearIndex,
+                    label = if (tabSide) link.label else null,
+                ),
             )
             continue
         }
@@ -229,7 +260,17 @@ internal fun appendArcGlyphs(
         val startArcEndX = max(fromX + minimumHalfWidth, fromGeometry.rightBoundaryX)
         add(
             from.systemIndex,
-            ArcDraft(link.kind, fromX, startArcEndX, fromY, fromY, above, bulge, from.linearIndex),
+            ArcDraft(
+                kind = if (tabSide) tabArcKind(link.kind) else link.kind,
+                fromX = fromX,
+                toX = startArcEndX,
+                fromY = fromY,
+                toY = fromY,
+                above = above,
+                bulge = bulge,
+                eventLinearIndex = from.linearIndex,
+                label = if (tabSide) link.label else null,
+            ),
         )
         // 中间行：整行左右边界。相对谱表高度在两端之间线性过渡。
         val relativeFrom = fromY - fromGeometry.staffTop
@@ -242,7 +283,7 @@ internal fun appendArcGlyphs(
             add(
                 systemIndex,
                 ArcDraft(
-                    link.kind,
+                    if (tabSide) tabArcKind(link.kind) else link.kind,
                     geometry.leftBoundaryX,
                     geometry.rightBoundaryX,
                     y,
@@ -257,7 +298,7 @@ internal fun appendArcGlyphs(
         add(
             to.systemIndex,
             ArcDraft(
-                link.kind,
+                if (tabSide) tabArcKind(link.kind) else link.kind,
                 toGeometry.leftBoundaryX,
                 toX,
                 toY,
@@ -272,7 +313,37 @@ internal fun appendArcGlyphs(
     if (draftsBySystem.isEmpty()) return systems
     return systems.map { system ->
         val drafts = draftsBySystem[system.system_index] ?: return@map system
-        val extra = staggerArcDrafts(drafts, rules, space).mapNotNull { it.toSpec() }
+        // 六线谱弧在专用带内不抬升：带高只按最大拱高留了一次，错层抬升会越出带。
+        // 同侧重叠时保留重合，避免把六线谱上方的指法行/五线谱顶进去。
+        val ordered = if (tabSide) drafts else staggerArcDrafts(drafts, rules, space)
+        val extra = ArrayList<ArcGlyphSpec>(ordered.size)
+        for (draft in ordered) {
+            val spec = draft.toSpec() ?: continue
+            extra.add(spec)
+            if (tabSide) {
+                val label = draft.label ?: continue
+                val labelHeight = rules.text_font_height_spaces * space
+                val labelWidth = label.length * rules.text_char_width_spaces * space
+                val labelGap = rules.tab_marker_gap_font_heights * labelHeight
+                val arcTop = if (draft.above) {
+                    minOf(draft.fromY, draft.toY) - 2.0 * draft.bulge
+                } else {
+                    maxOf(draft.fromY, draft.toY) + 2.0 * draft.bulge
+                }
+                val centerX = (draft.fromX + draft.toX) / 2.0
+                extra.add(
+                    ArcGlyphSpec(
+                        kind = TAB_TECHNIQUE_KIND,
+                        x = centerX - labelWidth / 2.0,
+                        y = arcTop + labelGap,
+                        width = labelWidth,
+                        height = labelHeight,
+                        text = label,
+                        eventLinearIndex = draft.eventLinearIndex,
+                    ),
+                )
+            }
+        }
         if (extra.isEmpty()) return@map system
         val glyphs = ArrayList<Glyph>(system.glyphs.size + extra.size)
         glyphs.addAll(system.glyphs)
@@ -292,6 +363,12 @@ internal fun appendArcGlyphs(
         }
         system.copy(glyphs = glyphs)
     }
+}
+
+/** 六线谱弧的开放 kind；五线谱仍用 [TIE_ARC_KIND] / [SLUR_ARC_KIND]。 */
+internal fun tabArcKind(staffKind: String): String = when (staffKind) {
+    TIE_ARC_KIND -> TAB_TIE_ARC_KIND
+    else -> TAB_SLUR_ARC_KIND
 }
 
 /** 采样点数：用 17 个等距内点（跳过两端 5%）判断两条弧是否贴得太近。 */

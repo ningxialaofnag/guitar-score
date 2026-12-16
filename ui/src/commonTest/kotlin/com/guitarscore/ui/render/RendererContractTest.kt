@@ -568,6 +568,28 @@ class RendererContractTest {
     }
 
     @Test
+    fun tab_arcs_and_technique_letters_are_known_render_kinds() {
+        // L-D15：六线谱自己的延音/连音弧与 H/P/sl. 字母复用同一套弧/文字通路；
+        // 渲染层不认识新 kind 就会被记进 unknown_kinds，谱面上直接消失。
+        val glyphs = listOf(
+            Glyph("tab-tie", "tab_tie", 100.0, 50.0, 100.0, 20.0, "u:1000:1000", 0),
+            Glyph("tab-slur", "tab_slur", 120.0, 100.0, 100.0, 10.0, "u:1000:1000", 0),
+            Glyph("tab-h", "tab_technique", 150.0, 70.0, 20.0, 12.0, "H", 0),
+        )
+        val sys = SyntheticSystems.simple(emptyList(), extraGlyphs = glyphs)
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertEquals(1, renderer.last_stats.drawn_by_kind["tab_tie"])
+        assertEquals(1, renderer.last_stats.drawn_by_kind["tab_slur"])
+        assertEquals(1, renderer.last_stats.drawn_by_kind["tab_technique"])
+        assertTrue(renderer.last_stats.unknown_kinds.isEmpty())
+        assertEquals(1, target.textOps("H").size, "技法字母走正文文字通路")
+        // 五线谱/六线谱的 11 根线 + 两条弧各 24 段。
+        assertEquals(11 + 2 * 24, target.lines.size)
+    }
+
+    @Test
     fun unknown_glyph_kinds_are_skipped_and_counted_not_thrown() {
         // "other" 是契约 kind 示例里尚未在渲染层实现的一个；tie/slur 已由 L-D6c 支持，
         // 不能再拿来当未知 kind 的样例。

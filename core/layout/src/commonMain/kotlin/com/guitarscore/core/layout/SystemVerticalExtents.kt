@@ -96,6 +96,8 @@ internal object SystemVerticalExtents {
         columnCount: Int,
         xs: DoubleArray,
         columnByLinearIndex: IntArray,
+        /** L-D15：本行 TAB 弧带高（space）；0 时公式与 L-D14 逐位一致。 */
+        tabArcLaneSpaces: Double = 0.0,
     ): SystemVerticalExtent {
         val space = rules.space_px
         val staffBottom = rules.staff_height_spaces * space
@@ -153,7 +155,10 @@ internal object SystemVerticalExtents {
                 rules,
                 VerticalSpacing.hasTopStringFret(column, rules),
             )
-            val needSpaces = (columnExtents[offset] + count * textHeight + reserve) / space
+            val needSpaces = (
+                columnExtents[offset] + count * textHeight + reserve +
+                    tabArcLaneSpaces * space
+                ) / space
             if (needSpaces > requiredGap) requiredGap = needSpaces
         }
 

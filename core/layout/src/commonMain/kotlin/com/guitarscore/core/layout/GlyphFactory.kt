@@ -220,6 +220,12 @@ internal class GlyphFactory(
      * `GlyphFactory` 的测试用）。引擎复用同一份计划，避免每个 system 重扫全部列。
      */
     private val rhythmPlan: RhythmPlan? = null,
+    /**
+     * L-D15：本行六线谱上方为 TAB 延音/连音弧预留的带高（space）。0 = 没有 TAB 弧。
+     * 有弧时把左右手指法整体上移这一段（TAB 首线下移由 gap 的同一份预算提供），
+     * 让弧带真的空出来；没有弧时所有几何与 L-D14 逐位一致。
+     */
+    private val tabArcLaneSpaces: Double = 0.0,
 ) {
 
     private val avoidance = VerticalAvoidance(rules)
@@ -268,6 +274,7 @@ internal class GlyphFactory(
         // BELOW_TAB（TAB 节奏，不进避让器），彼此不侵占。
         val textHeight = rules.text_font_height_spaces * space
         val markerGapPx = rules.tab_marker_gap_font_heights * textHeight
+        val tabArcLanePx = tabArcLaneSpaces * space
         // TAB 自身节奏：挂在六线谱之下，从末弦数字盒下方起。符尾向上卷，所以符干
         // 必须比普通五线谱符干更长一点，保证符尾不回到六线谱数字里。
         val tabRhythmTopPx = vertical.tab_bottom + max(markerGapPx, textHeight / 2.0)
@@ -288,6 +295,7 @@ internal class GlyphFactory(
             tabTop = vertical.tab_top,
             tabBottom = vertical.tab_bottom,
             markerGapPx = markerGapPx,
+            tabArcLanePx = tabArcLanePx,
         )
 
         // 1) 五线谱线
@@ -393,6 +401,7 @@ internal class GlyphFactory(
             // 先让开数字盒（其顶在首线之上 0.65 space），否则贴规则间距。
             val leftMarkerTop = vertical.tab_top -
                 VerticalSpacing.leftMarkerReservePx(rules, VerticalSpacing.hasTopStringFret(column, rules)) -
+                tabArcLanePx -
                 rules.text_font_height_spaces * space
             // 左手圈号按指号去重：同一列多个音写同一个指号（横按）只画一次，见
             // VerticalSpacing.leftMarkerCount。

@@ -114,6 +114,8 @@ internal object VerticalSpacing {
         columns: List<LayoutColumn>,
         firstColumn: Int,
         columnCount: Int,
+        /** L-D15：本行 TAB 弧带高（space）；0 时不预留，几何与 L-D14 一致。 */
+        tabArcLaneSpaces: Double = 0.0,
     ): Double {
         val space = rules.space_px
         val textHeight = rules.text_font_height_spaces * space
@@ -121,10 +123,10 @@ internal object VerticalSpacing {
         for (offset in 0 until columnCount) {
             val column = columns[firstColumn + offset]
             val count = leftMarkerCount(column, rules) + rightMarkerCount(column, rules)
-            if (count == 0) continue
+            if (count == 0 && tabArcLaneSpaces <= 0.0) continue
             val lowest = lowestStaffExtentPx(rules, column)
             val reserve = leftMarkerReservePx(rules, hasTopStringFret(column, rules))
-            val needPx = lowest + count * textHeight + reserve
+            val needPx = lowest + count * textHeight + reserve + tabArcLaneSpaces * space
             val needSpaces = needPx / space
             if (needSpaces > required) required = needSpaces
         }
