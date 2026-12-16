@@ -3,7 +3,7 @@
 > 本页由 `bin/progress.py` 从 [`agents/status.yaml`](../agents/status.yaml) 生成，**不要手改**——改了下次生成就没了。
 > 最后更新：**2026-12-16**
 
-**当前状态**：2026-12-16（T-0301/T-0306 整改 A-2c，用户反馈）：左手圈号 ①②③④ 的圈大小保留，圈内数字放大——Bravura fingering 墨迹实测约 0.383 em，RenderRules.finger_ring_digit_em_ratio 0.78→1.75（只用于 SMuFL 字体），正文回退新增 finger_ring_fallback_digit_em_ratio=0.78；渲染规则 1.4.0→1.5.0，contracts/LayoutRules/ENGINE_VERSION 未改。测试：ui 108→110（+2 字号比断言），主仓 jvmTest 1633→1635 + 工具 35 = 1670 项 0 失败；视觉 33/33、0 px，28 张含圈号基线重出、5 张不变，934,876→954,823 字节；iOS arm64/Android debug 编译通过；G0 A3 1f74250（3 文件/66 行）、A7 bb8d600（28 文件/0 行，图片不计）通过。限制：只改圈内 1–4 数字，圆环/品位数字不变；1x 预览数字已接近内缘，未上 iPad 真机；正文回退未做像素验证。见 docs/handoff/rectification-a2c.md、docs/rectification/STATUS.md。
+**当前状态**：2026-12-16（G-2 后台识别队列 + F-3 forScore 实机清单）：G-2 新增 RecognitionQueue 状态机（4 例测试）与根作用域队列 worker/队列页/顶部细条；单页、3 页 PDF、失败重试、取消、校对在 Android guitar-tablet/API36 实点，完成页自动入库，用户谱 5→6、原乐谱 3→4；全仓 jvmTest 1729、视觉 33/33；代码提交 2182bf4 + 6328800（拆两笔 318+561 行，G0 A4 均通过）。F-3 Mac forScore 15.2.6 权限放开后实机截图 3 张（阅读页工具栏/批注工具/侧栏），检查表见 docs/handoff/rectification-f3.md；F-1 工具栏/长按菜单仍未做。限制：仅应用内前台队列，退出 App 不续跑；多页 PDF 一页一谱，SourceLink 只指第一页。 2026-12-16（T-0301/T-0306 整改 A-2c，用户反馈）：左手圈号 ①②③④ 的圈大小保留，圈内数字放大——Bravura fingering 墨迹实测约 0.383 em，RenderRules.finger_ring_digit_em_ratio 0.78→1.75（只用于 SMuFL 字体），正文回退新增 finger_ring_fallback_digit_em_ratio=0.78；渲染规则 1.4.0→1.5.0，contracts/LayoutRules/ENGINE_VERSION 未改。测试：ui 108→110（+2 字号比断言），主仓 jvmTest 1633→1635 + 工具 35 = 1670 项 0 失败；视觉 33/33、0 px，28 张含圈号基线重出、5 张不变，934,876→954,823 字节；iOS arm64/Android debug 编译通过；G0 A3 1f74250（3 文件/66 行）、A7 bb8d600（28 文件/0 行，图片不计）通过。限制：只改圈内 1–4 数字，圆环/品位数字不变；1x 预览数字已接近内缘，未上 iPad 真机；正文回退未做像素验证。见 docs/handoff/rectification-a2c.md、docs/rectification/STATUS.md。
 
 ## 一眼看全
 
