@@ -57,6 +57,14 @@ private class IosAnnotationStore : AnnotationStore {
 
     private fun pathOf(scoreId: String): String = "$dir/${safeAnnotationId(scoreId)}.msa"
 
+    override fun listIds(): List<String> {
+        if (!fm.fileExistsAtPath(dir)) return emptyList()
+        val names = fm.contentsOfDirectoryAtPath(dir, error = null) as? List<*> ?: return emptyList()
+        return names.mapNotNull { raw ->
+            (raw as? String)?.takeIf { it.endsWith(".msa") }?.removeSuffix(".msa")
+        }.sorted()
+    }
+
     override fun load(scoreId: String): AnnotationDocument? {
         val data = NSData.dataWithContentsOfFile(pathOf(scoreId)) ?: return null
         val bytes = annotationBytesFromNSData(data) ?: return null

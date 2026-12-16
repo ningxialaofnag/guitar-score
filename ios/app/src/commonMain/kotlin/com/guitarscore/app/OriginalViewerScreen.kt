@@ -67,6 +67,7 @@ internal fun OriginalViewerScreen(
     var decoded by remember(entry.id) { mutableStateOf<DecodedPageImage?>(null) }
     var error by remember(entry.id) { mutableStateOf<String?>(null) }
     var zoom by remember(entry.id) { mutableStateOf(1f) }
+    var exportMessage by remember(entry.id) { mutableStateOf<String?>(null) }
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
 
@@ -125,6 +126,22 @@ internal fun OriginalViewerScreen(
             ViewerPill(if (entry.linkedScoreId == null) "识别成指法谱" else "识别此页") {
                 onRecognizeThisPage(page)
             }
+            ViewerPill("导出原谱") {
+                exportMusicXmlFile(entry.name, bytes) { result ->
+                    exportMessage = when (result) {
+                        ScoreExportResult.SAVED -> "已导出：${entry.name}"
+                        ScoreExportResult.CANCELLED -> null
+                        ScoreExportResult.FAILED -> "导出失败，请重试"
+                    }
+                }
+            }
+        }
+        if (exportMessage != null) {
+            BasicText(
+                text = exportMessage!!,
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
         if (entry.pageCount > 1) {
             Spacer(Modifier.height(8.dp))

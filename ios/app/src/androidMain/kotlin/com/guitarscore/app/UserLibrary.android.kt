@@ -57,3 +57,10 @@ actual fun pickScoreFile(onResult: (ByteArray?) -> Unit) {
         arrayOf("*/*"),
     ) { _, bytes -> onResult(bytes) }
 }
+
+actual fun pickBackupFile(onResult: (ByteArray?) -> Unit) {
+    AndroidHost.openDocument(
+        AndroidHost.REQUEST_BACKUP_FILE,
+        arrayOf("*/*"),
+    ) { _, bytes -> onResult(bytes) }
+}

@@ -9,6 +9,12 @@ private class AndroidAnnotationStore(filesDir: File) : AnnotationStore {
 
     private fun fileOf(scoreId: String): File = File(dir, "${safeAnnotationId(scoreId)}.msa")
 
+    override fun listIds(): List<String> =
+        dir.listFiles { f -> f.isFile && f.name.endsWith(".msa") }
+            ?.map { it.name.removeSuffix(".msa") }
+            ?.sorted()
+            ?: emptyList()
+
     override fun load(scoreId: String): AnnotationDocument? {
         val file = fileOf(scoreId)
         if (!file.isFile) return null

@@ -42,3 +42,8 @@ actual fun platformUserScoreStore(): UserScoreStore =
 actual fun pickScoreFile(onResult: (ByteArray?) -> Unit) {
     onResult(null)
 }
+
+/** jvm 没有文档选择器：测试环境里直接当作「取消」。 */
+actual fun pickBackupFile(onResult: (ByteArray?) -> Unit) {
+    onResult(null)
+}

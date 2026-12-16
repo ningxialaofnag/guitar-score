@@ -169,3 +169,24 @@ actual fun pickScoreFile(onResult: (ByteArray?) -> Unit) {
     picker.delegate = delegate
     root.presentViewController(picker, animated = true, completion = null)
 }
+
+/** G-1 备份文件选择器：不限制 XML，选系统「文件」里的任意数据文件（含 iCloud Drive）。 */
+actual fun pickBackupFile(onResult: (ByteArray?) -> Unit) {
+    val root = appRootViewController
+    if (root == null) {
+        onResult(null)
+        return
+    }
+    val dataType = UTType.typeWithIdentifier("public.data") ?: run {
+        onResult(null)
+        return
+    }
+    val picker = UIDocumentPickerViewController(
+        forOpeningContentTypes = listOf(dataType),
+        asCopy = true,
+    )
+    val delegate = ScorePickerDelegate(onResult)
+    activePickerDelegate = delegate
+    picker.delegate = delegate
+    root.presentViewController(picker, animated = true, completion = null)
+}

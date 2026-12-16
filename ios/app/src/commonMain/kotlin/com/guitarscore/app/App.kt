@@ -451,6 +451,92 @@ fun GuitarScoreApp(
             annotationSettings.saveTabRhythm(enabled)
         }
     }
+    // G-1：整库备份/恢复（批注与外壳偏好也在备份里；恢复不删除现有文件）。
+    val backupAnnotationStore = remember { platformAnnotationStore() }
+    var backupBusy by remember { mutableStateOf(false) }
+    var backupMessage by remember { mutableStateOf<String?>(null) }
+    val exportBackup: () -> Unit = {
+        if (!backupBusy) {
+            backupBusy = true
+            backupMessage = "正在生成备份…"
+            scope.launch {
+                val prepared = withContext(Dispatchers.Default) {
+                    runCatching {
+                        val bundle = LibraryBackup.collect(
+                            library = library,
+                            originalLibrary = originalLibrary,
+                            annotationStore = backupAnnotationStore,
+                            settings = annotationSettings,
+                        )
+                        Triple(
+                            LibraryBackup.encode(bundle),
+                            bundle.scores.size,
+                            bundle.originals.size,
+                        )
+                    }
+                }
+                prepared.onSuccess { (bytes, scoreCount, originalCount) ->
+                    exportMusicXmlFile("guitar-score-backup.gsbk", bytes) { result ->
+                        backupBusy = false
+                        backupMessage = when (result) {
+                            ScoreExportResult.SAVED ->
+                                "备份已保存：$scoreCount 首指法谱 / $originalCount 份原乐谱 / ${bytes.size} 字节"
+                            ScoreExportResult.CANCELLED -> "备份已取消"
+                            ScoreExportResult.FAILED -> "备份保存失败，请重试"
+                        }
+                    }
+                }.onFailure { error ->
+                    backupBusy = false
+                    backupMessage = "备份生成失败：${error.message ?: error::class.simpleName ?: "未知错误"}"
+                }
+            }
+        }
+    }
+    val restoreBackup: () -> Unit = {
+        if (!backupBusy) {
+            backupBusy = true
+            backupMessage = "请选择 .gsbk 备份文件…"
+            pickBackupFile { bytes ->
+                if (bytes == null) {
+                    backupBusy = false
+                    backupMessage = "未选择备份文件"
+                    return@pickBackupFile
+                }
+                backupMessage = "正在恢复…"
+                scope.launch {
+                    val bundle = withContext(Dispatchers.Default) { LibraryBackup.decode(bytes) }
+                    if (bundle == null) {
+                        backupBusy = false
+                        backupMessage = "不是有效的 .gsbk 备份文件"
+                        return@launch
+                    }
+                    val report = withContext(Dispatchers.Default) {
+                        LibraryBackup.restore(
+                            bundle = bundle,
+                            library = library,
+                            originalLibrary = originalLibrary,
+                            annotationStore = backupAnnotationStore,
+                            settings = annotationSettings,
+                        )
+                    }
+                    userEntries = withContext(Dispatchers.Default) { library.entries() }
+                    originalEntries = withContext(Dispatchers.Default) {
+                        runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                    }
+                    annotationLevel = annotationSettings.load()
+                    showTabRhythm = annotationSettings.loadTabRhythm()
+                    backupBusy = false
+                    backupMessage = buildString {
+                        append("已恢复：${report.scores} 首指法谱 / ${report.originals} 份原乐谱 / ")
+                        append("${report.annotations} 份批注 / ${report.links} 条链接 / ${report.settings} 项设置")
+                        if (report.errors.isNotEmpty()) {
+                            append("；失败 ${report.errors.size} 项：${report.errors.first()}")
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     // T-0303 改版：节拍器不再独占一页，而是作为 App 级后台状态跨曲库/看谱/演奏存活。
     // 音频引擎放在根部，浮层只负责显示与改参数；离开浮层（看谱/演奏）节拍器继续走。
@@ -698,6 +784,10 @@ fun GuitarScoreApp(
             onSelectAnnotationLevel = changeAnnotationLevel,
             tabRhythmEnabled = showTabRhythm,
             onToggleTabRhythm = { changeTabRhythm(!showTabRhythm) },
+            backupBusy = backupBusy,
+            backupMessage = backupMessage,
+            onExportBackup = exportBackup,
+            onRestoreBackup = restoreBackup,
             onAbout = { showAbout = true },
             onBack = { showSettings = false },
         )

@@ -10,6 +10,13 @@ package com.guitarscore.app.annotation
  * 提示「未保存」——不静默丢用户数据，也不让坏文件把看谱页弄崩。
  */
 interface AnnotationStore {
+    /**
+     * 已有批注的文件主体（备份用；G-1）。文件名是 [safeAnnotationId] 后的形式，
+     * 不保证等于原始 score_id；调用方应再 [load] 一次拿文档里的真实 scoreId。
+     * 不提供默认实现，避免某个平台漏备份批注时静默成功。
+     */
+    fun listIds(): List<String>
+
     /** 读取一首曲子的批注；不存在或损坏返回 null。 */
     fun load(scoreId: String): AnnotationDocument?
 

@@ -29,6 +29,8 @@ object AndroidHost {
     const val REQUEST_RECOGNITION_ALBUM = 1003
     /** T-0507 相机导入（系统相机写入 MediaStore）。 */
     const val REQUEST_RECOGNITION_CAMERA = 1004
+    /** G-1 备份恢复：选择 .gsbk 文件（SAF，* / *）。 */
+    const val REQUEST_BACKUP_FILE = 1005
     const val REQUEST_RECORD_AUDIO = 2001
     /** 导出 MusicXML：ACTION_CREATE_DOCUMENT（SAF）。 */
     const val REQUEST_EXPORT_MUSICXML = 3001

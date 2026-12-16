@@ -40,6 +40,10 @@ internal fun SettingsScreen(
     onSelectAnnotationLevel: (AnnotationLevel) -> Unit,
     tabRhythmEnabled: Boolean,
     onToggleTabRhythm: () -> Unit,
+    backupBusy: Boolean,
+    backupMessage: String?,
+    onExportBackup: () -> Unit,
+    onRestoreBackup: () -> Unit,
     onAbout: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -216,6 +220,60 @@ internal fun SettingsScreen(
                         ),
                     )
                 }
+            }
+
+            // G-1：整库备份/恢复走系统「文件」面板（可存 iCloud Drive / 本地 / 其他网盘）。
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CARD)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                BasicText(
+                    text = "备份与恢复",
+                    style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = "把指法谱、原乐谱、批注，以及标注层级与 TAB 节奏开关，存成一个 .gsbk 文件；" +
+                        "可存进 iCloud Drive 或本机「文件」。恢复不会删除当前已有内容。",
+                    style = TextStyle(fontSize = 13.sp, color = MUTED),
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BasicText(
+                        text = if (backupBusy) "备份中…" else "立即备份",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(ACCENT)
+                            .clickable(enabled = !backupBusy, onClick = onExportBackup)
+                            .padding(horizontal = 14.dp, vertical = 9.dp),
+                        style = TextStyle(fontSize = 13.sp, color = Color.White),
+                    )
+                    BasicText(
+                        text = "从备份恢复",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(DISABLED_BG)
+                            .clickable(enabled = !backupBusy, onClick = onRestoreBackup)
+                            .padding(horizontal = 14.dp, vertical = 9.dp),
+                        style = TextStyle(fontSize = 13.sp, color = ACCENT),
+                    )
+                }
+                if (backupMessage != null) {
+                    Spacer(Modifier.height(8.dp))
+                    BasicText(
+                        text = backupMessage,
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                BasicText(
+                    text = "iOS 使用系统「文件」/ iCloud Drive；未自建账号或云服务。" +
+                        "百度网盘导入入口预留，授权/AppKey 接入前不可用。",
+                    style = TextStyle(fontSize = 11.sp, color = MUTED),
+                )
             }
 
             // 整改 A-5：指法记号图例。正常看谱默认不显示圈号与 pima，切到「全部标注」
