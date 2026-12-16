@@ -108,6 +108,63 @@ class ProofreadingPlaybackTest {
     }
 
     @Test
+    fun planCanStartFromSelectedNote() {
+        val score = parseScore(quarterRunXml())
+        val ids = score.measures.flatMap { m -> m.voices.flatMap { v -> v.events.map { it.note_id } } }
+        assertEquals(8, ids.size)
+
+        // 选第 3 个音（E4）：只保留从它开始的 6 个音，时间从 0 重新起算、总时长 3.0 s。
+        val fromThird = proofreadingPlaybackPlan(score, ids[2])
+        assertEquals(listOf(0.0, 0.5, 1.0, 1.5, 2.0, 2.5), fromThird.events.map { it.onsetSeconds })
+        assertEquals(listOf(64, 65, 67, 69, 71, 72), fromThird.events.map { it.pitchMidi })
+        assertEquals(3.0, fromThird.totalSeconds, 1e-6)
+
+        // 选最后一个音：只剩一个事件，总时长 0.5 s。
+        val fromLast = proofreadingPlaybackPlan(score, ids[7])
+        assertEquals(1, fromLast.events.size)
+        assertEquals(0.0, fromLast.events.single().onsetSeconds, 1e-9)
+        assertEquals(0.5, fromLast.totalSeconds, 1e-6)
+
+        // 速度仍按谱面：60 BPM 下从第 3 个音起，每音 1 秒。
+        val slowFromThird = proofreadingPlaybackPlan(parseScore(quarterRunXml(tempo = 60)), ids[2])
+        assertEquals(listOf(0.0, 1.0, 2.0, 3.0, 4.0, 5.0), slowFromThird.events.map { it.onsetSeconds })
+        assertEquals(6.0, slowFromThird.totalSeconds, 1e-6)
+
+        // 找不到该音（例如刚删掉）：退回整首，不抛错。
+        val missing = proofreadingPlaybackPlan(score, "n1-9-9")
+        assertEquals(8, missing.events.size)
+        assertEquals(4.0, missing.totalSeconds, 1e-6)
+    }
+
+    @Test
+    fun selectedRestFallsBackToWholePlan() {
+        val xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <score-partwise version="4.0">
+              <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+              <part id="P1">
+                <measure number="1">
+                  <attributes>
+                    <divisions>1</divisions>
+                    <time><beats>4</beats><beat-type>4</beat-type></time>
+                    <clef><sign>G</sign><line>2</line></clef>
+                  </attributes>
+                  <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+                  <note><rest/><duration>1</duration><voice>1</voice><type>quarter</type></note>
+                  <note><rest/><duration>2</duration><voice>1</voice><type>half</type></note>
+                </measure>
+              </part>
+            </score-partwise>
+        """.trimIndent()
+        val score = parseScore(xml)
+        val ids = score.measures.flatMap { m -> m.voices.flatMap { v -> v.events.map { it.note_id } } }
+        val fromRest = proofreadingPlaybackPlan(score, ids[1])
+        assertEquals(3, fromRest.events.size)
+        assertEquals(listOf(0.0, 0.5, 1.0), fromRest.events.map { it.onsetSeconds })
+        assertEquals(2.0, fromRest.totalSeconds, 1e-6)
+    }
+
+    @Test
     fun unplayableJumpLoopFailsInsteadOfHanging() {
         val score = parseScore(quarterRunXml())
         val looped = score.copy(

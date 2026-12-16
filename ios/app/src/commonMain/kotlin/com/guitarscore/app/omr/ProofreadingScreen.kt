@@ -1034,7 +1034,12 @@ private fun ReadyPanel(
                 )
             }
             Spacer(Modifier.height(6.dp))
-            ProofreadingPlaybackRow(model.score)
+            ProofreadingPlaybackRow(
+                score = model.score,
+                selectedNoteId = selectedId?.takeIf {
+                    selectedEvent != null && !selectedEvent.is_rest && selectedEvent.pitch_midi != null
+                },
+            )
             Spacer(Modifier.height(6.dp))
             MeasureNavigator(
                 choices = measureChoices,
@@ -1999,11 +2004,12 @@ private fun NoteEditControls(
  * - 试听状态不写乐谱、不进撤销历史、不影响「尚未保存」。
  */
 @Composable
-private fun ProofreadingPlaybackRow(score: Score) {
+private fun ProofreadingPlaybackRow(score: Score, selectedNoteId: String? = null) {
     val scope = rememberCoroutineScope()
     val latestScore by rememberUpdatedState(score)
     var player by remember { mutableStateOf<PlaybackPlayer?>(null) }
     var preparedScore by remember { mutableStateOf<Score?>(null) }
+    var preparedFrom by remember { mutableStateOf<String?>(null) }
     var preparing by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(false) }
     var positionSeconds by remember { mutableStateOf(0.0) }
@@ -2015,6 +2021,7 @@ private fun ProofreadingPlaybackRow(score: Score) {
         player?.release()
         player = null
         preparedScore = null
+        preparedFrom = null
         playing = false
         preparing = false
         positionSeconds = 0.0
@@ -2048,16 +2055,12 @@ private fun ProofreadingPlaybackRow(score: Score) {
         }
     }
 
-    val onToggle: () -> Unit = {
+    // from = null 从曲首播放；否则从选中音的第一次出现起播（休止/找不到时由纯函数退回整首）。
+    // 合成期间谱面变化或改从别处起播，用 generation 丢掉旧音频，避免播到与界面不一致的结果。
+    fun beginFrom(from: String?) {
+        if (preparing) return
         val current = player
-        if (playing) {
-            current?.stop()
-            playing = false
-            positionSeconds = 0.0
-            message = null
-        } else if (preparing) {
-            // 合成中按钮置灰，走不到这里。
-        } else if (current != null && preparedScore == score) {
+        if (current != null && preparedScore == score && preparedFrom == from) {
             current.stop()
             if (current.start()) {
                 playing = true
@@ -2066,48 +2069,68 @@ private fun ProofreadingPlaybackRow(score: Score) {
             } else {
                 message = "无法播放：音频设备不可用"
             }
-        } else {
-            preparing = true
-            message = "正在合成试听音频…"
-            val capturedGeneration = generation
-            scope.launch {
-                val built = runCatching {
-                    withContext(Dispatchers.Default) {
-                        val plan = proofreadingPlaybackPlan(score)
-                        if (plan.events.isEmpty()) null else plan to PlaybackAudioSynth.synthesizeWav(plan)
-                    }
-                }
-                if (capturedGeneration != generation || latestScore != score) {
-                    // 合成期间谱面变了（或已重新开始合成）：这份音频是旧谱的，丢弃。
-                    return@launch
-                }
-                preparing = false
-                val result = built.getOrNull()
-                if (built.isFailure) {
-                    message = "试听失败：${built.exceptionOrNull()?.message ?: "未知错误"}"
-                } else if (result == null) {
-                    message = "没有可试听的音符（整页没有发声音符）"
-                } else {
-                    val (plan, wav) = result
-                    player?.release()
-                    val p = PlaybackPlayer(plan, createPlaybackAudio())
-                    if (p.loadWav(wav)) {
-                        player = p
-                        preparedScore = score
-                        durationSeconds = p.durationSeconds
-                        if (p.start()) {
-                            playing = true
-                            positionSeconds = p.positionSeconds
-                            message = null
-                        } else {
-                            message = "无法播放：音频设备不可用"
-                        }
-                    } else {
-                        p.release()
-                        message = "无法播放：音频设备不可用"
-                    }
+            return
+        }
+        generation += 1
+        val capturedGeneration = generation
+        current?.stop()
+        current?.release()
+        player = null
+        preparedScore = null
+        preparedFrom = null
+        playing = false
+        positionSeconds = 0.0
+        durationSeconds = 0.0
+        preparing = true
+        message = "正在合成试听音频…"
+        scope.launch {
+            val built = runCatching {
+                withContext(Dispatchers.Default) {
+                    val plan = proofreadingPlaybackPlan(score, from)
+                    if (plan.events.isEmpty()) null else plan to PlaybackAudioSynth.synthesizeWav(plan)
                 }
             }
+            if (capturedGeneration != generation || latestScore != score) {
+                // 合成期间谱面变了（或已重新开始合成）：这份音频是旧谱/旧起点的，丢弃。
+                return@launch
+            }
+            preparing = false
+            val result = built.getOrNull()
+            if (built.isFailure) {
+                message = "试听失败：${built.exceptionOrNull()?.message ?: "未知错误"}"
+            } else if (result == null) {
+                message = "没有可试听的音符（整页没有发声音符）"
+            } else {
+                val (plan, wav) = result
+                val p = PlaybackPlayer(plan, createPlaybackAudio())
+                if (p.loadWav(wav)) {
+                    player = p
+                    preparedScore = score
+                    preparedFrom = from
+                    durationSeconds = p.durationSeconds
+                    if (p.start()) {
+                        playing = true
+                        positionSeconds = p.positionSeconds
+                        message = null
+                    } else {
+                        message = "无法播放：音频设备不可用"
+                    }
+                } else {
+                    p.release()
+                    message = "无法播放：音频设备不可用"
+                }
+            }
+        }
+    }
+
+    val onToggle: () -> Unit = {
+        if (playing) {
+            player?.stop()
+            playing = false
+            positionSeconds = 0.0
+            message = null
+        } else {
+            beginFrom(null)
         }
     }
 
@@ -2115,26 +2138,32 @@ private fun ProofreadingPlaybackRow(score: Score) {
     val shownDuration = (durationSeconds * 10).roundToInt() / 10.0
     val statusText = when {
         preparing -> "正在合成试听音频…"
-        playing -> "试听中 $shownPosition / $shownDuration s · 按当前校正后的谱"
+        playing -> "试听中 $shownPosition / $shownDuration s · " +
+            (preparedFrom?.let { "从 $it 起" } ?: "按当前校正后的谱")
         message != null -> message.orEmpty()
         else -> "按当前校正后的谱合成音频（含反复/跳转；与看谱页同一音源）"
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        SmallButton(
-            text = if (playing) "停止试听" else "试听",
-            enabled = !preparing,
-        ) { onToggle() }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            SmallButton(
+                text = if (playing) "停止试听" else "试听",
+                enabled = !preparing,
+            ) { onToggle() }
+            SmallButton(
+                text = "从选中音试听",
+                enabled = selectedNoteId != null && !preparing,
+            ) { beginFrom(selectedNoteId) }
+        }
+        Spacer(Modifier.height(4.dp))
         BasicText(
             text = statusText,
             style = TextStyle(
                 fontSize = 10.sp,
                 color = if (message != null && !playing && !preparing) WARN_COLOR else MUTED,
             ),
-            modifier = Modifier.weight(1f),
         )
     }
 }
