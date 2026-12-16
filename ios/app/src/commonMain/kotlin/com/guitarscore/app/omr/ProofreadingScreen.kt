@@ -84,6 +84,7 @@ internal fun ProofreadingScreen(
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
     onDeleteNote: (String) -> Unit,
+    onDeleteMeasure: (Int) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -172,6 +173,7 @@ internal fun ProofreadingScreen(
                 onToggleAck = onToggleAck,
                 onTransposeNote = onTransposeNote,
                 onDeleteNote = onDeleteNote,
+                onDeleteMeasure = onDeleteMeasure,
                 onInsertNote = onInsertNote,
                 onSetNoteDuration = onSetNoteDuration,
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
@@ -434,6 +436,7 @@ private fun ReadyPanel(
     onToggleAck: (Issue) -> Unit,
     onTransposeNote: (String, Int) -> Unit,
     onDeleteNote: (String) -> Unit,
+    onDeleteMeasure: (Int) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -542,6 +545,49 @@ private fun ReadyPanel(
                     },
                     onSetDuration = onSetNoteDuration,
                 )
+            }
+            if (selectedId != null && selectedEvent != null) {
+                val measureEventCount = model.score.measures.getOrNull(selectedMeasureIndex)
+                    ?.voices?.sumOf { it.events.size } ?: 0
+                val canDeleteMeasure = model.score.measures.size > 1
+                var confirmDeleteMeasure by remember(selectedId, selectedMeasureIndex) { mutableStateOf(false) }
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    BasicText(
+                        text = "小节",
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                        modifier = Modifier.width(30.dp),
+                    )
+                    if (confirmDeleteMeasure) {
+                        BasicText(
+                            text = "将删除第 ${selectedMeasureIndex + 1} 小节（$measureEventCount 个事件），可在右栏撤销",
+                            style = TextStyle(fontSize = 11.sp, color = ERROR_COLOR),
+                            modifier = Modifier.weight(1f),
+                        )
+                        SmallButton("确认删除", true) {
+                            confirmDeleteMeasure = false
+                            onDeleteMeasure(selectedMeasureIndex)
+                        }
+                        SmallButton("取消", true) { confirmDeleteMeasure = false }
+                    } else {
+                        SmallButton("删除第 ${selectedMeasureIndex + 1} 小节", canDeleteMeasure) {
+                            confirmDeleteMeasure = true
+                        }
+                        BasicText(
+                            text = if (canDeleteMeasure) {
+                                "整小节 $measureEventCount 个事件一起移除；先点一次确认"
+                            } else {
+                                "至少保留一个小节"
+                            },
+                            style = TextStyle(fontSize = 10.sp, color = MUTED),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
             }
             val selectedForFinger = selectedId
             if (selectedForFinger != null && selectedEvent != null) {

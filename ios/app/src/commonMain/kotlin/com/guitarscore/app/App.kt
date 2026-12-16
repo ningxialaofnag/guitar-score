@@ -769,6 +769,13 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onDeleteMeasure = { measureIndex ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.deleteMeasure(current.model.score, measureIndex)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onInsertNote = { anchorId, before ->
                 val current = omrState as? OmrUiState.Ready
                 val inserted = current?.let {

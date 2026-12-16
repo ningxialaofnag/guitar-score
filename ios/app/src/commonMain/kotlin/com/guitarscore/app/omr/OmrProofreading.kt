@@ -16,6 +16,7 @@ import com.guitarscore.contract.Slur
 import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.contract.TieState
+import com.guitarscore.contract.UnparsedNode
 import com.guitarscore.core.omr.OmrPageQuality
 import com.guitarscore.core.omr.OmrPageQualityAnalyzer
 import com.guitarscore.core.omr.homr.HomrNoStaffDetectedException
@@ -467,6 +468,185 @@ object ProofreadingEdits {
             measures = retimed,
             slurs = score.slurs.filter { it.slur_id !in removedSlurIds },
         )
+    }
+
+    /**
+     * 删除整小节，用于修掉识别多出来的小节。
+     *
+     * 规则：
+     * - 只移除目标小节里的全部音符/休止，保留其余事件的原 `note_id`（同一次编辑内仍稳定）；
+     *   其余事件的外层 `measure_index` 与小节的 `measure_index` 重新从 0 连续编号。
+     * - 小节 `number`（显示用小节号）原样保留，不因结构编辑改写印刷小节号；后续小节内容
+     *   长度不变，`start_tick` 从 0 重新累加。
+     * - 删除小节内任何延音线成员时，清空同延音链剩余成员的 `tie`；被删事件引用的连音线
+     *   整条移除并从其余事件的 `slur_ids` 中去掉，避免悬挂引用。
+     * - 保持每个保留小节原来生效的调号与拍号：删除带声明的小节后，如果下一小节没有自己的
+     *   声明，就在其新位置补一条，避免后续音乐被错误继承。声明只做删除/下标平移/必要补写。
+     * - 反复与二房的起止小节下标随删除平移；端点就是被删小节时，起点顺延到下一小节、
+     *   终点收回到上一小节，收拢成空区间则整条移除。跳转（D.C./D.S./Fine/To Coda）的发出
+     *   小节、目标、Fine 或 Coda 指向被删小节时整条移除，其余跳转下标平移。
+     * - 速度、排练记号在小节内时随该小节一起移除，其余下标平移；`unparsed_nodes` 的
+     *   `measure[n]` 路径同样删除或前移，避免导出时把片段写进错误的小节。
+     *
+     * 只要还至少保留一个小节，任何合法下标可删；越界或只剩一个小节时返回 null。
+     */
+    fun deleteMeasure(score: Score, measureIndex: Int): Score? {
+        if (score.measures.size <= 1) return null
+        if (measureIndex !in score.measures.indices) return null
+
+        val deletedMeasure = score.measures[measureIndex]
+        val deletedEvents = deletedMeasure.voices.flatMap { it.events }
+        val deletedNoteIds = deletedEvents.mapTo(HashSet()) { it.note_id }
+        val deletedTieGroups = deletedEvents.mapNotNull { it.tie?.tie_group_id }.toSet()
+        val removedSlurIds = score.slurs
+            .filter { it.from_note_id in deletedNoteIds || it.to_note_id in deletedNoteIds }
+            .map { it.slur_id }
+            .toSet()
+
+        val remaining = score.measures.filterIndexed { index, _ -> index != measureIndex }
+        val newMeasureCount = remaining.size
+        val withIndexes = remaining.mapIndexed { newIndex, measure ->
+            measure.copy(
+                measure_index = newIndex,
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { original ->
+                            var event = original.copy(measure_index = newIndex)
+                            val group = event.tie?.tie_group_id
+                            if (group != null && group in deletedTieGroups) {
+                                event = event.copy(tie = null)
+                            }
+                            if (removedSlurIds.isNotEmpty() && event.slur_ids.any { it in removedSlurIds }) {
+                                event = event.copy(
+                                    slur_ids = event.slur_ids.filterNot { it in removedSlurIds },
+                                )
+                            }
+                            event
+                        },
+                    )
+                },
+            )
+        }
+        var start = 0L
+        val retimed = withIndexes.map { measure ->
+            val withStart = measure.copy(start_tick = start)
+            start += withStart.duration_ticks
+            withStart
+        }
+
+        // 保住每个保留小节原先生效的调号/拍号，而不是简单继承被删小节之前的声明。
+        val remappedKeys = score.key_signatures
+            .filter { it.measure_index != measureIndex }
+            .map { key ->
+                key.copy(measure_index = if (key.measure_index > measureIndex) key.measure_index - 1 else key.measure_index)
+            }
+            .sortedBy { it.measure_index }
+            .toMutableList()
+        val remappedTimes = score.time_signatures
+            .filter { it.measure_index != measureIndex }
+            .map { time ->
+                time.copy(measure_index = if (time.measure_index > measureIndex) time.measure_index - 1 else time.measure_index)
+            }
+            .sortedBy { it.measure_index }
+            .toMutableList()
+        for (newIndex in 0 until newMeasureCount) {
+            val oldIndex = if (newIndex >= measureIndex) newIndex + 1 else newIndex
+            val wantedKey = effectiveKeySignature(score, oldIndex)
+            val currentKey = remappedKeys.lastOrNull { it.measure_index <= newIndex }
+            if (wantedKey != null &&
+                (currentKey == null || currentKey.fifths != wantedKey.fifths || currentKey.mode != wantedKey.mode)
+            ) {
+                remappedKeys.removeAll { it.measure_index == newIndex }
+                remappedKeys += KeySignature(newIndex, wantedKey.fifths, wantedKey.mode)
+                remappedKeys.sortBy { it.measure_index }
+            }
+            val wantedTime = effectiveTimeSignature(score, oldIndex)
+            val currentTime = remappedTimes.lastOrNull { it.measure_index <= newIndex }
+            if (wantedTime != null &&
+                (currentTime == null || currentTime.beats != wantedTime.beats || currentTime.beat_type != wantedTime.beat_type)
+            ) {
+                remappedTimes.removeAll { it.measure_index == newIndex }
+                remappedTimes += TimeSignature(newIndex, wantedTime.beats, wantedTime.beat_type)
+                remappedTimes.sortBy { it.measure_index }
+            }
+        }
+
+        fun mappedStart(oldIndex: Int): Int = if (oldIndex <= measureIndex) oldIndex else oldIndex - 1
+
+        fun mappedEnd(oldIndex: Int): Int = if (oldIndex < measureIndex) oldIndex else oldIndex - 1
+
+        fun validRange(from: Int, to: Int): Boolean = from in 0 until newMeasureCount && to in 0 until newMeasureCount
+
+        val repeats = score.playback_map.repeats.mapNotNull { repeat ->
+            val from = mappedStart(repeat.from_measure_index)
+            val to = mappedEnd(repeat.to_measure_index)
+            if (!validRange(from, to) || from > to) null else repeat.copy(from_measure_index = from, to_measure_index = to)
+        }
+        val voltas = score.playback_map.voltas.mapNotNull { volta ->
+            val from = mappedStart(volta.from_measure_index)
+            val to = mappedEnd(volta.to_measure_index)
+            if (!validRange(from, to) || from > to) null else volta.copy(from_measure_index = from, to_measure_index = to)
+        }
+        val jumps = score.playback_map.jumps
+            .filter { jump ->
+                jump.from_measure_index != measureIndex &&
+                    jump.target_measure_index != measureIndex &&
+                    jump.fine_measure_index != measureIndex &&
+                    jump.coda_measure_index != measureIndex
+            }
+            .map { jump ->
+                fun mappedPoint(index: Int?): Int? =
+                    index?.let { if (it > measureIndex) it - 1 else it }
+                jump.copy(
+                    from_measure_index = if (jump.from_measure_index > measureIndex) jump.from_measure_index - 1 else jump.from_measure_index,
+                    target_measure_index = mappedPoint(jump.target_measure_index),
+                    fine_measure_index = mappedPoint(jump.fine_measure_index),
+                    coda_measure_index = mappedPoint(jump.coda_measure_index),
+                )
+            }
+        val tempoMap = score.tempo_map
+            .filter { it.measure_index != measureIndex }
+            .map { mark ->
+                mark.copy(measure_index = if (mark.measure_index > measureIndex) mark.measure_index - 1 else mark.measure_index)
+            }
+        val rehearsals = score.rehearsal_marks
+            .filter { it.measure_index != measureIndex }
+            .map { mark ->
+                mark.copy(measure_index = if (mark.measure_index > measureIndex) mark.measure_index - 1 else mark.measure_index)
+            }
+
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = retimed,
+            playback_map = score.playback_map.copy(repeats = repeats, voltas = voltas, jumps = jumps),
+            slurs = score.slurs.filter { it.slur_id !in removedSlurIds },
+            tempo_map = tempoMap,
+            key_signatures = remappedKeys,
+            time_signatures = remappedTimes,
+            rehearsal_marks = rehearsals,
+            unparsed_nodes = remapUnparsedAfterMeasureDeletion(score.unparsed_nodes, measureIndex),
+        )
+    }
+
+    /** 把 unparsed 路径里的 `/measure[n]`（1 起）按整小节删除重映射；被删小节的片段丢弃。 */
+    private fun remapUnparsedAfterMeasureDeletion(nodes: List<UnparsedNode>, deletedIndex: Int): List<UnparsedNode> {
+        val measureSegment = Regex("""measure\[(\d+)\]""")
+        return nodes.mapNotNull { node ->
+            var insideDeleted = false
+            val newParent = measureSegment.replace(node.parent_path) { match ->
+                val oldNumber = match.groupValues[1].toIntOrNull()
+                when {
+                    oldNumber == null -> match.value
+                    oldNumber == deletedIndex + 1 -> {
+                        insideDeleted = true
+                        match.value
+                    }
+                    oldNumber > deletedIndex + 1 -> "measure[${oldNumber - 1}]"
+                    else -> match.value
+                }
+            }
+            if (insideDeleted) null else node.copy(parent_path = newParent)
+        }
     }
 
     /**

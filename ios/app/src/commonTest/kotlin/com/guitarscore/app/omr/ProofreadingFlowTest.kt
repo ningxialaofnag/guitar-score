@@ -9,6 +9,12 @@ import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.contract.Jump
+import com.guitarscore.contract.JumpKind
+import com.guitarscore.contract.PlaybackStructure
+import com.guitarscore.contract.Repeat
+import com.guitarscore.contract.UnparsedNode
+import com.guitarscore.contract.Volta
 import com.guitarscore.contract.SlurKind
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.musicxml.MusicXmlWriter
@@ -296,6 +302,88 @@ private fun deleteChordXml(): String = """
       </part>
     </score-partwise>
 """.trimIndent()
+
+/** 三小节：第 1 小节 C4 延音起点 + D4 连音起点，第 2 小节 C4 延音/连音终点，第 3 小节 G4。 */
+private fun measureDeleteXml(): String = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <score-partwise version="4.0">
+      <work><work-title>measure delete</work-title></work>
+      <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+      <part id="P1">
+        <measure number="1">
+          <attributes>
+            <divisions>1</divisions>
+            <time><beats>4</beats><beat-type>4</beat-type></time>
+            <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+          </attributes>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><tie type="start"/><voice>1</voice><type>quarter</type><notations><tied type="start"/></notations></note>
+          <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type><notations><slur type="start" number="1"/></notations></note>
+          <note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note>
+        </measure>
+        <measure number="2">
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><tie type="stop"/><voice>1</voice><type>whole</type><notations><tied type="stop"/><slur type="stop" number="1"/></notations></note>
+        </measure>
+        <measure number="3">
+          <note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+        </measure>
+      </part>
+    </score-partwise>
+""".trimIndent()
+
+/** 四小节：4/4 C → 3/4 G → 无声明（继承 3/4 G）→ 4/4 C。用于删小节后的调号/拍号继承。 */
+private fun measureSignaturesXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>measure signatures</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    fun attributes(fifths: Int, beats: Int) {
+        append("      <attributes>\n")
+        append("        <divisions>1</divisions>\n")
+        append("        <key><fifths>$fifths</fifths><mode>major</mode></key>\n")
+        append("        <time><beats>$beats</beats><beat-type>4</beat-type></time>\n")
+        append("        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>\n")
+        append("      </attributes>\n")
+    }
+    append("    <measure number=\"1\">\n")
+    attributes(0, 4)
+    repeat(4) { append(restXml()) }
+    append("    </measure>\n")
+    append("    <measure number=\"2\">\n")
+    attributes(1, 3)
+    repeat(3) { append(restXml()) }
+    append("    </measure>\n")
+    append("    <measure number=\"3\">\n")
+    repeat(3) { append(restXml()) }
+    append("    </measure>\n")
+    append("    <measure number=\"4\">\n")
+    attributes(0, 4)
+    repeat(4) { append(restXml()) }
+    append("    </measure>\n")
+    append("</part>\n</score-partwise>\n")
+}
+
+/** 四小节全休止，用于播放结构随删小节重映射。 */
+private fun fourMeasuresXml(): String = buildString {
+    append(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>four measures</work-title></work>
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+""",
+    )
+    for (measure in 1..4) {
+        append("    <measure number=\"$measure\">\n")
+        if (measure == 1) append(guitarAttributesXml())
+        repeat(4) { append(restXml()) }
+        append("    </measure>\n")
+    }
+    append("</part>\n</score-partwise>\n")
+}
 
 class ProofreadingFlowTest {
     @Test
@@ -1348,6 +1436,169 @@ class ProofreadingFlowTest {
         assertEquals(
             setOf(e4.note_id, g4.note_id),
             reparsed.slurs.map { it.to_note_id }.toSet(),
+        )
+    }
+
+    @Test
+    fun deleteMeasureDropsEventsCleansTiesSlursAndRemapsUnparsedNodes() {
+        val parsed = MusicXmlScoreParser().parse(measureDeleteXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val prepared = parsed.copy(
+            unparsed_nodes = parsed.unparsed_nodes + listOf(
+                UnparsedNode("u-keep", "/score-partwise/part[1]/measure[1]/attributes/x", 0, "musicxml", "<x/>", ""),
+                UnparsedNode("u-drop", "/score-partwise/part[1]/measure[2]/attributes/y", 0, "musicxml", "<y/>", ""),
+                UnparsedNode("u-move", "/score-partwise/part[1]/measure[3]/attributes/z", 0, "musicxml", "<z/>", ""),
+            ),
+        )
+        val deleted = assertNotNull(ProofreadingEdits.deleteMeasure(prepared, 1))
+        assertEquals(prepared.score_revision + 1, deleted.score_revision)
+        assertEquals(2, deleted.measures.size)
+        assertTrue(
+            deleted.measures.all { measure ->
+                measure.voices.all { voice -> voice.events.all { it.measure_index == measure.measure_index } }
+            },
+            "删除后各事件的外层小节下标必须重新连续",
+        )
+        assertEquals(listOf("1", "3"), deleted.measures.map { it.number }, "显示用小节号原样保留")
+        assertEquals(parsed.measures[0].duration_ticks, deleted.measures[1].start_tick)
+
+        val remainingEvents = deleted.measures.flatMap { it.voices }.flatMap { it.events }
+        val oldC4 = prepared.measures[0].voices[0].events.first { it.pitch_name == "C4" }
+        val oldD4 = prepared.measures[0].voices[0].events.first { it.pitch_name == "D4" }
+        val oldG4 = prepared.measures[2].voices[0].events.single()
+        assertNull(remainingEvents.first { it.note_id == oldC4.note_id }.tie, "失去延音终点后必须清空剩余tie")
+        assertTrue(remainingEvents.first { it.note_id == oldD4.note_id }.slur_ids.isEmpty())
+        assertEquals(1, remainingEvents.first { it.note_id == oldG4.note_id }.measure_index)
+        assertTrue(deleted.slurs.isEmpty(), "端点被删的连音线必须整条移除")
+        assertTrue(
+            ScoreSemantics.validate(deleted).none { it.code.startsWith("TIE_") || it.code.startsWith("SLUR_") },
+            "删除小节后不应留下悬挂延音/连音引用：${ScoreSemantics.validate(deleted)}",
+        )
+
+        assertTrue(
+            deleted.unparsed_nodes.any {
+                it.node_id == "u-keep" && it.parent_path == "/score-partwise/part[1]/measure[1]/attributes/x"
+            },
+        )
+        assertTrue(deleted.unparsed_nodes.none { it.node_id == "u-drop" })
+        assertEquals(
+            "/score-partwise/part[1]/measure[2]/attributes/z",
+            deleted.unparsed_nodes.first { it.node_id == "u-move" }.parent_path,
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(deleted).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(2, reparsed.measures.size)
+        assertTrue(reparsed.slurs.isEmpty())
+        assertTrue(reparsed.measures.flatMap { it.voices }.flatMap { it.events }.none { it.tie != null })
+
+        val one = assertNotNull(ProofreadingEdits.deleteMeasure(deleted, 0))
+        assertEquals(1, one.measures.size)
+        assertNull(ProofreadingEdits.deleteMeasure(one, 0), "至少保留一个小节")
+        assertNull(ProofreadingEdits.deleteMeasure(parsed, -1))
+        assertNull(ProofreadingEdits.deleteMeasure(parsed, 3))
+        val single = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertNull(ProofreadingEdits.deleteMeasure(single, 0), "单小节乐谱不能删成空谱")
+    }
+
+    @Test
+    fun deleteMeasurePreservesEffectiveKeyAndTimeSignatures() {
+        val score = MusicXmlScoreParser().parse(measureSignaturesXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        assertEquals(3, ProofreadingEdits.effectiveTimeSignature(score, 1)?.beats)
+        assertEquals(1, ProofreadingEdits.effectiveKeySignature(score, 1)?.fifths)
+
+        val deleted = assertNotNull(ProofreadingEdits.deleteMeasure(score, 1))
+        assertEquals(3, deleted.measures.size)
+        assertEquals(listOf("1", "3", "4"), deleted.measures.map { it.number })
+        val effectiveTime = ProofreadingEdits.effectiveTimeSignature(deleted, 1)
+        val effectiveKey = ProofreadingEdits.effectiveKeySignature(deleted, 1)
+        assertEquals(3, effectiveTime?.beats, "删除带声明的第 2 小节后，第 3 小节仍应是 3/4")
+        assertEquals(4, effectiveTime?.beat_type)
+        assertEquals(1, effectiveKey?.fifths, "删除带声明的第 2 小节后，第 3 小节仍应是 G 大调")
+        assertEquals(KeyMode.MAJOR, effectiveKey?.mode)
+        assertTrue(
+            deleted.time_signatures.any { it.measure_index == 1 && it.beats == 3 && it.beat_type == 4 },
+            "应在新的第 2 小节补写被删除的拍号声明",
+        )
+        assertTrue(deleted.key_signatures.any { it.measure_index == 1 && it.fifths == 1 })
+        assertTrue(
+            deleted.time_signatures.all { it.measure_index in deleted.measures.indices } &&
+                deleted.key_signatures.all { it.measure_index in deleted.measures.indices },
+            "删除后不能留下越界的调号/拍号声明",
+        )
+        assertEquals(4, ProofreadingEdits.effectiveTimeSignature(deleted, 2)?.beats)
+        assertEquals(0, ProofreadingEdits.effectiveKeySignature(deleted, 2)?.fifths)
+        assertTrue(
+            ScoreSemantics.validate(deleted).none { it.code == "MEASURE_DURATION_MISMATCH" },
+            "补写生效拍号后不应出现小节时值错：${ScoreSemantics.validate(deleted)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(deleted).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(3, ProofreadingEdits.effectiveTimeSignature(reparsed, 1)?.beats)
+        assertEquals(1, ProofreadingEdits.effectiveKeySignature(reparsed, 1)?.fifths)
+
+        val firstRemoved = assertNotNull(ProofreadingEdits.deleteMeasure(score, 0))
+        assertEquals(3, firstRemoved.measures.size)
+        assertEquals(3, ProofreadingEdits.effectiveTimeSignature(firstRemoved, 0)?.beats)
+        assertEquals(1, ProofreadingEdits.effectiveKeySignature(firstRemoved, 0)?.fifths)
+
+        // 第 1 小节带声明、第 2 小节没有声明：删掉第 1 小节后，新的第 1 小节必须补写原生效拍号/调号。
+        val keyRanges = MusicXmlScoreParser().parse(keyRangesXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val firstCarry = assertNotNull(ProofreadingEdits.deleteMeasure(keyRanges, 0))
+        assertEquals(2, firstCarry.measures.size)
+        assertEquals(4, ProofreadingEdits.effectiveTimeSignature(firstCarry, 0)?.beats)
+        assertEquals(4, ProofreadingEdits.effectiveTimeSignature(firstCarry, 0)?.beat_type)
+        assertEquals(0, ProofreadingEdits.effectiveKeySignature(firstCarry, 0)?.fifths)
+        assertTrue(
+            firstCarry.time_signatures.any { it.measure_index == 0 && it.beats == 4 && it.beat_type == 4 },
+            "删除首小节的声明后，新的首小节应补写生效拍号",
+        )
+        assertTrue(
+            firstCarry.key_signatures.any { it.measure_index == 0 && it.fifths == 0 },
+            "删除首小节的声明后，新的首小节应补写生效调号",
+        )
+    }
+
+    @Test
+    fun deleteMeasureRemapsPlaybackAndDropsDanglingJumps() {
+        val score = MusicXmlScoreParser().parse(fourMeasuresXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val withPlayback = score.copy(
+            playback_map = PlaybackStructure(
+                repeats = listOf(Repeat(from_measure_index = 0, to_measure_index = 3, times = 2), Repeat(from_measure_index = 1, to_measure_index = 2, times = 3)),
+                voltas = listOf(Volta(volta_group_id = "v", pass_number = 1, from_measure_index = 0, to_measure_index = 2)),
+                jumps = listOf(
+                    Jump(JumpKind.DC, from_measure_index = 0, target_measure_index = 3, fine_measure_index = null, coda_measure_index = null),
+                    Jump(JumpKind.DS, from_measure_index = 1, target_measure_index = 0, fine_measure_index = null, coda_measure_index = null),
+                    Jump(JumpKind.TO_CODA, from_measure_index = 0, target_measure_index = 1, fine_measure_index = null, coda_measure_index = null),
+                ),
+            ),
+        )
+        val deleted = assertNotNull(ProofreadingEdits.deleteMeasure(withPlayback, 1))
+        val playback = deleted.playback_map
+        assertEquals(
+            listOf(0 to 2, 1 to 1),
+            playback.repeats.map { it.from_measure_index to it.to_measure_index },
+            "反复起止随删小节平移",
+        )
+        assertEquals(listOf(0 to 1), playback.voltas.map { it.from_measure_index to it.to_measure_index })
+        val jump = playback.jumps.single()
+        assertEquals(JumpKind.DC, jump.kind)
+        assertEquals(0, jump.from_measure_index)
+        assertEquals(2, jump.target_measure_index)
+        assertNull(jump.fine_measure_index)
+        assertNull(jump.coda_measure_index)
+        assertTrue(
+            playback.repeats.all { it.from_measure_index in deleted.measures.indices && it.to_measure_index in deleted.measures.indices } &&
+                playback.voltas.all { it.from_measure_index in deleted.measures.indices && it.to_measure_index in deleted.measures.indices },
+            "重映射后的反复/二房不能指向被删的小节",
+        )
+        assertTrue(
+            playback.repeats.none { it.from_measure_index == it.to_measure_index && it.from_measure_index < 0 },
+            "不能留下反向的反复区间",
         )
     }
 
