@@ -9,6 +9,7 @@ import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.contract.SlurKind
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.semantic.IssueCodes
@@ -1229,6 +1230,124 @@ class ProofreadingFlowTest {
         assertNull(
             ProofreadingEdits.insertNote(editTarget(d4.copy(duration_tick = 0)), d4.note_id, before = false),
             "零时值不能插入",
+        )
+    }
+
+    @Test
+    fun addSlurLinksTwoDifferentNotesAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val from = score.measures[0].voices[0].events.first { it.note_id == "n1-0-1" }
+        val to = score.measures[0].voices[0].events.first { it.note_id == "n1-0-2" }
+        assertTrue(score.slurs.isEmpty())
+
+        val edited = assertNotNull(ProofreadingEdits.addSlur(score, from.note_id, to.note_id))
+        assertEquals(score.score_revision + 1, edited.score_revision)
+        val slur = edited.slurs.single()
+        assertEquals(from.note_id, slur.from_note_id)
+        assertEquals(to.note_id, slur.to_note_id)
+        assertEquals(SlurKind.LEGATO, slur.kind)
+        val editedEvents = edited.measures[0].voices[0].events
+        assertEquals(listOf(slur.slur_id), editedEvents.first { it.note_id == from.note_id }.slur_ids)
+        assertEquals(listOf(slur.slur_id), editedEvents.first { it.note_id == to.note_id }.slur_ids)
+        assertTrue(
+            editedEvents.first { it.note_id != from.note_id && it.note_id != to.note_id }
+                .slur_ids.isEmpty(),
+        )
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.code.startsWith("SLUR_") },
+            "新建连音线不应产生连音线校验问题：${ScoreSemantics.validate(edited)}",
+        )
+
+        val xml = MusicXmlWriter.write(edited)
+        assertTrue(xml.contains("type=\"start\""), "导出必须写出连音线起点")
+        assertTrue(xml.contains("type=\"stop\""), "导出必须写出连音线终点")
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        val parsedSlur = reparsed.slurs.single { it.from_note_id == from.note_id && it.to_note_id == to.note_id }
+        assertEquals(SlurKind.LEGATO, parsedSlur.kind)
+        val reparsedEvents = reparsed.measures[0].voices[0].events
+        assertEquals(listOf(parsedSlur.slur_id), reparsedEvents.first { it.note_id == from.note_id }.slur_ids)
+        assertEquals(listOf(parsedSlur.slur_id), reparsedEvents.first { it.note_id == to.note_id }.slur_ids)
+    }
+
+    @Test
+    fun addSlurRejectsRestsReverseOrderSelfMissingAndDuplicates() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val first = score.measures[0].voices[0].events.first { it.note_id == "n1-0-1" }
+        val second = score.measures[0].voices[0].events.first { it.note_id == "n1-0-2" }
+        val rest = score.measures[0].voices[0].events.first { it.is_rest }
+
+        assertNull(ProofreadingEdits.addSlur(score, first.note_id, rest.note_id), "休止符不能作终点")
+        assertNull(ProofreadingEdits.addSlur(score, rest.note_id, first.note_id), "休止符不能作起点")
+        assertNull(ProofreadingEdits.addSlur(score, second.note_id, first.note_id), "终点不能在起点之前")
+        assertNull(ProofreadingEdits.addSlur(score, first.note_id, first.note_id), "不能连自己")
+        assertNull(ProofreadingEdits.addSlur(score, "no-such-note", first.note_id))
+
+        val added = assertNotNull(ProofreadingEdits.addSlur(score, first.note_id, second.note_id))
+        assertNull(
+            ProofreadingEdits.addSlur(added, first.note_id, second.note_id),
+            "同一对端点不能重复新建连音线",
+        )
+        assertEquals(1, added.slurs.size)
+    }
+
+    @Test
+    fun deleteSlurRemovesObjectAndEndpointReferencesAndRejectsSamePitchReAdd() {
+        val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val slur = score.slurs.single()
+        val from = score.measures.flatMap { it.voices }.flatMap { it.events }.first { it.note_id == slur.from_note_id }
+        val to = score.measures.flatMap { it.voices }.flatMap { it.events }.first { it.note_id == slur.to_note_id }
+        assertTrue(slur.slur_id in from.slur_ids && slur.slur_id in to.slur_ids)
+
+        val edited = assertNotNull(ProofreadingEdits.deleteSlur(score, slur.slur_id))
+        assertEquals(score.score_revision + 1, edited.score_revision)
+        assertTrue(edited.slurs.isEmpty())
+        val editedEvents = edited.measures.flatMap { it.voices }.flatMap { it.events }
+        assertTrue(editedEvents.none { slur.slur_id in it.slur_ids }, "两端与其他事件都不能再引用被删的连音线")
+        assertTrue(
+            ScoreSemantics.validate(edited).none { it.code.startsWith("SLUR_") },
+            "删除连音线后不应留下悬挂引用：${ScoreSemantics.validate(edited)}",
+        )
+        assertNull(ProofreadingEdits.deleteSlur(edited, slur.slur_id), "已删除的连音线不能再删")
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(edited).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertTrue(reparsed.slurs.isEmpty())
+
+        // 两端同为 C4：F-03 要求用延音线，不允许重新加连音线。
+        assertNull(
+            ProofreadingEdits.addSlur(edited, slur.from_note_id, slur.to_note_id),
+            "同音高的两个音不能新建连音线",
+        )
+    }
+
+    @Test
+    fun twoSlursFromTheSameNoteGetDistinctIds() {
+        val score = MusicXmlScoreParser().parse(deleteShrinkXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val c4 = score.measures[0].voices[0].events.first { it.pitch_name == "C4" }
+        val e4 = score.measures[0].voices[0].events.first { it.pitch_name == "E4" }
+        val g4 = score.measures[1].voices[0].events.first { it.pitch_name == "G4" }
+
+        val first = assertNotNull(ProofreadingEdits.addSlur(score, c4.note_id, e4.note_id))
+        val second = assertNotNull(ProofreadingEdits.addSlur(first, c4.note_id, g4.note_id))
+        assertEquals(2, second.slurs.size)
+        assertEquals("s${c4.note_id}", first.slurs.single().slur_id)
+        assertEquals("s${c4.note_id}#2", second.slurs.last().slur_id)
+        assertEquals(2, second.slurs.map { it.slur_id }.toSet().size)
+        assertEquals(2, second.slurs.map { it.to_note_id }.toSet().size)
+        assertTrue(
+            ScoreSemantics.validate(second).none { it.code.startsWith("SLUR_") },
+            "同一从音的第二条连音线不应有悬空引用或校验错误：${ScoreSemantics.validate(second)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(second).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        assertEquals(2, reparsed.slurs.size)
+        assertEquals(
+            setOf(e4.note_id, g4.note_id),
+            reparsed.slurs.map { it.to_note_id }.toSet(),
         )
     }
 

@@ -12,6 +12,8 @@ import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.RasterPage
 import com.guitarscore.contract.Score
+import com.guitarscore.contract.Slur
+import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.contract.TieState
 import com.guitarscore.core.omr.OmrPageQuality
@@ -1067,6 +1069,128 @@ object ProofreadingEdits {
                     },
                 )
             },
+        )
+    }
+
+    /** 连音线类型的中文标签（面向校对页，不改变契约 wire 值）。 */
+    fun slurKindLabel(kind: SlurKind): String = when (kind) {
+        SlurKind.LEGATO -> "连音"
+        SlurKind.HAMMER_ON -> "击弦"
+        SlurKind.PULL_OFF -> "勾弦"
+        SlurKind.SLIDE -> "滑音"
+    }
+
+    /**
+     * 在 [fromNoteId] 与 [toNoteId] 之间新建一条连音线（legato）。
+     *
+     * 只接受两个已经存在、非休止符、音高不同的音，且 `from` 必须在乐谱顺序上早于
+     * `to`；同音高按 F-03 属于延音线，不能用连音线表示。两端必须在同一 part，
+     * 同一时刻的两个非装饰音不能新建连音线（和弦内音不连）；装饰音到主音可以连。
+     * 同一对端点已经有连音线时拒绝重复创建。
+     *
+     * 新线按解析器的命名约定取 `s{from-note-id}`（冲突时加 `#2`、`#3`…），
+     * 并把 id 同时写进两端事件的 `slur_ids`。找不到端点、反序、同音、休止、
+     * 同 part 不成立、同一时刻或重复时返回 null。
+     */
+    fun addSlur(score: Score, fromNoteId: String, toNoteId: String): Score? {
+        if (fromNoteId == toNoteId) return null
+        val ordered = score.measures
+            .sortedBy { it.measure_index }
+            .flatMap { measure ->
+                measure.voices.flatMap { voice ->
+                    voice.events.sortedWith(compareBy({ it.onset_tick }, { it.note_id }))
+                }
+            }
+        val fromIndex = ordered.indexOfFirst { it.note_id == fromNoteId }
+        val toIndex = ordered.indexOfFirst { it.note_id == toNoteId }
+        if (fromIndex < 0 || toIndex < 0 || fromIndex >= toIndex) return null
+        val from = ordered[fromIndex]
+        val to = ordered[toIndex]
+        if (from.is_rest || to.is_rest) return null
+        if (from.pitch_midi == null || to.pitch_midi == null) return null
+        if (from.pitch_midi == to.pitch_midi) return null
+        if (from.measure_index == to.measure_index &&
+            from.onset_tick == to.onset_tick &&
+            !from.is_grace && !to.is_grace
+        ) {
+            return null
+        }
+        val parts = HashMap<String, String>()
+        for (measure in score.measures) {
+            for (voice in measure.voices) {
+                for (event in voice.events) parts[event.note_id] = voice.part_id
+            }
+        }
+        val fromPart = parts[fromNoteId]
+        val toPart = parts[toNoteId]
+        if (fromPart == null || toPart == null || fromPart != toPart) return null
+        if (score.slurs.any { it.from_note_id == fromNoteId && it.to_note_id == toNoteId }) return null
+
+        val base = "s$fromNoteId"
+        val used = score.slurs.map { it.slur_id }.toSet()
+        var suffix = 1
+        var slurId = base
+        while (slurId in used) {
+            suffix += 1
+            slurId = "$base#$suffix"
+        }
+        val slur = Slur(
+            slur_id = slurId,
+            from_note_id = fromNoteId,
+            to_note_id = toNoteId,
+            kind = SlurKind.LEGATO,
+        )
+        val endpoints = setOf(fromNoteId, toNoteId)
+        val updated = score.measures.map { measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { event ->
+                            if (event.note_id in endpoints) {
+                                event.copy(
+                                    slur_ids = (event.slur_ids + slurId).distinct().sorted(),
+                                )
+                            } else {
+                                event
+                            }
+                        },
+                    )
+                },
+            )
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = updated,
+            slurs = score.slurs + slur,
+        )
+    }
+
+    /**
+     * 删除一条连音线：移除 `Score.slurs` 里的声明，并从所有事件（两端及其他引用了
+     * 同一 id 的事件）的 `slur_ids` 中去掉它，避免留下悬挂引用。
+     * 未知 [slurId] 返回 null。
+     */
+    fun deleteSlur(score: Score, slurId: String): Score? {
+        if (score.slurs.none { it.slur_id == slurId }) return null
+        val updated = score.measures.map { measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { event ->
+                            if (slurId in event.slur_ids) {
+                                event.copy(slur_ids = event.slur_ids.filterNot { it == slurId })
+                            } else {
+                                event
+                            }
+                        },
+                    )
+                },
+            )
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = updated,
+            slurs = score.slurs.filterNot { it.slur_id == slurId },
         )
     }
 

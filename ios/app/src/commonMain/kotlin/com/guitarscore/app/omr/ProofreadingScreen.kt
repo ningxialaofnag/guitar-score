@@ -52,10 +52,12 @@ import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
 import com.guitarscore.app.PAPER
 import com.guitarscore.contract.BoundingBox
+import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeySignature
+import com.guitarscore.contract.Slur
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.core.model.Pitch
 import com.guitarscore.core.omr.OmrPageQuality
@@ -87,6 +89,8 @@ internal fun ProofreadingScreen(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
+    onAddSlur: (String, String) -> Boolean,
+    onDeleteSlur: (String) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onUndo: () -> Unit,
@@ -173,6 +177,8 @@ internal fun ProofreadingScreen(
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
                 onAdoptStringNumber = onAdoptStringNumber,
                 onAdoptLeftHandFinger = onAdoptLeftHandFinger,
+                onAddSlur = onAddSlur,
+                onDeleteSlur = onDeleteSlur,
                 onSetKeySignature = onSetKeySignature,
                 onSetTimeSignature = onSetTimeSignature,
                 onUndo = onUndo,
@@ -433,6 +439,8 @@ private fun ReadyPanel(
     onAdoptRightHandFingering: (String, String) -> Unit,
     onAdoptStringNumber: (String, Int) -> Unit,
     onAdoptLeftHandFinger: (String, Int) -> Unit,
+    onAddSlur: (String, String) -> Boolean,
+    onDeleteSlur: (String) -> Unit,
     onSetKeySignature: (Int, Int) -> Unit,
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onUndo: () -> Unit,
@@ -453,6 +461,8 @@ private fun ReadyPanel(
     val events = remember(orderedEvents) {
         orderedEvents.associateBy { it.note_id }
     }
+    // 新建连音线的两步选择：先设为起点，再选它后面的音作终点。
+    var slurAnchorId by remember(model.decoded) { mutableStateOf<String?>(null) }
     val recognizedById = remember(model) {
         model.proof.page.recognized_notes.associateBy { it.note_id }
     }
@@ -674,6 +684,22 @@ private fun ReadyPanel(
                     }
                 }
             }
+            val selectedForSlur = selectedId
+            if (selectedForSlur != null && selectedEvent != null) {
+                SlurControls(
+                    selectedNoteId = selectedForSlur,
+                    selectedEvent = selectedEvent,
+                    anchorNoteId = slurAnchorId?.takeIf { it in events },
+                    slurs = model.score.slurs,
+                    eventsById = events,
+                    orderedIds = orderedEvents.map { it.note_id },
+                    onSetAnchor = { slurAnchorId = it },
+                    onAddSlur = { from, to ->
+                        if (onAddSlur(from, to)) slurAnchorId = null
+                    },
+                    onDeleteSlur = onDeleteSlur,
+                )
+            }
         }
         Column(
             modifier = Modifier
@@ -887,6 +913,104 @@ private fun TimeSignatureEditor(
             text = "只改拍号（小节线预算），不改音符时值；改后立即重算校验",
             style = TextStyle(fontSize = 10.sp, color = MUTED),
         )
+    }
+}
+
+@Composable
+private fun SlurControls(
+    selectedNoteId: String,
+    selectedEvent: Event,
+    anchorNoteId: String?,
+    slurs: List<Slur>,
+    eventsById: Map<String, Event>,
+    orderedIds: List<String>,
+    onSetAnchor: (String?) -> Unit,
+    onAddSlur: (String, String) -> Unit,
+    onDeleteSlur: (String) -> Unit,
+) {
+    val related = slurs.filter {
+        it.from_note_id == selectedNoteId || it.to_note_id == selectedNoteId
+    }
+    val anchorEvent = anchorNoteId?.let { eventsById[it] }
+    val selectedIndex = orderedIds.indexOf(selectedNoteId)
+    val anchorIndex = anchorNoteId?.let { orderedIds.indexOf(it) } ?: -1
+    val samePitch = anchorEvent?.pitch_midi != null &&
+        selectedEvent.pitch_midi != null &&
+        anchorEvent.pitch_midi == selectedEvent.pitch_midi
+    val sameMoment = anchorEvent != null &&
+        anchorEvent.measure_index == selectedEvent.measure_index &&
+        anchorEvent.onset_tick == selectedEvent.onset_tick &&
+        !anchorEvent.is_grace && !selectedEvent.is_grace
+    val canAdd = !selectedEvent.is_rest &&
+        anchorNoteId != null &&
+        anchorEvent != null &&
+        !anchorEvent.is_rest &&
+        anchorIndex >= 0 &&
+        selectedIndex > anchorIndex &&
+        !samePitch &&
+        !sameMoment
+    val anchorHint = when {
+        selectedEvent.is_rest -> "休止符不能作连音端点"
+        anchorNoteId == null -> "新线为连音（legato）；点「设为起点」后再点它后面的音作终点"
+        anchorNoteId == selectedNoteId -> "起点已设为当前音；再选它后面的音"
+        anchorEvent == null -> "起点已不在当前谱面，请取消后重新选择"
+        anchorEvent.is_rest -> "起点是休止符，不能连音"
+        anchorIndex < 0 || selectedIndex < 0 -> "找不到起点或终点的顺序"
+        selectedIndex <= anchorIndex -> "终点必须在起点之后"
+        samePitch -> "两端同音高：同音相连属于延音线，不能新建连音线"
+        sameMoment -> "同一时刻的两个音不能新建连音线"
+        else -> "从 $anchorNoteId 连到 $selectedNoteId（legato）"
+    }
+    Spacer(Modifier.height(4.dp))
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "连音线",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                modifier = Modifier.width(44.dp),
+            )
+            if (anchorNoteId == null) {
+                SmallButton("设为起点", !selectedEvent.is_rest) { onSetAnchor(selectedNoteId) }
+            } else if (anchorNoteId == selectedNoteId) {
+                SmallButton("取消起点", true) { onSetAnchor(null) }
+            } else {
+                SmallButton("连到起点", canAdd) { onAddSlur(anchorNoteId, selectedNoteId) }
+                SmallButton("取消", true) { onSetAnchor(null) }
+            }
+            BasicText(
+                text = anchorHint,
+                style = TextStyle(fontSize = 10.sp, color = MUTED),
+                modifier = Modifier.weight(1f),
+            )
+        }
+        for (slur in related) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicText(
+                    text = "${ProofreadingEdits.slurKindLabel(slur.kind)} " +
+                        "${slur.from_note_id} → ${slur.to_note_id}",
+                    style = TextStyle(fontSize = 11.sp, color = INK),
+                    modifier = Modifier.weight(1f),
+                )
+                SmallButton("删除", true) { onDeleteSlur(slur.slur_id) }
+            }
+        }
+        if (related.isNotEmpty()) {
+            BasicText(
+                text = "删除后可在右栏「撤销」恢复；已有连音线只有选中其端点时才会列出",
+                style = TextStyle(fontSize = 10.sp, color = MUTED),
+            )
+        }
     }
 }
 

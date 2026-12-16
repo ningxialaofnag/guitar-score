@@ -809,6 +809,25 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onAddSlur = { fromNoteId, toNoteId ->
+                val current = omrState as? OmrUiState.Ready
+                val fixed = current?.let {
+                    ProofreadingEdits.addSlur(it.model.score, fromNoteId, toNoteId)
+                }
+                if (current != null && fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                    true
+                } else {
+                    false
+                }
+            },
+            onDeleteSlur = { slurId ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.deleteSlur(current.model.score, slurId)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onSetKeySignature = { measureIndex, fifths ->
                 val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 val fixed = ProofreadingEdits.setKeySignature(
