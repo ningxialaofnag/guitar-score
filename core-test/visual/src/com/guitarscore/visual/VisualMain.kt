@@ -52,7 +52,7 @@ import kotlin.math.max
 import kotlin.system.exitProcess
 
 /*
- * T-0306 视觉回归：三十一个关键用例 + 固定视口基线 + 像素比对。
+ * T-0306 视觉回归：三十三个关键用例 + 固定视口基线 + 像素比对。
  *
  * 为什么不是「坐标断言」：排版契约能证明 x 来自 event_x，证明不了「画出来是对的」。
  * 一次阈值改动可能只把某个字形挪 1 px、或者把圈号挤到相邻弦上——单元测试全绿，但眼睛
@@ -64,10 +64,10 @@ import kotlin.system.exitProcess
  *
  * 渲染与产品完全同一条路径：ScoreLayoutEngine → ScoreRenderer → SkiaRenderTarget，
  * 字体是随包的 Bravura，规则是默认 LayoutRules（演奏用例显式用 PERFORMANCE）。
- * 视口固定 800×1000、scale=1.0，所以三十一张基线可以逐像素比。
+ * 视口固定 800×1000、scale=1.0，所以三十三张基线可以逐像素比。
  *
  * 命令：
- *   baseline <outDir>                          生成（或更新）三十一张基线
+ *   baseline <outDir>                          生成（或更新）三十三张基线
  *   check <baselineDir> <actualDir> <diffDir>  渲染当前图并与基线比对
  */
 
@@ -164,7 +164,7 @@ fun main(args: Array<String>) {
     }
 }
 
-// ── 三十一个用例 ────────────────────────────────────────────────────────
+// ── 三十三个用例 ────────────────────────────────────────────────────────
 
 private fun cases(): List<VisualCase> = listOf(
     openStringCase(),
@@ -198,6 +198,8 @@ private fun cases(): List<VisualCase> = listOf(
     arcStackCase(),
     tabArcsCase(),
     chordSymbolCase(),
+    tabOnlyCase(),
+    tabTripletCase(),
 )
 
 /**
@@ -1312,6 +1314,77 @@ private fun chordSymbolCase(): VisualCase {
     )
 }
 
+/**
+ * 32. 仅六线谱（整改 A-2）：8 小节 × 8 个八分音符，只留六线谱。
+ * 最怕画错成：五线谱线/谱号/符头/符干仍冒出来；六线谱仍占「五线谱 + gap」的高度；
+ * 弦名/小节号/TAB 节奏/品位数字在重排后丢失；横向断行或 event_x 改变。
+ */
+private fun tabOnlyCase(): VisualCase {
+    // 8 小节 × 8 个八分音符；纯六线谱行高只有六线谱高，固定视口要能装进一页。
+    val measures = (0 until 8).map { measureIndex ->
+        val events = (0 until 8).map { noteIndex ->
+            val midi = 64 + (measureIndex * 3 + noteIndex * 2) % 13
+            note(
+                "m${measureIndex}e$noteIndex",
+                measureIndex,
+                onset = noteIndex * EIGHTH,
+                midi = midi,
+                string = 2,
+                fret = (midi - 64) % 7,
+                left = 1,
+                right = "i",
+            ).copy(duration_tick = EIGHTH)
+        }
+        measure(measureIndex, events)
+    }
+    return VisualCase(
+        id = "32-tab-only",
+        title = "仅六线谱：隐藏五线谱并按其高度重排（A-2）",
+        why = "不画五线谱线/谱号/符头/谱号，只留弦线、品位数字、TAB 节奏；行高为六线谱高，横向断行不变",
+        score = scoreOf("32-tab-only", measures),
+        annotation = AnnotationLevel.TAB_ONLY,
+        expectedPrintedEvents = 8 * 8,
+    )
+}
+
+/**
+ * 33. 三连音 `3`（整改 A-2）：m0 成杠的八分三连音 + 普通八分 + 四分 + 八分；
+ * m1 未成杠的四分三连音 + 两个四分。契约没有连音字段，只能按 duration 推断；
+ * 最怕画错成：普通三个等时值音被误标 3、三连音 3 只在五线谱或只在 TAB、或漏标。
+ */
+private fun tabTripletCase(): VisualCase {
+    val m0 = measure(
+        0,
+        listOf(
+            note("m0e0", 0, 0, 64, 1, 0, null, "p").copy(duration_tick = 160L, beam_group_id = "trip"),
+            note("m0e1", 0, 160, 65, 2, 1, 1, "i").copy(duration_tick = 160L, beam_group_id = "trip"),
+            note("m0e2", 0, 320, 67, 3, 0, null, "m").copy(duration_tick = 160L, beam_group_id = "trip"),
+            note("m0e3", 0, 480, 67, 2, 3, 2, "i").copy(duration_tick = 240L, beam_group_id = "plain"),
+            note("m0e4", 0, 720, 69, 2, 5, 3, "m").copy(duration_tick = 240L, beam_group_id = "plain"),
+            note("m0e5", 0, 960, 71, 1, 0, null, "a").copy(duration_tick = 240L, beam_group_id = "plain"),
+            note("m0e6", 0, 1200, 72, 1, 1, 1, "p").copy(duration_tick = 480L),
+            note("m0e7", 0, 1680, 71, 2, 7, 3, "i").copy(duration_tick = 240L),
+        ),
+    )
+    val m1 = measure(
+        1,
+        listOf(
+            note("m1e0", 1, 0, 64, 2, 0, null, "p").copy(duration_tick = 320L),
+            note("m1e1", 1, 320, 65, 2, 1, 1, "i").copy(duration_tick = 320L),
+            note("m1e2", 1, 640, 67, 3, 0, null, "m").copy(duration_tick = 320L),
+            note("m1e3", 1, 960, 67, 2, 3, 2, "i").copy(duration_tick = 480L),
+            note("m1e4", 1, 1440, 69, 2, 5, 3, "a").copy(duration_tick = 480L),
+        ),
+    )
+    return VisualCase(
+        id = "33-tab-triplet",
+        title = "三连音 3：成杠的八分与未成杠的四分（A-2）",
+        why = "三连音在五线谱与六线谱两侧各标 3；普通三个等时值音不误标；成杠组仍正常画符杠",
+        score = scoreOf("33-tab-triplet", listOf(m0, m1)),
+        expectedPrintedEvents = 13,
+    )
+}
+
 private fun dynamicsCase(): VisualCase {
     val m0 = measure(
         0,
@@ -2018,6 +2091,44 @@ private fun structuralProblems(case: VisualCase, rendered: RenderedCase): List<S
                 if (arc.text == null || !arc.text!!.startsWith("u:")) {
                     problems += "TAB 弧应向上拱，实际 ${arc.text}"
                 }
+            }
+        }
+        "32-tab-only" -> {
+            for (kind in listOf("staff_line", "clef", "notehead", "stem", "beam", "rest")) {
+                if ((counts[kind] ?: 0) != 0) problems += "仅六线谱不应有 $kind 字形"
+            }
+            if ((counts["string_line"] ?: 0) < 6) problems += "六根弦线必须仍在"
+            if ((counts["fret_number"] ?: 0) != 64) {
+                problems += "应有 64 个品位数字，实际 ${counts["fret_number"] ?: 0}"
+            }
+            if ((counts["tab_stem"] ?: 0) == 0) problems += "TAB 自身节奏必须仍在"
+            val tabHeight = case.rules.tab_height_spaces * case.rules.space_px
+            for (system in rendered.layout.pages.flatMap { it.systems }) {
+                val height = system.y_bottom - system.y_top
+                if (abs(height - tabHeight) > 1e-6) {
+                    problems += "仅六线谱行高应为 $tabHeight，实际 $height（仍含五线谱高度）"
+                }
+            }
+        }
+        "33-tab-triplet" -> {
+            val markers = rendered.glyphs.filter { it.kind == "tuplet" }
+            if (markers.size != 4) {
+                problems += "两组三连音应在五线谱/六线谱两侧各标一个 3（实际 ${markers.size}）"
+            }
+            if (markers.any { it.text != "3" }) {
+                problems += "三连音记号文本应为 3，实际 ${markers.map { it.text }}"
+            }
+            val topStringY = rendered.glyphs
+                .filter { it.kind == "string_line" }
+                .minOf { it.y + it.height / 2.0 }
+            val bottomTabRhythm = rendered.glyphs
+                .filter { it.kind in setOf("tab_stem", "tab_flag", "tab_beam") }
+                .maxOfOrNull { it.y + it.height } ?: 0.0
+            if (markers.none { it.y > bottomTabRhythm }) {
+                problems += "六线谱侧的三连音 3 应在 TAB 节奏字形之下"
+            }
+            if (markers.none { it.y < topStringY }) {
+                problems += "五线谱侧的三连音 3 应在六线谱首线之上"
             }
         }
     }
