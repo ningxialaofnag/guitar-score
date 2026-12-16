@@ -790,6 +790,32 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onInsertEmptyMeasure = { measureIndex ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.insertEmptyMeasure(current.model.score, measureIndex)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
+            onAddFirstNoteToEmptyMeasure = { measureIndex ->
+                val current = omrState as? OmrUiState.Ready
+                val inserted = current?.let {
+                    ProofreadingEdits.addFirstNoteToEmptyMeasure(it.model.score, measureIndex)
+                }
+                if (current != null && inserted != null) {
+                    omrState = current.withEditedScore(inserted.score)
+                    inserted.noteId
+                } else {
+                    null
+                }
+            },
+            onReplaceRestWithFirstNote = { restId ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.replaceRestWithFirstNote(current.model.score, restId)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onInsertNote = { anchorId, before ->
                 val current = omrState as? OmrUiState.Ready
                 val inserted = current?.let {

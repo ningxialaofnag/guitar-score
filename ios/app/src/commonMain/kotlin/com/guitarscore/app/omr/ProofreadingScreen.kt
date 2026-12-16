@@ -87,6 +87,9 @@ internal fun ProofreadingScreen(
     onDeleteMeasure: (Int) -> Unit,
     onSplitMeasure: (Int, Long) -> Unit,
     onMergeMeasure: (Int) -> Unit,
+    onInsertEmptyMeasure: (Int) -> Unit,
+    onAddFirstNoteToEmptyMeasure: (Int) -> String?,
+    onReplaceRestWithFirstNote: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -178,6 +181,9 @@ internal fun ProofreadingScreen(
                 onDeleteMeasure = onDeleteMeasure,
                 onSplitMeasure = onSplitMeasure,
                 onMergeMeasure = onMergeMeasure,
+                onInsertEmptyMeasure = onInsertEmptyMeasure,
+                onAddFirstNoteToEmptyMeasure = onAddFirstNoteToEmptyMeasure,
+                onReplaceRestWithFirstNote = onReplaceRestWithFirstNote,
                 onInsertNote = onInsertNote,
                 onSetNoteDuration = onSetNoteDuration,
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
@@ -443,6 +449,9 @@ private fun ReadyPanel(
     onDeleteMeasure: (Int) -> Unit,
     onSplitMeasure: (Int, Long) -> Unit,
     onMergeMeasure: (Int) -> Unit,
+    onInsertEmptyMeasure: (Int) -> Unit,
+    onAddFirstNoteToEmptyMeasure: (Int) -> String?,
+    onReplaceRestWithFirstNote: (String) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -469,6 +478,9 @@ private fun ReadyPanel(
     }
     val events = remember(orderedEvents) {
         orderedEvents.associateBy { it.note_id }
+    }
+    val emptyMeasures = remember(model) {
+        model.score.measures.filter { measure -> measure.voices.all { it.events.isEmpty() } }
     }
     // 新建连音线的两步选择：先设为起点，再选它后面的音作终点。
     var slurAnchorId by remember(model.decoded) { mutableStateOf<String?>(null) }
@@ -549,6 +561,7 @@ private fun ReadyPanel(
                         val newId = onInsertNote(selectedId, before)
                         if (newId != null) selectedNoteId = newId
                     },
+                    onRestToFirstNote = { onReplaceRestWithFirstNote(selectedId) },
                     onSetDuration = onSetNoteDuration,
                 )
             }
@@ -617,13 +630,30 @@ private fun ReadyPanel(
                     SmallButton("与下一小节合并", mergeBlocker == null) {
                         onMergeMeasure(selectedMeasureIndex)
                     }
-                    BasicText(
-                        text = splitBlocker ?: mergeBlocker
-                            ?: "拆分点=所选音起点，前半保持原小节号；合并保留当前小节内容与显示号；均可撤销",
-                        style = TextStyle(fontSize = 10.sp, color = MUTED),
-                        modifier = Modifier.weight(1f),
-                    )
                 }
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    BasicText(
+                        text = "新小节",
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                        modifier = Modifier.width(42.dp),
+                    )
+                    SmallButton("在后方插入空小节", true) {
+                        onInsertEmptyMeasure(selectedMeasureIndex)
+                    }
+                }
+                BasicText(
+                    text = "拆分点=所选音起点，前半保持原小节号；合并保留当前小节内容与显示号；" +
+                        "插入空小节后到右栏「空小节」点「加第一个音」。" +
+                        (splitBlocker?.let { " 拆分受限：$it" } ?: "") +
+                        (mergeBlocker?.let { " 合并受限：$it" } ?: ""),
+                    style = TextStyle(fontSize = 10.sp, color = MUTED),
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
             }
             val selectedForFinger = selectedId
             if (selectedForFinger != null && selectedEvent != null) {
@@ -881,6 +911,34 @@ private fun ReadyPanel(
                     )
                 }
                 Spacer(Modifier.height(2.dp))
+                if (emptyMeasures.isNotEmpty()) {
+                    BasicText(
+                        text = "空小节 ${emptyMeasures.size} 个（没有音符也没有休止）",
+                        style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                    )
+                    for (measure in emptyMeasures) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0x14B3261E))
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            BasicText(
+                                text = "第 ${measure.measure_index + 1} 小节 · 显示号 ${measure.number} · " +
+                                    "长度 ${measure.duration_ticks} tick",
+                                style = TextStyle(fontSize = 12.sp, color = INK),
+                                modifier = Modifier.weight(1f),
+                            )
+                            SmallButton("加第一个音", true) {
+                                val newId = onAddFirstNoteToEmptyMeasure(measure.measure_index)
+                                if (newId != null) selectedNoteId = newId
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(2.dp))
+                }
                 BasicText(
                     text = "谱面音符 ${orderedEvents.count { !it.is_rest }} 个" +
                         if (orderedEvents.any { it.is_rest }) " · 休止 ${orderedEvents.count { it.is_rest }} 个" else "",
@@ -1107,6 +1165,7 @@ private fun NoteEditControls(
     onTranspose: (String, Int) -> Unit,
     onDelete: () -> Unit,
     onInsert: (Boolean) -> Unit,
+    onRestToFirstNote: () -> Unit,
     onSetDuration: (String, Long) -> Unit,
 ) {
     val midi = pitchMidi ?: 0
@@ -1167,8 +1226,9 @@ private fun NoteEditControls(
         BasicText(text = "缺音", style = TextStyle(fontSize = 12.sp, color = MUTED), modifier = Modifier.width(30.dp))
         SmallButton("前插一个音", pitchEditable) { onInsert(true) }
         SmallButton("后插一个音", pitchEditable) { onInsert(false) }
+        SmallButton("休止换音", isRest && durationTick > 0L) { onRestToFirstNote() }
         BasicText(
-            text = "复制所选音的音高与时值，插入后自动选中；休止/装饰音不可作锚点",
+            text = "音符：复制所选音的音高与时值；休止：原位、同时值换成默认音高的音；装饰音不可作锚点",
             style = TextStyle(fontSize = 10.sp, color = MUTED),
             modifier = Modifier.weight(1f),
         )

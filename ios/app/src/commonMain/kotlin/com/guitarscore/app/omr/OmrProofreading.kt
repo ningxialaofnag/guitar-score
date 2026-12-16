@@ -1072,6 +1072,380 @@ object ProofreadingEdits {
         return result.map { it.node }
     }
 
+    // ── 小节结构编辑：插入空小节与首音 ─────────────────────────────────────
+
+    /**
+     * 在 [afterMeasureIndex] 之后插入一个没有事件的小节，用于补 OMR 漏掉的小节线。
+     *
+     * - 新小节沿用前一小节的声部/谱表结构（事件清空）；前一小节本身没有声部时按
+     *   `score.parts` 建每个 part 一个空声部。
+     * - 长度取前一小节当时的生效拍号名义长度；调号/拍号声明不改，后面小节的声明
+     *   下标整体 +1，所以新小节与前一小节沿用同一套生效调号/拍号。
+     * - 显示号用「前一小节号 + a/b/…」；不改其它小节号，和拆分小节的口径一致。
+     * - 后续小节的 `measure_index`、事件 `measure_index`、反复/二房、跳转、速度、
+     *   排练记号、声明与 `unparsed_nodes` 的 `measure[n]` 路径全部按插入点 +1；
+     *   `start_tick` 从 0 重新累加。插入点之后的调号/拍号声明不会被搬到新小节前面。
+     * - 反复/二房的区间如果把插入点包在内部，新小节算在区间内；插入点恰在区间
+     *   起点时，新小节在区间之前（照旧从小节起点开始的定位）。
+     */
+    fun insertEmptyMeasure(score: Score, afterMeasureIndex: Int): Score? {
+        if (afterMeasureIndex !in score.measures.indices) return null
+        val insertAt = afterMeasureIndex + 1
+        val after = score.measures[afterMeasureIndex]
+        val emptyVoices = when {
+            after.voices.isNotEmpty() -> after.voices.map { it.copy(events = emptyList()) }
+            score.parts.isNotEmpty() -> score.parts.mapIndexed { index, part ->
+                Voice(
+                    voice_index = index,
+                    part_id = part.part_id,
+                    staff_index = 0,
+                    events = emptyList(),
+                )
+            }
+            else -> listOf(Voice(voice_index = 0, part_id = "P1", staff_index = 0, events = emptyList()))
+        }
+        val inserted = Measure(
+            measure_index = insertAt,
+            number = uniqueMeasureNumber(score, after.number),
+            start_tick = 0L,
+            duration_ticks = nominalMeasureTicks(score, afterMeasureIndex),
+            voices = emptyVoices,
+        )
+        val rebuilt = ArrayList<Measure>(score.measures.size + 1)
+        score.measures.forEachIndexed { index, measure ->
+            if (index < insertAt) {
+                rebuilt += measure
+            } else {
+                val newIndex = index + 1
+                rebuilt += measure.copy(
+                    measure_index = newIndex,
+                    voices = measure.voices.map { voice ->
+                        voice.copy(events = voice.events.map { it.copy(measure_index = newIndex) })
+                    },
+                )
+            }
+        }
+        rebuilt.add(insertAt, inserted)
+        val shift: (Int) -> Int = { index -> if (index >= insertAt) index + 1 else index }
+        val playback = score.playback_map
+        val repeats = playback.repeats.map {
+            it.copy(
+                from_measure_index = shift(it.from_measure_index),
+                to_measure_index = shift(it.to_measure_index),
+            )
+        }
+        val voltas = playback.voltas.map {
+            it.copy(
+                from_measure_index = shift(it.from_measure_index),
+                to_measure_index = shift(it.to_measure_index),
+            )
+        }
+        val jumps = playback.jumps.map { jump ->
+            jump.copy(
+                from_measure_index = shift(jump.from_measure_index),
+                target_measure_index = jump.target_measure_index?.let(shift),
+                fine_measure_index = jump.fine_measure_index?.let(shift),
+                coda_measure_index = jump.coda_measure_index?.let(shift),
+            )
+        }
+        val measureSegment = Regex("""measure\[(\d+)\]""")
+        val unparsed = score.unparsed_nodes.map { node ->
+            val path = measureSegment.replace(node.parent_path) { match ->
+                val oldNumber = match.groupValues[1].toIntOrNull()
+                if (oldNumber != null && oldNumber >= insertAt + 1) {
+                    "measure[${oldNumber + 1}]"
+                } else {
+                    match.value
+                }
+            }
+            if (path == node.parent_path) node else node.copy(parent_path = path)
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = withRecomputedStartTicks(rebuilt),
+            playback_map = playback.copy(repeats = repeats, voltas = voltas, jumps = jumps),
+            tempo_map = score.tempo_map.map {
+                if (it.measure_index >= insertAt) it.copy(measure_index = it.measure_index + 1) else it
+            },
+            key_signatures = score.key_signatures.map {
+                if (it.measure_index >= insertAt) it.copy(measure_index = it.measure_index + 1) else it
+            },
+            time_signatures = score.time_signatures.map {
+                if (it.measure_index >= insertAt) it.copy(measure_index = it.measure_index + 1) else it
+            },
+            rehearsal_marks = score.rehearsal_marks.map {
+                if (it.measure_index >= insertAt) it.copy(measure_index = it.measure_index + 1) else it
+            },
+            unparsed_nodes = unparsed,
+        )
+    }
+
+    /**
+     * 给完全没有事件的小节加“第一个音”：在第一个声部的 tick 0 放一个占满整个小节
+     * 时值的音，音高沿用同 part 在小节起点之前最近的一个有音高的音（没有则用 E4
+     * 书写音，并按同 part 其它音保留谱号八度位移）。小节长度与后续小节 `start_tick`
+     * 不变，临时记号按当前调号重新归一化。
+     *
+     * 小节有事件、下标越界或时值非法时返回 null。新音 id 使用
+     * `n{part}-{measure}-{seq}` 且避开全曲已有 id。
+     */
+    fun addFirstNoteToEmptyMeasure(score: Score, measureIndex: Int): InsertedNote? {
+        val measure = score.measures.getOrNull(measureIndex) ?: return null
+        if (measure.voices.any { it.events.isNotEmpty() }) return null
+        val voice = measure.voices.firstOrNull() ?: Voice(
+            voice_index = 0,
+            part_id = score.parts.firstOrNull()?.part_id ?: "P1",
+            staff_index = 0,
+            events = emptyList(),
+        )
+        val duration = measure.duration_ticks.takeIf { it > 0L } ?: nominalMeasureTicks(score, measureIndex)
+        if (duration <= 0L) return null
+        val noteId = newNoteId(score, measureIndex, voice.part_id)
+        val seed = firstNotePitchSeed(score, measureIndex, 0L, voice.part_id)
+        val note = seed.event(
+            noteId = noteId,
+            measureIndex = measureIndex,
+            voiceIndex = voice.voice_index,
+            staffIndex = voice.staff_index,
+            onsetTick = 0L,
+            durationTick = duration,
+        )
+        val newVoices = if (measure.voices.isEmpty()) {
+            listOf(voice.copy(events = listOf(note)))
+        } else {
+            measure.voices.mapIndexed { index, item ->
+                if (index == 0) item.copy(events = listOf(note)) else item
+            }
+        }
+        val candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = score.measures.mapIndexed { index, item ->
+                if (index == measureIndex) item.copy(voices = newVoices) else item
+            },
+        )
+        return InsertedNote(normalizeAccidentals(candidate, measureIndex), noteId)
+    }
+
+    /**
+     * 把一个休止符原位换成“第一个音”：保持 `note_id`、onset、时值和声部不变，
+     * 音高沿用同 part 在它之前最近的有音高的音（没有则用 E4 书写音）。用于 OMR
+     * 把该音误认成休止的情况；若这个休止连着连音线，会连同那条线和其它事件上的
+     * 引用一起清理，避免悬挂引用。
+     *
+     * 找不到事件、事件不是休止符、装饰音休止或时值为 0 时返回 null。
+     */
+    fun replaceRestWithFirstNote(score: Score, restNoteId: String): Score? {
+        var measureIndex = -1
+        var target: Event? = null
+        for (mi in score.measures.indices) {
+            val found = score.measures[mi].voices
+                .flatMap { it.events }
+                .firstOrNull { it.note_id == restNoteId }
+            if (found != null) {
+                measureIndex = mi
+                target = found
+                break
+            }
+        }
+        val rest = target ?: return null
+        if (!rest.is_rest || rest.duration_tick <= 0L) return null
+        val partId = score.measures[measureIndex].voices
+            .firstOrNull { voice -> voice.events.any { it.note_id == restNoteId } }
+            ?.part_id
+            ?: score.parts.firstOrNull()?.part_id
+            ?: "P1"
+        val seed = firstNotePitchSeed(score, measureIndex, rest.onset_tick, partId)
+        val removedSlurIds = score.slurs
+            .filter { it.from_note_id == restNoteId || it.to_note_id == restNoteId }
+            .mapTo(HashSet()) { it.slur_id }
+        val replacement = seed.event(
+            noteId = restNoteId,
+            measureIndex = measureIndex,
+            voiceIndex = rest.voice_index,
+            staffIndex = rest.staff_index,
+            onsetTick = rest.onset_tick,
+            durationTick = rest.duration_tick,
+            dots = rest.dots,
+            dynamics = rest.dynamics,
+        )
+        val edited = score.measures.map { measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { event ->
+                            when {
+                                event.note_id == restNoteId -> replacement
+                                removedSlurIds.isNotEmpty() && event.slur_ids.any { it in removedSlurIds } ->
+                                    event.copy(slur_ids = event.slur_ids.filterNot { it in removedSlurIds })
+                                else -> event
+                            }
+                        },
+                    )
+                },
+            )
+        }
+        val candidate = score.copy(
+            score_revision = score.score_revision + 1,
+            measures = edited,
+            slurs = score.slurs.filterNot { it.slur_id in removedSlurIds },
+        )
+        return normalizeAccidentals(candidate, measureIndex)
+    }
+
+    /** 新音默认音高：同 part 之前最近的有音高音；没有则用同 part 的谱号八度位移配 E4。 */
+    private data class FirstNotePitch(
+        val pitchMidi: Int,
+        val pitchName: String,
+        val step: PitchStep,
+        val alter: Int,
+        val octave: Int,
+    ) {
+        fun event(
+            noteId: String,
+            measureIndex: Int,
+            voiceIndex: Int,
+            staffIndex: Int,
+            onsetTick: Long,
+            durationTick: Long,
+            dots: Int? = null,
+            dynamics: String? = null,
+        ): Event = Event(
+            note_id = noteId,
+            measure_index = measureIndex,
+            voice_index = voiceIndex,
+            staff_index = staffIndex,
+            onset_tick = onsetTick,
+            duration_tick = durationTick,
+            pitch_midi = pitchMidi,
+            pitch_name = pitchName,
+            step = step,
+            alter = alter,
+            octave = octave,
+            accidental_display = null,
+            is_rest = false,
+            is_grace = false,
+            grace_steal_time = null,
+            chord_id = null,
+            tie = null,
+            slur_ids = emptyList(),
+            articulations = emptyList(),
+            ornaments = emptyList(),
+            techniques = null,
+            dynamics = dynamics,
+            velocity = null,
+            stem_direction = null,
+            beam_group_id = null,
+            string_id = null,
+            fret = null,
+            left_finger = null,
+            right_finger = null,
+            fingering_confidence = null,
+            fingering_source = null,
+            review_status = null,
+            dots = dots,
+        )
+    }
+
+    private fun firstNotePitchSeed(
+        score: Score,
+        measureIndex: Int,
+        onsetTick: Long,
+        partId: String,
+    ): FirstNotePitch {
+        val pitched = ArrayList<Pair<Int, Event>>()
+        for ((mi, measure) in score.measures.withIndex()) {
+            for (voice in measure.voices) {
+                if (voice.part_id != partId) continue
+                for (event in voice.events) {
+                    if (event.is_rest || event.is_grace || event.pitch_midi == null) continue
+                    if (event.step == null || event.octave == null || event.pitch_name == null) continue
+                    pitched += mi to event
+                }
+            }
+        }
+        val previous = pitched
+            .asSequence()
+            .filter { (mi, event) ->
+                mi < measureIndex || (mi == measureIndex && event.onset_tick < onsetTick)
+            }
+            .maxWithOrNull(compareBy<Pair<Int, Event>>({ it.first }, { it.second.onset_tick }))
+            ?.second
+        if (previous != null) {
+            return FirstNotePitch(
+                pitchMidi = previous.pitch_midi!!,
+                pitchName = previous.pitch_name!!,
+                step = previous.step!!,
+                alter = previous.alter ?: 0,
+                octave = previous.octave!!,
+            )
+        }
+        // 全曲第一个音或前面全是休止时，尽量沿用同 part 已有音的谱号八度位移。
+        val reference = pitched
+            .minWithOrNull(compareBy<Pair<Int, Event>>({ it.first }, { it.second.onset_tick }))
+            ?.second
+        val referenceWritten = reference?.let(::writtenMidiOf)
+        if (reference != null && referenceWritten != null) {
+            val shift = reference.pitch_midi!! - referenceWritten
+            return FirstNotePitch(64 + shift, "E4", PitchStep.E, 0, 4)
+        }
+        // 全谱全是休止时没有任何音可推断谱号八度位移，从保留的未解析谱号原文里取。
+        val clefShift = clefShiftFromUnparsed(score, partId, measureIndex)
+        return FirstNotePitch(64 + 12 * clefShift, "E4", PitchStep.E, 0, 4)
+    }
+
+    /**
+     * 从 `unparsed_nodes` 里保留的 `<clef>` 原文读该 part 在目标小节生效的
+     * `clef-octave-change`。Score 模型没有谱号字段；这里只为“全谱没有音高可参考”
+     * 时给默认 E4 提供发声音高换算。找不到谱号或只找到第 2 谱表以外的谱号时按 0。
+     */
+    private fun clefShiftFromUnparsed(score: Score, partId: String, measureIndex: Int): Int {
+        val partIndex = score.parts.indexOfFirst { it.part_id == partId }
+            .let { if (it >= 0) it + 1 else 1 }
+        val path = Regex("""/part\[$partIndex\]/measure\[(\d+)\]/attributes$""")
+        var bestMeasure = -1
+        var bestOrder = -1
+        var shift = 0
+        for (node in score.unparsed_nodes) {
+            val match = path.find(node.parent_path) ?: continue
+            val raw = node.raw_fragment
+            if (!raw.contains("<clef") && !raw.contains(":clef")) continue
+            val staffNumber = Regex("""clef\b[^>]*\bnumber\s*=\s*["'](\d+)["']""")
+                .find(raw)?.groupValues?.get(1)?.toIntOrNull() ?: 1
+            if (staffNumber != 1) continue
+            val measureNumber = match.groupValues[1].toIntOrNull() ?: continue
+            if (measureNumber > measureIndex + 1) continue
+            if (measureNumber > bestMeasure ||
+                (measureNumber == bestMeasure && node.order_index > bestOrder)
+            ) {
+                bestMeasure = measureNumber
+                bestOrder = node.order_index
+                shift = Regex("""clef-octave-change[^>]*>\s*(-?\d+)""")
+                    .find(raw)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+            }
+        }
+        return shift
+    }
+
+    /** 给新音分配全曲唯一的 `n{part}-{measure}-{seq}` 标识。 */
+    private fun newNoteId(score: Score, measureIndex: Int, partId: String): String {
+        val partNumber = score.parts.indexOfFirst { it.part_id == partId }
+            .let { if (it >= 0) it + 1 else 1 }
+        val allIds = score.measures
+            .flatMap { it.voices }
+            .flatMap { it.events }
+            .mapTo(HashSet()) { it.note_id }
+        val sameSlot = Regex("""^n${partNumber}-${measureIndex}-(\d+)$""")
+        var seq = (allIds
+            .mapNotNull { sameSlot.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }
+            .maxOrNull() ?: 0) + 1
+        var id = "n$partNumber-$measureIndex-$seq"
+        while (id in allIds) {
+            seq += 1
+            id = "n$partNumber-$measureIndex-$seq"
+        }
+        return id
+    }
+
     /**
      * 在所选音之前或之后插入一个“缺音”：复制所选音的音高拼写与时值，清理和弦/延音线/
      * 连音线/指法等音外信息，再按目标位置顺延同一小节内该声部后续事件。
