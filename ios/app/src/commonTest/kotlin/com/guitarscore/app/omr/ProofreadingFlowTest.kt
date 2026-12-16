@@ -775,6 +775,87 @@ class ProofreadingFlowTest {
     }
 
     @Test
+    fun manualFingeringSetsAllThreeChannelsWithUserSourceAndClears() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val events = score.measures.flatMap { it.voices }.flatMap { it.events }
+        val note = events.first { !it.is_rest }
+        val others = { s: com.guitarscore.contract.Score ->
+            s.measures.flatMap { it.voices }.flatMap { it.events }.filter { it.note_id != note.note_id }
+        }
+
+        // 人工写入：三个通道一起写，来源记 USER，自动置信度清空；其它事件不动。
+        val manual = ProofreadingEdits.applyManualFingering(score, note.note_id, 2, 3, "a")
+        assertNotNull(manual)
+        assertEquals(score.score_revision + 1, manual.score_revision)
+        val manualNote = manual.measures.flatMap { it.voices }.flatMap { it.events }
+            .single { it.note_id == note.note_id }
+        assertEquals(2, manualNote.left_finger)
+        assertEquals(3, manualNote.string_id)
+        assertEquals("a", manualNote.right_finger)
+        assertEquals(FingeringSource.USER, manualNote.fingering_source)
+        assertNull(manualNote.fingering_confidence)
+        assertEquals(others(score), others(manual))
+        assertTrue(
+            ScoreSemantics.validate(manual).none { it.severity == IssueSeverity.ERROR },
+            "manual fingering must not introduce analyzer errors",
+        )
+        val xml = MusicXmlWriter.write(manual)
+        assertTrue(xml.contains("<fingering>2</fingering>"))
+        assertTrue(xml.contains("<string>3</string>"))
+        assertTrue(xml.contains("<pluck>a</pluck>"))
+        val reparsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        val reparsedNote = reparsed.measures.flatMap { it.voices }.flatMap { it.events }
+            .single { it.note_id == note.note_id }
+        assertEquals(2, reparsedNote.left_finger)
+        assertEquals(3, reparsedNote.string_id)
+        assertEquals("a", reparsedNote.right_finger)
+
+        // 界面只会替换一个通道，但传入的是完整三元组；未改的通道必须保留。
+        val changedRight = ProofreadingEdits.applyManualFingering(manual, note.note_id, 2, 3, "i")
+        assertNotNull(changedRight)
+        assertEquals(manual.score_revision + 1, changedRight.score_revision)
+        val changedNote = changedRight.measures.flatMap { it.voices }.flatMap { it.events }
+            .single { it.note_id == note.note_id }
+        assertEquals(2, changedNote.left_finger)
+        assertEquals(3, changedNote.string_id)
+        assertEquals("i", changedNote.right_finger)
+        assertEquals(FingeringSource.USER, changedNote.fingering_source)
+        assertEquals(changedRight, ProofreadingEdits.applyManualFingering(changedRight, note.note_id, 2, 3, "i"))
+
+        // 清除本音指法：三通道、来源与置信度一起清空；对空指法再清不升 revision。
+        val cleared = ProofreadingEdits.applyManualFingering(changedRight, note.note_id, null, null, null)
+        assertNotNull(cleared)
+        assertEquals(changedRight.score_revision + 1, cleared.score_revision)
+        val clearedNote = cleared.measures.flatMap { it.voices }.flatMap { it.events }
+            .single { it.note_id == note.note_id }
+        assertNull(clearedNote.left_finger)
+        assertNull(clearedNote.string_id)
+        assertNull(clearedNote.right_finger)
+        assertNull(clearedNote.fingering_source)
+        assertNull(clearedNote.fingering_confidence)
+        assertEquals(cleared, ProofreadingEdits.applyManualFingering(cleared, note.note_id, null, null, null))
+        val clearedXml = MusicXmlWriter.write(cleared)
+        assertFalse(clearedXml.contains("<fingering>"))
+        assertFalse(clearedXml.contains("<string>"))
+        assertFalse(clearedXml.contains("<pluck>"))
+        assertTrue(
+            ScoreSemantics.validate(cleared).none { it.severity == IssueSeverity.ERROR },
+            "clearing fingerings must not introduce analyzer errors",
+        )
+
+        // 越界值、未知音、休止符一律拒绝。
+        assertNull(ProofreadingEdits.applyManualFingering(score, note.note_id, 0, null, null))
+        assertNull(ProofreadingEdits.applyManualFingering(score, note.note_id, 5, null, null))
+        assertNull(ProofreadingEdits.applyManualFingering(score, note.note_id, null, 0, null))
+        assertNull(ProofreadingEdits.applyManualFingering(score, note.note_id, null, 7, null))
+        assertNull(ProofreadingEdits.applyManualFingering(score, note.note_id, null, null, "P"))
+        assertNull(ProofreadingEdits.applyManualFingering(score, note.note_id, null, null, "q"))
+        assertNull(ProofreadingEdits.applyManualFingering(score, "nope", 1, 1, "p"))
+        val rest = events.first { it.is_rest }
+        assertNull(ProofreadingEdits.applyManualFingering(score, rest.note_id, 1, 1, "p"))
+    }
+
+    @Test
     fun samePitchSlurIsReportedAndCanBeConvertedToTieThenSavedAndReopened() {
         val score = MusicXmlScoreParser().parse(slurSamePitchXml().encodeToByteArray(), ScoreFormat.MUSICXML)
         val issues = ScoreSemantics.validate(score)
