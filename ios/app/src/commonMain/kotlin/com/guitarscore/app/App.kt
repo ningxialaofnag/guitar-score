@@ -776,6 +776,20 @@ fun GuitarScoreApp(
                     omrState = current.withEditedScore(fixed)
                 }
             },
+            onSplitMeasure = { measureIndex, tickInMeasure ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.splitMeasure(current.model.score, measureIndex, tickInMeasure)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
+            onMergeMeasure = { measureIndex ->
+                val current = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
+                val fixed = ProofreadingEdits.mergeWithNextMeasure(current.model.score, measureIndex)
+                if (fixed != null) {
+                    omrState = current.withEditedScore(fixed)
+                }
+            },
             onInsertNote = { anchorId, before ->
                 val current = omrState as? OmrUiState.Ready
                 val inserted = current?.let {

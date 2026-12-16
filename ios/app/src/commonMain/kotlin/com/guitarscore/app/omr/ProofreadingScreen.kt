@@ -85,6 +85,8 @@ internal fun ProofreadingScreen(
     onTransposeNote: (String, Int) -> Unit,
     onDeleteNote: (String) -> Unit,
     onDeleteMeasure: (Int) -> Unit,
+    onSplitMeasure: (Int, Long) -> Unit,
+    onMergeMeasure: (Int) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -174,6 +176,8 @@ internal fun ProofreadingScreen(
                 onTransposeNote = onTransposeNote,
                 onDeleteNote = onDeleteNote,
                 onDeleteMeasure = onDeleteMeasure,
+                onSplitMeasure = onSplitMeasure,
+                onMergeMeasure = onMergeMeasure,
                 onInsertNote = onInsertNote,
                 onSetNoteDuration = onSetNoteDuration,
                 onAdoptRightHandFingering = onAdoptRightHandFingering,
@@ -437,6 +441,8 @@ private fun ReadyPanel(
     onTransposeNote: (String, Int) -> Unit,
     onDeleteNote: (String) -> Unit,
     onDeleteMeasure: (Int) -> Unit,
+    onSplitMeasure: (Int, Long) -> Unit,
+    onMergeMeasure: (Int) -> Unit,
     onInsertNote: (String, Boolean) -> String?,
     onSetNoteDuration: (String, Long) -> Unit,
     onAdoptRightHandFingering: (String, String) -> Unit,
@@ -587,6 +593,36 @@ private fun ReadyPanel(
                             modifier = Modifier.weight(1f),
                         )
                     }
+                }
+                val splitBlocker = ProofreadingEdits.splitBlockReason(
+                    model.score,
+                    selectedMeasureIndex,
+                    selectedEvent.onset_tick,
+                )
+                val mergeBlocker = ProofreadingEdits.mergeBlockReason(model.score, selectedMeasureIndex)
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    BasicText(
+                        text = "结构",
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                        modifier = Modifier.width(30.dp),
+                    )
+                    SmallButton("从此音拆分", splitBlocker == null) {
+                        onSplitMeasure(selectedMeasureIndex, selectedEvent.onset_tick)
+                    }
+                    SmallButton("与下一小节合并", mergeBlocker == null) {
+                        onMergeMeasure(selectedMeasureIndex)
+                    }
+                    BasicText(
+                        text = splitBlocker ?: mergeBlocker
+                            ?: "拆分点=所选音起点，前半保持原小节号；合并保留当前小节内容与显示号；均可撤销",
+                        style = TextStyle(fontSize = 10.sp, color = MUTED),
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
             val selectedForFinger = selectedId

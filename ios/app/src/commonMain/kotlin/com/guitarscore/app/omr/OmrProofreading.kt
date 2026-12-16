@@ -7,8 +7,10 @@ import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.ImageFormat
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.JumpKind
 import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.KeySignature
+import com.guitarscore.contract.Measure
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.RasterPage
 import com.guitarscore.contract.Score
@@ -17,6 +19,7 @@ import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.contract.TieState
 import com.guitarscore.contract.UnparsedNode
+import com.guitarscore.contract.Voice
 import com.guitarscore.core.omr.OmrPageQuality
 import com.guitarscore.core.omr.OmrPageQualityAnalyzer
 import com.guitarscore.core.omr.homr.HomrNoStaffDetectedException
@@ -647,6 +650,426 @@ object ProofreadingEdits {
             }
             if (insideDeleted) null else node.copy(parent_path = newParent)
         }
+    }
+
+    // ── 小节结构编辑：拆分与合并 ───────────────────────────────────────────
+
+    /**
+     * 选中的音能否作为拆分点（拆分点就是它的起点）。返回 null 表示可以拆。
+     *
+     * 拆分点之前必须至少有一个普通事件恰好收在拆分点（否则导出时该小节的
+     * `duration_ticks` 会因为内容不足而被解析器缩短），并且不能有普通音符或休止
+     * 跨过拆分点（模型里一个事件不能跨小节）。
+     */
+    fun splitBlockReason(score: Score, measureIndex: Int, tickInMeasure: Long): String? {
+        val measure = score.measures.getOrNull(measureIndex) ?: return "小节下标越界"
+        if (tickInMeasure <= 0L) return "拆分点在小节起点，前面没有可拆的内容"
+        if (tickInMeasure >= measure.duration_ticks) return "拆分点必须在小节结束之前"
+        var crosses = false
+        var firstEnd = 0L
+        for (voice in measure.voices) {
+            for (event in voice.events) {
+                if (event.is_grace) continue
+                val end = event.onset_tick + event.duration_tick
+                if (event.onset_tick < tickInMeasure) {
+                    if (end > tickInMeasure) crosses = true
+                    if (end > firstEnd) firstEnd = end
+                }
+            }
+        }
+        if (crosses) return "有音符跨过拆分点，先改时值或改选其它音"
+        if (firstEnd != tickInMeasure) return "拆分点前的内容没有刚好收在小节线上，请改选下一拍的音"
+        return null
+    }
+
+    /**
+     * 在 [tickInMeasure] 处把 [measureIndex] 小节拆成两个小节：起点在拆分点之前的事件
+     * 留在原小节，起点不早于拆分点的事件移到新小节并把 `onset_tick` 减去拆分点。
+     *
+     * - 原小节 `duration_ticks = tickInMeasure`，新小节长度是余下部分；两个小节的
+     *   `start_tick` 与后续小节从 0 重新累加。首小节沿用原显示小节号，新小节号
+     *   由原小节号加 a/b/… 后缀得到（与现有小节号冲突时继续递增，不改动其它小节号）。
+     * - 延音线、连音线、和弦、指法、力度等随事件原样移动；拆分可以落在一个音的起点，
+     *   这样跨小节的延音/连音仍然合法。
+     * - 调号/拍号声明只在原小节之后的下标 +1；两半都沿用原小节原有生效值，不新增或删除声明。
+     * - 速度记号按小节内 tick 归入两半（`tick >= 拆分点` 的减去拆分点移入新小节）；
+     *   排练记号没有小节内 tick，留在原小节（后面小节的下标 +1）。
+     * - 反复/二房：起点在原小节之下标不动，终点等于原小节时延到新小节，其余下标整体 +1。
+     *   跳转的发出处与 Fine 是“奏完本小节后”触发，落在原小节时移到新小节；D.C./D.S. 目标、
+     *   To Coda 目标和 Coda 起点是“小节起点”定位，落在原小节时留在原小节，其余下标整体 +1。
+     * - `unparsed_nodes` 中大于原小节号的 `measure[n]` 路径 +1；原小节的片段留作前半。
+     *
+     * 非法下标或阻断条件（见 [splitBlockReason]）返回 null。
+     */
+    fun splitMeasure(score: Score, measureIndex: Int, tickInMeasure: Long): Score? {
+        if (splitBlockReason(score, measureIndex, tickInMeasure) != null) return null
+        val measure = score.measures[measureIndex]
+        val cut = tickInMeasure
+        val firstVoices = measure.voices.map { voice ->
+            voice.copy(
+                events = voice.events
+                    .filter { it.onset_tick < cut }
+                    .map { it.copy(measure_index = measureIndex) },
+            )
+        }
+        val secondVoices = measure.voices.map { voice ->
+            voice.copy(
+                events = voice.events
+                    .filter { it.onset_tick >= cut }
+                    .map { it.copy(measure_index = measureIndex + 1, onset_tick = it.onset_tick - cut) },
+            )
+        }
+        val first = measure.copy(
+            measure_index = measureIndex,
+            duration_ticks = cut,
+            voices = firstVoices,
+        )
+        val second = measure.copy(
+            measure_index = measureIndex + 1,
+            number = uniqueMeasureNumber(score, measure.number),
+            duration_ticks = measure.duration_ticks - cut,
+            voices = secondVoices,
+        )
+        val rebuilt = ArrayList<Measure>(score.measures.size + 1)
+        score.measures.forEachIndexed { index, current ->
+            when {
+                index < measureIndex -> rebuilt += current
+                index == measureIndex -> {
+                    rebuilt += first
+                    rebuilt += second
+                }
+                else -> rebuilt += current.copy(
+                    measure_index = index + 1,
+                    voices = current.voices.map { voice ->
+                        voice.copy(events = voice.events.map { it.copy(measure_index = index + 1) })
+                    },
+                )
+            }
+        }
+        val startShift: (Int) -> Int = { index -> if (index > measureIndex) index + 1 else index }
+        val endShift: (Int) -> Int = { index -> if (index >= measureIndex) index + 1 else index }
+        val playback = score.playback_map
+        val repeats = playback.repeats.map { repeat ->
+            repeat.copy(
+                from_measure_index = startShift(repeat.from_measure_index),
+                to_measure_index = endShift(repeat.to_measure_index),
+            )
+        }
+        val voltas = playback.voltas.map { volta ->
+            volta.copy(
+                from_measure_index = startShift(volta.from_measure_index),
+                to_measure_index = endShift(volta.to_measure_index),
+            )
+        }
+        val jumps = playback.jumps.map { jump ->
+            jump.copy(
+                // Coda 记号本身只是“Coda 段从这里开始”的定位标记（见 PlaybackExpander），
+                // 算小节起点；其余跳转的发出处与 Fine 都是奏完本小节后触发，算小节结束。
+                from_measure_index = if (jump.kind == JumpKind.CODA) {
+                    startShift(jump.from_measure_index)
+                } else {
+                    endShift(jump.from_measure_index)
+                },
+                target_measure_index = jump.target_measure_index?.let(startShift),
+                fine_measure_index = jump.fine_measure_index?.let(endShift),
+                coda_measure_index = jump.coda_measure_index?.let(startShift),
+            )
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = withRecomputedStartTicks(rebuilt),
+            playback_map = playback.copy(repeats = repeats, voltas = voltas, jumps = jumps),
+            tempo_map = score.tempo_map.map { mark ->
+                when {
+                    mark.measure_index < measureIndex -> mark
+                    mark.measure_index == measureIndex && mark.tick_in_measure < cut -> mark
+                    mark.measure_index == measureIndex -> mark.copy(
+                        measure_index = measureIndex + 1,
+                        tick_in_measure = mark.tick_in_measure - cut,
+                    )
+                    else -> mark.copy(measure_index = mark.measure_index + 1)
+                }
+            },
+            key_signatures = score.key_signatures.map {
+                if (it.measure_index > measureIndex) it.copy(measure_index = it.measure_index + 1) else it
+            },
+            time_signatures = score.time_signatures.map {
+                if (it.measure_index > measureIndex) it.copy(measure_index = it.measure_index + 1) else it
+            },
+            rehearsal_marks = score.rehearsal_marks.map {
+                if (it.measure_index > measureIndex) it.copy(measure_index = it.measure_index + 1) else it
+            },
+            unparsed_nodes = remapUnparsedAfterMeasureSplit(score.unparsed_nodes, measureIndex),
+        )
+    }
+
+    /**
+     * [measureIndex] 与下一小节能否合并；返回 null 表示可以合并。
+     *
+     * 下一小节如果改调号/拍号（在合并后就会变成小节中途换调/换拍，模型无法表达），
+     * 或者它是反复/二房起点、跳转目标/Coda 起点（这些定位需要小节起点，合并后落在
+     * 小节内部），就不允许合并。
+     */
+    fun mergeBlockReason(score: Score, measureIndex: Int): String? {
+        if (measureIndex !in score.measures.indices) return "小节下标越界"
+        if (measureIndex + 1 !in score.measures.indices) return "已是最后一小节，没有下一小节可合并"
+        val firstKey = effectiveKeySignature(score, measureIndex)
+        val firstKeyFifths = firstKey?.fifths
+        val firstKeyMode = firstKey?.mode
+        if (score.key_signatures.any {
+                it.measure_index == measureIndex + 1 &&
+                    (it.fifths != firstKeyFifths || it.mode != firstKeyMode)
+            }
+        ) {
+            return "下一小节改调号，合并后无法表示小节中途换调"
+        }
+        val firstTime = effectiveTimeSignature(score, measureIndex)
+        val firstTimeBeats = firstTime?.beats
+        val firstTimeBeatType = firstTime?.beat_type
+        if (score.time_signatures.any {
+                it.measure_index == measureIndex + 1 &&
+                    (it.beats != firstTimeBeats || it.beat_type != firstTimeBeatType)
+            }
+        ) {
+            return "下一小节改拍号，合并后无法表示小节中途换拍"
+        }
+        val playback = score.playback_map
+        if (playback.repeats.any { it.from_measure_index == measureIndex + 1 }) {
+            return "下一小节是反复起点，合并后无法表示"
+        }
+        if (playback.voltas.any { it.from_measure_index == measureIndex + 1 }) {
+            return "下一小节是二房起点，合并后无法表示"
+        }
+        if (playback.jumps.any {
+                it.target_measure_index == measureIndex + 1 || it.coda_measure_index == measureIndex + 1
+            }
+        ) {
+            return "下一小节是跳转目标，合并后无法表示"
+        }
+        return null
+    }
+
+    /**
+     * 把 [measureIndex] 与下一小节合并成一个：第一小节保留显示小节号、调号/拍号声明
+     * 与原有事件；第二小节的事件整体后移第一小节的 `duration_ticks`，并入相同
+     * `(part_id, voice_index, staff_index)` 的声部（没有对应声部就新建）。
+     *
+     * - 合并后小节长度是两小节长度之和，后续小节下标 -1、`start_tick` 重算。
+     * - 下一小节与第一小节相同的调号/拍号声明被吸收掉（不再重复写）；之后声明下标 -1。
+     *   改调号/改拍号的下一小节会被 [mergeBlockReason] 拒绝。
+     * - 速度记号保留小节内位置（加上第一小节长度）；排练记号没有小节内 tick，
+     *   下一小节的排练记号移到合并后小节起点（限制见交接文档）。
+     * - 反复/二房/跳转的“小节结束”锚点（`to`、跳转发声处、Fine）落在下一小节时收拢到
+     *   合并后的下标；开始/目标类锚点会被拒绝（见 [mergeBlockReason]）。
+     * - `unparsed_nodes`：下一小节的路径并入合并后小节，更大小节号 -1；同一父路径下
+     *   先第一小节、再第二小节的片段重新编号 `order_index`，避免重复。
+     *
+     * 阻断条件或非法下标返回 null。
+     */
+    fun mergeWithNextMeasure(score: Score, measureIndex: Int): Score? {
+        if (mergeBlockReason(score, measureIndex) != null) return null
+        val first = score.measures[measureIndex]
+        val second = score.measures[measureIndex + 1]
+        val offset = first.duration_ticks
+        val mergedVoices = ArrayList<Voice>()
+        val voiceSlots = LinkedHashMap<String, Int>()
+        fun voiceKey(voice: Voice): String = "${voice.part_id}\u0000${voice.voice_index}\u0000${voice.staff_index}"
+        for (voice in first.voices) {
+            voiceSlots[voiceKey(voice)] = mergedVoices.size
+            mergedVoices += voice.copy(events = voice.events.map { it.copy(measure_index = measureIndex) })
+        }
+        for (voice in second.voices) {
+            val moved = voice.events.map {
+                it.copy(measure_index = measureIndex, onset_tick = it.onset_tick + offset)
+            }
+            val slot = voiceSlots[voiceKey(voice)]
+            if (slot == null) {
+                voiceSlots[voiceKey(voice)] = mergedVoices.size
+                mergedVoices += voice.copy(
+                    events = moved.sortedWith(compareBy<Event>({ it.onset_tick }, { it.note_id })),
+                )
+            } else {
+                val existing = mergedVoices[slot]
+                mergedVoices[slot] = existing.copy(
+                    events = (existing.events + moved)
+                        .sortedWith(compareBy<Event>({ it.onset_tick }, { it.note_id })),
+                )
+            }
+        }
+        val merged = first.copy(
+            measure_index = measureIndex,
+            duration_ticks = offset + second.duration_ticks,
+            voices = mergedVoices,
+        )
+        val rebuilt = ArrayList<Measure>(score.measures.size - 1)
+        score.measures.forEachIndexed { index, current ->
+            when {
+                index == measureIndex -> rebuilt += merged
+                index == measureIndex + 1 -> {}
+                index > measureIndex + 1 -> rebuilt += current.copy(
+                    measure_index = index - 1,
+                    voices = current.voices.map { voice ->
+                        voice.copy(events = voice.events.map { it.copy(measure_index = index - 1) })
+                    },
+                )
+                else -> rebuilt += current
+            }
+        }
+        val anchor: (Int) -> Int = { old ->
+            when {
+                old > measureIndex + 1 -> old - 1
+                old == measureIndex + 1 -> measureIndex
+                else -> old
+            }
+        }
+        val playback = score.playback_map
+        val repeats = playback.repeats.map {
+            it.copy(
+                from_measure_index = anchor(it.from_measure_index),
+                to_measure_index = anchor(it.to_measure_index),
+            )
+        }
+        val voltas = playback.voltas.map {
+            it.copy(
+                from_measure_index = anchor(it.from_measure_index),
+                to_measure_index = anchor(it.to_measure_index),
+            )
+        }
+        val jumps = playback.jumps.map { jump ->
+            jump.copy(
+                from_measure_index = anchor(jump.from_measure_index),
+                target_measure_index = jump.target_measure_index?.let(anchor),
+                fine_measure_index = jump.fine_measure_index?.let(anchor),
+                coda_measure_index = jump.coda_measure_index?.let(anchor),
+            )
+        }
+        return score.copy(
+            score_revision = score.score_revision + 1,
+            measures = withRecomputedStartTicks(rebuilt),
+            playback_map = playback.copy(repeats = repeats, voltas = voltas, jumps = jumps),
+            tempo_map = score.tempo_map.map { mark ->
+                when {
+                    mark.measure_index == measureIndex + 1 -> mark.copy(
+                        measure_index = measureIndex,
+                        tick_in_measure = mark.tick_in_measure + offset,
+                    )
+                    mark.measure_index > measureIndex + 1 -> mark.copy(measure_index = mark.measure_index - 1)
+                    else -> mark
+                }
+            },
+            key_signatures = score.key_signatures
+                .filterNot { it.measure_index == measureIndex + 1 }
+                .map { if (it.measure_index > measureIndex + 1) it.copy(measure_index = it.measure_index - 1) else it },
+            time_signatures = score.time_signatures
+                .filterNot { it.measure_index == measureIndex + 1 }
+                .map { if (it.measure_index > measureIndex + 1) it.copy(measure_index = it.measure_index - 1) else it },
+            rehearsal_marks = score.rehearsal_marks.map { mark ->
+                when {
+                    mark.measure_index == measureIndex + 1 -> mark.copy(measure_index = measureIndex)
+                    mark.measure_index > measureIndex + 1 -> mark.copy(measure_index = mark.measure_index - 1)
+                    else -> mark
+                }
+            },
+            unparsed_nodes = remapUnparsedAfterMeasureMerge(score.unparsed_nodes, measureIndex),
+        )
+    }
+
+    /** 小节显示号：沿用基准号；冲突时依次试 a、b、…、z、aa…，不改其它小节号。 */
+    private fun uniqueMeasureNumber(score: Score, base: String): String {
+        val taken = score.measures.mapTo(HashSet()) { it.number }
+        if (base !in taken) return base
+        var suffix = 0
+        while (true) {
+            val candidate = base + letterSuffix(suffix)
+            if (candidate !in taken) return candidate
+            suffix++
+        }
+    }
+
+    private fun letterSuffix(index: Int): String {
+        var n = index
+        val letters = StringBuilder()
+        while (true) {
+            letters.append('a' + (n % 26))
+            n = n / 26 - 1
+            if (n < 0) break
+        }
+        return letters.reverse().toString()
+    }
+
+    private fun withRecomputedStartTicks(measures: List<Measure>): List<Measure> {
+        var start = 0L
+        return measures.map { measure ->
+            val timed = measure.copy(start_tick = start)
+            start += timed.duration_ticks
+            timed
+        }
+    }
+
+    /** 拆小节：原小节之后的 `measure[n]`（1 起）路径 +1；原小节的片段留在前半。 */
+    private fun remapUnparsedAfterMeasureSplit(nodes: List<UnparsedNode>, splitIndex: Int): List<UnparsedNode> {
+        val measureSegment = Regex("""measure\[(\d+)\]""")
+        return nodes.map { node ->
+            node.copy(
+                parent_path = measureSegment.replace(node.parent_path) { match ->
+                    val oldNumber = match.groupValues[1].toIntOrNull()
+                    if (oldNumber != null && oldNumber > splitIndex + 1) {
+                        "measure[${oldNumber + 1}]"
+                    } else {
+                        match.value
+                    }
+                },
+            )
+        }
+    }
+
+    private data class UnparsedMergeEntry(
+        val node: UnparsedNode,
+        val originMeasure: Int?,
+        val position: Int,
+    )
+
+    /**
+     * 合并小节：原第二小节的 `measure[n]` 路径并入第一小节（n = mergedIndex + 2 → mergedIndex + 1），
+     * 之后的小节号 -1；两个小节的片段落在同一父路径时按“先第一小节、后第二小节”重排 order_index。
+     */
+    private fun remapUnparsedAfterMeasureMerge(nodes: List<UnparsedNode>, mergedIndex: Int): List<UnparsedNode> {
+        val measureSegment = Regex("""measure\[(\d+)\]""")
+        val entries = nodes.mapIndexed { position, node ->
+            var origin: Int? = null
+            val newParent = measureSegment.replace(node.parent_path) { match ->
+                val oldNumber = match.groupValues[1].toIntOrNull()
+                if (oldNumber == null) {
+                    match.value
+                } else {
+                    if (origin == null) origin = oldNumber
+                    when {
+                        oldNumber > mergedIndex + 2 -> "measure[${oldNumber - 1}]"
+                        oldNumber == mergedIndex + 2 -> "measure[${mergedIndex + 1}]"
+                        else -> match.value
+                    }
+                }
+            }
+            UnparsedMergeEntry(node.copy(parent_path = newParent), origin, position)
+        }
+        val result = entries.toMutableList()
+        val byPath = entries.indices.groupBy { entries[it].node.parent_path }
+        for ((_, indices) in byPath) {
+            if (indices.none { entries[it].originMeasure == mergedIndex + 2 }) continue
+            val ordered = indices.sortedWith(
+                compareBy<Int>(
+                    { entries[it].originMeasure ?: 0 },
+                    { entries[it].node.order_index },
+                    { entries[it].position },
+                ),
+            )
+            ordered.forEachIndexed { order, entryIndex ->
+                result[entryIndex] = result[entryIndex].copy(
+                    node = result[entryIndex].node.copy(order_index = order),
+                )
+            }
+        }
+        return result.map { it.node }
     }
 
     /**
