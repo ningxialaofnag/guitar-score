@@ -201,6 +201,22 @@ class ProofreadingDirectEditsTest {
     }
 
     @Test
+    fun manualStringFretAndFingersOverrideSolverInDirectRender() {
+        val score = parse(note("C", 4) + note("D", 4) + note("E", 4) + note("F", 4))
+        val id = allEvents(score).first().note_id
+        val edited = requireNotNull(
+            ProofreadingEdits.applyManualFingering(score, id, 2, 5, "p", 3),
+        )
+        val render = buildDirectRender(edited)
+        val assignment = directAssignmentsByNote(render.fingering)[id]
+        assertNotNull(assignment, "人工改过弦/品后仍需有 assignment")
+        assertEquals(5, assignment.string_id)
+        assertEquals(3, assignment.fret)
+        assertEquals(2, assignment.left_finger)
+        assertEquals("p", assignment.right_finger)
+    }
+
+    @Test
     fun directRenderBuildsStaffTabAndSignatureGlyphsFromScore() {
         val score = parse(note("C", 4) + note("D", 4) + note("E", 4) + note("F", 4), fifths = 1)
         val render = buildDirectRender(score)

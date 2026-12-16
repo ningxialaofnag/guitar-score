@@ -63,6 +63,7 @@ import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringAssignment
 import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.FingeringSolution
+import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.Glyph
 import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
@@ -156,6 +157,8 @@ internal class DirectRender(
     val notes: Map<String, List<DirectGlyph>>,
     val signatures: List<DirectSignature>,
     val measures: Map<Int, DirectMeasureRange>,
+    /** 实际用于排版/显示的指法结果（人工弦/品/手指已合入）。 */
+    val fingering: FingeringResult,
 )
 
 internal fun buildDirectRender(score: Score): DirectRender {
@@ -275,6 +278,7 @@ internal fun buildDirectRender(score: Score): DirectRender {
         notes = noteGlyphs,
         signatures = signatures,
         measures = measures,
+        fingering = fingering,
     )
 }
 
@@ -303,10 +307,11 @@ private fun solveDirectFingering(score: Score, timeline: LinearTimeline, pages: 
     }
 
 /**
- * 把 `Score` 里用户改过的左手/右手手指合进求解结果，供六线谱显示。
+ * 把 `Score` 里用户改过的指法合进求解结果，供六线谱显示。
  *
- * 弦号/品位始终用求解器的（校对页不提供弦/品编辑，改音高后旧弦品会失效）；
- * 只有左手指、右手 pima 以乐谱事件里的人工选择为准。
+ * 第 49 批起校对页可以改弦/品/左手/右手：只要用户改过（`fingering_source == USER`）
+ * 且弦品都有值，就**四个通道都以乐谱事件为准**（人工指法即锁定，求解器不得覆盖）。
+ * 只设置了左右手、弦品仍为空的旧数据保持旧口径：弦/品取求解器，左右手取事件。
  */
 private fun withManualFingering(score: Score, solved: FingeringResult): FingeringResult {
     val events = HashMap<String, Event>()
@@ -319,10 +324,20 @@ private fun withManualFingering(score: Score, solved: FingeringResult): Fingerin
         ?: return solved
     val patched: List<FingeringAssignment> = selected.assignments.map { assignment ->
         val e = events[assignment.note_id] ?: return@map assignment
-        assignment.copy(
-            left_finger = e.left_finger ?: assignment.left_finger,
-            right_finger = e.right_finger ?: assignment.right_finger,
-        )
+        val userFull = e.fingering_source == FingeringSource.USER && e.string_id != null && e.fret != null
+        if (userFull) {
+            assignment.copy(
+                string_id = e.string_id ?: assignment.string_id,
+                fret = e.fret ?: assignment.fret,
+                left_finger = if (e.fret == 0) null else e.left_finger,
+                right_finger = e.right_finger,
+            )
+        } else {
+            assignment.copy(
+                left_finger = e.left_finger ?: assignment.left_finger,
+                right_finger = e.right_finger ?: assignment.right_finger,
+            )
+        }
     }
     val newSelected: FingeringSolution = selected.copy(assignments = patched)
     return solved.copy(
@@ -331,6 +346,14 @@ private fun withManualFingering(score: Score, solved: FingeringResult): Fingerin
         },
     )
 }
+
+/** 取当前默认候选的逐音 assignment（反复音按 H-32 各遍一致，取任一即可）。 */
+internal fun directAssignmentsByNote(result: FingeringResult): Map<String, FingeringAssignment> =
+    (result.candidates.firstOrNull { it.candidate_rank == result.selected_candidate_rank }
+        ?: result.candidates.firstOrNull())
+        ?.assignments
+        ?.associateBy { it.note_id }
+        .orEmpty()
 
 // ── 错处与交互模型 ───────────────────────────────────────────────────────────
 
@@ -1529,12 +1552,65 @@ private fun DirectScorePanel(
                                             contentHeightPx = contentHeightPx,
                                             key = "finger-popup:$fingerNoteId",
                                         ) {
-                                            val glyphs = shownRender.notes[fingerNoteId].orEmpty()
-                                            val effectiveLeft = glyphs.firstOrNull { it.kind == "left_finger" }
-                                                ?.text?.trim()?.toIntOrNull() ?: fingerEvent.left_finger
-                                            val effectiveRight = glyphs.firstOrNull { it.kind == "right_finger" }
-                                                ?.text?.trim() ?: fingerEvent.right_finger
-                                            PopupCard(title = "指法 · 六线谱上的音") {
+                                            val assignment = directAssignmentsByNote(shownRender.fingering)[fingerNoteId]
+                                            val effectiveString = assignment?.string_id ?: fingerEvent.string_id
+                                            val effectiveFret = assignment?.fret ?: fingerEvent.fret
+                                            val effectiveLeft = assignment?.left_finger ?: fingerEvent.left_finger
+                                            val effectiveRight = assignment?.right_finger ?: fingerEvent.right_finger
+                                            PopupCard(title = "指法 · 弦 / 品 / 左右手") {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                ) {
+                                                    BasicText(
+                                                        text = "弦",
+                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        modifier = Modifier.width(34.dp),
+                                                    )
+                                                    for (string in 1..6) {
+                                                        DirectChip(
+                                                            text = string.toString(),
+                                                            selected = effectiveString == string,
+                                                        ) {
+                                                            onSetManualFingering(
+                                                                fingerNoteId,
+                                                                effectiveLeft,
+                                                                string,
+                                                                effectiveRight,
+                                                                effectiveFret,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                ) {
+                                                    BasicText(
+                                                        text = "品",
+                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        modifier = Modifier.width(34.dp),
+                                                    )
+                                                    Row(
+                                                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                    ) {
+                                                        for (fret in 0..19) {
+                                                            DirectChip(
+                                                                text = fret.toString(),
+                                                                selected = effectiveFret == fret,
+                                                            ) {
+                                                                onSetManualFingering(
+                                                                    fingerNoteId,
+                                                                    effectiveLeft,
+                                                                    effectiveString,
+                                                                    effectiveRight,
+                                                                    fret,
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1544,18 +1620,20 @@ private fun DirectScorePanel(
                                                         style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
                                                         modifier = Modifier.width(34.dp),
                                                     )
+                                                    val openString = effectiveFret == 0
                                                     val leftLabels = listOf("①", "②", "③", "④")
                                                     for ((index, label) in leftLabels.withIndex()) {
                                                         DirectChip(
                                                             text = label,
                                                             selected = effectiveLeft == index + 1,
+                                                            enabled = !openString,
                                                         ) {
                                                             onSetManualFingering(
                                                                 fingerNoteId,
                                                                 index + 1,
-                                                                fingerEvent.string_id,
-                                                                fingerEvent.right_finger,
-                                                                fingerEvent.fret,
+                                                                effectiveString,
+                                                                effectiveRight,
+                                                                effectiveFret,
                                                             )
                                                         }
                                                     }
@@ -1576,13 +1654,19 @@ private fun DirectScorePanel(
                                                         ) {
                                                             onSetManualFingering(
                                                                 fingerNoteId,
-                                                                fingerEvent.left_finger,
-                                                                fingerEvent.string_id,
+                                                                effectiveLeft,
+                                                                effectiveString,
                                                                 letter,
-                                                                fingerEvent.fret,
+                                                                effectiveFret,
                                                             )
                                                         }
                                                     }
+                                                }
+                                                if (effectiveFret == 0) {
+                                                    BasicText(
+                                                        text = "空弦没有左手手指；改品后可选 ①②③④。",
+                                                        style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                                                    )
                                                 }
                                             }
                                         }
@@ -1679,7 +1763,7 @@ private fun DirectScorePanel(
                 }
                 Spacer(Modifier.weight(1f))
                 BasicText(
-                    text = "按住音符上下拖改音高 · 左右拖改位置 · 点音符上方的时值改时值 · 六线谱上点指法 · 点谱首调号/拍号",
+                    text = "按住音符上下拖改音高 · 左右拖改位置（十六分/三连音格）· 点音符改时值 · 六线谱点弦/品/指法 · 点谱首调号/拍号",
                     style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
