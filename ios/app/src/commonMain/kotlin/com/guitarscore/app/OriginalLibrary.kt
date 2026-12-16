@@ -1,0 +1,115 @@
+package com.guitarscore.app
+
+import com.guitarscore.app.omr.recognitionPageCount
+import com.guitarscore.app.omr.sha256Hex
+
+/** 原乐谱条目：只读文件 + 可选的指法谱链接（SourceLink）。 */
+data class OriginalEntry(
+    val id: String,
+    val name: String,
+    val kind: String,
+    val pageCount: Int,
+    val linkedScoreId: String? = null,
+)
+
+data class OriginalFileRef(val id: String, val name: String)
+
+/**
+ * 原乐谱存储（整改 E）：与 `UserLibrary` 完全独立的二进制存储，**不改**
+ * `UserLibrary` 的 `Library/<score_id>.musicxml` 语义，也不改 contracts。
+ *
+ * 目录布局由平台实现决定；文件名约定用 `<id>__<原文件名>`，id 由内容 SHA-256 前 16 位
+ * 生成，因此同一文件重复导入幂等。链接表是独立的 `.links.tsv`。
+ */
+interface OriginalScoreStore {
+    fun list(): List<OriginalFileRef>
+    fun read(id: String): ByteArray?
+    fun write(id: String, name: String, bytes: ByteArray): Boolean
+    fun delete(id: String): Boolean
+    fun readLinks(): Map<String, String>
+    fun writeLinks(links: Map<String, String>): Boolean
+}
+
+expect fun platformOriginalScoreStore(): OriginalScoreStore
+
+internal fun originalStorageFileName(id: String, name: String): String {
+    val safe = name
+        .map { ch ->
+            if (ch.isLetterOrDigit() || ch in "._- ()[]{}&,+#'") ch else '_'
+        }
+        .joinToString("")
+        .trim()
+        .take(96)
+        .ifBlank { id }
+    return "$id" + "__" + safe
+}
+
+internal fun originalIdFromStoredName(fileName: String): String =
+    fileName.substringBefore("__").ifBlank { fileName.substringBefore('.') }
+
+internal fun originalNameFromStoredName(fileName: String): String =
+    fileName.substringAfter("__", fileName)
+
+class OriginalLibrary(private val store: OriginalScoreStore) {
+
+    fun entries(): List<OriginalEntry> {
+        val links = store.readLinks()
+        return store.list()
+            .mapNotNull { ref -> entryOf(ref, links[ref.id]) }
+            .sortedWith(compareBy({ it.name.lowercase() }, { it.id }))
+    }
+
+    fun entry(id: String): OriginalEntry? =
+        store.list().firstOrNull { it.id == id }?.let { entryOf(it, store.readLinks()[id]) }
+
+    private fun entryOf(ref: OriginalFileRef, linkedScoreId: String?): OriginalEntry? {
+        val bytes = store.read(ref.id) ?: return null
+        val pageCount = runCatching { recognitionPageCount(bytes, ref.name) }.getOrDefault(1)
+        return OriginalEntry(
+            id = ref.id,
+            name = ref.name,
+            kind = if (isPdfName(ref.name)) "PDF" else "图片",
+            pageCount = pageCount.coerceAtLeast(1),
+            linkedScoreId = linkedScoreId,
+        )
+    }
+
+    /**
+     * 导入一张原乐谱（PDF 或图片）。解析出页数失败时不阻止入库，按 1 页显示。
+     * 同一内容重复导入得到同一个 id。
+     */
+    fun import(name: String, bytes: ByteArray): OriginalEntry {
+        require(bytes.isNotEmpty()) { "原乐谱文件为空" }
+        val id = sha256Hex(bytes).take(16)
+        check(store.write(id, name, bytes)) { "无法写入原乐谱：$name" }
+        return entry(id) ?: OriginalEntry(
+            id = id,
+            name = name,
+            kind = if (isPdfName(name)) "PDF" else "图片",
+            pageCount = 1,
+        )
+    }
+
+    fun read(entry: OriginalEntry): ByteArray? = store.read(entry.id)
+
+    fun readBytes(id: String): ByteArray? = store.read(id)
+
+    /** 建立 / 更新 原乐谱 → 指法谱 的 SourceLink。 */
+    fun link(originalId: String, scoreId: String): Boolean {
+        val links = store.readLinks().toMutableMap()
+        if (links[originalId] == scoreId) return true
+        links[originalId] = scoreId
+        return store.writeLinks(links)
+    }
+
+    fun delete(id: String): Boolean {
+        val links = store.readLinks().toMutableMap()
+        val removed = store.delete(id)
+        if (links.remove(id) != null) store.writeLinks(links)
+        return removed
+    }
+
+    fun linkedScore(originalId: String): String? = store.readLinks()[originalId]
+
+    private fun isPdfName(name: String): Boolean = name.trim().endsWith(".pdf", ignoreCase = true)
+}
