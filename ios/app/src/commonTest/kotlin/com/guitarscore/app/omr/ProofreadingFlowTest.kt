@@ -28,6 +28,7 @@ import com.guitarscore.core.semantic.ScoreSemantics
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -2966,6 +2967,146 @@ class ProofreadingFlowTest {
         assertNull(ProofreadingEdits.deleteTie(cleared, group))
         assertNull(ProofreadingEdits.deleteTie(cleared, " "))
         assertNull(ProofreadingEdits.deleteTie(cleared, "tie-unknown"))
+    }
+
+    @Test
+    fun deleteTieLinkSplitsMiddleIntoTwoValidChainsAndRoundTrips() {
+        val score = MusicXmlScoreParser().parse(
+            tieEditingXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val first = score.measures[0].voices[0].events.filter { !it.is_rest }[0]
+        val second = score.measures[0].voices[0].events.filter { !it.is_rest }[1]
+        val third = score.measures[0].voices[0].events.filter { !it.is_rest }[2]
+        val nextMeasure = score.measures[1].voices[0].events.first()
+        val s1 = assertNotNull(ProofreadingEdits.addTie(score, first.note_id, second.note_id))
+        val s2 = assertNotNull(ProofreadingEdits.addTie(s1, second.note_id, third.note_id))
+        val s3 = assertNotNull(ProofreadingEdits.addTie(s2, third.note_id, nextMeasure.note_id))
+        val withRight = assertNotNull(
+            ProofreadingEdits.applyRightHandFingering(s3, first.note_id, "p"),
+        )
+        val group = withRight.measures[0].voices[0].events
+            .first { it.note_id == first.note_id }.tie!!.tie_group_id
+
+        assertEquals(
+            listOf(
+                TieLink(first.note_id, second.note_id),
+                TieLink(second.note_id, third.note_id),
+                TieLink(third.note_id, nextMeasure.note_id),
+            ),
+            ProofreadingEdits.tieLinks(withRight, group),
+        )
+        assertTrue(ProofreadingEdits.tieLinks(withRight, "tie-unknown").isEmpty())
+        assertTrue(ProofreadingEdits.tieLinks(withRight, " ").isEmpty())
+
+        val split = assertNotNull(
+            ProofreadingEdits.deleteTieLink(withRight, second.note_id, third.note_id),
+        )
+        assertEquals(withRight.score_revision + 1, split.score_revision)
+        val all = split.measures.flatMap { it.voices }.flatMap { it.events }.associateBy { it.note_id }
+        val firstAfter = all.getValue(first.note_id)
+        val secondAfter = all.getValue(second.note_id)
+        val thirdAfter = all.getValue(third.note_id)
+        val nextAfter = all.getValue(nextMeasure.note_id)
+        assertTrue(firstAfter.tie!!.let { it.is_tie_start && !it.is_tie_stop })
+        assertTrue(secondAfter.tie!!.let { !it.is_tie_start && it.is_tie_stop })
+        assertEquals(group, firstAfter.tie!!.tie_group_id)
+        assertEquals(group, secondAfter.tie!!.tie_group_id)
+        val suffixGroup = thirdAfter.tie!!.tie_group_id
+        assertTrue(thirdAfter.tie!!.let { it.is_tie_start && !it.is_tie_stop })
+        assertTrue(nextAfter.tie!!.let { !it.is_tie_start && it.is_tie_stop })
+        assertTrue(nextAfter.tie!!.tie_group_id.isNotBlank())
+        assertEquals(suffixGroup, nextAfter.tie!!.tie_group_id)
+        assertNotEquals(group, suffixGroup)
+        assertEquals(1, ProofreadingEdits.tieLinks(split, group).size)
+        assertEquals(1, ProofreadingEdits.tieLinks(split, suffixGroup).size)
+        assertEquals("p", firstAfter.right_finger, "断开连接不应改动起点右手")
+        assertEquals(withRight.measures[0].voices[0].events[0].duration_tick, firstAfter.duration_tick)
+        assertTrue(
+            ScoreSemantics.validate(split).none { it.severity == IssueSeverity.ERROR },
+            "断开中间一段后两条链都应合法：${ScoreSemantics.validate(split)}",
+        )
+
+        val reparsed = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(split).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reparsedNotes = reparsed.measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { !it.is_rest }.associateBy { it.note_id }
+        assertTrue(reparsedNotes.getValue(first.note_id).tie?.is_tie_start == true)
+        assertTrue(reparsedNotes.getValue(second.note_id).tie?.is_tie_stop == true)
+        assertTrue(reparsedNotes.getValue(third.note_id).tie?.is_tie_start == true)
+        assertTrue(reparsedNotes.getValue(nextMeasure.note_id).tie?.is_tie_stop == true)
+        assertTrue(
+            ScoreSemantics.validate(reparsed).none { it.severity == IssueSeverity.ERROR },
+            "断开后导出再导入不应出现延音错误：${ScoreSemantics.validate(reparsed)}",
+        )
+    }
+
+    @Test
+    fun deleteTieLinkHandlesFirstLastAndRefusesNonAdjacentLinks() {
+        val score = MusicXmlScoreParser().parse(
+            tieEditingXml().encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val first = score.measures[0].voices[0].events.filter { !it.is_rest }[0]
+        val second = score.measures[0].voices[0].events.filter { !it.is_rest }[1]
+        val third = score.measures[0].voices[0].events.filter { !it.is_rest }[2]
+        val nextMeasure = score.measures[1].voices[0].events.first()
+        val s1 = assertNotNull(ProofreadingEdits.addTie(score, first.note_id, second.note_id))
+        val s2 = assertNotNull(ProofreadingEdits.addTie(s1, second.note_id, third.note_id))
+        val s3 = assertNotNull(ProofreadingEdits.addTie(s2, third.note_id, nextMeasure.note_id))
+        val group = s3.measures[0].voices[0].events
+            .first { it.note_id == first.note_id }.tie!!.tie_group_id
+
+        assertNull(ProofreadingEdits.deleteTieLink(s3, first.note_id, first.note_id))
+        assertNull(ProofreadingEdits.deleteTieLink(s3, first.note_id, third.note_id))
+        assertNull(ProofreadingEdits.deleteTieLink(s3, first.note_id, nextMeasure.note_id))
+        assertNull(ProofreadingEdits.deleteTieLink(s3, second.note_id, first.note_id))
+        assertNull(ProofreadingEdits.deleteTieLink(s3, "missing", second.note_id))
+        assertNull(ProofreadingEdits.deleteTieLink(s3, second.note_id, " "))
+
+        // 断开最前一段：原起点变成普通音，后面三音另起一条链。
+        val splitFirst = assertNotNull(
+            ProofreadingEdits.deleteTieLink(s3, first.note_id, second.note_id),
+        )
+        val firstAll = splitFirst.measures.flatMap { it.voices }.flatMap { it.events }
+            .associateBy { it.note_id }
+        assertNull(firstAll.getValue(first.note_id).tie)
+        assertTrue(
+            firstAll.getValue(second.note_id).tie!!.let { it.is_tie_start && !it.is_tie_stop },
+        )
+        val newGroup = firstAll.getValue(second.note_id).tie!!.tie_group_id
+        assertNotEquals(group, newGroup)
+        assertTrue(
+            firstAll.getValue(third.note_id).tie!!.let { it.is_tie_start && it.is_tie_stop },
+        )
+        assertTrue(firstAll.getValue(nextMeasure.note_id).tie!!.is_tie_stop)
+        assertEquals(newGroup, firstAll.getValue(third.note_id).tie!!.tie_group_id)
+        assertEquals(newGroup, firstAll.getValue(nextMeasure.note_id).tie!!.tie_group_id)
+        assertEquals(2, ProofreadingEdits.tieLinks(splitFirst, newGroup).size)
+        assertTrue(
+            ScoreSemantics.validate(splitFirst).none { it.severity == IssueSeverity.ERROR },
+            "断开最前一段后不应有错误：${ScoreSemantics.validate(splitFirst)}",
+        )
+
+        // 断开最后一段：终点变回普通音，前面三音仍是一条链。
+        val splitLast = assertNotNull(
+            ProofreadingEdits.deleteTieLink(s3, third.note_id, nextMeasure.note_id),
+        )
+        val lastAll = splitLast.measures.flatMap { it.voices }.flatMap { it.events }
+            .associateBy { it.note_id }
+        assertTrue(lastAll.getValue(first.note_id).tie!!.is_tie_start)
+        assertTrue(lastAll.getValue(second.note_id).tie!!.let { it.is_tie_start && it.is_tie_stop })
+        assertTrue(
+            lastAll.getValue(third.note_id).tie!!.let { !it.is_tie_start && it.is_tie_stop },
+        )
+        assertNull(lastAll.getValue(nextMeasure.note_id).tie)
+        assertEquals(2, ProofreadingEdits.tieLinks(splitLast, group).size)
+        assertTrue(
+            ScoreSemantics.validate(splitLast).none { it.severity == IssueSeverity.ERROR },
+            "断开最后一段后不应有错误：${ScoreSemantics.validate(splitLast)}",
+        )
     }
 
     @Test
