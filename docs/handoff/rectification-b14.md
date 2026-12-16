@@ -91,9 +91,27 @@ debug 包安装，预置同一份 50 页 `manual.pdf` 与 3000 px `image-test.jp
 
 ### iPad 真机
 
-用 `bash ios/sign_and_install.sh` 构建 Release 并安装成功（新包已在「看谱PAD」上），
-但 `devicectl` 启动被系统拒绝：`Locked（device was not, or could not be, unlocked）`。
-真机上的查看器渲染、记页、点击未验证；设备解锁后可直接打开已装的新包。
+2026-12-17 02:36–02:40，用户解锁「看谱PAD」后补验（同一安装包，未重新构建）：
+
+- `xcrun devicectl device info lockState` 显示 `passcodeRequired: false`、
+  `unlockedSinceBoot: true`；`device process launch com.guitarscore.app` 成功（进程 1952），
+  `device capture screenshot` 显示曲库页，此前 `Locked` 限制解除。
+- 用 `device copy to` 把同一份 50 页 `manual.pdf`（id `404c7013c18945c7`）与 3000 px
+  `image-test.jpg`（id `b05f519cf53ca54d`）放进真机 `Documents/Originals/`。
+  `--original-demo manual.pdf` 启动：显示「第 1 / 50 页」，页面文字/表格清晰；
+  `--original-demo image-test.jpg` 正常显示图片原谱。
+- 冷启动读偏好：终止 App 后在 `Library/Preferences/com.guitarscore.app.plist` 写入
+  `com.guitarscore.original.page.404c7013c18945c7 = "4"`，重新以
+  `--original-demo manual.pdf` 启动 → 查看器直接停在第 5 / 50 页、第 5 页内容正确。
+  **真机只验证了偏好读取/夹紧；`点页码 → onPageChange → 写偏好` 的写入路径仍只由
+   iPad 模拟器 XCUITest 与 Android 模拟器实点覆盖**。
+- 真机上的点按（页码、缩放按钮、195%）未验：本机 Xcode 当前没有已登录账号
+  （`xcodebuild test` 报 `No Accounts`），无法为 UI 测试 runner 生成新的描述文件，
+  因而没有触摸注入手段；真机只安装了 App 的既有描述文件。
+
+证据：[第 1 / 50 页](assets/device-ipad-original-page1-2026-12-17.png)、
+[冷启动恢复第 5 / 50 页](assets/device-ipad-original-page5-restored-2026-12-17.png)、
+[图片原谱](assets/device-ipad-original-image-2026-12-17.png)。
 
 ## 五、限制
 
@@ -108,4 +126,6 @@ debug 包安装，预置同一份 50 页 `manual.pdf` 与 3000 px `image-test.jp
   删除时清零，跨页数夹紧；`.gsbk` 恢复原谱后页号按偏好保留（若备份前看过）。
 - 原乐谱查看器没有单指翻页手势（仍用按钮/页码条）；`原乐谱→识别→指法谱` 的
   识别链、SourceLink 回退规则沿用 B12c，不变。
-- 模拟器验证不是真机结论；真机仍锁屏。`--original-demo` 只在 iOS 生效。
+- 模拟器验证不是真机结论。真机已验证：启动、`--original-demo` 打开 PDF/图片、
+  冷启动按偏好恢复页号；真机上的触摸（页码/缩放/195%）和页偏好写入路径未验证。
+  `--original-demo` 只在 iOS 生效。
