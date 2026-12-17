@@ -22,6 +22,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var halfPageTurns: Boolean = false
     private var halfPageSplits: String? = null
     private var scoreAudioTracks: String? = null
+    private var metronomeSpec: String? = null
 
     override fun load(): AnnotationLevel = level
 
@@ -112,6 +113,12 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveScoreAudioTracks(text: String) {
         scoreAudioTracks = text
+    }
+
+    override fun loadMetronomeSpec(): String? = metronomeSpec
+
+    override fun saveMetronomeSpec(text: String) {
+        metronomeSpec = text
     }
 }
 

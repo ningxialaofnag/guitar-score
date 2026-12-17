@@ -146,6 +146,12 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = AUDIO_TRACKS_KEY)
     }
 
+    override fun loadMetronomeSpec(): String? = defaults.stringForKey(METRONOME_SPEC_KEY)
+
+    override fun saveMetronomeSpec(text: String) {
+        defaults.setObject(text, forKey = METRONOME_SPEC_KEY)
+    }
+
     private fun originalPageKey(originalId: String): String = ORIGINAL_PAGE_PREFIX + originalId
 
     private companion object {
@@ -168,6 +174,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val HALF_PAGE_TURNS_KEY: String = "com.guitarscore.reader.halfPageTurns"
         const val HALF_PAGE_SPLITS_KEY: String = "com.guitarscore.reader.halfPageSplits"
         const val AUDIO_TRACKS_KEY: String = "com.guitarscore.reader.audioTracks"
+        const val METRONOME_SPEC_KEY: String = "com.guitarscore.metronome.spec"
     }
 }
 

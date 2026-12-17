@@ -194,4 +194,52 @@ class MetronomeTest {
         // 间隔 0.1 s = 600 BPM → 夹到上限 300。
         assertEquals(300, fast.tap(0.1))
     }
+
+    @Test
+    fun common_tempo_shortcuts_and_beats_cover_the_whole_metronome_range() {
+        // 常用速度是有序且不重复的快捷落点；仍夹在 20..300 的滑条范围内。
+        assertEquals(METRONOME_COMMON_TEMPOS.distinct(), METRONOME_COMMON_TEMPOS)
+        assertEquals(METRONOME_COMMON_TEMPOS.sorted(), METRONOME_COMMON_TEMPOS)
+        assertTrue(METRONOME_COMMON_TEMPOS.all { it in MetronomeSpec.MIN_BPM..MetronomeSpec.MAX_BPM })
+
+        // 「常用 + 更多」必须不重不漏地覆盖规格允许的 1..16 拍。
+        val all = METRONOME_COMMON_BEATS + METRONOME_MORE_BEATS
+        assertEquals((1..MetronomeSpec.MAX_BEATS_PER_BAR).toList(), all.sorted())
+        assertEquals(all.size, all.toSet().size, "拍号不能重复出现")
+        assertTrue(METRONOME_COMMON_BEATS.isNotEmpty())
+        assertTrue(METRONOME_MORE_BEATS.isNotEmpty())
+    }
+
+    @Test
+    fun metronome_spec_roundtrips_all_fields_through_saved_text() {
+        val spec = MetronomeSpec(bpm = 96, beatsPerBar = 3, subdivision = 3, accentFirstBeat = false)
+        val encoded = encodeMetronomeSpec(spec)
+        assertEquals(spec, decodeMetronomeSpec(encoded))
+        assertEquals(MetronomeSpec(), decodeMetronomeSpec(encodeMetronomeSpec(MetronomeSpec())))
+        assertEquals(
+            MetronomeSpec(bpm = 38, beatsPerBar = 9, subdivision = 4, accentFirstBeat = true),
+            decodeMetronomeSpec(
+                encodeMetronomeSpec(
+                    MetronomeSpec(bpm = 38, beatsPerBar = 9, subdivision = 4, accentFirstBeat = true),
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun corrupt_or_out_of_range_metronome_spec_text_is_rejected() {
+        val good = encodeMetronomeSpec(MetronomeSpec(bpm = 96, beatsPerBar = 9, subdivision = 2))
+        assertNull(decodeMetronomeSpec(null))
+        assertNull(decodeMetronomeSpec(""))
+        assertNull(decodeMetronomeSpec("bpm=96"))
+        assertNull(decodeMetronomeSpec(good.replace("GS-METRO-v1", "GS-METRO-v0")))
+        assertNull(decodeMetronomeSpec(good.replace("accent=1", "accent=yes")))
+        assertNull(decodeMetronomeSpec(good.replace(";subdivision=2", "")))
+        assertNull(decodeMetronomeSpec(good.replace("bpm=96", "bpm=19")))
+        assertNull(decodeMetronomeSpec(good.replace("beats=9", "beats=17")))
+        assertNull(decodeMetronomeSpec(good.replace("subdivision=2", "subdivision=5")))
+        assertNull(decodeMetronomeSpec(good.replace("bpm=96", "bpm=96;bpm=97")))
+        assertNull(decodeMetronomeSpec("$good;extra=1"))
+        assertNull(decodeMetronomeSpec(good.replace("accent=1", "accent=2")))
+    }
 }

@@ -144,6 +144,14 @@ interface ScoreAnnotationSettings {
     fun loadScoreAudioTracks(): String? = null
 
     fun saveScoreAudioTracks(text: String) {}
+
+    /**
+     * R37：节拍器上次用的速度、每小节拍数、细分与首拍重音（[encodeMetronomeSpec] 文本）。
+     * 只存本机，跨重启保留；正在响的状态不保存，下次打开仍由用户点「开始」。
+     */
+    fun loadMetronomeSpec(): String? = null
+
+    fun saveMetronomeSpec(text: String) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -218,6 +226,7 @@ class InMemoryScoreAnnotationSettings(
     initialHalfPageTurns: Boolean = false,
     initialHalfPageSplits: String? = null,
     initialScoreAudioTracks: String? = null,
+    initialMetronomeSpec: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -241,6 +250,7 @@ class InMemoryScoreAnnotationSettings(
     private var halfPageTurns: Boolean = initialHalfPageTurns
     private var halfPageSplits: String? = initialHalfPageSplits
     private var scoreAudioTracks: String? = initialScoreAudioTracks
+    private var metronomeSpec: String? = initialMetronomeSpec
 
     override fun load(): AnnotationLevel = level
 
@@ -355,5 +365,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveScoreAudioTracks(text: String) {
         scoreAudioTracks = text
+    }
+
+    override fun loadMetronomeSpec(): String? = metronomeSpec
+
+    override fun saveMetronomeSpec(text: String) {
+        metronomeSpec = text
     }
 }

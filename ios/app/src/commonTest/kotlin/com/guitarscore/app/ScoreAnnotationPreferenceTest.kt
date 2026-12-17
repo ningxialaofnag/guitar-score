@@ -5,6 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotSame
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -65,6 +66,21 @@ class ScoreAnnotationPreferenceTest {
         val preset = InMemoryScoreAnnotationSettings(initialDefaultSpeed = 0.5, initialLoopPlayback = true)
         assertEquals(0.5, preset.loadDefaultSpeed())
         assertTrue(preset.loadLoopPlayback())
+    }
+
+    @Test
+    fun metronome_spec_preference_is_empty_by_default_and_remembered() {
+        val settings = InMemoryScoreAnnotationSettings()
+        assertNull(settings.loadMetronomeSpec())
+        settings.saveMetronomeSpec("GS-METRO-v1;bpm=96;beats=9;subdivision=3;accent=0")
+        assertEquals(
+            "GS-METRO-v1;bpm=96;beats=9;subdivision=3;accent=0",
+            settings.loadMetronomeSpec(),
+        )
+        assertEquals(
+            "saved",
+            InMemoryScoreAnnotationSettings(initialMetronomeSpec = "saved").loadMetronomeSpec(),
+        )
     }
 
     @Test

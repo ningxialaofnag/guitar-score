@@ -107,6 +107,8 @@ import com.guitarscore.app.metronome.MetronomeBeat
 import com.guitarscore.app.metronome.MetronomePanel
 import com.guitarscore.app.metronome.MetronomeSpec
 import com.guitarscore.app.metronome.createMetronomeAudio
+import com.guitarscore.app.metronome.decodeMetronomeSpec
+import com.guitarscore.app.metronome.encodeMetronomeSpec
 import com.guitarscore.app.metronome.metronomeBeatAt
 import com.guitarscore.app.practice.PracticeController
 import com.guitarscore.app.practice.PracticeTranscription
@@ -829,7 +831,9 @@ private fun GuitarScoreAppContent(
 
     // T-0303 改版：节拍器不再独占一页，而是作为 App 级后台状态跨曲库/看谱/演奏存活。
     // 音频引擎放在根部，浮层只负责显示与改参数；离开浮层（看谱/演奏）节拍器继续走。
-    var metronomeSpec by remember { mutableStateOf(MetronomeSpec()) }
+    var metronomeSpec by remember {
+        mutableStateOf(decodeMetronomeSpec(annotationSettings.loadMetronomeSpec()) ?: MetronomeSpec())
+    }
     var metronomeRunning by remember { mutableStateOf(initialMetronomeStart) }
     var metronomeActive by remember { mutableStateOf(false) }
     var metronomeBeat by remember { mutableStateOf<MetronomeBeat?>(null) }
@@ -2371,7 +2375,10 @@ private fun GuitarScoreAppContent(
             active = metronomeActive,
             beat = metronomeBeat,
             error = metronomeError,
-            onSpecChange = { metronomeSpec = it },
+            onSpecChange = {
+                metronomeSpec = it
+                annotationSettings.saveMetronomeSpec(encodeMetronomeSpec(it))
+            },
             onStart = { metronomeRunning = true },
             onStop = { metronomeRunning = false },
             onClose = { metronomeOpen = false },

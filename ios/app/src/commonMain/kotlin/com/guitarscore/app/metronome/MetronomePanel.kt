@@ -34,6 +34,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -81,6 +83,8 @@ fun MetronomePanel(
     onClose: () -> Unit,
 ) {
     var startedHere by remember { mutableStateOf(false) }
+    // R37：常用拍号常驻，其余拍号收进「更多」；展开后点选任一拍号即收起。
+    var showAllBeats by remember { mutableStateOf(false) }
     val tap = remember { TapTempo() }
     val clockStart = remember { TimeSource.Monotonic.markNow() }
 
@@ -169,6 +173,19 @@ fun MetronomePanel(
                 BasicText(text = "${MetronomeSpec.MAX_BPM}", style = TextStyle(fontSize = 11.sp, color = MUTED))
             }
 
+            // R37：常用练习速度一步到位，不必从 100 连续点减号或精拖滑块。
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(text = "常用速度", style = TextStyle(fontSize = 13.sp, color = MUTED))
+                Spacer(Modifier.width(10.dp))
+                for (preset in METRONOME_COMMON_TEMPOS) {
+                    ChoiceChip(label = "$preset", selected = spec.bpm == preset) {
+                        update { it.copy(bpm = preset) }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                }
+            }
+
             Spacer(Modifier.height(8.dp))
             // 拍点：运行中按音频时钟高亮当前拍；停止时全部为暗点。
             Row(
@@ -216,11 +233,34 @@ fun MetronomePanel(
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(text = "每小节", style = TextStyle(fontSize = 14.sp, color = INK))
             Spacer(Modifier.width(10.dp))
-            for (n in listOf(2, 3, 4, 5, 6, 8, 12)) {
+            for (n in METRONOME_COMMON_BEATS) {
                 ChoiceChip(label = "$n", selected = spec.beatsPerBar == n) {
                     update { it.copy(beatsPerBar = n) }
+                    showAllBeats = false
                 }
                 Spacer(Modifier.width(6.dp))
+            }
+            ChoiceChip(
+                label = when {
+                    showAllBeats -> "收起"
+                    spec.beatsPerBar in METRONOME_COMMON_BEATS -> "更多"
+                    else -> "${spec.beatsPerBar} 拍"
+                },
+                selected = showAllBeats || spec.beatsPerBar !in METRONOME_COMMON_BEATS,
+            ) {
+                showAllBeats = !showAllBeats
+            }
+        }
+        if (showAllBeats) {
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                for (n in METRONOME_MORE_BEATS) {
+                    ChoiceChip(label = "$n", selected = spec.beatsPerBar == n) {
+                        update { it.copy(beatsPerBar = n) }
+                        showAllBeats = false
+                    }
+                    Spacer(Modifier.width(6.dp))
+                }
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -235,7 +275,7 @@ fun MetronomePanel(
                 Spacer(Modifier.width(6.dp))
             }
             Spacer(Modifier.width(4.dp))
-            ChoiceChip(label = "重音${if (spec.accentFirstBeat) "开" else "关"}", selected = spec.accentFirstBeat) {
+            ChoiceChip(label = "首拍重音${if (spec.accentFirstBeat) "开" else "关"}", selected = spec.accentFirstBeat) {
                 update { it.copy(accentFirstBeat = !it.accentFirstBeat) }
             }
         }
@@ -371,6 +411,7 @@ private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(8.dp))
             .background(if (selected) ACCENT else DISABLED_BG)
             .clickable(onClick = onClick)
+            .semantics { this.selected = selected }
             .padding(horizontal = 10.dp, vertical = 6.dp),
         style = TextStyle(fontSize = 13.sp, color = if (selected) ON_ACCENT else INK),
     )
