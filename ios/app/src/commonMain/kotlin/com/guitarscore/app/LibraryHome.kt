@@ -46,7 +46,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -130,7 +132,6 @@ internal fun LibraryHome(
     onRecognitionImport: () -> Unit,
     onSettings: () -> Unit,
 ) {
-    val iconInk = INK
     val needle = librarySearchText(query.trim())
     val visibleEntries = entries
         .filter {
@@ -203,22 +204,32 @@ internal fun LibraryHome(
                 Spacer(Modifier.width(2.dp))
                 MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
                 Spacer(Modifier.width(2.dp))
-                LibraryIconButton(onClick = onSettings, description = "设置") { drawGear(iconInk) }
+                AppIconButton(
+                    icon = AppIcon.SETTINGS,
+                    description = "设置",
+                    onClick = onSettings,
+                )
                 Spacer(Modifier.width(10.dp))
-                BasicText(
-                    text = "＋ 添加",
+                Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .background(ACCENT)
-                        .clickable { addMenuVisible = true }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ON_ACCENT,
-                    ),
-                    maxLines = 1,
-                )
+                        .clickable(role = Role.Button) { addMenuVisible = true }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIconView(AppIcon.PLUS, ON_ACCENT, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    BasicText(
+                        text = "添加",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = ON_ACCENT,
+                        ),
+                        maxLines = 1,
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -235,11 +246,16 @@ internal fun LibraryHome(
                 }
                 Spacer(Modifier.weight(1f))
                 SearchField(query = query, onQueryChange = onQueryChange)
-                LibraryIconButton(onClick = { sortMenuVisible = true }, description = "排序") { drawSort(iconInk) }
-                LibraryIconButton(
-                    onClick = { onViewChange(if (view == LibraryView.GRID) LibraryView.LIST else LibraryView.GRID) },
+                AppIconButton(
+                    icon = AppIcon.SORT,
+                    description = "排序",
+                    onClick = { sortMenuVisible = true },
+                )
+                AppIconButton(
+                    icon = if (view == LibraryView.GRID) AppIcon.GRID else AppIcon.LIST,
                     description = if (view == LibraryView.GRID) "切换到列表视图" else "切换到网格视图",
-                ) { drawViewToggle(view == LibraryView.GRID, iconInk) }
+                    onClick = { onViewChange(if (view == LibraryView.GRID) LibraryView.LIST else LibraryView.GRID) },
+                )
             }
 
             if (queue.jobs.isNotEmpty()) {
@@ -856,7 +872,8 @@ private fun LibraryFilterChip(label: String, active: Boolean, onClick: () -> Uni
         modifier = Modifier
             .clip(RoundedCornerShape(999.dp))
             .background(if (active) ACTIVE_BG else CHIP_BG)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { selected = active }
             .padding(horizontal = 15.dp, vertical = 7.dp),
         style = TextStyle(
             fontSize = 13.sp,
@@ -897,7 +914,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(Modifier.size(16.dp)) { drawMagnifier(searchInk) }
+        AppIconView(AppIcon.SEARCH, searchInk, Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
@@ -918,118 +935,18 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             )
         }
         if (query.isNotEmpty()) {
-            Spacer(Modifier.width(6.dp))
-            BasicText(
-                text = "✕",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable {
-                        onQueryChange("")
-                        focus.clearFocus()
-                    }
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            AppIconButton(
+                icon = AppIcon.CLEAR,
+                description = "清除搜索",
+                onClick = {
+                    onQueryChange("")
+                    focus.clearFocus()
+                },
+                modifier = Modifier.size(32.dp),
+                tint = searchInk,
+                iconSize = 18.dp,
             )
         }
-    }
-}
-
-@Composable
-private fun LibraryIconButton(
-    onClick: () -> Unit,
-    description: String,
-    icon: DrawScope.() -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.size(21.dp)) { icon() }
-    }
-}
-
-private fun DrawScope.drawMagnifier(color: Color) {
-    val stroke = 1.6.dp.toPx()
-    val radius = size.minDimension * 0.30f
-    drawCircle(
-        color = color,
-        radius = radius,
-        center = Offset(size.width * 0.42f, size.height * 0.42f),
-        style = Stroke(width = stroke),
-    )
-    drawLine(
-        color = color,
-        start = Offset(size.width * 0.62f, size.height * 0.62f),
-        end = Offset(size.width * 0.92f, size.height * 0.92f),
-        strokeWidth = stroke,
-        cap = StrokeCap.Round,
-    )
-}
-
-private fun DrawScope.drawSort(color: Color) {
-    val stroke = 1.8.dp.toPx()
-    val left = size.width * 0.08f
-    // 三条由长到短的横线（排序）。
-    drawLine(color, Offset(left, size.height * 0.22f), Offset(size.width * 0.58f, size.height * 0.22f), stroke, cap = StrokeCap.Round)
-    drawLine(color, Offset(left, size.height * 0.50f), Offset(size.width * 0.46f, size.height * 0.50f), stroke, cap = StrokeCap.Round)
-    drawLine(color, Offset(left, size.height * 0.78f), Offset(size.width * 0.34f, size.height * 0.78f), stroke, cap = StrokeCap.Round)
-    // 右侧上/下小箭头。
-    val ax = size.width * 0.78f
-    drawLine(color, Offset(ax, size.height * 0.16f), Offset(ax, size.height * 0.84f), stroke, cap = StrokeCap.Round)
-    drawLine(color, Offset(ax, size.height * 0.16f), Offset(ax - size.width * 0.10f, size.height * 0.32f), stroke, cap = StrokeCap.Round)
-    drawLine(color, Offset(ax, size.height * 0.84f), Offset(ax + size.width * 0.10f, size.height * 0.68f), stroke, cap = StrokeCap.Round)
-}
-
-private fun DrawScope.drawViewToggle(grid: Boolean, color: Color) {
-    if (grid) {
-        // 四宫格：表示当前是网格视图（点它可切到列表）。
-        val gap = size.width * 0.12f
-        val cell = (size.width - gap) / 2f
-        for (i in 0..1) {
-            for (j in 0..1) {
-                drawRoundRect(
-                    color = color,
-                    topLeft = Offset(i * (cell + gap), j * (cell + gap)),
-                    size = Size(cell, cell),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(cell * 0.18f),
-                    style = Stroke(width = 1.7.dp.toPx()),
-                )
-            }
-        }
-    } else {
-        val stroke = 1.8.dp.toPx()
-        for (i in 0..2) {
-            val y = size.height * (0.22f + i * 0.28f)
-            drawCircle(color, radius = 1.6.dp.toPx(), center = Offset(size.width * 0.12f, y))
-            drawLine(color, Offset(size.width * 0.30f, y), Offset(size.width * 0.94f, y), stroke, cap = StrokeCap.Round)
-        }
-    }
-}
-
-private fun DrawScope.drawGear(color: Color) {
-    val stroke = 1.7.dp.toPx()
-    val center = Offset(size.width / 2f, size.height / 2f)
-    val ring = size.minDimension * 0.30f
-    val tip = size.minDimension * 0.46f
-    drawCircle(color, radius = ring, center = center, style = Stroke(width = stroke))
-    drawCircle(color, radius = ring * 0.36f, center = center, style = Stroke(width = stroke))
-    // 8 个齿：沿 45° 一圈，用固定的方向向量避免引入三角函数依赖。
-    val dirs = listOf(
-        1f to 0f, 0.7071f to 0.7071f, 0f to 1f, -0.7071f to 0.7071f,
-        -1f to 0f, -0.7071f to -0.7071f, 0f to -1f, 0.7071f to -0.7071f,
-    )
-    for ((dx, dy) in dirs) {
-        drawLine(
-            color = color,
-            start = Offset(center.x + dx * ring, center.y + dy * ring),
-            end = Offset(center.x + dx * tip, center.y + dy * tip),
-            strokeWidth = stroke * 1.6f,
-            cap = StrokeCap.Round,
-        )
     }
 }
 

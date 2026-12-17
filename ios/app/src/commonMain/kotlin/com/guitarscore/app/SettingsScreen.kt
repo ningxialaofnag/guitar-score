@@ -83,7 +83,7 @@ internal fun SettingsScreen(
                 .padding(start = 10.dp, end = 24.dp, top = 6.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(ink) }
+            ChromeIconButton(onClick = onBack, description = "返回", icon = AppIcon.BACK)
             BasicText(
                 text = "设置",
                 style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),

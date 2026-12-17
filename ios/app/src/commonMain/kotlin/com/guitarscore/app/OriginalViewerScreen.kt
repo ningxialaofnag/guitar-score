@@ -123,7 +123,7 @@ internal fun OriginalViewerScreen(
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(ink) }
+                    ChromeIconButton(onClick = onBack, description = "返回", icon = AppIcon.BACK)
                     BasicText(
                         text = displayName,
                         modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
@@ -141,7 +141,7 @@ internal fun OriginalViewerScreen(
                         style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ON_ACCENT),
                         maxLines = 1,
                     )
-                    ChromeIconButton(onClick = { moreVisible = true }, description = "更多") { drawChromeMore(ink) }
+                    ChromeIconButton(onClick = { moreVisible = true }, description = "更多", icon = AppIcon.MORE)
                 }
                 exportMessage?.let { message ->
                     BasicText(

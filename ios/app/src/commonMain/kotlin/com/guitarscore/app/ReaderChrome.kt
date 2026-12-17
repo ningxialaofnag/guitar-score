@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -62,9 +63,7 @@ internal fun ReaderTopBar(
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val ink = INK
-        val activeInk = ON_ACCENT
-        ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(ink) }
+        ChromeIconButton(onClick = onBack, description = "返回", icon = AppIcon.BACK)
         Column(
             modifier = Modifier.weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -88,10 +87,9 @@ internal fun ReaderTopBar(
             onClick = onAnnotation,
             active = annotationMode,
             description = if (annotationMode) "退出批注" else "批注",
-        ) {
-            drawChromePen(if (annotationMode) activeInk else ink)
-        }
-        ChromeIconButton(onClick = onTools, description = "工具") { drawChromeMore(ink) }
+            icon = AppIcon.PEN,
+        )
+        ChromeIconButton(onClick = onTools, description = "工具", icon = AppIcon.MORE)
     }
 }
 
@@ -100,47 +98,15 @@ internal fun ChromeIconButton(
     onClick: () -> Unit,
     active: Boolean = false,
     description: String? = null,
-    icon: DrawScope.() -> Unit,
+    icon: AppIcon,
 ) {
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (active) ACCENT else Color.Transparent)
-            .clickable(onClick = onClick)
-            .semantics { if (description != null) contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.size(22.dp)) { icon() }
-    }
-}
-
-internal fun DrawScope.drawChromeChevronLeft(color: Color) {
-    val stroke = 2.2.dp.toPx()
-    val w = size.width
-    val h = size.height
-    drawLine(color, Offset(w * 0.62f, h * 0.16f), Offset(w * 0.28f, h * 0.50f), stroke, cap = StrokeCap.Round)
-    drawLine(color, Offset(w * 0.28f, h * 0.50f), Offset(w * 0.62f, h * 0.84f), stroke, cap = StrokeCap.Round)
-}
-
-private fun DrawScope.drawChromePen(color: Color) {
-    val stroke = 2.0.dp.toPx()
-    val w = size.width
-    val h = size.height
-    // 笔杆（两条平行线）+ 笔尖。
-    drawLine(color, Offset(w * 0.32f, h * 0.66f), Offset(w * 0.70f, h * 0.24f), stroke, cap = StrokeCap.Round)
-    drawLine(color, Offset(w * 0.44f, h * 0.78f), Offset(w * 0.82f, h * 0.36f), stroke, cap = StrokeCap.Round)
-    drawLine(color, Offset(w * 0.20f, h * 0.86f), Offset(w * 0.32f, h * 0.66f), stroke, cap = StrokeCap.Round)
-    drawLine(color, Offset(w * 0.20f, h * 0.86f), Offset(w * 0.44f, h * 0.78f), stroke, cap = StrokeCap.Round)
-    // 底线。
-    drawLine(color, Offset(w * 0.22f, h * 0.92f), Offset(w * 0.88f, h * 0.92f), stroke * 0.8f, cap = StrokeCap.Round)
-}
-
-internal fun DrawScope.drawChromeMore(color: Color) {
-    val r = size.width * 0.075f
-    for (fx in listOf(0.22f, 0.50f, 0.78f)) {
-        drawCircle(color, radius = r, center = Offset(size.width * fx, size.height * 0.5f))
-    }
+    AppIconButton(
+        icon = icon,
+        description = description,
+        onClick = onClick,
+        tint = if (active) ON_ACCENT else INK,
+        background = if (active) ACCENT else Color.Transparent,
+    )
 }
 
 /** 「工具」浮层：模式、播放、辅助、显示选项与原谱入口收在这一层。 */
@@ -320,29 +286,15 @@ private fun ReaderPlayButton(playing: Boolean, enabled: Boolean, onClick: () -> 
             .size(46.dp)
             .clip(CircleShape)
             .background(if (enabled) ACCENT else DISABLED_BG)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = if (playing) "暂停" else "播放" },
         contentAlignment = Alignment.Center,
     ) {
-        val enabledInk = ON_ACCENT
-        val disabledInk = DISABLED_FG
-        Canvas(Modifier.size(18.dp)) {
-            val ink = if (enabled) enabledInk else disabledInk
-            val w = size.width
-            val h = size.height
-            if (playing) {
-                drawRect(ink, topLeft = Offset(w * 0.20f, h * 0.16f), size = Size(w * 0.22f, h * 0.68f))
-                drawRect(ink, topLeft = Offset(w * 0.58f, h * 0.16f), size = Size(w * 0.22f, h * 0.68f))
-            } else {
-                val path = Path().apply {
-                    moveTo(w * 0.26f, h * 0.14f)
-                    lineTo(w * 0.88f, h * 0.50f)
-                    lineTo(w * 0.26f, h * 0.86f)
-                    close()
-                }
-                drawPath(path, ink)
-            }
-        }
+        AppIconView(
+            icon = if (playing) AppIcon.PAUSE else AppIcon.PLAY,
+            tint = if (enabled) ON_ACCENT else DISABLED_FG,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
 
