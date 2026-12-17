@@ -84,6 +84,18 @@ class ScoreAnnotationPreferenceTest {
     }
 
     @Test
+    fun tuner_preferences_are_empty_by_default_and_remembered() {
+        val settings = InMemoryScoreAnnotationSettings()
+        assertNull(settings.loadTunerPreferences())
+        settings.saveTunerPreferences("GS-TUNER-v1;a4=442;lock=4")
+        assertEquals("GS-TUNER-v1;a4=442;lock=4", settings.loadTunerPreferences())
+        assertEquals(
+            "saved",
+            InMemoryScoreAnnotationSettings(initialTunerPreferences = "saved").loadTunerPreferences(),
+        )
+    }
+
+    @Test
     fun product_default_and_tab_only_document_differ_in_staff_glyphs() {
         val entry = firstEntry()
         val bytes = loadBytes()

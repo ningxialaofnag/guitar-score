@@ -152,6 +152,14 @@ interface ScoreAnnotationSettings {
     fun loadMetronomeSpec(): String? = null
 
     fun saveMetronomeSpec(text: String) {}
+
+    /**
+     * R38：调音器的本机偏好（[encodeTunerPreferences] 文本）：A4 参考音高与手动锁定弦。
+     * 只存本机，跨重启保留；不进 `.gsbk`。没有保存过返回 null，由调用方用默认 440/自动。
+     */
+    fun loadTunerPreferences(): String? = null
+
+    fun saveTunerPreferences(text: String) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -227,6 +235,7 @@ class InMemoryScoreAnnotationSettings(
     initialHalfPageSplits: String? = null,
     initialScoreAudioTracks: String? = null,
     initialMetronomeSpec: String? = null,
+    initialTunerPreferences: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -251,6 +260,7 @@ class InMemoryScoreAnnotationSettings(
     private var halfPageSplits: String? = initialHalfPageSplits
     private var scoreAudioTracks: String? = initialScoreAudioTracks
     private var metronomeSpec: String? = initialMetronomeSpec
+    private var tunerPreferences: String? = initialTunerPreferences
 
     override fun load(): AnnotationLevel = level
 
@@ -371,5 +381,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveMetronomeSpec(text: String) {
         metronomeSpec = text
+    }
+
+    override fun loadTunerPreferences(): String? = tunerPreferences
+
+    override fun saveTunerPreferences(text: String) {
+        tunerPreferences = text
     }
 }

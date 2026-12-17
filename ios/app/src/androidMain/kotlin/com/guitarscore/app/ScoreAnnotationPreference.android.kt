@@ -133,6 +133,12 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(METRONOME_SPEC_KEY, text).apply()
     }
 
+    override fun loadTunerPreferences(): String? = prefs.getString(TUNER_PREFERENCES_KEY, null)
+
+    override fun saveTunerPreferences(text: String) {
+        prefs.edit().putString(TUNER_PREFERENCES_KEY, text).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -153,6 +159,7 @@ private class AndroidScoreAnnotationSettings(
         const val HALF_PAGE_SPLITS_KEY: String = "score_reader_half_page_splits"
         const val AUDIO_TRACKS_KEY: String = "score_reader_audio_tracks"
         const val METRONOME_SPEC_KEY: String = "score_metronome_spec"
+        const val TUNER_PREFERENCES_KEY: String = "score_tuner_preferences"
     }
 }
 

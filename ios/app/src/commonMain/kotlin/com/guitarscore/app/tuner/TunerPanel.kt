@@ -37,6 +37,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +55,7 @@ import com.guitarscore.app.ERROR
 import com.guitarscore.app.SUCCESS
 import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
+import com.guitarscore.app.ON_ACCENT
 import com.guitarscore.app.PanelCloseButton
 import com.guitarscore.app.TOOL_AMBER
 import com.guitarscore.app.TOOL_GREEN
@@ -86,30 +91,66 @@ internal val TUNER_STRING_ORDER: List<Int> = listOf(1, 2, 3, 4, 5, 6)
  *
  * [demoCents] 只用于无头验收截图（--tuner-demo <cents>）：不启麦克风，构造一个固定读数；
  * 正常路径传 null，走 [TunerEngine] 的真实识别。
+ *
+ * R38：六根弦名可以点选，手动锁定后不再自动跳弦；右上角「自动选弦」恢复自动。
+ * 参考音高 A4 可在 415–466 Hz 内逐 1 Hz 调，也可点常用落点；两项都只存本机。
  */
 @Composable
-fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
-    val engine = remember { TunerEngine() }
-    var snapshot by remember { mutableStateOf(engine.snapshot()) }
-    val demo = demoCents != null
-    val demoReading: TunerReading? = remember(demoCents) {
-        demoCents?.let { cents ->
-            val target = StandardTuning.byNumber[3] ?: StandardTuning.strings.first()
-            val frequency = target.frequencyHz * 2.0.pow(cents / 1200.0)
-            TunerReading(
-                frequencyHz = frequency,
-                rawFrequencyHz = frequency,
-                noteName = target.label,
-                target = target,
-                cents = cents,
-                confidence = 0.95,
-                automatic = true,
-                inTune = abs(cents) <= 5.0,
-                windowSize = 5,
-            )
+fun TunerPanel(
+    onClose: () -> Unit,
+    demoCents: Double? = null,
+    initialPreferences: TunerPreferences = TunerPreferences(),
+    onPreferencesChange: (TunerPreferences) -> Unit = {},
+) {
+    var preferences by remember { mutableStateOf(initialPreferences.normalized()) }
+    val engine = remember {
+        TunerEngine().also {
+            it.setTarget(preferences.lockedString)
+            it.setReferenceA4Hz(preferences.referenceA4Hz)
         }
     }
+    var snapshot by remember { mutableStateOf(engine.snapshot()) }
+    val demo = demoCents != null
+    fun applyPreferences(next: TunerPreferences) {
+        val valid = next.normalized()
+        if (valid == preferences) return
+        preferences = valid
+        engine.setTarget(valid.lockedString)
+        engine.setReferenceA4Hz(valid.referenceA4Hz)
+        onPreferencesChange(valid)
+    }
+    // 以 440 Hz 下的标准第 3 弦为演示声源；手选其他目标或改参考音高时，
+    // 用同一套音分/音名换算重新算，让无麦克风验收也能看到真实的关系变化。
+    val demoFrequencyHz: Double? = remember(demoCents) {
+        demoCents?.let { cents ->
+            (StandardTuning.byNumber[3] ?: StandardTuning.strings.first()).frequencyHz *
+                2.0.pow(cents / 1200.0)
+        }
+    }
+    val demoReading: TunerReading? = demoFrequencyHz?.let { frequency ->
+        val reference = preferences.referenceA4Hz.toDouble()
+        val target = preferences.lockedString
+            ?.let { StandardTuning.byNumber[it] }
+            ?: nearestGuitarString(frequency, referenceA4Hz = reference)
+        val cents = centsBetween(frequency, target.frequencyAt(reference))
+        TunerReading(
+            frequencyHz = frequency,
+            rawFrequencyHz = frequency,
+            noteName = NoteNames.ofMidi(NoteNames.nearest(frequency, reference).first),
+            target = target,
+            cents = cents,
+            confidence = 0.95,
+            automatic = preferences.lockedString == null,
+            inTune = abs(cents) <= 5.0,
+            windowSize = 5,
+            referenceA4Hz = reference,
+        )
+    }
 
+    LaunchedEffect(preferences.lockedString, preferences.referenceA4Hz) {
+        engine.setTarget(preferences.lockedString)
+        engine.setReferenceA4Hz(preferences.referenceA4Hz)
+    }
     LaunchedEffect(demo) {
         if (demo) return@LaunchedEffect
         engine.start()
@@ -124,7 +165,6 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
 
     val reading = demoReading ?: snapshot.reading
     val status = snapshot.status
-    val listening = demo || status == CaptureStatus.RUNNING || status == CaptureStatus.STARTING
 
     // 用户要的"闪呀闪"：还没调准时当前弦的颜色闪烁；到准（纯绿）就停住不动。
     var blinkOn by remember { mutableStateOf(true) }
@@ -174,49 +214,83 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
             PanelCloseButton(onClick = onClose)
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
+
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TunerChoiceChip(
+                label = "自动选弦",
+                accessibilityLabel = "自动选弦",
+                selected = preferences.lockedString == null,
+            ) {
+                applyPreferences(preferences.copy(lockedString = null))
+            }
+            Spacer(Modifier.width(8.dp))
+            BasicText(
+                text = preferences.lockedString?.let { "已锁定 $it 弦 · 点其他弦可切换" }
+                    ?: "点左侧弦名可手动锁定",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
 
         // 弦列竖排：一弦在最上面，六弦在最下面（用户 2026-12-15 反馈：之前横排 1→6 是倒的）。
-        // 左列六格常驻，拨响哪根就亮哪格（准=绿、未准=橙）；右列给当前读数与指针。
+        // 左列六格常驻且可点选锁定；自动时拨响哪根亮哪根，手动时目标始终锁定不改。
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
-                modifier = Modifier.width(172.dp),
+                modifier = Modifier.width(184.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 for (number in TUNER_STRING_ORDER) {
                     val string = StandardTuning.byNumber[number] ?: continue
-                    val selected = reading != null && reading.target.number == number
-                    val inTune = selected && reading.inTune
+                    val lockedHere = preferences.lockedString == number
+                    val active = reading?.target?.number == number
+                    val activeReading = if (active) reading else null
+                    val selected = lockedHere || active
+                    val inTune = activeReading?.inTune == true
                     val background = when {
                         inTune -> TUNE_GREEN
-                        selected -> tuningColor(reading.cents, false)
+                        activeReading != null -> tuningColor(activeReading.cents, false)
+                        lockedHere -> ACCENT
                         else -> DISABLED_BG
                     }
                     // 音低=黄、音高=红、越接近目标越往绿走；没对准时用透明度闪烁。
-                    val blinkAlpha = if (selected && !inTune && !blinkOn) 0.3f else 1f
-                    val rowFg = if (selected) contrastingText(background) else INK
+                    val blinkAlpha = if (active && !inTune && !blinkOn) 0.3f else 1f
+                    val shownBackground = blendColor(CARD, background, blinkAlpha)
+                    val rowFg = when {
+                        lockedHere && !active -> ON_ACCENT
+                        // 闪烁的暗帧也要按与卡片混色后的实际背景选字色，不能白字落在淡粉上。
+                        selected -> contrastingText(shownBackground)
+                        else -> INK
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(background.copy(alpha = blinkAlpha))
+                            .background(shownBackground)
+                            .clickable(role = Role.Button) {
+                                applyPreferences(preferences.copy(lockedString = number))
+                            }
+                            .semantics {
+                                this.selected = selected
+                                contentDescription = "第 $number 弦 ${string.label}"
+                            }
                             .padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         BasicText(
-                            text = "$number 弦",
+                            text = "$number 弦${if (lockedHere) " · 锁定" else ""}",
                             style = TextStyle(
-                                fontSize = 12.sp,
+                                fontSize = if (lockedHere) 11.sp else 12.sp,
                                 color = if (selected) rowFg.copy(alpha = 0.85f) else MUTED,
                             ),
                         )
                         Spacer(Modifier.weight(1f))
                         BasicText(
-                            text = string.label.take(1),
-                            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = rowFg),
+                            text = string.label,
+                            style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = rowFg),
                         )
                     }
                 }
@@ -242,7 +316,8 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
                         )
                     }
                     if (reading != null) {
-                        val cents = reading.cents.roundToInt()
+                        // 「偏低」已经表达方向，数值用绝对值；否则读成「偏低 -8 音分」是双负。
+                        val cents = abs(reading.cents).roundToInt()
                         val advice = reading.advice()
                         val adviceText = when (advice) {
                             TuneAdvice.IN_TUNE -> "准了"
@@ -260,7 +335,8 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             BasicText(
-                                text = "第 ${reading.target.number} 弦",
+                                text = "第 ${reading.target.number} 弦" +
+                                    if (reading.automatic) "" else " · 已锁定",
                                 style = TextStyle(
                                     fontSize = 13.sp,
                                     color = Color(0xFFEADFCA).copy(alpha = 0.82f),
@@ -290,8 +366,9 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
                             modifier = Modifier.widthIn(max = 200.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
+                            val locked = preferences.lockedString?.let { StandardTuning.byNumber[it] }
                             BasicText(
-                                text = "拨一下琴弦",
+                                text = locked?.let { "第 ${it.number} 弦 · ${it.label}" } ?: "拨一下琴弦",
                                 style = deepTextStyle(
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
@@ -302,7 +379,7 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
                             BasicText(
                                 text = when (status) {
                                     CaptureStatus.STARTING -> "正在请求麦克风…"
-                                    CaptureStatus.RUNNING -> "正在听…"
+                                    CaptureStatus.RUNNING -> if (locked == null) "正在听…" else "已锁定 · 拨响这根弦"
                                     CaptureStatus.ERROR -> snapshot.message ?: "麦克风不可用"
                                     else -> "正在准备…"
                                 },
@@ -341,6 +418,125 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
         // 把当前检测到的音画成符头，调音时多一个音高位置的参照物。
         Spacer(Modifier.height(16.dp))
         TunerStaff(reading = reading)
+
+        // R38：A4 参考音高。目标弦的频率、音分与五线谱音名都以它为基准。
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "参考音高 A4",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+            Spacer(Modifier.weight(1f))
+            TunerStepButton(
+                label = "−",
+                description = "参考音高降低 1 Hz",
+                enabled = preferences.referenceA4Hz > MIN_TUNER_REFERENCE_A4_HZ,
+            ) {
+                applyPreferences(
+                    preferences.copy(referenceA4Hz = preferences.referenceA4Hz - 1),
+                )
+            }
+            BasicText(
+                text = "${preferences.referenceA4Hz} Hz",
+                modifier = Modifier.padding(horizontal = 10.dp),
+                style = TextStyle(
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = INK,
+                ),
+            )
+            TunerStepButton(
+                label = "+",
+                description = "参考音高提高 1 Hz",
+                enabled = preferences.referenceA4Hz < MAX_TUNER_REFERENCE_A4_HZ,
+            ) {
+                applyPreferences(
+                    preferences.copy(referenceA4Hz = preferences.referenceA4Hz + 1),
+                )
+            }
+            if (preferences.referenceA4Hz != DEFAULT_TUNER_REFERENCE_A4_HZ) {
+                Spacer(Modifier.width(8.dp))
+                TunerChoiceChip(
+                    label = "恢复 440",
+                    accessibilityLabel = "恢复参考音高 440 Hz",
+                    selected = false,
+                ) {
+                    applyPreferences(
+                        preferences.copy(referenceA4Hz = DEFAULT_TUNER_REFERENCE_A4_HZ),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "常用参考音",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+            Spacer(Modifier.width(10.dp))
+            for (preset in TUNER_REFERENCE_PRESETS) {
+                TunerChoiceChip(
+                    label = "$preset",
+                    accessibilityLabel = "参考音高 $preset Hz",
+                    selected = preferences.referenceA4Hz == preset,
+                ) {
+                    applyPreferences(preferences.copy(referenceA4Hz = preset))
+                }
+                Spacer(Modifier.width(6.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TunerChoiceChip(
+    label: String,
+    accessibilityLabel: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    BasicText(
+        text = label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (selected) ACCENT else DISABLED_BG)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                this.selected = selected
+                contentDescription = accessibilityLabel
+            }
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        style = TextStyle(
+            fontSize = 13.sp,
+            color = if (selected) ON_ACCENT else INK,
+        ),
+    )
+}
+
+@Composable
+private fun TunerStepButton(
+    label: String,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(if (enabled) DISABLED_BG else DISABLED_BG.copy(alpha = 0.45f))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (enabled) INK else MUTED,
+            ),
+        )
     }
 }
 

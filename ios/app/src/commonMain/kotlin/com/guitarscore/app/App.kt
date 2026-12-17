@@ -112,7 +112,10 @@ import com.guitarscore.app.metronome.encodeMetronomeSpec
 import com.guitarscore.app.metronome.metronomeBeatAt
 import com.guitarscore.app.practice.PracticeController
 import com.guitarscore.app.practice.PracticeTranscription
+import com.guitarscore.app.tuner.TunerPreferences
 import com.guitarscore.app.tuner.TunerPanel
+import com.guitarscore.app.tuner.decodeTunerPreferences
+import com.guitarscore.app.tuner.encodeTunerPreferences
 import com.guitarscore.app.practice.PracticeUiState
 import com.guitarscore.core.audio.MeasureDigest
 import com.guitarscore.core.audio.PracticeMark
@@ -608,6 +611,12 @@ private fun GuitarScoreAppContent(
     var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
     // 路线 §7.2 / ADR-044：谱面标注层级偏好（默认 PERFORMANCE，可在设置或看谱工具栏切换）。
     val annotationSettings = remember { platformScoreAnnotationSettings() }
+    // R38：A4 参考音高与手选弦是本机偏好；默认 440 Hz + 自动选弦，坏值由解码器回退。
+    var tunerPreferences by remember {
+        mutableStateOf(
+            decodeTunerPreferences(annotationSettings.loadTunerPreferences()) ?: TunerPreferences(),
+        )
+    }
     // R30：排序/视图是用户选择，跨重启保留；最近打开只在本机记顺序，不进备份。
     var librarySort by remember {
         mutableStateOf(librarySortFromWire(annotationSettings.loadLibrarySort()))
@@ -2365,6 +2374,11 @@ private fun GuitarScoreAppContent(
     if (tunerOpen) {
         TunerPanel(
             demoCents = initialTunerDemoCents,
+            initialPreferences = tunerPreferences,
+            onPreferencesChange = { next ->
+                tunerPreferences = next
+                annotationSettings.saveTunerPreferences(encodeTunerPreferences(next))
+            },
             onClose = { tunerOpen = false },
         )
     }

@@ -43,7 +43,7 @@ internal fun staffPitchForSoundingMidi(soundingMidi: Int): StaffPitch {
 
 /** 取当前读数最近的音（与界面显示的 `noteName` 同一套十二平均律口径）。 */
 internal fun staffPitchForReading(reading: TunerReading): StaffPitch =
-    staffPitchForSoundingMidi(NoteNames.nearest(reading.frequencyHz).first)
+    staffPitchForSoundingMidi(NoteNames.nearest(reading.frequencyHz, reading.referenceA4Hz).first)
 
 /** 0..11 的每个音级对应的记谱字母序号（C=0, D=1, E=2, F=3, G=4, A=5, B=6）。 */
 private val LETTER_INDEX = intArrayOf(0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6)

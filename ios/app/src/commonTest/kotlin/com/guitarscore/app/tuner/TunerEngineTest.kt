@@ -5,10 +5,13 @@ import com.guitarscore.app.audio.PlatformAudioCapture
 import com.guitarscore.core.audio.AudioCaptureConfig
 import com.guitarscore.core.audio.CapturedPcmBlock
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /**
  * 调音器引擎的采样率回归（T-0303）。
@@ -56,6 +59,49 @@ class TunerEngineTest {
         assertEquals(0.0, centsBetween(reading.frequencyHz, 196.0), 5.0)
     }
 
+    @Test
+    fun `manual lock and reference pitch take effect on live engine reads`() {
+        val capture = ManualCapture()
+        val engine = TunerEngine(platform = capture)
+        engine.start()
+        capture.feed(48_000, 196.0, 0.9)
+        var reading = assertNotNull(engine.snapshot().reading, "自动识别应先找到 G3")
+        assertEquals(3, reading.target.number)
+        assertTrue(reading.automatic)
+
+        // 不重启麦克风，直接锁到 4 弦：之后的 196 Hz 必须按 D3 判，而不是自动跳回 G3。
+        engine.setTarget(4)
+        capture.feed(48_000, 196.0, 0.9)
+        reading = assertNotNull(engine.snapshot().reading, "锁到 4 弦后仍应有读数")
+        assertEquals(4, reading.target.number)
+        assertFalse(reading.automatic)
+        assertEquals(
+            centsBetween(196.0, StandardTuning.byNumber.getValue(4).frequencyHz),
+            reading.cents,
+            3.0,
+        )
+
+        // 参考音高 440 → 442：频率输入没变，音分应与新参考一致，目标仍锁在 4 弦。
+        engine.setReferenceA4Hz(442)
+        capture.feed(48_000, 196.0, 0.9)
+        reading = assertNotNull(engine.snapshot().reading)
+        assertEquals(4, reading.target.number)
+        assertEquals(442.0, reading.referenceA4Hz)
+        assertEquals(
+            centsBetween(196.0, StandardTuning.byNumber.getValue(4).frequencyAt(442.0)),
+            reading.cents,
+            3.0,
+        )
+
+        // 改锁 3 弦：442 下的 196 Hz 是 G3，应读成约 -8 音分而不是准了。
+        engine.setTarget(3)
+        capture.feed(48_000, 196.0, 0.9)
+        reading = assertNotNull(engine.snapshot().reading)
+        assertEquals(3, reading.target.number)
+        assertTrue(abs(reading.cents + 7.85) < 3.0, "应为 −8 音分左右，实际 ${reading.cents}")
+        engine.stop()
+    }
+
     private data class Segment(val sampleRateHz: Int, val seconds: Double, val frequencyHz: Double)
 
     /** 同步送出若干段不同采样率的连续正弦波；不需要线程。 */
@@ -93,5 +139,47 @@ class TunerEngineTest {
         }
 
         override fun stop() = Unit
+    }
+
+    /** 可以在 start 之后分次喂 PCM 的测试采集器：模拟用户调音中途改锁弦/参考音高。 */
+    private class ManualCapture : PlatformAudioCapture {
+        override val platformName: String = "manual"
+        override val estimatedLatencyMillis: Double? = null
+        private var callback: ((CapturedPcmBlock) -> Unit)? = null
+
+        override fun start(
+            config: AudioCaptureConfig,
+            onBlock: (CapturedPcmBlock) -> Unit,
+            onError: (String) -> Unit,
+        ): Boolean {
+            callback = onBlock
+            return true
+        }
+
+        override fun stop() {
+            callback = null
+        }
+
+        fun feed(sampleRateHz: Int, frequencyHz: Double, seconds: Double) {
+            val onBlock = checkNotNull(callback) { "capture 尚未 start" }
+            val total = (seconds * sampleRateHz).toInt()
+            var produced = 0
+            while (produced < total) {
+                val count = minOf(512, total - produced)
+                val block = FloatArray(count) { i ->
+                    val t = (produced + i).toDouble() / sampleRateHz
+                    (0.35 * sin(2.0 * PI * frequencyHz * t)).toFloat()
+                }
+                onBlock(
+                    CapturedPcmBlock(
+                        samples = block,
+                        sampleRateHz = sampleRateHz,
+                        channelCount = 1,
+                        startTimeSeconds = produced.toDouble() / sampleRateHz,
+                    ),
+                )
+                produced += count
+            }
+        }
     }
 }

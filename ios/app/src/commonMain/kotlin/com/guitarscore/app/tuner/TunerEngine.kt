@@ -75,11 +75,18 @@ class TunerEngine(
     private var totalAnalysisNanos = 0L
     private var latestReading: TunerReading? = null
 
-    @Volatile
-    private var target: GuitarString? = null
+    /**
+     * 手选目标弦与 A4 参考音高是一组控制状态：改变其中任一都会换 generation，
+     * 让音频回调下一次处理时清空平滑历史，避免旧目标/旧音高的读数拖慢新设置。
+     */
+    private data class TuningControl(
+        val target: GuitarString? = null,
+        val referenceA4Hz: Double = DEFAULT_TUNER_REFERENCE_A4_HZ.toDouble(),
+        val generation: Long = 0L,
+    )
 
     @Volatile
-    private var targetGeneration = 0L
+    private var control: TuningControl = TuningControl()
 
     @Volatile
     private var snapshot: TunerSnapshot = TunerSnapshot(platformName = platform.platformName)
@@ -87,14 +94,28 @@ class TunerEngine(
     fun snapshot(): TunerSnapshot = snapshot
 
     /** 当前锁定的弦（null = 自动选弦）。 */
-    fun target(): GuitarString? = target
+    fun target(): GuitarString? = control.target
+
+    /** 当前 A4 参考音高（Hz）。 */
+    fun referenceA4Hz(): Double = control.referenceA4Hz
 
     /** 锁定某根弦（缺省 6/1 等弦号对应标准定弦）或切回自动选弦（null）。 */
     fun setTarget(number: Int?) {
+        val current = control
         val next = number?.let { StandardTuning.byNumber[it] }
-        if (next == target) return
-        target = next
-        targetGeneration += 1
+        if (next == current.target) return
+        control = current.copy(target = next, generation = current.generation + 1)
+    }
+
+    /** 设置 A4 参考音高；超出 415–466 Hz 的值夹紧到边界，默认 440。 */
+    fun setReferenceA4Hz(hertz: Int) {
+        val current = control
+        val next = hertz.coerceIn(
+            MIN_TUNER_REFERENCE_A4_HZ,
+            MAX_TUNER_REFERENCE_A4_HZ,
+        ).toDouble()
+        if (next == current.referenceA4Hz) return
+        control = current.copy(referenceA4Hz = next, generation = current.generation + 1)
     }
 
     fun start() {
@@ -112,7 +133,7 @@ class TunerEngine(
         totalAnalysisNanos = 0
         latestReading = null
         core.reset()
-        appliedGeneration = targetGeneration
+        appliedGeneration = control.generation
         snapshot = TunerSnapshot(
             status = CaptureStatus.STARTING,
             message = "正在请求麦克风…",
@@ -152,6 +173,7 @@ class TunerEngine(
 
     private fun onBlock(block: CapturedPcmBlock) {
         if (block.sampleRateHz <= 0 || block.channelCount <= 0 || block.samples.isEmpty()) return
+        val activeControl = control
         val pipelineRate = pipeline?.sampleRateHz
         if (pipelineRate != null && pipelineRate != block.sampleRateHz) {
             // 输入路由/设备切换可能让采样率在会话中途变化。降噪器、YIN 与滑窗长度都是按采样率
@@ -189,17 +211,16 @@ class TunerEngine(
             totalAnalysisNanos = 0
             latestReading = null
             core.reset()
-            appliedGeneration = targetGeneration
+            appliedGeneration = activeControl.generation
         }
 
-        // 换弦/切自动：回调线程自己清空平滑历史，避免 UI 线程与音频线程争用 core。
-        val generation = targetGeneration
+        // 换目标弦或改参考音高：回调线程自己清空平滑历史，避免与 UI 线程争用 core。
+        val generation = activeControl.generation
         if (generation != appliedGeneration) {
             appliedGeneration = generation
             core.reset()
             latestReading = null
         }
-        val activeTarget = target
 
         val size = d.analysisSamples
         for (chunk in output.chunks) {
@@ -228,7 +249,8 @@ class TunerEngine(
                     val reading = core.onPitch(
                         frequencyHz = if (result.detected) result.frequency_hz else null,
                         confidence = result.confidence,
-                        target = activeTarget,
+                        target = activeControl.target,
+                        referenceA4Hz = activeControl.referenceA4Hz,
                     )
                     if (reading != null) detections += 1
                     latestReading = reading

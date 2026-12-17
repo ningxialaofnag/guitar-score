@@ -28,6 +28,10 @@ data class GuitarString(
 ) {
     /** 十二平均律 A4 = 440 Hz 下的空弦频率（Hz）。 */
     val frequencyHz: Double get() = 440.0 * 2.0.pow((midi - 69) / 12.0)
+
+    /** 任意 A4 参考音高下的空弦频率（Hz）；默认仍是 440。 */
+    fun frequencyAt(referenceA4Hz: Double): Double =
+        referenceA4Hz * 2.0.pow((midi - 69) / 12.0)
 }
 
 /** 标准定弦。列表从低到高（界面按 6→1 排），频率 E2 82.41 / A2 110 / D3 146.83 / G3 196 / B3 246.94 / E4 329.63。 */
@@ -69,7 +73,8 @@ object NoteNames {
 fun nearestGuitarString(
     frequencyHz: Double,
     strings: List<GuitarString> = StandardTuning.strings,
-): GuitarString = strings.minByOrNull { abs(centsBetween(frequencyHz, it.frequencyHz)) }
+    referenceA4Hz: Double = 440.0,
+): GuitarString = strings.minByOrNull { abs(centsBetween(frequencyHz, it.frequencyAt(referenceA4Hz))) }
     ?: StandardTuning.strings.first()
 
 /** 调音器的一次读数。 */
@@ -92,6 +97,8 @@ data class TunerReading(
     val inTune: Boolean,
     /** 参与本次平滑的帧数（1..window）。 */
     val windowSize: Int,
+    /** 产生这条读数的 A4 参考音高（Hz）；四舍五入展示，音分始终用原始值算。 */
+    val referenceA4Hz: Double = 440.0,
 )
 
 /**
@@ -134,6 +141,7 @@ class TunerCore(
         frequencyHz: Double?,
         confidence: Double,
         target: GuitarString? = null,
+        referenceA4Hz: Double = 440.0,
     ): TunerReading? {
         if (frequencyHz == null || !frequencyHz.isFinite() || frequencyHz <= 0.0 ||
             !confidence.isFinite() || confidence < minConfidence
@@ -141,6 +149,7 @@ class TunerCore(
             reset()
             return null
         }
+        require(referenceA4Hz.isFinite() && referenceA4Hz > 0.0) { "referenceA4Hz 必须为正数" }
         if (recent.isNotEmpty() &&
             abs(centsBetween(frequencyHz, median(recent))) > jumpResetCents
         ) {
@@ -150,11 +159,11 @@ class TunerCore(
         recent.addLast(frequencyHz)
         while (recent.size > window) recent.removeFirst()
         val smoothed = median(recent)
-        val chosen = target ?: nearestGuitarString(smoothed)
-        val cents = centsBetween(smoothed, chosen.frequencyHz)
+        val chosen = target ?: nearestGuitarString(smoothed, referenceA4Hz = referenceA4Hz)
+        val cents = centsBetween(smoothed, chosen.frequencyAt(referenceA4Hz))
         val within = abs(cents) <= inTuneCents
         inTuneStreak = if (within) inTuneStreak + 1 else 0
-        val midi = NoteNames.nearest(smoothed).first
+        val midi = NoteNames.nearest(smoothed, referenceA4Hz).first
         return TunerReading(
             frequencyHz = smoothed,
             rawFrequencyHz = frequencyHz,
@@ -165,6 +174,7 @@ class TunerCore(
             automatic = target == null,
             inTune = within && inTuneStreak >= inTuneFrames,
             windowSize = recent.size,
+            referenceA4Hz = referenceA4Hz,
         )
     }
 
