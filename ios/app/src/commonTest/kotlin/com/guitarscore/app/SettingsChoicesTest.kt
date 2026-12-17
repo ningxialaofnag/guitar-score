@@ -57,4 +57,31 @@ class SettingsChoicesTest {
         assertTrue(translated.detail.contains("失败时保留原文"))
         assertFalse(METADATA_LANGUAGE_OPTIONS.any { it.label == it.detail })
     }
+
+    @Test
+    fun appearanceOptionsExplainThatThemeAlsoChangesPaperAndScore() {
+        assertEquals(AppAppearance.entries, APPEARANCE_OPTIONS.map { it.value })
+        assertEquals(listOf("跟随系统", "浅色", "深色"), APPEARANCE_OPTIONS.map { it.label })
+        assertTrue(APPEARANCE_OPTIONS.all { it.detail.isNotBlank() })
+        assertEquals(3, APPEARANCE_OPTIONS.map { it.detail }.toSet().size)
+        val dark = APPEARANCE_OPTIONS.first { it.value == AppAppearance.DARK }
+        assertTrue(dark.detail.contains("纯黑"))
+        assertTrue(dark.detail.contains("白色"))
+        assertTrue(APPEARANCE_OPTIONS.first { it.value == AppAppearance.SYSTEM }.detail.contains("iPad"))
+    }
+
+    @Test
+    fun defaultSpeedOptionsReuseReaderSpeedChoicesAndSummaryFallsBackToRate() {
+        assertEquals(READER_SPEED_STEPS, DEFAULT_SPEED_OPTIONS.map { it.value })
+        assertEquals(
+            listOf("1.0×　原速", "0.75×　稍慢", "0.5×　半速"),
+            DEFAULT_SPEED_OPTIONS.map { it.label },
+        )
+        assertEquals(
+            READER_SPEED_OPTIONS.map { it.detail },
+            DEFAULT_SPEED_OPTIONS.map { it.detail },
+        )
+        assertEquals("1.0×　原速", defaultSpeedChoiceValue(1.0))
+        assertEquals("0.8×", defaultSpeedChoiceValue(0.8))
+    }
 }

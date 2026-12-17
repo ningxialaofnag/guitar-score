@@ -34,8 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -114,25 +112,11 @@ internal fun SettingsScreen(
                     // ── 外观 ──────────────────────────────────────────────────────
                     SettingsGroupTitle("外观")
 
-                    SettingsCard {
-                        SettingsLabel("主题", "跟随系统，或固定一套适合自己的明暗外观")
-                        Spacer(Modifier.height(10.dp))
-                        SettingsChoiceRow {
-                            for (option in AppAppearance.entries) {
-                                SettingsChip(option.label, option == appearance) {
-                                    onSelectAppearance(option)
-                                }
-                            }
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        SettingsCaption(
-                            if (appearance == AppAppearance.SYSTEM) {
-                                "跟随 iPad 的浅色或深色外观。深色时谱纸、五线谱和六线谱一起变为纯黑底白谱。"
-                            } else {
-                                "已固定为${appearance.label}。深色时谱纸、五线谱和六线谱一起变为纯黑底白谱。"
-                            },
-                        )
-                    }
+                    SettingsChoiceSummaryCard(
+                        title = "主题",
+                        hint = "跟随系统，或固定一套适合自己的明暗外观",
+                        value = appearance.label,
+                    ) { openChoiceSheet = SettingsChoiceSheet.APPEARANCE }
 
                     // ── 显示 ──────────────────────────────────────────────────────
                     SettingsGroupTitle("显示")
@@ -200,19 +184,11 @@ internal fun SettingsScreen(
                     // ── 演奏 ──────────────────────────────────────────────────────
                     SettingsGroupTitle("演奏")
 
-                    SettingsCard {
-                        SettingsLabel("默认速度", "新打开一首谱面时的播放速度")
-                        Spacer(Modifier.height(10.dp))
-                        SettingsChoiceRow {
-                            for (rate in READER_SPEED_STEPS) {
-                                SettingsChip(readerSpeedLabel(rate), kotlin.math.abs(rate - defaultSpeed) < 0.001) {
-                                    onSelectDefaultSpeed(rate)
-                                }
-                            }
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        SettingsCaption("看谱时可在「工具 → 播放速度」里临时调整，不改这里的默认值。")
-                    }
+                    SettingsChoiceSummaryCard(
+                        title = "默认速度",
+                        hint = "新打开一首谱面时的播放速度",
+                        value = defaultSpeedChoiceValue(defaultSpeed),
+                    ) { openChoiceSheet = SettingsChoiceSheet.DEFAULT_SPEED }
 
                     Spacer(Modifier.height(10.dp))
                     SettingsToggleCard(
@@ -316,6 +292,30 @@ internal fun SettingsScreen(
                     },
                     onDismiss = { openChoiceSheet = null },
                 )
+                SettingsChoiceSheet.APPEARANCE -> LibraryMenuOverlay(
+                    title = "主题",
+                    subtitle = "选一套界面与谱纸的明暗外观。",
+                    items = APPEARANCE_OPTIONS.map { option ->
+                        LibraryMenuItem(
+                            label = option.label,
+                            detail = option.detail,
+                            selected = option.value == appearance,
+                        ) { onSelectAppearance(option.value) }
+                    },
+                    onDismiss = { openChoiceSheet = null },
+                )
+                SettingsChoiceSheet.DEFAULT_SPEED -> LibraryMenuOverlay(
+                    title = "默认速度",
+                    subtitle = "新打开一首谱面时的播放速度。看谱时仍可在「工具 → 播放速度」临时调整。",
+                    items = DEFAULT_SPEED_OPTIONS.map { option ->
+                        LibraryMenuItem(
+                            label = option.label,
+                            detail = option.detail,
+                            selected = kotlin.math.abs(option.value - defaultSpeed) < 0.001,
+                        ) { onSelectDefaultSpeed(option.value) }
+                    },
+                    onDismiss = { openChoiceSheet = null },
+                )
             }
         }
     }
@@ -414,34 +414,6 @@ private fun SettingsCaption(text: String, error: Boolean = false, strong: Boolea
                 else -> MUTED
             },
         ),
-    )
-}
-
-@Composable
-private fun SettingsChoiceRow(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { content() }
-}
-
-@Composable
-private fun SettingsChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    BasicText(
-        text = label,
-        modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(if (selected) ACCENT else CONTROL_BG)
-            .semantics { this.selected = selected }
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        style = TextStyle(
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (selected) ON_ACCENT else INK,
-        ),
-        maxLines = 1,
     )
 }
 

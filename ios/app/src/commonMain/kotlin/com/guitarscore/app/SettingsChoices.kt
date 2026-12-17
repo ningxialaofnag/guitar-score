@@ -15,6 +15,8 @@ import com.guitarscore.core.layout.AnnotationLevel
 internal enum class SettingsChoiceSheet {
     ANNOTATION,
     LANGUAGE,
+    APPEARANCE,
+    DEFAULT_SPEED,
 }
 
 internal data class SettingsOption<T>(
@@ -40,3 +42,39 @@ internal val METADATA_LANGUAGE_OPTIONS: List<SettingsOption<MetadataTranslationM
             detail = mode.hint,
         )
     }
+
+/**
+ * R43：设置首屏最后一排胶囊也收成摘要行。主题三档的说明说清界面与谱纸
+ * 一起变色，避免「深色只是换个外框」的误解；顺序仍跟 [AppAppearance.entries]。
+ */
+internal val APPEARANCE_OPTIONS: List<SettingsOption<AppAppearance>> =
+    AppAppearance.entries.map { appearance ->
+        SettingsOption(
+            value = appearance,
+            label = appearance.label,
+            detail = when (appearance) {
+                AppAppearance.SYSTEM -> "随 iPad 的明暗设置自动切换"
+                AppAppearance.LIGHT -> "始终使用浅色界面，谱纸纯白、谱面黑色"
+                AppAppearance.DARK -> "始终使用深色界面，谱纸纯黑、谱面白色"
+            },
+        )
+    }
+
+/**
+ * R43：默认速度与看谱「工具 → 播放速度」共用同一份三档和说明。
+ * 设置里多写清这是「新打开一首谱面时」的默认，不把看谱时的临时速度混进来。
+ */
+internal val DEFAULT_SPEED_OPTIONS: List<SettingsOption<Double>> =
+    READER_SPEED_OPTIONS.map { option ->
+        SettingsOption(
+            value = option.rate,
+            label = "${option.label}　${option.name}",
+            detail = option.detail,
+        )
+    }
+
+/** 设置摘要行显示的默认速度，带原速/稍慢/半速的名称；不认识的旧值只写倍率。 */
+internal fun defaultSpeedChoiceValue(rate: Double): String =
+    DEFAULT_SPEED_OPTIONS.firstOrNull { kotlin.math.abs(it.value - rate) < 0.001 }
+        ?.label
+        ?: readerSpeedLabel(rate)
