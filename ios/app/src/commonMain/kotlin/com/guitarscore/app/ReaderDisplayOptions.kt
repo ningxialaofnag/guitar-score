@@ -19,15 +19,23 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +50,27 @@ import com.guitarscore.core.layout.AnnotationLevel
  * 这里不照搬 forScore 的全图标面板：先用文字选项把可做的东西说清楚，
  * 不把没实现的窗口/第二显示器/背景色等图标伪装成可用。
  */
+
+private enum class ReaderDisplayPage { ROOT, ANNOTATION }
+
+/**
+ * R44：「谱面标注」不能再用一排五枚小胶囊——只有当前项有底色，想比较五档
+ * 各自的含义得先点一下把设置改掉。改为一眼看到当前指法标注，点开在同一层
+ * 列出全部五档与每项说明；`selected` 与「已选」跟设置页同一套口径。
+ */
+internal fun displayAnnotationMenuItems(
+    current: AnnotationLevel,
+    onSelect: (AnnotationLevel) -> Unit,
+): List<LibraryMenuItem> =
+    ANNOTATION_LEVEL_OPTIONS.map { option ->
+        LibraryMenuItem(
+            label = option.label,
+            detail = option.detail,
+            selected = option.value == current,
+            onClick = { onSelect(option.value) },
+        )
+    }
+
 @Composable
 internal fun ReaderDisplayOptionsOverlay(
     zoomMode: ReaderZoomMode,
@@ -55,6 +84,25 @@ internal fun ReaderDisplayOptionsOverlay(
     onToggleHalfPage: (Boolean) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
+    var page by remember { mutableStateOf(ReaderDisplayPage.ROOT) }
+
+    // Android 返回键先回「显示选项」首页；不要一下把整层关掉。
+    PlatformBackHandler(enabled = page != ReaderDisplayPage.ROOT) {
+        page = ReaderDisplayPage.ROOT
+    }
+    if (page == ReaderDisplayPage.ANNOTATION) {
+        LibraryMenuOverlay(
+            title = "谱面标注",
+            subtitle = "选一项作为看谱时默认显示的指法内容。",
+            items = displayAnnotationMenuItems(annotation) { level ->
+                onSelectAnnotation(level)
+                page = ReaderDisplayPage.ROOT
+            },
+            onDismiss = { page = ReaderDisplayPage.ROOT },
+        )
+        return
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -99,28 +147,23 @@ internal fun ReaderDisplayOptionsOverlay(
 
             ReaderOptionTitle("缩放")
             ReaderOptionRow {
-                ReaderOptionChip(
-                    "整页",
-                    active = zoomMode == ReaderZoomMode.WHOLE_PAGE && !halfPageTurns,
-                    enabled = !halfPageTurns,
-                ) {
-                    onZoomMode(ReaderZoomMode.WHOLE_PAGE)
-                }
-                ReaderOptionChip(
-                    "按宽",
-                    active = zoomMode == ReaderZoomMode.FIT_WIDTH && !halfPageTurns,
-                    enabled = !halfPageTurns,
-                ) {
-                    onZoomMode(ReaderZoomMode.FIT_WIDTH)
-                }
-                ReaderOptionChip(
-                    "100%",
-                    active = zoomMode == ReaderZoomMode.ACTUAL && !halfPageTurns,
-                    enabled = !halfPageTurns,
-                ) {
-                    onZoomMode(ReaderZoomMode.ACTUAL)
+                for (choice in READER_ZOOM_CHOICES) {
+                    val active = !halfPageTurns && zoomMode == choice.mode
+                    ReaderOptionChip(
+                        label = readerZoomChoiceLabel(choice, active),
+                        active = active,
+                        enabled = !halfPageTurns,
+                        selectedState = active,
+                    ) {
+                        onZoomMode(choice.mode)
+                    }
                 }
             }
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = readerZoomModeHint(zoomMode, halfPageTurns),
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
             Spacer(Modifier.height(8.dp))
             ReaderOptionRow {
                 ReaderOptionChip("－", enabled = !halfPageTurns) { onZoomOut() }
@@ -133,33 +176,21 @@ internal fun ReaderDisplayOptionsOverlay(
             }
 
             ReaderOptionTitle("翻页")
-            ReaderOptionRow {
-                ReaderOptionChip("半页翻页", active = halfPageTurns) {
-                    onToggleHalfPage(!halfPageTurns)
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            BasicText(
-                text = if (halfPageTurns) {
+            ReaderOptionSwitchRow(
+                title = "半页翻页",
+                hint = if (halfPageTurns) {
                     "已开：向后翻先看本页下半和下一页上半，再翻一次才到下一页。拖动分隔线可调整上下分界，位置按页记住；半页时按整页适配，缩放暂不可用。"
                 } else {
                     "每次翻一整页。开启半页后，下一页的上半部会提前露在屏幕下方。"
                 },
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                checked = halfPageTurns,
+                onToggle = { onToggleHalfPage(!halfPageTurns) },
             )
 
             ReaderOptionTitle("谱面标注")
-            ReaderOptionRow {
-                for (level in AnnotationLevel.entries) {
-                    ReaderOptionChip(level.displayName, active = level == annotation) {
-                        onSelectAnnotation(level)
-                    }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            BasicText(
-                text = annotation.displayHint,
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            ReaderAnnotationSummary(
+                level = annotation,
+                onClick = { page = ReaderDisplayPage.ANNOTATION },
             )
 
             Spacer(Modifier.height(16.dp))
@@ -168,6 +199,96 @@ internal fun ReaderDisplayOptionsOverlay(
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }
+    }
+}
+
+/** 当前指法标注的一张可点摘要卡：现在选了什么、这样看谱是什么样。 */
+@Composable
+private fun ReaderAnnotationSummary(
+    level: AnnotationLevel,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(CONTROL_BG)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = level.displayName,
+                modifier = Modifier.weight(1f),
+                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            BasicText(
+                text = "全部选项",
+                style = TextStyle(fontSize = 13.sp, color = ACCENT),
+            )
+            Spacer(Modifier.width(5.dp))
+            BasicText(
+                text = "›",
+                style = TextStyle(fontSize = 19.sp, color = ACCENT),
+            )
+        }
+        Spacer(Modifier.height(3.dp))
+        BasicText(
+            text = level.displayHint,
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
+        )
+    }
+}
+
+/** 半页翻页的开/关：整行可点，读屏是 Switch，有真实的开/关状态。 */
+@Composable
+private fun ReaderOptionSwitchRow(
+    title: String,
+    hint: String,
+    checked: Boolean,
+    onToggle: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(CONTROL_BG)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = { onToggle() })
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            BasicText(
+                text = title,
+                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            Spacer(Modifier.height(3.dp))
+            BasicText(text = hint, style = TextStyle(fontSize = 12.sp, color = MUTED))
+        }
+        Spacer(Modifier.width(12.dp))
+        ReaderOptionSwitch(checked)
+    }
+}
+
+/** 纯展示的开/关拨钮；整行由 [ReaderOptionSwitchRow] 处理点击与状态。 */
+@Composable
+private fun ReaderOptionSwitch(checked: Boolean) {
+    Box(
+        modifier = Modifier
+            .width(44.dp)
+            .height(26.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (checked) ACCENT else TRACK)
+            .padding(3.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .width(20.dp)
+                .height(20.dp)
+                .align(if (checked) Alignment.CenterEnd else Alignment.CenterStart)
+                .clip(RoundedCornerShape(999.dp))
+                .background(Color.White),
+        )
     }
 }
 
@@ -198,6 +319,7 @@ private fun ReaderOptionChip(
     label: String,
     active: Boolean = false,
     enabled: Boolean = true,
+    selectedState: Boolean? = null,
     onClick: () -> Unit,
 ) {
     BasicText(
@@ -209,6 +331,13 @@ private fun ReaderOptionChip(
                     !enabled -> DISABLED_BG
                     active -> ACCENT
                     else -> CONTROL_BG
+                },
+            )
+            .then(
+                if (selectedState != null) {
+                    Modifier.semantics { selected = selectedState }
+                } else {
+                    Modifier
                 },
             )
             .clickable(enabled = enabled, onClick = onClick)

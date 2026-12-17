@@ -14,6 +14,56 @@ internal const val READER_ZOOM_STEP = 1.25f
 
 internal enum class ReaderZoomMode { FIT_WIDTH, WHOLE_PAGE, ACTUAL, CUSTOM }
 
+/**
+ * R44：看谱「显示选项」里直接可见的三档缩放。
+ *
+ * 顺序仍是原来的 整页 → 按宽 → 100%；每档带一句白话说明，当前项不仅靠底色，
+ * 还在文字里写「已选」。CUSTOM 是加减号调出来的临时档，不在三选一里。
+ */
+internal data class ReaderZoomChoice(
+    val mode: ReaderZoomMode,
+    val label: String,
+    val hint: String,
+)
+
+internal val READER_ZOOM_CHOICES: List<ReaderZoomChoice> = listOf(
+    ReaderZoomChoice(
+        mode = ReaderZoomMode.WHOLE_PAGE,
+        label = "整页",
+        hint = "完整的一页都在当前屏幕里，适合先看整体。",
+    ),
+    ReaderZoomChoice(
+        mode = ReaderZoomMode.FIT_WIDTH,
+        label = "按宽",
+        hint = "谱面按屏幕宽度放大，可左右滑动查看。",
+    ),
+    ReaderZoomChoice(
+        mode = ReaderZoomMode.ACTUAL,
+        label = "100%",
+        hint = "按原尺寸显示，还能用下面的加减号调整。",
+    ),
+)
+
+/**
+ * 当前缩放模式的说明；手动加减后的 CUSTOM 也要告诉用户怎么回去。
+ * 半页翻页时会临时按整页适配并禁用缩放，这里也要说明关闭半页后回到哪一档。
+ */
+internal fun readerZoomModeHint(
+    mode: ReaderZoomMode,
+    halfPageTurns: Boolean = false,
+): String {
+    if (halfPageTurns) {
+        val name = READER_ZOOM_CHOICES.firstOrNull { it.mode == mode }?.label ?: "手动缩放"
+        return "半页翻页时按整页适配，缩放暂不可用；关闭后仍会回到「$name」。"
+    }
+    return READER_ZOOM_CHOICES.firstOrNull { it.mode == mode }?.hint
+        ?: "已用加减号手动缩放；可以选回上面三种模式，或继续微调。"
+}
+
+/** 当前项在按钮文字里也写明「已选」，不只依赖底色。 */
+internal fun readerZoomChoiceLabel(choice: ReaderZoomChoice, active: Boolean): String =
+    if (active) "${choice.label}　已选" else choice.label
+
 internal fun readerClampZoom(zoom: Float): Float =
     zoom.coerceIn(READER_MIN_ZOOM, READER_MAX_ZOOM)
 
