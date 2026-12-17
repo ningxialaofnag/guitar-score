@@ -18,7 +18,7 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(KEY, level.wire).apply()
     }
 
-    override fun loadTabRhythm(): Boolean = prefs.getBoolean(TAB_RHYTHM_KEY, true)
+    override fun loadTabRhythm(): Boolean = prefs.getBoolean(TAB_RHYTHM_KEY, false)
 
     override fun saveTabRhythm(enabled: Boolean) {
         prefs.edit().putBoolean(TAB_RHYTHM_KEY, enabled).apply()
@@ -28,6 +28,18 @@ private class AndroidScoreAnnotationSettings(
 
     override fun saveKeepAwake(enabled: Boolean) {
         prefs.edit().putBoolean(KEEP_AWAKE_KEY, enabled).apply()
+    }
+
+    override fun loadDefaultSpeed(): Double = prefs.getFloat(DEFAULT_SPEED_KEY, 1f).toDouble()
+
+    override fun saveDefaultSpeed(rate: Double) {
+        prefs.edit().putFloat(DEFAULT_SPEED_KEY, rate.toFloat()).apply()
+    }
+
+    override fun loadLoopPlayback(): Boolean = prefs.getBoolean(LOOP_PLAYBACK_KEY, false)
+
+    override fun saveLoopPlayback(enabled: Boolean) {
+        prefs.edit().putBoolean(LOOP_PLAYBACK_KEY, enabled).apply()
     }
 
     override fun loadTranslationMode(): String =
@@ -56,6 +68,8 @@ private class AndroidScoreAnnotationSettings(
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
         const val KEEP_AWAKE_KEY: String = "score_keep_awake"
+        const val DEFAULT_SPEED_KEY: String = "score_default_speed"
+        const val LOOP_PLAYBACK_KEY: String = "score_loop_playback"
         const val TRANSLATION_MODE_KEY: String = "score_translation_mode"
         const val TRANSLATION_CACHE_KEY: String = "score_translation_cache"
         const val ORIGINAL_PAGE_PREFIX: String = "original_page_"

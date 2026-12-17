@@ -38,6 +38,18 @@ interface ScoreAnnotationSettings {
     fun saveKeepAwake(enabled: Boolean) {}
 
     /**
+     * 演奏设置（R3）：打开一首谱面时播放器的默认速度与循环。
+     * 看谱中仍可在「工具」里临时调整，不改这里的默认值。
+     */
+    fun loadDefaultSpeed(): Double = 1.0
+
+    fun saveDefaultSpeed(rate: Double) {}
+
+    fun loadLoopPlayback(): Boolean = false
+
+    fun saveLoopPlayback(enabled: Boolean) {}
+
+    /**
      * G-3：谱面信息翻译的显示模式。默认只看原文，避免未经同意把曲名发给在线服务；
      * 用户选「中英对照」或「只中文」后才开始翻译。
      */
@@ -94,15 +106,15 @@ val AnnotationLevel.shortName: String
 val AnnotationLevel.displayHint: String
     get() = when (this) {
         AnnotationLevel.FULL ->
-            "校对用：品位数字全标（含空弦 0）、左手圈号与右手 pima 都显示"
+            "显示全部指法：品位数字、左右手指法"
         AnnotationLevel.PERFORMANCE ->
-            "六线谱品位数字全标（含空弦 0）；不显示左手圈号，右手 pima 只在轮指/非常规换弦等难处出现"
+            "显示品位数字；左右手指法只在必要时出现"
         AnnotationLevel.MINIMAL ->
-            "保留六线谱弦线与换把处把位号，不印品位数字、圈号与 pima"
+            "只保留六线谱与换把提示"
         AnnotationLevel.NONE ->
-            "只留五线谱，隐藏六线谱弦线与全部指法标记，按纯五线谱重排"
+            "只显示五线谱"
         AnnotationLevel.TAB_ONLY ->
-            "只留六线谱弦线、品位数字与 TAB 自身节奏，隐藏五线谱；按六线谱高度重排"
+            "只显示六线谱与品位数字"
     }
 
 /**
@@ -118,10 +130,14 @@ class InMemoryScoreAnnotationSettings(
     initialKeepAwake: Boolean = false,
     initialTranslationMode: MetadataTranslationMode = MetadataTranslationMode.ORIGINAL,
     initialTranslationCache: Map<String, MetadataTranslation> = emptyMap(),
+    initialDefaultSpeed: Double = 1.0,
+    initialLoopPlayback: Boolean = false,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
     private var keepAwake: Boolean = initialKeepAwake
+    private var defaultSpeed: Double = initialDefaultSpeed
+    private var loopPlayback: Boolean = initialLoopPlayback
     private var translationMode: String = initialTranslationMode.wire
     private var translationCache: String? = run {
         val text = encodeMetadataTranslationCache(initialTranslationCache)
@@ -145,6 +161,18 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveKeepAwake(enabled: Boolean) {
         keepAwake = enabled
+    }
+
+    override fun loadDefaultSpeed(): Double = defaultSpeed
+
+    override fun saveDefaultSpeed(rate: Double) {
+        defaultSpeed = rate
+    }
+
+    override fun loadLoopPlayback(): Boolean = loopPlayback
+
+    override fun saveLoopPlayback(enabled: Boolean) {
+        loopPlayback = enabled
     }
 
     override fun loadTranslationMode(): String = translationMode

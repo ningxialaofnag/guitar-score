@@ -490,6 +490,17 @@ fun GuitarScoreApp(
             annotationSettings.saveTabRhythm(enabled)
         }
     }
+    // R3：演奏默认值（设置里改；新打开一首谱面时按它初始化速度与循环）。
+    var defaultSpeed by remember { mutableStateOf(annotationSettings.loadDefaultSpeed()) }
+    val changeDefaultSpeed: (Double) -> Unit = { rate ->
+        defaultSpeed = rate
+        annotationSettings.saveDefaultSpeed(rate)
+    }
+    var defaultLoop by remember { mutableStateOf(annotationSettings.loadLoopPlayback()) }
+    val changeDefaultLoop: (Boolean) -> Unit = { enabled ->
+        defaultLoop = enabled
+        annotationSettings.saveLoopPlayback(enabled)
+    }
     // G-3：外文谱面信息翻译。默认只看原文；选「中英对照/只中文」才联网，失败保留原文。
     var translationMode by remember {
         mutableStateOf(metadataTranslationModeFromWire(annotationSettings.loadTranslationMode()))
@@ -542,14 +553,14 @@ fun GuitarScoreApp(
                         backupBusy = false
                         backupMessage = when (result) {
                             ScoreExportResult.SAVED ->
-                                "备份已保存：$scoreCount 首指法谱 / $originalCount 份原乐谱 / ${bytes.size} 字节"
+                                "备份已保存：$scoreCount 首乐谱、$originalCount 份原谱"
                             ScoreExportResult.CANCELLED -> "备份已取消"
                             ScoreExportResult.FAILED -> "备份保存失败，请重试"
                         }
                     }
                 }.onFailure { error ->
                     backupBusy = false
-                    backupMessage = "备份生成失败：${error.message ?: error::class.simpleName ?: "未知错误"}"
+                    backupMessage = "备份生成失败，请重试"
                 }
             }
         }
@@ -557,7 +568,7 @@ fun GuitarScoreApp(
     val restoreBackup: () -> Unit = {
         if (!backupBusy) {
             backupBusy = true
-            backupMessage = "请选择 .gsbk 备份文件…"
+            backupMessage = "请选择备份文件…"
             pickBackupFile { bytes ->
                 if (bytes == null) {
                     backupBusy = false
@@ -569,7 +580,7 @@ fun GuitarScoreApp(
                     val bundle = withContext(Dispatchers.Default) { LibraryBackup.decode(bytes) }
                     if (bundle == null) {
                         backupBusy = false
-                        backupMessage = "不是有效的 .gsbk 备份文件"
+                        backupMessage = "这个文件不是有效的备份。"
                         return@launch
                     }
                     val report = withContext(Dispatchers.Default) {
@@ -590,13 +601,10 @@ fun GuitarScoreApp(
                     keepAwakeEnabled = annotationSettings.loadKeepAwake()
                     backupBusy = false
                     backupMessage = buildString {
-                        append("已恢复：${report.scores} 首指法谱 / ${report.originals} 份原乐谱 / ")
-                        append("${report.annotations} 份批注 / ${report.links} 条链接 / ${report.settings} 项设置")
-                        if (report.migratedScores > 0) {
-                            append("；${report.migratedScores} 首旧曲目的 ID 已迁移为安全 ID")
-                        }
+                        append("已恢复备份：${report.scores} 首乐谱、${report.originals} 份原谱、")
+                        append("${report.annotations} 份批注")
                         if (report.errors.isNotEmpty()) {
-                            append("；失败 ${report.errors.size} 项：${report.errors.first()}")
+                            append("；有 ${report.errors.size} 项内容未能恢复")
                         }
                     }
                 }
@@ -626,7 +634,7 @@ fun GuitarScoreApp(
             val loaded = metronomeAudio.loadWav(ClickTrack.wav(metronomeSpec))
             val started = loaded && metronomeAudio.play()
             if (!started) {
-                metronomeError = "音频输出不可用（模拟器无音频设备时也会这样）"
+                metronomeError = "无法播放声音，请检查设备的音频输出。"
                 metronomeActive = false
                 metronomeRunning = false
                 return@LaunchedEffect
@@ -1018,11 +1026,11 @@ fun GuitarScoreApp(
         val missing = entriesNeedingMetadataTranslation(allEntries, translationCache).size
         if (missing == 0) {
             translationBusy = false
-            translationNotice = if (translationCache.isEmpty()) null else "译文已缓存"
+            translationNotice = if (translationCache.isEmpty()) null else "曲名与作曲家已翻译"
             return@LaunchedEffect
         }
         translationBusy = true
-        translationNotice = "正在翻译 $missing 首曲目的标题与作曲家…"
+        translationNotice = "正在翻译 $missing 首曲目…"
         val translationJob = currentCoroutineContext()[Job]
         try {
             val batch = withContext(Dispatchers.Default) {
@@ -1043,12 +1051,12 @@ fun GuitarScoreApp(
             annotationSettings.saveTranslationCache(encodeMetadataTranslationCache(batch.cache))
             translationBusy = false
             translationNotice = when {
-                batch.attempted == 0 -> "没有需要翻译的外文标题"
-                batch.failed == 0 -> "翻译完成：已补齐 ${batch.translatedEntries} 首（${batch.attempted} 项）"
+                batch.attempted == 0 -> "没有需要翻译的曲目"
+                batch.failed == 0 -> "翻译完成（${batch.translatedEntries} 首）"
                 batch.failed == batch.attempted ->
-                    "翻译服务不可用：${batch.failed} 项失败，已保留原文"
-                else -> "翻译完成：${batch.attempted - batch.failed} 项成功，" +
-                    "${batch.failed} 项失败（保留原文）"
+                    "翻译服务不可用，已保留原文"
+                else -> "翻译完成：${batch.attempted - batch.failed} 首成功，" +
+                    "${batch.failed} 首失败（保留原文）"
             }
         } finally {
             // 被取消时 withContext 会抛出，正常路径不会走到上面的赋值；这里统一从
@@ -1087,6 +1095,10 @@ fun GuitarScoreApp(
             onToggleTabRhythm = { changeTabRhythm(!showTabRhythm) },
             keepAwakeEnabled = keepAwakeEnabled,
             onToggleKeepAwake = { changeKeepAwake(!keepAwakeEnabled) },
+            defaultSpeed = defaultSpeed,
+            onSelectDefaultSpeed = changeDefaultSpeed,
+            defaultLoop = defaultLoop,
+            onToggleDefaultLoop = changeDefaultLoop,
             translationMode = translationMode,
             translationBusy = translationBusy,
             translationNotice = translationNotice,
@@ -1854,6 +1866,8 @@ fun GuitarScoreApp(
             onChangeAnnotationLevel = changeAnnotationLevel,
             showTabRhythm = showTabRhythm,
             keepAwakeEnabled = keepAwakeEnabled,
+            defaultSpeed = defaultSpeed,
+            defaultLoop = defaultLoop,
             onOpenTuner = openTuner,
             onOpenMetronome = openMetronome,
             metronomeRunning = metronomeActive,
@@ -2260,7 +2274,7 @@ private fun AudioCheckScreen(
                     style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
                 )
                 BasicText(
-                    text = "T-0501 采集 + T-0502 起音检测 · ${snap.platformName}",
+                    text = "采集与起音检测 · ${snap.platformName}",
                     style = TextStyle(fontSize = 13.sp, color = MUTED),
                 )
             }
@@ -2354,7 +2368,7 @@ private fun AudioCheckScreen(
             )
             Spacer(Modifier.height(10.dp))
             BasicText(
-                text = "起音检测（T-0502）",
+                text = "起音检测",
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
             )
             AudioStat("起音数", "${snap.onsets}")
@@ -2370,7 +2384,7 @@ private fun AudioCheckScreen(
             AudioStat("起音检测耗时（平均）", "${fmt2(snap.onsetDspAvgMillis)} ms / 块")
             Spacer(Modifier.height(10.dp))
             BasicText(
-                text = "音高检测（T-0503 · 概率 YIN）",
+                text = "音高检测",
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
             )
             AudioStat("已完成分析", "${snap.pitches} 次" + if (snap.droppedPitchWindows > 0) "（丢弃 ${snap.droppedPitchWindows} 窗）" else "")
@@ -2398,7 +2412,7 @@ private fun AudioCheckScreen(
                         .padding(16.dp),
                 ) {
                     BasicText(
-                        text = "声学回环自检（T-0007 · 扬声器 → 麦克风）",
+                        text = "声学回环自检（扬声器 → 麦克风）",
                         style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
                     )
                     Spacer(Modifier.height(4.dp))
@@ -2460,8 +2474,8 @@ private fun AudioCheckScreen(
             BasicText(
                 text = "这一页验证「麦克风 → Float PCM → 降噪 → 固定帧长 → 起音 → 音高」。" +
                     "起音后等 30 ms 再取 70 ms 窗做概率 YIN，所以音高比起音晚约 0.1 s 出现。" +
-                    "节拍对齐、错误分级在 T-0504/T-0505；「实测采集→回调」按输入时间戳测量，" +
-                    "不含扬声器回放与空气传播；声学回环在下方单独实测。",
+                    "「实测采集→回调」按输入时间戳测量，不含扬声器回放与空气传播；" +
+                    "声学回环在下方单独实测。",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }
@@ -2677,8 +2691,7 @@ private fun PracticeSidePanel(
         }
         Spacer(Modifier.height(8.dp))
         BasicText(
-            text = "采集：${state?.platformName?.ifEmpty { "—" } ?: "—"} · 端到端延迟为起音到判定，" +
-                "不含屏幕刷新与真机声学延迟（T-0007 未测）。",
+            text = "延迟为起音到判定的时间，不含屏幕刷新。",
             style = TextStyle(fontSize = 10.sp, color = MUTED),
         )
     }
@@ -2912,6 +2925,8 @@ private fun ReaderScreen(
     onChangeAnnotationLevel: (AnnotationLevel) -> Unit = {},
     showTabRhythm: Boolean = true,
     keepAwakeEnabled: Boolean = false,
+    defaultSpeed: Double = 1.0,
+    defaultLoop: Boolean = false,
     onScoreSaved: () -> Unit = {},
     onOpenTuner: () -> Unit = {},
     onOpenMetronome: () -> Unit = {},
@@ -2949,9 +2964,9 @@ private fun ReaderScreen(
     var audioReady by remember { mutableStateOf(false) }
     var audioError by remember { mutableStateOf<String?>(null) }
     var playing by remember { mutableStateOf(false) }
-    var loopEnabled by remember { mutableStateOf(false) }
-    var speedIndex by remember { mutableStateOf(0) }
-    var currentRate by remember { mutableStateOf(SPEED_STEPS[0]) }
+    var loopEnabled by remember { mutableStateOf(defaultLoop) }
+    var speedIndex by remember { mutableStateOf(playbackSpeedIndex(defaultSpeed)) }
+    var currentRate by remember { mutableStateOf(SPEED_STEPS[playbackSpeedIndex(defaultSpeed)]) }
     // 演奏模式（T-0402）：与整页看谱互切；--performance 启动参数直接进入。
     var performanceMode by remember(entry.id) { mutableStateOf(initialPerformance) }
     // 每帧自增；只在 Canvas 的 draw 阶段读 .value，不触发整屏重组。
@@ -3032,10 +3047,10 @@ private fun ReaderScreen(
         audioReady = false
         audioError = null
         playing = false
-        loopEnabled = false
+        loopEnabled = defaultLoop
         pageIndex = initialPage.coerceAtLeast(0)
-        speedIndex = 0
-        currentRate = SPEED_STEPS[0]
+        speedIndex = playbackSpeedIndex(defaultSpeed)
+        currentRate = SPEED_STEPS[speedIndex]
         performanceMode = initialPerformance
         annotationMode = initialAnnotation
         annotationDoc = AnnotationDocument(entry.id)
@@ -3884,6 +3899,10 @@ private fun ReaderScreen(
 
 /** 练习速度档位：原速 → 0.75 → 0.5，点一下换下一档。 */
 private val SPEED_STEPS = listOf(1.0, 0.75, 0.5)
+
+/** 设置里保存的默认速度 → 档位下标；不认识的旧值退回原速。 */
+private fun playbackSpeedIndex(rate: Double): Int =
+    SPEED_STEPS.indexOfFirst { kotlin.math.abs(it - rate) < 0.001 }.takeIf { it >= 0 } ?: 0
 
 private val CURSOR_COLOR = Color(0xCCC0392B)
 private val PRACTICE_CURSOR_COLOR = Color(0xCC2F6FDE)

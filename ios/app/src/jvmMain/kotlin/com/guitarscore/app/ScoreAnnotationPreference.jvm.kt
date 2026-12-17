@@ -11,6 +11,8 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var translationMode: String = MetadataTranslationMode.ORIGINAL.wire
     private var translationCache: String? = null
     private val originalPages = mutableMapOf<String, Int>()
+    private var defaultSpeed: Double = 1.0
+    private var loopPlayback: Boolean = false
 
     override fun load(): AnnotationLevel = level
 
@@ -28,6 +30,18 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveTranslationCache(text: String) {
         translationCache = text
+    }
+
+    override fun loadDefaultSpeed(): Double = defaultSpeed
+
+    override fun saveDefaultSpeed(rate: Double) {
+        defaultSpeed = rate
+    }
+
+    override fun loadLoopPlayback(): Boolean = loopPlayback
+
+    override fun saveLoopPlayback(enabled: Boolean) {
+        loopPlayback = enabled
     }
 
     override fun loadOriginalPage(originalId: String): Int =

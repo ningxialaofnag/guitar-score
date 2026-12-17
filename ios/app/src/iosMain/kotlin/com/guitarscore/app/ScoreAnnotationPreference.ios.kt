@@ -39,6 +39,23 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setBool(enabled, forKey = KEEP_AWAKE_KEY)
     }
 
+    override fun loadDefaultSpeed(): Double =
+        if (defaults.objectForKey(DEFAULT_SPEED_KEY) == null) {
+            1.0
+        } else {
+            defaults.doubleForKey(DEFAULT_SPEED_KEY)
+        }
+
+    override fun saveDefaultSpeed(rate: Double) {
+        defaults.setDouble(rate, forKey = DEFAULT_SPEED_KEY)
+    }
+
+    override fun loadLoopPlayback(): Boolean = defaults.boolForKey(LOOP_PLAYBACK_KEY)
+
+    override fun saveLoopPlayback(enabled: Boolean) {
+        defaults.setBool(enabled, forKey = LOOP_PLAYBACK_KEY)
+    }
+
     override fun loadTranslationMode(): String =
         defaults.stringForKey(TRANSLATION_MODE_KEY) ?: MetadataTranslationMode.ORIGINAL.wire
 
@@ -65,6 +82,8 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val KEY: String = "com.guitarscore.annotation.level"
         const val TAB_RHYTHM_KEY: String = "com.guitarscore.tab.rhythm"
         const val KEEP_AWAKE_KEY: String = "com.guitarscore.keep.awake"
+        const val DEFAULT_SPEED_KEY: String = "com.guitarscore.playback.speed"
+        const val LOOP_PLAYBACK_KEY: String = "com.guitarscore.playback.loop"
         const val TRANSLATION_MODE_KEY: String = "com.guitarscore.translation.mode"
         const val TRANSLATION_CACHE_KEY: String = "com.guitarscore.translation.cache"
         const val ORIGINAL_PAGE_PREFIX: String = "com.guitarscore.original.page."

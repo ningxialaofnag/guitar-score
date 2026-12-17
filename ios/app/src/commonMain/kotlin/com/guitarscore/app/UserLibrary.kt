@@ -114,7 +114,7 @@ class UserLibrary(private val store: UserScoreStore) {
         id = id,
         title = score.meta.title?.takeIf { it.isNotBlank() } ?: id,
         composer = score.meta.composer?.takeIf { it.isNotBlank() } ?: "未知作曲家",
-        summary = "${score.measures.size} 小节 · 用户导入",
+        summary = "${score.measures.size} 小节",
         source = LibrarySource.USER,
     )
 }

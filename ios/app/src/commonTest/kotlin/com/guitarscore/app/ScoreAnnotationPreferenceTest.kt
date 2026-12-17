@@ -54,6 +54,20 @@ class ScoreAnnotationPreferenceTest {
     }
 
     @Test
+    fun playback_defaults_start_at_original_speed_and_are_remembered() {
+        val settings = InMemoryScoreAnnotationSettings()
+        assertEquals(1.0, settings.loadDefaultSpeed(), "默认速度 1.0×")
+        assertFalse(settings.loadLoopPlayback(), "循环默认关")
+        settings.saveDefaultSpeed(0.75)
+        settings.saveLoopPlayback(true)
+        assertEquals(0.75, settings.loadDefaultSpeed())
+        assertTrue(settings.loadLoopPlayback())
+        val preset = InMemoryScoreAnnotationSettings(initialDefaultSpeed = 0.5, initialLoopPlayback = true)
+        assertEquals(0.5, preset.loadDefaultSpeed())
+        assertTrue(preset.loadLoopPlayback())
+    }
+
+    @Test
     fun product_default_and_tab_only_document_differ_in_staff_glyphs() {
         val entry = firstEntry()
         val bytes = loadBytes()

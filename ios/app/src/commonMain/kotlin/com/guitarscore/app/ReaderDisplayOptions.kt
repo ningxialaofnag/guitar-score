@@ -90,7 +90,7 @@ internal fun ReaderDisplayOptionsOverlay(
             }
             Spacer(Modifier.height(4.dp))
             BasicText(
-                text = "只影响看谱显示；轻点谱面中间可随时收起全部菜单。",
+                text = "只影响看谱，不会改动乐谱。",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
             Spacer(Modifier.height(14.dp))
@@ -106,11 +106,14 @@ internal fun ReaderDisplayOptionsOverlay(
                 ReaderOptionChip("100%", active = zoomMode == ReaderZoomMode.ACTUAL) {
                     onZoomMode(ReaderZoomMode.ACTUAL)
                 }
+            }
+            Spacer(Modifier.height(8.dp))
+            ReaderOptionRow {
                 ReaderOptionChip("－") { onZoomOut() }
                 BasicText(
-                    text = "$zoomPercent%",
+                    text = "当前缩放 $zoomPercent%",
                     style = TextStyle(fontSize = 13.sp, color = MUTED),
-                    modifier = Modifier.padding(horizontal = 2.dp),
+                    modifier = Modifier.padding(horizontal = 4.dp),
                 )
                 ReaderOptionChip("＋") { onZoomIn() }
             }
