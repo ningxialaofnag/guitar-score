@@ -55,7 +55,13 @@ import androidx.compose.ui.unit.sp
  * 这一文件只放纯展示 + 回调，不改任何看谱状态；状态归 ReaderScreen。
  */
 
-/** 顶栏：左返回，中间曲名 + 页码（不是胶囊），右批注 / 工具。 */
+/**
+ * 顶栏：左返回，中间曲名 + 页码（不是胶囊），右书签 / 批注 / 工具。
+ *
+ * 节拍器严格按 R2 的「不把工具常驻铺开」留在「工具」里；只有它真的在响时，
+ * 才在工具钮左边出现一个绿色的运行态入口——面板会自动收起，不能让人听得到却找不到它，
+ * 也避免把未启动的调音器/节拍器重新变成一排常驻按钮。
+ */
 @Composable
 internal fun ReaderTopBar(
     title: String,
@@ -64,9 +70,11 @@ internal fun ReaderTopBar(
     contextLabel: String? = null,
     annotationMode: Boolean,
     bookmarked: Boolean,
+    metronomeRunning: Boolean = false,
     onBack: () -> Unit,
     onAnnotation: () -> Unit,
     onBookmark: () -> Unit,
+    onMetronome: () -> Unit = {},
     onPages: () -> Unit,
     onTools: () -> Unit,
 ) {
@@ -129,6 +137,9 @@ internal fun ReaderTopBar(
             description = if (annotationMode) "退出批注" else "批注",
             icon = AppIcon.PEN,
         )
+        if (metronomeRunning) {
+            MetronomeIconButton(running = true, onClick = onMetronome)
+        }
         ChromeIconButton(onClick = onTools, description = "工具", icon = AppIcon.MORE)
     }
 }
@@ -199,6 +210,7 @@ internal fun ReaderToolsOverlay(
     onAudioTrack: () -> Unit,
     onTuner: () -> Unit,
     onMetronome: () -> Unit,
+    metronomeRunning: Boolean = false,
     onDisplayOptions: () -> Unit,
     onOriginal: () -> Unit,
     onPages: () -> Unit,
@@ -297,7 +309,12 @@ internal fun ReaderToolsOverlay(
 
                     ToolsSectionLabel("工具")
                     ToolsItem("调音器", onClick = onTuner)
-                    ToolsItem("节拍器", onClick = onMetronome)
+                    ToolsItem(
+                        label = "节拍器",
+                        detail = if (metronomeRunning) "正在响" else null,
+                        active = metronomeRunning,
+                        onClick = onMetronome,
+                    )
                     ToolsItem("显示选项", onClick = onDisplayOptions)
                     if (hasLinkedOriginal) {
                         ToolsItem(

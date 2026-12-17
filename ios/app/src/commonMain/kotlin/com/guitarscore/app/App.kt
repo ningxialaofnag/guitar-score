@@ -4435,6 +4435,7 @@ private fun ReaderScreen(
                 contextLabel = setlistRun?.contextLabel,
                 annotationMode = annotationMode,
                 bookmarked = pageIndex in bookmarkedPages,
+                metronomeRunning = metronomeRunning,
                 onBack = { requestReaderBack() },
                 onAnnotation = {
                     bookmarksVisible = false
@@ -4448,6 +4449,13 @@ private fun ReaderScreen(
                     if (next) exitPractice()
                 },
                 onBookmark = { toggleBookmarkAt(pageIndex) },
+                onMetronome = {
+                    bookmarksVisible = false
+                    toolsVisible = false
+                    displayOptionsVisible = false
+                    pauseTrackAudio()
+                    onOpenMetronome()
+                },
                 onPages = { bookmarksVisible = true },
                 onTools = {
                     bookmarksVisible = false
@@ -4774,6 +4782,7 @@ private fun ReaderScreen(
                                 original.linkedScoreForPage(pageIndex)?.let { pageIndex }
                                     ?: original.linkedScorePage
                             },
+                            metronomeRunning = metronomeRunning,
                             onPerformance = {
                                 toolsVisible = false
                                 exitPractice()
