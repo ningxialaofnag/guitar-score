@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -104,6 +105,8 @@ internal fun SetlistsScreen(
     onOpenSetlist: (String) -> Unit,
     onOpenMember: (String) -> Unit,
     onSetlistsChange: (List<Setlist>) -> Unit,
+    homeScrollState: ScrollState,
+    detailScrollState: ScrollState,
 ) {
     val items = remember(entries, originalEntries, translationMode, translations) {
         setlistItemViews(entries, originalEntries, translationMode, translations)
@@ -118,6 +121,7 @@ internal fun SetlistsScreen(
             onBackToLibrary = onBackToLibrary,
             onOpenSetlist = onOpenSetlist,
             onSetlistsChange = onSetlistsChange,
+            scrollState = homeScrollState,
         )
     } else {
         SetlistDetail(
@@ -129,6 +133,7 @@ internal fun SetlistsScreen(
             onClose = onCloseSetlist,
             onOpenMember = onOpenMember,
             onSetlistsChange = onSetlistsChange,
+            scrollState = detailScrollState,
         )
     }
 }
@@ -140,6 +145,7 @@ private fun SetlistHome(
     onBackToLibrary: () -> Unit,
     onOpenSetlist: (String) -> Unit,
     onSetlistsChange: (List<Setlist>) -> Unit,
+    scrollState: ScrollState,
 ) {
     var creating by remember { mutableStateOf(false) }
     Box(
@@ -206,7 +212,7 @@ private fun SetlistHome(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     for (setlist in setlists) {
@@ -285,6 +291,7 @@ private fun SetlistDetail(
     onClose: () -> Unit,
     onOpenMember: (String) -> Unit,
     onSetlistsChange: (List<Setlist>) -> Unit,
+    scrollState: ScrollState,
 ) {
     var editing by remember(setlist.id) { mutableStateOf(false) }
     var adding by remember(setlist.id) { mutableStateOf(false) }
@@ -383,7 +390,7 @@ private fun SetlistDetail(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     for ((index, item) in visibleItems.withIndex()) {

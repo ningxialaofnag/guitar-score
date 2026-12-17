@@ -565,10 +565,24 @@ private fun GuitarScoreAppContent(
     var selectedId by remember { mutableStateOf(initialScoreId) }
     var showSetlists by remember { mutableStateOf(false) }
     var activeSetlistId by remember { mutableStateOf<String?>(null) }
+    // R28：列表在进入下一层时会被移出组合；滚动位置由根持有，返回时仍在原处。
+    // 与 libraryFilter/query/sort/view 一样属于「返回上下文」，不随子页销毁。
+    val libraryScrollState = rememberScrollState()
+    val setlistHomeScrollState = rememberScrollState()
+    val setlistDetailScrollState = rememberScrollState()
+    val settingsScrollState = rememberScrollState()
+    LaunchedEffect(activeSetlistId) {
+        // 换一张曲目单先回到开头；从看谱页返回同一张单时 id 不变，仍保留读到的位置。
+        if (activeSetlistId != null) setlistDetailScrollState.scrollTo(0)
+    }
     var pendingReaderRunLanding by remember { mutableStateOf<PendingReaderRunLanding?>(null) }
     var audioCheck by remember { mutableStateOf(initialAudioCheck) }
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
+    LaunchedEffect(showSettings) {
+        // 从曲库重新进入设置从开头看；设置 → 关于 → 返回时 showSettings 不变，不回顶。
+        if (showSettings) settingsScrollState.scrollTo(0)
+    }
     var tunerOpen by remember { mutableStateOf(initialTuner) }
     var metronomeOpen by remember { mutableStateOf(initialMetronome && !initialMetronomeStart) }
     var omrState by remember { mutableStateOf<OmrUiState?>(null) }
@@ -1306,6 +1320,7 @@ private fun GuitarScoreAppContent(
             onSelectAppearance = onSelectAppearance,
             onAbout = { showAbout = true },
             onBack = { showSettings = false },
+            scrollState = settingsScrollState,
         )
         return
     }
@@ -1907,6 +1922,8 @@ private fun GuitarScoreAppContent(
                 openSetlistMember(memberId)
             },
             onSetlistsChange = storeSetlists,
+            homeScrollState = setlistHomeScrollState,
+            detailScrollState = setlistDetailScrollState,
         )
     } else if (selected == null) {
         LibraryHome(
@@ -2197,6 +2214,7 @@ private fun GuitarScoreAppContent(
                 activeSetlistId = null
                 showSetlists = true
             },
+            scrollState = libraryScrollState,
         )
     } else {
         ReaderScreen(

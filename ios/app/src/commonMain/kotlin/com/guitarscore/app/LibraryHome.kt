@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -137,6 +137,7 @@ internal fun LibraryHome(
     onRecognitionImport: () -> Unit,
     onSettings: () -> Unit,
     onSetlists: () -> Unit,
+    scrollState: ScrollState,
 ) {
     val needle = librarySearchText(query.trim())
     val visibleEntries = entries
@@ -315,7 +316,7 @@ internal fun LibraryHome(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(scrollState),
             ) {
                 // 与旧版一致：视图/筛选/排序/搜索变化时整体换一棵子树。
                 // Compose iOS 在只换分支、复用无 key 子节点时会在 LayoutNode.onChildRemoved
