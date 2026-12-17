@@ -134,7 +134,7 @@ internal fun ReaderDisplayOptionsOverlay(
 
             Spacer(Modifier.height(16.dp))
             BasicText(
-                text = "轻点中间显示/隐藏工具栏 · 轻点左右翻页 · 轻扫翻页 · 长按进入批注",
+                text = "轻点中间显示/隐藏工具栏 · 轻点左右翻页 · 长按进入批注 · 点当前页页码可跳页和看书签",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }

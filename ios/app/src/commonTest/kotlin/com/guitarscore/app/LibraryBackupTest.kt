@@ -105,6 +105,7 @@ class LibraryBackupTest {
                 defaultSpeed = 0.75,
                 loopPlayback = true,
             ),
+            bookmarks = mapOf("mx-1" to setOf(0, 2)),
         )
         val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
 
@@ -123,6 +124,7 @@ class LibraryBackupTest {
         assertEquals("bilingual", decoded.settings.translationModeWire)
         assertEquals(0.75, decoded.settings.defaultSpeed)
         assertEquals(true, decoded.settings.loopPlayback)
+        assertEquals(mapOf("mx-1" to setOf(0, 2)), decoded.bookmarks)
     }
 
     @Test
@@ -131,6 +133,8 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nSCORE YQ==\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nSCORE !!! !!!\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nUNKNOWN x\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nBOOKMARK !!! 1\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nBOOKMARK YQ== -1\n".encodeToByteArray()))
         assertTrue(LibraryBackup.decode("GSBK1\n".encodeToByteArray()) != null)
     }
 
@@ -196,6 +200,32 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 maroon original 1.0 0\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 system original NaN 0\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 system unknown 1.0 0\n".encodeToByteArray()))
+    }
+
+    @Test
+    fun restoreMergesBookmarksWithoutDroppingLocalOnes() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val scoreId = UserLibrary(BackupMemoryUserStore()).importScore(scoreBytes).id
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderBookmarks = encodeReaderBookmarks(mapOf(scoreId to setOf(3))),
+        )
+        val bundle = BackupBundle(
+            scores = listOf(BackupScore(scoreId, scoreBytes)),
+            bookmarks = mapOf(scoreId to setOf(0, 2)),
+        )
+        val report = LibraryBackup.restore(
+            bundle = bundle,
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(2, report.bookmarks)
+        assertEquals(
+            setOf(0, 2, 3),
+            decodeReaderBookmarks(settings.loadReaderBookmarks())[scoreId],
+        )
     }
 
     @Test
@@ -275,6 +305,7 @@ class LibraryBackupTest {
         val library = UserLibrary(BackupMemoryUserStore())
         val originals = OriginalLibrary(BackupMemoryOriginalStore())
         val annotations = BackupMemoryAnnotationStore()
+        val settings = InMemoryScoreAnnotationSettings()
         val bundle = BackupBundle(
             scores = listOf(BackupScore(legacyId, legacyBytes)),
             originals = listOf(BackupOriginal("old-original", "scan.png", byteArrayOf(5, 6, 7))),
@@ -282,6 +313,7 @@ class LibraryBackupTest {
             annotations = listOf(
                 BackupAnnotation(legacyId, com.guitarscore.app.annotation.AnnotationCodec.encode(AnnotationDocument(legacyId))),
             ),
+            bookmarks = mapOf(legacyId to setOf(1, 4)),
         )
 
         val report = LibraryBackup.restore(
@@ -289,7 +321,7 @@ class LibraryBackupTest {
             library,
             originals,
             annotations,
-            InMemoryScoreAnnotationSettings(),
+            settings,
         )
 
         assertTrue(report.ok, report.errors.toString())
@@ -299,6 +331,7 @@ class LibraryBackupTest {
         assertTrue(imported.id.startsWith("legacy-"), "迁移后的 id 应是安全的内容绑定 id：${imported.id}")
         assertEquals(imported.id, originals.entries().single().linkedScoreId, "SourceLink 应改指向迁移后的 score_id")
         assertNotNull(annotations.load(imported.id), "批注应跟随迁移后的 score_id")
+        assertEquals(setOf(1, 4), decodeReaderBookmarks(settings.loadReaderBookmarks())[imported.id], "书签应跟随迁移后的 score_id")
     }
 
     @Test

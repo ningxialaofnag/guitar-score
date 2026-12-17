@@ -76,6 +76,12 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(page.coerceAtLeast(0).toString(), forKey = originalPageKey(originalId))
     }
 
+    override fun loadReaderBookmarks(): String? = defaults.stringForKey(READER_BOOKMARKS_KEY)
+
+    override fun saveReaderBookmarks(text: String) {
+        defaults.setObject(text, forKey = READER_BOOKMARKS_KEY)
+    }
+
     override fun loadAppearance(): String =
         defaults.stringForKey(APPEARANCE_KEY) ?: AppAppearance.SYSTEM.wire
 
@@ -95,6 +101,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val TRANSLATION_CACHE_KEY: String = "com.guitarscore.translation.cache"
         const val APPEARANCE_KEY: String = "com.guitarscore.appearance"
         const val ORIGINAL_PAGE_PREFIX: String = "com.guitarscore.original.page."
+        const val READER_BOOKMARKS_KEY: String = "com.guitarscore.reader.bookmarks"
     }
 }
 

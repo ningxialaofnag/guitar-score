@@ -13,6 +13,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private val originalPages = mutableMapOf<String, Int>()
     private var defaultSpeed: Double = 1.0
     private var loopPlayback: Boolean = false
+    private var readerBookmarks: String? = null
 
     override fun load(): AnnotationLevel = level
 
@@ -49,6 +50,12 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveOriginalPage(originalId: String, page: Int) {
         originalPages[originalId] = page.coerceAtLeast(0)
+    }
+
+    override fun loadReaderBookmarks(): String? = readerBookmarks
+
+    override fun saveReaderBookmarks(text: String) {
+        readerBookmarks = text
     }
 }
 

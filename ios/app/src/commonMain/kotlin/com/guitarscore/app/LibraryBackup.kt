@@ -64,6 +64,11 @@ object LibraryBackup {
                 "ANNOTATION ${b64(annotation.scoreId)} ${b64(annotation.text.encodeToByteArray())}",
             )
         }
+        for ((scoreId, pages) in bundle.bookmarks.entries.sortedBy { it.key }) {
+            val valid = pages.filter { it >= 0 }.distinct().sorted()
+            if (scoreId.isEmpty() || valid.isEmpty()) continue
+            appendLine("BOOKMARK ${b64(scoreId)} ${valid.joinToString(",")}")
+        }
     }.encodeToByteArray()
 
     /** 任何格式错误、截断、Base64 失败都返回 null，调用方提示“不是有效备份”而不是半恢复。 */
@@ -76,6 +81,7 @@ object LibraryBackup {
         val originals = ArrayList<BackupOriginal>()
         val links = LinkedHashMap<String, String>()
         val annotations = ArrayList<BackupAnnotation>()
+        val bookmarks = LinkedHashMap<String, Set<Int>>()
         for (raw in lines.drop(1)) {
             val line = raw.trimEnd('\r')
             if (line.isBlank()) continue
@@ -148,6 +154,14 @@ object LibraryBackup {
                         ),
                     )
                 }
+                "BOOKMARK" -> {
+                    require(parts.size == 3) { "bad BOOKMARK" }
+                    val scoreId = unb64Text(parts[1])
+                    require(scoreId.isNotEmpty()) { "empty bookmark score id" }
+                    val pages = parts[2].split(',').map { it.toInt() }
+                    require(pages.isNotEmpty() && pages.all { it >= 0 }) { "bad bookmark page" }
+                    bookmarks[scoreId] = bookmarks[scoreId].orEmpty() + pages
+                }
                 else -> error("unknown record")
             }
         }
@@ -157,6 +171,7 @@ object LibraryBackup {
             links = links,
             annotations = annotations,
             settings = settings,
+            bookmarks = bookmarks,
         )
     }.getOrNull()
 
@@ -200,6 +215,7 @@ object LibraryBackup {
                 defaultSpeed = settings.loadDefaultSpeed(),
                 loopPlayback = settings.loadLoopPlayback(),
             ),
+            bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()),
         )
     }
 
@@ -279,6 +295,22 @@ object LibraryBackup {
                 .onSuccess { if (it) restoredAnnotations += 1 else errors.add("批注 ${doc.scoreId}：写入失败") }
                 .onFailure { errors.add("批注 ${doc.scoreId}：${it.message ?: "写入失败"}") }
         }
+        // R17：书签也是用户数据，跟谱走；迁移过的 score_id 同样重指向。
+        var restoredBookmarks = 0
+        val mergedBookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()).toMutableMap()
+        for ((oldScoreId, pages) in bundle.bookmarks) {
+            val mappedScoreId = scoreIdMap[oldScoreId] ?: oldScoreId
+            val existing = mergedBookmarks[mappedScoreId].orEmpty()
+            val merged = existing + pages.filter { it >= 0 }
+            if (merged.isNotEmpty()) {
+                mergedBookmarks[mappedScoreId] = merged
+                restoredBookmarks += pages.count { it >= 0 }
+            }
+        }
+        if (restoredBookmarks > 0) {
+            runCatching { settings.saveReaderBookmarks(encodeReaderBookmarks(mergedBookmarks)) }
+                .onFailure { errors.add("书签：${it.message ?: "保存失败"}") }
+        }
         var settingsRestored = 0
         bundle.settings.annotationLevelWire?.let { wire ->
             runCatching { settings.save(annotationLevelFromWire(wire)) }
@@ -323,6 +355,7 @@ object LibraryBackup {
             settings = settingsRestored,
             migratedScores = migratedScores,
             errors = errors,
+            bookmarks = restoredBookmarks,
         )
     }
 
@@ -372,6 +405,8 @@ data class BackupBundle(
     val links: Map<String, String> = emptyMap(),
     val annotations: List<BackupAnnotation> = emptyList(),
     val settings: BackupSettings = BackupSettings(),
+    /** R17：score id → 0 起书签页号；旧备份没有这些记录时为空。 */
+    val bookmarks: Map<String, Set<Int>> = emptyMap(),
 )
 
 data class BackupRestoreReport(
@@ -383,6 +418,8 @@ data class BackupRestoreReport(
     val errors: List<String>,
     /** R-2：旧备份中非白名单/大小写冲突的 score_id 已改写成安全 id 的曲目数。 */
     val migratedScores: Int = 0,
+    /** R17：从备份写回的书签页数（与已有书签合并，不删除本地其它书签）。 */
+    val bookmarks: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

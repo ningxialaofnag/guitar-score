@@ -71,6 +71,14 @@ interface ScoreAnnotationSettings {
     fun saveOriginalPage(originalId: String, page: Int) {}
 
     /**
+     * R17：看谱页书签的 [encodeReaderBookmarks] 文本；从没加过时返回 null。
+     * 只存书签本身（score id → 0 起页号），不改乐谱、不进排版。
+     */
+    fun loadReaderBookmarks(): String? = null
+
+    fun saveReaderBookmarks(text: String) {}
+
+    /**
      * 产品化 R9：界面明暗。存 [AppAppearance.wire]；从未设置过时跟随系统，
      * 未知值同样回退跟随系统（设置存储被改坏也不应锁死外观）。
      */
@@ -141,6 +149,7 @@ class InMemoryScoreAnnotationSettings(
     initialDefaultSpeed: Double = 1.0,
     initialLoopPlayback: Boolean = false,
     initialAppearance: AppAppearance = AppAppearance.SYSTEM,
+    initialReaderBookmarks: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -154,6 +163,7 @@ class InMemoryScoreAnnotationSettings(
         if (initialTranslationCache.isEmpty()) null else text
     }
     private val originalPages = mutableMapOf<String, Int>()
+    private var readerBookmarks: String? = initialReaderBookmarks
 
     override fun load(): AnnotationLevel = level
 
@@ -208,5 +218,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveOriginalPage(originalId: String, page: Int) {
         originalPages[originalId] = page.coerceAtLeast(0)
+    }
+
+    override fun loadReaderBookmarks(): String? = readerBookmarks
+
+    override fun saveReaderBookmarks(text: String) {
+        readerBookmarks = text
     }
 }

@@ -53,8 +53,11 @@ internal fun ReaderTopBar(
     title: String,
     pageLabel: String?,
     annotationMode: Boolean,
+    bookmarked: Boolean,
     onBack: () -> Unit,
     onAnnotation: () -> Unit,
+    onBookmark: () -> Unit,
+    onPages: () -> Unit,
     onTools: () -> Unit,
 ) {
     Row(
@@ -76,13 +79,30 @@ internal fun ReaderTopBar(
             )
             if (pageLabel != null) {
                 Spacer(Modifier.height(1.dp))
-                BasicText(
-                    text = pageLabel,
-                    style = TextStyle(fontSize = 12.sp, color = MUTED),
-                    maxLines = 1,
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(role = Role.Button, onClick = onPages)
+                        .semantics {
+                            contentDescription = "页码与书签，$pageLabel"
+                        }
+                        .padding(horizontal = 12.dp, vertical = 1.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(
+                        text = pageLabel,
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                        maxLines = 1,
+                    )
+                }
             }
         }
+        ChromeIconButton(
+            onClick = onBookmark,
+            active = bookmarked,
+            description = if (bookmarked) "取消本页书签" else "给本页加书签",
+            icon = AppIcon.BOOKMARK,
+        )
         ChromeIconButton(
             onClick = onAnnotation,
             active = annotationMode,
@@ -127,6 +147,7 @@ internal fun ReaderToolsOverlay(
     onMetronome: () -> Unit,
     onDisplayOptions: () -> Unit,
     onOriginal: () -> Unit,
+    onPages: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     ToolPanelScrim(onDismiss = onDismiss) {
@@ -141,6 +162,7 @@ internal fun ReaderToolsOverlay(
         Spacer(Modifier.height(8.dp))
 
         ToolsSectionLabel("看谱")
+        ToolsItem("页码与书签", onClick = onPages)
         ToolsItem("演奏模式", onClick = onPerformance)
         ToolsItem(
             label = if (editMode) "指法编辑 · 进行中" else "指法编辑",
@@ -224,6 +246,8 @@ internal fun ReaderBottomBar(
     playing: Boolean,
     audioReady: Boolean,
     audioError: String?,
+    bookmarkedPages: Set<Int> = emptySet(),
+    onOpenNavigator: () -> Unit = {},
     onSelectPage: (Int) -> Unit,
     onPlayPause: () -> Unit,
 ) {
@@ -237,34 +261,57 @@ internal fun ReaderBottomBar(
             if (pageCount in 1..10) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     for (i in 0 until pageCount) {
+                        val isCurrent = i == pageIndex
+                        val isBookmarked = i in bookmarkedPages
                         Box(
                             modifier = Modifier
                                 .size(24.dp)
-                                .clickable { onSelectPage(i) }
+                                .clickable {
+                                    if (isCurrent) onOpenNavigator() else onSelectPage(i)
+                                }
                                 .semantics {
-                                    contentDescription = if (i == pageIndex) {
-                                        "第 ${i + 1} 页，当前页"
-                                    } else {
-                                        "第 ${i + 1} 页"
+                                    contentDescription = buildString {
+                                        append("第 ${i + 1} 页")
+                                        if (isCurrent) append("，当前页")
+                                        if (isBookmarked) append("，有书签")
+                                        if (isCurrent) append("，打开页码与书签")
                                     }
                                 },
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .width(if (i == pageIndex) 22.dp else 8.dp)
+                                    .width(if (isCurrent) 22.dp else 8.dp)
                                     .height(8.dp)
                                     .clip(RoundedCornerShape(999.dp))
-                                    .background(if (i == pageIndex) INK else TRACK),
+                                    .background(
+                                        when {
+                                            isBookmarked -> ACCENT
+                                            isCurrent -> INK
+                                            else -> TRACK
+                                        },
+                                    ),
                             )
                         }
                     }
                 }
             } else {
-                BasicText(
-                    text = "${pageIndex + 1} / $pageCount",
-                    style = TextStyle(fontSize = 13.sp, color = MUTED),
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(CONTROL_BG)
+                        .clickable(role = Role.Button, onClick = onOpenNavigator)
+                        .semantics {
+                            contentDescription = "第 ${pageIndex + 1} / $pageCount 页，打开页码与书签"
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(
+                        text = "${pageIndex + 1} / $pageCount",
+                        style = TextStyle(fontSize = 13.sp, color = MUTED),
+                    )
+                }
             }
             Spacer(Modifier.width(14.dp))
             ReaderPlayButton(playing = playing, enabled = audioReady, onClick = onPlayPause)

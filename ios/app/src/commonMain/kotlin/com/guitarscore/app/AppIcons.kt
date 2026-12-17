@@ -47,6 +47,7 @@ internal enum class AppIcon {
     CLEAR,
     BACK,
     PEN,
+    BOOKMARK,
     MORE,
     PLUS,
     PLAY,
@@ -215,6 +216,18 @@ internal fun DrawScope.drawAppIcon(icon: AppIcon, color: Color) {
                 close()
             }
             line(6.4f, 14.6f, 9.4f, 17.6f)
+        }
+
+        AppIcon.BOOKMARK -> {
+            // 一条下缘缺口朝下的书签带：看谱顶栏的「本页书签」与页码面板都认这一形。
+            path {
+                moveTo(7.0f * unit, 4.4f * unit)
+                lineTo(17.0f * unit, 4.4f * unit)
+                lineTo(17.0f * unit, 20.2f * unit)
+                lineTo(12.0f * unit, 16.1f * unit)
+                lineTo(7.0f * unit, 20.2f * unit)
+                close()
+            }
         }
 
         AppIcon.MORE -> {

@@ -738,7 +738,7 @@ private fun GuitarScoreAppContent(
                     backupBusy = false
                     backupMessage = buildString {
                         append("已恢复备份：${report.scores} 首乐谱、${report.originals} 份原谱、")
-                        append("${report.annotations} 份批注、${report.settings} 项设置")
+                        append("${report.annotations} 份批注、${report.bookmarks} 个书签、${report.settings} 项设置")
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }
@@ -2008,6 +2008,7 @@ private fun GuitarScoreAppContent(
             entry = selected,
             displayTitle = libraryCardTitle(selected, translationMode, translationCache[selected.id]),
             library = library,
+            settings = annotationSettings,
             autoplay = autoplay,
             initialPerformance = initialPerformance,
             initialPerformanceLocked = initialPerformanceLocked,
@@ -3069,6 +3070,7 @@ private fun ReaderScreen(
     /** 顶栏曲名：走与曲库卡面同一套元数据语言（原文 / 中英对照 / 只中文）。 */
     displayTitle: String,
     library: UserLibrary,
+    settings: ScoreAnnotationSettings,
     autoplay: Boolean,
     initialPerformance: Boolean,
     initialPerformanceLocked: Boolean,
@@ -3104,6 +3106,27 @@ private fun ReaderScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var pageIndex by remember { mutableStateOf(initialPage.coerceAtLeast(0)) }
+    // R17：页书签（score id → 0 起页号）从轻量存储读入；加删都即时写回。
+    var bookmarksByScore by remember(entry.id) {
+        mutableStateOf(decodeReaderBookmarks(settings.loadReaderBookmarks()))
+    }
+    var bookmarksVisible by remember(entry.id) { mutableStateOf(false) }
+    var bookmarkNotice by remember(entry.id) { mutableStateOf<String?>(null) }
+    fun persistBookmarks(next: Map<String, Set<Int>>) {
+        bookmarksByScore = next
+        settings.saveReaderBookmarks(encodeReaderBookmarks(next))
+    }
+    fun toggleBookmarkAt(page: Int) {
+        val count = document?.pageCount ?: return
+        val wasBookmarked = page in readerBookmarksFor(bookmarksByScore, entry.id, count)
+        persistBookmarks(toggleReaderBookmark(bookmarksByScore, entry.id, page, count))
+        bookmarkNotice = if (wasBookmarked) "已移除第 ${page + 1} 页书签" else "已加入书签：第 ${page + 1} 页"
+    }
+    LaunchedEffect(bookmarkNotice) {
+        val notice = bookmarkNotice ?: return@LaunchedEffect
+        delay(3000)
+        if (bookmarkNotice == notice) bookmarkNotice = null
+    }
     // F-1 / forScore：默认不显示工具栏，把面积全部让给谱面；轻点中间显示/收起，双击中间显示选项。
     var chromeVisible by remember(entry.id) { mutableStateOf(false) }
     var displayOptionsVisible by remember(entry.id) { mutableStateOf(false) }
@@ -3115,8 +3138,12 @@ private fun ReaderScreen(
     /** 产品化 R2：「工具」浮层（模式/播放设置/调音器/节拍器/显示选项/原谱）。 */
     var toolsVisible by remember(entry.id) { mutableStateOf(false) }
     // P2-2：Android 返回键先关显示选项浮层，不要直接退出整首曲子的看谱页。
-    PlatformBackHandler(enabled = (displayOptionsVisible || toolsVisible) && !modalOverlayOpen) {
-        if (toolsVisible) toolsVisible = false else displayOptionsVisible = false
+    PlatformBackHandler(enabled = (displayOptionsVisible || toolsVisible || bookmarksVisible) && !modalOverlayOpen) {
+        when {
+            bookmarksVisible -> bookmarksVisible = false
+            toolsVisible -> toolsVisible = false
+            else -> displayOptionsVisible = false
+        }
     }
     var player by remember { mutableStateOf<PlaybackPlayer?>(null) }
     var audioReady by remember { mutableStateOf(false) }
@@ -3179,9 +3206,10 @@ private fun ReaderScreen(
     // 用户反馈（2026-12-16）：看谱只竖屏、一次一整页；横屏不再进入双页对开。
     // 单页仍是唯一可见页，批注撤销/清除与页码都按它算。
     val visiblePages = ReaderSpread.visiblePages(pageIndex, document?.pageCount ?: 0, spread = false)
+    val bookmarkedPages = readerBookmarksFor(bookmarksByScore, entry.id, document?.pageCount ?: 0)
     // forScore 的隐形手势只在纯看谱时生效；批注、编辑、校准各自处理触摸。
     val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode && !modalOverlayOpen &&
-        !toolsVisible && !displayOptionsVisible
+        !toolsVisible && !displayOptionsVisible && !bookmarksVisible
     val turnReaderPage: (ReaderTapZone) -> Unit = { zone ->
         val doc = document
         if (doc != null) {
@@ -3655,8 +3683,10 @@ private fun ReaderScreen(
                 title = displayTitle,
                 pageLabel = document?.let { ReaderSpread.pageLabel(pageIndex, it.pageCount, spread = false) },
                 annotationMode = annotationMode,
+                bookmarked = pageIndex in bookmarkedPages,
                 onBack = onBack,
                 onAnnotation = {
+                    bookmarksVisible = false
                     // 批注与编辑/校准互斥：打开批注就退出它们，几个模式不抢同一块谱面。
                     val next = !annotationMode
                     annotationMode = next
@@ -3664,7 +3694,12 @@ private fun ReaderScreen(
                     if (next && editMode) editMode = false
                     if (next) exitPractice()
                 },
-                onTools = { toolsVisible = true },
+                onBookmark = { toggleBookmarkAt(pageIndex) },
+                onPages = { bookmarksVisible = true },
+                onTools = {
+                    bookmarksVisible = false
+                    toolsVisible = true
+                },
             )
             if (queue.jobs.isNotEmpty()) {
                 Box(Modifier.padding(horizontal = 18.dp, vertical = 2.dp)) {
@@ -4013,8 +4048,30 @@ private fun ReaderScreen(
                                 toolsVisible = false
                                 linkedOriginal?.let(onOpenOriginal)
                             },
+                            onPages = {
+                                toolsVisible = false
+                                bookmarksVisible = true
+                            },
                             onDismiss = { toolsVisible = false },
                         )
+                    }
+                    if (bookmarksVisible) {
+                        ReaderNavigatorOverlay(
+                            pageIndex = pageIndex,
+                            pageCount = doc.pageCount,
+                            bookmarkedPages = bookmarkedPages,
+                            onSelectPage = { target ->
+                                if (target in 0 until doc.pageCount) pageIndex = target
+                                bookmarksVisible = false
+                            },
+                            onToggleBookmark = { page -> toggleBookmarkAt(page) },
+                            onDismiss = { bookmarksVisible = false },
+                        )
+                    }
+                    bookmarkNotice?.let { note ->
+                        Box(modifier = Modifier.align(Alignment.TopCenter)) {
+                            ReaderBookmarkNotice(note)
+                        }
                     }
                 }
             }
@@ -4044,6 +4101,8 @@ private fun ReaderScreen(
                     playing = playing,
                     audioReady = audioReady,
                     audioError = audioError,
+                    bookmarkedPages = bookmarkedPages,
+                    onOpenNavigator = { bookmarksVisible = true },
                     onSelectPage = { target -> if (target in 0 until doc.pageCount) pageIndex = target },
                     onPlayPause = {
                         val p = player
