@@ -3,6 +3,7 @@ package com.guitarscore.app
 import com.guitarscore.app.annotation.AnnotationDocument
 import com.guitarscore.app.annotation.AnnotationStore
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -69,6 +70,10 @@ class LibraryDeletionTest {
         assertTrue(originals.link(original.id, imported.id))
         val annotations = DeletionAnnotationStore()
         assertTrue(annotations.save(AnnotationDocument(imported.id)))
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderBookmarks = encodeReaderBookmarks(mapOf(imported.id to setOf(0))),
+            initialReaderPositions = encodeReaderPositions(mapOf(imported.id to 1)),
+        )
 
         assertTrue(
             deleteScoreAndDependents(
@@ -76,11 +81,81 @@ class LibraryDeletionTest {
                 library = library,
                 originalLibrary = originals,
                 annotationStore = annotations,
+                settings = settings,
             ),
         )
         assertTrue(library.entries().isEmpty())
         assertNull(annotations.load(imported.id))
         assertNull(originals.entry(original.id)?.linkedScoreId)
         assertNotNull(originals.entry(original.id), "原乐谱归档不随指法谱删除")
+        assertTrue(decodeReaderBookmarks(settings.loadReaderBookmarks()).isEmpty())
+        assertTrue(decodeReaderPositions(settings.loadReaderPositions()).isEmpty())
+    }
+
+    @Test
+    fun deleteScoreClearsOnlyItsOwnStoredTraces() {
+        val target = "r59-target"
+        val other = "r59-other"
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderBookmarks = encodeReaderBookmarks(
+                mapOf(target to setOf(1, 3), other to setOf(0, 2)),
+            ),
+            initialReaderPositions = encodeReaderPositions(mapOf(target to 4, other to 1)),
+            initialScoreMetadataOverrides = encodeScoreMetadataOverrides(
+                mapOf(
+                    target to ScoreMetadataOverride(title = "旧书名", composer = "旧作曲家"),
+                    other to ScoreMetadataOverride(title = "另一首"),
+                ),
+            ),
+            initialHalfPageSplits = encodeReaderHalfPageSplits(
+                mapOf(target to mapOf(0 to 0.65f), other to mapOf(2 to 0.30f)),
+            ),
+            initialRecentlyOpened = encodeRecentlyOpened(
+                listOf(
+                    recentScoreKey(target),
+                    recentScoreKey(other),
+                    recentOriginalKey("keep-original"),
+                ),
+            ),
+        )
+
+        purgeDeletedScoreTraces(target, settings)
+
+        assertEquals(mapOf(other to setOf(0, 2)), decodeReaderBookmarks(settings.loadReaderBookmarks()))
+        assertEquals(mapOf(other to 1), decodeReaderPositions(settings.loadReaderPositions()))
+        assertEquals(
+            mapOf(other to ScoreMetadataOverride(title = "另一首")),
+            decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
+        )
+        assertEquals(
+            mapOf(other to mapOf(2 to 0.30f)),
+            decodeReaderHalfPageSplits(settings.loadHalfPageSplits()),
+        )
+        assertEquals(
+            listOf(recentScoreKey(other), recentOriginalKey("keep-original")),
+            decodeRecentlyOpened(settings.loadRecentlyOpened()),
+        )
+    }
+
+    @Test
+    fun deletingFirstScoreRemovesTheOnlyTraceInsteadOfLeavingAnEmptyRecord() {
+        val only = "r59-only"
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderBookmarks = encodeReaderBookmarks(mapOf(only to setOf(1))),
+            initialReaderPositions = encodeReaderPositions(mapOf(only to 7)),
+            initialScoreMetadataOverrides = encodeScoreMetadataOverrides(
+                mapOf(only to ScoreMetadataOverride(title = "仅此一首")),
+            ),
+            initialHalfPageSplits = encodeReaderHalfPageSplits(mapOf(only to mapOf(3 to 0.40f))),
+            initialRecentlyOpened = encodeRecentlyOpened(listOf(recentScoreKey(only))),
+        )
+
+        purgeDeletedScoreTraces(only, settings)
+
+        assertTrue(decodeReaderBookmarks(settings.loadReaderBookmarks()).isEmpty())
+        assertTrue(decodeReaderPositions(settings.loadReaderPositions()).isEmpty())
+        assertTrue(decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()).isEmpty())
+        assertTrue(decodeReaderHalfPageSplits(settings.loadHalfPageSplits()).isEmpty())
+        assertTrue(decodeRecentlyOpened(settings.loadRecentlyOpened()).isEmpty())
     }
 }

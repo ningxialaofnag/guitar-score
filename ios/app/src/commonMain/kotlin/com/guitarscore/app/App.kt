@@ -2155,16 +2155,23 @@ private fun GuitarScoreAppContent(
             onDelete = { entry ->
                 libraryError = null
                 scope.launch {
-                    // P2-3：删除指法谱时一并清掉它的批注与指向它的 SourceLink，
-                    // 否则同 score_id 重新导入/恢复备份会让旧批注复活、原谱仍显示“已识别”。
+                    // P2-3 / R59：删除指法谱时一并清掉它的批注、SourceLink，以及按谱保存的
+                    // 改名、书签、阅读进度、半页分隔与最近打开；否则同 score_id 重新导入
+                    // 会让旧批注和旧阅读痕迹复活、原谱仍显示“已识别”。
                     withContext(Dispatchers.Default) {
                         deleteScoreAndDependents(
                             scoreId = entry.id,
                             library = library,
                             originalLibrary = originalLibrary,
                             annotationStore = backupAnnotationStore,
+                            settings = annotationSettings,
                         )
                     }
+                    // 曲库当前的内存快照也要同步丢掉已删曲目的显示信息与最近顺序。
+                    metadataOverrides = decodeScoreMetadataOverrides(
+                        annotationSettings.loadScoreMetadataOverrides(),
+                    )
+                    recentlyOpened = decodeRecentlyOpened(annotationSettings.loadRecentlyOpened())
                     // R35：曲谱删掉后，只属于它的伴奏与翻页点也要清掉；否则同内容
                     // 的谱再次导入或恢复备份时，会复活一段已看不到出处的旧音频。
                     val audioTable =
