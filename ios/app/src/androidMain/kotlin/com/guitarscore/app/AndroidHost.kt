@@ -49,7 +49,7 @@ object AndroidHost {
     private val pendingPermissions = HashMap<Int, (Boolean) -> Unit>()
 
     /** 待写入的导出文件：用户选好位置后把 bytes 写进返回的 Uri。 */
-    private class PendingWrite(val bytes: ByteArray, val onResult: (ScoreExportResult) -> Unit)
+    private class PendingWrite(val bytes: ByteArray, val onResult: (ScoreExportOutcome) -> Unit)
 
     private val pendingWrites = HashMap<Int, PendingWrite>()
 
@@ -159,15 +159,15 @@ object AndroidHost {
         requestCode: Int,
         suggestedName: String,
         bytes: ByteArray,
-        onResult: (ScoreExportResult) -> Unit,
+        onResult: (ScoreExportOutcome) -> Unit,
     ) {
         val activity = currentActivity
         if (activity == null) {
-            onResult(ScoreExportResult.FAILED)
+            onResult(ScoreExportOutcome(ScoreExportResult.FAILED))
             return
         }
         if (pendingWrites.containsKey(requestCode)) {
-            onResult(ScoreExportResult.FAILED)
+            onResult(ScoreExportOutcome(ScoreExportResult.FAILED))
             return
         }
         pendingWrites[requestCode] = PendingWrite(bytes, onResult)
@@ -179,7 +179,7 @@ object AndroidHost {
         runCatching { activity.startActivityForResult(intent, requestCode) }
             .onFailure {
                 pendingWrites.remove(requestCode)
-                onResult(ScoreExportResult.FAILED)
+                onResult(ScoreExportOutcome(ScoreExportResult.FAILED))
             }
     }
 
@@ -263,7 +263,7 @@ object AndroidHost {
         pendingWrites.remove(requestCode)?.let { pending ->
             val uri = data?.data
             if (resultCode != Activity.RESULT_OK || uri == null) {
-                pending.onResult(ScoreExportResult.CANCELLED)
+                pending.onResult(ScoreExportOutcome(ScoreExportResult.CANCELLED))
                 return
             }
             thread(name = "guitar-score-export-$requestCode") {
@@ -274,9 +274,14 @@ object AndroidHost {
                         true
                     } ?: false
                 }.getOrDefault(false)
+                val savedName = if (ok) displayName(uri) else null
                 mainHandler.post {
                     pending.onResult(
-                        if (ok) ScoreExportResult.SAVED else ScoreExportResult.FAILED,
+                        if (ok) {
+                            ScoreExportOutcome(ScoreExportResult.SAVED, savedName)
+                        } else {
+                            ScoreExportOutcome(ScoreExportResult.FAILED)
+                        },
                     )
                 }
             }

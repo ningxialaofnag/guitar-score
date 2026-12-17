@@ -9,7 +9,7 @@ import java.io.File
 actual fun exportMusicXmlFile(
     fileName: String,
     bytes: ByteArray,
-    onResult: (ScoreExportResult) -> Unit,
+    onResult: (ScoreExportOutcome) -> Unit,
 ) {
     val safeName = fileName.substringAfterLast('/').substringAfterLast('\\')
         .ifBlank { "guitar-score.musicxml" }
@@ -18,5 +18,11 @@ actual fun exportMusicXmlFile(
         dir.mkdirs()
         File(dir, safeName).writeBytes(bytes)
     }.isSuccess
-    onResult(if (ok) ScoreExportResult.SAVED else ScoreExportResult.FAILED)
+    onResult(
+        if (ok) {
+            ScoreExportOutcome(ScoreExportResult.SAVED, safeName)
+        } else {
+            ScoreExportOutcome(ScoreExportResult.FAILED)
+        },
+    )
 }

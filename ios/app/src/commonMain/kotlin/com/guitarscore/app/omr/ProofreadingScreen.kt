@@ -61,12 +61,10 @@ import com.guitarscore.app.MUTED
 import com.guitarscore.app.ON_ACCENT
 import com.guitarscore.app.PAPER
 import com.guitarscore.app.PaperWorkbench
-import com.guitarscore.app.ScoreExportResult
 import com.guitarscore.app.SOFT_BG
 import com.guitarscore.app.SOFT_FG
 import com.guitarscore.app.SUCCESS
 import com.guitarscore.app.WARNING
-import com.guitarscore.app.exportMusicXmlFile
 import com.guitarscore.app.musicXmlExportFileName
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackPlayer

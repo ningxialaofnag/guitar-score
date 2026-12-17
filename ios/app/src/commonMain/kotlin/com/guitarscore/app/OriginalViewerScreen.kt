@@ -296,9 +296,9 @@ internal fun OriginalViewerScreen(
                     }
                     add(
                         LibraryMenuItem("导出原谱…") {
-                            exportMusicXmlFile(entry.name, bytes) { result ->
-                                exportMessage = when (result) {
-                                    ScoreExportResult.SAVED -> "已导出：${entry.name}"
+                            exportMusicXmlFile(entry.name, bytes) { outcome ->
+                                exportMessage = when (outcome.result) {
+                                    ScoreExportResult.SAVED -> exportedFileSavedMessage(outcome, entry.name)
                                     ScoreExportResult.CANCELLED -> null
                                     ScoreExportResult.FAILED -> "导出失败，请重试"
                                 }

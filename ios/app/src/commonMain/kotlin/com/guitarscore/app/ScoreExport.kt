@@ -1,13 +1,24 @@
 package com.guitarscore.app
 
 /**
- * 用户从 App 导出 MusicXML 的结果：系统的「保存到文件」面板取消与失败要分开处理，
+ * 用户从 App 把文件导出到系统「保存到文件」面板的结果：取消与失败要分开处理，
  * 界面在取消时不提示、失败时给重试提示。回调在平台主线程触发。
  */
 enum class ScoreExportResult { SAVED, CANCELLED, FAILED }
 
 /**
- * 平台缝：把一份 MusicXML 交给系统的「保存到文件」面板。
+ * 一次系统「保存到文件」的回执。
+ *
+ * [savedName] 是系统回调里最终落盘的文件名。用户可以在保存面板里改名，系统也可能
+ * 自动调整扩展名；不能拿调用方请求的建议文件名冒充实际文件名。只有保存成功时才有值。
+ */
+data class ScoreExportOutcome(
+    val result: ScoreExportResult,
+    val savedName: String? = null,
+)
+
+/**
+ * 平台缝：把一份文件交给系统的「保存到文件」面板（MusicXML、原谱 PDF、整库备份共用）。
  *
  * - iOS：先写临时文件，再弹 `UIDocumentPickerViewController(forExportingURLs:asCopy:)`，
  *   用户可存进「文件」App 的任意位置；
@@ -19,8 +30,19 @@ enum class ScoreExportResult { SAVED, CANCELLED, FAILED }
 expect fun exportMusicXmlFile(
     fileName: String,
     bytes: ByteArray,
-    onResult: (ScoreExportResult) -> Unit,
+    onResult: (ScoreExportOutcome) -> Unit,
 )
+
+/**
+ * 成功回执里展示的实际文件名：优先用系统回来的名字；旧平台实现或异常空值回退到
+ * 建议名。只用于界面文案，不参与任何路径拼接。
+ */
+fun exportedFileName(outcome: ScoreExportOutcome, suggestedName: String): String =
+    outcome.savedName?.trim()?.takeIf { it.isNotEmpty() } ?: suggestedName
+
+/** 曲库/原谱查看器共用的导出成功回执。 */
+fun exportedFileSavedMessage(outcome: ScoreExportOutcome, suggestedName: String): String =
+    "已导出 ${exportedFileName(outcome, suggestedName)}；可在「文件」App 里查看。"
 
 /** 文件名主体（不含 `.musicxml`）的最大字符数；过长在多数系统上会被截断或拒绝。 */
 const val MAX_EXPORT_NAME_CHARS = 60

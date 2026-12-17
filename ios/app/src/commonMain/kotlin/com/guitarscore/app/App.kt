@@ -651,9 +651,9 @@ private fun GuitarScoreAppContent(
                     }
                 }
                 prepared.onSuccess { (bytes, scoreCount, originalCount) ->
-                    exportMusicXmlFile("guitar-score-backup.gsbk", bytes) { result ->
+                    exportMusicXmlFile("guitar-score-backup.gsbk", bytes) { outcome ->
                         backupBusy = false
-                        backupMessage = when (result) {
+                        backupMessage = when (outcome.result) {
                             ScoreExportResult.SAVED ->
                                 if (scoreCount == 0 && originalCount == 0) {
                                     "备份已保存；当前没有你导入的乐谱或原谱"
@@ -1898,11 +1898,11 @@ private fun GuitarScoreAppContent(
                         sourceName = null,
                         fallbackId = entry.id,
                     )
-                    exportMusicXmlFile(name, bytes) { result ->
+                    exportMusicXmlFile(name, bytes) { outcome ->
                         libraryExportFailed = false
-                        when (result) {
+                        when (outcome.result) {
                             ScoreExportResult.SAVED -> {
-                                libraryExportMessage = "已导出 $name：在系统保存位置或「文件」App 里可以找到。"
+                                libraryExportMessage = exportedFileSavedMessage(outcome, name)
                             }
                             ScoreExportResult.CANCELLED -> {
                                 libraryExportMessage = null
@@ -1928,11 +1928,11 @@ private fun GuitarScoreAppContent(
                         libraryExportMessage = "导出失败：找不到原乐谱文件"
                         return@launch
                     }
-                    exportMusicXmlFile(original.name, bytes) { result ->
+                    exportMusicXmlFile(original.name, bytes) { outcome ->
                         libraryExportFailed = false
-                        when (result) {
+                        when (outcome.result) {
                             ScoreExportResult.SAVED ->
-                                libraryExportMessage = "已导出 ${original.name}：在系统保存位置或「文件」App 里可以找到。"
+                                libraryExportMessage = exportedFileSavedMessage(outcome, original.name)
                             ScoreExportResult.CANCELLED -> libraryExportMessage = null
                             ScoreExportResult.FAILED -> {
                                 libraryExportFailed = true

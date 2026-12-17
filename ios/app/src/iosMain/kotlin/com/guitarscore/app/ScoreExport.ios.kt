@@ -25,28 +25,30 @@ private var activeExportTempPath: String? = null
 private var exportBusy = false
 
 private class ScoreExportDelegate(
-    private val onResult: (ScoreExportResult) -> Unit,
+    private val onResult: (ScoreExportOutcome) -> Unit,
 ) : NSObject(), UIDocumentPickerDelegateProtocol {
 
     override fun documentPicker(
         controller: UIDocumentPickerViewController,
         didPickDocumentsAtURLs: List<*>,
     ) {
-        finish(ScoreExportResult.SAVED)
+        // 保存面板允许用户改名；回执必须说实际落盘的名字，不能复述我们建议的名字。
+        val savedName = (didPickDocumentsAtURLs.firstOrNull() as? NSURL)?.lastPathComponent
+        finish(ScoreExportOutcome(ScoreExportResult.SAVED, savedName))
     }
 
     override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
-        finish(ScoreExportResult.CANCELLED)
+        finish(ScoreExportOutcome(ScoreExportResult.CANCELLED))
     }
 
-    private fun finish(result: ScoreExportResult) {
+    private fun finish(outcome: ScoreExportOutcome) {
         activeExportDelegate = null
         // 临时文件只给系统拷贝用；选好位置后立刻删，用户拿到的是自己选的副本。
         activeExportTempPath?.let { path ->
             runCatching { NSFileManager.defaultManager.removeItemAtPath(path, error = null) }
         }
         activeExportTempPath = null
-        onResult(result)
+        onResult(outcome)
     }
 }
 
@@ -64,16 +66,16 @@ private fun nsDataFromBytes(bytes: ByteArray): NSData? {
 actual fun exportMusicXmlFile(
     fileName: String,
     bytes: ByteArray,
-    onResult: (ScoreExportResult) -> Unit,
+    onResult: (ScoreExportOutcome) -> Unit,
 ) {
     val root = appRootViewController
     if (root == null) {
-        onResult(ScoreExportResult.FAILED)
+        onResult(ScoreExportOutcome(ScoreExportResult.FAILED))
         return
     }
     if (activeExportDelegate != null || exportBusy) {
         // P2-8：导出 delegate/临时路径是单槽，已有面板时不要覆盖。
-        onResult(ScoreExportResult.FAILED)
+        onResult(ScoreExportOutcome(ScoreExportResult.FAILED))
         return
     }
     exportBusy = true
@@ -100,7 +102,7 @@ actual fun exportMusicXmlFile(
         dispatch_async(dispatch_get_main_queue()) {
             if (!wrote) {
                 exportBusy = false
-                onResult(ScoreExportResult.FAILED)
+                onResult(ScoreExportOutcome(ScoreExportResult.FAILED))
                 return@dispatch_async
             }
             exportBusy = false

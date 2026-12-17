@@ -7,7 +7,7 @@ package com.guitarscore.app
 actual fun exportMusicXmlFile(
     fileName: String,
     bytes: ByteArray,
-    onResult: (ScoreExportResult) -> Unit,
+    onResult: (ScoreExportOutcome) -> Unit,
 ) {
     AndroidHost.saveDocument(
         requestCode = AndroidHost.REQUEST_EXPORT_MUSICXML,

@@ -71,4 +71,29 @@ class ScoreExportTest {
         // .png 只对「来源文件名」剥离；标题里的点与缩写保持原样。
         assertEquals("Op. 60 No. 1.musicxml", musicXmlExportFileName("Op. 60 No. 1", "ignored.png", null))
     }
+
+    @Test
+    fun savedReceiptUsesTheNameReturnedByTheSystemAfterRename() {
+        // 用户在系统保存面板把 Adelita 改成 R14-renamed；回执不能继续说旧名字。
+        val outcome = ScoreExportOutcome(ScoreExportResult.SAVED, "R14-renamed.musicxml")
+        assertEquals("R14-renamed.musicxml", exportedFileName(outcome, "Adelita.musicxml"))
+        val message = exportedFileSavedMessage(outcome, "Adelita.musicxml")
+        assertTrue(message.contains("R14-renamed.musicxml"), message)
+        assertFalse(message.contains("Adelita"), message)
+        assertTrue(message.contains("「文件」App"), message)
+    }
+
+    @Test
+    fun missingOrBlankSavedNameFallsBackToTheSuggestedName() {
+        val suggested = "Adelita (Mazurca) — 教学改编.musicxml"
+        assertEquals(suggested, exportedFileName(ScoreExportOutcome(ScoreExportResult.SAVED), suggested))
+        assertEquals(
+            suggested,
+            exportedFileName(ScoreExportOutcome(ScoreExportResult.SAVED, "  \n "), suggested),
+        )
+        assertEquals(
+            "Prelude.musicxml",
+            exportedFileName(ScoreExportOutcome(ScoreExportResult.SAVED, " Prelude.musicxml "), suggested),
+        )
+    }
 }
