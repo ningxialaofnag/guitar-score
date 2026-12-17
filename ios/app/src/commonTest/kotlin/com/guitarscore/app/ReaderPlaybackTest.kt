@@ -133,11 +133,19 @@ class ReaderPlaybackTest {
     }
 
     @Test
-    fun loop_modes_cycle_in_order_and_offer_readable_labels() {
-        assertEquals(ReaderLoopMode.WHOLE, ReaderLoopMode.OFF.next())
-        assertEquals(ReaderLoopMode.PAGE, ReaderLoopMode.WHOLE.next())
-        assertEquals(ReaderLoopMode.OFF, ReaderLoopMode.PAGE.next())
+    fun loop_modes_are_explicit_choices_with_readable_labels() {
+        // R39：工具里直接列三项让用户选，不再用 next() 的隐藏轮转。
         assertEquals(listOf("关", "整曲", "本页"), ReaderLoopMode.entries.map { it.label })
+    }
+
+    @Test
+    fun speed_options_are_three_named_choices_and_the_reader_uses_the_same_steps() {
+        assertEquals(listOf(1.0, 0.75, 0.5), READER_SPEED_STEPS)
+        assertEquals(listOf("1.0×", "0.75×", "0.5×"), READER_SPEED_OPTIONS.map { it.label })
+        assertEquals(listOf("原速", "稍慢", "半速"), READER_SPEED_OPTIONS.map { it.name })
+        assertTrue(READER_SPEED_OPTIONS.all { it.detail.isNotBlank() })
+        assertEquals("0.8×", readerSpeedLabel(0.8), "循环提速后的小数也要能显示完整")
+        assertEquals("1.0×", readerSpeedLabel(1.0))
     }
 
     @Test

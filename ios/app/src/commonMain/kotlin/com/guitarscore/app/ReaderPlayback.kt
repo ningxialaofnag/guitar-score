@@ -4,6 +4,7 @@ import com.guitarscore.app.playback.PlaybackLoop
 import com.guitarscore.app.playback.PlaybackPlan
 import com.guitarscore.app.playback.PlaybackPlayer
 import com.guitarscore.app.playback.PlaybackState
+import kotlin.math.roundToInt
 
 /**
  * 产品化 R19：看谱页的播放围绕「当前页」工作。
@@ -11,7 +12,8 @@ import com.guitarscore.app.playback.PlaybackState
  * 之前的底部播放只会在整首开头起播：翻到第 2 页按播放会先跳回第 1 页，循环也只能
  * 整曲。用户拿着整页谱练当前这段时，这两个默认都不顺手。现在：
  * - 底部播放从当前页的第一条事件开始；暂停在当前页就接着播，翻到别页后则从新页开头；
- * - 工具里的「循环」在 关 → 整曲 → 本页 之间切换；本页循环只绕当前页的时间段；
+ * - 工具里的「循环」可选 关 / 整曲 / 本页（R39 起用明示选项页，不再逐次轮转）；
+ *   本页循环只绕当前页的时间段；
  * - 仍保留既有口径：每绕一遍 +0.05×，最高原速（只对开启循环时生效）。
  *
  * 这文件只做时间范围与状态决策；播放器、光标与翻页仍在 App.kt 里。
@@ -20,13 +22,31 @@ internal enum class ReaderLoopMode(val label: String) {
     OFF("关"),
     WHOLE("整曲"),
     PAGE("本页");
+}
 
-    /** 工具里一次点按的下一档：关 → 整曲 → 本页 → 关。 */
-    fun next(): ReaderLoopMode = when (this) {
-        OFF -> WHOLE
-        WHOLE -> PAGE
-        PAGE -> OFF
-    }
+/**
+ * R39：工具里的播放速度直接列出来让用户选，不再让一行「速度」点一下换一档。
+ * 选项同时在设置页与看谱工具里使用，档位和文案只维护这一份。
+ */
+internal data class ReaderSpeedOption(
+    val rate: Double,
+    val name: String,
+    val detail: String,
+) {
+    val label: String get() = readerSpeedLabel(rate)
+}
+
+internal val READER_SPEED_OPTIONS = listOf(
+    ReaderSpeedOption(1.0, "原速", "按乐谱原速度播放"),
+    ReaderSpeedOption(0.75, "稍慢", "放慢到四分之三"),
+    ReaderSpeedOption(0.5, "半速", "放慢到一半"),
+)
+
+internal val READER_SPEED_STEPS: List<Double> = READER_SPEED_OPTIONS.map { it.rate }
+
+internal fun readerSpeedLabel(rate: Double): String {
+    val hundredths = (rate * 100.0).roundToInt().coerceAtLeast(0)
+    return "${hundredths / 100}.${(hundredths % 100).toString().padStart(2, '0').trimEnd('0').ifEmpty { "0" }}×"
 }
 
 /** 当前页在演奏时间轴上的连续播放区间（秒，原速时间轴）。 */

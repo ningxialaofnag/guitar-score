@@ -206,14 +206,14 @@ internal fun SettingsScreen(
                     SettingsLabel("默认速度", "新打开一首谱面时的播放速度")
                     Spacer(Modifier.height(10.dp))
                     SettingsChoiceRow {
-                        for (rate in SETTINGS_SPEED_OPTIONS) {
-                            SettingsChip(speedOptionLabel(rate), kotlin.math.abs(rate - defaultSpeed) < 0.001) {
+                        for (rate in READER_SPEED_STEPS) {
+                            SettingsChip(readerSpeedLabel(rate), kotlin.math.abs(rate - defaultSpeed) < 0.001) {
                                 onSelectDefaultSpeed(rate)
                             }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    SettingsCaption("看谱时可在 ⋯ → 工具 里临时调整，不改这里的默认值。")
+                    SettingsCaption("看谱时可在「工具 → 播放速度」里临时调整，不改这里的默认值。")
                 }
 
                 Spacer(Modifier.height(10.dp))
@@ -293,11 +293,6 @@ internal fun SettingsScreen(
         }
     }
 }
-
-private val SETTINGS_SPEED_OPTIONS = listOf(1.0, 0.75, 0.5)
-
-private fun speedOptionLabel(rate: Double): String =
-    if (rate == rate.toLong().toDouble()) "${rate.toLong()}.0×" else "${rate}×"
 
 @Composable
 private fun SettingsGroupTitle(text: String) {

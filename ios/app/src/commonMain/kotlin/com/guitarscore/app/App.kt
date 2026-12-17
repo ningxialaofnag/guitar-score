@@ -3573,7 +3573,7 @@ private fun ReaderScreen(
         )
     }
     var speedIndex by remember(entry.id) { mutableStateOf(playbackSpeedIndex(openingRate)) }
-    var currentRate by remember(entry.id) { mutableStateOf(SPEED_STEPS[playbackSpeedIndex(openingRate)]) }
+    var currentRate by remember(entry.id) { mutableStateOf(READER_SPEED_STEPS[playbackSpeedIndex(openingRate)]) }
     // 演奏模式（T-0402）：与整页看谱互切；--performance 启动参数直接进入。
     var performanceMode by remember(entry.id) { mutableStateOf(initialPerformance) }
     // 每帧自增；只在 Canvas 的 draw 阶段读 .value，不触发整屏重组。
@@ -3798,7 +3798,7 @@ private fun ReaderScreen(
         halfTurnAfter = false
         pageIndex = readerOpeningPage
         speedIndex = playbackSpeedIndex(openingRate)
-        currentRate = SPEED_STEPS[speedIndex]
+        currentRate = READER_SPEED_STEPS[speedIndex]
         performanceMode = initialPerformance
         annotationMode = initialAnnotation
         annotationDoc = AnnotationDocument(entry.id)
@@ -4900,7 +4900,7 @@ private fun ReaderScreen(
                         ReaderToolsOverlay(
                             editMode = editMode,
                             practiceMode = practiceMode,
-                            speedLabel = rateText(currentRate),
+                            currentSpeed = currentRate,
                             loopMode = loopMode,
                             autoContinueNext = readerPlaybackEndAction(
                                 loopMode,
@@ -4942,10 +4942,10 @@ private fun ReaderScreen(
                                 toolsVisible = false
                                 autoTurnVisible = true
                             },
-                            onSpeed = {
-                                val next = (speedIndex + 1) % SPEED_STEPS.size
-                                speedIndex = next
-                                val speed = SPEED_STEPS[next]
+                            onSelectSpeed = { speed ->
+                                speedIndex = READER_SPEED_STEPS.indexOfFirst {
+                                    kotlin.math.abs(it - speed) < 0.001
+                                }.takeIf { it >= 0 } ?: 0
                                 currentRate = speed
                                 document?.let { d ->
                                     player?.let {
@@ -4953,8 +4953,7 @@ private fun ReaderScreen(
                                     }
                                 }
                             },
-                            onLoop = {
-                                val next = loopMode.next()
+                            onSelectLoop = { next ->
                                 loopMode = next
                                 document?.let { d ->
                                     player?.let {
@@ -5158,23 +5157,15 @@ private fun ReaderScreen(
 
 // ── 播放控制（T-0401） ─────────────────────────────────────────────────────
 
-/** 练习速度档位：原速 → 0.75 → 0.5，点一下换下一档。 */
-private val SPEED_STEPS = listOf(1.0, 0.75, 0.5)
-
 /** 起播／绕回瞬间音频时钟可能比页面边界低几十毫秒；这段时间不按光标自动翻页。 */
 private const val PAGE_EDGE_GRACE_SECONDS = 0.15
 
 /** 设置里保存的默认速度 → 档位下标；不认识的旧值退回原速。 */
 private fun playbackSpeedIndex(rate: Double): Int =
-    SPEED_STEPS.indexOfFirst { kotlin.math.abs(it - rate) < 0.001 }.takeIf { it >= 0 } ?: 0
+    READER_SPEED_STEPS.indexOfFirst { kotlin.math.abs(it - rate) < 0.001 }.takeIf { it >= 0 } ?: 0
 
 private val CURSOR_COLOR = Color(0xCCC0392B)
 private val PRACTICE_CURSOR_COLOR = Color(0xCC2F6FDE)
-
-private fun rateText(rate: Double): String {
-    val hundredths = (rate * 100.0).roundToInt().coerceAtLeast(0)
-    return "${hundredths / 100}.${(hundredths % 100).toString().padStart(2, '0').trimEnd('0').ifEmpty { "0" }}×"
-}
 
 @Composable
 private fun PagePane(

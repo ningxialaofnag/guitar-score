@@ -14,10 +14,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -162,12 +169,19 @@ internal fun ChromeIconButton(
     )
 }
 
+/**
+ * R39：速度为 1.0 / 0.75 / 0.5 三档，循环为关 / 整曲 / 本页三档。旧工具里这两行
+ * 都是「点一下换下一档」，看不到还有哪些选择，也可能只是想看一眼就改了当前速度。
+ * 现在两行分别打开一页明示选项，选中立刻生效并回工具列表；返回只回上一层。
+ */
+private enum class ReaderToolsPage { ROOT, SPEED, LOOP }
+
 /** 「工具」浮层：模式、播放、辅助、显示选项与原谱入口收在这一层。 */
 @Composable
 internal fun ReaderToolsOverlay(
     editMode: Boolean,
     practiceMode: Boolean,
-    speedLabel: String,
+    currentSpeed: Double,
     loopMode: ReaderLoopMode,
     autoContinueNext: Boolean = false,
     autoTurnSeconds: Int? = null,
@@ -179,8 +193,8 @@ internal fun ReaderToolsOverlay(
     onToggleEdit: () -> Unit,
     onTogglePractice: () -> Unit,
     onAutoTurn: () -> Unit,
-    onSpeed: () -> Unit,
-    onLoop: () -> Unit,
+    onSelectSpeed: (Double) -> Unit,
+    onSelectLoop: (ReaderLoopMode) -> Unit,
     onAudioTrack: () -> Unit,
     onTuner: () -> Unit,
     onMetronome: () -> Unit,
@@ -189,69 +203,221 @@ internal fun ReaderToolsOverlay(
     onPages: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var page by remember { mutableStateOf(ReaderToolsPage.ROOT) }
+    val speedLabel = readerSpeedLabel(currentSpeed)
+
+    // Android 返回键先回工具列表，再退出工具；不在子页时仍由宿主处理关闭。
+    PlatformBackHandler(enabled = page != ReaderToolsPage.ROOT) {
+        page = ReaderToolsPage.ROOT
+    }
+
     ToolPanelScrim(onDismiss = onDismiss) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            when (page) {
+                ReaderToolsPage.ROOT -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BasicText(
+                            text = "工具",
+                            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK),
+                            modifier = Modifier.weight(1f),
+                        )
+                        PanelCloseButton(onClick = onDismiss)
+                    }
+                    Spacer(Modifier.height(8.dp))
+
+                    ToolsSectionLabel("看谱")
+                    ToolsItem("页码与书签", onClick = onPages)
+                    ToolsItem(
+                        label = "自动翻页　${readerAutoTurnLabel(autoTurnSeconds)}",
+                        active = autoTurnSeconds != null,
+                        onClick = onAutoTurn,
+                    )
+                    if (autoTurnSeconds != null) {
+                        ToolsHint(
+                            if (autoTurnRemainingSeconds != null) {
+                                "已暂停：本页还剩 $autoTurnRemainingSeconds 秒。关闭面板并回到读谱后重新计，本曲末页停止。"
+                            } else {
+                                "每 $autoTurnSeconds 秒翻到下一页；本曲末页停止。打开面板或播放时暂停计时。"
+                            },
+                        )
+                    }
+                    ToolsItem("演奏模式", onClick = onPerformance)
+                    ToolsItem(
+                        label = if (editMode) "指法编辑 · 进行中" else "指法编辑",
+                        active = editMode,
+                        onClick = onToggleEdit,
+                    )
+                    ToolsItem(
+                        label = if (practiceMode) "实时校准 · 进行中" else "实时校准",
+                        active = practiceMode,
+                        onClick = onTogglePractice,
+                    )
+
+                    ToolsSectionLabel("播放")
+                    ToolsItem(
+                        label = "播放速度",
+                        detail = speedLabel,
+                        onClick = { page = ReaderToolsPage.SPEED },
+                    )
+                    ToolsItem(
+                        label = "循环",
+                        detail = loopMode.label,
+                        onClick = { page = ReaderToolsPage.LOOP },
+                    )
+                    ToolsItem(
+                        label = "伴奏音频",
+                        detail = audioTrackName?.take(18) ?: "未关联",
+                        active = audioTrackName != null,
+                        onClick = onAudioTrack,
+                    )
+                    if (loopMode != ReaderLoopMode.OFF) {
+                        ToolsHint("循环时每绕一遍提速 0.05×，最高到原速。")
+                    } else if (autoContinueNext) {
+                        ToolsHint("播完自动进入下一首并继续播放。")
+                    }
+
+                    ToolsSectionLabel("工具")
+                    ToolsItem("调音器", onClick = onTuner)
+                    ToolsItem("节拍器", onClick = onMetronome)
+                    ToolsItem("显示选项", onClick = onDisplayOptions)
+                    if (hasLinkedOriginal) {
+                        ToolsItem(
+                            label = "原谱",
+                            detail = linkedOriginalPage?.let { "第 ${it + 1} 页" },
+                            onClick = onOriginal,
+                        )
+                    }
+                }
+
+                ReaderToolsPage.SPEED -> {
+                    ToolsChoiceHeader(
+                        title = "播放速度",
+                        backDescription = "返回工具",
+                        onBack = { page = ReaderToolsPage.ROOT },
+                        onDismiss = onDismiss,
+                    )
+                    ToolsHint("只在这次看谱时使用，不改设置里的默认速度。")
+                    for (option in READER_SPEED_OPTIONS) {
+                        ToolsChoiceItem(
+                            label = "${option.label}　${option.name}",
+                            detail = option.detail,
+                            selected = kotlin.math.abs(option.rate - currentSpeed) < 0.001,
+                            onClick = {
+                                onSelectSpeed(option.rate)
+                                page = ReaderToolsPage.ROOT
+                            },
+                        )
+                    }
+                    if (READER_SPEED_OPTIONS.none { kotlin.math.abs(it.rate - currentSpeed) < 0.001 }) {
+                        ToolsHint("循环已把当前速度提到 $speedLabel；选择一档会重新设定速度。")
+                    }
+                }
+
+                ReaderToolsPage.LOOP -> {
+                    ToolsChoiceHeader(
+                        title = "循环",
+                        backDescription = "返回工具",
+                        onBack = { page = ReaderToolsPage.ROOT },
+                        onDismiss = onDismiss,
+                    )
+                    ToolsHint("每绕一遍提速 0.05×，最高到原速。")
+                    for (option in ReaderLoopMode.entries) {
+                        ToolsChoiceItem(
+                            label = option.label,
+                            detail = loopModeDetail(option, autoContinueNext),
+                            selected = option == loopMode,
+                            onClick = {
+                                onSelectLoop(option)
+                                page = ReaderToolsPage.ROOT
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun loopModeDetail(mode: ReaderLoopMode, autoContinueNext: Boolean): String = when (mode) {
+    ReaderLoopMode.OFF -> if (autoContinueNext) {
+        "不循环；这一首播完接着下一首指法谱"
+    } else {
+        "不循环，播完就停"
+    }
+    ReaderLoopMode.WHOLE -> "整首播完，从头再播"
+    ReaderLoopMode.PAGE -> "只重复当前这一页"
+}
+
+@Composable
+private fun ToolsChoiceHeader(
+    title: String,
+    backDescription: String,
+    onBack: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ChromeIconButton(onClick = onBack, description = backDescription, icon = AppIcon.BACK)
+        BasicText(
+            text = title,
+            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK),
+            modifier = Modifier.weight(1f),
+        )
+        PanelCloseButton(onClick = onDismiss)
+    }
+}
+
+/**
+ * 明示选项行：左侧是名称与白话说明，右侧在选中时写「已选」。点到已选项仍回列表，
+ * 不会把状态换到下一档；触达高度至少 56dp。
+ */
+@Composable
+private fun ToolsChoiceItem(
+    label: String,
+    detail: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) SELECTED_BG else Color.Transparent)
+            .semantics { this.selected = selected }
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
             BasicText(
-                text = "工具",
-                style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK),
-                modifier = Modifier.weight(1f),
+                text = label,
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    color = INK,
+                ),
+                maxLines = 1,
             )
-            PanelCloseButton(onClick = onDismiss)
-        }
-        Spacer(Modifier.height(8.dp))
-
-        ToolsSectionLabel("看谱")
-        ToolsItem("页码与书签", onClick = onPages)
-        ToolsItem(
-            label = "自动翻页　${readerAutoTurnLabel(autoTurnSeconds)}",
-            active = autoTurnSeconds != null,
-            onClick = onAutoTurn,
-        )
-        if (autoTurnSeconds != null) {
-            ToolsHint(
-                if (autoTurnRemainingSeconds != null) {
-                    "已暂停：本页还剩 $autoTurnRemainingSeconds 秒。关闭面板并回到读谱后重新计，本曲末页停止。"
-                } else {
-                    "每 $autoTurnSeconds 秒翻到下一页；本曲末页停止。打开面板或播放时暂停计时。"
-                },
+            Spacer(Modifier.height(2.dp))
+            BasicText(
+                text = detail,
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                maxLines = 2,
             )
         }
-        ToolsItem("演奏模式", onClick = onPerformance)
-        ToolsItem(
-            label = if (editMode) "指法编辑 · 进行中" else "指法编辑",
-            active = editMode,
-            onClick = onToggleEdit,
-        )
-        ToolsItem(
-            label = if (practiceMode) "实时校准 · 进行中" else "实时校准",
-            active = practiceMode,
-            onClick = onTogglePractice,
-        )
-
-        ToolsSectionLabel("播放")
-        ToolsItem(label = "速度　$speedLabel", onClick = onSpeed)
-        ToolsItem(label = "循环　${loopMode.label}", onClick = onLoop)
-        ToolsItem(
-            label = "伴奏音频",
-            detail = audioTrackName?.take(18) ?: "未关联",
-            active = audioTrackName != null,
-            onClick = onAudioTrack,
-        )
-        if (loopMode != ReaderLoopMode.OFF) {
-            ToolsHint("每绕一遍提速 0.05×，最高到原速")
-        } else if (autoContinueNext) {
-            ToolsHint("播完自动进入下一首并继续播放")
-        }
-
-        ToolsSectionLabel("工具")
-        ToolsItem("调音器", onClick = onTuner)
-        ToolsItem("节拍器", onClick = onMetronome)
-        ToolsItem("显示选项", onClick = onDisplayOptions)
-        if (hasLinkedOriginal) {
-            ToolsItem(
-                label = "原谱",
-                detail = linkedOriginalPage?.let { "第 ${it + 1} 页" },
-                onClick = onOriginal,
+        if (selected) {
+            Spacer(Modifier.width(10.dp))
+            BasicText(
+                text = "已选",
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(ACCENT)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ON_ACCENT),
+                maxLines = 1,
             )
         }
     }
