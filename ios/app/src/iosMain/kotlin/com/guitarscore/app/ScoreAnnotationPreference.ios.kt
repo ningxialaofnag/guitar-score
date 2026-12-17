@@ -88,6 +88,13 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = READER_POSITIONS_KEY)
     }
 
+    override fun loadScoreMetadataOverrides(): String? =
+        defaults.stringForKey(SCORE_METADATA_OVERRIDES_KEY)
+
+    override fun saveScoreMetadataOverrides(text: String) {
+        defaults.setObject(text, forKey = SCORE_METADATA_OVERRIDES_KEY)
+    }
+
     override fun loadAppearance(): String =
         defaults.stringForKey(APPEARANCE_KEY) ?: AppAppearance.SYSTEM.wire
 
@@ -109,6 +116,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val ORIGINAL_PAGE_PREFIX: String = "com.guitarscore.original.page."
         const val READER_BOOKMARKS_KEY: String = "com.guitarscore.reader.bookmarks"
         const val READER_POSITIONS_KEY: String = "com.guitarscore.reader.positions"
+        const val SCORE_METADATA_OVERRIDES_KEY: String = "com.guitarscore.score.metadata"
     }
 }
 

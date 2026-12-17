@@ -107,6 +107,10 @@ class LibraryBackupTest {
             ),
             bookmarks = mapOf("mx-1" to setOf(0, 2)),
             positions = mapOf("mx-1" to 3, "含 空格" to 0),
+            metadata = mapOf(
+                "mx-1" to ScoreMetadataOverride(title = "月光练习曲", composer = ""),
+                "mx-2" to ScoreMetadataOverride(title = null, composer = " anonymous "),
+            ),
         )
         val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
 
@@ -127,6 +131,13 @@ class LibraryBackupTest {
         assertEquals(true, decoded.settings.loopPlayback)
         assertEquals(mapOf("mx-1" to setOf(0, 2)), decoded.bookmarks)
         assertEquals(mapOf("mx-1" to 3, "含 空格" to 0), decoded.positions)
+        assertEquals(
+            mapOf(
+                "mx-1" to ScoreMetadataOverride(title = "月光练习曲", composer = ""),
+                "mx-2" to ScoreMetadataOverride(title = null, composer = " anonymous "),
+            ),
+            decoded.metadata,
+        )
     }
 
     @Test
@@ -140,6 +151,8 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nPOSITION !!! 1\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nPOSITION YQ== -1\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nPOSITION YQ== 1 extra\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nMETADATA WFla\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nMETADATA !!!\n".encodeToByteArray()))
         assertTrue(LibraryBackup.decode("GSBK1\n".encodeToByteArray()) != null)
     }
 
@@ -434,5 +447,32 @@ class LibraryBackupTest {
         assertEquals(0, report.links)
         assertEquals(1, report.errors.size)
         assertNull(originals.entries().single().linkedScoreId)
+    }
+
+    @Test
+    fun restoreMetadataFollowsMigratedLegacyScoreIdAndDoesNotPileIntoErrors() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val legacyId = "旧#名称"
+        val library = UserLibrary(BackupMemoryUserStore())
+        val settings = InMemoryScoreAnnotationSettings()
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                scores = listOf(BackupScore(legacyId, withScoreId(scoreBytes, legacyId))),
+                metadata = mapOf(
+                    legacyId to ScoreMetadataOverride(title = "月光练习曲", composer = "索尔"),
+                ),
+            ),
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.metadata)
+        val imported = library.entries().single()
+        assertEquals(
+            mapOf(imported.id to ScoreMetadataOverride(title = "月光练习曲", composer = "索尔")),
+            decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
+        )
     }
 }

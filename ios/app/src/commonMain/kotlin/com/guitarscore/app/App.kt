@@ -632,6 +632,10 @@ private fun GuitarScoreAppContent(
                 bundledMetadataTranslations,
         )
     }
+    // R21：用户给导入乐谱改过的曲名 / 作曲家；只影响曲库与看谱标题，不改原始谱文件。
+    var metadataOverrides by remember {
+        mutableStateOf(decodeScoreMetadataOverrides(annotationSettings.loadScoreMetadataOverrides()))
+    }
     var translationBusy by remember { mutableStateOf(false) }
     var translationNotice by remember { mutableStateOf<String?>(null) }
     val changeTranslationMode: (MetadataTranslationMode) -> Unit = { mode ->
@@ -726,6 +730,9 @@ private fun GuitarScoreAppContent(
                     onSelectAppearance(appAppearanceFromWire(annotationSettings.loadAppearance()))
                     defaultSpeed = annotationSettings.loadDefaultSpeed()
                     defaultLoop = annotationSettings.loadLoopPlayback()
+                    metadataOverrides = decodeScoreMetadataOverrides(
+                        annotationSettings.loadScoreMetadataOverrides(),
+                    )
                     val restoredTranslationMode =
                         metadataTranslationModeFromWire(annotationSettings.loadTranslationMode())
                     if (restoredTranslationMode != translationMode) {
@@ -740,6 +747,7 @@ private fun GuitarScoreAppContent(
                         append("已恢复备份：${report.scores} 首乐谱、${report.originals} 份原谱、")
                         append("${report.annotations} 份批注、${report.bookmarks} 个书签、")
                         append("${report.positions} 个阅读位置、${report.settings} 项设置")
+                        if (report.metadata > 0) append("、${report.metadata} 条乐谱信息")
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }
@@ -1168,16 +1176,20 @@ private fun GuitarScoreAppContent(
     }
 
     val allEntries = BundledLibrary.entries + userEntries
+    val displayEntries = applyScoreMetadataOverrides(allEntries, metadataOverrides)
+    // 用户亲手填写的名称优先于自动翻译：覆盖生效期间不再用旧译文，也不发去翻译。
+    val displayTranslations = translationCache.filterKeys { it !in metadataOverrides }
+    val translationEntries = displayEntries.filter { it.id !in metadataOverrides }
 
     // G-3：只在非原文模式下补齐缺失译文；逐首失败不影响其它曲目，原文始终可见。
-    LaunchedEffect(translationMode, allEntries) {
+    LaunchedEffect(translationMode, translationEntries) {
         val effectMode = translationMode
         if (effectMode == MetadataTranslationMode.ORIGINAL) {
             translationBusy = false
             translationNotice = null
             return@LaunchedEffect
         }
-        val missing = entriesNeedingMetadataTranslation(allEntries, translationCache).size
+        val missing = entriesNeedingMetadataTranslation(translationEntries, translationCache).size
         if (missing == 0) {
             translationBusy = false
             translationNotice = if (translationCache.isEmpty()) null else "曲名与作曲家已翻译"
@@ -1189,7 +1201,7 @@ private fun GuitarScoreAppContent(
         try {
             val batch = withContext(Dispatchers.Default) {
                 translateMissingMetadataCancellable(
-                    entries = allEntries,
+                    entries = translationEntries,
                     cache = translationCache,
                     translator = platformMetadataTranslator(),
                     isActive = { translationJob?.isActive != false },
@@ -1755,7 +1767,7 @@ private fun GuitarScoreAppContent(
         return
     }
 
-    val selected = allEntries.firstOrNull { it.id == selectedId }
+    val selected = displayEntries.firstOrNull { it.id == selectedId }
 
     // 看谱页强制竖屏（用户反馈）：进入 ReaderScreen 时锁定竖屏并请求窗口切到竖屏；
     // 回到曲库/设置/操作页时解除，横屏只留给设置和操作。原乐谱/队列浮层盖在看谱页上时
@@ -1773,12 +1785,12 @@ private fun GuitarScoreAppContent(
     Box(Modifier.fillMaxSize()) {
     if (selected == null) {
         LibraryHome(
-            entries = allEntries,
+            entries = displayEntries,
             originalEntries = originalEntries,
             library = library,
             originalLibrary = originalLibrary,
             translationMode = translationMode,
-            translations = translationCache,
+            translations = displayTranslations,
             showTabRhythm = showTabRhythm,
             queue = recognitionQueue,
             onOpenQueue = { showQueue = true },
@@ -1788,6 +1800,36 @@ private fun GuitarScoreAppContent(
             onQueryChange = { libraryQuery = it },
             sort = librarySort,
             onSortChange = { librarySort = it },
+            metadataOverrides = metadataOverrides,
+            onSaveScoreInfo = { id, title, composer ->
+                val base = allEntries.firstOrNull { it.id == id }
+                if (base != null && base.source == LibrarySource.USER) {
+                    val override = scoreMetadataOverrideFor(base, title, composer)
+                    val next = metadataOverrides.toMutableMap()
+                    if (override == null) next.remove(id) else next[id] = override
+                    metadataOverrides = next
+                    annotationSettings.saveScoreMetadataOverrides(
+                        encodeScoreMetadataOverrides(next),
+                    )
+                    libraryExportFailed = false
+                    libraryExportMessage = if (override == null) {
+                        "已恢复原曲名和作曲家"
+                    } else {
+                        "已更新《${applyScoreMetadataOverride(base, override).title}》的乐谱信息"
+                    }
+                }
+            },
+            onResetScoreInfo = { id ->
+                if (metadataOverrides.containsKey(id)) {
+                    val next = metadataOverrides - id
+                    metadataOverrides = next
+                    annotationSettings.saveScoreMetadataOverrides(
+                        encodeScoreMetadataOverrides(next),
+                    )
+                    libraryExportFailed = false
+                    libraryExportMessage = "已恢复原曲名和作曲家"
+                }
+            },
             view = libraryView,
             onViewChange = { libraryView = it },
             importing = importing,
@@ -2007,7 +2049,11 @@ private fun GuitarScoreAppContent(
     } else {
         ReaderScreen(
             entry = selected,
-            displayTitle = libraryCardTitle(selected, translationMode, translationCache[selected.id]),
+            displayTitle = libraryCardTitle(
+                selected,
+                translationMode,
+                displayTranslations[selected.id],
+            ),
             library = library,
             settings = annotationSettings,
             autoplay = autoplay,
@@ -2205,7 +2251,7 @@ private fun GuitarScoreAppContent(
                         original.id,
                         original.pageCount,
                     ),
-                    linkedScoreTitles = allEntries.associate { it.id to it.title },
+                    linkedScoreTitles = displayEntries.associate { it.id to it.title },
                     onPageChange = { page ->
                         originalPages = rememberOriginalViewerPage(
                             originalPages,

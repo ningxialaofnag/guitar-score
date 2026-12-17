@@ -73,6 +73,9 @@ object LibraryBackup {
             if (scoreId.isEmpty() || page < 0) continue
             appendLine("POSITION ${b64(scoreId)} $page")
         }
+        if (bundle.metadata.isNotEmpty()) {
+            appendLine("METADATA ${b64(encodeScoreMetadataOverrides(bundle.metadata).encodeToByteArray())}")
+        }
     }.encodeToByteArray()
 
     /** 任何格式错误、截断、Base64 失败都返回 null，调用方提示“不是有效备份”而不是半恢复。 */
@@ -87,6 +90,7 @@ object LibraryBackup {
         val annotations = ArrayList<BackupAnnotation>()
         val bookmarks = LinkedHashMap<String, Set<Int>>()
         val positions = LinkedHashMap<String, Int>()
+        var metadata: Map<String, ScoreMetadataOverride> = emptyMap()
         for (raw in lines.drop(1)) {
             val line = raw.trimEnd('\r')
             if (line.isBlank()) continue
@@ -175,6 +179,12 @@ object LibraryBackup {
                     require(page >= 0) { "bad position page" }
                     positions[scoreId] = page
                 }
+                "METADATA" -> {
+                    require(parts.size == 2) { "bad METADATA" }
+                    metadata = decodeScoreMetadataOverridesStrict(
+                        unb64(parts[1]).decodeToString(),
+                    ) ?: error("bad metadata overrides")
+                }
                 else -> error("unknown record")
             }
         }
@@ -186,6 +196,7 @@ object LibraryBackup {
             settings = settings,
             bookmarks = bookmarks,
             positions = positions,
+            metadata = metadata,
         )
     }.getOrNull()
 
@@ -231,6 +242,7 @@ object LibraryBackup {
             ),
             bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()),
             positions = decodeReaderPositions(settings.loadReaderPositions()),
+            metadata = decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
         )
     }
 
@@ -342,6 +354,24 @@ object LibraryBackup {
                 }.onFailure { errors.add("阅读位置：${it.message ?: "保存失败"}") }
             }
         }
+        // R21：用户给导入谱起的曲名 / 作曲家也跟谱走。被旧备份迁移过 id 的谱用新 id。
+        var restoredMetadata = 0
+        if (bundle.metadata.isNotEmpty()) {
+            val mergedMetadata = decodeScoreMetadataOverrides(
+                settings.loadScoreMetadataOverrides(),
+            ).toMutableMap()
+            for ((oldScoreId, override) in bundle.metadata) {
+                if (override.isEmpty) continue
+                val mappedScoreId = scoreIdMap[oldScoreId] ?: oldScoreId
+                mergedMetadata[mappedScoreId] = override
+                restoredMetadata += 1
+            }
+            if (restoredMetadata > 0) {
+                runCatching {
+                    settings.saveScoreMetadataOverrides(encodeScoreMetadataOverrides(mergedMetadata))
+                }.onFailure { errors.add("乐谱信息：${it.message ?: "保存失败"}") }
+            }
+        }
         var settingsRestored = 0
         bundle.settings.annotationLevelWire?.let { wire ->
             runCatching { settings.save(annotationLevelFromWire(wire)) }
@@ -388,6 +418,7 @@ object LibraryBackup {
             errors = errors,
             bookmarks = restoredBookmarks,
             positions = restoredPositions,
+            metadata = restoredMetadata,
         )
     }
 
@@ -441,6 +472,8 @@ data class BackupBundle(
     val bookmarks: Map<String, Set<Int>> = emptyMap(),
     /** R18：score id → 0 起上次阅读页号；旧备份没有这些记录时为空。 */
     val positions: Map<String, Int> = emptyMap(),
+    /** R21：score id → 用户改过的曲名 / 作曲家；旧备份没有此记录时为空。 */
+    val metadata: Map<String, ScoreMetadataOverride> = emptyMap(),
 )
 
 data class BackupRestoreReport(
@@ -456,6 +489,8 @@ data class BackupRestoreReport(
     val bookmarks: Int = 0,
     /** R18：从备份覆盖写回的阅读位置条数。 */
     val positions: Int = 0,
+    /** R21：从备份写回的乐谱信息（曲名 / 作曲家）条数。 */
+    val metadata: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

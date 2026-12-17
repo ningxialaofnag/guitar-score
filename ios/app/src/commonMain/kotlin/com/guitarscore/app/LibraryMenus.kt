@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
  */
 internal enum class LibraryMenuCommand(val label: String) {
     OPEN("打开"),
+    EDIT_INFO("乐谱信息…"),
     RECOGNIZE("识别"),
     EXPORT("导出"),
     DELETE("删除"),
@@ -38,7 +39,12 @@ internal enum class LibraryMenuCommand(val label: String) {
 
 internal fun scoreMenuCommands(entry: LibraryEntry): List<LibraryMenuCommand> =
     if (entry.source == LibrarySource.USER) {
-        listOf(LibraryMenuCommand.OPEN, LibraryMenuCommand.EXPORT, LibraryMenuCommand.DELETE)
+        listOf(
+            LibraryMenuCommand.OPEN,
+            LibraryMenuCommand.EDIT_INFO,
+            LibraryMenuCommand.EXPORT,
+            LibraryMenuCommand.DELETE,
+        )
     } else {
         listOf(LibraryMenuCommand.OPEN)
     }

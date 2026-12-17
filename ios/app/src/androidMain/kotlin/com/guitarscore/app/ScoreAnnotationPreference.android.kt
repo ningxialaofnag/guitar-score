@@ -76,6 +76,13 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(READER_POSITIONS_KEY, text).apply()
     }
 
+    override fun loadScoreMetadataOverrides(): String? =
+        prefs.getString(SCORE_METADATA_OVERRIDES_KEY, null)
+
+    override fun saveScoreMetadataOverrides(text: String) {
+        prefs.edit().putString(SCORE_METADATA_OVERRIDES_KEY, text).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -87,6 +94,7 @@ private class AndroidScoreAnnotationSettings(
         const val ORIGINAL_PAGE_PREFIX: String = "original_page_"
         const val READER_BOOKMARKS_KEY: String = "score_reader_bookmarks"
         const val READER_POSITIONS_KEY: String = "score_reader_positions"
+        const val SCORE_METADATA_OVERRIDES_KEY: String = "score_metadata_overrides"
     }
 }
 

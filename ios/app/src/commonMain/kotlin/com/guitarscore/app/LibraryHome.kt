@@ -109,6 +109,9 @@ internal fun LibraryHome(
     onQueryChange: (String) -> Unit,
     sort: LibrarySort,
     onSortChange: (LibrarySort) -> Unit,
+    metadataOverrides: Map<String, ScoreMetadataOverride>,
+    onSaveScoreInfo: (id: String, title: String, composer: String) -> Unit,
+    onResetScoreInfo: (id: String) -> Unit,
     view: LibraryView,
     onViewChange: (LibraryView) -> Unit,
     importing: Boolean,
@@ -165,14 +168,17 @@ internal fun LibraryHome(
     var menuOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
     var deletingScore by remember { mutableStateOf<LibraryEntry?>(null) }
     var deletingOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
+    var editingInfo by remember { mutableStateOf<LibraryEntry?>(null) }
     var addMenuVisible by remember { mutableStateOf(false) }
     var sortMenuVisible by remember { mutableStateOf(false) }
 
     PlatformBackHandler(
         enabled = menuScore != null || menuOriginal != null || addMenuVisible ||
-            sortMenuVisible || deletingScore != null || deletingOriginal != null,
+            sortMenuVisible || deletingScore != null || deletingOriginal != null ||
+            editingInfo != null,
     ) {
         when {
+            editingInfo != null -> editingInfo = null
             deletingScore != null -> deletingScore = null
             deletingOriginal != null -> deletingOriginal = null
             menuScore != null -> menuScore = null
@@ -416,6 +422,7 @@ internal fun LibraryHome(
                         onClick = {
                             when (command) {
                                 LibraryMenuCommand.OPEN -> onOpen(entry)
+                                LibraryMenuCommand.EDIT_INFO -> editingInfo = entry
                                 LibraryMenuCommand.RECOGNIZE -> Unit
                                 LibraryMenuCommand.EXPORT -> onExport(entry)
                                 LibraryMenuCommand.DELETE -> deletingScore = entry
@@ -440,6 +447,7 @@ internal fun LibraryHome(
                                 LibraryMenuCommand.RECOGNIZE -> onRecognizeOriginal(original)
                                 LibraryMenuCommand.EXPORT -> onExportOriginal(original)
                                 LibraryMenuCommand.DELETE -> deletingOriginal = original
+                                LibraryMenuCommand.EDIT_INFO -> Unit
                             }
                         },
                     )
@@ -494,6 +502,21 @@ internal fun LibraryHome(
                 onDelete = {
                     deletingOriginal = null
                     onDeleteOriginal(original)
+                },
+            )
+        }
+        editingInfo?.let { entry ->
+            LibraryScoreInfoDialog(
+                entry = entry,
+                hasOverride = metadataOverrides.containsKey(entry.id),
+                onCancel = { editingInfo = null },
+                onSave = { title, composer ->
+                    editingInfo = null
+                    onSaveScoreInfo(entry.id, title, composer)
+                },
+                onReset = {
+                    editingInfo = null
+                    onResetScoreInfo(entry.id)
                 },
             )
         }

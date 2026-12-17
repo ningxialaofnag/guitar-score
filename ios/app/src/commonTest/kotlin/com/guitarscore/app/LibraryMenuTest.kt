@@ -17,9 +17,14 @@ class LibraryMenuTest {
     )
 
     @Test
-    fun userScoreMenuIsOpenExportDelete() {
+    fun userScoreMenuIsOpenInfoExportDelete() {
         assertEquals(
-            listOf(LibraryMenuCommand.OPEN, LibraryMenuCommand.EXPORT, LibraryMenuCommand.DELETE),
+            listOf(
+                LibraryMenuCommand.OPEN,
+                LibraryMenuCommand.EDIT_INFO,
+                LibraryMenuCommand.EXPORT,
+                LibraryMenuCommand.DELETE,
+            ),
             scoreMenuCommands(entry(LibrarySource.USER)),
         )
     }

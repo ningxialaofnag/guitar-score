@@ -87,6 +87,14 @@ interface ScoreAnnotationSettings {
     fun saveReaderPositions(text: String) {}
 
     /**
+     * R21：用户重命名过的曲名 / 作曲家（[encodeScoreMetadataOverrides] 文本）。
+     * 只覆盖曲库显示，不改原始 MusicXML；没有覆盖时返回 null。
+     */
+    fun loadScoreMetadataOverrides(): String? = null
+
+    fun saveScoreMetadataOverrides(text: String) {}
+
+    /**
      * 产品化 R9：界面明暗。存 [AppAppearance.wire]；从未设置过时跟随系统，
      * 未知值同样回退跟随系统（设置存储被改坏也不应锁死外观）。
      */
@@ -159,6 +167,7 @@ class InMemoryScoreAnnotationSettings(
     initialAppearance: AppAppearance = AppAppearance.SYSTEM,
     initialReaderBookmarks: String? = null,
     initialReaderPositions: String? = null,
+    initialScoreMetadataOverrides: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -174,6 +183,7 @@ class InMemoryScoreAnnotationSettings(
     private val originalPages = mutableMapOf<String, Int>()
     private var readerBookmarks: String? = initialReaderBookmarks
     private var readerPositions: String? = initialReaderPositions
+    private var scoreMetadataOverrides: String? = initialScoreMetadataOverrides
 
     override fun load(): AnnotationLevel = level
 
@@ -240,5 +250,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveReaderPositions(text: String) {
         readerPositions = text
+    }
+
+    override fun loadScoreMetadataOverrides(): String? = scoreMetadataOverrides
+
+    override fun saveScoreMetadataOverrides(text: String) {
+        scoreMetadataOverrides = text
     }
 }

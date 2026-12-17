@@ -14,6 +14,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var defaultSpeed: Double = 1.0
     private var loopPlayback: Boolean = false
     private var readerBookmarks: String? = null
+    private var scoreMetadataOverrides: String? = null
 
     override fun load(): AnnotationLevel = level
 
@@ -56,6 +57,12 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveReaderBookmarks(text: String) {
         readerBookmarks = text
+    }
+
+    override fun loadScoreMetadataOverrides(): String? = scoreMetadataOverrides
+
+    override fun saveScoreMetadataOverrides(text: String) {
+        scoreMetadataOverrides = text
     }
 }
 
