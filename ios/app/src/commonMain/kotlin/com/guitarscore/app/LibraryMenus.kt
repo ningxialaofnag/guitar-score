@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,9 +66,17 @@ internal fun originalMenuCommands(): List<LibraryMenuCommand> = listOf(
     LibraryMenuCommand.DELETE,
 )
 
-/** 长按/更多面板里的一行；destructive 只影响文字颜色，不代替删除确认。 */
+/**
+ * 菜单面板里的一行。
+ *
+ * 普通命令只给标签；排序与显示方式这类「多选一」把 selected 写成 true/false，
+ * 由面板统一画选中底色与「已选」，并交给无障碍树；null 表示这不是选项。
+ * destructive 只影响文字颜色，不代替删除确认。
+ */
 internal data class LibraryMenuItem(
     val label: String,
+    val detail: String? = null,
+    val selected: Boolean? = null,
     val destructive: Boolean = false,
     val onClick: () -> Unit,
 )
@@ -110,21 +122,67 @@ internal fun LibraryMenuOverlay(
             }
             Spacer(Modifier.height(12.dp))
             for (item in items) {
-                BasicText(
-                    text = item.label,
+                val isSelected = item.selected
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .clickable {
+                        .background(
+                            if (isSelected == true) SELECTED_BG else Color.Transparent,
+                        )
+                        .then(
+                            if (isSelected != null) {
+                                Modifier.semantics { selected = isSelected }
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .clickable(role = Role.Button) {
                             onDismiss()
                             item.onClick()
                         }
                         .padding(horizontal = 12.dp, vertical = 13.dp),
-                    style = TextStyle(
-                        fontSize = 16.sp,
-                        color = if (item.destructive) ERROR else INK,
-                    ),
-                )
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BasicText(
+                            text = item.label,
+                            modifier = Modifier.weight(1f),
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                fontWeight = if (isSelected == true) {
+                                    FontWeight.SemiBold
+                                } else {
+                                    FontWeight.Normal
+                                },
+                                color = if (item.destructive) ERROR else INK,
+                            ),
+                        )
+                        if (isSelected == true) {
+                            Spacer(Modifier.width(10.dp))
+                            BasicText(
+                                text = "已选",
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(ACCENT)
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                style = TextStyle(
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = ON_ACCENT,
+                                ),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    if (!item.detail.isNullOrBlank()) {
+                        Spacer(Modifier.height(2.dp))
+                        BasicText(
+                            text = item.detail,
+                            style = TextStyle(fontSize = 12.sp, color = MUTED),
+                            maxLines = 2,
+                        )
+                    }
+                }
                 Spacer(Modifier.height(4.dp))
             }
             Spacer(Modifier.height(4.dp))

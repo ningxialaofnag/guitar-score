@@ -181,6 +181,7 @@ internal fun LibraryHome(
     var editingOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
     var addMenuVisible by remember { mutableStateOf(false) }
     var sortMenuVisible by remember { mutableStateOf(false) }
+    var viewMenuVisible by remember { mutableStateOf(false) }
     var setlistTarget by remember { mutableStateOf<LibrarySetlistTarget?>(null) }
     var setlistNotice by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(setlistNotice) {
@@ -191,7 +192,7 @@ internal fun LibraryHome(
 
     PlatformBackHandler(
         enabled = menuScore != null || menuOriginal != null || addMenuVisible ||
-            sortMenuVisible || deletingScore != null || deletingOriginal != null ||
+            sortMenuVisible || viewMenuVisible || deletingScore != null || deletingOriginal != null ||
             editingInfo != null || editingOriginal != null || setlistTarget != null,
     ) {
         when {
@@ -203,6 +204,7 @@ internal fun LibraryHome(
             menuScore != null -> menuScore = null
             menuOriginal != null -> menuOriginal = null
             sortMenuVisible -> sortMenuVisible = false
+            viewMenuVisible -> viewMenuVisible = false
             addMenuVisible -> addMenuVisible = false
         }
     }
@@ -278,13 +280,13 @@ internal fun LibraryHome(
                 SearchField(query = query, onQueryChange = onQueryChange)
                 AppIconButton(
                     icon = AppIcon.SORT,
-                    description = "排序",
+                    description = "排序（当前：${sort.label}）",
                     onClick = { sortMenuVisible = true },
                 )
                 AppIconButton(
                     icon = if (view == LibraryView.GRID) AppIcon.GRID else AppIcon.LIST,
-                    description = if (view == LibraryView.GRID) "切换到列表视图" else "切换到网格视图",
-                    onClick = { onViewChange(if (view == LibraryView.GRID) LibraryView.LIST else LibraryView.GRID) },
+                    description = "显示方式（当前：${view.label}）",
+                    onClick = { viewMenuVisible = true },
                 )
             }
 
@@ -514,14 +516,33 @@ internal fun LibraryHome(
         if (sortMenuVisible) {
             LibraryMenuOverlay(
                 title = "排序",
+                subtitle = "选择立即生效，并会记住这次选择。",
                 items = LibrarySort.entries.map { option ->
                     LibraryMenuItem(
-                        label = if (option == sort) "${option.label}（当前）" else option.label,
+                        label = option.label,
+                        detail = librarySortDetail(option),
+                        selected = option == sort,
                     ) {
                         onSortChange(option)
                     }
                 },
                 onDismiss = { sortMenuVisible = false },
+            )
+        }
+        if (viewMenuVisible) {
+            LibraryMenuOverlay(
+                title = "显示方式",
+                subtitle = "选择立即生效，并会记住这次选择。",
+                items = LIBRARY_VIEW_OPTIONS.map { option ->
+                    LibraryMenuItem(
+                        label = option.label,
+                        detail = libraryViewDetail(option),
+                        selected = option == view,
+                    ) {
+                        onViewChange(option)
+                    }
+                },
+                onDismiss = { viewMenuVisible = false },
             )
         }
         deletingScore?.let { entry ->
