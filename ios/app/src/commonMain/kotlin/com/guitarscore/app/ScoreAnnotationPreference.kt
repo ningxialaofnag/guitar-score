@@ -120,6 +120,14 @@ interface ScoreAnnotationSettings {
     fun loadRecentlyOpened(): String? = null
 
     fun saveRecentlyOpened(text: String) {}
+
+    /**
+     * R32：半页翻页（显示选项）。默认关，只影响看谱显示，不改乐谱；
+     * 与 R30 的排序/视图一样是本地显示偏好，不随整库备份迁移。
+     */
+    fun loadHalfPageTurns(): Boolean = false
+
+    fun saveHalfPageTurns(enabled: Boolean) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -191,6 +199,7 @@ class InMemoryScoreAnnotationSettings(
     initialLibrarySort: String = LibrarySort.TITLE.wire,
     initialLibraryView: String = LibraryView.GRID.wire,
     initialRecentlyOpened: String? = null,
+    initialHalfPageTurns: Boolean = false,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -211,6 +220,7 @@ class InMemoryScoreAnnotationSettings(
     private var librarySort: String = initialLibrarySort
     private var libraryView: String = initialLibraryView
     private var recentlyOpened: String? = initialRecentlyOpened
+    private var halfPageTurns: Boolean = initialHalfPageTurns
 
     override fun load(): AnnotationLevel = level
 
@@ -307,5 +317,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveRecentlyOpened(text: String) {
         recentlyOpened = text
+    }
+
+    override fun loadHalfPageTurns(): Boolean = halfPageTurns
+
+    override fun saveHalfPageTurns(enabled: Boolean) {
+        halfPageTurns = enabled
     }
 }

@@ -19,6 +19,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var librarySort: String = LibrarySort.TITLE.wire
     private var libraryView: String = LibraryView.GRID.wire
     private var recentlyOpened: String? = null
+    private var halfPageTurns: Boolean = false
 
     override fun load(): AnnotationLevel = level
 
@@ -91,6 +92,12 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveRecentlyOpened(text: String) {
         recentlyOpened = text
+    }
+
+    override fun loadHalfPageTurns(): Boolean = halfPageTurns
+
+    override fun saveHalfPageTurns(enabled: Boolean) {
+        halfPageTurns = enabled
     }
 }
 

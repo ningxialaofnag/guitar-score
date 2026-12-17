@@ -47,10 +47,12 @@ internal fun ReaderDisplayOptionsOverlay(
     zoomMode: ReaderZoomMode,
     zoomPercent: Int,
     annotation: AnnotationLevel,
+    halfPageTurns: Boolean = false,
     onZoomMode: (ReaderZoomMode) -> Unit,
     onZoomOut: () -> Unit,
     onZoomIn: () -> Unit,
     onSelectAnnotation: (AnnotationLevel) -> Unit,
+    onToggleHalfPage: (Boolean) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     Box(
@@ -97,26 +99,54 @@ internal fun ReaderDisplayOptionsOverlay(
 
             ReaderOptionTitle("缩放")
             ReaderOptionRow {
-                ReaderOptionChip("整页", active = zoomMode == ReaderZoomMode.WHOLE_PAGE) {
+                ReaderOptionChip(
+                    "整页",
+                    active = zoomMode == ReaderZoomMode.WHOLE_PAGE && !halfPageTurns,
+                    enabled = !halfPageTurns,
+                ) {
                     onZoomMode(ReaderZoomMode.WHOLE_PAGE)
                 }
-                ReaderOptionChip("按宽", active = zoomMode == ReaderZoomMode.FIT_WIDTH) {
+                ReaderOptionChip(
+                    "按宽",
+                    active = zoomMode == ReaderZoomMode.FIT_WIDTH && !halfPageTurns,
+                    enabled = !halfPageTurns,
+                ) {
                     onZoomMode(ReaderZoomMode.FIT_WIDTH)
                 }
-                ReaderOptionChip("100%", active = zoomMode == ReaderZoomMode.ACTUAL) {
+                ReaderOptionChip(
+                    "100%",
+                    active = zoomMode == ReaderZoomMode.ACTUAL && !halfPageTurns,
+                    enabled = !halfPageTurns,
+                ) {
                     onZoomMode(ReaderZoomMode.ACTUAL)
                 }
             }
             Spacer(Modifier.height(8.dp))
             ReaderOptionRow {
-                ReaderOptionChip("－") { onZoomOut() }
+                ReaderOptionChip("－", enabled = !halfPageTurns) { onZoomOut() }
                 BasicText(
                     text = "当前缩放 $zoomPercent%",
                     style = TextStyle(fontSize = 13.sp, color = MUTED),
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
-                ReaderOptionChip("＋") { onZoomIn() }
+                ReaderOptionChip("＋", enabled = !halfPageTurns) { onZoomIn() }
             }
+
+            ReaderOptionTitle("翻页")
+            ReaderOptionRow {
+                ReaderOptionChip("半页翻页", active = halfPageTurns) {
+                    onToggleHalfPage(!halfPageTurns)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = if (halfPageTurns) {
+                    "已开：向后翻先看本页下半和下一页上半，再翻一次才到下一页。半页时按整页适配，缩放暂不可用。"
+                } else {
+                    "每次翻一整页。开启半页后，下一页的上半部会提前露在屏幕下方。"
+                },
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
 
             ReaderOptionTitle("谱面标注")
             ReaderOptionRow {

@@ -3457,6 +3457,9 @@ private fun ReaderScreen(
     var autoTurnVisible by remember(entry.id) { mutableStateOf(false) }
     var autoTurnSeconds by remember(entry.id) { mutableStateOf<Int?>(null) }
     var autoTurnRemainingSeconds by remember(entry.id) { mutableStateOf(0) }
+    // R32：半页翻页是显示选项，跨曲目保留（直到关闭）；当前读到哪一半只属于这一首。
+    var halfPageTurns by remember { mutableStateOf(settings.loadHalfPageTurns()) }
+    var halfTurnAfter by remember(entry.id) { mutableStateOf(false) }
     // R2：双击中间打开「显示选项」。iPad 模拟器实测 Compose 的 detectTapGestures(onDoubleTap)
     // 收不到双击（XCUITest doubleTap / 间隔 155ms 的两次轻点都被当成两次单击），
     // 所以在单击回调里自己按时间判定：400ms 内的第二次轻点 = 双击。
@@ -3547,6 +3550,8 @@ private fun ReaderScreen(
     // forScore 的隐形手势只在纯看谱时生效；批注、编辑、校准各自处理触摸。
     val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode && !modalOverlayOpen &&
         !toolsVisible && !displayOptionsVisible && !bookmarksVisible && !autoTurnVisible
+    val halfTurnShowing = halfPageTurns && !annotationMode && !editMode && !practiceMode && !playing &&
+        readerHalfTurnShowing(pageIndex, document?.pageCount ?: 0, halfTurnAfter)
     val autoTurnEligible = autoTurnSeconds != null && document != null && !loading && !playing &&
         !performanceMode && readerGesturesEnabled
     // R31：只在纯读谱时计时；打开面板/进入播放或各种编辑模式就让这个 effect 退出，
@@ -3557,6 +3562,7 @@ private fun ReaderScreen(
         autoTurnEligible,
         pageIndex,
         document?.pageCount,
+        halfTurnAfter,
     ) {
         val seconds = autoTurnSeconds ?: return@LaunchedEffect
         val doc = document ?: return@LaunchedEffect
@@ -3575,6 +3581,7 @@ private fun ReaderScreen(
             readerNotice = "已是最后一页，自动翻页已停止"
         } else {
             pageIndex = target
+            halfTurnAfter = false
             readerNotice = "自动翻页：第 ${target + 1} 页"
         }
     }
@@ -3586,30 +3593,86 @@ private fun ReaderScreen(
             } else {
                 ReaderRunDirection.PREVIOUS
             }
-            when (
-                readerRunStep(
-                    direction = direction,
-                    pageIndex = pageIndex,
-                    pageCount = doc.pageCount,
-                    hasPreviousScore = setlistRun?.previousId != null,
-                    hasNextScore = setlistRun?.nextId != null,
-                )
-            ) {
-                ReaderRunStep.PAGE -> {
-                    val target = if (direction == ReaderRunDirection.NEXT) {
-                        ReaderSpread.nextStart(pageIndex, doc.pageCount, spread = false)
-                    } else {
-                        ReaderSpread.previousStart(pageIndex, doc.pageCount, spread = false)
+            // R32：半页只看本首内部；首末边界仍交回 R23 的曲目单续翻。
+            val half = if (halfPageTurns && !playing) {
+                readerHalfTurnStep(direction, pageIndex, doc.pageCount, halfTurnShowing)
+            } else {
+                null
+            }
+            if (half != null) {
+                pageIndex = half.pageIndex
+                halfTurnAfter = half.showingTurn
+            } else {
+                when (
+                    readerRunStep(
+                        direction = direction,
+                        pageIndex = pageIndex,
+                        pageCount = doc.pageCount,
+                        hasPreviousScore = setlistRun?.previousId != null,
+                        hasNextScore = setlistRun?.nextId != null,
+                    )
+                ) {
+                    ReaderRunStep.PAGE -> {
+                        val target = if (direction == ReaderRunDirection.NEXT) {
+                            ReaderSpread.nextStart(pageIndex, doc.pageCount, spread = false)
+                        } else {
+                            ReaderSpread.previousStart(pageIndex, doc.pageCount, spread = false)
+                        }
+                        if (target != null) {
+                            pageIndex = target
+                            halfTurnAfter = false
+                        }
                     }
-                    if (target != null) pageIndex = target
+                    ReaderRunStep.NEXT_SCORE -> {
+                        halfTurnAfter = false
+                        setlistRun?.nextId?.let { onTurnToSetlistMember(it, ReaderRunLanding.FIRST) }
+                    }
+                    ReaderRunStep.PREVIOUS_SCORE -> {
+                        halfTurnAfter = false
+                        setlistRun?.previousId?.let { onTurnToSetlistMember(it, ReaderRunLanding.LAST) }
+                    }
+                    ReaderRunStep.NONE -> Unit
                 }
-                ReaderRunStep.NEXT_SCORE ->
-                    setlistRun?.nextId?.let { onTurnToSetlistMember(it, ReaderRunLanding.FIRST) }
-                ReaderRunStep.PREVIOUS_SCORE ->
-                    setlistRun?.previousId?.let { onTurnToSetlistMember(it, ReaderRunLanding.LAST) }
-                ReaderRunStep.NONE -> Unit
             }
         }
+    }
+    // 普通整页与半页视图共用同一组隐形手势回调。处于半页时，同一个翻页方向先走
+    // 半步（见 readerHalfTurnStep）；中间点按、双击与长按的含义保持不变。
+    val readerOnTapZone: ((ReaderTapZone) -> Unit)? = if (readerGesturesEnabled) {
+        { zone ->
+            if (zone == ReaderTapZone.CENTER) {
+                val nowMs = tapClock.elapsedNow().inWholeMilliseconds
+                if (nowMs - lastCenterTapMs in 0..400) {
+                    lastCenterTapMs = -1L
+                    // 撤销双击第一下的开关，再打开显示选项。
+                    chromeVisible = !chromeVisible
+                    displayOptionsVisible = true
+                } else {
+                    lastCenterTapMs = nowMs
+                    chromeVisible = !chromeVisible
+                }
+            } else {
+                turnReaderPage(zone)
+            }
+        }
+    } else {
+        null
+    }
+    val readerOnLongPress: (() -> Unit)? = if (readerGesturesEnabled) {
+        {
+            // 批注只认一整页，不能在「上一页下半 + 下一页上半」上落笔。
+            halfTurnAfter = false
+            annotationMode = true
+            pointerActive = false
+            chromeVisible = true
+        }
+    } else {
+        null
+    }
+    val readerOnSwipe: ((ReaderTapZone) -> Unit)? = if (readerGesturesEnabled) {
+        { zone -> turnReaderPage(zone) }
+    } else {
+        null
     }
     // R23：到这一首最后一页时短暂预告下一首（forScore Up Next）；真正翻过边界才换曲。
     val lastReaderPage = document?.let { it.pageCount - 1 }
@@ -3643,6 +3706,7 @@ private fun ReaderScreen(
         autoTurnVisible = false
         autoTurnSeconds = null
         autoTurnRemainingSeconds = 0
+        halfTurnAfter = false
         pageIndex = readerOpeningPage
         speedIndex = playbackSpeedIndex(openingRate)
         currentRate = SPEED_STEPS[speedIndex]
@@ -3712,6 +3776,7 @@ private fun ReaderScreen(
                 pageIndex.coerceIn(0, (loadedPageCount - 1).coerceAtLeast(0))
             }
             if (clampedStartPage != pageIndex) pageIndex = clampedStartPage
+            halfTurnAfter = false
             if (!explicitReaderPage && clampedStartPage > 0) {
                 readerNotice = "已回到上次读到的第 ${clampedStartPage + 1} 页"
             }
@@ -3805,6 +3870,7 @@ private fun ReaderScreen(
         val valid = pageIndex.coerceIn(0, (currentDocument.pageCount - 1).coerceAtLeast(0))
         if (valid != pageIndex) {
             pageIndex = valid
+            halfTurnAfter = false
             return@LaunchedEffect
         }
         val saved = decodeReaderPositions(settings.loadReaderPositions())
@@ -3896,7 +3962,10 @@ private fun ReaderScreen(
             val index = live.cursorLinearIndex
             if (index != null) {
                 val page = doc.cursorPageOf(index)
-                if (page != null && page != pageIndex) pageIndex = page
+                if (page != null && page != pageIndex) {
+                    pageIndex = page
+                    halfTurnAfter = false
+                }
             }
         }
     }
@@ -3942,7 +4011,10 @@ private fun ReaderScreen(
                 val span = pagePlaybackSpan(doc.playback, doc.cursorPages, pageIndex)
                 val justEnteredPage = span != null &&
                     p.positionSeconds < span.startSeconds + PAGE_EDGE_GRACE_SECONDS
-                if (!justEnteredPage) pageIndex = page
+                if (!justEnteredPage) {
+                    pageIndex = page
+                    halfTurnAfter = false
+                }
             }
             if (!p.isPlaying) {
                 playing = false
@@ -3988,40 +4060,21 @@ private fun ReaderScreen(
     // 漏给系统。旧 effect 的 onDispose 只清自己的 owner，不会清掉演奏模式的注册。
     val readerPedalActive = readerGesturesEnabled && loaded != null && !loading
     val readerPedalOwner = remember(entry.id) { Any() }
-    val latestReaderRun by rememberUpdatedState(setlistRun)
-    val latestTurnToSetlistMember by rememberUpdatedState(onTurnToSetlistMember)
+    val latestTurnReaderPage by rememberUpdatedState(turnReaderPage)
     DisposableEffect(readerPedalActive, entry.id) {
         if (readerPedalActive) {
             PerformanceKeyHub.install(readerPedalOwner) { action ->
-                val current = document
-                val direction = when (action) {
-                    PedalAction.NEXT -> ReaderRunDirection.NEXT
-                    PedalAction.PREVIOUS -> ReaderRunDirection.PREVIOUS
+                val tapZone = when (action) {
+                    PedalAction.NEXT -> ReaderTapZone.NEXT_PAGE
+                    PedalAction.PREVIOUS -> ReaderTapZone.PREVIOUS_PAGE
                     PedalAction.TOGGLE_PAUSE -> null
                 }
-                if (current == null || direction == null) {
+                if (document == null || tapZone == null) {
                     false
                 } else {
-                    val run = latestReaderRun
-                    when (
-                        readerRunStep(
-                            direction = direction,
-                            pageIndex = pageIndex,
-                            pageCount = current.pageCount,
-                            hasPreviousScore = run?.previousId != null,
-                            hasNextScore = run?.nextId != null,
-                        )
-                    ) {
-                        ReaderRunStep.PAGE -> {
-                            val target = readerTurnTargetPage(action, pageIndex, current.pageCount)
-                            if (target != null && target != pageIndex) pageIndex = target
-                        }
-                        ReaderRunStep.NEXT_SCORE ->
-                            run?.nextId?.let { latestTurnToSetlistMember(it, ReaderRunLanding.FIRST) }
-                        ReaderRunStep.PREVIOUS_SCORE ->
-                            run?.previousId?.let { latestTurnToSetlistMember(it, ReaderRunLanding.LAST) }
-                        ReaderRunStep.NONE -> Unit
-                    }
+                    // R32：与点按/轻扫共用同一个翻页入口，半页、单页、跨曲三种边界
+                    // 不再各算一套；这个 effect 不会因为页号变化重启，所以读最新闭包。
+                    latestTurnReaderPage(tapZone)
                     // 曲目单的首/末边界也吞掉翻页键，不让它漏给系统。
                     true
                 }
@@ -4203,7 +4256,9 @@ private fun ReaderScreen(
         if (chromeVisible) {
             ReaderTopBar(
                 title = displayTitle,
-                pageLabel = document?.let { ReaderSpread.pageLabel(pageIndex, it.pageCount, spread = false) },
+                pageLabel = document?.let {
+                    readerHalfTurnPageLabel(pageIndex, it.pageCount, halfTurnShowing)
+                },
                 contextLabel = setlistRun?.contextLabel,
                 annotationMode = annotationMode,
                 bookmarked = pageIndex in bookmarkedPages,
@@ -4214,6 +4269,7 @@ private fun ReaderScreen(
                     val next = !annotationMode
                     annotationMode = next
                     pointerActive = false
+                    if (next) halfTurnAfter = false
                     if (next && editMode) editMode = false
                     if (next) exitPractice()
                 },
@@ -4306,40 +4362,9 @@ private fun ReaderScreen(
                                 annotationDoc = AnnotationEditing.addStroke(annotationDoc, stroke)
                             },
                             showTabRhythm = showTabRhythm,
-                            onTapZone = if (readerGesturesEnabled) {
-                                { zone ->
-                                    if (zone == ReaderTapZone.CENTER) {
-                                        val nowMs = tapClock.elapsedNow().inWholeMilliseconds
-                                        if (nowMs - lastCenterTapMs in 0..400) {
-                                            lastCenterTapMs = -1L
-                                            // 撤销双击第一下的开关，再打开显示选项。
-                                            chromeVisible = !chromeVisible
-                                            displayOptionsVisible = true
-                                        } else {
-                                            lastCenterTapMs = nowMs
-                                            chromeVisible = !chromeVisible
-                                        }
-                                    } else {
-                                        turnReaderPage(zone)
-                                    }
-                                }
-                            } else {
-                                null
-                            },
-                            onLongPress = if (readerGesturesEnabled) {
-                                {
-                                    annotationMode = true
-                                    pointerActive = false
-                                    chromeVisible = true
-                                }
-                            } else {
-                                null
-                            },
-                            onSwipe = if (readerGesturesEnabled) {
-                                { zone -> turnReaderPage(zone) }
-                            } else {
-                                null
-                            },
+                            onTapZone = readerOnTapZone,
+                            onLongPress = readerOnLongPress,
+                            onSwipe = readerOnSwipe,
                             gestureEnabled = !modalOverlayOpen,
                         )
                     }
@@ -4495,18 +4520,45 @@ private fun ReaderScreen(
                                 .onSizeChanged { readerPageSlotSize = it },
                             contentAlignment = Alignment.Center,
                         ) {
-                            page(pageIndex)
+                            if (halfTurnShowing) {
+                                ReaderHalfTurnSpread(
+                                    document = doc,
+                                    pageIndex = pageIndex,
+                                    zoom = readerWholeZoom,
+                                    annotationStrokes = annotationDoc.strokes,
+                                    showTabRhythm = showTabRhythm,
+                                    onTapZone = readerOnTapZone,
+                                    onLongPress = readerOnLongPress,
+                                    onSwipe = readerOnSwipe,
+                                )
+                            } else {
+                                page(pageIndex)
+                            }
                         }
                     }
                     if (displayOptionsVisible) {
                         ReaderDisplayOptionsOverlay(
                             zoomMode = readerZoomMode,
-                            zoomPercent = readerZoomPercent,
+                            zoomPercent = if (halfPageTurns) {
+                                readerDisplayPercent(
+                                    readerWholeZoom,
+                                    readerSlotWidthPx,
+                                    readerPageWidthLogical,
+                                )
+                            } else {
+                                readerZoomPercent
+                            },
                             annotation = annotationLevel,
+                            halfPageTurns = halfPageTurns,
                             onZoomMode = { mode -> setReaderZoomMode(mode) },
                             onZoomOut = { applyReaderZoom(readerChromeFittedZoom / READER_ZOOM_STEP) },
                             onZoomIn = { applyReaderZoom(readerChromeFittedZoom * READER_ZOOM_STEP) },
                             onSelectAnnotation = onChangeAnnotationLevel,
+                            onToggleHalfPage = { enabled ->
+                                halfPageTurns = enabled
+                                settings.saveHalfPageTurns(enabled)
+                                if (!enabled) halfTurnAfter = false
+                            },
                             onDismiss = { displayOptionsVisible = false },
                         )
                     }
@@ -4621,7 +4673,10 @@ private fun ReaderScreen(
                             pageCount = doc.pageCount,
                             bookmarkedPages = bookmarkedPages,
                             onSelectPage = { target ->
-                                if (target in 0 until doc.pageCount) pageIndex = target
+                                if (target in 0 until doc.pageCount) {
+                                    pageIndex = target
+                                    halfTurnAfter = false
+                                }
                                 bookmarksVisible = false
                             },
                             onToggleBookmark = { page -> toggleBookmarkAt(page) },
@@ -4671,7 +4726,12 @@ private fun ReaderScreen(
                     autoTurnRemainingSeconds = autoTurnRemainingSeconds
                         .takeIf { autoTurnSeconds != null && !playing },
                     onOpenNavigator = { bookmarksVisible = true },
-                    onSelectPage = { target -> if (target in 0 until doc.pageCount) pageIndex = target },
+                    onSelectPage = { target ->
+                        if (target in 0 until doc.pageCount) {
+                            pageIndex = target
+                            halfTurnAfter = false
+                        }
+                    },
                     onPlayPause = {
                         val p = player
                         if (p != null) {
@@ -4680,6 +4740,7 @@ private fun ReaderScreen(
                                 playing = false
                             } else if (startReaderPlayback(p, doc.playback, doc.cursorPages, pageIndex, loopMode, currentRate)) {
                                 playing = true
+                                halfTurnAfter = false
                                 if (pageIndex > 0) readerNotice = "从第 ${pageIndex + 1} 页开始播放"
                             }
                         }
