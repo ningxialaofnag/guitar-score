@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""把进度台账渲染成网页上能看的两处：README 的进度块 + docs/PROGRESS.md。
+"""维护 README 的产品进展块 + docs/PROGRESS.md 的历史任务卡台账。
 
-为什么要有这个脚本：进度写在两处就会不一致，写在三处就一定不一致。
-所以只有一份人工维护的输入（agents/status.yaml），其余都是生成物——
-README 里那块、进度页整页，都由它算出来。
+README 的现状只从 docs/redesign/R*.md 取最新已提交批次；旧 41 张卡的
+工程台账仍从 agents/status.yaml 生成，但只放在 docs/PROGRESS.md 里，
+并明确标注「不代表产品完成度」。
 
 用法：
   python3 bin/progress.py            # 重写两处生成物
@@ -11,7 +11,9 @@ README 里那块、进度页整页，都由它算出来。
   python3 bin/progress.py --stdout   # 把 README 块打到终端，不写文件
 """
 import argparse
+import glob
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -85,50 +87,35 @@ def counts(cards):
     return out
 
 
-def render_block(cards, st):
-    cnt = counts(cards)
-    total = len(cards)
-    done = sum(1 for c in cards if c["state"] == "done")
-    doing = sum(1 for c in cards if c["state"] == "doing")
-    rev = sum(1 for c in cards if c["state"] == "review")
-    cur = ""
-    for wid, _, _, _ in WAVES:
-        d = cnt.get(wid, {})
-        if d.get("doing") or d.get("review"):
-            cur = wid
-            break
-    if not cur:
-        for wid, _, _, _ in WAVES:
-            if cnt.get(wid, {}).get("done", 0) < cnt.get(wid, {}).get("total", 0):
-                cur = wid
-                break
+def latest_redesign_round():
+    """最新产品化重做批次，直接从 docs/redesign/R*.md 读，避免根 README 再写死旧口径。"""
+    rounds = []
+    for path in glob.glob(os.path.join(ROOT, "docs", "redesign", "R*.md")):
+        match = re.fullmatch(r"R(\d+)\.md", os.path.basename(path))
+        if match:
+            rounds.append(int(match.group(1)))
+    return max(rounds) if rounds else None
 
+
+def render_block(_cards, _st):
+    """根 README 只讲当前产品进展；旧的 41 张卡表不再作为交付完成度。"""
+    latest = latest_redesign_round()
     lines = [BEGIN]
-    head = "**总进度 %d / %d 张卡（%s）**" % (done, total, pct(done, total))
-    if cur:
-        head += "　当前波次 **%s**" % cur
-    if doing:
-        head += "　进行中 %d 张" % doing
-    if rev:
-        head += "　待评审 %d 张" % rev
-    lines.append(head)
+    lines.append("**产品化重做进行中 · 最新已提交批次：%s**（2026-12-17）"
+                 % ("R%d" % latest if latest is not None else "见 docs/redesign"))
     lines.append("")
-    lines.append("| 波次 | 周次 | 卡数 | 完成 | 进行中 | 进度 |")
-    lines.append("|---|---|---|---|---|---|")
-    for wid, weeks, _, _ in WAVES:
-        d = cnt.get(wid, {"total": 0, "done": 0, "doing": 0})
-        mark = "**%s**" % wid if wid == cur else wid
-        lines.append("| %s | %s | %d | %d | %d | `%s` %s |"
-                     % (mark, weeks, d["total"], d["done"], d["doing"],
-                        bar(d["done"], d["total"]), pct(d["done"], d["total"])))
-    lines.append("| **合计** | 0–32 | **%d** | **%d** | **%d** | `%s` %s |"
-                 % (total, done, doing, bar(done, total), pct(done, total)))
-    lines.append("")
-    if st.get("note"):
-        lines.append("> %s" % st["note"])
-        lines.append(">")
-    lines.append("> 更新：%s · 逐卡明细见 [docs/PROGRESS.md](docs/PROGRESS.md)"
-                 % (st.get("updated") or "—"))
+    lines.append("> iPad 端按参考软件逐屏重做；**交付不看任务卡百分比**，只认模拟器实点截图、测试与提交。")
+    lines.append(">")
+    if latest is not None:
+        lines.append("> **先读**：[产品化重做总览与差距清单](docs/redesign/README.md) · "
+                     "[目标信息架构与操作习惯](docs/redesign/PLAN.md) · "
+                     "[最新批次 R%d](docs/redesign/R%d.md)" % (latest, latest))
+    else:
+        lines.append("> **先读**：[产品化重做总览与差距清单](docs/redesign/README.md) · "
+                     "[目标信息架构与操作习惯](docs/redesign/PLAN.md)")
+    lines.append(">")
+    lines.append("> 旧的 41 张任务卡台账只保留为历史工程记录，**不代表产品完成度**："
+                 "[历史台账](docs/PROGRESS.md)。")
     lines.append(END)
     return "\n".join(lines) + "\n"
 
@@ -139,10 +126,13 @@ def render_page(cards, st):
     done = sum(1 for c in cards if c["state"] == "done")
     doing = sum(1 for c in cards if c["state"] == "doing")
     L = []
-    L.append("# 开发进度")
+    L.append("# 开发进度（历史任务卡台账）")
     L.append("")
     L.append("> 本页由 `bin/progress.py` 从 [`agents/status.yaml`](../agents/status.yaml) 生成，"
              "**不要手改**——改了下次生成就没了。")
+    L.append("> ⚠️ 这是旧的 41 张任务卡历史台账，**不代表产品完成度**；"
+             "产品化重做的现状、逐批截图与验收见 [产品化重做总览](redesign/README.md) 和 "
+             "[目标信息架构与操作习惯](redesign/PLAN.md)。")
     L.append("> 最后更新：**%s**" % (st.get("updated") or "—"))
     L.append("")
     if st.get("note"):
