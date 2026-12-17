@@ -1,16 +1,24 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
 
 package com.guitarscore.app
 
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.convert
+import kotlinx.cinterop.usePinned
+import platform.Foundation.NSData
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
+import platform.Foundation.dataWithBytes
+import platform.Foundation.dataWithContentsOfFile
+import platform.Foundation.writeToFile
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
 import platform.UniformTypeIdentifiers.UTType
 import platform.darwin.NSObject
+import platform.posix.memcpy
 
 actual val scoreAudioPickSupported: Boolean = true
 
@@ -41,6 +49,32 @@ actual fun scoreAudioTrackPath(scoreId: String): String? {
 actual fun deleteScoreAudioTrackFile(scoreId: String) {
     val path = scoreAudioTrackPath(scoreId) ?: return
     NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+}
+
+private fun audioBytesFromNSData(data: NSData?): ByteArray? {
+    if (data == null) return null
+    val length = data.length.toInt()
+    if (length <= 0) return null
+    val bytes = ByteArray(length)
+    bytes.usePinned { pinned ->
+        memcpy(pinned.addressOf(0), data.bytes, length.convert())
+    }
+    return bytes
+}
+
+actual fun readScoreAudioTrackBytes(scoreId: String): ByteArray? {
+    val path = scoreAudioTrackPath(scoreId) ?: return null
+    return audioBytesFromNSData(NSData.dataWithContentsOfFile(path))
+}
+
+actual fun writeScoreAudioTrackBytes(scoreId: String, bytes: ByteArray): Boolean {
+    if (bytes.isEmpty()) return false
+    val dir = ensureAudioDirectory() ?: return false
+    val data = bytes.usePinned { pinned ->
+        NSData.dataWithBytes(pinned.addressOf(0), bytes.size.convert())
+    }
+    // writeToFile(atomically = true) 会整体替换，恢复失败不会留下半段音频。
+    return data.writeToFile("$dir/${scoreAudioFileName(scoreId)}", atomically = true)
 }
 
 /** 必须在 Kotlin 侧持有强引用，否则 delegate 会被提前回收。 */

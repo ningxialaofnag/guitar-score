@@ -9,13 +9,13 @@ import kotlin.math.roundToInt
  * 只存「用户选的显示名 + 该曲的翻页时刻」；音频文件本身由平台放在
  * `Documents/AudioTracks/<曲谱 id 的 URL-safe Base64>.audio`，不写进曲谱、不改排版。
  */
-internal data class ScoreAudioTrack(
+data class ScoreAudioTrack(
     val displayName: String,
     val turnPoints: List<AudioTurnPoint> = emptyList(),
 )
 
 /** 翻到 [pageIndex]（0 起）时应处的音频时刻（毫秒，原速时间轴）。 */
-internal data class AudioTurnPoint(
+data class AudioTurnPoint(
     val pageIndex: Int,
     val atMs: Int,
 )
@@ -76,6 +76,30 @@ internal fun audioTrackClock(ms: Int): String {
 
 internal fun audioTrackClock(seconds: Double): String =
     audioTrackClock((seconds.coerceAtLeast(0.0) * 1000.0).roundToInt())
+
+/**
+ * 整库备份里翻页点的文本形式：`2:3245,3:7012`，没有点时写 `-`。
+ * 设置里仍是 R34 的 `GSA1` 文本表；这里的严格解析只给备份用，坏记录整份备份拒收。
+ */
+internal fun encodeAudioTurnPointsForBackup(points: List<AudioTurnPoint>): String =
+    points.takeIf { it.isNotEmpty() }
+        ?.joinToString(",") { "${it.pageIndex}:${it.atMs}" }
+        ?: "-"
+
+internal fun decodeAudioTurnPointsForBackup(token: String): List<AudioTurnPoint>? {
+    if (token == "-") return emptyList()
+    if (token.isEmpty()) return null
+    val result = ArrayList<AudioTurnPoint>()
+    for (part in token.split(',')) {
+        val pair = part.split(':')
+        if (pair.size != 2) return null
+        val page = pair[0].toIntOrNull() ?: return null
+        val atMs = pair[1].toIntOrNull() ?: return null
+        if (page < 0 || atMs < 0) return null
+        result.add(AudioTurnPoint(page, atMs))
+    }
+    return result
+}
 
 /**
  * 本机轻量存储的文本编码 `GSA1`：每行一首，
@@ -147,6 +171,12 @@ expect fun scoreAudioTrackPath(scoreId: String): String?
 
 /** 移除该曲的音频文件；没有文件也算成功。 */
 expect fun deleteScoreAudioTrackFile(scoreId: String)
+
+/** 整库备份用：读出该曲音频文件的原始字节；没有文件返回 null。 */
+expect fun readScoreAudioTrackBytes(scoreId: String): ByteArray?
+
+/** 恢复整库备份用：原子写入该曲音频文件；成功返回 true。 */
+expect fun writeScoreAudioTrackBytes(scoreId: String, bytes: ByteArray): Boolean
 
 /** 时间轴测试与面板共用的速度档：先原速，再慢速。 */
 internal val AUDIO_TRACK_RATES = listOf(1.0, 0.75, 0.5)

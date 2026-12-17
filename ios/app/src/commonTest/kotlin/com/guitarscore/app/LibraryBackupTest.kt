@@ -175,7 +175,109 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nSETLIST YQ== YQ== !!!\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nSETLIST YQ== YQ== - extra\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nSETLIST YQ== 5LiJ -\nSETLIST YQ== 5Zub -\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nAUDIO YQ== YQ== 1:x AQ==\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nAUDIO YQ== YQ== - !!!\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nAUDIO YQ== YQ== - AQ== extra\n".encodeToByteArray()))
+        assertNull(
+            LibraryBackup.decode(
+                "GSBK1\nAUDIO YQ== YQ== - AQ==\nAUDIO YQ== YQ== - Ag==\n".encodeToByteArray(),
+            ),
+        )
         assertTrue(LibraryBackup.decode("GSBK1\n".encodeToByteArray()) != null)
+    }
+
+    @Test
+    fun audioTrackBytesDisplayNameAndTurnPointsRoundTrip() {
+        val bundle = BackupBundle(
+            audioTracks = listOf(
+                BackupAudioTrack(
+                    scoreId = "mx-audio-1",
+                    displayName = "晚间 伴奏（吉他版）.wav",
+                    turnPoints = listOf(AudioTurnPoint(1, 3_250), AudioTurnPoint(2, 7_000)),
+                    bytes = byteArrayOf(1, 0, 2, 0, 3),
+                ),
+            ),
+        )
+        val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
+        val audio = decoded.audioTracks.single()
+        assertEquals("mx-audio-1", audio.scoreId)
+        assertEquals("晚间 伴奏（吉他版）.wav", audio.displayName)
+        assertEquals(listOf(AudioTurnPoint(1, 3_250), AudioTurnPoint(2, 7_000)), audio.turnPoints)
+        assertTrue(audio.bytes.contentEquals(byteArrayOf(1, 0, 2, 0, 3)))
+        // 旧备份没有 AUDIO 记录，仍然可读；不能把没有伴奏变成无效文件。
+        assertTrue(decoded.audioTracks.isNotEmpty())
+        assertTrue(assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray())).audioTracks.isEmpty())
+    }
+
+    @Test
+    fun restoreWritesAudioTurnsAndFollowsMigratedScoreId() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val legacyId = "旧#伴奏"
+        val library = UserLibrary(BackupMemoryUserStore())
+        val settings = InMemoryScoreAnnotationSettings()
+        val written = LinkedHashMap<String, ByteArray>()
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                scores = listOf(BackupScore(legacyId, withScoreId(scoreBytes, legacyId))),
+                audioTracks = listOf(
+                    BackupAudioTrack(
+                        scoreId = legacyId,
+                        displayName = "随谱伴奏.wav",
+                        turnPoints = listOf(AudioTurnPoint(1, 4_100)),
+                        bytes = byteArrayOf(9, 8, 7, 6),
+                    ),
+                ),
+            ),
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+            writeAudioBytes = { id, bytes ->
+                written[id] = bytes.copyOf()
+                true
+            },
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.audioTracks)
+        val imported = library.entries().single()
+        assertTrue(imported.id.startsWith("legacy-"))
+        assertTrue(written[imported.id]!!.contentEquals(byteArrayOf(9, 8, 7, 6)))
+        assertEquals(
+            mapOf(
+                imported.id to ScoreAudioTrack(
+                    "随谱伴奏.wav",
+                    listOf(AudioTurnPoint(1, 4_100)),
+                ),
+            ),
+            decodeScoreAudioTracks(settings.loadScoreAudioTracks()),
+        )
+    }
+
+    @Test
+    fun restoreAudioWriteFailureKeepsExistingAssociationAndReportsOneError() {
+        val settings = InMemoryScoreAnnotationSettings(
+            initialScoreAudioTracks = encodeScoreAudioTracks(
+                mapOf("mx-1" to ScoreAudioTrack("本机原伴奏.mp3", listOf(AudioTurnPoint(1, 2_000)))),
+            ),
+        )
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                audioTracks = listOf(
+                    BackupAudioTrack("mx-1", "新伴奏.wav", emptyList(), byteArrayOf(4, 5, 6)),
+                ),
+            ),
+            UserLibrary(BackupMemoryUserStore()),
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+            writeAudioBytes = { _, _ -> false },
+        )
+        assertEquals(0, report.audioTracks)
+        assertEquals(1, report.errors.size)
+        assertEquals(
+            mapOf("mx-1" to ScoreAudioTrack("本机原伴奏.mp3", listOf(AudioTurnPoint(1, 2_000)))),
+            decodeScoreAudioTracks(settings.loadScoreAudioTracks()),
+        )
     }
 
     @Test

@@ -720,23 +720,31 @@ private fun GuitarScoreAppContent(
                             originalLibrary = originalLibrary,
                             annotationStore = backupAnnotationStore,
                             settings = annotationSettings,
+                            audioTracks = decodeScoreAudioTracks(
+                                annotationSettings.loadScoreAudioTracks(),
+                            ),
+                            readAudioBytes = { scoreId -> readScoreAudioTrackBytes(scoreId) },
                         )
                         Triple(
                             LibraryBackup.encode(bundle),
                             bundle.scores.size,
-                            bundle.originals.size,
+                            bundle.originals.size to bundle.audioTracks.size,
                         )
                     }
                 }
-                prepared.onSuccess { (bytes, scoreCount, originalCount) ->
+                prepared.onSuccess { (bytes, scoreCount, counts) ->
+                    val (originalCount, audioCount) = counts
                     exportMusicXmlFile("guitar-score-backup.gsbk", bytes) { outcome ->
                         backupBusy = false
                         backupMessage = when (outcome.result) {
                             ScoreExportResult.SAVED ->
-                                if (scoreCount == 0 && originalCount == 0) {
+                                if (scoreCount == 0 && originalCount == 0 && audioCount == 0) {
                                     "备份已保存；当前没有你导入的乐谱或原谱"
                                 } else {
-                                    "备份已保存：$scoreCount 首乐谱、$originalCount 份原谱"
+                                    buildString {
+                                        append("备份已保存：$scoreCount 首乐谱、$originalCount 份原谱")
+                                        if (audioCount > 0) append("、$audioCount 段伴奏")
+                                    }
                                 }
                             ScoreExportResult.CANCELLED -> "备份已取消"
                             ScoreExportResult.FAILED -> "备份保存失败，请重试"
@@ -774,6 +782,9 @@ private fun GuitarScoreAppContent(
                             originalLibrary = originalLibrary,
                             annotationStore = backupAnnotationStore,
                             settings = annotationSettings,
+                            writeAudioBytes = { scoreId, bytes ->
+                                writeScoreAudioTrackBytes(scoreId, bytes)
+                            },
                         )
                     }
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
@@ -806,6 +817,7 @@ private fun GuitarScoreAppContent(
                         append("${report.positions} 个阅读位置、${report.settings} 项设置")
                         if (report.metadata > 0) append("、${report.metadata} 条乐谱信息")
                         if (report.setlists > 0) append("、${report.setlists} 个曲目单")
+                        if (report.audioTracks > 0) append("、${report.audioTracks} 段伴奏")
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }
@@ -2141,6 +2153,14 @@ private fun GuitarScoreAppContent(
                             annotationStore = backupAnnotationStore,
                         )
                     }
+                    // R35：曲谱删掉后，只属于它的伴奏与翻页点也要清掉；否则同内容
+                    // 的谱再次导入或恢复备份时，会复活一段已看不到出处的旧音频。
+                    val audioTable =
+                        decodeScoreAudioTracks(annotationSettings.loadScoreAudioTracks()).toMutableMap()
+                    if (audioTable.remove(entry.id) != null) {
+                        annotationSettings.saveScoreAudioTracks(encodeScoreAudioTracks(audioTable))
+                    }
+                    deleteScoreAudioTrackFile(entry.id)
                     val nextUserEntries = withContext(Dispatchers.Default) { library.entries() }
                     userEntries = nextUserEntries
                     val nextOriginals = withContext(Dispatchers.Default) {

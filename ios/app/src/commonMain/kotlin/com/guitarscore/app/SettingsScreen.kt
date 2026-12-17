@@ -241,7 +241,7 @@ internal fun SettingsScreen(
                 SettingsCard {
                     SettingsLabel(
                         "备份与恢复",
-                        "备份你导入的乐谱、批注与设置；随附曲不用备份。恢复不会删除已有内容。",
+                        "备份你导入的乐谱、伴奏、批注与设置；随附曲不用备份。恢复不会删除已有内容。",
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -120,4 +120,16 @@ class ReaderAudioTrackTest {
         assertEquals("第 2 页  1:05", audioTurnPointText(AudioTurnPoint(1, 65_000)))
         assertEquals("第 3 页  0:04", audioTurnPointText(AudioTurnPoint(2, 4_000)))
     }
+
+    @Test
+    fun backupTurnPointTextIsStrictAndKeepsOrder() {
+        val points = listOf(AudioTurnPoint(1, 3_250), AudioTurnPoint(2, 7_000))
+        assertEquals("1:3250,2:7000", encodeAudioTurnPointsForBackup(points))
+        assertEquals(points, decodeAudioTurnPointsForBackup("1:3250,2:7000"))
+        assertEquals("-", encodeAudioTurnPointsForBackup(emptyList()))
+        assertEquals(emptyList(), decodeAudioTurnPointsForBackup("-"))
+        assertNull(decodeAudioTurnPointsForBackup(""))
+        assertNull(decodeAudioTurnPointsForBackup("1:3250,2:x"))
+        assertNull(decodeAudioTurnPointsForBackup("-1:0"))
+    }
 }

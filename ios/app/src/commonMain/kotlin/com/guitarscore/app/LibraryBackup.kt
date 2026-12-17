@@ -15,6 +15,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - 原乐谱：PDF/图片字节 + 原文件名；
  * - SourceLink 链接表；
  * - 批注（原文 `.msa` 文本）与用户偏好（显示、演奏、主题与曲名语言）。
+ * - R35：用户伴奏音频的原始字节、显示名与翻页点（旧备份没有 AUDIO 记录）。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -84,6 +85,12 @@ object LibraryBackup {
             }
             appendLine("SETLIST ${b64(setlist.id)} ${b64(setlist.name)} $ids")
         }
+        for (audio in bundle.audioTracks) {
+            appendLine(
+                "AUDIO ${b64(audio.scoreId)} ${b64(audio.displayName)} " +
+                    "${encodeAudioTurnPointsForBackup(audio.turnPoints)} ${b64(audio.bytes)}",
+            )
+        }
     }.encodeToByteArray()
 
     /** 任何格式错误、截断、Base64 失败都返回 null，调用方提示“不是有效备份”而不是半恢复。 */
@@ -100,6 +107,7 @@ object LibraryBackup {
         val positions = LinkedHashMap<String, Int>()
         var metadata: Map<String, ScoreMetadataOverride> = emptyMap()
         val setlists = ArrayList<Setlist>()
+        val audioTracks = ArrayList<BackupAudioTrack>()
         for (raw in lines.drop(1)) {
             val line = raw.trimEnd('\r')
             if (line.isBlank()) continue
@@ -213,6 +221,26 @@ object LibraryBackup {
                         ids.distinct().size == ids.size) { "bad setlist members" }
                     setlists.add(Setlist(id, name, ids))
                 }
+                "AUDIO" -> {
+                    require(parts.size == 5) { "bad AUDIO" }
+                    val scoreId = unb64Text(parts[1])
+                    val displayName = unb64Text(parts[2])
+                    val points = decodeAudioTurnPointsForBackup(parts[3])
+                        ?: error("bad audio turn points")
+                    val bytes = unb64(parts[4])
+                    require(scoreId.isNotBlank() && displayName.isNotBlank() && bytes.isNotEmpty()) {
+                        "empty audio record"
+                    }
+                    require(audioTracks.none { it.scoreId == scoreId }) { "duplicate audio record" }
+                    audioTracks.add(
+                        BackupAudioTrack(
+                            scoreId = scoreId,
+                            displayName = displayName,
+                            turnPoints = points,
+                            bytes = bytes,
+                        ),
+                    )
+                }
                 else -> error("unknown record")
             }
         }
@@ -226,6 +254,7 @@ object LibraryBackup {
             positions = positions,
             metadata = metadata,
             setlists = setlists,
+            audioTracks = audioTracks,
         )
     }.getOrNull()
 
@@ -235,6 +264,8 @@ object LibraryBackup {
         originalLibrary: OriginalLibrary,
         annotationStore: AnnotationStore,
         settings: ScoreAnnotationSettings,
+        audioTracks: Map<String, ScoreAudioTrack> = emptyMap(),
+        readAudioBytes: (String) -> ByteArray? = { null },
     ): BackupBundle {
         val scores = library.entries().mapNotNull { entry ->
             library.readBytes(entry)?.let { BackupScore(entry.id, it) }
@@ -273,6 +304,12 @@ object LibraryBackup {
             positions = decodeReaderPositions(settings.loadReaderPositions()),
             metadata = decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
             setlists = decodeSetlists(settings.loadSetlists()),
+            audioTracks = audioTracks.entries.sortedBy { it.key }.mapNotNull { (scoreId, track) ->
+                if (scoreId.isBlank() || track.displayName.isBlank()) return@mapNotNull null
+                val bytes = readAudioBytes(scoreId)?.takeIf { it.isNotEmpty() }
+                    ?: return@mapNotNull null
+                BackupAudioTrack(scoreId, track.displayName, track.turnPoints, bytes)
+            },
         )
     }
 
@@ -286,6 +323,7 @@ object LibraryBackup {
         originalLibrary: OriginalLibrary,
         annotationStore: AnnotationStore,
         settings: ScoreAnnotationSettings,
+        writeAudioBytes: (String, ByteArray) -> Boolean = { _, _ -> false },
     ): BackupRestoreReport {
         val errors = ArrayList<String>()
         var importedScores = 0
@@ -402,6 +440,32 @@ object LibraryBackup {
                 }.onFailure { errors.add("乐谱信息：${it.message ?: "保存失败"}") }
             }
         }
+        // R35：伴奏文件与显示名、翻页点一起备份。写入失败只报告这一条，不覆盖原有
+        // 本机关联；旧备份没有 AUDIO 记录时不动本机已有伴奏。
+        var restoredAudioTracks = 0
+        if (bundle.audioTracks.isNotEmpty()) {
+            val mergedAudio = decodeScoreAudioTracks(settings.loadScoreAudioTracks()).toMutableMap()
+            for (audio in bundle.audioTracks) {
+                val mappedScoreId = scoreIdMap[audio.scoreId] ?: audio.scoreId
+                val written = runCatching {
+                    writeAudioBytes(mappedScoreId, audio.bytes)
+                }.getOrDefault(false)
+                if (written) {
+                    mergedAudio[mappedScoreId] = ScoreAudioTrack(
+                        displayName = audio.displayName,
+                        turnPoints = audio.turnPoints,
+                    )
+                    restoredAudioTracks += 1
+                } else {
+                    errors.add("伴奏 ${audio.displayName}：音频写入失败")
+                }
+            }
+            if (restoredAudioTracks > 0) {
+                runCatching {
+                    settings.saveScoreAudioTracks(encodeScoreAudioTracks(mergedAudio))
+                }.onFailure { errors.add("伴奏：${it.message ?: "保存失败"}") }
+            }
+        }
         // R22：曲目单也是用户数据，跟谱走。旧备份里没有 SETLIST 记录就是没有曲目单。
         // 按 id 合并（同一份备份再恢复不会多出一份单）；备份里被迁移过的 score_id 改指新 id。
         var restoredSetlists = 0
@@ -476,6 +540,7 @@ object LibraryBackup {
             positions = restoredPositions,
             metadata = restoredMetadata,
             setlists = restoredSetlists,
+            audioTracks = restoredAudioTracks,
         )
     }
 
@@ -509,6 +574,14 @@ data class BackupOriginal(val id: String, val name: String, val bytes: ByteArray
 
 data class BackupAnnotation(val scoreId: String, val text: String)
 
+/** R35：用户自己的伴奏音频，连同显示名与翻页点一起进整库备份。 */
+data class BackupAudioTrack(
+    val scoreId: String,
+    val displayName: String,
+    val turnPoints: List<AudioTurnPoint>,
+    val bytes: ByteArray,
+)
+
 data class BackupSettings(
     val annotationLevelWire: String? = null,
     val showTabRhythm: Boolean? = null,
@@ -533,6 +606,8 @@ data class BackupBundle(
     val metadata: Map<String, ScoreMetadataOverride> = emptyMap(),
     /** R22：用户建的曲目单；旧备份没有 SETLIST 记录时为空。 */
     val setlists: List<Setlist> = emptyList(),
+    /** R35：用户伴奏音频；旧备份没有 AUDIO 记录时为空。 */
+    val audioTracks: List<BackupAudioTrack> = emptyList(),
 )
 
 data class BackupRestoreReport(
@@ -552,6 +627,8 @@ data class BackupRestoreReport(
     val metadata: Int = 0,
     /** R22：从备份写回的曲目单条数。 */
     val setlists: Int = 0,
+    /** R35：从备份写回并保存了显示名/翻页点的伴奏条数。 */
+    val audioTracks: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

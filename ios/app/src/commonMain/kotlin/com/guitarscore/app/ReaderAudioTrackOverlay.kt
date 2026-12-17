@@ -94,7 +94,7 @@ internal fun ReaderAudioTrackOverlay(
             }
             Spacer(Modifier.height(6.dp))
             BasicText(
-                text = "为这首谱配一段自己的音频。音频只保存在这台设备，不改谱面、不进整库备份。",
+                text = "为这首谱配一段自己的音频。音频随整库备份保存，不改谱面。",
                 style = TextStyle(fontSize = 13.sp, color = MUTED),
             )
             Spacer(Modifier.height(14.dp))
