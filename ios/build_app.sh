@@ -84,8 +84,12 @@ else:
 d["MinimumOSVersion"] = "17.0"
 p.write_bytes(plistlib.dumps(d))
 PY
-# 随包资源由共用脚本放置（Xcode 工程也用它）。
-bash "$ROOT/ios/stage_resources.sh" "$APP"
+# 随包资源由共用脚本放置（Xcode 工程也用它）。资产编目要按目标平台编译。
+if [ "$DEVICE" = "1" ]; then
+  ASSET_PLATFORM=iphoneos bash "$ROOT/ios/stage_resources.sh" "$APP"
+else
+  ASSET_PLATFORM=iphonesimulator bash "$ROOT/ios/stage_resources.sh" "$APP"
+fi
 
 xcrun --sdk "$SDK_NAME" swiftc \
   -target "$TARGET_TRIPLE" \

@@ -15,7 +15,7 @@
     <key>CFBundleShortVersionString</key>
     <string>0.1.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleDevelopmentRegion</key>
@@ -26,8 +26,17 @@
     <array>
         <integer>2</integer>
     </array>
+    <!-- R11：品牌启动屏。底色用颜色资产（暖纸/深色跟随系统），字标用 LaunchLogo
+         的明暗两套切片；不在这里写死 UIColor，否则深色启动会闪白。 -->
     <key>UILaunchScreen</key>
-    <dict/>
+    <dict>
+        <key>UIColorName</key>
+        <string>LaunchBackground</string>
+        <key>UIImageName</key>
+        <string>LaunchLogo</string>
+        <key>UIImageRespectsSafeAreaInsets</key>
+        <false/>
+    </dict>
     <!-- T-0303/T-0007：iPadOS 27 把「未采用 UIScene 生命周期」当成致命运行期问题，
          启动即在 UIKit 里 EXC_BREAKPOINT。窗口由 main.swift 的 SceneDelegate 创建。 -->
     <key>UIApplicationSceneManifest</key>

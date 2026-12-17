@@ -71,3 +71,39 @@ if [ -d "$HOMR_SRC" ]; then
 else
   echo "警告：未找到 homr 模型目录（$HOMR_SRC），App 内识别将提示缺少模型" >&2
 fi
+
+# R11：App 主屏幕图标与品牌启动屏都在 ios/Assets.xcassets，由 actool 编成
+# Assets.car（以及 iPad 需要的 AppIcon PNG），不依赖 Xcode 工程。
+# build_app.sh 与 Xcode 的 postBuild 都走这里，避免两条构建链资源不一致。
+ACTOOL_PLATFORM=${ASSET_PLATFORM:-${PLATFORM_NAME:-iphonesimulator}}
+ACTOOL_PLIST=$(mktemp -t guitarscore-brand-info)
+trap 'rm -f "$ACTOOL_PLIST"' EXIT
+if ! xcrun actool "$ROOT/ios/Assets.xcassets" \
+  --compile "$APP" \
+  --platform "$ACTOOL_PLATFORM" \
+  --minimum-deployment-target 17.0 \
+  --target-device ipad \
+  --app-icon AppIcon \
+  --include-all-app-icons \
+  --enable-on-demand-resources NO \
+  --output-partial-info-plist "$ACTOOL_PLIST" >/dev/null; then
+  echo "资源编目编译失败（actool）：$ACTOOL_PLIST" >&2
+  exit 1
+fi
+# actool 只产出一份增量 Info.plist 键（CFBundleIcons / CFBundleIcons~ipad /
+# CFBundleIconName）；合并到已经存在的主 Info.plist，不覆盖任何现有键。
+if [ -f "$APP/Info.plist" ]; then
+  python3 - "$APP/Info.plist" "$ACTOOL_PLIST" <<'PY'
+import plistlib, sys
+from pathlib import Path
+info_path, partial_path = Path(sys.argv[1]), Path(sys.argv[2])
+info = plistlib.loads(info_path.read_bytes())
+partial = plistlib.loads(partial_path.read_bytes())
+for key, value in partial.items():
+    if key != "com.apple.actool.compilation-results":
+        info[key] = value
+info_path.write_bytes(plistlib.dumps(info))
+PY
+else
+  echo "警告：$APP/Info.plist 不存在，无法合并 App 图标声明" >&2
+fi
