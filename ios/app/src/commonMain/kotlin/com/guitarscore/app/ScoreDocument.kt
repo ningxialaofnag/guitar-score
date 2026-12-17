@@ -112,6 +112,18 @@ object ScoreDocumentBuilder {
         buildEditHost(entry, bytes, annotation).document
 
     /**
+     * 产品化 R1：曲库封面用的轻量排版（解析 → 展开 → 排版，不求解指法）。
+     *
+     * 指法只影响字形内容与避让，不参与断系统/分页；封面不需要指法，也绝不能因为
+     * 求解器的 400ms 硬预算在模拟器上过期而让一排封面显示「无法预览」。
+     */
+    internal fun coverLayout(entry: LibraryEntry, bytes: ByteArray): LayoutResult {
+        val score = MusicXmlScoreParser().parse(bytes, ScoreFormat.MUSICXML)
+        val timeline = ScoreSemantics.expand(score)
+        return layout(score, timeline, emptyFingering(timeline), annotation = DEFAULT_ANNOTATION_LEVEL)
+    }
+
+    /**
      * 构建「文档 + 指法编辑宿主」（T-0305 集成）。
      *
      * 编辑所需的 `Score` / `LinearTimeline` / `FingeringEditSession` 只活在外壳私有的

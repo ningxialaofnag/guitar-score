@@ -20,10 +20,11 @@ interface ScoreAnnotationSettings {
     fun save(level: AnnotationLevel)
 
     /**
-     * 是否绘制六线谱自身的节奏（符干/符尾/符杠）。默认开；关闭只是渲染开关，
-     * 不改排版与页数（整改 A-2）。
+     * 是否绘制六线谱自身的节奏（符干/符尾/符杠）。产品化 R1 起默认关：
+     * 上方五线谱已经承载节奏，默认再画一排符干在屏幕上像孤立竖线；
+     * 用户在设置里可重新打开。只是渲染开关，不改排版与页数。
      */
-    fun loadTabRhythm(): Boolean = true
+    fun loadTabRhythm(): Boolean = false
 
     /** 记住六线谱节奏开关。 */
     fun saveTabRhythm(enabled: Boolean) {}
@@ -113,7 +114,7 @@ expect fun platformScoreAnnotationSettings(): ScoreAnnotationSettings
 /** 内存实现：jvm 单元测试与回退用。 */
 class InMemoryScoreAnnotationSettings(
     initial: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
-    initialTabRhythm: Boolean = true,
+    initialTabRhythm: Boolean = false,
     initialKeepAwake: Boolean = false,
     initialTranslationMode: MetadataTranslationMode = MetadataTranslationMode.ORIGINAL,
     initialTranslationCache: Map<String, MetadataTranslation> = emptyMap(),

@@ -45,7 +45,7 @@ class ScoreAnnotationPreferenceTest {
         assertEquals(AnnotationLevel.PERFORMANCE, settings.load())
         settings.save(AnnotationLevel.MINIMAL)
         assertEquals(AnnotationLevel.MINIMAL, settings.load())
-        assertTrue(settings.loadTabRhythm(), "TAB 节奏默认开")
+        assertFalse(settings.loadTabRhythm(), "TAB 节奏默认关（产品化 R1）")
         settings.saveTabRhythm(false)
         assertFalse(settings.loadTabRhythm())
         assertFalse(settings.loadKeepAwake(), "屏幕常亮默认关")

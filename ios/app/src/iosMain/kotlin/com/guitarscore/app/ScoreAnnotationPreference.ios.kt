@@ -19,7 +19,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun loadTabRhythm(): Boolean =
         if (defaults.objectForKey(TAB_RHYTHM_KEY) == null) {
-            true
+            false
         } else {
             defaults.boolForKey(TAB_RHYTHM_KEY)
         }

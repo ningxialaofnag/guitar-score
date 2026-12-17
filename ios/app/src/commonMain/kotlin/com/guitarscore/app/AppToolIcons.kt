@@ -37,11 +37,12 @@ internal val TOOL_AMBER = Color(0xFFB06A00)
  */
 @Composable
 internal fun TunerIconButton(onClick: () -> Unit, highlighted: Boolean = false) {
+    val tint = if (highlighted) ACCENT else INK
     ToolIconButton(
-        background = if (highlighted) ACCENT else DISABLED_BG,
-        tint = if (highlighted) Color.White else ACCENT,
+        background = Color.Transparent,
+        tint = tint,
         onClick = onClick,
-    ) { drawTuningFork(if (highlighted) Color.White else ACCENT) }
+    ) { drawTuningFork(tint) }
 }
 
 /**
@@ -50,11 +51,12 @@ internal fun TunerIconButton(onClick: () -> Unit, highlighted: Boolean = false) 
  */
 @Composable
 internal fun MetronomeIconButton(running: Boolean, onClick: () -> Unit) {
+    val tint = if (running) TOOL_GREEN else INK
     ToolIconButton(
-        background = if (running) TOOL_GREEN else DISABLED_BG,
-        tint = if (running) Color.White else ACCENT,
+        background = Color.Transparent,
+        tint = tint,
         onClick = onClick,
-    ) { drawMetronome(if (running) Color.White else ACCENT) }
+    ) { drawMetronome(tint) }
 }
 
 @Composable
