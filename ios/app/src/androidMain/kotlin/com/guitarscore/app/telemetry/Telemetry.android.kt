@@ -37,7 +37,7 @@ private class AndroidTelemetrySink(filesDir: File) : TelemetrySink {
 private class AndroidTelemetrySettings(prefs: SharedPreferences) : TelemetrySettings {
     private val prefs = prefs
 
-    override fun isEnabled(): Boolean = prefs.getBoolean("enabled", true)
+    override fun isEnabled(): Boolean = prefs.getBoolean("enabled", false)
 
     override fun setEnabled(enabled: Boolean) {
         prefs.edit().putBoolean("enabled", enabled).apply()

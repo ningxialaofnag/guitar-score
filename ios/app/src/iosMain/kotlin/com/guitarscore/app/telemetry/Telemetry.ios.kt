@@ -123,8 +123,9 @@ private class IosTelemetrySettings : TelemetrySettings {
     private val defaults: NSUserDefaults get() = NSUserDefaults.standardUserDefaults
 
     override fun isEnabled(): Boolean {
-        // 显式设置过才用设置值；没设置过默认开（关闭后立刻落盘为 false）。
-        if (defaults.objectForKey(KEY) == null) return true
+        // R53：产品版不再采集。全新安装没写过这个键时直接报 false，不创建偏好文件；
+        // 旧安装里显式留下 true 的，则交给启动清理改回 false。
+        if (defaults.objectForKey(KEY) == null) return false
         return defaults.boolForKey(KEY)
     }
 

@@ -618,8 +618,6 @@ private fun GuitarScoreAppContent(
     // T-0507：识别导入来源选择（文件/相册/相机）与来源错误提示。
     var importChooser by remember { mutableStateOf(initialImportChooser || initialImportSource != null) }
     var importError by remember { mutableStateOf<String?>(null) }
-    // T-0602：可关闭的匿名统计开关（默认开，在「设置」里关闭并清除本地队列）。
-    var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
     // 路线 §7.2 / ADR-044：谱面标注层级偏好（默认 PERFORMANCE，可在设置或看谱工具栏切换）。
     val annotationSettings = remember { platformScoreAnnotationSettings() }
     // R38：A4 参考音高与手选弦是本机偏好；默认 440 Hz + 自动选弦，坏值由解码器回退。
@@ -1206,8 +1204,8 @@ private fun GuitarScoreAppContent(
     }
 
     LaunchedEffect(Unit) {
-        // T-0602：上次进程若在核心逻辑执行中非正常结束，启动时补一条 unclean_exit 崩溃事件。
-        AppTelemetry.recoverInterruptedOperation()
+        // R53：产品版不上报也没有「匿名使用统计」开关；升级安装的旧本地队列一并清掉。
+        AppTelemetry.purgeRetiredUsageData()
         userEntries = withContext(Dispatchers.Default) {
             library.adoptPendingImports()
             library.entries()
@@ -1386,11 +1384,6 @@ private fun GuitarScoreAppContent(
 
     if (showSettings) {
         SettingsScreen(
-            telemetryEnabled = telemetryEnabled,
-            onToggleTelemetry = {
-                telemetryEnabled = !telemetryEnabled
-                AppTelemetry.setEnabled(telemetryEnabled)
-            },
             annotationLevel = annotationLevel,
             onSelectAnnotationLevel = changeAnnotationLevel,
             tabRhythmEnabled = showTabRhythm,

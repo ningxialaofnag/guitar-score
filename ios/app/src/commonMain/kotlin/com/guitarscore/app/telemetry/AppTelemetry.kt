@@ -55,19 +55,40 @@ class InMemoryOperationMarker : OperationMarker {
  */
 object AppTelemetry {
 
+    /**
+     * R53：产品版没有可用的上报端点，设置里那个「匿名使用统计」开关也已移除。
+     * 采集器保留给内部测试，但 AppTelemetry 会话一律不写使用记录、也不写运行标记。
+     * 不依赖旧安装里可能仍为 true 的偏好，避免升级后继续悄悄收集。
+     */
+    private object RetiredUsageSettings : TelemetrySettings {
+        override fun isEnabled(): Boolean = false
+
+        override fun setEnabled(enabled: Boolean) = Unit
+    }
+
     private val recorder: TelemetryRecorder by lazy {
         TelemetryRecorder(
             sink = platformTelemetrySink(),
-            settings = platformTelemetrySettings(),
+            settings = RetiredUsageSettings,
             device = platformDeviceInfo(),
             clock = { platformTelemetryClock() },
         )
     }
 
-    fun isEnabled(): Boolean = runCatching { recorder.isEnabled() }.getOrDefault(false)
+    fun isEnabled(): Boolean = false
 
-    fun setEnabled(enabled: Boolean) {
-        runCatching { recorder.setEnabled(enabled) }
+    fun setEnabled(enabled: Boolean) = Unit
+
+    /**
+     * 升级安装可能还留着旧版的 Documents/Telemetry 队列或运行标记。启动时清掉它们，
+     * 让「不再收集」在旧数据上也成立；全新安装无事发生，也不写新的偏好文件。
+     */
+    fun purgeRetiredUsageData() {
+        runCatching { platformTelemetrySink().clear() }
+        runCatching { platformTelemetryMarker().clear() }
+        // 只改写旧安装里显式开着的键；全新安装默认 false，不为了清它创建 Preferences 文件。
+        val legacySettings = runCatching { platformTelemetrySettings() }.getOrNull()
+        if (legacySettings?.isEnabled() == true) runCatching { legacySettings.setEnabled(false) }
     }
 
     fun recordScoreOpen(

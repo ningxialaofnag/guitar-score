@@ -1,12 +1,12 @@
 package com.guitarscore.app.telemetry
 
 /**
- * T-0602：可关闭的崩溃与关键埋点（最小可用）。
+ * T-0602：崩溃与关键埋点采集器（现仅用于内部测试；R53 起 AppTelemetry 不再采集）。
  *
  * 设计口径（对应《详细方案》§15.3）：
  * - **只上报非功能性数据**：事件名 + 计数/耗时/结果码 + 设备环境。不采集谱面内容、
  *   文件名、批注文字、录音、用户标识，也不做设备指纹。见 docs/handoff/telemetry.md 埋点表。
- * - **可关**：`AppTelemetry.setEnabled(false)` 停止采集并清空本地队列；设置持久化在平台侧。
+ * - **测试工具**：R53 起产品版 `AppTelemetry` 强制关闭采集；采集器仅供单测验证。
  * - **不拖垮应用**：所有存储失败静默忽略，不抛异常进界面；队列有上限（默认 500 条，
  *   超了丢最旧的）。
  * - 存储格式是一行一条 JSON（JSONL），字段全部是字符串，便于跨端复用与人工导出。
@@ -62,7 +62,7 @@ interface TelemetrySink {
     fun clear(): Boolean
 }
 
-/** 开关的持久化。默认开启（最小可用：事件不含内容，仍可一键关闭）。 */
+/** 开关的持久化。仅供内部采集器测试；产品版已不再加入这个开关（R53）。 */
 interface TelemetrySettings {
     fun isEnabled(): Boolean
 

@@ -51,8 +51,6 @@ import com.guitarscore.core.layout.AnnotationLevel
 internal fun SettingsScreen(
     appearance: AppAppearance,
     onSelectAppearance: (AppAppearance) -> Unit,
-    telemetryEnabled: Boolean,
-    onToggleTelemetry: () -> Unit,
     annotationLevel: AnnotationLevel,
     onSelectAnnotationLevel: (AnnotationLevel) -> Unit,
     tabRhythmEnabled: Boolean,
@@ -258,13 +256,16 @@ internal fun SettingsScreen(
                     // ── 隐私与关于 ────────────────────────────────────────────────
                     SettingsGroupTitle("隐私与关于")
 
-                    SettingsToggleCard(
-                        title = "匿名使用统计",
-                        subtitle = "只记录使用情况与出错信息，不含乐谱内容、录音或文件名",
-                        checked = telemetryEnabled,
-                        onToggle = onToggleTelemetry,
-                        footnote = if (telemetryEnabled) "关闭后会清空尚未发送的记录。" else "已关闭。",
-                    )
+                    SettingsCard {
+                        SettingsLabel("使用数据", null)
+                        Spacer(Modifier.height(6.dp))
+                        SettingsCaption(
+                            "不收集使用统计，也不上传使用记录、谱面、录音或原谱文件。",
+                            strong = true,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        SettingsCaption("只有启用「曲名语言」的翻译时，才会联网发送曲名与作曲家。")
+                    }
 
                     Spacer(Modifier.height(10.dp))
                     SettingsCard(

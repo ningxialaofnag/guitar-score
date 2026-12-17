@@ -263,6 +263,43 @@ class TelemetryTest {
     }
 
     @Test
+    fun productTelemetryIsRetiredAndRecordsNothing() {
+        // R53：产品版没有上报端点，用户会话不再写任何本机使用记录；
+        // 即使旧偏好或调用方想重新打开，也不能恢复采集。
+        assertFalse(AppTelemetry.isEnabled())
+        AppTelemetry.setEnabled(true)
+        assertFalse(AppTelemetry.isEnabled())
+
+        AppTelemetry.recordScoreOpen(
+            ok = true,
+            durationMs = 120.0,
+            noteCount = 70,
+            scoreSession = "s-product-test",
+        )
+        AppTelemetry.recordFingeringSolve(
+            durationMs = 80.0,
+            eventCount = 70,
+            assignmentCount = 69,
+            candidateCount = 3,
+            algoVersion = "test",
+            scoreSession = "s-product-test",
+        )
+        AppTelemetry.recordFingeringEdit(
+            action = "apply",
+            editedNotes = 1,
+            assignmentCount = 69,
+            scoreSession = "s-product-test",
+        )
+        AppTelemetry.recordPracticeStart("standard", "s-product-test")
+        AppTelemetry.recordCrash("ScoreDocumentBuilder.buildEditHost", IllegalStateException("secret"))
+        AppTelemetry.beginOperation("ScoreDocumentBuilder.buildEditHost")
+        AppTelemetry.endOperation()
+
+        assertTrue(AppTelemetry.rawLines().isEmpty(), "产品版不应再写任何使用记录")
+        assertTrue(AppTelemetry.metrics()!!.scoreOpen.attempts == 0, "也不应聚合出打开记录")
+    }
+
+    @Test
     fun topFrameOfKeepsOnlyFunctionName() {
         val error = IllegalStateException("谱面内容之类的东西不该被带上")
         val top = AppTelemetry.topFrameOf(error)
