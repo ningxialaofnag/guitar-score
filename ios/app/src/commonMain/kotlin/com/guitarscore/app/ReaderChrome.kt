@@ -135,7 +135,7 @@ internal fun ReaderToolsOverlay(
     editMode: Boolean,
     practiceMode: Boolean,
     speedLabel: String,
-    loopEnabled: Boolean,
+    loopMode: ReaderLoopMode,
     hasLinkedOriginal: Boolean,
     linkedOriginalPage: Int?,
     onPerformance: () -> Unit,
@@ -177,7 +177,10 @@ internal fun ReaderToolsOverlay(
 
         ToolsSectionLabel("播放")
         ToolsItem(label = "速度　$speedLabel", onClick = onSpeed)
-        ToolsItem(label = if (loopEnabled) "循环　开" else "循环　关", onClick = onLoop)
+        ToolsItem(label = "循环　${loopMode.label}", onClick = onLoop)
+        if (loopMode != ReaderLoopMode.OFF) {
+            ToolsHint("每绕一遍提速 0.05×，最高到原速")
+        }
 
         ToolsSectionLabel("工具")
         ToolsItem("调音器", onClick = onTuner)
@@ -199,6 +202,15 @@ private fun ToolsSectionLabel(text: String) {
         text = text,
         modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp),
         style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
+    )
+}
+
+@Composable
+private fun ToolsHint(text: String) {
+    BasicText(
+        text = text,
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 2.dp),
+        style = TextStyle(fontSize = 11.sp, color = MUTED),
     )
 }
 

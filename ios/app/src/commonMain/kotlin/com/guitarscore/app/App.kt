@@ -118,7 +118,6 @@ import com.guitarscore.contract.Judgement
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Strictness
 import com.guitarscore.app.playback.PlaybackAudioSynth
-import com.guitarscore.app.playback.PlaybackLoop
 import com.guitarscore.app.playback.PlaybackPlayer
 import com.guitarscore.app.playback.createPlaybackAudio
 import com.guitarscore.app.telemetry.AppTelemetry
@@ -3120,7 +3119,7 @@ private fun ReaderScreen(
         mutableStateOf(decodeReaderBookmarks(settings.loadReaderBookmarks()))
     }
     var bookmarksVisible by remember(entry.id) { mutableStateOf(false) }
-    var bookmarkNotice by remember(entry.id) { mutableStateOf<String?>(null) }
+    var readerNotice by remember(entry.id) { mutableStateOf<String?>(null) }
     fun persistBookmarks(next: Map<String, Set<Int>>) {
         bookmarksByScore = next
         settings.saveReaderBookmarks(encodeReaderBookmarks(next))
@@ -3129,12 +3128,12 @@ private fun ReaderScreen(
         val count = document?.pageCount ?: return
         val wasBookmarked = page in readerBookmarksFor(bookmarksByScore, entry.id, count)
         persistBookmarks(toggleReaderBookmark(bookmarksByScore, entry.id, page, count))
-        bookmarkNotice = if (wasBookmarked) "已移除第 ${page + 1} 页书签" else "已加入书签：第 ${page + 1} 页"
+        readerNotice = if (wasBookmarked) "已移除第 ${page + 1} 页书签" else "已加入书签：第 ${page + 1} 页"
     }
-    LaunchedEffect(bookmarkNotice) {
-        val notice = bookmarkNotice ?: return@LaunchedEffect
+    LaunchedEffect(readerNotice) {
+        val notice = readerNotice ?: return@LaunchedEffect
         delay(3000)
-        if (bookmarkNotice == notice) bookmarkNotice = null
+        if (readerNotice == notice) readerNotice = null
     }
     // F-1 / forScore：默认不显示工具栏，把面积全部让给谱面；轻点中间显示/收起，双击中间显示选项。
     var chromeVisible by remember(entry.id) { mutableStateOf(false) }
@@ -3158,7 +3157,7 @@ private fun ReaderScreen(
     var audioReady by remember { mutableStateOf(false) }
     var audioError by remember { mutableStateOf<String?>(null) }
     var playing by remember { mutableStateOf(false) }
-    var loopEnabled by remember { mutableStateOf(defaultLoop) }
+    var loopMode by remember { mutableStateOf(if (defaultLoop) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF) }
     var speedIndex by remember { mutableStateOf(playbackSpeedIndex(defaultSpeed)) }
     var currentRate by remember { mutableStateOf(SPEED_STEPS[playbackSpeedIndex(defaultSpeed)]) }
     // 演奏模式（T-0402）：与整页看谱互切；--performance 启动参数直接进入。
@@ -3242,8 +3241,8 @@ private fun ReaderScreen(
         audioReady = false
         audioError = null
         playing = false
-        loopEnabled = defaultLoop
-        bookmarkNotice = null
+        loopMode = if (defaultLoop) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
+        readerNotice = null
         pageIndex = if (explicitReaderPage) initialPage else readerStoredPage
         speedIndex = playbackSpeedIndex(defaultSpeed)
         currentRate = SPEED_STEPS[speedIndex]
@@ -3310,7 +3309,7 @@ private fun ReaderScreen(
             val clampedStartPage = pageIndex.coerceIn(0, (loadedPageCount - 1).coerceAtLeast(0))
             if (clampedStartPage != pageIndex) pageIndex = clampedStartPage
             if (!explicitReaderPage && clampedStartPage > 0) {
-                bookmarkNotice = "已回到上次读到的第 ${clampedStartPage + 1} 页"
+                readerNotice = "已回到上次读到的第 ${clampedStartPage + 1} 页"
             }
             loadCoreOk = true
             // T-0602：打开谱面成功率 + 指法求解耗时分布。
@@ -3441,6 +3440,14 @@ private fun ReaderScreen(
         onDispose { current?.release() }
     }
 
+    // R19：新装入（或换曲）的播放器套用设置里的默认速度/循环；本页循环在翻页后换成新页区间。
+    // 也顺带修了一个旧缺口：默认速度和默认循环以前只写进状态与设置页，没有交给新播放器。
+    LaunchedEffect(player, document, loopMode, pageIndex) {
+        val p = player ?: return@LaunchedEffect
+        val d = document ?: return@LaunchedEffect
+        applyReaderPlaybackSettings(p, d.playback, d.cursorPages, pageIndex, loopMode, currentRate)
+    }
+
     // 实时校准（T-0508）：进入模式且曲子装载完成后创建控制器；离开/换曲时释放采集。
     // 控制器持有时间轴，界面只通过 practiceState 读快照（F-04 的边界不变）。
     LaunchedEffect(practiceMode, document, editHost) {
@@ -3512,8 +3519,15 @@ private fun ReaderScreen(
             currentRate = p.rate
             val doc = document
             val page = doc?.cursorPageOf(index)
-            if (doc != null && page != null) {
-                if (page != pageIndex) pageIndex = page
+            if (doc != null && page != null && page != pageIndex) {
+                // R19：实测 AVAudioPlayer 刚起播时会先回报比 seek 目标低约 30 ms 的时钟；
+                // 从第 2 页 15.000 s 起播的第一帧读到的 14.971 s 仍对应第 1 页末条事件，
+                // 若立刻按它翻页就会把本页循环改写成上一页并跳回曲首。进入本页开头这一小段
+                // 暂不自动翻页，等时钟正常越过边界后光标映射自然就是本页。
+                val span = pagePlaybackSpan(doc.playback, doc.cursorPages, pageIndex)
+                val justEnteredPage = span != null &&
+                    p.positionSeconds < span.startSeconds + PAGE_EDGE_GRACE_SECONDS
+                if (!justEnteredPage) pageIndex = page
             }
             if (!p.isPlaying) {
                 playing = false
@@ -4022,7 +4036,7 @@ private fun ReaderScreen(
                             editMode = editMode,
                             practiceMode = practiceMode,
                             speedLabel = rateText(currentRate),
-                            loopEnabled = loopEnabled,
+                            loopMode = loopMode,
                             hasLinkedOriginal = linkedOriginal != null,
                             linkedOriginalPage = linkedOriginal?.let { original ->
                                 original.linkedScoreForPage(pageIndex)?.let { pageIndex }
@@ -4055,12 +4069,20 @@ private fun ReaderScreen(
                                 speedIndex = next
                                 val speed = SPEED_STEPS[next]
                                 currentRate = speed
-                                player?.let { applyPlaybackSettings(it, loopEnabled, speed) }
+                                document?.let { d ->
+                                    player?.let {
+                                        applyReaderPlaybackSettings(it, d.playback, d.cursorPages, pageIndex, loopMode, speed)
+                                    }
+                                }
                             },
                             onLoop = {
-                                val next = !loopEnabled
-                                loopEnabled = next
-                                player?.let { applyPlaybackSettings(it, next, SPEED_STEPS[speedIndex]) }
+                                val next = loopMode.next()
+                                loopMode = next
+                                document?.let { d ->
+                                    player?.let {
+                                        applyReaderPlaybackSettings(it, d.playback, d.cursorPages, pageIndex, next, currentRate)
+                                    }
+                                }
                             },
                             onTuner = {
                                 toolsVisible = false
@@ -4098,7 +4120,7 @@ private fun ReaderScreen(
                             onDismiss = { bookmarksVisible = false },
                         )
                     }
-                    bookmarkNotice?.let { note ->
+                    readerNotice?.let { note ->
                         Box(modifier = Modifier.align(Alignment.TopCenter)) {
                             ReaderBookmarkNotice(note)
                         }
@@ -4140,8 +4162,9 @@ private fun ReaderScreen(
                             if (p.isPlaying) {
                                 p.pause()
                                 playing = false
-                            } else if (p.start()) {
+                            } else if (startReaderPlayback(p, doc.playback, doc.cursorPages, pageIndex, loopMode, currentRate)) {
                                 playing = true
+                                if (pageIndex > 0) readerNotice = "从第 ${pageIndex + 1} 页开始播放"
                             }
                         }
                     },
@@ -4156,22 +4179,15 @@ private fun ReaderScreen(
 /** 练习速度档位：原速 → 0.75 → 0.5，点一下换下一档。 */
 private val SPEED_STEPS = listOf(1.0, 0.75, 0.5)
 
+/** 起播／绕回瞬间音频时钟可能比页面边界低几十毫秒；这段时间不按光标自动翻页。 */
+private const val PAGE_EDGE_GRACE_SECONDS = 0.15
+
 /** 设置里保存的默认速度 → 档位下标；不认识的旧值退回原速。 */
 private fun playbackSpeedIndex(rate: Double): Int =
     SPEED_STEPS.indexOfFirst { kotlin.math.abs(it - rate) < 0.001 }.takeIf { it >= 0 } ?: 0
 
 private val CURSOR_COLOR = Color(0xCCC0392B)
 private val PRACTICE_CURSOR_COLOR = Color(0xCC2F6FDE)
-
-/** 把速度与循环设置一起交给播放器；循环开启时每绕一遍 +0.05×，最高原速。 */
-private fun applyPlaybackSettings(player: PlaybackPlayer, loopEnabled: Boolean, speed: Double) {
-    player.setRate(speed)
-    if (loopEnabled && player.durationSeconds > 0.0) {
-        player.setLoop(PlaybackLoop(0.0, player.durationSeconds), speedUpStep = 0.05, speedUpMaxRate = 1.0)
-    } else {
-        player.setLoop(null)
-    }
-}
 
 private fun rateText(rate: Double): String {
     val hundredths = (rate * 100.0).roundToInt().coerceAtLeast(0)

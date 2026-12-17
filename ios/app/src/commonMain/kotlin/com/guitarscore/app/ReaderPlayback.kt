@@ -1,0 +1,142 @@
+package com.guitarscore.app
+
+import com.guitarscore.app.playback.PlaybackLoop
+import com.guitarscore.app.playback.PlaybackPlan
+import com.guitarscore.app.playback.PlaybackPlayer
+import com.guitarscore.app.playback.PlaybackState
+
+/**
+ * 产品化 R19：看谱页的播放围绕「当前页」工作。
+ *
+ * 之前的底部播放只会在整首开头起播：翻到第 2 页按播放会先跳回第 1 页，循环也只能
+ * 整曲。用户拿着整页谱练当前这段时，这两个默认都不顺手。现在：
+ * - 底部播放从当前页的第一条事件开始；暂停在当前页就接着播，翻到别页后则从新页开头；
+ * - 工具里的「循环」在 关 → 整曲 → 本页 之间切换；本页循环只绕当前页的时间段；
+ * - 仍保留既有口径：每绕一遍 +0.05×，最高原速（只对开启循环时生效）。
+ *
+ * 这文件只做时间范围与状态决策；播放器、光标与翻页仍在 App.kt 里。
+ */
+internal enum class ReaderLoopMode(val label: String) {
+    OFF("关"),
+    WHOLE("整曲"),
+    PAGE("本页");
+
+    /** 工具里一次点按的下一档：关 → 整曲 → 本页 → 关。 */
+    fun next(): ReaderLoopMode = when (this) {
+        OFF -> WHOLE
+        WHOLE -> PAGE
+        PAGE -> OFF
+    }
+}
+
+/** 当前页在演奏时间轴上的连续播放区间（秒，原速时间轴）。 */
+internal data class PagePlaybackSpan(
+    val startSeconds: Double,
+    val endSeconds: Double,
+) {
+    val playbackLoop: PlaybackLoop get() = PlaybackLoop(startSeconds, endSeconds)
+}
+
+/**
+ * 求当前页第一次出现时在演奏时间轴上占的连续区间。
+ *
+ * 播放表按演奏先后排（带反复的曲子同一小节会出现多遍），所以这里沿演奏顺序找到
+ * 第一条属于本页的事件，走到第一条属于其他页的事件为止；到曲末则取总时长。
+ * 没在演奏里出现过的页、空谱、以及区间长度为 0 的退化情况返回 null。
+ *
+ * 带反复且反复会跳回前面页的曲子，本页只取第一次连续出现的区间——这是页面级
+ * 循环的边界，不把非连续的多次出现硬凑成一个区间。
+ */
+internal fun pagePlaybackSpan(
+    plan: PlaybackPlan,
+    cursorPages: IntArray,
+    pageIndex: Int,
+): PagePlaybackSpan? {
+    if (pageIndex < 0 || plan.events.isEmpty()) return null
+    val startIndex = plan.events.indexOfFirst { event ->
+        cursorPages.getOrNull(event.linearIndex) == pageIndex
+    }
+    if (startIndex < 0) return null
+    val start = plan.events[startIndex].onsetSeconds
+    var end = plan.totalSeconds
+    for (i in (startIndex + 1) until plan.events.size) {
+        val event = plan.events[i]
+        if (cursorPages.getOrNull(event.linearIndex) != pageIndex) {
+            end = event.onsetSeconds
+            break
+        }
+    }
+    if (end <= start + TIME_EPSILON) return null
+    return PagePlaybackSpan(start, end)
+}
+
+/**
+ * 把速度与循环模式交给播放器（只设置，不起播）。
+ * - 关：取消循环，保留当前速率；
+ * - 整曲：0 → 总时长；
+ * - 本页：当前页区间；该页没有可播区间时退回不循环，不改模式选择。
+ */
+internal fun applyReaderPlaybackSettings(
+    player: PlaybackPlayer,
+    plan: PlaybackPlan,
+    cursorPages: IntArray,
+    pageIndex: Int,
+    mode: ReaderLoopMode,
+    speed: Double,
+) {
+    player.setRate(speed)
+    when (mode) {
+        ReaderLoopMode.OFF -> player.setLoop(null)
+        ReaderLoopMode.WHOLE -> {
+            if (player.durationSeconds > 0.0) {
+                player.setLoop(
+                    PlaybackLoop(0.0, player.durationSeconds),
+                    speedUpStep = SPEED_UP_STEP,
+                    speedUpMaxRate = SPEED_UP_MAX_RATE,
+                )
+            } else {
+                player.setLoop(null)
+            }
+        }
+        ReaderLoopMode.PAGE -> {
+            val span = pagePlaybackSpan(plan, cursorPages, pageIndex)
+            if (span != null) {
+                player.setLoop(
+                    span.playbackLoop,
+                    speedUpStep = SPEED_UP_STEP,
+                    speedUpMaxRate = SPEED_UP_MAX_RATE,
+                )
+            } else {
+                player.setLoop(null)
+            }
+        }
+    }
+}
+
+/**
+ * 按底部播放按钮时调用（未在播放中）：
+ * - 暂停点就在当前页 → 从暂停处接着播，不丢失练习中的落点；
+ * - 否则（初始、结束、暂停后翻到别的页）→ 从当前页第一条事件开始；
+ * - 任何情况下都按当前循环模式设好循环，再交给播放器起播。
+ *
+ * 返回播放器是否接受播放。空谱 / 音频未装入时返回 false。
+ */
+internal fun startReaderPlayback(
+    player: PlaybackPlayer,
+    plan: PlaybackPlan,
+    cursorPages: IntArray,
+    pageIndex: Int,
+    mode: ReaderLoopMode,
+    speed: Double,
+): Boolean {
+    val span = pagePlaybackSpan(plan, cursorPages, pageIndex)
+    val cursorPage = cursorPages.getOrNull(player.cursorLinearIndex())
+    val resumingOnThisPage = player.state == PlaybackState.PAUSED && cursorPage == pageIndex
+    if (!resumingOnThisPage && span != null) player.seekTo(span.startSeconds)
+    applyReaderPlaybackSettings(player, plan, cursorPages, pageIndex, mode, speed)
+    return player.start()
+}
+
+private const val SPEED_UP_STEP = 0.05
+private const val SPEED_UP_MAX_RATE = 1.0
+private const val TIME_EPSILON = 1e-9

@@ -20,6 +20,9 @@ interface PlaybackAudio {
     /** 当前音频总时长（秒）。 */
     val durationSeconds: Double
 
+    /** 底层是否真的在走。平台播放器到达 WAV 末尾会自然停下，循环时必须重新 play。 */
+    val isPlaying: Boolean
+
     /** 播放速率（1.0 = 原速）；设置后立即生效。 */
     var rate: Double
 
@@ -81,6 +84,7 @@ class PlaybackPlayer(
 
     private var speedUpStep: Double = 0.0
     private var speedUpMaxRate: Double = 1.0
+    private var sawAudioPlaying = false
 
     /** 已完成的循环次数（每绕回一次 +1）。 */
     var loopCount: Int = 0
@@ -127,7 +131,10 @@ class PlaybackPlayer(
         }
         audio.rate = rate
         val accepted = audio.play()
-        if (accepted) state = PlaybackState.PLAYING
+        if (accepted) {
+            state = PlaybackState.PLAYING
+            sawAudioPlaying = audio.isPlaying
+        }
         return accepted
     }
 
@@ -135,12 +142,14 @@ class PlaybackPlayer(
         if (state != PlaybackState.PLAYING) return
         audio.pause()
         state = PlaybackState.PAUSED
+        sawAudioPlaying = false
     }
 
     fun stop() {
         audio.stop()
         audio.seekTo(0.0)
         loopCount = 0
+        sawAudioPlaying = false
         state = if (audio.isLoaded) PlaybackState.READY else PlaybackState.EMPTY
     }
 
@@ -169,11 +178,21 @@ class PlaybackPlayer(
      */
     fun update(): Int {
         if (state == PlaybackState.PLAYING) {
+            if (audio.isPlaying) sawAudioPlaying = true
             val position = audio.positionSeconds
             val currentLoop = loop
             if (currentLoop != null) {
-                if (position >= currentLoop.endSeconds - TIME_EPSILON) {
+                val reachedEnd = position >= currentLoop.endSeconds - TIME_EPSILON
+                // 真机/模拟器的 AVAudioPlayer 与 Android MediaPlayer 到达 WAV 末尾时会停掉底层播放，
+                // 单靠「位置 >= 终点」这一帧可能抓不到（AV 还会把 currentTime 报回 0）。所以平台一旦
+                // 从「确实在播」变成「不在播」也要绕回；先 seek 再 play 才真的重新出声。
+                val stoppedAtEnd = sawAudioPlaying && !audio.isPlaying
+                if (reachedEnd || stoppedAtEnd) {
                     audio.seekTo(currentLoop.startSeconds)
+                    if (stoppedAtEnd) {
+                        audio.play()
+                        sawAudioPlaying = audio.isPlaying
+                    }
                     loopCount += 1
                     if (speedUpStep > 0.0) {
                         val next = (rate + speedUpStep).coerceAtMost(speedUpMaxRate)
@@ -186,6 +205,7 @@ class PlaybackPlayer(
             } else if (position >= plan.totalSeconds - TIME_EPSILON) {
                 audio.pause()
                 state = PlaybackState.ENDED
+                sawAudioPlaying = false
             }
         }
         return cursorLinearIndex()

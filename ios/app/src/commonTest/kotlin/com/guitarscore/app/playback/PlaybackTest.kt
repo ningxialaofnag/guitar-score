@@ -26,6 +26,7 @@ private class FakePlaybackAudio : PlaybackAudio {
     override val isLoaded: Boolean get() = loaded
     override val positionSeconds: Double get() = position
     override val durationSeconds: Double get() = length
+    override val isPlaying: Boolean get() = loaded && !paused
 
     override var rate: Double
         get() = rateValue
@@ -312,6 +313,28 @@ class PlaybackPlayerTest {
         player.update()
         assertEquals(1.5, player.rate, 1e-9, "封顶后不再加速")
         assertEquals(3, player.loopCount)
+    }
+
+    @Test
+    fun loop_restarts_the_platform_player_after_it_stops_at_the_wave_end() {
+        val plan = planOf(0.0, 1.0, 2.0, total = 4.0)
+        val audio = FakePlaybackAudio().apply { length = 4.0 }
+        val player = PlaybackPlayer(plan, audio)
+        assertTrue(player.loadWav(byteArrayOf(1)))
+        player.setLoop(PlaybackLoop(1.0, 2.0), speedUpStep = 0.25, speedUpMaxRate = 2.0)
+        assertTrue(player.start())
+        assertEquals(1, audio.playCalls)
+
+        // 模拟真实 AVAudioPlayer / MediaPlayer 到 WAV 末尾：底层自己停了，位置报回 0。
+        audio.position = 0.0
+        audio.paused = true
+        player.update()
+        assertEquals(1, player.loopCount, "底层停掉也算绕回")
+        assertEquals(1.0, audio.positionSeconds, 1e-9)
+        assertFalse(audio.paused, "必须重新 play，不能只 seek")
+        assertEquals(2, audio.playCalls)
+        assertEquals(PlaybackState.PLAYING, player.state)
+        assertEquals(1.25, player.rate, 1e-9)
     }
 
     @Test

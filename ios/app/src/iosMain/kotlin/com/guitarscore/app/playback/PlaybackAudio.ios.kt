@@ -32,6 +32,8 @@ private class IosPlaybackAudio : PlaybackAudio {
     override val positionSeconds: Double get() = player?.currentTime ?: 0.0
     override val durationSeconds: Double get() = player?.duration ?: 0.0
 
+    override val isPlaying: Boolean get() = player?.isPlaying() ?: false
+
     override var rate: Double
         get() = rateValue
         set(value) {

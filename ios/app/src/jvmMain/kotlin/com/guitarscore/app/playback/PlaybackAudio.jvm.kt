@@ -12,10 +12,12 @@ actual fun createPlaybackAudio(): PlaybackAudio = SilentPlaybackAudio()
 private class SilentPlaybackAudio : PlaybackAudio {
     private var loaded = false
     private var rateValue = 1.0
+    private var playing = false
 
     override val isLoaded: Boolean get() = loaded
     override val positionSeconds: Double get() = 0.0
     override val durationSeconds: Double get() = 0.0
+    override val isPlaying: Boolean get() = playing
     override var rate: Double
         get() = rateValue
         set(value) {
@@ -27,15 +29,23 @@ private class SilentPlaybackAudio : PlaybackAudio {
         return loaded
     }
 
-    override fun play(): Boolean = loaded
+    override fun play(): Boolean {
+        playing = loaded
+        return loaded
+    }
 
-    override fun pause() = Unit
+    override fun pause() {
+        playing = false
+    }
 
-    override fun stop() = Unit
+    override fun stop() {
+        playing = false
+    }
 
     override fun seekTo(seconds: Double) = Unit
 
     override fun release() {
         loaded = false
+        playing = false
     }
 }

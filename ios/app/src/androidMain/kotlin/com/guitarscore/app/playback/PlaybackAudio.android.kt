@@ -24,6 +24,9 @@ private class AndroidPlaybackAudio : PlaybackAudio {
 
     override val durationSeconds: Double get() = duration
 
+    override val isPlaying: Boolean
+        get() = runCatching { player?.isPlaying == true }.getOrDefault(false)
+
     override var rate: Double
         get() = rateValue
         set(value) {

@@ -1,0 +1,229 @@
+package com.guitarscore.app
+
+import com.guitarscore.app.playback.PlaybackAudio
+import com.guitarscore.app.playback.PlaybackEvent
+import com.guitarscore.app.playback.PlaybackPlan
+import com.guitarscore.app.playback.PlaybackPlayer
+import com.guitarscore.app.playback.PlaybackState
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private class RecordingPlaybackAudio(private val length: Double) : PlaybackAudio {
+    private var loaded = false
+    private var paused = true
+    private var position = 0.0
+
+    override val isLoaded: Boolean get() = loaded
+    override val positionSeconds: Double get() = position
+    override val durationSeconds: Double get() = length
+    override val isPlaying: Boolean get() = loaded && !paused
+    override var rate: Double = 1.0
+
+    override fun loadWav(bytes: ByteArray): Boolean {
+        loaded = bytes.isNotEmpty()
+        return loaded
+    }
+
+    override fun play(): Boolean {
+        if (!loaded) return false
+        paused = false
+        return true
+    }
+
+    override fun pause() {
+        paused = true
+    }
+
+    override fun stop() {
+        paused = true
+        position = 0.0
+    }
+
+    override fun seekTo(seconds: Double) {
+        position = seconds.coerceIn(0.0, length)
+    }
+
+    override fun release() {
+        loaded = false
+        paused = true
+    }
+
+    fun setPosition(seconds: Double) {
+        position = seconds
+    }
+}
+
+private fun pagePlan(): PlaybackPlan = PlaybackPlan(
+    events = listOf(0.0, 1.0, 2.0, 3.0, 4.0, 5.0).mapIndexed { i, onset ->
+        PlaybackEvent(
+            linearIndex = i,
+            scoreMeasureIndex = i,
+            voiceIndex = 0,
+            passNumber = 1,
+            onsetSeconds = onset,
+            durationSeconds = 0.5,
+            pitchMidi = 64 + i,
+            isRest = false,
+        )
+    },
+    totalSeconds = 6.0,
+)
+
+private val TWO_PAGE_CURSORS = intArrayOf(0, 0, 0, 1, 1, 1)
+
+private fun loadedPagePlayer(): Pair<PlaybackPlayer, RecordingPlaybackAudio> {
+    val audio = RecordingPlaybackAudio(6.0)
+    val player = PlaybackPlayer(pagePlan(), audio)
+    assertTrue(player.loadWav(byteArrayOf(1)))
+    return player to audio
+}
+
+class ReaderPlaybackTest {
+
+    @Test
+    fun page_span_is_the_contiguous_time_range_of_that_page() {
+        val plan = pagePlan()
+        val p0 = assertNotNull(pagePlaybackSpan(plan, TWO_PAGE_CURSORS, 0))
+        assertEquals(0.0, p0.startSeconds)
+        assertEquals(3.0, p0.endSeconds)
+        val p1 = assertNotNull(pagePlaybackSpan(plan, TWO_PAGE_CURSORS, 1))
+        assertEquals(3.0, p1.startSeconds)
+        assertEquals(6.0, p1.endSeconds, "末页取曲末总时长")
+        assertNull(pagePlaybackSpan(plan, TWO_PAGE_CURSORS, 2))
+        assertNull(pagePlaybackSpan(PlaybackPlan(emptyList(), 0.0), TWO_PAGE_CURSORS, 0))
+        assertNull(pagePlaybackSpan(plan, TWO_PAGE_CURSORS, -1))
+    }
+
+    @Test
+    fun page_span_keeps_the_trailing_rest_before_the_next_page() {
+        val plan = PlaybackPlan(
+            events = listOf(0.0, 1.0, 4.0, 5.0).mapIndexed { i, onset ->
+                PlaybackEvent(i, i, 0, 1, onset, 0.5, 60, false)
+            },
+            totalSeconds = 7.0,
+        )
+        val p0 = assertNotNull(pagePlaybackSpan(plan, intArrayOf(0, 0, 1, 1), 0))
+        assertEquals(0.0, p0.startSeconds)
+        assertEquals(4.0, p0.endSeconds, "页间空白也要在循环里保留，不能在最后一个音头截断")
+        val p1 = assertNotNull(pagePlaybackSpan(plan, intArrayOf(0, 0, 1, 1), 1))
+        assertEquals(4.0, p1.startSeconds)
+        assertEquals(7.0, p1.endSeconds)
+    }
+
+    @Test
+    fun repeated_page_uses_its_first_contiguous_performance_run() {
+        // 两页各两段，反复后回到第 1 页：页面级循环只取第一次连续出现。
+        val plan = PlaybackPlan(
+            events = (0 until 8).map { i ->
+                PlaybackEvent(i, i % 4, 0, 1, i.toDouble(), 0.5, 60, false)
+            },
+            totalSeconds = 8.0,
+        )
+        val cursors = intArrayOf(0, 0, 1, 1, 0, 0, 1, 1)
+        val p0 = assertNotNull(pagePlaybackSpan(plan, cursors, 0))
+        assertEquals(0.0, p0.startSeconds)
+        assertEquals(2.0, p0.endSeconds)
+        val p1 = assertNotNull(pagePlaybackSpan(plan, cursors, 1))
+        assertEquals(2.0, p1.startSeconds)
+        assertEquals(4.0, p1.endSeconds)
+    }
+
+    @Test
+    fun loop_modes_cycle_in_order_and_offer_readable_labels() {
+        assertEquals(ReaderLoopMode.WHOLE, ReaderLoopMode.OFF.next())
+        assertEquals(ReaderLoopMode.PAGE, ReaderLoopMode.WHOLE.next())
+        assertEquals(ReaderLoopMode.OFF, ReaderLoopMode.PAGE.next())
+        assertEquals(listOf("关", "整曲", "本页"), ReaderLoopMode.entries.map { it.label })
+    }
+
+    @Test
+    fun page_loop_is_the_page_range_and_speeds_up_when_looping() {
+        val (player, audio) = loadedPagePlayer()
+        applyReaderPlaybackSettings(
+            player,
+            pagePlan(),
+            TWO_PAGE_CURSORS,
+            pageIndex = 1,
+            mode = ReaderLoopMode.PAGE,
+            speed = 0.5,
+        )
+        assertEquals(0.5, player.rate, 1e-9)
+        val loop = assertNotNull(player.loop)
+        assertEquals(3.0, loop.startSeconds, 1e-9)
+        assertEquals(6.0, loop.endSeconds, 1e-9)
+
+        assertTrue(player.start())
+        audio.setPosition(6.0)
+        assertEquals(3, player.update(), "页循环回到第 2 页第一条事件，不会溜到下一首")
+        assertEquals(3.0, audio.positionSeconds, 1e-9)
+        assertEquals(1, player.loopCount)
+        assertEquals(0.55, player.rate, 1e-9, "每绕一遍加 0.05×，与原循环口径一致")
+    }
+
+    @Test
+    fun whole_loop_and_off_cover_the_old_behavior() {
+        val (player, audio) = loadedPagePlayer()
+        applyReaderPlaybackSettings(player, pagePlan(), TWO_PAGE_CURSORS, 1, ReaderLoopMode.WHOLE, 1.0)
+        val whole = assertNotNull(player.loop)
+        assertEquals(0.0, whole.startSeconds, 1e-9)
+        assertEquals(6.0, whole.endSeconds, 1e-9)
+        applyReaderPlaybackSettings(player, pagePlan(), TWO_PAGE_CURSORS, 1, ReaderLoopMode.OFF, 0.75)
+        assertNull(player.loop)
+        assertEquals(0.75, player.rate, 1e-9)
+        assertTrue(player.start())
+        audio.setPosition(6.0)
+        assertEquals(5, player.update())
+        assertEquals(PlaybackState.ENDED, player.state, "关循环播到曲末就停")
+    }
+
+    @Test
+    fun play_on_page_two_starts_at_that_page_not_page_one() {
+        val (player, audio) = loadedPagePlayer()
+        assertTrue(startReaderPlayback(player, pagePlan(), TWO_PAGE_CURSORS, 1, ReaderLoopMode.OFF, 1.0))
+        assertEquals(PlaybackState.PLAYING, player.state)
+        assertEquals(3.0, audio.positionSeconds, 1e-9)
+        assertEquals(3, player.cursorLinearIndex(), "第 2 页的第一条事件（线性序号 3）")
+    }
+
+    @Test
+    fun paused_on_the_same_page_resumes_but_another_page_starts_anew() {
+        val (player, audio) = loadedPagePlayer()
+        assertTrue(startReaderPlayback(player, pagePlan(), TWO_PAGE_CURSORS, 1, ReaderLoopMode.OFF, 1.0))
+        audio.setPosition(4.25)
+        player.pause()
+        assertEquals(PlaybackState.PAUSED, player.state)
+        assertTrue(startReaderPlayback(player, pagePlan(), TWO_PAGE_CURSORS, 1, ReaderLoopMode.OFF, 1.0))
+        assertEquals(4.25, audio.positionSeconds, 1e-9, "同页暂停应接着播")
+        player.pause()
+        assertTrue(startReaderPlayback(player, pagePlan(), TWO_PAGE_CURSORS, 0, ReaderLoopMode.OFF, 1.0))
+        assertEquals(0.0, audio.positionSeconds, 1e-9, "翻到第 1 页后按播放应从头，而非旧暂停点")
+        assertEquals(0, player.cursorLinearIndex())
+    }
+
+    @Test
+    fun ended_on_last_page_replays_that_page() {
+        val (player, audio) = loadedPagePlayer()
+        assertTrue(startReaderPlayback(player, pagePlan(), TWO_PAGE_CURSORS, 1, ReaderLoopMode.OFF, 1.0))
+        audio.setPosition(6.0)
+        player.update()
+        assertEquals(PlaybackState.ENDED, player.state)
+        assertTrue(startReaderPlayback(player, pagePlan(), TWO_PAGE_CURSORS, 1, ReaderLoopMode.OFF, 1.0))
+        assertEquals(3.0, audio.positionSeconds, 1e-9)
+        assertEquals(PlaybackState.PLAYING, player.state)
+    }
+
+    @Test
+    fun page_without_events_cannot_offer_a_page_span() {
+        val plan = pagePlan()
+        assertNull(pagePlaybackSpan(plan, TWO_PAGE_CURSORS, 9))
+        val (player, audio) = loadedPagePlayer()
+        applyReaderPlaybackSettings(player, plan, TWO_PAGE_CURSORS, 9, ReaderLoopMode.PAGE, 1.0)
+        assertNull(player.loop)
+        assertTrue(startReaderPlayback(player, plan, TWO_PAGE_CURSORS, 9, ReaderLoopMode.PAGE, 1.0))
+        assertEquals(0.0, audio.positionSeconds, 1e-9, "没有可播区间的页退回不循环，不改当前位置")
+        assertTrue(player.isPlaying)
+    }
+}
