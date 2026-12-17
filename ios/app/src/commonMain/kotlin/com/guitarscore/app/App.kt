@@ -2216,12 +2216,26 @@ private fun GuitarScoreAppContent(
                         libraryExportMessage = "导出失败：找不到曲谱资源"
                         return@launch
                     }
+                    // R55：单曲导出不只交回导入时的原字节 —— 带上用户保存的曲名/作曲家
+                    // 与指法修改，导出的文件才和 App 里正在用的这份谱一致。
+                    val metadataOverride = metadataOverrides[entry.id]
+                    val fingeringLog = decodeFingeringEditLog(annotationSettings.loadFingeringEditLog(entry.id))
+                    val exportBytes = runCatching {
+                        withContext(Dispatchers.Default) {
+                            musicXmlBytesForExport(entry, bytes, metadataOverride, fingeringLog)
+                        }
+                    }.getOrNull()
+                    if (exportBytes == null) {
+                        libraryExportFailed = true
+                        libraryExportMessage = "导出失败：无法生成包含当前修改的乐谱文件，请重试。"
+                        return@launch
+                    }
                     val name = musicXmlExportFileName(
                         title = entry.title,
                         sourceName = null,
                         fallbackId = entry.id,
                     )
-                    exportMusicXmlFile(name, bytes) { outcome ->
+                    exportMusicXmlFile(name, exportBytes) { outcome ->
                         libraryExportFailed = false
                         when (outcome.result) {
                             ScoreExportResult.SAVED -> {

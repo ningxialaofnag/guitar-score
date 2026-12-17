@@ -164,6 +164,18 @@ internal class ScoreEditHost(
     }
 
     /**
+     * R55：导出用的谱面快照：当前指法（含手动改过的音与局部重算出的邻音）
+     * 写回每个 `Event` 的弦、品与左右手指，再按用户覆盖的曲名/作曲家更新元数据。
+     *
+     * 只供 [musicXmlBytesForExport] 在后台调用；不改变看谱会话或原文件。
+     * 用与界面同一份主候选 assignment（`editSession.assignments()`），不另读一份。
+     */
+    fun scoreForExport(metadataOverride: ScoreMetadataOverride?): Score {
+        val updated = score.applyExportFingerings(editSession?.assignments().orEmpty())
+        return updated.copy(meta = updated.meta.withExportMetadata(metadataOverride))
+    }
+
+    /**
      * T-0508：实时练习需要的展开时间轴。界面不直接使用它（只交给 [PracticeController]），
      * 所以这里仍是外壳私有的装配入口，F-04 的「界面拿不到时间轴」不变。
      */
