@@ -168,6 +168,21 @@ class OriginalLibraryTest {
     }
 
     @Test
+    fun chinesePunctuationIsKeptButPathAndControlCharactersAreNeutralized() {
+        val id = "0123456789abcdef"
+        val readable = originalStorageFileName(id, "拉格玛（扫描）《第一版》—校对·终稿.pdf")
+        assertEquals("拉格玛（扫描）《第一版》—校对·终稿.pdf", originalNameFromStoredName(readable))
+
+        val unsafe = originalNameFromStoredName(
+            originalStorageFileName(id, "../坏/文件\\名:<>?*|\u0007.pdf"),
+        )
+        assertFalse(unsafe.contains('/'))
+        assertFalse(unsafe.contains('\\'))
+        assertFalse(unsafe.any { it.code < 0x20 || it in ":<>?*|" })
+        assertTrue(unsafe.endsWith(".pdf"))
+    }
+
+    @Test
     fun entriesReuseCachedPageCountsWithoutRereadingEveryOriginal() {
         val store = MemoryOriginalStore()
         val library = OriginalLibrary(store)

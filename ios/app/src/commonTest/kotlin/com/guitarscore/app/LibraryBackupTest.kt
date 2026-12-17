@@ -100,6 +100,10 @@ class LibraryBackupTest {
                 annotationLevelWire = "full",
                 showTabRhythm = false,
                 keepScreenAwake = true,
+                appearanceWire = "dark",
+                translationModeWire = "bilingual",
+                defaultSpeed = 0.75,
+                loopPlayback = true,
             ),
         )
         val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
@@ -115,6 +119,10 @@ class LibraryBackupTest {
         assertEquals("full", decoded.settings.annotationLevelWire)
         assertEquals(false, decoded.settings.showTabRhythm)
         assertEquals(true, decoded.settings.keepScreenAwake)
+        assertEquals("dark", decoded.settings.appearanceWire)
+        assertEquals("bilingual", decoded.settings.translationModeWire)
+        assertEquals(0.75, decoded.settings.defaultSpeed)
+        assertEquals(true, decoded.settings.loopPlayback)
     }
 
     @Test
@@ -135,6 +143,59 @@ class LibraryBackupTest {
         assertEquals("full", decoded.settings.annotationLevelWire)
         assertEquals(false, decoded.settings.showTabRhythm)
         assertNull(decoded.settings.keepScreenAwake)
+        assertNull(decoded.settings.appearanceWire)
+        assertNull(decoded.settings.translationModeWire)
+        assertNull(decoded.settings.defaultSpeed)
+        assertNull(decoded.settings.loopPlayback)
+    }
+
+    @Test
+    fun restoreReturnsThemeSpeedLoopAndTranslationToUserPreferences() {
+        val settings = InMemoryScoreAnnotationSettings(
+            initial = AnnotationLevel.FULL,
+            initialTabRhythm = true,
+            initialKeepAwake = false,
+            initialTranslationMode = MetadataTranslationMode.TRANSLATED,
+            initialDefaultSpeed = 1.0,
+            initialLoopPlayback = false,
+            initialAppearance = AppAppearance.LIGHT,
+        )
+        val bundle = BackupBundle(
+            settings = BackupSettings(
+                annotationLevelWire = "performance",
+                showTabRhythm = false,
+                keepScreenAwake = true,
+                appearanceWire = "dark",
+                translationModeWire = "bilingual",
+                defaultSpeed = 0.5,
+                loopPlayback = true,
+            ),
+        )
+
+        val report = LibraryBackup.restore(
+            bundle = bundle,
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(7, report.settings)
+        assertEquals(AnnotationLevel.PERFORMANCE, settings.load())
+        assertEquals(false, settings.loadTabRhythm())
+        assertEquals(true, settings.loadKeepAwake())
+        assertEquals("dark", settings.loadAppearance())
+        assertEquals("bilingual", settings.loadTranslationMode())
+        assertEquals(0.5, settings.loadDefaultSpeed())
+        assertEquals(true, settings.loadLoopPlayback())
+    }
+
+    @Test
+    fun settingsWithUnknownAppearanceOrSpeedAreRejectedWithoutPartialDecode() {
+        assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 maroon original 1.0 0\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 system original NaN 0\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 system unknown 1.0 0\n".encodeToByteArray()))
     }
 
     @Test

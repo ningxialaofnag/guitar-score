@@ -101,9 +101,11 @@ interface OriginalScoreStore {
 expect fun platformOriginalScoreStore(): OriginalScoreStore
 
 internal fun originalStorageFileName(id: String, name: String): String {
+    // 只挡路径分隔符、跨平台文件系统禁用字符和控制字符。中文文件名里常见的
+    // 全角括号、书名号、破折号、间隔号必须原样保留，不能悄悄换成下划线。
     val safe = name
         .map { ch ->
-            if (ch.isLetterOrDigit() || ch in "._- ()[]{}&,+#'") ch else '_'
+            if (ch.code < 0x20 || ch.code == 0x7F || ch in "/\\:*?\"<>|") '_' else ch
         }
         .joinToString("")
         .trim()

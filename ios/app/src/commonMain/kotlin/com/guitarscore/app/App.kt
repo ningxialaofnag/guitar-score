@@ -655,7 +655,11 @@ private fun GuitarScoreAppContent(
                         backupBusy = false
                         backupMessage = when (result) {
                             ScoreExportResult.SAVED ->
-                                "备份已保存：$scoreCount 首乐谱、$originalCount 份原谱"
+                                if (scoreCount == 0 && originalCount == 0) {
+                                    "备份已保存；当前没有你导入的乐谱或原谱"
+                                } else {
+                                    "备份已保存：$scoreCount 首乐谱、$originalCount 份原谱"
+                                }
                             ScoreExportResult.CANCELLED -> "备份已取消"
                             ScoreExportResult.FAILED -> "备份保存失败，请重试"
                         }
@@ -701,10 +705,22 @@ private fun GuitarScoreAppContent(
                     annotationLevel = annotationSettings.load()
                     showTabRhythm = annotationSettings.loadTabRhythm()
                     keepAwakeEnabled = annotationSettings.loadKeepAwake()
+                    onSelectAppearance(appAppearanceFromWire(annotationSettings.loadAppearance()))
+                    defaultSpeed = annotationSettings.loadDefaultSpeed()
+                    defaultLoop = annotationSettings.loadLoopPlayback()
+                    val restoredTranslationMode =
+                        metadataTranslationModeFromWire(annotationSettings.loadTranslationMode())
+                    if (restoredTranslationMode != translationMode) {
+                        translationMode = restoredTranslationMode
+                        if (restoredTranslationMode == MetadataTranslationMode.ORIGINAL) {
+                            translationBusy = false
+                            translationNotice = null
+                        }
+                    }
                     backupBusy = false
                     backupMessage = buildString {
                         append("已恢复备份：${report.scores} 首乐谱、${report.originals} 份原谱、")
-                        append("${report.annotations} 份批注")
+                        append("${report.annotations} 份批注、${report.settings} 项设置")
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -225,7 +227,10 @@ internal fun SettingsScreen(
                 SettingsGroupTitle("备份")
 
                 SettingsCard {
-                    SettingsLabel("备份与恢复", "备份乐谱、批注与偏好设置；恢复不会删除已有内容。")
+                    SettingsLabel(
+                        "备份与恢复",
+                        "备份你导入的乐谱、批注与设置；随附曲不用备份。恢复不会删除已有内容。",
+                    )
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SettingsButton(
@@ -260,7 +265,7 @@ internal fun SettingsScreen(
 
                 Spacer(Modifier.height(10.dp))
                 SettingsCard(
-                    modifier = Modifier.clickable(onClick = onAbout),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onAbout),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -352,7 +357,7 @@ private fun SettingsChip(label: String, selected: Boolean, onClick: () -> Unit) 
             .clip(RoundedCornerShape(999.dp))
             .background(if (selected) ACCENT else CONTROL_BG)
             .semantics { this.selected = selected }
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         style = TextStyle(
             fontSize = 13.sp,
@@ -381,7 +386,7 @@ private fun SettingsButton(
                     else -> CONTROL_BG
                 },
             )
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         style = TextStyle(
             fontSize = 13.sp,
@@ -409,7 +414,7 @@ private fun SettingsToggleCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(CARD)
-            .clickable(onClick = onToggle)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = { onToggle() })
             .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

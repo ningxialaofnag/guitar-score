@@ -14,7 +14,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - 指法谱：原始 MusicXML 字节；
  * - 原乐谱：PDF/图片字节 + 原文件名；
  * - SourceLink 链接表；
- * - 批注（原文 `.msa` 文本）与外壳偏好（标注层级、TAB 节奏开关、屏幕常亮）。
+ * - 批注（原文 `.msa` 文本）与用户偏好（显示、演奏、主题与曲名语言）。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -35,7 +35,18 @@ object LibraryBackup {
                 false -> "0"
                 null -> "~"
             }
-            appendLine("SETTINGS $level $tabRhythm $keepAwake")
+            val appearance = bundle.settings.appearanceWire ?: "~"
+            val translation = bundle.settings.translationModeWire ?: "~"
+            val defaultSpeed = bundle.settings.defaultSpeed?.toString() ?: "~"
+            val loop = when (bundle.settings.loopPlayback) {
+                true -> "1"
+                false -> "0"
+                null -> "~"
+            }
+            appendLine(
+                "SETTINGS $level $tabRhythm $keepAwake $appearance $translation " +
+                    "$defaultSpeed $loop",
+            )
         }
         for (score in bundle.scores) {
             appendLine("SCORE ${b64(score.id)} ${b64(score.bytes)}")
@@ -71,8 +82,9 @@ object LibraryBackup {
             val parts = line.split(' ')
             when (parts.firstOrNull()) {
                 "SETTINGS" -> {
-                    // 旧备份只有 3 个字段；第 4 个字段是 2026-12-16 新增的屏幕常亮。
-                    require(parts.size in 3..4) { "bad SETTINGS" }
+                    // 旧备份依次只有 3 / 4 个字段；后面的主题、曲名语言、默认速度、循环
+                    // 是 R13 追加的，缺省时保持用户当前偏好不动。
+                    require(parts.size in 3..8) { "bad SETTINGS" }
                     val level = parts[1].takeIf { it != NO_LEVEL } ?: return@runCatching null
                     settings = BackupSettings(
                         annotationLevelWire = level,
@@ -86,6 +98,26 @@ object LibraryBackup {
                             "0" -> false
                             null, "~" -> null
                             else -> error("bad keep awake")
+                        },
+                        appearanceWire = parts.getOrNull(4)?.takeIf { it != NO_LEVEL }?.also {
+                            require(appAppearanceFromWire(it).wire == it) { "bad appearance" }
+                        },
+                        translationModeWire = parts.getOrNull(5)?.takeIf { it != NO_LEVEL }?.also {
+                            require(MetadataTranslationMode.entries.any { mode -> mode.wire == it }) {
+                                "bad translation mode"
+                            }
+                        },
+                        defaultSpeed = parts.getOrNull(6)?.takeIf { it != NO_LEVEL }?.let {
+                            it.toDoubleOrNull()?.takeIf { rate -> rate.isFinite() && rate > 0.0 }
+                                ?: error("bad default speed")
+                        },
+                        loopPlayback = parts.getOrNull(7)?.let {
+                            when (it) {
+                                "1" -> true
+                                "0" -> false
+                                "~" -> null
+                                else -> error("bad loop playback")
+                            }
                         },
                     )
                 }
@@ -163,6 +195,10 @@ object LibraryBackup {
                 annotationLevelWire = settings.load().wire,
                 showTabRhythm = settings.loadTabRhythm(),
                 keepScreenAwake = settings.loadKeepAwake(),
+                appearanceWire = settings.loadAppearance(),
+                translationModeWire = settings.loadTranslationMode(),
+                defaultSpeed = settings.loadDefaultSpeed(),
+                loopPlayback = settings.loadLoopPlayback(),
             ),
         )
     }
@@ -259,6 +295,26 @@ object LibraryBackup {
                 .onSuccess { settingsRestored += 1 }
                 .onFailure { errors.add("屏幕常亮设置：${it.message ?: "保存失败"}") }
         }
+        bundle.settings.appearanceWire?.let { wire ->
+            runCatching { settings.saveAppearance(appAppearanceFromWire(wire).wire) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("外观设置：${it.message ?: "保存失败"}") }
+        }
+        bundle.settings.translationModeWire?.let { wire ->
+            runCatching { settings.saveTranslationMode(metadataTranslationModeFromWire(wire).wire) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("曲名语言设置：${it.message ?: "保存失败"}") }
+        }
+        bundle.settings.defaultSpeed?.let { rate ->
+            runCatching { settings.saveDefaultSpeed(rate) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("默认速度设置：${it.message ?: "保存失败"}") }
+        }
+        bundle.settings.loopPlayback?.let { enabled ->
+            runCatching { settings.saveLoopPlayback(enabled) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("循环播放设置：${it.message ?: "保存失败"}") }
+        }
         return BackupRestoreReport(
             scores = importedScores,
             originals = importedOriginals,
@@ -304,6 +360,10 @@ data class BackupSettings(
     val annotationLevelWire: String? = null,
     val showTabRhythm: Boolean? = null,
     val keepScreenAwake: Boolean? = null,
+    val appearanceWire: String? = null,
+    val translationModeWire: String? = null,
+    val defaultSpeed: Double? = null,
+    val loopPlayback: Boolean? = null,
 )
 
 data class BackupBundle(
