@@ -203,4 +203,49 @@ class OriginalLibraryTest {
         assertEquals(1, again.pageCount)
         assertEquals(entry.id, again.id)
     }
+
+    @Test
+    fun renameKeepsIdentityBytesPagesAndLinks() {
+        val store = MemoryOriginalStore()
+        val library = OriginalLibrary(store)
+        val originalBytes = byteArrayOf(1, 2, 3, 4, 5)
+        val entry = library.import("photo-1712345678000.jpg", originalBytes)
+        assertTrue(library.link(entry.id, "mx-score-1", 0))
+        assertTrue(library.link(entry.id, "mx-score-1", 2))
+
+        val renamed = library.rename(entry.id, "  夜曲   扫描 ")
+        assertNotNull(renamed)
+        assertEquals(entry.id, renamed.id)
+        assertEquals("夜曲 扫描.jpg", renamed.name)
+        assertEquals("图片", renamed.kind)
+        assertEquals(entry.pageCount, renamed.pageCount)
+        assertTrue(originalBytes.contentEquals(store.read(entry.id)))
+        assertEquals("mx-score-1", renamed.linkedScoreForPage(0))
+        assertEquals("mx-score-1", renamed.linkedScoreForPage(2))
+        assertEquals(listOf("夜曲 扫描.jpg"), library.entries().map { it.name })
+        assertEquals("夜曲 扫描", originalDisplayTitle(library.entries().single().name))
+    }
+
+    @Test
+    fun renameKeepsTheOriginalSuffixAndDoesNotRewriteThePlaceholderUnchanged() {
+        assertEquals("新谱.PDF", renamedOriginalFileName("book.PDF", "新谱"))
+        assertEquals("新谱.PDF", renamedOriginalFileName("book.PDF", "新谱.pdf"))
+        assertEquals("book.v2.pdf", renamedOriginalFileName("book.v2.pdf", "book.v2.pdf"))
+        assertEquals("book.v2.pdf", renamedOriginalFileName("book.v2.pdf", "book.v2"))
+        assertEquals("photo-123.jpg", renamedOriginalFileName("photo-123.jpg", "相册照片"))
+        assertNull(renamedOriginalFileName("scan.jpg", "   "))
+        assertNull(renamedOriginalFileName("scan.jpg", ".jpg"))
+        assertEquals("无后缀", renamedOriginalFileName("noext", "无后缀"))
+    }
+
+    @Test
+    fun renameRejectsBlankWithoutChangingTheOriginal() {
+        val store = MemoryOriginalStore()
+        val library = OriginalLibrary(store)
+        val entry = library.import("photo-42.png", byteArrayOf(7, 8, 9))
+        assertNull(library.rename(entry.id, "   "))
+        assertNull(library.rename("missing-id", "新名称"))
+        assertEquals("photo-42.png", library.entry(entry.id)?.name)
+        assertTrue(store.read(entry.id)!!.contentEquals(byteArrayOf(7, 8, 9)))
+    }
 }

@@ -34,6 +34,7 @@ internal enum class LibraryMenuCommand(val label: String) {
     OPEN("打开"),
     ADD_TO_SETLIST("加入曲目单…"),
     EDIT_INFO("乐谱信息…"),
+    ORIGINAL_EDIT_INFO("原谱信息…"),
     RECOGNIZE("识别"),
     EXPORT("导出"),
     DELETE("删除"),
@@ -55,6 +56,7 @@ internal fun scoreMenuCommands(entry: LibraryEntry): List<LibraryMenuCommand> =
 internal fun originalMenuCommands(): List<LibraryMenuCommand> = listOf(
     LibraryMenuCommand.OPEN,
     LibraryMenuCommand.ADD_TO_SETLIST,
+    LibraryMenuCommand.ORIGINAL_EDIT_INFO,
     LibraryMenuCommand.RECOGNIZE,
     LibraryMenuCommand.EXPORT,
     LibraryMenuCommand.DELETE,

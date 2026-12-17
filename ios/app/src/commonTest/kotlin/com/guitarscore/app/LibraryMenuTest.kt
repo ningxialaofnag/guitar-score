@@ -44,6 +44,7 @@ class LibraryMenuTest {
             listOf(
                 LibraryMenuCommand.OPEN,
                 LibraryMenuCommand.ADD_TO_SETLIST,
+                LibraryMenuCommand.ORIGINAL_EDIT_INFO,
                 LibraryMenuCommand.RECOGNIZE,
                 LibraryMenuCommand.EXPORT,
                 LibraryMenuCommand.DELETE,

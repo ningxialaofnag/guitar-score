@@ -150,6 +150,39 @@ internal fun originalIdFromStoredName(fileName: String): String =
 internal fun originalNameFromStoredName(fileName: String): String =
     fileName.substringAfter("__", fileName)
 
+/**
+ * R29：原谱卡与菜单里显示的名称。扩展名只用于判断/打开文件，不占用户看到的标题；
+ * 相册与扫描来源的系统临时文件名（`photo-…`）也不直接露出来。
+ */
+internal fun originalDisplayTitle(fileName: String): String {
+    val raw = fileName.substringBeforeLast('.').ifBlank { fileName }
+    return if (raw.startsWith("photo-")) "相册照片" else raw
+}
+
+/**
+ * 用户输入的原谱名称 → 落盘的原文件名。
+ *
+ * 原谱的类型与打开方式靠扩展名（PDF / 图片），所以改名只改扩展名之前的主体，
+ * 后缀永远沿用原文件。名称会折叠空白；空名返回 null，由 UI 留在弹窗里提示。
+ * 没有改动的「相册照片」等占位名不重写 `photo-…` 原文件，避免无意义落盘。
+ */
+internal fun renamedOriginalFileName(oldName: String, rawTitle: String): String? {
+    val cleaned = cleanScoreMetadataText(rawTitle)
+    if (cleaned.isEmpty() || cleaned.length > MAX_SCORE_METADATA_FIELD_LENGTH) return null
+    if (cleaned == originalDisplayTitle(oldName)) return oldName
+    val dot = oldName.lastIndexOf('.')
+    val extension = if (dot > 0 && dot < oldName.lastIndex) oldName.substring(dot) else ""
+    val base = if (
+        extension.isNotEmpty() && cleaned.endsWith(extension, ignoreCase = true)
+    ) {
+        cleaned.dropLast(extension.length).trimEnd()
+    } else {
+        cleaned
+    }
+    if (base.isEmpty()) return null
+    return base + extension
+}
+
 class OriginalLibrary(private val store: OriginalScoreStore) {
 
     /**
@@ -218,6 +251,21 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
     fun read(entry: OriginalEntry): ByteArray? = store.read(entry.id)
 
     fun readBytes(id: String): ByteArray? = store.read(id)
+
+    /**
+     * R29：改原谱在曲库里的名称。id、字节内容、页数、链接表、曲目单成员关系都不变；
+     * 只换底层保存的原文件名（同一个 id 前缀），因为卡片、查看器与系统导出文件名
+     * 都从 [OriginalEntry.name] 派生。失败时不改原条目。
+     */
+    fun rename(id: String, rawTitle: String): OriginalEntry? {
+        val current = entry(id) ?: return null
+        val nextName = renamedOriginalFileName(current.name, rawTitle) ?: return null
+        if (nextName == current.name) return current
+        val bytes = read(current) ?: return null
+        if (!store.write(id, nextName, bytes)) return null
+        pageCountCache.keys.removeAll { it.first == id }
+        return entry(id)
+    }
 
     /**
      * 建立 / 更新 原乐谱某页 → 指法谱 的 SourceLink。

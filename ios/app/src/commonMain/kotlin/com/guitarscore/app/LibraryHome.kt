@@ -115,6 +115,7 @@ internal fun LibraryHome(
     onSetlistsChange: (List<Setlist>) -> Unit,
     onSaveScoreInfo: (id: String, title: String, composer: String) -> Unit,
     onResetScoreInfo: (id: String) -> Unit,
+    onRenameOriginal: (OriginalEntry, String) -> Unit,
     view: LibraryView,
     onViewChange: (LibraryView) -> Unit,
     importing: Boolean,
@@ -174,6 +175,7 @@ internal fun LibraryHome(
     var deletingScore by remember { mutableStateOf<LibraryEntry?>(null) }
     var deletingOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
     var editingInfo by remember { mutableStateOf<LibraryEntry?>(null) }
+    var editingOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
     var addMenuVisible by remember { mutableStateOf(false) }
     var sortMenuVisible by remember { mutableStateOf(false) }
     var setlistTarget by remember { mutableStateOf<LibrarySetlistTarget?>(null) }
@@ -187,10 +189,11 @@ internal fun LibraryHome(
     PlatformBackHandler(
         enabled = menuScore != null || menuOriginal != null || addMenuVisible ||
             sortMenuVisible || deletingScore != null || deletingOriginal != null ||
-            editingInfo != null || setlistTarget != null,
+            editingInfo != null || editingOriginal != null || setlistTarget != null,
     ) {
         when {
             editingInfo != null -> editingInfo = null
+            editingOriginal != null -> editingOriginal = null
             setlistTarget != null -> setlistTarget = null
             deletingScore != null -> deletingScore = null
             deletingOriginal != null -> deletingOriginal = null
@@ -456,6 +459,7 @@ internal fun LibraryHome(
                                 LibraryMenuCommand.RECOGNIZE -> Unit
                                 LibraryMenuCommand.EXPORT -> onExport(entry)
                                 LibraryMenuCommand.DELETE -> deletingScore = entry
+                                LibraryMenuCommand.ORIGINAL_EDIT_INFO -> Unit
                             }
                         },
                     )
@@ -482,6 +486,7 @@ internal fun LibraryHome(
                                 LibraryMenuCommand.EXPORT -> onExportOriginal(original)
                                 LibraryMenuCommand.DELETE -> deletingOriginal = original
                                 LibraryMenuCommand.EDIT_INFO -> Unit
+                                LibraryMenuCommand.ORIGINAL_EDIT_INFO -> editingOriginal = original
                             }
                         },
                     )
@@ -554,6 +559,16 @@ internal fun LibraryHome(
                 },
             )
         }
+        editingOriginal?.let { original ->
+            LibraryOriginalNameDialog(
+                entry = original,
+                onCancel = { editingOriginal = null },
+                onSave = { newName ->
+                    editingOriginal = null
+                    onRenameOriginal(original, newName)
+                },
+            )
+        }
         setlistTarget?.let { target ->
             LibraryAddToSetlistDialog(
                 target = target,
@@ -606,11 +621,7 @@ internal fun libraryCardComposer(
     },
 )
 
-internal fun originalCardTitle(entry: OriginalEntry): String {
-    val raw = entry.name.substringBeforeLast('.').ifBlank { entry.name }
-    // 相册选择器 / 相机给的是系统临时文件名，原谱卡不显示 photo-<时间戳>。
-    return if (raw.startsWith("photo-")) "相册照片" else raw
-}
+internal fun originalCardTitle(entry: OriginalEntry): String = originalDisplayTitle(entry.name)
 
 internal fun originalSubtitle(entry: OriginalEntry): String = "${entry.pageCount} 页"
 

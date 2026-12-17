@@ -1974,6 +1974,25 @@ private fun GuitarScoreAppContent(
                     libraryExportMessage = "已恢复原曲名和作曲家"
                 }
             },
+            onRenameOriginal = { original, newName ->
+                libraryError = null
+                libraryExportFailed = false
+                libraryExportMessage = null
+                scope.launch {
+                    val renamed = withContext(Dispatchers.Default) {
+                        runCatching { originalLibrary.rename(original.id, newName) }.getOrNull()
+                    }
+                    if (renamed == null) {
+                        libraryExportFailed = true
+                        libraryExportMessage = "原谱改名失败，请重试。"
+                    } else {
+                        originalEntries = withContext(Dispatchers.Default) {
+                            runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                        }
+                        libraryExportMessage = "已重命名为「${originalCardTitle(renamed)}」"
+                    }
+                }
+            },
             view = libraryView,
             onViewChange = { libraryView = it },
             importing = importing,

@@ -152,6 +152,93 @@ internal fun LibraryScoreInfoDialog(
     }
 }
 
+/**
+ * R29：原谱改名。和用户指法谱的「乐谱信息」不同，原谱只有名称（PDF/图片没有
+ * 可改的作曲家字段）；保存时保留扩展名，改的是原文件名显示，不改内容。
+ */
+@Composable
+internal fun LibraryOriginalNameDialog(
+    entry: OriginalEntry,
+    onCancel: () -> Unit,
+    onSave: (title: String) -> Unit,
+) {
+    var title by remember(entry.id, entry.name) { mutableStateOf(originalCardTitle(entry)) }
+    var triedSave by remember(entry.id, entry.name) { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    val titleMissing = title.isBlank()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0x99000000))
+            .pointerInput(Unit) { detectTapGestures { onCancel() } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .width(540.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(CARD)
+                .pointerInput(Unit) { detectTapGestures { } }
+                .padding(horizontal = 26.dp, vertical = 24.dp),
+        ) {
+            BasicText(
+                text = "原谱信息",
+                style = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = "名称只用于曲库、曲目单和导出文件名，不会改动原谱内容。",
+                style = TextStyle(fontSize = 13.sp, color = MUTED),
+            )
+            Spacer(Modifier.height(20.dp))
+            MetadataTextField(
+                label = "曲名",
+                value = title,
+                placeholder = "请输入原谱名称",
+                enabled = true,
+                isError = triedSave && titleMissing,
+                imeAction = ImeAction.Done,
+                onDone = { focus.clearFocus() },
+                onValueChange = {
+                    if (it.length <= MAX_SCORE_METADATA_FIELD_LENGTH) title = it
+                },
+            )
+            if (triedSave && titleMissing) {
+                Spacer(Modifier.height(5.dp))
+                BasicText(
+                    text = "请填写曲名",
+                    style = TextStyle(fontSize = 12.sp, color = ERROR),
+                )
+            }
+            Spacer(Modifier.height(22.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Spacer(Modifier.weight(1f))
+                MetadataDialogButton(
+                    label = "取消",
+                    primary = false,
+                    onClick = onCancel,
+                )
+                Spacer(Modifier.width(8.dp))
+                MetadataDialogButton(
+                    label = "保存",
+                    primary = true,
+                    onClick = {
+                        triedSave = true
+                        if (!titleMissing) {
+                            focus.clearFocus()
+                            onSave(cleanScoreMetadataText(title))
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun MetadataTextField(
     label: String,
