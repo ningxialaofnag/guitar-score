@@ -49,7 +49,7 @@ internal val WELCOME_GUIDE_GESTURES: List<WelcomeGuideRow> = listOf(
 
 internal val WELCOME_GUIDE_PLACES: List<WelcomeGuideRow> = listOf(
     WelcomeGuideRow(
-        "顶栏的「工具」",
+        "顶栏最右的「•••」（工具）",
         "演奏模式、指法编辑、实时校准、播放速度、循环、自动翻页、伴奏音频、调音器、节拍器。",
     ),
     WelcomeGuideRow("翻页踏板或外接键盘", "PageDown 或 → 下一页，PageUp 或 ← 上一页。"),
@@ -126,7 +126,7 @@ internal fun WelcomeGuideScreen(firstRun: Boolean, onClose: () -> Unit) {
                 )
                 Spacer(Modifier.height(2.dp))
                 BasicText(
-                    text = "看谱时，也可以在「工具」里打开操作说明。",
+                    text = "看谱时，也可以在顶栏的「•••」里打开「操作说明」。",
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
             }

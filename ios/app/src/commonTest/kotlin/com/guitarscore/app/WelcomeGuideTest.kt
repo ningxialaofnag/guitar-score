@@ -31,7 +31,8 @@ class WelcomeGuideTest {
     @Test
     fun places_point_at_tools_add_and_page_turner() {
         val titles = WELCOME_GUIDE_PLACES.map { it.title }
-        assertEquals(listOf("顶栏的「工具」", "翻页踏板或外接键盘", "曲库的「＋ 添加」"), titles)
+        assertEquals(listOf("顶栏最右的「•••」（工具）", "翻页踏板或外接键盘", "曲库的「＋ 添加」"), titles)
+        assertTrue(titles.first().contains("•••"), "指南必须指向用户看得见的省略号图标")
         val joined = WELCOME_GUIDE_PLACES.joinToString("\n") { it.detail }
         assertTrue(joined.contains("节拍器"))
         assertTrue(joined.contains("调音器"))

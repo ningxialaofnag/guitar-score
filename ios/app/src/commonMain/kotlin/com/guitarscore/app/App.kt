@@ -99,11 +99,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditPanel
 import com.guitarscore.ui.edit.FingeringEditRow
-import com.guitarscore.app.audio.AcousticLoopbackResult
-import com.guitarscore.app.audio.AudioCaptureSession
-import com.guitarscore.app.audio.CaptureSnapshot
 import com.guitarscore.app.audio.CaptureStatus
-import com.guitarscore.app.audio.createAcousticLoopback
 import com.guitarscore.app.audio.createPlatformAudioCapture
 import com.guitarscore.app.metronome.ClickTrack
 import com.guitarscore.app.metronome.MetronomeBeat
@@ -187,15 +183,6 @@ object LaunchArguments {
 
     /** 调试：进入编辑模式并确定性应用一次换弦换品的指法修改（验证页面重排用）。 */
     const val EDIT_DEMO_FLAG = "--edit-demo"
-
-    /** 调试/自检：打开「听音自检」页（T-0501 采集接入层的可视验收）。 */
-    const val AUDIO_CHECK_FLAG = "--audio-check"
-
-    /** 调试/自检：打开自检页后立即请求麦克风（无头模拟器需要先授予麦克风权限）。 */
-    const val AUDIO_CHECK_START_FLAG = "--audio-check-start"
-
-    /** 调试/验收（T-0007）：打开听音自检页并在真机上自动做 5 次声学回环（扬声器→麦克风）。 */
-    const val LOOPBACK_CHECK_FLAG = "--loopback-check"
 
     /** 调试/验收：打开曲子后直接进入实时校准模式（T-0508）。 */
     const val PRACTICE_FLAG = "--practice"
@@ -291,16 +278,6 @@ object LaunchArguments {
 
     /** 调试用：`--edit-demo` 进编辑模式并确定性应用一次改指法。 */
     fun parseEditDemo(args: List<String>): Boolean = EDIT_DEMO_FLAG in args
-
-    /** 调试用：`--audio-check` 进听音自检页；带 `--audio-check-start` 也进同一页。 */
-    fun parseAudioCheck(args: List<String>): Boolean =
-        AUDIO_CHECK_FLAG in args || AUDIO_CHECK_START_FLAG in args || LOOPBACK_CHECK_FLAG in args
-
-    /** 调试/验收：`--loopback-check` 进自检页并自动做声学回环（真机；模拟器显示不可用）。 */
-    fun parseLoopbackCheck(args: List<String>): Boolean = LOOPBACK_CHECK_FLAG in args
-
-    /** 调试用：`--audio-check-start` 进自检页并自动开始采集。 */
-    fun parseAudioCheckStart(args: List<String>): Boolean = AUDIO_CHECK_START_FLAG in args
 
     /** 调试/验收用：`--practice` 打开曲子后直接进入实时校准模式。 */
     fun parsePractice(args: List<String>): Boolean = PRACTICE_FLAG in args
@@ -447,9 +424,6 @@ fun GuitarScoreApp(
     initialZoom: Float = 1.0f,
     initialEdit: Boolean = false,
     initialEditDemo: Boolean = false,
-    initialAudioCheck: Boolean = false,
-    initialAudioCheckStart: Boolean = false,
-    initialLoopbackCheck: Boolean = false,
     initialPractice: Boolean = false,
     initialPage: Int = 0,
     initialOmrDemo: Boolean = false,
@@ -488,9 +462,6 @@ fun GuitarScoreApp(
             initialZoom = initialZoom,
             initialEdit = initialEdit,
             initialEditDemo = initialEditDemo,
-            initialAudioCheck = initialAudioCheck,
-            initialAudioCheckStart = initialAudioCheckStart,
-            initialLoopbackCheck = initialLoopbackCheck,
             initialPractice = initialPractice,
             initialPage = initialPage,
             initialOmrDemo = initialOmrDemo,
@@ -534,9 +505,6 @@ private fun GuitarScoreAppContent(
     initialZoom: Float = 1.0f,
     initialEdit: Boolean = false,
     initialEditDemo: Boolean = false,
-    initialAudioCheck: Boolean = false,
-    initialAudioCheckStart: Boolean = false,
-    initialLoopbackCheck: Boolean = false,
     initialPractice: Boolean = false,
     initialPage: Int = 0,
     initialOmrDemo: Boolean = false,
@@ -591,7 +559,6 @@ private fun GuitarScoreAppContent(
         if (activeSetlistId != null) setlistDetailScrollState.scrollTo(0)
     }
     var pendingReaderRunLanding by remember { mutableStateOf<PendingReaderRunLanding?>(null) }
-    var audioCheck by remember { mutableStateOf(initialAudioCheck) }
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
     LaunchedEffect(showSettings) {
@@ -924,16 +891,15 @@ private fun GuitarScoreAppContent(
     }
 
     // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
-    // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
+    // 顺序与下面的界面分支一致：速览 → 关于 → 设置 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
-        enabled = guideVisible || audioCheck || tunerOpen || metronomeOpen || showAbout || showSettings ||
+        enabled = guideVisible || tunerOpen || metronomeOpen || showAbout || showSettings ||
             showQueue || omrState != null || importChooser || selectedOriginal != null ||
             selectedId != null || showSetlists,
     ) {
         when {
             guideVisible -> closeGuide()
             pendingOmrLeave != null -> pendingOmrLeave = null
-            audioCheck -> audioCheck = false
             tunerOpen -> tunerOpen = false
             metronomeOpen -> metronomeOpen = false
             showAbout -> showAbout = false // 回到设置
@@ -1365,15 +1331,6 @@ private fun GuitarScoreAppContent(
 
     if (guideVisible) {
         WelcomeGuideScreen(firstRun = !welcomeSeen, onClose = closeGuide)
-        return
-    }
-
-    if (audioCheck) {
-        AudioCheckScreen(
-            autoStart = initialAudioCheckStart,
-            autoLoopback = initialLoopbackCheck,
-            onBack = { audioCheck = false },
-        )
         return
     }
 
@@ -2747,331 +2704,6 @@ private fun RecognitionImportScreen(
     }
 }
 
-@Composable
-private fun AudioCheckScreen(
-    autoStart: Boolean,
-    autoLoopback: Boolean = false,
-    onBack: () -> Unit,
-) {
-    val session = remember { AudioCaptureSession(createPlatformAudioCapture()) }
-    val loopback = remember { createAcousticLoopback() }
-    var snap by remember { mutableStateOf(session.snapshot()) }
-    var loopbackRunning by remember { mutableStateOf(false) }
-    var loopbackResult by remember { mutableStateOf<AcousticLoopbackResult?>(null) }
-    val scrollState = rememberScrollState()
-    LaunchedEffect(loopbackResult) {
-        // 结果卡片在自检页最下方；测完自动滚过去，无头真机截图也能看到结果。
-        if (loopbackResult != null) scrollState.scrollTo(scrollState.maxValue)
-    }
-    val runLoopback: () -> Unit = {
-        if (!loopbackRunning) {
-            // 同一个音频会话不能被采集引擎与回环引擎同时占用：先停采集。
-            session.stop()
-            loopbackRunning = true
-            loopbackResult = null
-            loopback.run(5) { result ->
-                loopbackResult = result
-                loopbackRunning = false
-                snap = session.snapshot()
-            }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        if (autoStart) session.start()
-        if (autoLoopback) {
-            // 等首帧与权限状态稳定；真机的麦克风权限此前已由自检授予。
-            delay(500)
-            runLoopback()
-        }
-        while (true) {
-            snap = session.snapshot()
-            delay(100)
-        }
-    }
-    DisposableEffect(Unit) {
-        onDispose { session.stop() }
-    }
-
-    val statusText = when (snap.status) {
-        CaptureStatus.IDLE -> "未开始"
-        CaptureStatus.STARTING -> "等待麦克风…"
-        CaptureStatus.RUNNING -> "采集中"
-        CaptureStatus.ERROR -> "出错"
-    }
-    val statusColor = when (snap.status) {
-        CaptureStatus.RUNNING -> SUCCESS
-        CaptureStatus.ERROR -> ERROR
-        else -> MUTED
-    }
-    val level = ((snap.inputLevel.rmsDbfs + 60.0) / 60.0).coerceIn(0.0, 1.0).toFloat()
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PAPER)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 28.dp, vertical = 22.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
-                text = "← 乐谱",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(DISABLED_BG)
-                    .clickable(onClick = onBack)
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                style = TextStyle(fontSize = 14.sp, color = ACCENT),
-            )
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                BasicText(
-                    text = "听音自检",
-                    style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
-                )
-                BasicText(
-                    text = "采集与起音检测 · ${snap.platformName}",
-                    style = TextStyle(fontSize = 13.sp, color = MUTED),
-                )
-            }
-            BasicText(
-                text = statusText,
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = statusColor),
-            )
-        }
-
-        Spacer(Modifier.height(22.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(CARD)
-                .padding(20.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicText(
-                    text = "输入电平",
-                    style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK),
-                )
-                Spacer(Modifier.weight(1f))
-                BasicText(
-                    text = "${fmt1(snap.inputLevel.rmsDbfs)} dBFS · 峰值 ${fmt1(snap.inputLevel.peakDbfs)} dB",
-                    style = TextStyle(fontSize = 13.sp, color = MUTED),
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(20.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(DISABLED_BG),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(level)
-                        .fillMaxHeight()
-                        .background(if (snap.inputLevel.peakDbfs > -3.0) ERROR_FILL else ACCENT),
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            BasicText(
-                text = "门限（噪声底）${fmt1(snap.noiseFloorDbfs)} dBFS。降噪只压间歇噪声；" +
-                    "与琴声同时存在的宽带噪声不会被压掉。",
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
-            )
-            if (snap.message != null) {
-                Spacer(Modifier.height(10.dp))
-                BasicText(
-                    text = snap.message.orEmpty(),
-                    style = TextStyle(
-                        fontSize = 13.sp,
-                        color = if (snap.status == CaptureStatus.ERROR) ERROR else ACCENT,
-                    ),
-                )
-            }
-        }
-
-        Spacer(Modifier.height(16.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(scrollState),
-        ) {
-            AudioStat("采样率", if (snap.sampleRateHz == 0) "—" else "${snap.sampleRateHz} Hz")
-            AudioStat("内部重分块", if (snap.frameSizeSamples == 0) "—" else "${snap.frameSizeSamples} 帧 / 块")
-            AudioStat(
-                "平台回调块（实测）",
-                if (snap.blocks == 0L) "—" else
-                    "${snap.lastBlockFrames} 帧（最小 ${snap.minBlockFrames} / 最大 ${snap.maxBlockFrames}，" +
-                        "${snap.blocks} 块）",
-            )
-            AudioStat("已收块 / 已出帧", "${snap.blocks} / ${snap.chunks}")
-            AudioStat("样本数 / 丢样本", "${snap.samplesReceived} / ${snap.droppedSamples}")
-            AudioStat("DSP 平均 / 峰值", "${fmt2(snap.dspAvgMillis)} / ${fmt2(snap.dspMaxMillis)} ms")
-            AudioStat(
-                "结构延迟估计",
-                snap.estimatedLatencyMillis?.let { "${fmt1(it)} ms（IO 缓冲 + 引擎报告，不是声学实测）" }
-                    ?: "—",
-            )
-            AudioStat(
-                "实测采集→回调",
-                snap.measuredLatency?.let {
-                    "平均 ${fmt1(it.avgMillis)} ms（最小 ${fmt1(it.minMillis)} / 最大 ${fmt1(it.maxMillis)}，" +
-                        "${it.samples} 块，按输入时间戳测量）"
-                } ?: "—（真机采集中自动测量）",
-            )
-            Spacer(Modifier.height(10.dp))
-            BasicText(
-                text = "起音检测",
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
-            )
-            AudioStat("起音数", "${snap.onsets}")
-            AudioStat(
-                "最近起音",
-                snap.lastOnsetSeconds?.let { "${fmt2(it)} s · 置信 ${fmt2(snap.lastOnsetConfidence ?: 0.0)}" }
-                    ?: "—",
-            )
-            AudioStat(
-                "最近强度",
-                snap.lastOnsetStrength?.let { fmt2(it) } ?: "—",
-            )
-            AudioStat("起音检测耗时（平均）", "${fmt2(snap.onsetDspAvgMillis)} ms / 块")
-            Spacer(Modifier.height(10.dp))
-            BasicText(
-                text = "音高检测",
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
-            )
-            AudioStat("已完成分析", "${snap.pitches} 次" + if (snap.droppedPitchWindows > 0) "（丢弃 ${snap.droppedPitchWindows} 窗）" else "")
-            AudioStat("最近音高", pitchText(snap))
-            AudioStat(
-                "频率 / 音分",
-                snap.lastPitchFrequencyHz?.let { hz ->
-                    "${fmt2(hz)} Hz · ${signedCents(snap.lastPitchCents ?: 0.0)} 音分"
-                } ?: "—",
-            )
-            AudioStat(
-                "置信度 / 起点",
-                snap.lastPitchConfidence?.let { conf ->
-                    "${fmt2(conf)}" + (snap.lastPitchTimeSeconds?.let { t -> " · ${fmt2(t)} s" } ?: "")
-                } ?: "—",
-            )
-            AudioStat("音高检测耗时（平均 / 峰值）", "${fmt2(snap.pitchDspAvgMillis)} / ${fmt2(snap.pitchDspMaxMillis)} ms / 窗")
-            if (loopback.available) {
-                Spacer(Modifier.height(14.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(CARD)
-                        .padding(16.dp),
-                ) {
-                    BasicText(
-                        text = "声学回环自检（扬声器 → 麦克风）",
-                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    BasicText(
-                        text = "平台：${loopback.platformName}",
-                        style = TextStyle(fontSize = 12.sp, color = MUTED),
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    val result = loopbackResult
-                    if (result != null) {
-                        BasicText(
-                            text = result.medianRoundTripMillis?.let {
-                                "中位 ${fmt1(it)} ms · ${result.roundTripMillis.size}/${result.attempts} 次检出" +
-                                    (if (result.failures > 0) "（未检出 ${result.failures} 次）" else "")
-                            } ?: "未检出回环（尝试 ${result.attempts} 次）",
-                            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
-                        )
-                        if (result.roundTripMillis.isNotEmpty()) {
-                            Spacer(Modifier.height(4.dp))
-                            BasicText(
-                                text = "逐次：" + result.roundTripMillis.joinToString("、") { "${fmt1(it)} ms" },
-                                style = TextStyle(fontSize = 12.sp, color = MUTED),
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        BasicText(
-                            text = result.message,
-                            style = TextStyle(fontSize = 12.sp, color = MUTED),
-                        )
-                    } else {
-                        BasicText(
-                            text = if (loopbackRunning) {
-                                "正在测量：先收音 250 ms 定阈值，再播放 5 次点击并检测回声…"
-                            } else {
-                                "点下方按钮连测 5 次。口径：播放节点渲染点击起音 → 麦克风捕获起音；" +
-                                    "测量期间保持环境安静、别戴耳机。"
-                            },
-                            style = TextStyle(fontSize = 12.sp, color = MUTED),
-                        )
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    BasicText(
-                        text = if (loopbackRunning) "测量中…" else "声学回环自检（5 次）",
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (loopbackRunning) DISABLED_BG else ACCENT)
-                            .clickable(enabled = !loopbackRunning) { runLoopback() }
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (loopbackRunning) DISABLED_FG else ON_ACCENT,
-                        ),
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-            BasicText(
-                text = "这一页验证「麦克风 → Float PCM → 降噪 → 固定帧长 → 起音 → 音高」。" +
-                    "起音后等 30 ms 再取 70 ms 窗做概率 YIN，所以音高比起音晚约 0.1 s 出现。" +
-                    "「实测采集→回调」按输入时间戳测量，不含扬声器回放与空气传播；" +
-                    "声学回环在下方单独实测。",
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
-            )
-        }
-
-        Spacer(Modifier.height(14.dp))
-        Row {
-            val canAct = snap.status != CaptureStatus.STARTING
-            BasicText(
-                text = when {
-                    snap.status == CaptureStatus.RUNNING -> "停止采集"
-                    snap.status == CaptureStatus.ERROR -> "重试"
-                    else -> "开始采集"
-                },
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (canAct) ACCENT else DISABLED_BG)
-                    .clickable(enabled = canAct) {
-                        if (snap.status == CaptureStatus.RUNNING) {
-                            session.stop()
-                        } else {
-                            session.start()
-                        }
-                    }
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                style = TextStyle(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (canAct) ON_ACCENT else DISABLED_FG,
-                ),
-            )
-            Spacer(Modifier.width(12.dp))
-            BasicText(
-                text = "停止不会释放权限；下次开始不再弹窗。",
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
-                modifier = Modifier.align(Alignment.CenterVertically),
-            )
-        }
-    }
-}
-
 /**
  * T-0508：实时校准侧栏。进行中显示当前小节与逐音计数；结束后显示练习报告
  * （正确率、逐小节色块、规则式建议）。只读 [PracticeUiState]，不碰采集/校准内部。
@@ -3511,40 +3143,6 @@ private fun judgementColor(judgement: Judgement): Color = when (judgement) {
     Judgement.MISSED -> WARNING
     Judgement.EXTRA -> WARNING
     Judgement.UNDETERMINED -> MUTED
-}
-
-@Composable
-private fun AudioStat(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 5.dp),
-    ) {
-        BasicText(text = label, style = TextStyle(fontSize = 14.sp, color = MUTED))
-        Spacer(Modifier.weight(1f))
-        BasicText(text = value, style = TextStyle(fontSize = 14.sp, color = INK))
-    }
-}
-
-private fun fmt1(value: Double): String = "${((value * 10.0).roundToInt() / 10.0)}"
-
-private fun fmt2(value: Double): String = "${((value * 100.0).roundToInt() / 100.0)}"
-
-/** 音分带符号显示：偏低是负的，把「-」显式写出来。 */
-private fun signedCents(cents: Double): String {
-    val rounded = (cents * 10.0).roundToInt() / 10.0
-    return if (rounded > 0.0) "+$rounded" else "$rounded"
-}
-
-/**
- * 音高文本：`detected` 为假时显示「未检出」，而不是把 null 塞进界面。
- * 名字直接由 MIDI 号推，避免为了一行文案把 core/model 的 Pitch 带进界面层。
- */
-private fun pitchText(snap: CaptureSnapshot): String {
-    val midi = snap.lastPitchMidi ?: return "未检出"
-    val names = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
-    val name = names[midi % 12] + (midi / 12 - 1)
-    return "$name（MIDI $midi）"
 }
 
 @Composable

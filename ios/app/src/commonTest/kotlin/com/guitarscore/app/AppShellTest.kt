@@ -83,17 +83,6 @@ class LaunchArgumentsTest {
     }
 
     @Test
-    fun parses_audio_check_flags() {
-        assertTrue(LaunchArguments.parseAudioCheck(listOf("--audio-check")))
-        assertTrue(LaunchArguments.parseAudioCheck(listOf("--audio-check-start")))
-        assertTrue(LaunchArguments.parseAudioCheckStart(listOf("--audio-check", "--audio-check-start")))
-        assertTrue(!LaunchArguments.parseAudioCheckStart(emptyList()))
-        assertTrue(LaunchArguments.parseAudioCheck(listOf("--loopback-check")))
-        assertTrue(LaunchArguments.parseLoopbackCheck(listOf("--loopback-check")))
-        assertTrue(!LaunchArguments.parseLoopbackCheck(listOf("--audio-check")))
-    }
-
-    @Test
     fun parses_tuner_and_metronome_tool_flags() {
         assertTrue(LaunchArguments.parseTuner(listOf("--tuner")))
         assertTrue(LaunchArguments.parseTuner(listOf("--tuner-demo")))
