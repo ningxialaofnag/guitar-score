@@ -80,6 +80,13 @@ internal class ScoreEditHost(
     private var currentFingering: FingeringResult = initialFingering
 
     /**
+     * R49：本次会话里成功的指法操作，按发生顺序记下（保存用）。
+     * `apply` 会影响邻音，`lock/unlock` 会改变后续重算的范围；保存整段操作序列并在
+     * 重开时按同一顺序重放，才能得到同一份指法。
+     */
+    private val opLog = mutableListOf<FingeringEditOp>()
+
+    /**
      * 当前标注层级（路线 §7.2）。换层级必须重排文档（字形集合变了），由
      * [setAnnotationLevel] 负责；之后的改指法/整段重算都沿用这个层级。
      */
@@ -118,6 +125,9 @@ internal class ScoreEditHost(
     /** 当前被用户手动改过的音数（T-0602「手动修改率」分子；解锁会清掉标记，计数随之下降）。 */
     fun userModifiedCount(): Int =
         editSession?.current?.candidates?.firstOrNull()?.assignments?.count { it.user_modified } ?: 0
+
+    /** R49：到此刻为止成功的指法操作（外壳按顺序编码后存进本机偏好）。 */
+    fun editLog(): List<FingeringEditOp> = opLog.toList()
 
     /**
      * T-0508：实时练习需要的展开时间轴。界面不直接使用它（只交给 [PracticeController]），
@@ -167,6 +177,7 @@ internal class ScoreEditHost(
                     fingering = session.current,
                     annotation = annotation,
                 )
+                opLog += FingeringEditOp.Apply(noteId, stringNumber, fret, finger?.number)
                 FingeringEditResult.Applied(outcome.neighborsRecomputed)
             }
 
@@ -188,14 +199,69 @@ internal class ScoreEditHost(
         return try {
             if (session.isLocked(noteId)) {
                 session.unlock(noteId)
+                opLog += FingeringEditOp.Unlock(noteId)
                 false
             } else {
                 session.lock(noteId)
+                opLog += FingeringEditOp.Lock(noteId)
                 true
             }
         } catch (_: IllegalArgumentException) {
             null
         }
+    }
+
+    /**
+     * R49：把保存下来的操作序列重放进这次新载入的会话。
+     *
+     * 返回成功重放的操作数；无效/过期操作（音不在了、谱变了）跳过，不让坏记录把
+     * 看谱弄崩。至少有一条重放成功就重建一次排版，看谱页也使用保存的指法。
+     */
+    fun restoreFingeringEditLog(ops: List<FingeringEditOp>): Int {
+        val session = editSession ?: return 0
+        var applied = 0
+        for (op in ops) {
+            when (op) {
+                is FingeringEditOp.Apply -> {
+                    val finger = op.leftFinger?.let { number ->
+                        runCatching { LeftFinger.ofNumber(number) }.getOrNull()
+                    }
+                    if (op.leftFinger != null && finger == null) continue
+                    val outcome = runCatching {
+                        session.apply(FingeringEdit(op.noteId, op.stringNumber, op.fret, finger))
+                    }.getOrNull() ?: continue
+                    if (outcome is EditOutcome.Applied) {
+                        opLog += op
+                        applied++
+                    }
+                }
+
+                is FingeringEditOp.Lock -> {
+                    if (runCatching { session.lock(op.noteId) }.isSuccess) {
+                        opLog += op
+                        applied++
+                    }
+                }
+
+                is FingeringEditOp.Unlock -> {
+                    if (runCatching { session.unlock(op.noteId) }.isSuccess) {
+                        opLog += op
+                        applied++
+                    }
+                }
+            }
+        }
+        if (applied > 0) {
+            currentFingering = session.current
+            document = ScoreDocumentBuilder.rebuildDocument(
+                base = document,
+                score = score,
+                timeline = timeline,
+                fingering = session.current,
+                annotation = annotation,
+            )
+        }
+        return applied
     }
 
     /**

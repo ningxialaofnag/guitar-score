@@ -94,6 +94,16 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(READER_POSITIONS_KEY, text).apply()
     }
 
+    override fun loadFingeringEditLog(scoreId: String): String? =
+        prefs.getString(FINGERING_EDIT_PREFIX + scoreId, null)
+
+    override fun saveFingeringEditLog(scoreId: String, text: String?): Boolean {
+        val key = FINGERING_EDIT_PREFIX + scoreId
+        val editor = prefs.edit()
+        if (text == null) editor.remove(key) else editor.putString(key, text)
+        return editor.commit()
+    }
+
     override fun loadScoreMetadataOverrides(): String? =
         prefs.getString(SCORE_METADATA_OVERRIDES_KEY, null)
 
@@ -194,6 +204,7 @@ private class AndroidScoreAnnotationSettings(
         const val TUNER_PREFERENCES_KEY: String = "score_tuner_preferences"
         const val PRACTICE_STRICTNESS_KEY: String = "score_practice_strictness"
         const val WELCOME_SEEN_KEY: String = "score_welcome_seen"
+        const val FINGERING_EDIT_PREFIX: String = "score_fingering_edit_"
     }
 }
 

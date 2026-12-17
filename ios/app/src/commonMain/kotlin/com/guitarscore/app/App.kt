@@ -2213,6 +2213,8 @@ private fun GuitarScoreAppContent(
                         annotationSettings.saveScoreAudioTracks(encodeScoreAudioTracks(audioTable))
                     }
                     deleteScoreAudioTrackFile(entry.id)
+                    // R49：删谱也清掉它保存过的指法修改，避免同 id 的内容再导入时复活旧指法。
+                    annotationSettings.saveFingeringEditLog(entry.id, null)
                     val nextUserEntries = withContext(Dispatchers.Default) { library.entries() }
                     userEntries = nextUserEntries
                     val nextOriginals = withContext(Dispatchers.Default) {
@@ -3758,6 +3760,11 @@ private fun ReaderScreen(
     var editMessage by remember(entry.id) { mutableStateOf<String?>(null) }
     var editMessageIsError by remember(entry.id) { mutableStateOf(false) }
     var editBusy by remember(entry.id) { mutableStateOf(false) }
+    // R49：最近一次落盘（或载入）的指法操作序列；host.editLog() 与它不同 = 有未保存的修改。
+    var editSavedLog by remember(entry.id) { mutableStateOf<List<FingeringEditOp>>(emptyList()) }
+    // R49：正在问「未保存的指法修改怎么办」；null = 没在问。
+    var editLeaveAsk by remember(entry.id) { mutableStateOf<EditLeaveTarget?>(null) }
+    val editDirty = (editHost?.editLog() ?: emptyList()) != editSavedLog
 
     // 实时校准（T-0508）：采集 → 起音/音高 → PracticeSession → 校准器；界面只拿只读快照。
     var practiceMode by remember(entry.id) { mutableStateOf(initialPractice) }
@@ -3965,6 +3972,8 @@ private fun ReaderScreen(
         editMessage = null
         editMessageIsError = false
         editBusy = false
+        editSavedLog = emptyList()
+        editLeaveAsk = null
         practiceController?.release()
         practiceController = null
         practiceState = null
@@ -3990,18 +3999,22 @@ private fun ReaderScreen(
             val loaded = try {
                 withContext(Dispatchers.Default) {
                     val host = ScoreDocumentBuilder.buildEditHost(entry, bytes, effectiveAnnotation)
+                    // R49：先重放这首谱保存过的指法操作，再按用户当前要做的下一步继续。
+                    val savedLog = decodeFingeringEditLog(settings.loadFingeringEditLog(entry.id))
+                    if (savedLog.isNotEmpty()) host.restoreFingeringEditLog(savedLog)
                     // --edit-demo：在后台完成一次确定性改指法 + 页面重排（不占主线程）。
                     val demo = if (initialEditDemo) host.applyEditDemo() else null
                     val rows = host.rows()
                     val wantsEdit = initialEdit || initialEditDemo
                     val selected = if (wantsEdit) demo?.noteId ?: rows.firstOrNull()?.noteId else null
                     val options = selected?.let { host.optionsFor(it) } ?: emptyList()
-                    LoadedEditState(host, rows, selected, options, demo, wantsEdit)
+                    LoadedEditState(host, rows, selected, options, demo, wantsEdit, host.editLog())
                 }
             } finally {
                 AppTelemetry.endOperation()
             }
             editHost = loaded.host
+            editSavedLog = loaded.savedLog
             document = loaded.host.document
             val loadedPageCount = loaded.host.document.pageCount
             val clampedStartPage = if (runLanding != null) {
@@ -4567,6 +4580,50 @@ private fun ReaderScreen(
         }
     }
 
+    // ── R49：指法修改的保存与「未保存」保护 ──────────────────────────────────
+    //
+    // 指法编辑会话是纯内存的。主按钮「保存指法」把本会话成功的操作序列写进本机
+    // （按谱 id 存），重开这首谱时按原顺序重放；离开看谱页或点「完成」前若还有
+    // 未保存的修改，先问清楚，而不是默默丢掉。
+    fun saveFingeringEdits(): Boolean {
+        val host = editHost ?: return false
+        val ops = host.editLog()
+        val stored = if (ops.isEmpty()) null else encodeFingeringEditLog(ops)
+        val ok = settings.saveFingeringEditLog(entry.id, stored)
+        if (ok) {
+            editSavedLog = ops
+            editMessage = "已保存：重开这首谱仍会用你的指法"
+            editMessageIsError = false
+        } else {
+            editMessage = "指法没保存成功，请再试一次"
+            editMessageIsError = true
+        }
+        return ok
+    }
+
+    fun exitEditMode() {
+        editMode = false
+        editLeaveAsk = null
+        chromeVisible = true
+    }
+
+    fun requestFinishEdit() {
+        if (editDirty) {
+            editLeaveAsk = EditLeaveTarget.FINISH
+        } else {
+            exitEditMode()
+        }
+    }
+
+    fun requestReaderBack() {
+        // 即使已经从编辑切到别的模式，只要指法还有未保存的修改，离开看谱页前仍要问。
+        if (editDirty) {
+            editLeaveAsk = EditLeaveTarget.BACK
+        } else {
+            onBack()
+        }
+    }
+
     // R36：松手才 seek。进度条和播放器共用同一个毫秒位置，所以先把音频时钟、
     // 面板上的时间与谱面页码一次对齐，再停在这个时刻；下一次点播放会从这里接。
     fun seekAudioTrack(toMs: Int) {
@@ -4692,6 +4749,8 @@ private fun ReaderScreen(
         }
     }
 
+    // R49：未保存的指法确认要盖在整个看谱页之上，所以外层用 Box 叠一层。
+    Box(Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -4707,7 +4766,7 @@ private fun ReaderScreen(
                 contextLabel = setlistRun?.contextLabel,
                 annotationMode = annotationMode,
                 bookmarked = pageIndex in bookmarkedPages,
-                onBack = onBack,
+                onBack = { requestReaderBack() },
                 onAnnotation = {
                     bookmarksVisible = false
                     // 批注与编辑/校准互斥：打开批注就退出它们，几个模式不抢同一块谱面。
@@ -4957,6 +5016,10 @@ private fun ReaderScreen(
                                 onSelect = { selectEditNote(it) },
                                 onApply = { applyEditOption(it) },
                                 onToggleLock = { toggleEditLock(it) },
+                                dirty = editDirty,
+                                savedCount = editRows.count { it.isUserModified },
+                                onSave = { saveFingeringEdits() },
+                                onDone = { requestFinishEdit() },
                             )
                         }
                     } else {
@@ -5283,9 +5346,128 @@ private fun ReaderScreen(
             }
         }
     }
+        editLeaveAsk?.let { target ->
+            FingeringLeaveDialog(
+                target = target,
+                modifiedCount = editRows.count { it.isUserModified },
+                continueLabel = if (editMode) "继续编辑" else "取消",
+                onContinue = { editLeaveAsk = null },
+                onDiscard = if (target == EditLeaveTarget.BACK) {
+                    {
+                        editLeaveAsk = null
+                        editMode = false
+                        onBack()
+                    }
+                } else {
+                    null
+                },
+                onSaveAndLeave = {
+                    val ok = saveFingeringEdits()
+                    editLeaveAsk = null
+                    if (ok) {
+                        if (target == EditLeaveTarget.FINISH) {
+                            exitEditMode()
+                        } else {
+                            editMode = false
+                            onBack()
+                        }
+                    }
+                },
+            )
+        }
+    }
 }
 
 // ── 播放控制（T-0401） ─────────────────────────────────────────────────────
+
+/**
+ * R49：指法编辑还有没保存的修改时，离开前先问清楚。
+ *
+ * 「完成」→ 只有保存并完成 / 继续编辑（不提供丢弃：只想离开编辑继续看谱）。
+ * 顶栏「返回」→ 保存并返回 / 不保存并返回 / 继续编辑（离开看谱页后改动无法恢复）。
+ */
+@Composable
+private fun FingeringLeaveDialog(
+    target: EditLeaveTarget,
+    modifiedCount: Int,
+    continueLabel: String,
+    onContinue: () -> Unit,
+    onDiscard: (() -> Unit)?,
+    onSaveAndLeave: () -> Unit,
+) {
+    val finishing = target == EditLeaveTarget.FINISH
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0x99000000))
+            .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .width(460.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(CARD)
+                .padding(24.dp),
+        ) {
+            BasicText(
+                text = "指法修改还没保存",
+                style = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            Spacer(Modifier.height(10.dp))
+            BasicText(
+                text = if (finishing) {
+                    "你改了 $modifiedCount 个音的指法。保存后，重开这首谱仍会用你的指法。"
+                } else {
+                    "你改了 $modifiedCount 个音的指法。现在返回，未保存的修改会丢掉。"
+                },
+                style = TextStyle(fontSize = 14.sp, color = INK, lineHeight = 22.sp),
+            )
+            Spacer(Modifier.height(18.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FingeringDialogButton(label = continueLabel, onClick = onContinue)
+                if (onDiscard != null) {
+                    Spacer(Modifier.width(8.dp))
+                    FingeringDialogButton(
+                        label = "不保存并返回",
+                        onClick = onDiscard,
+                        background = Color(0xFFB3261E),
+                        contentColor = Color.White,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                FingeringDialogButton(
+                    label = if (finishing) "保存并完成" else "保存并返回",
+                    onClick = onSaveAndLeave,
+                    background = ACCENT,
+                    contentColor = ON_ACCENT,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FingeringDialogButton(
+    label: String,
+    onClick: () -> Unit,
+    background: Color = Color.Transparent,
+    contentColor: Color = INK,
+) {
+    BasicText(
+        text = label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(background)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = contentColor),
+    )
+}
 
 /** 起播／绕回瞬间音频时钟可能比页面边界低几十毫秒；这段时间不按光标自动翻页。 */
 private const val PAGE_EDGE_GRACE_SECONDS = 0.15
@@ -5548,6 +5730,10 @@ private fun EditSidePanel(
     onSelect: (String) -> Unit,
     onApply: (FingeringEditOptionView) -> Unit,
     onToggleLock: (String) -> Unit,
+    dirty: Boolean = false,
+    savedCount: Int = 0,
+    onSave: (() -> Unit)? = null,
+    onDone: (() -> Unit)? = null,
 ) {
     if (!canEdit) {
         Column(
@@ -5580,6 +5766,10 @@ private fun EditSidePanel(
         onSelect = onSelect,
         onApply = onApply,
         onToggleLock = onToggleLock,
+        dirty = dirty,
+        savedCount = savedCount,
+        onSave = onSave,
+        onDone = onDone,
     )
 }
 
@@ -5591,7 +5781,12 @@ private data class LoadedEditState(
     val options: List<FingeringEditOptionView>,
     val demo: EditDemoResult?,
     val wantsEdit: Boolean,
+    /** R49：载入时重放过的（也就是已保存的）指法操作。 */
+    val savedLog: List<FingeringEditOp>,
 )
+
+/** R49：未保存的指法修改要离开时，用户想去哪。 */
+private enum class EditLeaveTarget { FINISH, BACK }
 
 /** 进入编辑/切换选中音时，后台算好的面板投影。 */
 private data class EditPanelSnapshot(

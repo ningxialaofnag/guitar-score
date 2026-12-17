@@ -99,6 +99,17 @@ interface ScoreAnnotationSettings {
     fun saveReaderPositions(text: String) {}
 
     /**
+     * R49：这首谱保存下来的指法编辑记录（[encodeFingeringEditLog] 文本）。
+     * 没保存过返回 null；读不出来时由 decode 退回空表，不影响看谱。
+     *
+     * 按谱 id 分开存：改的是「这首谱的指法」，不是整库设置。清空时传 null。
+     */
+    fun loadFingeringEditLog(scoreId: String): String? = null
+
+    /** 保存 / 清除一首谱的指法编辑记录；返回是否写入成功。 */
+    fun saveFingeringEditLog(scoreId: String, text: String?): Boolean = false
+
+    /**
      * R21：用户重命名过的曲名 / 作曲家（[encodeScoreMetadataOverrides] 文本）。
      * 只覆盖曲库显示，不改原始 MusicXML；没有覆盖时返回 null。
      */
@@ -266,6 +277,7 @@ class InMemoryScoreAnnotationSettings(
     initialTunerPreferences: String? = null,
     initialPracticeStrictness: String = Strictness.STANDARD.wire,
     initialWelcomeSeen: Boolean = false,
+    initialFingeringEditLogs: Map<String, String> = emptyMap(),
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -294,6 +306,8 @@ class InMemoryScoreAnnotationSettings(
     private var tunerPreferences: String? = initialTunerPreferences
     private var practiceStrictness: String = initialPracticeStrictness
     private var welcomeSeen: Boolean = initialWelcomeSeen
+    private val fingeringEditLogs: MutableMap<String, String> =
+        initialFingeringEditLogs.toMutableMap()
 
     override fun load(): AnnotationLevel = level
 
@@ -366,6 +380,17 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveReaderPositions(text: String) {
         readerPositions = text
+    }
+
+    override fun loadFingeringEditLog(scoreId: String): String? = fingeringEditLogs[scoreId]
+
+    override fun saveFingeringEditLog(scoreId: String, text: String?): Boolean {
+        if (text == null) {
+            fingeringEditLogs.remove(scoreId)
+        } else {
+            fingeringEditLogs[scoreId] = text
+        }
+        return true
     }
 
     override fun loadScoreMetadataOverrides(): String? = scoreMetadataOverrides

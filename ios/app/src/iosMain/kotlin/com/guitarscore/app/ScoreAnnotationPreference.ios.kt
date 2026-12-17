@@ -102,6 +102,19 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = READER_POSITIONS_KEY)
     }
 
+    override fun loadFingeringEditLog(scoreId: String): String? =
+        defaults.stringForKey(FINGERING_EDIT_PREFIX + scoreId)
+
+    override fun saveFingeringEditLog(scoreId: String, text: String?): Boolean {
+        val key = FINGERING_EDIT_PREFIX + scoreId
+        if (text == null) {
+            defaults.removeObjectForKey(key)
+        } else {
+            defaults.setObject(text, forKey = key)
+        }
+        return true
+    }
+
     override fun loadScoreMetadataOverrides(): String? =
         defaults.stringForKey(SCORE_METADATA_OVERRIDES_KEY)
 
@@ -212,6 +225,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val TUNER_PREFERENCES_KEY: String = "com.guitarscore.tuner.preferences"
         const val PRACTICE_STRICTNESS_KEY: String = "com.guitarscore.practice.strictness"
         const val WELCOME_SEEN_KEY: String = "com.guitarscore.welcome.seen"
+        const val FINGERING_EDIT_PREFIX: String = "com.guitarscore.fingering.edit."
     }
 }
 

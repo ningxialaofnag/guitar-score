@@ -24,6 +24,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var scoreAudioTracks: String? = null
     private var metronomeSpec: String? = null
     private var tunerPreferences: String? = null
+    private val fingeringEditLogs = mutableMapOf<String, String>()
 
     override fun load(): AnnotationLevel = level
 
@@ -72,6 +73,17 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveReaderBookmarks(text: String) {
         readerBookmarks = text
+    }
+
+    override fun loadFingeringEditLog(scoreId: String): String? = fingeringEditLogs[scoreId]
+
+    override fun saveFingeringEditLog(scoreId: String, text: String?): Boolean {
+        if (text == null) {
+            fingeringEditLogs.remove(scoreId)
+        } else {
+            fingeringEditLogs[scoreId] = text
+        }
+        return true
     }
 
     override fun loadScoreMetadataOverrides(): String? = scoreMetadataOverrides

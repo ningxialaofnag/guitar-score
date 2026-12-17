@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -119,6 +120,14 @@ fun FingeringEditPanel(
     messageIsError: Boolean = false,
     candidateCount: Int = 3,
     width: androidx.compose.ui.unit.Dp = 300.dp,
+    /** R49：本次编辑有尚未保存的修改。 */
+    dirty: Boolean = false,
+    /** R49：用户手动改过的音数（保存后仍显示「已保存 N 处」）。 */
+    savedCount: Int = 0,
+    /** R49：点「保存指法」；null 时不显示保存条（旧调用方与预览不受影响）。 */
+    onSave: (() -> Unit)? = null,
+    /** R49：点「完成」退出指法编辑；null 时不显示这个按钮。 */
+    onDone: (() -> Unit)? = null,
     onSelect: (String) -> Unit = {},
     onApply: (FingeringEditOptionView) -> Unit = {},
     onToggleLock: (String) -> Unit = {},
@@ -132,15 +141,70 @@ fun FingeringEditPanel(
             .background(colors.background)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
-        BasicText(
-            text = "改指法",
-            style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = colors.ink),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "改指法",
+                style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = colors.ink),
+                modifier = Modifier.weight(1f),
+            )
+            if (onDone != null) {
+                BasicText(
+                    text = "完成",
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Button, onClick = onDone)
+                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.ink),
+                )
+            }
+        }
         Spacer(Modifier.height(2.dp))
         BasicText(
             text = "点选一个音，再挑一种按法。",
             style = TextStyle(fontSize = 12.sp, color = colors.muted),
         )
+        if (onSave != null) {
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colors.listBackground)
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText(
+                    text = when {
+                        dirty -> "有未保存的指法修改"
+                        savedCount > 0 -> "已保存 $savedCount 处修改，重开仍保留"
+                        else -> "改完点右侧「保存指法」"
+                    },
+                    modifier = Modifier.weight(1f),
+                    style = TextStyle(
+                        fontSize = 11.sp,
+                        color = if (dirty) colors.error else colors.muted,
+                        lineHeight = 15.sp,
+                    ),
+                )
+                Spacer(Modifier.width(6.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (dirty) colors.ink else colors.divider)
+                        .clickable(enabled = dirty, role = Role.Button, onClick = onSave)
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                ) {
+                    BasicText(
+                        text = "保存指法",
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (dirty) colors.background else colors.muted,
+                        ),
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(10.dp))
         BasicText(
             text = "谱中的音（${rows.size} 个）",
