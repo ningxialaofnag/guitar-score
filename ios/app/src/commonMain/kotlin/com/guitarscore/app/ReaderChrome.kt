@@ -170,11 +170,14 @@ internal fun ReaderToolsOverlay(
     speedLabel: String,
     loopMode: ReaderLoopMode,
     autoContinueNext: Boolean = false,
+    autoTurnSeconds: Int? = null,
+    autoTurnRemainingSeconds: Int? = null,
     hasLinkedOriginal: Boolean,
     linkedOriginalPage: Int?,
     onPerformance: () -> Unit,
     onToggleEdit: () -> Unit,
     onTogglePractice: () -> Unit,
+    onAutoTurn: () -> Unit,
     onSpeed: () -> Unit,
     onLoop: () -> Unit,
     onTuner: () -> Unit,
@@ -197,6 +200,20 @@ internal fun ReaderToolsOverlay(
 
         ToolsSectionLabel("看谱")
         ToolsItem("页码与书签", onClick = onPages)
+        ToolsItem(
+            label = "自动翻页　${readerAutoTurnLabel(autoTurnSeconds)}",
+            active = autoTurnSeconds != null,
+            onClick = onAutoTurn,
+        )
+        if (autoTurnSeconds != null) {
+            ToolsHint(
+                if (autoTurnRemainingSeconds != null) {
+                    "已暂停：本页还剩 $autoTurnRemainingSeconds 秒。关闭面板并回到读谱后重新计，本曲末页停止。"
+                } else {
+                    "每 $autoTurnSeconds 秒翻到下一页；本曲末页停止。打开面板或播放时暂停计时。"
+                },
+            )
+        }
         ToolsItem("演奏模式", onClick = onPerformance)
         ToolsItem(
             label = if (editMode) "指法编辑 · 进行中" else "指法编辑",
@@ -295,6 +312,7 @@ internal fun ReaderBottomBar(
     audioReady: Boolean,
     audioError: String?,
     bookmarkedPages: Set<Int> = emptySet(),
+    autoTurnRemainingSeconds: Int? = null,
     onOpenNavigator: () -> Unit = {},
     onSelectPage: (Int) -> Unit,
     onPlayPause: () -> Unit,
@@ -363,6 +381,14 @@ internal fun ReaderBottomBar(
             }
             Spacer(Modifier.width(14.dp))
             ReaderPlayButton(playing = playing, enabled = audioReady, onClick = onPlayPause)
+        }
+        if (autoTurnRemainingSeconds != null) {
+            Spacer(Modifier.height(3.dp))
+            BasicText(
+                text = "自动翻页 · $autoTurnRemainingSeconds 秒后翻下一页",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                maxLines = 1,
+            )
         }
         if (!audioReady) {
             Spacer(Modifier.height(4.dp))
