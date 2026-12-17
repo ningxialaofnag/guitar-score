@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.guitarscore.contract.Strictness
 import com.guitarscore.core.layout.AnnotationLevel
 
 /**
@@ -156,6 +157,13 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(TUNER_PREFERENCES_KEY, text).apply()
     }
 
+    override fun loadPracticeStrictness(): String =
+        prefs.getString(PRACTICE_STRICTNESS_KEY, null) ?: Strictness.STANDARD.wire
+
+    override fun savePracticeStrictness(wire: String) {
+        prefs.edit().putString(PRACTICE_STRICTNESS_KEY, wire).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -178,6 +186,7 @@ private class AndroidScoreAnnotationSettings(
         const val AUDIO_TRACKS_KEY: String = "score_reader_audio_tracks"
         const val METRONOME_SPEC_KEY: String = "score_metronome_spec"
         const val TUNER_PREFERENCES_KEY: String = "score_tuner_preferences"
+        const val PRACTICE_STRICTNESS_KEY: String = "score_practice_strictness"
     }
 }
 

@@ -1,6 +1,7 @@
 package com.guitarscore.app
 
 import com.guitarscore.core.layout.AnnotationLevel
+import com.guitarscore.contract.Strictness
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -101,5 +102,30 @@ class SettingsChoicesTest {
             ReaderLoopMode.entries.map(::defaultLoopChoiceValue),
         )
         assertEquals("不循环；这一首播完接着下一首指法谱", readerLoopModeDetail(ReaderLoopMode.OFF, true))
+    }
+
+    @Test
+    fun practiceStrictnessOptionsListAllThreeLevelsAndExplainTolerance() {
+        assertEquals(
+            listOf(Strictness.STRICT, Strictness.STANDARD, Strictness.LENIENT),
+            PRACTICE_STRICTNESS_OPTIONS.map { it.value },
+        )
+        assertEquals(
+            listOf("严格", "标准", "宽松"),
+            PRACTICE_STRICTNESS_OPTIONS.map { it.label },
+        )
+        assertTrue(PRACTICE_STRICTNESS_OPTIONS.all { it.detail.isNotBlank() })
+        assertEquals(3, PRACTICE_STRICTNESS_OPTIONS.map { it.detail }.toSet().size)
+        assertTrue(PRACTICE_STRICTNESS_OPTIONS.first { it.value == Strictness.STRICT }.detail.contains("±0.07"))
+        assertTrue(PRACTICE_STRICTNESS_OPTIONS.first { it.value == Strictness.STANDARD }.detail.contains("默认"))
+        assertTrue(PRACTICE_STRICTNESS_OPTIONS.first { it.value == Strictness.LENIENT }.detail.contains("±0.19"))
+        for (value in Strictness.entries) {
+            assertEquals(value, practiceStrictnessFromWire(value.wire))
+            assertEquals(practiceStrictnessLabel(value), PRACTICE_STRICTNESS_OPTIONS.first { it.value == value }.label)
+        }
+        assertEquals(Strictness.STANDARD, practiceStrictnessFromWire(null))
+        assertEquals(Strictness.STANDARD, practiceStrictnessFromWire("bogus"))
+        assertEquals(Strictness.STANDARD, practiceStrictnessFromWire(""))
+        assertEquals("标准", practiceStrictnessLabel(Strictness.STANDARD))
     }
 }

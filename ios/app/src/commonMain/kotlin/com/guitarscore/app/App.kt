@@ -51,6 +51,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -683,6 +686,15 @@ private fun GuitarScoreAppContent(
     val changeDefaultLoopMode: (ReaderLoopMode) -> Unit = { mode ->
         defaultLoopMode = mode
         annotationSettings.saveDefaultLoopMode(mode)
+    }
+    // R46：实时校准的判定严格度是练琴偏好。选一次即落盘，换曲子/杀进程重开仍沿用；
+    // 上一遍报告的口径由 PracticeController 单独冻结，不跟这里的变化走。
+    var practiceStrictness by remember {
+        mutableStateOf(practiceStrictnessFromWire(annotationSettings.loadPracticeStrictness()))
+    }
+    val changePracticeStrictness: (Strictness) -> Unit = { strictness ->
+        practiceStrictness = strictness
+        annotationSettings.savePracticeStrictness(strictness.wire)
     }
     // G-3：外文谱面信息翻译。默认只看原文；选「中英对照/只中文」才联网，失败保留原文。
     var translationMode by remember {
@@ -2334,6 +2346,8 @@ private fun GuitarScoreAppContent(
             keepAwakeEnabled = keepAwakeEnabled,
             defaultSpeed = defaultSpeed,
             defaultLoopMode = defaultLoopMode,
+            practiceStrictness = practiceStrictness,
+            onSelectPracticeStrictness = changePracticeStrictness,
             onOpenTuner = openTuner,
             onOpenMetronome = openMetronome,
             metronomeRunning = metronomeActive,
@@ -3112,38 +3126,15 @@ private fun PracticeSidePanel(
         }
 
         Spacer(Modifier.height(10.dp))
-        BasicText(
-            text = if (running) "判定严格度（结束后可改）" else "判定严格度",
-            style = TextStyle(fontSize = 12.sp, color = MUTED),
+        PracticeStrictnessChooser(
+            selected = state?.strictness ?: Strictness.STANDARD,
+            enabled = !running,
+            onSelect = onStrictness,
         )
-        Spacer(Modifier.height(4.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val current = state?.strictness ?: Strictness.STANDARD
-            ToolButton(
-                label = "严格",
-                enabled = !running,
-                active = current == Strictness.STRICT,
-                onClick = { onStrictness(Strictness.STRICT) },
-            )
-            Spacer(Modifier.width(6.dp))
-            ToolButton(
-                label = "标准",
-                enabled = !running,
-                active = current == Strictness.STANDARD,
-                onClick = { onStrictness(Strictness.STANDARD) },
-            )
-            Spacer(Modifier.width(6.dp))
-            ToolButton(
-                label = "宽松",
-                enabled = !running,
-                active = current == Strictness.LENIENT,
-                onClick = { onStrictness(Strictness.LENIENT) },
-            )
-        }
 
         Spacer(Modifier.height(12.dp))
         if (report != null && digest != null) {
-            PracticeReportView(report, digest)
+            PracticeReportView(report, digest, state.reportStrictness)
             Spacer(Modifier.height(12.dp))
             BasicText(
                 text = "把这次演奏记成新乐谱",
@@ -3202,6 +3193,112 @@ private fun PracticeSidePanel(
     }
 }
 
+/**
+ * R46：实时校准的「判定严格度」。旧侧栏把三档做成一排小胶囊，只靠底色区分，
+ * 也没有说明严格/标准/宽松到底差多少。现在先给一张写明当前档和下一遍语义的
+ * 摘要卡；点开才一次列全三档、每档的偏差范围与适用场景，当前项带「已选」和
+ * `selected`，点一项才改并收起。只在开始前可改，避免同一遍报告混用两套容差。
+ */
+@Composable
+private fun PracticeStrictnessChooser(
+    selected: Strictness,
+    enabled: Boolean,
+    onSelect: (Strictness) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    LaunchedEffect(enabled) {
+        if (!enabled) expanded = false
+    }
+    Column {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(CONTROL_BG)
+                .clickable(enabled = enabled, role = Role.Button) { expanded = !expanded }
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = "判定严格度",
+                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                    modifier = Modifier.weight(1f),
+                )
+                BasicText(
+                    text = "${practiceStrictnessLabel(selected)} ›",
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ACCENT),
+                    maxLines = 1,
+                )
+            }
+            Spacer(Modifier.height(3.dp))
+            BasicText(
+                text = if (enabled) {
+                    "只影响下一遍，不会重算已有成绩。点开比较三档。"
+                } else {
+                    "正在按这一档判定；结束后可以改下一遍。"
+                },
+                style = TextStyle(fontSize = 11.sp, color = MUTED, lineHeight = 15.sp),
+            )
+        }
+        if (expanded) {
+            Spacer(Modifier.height(4.dp))
+            for (option in PRACTICE_STRICTNESS_OPTIONS) {
+                val isSelected = option.value == selected
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isSelected) SELECTED_BG else CONTROL_BG)
+                        .semantics { this.selected = isSelected }
+                        .clickable(role = Role.Button) {
+                            onSelect(option.value)
+                            expanded = false
+                        }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BasicText(
+                            text = option.label,
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = INK,
+                            ),
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (isSelected) {
+                            BasicText(
+                                text = "已选",
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(ACCENT)
+                                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                                style = TextStyle(
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = ON_ACCENT,
+                                ),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    BasicText(
+                        text = option.detail,
+                        style = TextStyle(fontSize = 11.sp, color = MUTED, lineHeight = 15.sp),
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+            }
+            BasicText(
+                text = "「标准」是默认档；秒数与音分是允许的偏差，时值也随档位一起收紧或放宽。",
+                style = TextStyle(fontSize = 11.sp, color = MUTED, lineHeight = 15.sp),
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+    }
+}
+
 @Composable
 private fun PracticeLiveView(live: PracticeLiveSnapshot) {
     BasicText(
@@ -3247,10 +3344,24 @@ private fun PracticeLiveView(live: PracticeLiveSnapshot) {
 private fun PracticeReportView(
     report: com.guitarscore.contract.PracticeReport,
     digest: PracticeDigest,
+    reportStrictness: Strictness?,
 ) {
     val summary = report.summary
     val accuracy = summary.accuracy
-    BasicText(text = "本次结果", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BasicText(
+            text = "本次结果",
+            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            modifier = Modifier.weight(1f),
+        )
+        if (reportStrictness != null) {
+            BasicText(
+                text = "按「${practiceStrictnessLabel(reportStrictness)}」判定",
+                style = TextStyle(fontSize = 11.sp, color = MUTED),
+                maxLines = 1,
+            )
+        }
+    }
     Spacer(Modifier.height(6.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         BasicText(
@@ -3440,6 +3551,9 @@ private fun ReaderScreen(
     keepAwakeEnabled: Boolean = false,
     defaultSpeed: Double = 1.0,
     defaultLoopMode: ReaderLoopMode = ReaderLoopMode.OFF,
+    /** R46：实时校准用的判定严格度，来自 App 根偏好；改档即保存，下一遍生效。 */
+    practiceStrictness: Strictness = Strictness.STANDARD,
+    onSelectPracticeStrictness: (Strictness) -> Unit = {},
     onScoreSaved: () -> Unit = {},
     onOpenTuner: () -> Unit = {},
     onOpenMetronome: () -> Unit = {},
@@ -3614,7 +3728,6 @@ private fun ReaderScreen(
     var practiceMode by remember(entry.id) { mutableStateOf(initialPractice) }
     var practiceController by remember(entry.id) { mutableStateOf<PracticeController?>(null) }
     var practiceState by remember(entry.id) { mutableStateOf<PracticeUiState?>(null) }
-    var practiceStrictness by remember(entry.id) { mutableStateOf(Strictness.STANDARD) }
     // T-0506 转谱出口：练习结束后把这次听到的音导出成可编辑谱面并存入曲库。
     var transcriptionBusy by remember(entry.id) { mutableStateOf(false) }
     var transcriptionMessage by remember(entry.id) { mutableStateOf<String?>(null) }
@@ -3821,7 +3934,6 @@ private fun ReaderScreen(
         practiceController = null
         practiceState = null
         practiceMode = initialPractice
-        practiceStrictness = Strictness.STANDARD
         val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
         if (bytes == null) {
             error = "找不到曲谱资源：${entry.id}"
@@ -4283,7 +4395,6 @@ private fun ReaderScreen(
                 playing = false
             }
         }
-        practiceStrictness = Strictness.STANDARD
         practiceMode = true
     }
 
@@ -4683,7 +4794,7 @@ private fun ReaderScreen(
                             PracticeSidePanel(
                                 state = practiceState,
                                 onStrictness = { value ->
-                                    practiceStrictness = value
+                                    onSelectPracticeStrictness(value)
                                     practiceController?.setStrictness(value)
                                     practiceState = practiceController?.snapshot()
                                 },
@@ -5499,33 +5610,4 @@ private fun editMessageFor(outcome: FingeringEditResult): Pair<String, Boolean> 
 
     FingeringEditResult.Unavailable ->
         "当前曲目没有可编辑的指法" to true
-}
-
-/** 严格度 / 面板里的小切换按钮（练习侧栏用；看谱工具条已换成 ReaderChrome）。 */
-@Composable
-private fun ToolButton(
-    label: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    active: Boolean = false,
-) {
-    val background = when {
-        !enabled -> DISABLED_BG
-        active -> ACCENT
-        else -> CONTROL_BG
-    }
-    val foreground = when {
-        !enabled -> DISABLED_FG
-        active -> ON_ACCENT
-        else -> INK
-    }
-    BasicText(
-        text = label,
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(background)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        style = TextStyle(fontSize = 14.sp, color = foreground),
-    )
 }

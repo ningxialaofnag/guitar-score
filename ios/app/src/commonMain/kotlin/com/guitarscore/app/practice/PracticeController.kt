@@ -33,6 +33,8 @@ data class PracticeUiState(
     /** 平台结构性延迟估计；真机声学延迟未测，不冒充实测（T-0007）。 */
     val estimatedLatencyMillis: Double? = null,
     val strictness: Strictness = Strictness.STANDARD,
+    /** R46：上一遍报告是按哪一档生成的；它在收尾时冻结，收尾后改档只影响下一遍。 */
+    val reportStrictness: Strictness? = null,
     val live: PracticeLiveSnapshot = PracticeLiveSnapshot(),
     val report: PracticeReport? = null,
     val digest: PracticeDigest? = null,
@@ -79,6 +81,10 @@ class PracticeController(
 
     @Volatile
     private var report: PracticeReport? = null
+
+    /** R46：这份报告生成时的严格度；与下一遍要用的 [strictness] 分开，避免事后显示错档。 */
+    @Volatile
+    private var reportStrictness: Strictness? = null
 
     @Volatile
     private var digest: PracticeDigest? = null
@@ -133,6 +139,7 @@ class PracticeController(
             platformName = captureSnap.platformName,
             estimatedLatencyMillis = captureSnap.estimatedLatencyMillis,
             strictness = strictness,
+            reportStrictness = reportStrictness,
             live = live,
             report = report,
             digest = digest,
@@ -156,6 +163,7 @@ class PracticeController(
         if (status == CaptureStatus.RUNNING || status == CaptureStatus.STARTING) return false
         if (timeline.events.isEmpty()) return false
         report = null
+        reportStrictness = null
         digest = null
         lastError = null
         recordedOnsets = emptyList()
@@ -186,6 +194,7 @@ class PracticeController(
         capture.stop()
         val result = current.finish()
         report = result.report
+        reportStrictness = strictness
         digest = result.digest
         live = result.snapshot
         return result

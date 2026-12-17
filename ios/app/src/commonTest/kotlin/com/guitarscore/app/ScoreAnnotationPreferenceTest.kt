@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import com.guitarscore.contract.Strictness
 import com.guitarscore.core.layout.AnnotationLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -117,6 +118,24 @@ class ScoreAnnotationPreferenceTest {
         assertEquals(
             "saved",
             InMemoryScoreAnnotationSettings(initialTunerPreferences = "saved").loadTunerPreferences(),
+        )
+    }
+
+    @Test
+    fun practice_strictness_defaults_to_standard_and_remembers_all_three_wire_values() {
+        val settings = InMemoryScoreAnnotationSettings()
+        assertEquals(Strictness.STANDARD.wire, settings.loadPracticeStrictness())
+        assertEquals(Strictness.STANDARD, practiceStrictnessFromWire(settings.loadPracticeStrictness()))
+        for (strictness in Strictness.entries) {
+            settings.savePracticeStrictness(strictness.wire)
+            assertEquals(strictness.wire, settings.loadPracticeStrictness())
+        }
+        val preset = InMemoryScoreAnnotationSettings(initialPracticeStrictness = Strictness.LENIENT.wire)
+        assertEquals(Strictness.LENIENT, practiceStrictnessFromWire(preset.loadPracticeStrictness()))
+        assertEquals(
+            Strictness.STANDARD,
+            practiceStrictnessFromWire("not-a-strictness"),
+            "存储被改坏时回到标准档",
         )
     }
 

@@ -1,6 +1,7 @@
 package com.guitarscore.app
 
 import com.guitarscore.core.layout.AnnotationLevel
+import com.guitarscore.contract.Strictness
 
 /**
  * R42：设置里「指法标注」「曲名语言」两组多选一的选项页数据。
@@ -99,3 +100,37 @@ internal fun defaultLoopChoiceValue(mode: ReaderLoopMode): String = when (mode) 
     ReaderLoopMode.WHOLE -> "整曲循环"
     ReaderLoopMode.PAGE -> "本页循环"
 }
+
+/**
+ * R46：实时校准的「判定严格度」三档。旧侧栏只有三个并排小胶囊，只有选中项有底色，
+ * 没说明各档差在哪，也看不出当前选的是哪一档。这里跟设置里的选择页共用同一列法：
+ * 严格 / 标准 / 宽松各有白话说明，标准是默认。
+ *
+ * 说明里的数值就是 [CalibOptions] 的默认容差乘三档系数后的实际门限
+ * （0.12 s / 50 音分 × 0.6、1.0、1.6）。界面不另写第二份门限，也不拿它改判定。
+ */
+internal val PRACTICE_STRICTNESS_OPTIONS: List<SettingsOption<Strictness>> = listOf(
+    SettingsOption(
+        value = Strictness.STRICT,
+        label = "严格",
+        detail = "稍有偏差就标出：节奏约 ±0.07 秒、音高 ±30 音分。适合已经弹熟、想抠细节的段落。",
+    ),
+    SettingsOption(
+        value = Strictness.STANDARD,
+        label = "标准",
+        detail = "默认档：节奏约 ±0.12 秒、音高 ±50 音分。适合大多数日常练习。",
+    ),
+    SettingsOption(
+        value = Strictness.LENIENT,
+        label = "宽松",
+        detail = "先放过小偏差：节奏约 ±0.19 秒、音高 ±80 音分。适合刚上手、还不稳定时。",
+    ),
+)
+
+/** 选项页当前的标签；未知值退回默认「标准」，与偏好解码保持一致。 */
+internal fun practiceStrictnessLabel(value: Strictness): String =
+    PRACTICE_STRICTNESS_OPTIONS.firstOrNull { it.value == value }?.label ?: "标准"
+
+/** 偏好解码：坏值或旧版本留下的未知值回「标准」，不抛异常。 */
+internal fun practiceStrictnessFromWire(value: String?): Strictness =
+    Strictness.entries.firstOrNull { it.wire == value } ?: Strictness.STANDARD

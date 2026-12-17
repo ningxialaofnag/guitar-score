@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import com.guitarscore.contract.Strictness
 import com.guitarscore.core.layout.AnnotationLevel
 import platform.Foundation.NSUserDefaults
 
@@ -171,6 +172,13 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = TUNER_PREFERENCES_KEY)
     }
 
+    override fun loadPracticeStrictness(): String =
+        defaults.stringForKey(PRACTICE_STRICTNESS_KEY) ?: Strictness.STANDARD.wire
+
+    override fun savePracticeStrictness(wire: String) {
+        defaults.setObject(wire, forKey = PRACTICE_STRICTNESS_KEY)
+    }
+
     private fun originalPageKey(originalId: String): String = ORIGINAL_PAGE_PREFIX + originalId
 
     private companion object {
@@ -196,6 +204,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val AUDIO_TRACKS_KEY: String = "com.guitarscore.reader.audioTracks"
         const val METRONOME_SPEC_KEY: String = "com.guitarscore.metronome.spec"
         const val TUNER_PREFERENCES_KEY: String = "com.guitarscore.tuner.preferences"
+        const val PRACTICE_STRICTNESS_KEY: String = "com.guitarscore.practice.strictness"
     }
 }
 

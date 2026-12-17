@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import com.guitarscore.contract.Strictness
 import com.guitarscore.core.layout.AnnotationLevel
 
 /**
@@ -171,6 +172,14 @@ interface ScoreAnnotationSettings {
     fun loadTunerPreferences(): String? = null
 
     fun saveTunerPreferences(text: String) {}
+
+    /**
+     * R46：实时校准上一遍选的判定严格度（strict / standard / lenient）。
+     * 只存本机，跨重启保留；不认识的值由 [practiceStrictnessFromWire] 退回「标准」。
+     */
+    fun loadPracticeStrictness(): String = Strictness.STANDARD.wire
+
+    fun savePracticeStrictness(wire: String) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -247,6 +256,7 @@ class InMemoryScoreAnnotationSettings(
     initialScoreAudioTracks: String? = null,
     initialMetronomeSpec: String? = null,
     initialTunerPreferences: String? = null,
+    initialPracticeStrictness: String = Strictness.STANDARD.wire,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -273,6 +283,7 @@ class InMemoryScoreAnnotationSettings(
     private var scoreAudioTracks: String? = initialScoreAudioTracks
     private var metronomeSpec: String? = initialMetronomeSpec
     private var tunerPreferences: String? = initialTunerPreferences
+    private var practiceStrictness: String = initialPracticeStrictness
 
     override fun load(): AnnotationLevel = level
 
@@ -405,5 +416,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveTunerPreferences(text: String) {
         tunerPreferences = text
+    }
+
+    override fun loadPracticeStrictness(): String = practiceStrictness
+
+    override fun savePracticeStrictness(wire: String) {
+        practiceStrictness = wire
     }
 }

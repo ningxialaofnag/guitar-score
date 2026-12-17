@@ -473,6 +473,7 @@ class PracticeControllerFailureTest {
         val platform = FailingPlatform(startResult = true)
         val controller = PracticeController(platform, oneNoteTimeline(), secondsPerTickHint = 1.0 / 960.0)
         assertEquals(Strictness.STANDARD, controller.snapshot().strictness)
+        assertEquals(null, controller.snapshot().reportStrictness)
         assertTrue(controller.setStrictness(Strictness.STRICT))
         assertEquals(Strictness.STRICT, controller.snapshot().strictness)
         assertTrue(controller.start())
@@ -480,6 +481,11 @@ class PracticeControllerFailureTest {
         assertEquals(com.guitarscore.app.audio.CaptureStatus.STARTING, controller.snapshot().status)
         assertEquals(false, controller.setStrictness(Strictness.LENIENT))
         assertEquals(Strictness.STRICT, controller.snapshot().strictness)
+        assertTrue(controller.finish() != null)
+        assertEquals(Strictness.STRICT, controller.snapshot().reportStrictness, "报告要记住生成时的严格度")
+        assertTrue(controller.setStrictness(Strictness.LENIENT), "上一遍结束后可以改下一遍的档位")
+        assertEquals(Strictness.LENIENT, controller.snapshot().strictness)
+        assertEquals(Strictness.STRICT, controller.snapshot().reportStrictness, "改档不能改写上一遍的报告口径")
     }
 
 }
