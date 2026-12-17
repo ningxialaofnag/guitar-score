@@ -25,6 +25,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,222 +77,245 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     scrollState: ScrollState,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PAPER)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-    ) {
-        val ink = INK
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 10.dp, end = 24.dp, top = 6.dp, bottom = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ChromeIconButton(onClick = onBack, description = "返回", icon = AppIcon.BACK)
-            BasicText(
-                text = "设置",
-                style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),
-            )
-        }
+    var openChoiceSheet by remember { mutableStateOf<SettingsChoiceSheet?>(null) }
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(scrollState),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .fillMaxSize()
+                .background(PAPER)
+                .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
+            val ink = INK
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 10.dp, end = 24.dp, top = 6.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ChromeIconButton(onClick = onBack, description = "返回", icon = AppIcon.BACK)
+                BasicText(
+                    text = "设置",
+                    style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),
+                )
+            }
             Column(
                 modifier = Modifier
-                    .widthIn(max = 760.dp)
                     .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+                    .weight(1f)
+                    .verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // ── 外观 ──────────────────────────────────────────────────────
-                SettingsGroupTitle("外观")
-
-                SettingsCard {
-                    SettingsLabel("主题", "跟随系统，或固定一套适合自己的明暗外观")
-                    Spacer(Modifier.height(10.dp))
-                    SettingsChoiceRow {
-                        for (option in AppAppearance.entries) {
-                            SettingsChip(option.label, option == appearance) {
-                                onSelectAppearance(option)
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    SettingsCaption(
-                        if (appearance == AppAppearance.SYSTEM) {
-                            "跟随 iPad 的浅色或深色外观。深色时谱纸、五线谱和六线谱一起变为纯黑底白谱。"
-                        } else {
-                            "已固定为${appearance.label}。深色时谱纸、五线谱和六线谱一起变为纯黑底白谱。"
-                        },
-                    )
-                }
-
-                // ── 显示 ──────────────────────────────────────────────────────
-                SettingsGroupTitle("显示")
-
-                SettingsCard {
-                    SettingsLabel("标注层级", "看谱时显示哪些指法标记")
-                    Spacer(Modifier.height(10.dp))
-                    SettingsChoiceRow {
-                        for (level in AnnotationLevel.entries) {
-                            SettingsChip(level.displayName, level == annotationLevel) {
-                                onSelectAnnotationLevel(level)
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    SettingsCaption(annotationLevel.displayHint)
-                }
-
-                Spacer(Modifier.height(10.dp))
-                SettingsCard {
-                    SettingsLabel("曲名语言", "只改曲库与看谱页的标题、作曲家")
-                    Spacer(Modifier.height(10.dp))
-                    SettingsChoiceRow {
-                        for (mode in MetadataTranslationMode.entries) {
-                            SettingsChip(mode.label, mode == translationMode) {
-                                onSelectTranslationMode(mode)
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    SettingsCaption(translationMode.hint)
-                    if (translationBusy) {
-                        Spacer(Modifier.height(4.dp))
-                        SettingsCaption("翻译中…")
-                    } else if (translationNotice != null) {
-                        Spacer(Modifier.height(4.dp))
-                        SettingsCaption(
-                            text = translationNotice,
-                            error = translationNotice.contains("失败") || translationNotice.contains("不可用"),
-                        )
-                    }
-                    if (translationMode != MetadataTranslationMode.ORIGINAL) {
-                        Spacer(Modifier.height(4.dp))
-                        SettingsCaption("联网翻译只发送曲名与作曲家，不发送乐谱内容。")
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                SettingsToggleCard(
-                    title = "六线谱节奏",
-                    subtitle = "在六线谱上显示节奏符干与符杠",
-                    checked = tabRhythmEnabled,
-                    onToggle = onToggleTabRhythm,
-                )
-
-                Spacer(Modifier.height(10.dp))
-                SettingsToggleCard(
-                    title = "屏幕常亮",
-                    subtitle = "看谱时不自动锁屏",
-                    checked = keepAwakeEnabled,
-                    onToggle = onToggleKeepAwake,
-                )
-
-                Spacer(Modifier.height(10.dp))
-                SettingsCard {
-                    SettingsLabel("指法记号图例", null)
-                    Spacer(Modifier.height(8.dp))
-                    SettingsCaption("左手：1 食指 · 2 中指 · 3 无名指 · 4 小指", strong = true)
-                    Spacer(Modifier.height(2.dp))
-                    SettingsCaption("右手：p 拇指 · i 食指 · m 中指 · a 无名指", strong = true)
-                }
-
-                // ── 演奏 ──────────────────────────────────────────────────────
-                SettingsGroupTitle("演奏")
-
-                SettingsCard {
-                    SettingsLabel("默认速度", "新打开一首谱面时的播放速度")
-                    Spacer(Modifier.height(10.dp))
-                    SettingsChoiceRow {
-                        for (rate in READER_SPEED_STEPS) {
-                            SettingsChip(readerSpeedLabel(rate), kotlin.math.abs(rate - defaultSpeed) < 0.001) {
-                                onSelectDefaultSpeed(rate)
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    SettingsCaption("看谱时可在「工具 → 播放速度」里临时调整，不改这里的默认值。")
-                }
-
-                Spacer(Modifier.height(10.dp))
-                SettingsToggleCard(
-                    title = "循环播放",
-                    subtitle = "播到结尾后从头再来",
-                    checked = defaultLoop,
-                    onToggle = { onToggleDefaultLoop(!defaultLoop) },
-                )
-
-                Spacer(Modifier.height(10.dp))
-                SettingsCard {
-                    SettingsLabel("翻页踏板", "蓝牙翻页器或外接键盘，看谱和演奏时都能用")
-                    Spacer(Modifier.height(8.dp))
-                    SettingsCaption("下一页：PageDown、↓、→、空格或回车", strong = true)
-                    Spacer(Modifier.height(2.dp))
-                    SettingsCaption("上一页：PageUp、↑ 或 ←", strong = true)
-                    Spacer(Modifier.height(6.dp))
-                    SettingsCaption("演奏模式里，Esc 或 P 暂停或继续自动推进。")
-                }
-
-                // ── 备份 ──────────────────────────────────────────────────────
-                SettingsGroupTitle("备份")
-
-                SettingsCard {
-                    SettingsLabel(
-                        "备份与恢复",
-                        "备份你导入的乐谱、伴奏、批注与设置；随附曲不用备份。恢复不会删除已有内容。",
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SettingsButton(
-                            label = if (backupBusy) "备份中…" else "导出备份",
-                            primary = true,
-                            enabled = !backupBusy,
-                            onClick = onExportBackup,
-                        )
-                        SettingsButton(
-                            label = "恢复备份",
-                            primary = false,
-                            enabled = !backupBusy,
-                            onClick = onRestoreBackup,
-                        )
-                    }
-                    if (backupMessage != null) {
-                        Spacer(Modifier.height(8.dp))
-                        SettingsCaption(backupMessage)
-                    }
-                }
-
-                // ── 隐私与关于 ────────────────────────────────────────────────
-                SettingsGroupTitle("隐私与关于")
-
-                SettingsToggleCard(
-                    title = "匿名使用统计",
-                    subtitle = "只记录使用情况与出错信息，不含乐谱内容、录音或文件名",
-                    checked = telemetryEnabled,
-                    onToggle = onToggleTelemetry,
-                    footnote = if (telemetryEnabled) "关闭后会清空尚未发送的记录。" else "已关闭。",
-                )
-
-                Spacer(Modifier.height(10.dp))
-                SettingsCard(
-                    modifier = Modifier.clickable(role = Role.Button, onClick = onAbout),
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            SettingsLabel("关于与许可", "版本 ${appVersionLabel()} · 开源许可与致谢")
+                    // ── 外观 ──────────────────────────────────────────────────────
+                    SettingsGroupTitle("外观")
+
+                    SettingsCard {
+                        SettingsLabel("主题", "跟随系统，或固定一套适合自己的明暗外观")
+                        Spacer(Modifier.height(10.dp))
+                        SettingsChoiceRow {
+                            for (option in AppAppearance.entries) {
+                                SettingsChip(option.label, option == appearance) {
+                                    onSelectAppearance(option)
+                                }
+                            }
                         }
-                        BasicText(
-                            text = "查看 ›",
-                            style = TextStyle(fontSize = 13.sp, color = ACCENT),
+                        Spacer(Modifier.height(8.dp))
+                        SettingsCaption(
+                            if (appearance == AppAppearance.SYSTEM) {
+                                "跟随 iPad 的浅色或深色外观。深色时谱纸、五线谱和六线谱一起变为纯黑底白谱。"
+                            } else {
+                                "已固定为${appearance.label}。深色时谱纸、五线谱和六线谱一起变为纯黑底白谱。"
+                            },
                         )
                     }
+
+                    // ── 显示 ──────────────────────────────────────────────────────
+                    SettingsGroupTitle("显示")
+
+                    SettingsChoiceSummaryCard(
+                        title = "指法标注",
+                        hint = "看谱时显示哪些指法标记",
+                        value = annotationLevel.displayName,
+                    ) { openChoiceSheet = SettingsChoiceSheet.ANNOTATION }
+
+                    Spacer(Modifier.height(10.dp))
+                    SettingsCard(
+                        modifier = Modifier.clickable(role = Role.Button) {
+                            openChoiceSheet = SettingsChoiceSheet.LANGUAGE
+                        },
+                    ) {
+                        SettingsValueRow(
+                            title = "曲名语言",
+                            hint = "只改曲库与看谱页的标题、作曲家",
+                            value = translationMode.label,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        SettingsCaption(translationMode.hint)
+                        if (translationBusy) {
+                            Spacer(Modifier.height(4.dp))
+                            SettingsCaption("翻译中…")
+                        } else if (translationNotice != null) {
+                            Spacer(Modifier.height(4.dp))
+                            SettingsCaption(
+                                text = translationNotice,
+                                error = translationNotice.contains("失败") || translationNotice.contains("不可用"),
+                            )
+                        }
+                        if (translationMode != MetadataTranslationMode.ORIGINAL) {
+                            Spacer(Modifier.height(4.dp))
+                            SettingsCaption("联网翻译只发送曲名与作曲家，不发送乐谱内容。")
+                        }
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    SettingsToggleCard(
+                        title = "六线谱节奏",
+                        subtitle = "在六线谱上显示节奏符干与符杠",
+                        checked = tabRhythmEnabled,
+                        onToggle = onToggleTabRhythm,
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+                    SettingsToggleCard(
+                        title = "屏幕常亮",
+                        subtitle = "看谱时不自动锁屏",
+                        checked = keepAwakeEnabled,
+                        onToggle = onToggleKeepAwake,
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+                    SettingsCard {
+                        SettingsLabel("指法记号图例", null)
+                        Spacer(Modifier.height(8.dp))
+                        SettingsCaption("左手：1 食指 · 2 中指 · 3 无名指 · 4 小指", strong = true)
+                        Spacer(Modifier.height(2.dp))
+                        SettingsCaption("右手：p 拇指 · i 食指 · m 中指 · a 无名指", strong = true)
+                    }
+
+                    // ── 演奏 ──────────────────────────────────────────────────────
+                    SettingsGroupTitle("演奏")
+
+                    SettingsCard {
+                        SettingsLabel("默认速度", "新打开一首谱面时的播放速度")
+                        Spacer(Modifier.height(10.dp))
+                        SettingsChoiceRow {
+                            for (rate in READER_SPEED_STEPS) {
+                                SettingsChip(readerSpeedLabel(rate), kotlin.math.abs(rate - defaultSpeed) < 0.001) {
+                                    onSelectDefaultSpeed(rate)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        SettingsCaption("看谱时可在「工具 → 播放速度」里临时调整，不改这里的默认值。")
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    SettingsToggleCard(
+                        title = "循环播放",
+                        subtitle = "播到结尾后从头再来",
+                        checked = defaultLoop,
+                        onToggle = { onToggleDefaultLoop(!defaultLoop) },
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+                    SettingsCard {
+                        SettingsLabel("翻页踏板", "蓝牙翻页器或外接键盘，看谱和演奏时都能用")
+                        Spacer(Modifier.height(8.dp))
+                        SettingsCaption("下一页：PageDown、↓、→、空格或回车", strong = true)
+                        Spacer(Modifier.height(2.dp))
+                        SettingsCaption("上一页：PageUp、↑ 或 ←", strong = true)
+                        Spacer(Modifier.height(6.dp))
+                        SettingsCaption("演奏模式里，Esc 或 P 暂停或继续自动推进。")
+                    }
+
+                    // ── 备份 ──────────────────────────────────────────────────────
+                    SettingsGroupTitle("备份")
+
+                    SettingsCard {
+                        SettingsLabel(
+                            "备份与恢复",
+                            "备份你导入的乐谱、伴奏、批注与设置；随附曲不用备份。恢复不会删除已有内容。",
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SettingsButton(
+                                label = if (backupBusy) "备份中…" else "导出备份",
+                                primary = true,
+                                enabled = !backupBusy,
+                                onClick = onExportBackup,
+                            )
+                            SettingsButton(
+                                label = "恢复备份",
+                                primary = false,
+                                enabled = !backupBusy,
+                                onClick = onRestoreBackup,
+                            )
+                        }
+                        if (backupMessage != null) {
+                            Spacer(Modifier.height(8.dp))
+                            SettingsCaption(backupMessage)
+                        }
+                    }
+
+                    // ── 隐私与关于 ────────────────────────────────────────────────
+                    SettingsGroupTitle("隐私与关于")
+
+                    SettingsToggleCard(
+                        title = "匿名使用统计",
+                        subtitle = "只记录使用情况与出错信息，不含乐谱内容、录音或文件名",
+                        checked = telemetryEnabled,
+                        onToggle = onToggleTelemetry,
+                        footnote = if (telemetryEnabled) "关闭后会清空尚未发送的记录。" else "已关闭。",
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+                    SettingsCard(
+                        modifier = Modifier.clickable(role = Role.Button, onClick = onAbout),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                SettingsLabel("关于与许可", "版本 ${appVersionLabel()} · 开源许可与致谢")
+                            }
+                            BasicText(
+                                text = "查看 ›",
+                                style = TextStyle(fontSize = 13.sp, color = ACCENT),
+                            )
+                        }
+                    }
                 }
+            }
+        }
+        openChoiceSheet?.let { sheet ->
+            when (sheet) {
+                SettingsChoiceSheet.ANNOTATION -> LibraryMenuOverlay(
+                    title = "指法标注",
+                    subtitle = "选一项作为看谱时默认显示的指法内容。",
+                    items = ANNOTATION_LEVEL_OPTIONS.map { option ->
+                        LibraryMenuItem(
+                            label = option.label,
+                            detail = option.detail,
+                            selected = option.value == annotationLevel,
+                        ) { onSelectAnnotationLevel(option.value) }
+                    },
+                    onDismiss = { openChoiceSheet = null },
+                )
+                SettingsChoiceSheet.LANGUAGE -> LibraryMenuOverlay(
+                    title = "曲名语言",
+                    subtitle = "只改曲库与看谱页的标题、作曲家。",
+                    items = METADATA_LANGUAGE_OPTIONS.map { option ->
+                        LibraryMenuItem(
+                            label = option.label,
+                            detail = option.detail,
+                            selected = option.value == translationMode,
+                        ) { onSelectTranslationMode(option.value) }
+                    },
+                    onDismiss = { openChoiceSheet = null },
+                )
             }
         }
     }
@@ -316,6 +343,49 @@ private fun SettingsCard(
             .padding(horizontal = 18.dp, vertical = 14.dp),
         content = content,
     )
+}
+
+/**
+ * R42：多选一设置的摘要卡。整张卡是按钮：左边说这是什么，右边只写当前值，
+ * 点开后才列出全部选项与说明。当前值属于按钮文字的一部分，读屏能直接读到。
+ */
+@Composable
+private fun SettingsChoiceSummaryCard(
+    title: String,
+    hint: String,
+    value: String,
+    onClick: () -> Unit,
+) {
+    SettingsCard(
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+    ) {
+        SettingsValueRow(title = title, hint = hint, value = value)
+    }
+}
+
+@Composable
+private fun SettingsValueRow(
+    title: String,
+    hint: String,
+    value: String,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            SettingsLabel(title, hint)
+        }
+        Spacer(Modifier.width(12.dp))
+        BasicText(
+            text = value,
+            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ACCENT),
+            maxLines = 1,
+        )
+        Spacer(Modifier.width(6.dp))
+        BasicText(
+            text = "›",
+            style = TextStyle(fontSize = 20.sp, color = ACCENT),
+            maxLines = 1,
+        )
+    }
 }
 
 @Composable

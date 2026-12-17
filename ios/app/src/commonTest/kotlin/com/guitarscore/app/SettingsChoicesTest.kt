@@ -1,0 +1,60 @@
+package com.guitarscore.app
+
+import com.guitarscore.core.layout.AnnotationLevel
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/**
+ * R42：设置里两个多选一的选项页必须一次列全，并给每项一句不重复的白话说明。
+ * 选项值与枚举共用同一份顺序，界面只按这份列表画，避免以后再退回暗改的胶囊开关。
+ */
+class SettingsChoicesTest {
+    @Test
+    fun annotationOptionsListAllFiveChoicesAndExplainWhatEachShows() {
+        assertEquals(
+            listOf(
+                AnnotationLevel.FULL,
+                AnnotationLevel.PERFORMANCE,
+                AnnotationLevel.MINIMAL,
+                AnnotationLevel.NONE,
+                AnnotationLevel.TAB_ONLY,
+            ),
+            ANNOTATION_LEVEL_OPTIONS.map { it.value },
+        )
+        assertEquals(
+            listOf("全部标注", "演奏默认", "极简", "仅五线谱", "仅六线谱"),
+            ANNOTATION_LEVEL_OPTIONS.map { it.label },
+        )
+        assertTrue(ANNOTATION_LEVEL_OPTIONS.all { it.detail.isNotBlank() })
+        assertEquals(5, ANNOTATION_LEVEL_OPTIONS.map { it.detail }.toSet().size)
+    }
+
+    @Test
+    fun languageOptionsExplainOnlineTranslationAndFallbackBeforeChoosing() {
+        assertEquals(
+            listOf(
+                MetadataTranslationMode.ORIGINAL,
+                MetadataTranslationMode.BILINGUAL,
+                MetadataTranslationMode.TRANSLATED,
+            ),
+            METADATA_LANGUAGE_OPTIONS.map { it.value },
+        )
+        assertEquals(
+            listOf("原文", "中英对照", "只中文"),
+            METADATA_LANGUAGE_OPTIONS.map { it.label },
+        )
+        assertTrue(METADATA_LANGUAGE_OPTIONS.all { it.detail.isNotBlank() })
+        assertEquals(3, METADATA_LANGUAGE_OPTIONS.map { it.detail }.toSet().size)
+        val original = METADATA_LANGUAGE_OPTIONS.first {
+            it.value == MetadataTranslationMode.ORIGINAL
+        }
+        val translated = METADATA_LANGUAGE_OPTIONS.first {
+            it.value == MetadataTranslationMode.TRANSLATED
+        }
+        assertTrue(original.detail.contains("不联网"))
+        assertTrue(translated.detail.contains("失败时保留原文"))
+        assertFalse(METADATA_LANGUAGE_OPTIONS.any { it.label == it.detail })
+    }
+}
