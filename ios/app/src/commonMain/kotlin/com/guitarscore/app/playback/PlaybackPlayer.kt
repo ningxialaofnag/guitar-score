@@ -29,6 +29,12 @@ interface PlaybackAudio {
     /** 装入 WAV 字节；失败返回 false，不抛异常（例如模拟器没有音频设备）。 */
     fun loadWav(bytes: ByteArray): Boolean
 
+    /**
+     * R34：装入本机已有音频文件（README 音频轨用）。平台解码器支持的范围由系统决定；
+     * 失败返回 false，未实现该能力的平台沿用默认的 false。
+     */
+    fun loadFile(path: String): Boolean = false
+
     /** 开始/继续播放；返回平台是否接受播放。 */
     fun play(): Boolean
 

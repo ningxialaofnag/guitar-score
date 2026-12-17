@@ -120,6 +120,7 @@ import com.guitarscore.contract.Judgement
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Strictness
 import com.guitarscore.app.playback.PlaybackAudioSynth
+import com.guitarscore.app.playback.PlaybackAudio
 import com.guitarscore.app.playback.PlaybackPlayer
 import com.guitarscore.app.playback.PlaybackState
 import com.guitarscore.app.playback.createPlaybackAudio
@@ -3464,6 +3465,38 @@ private fun ReaderScreen(
     var halfPageSplits by remember {
         mutableStateOf(decodeReaderHalfPageSplits(settings.loadHalfPageSplits()))
     }
+    // R34：本机伴奏音频。文件在 Documents/AudioTracks，设置里只存显示名与翻页点。
+    var scoreAudioTracks by remember {
+        mutableStateOf(decodeScoreAudioTracks(settings.loadScoreAudioTracks()))
+    }
+    var audioTrack by remember(entry.id) { mutableStateOf(scoreAudioTracks[entry.id]) }
+    var audioTrackPanelVisible by remember(entry.id) { mutableStateOf(false) }
+    var audioTrackRecording by remember(entry.id) { mutableStateOf(false) }
+    var audioTrackMiniVisible by remember(entry.id) { mutableStateOf(false) }
+    var audioTrackGeneration by remember(entry.id) { mutableStateOf(0) }
+    var trackAudio by remember(entry.id) { mutableStateOf<PlaybackAudio?>(null) }
+    var audioTrackLoaded by remember(entry.id) { mutableStateOf(false) }
+    var audioTrackPlaying by remember(entry.id) { mutableStateOf(false) }
+    var audioTrackPositionMs by remember(entry.id) { mutableStateOf(0) }
+    var audioTrackDurationMs by remember(entry.id) { mutableStateOf(0) }
+    var audioTrackRateIndex by remember(entry.id) { mutableStateOf(0) }
+    var audioTrackError by remember(entry.id) { mutableStateOf<String?>(null) }
+    var audioTrackMessage by remember(entry.id) { mutableStateOf<String?>(null) }
+    fun persistScoreAudioTracks(next: Map<String, ScoreAudioTrack>) {
+        scoreAudioTracks = next
+        settings.saveScoreAudioTracks(encodeScoreAudioTracks(next))
+    }
+    fun replaceScoreAudioTrack(next: ScoreAudioTrack?) {
+        val table = scoreAudioTracks.toMutableMap()
+        if (next == null) table.remove(entry.id) else table[entry.id] = next
+        persistScoreAudioTracks(table)
+        audioTrack = next
+    }
+    fun pauseTrackAudio() {
+        trackAudio?.pause()
+        audioTrackPlaying = false
+        audioTrackPositionMs = ((trackAudio?.positionSeconds ?: 0.0) * 1000.0).roundToInt()
+    }
     // R2：双击中间打开「显示选项」。iPad 模拟器实测 Compose 的 detectTapGestures(onDoubleTap)
     // 收不到双击（XCUITest doubleTap / 间隔 155ms 的两次轻点都被当成两次单击），
     // 所以在单击回调里自己按时间判定：400ms 内的第二次轻点 = 双击。
@@ -3473,13 +3506,15 @@ private fun ReaderScreen(
     var toolsVisible by remember(entry.id) { mutableStateOf(false) }
     // P2-2：Android 返回键先关显示选项浮层，不要直接退出整首曲子的看谱页。
     PlatformBackHandler(
-        enabled = (displayOptionsVisible || toolsVisible || bookmarksVisible || autoTurnVisible) &&
+        enabled = (displayOptionsVisible || toolsVisible || bookmarksVisible || autoTurnVisible ||
+            audioTrackPanelVisible) &&
             !modalOverlayOpen,
     ) {
         when {
             autoTurnVisible -> autoTurnVisible = false
             bookmarksVisible -> bookmarksVisible = false
             toolsVisible -> toolsVisible = false
+            audioTrackPanelVisible -> audioTrackPanelVisible = false
             else -> displayOptionsVisible = false
         }
     }
@@ -3553,10 +3588,13 @@ private fun ReaderScreen(
     val bookmarkedPages = readerBookmarksFor(bookmarksByScore, entry.id, document?.pageCount ?: 0)
     // forScore 的隐形手势只在纯看谱时生效；批注、编辑、校准各自处理触摸。
     val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode && !modalOverlayOpen &&
-        !toolsVisible && !displayOptionsVisible && !bookmarksVisible && !autoTurnVisible
+        !toolsVisible && !displayOptionsVisible && !bookmarksVisible && !autoTurnVisible &&
+        !audioTrackPanelVisible
     val halfTurnShowing = halfPageTurns && !annotationMode && !editMode && !practiceMode && !playing &&
+        !audioTrackPlaying && !audioTrackRecording &&
         readerHalfTurnShowing(pageIndex, document?.pageCount ?: 0, halfTurnAfter)
     val autoTurnEligible = autoTurnSeconds != null && document != null && !loading && !playing &&
+        !audioTrackPlaying && !audioTrackRecording &&
         !performanceMode && readerGesturesEnabled
     // R31：只在纯读谱时计时；打开面板/进入播放或各种编辑模式就让这个 effect 退出，
     // 回到读谱时从头计。手动翻页也换 key，所以每一页都有完整间隔。
@@ -3598,7 +3636,7 @@ private fun ReaderScreen(
                 ReaderRunDirection.PREVIOUS
             }
             // R32：半页只看本首内部；首末边界仍交回 R23 的曲目单续翻。
-            val half = if (halfPageTurns && !playing) {
+            val half = if (halfPageTurns && !playing && !audioTrackPlaying && !audioTrackRecording) {
                 readerHalfTurnStep(direction, pageIndex, doc.pageCount, halfTurnShowing)
             } else {
                 null
@@ -3645,15 +3683,18 @@ private fun ReaderScreen(
     val readerOnTapZone: ((ReaderTapZone) -> Unit)? = if (readerGesturesEnabled) {
         { zone ->
             if (zone == ReaderTapZone.CENTER) {
-                val nowMs = tapClock.elapsedNow().inWholeMilliseconds
-                if (nowMs - lastCenterTapMs in 0..400) {
-                    lastCenterTapMs = -1L
-                    // 撤销双击第一下的开关，再打开显示选项。
-                    chromeVisible = !chromeVisible
-                    displayOptionsVisible = true
-                } else {
-                    lastCenterTapMs = nowMs
-                    chromeVisible = !chromeVisible
+                // 录制翻页期间只允许左右翻页：中点不能打开显示选项或工具，避免中断录制。
+                if (!audioTrackRecording) {
+                    val nowMs = tapClock.elapsedNow().inWholeMilliseconds
+                    if (nowMs - lastCenterTapMs in 0..400) {
+                        lastCenterTapMs = -1L
+                        // 撤销双击第一下的开关，再打开显示选项。
+                        chromeVisible = !chromeVisible
+                        displayOptionsVisible = true
+                    } else {
+                        lastCenterTapMs = nowMs
+                        chromeVisible = !chromeVisible
+                    }
                 }
             } else {
                 turnReaderPage(zone)
@@ -3662,9 +3703,10 @@ private fun ReaderScreen(
     } else {
         null
     }
-    val readerOnLongPress: (() -> Unit)? = if (readerGesturesEnabled) {
+    val readerOnLongPress: (() -> Unit)? = if (readerGesturesEnabled && !audioTrackRecording) {
         {
             // 批注只认一整页，不能在「上一页下半 + 下一页上半」上落笔。
+            pauseTrackAudio()
             halfTurnAfter = false
             annotationMode = true
             pointerActive = false
@@ -3887,6 +3929,89 @@ private fun ReaderScreen(
         syncBridge.notifyFromViewport(AnnotationSyncEvent.MODE_SWITCH)
     }
 
+    // R34 伴奏音频装载：只认本机导入的那份文件；源文件被清掉就同时去掉死关联。
+    LaunchedEffect(entry.id, audioTrack?.displayName, audioTrackGeneration) {
+        audioTrackPlaying = false
+        audioTrackLoaded = false
+        audioTrackError = null
+        audioTrackPositionMs = 0
+        audioTrackDurationMs = 0
+        trackAudio = null
+        val pending = audioTrack ?: return@LaunchedEffect
+        val path = scoreAudioTrackPath(entry.id)
+        if (path == null) {
+            replaceScoreAudioTrack(null)
+            audioTrackMessage = "音频文件已不在本机，已移出关联"
+            return@LaunchedEffect
+        }
+        val created = createPlaybackAudio()
+        if (created.loadFile(path)) {
+            created.rate = AUDIO_TRACK_RATES[audioTrackRateIndex]
+            trackAudio = created
+            audioTrackLoaded = true
+            audioTrackDurationMs = (created.durationSeconds * 1000.0).roundToInt().coerceAtLeast(0)
+        } else {
+            created.release()
+            audioTrackError = "这段音频读不出来，可能格式不受支持或文件已损坏。"
+        }
+    }
+    DisposableEffect(trackAudio) {
+        val current = trackAudio
+        onDispose { current?.release() }
+    }
+
+    // 记录翻页：翻到更靠后的页时，把此刻的音频时钟记到那一页；回翻/重复不覆盖。
+    LaunchedEffect(pageIndex, audioTrackRecording, trackAudio) {
+        if (!audioTrackRecording) return@LaunchedEffect
+        val audio = trackAudio ?: return@LaunchedEffect
+        val current = audioTrack ?: return@LaunchedEffect
+        val doc = document ?: return@LaunchedEffect
+        val nowMs = (audio.positionSeconds * 1000.0).roundToInt().coerceAtLeast(0)
+        audioTrackPositionMs = nowMs
+        val next = recordAudioTurnPoint(current.turnPoints, pageIndex, nowMs, doc.pageCount)
+        if (next != current.turnPoints) {
+            replaceScoreAudioTrack(current.copy(turnPoints = next))
+        }
+    }
+
+    // 伴奏时钟：播放时逐帧读平台时钟，不按帧数累加。到翻页点向前翻；到末尾收表。
+    LaunchedEffect(trackAudio, audioTrackPlaying) {
+        val audio = trackAudio ?: return@LaunchedEffect
+        if (!audioTrackPlaying) return@LaunchedEffect
+        while (true) {
+            withFrameNanos { }
+            if (!audio.isPlaying) {
+                audioTrackPlaying = false
+                audioTrackPositionMs = audioTrackDurationMs
+                val wasRecording = audioTrackRecording
+                if (wasRecording) {
+                    audioTrackRecording = false
+                    audioTrackPanelVisible = true
+                    audioTrackMessage = "伴奏播放结束，已保存翻到的页"
+                } else {
+                    audioTrackMessage = "伴奏播放结束"
+                }
+                break
+            }
+            val nowMs = (audio.positionSeconds * 1000.0).roundToInt().coerceAtLeast(0)
+            if (kotlin.math.abs(nowMs - audioTrackPositionMs) >= 100) {
+                audioTrackPositionMs = nowMs
+            }
+            if (!audioTrackRecording) {
+                val doc = document
+                val current = audioTrack
+                if (doc != null && current != null) {
+                    val target = audioReplayTarget(current.turnPoints, nowMs, doc.pageCount, pageIndex)
+                    if (target != null) {
+                        pageIndex = target
+                        halfTurnAfter = false
+                        readerNotice = "伴奏跟页：第 ${target + 1} 页"
+                    }
+                }
+            }
+        }
+    }
+
     // 音频准备（T-0401）：整首合成成 WAV 后在后台装入平台播放器；不卡主线程。
     // 指法编辑会替换 document（重建排版），但播放表是同一实例，所以用 playback 作 key：
     // 改指法不会重合成音频、不会打断正在播放的练习。
@@ -4104,6 +4229,7 @@ private fun ReaderScreen(
             return
         }
         // 进实时校准前收起编辑/批注并暂停整页播放：三套谱面交互与时钟不能同时跑。
+        pauseTrackAudio()
         exitPractice()
         editMode = false
         annotationMode = false
@@ -4123,6 +4249,7 @@ private fun ReaderScreen(
         editMode = next
         if (!next) return
         // 编辑和手写批注互斥：笔在谱面上画会挡住/误触编辑行，进编辑就收起批注。
+        pauseTrackAudio()
         exitPractice()
         annotationMode = false
         pointerActive = false
@@ -4251,6 +4378,105 @@ private fun ReaderScreen(
         }
     }
 
+    fun startAudioTrack(fromStart: Boolean) {
+        val audio = trackAudio ?: return
+        if (!audioTrackLoaded || audioTrackError != null) return
+        halfTurnAfter = false
+        if (fromStart ||
+            (audioTrackDurationMs > 0 && audioTrackPositionMs >= audioTrackDurationMs - 250)
+        ) {
+            audio.seekTo(0.0)
+            audioTrackPositionMs = 0
+            pageIndex = 0
+            halfTurnAfter = false
+        }
+        if (player?.isPlaying == true) {
+            player?.pause()
+            playing = false
+        }
+        audio.rate = AUDIO_TRACK_RATES[audioTrackRateIndex]
+        if (audio.play()) {
+            audioTrackPlaying = true
+            audioTrackMiniVisible = true
+            audioTrackPanelVisible = false
+            audioTrackMessage = null
+        } else {
+            audioTrackError = "无法播放这段音频。"
+        }
+    }
+
+    fun startAudioTrackRecording() {
+        val audio = trackAudio ?: return
+        if (!audioTrackLoaded) return
+        if (player?.isPlaying == true) {
+            player?.pause()
+            playing = false
+        }
+        exitPractice()
+        editMode = false
+        annotationMode = false
+        pointerActive = false
+        audioTrackMessage = null
+        audioTrackMiniVisible = false
+        audioTrackPanelVisible = false
+        toolsVisible = false
+        displayOptionsVisible = false
+        bookmarksVisible = false
+        autoTurnVisible = false
+        chromeVisible = false
+        halfTurnAfter = false
+        pageIndex = 0
+        val current = audioTrack ?: return
+        replaceScoreAudioTrack(current.copy(turnPoints = listOf(AudioTurnPoint(0, 0))))
+        audio.seekTo(0.0)
+        audio.rate = AUDIO_TRACK_RATES[audioTrackRateIndex]
+        audioTrackPositionMs = 0
+        if (audio.play()) {
+            audioTrackPlaying = true
+            audioTrackRecording = true
+        } else {
+            audioTrackRecording = false
+            audioTrackPanelVisible = true
+            audioTrackError = "无法播放这段音频。"
+        }
+    }
+
+    fun finishAudioTrackRecording() {
+        trackAudio?.pause()
+        audioTrackPlaying = false
+        audioTrackRecording = false
+        audioTrackPositionMs = ((trackAudio?.positionSeconds ?: 0.0) * 1000.0).roundToInt()
+            .coerceAtLeast(0)
+        audioTrackPanelVisible = true
+        val saved = audioTrack?.turnPoints?.count { it.pageIndex > 0 } ?: 0
+        audioTrackMessage = if (saved > 0) {
+            "已保存 $saved 个翻页点。"
+        } else {
+            "还没有翻到下一页，没有记录翻页点。"
+        }
+    }
+
+    fun openAudioTrackPanel() {
+        if (audioTrackPlaying) pauseTrackAudio()
+        audioTrackMessage = null
+        audioTrackMiniVisible = false
+        audioTrackPanelVisible = true
+    }
+
+    fun chooseAudioTrack() {
+        if (!scoreAudioPickSupported) return
+        pickScoreAudioTrack(entry.id) { pickedName ->
+            if (pickedName != null) {
+                audioTrackError = null
+                audioTrackMessage = null
+                audioTrackMiniVisible = false
+                audioTrackPanelVisible = true
+                replaceScoreAudioTrack(ScoreAudioTrack(displayName = pickedName))
+                audioTrackGeneration += 1
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -4271,6 +4497,7 @@ private fun ReaderScreen(
                     bookmarksVisible = false
                     // 批注与编辑/校准互斥：打开批注就退出它们，几个模式不抢同一块谱面。
                     val next = !annotationMode
+                    if (next) pauseTrackAudio()
                     annotationMode = next
                     pointerActive = false
                     if (next) halfTurnAfter = false
@@ -4610,6 +4837,7 @@ private fun ReaderScreen(
                             autoTurnSeconds = autoTurnSeconds,
                             autoTurnRemainingSeconds = autoTurnRemainingSeconds
                                 .takeIf { autoTurnSeconds != null },
+                            audioTrackName = audioTrack?.displayName,
                             hasLinkedOriginal = linkedOriginal != null,
                             linkedOriginalPage = linkedOriginal?.let { original ->
                                 original.linkedScoreForPage(pageIndex)?.let { pageIndex }
@@ -4618,6 +4846,7 @@ private fun ReaderScreen(
                             onPerformance = {
                                 toolsVisible = false
                                 exitPractice()
+                                pauseTrackAudio()
                                 player?.let { p ->
                                     if (p.isPlaying) {
                                         p.pause()
@@ -4661,12 +4890,18 @@ private fun ReaderScreen(
                                     }
                                 }
                             },
+                            onAudioTrack = {
+                                toolsVisible = false
+                                openAudioTrackPanel()
+                            },
                             onTuner = {
                                 toolsVisible = false
+                                pauseTrackAudio()
                                 onOpenTuner()
                             },
                             onMetronome = {
                                 toolsVisible = false
+                                pauseTrackAudio()
                                 onOpenMetronome()
                             },
                             onDisplayOptions = {
@@ -4700,11 +4935,84 @@ private fun ReaderScreen(
                             onDismiss = { bookmarksVisible = false },
                         )
                     }
-                    if ((upNextVisible && upNextTitle != null) || readerNotice != null) {
+                    if (audioTrackPanelVisible) {
+                        ReaderAudioTrackOverlay(
+                            track = audioTrack,
+                            loaded = audioTrackLoaded,
+                            durationMs = audioTrackDurationMs,
+                            positionMs = audioTrackPositionMs,
+                            playing = audioTrackPlaying,
+                            rate = AUDIO_TRACK_RATES[audioTrackRateIndex],
+                            recording = audioTrackRecording,
+                            pickSupported = scoreAudioPickSupported,
+                            error = audioTrackError,
+                            message = audioTrackMessage,
+                            onPick = { chooseAudioTrack() },
+                            onRemove = {
+                                trackAudio?.pause()
+                                audioTrackPlaying = false
+                                audioTrackRecording = false
+                                deleteScoreAudioTrackFile(entry.id)
+                                replaceScoreAudioTrack(null)
+                                audioTrackMiniVisible = false
+                                audioTrackLoaded = false
+                                audioTrackError = null
+                                audioTrackPositionMs = 0
+                                audioTrackDurationMs = 0
+                                audioTrackMessage = "已移除伴奏音频。"
+                            },
+                            onPlayPause = {
+                                if (audioTrackPlaying) pauseTrackAudio() else startAudioTrack(false)
+                            },
+                            onRestart = { startAudioTrack(true) },
+                            onRecord = { startAudioTrackRecording() },
+                            onCycleRate = {
+                                val next = (audioTrackRateIndex + 1) % AUDIO_TRACK_RATES.size
+                                audioTrackRateIndex = next
+                                trackAudio?.rate = AUDIO_TRACK_RATES[next]
+                            },
+                            onClearPoints = {
+                                val current = audioTrack
+                                if (current != null) {
+                                    replaceScoreAudioTrack(current.copy(turnPoints = emptyList()))
+                                    audioTrackMessage = "已清除翻页点。"
+                                }
+                            },
+                            onDismiss = { audioTrackPanelVisible = false },
+                        )
+                    }
+                    if (audioTrackMiniVisible && audioTrackLoaded &&
+                        !audioTrackRecording && !audioTrackPanelVisible
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 10.dp),
+                        ) {
+                            ReaderAudioTrackMiniBar(
+                                playing = audioTrackPlaying,
+                                positionMs = audioTrackPositionMs,
+                                durationMs = audioTrackDurationMs,
+                                onPlayPause = {
+                                    if (audioTrackPlaying) pauseTrackAudio() else startAudioTrack(false)
+                                },
+                                onOpenPanel = { openAudioTrackPanel() },
+                            )
+                        }
+                    }
+                    if (audioTrackRecording || (upNextVisible && upNextTitle != null) || readerNotice != null) {
                         Column(
                             modifier = Modifier.align(Alignment.TopCenter),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
+                            if (audioTrackRecording) {
+                                ReaderAudioTrackRecordBanner(
+                                    pageIndex = pageIndex,
+                                    pageCount = doc.pageCount,
+                                    positionMs = audioTrackPositionMs,
+                                    onFinish = { finishAudioTrackRecording() },
+                                )
+                            }
                             if (upNextVisible && upNextTitle != null) {
                                 ReaderUpNextNotice(upNextTitle)
                             }
@@ -4741,7 +5049,7 @@ private fun ReaderScreen(
                     audioError = audioError,
                     bookmarkedPages = bookmarkedPages,
                     autoTurnRemainingSeconds = autoTurnRemainingSeconds
-                        .takeIf { autoTurnSeconds != null && !playing },
+                        .takeIf { autoTurnSeconds != null && !playing && !audioTrackPlaying && !audioTrackRecording },
                     onOpenNavigator = { bookmarksVisible = true },
                     onSelectPage = { target ->
                         if (target in 0 until doc.pageCount) {
@@ -4750,15 +5058,21 @@ private fun ReaderScreen(
                         }
                     },
                     onPlayPause = {
-                        val p = player
-                        if (p != null) {
-                            if (p.isPlaying) {
-                                p.pause()
-                                playing = false
-                            } else if (startReaderPlayback(p, doc.playback, doc.cursorPages, pageIndex, loopMode, currentRate)) {
-                                playing = true
-                                halfTurnAfter = false
-                                if (pageIndex > 0) readerNotice = "从第 ${pageIndex + 1} 页开始播放"
+                        // 录制翻页的时钟是伴奏音频，不允许用合成播放把这段时间轴打断。
+                        if (!audioTrackRecording) {
+                            val p = player
+                            if (p != null) {
+                                if (p.isPlaying) {
+                                    p.pause()
+                                    playing = false
+                                } else {
+                                    if (audioTrackPlaying) pauseTrackAudio()
+                                    if (startReaderPlayback(p, doc.playback, doc.cursorPages, pageIndex, loopMode, currentRate)) {
+                                        playing = true
+                                        halfTurnAfter = false
+                                        if (pageIndex > 0) readerNotice = "从第 ${pageIndex + 1} 页开始播放"
+                                    }
+                                }
                             }
                         }
                     },

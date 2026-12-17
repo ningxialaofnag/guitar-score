@@ -9,6 +9,7 @@ import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.setActive
 import platform.Foundation.NSData
+import platform.Foundation.NSURL
 import platform.Foundation.dataWithBytes
 
 actual fun createPlaybackAudio(): PlaybackAudio = IosPlaybackAudio()
@@ -58,6 +59,28 @@ private class IosPlaybackAudio : PlaybackAudio {
             created.rate = rateValue.toFloat()
             created.prepareToPlay()
             loadedData = data
+            player = created
+            true
+        } catch (t: Throwable) {
+            loadedData = null
+            player = null
+            false
+        }
+    }
+
+    override fun loadFile(path: String): Boolean {
+        if (path.isBlank()) return false
+        return try {
+            val url = NSURL.fileURLWithPath(path)
+            val session = AVAudioSession.sharedInstance()
+            session.setCategory(AVAudioSessionCategoryPlayback, error = null)
+            session.setActive(true, error = null)
+            val created = AVAudioPlayer(contentsOfURL = url, error = null)
+            created.enableRate = true
+            created.rate = rateValue.toFloat()
+            created.prepareToPlay()
+            player?.stop()
+            loadedData = null
             player = created
             true
         } catch (t: Throwable) {

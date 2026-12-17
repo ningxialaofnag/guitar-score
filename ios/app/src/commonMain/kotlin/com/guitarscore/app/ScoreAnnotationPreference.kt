@@ -136,6 +136,14 @@ interface ScoreAnnotationSettings {
     fun loadHalfPageSplits(): String? = null
 
     fun saveHalfPageSplits(text: String) {}
+
+    /**
+     * R34：按曲谱 id 记的伴奏音频关联（[encodeScoreAudioTracks] 文本）。
+     * 只存本机（音频文件在 Documents/AudioTracks），不进 `.gsbk` 备份。
+     */
+    fun loadScoreAudioTracks(): String? = null
+
+    fun saveScoreAudioTracks(text: String) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -209,6 +217,7 @@ class InMemoryScoreAnnotationSettings(
     initialRecentlyOpened: String? = null,
     initialHalfPageTurns: Boolean = false,
     initialHalfPageSplits: String? = null,
+    initialScoreAudioTracks: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -231,6 +240,7 @@ class InMemoryScoreAnnotationSettings(
     private var recentlyOpened: String? = initialRecentlyOpened
     private var halfPageTurns: Boolean = initialHalfPageTurns
     private var halfPageSplits: String? = initialHalfPageSplits
+    private var scoreAudioTracks: String? = initialScoreAudioTracks
 
     override fun load(): AnnotationLevel = level
 
@@ -339,5 +349,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveHalfPageSplits(text: String) {
         halfPageSplits = text
+    }
+
+    override fun loadScoreAudioTracks(): String? = scoreAudioTracks
+
+    override fun saveScoreAudioTracks(text: String) {
+        scoreAudioTracks = text
     }
 }

@@ -172,6 +172,7 @@ internal fun ReaderToolsOverlay(
     autoContinueNext: Boolean = false,
     autoTurnSeconds: Int? = null,
     autoTurnRemainingSeconds: Int? = null,
+    audioTrackName: String? = null,
     hasLinkedOriginal: Boolean,
     linkedOriginalPage: Int?,
     onPerformance: () -> Unit,
@@ -180,6 +181,7 @@ internal fun ReaderToolsOverlay(
     onAutoTurn: () -> Unit,
     onSpeed: () -> Unit,
     onLoop: () -> Unit,
+    onAudioTrack: () -> Unit,
     onTuner: () -> Unit,
     onMetronome: () -> Unit,
     onDisplayOptions: () -> Unit,
@@ -229,6 +231,12 @@ internal fun ReaderToolsOverlay(
         ToolsSectionLabel("播放")
         ToolsItem(label = "速度　$speedLabel", onClick = onSpeed)
         ToolsItem(label = "循环　${loopMode.label}", onClick = onLoop)
+        ToolsItem(
+            label = "伴奏音频",
+            detail = audioTrackName?.take(18) ?: "未关联",
+            active = audioTrackName != null,
+            onClick = onAudioTrack,
+        )
         if (loopMode != ReaderLoopMode.OFF) {
             ToolsHint("每绕一遍提速 0.05×，最高到原速")
         } else if (autoContinueNext) {

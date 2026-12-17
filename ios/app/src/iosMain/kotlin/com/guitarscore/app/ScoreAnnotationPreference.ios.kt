@@ -140,6 +140,12 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = HALF_PAGE_SPLITS_KEY)
     }
 
+    override fun loadScoreAudioTracks(): String? = defaults.stringForKey(AUDIO_TRACKS_KEY)
+
+    override fun saveScoreAudioTracks(text: String) {
+        defaults.setObject(text, forKey = AUDIO_TRACKS_KEY)
+    }
+
     private fun originalPageKey(originalId: String): String = ORIGINAL_PAGE_PREFIX + originalId
 
     private companion object {
@@ -161,6 +167,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val RECENTLY_OPENED_KEY: String = "com.guitarscore.library.recent"
         const val HALF_PAGE_TURNS_KEY: String = "com.guitarscore.reader.halfPageTurns"
         const val HALF_PAGE_SPLITS_KEY: String = "com.guitarscore.reader.halfPageSplits"
+        const val AUDIO_TRACKS_KEY: String = "com.guitarscore.reader.audioTracks"
     }
 }
 

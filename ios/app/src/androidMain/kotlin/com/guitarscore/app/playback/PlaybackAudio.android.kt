@@ -63,6 +63,23 @@ private class AndroidPlaybackAudio : PlaybackAudio {
         }
     }
 
+    override fun loadFile(path: String): Boolean {
+        if (path.isBlank()) return false
+        release()
+        return try {
+            val created = MediaPlayer()
+            created.setDataSource(path)
+            created.prepare()
+            player = created
+            duration = created.duration / 1000.0
+            loaded = true
+            true
+        } catch (t: Throwable) {
+            release()
+            false
+        }
+    }
+
     override fun play(): Boolean {
         val p = player ?: return false
         return runCatching {

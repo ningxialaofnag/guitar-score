@@ -121,6 +121,12 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(HALF_PAGE_SPLITS_KEY, text).apply()
     }
 
+    override fun loadScoreAudioTracks(): String? = prefs.getString(AUDIO_TRACKS_KEY, null)
+
+    override fun saveScoreAudioTracks(text: String) {
+        prefs.edit().putString(AUDIO_TRACKS_KEY, text).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -139,6 +145,7 @@ private class AndroidScoreAnnotationSettings(
         const val RECENTLY_OPENED_KEY: String = "score_library_recent"
         const val HALF_PAGE_TURNS_KEY: String = "score_reader_half_page_turns"
         const val HALF_PAGE_SPLITS_KEY: String = "score_reader_half_page_splits"
+        const val AUDIO_TRACKS_KEY: String = "score_reader_audio_tracks"
     }
 }
 

@@ -1,0 +1,152 @@
+package com.guitarscore.app
+
+import kotlin.io.encoding.Base64
+import kotlin.math.roundToInt
+
+/**
+ * R34：与一首曲谱关联的本机伴奏音频。
+ *
+ * 只存「用户选的显示名 + 该曲的翻页时刻」；音频文件本身由平台放在
+ * `Documents/AudioTracks/<曲谱 id 的 URL-safe Base64>.audio`，不写进曲谱、不改排版。
+ */
+internal data class ScoreAudioTrack(
+    val displayName: String,
+    val turnPoints: List<AudioTurnPoint> = emptyList(),
+)
+
+/** 翻到 [pageIndex]（0 起）时应处的音频时刻（毫秒，原速时间轴）。 */
+internal data class AudioTurnPoint(
+    val pageIndex: Int,
+    val atMs: Int,
+)
+
+/** 平台给用户音频的固定仓内名。URL-safe Base64 不含 `/`，可以直接作为文件名。 */
+internal fun scoreAudioFileName(scoreId: String): String =
+    Base64.UrlSafe.encode(scoreId.encodeToByteArray()) + ".audio"
+
+/**
+ * 记录一次「翻到新页」的时刻。
+ *
+ * 只接受比已记最大页更靠后的页：回翻、重复页码不覆盖已有记录。这样用户录错一次
+ * 回翻不会把顺序翻页表打乱；要从头重录由操作面板重置整份表。
+ * 时刻必须不小于上一条；返回原表表示这次没有录制任何东西。
+ */
+internal fun recordAudioTurnPoint(
+    points: List<AudioTurnPoint>,
+    pageIndex: Int,
+    atMs: Int,
+    pageCount: Int,
+): List<AudioTurnPoint> {
+    if (pageCount <= 0 || pageIndex !in 0 until pageCount || atMs < 0) return points
+    if (pageIndex == 0) return points
+    val last = points.lastOrNull()
+    val highestPage = points.maxOfOrNull { it.pageIndex } ?: -1
+    if (pageIndex <= highestPage) return points
+    if (last != null && atMs < last.atMs) return points
+    return points + AudioTurnPoint(pageIndex = pageIndex, atMs = atMs)
+}
+
+/** 从当前页向后看，音频此刻是否已到了某条更靠后的翻页点。 */
+internal fun audioReplayTarget(
+    points: List<AudioTurnPoint>,
+    atMs: Int,
+    pageCount: Int,
+    currentPage: Int,
+): Int? {
+    if (pageCount <= 0 || atMs < 0) return null
+    val due = points
+        .asSequence()
+        .filter { it.pageIndex in 0 until pageCount && it.atMs in 0..atMs }
+        .maxByOrNull { it.atMs }
+        ?.pageIndex
+        ?: return null
+    return due.takeIf { it > currentPage }
+}
+
+/** 用于面板里展示已记翻页点；最多按页面顺序显示全部，排版由调用方滚动。 */
+internal fun audioTurnPointText(point: AudioTurnPoint): String =
+    "第 ${point.pageIndex + 1} 页  ${audioTrackClock(point.atMs)}"
+
+/** `m:ss`，用于音频时间；不足一秒向下取整，负数夹为 0。 */
+internal fun audioTrackClock(ms: Int): String {
+    val seconds = (ms.coerceAtLeast(0) / 1000)
+    val minutes = seconds / 60
+    return "$minutes:${(seconds % 60).toString().padStart(2, '0')}"
+}
+
+internal fun audioTrackClock(seconds: Double): String =
+    audioTrackClock((seconds.coerceAtLeast(0.0) * 1000.0).roundToInt())
+
+/**
+ * 本机轻量存储的文本编码 `GSA1`：每行一首，
+ * `base64(scoreId) \t base64(显示名) \t 页:毫秒,页:毫秒`。
+ * 任何坏行/坏 Base64/负页号/负时刻都让整份回退为空表，不让坏偏好影响看谱。
+ */
+internal fun encodeScoreAudioTracks(tracks: Map<String, ScoreAudioTrack>): String {
+    if (tracks.isEmpty()) return ""
+    return buildString {
+        appendLine("GSA1")
+        for (scoreId in tracks.keys.sorted()) {
+            val track = tracks.getValue(scoreId)
+            if (scoreId.isBlank() || track.displayName.isBlank()) continue
+            val points = track.turnPoints
+                .filter { it.pageIndex >= 0 && it.atMs >= 0 }
+                .joinToString(",") { "${it.pageIndex}:${it.atMs}" }
+            append(Base64.Default.encode(scoreId.encodeToByteArray()))
+            append('\t')
+            append(Base64.Default.encode(track.displayName.encodeToByteArray()))
+            append('\t')
+            append(points)
+            append('\n')
+        }
+    }
+}
+
+internal fun decodeScoreAudioTracks(text: String?): Map<String, ScoreAudioTrack> {
+    if (text.isNullOrBlank()) return emptyMap()
+    val lines = text.lines().filter { it.isNotEmpty() }
+    if (lines.firstOrNull() != "GSA1") return emptyMap()
+    val result = linkedMapOf<String, ScoreAudioTrack>()
+    for (line in lines.drop(1)) {
+        val parts = line.split('\t')
+        if (parts.size != 3) return emptyMap()
+        val scoreId = runCatching {
+            Base64.Default.decode(parts[0]).decodeToString()
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: return emptyMap()
+        val displayName = runCatching {
+            Base64.Default.decode(parts[1]).decodeToString()
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: return emptyMap()
+        val points = mutableListOf<AudioTurnPoint>()
+        if (parts[2].isNotEmpty()) {
+            for (token in parts[2].split(',')) {
+                val pair = token.split(':')
+                if (pair.size != 2) return emptyMap()
+                val page = pair[0].toIntOrNull() ?: return emptyMap()
+                val atMs = pair[1].toIntOrNull() ?: return emptyMap()
+                if (page < 0 || atMs < 0) return emptyMap()
+                points.add(AudioTurnPoint(page, atMs))
+            }
+        }
+        if (scoreId in result) return emptyMap()
+        result[scoreId] = ScoreAudioTrack(displayName, points)
+    }
+    return result
+}
+
+/** 选音频的系统面板是否可用；当前 iPad 已实现，Android 只保留本机读取与删除。 */
+expect val scoreAudioPickSupported: Boolean
+
+/**
+ * 选择一段用户音频并复制到本机固定仓。成功回传原文件名（给面板显示），
+ * 取消或失败回传 null；不会原地引用系统「文件」里的外部文件。
+ */
+expect fun pickScoreAudioTrack(scoreId: String, onPicked: (String?) -> Unit)
+
+/** 该曲已导入的音频实际路径；文件不存在时返回 null（清理遗留关联由界面做）。 */
+expect fun scoreAudioTrackPath(scoreId: String): String?
+
+/** 移除该曲的音频文件；没有文件也算成功。 */
+expect fun deleteScoreAudioTrackFile(scoreId: String)
+
+/** 时间轴测试与面板共用的速度档：先原速，再慢速。 */
+internal val AUDIO_TRACK_RATES = listOf(1.0, 0.75, 0.5)
