@@ -79,10 +79,12 @@ internal fun PerformanceScreen(
         onDispose { setKeepScreenOn(keepAwakeEnabled) }
     }
 
-    // 硬件踏板/键盘 → 当前会话。锁定防误触期间踏板仍然有效。
+    // 硬件踏板/键盘 → 当前演奏会话。锁定防误触期间踏板仍然有效。
+    // 用独立的 owner 清自己的注册，避免 Compose 切去看谱页时旧的 onDispose 把新处理器清掉。
+    val keyOwner = remember(session) { Any() }
     DisposableEffect(session) {
-        PerformanceKeyHub.onAction = { action -> applyPedalAction(session, action) }
-        onDispose { PerformanceKeyHub.onAction = null }
+        PerformanceKeyHub.install(keyOwner) { action -> applyPedalAction(session, action) }
+        onDispose { PerformanceKeyHub.clear(keyOwner) }
     }
 
     // 锁住时关闭「点谱面 = 下一行」，防止手掌/手腕误碰翻页。

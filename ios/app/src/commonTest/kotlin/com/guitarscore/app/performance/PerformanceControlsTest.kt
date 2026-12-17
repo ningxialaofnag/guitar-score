@@ -14,6 +14,8 @@ import kotlin.test.assertTrue
 
 class PerformanceControlsTest {
 
+    private val testOwner = Any()
+
     private fun threeRowSession(clock: PerformanceClock): PerformanceSession = PerformanceSession(
         row_timings = listOf(
             RowTiming(0, 0.0, 10.0),
@@ -25,19 +27,19 @@ class PerformanceControlsTest {
 
     @AfterTest
     fun clearHub() {
-        PerformanceKeyHub.onAction = null
+        PerformanceKeyHub.clear(testOwner)
     }
 
     @Test
     fun page_up_down_and_arrows_map_to_row_actions() {
-        assertEquals(PedalAction.NEXT_ROW, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.PAGE_DOWN))
-        assertEquals(PedalAction.NEXT_ROW, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.DOWN_ARROW))
-        assertEquals(PedalAction.NEXT_ROW, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.RIGHT_ARROW))
-        assertEquals(PedalAction.NEXT_ROW, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.SPACE))
-        assertEquals(PedalAction.NEXT_ROW, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.RETURN))
-        assertEquals(PedalAction.PREVIOUS_ROW, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.PAGE_UP))
-        assertEquals(PedalAction.PREVIOUS_ROW, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.UP_ARROW))
-        assertEquals(PedalAction.PREVIOUS_ROW, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.LEFT_ARROW))
+        assertEquals(PedalAction.NEXT, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.PAGE_DOWN))
+        assertEquals(PedalAction.NEXT, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.DOWN_ARROW))
+        assertEquals(PedalAction.NEXT, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.RIGHT_ARROW))
+        assertEquals(PedalAction.NEXT, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.SPACE))
+        assertEquals(PedalAction.NEXT, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.RETURN))
+        assertEquals(PedalAction.PREVIOUS, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.PAGE_UP))
+        assertEquals(PedalAction.PREVIOUS, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.UP_ARROW))
+        assertEquals(PedalAction.PREVIOUS, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.LEFT_ARROW))
         assertEquals(PedalAction.TOGGLE_PAUSE, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.ESCAPE))
         assertEquals(PedalAction.TOGGLE_PAUSE, PerformanceKeyRules.actionForHidUsage(PerformanceKeyRules.KEY_P))
     }
@@ -55,7 +57,7 @@ class PerformanceControlsTest {
         val session = threeRowSession(clock)
         assertEquals(PerformanceRunState.PLAYING, session.run_state)
 
-        PerformanceKeyHub.onAction = { action -> applyPedalAction(session, action) }
+        PerformanceKeyHub.install(testOwner) { action -> applyPedalAction(session, action) }
         assertTrue(PerformanceKeyHub.dispatch(PerformanceKeyRules.PAGE_DOWN))
 
         assertEquals(1, session.current_row)
@@ -73,7 +75,7 @@ class PerformanceControlsTest {
         // 手动接管默认暂停自动：到末行也是 PAUSED（不是 FINISHED——自动被关掉了）。
         assertEquals(PerformanceRunState.PAUSED, session.run_state)
 
-        PerformanceKeyHub.onAction = { action -> applyPedalAction(session, action) }
+        PerformanceKeyHub.install(testOwner) { action -> applyPedalAction(session, action) }
         // 末行再按「上一行」回到第 1 行。
         assertTrue(PerformanceKeyHub.dispatch(PerformanceKeyRules.PAGE_UP))
         assertEquals(1, session.current_row)
@@ -86,8 +88,21 @@ class PerformanceControlsTest {
 
     @Test
     fun dispatch_without_registered_session_is_unhandled() {
-        PerformanceKeyHub.onAction = null
+        PerformanceKeyHub.clear(testOwner)
         assertFalse(PerformanceKeyHub.dispatch(PerformanceKeyRules.PAGE_DOWN))
+    }
+
+    @Test
+    fun stale_owner_dispose_cannot_clear_a_new_session() {
+        val first = Any()
+        val second = Any()
+        PerformanceKeyHub.install(first) { true }
+        PerformanceKeyHub.install(second) { it == PedalAction.TOGGLE_PAUSE }
+        PerformanceKeyHub.clear(first)
+        assertFalse(PerformanceKeyHub.dispatch(PerformanceKeyRules.PAGE_DOWN))
+        assertTrue(PerformanceKeyHub.dispatch(PerformanceKeyRules.ESCAPE))
+        PerformanceKeyHub.clear(second)
+        assertFalse(PerformanceKeyHub.dispatch(PerformanceKeyRules.ESCAPE))
     }
 
     @Test

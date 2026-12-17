@@ -223,6 +223,17 @@ internal fun SettingsScreen(
                     onToggle = { onToggleDefaultLoop(!defaultLoop) },
                 )
 
+                Spacer(Modifier.height(10.dp))
+                SettingsCard {
+                    SettingsLabel("翻页踏板", "蓝牙翻页器或外接键盘，看谱和演奏时都能用")
+                    Spacer(Modifier.height(8.dp))
+                    SettingsCaption("下一页：PageDown、↓、→、空格或回车", strong = true)
+                    Spacer(Modifier.height(2.dp))
+                    SettingsCaption("上一页：PageUp、↑ 或 ←", strong = true)
+                    Spacer(Modifier.height(6.dp))
+                    SettingsCaption("演奏模式里，Esc 或 P 暂停或继续自动推进。")
+                }
+
                 // ── 备份 ──────────────────────────────────────────────────────
                 SettingsGroupTitle("备份")
 

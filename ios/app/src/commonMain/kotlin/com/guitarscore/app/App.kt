@@ -86,6 +86,7 @@ import com.guitarscore.app.omr.pickRecognitionSource
 import com.guitarscore.app.omr.recognitionPageCount
 import com.guitarscore.app.omr.recognizePickedFile
 import com.guitarscore.app.omr.withoutDecoded
+import com.guitarscore.app.performance.PerformanceKeyHub
 import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.layout.AnnotationLevel
 import kotlinx.coroutines.Job
@@ -3550,6 +3551,28 @@ private fun ReaderScreen(
             onExit = { performanceMode = false },
         )
         return
+    }
+
+    // R20：普通看谱也能用蓝牙翻页踏板/外接键盘。共用宿主的按键入口，但读谱时
+    // NEXT/PREVIOUS 翻页（不是翻演奏模式的行）；浮层/批注/编辑/校准/演奏打开时
+    // 不接管按键，避免在用户操作别处时暗地翻页。已在首/末页仍吞掉翻页键，不让它
+    // 漏给系统。旧 effect 的 onDispose 只清自己的 owner，不会清掉演奏模式的注册。
+    val readerPedalActive = readerGesturesEnabled && loaded != null && !loading
+    val readerPedalOwner = remember(entry.id) { Any() }
+    DisposableEffect(readerPedalActive, entry.id) {
+        if (readerPedalActive) {
+            PerformanceKeyHub.install(readerPedalOwner) { action ->
+                val current = document
+                val target = current?.let { readerTurnTargetPage(action, pageIndex, it.pageCount) }
+                if (target == null) {
+                    false
+                } else {
+                    if (target != pageIndex) pageIndex = target
+                    true
+                }
+            }
+        }
+        onDispose { PerformanceKeyHub.clear(readerPedalOwner) }
     }
 
     // ── 指法编辑模式的装配（T-0305 集成） ─────────────────────────────────────
