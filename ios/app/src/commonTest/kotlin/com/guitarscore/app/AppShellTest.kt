@@ -180,4 +180,13 @@ class LaunchArgumentsTest {
         assertTrue(!LaunchArguments.parseOmrPreviewAuto(listOf("--omr-preview")))
         assertTrue(!LaunchArguments.parseOmrPreviewAuto(emptyList()))
     }
+
+    @Test
+    fun parses_queue_preview_flags() {
+        assertTrue(LaunchArguments.parseQueueOpen(listOf("--queue")))
+        assertTrue(LaunchArguments.parseQueueOpen(listOf("--queue-demo")))
+        assertTrue(LaunchArguments.parseQueueDemo(listOf("--queue-demo")))
+        assertTrue(!LaunchArguments.parseQueueDemo(listOf("--queue")))
+        assertTrue(!LaunchArguments.parseQueueOpen(emptyList()))
+    }
 }

@@ -23,7 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,7 +47,7 @@ internal fun RecognitionQueueBar(
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(CARD)
-            .clickable(onClick = onOpen)
+            .clickable(role = Role.Button, onClick = onOpen)
             .padding(horizontal = 14.dp, vertical = 9.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -122,16 +122,13 @@ internal fun RecognitionQueueScreen(
                     text = "识别队列",
                     style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
                 )
-                Spacer(Modifier.height(6.dp))
-                BasicText(
-                    text = "排队 ${queue.queuedCount} 页 · 识别中 ${if (queue.running == null) 0 else 1} 页 · " +
-                        "已完成 ${queue.doneCount} 页 · 失败 ${queue.failedCount} 页",
-                    style = TextStyle(fontSize = 14.sp, color = MUTED),
-                )
-                BasicText(
-                    text = "应用在前台时继续识别；退到系统后台不保证继续推理。原乐谱已先归档。",
-                    style = TextStyle(fontSize = 12.sp, color = MUTED),
-                )
+                if (queue.jobs.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    BasicText(
+                        text = recognitionQueueSummary(queue),
+                        style = TextStyle(fontSize = 14.sp, color = MUTED),
+                    )
+                }
             }
             QueueAction("添加文件", primary = true, onClick = onAddFile)
             Spacer(Modifier.width(8.dp))
@@ -151,10 +148,28 @@ internal fun RecognitionQueueScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (queue.jobs.isEmpty()) {
-                BasicText(
-                    text = "还没有后台识别任务。点「添加文件」把图片/PDF 排进队列；PDF 的「全部页」在「识别导入」里。",
-                    style = TextStyle(fontSize = 13.sp, color = MUTED),
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CARD)
+                        .padding(horizontal = 24.dp, vertical = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    BasicText(
+                        text = "还没有识别任务",
+                        style = TextStyle(
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = INK,
+                        ),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    BasicText(
+                        text = "点「添加文件」选择图片或 PDF，识别进度和结果会显示在这里。",
+                        style = TextStyle(fontSize = 14.sp, color = MUTED),
+                    )
+                }
             }
             for (job in queue.jobs) {
                 QueueJobCard(
@@ -194,12 +209,14 @@ private fun QueueJobCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(3.dp))
-                BasicText(
-                    text = if (job.originalId == null) "原乐谱未归档" else "原乐谱已留存 · ${job.id}",
-                    style = TextStyle(fontSize = 12.sp, color = MUTED),
-                    maxLines = 1,
-                )
+                if (job.originalId != null) {
+                    Spacer(Modifier.height(3.dp))
+                    BasicText(
+                        text = "原乐谱已保存",
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                        maxLines = 1,
+                    )
+                }
             }
             Spacer(Modifier.width(10.dp))
             val color = when (job.status) {
@@ -253,7 +270,7 @@ private fun QueueJobCard(
             }
             else -> Unit
         }
-        if (job.message != null) {
+        if (job.message != null && job.status != RecognitionJobStatus.CANCELLED) {
             Spacer(Modifier.height(8.dp))
             BasicText(
                 text = job.message,
@@ -303,7 +320,7 @@ private fun QueueAction(
                     else -> DISABLED_BG
                 },
             )
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 13.dp, vertical = 8.dp),
         style = TextStyle(
             fontSize = 13.sp,
@@ -315,4 +332,19 @@ private fun QueueAction(
         ),
         maxLines = 1,
     )
+}
+
+/**
+ * 队列页的摘要只列出当前确有内容的阶段。空队列不再是一排「排队 0 页 ·
+ * 识别中 0 页 …」的实现态计数；全完成后也只说「已完成 N 页」。
+ */
+internal fun recognitionQueueSummary(queue: RecognitionQueue<*>): String {
+    val parts = buildList {
+        if (queue.queuedCount > 0) add("等待 ${queue.queuedCount} 页")
+        if (queue.running != null) add("识别中 1 页")
+        if (queue.doneCount > 0) add("已完成 ${queue.doneCount} 页")
+        if (queue.failedCount > 0) add("失败 ${queue.failedCount} 页")
+        if (queue.cancelledCount > 0) add("已取消 ${queue.cancelledCount} 页")
+    }
+    return parts.joinToString(" · ")
 }

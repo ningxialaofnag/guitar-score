@@ -1,6 +1,7 @@
 package com.guitarscore.app
 
 import com.guitarscore.app.omr.PickedRecognitionFile
+import com.guitarscore.app.omr.QueuedProofreading
 
 /** 应用内识别队列的任务状态。真后台（退到系统后台继续推理）不在本阶段范围。 */
 enum class RecognitionJobStatus(val label: String) {
@@ -218,4 +219,57 @@ fun recognitionProgressPercent(progress: String): Int {
         progress.startsWith("准备") -> 1
         else -> 5
     }
+}
+
+/**
+ * 隐藏验收入口 `--queue-demo` 用的固定样本：覆盖运行中、等待、已完成、失败四种
+ * 用户可见状态。只用于模拟器截图与无障碍走查，不会从用户界面进入，也不写入曲库。
+ */
+internal fun recognitionQueuePreviewDemo(): RecognitionQueue<QueuedProofreading> {
+    fun picked(name: String) = PickedRecognitionFile(name, ByteArray(0))
+    return RecognitionQueue(
+        jobs = listOf(
+            RecognitionJob(
+                id = "rq-preview-1",
+                file = picked("拉格玛（扫描）.pdf"),
+                pageIndex = 1,
+                pageCount = 3,
+                originalId = "orig-preview-1",
+                status = RecognitionJobStatus.RUNNING,
+                attempt = 1,
+                progress = "识别音符 12/30",
+            ),
+            RecognitionJob(
+                id = "rq-preview-2",
+                file = picked("拉格玛（扫描）.pdf"),
+                pageIndex = 2,
+                pageCount = 3,
+                originalId = "orig-preview-1",
+                status = RecognitionJobStatus.QUEUED,
+            ),
+            RecognitionJob(
+                id = "rq-preview-3",
+                file = picked("小步舞曲.pdf"),
+                pageIndex = 0,
+                pageCount = 1,
+                originalId = "orig-preview-2",
+                status = RecognitionJobStatus.DONE,
+                attempt = 1,
+                progress = "完成",
+                scoreId = "score-preview-3",
+            ),
+            RecognitionJob(
+                id = "rq-preview-4",
+                file = picked("练习曲照片.jpg"),
+                pageIndex = 0,
+                pageCount = 1,
+                originalId = "orig-preview-3",
+                status = RecognitionJobStatus.FAILED,
+                attempt = 1,
+                progress = "失败",
+                message = "没有找到五线谱。请换一张更清楚的照片再试。",
+            ),
+        ),
+        nextId = 10,
+    )
 }

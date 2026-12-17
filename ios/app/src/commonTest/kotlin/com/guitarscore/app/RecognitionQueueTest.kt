@@ -164,4 +164,36 @@ class RecognitionQueueTest {
         assertEquals(RecognitionJobStatus.QUEUED, queue.jobs.single().status)
         assertNull(queue.jobs.single().result)
     }
+
+    @Test
+    fun summaryOnlyNamesStagesThatActuallyHaveJobs() {
+        var queue = RecognitionQueue<String>()
+        assertEquals("", recognitionQueueSummary(queue))
+        queue = queue.enqueue(file(), 0, 1).first
+        assertEquals("等待 1 页", recognitionQueueSummary(queue))
+        val started = queue.startNext()
+        queue = started.first
+        assertEquals("识别中 1 页", recognitionQueueSummary(queue))
+        val running = assertNotNull(started.second)
+        queue = queue.fail(running.id, "未检测到五线谱")
+        assertEquals("失败 1 页", recognitionQueueSummary(queue))
+        queue = queue.retry(running.id).startNext().first
+        queue = queue.complete(running.id, "result", "mx-1")
+        assertEquals("已完成 1 页", recognitionQueueSummary(queue))
+    }
+
+    @Test
+    fun queuePreviewCoversAllUserVisibleStages() {
+        val queue = recognitionQueuePreviewDemo()
+        assertEquals(4, queue.jobs.size)
+        assertEquals(1, queue.queuedCount)
+        assertEquals(1, queue.doneCount)
+        assertEquals(1, queue.failedCount)
+        assertNotNull(queue.running)
+        assertEquals("等待 1 页 · 识别中 1 页 · 已完成 1 页 · 失败 1 页", recognitionQueueSummary(queue))
+        // 预览任务不带真实文件字节：只能走固定状态展示，不触发真实识别或写库。
+        assertTrue(queue.jobs.all { it.result == null })
+        assertTrue(queue.jobs.all { it.file.bytes.isEmpty() })
+        assertTrue(queue.jobs.any { it.message?.contains("五线谱") == true })
+    }
 }

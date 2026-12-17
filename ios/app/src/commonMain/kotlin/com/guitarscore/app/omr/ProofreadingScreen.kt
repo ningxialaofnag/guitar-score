@@ -55,10 +55,17 @@ import com.guitarscore.app.ACCENT
 import com.guitarscore.app.CARD
 import com.guitarscore.app.DISABLED_BG
 import com.guitarscore.app.DISABLED_FG
+import com.guitarscore.app.ERROR
 import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
+import com.guitarscore.app.ON_ACCENT
 import com.guitarscore.app.PAPER
+import com.guitarscore.app.PaperWorkbench
 import com.guitarscore.app.ScoreExportResult
+import com.guitarscore.app.SOFT_BG
+import com.guitarscore.app.SOFT_FG
+import com.guitarscore.app.SUCCESS
+import com.guitarscore.app.WARNING
 import com.guitarscore.app.exportMusicXmlFile
 import com.guitarscore.app.musicXmlExportFileName
 import com.guitarscore.app.playback.PlaybackAudioSynth
@@ -89,13 +96,6 @@ import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-
-private val ERROR_COLOR = Color(0xFFB3261E)
-private val WARN_COLOR = Color(0xFF8A5A00)
-private val INFO_COLOR = Color(0xFF2F5D8A)
-private val OK_COLOR = Color(0xFF2E6B3F)
-private val SOFT_BG = Color(0xFFF2EBDD)
-private val SOFT_FG = Color(0xFF6F5A45)
 
 @Composable
 internal fun ProofreadingScreen(
@@ -239,34 +239,38 @@ internal fun ProofreadingScreen(
             is OmrUiState.Running -> RunningPanel(state)
             is OmrUiState.QualityGate -> QualityGatePanel(state, onReprocessPage = onReprocessPage)
             is OmrUiState.Failed -> FailedPanel(state, onRetry = onRetry, onBack = onBack)
-            is OmrUiState.Ready -> DirectProofreadingPanel(
-                state = state,
-                onSetNoteDuration = onSetNoteDuration,
-                onShiftNoteDiatonic = onShiftNoteDiatonic,
-                onMoveNoteOnset = onMoveNoteOnset,
-                onSetManualFingering = onSetManualFingering,
-                onSetHarmony = onSetHarmony,
-                onDeleteHarmony = onDeleteHarmony,
-                onSetKeySignature = onSetKeySignature,
-                onSetTimeSignature = onSetTimeSignature,
-                onFillMeasureGap = onFillMeasureGap,
-                onToggleAutoRepair = onToggleAutoRepair,
-                onDeleteNote = onDeleteNote,
-                onSplitMeasure = onSplitMeasure,
-                onMergeMeasure = onMergeMeasure,
-                onInsertNote = onInsertNote,
-                onInsertRest = onInsertRest,
-                onReplaceNoteWithRest = onReplaceNoteWithRest,
-                onReplaceRestWithFirstNote = onReplaceRestWithFirstNote,
-                onAddSlur = onAddSlur,
-                onDeleteSlur = onDeleteSlur,
-                onSetSlurKind = onSetSlurKind,
-                onAddTie = onAddTie,
-                onDeleteTie = onDeleteTie,
-                onDeleteTieLink = onDeleteTieLink,
-                showTabRhythm = showTabRhythm,
-                modifier = Modifier.fillMaxSize(),
-            )
+            // R12：外面的标题/状态是一般界面，跟随明暗；白纸校对台本身固定浅色，
+            // 像一张放在深色桌面上的纸。只有校对台这一块把语义色锁回浅色。
+            is OmrUiState.Ready -> PaperWorkbench {
+                DirectProofreadingPanel(
+                    state = state,
+                    onSetNoteDuration = onSetNoteDuration,
+                    onShiftNoteDiatonic = onShiftNoteDiatonic,
+                    onMoveNoteOnset = onMoveNoteOnset,
+                    onSetManualFingering = onSetManualFingering,
+                    onSetHarmony = onSetHarmony,
+                    onDeleteHarmony = onDeleteHarmony,
+                    onSetKeySignature = onSetKeySignature,
+                    onSetTimeSignature = onSetTimeSignature,
+                    onFillMeasureGap = onFillMeasureGap,
+                    onToggleAutoRepair = onToggleAutoRepair,
+                    onDeleteNote = onDeleteNote,
+                    onSplitMeasure = onSplitMeasure,
+                    onMergeMeasure = onMergeMeasure,
+                    onInsertNote = onInsertNote,
+                    onInsertRest = onInsertRest,
+                    onReplaceNoteWithRest = onReplaceNoteWithRest,
+                    onReplaceRestWithFirstNote = onReplaceRestWithFirstNote,
+                    onAddSlur = onAddSlur,
+                    onDeleteSlur = onDeleteSlur,
+                    onSetSlurKind = onSetSlurKind,
+                    onAddTie = onAddTie,
+                    onDeleteTie = onDeleteTie,
+                    onDeleteTieLink = onDeleteTieLink,
+                    showTabRhythm = showTabRhythm,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 }
@@ -314,7 +318,13 @@ internal fun OmrLeaveConfirmDialog(
             ) {
                 PillButton("继续校对", enabled = true, onClick = onStay)
                 Spacer(Modifier.width(8.dp))
-                PillButton(leaveLabel, enabled = true, onClick = onLeave, background = Color(0xFFB3261E))
+                PillButton(
+                    leaveLabel,
+                    enabled = true,
+                    onClick = onLeave,
+                    background = Color(0xFFB3261E),
+                    contentColor = Color.White,
+                )
             }
         }
     }
@@ -326,7 +336,7 @@ private fun PillButton(
     enabled: Boolean,
     onClick: () -> Unit,
     background: Color = ACCENT,
-    contentColor: Color = Color.White,
+    contentColor: Color = ON_ACCENT,
 ) {
     BasicText(
         text = text,
@@ -405,7 +415,7 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
             if (quality.warnings.isEmpty()) {
                 BasicText(
                     text = "这张谱面看起来很清楚",
-                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = OK_COLOR),
+                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = SUCCESS),
                 )
                 Spacer(Modifier.height(10.dp))
                 BasicText(
@@ -415,7 +425,7 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
             } else {
                 BasicText(
                     text = "这张照片可能不够清楚",
-                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = WARN_COLOR),
+                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = WARNING),
                 )
                 Spacer(Modifier.height(10.dp))
                 for (warning in quality.warnings) {
@@ -481,7 +491,7 @@ private fun FailedPanel(state: OmrUiState.Failed, onRetry: () -> Unit, onBack: (
     ) {
         BasicText(
             text = "识别失败",
-            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = ERROR_COLOR),
+            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = ERROR),
         )
         Spacer(Modifier.height(10.dp))
         BasicText(

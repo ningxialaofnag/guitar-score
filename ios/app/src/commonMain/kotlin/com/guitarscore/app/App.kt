@@ -200,6 +200,12 @@ object LaunchArguments {
     /** 调试/验收：`--omr-preview-auto` 配合 `--omr-preview` 在检查页停一会儿后自动开始识别（无头验证检查页→校对页用）。 */
     const val OMR_PREVIEW_AUTO_FLAG = "--omr-preview-auto"
 
+    /** 调试/验收：启动直接打开空的「识别队列」页。 */
+    const val QUEUE_FLAG = "--queue"
+
+    /** 调试/验收：打开「识别队列」并展示运行中/等待/已完成/失败的固定样本。 */
+    const val QUEUE_DEMO_FLAG = "--queue-demo"
+
     /** 调试/验收：启动直接打开「识别导入」来源选择页（文件/相册/相机）。 */
     const val IMPORT_SOURCE_FLAG = "--import-source"
 
@@ -294,6 +300,12 @@ object LaunchArguments {
 
     /** 调试/验收用：`--omr-preview-auto` 检查页停留后自动继续识别。 */
     fun parseOmrPreviewAuto(args: List<String>): Boolean = OMR_PREVIEW_AUTO_FLAG in args
+
+    /** 调试/验收用：`--queue` 打开空队列，`--queue-demo` 打开带四态样本的队列。 */
+    fun parseQueueOpen(args: List<String>): Boolean =
+        QUEUE_FLAG in args || QUEUE_DEMO_FLAG in args
+
+    fun parseQueueDemo(args: List<String>): Boolean = QUEUE_DEMO_FLAG in args
 
     /** 调试/验收用：`--import-source` 打开来源选择页（文件/相册/相机）。 */
     fun parseImportChooser(args: List<String>): Boolean = IMPORT_SOURCE_FLAG in args
@@ -406,6 +418,8 @@ fun GuitarScoreApp(
     initialOmrPreview: Boolean = false,
     initialOmrPreviewAuto: Boolean = false,
     initialImportChooser: Boolean = false,
+    initialQueue: Boolean = false,
+    initialQueueDemo: Boolean = false,
     initialImportSource: RecognitionSource? = null,
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
@@ -443,6 +457,8 @@ fun GuitarScoreApp(
             initialOmrPreview = initialOmrPreview,
             initialOmrPreviewAuto = initialOmrPreviewAuto,
             initialImportChooser = initialImportChooser,
+            initialQueue = initialQueue,
+            initialQueueDemo = initialQueueDemo,
             initialImportSource = initialImportSource,
             initialScanDemo = initialScanDemo,
             initialOriginalDemo = initialOriginalDemo,
@@ -485,6 +501,8 @@ private fun GuitarScoreAppContent(
     initialOmrPreview: Boolean = false,
     initialOmrPreviewAuto: Boolean = false,
     initialImportChooser: Boolean = false,
+    initialQueue: Boolean = false,
+    initialQueueDemo: Boolean = false,
     initialImportSource: RecognitionSource? = null,
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
@@ -528,10 +546,15 @@ private fun GuitarScoreAppContent(
     var pendingOmrLeave by remember { mutableStateOf<OmrPendingLeave?>(null) }
     // G-2：应用内后台识别队列。队列活在根组合作用域里，离开校对页也继续跑；
     // 退出 App 不保证继续（iOS 的系统后台限制），原乐谱在入队时已归档。
-    var recognitionQueue by remember { mutableStateOf(RecognitionQueue<QueuedProofreading>()) }
+    var recognitionQueue by remember {
+        mutableStateOf(
+            if (initialQueueDemo) recognitionQueuePreviewDemo()
+            else RecognitionQueue<QueuedProofreading>(),
+        )
+    }
     var queueWorker by remember { mutableStateOf<Job?>(null) }
     var queueCurrentJob by remember { mutableStateOf<Job?>(null) }
-    var showQueue by remember { mutableStateOf(false) }
+    var showQueue by remember { mutableStateOf(initialQueue || initialQueueDemo) }
     // T-0507：识别导入来源选择（文件/相册/相机）与来源错误提示。
     var importChooser by remember { mutableStateOf(initialImportChooser || initialImportSource != null) }
     var importError by remember { mutableStateOf<String?>(null) }
@@ -1210,7 +1233,6 @@ private fun GuitarScoreAppContent(
     val activeOmr = omrState
     if (activeOmr != null) {
         Box(Modifier.fillMaxSize()) {
-        PaperWorkbench {
         ProofreadingScreen(
             state = activeOmr,
             onCancel = {
@@ -1641,7 +1663,6 @@ private fun GuitarScoreAppContent(
             },
             showTabRhythm = showTabRhythm,
         )
-        }
         val pending = pendingOmrLeave
         if (pending != null && activeOmr is OmrUiState.Ready) {
             val title: String
