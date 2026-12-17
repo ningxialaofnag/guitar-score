@@ -18,6 +18,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent.parent
 ASSETS = REPO / "ios" / "Assets.xcassets"
+ANDROID_RES = REPO / "android" / "app" / "src" / "main" / "res"
+ANDROID_ICON_DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
 SS = 4  # 超采样，最后 LANCZOS 缩回真实尺寸
 SIZE = 1024
@@ -174,6 +176,69 @@ def app_icon():
         '  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n', encoding="utf-8")
 
 
+def android_icon():
+    """同一枚六线谱拨片图标落到 Android：传统密度图 + API 26 自适应图标。
+
+    自适应图标的 108dp 画布只有中央 66dp 是各厂商遮罩的安全区。直接把 1024
+    方图缩进去会被圆形/圆角遮罩切掉弦线，所以前景从同一枚 `draw_mark` 的透明
+    墨迹裁出来，按安全圆半径收小后居中；背景单独生成暖墨渐变，让系统自己做
+    视差与遮罩。单色层给 Android 13 的主题图标用，系统只取 alpha 再着色，因此
+    把半透明的谱线提成实色，避免主题图标里谱线发灰。
+    """
+    icon_dir = ASSETS / "AppIcon.appiconset"
+    with Image.open(icon_dir / "AppIcon-1024.png") as source:
+        legacy = source.convert("RGB")
+
+    # API 26 以下/个别启动器读的传统图标（minSdk 26，尺寸表仍保持全套）
+    for density, px in ANDROID_ICON_DENSITIES.items():
+        out = ANDROID_RES / f"mipmap-{density}"
+        out.mkdir(parents=True, exist_ok=True)
+        legacy.resize((px, px), Image.Resampling.LANCZOS).save(
+            out / "ic_launcher.png", optimize=True
+        )
+
+    # 自适应前景：与 iOS 图标同一枚墨迹，缩到 66dp 安全圆内（留 6px 边）
+    mark = draw_mark(SIZE, "icon")
+    bbox = mark.getchannel("A").getbbox()
+    if bbox is None:
+        raise RuntimeError("brand mark is empty")
+    mark = mark.crop(bbox)
+    safe_radius = 126.0
+    # draw_mark 的墨迹最远点约为 bbox 宽度的 0.562 倍（实测 464.9 / 829）
+    width = int(safe_radius / 0.562)
+    height = round(mark.height * width / mark.width)
+    mark = mark.resize((width, height), Image.Resampling.LANCZOS)
+    foreground = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
+    foreground.alpha_composite(mark, ((432 - width) // 2, (432 - height) // 2))
+
+    drawable = ANDROID_RES / "drawable-xxxhdpi"
+    drawable.mkdir(parents=True, exist_ok=True)
+    foreground.save(drawable / "ic_launcher_foreground.png", optimize=True)
+
+    # 自适应背景：和 iOS 同一个暖墨渐变；铺满 108dp 视口
+    gradient_field(432, 432).convert("RGB").save(
+        drawable / "ic_launcher_background.png", optimize=True
+    )
+
+    # 主题图标（Android 13+）：只使用 alpha，把半透明谱线提成实色
+    alpha = foreground.getchannel("A").point(lambda a: 255 if a > 16 else 0)
+    monochrome = Image.new("RGBA", foreground.size, (255, 255, 255, 0))
+    monochrome.putalpha(alpha)
+    monochrome.save(drawable / "ic_launcher_monochrome.png", optimize=True)
+
+    v26 = ANDROID_RES / "mipmap-anydpi-v26"
+    v26.mkdir(parents=True, exist_ok=True)
+    (v26 / "ic_launcher.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <background android:drawable="@drawable/ic_launcher_background" />\n'
+        '    <foreground android:drawable="@drawable/ic_launcher_foreground" />\n'
+        '    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />\n'
+        '</adaptive-icon>\n',
+        encoding="utf-8",
+    )
+
+
 def launch_logo(mode: str):
     """启动品牌：拨片音符 + 宋体字标 + Avenir 小字。1x/2x/3x 分开渲染。
 
@@ -278,9 +343,10 @@ def main():
     ASSETS.mkdir(parents=True, exist_ok=True)
     write_contents()
     app_icon()
+    android_icon()
     launch_logo("light")
     launch_logo("dark")
-    print("wrote", ASSETS)
+    print("wrote", ASSETS, "and", ANDROID_RES)
 
 
 if __name__ == "__main__":

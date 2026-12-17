@@ -141,6 +141,8 @@ import kotlin.time.TimeSource
  * 任何坐标/指法/音高都不在这里算——那些全在 core/ 与 LayoutResult 里。
  */
 
+enum class OmrDemoState { RUNNING, FAILED }
+
 /**
  * 启动参数的解析：`--open <曲库 id>` 直接打开某首曲子（默认停在曲库）。
  *
@@ -199,6 +201,9 @@ object LaunchArguments {
 
     /** 调试/验收：`--omr-preview-auto` 配合 `--omr-preview` 在检查页停一会儿后自动开始识别（无头验证检查页→校对页用）。 */
     const val OMR_PREVIEW_AUTO_FLAG = "--omr-preview-auto"
+
+    /** 调试/验收：`--omr-demo-state running|failed` 配合 `--omr-demo` 停在识别中/失败页（深色外观截图用）。 */
+    const val OMR_DEMO_STATE_FLAG = "--omr-demo-state"
 
     /** 调试/验收：启动直接打开空的「识别队列」页。 */
     const val QUEUE_FLAG = "--queue"
@@ -300,6 +305,17 @@ object LaunchArguments {
 
     /** 调试/验收用：`--omr-preview-auto` 检查页停留后自动继续识别。 */
     fun parseOmrPreviewAuto(args: List<String>): Boolean = OMR_PREVIEW_AUTO_FLAG in args
+
+    /** 调试/验收用：`--omr-demo-state <running|failed>`；其它值不进入任何演示态。 */
+    fun parseOmrDemoState(args: List<String>): OmrDemoState? {
+        val index = args.indexOf(OMR_DEMO_STATE_FLAG)
+        if (index < 0) return null
+        return when (args.getOrNull(index + 1)) {
+            "running" -> OmrDemoState.RUNNING
+            "failed" -> OmrDemoState.FAILED
+            else -> null
+        }
+    }
 
     /** 调试/验收用：`--queue` 打开空队列，`--queue-demo` 打开带四态样本的队列。 */
     fun parseQueueOpen(args: List<String>): Boolean =
@@ -417,6 +433,7 @@ fun GuitarScoreApp(
     initialOmrPage: Int = 0,
     initialOmrPreview: Boolean = false,
     initialOmrPreviewAuto: Boolean = false,
+    initialOmrDemoState: OmrDemoState? = null,
     initialImportChooser: Boolean = false,
     initialQueue: Boolean = false,
     initialQueueDemo: Boolean = false,
@@ -456,6 +473,7 @@ fun GuitarScoreApp(
             initialOmrPage = initialOmrPage,
             initialOmrPreview = initialOmrPreview,
             initialOmrPreviewAuto = initialOmrPreviewAuto,
+            initialOmrDemoState = initialOmrDemoState,
             initialImportChooser = initialImportChooser,
             initialQueue = initialQueue,
             initialQueueDemo = initialQueueDemo,
@@ -500,6 +518,7 @@ private fun GuitarScoreAppContent(
     initialOmrPage: Int = 0,
     initialOmrPreview: Boolean = false,
     initialOmrPreviewAuto: Boolean = false,
+    initialOmrDemoState: OmrDemoState? = null,
     initialImportChooser: Boolean = false,
     initialQueue: Boolean = false,
     initialQueueDemo: Boolean = false,
@@ -1061,6 +1080,23 @@ private fun GuitarScoreAppContent(
 
     LaunchedEffect(initialOmrDemo) {
         if (initialOmrDemo) {
+            when (initialOmrDemoState) {
+                OmrDemoState.RUNNING -> {
+                    omrState = OmrUiState.Running(
+                        "拉格玛（扫描）.pdf", initialOmrPage.coerceIn(0, 2), 3,
+                        "识别音符 12/30 · 57%",
+                    )
+                    return@LaunchedEffect
+                }
+                OmrDemoState.FAILED -> {
+                    omrState = OmrUiState.Failed(
+                        "拉格玛（扫描）.pdf", initialOmrPage.coerceIn(0, 2), 3,
+                        "无法读取这张图片，文件可能已损坏。",
+                    )
+                    return@LaunchedEffect
+                }
+                null -> Unit
+            }
             val bytes = readBundledAsset("TestPages/omr-page.png")
             if (bytes == null) {
                 libraryError = "演示页缺失：TestPages/omr-page.png"

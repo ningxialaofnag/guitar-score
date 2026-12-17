@@ -182,6 +182,22 @@ class LaunchArgumentsTest {
     }
 
     @Test
+    fun parses_omr_demo_state_only_for_known_states() {
+        assertEquals(
+            OmrDemoState.RUNNING,
+            LaunchArguments.parseOmrDemoState(listOf("--omr-demo", "--omr-demo-state", "running")),
+        )
+        assertEquals(
+            OmrDemoState.FAILED,
+            LaunchArguments.parseOmrDemoState(listOf("--omr-demo", "--omr-demo-state", "failed")),
+        )
+        assertNull(LaunchArguments.parseOmrDemoState(listOf("--omr-demo", "--omr-demo-state", "ready")))
+        assertNull(LaunchArguments.parseOmrDemoState(listOf("--omr-demo", "--omr-demo-state")))
+        assertNull(LaunchArguments.parseOmrDemoState(listOf("--omr-demo")))
+        assertNull(LaunchArguments.parseOmrDemoState(emptyList()))
+    }
+
+    @Test
     fun parses_queue_preview_flags() {
         assertTrue(LaunchArguments.parseQueueOpen(listOf("--queue")))
         assertTrue(LaunchArguments.parseQueueOpen(listOf("--queue-demo")))

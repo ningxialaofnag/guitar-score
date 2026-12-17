@@ -64,12 +64,14 @@ import com.guitarscore.app.PaperWorkbench
 import com.guitarscore.app.SOFT_BG
 import com.guitarscore.app.SOFT_FG
 import com.guitarscore.app.SUCCESS
+import com.guitarscore.app.TRACK
 import com.guitarscore.app.WARNING
 import com.guitarscore.app.musicXmlExportFileName
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackPlayer
 import com.guitarscore.app.playback.PlaybackState
 import com.guitarscore.app.playback.createPlaybackAudio
+import com.guitarscore.app.recognitionProgressPercent
 import com.guitarscore.contract.BoundingBox
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringSource
@@ -451,6 +453,7 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
 @Composable
 private fun RunningPanel(state: OmrUiState.Running) {
     val loadingQueuedResult = state.progress.startsWith("正在载入")
+    val progressPercent = recognitionProgressPercent(state.progress)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -467,6 +470,21 @@ private fun RunningPanel(state: OmrUiState.Running) {
         if (!loadingQueuedResult) {
             Spacer(Modifier.height(10.dp))
             BasicText(text = state.progress, style = TextStyle(fontSize = 15.sp, color = ACCENT))
+            Spacer(Modifier.height(18.dp))
+            Box(
+                modifier = Modifier
+                    .width(360.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(TRACK),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(progressPercent / 100f)
+                        .background(ACCENT),
+                )
+            }
         }
         Spacer(Modifier.height(14.dp))
         BasicText(

@@ -14,6 +14,7 @@ import json
 import plistlib
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from PIL import Image, ImageChops
@@ -22,6 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 IOS = ROOT / "ios"
 ASSETS = IOS / "Assets.xcassets"
 INFO = IOS / "host" / "Info.plist"
+ANDROID_MAIN = ROOT / "android" / "app" / "src" / "main"
+ANDROID_RES = ANDROID_MAIN / "res"
+ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+ANDROID_DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
 failures = 0
 
@@ -76,6 +81,49 @@ def check_sources() -> None:
     check(launch.get("UIImageName") == "LaunchLogo", "Info.plist UILaunchScreen 引用字标资产")
 
 
+def check_android_sources() -> None:
+    print("Android 启动器图标")
+    manifest = ET.parse(ANDROID_MAIN / "AndroidManifest.xml").getroot()
+    application = manifest.find("application")
+    check(application is not None and application.get(ANDROID_NS + "icon") == "@mipmap/ic_launcher",
+          "AndroidManifest 的 application 指向 @mipmap/ic_launcher")
+
+    adaptive = ET.parse(ANDROID_RES / "mipmap-anydpi-v26" / "ic_launcher.xml").getroot()
+    check(adaptive.tag == "adaptive-icon", "API 26 ic_launcher 是 adaptive-icon")
+    for layer in ("background", "foreground", "monochrome"):
+        el = adaptive.find(layer)
+        check(el is not None and el.get(ANDROID_NS + "drawable") == f"@drawable/ic_launcher_{layer}",
+              f"自适应图标声明 {layer} → @drawable/ic_launcher_{layer}")
+
+    for density, px in ANDROID_DENSITIES.items():
+        f = ANDROID_RES / f"mipmap-{density}" / "ic_launcher.png"
+        img = png(f)
+        check(img.size == (px, px) and img.mode == "RGB", f"传统 mipmap {density}：{px}×{px} RGB")
+
+    drawable = ANDROID_RES / "drawable-xxxhdpi"
+    fg = png(drawable / "ic_launcher_foreground.png")
+    check(fg.size == (432, 432) and fg.mode == "RGBA", "自适应前景 432×432 RGBA")
+    alpha = fg.getchannel("A")
+    corners = [alpha.getpixel(pt) for pt in ((0, 0), (431, 0), (0, 431), (431, 431))]
+    check(all(a == 0 for a in corners), "自适应前景四角透明，背景层能透出")
+    ap = alpha.load()
+    farthest = 0.0
+    for y in range(432):
+        for x in range(432):
+            if ap[x, y] > 16:
+                farthest = max(farthest, ((x - 215.5) ** 2 + (y - 215.5) ** 2) ** 0.5)
+    check(0 < farthest <= 132.0, f"前景墨迹落在 66dp 安全圆内（最远 {farthest:.1f}px ≤ 132px）")
+
+    bg = png(drawable / "ic_launcher_background.png")
+    check(bg.size == (432, 432) and bg.mode == "RGB", "自适应背景 432×432 RGB")
+    check(bg.getpixel((0, 0)) != bg.getpixel((216, 216)), "自适应背景是暖墨渐变而非纯色占位")
+    mono = png(drawable / "ic_launcher_monochrome.png")
+    check(mono.size == (432, 432) and mono.mode == "RGBA", "主题图标单色层 432×432 RGBA")
+    hist = mono.getchannel("A").histogram()
+    mono_values = {i for i, count in enumerate(hist) if count}
+    check(mono_values == {0, 255}, "主题图标层 alpha 只有透明/实色，系统着色不出现半透明灰线")
+
+
 def check_built_app(app: Path) -> None:
     print(f"构建产物 {app}")
     info = plistlib.loads((app / "Info.plist").read_bytes())
@@ -106,6 +154,7 @@ def check_built_app(app: Path) -> None:
 
 def main() -> int:
     check_sources()
+    check_android_sources()
     if len(sys.argv) > 1:
         check_built_app(Path(sys.argv[1]))
     print("PASS" if failures == 0 else f"FAIL: {failures} 项")
