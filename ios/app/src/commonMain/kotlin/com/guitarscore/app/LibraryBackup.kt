@@ -16,6 +16,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - SourceLink 链接表；
  * - 批注（原文 `.msa` 文本）与用户偏好（显示、演奏、主题与曲名语言）。
  * - R35：用户伴奏音频的原始字节、显示名与翻页点（旧备份没有 AUDIO 记录）。
+ * - R50：R49 保存的指法编辑操作序列（旧备份没有 FINGERING 记录）。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -75,6 +76,10 @@ object LibraryBackup {
             if (scoreId.isEmpty() || page < 0) continue
             appendLine("POSITION ${b64(scoreId)} $page")
         }
+        for ((scoreId, text) in bundle.fingeringEdits.entries.sortedBy { it.key }) {
+            if (scoreId.isEmpty() || text.isBlank()) continue
+            appendLine("FINGERING ${b64(scoreId)} ${b64(text.encodeToByteArray())}")
+        }
         if (bundle.metadata.isNotEmpty()) {
             appendLine("METADATA ${b64(encodeScoreMetadataOverrides(bundle.metadata).encodeToByteArray())}")
         }
@@ -106,6 +111,7 @@ object LibraryBackup {
         val annotations = ArrayList<BackupAnnotation>()
         val bookmarks = LinkedHashMap<String, Set<Int>>()
         val positions = LinkedHashMap<String, Int>()
+        val fingeringEdits = LinkedHashMap<String, String>()
         var metadata: Map<String, ScoreMetadataOverride> = emptyMap()
         val setlists = ArrayList<Setlist>()
         val audioTracks = ArrayList<BackupAudioTrack>()
@@ -200,6 +206,15 @@ object LibraryBackup {
                     require(page >= 0) { "bad position page" }
                     positions[scoreId] = page
                 }
+                "FINGERING" -> {
+                    require(parts.size == 3) { "bad FINGERING" }
+                    val scoreId = unb64Text(parts[1])
+                    require(scoreId.isNotEmpty()) { "empty fingering score id" }
+                    val text = unb64(parts[2]).decodeToString()
+                    val ops = decodeFingeringEditLog(text)
+                    require(ops.isNotEmpty()) { "bad fingering edit log" }
+                    fingeringEdits[scoreId] = encodeFingeringEditLog(ops)
+                }
                 "METADATA" -> {
                     require(parts.size == 2) { "bad METADATA" }
                     metadata = decodeScoreMetadataOverridesStrict(
@@ -256,6 +271,7 @@ object LibraryBackup {
             settings = settings,
             bookmarks = bookmarks,
             positions = positions,
+            fingeringEdits = fingeringEdits,
             metadata = metadata,
             setlists = setlists,
             audioTracks = audioTracks,
@@ -307,6 +323,12 @@ object LibraryBackup {
             ),
             bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()),
             positions = decodeReaderPositions(settings.loadReaderPositions()),
+            fingeringEdits = settings.loadAllFingeringEditLogs().entries.mapNotNull { (scoreId, text) ->
+                if (scoreId.isBlank()) return@mapNotNull null
+                val ops = decodeFingeringEditLog(text)
+                if (ops.isEmpty()) return@mapNotNull null
+                scoreId to encodeFingeringEditLog(ops)
+            }.toMap(),
             metadata = decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
             setlists = decodeSetlists(settings.loadSetlists()),
             audioTracks = audioTracks.entries.sortedBy { it.key }.mapNotNull { (scoreId, track) ->
@@ -410,6 +432,22 @@ object LibraryBackup {
         if (restoredBookmarks > 0) {
             runCatching { settings.saveReaderBookmarks(encodeReaderBookmarks(mergedBookmarks)) }
                 .onFailure { errors.add("书签：${it.message ?: "保存失败"}") }
+        }
+        // R50：R49 保存的指法操作序列也跟谱走。备份明确带到的覆盖本机同名记录；
+        // 备份没提到的曲目保留本机原记录。旧 score id 迁移过的记录改写到新 id。
+        var restoredFingeringEdits = 0
+        for ((oldScoreId, text) in bundle.fingeringEdits) {
+            val ops = decodeFingeringEditLog(text)
+            if (oldScoreId.isBlank() || ops.isEmpty()) {
+                errors.add("指法修改 ${oldScoreId.ifBlank { "（无曲目）" }}：格式损坏")
+                continue
+            }
+            val mappedScoreId = scoreIdMap[oldScoreId] ?: oldScoreId
+            runCatching { settings.saveFingeringEditLog(mappedScoreId, encodeFingeringEditLog(ops)) }
+                .onSuccess {
+                    if (it) restoredFingeringEdits += 1 else errors.add("指法修改 ${oldScoreId}：写入失败")
+                }
+                .onFailure { errors.add("指法修改 ${oldScoreId}：${it.message ?: "写入失败"}") }
         }
         // R18：阅读位置跟谱走。备份里明确带到的位置覆盖本地；未提到的曲目保持原进度。
         var restoredPositions = 0
@@ -549,6 +587,7 @@ object LibraryBackup {
             errors = errors,
             bookmarks = restoredBookmarks,
             positions = restoredPositions,
+            fingeringEdits = restoredFingeringEdits,
             metadata = restoredMetadata,
             setlists = restoredSetlists,
             audioTracks = restoredAudioTracks,
@@ -615,6 +654,8 @@ data class BackupBundle(
     val bookmarks: Map<String, Set<Int>> = emptyMap(),
     /** R18：score id → 0 起上次阅读页号；旧备份没有这些记录时为空。 */
     val positions: Map<String, Int> = emptyMap(),
+    /** R50：score id → R49 指法编辑操作序列；旧备份没有这些记录时为空。 */
+    val fingeringEdits: Map<String, String> = emptyMap(),
     /** R21：score id → 用户改过的曲名 / 作曲家；旧备份没有此记录时为空。 */
     val metadata: Map<String, ScoreMetadataOverride> = emptyMap(),
     /** R22：用户建的曲目单；旧备份没有 SETLIST 记录时为空。 */
@@ -636,6 +677,8 @@ data class BackupRestoreReport(
     val bookmarks: Int = 0,
     /** R18：从备份覆盖写回的阅读位置条数。 */
     val positions: Int = 0,
+    /** R50：从备份写入的指法修改记录条数（按曲目计）。 */
+    val fingeringEdits: Int = 0,
     /** R21：从备份写回的乐谱信息（曲名 / 作曲家）条数。 */
     val metadata: Int = 0,
     /** R22：从备份写回的曲目单条数。 */

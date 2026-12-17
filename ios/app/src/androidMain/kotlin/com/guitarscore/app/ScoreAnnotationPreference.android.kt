@@ -104,6 +104,13 @@ private class AndroidScoreAnnotationSettings(
         return editor.commit()
     }
 
+    override fun loadAllFingeringEditLogs(): Map<String, String> =
+        prefs.all.entries.mapNotNull { (key, value) ->
+            if (!key.startsWith(FINGERING_EDIT_PREFIX)) return@mapNotNull null
+            val text = value as? String ?: return@mapNotNull null
+            key.removePrefix(FINGERING_EDIT_PREFIX) to text
+        }.toMap()
+
     override fun loadScoreMetadataOverrides(): String? =
         prefs.getString(SCORE_METADATA_OVERRIDES_KEY, null)
 

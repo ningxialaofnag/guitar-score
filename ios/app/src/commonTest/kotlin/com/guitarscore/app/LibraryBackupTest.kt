@@ -108,6 +108,15 @@ class LibraryBackupTest {
             ),
             bookmarks = mapOf("mx-1" to setOf(0, 2)),
             positions = mapOf("mx-1" to 3, "含 空格" to 0),
+            fingeringEdits = mapOf(
+                "mx-1" to encodeFingeringEditLog(
+                    listOf(
+                        FingeringEditOp.Apply("note-1", 3, 4, 1),
+                        FingeringEditOp.Lock("note-1"),
+                    ),
+                ),
+                "含 空格" to encodeFingeringEditLog(listOf(FingeringEditOp.Unlock("note-2"))),
+            ),
             metadata = mapOf(
                 "mx-1" to ScoreMetadataOverride(title = "月光练习曲", composer = ""),
                 "mx-2" to ScoreMetadataOverride(title = null, composer = " anonymous "),
@@ -141,6 +150,18 @@ class LibraryBackupTest {
         assertEquals("page", decoded.settings.loopModeWire)
         assertEquals(mapOf("mx-1" to setOf(0, 2)), decoded.bookmarks)
         assertEquals(mapOf("mx-1" to 3, "含 空格" to 0), decoded.positions)
+        assertEquals(
+            mapOf(
+                "mx-1" to encodeFingeringEditLog(
+                    listOf(
+                        FingeringEditOp.Apply("note-1", 3, 4, 1),
+                        FingeringEditOp.Lock("note-1"),
+                    ),
+                ),
+                "含 空格" to encodeFingeringEditLog(listOf(FingeringEditOp.Unlock("note-2"))),
+            ),
+            decoded.fingeringEdits,
+        )
         assertEquals(
             mapOf(
                 "mx-1" to ScoreMetadataOverride(title = "月光练习曲", composer = ""),
@@ -180,6 +201,9 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nAUDIO YQ== YQ== 1:x AQ==\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nAUDIO YQ== YQ== - !!!\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nAUDIO YQ== YQ== - AQ== extra\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nFINGERING YQ== !!!\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nFINGERING YQ== YQ== extra\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nFINGERING YQ== YQ==\n".encodeToByteArray()))
         assertNull(
             LibraryBackup.decode(
                 "GSBK1\nAUDIO YQ== YQ== - AQ==\nAUDIO YQ== YQ== - Ag==\n".encodeToByteArray(),
@@ -735,5 +759,95 @@ class LibraryBackupTest {
             listOf(setlistOriginalMemberId(restoredOriginal.id), "missing-score"),
             decodeSetlists(settings.loadSetlists()).single().scoreIds,
         )
+    }
+
+    @Test
+    fun collectBacksUpOnlyValidSavedFingeringEdits() {
+        val edited = listOf(
+            FingeringEditOp.Apply("note-1", 3, 4, 1),
+            FingeringEditOp.Lock("note-1"),
+        )
+        val other = listOf(FingeringEditOp.Unlock("note-2"))
+        val settings = InMemoryScoreAnnotationSettings(
+            initialFingeringEditLogs = mapOf(
+                "mx-a" to encodeFingeringEditLog(edited),
+                " " to encodeFingeringEditLog(other),
+                "mx-bad" to "GSF1\nA !!! 1 2 3\n",
+                "mx-empty" to "",
+            ),
+        )
+        val bundle = LibraryBackup.collect(
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertEquals(setOf("mx-a"), bundle.fingeringEdits.keys)
+        assertEquals(edited, decodeFingeringEditLog(bundle.fingeringEdits.getValue("mx-a")))
+        val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
+        assertEquals(edited, decodeFingeringEditLog(decoded.fingeringEdits.getValue("mx-a")))
+        // 旧备份没有 FINGERING 记录，仍是有效备份；收集时没有记录也不会凭空产生。
+        assertTrue(assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray())).fingeringEdits.isEmpty())
+        assertTrue(
+            LibraryBackup.collect(
+                library = UserLibrary(BackupMemoryUserStore()),
+                originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+                annotationStore = BackupMemoryAnnotationStore(),
+                settings = InMemoryScoreAnnotationSettings(),
+            ).fingeringEdits.isEmpty(),
+        )
+    }
+
+    @Test
+    fun restoreFingeringFollowsMigratedScoreIdAndKeepsUnmentionedLocalOnes() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val legacyId = "旧#指法"
+        val localLog = encodeFingeringEditLog(listOf(FingeringEditOp.Lock("local-note")))
+        val backupLog = encodeFingeringEditLog(
+            listOf(
+                FingeringEditOp.Apply("legacy-note", 3, 4, 1),
+                FingeringEditOp.Lock("legacy-note"),
+            ),
+        )
+        val settings = InMemoryScoreAnnotationSettings(
+            initialFingeringEditLogs = mapOf("本地-保留" to localLog),
+        )
+        val library = UserLibrary(BackupMemoryUserStore())
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                scores = listOf(BackupScore(legacyId, withScoreId(scoreBytes, legacyId))),
+                fingeringEdits = mapOf(legacyId to backupLog),
+            ),
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.migratedScores)
+        assertEquals(1, report.fingeringEdits)
+        val imported = library.entries().single()
+        assertTrue(imported.id.startsWith("legacy-"), imported.id)
+        assertEquals(backupLog, settings.loadFingeringEditLog(imported.id))
+        assertEquals(localLog, settings.loadFingeringEditLog("本地-保留"))
+        assertNull(settings.loadFingeringEditLog(legacyId))
+    }
+
+    @Test
+    fun restoreMalformedFingeringLogIsReportedAndKeepsExistingRecord() {
+        val existing = encodeFingeringEditLog(listOf(FingeringEditOp.Apply("note-1", 2, 0, null)))
+        val settings = InMemoryScoreAnnotationSettings(
+            initialFingeringEditLogs = mapOf("mx-1" to existing),
+        )
+        val report = LibraryBackup.restore(
+            bundle = BackupBundle(fingeringEdits = mapOf("mx-1" to "GSF1\nA !!! 1 2 3\n")),
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertEquals(1, report.errors.size)
+        assertEquals(0, report.fingeringEdits)
+        assertEquals(existing, settings.loadFingeringEditLog("mx-1"))
     }
 }

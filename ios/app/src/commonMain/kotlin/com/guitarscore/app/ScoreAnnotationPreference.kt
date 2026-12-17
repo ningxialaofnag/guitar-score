@@ -110,6 +110,12 @@ interface ScoreAnnotationSettings {
     fun saveFingeringEditLog(scoreId: String, text: String?): Boolean = false
 
     /**
+     * R50：全部已保存的指法编辑记录（score id → [encodeFingeringEditLog] 文本），
+     * 供整库备份收集。与 [loadFingeringEditLog] 读的是同一份本机记录；没保存过时为空。
+     */
+    fun loadAllFingeringEditLogs(): Map<String, String> = emptyMap()
+
+    /**
      * R21：用户重命名过的曲名 / 作曲家（[encodeScoreMetadataOverrides] 文本）。
      * 只覆盖曲库显示，不改原始 MusicXML；没有覆盖时返回 null。
      */
@@ -392,6 +398,8 @@ class InMemoryScoreAnnotationSettings(
         }
         return true
     }
+
+    override fun loadAllFingeringEditLogs(): Map<String, String> = fingeringEditLogs.toMap()
 
     override fun loadScoreMetadataOverrides(): String? = scoreMetadataOverrides
 

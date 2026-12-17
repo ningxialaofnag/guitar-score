@@ -86,6 +86,8 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
         return true
     }
 
+    override fun loadAllFingeringEditLogs(): Map<String, String> = fingeringEditLogs.toMap()
+
     override fun loadScoreMetadataOverrides(): String? = scoreMetadataOverrides
 
     override fun saveScoreMetadataOverrides(text: String) {

@@ -115,6 +115,14 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         return true
     }
 
+    override fun loadAllFingeringEditLogs(): Map<String, String> =
+        defaults.dictionaryRepresentation().entries.mapNotNull { (key, value) ->
+            val name = key as? String ?: return@mapNotNull null
+            if (!name.startsWith(FINGERING_EDIT_PREFIX)) return@mapNotNull null
+            val text = value as? String ?: return@mapNotNull null
+            name.removePrefix(FINGERING_EDIT_PREFIX) to text
+        }.toMap()
+
     override fun loadScoreMetadataOverrides(): String? =
         defaults.stringForKey(SCORE_METADATA_OVERRIDES_KEY)
 

@@ -768,25 +768,27 @@ private fun GuitarScoreAppContent(
                             ),
                             readAudioBytes = { scoreId -> readScoreAudioTrackBytes(scoreId) },
                         )
-                        Triple(
-                            LibraryBackup.encode(bundle),
-                            bundle.scores.size,
-                            bundle.originals.size to bundle.audioTracks.size,
-                        )
+                        LibraryBackup.encode(bundle) to bundle
                     }
                 }
-                prepared.onSuccess { (bytes, scoreCount, counts) ->
-                    val (originalCount, audioCount) = counts
+                prepared.onSuccess { (bytes, bundle) ->
+                    val scoreCount = bundle.scores.size
+                    val originalCount = bundle.originals.size
+                    val audioCount = bundle.audioTracks.size
+                    val fingeringCount = bundle.fingeringEdits.size
                     exportMusicXmlFile("guitar-score-backup.gsbk", bytes) { outcome ->
                         backupBusy = false
                         backupMessage = when (outcome.result) {
                             ScoreExportResult.SAVED ->
-                                if (scoreCount == 0 && originalCount == 0 && audioCount == 0) {
-                                    "备份已保存；当前没有你导入的乐谱或原谱"
+                                if (scoreCount == 0 && originalCount == 0 && audioCount == 0 &&
+                                    fingeringCount == 0
+                                ) {
+                                    "备份已保存；当前没有你导入的乐谱、原谱或指法修改"
                                 } else {
                                     buildString {
                                         append("备份已保存：$scoreCount 首乐谱、$originalCount 份原谱")
                                         if (audioCount > 0) append("、$audioCount 段伴奏")
+                                        if (fingeringCount > 0) append("、$fingeringCount 份指法修改")
                                     }
                                 }
                             ScoreExportResult.CANCELLED -> "备份已取消"
@@ -858,6 +860,9 @@ private fun GuitarScoreAppContent(
                         append("已恢复备份：${report.scores} 首乐谱、${report.originals} 份原谱、")
                         append("${report.annotations} 份批注、${report.bookmarks} 个书签、")
                         append("${report.positions} 个阅读位置、${report.settings} 项设置")
+                        if (report.fingeringEdits > 0) {
+                            append("、${report.fingeringEdits} 份指法修改")
+                        }
                         if (report.metadata > 0) append("、${report.metadata} 条乐谱信息")
                         if (report.setlists > 0) append("、${report.setlists} 个曲目单")
                         if (report.audioTracks > 0) append("、${report.audioTracks} 段伴奏")
