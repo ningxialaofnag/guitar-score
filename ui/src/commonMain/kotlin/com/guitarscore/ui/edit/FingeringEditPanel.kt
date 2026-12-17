@@ -3,6 +3,7 @@ package com.guitarscore.ui.edit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -128,6 +129,10 @@ fun FingeringEditPanel(
     onSave: (() -> Unit)? = null,
     /** R49：点「完成」退出指法编辑；null 时不显示这个按钮。 */
     onDone: (() -> Unit)? = null,
+    /** R51：用户保存过指法（含纯固定/解固定记录），或本次有未保存改动。 */
+    hasSavedEdits: Boolean = false,
+    /** R51：点「恢复自动指法…」；null 时不显示这个入口（旧调用方与预览不受影响）。 */
+    onReset: (() -> Unit)? = null,
     onSelect: (String) -> Unit = {},
     onApply: (FingeringEditOptionView) -> Unit = {},
     onToggleLock: (String) -> Unit = {},
@@ -203,6 +208,23 @@ fun FingeringEditPanel(
                         ),
                     )
                 }
+            }
+        }
+        if (onReset != null && (dirty || hasSavedEdits || savedCount > 0)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button, onClick = onReset)
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText(
+                    text = "恢复自动指法…",
+                    style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.muted),
+                )
             }
         }
         Spacer(Modifier.height(10.dp))

@@ -5,6 +5,7 @@ import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditRow
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -161,6 +162,47 @@ class FingeringEditSaveTest {
             "无效操作跳过，有效的那一次仍重放；记录只留下真正生效的",
         )
         assertTrue(assertNotNull(second.assignmentFor(row.noteId)).user_modified)
+    }
+
+    @Test
+    fun reset_restores_the_auto_fingering_and_clears_all_saved_effects() {
+        val edited = loadHost()
+        val pristine = loadHost()
+        val (row, alternative) = alternativeOf(edited)
+        assertIs<FingeringEditResult.Applied>(
+            edited.applyFingering(
+                noteId = row.noteId,
+                stringNumber = alternative.stringNumber,
+                fret = alternative.fret,
+                leftFinger = alternative.leftFinger,
+            ),
+        )
+        val other = edited.rows().first { it.noteId != row.noteId }
+        assertEquals(true, edited.toggleLock(other.noteId))
+        assertTrue(edited.editLog().isNotEmpty())
+        assertTrue(edited.userModifiedCount() > 0)
+
+        assertTrue(edited.resetFingeringEdits())
+
+        // 改过的按法、显式固定、操作记录都不在了；逐行回到一份新开的自动指法。
+        assertEquals(emptyList(), edited.editLog(), "恢复后不应再留下可保存或会重放的旧操作")
+        assertEquals(0, edited.userModifiedCount())
+        assertEquals(pristine.rows(), edited.rows(), "恢复后每个音的弦、品、手指与标记都要回到自动解")
+        assertFalse(edited.isLocked(other.noteId), "手动固定也要被清掉")
+        assertEquals(pristine.document.pageCount, edited.document.pageCount)
+
+        // 不是「恢复后会话坏掉」：仍能继续改下一处，并从空记录重新开始。
+        val (rowAgain, alternativeAgain) = alternativeOf(edited)
+        assertIs<FingeringEditResult.Applied>(
+            edited.applyFingering(
+                noteId = rowAgain.noteId,
+                stringNumber = alternativeAgain.stringNumber,
+                fret = alternativeAgain.fret,
+                leftFinger = alternativeAgain.leftFinger,
+            ),
+        )
+        assertEquals(1, edited.editLog().size)
+        assertTrue(edited.userModifiedCount() > 0)
     }
 
     @Test

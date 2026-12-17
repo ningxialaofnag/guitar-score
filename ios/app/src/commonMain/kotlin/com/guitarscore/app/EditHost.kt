@@ -8,6 +8,7 @@ import com.guitarscore.contract.Score
 import com.guitarscore.core.fingering.EditOutcome
 import com.guitarscore.core.fingering.FingeringEdit
 import com.guitarscore.core.fingering.FingeringEditSession
+import com.guitarscore.core.fingering.FingeringSolverImpl
 import com.guitarscore.core.fingering.LeftFinger
 import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.ui.edit.FingeringEditOptionView
@@ -61,11 +62,18 @@ internal class ScoreEditHost(
     val entry: LibraryEntry,
     private val score: Score,
     private val timeline: LinearTimeline,
-    private val editSession: FingeringEditSession?,
+    private var editSession: FingeringEditSession?,
     initialDocument: ScoreDocument,
     initialFingering: FingeringResult,
     initialAnnotation: AnnotationLevel,
+    private val solver: FingeringSolverImpl,
 ) {
+
+    /**
+     * 求解器一开始给出的自动指法。R51：用户点「恢复自动指法」时，用它和同一个
+     * [solver] 新开一份 [FingeringEditSession]，回到这首谱最初的样子。
+     */
+    private val initialFingering: FingeringResult = initialFingering
 
     /** 最近一次派生数据；改指法/整段重算后整体替换。 */
     var document: ScoreDocument = initialDocument
@@ -128,6 +136,32 @@ internal class ScoreEditHost(
 
     /** R49：到此刻为止成功的指法操作（外壳按顺序编码后存进本机偏好）。 */
     fun editLog(): List<FingeringEditOp> = opLog.toList()
+
+    /**
+     * R51：清掉这次会话的手动指法和固定，回到自动求解的指法。
+     *
+     * 不能只清 [opLog]：当前会话里已经写回的手动指法、显式锁定与局部重算状态都在
+     * [editSession] 里。所以用同一个求解器从最初的 [initialFingering] 重新开会话，
+     * 再按当前标注层级重建排版。没有可编辑会话（原本就不能改指法）时返回 false，
+     * 不改任何状态。
+     */
+    fun resetFingeringEdits(): Boolean {
+        if (editSession == null) return false
+        val fresh = runCatching {
+            FingeringEditSession(timeline, initialFingering, solver)
+        }.getOrNull() ?: return false
+        editSession = fresh
+        opLog.clear()
+        currentFingering = initialFingering
+        document = ScoreDocumentBuilder.rebuildDocument(
+            base = document,
+            score = score,
+            timeline = timeline,
+            fingering = initialFingering,
+            annotation = annotation,
+        )
+        return true
+    }
 
     /**
      * T-0508：实时练习需要的展开时间轴。界面不直接使用它（只交给 [PracticeController]），

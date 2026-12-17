@@ -184,6 +184,7 @@ object ScoreDocumentBuilder {
             initialDocument = document,
             initialFingering = fingering,
             initialAnnotation = annotation,
+            solver = solver,
         )
     }
 

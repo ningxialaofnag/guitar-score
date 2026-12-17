@@ -3769,6 +3769,8 @@ private fun ReaderScreen(
     var editSavedLog by remember(entry.id) { mutableStateOf<List<FingeringEditOp>>(emptyList()) }
     // R49：正在问「未保存的指法修改怎么办」；null = 没在问。
     var editLeaveAsk by remember(entry.id) { mutableStateOf<EditLeaveTarget?>(null) }
+    // R51：正在问「恢复成自动指法？」；确认后清掉保存记录并回到初始解。
+    var editResetAsk by remember(entry.id) { mutableStateOf(false) }
     val editDirty = (editHost?.editLog() ?: emptyList()) != editSavedLog
 
     // 实时校准（T-0508）：采集 → 起音/音高 → PracticeSession → 校准器；界面只拿只读快照。
@@ -3979,6 +3981,7 @@ private fun ReaderScreen(
         editBusy = false
         editSavedLog = emptyList()
         editLeaveAsk = null
+        editResetAsk = false
         practiceController?.release()
         practiceController = null
         practiceState = null
@@ -4606,9 +4609,62 @@ private fun ReaderScreen(
         return ok
     }
 
+    // ── R51：恢复自动指法 ───────────────────────────────────────────────────
+    // 保存后想从头再试时，只逐音改回非常费事。这里先问清楚，再把本机记录清掉、
+    // 用同一个求解器从最初的自动指法重开会话并重建排版；清完不是「未保存」。
+    fun resetFingeringEditsToAuto() {
+        val host = editHost ?: return
+        editResetAsk = false
+        if (editBusy) return
+        editBusy = true
+        scope.launch {
+            try {
+                val cleared = withContext(Dispatchers.Default) {
+                    settings.saveFingeringEditLog(entry.id, null)
+                }
+                if (!cleared) {
+                    editMessage = "没能恢复自动指法，请再试一次"
+                    editMessageIsError = true
+                    return@launch
+                }
+                val reset = withContext(Dispatchers.Default) {
+                    if (!host.resetFingeringEdits()) {
+                        null
+                    } else {
+                        val rows = host.rows()
+                        val selected = editSelectedId?.takeIf { id -> rows.any { it.noteId == id } }
+                        EditResetState(
+                            document = host.document,
+                            rows = rows,
+                            selectedNoteId = selected,
+                            options = selected?.let { host.optionsFor(it) }.orEmpty(),
+                        )
+                    }
+                }
+                if (reset == null) {
+                    editMessage = "没能恢复自动指法，请再试一次"
+                    editMessageIsError = true
+                    return@launch
+                }
+                document = reset.document
+                editRows = reset.rows
+                editSelectedId = reset.selectedNoteId
+                editOptions = reset.options
+                editSavedLog = emptyList()
+                editMessage = "已恢复自动指法，重开这首谱仍会用软件选的按法"
+                editMessageIsError = false
+                pageIndex = pageIndex.coerceIn(0, (reset.document.pageCount - 1).coerceAtLeast(0))
+                halfTurnAfter = false
+            } finally {
+                editBusy = false
+            }
+        }
+    }
+
     fun exitEditMode() {
         editMode = false
         editLeaveAsk = null
+        editResetAsk = false
         chromeVisible = true
     }
 
@@ -5025,6 +5081,8 @@ private fun ReaderScreen(
                                 savedCount = editRows.count { it.isUserModified },
                                 onSave = { saveFingeringEdits() },
                                 onDone = { requestFinishEdit() },
+                                hasSavedEdits = editSavedLog.isNotEmpty(),
+                                onReset = { if (!editBusy) editResetAsk = true },
                             )
                         }
                     } else {
@@ -5380,6 +5438,14 @@ private fun ReaderScreen(
                 },
             )
         }
+        if (editResetAsk) {
+            FingeringResetDialog(
+                modifiedCount = editRows.count { it.isUserModified },
+                hasSaved = editSavedLog.isNotEmpty(),
+                onCancel = { editResetAsk = false },
+                onConfirm = { resetFingeringEditsToAuto() },
+            )
+        }
     }
 }
 
@@ -5450,6 +5516,69 @@ private fun FingeringLeaveDialog(
                     onClick = onSaveAndLeave,
                     background = ACCENT,
                     contentColor = ON_ACCENT,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * R51：把这首谱已经保存的指法修改清掉、回到自动指法之前的确认。
+ *
+ * 与「未保存离开」不同，这里给的是重置决定，不是离开决定：取消留在原处，
+ * 确认后仍在指法编辑里，但当前行与保存状态都回到自动解。
+ */
+@Composable
+private fun FingeringResetDialog(
+    modifiedCount: Int,
+    hasSaved: Boolean,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0x99000000))
+            .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .width(460.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(CARD)
+                .padding(24.dp),
+        ) {
+            BasicText(
+                text = "恢复自动指法？",
+                style = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = INK),
+            )
+            Spacer(Modifier.height(10.dp))
+            BasicText(
+                text = if (hasSaved) {
+                    if (modifiedCount > 0) {
+                        "会清掉这首谱保存的 $modifiedCount 处指法修改，恢复成软件自动选出的按法。之后仍可以重新改。"
+                    } else {
+                        "会清掉这首谱保存的指法与固定设置，恢复成软件自动选出的按法。之后仍可以重新改。"
+                    }
+                } else {
+                    "会丢掉这次改过的指法，恢复成软件自动选出的按法。"
+                },
+                style = TextStyle(fontSize = 14.sp, color = INK, lineHeight = 22.sp),
+            )
+            Spacer(Modifier.height(18.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FingeringDialogButton(label = "取消", onClick = onCancel)
+                Spacer(Modifier.width(8.dp))
+                FingeringDialogButton(
+                    label = "恢复自动指法",
+                    onClick = onConfirm,
+                    background = Color(0xFFB3261E),
+                    contentColor = Color.White,
                 )
             }
         }
@@ -5739,6 +5868,8 @@ private fun EditSidePanel(
     savedCount: Int = 0,
     onSave: (() -> Unit)? = null,
     onDone: (() -> Unit)? = null,
+    hasSavedEdits: Boolean = false,
+    onReset: (() -> Unit)? = null,
 ) {
     if (!canEdit) {
         Column(
@@ -5775,6 +5906,8 @@ private fun EditSidePanel(
         savedCount = savedCount,
         onSave = onSave,
         onDone = onDone,
+        hasSavedEdits = hasSavedEdits,
+        onReset = onReset,
     )
 }
 
@@ -5812,6 +5945,14 @@ private data class EditAppliedState(
 private data class EditLockedState(
     val locked: Boolean?,
     val rows: List<FingeringEditRow>,
+    val options: List<FingeringEditOptionView>,
+)
+
+/** R51：恢复自动指法后，一次性带回主线程的初始排版与面板投影。 */
+private data class EditResetState(
+    val document: ScoreDocument,
+    val rows: List<FingeringEditRow>,
+    val selectedNoteId: String?,
     val options: List<FingeringEditOptionView>,
 )
 
