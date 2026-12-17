@@ -89,6 +89,26 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(SETLISTS_KEY, text).apply()
     }
 
+    override fun loadLibrarySort(): String =
+        prefs.getString(LIBRARY_SORT_KEY, null) ?: LibrarySort.TITLE.wire
+
+    override fun saveLibrarySort(wire: String) {
+        prefs.edit().putString(LIBRARY_SORT_KEY, wire).apply()
+    }
+
+    override fun loadLibraryView(): String =
+        prefs.getString(LIBRARY_VIEW_KEY, null) ?: LibraryView.GRID.wire
+
+    override fun saveLibraryView(wire: String) {
+        prefs.edit().putString(LIBRARY_VIEW_KEY, wire).apply()
+    }
+
+    override fun loadRecentlyOpened(): String? = prefs.getString(RECENTLY_OPENED_KEY, null)
+
+    override fun saveRecentlyOpened(text: String) {
+        prefs.edit().putString(RECENTLY_OPENED_KEY, text).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -102,6 +122,9 @@ private class AndroidScoreAnnotationSettings(
         const val READER_POSITIONS_KEY: String = "score_reader_positions"
         const val SCORE_METADATA_OVERRIDES_KEY: String = "score_metadata_overrides"
         const val SETLISTS_KEY: String = "score_setlists"
+        const val LIBRARY_SORT_KEY: String = "score_library_sort"
+        const val LIBRARY_VIEW_KEY: String = "score_library_view"
+        const val RECENTLY_OPENED_KEY: String = "score_library_recent"
     }
 }
 

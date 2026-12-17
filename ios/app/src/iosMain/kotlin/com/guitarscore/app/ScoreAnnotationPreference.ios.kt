@@ -108,6 +108,26 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(wire, forKey = APPEARANCE_KEY)
     }
 
+    override fun loadLibrarySort(): String =
+        defaults.stringForKey(LIBRARY_SORT_KEY) ?: LibrarySort.TITLE.wire
+
+    override fun saveLibrarySort(wire: String) {
+        defaults.setObject(wire, forKey = LIBRARY_SORT_KEY)
+    }
+
+    override fun loadLibraryView(): String =
+        defaults.stringForKey(LIBRARY_VIEW_KEY) ?: LibraryView.GRID.wire
+
+    override fun saveLibraryView(wire: String) {
+        defaults.setObject(wire, forKey = LIBRARY_VIEW_KEY)
+    }
+
+    override fun loadRecentlyOpened(): String? = defaults.stringForKey(RECENTLY_OPENED_KEY)
+
+    override fun saveRecentlyOpened(text: String) {
+        defaults.setObject(text, forKey = RECENTLY_OPENED_KEY)
+    }
+
     private fun originalPageKey(originalId: String): String = ORIGINAL_PAGE_PREFIX + originalId
 
     private companion object {
@@ -124,6 +144,9 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val READER_POSITIONS_KEY: String = "com.guitarscore.reader.positions"
         const val SCORE_METADATA_OVERRIDES_KEY: String = "com.guitarscore.score.metadata"
         const val SETLISTS_KEY: String = "com.guitarscore.setlists"
+        const val LIBRARY_SORT_KEY: String = "com.guitarscore.library.sort"
+        const val LIBRARY_VIEW_KEY: String = "com.guitarscore.library.view"
+        const val RECENTLY_OPENED_KEY: String = "com.guitarscore.library.recent"
     }
 }
 

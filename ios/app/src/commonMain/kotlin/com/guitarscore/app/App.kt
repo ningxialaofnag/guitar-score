@@ -556,8 +556,6 @@ private fun GuitarScoreAppContent(
     var originalPages by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var libraryFilter by remember { mutableStateOf(LibraryFilter.ALL) }
     var libraryQuery by remember { mutableStateOf("") }
-    var librarySort by remember { mutableStateOf(LibrarySort.TITLE) }
-    var libraryView by remember { mutableStateOf(LibraryView.GRID) }
     var importing by remember { mutableStateOf(false) }
     var libraryError by remember { mutableStateOf<String?>(null) }
     var libraryExportMessage by remember { mutableStateOf<String?>(null) }
@@ -607,6 +605,32 @@ private fun GuitarScoreAppContent(
     var telemetryEnabled by remember { mutableStateOf(AppTelemetry.isEnabled()) }
     // 路线 §7.2 / ADR-044：谱面标注层级偏好（默认 PERFORMANCE，可在设置或看谱工具栏切换）。
     val annotationSettings = remember { platformScoreAnnotationSettings() }
+    // R30：排序/视图是用户选择，跨重启保留；最近打开只在本机记顺序，不进备份。
+    var librarySort by remember {
+        mutableStateOf(librarySortFromWire(annotationSettings.loadLibrarySort()))
+    }
+    var libraryView by remember {
+        mutableStateOf(libraryViewFromWire(annotationSettings.loadLibraryView()))
+    }
+    var recentlyOpened by remember {
+        mutableStateOf(decodeRecentlyOpened(annotationSettings.loadRecentlyOpened()))
+    }
+    LaunchedEffect(selectedId) {
+        val id = selectedId ?: return@LaunchedEffect
+        val next = recordRecentlyOpened(recentlyOpened, recentScoreKey(id))
+        if (next != recentlyOpened) {
+            recentlyOpened = next
+            annotationSettings.saveRecentlyOpened(encodeRecentlyOpened(next))
+        }
+    }
+    LaunchedEffect(selectedOriginal?.id) {
+        val id = selectedOriginal?.id ?: return@LaunchedEffect
+        val next = recordRecentlyOpened(recentlyOpened, recentOriginalKey(id))
+        if (next != recentlyOpened) {
+            recentlyOpened = next
+            annotationSettings.saveRecentlyOpened(encodeRecentlyOpened(next))
+        }
+    }
     var annotationLevel by remember {
         mutableStateOf(initialAnnotationLevel ?: annotationSettings.load())
     }
@@ -1941,7 +1965,11 @@ private fun GuitarScoreAppContent(
             query = libraryQuery,
             onQueryChange = { libraryQuery = it },
             sort = librarySort,
-            onSortChange = { librarySort = it },
+            onSortChange = { chosen ->
+                librarySort = chosen
+                annotationSettings.saveLibrarySort(chosen.wire)
+            },
+            recentlyOpened = recentlyOpened,
             metadataOverrides = metadataOverrides,
             setlists = setlists,
             onSetlistsChange = storeSetlists,
@@ -1994,7 +2022,10 @@ private fun GuitarScoreAppContent(
                 }
             },
             view = libraryView,
-            onViewChange = { libraryView = it },
+            onViewChange = { chosen ->
+                libraryView = chosen
+                annotationSettings.saveLibraryView(chosen.wire)
+            },
             importing = importing,
             error = libraryError,
             exportMessage = libraryExportMessage,

@@ -106,6 +106,20 @@ interface ScoreAnnotationSettings {
     fun loadAppearance(): String = AppAppearance.SYSTEM.wire
 
     fun saveAppearance(wire: String) {}
+
+    /** R30：曲库排序与视图；未知值回退「按标题 / 网格」。 */
+    fun loadLibrarySort(): String = LibrarySort.TITLE.wire
+
+    fun saveLibrarySort(wire: String) {}
+
+    fun loadLibraryView(): String = LibraryView.GRID.wire
+
+    fun saveLibraryView(wire: String) {}
+
+    /** R30：最近打开顺序（[encodeRecentlyOpened]）；只存本机，不进备份。 */
+    fun loadRecentlyOpened(): String? = null
+
+    fun saveRecentlyOpened(text: String) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -174,6 +188,9 @@ class InMemoryScoreAnnotationSettings(
     initialReaderPositions: String? = null,
     initialScoreMetadataOverrides: String? = null,
     initialSetlists: List<Setlist> = emptyList(),
+    initialLibrarySort: String = LibrarySort.TITLE.wire,
+    initialLibraryView: String = LibraryView.GRID.wire,
+    initialRecentlyOpened: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -191,6 +208,9 @@ class InMemoryScoreAnnotationSettings(
     private var readerPositions: String? = initialReaderPositions
     private var scoreMetadataOverrides: String? = initialScoreMetadataOverrides
     private var setlists: String? = if (initialSetlists.isEmpty()) null else encodeSetlists(initialSetlists)
+    private var librarySort: String = initialLibrarySort
+    private var libraryView: String = initialLibraryView
+    private var recentlyOpened: String? = initialRecentlyOpened
 
     override fun load(): AnnotationLevel = level
 
@@ -269,5 +289,23 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveSetlists(text: String) {
         setlists = text
+    }
+
+    override fun loadLibrarySort(): String = librarySort
+
+    override fun saveLibrarySort(wire: String) {
+        librarySort = wire
+    }
+
+    override fun loadLibraryView(): String = libraryView
+
+    override fun saveLibraryView(wire: String) {
+        libraryView = wire
+    }
+
+    override fun loadRecentlyOpened(): String? = recentlyOpened
+
+    override fun saveRecentlyOpened(text: String) {
+        recentlyOpened = text
     }
 }

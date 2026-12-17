@@ -77,15 +77,22 @@ import kotlin.math.roundToInt
  * - 「＋ 添加」统一承接识别导入、MusicXML、原谱导入与原谱扫描；
  * - 「听音自检」等开发诊断页不放入任何用户入口。
  */
-internal enum class LibrarySort(val label: String) {
-    TITLE("标题"),
-    COMPOSER("作曲家"),
+internal enum class LibrarySort(val wire: String, val label: String) {
+    RECENT("recent", "最近打开"),
+    TITLE("title", "标题"),
+    COMPOSER("composer", "作曲家"),
 }
 
-internal enum class LibraryView(val label: String) {
-    LIST("列表"),
-    GRID("网格"),
+internal fun librarySortFromWire(value: String?): LibrarySort =
+    LibrarySort.entries.firstOrNull { it.wire == value } ?: LibrarySort.TITLE
+
+internal enum class LibraryView(val wire: String, val label: String) {
+    LIST("list", "列表"),
+    GRID("grid", "网格"),
 }
+
+internal fun libraryViewFromWire(value: String?): LibraryView =
+    LibraryView.entries.firstOrNull { it.wire == value } ?: LibraryView.GRID
 
 internal enum class LibraryFilter(val label: String) {
     ALL("全部"),
@@ -110,6 +117,7 @@ internal fun LibraryHome(
     onQueryChange: (String) -> Unit,
     sort: LibrarySort,
     onSortChange: (LibrarySort) -> Unit,
+    recentlyOpened: List<String>,
     metadataOverrides: Map<String, ScoreMetadataOverride>,
     setlists: List<Setlist>,
     onSetlistsChange: (List<Setlist>) -> Unit,
@@ -141,34 +149,29 @@ internal fun LibraryHome(
     scrollState: ScrollState,
 ) {
     val needle = librarySearchText(query.trim())
-    val visibleEntries = entries
-        .filter {
+    val visibleEntries = sortLibraryEntries(
+        entries = entries.filter {
             val translated = translations[it.id]
             needle.isEmpty() ||
                 librarySearchText(it.title).contains(needle) ||
                 librarySearchText(it.composer).contains(needle) ||
                 librarySearchText(displayTranslatedTitle(it, translationMode, translated)).contains(needle) ||
                 librarySearchText(displayTranslatedComposer(it, translationMode, translated)).contains(needle)
-        }
-        .let { list ->
-            when (sort) {
-                LibrarySort.TITLE -> list.sortedWith(
-                    compareBy({ librarySearchText(it.title) }, { it.id }),
-                )
-                LibrarySort.COMPOSER -> list.sortedWith(
-                    compareBy(
-                        { librarySearchText(it.composer) },
-                        { librarySearchText(it.title) },
-                        { it.id },
-                    ),
-                )
-            }
-        }
-    val visibleOriginals = originalEntries.filter {
-        needle.isEmpty() ||
-            librarySearchText(it.name).contains(needle) ||
-            librarySearchText(it.kind).contains(needle)
-    }
+        },
+        sort = sort,
+        translationMode = translationMode,
+        translations = translations,
+        recentlyOpened = recentlyOpened,
+    )
+    val visibleOriginals = sortOriginalEntries(
+        originals = originalEntries.filter {
+            needle.isEmpty() ||
+                librarySearchText(it.name).contains(needle) ||
+                librarySearchText(it.kind).contains(needle)
+        },
+        sort = sort,
+        recentlyOpened = recentlyOpened,
+    )
 
     var menuScore by remember { mutableStateOf<LibraryEntry?>(null) }
     var menuOriginal by remember { mutableStateOf<OriginalEntry?>(null) }

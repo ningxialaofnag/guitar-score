@@ -16,6 +16,9 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var readerBookmarks: String? = null
     private var scoreMetadataOverrides: String? = null
     private var setlists: String? = null
+    private var librarySort: String = LibrarySort.TITLE.wire
+    private var libraryView: String = LibraryView.GRID.wire
+    private var recentlyOpened: String? = null
 
     override fun load(): AnnotationLevel = level
 
@@ -70,6 +73,24 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveSetlists(text: String) {
         setlists = text
+    }
+
+    override fun loadLibrarySort(): String = librarySort
+
+    override fun saveLibrarySort(wire: String) {
+        librarySort = wire
+    }
+
+    override fun loadLibraryView(): String = libraryView
+
+    override fun saveLibraryView(wire: String) {
+        libraryView = wire
+    }
+
+    override fun loadRecentlyOpened(): String? = recentlyOpened
+
+    override fun saveRecentlyOpened(text: String) {
+        recentlyOpened = text
     }
 }
 
