@@ -106,6 +106,7 @@ class LibraryBackupTest {
                 loopPlayback = true,
             ),
             bookmarks = mapOf("mx-1" to setOf(0, 2)),
+            positions = mapOf("mx-1" to 3, "含 空格" to 0),
         )
         val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
 
@@ -125,6 +126,7 @@ class LibraryBackupTest {
         assertEquals(0.75, decoded.settings.defaultSpeed)
         assertEquals(true, decoded.settings.loopPlayback)
         assertEquals(mapOf("mx-1" to setOf(0, 2)), decoded.bookmarks)
+        assertEquals(mapOf("mx-1" to 3, "含 空格" to 0), decoded.positions)
     }
 
     @Test
@@ -135,6 +137,9 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nUNKNOWN x\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nBOOKMARK !!! 1\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nBOOKMARK YQ== -1\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPOSITION !!! 1\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPOSITION YQ== -1\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPOSITION YQ== 1 extra\n".encodeToByteArray()))
         assertTrue(LibraryBackup.decode("GSBK1\n".encodeToByteArray()) != null)
     }
 
@@ -272,6 +277,53 @@ class LibraryBackupTest {
         assertEquals(AnnotationLevel.FULL, settings.load())
         assertEquals(false, settings.loadTabRhythm())
         assertEquals(true, settings.loadKeepAwake())
+    }
+
+    @Test
+    fun restoreReplacesPositionsFromBackupAndKeepsUnmentionedLocalOnes() {
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderPositions = encodeReaderPositions(mapOf("local-only" to 2, "mx-1" to 1)),
+        )
+        val bundle = BackupBundle(positions = mapOf("mx-1" to 4))
+        val report = LibraryBackup.restore(
+            bundle = bundle,
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.positions)
+        assertEquals(
+            mapOf("local-only" to 2, "mx-1" to 4),
+            decodeReaderPositions(settings.loadReaderPositions()),
+        )
+    }
+
+    @Test
+    fun restorePositionsFollowMigratedLegacyScoreId() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val legacyId = "旧#进度"
+        val library = UserLibrary(BackupMemoryUserStore())
+        val settings = InMemoryScoreAnnotationSettings()
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                scores = listOf(BackupScore(legacyId, withScoreId(scoreBytes, legacyId))),
+                positions = mapOf(legacyId to 2),
+            ),
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.migratedScores)
+        val imported = library.entries().single()
+        assertTrue(imported.id.startsWith("legacy-"), imported.id)
+        assertEquals(
+            mapOf(imported.id to 2),
+            decodeReaderPositions(settings.loadReaderPositions()),
+        )
     }
 
     @Test

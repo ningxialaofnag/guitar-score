@@ -82,6 +82,12 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = READER_BOOKMARKS_KEY)
     }
 
+    override fun loadReaderPositions(): String? = defaults.stringForKey(READER_POSITIONS_KEY)
+
+    override fun saveReaderPositions(text: String) {
+        defaults.setObject(text, forKey = READER_POSITIONS_KEY)
+    }
+
     override fun loadAppearance(): String =
         defaults.stringForKey(APPEARANCE_KEY) ?: AppAppearance.SYSTEM.wire
 
@@ -102,6 +108,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val APPEARANCE_KEY: String = "com.guitarscore.appearance"
         const val ORIGINAL_PAGE_PREFIX: String = "com.guitarscore.original.page."
         const val READER_BOOKMARKS_KEY: String = "com.guitarscore.reader.bookmarks"
+        const val READER_POSITIONS_KEY: String = "com.guitarscore.reader.positions"
     }
 }
 

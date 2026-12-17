@@ -79,6 +79,14 @@ interface ScoreAnnotationSettings {
     fun saveReaderBookmarks(text: String) {}
 
     /**
+     * R18：看谱页阅读位置（[encodeReaderPositions] 文本）；从没读过时返回 null。
+     * 只存 progress 本身（score id → 0 起页号），不改乐谱。
+     */
+    fun loadReaderPositions(): String? = null
+
+    fun saveReaderPositions(text: String) {}
+
+    /**
      * 产品化 R9：界面明暗。存 [AppAppearance.wire]；从未设置过时跟随系统，
      * 未知值同样回退跟随系统（设置存储被改坏也不应锁死外观）。
      */
@@ -150,6 +158,7 @@ class InMemoryScoreAnnotationSettings(
     initialLoopPlayback: Boolean = false,
     initialAppearance: AppAppearance = AppAppearance.SYSTEM,
     initialReaderBookmarks: String? = null,
+    initialReaderPositions: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -164,6 +173,7 @@ class InMemoryScoreAnnotationSettings(
     }
     private val originalPages = mutableMapOf<String, Int>()
     private var readerBookmarks: String? = initialReaderBookmarks
+    private var readerPositions: String? = initialReaderPositions
 
     override fun load(): AnnotationLevel = level
 
@@ -224,5 +234,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveReaderBookmarks(text: String) {
         readerBookmarks = text
+    }
+
+    override fun loadReaderPositions(): String? = readerPositions
+
+    override fun saveReaderPositions(text: String) {
+        readerPositions = text
     }
 }

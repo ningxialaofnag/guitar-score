@@ -69,6 +69,10 @@ object LibraryBackup {
             if (scoreId.isEmpty() || valid.isEmpty()) continue
             appendLine("BOOKMARK ${b64(scoreId)} ${valid.joinToString(",")}")
         }
+        for ((scoreId, page) in bundle.positions.entries.sortedBy { it.key }) {
+            if (scoreId.isEmpty() || page < 0) continue
+            appendLine("POSITION ${b64(scoreId)} $page")
+        }
     }.encodeToByteArray()
 
     /** 任何格式错误、截断、Base64 失败都返回 null，调用方提示“不是有效备份”而不是半恢复。 */
@@ -82,6 +86,7 @@ object LibraryBackup {
         val links = LinkedHashMap<String, String>()
         val annotations = ArrayList<BackupAnnotation>()
         val bookmarks = LinkedHashMap<String, Set<Int>>()
+        val positions = LinkedHashMap<String, Int>()
         for (raw in lines.drop(1)) {
             val line = raw.trimEnd('\r')
             if (line.isBlank()) continue
@@ -162,6 +167,14 @@ object LibraryBackup {
                     require(pages.isNotEmpty() && pages.all { it >= 0 }) { "bad bookmark page" }
                     bookmarks[scoreId] = bookmarks[scoreId].orEmpty() + pages
                 }
+                "POSITION" -> {
+                    require(parts.size == 3) { "bad POSITION" }
+                    val scoreId = unb64Text(parts[1])
+                    require(scoreId.isNotEmpty()) { "empty position score id" }
+                    val page = parts[2].toInt()
+                    require(page >= 0) { "bad position page" }
+                    positions[scoreId] = page
+                }
                 else -> error("unknown record")
             }
         }
@@ -172,6 +185,7 @@ object LibraryBackup {
             annotations = annotations,
             settings = settings,
             bookmarks = bookmarks,
+            positions = positions,
         )
     }.getOrNull()
 
@@ -216,6 +230,7 @@ object LibraryBackup {
                 loopPlayback = settings.loadLoopPlayback(),
             ),
             bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()),
+            positions = decodeReaderPositions(settings.loadReaderPositions()),
         )
     }
 
@@ -311,6 +326,22 @@ object LibraryBackup {
             runCatching { settings.saveReaderBookmarks(encodeReaderBookmarks(mergedBookmarks)) }
                 .onFailure { errors.add("书签：${it.message ?: "保存失败"}") }
         }
+        // R18：阅读位置跟谱走。备份里明确带到的位置覆盖本地；未提到的曲目保持原进度。
+        var restoredPositions = 0
+        if (bundle.positions.isNotEmpty()) {
+            val mergedPositions = decodeReaderPositions(settings.loadReaderPositions()).toMutableMap()
+            for ((oldScoreId, page) in bundle.positions) {
+                if (page < 0) continue
+                val mappedScoreId = scoreIdMap[oldScoreId] ?: oldScoreId
+                mergedPositions[mappedScoreId] = page
+                restoredPositions += 1
+            }
+            if (restoredPositions > 0) {
+                runCatching {
+                    settings.saveReaderPositions(encodeReaderPositions(mergedPositions))
+                }.onFailure { errors.add("阅读位置：${it.message ?: "保存失败"}") }
+            }
+        }
         var settingsRestored = 0
         bundle.settings.annotationLevelWire?.let { wire ->
             runCatching { settings.save(annotationLevelFromWire(wire)) }
@@ -356,6 +387,7 @@ object LibraryBackup {
             migratedScores = migratedScores,
             errors = errors,
             bookmarks = restoredBookmarks,
+            positions = restoredPositions,
         )
     }
 
@@ -407,6 +439,8 @@ data class BackupBundle(
     val settings: BackupSettings = BackupSettings(),
     /** R17：score id → 0 起书签页号；旧备份没有这些记录时为空。 */
     val bookmarks: Map<String, Set<Int>> = emptyMap(),
+    /** R18：score id → 0 起上次阅读页号；旧备份没有这些记录时为空。 */
+    val positions: Map<String, Int> = emptyMap(),
 )
 
 data class BackupRestoreReport(
@@ -420,6 +454,8 @@ data class BackupRestoreReport(
     val migratedScores: Int = 0,
     /** R17：从备份写回的书签页数（与已有书签合并，不删除本地其它书签）。 */
     val bookmarks: Int = 0,
+    /** R18：从备份覆盖写回的阅读位置条数。 */
+    val positions: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

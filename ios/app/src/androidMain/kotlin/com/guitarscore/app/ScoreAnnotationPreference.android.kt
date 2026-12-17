@@ -70,6 +70,12 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(READER_BOOKMARKS_KEY, text).apply()
     }
 
+    override fun loadReaderPositions(): String? = prefs.getString(READER_POSITIONS_KEY, null)
+
+    override fun saveReaderPositions(text: String) {
+        prefs.edit().putString(READER_POSITIONS_KEY, text).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -80,6 +86,7 @@ private class AndroidScoreAnnotationSettings(
         const val TRANSLATION_CACHE_KEY: String = "score_translation_cache"
         const val ORIGINAL_PAGE_PREFIX: String = "original_page_"
         const val READER_BOOKMARKS_KEY: String = "score_reader_bookmarks"
+        const val READER_POSITIONS_KEY: String = "score_reader_positions"
     }
 }
 

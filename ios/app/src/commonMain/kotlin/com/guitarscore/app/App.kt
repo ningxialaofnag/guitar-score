@@ -738,7 +738,8 @@ private fun GuitarScoreAppContent(
                     backupBusy = false
                     backupMessage = buildString {
                         append("已恢复备份：${report.scores} 首乐谱、${report.originals} 份原谱、")
-                        append("${report.annotations} 份批注、${report.bookmarks} 个书签、${report.settings} 项设置")
+                        append("${report.annotations} 份批注、${report.bookmarks} 个书签、")
+                        append("${report.positions} 个阅读位置、${report.settings} 项设置")
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }
@@ -3105,7 +3106,15 @@ private fun ReaderScreen(
     var document by remember { mutableStateOf<ScoreDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
-    var pageIndex by remember { mutableStateOf(initialPage.coerceAtLeast(0)) }
+    // R18：上次读到的页（对标 MobileSheets 的 Always Load Last Viewed Page）。显式 --page
+    // 正数仍优先；普通打开按当前谱的进度恢复。页数变化时下面装载后按新页数夹紧。
+    val readerStoredPage = remember(entry.id) {
+        decodeReaderPositions(settings.loadReaderPositions())[entry.id] ?: 0
+    }
+    val explicitReaderPage = initialPage > 0
+    var pageIndex by remember(entry.id) {
+        mutableStateOf(if (explicitReaderPage) initialPage else readerStoredPage)
+    }
     // R17：页书签（score id → 0 起页号）从轻量存储读入；加删都即时写回。
     var bookmarksByScore by remember(entry.id) {
         mutableStateOf(decodeReaderBookmarks(settings.loadReaderBookmarks()))
@@ -3234,7 +3243,8 @@ private fun ReaderScreen(
         audioError = null
         playing = false
         loopEnabled = defaultLoop
-        pageIndex = initialPage.coerceAtLeast(0)
+        bookmarkNotice = null
+        pageIndex = if (explicitReaderPage) initialPage else readerStoredPage
         speedIndex = playbackSpeedIndex(defaultSpeed)
         currentRate = SPEED_STEPS[speedIndex]
         performanceMode = initialPerformance
@@ -3296,6 +3306,12 @@ private fun ReaderScreen(
             }
             editHost = loaded.host
             document = loaded.host.document
+            val loadedPageCount = loaded.host.document.pageCount
+            val clampedStartPage = pageIndex.coerceIn(0, (loadedPageCount - 1).coerceAtLeast(0))
+            if (clampedStartPage != pageIndex) pageIndex = clampedStartPage
+            if (!explicitReaderPage && clampedStartPage > 0) {
+                bookmarkNotice = "已回到上次读到的第 ${clampedStartPage + 1} 页"
+            }
             loadCoreOk = true
             // T-0602：打开谱面成功率 + 指法求解耗时分布。
             val loadedDoc = loaded.host.document
@@ -3380,6 +3396,20 @@ private fun ReaderScreen(
 
     // 翻页/切模式也通知覆盖层（它会作废尚未抬笔的半截笔画）。
     LaunchedEffect(pageIndex) { syncBridge.notifyFromViewport(AnnotationSyncEvent.PAGE_TURN) }
+    // R18：翻页即记下这一首的阅读位置；document 换了（改标注重排）但页号没变不重复写。
+    LaunchedEffect(pageIndex, document, entry.id) {
+        val currentDocument = document ?: return@LaunchedEffect
+        val valid = pageIndex.coerceIn(0, (currentDocument.pageCount - 1).coerceAtLeast(0))
+        if (valid != pageIndex) {
+            pageIndex = valid
+            return@LaunchedEffect
+        }
+        val saved = decodeReaderPositions(settings.loadReaderPositions())
+        if (saved[entry.id] == valid) return@LaunchedEffect
+        settings.saveReaderPositions(
+            encodeReaderPositions(putReaderPosition(saved, entry.id, valid, currentDocument.pageCount)),
+        )
+    }
     LaunchedEffect(annotationMode, performanceMode) {
         syncBridge.notifyFromViewport(AnnotationSyncEvent.MODE_SWITCH)
     }
