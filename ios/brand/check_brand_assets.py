@@ -57,7 +57,9 @@ def check_sources() -> None:
         scale = int(item["scale"].rstrip("x"))
         ok = img.size == (360 * scale, 400 * scale) and img.mode == "RGBA"
         check(ok, f"{item['filename']} {360*scale}×{400*scale} RGBA")
-        check(img.getchannel("A").getextrema()[0] == 0, f"{item['filename']} 四角透明，不盖住启动底色")
+        w, h = img.size
+        corners = [img.getpixel(pt)[3] for pt in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+        check(all(a == 0 for a in corners), f"{item['filename']} 四角透明，不盖住启动底色")
 
     # 明暗两版必须真的不同；不能只复制同一个文件
     light = png(logo_dir / "LaunchLogo@1x.png")
