@@ -1,5 +1,7 @@
 package com.guitarscore.app
 
+import com.guitarscore.app.omr.RecognitionSource
+
 /**
  * 曲库右上角两个选项面板共用的说明。
  *
@@ -67,6 +69,29 @@ internal val LIBRARY_ADD_CHOICES: List<LibraryAddChoice> = listOf(
         action = LibraryAddAction.SCAN_ORIGINAL,
         group = "保存原谱",
         label = "扫描原谱…",
-        detail = "用相机拍谱面，自动裁边后保存为原谱。",
+        detail = "拍照或从相册选照片，自动裁边后保存为原谱。",
+    ),
+)
+
+/**
+ * R57：扫描原谱的来源。相册里已有拍好的谱面，不必为了自动裁边再拍一次；
+ * 没有相机的设备也能走同一段裁剪 → 保存为原谱流程。
+ */
+internal data class ScanOriginalSourceChoice(
+    val source: RecognitionSource,
+    val label: String,
+    val detail: String,
+)
+
+internal val SCAN_ORIGINAL_SOURCES: List<ScanOriginalSourceChoice> = listOf(
+    ScanOriginalSourceChoice(
+        source = RecognitionSource.CAMERA,
+        label = "拍照",
+        detail = "当场拍一张谱面照片，自动裁掉纸外背景。",
+    ),
+    ScanOriginalSourceChoice(
+        source = RecognitionSource.PHOTO_LIBRARY,
+        label = "从相册选照片",
+        detail = "从相册挑一张已经拍好的谱面照片，自动裁掉纸外背景。",
     ),
 )

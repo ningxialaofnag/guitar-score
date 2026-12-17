@@ -123,6 +123,19 @@ class ScanOriginalTest {
     }
 
     @Test
+    fun nextScannedOriginalNameIsReadableAndIncrementsPastExistingScans() {
+        assertEquals("扫描原谱 1.pdf", nextScannedOriginalName(emptyList()))
+        assertEquals(
+            "扫描原谱 4.pdf",
+            nextScannedOriginalName(listOf("扫描原谱 1.pdf", "扫描原谱 3.pdf", "夜曲.pdf")),
+        )
+        assertEquals(
+            "扫描原谱 1.pdf",
+            nextScannedOriginalName(listOf("扫描原谱 草稿.pdf", "其他 9.pdf")),
+        )
+    }
+
+    @Test
     fun emptyPhotoDoesNotProduceArchive() {
         assertNull(scannedOriginalFromPhoto(ByteArray(0)))
     }

@@ -2102,26 +2102,27 @@ private fun GuitarScoreAppContent(
                     }
                 }
             },
-            onScanOriginal = {
+            onScanOriginal = { source ->
                 libraryError = null
                 libraryExportFailed = false
                 libraryExportMessage = null
-                pickRecognitionSource(RecognitionSource.CAMERA) { result ->
+                pickRecognitionSource(source) { result ->
                     when (result) {
                         is RecognitionPickResult.Picked -> {
-                            libraryExportMessage = "正在裁剪照片并生成 PDF…"
+                            libraryExportMessage = "正在裁剪照片并保存为原谱…"
                             scope.launch {
                                 try {
+                                    val fileName = nextScannedOriginalName(originalEntries.map { it.name })
                                     val scanned = withContext(Dispatchers.Default) {
                                         scannedOriginalFromPhoto(result.file.bytes)
                                     }
                                     if (scanned == null) {
                                         libraryExportFailed = true
-                                        libraryExportMessage = "扫描失败：无法把照片转成 PDF，请改用「导入原乐谱」"
+                                        libraryExportMessage = "扫描失败：无法读取这张照片，请改用「导入原谱（PDF / 图片）…」"
                                         return@launch
                                     }
                                     val entry = withContext(Dispatchers.Default) {
-                                        originalLibrary.import(scanned.name, scanned.bytes)
+                                        originalLibrary.import(fileName, scanned.bytes)
                                     }
                                     originalEntries = withContext(Dispatchers.Default) {
                                         runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
@@ -2138,7 +2139,11 @@ private fun GuitarScoreAppContent(
                         RecognitionPickResult.Cancelled -> Unit
                         is RecognitionPickResult.Unavailable -> {
                             libraryExportFailed = true
-                            libraryExportMessage = "扫描不可用：${result.message}"
+                            libraryExportMessage = if (source == RecognitionSource.CAMERA) {
+                                "扫描不可用：没有可用的相机。请改用「从相册选照片」。"
+                            } else {
+                                "扫描不可用：${result.message}"
+                            }
                         }
                         is RecognitionPickResult.Failed -> {
                             libraryExportFailed = true

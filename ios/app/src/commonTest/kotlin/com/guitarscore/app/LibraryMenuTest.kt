@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import com.guitarscore.app.omr.RecognitionSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -96,5 +97,17 @@ class LibraryMenuTest {
         assertTrue(LIBRARY_ADD_CHOICES.all { it.detail.isNotBlank() })
         assertEquals(4, LIBRARY_ADD_CHOICES.map { it.detail }.toSet().size)
         assertTrue(LIBRARY_ADD_CHOICES.first { it.action == LibraryAddAction.IMPORT_ORIGINAL }.detail.contains("不生成指法谱"))
+        assertTrue(LIBRARY_ADD_CHOICES.first { it.action == LibraryAddAction.SCAN_ORIGINAL }.detail.contains("相册"))
+    }
+
+    @Test
+    fun scanOriginalOffersCameraAndPhotoLibraryWithDistinctPlainLanguage() {
+        assertEquals(
+            listOf(RecognitionSource.CAMERA, RecognitionSource.PHOTO_LIBRARY),
+            SCAN_ORIGINAL_SOURCES.map { it.source },
+        )
+        assertEquals(listOf("拍照", "从相册选照片"), SCAN_ORIGINAL_SOURCES.map { it.label })
+        assertEquals(2, SCAN_ORIGINAL_SOURCES.map { it.detail }.toSet().size)
+        assertTrue(SCAN_ORIGINAL_SOURCES.all { it.detail.isNotBlank() })
     }
 }

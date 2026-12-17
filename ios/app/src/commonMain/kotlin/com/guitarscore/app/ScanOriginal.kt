@@ -139,6 +139,20 @@ private const val SCAN_CROP_EDGE_TRIM = 2
 fun scannedPdfName(pdfBytes: ByteArray): String = "扫描-${sha256Hex(pdfBytes).take(8)}.pdf"
 
 /**
+ * R57：给扫描得到的新原谱起一个用户读得懂、可区分的默认名。
+ *
+ * 存储仍按内容哈希生成 id，这份名字只用于曲库卡片、查看器和导出默认文件名。
+ * 不覆盖用户已有的普通文件；只找已有「扫描原谱 N.pdf」里的最大号接着往下排。
+ */
+internal fun nextScannedOriginalName(existingNames: List<String>): String {
+    val pattern = Regex("""^扫描原谱 (\d+)\.pdf$""")
+    val last = existingNames.mapNotNull { name ->
+        pattern.matchEntire(name)?.groupValues?.get(1)?.toIntOrNull()
+    }.maxOrNull() ?: 0
+    return "扫描原谱 ${last + 1}.pdf"
+}
+
+/**
  * 平台侧：JPEG →（尽量自动裁边）→ 单页 A4 PDF（Android 中间转 JPEG 质量 90）。
  * 失败或平台不支持（JVM 只用于跑单测）返回 null；成功返回 PDF 字节。
  */

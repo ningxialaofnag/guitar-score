@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.app.omr.QueuedProofreading
+import com.guitarscore.app.omr.RecognitionSource
 import com.guitarscore.ui.ScorePageView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -134,7 +135,7 @@ internal fun LibraryHome(
     onOpenOriginal: (OriginalEntry) -> Unit,
     onImport: () -> Unit,
     onImportOriginal: () -> Unit,
-    onScanOriginal: () -> Unit,
+    onScanOriginal: (RecognitionSource) -> Unit,
     onDelete: (LibraryEntry) -> Unit,
     onDeleteOriginal: (OriginalEntry) -> Unit,
     onExport: (LibraryEntry) -> Unit,
@@ -180,6 +181,7 @@ internal fun LibraryHome(
     var editingInfo by remember { mutableStateOf<LibraryEntry?>(null) }
     var editingOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
     var addMenuVisible by remember { mutableStateOf(false) }
+    var scanSourceVisible by remember { mutableStateOf(false) }
     var sortMenuVisible by remember { mutableStateOf(false) }
     var viewMenuVisible by remember { mutableStateOf(false) }
     var setlistTarget by remember { mutableStateOf<LibrarySetlistTarget?>(null) }
@@ -193,7 +195,7 @@ internal fun LibraryHome(
     PlatformBackHandler(
         enabled = menuScore != null || menuOriginal != null || addMenuVisible ||
             sortMenuVisible || viewMenuVisible || deletingScore != null || deletingOriginal != null ||
-            editingInfo != null || editingOriginal != null || setlistTarget != null,
+            editingInfo != null || editingOriginal != null || setlistTarget != null || scanSourceVisible,
     ) {
         when {
             editingInfo != null -> editingInfo = null
@@ -206,6 +208,7 @@ internal fun LibraryHome(
             sortMenuVisible -> sortMenuVisible = false
             viewMenuVisible -> viewMenuVisible = false
             addMenuVisible -> addMenuVisible = false
+            scanSourceVisible -> scanSourceVisible = false
         }
     }
 
@@ -517,7 +520,7 @@ internal fun LibraryHome(
                                     LibraryAddAction.RECOGNIZE_IMPORT -> onRecognitionImport()
                                     LibraryAddAction.IMPORT_MUSICXML -> onImport()
                                     LibraryAddAction.IMPORT_ORIGINAL -> onImportOriginal()
-                                    LibraryAddAction.SCAN_ORIGINAL -> onScanOriginal()
+                                    LibraryAddAction.SCAN_ORIGINAL -> scanSourceVisible = true
                                 }
                             },
                         )
@@ -540,6 +543,18 @@ internal fun LibraryHome(
                     }
                 },
                 onDismiss = { sortMenuVisible = false },
+            )
+        }
+        if (scanSourceVisible) {
+            LibraryMenuOverlay(
+                title = "扫描原谱",
+                subtitle = "选一种照片来源。会裁掉纸外背景并存为原谱，不会生成指法谱。",
+                items = SCAN_ORIGINAL_SOURCES.map { choice ->
+                    LibraryMenuItem(label = choice.label, detail = choice.detail) {
+                        onScanOriginal(choice.source)
+                    }
+                },
+                onDismiss = { scanSourceVisible = false },
             )
         }
         if (viewMenuVisible) {
