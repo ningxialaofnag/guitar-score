@@ -48,6 +48,44 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** 曲目单里的可打开成员：指法谱与原谱共用一行、共用顺序。 */
+private enum class SetlistItemKind { SCORE, ORIGINAL }
+
+private data class SetlistItemView(
+    val memberId: String,
+    val title: String,
+    val detail: String,
+    val kind: SetlistItemKind,
+)
+
+private fun setlistItemViews(
+    entries: List<LibraryEntry>,
+    originalEntries: List<OriginalEntry>,
+    translationMode: MetadataTranslationMode,
+    translations: Map<String, MetadataTranslation>,
+): List<SetlistItemView> = buildList {
+    for (entry in entries) {
+        add(
+            SetlistItemView(
+                memberId = entry.id,
+                title = libraryCardTitle(entry, translationMode, translations[entry.id]),
+                detail = libraryCardComposer(entry, translationMode, translations[entry.id]),
+                kind = SetlistItemKind.SCORE,
+            ),
+        )
+    }
+    for (original in originalEntries) {
+        add(
+            SetlistItemView(
+                memberId = setlistOriginalMemberId(original.id),
+                title = originalCardTitle(original),
+                detail = "原谱 · ${original.pageCount} 页",
+                kind = SetlistItemKind.ORIGINAL,
+            ),
+        )
+    }
+}
+
 /**
  * R22：曲目单。曲库之外第二层「我要用哪几首、按什么顺序」的组织方式，
  * 对齐 forScore 的 Setlists：列表、单内顺序、按单打开、改名删单；
@@ -57,21 +95,25 @@ import androidx.compose.ui.unit.sp
 internal fun SetlistsScreen(
     setlists: List<Setlist>,
     entries: List<LibraryEntry>,
+    originalEntries: List<OriginalEntry>,
     translationMode: MetadataTranslationMode,
     translations: Map<String, MetadataTranslation>,
     activeSetlistId: String?,
     onBackToLibrary: () -> Unit,
     onCloseSetlist: () -> Unit,
     onOpenSetlist: (String) -> Unit,
-    onOpenScore: (LibraryEntry) -> Unit,
+    onOpenMember: (String) -> Unit,
     onSetlistsChange: (List<Setlist>) -> Unit,
 ) {
-    val known = remember(entries) { entries.map { it.id }.toSet() }
+    val items = remember(entries, originalEntries, translationMode, translations) {
+        setlistItemViews(entries, originalEntries, translationMode, translations)
+    }
+    val byMember = remember(items) { items.associateBy { it.memberId } }
+    val known = remember(items) { items.map { it.memberId }.toSet() }
     val active = activeSetlistId?.let { id -> setlists.firstOrNull { it.id == id } }
     if (active == null) {
         SetlistHome(
             setlists = setlists,
-            entries = entries,
             known = known,
             onBackToLibrary = onBackToLibrary,
             onOpenSetlist = onOpenSetlist,
@@ -81,12 +123,11 @@ internal fun SetlistsScreen(
         SetlistDetail(
             setlist = active,
             setlists = setlists,
-            entries = entries,
             known = known,
-            translationMode = translationMode,
-            translations = translations,
+            items = items,
+            byMember = byMember,
             onClose = onCloseSetlist,
-            onOpenScore = onOpenScore,
+            onOpenMember = onOpenMember,
             onSetlistsChange = onSetlistsChange,
         )
     }
@@ -95,7 +136,6 @@ internal fun SetlistsScreen(
 @Composable
 private fun SetlistHome(
     setlists: List<Setlist>,
-    entries: List<LibraryEntry>,
     known: Set<String>,
     onBackToLibrary: () -> Unit,
     onOpenSetlist: (String) -> Unit,
@@ -239,12 +279,11 @@ private fun SetlistSummaryCard(name: String, count: Int, onClick: () -> Unit) {
 private fun SetlistDetail(
     setlist: Setlist,
     setlists: List<Setlist>,
-    entries: List<LibraryEntry>,
     known: Set<String>,
-    translationMode: MetadataTranslationMode,
-    translations: Map<String, MetadataTranslation>,
+    items: List<SetlistItemView>,
+    byMember: Map<String, SetlistItemView>,
     onClose: () -> Unit,
-    onOpenScore: (LibraryEntry) -> Unit,
+    onOpenMember: (String) -> Unit,
     onSetlistsChange: (List<Setlist>) -> Unit,
 ) {
     var editing by remember(setlist.id) { mutableStateOf(false) }
@@ -253,15 +292,8 @@ private fun SetlistDetail(
     var renaming by remember(setlist.id) { mutableStateOf(false) }
     var deleting by remember(setlist.id) { mutableStateOf(false) }
 
-    val byId = remember(entries) { entries.associateBy { it.id } }
     val visibleIds = setlist.scoreIds.filter { it in known }
-    val visibleScores = visibleIds.mapNotNull { byId[it] }
-    val titleOf: (LibraryEntry) -> String = { entry ->
-        libraryCardTitle(entry, translationMode, translations[entry.id])
-    }
-    val composerOf: (LibraryEntry) -> String = { entry ->
-        libraryCardComposer(entry, translationMode, translations[entry.id])
-    }
+    val visibleItems = visibleIds.mapNotNull { byMember[it] }
 
     Box(
         modifier = Modifier
@@ -285,7 +317,7 @@ private fun SetlistDetail(
                         overflow = TextOverflow.Ellipsis,
                     )
                     BasicText(
-                        text = if (visibleScores.isEmpty()) "还没有曲谱" else "${visibleScores.size} 首",
+                        text = if (visibleItems.isEmpty()) "还没有曲谱" else "${visibleItems.size} 首",
                         style = TextStyle(fontSize = 13.sp, color = MUTED),
                     )
                 }
@@ -303,7 +335,7 @@ private fun SetlistDetail(
                     primary = true,
                     onClick = { adding = true },
                 )
-                if (visibleScores.isNotEmpty()) {
+                if (visibleItems.isNotEmpty()) {
                     Spacer(Modifier.width(10.dp))
                     SetlistTextButton(
                         label = if (editing) "完成" else "调整顺序",
@@ -312,14 +344,14 @@ private fun SetlistDetail(
                     )
                 }
             }
-            if (visibleScores.size > 1 && !editing) {
+            if (visibleItems.size > 1 && !editing) {
                 Spacer(Modifier.height(8.dp))
                 BasicText(
                     text = "从这一单打开曲谱后，翻过末页会直接进入下一首；翻回首页回到上一首。",
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
             }
-            if (editing && visibleScores.size > 1) {
+            if (editing && visibleItems.size > 1) {
                 Spacer(Modifier.height(10.dp))
                 BasicText(
                     text = "点 ↑ 或 ↓ 调整顺序；点「移除」只从这份曲目单拿掉，不会删除曲谱。",
@@ -328,7 +360,7 @@ private fun SetlistDetail(
             }
             Spacer(Modifier.height(16.dp))
 
-            if (visibleScores.isEmpty()) {
+            if (visibleItems.isEmpty()) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -354,13 +386,13 @@ private fun SetlistDetail(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    for ((index, entry) in visibleScores.withIndex()) {
+                    for ((index, item) in visibleItems.withIndex()) {
                         if (editing) {
                             SetlistEditRow(
                                 index = index,
-                                total = visibleScores.size,
-                                title = titleOf(entry),
-                                composer = composerOf(entry),
+                                total = visibleItems.size,
+                                title = item.title,
+                                detail = item.detail,
                                 onUp = {
                                     onSetlistsChange(
                                         moveSetlistScore(setlists, setlist.id, index, -1),
@@ -373,16 +405,16 @@ private fun SetlistDetail(
                                 },
                                 onRemove = {
                                     onSetlistsChange(
-                                        removeScoreFromSetlist(setlists, setlist.id, entry.id),
+                                        removeScoreFromSetlist(setlists, setlist.id, item.memberId),
                                     )
                                 },
                             )
                         } else {
                             SetlistScoreRow(
                                 index = index,
-                                title = titleOf(entry),
-                                composer = composerOf(entry),
-                                onClick = { onOpenScore(entry) },
+                                title = item.title,
+                                detail = item.detail,
+                                onClick = { onOpenMember(item.memberId) },
                             )
                         }
                     }
@@ -395,9 +427,7 @@ private fun SetlistDetail(
             SetlistAddScoresDialog(
                 setlist = setlist,
                 setlists = setlists,
-                entries = entries,
-                titleOf = titleOf,
-                composerOf = composerOf,
+                items = items,
                 onSetlistsChange = onSetlistsChange,
                 onDismiss = { adding = false },
             )
@@ -451,7 +481,7 @@ private fun SetlistDetail(
 private fun SetlistScoreRow(
     index: Int,
     title: String,
-    composer: String,
+    detail: String,
     onClick: () -> Unit,
 ) {
     Row(
@@ -476,10 +506,10 @@ private fun SetlistScoreRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (composer.isNotBlank()) {
+            if (detail.isNotBlank()) {
                 Spacer(Modifier.height(2.dp))
                 BasicText(
-                    text = composer,
+                    text = detail,
                     style = TextStyle(fontSize = 13.sp, color = MUTED),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -494,7 +524,7 @@ private fun SetlistEditRow(
     index: Int,
     total: Int,
     title: String,
-    composer: String,
+    detail: String,
     onUp: () -> Unit,
     onDown: () -> Unit,
     onRemove: () -> Unit,
@@ -520,9 +550,9 @@ private fun SetlistEditRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (composer.isNotBlank()) {
+            if (detail.isNotBlank()) {
                 BasicText(
-                    text = composer,
+                    text = detail,
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -621,15 +651,13 @@ private fun SetlistTextButton(
 private fun SetlistAddScoresDialog(
     setlist: Setlist,
     setlists: List<Setlist>,
-    entries: List<LibraryEntry>,
-    titleOf: (LibraryEntry) -> String,
-    composerOf: (LibraryEntry) -> String,
+    items: List<SetlistItemView>,
     onSetlistsChange: (List<Setlist>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sorted = remember(entries, setlist.id) {
-        entries.sortedWith(
-            compareBy({ librarySearchText(titleOf(it)) }, { it.id }),
+    val sorted = remember(items, setlist.id) {
+        items.sortedWith(
+            compareBy({ librarySearchText(it.title) }, { it.kind.ordinal }, { it.memberId }),
         )
     }
     Box(
@@ -669,9 +697,11 @@ private fun SetlistAddScoresDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                for (entry in sorted) {
-                    val added = entry.id in setlist.scoreIds
-                    val title = titleOf(entry)
+                for (item in sorted) {
+                    val added = item.memberId in setlist.scoreIds
+                    val title = item.title
+                    val actionDescription = (if (added) "移除《$title》" else "添加《$title》") +
+                        if (item.kind == SetlistItemKind.ORIGINAL) "，原谱" else ""
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -680,14 +710,14 @@ private fun SetlistAddScoresDialog(
                             .clickable(role = Role.Button) {
                                 onSetlistsChange(
                                     if (added) {
-                                        removeScoreFromSetlist(setlists, setlist.id, entry.id)
+                                        removeScoreFromSetlist(setlists, setlist.id, item.memberId)
                                     } else {
-                                        addScoreToSetlist(setlists, setlist.id, entry.id)
+                                        addScoreToSetlist(setlists, setlist.id, item.memberId)
                                     },
                                 )
                             }
                             .semantics {
-                                contentDescription = if (added) "移除《$title》" else "添加《$title》"
+                                contentDescription = actionDescription
                             }
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -699,10 +729,9 @@ private fun SetlistAddScoresDialog(
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            val composer = composerOf(entry)
-                            if (composer.isNotBlank()) {
+                            if (item.detail.isNotBlank()) {
                                 BasicText(
-                                    text = composer,
+                                    text = item.detail,
                                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,

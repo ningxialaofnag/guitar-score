@@ -77,6 +77,32 @@ class SetlistRunTest {
     }
 
     @Test
+    fun original_member_keys_participate_in_the_same_continuous_order() {
+        val originalKey = setlistOriginalMemberId("pdf-1")
+        val mixed = listOf(
+            Setlist("setlist-1", "纸谱与谱", listOf("a", originalKey, "c")),
+        )
+        val mixedTitles = titles + (originalKey to "原谱一")
+
+        val middle = assertNotNull(readerSetlistRun(mixed, "setlist-1", originalKey, mixedTitles))
+        assertEquals(2, middle.position)
+        assertEquals(3, middle.total)
+        assertEquals("a", middle.previousId)
+        assertEquals("第一首", middle.previousTitle)
+        assertEquals("c", middle.nextId)
+        assertEquals("第三首", middle.nextTitle)
+
+        val afterOriginal = assertNotNull(readerSetlistRun(mixed, "setlist-1", "c", mixedTitles))
+        assertEquals(originalKey, afterOriginal.previousId)
+        assertEquals("原谱一", afterOriginal.previousTitle)
+        assertNull(afterOriginal.nextId)
+
+        val beforeOriginal = assertNotNull(readerSetlistRun(mixed, "setlist-1", "a", mixedTitles))
+        assertEquals(originalKey, beforeOriginal.nextId)
+        assertEquals("原谱一", beforeOriginal.nextTitle)
+    }
+
+    @Test
     fun boundary_turn_goals_keep_page_turns_before_score_turns() {
         assertEquals(ReaderRunStep.PAGE, readerRunStep(ReaderRunDirection.NEXT, 0, 3, true, true))
         assertEquals(ReaderRunStep.PAGE, readerRunStep(ReaderRunDirection.PREVIOUS, 2, 3, true, true))

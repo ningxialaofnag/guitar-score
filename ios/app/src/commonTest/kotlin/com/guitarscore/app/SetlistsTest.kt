@@ -64,6 +64,34 @@ class SetlistsTest {
     }
 
     @Test
+    fun originalMembersUseAReservedKeyAndKeepTheSameOrderAndPruneRules() {
+        val original = setlistOriginalMemberId("f3775a50f84a2665")
+        assertEquals("original:f3775a50f84a2665", original)
+        assertEquals("f3775a50f84a2665", originalIdFromSetlistMember(original))
+        assertTrue(isOriginalSetlistMember(original))
+        assertNull(originalIdFromSetlistMember("mx-123"))
+        assertTrue(!isOriginalSetlistMember("mx-123"))
+        // 真实 MusicXML score_id 不允许冒号，所以原谱键不会和指法谱撞 id。
+        assertTrue(!isSafeScoreId(original))
+
+        val mixed = addScoreToSetlist(sample(), "setlist-1", original)
+        assertEquals(listOf("a", "b", "c", original), mixed.first().scoreIds)
+        assertEquals(mixed, addScoreToSetlist(mixed, "setlist-1", original))
+        assertEquals(
+            listOf("a", "b", original, "c"),
+            moveSetlistScore(mixed, "setlist-1", 3, -1).first().scoreIds,
+        )
+        assertEquals(
+            listOf("a", "b", "c"),
+            pruneSetlistScores(mixed, setOf("a", "b", "c")).first().scoreIds,
+        )
+        assertEquals(
+            mixed,
+            pruneSetlistScores(mixed, setOf("a", "b", "c", original)),
+        )
+    }
+
+    @Test
     fun renameDeleteAndStrictNameGuard() {
         val renamed = renameSetlist(sample(), "setlist-3", "  周六 演出 ")
         assertEquals("周六 演出", renamed.last().name)
@@ -77,6 +105,7 @@ class SetlistsTest {
     fun codecRoundTripsUnicodeSpacesEmptyMembersAndKeepsOrder() {
         val list = listOf(
             Setlist("setlist-1", "晚间 练习 🎸", listOf("score-a", "含 空格", "x")),
+            Setlist("setlist-3", "混合曲目", listOf("score-a", setlistOriginalMemberId("pdf-a"))),
             Setlist("setlist-2", "空的", emptyList()),
         )
         val encoded = encodeSetlists(list)

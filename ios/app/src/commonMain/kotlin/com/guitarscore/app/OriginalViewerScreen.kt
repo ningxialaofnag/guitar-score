@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.guitarscore.app.performance.PedalAction
 import com.guitarscore.app.performance.PerformanceKeyHub
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -81,7 +82,8 @@ internal fun originalViewerSwipeAction(
  *
  * 对齐 forScore 的原谱阅读习惯：默认只有页面本身，整页适配、双指/滚动看大图；
  * 左右 1/3 点按翻页，中间 1/3 点按显示/隐藏顶栏与底部页码，横向轻扫翻页；
- * 接上与指法谱同一套翻页踏板 / 外接键盘。顶栏是返回 · 文件名 · 识别 · 更多。
+ * 接上与指法谱同一套翻页踏板 / 外接键盘。R25 起，从曲目单打开的原谱还会
+ * 显示「曲目单 · 第几首 / 共几首」，和指法谱互相接续翻页。顶栏是返回 · 文件名 · 识别 · 更多。
  * 「更多」里是导出、删除，以及已有的指法谱链接。
  *
  * 不再显示「PDF 按显示宽度从矢量重栅格（最高 3072 px 宽）…」之类的实现说明，
@@ -98,6 +100,8 @@ internal fun OriginalViewerScreen(
     onRecognizeThisPage: (Int) -> Unit,
     onBack: () -> Unit,
     onDelete: () -> Unit = {},
+    setlistRun: ReaderSetlistRun? = null,
+    onTurnToSetlistMember: (memberId: String, landing: ReaderRunLanding) -> Unit = { _, _ -> },
 ) {
     val lastPage = (entry.pageCount - 1).coerceAtLeast(0)
     // 相册选择器给的是 photo-<时间戳>.png；顶栏与菜单里不显示这个内部文件名。
@@ -114,9 +118,22 @@ internal fun OriginalViewerScreen(
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
     val viewerGesturesActive = !moreVisible && !pageChooserVisible && !deleteConfirm
-    val latestLastPage by rememberUpdatedState(lastPage)
-    val latestOnPageChange by rememberUpdatedState(onPageChange)
+    val latestSetlistRun by rememberUpdatedState(setlistRun)
+    val latestOnTurnToSetlistMember by rememberUpdatedState(onTurnToSetlistMember)
     val keyOwner = remember(entry.id) { Any() }
+    val latestRun = setlistRun
+    val upNextTitle = latestRun?.nextTitle?.takeIf { page == lastPage }
+    var upNextVisible by remember(entry.id) { mutableStateOf(false) }
+
+    LaunchedEffect(entry.id, page, upNextTitle) {
+        if (upNextTitle == null) {
+            upNextVisible = false
+        } else {
+            upNextVisible = true
+            delay(4_000)
+            upNextVisible = false
+        }
+    }
 
     LaunchedEffect(entry.id, page) {
         zoom = 1f
@@ -142,25 +159,46 @@ internal fun OriginalViewerScreen(
         }
     }
 
+    /**
+     * 翻页入口（1/3 点按、横滑、翻页键）的统一去向：页内优先；到曲目单
+     * 边界才换成员。原谱成员可以直接接到下一份原谱或指法谱。
+     */
+    fun turnPage(direction: ReaderRunDirection) {
+        val run = latestSetlistRun
+        when (
+            readerRunStep(
+                direction = direction,
+                pageIndex = page,
+                pageCount = lastPage + 1,
+                hasPreviousScore = run?.previousId != null,
+                hasNextScore = run?.nextId != null,
+            )
+        ) {
+            ReaderRunStep.PAGE -> goPage(page + if (direction == ReaderRunDirection.NEXT) 1 else -1)
+            ReaderRunStep.NEXT_SCORE ->
+                run?.nextId?.let { latestOnTurnToSetlistMember(it, ReaderRunLanding.FIRST) }
+            ReaderRunStep.PREVIOUS_SCORE ->
+                run?.previousId?.let { latestOnTurnToSetlistMember(it, ReaderRunLanding.LAST) }
+            ReaderRunStep.NONE -> Unit
+        }
+    }
+
     // 与指法谱的读谱页共用 1/3 点按分区、20% 横向轻扫和同一套踏板按键：
     // 原谱默认整页适配，左右点按/滑动即可翻页；放大后横滑交给滚动条，避免误翻。
     // 浮层打开或离开查看器时清掉自己的按键 owner，不会抢演奏模式或读谱页的注册。
     DisposableEffect(keyOwner, viewerGesturesActive) {
         if (viewerGesturesActive) {
             PerformanceKeyHub.install(keyOwner) { action ->
-                val target = readerTurnTargetPage(
-                    action = action,
-                    pageIndex = page,
-                    pageCount = latestLastPage + 1,
-                )
-                if (target == null) {
+                val direction = when (action) {
+                    PedalAction.NEXT -> ReaderRunDirection.NEXT
+                    PedalAction.PREVIOUS -> ReaderRunDirection.PREVIOUS
+                    PedalAction.TOGGLE_PAUSE -> null
+                }
+                if (direction == null) {
                     false
                 } else {
-                    if (target != page) {
-                        page = target
-                        latestOnPageChange(target)
-                    }
-                    // 首/末页也吞掉翻页键，不让它漏到系统控件。
+                    turnPage(direction)
+                    // 曲目单首/末边界也吞掉翻页键，不让它漏到系统控件。
                     true
                 }
             }
@@ -183,13 +221,22 @@ internal fun OriginalViewerScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ChromeIconButton(onClick = onBack, description = "返回", icon = AppIcon.BACK)
-                    BasicText(
-                        text = displayName,
-                        modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
-                        style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Column(Modifier.weight(1f).padding(horizontal = 6.dp)) {
+                        BasicText(
+                            text = displayName,
+                            style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        setlistRun?.let { run ->
+                            BasicText(
+                                text = run.contextLabel,
+                                style = TextStyle(fontSize = 12.sp, color = MUTED),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                     BasicText(
                         text = "识别",
                         modifier = Modifier
@@ -250,14 +297,20 @@ internal fun OriginalViewerScreen(
                                     dy = last.y - down.position.y,
                                     width = width,
                                 )?.let { zone ->
-                                    if (zone == ReaderTapZone.PREVIOUS_PAGE) goPage(page - 1)
-                                    if (zone == ReaderTapZone.NEXT_PAGE) goPage(page + 1)
+                                    if (zone == ReaderTapZone.PREVIOUS_PAGE) {
+                                        turnPage(ReaderRunDirection.PREVIOUS)
+                                    }
+                                    if (zone == ReaderTapZone.NEXT_PAGE) {
+                                        turnPage(ReaderRunDirection.NEXT)
+                                    }
                                 }
                             } else {
                                 when (originalViewerTapAction(down.position.x, width)) {
-                                    OriginalViewerTap.PREVIOUS_PAGE -> goPage(page - 1)
+                                    OriginalViewerTap.PREVIOUS_PAGE ->
+                                        turnPage(ReaderRunDirection.PREVIOUS)
                                     OriginalViewerTap.TOGGLE_CHROME -> chromeVisible = !chromeVisible
-                                    OriginalViewerTap.NEXT_PAGE -> goPage(page + 1)
+                                    OriginalViewerTap.NEXT_PAGE ->
+                                        turnPage(ReaderRunDirection.NEXT)
                                 }
                             }
                         }
@@ -338,6 +391,11 @@ internal fun OriginalViewerScreen(
                             }
                         }
                     }
+                    if (upNextVisible && upNextTitle != null) {
+                        Box(Modifier.align(Alignment.TopCenter)) {
+                            ReaderUpNextNotice(upNextTitle)
+                        }
+                    }
                 }
             }
             if (chromeVisible) {
@@ -348,7 +406,10 @@ internal fun OriginalViewerScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    ViewerBarButton("‹ 上一页", enabled = page > 0) { goPage(page - 1) }
+                    ViewerBarButton(
+                        "‹ 上一页",
+                        enabled = page > 0 || setlistRun?.previousId != null,
+                    ) { turnPage(ReaderRunDirection.PREVIOUS) }
                     Spacer(Modifier.width(8.dp))
                     BasicText(
                         text = "第 ${page + 1} / ${entry.pageCount} 页",
@@ -359,7 +420,10 @@ internal fun OriginalViewerScreen(
                         style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
                     )
                     Spacer(Modifier.width(8.dp))
-                    ViewerBarButton("下一页 ›", enabled = page < lastPage) { goPage(page + 1) }
+                    ViewerBarButton(
+                        "下一页 ›",
+                        enabled = page < lastPage || setlistRun?.nextId != null,
+                    ) { turnPage(ReaderRunDirection.NEXT) }
                 }
                 Row(
                     modifier = Modifier

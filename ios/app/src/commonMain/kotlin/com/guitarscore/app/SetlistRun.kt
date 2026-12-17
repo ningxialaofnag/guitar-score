@@ -1,11 +1,12 @@
 package com.guitarscore.app
 
 /**
- * R23：从曲目单打开的谱，翻页时把整张曲目单看成一串连续的页。
+ * R23 / R25：从曲目单打开的谱（指法谱或原谱），翻页时把整张曲目单看成一串连续的页。
  *
  * 这里只描述「当前在第几首、上一首和下一首是谁」，不改曲谱或曲目单；
  * 宿主（App.kt）负责在翻过边界时换曲谱。标题用曲库卡面正在显示的标题，
- * 与曲目单、看谱顶栏的译文/用户改名保持一致。
+ * 与曲目单、看谱顶栏的译文/用户改名保持一致。成员 id 对指法谱是 score_id，
+ * 对原谱是 `original:<内容哈希>`；解析成具体读取哪种谱由宿主决定。
  */
 internal data class ReaderSetlistRun(
     val setlistId: String,
@@ -31,14 +32,14 @@ internal data class ReaderSetlistRun(
 internal fun readerSetlistRun(
     setlists: List<Setlist>,
     setlistId: String?,
-    currentScoreId: String,
-    titleByScoreId: Map<String, String>,
+    currentMemberId: String,
+    titleByMemberId: Map<String, String>,
 ): ReaderSetlistRun? {
     val setlist = setlists.firstOrNull { it.id == setlistId } ?: return null
     val ordered = setlist.scoreIds.distinct().mapNotNull { id ->
-        titleByScoreId[id]?.let { id to it }
+        titleByMemberId[id]?.let { id to it }
     }
-    val index = ordered.indexOfFirst { it.first == currentScoreId }
+    val index = ordered.indexOfFirst { it.first == currentMemberId }
     if (index < 0) return null
     val previous = ordered.getOrNull(index - 1)
     val next = ordered.getOrNull(index + 1)

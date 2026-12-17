@@ -410,7 +410,14 @@ object LibraryBackup {
             for (setlist in decodeSetlists(settings.loadSetlists())) mergedSetlists[setlist.id] = setlist
             for (setlist in bundle.setlists) {
                 val mappedIds = setlist.scoreIds
-                    .map { old -> scoreIdMap[old] ?: old }
+                    .map { old ->
+                        val oldOriginalId = originalIdFromSetlistMember(old)
+                        if (oldOriginalId != null) {
+                            idMap[oldOriginalId]?.let { setlistOriginalMemberId(it) } ?: old
+                        } else {
+                            scoreIdMap[old] ?: old
+                        }
+                    }
                     .distinct()
                 mergedSetlists[setlist.id] = setlist.copy(scoreIds = mappedIds)
                 restoredSetlists += 1

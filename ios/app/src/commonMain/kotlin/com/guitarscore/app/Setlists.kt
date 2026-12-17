@@ -16,6 +16,28 @@ data class Setlist(
     val scoreIds: List<String> = emptyList(),
 )
 
+/**
+ * R25：曲目单的成员从「只有指法谱」扩到「指法谱 + 原谱」。
+ *
+ * MusicXML 的 score_id 只允许字母、数字、点、下划线、连字符；原谱内容哈希 id
+ * 也在这个白名单里，直接混放会撞 id。因此原谱成员用带冒号的前缀作为存储键，
+ * 冒号不在任何合法 score_id 的字符集里。旧曲目单的成员键仍是纯 score_id，
+ * 不需要迁移；名称沿用历史字段 `scoreIds`，但其中每一项都是一个成员键。
+ */
+internal const val SETLIST_ORIGINAL_MEMBER_PREFIX: String = "original:"
+
+internal fun setlistOriginalMemberId(originalId: String): String =
+    "$SETLIST_ORIGINAL_MEMBER_PREFIX$originalId"
+
+/** 原谱成员 → 内容哈希 id；普通指法谱成员返回 null。 */
+internal fun originalIdFromSetlistMember(memberId: String): String? =
+    memberId.takeIf { it.startsWith(SETLIST_ORIGINAL_MEMBER_PREFIX) }
+        ?.removePrefix(SETLIST_ORIGINAL_MEMBER_PREFIX)
+        ?.takeIf { it.isNotEmpty() }
+
+internal fun isOriginalSetlistMember(memberId: String): Boolean =
+    originalIdFromSetlistMember(memberId) != null
+
 const val SETLISTS_FORMAT: String = "GSSL1"
 const val MAX_SETLIST_NAME_LENGTH: Int = 40
 const val MAX_SETLIST_SCORE_COUNT: Int = 200

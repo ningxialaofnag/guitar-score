@@ -404,7 +404,7 @@ private sealed interface OmrPendingLeave {
 
 /** R23：从曲目单连续翻过边界时，下一首从第一页/最后一页开始；普通打开不带它。 */
 private data class PendingReaderRunLanding(
-    val scoreId: String,
+    val memberId: String,
     val landing: ReaderRunLanding,
 )
 
@@ -1796,14 +1796,17 @@ private fun GuitarScoreAppContent(
 
     val selected = displayEntries.firstOrNull { it.id == selectedId }
     // R23：从曲目单打开时带上整单上下文；翻译/用户改名后的标题也一起带进「下一首」预告。
+    val setlistTitleByMember = displayEntries.associate { shown ->
+        shown.id to libraryCardTitle(shown, translationMode, displayTranslations[shown.id])
+    } + originalEntries.associate { original ->
+        setlistOriginalMemberId(original.id) to originalCardTitle(original)
+    }
     val selectedSetlistRun = selected?.let { entry ->
         readerSetlistRun(
             setlists = setlists,
             setlistId = activeSetlistId,
-            currentScoreId = entry.id,
-            titleByScoreId = displayEntries.associate { shown ->
-                shown.id to libraryCardTitle(shown, translationMode, displayTranslations[shown.id])
-            },
+            currentMemberId = entry.id,
+            titleByMemberId = setlistTitleByMember,
         )
     }
 
@@ -1819,12 +1822,54 @@ private fun GuitarScoreAppContent(
     }
 
     val activeOriginal = selectedOriginal
+    // R25：只有从曲目单第 1 层打开的原谱才带续翻上下文；看谱页里顺手打开的
+    // 关联原谱仍只是「查看原谱」，不能沿曲目单把读者带到别的谱。
+    val activeOriginalSetlistRun = if (selected == null) {
+        activeOriginal?.let { original ->
+            readerSetlistRun(
+                setlists = setlists,
+                setlistId = activeSetlistId,
+                currentMemberId = setlistOriginalMemberId(original.id),
+                titleByMemberId = setlistTitleByMember,
+            )
+        }
+    } else {
+        null
+    }
 
     // R22：曲目单变化统一落盘；顺便去掉已不存在的曲谱，避免备份带着空引用。
     val storeSetlists: (List<Setlist>) -> Unit = { next ->
-        val cleaned = pruneSetlistScores(next, allEntries.map { it.id }.toSet())
+        val cleaned = pruneSetlistScores(next, setlistTitleByMember.keys)
         setlists = cleaned
         annotationSettings.saveSetlists(encodeSetlists(cleaned))
+    }
+
+    /** R25：曲目单成员既可以是指法谱 id，也可以是 `original:<id>` 的原谱键。 */
+    fun openSetlistMember(memberId: String, landing: ReaderRunLanding? = null) {
+        val originalId = originalIdFromSetlistMember(memberId)
+        if (originalId != null) {
+            val original = originalEntries.firstOrNull { it.id == originalId } ?: return
+            pendingReaderRunLanding = null
+            originalBytes = null
+            originalLoadError = null
+            selectedId = null
+            if (landing != null) {
+                originalPages = rememberOriginalViewerPage(
+                    originalPages,
+                    annotationSettings,
+                    original.id,
+                    readerRunLandingPage(landing, original.pageCount),
+                    original.pageCount,
+                )
+            }
+            selectedOriginal = original
+            return
+        }
+        val next = displayEntries.firstOrNull { it.id == memberId } ?: return
+        selectedOriginal = null
+        originalBytes = null
+        pendingReaderRunLanding = landing?.let { PendingReaderRunLanding(next.id, it) }
+        selectedId = next.id
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -1832,6 +1877,7 @@ private fun GuitarScoreAppContent(
         SetlistsScreen(
             setlists = setlists,
             entries = displayEntries,
+            originalEntries = originalEntries,
             translationMode = translationMode,
             translations = displayTranslations,
             activeSetlistId = activeSetlistId,
@@ -1841,10 +1887,9 @@ private fun GuitarScoreAppContent(
             },
             onCloseSetlist = { activeSetlistId = null },
             onOpenSetlist = { activeSetlistId = it },
-            onOpenScore = { entry ->
+            onOpenMember = { memberId ->
                 // 从曲目单点一首是普通打开：保留上次读到的页，不沿用上一步的跨曲落点。
-                pendingReaderRunLanding = null
-                selectedId = entry.id
+                openSetlistMember(memberId)
             },
             onSetlistsChange = storeSetlists,
         )
@@ -2013,10 +2058,12 @@ private fun GuitarScoreAppContent(
                     }
                     val nextUserEntries = withContext(Dispatchers.Default) { library.entries() }
                     userEntries = nextUserEntries
-                    originalEntries = withContext(Dispatchers.Default) {
+                    val nextOriginals = withContext(Dispatchers.Default) {
                         runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                     }
-                    val remainingIds = (BundledLibrary.entries + nextUserEntries).map { it.id }.toSet()
+                    originalEntries = nextOriginals
+                    val remainingIds = (BundledLibrary.entries + nextUserEntries).map { it.id }.toSet() +
+                        nextOriginals.map { setlistOriginalMemberId(it.id) }
                     val nextSetlists = pruneSetlistScores(setlists, remainingIds)
                     if (nextSetlists != setlists) {
                         setlists = nextSetlists
@@ -2028,12 +2075,20 @@ private fun GuitarScoreAppContent(
                 libraryError = null
                 scope.launch {
                     withContext(Dispatchers.Default) { originalLibrary.delete(original.id) }
-                    originalEntries = withContext(Dispatchers.Default) {
+                    val nextOriginals = withContext(Dispatchers.Default) {
                         runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                     }
+                    originalEntries = nextOriginals
                     originalPages = originalPages - original.id
                     // 原谱删除后下次同名内容再导入从第 1 页开始，不继承旧页号。
                     annotationSettings.saveOriginalPage(original.id, 0)
+                    val remainingIds = displayEntries.map { it.id }.toSet() +
+                        nextOriginals.map { setlistOriginalMemberId(it.id) }
+                    val nextSetlists = pruneSetlistScores(setlists, remainingIds)
+                    if (nextSetlists != setlists) {
+                        setlists = nextSetlists
+                        annotationSettings.saveSetlists(encodeSetlists(nextSetlists))
+                    }
                 }
             },
             onExport = { entry ->
@@ -2146,7 +2201,7 @@ private fun GuitarScoreAppContent(
             initialEditDemo = initialEditDemo,
             initialPractice = initialPractice,
             initialPage = initialPage,
-            runLanding = pendingReaderRunLanding?.takeIf { it.scoreId == selected.id }?.landing,
+            runLanding = pendingReaderRunLanding?.takeIf { it.memberId == selected.id }?.landing,
             setlistRun = selectedSetlistRun,
             annotationLevel = annotationLevel,
             onChangeAnnotationLevel = changeAnnotationLevel,
@@ -2176,9 +2231,8 @@ private fun GuitarScoreAppContent(
                 pendingReaderRunLanding = null
                 selectedId = null
             },
-            onTurnToSetlistScore = { scoreId, landing ->
-                pendingReaderRunLanding = PendingReaderRunLanding(scoreId, landing)
-                selectedId = scoreId
+            onTurnToSetlistMember = { memberId, landing ->
+                openSetlistMember(memberId, landing)
             },
         )
     }
@@ -2363,16 +2417,28 @@ private fun GuitarScoreAppContent(
                         startRecognition(file, page, stopAtQualityGate = true)
                     },
                     onBack = { selectedOriginal = null },
+                    setlistRun = activeOriginalSetlistRun,
+                    onTurnToSetlistMember = { memberId, landing ->
+                        openSetlistMember(memberId, landing)
+                    },
                     onDelete = {
                         libraryError = null
                         scope.launch {
                             withContext(Dispatchers.Default) { originalLibrary.delete(original.id) }
-                            originalEntries = withContext(Dispatchers.Default) {
+                            val nextOriginals = withContext(Dispatchers.Default) {
                                 runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                             }
+                            originalEntries = nextOriginals
                             originalPages = originalPages - original.id
                             annotationSettings.saveOriginalPage(original.id, 0)
                             selectedOriginal = null
+                            val remainingIds = displayEntries.map { it.id }.toSet() +
+                                nextOriginals.map { setlistOriginalMemberId(it.id) }
+                            val nextSetlists = pruneSetlistScores(setlists, remainingIds)
+                            if (nextSetlists != setlists) {
+                                setlists = nextSetlists
+                                annotationSettings.saveSetlists(encodeSetlists(nextSetlists))
+                            }
                         }
                     },
                 )
@@ -3241,7 +3307,7 @@ private fun ReaderScreen(
     modalOverlayOpen: Boolean = false,
     onBack: () -> Unit,
     /** 翻过曲目单边界时，请宿主持换到相邻曲谱。 */
-    onTurnToSetlistScore: (scoreId: String, landing: ReaderRunLanding) -> Unit = { _, _ -> },
+    onTurnToSetlistMember: (memberId: String, landing: ReaderRunLanding) -> Unit = { _, _ -> },
 ) {
     val scope = rememberCoroutineScope()
     // T-0602：一次「打开这首歌」的会话 id，把 score_open / solve / edit / practice 串起来。
@@ -3388,9 +3454,9 @@ private fun ReaderScreen(
                     if (target != null) pageIndex = target
                 }
                 ReaderRunStep.NEXT_SCORE ->
-                    setlistRun?.nextId?.let { onTurnToSetlistScore(it, ReaderRunLanding.FIRST) }
+                    setlistRun?.nextId?.let { onTurnToSetlistMember(it, ReaderRunLanding.FIRST) }
                 ReaderRunStep.PREVIOUS_SCORE ->
-                    setlistRun?.previousId?.let { onTurnToSetlistScore(it, ReaderRunLanding.LAST) }
+                    setlistRun?.previousId?.let { onTurnToSetlistMember(it, ReaderRunLanding.LAST) }
                 ReaderRunStep.NONE -> Unit
             }
         }
@@ -3743,7 +3809,7 @@ private fun ReaderScreen(
     val readerPedalActive = readerGesturesEnabled && loaded != null && !loading
     val readerPedalOwner = remember(entry.id) { Any() }
     val latestReaderRun by rememberUpdatedState(setlistRun)
-    val latestTurnToSetlistScore by rememberUpdatedState(onTurnToSetlistScore)
+    val latestTurnToSetlistMember by rememberUpdatedState(onTurnToSetlistMember)
     DisposableEffect(readerPedalActive, entry.id) {
         if (readerPedalActive) {
             PerformanceKeyHub.install(readerPedalOwner) { action ->
@@ -3771,9 +3837,9 @@ private fun ReaderScreen(
                             if (target != null && target != pageIndex) pageIndex = target
                         }
                         ReaderRunStep.NEXT_SCORE ->
-                            run?.nextId?.let { latestTurnToSetlistScore(it, ReaderRunLanding.FIRST) }
+                            run?.nextId?.let { latestTurnToSetlistMember(it, ReaderRunLanding.FIRST) }
                         ReaderRunStep.PREVIOUS_SCORE ->
-                            run?.previousId?.let { latestTurnToSetlistScore(it, ReaderRunLanding.LAST) }
+                            run?.previousId?.let { latestTurnToSetlistMember(it, ReaderRunLanding.LAST) }
                         ReaderRunStep.NONE -> Unit
                     }
                     // 曲目单的首/末边界也吞掉翻页键，不让它漏给系统。

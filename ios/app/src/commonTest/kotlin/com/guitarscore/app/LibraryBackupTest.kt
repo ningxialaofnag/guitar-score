@@ -112,7 +112,11 @@ class LibraryBackupTest {
                 "mx-2" to ScoreMetadataOverride(title = null, composer = " anonymous "),
             ),
             setlists = listOf(
-                Setlist("setlist-1", "晚间 练习", listOf("mx-2", "含 空格")),
+                Setlist(
+                    "setlist-1",
+                    "晚间 练习",
+                    listOf("mx-2", setlistOriginalMemberId("orig 1"), "含 空格"),
+                ),
                 Setlist("setlist-2", "空单"),
             ),
         )
@@ -144,7 +148,11 @@ class LibraryBackupTest {
         )
         assertEquals(
             listOf(
-                Setlist("setlist-1", "晚间 练习", listOf("mx-2", "含 空格")),
+                Setlist(
+                    "setlist-1",
+                    "晚间 练习",
+                    listOf("mx-2", setlistOriginalMemberId("orig 1"), "含 空格"),
+                ),
                 Setlist("setlist-2", "空单"),
             ),
             decoded.setlists,
@@ -538,5 +546,43 @@ class LibraryBackupTest {
         )
         assertEquals(1, again.setlists)
         assertEquals(3, decodeSetlists(settings.loadSetlists()).size)
+    }
+
+    @Test
+    fun restoreSetlistRemapsItsOriginalMemberToTheRestoredOriginalId() {
+        val originalStore = BackupMemoryOriginalStore()
+        val originalLibrary = OriginalLibrary(originalStore)
+        val settings = InMemoryScoreAnnotationSettings()
+        val legacyOriginalId = "纸谱-旧-id"
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                originals = listOf(
+                    BackupOriginal(
+                        legacyOriginalId,
+                        "演出用原谱.pdf",
+                        byteArrayOf(1, 2, 3, 4),
+                    ),
+                ),
+                setlists = listOf(
+                    Setlist(
+                        "setlist-1",
+                        "演出混合单",
+                        listOf(setlistOriginalMemberId(legacyOriginalId), "missing-score"),
+                    ),
+                ),
+            ),
+            UserLibrary(BackupMemoryUserStore()),
+            originalLibrary,
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.originals)
+        assertEquals(1, report.setlists)
+        val restoredOriginal = originalLibrary.entries().single()
+        assertEquals(
+            listOf(setlistOriginalMemberId(restoredOriginal.id), "missing-score"),
+            decodeSetlists(settings.loadSetlists()).single().scoreIds,
+        )
     }
 }
