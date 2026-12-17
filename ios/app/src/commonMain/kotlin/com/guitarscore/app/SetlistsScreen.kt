@@ -312,6 +312,13 @@ private fun SetlistDetail(
                     )
                 }
             }
+            if (visibleScores.size > 1 && !editing) {
+                Spacer(Modifier.height(8.dp))
+                BasicText(
+                    text = "从这一单打开曲谱后，翻过末页会直接进入下一首；翻回首页回到上一首。",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
             if (editing && visibleScores.size > 1) {
                 Spacer(Modifier.height(10.dp))
                 BasicText(

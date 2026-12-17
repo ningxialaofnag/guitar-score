@@ -87,6 +87,7 @@ import com.guitarscore.app.omr.recognitionPageCount
 import com.guitarscore.app.omr.recognizePickedFile
 import com.guitarscore.app.omr.withoutDecoded
 import com.guitarscore.app.performance.PerformanceKeyHub
+import com.guitarscore.app.performance.PedalAction
 import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.layout.AnnotationLevel
 import kotlinx.coroutines.Job
@@ -401,6 +402,12 @@ private sealed interface OmrPendingLeave {
     data class SwitchPage(val pageIndex: Int) : OmrPendingLeave
 }
 
+/** R23：从曲目单连续翻过边界时，下一首从第一页/最后一页开始；普通打开不带它。 */
+private data class PendingReaderRunLanding(
+    val scoreId: String,
+    val landing: ReaderRunLanding,
+)
+
 /**
  * 应用根：曲库列表与看谱两态。
  *
@@ -555,6 +562,7 @@ private fun GuitarScoreAppContent(
     var selectedId by remember { mutableStateOf(initialScoreId) }
     var showSetlists by remember { mutableStateOf(false) }
     var activeSetlistId by remember { mutableStateOf<String?>(null) }
+    var pendingReaderRunLanding by remember { mutableStateOf<PendingReaderRunLanding?>(null) }
     var audioCheck by remember { mutableStateOf(initialAudioCheck) }
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
@@ -843,7 +851,10 @@ private fun GuitarScoreAppContent(
             }
             selectedOriginal != null -> selectedOriginal = null
             // 看谱从曲目单打开时，返回先回到那张曲目单，而不是曲库。
-            selectedId != null -> selectedId = null
+            selectedId != null -> {
+                pendingReaderRunLanding = null
+                selectedId = null
+            }
             activeSetlistId != null -> activeSetlistId = null
             showSetlists -> {
                 activeSetlistId = null
@@ -1401,6 +1412,7 @@ private fun GuitarScoreAppContent(
             },
             onOpenSaved = { id ->
                 omrState = null
+                pendingReaderRunLanding = null
                 selectedId = id
             },
             onFixSlur = { issue ->
@@ -1783,6 +1795,17 @@ private fun GuitarScoreAppContent(
     }
 
     val selected = displayEntries.firstOrNull { it.id == selectedId }
+    // R23：从曲目单打开时带上整单上下文；翻译/用户改名后的标题也一起带进「下一首」预告。
+    val selectedSetlistRun = selected?.let { entry ->
+        readerSetlistRun(
+            setlists = setlists,
+            setlistId = activeSetlistId,
+            currentScoreId = entry.id,
+            titleByScoreId = displayEntries.associate { shown ->
+                shown.id to libraryCardTitle(shown, translationMode, displayTranslations[shown.id])
+            },
+        )
+    }
 
     // 看谱页强制竖屏（用户反馈）：进入 ReaderScreen 时锁定竖屏并请求窗口切到竖屏；
     // 回到曲库/设置/操作页时解除，横屏只留给设置和操作。原乐谱/队列浮层盖在看谱页上时
@@ -1818,7 +1841,11 @@ private fun GuitarScoreAppContent(
             },
             onCloseSetlist = { activeSetlistId = null },
             onOpenSetlist = { activeSetlistId = it },
-            onOpenScore = { entry -> selectedId = entry.id },
+            onOpenScore = { entry ->
+                // 从曲目单点一首是普通打开：保留上次读到的页，不沿用上一步的跨曲落点。
+                pendingReaderRunLanding = null
+                selectedId = entry.id
+            },
             onSetlistsChange = storeSetlists,
         )
     } else if (selected == null) {
@@ -1874,7 +1901,10 @@ private fun GuitarScoreAppContent(
             error = libraryError,
             exportMessage = libraryExportMessage,
             exportFailed = libraryExportFailed,
-            onOpen = { entry -> selectedId = entry.id },
+            onOpen = { entry ->
+                pendingReaderRunLanding = null
+                selectedId = entry.id
+            },
             onOpenOriginal = { original -> selectedOriginal = original },
             onImport = {
                 libraryError = null
@@ -1886,6 +1916,7 @@ private fun GuitarScoreAppContent(
                         try {
                             val imported = withContext(Dispatchers.Default) { library.importScore(bytes) }
                             userEntries = withContext(Dispatchers.Default) { library.entries() }
+                            pendingReaderRunLanding = null
                             selectedId = imported.id
                         } catch (t: Throwable) {
                             libraryError = "导入失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
@@ -2115,6 +2146,8 @@ private fun GuitarScoreAppContent(
             initialEditDemo = initialEditDemo,
             initialPractice = initialPractice,
             initialPage = initialPage,
+            runLanding = pendingReaderRunLanding?.takeIf { it.scoreId == selected.id }?.landing,
+            setlistRun = selectedSetlistRun,
             annotationLevel = annotationLevel,
             onChangeAnnotationLevel = changeAnnotationLevel,
             showTabRhythm = showTabRhythm,
@@ -2139,7 +2172,14 @@ private fun GuitarScoreAppContent(
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
                 }
             },
-            onBack = { selectedId = null },
+            onBack = {
+                pendingReaderRunLanding = null
+                selectedId = null
+            },
+            onTurnToSetlistScore = { scoreId, landing ->
+                pendingReaderRunLanding = PendingReaderRunLanding(scoreId, landing)
+                selectedId = scoreId
+            },
         )
     }
 
@@ -2228,6 +2268,7 @@ private fun GuitarScoreAppContent(
                 },
                 onOpenSaved = { id ->
                     selectedOriginal = null
+                    pendingReaderRunLanding = null
                     selectedId = id
                     showQueue = false
                 },
@@ -2312,6 +2353,7 @@ private fun GuitarScoreAppContent(
                     },
                     onOpenScore = { scoreId ->
                         selectedOriginal = null
+                        pendingReaderRunLanding = null
                         selectedId = scoreId
                     },
                     onRecognizeThisPage = { page ->
@@ -3177,6 +3219,10 @@ private fun ReaderScreen(
     initialEditDemo: Boolean,
     initialPractice: Boolean = false,
     initialPage: Int = 0,
+    /** R23：从曲目单跨曲翻进来时，落在第一页或最后一页；普通打开为 null（恢复上次进度）。 */
+    runLanding: ReaderRunLanding? = null,
+    /** R23：当前谱所在的曲目单上下文。只在从曲目单打开时提供。 */
+    setlistRun: ReaderSetlistRun? = null,
     annotationLevel: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     onChangeAnnotationLevel: (AnnotationLevel) -> Unit = {},
     showTabRhythm: Boolean = true,
@@ -3194,6 +3240,8 @@ private fun ReaderScreen(
     /** 原乐谱/识别队列以浮层盖在看谱页上时禁用隐形的点按/轻扫，避免穿透操作乐谱。 */
     modalOverlayOpen: Boolean = false,
     onBack: () -> Unit,
+    /** 翻过曲目单边界时，请宿主持换到相邻曲谱。 */
+    onTurnToSetlistScore: (scoreId: String, landing: ReaderRunLanding) -> Unit = { _, _ -> },
 ) {
     val scope = rememberCoroutineScope()
     // T-0602：一次「打开这首歌」的会话 id，把 score_open / solve / edit / practice 串起来。
@@ -3206,10 +3254,10 @@ private fun ReaderScreen(
     val readerStoredPage = remember(entry.id) {
         decodeReaderPositions(settings.loadReaderPositions())[entry.id] ?: 0
     }
-    val explicitReaderPage = initialPage > 0
-    var pageIndex by remember(entry.id) {
-        mutableStateOf(if (explicitReaderPage) initialPage else readerStoredPage)
-    }
+    val explicitReaderPage = initialPage > 0 || runLanding != null
+    // 跨曲落点 LAST 要先等文档装载后才知道末页；装载前先停在第 1 页，装载后立即夹到末页。
+    val readerOpeningPage = if (runLanding != null) 0 else if (explicitReaderPage) initialPage else readerStoredPage
+    var pageIndex by remember(entry.id) { mutableStateOf(readerOpeningPage) }
     // R17：页书签（score id → 0 起页号）从轻量存储读入；加删都即时写回。
     var bookmarksByScore by remember(entry.id) {
         mutableStateOf(decodeReaderBookmarks(settings.loadReaderBookmarks()))
@@ -3316,14 +3364,50 @@ private fun ReaderScreen(
         !toolsVisible && !displayOptionsVisible && !bookmarksVisible
     val turnReaderPage: (ReaderTapZone) -> Unit = { zone ->
         val doc = document
-        if (doc != null) {
-            when (zone) {
-                ReaderTapZone.PREVIOUS_PAGE ->
-                    ReaderSpread.previousStart(pageIndex, doc.pageCount, spread = false)?.let { pageIndex = it }
-                ReaderTapZone.NEXT_PAGE ->
-                    ReaderSpread.nextStart(pageIndex, doc.pageCount, spread = false)?.let { pageIndex = it }
-                ReaderTapZone.CENTER -> Unit
+        if (doc != null && zone != ReaderTapZone.CENTER) {
+            val direction = if (zone == ReaderTapZone.NEXT_PAGE) {
+                ReaderRunDirection.NEXT
+            } else {
+                ReaderRunDirection.PREVIOUS
             }
+            when (
+                readerRunStep(
+                    direction = direction,
+                    pageIndex = pageIndex,
+                    pageCount = doc.pageCount,
+                    hasPreviousScore = setlistRun?.previousId != null,
+                    hasNextScore = setlistRun?.nextId != null,
+                )
+            ) {
+                ReaderRunStep.PAGE -> {
+                    val target = if (direction == ReaderRunDirection.NEXT) {
+                        ReaderSpread.nextStart(pageIndex, doc.pageCount, spread = false)
+                    } else {
+                        ReaderSpread.previousStart(pageIndex, doc.pageCount, spread = false)
+                    }
+                    if (target != null) pageIndex = target
+                }
+                ReaderRunStep.NEXT_SCORE ->
+                    setlistRun?.nextId?.let { onTurnToSetlistScore(it, ReaderRunLanding.FIRST) }
+                ReaderRunStep.PREVIOUS_SCORE ->
+                    setlistRun?.previousId?.let { onTurnToSetlistScore(it, ReaderRunLanding.LAST) }
+                ReaderRunStep.NONE -> Unit
+            }
+        }
+    }
+    // R23：到这一首最后一页时短暂预告下一首（forScore Up Next）；真正翻过边界才换曲。
+    val lastReaderPage = document?.let { it.pageCount - 1 }
+    val upNextTitle = setlistRun?.nextTitle?.takeIf {
+        lastReaderPage != null && pageIndex == lastReaderPage
+    }
+    var upNextVisible by remember(entry.id) { mutableStateOf(false) }
+    LaunchedEffect(entry.id, pageIndex, upNextTitle) {
+        if (upNextTitle == null) {
+            upNextVisible = false
+        } else {
+            upNextVisible = true
+            delay(4_000)
+            upNextVisible = false
         }
     }
 
@@ -3339,7 +3423,7 @@ private fun ReaderScreen(
         playing = false
         loopMode = if (defaultLoop) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
         readerNotice = null
-        pageIndex = if (explicitReaderPage) initialPage else readerStoredPage
+        pageIndex = readerOpeningPage
         speedIndex = playbackSpeedIndex(defaultSpeed)
         currentRate = SPEED_STEPS[speedIndex]
         performanceMode = initialPerformance
@@ -3402,7 +3486,11 @@ private fun ReaderScreen(
             editHost = loaded.host
             document = loaded.host.document
             val loadedPageCount = loaded.host.document.pageCount
-            val clampedStartPage = pageIndex.coerceIn(0, (loadedPageCount - 1).coerceAtLeast(0))
+            val clampedStartPage = if (runLanding != null) {
+                readerRunLandingPage(runLanding, loadedPageCount)
+            } else {
+                pageIndex.coerceIn(0, (loadedPageCount - 1).coerceAtLeast(0))
+            }
             if (clampedStartPage != pageIndex) pageIndex = clampedStartPage
             if (!explicitReaderPage && clampedStartPage > 0) {
                 readerNotice = "已回到上次读到的第 ${clampedStartPage + 1} 页"
@@ -3654,15 +3742,41 @@ private fun ReaderScreen(
     // 漏给系统。旧 effect 的 onDispose 只清自己的 owner，不会清掉演奏模式的注册。
     val readerPedalActive = readerGesturesEnabled && loaded != null && !loading
     val readerPedalOwner = remember(entry.id) { Any() }
+    val latestReaderRun by rememberUpdatedState(setlistRun)
+    val latestTurnToSetlistScore by rememberUpdatedState(onTurnToSetlistScore)
     DisposableEffect(readerPedalActive, entry.id) {
         if (readerPedalActive) {
             PerformanceKeyHub.install(readerPedalOwner) { action ->
                 val current = document
-                val target = current?.let { readerTurnTargetPage(action, pageIndex, it.pageCount) }
-                if (target == null) {
+                val direction = when (action) {
+                    PedalAction.NEXT -> ReaderRunDirection.NEXT
+                    PedalAction.PREVIOUS -> ReaderRunDirection.PREVIOUS
+                    PedalAction.TOGGLE_PAUSE -> null
+                }
+                if (current == null || direction == null) {
                     false
                 } else {
-                    if (target != pageIndex) pageIndex = target
+                    val run = latestReaderRun
+                    when (
+                        readerRunStep(
+                            direction = direction,
+                            pageIndex = pageIndex,
+                            pageCount = current.pageCount,
+                            hasPreviousScore = run?.previousId != null,
+                            hasNextScore = run?.nextId != null,
+                        )
+                    ) {
+                        ReaderRunStep.PAGE -> {
+                            val target = readerTurnTargetPage(action, pageIndex, current.pageCount)
+                            if (target != null && target != pageIndex) pageIndex = target
+                        }
+                        ReaderRunStep.NEXT_SCORE ->
+                            run?.nextId?.let { latestTurnToSetlistScore(it, ReaderRunLanding.FIRST) }
+                        ReaderRunStep.PREVIOUS_SCORE ->
+                            run?.previousId?.let { latestTurnToSetlistScore(it, ReaderRunLanding.LAST) }
+                        ReaderRunStep.NONE -> Unit
+                    }
+                    // 曲目单的首/末边界也吞掉翻页键，不让它漏给系统。
                     true
                 }
             }
@@ -3844,6 +3958,7 @@ private fun ReaderScreen(
             ReaderTopBar(
                 title = displayTitle,
                 pageLabel = document?.let { ReaderSpread.pageLabel(pageIndex, it.pageCount, spread = false) },
+                contextLabel = setlistRun?.contextLabel,
                 annotationMode = annotationMode,
                 bookmarked = pageIndex in bookmarkedPages,
                 onBack = onBack,
@@ -4238,9 +4353,15 @@ private fun ReaderScreen(
                             onDismiss = { bookmarksVisible = false },
                         )
                     }
-                    readerNotice?.let { note ->
-                        Box(modifier = Modifier.align(Alignment.TopCenter)) {
-                            ReaderBookmarkNotice(note)
+                    if ((upNextVisible && upNextTitle != null) || readerNotice != null) {
+                        Column(
+                            modifier = Modifier.align(Alignment.TopCenter),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            if (upNextVisible && upNextTitle != null) {
+                                ReaderUpNextNotice(upNextTitle)
+                            }
+                            readerNotice?.let { note -> ReaderBookmarkNotice(note) }
                         }
                     }
                 }

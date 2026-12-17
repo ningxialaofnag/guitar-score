@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -52,6 +53,8 @@ import androidx.compose.ui.unit.sp
 internal fun ReaderTopBar(
     title: String,
     pageLabel: String?,
+    /** 从曲目单打开时，曲目单名与第几首；普通看谱不显示。 */
+    contextLabel: String? = null,
     annotationMode: Boolean,
     bookmarked: Boolean,
     onBack: () -> Unit,
@@ -71,6 +74,16 @@ internal fun ReaderTopBar(
             modifier = Modifier.weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (!contextLabel.isNullOrBlank()) {
+                BasicText(
+                    text = contextLabel,
+                    style = TextStyle(fontSize = 11.sp, color = MUTED),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+                Spacer(Modifier.height(1.dp))
+            }
             BasicText(
                 text = title,
                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK),
@@ -111,6 +124,26 @@ internal fun ReaderTopBar(
         )
         ChromeIconButton(onClick = onTools, description = "工具", icon = AppIcon.MORE)
     }
+}
+
+/**
+ * R23：翻到曲目单里这一首的末页时，先预告下一首（forScore 的 Up Next）。
+ * 只是一个短暂的提示，不占位、不抢手势；真正翻过末页才切到下一首。
+ */
+@Composable
+internal fun ReaderUpNextNotice(title: String) {
+    BasicText(
+        text = "下一首 · $title",
+        modifier = Modifier
+            .padding(top = 10.dp, start = 16.dp, end = 16.dp)
+            .widthIn(max = 560.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(INK)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = PAPER),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
