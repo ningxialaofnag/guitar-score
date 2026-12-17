@@ -179,6 +179,12 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(wire, forKey = PRACTICE_STRICTNESS_KEY)
     }
 
+    override fun loadWelcomeSeen(): Boolean = defaults.boolForKey(WELCOME_SEEN_KEY)
+
+    override fun saveWelcomeSeen(seen: Boolean) {
+        defaults.setBool(seen, forKey = WELCOME_SEEN_KEY)
+    }
+
     private fun originalPageKey(originalId: String): String = ORIGINAL_PAGE_PREFIX + originalId
 
     private companion object {
@@ -205,6 +211,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val METRONOME_SPEC_KEY: String = "com.guitarscore.metronome.spec"
         const val TUNER_PREFERENCES_KEY: String = "com.guitarscore.tuner.preferences"
         const val PRACTICE_STRICTNESS_KEY: String = "com.guitarscore.practice.strictness"
+        const val WELCOME_SEEN_KEY: String = "com.guitarscore.welcome.seen"
     }
 }
 

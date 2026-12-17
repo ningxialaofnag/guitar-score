@@ -260,6 +260,11 @@ object LaunchArguments {
     /** 调试/验收：与 `--metronome` 一起用，进入即自动开始打拍（无头模拟器没有点击注入）。 */
     const val METRONOME_START_FLAG = "--metronome-start"
 
+    /** 调试/验收：跳过首启「上手速览」（不写偏好；正常启动仍会给第一次使用的人看）。 */
+    const val SKIP_GUIDE_FLAG = "--skip-guide"
+
+    fun parseSkipGuide(args: List<String>): Boolean = SKIP_GUIDE_FLAG in args
+
     fun parseOpenScoreId(args: List<String>): String? {
         val index = args.indexOf(OPEN_FLAG)
         if (index < 0) return null
@@ -465,6 +470,7 @@ fun GuitarScoreApp(
     initialTunerDemoCents: Double? = null,
     initialMetronome: Boolean = false,
     initialMetronomeStart: Boolean = false,
+    initialSkipGuide: Boolean = false,
 
 ) {
     val appearanceSettings = remember { platformScoreAnnotationSettings() }
@@ -505,6 +511,7 @@ fun GuitarScoreApp(
             initialTunerDemoCents = initialTunerDemoCents,
             initialMetronome = initialMetronome,
             initialMetronomeStart = initialMetronomeStart,
+            initialSkipGuide = initialSkipGuide,
             appearance = appearance,
             onSelectAppearance = { next ->
                 if (next != appearance) {
@@ -550,6 +557,7 @@ private fun GuitarScoreAppContent(
     initialTunerDemoCents: Double? = null,
     initialMetronome: Boolean = false,
     initialMetronomeStart: Boolean = false,
+    initialSkipGuide: Boolean = false,
 
     appearance: AppAppearance,
     onSelectAppearance: (AppAppearance) -> Unit,
@@ -667,6 +675,18 @@ private fun GuitarScoreAppContent(
     DisposableEffect(keepAwakeEnabled) {
         setKeepScreenOn(keepAwakeEnabled)
         onDispose { if (keepAwakeEnabled) setKeepScreenOn(false) }
+    }
+    // R48：首次启动先给一页「上手速览」（G-43）。看过后落盘，之后可从设置 → 操作说明回看。
+    var welcomeSeen by remember {
+        mutableStateOf(annotationSettings.loadWelcomeSeen() || initialSkipGuide)
+    }
+    var guideVisible by remember { mutableStateOf(!welcomeSeen) }
+    val closeGuide: () -> Unit = {
+        if (!welcomeSeen) {
+            welcomeSeen = true
+            annotationSettings.saveWelcomeSeen(true)
+        }
+        guideVisible = false
     }
     // 整改 A-2：六线谱自身的节奏（符干/符尾/符杠）开关，默认开；只影响渲染。
     var showTabRhythm by remember { mutableStateOf(annotationSettings.loadTabRhythm()) }
@@ -903,11 +923,12 @@ private fun GuitarScoreAppContent(
     // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
     // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
-        enabled = audioCheck || tunerOpen || metronomeOpen || showAbout || showSettings ||
+        enabled = guideVisible || audioCheck || tunerOpen || metronomeOpen || showAbout || showSettings ||
             showQueue || omrState != null || importChooser || selectedOriginal != null ||
             selectedId != null || showSetlists,
     ) {
         when {
+            guideVisible -> closeGuide()
             pendingOmrLeave != null -> pendingOmrLeave = null
             audioCheck -> audioCheck = false
             tunerOpen -> tunerOpen = false
@@ -1339,6 +1360,11 @@ private fun GuitarScoreAppContent(
         }
     }
 
+    if (guideVisible) {
+        WelcomeGuideScreen(firstRun = !welcomeSeen, onClose = closeGuide)
+        return
+    }
+
     if (audioCheck) {
         AudioCheckScreen(
             autoStart = initialAudioCheckStart,
@@ -1381,6 +1407,7 @@ private fun GuitarScoreAppContent(
             appearance = appearance,
             onSelectAppearance = onSelectAppearance,
             onAbout = { showAbout = true },
+            onOpenGuide = { guideVisible = true },
             onBack = { showSettings = false },
             scrollState = settingsScrollState,
         )

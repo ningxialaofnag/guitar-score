@@ -180,6 +180,14 @@ interface ScoreAnnotationSettings {
     fun loadPracticeStrictness(): String = Strictness.STANDARD.wire
 
     fun savePracticeStrictness(wire: String) {}
+
+    /**
+     * R48：首次启动的上手速览是否已经看过。没看过时启动先给一页手势与入口速览，
+     * 「开始使用」之后才进曲库；之后可在「设置 → 操作说明」再看。
+     */
+    fun loadWelcomeSeen(): Boolean = false
+
+    fun saveWelcomeSeen(seen: Boolean) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -257,6 +265,7 @@ class InMemoryScoreAnnotationSettings(
     initialMetronomeSpec: String? = null,
     initialTunerPreferences: String? = null,
     initialPracticeStrictness: String = Strictness.STANDARD.wire,
+    initialWelcomeSeen: Boolean = false,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -284,6 +293,7 @@ class InMemoryScoreAnnotationSettings(
     private var metronomeSpec: String? = initialMetronomeSpec
     private var tunerPreferences: String? = initialTunerPreferences
     private var practiceStrictness: String = initialPracticeStrictness
+    private var welcomeSeen: Boolean = initialWelcomeSeen
 
     override fun load(): AnnotationLevel = level
 
@@ -422,5 +432,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun savePracticeStrictness(wire: String) {
         practiceStrictness = wire
+    }
+
+    override fun loadWelcomeSeen(): Boolean = welcomeSeen
+
+    override fun saveWelcomeSeen(seen: Boolean) {
+        welcomeSeen = seen
     }
 }

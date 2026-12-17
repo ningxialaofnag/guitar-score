@@ -164,6 +164,12 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(PRACTICE_STRICTNESS_KEY, wire).apply()
     }
 
+    override fun loadWelcomeSeen(): Boolean = prefs.getBoolean(WELCOME_SEEN_KEY, false)
+
+    override fun saveWelcomeSeen(seen: Boolean) {
+        prefs.edit().putBoolean(WELCOME_SEEN_KEY, seen).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -187,6 +193,7 @@ private class AndroidScoreAnnotationSettings(
         const val METRONOME_SPEC_KEY: String = "score_metronome_spec"
         const val TUNER_PREFERENCES_KEY: String = "score_tuner_preferences"
         const val PRACTICE_STRICTNESS_KEY: String = "score_practice_strictness"
+        const val WELCOME_SEEN_KEY: String = "score_welcome_seen"
     }
 }
 

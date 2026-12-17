@@ -72,6 +72,7 @@ internal fun SettingsScreen(
     onExportBackup: () -> Unit,
     onRestoreBackup: () -> Unit,
     onAbout: () -> Unit,
+    onOpenGuide: () -> Unit,
     onBack: () -> Unit,
     scrollState: ScrollState,
 ) {
@@ -234,6 +235,23 @@ internal fun SettingsScreen(
                         if (backupMessage != null) {
                             Spacer(Modifier.height(8.dp))
                             SettingsCaption(backupMessage)
+                        }
+                    }
+
+                    // ── 帮助 ──────────────────────────────────────────────────────
+                    SettingsGroupTitle("帮助")
+
+                    SettingsCard(
+                        modifier = Modifier.clickable(role = Role.Button, onClick = onOpenGuide),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                SettingsLabel("操作说明", "看谱手势、翻页踏板与常用入口速览")
+                            }
+                            BasicText(
+                                text = "查看 ›",
+                                style = TextStyle(fontSize = 13.sp, color = ACCENT),
+                            )
                         }
                     }
 
