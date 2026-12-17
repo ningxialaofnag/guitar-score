@@ -1621,6 +1621,7 @@ fun GuitarScoreApp(
             entries = allEntries,
             originalEntries = originalEntries,
             library = library,
+            originalLibrary = originalLibrary,
             translationMode = translationMode,
             translations = translationCache,
             showTabRhythm = showTabRhythm,
@@ -2108,7 +2109,7 @@ private fun RecognitionImportScreen(
                 .padding(start = 10.dp, end = 24.dp, top = 6.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChromeIconButton(onClick = onBack) { drawChromeChevronLeft(INK) }
+            ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(INK) }
             BasicText(
                 text = "识别导入",
                 style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),

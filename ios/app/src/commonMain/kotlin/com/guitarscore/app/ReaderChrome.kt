@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,7 +62,7 @@ internal fun ReaderTopBar(
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChromeIconButton(onClick = onBack) { drawChromeChevronLeft(INK) }
+        ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(INK) }
         Column(
             modifier = Modifier.weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -80,10 +82,14 @@ internal fun ReaderTopBar(
                 )
             }
         }
-        ChromeIconButton(onClick = onAnnotation, active = annotationMode) {
+        ChromeIconButton(
+            onClick = onAnnotation,
+            active = annotationMode,
+            description = if (annotationMode) "退出批注" else "批注",
+        ) {
             drawChromePen(if (annotationMode) Color.White else INK)
         }
-        ChromeIconButton(onClick = onTools) { drawChromeMore(INK) }
+        ChromeIconButton(onClick = onTools, description = "工具") { drawChromeMore(INK) }
     }
 }
 
@@ -91,6 +97,7 @@ internal fun ReaderTopBar(
 internal fun ChromeIconButton(
     onClick: () -> Unit,
     active: Boolean = false,
+    description: String? = null,
     icon: DrawScope.() -> Unit,
 ) {
     Box(
@@ -98,7 +105,8 @@ internal fun ChromeIconButton(
             .size(44.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(if (active) ACCENT else Color.Transparent)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .semantics { if (description != null) contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(22.dp)) { icon() }
@@ -264,7 +272,14 @@ internal fun ReaderBottomBar(
                         Box(
                             modifier = Modifier
                                 .size(24.dp)
-                                .clickable { onSelectPage(i) },
+                                .clickable { onSelectPage(i) }
+                                .semantics {
+                                    contentDescription = if (i == pageIndex) {
+                                        "第 ${i + 1} 页，当前页"
+                                    } else {
+                                        "第 ${i + 1} 页"
+                                    }
+                                },
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(
@@ -303,7 +318,8 @@ private fun ReaderPlayButton(playing: Boolean, enabled: Boolean, onClick: () -> 
             .size(46.dp)
             .clip(CircleShape)
             .background(if (enabled) ACCENT else DISABLED_BG)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick)
+            .semantics { contentDescription = if (playing) "暂停" else "播放" },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(18.dp)) {

@@ -46,10 +46,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guitarscore.contract.LayoutResult
@@ -58,6 +62,8 @@ import com.guitarscore.ui.ScorePageView
 import com.guitarscore.ui.render.RenderRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * 产品化 R1：曲库首页（参考 forScore / 看谱 的信息架构）。
@@ -90,6 +96,7 @@ internal fun LibraryHome(
     entries: List<LibraryEntry>,
     originalEntries: List<OriginalEntry>,
     library: UserLibrary,
+    originalLibrary: OriginalLibrary,
     translationMode: MetadataTranslationMode,
     translations: Map<String, MetadataTranslation>,
     showTabRhythm: Boolean = false,
@@ -195,7 +202,7 @@ internal fun LibraryHome(
                 Spacer(Modifier.width(2.dp))
                 MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
                 Spacer(Modifier.width(2.dp))
-                LibraryIconButton(onClick = onSettings) { drawGear(INK) }
+                LibraryIconButton(onClick = onSettings, description = "设置") { drawGear(INK) }
                 Spacer(Modifier.width(10.dp))
                 BasicText(
                     text = "＋ 添加",
@@ -227,10 +234,11 @@ internal fun LibraryHome(
                 }
                 Spacer(Modifier.weight(1f))
                 SearchField(query = query, onQueryChange = onQueryChange)
-                LibraryIconButton(onClick = { sortMenuVisible = true }) { drawSort(INK) }
-                LibraryIconButton(onClick = {
-                    onViewChange(if (view == LibraryView.GRID) LibraryView.LIST else LibraryView.GRID)
-                }) { drawViewToggle(view == LibraryView.GRID, INK) }
+                LibraryIconButton(onClick = { sortMenuVisible = true }, description = "排序") { drawSort(INK) }
+                LibraryIconButton(
+                    onClick = { onViewChange(if (view == LibraryView.GRID) LibraryView.LIST else LibraryView.GRID) },
+                    description = if (view == LibraryView.GRID) "切换到列表视图" else "切换到网格视图",
+                ) { drawViewToggle(view == LibraryView.GRID, INK) }
             }
 
             if (queue.jobs.isNotEmpty()) {
@@ -354,6 +362,7 @@ internal fun LibraryHome(
                                     OriginalCard(
                                         modifier = Modifier.weight(1f),
                                         entry = original,
+                                        library = originalLibrary,
                                         onClick = { onOpenOriginal(original) },
                                         onLongClick = { menuOriginal = original },
                                     )
@@ -677,6 +686,7 @@ private fun ScoreRowCard(
 private fun OriginalCard(
     modifier: Modifier,
     entry: OriginalEntry,
+    library: OriginalLibrary,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
@@ -690,17 +700,13 @@ private fun OriginalCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1032f / 1376f)
-                .background(Color(0xFFF1EDE4)),
-            contentAlignment = Alignment.Center,
+                .background(Color.White),
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Canvas(Modifier.size(46.dp)) { drawDocumentIcon(Color(0xFFB9AE99)) }
-                Spacer(Modifier.height(10.dp))
-                BasicText(
-                    text = "${entry.pageCount} 页",
-                    style = TextStyle(fontSize = 13.sp, color = MUTED),
-                )
-            }
+            OriginalCover(
+                entry = entry,
+                library = library,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             BasicText(
@@ -709,8 +715,101 @@ private fun OriginalCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.height(3.dp))
+            BasicText(
+                text = originalSubtitle(entry),
+                style = TextStyle(fontSize = 13.sp, color = MUTED),
+                maxLines = 1,
+            )
         }
     }
+}
+
+/**
+ * 产品化 R8：原谱卡显示真正的第 1 页，而不是一律用文档占位图。
+ *
+ * 与查看器共用只读的浏览渲染（PDF 从矢量源、图片按原像素），这里只取卡片需要的尺寸：
+ * 768 px 宽 — iPad 上一张卡约 320 pt，2× 屏约 640 px，768 够清楚又不会给曲库带回一堆
+ * 3072 px 的大位图。加载/解码失败时退回文档占位图，卡片仍可打开。
+ */
+@Composable
+private fun OriginalCover(
+    entry: OriginalEntry,
+    library: OriginalLibrary,
+    modifier: Modifier,
+) {
+    var image by remember(entry.id) { mutableStateOf<DisplayPageImage?>(null) }
+    var failed by remember(entry.id) { mutableStateOf(false) }
+    LaunchedEffect(entry.id) {
+        val loaded = withContext(Dispatchers.Default) {
+            runCatching {
+                val bytes = library.read(entry) ?: return@runCatching null
+                renderOriginalPageForDisplay(
+                    bytes = bytes,
+                    name = entry.name,
+                    pageIndex = 0,
+                    targetWidthPx = ORIGINAL_DISPLAY_MIN_RENDER_WIDTH,
+                )
+            }.getOrNull()
+        }
+        image = loaded
+        failed = loaded == null
+    }
+    val current = image
+    if (current == null) {
+        Box(modifier.background(Color(0xFFF1EDE4)), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Canvas(Modifier.size(46.dp)) { drawDocumentIcon(Color(0xFFB9AE99)) }
+                if (failed) {
+                    Spacer(Modifier.height(10.dp))
+                    BasicText(
+                        text = "无法预览",
+                        style = TextStyle(fontSize = 13.sp, color = MUTED),
+                    )
+                }
+            }
+        }
+    } else {
+        Canvas(modifier.background(Color(0xFFF7F4ED)).padding(8.dp)) {
+            val fitted = originalCoverFit(
+                containerWidth = size.width,
+                containerHeight = size.height,
+                imageWidth = current.width,
+                imageHeight = current.height,
+            ) ?: return@Canvas
+            drawImage(
+                image = current.bitmap,
+                dstOffset = IntOffset(fitted.left, fitted.top),
+                dstSize = IntSize(fitted.width, fitted.height),
+            )
+        }
+    }
+}
+
+/** 原谱首页在 3:4 卡面里的等比居中矩形；不裁切，横竖版原稿都保留整页。 */
+internal data class OriginalCoverFit(
+    val left: Int,
+    val top: Int,
+    val width: Int,
+    val height: Int,
+)
+
+internal fun originalCoverFit(
+    containerWidth: Float,
+    containerHeight: Float,
+    imageWidth: Int,
+    imageHeight: Int,
+): OriginalCoverFit? {
+    if (containerWidth <= 0f || containerHeight <= 0f || imageWidth <= 0 || imageHeight <= 0) return null
+    val scale = min(containerWidth / imageWidth, containerHeight / imageHeight)
+    val width = (imageWidth * scale).roundToInt().coerceAtLeast(1)
+    val height = (imageHeight * scale).roundToInt().coerceAtLeast(1)
+    return OriginalCoverFit(
+        left = ((containerWidth - width) / 2f).roundToInt().coerceAtLeast(0),
+        top = ((containerHeight - height) / 2f).roundToInt().coerceAtLeast(0),
+        width = width,
+        height = height,
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -835,13 +934,15 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 @Composable
 private fun LibraryIconButton(
     onClick: () -> Unit,
+    description: String,
     icon: DrawScope.() -> Unit,
 ) {
     Box(
         modifier = Modifier
             .size(40.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(21.dp)) { icon() }

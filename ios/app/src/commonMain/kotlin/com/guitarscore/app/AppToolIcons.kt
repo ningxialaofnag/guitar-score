@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Dp
@@ -42,6 +44,7 @@ internal fun TunerIconButton(onClick: () -> Unit, highlighted: Boolean = false) 
         background = Color.Transparent,
         tint = tint,
         onClick = onClick,
+        description = "调音器",
     ) { drawTuningFork(tint) }
 }
 
@@ -56,6 +59,7 @@ internal fun MetronomeIconButton(running: Boolean, onClick: () -> Unit) {
         background = Color.Transparent,
         tint = tint,
         onClick = onClick,
+        description = if (running) "节拍器，正在响" else "节拍器",
     ) { drawMetronome(tint) }
 }
 
@@ -64,6 +68,7 @@ private fun ToolIconButton(
     background: Color,
     tint: Color,
     onClick: () -> Unit,
+    description: String,
     icon: DrawScope.() -> Unit,
 ) {
     Box(
@@ -71,7 +76,8 @@ private fun ToolIconButton(
             .size(40.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(background)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(23.dp)) { icon() }
@@ -118,7 +124,8 @@ internal fun PanelCloseButton(onClick: () -> Unit) {
             .size(32.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(DISABLED_BG)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = "关闭" },
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.text.BasicText(
