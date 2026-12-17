@@ -202,7 +202,13 @@ class PlaybackPlayer(
                         }
                     }
                 }
-            } else if (position >= plan.totalSeconds - TIME_EPSILON) {
+            } else if (
+                position >= plan.totalSeconds - TIME_EPSILON ||
+                // AVAudioPlayer 在 WAV 末尾自然停后会先报告 currentTime = 0、isPlaying = false，
+                // 单看位置看不到已经播完。这里沿用循环分支的「由在播转为停」判定，
+                // 否则无循环时状态会永远停在 PLAYING，曲目单续播也等不到自然结尾。
+                (sawAudioPlaying && !audio.isPlaying)
+            ) {
                 audio.pause()
                 state = PlaybackState.ENDED
                 sawAudioPlaying = false

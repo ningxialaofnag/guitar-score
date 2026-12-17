@@ -7,6 +7,7 @@ import com.guitarscore.app.playback.PlaybackPlayer
 import com.guitarscore.app.playback.PlaybackState
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -213,6 +214,20 @@ class ReaderPlaybackTest {
         assertTrue(startReaderPlayback(player, pagePlan(), TWO_PAGE_CURSORS, 1, ReaderLoopMode.OFF, 1.0))
         assertEquals(3.0, audio.positionSeconds, 1e-9)
         assertEquals(PlaybackState.PLAYING, player.state)
+    }
+
+    @Test
+    fun natural_audio_stop_with_rewound_clock_marks_ended_without_loop() {
+        val (player, audio) = loadedPagePlayer()
+        assertTrue(startReaderPlayback(player, pagePlan(), TWO_PAGE_CURSORS, 1, ReaderLoopMode.OFF, 0.75))
+        assertTrue(audio.isPlaying)
+        // iOS AVAudioPlayer 自然播到 WAV 末尾后 isPlaying 变 false，currentTime 可能回卷到 0。
+        // 不能因此把「播完了」误判成仍在播放；无循环时必须进入 ENDED，曲目单才能续播。
+        audio.pause()
+        audio.setPosition(0.0)
+        player.update()
+        assertEquals(PlaybackState.ENDED, player.state)
+        assertFalse(audio.isPlaying)
     }
 
     @Test

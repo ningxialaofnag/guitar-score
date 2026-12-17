@@ -121,6 +121,7 @@ import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.Strictness
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackPlayer
+import com.guitarscore.app.playback.PlaybackState
 import com.guitarscore.app.playback.createPlaybackAudio
 import com.guitarscore.app.telemetry.AppTelemetry
 import kotlinx.coroutines.Dispatchers
@@ -406,6 +407,8 @@ private sealed interface OmrPendingLeave {
 private data class PendingReaderRunLanding(
     val memberId: String,
     val landing: ReaderRunLanding,
+    val continuePlayback: Boolean = false,
+    val playbackRate: Double? = null,
 )
 
 /**
@@ -1845,7 +1848,12 @@ private fun GuitarScoreAppContent(
     }
 
     /** R25：曲目单成员既可以是指法谱 id，也可以是 `original:<id>` 的原谱键。 */
-    fun openSetlistMember(memberId: String, landing: ReaderRunLanding? = null) {
+    fun openSetlistMember(
+        memberId: String,
+        landing: ReaderRunLanding? = null,
+        continuePlayback: Boolean = false,
+        playbackRate: Double? = null,
+    ) {
         val originalId = originalIdFromSetlistMember(memberId)
         if (originalId != null) {
             val original = originalEntries.firstOrNull { it.id == originalId } ?: return
@@ -1868,7 +1876,14 @@ private fun GuitarScoreAppContent(
         val next = displayEntries.firstOrNull { it.id == memberId } ?: return
         selectedOriginal = null
         originalBytes = null
-        pendingReaderRunLanding = landing?.let { PendingReaderRunLanding(next.id, it) }
+        pendingReaderRunLanding = landing?.let {
+            PendingReaderRunLanding(
+                memberId = next.id,
+                landing = it,
+                continuePlayback = continuePlayback,
+                playbackRate = playbackRate,
+            )
+        }
         selectedId = next.id
     }
 
@@ -2202,6 +2217,12 @@ private fun GuitarScoreAppContent(
             initialPractice = initialPractice,
             initialPage = initialPage,
             runLanding = pendingReaderRunLanding?.takeIf { it.memberId == selected.id }?.landing,
+            autoContinuePlayback = pendingReaderRunLanding
+                ?.takeIf { it.memberId == selected.id }
+                ?.continuePlayback == true,
+            initialPlaybackRate = pendingReaderRunLanding
+                ?.takeIf { it.memberId == selected.id }
+                ?.playbackRate,
             setlistRun = selectedSetlistRun,
             annotationLevel = annotationLevel,
             onChangeAnnotationLevel = changeAnnotationLevel,
@@ -2233,6 +2254,14 @@ private fun GuitarScoreAppContent(
             },
             onTurnToSetlistMember = { memberId, landing ->
                 openSetlistMember(memberId, landing)
+            },
+            onContinuePlaybackToMember = { memberId, rate ->
+                openSetlistMember(
+                    memberId = memberId,
+                    landing = ReaderRunLanding.FIRST,
+                    continuePlayback = true,
+                    playbackRate = rate,
+                )
             },
         )
     }
@@ -3287,6 +3316,10 @@ private fun ReaderScreen(
     initialPage: Int = 0,
     /** R23：从曲目单跨曲翻进来时，落在第一页或最后一页；普通打开为 null（恢复上次进度）。 */
     runLanding: ReaderRunLanding? = null,
+    /** R26：上一首播完后自动续播到这一首；装载完成后直接起播。 */
+    autoContinuePlayback: Boolean = false,
+    /** R26：续播沿用上一首的速度；普通打开仍用设置里的默认速度。 */
+    initialPlaybackRate: Double? = null,
     /** R23：当前谱所在的曲目单上下文。只在从曲目单打开时提供。 */
     setlistRun: ReaderSetlistRun? = null,
     annotationLevel: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
@@ -3308,6 +3341,8 @@ private fun ReaderScreen(
     onBack: () -> Unit,
     /** 翻过曲目单边界时，请宿主持换到相邻曲谱。 */
     onTurnToSetlistMember: (memberId: String, landing: ReaderRunLanding) -> Unit = { _, _ -> },
+    /** R26：曲目单里无循环的一首自然播完，请宿主进入下一首指法谱并自动起播。 */
+    onContinuePlaybackToMember: (memberId: String, rate: Double) -> Unit = { _, _ -> },
 ) {
     val scope = rememberCoroutineScope()
     // T-0602：一次「打开这首歌」的会话 id，把 score_open / solve / edit / practice 串起来。
@@ -3367,9 +3402,15 @@ private fun ReaderScreen(
     var audioReady by remember { mutableStateOf(false) }
     var audioError by remember { mutableStateOf<String?>(null) }
     var playing by remember { mutableStateOf(false) }
-    var loopMode by remember { mutableStateOf(if (defaultLoop) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF) }
-    var speedIndex by remember { mutableStateOf(playbackSpeedIndex(defaultSpeed)) }
-    var currentRate by remember { mutableStateOf(SPEED_STEPS[playbackSpeedIndex(defaultSpeed)]) }
+    val openingRate = initialPlaybackRate ?: defaultSpeed
+    var loopMode by remember(entry.id) {
+        mutableStateOf(
+            if (autoContinuePlayback) ReaderLoopMode.OFF
+            else if (defaultLoop) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF,
+        )
+    }
+    var speedIndex by remember(entry.id) { mutableStateOf(playbackSpeedIndex(openingRate)) }
+    var currentRate by remember(entry.id) { mutableStateOf(SPEED_STEPS[playbackSpeedIndex(openingRate)]) }
     // 演奏模式（T-0402）：与整页看谱互切；--performance 启动参数直接进入。
     var performanceMode by remember(entry.id) { mutableStateOf(initialPerformance) }
     // 每帧自增；只在 Canvas 的 draw 阶段读 .value，不触发整屏重组。
@@ -3487,10 +3528,11 @@ private fun ReaderScreen(
         audioReady = false
         audioError = null
         playing = false
-        loopMode = if (defaultLoop) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
+        loopMode = if (autoContinuePlayback) ReaderLoopMode.OFF
+        else if (defaultLoop) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
         readerNotice = null
         pageIndex = readerOpeningPage
-        speedIndex = playbackSpeedIndex(defaultSpeed)
+        speedIndex = playbackSpeedIndex(openingRate)
         currentRate = SPEED_STEPS[speedIndex]
         performanceMode = initialPerformance
         annotationMode = initialAnnotation
@@ -3747,15 +3789,26 @@ private fun ReaderScreen(
         }
     }
 
-    // --autoplay：音频就绪后自动起播一次（无头模拟器验收播放/光标用，不是用户入口）。
-    var autoStarted by remember { mutableStateOf(false) }
-    LaunchedEffect(player, autoplay) {
+    // --autoplay 只给无头验收用；autoContinuePlayback 是曲目单自然播完后的一首。
+    // 两者都在新播放器装入后只起播一次，且走同一套「从当前页开始 + 当前速度/循环」入口。
+    var autoStarted by remember(entry.id) { mutableStateOf(false) }
+    LaunchedEffect(player, autoplay, autoContinuePlayback, document) {
         val p = player ?: return@LaunchedEffect
-        if (autoplay && !autoStarted) {
+        val d = document ?: return@LaunchedEffect
+        // 跨项换曲的同一帧里，旧的 player/document 可能还在；等新条目真正装载完再起播。
+        if (d.entry.id != entry.id) return@LaunchedEffect
+        if ((autoplay || autoContinuePlayback) && !autoStarted) {
             autoStarted = true
-            if (p.start()) playing = true
+            if (startReaderPlayback(p, d.playback, d.cursorPages, pageIndex, loopMode, currentRate)) {
+                playing = true
+                if (autoContinuePlayback) readerNotice = "已续播：《$displayTitle》"
+            }
         }
     }
+
+    val latestLoopMode by rememberUpdatedState(loopMode)
+    val latestPlaybackRun by rememberUpdatedState(setlistRun)
+    val latestContinuePlaybackByEnd by rememberUpdatedState(onContinuePlaybackToMember)
 
     // 帧循环只做两件事：刷新帧计数（驱动重绘）与自动翻页。
     // 光标位置在 Canvas 绘制时直接从音频时钟读，不在这里写状态，所以不会越走越偏。
@@ -3781,6 +3834,21 @@ private fun ReaderScreen(
             }
             if (!p.isPlaying) {
                 playing = false
+                if (p.state == PlaybackState.ENDED) {
+                    val run = latestPlaybackRun
+                    when (readerPlaybackEndAction(latestLoopMode, run?.nextId)) {
+                        ReaderPlaybackEndAction.CONTINUE_NEXT_SCORE -> {
+                            val nextId = run?.nextId
+                            if (nextId != null) {
+                                latestContinuePlaybackByEnd(nextId, p.rate)
+                            }
+                        }
+                        ReaderPlaybackEndAction.NEXT_ORIGINAL_NEEDS_MANUAL_TURN -> {
+                            readerNotice = "下一首是原谱，请手动翻页"
+                        }
+                        ReaderPlaybackEndAction.STOP -> Unit
+                    }
+                }
                 break
             }
         }
@@ -4336,6 +4404,10 @@ private fun ReaderScreen(
                             practiceMode = practiceMode,
                             speedLabel = rateText(currentRate),
                             loopMode = loopMode,
+                            autoContinueNext = readerPlaybackEndAction(
+                                loopMode,
+                                setlistRun?.nextId,
+                            ) == ReaderPlaybackEndAction.CONTINUE_NEXT_SCORE,
                             hasLinkedOriginal = linkedOriginal != null,
                             linkedOriginalPage = linkedOriginal?.let { original ->
                                 original.linkedScoreForPage(pageIndex)?.let { pageIndex }

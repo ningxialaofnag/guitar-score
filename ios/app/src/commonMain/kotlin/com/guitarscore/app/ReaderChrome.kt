@@ -169,6 +169,7 @@ internal fun ReaderToolsOverlay(
     practiceMode: Boolean,
     speedLabel: String,
     loopMode: ReaderLoopMode,
+    autoContinueNext: Boolean = false,
     hasLinkedOriginal: Boolean,
     linkedOriginalPage: Int?,
     onPerformance: () -> Unit,
@@ -213,6 +214,8 @@ internal fun ReaderToolsOverlay(
         ToolsItem(label = "循环　${loopMode.label}", onClick = onLoop)
         if (loopMode != ReaderLoopMode.OFF) {
             ToolsHint("每绕一遍提速 0.05×，最高到原速")
+        } else if (autoContinueNext) {
+            ToolsHint("播完自动进入下一首并继续播放")
         }
 
         ToolsSectionLabel("工具")
