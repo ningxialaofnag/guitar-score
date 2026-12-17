@@ -3,6 +3,8 @@ package com.guitarscore.app
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,10 +28,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,17 +48,40 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.guitarscore.app.performance.PerformanceKeyHub
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
+
+/**
+ * 原谱阅读的隐形手势与指法谱读谱页保持同一分区：左右 1/3 翻页，中间 1/3 开关控件。
+ * 放大时允许横向滚动，所以只禁用横滑翻页；点按仍按同一分区生效。
+ */
+internal enum class OriginalViewerTap { PREVIOUS_PAGE, TOGGLE_CHROME, NEXT_PAGE }
+
+internal fun originalViewerTapAction(offsetX: Float, width: Float): OriginalViewerTap =
+    when (readerTapZone(offsetX, width)) {
+        ReaderTapZone.PREVIOUS_PAGE -> OriginalViewerTap.PREVIOUS_PAGE
+        ReaderTapZone.CENTER -> OriginalViewerTap.TOGGLE_CHROME
+        ReaderTapZone.NEXT_PAGE -> OriginalViewerTap.NEXT_PAGE
+    }
+
+internal fun originalViewerSwipeAction(
+    zoom: Float,
+    dx: Float,
+    dy: Float,
+    width: Float,
+): ReaderTapZone? = if (zoom > 1f) null else readerSwipeZone(dx, dy, width)
 
 /**
  * 原乐谱只读查看器（产品化 R2）。
  *
  * 对齐 forScore 的原谱阅读习惯：默认只有页面本身，整页适配、双指/滚动看大图；
- * 轻点中间出现一条顶栏（返回 · 文件名 · 识别主按钮 · 更多）和底部页码 / 缩放条。
+ * 左右 1/3 点按翻页，中间 1/3 点按显示/隐藏顶栏与底部页码，横向轻扫翻页；
+ * 接上与指法谱同一套翻页踏板 / 外接键盘。顶栏是返回 · 文件名 · 识别 · 更多。
  * 「更多」里是导出、删除，以及已有的指法谱链接。
  *
  * 不再显示「PDF 按显示宽度从矢量重栅格（最高 3072 px 宽）…」之类的实现说明，
@@ -86,6 +113,10 @@ internal fun OriginalViewerScreen(
     var deleteConfirm by remember(entry.id) { mutableStateOf(false) }
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
+    val viewerGesturesActive = !moreVisible && !pageChooserVisible && !deleteConfirm
+    val latestLastPage by rememberUpdatedState(lastPage)
+    val latestOnPageChange by rememberUpdatedState(onPageChange)
+    val keyOwner = remember(entry.id) { Any() }
 
     LaunchedEffect(entry.id, page) {
         zoom = 1f
@@ -109,6 +140,32 @@ internal fun OriginalViewerScreen(
             page = safe
             onPageChange(safe)
         }
+    }
+
+    // 与指法谱的读谱页共用 1/3 点按分区、20% 横向轻扫和同一套踏板按键：
+    // 原谱默认整页适配，左右点按/滑动即可翻页；放大后横滑交给滚动条，避免误翻。
+    // 浮层打开或离开查看器时清掉自己的按键 owner，不会抢演奏模式或读谱页的注册。
+    DisposableEffect(keyOwner, viewerGesturesActive) {
+        if (viewerGesturesActive) {
+            PerformanceKeyHub.install(keyOwner) { action ->
+                val target = readerTurnTargetPage(
+                    action = action,
+                    pageIndex = page,
+                    pageCount = latestLastPage + 1,
+                )
+                if (target == null) {
+                    false
+                } else {
+                    if (target != page) {
+                        page = target
+                        latestOnPageChange(target)
+                    }
+                    // 首/末页也吞掉翻页键，不让它漏到系统控件。
+                    true
+                }
+            }
+        }
+        onDispose { PerformanceKeyHub.clear(keyOwner) }
     }
 
     Box(Modifier.fillMaxSize().background(PAPER)) {
@@ -160,7 +217,51 @@ internal fun OriginalViewerScreen(
                     .padding(horizontal = 10.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(pagePaper)
-                    .pointerInput(entry.id) { detectTapGestures { chromeVisible = !chromeVisible } },
+                    .pointerInput(entry.id, page, zoom, viewerGesturesActive) {
+                        if (!viewerGesturesActive) return@pointerInput
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            var multiTouch = false
+                            var moved = false
+                            var last = down.position
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val pressed = event.changes.filter { it.pressed }
+                                if (pressed.size >= 2) multiTouch = true
+                                event.changes.firstOrNull()?.let { last = it.position }
+                                if (pressed.any {
+                                        hypot(
+                                            (it.position.x - down.position.x).toDouble(),
+                                            (it.position.y - down.position.y).toDouble(),
+                                        ).toFloat() > viewConfiguration.touchSlop
+                                    }
+                                ) {
+                                    moved = true
+                                }
+                                if (pressed.isEmpty()) break
+                            }
+                            if (multiTouch) return@awaitEachGesture
+                            val width = size.width.toFloat()
+                            if (moved) {
+                                // 放大后可横向滚动；这时右滑看上一段谱，不是翻页。
+                                originalViewerSwipeAction(
+                                    zoom = zoom,
+                                    dx = last.x - down.position.x,
+                                    dy = last.y - down.position.y,
+                                    width = width,
+                                )?.let { zone ->
+                                    if (zone == ReaderTapZone.PREVIOUS_PAGE) goPage(page - 1)
+                                    if (zone == ReaderTapZone.NEXT_PAGE) goPage(page + 1)
+                                }
+                            } else {
+                                when (originalViewerTapAction(down.position.x, width)) {
+                                    OriginalViewerTap.PREVIOUS_PAGE -> goPage(page - 1)
+                                    OriginalViewerTap.TOGGLE_CHROME -> chromeVisible = !chromeVisible
+                                    OriginalViewerTap.NEXT_PAGE -> goPage(page + 1)
+                                }
+                            }
+                        }
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 BoxWithConstraints(Modifier.fillMaxSize().padding(10.dp)) {
