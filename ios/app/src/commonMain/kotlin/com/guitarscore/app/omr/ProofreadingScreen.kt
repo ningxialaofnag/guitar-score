@@ -81,6 +81,7 @@ import com.guitarscore.contract.TimeSignature
 import com.guitarscore.core.model.Pitch
 import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.omr.OmrPageQuality
+import com.guitarscore.core.omr.PageQualityCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -159,14 +160,16 @@ internal fun ProofreadingScreen(
                     style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK),
                 )
                 Spacer(Modifier.height(4.dp))
+                val sourceLabel = if (state.fileName.startsWith("photo-")) "相册照片" else state.fileName
                 val pageLabel = if (state.pageCount > 1) {
                     "第 ${state.pageIndex + 1}/${state.pageCount} 页"
                 } else {
-                    "单页"
+                    null
                 }
-                val savedLabel = if (state is OmrUiState.Ready && state.hasUnsavedChanges) " · 尚未保存" else ""
+                val savedLabel = if (state is OmrUiState.Ready && state.hasUnsavedChanges) "尚未保存" else null
+                val subtitle = listOfNotNull(sourceLabel, pageLabel, savedLabel).joinToString(" · ")
                 BasicText(
-                    text = "${state.fileName} · $pageLabel$savedLabel",
+                    text = subtitle,
                     style = TextStyle(fontSize = 13.sp, color = MUTED),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -333,29 +336,17 @@ private fun PillButton(
     )
 }
 
-/** 页面质量指标 + 警告：识别前检查页与识别后校对页共用同一段展示（T-0507）。 */
-@Composable
-private fun QualitySummary(quality: OmrPageQuality) {
-    val qm = quality.metrics
-    val spacing = qm.staffLineSpacingPx?.let { "${(it * 10).roundToInt() / 10.0} px" } ?: "—"
-    val skew = (qm.skewAngleDegrees * 10).roundToInt() / 10.0
-    BasicText(
-        text = "页面质量：线距 $spacing · 倾斜 ${skew}° · 锐度 ${qm.sharpness.roundToInt()} · " +
-            "双峰缺失 ${(qm.bimodalMissingFraction * 100).roundToInt()}% · " +
-            "谱线断裂 ${(qm.lineBreakFraction * 100).roundToInt()}% · " +
-            "五线谱 ${qm.notationSystemCount} 组",
-        style = TextStyle(fontSize = 11.sp, color = MUTED),
-    )
-    for (warning in quality.warnings) {
-        Spacer(Modifier.height(3.dp))
-        BasicText(
-            text = "⚠ ${warning.message}",
-            style = TextStyle(fontSize = 12.sp, color = WARN_COLOR),
-        )
-    }
+/** 把内部质量代码换成用户能读懂的一句话；不把线距 / 锐度 / 双峰缺失这类指标摆给用户。 */
+private fun pageQualityHint(code: PageQualityCode): String = when (code) {
+    PageQualityCode.TILT -> "页面有点歪；识别时会自动扶正，摆正后重拍会更准。"
+    PageQualityCode.RESOLUTION -> "谱线有点小；靠近一点重拍会更清楚。"
+    PageQualityCode.SHARPNESS -> "画面有点糊；对焦后重拍会更清楚。"
+    PageQualityCode.EXPOSURE -> "光线太亮或太暗；避开反光和阴影再拍。"
+    PageQualityCode.LINE_CONTINUITY -> "谱线有断裂，可能有反光或褶皱；压平后重拍更好。"
+    PageQualityCode.NO_STAFF -> "没有找到五线谱：可能是封面、文字页或全是六线谱。"
 }
 
-/** 识别前检查（T-0507）：左边整页预览，右边质量评分与警告，确认后才跑模型。 */
+/** 识别前检查（R4 产品化）：左边整页预览，右边只用一句大白话说明这张照片能不能识别。 */
 @Composable
 private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (Int) -> Unit) {
     val inspection = state.inspection
@@ -390,7 +381,7 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(16.dp))
                 .background(CARD)
-                .padding(18.dp)
+                .padding(22.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
             if (state.pageCount > 1) {
@@ -405,47 +396,41 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
                         state.pageIndex < state.pageCount - 1,
                         onClick = { onReprocessPage(state.pageIndex + 1) },
                     )
-                    Spacer(Modifier.width(10.dp))
-                    BasicText(
-                        text = "换页只重新检查页面质量，不会立即识别",
-                        style = TextStyle(fontSize = 11.sp, color = MUTED),
-                        modifier = Modifier.weight(1f),
-                    )
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
             }
-            BasicText(
-                text = "识别前检查",
-                style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK),
-            )
-            Spacer(Modifier.height(8.dp))
-            BasicText(
-                text = "页面已解码。先看质量提示；识别约 4–10 秒，点右上角「开始识别」才会跑模型。",
-                style = TextStyle(fontSize = 13.sp, color = MUTED),
-            )
-            Spacer(Modifier.height(14.dp))
-            QualitySummary(quality)
-            Spacer(Modifier.height(12.dp))
             if (quality.warnings.isEmpty()) {
                 BasicText(
-                    text = "页面质量没有警告，可以直接开始识别。",
-                    style = TextStyle(fontSize = 13.sp, color = OK_COLOR),
+                    text = "这张谱面看起来很清楚",
+                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = OK_COLOR),
+                )
+                Spacer(Modifier.height(10.dp))
+                BasicText(
+                    text = "可以开始识别。识别完成后可以逐音检查和修改。",
+                    style = TextStyle(fontSize = 14.sp, color = INK),
                 )
             } else {
                 BasicText(
-                    text = "有 ${quality.warnings.size} 条页面质量警告：识别仍可继续，但可能需要在识别后校对；" +
-                        "建议返回后重拍或重选一张更清晰、正对、光线均匀的页面。",
-                    style = TextStyle(fontSize = 13.sp, color = WARN_COLOR),
+                    text = "这张照片可能不够清楚",
+                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = WARN_COLOR),
                 )
+                Spacer(Modifier.height(10.dp))
+                for (warning in quality.warnings) {
+                    BasicText(
+                        text = "· ${pageQualityHint(warning.code)}",
+                        style = TextStyle(fontSize = 14.sp, color = INK, lineHeight = 22.sp),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
                 Spacer(Modifier.height(6.dp))
                 BasicText(
-                    text = "点右上角「返回乐谱」后重新选择来源即可重拍/重选。",
-                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                    text = "仍然可以开始识别；如果结果错得多，返回重拍更省事。",
+                    style = TextStyle(fontSize = 13.sp, color = MUTED),
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(18.dp))
             BasicText(
-                text = "提示：TAB 系统不识别，只由算法生成；PDF 多页请在「文件」里选。",
+                text = "识别只读五线谱；六线谱（指法）由算法生成。",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }
@@ -474,7 +459,7 @@ private fun RunningPanel(state: OmrUiState.Running) {
         }
         Spacer(Modifier.height(14.dp))
         BasicText(
-            text = "识别在后台运行；可随时取消。TAB 系统不识别，只由算法生成。",
+            text = "识别只读五线谱；六线谱（指法）由算法生成。可以随时取消。",
             style = TextStyle(fontSize = 13.sp, color = MUTED),
         )
     }

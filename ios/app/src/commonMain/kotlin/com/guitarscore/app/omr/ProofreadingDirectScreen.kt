@@ -978,7 +978,8 @@ internal fun DirectProofreadingPanel(
     var chordPopupFor by remember(model.decoded) { mutableStateOf<String?>(null) }
     var signaturePopup by remember(model.decoded) { mutableStateOf<DirectSignaturePopup?>(null) }
     var measureErrorFor by remember(model.decoded) { mutableStateOf<Int?>(null) }
-    var originalVisible by remember { mutableStateOf(true) }
+    // R4：默认看校对谱（forScore 的谱面优先）；「原谱」按需全页查看。
+    var originalVisible by remember { mutableStateOf(false) }
     var autoRepairBannerVisible by remember(state.fileName, state.pageIndex) { mutableStateOf(true) }
     var scrollRequest by remember { mutableStateOf(0) }
     var actionNoteId by remember(model.decoded) { mutableStateOf<String?>(null) }
@@ -1266,7 +1267,8 @@ internal fun DirectProofreadingPanel(
             Spacer(Modifier.height(8.dp))
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val wide = maxWidth >= 700.dp
+            // R4：iPad 竖屏（约 990dp）走单列全宽校对；横屏才左右分栏。
+            val wide = maxWidth >= 1100.dp
             val boxWidth = maxWidth
         if (wide) {
             Row(
@@ -1365,10 +1367,10 @@ internal fun DirectProofreadingPanel(
                         focusBox = focusBox,
                         focusLabel = focusLabel,
                         fitByHeight = false,
-                        modifier = Modifier.fillMaxWidth().height(200.dp),
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                         onCollapse = { originalVisible = false },
                     )
-                }
+                } else {
                 DirectScorePanel(
                     state = state,
                     render = render,
@@ -1412,10 +1414,11 @@ internal fun DirectProofreadingPanel(
                     onSetTimeSignature = onSetTimeSignature,
                     onFillMeasureGap = onFillMeasureGap,
                     onOpenActions = openActions,
-                    onShowOriginal = if (originalVisible) null else ({ originalVisible = true }),
+                    onShowOriginal = null,
                     showTabRhythm = showTabRhythm,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
+                }
             }
         }
         val actionId = actionNoteId
@@ -1946,7 +1949,7 @@ private fun DirectOriginalPanel(
                 val imageW = model.decoded.width
                 val imageH = model.decoded.height
                 if (imageW <= 0 || imageH <= 0 || viewportW <= 0f || viewportH <= 0f) return@BoxWithConstraints
-                val scale = if (fitByHeight) viewportH / imageH else viewportW / imageW
+                val scale = if (fitByHeight) min(viewportW / imageW, viewportH / imageH) else viewportW / imageW
                 val contentWidthPx = (imageW * scale).roundToInt().coerceAtLeast(1)
                 val contentHeightPx = (imageH * scale).roundToInt().coerceAtLeast(1)
                 val hScroll = rememberScrollState()

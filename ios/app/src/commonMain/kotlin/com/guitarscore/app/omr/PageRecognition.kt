@@ -26,7 +26,7 @@ private fun ByteArray.startsWithPdfMagic(): Boolean =
 
 /** 识别导入的来源：文件（图片/PDF）、相册（仅图片）、相机（仅图片）。 */
 enum class RecognitionSource(val label: String, val hint: String) {
-    FILE("文件", "从「文件」里选图片或 PDF（PDF 可翻页）"),
+    FILE("文件", "从「文件」里选一张图片或 PDF"),
     PHOTO_LIBRARY("相册", "从相册选一张拍摄好的谱面照片"),
     CAMERA("相机", "当场拍一张谱面照片"),
 }

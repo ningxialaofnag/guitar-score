@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -2087,7 +2088,7 @@ fun GuitarScoreApp(
     }
 }
 
-/** T-0507 识别导入来源选择：文件（图片/PDF）、相册、相机。 */
+/** 识别导入（R4 产品化）：选来源 → 先看照片是否清楚 → 识别 → 逐音校对。 */
 @Composable
 private fun RecognitionImportScreen(
     error: String?,
@@ -2099,95 +2100,107 @@ private fun RecognitionImportScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(PAPER)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 28.dp, vertical = 22.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 10.dp, end = 24.dp, top = 6.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ChromeIconButton(onClick = onBack) { drawChromeChevronLeft(INK) }
+            BasicText(
+                text = "识别导入",
+                style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(bottom = 30.dp)) {
+                Spacer(Modifier.height(8.dp))
                 BasicText(
-                    text = "识别导入",
-                    style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
+                    text = "选一张谱面照片或 PDF",
+                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = INK),
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(4.dp))
                 BasicText(
-                    text = "选择图片来源；解码后先看页面质量提示，确认后才开始识别",
+                    text = "下一步会先给你看这张照片是否清楚，确认后才开始识别。",
                     style = TextStyle(fontSize = 14.sp, color = MUTED),
                 )
-            }
-            BasicText(
-                text = "返回乐谱",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(DISABLED_BG)
-                    .clickable(onClick = onBack)
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                style = TextStyle(fontSize = 14.sp, color = ACCENT),
-            )
-        }
-        if (error != null) {
-            Spacer(Modifier.height(12.dp))
-            BasicText(
-                text = "⚠ $error",
-                style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)),
-            )
-        }
-        Spacer(Modifier.height(18.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            for (source in RecognitionSource.entries) {
+                Spacer(Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for (source in RecognitionSource.entries) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(156.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(CARD)
+                                .clickable { onChoose(source) }
+                                .padding(18.dp),
+                        ) {
+                            BasicText(
+                                text = source.label,
+                                style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            BasicText(text = source.hint, style = TextStyle(fontSize = 13.sp, color = MUTED))
+                            Spacer(Modifier.weight(1f))
+                            BasicText(
+                                text = "选择 ›",
+                                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ACCENT),
+                            )
+                        }
+                    }
+                }
+                if (error != null) {
+                    Spacer(Modifier.height(12.dp))
+                    BasicText(
+                        text = error,
+                        style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)),
+                    )
+                }
+                Spacer(Modifier.height(18.dp))
                 Column(
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .background(CARD)
-                        .clickable { onChoose(source) }
-                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                        .padding(18.dp),
                 ) {
                     BasicText(
-                        text = source.label,
-                        style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                        text = "多页 PDF",
+                        style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
                     )
-                    Spacer(Modifier.height(6.dp))
-                    BasicText(text = source.hint, style = TextStyle(fontSize = 13.sp, color = MUTED))
+                    Spacer(Modifier.height(4.dp))
+                    BasicText(
+                        text = "整本谱子可以按页识别，结果自动保存进曲库。",
+                        style = TextStyle(fontSize = 13.sp, color = MUTED),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    BasicText(
+                        text = "按页识别整本 PDF…",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(ACCENT)
+                            .clickable { onQueueFile(true) }
+                            .padding(horizontal = 14.dp, vertical = 9.dp),
+                        style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
+                    )
                 }
+                Spacer(Modifier.height(14.dp))
+                BasicText(
+                    text = "识别只读五线谱；六线谱（指法）由算法自动生成。",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
             }
         }
-        Spacer(Modifier.height(18.dp))
-        BasicText(
-            text = "后台识别队列",
-            style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
-        )
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BasicText(
-                text = "选文件：只识别第 1 页",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(ACCENT)
-                    .clickable { onQueueFile(false) }
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                style = TextStyle(fontSize = 14.sp, color = Color.White),
-            )
-            BasicText(
-                text = "选 PDF：全部页",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(ACCENT)
-                    .clickable { onQueueFile(true) }
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                style = TextStyle(fontSize = 14.sp, color = Color.White),
-            )
-        }
-        Spacer(Modifier.height(6.dp))
-        BasicText(
-            text = "提交后立即回到乐谱；原乐谱先归档，识别在应用内排队。退出 App 不保证继续。",
-            style = TextStyle(fontSize = 12.sp, color = MUTED),
-        )
-        Spacer(Modifier.height(16.dp))
-        BasicText(
-            text = "提示：TAB 系统不识别，只由算法生成；PDF 多页请在「文件」里选；" +
-                "相机/相册不可用时会在这里说明原因并提示改用其他来源。",
-            style = TextStyle(fontSize = 12.sp, color = MUTED),
-        )
     }
 }
 

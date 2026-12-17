@@ -112,11 +112,17 @@ class UserLibrary(private val store: UserScoreStore) {
 
     private fun entryFromScore(score: Score, id: String): LibraryEntry = LibraryEntry(
         id = id,
-        title = score.meta.title?.takeIf { it.isNotBlank() } ?: id,
+        title = libraryTitleFrom(score.meta.title, id),
         composer = score.meta.composer?.takeIf { it.isNotBlank() } ?: "未知作曲家",
         summary = "${score.measures.size} 小节",
         source = LibrarySource.USER,
     )
+}
+
+/** 识别流程把系统相册的临时文件名 `photo-<epoch>` 当曲名传下来；曲库不要显示这种内部名。 */
+private fun libraryTitleFrom(rawTitle: String?, id: String): String {
+    val title = rawTitle?.takeIf { it.isNotBlank() } ?: return id
+    return if (title.startsWith("photo-")) "识别乐谱" else title
 }
 
 /**

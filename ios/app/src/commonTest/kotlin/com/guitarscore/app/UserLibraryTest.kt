@@ -61,6 +61,16 @@ class UserLibraryTest {
     }
 
     @Test
+    fun photo_filename_title_becomes_readable_default() {
+        // 相册选择器给的是 photo-<时间戳>.png；识别把这个文件名写进了曲名，曲库不能这样显示。
+        val bytes = bundledBytes(0).decodeToString()
+            .replace("Estudio en Do mayor (Op. 60 No. 1)", "photo-1797470843212")
+            .encodeToByteArray()
+        val imported = UserLibrary(MemoryStore()).importScore(bytes)
+        assertEquals("识别乐谱", imported.title)
+    }
+
+    @Test
     fun reimporting_same_bytes_is_idempotent() {
         val store = MemoryStore()
         val library = UserLibrary(store)
