@@ -3610,9 +3610,10 @@ private fun ReaderScreen(
     var chromeVisible by remember(entry.id) { mutableStateOf(false) }
     var displayOptionsVisible by remember(entry.id) { mutableStateOf(false) }
     // R31：自动翻页按本首的这次阅读独立；默认关，不跨开曲记忆。
-    var autoTurnVisible by remember(entry.id) { mutableStateOf(false) }
     var autoTurnSeconds by remember(entry.id) { mutableStateOf<Int?>(null) }
     var autoTurnRemainingSeconds by remember(entry.id) { mutableStateOf(0) }
+    // R47：自动翻页的选择收进工具子页；用户真的改过一档，关闭工具后才给一条开始/关闭回执。
+    var autoTurnChangedInTools by remember(entry.id) { mutableStateOf(false) }
     // R32：半页翻页是显示选项，跨曲目保留（直到关闭）；当前读到哪一半只属于这一首。
     var halfPageTurns by remember { mutableStateOf(settings.loadHalfPageTurns()) }
     var halfTurnAfter by remember(entry.id) { mutableStateOf(false) }
@@ -3661,14 +3662,21 @@ private fun ReaderScreen(
     var lastCenterTapMs by remember(entry.id) { mutableStateOf(-1L) }
     /** 产品化 R2：「工具」浮层（模式/播放设置/调音器/节拍器/显示选项/原谱）。 */
     var toolsVisible by remember(entry.id) { mutableStateOf(false) }
+    LaunchedEffect(toolsVisible) {
+        if (!toolsVisible && autoTurnChangedInTools) {
+            autoTurnChangedInTools = false
+            readerNotice = autoTurnSeconds?.let {
+                "自动翻页：每 $it 秒翻到下一页"
+            } ?: "自动翻页已关闭"
+        }
+    }
     // P2-2：Android 返回键先关显示选项浮层，不要直接退出整首曲子的看谱页。
     PlatformBackHandler(
-        enabled = (displayOptionsVisible || toolsVisible || bookmarksVisible || autoTurnVisible ||
+        enabled = (displayOptionsVisible || toolsVisible || bookmarksVisible ||
             audioTrackPanelVisible) &&
             !modalOverlayOpen,
     ) {
         when {
-            autoTurnVisible -> autoTurnVisible = false
             bookmarksVisible -> bookmarksVisible = false
             toolsVisible -> toolsVisible = false
             audioTrackPanelVisible -> audioTrackPanelVisible = false
@@ -3743,7 +3751,7 @@ private fun ReaderScreen(
     val bookmarkedPages = readerBookmarksFor(bookmarksByScore, entry.id, document?.pageCount ?: 0)
     // forScore 的隐形手势只在纯看谱时生效；批注、编辑、校准各自处理触摸。
     val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode && !modalOverlayOpen &&
-        !toolsVisible && !displayOptionsVisible && !bookmarksVisible && !autoTurnVisible &&
+        !toolsVisible && !displayOptionsVisible && !bookmarksVisible &&
         !audioTrackPanelVisible
     val halfTurnShowing = halfPageTurns && !annotationMode && !editMode && !practiceMode && !playing &&
         !audioTrackPlaying && !audioTrackRecording &&
@@ -3903,9 +3911,9 @@ private fun ReaderScreen(
         playing = false
         loopMode = if (autoContinuePlayback) ReaderLoopMode.OFF else defaultLoopMode
         readerNotice = null
-        autoTurnVisible = false
         autoTurnSeconds = null
         autoTurnRemainingSeconds = 0
+        autoTurnChangedInTools = false
         halfTurnAfter = false
         pageIndex = readerOpeningPage
         speedIndex = playbackSpeedIndex(openingRate)
@@ -4602,7 +4610,6 @@ private fun ReaderScreen(
         toolsVisible = false
         displayOptionsVisible = false
         bookmarksVisible = false
-        autoTurnVisible = false
         chromeVisible = false
         halfTurnAfter = false
         pageIndex = 0
@@ -4987,24 +4994,6 @@ private fun ReaderScreen(
                             onDismiss = { displayOptionsVisible = false },
                         )
                     }
-                    if (autoTurnVisible) {
-                        ReaderAutoTurnOverlay(
-                            selectedSeconds = autoTurnSeconds,
-                            onSelect = { next ->
-                                autoTurnSeconds = next
-                                // 选完的这一刻面板还开着；先把底栏数字放成完整周期，
-                                // 避免关闭面板的同一帧露出「0 秒后翻页」，真正计时由下面的
-                                // effect 在面板关闭后启动。
-                                autoTurnRemainingSeconds = next ?: 0
-                            },
-                            onDismiss = {
-                                autoTurnVisible = false
-                                readerNotice = autoTurnSeconds?.let {
-                                    "自动翻页：每 $it 秒翻到下一页"
-                                } ?: "自动翻页已关闭"
-                            },
-                        )
-                    }
                     if (toolsVisible) {
                         ReaderToolsOverlay(
                             editMode = editMode,
@@ -5047,9 +5036,13 @@ private fun ReaderScreen(
                                 chromeVisible = true
                                 togglePractice()
                             },
-                            onAutoTurn = {
-                                toolsVisible = false
-                                autoTurnVisible = true
+                            onSelectAutoTurn = { next ->
+                                autoTurnChangedInTools = true
+                                autoTurnSeconds = next
+                                // 选完的这一刻工具还开着；先把底栏数字放成完整周期，
+                                // 避免关闭工具的同一帧露出「0 秒后翻页」，真正计时由
+                                // 下面的 effect 在工具关闭后启动。
+                                autoTurnRemainingSeconds = next ?: 0
                             },
                             onSelectSpeed = { speed ->
                                 speedIndex = READER_SPEED_STEPS.indexOfFirst {
@@ -5230,8 +5223,9 @@ private fun ReaderScreen(
                     audioReady = audioReady,
                     audioError = audioError,
                     bookmarkedPages = bookmarkedPages,
-                    autoTurnRemainingSeconds = autoTurnRemainingSeconds
-                        .takeIf { autoTurnSeconds != null && !playing && !audioTrackPlaying && !audioTrackRecording },
+                    // R47：倒计时只在自动翻页真正走表时出现。工具或别的浮层打开时计时已暂停，
+                    // 遮罩后不再露一个冻住的「还剩 15 秒」，避免把暂停读成仍在走表。
+                    autoTurnRemainingSeconds = autoTurnRemainingSeconds.takeIf { autoTurnEligible },
                     onOpenNavigator = { bookmarksVisible = true },
                     onSelectPage = { target ->
                         if (target in 0 until doc.pageCount) {

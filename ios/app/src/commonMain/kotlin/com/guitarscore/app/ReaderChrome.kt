@@ -173,8 +173,9 @@ internal fun ChromeIconButton(
  * R39：速度为 1.0 / 0.75 / 0.5 三档，循环为关 / 整曲 / 本页三档。旧工具里这两行
  * 都是「点一下换下一档」，看不到还有哪些选择，也可能只是想看一眼就改了当前速度。
  * 现在两行分别打开一页明示选项，选中立刻生效并回工具列表；返回只回上一层。
+ * R47：自动翻页也从另一个只有小胶囊的模态收进这里，和速度、循环共用同一套子页。
  */
-private enum class ReaderToolsPage { ROOT, SPEED, LOOP }
+private enum class ReaderToolsPage { ROOT, SPEED, LOOP, AUTO_TURN }
 
 /** 「工具」浮层：模式、播放、辅助、显示选项与原谱入口收在这一层。 */
 @Composable
@@ -192,7 +193,7 @@ internal fun ReaderToolsOverlay(
     onPerformance: () -> Unit,
     onToggleEdit: () -> Unit,
     onTogglePractice: () -> Unit,
-    onAutoTurn: () -> Unit,
+    onSelectAutoTurn: (Int?) -> Unit,
     onSelectSpeed: (Double) -> Unit,
     onSelectLoop: (ReaderLoopMode) -> Unit,
     onAudioTrack: () -> Unit,
@@ -232,16 +233,17 @@ internal fun ReaderToolsOverlay(
                     ToolsSectionLabel("看谱")
                     ToolsItem("页码与书签", onClick = onPages)
                     ToolsItem(
-                        label = "自动翻页　${readerAutoTurnLabel(autoTurnSeconds)}",
+                        label = "自动翻页",
+                        detail = readerAutoTurnLabel(autoTurnSeconds),
                         active = autoTurnSeconds != null,
-                        onClick = onAutoTurn,
+                        onClick = { page = ReaderToolsPage.AUTO_TURN },
                     )
                     if (autoTurnSeconds != null) {
                         ToolsHint(
                             if (autoTurnRemainingSeconds != null) {
-                                "已暂停：本页还剩 $autoTurnRemainingSeconds 秒。关闭面板并回到读谱后重新计，本曲末页停止。"
+                                "已暂停：本页还剩 $autoTurnRemainingSeconds 秒。关闭工具回读谱后重新计，本曲末页停止。"
                             } else {
-                                "每 $autoTurnSeconds 秒翻到下一页；本曲末页停止。打开面板或播放时暂停计时。"
+                                "每 $autoTurnSeconds 秒翻到下一页；本曲末页停止。打开工具或播放时暂停计时。"
                             },
                         )
                     }
@@ -335,6 +337,33 @@ internal fun ReaderToolsOverlay(
                                 page = ReaderToolsPage.ROOT
                             },
                         )
+                    }
+                }
+
+                ReaderToolsPage.AUTO_TURN -> {
+                    ToolsChoiceHeader(
+                        title = "自动翻页",
+                        backDescription = "返回工具",
+                        onBack = { page = ReaderToolsPage.ROOT },
+                        onDismiss = onDismiss,
+                    )
+                    ToolsHint("读谱时按所选间隔翻到下一页。播放、批注、编辑、校准或打开工具时暂停计时，回到读谱后从头计。")
+                    ToolsHint("到这首最后一页自动停止；不会自动打开曲目单里的下一首。")
+                    for (option in READER_AUTO_TURN_CHOICES) {
+                        ToolsChoiceItem(
+                            label = option.label,
+                            detail = option.detail,
+                            selected = option.seconds == autoTurnSeconds,
+                            onClick = {
+                                onSelectAutoTurn(option.seconds)
+                                page = ReaderToolsPage.ROOT
+                            },
+                        )
+                    }
+                    if (autoTurnSeconds == null) {
+                        ToolsHint("当前关，不会自动翻页。选一档后回到读谱才开始计时。")
+                    } else {
+                        ToolsHint("当前是每 $autoTurnSeconds 秒。关闭工具回读谱后从头计；手动翻页或踩踏板也会重新计。")
                     }
                 }
             }

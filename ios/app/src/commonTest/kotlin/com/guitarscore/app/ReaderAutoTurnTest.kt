@@ -20,6 +20,19 @@ class ReaderAutoTurnTest {
     }
 
     @Test
+    fun choicesListOffThenEveryIntervalInReadingOrderWithDetail() {
+        assertEquals(listOf(null, 15, 30, 45, 60, 90), READER_AUTO_TURN_CHOICES.map { it.seconds })
+        assertEquals(READER_AUTO_TURN_CHOICES.size, READER_AUTO_TURN_CHOICES.map { it.seconds }.toSet().size)
+        for (choice in READER_AUTO_TURN_CHOICES) {
+            assertEquals(readerAutoTurnLabel(choice.seconds), choice.label)
+            assertEquals(true, choice.detail.isNotBlank(), "每档都应有白话说明：${choice.label}")
+        }
+        assertEquals("不自动翻页，由你点按、轻扫或踩踏板。", READER_AUTO_TURN_CHOICES.first().detail)
+        assertEquals(true, READER_AUTO_TURN_CHOICES[1].detail.contains("15 秒"))
+        assertEquals(true, READER_AUTO_TURN_CHOICES.last().detail.contains("90 秒"))
+    }
+
+    @Test
     fun targetMovesExactlyOnePageWithinTheScore() {
         assertEquals(1, readerAutoTurnTarget(0, 2))
         assertEquals(2, readerAutoTurnTarget(1, 3))
