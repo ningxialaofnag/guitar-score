@@ -515,8 +515,11 @@ internal fun libraryCardComposer(
     },
 )
 
-internal fun originalCardTitle(entry: OriginalEntry): String =
-    entry.name.substringBeforeLast('.').ifBlank { entry.name }
+internal fun originalCardTitle(entry: OriginalEntry): String {
+    val raw = entry.name.substringBeforeLast('.').ifBlank { entry.name }
+    // 相册选择器 / 相机给的是系统临时文件名，原谱卡不显示 photo-<时间戳>。
+    return if (raw.startsWith("photo-")) "相册照片" else raw
+}
 
 internal fun originalSubtitle(entry: OriginalEntry): String = "${entry.pageCount} 页"
 

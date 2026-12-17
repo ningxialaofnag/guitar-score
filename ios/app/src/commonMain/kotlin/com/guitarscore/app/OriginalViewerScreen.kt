@@ -73,6 +73,8 @@ internal fun OriginalViewerScreen(
     onDelete: () -> Unit = {},
 ) {
     val lastPage = (entry.pageCount - 1).coerceAtLeast(0)
+    // 相册选择器给的是 photo-<时间戳>.png；顶栏与菜单里不显示这个内部文件名。
+    val displayName = if (entry.name.startsWith("photo-")) "相册照片" else entry.name
     var page by remember(entry.id) { mutableStateOf(initialPage.coerceIn(0, lastPage)) }
     var zoom by remember(entry.id) { mutableStateOf(1f) }
     var exportMessage by remember(entry.id) { mutableStateOf<String?>(null) }
@@ -122,7 +124,7 @@ internal fun OriginalViewerScreen(
                 ) {
                     ChromeIconButton(onClick = onBack) { drawChromeChevronLeft(INK) }
                     BasicText(
-                        text = entry.name,
+                        text = displayName,
                         modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
                         style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
                         maxLines = 1,
@@ -280,7 +282,7 @@ internal fun OriginalViewerScreen(
             val openPage = pageScoreId?.let { page } ?: entry.linkedScorePage
             val openScoreTitle = openScoreId?.let { linkedScoreTitles[it] }
             LibraryMenuOverlay(
-                title = entry.name,
+                title = displayName,
                 subtitle = "第 ${page + 1} / ${entry.pageCount} 页",
                 items = buildList {
                     // P2-9：当前页有自己的指法谱时优先打开它；否则回退到本原谱首个链接。
@@ -325,7 +327,7 @@ internal fun OriginalViewerScreen(
         if (deleteConfirm) {
             LibraryDeleteConfirmDialog(
                 title = "删除这份原谱？",
-                message = "将删除原谱「${entry.name}」及它与指法谱的链接；已生成的指法谱保留。",
+                message = "将删除原谱「$displayName」及它与指法谱的链接；已生成的指法谱保留。",
                 onCancel = { deleteConfirm = false },
                 onDelete = {
                     deleteConfirm = false

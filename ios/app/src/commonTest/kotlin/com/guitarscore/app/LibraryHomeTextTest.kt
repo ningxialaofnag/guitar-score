@@ -63,5 +63,9 @@ class LibraryHomeTextTest {
         assertEquals("manual", originalCardTitle(original))
         assertEquals("50 页", originalSubtitle(original))
         assertEquals("manual", originalCardTitle(OriginalEntry(id = "o2", name = "manual", kind = "PDF", pageCount = 1)))
+        assertEquals(
+            "相册照片",
+            originalCardTitle(OriginalEntry(id = "o3", name = "photo-1797471223451.png", kind = "IMAGE", pageCount = 1)),
+        )
     }
 }
