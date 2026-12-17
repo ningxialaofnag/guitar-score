@@ -84,7 +84,11 @@ fun main(args: Array<String>) {
         orientation = Orientation.PORTRAIT,
         scale = 1.0,
     )
-    val rules = if (options.performance) LayoutRules.PERFORMANCE else LayoutRules.PAGE
+    val rules = when {
+        options.performance -> LayoutRules.PERFORMANCE
+        options.reading -> LayoutRules.READING
+        else -> LayoutRules.PAGE
+    }
     val layoutStart = System.nanoTime()
     val layout = ScoreLayoutEngine(rules).build(
         score = score,
@@ -626,6 +630,8 @@ private data class Options(
     val out: String? = null,
     val showWindow: Boolean = true,
     val performance: Boolean = false,
+    /** 产品化 R6：整页阅读规则（每行最多 4 小节 + 行间均衡）。 */
+    val reading: Boolean = false,
     /** 演奏模式视图（当前行 ±N + 高亮 + 自动推进）；隐含 [performance] = true。 */
     val performanceView: Boolean = false,
     /** 指法编辑界面（T-0305）：真求解一遍并在真实乐谱上跑「改指法→重算不覆盖」剧本。 */
@@ -653,6 +659,7 @@ private data class Options(
                 when (val arg = args[index]) {
                     "--no-window" -> options = options.copy(showWindow = false)
                     "--performance" -> options = options.copy(performance = true)
+                    "--reading" -> options = options.copy(reading = true)
                     "--performance-view" -> options = options.copy(performance = true, performanceView = true)
                     "--edit" -> options = options.copy(edit = true)
                     "--performance-row" -> options = options.copy(

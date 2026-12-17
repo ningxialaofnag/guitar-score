@@ -248,7 +248,7 @@ class ScoreLayoutEngine(
         val breakIndentPx = maxIndentSpaces * rules.space_px
         val contentWidth = (geometry.usable_width - breakIndentPx).coerceAtLeast(rules.space_px)
         val contentRight = geometry.left_margin + geometry.usable_width
-        val slices = breakSystems(columns, gaps, blocked, contentWidth) {
+        val slices = breakSystems(columns, gaps, blocked, contentWidth, rules.max_measures_per_system) {
             opts.cancellation.throwIfCancelled(CONTRACT_NAME)
         }
         applyMeasureCoverage(slices, score)
@@ -324,8 +324,11 @@ class ScoreLayoutEngine(
                 opts.cancellation.throwIfCancelled(CONTRACT_NAME)
             }
             val slice = slices[index]
-            // 最后一个 system 不拉满；其余按比例拉满到右边界。
-            val justified = index < slices.size - 1
+            // 最后一个 system 默认不拉满；其余按比例拉满到右边界。
+            // R6：READING 规则允许最后一行也拉满，但至少 2 个小节才拉（一个小节硬拉满太稀）。
+            val isLast = index == slices.size - 1
+            val lastMeasures = slice.measure_to - slice.measure_from + 1
+            val justified = !isLast || (rules.justify_last_system && lastMeasures >= 2)
             // L-D6j：本行行首实际要画的调号/拍号决定本行缩进与可用宽（没有签名的行
             // 不浪费空间；断行预算已按全曲最大签名宽度留好，所以不会放不下）。
             val systemSignatures = systemSignaturesFor(signatures, slice, columns)
@@ -334,11 +337,18 @@ class ScoreLayoutEngine(
             val systemLeft = geometry.left_margin + indentSpaces * rules.space_px
             val systemWidth = (geometry.usable_width - indentSpaces * rules.space_px)
                 .coerceAtLeast(rules.space_px)
+            // R6：对齐行在收尾小节线前预留 trailing 空间，免得最后一列的品位数字被小节线压住。
+            val columnSpanWidth = if (justified && rules.justified_trailing_gap) {
+                (systemWidth - rules.trailing_barline_spaces * rules.space_px)
+                    .coerceAtLeast(rules.space_px)
+            } else {
+                systemWidth
+            }
             val xs = positionColumns(
                 slice = slice,
                 gaps = gaps,
                 leftMargin = systemLeft,
-                usableWidth = systemWidth,
+                usableWidth = columnSpanWidth,
                 justify = justified,
             )
             val tabArcLaneSpaces = if (pureStaff) 0.0 else tabArcLanes[index]
@@ -527,6 +537,38 @@ class ScoreLayoutEngine(
                     signatures = m.signatures,
                 ),
             )
+        }
+
+        // R6（仅整页阅读）：剩余高度平均分给同一页的相邻 system，页脚不再堆一大块留白。
+        // 每行 pitch 不同，按实际内容高累计；只有一行的页面不分（单行页应顶端起排）。
+        if (kind == LayoutModeKind.PAGE && rules.distribute_system_gaps) {
+            var from = 0
+            while (from < plans.size) {
+                var to = from + 1
+                while (to < plans.size && plans[to].pageIndex == plans[from].pageIndex) to++
+                if (to - from > 1) {
+                    var used = 0.0
+                    for (position in from until to) {
+                        val plan = plans[position]
+                        used += plan.rules.contentHeightPx(annotation) +
+                            (plan.rules.system_padding_top_spaces + plan.rules.system_padding_bottom_spaces) *
+                            plan.rules.space_px
+                    }
+                    val spare = pageAvailablePx - used
+                    if (spare > 1e-9) {
+                        val extraPerGap = minOf(
+                            spare / (to - from - 1),
+                            rules.max_extra_system_gap_spaces * rules.space_px,
+                        )
+                        var shift = 0.0
+                        for (position in from + 1 until to) {
+                            shift += extraPerGap
+                            plans[position] = plans[position].copy(yTop = plans[position].yTop + shift)
+                        }
+                    }
+                }
+                from = to
+            }
         }
 
         // ── 3b) 用最终几何正式生成字形、事件映射与弧锚点。 ──
@@ -1001,6 +1043,11 @@ class ScoreLayoutEngine(
         hash.add(annotation.wire)
         hash.add(rules.staff_space_mm)
         hash.add(rules.px_per_mm)
+        hash.add(rules.max_measures_per_system)
+        hash.add(if (rules.distribute_system_gaps) 1 else 0)
+        hash.add(rules.max_extra_system_gap_spaces)
+        hash.add(if (rules.justify_last_system) 1 else 0)
+        hash.add(if (rules.justified_trailing_gap) 1 else 0)
         hash.add(rules.tab_string_spacing_spaces)
         hash.add(rules.marker_max_displacement_spaces)
         // T-0303 新增/改动的几何字段一并进哈希：`rules_version` 仍是主键，但同一份规则集

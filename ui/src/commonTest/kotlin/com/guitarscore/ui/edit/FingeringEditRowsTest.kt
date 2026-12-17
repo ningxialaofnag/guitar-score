@@ -29,20 +29,33 @@ import kotlin.test.assertTrue
 class FingeringEditRowsTest {
 
     @Test
-    fun candidateHintExplainsShortfallAndRecommendation() {
-        assertEquals("当前没有候选指法", fingeringCandidateHint(0))
-        assertEquals(
-            "只找到 1 条不同候选（最多 3 条）；第 1 条按总代价推荐，不是正确性判断",
-            fingeringCandidateHint(1),
+    fun userFacingLabelsDescribeFingeringWithoutSolverTerms() {
+        val row = FingeringEditRow(
+            noteId = "n1",
+            pitchName = "C3",
+            stringNumber = 5,
+            fret = 3,
+            leftFinger = 3,
+            fingerLabel = "⓷",
+            position = 1,
+            isUserModified = false,
+            isLocked = false,
         )
-        assertEquals(
-            "只找到 2 条不同候选（最多 3 条）；第 1 条按总代价推荐，不是正确性判断",
-            fingeringCandidateHint(2),
+        assertEquals("5 弦 3 品 · 左手 ⓷ · 第 1 把位", noteDetail(row))
+        val open = row.copy(stringNumber = 3, fret = 0, leftFinger = null, fingerLabel = "空")
+        assertEquals("3 弦 0 品 · 空弦 · 第 1 把位", noteDetail(open))
+
+        val option = FingeringEditOptionView(
+            stringNumber = 4,
+            fret = 5,
+            leftFinger = 4,
+            fingerLabel = "⓸",
+            pitchName = "C3",
+            isCurrent = false,
         )
-        assertEquals(
-            "候选 3 条，按总代价排序；第 1 条为推荐，不是正确性判断",
-            fingeringCandidateHint(3),
-        )
+        assertEquals("4 弦 5 品 · ⓸", optionLabel(option))
+        val openOption = option.copy(fret = 0, leftFinger = null, fingerLabel = "空")
+        assertEquals("4 弦 0 品 · 空弦", optionLabel(openOption))
     }
 
     @Test

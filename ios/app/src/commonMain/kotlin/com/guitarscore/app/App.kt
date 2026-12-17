@@ -2553,9 +2553,9 @@ private fun PracticeSidePanel(
     val digest = state?.digest
     val statusText = when (status) {
         CaptureStatus.IDLE -> if (report != null) "已完成" else "未开始"
-        CaptureStatus.STARTING -> "等待麦克风…"
-        CaptureStatus.RUNNING -> "听音中"
-        CaptureStatus.ERROR -> "采集出错"
+        CaptureStatus.STARTING -> "正在打开麦克风…"
+        CaptureStatus.RUNNING -> "正在听你弹"
+        CaptureStatus.ERROR -> "没有听到声音"
     }
     val statusColor = when (status) {
         CaptureStatus.RUNNING -> Color(0xFF2E7D32)
@@ -2573,7 +2573,7 @@ private fun PracticeSidePanel(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
-                text = "听音校准",
+                text = "实时校准",
                 style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = INK),
             )
             Spacer(Modifier.weight(1f))
@@ -2587,7 +2587,7 @@ private fun PracticeSidePanel(
             )
         }
         BasicText(
-            text = "边弹边听：光标跟随演奏推进；错音只标记不打断；置信度 <0.6 不计入正确率。",
+            text = "边弹边听，谱面会跟着你的演奏走。错音只做标记，不会打断。",
             style = TextStyle(fontSize = 11.sp, color = MUTED),
         )
         Spacer(Modifier.height(8.dp))
@@ -2596,13 +2596,6 @@ private fun PracticeSidePanel(
                 text = statusText,
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = statusColor),
             )
-            state?.estimatedLatencyMillis?.let { ms ->
-                Spacer(Modifier.weight(1f))
-                BasicText(
-                    text = "结构延迟约 ${fmt1(ms)} ms",
-                    style = TextStyle(fontSize = 11.sp, color = MUTED),
-                )
-            }
         }
         val message = state?.message
         if (message != null) {
@@ -2617,7 +2610,10 @@ private fun PracticeSidePanel(
         }
 
         Spacer(Modifier.height(10.dp))
-        BasicText(text = "判定严格度（下次开始生效）", style = TextStyle(fontSize = 12.sp, color = MUTED))
+        BasicText(
+            text = if (running) "判定严格度（结束后可改）" else "判定严格度",
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
+        )
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             val current = state?.strictness ?: Strictness.STANDARD
@@ -2648,18 +2644,18 @@ private fun PracticeSidePanel(
             PracticeReportView(report, digest)
             Spacer(Modifier.height(12.dp))
             BasicText(
-                text = "转谱出口（单声部）",
+                text = "把这次演奏记成新乐谱",
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
             )
             Spacer(Modifier.height(4.dp))
             BasicText(
-                text = "把这次演奏听到的音整理成可编辑谱面草稿并存入乐谱。不检测休止，" +
-                    "复调或节奏没落在网格上会要求人工校对。",
+                text = "根据刚才的演奏生成一份草稿并放进曲库。只适合单声部旋律，" +
+                    "保存前请核对音高和节奏。",
                 style = TextStyle(fontSize = 11.sp, color = MUTED, lineHeight = 16.sp),
             )
             Spacer(Modifier.height(6.dp))
             PanelButton(
-                label = if (transcriptionBusy) "正在导出…" else "导出转谱到乐谱",
+                label = if (transcriptionBusy) "正在保存…" else "保存为新乐谱",
                 enabled = !transcriptionBusy,
                 onClick = onExportTranscription,
             )
@@ -2679,12 +2675,11 @@ private fun PracticeSidePanel(
             // T-0602：忽略误报率的真实用户动作入口（契约 ignored_error_note_ids）。
             if (live.problems.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                PanelButton(label = "把最近一条错音记为误报", enabled = true, onClick = onIgnoreLastError)
+                PanelButton(label = "这一处不算错", enabled = true, onClick = onIgnoreLastError)
             }
         } else {
             BasicText(
-                text = "点「开始听音」后对着麦克风弹奏。演奏按谱面顺序推进；等不到音高的起音会按" +
-                    "「无法判定」处理并排除在正确率之外。",
+                text = "准备好后点「开始校准」，对着麦克风按谱面顺序弹奏。",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }
@@ -2696,58 +2691,51 @@ private fun PracticeSidePanel(
             } else {
                 val canStart = state?.canStart ?: false
                 PanelButton(
-                    label = if (report != null) "再练一次" else if (status == CaptureStatus.ERROR) "重试" else "开始听音",
+                    label = if (report != null) "再练一次" else if (status == CaptureStatus.ERROR) "重试" else "开始校准",
                     enabled = canStart,
                     onClick = onStart,
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
-        BasicText(
-            text = "延迟为起音到判定的时间，不含屏幕刷新。",
-            style = TextStyle(fontSize = 10.sp, color = MUTED),
-        )
     }
 }
 
 @Composable
 private fun PracticeLiveView(live: PracticeLiveSnapshot) {
     BasicText(
-        text = "当前第 ${(live.cursorMeasureIndex ?: 0) + 1} 小节",
+        text = "第 ${(live.cursorMeasureIndex ?: 0) + 1} 小节",
         style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK),
     )
     Spacer(Modifier.height(6.dp))
     Row {
-        BasicText(text = "已判定 ${live.judged} 音", style = TextStyle(fontSize = 12.sp, color = MUTED))
-        Spacer(Modifier.weight(1f))
         BasicText(
-            text = "正确 ${live.correct} · 错 ${live.wrong} · 漏 ${live.missed}",
-            style = TextStyle(fontSize = 12.sp, color = INK),
-        )
-    }
-    Spacer(Modifier.height(2.dp))
-    Row {
-        BasicText(
-            text = "无法判定 ${live.undetermined} · 等待音高 ${live.pending}",
+            text = "已判 ${live.judged} 音",
             style = TextStyle(fontSize = 12.sp, color = MUTED),
         )
         Spacer(Modifier.weight(1f))
         BasicText(
-            text = "起音 ${live.onsets} / 音高 ${live.pitches}",
+            text = "对 ${live.correct} · 错 ${live.wrong} · 漏 ${live.missed}",
+            style = TextStyle(fontSize = 12.sp, color = INK),
+        )
+    }
+    if (live.undetermined > 0) {
+        Spacer(Modifier.height(2.dp))
+        BasicText(
+            text = "还有 ${live.undetermined} 个音没听准，不计入正确率",
             style = TextStyle(fontSize = 11.sp, color = MUTED),
         )
     }
     live.lastNote?.let { mark ->
         Spacer(Modifier.height(6.dp))
         BasicText(
-            text = "最近：第 ${mark.linearIndex + 1} 音 → ${judgementLabel(mark.judgement)}",
+            text = "最新判定：第 ${mark.linearIndex + 1} 音 · ${judgementLabel(mark.judgement)}",
             style = TextStyle(fontSize = 13.sp, color = judgementColor(mark.judgement)),
         )
     }
     if (live.degraded) {
         Spacer(Modifier.height(6.dp))
         BasicText(
-            text = "这一段检测到轮指/快速分解：已降级为只判起音，音高不参与评分。",
+            text = "这一段弹得比较快，只判断是否跟上拍子，不判音高。",
             style = TextStyle(fontSize = 12.sp, color = Color(0xFFE08A1E)),
         )
     }
@@ -2760,7 +2748,7 @@ private fun PracticeReportView(
 ) {
     val summary = report.summary
     val accuracy = summary.accuracy
-    BasicText(text = "本次报告", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK))
+    BasicText(text = "本次结果", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK))
     Spacer(Modifier.height(6.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         BasicText(
@@ -2770,25 +2758,25 @@ private fun PracticeReportView(
         Spacer(Modifier.width(10.dp))
         Column {
             BasicText(
-                text = "正确率 = 正确 / (已判定 − 无法判定)",
+                text = "正确率",
                 style = TextStyle(fontSize = 11.sp, color = MUTED),
             )
             BasicText(
-                text = "计分 ${summary.accuracy_denominator} 音 · 正确 ${summary.correct_notes} · " +
-                    "错 ${summary.wrong_notes} · 漏 ${summary.missed_notes}",
+                text = "对 ${summary.correct_notes} · 错 ${summary.wrong_notes} · " +
+                    "漏 ${summary.missed_notes}",
                 style = TextStyle(fontSize = 12.sp, color = INK),
             )
         }
     }
     Spacer(Modifier.height(4.dp))
     BasicText(
-        text = "多音 ${summary.extra_notes} · 无法判定 ${summary.undetermined_notes} · 谱面共 ${summary.total_notes} 音",
+        text = "全曲 ${summary.total_notes} 音 · 多弹 ${summary.extra_notes} 音 · 未判定 ${summary.undetermined_notes} 音",
         style = TextStyle(fontSize = 12.sp, color = MUTED),
     )
     if (report.degradation.reason != null) {
         Spacer(Modifier.height(4.dp))
         BasicText(
-            text = "部分段落只判起音（${report.degradation.reason}），音高未参与评分。",
+            text = "有些段落弹得较快，只判断是否跟上拍子，不判音高。",
             style = TextStyle(fontSize = 12.sp, color = Color(0xFFE08A1E)),
         )
     }
@@ -2813,7 +2801,7 @@ private fun PracticeReportView(
     if (digest.ignored_errors > 0 || digest.corrected_notes > 0) {
         Spacer(Modifier.height(4.dp))
         BasicText(
-            text = "已忽略 ${digest.ignored_errors} 个误报 · 手工纠正 ${digest.corrected_notes} 个判定",
+            text = "已忽略 ${digest.ignored_errors} 个误报 · 手动改判 ${digest.corrected_notes} 个",
             style = TextStyle(fontSize = 11.sp, color = MUTED),
         )
     }
@@ -2844,7 +2832,7 @@ private fun PracticeMeasureRow(measure: MeasureDigest) {
         )
         Spacer(Modifier.weight(1f))
         BasicText(
-            text = "${measure.total} 音 · 正确率 " +
+            text = "${measure.total} 音 · 对 " +
                 (measure.accuracy?.let { "${(it * 100).roundToInt()}%" } ?: "—"),
             style = TextStyle(fontSize = 11.sp, color = MUTED),
         )
@@ -3477,13 +3465,13 @@ private fun ReaderScreen(
                 editRows = state.rows
                 editOptions = state.options
                 if (state.locked == null) {
-                    editMessage = "这个音当前无法锁定"
+                    editMessage = "这个音暂时不能固定，请再试一次"
                     editMessageIsError = true
                 } else {
                     editMessage = if (state.locked) {
-                        "已锁定：重算不会改这个音"
+                        "已固定：之后再改别的音，这一处不变"
                     } else {
-                        "已解锁：下一次重算可能改回这个音"
+                        "已取消固定：之后再改别的音，这一处可能跟着变"
                     }
                     editMessageIsError = false
                     AppTelemetry.recordFingeringEdit(
@@ -3545,7 +3533,16 @@ private fun ReaderScreen(
             readerWholeZoom,
             readerActualZoom,
         )
-        val readerZoomPercent = readerDisplayPercent(readerZoom, readerSlotWidthPx, readerPageWidthLogical)
+        // R6：页密度提到「一页四行贴满」后，顶栏/底栏出现时页槽变矮，按宽会把最后一行切掉。
+        // 默认「按宽」在控件栏显示期间自动收进整页（控件收起即回到按宽）；用户自己选的
+        // 整页/100%/自定义缩放不动，仍可按原样滚动。
+        val readerChromeFittedZoom = readerChromeFitZoom(
+            zoom = readerZoom,
+            wholePageZoom = readerWholeZoom,
+            mode = readerZoomMode,
+            chromeVisible = chromeVisible && !editMode && !practiceMode,
+        )
+        val readerZoomPercent = readerDisplayPercent(readerChromeFittedZoom, readerSlotWidthPx, readerPageWidthLogical)
         val applyReaderZoom: (Float) -> Unit = { requested ->
             val next = readerClampZoom(requested)
             if (next != readerCustomZoom || readerZoomMode != ReaderZoomMode.CUSTOM) {
@@ -3556,7 +3553,7 @@ private fun ReaderScreen(
         val setReaderZoomMode: (ReaderZoomMode) -> Unit = { mode ->
             if (mode != readerZoomMode) readerZoomMode = mode
         }
-        LaunchedEffect(readerZoom) { syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM) }
+        LaunchedEffect(readerChromeFittedZoom) { syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM) }
 
 
         Box(
@@ -3583,7 +3580,7 @@ private fun ReaderScreen(
                             pageIndex = pageToDraw,
                             player = if (practiceMode) null else player,
                             frameTick = frameTick,
-                            zoom = readerZoom,
+                            zoom = readerChromeFittedZoom,
                             onZoomChange = applyReaderZoom,
                             annotationMode = annotationMode,
                             annotationStrokes = annotationDoc.strokes,
@@ -3792,8 +3789,8 @@ private fun ReaderScreen(
                             zoomPercent = readerZoomPercent,
                             annotation = annotationLevel,
                             onZoomMode = { mode -> setReaderZoomMode(mode) },
-                            onZoomOut = { applyReaderZoom(readerZoom / READER_ZOOM_STEP) },
-                            onZoomIn = { applyReaderZoom(readerZoom * READER_ZOOM_STEP) },
+                            onZoomOut = { applyReaderZoom(readerChromeFittedZoom / READER_ZOOM_STEP) },
+                            onZoomIn = { applyReaderZoom(readerChromeFittedZoom * READER_ZOOM_STEP) },
                             onSelectAnnotation = onChangeAnnotationLevel,
                             onDismiss = { displayOptionsVisible = false },
                         )
@@ -4245,10 +4242,16 @@ private data class EditLockedState(
 /** 成功/拒绝原因文案：成功绿字、失败红字（面板按 [messageIsError] 选色）。 */
 private fun editMessageFor(outcome: FingeringEditResult): Pair<String, Boolean> = when (outcome) {
     is FingeringEditResult.Applied ->
-        "已改指法（邻音重算=${outcome.neighborsRecomputed}）" to false
+        (if (outcome.neighborsRecomputed) "已换成这个按法，附近的音也一起调整了。" else "已换成这个按法。") to false
 
     is FingeringEditResult.Rejected ->
-        "被拒（${outcome.code}）：${outcome.message}" to true
+        when (outcome.code) {
+            "SHAPE_CONFLICT" -> "这个按法和同一拍的其他音冲突，换一个试试。" to true
+            "WRONG_PITCH" -> "这个位置弹不出这个音，换一个试试。" to true
+            "UNPLAYABLE_POSITION" -> "这个按法弹不出来，换一个试试。" to true
+            "OUT_OF_RANGE", "OPEN_STRING_FINGER" -> "这个按法不成立，换一个试试。" to true
+            else -> "没有改成，请再试一次。" to true
+        }
 
     FingeringEditResult.Unavailable ->
         "当前曲目没有可编辑的指法" to true

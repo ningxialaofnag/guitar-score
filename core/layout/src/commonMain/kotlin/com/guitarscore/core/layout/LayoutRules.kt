@@ -272,10 +272,52 @@ data class LayoutRules(
      * 保证仍在弧内；改它必须同时升 [rules_version]。
      */
     val tab_technique_label_height_spaces: Double = 1.30,
+
+    /**
+     * 产品化 R6（整页阅读）：一行最多排几个小节；`Int.MAX_VALUE` 表示不限制（旧的不限
+     * 行宽贪心）。限量后每行变短、音符更松，再由「行内两端对齐」拉满可用宽度。
+     *
+     * 只对整页阅读有意义：演奏模式一行一页、按宽裁切，不应因此改变。
+     */
+    val max_measures_per_system: Int = Int.MAX_VALUE,
+
+    /**
+     * 产品化 R6（整页阅读）：分页后若页面底部有剩余高度，把它**平均**加到同一页相邻
+     * system 之间（首行仍从页边距起、末行仍停在页边距），而不是把留白全堆在页脚。
+     *
+     * 默认 false，保持旧布局与历史基线逐像素不变；[READING] 预设开启。
+     */
+    val distribute_system_gaps: Boolean = false,
+
+    /**
+     * [distribute_system_gaps] 时单个行间最多加多少 space。默认不限（能铺满就铺满）；
+     * [READING] 取一个上限，避免只有两三行的页面被拉成大片空档，反而难读。
+     */
+    val max_extra_system_gap_spaces: Double = Double.MAX_VALUE,
+
+    /**
+     * 最后一行也按满宽两端对齐（旧规则默认不拉）。只有最后一行至少 2 个小节时才拉，
+     * 单独一个小节的尾巴仍让它短着放——把一个小节硬拉成一整行比留白更难看。
+     */
+    val justify_last_system: Boolean = false,
+
+    /**
+     * 两端对齐的行在最后一条小节线之前留出 [trailing_barline_spaces]（旧行为把最后一列
+     * 正好顶在收尾小节线上，品位数字/符头会被小节线压住半截）。
+     *
+     * 默认 false，保持旧几何与基线；[READING] 开启。
+     */
+    val justified_trailing_gap: Boolean = false,
 ) {
 
     init {
         require(rules_version.isNotBlank()) { "rules_version 不能为空" }
+        require(max_measures_per_system >= 1) {
+            "max_measures_per_system 必须 >= 1，实际 $max_measures_per_system"
+        }
+        require(max_extra_system_gap_spaces >= 0.0) {
+            "max_extra_system_gap_spaces 不能为负，实际 $max_extra_system_gap_spaces"
+        }
         require(staff_space_mm > 0.0) { "staff_space_mm 必须 > 0，实际 $staff_space_mm" }
         require(px_per_mm > 0.0) { "px_per_mm 必须 > 0，实际 $px_per_mm" }
         require(tab_string_spacing_spaces > 0.0) {
@@ -540,6 +582,23 @@ data class LayoutRules(
          * 六线谱弦距按 [tab_string_spacing_spaces] = 2 space。
          */
         val PAGE: LayoutRules = LayoutRules()
+
+        /**
+         * 产品化 R6：iPad 竖屏整页阅读的规则集。
+         *
+         * 在默认 PAGE 规则上只加两条版式策略：一行最多 4 小节（同参考谱面每行 4–5 小节），
+         * 以及把页面剩余高度平均分给行间。线距、字形、避让都不变；`rules_version` 显式
+         * 带后缀，保证旧排版缓存不会命中新几何。
+         */
+        val READING: LayoutRules = LayoutRules(
+            staff_space_mm = 1.90,
+            max_measures_per_system = 4,
+            distribute_system_gaps = true,
+            max_extra_system_gap_spaces = 8.0,
+            justify_last_system = true,
+            justified_trailing_gap = true,
+            rules_version = "layout-rules/1.24.0-reading-4bars",
+        )
 
         /**
          * 演奏模式线距 2.88 mm（spike §2.4 的缩放重排场景）。只改线距，其余规则不变。

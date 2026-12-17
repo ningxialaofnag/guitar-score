@@ -182,7 +182,7 @@ internal fun PerformanceScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 BasicText(
-                    text = "踏板：PageDown / ↓ / 空格 = 下一行 · PageUp / ↑ = 上一行 · Esc = 暂停/继续",
+                    text = "也可以用翻页踏板，或轻点谱面翻到下一行",
                     style = TextStyle(fontSize = 11.sp, color = MUTED),
                 )
             }

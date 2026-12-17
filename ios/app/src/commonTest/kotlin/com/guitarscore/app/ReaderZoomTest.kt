@@ -49,6 +49,17 @@ class ReaderZoomTest {
     }
 
     @Test
+    fun chromeBarsShrinkFitWidthToWholePageOnly() {
+        // 顶栏+底栏出现、按宽会把四行页切底：按宽临时收进整页。
+        assertEquals(0.62f, readerChromeFitZoom(1f, 0.62f, ReaderZoomMode.FIT_WIDTH, chromeVisible = true), 0.0001f)
+        // 控件收起回到按宽；用户自己选的整页/100%/自定义缩放不被改写。
+        assertEquals(1f, readerChromeFitZoom(1f, 0.62f, ReaderZoomMode.FIT_WIDTH, chromeVisible = false), 0.0001f)
+        assertEquals(0.62f, readerChromeFitZoom(0.62f, 0.62f, ReaderZoomMode.WHOLE_PAGE, chromeVisible = true), 0.0001f)
+        assertEquals(1.5f, readerChromeFitZoom(1.5f, 0.62f, ReaderZoomMode.CUSTOM, chromeVisible = true), 0.0001f)
+        assertEquals(0.4f, readerChromeFitZoom(0.4f, 0.62f, ReaderZoomMode.CUSTOM, chromeVisible = true), 0.0001f)
+    }
+
+    @Test
     fun zoomStepClampsBothEnds() {
         assertEquals(READER_MAX_ZOOM, (READER_MAX_ZOOM * READER_ZOOM_STEP).let(::readerClampZoom), 0.0001f)
         assertEquals(READER_MIN_ZOOM, (READER_MIN_ZOOM / READER_ZOOM_STEP).let(::readerClampZoom), 0.0001f)

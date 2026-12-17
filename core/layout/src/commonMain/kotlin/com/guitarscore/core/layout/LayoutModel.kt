@@ -588,6 +588,7 @@ internal fun breakSystems(
     gaps: DoubleArray,
     blocked: BooleanArray,
     usableWidth: Double,
+    maxMeasuresPerSystem: Int = Int.MAX_VALUE,
     checkCancellation: () -> Unit,
 ): List<SystemSlice> {
     if (columns.isEmpty()) return emptyList()
@@ -608,6 +609,12 @@ internal fun breakSystems(
             }
             fitEnd++
         }
+        if (maxMeasuresPerSystem != Int.MAX_VALUE) {
+            // R6：一行最多装 N 个完整小节。找到第 N+1 个小节的起点，作为候选断点；
+            // 延音链封住它时仍由 chooseBreakEnd 按既有优先级往前/往后找，绝不拆延音链。
+            val capEnd = measureCapBoundary(columns, start, maxMeasuresPerSystem)
+            if (capEnd < fitEnd) fitEnd = capEnd
+        }
 
         val end = if (fitEnd >= columns.size) columns.size else chooseBreakEnd(columns, blocked, start, fitEnd)
 
@@ -626,6 +633,23 @@ internal fun breakSystems(
         if (slices.size % CANCEL_CHECK_INTERVAL == 0) checkCancellation()
     }
     return slices
+}
+
+/** 从 [start] 起数，返回第 `maxMeasures + 1` 个小节的起点列；不足则返回列数（整段收尾）。 */
+private fun measureCapBoundary(
+    columns: List<LayoutColumn>,
+    start: Int,
+    maxMeasures: Int,
+): Int {
+    if (start >= columns.size) return columns.size
+    var measures = 1
+    for (index in start + 1 until columns.size) {
+        if (columns[index].measure_index != columns[index - 1].measure_index) {
+            if (measures >= maxMeasures) return index
+            measures++
+        }
+    }
+    return columns.size
 }
 
 private fun chooseBreakEnd(

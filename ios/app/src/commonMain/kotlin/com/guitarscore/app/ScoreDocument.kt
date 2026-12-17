@@ -352,7 +352,8 @@ object ScoreDocumentBuilder {
         score: Score,
         timeline: LinearTimeline,
         fingering: FingeringResult,
-        rules: LayoutRules = LayoutRules.PAGE,
+        // 产品化 R6：整页阅读使用「每行最多 4 小节 + 行间均衡」的规则集。
+        rules: LayoutRules = LayoutRules.READING,
         mode: LayoutMode = LayoutMode.PAGE,
         annotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     ): LayoutResult {

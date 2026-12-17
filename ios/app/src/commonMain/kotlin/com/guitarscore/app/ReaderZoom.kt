@@ -29,6 +29,20 @@ internal fun readerResolveZoom(
     ReaderZoomMode.CUSTOM -> readerClampZoom(customZoom)
 }
 
+/**
+ * 产品化 R6：控件栏出现会占掉页槽高度；默认「按宽」在控件可见期间自动退到「整页」，
+ * 避免一页四行的谱面被底栏切掉。控件收起或用户自己选了别的缩放模式时保持原值。
+ */
+internal fun readerChromeFitZoom(
+    zoom: Float,
+    wholePageZoom: Float,
+    mode: ReaderZoomMode,
+    chromeVisible: Boolean,
+): Float {
+    if (!chromeVisible || mode != ReaderZoomMode.FIT_WIDTH) return zoom
+    return minOf(zoom, wholePageZoom)
+}
+
 internal fun readerWholePageZoom(
     viewportWidthPx: Float,
     viewportHeightPx: Float,
