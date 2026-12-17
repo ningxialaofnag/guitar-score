@@ -1,7 +1,9 @@
 package com.guitarscore.app
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,11 +25,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -62,6 +74,7 @@ internal fun ReaderAudioTrackOverlay(
     onRestart: () -> Unit,
     onRecord: () -> Unit,
     onCycleRate: () -> Unit,
+    onSeek: (Int) -> Unit,
     onClearPoints: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -109,15 +122,40 @@ internal fun ReaderAudioTrackOverlay(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(4.dp))
+                // R36：拖动时只更新本地面板和进度条，松手才交给播放器 seek。
+                var scrubPreviewMs by remember(track.displayName, durationMs) { mutableStateOf<Int?>(null) }
+                val displayPositionMs = scrubPreviewMs ?: positionMs
                 val status = when {
                     error != null -> error
                     !loaded -> "正在读取音频…"
-                    else -> "${audioTrackClock(positionMs)} / ${audioTrackClock(durationMs)}  ·  速度 ${rateLabel(rate)}"
+                    else -> "${audioTrackClock(displayPositionMs)} / ${audioTrackClock(durationMs)}  ·  速度 ${rateLabel(rate)}"
                 }
                 BasicText(
                     text = status,
                     style = TextStyle(fontSize = 14.sp, color = if (error != null) ERROR else MUTED),
                 )
+                if (loaded && error == null && durationMs > 0) {
+                    AudioTrackSeekBar(
+                        positionMs = displayPositionMs,
+                        durationMs = durationMs,
+                        turnPoints = track.turnPoints,
+                        onPreview = { scrubPreviewMs = it },
+                        onSeek = { ms ->
+                            scrubPreviewMs = null
+                            onSeek(ms)
+                        },
+                        onCancel = { scrubPreviewMs = null },
+                    )
+                    BasicText(
+                        text = if (track.turnPoints.any { it.pageIndex > 0 }) {
+                            "拖动进度条可跳到任意时刻；松手后停在该刻并对齐到对应页。"
+                        } else {
+                            "拖动进度条可跳到任意时刻；还没有翻页点，拖动不会改页码。"
+                        },
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                        modifier = Modifier.padding(bottom = 2.dp),
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AudioTrackButton(
@@ -155,7 +193,7 @@ internal fun ReaderAudioTrackOverlay(
                     )
                 } else {
                     BasicText(
-                        text = "已记录 ${turnPoints.size} 个翻页点。播放时从第 1 页 0:00 开始，按这些时刻自动翻页。",
+                        text = "已记录 ${turnPoints.size} 个翻页点。可从任意时刻播放，音频到这些时刻时自动翻页。",
                         style = TextStyle(fontSize = 13.sp, color = MUTED),
                     )
                     Spacer(Modifier.height(5.dp))
@@ -218,6 +256,95 @@ internal fun ReaderAudioTrackOverlay(
                     style = TextStyle(fontSize = 13.sp, color = MUTED),
                 )
             }
+        }
+    }
+}
+
+/**
+ * R36：伴奏进度条。可点也可拖；拖动只在面板内本地预览，松手才调用 [onSeek]
+ * 让播放器、时钟和页码一次对齐。细竖线是已经记录的翻页点（第 2 页起）。
+ */
+@Composable
+private fun AudioTrackSeekBar(
+    positionMs: Int,
+    durationMs: Int,
+    turnPoints: List<AudioTurnPoint>,
+    onPreview: (Int) -> Unit,
+    onSeek: (Int) -> Unit,
+    onCancel: () -> Unit,
+) {
+    val previewState by rememberUpdatedState(onPreview)
+    val seekState by rememberUpdatedState(onSeek)
+    val cancelState by rememberUpdatedState(onCancel)
+    var width by remember { mutableStateOf(1) }
+    val fraction = audioSeekFraction(positionMs, durationMs)
+    val accentColor = ACCENT
+    val trackColor = DISABLED_BG
+    val thumbColor = CARD
+    val cueColor = MUTED
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .onSizeChanged { width = it.width }
+            .semantics {
+                contentDescription = "伴奏进度条，${audioTrackClock(positionMs)} / " +
+                    "${audioTrackClock(durationMs)}，可点按或左右拖动"
+            }
+            .pointerInput(durationMs, width) {
+                detectTapGestures { offset ->
+                    seekState(audioSeekTargetMs(offset.x / width.coerceAtLeast(1), durationMs))
+                }
+            }
+            .pointerInput(durationMs, width) {
+                var latestMs = positionMs
+                detectHorizontalDragGestures(
+                    onDragStart = { offset ->
+                        latestMs = audioSeekTargetMs(offset.x / width.coerceAtLeast(1), durationMs)
+                        previewState(latestMs)
+                    },
+                    onDragEnd = { seekState(latestMs) },
+                    onDragCancel = { cancelState() },
+                ) { change, _ ->
+                    change.consume()
+                    latestMs = audioSeekTargetMs(change.position.x / width.coerceAtLeast(1), durationMs)
+                    previewState(latestMs)
+                }
+            },
+    ) {
+        Canvas(Modifier.fillMaxWidth().height(44.dp)) {
+            val midY = size.height / 2f
+            val trackHeight = 6.dp.toPx()
+            val radius = CornerRadius(trackHeight / 2f)
+            drawRoundRect(
+                color = trackColor,
+                topLeft = Offset(0f, midY - trackHeight / 2f),
+                size = Size(size.width, trackHeight),
+                cornerRadius = radius,
+            )
+            val thumbX = size.width * fraction
+            if (thumbX > 0f) {
+                drawRoundRect(
+                    color = accentColor,
+                    topLeft = Offset(0f, midY - trackHeight / 2f),
+                    size = Size(thumbX, trackHeight),
+                    cornerRadius = radius,
+                )
+            }
+            for (point in turnPoints) {
+                if (point.pageIndex <= 0 || point.atMs < 0 || point.atMs > durationMs) continue
+                val x = size.width * point.atMs.toFloat() / durationMs.toFloat()
+                drawLine(
+                    color = cueColor,
+                    start = Offset(x, midY - 10.dp.toPx()),
+                    end = Offset(x, midY + 10.dp.toPx()),
+                    strokeWidth = 2.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+            }
+            drawCircle(color = thumbColor, radius = 13.dp.toPx(), center = Offset(thumbX, midY))
+            drawCircle(color = accentColor, radius = 9.dp.toPx(), center = Offset(thumbX, midY))
         }
     }
 }

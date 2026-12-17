@@ -3502,6 +3502,8 @@ private fun ReaderScreen(
     var audioTrackRateIndex by remember(entry.id) { mutableStateOf(0) }
     var audioTrackError by remember(entry.id) { mutableStateOf<String?>(null) }
     var audioTrackMessage by remember(entry.id) { mutableStateOf<String?>(null) }
+    // R36：只有自然播完后的「播放伴奏」才回到 0:00；拖进度条到末尾不算播完。
+    var audioTrackEnded by remember(entry.id) { mutableStateOf(false) }
     fun persistScoreAudioTracks(next: Map<String, ScoreAudioTrack>) {
         scoreAudioTracks = next
         settings.saveScoreAudioTracks(encodeScoreAudioTracks(next))
@@ -3955,6 +3957,7 @@ private fun ReaderScreen(
         audioTrackLoaded = false
         audioTrackError = null
         audioTrackPositionMs = 0
+        audioTrackEnded = false
         audioTrackDurationMs = 0
         trackAudio = null
         val pending = audioTrack ?: return@LaunchedEffect
@@ -4002,6 +4005,7 @@ private fun ReaderScreen(
             withFrameNanos { }
             if (!audio.isPlaying) {
                 audioTrackPlaying = false
+                audioTrackEnded = true
                 audioTrackPositionMs = audioTrackDurationMs
                 val wasRecording = audioTrackRecording
                 if (wasRecording) {
@@ -4398,15 +4402,41 @@ private fun ReaderScreen(
         }
     }
 
+    // R36：松手才 seek。进度条和播放器共用同一个毫秒位置，所以先把音频时钟、
+    // 面板上的时间与谱面页码一次对齐，再停在这个时刻；下一次点播放会从这里接。
+    fun seekAudioTrack(toMs: Int) {
+        val audio = trackAudio ?: return
+        if (!audioTrackLoaded || audioTrackError != null) return
+        audioTrackRecording = false
+        pauseTrackAudio()
+        audioTrackEnded = false
+        val target = toMs.coerceIn(0, audioTrackDurationMs)
+        audio.seekTo(target / 1000.0)
+        audioTrackPositionMs = target
+        val doc = document
+        val current = audioTrack
+        val seekPage = if (doc != null && current != null) {
+            audioPageAtSeekTime(current.turnPoints, target, doc.pageCount)
+        } else {
+            null
+        }
+        if (seekPage != null) {
+            pageIndex = seekPage
+            halfTurnAfter = false
+            audioTrackMessage = "已跳到 ${audioTrackClock(target)} · 第 ${seekPage + 1} 页"
+        } else {
+            audioTrackMessage = "已跳到 ${audioTrackClock(target)}"
+        }
+    }
+
     fun startAudioTrack(fromStart: Boolean) {
         val audio = trackAudio ?: return
         if (!audioTrackLoaded || audioTrackError != null) return
         halfTurnAfter = false
-        if (fromStart ||
-            (audioTrackDurationMs > 0 && audioTrackPositionMs >= audioTrackDurationMs - 250)
-        ) {
+        if (fromStart || audioTrackEnded) {
             audio.seekTo(0.0)
             audioTrackPositionMs = 0
+            audioTrackEnded = false
             pageIndex = 0
             halfTurnAfter = false
         }
@@ -4451,6 +4481,7 @@ private fun ReaderScreen(
         audio.seekTo(0.0)
         audio.rate = AUDIO_TRACK_RATES[audioTrackRateIndex]
         audioTrackPositionMs = 0
+        audioTrackEnded = false
         if (audio.play()) {
             audioTrackPlaying = true
             audioTrackRecording = true
@@ -4978,6 +5009,7 @@ private fun ReaderScreen(
                                 audioTrackLoaded = false
                                 audioTrackError = null
                                 audioTrackPositionMs = 0
+                                audioTrackEnded = false
                                 audioTrackDurationMs = 0
                                 audioTrackMessage = "已移除伴奏音频。"
                             },
@@ -4991,6 +5023,7 @@ private fun ReaderScreen(
                                 audioTrackRateIndex = next
                                 trackAudio?.rate = AUDIO_TRACK_RATES[next]
                             },
+                            onSeek = { seekAudioTrack(it) },
                             onClearPoints = {
                                 val current = audioTrack
                                 if (current != null) {

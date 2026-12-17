@@ -74,6 +74,54 @@ class ReaderAudioTrackTest {
     }
 
     @Test
+    fun seekFractionConvertsToClampedAudioTime() {
+        assertEquals(0, audioSeekTargetMs(0f, 36_000))
+        assertEquals(18_000, audioSeekTargetMs(0.5f, 36_000))
+        assertEquals(36_000, audioSeekTargetMs(1.2f, 36_000))
+        assertEquals(0, audioSeekTargetMs(-0.4f, 36_000))
+        assertEquals(0, audioSeekTargetMs(Float.NaN, 36_000))
+        assertEquals(0, audioSeekTargetMs(0.5f, 0))
+
+        assertEquals(0f, audioSeekFraction(-1, 36_000))
+        assertEquals(0.5f, audioSeekFraction(18_000, 36_000))
+        assertEquals(1f, audioSeekFraction(40_000, 36_000))
+        assertEquals(0f, audioSeekFraction(1_000, 0))
+    }
+
+    @Test
+    fun seekPutsTheScoreOnThePageForThatAudioTime() {
+        val points = listOf(
+            AudioTurnPoint(0, 0),
+            AudioTurnPoint(1, 3_250),
+            AudioTurnPoint(2, 7_000),
+        )
+        assertEquals(0, audioPageAtSeekTime(points, 0, 3), "第一翻页点之前回第 1 页")
+        assertEquals(0, audioPageAtSeekTime(points, 3_249, 3))
+        assertEquals(1, audioPageAtSeekTime(points, 3_250, 3), "正好落在翻页点也进该页")
+        assertEquals(1, audioPageAtSeekTime(points, 6_999, 3))
+        assertEquals(2, audioPageAtSeekTime(points, 7_000, 3))
+        assertEquals(2, audioPageAtSeekTime(points, 36_000, 3), "翻页点之后的音频仍在末页")
+    }
+
+    @Test
+    fun seekLeavesPageAloneWithoutRealCuesAndIgnoresBadEntries() {
+        assertNull(audioPageAtSeekTime(emptyList(), 5_000, 3))
+        assertNull(audioPageAtSeekTime(listOf(AudioTurnPoint(0, 0)), 5_000, 3))
+        assertNull(audioPageAtSeekTime(listOf(AudioTurnPoint(1, 3_000)), 5_000, 0))
+        assertNull(audioPageAtSeekTime(listOf(AudioTurnPoint(1, 3_000)), -1, 3))
+
+        val withBad = listOf(
+            AudioTurnPoint(99, 500),
+            AudioTurnPoint(1, -3),
+            AudioTurnPoint(2, 8_000),
+        )
+        assertEquals(0, audioPageAtSeekTime(withBad, 1_000, 3))
+        assertEquals(2, audioPageAtSeekTime(withBad, 8_000, 3))
+        // Two cues at the same instant: the higher page is the one reached.
+        assertEquals(2, audioPageAtSeekTime(listOf(AudioTurnPoint(1, 4_000), AudioTurnPoint(2, 4_000)), 4_000, 3))
+    }
+
+    @Test
     fun pointsRoundTripWithUnicodeNameAndManyScores() {
         val table = mapOf(
             "sor-op60-no1-c-major" to ScoreAudioTrack(

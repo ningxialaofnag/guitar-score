@@ -63,6 +63,43 @@ internal fun audioReplayTarget(
     return due.takeIf { it > currentPage }
 }
 
+/**
+ * R36：进度条比例 → 音频时刻（毫秒）。比例夹在 0..1，非有限值当作起点。
+ * 与播放器时钟共用毫秒整数，避免状态里同时存在浮点位置和整型位置。
+ */
+internal fun audioSeekTargetMs(fraction: Float, durationMs: Int): Int {
+    if (durationMs <= 0 || !fraction.isFinite()) return 0
+    return (fraction.coerceIn(0f, 1f) * durationMs.toFloat()).roundToInt().coerceIn(0, durationMs)
+}
+
+/** R36：当前音频时刻在进度条上的比例，夹在 0..1。 */
+internal fun audioSeekFraction(positionMs: Int, durationMs: Int): Float {
+    if (durationMs <= 0) return 0f
+    return (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+}
+
+/**
+ * R36：拖到 [atMs] 时，谱面该对齐到哪一页。返回 null 表示这份音频还没有
+ * 真正的翻页点（第 1 页的 0:00 只是内部起点），此时不应因为 seek 改页。
+ *
+ * 取「时刻不晚于 atMs 的最晚一个点」；同刻有多个点取页号更大的那个。早于第一
+ * 个翻页点回到第 1 页。按时刻而不是表顺序判断，旧备份里坏顺序也不会把页带反。
+ */
+internal fun audioPageAtSeekTime(
+    points: List<AudioTurnPoint>,
+    atMs: Int,
+    pageCount: Int,
+): Int? {
+    if (pageCount <= 0 || atMs < 0) return null
+    val real = points.filter { it.pageIndex in 1 until pageCount && it.atMs >= 0 }
+    if (real.isEmpty()) return null
+    return real
+        .filter { it.atMs <= atMs }
+        .maxWithOrNull(compareBy<AudioTurnPoint> { it.atMs }.thenBy { it.pageIndex })
+        ?.pageIndex
+        ?: 0
+}
+
 /** 用于面板里展示已记翻页点；最多按页面顺序显示全部，排版由调用方滚动。 */
 internal fun audioTurnPointText(point: AudioTurnPoint): String =
     "第 ${point.pageIndex + 1} 页  ${audioTrackClock(point.atMs)}"
