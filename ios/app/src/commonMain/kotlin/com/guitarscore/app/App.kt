@@ -3308,6 +3308,8 @@ private fun ReaderScreen(
     var toolsVisible by remember(entry.id) { mutableStateOf(false) }
     // R52：看谱中途也能从「工具 → 操作说明」回看手势，不离开这首谱。
     var readerHelpVisible by remember(entry.id) { mutableStateOf(false) }
+    // R58：「清除本页」先问一次；打开确认前不动任何笔迹。
+    var annotationClearAsk by remember(entry.id) { mutableStateOf(false) }
     LaunchedEffect(toolsVisible) {
         if (!toolsVisible && autoTurnChangedInTools) {
             autoTurnChangedInTools = false
@@ -3319,10 +3321,11 @@ private fun ReaderScreen(
     // P2-2：Android 返回键先关显示选项浮层，不要直接退出整首曲子的看谱页。
     PlatformBackHandler(
         enabled = (displayOptionsVisible || toolsVisible || bookmarksVisible ||
-            audioTrackPanelVisible || readerHelpVisible) &&
+            audioTrackPanelVisible || readerHelpVisible || annotationClearAsk) &&
             !modalOverlayOpen,
     ) {
         when {
+            annotationClearAsk -> annotationClearAsk = false
             readerHelpVisible -> readerHelpVisible = false
             bookmarksVisible -> bookmarksVisible = false
             toolsVisible -> toolsVisible = false
@@ -3354,6 +3357,13 @@ private fun ReaderScreen(
     var annotationDoc by remember(entry.id) { mutableStateOf(AnnotationDocument(entry.id)) }
     var annotationLoaded by remember(entry.id) { mutableStateOf(false) }
     var annotationSaveFailed by remember(entry.id) { mutableStateOf(false) }
+    // R58：当前选的笔只决定之后画的新笔迹；已落下的每一笔带着自己的墨色与笔宽。
+    var annotationInk by remember(entry.id) {
+        mutableStateOf(annotationInkFromWire(settings.loadAnnotationInk()))
+    }
+    var annotationPenWidth by remember(entry.id) {
+        mutableStateOf(annotationPenWidthFromWire(settings.loadAnnotationPenWidth()))
+    }
     // 覆盖层正在落笔（由覆盖层经同步通道通知）：期间禁用翻页按钮，避免掌缘误翻。
     var pointerActive by remember(entry.id) { mutableStateOf(false) }
     var readerZoomMode by remember(entry.id) {
@@ -4542,6 +4552,8 @@ private fun ReaderScreen(
                             onZoomChange = applyReaderZoom,
                             annotationMode = annotationMode,
                             annotationStrokes = annotationDoc.strokes,
+                            penColorArgb = annotationInk.argb,
+                            penWidthLogical = annotationPenWidth.logical,
                             syncBridge = syncBridge,
                             practiceLive = if (practiceMode) ({ practiceController?.live() }) else null,
                             practiceMarks = if (practiceMode) practiceState?.live?.problems.orEmpty() else emptyList(),
@@ -4980,16 +4992,26 @@ private fun ReaderScreen(
         val doc = document
         if (doc != null) {
             if (annotationMode) {
+                val clearableCount = visiblePages.sumOf { annotationDoc.strokesOnPage(it).size }
                 ReaderAnnotationBar(
-                    canUndo = visiblePages.any { annotationDoc.strokesOnPage(it).isNotEmpty() },
+                    canUndo = clearableCount > 0,
+                    canClear = clearableCount > 0,
                     saveFailed = annotationSaveFailed,
                     pointerActive = pointerActive,
+                    selectedInk = annotationInk,
+                    selectedPenWidth = annotationPenWidth,
                     onUndo = { annotationDoc = AnnotationEditing.undoOnPages(annotationDoc, visiblePages) },
-                    onClearPage = {
-                        annotationDoc = AnnotationEditing.clearPages(annotationDoc, visiblePages)
-                        pointerActive = false
+                    onSelectInk = { ink ->
+                        annotationInk = ink
+                        settings.saveAnnotationInk(ink.wire)
                     },
+                    onSelectPenWidth = { width ->
+                        annotationPenWidth = width
+                        settings.saveAnnotationPenWidth(width.wire)
+                    },
+                    onClearPage = { annotationClearAsk = true },
                     onDone = {
+                        annotationClearAsk = false
                         annotationMode = false
                         pointerActive = false
                     },
@@ -5037,6 +5059,20 @@ private fun ReaderScreen(
     }
         if (readerHelpVisible) {
             WelcomeGuideScreen(firstRun = false, onClose = { readerHelpVisible = false })
+        }
+        if (annotationClearAsk) {
+            val clearCount = visiblePages.sumOf { annotationDoc.strokesOnPage(it).size }
+            LibraryDeleteConfirmDialog(
+                title = "清除本页批注？",
+                message = "将清除本页 $clearCount 条笔迹，清除后无法撤销。",
+                confirmLabel = "清除",
+                onCancel = { annotationClearAsk = false },
+                onDelete = {
+                    annotationDoc = AnnotationEditing.clearPages(annotationDoc, visiblePages)
+                    annotationClearAsk = false
+                    pointerActive = false
+                },
+            )
         }
         editLeaveAsk?.let { target ->
             FingeringLeaveDialog(
@@ -5252,6 +5288,8 @@ private fun PagePane(
     onZoomChange: (Float) -> Unit,
     annotationMode: Boolean,
     annotationStrokes: List<AnnotationStroke>,
+    penColorArgb: Long = AnnotationStroke.DEFAULT_INK,
+    penWidthLogical: Double = AnnotationStroke.DEFAULT_WIDTH,
     syncBridge: AnnotationSyncBridge,
     practiceLive: (() -> PracticeLiveSnapshot?)? = null,
     practiceMarks: List<PracticeMark> = emptyList(),
@@ -5414,6 +5452,8 @@ private fun PagePane(
                     rules = scoreRules,
                     modifier = Modifier.matchParentSize(),
                     syncBridge = syncBridge,
+                    penColorArgb = penColorArgb,
+                    penWidthLogical = penWidthLogical,
                     onStrokeCommitted = onStrokeCommitted,
                 )
                 if (player != null || practiceLive != null) {

@@ -10,6 +10,8 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var level: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL
     private var translationMode: String = MetadataTranslationMode.ORIGINAL.wire
     private var translationCache: String? = null
+    private var annotationInk: String = AnnotationInk.BROWN.wire
+    private var annotationPenWidth: String = AnnotationPenWidth.MEDIUM.wire
     private val originalPages = mutableMapOf<String, Int>()
     private var defaultSpeed: Double = 1.0
     private var defaultLoopMode: ReaderLoopMode = ReaderLoopMode.OFF
@@ -42,6 +44,18 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveTranslationCache(text: String) {
         translationCache = text
+    }
+
+    override fun loadAnnotationInk(): String = annotationInk
+
+    override fun saveAnnotationInk(wire: String) {
+        annotationInk = wire
+    }
+
+    override fun loadAnnotationPenWidth(): String = annotationPenWidth
+
+    override fun saveAnnotationPenWidth(wire: String) {
+        annotationPenWidth = wire
     }
 
     override fun loadDefaultSpeed(): Double = defaultSpeed

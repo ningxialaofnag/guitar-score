@@ -63,6 +63,8 @@ fun AnnotatedPageView(
     background: Color = Color(rules.paper),
     rules: RenderRules = RenderRules.PRINT,
     syncBridge: AnnotationSyncBridge? = null,
+    penColorArgb: Long = AnnotationStroke.DEFAULT_INK,
+    penWidthLogical: Double = AnnotationStroke.DEFAULT_WIDTH,
     onStrokeCommitted: (AnnotationStroke) -> Unit = {},
 ) {
     val font = rememberMusicFont()
@@ -73,6 +75,8 @@ fun AnnotatedPageView(
     // 否则连续两笔会拿到同一个 nextStrokeId（旧闭包里的 strokes 少一笔）。
     val latestStrokes by rememberUpdatedState(strokes)
     val latestOnCommit by rememberUpdatedState(onStrokeCommitted)
+    val latestPenColor by rememberUpdatedState(penColorArgb)
+    val latestPenWidth by rememberUpdatedState(penWidthLogical)
 
     // 半截笔画（正在写的那一笔）。每次移动更新，触发覆盖层重绘。
     var liveStroke by remember(pageIndex) { mutableStateOf<AnnotationStroke?>(null) }
@@ -124,6 +128,8 @@ fun AnnotatedPageView(
                         layout = layout,
                         pageIndex = pageIndex,
                         strokeId = nextStrokeId(latestStrokes),
+                        colorArgb = latestPenColor,
+                        widthLogical = latestPenWidth,
                     )
                     var generationAtStart = 0L
                     // 拿到当前代次：若事件发生时恰好翻页/切模式，直接丢弃。

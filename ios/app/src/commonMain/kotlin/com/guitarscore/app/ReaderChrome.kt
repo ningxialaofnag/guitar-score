@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -643,16 +644,20 @@ private fun ReaderPlayButton(playing: Boolean, enabled: Boolean, onClick: () -> 
 }
 
 /**
- * 批注工具条：只在批注模式出现（撤销 / 清除本页 / 完成）。
- * 目前批注笔只有一种墨色（annotation 模型里的默认墨），所以没有做「颜色」按钮——
- * 宁可少一个入口，也不放一个点了没用的假按钮。
+ * 批注工具条：只在批注模式出现。R58 起可选四档墨色与三档笔宽（只影响之后新画的笔迹），
+ * 「清除本页」只在有笔迹时可点，并在真的清掉前确认一次。旧的已落笔迹不被换色/换笔宽改动。
  */
 @Composable
 internal fun ReaderAnnotationBar(
     canUndo: Boolean,
+    canClear: Boolean,
     saveFailed: Boolean,
     pointerActive: Boolean,
+    selectedInk: AnnotationInk,
+    selectedPenWidth: AnnotationPenWidth,
     onUndo: () -> Unit,
+    onSelectInk: (AnnotationInk) -> Unit,
+    onSelectPenWidth: (AnnotationPenWidth) -> Unit,
     onClearPage: () -> Unit,
     onDone: () -> Unit,
 ) {
@@ -661,14 +666,38 @@ internal fun ReaderAnnotationBar(
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         BasicText(
             text = "批注",
             style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = INK),
         )
+        BasicText(
+            text = "墨色",
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
+        )
+        for (ink in ANNOTATION_INKS) {
+            AnnotationInkChip(
+                ink = ink,
+                selected = ink == selectedInk,
+                onClick = { onSelectInk(ink) },
+            )
+        }
+        Spacer(Modifier.width(2.dp))
+        BasicText(
+            text = "笔粗",
+            style = TextStyle(fontSize = 12.sp, color = MUTED),
+        )
+        for (width in ANNOTATION_PEN_WIDTHS) {
+            AnnotationPenWidthChip(
+                width = width,
+                selected = width == selectedPenWidth,
+                onClick = { onSelectPenWidth(width) },
+            )
+        }
+        Spacer(Modifier.width(2.dp))
         ChromeBarChip("撤销", enabled = canUndo, onClick = onUndo)
-        ChromeBarChip("清除本页", onClick = onClearPage)
+        ChromeBarChip("清除本页", enabled = canClear, onClick = onClearPage)
         if (saveFailed) {
             BasicText(text = "批注未保存", style = TextStyle(fontSize = 12.sp, color = ERROR))
         }
@@ -678,6 +707,72 @@ internal fun ReaderAnnotationBar(
         Spacer(Modifier.weight(1f))
         ChromeBarChip("完成", primary = true, onClick = onDone)
     }
+}
+
+/** 一个可点的墨色片：色点在左、颜色名在右；读屏带「墨色 …」与 selected 语义。 */
+@Composable
+private fun AnnotationInkChip(
+    ink: AnnotationInk,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (selected) ACTIVE_BG else CHIP_BG)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = "墨色 ${ink.label}"
+                this.selected = selected
+            }
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(11.dp)
+                .clip(CircleShape)
+                .background(Color(ink.argb)),
+        )
+        Spacer(Modifier.width(4.dp))
+        BasicText(
+            text = ink.label,
+            modifier = Modifier.clearAndSetSemantics {},
+            style = TextStyle(
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (selected) ON_ACTIVE else INK,
+            ),
+            maxLines = 1,
+        )
+    }
+}
+
+/** 笔宽片：和墨色片同样用实底表示当前档，读屏带「笔粗 …」与 selected 语义。 */
+@Composable
+private fun AnnotationPenWidthChip(
+    width: AnnotationPenWidth,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    BasicText(
+        text = width.label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (selected) ACTIVE_BG else CHIP_BG)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = "笔粗 ${width.label}"
+                this.selected = selected
+            }
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        style = TextStyle(
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) ON_ACTIVE else INK,
+        ),
+        maxLines = 1,
+    )
 }
 
 @Composable

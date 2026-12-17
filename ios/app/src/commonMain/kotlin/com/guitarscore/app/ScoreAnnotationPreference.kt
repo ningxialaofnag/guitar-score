@@ -30,6 +30,15 @@ interface ScoreAnnotationSettings {
     /** 记住六线谱节奏开关。 */
     fun saveTabRhythm(enabled: Boolean) {}
 
+    /** R58：手写批注上一支笔的墨色与笔宽；只影响之后的新笔迹，旧笔迹保留各自的值。 */
+    fun loadAnnotationInk(): String = AnnotationInk.BROWN.wire
+
+    fun saveAnnotationInk(wire: String) {}
+
+    fun loadAnnotationPenWidth(): String = AnnotationPenWidth.MEDIUM.wire
+
+    fun saveAnnotationPenWidth(wire: String) {}
+
     /**
      * 屏幕常亮（整改 F-1）：打开后整个 App 可见期间不自动锁屏；默认关，
      * 按系统设置自动锁定。演奏模式本身仍保持常亮，与这个开关无关。
@@ -263,6 +272,8 @@ expect fun platformScoreAnnotationSettings(): ScoreAnnotationSettings
 class InMemoryScoreAnnotationSettings(
     initial: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
     initialTabRhythm: Boolean = false,
+    initialAnnotationInk: AnnotationInk = AnnotationInk.BROWN,
+    initialAnnotationPenWidth: AnnotationPenWidth = AnnotationPenWidth.MEDIUM,
     initialKeepAwake: Boolean = false,
     initialTranslationMode: MetadataTranslationMode = MetadataTranslationMode.ORIGINAL,
     initialTranslationCache: Map<String, MetadataTranslation> = emptyMap(),
@@ -287,6 +298,8 @@ class InMemoryScoreAnnotationSettings(
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
+    private var annotationInk: String = initialAnnotationInk.wire
+    private var annotationPenWidth: String = initialAnnotationPenWidth.wire
     private var keepAwake: Boolean = initialKeepAwake
     private var defaultSpeed: Double = initialDefaultSpeed
     private var defaultLoopMode: ReaderLoopMode =
@@ -325,6 +338,18 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveTabRhythm(enabled: Boolean) {
         tabRhythm = enabled
+    }
+
+    override fun loadAnnotationInk(): String = annotationInk
+
+    override fun saveAnnotationInk(wire: String) {
+        annotationInk = wire
+    }
+
+    override fun loadAnnotationPenWidth(): String = annotationPenWidth
+
+    override fun saveAnnotationPenWidth(wire: String) {
+        annotationPenWidth = wire
     }
 
     override fun loadKeepAwake(): Boolean = keepAwake

@@ -25,6 +25,20 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putBoolean(TAB_RHYTHM_KEY, enabled).apply()
     }
 
+    override fun loadAnnotationInk(): String =
+        prefs.getString(ANNOTATION_INK_KEY, null) ?: AnnotationInk.BROWN.wire
+
+    override fun saveAnnotationInk(wire: String) {
+        prefs.edit().putString(ANNOTATION_INK_KEY, wire).apply()
+    }
+
+    override fun loadAnnotationPenWidth(): String =
+        prefs.getString(ANNOTATION_PEN_WIDTH_KEY, null) ?: AnnotationPenWidth.MEDIUM.wire
+
+    override fun saveAnnotationPenWidth(wire: String) {
+        prefs.edit().putString(ANNOTATION_PEN_WIDTH_KEY, wire).apply()
+    }
+
     override fun loadKeepAwake(): Boolean = prefs.getBoolean(KEEP_AWAKE_KEY, false)
 
     override fun saveKeepAwake(enabled: Boolean) {
@@ -190,6 +204,8 @@ private class AndroidScoreAnnotationSettings(
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
+        const val ANNOTATION_INK_KEY: String = "score_annotation_ink"
+        const val ANNOTATION_PEN_WIDTH_KEY: String = "score_annotation_pen_width"
         const val KEEP_AWAKE_KEY: String = "score_keep_awake"
         const val DEFAULT_SPEED_KEY: String = "score_default_speed"
         const val LOOP_PLAYBACK_KEY: String = "score_loop_playback"

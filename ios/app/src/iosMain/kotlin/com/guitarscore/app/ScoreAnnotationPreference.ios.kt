@@ -29,6 +29,20 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setBool(enabled, forKey = TAB_RHYTHM_KEY)
     }
 
+    override fun loadAnnotationInk(): String =
+        defaults.stringForKey(ANNOTATION_INK_KEY) ?: AnnotationInk.BROWN.wire
+
+    override fun saveAnnotationInk(wire: String) {
+        defaults.setObject(wire, forKey = ANNOTATION_INK_KEY)
+    }
+
+    override fun loadAnnotationPenWidth(): String =
+        defaults.stringForKey(ANNOTATION_PEN_WIDTH_KEY) ?: AnnotationPenWidth.MEDIUM.wire
+
+    override fun saveAnnotationPenWidth(wire: String) {
+        defaults.setObject(wire, forKey = ANNOTATION_PEN_WIDTH_KEY)
+    }
+
     override fun loadKeepAwake(): Boolean =
         if (defaults.objectForKey(KEEP_AWAKE_KEY) == null) {
             false
@@ -211,6 +225,8 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
     private companion object {
         const val KEY: String = "com.guitarscore.annotation.level"
         const val TAB_RHYTHM_KEY: String = "com.guitarscore.tab.rhythm"
+        const val ANNOTATION_INK_KEY: String = "com.guitarscore.annotation.ink"
+        const val ANNOTATION_PEN_WIDTH_KEY: String = "com.guitarscore.annotation.penWidth"
         const val KEEP_AWAKE_KEY: String = "com.guitarscore.keep.awake"
         const val DEFAULT_SPEED_KEY: String = "com.guitarscore.playback.speed"
         const val LOOP_PLAYBACK_KEY: String = "com.guitarscore.playback.loop"

@@ -226,12 +226,13 @@ internal fun LibraryDeleteConfirmDialog(
     message: String,
     onCancel: () -> Unit,
     onDelete: () -> Unit,
+    confirmLabel: String = "删除",
 ) {
     LibraryMenuOverlay(
         title = title,
         subtitle = message,
         items = listOf(
-            LibraryMenuItem("删除", destructive = true, onClick = onDelete),
+            LibraryMenuItem(confirmLabel, destructive = true, onClick = onDelete),
         ),
         onDismiss = onCancel,
     )

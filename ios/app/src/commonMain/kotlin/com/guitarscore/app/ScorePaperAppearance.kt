@@ -11,7 +11,8 @@ import androidx.compose.ui.graphics.ColorMatrix
  * 这里处理无法换笔色的两类像素：
  * 1. 原谱扫描图 / 相册照片 → 只用显示用 ColorFilter 做纯黑白亮度反相，
  *    不写回文件；白纸→纯黑、黑墨→纯白，同时把彩色纸纹压成无彩度的灰阶。
- * 2. 手写批注保存的是用户原墨色 → 在纯黑纸上显示为纯白，浅色下保持原色。
+ * 2. 手写批注保存的是用户原墨色：浅色下保持原色；纯黑纸上默认深棕仍显示为纯白，
+ *    用户另选的墨色则提亮成同色系浅墨，保留「蓝色/红色」的区分而不是全部涂成白色。
  */
 
 /**
@@ -34,11 +35,20 @@ internal val DARK_PAPER_RASTER_FILTER: ColorFilter by
     lazy { ColorFilter.colorMatrix(ColorMatrix(DARK_PAPER_RASTER_MATRIX)) }
 
 /**
- * 批注颜色在纯黑纸面上的显示色：改成纯白 #FFFFFF，保留原墨的透明度；浅色返回原值。
- * 只换绘制色，不把白色写回用户批注数据。
+ * 批注颜色在纯黑纸面上的显示色：默认墨改成纯白 #FFFFFF；另选的颜色按 sRGB 通道向白
+ * 提亮，保留色相区分，同时保留原墨的透明度。浅色返回原值，只换绘制色，不写回用户数据。
  */
 internal fun annotationInkOnPaper(colorArgb: Long, darkPaper: Boolean): Color {
     val base = Color(colorArgb)
     if (!darkPaper) return base
-    return Color(red = 1f, green = 1f, blue = 1f, alpha = base.alpha)
+    if (colorArgb == com.guitarscore.app.annotation.AnnotationStroke.DEFAULT_INK) {
+        return Color(red = 1f, green = 1f, blue = 1f, alpha = base.alpha)
+    }
+    val lift = 0.6f
+    return Color(
+        red = base.red + (1f - base.red) * lift,
+        green = base.green + (1f - base.green) * lift,
+        blue = base.blue + (1f - base.blue) * lift,
+        alpha = base.alpha,
+    )
 }
