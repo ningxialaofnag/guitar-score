@@ -3,6 +3,7 @@ package com.guitarscore.app
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,14 +12,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -33,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -48,8 +51,14 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * 原乐谱只读查看器（整改 E）：PDF 按当前显示宽度从矢量源重栅格（与识别链的
- * 2400 px 固定栅格分开），图片按原像素解码；只做显示与翻页/跳页/缩放，不写回原文件。
+ * 原乐谱只读查看器（产品化 R2）。
+ *
+ * 对齐 forScore 的原谱阅读习惯：默认只有页面本身，整页适配、双指/滚动看大图；
+ * 轻点中间出现一条顶栏（返回 · 文件名 · 识别主按钮 · 更多）和底部页码 / 缩放条。
+ * 「更多」里是导出、删除，以及已有的指法谱链接。
+ *
+ * 不再显示「PDF 按显示宽度从矢量重栅格（最高 3072 px 宽）…」之类的实现说明，
+ * 也不在页面上挂「只读 / 原谱」标签：这些是源码里的机制，不是用户要读的字。
  */
 @Composable
 internal fun OriginalViewerScreen(
@@ -61,11 +70,16 @@ internal fun OriginalViewerScreen(
     onOpenScore: (String) -> Unit,
     onRecognizeThisPage: (Int) -> Unit,
     onBack: () -> Unit,
+    onDelete: () -> Unit = {},
 ) {
     val lastPage = (entry.pageCount - 1).coerceAtLeast(0)
     var page by remember(entry.id) { mutableStateOf(initialPage.coerceIn(0, lastPage)) }
     var zoom by remember(entry.id) { mutableStateOf(1f) }
     var exportMessage by remember(entry.id) { mutableStateOf<String?>(null) }
+    var chromeVisible by remember(entry.id) { mutableStateOf(false) }
+    var moreVisible by remember(entry.id) { mutableStateOf(false) }
+    var pageChooserVisible by remember(entry.id) { mutableStateOf(false) }
+    var deleteConfirm by remember(entry.id) { mutableStateOf(false) }
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
 
@@ -73,6 +87,16 @@ internal fun OriginalViewerScreen(
         zoom = 1f
         hScroll.scrollTo(0)
         vScroll.scrollTo(0)
+    }
+
+    PlatformBackHandler(
+        enabled = moreVisible || pageChooserVisible || deleteConfirm,
+    ) {
+        when {
+            deleteConfirm -> deleteConfirm = false
+            pageChooserVisible -> pageChooserVisible = false
+            moreVisible -> moreVisible = false
+        }
     }
 
     fun goPage(target: Int) {
@@ -83,229 +107,321 @@ internal fun OriginalViewerScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PAPER)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-    ) {
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            ViewerPill("‹ 乐谱") { onBack() }
-            Column(Modifier.width(320.dp)) {
-                BasicText(
-                    text = entry.name,
-                    style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = INK),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                BasicText(
-                    text = "${entry.kind} · ${entry.pageCount} 页 · 只读",
-                    style = TextStyle(fontSize = 12.sp, color = MUTED),
-                    maxLines = 1,
-                )
-            }
-            // P2-9：当前页有自己的指法谱时优先打开它；否则回退到本原谱首个链接，
-            // 并在按钮上写清是哪一页，避免多页 PDF 的链接看起来指错页。
-            val pageScoreId = entry.linkedScoreForPage(page)
-            val openScoreId = pageScoreId ?: entry.linkedScoreId
-            val openPage = pageScoreId?.let { page } ?: entry.linkedScorePage
-            val openScoreTitle = openScoreId?.let { linkedScoreTitles[it] }
-            if (openScoreId != null && openScoreTitle != null && openPage != null) {
-                ViewerPill("打开指法谱 · 第 ${openPage + 1} 页 · $openScoreTitle") {
-                    onOpenScore(openScoreId)
-                }
-            }
-            ViewerPill(if (entry.linkedScoreForPage(page) == null) "识别此页" else "重新识别此页") {
-                onRecognizeThisPage(page)
-            }
-            ViewerPill("导出原谱") {
-                exportMusicXmlFile(entry.name, bytes) { result ->
-                    exportMessage = when (result) {
-                        ScoreExportResult.SAVED -> "已导出：${entry.name}"
-                        ScoreExportResult.CANCELLED -> null
-                        ScoreExportResult.FAILED -> "导出失败，请重试"
-                    }
-                }
-            }
-        }
-        if (exportMessage != null) {
-            BasicText(
-                text = exportMessage!!,
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
-        if (entry.pageCount > 1) {
-            Spacer(Modifier.height(8.dp))
-            // P2-10：大 PDF 的页码条按需组合，避免一次为 300+ 页生成全部 chip。
-            LazyRow(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                item {
-                    ViewerPill("上一页", enabled = page > 0) { goPage(page - 1) }
-                }
-                items(entry.pageCount) { p ->
-                    ViewerPill(
-                        text = (p + 1).toString(),
-                        active = p == page,
-                    ) { goPage(p) }
-                }
-                item {
-                    ViewerPill("下一页", enabled = page < lastPage) { goPage(page + 1) }
-                }
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Box(
+    Box(Modifier.fillMaxSize().background(PAPER)) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(CARD),
-            contentAlignment = Alignment.Center,
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize().padding(10.dp)) {
-                val density = LocalDensity.current
-                val viewportW = with(density) { maxWidth.toPx() }
-                val viewportH = with(density) { maxHeight.toPx() }
-                val targetWidth = originalPageRenderWidth(viewportW, zoom)
-                // 换页/换谱重建这两项，旧页不会短暂显示在新页上。
-                var displayed by remember(entry.id, page) { mutableStateOf<DisplayPageImage?>(null) }
-                var error by remember(entry.id, page) { mutableStateOf<String?>(null) }
-                LaunchedEffect(entry.id, page, targetWidth) {
-                    if (!originalPageNeedsRerender(displayed?.width, targetWidth)) return@LaunchedEffect
-                    // 连续点 + / − 时只渲染最后一次落档的宽度。
-                    delay(120)
-                    error = null
-                    val result = withContext(Dispatchers.Default) {
-                        runCatching {
-                            renderOriginalPageForDisplay(bytes, entry.name, page, targetWidth)
-                        }
-                    }
-                    result.onSuccess { displayed = it }
-                        .onFailure { error = it.message ?: it::class.simpleName ?: "渲染失败" }
+            if (chromeVisible) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ChromeIconButton(onClick = onBack) { drawChromeChevronLeft(INK) }
+                    BasicText(
+                        text = entry.name,
+                        modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+                        style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    BasicText(
+                        text = "识别",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(ACCENT)
+                            .clickable { onRecognizeThisPage(page) }
+                            .padding(horizontal = 16.dp, vertical = 9.dp),
+                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
+                        maxLines = 1,
+                    )
+                    ChromeIconButton(onClick = { moreVisible = true }) { drawChromeMore(INK) }
                 }
-                when {
-                    displayed == null && error != null -> BasicText(
-                        text = "原乐谱页面渲染失败：$error",
-                        style = TextStyle(fontSize = 15.sp, color = Color(0xFFB3261E)),
-                        modifier = Modifier.align(Alignment.Center),
+                exportMessage?.let { message ->
+                    BasicText(
+                        text = message,
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
                     )
-                    displayed == null -> BasicText(
-                        text = "正在渲染第 ${page + 1} 页…",
-                        style = TextStyle(fontSize = 15.sp, color = MUTED),
-                        modifier = Modifier.align(Alignment.Center),
-                    )
-                    else -> {
-                        val image = displayed!!
-                        val fit = if (image.width > 0 && image.height > 0) {
-                            min(viewportW / image.width, viewportH / image.height)
-                        } else {
-                            1f
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(CARD)
+                    .pointerInput(entry.id) { detectTapGestures { chromeVisible = !chromeVisible } },
+                contentAlignment = Alignment.Center,
+            ) {
+                BoxWithConstraints(Modifier.fillMaxSize().padding(10.dp)) {
+                    val density = LocalDensity.current
+                    val viewportW = with(density) { maxWidth.toPx() }
+                    val viewportH = with(density) { maxHeight.toPx() }
+                    val targetWidth = originalPageRenderWidth(viewportW, zoom)
+                    // 换页/换谱重建这两项，旧页不会短暂显示在新页上。
+                    var displayed by remember(entry.id, page) { mutableStateOf<DisplayPageImage?>(null) }
+                    var error by remember(entry.id, page) { mutableStateOf<String?>(null) }
+                    LaunchedEffect(entry.id, page, targetWidth) {
+                        if (!originalPageNeedsRerender(displayed?.width, targetWidth)) return@LaunchedEffect
+                        // 连续点 + / − 时只渲染最后一次落档的宽度。
+                        delay(120)
+                        error = null
+                        val result = withContext(Dispatchers.Default) {
+                            runCatching {
+                                renderOriginalPageForDisplay(bytes, entry.name, page, targetWidth)
+                            }
                         }
-                        val scale = fit * zoom
-                        val widthPx = (image.width * scale).roundToInt().coerceAtLeast(1)
-                        val heightPx = (image.height * scale).roundToInt().coerceAtLeast(1)
-                        val insetX = ((viewportW - widthPx) / 2f).coerceAtLeast(0f)
-                        val insetY = ((viewportH - heightPx) / 2f).coerceAtLeast(0f)
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .verticalScroll(vScroll)
-                                .horizontalScroll(hScroll),
-                        ) {
+                        result.onSuccess { displayed = it }
+                            .onFailure { error = it.message ?: it::class.simpleName ?: "渲染失败" }
+                    }
+                    when {
+                        displayed == null && error != null -> BasicText(
+                            text = "原乐谱页面渲染失败：$error",
+                            style = TextStyle(fontSize = 15.sp, color = Color(0xFFB3261E)),
+                            modifier = Modifier.align(Alignment.Center),
+                        )
+                        displayed == null -> BasicText(
+                            text = "正在渲染第 ${page + 1} 页…",
+                            style = TextStyle(fontSize = 15.sp, color = MUTED),
+                            modifier = Modifier.align(Alignment.Center),
+                        )
+                        else -> {
+                            val image = displayed!!
+                            val fit = if (image.width > 0 && image.height > 0) {
+                                min(viewportW / image.width, viewportH / image.height)
+                            } else {
+                                1f
+                            }
+                            val scale = fit * zoom
+                            val widthPx = (image.width * scale).roundToInt().coerceAtLeast(1)
+                            val heightPx = (image.height * scale).roundToInt().coerceAtLeast(1)
+                            val insetX = ((viewportW - widthPx) / 2f).coerceAtLeast(0f)
+                            val insetY = ((viewportH - heightPx) / 2f).coerceAtLeast(0f)
                             Box(
-                                modifier = Modifier
-                                    .padding(
-                                        start = with(density) { insetX.toDp() },
-                                        top = with(density) { insetY.toDp() },
-                                    )
-                                    .width(with(density) { widthPx.toDp() })
-                                    .height(with(density) { heightPx.toDp() }),
+                                Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(vScroll)
+                                    .horizontalScroll(hScroll),
                             ) {
-                                Canvas(Modifier.fillMaxSize()) {
-                                    drawImage(
-                                        image = image.bitmap,
-                                        dstOffset = IntOffset(0, 0),
-                                        dstSize = IntSize(
-                                            size.width.roundToInt().coerceAtLeast(1),
-                                            size.height.roundToInt().coerceAtLeast(1),
-                                        ),
-                                    )
+                                Box(
+                                    modifier = Modifier
+                                        .padding(
+                                            start = with(density) { insetX.toDp() },
+                                            top = with(density) { insetY.toDp() },
+                                        )
+                                        .width(with(density) { widthPx.toDp() })
+                                        .height(with(density) { heightPx.toDp() }),
+                                ) {
+                                    Canvas(Modifier.fillMaxSize()) {
+                                        drawImage(
+                                            image = image.bitmap,
+                                            dstOffset = IntOffset(0, 0),
+                                            dstSize = IntSize(
+                                                size.width.roundToInt().coerceAtLeast(1),
+                                                size.height.roundToInt().coerceAtLeast(1),
+                                            ),
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            BasicText(
-                text = "第 ${page + 1} / ${entry.pageCount} 页",
-                style = TextStyle(fontSize = 13.sp, color = MUTED),
-            )
-            if (entry.pageCount > 1) {
-                ViewerPill("上一页", enabled = page > 0) { goPage(page - 1) }
-                ViewerPill("下一页", enabled = page < lastPage) { goPage(page + 1) }
+            if (chromeVisible) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    ViewerBarButton("‹ 上一页", enabled = page > 0) { goPage(page - 1) }
+                    Spacer(Modifier.width(8.dp))
+                    BasicText(
+                        text = "第 ${page + 1} / ${entry.pageCount} 页",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { pageChooserVisible = true }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    ViewerBarButton("下一页 ›", enabled = page < lastPage) { goPage(page + 1) }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    ViewerBarButton("适应") { zoom = 1f }
+                    Spacer(Modifier.width(6.dp))
+                    ViewerBarButton("−", enabled = zoom > 0.5f) { zoom = (zoom / 1.25f).coerceAtLeast(0.5f) }
+                    BasicText(
+                        text = "${(zoom * 100f).roundToInt()}%",
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                        style = TextStyle(fontSize = 13.sp, color = MUTED),
+                    )
+                    ViewerBarButton("＋", enabled = zoom < 4f) { zoom = (zoom * 1.25f).coerceAtMost(4f) }
+                }
             }
-            Spacer(Modifier.weight(1f))
-            ViewerPill("适应") { zoom = 1f }
-            ViewerPill("−", enabled = zoom > 0.5f) { zoom = (zoom / 1.25f).coerceAtLeast(0.5f) }
-            BasicText(
-                text = "${(zoom * 100f).roundToInt()}%",
-                style = TextStyle(fontSize = 13.sp, color = MUTED),
-            )
-            ViewerPill("＋", enabled = zoom < 4f) { zoom = (zoom * 1.25f).coerceAtMost(4f) }
         }
-        BasicText(
-            text = "原乐谱只读；翻页/缩放不改原文件。PDF 按显示宽度从矢量重栅格" +
-                "（最高 ${ORIGINAL_DISPLAY_MAX_RENDER_WIDTH} px 宽）；图片按原像素显示。",
-            style = TextStyle(fontSize = 11.sp, color = MUTED),
-            modifier = Modifier.padding(top = 4.dp),
-        )
+
+        if (moreVisible) {
+            val pageScoreId = entry.linkedScoreForPage(page)
+            val openScoreId = pageScoreId ?: entry.linkedScoreId
+            val openPage = pageScoreId?.let { page } ?: entry.linkedScorePage
+            val openScoreTitle = openScoreId?.let { linkedScoreTitles[it] }
+            LibraryMenuOverlay(
+                title = entry.name,
+                subtitle = "第 ${page + 1} / ${entry.pageCount} 页",
+                items = buildList {
+                    // P2-9：当前页有自己的指法谱时优先打开它；否则回退到本原谱首个链接。
+                    if (openScoreId != null && openScoreTitle != null && openPage != null) {
+                        add(
+                            LibraryMenuItem("打开指法谱 · 第 ${openPage + 1} 页 · $openScoreTitle") {
+                                onOpenScore(openScoreId)
+                            },
+                        )
+                    }
+                    add(
+                        LibraryMenuItem("导出原谱…") {
+                            exportMusicXmlFile(entry.name, bytes) { result ->
+                                exportMessage = when (result) {
+                                    ScoreExportResult.SAVED -> "已导出：${entry.name}"
+                                    ScoreExportResult.CANCELLED -> null
+                                    ScoreExportResult.FAILED -> "导出失败，请重试"
+                                }
+                            }
+                        },
+                    )
+                    add(
+                        LibraryMenuItem("删除原谱…", destructive = true) {
+                            deleteConfirm = true
+                        },
+                    )
+                },
+                onDismiss = { moreVisible = false },
+            )
+        }
+        if (pageChooserVisible) {
+            OriginalPageChooserOverlay(
+                pageCount = entry.pageCount,
+                page = page,
+                onSelect = { target ->
+                    goPage(target)
+                    pageChooserVisible = false
+                },
+                onDismiss = { pageChooserVisible = false },
+            )
+        }
+        if (deleteConfirm) {
+            LibraryDeleteConfirmDialog(
+                title = "删除这份原谱？",
+                message = "将删除原谱「${entry.name}」及它与指法谱的链接；已生成的指法谱保留。",
+                onCancel = { deleteConfirm = false },
+                onDelete = {
+                    deleteConfirm = false
+                    onDelete()
+                },
+            )
+        }
     }
 }
 
+/** 底栏的小按钮：可用的浅底深字，不可用灰掉。 */
 @Composable
-private fun ViewerPill(
+private fun ViewerBarButton(
     text: String,
     enabled: Boolean = true,
-    active: Boolean = false,
     onClick: () -> Unit,
 ) {
     BasicText(
         text = text,
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(
-                when {
-                    !enabled -> DISABLED_BG
-                    active -> ACCENT
-                    else -> DISABLED_BG
-                },
-            )
+            .background(if (enabled) Color(0xFFF0E9DB) else DISABLED_BG)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         style = TextStyle(
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            color = when {
-                !enabled -> DISABLED_FG
-                active -> Color.White
-                else -> ACCENT
-            },
+            color = if (enabled) INK else DISABLED_FG,
         ),
         maxLines = 1,
     )
+}
+
+/** 「第 x / y 页」点开的页码选择器：每行 7 个，全部页号都能点到。 */
+@Composable
+private fun OriginalPageChooserOverlay(
+    pageCount: Int,
+    page: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0x99000000))
+            .pointerInput(Unit) { detectTapGestures { onDismiss() } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .width(620.dp)
+                .heightIn(max = 620.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(CARD)
+                .pointerInput(Unit) { detectTapGestures { } }
+                .padding(horizontal = 22.dp, vertical = 18.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = "跳转到页",
+                    style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK),
+                    modifier = Modifier.weight(1f),
+                )
+                PanelCloseButton(onClick = onDismiss)
+            }
+            Spacer(Modifier.height(12.dp))
+            for (row in (0 until pageCount).chunked(7)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    for (p in row) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1.5f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (p == page) ACCENT else Color(0xFFF0E9DB))
+                                .clickable { onSelect(p) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            BasicText(
+                                text = (p + 1).toString(),
+                                style = TextStyle(
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (p == page) Color.White else INK,
+                                ),
+                            )
+                        }
+                    }
+                    repeat(7 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
 }

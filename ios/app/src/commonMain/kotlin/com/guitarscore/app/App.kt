@@ -1838,6 +1838,7 @@ fun GuitarScoreApp(
     } else {
         ReaderScreen(
             entry = selected,
+            displayTitle = libraryCardTitle(selected, translationMode, translationCache[selected.id]),
             library = library,
             autoplay = autoplay,
             initialPerformance = initialPerformance,
@@ -2053,6 +2054,18 @@ fun GuitarScoreApp(
                         startRecognition(file, page, stopAtQualityGate = true)
                     },
                     onBack = { selectedOriginal = null },
+                    onDelete = {
+                        libraryError = null
+                        scope.launch {
+                            withContext(Dispatchers.Default) { originalLibrary.delete(original.id) }
+                            originalEntries = withContext(Dispatchers.Default) {
+                                runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                            }
+                            originalPages = originalPages - original.id
+                            annotationSettings.saveOriginalPage(original.id, 0)
+                            selectedOriginal = null
+                        }
+                    },
                 )
             }
         }
@@ -2882,6 +2895,8 @@ private fun pitchText(snap: CaptureSnapshot): String {
 @Composable
 private fun ReaderScreen(
     entry: LibraryEntry,
+    /** 顶栏曲名：走与曲库卡面同一套元数据语言（原文 / 中英对照 / 只中文）。 */
+    displayTitle: String,
     library: UserLibrary,
     autoplay: Boolean,
     initialPerformance: Boolean,
@@ -2919,9 +2934,16 @@ private fun ReaderScreen(
     // F-1 / forScore：默认不显示工具栏，把面积全部让给谱面；轻点中间显示/收起，双击中间显示选项。
     var chromeVisible by remember(entry.id) { mutableStateOf(false) }
     var displayOptionsVisible by remember(entry.id) { mutableStateOf(false) }
+    // R2：双击中间打开「显示选项」。iPad 模拟器实测 Compose 的 detectTapGestures(onDoubleTap)
+    // 收不到双击（XCUITest doubleTap / 间隔 155ms 的两次轻点都被当成两次单击），
+    // 所以在单击回调里自己按时间判定：400ms 内的第二次轻点 = 双击。
+    val tapClock = remember(entry.id) { TimeSource.Monotonic.markNow() }
+    var lastCenterTapMs by remember(entry.id) { mutableStateOf(-1L) }
+    /** 产品化 R2：「工具」浮层（模式/播放设置/调音器/节拍器/显示选项/原谱）。 */
+    var toolsVisible by remember(entry.id) { mutableStateOf(false) }
     // P2-2：Android 返回键先关显示选项浮层，不要直接退出整首曲子的看谱页。
-    PlatformBackHandler(enabled = displayOptionsVisible && !modalOverlayOpen) {
-        displayOptionsVisible = false
+    PlatformBackHandler(enabled = (displayOptionsVisible || toolsVisible) && !modalOverlayOpen) {
+        if (toolsVisible) toolsVisible = false else displayOptionsVisible = false
     }
     var player by remember { mutableStateOf<PlaybackPlayer?>(null) }
     var audioReady by remember { mutableStateOf(false) }
@@ -2985,7 +3007,8 @@ private fun ReaderScreen(
     // 单页仍是唯一可见页，批注撤销/清除与页码都按它算。
     val visiblePages = ReaderSpread.visiblePages(pageIndex, document?.pageCount ?: 0, spread = false)
     // forScore 的隐形手势只在纯看谱时生效；批注、编辑、校准各自处理触摸。
-    val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode && !modalOverlayOpen
+    val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode && !modalOverlayOpen &&
+        !toolsVisible && !displayOptionsVisible
     val turnReaderPage: (ReaderTapZone) -> Unit = { zone ->
         val doc = document
         if (doc != null) {
@@ -3455,26 +3478,20 @@ private fun ReaderScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         if (chromeVisible) {
-            TopBar(
-                entry = entry,
+            ReaderTopBar(
+                title = displayTitle,
                 pageLabel = document?.let { ReaderSpread.pageLabel(pageIndex, it.pageCount, spread = false) },
+                annotationMode = annotationMode,
                 onBack = onBack,
-                onTuner = onOpenTuner,
-                onMetronome = onOpenMetronome,
-                metronomeRunning = metronomeRunning,
-                linkedOriginal = linkedOriginal,
-                onOpenOriginal = onOpenOriginal,
-                onPerformance = {
-                    // 进演奏模式前先停掉整页播放：演奏模式有自己的自动推进，不让两套时钟一起跑。
-                    exitPractice()
-                    player?.let { p ->
-                        if (p.isPlaying) {
-                            p.pause()
-                            playing = false
-                        }
-                    }
-                    performanceMode = true
+                onAnnotation = {
+                    // 批注与编辑/校准互斥：打开批注就退出它们，几个模式不抢同一块谱面。
+                    val next = !annotationMode
+                    annotationMode = next
+                    pointerActive = false
+                    if (next && editMode) editMode = false
+                    if (next) exitPractice()
                 },
+                onTools = { toolsVisible = true },
             )
             if (queue.jobs.isNotEmpty()) {
                 Box(Modifier.padding(horizontal = 18.dp, vertical = 2.dp)) {
@@ -3513,45 +3530,6 @@ private fun ReaderScreen(
         }
         LaunchedEffect(readerZoom) { syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM) }
 
-        if (chromeVisible) {
-        ReaderToolsBar(
-            zoomPercent = readerZoomPercent,
-            zoomMode = readerZoomMode,
-            annotationMode = annotationMode,
-            canUndo = visiblePages.any { annotationDoc.strokesOnPage(it).isNotEmpty() },
-            saveFailed = annotationSaveFailed,
-            pointerActive = pointerActive,
-            annotation = effectiveAnnotation,
-            annotationEnabled = !editMode,
-            onCycleAnnotation = {
-                val levels = AnnotationLevel.entries
-                val next = levels[(annotationLevel.ordinal + 1) % levels.size]
-                onChangeAnnotationLevel(next)
-            },
-            onZoomOut = { applyReaderZoom(readerZoom / READER_ZOOM_STEP) },
-            onZoomIn = { applyReaderZoom(readerZoom * READER_ZOOM_STEP) },
-            onWholePage = { setReaderZoomMode(ReaderZoomMode.WHOLE_PAGE) },
-            onFitWidth = { setReaderZoomMode(ReaderZoomMode.FIT_WIDTH) },
-            onActualSize = { setReaderZoomMode(ReaderZoomMode.ACTUAL) },
-            editMode = editMode,
-            practiceMode = practiceMode,
-            onToggleEdit = { toggleEditMode() },
-            onTogglePractice = { togglePractice() },
-            onToggleAnnotation = {
-                val next = !annotationMode
-                annotationMode = next
-                pointerActive = false
-                // 批注与编辑/校准互斥：打开批注就退出它们，几个模式不抢同一块谱面。
-                if (next && editMode) editMode = false
-                if (next) exitPractice()
-            },
-            onUndo = { annotationDoc = AnnotationEditing.undoOnPages(annotationDoc, visiblePages) },
-            onClearPage = {
-                annotationDoc = AnnotationEditing.clearPages(annotationDoc, visiblePages)
-                pointerActive = false
-            },
-        )
-        }
 
         Box(
             modifier = Modifier
@@ -3590,19 +3568,19 @@ private fun ReaderScreen(
                             showTabRhythm = showTabRhythm,
                             onTapZone = if (readerGesturesEnabled) {
                                 { zone ->
-                                    when (zone) {
-                                        ReaderTapZone.CENTER -> chromeVisible = !chromeVisible
-                                        else -> turnReaderPage(zone)
-                                    }
-                                }
-                            } else {
-                                null
-                            },
-                            onDoubleTapZone = if (readerGesturesEnabled) {
-                                { zone ->
-                                    when (zone) {
-                                        ReaderTapZone.CENTER -> displayOptionsVisible = true
-                                        else -> turnReaderPage(zone)
+                                    if (zone == ReaderTapZone.CENTER) {
+                                        val nowMs = tapClock.elapsedNow().inWholeMilliseconds
+                                        if (nowMs - lastCenterTapMs in 0..400) {
+                                            lastCenterTapMs = -1L
+                                            // 撤销双击第一下的开关，再打开显示选项。
+                                            chromeVisible = !chromeVisible
+                                            displayOptionsVisible = true
+                                        } else {
+                                            lastCenterTapMs = nowMs
+                                            chromeVisible = !chromeVisible
+                                        }
+                                    } else {
+                                        turnReaderPage(zone)
                                     }
                                 }
                             } else {
@@ -3792,51 +3770,112 @@ private fun ReaderScreen(
                             onDismiss = { displayOptionsVisible = false },
                         )
                     }
+                    if (toolsVisible) {
+                        ReaderToolsOverlay(
+                            editMode = editMode,
+                            practiceMode = practiceMode,
+                            speedLabel = rateText(currentRate),
+                            loopEnabled = loopEnabled,
+                            hasLinkedOriginal = linkedOriginal != null,
+                            linkedOriginalPage = linkedOriginal?.let { original ->
+                                original.linkedScoreForPage(pageIndex)?.let { pageIndex }
+                                    ?: original.linkedScorePage
+                            },
+                            onPerformance = {
+                                toolsVisible = false
+                                exitPractice()
+                                player?.let { p ->
+                                    if (p.isPlaying) {
+                                        p.pause()
+                                        playing = false
+                                    }
+                                }
+                                chromeVisible = false
+                                performanceMode = true
+                            },
+                            onToggleEdit = {
+                                toolsVisible = false
+                                chromeVisible = true
+                                toggleEditMode()
+                            },
+                            onTogglePractice = {
+                                toolsVisible = false
+                                chromeVisible = true
+                                togglePractice()
+                            },
+                            onSpeed = {
+                                val next = (speedIndex + 1) % SPEED_STEPS.size
+                                speedIndex = next
+                                val speed = SPEED_STEPS[next]
+                                currentRate = speed
+                                player?.let { applyPlaybackSettings(it, loopEnabled, speed) }
+                            },
+                            onLoop = {
+                                val next = !loopEnabled
+                                loopEnabled = next
+                                player?.let { applyPlaybackSettings(it, next, SPEED_STEPS[speedIndex]) }
+                            },
+                            onTuner = {
+                                toolsVisible = false
+                                onOpenTuner()
+                            },
+                            onMetronome = {
+                                toolsVisible = false
+                                onOpenMetronome()
+                            },
+                            onDisplayOptions = {
+                                toolsVisible = false
+                                displayOptionsVisible = true
+                            },
+                            onOriginal = {
+                                toolsVisible = false
+                                linkedOriginal?.let(onOpenOriginal)
+                            },
+                            onDismiss = { toolsVisible = false },
+                        )
+                    }
                 }
             }
         }
 
         val doc = document
-        if (doc != null && chromeVisible) {
-            PagerBar(
-                document = doc,
-                pageIndex = pageIndex,
-                onPrevious = {
-                    ReaderSpread.previousStart(pageIndex, doc.pageCount, spread = false)?.let { pageIndex = it }
-                },
-                onNext = {
-                    ReaderSpread.nextStart(pageIndex, doc.pageCount, spread = false)?.let { pageIndex = it }
-                },
-                audioReady = audioReady,
-                audioError = audioError,
-                playing = playing,
-                onPlayPause = {
-                    val p = player
-                    if (p != null) {
-                        if (p.isPlaying) {
-                            p.pause()
-                            playing = false
-                        } else if (p.start()) {
-                            playing = true
+        if (doc != null) {
+            if (annotationMode) {
+                ReaderAnnotationBar(
+                    canUndo = visiblePages.any { annotationDoc.strokesOnPage(it).isNotEmpty() },
+                    saveFailed = annotationSaveFailed,
+                    pointerActive = pointerActive,
+                    onUndo = { annotationDoc = AnnotationEditing.undoOnPages(annotationDoc, visiblePages) },
+                    onClearPage = {
+                        annotationDoc = AnnotationEditing.clearPages(annotationDoc, visiblePages)
+                        pointerActive = false
+                    },
+                    onDone = {
+                        annotationMode = false
+                        pointerActive = false
+                    },
+                )
+            } else if (chromeVisible && !editMode && !practiceMode) {
+                ReaderBottomBar(
+                    pageIndex = pageIndex,
+                    pageCount = doc.pageCount,
+                    playing = playing,
+                    audioReady = audioReady,
+                    audioError = audioError,
+                    onSelectPage = { target -> if (target in 0 until doc.pageCount) pageIndex = target },
+                    onPlayPause = {
+                        val p = player
+                        if (p != null) {
+                            if (p.isPlaying) {
+                                p.pause()
+                                playing = false
+                            } else if (p.start()) {
+                                playing = true
+                            }
                         }
-                    }
-                },
-                speedRate = currentRate,
-                onSpeed = {
-                    val next = (speedIndex + 1) % SPEED_STEPS.size
-                    speedIndex = next
-                    val speed = SPEED_STEPS[next]
-                    currentRate = speed
-                    player?.let { applyPlaybackSettings(it, loopEnabled, speed) }
-                },
-                loopEnabled = loopEnabled,
-                onToggleLoop = {
-                    val next = !loopEnabled
-                    loopEnabled = next
-                    player?.let { applyPlaybackSettings(it, next, SPEED_STEPS[speedIndex]) }
-                },
-                pageTurnEnabled = !pointerActive,
-            )
+                    },
+                )
+            }
         }
     }
 }
@@ -3865,94 +3904,6 @@ private fun rateText(rate: Double): String {
 }
 
 @Composable
-private fun TopBar(
-    entry: LibraryEntry,
-    pageLabel: String?,
-    onBack: () -> Unit,
-    onTuner: () -> Unit,
-    onMetronome: () -> Unit,
-    metronomeRunning: Boolean,
-    linkedOriginal: OriginalEntry? = null,
-    onOpenOriginal: (OriginalEntry) -> Unit = {},
-    onPerformance: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BasicText(
-                text = "‹ 乐谱",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onBack)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                style = TextStyle(fontSize = 15.sp, color = ACCENT),
-            )
-            if (linkedOriginal != null) {
-                Spacer(Modifier.width(4.dp))
-                BasicText(
-                    text = "原乐谱",
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(DISABLED_BG)
-                        .clickable { onOpenOriginal(linkedOriginal) }
-                        .padding(horizontal = 10.dp, vertical = 7.dp),
-                    style = TextStyle(fontSize = 13.sp, color = ACCENT),
-                    maxLines = 1,
-                )
-            }
-        }
-        Column(
-            modifier = Modifier.weight(2f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            BasicText(
-                text = entry.title,
-                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (pageLabel != null) {
-                Spacer(Modifier.height(2.dp))
-                BasicText(
-                    text = pageLabel,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(DISABLED_BG)
-                        .padding(horizontal = 10.dp, vertical = 3.dp),
-                    style = TextStyle(fontSize = 12.sp, color = ACCENT),
-                    maxLines = 1,
-                )
-            }
-        }
-        Row(
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TunerIconButton(onClick = onTuner)
-            Spacer(Modifier.width(8.dp))
-            MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
-            Spacer(Modifier.width(10.dp))
-            BasicText(
-                text = "演奏",
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(ACCENT)
-                    .clickable(onClick = onPerformance)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                style = TextStyle(fontSize = 14.sp, color = Color.White),
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-@Composable
 private fun PagePane(
     document: ScoreDocument,
     pageIndex: Int,
@@ -3968,7 +3919,6 @@ private fun PagePane(
     onStrokeCommitted: (AnnotationStroke) -> Unit,
     showTabRhythm: Boolean = true,
     onTapZone: ((ReaderTapZone) -> Unit)? = null,
-    onDoubleTapZone: ((ReaderTapZone) -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     onSwipe: ((ReaderTapZone) -> Unit)? = null,
     /** 原乐谱/队列浮层盖住时，连双指缩放也不传给被盖住的谱面。 */
@@ -3983,18 +3933,14 @@ private fun PagePane(
     val latestZoom by rememberUpdatedState(zoom)
     val latestOnZoomChange by rememberUpdatedState(onZoomChange)
     val latestOnTapZone by rememberUpdatedState(onTapZone)
-    val latestOnDoubleTapZone by rememberUpdatedState(onDoubleTapZone)
     val latestOnLongPress by rememberUpdatedState(onLongPress)
     val latestOnSwipe by rememberUpdatedState(onSwipe)
     val pinchScope = rememberCoroutineScope()
-    val tapDetector = if (onTapZone != null || onDoubleTapZone != null || onLongPress != null) {
+    // 不传 onDoubleTap：双击判定由 ReaderScreen 的 onTapZone 回调按时间做（见那里注释）。
+    // 不传还有一个好处：单击不用等双击超时，点中间立刻显示/隐藏。
+    val tapDetector = if (onTapZone != null || onLongPress != null) {
         Modifier.pointerInput(Unit) {
             detectTapGestures(
-                onDoubleTap = { position ->
-                    latestOnDoubleTapZone?.invoke(
-                        readerTapZone(position.x, size.width.toFloat()),
-                    )
-                },
                 onLongPress = { latestOnLongPress?.invoke() },
                 onTap = { position ->
                     latestOnTapZone?.invoke(
@@ -4178,202 +4124,6 @@ private fun PagePane(
     }
 }
 
-/** 看谱工具条（T-0403）：缩放 + 批注开关/撤销/清除；缩放走视口层，墨迹由覆盖层重锚。 */
-@Composable
-private fun ReaderToolsBar(
-    zoomPercent: Int,
-    zoomMode: ReaderZoomMode,
-    annotationMode: Boolean,
-    canUndo: Boolean,
-    saveFailed: Boolean,
-    pointerActive: Boolean,
-    annotation: AnnotationLevel,
-    annotationEnabled: Boolean,
-    onCycleAnnotation: () -> Unit,
-    editMode: Boolean,
-    practiceMode: Boolean,
-    onZoomOut: () -> Unit,
-    onZoomIn: () -> Unit,
-    onWholePage: () -> Unit,
-    onFitWidth: () -> Unit,
-    onActualSize: () -> Unit,
-    onToggleEdit: () -> Unit,
-    onTogglePractice: () -> Unit,
-    onToggleAnnotation: () -> Unit,
-    onUndo: () -> Unit,
-    onClearPage: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ToolButton(
-            label = "整页",
-            enabled = true,
-            active = zoomMode == ReaderZoomMode.WHOLE_PAGE,
-            onClick = onWholePage,
-        )
-        Spacer(Modifier.width(8.dp))
-        ToolButton(
-            label = "按宽",
-            enabled = true,
-            active = zoomMode == ReaderZoomMode.FIT_WIDTH,
-            onClick = onFitWidth,
-        )
-        Spacer(Modifier.width(8.dp))
-        ToolButton(
-            label = "100%",
-            enabled = true,
-            active = zoomMode == ReaderZoomMode.ACTUAL,
-            onClick = onActualSize,
-        )
-        Spacer(Modifier.width(14.dp))
-        ToolButton(label = "－", enabled = true, onClick = onZoomOut)
-        Spacer(Modifier.width(6.dp))
-        BasicText(text = "${zoomPercent}%", style = TextStyle(fontSize = 13.sp, color = MUTED))
-        Spacer(Modifier.width(6.dp))
-        ToolButton(label = "＋", enabled = true, onClick = onZoomIn)
-        Spacer(Modifier.width(18.dp))
-        ToolButton(
-            label = "标注\u00B7${annotation.shortName}",
-            enabled = annotationEnabled,
-            onClick = onCycleAnnotation,
-        )
-        Spacer(Modifier.width(18.dp))
-        ToolButton(
-            label = if (editMode) "编辑中" else "编辑",
-            enabled = true,
-            active = editMode,
-            onClick = onToggleEdit,
-        )
-        Spacer(Modifier.width(8.dp))
-        ToolButton(
-            label = if (practiceMode) "校准中" else "校准",
-            enabled = true,
-            active = practiceMode,
-            onClick = onTogglePractice,
-        )
-        Spacer(Modifier.width(8.dp))
-        ToolButton(
-            label = if (annotationMode) "批注中" else "批注",
-            enabled = true,
-            active = annotationMode,
-            onClick = onToggleAnnotation,
-        )
-        if (annotationMode) {
-            Spacer(Modifier.width(8.dp))
-            ToolButton(label = "撤销", enabled = canUndo, onClick = onUndo)
-            Spacer(Modifier.width(8.dp))
-            ToolButton(label = "清除本页", enabled = true, onClick = onClearPage)
-        }
-        if (saveFailed) {
-            Spacer(Modifier.width(12.dp))
-            BasicText(text = "批注未保存", style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)))
-        }
-        if (pointerActive) {
-            Spacer(Modifier.width(12.dp))
-            BasicText(text = "书写中…", style = TextStyle(fontSize = 13.sp, color = ACCENT))
-        }
-    }
-}
-
-@Composable
-private fun ToolButton(
-    label: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    active: Boolean = false,
-) {
-    val background = when {
-        !enabled -> DISABLED_BG
-        active -> ACCENT
-        else -> Color(0xFFF0E9DB)
-    }
-    val foreground = when {
-        !enabled -> DISABLED_FG
-        active -> Color.White
-        else -> INK
-    }
-    BasicText(
-        text = label,
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(background)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        style = TextStyle(fontSize = 14.sp, color = foreground),
-    )
-}
-
-@Composable
-private fun PagerBar(
-    document: ScoreDocument,
-    pageIndex: Int,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    audioReady: Boolean,
-    audioError: String?,
-    playing: Boolean,
-    onPlayPause: () -> Unit,
-    speedRate: Double,
-    onSpeed: () -> Unit,
-    loopEnabled: Boolean,
-    onToggleLoop: () -> Unit,
-    pageTurnEnabled: Boolean = true,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        val hasPrevious = ReaderSpread.previousStart(pageIndex, document.pageCount, spread = false) != null
-        val hasNext = ReaderSpread.nextStart(pageIndex, document.pageCount, spread = false) != null
-        PagerButton(
-            label = "上一页",
-            enabled = pageTurnEnabled && hasPrevious,
-            onClick = onPrevious,
-        )
-        Spacer(Modifier.width(10.dp))
-        BasicText(
-            text = "${ReaderSpread.pageLabel(pageIndex, document.pageCount, spread = false)} · " +
-                "${document.systemCount} 行 · " +
-                "${document.measureCount} 小节",
-            style = TextStyle(fontSize = 13.sp, color = MUTED),
-        )
-        Spacer(Modifier.width(10.dp))
-        PagerButton(
-            label = "下一页",
-            enabled = pageTurnEnabled && hasNext,
-            onClick = onNext,
-        )
-        Spacer(Modifier.width(18.dp))
-        PagerButton(
-            label = when {
-                audioError != null -> "音频不可用"
-                !audioReady -> "音频准备中"
-                playing -> "暂停"
-                else -> "播放"
-            },
-            enabled = audioReady,
-            onClick = onPlayPause,
-        )
-        Spacer(Modifier.width(8.dp))
-        PagerButton(
-            label = "速度 ${rateText(speedRate)}",
-            enabled = audioReady,
-            onClick = onSpeed,
-        )
-        Spacer(Modifier.width(8.dp))
-        PagerButton(
-            label = if (loopEnabled) "循环开" else "循环关",
-            enabled = audioReady,
-            onClick = onToggleLoop,
-        )
-    }
-}
 
 /**
  * 看谱页右侧的指法编辑栏（T-0305 集成）。
@@ -4472,17 +4222,31 @@ private fun editMessageFor(outcome: FingeringEditResult): Pair<String, Boolean> 
         "当前曲目没有可编辑的指法" to true
 }
 
+/** 严格度 / 面板里的小切换按钮（练习侧栏用；看谱工具条已换成 ReaderChrome）。 */
 @Composable
-private fun PagerButton(label: String, enabled: Boolean, onClick: () -> Unit) {
-    val background = if (enabled) ACCENT else DISABLED_BG
-    val foreground = if (enabled) Color.White else DISABLED_FG
+private fun ToolButton(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    active: Boolean = false,
+) {
+    val background = when {
+        !enabled -> DISABLED_BG
+        active -> ACCENT
+        else -> Color(0xFFF0E9DB)
+    }
+    val foreground = when {
+        !enabled -> DISABLED_FG
+        active -> Color.White
+        else -> INK
+    }
     BasicText(
         text = label,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(background)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         style = TextStyle(fontSize = 14.sp, color = foreground),
     )
 }

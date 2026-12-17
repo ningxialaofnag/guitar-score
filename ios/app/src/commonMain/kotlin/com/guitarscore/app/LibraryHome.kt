@@ -706,12 +706,6 @@ private fun OriginalCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(3.dp))
-            BasicText(
-                text = "${entry.pageCount} 页",
-                style = TextStyle(fontSize = 13.sp, color = MUTED),
-                maxLines = 1,
-            )
         }
     }
 }
