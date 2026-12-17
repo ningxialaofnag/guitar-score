@@ -104,6 +104,7 @@ class LibraryBackupTest {
                 translationModeWire = "bilingual",
                 defaultSpeed = 0.75,
                 loopPlayback = true,
+                loopModeWire = "page",
             ),
             bookmarks = mapOf("mx-1" to setOf(0, 2)),
             positions = mapOf("mx-1" to 3, "含 空格" to 0),
@@ -137,6 +138,7 @@ class LibraryBackupTest {
         assertEquals("bilingual", decoded.settings.translationModeWire)
         assertEquals(0.75, decoded.settings.defaultSpeed)
         assertEquals(true, decoded.settings.loopPlayback)
+        assertEquals("page", decoded.settings.loopModeWire)
         assertEquals(mapOf("mx-1" to setOf(0, 2)), decoded.bookmarks)
         assertEquals(mapOf("mx-1" to 3, "含 空格" to 0), decoded.positions)
         assertEquals(
@@ -342,6 +344,53 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 maroon original 1.0 0\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 system original NaN 0\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 system unknown 1.0 0\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nSETTINGS full 0 0 system original 1.0 0 bogus\n".encodeToByteArray()))
+    }
+
+    @Test
+    fun defaultLoopModeRoundTripsAndRestoresWithoutCountingTwice() {
+        val settings = InMemoryScoreAnnotationSettings()
+        settings.saveDefaultLoopMode(ReaderLoopMode.PAGE)
+        val bundle = LibraryBackup.collect(
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+            audioTracks = emptyMap(),
+            readAudioBytes = { null },
+        )
+        assertEquals("page", bundle.settings.loopModeWire)
+        assertEquals(true, bundle.settings.loopPlayback)
+        val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
+        assertEquals("page", decoded.settings.loopModeWire)
+
+        val restored = InMemoryScoreAnnotationSettings()
+        val report = LibraryBackup.restore(
+            bundle = decoded,
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = restored,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(7, report.settings, "默认循环的新档位仍只算一项偏好")
+        assertEquals(ReaderLoopMode.PAGE, restored.loadDefaultLoopMode())
+        assertTrue(restored.loadLoopPlayback())
+    }
+
+    @Test
+    fun legacyLoopPlaybackBooleanStillRestoresAsWholeLoop() {
+        val restored = InMemoryScoreAnnotationSettings()
+        val report = LibraryBackup.restore(
+            bundle = BackupBundle(settings = BackupSettings(loopPlayback = true)),
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = restored,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.settings)
+        assertEquals(ReaderLoopMode.WHOLE, restored.loadDefaultLoopMode())
     }
 
     @Test

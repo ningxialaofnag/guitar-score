@@ -12,7 +12,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var translationCache: String? = null
     private val originalPages = mutableMapOf<String, Int>()
     private var defaultSpeed: Double = 1.0
-    private var loopPlayback: Boolean = false
+    private var defaultLoopMode: ReaderLoopMode = ReaderLoopMode.OFF
     private var readerBookmarks: String? = null
     private var scoreMetadataOverrides: String? = null
     private var setlists: String? = null
@@ -49,10 +49,16 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
         defaultSpeed = rate
     }
 
-    override fun loadLoopPlayback(): Boolean = loopPlayback
+    override fun loadLoopPlayback(): Boolean = loadDefaultLoopMode() != ReaderLoopMode.OFF
 
     override fun saveLoopPlayback(enabled: Boolean) {
-        loopPlayback = enabled
+        defaultLoopMode = if (enabled) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
+    }
+
+    override fun loadDefaultLoopMode(): ReaderLoopMode = defaultLoopMode
+
+    override fun saveDefaultLoopMode(mode: ReaderLoopMode) {
+        defaultLoopMode = mode
     }
 
     override fun loadOriginalPage(originalId: String): Int =

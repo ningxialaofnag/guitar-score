@@ -50,10 +50,23 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setDouble(rate, forKey = DEFAULT_SPEED_KEY)
     }
 
-    override fun loadLoopPlayback(): Boolean = defaults.boolForKey(LOOP_PLAYBACK_KEY)
+    override fun loadLoopPlayback(): Boolean = loadDefaultLoopMode() != ReaderLoopMode.OFF
 
     override fun saveLoopPlayback(enabled: Boolean) {
         defaults.setBool(enabled, forKey = LOOP_PLAYBACK_KEY)
+        defaults.removeObjectForKey(DEFAULT_LOOP_MODE_KEY)
+    }
+
+    override fun loadDefaultLoopMode(): ReaderLoopMode {
+        val stored = defaults.stringForKey(DEFAULT_LOOP_MODE_KEY)
+        if (stored != null) return readerLoopModeFromWire(stored)
+        return if (defaults.boolForKey(LOOP_PLAYBACK_KEY)) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
+    }
+
+    override fun saveDefaultLoopMode(mode: ReaderLoopMode) {
+        defaults.setObject(mode.wire, forKey = DEFAULT_LOOP_MODE_KEY)
+        // 同步写旧 Boolean：旧版本回退或只认 Boolean 的导入仍能看懂「有没有循环」。
+        defaults.setBool(mode != ReaderLoopMode.OFF, forKey = LOOP_PLAYBACK_KEY)
     }
 
     override fun loadTranslationMode(): String =
@@ -166,6 +179,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val KEEP_AWAKE_KEY: String = "com.guitarscore.keep.awake"
         const val DEFAULT_SPEED_KEY: String = "com.guitarscore.playback.speed"
         const val LOOP_PLAYBACK_KEY: String = "com.guitarscore.playback.loop"
+        const val DEFAULT_LOOP_MODE_KEY: String = "com.guitarscore.playback.loopMode"
         const val TRANSLATION_MODE_KEY: String = "com.guitarscore.translation.mode"
         const val TRANSLATION_CACHE_KEY: String = "com.guitarscore.translation.cache"
         const val APPEARANCE_KEY: String = "com.guitarscore.appearance"

@@ -679,10 +679,10 @@ private fun GuitarScoreAppContent(
         defaultSpeed = rate
         annotationSettings.saveDefaultSpeed(rate)
     }
-    var defaultLoop by remember { mutableStateOf(annotationSettings.loadLoopPlayback()) }
-    val changeDefaultLoop: (Boolean) -> Unit = { enabled ->
-        defaultLoop = enabled
-        annotationSettings.saveLoopPlayback(enabled)
+    var defaultLoopMode by remember { mutableStateOf(annotationSettings.loadDefaultLoopMode()) }
+    val changeDefaultLoopMode: (ReaderLoopMode) -> Unit = { mode ->
+        defaultLoopMode = mode
+        annotationSettings.saveDefaultLoopMode(mode)
     }
     // G-3：外文谱面信息翻译。默认只看原文；选「中英对照/只中文」才联网，失败保留原文。
     var translationMode by remember {
@@ -807,7 +807,7 @@ private fun GuitarScoreAppContent(
                     keepAwakeEnabled = annotationSettings.loadKeepAwake()
                     onSelectAppearance(appAppearanceFromWire(annotationSettings.loadAppearance()))
                     defaultSpeed = annotationSettings.loadDefaultSpeed()
-                    defaultLoop = annotationSettings.loadLoopPlayback()
+                    defaultLoopMode = annotationSettings.loadDefaultLoopMode()
                     metadataOverrides = decodeScoreMetadataOverrides(
                         annotationSettings.loadScoreMetadataOverrides(),
                     )
@@ -1356,8 +1356,8 @@ private fun GuitarScoreAppContent(
             onToggleKeepAwake = { changeKeepAwake(!keepAwakeEnabled) },
             defaultSpeed = defaultSpeed,
             onSelectDefaultSpeed = changeDefaultSpeed,
-            defaultLoop = defaultLoop,
-            onToggleDefaultLoop = changeDefaultLoop,
+            defaultLoopMode = defaultLoopMode,
+            onSelectDefaultLoopMode = changeDefaultLoopMode,
             translationMode = translationMode,
             translationBusy = translationBusy,
             translationNotice = translationNotice,
@@ -2333,7 +2333,7 @@ private fun GuitarScoreAppContent(
             showTabRhythm = showTabRhythm,
             keepAwakeEnabled = keepAwakeEnabled,
             defaultSpeed = defaultSpeed,
-            defaultLoop = defaultLoop,
+            defaultLoopMode = defaultLoopMode,
             onOpenTuner = openTuner,
             onOpenMetronome = openMetronome,
             metronomeRunning = metronomeActive,
@@ -3439,7 +3439,7 @@ private fun ReaderScreen(
     showTabRhythm: Boolean = true,
     keepAwakeEnabled: Boolean = false,
     defaultSpeed: Double = 1.0,
-    defaultLoop: Boolean = false,
+    defaultLoopMode: ReaderLoopMode = ReaderLoopMode.OFF,
     onScoreSaved: () -> Unit = {},
     onOpenTuner: () -> Unit = {},
     onOpenMetronome: () -> Unit = {},
@@ -3568,8 +3568,7 @@ private fun ReaderScreen(
     val openingRate = initialPlaybackRate ?: defaultSpeed
     var loopMode by remember(entry.id) {
         mutableStateOf(
-            if (autoContinuePlayback) ReaderLoopMode.OFF
-            else if (defaultLoop) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF,
+            if (autoContinuePlayback) ReaderLoopMode.OFF else defaultLoopMode,
         )
     }
     var speedIndex by remember(entry.id) { mutableStateOf(playbackSpeedIndex(openingRate)) }
@@ -3789,8 +3788,7 @@ private fun ReaderScreen(
         audioReady = false
         audioError = null
         playing = false
-        loopMode = if (autoContinuePlayback) ReaderLoopMode.OFF
-        else if (defaultLoop) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
+        loopMode = if (autoContinuePlayback) ReaderLoopMode.OFF else defaultLoopMode
         readerNotice = null
         autoTurnVisible = false
         autoTurnSeconds = null

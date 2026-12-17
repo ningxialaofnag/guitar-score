@@ -61,8 +61,8 @@ internal fun SettingsScreen(
     onToggleKeepAwake: () -> Unit,
     defaultSpeed: Double,
     onSelectDefaultSpeed: (Double) -> Unit,
-    defaultLoop: Boolean,
-    onToggleDefaultLoop: (Boolean) -> Unit,
+    defaultLoopMode: ReaderLoopMode,
+    onSelectDefaultLoopMode: (ReaderLoopMode) -> Unit,
     translationMode: MetadataTranslationMode,
     translationBusy: Boolean,
     translationNotice: String?,
@@ -191,12 +191,11 @@ internal fun SettingsScreen(
                     ) { openChoiceSheet = SettingsChoiceSheet.DEFAULT_SPEED }
 
                     Spacer(Modifier.height(10.dp))
-                    SettingsToggleCard(
-                        title = "循环播放",
-                        subtitle = "播到结尾后从头再来",
-                        checked = defaultLoop,
-                        onToggle = { onToggleDefaultLoop(!defaultLoop) },
-                    )
+                    SettingsChoiceSummaryCard(
+                        title = "默认循环",
+                        hint = "新打开一首谱面时的循环方式",
+                        value = defaultLoopChoiceValue(defaultLoopMode),
+                    ) { openChoiceSheet = SettingsChoiceSheet.DEFAULT_LOOP }
 
                     Spacer(Modifier.height(10.dp))
                     SettingsCard {
@@ -313,6 +312,18 @@ internal fun SettingsScreen(
                             detail = option.detail,
                             selected = kotlin.math.abs(option.value - defaultSpeed) < 0.001,
                         ) { onSelectDefaultSpeed(option.value) }
+                    },
+                    onDismiss = { openChoiceSheet = null },
+                )
+                SettingsChoiceSheet.DEFAULT_LOOP -> LibraryMenuOverlay(
+                    title = "默认循环",
+                    subtitle = "新打开一首谱面时的循环方式。看谱时仍可在「工具 → 循环」临时更改。",
+                    items = DEFAULT_LOOP_OPTIONS.map { option ->
+                        LibraryMenuItem(
+                            label = option.label,
+                            detail = option.detail,
+                            selected = option.value == defaultLoopMode,
+                        ) { onSelectDefaultLoopMode(option.value) }
                     },
                     onDismiss = { openChoiceSheet = null },
                 )

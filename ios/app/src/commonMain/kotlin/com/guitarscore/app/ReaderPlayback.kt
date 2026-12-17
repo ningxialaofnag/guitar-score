@@ -18,10 +18,38 @@ import kotlin.math.roundToInt
  *
  * 这文件只做时间范围与状态决策；播放器、光标与翻页仍在 App.kt 里。
  */
-internal enum class ReaderLoopMode(val label: String) {
+enum class ReaderLoopMode(val label: String) {
     OFF("关"),
     WHOLE("整曲"),
     PAGE("本页");
+}
+
+/**
+ * R45：设置里的「默认循环」用与看谱工具相同的三档。值的文本只用于本机设置与备份；
+ * 不认识的文本退回关，不把用户锁在循环里。
+ */
+internal val ReaderLoopMode.wire: String
+    get() = when (this) {
+        ReaderLoopMode.OFF -> "off"
+        ReaderLoopMode.WHOLE -> "whole"
+        ReaderLoopMode.PAGE -> "page"
+    }
+
+internal fun readerLoopModeFromWire(value: String?): ReaderLoopMode =
+    ReaderLoopMode.entries.firstOrNull { it.wire == value } ?: ReaderLoopMode.OFF
+
+/** 看谱工具与设置选项页共用同一份白话说明；自动续曲只改变工具里「关」那一档的解释。 */
+internal fun readerLoopModeDetail(
+    mode: ReaderLoopMode,
+    autoContinueNext: Boolean = false,
+): String = when (mode) {
+    ReaderLoopMode.OFF -> if (autoContinueNext) {
+        "不循环；这一首播完接着下一首指法谱"
+    } else {
+        "不循环，播完就停"
+    }
+    ReaderLoopMode.WHOLE -> "整首播完，从头再播"
+    ReaderLoopMode.PAGE -> "只重复当前这一页"
 }
 
 /**

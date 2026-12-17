@@ -50,6 +50,17 @@ interface ScoreAnnotationSettings {
     fun saveLoopPlayback(enabled: Boolean) {}
 
     /**
+     * R45：默认循环不再只有开/关，可以是看谱工具里的同一组三档。
+     * 旧实现只实现了 Boolean 版；默认映射保证仍能读回「开 = 整曲、关 = 关」。
+     */
+    fun loadDefaultLoopMode(): ReaderLoopMode =
+        if (loadLoopPlayback()) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
+
+    fun saveDefaultLoopMode(mode: ReaderLoopMode) {
+        saveLoopPlayback(mode != ReaderLoopMode.OFF)
+    }
+
+    /**
      * G-3：谱面信息翻译的显示模式。默认只看原文，避免未经同意把曲名发给在线服务；
      * 用户选「中英对照」或「只中文」后才开始翻译。
      */
@@ -241,7 +252,8 @@ class InMemoryScoreAnnotationSettings(
     private var tabRhythm: Boolean = initialTabRhythm
     private var keepAwake: Boolean = initialKeepAwake
     private var defaultSpeed: Double = initialDefaultSpeed
-    private var loopPlayback: Boolean = initialLoopPlayback
+    private var defaultLoopMode: ReaderLoopMode =
+        if (initialLoopPlayback) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
     private var appearance: String = initialAppearance.wire
     private var translationMode: String = initialTranslationMode.wire
     private var translationCache: String? = run {
@@ -286,10 +298,16 @@ class InMemoryScoreAnnotationSettings(
         defaultSpeed = rate
     }
 
-    override fun loadLoopPlayback(): Boolean = loopPlayback
+    override fun loadLoopPlayback(): Boolean = loadDefaultLoopMode() != ReaderLoopMode.OFF
 
     override fun saveLoopPlayback(enabled: Boolean) {
-        loopPlayback = enabled
+        defaultLoopMode = if (enabled) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
+    }
+
+    override fun loadDefaultLoopMode(): ReaderLoopMode = defaultLoopMode
+
+    override fun saveDefaultLoopMode(mode: ReaderLoopMode) {
+        defaultLoopMode = mode
     }
 
     override fun loadAppearance(): String = appearance

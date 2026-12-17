@@ -17,6 +17,7 @@ internal enum class SettingsChoiceSheet {
     LANGUAGE,
     APPEARANCE,
     DEFAULT_SPEED,
+    DEFAULT_LOOP,
 }
 
 internal data class SettingsOption<T>(
@@ -73,8 +74,28 @@ internal val DEFAULT_SPEED_OPTIONS: List<SettingsOption<Double>> =
         )
     }
 
+/**
+ * R45：设置里的「默认循环」跟看谱「工具 → 循环」用同一份三档（关 / 整曲 / 本页）
+ * 和说明。设置只决定新打开一首谱面时从哪一档开始，不把看谱中的临时调整写回默认。
+ */
+internal val DEFAULT_LOOP_OPTIONS: List<SettingsOption<ReaderLoopMode>> =
+    ReaderLoopMode.entries.map { mode ->
+        SettingsOption(
+            value = mode,
+            label = mode.label,
+            detail = readerLoopModeDetail(mode),
+        )
+    }
+
 /** 设置摘要行显示的默认速度，带原速/稍慢/半速的名称；不认识的旧值只写倍率。 */
 internal fun defaultSpeedChoiceValue(rate: Double): String =
     DEFAULT_SPEED_OPTIONS.firstOrNull { kotlin.math.abs(it.value - rate) < 0.001 }
         ?.label
         ?: readerSpeedLabel(rate)
+
+/** 设置摘要行显示的默认循环；写成完整词组，不让人猜「整曲」是开关还是模式。 */
+internal fun defaultLoopChoiceValue(mode: ReaderLoopMode): String = when (mode) {
+    ReaderLoopMode.OFF -> "关"
+    ReaderLoopMode.WHOLE -> "整曲循环"
+    ReaderLoopMode.PAGE -> "本页循环"
+}

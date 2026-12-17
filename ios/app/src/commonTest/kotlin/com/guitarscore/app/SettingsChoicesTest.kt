@@ -84,4 +84,22 @@ class SettingsChoicesTest {
         assertEquals("1.0×　原速", defaultSpeedChoiceValue(1.0))
         assertEquals("0.8×", defaultSpeedChoiceValue(0.8))
     }
+
+    @Test
+    fun defaultLoopOptionsReuseReaderLoopChoicesAndNameEachSummary() {
+        assertEquals(
+            listOf(ReaderLoopMode.OFF, ReaderLoopMode.WHOLE, ReaderLoopMode.PAGE),
+            DEFAULT_LOOP_OPTIONS.map { it.value },
+        )
+        assertEquals(listOf("关", "整曲", "本页"), DEFAULT_LOOP_OPTIONS.map { it.label })
+        assertEquals(
+            listOf("不循环，播完就停", "整首播完，从头再播", "只重复当前这一页"),
+            DEFAULT_LOOP_OPTIONS.map { it.detail },
+        )
+        assertEquals(
+            listOf("关", "整曲循环", "本页循环"),
+            ReaderLoopMode.entries.map(::defaultLoopChoiceValue),
+        )
+        assertEquals("不循环；这一首播完接着下一首指法谱", readerLoopModeDetail(ReaderLoopMode.OFF, true))
+    }
 }

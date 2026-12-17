@@ -328,7 +328,7 @@ internal fun ReaderToolsOverlay(
                     for (option in ReaderLoopMode.entries) {
                         ToolsChoiceItem(
                             label = option.label,
-                            detail = loopModeDetail(option, autoContinueNext),
+                            detail = readerLoopModeDetail(option, autoContinueNext),
                             selected = option == loopMode,
                             onClick = {
                                 onSelectLoop(option)
@@ -340,16 +340,6 @@ internal fun ReaderToolsOverlay(
             }
         }
     }
-}
-
-private fun loopModeDetail(mode: ReaderLoopMode, autoContinueNext: Boolean): String = when (mode) {
-    ReaderLoopMode.OFF -> if (autoContinueNext) {
-        "不循环；这一首播完接着下一首指法谱"
-    } else {
-        "不循环，播完就停"
-    }
-    ReaderLoopMode.WHOLE -> "整首播完，从头再播"
-    ReaderLoopMode.PAGE -> "只重复当前这一页"
 }
 
 @Composable

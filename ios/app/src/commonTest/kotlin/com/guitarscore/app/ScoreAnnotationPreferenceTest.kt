@@ -69,6 +69,31 @@ class ScoreAnnotationPreferenceTest {
     }
 
     @Test
+    fun default_loop_mode_remembers_three_choices_and_keeps_legacy_boolean_in_sync() {
+        for (mode in ReaderLoopMode.entries) {
+            assertEquals(mode, readerLoopModeFromWire(mode.wire))
+        }
+        assertEquals(ReaderLoopMode.OFF, readerLoopModeFromWire(null))
+        assertEquals(ReaderLoopMode.OFF, readerLoopModeFromWire("bogus"))
+
+        val settings = InMemoryScoreAnnotationSettings()
+        assertEquals(ReaderLoopMode.OFF, settings.loadDefaultLoopMode(), "默认循环关")
+        settings.saveDefaultLoopMode(ReaderLoopMode.PAGE)
+        assertEquals(ReaderLoopMode.PAGE, settings.loadDefaultLoopMode())
+        assertTrue(settings.loadLoopPlayback(), "非关的默认循环对旧 Boolean 也是开")
+        settings.saveDefaultLoopMode(ReaderLoopMode.WHOLE)
+        assertEquals(ReaderLoopMode.WHOLE, settings.loadDefaultLoopMode())
+        settings.saveLoopPlayback(false)
+        assertEquals(ReaderLoopMode.OFF, settings.loadDefaultLoopMode())
+        assertFalse(settings.loadLoopPlayback())
+
+        val legacyOn = InMemoryScoreAnnotationSettings(initialLoopPlayback = true)
+        assertEquals(ReaderLoopMode.WHOLE, legacyOn.loadDefaultLoopMode(), "旧的循环开迁移为整曲")
+        legacyOn.saveDefaultLoopMode(ReaderLoopMode.PAGE)
+        assertEquals(ReaderLoopMode.PAGE, legacyOn.loadDefaultLoopMode())
+    }
+
+    @Test
     fun metronome_spec_preference_is_empty_by_default_and_remembered() {
         val settings = InMemoryScoreAnnotationSettings()
         assertNull(settings.loadMetronomeSpec())

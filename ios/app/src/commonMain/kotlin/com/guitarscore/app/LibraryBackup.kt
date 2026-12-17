@@ -44,9 +44,10 @@ object LibraryBackup {
                 false -> "0"
                 null -> "~"
             }
+            val loopMode = bundle.settings.loopModeWire?.let { " $it" }.orEmpty()
             appendLine(
                 "SETTINGS $level $tabRhythm $keepAwake $appearance $translation " +
-                    "$defaultSpeed $loop",
+                    "$defaultSpeed $loop$loopMode",
             )
         }
         for (score in bundle.scores) {
@@ -115,8 +116,8 @@ object LibraryBackup {
             when (parts.firstOrNull()) {
                 "SETTINGS" -> {
                     // 旧备份依次只有 3 / 4 个字段；后面的主题、曲名语言、默认速度、循环
-                    // 是 R13 追加的，缺省时保持用户当前偏好不动。
-                    require(parts.size in 3..8) { "bad SETTINGS" }
+                    // 是 R13 追加的，R45 又追加了默认循环的具体档位；缺省时保持用户当前偏好不动。
+                    require(parts.size in 3..9) { "bad SETTINGS" }
                     val level = parts[1].takeIf { it != NO_LEVEL } ?: return@runCatching null
                     settings = BackupSettings(
                         annotationLevelWire = level,
@@ -150,6 +151,9 @@ object LibraryBackup {
                                 "~" -> null
                                 else -> error("bad loop playback")
                             }
+                        },
+                        loopModeWire = parts.getOrNull(8)?.takeIf { it != NO_LEVEL }?.also {
+                            require(readerLoopModeFromWire(it).wire == it) { "bad loop mode" }
                         },
                     )
                 }
@@ -299,6 +303,7 @@ object LibraryBackup {
                 translationModeWire = settings.loadTranslationMode(),
                 defaultSpeed = settings.loadDefaultSpeed(),
                 loopPlayback = settings.loadLoopPlayback(),
+                loopModeWire = settings.loadDefaultLoopMode().wire,
             ),
             bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()),
             positions = decodeReaderPositions(settings.loadReaderPositions()),
@@ -523,10 +528,16 @@ object LibraryBackup {
                 .onSuccess { settingsRestored += 1 }
                 .onFailure { errors.add("默认速度设置：${it.message ?: "保存失败"}") }
         }
-        bundle.settings.loopPlayback?.let { enabled ->
-            runCatching { settings.saveLoopPlayback(enabled) }
+        if (bundle.settings.loopModeWire != null) {
+            runCatching { settings.saveDefaultLoopMode(readerLoopModeFromWire(bundle.settings.loopModeWire)) }
                 .onSuccess { settingsRestored += 1 }
-                .onFailure { errors.add("循环播放设置：${it.message ?: "保存失败"}") }
+                .onFailure { errors.add("默认循环设置：${it.message ?: "保存失败"}") }
+        } else {
+            bundle.settings.loopPlayback?.let { enabled ->
+                runCatching { settings.saveLoopPlayback(enabled) }
+                    .onSuccess { settingsRestored += 1 }
+                    .onFailure { errors.add("默认循环设置：${it.message ?: "保存失败"}") }
+            }
         }
         return BackupRestoreReport(
             scores = importedScores,
@@ -590,6 +601,8 @@ data class BackupSettings(
     val translationModeWire: String? = null,
     val defaultSpeed: Double? = null,
     val loopPlayback: Boolean? = null,
+    /** R45：新备份用 off / whole / page 写具体默认循环；旧备份只有上一行的 Boolean。 */
+    val loopModeWire: String? = null,
 )
 
 data class BackupBundle(

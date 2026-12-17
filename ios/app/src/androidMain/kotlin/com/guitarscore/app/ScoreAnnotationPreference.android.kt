@@ -36,10 +36,27 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putFloat(DEFAULT_SPEED_KEY, rate.toFloat()).apply()
     }
 
-    override fun loadLoopPlayback(): Boolean = prefs.getBoolean(LOOP_PLAYBACK_KEY, false)
+    override fun loadLoopPlayback(): Boolean = loadDefaultLoopMode() != ReaderLoopMode.OFF
 
     override fun saveLoopPlayback(enabled: Boolean) {
-        prefs.edit().putBoolean(LOOP_PLAYBACK_KEY, enabled).apply()
+        prefs.edit()
+            .putBoolean(LOOP_PLAYBACK_KEY, enabled)
+            .remove(DEFAULT_LOOP_MODE_KEY)
+            .apply()
+    }
+
+    override fun loadDefaultLoopMode(): ReaderLoopMode {
+        val stored = prefs.getString(DEFAULT_LOOP_MODE_KEY, null)
+        if (stored != null) return readerLoopModeFromWire(stored)
+        return if (prefs.getBoolean(LOOP_PLAYBACK_KEY, false)) ReaderLoopMode.WHOLE else ReaderLoopMode.OFF
+    }
+
+    override fun saveDefaultLoopMode(mode: ReaderLoopMode) {
+        prefs.edit()
+            .putString(DEFAULT_LOOP_MODE_KEY, mode.wire)
+            // 同步写旧 Boolean：旧版本回退或只认 Boolean 的导入仍能看懂「有没有循环」。
+            .putBoolean(LOOP_PLAYBACK_KEY, mode != ReaderLoopMode.OFF)
+            .apply()
     }
 
     override fun loadTranslationMode(): String =
@@ -145,6 +162,7 @@ private class AndroidScoreAnnotationSettings(
         const val KEEP_AWAKE_KEY: String = "score_keep_awake"
         const val DEFAULT_SPEED_KEY: String = "score_default_speed"
         const val LOOP_PLAYBACK_KEY: String = "score_loop_playback"
+        const val DEFAULT_LOOP_MODE_KEY: String = "score_default_loop_mode"
         const val TRANSLATION_MODE_KEY: String = "score_translation_mode"
         const val TRANSLATION_CACHE_KEY: String = "score_translation_cache"
         const val ORIGINAL_PAGE_PREFIX: String = "original_page_"
