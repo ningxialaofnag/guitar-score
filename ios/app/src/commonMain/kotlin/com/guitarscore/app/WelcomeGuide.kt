@@ -1,6 +1,7 @@
 package com.guitarscore.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +34,8 @@ import androidx.compose.ui.unit.sp
  * 新用户不知道点哪里、怎么翻页、功能在哪。这里用一页短说明补上：
  * 看谱五种手势 + 三个最常找的入口；「开始使用」之后才进曲库，并记住已看过。
  *
- * 同一页也挂在「设置 → 操作说明」，之后可以随时回看。
+ * R52：同一页也挂在「设置 → 操作说明」和看谱「工具 → 操作说明」，之后可以随时回看；
+ * 首次启动的「跳过」改成看得见的文字按钮，明暗两套卡片都用细边把分组圈出来。
  */
 internal data class WelcomeGuideRow(val title: String, val detail: String)
 
@@ -65,18 +67,36 @@ internal fun WelcomeGuideScreen(firstRun: Boolean, onClose: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 10.dp, end = 24.dp, top = 6.dp, bottom = 2.dp),
+                .padding(
+                    start = if (firstRun) 24.dp else 10.dp,
+                    end = 24.dp,
+                    top = 6.dp,
+                    bottom = 2.dp,
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChromeIconButton(
-                onClick = onClose,
-                description = if (firstRun) "跳过" else "返回",
-                icon = AppIcon.BACK,
-            )
+            if (!firstRun) {
+                ChromeIconButton(
+                    onClick = onClose,
+                    description = "返回",
+                    icon = AppIcon.BACK,
+                )
+            }
             BasicText(
                 text = "上手速览",
                 style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),
             )
+            if (firstRun) {
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = "跳过",
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Button, onClick = onClose)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, color = ACCENT),
+                )
+            }
         }
         Column(
             modifier = Modifier
@@ -102,6 +122,11 @@ internal fun WelcomeGuideScreen(firstRun: Boolean, onClose: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
                 BasicText(
                     text = "以后可以在「设置 → 操作说明」再看一遍。",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+                Spacer(Modifier.height(2.dp))
+                BasicText(
+                    text = "看谱时，也可以在「工具」里打开操作说明。",
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
             }
@@ -138,6 +163,7 @@ private fun WelcomeGuideCard(title: String, rows: List<WelcomeGuideRow>) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(CARD)
+            .border(1.dp, DIVIDER, RoundedCornerShape(14.dp))
             .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
         BasicText(

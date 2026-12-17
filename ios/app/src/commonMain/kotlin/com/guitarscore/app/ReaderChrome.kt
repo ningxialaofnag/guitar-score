@@ -202,6 +202,7 @@ internal fun ReaderToolsOverlay(
     onDisplayOptions: () -> Unit,
     onOriginal: () -> Unit,
     onPages: () -> Unit,
+    onHelp: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var page by remember { mutableStateOf(ReaderToolsPage.ROOT) }
@@ -225,6 +226,18 @@ internal fun ReaderToolsOverlay(
                             text = "工具",
                             style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK),
                             modifier = Modifier.weight(1f),
+                        )
+                        BasicText(
+                            text = "操作说明",
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable(role = Role.Button, onClick = onHelp)
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = ACCENT,
+                            ),
                         )
                         PanelCloseButton(onClick = onDismiss)
                     }

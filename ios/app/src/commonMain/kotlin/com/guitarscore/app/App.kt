@@ -3696,6 +3696,8 @@ private fun ReaderScreen(
     var lastCenterTapMs by remember(entry.id) { mutableStateOf(-1L) }
     /** 产品化 R2：「工具」浮层（模式/播放设置/调音器/节拍器/显示选项/原谱）。 */
     var toolsVisible by remember(entry.id) { mutableStateOf(false) }
+    // R52：看谱中途也能从「工具 → 操作说明」回看手势，不离开这首谱。
+    var readerHelpVisible by remember(entry.id) { mutableStateOf(false) }
     LaunchedEffect(toolsVisible) {
         if (!toolsVisible && autoTurnChangedInTools) {
             autoTurnChangedInTools = false
@@ -3707,10 +3709,11 @@ private fun ReaderScreen(
     // P2-2：Android 返回键先关显示选项浮层，不要直接退出整首曲子的看谱页。
     PlatformBackHandler(
         enabled = (displayOptionsVisible || toolsVisible || bookmarksVisible ||
-            audioTrackPanelVisible) &&
+            audioTrackPanelVisible || readerHelpVisible) &&
             !modalOverlayOpen,
     ) {
         when {
+            readerHelpVisible -> readerHelpVisible = false
             bookmarksVisible -> bookmarksVisible = false
             toolsVisible -> toolsVisible = false
             audioTrackPanelVisible -> audioTrackPanelVisible = false
@@ -3793,7 +3796,7 @@ private fun ReaderScreen(
     // forScore 的隐形手势只在纯看谱时生效；批注、编辑、校准各自处理触摸。
     val readerGesturesEnabled = !annotationMode && !editMode && !practiceMode && !modalOverlayOpen &&
         !toolsVisible && !displayOptionsVisible && !bookmarksVisible &&
-        !audioTrackPanelVisible
+        !audioTrackPanelVisible && !readerHelpVisible
     val halfTurnShowing = halfPageTurns && !annotationMode && !editMode && !practiceMode && !playing &&
         !audioTrackPlaying && !audioTrackRecording &&
         readerHalfTurnShowing(pageIndex, document?.pageCount ?: 0, halfTurnAfter)
@@ -4931,7 +4934,7 @@ private fun ReaderScreen(
                             onTapZone = readerOnTapZone,
                             onLongPress = readerOnLongPress,
                             onSwipe = readerOnSwipe,
-                            gestureEnabled = !modalOverlayOpen,
+                            gestureEnabled = !modalOverlayOpen && !readerHelpVisible,
                         )
                     }
                     if (practiceMode) {
@@ -5242,6 +5245,10 @@ private fun ReaderScreen(
                                 toolsVisible = false
                                 bookmarksVisible = true
                             },
+                            onHelp = {
+                                toolsVisible = false
+                                readerHelpVisible = true
+                            },
                             onDismiss = { toolsVisible = false },
                         )
                     }
@@ -5409,6 +5416,9 @@ private fun ReaderScreen(
             }
         }
     }
+        if (readerHelpVisible) {
+            WelcomeGuideScreen(firstRun = false, onClose = { readerHelpVisible = false })
+        }
         editLeaveAsk?.let { target ->
             FingeringLeaveDialog(
                 target = target,
