@@ -83,6 +83,12 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(SCORE_METADATA_OVERRIDES_KEY, text).apply()
     }
 
+    override fun loadSetlists(): String? = prefs.getString(SETLISTS_KEY, null)
+
+    override fun saveSetlists(text: String) {
+        prefs.edit().putString(SETLISTS_KEY, text).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -95,6 +101,7 @@ private class AndroidScoreAnnotationSettings(
         const val READER_BOOKMARKS_KEY: String = "score_reader_bookmarks"
         const val READER_POSITIONS_KEY: String = "score_reader_positions"
         const val SCORE_METADATA_OVERRIDES_KEY: String = "score_metadata_overrides"
+        const val SETLISTS_KEY: String = "score_setlists"
     }
 }
 

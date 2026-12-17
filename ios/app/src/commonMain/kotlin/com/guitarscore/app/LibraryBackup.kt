@@ -76,6 +76,14 @@ object LibraryBackup {
         if (bundle.metadata.isNotEmpty()) {
             appendLine("METADATA ${b64(encodeScoreMetadataOverrides(bundle.metadata).encodeToByteArray())}")
         }
+        for (setlist in bundle.setlists) {
+            val ids = if (setlist.scoreIds.isEmpty()) {
+                "-"
+            } else {
+                setlist.scoreIds.joinToString(",") { b64(it) }
+            }
+            appendLine("SETLIST ${b64(setlist.id)} ${b64(setlist.name)} $ids")
+        }
     }.encodeToByteArray()
 
     /** 任何格式错误、截断、Base64 失败都返回 null，调用方提示“不是有效备份”而不是半恢复。 */
@@ -91,6 +99,7 @@ object LibraryBackup {
         val bookmarks = LinkedHashMap<String, Set<Int>>()
         val positions = LinkedHashMap<String, Int>()
         var metadata: Map<String, ScoreMetadataOverride> = emptyMap()
+        val setlists = ArrayList<Setlist>()
         for (raw in lines.drop(1)) {
             val line = raw.trimEnd('\r')
             if (line.isBlank()) continue
@@ -185,6 +194,25 @@ object LibraryBackup {
                         unb64(parts[1]).decodeToString(),
                     ) ?: error("bad metadata overrides")
                 }
+                "SETLIST" -> {
+                    require(parts.size == 4) { "bad SETLIST" }
+                    val id = unb64Text(parts[1])
+                    val name = unb64Text(parts[2])
+                    require(isValidSetlistId(id) && setlists.none { it.id == id }) {
+                        "bad setlist id"
+                    }
+                    require(name.isNotBlank() && name.length <= MAX_SETLIST_NAME_LENGTH) {
+                        "bad setlist name"
+                    }
+                    val ids = if (parts[3] == "-") {
+                        emptyList()
+                    } else {
+                        parts[3].split(',').map { unb64Text(it) }
+                    }
+                    require(ids.size <= MAX_SETLIST_SCORE_COUNT && ids.all { it.isNotEmpty() } &&
+                        ids.distinct().size == ids.size) { "bad setlist members" }
+                    setlists.add(Setlist(id, name, ids))
+                }
                 else -> error("unknown record")
             }
         }
@@ -197,6 +225,7 @@ object LibraryBackup {
             bookmarks = bookmarks,
             positions = positions,
             metadata = metadata,
+            setlists = setlists,
         )
     }.getOrNull()
 
@@ -243,6 +272,7 @@ object LibraryBackup {
             bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()),
             positions = decodeReaderPositions(settings.loadReaderPositions()),
             metadata = decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
+            setlists = decodeSetlists(settings.loadSetlists()),
         )
     }
 
@@ -372,6 +402,25 @@ object LibraryBackup {
                 }.onFailure { errors.add("乐谱信息：${it.message ?: "保存失败"}") }
             }
         }
+        // R22：曲目单也是用户数据，跟谱走。旧备份里没有 SETLIST 记录就是没有曲目单。
+        // 按 id 合并（同一份备份再恢复不会多出一份单）；备份里被迁移过的 score_id 改指新 id。
+        var restoredSetlists = 0
+        if (bundle.setlists.isNotEmpty()) {
+            val mergedSetlists = LinkedHashMap<String, Setlist>()
+            for (setlist in decodeSetlists(settings.loadSetlists())) mergedSetlists[setlist.id] = setlist
+            for (setlist in bundle.setlists) {
+                val mappedIds = setlist.scoreIds
+                    .map { old -> scoreIdMap[old] ?: old }
+                    .distinct()
+                mergedSetlists[setlist.id] = setlist.copy(scoreIds = mappedIds)
+                restoredSetlists += 1
+            }
+            if (restoredSetlists > 0) {
+                runCatching {
+                    settings.saveSetlists(encodeSetlists(mergedSetlists.values.toList()))
+                }.onFailure { errors.add("曲目单：${it.message ?: "保存失败"}") }
+            }
+        }
         var settingsRestored = 0
         bundle.settings.annotationLevelWire?.let { wire ->
             runCatching { settings.save(annotationLevelFromWire(wire)) }
@@ -419,6 +468,7 @@ object LibraryBackup {
             bookmarks = restoredBookmarks,
             positions = restoredPositions,
             metadata = restoredMetadata,
+            setlists = restoredSetlists,
         )
     }
 
@@ -474,6 +524,8 @@ data class BackupBundle(
     val positions: Map<String, Int> = emptyMap(),
     /** R21：score id → 用户改过的曲名 / 作曲家；旧备份没有此记录时为空。 */
     val metadata: Map<String, ScoreMetadataOverride> = emptyMap(),
+    /** R22：用户建的曲目单；旧备份没有 SETLIST 记录时为空。 */
+    val setlists: List<Setlist> = emptyList(),
 )
 
 data class BackupRestoreReport(
@@ -491,6 +543,8 @@ data class BackupRestoreReport(
     val positions: Int = 0,
     /** R21：从备份写回的乐谱信息（曲名 / 作曲家）条数。 */
     val metadata: Int = 0,
+    /** R22：从备份写回的曲目单条数。 */
+    val setlists: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

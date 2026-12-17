@@ -94,6 +94,11 @@ interface ScoreAnnotationSettings {
 
     fun saveScoreMetadataOverrides(text: String) {}
 
+    /** R22：用户建的曲目单（[encodeSetlists] 文本）；从未建过时返回 null。 */
+    fun loadSetlists(): String? = null
+
+    fun saveSetlists(text: String) {}
+
     /**
      * 产品化 R9：界面明暗。存 [AppAppearance.wire]；从未设置过时跟随系统，
      * 未知值同样回退跟随系统（设置存储被改坏也不应锁死外观）。
@@ -168,6 +173,7 @@ class InMemoryScoreAnnotationSettings(
     initialReaderBookmarks: String? = null,
     initialReaderPositions: String? = null,
     initialScoreMetadataOverrides: String? = null,
+    initialSetlists: List<Setlist> = emptyList(),
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -184,6 +190,7 @@ class InMemoryScoreAnnotationSettings(
     private var readerBookmarks: String? = initialReaderBookmarks
     private var readerPositions: String? = initialReaderPositions
     private var scoreMetadataOverrides: String? = initialScoreMetadataOverrides
+    private var setlists: String? = if (initialSetlists.isEmpty()) null else encodeSetlists(initialSetlists)
 
     override fun load(): AnnotationLevel = level
 
@@ -256,5 +263,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveScoreMetadataOverrides(text: String) {
         scoreMetadataOverrides = text
+    }
+
+    override fun loadSetlists(): String? = setlists
+
+    override fun saveSetlists(text: String) {
+        setlists = text
     }
 }

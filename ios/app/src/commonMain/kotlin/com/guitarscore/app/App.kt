@@ -553,6 +553,8 @@ private fun GuitarScoreAppContent(
     var libraryExportMessage by remember { mutableStateOf<String?>(null) }
     var libraryExportFailed by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf(initialScoreId) }
+    var showSetlists by remember { mutableStateOf(false) }
+    var activeSetlistId by remember { mutableStateOf<String?>(null) }
     var audioCheck by remember { mutableStateOf(initialAudioCheck) }
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
@@ -635,6 +637,10 @@ private fun GuitarScoreAppContent(
     // R21：用户给导入乐谱改过的曲名 / 作曲家；只影响曲库与看谱标题，不改原始谱文件。
     var metadataOverrides by remember {
         mutableStateOf(decodeScoreMetadataOverrides(annotationSettings.loadScoreMetadataOverrides()))
+    }
+    // R22：用户建的曲目单（曲谱 id 的有序集合）；只存顺序，不复制乐谱。
+    var setlists by remember {
+        mutableStateOf(decodeSetlists(annotationSettings.loadSetlists()))
     }
     var translationBusy by remember { mutableStateOf(false) }
     var translationNotice by remember { mutableStateOf<String?>(null) }
@@ -733,6 +739,7 @@ private fun GuitarScoreAppContent(
                     metadataOverrides = decodeScoreMetadataOverrides(
                         annotationSettings.loadScoreMetadataOverrides(),
                     )
+                    setlists = decodeSetlists(annotationSettings.loadSetlists())
                     val restoredTranslationMode =
                         metadataTranslationModeFromWire(annotationSettings.loadTranslationMode())
                     if (restoredTranslationMode != translationMode) {
@@ -748,6 +755,7 @@ private fun GuitarScoreAppContent(
                         append("${report.annotations} 份批注、${report.bookmarks} 个书签、")
                         append("${report.positions} 个阅读位置、${report.settings} 项设置")
                         if (report.metadata > 0) append("、${report.metadata} 条乐谱信息")
+                        if (report.setlists > 0) append("、${report.setlists} 个曲目单")
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }
@@ -809,7 +817,8 @@ private fun GuitarScoreAppContent(
     // 顺序与下面的界面分支一致：听音自检 → 关于 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
         enabled = audioCheck || tunerOpen || metronomeOpen || showAbout || showSettings ||
-            showQueue || omrState != null || importChooser || selectedOriginal != null || selectedId != null,
+            showQueue || omrState != null || importChooser || selectedOriginal != null ||
+            selectedId != null || showSetlists,
     ) {
         when {
             pendingOmrLeave != null -> pendingOmrLeave = null
@@ -833,7 +842,13 @@ private fun GuitarScoreAppContent(
                 importChooser = false
             }
             selectedOriginal != null -> selectedOriginal = null
+            // 看谱从曲目单打开时，返回先回到那张曲目单，而不是曲库。
             selectedId != null -> selectedId = null
+            activeSetlistId != null -> activeSetlistId = null
+            showSetlists -> {
+                activeSetlistId = null
+                showSetlists = false
+            }
         }
     }
 
@@ -1782,8 +1797,31 @@ private fun GuitarScoreAppContent(
 
     val activeOriginal = selectedOriginal
 
+    // R22：曲目单变化统一落盘；顺便去掉已不存在的曲谱，避免备份带着空引用。
+    val storeSetlists: (List<Setlist>) -> Unit = { next ->
+        val cleaned = pruneSetlistScores(next, allEntries.map { it.id }.toSet())
+        setlists = cleaned
+        annotationSettings.saveSetlists(encodeSetlists(cleaned))
+    }
+
     Box(Modifier.fillMaxSize()) {
-    if (selected == null) {
+    if (selected == null && showSetlists) {
+        SetlistsScreen(
+            setlists = setlists,
+            entries = displayEntries,
+            translationMode = translationMode,
+            translations = displayTranslations,
+            activeSetlistId = activeSetlistId,
+            onBackToLibrary = {
+                activeSetlistId = null
+                showSetlists = false
+            },
+            onCloseSetlist = { activeSetlistId = null },
+            onOpenSetlist = { activeSetlistId = it },
+            onOpenScore = { entry -> selectedId = entry.id },
+            onSetlistsChange = storeSetlists,
+        )
+    } else if (selected == null) {
         LibraryHome(
             entries = displayEntries,
             originalEntries = originalEntries,
@@ -1942,9 +1980,16 @@ private fun GuitarScoreAppContent(
                             annotationStore = backupAnnotationStore,
                         )
                     }
-                    userEntries = withContext(Dispatchers.Default) { library.entries() }
+                    val nextUserEntries = withContext(Dispatchers.Default) { library.entries() }
+                    userEntries = nextUserEntries
                     originalEntries = withContext(Dispatchers.Default) {
                         runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                    }
+                    val remainingIds = (BundledLibrary.entries + nextUserEntries).map { it.id }.toSet()
+                    val nextSetlists = pruneSetlistScores(setlists, remainingIds)
+                    if (nextSetlists != setlists) {
+                        setlists = nextSetlists
+                        annotationSettings.saveSetlists(encodeSetlists(nextSetlists))
                     }
                 }
             },
@@ -2045,6 +2090,10 @@ private fun GuitarScoreAppContent(
                 importChooser = true
             },
             onSettings = { showSettings = true },
+            onSetlists = {
+                activeSetlistId = null
+                showSetlists = true
+            },
         )
     } else {
         ReaderScreen(

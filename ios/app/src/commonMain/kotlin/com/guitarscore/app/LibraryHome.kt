@@ -133,6 +133,7 @@ internal fun LibraryHome(
     metronomeRunning: Boolean,
     onRecognitionImport: () -> Unit,
     onSettings: () -> Unit,
+    onSetlists: () -> Unit,
 ) {
     val needle = librarySearchText(query.trim())
     val visibleEntries = entries
@@ -208,6 +209,12 @@ internal fun LibraryHome(
                 TunerIconButton(onClick = onTuner)
                 Spacer(Modifier.width(2.dp))
                 MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
+                Spacer(Modifier.width(2.dp))
+                AppIconButton(
+                    icon = AppIcon.SETLISTS,
+                    description = "曲目单",
+                    onClick = onSetlists,
+                )
                 Spacer(Modifier.width(2.dp))
                 AppIconButton(
                     icon = AppIcon.SETTINGS,

@@ -15,6 +15,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var loopPlayback: Boolean = false
     private var readerBookmarks: String? = null
     private var scoreMetadataOverrides: String? = null
+    private var setlists: String? = null
 
     override fun load(): AnnotationLevel = level
 
@@ -63,6 +64,12 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveScoreMetadataOverrides(text: String) {
         scoreMetadataOverrides = text
+    }
+
+    override fun loadSetlists(): String? = setlists
+
+    override fun saveSetlists(text: String) {
+        setlists = text
     }
 }
 

@@ -111,6 +111,10 @@ class LibraryBackupTest {
                 "mx-1" to ScoreMetadataOverride(title = "月光练习曲", composer = ""),
                 "mx-2" to ScoreMetadataOverride(title = null, composer = " anonymous "),
             ),
+            setlists = listOf(
+                Setlist("setlist-1", "晚间 练习", listOf("mx-2", "含 空格")),
+                Setlist("setlist-2", "空单"),
+            ),
         )
         val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
 
@@ -138,6 +142,13 @@ class LibraryBackupTest {
             ),
             decoded.metadata,
         )
+        assertEquals(
+            listOf(
+                Setlist("setlist-1", "晚间 练习", listOf("mx-2", "含 空格")),
+                Setlist("setlist-2", "空单"),
+            ),
+            decoded.setlists,
+        )
     }
 
     @Test
@@ -153,6 +164,9 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nPOSITION YQ== 1 extra\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nMETADATA WFla\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nMETADATA !!!\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nSETLIST YQ== YQ== !!!\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nSETLIST YQ== YQ== - extra\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nSETLIST YQ== 5LiJ -\nSETLIST YQ== 5Zub -\n".encodeToByteArray()))
         assertTrue(LibraryBackup.decode("GSBK1\n".encodeToByteArray()) != null)
     }
 
@@ -474,5 +488,55 @@ class LibraryBackupTest {
             mapOf(imported.id to ScoreMetadataOverride(title = "月光练习曲", composer = "索尔")),
             decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
         )
+    }
+
+    @Test
+    fun restoreSetlistsMergesByIdRemapsMigratedScoreIdsAndKeepsOtherSetlists() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val legacyId = "旧#曲目"
+        val library = UserLibrary(BackupMemoryUserStore())
+        val settings = InMemoryScoreAnnotationSettings(
+            initialSetlists = listOf(
+                Setlist("setlist-1", "旧练习单", listOf("本地谱")),
+                Setlist("setlist-3", "保留的另一单", listOf("本地谱")),
+            ),
+        )
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                scores = listOf(BackupScore(legacyId, withScoreId(scoreBytes, legacyId))),
+                setlists = listOf(
+                    Setlist("setlist-1", "演出曲目", listOf(legacyId, "missing", legacyId)),
+                    Setlist("setlist-2", "空单"),
+                ),
+            ),
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(2, report.setlists)
+        val imported = library.entries().single()
+        assertEquals(
+            listOf(
+                Setlist("setlist-1", "演出曲目", listOf(imported.id, "missing")),
+                Setlist("setlist-3", "保留的另一单", listOf("本地谱")),
+                Setlist("setlist-2", "空单"),
+            ),
+            decodeSetlists(settings.loadSetlists()),
+        )
+
+        // 同一份备份再恢复，按单 id 合并，不多出一份。
+        val again = LibraryBackup.restore(
+            BackupBundle(
+                setlists = listOf(Setlist("setlist-2", "空单")),
+            ),
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertEquals(1, again.setlists)
+        assertEquals(3, decodeSetlists(settings.loadSetlists()).size)
     }
 }

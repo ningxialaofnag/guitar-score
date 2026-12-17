@@ -43,6 +43,7 @@ internal enum class AppIcon {
     SORT,
     GRID,
     LIST,
+    SETLISTS,
     SEARCH,
     CLEAR,
     BACK,
@@ -183,6 +184,16 @@ internal fun DrawScope.drawAppIcon(icon: AppIcon, color: Color) {
                 drawCircle(color, radius = 1.35f * unit, center = p(5f, y))
                 line(9f, y, 20f, y)
             }
+        }
+
+        AppIcon.SETLISTS -> {
+            // 曲目单：左侧三行是顺序，右侧一个音符，和「列表视图」的小圆点区分。
+            line(3.8f, 6.4f, 13.6f, 6.4f)
+            line(3.8f, 11.4f, 12.2f, 11.4f)
+            line(3.8f, 16.4f, 10.8f, 16.4f)
+            drawCircle(color, radius = 2.25f * unit, center = p(16.2f, 17.3f))
+            line(18.4f, 17.1f, 18.4f, 5.4f)
+            line(18.4f, 5.4f, 21.2f, 6.2f)
         }
 
         AppIcon.SEARCH -> {
