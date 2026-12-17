@@ -10,13 +10,15 @@ import androidx.compose.ui.graphics.Color
 import com.guitarscore.ui.edit.DarkFingeringEditColors
 import com.guitarscore.ui.edit.LightFingeringEditColors
 import com.guitarscore.ui.edit.LocalFingeringEditColors
+import com.guitarscore.ui.render.RenderRules
 
 /**
  * 产品化 R9：界面的明暗外观。
  *
- * 「跟随系统」是产品默认；用户也可以在设置里固定浅色/深色。这个选择只影响应用
- * 外壳与工具浮层，不改变谱面：印在纸上的黑谱始终画在白纸上，像一张乐谱纸
- * 放在深色桌面上，打印色不随界面主题反相。
+ * 「跟随系统」是产品默认；用户也可以在设置里固定浅色/深色。这个选择同时作用于
+ * 应用外壳、工具浮层与**谱面纸张本身**：浅色保持纯白纸黑谱；深色把纸张改成纯黑，
+ * 五线谱/六线谱、音符、品位数字、指法标记和谱面文字全部切成纯白。
+ * 所有绘谱入口都从 [scoreRulesFor] 取同一套 [RenderRules]，不各自复制颜色。
  */
 enum class AppAppearance(val wire: String, val label: String) {
     SYSTEM("system", "跟随系统"),
@@ -35,9 +37,9 @@ internal fun resolveAppDark(appearance: AppAppearance, systemDark: Boolean): Boo
 }
 
 /**
- * 一套语义色。浅色延续 R1–R8 的暖纸配色，只把原来对比不足的辅助灰与警告橙压深到
- * 可读水平（其余主色不变）；深色不是把纸色简单换黑，而是为纸面/卡片/输入区/强调色/
- * 状态色分别给出对比度足够的色。
+ * 一套语义色。按用户明确口径，主纸面浅色用纯白 #FFFFFF、深色用纯黑 #000000；
+ * 卡片、输入区、强调色、状态色分别给对比度足够的色。谱面本身另走 [RenderRules]，
+ * 浅色白纸黑谱、深色黑纸白谱。
  */
 @Immutable
 internal data class AppPalette(
@@ -81,7 +83,7 @@ internal data class AppPalette(
 
 internal val LightAppPalette = AppPalette(
     dark = false,
-    paper = Color(0xFFFAF7F0),
+    paper = Color(0xFFFFFFFF),
     ink = Color(0xFF2B2A26),
     muted = Color(0xFF746D60),
     accent = Color(0xFF7A5C3E),
@@ -120,7 +122,7 @@ internal val LightAppPalette = AppPalette(
 
 internal val DarkAppPalette = AppPalette(
     dark = true,
-    paper = Color(0xFF171614),
+    paper = Color(0xFF000000),
     ink = Color(0xFFEDE6D8),
     muted = Color(0xFFA49A88),
     accent = Color(0xFFD9B486),
@@ -164,26 +166,22 @@ internal val AppColors: AppPalette
     @ReadOnlyComposable
     get() = LocalAppPalette.current
 
+/**
+ * 当前外观对应的谱面落笔规则。所有显示乐谱的地方（看谱、曲库封面、校对、演奏、
+ * 原谱预览）都从这里取色；浅色与既有印刷基线逐值相同，深色切到黑纸白谱。
+ */
+internal fun scoreRulesFor(dark: Boolean, showTabRhythm: Boolean = true): RenderRules =
+    (if (dark) RenderRules.DARK else RenderRules.PRINT).copy(show_tab_rhythm = showTabRhythm)
+
+/** 当前外观的纸张背景，和 [scoreRulesFor] 的 `paper` 是同一个值。 */
+internal fun scorePaperFor(dark: Boolean): Color = Color(scoreRulesFor(dark).paper)
+
 @Composable
 internal fun AppTheme(appearance: AppAppearance, content: @Composable () -> Unit) {
     val dark = resolveAppDark(appearance, isSystemInDarkTheme())
     CompositionLocalProvider(
         LocalAppPalette provides if (dark) DarkAppPalette else LightAppPalette,
         LocalFingeringEditColors provides if (dark) DarkFingeringEditColors else LightFingeringEditColors,
-        content = content,
-    )
-}
-
-/**
- * 白纸工作台：演奏舞台与识别校对都直接以印刷谱纸为主题，页面、红标与纸面上的深色字
- * 必须始终用浅底上的深墨。它们整块固定浅色谱面，不把深色界面的浅色文字色带进白纸。
- * 曲库/看谱 chrome/设置/原谱/浮层仍跟随 [AppTheme]。
- */
-@Composable
-internal fun PaperWorkbench(content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalAppPalette provides LightAppPalette,
-        LocalFingeringEditColors provides LightFingeringEditColors,
         content = content,
     )
 }

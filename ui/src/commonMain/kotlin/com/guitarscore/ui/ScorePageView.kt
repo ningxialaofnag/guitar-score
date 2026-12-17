@@ -28,7 +28,9 @@ import com.guitarscore.ui.render.MusicFont
  *   所以界面层没有能力重算坐标（F-04 在类型上就被挡住了）；
  * - `pageIndex` 越界时画空白而不是崩溃（翻页与排版结果来自不同异步路径）。
  *
+ * @param rules 落笔规则；浅色传 [RenderRules.PRINT]，深色传 [RenderRules.DARK]。
  * @param scale 逻辑像素 → 画布像素的缩放；null = 按宽度铺满（整页 1032 逻辑宽时 = 1.0）。
+ * @param background 纸张背景；默认与 `rules.paper` 相同，保证品位数字的断口不露底色。
  */
 @Composable
 fun ScorePageView(
@@ -37,7 +39,7 @@ fun ScorePageView(
     pageIndex: Int = 0,
     rules: RenderRules = RenderRules.PRINT,
     scale: Double? = null,
-    background: Color = Color.White,
+    background: Color = Color(rules.paper),
 ) {
     val font = rememberMusicFont()
     val renderer = remember(rules, font) { ScoreRenderer(rules, font) }
@@ -55,4 +57,3 @@ fun ScorePageView(
         }
     }
 }
-

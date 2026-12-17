@@ -39,7 +39,6 @@ import com.guitarscore.app.performance.applyPedalAction
 import com.guitarscore.ui.PerformanceScoreView
 import com.guitarscore.ui.performance.PerformanceRunState
 import com.guitarscore.ui.performance.PerformanceViewRules
-import com.guitarscore.ui.render.RenderRules
 
 /**
  * 演奏模式屏幕（T-0402）：按行放大 + 自动推进 + 踏板/键盘 + 常亮 + 防误触锁定。
@@ -65,6 +64,9 @@ internal fun PerformanceScreen(
 ) {
     val session = remember(performance) { performance.newSession() }
     var locked by remember(performance) { mutableStateOf(initialLocked) }
+    val dark = AppColors.dark
+    val scoreRules = scoreRulesFor(dark, showTabRhythm)
+    val scorePaper = Color(scoreRules.paper)
     // 读 snapshot state：行号/运行状态变化时只重组控制条，不重排谱面。
     val currentRow = session.current_row
     val runState = session.run_state
@@ -84,8 +86,10 @@ internal fun PerformanceScreen(
     }
 
     // 锁住时关闭「点谱面 = 下一行」，防止手掌/手腕误碰翻页。
-    val viewRules = remember(locked) {
-        PerformanceViewRules.DEFAULT.copy(tap_to_advance = !locked)
+    val viewRules = remember(locked, dark) {
+        // 深色的淡出层必须盖暗纸；沿用白纸色会把上下行“洗”出一块白雾。
+        (if (dark) PerformanceViewRules.DARK else PerformanceViewRules.DEFAULT)
+            .copy(tap_to_advance = !locked)
     }
 
     Box(
@@ -99,8 +103,8 @@ internal fun PerformanceScreen(
             session = session,
             modifier = Modifier.matchParentSize(),
             rules = viewRules,
-            renderRules = RenderRules.PRINT.copy(show_tab_rhythm = showTabRhythm),
-            background = PAPER,
+            renderRules = scoreRules,
+            background = scorePaper,
         )
 
         if (locked) {
@@ -110,12 +114,12 @@ internal fun PerformanceScreen(
                     text = "已锁定 · 长按解锁",
                     modifier = Modifier
                         .clip(RoundedCornerShape(18.dp))
-                        .background(Color(0xCC2B2A26))
+                        .background(if (dark) Color(0xE623211D) else Color(0xCC2B2A26))
                         .pointerInput(Unit) {
                             detectTapGestures(onLongPress = { locked = false })
                         }
                         .padding(horizontal = 14.dp, vertical = 8.dp),
-                    style = TextStyle(fontSize = 12.sp, color = Color.White),
+                    style = TextStyle(fontSize = 12.sp, color = if (dark) INK else Color.White),
                 )
             }
         } else {
@@ -199,7 +203,7 @@ private fun PerformanceChip(label: String, dark: Boolean, enabled: Boolean = tru
     }
     val foreground = when {
         !enabled -> DISABLED_FG
-        dark -> Color.White
+        dark -> ON_ACCENT
         else -> ACCENT
     }
     BasicText(

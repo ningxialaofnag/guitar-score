@@ -56,12 +56,25 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guitarscore.app.ACCENT
+import com.guitarscore.app.AMBER_DOT
+import com.guitarscore.app.AMBER_TEXT
+import com.guitarscore.app.AppColors
 import com.guitarscore.app.CARD
+import com.guitarscore.app.DANGER_SOFT_BG
+import com.guitarscore.app.DARK_PAPER_RASTER_FILTER
 import com.guitarscore.app.DISABLED_BG
 import com.guitarscore.app.DISABLED_FG
+import com.guitarscore.app.ERROR
+import com.guitarscore.app.HINT_COLOR
 import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
+import com.guitarscore.app.ON_ACCENT
 import com.guitarscore.app.PlatformBackHandler
+import com.guitarscore.app.SOFT_BG
+import com.guitarscore.app.SOFT_FG
+import com.guitarscore.app.SUCCESS
+import com.guitarscore.app.scorePaperFor
+import com.guitarscore.app.scoreRulesFor
 import com.guitarscore.app.playback.PlaybackAudio
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackPlayer
@@ -102,7 +115,6 @@ import com.guitarscore.core.omr.homr.HomrAutoRepairKind
 import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.ui.render.ComposeRenderTarget
-import com.guitarscore.ui.render.RenderRules
 import com.guitarscore.ui.render.ScoreRenderer
 import com.guitarscore.ui.render.rememberMusicFont
 import kotlinx.coroutines.CancellationException
@@ -132,12 +144,6 @@ import kotlin.math.round
 // 需要改指法时点音符 →「指法」。每个编辑改乐谱 revision，LaunchedEffect 在
 // Dispatchers.Default 重建排版；旧排版在重建期间继续显示（红标即时跟随校验）。
 // ─────────────────────────────────────────────────────────────────────────────
-
-private val DIRECT_RED = Color(0xFFD9483B)
-private val DIRECT_OK = Color(0xFF2E7D32)
-private val DIRECT_SOFT = Color(0xFFF2EBDD)
-private val DIRECT_SOFT_TEXT = Color(0xFF6F5A45)
-private val DIRECT_HINT = Color(0xFFA08B75)
 
 private const val DIRECT_PAGE_WIDTH = 1032.0
 private const val DIRECT_PAGE_HEIGHT = 1376.0
@@ -1588,7 +1594,7 @@ internal fun DirectProofreadingPanel(
                     if (actionEvent.is_rest || actionEvent.is_grace) {
                         BasicText(
                             text = "休止和装饰音不能用来定位插入位置，请先选一个发声音符。",
-                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                            style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                         )
                     }
 
@@ -1615,10 +1621,10 @@ internal fun DirectProofreadingPanel(
                         }
                     }
                     if (splitReason != null) {
-                        BasicText("拆分：${directReadableReason(splitReason)}", style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT))
+                        BasicText("拆分：${directReadableReason(splitReason)}", style = TextStyle(fontSize = 11.sp, color = HINT_COLOR))
                     }
                     if (mergeReason != null) {
-                        BasicText("合并：${directReadableReason(mergeReason)}", style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT))
+                        BasicText("合并：${directReadableReason(mergeReason)}", style = TextStyle(fontSize = 11.sp, color = HINT_COLOR))
                     }
 
                     BasicText("延音线", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = INK))
@@ -1652,12 +1658,12 @@ internal fun DirectProofreadingPanel(
                         BasicText(
                             text = "延音起点：${tieStartPlace ?: "已不在谱面"}" +
                                 (tieProblem?.let { " · ${directReadableReason(it)}" } ?: ""),
-                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                            style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                         )
                     } else {
                         BasicText(
                             text = "先点「设为延音起点」，再选后面的同音高音符，点「连到延音起点」。",
-                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                            style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                         )
                     }
                     for (link in tieLinks) {
@@ -1701,7 +1707,7 @@ internal fun DirectProofreadingPanel(
                         BasicText(
                             text = "连音起点：${slurStartPlace ?: "已不在谱面"}" +
                                 (slurProblem?.let { " · ${directReadableReason(it)}" } ?: ""),
-                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                            style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                         )
                     }
                     for ((slurIndex, slurId) in actionEvent.slur_ids.withIndex()) {
@@ -1739,7 +1745,7 @@ internal fun DirectProofreadingPanel(
                     if (actionEvent.slur_ids.isEmpty()) {
                         BasicText(
                             text = "当前音没有连音线。新建时先点「设为连音起点」，再选后面的音。",
-                            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                            style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                         )
                     }
                 }
@@ -1763,7 +1769,7 @@ private fun DirectAutoRepairBanner(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(DIRECT_SOFT)
+            .background(SOFT_BG)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -1774,7 +1780,7 @@ private fun DirectAutoRepairBanner(
             BasicText(
                 text = if (info.applied) "识别后修正了 ${info.items.size} 处" else "已恢复原始识别",
                 modifier = Modifier.weight(1f),
-                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DIRECT_SOFT_TEXT),
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SOFT_FG),
             )
             DirectChip(text = if (expanded) "收起" else "查看", selected = false) { expanded = !expanded }
             DirectChip(
@@ -1787,19 +1793,19 @@ private fun DirectAutoRepairBanner(
         if (!canToggle) {
             BasicText(
                 text = "已经手动改过谱面；先撤销这些修改，才能切换。",
-                style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
             )
         }
         if (expanded) {
             for (item in info.items) {
                 BasicText(
                     text = "第 ${item.measureIndex + 1} 小节 · ${directAutoRepairDetail(item.kind, item.noteCount)}",
-                    style = TextStyle(fontSize = 12.sp, color = DIRECT_SOFT_TEXT, lineHeight = 18.sp),
+                    style = TextStyle(fontSize = 12.sp, color = SOFT_FG, lineHeight = 18.sp),
                 )
             }
             BasicText(
                 text = "这些是识别后自动做的修正，关闭提示不会改谱。只会整理节奏和多余的声部，不会改动音高。",
-                style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT, lineHeight = 16.sp),
+                style = TextStyle(fontSize = 11.sp, color = HINT_COLOR, lineHeight = 16.sp),
             )
         }
     }
@@ -1813,7 +1819,7 @@ private fun DirectIssueExplanationCard(explanation: DirectIssueExplanation) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFFFF2F0))
+            .background(DANGER_SOFT_BG)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
@@ -1821,16 +1827,16 @@ private fun DirectIssueExplanationCard(explanation: DirectIssueExplanation) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(DIRECT_RED))
+            Box(Modifier.size(8.dp).clip(CircleShape).background(ERROR))
             BasicText(
                 text = "问题 · ${explanation.location}",
-                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DIRECT_RED),
+                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ERROR),
                 maxLines = 1,
             )
             if (explanation.extraCount > 0) {
                 BasicText(
                     text = "另有 ${explanation.extraCount} 条",
-                    style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                    style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                     maxLines = 1,
                 )
             }
@@ -1843,7 +1849,7 @@ private fun DirectIssueExplanationCard(explanation: DirectIssueExplanation) {
         )
         BasicText(
             text = "怎么改：${explanation.fix}",
-            style = TextStyle(fontSize = 12.sp, color = DIRECT_SOFT_TEXT),
+            style = TextStyle(fontSize = 12.sp, color = SOFT_FG),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1881,25 +1887,25 @@ private fun DirectErrorRailContent(
     ) {
         if (count == 0) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(DIRECT_OK))
+                Box(Modifier.size(8.dp).clip(CircleShape).background(SUCCESS))
                 BasicText(
                     text = "未发现问题",
-                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DIRECT_OK),
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SUCCESS),
                     maxLines = 1,
                 )
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(DIRECT_RED))
+                Box(Modifier.size(8.dp).clip(CircleShape).background(ERROR))
                 BasicText(
                     text = "$count 处需要确认",
-                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DIRECT_RED),
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ERROR),
                     maxLines = 1,
                 )
             }
-            BasicText("·", style = TextStyle(fontSize = 13.sp, color = DIRECT_HINT))
+            BasicText("·", style = TextStyle(fontSize = 13.sp, color = HINT_COLOR))
             DirectRailButton("上一处", enabled = true, onClick = onPrev)
-            BasicText("/", style = TextStyle(fontSize = 13.sp, color = DIRECT_HINT))
+            BasicText("/", style = TextStyle(fontSize = 13.sp, color = HINT_COLOR))
             DirectRailButton("下一处", enabled = true, onClick = onNext)
         }
     }
@@ -1911,13 +1917,13 @@ private fun DirectRailButton(text: String, enabled: Boolean, onClick: () -> Unit
         text = text,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(if (enabled) DIRECT_SOFT else DISABLED_BG)
+            .background(if (enabled) SOFT_BG else DISABLED_BG)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 7.dp, vertical = 5.dp),
         style = TextStyle(
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            color = if (enabled) DIRECT_SOFT_TEXT else DISABLED_FG,
+            color = if (enabled) SOFT_FG else DISABLED_FG,
         ),
         maxLines = 1,
     )
@@ -1938,7 +1944,7 @@ private fun DirectChip(
                 when {
                     !enabled -> DISABLED_BG
                     selected -> ACCENT
-                    else -> DIRECT_SOFT
+                    else -> SOFT_BG
                 },
             )
             .clickable(enabled = enabled, onClick = onClick)
@@ -1948,8 +1954,8 @@ private fun DirectChip(
             fontWeight = FontWeight.SemiBold,
             color = when {
                 !enabled -> DISABLED_FG
-                selected -> Color.White
-                else -> DIRECT_SOFT_TEXT
+                selected -> ON_ACCENT
+                else -> SOFT_FG
             },
         ),
         maxLines = 1,
@@ -1967,6 +1973,10 @@ private fun DirectOriginalPanel(
     modifier: Modifier = Modifier,
     onCollapse: (() -> Unit)? = null,
 ) {
+    val dark = AppColors.dark
+    val amberDot = if (dark) Color.White else AMBER_DOT
+    val amberText = if (dark) Color.White else AMBER_TEXT
+    val sheet = scorePaperFor(dark)
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))
@@ -1986,15 +1996,15 @@ private fun DirectOriginalPanel(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(DIRECT_SOFT)
+                        .background(SOFT_BG)
                         .padding(horizontal = 9.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFC98B45)))
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(amberDot))
                     BasicText(
                         text = focusLabel,
-                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF8A6A45)),
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = amberText),
                         maxLines = 1,
                     )
                 }
@@ -2004,10 +2014,10 @@ private fun DirectOriginalPanel(
                         text = "收起 ›",
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(DIRECT_SOFT)
+                            .background(SOFT_BG)
                             .clickable(onClick = onCollapse)
                             .padding(horizontal = 9.dp, vertical = 6.dp),
-                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DIRECT_SOFT_TEXT),
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SOFT_FG),
                     )
                 }
             }
@@ -2039,6 +2049,7 @@ private fun DirectOriginalPanel(
                 Box(
                     Modifier
                         .fillMaxSize()
+                        .background(sheet)
                         .horizontalScroll(hScroll)
                         .verticalScroll(vScroll),
                 ) {
@@ -2053,6 +2064,7 @@ private fun DirectOriginalPanel(
                             image = model.decoded.bitmap,
                             dstOffset = IntOffset(0, 0),
                             dstSize = IntSize(w.roundToInt(), h.roundToInt()),
+                            colorFilter = if (dark) DARK_PAPER_RASTER_FILTER else null,
                         )
                         val box = focusBox
                         if (box != null) {
@@ -2076,13 +2088,13 @@ private fun DirectOriginalPanel(
                             bw += pad * 2
                             bh += pad * 2
                             drawRoundRect(
-                                color = Color(0x33C98B45),
+                                color = amberDot.copy(alpha = 0.2f),
                                 topLeft = Offset(left, top),
                                 size = Size(bw, bh),
                                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),
                             )
                             drawRoundRect(
-                                color = Color(0xFFC98B45),
+                                color = amberDot,
                                 topLeft = Offset(left, top),
                                 size = Size(bw, bh),
                                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),
@@ -2141,12 +2153,17 @@ private fun DirectScorePanel(
     showTabRhythm: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    val accentOnPaper = ACCENT
+    val dark = AppColors.dark
+    // 黑纸白谱下，谱面上的错误环、定位线、拖动预览也只用白色；红/绿留给界面状态字样。
+    val accentOnPaper = if (dark) Color.White else ACCENT
+    val markRed = if (dark) Color.White else ERROR
+    val scoreRules = scoreRulesFor(dark, showTabRhythm)
+    val scorePaper = scorePaperFor(dark)
     val score = state.model.score
     val events = remember(score) { scoreEventsById(score) }
     val font = rememberMusicFont()
-    val renderer = remember(font, showTabRhythm) {
-        ScoreRenderer(RenderRules.PRINT.copy(show_tab_rhythm = showTabRhythm), font)
+    val renderer = remember(font, scoreRules) {
+        ScoreRenderer(scoreRules, font)
     }
     val currentRender = render
     val updating = currentRender != null && currentRender.scoreRevision != score.score_revision
@@ -2246,6 +2263,7 @@ private fun DirectScorePanel(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .background(scorePaper)
                     .onSizeChanged { viewportSize = it },
             ) {
                 val shownRender = render
@@ -2579,12 +2597,12 @@ private fun DirectScorePanel(
                                             val stroke = (if (focused) 3.2f else 2.0f) * density
                                             if (g.kind == "notehead") {
                                                 drawOval(
-                                                    color = DIRECT_RED.copy(alpha = if (focused) 0.22f else 0.12f),
+                                                    color = markRed.copy(alpha = if (focused) 0.22f else 0.12f),
                                                     topLeft = Offset(left, top),
                                                     size = Size(w, h),
                                                 )
                                                 drawOval(
-                                                    color = DIRECT_RED,
+                                                    color = markRed,
                                                     topLeft = Offset(left, top),
                                                     size = Size(w, h),
                                                     style = Stroke(width = stroke),
@@ -2595,13 +2613,13 @@ private fun DirectScorePanel(
                                                     (space * 0.6f * fit),
                                                 )
                                                 drawRoundRect(
-                                                    color = DIRECT_RED.copy(alpha = if (focused) 0.22f else 0.12f),
+                                                    color = markRed.copy(alpha = if (focused) 0.22f else 0.12f),
                                                     topLeft = Offset(left, top),
                                                     size = Size(w, h),
                                                     cornerRadius = radius,
                                                 )
                                                 drawRoundRect(
-                                                    color = DIRECT_RED,
+                                                    color = markRed,
                                                     topLeft = Offset(left, top),
                                                     size = Size(w, h),
                                                     cornerRadius = radius,
@@ -2618,18 +2636,18 @@ private fun DirectScorePanel(
                                             val top = (range.systemTop * fit).toFloat()
                                             val bottom = (range.systemBottom * fit).toFloat()
                                             drawLine(
-                                                color = DIRECT_RED,
+                                                color = markRed,
                                                 start = Offset(x, top),
                                                 end = Offset(x, bottom),
                                                 strokeWidth = (if (focused) 4.6f else 3.0f) * density,
                                             )
                                             drawCircle(
-                                                color = DIRECT_RED,
+                                                color = markRed,
                                                 radius = (if (focused) 5.5f else 4.2f) * density,
                                                 center = Offset(x, top + 2f * density),
                                             )
                                             drawLine(
-                                                color = DIRECT_RED,
+                                                color = markRed,
                                                 start = Offset(x, top + 2f * density),
                                                 end = Offset(x + 11f * density, top + 2f * density),
                                                 strokeWidth = (if (focused) 4.6f else 3.0f) * density,
@@ -2736,7 +2754,7 @@ private fun DirectScorePanel(
                                                 style = TextStyle(
                                                     fontSize = 13.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color.White,
+                                                    color = ON_ACCENT,
                                                 ),
                                                 maxLines = 1,
                                             )
@@ -2762,7 +2780,7 @@ private fun DirectScorePanel(
                                                 style = TextStyle(
                                                     fontSize = 17.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color.White,
+                                                    color = ON_ACCENT,
                                                 ),
                                                 maxLines = 1,
                                             )
@@ -2837,7 +2855,7 @@ private fun DirectScorePanel(
                                                 ) {
                                                     BasicText(
                                                         text = "和弦",
-                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                         modifier = Modifier.width(34.dp),
                                                     )
                                                     DirectChip(
@@ -2852,7 +2870,7 @@ private fun DirectScorePanel(
                                                     ) {
                                                         BasicText(
                                                             text = "指法",
-                                                            style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                            style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                             modifier = Modifier.width(34.dp),
                                                         )
                                                         DirectChip(
@@ -2869,7 +2887,7 @@ private fun DirectScorePanel(
                                                 ) {
                                                     BasicText(
                                                         text = "其他",
-                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                         modifier = Modifier.width(34.dp),
                                                     )
                                                     DirectChip(
@@ -2912,7 +2930,7 @@ private fun DirectScorePanel(
                                                 ) {
                                                     BasicText(
                                                         text = "弦",
-                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                         modifier = Modifier.width(34.dp),
                                                     )
                                                     for (string in 1..6) {
@@ -2936,7 +2954,7 @@ private fun DirectScorePanel(
                                                 ) {
                                                     BasicText(
                                                         text = "品",
-                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                         modifier = Modifier.width(34.dp),
                                                     )
                                                     Row(
@@ -2965,7 +2983,7 @@ private fun DirectScorePanel(
                                                 ) {
                                                     BasicText(
                                                         text = "左手",
-                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                         modifier = Modifier.width(34.dp),
                                                     )
                                                     val openString = effectiveFret == 0
@@ -2992,7 +3010,7 @@ private fun DirectScorePanel(
                                                 ) {
                                                     BasicText(
                                                         text = "右手",
-                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                         modifier = Modifier.width(34.dp),
                                                     )
                                                     for (letter in listOf("p", "i", "m", "a")) {
@@ -3013,7 +3031,7 @@ private fun DirectScorePanel(
                                                 if (effectiveFret == 0) {
                                                     BasicText(
                                                         text = "空弦没有左手手指；改品后可选 ①②③④。",
-                                                        style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                                                     )
                                                 }
                                                 Row(
@@ -3022,7 +3040,7 @@ private fun DirectScorePanel(
                                                 ) {
                                                     BasicText(
                                                         text = "其他",
-                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                         modifier = Modifier.width(34.dp),
                                                     )
                                                     DirectChip(
@@ -3093,7 +3111,7 @@ private fun DirectScorePanel(
                                                 ) {
                                                     BasicText(
                                                         text = directMeasureDurationText(score, meMeasure, actual, nominal),
-                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                     )
                                                     if (short) {
                                                         DirectChip(
@@ -3107,7 +3125,7 @@ private fun DirectScorePanel(
                                                     }
                                                     BasicText(
                                                         text = "改拍号",
-                                                        style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                                                     )
                                                     val current = ProofreadingEdits.effectiveTimeSignature(score, meMeasure)
                                                     for (row in ProofreadingEdits.timeSignatureChoices().chunked(5)) {
@@ -3165,7 +3183,7 @@ private fun DirectScorePanel(
                                                         text = "拍号",
                                                         style = TextStyle(
                                                             fontSize = 12.sp,
-                                                            color = DIRECT_HINT,
+                                                            color = HINT_COLOR,
                                                             fontWeight = FontWeight.SemiBold,
                                                         ),
                                                     )
@@ -3226,10 +3244,10 @@ private fun DirectScorePanel(
                                     .align(Alignment.TopStart)
                                     .padding(6.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(DIRECT_SOFT)
+                                    .background(SOFT_BG)
                                     .clickable(onClick = onShowOriginal)
                                     .padding(horizontal = 9.dp, vertical = 6.dp),
-                                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DIRECT_SOFT_TEXT),
+                                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SOFT_FG),
                             )
                         }
                     }
@@ -3243,14 +3261,14 @@ private fun DirectScorePanel(
                 if (updating) {
                     BasicText(
                         text = "正在更新谱面…",
-                        style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                        style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                         maxLines = 1,
                     )
                 }
                 Spacer(Modifier.weight(1f))
                 BasicText(
                     text = "点音符改时值 · 上下拖改音高 · 左右拖改拍位 · 六线谱可改弦、品和指法",
-                    style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+                    style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -3325,7 +3343,7 @@ private fun DirectChordPopup(
     PopupCard(title = "和弦 · 根音 / 性质 / 低音") {
         BasicText(
             text = "当前：" + (existing?.text ?: "无") + " · 写入后：" + preview,
-            style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+            style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
             maxLines = 1,
         )
         Row(
@@ -3334,7 +3352,7 @@ private fun DirectChordPopup(
         ) {
             BasicText(
                 text = "根音",
-                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                 modifier = Modifier.width(42.dp),
             )
             Row(
@@ -3352,7 +3370,7 @@ private fun DirectChordPopup(
         ) {
             BasicText(
                 text = "升降",
-                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                 modifier = Modifier.width(42.dp),
             )
             for ((alter, label) in accidentals) {
@@ -3365,7 +3383,7 @@ private fun DirectChordPopup(
         ) {
             BasicText(
                 text = "性质",
-                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                 modifier = Modifier.width(42.dp),
             )
             Row(
@@ -3386,7 +3404,7 @@ private fun DirectChordPopup(
         ) {
             BasicText(
                 text = "低音",
-                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                 modifier = Modifier.width(42.dp),
             )
             Row(
@@ -3411,7 +3429,7 @@ private fun DirectChordPopup(
         ) {
             BasicText(
                 text = "低音升降",
-                style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
+                style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
                 modifier = Modifier.width(42.dp),
             )
             for ((alter, label) in accidentals) {
@@ -3449,7 +3467,7 @@ private fun DirectChordPopup(
         }
         BasicText(
             text = "和弦会记在选中的这一拍；同一拍只保留一个和弦。",
-            style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
+            style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
         )
     }
 }
@@ -3469,7 +3487,7 @@ private fun PopupCard(
     ) {
         BasicText(
             text = title,
-            style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT, fontWeight = FontWeight.SemiBold),
+            style = TextStyle(fontSize = 12.sp, color = HINT_COLOR, fontWeight = FontWeight.SemiBold),
             maxLines = 1,
         )
         content()

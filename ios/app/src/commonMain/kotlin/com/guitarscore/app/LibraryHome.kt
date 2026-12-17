@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.sp
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.app.omr.QueuedProofreading
 import com.guitarscore.ui.ScorePageView
-import com.guitarscore.ui.render.RenderRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.min
@@ -564,6 +563,8 @@ private fun ScoreCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
+    // 深色外观里封面也是一张谱：纯黑纸白谱，而不是留在黑卡片里的白纸。
+    val sheet = scorePaperFor(AppColors.dark)
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
@@ -574,7 +575,7 @@ private fun ScoreCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1032f / 1376f)
-                .background(Color.White),
+                .background(sheet),
         ) {
             ScoreCover(
                 entry = entry,
@@ -619,6 +620,9 @@ private fun ScoreCover(
     showTabRhythm: Boolean,
     modifier: Modifier,
 ) {
+    val dark = AppColors.dark
+    val rules = scoreRulesFor(dark, showTabRhythm)
+    val paper = Color(rules.paper)
     var layout by remember(entry.id) { mutableStateOf<LayoutResult?>(null) }
     var failed by remember(entry.id) { mutableStateOf(false) }
     LaunchedEffect(entry.id) {
@@ -636,16 +640,19 @@ private fun ScoreCover(
     if (current != null) {
         ScorePageView(
             layout = current,
-            modifier = modifier.background(Color.White),
+            modifier = modifier.background(paper),
             pageIndex = 0,
-            rules = RenderRules.PRINT.copy(show_tab_rhythm = showTabRhythm),
-            background = Color.White,
+            rules = rules,
+            background = paper,
         )
     } else {
-        Box(modifier.background(Color.White), contentAlignment = Alignment.Center) {
+        Box(modifier.background(paper), contentAlignment = Alignment.Center) {
             BasicText(
                 text = if (failed) "无法预览" else "",
-                style = TextStyle(fontSize = 12.sp, color = Color(0xFFCFC7B7)),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    color = if (dark) MUTED else Color(0xFFCFC7B7),
+                ),
             )
         }
     }
@@ -707,6 +714,7 @@ private fun OriginalCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
+    val sheet = scorePaperFor(AppColors.dark)
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
@@ -717,7 +725,7 @@ private fun OriginalCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1032f / 1376f)
-                .background(Color.White),
+                .background(sheet),
         ) {
             OriginalCover(
                 entry = entry,
@@ -755,6 +763,7 @@ private fun OriginalCover(
     library: OriginalLibrary,
     modifier: Modifier,
 ) {
+    val dark = AppColors.dark
     var image by remember(entry.id) { mutableStateOf<DisplayPageImage?>(null) }
     var failed by remember(entry.id) { mutableStateOf(false) }
     LaunchedEffect(entry.id) {
@@ -799,6 +808,7 @@ private fun OriginalCover(
                 image = current.bitmap,
                 dstOffset = IntOffset(fitted.left, fitted.top),
                 dstSize = IntSize(fitted.width, fitted.height),
+                colorFilter = if (dark) DARK_PAPER_RASTER_FILTER else null,
             )
         }
     }

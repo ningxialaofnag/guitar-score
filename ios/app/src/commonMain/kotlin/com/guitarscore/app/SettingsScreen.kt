@@ -120,9 +120,9 @@ internal fun SettingsScreen(
                     Spacer(Modifier.height(8.dp))
                     SettingsCaption(
                         if (appearance == AppAppearance.SYSTEM) {
-                            "跟随 iPad 的浅色或深色外观。谱面始终保持白纸黑谱。"
+                            "跟随 iPad 的浅色或深色外观。深色时谱纸、五线谱和六线谱一起变为纯黑底白谱。"
                         } else {
-                            "已固定为${appearance.label}。谱面始终保持白纸黑谱。"
+                            "已固定为${appearance.label}。深色时谱纸、五线谱和六线谱一起变为纯黑底白谱。"
                         },
                     )
                 }

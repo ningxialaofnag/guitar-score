@@ -75,6 +75,8 @@ internal fun OriginalViewerScreen(
     val lastPage = (entry.pageCount - 1).coerceAtLeast(0)
     // 相册选择器给的是 photo-<时间戳>.png；顶栏与菜单里不显示这个内部文件名。
     val displayName = if (entry.name.startsWith("photo-")) "相册照片" else entry.name
+    val dark = AppColors.dark
+    val pagePaper = scorePaperFor(dark)
     var page by remember(entry.id) { mutableStateOf(initialPage.coerceIn(0, lastPage)) }
     var zoom by remember(entry.id) { mutableStateOf(1f) }
     var exportMessage by remember(entry.id) { mutableStateOf<String?>(null) }
@@ -157,7 +159,7 @@ internal fun OriginalViewerScreen(
                     .weight(1f)
                     .padding(horizontal = 10.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(CARD)
+                    .background(pagePaper)
                     .pointerInput(entry.id) { detectTapGestures { chromeVisible = !chromeVisible } },
                 contentAlignment = Alignment.Center,
             ) {
@@ -228,6 +230,7 @@ internal fun OriginalViewerScreen(
                                                 size.width.roundToInt().coerceAtLeast(1),
                                                 size.height.roundToInt().coerceAtLeast(1),
                                             ),
+                                            colorFilter = if (dark) DARK_PAPER_RASTER_FILTER else null,
                                         )
                                     }
                                 }

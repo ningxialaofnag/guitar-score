@@ -32,7 +32,8 @@ package com.guitarscore.ui.performance
  *   比整块底色更不干扰识谱。
  * @property guide_line_alpha 边线透明度。
  * @property guide_line_thickness_spaces 边线粗细（space）。
- * @property dim_tint_rgb 上下行的淡出底色（RGB）。默认白纸；淡出 = 在行上盖一层
+ * @property dim_tint_rgb 上下行的淡出底色（RGB）。浅色默认白纸、深色用 [DARK] 的暗纸；
+ *   淡出 = 在行上盖一层
  *   半透明纸色，而不是改字形颜色 —— 这样断口、抗锯齿、字体缓存全部保持一致。
  * @property dim_alpha_first_neighbor 紧邻当前行的上下行淡出比例（0..1）。
  * @property dim_alpha_extra_neighbor 再往外一行的额外淡出比例（0..1）。
@@ -101,6 +102,19 @@ data class PerformanceViewRules(
 
         /** 默认规则（当前行 ±1、400 ms 滚动、暖色高亮）。 */
         val DEFAULT: PerformanceViewRules = PerformanceViewRules()
+
+        /**
+         * 深色外观的演奏窗口：纯黑纸 + 纯白谱，不加暖色高亮带。
+         * 淡出层改成盖黑纸，当前行不加底色、只用白色阅读窗口边线；
+         * 背景仍由宿主传 `RenderRules.DARK.paper`（#000000）。
+         */
+        val DARK: PerformanceViewRules = PerformanceViewRules(
+            focus_band_rgb = 0xFFFFFF,
+            focus_band_alpha = 0.0,
+            guide_line_rgb = 0xFFFFFF,
+            guide_line_alpha = 0.55,
+            dim_tint_rgb = 0x000000,
+        )
     }
 }
 

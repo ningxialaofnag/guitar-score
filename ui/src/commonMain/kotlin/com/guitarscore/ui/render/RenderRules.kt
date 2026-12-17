@@ -113,7 +113,20 @@ data class RenderRules(
         /** 默认规则版本；改任何影响观感的字段都要升版本（视觉回归按它分组）。 */
         const val DEFAULT_RULES_VERSION: String = "render-rules/1.6.0"
 
-        /** 印刷默认：白纸黑墨。 */
+        /** 印刷默认：白纸黑墨。浅色界面与所有打印/回归基线继续使用这一套。 */
         val PRINT: RenderRules = RenderRules()
+
+        /**
+         * 深色外观的谱面：**黑纸白谱**（用户 2026-12-17 明确口径）。
+         *
+         * 不只换外壳：纸张是纯黑 #000000，五线谱/六线谱、符头、符干、品位数字、指法
+         * 标记和谱面文字全部用纯白 #FFFFFF，不加暖白、米黄或灰蓝色调。`paper` 同时
+         * 是品位数字背后断口的填色，所以必须和宿主铺的页面背景是同一个颜色；
+         * 对比度 21:1。
+         */
+        val DARK: RenderRules = RenderRules(
+            ink = 0xFFFFFFFF.toInt(),
+            paper = 0xFF000000.toInt(),
+        )
     }
 }

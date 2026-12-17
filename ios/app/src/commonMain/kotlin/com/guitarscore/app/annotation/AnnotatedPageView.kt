@@ -20,7 +20,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import com.guitarscore.app.annotationInkOnPaper
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.contract.Transform
 import com.guitarscore.ui.render.ComposeRenderTarget
@@ -58,7 +60,7 @@ fun AnnotatedPageView(
     strokes: List<AnnotationStroke>,
     penEnabled: Boolean,
     modifier: Modifier = Modifier,
-    background: Color = Color.White,
+    background: Color = Color(rules.paper),
     rules: RenderRules = RenderRules.PRINT,
     syncBridge: AnnotationSyncBridge? = null,
     onStrokeCommitted: (AnnotationStroke) -> Unit = {},
@@ -66,6 +68,7 @@ fun AnnotatedPageView(
     val font = rememberMusicFont()
     val renderer = remember(rules, font) { ScoreRenderer(rules, font) }
     val page = layout.pages.getOrNull(pageIndex)
+    val darkPaper = background.luminance() < 0.5f
     // pointerInput 协程的生命周期跨越多次重组，回调与笔画列表必须读最新值，
     // 否则连续两笔会拿到同一个 nextStrokeId（旧闭包里的 strokes 少一笔）。
     val latestStrokes by rememberUpdatedState(strokes)
@@ -178,9 +181,9 @@ fun AnnotatedPageView(
         if (page == null) return@Canvas
         // 变换只从渲染层回传处取：不按屏幕宽高、DPR 或逻辑尺寸自行推算。
         val xform = renderer.currentTransform()
-        drawStrokes(strokes, pageIndex, layout, xform)
+        drawStrokes(strokes, pageIndex, layout, xform, darkPaper)
         liveStroke?.let { active ->
-            drawStroke(active, layout, pageIndex, xform)
+            drawStroke(active, layout, pageIndex, xform, darkPaper)
         }
     }
     }
@@ -194,10 +197,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStrokes(
     pageIndex: Int,
     layout: LayoutResult,
     xform: Transform,
+    darkPaper: Boolean,
 ) {
     for (stroke in strokes) {
         if (stroke.anchor.pageIndex != pageIndex) continue
-        drawStroke(stroke, layout, pageIndex, xform)
+        drawStroke(stroke, layout, pageIndex, xform, darkPaper)
     }
 }
 
@@ -206,6 +210,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStroke(
     layout: LayoutResult,
     pageIndex: Int,
     xform: Transform,
+    darkPaper: Boolean,
 ) {
     if (stroke.anchor.pageIndex != pageIndex) return
     val glyph = AnnotationAnchors.resolve(layout, stroke.anchor) ?: return
@@ -220,7 +225,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStroke(
         if (index == 0) path.moveTo(deviceX, deviceY) else path.lineTo(deviceX, deviceY)
     }
     val width = (stroke.widthLogical * xform.scale_x).toFloat().coerceAtLeast(1f)
-    val color = Color(stroke.colorArgb)
+    // 批注是用户数据：只换显示墨色，不把提亮后的值写回 .msa。
+    val color = annotationInkOnPaper(stroke.colorArgb, darkPaper)
     if (stroke.points.size == 1) {
         val offset = stroke.points[0]
         drawCircle(

@@ -52,7 +52,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guitarscore.app.ACCENT
+import com.guitarscore.app.AppColors
 import com.guitarscore.app.CARD
+import com.guitarscore.app.DARK_PAPER_RASTER_FILTER
 import com.guitarscore.app.DISABLED_BG
 import com.guitarscore.app.DISABLED_FG
 import com.guitarscore.app.ERROR
@@ -60,7 +62,7 @@ import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
 import com.guitarscore.app.ON_ACCENT
 import com.guitarscore.app.PAPER
-import com.guitarscore.app.PaperWorkbench
+import com.guitarscore.app.scorePaperFor
 import com.guitarscore.app.SOFT_BG
 import com.guitarscore.app.SOFT_FG
 import com.guitarscore.app.SUCCESS
@@ -239,9 +241,8 @@ internal fun ProofreadingScreen(
             is OmrUiState.Running -> RunningPanel(state)
             is OmrUiState.QualityGate -> QualityGatePanel(state, onReprocessPage = onReprocessPage)
             is OmrUiState.Failed -> FailedPanel(state, onRetry = onRetry, onBack = onBack)
-            // R12：外面的标题/状态是一般界面，跟随明暗；白纸校对台本身固定浅色，
-            // 像一张放在深色桌面上的纸。只有校对台这一块把语义色锁回浅色。
-            is OmrUiState.Ready -> PaperWorkbench {
+            // 深色外观下整张校对谱换成纯黑纸白谱（五线谱 / 六线谱 / 编辑浮层）。
+            is OmrUiState.Ready -> {
                 DirectProofreadingPanel(
                     state = state,
                     onSetNoteDuration = onSetNoteDuration,
@@ -364,6 +365,7 @@ private fun pageQualityHint(code: PageQualityCode): String = when (code) {
 private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (Int) -> Unit) {
     val inspection = state.inspection
     val quality = inspection.quality
+    val dark = AppColors.dark
     Row(
         modifier = Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -373,7 +375,7 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
                 .weight(1.15f)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(16.dp))
-                .background(CARD)
+                .background(if (dark) scorePaperFor(true) else CARD)
                 .padding(10.dp),
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -385,6 +387,7 @@ private fun QualityGatePanel(state: OmrUiState.QualityGate, onReprocessPage: (In
                     image = inspection.decoded.bitmap,
                     dstOffset = IntOffset(rect.left.roundToInt(), rect.top.roundToInt()),
                     dstSize = IntSize(rect.width.roundToInt(), rect.height.roundToInt()),
+                    colorFilter = if (dark) DARK_PAPER_RASTER_FILTER else null,
                 )
             }
         }

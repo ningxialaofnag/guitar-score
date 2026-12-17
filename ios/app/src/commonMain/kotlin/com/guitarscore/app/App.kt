@@ -94,7 +94,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditPanel
 import com.guitarscore.ui.edit.FingeringEditRow
-import com.guitarscore.ui.render.RenderRules
 import com.guitarscore.app.audio.AcousticLoopbackResult
 import com.guitarscore.app.audio.AudioCaptureSession
 import com.guitarscore.app.audio.CaptureSnapshot
@@ -3467,7 +3466,6 @@ private fun ReaderScreen(
 
     val loaded = document
     if (performanceMode && loaded != null) {
-        PaperWorkbench {
         PerformanceScreen(
             entry = entry,
             performance = loaded.performance,
@@ -3479,7 +3477,6 @@ private fun ReaderScreen(
             onOpenMetronome = onOpenMetronome,
             onExit = { performanceMode = false },
         )
-        }
         return
     }
 
@@ -4113,6 +4110,15 @@ private fun PagePane(
     /** 原乐谱/队列浮层盖住时，连双指缩放也不传给被盖住的谱面。 */
     gestureEnabled: Boolean = true,
 ) {
+    // 深色外观下谱纸纯黑、谱面纯白：阅读、批注、实时校准共用这一张纸和一套笔色。
+    val colors = AppColors
+    val darkPaper = colors.dark
+    val scoreRules = scoreRulesFor(darkPaper, showTabRhythm)
+    val scorePaper = Color(scoreRules.paper)
+    val playheadColor = if (darkPaper) Color(0xE6FFFFFF) else CURSOR_COLOR
+    val practicePlayheadColor = if (darkPaper) Color(0xE6FFFFFF) else PRACTICE_CURSOR_COLOR
+    val missedMarkColor = if (darkPaper) Color.White else colors.warning
+    val errorMarkColor = if (darkPaper) Color.White else colors.error
     val pageAspect = (document.layout.viewport.width_px / document.layout.viewport.height_px).toFloat()
     val safeIndex = pageIndex.coerceIn(0, (document.pageCount - 1).coerceAtLeast(0))
     // 一页按整宽画、纵向可滚（整页 1032×1376 放不进 iPad 竖屏可用高度）；
@@ -4251,7 +4257,8 @@ private fun PagePane(
                     pageIndex = safeIndex,
                     strokes = annotationStrokes,
                     penEnabled = annotationMode,
-                    rules = RenderRules.PRINT.copy(show_tab_rhythm = showTabRhythm),
+                    background = scorePaper,
+                    rules = scoreRules,
                     modifier = Modifier.matchParentSize(),
                     syncBridge = syncBridge,
                     onStrokeCommitted = onStrokeCommitted,
@@ -4281,7 +4288,7 @@ private fun PagePane(
                         // 产品化 R1：停止/未播放时不画光标。停在首音的一道红线会被读成错误标记。
                         if (player != null && player.isPlaying) {
                             val linearIndex = player.cursorLinearIndex()
-                            if (linearIndex >= 0) drawCursorAt(linearIndex, CURSOR_COLOR)
+                            if (linearIndex >= 0) drawCursorAt(linearIndex, playheadColor)
                         }
                         if (practiceLive != null) {
                             val live = practiceLive.invoke()
@@ -4294,18 +4301,17 @@ private fun PagePane(
                                     val x = document.layout.eventX(mark.linearIndex).toFloat() * scale
                                     val y = (system.y_top.toFloat() - 8f) * scale
                                     drawCircle(
-                                        // 这两种圆点画在白色谱纸上，固定用浅底上对比足够的深色，
-                                        // 不跟深色界面的浅色文字色走。
+                                        // 圆点颜色跟随同一套纸墨主题：浅色纸用深色，暗纸用亮警告/亮红。
                                         color = if (mark.judgement == Judgement.MISSED) {
-                                            LightAppPalette.warning
+                                            missedMarkColor
                                         } else {
-                                            LightAppPalette.error
+                                            errorMarkColor
                                         },
                                         radius = 3.5f * scale,
                                         center = Offset(x, y),
                                     )
                                 }
-                                live.cursorLinearIndex?.let { drawCursorAt(it, PRACTICE_CURSOR_COLOR) }
+                                live.cursorLinearIndex?.let { drawCursorAt(it, practicePlayheadColor) }
                             }
                         }
                     }

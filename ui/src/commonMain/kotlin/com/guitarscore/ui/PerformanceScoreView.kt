@@ -62,8 +62,8 @@ import com.guitarscore.ui.render.MusicFont
  *   不一致时视图按 `layout` 夹住，不崩。
  * @param modifier 外部布局修饰符（尺寸由宿主给）。
  * @param rules 展示层规则（可见行数、淡出、高亮、动画时长）。
- * @param renderRules 绘制规则（线粗、字体尺度、颜色）；默认印刷白纸黑墨。
- * @param background 视图背景色；淡出层假设浅色纸（默认白）。
+ * @param renderRules 绘制规则（线粗、字体尺度、颜色）；浅色默认印刷白纸黑墨，深色传 [RenderRules.DARK]。
+ * @param background 视图背景色；默认取 `renderRules.paper`，淡出层的纸色必须与它一致。
  * @param font 可注入字体（测试/离屏）；null 时加载随包 Bravura。
  */
 @Composable
@@ -73,7 +73,7 @@ fun PerformanceScoreView(
     modifier: Modifier = Modifier,
     rules: PerformanceViewRules = PerformanceViewRules.DEFAULT,
     renderRules: RenderRules = RenderRules.PRINT,
-    background: Color = Color.White,
+    background: Color = Color(renderRules.paper),
     font: MusicFont? = null,
 ) {
     // 无条件调用，避免「font 由 null 变非 null」时组合槽位数量变化（Compose 的规则）。
