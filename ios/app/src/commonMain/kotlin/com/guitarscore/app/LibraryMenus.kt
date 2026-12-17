@@ -26,11 +26,13 @@ import androidx.compose.ui.unit.sp
 
 /**
  * 整改 F-1：乐谱库长按菜单的命令。对 forScore 的取舍是只保留我们真有的动作：
- * 用户指法谱「打开 / 导出 / 删除」，内置示范曲只「打开」，原乐谱「打开 / 识别 / 导出 / 删除」。
+ * 指法谱与原谱都能从曲库长按直接「加入曲目单…」，不用先绕到曲目单里
+ * 再从整座曲库挑一遍。用户指法谱另有信息 / 导出 / 删除，原谱另有识别 / 导出 / 删除。
  * 单独的纯函数便于单测，界面只按命令顺序出按钮。
  */
 internal enum class LibraryMenuCommand(val label: String) {
     OPEN("打开"),
+    ADD_TO_SETLIST("加入曲目单…"),
     EDIT_INFO("乐谱信息…"),
     RECOGNIZE("识别"),
     EXPORT("导出"),
@@ -41,16 +43,18 @@ internal fun scoreMenuCommands(entry: LibraryEntry): List<LibraryMenuCommand> =
     if (entry.source == LibrarySource.USER) {
         listOf(
             LibraryMenuCommand.OPEN,
+            LibraryMenuCommand.ADD_TO_SETLIST,
             LibraryMenuCommand.EDIT_INFO,
             LibraryMenuCommand.EXPORT,
             LibraryMenuCommand.DELETE,
         )
     } else {
-        listOf(LibraryMenuCommand.OPEN)
+        listOf(LibraryMenuCommand.OPEN, LibraryMenuCommand.ADD_TO_SETLIST)
     }
 
 internal fun originalMenuCommands(): List<LibraryMenuCommand> = listOf(
     LibraryMenuCommand.OPEN,
+    LibraryMenuCommand.ADD_TO_SETLIST,
     LibraryMenuCommand.RECOGNIZE,
     LibraryMenuCommand.EXPORT,
     LibraryMenuCommand.DELETE,

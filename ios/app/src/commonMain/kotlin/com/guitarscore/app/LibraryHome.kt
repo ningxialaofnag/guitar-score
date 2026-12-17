@@ -62,6 +62,7 @@ import com.guitarscore.contract.LayoutResult
 import com.guitarscore.app.omr.QueuedProofreading
 import com.guitarscore.ui.ScorePageView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -110,6 +111,8 @@ internal fun LibraryHome(
     sort: LibrarySort,
     onSortChange: (LibrarySort) -> Unit,
     metadataOverrides: Map<String, ScoreMetadataOverride>,
+    setlists: List<Setlist>,
+    onSetlistsChange: (List<Setlist>) -> Unit,
     onSaveScoreInfo: (id: String, title: String, composer: String) -> Unit,
     onResetScoreInfo: (id: String) -> Unit,
     view: LibraryView,
@@ -172,14 +175,22 @@ internal fun LibraryHome(
     var editingInfo by remember { mutableStateOf<LibraryEntry?>(null) }
     var addMenuVisible by remember { mutableStateOf(false) }
     var sortMenuVisible by remember { mutableStateOf(false) }
+    var setlistTarget by remember { mutableStateOf<LibrarySetlistTarget?>(null) }
+    var setlistNotice by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(setlistNotice) {
+        val notice = setlistNotice ?: return@LaunchedEffect
+        delay(3500)
+        if (setlistNotice == notice) setlistNotice = null
+    }
 
     PlatformBackHandler(
         enabled = menuScore != null || menuOriginal != null || addMenuVisible ||
             sortMenuVisible || deletingScore != null || deletingOriginal != null ||
-            editingInfo != null,
+            editingInfo != null || setlistTarget != null,
     ) {
         when {
             editingInfo != null -> editingInfo = null
+            setlistTarget != null -> setlistTarget = null
             deletingScore != null -> deletingScore = null
             deletingOriginal != null -> deletingOriginal = null
             menuScore != null -> menuScore = null
@@ -289,6 +300,13 @@ internal fun LibraryHome(
                         fontSize = 13.sp,
                         color = if (exportFailed) ERROR else ACCENT,
                     ),
+                )
+            }
+            setlistNotice?.let { message ->
+                Spacer(Modifier.height(8.dp))
+                BasicText(
+                    text = message,
+                    style = TextStyle(fontSize = 13.sp, color = ACCENT),
                 )
             }
 
@@ -429,6 +447,10 @@ internal fun LibraryHome(
                         onClick = {
                             when (command) {
                                 LibraryMenuCommand.OPEN -> onOpen(entry)
+                                LibraryMenuCommand.ADD_TO_SETLIST -> setlistTarget = LibrarySetlistTarget(
+                                    memberId = entry.id,
+                                    title = libraryCardTitle(entry, translationMode, trans),
+                                )
                                 LibraryMenuCommand.EDIT_INFO -> editingInfo = entry
                                 LibraryMenuCommand.RECOGNIZE -> Unit
                                 LibraryMenuCommand.EXPORT -> onExport(entry)
@@ -451,6 +473,10 @@ internal fun LibraryHome(
                         onClick = {
                             when (command) {
                                 LibraryMenuCommand.OPEN -> onOpenOriginal(original)
+                                LibraryMenuCommand.ADD_TO_SETLIST -> setlistTarget = LibrarySetlistTarget(
+                                    memberId = setlistOriginalMemberId(original.id),
+                                    title = originalCardTitle(original),
+                                )
                                 LibraryMenuCommand.RECOGNIZE -> onRecognizeOriginal(original)
                                 LibraryMenuCommand.EXPORT -> onExportOriginal(original)
                                 LibraryMenuCommand.DELETE -> deletingOriginal = original
@@ -525,6 +551,15 @@ internal fun LibraryHome(
                     editingInfo = null
                     onResetScoreInfo(entry.id)
                 },
+            )
+        }
+        setlistTarget?.let { target ->
+            LibraryAddToSetlistDialog(
+                target = target,
+                setlists = setlists,
+                onSetlistsChange = onSetlistsChange,
+                onNotice = { setlistNotice = it },
+                onDismiss = { setlistTarget = null },
             )
         }
     }

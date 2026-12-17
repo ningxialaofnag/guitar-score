@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * F-1 长按菜单的项数与顺序：用户谱、内置谱、原乐谱三类是界面唯一来源，
+ * F-1 / R27 长按菜单的项数与顺序：用户谱、内置谱、原乐谱三类是界面唯一来源，
  * 避免以后在 Compose 代码里各写一份后漏项。
  */
 class LibraryMenuTest {
@@ -21,6 +21,7 @@ class LibraryMenuTest {
         assertEquals(
             listOf(
                 LibraryMenuCommand.OPEN,
+                LibraryMenuCommand.ADD_TO_SETLIST,
                 LibraryMenuCommand.EDIT_INFO,
                 LibraryMenuCommand.EXPORT,
                 LibraryMenuCommand.DELETE,
@@ -30,8 +31,11 @@ class LibraryMenuTest {
     }
 
     @Test
-    fun bundledScoreOnlyOpens() {
-        assertEquals(listOf(LibraryMenuCommand.OPEN), scoreMenuCommands(entry(LibrarySource.BUNDLED)))
+    fun bundledScoreCanOpenOrJoinASetlist() {
+        assertEquals(
+            listOf(LibraryMenuCommand.OPEN, LibraryMenuCommand.ADD_TO_SETLIST),
+            scoreMenuCommands(entry(LibrarySource.BUNDLED)),
+        )
     }
 
     @Test
@@ -39,6 +43,7 @@ class LibraryMenuTest {
         assertEquals(
             listOf(
                 LibraryMenuCommand.OPEN,
+                LibraryMenuCommand.ADD_TO_SETLIST,
                 LibraryMenuCommand.RECOGNIZE,
                 LibraryMenuCommand.EXPORT,
                 LibraryMenuCommand.DELETE,

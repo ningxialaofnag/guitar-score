@@ -609,7 +609,7 @@ private fun SetlistStepButton(
 }
 
 @Composable
-private fun SetlistTextButton(
+internal fun SetlistTextButton(
     label: String,
     primary: Boolean,
     onClick: () -> Unit,
@@ -755,7 +755,7 @@ private fun SetlistAddScoresDialog(
 }
 
 @Composable
-private fun SetlistNameDialog(
+internal fun SetlistNameDialog(
     title: String,
     note: String,
     initialName: String,

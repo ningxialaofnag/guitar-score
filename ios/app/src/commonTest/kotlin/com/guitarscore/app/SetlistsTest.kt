@@ -64,6 +64,25 @@ class SetlistsTest {
     }
 
     @Test
+    fun addingFromLibraryCreatesANewSetlistWithThatScoreAndNothingElse() {
+        val created = addMemberToNewSetlist(sample(), "  周末 演出 ", "original:pdf-a")
+        assertEquals(3, created.size)
+        assertEquals("setlist-4", created.last().id)
+        assertEquals("周末 演出", created.last().name)
+        assertEquals(listOf("original:pdf-a"), created.last().scoreIds)
+        // 原单一个成员都没动。
+        assertEquals(sample(), created.dropLast(1))
+
+        // 空名、重名、空成员都不能偷偷造出一张坏单。
+        assertEquals(sample(), addMemberToNewSetlist(sample(), "  ", "x"))
+        assertEquals(sample(), addMemberToNewSetlist(sample(), "晚间练习", "x"))
+        assertEquals(sample(), addMemberToNewSetlist(sample(), "新单", ""))
+        // 创建后可以继续正常追加第二首，原顺序保留。
+        val withNext = addScoreToSetlist(created, "setlist-4", "score-b")
+        assertEquals(listOf("original:pdf-a", "score-b"), withNext.last().scoreIds)
+    }
+
+    @Test
     fun originalMembersUseAReservedKeyAndKeepTheSameOrderAndPruneRules() {
         val original = setlistOriginalMemberId("f3775a50f84a2665")
         assertEquals("original:f3775a50f84a2665", original)

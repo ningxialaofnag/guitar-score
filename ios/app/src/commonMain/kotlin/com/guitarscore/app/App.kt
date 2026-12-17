@@ -1926,6 +1926,8 @@ private fun GuitarScoreAppContent(
             sort = librarySort,
             onSortChange = { librarySort = it },
             metadataOverrides = metadataOverrides,
+            setlists = setlists,
+            onSetlistsChange = storeSetlists,
             onSaveScoreInfo = { id, title, composer ->
                 val base = allEntries.firstOrNull { it.id == id }
                 if (base != null && base.source == LibrarySource.USER) {

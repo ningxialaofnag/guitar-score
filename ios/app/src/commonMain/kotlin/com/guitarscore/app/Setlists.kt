@@ -126,6 +126,24 @@ internal fun removeScoreFromSetlist(
     }
 }
 
+/**
+ * R27：从曲库长按「加入曲目单…」时新建一张单并把这首歌排为第 1 首。
+ * 名称仍走与曲目单页相同的校验；无效名称或空成员不改原表。
+ */
+internal fun addMemberToNewSetlist(
+    setlists: List<Setlist>,
+    rawName: String,
+    memberId: String,
+): List<Setlist> {
+    if (memberId.isEmpty() || validateSetlistName(rawName, setlists) != null) return setlists
+    val created = Setlist(
+        id = newSetlistId(setlists),
+        name = cleanSetlistName(rawName),
+        scoreIds = listOf(memberId),
+    )
+    return setlists + created
+}
+
 /** 在曲目单内把 [index] 的曲谱移动 [delta] 位（-1 上移 / +1 下移）；越界不改。 */
 internal fun moveSetlistScore(
     setlists: List<Setlist>,
