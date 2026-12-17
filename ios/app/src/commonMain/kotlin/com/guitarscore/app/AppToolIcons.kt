@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,9 +30,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** 节拍器运行中的绿色（原本各页面各写一份字面量）。 */
-internal val TOOL_GREEN = Color(0xFF2E7D32)
-internal val TOOL_AMBER = Color(0xFFB06A00)
+/** 节拍器运行中的绿色（原本各页面各写一份字面量）；随明暗主题调整文字对比度。 */
+internal val TOOL_GREEN: Color @Composable @ReadOnlyComposable get() = AppColors.success
+internal val TOOL_AMBER: Color @Composable @ReadOnlyComposable get() = AppColors.toolAmber
 
 /**
  * 曲库/看谱工具栏上的调音器按钮（T-0303 改版）：图标是音叉，不用文字占位。

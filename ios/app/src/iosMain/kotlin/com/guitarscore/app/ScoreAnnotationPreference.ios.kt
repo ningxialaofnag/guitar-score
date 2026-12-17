@@ -76,6 +76,13 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(page.coerceAtLeast(0).toString(), forKey = originalPageKey(originalId))
     }
 
+    override fun loadAppearance(): String =
+        defaults.stringForKey(APPEARANCE_KEY) ?: AppAppearance.SYSTEM.wire
+
+    override fun saveAppearance(wire: String) {
+        defaults.setObject(wire, forKey = APPEARANCE_KEY)
+    }
+
     private fun originalPageKey(originalId: String): String = ORIGINAL_PAGE_PREFIX + originalId
 
     private companion object {
@@ -86,6 +93,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val LOOP_PLAYBACK_KEY: String = "com.guitarscore.playback.loop"
         const val TRANSLATION_MODE_KEY: String = "com.guitarscore.translation.mode"
         const val TRANSLATION_CACHE_KEY: String = "com.guitarscore.translation.cache"
+        const val APPEARANCE_KEY: String = "com.guitarscore.appearance"
         const val ORIGINAL_PAGE_PREFIX: String = "com.guitarscore.original.page."
     }
 }

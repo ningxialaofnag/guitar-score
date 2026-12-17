@@ -141,14 +141,6 @@ import kotlin.time.TimeSource
  * 任何坐标/指法/音高都不在这里算——那些全在 core/ 与 LayoutResult 里。
  */
 
-internal val PAPER = Color(0xFFFAF7F0)
-internal val INK = Color(0xFF2B2A26)
-internal val MUTED = Color(0xFF8A8375)
-internal val ACCENT = Color(0xFF7A5C3E)
-internal val CARD = Color(0xFFFFFFFF)
-internal val DISABLED_BG = Color(0xFFE7E0D2)
-internal val DISABLED_FG = Color(0xFFB0A897)
-
 /**
  * 启动参数的解析：`--open <曲库 id>` 直接打开某首曲子（默认停在曲库）。
  *
@@ -389,6 +381,10 @@ private sealed interface OmrPendingLeave {
  * 启动时先把平台暂存区（iOS 的 Documents/Inbox）里的文件转正，再扫描用户曲库；解析和
  * 装载全部放在 [Dispatchers.Default]，主线程只负责状态。
  */
+/**
+ * 产品化 R9：根组合持有外观选择，先用 [AppTheme] 提供整套语义色，再进入原来的曲库/看谱流程。
+ * 选择的持久化与设置页共用 [ScoreAnnotationSettings.loadAppearance]/saveAppearance。
+ */
 @Composable
 fun GuitarScoreApp(
     initialScoreId: String? = null,
@@ -420,6 +416,88 @@ fun GuitarScoreApp(
     initialTunerDemoCents: Double? = null,
     initialMetronome: Boolean = false,
     initialMetronomeStart: Boolean = false,
+
+) {
+    val appearanceSettings = remember { platformScoreAnnotationSettings() }
+    var appearance by remember {
+        mutableStateOf(appAppearanceFromWire(appearanceSettings.loadAppearance()))
+    }
+    AppTheme(appearance) {
+        GuitarScoreAppContent(
+            initialScoreId = initialScoreId,
+            autoplay = autoplay,
+            initialPerformance = initialPerformance,
+            initialPerformanceLocked = initialPerformanceLocked,
+            initialAnnotation = initialAnnotation,
+            initialAnnotationDemo = initialAnnotationDemo,
+            initialZoom = initialZoom,
+            initialEdit = initialEdit,
+            initialEditDemo = initialEditDemo,
+            initialAudioCheck = initialAudioCheck,
+            initialAudioCheckStart = initialAudioCheckStart,
+            initialLoopbackCheck = initialLoopbackCheck,
+            initialPractice = initialPractice,
+            initialPage = initialPage,
+            initialOmrDemo = initialOmrDemo,
+            initialOmrPage = initialOmrPage,
+            initialOmrPreview = initialOmrPreview,
+            initialOmrPreviewAuto = initialOmrPreviewAuto,
+            initialImportChooser = initialImportChooser,
+            initialImportSource = initialImportSource,
+            initialScanDemo = initialScanDemo,
+            initialOriginalDemo = initialOriginalDemo,
+            initialSettings = initialSettings,
+            initialAnnotationLevel = initialAnnotationLevel,
+            initialAbout = initialAbout,
+            initialTuner = initialTuner,
+            initialTunerDemoCents = initialTunerDemoCents,
+            initialMetronome = initialMetronome,
+            initialMetronomeStart = initialMetronomeStart,
+            appearance = appearance,
+            onSelectAppearance = { next ->
+                if (next != appearance) {
+                    appearance = next
+                    appearanceSettings.saveAppearance(next.wire)
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun GuitarScoreAppContent(
+    initialScoreId: String? = null,
+    autoplay: Boolean = false,
+    initialPerformance: Boolean = false,
+    initialPerformanceLocked: Boolean = false,
+    initialAnnotation: Boolean = false,
+    initialAnnotationDemo: Boolean = false,
+    initialZoom: Float = 1.0f,
+    initialEdit: Boolean = false,
+    initialEditDemo: Boolean = false,
+    initialAudioCheck: Boolean = false,
+    initialAudioCheckStart: Boolean = false,
+    initialLoopbackCheck: Boolean = false,
+    initialPractice: Boolean = false,
+    initialPage: Int = 0,
+    initialOmrDemo: Boolean = false,
+    initialOmrPage: Int = 0,
+    initialOmrPreview: Boolean = false,
+    initialOmrPreviewAuto: Boolean = false,
+    initialImportChooser: Boolean = false,
+    initialImportSource: RecognitionSource? = null,
+    initialScanDemo: Boolean = false,
+    initialOriginalDemo: String? = null,
+    initialSettings: Boolean = false,
+    initialAnnotationLevel: AnnotationLevel? = null,
+    initialAbout: Boolean = false,
+    initialTuner: Boolean = false,
+    initialTunerDemoCents: Double? = null,
+    initialMetronome: Boolean = false,
+    initialMetronomeStart: Boolean = false,
+
+    appearance: AppAppearance,
+    onSelectAppearance: (AppAppearance) -> Unit,
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val originalLibrary = remember { OriginalLibrary(platformOriginalScoreStore()) }
@@ -1108,6 +1186,8 @@ fun GuitarScoreApp(
             backupMessage = backupMessage,
             onExportBackup = exportBackup,
             onRestoreBackup = restoreBackup,
+            appearance = appearance,
+            onSelectAppearance = onSelectAppearance,
             onAbout = { showAbout = true },
             onBack = { showSettings = false },
         )
@@ -1130,6 +1210,7 @@ fun GuitarScoreApp(
     val activeOmr = omrState
     if (activeOmr != null) {
         Box(Modifier.fillMaxSize()) {
+        PaperWorkbench {
         ProofreadingScreen(
             state = activeOmr,
             onCancel = {
@@ -1560,6 +1641,7 @@ fun GuitarScoreApp(
             },
             showTabRhythm = showTabRhythm,
         )
+        }
         val pending = pendingOmrLeave
         if (pending != null && activeOmr is OmrUiState.Ready) {
             val title: String
@@ -2024,7 +2106,7 @@ fun GuitarScoreApp(
                             text = originalLoadError?.let { "原乐谱读取失败：$it" } ?: "正在读取原乐谱…",
                             style = TextStyle(
                                 fontSize = 16.sp,
-                                color = if (originalLoadError != null) Color(0xFFB3261E) else MUTED,
+                                color = if (originalLoadError != null) ERROR else MUTED,
                             ),
                         )
                         BasicText(
@@ -2103,13 +2185,14 @@ private fun RecognitionImportScreen(
             .background(PAPER)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
+        val ink = INK
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 10.dp, end = 24.dp, top = 6.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(INK) }
+            ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(ink) }
             BasicText(
                 text = "识别导入",
                 style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),
@@ -2164,7 +2247,7 @@ private fun RecognitionImportScreen(
                     Spacer(Modifier.height(12.dp))
                     BasicText(
                         text = error,
-                        style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)),
+                        style = TextStyle(fontSize = 13.sp, color = ERROR),
                     )
                 }
                 Spacer(Modifier.height(18.dp))
@@ -2192,7 +2275,7 @@ private fun RecognitionImportScreen(
                             .background(ACCENT)
                             .clickable { onQueueFile(true) }
                             .padding(horizontal = 14.dp, vertical = 9.dp),
-                        style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
+                        style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ON_ACCENT),
                     )
                 }
                 Spacer(Modifier.height(14.dp))
@@ -2258,8 +2341,8 @@ private fun AudioCheckScreen(
         CaptureStatus.ERROR -> "出错"
     }
     val statusColor = when (snap.status) {
-        CaptureStatus.RUNNING -> Color(0xFF2E7D32)
-        CaptureStatus.ERROR -> Color(0xFFB3261E)
+        CaptureStatus.RUNNING -> SUCCESS
+        CaptureStatus.ERROR -> ERROR
         else -> MUTED
     }
     val level = ((snap.inputLevel.rmsDbfs + 60.0) / 60.0).coerceIn(0.0, 1.0).toFloat()
@@ -2329,7 +2412,7 @@ private fun AudioCheckScreen(
                     modifier = Modifier
                         .fillMaxWidth(level)
                         .fillMaxHeight()
-                        .background(if (snap.inputLevel.peakDbfs > -3.0) Color(0xFFB3261E) else ACCENT),
+                        .background(if (snap.inputLevel.peakDbfs > -3.0) ERROR_FILL else ACCENT),
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -2344,7 +2427,7 @@ private fun AudioCheckScreen(
                     text = snap.message.orEmpty(),
                     style = TextStyle(
                         fontSize = 13.sp,
-                        color = if (snap.status == CaptureStatus.ERROR) Color(0xFFB3261E) else ACCENT,
+                        color = if (snap.status == CaptureStatus.ERROR) ERROR else ACCENT,
                     ),
                 )
             }
@@ -2478,7 +2561,7 @@ private fun AudioCheckScreen(
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (loopbackRunning) DISABLED_FG else Color.White,
+                            color = if (loopbackRunning) DISABLED_FG else ON_ACCENT,
                         ),
                     )
                 }
@@ -2517,7 +2600,7 @@ private fun AudioCheckScreen(
                 style = TextStyle(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (canAct) Color.White else DISABLED_FG,
+                    color = if (canAct) ON_ACCENT else DISABLED_FG,
                 ),
             )
             Spacer(Modifier.width(12.dp))
@@ -2559,8 +2642,8 @@ private fun PracticeSidePanel(
         CaptureStatus.ERROR -> "没有听到声音"
     }
     val statusColor = when (status) {
-        CaptureStatus.RUNNING -> Color(0xFF2E7D32)
-        CaptureStatus.ERROR -> Color(0xFFB3261E)
+        CaptureStatus.RUNNING -> SUCCESS
+        CaptureStatus.ERROR -> ERROR
         else -> MUTED
     }
 
@@ -2605,7 +2688,7 @@ private fun PracticeSidePanel(
                 text = message,
                 style = TextStyle(
                     fontSize = 12.sp,
-                    color = if (status == CaptureStatus.ERROR) Color(0xFFB3261E) else ACCENT,
+                    color = if (status == CaptureStatus.ERROR) ERROR else ACCENT,
                 ),
             )
         }
@@ -2666,7 +2749,7 @@ private fun PracticeSidePanel(
                     text = message,
                     style = TextStyle(
                         fontSize = 11.sp,
-                        color = if (transcriptionIsError) Color(0xFFB3261E) else ACCENT,
+                        color = if (transcriptionIsError) ERROR else ACCENT,
                         lineHeight = 16.sp,
                     ),
                 )
@@ -2737,7 +2820,7 @@ private fun PracticeLiveView(live: PracticeLiveSnapshot) {
         Spacer(Modifier.height(6.dp))
         BasicText(
             text = "这一段弹得比较快，只判断是否跟上拍子，不判音高。",
-            style = TextStyle(fontSize = 12.sp, color = Color(0xFFE08A1E)),
+            style = TextStyle(fontSize = 12.sp, color = WARNING),
         )
     }
 }
@@ -2778,7 +2861,7 @@ private fun PracticeReportView(
         Spacer(Modifier.height(4.dp))
         BasicText(
             text = "有些段落弹得较快，只判断是否跟上拍子，不判音高。",
-            style = TextStyle(fontSize = 12.sp, color = Color(0xFFE08A1E)),
+            style = TextStyle(fontSize = 12.sp, color = WARNING),
         )
     }
     Spacer(Modifier.height(10.dp))
@@ -2811,9 +2894,9 @@ private fun PracticeReportView(
 @Composable
 private fun PracticeMeasureRow(measure: MeasureDigest) {
     val color = when {
-        measure.problemNotes > 0 -> Color(0xFFB3261E)
+        measure.problemNotes > 0 -> ERROR
         measure.undetermined > 0 -> ACCENT
-        else -> Color(0xFF2E7D32)
+        else -> SUCCESS
     }
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
@@ -2852,7 +2935,7 @@ private fun PanelButton(label: String, enabled: Boolean, onClick: () -> Unit) {
         style = TextStyle(
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
-            color = if (enabled) Color.White else DISABLED_FG,
+            color = if (enabled) ON_ACCENT else DISABLED_FG,
         ),
     )
 }
@@ -2865,11 +2948,12 @@ private fun judgementLabel(judgement: Judgement): String = when (judgement) {
     Judgement.UNDETERMINED -> "无法判定"
 }
 
+@Composable
 private fun judgementColor(judgement: Judgement): Color = when (judgement) {
-    Judgement.CORRECT -> Color(0xFF2E7D32)
-    Judgement.WRONG -> Color(0xFFB3261E)
-    Judgement.MISSED -> Color(0xFFE08A1E)
-    Judgement.EXTRA -> Color(0xFFE08A1E)
+    Judgement.CORRECT -> SUCCESS
+    Judgement.WRONG -> ERROR
+    Judgement.MISSED -> WARNING
+    Judgement.EXTRA -> WARNING
     Judgement.UNDETERMINED -> MUTED
 }
 
@@ -3310,6 +3394,7 @@ private fun ReaderScreen(
 
     val loaded = document
     if (performanceMode && loaded != null) {
+        PaperWorkbench {
         PerformanceScreen(
             entry = entry,
             performance = loaded.performance,
@@ -3321,6 +3406,7 @@ private fun ReaderScreen(
             onOpenMetronome = onOpenMetronome,
             onExit = { performanceMode = false },
         )
+        }
         return
     }
 
@@ -3572,7 +3658,7 @@ private fun ReaderScreen(
                 )
                 error != null -> BasicText(
                     text = "加载失败：$error",
-                    style = TextStyle(fontSize = 15.sp, color = Color(0xFFB3261E)),
+                    style = TextStyle(fontSize = 15.sp, color = ERROR),
                 )
                 doc != null -> {
                     val page: @Composable (Int) -> Unit = { pageToDraw ->
@@ -4135,10 +4221,12 @@ private fun PagePane(
                                     val x = document.layout.eventX(mark.linearIndex).toFloat() * scale
                                     val y = (system.y_top.toFloat() - 8f) * scale
                                     drawCircle(
+                                        // 这两种圆点画在白色谱纸上，固定用浅底上对比足够的深色，
+                                        // 不跟深色界面的浅色文字色走。
                                         color = if (mark.judgement == Judgement.MISSED) {
-                                            Color(0xFFE08A1E)
+                                            LightAppPalette.warning
                                         } else {
-                                            Color(0xFFB3261E)
+                                            LightAppPalette.error
                                         },
                                         radius = 3.5f * scale,
                                         center = Offset(x, y),
@@ -4179,7 +4267,7 @@ private fun EditSidePanel(
             modifier = Modifier
                 .width(300.dp)
                 .fillMaxHeight()
-                .background(Color(0xFFF7F5EF))
+                .background(PANEL_BG)
                 .padding(12.dp),
         ) {
             BasicText(
@@ -4269,11 +4357,11 @@ private fun ToolButton(
     val background = when {
         !enabled -> DISABLED_BG
         active -> ACCENT
-        else -> Color(0xFFF0E9DB)
+        else -> CONTROL_BG
     }
     val foreground = when {
         !enabled -> DISABLED_FG
-        active -> Color.White
+        active -> ON_ACCENT
         else -> INK
     }
     BasicText(

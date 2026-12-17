@@ -69,6 +69,14 @@ interface ScoreAnnotationSettings {
     fun loadOriginalPage(originalId: String): Int = 0
 
     fun saveOriginalPage(originalId: String, page: Int) {}
+
+    /**
+     * 产品化 R9：界面明暗。存 [AppAppearance.wire]；从未设置过时跟随系统，
+     * 未知值同样回退跟随系统（设置存储被改坏也不应锁死外观）。
+     */
+    fun loadAppearance(): String = AppAppearance.SYSTEM.wire
+
+    fun saveAppearance(wire: String) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -132,12 +140,14 @@ class InMemoryScoreAnnotationSettings(
     initialTranslationCache: Map<String, MetadataTranslation> = emptyMap(),
     initialDefaultSpeed: Double = 1.0,
     initialLoopPlayback: Boolean = false,
+    initialAppearance: AppAppearance = AppAppearance.SYSTEM,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
     private var keepAwake: Boolean = initialKeepAwake
     private var defaultSpeed: Double = initialDefaultSpeed
     private var loopPlayback: Boolean = initialLoopPlayback
+    private var appearance: String = initialAppearance.wire
     private var translationMode: String = initialTranslationMode.wire
     private var translationCache: String? = run {
         val text = encodeMetadataTranslationCache(initialTranslationCache)
@@ -173,6 +183,12 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveLoopPlayback(enabled: Boolean) {
         loopPlayback = enabled
+    }
+
+    override fun loadAppearance(): String = appearance
+
+    override fun saveAppearance(wire: String) {
+        appearance = wire
     }
 
     override fun loadTranslationMode(): String = translationMode

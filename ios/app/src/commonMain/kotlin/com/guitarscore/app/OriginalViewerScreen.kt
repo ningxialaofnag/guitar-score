@@ -116,13 +116,14 @@ internal fun OriginalViewerScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
             if (chromeVisible) {
+                val ink = INK
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(INK) }
+                    ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(ink) }
                     BasicText(
                         text = displayName,
                         modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
@@ -137,10 +138,10 @@ internal fun OriginalViewerScreen(
                             .background(ACCENT)
                             .clickable { onRecognizeThisPage(page) }
                             .padding(horizontal = 16.dp, vertical = 9.dp),
-                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White),
+                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ON_ACCENT),
                         maxLines = 1,
                     )
-                    ChromeIconButton(onClick = { moreVisible = true }, description = "更多") { drawChromeMore(INK) }
+                    ChromeIconButton(onClick = { moreVisible = true }, description = "更多") { drawChromeMore(ink) }
                 }
                 exportMessage?.let { message ->
                     BasicText(
@@ -184,7 +185,7 @@ internal fun OriginalViewerScreen(
                     when {
                         displayed == null && error != null -> BasicText(
                             text = "原乐谱页面渲染失败：$error",
-                            style = TextStyle(fontSize = 15.sp, color = Color(0xFFB3261E)),
+                            style = TextStyle(fontSize = 15.sp, color = ERROR),
                             modifier = Modifier.align(Alignment.Center),
                         )
                         displayed == null -> BasicText(
@@ -349,7 +350,7 @@ private fun ViewerBarButton(
         text = text,
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(if (enabled) Color(0xFFF0E9DB) else DISABLED_BG)
+            .background(if (enabled) CONTROL_BG else DISABLED_BG)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         style = TextStyle(
@@ -406,7 +407,7 @@ private fun OriginalPageChooserOverlay(
                                 .weight(1f)
                                 .aspectRatio(1.5f)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (p == page) ACCENT else Color(0xFFF0E9DB))
+                                .background(if (p == page) ACCENT else CONTROL_BG)
                                 .clickable { onSelect(p) },
                             contentAlignment = Alignment.Center,
                         ) {
@@ -415,7 +416,7 @@ private fun OriginalPageChooserOverlay(
                                 style = TextStyle(
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = if (p == page) Color.White else INK,
+                                    color = if (p == page) ON_ACCENT else INK,
                                 ),
                             )
                         }

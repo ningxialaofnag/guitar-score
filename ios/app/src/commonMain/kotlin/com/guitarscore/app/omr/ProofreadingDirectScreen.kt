@@ -2141,6 +2141,7 @@ private fun DirectScorePanel(
     showTabRhythm: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
+    val accentOnPaper = ACCENT
     val score = state.model.score
     val events = remember(score) { scoreEventsById(score) }
     val font = rememberMusicFont()
@@ -2643,7 +2644,7 @@ private fun DirectScorePanel(
                                                 val range = measure?.let { shownRender.measures[it] }
                                                 if (guide != null && range != null) {
                                                     drawLine(
-                                                        color = ACCENT.copy(alpha = 0.85f),
+                                                        color = accentOnPaper.copy(alpha = 0.85f),
                                                         start = Offset(
                                                             (guide * fit).toFloat(),
                                                             (range.systemTop * fit).toFloat(),
@@ -2665,13 +2666,13 @@ private fun DirectScorePanel(
                                             val w = (drag.anchor.width * fit).toFloat() + pad * 2
                                             val h = (drag.anchor.height * fit).toFloat() + pad * 2
                                             drawRoundRect(
-                                                color = ACCENT.copy(alpha = 0.15f),
+                                                color = accentOnPaper.copy(alpha = 0.15f),
                                                 topLeft = Offset(left, top),
                                                 size = Size(w, h),
                                                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),
                                             )
                                             drawRoundRect(
-                                                color = ACCENT,
+                                                color = accentOnPaper,
                                                 topLeft = Offset(left, top),
                                                 size = Size(w, h),
                                                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),

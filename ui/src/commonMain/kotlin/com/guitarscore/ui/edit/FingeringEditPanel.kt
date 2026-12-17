@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +27,71 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+/**
+ * 改指法面板的配色。:ui 不认识应用壳的主题类型，所以由外壳通过
+ * [LocalFingeringEditColors] 注入明暗两套；预览与旧调用默认浅色，行为不变。
+ * 深色值与应用壳的 AppPalette 对齐：same paper/ink/muted/accent 语义。
+ */
+@Immutable
+data class FingeringEditColors(
+    val background: Color,
+    val ink: Color,
+    val muted: Color,
+    val secondary: Color,
+    val rowInk: Color,
+    val listBackground: Color,
+    val divider: Color,
+    val success: Color,
+    val error: Color,
+    val selectedRow: Color,
+    val lockedBackground: Color,
+    val lockIdleBackground: Color,
+    val lockedText: Color,
+    val lockIdleText: Color,
+    val noteInk: Color,
+    val neutralLabel: Color,
+)
+
+val LightFingeringEditColors = FingeringEditColors(
+    background = Color(0xFFF7F5EF),
+    ink = Color(0xFF2B2A26),
+    muted = Color(0xFF6F685B),
+    secondary = Color(0xFF4A463E),
+    rowInk = Color(0xFF3A3A3A),
+    listBackground = Color.White,
+    divider = Color(0xFFD8D2C4),
+    success = Color(0xFF2E7D32),
+    error = Color(0xFFB3261E),
+    selectedRow = Color(0xFFE8E1D0),
+    lockedBackground = Color(0xFF3F5F3F),
+    lockIdleBackground = Color(0xFFE4DED0),
+    lockedText = Color.White,
+    lockIdleText = Color(0xFF3A3A3A),
+    noteInk = Color(0xFF6B5D3E),
+    neutralLabel = Color(0xFF6B5D3E),
+)
+
+val DarkFingeringEditColors = FingeringEditColors(
+    background = Color(0xFF1F1D19),
+    ink = Color(0xFFEDE6D8),
+    muted = Color(0xFFA49A88),
+    secondary = Color(0xFFC9C0B1),
+    rowInk = Color(0xFFDCD5C8),
+    listBackground = Color(0xFF171614),
+    divider = Color(0xFF3D3830),
+    success = Color(0xFF8BD89E),
+    error = Color(0xFFFF8A80),
+    selectedRow = Color(0xFF3B3326),
+    lockedBackground = Color(0xFF2E5B3B),
+    lockIdleBackground = Color(0xFF3A3228),
+    lockedText = Color(0xFFF3EFE3),
+    lockIdleText = Color(0xFFEDE6D8),
+    noteInk = Color(0xFFD3BFA4),
+    neutralLabel = Color(0xFFD3BFA4),
+)
+
+val LocalFingeringEditColors = staticCompositionLocalOf { LightFingeringEditColors }
 
 /**
  * 改指法面板（产品化后的指法编辑层）。
@@ -56,27 +123,28 @@ fun FingeringEditPanel(
     onApply: (FingeringEditOptionView) -> Unit = {},
     onToggleLock: (String) -> Unit = {},
 ) {
+    val colors = LocalFingeringEditColors.current
     val selected = rows.firstOrNull { it.noteId == selectedNoteId }
     val selectedIndex = if (selected == null) -1 else rows.indexOf(selected)
     Column(
         modifier = modifier
             .width(width)
-            .background(Color(0xFFF7F5EF))
+            .background(colors.background)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         BasicText(
             text = "改指法",
-            style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2B2A26)),
+            style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = colors.ink),
         )
         Spacer(Modifier.height(2.dp))
         BasicText(
             text = "点选一个音，再挑一种按法。",
-            style = TextStyle(fontSize = 12.sp, color = Color(0xFF7A7468)),
+            style = TextStyle(fontSize = 12.sp, color = colors.muted),
         )
         Spacer(Modifier.height(10.dp))
         BasicText(
             text = "谱中的音（${rows.size} 个）",
-            style = TextStyle(fontSize = 11.sp, color = Color(0xFF7A7468)),
+            style = TextStyle(fontSize = 11.sp, color = colors.muted),
         )
         Spacer(Modifier.height(4.dp))
         Column(
@@ -84,7 +152,7 @@ fun FingeringEditPanel(
                 .fillMaxWidth()
                 .heightIn(min = 80.dp, max = 260.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color.White)
+                .background(colors.listBackground)
                 .verticalScroll(rememberScrollState()),
         ) {
             for (row in rows) {
@@ -96,25 +164,25 @@ fun FingeringEditPanel(
             }
         }
         Spacer(Modifier.height(10.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFD8D2C4)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.divider))
         Spacer(Modifier.height(8.dp))
 
         if (selected == null) {
             BasicText(
                 text = "在上面点一个音，这里会列出它的按法。",
-                style = TextStyle(fontSize = 12.sp, color = Color(0xFF7A7468)),
+                style = TextStyle(fontSize = 12.sp, color = colors.muted),
             )
             return@Column
         }
 
         BasicText(
             text = "第 ${selectedIndex + 1} 个音 · ${selected.pitchName}",
-            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF2B2A26)),
+            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.ink),
         )
         Spacer(Modifier.height(3.dp))
         BasicText(
             text = noteDetail(selected),
-            style = TextStyle(fontSize = 12.sp, color = Color(0xFF4A463E)),
+            style = TextStyle(fontSize = 12.sp, color = colors.secondary),
         )
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -122,26 +190,26 @@ fun FingeringEditPanel(
             Spacer(Modifier.width(8.dp))
             BasicText(
                 text = if (selected.isLocked) "再改别的音时，这一处不变" else "再做调整时，这个音可以跟着变",
-                style = TextStyle(fontSize = 10.sp, color = Color(0xFF7A7468)),
+                style = TextStyle(fontSize = 10.sp, color = colors.muted),
             )
         }
         if (selected.isUserModified) {
             Spacer(Modifier.height(4.dp))
             BasicText(
                 text = "这个音用的是你选的按法",
-                style = TextStyle(fontSize = 11.sp, color = Color(0xFF2E7D32)),
+                style = TextStyle(fontSize = 11.sp, color = colors.success),
             )
         }
         Spacer(Modifier.height(10.dp))
         BasicText(
             text = "换一种按法",
-            style = TextStyle(fontSize = 11.sp, color = Color(0xFF7A7468)),
+            style = TextStyle(fontSize = 11.sp, color = colors.muted),
         )
         Spacer(Modifier.height(4.dp))
         if (options.isEmpty()) {
             BasicText(
                 text = "这个音没有别的按法。",
-                style = TextStyle(fontSize = 12.sp, color = Color(0xFF7A7468)),
+                style = TextStyle(fontSize = 12.sp, color = colors.muted),
             )
         } else {
             Column(Modifier.fillMaxWidth().heightIn(max = 200.dp).verticalScroll(rememberScrollState())) {
@@ -156,7 +224,7 @@ fun FingeringEditPanel(
                 message,
                 style = TextStyle(
                     fontSize = 11.sp,
-                    color = if (messageIsError) Color(0xFFB3261E) else Color(0xFF2E7D32),
+                    color = if (messageIsError) colors.error else colors.success,
                 ),
             )
         }
@@ -171,10 +239,11 @@ internal fun noteDetail(row: FingeringEditRow): String {
 
 @Composable
 private fun NoteRowHeader(row: FingeringEditRow, selected: Boolean, onClick: () -> Unit) {
+    val colors = LocalFingeringEditColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (selected) Color(0xFFE8E1D0) else Color.Transparent)
+            .background(if (selected) colors.selectedRow else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -185,25 +254,26 @@ private fun NoteRowHeader(row: FingeringEditRow, selected: Boolean, onClick: () 
                 fontSize = 12.sp,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                color = Color(0xFF3A3A3A),
+                color = colors.rowInk,
             ),
         )
         Spacer(Modifier.width(6.dp))
         BasicText(
             "${row.stringNumber} 弦 ${row.fret} 品 · ${row.fingerLabel}",
-            style = TextStyle(fontSize = 12.sp, color = Color(0xFF3A3A3A)),
+            style = TextStyle(fontSize = 12.sp, color = colors.rowInk),
         )
         Spacer(Modifier.weight(1f))
         if (row.isUserModified) {
-            BasicText("已改", style = TextStyle(fontSize = 10.sp, color = Color(0xFF2E7D32)))
+            BasicText("已改", style = TextStyle(fontSize = 10.sp, color = colors.success))
         } else if (row.isLocked) {
-            BasicText("已固定", style = TextStyle(fontSize = 10.sp, color = Color(0xFF6B5D3E)))
+            BasicText("已固定", style = TextStyle(fontSize = 10.sp, color = colors.noteInk))
         }
     }
 }
 
 @Composable
 private fun OptionRow(option: FingeringEditOptionView, onClick: () -> Unit) {
+    val colors = LocalFingeringEditColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -217,14 +287,14 @@ private fun OptionRow(option: FingeringEditOptionView, onClick: () -> Unit) {
             style = TextStyle(
                 fontSize = 13.sp,
                 fontWeight = if (option.isCurrent) FontWeight.SemiBold else FontWeight.Normal,
-                color = Color(0xFF2B2A26),
+                color = colors.ink,
             ),
         )
         Spacer(Modifier.weight(1f))
         if (option.isCurrent) {
             BasicText(
                 "当前",
-                style = TextStyle(fontSize = 10.sp, color = Color(0xFF6B5D3E)),
+                style = TextStyle(fontSize = 10.sp, color = colors.noteInk),
             )
         }
     }
@@ -238,16 +308,17 @@ internal fun optionLabel(option: FingeringEditOptionView): String {
 
 @Composable
 private fun LockChip(locked: Boolean, onClick: () -> Unit) {
+    val colors = LocalFingeringEditColors.current
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(if (locked) Color(0xFF3F5F3F) else Color(0xFFE4DED0))
+            .background(if (locked) colors.lockedBackground else colors.lockIdleBackground)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
         BasicText(
             if (locked) "已固定" else "固定这个音",
-            style = TextStyle(fontSize = 11.sp, color = if (locked) Color.White else Color(0xFF3A3A3A)),
+            style = TextStyle(fontSize = 11.sp, color = if (locked) colors.lockedText else colors.lockIdleText),
         )
     }
 }

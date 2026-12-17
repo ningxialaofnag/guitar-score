@@ -42,6 +42,13 @@ import com.guitarscore.app.ACCENT
 import com.guitarscore.app.CARD
 import com.guitarscore.app.DISABLED_BG
 import com.guitarscore.app.DISABLED_FG
+import com.guitarscore.app.ERROR
+import com.guitarscore.app.ERROR_FILL
+import com.guitarscore.app.METRONOME_ACTIVE_MINOR
+import com.guitarscore.app.METRONOME_IDLE
+import com.guitarscore.app.METRONOME_IDLE_DOWN
+import com.guitarscore.app.ON_ACCENT
+import com.guitarscore.app.SUCCESS_FILL
 import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
 import com.guitarscore.app.PanelCloseButton
@@ -174,8 +181,8 @@ fun MetronomePanel(
                     val isActive = currentBeat == index
                     val diameter = if (isDownbeat) 20.dp else 15.dp
                     val color = when {
-                        isActive -> if (isDownbeat) ACCENT else Color(0xFF5B4A37)
-                        else -> if (isDownbeat) Color(0xFFD8CBB6) else Color(0xFFE7E0D2)
+                        isActive -> if (isDownbeat) ACCENT else METRONOME_ACTIVE_MINOR
+                        else -> if (isDownbeat) METRONOME_IDLE_DOWN else METRONOME_IDLE
                     }
                     Box(
                         modifier = Modifier
@@ -237,7 +244,7 @@ fun MetronomePanel(
             Spacer(Modifier.height(10.dp))
             BasicText(
                 text = error,
-                style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)),
+                style = TextStyle(fontSize = 13.sp, color = ERROR),
             )
         }
 
@@ -255,9 +262,9 @@ fun MetronomePanel(
                     .clip(RoundedCornerShape(12.dp))
                     .background(
                         when {
-                            running -> Color(0xFFB3261E)
+                            running -> ERROR_FILL
                             busy -> DISABLED_BG
-                            else -> TOOL_GREEN
+                            else -> SUCCESS_FILL
                         },
                     )
                     .clickable(enabled = !busy) {
@@ -273,6 +280,7 @@ fun MetronomePanel(
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
+                    // 开始/停止按钮底是固定饱和的绿/红，深浅主题都用白字；ON_ACCENT 的深色字只给金色强调底。
                     color = if (busy) DISABLED_FG else Color.White,
                 ),
             )
@@ -309,11 +317,14 @@ private fun TempoSlider(bpm: Int, onChange: (Int) -> Unit) {
                 }
             },
     ) {
+        val trackColor = DISABLED_BG
+        val accentColor = ACCENT
+        val cardColor = CARD
         Canvas(Modifier.fillMaxWidth().height(40.dp)) {
             val midY = size.height / 2f
             val trackHeight = 7.dp.toPx()
             drawRoundRect(
-                color = DISABLED_BG,
+                color = trackColor,
                 topLeft = Offset(0f, midY - trackHeight / 2f),
                 size = Size(size.width, trackHeight),
                 cornerRadius = CornerRadius(trackHeight / 2f),
@@ -323,14 +334,14 @@ private fun TempoSlider(bpm: Int, onChange: (Int) -> Unit) {
             val x = size.width * fraction
             if (x > 0f) {
                 drawRoundRect(
-                    color = ACCENT,
+                    color = accentColor,
                     topLeft = Offset(0f, midY - trackHeight / 2f),
                     size = Size(x, trackHeight),
                     cornerRadius = CornerRadius(trackHeight / 2f),
                 )
             }
-            drawCircle(CARD, radius = 13.dp.toPx(), center = Offset(x, midY))
-            drawCircle(ACCENT, radius = 9.dp.toPx(), center = Offset(x, midY))
+            drawCircle(cardColor, radius = 13.dp.toPx(), center = Offset(x, midY))
+            drawCircle(accentColor, radius = 9.dp.toPx(), center = Offset(x, midY))
         }
     }
 }
@@ -361,6 +372,6 @@ private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) ACCENT else DISABLED_BG)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
-        style = TextStyle(fontSize = 13.sp, color = if (selected) Color.White else INK),
+        style = TextStyle(fontSize = 13.sp, color = if (selected) ON_ACCENT else INK),
     )
 }

@@ -42,13 +42,14 @@ internal fun AboutScreen(onBack: () -> Unit) {
             .background(PAPER)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
+        val ink = INK
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 10.dp, end = 24.dp, top = 6.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(INK) }
+            ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(ink) }
             BasicText(
                 text = "关于与许可",
                 style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),
@@ -158,7 +159,7 @@ private fun AboutCard(
                     .background(ACCENT)
                     .clickable { uriHandler.openUri(linkUrl) }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
-                style = TextStyle(fontSize = 13.sp, color = androidx.compose.ui.graphics.Color.White),
+                style = TextStyle(fontSize = 13.sp, color = ON_ACCENT),
             )
         }
     }

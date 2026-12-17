@@ -85,7 +85,7 @@ internal fun ReaderDisplayOptionsOverlay(
                         .background(ACCENT)
                         .clickable(onClick = onDismiss)
                         .padding(horizontal = 14.dp, vertical = 8.dp),
-                    style = TextStyle(fontSize = 14.sp, color = Color.White),
+                    style = TextStyle(fontSize = 14.sp, color = ON_ACCENT),
                 )
             }
             Spacer(Modifier.height(4.dp))
@@ -178,7 +178,7 @@ private fun ReaderOptionChip(
                 when {
                     !enabled -> DISABLED_BG
                     active -> ACCENT
-                    else -> Color(0xFFF0E9DB)
+                    else -> CONTROL_BG
                 },
             )
             .clickable(enabled = enabled, onClick = onClick)
@@ -188,7 +188,7 @@ private fun ReaderOptionChip(
             fontWeight = FontWeight.SemiBold,
             color = when {
                 !enabled -> DISABLED_FG
-                active -> Color.White
+                active -> ON_ACCENT
                 else -> INK
             },
         ),

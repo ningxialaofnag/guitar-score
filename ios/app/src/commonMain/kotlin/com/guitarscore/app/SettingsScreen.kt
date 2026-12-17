@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,6 +45,8 @@ import com.guitarscore.core.layout.AnnotationLevel
  */
 @Composable
 internal fun SettingsScreen(
+    appearance: AppAppearance,
+    onSelectAppearance: (AppAppearance) -> Unit,
     telemetryEnabled: Boolean,
     onToggleTelemetry: () -> Unit,
     annotationLevel: AnnotationLevel,
@@ -72,13 +76,14 @@ internal fun SettingsScreen(
             .background(PAPER)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
+        val ink = INK
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 10.dp, end = 24.dp, top = 6.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(INK) }
+            ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(ink) }
             BasicText(
                 text = "设置",
                 style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = INK),
@@ -97,6 +102,29 @@ internal fun SettingsScreen(
                     .fillMaxWidth()
                     .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
             ) {
+                // ── 外观 ──────────────────────────────────────────────────────
+                SettingsGroupTitle("外观")
+
+                SettingsCard {
+                    SettingsLabel("主题", "跟随系统，或固定一套适合自己的明暗外观")
+                    Spacer(Modifier.height(10.dp))
+                    SettingsChoiceRow {
+                        for (option in AppAppearance.entries) {
+                            SettingsChip(option.label, option == appearance) {
+                                onSelectAppearance(option)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    SettingsCaption(
+                        if (appearance == AppAppearance.SYSTEM) {
+                            "跟随 iPad 的浅色或深色外观。谱面始终保持白纸黑谱。"
+                        } else {
+                            "已固定为${appearance.label}。谱面始终保持白纸黑谱。"
+                        },
+                    )
+                }
+
                 // ── 显示 ──────────────────────────────────────────────────────
                 SettingsGroupTitle("显示")
 
@@ -299,7 +327,7 @@ private fun SettingsCaption(text: String, error: Boolean = false, strong: Boolea
         style = TextStyle(
             fontSize = 12.sp,
             color = when {
-                error -> Color(0xFFB3261E)
+                error -> ERROR
                 strong -> INK
                 else -> MUTED
             },
@@ -322,13 +350,14 @@ private fun SettingsChip(label: String, selected: Boolean, onClick: () -> Unit) 
         text = label,
         modifier = Modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(if (selected) ACCENT else Color(0xFFF0E9DB))
+            .background(if (selected) ACCENT else CONTROL_BG)
+            .semantics { this.selected = selected }
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         style = TextStyle(
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            color = if (selected) Color.White else INK,
+            color = if (selected) ON_ACCENT else INK,
         ),
         maxLines = 1,
     )
@@ -349,7 +378,7 @@ private fun SettingsButton(
                 when {
                     !enabled -> DISABLED_BG
                     primary -> ACCENT
-                    else -> Color(0xFFF0E9DB)
+                    else -> CONTROL_BG
                 },
             )
             .clickable(enabled = enabled, onClick = onClick)
@@ -359,7 +388,7 @@ private fun SettingsButton(
             fontWeight = FontWeight.SemiBold,
             color = when {
                 !enabled -> DISABLED_FG
-                primary -> Color.White
+                primary -> ON_ACCENT
                 else -> INK
             },
         ),
@@ -410,7 +439,7 @@ private fun SettingsSwitch(checked: Boolean) {
             .width(50.dp)
             .height(30.dp)
             .clip(RoundedCornerShape(999.dp))
-            .background(if (checked) ACCENT else Color(0xFFD8D0BF))
+            .background(if (checked) ACCENT else TRACK)
             .padding(3.dp),
     ) {
         Box(

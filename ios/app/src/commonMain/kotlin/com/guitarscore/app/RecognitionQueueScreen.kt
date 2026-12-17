@@ -62,7 +62,7 @@ internal fun RecognitionQueueBar(
                 Spacer(Modifier.width(8.dp))
                 BasicText(
                     text = "失败 ${queue.failedCount}",
-                    style = TextStyle(fontSize = 11.sp, color = Color(0xFFB3261E)),
+                    style = TextStyle(fontSize = 11.sp, color = ERROR),
                 )
             }
             if (queue.doneCount > 0) {
@@ -205,7 +205,7 @@ private fun QueueJobCard(
             val color = when (job.status) {
                 RecognitionJobStatus.RUNNING -> ACCENT
                 RecognitionJobStatus.DONE -> TOOL_GREEN
-                RecognitionJobStatus.FAILED -> Color(0xFFB3261E)
+                RecognitionJobStatus.FAILED -> ERROR
                 RecognitionJobStatus.QUEUED -> ACCENT
                 RecognitionJobStatus.CANCELLED -> MUTED
             }
@@ -259,7 +259,7 @@ private fun QueueJobCard(
                 text = job.message,
                 style = TextStyle(
                     fontSize = 13.sp,
-                    color = if (job.status == RecognitionJobStatus.DONE) ACCENT else Color(0xFFB3261E),
+                    color = if (job.status == RecognitionJobStatus.DONE) ACCENT else ERROR,
                 ),
             )
         }
@@ -309,7 +309,7 @@ private fun QueueAction(
             fontSize = 13.sp,
             color = when {
                 !enabled -> DISABLED_FG
-                primary -> Color.White
+                primary -> ON_ACCENT
                 else -> ACCENT
             },
         ),

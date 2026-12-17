@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -43,8 +44,11 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guitarscore.app.ACCENT
+import com.guitarscore.app.AppColors
 import com.guitarscore.app.CARD
 import com.guitarscore.app.DISABLED_BG
+import com.guitarscore.app.ERROR
+import com.guitarscore.app.SUCCESS
 import com.guitarscore.app.INK
 import com.guitarscore.app.MUTED
 import com.guitarscore.app.PanelCloseButton
@@ -148,8 +152,8 @@ fun TunerPanel(onClose: () -> Unit, demoCents: Double? = null) {
                         .background(
                             when {
                                 demo -> MUTED
-                                status == CaptureStatus.RUNNING -> Color(0xFF2E7D32)
-                                status == CaptureStatus.ERROR -> Color(0xFFB3261E)
+                                status == CaptureStatus.RUNNING -> SUCCESS
+                                status == CaptureStatus.ERROR -> ERROR
                                 else -> TOOL_AMBER
                             },
                         ),
@@ -369,12 +373,16 @@ private fun TunerStaff(reading: TunerReading?) {
         )
     }
     Spacer(Modifier.height(2.dp))
+    val baseInk = INK.toArgb()
+    val tunedInk = if (AppColors.dark) SUCCESS.toArgb() else TUNER_STAFF_GREEN
     Canvas(Modifier.fillMaxWidth().height(112.dp)) {
         drawTunerStaff(
             target = ComposeRenderTarget(this, font),
             font = font,
             pitch = pitch,
             inTune = reading?.inTune == true,
+            baseInk = baseInk,
+            tunedInk = tunedInk,
         )
     }
     BasicText(
@@ -383,7 +391,6 @@ private fun TunerStaff(reading: TunerReading?) {
     )
 }
 
-private const val TUNER_STAFF_INK: Int = 0xFF2B2A26.toInt()
 private const val TUNER_STAFF_GREEN: Int = 0xFF2E9E44.toInt()
 
 /**
@@ -397,6 +404,8 @@ private fun DrawScope.drawTunerStaff(
     font: MusicFont,
     pitch: StaffPitch?,
     inTune: Boolean,
+    baseInk: Int,
+    tunedInk: Int,
 ) {
     val staffLeft = 4.dp.toPx().toDouble()
     val staffRight = size.width.toDouble() - 4.dp.toPx().toDouble()
@@ -406,7 +415,7 @@ private fun DrawScope.drawTunerStaff(
 
     for (index in 0 until 5) {
         val y = bottomLineY - index * gap
-        target.line(staffLeft, y, staffRight, y, lineWidth, TUNER_STAFF_INK)
+        target.line(staffLeft, y, staffRight, y, lineWidth, baseInk)
     }
 
     if (font.hasMusicFace) {
@@ -419,7 +428,7 @@ private fun DrawScope.drawTunerStaff(
             baselineY = bottomLineY - gap,
             em = clefEm,
             face = FontFace.MUSIC,
-            color = TUNER_STAFF_INK,
+            color = baseInk,
         )
         // 吉他记谱比实音高八度，谱号下加小 8（8vb）。
         target.text(
@@ -428,7 +437,7 @@ private fun DrawScope.drawTunerStaff(
             baselineY = bottomLineY + gap * 3.2,
             em = gap * 1.05,
             face = FontFace.TEXT,
-            color = TUNER_STAFF_INK,
+            color = baseInk,
         )
     } else {
         target.text(
@@ -437,27 +446,27 @@ private fun DrawScope.drawTunerStaff(
             baselineY = bottomLineY - gap,
             em = gap * 2.6,
             face = FontFace.TEXT,
-            color = TUNER_STAFF_INK,
+            color = baseInk,
         )
     }
 
     val shown = pitch ?: return
     val noteX = size.width.toDouble() * 0.46
     val noteY = bottomLineY - shown.stepsFromBottomLine * (gap / 2.0)
-    val staffInk = if (inTune) TUNER_STAFF_GREEN else TUNER_STAFF_INK
+    val staffInk = if (inTune) tunedInk else baseInk
     val ledgerHalf = gap * 1.45
     if (shown.stepsFromBottomLine <= -2) {
         var step = -2
         while (step >= shown.stepsFromBottomLine) {
             val y = bottomLineY - step * (gap / 2.0)
-            target.line(noteX - ledgerHalf, y, noteX + ledgerHalf, y, lineWidth, TUNER_STAFF_INK)
+            target.line(noteX - ledgerHalf, y, noteX + ledgerHalf, y, lineWidth, baseInk)
             step -= 2
         }
     } else if (shown.stepsFromBottomLine >= 10) {
         var step = 10
         while (step <= shown.stepsFromBottomLine) {
             val y = bottomLineY - step * (gap / 2.0)
-            target.line(noteX - ledgerHalf, y, noteX + ledgerHalf, y, lineWidth, TUNER_STAFF_INK)
+            target.line(noteX - ledgerHalf, y, noteX + ledgerHalf, y, lineWidth, baseInk)
             step += 2
         }
     }

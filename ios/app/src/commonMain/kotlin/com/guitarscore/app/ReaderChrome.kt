@@ -62,7 +62,9 @@ internal fun ReaderTopBar(
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(INK) }
+        val ink = INK
+        val activeInk = ON_ACCENT
+        ChromeIconButton(onClick = onBack, description = "返回") { drawChromeChevronLeft(ink) }
         Column(
             modifier = Modifier.weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -87,9 +89,9 @@ internal fun ReaderTopBar(
             active = annotationMode,
             description = if (annotationMode) "退出批注" else "批注",
         ) {
-            drawChromePen(if (annotationMode) Color.White else INK)
+            drawChromePen(if (annotationMode) activeInk else ink)
         }
-        ChromeIconButton(onClick = onTools, description = "工具") { drawChromeMore(INK) }
+        ChromeIconButton(onClick = onTools, description = "工具") { drawChromeMore(ink) }
     }
 }
 
@@ -223,7 +225,7 @@ private fun ToolsItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(if (active) Color(0xFFF1EBDD) else Color.Transparent)
+            .background(if (active) SELECTED_BG else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -287,7 +289,7 @@ internal fun ReaderBottomBar(
                                     .width(if (i == pageIndex) 22.dp else 8.dp)
                                     .height(8.dp)
                                     .clip(RoundedCornerShape(999.dp))
-                                    .background(if (i == pageIndex) INK else Color(0xFFD8D0BF)),
+                                    .background(if (i == pageIndex) INK else TRACK),
                             )
                         }
                     }
@@ -322,8 +324,10 @@ private fun ReaderPlayButton(playing: Boolean, enabled: Boolean, onClick: () -> 
             .semantics { contentDescription = if (playing) "暂停" else "播放" },
         contentAlignment = Alignment.Center,
     ) {
+        val enabledInk = ON_ACCENT
+        val disabledInk = DISABLED_FG
         Canvas(Modifier.size(18.dp)) {
-            val ink = if (enabled) Color.White else DISABLED_FG
+            val ink = if (enabled) enabledInk else disabledInk
             val w = size.width
             val h = size.height
             if (playing) {
@@ -370,7 +374,7 @@ internal fun ReaderAnnotationBar(
         ChromeBarChip("撤销", enabled = canUndo, onClick = onUndo)
         ChromeBarChip("清除本页", onClick = onClearPage)
         if (saveFailed) {
-            BasicText(text = "批注未保存", style = TextStyle(fontSize = 12.sp, color = Color(0xFFB3261E)))
+            BasicText(text = "批注未保存", style = TextStyle(fontSize = 12.sp, color = ERROR))
         }
         if (pointerActive) {
             BasicText(text = "书写中…", style = TextStyle(fontSize = 12.sp, color = ACCENT))
@@ -394,7 +398,7 @@ private fun ChromeBarChip(
             .background(
                 when {
                     primary -> ACCENT
-                    enabled -> Color(0xFFF0E9DB)
+                    enabled -> CONTROL_BG
                     else -> DISABLED_BG
                 },
             )
@@ -404,7 +408,7 @@ private fun ChromeBarChip(
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = when {
-                primary -> Color.White
+                primary -> ON_ACCENT
                 enabled -> INK
                 else -> DISABLED_FG
             },

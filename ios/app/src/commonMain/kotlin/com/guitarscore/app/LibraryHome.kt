@@ -130,6 +130,7 @@ internal fun LibraryHome(
     onRecognitionImport: () -> Unit,
     onSettings: () -> Unit,
 ) {
+    val iconInk = INK
     val needle = librarySearchText(query.trim())
     val visibleEntries = entries
         .filter {
@@ -202,7 +203,7 @@ internal fun LibraryHome(
                 Spacer(Modifier.width(2.dp))
                 MetronomeIconButton(running = metronomeRunning, onClick = onMetronome)
                 Spacer(Modifier.width(2.dp))
-                LibraryIconButton(onClick = onSettings, description = "设置") { drawGear(INK) }
+                LibraryIconButton(onClick = onSettings, description = "设置") { drawGear(iconInk) }
                 Spacer(Modifier.width(10.dp))
                 BasicText(
                     text = "＋ 添加",
@@ -214,7 +215,7 @@ internal fun LibraryHome(
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White,
+                        color = ON_ACCENT,
                     ),
                     maxLines = 1,
                 )
@@ -234,11 +235,11 @@ internal fun LibraryHome(
                 }
                 Spacer(Modifier.weight(1f))
                 SearchField(query = query, onQueryChange = onQueryChange)
-                LibraryIconButton(onClick = { sortMenuVisible = true }, description = "排序") { drawSort(INK) }
+                LibraryIconButton(onClick = { sortMenuVisible = true }, description = "排序") { drawSort(iconInk) }
                 LibraryIconButton(
                     onClick = { onViewChange(if (view == LibraryView.GRID) LibraryView.LIST else LibraryView.GRID) },
                     description = if (view == LibraryView.GRID) "切换到列表视图" else "切换到网格视图",
-                ) { drawViewToggle(view == LibraryView.GRID, INK) }
+                ) { drawViewToggle(view == LibraryView.GRID, iconInk) }
             }
 
             if (queue.jobs.isNotEmpty()) {
@@ -249,7 +250,7 @@ internal fun LibraryHome(
                 Spacer(Modifier.height(10.dp))
                 BasicText(
                     text = error,
-                    style = TextStyle(fontSize = 13.sp, color = Color(0xFFB3261E)),
+                    style = TextStyle(fontSize = 13.sp, color = ERROR),
                 )
             }
             exportMessage?.let { message ->
@@ -258,7 +259,7 @@ internal fun LibraryHome(
                     text = message,
                     style = TextStyle(
                         fontSize = 13.sp,
-                        color = if (exportFailed) Color(0xFFB3261E) else ACCENT,
+                        color = if (exportFailed) ERROR else ACCENT,
                     ),
                 )
             }
@@ -757,9 +758,10 @@ private fun OriginalCover(
     }
     val current = image
     if (current == null) {
-        Box(modifier.background(Color(0xFFF1EDE4)), contentAlignment = Alignment.Center) {
+        Box(modifier.background(PLACEHOLDER_BG), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Canvas(Modifier.size(46.dp)) { drawDocumentIcon(Color(0xFFB9AE99)) }
+                val placeholderIcon = PLACEHOLDER_ICON
+                Canvas(Modifier.size(46.dp)) { drawDocumentIcon(placeholderIcon) }
                 if (failed) {
                     Spacer(Modifier.height(10.dp))
                     BasicText(
@@ -770,7 +772,7 @@ private fun OriginalCover(
             }
         }
     } else {
-        Canvas(modifier.background(Color(0xFFF7F4ED)).padding(8.dp)) {
+        Canvas(modifier.background(RAISED_BG).padding(8.dp)) {
             val fitted = originalCoverFit(
                 containerWidth = size.width,
                 containerHeight = size.height,
@@ -853,13 +855,13 @@ private fun LibraryFilterChip(label: String, active: Boolean, onClick: () -> Uni
         text = label,
         modifier = Modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(if (active) INK else Color(0xFFEDE7DA))
+            .background(if (active) ACTIVE_BG else CHIP_BG)
             .clickable(onClick = onClick)
             .padding(horizontal = 15.dp, vertical = 7.dp),
         style = TextStyle(
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            color = if (active) Color.White else INK,
+            color = if (active) ON_ACTIVE else INK,
         ),
         maxLines = 1,
     )
@@ -886,6 +888,7 @@ private fun EmptyHint(text: String) {
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
     val focus = LocalFocusManager.current
+    val searchInk = MUTED
     Row(
         modifier = Modifier
             .width(300.dp)
@@ -894,7 +897,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(Modifier.size(16.dp)) { drawMagnifier(MUTED) }
+        Canvas(Modifier.size(16.dp)) { drawMagnifier(searchInk) }
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {

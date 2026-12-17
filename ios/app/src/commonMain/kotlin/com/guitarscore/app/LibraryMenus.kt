@@ -110,7 +110,7 @@ internal fun LibraryMenuOverlay(
                         .padding(horizontal = 12.dp, vertical = 13.dp),
                     style = TextStyle(
                         fontSize = 16.sp,
-                        color = if (item.destructive) Color(0xFFB3261E) else INK,
+                        color = if (item.destructive) ERROR else INK,
                     ),
                 )
                 Spacer(Modifier.height(4.dp))
