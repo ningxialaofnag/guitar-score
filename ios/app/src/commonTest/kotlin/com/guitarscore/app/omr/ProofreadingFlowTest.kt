@@ -4410,11 +4410,11 @@ class ProofreadingFlowTest {
             triplets.map { it.label },
         )
         assertTrue(ProofreadingEdits.tripletDurationChoices(500).isEmpty(), "每拍 tick 不能被 3 整除以无三连音候选")
-        // 标准时值与前后步进不变；三连音时值有独立中文名，不再显示成 160 tick。
+        // 标准时值与前后步进不变；三连音时值有独立中文名，非标准时值退回拍数（不显示 tick）。
         assertEquals("1/8", ProofreadingEdits.durationLabel(240, 480))
         assertEquals("三连音1/8", ProofreadingEdits.durationLabel(160, 480))
         assertEquals("三连音1/4", ProofreadingEdits.durationLabel(320, 480))
-        assertEquals("160 tick", ProofreadingEdits.durationLabel(160, 500))
+        assertEquals("0.32 拍", ProofreadingEdits.durationLabel(160, 500))
         assertEquals(360L, ProofreadingEdits.adjacentDuration(480, 480, -1))
         assertEquals(720L, ProofreadingEdits.adjacentDuration(480, 480, 1))
 

@@ -4,6 +4,7 @@ import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.omr.homr.HomrAutoRepairKind
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.core.semantic.ScoreSemantics
@@ -149,5 +150,58 @@ class ProofreadingDirectViewTest {
         assertNotNull(explanation)
         assertEquals(1, explanation.extraCount)
         assertTrue(explanation.fix.contains("延音线"))
+    }
+
+    @Test
+    fun eventPlaceNamesMeasureBeatAndPitchWithoutWritingNoteId() {
+        val score = parse(quarter().repeat(2))
+        val events = score.measures[0].voices[0].events
+        val first = directEventPlace(score, events[0])
+        val second = directEventPlace(score, events[1])
+        assertEquals("第 1 小节 · 第 1 拍 · ${events[0].pitch_name}", first)
+        assertEquals("第 1 小节 · 第 2 拍 · ${events[1].pitch_name}", second)
+        assertTrue(!first.contains(events[0].note_id))
+    }
+
+    @Test
+    fun tieLinkTextUsesTwoHumanReadableLocations() {
+        val score = parse(quarter().repeat(2))
+        val events = score.measures[0].voices[0].events
+        val text = directTieLinkText(score, TieLink(events[0].note_id, events[1].note_id))
+        assertEquals(
+            "第 1 小节 · 第 1 拍 · C4 → 第 1 小节 · 第 2 拍 · C4",
+            text,
+        )
+        assertTrue(text != null && !text.contains(events[0].note_id))
+    }
+
+    @Test
+    fun measureDurationPopupSpeaksBeatsNotTicks() {
+        val score = parse(quarter().repeat(4))
+        val tpq = score.ticks_per_quarter.toLong()
+        val text = directMeasureDurationText(score, 0, 3 * tpq, 4 * tpq)
+        assertEquals("这一小节有 3 拍，4/4 拍号要求 4 拍。", text)
+        assertTrue(!text.contains("tick"))
+    }
+
+    @Test
+    fun directRenderUsesReadingDensityForLongScore() {
+        val rests = (2..16).joinToString("\n") { number ->
+            "<measure number=\"$number\">${quarter().repeat(4)}</measure>"
+        }
+        val score = parse(quarter().repeat(4), rests)
+        val render = buildDirectRender(score)
+        assertEquals(4, render.page?.systems?.size, "16 小节应按阅读密度排 4 行，而不是旧 PAGE 的 2 行")
+    }
+
+    @Test
+    fun autoRepairDetailsAndBlockReasonsArePlainLanguage() {
+        val ghost = directAutoRepairDetail(HomrAutoRepairKind.GHOST_VOICE, 3)
+        val triplet = directAutoRepairDetail(HomrAutoRepairKind.TRIPLET_REARRANGE, 6)
+        assertTrue(ghost.contains("重复") && !ghost.contains("voice"))
+        assertTrue(triplet.contains("三连音") && !triplet.contains("divisions"))
+        val reason = directReadableReason("延音线只能连同一 part、同一声部、同一谱表的音")
+        assertTrue(!reason.contains("part"))
+        assertEquals("找不到这一小节", directReadableReason("小节下标越界"))
     }
 }

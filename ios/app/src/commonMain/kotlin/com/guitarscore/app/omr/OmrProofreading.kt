@@ -3056,11 +3056,11 @@ object ProofreadingEdits {
         return normalized
     }
 
-    /** 当前时值的显示名；非标准时值显示 tick 数。 */
+    /** 当前时值的显示名；非标准时值改用拍数，不把 tick 这种内部单位显示给用户。 */
     fun durationLabel(ticks: Long, ticksPerQuarter: Int): String =
         durationChoices(ticksPerQuarter).firstOrNull { it.ticks == ticks }?.label
             ?: tripletDurationChoices(ticksPerQuarter).firstOrNull { it.ticks == ticks }?.label
-            ?: "$ticks tick"
+            ?: if (ticksPerQuarter > 0) "${directBeatText(ticks.toDouble() / ticksPerQuarter)} 拍" else "时值不明"
 
     /** 当前时值的上一个（direction<0）或下一个（direction>0）标准时值；没有则 null。 */
     fun adjacentDuration(ticks: Long, ticksPerQuarter: Int, direction: Int): Long? {

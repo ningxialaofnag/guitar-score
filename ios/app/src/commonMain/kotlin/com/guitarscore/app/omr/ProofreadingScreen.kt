@@ -94,6 +94,8 @@ private val ERROR_COLOR = Color(0xFFB3261E)
 private val WARN_COLOR = Color(0xFF8A5A00)
 private val INFO_COLOR = Color(0xFF2F5D8A)
 private val OK_COLOR = Color(0xFF2E6B3F)
+private val SOFT_BG = Color(0xFFF2EBDD)
+private val SOFT_FG = Color(0xFF6F5A45)
 
 @Composable
 internal fun ProofreadingScreen(
@@ -156,7 +158,7 @@ internal fun ProofreadingScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 BasicText(
-                    text = if (state is OmrUiState.QualityGate) "识别前检查" else "识别校对",
+                    text = if (state is OmrUiState.QualityGate) "识别前检查" else "校对乐谱",
                     style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK),
                 )
                 Spacer(Modifier.height(4.dp))
@@ -188,7 +190,7 @@ internal fun ProofreadingScreen(
             when (state) {
                 is OmrUiState.Running -> PillButton("取消", enabled = true, onClick = onCancel)
                 is OmrUiState.QualityGate -> {
-                    PillButton("返回乐谱", enabled = true, onClick = onBack)
+                    PillButton("返回乐谱", enabled = true, onClick = onBack, background = SOFT_BG, contentColor = SOFT_FG)
                     Spacer(Modifier.width(8.dp))
                     PillButton("开始识别", enabled = true, onClick = onStartRecognition)
                 }
@@ -209,7 +211,7 @@ internal fun ProofreadingScreen(
                         PillButton("↷", enabled = state.history.canRedo, onClick = onRedo)
                         Spacer(Modifier.width(8.dp))
                     }
-                    PillButton("返回乐谱", enabled = true, onClick = onBack)
+                    PillButton("返回乐谱", enabled = true, onClick = onBack, background = SOFT_BG, contentColor = SOFT_FG)
                     Spacer(Modifier.width(8.dp))
                     if (state is OmrUiState.Ready) {
                         if (state.savedScoreId != null) {
@@ -221,7 +223,7 @@ internal fun ProofreadingScreen(
                             PillButton(
                                 text = when {
                                     state.saving -> "保存中…"
-                                    unresolved > 0 -> "保存到乐谱（待处理 $unresolved）"
+                                    unresolved > 0 -> "保存到乐谱（还有 $unresolved 处）"
                                     else -> "保存到乐谱"
                                 },
                                 enabled = !state.saving && unresolved == 0,
@@ -324,6 +326,7 @@ private fun PillButton(
     enabled: Boolean,
     onClick: () -> Unit,
     background: Color = ACCENT,
+    contentColor: Color = Color.White,
 ) {
     BasicText(
         text = text,
@@ -332,7 +335,7 @@ private fun PillButton(
             .background(if (enabled) background else DISABLED_BG)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),
-        style = TextStyle(fontSize = 14.sp, color = if (enabled) Color.White else DISABLED_FG),
+        style = TextStyle(fontSize = 14.sp, color = if (enabled) contentColor else DISABLED_FG),
     )
 }
 
@@ -489,7 +492,7 @@ private fun FailedPanel(state: OmrUiState.Failed, onRetry: () -> Unit, onBack: (
         Row {
             PillButton("重试", enabled = true, onClick = onRetry)
             Spacer(Modifier.width(10.dp))
-            PillButton("返回乐谱", enabled = true, onClick = onBack)
+            PillButton("返回乐谱", enabled = true, onClick = onBack, background = SOFT_BG, contentColor = SOFT_FG)
         }
     }
 }

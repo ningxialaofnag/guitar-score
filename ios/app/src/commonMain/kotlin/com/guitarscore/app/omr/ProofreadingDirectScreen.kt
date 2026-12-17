@@ -98,6 +98,7 @@ import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.core.layout.LayoutRules
 import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.HarmonyText
+import com.guitarscore.core.omr.homr.HomrAutoRepairKind
 import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.ui.render.ComposeRenderTarget
@@ -133,6 +134,7 @@ import kotlin.math.round
 // ─────────────────────────────────────────────────────────────────────────────
 
 private val DIRECT_RED = Color(0xFFD9483B)
+private val DIRECT_OK = Color(0xFF2E7D32)
 private val DIRECT_SOFT = Color(0xFFF2EBDD)
 private val DIRECT_SOFT_TEXT = Color(0xFF6F5A45)
 private val DIRECT_HINT = Color(0xFFA08B75)
@@ -173,6 +175,55 @@ internal fun directBeatText(value: Double): String {
     val rounded = round(value * 100.0) / 100.0
     return if (rounded % 1.0 == 0.0) rounded.toInt().toString() else rounded.toString().trimEnd('0').trimEnd('.')
 }
+
+/** 一个音在谱面上的位置，写给人看：`第 5 小节 · 第 2 拍 · E4`（不出现 note_id）。 */
+internal fun directEventPlace(score: Score, event: Event): String {
+    val measureNo = score.measures.getOrNull(event.measure_index)
+        ?.number?.takeIf { it.isNotBlank() } ?: (event.measure_index + 1).toString()
+    val beatTicks = beatTicksFor(score, event.measure_index)
+    val beat = if (beatTicks > 0) event.onset_tick / beatTicks + 1 else 1
+    val noteLabel = if (event.is_rest) "休止" else event.pitch_name ?: "未知音高"
+    return "第 $measureNo 小节 · 第 $beat 拍 · $noteLabel"
+}
+
+/** 一条延音连接的两端都用位置描述，替代过去直接显示的 `fromNoteId → toNoteId`。 */
+internal fun directTieLinkText(score: Score, link: TieLink): String? {
+    val events = scoreEventsById(score)
+    val from = events[link.fromNoteId] ?: return null
+    val to = events[link.toNoteId] ?: return null
+    return "${directEventPlace(score, from)} → ${directEventPlace(score, to)}"
+}
+
+/** 小节时值对话框的一句话：用拍数说，不把 tick、TPQ 这类排版单位摆给用户。 */
+internal fun directMeasureDurationText(
+    score: Score,
+    measureIndex: Int,
+    actualTicks: Long,
+    nominalTicks: Long,
+): String {
+    val beatTicks = beatTicksFor(score, measureIndex).coerceAtLeast(1L)
+    val signature = ProofreadingEdits.effectiveTimeSignature(score, measureIndex)
+    val signatureText = signature?.let { "${it.beats}/${it.beat_type} 拍号" } ?: "拍号"
+    val actual = directBeatText(actualTicks.toDouble() / beatTicks)
+    val nominal = directBeatText(nominalTicks.toDouble() / beatTicks)
+    return "这一小节有 $actual 拍，${signatureText}要求 $nominal 拍。"
+}
+
+/** 识别后自动修正的条目：不把内部声部号、division 写进展开列表。 */
+internal fun directAutoRepairDetail(kind: HomrAutoRepairKind, noteCount: Int): String = when (kind) {
+    HomrAutoRepairKind.GHOST_VOICE -> "移除了 $noteCount 个重复识别的音（它们和三连音声部重叠）"
+    HomrAutoRepairKind.TRIPLET_REARRANGE -> "把 $noteCount 个音按三连音重新排好了"
+}
+
+/** 核心层校验原因里的人话替换；不改校验逻辑，只去掉界面不该出现的内部词。 */
+internal fun directReadableReason(reason: String): String = reason
+    .replace("小节下标越界", "找不到这一小节")
+    .replace("同一 part、同一声部、同一谱表", "同一声部、同一谱表")
+    .replace("找不到起点或终点所在声部", "找不到这个音所在的声部")
+    .replace("找不到起点或终点的顺序", "找不到这个音在谱面里的顺序")
+    .replace("延音线状态不完整", "延音线连接不完整")
+    .replace("找不到这条连音线", "这条连音线已经不在谱面上了")
+    .replace("缺少音高", "这个音没有音高")
 
 internal data class DirectIssueExplanation(
     val location: String,
@@ -312,7 +363,9 @@ internal class DirectRender(
 internal fun buildDirectRender(score: Score, previous: DirectRender? = null): DirectRender {
     val timeline = ScoreSemantics.expand(score)
     val viewport = Viewport(DIRECT_PAGE_WIDTH, DIRECT_PAGE_HEIGHT, Orientation.PORTRAIT, 1.0)
-    val engine = ScoreLayoutEngine(LayoutRules.PAGE, AnnotationLevel.PERFORMANCE)
+    // 校对与整页阅读用同一套密度：一行最多 4 小节、行间均衡、收尾留白。
+    // 否则 16 小节的校对谱只有两行、页下方大半是空白（见 docs/redesign/R7.md）。
+    val engine = ScoreLayoutEngine(LayoutRules.READING, AnnotationLevel.PERFORMANCE)
     val empty = FingeringResult(
         version = MODEL_VERSION,
         timeline_revision = timeline.score_revision,
@@ -1121,8 +1174,13 @@ internal fun DirectProofreadingPanel(
         stopPreviewPlayback()
         val generation = playbackGeneration
         val scoreNow = score
+        val fromMeasureLabel = fromNoteId?.let { id ->
+            events[id]?.let { event ->
+                "第 ${scoreNow.measures.getOrNull(event.measure_index)?.number?.takeIf { it.isNotBlank() } ?: (event.measure_index + 1)} 小节"
+            }
+        }
         playbackBusy = true
-        playbackStatus = "正在合成试听…"
+        playbackStatus = "正在准备试听…"
         playbackStartJob = playbackScope.launch {
             var created: PlaybackPlayer? = null
             val prepared: Result<PlaybackPlayer> = try {
@@ -1170,13 +1228,13 @@ internal fun DirectProofreadingPanel(
                 }
                 playbackPlayer = player
                 if (!player.start()) {
-                    playbackStatus = "无法开始试听"
+                    playbackStatus = "试听暂时不可用，请再试一次"
                     playbackPlayer = null
                     player.release()
                     return@onSuccess
                 }
                 playbackPlaying = true
-                playbackStatus = "试听中 0.0 / ${((player.durationSeconds * 10.0).roundToInt() / 10.0)} s"
+                playbackStatus = "试听中 0.0 / ${((player.durationSeconds * 10.0).roundToInt() / 10.0)} 秒"
                 playbackJob = playbackScope.launch {
                     while (true) {
                         player.update()
@@ -1187,17 +1245,17 @@ internal fun DirectProofreadingPanel(
                         }
                         val position = (player.positionSeconds * 10.0).roundToInt() / 10.0
                         val duration = (player.durationSeconds * 10.0).roundToInt() / 10.0
-                        playbackStatus = if (fromNoteId != null) {
-                            "试听中 $position / $duration s · 从 $fromNoteId 起"
+                        playbackStatus = if (fromMeasureLabel != null) {
+                            "试听中 $position / $duration 秒 · 从${fromMeasureLabel}开始"
                         } else {
-                            "试听中 $position / $duration s"
+                            "试听中 $position / $duration 秒"
                         }
                         delay(100)
                     }
                 }
-            }.onFailure { error ->
+            }.onFailure {
                 if (generation == playbackGeneration) {
-                    playbackStatus = "试听失败：${error.message ?: error::class.simpleName ?: "未知错误"}"
+                    playbackStatus = "试听失败，请再试一次"
                 }
             }
             if (generation == playbackGeneration) playbackStartJob = null
@@ -1426,11 +1484,7 @@ internal fun DirectProofreadingPanel(
         if (actionId != null && actionEvent != null) {
             val actionScore = score
             val measureIndex = actionEvent.measure_index
-            val measure = actionScore.measures.getOrNull(measureIndex)
-            val measureNo = measure?.number?.takeIf { it.isNotBlank() } ?: (measureIndex + 1).toString()
-            val beatTicks = beatTicksFor(actionScore, measureIndex)
-            val beat = if (beatTicks > 0) actionEvent.onset_tick / beatTicks + 1 else 1
-            val noteLabel = if (actionEvent.is_rest) "休止" else actionEvent.pitch_name ?: "未知音高"
+            val actionPlace = directEventPlace(actionScore, actionEvent)
             val splitReason = if (actionEvent.is_grace) {
                 "装饰音不能作为拆分点"
             } else {
@@ -1441,18 +1495,18 @@ internal fun DirectProofreadingPanel(
             val tieLinks = tieGroup?.let { ProofreadingEdits.tieLinks(actionScore, it) }.orEmpty()
             val tieStart = tieStartId
             val tieProblem = when {
-                tieStart == null -> "先设为延音起点，再选后面的同音"
-                tieStart == actionId -> "不能连到自己"
-                tieStart !in events -> "延音起点已不在谱面"
+                tieStart == null -> "先点「设为延音起点」，再选后面的同音"
+                tieStart == actionId -> "再选后面的另一个同音"
+                tieStart !in events -> "延音起点已经不在谱面上了"
                 else -> ProofreadingEdits.addTieBlockReason(actionScore, tieStart, actionId)
             }
             val slurStart = slurStartId
             val slurProblem = when {
-                slurStart == null -> "先设为连音起点，再选后面的音"
-                slurStart == actionId -> "不能连到自己"
-                slurStart !in events -> "连音起点已不在谱面"
+                slurStart == null -> "先点「设为连音起点」，再选后面的音"
+                slurStart == actionId -> "再选后面的另一个音"
+                slurStart !in events -> "连音起点已经不在谱面上了"
                 ProofreadingEdits.addSlur(actionScore, slurStart, actionId) == null ->
-                    "无法连接：需同一 part、起点在前、音高不同且非休止"
+                    "这两个音连不起来：要在同一声部、起点在前、音高不同，并且都不是休止"
                 else -> null
             }
             Box(
@@ -1478,14 +1532,14 @@ internal fun DirectProofreadingPanel(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         BasicText(
-                            text = "校对操作 · 第 $measureNo 小节 · 第 $beat 拍 · $noteLabel",
+                            text = "校对操作 · $actionPlace",
                             modifier = Modifier.weight(1f),
                             style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = INK),
                         )
                         DirectChip(text = "关闭", selected = false) { actionNoteId = null }
                     }
                     BasicText(
-                        text = "这里只改当前选中的音 / 小节；每次操作都会进顶部撤销 / 重做。",
+                        text = "只改这个音；每一步都可以撤销、重做。",
                         style = TextStyle(fontSize = 12.sp, color = MUTED),
                     )
 
@@ -1533,7 +1587,7 @@ internal fun DirectProofreadingPanel(
                     }
                     if (actionEvent.is_rest || actionEvent.is_grace) {
                         BasicText(
-                            text = "前插 / 后插缺音需要先选一个普通发声音符（休止、装饰音不能作锚点）。",
+                            text = "休止和装饰音不能用来定位插入位置，请先选一个发声音符。",
                             style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
                         )
                     }
@@ -1561,10 +1615,10 @@ internal fun DirectProofreadingPanel(
                         }
                     }
                     if (splitReason != null) {
-                        BasicText("拆分：$splitReason", style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT))
+                        BasicText("拆分：${directReadableReason(splitReason)}", style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT))
                     }
                     if (mergeReason != null) {
-                        BasicText("合并：$mergeReason", style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT))
+                        BasicText("合并：${directReadableReason(mergeReason)}", style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT))
                     }
 
                     BasicText("延音线", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = INK))
@@ -1594,8 +1648,10 @@ internal fun DirectProofreadingPanel(
                         }
                     }
                     if (tieStart != null) {
+                        val tieStartPlace = events[tieStart]?.let { directEventPlace(actionScore, it) }
                         BasicText(
-                            text = "延音起点：$tieStart" + (tieProblem?.let { " · $it" } ?: ""),
+                            text = "延音起点：${tieStartPlace ?: "已不在谱面"}" +
+                                (tieProblem?.let { " · ${directReadableReason(it)}" } ?: ""),
                             style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
                         )
                     } else {
@@ -1610,7 +1666,7 @@ internal fun DirectProofreadingPanel(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             BasicText(
-                                text = "${link.fromNoteId} → ${link.toNoteId}",
+                                text = directTieLinkText(actionScore, link) ?: "两端已不在谱面",
                                 modifier = Modifier.weight(1f),
                                 style = TextStyle(fontSize = 12.sp, color = INK),
                             )
@@ -1641,17 +1697,20 @@ internal fun DirectProofreadingPanel(
                         }
                     }
                     if (slurStart != null) {
+                        val slurStartPlace = events[slurStart]?.let { directEventPlace(actionScore, it) }
                         BasicText(
-                            text = "连音起点：$slurStart" + (slurProblem?.let { " · $it" } ?: ""),
+                            text = "连音起点：${slurStartPlace ?: "已不在谱面"}" +
+                                (slurProblem?.let { " · ${directReadableReason(it)}" } ?: ""),
                             style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
                         )
                     }
-                    for (slurId in actionEvent.slur_ids) {
+                    for ((slurIndex, slurId) in actionEvent.slur_ids.withIndex()) {
                         val slur = actionScore.slurs.firstOrNull { it.slur_id == slurId }
                         val kind = slur?.kind ?: SlurKind.LEGATO
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             BasicText(
-                                text = "连音线 $slurId · ${ProofreadingEdits.slurKindLabel(kind)}",
+                                text = (if (actionEvent.slur_ids.size > 1) "连音线 ${slurIndex + 1} · " else "连音线 · ") +
+                                    ProofreadingEdits.slurKindLabel(kind),
                                 style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = INK),
                             )
                             Row(
@@ -1713,13 +1772,13 @@ private fun DirectAutoRepairBanner(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BasicText(
-                text = if (info.applied) "已自动修复 ${info.items.size} 处" else "已撤销自动修复（当前为原始识别）",
+                text = if (info.applied) "识别后修正了 ${info.items.size} 处" else "已恢复原始识别",
                 modifier = Modifier.weight(1f),
                 style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DIRECT_SOFT_TEXT),
             )
             DirectChip(text = if (expanded) "收起" else "查看", selected = false) { expanded = !expanded }
             DirectChip(
-                text = if (info.applied) "撤销" else "恢复自动修复",
+                text = if (info.applied) "撤销" else "恢复修正",
                 selected = false,
                 enabled = canToggle,
             ) { onToggle() }
@@ -1727,19 +1786,19 @@ private fun DirectAutoRepairBanner(
         }
         if (!canToggle) {
             BasicText(
-                text = "有手动修改；先撤销自己的修改，才能切换自动修复版本。",
+                text = "已经手动改过谱面；先撤销这些修改，才能切换。",
                 style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
             )
         }
         if (expanded) {
             for (item in info.items) {
                 BasicText(
-                    text = "第 ${item.measureIndex + 1} 小节 · ${item.detail}",
+                    text = "第 ${item.measureIndex + 1} 小节 · ${directAutoRepairDetail(item.kind, item.noteCount)}",
                     style = TextStyle(fontSize = 12.sp, color = DIRECT_SOFT_TEXT, lineHeight = 18.sp),
                 )
             }
             BasicText(
-                text = "这是识别后自动做的修正；关闭此提示不会改变乐谱。删除幽灵声部与三连音重排只改时值/声部，不改音高。",
+                text = "这些是识别后自动做的修正，关闭提示不会改谱。只会整理节奏和多余的声部，不会改动音高。",
                 style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT, lineHeight = 16.sp),
             )
         }
@@ -1764,7 +1823,7 @@ private fun DirectIssueExplanationCard(explanation: DirectIssueExplanation) {
         ) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(DIRECT_RED))
             BasicText(
-                text = "红标解释 · ${explanation.location}",
+                text = "问题 · ${explanation.location}",
                 style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DIRECT_RED),
                 maxLines = 1,
             )
@@ -1820,18 +1879,29 @@ private fun DirectErrorRailContent(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(DIRECT_RED))
-            BasicText(
-                text = "错 $count 处",
-                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DIRECT_RED),
-                maxLines = 1,
-            )
+        if (count == 0) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(DIRECT_OK))
+                BasicText(
+                    text = "未发现问题",
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DIRECT_OK),
+                    maxLines = 1,
+                )
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(DIRECT_RED))
+                BasicText(
+                    text = "$count 处需要确认",
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DIRECT_RED),
+                    maxLines = 1,
+                )
+            }
+            BasicText("·", style = TextStyle(fontSize = 13.sp, color = DIRECT_HINT))
+            DirectRailButton("上一处", enabled = true, onClick = onPrev)
+            BasicText("/", style = TextStyle(fontSize = 13.sp, color = DIRECT_HINT))
+            DirectRailButton("下一处", enabled = true, onClick = onNext)
         }
-        BasicText("·", style = TextStyle(fontSize = 13.sp, color = DIRECT_HINT))
-        DirectRailButton("上一处", enabled = count > 0, onClick = onPrev)
-        BasicText("/", style = TextStyle(fontSize = 13.sp, color = DIRECT_HINT))
-        DirectRailButton("下一处", enabled = count > 0, onClick = onNext)
     }
 }
 
@@ -2085,7 +2155,8 @@ private fun DirectScorePanel(
     val scroll = rememberScrollState()
     val hScroll = rememberScrollState()
     val gestureScope = rememberCoroutineScope()
-    var zoomMode by remember { mutableStateOf(DirectZoomMode.FIT_WIDTH) }
+    // 四行阅读密度下先给整页，避免按宽时第四行掉到屏幕外；要改细节再点「按宽」。
+    var zoomMode by remember { mutableStateOf(DirectZoomMode.WHOLE_PAGE) }
     var customScale by remember { mutableStateOf(1f) }
     val latestScore by rememberUpdatedState(score)
     val latestSpots by rememberUpdatedState(spots)
@@ -2180,7 +2251,7 @@ private fun DirectScorePanel(
                 if (shownRender == null) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         BasicText(
-                            text = renderError?.let { "谱面排版失败：$it" } ?: "正在排版…",
+                            text = if (renderError != null) "这张谱暂时显示不出来，请返回再试一次" else "正在排版…",
                             style = TextStyle(fontSize = 15.sp, color = MUTED),
                         )
                     }
@@ -2784,7 +2855,7 @@ private fun DirectScorePanel(
                                                             modifier = Modifier.width(34.dp),
                                                         )
                                                         DirectChip(
-                                                            text = "弦 / 品 / 左右手",
+                                                            text = "改指法…",
                                                             selected = false,
                                                         ) {
                                                             onTapTab(durNoteId, durEvent.measure_index)
@@ -2796,12 +2867,12 @@ private fun DirectScorePanel(
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                                 ) {
                                                     BasicText(
-                                                        text = "校对",
+                                                        text = "其他",
                                                         style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
                                                         modifier = Modifier.width(34.dp),
                                                     )
                                                     DirectChip(
-                                                        text = "删 / 增 / 拆并 / 连线…",
+                                                        text = "更多修改…",
                                                         selected = false,
                                                     ) { onOpenActions(durNoteId) }
                                                 }
@@ -2833,7 +2904,7 @@ private fun DirectScorePanel(
                                             val effectiveFret = assignment?.fret ?: fingerEvent.fret
                                             val effectiveLeft = assignment?.left_finger ?: fingerEvent.left_finger
                                             val effectiveRight = assignment?.right_finger ?: fingerEvent.right_finger
-                                            PopupCard(title = "指法 · 弦 / 品 / 左右手") {
+                                            PopupCard(title = "指法") {
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -2949,12 +3020,12 @@ private fun DirectScorePanel(
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                                 ) {
                                                     BasicText(
-                                                        text = "校对",
+                                                        text = "其他",
                                                         style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
                                                         modifier = Modifier.width(34.dp),
                                                     )
                                                     DirectChip(
-                                                        text = "删 / 增 / 拆并 / 连线…",
+                                                        text = "更多修改…",
                                                         selected = false,
                                                     ) { onOpenActions(fingerNoteId) }
                                                 }
@@ -3020,14 +3091,12 @@ private fun DirectScorePanel(
                                                     },
                                                 ) {
                                                     BasicText(
-                                                        text = "当前 $actual tick，拍号 " +
-                                                            (sig?.let { "${it.beats}/${it.beat_type}" } ?: "？") +
-                                                            " 要求 $nominal tick",
+                                                        text = directMeasureDurationText(score, meMeasure, actual, nominal),
                                                         style = TextStyle(fontSize = 12.sp, color = DIRECT_HINT),
                                                     )
                                                     if (short) {
                                                         DirectChip(
-                                                            text = if (canFill) "补休止符到拍号" else "补休止符（缺口无法用单个时值补齐）",
+                                                            text = if (canFill) "补上休止符" else "补上休止符（无法一次填满余下的拍子）",
                                                             selected = false,
                                                             enabled = canFill,
                                                         ) {
@@ -3179,7 +3248,7 @@ private fun DirectScorePanel(
                 }
                 Spacer(Modifier.weight(1f))
                 BasicText(
-                    text = "按住音符上下拖改音高 · 左右拖改位置（十六分/三连音格）· 点音符改时值 · 六线谱点弦/品/指法 · 点谱首空白加调号 · 点拍号改拍号",
+                    text = "点音符改时值 · 上下拖改音高 · 左右拖改拍位 · 六线谱可改弦、品和指法",
                     style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -3378,7 +3447,7 @@ private fun DirectChordPopup(
             DirectChip(text = "取消", selected = false) { onDismiss() }
         }
         BasicText(
-            text = "和弦写在小节 + 所选音的 onset；同一位置只保留一个和弦。",
+            text = "和弦会记在选中的这一拍；同一拍只保留一个和弦。",
             style = TextStyle(fontSize = 11.sp, color = DIRECT_HINT),
         )
     }
