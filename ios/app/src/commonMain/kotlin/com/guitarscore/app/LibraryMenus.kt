@@ -72,11 +72,14 @@ internal fun originalMenuCommands(): List<LibraryMenuCommand> = listOf(
  * 普通命令只给标签；排序与显示方式这类「多选一」把 selected 写成 true/false，
  * 由面板统一画选中底色与「已选」，并交给无障碍树；null 表示这不是选项。
  * destructive 只影响文字颜色，不代替删除确认。
+ * section 只用于「添加」这类超过一组的菜单：同一组的连续项共用一个组标题；
+ * 其他菜单留空，不会多出任何标题或间距。
  */
 internal data class LibraryMenuItem(
     val label: String,
     val detail: String? = null,
     val selected: Boolean? = null,
+    val section: String? = null,
     val destructive: Boolean = false,
     val onClick: () -> Unit,
 )
@@ -121,7 +124,24 @@ internal fun LibraryMenuOverlay(
                 )
             }
             Spacer(Modifier.height(12.dp))
-            for (item in items) {
+            for ((index, item) in items.withIndex()) {
+                val section = item.section
+                val previousSection = items.getOrNull(index - 1)?.section
+                if (!section.isNullOrBlank() && section != previousSection) {
+                    if (index > 0) {
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    BasicText(
+                        text = section,
+                        modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 2.dp),
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MUTED,
+                        ),
+                        maxLines = 1,
+                    )
+                }
                 val isSelected = item.selected
                 Column(
                     modifier = Modifier

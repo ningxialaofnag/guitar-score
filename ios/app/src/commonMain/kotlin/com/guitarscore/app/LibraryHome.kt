@@ -502,13 +502,26 @@ internal fun LibraryHome(
         if (addMenuVisible) {
             LibraryMenuOverlay(
                 title = "添加",
+                subtitle = "选一种方式，把乐谱加入曲库。",
                 items = buildList {
-                    add(LibraryMenuItem("识别导入（文件 / 相册 / 相机）") { onRecognitionImport() })
-                    if (!importing) {
-                        add(LibraryMenuItem("导入 MusicXML…") { onImport() })
+                    for (choice in LIBRARY_ADD_CHOICES) {
+                        // 已有导入在走系统文件面板时，不再给第二个选文件的入口。
+                        if (importing && choice.action == LibraryAddAction.IMPORT_MUSICXML) continue
+                        add(
+                            LibraryMenuItem(
+                                label = choice.label,
+                                detail = choice.detail,
+                                section = choice.group,
+                            ) {
+                                when (choice.action) {
+                                    LibraryAddAction.RECOGNIZE_IMPORT -> onRecognitionImport()
+                                    LibraryAddAction.IMPORT_MUSICXML -> onImport()
+                                    LibraryAddAction.IMPORT_ORIGINAL -> onImportOriginal()
+                                    LibraryAddAction.SCAN_ORIGINAL -> onScanOriginal()
+                                }
+                            },
+                        )
                     }
-                    add(LibraryMenuItem("导入原谱（PDF / 图片）…") { onImportOriginal() })
-                    add(LibraryMenuItem("扫描原谱…") { onScanOriginal() })
                 },
                 onDismiss = { addMenuVisible = false },
             )

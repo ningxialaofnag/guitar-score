@@ -69,4 +69,32 @@ class LibraryMenuTest {
             LIBRARY_VIEW_OPTIONS.map { libraryViewDetail(it) },
         )
     }
+
+    @Test
+    fun addMenuSeparatesTabAndOriginalChoicesAndExplainsEveryEntry() {
+        // 四个入口顺序不变：两个生成指法谱的在上，两个只保存原谱的在下。
+        assertEquals(
+            listOf(
+                LibraryAddAction.RECOGNIZE_IMPORT,
+                LibraryAddAction.IMPORT_MUSICXML,
+                LibraryAddAction.IMPORT_ORIGINAL,
+                LibraryAddAction.SCAN_ORIGINAL,
+            ),
+            LIBRARY_ADD_CHOICES.map { it.action },
+        )
+        assertEquals(
+            listOf("识别导入（文件 / 相册 / 相机）", "导入 MusicXML…", "导入原谱（PDF / 图片）…", "扫描原谱…"),
+            LIBRARY_ADD_CHOICES.map { it.label },
+        )
+        assertEquals(
+            listOf("生成指法谱", "生成指法谱", "保存原谱", "保存原谱"),
+            LIBRARY_ADD_CHOICES.map { it.group },
+        )
+
+        // 每项都有一句不重复的白话说明；原谱两项要明确「不生成指法谱」或只说保存，
+        // 不让用户误以为导入/扫描原谱也会自动识别成六线谱。
+        assertTrue(LIBRARY_ADD_CHOICES.all { it.detail.isNotBlank() })
+        assertEquals(4, LIBRARY_ADD_CHOICES.map { it.detail }.toSet().size)
+        assertTrue(LIBRARY_ADD_CHOICES.first { it.action == LibraryAddAction.IMPORT_ORIGINAL }.detail.contains("不生成指法谱"))
+    }
 }
