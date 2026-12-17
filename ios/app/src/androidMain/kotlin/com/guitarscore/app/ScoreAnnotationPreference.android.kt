@@ -115,6 +115,12 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putBoolean(HALF_PAGE_TURNS_KEY, enabled).apply()
     }
 
+    override fun loadHalfPageSplits(): String? = prefs.getString(HALF_PAGE_SPLITS_KEY, null)
+
+    override fun saveHalfPageSplits(text: String) {
+        prefs.edit().putString(HALF_PAGE_SPLITS_KEY, text).apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -132,6 +138,7 @@ private class AndroidScoreAnnotationSettings(
         const val LIBRARY_VIEW_KEY: String = "score_library_view"
         const val RECENTLY_OPENED_KEY: String = "score_library_recent"
         const val HALF_PAGE_TURNS_KEY: String = "score_reader_half_page_turns"
+        const val HALF_PAGE_SPLITS_KEY: String = "score_reader_half_page_splits"
     }
 }
 

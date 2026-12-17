@@ -3460,6 +3460,10 @@ private fun ReaderScreen(
     // R32：半页翻页是显示选项，跨曲目保留（直到关闭）；当前读到哪一半只属于这一首。
     var halfPageTurns by remember { mutableStateOf(settings.loadHalfPageTurns()) }
     var halfTurnAfter by remember(entry.id) { mutableStateOf(false) }
+    // R33：分隔线位置按「当前页 → 下一页」的锚点页记，跨重启保留；未拖过的页仍是 50%。
+    var halfPageSplits by remember {
+        mutableStateOf(decodeReaderHalfPageSplits(settings.loadHalfPageSplits()))
+    }
     // R2：双击中间打开「显示选项」。iPad 模拟器实测 Compose 的 detectTapGestures(onDoubleTap)
     // 收不到双击（XCUITest doubleTap / 间隔 155ms 的两次轻点都被当成两次单击），
     // 所以在单击回调里自己按时间判定：400ms 内的第二次轻点 = 双击。
@@ -4530,6 +4534,19 @@ private fun ReaderScreen(
                                     onTapZone = readerOnTapZone,
                                     onLongPress = readerOnLongPress,
                                     onSwipe = readerOnSwipe,
+                                    split = readerHalfPageSplitFor(halfPageSplits, entry.id, pageIndex),
+                                    onSplitChange = { split ->
+                                        val next = putReaderHalfPageSplit(
+                                            halfPageSplits,
+                                            entry.id,
+                                            pageIndex,
+                                            split,
+                                        )
+                                        if (next != halfPageSplits) {
+                                            halfPageSplits = next
+                                            settings.saveHalfPageSplits(encodeReaderHalfPageSplits(next))
+                                        }
+                                    },
                                 )
                             } else {
                                 page(pageIndex)

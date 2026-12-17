@@ -128,6 +128,14 @@ interface ScoreAnnotationSettings {
     fun loadHalfPageTurns(): Boolean = false
 
     fun saveHalfPageTurns(enabled: Boolean) {}
+
+    /**
+     * R33：半页分隔线位置（[encodeReaderHalfPageSplits] 文本），按谱 id 与锚点页记。
+     * 只存本机显示偏好；从未拖动过时返回 null，全部页仍按 50% 分隔。
+     */
+    fun loadHalfPageSplits(): String? = null
+
+    fun saveHalfPageSplits(text: String) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -200,6 +208,7 @@ class InMemoryScoreAnnotationSettings(
     initialLibraryView: String = LibraryView.GRID.wire,
     initialRecentlyOpened: String? = null,
     initialHalfPageTurns: Boolean = false,
+    initialHalfPageSplits: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -221,6 +230,7 @@ class InMemoryScoreAnnotationSettings(
     private var libraryView: String = initialLibraryView
     private var recentlyOpened: String? = initialRecentlyOpened
     private var halfPageTurns: Boolean = initialHalfPageTurns
+    private var halfPageSplits: String? = initialHalfPageSplits
 
     override fun load(): AnnotationLevel = level
 
@@ -323,5 +333,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveHalfPageTurns(enabled: Boolean) {
         halfPageTurns = enabled
+    }
+
+    override fun loadHalfPageSplits(): String? = halfPageSplits
+
+    override fun saveHalfPageSplits(text: String) {
+        halfPageSplits = text
     }
 }

@@ -20,6 +20,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var libraryView: String = LibraryView.GRID.wire
     private var recentlyOpened: String? = null
     private var halfPageTurns: Boolean = false
+    private var halfPageSplits: String? = null
 
     override fun load(): AnnotationLevel = level
 
@@ -98,6 +99,12 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveHalfPageTurns(enabled: Boolean) {
         halfPageTurns = enabled
+    }
+
+    override fun loadHalfPageSplits(): String? = halfPageSplits
+
+    override fun saveHalfPageSplits(text: String) {
+        halfPageSplits = text
     }
 }
 

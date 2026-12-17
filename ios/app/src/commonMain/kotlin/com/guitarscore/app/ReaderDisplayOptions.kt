@@ -141,7 +141,7 @@ internal fun ReaderDisplayOptionsOverlay(
             Spacer(Modifier.height(6.dp))
             BasicText(
                 text = if (halfPageTurns) {
-                    "已开：向后翻先看本页下半和下一页上半，再翻一次才到下一页。半页时按整页适配，缩放暂不可用。"
+                    "已开：向后翻先看本页下半和下一页上半，再翻一次才到下一页。拖动分隔线可调整上下分界，位置按页记住；半页时按整页适配，缩放暂不可用。"
                 } else {
                     "每次翻一整页。开启半页后，下一页的上半部会提前露在屏幕下方。"
                 },
