@@ -104,6 +104,10 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(page.coerceAtLeast(0).toString(), forKey = originalPageKey(originalId))
     }
 
+    override fun clearOriginalPage(originalId: String) {
+        defaults.removeObjectForKey(originalPageKey(originalId))
+    }
+
     override fun loadReaderBookmarks(): String? = defaults.stringForKey(READER_BOOKMARKS_KEY)
 
     override fun saveReaderBookmarks(text: String) {

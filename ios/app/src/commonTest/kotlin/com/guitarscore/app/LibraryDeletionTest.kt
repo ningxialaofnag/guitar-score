@@ -158,4 +158,45 @@ class LibraryDeletionTest {
         assertTrue(decodeReaderHalfPageSplits(settings.loadHalfPageSplits()).isEmpty())
         assertTrue(decodeRecentlyOpened(settings.loadRecentlyOpened()).isEmpty())
     }
+
+    @Test
+    fun deletingOriginalClearsOnlyItsOwnRecentEntryAndRememberedPage() {
+        val target = "r60-original"
+        val other = "r60-other-original"
+        val settings = InMemoryScoreAnnotationSettings(
+            initialRecentlyOpened = encodeRecentlyOpened(
+                listOf(
+                    recentOriginalKey(other),
+                    recentScoreKey("r60-keep-score"),
+                    recentOriginalKey(target),
+                ),
+            ),
+            initialOriginalPages = mapOf(target to 3, other to 5),
+        )
+
+        purgeDeletedOriginalTraces(target, settings)
+
+        assertEquals(
+            listOf(recentOriginalKey(other), recentScoreKey("r60-keep-score")),
+            decodeRecentlyOpened(settings.loadRecentlyOpened()),
+        )
+        assertEquals(0, settings.loadOriginalPage(target), "删掉原谱后旧页号不该还读得到")
+        assertEquals(5, settings.loadOriginalPage(other), "别的原谱的续读页必须保留")
+        assertEquals(mapOf(other to 5), settings.originalPagesSnapshot(), "目标页记录应是删除，不是写回 0")
+    }
+
+    @Test
+    fun deletingAnOriginalNeverOpenedWritesNoEmptyPreferenceRecord() {
+        val settings = InMemoryScoreAnnotationSettings(
+            initialRecentlyOpened = encodeRecentlyOpened(listOf(recentOriginalKey("r60-untouched"))),
+        )
+
+        purgeDeletedOriginalTraces("r60-never-opened", settings)
+
+        assertEquals(
+            listOf(recentOriginalKey("r60-untouched")),
+            decodeRecentlyOpened(settings.loadRecentlyOpened()),
+        )
+        assertTrue(settings.originalPagesSnapshot().isEmpty(), "从没记过页的删除不应凭空建一条记录")
+    }
 }

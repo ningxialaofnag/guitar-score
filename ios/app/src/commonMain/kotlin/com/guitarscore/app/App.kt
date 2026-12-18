@@ -2206,8 +2206,10 @@ private fun GuitarScoreAppContent(
                     }
                     originalEntries = nextOriginals
                     originalPages = originalPages - original.id
-                    // 原谱删除后下次同名内容再导入从第 1 页开始，不继承旧页号。
-                    annotationSettings.saveOriginalPage(original.id, 0)
+                    // R60：原谱删除后，旧页号与「最近打开」都要清掉；同一内容再导入
+                    // 时从第 1 页开始，也不能被旧的最近顺序当成打开过的条目。
+                    purgeDeletedOriginalTraces(original.id, annotationSettings)
+                    recentlyOpened = decodeRecentlyOpened(annotationSettings.loadRecentlyOpened())
                     val remainingIds = displayEntries.map { it.id }.toSet() +
                         nextOriginals.map { setlistOriginalMemberId(it.id) }
                     val nextSetlists = pruneSetlistScores(setlists, remainingIds)
@@ -2595,7 +2597,8 @@ private fun GuitarScoreAppContent(
                             }
                             originalEntries = nextOriginals
                             originalPages = originalPages - original.id
-                            annotationSettings.saveOriginalPage(original.id, 0)
+                            purgeDeletedOriginalTraces(original.id, annotationSettings)
+                            recentlyOpened = decodeRecentlyOpened(annotationSettings.loadRecentlyOpened())
                             selectedOriginal = null
                             val remainingIds = displayEntries.map { it.id }.toSet() +
                                 nextOriginals.map { setlistOriginalMemberId(it.id) }

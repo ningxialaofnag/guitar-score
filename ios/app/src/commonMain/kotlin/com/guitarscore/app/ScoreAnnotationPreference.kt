@@ -92,6 +92,14 @@ interface ScoreAnnotationSettings {
     fun saveOriginalPage(originalId: String, page: Int) {}
 
     /**
+     * 删原谱时把它的上次页记录整个移除，而不是留下一个无意义的 0。
+     * 默认实现仍回到第 1 页，平台实现可直接删除对应的偏好键。
+     */
+    fun clearOriginalPage(originalId: String) {
+        saveOriginalPage(originalId, 0)
+    }
+
+    /**
      * R17：看谱页书签的 [encodeReaderBookmarks] 文本；从没加过时返回 null。
      * 只存书签本身（score id → 0 起页号），不改乐谱、不进排版。
      */
@@ -295,6 +303,7 @@ class InMemoryScoreAnnotationSettings(
     initialPracticeStrictness: String = Strictness.STANDARD.wire,
     initialWelcomeSeen: Boolean = false,
     initialFingeringEditLogs: Map<String, String> = emptyMap(),
+    initialOriginalPages: Map<String, Int> = emptyMap(),
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -310,7 +319,7 @@ class InMemoryScoreAnnotationSettings(
         val text = encodeMetadataTranslationCache(initialTranslationCache)
         if (initialTranslationCache.isEmpty()) null else text
     }
-    private val originalPages = mutableMapOf<String, Int>()
+    private val originalPages: MutableMap<String, Int> = initialOriginalPages.toMutableMap()
     private var readerBookmarks: String? = initialReaderBookmarks
     private var readerPositions: String? = initialReaderPositions
     private var scoreMetadataOverrides: String? = initialScoreMetadataOverrides
@@ -400,6 +409,13 @@ class InMemoryScoreAnnotationSettings(
     override fun saveOriginalPage(originalId: String, page: Int) {
         originalPages[originalId] = page.coerceAtLeast(0)
     }
+
+    override fun clearOriginalPage(originalId: String) {
+        originalPages.remove(originalId)
+    }
+
+    /** 仅供单测确认「删除记录」而不是「写回 0」；不属于产品接口。 */
+    internal fun originalPagesSnapshot(): Map<String, Int> = originalPages.toMap()
 
     override fun loadReaderBookmarks(): String? = readerBookmarks
 

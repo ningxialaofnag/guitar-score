@@ -83,6 +83,10 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
         originalPages[originalId] = page.coerceAtLeast(0)
     }
 
+    override fun clearOriginalPage(originalId: String) {
+        originalPages.remove(originalId)
+    }
+
     override fun loadReaderBookmarks(): String? = readerBookmarks
 
     override fun saveReaderBookmarks(text: String) {

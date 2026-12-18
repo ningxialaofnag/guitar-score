@@ -54,3 +54,19 @@ internal fun purgeDeletedScoreTraces(scoreId: String, settings: ScoreAnnotationS
         settings.saveRecentlyOpened(encodeRecentlyOpened(recentAfter))
     }
 }
+
+/**
+ * R60：删除原谱时清掉只属于它的本机浏览痕迹。
+ *
+ * 原谱 id 来自内容哈希，同一份 PDF/图片删掉后再导入会得到同一个 id；若不清理，
+ * 「最近打开」会把这个新条目按旧的打开顺序排（看起来像一导入就自动「打开过」），
+ * 上次读到的页也还留着一个旧值。只删该原谱的键，其它谱与共享偏好不动。
+ */
+internal fun purgeDeletedOriginalTraces(originalId: String, settings: ScoreAnnotationSettings) {
+    val recent = decodeRecentlyOpened(settings.loadRecentlyOpened())
+    val recentAfter = recent.filterNot { it == recentOriginalKey(originalId) }
+    if (recentAfter != recent) {
+        settings.saveRecentlyOpened(encodeRecentlyOpened(recentAfter))
+    }
+    settings.clearOriginalPage(originalId)
+}

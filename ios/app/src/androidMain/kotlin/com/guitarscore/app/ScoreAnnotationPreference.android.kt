@@ -96,6 +96,10 @@ private class AndroidScoreAnnotationSettings(
             .apply()
     }
 
+    override fun clearOriginalPage(originalId: String) {
+        prefs.edit().remove(ORIGINAL_PAGE_PREFIX + originalId).apply()
+    }
+
     override fun loadReaderBookmarks(): String? = prefs.getString(READER_BOOKMARKS_KEY, null)
 
     override fun saveReaderBookmarks(text: String) {
