@@ -433,7 +433,9 @@ internal fun OriginalViewerScreen(
         exportMessage = "正在生成带批注的 PDF…"
         annotationScope.launch {
             val baked = withContext(Dispatchers.Default) {
-                runCatching { bakeOriginalInkIntoPdf(sourceBytes, inkSnapshot) }.getOrNull()
+                runCatching {
+                    bakeOriginalInkIntoPdf(entry.name, sourceBytes, inkSnapshot)
+                }.getOrNull()
             }
             if (baked == null) {
                 annotatedExportBusy = false
@@ -942,9 +944,9 @@ internal fun OriginalViewerScreen(
                             ),
                         )
                     }
-                    // R89：只有 PDF 原谱上确实有可用的墨迹时才出现「带批注」，
-                    // 不拿一个对图片 / 空白谱无效的入口占位置；原样导出始终保留。
-                    if (inkLoaded && isOriginalPdfBytes(entry.name, bytes) &&
+                    // R89/R90：PDF 与图片原谱上确实有可用的墨迹时才出现「带批注」，
+                    // 不拿空白谱的无效入口占位置；原样导出始终保留。
+                    if (inkLoaded &&
                         originalInkStrokesForPdfExport(inkDocument.strokes, entry.pageCount) != null
                     ) {
                         add(

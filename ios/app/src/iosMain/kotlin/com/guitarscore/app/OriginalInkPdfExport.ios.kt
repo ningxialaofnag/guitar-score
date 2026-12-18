@@ -9,6 +9,7 @@ import kotlinx.cinterop.autoreleasepool
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
 import platform.CoreGraphics.CGContextDrawPDFPage
+import platform.CoreGraphics.CGContextFillRect
 import platform.CoreGraphics.CGContextRef
 import platform.CoreGraphics.CGContextRestoreGState
 import platform.CoreGraphics.CGContextSaveGState
@@ -30,11 +31,16 @@ import platform.CoreGraphics.CGContextStrokePath
 import platform.CoreGraphics.CGLineCap
 import platform.CoreGraphics.CGLineJoin
 import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSData
 import platform.Foundation.dataWithBytes
 import platform.PDFKit.PDFDocument
 import platform.PDFKit.kPDFDisplayBoxMediaBox
+import platform.UIKit.UIImage
+import platform.UIKit.UIGraphicsImageRenderer
+import platform.UIKit.UIGraphicsImageRendererFormat
 import platform.UIKit.UIGraphicsPDFRenderer
+import platform.UIKit.drawInRect
 import platform.posix.memcpy
 import kotlin.math.max
 import kotlin.math.min
@@ -69,8 +75,19 @@ private fun inkPdfBytesFromNsData(data: NSData?): ByteArray? {
  *   `(1 - 归一化 y) * 输出高`，与普通 PDF 编辑器一致），最后恢复上下文。
  * - 先让 PDFKit 完整解码并校验所有墨迹页，任何一步失败都返回 null，不写半份文件。
  *   原文件字节完全不被修改；导出由调用者拿返回的副本进系统保存面板。
+ * - 图片原谱（无 PDF 文件头/扩展名）另走单页路径：UIImage 解 EXIF、长边最多 2048，
+ *   原图铺白底一页，再用同一套归一化墨迹画上去。
  */
 actual fun bakeOriginalInkIntoPdf(
+    name: String,
+    bytes: ByteArray,
+    strokes: List<OriginalInkStroke>,
+): ByteArray? =
+    if (isOriginalPdfBytes(name, bytes)) bakeOriginalPdfWithInk(bytes, strokes)
+    else bakeImageOriginalWithInk(bytes, strokes)
+
+/** R89：PDF 原谱逐页重画并叠墨迹（支持 /Rotate）。 */
+private fun bakeOriginalPdfWithInk(
     bytes: ByteArray,
     strokes: List<OriginalInkStroke>,
 ): ByteArray? {
@@ -147,6 +164,76 @@ actual fun bakeOriginalInkIntoPdf(
                 CGContextRestoreGState(cg)
             }
         }
+    }
+    if (failed) return null
+    return inkPdfBytesFromNsData(rendered)
+}
+
+/**
+ * R90：把图片原谱转成一页 PDF，并在白底上画同一页的归一化墨迹。
+ *
+ * 原图先由 UIImage 应用 EXIF 方向；`originalInkImagePdfPageSize` 把长边限制在 2048
+ * 并保持比例。先在 UIKit 的左上原点把归一图铺满白底页面，再翻成 PDF 的左下原点，
+ * 复用 R89 的墨迹 helper（它负责把归一化 y 翻成 1−y）：颜色/笔宽与 PDF 原谱路径一致。
+ */
+private fun bakeImageOriginalWithInk(
+    bytes: ByteArray,
+    strokes: List<OriginalInkStroke>,
+): ByteArray? {
+    if (bytes.isEmpty()) return null
+    val sourceData = inkPdfNsDataFromBytes(bytes) ?: return null
+    val sourceImage = UIImage(data = sourceData) ?: return null
+    val usable = originalInkStrokesForPdfExport(strokes, 1) ?: return null
+    val (sourceWidth, sourceHeight) = sourceImage.size.useContents { width to height }
+    val (pageWidth, pageHeight) =
+        originalInkImagePdfPageSize(sourceWidth, sourceHeight) ?: return null
+    val width = pageWidth.toDouble()
+    val height = pageHeight.toDouble()
+    val normalized = runCatching {
+        val format = UIGraphicsImageRendererFormat()
+        format.scale = 1.0
+        format.opaque = false
+        val imageRenderer = UIGraphicsImageRenderer(
+            size = CGSizeMake(width, height),
+            format = format,
+        )
+        imageRenderer.imageWithActions { _ ->
+            sourceImage.drawInRect(CGRectMake(0.0, 0.0, width, height))
+        }
+    }.getOrNull() ?: return null
+
+    var failed = false
+    val renderer = UIGraphicsPDFRenderer(bounds = CGRectMake(0.0, 0.0, 1.0, 1.0))
+    val rendered = renderer.PDFDataWithActions { context ->
+        if (context == null) {
+            failed = true
+            return@PDFDataWithActions
+        }
+        val cg = context.CGContext
+        if (cg == null) {
+            failed = true
+            return@PDFDataWithActions
+        }
+        context.beginPageWithBounds(
+            CGRectMake(0.0, 0.0, width, height),
+            pageInfo = emptyMap<Any?, Any?>(),
+        )
+        CGContextSaveGState(cg)
+        CGContextSetRGBFillColor(cg, 1.0, 1.0, 1.0, 1.0)
+        CGContextFillRect(cg, CGRectMake(0.0, 0.0, width, height))
+        CGContextSaveGState(cg)
+        normalized.drawInRect(CGRectMake(0.0, 0.0, width, height))
+        CGContextRestoreGState(cg)
+        // 图片在 UIKit 的左上原点上；墨迹 helper 沿用「原点左下、y 向上」的 PDF 约定。
+        CGContextTranslateCTM(cg, 0.0, height)
+        CGContextScaleCTM(cg, 1.0, -1.0)
+        drawOriginalInkOnPdfPage(
+            cg = cg,
+            strokes = usable,
+            width = width,
+            height = height,
+        )
+        CGContextRestoreGState(cg)
     }
     if (failed) return null
     return inkPdfBytesFromNsData(rendered)

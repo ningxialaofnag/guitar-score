@@ -1,5 +1,12 @@
 package com.guitarscore.app
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.pdf.PdfDocument
+import androidx.compose.ui.graphics.asAndroidBitmap
 import com.guitarscore.app.annotation.OriginalInkStroke
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -17,6 +24,15 @@ import kotlin.math.min
  * 在内存副本中修改，返回的字节才交给系统保存面板。
  */
 actual fun bakeOriginalInkIntoPdf(
+    name: String,
+    bytes: ByteArray,
+    strokes: List<OriginalInkStroke>,
+): ByteArray? =
+    if (isOriginalPdfBytes(name, bytes)) bakeOriginalPdfWithInk(bytes, strokes)
+    else bakeImageOriginalWithInk(bytes, name, strokes)
+
+/** R89：PDF 原谱用 PDFBox 在原页内容流末尾追加墨迹（支持 /Rotate）。 */
+private fun bakeOriginalPdfWithInk(
     bytes: ByteArray,
     strokes: List<OriginalInkStroke>,
 ): ByteArray? {
@@ -88,4 +104,89 @@ actual fun bakeOriginalInkIntoPdf(
             }
         }
     }.getOrNull()
+}
+
+/**
+ * R90：把图片原谱作为一页 PDF，并在上面叠同一页的归一化墨迹。
+ *
+ * 先复用查看器的渲染（EXIF 转正、按原像素解码），再按共享的
+ * `originalInkImagePdfPageSize` 把长边收到最多 2048，用 Android PdfDocument 画到
+ * 白底页面上。Canvas 与墨迹都是左上原点 / y 向下，因此不用像 PDF 原谱那样做
+ * /Rotate 反算；单点画圆、其余画圆头折线，颜色保留原 ARGB。
+ */
+private fun bakeImageOriginalWithInk(
+    bytes: ByteArray,
+    name: String,
+    strokes: List<OriginalInkStroke>,
+): ByteArray? {
+    if (bytes.isEmpty()) return null
+    val usable = originalInkStrokesForPdfExport(strokes, 1) ?: return null
+    val pageImage = runCatching {
+        renderOriginalPageForDisplay(bytes, name, 0, ORIGINAL_INK_IMAGE_MAX_SIDE.toInt())
+    }.getOrNull() ?: return null
+    val renderedBitmap = pageImage.bitmap.asAndroidBitmap()
+    val (pageWidth, pageHeight) = originalInkImagePdfPageSize(
+        renderedBitmap.width.toDouble(),
+        renderedBitmap.height.toDouble(),
+    ) ?: return null
+    val bitmap = if (renderedBitmap.width == pageWidth && renderedBitmap.height == pageHeight) {
+        renderedBitmap
+    } else {
+        Bitmap.createScaledBitmap(renderedBitmap, pageWidth, pageHeight, true)
+    }
+    val document = PdfDocument()
+    return try {
+        val pageInfo = PdfDocument.PageInfo.Builder(bitmap.width, bitmap.height, 1).create()
+        val page = document.startPage(pageInfo)
+        val canvas = page.canvas
+        canvas.save()
+        canvas.drawColor(Color.WHITE)
+        canvas.drawBitmap(bitmap, 0f, 0f, null)
+        drawOriginalInkOnImageCanvas(canvas, usable, bitmap.width.toFloat(), bitmap.height.toFloat())
+        canvas.restore()
+        document.finishPage(page)
+        ByteArrayOutputStream().use { out ->
+            document.writeTo(out)
+            out.toByteArray()
+        }
+    } catch (_: Throwable) {
+        null
+    } finally {
+        document.close()
+    }
+}
+
+private fun drawOriginalInkOnImageCanvas(
+    canvas: Canvas,
+    strokes: List<OriginalInkStroke>,
+    width: Float,
+    height: Float,
+) {
+    for (stroke in strokes) {
+        if (stroke.points.isEmpty()) continue
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = stroke.colorArgb.toInt()
+            strokeWidth = max(1.0, stroke.widthFraction * min(width, height)).toFloat()
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            style = if (stroke.points.size == 1) Paint.Style.FILL else Paint.Style.STROKE
+        }
+        if (stroke.points.size == 1) {
+            val p = stroke.points[0]
+            canvas.drawCircle(
+                (p.x * width).toFloat(),
+                (p.y * height).toFloat(),
+                paint.strokeWidth / 2f,
+                paint,
+            )
+            continue
+        }
+        val path = Path()
+        for ((index, p) in stroke.points.withIndex()) {
+            val x = (p.x * width).toFloat()
+            val y = (p.y * height).toFloat()
+            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        canvas.drawPath(path, paint)
+    }
 }

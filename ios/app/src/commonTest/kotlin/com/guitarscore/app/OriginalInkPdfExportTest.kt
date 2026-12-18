@@ -42,6 +42,30 @@ class OriginalInkPdfExportTest {
     }
 
     @Test
+    fun annotatedPdfNameReplacesKnownImageExtensionsButKeepsOrdinaryDots() {
+        assertEquals("照片-批注.pdf", annotatedOriginalPdfExportFileName("照片.jpg"))
+        assertEquals("扫描页-批注.pdf", annotatedOriginalPdfExportFileName("扫描页.JPEG"))
+        assertEquals("相册-批注.pdf", annotatedOriginalPdfExportFileName("相册.png"))
+        assertEquals("take1.final-批注.pdf", annotatedOriginalPdfExportFileName("take1.final.webp"))
+        assertEquals("演出-批注.pdf", annotatedOriginalPdfExportFileName("演出.HEIC"))
+        // 没有可识别的原谱扩展名时，名字里的点属于标题本身，不能剥掉。
+        assertEquals("Op. 10-批注.pdf", annotatedOriginalPdfExportFileName("Op. 10"))
+        assertEquals("Sonata.No.2-批注.pdf", annotatedOriginalPdfExportFileName("Sonata.No.2"))
+    }
+
+    @Test
+    fun imagePdfPageSizeKeepsAspectRatioAndCapsLongSide() {
+        assertEquals(2048 to 1536, originalInkImagePdfPageSize(4000.0, 3000.0))
+        assertEquals(1536 to 2048, originalInkImagePdfPageSize(3000.0, 4000.0))
+        assertEquals(1200 to 1600, originalInkImagePdfPageSize(1200.0, 1600.0))
+        assertEquals(2048 to 2048, originalInkImagePdfPageSize(5000.0, 5000.0))
+        assertNull(originalInkImagePdfPageSize(0.0, 100.0))
+        assertNull(originalInkImagePdfPageSize(100.0, -1.0))
+        assertNull(originalInkImagePdfPageSize(Double.NaN, 100.0))
+        assertNull(originalInkImagePdfPageSize(100.0, Double.POSITIVE_INFINITY))
+    }
+
+    @Test
     fun pdfDetectionUsesExtensionOrMagicHeader() {
         assertTrue(isOriginalPdfBytes("score.PDF", ByteArray(0)))
         assertTrue(isOriginalPdfBytes("score", "%PDF-1.7".encodeToByteArray()))

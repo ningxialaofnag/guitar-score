@@ -44,12 +44,19 @@ fun exportedFileName(outcome: ScoreExportOutcome, suggestedName: String): String
 fun exportedFileSavedMessage(outcome: ScoreExportOutcome, suggestedName: String): String =
     "已导出 ${exportedFileName(outcome, suggestedName)}；可在「文件」App 里查看。"
 
-/** 带批注 PDF 副本的默认文件名：在原谱名后加「-批注」，仍保留 `.pdf`。 */
+/**
+ * 带批注 PDF 副本的默认文件名：原谱是中性的「名.pdf」或相册图片「名.jpg / 名.png」
+ * 都先去掉自己的扩展名，再加「-批注」并输出 `.pdf`；不是已知原谱扩展名的点（如
+ * `Op. 10`）保留原名。结果始终以 `.pdf` 结尾。
+ */
 fun annotatedOriginalPdfExportFileName(originalName: String): String {
     val leaf = originalName.substringAfterLast('/').substringAfterLast('\\').trim()
-    val withoutPdf = if (leaf.endsWith(".pdf", ignoreCase = true)) leaf.dropLast(4) else leaf
+    val dot = leaf.lastIndexOf('.')
+    val extension = if (dot >= 0) leaf.substring(dot + 1).lowercase() else ""
+    val withoutOriginalExtension =
+        if (extension in ANNOTATED_EXPORT_SOURCE_EXTENSIONS) leaf.substring(0, dot) else leaf
     val suffix = "-批注"
-    var stem = sanitizeExportBaseName(withoutPdf).ifBlank { "原谱" }
+    var stem = sanitizeExportBaseName(withoutOriginalExtension).ifBlank { "原谱" }
     val maxStem = MAX_EXPORT_NAME_CHARS - suffix.length
     if (stem.length > maxStem) {
         stem = stem.take(maxStem)
@@ -60,6 +67,11 @@ fun annotatedOriginalPdfExportFileName(originalName: String): String {
     }
     return "${stem.ifBlank { "原谱" }}$suffix.pdf"
 }
+
+/** 原谱可能的扩展名：PDF 或系统导入的图片；只剥这些，不把名字里普通的点当扩展名。 */
+private val ANNOTATED_EXPORT_SOURCE_EXTENSIONS = setOf(
+    "pdf", "png", "jpg", "jpeg", "webp", "heic", "heif", "tif", "tiff", "bmp", "gif",
+)
 
 /** 文件名主体（不含 `.musicxml`）的最大字符数；过长在多数系统上会被截断或拒绝。 */
 const val MAX_EXPORT_NAME_CHARS = 60
