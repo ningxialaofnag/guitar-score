@@ -91,6 +91,8 @@ internal fun OriginalViewerScreen(
     entry: OriginalEntry,
     bytes: ByteArray,
     initialPage: Int,
+    initialZoom: Float = ORIGINAL_DEFAULT_ZOOM,
+    onZoomChange: (Float) -> Unit = {},
     bookmarkedPages: Set<Int>,
     onToggleBookmark: (Int) -> Unit,
     linkedScoreTitles: Map<String, String>,
@@ -108,7 +110,7 @@ internal fun OriginalViewerScreen(
     val dark = AppColors.dark
     val pagePaper = scorePaperFor(dark)
     var page by remember(entry.id) { mutableStateOf(initialPage.coerceIn(0, lastPage)) }
-    var zoom by remember(entry.id) { mutableStateOf(1f) }
+    var zoom by remember(entry.id) { mutableStateOf(originalZoomClamp(initialZoom)) }
     var exportMessage by remember(entry.id) { mutableStateOf<String?>(null) }
     var chromeVisible by remember(entry.id) { mutableStateOf(false) }
     var moreVisible by remember(entry.id) { mutableStateOf(false) }
@@ -120,6 +122,7 @@ internal fun OriginalViewerScreen(
     val viewerGesturesActive = !moreVisible && !pageChooserVisible && !deleteConfirm
     val latestSetlistRun by rememberUpdatedState(setlistRun)
     val latestOnTurnToSetlistMember by rememberUpdatedState(onTurnToSetlistMember)
+    val latestOnZoomChange by rememberUpdatedState(onZoomChange)
     val keyOwner = remember(entry.id) { Any() }
     val latestRun = setlistRun
     val upNextTitle = latestRun?.nextTitle?.takeIf { page == lastPage }
@@ -136,9 +139,14 @@ internal fun OriginalViewerScreen(
     }
 
     LaunchedEffect(entry.id, page) {
-        zoom = 1f
         hScroll.scrollTo(0)
         vScroll.scrollTo(0)
+    }
+
+    fun setViewerZoom(next: Float) {
+        val safe = originalZoomClamp(next)
+        zoom = safe
+        latestOnZoomChange(safe)
     }
 
     LaunchedEffect(bookmarkNotice) {
@@ -286,17 +294,39 @@ internal fun OriginalViewerScreen(
                     .padding(horizontal = 10.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(pagePaper)
-                    .pointerInput(entry.id, page, zoom, viewerGesturesActive) {
+                    .pointerInput(entry.id, page, viewerGesturesActive) {
                         if (!viewerGesturesActive) return@pointerInput
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
+                            val zoomAtGestureStart = zoom
                             var multiTouch = false
                             var moved = false
                             var last = down.position
+                            var pinchActive = false
+                            var pinchStartDistance = 0f
+                            var pinchStartZoom = zoom
                             while (true) {
                                 val event = awaitPointerEvent()
                                 val pressed = event.changes.filter { it.pressed }
-                                if (pressed.size >= 2) multiTouch = true
+                                if (pressed.size >= 2) {
+                                    multiTouch = true
+                                    val distance = hypot(
+                                        (pressed[0].position.x - pressed[1].position.x).toDouble(),
+                                        (pressed[0].position.y - pressed[1].position.y).toDouble(),
+                                    ).toFloat()
+                                    if (!pinchActive) {
+                                        pinchActive = true
+                                        pinchStartDistance = distance
+                                        pinchStartZoom = zoom
+                                    } else if (pinchStartDistance > 0f && distance > 0f) {
+                                        zoom = originalZoomClamp(
+                                            pinchStartZoom * distance / pinchStartDistance,
+                                        )
+                                    }
+                                    event.changes.forEach { if (it.pressed) it.consume() }
+                                    continue
+                                }
+                                if (pinchActive) pinchActive = false
                                 event.changes.firstOrNull()?.let { last = it.position }
                                 if (pressed.any {
                                         hypot(
@@ -309,7 +339,11 @@ internal fun OriginalViewerScreen(
                                 }
                                 if (pressed.isEmpty()) break
                             }
-                            if (multiTouch) return@awaitEachGesture
+                            if (multiTouch) {
+                                // 一次双指手势只落盘一次，避免动画帧反复写偏好。
+                                if (zoom != zoomAtGestureStart) latestOnZoomChange(zoom)
+                                return@awaitEachGesture
+                            }
                             val width = size.width.toFloat()
                             if (moved) {
                                 // 放大后可横向滚动；这时右滑看上一段谱，不是翻页。
@@ -463,15 +497,19 @@ internal fun OriginalViewerScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    ViewerBarButton("适应") { zoom = 1f }
+                    ViewerBarButton("适应") { setViewerZoom(1f) }
                     Spacer(Modifier.width(6.dp))
-                    ViewerBarButton("−", enabled = zoom > 0.5f) { zoom = (zoom / 1.25f).coerceAtLeast(0.5f) }
+                    ViewerBarButton("−", enabled = zoom > ORIGINAL_MIN_ZOOM) {
+                        setViewerZoom(zoom / 1.25f)
+                    }
                     BasicText(
                         text = "${(zoom * 100f).roundToInt()}%",
                         modifier = Modifier.padding(horizontal = 8.dp),
                         style = TextStyle(fontSize = 13.sp, color = MUTED),
                     )
-                    ViewerBarButton("＋", enabled = zoom < 4f) { zoom = (zoom * 1.25f).coerceAtMost(4f) }
+                    ViewerBarButton("＋", enabled = zoom < ORIGINAL_MAX_ZOOM) {
+                        setViewerZoom(zoom * 1.25f)
+                    }
                 }
             }
         }

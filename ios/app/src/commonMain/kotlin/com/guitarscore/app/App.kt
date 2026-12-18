@@ -857,6 +857,9 @@ private fun GuitarScoreAppContent(
                         if (report.readerZooms > 0) {
                             append("、${report.readerZooms} 首的缩放")
                         }
+                        if (report.originalZooms > 0) {
+                            append("、${report.originalZooms} 份原谱缩放")
+                        }
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }
@@ -2596,6 +2599,19 @@ private fun GuitarScoreAppContent(
                         original.id,
                         original.pageCount,
                     ),
+                    initialZoom = originalZoomFor(
+                        annotationSettings.loadOriginalZoomPreferences(),
+                        original.id,
+                    ),
+                    onZoomChange = { zoom ->
+                        annotationSettings.saveOriginalZoomPreferences(
+                            putOriginalZoomPreference(
+                                annotationSettings.loadOriginalZoomPreferences(),
+                                original.id,
+                                zoom,
+                            ),
+                        )
+                    },
                     bookmarkedPages = originalBookmarkedPages,
                     onToggleBookmark = { page ->
                         val next = toggleReaderBookmark(

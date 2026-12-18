@@ -27,6 +27,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  *   分隔位置、节拍器、调音器）；旧备份缺这些偏好时保持本机当前值不动。
  * - R66：原乐谱查看器的上次读到页（ORIGPOSITION）；旧备份缺这项时保留本机进度。
  * - R69：指法谱按曲记住的缩放档位（ZOOM）；旧备份缺这项时保留本机显示偏好。
+ * - R70：原谱按份记住的放大倍率（ORIGZOOM）；旧备份缺这项时保留本机原谱倍率。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -113,6 +114,12 @@ object LibraryBackup {
             if (originalId.isEmpty() || page < 0) continue
             appendLine("ORIGPOSITION ${b64(originalId)} $page")
         }
+        for ((originalId, zoom) in bundle.originalZooms.entries.sortedBy { it.key }) {
+            if (originalId.isEmpty() || !zoom.isFinite()) continue
+            val safe = originalZoomClamp(zoom)
+            if (safe == ORIGINAL_DEFAULT_ZOOM) continue
+            appendLine("ORIGZOOM ${b64(originalId)} $safe")
+        }
         for ((scoreId, text) in bundle.fingeringEdits.entries.sortedBy { it.key }) {
             if (scoreId.isEmpty() || text.isBlank()) continue
             appendLine("FINGERING ${b64(scoreId)} ${b64(text.encodeToByteArray())}")
@@ -158,6 +165,7 @@ object LibraryBackup {
         val positions = LinkedHashMap<String, Int>()
         val readerZooms = LinkedHashMap<String, ReaderZoomPreference>()
         val originalPositions = LinkedHashMap<String, Int>()
+        val originalZooms = LinkedHashMap<String, Float>()
         val fingeringEdits = LinkedHashMap<String, String>()
         var metadata: Map<String, ScoreMetadataOverride> = emptyMap()
         val setlists = ArrayList<Setlist>()
@@ -281,6 +289,17 @@ object LibraryBackup {
                     val page = parts[2].toInt()
                     require(page >= 0) { "bad original position page" }
                     originalPositions[originalId] = page
+                }
+                "ORIGZOOM" -> {
+                    require(parts.size == 3) { "bad ORIGZOOM" }
+                    val originalId = unb64Text(parts[1])
+                    require(originalId.isNotEmpty()) { "empty original zoom id" }
+                    require(originalId !in originalZooms) { "duplicate original zoom id" }
+                    val raw = parts[2].toFloatOrNull() ?: error("bad original zoom")
+                    require(raw.isFinite() && raw in ORIGINAL_MIN_ZOOM..ORIGINAL_MAX_ZOOM) {
+                        "out of range original zoom"
+                    }
+                    if (raw != ORIGINAL_DEFAULT_ZOOM) originalZooms[originalId] = raw
                 }
                 "FINGERING" -> {
                     require(parts.size == 3) { "bad FINGERING" }
@@ -414,6 +433,7 @@ object LibraryBackup {
             positions = positions,
             readerZooms = readerZooms,
             originalPositions = originalPositions,
+            originalZooms = originalZooms,
             fingeringEdits = fingeringEdits,
             metadata = metadata,
             setlists = setlists,
@@ -483,6 +503,9 @@ object LibraryBackup {
             positions = decodeReaderPositions(settings.loadReaderPositions()),
             readerZooms = decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()),
             originalPositions = originals.associate { it.id to settings.loadOriginalPage(it.id) },
+            originalZooms = decodeOriginalZoomPreferences(settings.loadOriginalZoomPreferences())
+                .filterKeys { id -> originals.any { it.id == id } }
+                .filterValues { it != ORIGINAL_DEFAULT_ZOOM },
             fingeringEdits = settings.loadAllFingeringEditLogs().entries.mapNotNull { (scoreId, text) ->
                 if (scoreId.isBlank()) return@mapNotNull null
                 val ops = decodeFingeringEditLog(text)
@@ -675,6 +698,34 @@ object LibraryBackup {
                 .onFailure { errors.add("原谱阅读位置：${it.message ?: "保存失败"}") }
         }
         restoredPositions += restoredOriginalPositions
+        // R70：原谱的放大倍率按恢复后的原谱 id 写回；备份未提到的本机原谱倍率保留。
+        var restoredOriginalZooms = 0
+        if (bundle.originalZooms.isNotEmpty()) {
+            val mergedOriginalZooms = decodeOriginalZoomPreferences(
+                settings.loadOriginalZoomPreferences(),
+            ).toMutableMap()
+            for ((oldOriginalId, zoom) in bundle.originalZooms) {
+                if (!zoom.isFinite() || zoom !in ORIGINAL_MIN_ZOOM..ORIGINAL_MAX_ZOOM) continue
+                val mappedOriginalId = idMap[oldOriginalId] ?: oldOriginalId
+                if (mappedOriginalId.isEmpty()) continue
+                if (zoom == ORIGINAL_DEFAULT_ZOOM) {
+                    mergedOriginalZooms.remove(mappedOriginalId)
+                } else {
+                    mergedOriginalZooms[mappedOriginalId] = zoom
+                }
+                restoredOriginalZooms += 1
+            }
+            if (restoredOriginalZooms > 0) {
+                runCatching {
+                    settings.saveOriginalZoomPreferences(
+                        encodeOriginalZoomPreferences(mergedOriginalZooms),
+                    )
+                }.onFailure {
+                    restoredOriginalZooms = 0
+                    errors.add("原谱缩放：${it.message ?: "保存失败"}")
+                }
+            }
+        }
         // R69：缩放档跟谱走。备份带到的覆盖本机同名曲，未提到的保留本机；
         // 迁移过旧 score_id 的曲改写键。只有明选过的非默认档才会出现在这里。
         var restoredReaderZooms = 0
@@ -878,6 +929,7 @@ object LibraryBackup {
             audioTracks = restoredAudioTracks,
             halfPageSplits = restoredHalfPageSplits,
             readerZooms = restoredReaderZooms,
+            originalZooms = restoredOriginalZooms,
         )
     }
 
@@ -954,6 +1006,8 @@ data class BackupBundle(
     val readerZooms: Map<String, ReaderZoomPreference> = emptyMap(),
     /** R66：原谱 id → 0 起上次阅读页号；旧备份没有这些记录时为空。 */
     val originalPositions: Map<String, Int> = emptyMap(),
+    /** R70：原谱 id → 相对「适应」的放大倍率；默认 1 不记，旧备份没有时为空。 */
+    val originalZooms: Map<String, Float> = emptyMap(),
     /** R50：score id → R49 指法编辑操作序列；旧备份没有这些记录时为空。 */
     val fingeringEdits: Map<String, String> = emptyMap(),
     /** R21：score id → 用户改过的曲名 / 作曲家；旧备份没有此记录时为空。 */
@@ -991,6 +1045,8 @@ data class BackupRestoreReport(
     val halfPageSplits: Int = 0,
     /** R69：从备份写回的按曲缩放档位数。 */
     val readerZooms: Int = 0,
+    /** R70：从备份写回的原谱放大倍率份数。 */
+    val originalZooms: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

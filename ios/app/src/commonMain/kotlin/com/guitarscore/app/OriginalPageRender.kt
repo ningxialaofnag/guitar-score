@@ -41,7 +41,7 @@ internal const val ORIGINAL_DISPLAY_MAX_RENDER_WIDTH: Int = 3072
  */
 internal fun originalPageRenderWidth(viewportWidthPx: Float, zoom: Float): Int {
     val viewport = if (viewportWidthPx.isFinite() && viewportWidthPx > 0f) viewportWidthPx else 1f
-    val safeZoom = if (zoom.isFinite()) zoom.coerceIn(0.5f, 4f) else 1f
+    val safeZoom = originalZoomClamp(zoom)
     val needed = viewport * safeZoom * 1.25f
     return ORIGINAL_DISPLAY_RENDER_WIDTHS.firstOrNull { it >= needed }
         ?: ORIGINAL_DISPLAY_MAX_RENDER_WIDTH

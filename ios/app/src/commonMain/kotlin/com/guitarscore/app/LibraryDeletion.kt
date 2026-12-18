@@ -81,4 +81,9 @@ internal fun purgeDeletedOriginalTraces(originalId: String, settings: ScoreAnnot
         settings.saveRecentlyOpened(encodeRecentlyOpened(recentAfter))
     }
     settings.clearOriginalPage(originalId)
+    // R70：放大倍率也是这份原谱的用户状态；同内容 id 再导入不能复活旧倍率。
+    val zooms = decodeOriginalZoomPreferences(settings.loadOriginalZoomPreferences())
+    if (originalId in zooms) {
+        settings.saveOriginalZoomPreferences(encodeOriginalZoomPreferences(zooms - originalId))
+    }
 }

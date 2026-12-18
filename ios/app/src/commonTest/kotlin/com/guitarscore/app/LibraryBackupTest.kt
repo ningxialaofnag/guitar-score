@@ -1269,4 +1269,60 @@ class LibraryBackupTest {
             collected.readerZooms,
         )
     }
+    @Test
+    fun r70RestoreOriginalZoomsMapsImportedOriginalAndKeepsLocalOnes() {
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val imported = originals.import("练习 手册.pdf", byteArrayOf(4, 5, 6))
+        val settings = InMemoryScoreAnnotationSettings(
+            initialOriginalZoomPreferences = encodeOriginalZoomPreferences(mapOf("local-only" to 2f)),
+        )
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                originals = listOf(BackupOriginal(imported.id, "练习 手册.pdf", byteArrayOf(4, 5, 6))),
+                originalZooms = mapOf(imported.id to 1.5625f),
+            ),
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = originals,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.originalZooms)
+        assertEquals(1.5625f, originalZoomFor(settings.loadOriginalZoomPreferences(), imported.id))
+        assertEquals(2f, originalZoomFor(settings.loadOriginalZoomPreferences(), "local-only"), "未提到的本机原谱倍率保留")
+
+        val legacy = assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray()))
+        assertTrue(legacy.originalZooms.isEmpty(), "旧备份没有 ORIGZOOM 仍可读")
+        val legacyReport = LibraryBackup.restore(
+            legacy,
+            UserLibrary(BackupMemoryUserStore()),
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(legacyReport.ok, legacyReport.errors.toString())
+        assertEquals(1.5625f, originalZoomFor(settings.loadOriginalZoomPreferences(), imported.id))
+    }
+
+    @Test
+    fun r70CollectCarriesOnlyStoredOriginalZoomsOfExistingOriginals() {
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val imported = originals.import("书.pdf", byteArrayOf(7, 8))
+        val settings = InMemoryScoreAnnotationSettings(
+            initialOriginalZoomPreferences = encodeOriginalZoomPreferences(
+                mapOf(imported.id to 1.25f, "deleted-original" to 3f),
+            ),
+        )
+        val collected = LibraryBackup.collect(
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = originals,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertEquals(mapOf(imported.id to 1.25f), collected.originalZooms)
+        val encoded = LibraryBackup.encode(collected)
+        val decoded = assertNotNull(LibraryBackup.decode(encoded))
+        assertEquals(mapOf(imported.id to 1.25f), decoded.originalZooms)
+        assertTrue(encoded.decodeToString().contains("ORIGZOOM "))
+    }
 }

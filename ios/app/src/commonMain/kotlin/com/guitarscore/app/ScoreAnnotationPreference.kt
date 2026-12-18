@@ -92,6 +92,14 @@ interface ScoreAnnotationSettings {
     fun saveOriginalPage(originalId: String, page: Int) {}
 
     /**
+     * R70：原谱查看器按原谱记住的放大倍率（[encodeOriginalZoomPreferences] 文本）。
+     * 没设置过或倍率回到整页适应时不含这份原谱；跨重启保留。
+     */
+    fun loadOriginalZoomPreferences(): String? = null
+
+    fun saveOriginalZoomPreferences(text: String) {}
+
+    /**
      * 删原谱时把它的上次页记录整个移除，而不是留下一个无意义的 0。
      * 默认实现仍回到第 1 页，平台实现可直接删除对应的偏好键。
      */
@@ -314,6 +322,7 @@ class InMemoryScoreAnnotationSettings(
     initialWelcomeSeen: Boolean = false,
     initialFingeringEditLogs: Map<String, String> = emptyMap(),
     initialOriginalPages: Map<String, Int> = emptyMap(),
+    initialOriginalZoomPreferences: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -330,6 +339,7 @@ class InMemoryScoreAnnotationSettings(
         if (initialTranslationCache.isEmpty()) null else text
     }
     private val originalPages: MutableMap<String, Int> = initialOriginalPages.toMutableMap()
+    private var originalZoomPreferences: String? = initialOriginalZoomPreferences
     private var readerBookmarks: String? = initialReaderBookmarks
     private var readerPositions: String? = initialReaderPositions
     private var readerZoomPreferences: String? = initialReaderZoomPreferences
@@ -427,6 +437,12 @@ class InMemoryScoreAnnotationSettings(
 
     /** 仅供单测确认「删除记录」而不是「写回 0」；不属于产品接口。 */
     internal fun originalPagesSnapshot(): Map<String, Int> = originalPages.toMap()
+
+    override fun loadOriginalZoomPreferences(): String? = originalZoomPreferences
+
+    override fun saveOriginalZoomPreferences(text: String) {
+        originalZoomPreferences = text
+    }
 
     override fun loadReaderBookmarks(): String? = readerBookmarks
 
