@@ -243,11 +243,14 @@ data class LayoutRules(
      */
     val tab_label_font_height_spaces: Double = 2.30,
     /** 竖排 TAB 标头左缘距六线谱起线的水平内边距（space）。R76 起在谱线内左侧。 */
-    val tab_string_name_gap_spaces: Double = 0.30,
-    /** R76：连接五线谱+六线谱的左侧系统括线右缘到起线的间隙（space）。 */
-    val system_bracket_gap_spaces: Double = 0.35,
-    /** R76：系统括线的粗（space，约 barline 的两倍；forScore 例子中的粗竖线）。 */
-    val system_bracket_thickness_spaces: Double = 0.25,
+    val tab_string_name_gap_spaces: Double = 1.10,
+    /**
+     * R77：连接五线谱+六线谱的左侧系统括线右缘到起线的间隙（space）。
+     * 用户参照 forScore：左线粗、右线细，两者之间留清楚可见的缝，左线两端有斜导角。
+     */
+    val system_bracket_gap_spaces: Double = 0.55,
+    /** R77：系统括线的粗（space）。左≈0.42，明显粗于右侧起线 0.125；参照截图为约 3:1。 */
+    val system_bracket_thickness_spaces: Double = 0.42,
     val measure_number_gap_spaces: Double = 0.30,
     val measure_number_top_gap_spaces: Double = 0.25,
     val tab_marker_gap_font_heights: Double = 0.30,

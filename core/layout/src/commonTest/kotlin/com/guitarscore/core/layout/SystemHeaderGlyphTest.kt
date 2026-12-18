@@ -98,6 +98,12 @@ class SystemHeaderGlyphTest {
             assertEquals(top, start.y, 1e-9)
             assertEquals(bottom, start.y + start.height, 1e-9, "起线贯穿五线谱到 TAB 末线")
             assertTrue(bracket.x + bracket.width <= start.x, "粗系统括线在起线前面")
+            assertTrue(
+                bracket.width > start.width * 2.5,
+                "R77 用户校正：左括线必须明显粗于右起线（${bracket.width} vs ${start.width}）",
+            )
+            assertEquals(rules.system_bracket_thickness_spaces * space, bracket.width, 1e-9)
+            assertEquals(rules.barline_thickness_spaces * space, start.width, 1e-9)
             assertEquals(
                 rules.system_bracket_gap_spaces * space,
                 start.x - (bracket.x + bracket.width),

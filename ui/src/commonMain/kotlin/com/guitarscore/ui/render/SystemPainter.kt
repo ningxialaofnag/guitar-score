@@ -59,6 +59,7 @@ internal class SystemPainter(
         val geometry = SystemGeometry.from(sys)
         val space = geometry.space ?: rules.fallback_space_px
 
+        val startBarlineX = sys.glyphs.firstOrNull { it.kind == KIND_START_BARLINE }?.x
         val drawn = HashMap<String, Int>()
         val skipped = HashMap<String, Int>()
         val unknown = LinkedHashSet<String>()
@@ -71,8 +72,12 @@ internal class SystemPainter(
                     drawLine(glyph, frame, target)
                     true
                 }
-                KIND_BARLINE, KIND_START_BARLINE, KIND_SYSTEM_BRACKET -> {
+                KIND_BARLINE, KIND_START_BARLINE -> {
                     drawBarline(glyph, frame, target)
+                    true
+                }
+                KIND_SYSTEM_BRACKET -> {
+                    drawSystemBracket(glyph, space, frame, target, startBarlineX)
                     true
                 }
                 KIND_CLEF -> drawClef(glyph, geometry, space, frame, target)
@@ -152,6 +157,42 @@ internal class SystemPainter(
             width = frame.dx(glyph.width),
             height = frame.dy(glyph.height),
             color = rules.ink,
+        )
+    }
+
+    /**
+     * R77：左侧系统括线 = 粗竖条 + 上下两条斜导角。
+     *
+     * 参照 forScore 截图：左线宽约 3 个起线宽；顶端的斜导角从粗线右上角向
+     * 右上方走到起线顶，底端镜像向右下。导角比竖条细，rise 取 0.22 space
+     * （给上方的小节号让出 0.25 space 的留白，避免斜角顶到数字）。
+     * 只画已有坐标，不在渲染层重算排版，也不改 x 对齐：endX 直接用同 system
+     * 的 start_barline.x（由排版层给出）。
+     */
+    private fun drawSystemBracket(
+        glyph: Glyph,
+        space: Double,
+        frame: Frame,
+        target: RenderTarget,
+        startBarlineX: Double?,
+    ) {
+        drawBarline(glyph, frame, target)
+        val innerX = startBarlineX ?: return
+        val outerX = glyph.x + glyph.width
+        if (innerX <= outerX) return
+        val rise = 0.22 * space
+        val stroke = frame.stroke(0.11 * space)
+        val top = glyph.y
+        val bottom = glyph.y + glyph.height
+        target.line(
+            frame.px(outerX), frame.py(top),
+            frame.px(innerX), frame.py(top - rise),
+            stroke, rules.ink,
+        )
+        target.line(
+            frame.px(outerX), frame.py(bottom),
+            frame.px(innerX), frame.py(bottom + rise),
+            stroke, rules.ink,
         )
     }
 

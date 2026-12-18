@@ -554,6 +554,12 @@ R75 新增 `ReaderScrollPreferencesTest` 4 条，并扩 `LibraryDeletionTest` �
 
 R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相邻弦品位数字挤走或丢弃，而仍要求数字中心 = 弦线（实际墨迹 0.98 ≤ 1.0 弦距）；`FontFace.SERIF_BOLD` 走平台衬线粗体（桌面/iOS 用 Times New Roman 等，Android `serif` BOLD）。仍保留的限制：括线没做 forScore 端部的细小斜钩，正文其它文字仍是无衬线。完整步骤与图片见 [R76.md](R76.md) 和 `assets/ios-r76-*.png`。
 
+### 3.63 R77 左侧两根竖线重做：粗括线 + 细起线 + 两端斜导角，TAB 拉离竖线
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-134 | P1 | 用户看 R76 真机后：TAB 离两根竖线近；左括线不够粗、右起线不够细；左括线两头应是斜导角而不是平头。 | `system_bracket_thickness 0.25→0.42`（3.36× 起线 0.125）、括线-起线隙 0.35→0.55；`drawSystemBracket` 在粗竖条上下各画一条 0.11 space 斜导角（上端 +0.22 space 向右上接起线顶，下端镜像向下），保留测量号间隙；TAB 内边距 0.30→1.10。 | 模拟器 2048 截图像素：左括线 7 px、右起线 3 px；右起线到 T 约 21 px（R76 7 px）；视觉基线 33/33 重出后通过；新增 renderer 导角断言；全仓 jvmTest 233 套件 / 1983 条 0 失败（首次既有 perf 用例时限失败，单条重跑 + 全量通过）；release iOS sim/真机重装 + Android debug 编译通过。见 [R77.md](R77.md)。 |
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)

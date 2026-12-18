@@ -806,4 +806,48 @@ class RendererContractTest {
         }
         assertTrue(threw, "没有绑定后端就 draw 必须立刻失败，不许静默画空白")
     }
+
+
+    @Test
+    fun r77_system_bracket_has_two_slanted_bevels_to_the_start_barline() {
+        // 单独的 system 括线 + 起线（同一 system 的排版坐标）。括线比右线粗得多；
+        // 渲染层额外落两条细斜线：顶向右上到起线顶，底向右下到起线底。
+        val bracket = Glyph(
+            glyph_id = "bracket",
+            kind = "system_bracket",
+            x = 40.0,
+            y = 30.0,
+            width = 3.5,
+            height = 90.0,
+            text = null,
+            event_linear_index = null,
+        )
+        val start = Glyph(
+            glyph_id = "start",
+            kind = "start_barline",
+            x = 49.0,
+            y = 30.0,
+            width = 1.0,
+            height = 90.0,
+            text = null,
+            event_linear_index = null,
+        )
+        val sys = SyntheticSystems.simple(listOf(120.0), extraGlyphs = listOf(bracket, start))
+        val target = RecordingRenderTarget()
+        draw(target, sys)
+
+        assertTrue(target.rects.any { abs(it.x - bracket.x) < exact && abs(it.width - bracket.width) < exact })
+        val bevels = target.lines.filter { abs(it.x0 - (bracket.x + bracket.width)) < 1e-9 }
+        assertEquals(2, bevels.size, "R77 括线两端必须各有一条斜导角")
+        val top = bevels.minByOrNull { it.y0 }!!
+        val bottom = bevels.maxByOrNull { it.y0 }!!
+        assertEquals(bracket.y, top.y0, 1e-9)
+        assertEquals(bracket.y - 0.22 * SyntheticSystems.SPACE, top.y1, 1e-9)
+        assertEquals(start.x, top.x1, 1e-9)
+        assertTrue(top.y1 < top.y0, "顶端导角向右上（负 y 方向）")
+        assertEquals(bracket.y + bracket.height, bottom.y0, 1e-9)
+        assertEquals(bracket.y + bracket.height + 0.22 * SyntheticSystems.SPACE, bottom.y1, 1e-9)
+        assertEquals(start.x, bottom.x1, 1e-9)
+        assertTrue(bottom.y1 > bottom.y0, "底端导角向右下")
+    }
 }
