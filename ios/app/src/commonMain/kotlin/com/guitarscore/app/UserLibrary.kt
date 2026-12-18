@@ -94,6 +94,9 @@ class UserLibrary(private val store: UserScoreStore) {
     /** 删除一首用户曲目；返回是否删除（不存在也算成功，见 [UserScoreStore.delete]）。 */
     fun delete(id: String): Boolean = store.delete(id)
 
+    /** R75：轻量判断一首用户曲目是否仍在库中；不解析 MusicXML，供滚动回调做删谱保护。 */
+    fun contains(id: String): Boolean = store.list().contains(id)
+
     /** 按条目来源读原始字节：内置走应用包资源，用户曲目走存储。 */
     fun readBytes(entry: LibraryEntry): ByteArray? =
         when (entry.source) {

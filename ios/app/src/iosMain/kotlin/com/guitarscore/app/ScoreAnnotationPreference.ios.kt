@@ -141,6 +141,13 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = READER_ZOOM_PREFERENCES_KEY)
     }
 
+    override fun loadReaderScrollPreferences(): String? =
+        defaults.stringForKey(READER_SCROLL_PREFERENCES_KEY)
+
+    override fun saveReaderScrollPreferences(text: String) {
+        defaults.setObject(text, forKey = READER_SCROLL_PREFERENCES_KEY)
+    }
+
     override fun loadFingeringEditLog(scoreId: String): String? =
         defaults.stringForKey(FINGERING_EDIT_PREFIX + scoreId)
 
@@ -263,6 +270,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val READER_BOOKMARKS_KEY: String = "com.guitarscore.reader.bookmarks"
         const val READER_POSITIONS_KEY: String = "com.guitarscore.reader.positions"
         const val READER_ZOOM_PREFERENCES_KEY: String = "com.guitarscore.reader.zoomPreferences"
+        const val READER_SCROLL_PREFERENCES_KEY: String = "com.guitarscore.reader.scrollPreferences"
         const val ORIGINAL_ZOOM_PREFERENCES_KEY: String = "com.guitarscore.original.zoomPreferences"
         const val ORIGINAL_SCROLL_PREFERENCES_KEY: String = "com.guitarscore.original.scrollPreferences"
         const val SCORE_METADATA_OVERRIDES_KEY: String = "com.guitarscore.score.metadata"

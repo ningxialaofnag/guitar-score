@@ -76,6 +76,9 @@ class LibraryDeletionTest {
             initialReaderZoomPreferences = encodeReaderZoomPreferences(
                 mapOf(imported.id to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.5f)),
             ),
+            initialReaderScrollPreferences = encodeReaderScrollPreferences(
+                mapOf(imported.id to mapOf(1 to ReaderPageScroll(31, 52))),
+            ),
         )
 
         assertTrue(
@@ -94,6 +97,7 @@ class LibraryDeletionTest {
         assertTrue(decodeReaderBookmarks(settings.loadReaderBookmarks()).isEmpty())
         assertTrue(decodeReaderPositions(settings.loadReaderPositions()).isEmpty())
         assertTrue(decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()).isEmpty())
+        assertTrue(decodeReaderScrollPreferences(settings.loadReaderScrollPreferences()).isEmpty())
     }
 
     @Test
@@ -109,6 +113,12 @@ class LibraryDeletionTest {
                 mapOf(
                     target to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.5f),
                     other to ReaderZoomPreference(ReaderZoomMode.ACTUAL),
+                ),
+            ),
+            initialReaderScrollPreferences = encodeReaderScrollPreferences(
+                mapOf(
+                    target to mapOf(1 to ReaderPageScroll(31, 52)),
+                    other to mapOf(0 to ReaderPageScroll(7, 8)),
                 ),
             ),
             initialScoreMetadataOverrides = encodeScoreMetadataOverrides(
@@ -138,6 +148,10 @@ class LibraryDeletionTest {
             decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()),
         )
         assertEquals(
+            mapOf(other to mapOf(0 to ReaderPageScroll(7, 8))),
+            decodeReaderScrollPreferences(settings.loadReaderScrollPreferences()),
+        )
+        assertEquals(
             mapOf(other to ScoreMetadataOverride(title = "另一首")),
             decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
         )
@@ -160,6 +174,9 @@ class LibraryDeletionTest {
             initialReaderZoomPreferences = encodeReaderZoomPreferences(
                 mapOf(only to ReaderZoomPreference(ReaderZoomMode.WHOLE_PAGE)),
             ),
+            initialReaderScrollPreferences = encodeReaderScrollPreferences(
+                mapOf(only to mapOf(0 to ReaderPageScroll(9, 10))),
+            ),
             initialScoreMetadataOverrides = encodeScoreMetadataOverrides(
                 mapOf(only to ScoreMetadataOverride(title = "仅此一首")),
             ),
@@ -172,6 +189,7 @@ class LibraryDeletionTest {
         assertTrue(decodeReaderBookmarks(settings.loadReaderBookmarks()).isEmpty())
         assertTrue(decodeReaderPositions(settings.loadReaderPositions()).isEmpty())
         assertTrue(decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()).isEmpty())
+        assertTrue(decodeReaderScrollPreferences(settings.loadReaderScrollPreferences()).isEmpty())
         assertTrue(decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()).isEmpty())
         assertTrue(decodeReaderHalfPageSplits(settings.loadHalfPageSplits()).isEmpty())
         assertTrue(decodeRecentlyOpened(settings.loadRecentlyOpened()).isEmpty())

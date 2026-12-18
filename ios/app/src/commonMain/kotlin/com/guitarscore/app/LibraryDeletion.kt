@@ -45,6 +45,11 @@ internal fun purgeDeletedScoreTraces(scoreId: String, settings: ScoreAnnotationS
     if (scoreId in zooms) {
         settings.saveReaderZoomPreferences(encodeReaderZoomPreferences(zooms - scoreId))
     }
+    // R75：按「曲 × 页」记的页内滚动位置同理；同 id 内容再导入不能回到旧段落。
+    val scrolls = decodeReaderScrollPreferences(settings.loadReaderScrollPreferences())
+    if (scoreId in scrolls) {
+        settings.saveReaderScrollPreferences(encodeReaderScrollPreferences(scrolls - scoreId))
+    }
     val splits = decodeReaderHalfPageSplits(settings.loadHalfPageSplits())
     if (scoreId in splits) {
         settings.saveHalfPageSplits(encodeReaderHalfPageSplits(splits - scoreId))

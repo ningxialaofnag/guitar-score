@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -133,6 +135,9 @@ import com.guitarscore.app.playback.createPlaybackAudio
 import com.guitarscore.app.telemetry.AppTelemetry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -3353,6 +3358,28 @@ private fun ReaderScreen(
     val readerStoredPage = remember(entry.id) {
         decodeReaderPositions(settings.loadReaderPositions())[entry.id] ?: 0
     }
+    // R75：页内滚动按「曲 × 页」记在本机偏好里；这里的可变表是本轮内存工作副本，
+    // PagePane 的切换/防抖/销毁回调都会更新它并落盘。
+    val readerScrollByPage = remember(entry.id) {
+        decodeReaderScrollPreferences(settings.loadReaderScrollPreferences())[entry.id]
+            .orEmpty()
+            .toMutableMap()
+    }
+    fun saveReaderPageScroll(page: Int, x: Int, y: Int) {
+        if (page < 0) return
+        // 删谱后组合退出仍可能触发 PagePane.onDispose；条目已经不在曲库时不能再写回。
+        if (entry.source == LibrarySource.USER && !library.contains(entry.id)) return
+        val safeX = x.coerceAtLeast(0)
+        val safeY = y.coerceAtLeast(0)
+        if (safeX == 0 && safeY == 0) {
+            readerScrollByPage.remove(page)
+        } else {
+            readerScrollByPage[page] = ReaderPageScroll(safeX, safeY)
+        }
+        val before = settings.loadReaderScrollPreferences()
+        val after = putReaderScrollPreference(before, entry.id, page, safeX, safeY)
+        if (after != before) settings.saveReaderScrollPreferences(after)
+    }
     // R72：原谱链接带来的明确页（包括下标 0）优先于 R18 续读；初始命令行 --page 只在
     // 正数时才算明确指定，null 才恢复上次读到页。
     val explicitReaderPage = requestedStartPage != null || initialPage > 0 || runLanding != null
@@ -4762,6 +4789,10 @@ private fun ReaderScreen(
                             frameTick = frameTick,
                             zoom = readerChromeFittedZoom,
                             onZoomChange = applyReaderZoom,
+                            initialScrolls = readerScrollByPage,
+                            onScrollPositionChange = { page, x, y ->
+                                saveReaderPageScroll(page, x, y)
+                            },
                             annotationMode = annotationMode,
                             annotationStrokes = annotationDoc.strokes,
                             penColorArgb = annotationInk.argb,
@@ -5534,6 +5565,9 @@ private fun PagePane(
     frameTick: State<Long>,
     zoom: Float,
     onZoomChange: (Float) -> Unit,
+    /** R75：这首曲各页上次的页内滚动像素；默认空表示都从页首开始。 */
+    initialScrolls: Map<Int, ReaderPageScroll> = emptyMap(),
+    onScrollPositionChange: (page: Int, x: Int, y: Int) -> Unit = { _, _, _ -> },
     annotationMode: Boolean,
     annotationStrokes: List<AnnotationStroke>,
     penColorArgb: Long = AnnotationStroke.DEFAULT_INK,
@@ -5568,6 +5602,23 @@ private fun PagePane(
     // 放大后横向也可滚，缩放只改视口层的页面宽度，renders 的 Transform 仍由渲染层回传。
     val verticalScroll = rememberScrollState()
     val horizontalScroll = rememberScrollState()
+    // R75：页内滚动跟「曲 × 页」走。内存表随换页即时更新，退出/重进或重建 PagePane
+    // 时从外层工作副本取回；真正写偏好由外层做删谱保护后完成。
+    val scrollByPage = remember(document.entry.id) { initialScrolls.toMutableMap() }
+    var scrollShownPage by remember(document.entry.id) { mutableStateOf(safeIndex) }
+    var pageScrollReady by remember(document.entry.id) { mutableStateOf(false) }
+    // 这一次手势/惯性滚动里的最新位置。只有它才更新记忆，布局约束或控件自动收起
+    // 造成的临时 maxValue 夹取不写成用户的新位置（否则会把刚记住的段落清回页首）。
+    var activeUserScroll by remember(document.entry.id) { mutableStateOf<ReaderPageScroll?>(null) }
+    val latestOnScrollPositionChange by rememberUpdatedState(onScrollPositionChange)
+    fun recordScrollPosition(page: Int, x: Int, y: Int) {
+        if (page < 0) return
+        val next = ReaderPageScroll(x.coerceAtLeast(0), y.coerceAtLeast(0))
+        val previous = scrollByPage[page] ?: ReaderPageScroll.ZERO
+        if (previous == next) return
+        if (next == ReaderPageScroll.ZERO) scrollByPage.remove(page) else scrollByPage[page] = next
+        latestOnScrollPositionChange(page, next.x, next.y)
+    }
     val latestZoom by rememberUpdatedState(zoom)
     val latestOnZoomChange by rememberUpdatedState(onZoomChange)
     val latestOnTapZone by rememberUpdatedState(onTapZone)
@@ -5590,10 +5641,6 @@ private fun PagePane(
     } else {
         Modifier
     }
-    LaunchedEffect(pageIndex) {
-        horizontalScroll.scrollTo(0)
-        verticalScroll.scrollTo(0)
-    }
     LaunchedEffect(verticalScroll.value, horizontalScroll.value) {
         syncBridge.notifyFromViewport(AnnotationSyncEvent.SCROLL)
     }
@@ -5602,6 +5649,86 @@ private fun PagePane(
         val pageHeight = pageWidth / pageAspect
         val insetX = if (zoom < 1f) maxWidth * (1f - zoom) / 2f else 0.dp
         val insetY = if (pageHeight < maxHeight) (maxHeight - pageHeight) / 2f else 0.dp
+        val density = LocalDensity.current
+        // 新页的布局约束与 ScrollState.maxValue 之间有一两帧的空档。等这一代约束下
+        // 的最大滚动量就绪再滚，否则恢复会被旧的 0 夹回页首（与 R73 原谱同一做法）。
+        val expectedMaxX = with(density) { (pageWidth - maxWidth).roundToPx() }.coerceAtLeast(0)
+        val expectedMaxY = with(density) { (pageHeight - maxHeight).roundToPx() }.coerceAtLeast(0)
+        LaunchedEffect(document.entry.id, safeIndex) {
+            val leavingPage = scrollShownPage
+            if (leavingPage != safeIndex && pageScrollReady) {
+                if (activeUserScroll != null) {
+                    recordScrollPosition(
+                        leavingPage,
+                        horizontalScroll.value,
+                        verticalScroll.value,
+                    )
+                    activeUserScroll = null
+                }
+            }
+            scrollShownPage = safeIndex
+            pageScrollReady = false
+            val target = scrollByPage[safeIndex] ?: ReaderPageScroll.ZERO
+            snapshotFlow { horizontalScroll.maxValue to verticalScroll.maxValue }
+                .first { (maxX, maxY) ->
+                    maxX + 1 >= expectedMaxX && maxY + 1 >= expectedMaxY
+                }
+            horizontalScroll.scrollTo(target.x.coerceIn(0, horizontalScroll.maxValue))
+            verticalScroll.scrollTo(target.y.coerceIn(0, verticalScroll.maxValue))
+            // 程序化 scrollTo 也可能短暂把 isScrollInProgress 置真。必须等它结束再把
+            // 采集器放出来，否则恢复时被布局夹小的值会被误记成“用户滚到了这里”。
+            snapshotFlow {
+                horizontalScroll.isScrollInProgress || verticalScroll.isScrollInProgress
+            }.first { !it }
+            withFrameNanos { }
+            pageScrollReady = true
+        }
+        // 手指拖动/惯性/双指平移实际在滚时只留最新值；isScrollInProgress 先翻 false 时
+        // 惯性/回弹尾帧还可能再走几像素，所以离开手势后再等 500ms 安静期，落盘时读 ScrollState
+        // 的最终值。缩放或控件让 maxValue 变小而强夹 value 时不写（那不代表用户换了段落）。
+        LaunchedEffect(document.entry.id, safeIndex, pageScrollReady) {
+            if (!pageScrollReady) return@LaunchedEffect
+            snapshotFlow {
+                Pair(
+                    ReaderPageScroll(horizontalScroll.value, verticalScroll.value),
+                    horizontalScroll.isScrollInProgress || verticalScroll.isScrollInProgress,
+                )
+            }.distinctUntilChanged().collectLatest { (position, inProgress) ->
+                if (inProgress) {
+                    activeUserScroll = position
+                } else if (activeUserScroll != null) {
+                    activeUserScroll = position
+                    delay(500)
+                    if (activeUserScroll != null && scrollShownPage == safeIndex) {
+                        recordScrollPosition(
+                            safeIndex,
+                            horizontalScroll.value,
+                            verticalScroll.value,
+                        )
+                        activeUserScroll = null
+                    }
+                }
+            }
+        }
+        // 离开看谱、切编辑/校准/演奏模式或重建 PagePane 时，把最后一次防抖中的位置补存；
+        // 已删曲目由外层回调的保护挡住，不能把刚清掉的记录写回来。
+        DisposableEffect(document.entry.id) {
+            onDispose {
+                if (pageScrollReady) {
+                    if (activeUserScroll != null) {
+                        val page = scrollShownPage
+                        val position = ReaderPageScroll(
+                            horizontalScroll.value,
+                            verticalScroll.value,
+                        )
+                        if ((scrollByPage[page] ?: ReaderPageScroll.ZERO) != position) {
+                            latestOnScrollPositionChange(page, position.x, position.y)
+                        }
+                        activeUserScroll = null
+                    }
+                }
+            }
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()

@@ -140,6 +140,14 @@ interface ScoreAnnotationSettings {
     fun saveReaderZoomPreferences(text: String) {}
 
     /**
+     * R75：指法谱按「曲 × 页」记住的页内滚动位置（[encodeReaderScrollPreferences] 文本）。
+     * 只记非页首的位置；跨重启保留，删曲时清掉。
+     */
+    fun loadReaderScrollPreferences(): String? = null
+
+    fun saveReaderScrollPreferences(text: String) {}
+
+    /**
      * R49：这首谱保存下来的指法编辑记录（[encodeFingeringEditLog] 文本）。
      * 没保存过返回 null；读不出来时由 decode 退回空表，不影响看谱。
      *
@@ -316,6 +324,7 @@ class InMemoryScoreAnnotationSettings(
     initialReaderBookmarks: String? = null,
     initialReaderPositions: String? = null,
     initialReaderZoomPreferences: String? = null,
+    initialReaderScrollPreferences: String? = null,
     initialScoreMetadataOverrides: String? = null,
     initialSetlists: List<Setlist> = emptyList(),
     initialLibrarySort: String = LibrarySort.TITLE.wire,
@@ -353,6 +362,7 @@ class InMemoryScoreAnnotationSettings(
     private var readerBookmarks: String? = initialReaderBookmarks
     private var readerPositions: String? = initialReaderPositions
     private var readerZoomPreferences: String? = initialReaderZoomPreferences
+    private var readerScrollPreferences: String? = initialReaderScrollPreferences
     private var scoreMetadataOverrides: String? = initialScoreMetadataOverrides
     private var setlists: String? = if (initialSetlists.isEmpty()) null else encodeSetlists(initialSetlists)
     private var librarySort: String = initialLibrarySort
@@ -476,6 +486,12 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveReaderZoomPreferences(text: String) {
         readerZoomPreferences = text
+    }
+
+    override fun loadReaderScrollPreferences(): String? = readerScrollPreferences
+
+    override fun saveReaderScrollPreferences(text: String) {
+        readerScrollPreferences = text
     }
 
     override fun loadFingeringEditLog(scoreId: String): String? = fingeringEditLogs[scoreId]
