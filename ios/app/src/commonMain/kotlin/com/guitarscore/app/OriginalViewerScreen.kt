@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -59,6 +60,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -234,6 +236,8 @@ internal fun OriginalViewerScreen(
     var page by remember(entry.id) { mutableStateOf(initialPage.coerceIn(0, lastPage)) }
     var zoom by remember(entry.id) { mutableStateOf(originalZoomClamp(initialZoom)) }
     var exportMessage by remember(entry.id) { mutableStateOf<String?>(null) }
+    var annotatedExportBusy by remember(entry.id) { mutableStateOf(false) }
+    val annotationScope = rememberCoroutineScope()
     var chromeVisible by remember(entry.id) { mutableStateOf(false) }
     var moreVisible by remember(entry.id) { mutableStateOf(false) }
     var pageChooserVisible by remember(entry.id) { mutableStateOf(false) }
@@ -414,6 +418,41 @@ internal fun OriginalViewerScreen(
     fun changeInk(next: OriginalInkDocument) {
         inkHistory = inkHistory.record(inkDocument)
         inkDocument = next
+    }
+
+    /**
+     * R89：把当前所有页的墨迹交给平台生成一份 PDF 副本，再走原来的系统保存面板。
+     * 生成放到后台，期间回到顶栏显示进度；原谱文件和已保存的墨迹文档都不改。
+     */
+    fun exportWithOriginalInk() {
+        if (annotatedExportBusy) return
+        val sourceBytes = bytes
+        val inkSnapshot = inkDocument.strokes.toList()
+        moreVisible = false
+        annotatedExportBusy = true
+        exportMessage = "正在生成带批注的 PDF…"
+        annotationScope.launch {
+            val baked = withContext(Dispatchers.Default) {
+                runCatching { bakeOriginalInkIntoPdf(sourceBytes, inkSnapshot) }.getOrNull()
+            }
+            if (baked == null) {
+                annotatedExportBusy = false
+                exportMessage = "无法生成带批注的 PDF，请重试。"
+                return@launch
+            }
+            // 保存面板已经出现，不再是「生成中」；回执等系统真正保存或取消后再写。
+            exportMessage = null
+            val suggestedName = annotatedOriginalPdfExportFileName(entry.name)
+            exportMusicXmlFile(suggestedName, baked) { outcome ->
+                annotatedExportBusy = false
+                exportMessage = when (outcome.result) {
+                    ScoreExportResult.SAVED ->
+                        "已导出 ${exportedFileName(outcome, suggestedName)}（含批注）；原谱文件未改动。"
+                    ScoreExportResult.CANCELLED -> null
+                    ScoreExportResult.FAILED -> "导出失败，请重试"
+                }
+            }
+        }
     }
 
     PlatformBackHandler(
@@ -900,6 +939,23 @@ internal fun OriginalViewerScreen(
                                 label = "整理页面…",
                                 detail = "调整页序、转正或移除误扫的页面",
                                 onClick = onOrganizePages,
+                            ),
+                        )
+                    }
+                    // R89：只有 PDF 原谱上确实有可用的墨迹时才出现「带批注」，
+                    // 不拿一个对图片 / 空白谱无效的入口占位置；原样导出始终保留。
+                    if (inkLoaded && isOriginalPdfBytes(entry.name, bytes) &&
+                        originalInkStrokesForPdfExport(inkDocument.strokes, entry.pageCount) != null
+                    ) {
+                        add(
+                            LibraryMenuItem(
+                                label = if (annotatedExportBusy) {
+                                    "正在生成带批注的 PDF…"
+                                } else {
+                                    "导出带批注的 PDF…"
+                                },
+                                detail = "把手写批注写进 PDF 副本，原谱不受影响",
+                                onClick = { exportWithOriginalInk() },
                             ),
                         )
                     }

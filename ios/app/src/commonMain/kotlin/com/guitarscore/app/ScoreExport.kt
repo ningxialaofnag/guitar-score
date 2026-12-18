@@ -44,6 +44,23 @@ fun exportedFileName(outcome: ScoreExportOutcome, suggestedName: String): String
 fun exportedFileSavedMessage(outcome: ScoreExportOutcome, suggestedName: String): String =
     "已导出 ${exportedFileName(outcome, suggestedName)}；可在「文件」App 里查看。"
 
+/** 带批注 PDF 副本的默认文件名：在原谱名后加「-批注」，仍保留 `.pdf`。 */
+fun annotatedOriginalPdfExportFileName(originalName: String): String {
+    val leaf = originalName.substringAfterLast('/').substringAfterLast('\\').trim()
+    val withoutPdf = if (leaf.endsWith(".pdf", ignoreCase = true)) leaf.dropLast(4) else leaf
+    val suffix = "-批注"
+    var stem = sanitizeExportBaseName(withoutPdf).ifBlank { "原谱" }
+    val maxStem = MAX_EXPORT_NAME_CHARS - suffix.length
+    if (stem.length > maxStem) {
+        stem = stem.take(maxStem)
+        if (stem.isNotEmpty() && stem.last().isHighSurrogate()) stem = stem.dropLast(1)
+        while (stem.isNotEmpty() && (stem.last().isWhitespace() || stem.last() == '.')) {
+            stem = stem.dropLast(1)
+        }
+    }
+    return "${stem.ifBlank { "原谱" }}$suffix.pdf"
+}
+
 /** 文件名主体（不含 `.musicxml`）的最大字符数；过长在多数系统上会被截断或拒绝。 */
 const val MAX_EXPORT_NAME_CHARS = 60
 
