@@ -28,6 +28,7 @@
 | librosa | 音频特征、起音、节拍（Python，做离线分析与标定工具） | ISC |
 | ONNX Runtime | 模型推理运行时（端上） | MIT |
 | ONNX Runtime Java 1.20.0 | 真实模型 JVM 验证：`tools/omr-onnx`（T-0507）；MIT，jar 约 93 MB 不进仓库；core/ 不依赖 | MIT |
+| PDFBox-Android 2.0.27.0 | 安卓原谱页面整理（已保存 PDF 的页序、旋转、移除页）；落点 `ios/app/src/androidMain`（Gradle `pdfbox-android`，3.2 MB AAR，仅安卓） | Apache-2.0 |
 | TensorFlow Lite | 端上推理运行时 | Apache-2.0 |
 | whisper.cpp | 语音/音频转写，体积小可端上跑 | MIT |
 | PaddleOCR | 文字检测与识别（谱面文字、标题、作曲者） | Apache-2.0 |

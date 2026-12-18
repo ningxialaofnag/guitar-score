@@ -197,7 +197,7 @@ internal fun ScanPagesReviewScreen(
                     .weight(1f)
                     .semantics { heading() },
             )
-            ScanReviewButton(
+            ReviewActionButton(
                 label = "继续添加照片",
                 enabled = !addingPages && remainingScanPageSlots(pages) > 0,
                 description = "继续从相册添加页面",
@@ -247,16 +247,16 @@ internal fun ScanPagesReviewScreen(
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
             )
             Spacer(Modifier.weight(1f))
-            ScanReviewButton(
+            ReviewActionButton(
                 label = "撤销移除",
                 enabled = canUndoRemove,
                 description = "撤销刚才的移除",
                 onClick = onUndoRemove,
             )
             Spacer(Modifier.size(8.dp))
-            ScanReviewButton(label = "取消", onClick = onCancel)
+            ReviewActionButton(label = "取消", onClick = onCancel)
             Spacer(Modifier.size(10.dp))
-            ScanReviewButton(
+            ReviewActionButton(
                 label = "保存为原谱",
                 primary = true,
                 enabled = pages.isNotEmpty(),
@@ -366,13 +366,13 @@ private fun ScanReviewPageCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ScanReviewButton(
+            ReviewActionButton(
                 label = "左转",
                 description = "第 ${index + 1} 页，向左转",
                 modifier = Modifier.weight(1f),
                 onClick = { onRotate(index, -1) },
             )
-            ScanReviewButton(
+            ReviewActionButton(
                 label = "右转",
                 description = "第 ${index + 1} 页，向右转",
                 modifier = Modifier.weight(1f),
@@ -385,21 +385,21 @@ private fun ScanReviewPageCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ScanReviewButton(
+            ReviewActionButton(
                 label = "前移",
                 enabled = index > 0,
                 description = "第 ${index + 1} 页，前移",
                 modifier = Modifier.weight(1f),
                 onClick = { onMove(index, index - 1) },
             )
-            ScanReviewButton(
+            ReviewActionButton(
                 label = "后移",
                 enabled = index < count - 1,
                 description = "第 ${index + 1} 页，后移",
                 modifier = Modifier.weight(1f),
                 onClick = { onMove(index, index + 1) },
             )
-            ScanReviewButton(
+            ReviewActionButton(
                 label = "移除",
                 enabled = count > 1,
                 description = "第 ${index + 1} 页，移除",
@@ -412,7 +412,7 @@ private fun ScanReviewPageCard(
 }
 
 @Composable
-private fun ScanReviewButton(
+internal fun ReviewActionButton(
     label: String,
     primary: Boolean = false,
     dangerous: Boolean = false,

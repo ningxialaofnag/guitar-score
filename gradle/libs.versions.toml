@@ -12,11 +12,14 @@ agp = "9.1.1"
 activity-compose = "1.13.0"
 # ONNX Runtime Android 的 Java 绑定（T-0507 Android OMR）；与 iOS 的 ONNX Runtime 同为 1.20.0。
 onnxruntime = "1.20.0"
+# 安卓侧原谱页面整理：读取/重排/旋转/去除 PDF 页面，保留页面内容。
+pdfboxAndroid = "2.0.27.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 
 onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
+pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfboxAndroid" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

@@ -555,6 +555,11 @@ private fun GuitarScoreAppContent(
     var selectedOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
     var originalBytes by remember { mutableStateOf<ByteArray?>(null) }
     var originalLoadError by remember { mutableStateOf<String?>(null) }
+    // R86：已保存原谱的页面整理（排序 / 转正 / 移除）与保存回执。
+    var organizingOriginal by remember { mutableStateOf(false) }
+    var originalEditBusy by remember { mutableStateOf(false) }
+    var originalEditError by remember { mutableStateOf<String?>(null) }
+    var originalEditNotice by remember { mutableStateOf<String?>(null) }
     var originalPages by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var libraryFilter by remember { mutableStateOf(LibraryFilter.ALL) }
     var libraryQuery by remember { mutableStateOf("") }
@@ -1362,6 +1367,12 @@ private fun GuitarScoreAppContent(
             result.onSuccess { if (it == null) originalLoadError = "找不到原乐谱文件" else originalBytes = it }
                 .onFailure { originalLoadError = it.message ?: "读取原乐谱失败" }
         }
+    }
+
+    LaunchedEffect(originalEditNotice) {
+        val notice = originalEditNotice ?: return@LaunchedEffect
+        delay(3_000)
+        if (originalEditNotice == notice) originalEditNotice = null
     }
 
     LaunchedEffect(initialImportSource) {
@@ -2865,6 +2876,133 @@ private fun GuitarScoreAppContent(
                         )
                     }
                 }
+            } else if (organizingOriginal) {
+                OriginalPageOrganizerScreen(
+                    entry = original,
+                    bytes = bytes,
+                    busy = originalEditBusy,
+                    error = originalEditError,
+                    onCancel = {
+                        if (!originalEditBusy) {
+                            originalEditError = null
+                            organizingOriginal = false
+                        }
+                    },
+                    onSave = { arrangedPages ->
+                        if (!originalEditBusy) {
+                            originalEditBusy = true
+                            originalEditError = null
+                            scope.launch {
+                                val rewritten = withContext(Dispatchers.Default) {
+                                    runCatching { rewriteOriginalPdfPages(bytes, arrangedPages) }.getOrNull()
+                                }
+                                if (rewritten == null) {
+                                    originalEditError = "没能改写这份 PDF。它可能已加密或已损坏，原文件没有改动。"
+                                    originalEditBusy = false
+                                    return@launch
+                                }
+                                val outcome = withContext(Dispatchers.Default) {
+                                    runCatching {
+                                        originalLibrary.rewritePages(original.id, rewritten, arrangedPages)
+                                    }.getOrElse {
+                                        OriginalPageRewriteResult.Failed("保存失败，原文件没有改动。")
+                                    }
+                                }
+                                when (outcome) {
+                                    is OriginalPageRewriteResult.Saved -> {
+                                        val oldId = original.id
+                                        val next = outcome.entry
+                                        val oldCurrent = (
+                                            originalPages[oldId]
+                                                ?: annotationSettings.loadOriginalPage(oldId)
+                                            ).coerceIn(0, (original.pageCount - 1).coerceAtLeast(0))
+                                        val newCurrent = originalPageAfterEdit(
+                                            original.pageCount,
+                                            arrangedPages,
+                                            oldCurrent,
+                                        )
+                                        // 书签、缩放、页内位置、最近打开和曲目单都以原谱 id 为键；
+                                        // 内容改变后 id 也变了，这些状态跟着同一张页面迁移。
+                                        val beforeBookmarks = decodeReaderBookmarks(annotationSettings.loadReaderBookmarks())
+                                        val afterBookmarks = originalBookmarksAfterPageEdit(
+                                            beforeBookmarks,
+                                            oldId,
+                                            next.id,
+                                            arrangedPages,
+                                        )
+                                        if (afterBookmarks != beforeBookmarks) {
+                                            annotationSettings.saveReaderBookmarks(encodeReaderBookmarks(afterBookmarks))
+                                        }
+                                        val beforeZoom = decodeOriginalZoomPreferences(
+                                            annotationSettings.loadOriginalZoomPreferences(),
+                                        )
+                                        val afterZoom = originalZoomAfterPageEdit(beforeZoom, oldId, next.id)
+                                        if (afterZoom != beforeZoom) {
+                                            annotationSettings.saveOriginalZoomPreferences(
+                                                encodeOriginalZoomPreferences(afterZoom),
+                                            )
+                                        }
+                                        val beforeScroll = decodeOriginalScrollPreferences(
+                                            annotationSettings.loadOriginalScrollPreferences(),
+                                        )
+                                        val afterScroll = originalScrollsAfterPageEdit(
+                                            beforeScroll,
+                                            oldId,
+                                            next.id,
+                                            arrangedPages,
+                                        )
+                                        if (afterScroll != beforeScroll) {
+                                            annotationSettings.saveOriginalScrollPreferences(
+                                                encodeOriginalScrollPreferences(afterScroll),
+                                            )
+                                        }
+                                        val afterRecent = recentlyOpenedAfterOriginalPageEdit(
+                                            recentlyOpened,
+                                            oldId,
+                                            next.id,
+                                        )
+                                        if (afterRecent != recentlyOpened) {
+                                            recentlyOpened = afterRecent
+                                            annotationSettings.saveRecentlyOpened(encodeRecentlyOpened(afterRecent))
+                                        }
+                                        val afterSetlists = setlistsAfterOriginalPageEdit(
+                                            setlists,
+                                            oldId,
+                                            next.id,
+                                        )
+                                        if (afterSetlists != setlists) {
+                                            setlists = afterSetlists
+                                            annotationSettings.saveSetlists(encodeSetlists(afterSetlists))
+                                        }
+                                        annotationSettings.clearOriginalPage(oldId)
+                                        annotationSettings.saveOriginalPage(next.id, newCurrent)
+                                        originalPages = (originalPages - oldId) + (next.id to newCurrent)
+                                        originalEntries = withContext(Dispatchers.Default) {
+                                            runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                                        }
+                                        originalLoadError = null
+                                        originalBytes = null
+                                        originalEditBusy = false
+                                        originalEditError = null
+                                        organizingOriginal = false
+                                        originalEditNotice = "页面已更新：现在共 ${next.pageCount} 页"
+                                        selectedOriginal = next
+                                    }
+                                    is OriginalPageRewriteResult.Unchanged -> {
+                                        originalEditBusy = false
+                                        originalEditError = null
+                                        organizingOriginal = false
+                                        originalEditNotice = "页面没有变化"
+                                    }
+                                    is OriginalPageRewriteResult.Failed -> {
+                                        originalEditError = outcome.message
+                                        originalEditBusy = false
+                                    }
+                                }
+                            }
+                        }
+                    },
+                )
             } else {
                 OriginalViewerScreen(
                     entry = original,
@@ -2941,6 +3079,16 @@ private fun GuitarScoreAppContent(
                         selectedOriginal = null
                         startRecognition(file, page, stopAtQualityGate = true)
                     },
+                    onOrganizePages = if (original.kind == "PDF") {
+                        {
+                            originalEditError = null
+                            originalEditBusy = false
+                            organizingOriginal = true
+                        }
+                    } else {
+                        null
+                    },
+                    editNotice = originalEditNotice,
                     onBack = { selectedOriginal = null },
                     setlistRun = activeOriginalSetlistRun,
                     onTurnToSetlistMember = { memberId, landing ->

@@ -210,6 +210,8 @@ internal fun OriginalViewerScreen(
     onPageChange: (Int) -> Unit,
     onOpenScore: (String, Int) -> Unit,
     onRecognizeThisPage: (Int) -> Unit,
+    onOrganizePages: (() -> Unit)? = null,
+    editNotice: String? = null,
     onBack: () -> Unit,
     onDelete: () -> Unit = {},
     setlistRun: ReaderSetlistRun? = null,
@@ -678,7 +680,7 @@ internal fun OriginalViewerScreen(
                             }
                         }
                     }
-                    bookmarkNotice?.let { notice ->
+                    (bookmarkNotice ?: editNotice)?.let { notice ->
                         Box(
                             Modifier
                                 .align(Alignment.TopCenter)
@@ -762,6 +764,15 @@ internal fun OriginalViewerScreen(
                                 // 上次停下的页。0 起页号必须原样交出：第 1 页就是 0。
                                 onOpenScore(openScoreId, openPage)
                             },
+                        )
+                    }
+                    if (onOrganizePages != null) {
+                        add(
+                            LibraryMenuItem(
+                                label = "整理页面…",
+                                detail = "调整页序、转正或移除误扫的页面",
+                                onClick = onOrganizePages,
+                            ),
                         )
                     }
                     add(

@@ -248,4 +248,62 @@ class OriginalLibraryTest {
         assertEquals("photo-42.png", library.entry(entry.id)?.name)
         assertTrue(store.read(entry.id)!!.contentEquals(byteArrayOf(7, 8, 9)))
     }
+
+    @Test
+    fun rewritingPagesReplacesContentMigratesLinksAndKeepsTheName() {
+        val store = MemoryOriginalStore()
+        val library = OriginalLibrary(store)
+        val old = library.import("扫描原谱 1.pdf", byteArrayOf(1, 2, 3, 4))
+        assertTrue(library.link(old.id, "mx-first", 0))
+        val newBytes = byteArrayOf(9, 8, 7, 6, 5)
+
+        val result = library.rewritePages(old.id, newBytes, initialOriginalPagePlacements(1))
+
+        assertTrue(result is OriginalPageRewriteResult.Saved, "重写应返回新原谱")
+        val saved = (result as OriginalPageRewriteResult.Saved).entry
+        assertTrue(saved.id != old.id, "页面字节改变后内容 id 跟着变")
+        assertEquals("扫描原谱 1.pdf", saved.name)
+        assertEquals("PDF", saved.kind)
+        assertEquals(1, saved.pageCount)
+        assertNull(library.entry(old.id), "旧内容不能继续留成重复卡")
+        assertTrue(store.read(saved.id)!!.contentEquals(newBytes))
+        assertEquals("mx-first", saved.linkedScoreForPage(0))
+        assertEquals(mapOf(saved.id to "mx-first"), library.allLinks())
+    }
+
+    @Test
+    fun rewritingIntoAnExistingOriginalIsRefusedAndLeavesEverythingIntact() {
+        val store = MemoryOriginalStore()
+        val library = OriginalLibrary(store)
+        val first = library.import("A.pdf", byteArrayOf(1, 2, 3))
+        val second = library.import("B.pdf", byteArrayOf(4, 5, 6))
+        assertTrue(library.link(first.id, "mx-first", 0))
+
+        val result = library.rewritePages(first.id, byteArrayOf(4, 5, 6), initialOriginalPagePlacements(1))
+
+        assertTrue(result is OriginalPageRewriteResult.Failed)
+        assertTrue(result.message.contains("B.pdf"))
+        assertEquals("A.pdf", library.entry(first.id)?.name)
+        assertEquals(2, library.entries().size)
+        assertEquals("mx-first", library.entry(first.id)?.linkedScoreForPage(0))
+        assertTrue(store.read(first.id)!!.contentEquals(byteArrayOf(1, 2, 3)))
+        assertTrue(store.read(second.id)!!.contentEquals(byteArrayOf(4, 5, 6)))
+        assertEquals(mapOf(first.id to "mx-first"), library.allLinks())
+    }
+
+    @Test
+    fun rewritingWithTheSameBytesIsAQuietNoOp() {
+        val store = MemoryOriginalStore()
+        val library = OriginalLibrary(store)
+        val entry = library.import("A.pdf", byteArrayOf(1, 2, 3))
+        assertTrue(library.link(entry.id, "mx-first", 0))
+
+        val result = library.rewritePages(entry.id, byteArrayOf(1, 2, 3), initialOriginalPagePlacements(1))
+
+        assertTrue(result is OriginalPageRewriteResult.Unchanged)
+        assertEquals(entry.id, library.entry(entry.id)?.id)
+        assertEquals(entry.name, library.entry(entry.id)?.name)
+        assertEquals("mx-first", library.linkedScore(entry.id))
+        assertEquals(1, library.entries().size)
+    }
 }

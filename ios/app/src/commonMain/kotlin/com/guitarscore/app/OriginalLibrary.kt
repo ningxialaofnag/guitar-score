@@ -82,6 +82,13 @@ internal fun rememberOriginalViewerPage(
 
 data class OriginalFileRef(val id: String, val name: String)
 
+/** R86：保存整理后的原谱页面的结果。 */
+sealed interface OriginalPageRewriteResult {
+    data class Saved(val entry: OriginalEntry) : OriginalPageRewriteResult
+    data class Unchanged(val entry: OriginalEntry) : OriginalPageRewriteResult
+    data class Failed(val message: String) : OriginalPageRewriteResult
+}
+
 /**
  * 原乐谱存储（整改 E）：与 `UserLibrary` 完全独立的二进制存储，**不改**
  * `UserLibrary` 的 `Library/<score_id>.musicxml` 语义，也不改 contracts。
@@ -265,6 +272,64 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
         if (!store.write(id, nextName, bytes)) return null
         pageCountCache.keys.removeAll { it.first == id }
         return entry(id)
+    }
+
+    /**
+     * R86：用重新排版后的 PDF 字节替换一份原谱的页面安排。
+     *
+     * 原谱 id 是内容的 SHA-256 前 16 位，因此页面顺序或转向改变后 id 也会变。
+     * 原谱 → 指法谱的按页链接跟着来源页一起迁移，旧文件在一切写入成功后才删。
+     * 书签、曲目单、最近打开与阅读位置的迁移由 App 层用同一份 [pages] 完成。
+     */
+    fun rewritePages(
+        oldId: String,
+        newBytes: ByteArray,
+        pages: List<OriginalPagePlacement>,
+    ): OriginalPageRewriteResult {
+        val old = entry(oldId)
+            ?: return OriginalPageRewriteResult.Failed("这份原谱已经不在曲库中。")
+        if (newBytes.isEmpty()) {
+            return OriginalPageRewriteResult.Failed("没有生成新的原谱，请返回重试。")
+        }
+        if (!canSaveOriginalPageEdits(old.pageCount, pages)) {
+            return OriginalPageRewriteResult.Failed("页面安排无效，没有保存。")
+        }
+        val newId = sha256Hex(newBytes).take(16)
+        if (newId == oldId) {
+            return if (newBytes.contentEquals(read(old) ?: ByteArray(0))) {
+                OriginalPageRewriteResult.Unchanged(old)
+            } else {
+                OriginalPageRewriteResult.Failed("页面改写前后内容 id 相同，没有保存。请重试。")
+            }
+        }
+        val collision = entries().firstOrNull { it.id == newId && it.id != oldId }
+        if (collision != null) {
+            return OriginalPageRewriteResult.Failed(
+                "调整后的原谱和曲库里的「${collision.name}」内容相同，没有保存。请返回检查后再试。",
+            )
+        }
+
+        val oldLinks = store.readLinks()
+        val nextLinks = originalLinksAfterPageEdit(oldLinks, oldId, newId, pages)
+        if (!store.write(newId, old.name, newBytes)) {
+            return OriginalPageRewriteResult.Failed("无法写入调整后的原谱，原文件没有改动。")
+        }
+        if (!store.writeLinks(nextLinks)) {
+            store.delete(newId)
+            return OriginalPageRewriteResult.Failed("无法更新指法谱链接，原文件没有改动。")
+        }
+        if (!store.delete(oldId)) {
+            store.writeLinks(oldLinks)
+            store.delete(newId)
+            return OriginalPageRewriteResult.Failed("无法替换原来的原谱，原文件没有改动。")
+        }
+        pageCountCache.keys.removeAll { it.first == oldId || it.first == newId }
+        val saved = entry(newId)
+        return if (saved != null) {
+            OriginalPageRewriteResult.Saved(saved)
+        } else {
+            OriginalPageRewriteResult.Failed("页面已经改写，但无法重新打开这份原谱。")
+        }
     }
 
     /**

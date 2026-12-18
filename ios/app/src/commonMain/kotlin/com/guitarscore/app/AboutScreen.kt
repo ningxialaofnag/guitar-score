@@ -119,6 +119,10 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     body = "本机识别使用 Microsoft ONNX Runtime，MIT 许可。",
                 )
                 AboutCard(
+                    title = "PDFBox-Android",
+                    body = "安卓端整理原谱页面使用 Tom Roush 的 PDFBox-Android，Apache License 2.0。",
+                )
+                AboutCard(
                     title = "许可原文",
                     body = "完整许可文本随应用提供，可离线查阅。",
                     linkLabel = "查看 AGPL-3.0 全文 ↗",
