@@ -79,7 +79,7 @@ internal fun LibraryImportErrorDialog(
             )
             Spacer(Modifier.height(8.dp))
             BasicText(
-                text = "这次没有把任何乐谱写进曲库。",
+                text = failure.footnote,
                 style = TextStyle(fontSize = 13.sp, color = MUTED),
             )
             Spacer(Modifier.height(18.dp))

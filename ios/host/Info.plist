@@ -82,12 +82,29 @@
         <dict>
             <key>CFBundleTypeName</key>
             <string>MusicXML 乐谱</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
             <key>LSHandlerRank</key>
             <string>Additional</string>
             <key>LSItemContentTypes</key>
             <array>
                 <string>com.guitarscore.musicxml</string>
                 <string>com.guitarscore.mxl</string>
+            </array>
+        </dict>
+        <!-- R80：从「文件」、邮件或浏览器里把 PDF / 图片交给吉他谱务，按原谱归档并在查看器打开。
+             Alternate 只让本 App 出现在可选的「打开方式」里，不抢系统默认 PDF / 图片查看器。 -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>原谱（PDF / 图片）</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.adobe.pdf</string>
+                <string>public.image</string>
             </array>
         </dict>
     </array>

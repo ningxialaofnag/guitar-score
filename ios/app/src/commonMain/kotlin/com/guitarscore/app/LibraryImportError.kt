@@ -7,6 +7,10 @@ import com.guitarscore.contract.ParseException
 internal data class LibraryImportFailure(
     val title: String,
     val message: String,
+    /** 「这次没有把任何…写进曲库」的据实说明；原谱走自己的入库链路。 */
+    val footnote: String = "这次没有把任何乐谱写进曲库。",
+    /** 点「重新选择」时应回到原谱文件选择器，而不是 MusicXML 选择器。 */
+    val retryOriginal: Boolean = false,
 )
 
 /**

@@ -572,6 +572,12 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-136 | P1 | App 已声明 MusicXML 文档类型，但「文件」或别的 App 里选「用吉他谱务打开」没有反应：曲库开着不导入、看谱中不换谱、完全退出后冷启动丢文件；坏文件也没有提示。 | Swift `IncomingDocumentRelay` 收 `connectionOptions`/`openURLContexts`（冷启动排队到窗口 attach 后再投递），安全作用域读完以 Base64 交 Kotlin；`ExternalDocumentInbox` 有序入箱/容错解码/逐项消费；根 effect 先收浏览浮层、避开首启速览与未完成识别校对，再用既有 `importScore` 入库并直接看谱；失败复用 R78 白话提示卡。 | 清装 release 模拟器系统 `XCUIDevice.system.open`：曲库中送 `.mxl` 直接看谱 → 返回生成封面卡 → 看谱中送第二份切新谱 → 杀进程冷启动打开直接看谱 → 坏 `.mxl` 出「这不是可读取的 MusicXML」且曲库无坏卡。XCUITest 40.646 秒 0 失败；新增 4 条单测；jvmTest 236 套件 / 2002 条（加工具 248 / 2037）0 失败；视觉 33/33；Android debug 与 iOS release 编译通过。见 [R79.md](R79.md)。 |
 
+### 3.66 R80 从系统「打开方式」接住 PDF / 图片原谱
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-137 | P1 | R79 只接住系统送来的 MusicXML；在「文件」里长按 PDF / 图片点「打开方式」只有预览，没有吉他谱务，用户只能先进 App 再找「导入原谱」。 | `Info.plist` 追加 PDF / 图片文档类型（`CFBundleTypeRole=Viewer`、`LSHandlerRank=Alternate`，不抢默认）；`ExternalDocumentOffer` 按扩展名分 MusicXML / 原谱，共用 R79 收件箱与根 effect；原谱走 `originalLibrary.import` 后直接设置 `selectedOriginal` 进既有查看器，清掉旧 `selectedId`；字段 `retryOriginal` 让原谱失败的「重新选择」回到原谱选择器。 | 「文件」长按 PDF → 打开方式 → 吉他谱务：清装首启点跳过后直接开三页原谱第 1 页；返回生成 3 页封面卡；看指法谱时再送同一 PDF 切到原谱、返回曲库不再回旧谱；PNG 也按 1 页原谱打开。三项 XCUITest 284.446 / 280.148 / 274.545 秒 0 失败；`ExternalDocumentOpenTest` 7 条；全仓 jvmTest 236 套件 / 2005 条（加工具 248 / 2040）0 失败；视觉 33/33；Android debug、iOS release 编译通过。见 [R80.md](R80.md)。 |
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)

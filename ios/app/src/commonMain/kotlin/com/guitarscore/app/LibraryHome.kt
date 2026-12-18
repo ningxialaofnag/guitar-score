@@ -663,8 +663,9 @@ internal fun LibraryHome(
             LibraryImportErrorDialog(
                 failure = failure,
                 onRetry = {
+                    val retryOriginal = failure.retryOriginal
                     onDismissImportFailure()
-                    onImport()
+                    if (retryOriginal) onImportOriginal() else onImport()
                 },
                 onDismiss = onDismissImportFailure,
             )

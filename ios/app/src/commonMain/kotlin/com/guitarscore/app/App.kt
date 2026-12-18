@@ -935,9 +935,11 @@ private fun GuitarScoreAppContent(
         metronomeOpen = true
     }
 
-    // R79：系统「用吉他谱务打开」送来的 MusicXML（冷启动或 App 已在前台）。
+    // R79/R80：系统「用吉他谱务打开」送来的 MusicXML / PDF / 图片（冷启动或 App 已在前台）。
     // 首次上手速览和未保存的识别校对不抢：等用户离开那一屏后，文件已经在收件箱里，
     // 再导入并打开。其它浮层都是可安全退出的浏览面，所以让位给用户刚点开的乐谱。
+    // 一份收件箱同时保存两类文件，按到达顺序逐份处理；先处理完就消费一项，避免两个 effect
+    // 同时跑时互相覆盖 selectedId / selectedOriginal。
     val externalDocumentOffer = ExternalDocumentInbox.pending.firstOrNull()
     val externalDocumentReady = externalDocumentOffer != null && !guideVisible &&
         omrState == null && pendingOmrLeave == null
@@ -945,6 +947,8 @@ private fun GuitarScoreAppContent(
         val offer = externalDocumentOffer ?: return@LaunchedEffect
         if (!externalDocumentReady) return@LaunchedEffect
 
+        val openingOriginal = offer.kind == ExternalDocumentKind.ORIGINAL
+        if (openingOriginal) selectedId = null
         showSettings = false
         showAbout = false
         showSetlists = false
@@ -967,19 +971,34 @@ private fun GuitarScoreAppContent(
         val bytes = offer.bytes
         if (bytes == null) {
             selectedId = null
-            libraryImportFailure = externalDocumentUnreadableFailure(offer.name)
+            libraryImportFailure = externalDocumentUnreadableFailure(offer.name, offer.kind)
             ExternalDocumentInbox.consume(offer.serial)
             return@LaunchedEffect
         }
 
         importing = true
         try {
-            val imported = withContext(Dispatchers.Default) { library.importScore(bytes) }
-            userEntries = withContext(Dispatchers.Default) { library.entries() }
-            selectedId = imported.id
+            if (openingOriginal) {
+                val imported = withContext(Dispatchers.Default) {
+                    originalLibrary.import(offer.name, bytes)
+                }
+                originalEntries = withContext(Dispatchers.Default) {
+                    runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                }
+                selectedOriginal = imported
+            } else {
+                val imported = withContext(Dispatchers.Default) { library.importScore(bytes) }
+                userEntries = withContext(Dispatchers.Default) { library.entries() }
+                selectedId = imported.id
+            }
         } catch (t: Throwable) {
             selectedId = null
-            libraryImportFailure = libraryImportFailureFor(t)
+            selectedOriginal = null
+            libraryImportFailure = if (openingOriginal) {
+                externalOriginalImportFailure(offer.name)
+            } else {
+                libraryImportFailureFor(t)
+            }
         } finally {
             importing = false
             // 必须等处理完再移出收件箱：改 pending 会改变本 effect 的 key 并取消当前协程，
