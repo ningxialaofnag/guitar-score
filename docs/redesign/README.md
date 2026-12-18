@@ -590,6 +590,12 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-139 | P1 | R57 的「扫描原谱 → 从相册选照片」一次只能挑一张，且 `scanPhotoToPdf` 永远写 A4 一页。一本三页的纸质曲谱得扫三次，得到三份各自一页的「扫描原谱 N」，不能作为同一份谱连续翻页、加书签或从第 N 页链到指法谱。 | `ScanOriginal` 改 `scanPhotosToPdf(List)` + `scannedOriginalFromPhotos`（按输入顺序每张一页，任一张坏就拒绝整份）；iOS PHPicker `selectionLimit=20` + `PHPickerConfigurationSelectionOrdered`，新 delegate 逐张取 JPEG/HEIC 后一次交回有序列表；Android `ACTION_GET_CONTENT + EXTRA_ALLOW_MULTIPLE` 读 `clipData` 多 Uri，逐张裁边后写同一份 `PdfDocument`；`App.kt` 的相册来源走新多选、相机仍走单张，整批成功才归档并打开查看器。 | 清装 release 两张照片，先点 PAGE 1（编号 1）再点 PAGE 2（编号 2）：[查看器第 1 / 2 页是 PAGE 1](assets/ios-r82-07-viewer-page1-is-picked-first.png)、[第 2 / 2 页是 PAGE 2](assets/ios-r82-08-viewer-page2-is-picked-second.png)、[曲库是一张 2 页卡](assets/ios-r82-09-library-one-two-page-original.png)、[杀进程重开仍 2 页](assets/ios-r82-10-after-relaunch-two-page-original.png)；pypdf 实读 PDF 2 页 / 595×842、两张内嵌图 1113×1538 / 1091×1520（原照片 1500×1900，裁边生效）；单张回归仍是 1 / 1 页。XCUITest 37.797 / 7.716 / 28.812 秒，0 失败；`ScanOriginalTest` +2 条；jvmTest **237 套件 / 2015 条** + 工具 **12 / 35**（合计 249 / 2050）0 失败；视觉 33/33；iOS arm64、Android debug 编译通过（Android 未实点，相机仍单张）。见 [R82.md](R82.md)。 |
 
+### 3.69 R83 扫描多张照片先确认页序：可前移、后移、移除，再合成原谱
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-140 | P1 | R82 从相册多选后一确认就立刻裁边、写 PDF、打开查看器；选择器里的小缩略图与编号无法让用户确认最终页序。点错顺序或多点了倒置/拍坏的一页，就只能得到顺序错误的 PDF，保存后没有删页/换页入口，只能整份删掉重扫。 | 新增全屏「确认扫描页序」：三列缩略图网格带第 N 页与「最先显示」，每张可「前移 / 后移 / 移除」，分别置灰边界与只剩一张时的移除；底部实时显示「将按以上 N 页顺序保存为一份原谱」。确认才走原裁边/多页 PDF/入库；取消与安卓返回清空待保存照片；单张直达与相机路径不变。 | 清装 release：相册按 PAGE 1→PAGE 3→PAGE 2 点选，[确认页初始顺序](assets/ios-r83-01-review-selected-order.png) 为 1/3/2；[点第 3 页前移](assets/ios-r83-02-after-move-page3-to-page2.png) 后是 1/2/3；[移除第 3 页](assets/ios-r83-03-after-removing-stray-page.png) 后 2 张；保存后查看器[第 1 / 2 页是 PAGE 1](assets/ios-r83-04-viewer-page1.png)、[第 2 / 2 页是 PAGE 2](assets/ios-r83-05-viewer-page2.png)，返回是[一张 2 页卡](assets/ios-r83-06-library-two-pages.png)，落盘 PDF 506,241 B / 2 页 / 595×842（pypdf 抽取 [第 1 页](assets/ios-r83-pdf-page1.png)、[第 2 页](assets/ios-r83-pdf-page2.png) 均为 1295×1716）。另一次清装移除一页后取消：[确认页 2 张](assets/ios-r83-07-cancel-after-remove.png) → [原谱筛选仍为空](assets/ios-r83-08-cancel-original-filter-empty.png)。XCUITest 主流程 41.424 s、取消 31.608 s、单张回归 28.796 s，均 0 失败；新增 `ScanPageOrderTest` 6 条；全仓 jvmTest **238 套件 / 2021 条** + 工具 **12 / 35**（合计 250 / 2056）0 失败；视觉 33/33；iOS arm64、Android debug 编译通过（Android 未实点）。见 [R83.md](R83.md)。 |
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)

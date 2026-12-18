@@ -54,6 +54,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -607,6 +608,9 @@ private fun GuitarScoreAppContent(
     // T-0507：识别导入来源选择（文件/相册/相机）与来源错误提示。
     var importChooser by remember { mutableStateOf(initialImportChooser || initialImportSource != null) }
     var importError by remember { mutableStateOf<String?>(null) }
+    // R83：相册多选的扫描照片先停在这一步确认页序/移除拍坏的页，确认后才裁边归档。
+    // 这里只存还没来得及保存的照片；取消或保存后立即清掉，不污染原谱库。
+    var pendingScanPhotos by remember { mutableStateOf<List<ByteArray>?>(null) }
     // 路线 §7.2 / ADR-044：谱面标注层级偏好（默认 PERFORMANCE，可在设置或看谱工具栏切换）。
     val annotationSettings = remember { platformScoreAnnotationSettings() }
     // R38：A4 参考音高与手选弦是本机偏好；默认 440 Hz + 自动选弦，坏值由解码器回退。
@@ -1012,11 +1016,12 @@ private fun GuitarScoreAppContent(
     // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
     // 顺序与下面的界面分支一致：速览 → 关于 → 设置 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
-        enabled = guideVisible || tunerOpen || metronomeOpen || showAbout || showSettings ||
+        enabled = pendingScanPhotos != null || guideVisible || tunerOpen || metronomeOpen || showAbout || showSettings ||
             showQueue || omrState != null || importChooser || selectedOriginal != null ||
             selectedId != null || showSetlists,
     ) {
         when {
+            pendingScanPhotos != null -> pendingScanPhotos = null
             guideVisible -> closeGuide()
             pendingOmrLeave != null -> pendingOmrLeave = null
             tunerOpen -> tunerOpen = false
@@ -2065,6 +2070,52 @@ private fun GuitarScoreAppContent(
         selectedId = next.id
     }
 
+    // R83：页序确认后（以及相机/只选一张的既有入口）共用的归档动作。
+    // 输入顺序就是 PDF 页序；裁剪/写 PDF 在后台线程完成，整批成功后才进入原谱库。
+    val archiveScannedPhotos: (List<ByteArray>) -> Unit = archive@{ photos ->
+        if (photos.isEmpty()) return@archive
+        libraryError = null
+        libraryExportFailed = false
+        libraryExportMessage = if (photos.size == 1) {
+            "正在裁剪照片并保存为原谱…"
+        } else {
+            "正在按顺序裁剪 ${photos.size} 张照片并保存为原谱…"
+        }
+        scope.launch {
+            try {
+                val fileName = nextScannedOriginalName(originalEntries.map { it.name })
+                val scanned = withContext(Dispatchers.Default) {
+                    scannedOriginalFromPhotos(photos)
+                }
+                if (scanned == null) {
+                    libraryExportFailed = true
+                    libraryExportMessage = if (photos.size == 1) {
+                        "扫描失败：无法读取这张照片，请改用「导入原谱（PDF / 图片）…」"
+                    } else {
+                        "扫描失败：有照片无法读取，请重新选择，或改用「导入原谱（PDF / 图片）…」"
+                    }
+                    return@launch
+                }
+                val entry = withContext(Dispatchers.Default) {
+                    originalLibrary.import(fileName, scanned.bytes)
+                }
+                originalEntries = withContext(Dispatchers.Default) {
+                    runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                }
+                libraryExportFailed = false
+                libraryExportMessage = if (photos.size == 1) {
+                    "扫描已归档为原乐谱：${entry.name}"
+                } else {
+                    "已将 ${photos.size} 张照片按顺序保存为一份原谱：${entry.name}"
+                }
+                selectedOriginal = entry
+            } catch (t: Throwable) {
+                libraryExportFailed = true
+                libraryExportMessage = "扫描失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
     if (selected == null && showSetlists) {
         SetlistsScreen(
@@ -2089,6 +2140,9 @@ private fun GuitarScoreAppContent(
             detailScrollState = setlistDetailScrollState,
         )
     } else if (selected == null) {
+        Box(
+            modifier = if (pendingScanPhotos != null) Modifier.clearAndSetSemantics {} else Modifier,
+        ) {
         LibraryHome(
             entries = displayEntries,
             originalEntries = originalEntries,
@@ -2228,52 +2282,19 @@ private fun GuitarScoreAppContent(
                 libraryError = null
                 libraryExportFailed = false
                 libraryExportMessage = null
-                fun archiveScannedPhotos(photos: List<ByteArray>) {
-                    if (photos.isEmpty()) return
-                    libraryExportMessage = if (photos.size == 1) {
-                        "正在裁剪照片并保存为原谱…"
-                    } else {
-                        "正在按顺序裁剪 ${photos.size} 张照片并保存为原谱…"
-                    }
-                    scope.launch {
-                        try {
-                            val fileName = nextScannedOriginalName(originalEntries.map { it.name })
-                            val scanned = withContext(Dispatchers.Default) {
-                                scannedOriginalFromPhotos(photos)
-                            }
-                            if (scanned == null) {
-                                libraryExportFailed = true
-                                libraryExportMessage = if (photos.size == 1) {
-                                    "扫描失败：无法读取这张照片，请改用「导入原谱（PDF / 图片）…」"
-                                } else {
-                                    "扫描失败：有照片无法读取，请重新选择，或改用「导入原谱（PDF / 图片）…」"
-                                }
-                                return@launch
-                            }
-                            val entry = withContext(Dispatchers.Default) {
-                                originalLibrary.import(fileName, scanned.bytes)
-                            }
-                            originalEntries = withContext(Dispatchers.Default) {
-                                runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
-                            }
-                            libraryExportFailed = false
-                            libraryExportMessage = if (photos.size == 1) {
-                                "扫描已归档为原乐谱：${entry.name}"
-                            } else {
-                                "已将 ${photos.size} 张照片按顺序保存为一份原谱：${entry.name}"
-                            }
-                            selectedOriginal = entry
-                        } catch (t: Throwable) {
-                            libraryExportFailed = true
-                            libraryExportMessage = "扫描失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
-                        }
-                    }
-                }
                 if (source == RecognitionSource.PHOTO_LIBRARY) {
                     pickRecognitionPhotos { result ->
                         when (result) {
-                            is RecognitionPhotosPickResult.Picked ->
-                                archiveScannedPhotos(result.files.map { it.bytes })
+                            is RecognitionPhotosPickResult.Picked -> {
+                                val photos = result.files.map { it.bytes }
+                                if (photos.size > 1) {
+                                    // R83：多张先给页序预览，不在选择器确认后直接写 PDF。
+                                    pendingScanPhotos = photos
+                                } else {
+                                    // 只选一张保持原来的直达路径，不增加一步确认。
+                                    archiveScannedPhotos(photos)
+                                }
+                            }
                             RecognitionPhotosPickResult.Cancelled -> Unit
                             is RecognitionPhotosPickResult.Unavailable -> {
                                 libraryExportFailed = true
@@ -2479,6 +2500,7 @@ private fun GuitarScoreAppContent(
             },
             scrollState = libraryScrollState,
         )
+        }
     } else {
         ReaderScreen(
             entry = selected,
@@ -2587,6 +2609,37 @@ private fun GuitarScoreAppContent(
             onStop = { metronomeRunning = false },
             onClose = { metronomeOpen = false },
         )
+    }
+
+    // R83：多张相册照片进入保存前的页序确认。全屏盖在曲库上，底下的按钮不可误触；
+    // 确认后走同一个 archiveScannedPhotos（裁边、写多页 PDF、入原谱库）。
+    if (pendingScanPhotos != null) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PAPER)
+                // 不能用一个覆盖全屏 clickable 吞点击：它会把整页标题、说明和缩略图
+                // 合并成一个读屏按钮。空手势只挡穿透，不合并子项语义。
+                .pointerInput(Unit) { detectTapGestures { } },
+        ) {
+            ScanPagesReviewScreen(
+                pages = pendingScanPhotos.orEmpty(),
+                onMove = { from, to ->
+                    pendingScanPhotos = pendingScanPhotos?.let { moveScanPage(it, from, to) }
+                },
+                onRemove = { index ->
+                    pendingScanPhotos = pendingScanPhotos?.let { removeScanPage(it, index) }
+                },
+                onConfirm = {
+                    val photos = pendingScanPhotos
+                    if (photos != null) {
+                        pendingScanPhotos = null
+                        archiveScannedPhotos(photos)
+                    }
+                },
+                onCancel = { pendingScanPhotos = null },
+            )
+        }
     }
 
     // P1-4：原乐谱与识别队列作为浮层盖在当前的曲库/看谱页上，不卸载 ReaderScreen。
