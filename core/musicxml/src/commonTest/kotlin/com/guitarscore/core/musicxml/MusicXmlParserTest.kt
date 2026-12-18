@@ -232,7 +232,7 @@ class MusicXmlParserTest {
     }
 
     @Test
-    fun midi_and_mxl_bytes_are_explicitly_unsupported() {
+    fun midi_is_explicitly_unsupported_and_truncated_zip_is_invalid() {
         val midi = byteArrayOf(0x4D, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06)
         val midiError = assertFailsWith<ParseException> {
             MusicXmlScoreParser().parse(midi, ScoreFormat.MUSICXML)
@@ -245,7 +245,7 @@ class MusicXmlParserTest {
             MusicXmlScoreParser().parse(zip, ScoreFormat.MUSICXML)
         }
         assertEquals(ParseErrorCode.INVALID_FORMAT, zipError.code)
-        assertTrue(zipError.message.orEmpty().contains(".mxl"))
+        assertTrue(zipError.message.orEmpty().contains("ZIP"))
     }
 
     @Test

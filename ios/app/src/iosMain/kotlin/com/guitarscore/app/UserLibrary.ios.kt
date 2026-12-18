@@ -60,7 +60,7 @@ private fun readFileBytesAsync(path: String, onMain: (ByteArray?) -> Unit) {
 /**
  * iOS 曲库存根：`Documents/Library/<score_id>.musicxml`（ADR-006）。
  *
- * 暂存区是 `Documents/Inbox/` 与 `Documents/` 根下扩展名为 `.musicxml` / `.xml` 的文件：
+ * 暂存区是 `Documents/Inbox/` 与 `Documents/` 根下扩展名为 `.mxl` / `.musicxml` / `.xml` 的文件：
  * 前者是「文件」App / 共享面板选「拷贝到 GuitarScore」时系统放入的，后者是 Finder /
  * 文件共享直接拖进 Documents 的。
  */
@@ -117,7 +117,9 @@ private class IosUserScoreStore : UserScoreStore {
             for (raw in names) {
                 val name = raw as? String ?: continue
                 val lower = name.lowercase()
-                if (!lower.endsWith(".musicxml") && !lower.endsWith(".xml")) continue
+                if (!lower.endsWith(".mxl") && !lower.endsWith(".musicxml") && !lower.endsWith(".xml")) {
+                    continue
+                }
                 val path = "$root/$name"
                 val bytes = bytesFromNSData(NSData.dataWithContentsOfFile(path)) ?: continue
                 result.add(bytes)
@@ -182,6 +184,7 @@ actual fun pickScoreFile(onResult: (ByteArray?) -> Unit) {
     val types: List<UTType> = listOfNotNull(
         UTTypeXML,
         UTType.typeWithIdentifier("com.guitarscore.musicxml"),
+        UTType.typeWithIdentifier("com.guitarscore.mxl"),
     )
     val picker = UIDocumentPickerViewController(forOpeningContentTypes = types, asCopy = true)
     val delegate = ScorePickerDelegate(onResult)

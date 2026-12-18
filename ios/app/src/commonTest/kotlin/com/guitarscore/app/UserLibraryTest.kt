@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import com.guitarscore.contract.ParseException
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
@@ -103,6 +104,34 @@ class UserLibraryTest {
         assertFailsWith<ParseException> { library.importScore("这不是 MusicXML".encodeToByteArray()) }
         assertTrue(store.files.isEmpty())
         assertTrue(library.entries().isEmpty())
+    }
+
+    @Test
+    fun mxl_import_is_unpacked_to_its_root_xml_and_keeps_the_same_score_id() {
+        val root = bundledBytes(0)
+        val mxl = zipStoredForTest(
+            listOf(
+                "META-INF/container.xml" to
+                    """<?xml version="1.0" encoding="UTF-8"?><container><rootfiles><rootfile full-path="scores/imported.musicxml" media-type="application/vnd.recordare.musicxml+xml"/></rootfiles></container>"""
+                        .encodeToByteArray(),
+                "scores/imported.musicxml" to root,
+            ),
+        )
+        val store = MemoryStore()
+        val fromMxl = UserLibrary(store).importScore(mxl)
+        val fromPlain = UserLibrary(MemoryStore()).importScore(root)
+        assertEquals(fromPlain.id, fromMxl.id, "压缩与未压缩的同一首应得到同一个内容哈希")
+        assertContentEquals(root, store.files.getValue(fromMxl.id), "曲库里应存解包后的标准 MusicXML")
+        assertEquals(listOf(fromMxl.id), UserLibrary(store).entries().map { it.id })
+    }
+
+    @Test
+    fun broken_mxl_is_rejected_before_any_write() {
+        val store = MemoryStore()
+        val library = UserLibrary(store)
+        val archive = zipStoredForTest(listOf("scores/study.musicxml" to bundledBytes(0)))
+        assertFailsWith<ParseException> { library.importScore(archive) }
+        assertTrue(store.files.isEmpty(), "缺少 container.xml 的压缩包不能留下半成品")
     }
 
     @Test

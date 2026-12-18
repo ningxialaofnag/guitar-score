@@ -560,6 +560,12 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-134 | P1 | 用户看 R76 真机后：TAB 离两根竖线近；左括线不够粗、右起线不够细；左括线两头应是斜导角而不是平头。 | `system_bracket_thickness 0.25→0.42`（3.36× 起线 0.125）、括线-起线隙 0.35→0.55；`drawSystemBracket` 在粗竖条上下各画一条 0.11 space 斜导角（上端 +0.22 space 向右上接起线顶，下端镜像向下），保留测量号间隙；TAB 内边距 0.30→1.10。 | 模拟器 2048 截图像素：左括线 7 px、右起线 3 px；右起线到 T 约 21 px（R76 7 px）；视觉基线 33/33 重出后通过；新增 renderer 导角断言；全仓 jvmTest 233 套件 / 1983 条 0 失败（首次既有 perf 用例时限失败，单条重跑 + 全量通过）；release iOS sim/真机重装 + Android debug 编译通过。见 [R77.md](R77.md)。 |
 
+### 3.64 R78 导入 MusicXML 真正接受 `.mxl` 压缩谱，坏文件改成白话提示卡
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-135 | P1 | 「导入 MusicXML…」只收 `.xml` / `.musicxml`，MuseScore 常见的 `.mxl` 在系统文件选择器里置灰；坏 XML 只在曲库顶栏下出现 `parse failed [invalid_format] at ?: …`，没有原因、下一步或重试入口。 | 新增纯 Kotlin `MusicXmlMxl`（ZIP 中央目录 + raw DEFLATE、CRC、条目/大小上限、拒绝绝对路径/`..`/加密/ZIP64 等）按 `META-INF/container.xml` 取根 MusicXML；`MusicXmlScoreParser` 接 `.mxl`，`UserLibrary` 入库前规范化为标准 `.musicxml`；Info.plist 导出 `com.guitarscore.mxl` UTI 并加入选择器/Inbox；解析错误映射成 7 类白话说明，模态卡有「关闭 / 重新选择」，不再暴露异常词。 | 清装 release 模拟器选 `.mxl` 直接开看谱并可返回曲库，坏 XML 出「这不是可读取的 MusicXML」卡，「重新选择」真的重开选择器再选好文件成功。XCUITest 85.496 秒 0 失败；jvmTest 235 套件 / 1998 条 0 失败（新 `MusicXmlMxlTest` 10 条等）；视觉 33/33；Android debug / iOS release 编译通过。落盘只有 1 个 `<?xml` 的 `mx-979d…musicxml`。见 [R78.md](R78.md)。 |
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)

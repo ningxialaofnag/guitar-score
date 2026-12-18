@@ -39,7 +39,9 @@ private class AndroidUserScoreStore(private val filesDir: File) : UserScoreStore
 
     override fun takePendingImports(): List<ByteArray> {
         val files = inboxDir.listFiles { f ->
-            f.isFile && (f.name.endsWith(".musicxml") || f.name.endsWith(".xml"))
+            f.isFile && (
+                f.name.endsWith(".mxl") || f.name.endsWith(".musicxml") || f.name.endsWith(".xml")
+            )
         } ?: return emptyList()
         return files.mapNotNull { file ->
             val bytes = runCatching { file.readBytes() }.getOrNull()

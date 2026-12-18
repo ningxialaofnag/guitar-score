@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.musicxml.MusicXmlMxl
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 
 /**
@@ -30,7 +31,7 @@ interface UserScoreStore {
 
     /**
      * 取走平台暂存区里的待导入文件（iOS：`Documents/Inbox` 与 `Documents` 根下的
-     * `*.musicxml` / `*.xml`）。取走即移除原文件；读失败的文件留在原地。
+     * `*.mxl` / `*.musicxml` / `*.xml`）。取走即移除原文件；读失败的文件留在原地。
      */
     fun takePendingImports(): List<ByteArray> = emptyList()
 }
@@ -66,7 +67,10 @@ class UserLibrary(private val store: UserScoreStore) {
      * 解析失败抛 [com.guitarscore.contract.ParseException]；写不进去抛 [IllegalStateException]。
      */
     fun importScore(bytes: ByteArray): LibraryEntry {
-        val score = parse(bytes)
+        // .mxl 在曲库里规范化成它声明的根 MusicXML：`Library/<id>.musicxml` 的文件名
+        // 不再依赖「压缩包也能解析」这一偶合，备份、导出与后续重开都只面对一份标准 XML。
+        val musicXml = MusicXmlMxl.unwrapIfNeeded(bytes)
+        val score = parse(musicXml)
         val id = score.score_id
         require(isSafeScoreId(id)) {
             "score_id 只允许字母、数字、点、下划线、连字符（1–80 字符）：$id"
@@ -77,7 +81,7 @@ class UserLibrary(private val store: UserScoreStore) {
         require(conflicting == null) {
             "score_id 与已有曲目仅大小写不同，无法同时保存：$conflicting / $id"
         }
-        check(store.write(id, bytes)) { "无法写入曲库文件：$id" }
+        check(store.write(id, musicXml)) { "无法写入曲库文件：$id" }
         return entryFromScore(score, id)
     }
 

@@ -85,12 +85,20 @@ import com.guitarscore.core.model.Tuning as ModelTuning
  * ## 错误策略
  *
  * 只有完全无法产出 [Score] 才抛 [ParseException]（空输入、截断、编码、无小节、
- * `.mxl`/MIDI）。可恢复的坏节点进 `unparsed_nodes`，不抛。
+ * 损坏的 `.mxl`/MIDI）。可恢复的坏节点进 `unparsed_nodes`，不抛。
  */
 class MusicXmlScoreParser : ScoreParser {
 
-    override fun parse(bytes: ByteArray, format: ScoreFormat): Score =
-        MusicXmlImporter(bytes, format).importScore()
+    override fun parse(bytes: ByteArray, format: ScoreFormat): Score {
+        // 压缩 MusicXML 也是 MusicXML。先只取出 container.xml 声明的根文件，
+        // 之后所有校验、哈希与往返都基于同一份未压缩 XML，不让两种来源分成两套结果。
+        val musicXmlBytes = if (format == ScoreFormat.MUSICXML) {
+            MusicXmlMxl.unwrapIfNeeded(bytes)
+        } else {
+            bytes
+        }
+        return MusicXmlImporter(musicXmlBytes, format).importScore()
+    }
 }
 
 /** 契约 `ticks_per_quarter` 的建议值，也是导入时选择 tick 分辨率的下界。 */
@@ -360,7 +368,7 @@ private class MusicXmlImporter(
         if (looksLikeZip(bytes)) {
             throw ParseException(
                 ParseErrorCode.INVALID_FORMAT,
-                "不支持：输入是 ZIP 容器（.mxl 压缩 MusicXML，PK 头）。请先解压成 .musicxml/.xml。",
+                "输入仍是 ZIP 容器（PK 头）；压缩 MusicXML 的根文件不是可读取的 MusicXML。",
             )
         }
         if (looksLikeMidi(bytes)) {

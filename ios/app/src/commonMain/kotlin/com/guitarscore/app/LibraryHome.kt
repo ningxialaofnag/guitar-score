@@ -146,6 +146,8 @@ internal fun LibraryHome(
     onViewChange: (LibraryView) -> Unit,
     importing: Boolean,
     error: String?,
+    importFailure: LibraryImportFailure?,
+    onDismissImportFailure: () -> Unit,
     exportMessage: String?,
     exportFailed: Boolean,
     onOpen: (LibraryEntry) -> Unit,
@@ -220,9 +222,11 @@ internal fun LibraryHome(
     PlatformBackHandler(
         enabled = menuScore != null || menuOriginal != null || addMenuVisible ||
             sortMenuVisible || viewMenuVisible || deletingScore != null || deletingOriginal != null ||
-            editingInfo != null || editingOriginal != null || setlistTarget != null || scanSourceVisible,
+            editingInfo != null || editingOriginal != null || setlistTarget != null ||
+            scanSourceVisible || importFailure != null,
     ) {
         when {
+            importFailure != null -> onDismissImportFailure()
             editingInfo != null -> editingInfo = null
             editingOriginal != null -> editingOriginal = null
             setlistTarget != null -> setlistTarget = null
@@ -653,6 +657,16 @@ internal fun LibraryHome(
                 onSetlistsChange = onSetlistsChange,
                 onNotice = { setlistNotice = it },
                 onDismiss = { setlistTarget = null },
+            )
+        }
+        importFailure?.let { failure ->
+            LibraryImportErrorDialog(
+                failure = failure,
+                onRetry = {
+                    onDismissImportFailure()
+                    onImport()
+                },
+                onDismiss = onDismissImportFailure,
             )
         }
     }

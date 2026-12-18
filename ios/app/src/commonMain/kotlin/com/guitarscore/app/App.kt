@@ -556,6 +556,7 @@ private fun GuitarScoreAppContent(
     var libraryQuery by remember { mutableStateOf("") }
     var importing by remember { mutableStateOf(false) }
     var libraryError by remember { mutableStateOf<String?>(null) }
+    var libraryImportFailure by remember { mutableStateOf<LibraryImportFailure?>(null) }
     var libraryExportMessage by remember { mutableStateOf<String?>(null) }
     var libraryExportFailed by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf(initialScoreId) }
@@ -2092,6 +2093,8 @@ private fun GuitarScoreAppContent(
             },
             importing = importing,
             error = libraryError,
+            importFailure = libraryImportFailure,
+            onDismissImportFailure = { libraryImportFailure = null },
             exportMessage = libraryExportMessage,
             exportFailed = libraryExportFailed,
             onOpen = { entry ->
@@ -2101,6 +2104,7 @@ private fun GuitarScoreAppContent(
             onOpenOriginal = { original -> selectedOriginal = original },
             onImport = {
                 libraryError = null
+                libraryImportFailure = null
                 pickScoreFile { bytes ->
                     // 取消选择（bytes == null）什么都不做。
                     if (bytes == null) return@pickScoreFile
@@ -2112,7 +2116,7 @@ private fun GuitarScoreAppContent(
                             pendingReaderRunLanding = null
                             selectedId = imported.id
                         } catch (t: Throwable) {
-                            libraryError = "导入失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                            libraryImportFailure = libraryImportFailureFor(t)
                         } finally {
                             importing = false
                         }
