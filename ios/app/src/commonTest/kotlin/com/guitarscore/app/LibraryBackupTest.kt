@@ -2,6 +2,11 @@ package com.guitarscore.app
 
 import com.guitarscore.app.annotation.AnnotationDocument
 import com.guitarscore.app.annotation.AnnotationStore
+import com.guitarscore.app.annotation.NormalizedInkPoint
+import com.guitarscore.app.annotation.OriginalInkCodec
+import com.guitarscore.app.annotation.OriginalInkDocument
+import com.guitarscore.app.annotation.OriginalInkStore
+import com.guitarscore.app.annotation.OriginalInkStroke
 import com.guitarscore.app.metronome.MetronomeSpec
 import com.guitarscore.app.metronome.decodeMetronomeSpec
 import com.guitarscore.app.metronome.encodeMetronomeSpec
@@ -57,6 +62,23 @@ private class BackupMemoryOriginalStore : OriginalScoreStore {
 
     override fun writeLinks(links: Map<String, String>): Boolean {
         this.links = links
+        return true
+    }
+}
+
+private class BackupMemoryOriginalInkStore(
+    initial: Map<String, OriginalInkDocument> = emptyMap(),
+) : OriginalInkStore {
+    val docs: MutableMap<String, OriginalInkDocument> = initial.toMutableMap()
+
+    override fun listIds(): List<String> = docs.keys.sorted()
+    override fun load(originalId: String): OriginalInkDocument? = docs[originalId]
+    override fun save(doc: OriginalInkDocument): Boolean {
+        docs[doc.originalId] = doc
+        return true
+    }
+    override fun clear(originalId: String): Boolean {
+        docs.remove(originalId)
         return true
     }
 }
@@ -1423,4 +1445,61 @@ class LibraryBackupTest {
         assertEquals(collected.originalScrolls, decoded.originalScrolls)
         assertTrue(encoded.decodeToString().contains("ORIGSCROLL "))
     }
+    @Test
+    fun r88OriginalInkCollectsRoundTripsAndRestoresWithImportedOriginalId() {
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val imported = originals.import("书.pdf", byteArrayOf(7, 8, 9))
+        val doc = OriginalInkDocument(
+            originalId = imported.id,
+            strokes = listOf(
+                OriginalInkStroke(
+                    id = 1,
+                    pageIndex = 1,
+                    points = listOf(NormalizedInkPoint(0.25, 0.5), NormalizedInkPoint(0.5, 0.6)),
+                    colorArgb = 0xFF1D5FA8L,
+                    widthFraction = 0.003,
+                ),
+            ),
+        )
+        val inkStore = BackupMemoryOriginalInkStore(mapOf(imported.id to doc))
+        val collected = LibraryBackup.collect(
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = originals,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = InMemoryScoreAnnotationSettings(),
+            originalInkStore = inkStore,
+        )
+        assertEquals(1, collected.originalInks.size)
+        assertEquals(OriginalInkCodec.encode(doc), collected.originalInks.single().text)
+        val encoded = LibraryBackup.encode(collected)
+        assertTrue(encoded.decodeToString().contains("ORIGINK "))
+        val decoded = assertNotNull(LibraryBackup.decode(encoded))
+        assertEquals(collected.originalInks, decoded.originalInks)
+
+        // 恢复时备份里的旧原谱 id 变成导入后的 id；批注文档的 originalId 也重指向。
+        val restoredOriginals = OriginalLibrary(BackupMemoryOriginalStore())
+        val restoredInk = BackupMemoryOriginalInkStore()
+        val oldId = "legacy-ink-original"
+        val oldDoc = doc.copy(originalId = oldId)
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                originals = listOf(BackupOriginal(oldId, "书.pdf", byteArrayOf(7, 8, 9))),
+                originalInks = listOf(BackupOriginalInk(oldId, OriginalInkCodec.encode(oldDoc))),
+            ),
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = restoredOriginals,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = InMemoryScoreAnnotationSettings(),
+            originalInkStore = restoredInk,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.annotations, "原谱批注计入恢复回执的批注份数")
+        val newId = restoredOriginals.entries().single().id
+        assertEquals(oldDoc.copy(originalId = newId), restoredInk.docs[newId])
+        assertNull(restoredInk.docs[oldId])
+
+        val legacy = assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray()))
+        assertTrue(legacy.originalInks.isEmpty(), "旧备份没有 ORIGINK 仍可读")
+    }
+
 }

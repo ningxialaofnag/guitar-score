@@ -48,6 +48,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.guitarscore.app.annotation.OriginalInkDocument
+import com.guitarscore.app.annotation.OriginalInkEditing
+import com.guitarscore.app.annotation.OriginalInkHistory
+import com.guitarscore.app.annotation.OriginalInkStore
 import com.guitarscore.app.performance.PedalAction
 import com.guitarscore.app.performance.PerformanceKeyHub
 import kotlinx.coroutines.Dispatchers
@@ -199,6 +203,7 @@ internal fun originalViewerCenterZoomAnchor(
 internal fun OriginalViewerScreen(
     entry: OriginalEntry,
     bytes: ByteArray,
+    inkStore: OriginalInkStore,
     initialPage: Int,
     initialZoom: Float = ORIGINAL_DEFAULT_ZOOM,
     onZoomChange: (Float) -> Unit = {},
@@ -216,6 +221,10 @@ internal fun OriginalViewerScreen(
     onDelete: () -> Unit = {},
     setlistRun: ReaderSetlistRun? = null,
     onTurnToSetlistMember: (memberId: String, landing: ReaderRunLanding) -> Unit = { _, _ -> },
+    initialInk: AnnotationInk = AnnotationInk.BROWN,
+    initialPenWidth: AnnotationPenWidth = AnnotationPenWidth.MEDIUM,
+    onInkSelected: (AnnotationInk) -> Unit = {},
+    onPenWidthSelected: (AnnotationPenWidth) -> Unit = {},
 ) {
     val lastPage = (entry.pageCount - 1).coerceAtLeast(0)
     // 相册选择器给的是 photo-<时间戳>.png；顶栏与菜单里不显示这个内部文件名。
@@ -230,6 +239,17 @@ internal fun OriginalViewerScreen(
     var pageChooserVisible by remember(entry.id) { mutableStateOf(false) }
     var deleteConfirm by remember(entry.id) { mutableStateOf(false) }
     var bookmarkNotice by remember(entry.id) { mutableStateOf<String?>(null) }
+    // R88：原谱手写批注。墨迹按页面相对坐标保存，普通阅读时也一直显示。
+    var annotationMode by remember(entry.id) { mutableStateOf(false) }
+    var inkDocument by remember(entry.id) { mutableStateOf(OriginalInkDocument(entry.id)) }
+    var inkLoaded by remember(entry.id) { mutableStateOf(false) }
+    var inkSaveFailed by remember(entry.id) { mutableStateOf(false) }
+    var inkTool by remember(entry.id) { mutableStateOf(AnnotationTool.PEN) }
+    var inkHistory by remember(entry.id) { mutableStateOf(OriginalInkHistory()) }
+    var inkClearAsk by remember(entry.id) { mutableStateOf(false) }
+    var inkPointerActive by remember(entry.id) { mutableStateOf(false) }
+    var selectedInk by remember(entry.id) { mutableStateOf(initialInk) }
+    var selectedPenWidth by remember(entry.id) { mutableStateOf(initialPenWidth) }
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
     var viewerViewport by remember(entry.id) { mutableStateOf(IntSize.Zero) }
@@ -242,7 +262,7 @@ internal fun OriginalViewerScreen(
     // 双指/围绕中心的按钮缩放、换页恢复滚动位置，都等新尺寸布局完成再滚，
     // 否则 scrollTo 会被旧页的最大滚动范围夹住。
     var pendingScrollTarget by remember(entry.id, page) { mutableStateOf<OriginalViewerZoomAnchor?>(null) }
-    val viewerGesturesActive = !moreVisible && !pageChooserVisible && !deleteConfirm
+    val viewerGesturesActive = !annotationMode && !moreVisible && !pageChooserVisible && !deleteConfirm
     val latestSetlistRun by rememberUpdatedState(setlistRun)
     val latestOnTurnToSetlistMember by rememberUpdatedState(onTurnToSetlistMember)
     val latestOnZoomChange by rememberUpdatedState(onZoomChange)
@@ -251,6 +271,24 @@ internal fun OriginalViewerScreen(
     val latestRun = setlistRun
     val upNextTitle = latestRun?.nextTitle?.takeIf { page == lastPage }
     var upNextVisible by remember(entry.id) { mutableStateOf(false) }
+
+    // 原谱批注文件在打开时读一次；读不到/坏文件按「还没有批注」处理，不崩。
+    LaunchedEffect(entry.id) {
+        inkLoaded = false
+        val loaded = withContext(Dispatchers.Default) {
+            runCatching { inkStore.load(entry.id) }.getOrNull()
+        }?.takeIf { it.originalId == entry.id }
+        inkDocument = loaded ?: OriginalInkDocument(entry.id)
+        inkLoaded = true
+    }
+    // 每次落笔/擦除/撤销都原子写整份文档；清空时删文件，不留空文档。
+    LaunchedEffect(inkDocument, inkLoaded, entry.id) {
+        if (!inkLoaded) return@LaunchedEffect
+        val doc = inkDocument
+        inkSaveFailed = !withContext(Dispatchers.Default) {
+            if (doc.strokes.isEmpty()) inkStore.clear(entry.id) else inkStore.save(doc)
+        }
+    }
 
     LaunchedEffect(entry.id, page, upNextTitle) {
         if (upNextTitle == null) {
@@ -354,13 +392,41 @@ internal fun OriginalViewerScreen(
         }
     }
 
+    fun finishOriginalAnnotation() {
+        annotationMode = false
+        inkTool = AnnotationTool.PEN
+        inkHistory = OriginalInkHistory()
+        inkPointerActive = false
+        chromeVisible = true
+    }
+
+    fun startOriginalAnnotation() {
+        moreVisible = false
+        pageChooserVisible = false
+        deleteConfirm = false
+        inkClearAsk = false
+        inkTool = AnnotationTool.PEN
+        inkHistory = OriginalInkHistory()
+        annotationMode = true
+        chromeVisible = true
+    }
+
+    fun changeInk(next: OriginalInkDocument) {
+        inkHistory = inkHistory.record(inkDocument)
+        inkDocument = next
+    }
+
     PlatformBackHandler(
-        enabled = moreVisible || pageChooserVisible || deleteConfirm,
+        enabled = moreVisible || pageChooserVisible || deleteConfirm ||
+            inkClearAsk || annotationMode,
     ) {
         when {
+            // 浮层先在系统返回时关掉；都关了才退出批注模式，不能按一次把菜单和模式一起关。
+            inkClearAsk -> inkClearAsk = false
             deleteConfirm -> deleteConfirm = false
             pageChooserVisible -> pageChooserVisible = false
             moreVisible -> moreVisible = false
+            annotationMode -> finishOriginalAnnotation()
         }
     }
 
@@ -463,6 +529,14 @@ internal fun OriginalViewerScreen(
                         active = page in bookmarkedPages,
                         description = if (page in bookmarkedPages) "取消本页书签" else "给本页加书签",
                         icon = AppIcon.BOOKMARK,
+                    )
+                    ChromeIconButton(
+                        onClick = {
+                            if (annotationMode) finishOriginalAnnotation() else startOriginalAnnotation()
+                        },
+                        active = annotationMode,
+                        description = if (annotationMode) "退出批注" else "批注",
+                        icon = AppIcon.PEN,
                     )
                     BasicText(
                         text = "识别",
@@ -676,6 +750,25 @@ internal fun OriginalViewerScreen(
                                             colorFilter = if (dark) DARK_PAPER_RASTER_FILTER else null,
                                         )
                                     }
+                                    // R88：墨迹层和位图共用同一个页面长宽框；缩放、滚动时
+                                    // 归一化点随页面比例一起走，不会脱离原来的谱线。
+                                    OriginalInkLayer(
+                                        document = inkDocument,
+                                        pageIndex = page,
+                                        tool = if (annotationMode && inkLoaded) inkTool else null,
+                                        penColorArgb = selectedInk.argb,
+                                        penWidthFraction = originalInkWidthFraction(selectedPenWidth),
+                                        darkPaper = dark,
+                                        eraseTolerancePx = with(density) { 16.dp.toPx() },
+                                        onStrokeCommitted = { stroke ->
+                                            changeInk(OriginalInkEditing.addStroke(inkDocument, stroke))
+                                        },
+                                        onStrokeErased = { strokeId ->
+                                            changeInk(OriginalInkEditing.eraseStroke(inkDocument, strokeId))
+                                        },
+                                        onPointerActiveChange = { inkPointerActive = it },
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
                                 }
                             }
                         }
@@ -696,7 +789,7 @@ internal fun OriginalViewerScreen(
                     }
                 }
             }
-            if (chromeVisible) {
+            if (chromeVisible && !annotationMode) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -744,6 +837,41 @@ internal fun OriginalViewerScreen(
                         setViewerZoom(zoom * 1.25f, anchorToViewportCenter = true)
                     }
                 }
+            }
+            if (annotationMode) {
+                ReaderAnnotationBar(
+                    canUndo = inkHistory.canUndo,
+                    canRedo = inkHistory.canRedo,
+                    canClear = inkDocument.strokesOnPage(page).isNotEmpty(),
+                    saveFailed = inkSaveFailed,
+                    pointerActive = inkPointerActive,
+                    selectedTool = inkTool,
+                    selectedInk = selectedInk,
+                    selectedPenWidth = selectedPenWidth,
+                    onUndo = {
+                        inkHistory.undo(inkDocument)?.let { step ->
+                            inkHistory = step.history
+                            inkDocument = step.document
+                        }
+                    },
+                    onRedo = {
+                        inkHistory.redo(inkDocument)?.let { step ->
+                            inkHistory = step.history
+                            inkDocument = step.document
+                        }
+                    },
+                    onSelectTool = { inkTool = it },
+                    onSelectInk = { ink ->
+                        selectedInk = ink
+                        onInkSelected(ink)
+                    },
+                    onSelectPenWidth = { width ->
+                        selectedPenWidth = width
+                        onPenWidthSelected(width)
+                    },
+                    onClearPage = { inkClearAsk = true },
+                    onDone = { finishOriginalAnnotation() },
+                )
             }
         }
 
@@ -817,6 +945,21 @@ internal fun OriginalViewerScreen(
                 onDelete = {
                     deleteConfirm = false
                     onDelete()
+                },
+            )
+        }
+        if (inkClearAsk) {
+            val clearCount = inkDocument.strokesOnPage(page).size
+            LibraryDeleteConfirmDialog(
+                title = "清除本页批注？",
+                message = "将清除本页 $clearCount 条笔迹，清除后无法撤销。",
+                confirmLabel = "清除",
+                onCancel = { inkClearAsk = false },
+                onDelete = {
+                    inkDocument = OriginalInkEditing.clearPages(inkDocument, setOf(page))
+                    inkHistory = OriginalInkHistory()
+                    inkPointerActive = false
+                    inkClearAsk = false
                 },
             )
         }

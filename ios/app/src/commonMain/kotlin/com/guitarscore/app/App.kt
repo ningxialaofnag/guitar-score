@@ -74,6 +74,7 @@ import com.guitarscore.app.annotation.AnnotationSyncEvent
 import com.guitarscore.app.annotation.AnnotatedPageView
 import com.guitarscore.app.annotation.buildDemoStroke
 import com.guitarscore.app.annotation.platformAnnotationStore
+import com.guitarscore.app.annotation.platformOriginalInkStore
 import com.guitarscore.app.omr.OmrCancelledException
 import com.guitarscore.app.omr.OmrTimeoutException
 import com.guitarscore.app.omr.OmrUiState
@@ -549,6 +550,8 @@ private fun GuitarScoreAppContent(
 ) {
     val library = remember { UserLibrary(platformUserScoreStore()) }
     val originalLibrary = remember { OriginalLibrary(platformOriginalScoreStore()) }
+    // R88：原谱手写批注独立存放，按原谱 id 取用。
+    val originalInkStore = remember { platformOriginalInkStore() }
     val scope = rememberCoroutineScope()
     var userEntries by remember { mutableStateOf<List<LibraryEntry>>(emptyList()) }
     var originalEntries by remember { mutableStateOf<List<OriginalEntry>>(emptyList()) }
@@ -780,6 +783,7 @@ private fun GuitarScoreAppContent(
                                 annotationSettings.loadScoreAudioTracks(),
                             ),
                             readAudioBytes = { scoreId -> readScoreAudioTrackBytes(scoreId) },
+                            originalInkStore = originalInkStore,
                         )
                         LibraryBackup.encode(bundle) to bundle
                     }
@@ -843,6 +847,7 @@ private fun GuitarScoreAppContent(
                             writeAudioBytes = { scoreId, bytes ->
                                 writeScoreAudioTrackBytes(scoreId, bytes)
                             },
+                            originalInkStore = originalInkStore,
                         )
                     }
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
@@ -2524,7 +2529,7 @@ private fun GuitarScoreAppContent(
                     originalPages = originalPages - original.id
                     // R60：原谱删除后，旧页号与「最近打开」都要清掉；同一内容再导入
                     // 时从第 1 页开始，也不能被旧的最近顺序当成打开过的条目。
-                    purgeDeletedOriginalTraces(original.id, annotationSettings)
+                    purgeDeletedOriginalTraces(original.id, annotationSettings, originalInkStore)
                     recentlyOpened = decodeRecentlyOpened(annotationSettings.loadRecentlyOpened())
                     val remainingIds = displayEntries.map { it.id }.toSet() +
                         nextOriginals.map { setlistOriginalMemberId(it.id) }
@@ -3008,6 +3013,18 @@ private fun GuitarScoreAppContent(
                                     is OriginalPageRewriteResult.Saved -> {
                                         val oldId = original.id
                                         val next = outcome.entry
+                                        // R88：原谱批注跟着「同一张页面」换页号/转向；旧 id 的
+                                        // 批注文件写成功新 id 后才清掉，不让半截迁移覆盖。
+                                        val inkMigrated = withContext(Dispatchers.Default) {
+                                            runCatching {
+                                                migrateOriginalInkAfterPageEdit(
+                                                    originalInkStore,
+                                                    oldId,
+                                                    next.id,
+                                                    arrangedPages,
+                                                )
+                                            }.getOrDefault(false)
+                                        }
                                         val oldCurrent = (
                                             originalPages[oldId]
                                                 ?: annotationSettings.loadOriginalPage(oldId)
@@ -3083,7 +3100,11 @@ private fun GuitarScoreAppContent(
                                         organizingOriginal = false
                                         originalOrganizerBytes = null
                                         originalOrganizerSourceCount = 0
-                                        originalEditNotice = "页面已更新：现在共 ${next.pageCount} 页"
+                                        originalEditNotice = if (inkMigrated) {
+                                            "页面已更新：现在共 ${next.pageCount} 页"
+                                        } else {
+                                            "页面已更新：现在共 ${next.pageCount} 页；原谱批注未能迁移"
+                                        }
                                         selectedOriginal = next
                                     }
                                     is OriginalPageRewriteResult.Unchanged -> {
@@ -3107,6 +3128,7 @@ private fun GuitarScoreAppContent(
                 OriginalViewerScreen(
                     entry = original,
                     bytes = bytes,
+                    inkStore = originalInkStore,
                     // 跨重启记页：本次会话先看内存，冷启动从偏好里取；越界由查看器按页数夹紧。
                     initialPage = originalInitialViewerPage(
                         originalPages,
@@ -3198,6 +3220,12 @@ private fun GuitarScoreAppContent(
                     onTurnToSetlistMember = { memberId, landing ->
                         openSetlistMember(memberId, landing)
                     },
+                    initialInk = annotationInkFromWire(annotationSettings.loadAnnotationInk()),
+                    initialPenWidth = annotationPenWidthFromWire(
+                        annotationSettings.loadAnnotationPenWidth(),
+                    ),
+                    onInkSelected = { annotationSettings.saveAnnotationInk(it.wire) },
+                    onPenWidthSelected = { annotationSettings.saveAnnotationPenWidth(it.wire) },
                     onDelete = {
                         libraryError = null
                         scope.launch {
@@ -3207,7 +3235,7 @@ private fun GuitarScoreAppContent(
                             }
                             originalEntries = nextOriginals
                             originalPages = originalPages - original.id
-                            purgeDeletedOriginalTraces(original.id, annotationSettings)
+                            purgeDeletedOriginalTraces(original.id, annotationSettings, originalInkStore)
                             recentlyOpened = decodeRecentlyOpened(annotationSettings.loadRecentlyOpened())
                             selectedOriginal = null
                             val remainingIds = displayEntries.map { it.id }.toSet() +

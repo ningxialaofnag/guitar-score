@@ -2,6 +2,8 @@ package com.guitarscore.app
 
 import com.guitarscore.app.annotation.AnnotationCodec
 import com.guitarscore.app.annotation.AnnotationStore
+import com.guitarscore.app.annotation.OriginalInkCodec
+import com.guitarscore.app.annotation.OriginalInkStore
 import com.guitarscore.app.metronome.MetronomeSpec
 import com.guitarscore.app.metronome.decodeMetronomeSpec
 import com.guitarscore.app.metronome.encodeMetronomeSpec
@@ -91,6 +93,11 @@ object LibraryBackup {
                 "ANNOTATION ${b64(annotation.scoreId)} ${b64(annotation.text.encodeToByteArray())}",
             )
         }
+        for (ink in bundle.originalInks) {
+            appendLine(
+                "ORIGINK ${b64(ink.originalId)} ${b64(ink.text.encodeToByteArray())}",
+            )
+        }
         for ((scoreId, pages) in bundle.bookmarks.entries.sortedBy { it.key }) {
             val valid = pages.filter { it >= 0 }.distinct().sorted()
             if (scoreId.isEmpty() || valid.isEmpty()) continue
@@ -171,6 +178,7 @@ object LibraryBackup {
         val originals = ArrayList<BackupOriginal>()
         val links = LinkedHashMap<String, String>()
         val annotations = ArrayList<BackupAnnotation>()
+        val originalInks = ArrayList<BackupOriginalInk>()
         val bookmarks = LinkedHashMap<String, Set<Int>>()
         val positions = LinkedHashMap<String, Int>()
         val readerZooms = LinkedHashMap<String, ReaderZoomPreference>()
@@ -256,6 +264,17 @@ object LibraryBackup {
                             text = unb64(parts[2]).decodeToString(),
                         ),
                     )
+                }
+                "ORIGINK" -> {
+                    require(parts.size == 3) { "bad ORIGINK" }
+                    val originalId = unb64Text(parts[1])
+                    require(originalId.isNotEmpty()) { "empty original ink id" }
+                    val text = unb64(parts[2]).decodeToString()
+                    val doc = OriginalInkCodec.decode(text) ?: error("bad original ink")
+                    require(doc.originalId == originalId && doc.strokes.isNotEmpty()) {
+                        "bad original ink identity"
+                    }
+                    originalInks.add(BackupOriginalInk(originalId, text))
                 }
                 "BOOKMARK" -> {
                     require(parts.size == 3) { "bad BOOKMARK" }
@@ -453,6 +472,7 @@ object LibraryBackup {
             originals = originals,
             links = links,
             annotations = annotations,
+            originalInks = originalInks,
             settings = settings,
             bookmarks = bookmarks,
             positions = positions,
@@ -476,6 +496,7 @@ object LibraryBackup {
         settings: ScoreAnnotationSettings,
         audioTracks: Map<String, ScoreAudioTrack> = emptyMap(),
         readAudioBytes: (String) -> ByteArray? = { null },
+        originalInkStore: OriginalInkStore? = null,
     ): BackupBundle {
         val scores = library.entries().mapNotNull { entry ->
             library.readBytes(entry)?.let { BackupScore(entry.id, it) }
@@ -496,11 +517,18 @@ object LibraryBackup {
                 BackupAnnotation(doc.scoreId, AnnotationCodec.encode(doc))
             }
         }
+        val currentOriginalIds = originals.map { it.id }.toSet()
+        val originalInks = originalInkStore?.listIds().orEmpty().mapNotNull { id ->
+            val doc = originalInkStore?.load(id) ?: return@mapNotNull null
+            if (doc.originalId !in currentOriginalIds || doc.strokes.isEmpty()) return@mapNotNull null
+            BackupOriginalInk(doc.originalId, OriginalInkCodec.encode(doc))
+        }
         return BackupBundle(
             scores = scores,
             originals = originals,
             links = links,
             annotations = annotations,
+            originalInks = originalInks,
             settings = BackupSettings(
                 annotationLevelWire = settings.load().wire,
                 showTabRhythm = settings.loadTabRhythm(),
@@ -567,6 +595,7 @@ object LibraryBackup {
         annotationStore: AnnotationStore,
         settings: ScoreAnnotationSettings,
         writeAudioBytes: (String, ByteArray) -> Boolean = { _, _ -> false },
+        originalInkStore: OriginalInkStore? = null,
     ): BackupRestoreReport {
         val errors = ArrayList<String>()
         var importedScores = 0
@@ -632,6 +661,23 @@ object LibraryBackup {
             runCatching { annotationStore.save(mappedDoc) }
                 .onSuccess { if (it) restoredAnnotations += 1 else errors.add("批注 ${doc.scoreId}：写入失败") }
                 .onFailure { errors.add("批注 ${doc.scoreId}：${it.message ?: "写入失败"}") }
+        }
+        // R88：原谱手写批注也跟原谱 id 走（旧 id → 导入后的新 id）。
+        if (originalInkStore != null) {
+            for (ink in bundle.originalInks) {
+                val doc = OriginalInkCodec.decode(ink.text)
+                if (doc == null) {
+                    errors.add("原谱批注 ${ink.originalId}：格式损坏")
+                    continue
+                }
+                val mappedDoc = doc.copy(originalId = idMap[doc.originalId] ?: doc.originalId)
+                runCatching { originalInkStore.save(mappedDoc) }
+                    .onSuccess {
+                        if (it) restoredAnnotations += 1
+                        else errors.add("原谱批注 ${doc.originalId}：写入失败")
+                    }
+                    .onFailure { errors.add("原谱批注 ${doc.originalId}：${it.message ?: "写入失败"}") }
+            }
         }
         // R17：书签也是用户数据，跟谱走；迁移过的 score_id 同样重指向。
         var restoredBookmarks = 0
@@ -1026,6 +1072,9 @@ data class BackupOriginal(val id: String, val name: String, val bytes: ByteArray
 
 data class BackupAnnotation(val scoreId: String, val text: String)
 
+/** R88：原谱手写批注原文；恢复时按导入后的原谱 id 重指向。 */
+data class BackupOriginalInk(val originalId: String, val text: String)
+
 /** R35：用户自己的伴奏音频，连同显示名与翻页点一起进整库备份。 */
 data class BackupAudioTrack(
     val scoreId: String,
@@ -1060,6 +1109,8 @@ data class BackupBundle(
     val originals: List<BackupOriginal> = emptyList(),
     val links: Map<String, String> = emptyMap(),
     val annotations: List<BackupAnnotation> = emptyList(),
+    /** R88：原谱手写批注原文（GOI1 文本）；旧备份没有这些记录时为空。 */
+    val originalInks: List<BackupOriginalInk> = emptyList(),
     val settings: BackupSettings = BackupSettings(),
     /** R17：score id → 0 起书签页号；旧备份没有这些记录时为空。 */
     val bookmarks: Map<String, Set<Int>> = emptyMap(),

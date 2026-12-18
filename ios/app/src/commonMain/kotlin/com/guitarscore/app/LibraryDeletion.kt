@@ -1,6 +1,7 @@
 package com.guitarscore.app
 
 import com.guitarscore.app.annotation.AnnotationStore
+import com.guitarscore.app.annotation.OriginalInkStore
 
 /**
  * 删除一首用户指法谱，并清理只属于它的派生记录：
@@ -72,7 +73,11 @@ internal fun purgeDeletedScoreTraces(scoreId: String, settings: ScoreAnnotationS
  * 「最近打开」会把这个新条目按旧的打开顺序排（看起来像一导入就自动「打开过」），
  * 上次读到的页也还留着一个旧值。只删该原谱的键，其它谱与共享偏好不动。
  */
-internal fun purgeDeletedOriginalTraces(originalId: String, settings: ScoreAnnotationSettings) {
+internal fun purgeDeletedOriginalTraces(
+    originalId: String,
+    settings: ScoreAnnotationSettings,
+    originalInkStore: OriginalInkStore? = null,
+) {
     // R67：书签以 `original:<id>` 与指法谱书签共用同一张表。原谱删掉后必须一并清掉；
     // 原谱 id 是内容哈希，同一份 PDF 再导入时不会带着已删除的旧书签复活。
     val bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks())
@@ -98,4 +103,6 @@ internal fun purgeDeletedOriginalTraces(originalId: String, settings: ScoreAnnot
             encodeOriginalScrollPreferences(scrolls - originalId),
         )
     }
+    // R88：原谱手写批注文件也属于这份原谱；同内容重新导入不能复活已删除的旧墨迹。
+    originalInkStore?.clear(originalId)
 }
