@@ -306,4 +306,24 @@ class OriginalLibraryTest {
         assertEquals("mx-first", library.linkedScore(entry.id))
         assertEquals(1, library.entries().size)
     }
+
+    @Test
+    fun rewritingWithAddedPhotoSourcesUsesTheWorkingPageCount() {
+        val store = MemoryOriginalStore()
+        val library = OriginalLibrary(store)
+        val old = library.import("扫描原谱 1.pdf", byteArrayOf(1, 2, 3, 4))
+        val pages = listOf(OriginalPagePlacement(0), OriginalPagePlacement(1))
+
+        val rejected = library.rewritePages(old.id, byteArrayOf(9, 8, 7, 6, 5), pages)
+        assertTrue(rejected is OriginalPageRewriteResult.Failed, "未给工作页数时，多出来的来源页仍应被拒绝")
+        assertTrue(store.read(old.id)!!.contentEquals(byteArrayOf(1, 2, 3, 4)))
+
+        val accepted = library.rewritePages(old.id, byteArrayOf(9, 8, 7, 6, 5), pages, sourcePageCount = 2)
+        assertTrue(accepted is OriginalPageRewriteResult.Saved)
+        val saved = (accepted as OriginalPageRewriteResult.Saved).entry
+        assertEquals("扫描原谱 1.pdf", saved.name)
+        assertEquals(1, library.entries().size)
+        assertTrue(store.read(saved.id)!!.contentEquals(byteArrayOf(9, 8, 7, 6, 5)))
+        assertNull(library.entry(old.id))
+    }
 }

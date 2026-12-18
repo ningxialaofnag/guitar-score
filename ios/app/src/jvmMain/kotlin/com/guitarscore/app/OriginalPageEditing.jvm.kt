@@ -5,3 +5,9 @@ actual fun rewriteOriginalPdfPages(
     bytes: ByteArray,
     pages: List<OriginalPagePlacement>,
 ): ByteArray? = null
+
+actual fun appendScannedPhotosToOriginalPdf(
+    originalPdfBytes: ByteArray,
+    jpegPages: List<ByteArray>,
+    quarterTurns: List<Int>,
+): ByteArray? = null

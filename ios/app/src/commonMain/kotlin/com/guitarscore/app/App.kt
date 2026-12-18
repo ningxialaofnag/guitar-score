@@ -560,6 +560,11 @@ private fun GuitarScoreAppContent(
     var originalEditBusy by remember { mutableStateOf(false) }
     var originalEditError by remember { mutableStateOf<String?>(null) }
     var originalEditNotice by remember { mutableStateOf<String?>(null) }
+    // R87：整理中的工作 PDF。从相册补页后它比原谱多出几页；取消或保存后清掉。
+    var originalOrganizerBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var originalOrganizerSourceCount by remember { mutableStateOf(0) }
+    var originalAddingPages by remember { mutableStateOf(false) }
+    var originalAddPickerOpen by remember { mutableStateOf(false) }
     var originalPages by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var libraryFilter by remember { mutableStateOf(LibraryFilter.ALL) }
     var libraryQuery by remember { mutableStateOf("") }
@@ -1360,6 +1365,13 @@ private fun GuitarScoreAppContent(
         val active = selectedOriginal
         originalBytes = null
         originalLoadError = null
+        organizingOriginal = false
+        originalEditBusy = false
+        originalEditError = null
+        originalOrganizerBytes = null
+        originalOrganizerSourceCount = 0
+        originalAddingPages = false
+        originalAddPickerOpen = false
         if (active != null) {
             val result = withContext(Dispatchers.Default) {
                 runCatching { originalLibrary.readBytes(active.id) }
@@ -2181,6 +2193,70 @@ private fun GuitarScoreAppContent(
         }
     }
 
+    // R87：已保存原谱的整理页里继续从相册补页。新照片先裁边转正、接到临时工作
+    // PDF 末尾；原谱文件此刻不动，草稿里仍可用前移/后移放到任意位置，取消全丢。
+    val addOriginalPhotosFromLibrary: () -> Unit = add@{
+        val currentOriginal = selectedOriginal ?: return@add
+        val workingBytes = originalOrganizerBytes ?: originalBytes ?: return@add
+        if (!organizingOriginal || originalEditBusy || originalAddingPages || originalAddPickerOpen) {
+            return@add
+        }
+        val sourceCount = originalOrganizerSourceCount.coerceAtLeast(currentOriginal.pageCount)
+        val remaining = remainingOriginalPhotoSlots(sourceCount)
+        if (remaining == 0) {
+            originalEditError = "这份原谱已有 $sourceCount 页，达到补页上限；可以先移除误扫页再整理。"
+            return@add
+        }
+        originalEditError = null
+        originalAddPickerOpen = true
+        pickRecognitionPhotos(maxSelection = remaining) { result ->
+            originalAddPickerOpen = false
+            if (!organizingOriginal || selectedOriginal?.id != currentOriginal.id) return@pickRecognitionPhotos
+            when (result) {
+                is RecognitionPhotosPickResult.Picked -> {
+                    val jpegPages = result.files.map { it.bytes }
+                    if (jpegPages.isEmpty()) return@pickRecognitionPhotos
+                    // 系统选择器已按剩余名额限制；这里再守一道，超选时整批拒绝。
+                    if (jpegPages.size > remainingOriginalPhotoSlots(sourceCount)) {
+                        originalEditError =
+                            "这次选了 ${jpegPages.size} 张，当前还能再加 ${remainingOriginalPhotoSlots(sourceCount)} 张。请减少选择后重试。"
+                        return@pickRecognitionPhotos
+                    }
+                    originalEditError = null
+                    originalAddingPages = true
+                    scope.launch {
+                        val merged = withContext(Dispatchers.Default) {
+                            runCatching {
+                                appendScannedPhotosToOriginalPdf(
+                                    workingBytes,
+                                    jpegPages,
+                                    List(jpegPages.size) { 0 },
+                                )
+                            }.getOrNull()
+                        }
+                        if (!organizingOriginal || selectedOriginal?.id != currentOriginal.id) {
+                            originalAddingPages = false
+                            return@launch
+                        }
+                        if (merged == null) {
+                            originalAddingPages = false
+                            originalEditError = "没能把新照片加入原谱。原文件没有改动，请重试。"
+                            return@launch
+                        }
+                        originalOrganizerBytes = merged
+                        originalOrganizerSourceCount = sourceCount + jpegPages.size
+                        originalAddingPages = false
+                    }
+                }
+                RecognitionPhotosPickResult.Cancelled -> Unit
+                is RecognitionPhotosPickResult.Unavailable ->
+                    originalEditError = "没能打开相册：${result.message}"
+                is RecognitionPhotosPickResult.Failed ->
+                    originalEditError = "添加照片失败：${result.message}"
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
     if (selected == null && showSetlists) {
         SetlistsScreen(
@@ -2877,24 +2953,39 @@ private fun GuitarScoreAppContent(
                     }
                 }
             } else if (organizingOriginal) {
+                val organizerSourceCount = if (originalOrganizerBytes != null) {
+                    originalOrganizerSourceCount.coerceAtLeast(original.pageCount)
+                } else {
+                    original.pageCount
+                }
                 OriginalPageOrganizerScreen(
                     entry = original,
-                    bytes = bytes,
+                    bytes = originalOrganizerBytes ?: bytes,
+                    sourcePageCount = organizerSourceCount,
                     busy = originalEditBusy,
+                    addingPages = originalAddingPages || originalAddPickerOpen,
+                    onAddPages = addOriginalPhotosFromLibrary,
                     error = originalEditError,
                     onCancel = {
-                        if (!originalEditBusy) {
+                        if (!originalEditBusy && !originalAddingPages && !originalAddPickerOpen) {
                             originalEditError = null
                             organizingOriginal = false
+                            originalOrganizerBytes = null
+                            originalOrganizerSourceCount = 0
                         }
                     },
                     onSave = { arrangedPages ->
-                        if (!originalEditBusy) {
+                        if (!originalEditBusy && !originalAddingPages && !originalAddPickerOpen) {
                             originalEditBusy = true
                             originalEditError = null
                             scope.launch {
                                 val rewritten = withContext(Dispatchers.Default) {
-                                    runCatching { rewriteOriginalPdfPages(bytes, arrangedPages) }.getOrNull()
+                                    runCatching {
+                                        rewriteOriginalPdfPages(
+                                            originalOrganizerBytes ?: bytes,
+                                            arrangedPages,
+                                        )
+                                    }.getOrNull()
                                 }
                                 if (rewritten == null) {
                                     originalEditError = "没能改写这份 PDF。它可能已加密或已损坏，原文件没有改动。"
@@ -2903,7 +2994,12 @@ private fun GuitarScoreAppContent(
                                 }
                                 val outcome = withContext(Dispatchers.Default) {
                                     runCatching {
-                                        originalLibrary.rewritePages(original.id, rewritten, arrangedPages)
+                                        originalLibrary.rewritePages(
+                                            original.id,
+                                            rewritten,
+                                            arrangedPages,
+                                            organizerSourceCount,
+                                        )
                                     }.getOrElse {
                                         OriginalPageRewriteResult.Failed("保存失败，原文件没有改动。")
                                     }
@@ -2985,6 +3081,8 @@ private fun GuitarScoreAppContent(
                                         originalEditBusy = false
                                         originalEditError = null
                                         organizingOriginal = false
+                                        originalOrganizerBytes = null
+                                        originalOrganizerSourceCount = 0
                                         originalEditNotice = "页面已更新：现在共 ${next.pageCount} 页"
                                         selectedOriginal = next
                                     }
@@ -2992,6 +3090,8 @@ private fun GuitarScoreAppContent(
                                         originalEditBusy = false
                                         originalEditError = null
                                         organizingOriginal = false
+                                        originalOrganizerBytes = null
+                                        originalOrganizerSourceCount = 0
                                         originalEditNotice = "页面没有变化"
                                     }
                                     is OriginalPageRewriteResult.Failed -> {
@@ -3083,6 +3183,10 @@ private fun GuitarScoreAppContent(
                         {
                             originalEditError = null
                             originalEditBusy = false
+                            originalAddingPages = false
+                            originalAddPickerOpen = false
+                            originalOrganizerBytes = bytes
+                            originalOrganizerSourceCount = original.pageCount
                             organizingOriginal = true
                         }
                     } else {

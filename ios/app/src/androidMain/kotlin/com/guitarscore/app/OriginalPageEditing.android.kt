@@ -32,3 +32,31 @@ actual fun rewriteOriginalPdfPages(
         }
     }.getOrNull()
 }
+
+/**
+ * R87：先用扫描管线生成裁边、转正后的新照片页，再用 PDFBox 的页面导入器接到
+ * 原 PDF 末尾。任一照片或原文档读不出时返回 null，原文件不动。
+ */
+actual fun appendScannedPhotosToOriginalPdf(
+    originalPdfBytes: ByteArray,
+    jpegPages: List<ByteArray>,
+    quarterTurns: List<Int>,
+): ByteArray? {
+    if (originalPdfBytes.isEmpty() || jpegPages.isEmpty()) return null
+    if (quarterTurns.size != jpegPages.size) return null
+    return runCatching {
+        val scannedBytes = scanPhotosToPdfRotated(jpegPages, quarterTurns) ?: return@runCatching null
+        PDFBoxResourceLoader.init(AndroidHost.context())
+        PDDocument.load(originalPdfBytes).use { document ->
+            PDDocument.load(scannedBytes).use { scanned ->
+                if (scanned.numberOfPages != jpegPages.size) return@use null
+                for (index in 0 until scanned.numberOfPages) {
+                    document.importPage(scanned.getPage(index))
+                }
+                val out = ByteArrayOutputStream()
+                document.save(out)
+                out.toByteArray()
+            }
+        }
+    }.getOrNull()
+}

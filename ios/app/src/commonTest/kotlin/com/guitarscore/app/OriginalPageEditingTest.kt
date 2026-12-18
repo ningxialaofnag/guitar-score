@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class OriginalPageEditingTest {
@@ -210,5 +211,66 @@ class OriginalPageEditingTest {
         assertEquals(listOf(recentOriginalKey("new"), "score:one", recentOriginalKey("other")), next)
         assertEquals(keys, recentlyOpenedAfterOriginalPageEdit(keys, "missing", "new"))
         assertTrue(keys === recentlyOpenedAfterOriginalPageEdit(keys, "old", "old"))
+    }
+
+    @Test
+    fun photoPageSlotsCountSourcePagesUpToTheSharedTwentyPageLimit() {
+        assertEquals(17, remainingOriginalPhotoSlots(3))
+        assertEquals(0, remainingOriginalPhotoSlots(20))
+        assertEquals(0, remainingOriginalPhotoSlots(24))
+    }
+
+    @Test
+    fun appendingPhotosKeepsTheDraftOrderAndTurnAndUsesFreshSources() {
+        val pages = rotateOriginalPage(moveScanPage(initialOriginalPagePlacements(3), 2, 0), 0, 1)
+
+        val outcome = appendOriginalPhotoPages(pages, sourcePageCount = 3, addedCount = 2)
+
+        assertEquals(2, outcome.addedCount)
+        assertEquals(null, outcome.error)
+        assertEquals(listOf(2, 0, 1, 3, 4), outcome.pages.map { it.sourceIndex })
+        assertEquals(listOf(1, 0, 0, 0, 0), outcome.pages.map { it.quarterTurns })
+        assertEquals(pages, outcome.pages.take(3))
+    }
+
+    @Test
+    fun appendingTooManyPhotosRejectsTheWholeBatchWithoutChangingTheDraft() {
+        val pages = initialOriginalPagePlacements(19)
+
+        val outcome = appendOriginalPhotoPages(pages, sourcePageCount = 19, addedCount = 2)
+
+        assertTrue(pages === outcome.pages, "超选时原草稿对象与内容都不变")
+        assertEquals(0, outcome.addedCount)
+        assertTrue(outcome.error?.contains("当前还能再加 1 张") == true)
+        assertTrue(appendOriginalPhotoPages(pages, 19, 0).pages === pages)
+    }
+
+    @Test
+    fun addedSourcesMakeASavedOriginalDirtyAndAreValidAfterARemoval() {
+        val oldPages = initialOriginalPagePlacements(3)
+        val afterAdd = appendOriginalPhotoPages(oldPages, sourcePageCount = 3, addedCount = 2).pages
+        assertTrue(originalPageEditsChanged(3, afterAdd, sourcePageCount = 5))
+        assertTrue(canSaveOriginalPageEdits(5, afterAdd))
+        assertFalse(canSaveOriginalPageEdits(3, afterAdd), "旧的 sourcePageCount 仍会拒绝越界来源")
+
+        val afterRemove = removeScanPage(afterAdd, 1)
+        assertTrue(originalPageEditsChanged(3, afterRemove, sourcePageCount = 5))
+        assertTrue(canSaveOriginalPageEdits(5, afterRemove))
+        assertEquals(listOf(0, 2, 3, 4), afterRemove.map { it.sourceIndex })
+    }
+
+    @Test
+    fun bookmarksOnOriginalPagesStillFollowContentWhenNewPhotosAreAdded() {
+        val oldId = "old-added-pages"
+        val newId = "new-added-pages"
+        val pages = appendOriginalPhotoPages(initialOriginalPagePlacements(3), 3, 2).pages
+        val oldKey = originalReaderBookmarkKey(oldId)
+        val bookmarks = mapOf(oldKey to setOf(0, 2), "mx-other" to setOf(1, 4))
+
+        val next = originalBookmarksAfterPageEdit(bookmarks, oldId, newId, pages)
+
+        assertEquals(setOf(0, 2), next[originalReaderBookmarkKey(newId)])
+        assertEquals(setOf(1, 4), next["mx-other"], "其它指法谱的书签不动")
+        assertNull(next[oldKey], "旧原谱键不能残留")
     }
 }

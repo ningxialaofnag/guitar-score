@@ -63,3 +63,32 @@ actual fun rewriteOriginalPdfPages(
         pageEditBytesFromNsData(output.dataRepresentation())
     }.getOrNull()
 }
+
+/**
+ * R87：先用扫描管线把新照片裁边、转正成一张临时 PDF，再通过 PDFKit 把它的
+ * 页面对象逐页接到原 PDF 后面。任一照片或页面取不到就返回 null，原文件不动。
+ */
+actual fun appendScannedPhotosToOriginalPdf(
+    originalPdfBytes: ByteArray,
+    jpegPages: List<ByteArray>,
+    quarterTurns: List<Int>,
+): ByteArray? {
+    if (originalPdfBytes.isEmpty() || jpegPages.isEmpty()) return null
+    if (quarterTurns.size != jpegPages.size) return null
+    return runCatching {
+        val scannedBytes = scanPhotosToPdfRotated(jpegPages, quarterTurns) ?: return@runCatching null
+        val originalData = pageEditNsDataFromBytes(originalPdfBytes) ?: return@runCatching null
+        val scannedData = pageEditNsDataFromBytes(scannedBytes) ?: return@runCatching null
+        val original = PDFDocument(data = originalData) ?: return@runCatching null
+        val scanned = PDFDocument(data = scannedData) ?: return@runCatching null
+        val addedCount = scanned.pageCount.toInt()
+        if (addedCount != jpegPages.size) return@runCatching null
+        val addedPages = (0 until addedCount).map { index ->
+            scanned.pageAtIndex(index.toULong()) ?: return@runCatching null
+        }
+        // 和 R86 一样先把页对象从源文档取出，再接到原文档的末尾。
+        for (index in addedCount - 1 downTo 0) scanned.removePageAtIndex(index.toULong())
+        for (page in addedPages) original.insertPage(page, atIndex = original.pageCount)
+        pageEditBytesFromNsData(original.dataRepresentation())
+    }.getOrNull()
+}

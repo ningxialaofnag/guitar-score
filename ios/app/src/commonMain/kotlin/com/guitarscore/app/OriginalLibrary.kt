@@ -280,18 +280,23 @@ class OriginalLibrary(private val store: OriginalScoreStore) {
      * 原谱 id 是内容的 SHA-256 前 16 位，因此页面顺序或转向改变后 id 也会变。
      * 原谱 → 指法谱的按页链接跟着来源页一起迁移，旧文件在一切写入成功后才删。
      * 书签、曲目单、最近打开与阅读位置的迁移由 App 层用同一份 [pages] 完成。
+     *
+     * R87：从相册补页时，临时工作 PDF 的页数比原谱多；[sourcePageCount] 是这份
+     * 工作 PDF 的来源页总数。省略时仍按原谱页数校验，保持 R86 的调用口径。
      */
     fun rewritePages(
         oldId: String,
         newBytes: ByteArray,
         pages: List<OriginalPagePlacement>,
+        sourcePageCount: Int? = null,
     ): OriginalPageRewriteResult {
         val old = entry(oldId)
             ?: return OriginalPageRewriteResult.Failed("这份原谱已经不在曲库中。")
         if (newBytes.isEmpty()) {
             return OriginalPageRewriteResult.Failed("没有生成新的原谱，请返回重试。")
         }
-        if (!canSaveOriginalPageEdits(old.pageCount, pages)) {
+        val workingSourceCount = sourcePageCount ?: old.pageCount
+        if (workingSourceCount < old.pageCount || !canSaveOriginalPageEdits(workingSourceCount, pages)) {
             return OriginalPageRewriteResult.Failed("页面安排无效，没有保存。")
         }
         val newId = sha256Hex(newBytes).take(16)

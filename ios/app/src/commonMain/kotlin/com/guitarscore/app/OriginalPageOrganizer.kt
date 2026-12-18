@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +54,10 @@ import kotlinx.coroutines.withContext
 internal fun OriginalPageOrganizerScreen(
     entry: OriginalEntry,
     bytes: ByteArray,
+    sourcePageCount: Int = entry.pageCount,
     busy: Boolean,
+    addingPages: Boolean = false,
+    onAddPages: (() -> Unit)? = null,
     error: String?,
     onCancel: () -> Unit,
     onSave: (List<OriginalPagePlacement>) -> Unit,
@@ -61,9 +65,24 @@ internal fun OriginalPageOrganizerScreen(
     var pages by remember(entry.id) {
         mutableStateOf(initialOriginalPagePlacements(entry.pageCount))
     }
+    var knownSourceCount by remember(entry.id) { mutableStateOf(entry.pageCount) }
     var removed by remember(entry.id) { mutableStateOf<RemovedOriginalPage?>(null) }
-    val dirty = originalPageEditsChanged(entry.pageCount, pages)
-    PlatformBackHandler(enabled = !busy) { onCancel() }
+    // R87：App 把新照片合并进工作 PDF 后会提高 sourcePageCount；在这里把新的来源页
+    // 接到草稿末尾。已经排好的顺序、转向和「撤销移除」之外的旧状态一概不动。
+    LaunchedEffect(sourcePageCount) {
+        if (sourcePageCount > knownSourceCount) {
+            val appended = appendOriginalPhotoPages(pages, knownSourceCount, sourcePageCount - knownSourceCount)
+            if (appended.addedCount > 0 && appended.error == null) {
+                pages = appended.pages
+                removed = null
+            }
+        }
+        if (sourcePageCount >= knownSourceCount) knownSourceCount = sourcePageCount
+    }
+    val blocked = busy || addingPages
+    val dirty = originalPageEditsChanged(entry.pageCount, pages, sourcePageCount)
+    val remaining = remainingOriginalPhotoSlots(sourcePageCount)
+    PlatformBackHandler(enabled = !blocked) { onCancel() }
 
     Column(
         modifier = Modifier
@@ -72,16 +91,33 @@ internal fun OriginalPageOrganizerScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 28.dp, vertical = 22.dp),
     ) {
-        BasicText(
-            text = "整理原谱页面",
-            style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "整理原谱页面",
+                style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            if (onAddPages != null) {
+                ReviewActionButton(
+                    label = if (addingPages) "正在加入新页…" else "从相册补页…",
+                    enabled = remaining > 0 && !blocked,
+                    description = if (addingPages) "正在加入新页" else "从相册补页",
+                    onClick = onAddPages,
+                )
+            }
+        }
         Spacer(Modifier.height(6.dp))
         BasicText(
-            text = "用「前移」「后移」调整整份原谱的页序，倒着的用「左转」「右转」转正，误扫的页可以移除（移除后可撤销）。保存后，书签和已生成的指法谱链接会跟着各自的页面走。",
+            text = "用「前移」「后移」调整整份原谱的页序，倒着的用「左转」「右转」转正，误扫的页可以移除（移除后可撤销）。漏拍的原谱页可以点「从相册补页…」接到末尾，再用「前移」「后移」放到想要的位置；新照片同样会裁掉纸外背景。保存后，书签、阅读位置和已生成的指法谱链接会跟着各自的页面走。",
             style = TextStyle(fontSize = 14.sp, color = MUTED, lineHeight = 20.sp),
         )
+        if (onAddPages != null && remaining == 0) {
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = "这份原谱已经有 $sourcePageCount 页，达到补页上限；可以先移除误扫页再整理，或另存一份原谱。",
+                style = TextStyle(fontSize = 13.sp, color = MUTED),
+            )
+        }
         if (error != null) {
             Spacer(Modifier.height(6.dp))
             BasicText(
@@ -109,7 +145,7 @@ internal fun OriginalPageOrganizerScreen(
                     count = pages.size,
                     entry = entry,
                     bytes = bytes,
-                    busy = busy,
+                    busy = blocked,
                     onMove = { from, to ->
                         pages = moveScanPage(pages, from, to)
                     },
@@ -128,13 +164,17 @@ internal fun OriginalPageOrganizerScreen(
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
-                text = if (busy) "正在保存页面修改…" else "将按以上 ${pages.size} 页顺序更新原谱",
+                text = when {
+                    addingPages -> "正在加入新页…"
+                    busy -> "正在保存页面修改…"
+                    else -> "将按以上 ${pages.size} 页顺序更新原谱"
+                },
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
             )
             Spacer(Modifier.weight(1f))
             ReviewActionButton(
                 label = "撤销移除",
-                enabled = removed != null && !busy,
+                enabled = removed != null && !blocked,
                 description = "撤销刚才的移除",
                 onClick = {
                     removed?.let {
@@ -146,7 +186,7 @@ internal fun OriginalPageOrganizerScreen(
             Spacer(Modifier.size(8.dp))
             ReviewActionButton(
                 label = "取消",
-                enabled = !busy,
+                enabled = !blocked,
                 description = "取消整理页面",
                 onClick = onCancel,
             )
@@ -154,7 +194,7 @@ internal fun OriginalPageOrganizerScreen(
             ReviewActionButton(
                 label = "保存修改",
                 primary = true,
-                enabled = dirty && !busy,
+                enabled = dirty && !blocked,
                 description = "保存整理后的原谱",
                 onClick = { onSave(pages) },
             )

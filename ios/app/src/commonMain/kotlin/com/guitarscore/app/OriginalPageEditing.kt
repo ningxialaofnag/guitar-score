@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import com.guitarscore.app.omr.MAX_SCAN_PHOTO_PAGES
 import kotlin.math.abs
 
 /**
@@ -18,6 +19,42 @@ internal data class RemovedOriginalPage(
 
 internal fun initialOriginalPagePlacements(pageCount: Int): List<OriginalPagePlacement> =
     (0 until pageCount.coerceAtLeast(0)).map { OriginalPagePlacement(it) }
+
+/**
+ * R87：已保存原谱还能从相册补几页。已载入这份工作 PDF 的来源页都占名额，
+ * 即使当前草稿里移除了某一页也一样，避免反复移除再补页让临时 PDF 无限变大。
+ */
+internal fun remainingOriginalPhotoSlots(sourcePageCount: Int): Int =
+    (MAX_SCAN_PHOTO_PAGES - sourcePageCount).coerceAtLeast(0)
+
+internal data class AppendedOriginalPhotoPages(
+    val pages: List<OriginalPagePlacement>,
+    val addedCount: Int,
+    val error: String? = null,
+)
+
+/**
+ * R87：把刚从相册补的照片页接到当前整理草稿末尾。已有页序与转向原样保留；
+ * 新照片的 source 是合并后工作 PDF 的后几页，补入时已裁边转正，所以转向为 0。
+ * 超出上限时整批拒绝，不截断、不改变当前页序。
+ */
+internal fun appendOriginalPhotoPages(
+    pages: List<OriginalPagePlacement>,
+    sourcePageCount: Int,
+    addedCount: Int,
+): AppendedOriginalPhotoPages {
+    if (addedCount <= 0) return AppendedOriginalPhotoPages(pages, addedCount = 0)
+    val room = remainingOriginalPhotoSlots(sourcePageCount)
+    if (addedCount > room) {
+        return AppendedOriginalPhotoPages(
+            pages = pages,
+            addedCount = 0,
+            error = "这次选了 $addedCount 张，当前还能再加 $room 张。一份原谱最多 $MAX_SCAN_PHOTO_PAGES 页，请减少选择后重试。",
+        )
+    }
+    val added = (sourcePageCount until sourcePageCount + addedCount).map { OriginalPagePlacement(it) }
+    return AppendedOriginalPhotoPages(pages = pages + added, addedCount = addedCount)
+}
 
 /** 和扫描确认页一样，转完四格回到原向；越界或净变化为 0 时列表对象不变。 */
 internal fun rotateOriginalPage(
@@ -65,8 +102,9 @@ internal fun canSaveOriginalPageEdits(
 internal fun originalPageEditsChanged(
     originalPageCount: Int,
     pages: List<OriginalPagePlacement>,
+    sourcePageCount: Int = originalPageCount,
 ): Boolean {
-    if (!canSaveOriginalPageEdits(originalPageCount, pages)) return false
+    if (!canSaveOriginalPageEdits(sourcePageCount, pages)) return false
     if (pages.size != originalPageCount) return true
     return pages.withIndex().any { (index, page) ->
         page.sourceIndex != index || normalizedScanQuarterTurns(page.quarterTurns) != 0
@@ -220,4 +258,15 @@ internal fun recentlyOpenedAfterOriginalPageEdit(
 expect fun rewriteOriginalPdfPages(
     bytes: ByteArray,
     pages: List<OriginalPagePlacement>,
+): ByteArray?
+
+/**
+ * R87：把这次从相册选的谱面照片裁边、转正后，按给定顺序接到原 PDF 末尾。
+ * 原 PDF 的既有页面保持原样（仍由随后一次 [rewriteOriginalPdfPages] 统一重排）。
+ * 任一张照片读不出、原 PDF 读不出或合并失败都返回 null，不交出半份工作 PDF。
+ */
+expect fun appendScannedPhotosToOriginalPdf(
+    originalPdfBytes: ByteArray,
+    jpegPages: List<ByteArray>,
+    quarterTurns: List<Int>,
 ): ByteArray?
