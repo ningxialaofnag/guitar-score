@@ -73,4 +73,25 @@ class ReaderBookmarksTest {
         assertEquals(text, settings.loadReaderBookmarks())
         assertEquals(setOf(0, 2), decodeReaderBookmarks(settings.loadReaderBookmarks())["mx-1"])
     }
+
+    @Test
+    fun originalBookmarksUseTheirOwnNamespaceAndShareTheSameTable() {
+        val originalId = "7f3c99aabbccddee"
+        val originalKey = originalReaderBookmarkKey(originalId)
+        assertTrue(originalKey.startsWith("original:"))
+        assertTrue(isOriginalReaderBookmarkKey(originalKey))
+        assertTrue(!isOriginalReaderBookmarkKey(originalId), "指法谱 id 不允许冒号，不能被当成原谱键")
+        assertTrue(!isOriginalReaderBookmarkKey("original:"), "空原谱 id 不是有效书签键")
+
+        // 同名哈希的指法谱与原谱各记各的 page，互不覆盖。
+        val withScore = toggleReaderBookmark(emptyMap(), originalId, page = 0, pageCount = 5)
+        val both = toggleReaderBookmark(withScore, originalKey, page = 2, pageCount = 3)
+        assertEquals(setOf(0), both[originalId])
+        assertEquals(setOf(2), both[originalKey])
+
+        val decoded = decodeReaderBookmarks(encodeReaderBookmarks(both))
+        assertEquals(setOf(2), readerBookmarksFor(decoded, originalKey, pageCount = 3))
+        assertEquals(emptySet(), readerBookmarksFor(decoded, originalKey, pageCount = 2))
+        assertEquals(decoded, toggleReaderBookmark(decoded, originalKey, page = -1, pageCount = 3))
+    }
 }

@@ -547,7 +547,14 @@ object LibraryBackup {
         var restoredBookmarks = 0
         val mergedBookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()).toMutableMap()
         for ((oldScoreId, pages) in bundle.bookmarks) {
-            val mappedScoreId = scoreIdMap[oldScoreId] ?: oldScoreId
+            // R67：原谱书签与指法谱书签共用同一张表，键形状是 `original:<原谱 id>`。
+            // 备份恢复时同样按导入得到的原谱 id 重指向，不能把它当未知指法谱 id 原样留下。
+            val mappedScoreId = if (isOriginalReaderBookmarkKey(oldScoreId)) {
+                val oldOriginalId = oldScoreId.removePrefix(READER_ORIGINAL_BOOKMARK_PREFIX)
+                originalReaderBookmarkKey(idMap[oldOriginalId] ?: oldOriginalId)
+            } else {
+                scoreIdMap[oldScoreId] ?: oldScoreId
+            }
             val existing = mergedBookmarks[mappedScoreId].orEmpty()
             val merged = existing + pages.filter { it >= 0 }
             if (merged.isNotEmpty()) {

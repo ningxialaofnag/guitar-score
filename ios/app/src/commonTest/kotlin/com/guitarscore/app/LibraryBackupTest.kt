@@ -492,6 +492,44 @@ class LibraryBackupTest {
     }
 
     @Test
+    fun restoreOriginalBookmarksFollowsImportedOriginalIdAndKeepsScoresApart() {
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val oldOriginalId = "旧原谱-id"
+        val oldBookmarkKey = originalReaderBookmarkKey(oldOriginalId)
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderBookmarks = encodeReaderBookmarks(
+                mapOf(
+                    "local-score" to setOf(1),
+                    originalReaderBookmarkKey("local-original") to setOf(0),
+                ),
+            ),
+        )
+
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                originals = listOf(
+                    BackupOriginal(oldOriginalId, "练习 手册.pdf", byteArrayOf(5, 6, 7)),
+                ),
+                bookmarks = mapOf(oldBookmarkKey to setOf(1, 3)),
+            ),
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = originals,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(2, report.bookmarks, "原谱上恢复的两个页书签也计入回执书签数")
+        val importedId = originals.entries().single().id
+        val restored = decodeReaderBookmarks(settings.loadReaderBookmarks())
+        assertEquals(setOf(1, 3), restored[originalReaderBookmarkKey(importedId)])
+        assertTrue(oldBookmarkKey !in restored, "旧的占位原谱 id 不能残留，备份里的书签要跟着实际导入 id")
+        assertEquals(setOf(1), restored["local-score"], "本机已有的指法谱书签保留")
+        assertEquals(setOf(0), restored[originalReaderBookmarkKey("local-original")])
+        assertEquals(null, restored["local-original"], "原谱键不能和同字符集指法谱混用")
+    }
+
+    @Test
     fun restoreImportsScoresOriginalsLinksAnnotationsAndSettings() {
         val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
         val library = UserLibrary(BackupMemoryUserStore())

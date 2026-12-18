@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,11 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
@@ -94,6 +91,8 @@ internal fun OriginalViewerScreen(
     entry: OriginalEntry,
     bytes: ByteArray,
     initialPage: Int,
+    bookmarkedPages: Set<Int>,
+    onToggleBookmark: (Int) -> Unit,
     linkedScoreTitles: Map<String, String>,
     onPageChange: (Int) -> Unit,
     onOpenScore: (String) -> Unit,
@@ -115,6 +114,7 @@ internal fun OriginalViewerScreen(
     var moreVisible by remember(entry.id) { mutableStateOf(false) }
     var pageChooserVisible by remember(entry.id) { mutableStateOf(false) }
     var deleteConfirm by remember(entry.id) { mutableStateOf(false) }
+    var bookmarkNotice by remember(entry.id) { mutableStateOf<String?>(null) }
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
     val viewerGesturesActive = !moreVisible && !pageChooserVisible && !deleteConfirm
@@ -139,6 +139,22 @@ internal fun OriginalViewerScreen(
         zoom = 1f
         hScroll.scrollTo(0)
         vScroll.scrollTo(0)
+    }
+
+    LaunchedEffect(bookmarkNotice) {
+        val notice = bookmarkNotice ?: return@LaunchedEffect
+        delay(3_000)
+        if (bookmarkNotice == notice) bookmarkNotice = null
+    }
+
+    fun toggleBookmark(at: Int) {
+        val wasBookmarked = at in bookmarkedPages
+        onToggleBookmark(at)
+        bookmarkNotice = if (wasBookmarked) {
+            "已移除第 ${at + 1} 页书签"
+        } else {
+            "已加入书签：第 ${at + 1} 页"
+        }
     }
 
     PlatformBackHandler(
@@ -237,6 +253,12 @@ internal fun OriginalViewerScreen(
                             )
                         }
                     }
+                    ChromeIconButton(
+                        onClick = { toggleBookmark(page) },
+                        active = page in bookmarkedPages,
+                        description = if (page in bookmarkedPages) "取消本页书签" else "给本页加书签",
+                        icon = AppIcon.BOOKMARK,
+                    )
                     BasicText(
                         text = "识别",
                         modifier = Modifier
@@ -391,6 +413,15 @@ internal fun OriginalViewerScreen(
                             }
                         }
                     }
+                    bookmarkNotice?.let { notice ->
+                        Box(
+                            Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = if (upNextVisible && upNextTitle != null) 52.dp else 0.dp),
+                        ) {
+                            ReaderBookmarkNotice(notice)
+                        }
+                    }
                     if (upNextVisible && upNextTitle != null) {
                         Box(Modifier.align(Alignment.TopCenter)) {
                             ReaderUpNextNotice(upNextTitle)
@@ -483,13 +514,16 @@ internal fun OriginalViewerScreen(
             )
         }
         if (pageChooserVisible) {
-            OriginalPageChooserOverlay(
+            // R67：与指法谱共用「页码与书签」面板；原谱顶部书签钮和这里的清单读写同一份本机记录。
+            ReaderNavigatorOverlay(
+                pageIndex = page,
                 pageCount = entry.pageCount,
-                page = page,
-                onSelect = { target ->
+                bookmarkedPages = bookmarkedPages,
+                onSelectPage = { target ->
                     goPage(target)
                     pageChooserVisible = false
                 },
+                onToggleBookmark = { target -> toggleBookmark(target) },
                 onDismiss = { pageChooserVisible = false },
             )
         }
@@ -528,71 +562,4 @@ private fun ViewerBarButton(
         ),
         maxLines = 1,
     )
-}
-
-/** 「第 x / y 页」点开的页码选择器：每行 7 个，全部页号都能点到。 */
-@Composable
-private fun OriginalPageChooserOverlay(
-    pageCount: Int,
-    page: Int,
-    onSelect: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0x99000000))
-            .pointerInput(Unit) { detectTapGestures { onDismiss() } },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = Modifier
-                .width(620.dp)
-                .heightIn(max = 620.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(CARD)
-                .pointerInput(Unit) { detectTapGestures { } }
-                .padding(horizontal = 22.dp, vertical = 18.dp)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicText(
-                    text = "跳转到页",
-                    style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK),
-                    modifier = Modifier.weight(1f),
-                )
-                PanelCloseButton(onClick = onDismiss)
-            }
-            Spacer(Modifier.height(12.dp))
-            for (row in (0 until pageCount).chunked(7)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    for (p in row) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1.5f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (p == page) ACCENT else CONTROL_BG)
-                                .clickable { onSelect(p) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            BasicText(
-                                text = (p + 1).toString(),
-                                style = TextStyle(
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (p == page) ON_ACCENT else INK,
-                                ),
-                            )
-                        }
-                    }
-                    repeat(7 - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-                Spacer(Modifier.height(8.dp))
-            }
-        }
-    }
 }

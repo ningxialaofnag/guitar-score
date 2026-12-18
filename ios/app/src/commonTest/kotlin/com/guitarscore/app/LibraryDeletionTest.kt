@@ -172,6 +172,13 @@ class LibraryDeletionTest {
                 ),
             ),
             initialOriginalPages = mapOf(target to 3, other to 5),
+            initialReaderBookmarks = encodeReaderBookmarks(
+                mapOf(
+                    originalReaderBookmarkKey(target) to setOf(1, 3),
+                    originalReaderBookmarkKey(other) to setOf(0),
+                    "r60-keep-score" to setOf(2),
+                ),
+            ),
         )
 
         purgeDeletedOriginalTraces(target, settings)
@@ -183,6 +190,14 @@ class LibraryDeletionTest {
         assertEquals(0, settings.loadOriginalPage(target), "删掉原谱后旧页号不该还读得到")
         assertEquals(5, settings.loadOriginalPage(other), "别的原谱的续读页必须保留")
         assertEquals(mapOf(other to 5), settings.originalPagesSnapshot(), "目标页记录应是删除，不是写回 0")
+        assertEquals(
+            mapOf(
+                originalReaderBookmarkKey(other) to setOf(0),
+                "r60-keep-score" to setOf(2),
+            ),
+            decodeReaderBookmarks(settings.loadReaderBookmarks()),
+            "原谱书签只清目标这一份；别的原谱和指法谱书签保留",
+        )
     }
 
     @Test

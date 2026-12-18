@@ -12,6 +12,20 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  */
 const val READER_BOOKMARK_FORMAT = "GSB1"
 
+/**
+ * R67：原谱也共用这份页书签存储。指法谱 id 只允许字母、数字、点、下划线与连字符，
+ * 不可能带冒号；`original:<内容哈希>` 因此与指法谱 id 分开，不会串书签。
+ * 与曲目单的混合成员键、最近打开原谱键保持同一形状。
+ */
+internal const val READER_ORIGINAL_BOOKMARK_PREFIX = "original:"
+
+internal fun originalReaderBookmarkKey(originalId: String): String =
+    "$READER_ORIGINAL_BOOKMARK_PREFIX$originalId"
+
+internal fun isOriginalReaderBookmarkKey(scoreId: String): Boolean =
+    scoreId.startsWith(READER_ORIGINAL_BOOKMARK_PREFIX) &&
+        scoreId.length > READER_ORIGINAL_BOOKMARK_PREFIX.length
+
 /** 当前谱里仍然有效（0 <= 页 < pageCount）的书签页号。 */
 fun readerBookmarksFor(
     byScore: Map<String, Set<Int>>,

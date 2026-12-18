@@ -63,6 +63,13 @@ internal fun purgeDeletedScoreTraces(scoreId: String, settings: ScoreAnnotationS
  * 上次读到的页也还留着一个旧值。只删该原谱的键，其它谱与共享偏好不动。
  */
 internal fun purgeDeletedOriginalTraces(originalId: String, settings: ScoreAnnotationSettings) {
+    // R67：书签以 `original:<id>` 与指法谱书签共用同一张表。原谱删掉后必须一并清掉；
+    // 原谱 id 是内容哈希，同一份 PDF 再导入时不会带着已删除的旧书签复活。
+    val bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks())
+    val bookmarkKey = originalReaderBookmarkKey(originalId)
+    if (bookmarkKey in bookmarks) {
+        settings.saveReaderBookmarks(encodeReaderBookmarks(bookmarks - bookmarkKey))
+    }
     val recent = decodeRecentlyOpened(settings.loadRecentlyOpened())
     val recentAfter = recent.filterNot { it == recentOriginalKey(originalId) }
     if (recentAfter != recent) {

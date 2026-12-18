@@ -2541,6 +2541,19 @@ private fun GuitarScoreAppContent(
         ) {
             val original = activeOriginal
             val bytes = originalBytes
+            // R67：原谱书签与指法谱书签共用同一张存储表，用 original:<id> 分开。
+            // 查看器每次打开从偏好取一次；本机切换书签立即写回并更新这份快照。
+            var originalBookmarkText by remember(original.id) {
+                mutableStateOf(annotationSettings.loadReaderBookmarks())
+            }
+            val originalBookmarkKey = remember(original.id) {
+                originalReaderBookmarkKey(original.id)
+            }
+            val originalBookmarkedPages = readerBookmarksFor(
+                decodeReaderBookmarks(originalBookmarkText),
+                originalBookmarkKey,
+                original.pageCount,
+            )
             if (bytes == null) {
                 Box(
                     modifier = Modifier.fillMaxSize().background(PAPER),
@@ -2579,6 +2592,17 @@ private fun GuitarScoreAppContent(
                         original.id,
                         original.pageCount,
                     ),
+                    bookmarkedPages = originalBookmarkedPages,
+                    onToggleBookmark = { page ->
+                        val next = toggleReaderBookmark(
+                            decodeReaderBookmarks(annotationSettings.loadReaderBookmarks()),
+                            originalBookmarkKey,
+                            page,
+                            original.pageCount,
+                        )
+                        annotationSettings.saveReaderBookmarks(encodeReaderBookmarks(next))
+                        originalBookmarkText = encodeReaderBookmarks(next)
+                    },
                     linkedScoreTitles = displayEntries.associate { it.id to it.title },
                     onPageChange = { page ->
                         originalPages = rememberOriginalViewerPage(
