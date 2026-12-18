@@ -60,3 +60,21 @@ internal val READER_AUTO_TURN_CHOICES: List<ReaderAutoTurnChoice> = listOf(
 /** 下一页的页码；已在末页、空文档或页码越界时没有可去的页。 */
 internal fun readerAutoTurnTarget(pageIndex: Int, pageCount: Int): Int? =
     if (pageIndex in 0 until pageCount - 1) pageIndex + 1 else null
+
+/**
+ * R63：自动翻页会不会走表。除了用户选的间隔，还要求谱面已就绪、正在纯看谱，
+ * 且 App 在前台活跃——切走、锁屏或被系统盖住时一律暂停，回来从当前页重新计。
+ */
+internal fun readerAutoTurnEligible(
+    seconds: Int?,
+    appForeground: Boolean,
+    documentReady: Boolean,
+    loading: Boolean,
+    playing: Boolean,
+    audioTrackPlaying: Boolean,
+    audioTrackRecording: Boolean,
+    performanceMode: Boolean,
+    pureReading: Boolean,
+): Boolean =
+    seconds != null && appForeground && documentReady && !loading && !playing &&
+        !audioTrackPlaying && !audioTrackRecording && !performanceMode && pureReading

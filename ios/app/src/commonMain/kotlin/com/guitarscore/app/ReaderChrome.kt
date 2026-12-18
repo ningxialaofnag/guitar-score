@@ -391,6 +391,7 @@ internal fun ReaderToolsOverlay(
                             },
                         )
                     }
+                    ToolsHint("切到后台、锁屏或打开控制中心时同样暂停；回到这一页后从头计。")
                     if (autoTurnSeconds == null) {
                         ToolsHint("当前关，不会自动翻页。选一档后回到读谱才开始计时。")
                     } else {

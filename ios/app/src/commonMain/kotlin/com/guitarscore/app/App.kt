@@ -3226,6 +3226,8 @@ private fun ReaderScreen(
     onContinuePlaybackToMember: (memberId: String, rate: Double) -> Unit = { _, _ -> },
 ) {
     val scope = rememberCoroutineScope()
+    // R63：切到后台、锁屏或控制中心会先把 App 变为非活跃；自动翻页不能把这段时间算进去。
+    val appForeground = rememberAppForeground()
     // T-0602：一次「打开这首歌」的会话 id，把 score_open / solve / edit / practice 串起来。
     val scoreSession = remember(entry.id) { AppTelemetry.newSessionId() }
     var document by remember { mutableStateOf<ScoreDocument?>(null) }
@@ -3438,9 +3440,17 @@ private fun ReaderScreen(
     val halfTurnShowing = halfPageTurns && !annotationMode && !editMode && !practiceMode && !playing &&
         !audioTrackPlaying && !audioTrackRecording &&
         readerHalfTurnShowing(pageIndex, document?.pageCount ?: 0, halfTurnAfter)
-    val autoTurnEligible = autoTurnSeconds != null && document != null && !loading && !playing &&
-        !audioTrackPlaying && !audioTrackRecording &&
-        !performanceMode && readerGesturesEnabled
+    val autoTurnEligible = readerAutoTurnEligible(
+        seconds = autoTurnSeconds,
+        appForeground = appForeground,
+        documentReady = document != null,
+        loading = loading,
+        playing = playing,
+        audioTrackPlaying = audioTrackPlaying,
+        audioTrackRecording = audioTrackRecording,
+        performanceMode = performanceMode,
+        pureReading = readerGesturesEnabled,
+    )
     // R31：只在纯读谱时计时；打开面板/进入播放或各种编辑模式就让这个 effect 退出，
     // 回到读谱时从头计。手动翻页也换 key，所以每一页都有完整间隔。
     LaunchedEffect(
