@@ -101,6 +101,23 @@ internal enum class LibraryFilter(val label: String) {
     ORIGINALS("原谱"),
 }
 
+/**
+ * R73：曲库列表的滚动位置属于浏览上下文。筛选、搜索、排序或视图真的改变后，
+ * 旧滚动量已经指向另一份结果，应回到结果开头。首次进入或从看谱页返回时
+ * 上下文没有改变，仍保留用户离开前的位置（R28）。
+ */
+internal data class LibraryScrollContext(
+    val filter: LibraryFilter,
+    val query: String,
+    val sort: LibrarySort,
+    val view: LibraryView,
+)
+
+internal fun libraryScrollContextChanged(
+    previous: LibraryScrollContext?,
+    current: LibraryScrollContext,
+): Boolean = previous != null && previous != current
+
 @Composable
 internal fun LibraryHome(
     entries: List<LibraryEntry>,
@@ -186,6 +203,14 @@ internal fun LibraryHome(
     var viewMenuVisible by remember { mutableStateOf(false) }
     var setlistTarget by remember { mutableStateOf<LibrarySetlistTarget?>(null) }
     var setlistNotice by remember { mutableStateOf<String?>(null) }
+    var appliedScrollContext by remember { mutableStateOf<LibraryScrollContext?>(null) }
+    LaunchedEffect(filter, query, sort, view) {
+        val current = LibraryScrollContext(filter, query, sort, view)
+        if (libraryScrollContextChanged(appliedScrollContext, current)) {
+            scrollState.scrollTo(0)
+        }
+        appliedScrollContext = current
+    }
     LaunchedEffect(setlistNotice) {
         val notice = setlistNotice ?: return@LaunchedEffect
         delay(3500)

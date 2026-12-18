@@ -269,7 +269,7 @@ internal fun ReaderToolsOverlay(
                             if (autoTurnRemainingSeconds != null) {
                                 "已暂停：本页还剩 $autoTurnRemainingSeconds 秒。关闭工具回读谱后重新计，本曲末页停止。"
                             } else {
-                                "每 $autoTurnSeconds 秒翻到下一页；本曲末页停止。打开工具或播放时暂停计时。"
+                                "每 $autoTurnSeconds 秒翻到下一页；本曲末页停止。打开工具、调音器、节拍器或播放时暂停计时。"
                             },
                         )
                     }

@@ -100,4 +100,21 @@ class ReaderAutoTurnTest {
         assertEquals(false, eligible(pureReading = false), "工具/显示选项等面板打开时暂停")
         assertEquals(true, eligible(), "全部空闲时照常走表")
     }
+
+    @Test
+    fun everyRootOverlayBlocksReadingAutoTurnAndPedalInput() {
+        fun blocked(
+            queue: Boolean = false,
+            original: Boolean = false,
+            tuner: Boolean = false,
+            metronome: Boolean = false,
+        ) = readerBlockingOverlayVisible(queue, original, tuner, metronome)
+
+        assertEquals(false, blocked(), "没有浮层时读谱不被打断")
+        assertEquals(true, blocked(queue = true), "识别队列盖在谱上")
+        assertEquals(true, blocked(original = true), "原谱查看器盖在谱上")
+        assertEquals(true, blocked(tuner = true), "调音器盖在谱上时计时器不能继续走")
+        assertEquals(true, blocked(metronome = true), "节拍器盖在谱上时计时器不能继续走")
+        assertEquals(true, blocked(tuner = true, metronome = true), "两个浮层同时开着也一样")
+    }
 }

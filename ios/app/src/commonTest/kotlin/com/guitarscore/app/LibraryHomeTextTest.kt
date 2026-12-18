@@ -68,4 +68,32 @@ class LibraryHomeTextTest {
             originalCardTitle(OriginalEntry(id = "o3", name = "photo-1797471223451.png", kind = "IMAGE", pageCount = 1)),
         )
     }
+
+    @Test
+    fun scrollReturnsToTopOnlyWhenLibraryContextActuallyChanges() {
+        val initial = LibraryScrollContext(
+            filter = LibraryFilter.ALL,
+            query = "",
+            sort = LibrarySort.TITLE,
+            view = LibraryView.GRID,
+        )
+        assertEquals(false, libraryScrollContextChanged(null, initial), "首次进入不强制回顶")
+        assertEquals(false, libraryScrollContextChanged(initial, initial), "从看谱返回上下文没变，不回顶")
+        assertEquals(
+            true,
+            libraryScrollContextChanged(initial, initial.copy(query = "塔雷加")),
+        )
+        assertEquals(
+            true,
+            libraryScrollContextChanged(initial, initial.copy(filter = LibraryFilter.ORIGINALS)),
+        )
+        assertEquals(
+            true,
+            libraryScrollContextChanged(initial, initial.copy(sort = LibrarySort.COMPOSER)),
+        )
+        assertEquals(
+            true,
+            libraryScrollContextChanged(initial, initial.copy(view = LibraryView.LIST)),
+        )
+    }
 }

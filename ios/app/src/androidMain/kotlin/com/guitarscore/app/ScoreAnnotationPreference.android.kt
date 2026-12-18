@@ -107,6 +107,13 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(ORIGINAL_ZOOM_PREFERENCES_KEY, text).apply()
     }
 
+    override fun loadOriginalScrollPreferences(): String? =
+        prefs.getString(ORIGINAL_SCROLL_PREFERENCES_KEY, null)
+
+    override fun saveOriginalScrollPreferences(text: String) {
+        prefs.edit().putString(ORIGINAL_SCROLL_PREFERENCES_KEY, text).apply()
+    }
+
     override fun loadReaderBookmarks(): String? = prefs.getString(READER_BOOKMARKS_KEY, null)
 
     override fun saveReaderBookmarks(text: String) {
@@ -235,6 +242,7 @@ private class AndroidScoreAnnotationSettings(
         const val READER_POSITIONS_KEY: String = "score_reader_positions"
         const val READER_ZOOM_PREFERENCES_KEY: String = "score_reader_zoom_preferences"
         const val ORIGINAL_ZOOM_PREFERENCES_KEY: String = "score_original_zoom_preferences"
+        const val ORIGINAL_SCROLL_PREFERENCES_KEY: String = "score_original_scroll_preferences"
         const val SCORE_METADATA_OVERRIDES_KEY: String = "score_metadata_overrides"
         const val SETLISTS_KEY: String = "score_setlists"
         const val LIBRARY_SORT_KEY: String = "score_library_sort"

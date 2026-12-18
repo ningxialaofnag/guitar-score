@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +53,8 @@ import com.guitarscore.app.performance.PerformanceKeyHub
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -153,6 +156,34 @@ internal fun originalViewerZoomAnchor(
 }
 
 /**
+ * R73：点底栏「＋」/「−」时没有手指位置，固定把视口正中心的那段谱留在中心。
+ * R71 的双指公式本身不变，只把起手和当前锚点都设为视口中心。
+ */
+internal fun originalViewerCenterZoomAnchor(
+    viewportWidth: Float,
+    viewportHeight: Float,
+    imageWidth: Int,
+    imageHeight: Int,
+    startZoom: Float,
+    startScrollX: Int,
+    startScrollY: Int,
+    newZoom: Float,
+): OriginalViewerZoomAnchor = originalViewerZoomAnchor(
+    viewportWidth = viewportWidth,
+    viewportHeight = viewportHeight,
+    imageWidth = imageWidth,
+    imageHeight = imageHeight,
+    startZoom = startZoom,
+    startScrollX = startScrollX,
+    startScrollY = startScrollY,
+    startAnchorX = viewportWidth / 2f,
+    startAnchorY = viewportHeight / 2f,
+    currentAnchorX = viewportWidth / 2f,
+    currentAnchorY = viewportHeight / 2f,
+    newZoom = newZoom,
+)
+
+/**
  * 原乐谱只读查看器（产品化 R2）。
  *
  * 对齐 forScore 的原谱阅读习惯：默认只有页面本身，整页适配、双指/滚动看大图；
@@ -171,6 +202,8 @@ internal fun OriginalViewerScreen(
     initialPage: Int,
     initialZoom: Float = ORIGINAL_DEFAULT_ZOOM,
     onZoomChange: (Float) -> Unit = {},
+    initialScrolls: Map<Int, OriginalViewerScroll> = emptyMap(),
+    onScrollPositionChange: (page: Int, x: Int, y: Int) -> Unit = { _, _, _ -> },
     bookmarkedPages: Set<Int>,
     onToggleBookmark: (Int) -> Unit,
     linkedScoreTitles: Map<String, String>,
@@ -197,15 +230,21 @@ internal fun OriginalViewerScreen(
     var bookmarkNotice by remember(entry.id) { mutableStateOf<String?>(null) }
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
+    var viewerViewport by remember(entry.id) { mutableStateOf(IntSize.Zero) }
+    // R73：页内阅读位置按页记，只在真正离开了原位置时写偏好；内存表避免每帧重组。
+    val scrollByPage = remember(entry.id) { initialScrolls.toMutableMap() }
+    var pageScrollReady by remember(entry.id) { mutableStateOf(false) }
     // 换页/换谱重建这两项，旧页不会短暂显示在新页上。
     var displayed by remember(entry.id, page) { mutableStateOf<DisplayPageImage?>(null) }
     var error by remember(entry.id, page) { mutableStateOf<String?>(null) }
-    // 双指缩放后等新尺寸布局完成再滚动，否则 scrollTo 会被旧页的最大滚动范围夹住。
-    var pendingPinchAnchor by remember(entry.id, page) { mutableStateOf<OriginalViewerZoomAnchor?>(null) }
+    // 双指/围绕中心的按钮缩放、换页恢复滚动位置，都等新尺寸布局完成再滚，
+    // 否则 scrollTo 会被旧页的最大滚动范围夹住。
+    var pendingScrollTarget by remember(entry.id, page) { mutableStateOf<OriginalViewerZoomAnchor?>(null) }
     val viewerGesturesActive = !moreVisible && !pageChooserVisible && !deleteConfirm
     val latestSetlistRun by rememberUpdatedState(setlistRun)
     val latestOnTurnToSetlistMember by rememberUpdatedState(onTurnToSetlistMember)
     val latestOnZoomChange by rememberUpdatedState(onZoomChange)
+    val latestOnScrollPositionChange by rememberUpdatedState(onScrollPositionChange)
     val keyOwner = remember(entry.id) { Any() }
     val latestRun = setlistRun
     val upNextTitle = latestRun?.nextTitle?.takeIf { page == lastPage }
@@ -222,25 +261,77 @@ internal fun OriginalViewerScreen(
     }
 
     LaunchedEffect(entry.id, page) {
-        pendingPinchAnchor = null
-        hScroll.scrollTo(0)
-        vScroll.scrollTo(0)
+        pendingScrollTarget = null
+        pageScrollReady = false
+        val restored = scrollByPage[page] ?: OriginalViewerScroll.ZERO
+        pendingScrollTarget = OriginalViewerZoomAnchor(restored.x, restored.y)
     }
 
-    LaunchedEffect(pendingPinchAnchor, displayed?.width) {
-        val target = pendingPinchAnchor ?: return@LaunchedEffect
+    LaunchedEffect(pendingScrollTarget, displayed?.width, viewerViewport, zoom) {
+        val target = pendingScrollTarget ?: return@LaunchedEffect
+        val pageImage = displayed ?: return@LaunchedEffect
+        if (viewerViewport.width <= 0 || viewerViewport.height <= 0) return@LaunchedEffect
+        val geometry = originalViewerPageGeometry(
+            viewportWidth = viewerViewport.width.toFloat(),
+            viewportHeight = viewerViewport.height.toFloat(),
+            imageWidth = pageImage.width,
+            imageHeight = pageImage.height,
+            zoom = zoom,
+        )
+        val maxX = (geometry.widthPx - viewerViewport.width).roundToInt().coerceAtLeast(0)
+        val maxY = (geometry.heightPx - viewerViewport.height).roundToInt().coerceAtLeast(0)
+        val safeX = target.x.coerceIn(0, maxX)
+        val safeY = target.y.coerceIn(0, maxY)
         // 等这一轮布局把新倍率下的最大滚动量写进 ScrollState；第一帧时它仍是旧值，
         // 立即 scrollTo 会被夹回 0，页面看起来仍是左上角。
         snapshotFlow { hScroll.maxValue to vScroll.maxValue }
-            .first { (maxX, maxY) -> maxX + 1 >= target.x && maxY + 1 >= target.y }
+            .first { (actualX, actualY) -> actualX + 1 >= safeX && actualY + 1 >= safeY }
         withFrameNanos { }
-        hScroll.scrollTo(target.x.coerceIn(0, hScroll.maxValue))
-        vScroll.scrollTo(target.y.coerceIn(0, vScroll.maxValue))
-        if (pendingPinchAnchor == target) pendingPinchAnchor = null
+        hScroll.scrollTo(safeX.coerceIn(0, hScroll.maxValue))
+        vScroll.scrollTo(safeY.coerceIn(0, vScroll.maxValue))
+        if (pendingScrollTarget == target) pendingScrollTarget = null
+        pageScrollReady = true
     }
 
-    fun setViewerZoom(next: Float) {
+    LaunchedEffect(entry.id, page, pageScrollReady, displayed != null) {
+        if (!pageScrollReady || displayed == null) return@LaunchedEffect
+        snapshotFlow { OriginalViewerScroll(hScroll.value, vScroll.value) }
+            .distinctUntilChanged()
+            .collectLatest { position ->
+                delay(200)
+                val previous = scrollByPage[page] ?: OriginalViewerScroll.ZERO
+                if (previous != position) {
+                    scrollByPage[page] = position
+                    latestOnScrollPositionChange(page, position.x, position.y)
+                }
+            }
+    }
+
+    DisposableEffect(entry.id) {
+        onDispose {
+            if (pageScrollReady && displayed != null) {
+                val position = OriginalViewerScroll(hScroll.value, vScroll.value)
+                val previous = scrollByPage[page] ?: OriginalViewerScroll.ZERO
+                if (previous != position) latestOnScrollPositionChange(page, position.x, position.y)
+            }
+        }
+    }
+
+    fun setViewerZoom(next: Float, anchorToViewportCenter: Boolean = false) {
         val safe = originalZoomClamp(next)
+        if (anchorToViewportCenter && displayed != null && viewerViewport.width > 0 && viewerViewport.height > 0) {
+            val pageImage = displayed!!
+            pendingScrollTarget = originalViewerCenterZoomAnchor(
+                viewportWidth = viewerViewport.width.toFloat(),
+                viewportHeight = viewerViewport.height.toFloat(),
+                imageWidth = pageImage.width,
+                imageHeight = pageImage.height,
+                startZoom = zoom,
+                startScrollX = hScroll.value,
+                startScrollY = vScroll.value,
+                newZoom = safe,
+            )
+        }
         zoom = safe
         latestOnZoomChange(safe)
     }
@@ -274,6 +365,14 @@ internal fun OriginalViewerScreen(
     fun goPage(target: Int) {
         val safe = target.coerceIn(0, lastPage)
         if (safe != page) {
+            if (pageScrollReady && displayed != null) {
+                val position = OriginalViewerScroll(hScroll.value, vScroll.value)
+                val previous = scrollByPage[page] ?: OriginalViewerScroll.ZERO
+                if (previous != position) {
+                    scrollByPage[page] = position
+                    latestOnScrollPositionChange(page, position.x, position.y)
+                }
+            }
             page = safe
             onPageChange(safe)
         }
@@ -396,6 +495,7 @@ internal fun OriginalViewerScreen(
                     Modifier
                         .fillMaxSize()
                         .padding(10.dp)
+                        .onSizeChanged { viewerViewport = it }
                         .pointerInput(
                             entry.id,
                             page,
@@ -442,7 +542,7 @@ internal fun OriginalViewerScreen(
                                             // 以起手的手指中心为锚：放大后同一段谱仍停在手指下面；
                                             // 两指的质心跟着动，也一并把谱面带着平移。
                                             displayed?.let { pageImage ->
-                                                pendingPinchAnchor = originalViewerZoomAnchor(
+                                                pendingScrollTarget = originalViewerZoomAnchor(
                                                     viewportWidth = size.width.toFloat(),
                                                     viewportHeight = size.height.toFloat(),
                                                     imageWidth = pageImage.width,
@@ -631,7 +731,7 @@ internal fun OriginalViewerScreen(
                     ViewerBarButton("适应") { setViewerZoom(1f) }
                     Spacer(Modifier.width(6.dp))
                     ViewerBarButton("−", enabled = zoom > ORIGINAL_MIN_ZOOM) {
-                        setViewerZoom(zoom / 1.25f)
+                        setViewerZoom(zoom / 1.25f, anchorToViewportCenter = true)
                     }
                     BasicText(
                         text = "${(zoom * 100f).roundToInt()}%",
@@ -639,7 +739,7 @@ internal fun OriginalViewerScreen(
                         style = TextStyle(fontSize = 13.sp, color = MUTED),
                     )
                     ViewerBarButton("＋", enabled = zoom < ORIGINAL_MAX_ZOOM) {
-                        setViewerZoom(zoom * 1.25f)
+                        setViewerZoom(zoom * 1.25f, anchorToViewportCenter = true)
                     }
                 }
             }

@@ -499,6 +499,21 @@
 |---|---|---|---|---|
 | G-125 | P1 | 三页原谱第 N 页的「更多 → 打开指法谱 · 第 N 页 · 曲名」只传 `scoreId`、把页号丢了；从原谱第 1 页点进去仍显示那首指法谱上次停下的第 2 页（第 17–32 小节），只有页号碰巧相同才看起来对。 | `onOpenScore(scoreId, page)` 交回 0 起页号；`readerStartPage` 区分「第 1 页 = 0」与「没有指定（null）」，显式页优先、普通打开仍续读；根用带 `scoreId` 的一次性 `PendingReaderPageLink`，`ReaderScreen` 对已打开的同首也用 `LaunchedEffect(requestedStartPage)` 切页并立刻消费请求；不改 `.gsbk`。 | 改前 [原谱第 1 页菜单](assets/ios-r72-01-before-original-page1-menu.png) → [错落第 2 / 2 页](assets/ios-r72-00-before-link-page1-wrong-page2.png)。改后 [第 1 页菜单](assets/ios-r72-02-after-original-page1-menu.png) → [第 1 / 2 页](assets/ios-r72-03-after-link-shows-page1.png)；[第 2 页菜单](assets/ios-r72-04-after-original-page2-menu.png) → [第 2 / 2 页](assets/ios-r72-05-after-link-shows-page2.png)；[同 Reader 跳页](assets/ios-r72-06-same-reader-switched-to-page1.png)；另有 [R72.md](R72.md)。 |
 
+### 3.59 R73 清装真实扫描走查（确认保留/浮层暂停/原锚点/原谱位置/曲库回顶）
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-126 | P0 | 新直接校对页把 `onToggleAck` 留在了外层，错误说明卡没有确认按钮；真实 STUDY 7 识别出 2 处时值错后「保存到乐谱（还有 2 处）」永久 disabled，用户无法保存真实扫描。 | `DirectProofreadingPanel` / `DirectScorePanel` 接回确认；每处可「确认保留 / 取消确认」全部同处 Issue 一起切换；侧栏显示「N 处需要确认 / N 处已确认」并转绿；全部确认才启用保存。 | 改前结构见 `ProofreadingDirectScreen.kt` 的未使用 `onToggleAck`；改后 [2 处禁用](assets/ios-r73-03-proofreading-2-issues.png) → [第一处确认](assets/ios-r73-04-after-confirm-first-issue.png) → [2 处已确认、可保存](assets/ios-r73-05-ready-to-save.png) → [保存成功](assets/ios-r73-06-saved-open-score.png)。 |
+| G-127 | P1 | `ReaderScreen(modalOverlayOpen)` 只包含队列和原谱，根层打开的调音器 / 节拍器浮层盖在谱面上时自动翻页和踏板仍按「纯读谱」继续计时。 | 纯函数 `readerBlockingOverlayVisible(queue, original, tuner, metronome)` 统一四类根浮层；工具子页说明补「调音器、节拍器」。 | 旧 `App.kt` 表达式 `modalOverlayOpen = showQueue || activeOriginal != null`；新 `ReaderAutoTurn.kt` 函数 + `ReaderAutoTurnTest`；`testR73MetronomeOverlayPausesAutoTurn` 63.487s 0 失败。 |
+| G-128 | P1 | 原谱底栏＋/− 只改 zoom 没锚点：100% 中心整页点＋到 151%，scroll 回 0，原本视口中央的段落消失（R71 只修了双指锚）。 | 新增 `originalViewerCenterZoomAnchor`：与 R71 同一几何公式，起手/当前锚都取视口中心；＋/− 调 `setViewerZoom(..., anchorToViewportCenter=true)`，双指仍用真实质心。 | 旧 `OriginalViewerScreen.kt` 的 `setViewerZoom(zoom / 1.25f)`；新函数串接；`testR73OriginalCenterPlusAndScrollMemory` 40.440s、R70 55.538s 回归通过。 |
+| G-129 | P1 | 原谱只记倍率（`GSOZ1`）不记页内 scroll x/y；离开 / 翻页 / 重开回到页顶，必须重新找段落。 | 新增 `GSOS1`（按 original id→page→x,y；非零才写、坏一记录整份回退、删原谱清）与 `initialScrolls/onScrollPositionChange`；切页先保存、等几何与 maxScroll 就绪后夹回恢复；200ms 防抖并 `onDispose` 兜底。删原谱时 `originalEntries` 中已无该 id，保存回调不再把刚 purge 的记录写回。 | `OriginalScrollPreferences.kt` + `OriginalViewerScreen.kt` + `LibraryDeletion.kt` purge + `App.kt` guard；新增 `OriginalScrollPreferencesTest`（5）与手势/回顶测试；本轮实点 40.440s 0 失败。**边界**：`GSOS1` 未进 `.gsbk` 备份格式。 |
+| G-130 | P2 | R28 要求返回保留曲库 scroll，但换 filter / 搜索词 / sort / view 后旧滚动量仍指向另一份结果中段。 | `LibraryScrollContext` 与 `libraryScrollContextChanged`：首入和从看谱回到同上下文保留；上下文变化才 `scrollTo(0)`。 | `LibraryHome.kt` 的 `LaunchedEffect(filter, query, sort, view)`；`LibraryHomeTextTest` 3 条；`testR73LibraryContextChangesReturnToTop` 65.380s 0 失败。 |
+
+最终 release 清装真实扫描全链路、系统保存面板导出、清装重装后从系统选择器恢复、
+浅/深色和《整改手册》八项核销：见 [R73.md](R73.md) 与 `assets/ios-r73-*.png`。
+**物理 iPad 锁屏/断连，未清装最终 release、未取真机截图**；本轮是模拟器实点，
+还缺的 Tab 节奏默认值 / 和弦名 / 推弦等既有口径不在本轮重做。
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)
@@ -574,6 +589,9 @@
 - R70（**原谱放大不再每页重来**：原谱查看器接真实双指缩放（0.5–4，起手距离为基线、手势结束才落盘）；新增独立 `GSOZ1` 按原谱 id 记倍率，翻页/回曲库再开/杀进程重开保持，适应清回1、删原谱清记录；`.gsbk` 加可选 `ORIGZOOM` 按导入后的原谱 id 恢复并计「N 份原谱缩放」。改前＋两次156%后翻页回100%、pinch仍100%；改后翻页仍156%、pinch到400%、重开仍400%、适应后重开100%；真实导出→清装→系统选择器恢复回执「1 份原谱缩放」、第2页125%；XCUITest 55.961秒、导出34.147秒、恢复38.299秒、R67回归54.322秒；+7条单测，全仓230套件/1959条、视觉33/33）改动与验证：[R70.md](R70.md)
 - R71（**原谱双指缩放以手指为锚，不再跳回左上角**：`originalViewerPageGeometry`/`originalViewerZoomAnchor` 共用视口与页面几何，以起手两指质心为锚并在缩放时按当前质心平移；双指处理挪进真正的滚动视口，记录起手滚动量；`snapshotFlow` 等新倍率下 `hScroll/vScroll.maxValue` 更新后再 `scrollTo`，否则首帧会被旧最大值夹回 0。清装三页原谱：100%→中央 pinch 到 400% 仍显示原来第 3–12 小节（改前只在左上角）；收拢到 201% 仍锚定；适应回 100% 整页。最终主流程 26.378 秒、R70 缩放记忆回归 53.910 秒、1/3 点按/横滑/方向键/125% 横滑不翻/适应/返回回归 57.660 秒，均 0 失败；+5 条单测，全仓 230 套件 / 1964 条、视觉 33/33；Android/iOS 编译通过，Android 未实点）改动与验证：[R71.md](R71.md)
 - R72（**原谱第 N 页的「打开指法谱」真的落到第 N 页**：`onOpenScore` 接收页号；`readerStartPage` 把显式第 1 页的 0 与续读的 null 分开；根保存带 scoreId 的一次性 `PendingReaderPageLink`，Reader 对已打开的同一首也用请求 effect 切页，加载后夹到页数并消费请求，旧页号不跟到别的谱。两页 32 小节夹具旧实现第 1 页链接落第 2 / 2 页；改后第 1、第 2 页链接分别到 1/2、2/2，普通打开仍续读，同 Reader 跳页也回第 1 页。XCUITest 126.827 秒 0 失败；+1 条单测（共 1965），全仓 230 套件 / 1965 条、视觉 33/33；Android debug 重编通过、iOS release 实点）改动与验证：[R72.md](R72.md)
+
+
+- R73（**清装真实扫描走查：补回确认保留，修浮层暂停/原谱锚点/原谱页内位置/曲库回顶**：直接校对页接回 `onToggleAck`，每处可「确认保留 / 取消确认」，显示剩余并向绿转已确认，全部确认才启用保存——改前真实 STUDY 7 有 2 处时值错时保存永久 disabled；根层 `readerBlockingOverlayVisible` 纳入调音器/节拍器，自动翻页与踏板暂停；`originalViewerCenterZoomAnchor` 给原谱 −/＋ 做视口中心锚；新增 `GSOS1` 按原谱页记 scroll x/y（删原谱清，`onDispose` 不写回已删原谱），`GSOS1` 未进备份；`LibraryScrollContext` 只在筛选/搜索/排序/视图变化回顶。最终 release 模拟器全新安装→相册选真实 doc15-p0011 STUDY 7→识别→2 处确认保留→保存（第 1 / 2 页）→翻页→100%→演奏→导出（1 首乐谱/1 份原谱）→卸载重装→系统选择器恢复（1 首乐谱、1 份原谱、2 个阅读位置、15 项设置、1 首的缩放）→100% 恢复→浅/深色；W1–W4 58.355 / 67.407 / 39.122 / 79.721 秒，均 0 失败；全仓 jvmTest 231 套件 / 1972 条 + 工具 35 条，视觉 33/33，iOS arm64 / Android debug 编译通过。物理「看谱PAD」锁屏未验，所有截图均模拟器；整改手册八项核销与边界见 R73.md §5）改动与验证：[R73.md](R73.md)
 
 ## 5. 口径
 

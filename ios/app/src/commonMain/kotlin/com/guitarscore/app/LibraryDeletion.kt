@@ -86,4 +86,11 @@ internal fun purgeDeletedOriginalTraces(originalId: String, settings: ScoreAnnot
     if (originalId in zooms) {
         settings.saveOriginalZoomPreferences(encodeOriginalZoomPreferences(zooms - originalId))
     }
+    // R73：页内滚动位置同理；同内容原谱再导入不能回到已删除原谱的段落。
+    val scrolls = decodeOriginalScrollPreferences(settings.loadOriginalScrollPreferences())
+    if (originalId in scrolls) {
+        settings.saveOriginalScrollPreferences(
+            encodeOriginalScrollPreferences(scrolls - originalId),
+        )
+    }
 }

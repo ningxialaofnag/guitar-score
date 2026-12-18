@@ -100,6 +100,14 @@ interface ScoreAnnotationSettings {
     fun saveOriginalZoomPreferences(text: String) {}
 
     /**
+     * R73：原谱页内滚动位置（[encodeOriginalScrollPreferences] 文本）。只记
+     * 用户真正滚动过的页，默认整页不写；跨重启保留，删原谱时清掉。
+     */
+    fun loadOriginalScrollPreferences(): String? = null
+
+    fun saveOriginalScrollPreferences(text: String) {}
+
+    /**
      * 删原谱时把它的上次页记录整个移除，而不是留下一个无意义的 0。
      * 默认实现仍回到第 1 页，平台实现可直接删除对应的偏好键。
      */
@@ -323,6 +331,7 @@ class InMemoryScoreAnnotationSettings(
     initialFingeringEditLogs: Map<String, String> = emptyMap(),
     initialOriginalPages: Map<String, Int> = emptyMap(),
     initialOriginalZoomPreferences: String? = null,
+    initialOriginalScrollPreferences: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -340,6 +349,7 @@ class InMemoryScoreAnnotationSettings(
     }
     private val originalPages: MutableMap<String, Int> = initialOriginalPages.toMutableMap()
     private var originalZoomPreferences: String? = initialOriginalZoomPreferences
+    private var originalScrollPreferences: String? = initialOriginalScrollPreferences
     private var readerBookmarks: String? = initialReaderBookmarks
     private var readerPositions: String? = initialReaderPositions
     private var readerZoomPreferences: String? = initialReaderZoomPreferences
@@ -442,6 +452,12 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveOriginalZoomPreferences(text: String) {
         originalZoomPreferences = text
+    }
+
+    override fun loadOriginalScrollPreferences(): String? = originalScrollPreferences
+
+    override fun saveOriginalScrollPreferences(text: String) {
+        originalScrollPreferences = text
     }
 
     override fun loadReaderBookmarks(): String? = readerBookmarks
