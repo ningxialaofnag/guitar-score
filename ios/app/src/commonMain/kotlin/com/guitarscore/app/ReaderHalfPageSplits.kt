@@ -119,10 +119,15 @@ internal fun encodeReaderHalfPageSplits(byScore: Map<String, Map<Int, Float>>): 
     }
 }
 
-/** 严格但安全：坏数据整份退回空表（与书签、阅读进度的容错一致）。 */
+/**
+ * 严格解码：整份坏数据返回 null。
+ *
+ * 本机显示偏好仍用下面宽松的 [decodeReaderHalfPageSplits]（坏数据退回空表）；
+ * R64 的整库备份用它决定一份备份是否有效，不能把坏记录静默当成「没有设置」。
+ */
 @OptIn(ExperimentalEncodingApi::class)
-internal fun decodeReaderHalfPageSplits(text: String?): Map<String, Map<Int, Float>> {
-    if (text.isNullOrBlank()) return emptyMap()
+internal fun decodeReaderHalfPageSplitsStrict(text: String?): Map<String, Map<Int, Float>>? {
+    if (text.isNullOrBlank()) return null
     return runCatching {
         val lines = text.split('\n').map { it.trimEnd('\r') }.filter { it.isNotEmpty() }
         require(lines.firstOrNull() == READER_HALF_PAGE_SPLITS_FORMAT) { "bad split magic" }
@@ -141,5 +146,9 @@ internal fun decodeReaderHalfPageSplits(text: String?): Map<String, Map<Int, Flo
             result.getOrPut(id) { LinkedHashMap() }[page] = raw
         }
         result.mapValues { it.value.toMap() }
-    }.getOrElse { emptyMap() }
+    }.getOrNull()
 }
+
+/** 严格但安全：坏数据整份退回空表（与书签、阅读进度的容错一致）。 */
+internal fun decodeReaderHalfPageSplits(text: String?): Map<String, Map<Int, Float>> =
+    decodeReaderHalfPageSplitsStrict(text).orEmpty()

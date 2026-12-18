@@ -594,6 +594,12 @@ private fun GuitarScoreAppContent(
             decodeTunerPreferences(annotationSettings.loadTunerPreferences()) ?: TunerPreferences(),
         )
     }
+    // T-0303 改版：节拍器不再独占一页，而是作为 App 级后台状态跨曲库/看谱/演奏存活。
+    // 音频引擎放在根部，浮层只负责显示与改参数；离开浮层（看谱/演奏）节拍器继续走。
+    // R64：声明放在整库恢复回调之前，恢复后当前会话的设置也能立刻刷新。
+    var metronomeSpec by remember {
+        mutableStateOf(decodeMetronomeSpec(annotationSettings.loadMetronomeSpec()) ?: MetronomeSpec())
+    }
     // R30：排序/视图是用户选择，跨重启保留；最近打开只在本机记顺序，不进备份。
     var librarySort by remember {
         mutableStateOf(librarySortFromWire(annotationSettings.loadLibrarySort()))
@@ -808,6 +814,18 @@ private fun GuitarScoreAppContent(
                     onSelectAppearance(appAppearanceFromWire(annotationSettings.loadAppearance()))
                     defaultSpeed = annotationSettings.loadDefaultSpeed()
                     defaultLoopMode = annotationSettings.loadDefaultLoopMode()
+                    // R64：后续加入的设置也在当前会话立即刷新，不能等杀进程重开才生效。
+                    tunerPreferences = decodeTunerPreferences(
+                        annotationSettings.loadTunerPreferences(),
+                    ) ?: TunerPreferences()
+                    metronomeSpec = decodeMetronomeSpec(
+                        annotationSettings.loadMetronomeSpec(),
+                    ) ?: MetronomeSpec()
+                    librarySort = librarySortFromWire(annotationSettings.loadLibrarySort())
+                    libraryView = libraryViewFromWire(annotationSettings.loadLibraryView())
+                    practiceStrictness = practiceStrictnessFromWire(
+                        annotationSettings.loadPracticeStrictness(),
+                    )
                     metadataOverrides = decodeScoreMetadataOverrides(
                         annotationSettings.loadScoreMetadataOverrides(),
                     )
@@ -832,6 +850,9 @@ private fun GuitarScoreAppContent(
                         if (report.metadata > 0) append("、${report.metadata} 条乐谱信息")
                         if (report.setlists > 0) append("、${report.setlists} 个曲目单")
                         if (report.audioTracks > 0) append("、${report.audioTracks} 段伴奏")
+                        if (report.halfPageSplits > 0) {
+                            append("、${report.halfPageSplits} 处半页分隔")
+                        }
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }
@@ -841,11 +862,6 @@ private fun GuitarScoreAppContent(
         }
     }
 
-    // T-0303 改版：节拍器不再独占一页，而是作为 App 级后台状态跨曲库/看谱/演奏存活。
-    // 音频引擎放在根部，浮层只负责显示与改参数；离开浮层（看谱/演奏）节拍器继续走。
-    var metronomeSpec by remember {
-        mutableStateOf(decodeMetronomeSpec(annotationSettings.loadMetronomeSpec()) ?: MetronomeSpec())
-    }
     var metronomeRunning by remember { mutableStateOf(initialMetronomeStart) }
     var metronomeActive by remember { mutableStateOf(false) }
     var metronomeBeat by remember { mutableStateOf<MetronomeBeat?>(null) }

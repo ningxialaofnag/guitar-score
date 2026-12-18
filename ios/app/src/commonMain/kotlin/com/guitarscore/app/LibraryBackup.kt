@@ -2,7 +2,13 @@ package com.guitarscore.app
 
 import com.guitarscore.app.annotation.AnnotationCodec
 import com.guitarscore.app.annotation.AnnotationStore
+import com.guitarscore.app.metronome.MetronomeSpec
+import com.guitarscore.app.metronome.decodeMetronomeSpec
+import com.guitarscore.app.metronome.encodeMetronomeSpec
 import com.guitarscore.app.omr.sha256Hex
+import com.guitarscore.app.tuner.TunerPreferences
+import com.guitarscore.app.tuner.decodeTunerPreferences
+import com.guitarscore.app.tuner.encodeTunerPreferences
 import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.musicxml.MusicXmlWriter
@@ -17,6 +23,8 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - 批注（原文 `.msa` 文本）与用户偏好（显示、演奏、主题与曲名语言）。
  * - R35：用户伴奏音频的原始字节、显示名与翻页点（旧备份没有 AUDIO 记录）。
  * - R50：R49 保存的指法编辑操作序列（旧备份没有 FINGERING 记录）。
+ * - R64：补齐后续加入的设置（笔色笔粗、校准严格度、曲库排序/视图、半页翻页与
+ *   分隔位置、节拍器、调音器）；旧备份缺这些偏好时保持本机当前值不动。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -51,6 +59,18 @@ object LibraryBackup {
                     "$defaultSpeed $loop$loopMode",
             )
         }
+        // R64：新增设置各自一条 PREF，值不含空格；旧读取器不认识也只影响更新 backups，
+        // 旧备份（没有这些行）仍由当前读取器正常读入。
+        bundle.settings.annotationInkWire?.let { appendLine("PREF ink $it") }
+        bundle.settings.annotationPenWidthWire?.let { appendLine("PREF inkWidth $it") }
+        bundle.settings.practiceStrictnessWire?.let { appendLine("PREF strictness $it") }
+        bundle.settings.librarySortWire?.let { appendLine("PREF sort $it") }
+        bundle.settings.libraryViewWire?.let { appendLine("PREF view $it") }
+        bundle.settings.halfPageTurns?.let {
+            appendLine("PREF halfPage ${if (it) "1" else "0"}")
+        }
+        bundle.settings.metronomeWire?.let { appendLine("PREF metronome $it") }
+        bundle.settings.tunerWire?.let { appendLine("PREF tuner $it") }
         for (score in bundle.scores) {
             appendLine("SCORE ${b64(score.id)} ${b64(score.bytes)}")
         }
@@ -97,6 +117,14 @@ object LibraryBackup {
                     "${encodeAudioTurnPointsForBackup(audio.turnPoints)} ${b64(audio.bytes)}",
             )
         }
+        for ((scoreId, pages) in bundle.halfPageSplits.entries.sortedBy { it.key }) {
+            if (scoreId.isEmpty()) continue
+            for ((page, raw) in pages.entries.sortedBy { it.key }) {
+                val split = readerHalfTurnSplit(raw)
+                if (page < 0 || split == HALF_TURN_DEFAULT_SPLIT) continue
+                appendLine("HALFSPLIT ${b64(scoreId)} $page $split")
+            }
+        }
     }.encodeToByteArray()
 
     /** 任何格式错误、截断、Base64 失败都返回 null，调用方提示“不是有效备份”而不是半恢复。 */
@@ -115,6 +143,7 @@ object LibraryBackup {
         var metadata: Map<String, ScoreMetadataOverride> = emptyMap()
         val setlists = ArrayList<Setlist>()
         val audioTracks = ArrayList<BackupAudioTrack>()
+        val halfPageSplits = LinkedHashMap<String, MutableMap<Int, Float>>()
         for (raw in lines.drop(1)) {
             val line = raw.trimEnd('\r')
             if (line.isBlank()) continue
@@ -125,7 +154,7 @@ object LibraryBackup {
                     // 是 R13 追加的，R45 又追加了默认循环的具体档位；缺省时保持用户当前偏好不动。
                     require(parts.size in 3..9) { "bad SETTINGS" }
                     val level = parts[1].takeIf { it != NO_LEVEL } ?: return@runCatching null
-                    settings = BackupSettings(
+                    settings = settings.copy(
                         annotationLevelWire = level,
                         showTabRhythm = when (parts[2]) {
                             "1" -> true
@@ -260,6 +289,71 @@ object LibraryBackup {
                         ),
                     )
                 }
+                "PREF" -> {
+                    require(parts.size == 3) { "bad PREF" }
+                    val value = parts[2]
+                    when (parts[1]) {
+                        "ink" -> {
+                            require(settings.annotationInkWire == null) { "duplicate ink" }
+                            require(annotationInkFromWire(value).wire == value) { "bad ink" }
+                            settings = settings.copy(annotationInkWire = value)
+                        }
+                        "inkWidth" -> {
+                            require(settings.annotationPenWidthWire == null) { "duplicate ink width" }
+                            require(annotationPenWidthFromWire(value).wire == value) { "bad ink width" }
+                            settings = settings.copy(annotationPenWidthWire = value)
+                        }
+                        "strictness" -> {
+                            require(settings.practiceStrictnessWire == null) { "duplicate strictness" }
+                            require(practiceStrictnessFromWire(value).wire == value) { "bad strictness" }
+                            settings = settings.copy(practiceStrictnessWire = value)
+                        }
+                        "sort" -> {
+                            require(settings.librarySortWire == null) { "duplicate sort" }
+                            require(librarySortFromWire(value).wire == value) { "bad sort" }
+                            settings = settings.copy(librarySortWire = value)
+                        }
+                        "view" -> {
+                            require(settings.libraryViewWire == null) { "duplicate view" }
+                            require(libraryViewFromWire(value).wire == value) { "bad view" }
+                            settings = settings.copy(libraryViewWire = value)
+                        }
+                        "halfPage" -> {
+                            require(settings.halfPageTurns == null) { "duplicate half page" }
+                            settings = settings.copy(
+                                halfPageTurns = when (value) {
+                                    "1" -> true
+                                    "0" -> false
+                                    else -> error("bad half page")
+                                },
+                            )
+                        }
+                        "metronome" -> {
+                            require(settings.metronomeWire == null) { "duplicate metronome" }
+                            val spec = decodeMetronomeSpec(value) ?: error("bad metronome")
+                            settings = settings.copy(metronomeWire = encodeMetronomeSpec(spec))
+                        }
+                        "tuner" -> {
+                            require(settings.tunerWire == null) { "duplicate tuner" }
+                            val tuner = decodeTunerPreferences(value) ?: error("bad tuner")
+                            settings = settings.copy(tunerWire = encodeTunerPreferences(tuner))
+                        }
+                        else -> error("unknown preference")
+                    }
+                }
+                "HALFSPLIT" -> {
+                    require(parts.size == 4) { "bad HALFSPLIT" }
+                    val scoreId = unb64Text(parts[1])
+                    require(scoreId.isNotEmpty()) { "empty half split score id" }
+                    val page = parts[2].toInt()
+                    val rawSplit = parts[3].toFloatOrNull()
+                    require(page >= 0 && rawSplit != null && rawSplit.isFinite()) { "bad half split" }
+                    val split = rawSplit
+                    require(split in HALF_TURN_MIN_SPLIT..HALF_TURN_MAX_SPLIT) { "bad half split value" }
+                    val pages = halfPageSplits.getOrPut(scoreId) { LinkedHashMap() }
+                    require(page !in pages) { "duplicate half split page" }
+                    pages[page] = split
+                }
                 else -> error("unknown record")
             }
         }
@@ -275,6 +369,7 @@ object LibraryBackup {
             metadata = metadata,
             setlists = setlists,
             audioTracks = audioTracks,
+            halfPageSplits = halfPageSplits.mapValues { it.value.toMap() },
         )
     }.getOrNull()
 
@@ -320,6 +415,20 @@ object LibraryBackup {
                 defaultSpeed = settings.loadDefaultSpeed(),
                 loopPlayback = settings.loadLoopPlayback(),
                 loopModeWire = settings.loadDefaultLoopMode().wire,
+                annotationInkWire = annotationInkFromWire(settings.loadAnnotationInk()).wire,
+                annotationPenWidthWire =
+                    annotationPenWidthFromWire(settings.loadAnnotationPenWidth()).wire,
+                practiceStrictnessWire =
+                    practiceStrictnessFromWire(settings.loadPracticeStrictness()).wire,
+                librarySortWire = librarySortFromWire(settings.loadLibrarySort()).wire,
+                libraryViewWire = libraryViewFromWire(settings.loadLibraryView()).wire,
+                halfPageTurns = settings.loadHalfPageTurns(),
+                metronomeWire = encodeMetronomeSpec(
+                    decodeMetronomeSpec(settings.loadMetronomeSpec()) ?: MetronomeSpec(),
+                ),
+                tunerWire = encodeTunerPreferences(
+                    decodeTunerPreferences(settings.loadTunerPreferences()) ?: TunerPreferences(),
+                ),
             ),
             bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()),
             positions = decodeReaderPositions(settings.loadReaderPositions()),
@@ -337,6 +446,7 @@ object LibraryBackup {
                     ?: return@mapNotNull null
                 BackupAudioTrack(scoreId, track.displayName, track.turnPoints, bytes)
             },
+            halfPageSplits = decodeReaderHalfPageSplits(settings.loadHalfPageSplits()),
         )
     }
 
@@ -432,6 +542,37 @@ object LibraryBackup {
         if (restoredBookmarks > 0) {
             runCatching { settings.saveReaderBookmarks(encodeReaderBookmarks(mergedBookmarks)) }
                 .onFailure { errors.add("书签：${it.message ?: "保存失败"}") }
+        }
+        // R64：半页分隔线按谱与页记，跟书签一样随旧 score_id 迁移；备份里的页覆盖同名页，
+        // 备份未提到的本机页保留。
+        var restoredHalfPageSplits = 0
+        if (bundle.halfPageSplits.isNotEmpty()) {
+            val mergedSplits = decodeReaderHalfPageSplits(settings.loadHalfPageSplits())
+                .mapValues { it.value.toMutableMap() }
+                .toMutableMap()
+            for ((oldScoreId, pages) in bundle.halfPageSplits) {
+                val mappedScoreId = scoreIdMap[oldScoreId] ?: oldScoreId
+                val mergedPages = mergedSplits.getOrPut(mappedScoreId) { LinkedHashMap() }
+                for ((page, split) in pages) {
+                    if (page < 0) continue
+                    val canonical = readerHalfTurnSplit(split)
+                    if (canonical == HALF_TURN_DEFAULT_SPLIT) {
+                        if (mergedPages.remove(page) != null) restoredHalfPageSplits += 1
+                    } else {
+                        mergedPages[page] = canonical
+                        restoredHalfPageSplits += 1
+                    }
+                }
+                if (mergedPages.isEmpty()) mergedSplits.remove(mappedScoreId)
+            }
+            if (restoredHalfPageSplits > 0) {
+                runCatching {
+                    settings.saveHalfPageSplits(encodeReaderHalfPageSplits(mergedSplits))
+                }.onFailure {
+                    restoredHalfPageSplits = 0
+                    errors.add("半页分隔：${it.message ?: "保存失败"}")
+                }
+            }
         }
         // R50：R49 保存的指法操作序列也跟谱走。备份明确带到的覆盖本机同名记录；
         // 备份没提到的曲目保留本机原记录。旧 score id 迁移过的记录改写到新 id。
@@ -577,6 +718,57 @@ object LibraryBackup {
                     .onFailure { errors.add("默认循环设置：${it.message ?: "保存失败"}") }
             }
         }
+        // R64：后续版本加入的设置也随整库备份走；旧备份没有这些 PREF 行时保持本机当前值。
+        bundle.settings.annotationInkWire?.let { wire ->
+            runCatching { settings.saveAnnotationInk(annotationInkFromWire(wire).wire) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("批注墨色设置：${it.message ?: "保存失败"}") }
+        }
+        bundle.settings.annotationPenWidthWire?.let { wire ->
+            runCatching { settings.saveAnnotationPenWidth(annotationPenWidthFromWire(wire).wire) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("批注笔粗设置：${it.message ?: "保存失败"}") }
+        }
+        bundle.settings.practiceStrictnessWire?.let { wire ->
+            runCatching { settings.savePracticeStrictness(practiceStrictnessFromWire(wire).wire) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("校准严格度设置：${it.message ?: "保存失败"}") }
+        }
+        bundle.settings.librarySortWire?.let { wire ->
+            runCatching { settings.saveLibrarySort(librarySortFromWire(wire).wire) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("曲库排序设置：${it.message ?: "保存失败"}") }
+        }
+        bundle.settings.libraryViewWire?.let { wire ->
+            runCatching { settings.saveLibraryView(libraryViewFromWire(wire).wire) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("曲库视图设置：${it.message ?: "保存失败"}") }
+        }
+        bundle.settings.halfPageTurns?.let { enabled ->
+            runCatching { settings.saveHalfPageTurns(enabled) }
+                .onSuccess { settingsRestored += 1 }
+                .onFailure { errors.add("半页翻页设置：${it.message ?: "保存失败"}") }
+        }
+        bundle.settings.metronomeWire?.let { wire ->
+            val spec = decodeMetronomeSpec(wire)
+            if (spec == null) {
+                errors.add("节拍器设置：格式损坏")
+            } else {
+                runCatching { settings.saveMetronomeSpec(encodeMetronomeSpec(spec)) }
+                    .onSuccess { settingsRestored += 1 }
+                    .onFailure { errors.add("节拍器设置：${it.message ?: "保存失败"}") }
+            }
+        }
+        bundle.settings.tunerWire?.let { wire ->
+            val tuner = decodeTunerPreferences(wire)
+            if (tuner == null) {
+                errors.add("调音器设置：格式损坏")
+            } else {
+                runCatching { settings.saveTunerPreferences(encodeTunerPreferences(tuner)) }
+                    .onSuccess { settingsRestored += 1 }
+                    .onFailure { errors.add("调音器设置：${it.message ?: "保存失败"}") }
+            }
+        }
         return BackupRestoreReport(
             scores = importedScores,
             originals = importedOriginals,
@@ -591,6 +783,7 @@ object LibraryBackup {
             metadata = restoredMetadata,
             setlists = restoredSetlists,
             audioTracks = restoredAudioTracks,
+            halfPageSplits = restoredHalfPageSplits,
         )
     }
 
@@ -642,6 +835,15 @@ data class BackupSettings(
     val loopPlayback: Boolean? = null,
     /** R45：新备份用 off / whole / page 写具体默认循环；旧备份只有上一行的 Boolean。 */
     val loopModeWire: String? = null,
+    /** R64：新加入的设置；旧备份缺这些字段时保持本机当前值。 */
+    val annotationInkWire: String? = null,
+    val annotationPenWidthWire: String? = null,
+    val practiceStrictnessWire: String? = null,
+    val librarySortWire: String? = null,
+    val libraryViewWire: String? = null,
+    val halfPageTurns: Boolean? = null,
+    val metronomeWire: String? = null,
+    val tunerWire: String? = null,
 )
 
 data class BackupBundle(
@@ -662,6 +864,8 @@ data class BackupBundle(
     val setlists: List<Setlist> = emptyList(),
     /** R35：用户伴奏音频；旧备份没有 AUDIO 记录时为空。 */
     val audioTracks: List<BackupAudioTrack> = emptyList(),
+    /** R64：按谱与页记的半页分隔线；旧备份没有 HALFSPLIT 记录时为空。 */
+    val halfPageSplits: Map<String, Map<Int, Float>> = emptyMap(),
 )
 
 data class BackupRestoreReport(
@@ -685,6 +889,8 @@ data class BackupRestoreReport(
     val setlists: Int = 0,
     /** R35：从备份写回并保存了显示名/翻页点的伴奏条数。 */
     val audioTracks: Int = 0,
+    /** R64：从备份写回或覆盖的半页分隔页面数。 */
+    val halfPageSplits: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

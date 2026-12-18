@@ -30,7 +30,7 @@ interface ScoreAnnotationSettings {
     /** 记住六线谱节奏开关。 */
     fun saveTabRhythm(enabled: Boolean) {}
 
-    /** R58：手写批注上一支笔的墨色与笔宽；只影响之后的新笔迹，旧笔迹保留各自的值。 */
+    /** R58：手写批注上一支笔的墨色与笔宽；只影响之后的新笔迹，旧笔迹保留各自的值。R64 随整库备份。 */
     fun loadAnnotationInk(): String = AnnotationInk.BROWN.wire
 
     fun saveAnnotationInk(wire: String) {}
@@ -153,7 +153,7 @@ interface ScoreAnnotationSettings {
 
     fun saveAppearance(wire: String) {}
 
-    /** R30：曲库排序与视图；未知值回退「按标题 / 网格」。 */
+    /** R30：曲库排序与视图；未知值回退「按标题 / 网格」。R64 随整库备份。 */
     fun loadLibrarySort(): String = LibrarySort.TITLE.wire
 
     fun saveLibrarySort(wire: String) {}
@@ -169,7 +169,7 @@ interface ScoreAnnotationSettings {
 
     /**
      * R32：半页翻页（显示选项）。默认关，只影响看谱显示，不改乐谱；
-     * 与 R30 的排序/视图一样是本地显示偏好，不随整库备份迁移。
+     * R64 起随整库备份迁移，换机恢复显示设置。
      */
     fun loadHalfPageTurns(): Boolean = false
 
@@ -177,7 +177,8 @@ interface ScoreAnnotationSettings {
 
     /**
      * R33：半页分隔线位置（[encodeReaderHalfPageSplits] 文本），按谱 id 与锚点页记。
-     * 只存本机显示偏好；从未拖动过时返回 null，全部页仍按 50% 分隔。
+     * 只存显示偏好；从未拖动过时返回 null，全部页仍按 50% 分隔。
+     * R64 起随整库备份迁移（按曲谱 id 与锚点页）。
      */
     fun loadHalfPageSplits(): String? = null
 
@@ -185,7 +186,7 @@ interface ScoreAnnotationSettings {
 
     /**
      * R34：按曲谱 id 记的伴奏音频关联（[encodeScoreAudioTracks] 文本）。
-     * 只存本机（音频文件在 Documents/AudioTracks），不进 `.gsbk` 备份。
+     * 本机记录按曲谱 id 的伴奏关联；音频字节与翻页点由 R35 的 AUDIO 备份记录携带。
      */
     fun loadScoreAudioTracks(): String? = null
 
@@ -193,7 +194,7 @@ interface ScoreAnnotationSettings {
 
     /**
      * R37：节拍器上次用的速度、每小节拍数、细分与首拍重音（[encodeMetronomeSpec] 文本）。
-     * 只存本机，跨重启保留；正在响的状态不保存，下次打开仍由用户点「开始」。
+     * 本机跨重启保留，R64 起随整库备份；正在响的状态不保存，下次打开仍由用户点「开始」。
      */
     fun loadMetronomeSpec(): String? = null
 
@@ -201,7 +202,7 @@ interface ScoreAnnotationSettings {
 
     /**
      * R38：调音器的本机偏好（[encodeTunerPreferences] 文本）：A4 参考音高与手动锁定弦。
-     * 只存本机，跨重启保留；不进 `.gsbk`。没有保存过返回 null，由调用方用默认 440/自动。
+     * 本机跨重启保留，R64 起随整库备份；没有保存过返回 null，由调用方用默认 440/自动。
      */
     fun loadTunerPreferences(): String? = null
 
@@ -209,7 +210,7 @@ interface ScoreAnnotationSettings {
 
     /**
      * R46：实时校准上一遍选的判定严格度（strict / standard / lenient）。
-     * 只存本机，跨重启保留；不认识的值由 [practiceStrictnessFromWire] 退回「标准」。
+     * 跨重启保留，R64 起随整库备份；不认识的值由 [practiceStrictnessFromWire] 退回「标准」。
      */
     fun loadPracticeStrictness(): String = Strictness.STANDARD.wire
 

@@ -2,6 +2,13 @@ package com.guitarscore.app
 
 import com.guitarscore.app.annotation.AnnotationDocument
 import com.guitarscore.app.annotation.AnnotationStore
+import com.guitarscore.app.metronome.MetronomeSpec
+import com.guitarscore.app.metronome.decodeMetronomeSpec
+import com.guitarscore.app.metronome.encodeMetronomeSpec
+import com.guitarscore.app.tuner.TunerPreferences
+import com.guitarscore.app.tuner.decodeTunerPreferences
+import com.guitarscore.app.tuner.encodeTunerPreferences
+import com.guitarscore.contract.Strictness
 import com.guitarscore.core.layout.AnnotationLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -319,6 +326,15 @@ class LibraryBackupTest {
         assertNull(decoded.settings.translationModeWire)
         assertNull(decoded.settings.defaultSpeed)
         assertNull(decoded.settings.loopPlayback)
+        assertNull(decoded.settings.annotationInkWire)
+        assertNull(decoded.settings.annotationPenWidthWire)
+        assertNull(decoded.settings.practiceStrictnessWire)
+        assertNull(decoded.settings.librarySortWire)
+        assertNull(decoded.settings.libraryViewWire)
+        assertNull(decoded.settings.halfPageTurns)
+        assertNull(decoded.settings.metronomeWire)
+        assertNull(decoded.settings.tunerWire)
+        assertTrue(decoded.halfPageSplits.isEmpty())
     }
 
     @Test
@@ -326,11 +342,21 @@ class LibraryBackupTest {
         val settings = InMemoryScoreAnnotationSettings(
             initial = AnnotationLevel.FULL,
             initialTabRhythm = true,
+            initialAnnotationInk = AnnotationInk.BLUE,
+            initialAnnotationPenWidth = AnnotationPenWidth.BOLD,
             initialKeepAwake = false,
             initialTranslationMode = MetadataTranslationMode.TRANSLATED,
             initialDefaultSpeed = 1.0,
             initialLoopPlayback = false,
             initialAppearance = AppAppearance.LIGHT,
+            initialLibrarySort = LibrarySort.RECENT.wire,
+            initialLibraryView = LibraryView.LIST.wire,
+            initialHalfPageTurns = true,
+            initialMetronomeSpec = encodeMetronomeSpec(MetronomeSpec(bpm = 132)),
+            initialTunerPreferences = encodeTunerPreferences(
+                TunerPreferences(referenceA4Hz = 442, lockedString = 4),
+            ),
+            initialPracticeStrictness = Strictness.STRICT.wire,
         )
         val bundle = BackupBundle(
             settings = BackupSettings(
@@ -361,6 +387,15 @@ class LibraryBackupTest {
         assertEquals("bilingual", settings.loadTranslationMode())
         assertEquals(0.5, settings.loadDefaultSpeed())
         assertEquals(true, settings.loadLoopPlayback())
+        // 旧备份没有 PREF 行：它没有提到的后续偏好不能被重置成默认。
+        assertEquals("blue", settings.loadAnnotationInk())
+        assertEquals("bold", settings.loadAnnotationPenWidth())
+        assertEquals("strict", settings.loadPracticeStrictness())
+        assertEquals("recent", settings.loadLibrarySort())
+        assertEquals("list", settings.loadLibraryView())
+        assertEquals(true, settings.loadHalfPageTurns())
+        assertEquals(132, decodeMetronomeSpec(settings.loadMetronomeSpec())?.bpm)
+        assertEquals(442, decodeTunerPreferences(settings.loadTunerPreferences())?.referenceA4Hz)
     }
 
     @Test
@@ -397,9 +432,17 @@ class LibraryBackupTest {
             settings = restored,
         )
         assertTrue(report.ok, report.errors.toString())
-        assertEquals(7, report.settings, "默认循环的新档位仍只算一项偏好")
+        assertEquals(15, report.settings, "七项旧设置 + 八项新设置；默认循环的新档位仍只算一项")
         assertEquals(ReaderLoopMode.PAGE, restored.loadDefaultLoopMode())
         assertTrue(restored.loadLoopPlayback())
+        assertEquals("brown", restored.loadAnnotationInk())
+        assertEquals("medium", restored.loadAnnotationPenWidth())
+        assertEquals("standard", restored.loadPracticeStrictness())
+        assertEquals("title", restored.loadLibrarySort())
+        assertEquals("grid", restored.loadLibraryView())
+        assertEquals(false, restored.loadHalfPageTurns())
+        assertEquals(MetronomeSpec(), decodeMetronomeSpec(restored.loadMetronomeSpec()))
+        assertEquals(TunerPreferences(), decodeTunerPreferences(restored.loadTunerPreferences()))
     }
 
     @Test
@@ -849,5 +892,164 @@ class LibraryBackupTest {
         assertEquals(1, report.errors.size)
         assertEquals(0, report.fingeringEdits)
         assertEquals(existing, settings.loadFingeringEditLog("mx-1"))
+    }
+
+    @Test
+    fun r64NewPreferencesAndHalfPageSplitsRoundTripAndRestoreImmediately() {
+        val metronome = MetronomeSpec(
+            bpm = 96,
+            beatsPerBar = 3,
+            subdivision = 2,
+            accentFirstBeat = false,
+        )
+        val tuner = TunerPreferences(referenceA4Hz = 442, lockedString = 4)
+        val bundle = BackupBundle(
+            settings = BackupSettings(
+                annotationLevelWire = "full",
+                showTabRhythm = true,
+                keepScreenAwake = false,
+                appearanceWire = "light",
+                translationModeWire = "original",
+                defaultSpeed = 1.0,
+                loopPlayback = false,
+                loopModeWire = "off",
+                annotationInkWire = "blue",
+                annotationPenWidthWire = "bold",
+                practiceStrictnessWire = "strict",
+                librarySortWire = "recent",
+                libraryViewWire = "list",
+                halfPageTurns = true,
+                metronomeWire = encodeMetronomeSpec(metronome),
+                tunerWire = encodeTunerPreferences(tuner),
+            ),
+            halfPageSplits = mapOf("mx-1" to mapOf(0 to 0.6f, 2 to 0.35f)),
+        )
+        val bytes = LibraryBackup.encode(bundle)
+        assertTrue(bytes.decodeToString().contains("PREF ink blue"))
+        assertTrue(bytes.decodeToString().contains("HALFSPLIT bXgtMQ== 0 0.6"))
+        val decoded = assertNotNull(LibraryBackup.decode(bytes))
+        assertEquals("blue", decoded.settings.annotationInkWire)
+        assertEquals("bold", decoded.settings.annotationPenWidthWire)
+        assertEquals("strict", decoded.settings.practiceStrictnessWire)
+        assertEquals("recent", decoded.settings.librarySortWire)
+        assertEquals("list", decoded.settings.libraryViewWire)
+        assertEquals(true, decoded.settings.halfPageTurns)
+        assertEquals(metronome, decodeMetronomeSpec(decoded.settings.metronomeWire))
+        assertEquals(tuner, decodeTunerPreferences(decoded.settings.tunerWire))
+        assertEquals(mapOf(0 to 0.6f, 2 to 0.35f), decoded.halfPageSplits["mx-1"])
+
+        // 恢复前本机全是另一套值；恢复后当次（无需重启）就要变成备份里的偏好。
+        val settings = InMemoryScoreAnnotationSettings(
+            initial = AnnotationLevel.MINIMAL,
+            initialTabRhythm = false,
+            initialAnnotationInk = AnnotationInk.RED,
+            initialAnnotationPenWidth = AnnotationPenWidth.FINE,
+            initialKeepAwake = true,
+            initialTranslationMode = MetadataTranslationMode.TRANSLATED,
+            initialDefaultSpeed = 0.5,
+            initialLoopPlayback = true,
+            initialAppearance = AppAppearance.DARK,
+            initialLibrarySort = LibrarySort.TITLE.wire,
+            initialLibraryView = LibraryView.GRID.wire,
+            initialHalfPageTurns = false,
+            initialHalfPageSplits = encodeReaderHalfPageSplits(
+                mapOf("local-only" to mapOf(0 to 0.7f)),
+            ),
+            initialMetronomeSpec = encodeMetronomeSpec(MetronomeSpec(bpm = 144)),
+            initialTunerPreferences = encodeTunerPreferences(TunerPreferences(referenceA4Hz = 440)),
+            initialPracticeStrictness = Strictness.LENIENT.wire,
+        )
+
+        val report = LibraryBackup.restore(
+            bundle = decoded,
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(15, report.settings)
+        assertEquals(2, report.halfPageSplits)
+        assertEquals(AnnotationLevel.FULL, settings.load())
+        assertEquals(true, settings.loadTabRhythm())
+        assertEquals(false, settings.loadKeepAwake())
+        assertEquals("light", settings.loadAppearance())
+        assertEquals(1.0, settings.loadDefaultSpeed())
+        assertEquals(ReaderLoopMode.OFF, settings.loadDefaultLoopMode())
+        assertEquals("blue", settings.loadAnnotationInk())
+        assertEquals("bold", settings.loadAnnotationPenWidth())
+        assertEquals("strict", settings.loadPracticeStrictness())
+        assertEquals("recent", settings.loadLibrarySort())
+        assertEquals("list", settings.loadLibraryView())
+        assertEquals(true, settings.loadHalfPageTurns())
+        assertEquals(metronome, decodeMetronomeSpec(settings.loadMetronomeSpec()))
+        assertEquals(tuner, decodeTunerPreferences(settings.loadTunerPreferences()))
+        assertEquals(
+            mapOf(
+                "mx-1" to mapOf(0 to 0.6f, 2 to 0.35f),
+                "local-only" to mapOf(0 to 0.7f),
+            ),
+            decodeReaderHalfPageSplits(settings.loadHalfPageSplits()),
+        )
+    }
+
+    @Test
+    fun r64MalformedNewPreferenceOrHalfSplitRecordRejectsWholeBackup() {
+        val bad = listOf(
+            "PREF ink pink",
+            "PREF ink blue\nPREF ink red",
+            "PREF inkWidth huge",
+            "PREF strictness medium",
+            "PREF sort random",
+            "PREF view table",
+            "PREF halfPage 2",
+            "PREF metronome GS-METRO-v1;bpm=10;beats=4;subdivision=1;accent=1",
+            "PREF tuner GS-TUNER-v1;a4=999;lock=0",
+            "PREF unknown x",
+            "PREF ink blue extra",
+            "HALFSPLIT YQ== 0 0.1",
+            "HALFSPLIT YQ== 0 0.9",
+            "HALFSPLIT YQ== -1 0.6",
+            "HALFSPLIT YQ== 0 0.6\nHALFSPLIT YQ== 0 0.7",
+            "HALFSPLIT !!! 0 0.6",
+        )
+        for (record in bad) {
+            assertNull(
+                LibraryBackup.decode("GSBK1\n$record\n".encodeToByteArray()),
+                "应拒绝: $record",
+            )
+        }
+    }
+
+    @Test
+    fun r64RestoredHalfPageSplitFollowsMigratedScoreId() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val legacyId = "旧#半页分隔"
+        val settings = InMemoryScoreAnnotationSettings(
+            initialHalfPageSplits = encodeReaderHalfPageSplits(
+                mapOf("local-only" to mapOf(1 to 0.25f)),
+            ),
+        )
+        val library = UserLibrary(BackupMemoryUserStore())
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                scores = listOf(BackupScore(legacyId, withScoreId(scoreBytes, legacyId))),
+                halfPageSplits = mapOf(legacyId to mapOf(2 to 0.62f)),
+            ),
+            library = library,
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.migratedScores)
+        assertEquals(1, report.halfPageSplits)
+        val mappedId = library.entries().single().id
+        val restored = decodeReaderHalfPageSplits(settings.loadHalfPageSplits())
+        assertTrue(mappedId.startsWith("legacy-"), mappedId)
+        assertEquals(setOf(2), restored[mappedId]!!.keys)
+        assertEquals(0.62f, restored[mappedId]!![2]!!)
+        assertEquals(mapOf(1 to 0.25f), restored["local-only"])
     }
 }
