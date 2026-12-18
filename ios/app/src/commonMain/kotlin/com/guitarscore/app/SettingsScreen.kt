@@ -213,7 +213,7 @@ internal fun SettingsScreen(
                     SettingsCard {
                         SettingsLabel(
                             "备份与恢复",
-                            "备份你导入的乐谱、原谱、伴奏、批注、指法修改与设置（含节拍器、调音器、笔色笔粗、半页分隔）；随附曲谱本身不用备份。恢复不会删除已有内容。",
+                            "备份你导入的乐谱、原谱、书签、阅读位置、伴奏、批注、指法修改与设置（含节拍器、调音器、笔色笔粗、半页分隔）；随附曲谱本身不用备份。恢复不会删除已有内容。",
                         )
                         Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

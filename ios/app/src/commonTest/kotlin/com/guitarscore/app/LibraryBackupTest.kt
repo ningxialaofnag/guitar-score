@@ -115,6 +115,7 @@ class LibraryBackupTest {
             ),
             bookmarks = mapOf("mx-1" to setOf(0, 2)),
             positions = mapOf("mx-1" to 3, "含 空格" to 0),
+            originalPositions = mapOf("orig 1" to 2, "含 空格" to 0),
             fingeringEdits = mapOf(
                 "mx-1" to encodeFingeringEditLog(
                     listOf(
@@ -157,6 +158,7 @@ class LibraryBackupTest {
         assertEquals("page", decoded.settings.loopModeWire)
         assertEquals(mapOf("mx-1" to setOf(0, 2)), decoded.bookmarks)
         assertEquals(mapOf("mx-1" to 3, "含 空格" to 0), decoded.positions)
+        assertEquals(mapOf("orig 1" to 2, "含 空格" to 0), decoded.originalPositions)
         assertEquals(
             mapOf(
                 "mx-1" to encodeFingeringEditLog(
@@ -200,6 +202,9 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nPOSITION !!! 1\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nPOSITION YQ== -1\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nPOSITION YQ== 1 extra\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nORIGPOSITION !!! 1\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nORIGPOSITION YQ== -1\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nORIGPOSITION YQ== 1 extra\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nMETADATA WFla\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nMETADATA !!!\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nSETLIST YQ== YQ== !!!\n".encodeToByteArray()))
@@ -580,6 +585,42 @@ class LibraryBackupTest {
     }
 
     @Test
+    fun restoreOriginalPositionsUsesImportedIdAndKeepsOldBackupCompatible() {
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val imported = originals.import("练习 手册.pdf", byteArrayOf(4, 5, 6))
+        val settings = InMemoryScoreAnnotationSettings(
+            initialOriginalPages = mapOf("local-only" to 1),
+        )
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                originals = listOf(BackupOriginal(imported.id, "练习 手册.pdf", byteArrayOf(4, 5, 6))),
+                originalPositions = mapOf(imported.id to 3),
+            ),
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = originals,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.positions, "原谱阅读位置也计入回执的阅读位置数")
+        assertEquals(3, settings.loadOriginalPage(imported.id))
+        assertEquals(1, settings.loadOriginalPage("local-only"), "备份未提到的本机原谱进度保留")
+
+        // 旧备份没有 ORIGPOSITION：照常读取，不把本机已保存的页号改回第 1 页。
+        val legacy = assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray()))
+        assertTrue(legacy.originalPositions.isEmpty())
+        val legacyReport = LibraryBackup.restore(
+            legacy,
+            UserLibrary(BackupMemoryUserStore()),
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(legacyReport.ok, legacyReport.errors.toString())
+        assertEquals(3, settings.loadOriginalPage(imported.id))
+    }
+
+    @Test
     fun restoreContinuesWhenOneScoreIsInvalid() {
         val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
         val library = UserLibrary(BackupMemoryUserStore())
@@ -839,6 +880,24 @@ class LibraryBackupTest {
                 settings = InMemoryScoreAnnotationSettings(),
             ).fingeringEdits.isEmpty(),
         )
+    }
+
+    @Test
+    fun collectIncludesOriginalViewerPositions() {
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val imported = originals.import("练习 手册.pdf", byteArrayOf(4, 5, 6))
+        val settings = InMemoryScoreAnnotationSettings(
+            initialOriginalPages = mapOf(imported.id to 2),
+        )
+        val bundle = LibraryBackup.collect(
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = originals,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertEquals(mapOf(imported.id to 2), bundle.originalPositions)
+        val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(bundle)))
+        assertEquals(mapOf(imported.id to 2), decoded.originalPositions)
     }
 
     @Test

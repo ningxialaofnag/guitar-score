@@ -25,6 +25,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - R50：R49 保存的指法编辑操作序列（旧备份没有 FINGERING 记录）。
  * - R64：补齐后续加入的设置（笔色笔粗、校准严格度、曲库排序/视图、半页翻页与
  *   分隔位置、节拍器、调音器）；旧备份缺这些偏好时保持本机当前值不动。
+ * - R66：原乐谱查看器的上次读到页（ORIGPOSITION）；旧备份缺这项时保留本机进度。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -96,6 +97,10 @@ object LibraryBackup {
             if (scoreId.isEmpty() || page < 0) continue
             appendLine("POSITION ${b64(scoreId)} $page")
         }
+        for ((originalId, page) in bundle.originalPositions.entries.sortedBy { it.key }) {
+            if (originalId.isEmpty() || page < 0) continue
+            appendLine("ORIGPOSITION ${b64(originalId)} $page")
+        }
         for ((scoreId, text) in bundle.fingeringEdits.entries.sortedBy { it.key }) {
             if (scoreId.isEmpty() || text.isBlank()) continue
             appendLine("FINGERING ${b64(scoreId)} ${b64(text.encodeToByteArray())}")
@@ -139,6 +144,7 @@ object LibraryBackup {
         val annotations = ArrayList<BackupAnnotation>()
         val bookmarks = LinkedHashMap<String, Set<Int>>()
         val positions = LinkedHashMap<String, Int>()
+        val originalPositions = LinkedHashMap<String, Int>()
         val fingeringEdits = LinkedHashMap<String, String>()
         var metadata: Map<String, ScoreMetadataOverride> = emptyMap()
         val setlists = ArrayList<Setlist>()
@@ -234,6 +240,14 @@ object LibraryBackup {
                     val page = parts[2].toInt()
                     require(page >= 0) { "bad position page" }
                     positions[scoreId] = page
+                }
+                "ORIGPOSITION" -> {
+                    require(parts.size == 3) { "bad ORIGPOSITION" }
+                    val originalId = unb64Text(parts[1])
+                    require(originalId.isNotEmpty()) { "empty original position id" }
+                    val page = parts[2].toInt()
+                    require(page >= 0) { "bad original position page" }
+                    originalPositions[originalId] = page
                 }
                 "FINGERING" -> {
                     require(parts.size == 3) { "bad FINGERING" }
@@ -365,6 +379,7 @@ object LibraryBackup {
             settings = settings,
             bookmarks = bookmarks,
             positions = positions,
+            originalPositions = originalPositions,
             fingeringEdits = fingeringEdits,
             metadata = metadata,
             setlists = setlists,
@@ -432,6 +447,7 @@ object LibraryBackup {
             ),
             bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()),
             positions = decodeReaderPositions(settings.loadReaderPositions()),
+            originalPositions = originals.associate { it.id to settings.loadOriginalPage(it.id) },
             fingeringEdits = settings.loadAllFingeringEditLogs().entries.mapNotNull { (scoreId, text) ->
                 if (scoreId.isBlank()) return@mapNotNull null
                 val ops = decodeFingeringEditLog(text)
@@ -606,6 +622,17 @@ object LibraryBackup {
                 }.onFailure { errors.add("阅读位置：${it.message ?: "保存失败"}") }
             }
         }
+        // R66：原谱查看器的上次读到页也只在该原谱存在时才有意义；内容哈希 id 在恢复
+        // 同一份文件时不变，仍按 idMap 重指向。没有行的旧备份保留本机原谱进度。
+        var restoredOriginalPositions = 0
+        for ((oldOriginalId, page) in bundle.originalPositions) {
+            if (page < 0) continue
+            val mappedOriginalId = idMap[oldOriginalId] ?: oldOriginalId
+            runCatching { settings.saveOriginalPage(mappedOriginalId, page) }
+                .onSuccess { restoredOriginalPositions += 1 }
+                .onFailure { errors.add("原谱阅读位置：${it.message ?: "保存失败"}") }
+        }
+        restoredPositions += restoredOriginalPositions
         // R21：用户给导入谱起的曲名 / 作曲家也跟谱走。被旧备份迁移过 id 的谱用新 id。
         var restoredMetadata = 0
         if (bundle.metadata.isNotEmpty()) {
@@ -856,6 +883,8 @@ data class BackupBundle(
     val bookmarks: Map<String, Set<Int>> = emptyMap(),
     /** R18：score id → 0 起上次阅读页号；旧备份没有这些记录时为空。 */
     val positions: Map<String, Int> = emptyMap(),
+    /** R66：原谱 id → 0 起上次阅读页号；旧备份没有这些记录时为空。 */
+    val originalPositions: Map<String, Int> = emptyMap(),
     /** R50：score id → R49 指法编辑操作序列；旧备份没有这些记录时为空。 */
     val fingeringEdits: Map<String, String> = emptyMap(),
     /** R21：score id → 用户改过的曲名 / 作曲家；旧备份没有此记录时为空。 */
@@ -879,7 +908,7 @@ data class BackupRestoreReport(
     val migratedScores: Int = 0,
     /** R17：从备份写回的书签页数（与已有书签合并，不删除本地其它书签）。 */
     val bookmarks: Int = 0,
-    /** R18：从备份覆盖写回的阅读位置条数。 */
+    /** R18/R66：从备份覆盖写回的阅读位置条数（指法谱与原谱）。 */
     val positions: Int = 0,
     /** R50：从备份写入的指法修改记录条数（按曲目计）。 */
     val fingeringEdits: Int = 0,
