@@ -5,6 +5,11 @@
 > 落盘：2026-12-14。数字全部是本机实测（命令在 §10）；「未做」的地方写「未做」。
 > 前置阅读：[`renderer.md`](renderer.md)（渲染层与字形约定）、
 > [`layout-skeleton.md`](layout-skeleton.md) §5（线距与分页推导）。
+>
+> **2026-12-18 R65 更新**：§8 第 1 条「反复/跳转没有展开」已在 App 外壳补上
+> （`PerformanceRowTiming` 按 `LinearTimeline` 唱出的顺序计每行时间，并以
+> `rowSystemIndices` 映射重复行次）；下面保留的是当天缺口记录，具体验证见
+> [`docs/redesign/R65.md`](../redesign/R65.md)。
 
 ---
 
