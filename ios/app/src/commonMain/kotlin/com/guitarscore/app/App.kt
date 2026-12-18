@@ -78,6 +78,7 @@ import com.guitarscore.app.omr.OmrCancelledException
 import com.guitarscore.app.omr.OmrTimeoutException
 import com.guitarscore.app.omr.OmrUiState
 import com.guitarscore.app.omr.OmrLeaveConfirmDialog
+import com.guitarscore.app.omr.MAX_SCAN_PHOTO_PAGES
 import com.guitarscore.app.omr.PickedRecognitionFile
 import com.guitarscore.app.omr.ProofreadingEdits
 import com.guitarscore.app.omr.ProofreadingModel
@@ -613,6 +614,9 @@ private fun GuitarScoreAppContent(
     var pendingScanPhotos by remember { mutableStateOf<List<ScanPageDraft>?>(null) }
     // 只保留最近一次移除：撤销后清空，再移除一张则替换。
     var lastRemovedScanPage by remember { mutableStateOf<RemovedScanPage?>(null) }
+    // R85：确认页里继续从相册加页时的错误提示与系统选择器是否还开着。
+    var scanReviewNotice by remember { mutableStateOf<String?>(null) }
+    var scanAddPickerOpen by remember { mutableStateOf(false) }
     // 路线 §7.2 / ADR-044：谱面标注层级偏好（默认 PERFORMANCE，可在设置或看谱工具栏切换）。
     val annotationSettings = remember { platformScoreAnnotationSettings() }
     // R38：A4 参考音高与手选弦是本机偏好；默认 440 Hz + 自动选弦，坏值由解码器回退。
@@ -1026,6 +1030,8 @@ private fun GuitarScoreAppContent(
             pendingScanPhotos != null -> {
                 pendingScanPhotos = null
                 lastRemovedScanPage = null
+                scanReviewNotice = null
+                scanAddPickerOpen = false
             }
             guideVisible -> closeGuide()
             pendingOmrLeave != null -> pendingOmrLeave = null
@@ -2124,6 +2130,46 @@ private fun GuitarScoreAppContent(
         }
     }
 
+    // R85：确认页可以再回相册补页。新选的页接在已有页后面，之前排好的顺序与转向
+    // 不动；一次只给系统选择器「剩余名额」，超选或读图失败时已有列表保持原样。
+    val addScanPhotosFromLibrary: () -> Unit = add@{
+        val current = pendingScanPhotos ?: return@add
+        if (scanAddPickerOpen) return@add
+        val remaining = remainingScanPageSlots(current)
+        if (remaining == 0) {
+            scanReviewNotice = "一份原谱最多 $MAX_SCAN_PHOTO_PAGES 张，已经到上限。可以移除一页后再添加。"
+            return@add
+        }
+        scanReviewNotice = null
+        scanAddPickerOpen = true
+        pickRecognitionPhotos(maxSelection = remaining) { result ->
+            scanAddPickerOpen = false
+            val currentAtReturn = pendingScanPhotos ?: return@pickRecognitionPhotos
+            when (result) {
+                is RecognitionPhotosPickResult.Picked -> {
+                    val outcome = appendScanPages(
+                        pages = currentAtReturn,
+                        added = result.files.map { ScanPageDraft(it.bytes) },
+                    )
+                    if (outcome.error != null) {
+                        scanReviewNotice = outcome.error
+                    } else if (outcome.addedCount > 0) {
+                        pendingScanPhotos = outcome.pages
+                        // 继续补页是一次新的编辑动作：之前那页的「撤销移除」不能
+                        // 再把列表顶到 20 张以上，也避免恢复后跨在新页之间造成误解。
+                        lastRemovedScanPage = null
+                        scanReviewNotice = null
+                    }
+                }
+                RecognitionPhotosPickResult.Cancelled -> Unit
+                is RecognitionPhotosPickResult.Unavailable ->
+                    scanReviewNotice = "没能打开相册：${result.message}"
+                is RecognitionPhotosPickResult.Failed ->
+                    scanReviewNotice = "添加照片失败：${result.message}"
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
     if (selected == null && showSetlists) {
         SetlistsScreen(
@@ -2290,6 +2336,7 @@ private fun GuitarScoreAppContent(
                 libraryError = null
                 libraryExportFailed = false
                 libraryExportMessage = null
+                scanReviewNotice = null
                 if (source == RecognitionSource.PHOTO_LIBRARY) {
                     pickRecognitionPhotos { result ->
                         when (result) {
@@ -2632,15 +2679,18 @@ private fun GuitarScoreAppContent(
                 pages = pendingScanPhotos.orEmpty(),
                 onMove = { from, to ->
                     pendingScanPhotos = pendingScanPhotos?.let { moveScanPage(it, from, to) }
+                    scanReviewNotice = null
                 },
                 onRotate = { index, clockwiseSteps ->
                     pendingScanPhotos = pendingScanPhotos?.let { rotateScanPage(it, index, clockwiseSteps) }
+                    scanReviewNotice = null
                 },
                 onRemove = { index ->
                     val current = pendingScanPhotos
                     if (current != null && index in current.indices && current.size > 1) {
                         lastRemovedScanPage = RemovedScanPage(index, current[index])
                         pendingScanPhotos = removeScanPage(current, index)
+                        scanReviewNotice = null
                     }
                 },
                 canUndoRemove = lastRemovedScanPage != null,
@@ -2650,19 +2700,27 @@ private fun GuitarScoreAppContent(
                     if (current != null && removed != null) {
                         pendingScanPhotos = restoreScanPage(current, removed)
                         lastRemovedScanPage = null
+                        scanReviewNotice = null
                     }
                 },
+                onAddPages = addScanPhotosFromLibrary,
+                addingPages = scanAddPickerOpen,
+                notice = scanReviewNotice,
                 onConfirm = {
                     val photos = pendingScanPhotos
                     if (photos != null) {
                         pendingScanPhotos = null
                         lastRemovedScanPage = null
+                        scanReviewNotice = null
+                        scanAddPickerOpen = false
                         archiveScannedPhotos(photos)
                     }
                 },
                 onCancel = {
                     pendingScanPhotos = null
                     lastRemovedScanPage = null
+                    scanReviewNotice = null
+                    scanAddPickerOpen = false
                 },
             )
         }

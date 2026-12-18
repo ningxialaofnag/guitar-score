@@ -1,10 +1,12 @@
 package com.guitarscore.app
 
+import com.guitarscore.app.omr.MAX_SCAN_PHOTO_PAGES
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class ScanPageOrderTest {
 
@@ -157,5 +159,66 @@ class ScanPageOrderTest {
         assertNull(scannedOriginalFromPhotos(photos, listOf(0)))
         assertNull(scannedOriginalFromPhotos(emptyList(), emptyList()))
         assertNull(scannedOriginalFromPhotos(listOf(photo(1), ByteArray(0)), listOf(0, 1)))
+    }
+
+    @Test
+    fun appendedPagesGoToTheEndAndKeepExistingOrderAndRotation() {
+        val p1 = draft(1, turns = 1)
+        val p2 = draft(2, turns = 2)
+        val p3 = draft(3, turns = 3)
+
+        val outcome = appendScanPages(listOf(p1, p2), listOf(p3))
+
+        assertEquals(1, outcome.addedCount)
+        assertNull(outcome.error)
+        assertEquals(3, outcome.pages.size)
+        assertSame(p1, outcome.pages[0], "已有第一页不换对象")
+        assertSame(p2, outcome.pages[1], "已有第二页不换对象")
+        assertSame(p3, outcome.pages[2], "新页接在最后")
+        assertEquals(1, outcome.pages[0].quarterTurns, "原有转向不丢")
+        assertEquals(3, outcome.pages[2].quarterTurns, "新页自己的转向也保留")
+    }
+
+    @Test
+    fun appendingCanFillTheLastRemainingSlot() {
+        val pages = List(MAX_SCAN_PHOTO_PAGES - 2) { draft(it + 1) }
+
+        val outcome = appendScanPages(pages, listOf(draft(91), draft(92)))
+
+        assertNull(outcome.error)
+        assertEquals(2, outcome.addedCount)
+        assertEquals(MAX_SCAN_PHOTO_PAGES, outcome.pages.size)
+        assertEquals(0, remainingScanPageSlots(outcome.pages))
+    }
+
+    @Test
+    fun appendingOverTheLimitIsRejectedWithoutTruncatingOrReplacingPages() {
+        val pages = List(MAX_SCAN_PHOTO_PAGES - 1) { draft(it + 1) }
+
+        val outcome = appendScanPages(pages, listOf(draft(200), draft(201)))
+
+        assertEquals(0, outcome.addedCount)
+        assertSame(pages, outcome.pages, "超选时整批拒绝，已有列表原样返回")
+        assertEquals(1, remainingScanPageSlots(pages))
+        assertEquals(
+            "这次选了 2 张，当前还能再加 1 张。一份原谱最多 20 张，请减少选择后重试。",
+            outcome.error,
+        )
+    }
+
+    @Test
+    fun appendingWithNoRoomOrNoPickedPhotosLeavesEverythingUntouched() {
+        val full = List(MAX_SCAN_PHOTO_PAGES) { draft(it + 1) }
+        val fullOutcome = appendScanPages(full, listOf(draft(99)))
+        assertSame(full, fullOutcome.pages)
+        assertEquals(0, fullOutcome.addedCount)
+        assertEquals(0, remainingScanPageSlots(full))
+        assertTrue(fullOutcome.error?.contains("还能再加 0 张") == true)
+
+        val pages = listOf(draft(1), draft(2, turns = 1))
+        val emptyOutcome = appendScanPages(pages, emptyList())
+        assertSame(pages, emptyOutcome.pages)
+        assertEquals(0, emptyOutcome.addedCount)
+        assertNull(emptyOutcome.error)
     }
 }

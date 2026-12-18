@@ -10,6 +10,7 @@ actual fun pickRecognitionSource(
 }
 
 actual fun pickRecognitionPhotos(
+    maxSelection: Int,
     onResult: (RecognitionPhotosPickResult) -> Unit,
 ) {
     onResult(RecognitionPhotosPickResult.Unavailable("桌面测试目标不提供相册多选"))

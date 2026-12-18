@@ -56,6 +56,9 @@ sealed interface RecognitionPhotosPickResult {
     data class Failed(val message: String) : RecognitionPhotosPickResult
 }
 
+/** 一次扫描（含确认页里继续添加）最多保留的照片页数。 */
+internal const val MAX_SCAN_PHOTO_PAGES = 20
+
 /**
  * Platform seam: let the user pick an image/PDF ([RecognitionSource.FILE]) or one image
  * from the photo library / camera. [onResult] is invoked on the main thread.
@@ -70,6 +73,7 @@ expect fun pickRecognitionSource(
  * 相册不可用/读取失败时给可操作的原因；取消与失败分开。
  */
 expect fun pickRecognitionPhotos(
+    maxSelection: Int = MAX_SCAN_PHOTO_PAGES,
     onResult: (RecognitionPhotosPickResult) -> Unit,
 )
 

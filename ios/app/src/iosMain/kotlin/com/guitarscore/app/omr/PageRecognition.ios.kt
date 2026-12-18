@@ -348,6 +348,7 @@ actual fun pickRecognitionSource(
 }
 
 actual fun pickRecognitionPhotos(
+    maxSelection: Int,
     onResult: (RecognitionPhotosPickResult) -> Unit,
 ) {
     val root = appRootViewController
@@ -366,7 +367,8 @@ actual fun pickRecognitionPhotos(
     val configuration = PHPickerConfiguration()
     configuration.filter = PHPickerFilter.imagesFilter
     // 一本曲谱通常 2–10 页；20 页足够，又不会让一次选入的未压缩照片撑爆内存。
-    configuration.selectionLimit = 20
+    // 从确认页继续添加时只按「还剩几个名额」打开，系统选择器自己就挡住超选。
+    configuration.selectionLimit = maxSelection.coerceIn(1, MAX_SCAN_PHOTO_PAGES).toLong()
     configuration.selection = PHPickerConfigurationSelectionOrdered
     val picker = PHPickerViewController(configuration = configuration)
     val delegate = MultiPhotoRecognitionPickerDelegate(onResult)

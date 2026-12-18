@@ -41,6 +41,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.guitarscore.app.omr.MAX_SCAN_PHOTO_PAGES
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -120,6 +121,38 @@ internal fun restoreScanPage(
     }
 }
 
+/** 当前还能继续从相册加入几张照片；已满时是 0。 */
+internal fun remainingScanPageSlots(pages: List<ScanPageDraft>): Int =
+    (MAX_SCAN_PHOTO_PAGES - pages.size).coerceAtLeast(0)
+
+/**
+ * 确认页里点「继续添加照片」后的纯列表结果。
+ *
+ * 新照片一律接在已有照片后面，原有顺序与转向不动。超过总上限时整批拒绝：
+ * 不截断、不替换已有照片，并把还能再加几张写清楚，让用户重新选少一点。
+ */
+internal data class AppendedScanPages(
+    val pages: List<ScanPageDraft>,
+    val addedCount: Int,
+    val error: String? = null,
+)
+
+internal fun appendScanPages(
+    pages: List<ScanPageDraft>,
+    added: List<ScanPageDraft>,
+): AppendedScanPages {
+    if (added.isEmpty()) return AppendedScanPages(pages, addedCount = 0)
+    val room = remainingScanPageSlots(pages)
+    if (added.size > room) {
+        return AppendedScanPages(
+            pages = pages,
+            addedCount = 0,
+            error = "这次选了 ${added.size} 张，当前还能再加 $room 张。一份原谱最多 $MAX_SCAN_PHOTO_PAGES 张，请减少选择后重试。",
+        )
+    }
+    return AppendedScanPages(pages = pages + added, addedCount = added.size)
+}
+
 /** 预览卡片上的短标记，让转向不只用倾斜的缩略图来猜。 */
 internal fun scanPageRotationLabel(quarterTurns: Int): String? = when (normalizedScanQuarterTurns(quarterTurns)) {
     1 -> "已右转 90°"
@@ -145,6 +178,9 @@ internal fun ScanPagesReviewScreen(
     onUndoRemove: () -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
+    onAddPages: () -> Unit,
+    addingPages: Boolean = false,
+    notice: String? = null,
 ) {
     Column(
         modifier = Modifier
@@ -153,16 +189,33 @@ internal fun ScanPagesReviewScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 28.dp, vertical = 22.dp),
     ) {
-        BasicText(
-            text = "确认扫描页序",
-            style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "确认扫描页序",
+                style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = INK),
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { heading() },
+            )
+            ScanReviewButton(
+                label = "继续添加照片",
+                enabled = !addingPages && remainingScanPageSlots(pages) > 0,
+                description = "继续从相册添加页面",
+                onClick = onAddPages,
+            )
+        }
         Spacer(Modifier.height(6.dp))
         BasicText(
-            text = "共 ${pages.size} 张。这里从 1 开始就是原谱的页序；用「前移」「后移」调整，倒着的照片用「左转」「右转」转正，拍坏的可以移除（移除后可撤销）。保存时每张会自动裁掉纸外背景。",
+            text = "共 ${pages.size} 张。这里从 1 开始就是原谱的页序；用「前移」「后移」调整，倒着的照片用「左转」「右转」转正，拍坏的可以移除（移除后可撤销）。保存时每张会自动裁掉纸外背景；一份原谱最多 $MAX_SCAN_PHOTO_PAGES 张。",
             style = TextStyle(fontSize = 14.sp, color = MUTED, lineHeight = 20.sp),
         )
+        if (notice != null) {
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = notice,
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = ERROR),
+            )
+        }
         Spacer(Modifier.height(14.dp))
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),

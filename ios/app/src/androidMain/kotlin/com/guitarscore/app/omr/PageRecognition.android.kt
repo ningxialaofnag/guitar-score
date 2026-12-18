@@ -57,11 +57,17 @@ actual fun pickRecognitionSource(
  * 任一张读不出来都整批失败，避免把缺页的谱保存成完整原谱。
  */
 actual fun pickRecognitionPhotos(
+    maxSelection: Int,
     onResult: (RecognitionPhotosPickResult) -> Unit,
 ) {
     AndroidHost.openImagePickerMultiple(AndroidHost.REQUEST_RECOGNITION_SCAN_PHOTOS) { picked ->
         when {
             picked.isEmpty() -> onResult(RecognitionPhotosPickResult.Cancelled)
+            picked.size > maxSelection -> onResult(
+                RecognitionPhotosPickResult.Failed(
+                    "一次最多还能再加 $maxSelection 张，请减少选择后重试",
+                ),
+            )
             picked.any { it.second == null } ->
                 onResult(RecognitionPhotosPickResult.Failed("有照片读取失败，请重新选择"))
             else -> onResult(
