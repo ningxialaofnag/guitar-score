@@ -51,6 +51,22 @@ class PerformancePainterTest {
     }
 
     @Test
+    fun repeated_system_rows_are_painted_from_the_mapping() {
+        val layout = syntheticLayout(3)
+        val target = RecordingRenderTarget()
+        val stats = painter().paint(
+            layout,
+            scroll_row = 2f,
+            target = target,
+            xform = Transform(1.0, 1.0, 0.0, 0.0),
+            row_system_indices = listOf(0, 1, 0),
+        )
+        assertEquals(listOf(1, 0), stats.drawn_system_indices, "重复行次应画回印刷第 1 行")
+        assertEquals(2 * glyphsPerSyntheticSystem, stats.glyph_total)
+        assertEquals(setOf(1), stats.fade_alpha_by_system.keys, "当前显示的重复第 1 行不淡出")
+    }
+
+    @Test
     fun boundary_rows_never_go_out_of_range() {
         val layout = syntheticLayout(3)
         val painter = painter()

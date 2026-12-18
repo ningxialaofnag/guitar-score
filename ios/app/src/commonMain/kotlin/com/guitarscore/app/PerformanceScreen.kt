@@ -107,6 +107,7 @@ internal fun PerformanceScreen(
             rules = viewRules,
             renderRules = scoreRules,
             background = scorePaper,
+            rowSystemIndices = performance.rowSystemIndices,
         )
 
         if (locked) {
@@ -135,6 +136,7 @@ internal fun PerformanceScreen(
                 PerformanceChip(label = "‹ 退出", dark = false, onClick = onExit)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
+                    val repeatNote = if (rowCount > performance.layout.system_count) " · 含反复" else ""
                     BasicText(
                         text = entry.title,
                         style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = INK),
@@ -142,7 +144,7 @@ internal fun PerformanceScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     BasicText(
-                        text = "第 ${currentRow + 1} / $rowCount 行" + when (runState) {
+                        text = "第 ${currentRow + 1} / $rowCount 行$repeatNote" + when (runState) {
                             PerformanceRunState.PLAYING -> " · 自动推进中"
                             PerformanceRunState.PAUSED -> " · 自动已暂停"
                             PerformanceRunState.FINISHED -> " · 已到末行"

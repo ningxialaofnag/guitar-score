@@ -74,6 +74,8 @@ class PerformanceViewPainter(
      * @param xform 逻辑页坐标 → 设备坐标的变换（由视口层给出，渲染层不改）。
      * @param viewport_height_px 设备画布对应的**逻辑**高度；默认取排版视口高。
      *   画布宽高比与视口不一致时，当前行的垂直居中与高亮带以它为准。
+     * @param row_system_indices 可选：第 i 个演奏行次对应的印刷 system 下标。
+     *   带反复时同一 system 会出现多次；只影响取哪一行来画，不改变横向坐标。
      */
     fun paint(
         layout: LayoutResult,
@@ -81,6 +83,7 @@ class PerformanceViewPainter(
         target: RenderTarget,
         xform: Transform,
         viewport_height_px: Double = layout.viewport.height_px,
+        row_system_indices: List<Int>? = null,
     ): PerformancePaintStats {
         if (layout.system_count == 0) return PerformancePaintStats.EMPTY
 
@@ -90,6 +93,7 @@ class PerformanceViewPainter(
             rules = view_rules,
             viewport_height_px = viewport_height_px,
             fallback_space_px = render_rules.fallback_space_px,
+            row_system_indices = row_system_indices,
         )
         if (slots.isEmpty()) return PerformancePaintStats.EMPTY
 

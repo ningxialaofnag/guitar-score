@@ -111,6 +111,9 @@ object PerformanceViewport {
      *
      * @param viewport_height_px 可见区域高度（逻辑 px）。默认取排版视口高；视图在
      *   比视口更矮/更高的画布上时传实际逻辑高度，高亮带才会真的在画布中央。
+     * @param row_system_indices 可选：第 i 个演奏行次应显示的印刷 system 下标。
+     *   带反复的演奏顺序会把同一印刷行显示多次（例如 0、1、0、1）；省略时第 i 行
+     *   就是 `layout.system(i)`，与旧调用完全一致。`scroll_row` 始终是演奏行次。
      */
     fun rowSlots(
         layout: LayoutResult,
@@ -118,23 +121,27 @@ object PerformanceViewport {
         rules: PerformanceViewRules,
         viewport_height_px: Double = layout.viewport.height_px,
         fallback_space_px: Double = DEFAULT_SPACE_PX,
+        row_system_indices: List<Int>? = null,
     ): List<PerformanceRowSlot> {
-        if (layout.system_count == 0) return emptyList()
-        val clamped = scroll_row.coerceIn(0f, (layout.system_count - 1).toFloat())
-        val visible = visibleRows(clamped, layout.system_count, rules.neighbor_rows)
+        val rowCount = row_system_indices?.size ?: layout.system_count
+        if (layout.system_count == 0 || rowCount == 0) return emptyList()
+        val clamped = scroll_row.coerceIn(0f, (rowCount - 1).toFloat())
+        val visible = visibleRows(clamped, rowCount, rules.neighbor_rows)
         if (visible.is_empty) return emptyList()
 
         val pitch = rowPitchPx(layout, rules, fallback_space_px)
         val centerY = viewport_height_px / 2.0
 
         val slots = ArrayList<PerformanceRowSlot>(visible.count)
-        visible.forEach { index ->
-            val height = contentHeightPx(layout.system(index))
-            val distance = abs(index - clamped).toDouble()
-            val top = centerY + (index - clamped) * pitch - height / 2.0
+        visible.forEach { rowIndex ->
+            val systemIndex = row_system_indices?.get(rowIndex) ?: rowIndex
+            if (systemIndex !in 0 until layout.system_count) return@forEach
+            val height = contentHeightPx(layout.system(systemIndex))
+            val distance = abs(rowIndex - clamped).toDouble()
+            val top = centerY + (rowIndex - clamped) * pitch - height / 2.0
             slots.add(
                 PerformanceRowSlot(
-                    system_index = index,
+                    system_index = systemIndex,
                     top_px = top,
                     content_height_px = height,
                     distance = distance,

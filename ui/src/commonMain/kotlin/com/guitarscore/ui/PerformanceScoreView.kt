@@ -65,6 +65,8 @@ import com.guitarscore.ui.render.MusicFont
  * @param renderRules 绘制规则（线粗、字体尺度、颜色）；浅色默认印刷白纸黑墨，深色传 [RenderRules.DARK]。
  * @param background 视图背景色；默认取 `renderRules.paper`，淡出层的纸色必须与它一致。
  * @param font 可注入字体（测试/离屏）；null 时加载随包 Bravura。
+ * @param rowSystemIndices 可选：第 i 个演奏行次应显示的印刷 system 下标（带反复时
+ *   会出现重复，例如 0、1、0、1）。省略时与旧行为一致，第 i 行就是 system i。
  */
 @Composable
 fun PerformanceScoreView(
@@ -75,6 +77,7 @@ fun PerformanceScoreView(
     renderRules: RenderRules = RenderRules.PRINT,
     background: Color = Color(renderRules.paper),
     font: MusicFont? = null,
+    rowSystemIndices: List<Int>? = null,
 ) {
     // 无条件调用，避免「font 由 null 变非 null」时组合槽位数量变化（Compose 的规则）。
     val bundledFont = rememberMusicFont()
@@ -128,6 +131,13 @@ fun PerformanceScoreView(
         val logicalHeight = if (fit > 0.0) size.height / fit else vp.height_px
         val xform = Transform(scale_x = fit, scale_y = fit, translate_x = 0.0, translate_y = 0.0)
         val target = ComposeRenderTarget(this, musicFont)
-        painter.paint(layout, scroll.value, target, xform, logicalHeight)
+        painter.paint(
+            layout,
+            scroll.value,
+            target,
+            xform,
+            logicalHeight,
+            rowSystemIndices,
+        )
     }
 }

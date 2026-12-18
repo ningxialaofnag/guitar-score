@@ -18,11 +18,11 @@ import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.app.performance.PerformanceDocument
+import com.guitarscore.app.performance.PerformanceRowTiming
 import com.guitarscore.app.playback.PlaybackPlan
 import com.guitarscore.app.playback.PlaybackPlanBuilder
 import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.core.fingering.FingeringEditSession
-import com.guitarscore.ui.performance.ScoreTempoRowTiming
 import kotlin.time.TimeSource
 
 /**
@@ -228,7 +228,7 @@ object ScoreDocumentBuilder {
         )
         return PerformanceDocument(
             layout = performanceLayout,
-            rowTimings = ScoreTempoRowTiming(score).rows(performanceLayout),
+            rowTimings = PerformanceRowTiming.rows(score, timeline, performanceLayout),
         )
     }
 

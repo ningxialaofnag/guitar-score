@@ -103,6 +103,32 @@ class PerformanceViewportTest {
     }
 
     @Test
+    fun repeated_system_rows_use_the_mapping_and_keep_row_index_for_distance() {
+        val layout = layoutOf(3)
+        val slots = PerformanceViewport.rowSlots(
+            layout = layout,
+            scroll_row = 2f,
+            rules = PerformanceViewRules.DEFAULT,
+            viewport_height_px = 600.0,
+            row_system_indices = listOf(0, 1, 0),
+        )
+        // 演奏顺序第 3 行次是反复回到的印刷第 1 行；不能再去 layout.system(2) 画另一行。
+        assertEquals(listOf(1, 0), slots.map { it.system_index })
+        assertEquals(listOf(0.45, 0.0), slots.map { it.fade_alpha })
+        assertTrue(slots.last().distance == 0.0, "距离仍按演奏行次算，不是按重复的 system 下标算")
+
+        val clamped = PerformanceViewport.rowSlots(
+            layout = layout,
+            scroll_row = 99f,
+            rules = PerformanceViewRules.DEFAULT,
+            viewport_height_px = 600.0,
+            row_system_indices = listOf(0, 1, 0),
+        )
+        assertEquals(listOf(1, 0), clamped.map { it.system_index })
+        assertEquals(0.0, clamped.last().distance, exact)
+    }
+
+    @Test
     fun fade_alpha_grows_with_distance_and_is_capped() {
         val rules = PerformanceViewRules.DEFAULT
         assertEquals(0.0, PerformanceViewport.fadeAlpha(0.0, rules), exact)
