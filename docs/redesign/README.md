@@ -493,6 +493,12 @@
 |---|---|---|---|---|
 | G-124 | P1 | R70 双指放大生效了，但 100% 居中整页时在屏幕中央双指放大到 400%，画面从页面左上角开始：只有标题开头「E…」「Guitar」「4/4」和第一小节，手指下面原来那段谱不见了；双指也只改倍率，不带谱面移动 | 以两指 start 质心为锚：起手时落在两指之间的页面点在放大/缩小及双指移动后仍回到当前两指之间；同时记录起手滚动量与居中留白，等待新倍率下 ScrollState 最大滚动量更新后再 `scrollTo`；两指质心移动一并平移谱面；翻页/重开倍率继续走 R70 `GSOZ1` | 改前 100% [整页](assets/ios-r71-00-before-fit-100.png) → 中央 pinch → [400% 却只在左上角](assets/ios-r71-01-before-pinch-topleft.png)；改后 [中央放大仍原段](assets/ios-r71-03-after-pinch-keeps-notation.png)、[收拢 201% 仍锚定](assets/ios-r71-04-after-pinch-in-keeps-notation.png)；另有 [R71.md](R71.md) |
 
+### 3.58 R72 对照后新增（原谱第 N 页的「打开指法谱」却回上次读到的页）
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-125 | P1 | 三页原谱第 N 页的「更多 → 打开指法谱 · 第 N 页 · 曲名」只传 `scoreId`、把页号丢了；从原谱第 1 页点进去仍显示那首指法谱上次停下的第 2 页（第 17–32 小节），只有页号碰巧相同才看起来对。 | `onOpenScore(scoreId, page)` 交回 0 起页号；`readerStartPage` 区分「第 1 页 = 0」与「没有指定（null）」，显式页优先、普通打开仍续读；根用带 `scoreId` 的一次性 `PendingReaderPageLink`，`ReaderScreen` 对已打开的同首也用 `LaunchedEffect(requestedStartPage)` 切页并立刻消费请求；不改 `.gsbk`。 | 改前 [原谱第 1 页菜单](assets/ios-r72-01-before-original-page1-menu.png) → [错落第 2 / 2 页](assets/ios-r72-00-before-link-page1-wrong-page2.png)。改后 [第 1 页菜单](assets/ios-r72-02-after-original-page1-menu.png) → [第 1 / 2 页](assets/ios-r72-03-after-link-shows-page1.png)；[第 2 页菜单](assets/ios-r72-04-after-original-page2-menu.png) → [第 2 / 2 页](assets/ios-r72-05-after-link-shows-page2.png)；[同 Reader 跳页](assets/ios-r72-06-same-reader-switched-to-page1.png)；另有 [R72.md](R72.md)。 |
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)
@@ -567,6 +573,7 @@
 - R69（**看谱缩放按曲记住**：显示选项的整页/按宽/100%/手动倍率按曲保存在本机，`GSZ1` 只记非默认选择、明选按宽即清除、坏记录整份回退；选完 100% 或手动 125% 后杀进程重开同一首仍是原档，别的曲保持按宽；删谱同步清记录；`.gsbk` 追加可选 `ZOOM`，真实导出→清装→系统选择器恢复后回执写「1 首的缩放」且《Lágrima》仍 100% 已选。改前 100% 重开回按宽 175% 失败 6 处；最终 XCUITest 123.855 秒、导出 40.888 秒、恢复 62.360 秒、R44 回归 95.540 秒、R48 15.588 秒均 0 失败；新增 4 条缩放单测 + 3 条备份用例，全仓 229 套件 / 1952 条、视觉 33/33）改动与验证：[R69.md](R69.md)
 - R70（**原谱放大不再每页重来**：原谱查看器接真实双指缩放（0.5–4，起手距离为基线、手势结束才落盘）；新增独立 `GSOZ1` 按原谱 id 记倍率，翻页/回曲库再开/杀进程重开保持，适应清回1、删原谱清记录；`.gsbk` 加可选 `ORIGZOOM` 按导入后的原谱 id 恢复并计「N 份原谱缩放」。改前＋两次156%后翻页回100%、pinch仍100%；改后翻页仍156%、pinch到400%、重开仍400%、适应后重开100%；真实导出→清装→系统选择器恢复回执「1 份原谱缩放」、第2页125%；XCUITest 55.961秒、导出34.147秒、恢复38.299秒、R67回归54.322秒；+7条单测，全仓230套件/1959条、视觉33/33）改动与验证：[R70.md](R70.md)
 - R71（**原谱双指缩放以手指为锚，不再跳回左上角**：`originalViewerPageGeometry`/`originalViewerZoomAnchor` 共用视口与页面几何，以起手两指质心为锚并在缩放时按当前质心平移；双指处理挪进真正的滚动视口，记录起手滚动量；`snapshotFlow` 等新倍率下 `hScroll/vScroll.maxValue` 更新后再 `scrollTo`，否则首帧会被旧最大值夹回 0。清装三页原谱：100%→中央 pinch 到 400% 仍显示原来第 3–12 小节（改前只在左上角）；收拢到 201% 仍锚定；适应回 100% 整页。最终主流程 26.378 秒、R70 缩放记忆回归 53.910 秒、1/3 点按/横滑/方向键/125% 横滑不翻/适应/返回回归 57.660 秒，均 0 失败；+5 条单测，全仓 230 套件 / 1964 条、视觉 33/33；Android/iOS 编译通过，Android 未实点）改动与验证：[R71.md](R71.md)
+- R72（**原谱第 N 页的「打开指法谱」真的落到第 N 页**：`onOpenScore` 接收页号；`readerStartPage` 把显式第 1 页的 0 与续读的 null 分开；根保存带 scoreId 的一次性 `PendingReaderPageLink`，Reader 对已打开的同一首也用请求 effect 切页，加载后夹到页数并消费请求，旧页号不跟到别的谱。两页 32 小节夹具旧实现第 1 页链接落第 2 / 2 页；改后第 1、第 2 页链接分别到 1/2、2/2，普通打开仍续读，同 Reader 跳页也回第 1 页。XCUITest 126.827 秒 0 失败；+1 条单测（共 1965），全仓 230 套件 / 1965 条、视觉 33/33；Android debug 重编通过、iOS release 实点）改动与验证：[R72.md](R72.md)
 
 ## 5. 口径
 
