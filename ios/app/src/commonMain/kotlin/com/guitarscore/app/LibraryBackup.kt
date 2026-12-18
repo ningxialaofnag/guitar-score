@@ -26,6 +26,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - R64：补齐后续加入的设置（笔色笔粗、校准严格度、曲库排序/视图、半页翻页与
  *   分隔位置、节拍器、调音器）；旧备份缺这些偏好时保持本机当前值不动。
  * - R66：原乐谱查看器的上次读到页（ORIGPOSITION）；旧备份缺这项时保留本机进度。
+ * - R69：指法谱按曲记住的缩放档位（ZOOM）；旧备份缺这项时保留本机显示偏好。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -97,6 +98,17 @@ object LibraryBackup {
             if (scoreId.isEmpty() || page < 0) continue
             appendLine("POSITION ${b64(scoreId)} $page")
         }
+        // R69：按曲的缩放档也跟谱走；默认「按宽」不写记录，只有用户明选过的档位才备份。
+        for ((scoreId, pref) in bundle.readerZooms.entries.sortedBy { it.key }) {
+            if (scoreId.isEmpty() || pref.mode == ReaderZoomMode.FIT_WIDTH) continue
+            append("ZOOM ${b64(scoreId)} ${readerZoomModeWire(pref.mode)}")
+            if (pref.mode == ReaderZoomMode.CUSTOM) {
+                val zoom = pref.customZoom
+                if (zoom == null || !zoom.isFinite() || zoom !in READER_MIN_ZOOM..READER_MAX_ZOOM) continue
+                append(" $zoom")
+            }
+            append('\n')
+        }
         for ((originalId, page) in bundle.originalPositions.entries.sortedBy { it.key }) {
             if (originalId.isEmpty() || page < 0) continue
             appendLine("ORIGPOSITION ${b64(originalId)} $page")
@@ -144,6 +156,7 @@ object LibraryBackup {
         val annotations = ArrayList<BackupAnnotation>()
         val bookmarks = LinkedHashMap<String, Set<Int>>()
         val positions = LinkedHashMap<String, Int>()
+        val readerZooms = LinkedHashMap<String, ReaderZoomPreference>()
         val originalPositions = LinkedHashMap<String, Int>()
         val fingeringEdits = LinkedHashMap<String, String>()
         var metadata: Map<String, ScoreMetadataOverride> = emptyMap()
@@ -240,6 +253,26 @@ object LibraryBackup {
                     val page = parts[2].toInt()
                     require(page >= 0) { "bad position page" }
                     positions[scoreId] = page
+                }
+                "ZOOM" -> {
+                    require(parts.size == 3 || parts.size == 4) { "bad ZOOM" }
+                    val scoreId = unb64Text(parts[1])
+                    require(scoreId.isNotEmpty()) { "empty zoom score id" }
+                    require(scoreId !in readerZooms) { "duplicate zoom score id" }
+                    val mode = readerZoomModeFromWire(parts[2]) ?: error("bad zoom mode")
+                    require(mode != ReaderZoomMode.FIT_WIDTH) { "default zoom is not recorded" }
+                    val custom = if (mode == ReaderZoomMode.CUSTOM) {
+                        require(parts.size == 4) { "missing custom zoom" }
+                        val raw = parts[3].toFloatOrNull() ?: error("bad custom zoom")
+                        require(raw.isFinite() && raw in READER_MIN_ZOOM..READER_MAX_ZOOM) {
+                            "out of range custom zoom"
+                        }
+                        raw
+                    } else {
+                        require(parts.size == 3) { "extra zoom value" }
+                        null
+                    }
+                    readerZooms[scoreId] = ReaderZoomPreference(mode, custom)
                 }
                 "ORIGPOSITION" -> {
                     require(parts.size == 3) { "bad ORIGPOSITION" }
@@ -379,6 +412,7 @@ object LibraryBackup {
             settings = settings,
             bookmarks = bookmarks,
             positions = positions,
+            readerZooms = readerZooms,
             originalPositions = originalPositions,
             fingeringEdits = fingeringEdits,
             metadata = metadata,
@@ -447,6 +481,7 @@ object LibraryBackup {
             ),
             bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks()),
             positions = decodeReaderPositions(settings.loadReaderPositions()),
+            readerZooms = decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()),
             originalPositions = originals.associate { it.id to settings.loadOriginalPage(it.id) },
             fingeringEdits = settings.loadAllFingeringEditLogs().entries.mapNotNull { (scoreId, text) ->
                 if (scoreId.isBlank()) return@mapNotNull null
@@ -640,6 +675,30 @@ object LibraryBackup {
                 .onFailure { errors.add("原谱阅读位置：${it.message ?: "保存失败"}") }
         }
         restoredPositions += restoredOriginalPositions
+        // R69：缩放档跟谱走。备份带到的覆盖本机同名曲，未提到的保留本机；
+        // 迁移过旧 score_id 的曲改写键。只有明选过的非默认档才会出现在这里。
+        var restoredReaderZooms = 0
+        if (bundle.readerZooms.isNotEmpty()) {
+            val mergedZooms = decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()).toMutableMap()
+            for ((oldScoreId, pref) in bundle.readerZooms) {
+                val mappedScoreId = scoreIdMap[oldScoreId] ?: oldScoreId
+                if (mappedScoreId.isEmpty()) continue
+                if (pref.mode == ReaderZoomMode.FIT_WIDTH) {
+                    mergedZooms.remove(mappedScoreId)
+                } else {
+                    mergedZooms[mappedScoreId] = pref
+                }
+                restoredReaderZooms += 1
+            }
+            if (restoredReaderZooms > 0) {
+                runCatching {
+                    settings.saveReaderZoomPreferences(encodeReaderZoomPreferences(mergedZooms))
+                }.onFailure {
+                    restoredReaderZooms = 0
+                    errors.add("缩放偏好：${it.message ?: "保存失败"}")
+                }
+            }
+        }
         // R21：用户给导入谱起的曲名 / 作曲家也跟谱走。被旧备份迁移过 id 的谱用新 id。
         var restoredMetadata = 0
         if (bundle.metadata.isNotEmpty()) {
@@ -818,6 +877,7 @@ object LibraryBackup {
             setlists = restoredSetlists,
             audioTracks = restoredAudioTracks,
             halfPageSplits = restoredHalfPageSplits,
+            readerZooms = restoredReaderZooms,
         )
     }
 
@@ -890,6 +950,8 @@ data class BackupBundle(
     val bookmarks: Map<String, Set<Int>> = emptyMap(),
     /** R18：score id → 0 起上次阅读页号；旧备份没有这些记录时为空。 */
     val positions: Map<String, Int> = emptyMap(),
+    /** R69：score id → 按曲记住的看谱缩放档；旧备份没有这些记录时为空。 */
+    val readerZooms: Map<String, ReaderZoomPreference> = emptyMap(),
     /** R66：原谱 id → 0 起上次阅读页号；旧备份没有这些记录时为空。 */
     val originalPositions: Map<String, Int> = emptyMap(),
     /** R50：score id → R49 指法编辑操作序列；旧备份没有这些记录时为空。 */
@@ -927,6 +989,8 @@ data class BackupRestoreReport(
     val audioTracks: Int = 0,
     /** R64：从备份写回或覆盖的半页分隔页面数。 */
     val halfPageSplits: Int = 0,
+    /** R69：从备份写回的按曲缩放档位数。 */
+    val readerZooms: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

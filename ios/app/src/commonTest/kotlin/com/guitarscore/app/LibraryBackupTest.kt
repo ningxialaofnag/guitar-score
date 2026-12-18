@@ -115,6 +115,11 @@ class LibraryBackupTest {
             ),
             bookmarks = mapOf("mx-1" to setOf(0, 2)),
             positions = mapOf("mx-1" to 3, "含 空格" to 0),
+            readerZooms = mapOf(
+                "mx-1" to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.5625f),
+                "含 空格" to ReaderZoomPreference(ReaderZoomMode.WHOLE_PAGE),
+                "mx-actual" to ReaderZoomPreference(ReaderZoomMode.ACTUAL),
+            ),
             originalPositions = mapOf("orig 1" to 2, "含 空格" to 0),
             fingeringEdits = mapOf(
                 "mx-1" to encodeFingeringEditLog(
@@ -158,6 +163,14 @@ class LibraryBackupTest {
         assertEquals("page", decoded.settings.loopModeWire)
         assertEquals(mapOf("mx-1" to setOf(0, 2)), decoded.bookmarks)
         assertEquals(mapOf("mx-1" to 3, "含 空格" to 0), decoded.positions)
+        assertEquals(
+            mapOf(
+                "mx-1" to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.5625f),
+                "含 空格" to ReaderZoomPreference(ReaderZoomMode.WHOLE_PAGE),
+                "mx-actual" to ReaderZoomPreference(ReaderZoomMode.ACTUAL),
+            ),
+            decoded.readerZooms,
+        )
         assertEquals(mapOf("orig 1" to 2, "含 空格" to 0), decoded.originalPositions)
         assertEquals(
             mapOf(
@@ -205,6 +218,15 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nORIGPOSITION !!! 1\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nORIGPOSITION YQ== -1\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nORIGPOSITION YQ== 1 extra\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nZOOM !!! actual\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nZOOM YQ== fit\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nZOOM YQ== huge\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nZOOM YQ== custom\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nZOOM YQ== custom 0.1\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nZOOM YQ== actual extra\n".encodeToByteArray()))
+        assertNull(
+            LibraryBackup.decode("GSBK1\nZOOM YQ== actual\nZOOM YQ== whole\n".encodeToByteArray()),
+        )
         assertNull(LibraryBackup.decode("GSBK1\nMETADATA WFla\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nMETADATA !!!\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nSETLIST YQ== YQ== !!!\n".encodeToByteArray()))
@@ -1148,5 +1170,103 @@ class LibraryBackupTest {
         assertEquals(setOf(2), restored[mappedId]!!.keys)
         assertEquals(0.62f, restored[mappedId]!![2]!!)
         assertEquals(mapOf(1 to 0.25f), restored["local-only"])
+    }
+
+    @Test
+    fun r69RestoreReaderZoomsOverridesMappedScoreAndKeepsLocalOnes() {
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderZoomPreferences = encodeReaderZoomPreferences(
+                mapOf(
+                    "mx-1" to ReaderZoomPreference(ReaderZoomMode.ACTUAL),
+                    "local-only" to ReaderZoomPreference(ReaderZoomMode.WHOLE_PAGE),
+                ),
+            ),
+        )
+        val bundle = BackupBundle(
+            readerZooms = mapOf(
+                "mx-1" to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.75f),
+                "mx-2" to ReaderZoomPreference(ReaderZoomMode.ACTUAL),
+            ),
+        )
+        val report = LibraryBackup.restore(
+            bundle,
+            UserLibrary(BackupMemoryUserStore()),
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(2, report.readerZooms)
+        assertEquals(
+            mapOf(
+                "mx-1" to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.75f),
+                "mx-2" to ReaderZoomPreference(ReaderZoomMode.ACTUAL),
+                "local-only" to ReaderZoomPreference(ReaderZoomMode.WHOLE_PAGE),
+            ),
+            decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()),
+        )
+
+        // 旧备份没有 ZOOM：照常恢复其它内容，不把本机记住的缩放清掉。
+        val legacy = assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray()))
+        assertTrue(legacy.readerZooms.isEmpty())
+        val legacyReport = LibraryBackup.restore(
+            legacy,
+            UserLibrary(BackupMemoryUserStore()),
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(legacyReport.ok, legacyReport.errors.toString())
+        assertEquals(0, legacyReport.readerZooms)
+        assertEquals(
+            ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.75f),
+            decodeReaderZoomPreferences(settings.loadReaderZoomPreferences())["mx-1"],
+        )
+    }
+
+    @Test
+    fun r69ReaderZoomRestoreFollowsMigratedLegacyScoreId() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val legacyId = "旧#缩放"
+        val library = UserLibrary(BackupMemoryUserStore())
+        val settings = InMemoryScoreAnnotationSettings()
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                scores = listOf(BackupScore(legacyId, withScoreId(scoreBytes, legacyId))),
+                readerZooms = mapOf(legacyId to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.25f)),
+            ),
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.migratedScores)
+        assertEquals(1, report.readerZooms)
+        val mappedId = library.entries().single().id
+        assertTrue(mappedId.startsWith("legacy-"), mappedId)
+        assertEquals(
+            mapOf(mappedId to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.25f)),
+            decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()),
+        )
+    }
+
+    @Test
+    fun r69CollectCarriesOnlyNonDefaultReaderZooms() {
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderZoomPreferences = encodeReaderZoomPreferences(
+                mapOf("mx-1" to ReaderZoomPreference(ReaderZoomMode.ACTUAL)),
+            ),
+        )
+        val collected = LibraryBackup.collect(
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertEquals(
+            mapOf("mx-1" to ReaderZoomPreference(ReaderZoomMode.ACTUAL)),
+            collected.readerZooms,
+        )
     }
 }

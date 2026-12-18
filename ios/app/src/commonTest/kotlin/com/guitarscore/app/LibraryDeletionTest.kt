@@ -73,6 +73,9 @@ class LibraryDeletionTest {
         val settings = InMemoryScoreAnnotationSettings(
             initialReaderBookmarks = encodeReaderBookmarks(mapOf(imported.id to setOf(0))),
             initialReaderPositions = encodeReaderPositions(mapOf(imported.id to 1)),
+            initialReaderZoomPreferences = encodeReaderZoomPreferences(
+                mapOf(imported.id to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.5f)),
+            ),
         )
 
         assertTrue(
@@ -90,6 +93,7 @@ class LibraryDeletionTest {
         assertNotNull(originals.entry(original.id), "原乐谱归档不随指法谱删除")
         assertTrue(decodeReaderBookmarks(settings.loadReaderBookmarks()).isEmpty())
         assertTrue(decodeReaderPositions(settings.loadReaderPositions()).isEmpty())
+        assertTrue(decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()).isEmpty())
     }
 
     @Test
@@ -101,6 +105,12 @@ class LibraryDeletionTest {
                 mapOf(target to setOf(1, 3), other to setOf(0, 2)),
             ),
             initialReaderPositions = encodeReaderPositions(mapOf(target to 4, other to 1)),
+            initialReaderZoomPreferences = encodeReaderZoomPreferences(
+                mapOf(
+                    target to ReaderZoomPreference(ReaderZoomMode.CUSTOM, 1.5f),
+                    other to ReaderZoomPreference(ReaderZoomMode.ACTUAL),
+                ),
+            ),
             initialScoreMetadataOverrides = encodeScoreMetadataOverrides(
                 mapOf(
                     target to ScoreMetadataOverride(title = "旧书名", composer = "旧作曲家"),
@@ -124,6 +134,10 @@ class LibraryDeletionTest {
         assertEquals(mapOf(other to setOf(0, 2)), decodeReaderBookmarks(settings.loadReaderBookmarks()))
         assertEquals(mapOf(other to 1), decodeReaderPositions(settings.loadReaderPositions()))
         assertEquals(
+            mapOf(other to ReaderZoomPreference(ReaderZoomMode.ACTUAL)),
+            decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()),
+        )
+        assertEquals(
             mapOf(other to ScoreMetadataOverride(title = "另一首")),
             decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
         )
@@ -143,6 +157,9 @@ class LibraryDeletionTest {
         val settings = InMemoryScoreAnnotationSettings(
             initialReaderBookmarks = encodeReaderBookmarks(mapOf(only to setOf(1))),
             initialReaderPositions = encodeReaderPositions(mapOf(only to 7)),
+            initialReaderZoomPreferences = encodeReaderZoomPreferences(
+                mapOf(only to ReaderZoomPreference(ReaderZoomMode.WHOLE_PAGE)),
+            ),
             initialScoreMetadataOverrides = encodeScoreMetadataOverrides(
                 mapOf(only to ScoreMetadataOverride(title = "仅此一首")),
             ),
@@ -154,6 +171,7 @@ class LibraryDeletionTest {
 
         assertTrue(decodeReaderBookmarks(settings.loadReaderBookmarks()).isEmpty())
         assertTrue(decodeReaderPositions(settings.loadReaderPositions()).isEmpty())
+        assertTrue(decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()).isEmpty())
         assertTrue(decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()).isEmpty())
         assertTrue(decodeReaderHalfPageSplits(settings.loadHalfPageSplits()).isEmpty())
         assertTrue(decodeRecentlyOpened(settings.loadRecentlyOpened()).isEmpty())

@@ -12,7 +12,7 @@ internal const val READER_MIN_ZOOM = 0.25f
 internal const val READER_MAX_ZOOM = 4f
 internal const val READER_ZOOM_STEP = 1.25f
 
-internal enum class ReaderZoomMode { FIT_WIDTH, WHOLE_PAGE, ACTUAL, CUSTOM }
+enum class ReaderZoomMode { FIT_WIDTH, WHOLE_PAGE, ACTUAL, CUSTOM }
 
 /**
  * R44：看谱「显示选项」里直接可见的三档缩放。

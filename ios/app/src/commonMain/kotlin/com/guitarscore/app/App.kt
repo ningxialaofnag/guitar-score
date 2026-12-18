@@ -854,6 +854,9 @@ private fun GuitarScoreAppContent(
                         if (report.halfPageSplits > 0) {
                             append("、${report.halfPageSplits} 处半页分隔")
                         }
+                        if (report.readerZooms > 0) {
+                            append("、${report.readerZooms} 首的缩放")
+                        }
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }
@@ -3435,16 +3438,28 @@ private fun ReaderScreen(
     }
     // 覆盖层正在落笔（由覆盖层经同步通道通知）：期间禁用翻页按钮，避免掌缘误翻。
     var pointerActive by remember(entry.id) { mutableStateOf(false) }
+    // R69：缩放档按曲记住。显式 --zoom（initialZoom 非 1）仍优先；普通打开从本机偏好
+    // 恢复，若没有记录或明选回「按宽」，看谱就是默认按宽。
+    val storedReaderZoom = remember(entry.id) {
+        decodeReaderZoomPreferences(settings.loadReaderZoomPreferences())[entry.id]
+    }
+    val hasExplicitInitialZoom = kotlin.math.abs(initialZoom - 1f) >= 0.001f
     var readerZoomMode by remember(entry.id) {
         mutableStateOf(
-            if (kotlin.math.abs(initialZoom - 1f) < 0.001f) {
-                ReaderZoomMode.FIT_WIDTH
-            } else {
-                ReaderZoomMode.CUSTOM
+            when {
+                hasExplicitInitialZoom -> ReaderZoomMode.CUSTOM
+                storedReaderZoom != null -> storedReaderZoom.mode
+                else -> ReaderZoomMode.FIT_WIDTH
             },
         )
     }
-    var readerCustomZoom by remember(entry.id) { mutableStateOf(readerClampZoom(initialZoom)) }
+    var readerCustomZoom by remember(entry.id) {
+        mutableStateOf(
+            readerClampZoom(
+                if (hasExplicitInitialZoom) initialZoom else storedReaderZoom?.customZoom ?: 1f,
+            ),
+        )
+    }
     var readerPageSlotSize by remember(entry.id) { mutableStateOf(IntSize.Zero) }
 
     // 指法编辑（T-0305 集成）：宿主私有持有 timeline/session，界面只拿只读投影。
@@ -3669,12 +3684,16 @@ private fun ReaderScreen(
         annotationTool = AnnotationTool.PEN
         annotationHistory = AnnotationHistory()
         pointerActive = false
-        readerZoomMode = if (kotlin.math.abs(initialZoom - 1f) < 0.001f) {
-            ReaderZoomMode.FIT_WIDTH
-        } else {
-            ReaderZoomMode.CUSTOM
+        // R69：加载完成时按曲恢复缩放档；不能在这里无条件重置成按宽，
+        // 否则刚在上面读出的偏好会立即被覆盖。显式 --zoom 仍优先。
+        readerZoomMode = when {
+            hasExplicitInitialZoom -> ReaderZoomMode.CUSTOM
+            storedReaderZoom != null -> storedReaderZoom.mode
+            else -> ReaderZoomMode.FIT_WIDTH
         }
-        readerCustomZoom = readerClampZoom(initialZoom)
+        readerCustomZoom = readerClampZoom(
+            if (hasExplicitInitialZoom) initialZoom else storedReaderZoom?.customZoom ?: 1f,
+        )
         editHost = null
         editMode = initialEdit || initialEditDemo
         editRows = emptyList()
@@ -4612,15 +4631,26 @@ private fun ReaderScreen(
             chromeVisible = (chromeVisible || annotationMode) && !editMode && !practiceMode,
         )
         val readerZoomPercent = readerDisplayPercent(readerChromeFittedZoom, readerSlotWidthPx, readerPageWidthLogical)
+        fun persistReaderZoom(mode: ReaderZoomMode, customZoom: Float = readerCustomZoom) {
+            val current = decodeReaderZoomPreferences(settings.loadReaderZoomPreferences())
+            val next = putReaderZoomPreference(current, entry.id, mode, customZoom)
+            if (next != current) {
+                settings.saveReaderZoomPreferences(encodeReaderZoomPreferences(next))
+            }
+        }
         val applyReaderZoom: (Float) -> Unit = { requested ->
             val next = readerClampZoom(requested)
             if (next != readerCustomZoom || readerZoomMode != ReaderZoomMode.CUSTOM) {
                 readerCustomZoom = next
                 readerZoomMode = ReaderZoomMode.CUSTOM
+                persistReaderZoom(ReaderZoomMode.CUSTOM, next)
             }
         }
         val setReaderZoomMode: (ReaderZoomMode) -> Unit = { mode ->
-            if (mode != readerZoomMode) readerZoomMode = mode
+            if (mode != readerZoomMode) {
+                readerZoomMode = mode
+                persistReaderZoom(mode, readerCustomZoom)
+            }
         }
         LaunchedEffect(readerChromeFittedZoom) { syncBridge.notifyFromViewport(AnnotationSyncEvent.ZOOM) }
 

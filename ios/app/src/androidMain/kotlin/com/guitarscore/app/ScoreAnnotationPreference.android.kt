@@ -112,6 +112,13 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(READER_POSITIONS_KEY, text).apply()
     }
 
+    override fun loadReaderZoomPreferences(): String? =
+        prefs.getString(READER_ZOOM_PREFERENCES_KEY, null)
+
+    override fun saveReaderZoomPreferences(text: String) {
+        prefs.edit().putString(READER_ZOOM_PREFERENCES_KEY, text).apply()
+    }
+
     override fun loadFingeringEditLog(scoreId: String): String? =
         prefs.getString(FINGERING_EDIT_PREFIX + scoreId, null)
 
@@ -219,6 +226,7 @@ private class AndroidScoreAnnotationSettings(
         const val ORIGINAL_PAGE_PREFIX: String = "original_page_"
         const val READER_BOOKMARKS_KEY: String = "score_reader_bookmarks"
         const val READER_POSITIONS_KEY: String = "score_reader_positions"
+        const val READER_ZOOM_PREFERENCES_KEY: String = "score_reader_zoom_preferences"
         const val SCORE_METADATA_OVERRIDES_KEY: String = "score_metadata_overrides"
         const val SETLISTS_KEY: String = "score_setlists"
         const val LIBRARY_SORT_KEY: String = "score_library_sort"

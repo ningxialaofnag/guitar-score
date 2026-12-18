@@ -116,6 +116,14 @@ interface ScoreAnnotationSettings {
     fun saveReaderPositions(text: String) {}
 
     /**
+     * R69：按曲记住的看谱缩放档位（[encodeReaderZoomPreferences] 文本）。
+     * 没设置过或选了默认「按宽」时为空；只保存非默认选择，跨重启保留。
+     */
+    fun loadReaderZoomPreferences(): String? = null
+
+    fun saveReaderZoomPreferences(text: String) {}
+
+    /**
      * R49：这首谱保存下来的指法编辑记录（[encodeFingeringEditLog] 文本）。
      * 没保存过返回 null；读不出来时由 decode 退回空表，不影响看谱。
      *
@@ -291,6 +299,7 @@ class InMemoryScoreAnnotationSettings(
     initialAppearance: AppAppearance = AppAppearance.SYSTEM,
     initialReaderBookmarks: String? = null,
     initialReaderPositions: String? = null,
+    initialReaderZoomPreferences: String? = null,
     initialScoreMetadataOverrides: String? = null,
     initialSetlists: List<Setlist> = emptyList(),
     initialLibrarySort: String = LibrarySort.TITLE.wire,
@@ -323,6 +332,7 @@ class InMemoryScoreAnnotationSettings(
     private val originalPages: MutableMap<String, Int> = initialOriginalPages.toMutableMap()
     private var readerBookmarks: String? = initialReaderBookmarks
     private var readerPositions: String? = initialReaderPositions
+    private var readerZoomPreferences: String? = initialReaderZoomPreferences
     private var scoreMetadataOverrides: String? = initialScoreMetadataOverrides
     private var setlists: String? = if (initialSetlists.isEmpty()) null else encodeSetlists(initialSetlists)
     private var librarySort: String = initialLibrarySort
@@ -428,6 +438,12 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveReaderPositions(text: String) {
         readerPositions = text
+    }
+
+    override fun loadReaderZoomPreferences(): String? = readerZoomPreferences
+
+    override fun saveReaderZoomPreferences(text: String) {
+        readerZoomPreferences = text
     }
 
     override fun loadFingeringEditLog(scoreId: String): String? = fingeringEditLogs[scoreId]

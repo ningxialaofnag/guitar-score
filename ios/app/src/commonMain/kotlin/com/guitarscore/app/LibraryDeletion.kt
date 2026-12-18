@@ -40,6 +40,11 @@ internal fun purgeDeletedScoreTraces(scoreId: String, settings: ScoreAnnotationS
     if (scoreId in positions) {
         settings.saveReaderPositions(encodeReaderPositions(positions - scoreId))
     }
+    // R69：按曲记住的缩放也是该谱的用户数据；同 id 内容再导入不能复活旧缩放。
+    val zooms = decodeReaderZoomPreferences(settings.loadReaderZoomPreferences())
+    if (scoreId in zooms) {
+        settings.saveReaderZoomPreferences(encodeReaderZoomPreferences(zooms - scoreId))
+    }
     val splits = decodeReaderHalfPageSplits(settings.loadHalfPageSplits())
     if (scoreId in splits) {
         settings.saveHalfPageSplits(encodeReaderHalfPageSplits(splits - scoreId))
