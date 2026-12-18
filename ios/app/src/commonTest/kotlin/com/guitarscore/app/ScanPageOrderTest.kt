@@ -3,6 +3,7 @@ package com.guitarscore.app
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 class ScanPageOrderTest {
@@ -71,5 +72,90 @@ class ScanPageOrderTest {
         assertEquals(1, pages.size)
         assertSame(pages, removeScanPage(pages, index = 0))
         assertSame(pages, moveScanPage(pages, fromIndex = 0, toIndex = 0))
+    }
+
+    private fun draft(id: Int, turns: Int = 0) =
+        ScanPageDraft(photo(id), turns)
+
+    @Test
+    fun rotateRightAdvancesQuarterTurnAndWrapsAfterAFullTurn() {
+        val pages = listOf(draft(1), draft(2, turns = 3))
+
+        val once = rotateScanPage(pages, index = 0, clockwiseSteps = 1)
+        assertEquals(1, once[0].quarterTurns)
+        assertEquals(3, once[1].quarterTurns, "只转选中的这一张")
+        assertSame(pages[0].bytes, once[0].bytes, "转向不改字节")
+
+        val wrapped = rotateScanPage(listOf(draft(1, turns = 3)), index = 0, clockwiseSteps = 1)
+        assertEquals(0, wrapped.single().quarterTurns)
+    }
+
+    @Test
+    fun rotateLeftUsesTheSameQuarterTurnStateSpace() {
+        val pages = listOf(draft(1), draft(2, turns = 1))
+
+        val turned = rotateScanPage(pages, index = 1, clockwiseSteps = -1)
+
+        assertEquals(0, turned[1].quarterTurns)
+        assertEquals(3, rotateScanPage(listOf(draft(1)), index = 0, clockwiseSteps = -1).single().quarterTurns)
+        assertEquals(1, rotateScanPage(listOf(draft(1)), index = 0, clockwiseSteps = 5).single().quarterTurns)
+    }
+
+    @Test
+    fun rotateInvalidIndexOrNetZeroTurnsIsTheSameUntouchedList() {
+        val pages = listOf(draft(1), draft(2, turns = 2))
+
+        assertSame(pages, rotateScanPage(pages, index = -1, clockwiseSteps = 1))
+        assertSame(pages, rotateScanPage(pages, index = 2, clockwiseSteps = 1))
+        assertSame(pages, rotateScanPage(pages, index = 0, clockwiseSteps = 0))
+        assertSame(pages, rotateScanPage(pages, index = 0, clockwiseSteps = 4))
+    }
+
+    @Test
+    fun rotationLabelTellsWhichWayThePageWasTurned() {
+        assertNull(scanPageRotationLabel(0))
+        assertEquals("已右转 90°", scanPageRotationLabel(1))
+        assertEquals("已转 180°", scanPageRotationLabel(2))
+        assertEquals("已左转 90°", scanPageRotationLabel(3))
+        assertNull(scanPageRotationLabel(4))
+    }
+
+    @Test
+    fun undoRemovePutsTheSamePageBackAtItsOriginalPosition() {
+        val p1 = draft(1)
+        val p2 = draft(2, turns = 1)
+        val p3 = draft(3)
+        val original = listOf(p1, p2, p3)
+        val removed = RemovedScanPage(1, p2)
+        val after = removeScanPage(original, 1)
+
+        val restored = restoreScanPage(after, removed)
+
+        assertEquals(3, restored.size)
+        assertSame(p1, restored[0])
+        assertSame(p2, restored[1], "恢复的是被移除的同一张，转向保留")
+        assertSame(p3, restored[2])
+        assertEquals(1, restored[1].quarterTurns)
+    }
+
+    @Test
+    fun undoRemoveClampsThePositionIfTheListChangedShape() {
+        val removed = RemovedScanPage(5, draft(9, turns = 3))
+        val current = listOf(draft(1), draft(2))
+
+        val restored = restoreScanPage(current, removed)
+
+        assertEquals(3, restored.size)
+        assertSame(removed.page, restored.last())
+        assertSame(removed.page, restoreScanPage(emptyList(), removed).single())
+    }
+
+    @Test
+    fun rotationListMustMatchThePhotosBeforeArchiving() {
+        val photos = listOf(photo(1), photo(2))
+
+        assertNull(scannedOriginalFromPhotos(photos, listOf(0)))
+        assertNull(scannedOriginalFromPhotos(emptyList(), emptyList()))
+        assertNull(scannedOriginalFromPhotos(listOf(photo(1), ByteArray(0)), listOf(0, 1)))
     }
 }

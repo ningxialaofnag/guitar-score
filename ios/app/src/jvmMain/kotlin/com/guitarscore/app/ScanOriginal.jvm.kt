@@ -5,3 +5,5 @@ package com.guitarscore.app
  * 真正的照片解码/PDF 生成只在 iOS、Android 平台实现。
  */
 actual fun scanPhotosToPdf(jpegPages: List<ByteArray>): ByteArray? = null
+
+actual fun scanPhotosToPdfRotated(jpegPages: List<ByteArray>, quarterTurns: List<Int>): ByteArray? = null

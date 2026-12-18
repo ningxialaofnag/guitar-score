@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
@@ -15,10 +16,15 @@ import kotlin.math.roundToInt
  * 不会把多张未压缩 Bitmap 同时留在内存里。
  * JPEG 由 BitmapFactory 解码（会按 EXIF 方向转正），分析小图长边 ≤1024。
  */
-private fun croppedScanJpeg(jpegBytes: ByteArray): ByteArray? {
+private fun croppedScanJpeg(jpegBytes: ByteArray, quarterTurns: Int): ByteArray? {
     if (jpegBytes.isEmpty()) return null
     return runCatching {
-        val source = BitmapFactory.decodeByteArray(jpegBytes, 0, jpegBytes.size) ?: return@runCatching null
+        val original = BitmapFactory.decodeByteArray(jpegBytes, 0, jpegBytes.size) ?: return@runCatching null
+        val source = rotateScanBitmap(original, quarterTurns)
+        if (source == null) {
+            original.recycle()
+            return@runCatching null
+        }
         val analysisScale = min(1f, ANALYSIS_MAX_PIXELS / max(source.width, source.height).toFloat())
         val analysisWidth = max(1, (source.width * analysisScale).roundToInt())
         val analysisHeight = max(1, (source.height * analysisScale).roundToInt())
@@ -55,7 +61,18 @@ private fun croppedScanJpeg(jpegBytes: ByteArray): ByteArray? {
         } finally {
             if (analysis !== source) analysis.recycle()
             source.recycle()
+            if (source !== original) original.recycle()
         }
+    }.getOrNull()
+}
+
+/** R84：按顺时针 90° 的次数转正已经由 BitmapFactory 应用 EXIF 的位图。 */
+private fun rotateScanBitmap(source: Bitmap, quarterTurns: Int): Bitmap? {
+    val turns = normalizedScanQuarterTurns(quarterTurns)
+    if (turns == 0) return source
+    return runCatching {
+        val matrix = Matrix().apply { postRotate((turns * 90).toFloat()) }
+        Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
     }.getOrNull()
 }
 
@@ -72,12 +89,20 @@ private fun analysisLimitReached(analysisWidth: Int, analysisHeight: Int, width:
  * 任何一页读不出来都拒绝整份输出，不保存只有前几页的半本原谱。
  */
 actual fun scanPhotosToPdf(jpegPages: List<ByteArray>): ByteArray? {
+    return scanPhotosToPdfRotated(jpegPages, List(jpegPages.size) { 0 })
+}
+
+actual fun scanPhotosToPdfRotated(
+    jpegPages: List<ByteArray>,
+    quarterTurns: List<Int>,
+): ByteArray? {
     if (jpegPages.isEmpty() || jpegPages.any { it.isEmpty() }) return null
+    if (quarterTurns.size != jpegPages.size) return null
     return runCatching {
         val document = PdfDocument()
         try {
             for ((index, jpegBytes) in jpegPages.withIndex()) {
-                val croppedJpeg = croppedScanJpeg(jpegBytes) ?: return@runCatching null
+                val croppedJpeg = croppedScanJpeg(jpegBytes, quarterTurns[index]) ?: return@runCatching null
                 if (!appendPdfPage(document, index + 1, croppedJpeg)) return@runCatching null
             }
             val out = ByteArrayOutputStream()

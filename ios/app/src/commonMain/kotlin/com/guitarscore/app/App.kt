@@ -608,9 +608,11 @@ private fun GuitarScoreAppContent(
     // T-0507：识别导入来源选择（文件/相册/相机）与来源错误提示。
     var importChooser by remember { mutableStateOf(initialImportChooser || initialImportSource != null) }
     var importError by remember { mutableStateOf<String?>(null) }
-    // R83：相册多选的扫描照片先停在这一步确认页序/移除拍坏的页，确认后才裁边归档。
+    // R83/R84：扫描照片先停在这一步确认页序、转向、移除拍坏的页，确认后才裁边归档。
     // 这里只存还没来得及保存的照片；取消或保存后立即清掉，不污染原谱库。
-    var pendingScanPhotos by remember { mutableStateOf<List<ByteArray>?>(null) }
+    var pendingScanPhotos by remember { mutableStateOf<List<ScanPageDraft>?>(null) }
+    // 只保留最近一次移除：撤销后清空，再移除一张则替换。
+    var lastRemovedScanPage by remember { mutableStateOf<RemovedScanPage?>(null) }
     // 路线 §7.2 / ADR-044：谱面标注层级偏好（默认 PERFORMANCE，可在设置或看谱工具栏切换）。
     val annotationSettings = remember { platformScoreAnnotationSettings() }
     // R38：A4 参考音高与手选弦是本机偏好；默认 440 Hz + 自动选弦，坏值由解码器回退。
@@ -1021,7 +1023,10 @@ private fun GuitarScoreAppContent(
             selectedId != null || showSetlists,
     ) {
         when {
-            pendingScanPhotos != null -> pendingScanPhotos = null
+            pendingScanPhotos != null -> {
+                pendingScanPhotos = null
+                lastRemovedScanPage = null
+            }
             guideVisible -> closeGuide()
             pendingOmrLeave != null -> pendingOmrLeave = null
             tunerOpen -> tunerOpen = false
@@ -2070,9 +2075,9 @@ private fun GuitarScoreAppContent(
         selectedId = next.id
     }
 
-    // R83：页序确认后（以及相机/只选一张的既有入口）共用的归档动作。
-    // 输入顺序就是 PDF 页序；裁剪/写 PDF 在后台线程完成，整批成功后才进入原谱库。
-    val archiveScannedPhotos: (List<ByteArray>) -> Unit = archive@{ photos ->
+    // R84：照片顺序就是 PDF 页序；每张的转向随照片一起进裁剪与写 PDF。
+    // 确认页（相册、相机与单张）走这里；整批成功后才进入原谱库。
+    val archiveScannedPhotos: (List<ScanPageDraft>) -> Unit = archive@{ photos ->
         if (photos.isEmpty()) return@archive
         libraryError = null
         libraryExportFailed = false
@@ -2085,7 +2090,10 @@ private fun GuitarScoreAppContent(
             try {
                 val fileName = nextScannedOriginalName(originalEntries.map { it.name })
                 val scanned = withContext(Dispatchers.Default) {
-                    scannedOriginalFromPhotos(photos)
+                    scannedOriginalFromPhotos(
+                        photos.map { it.bytes },
+                        photos.map { it.quarterTurns },
+                    )
                 }
                 if (scanned == null) {
                     libraryExportFailed = true
@@ -2286,14 +2294,9 @@ private fun GuitarScoreAppContent(
                     pickRecognitionPhotos { result ->
                         when (result) {
                             is RecognitionPhotosPickResult.Picked -> {
-                                val photos = result.files.map { it.bytes }
-                                if (photos.size > 1) {
-                                    // R83：多张先给页序预览，不在选择器确认后直接写 PDF。
-                                    pendingScanPhotos = photos
-                                } else {
-                                    // 只选一张保持原来的直达路径，不增加一步确认。
-                                    archiveScannedPhotos(photos)
-                                }
+                                // R84：相册的每一批（含只选一张）都先到确认页；单张也要能转向。
+                                pendingScanPhotos = result.files.map { ScanPageDraft(it.bytes) }
+                                lastRemovedScanPage = null
                             }
                             RecognitionPhotosPickResult.Cancelled -> Unit
                             is RecognitionPhotosPickResult.Unavailable -> {
@@ -2309,8 +2312,11 @@ private fun GuitarScoreAppContent(
                 } else {
                     pickRecognitionSource(source) { result ->
                         when (result) {
-                            is RecognitionPickResult.Picked ->
-                                archiveScannedPhotos(listOf(result.file.bytes))
+                            is RecognitionPickResult.Picked -> {
+                                // 相机一次一张，也先给确认页，让拍好的这一张能转向后再保存。
+                                pendingScanPhotos = listOf(ScanPageDraft(result.file.bytes))
+                                lastRemovedScanPage = null
+                            }
                             RecognitionPickResult.Cancelled -> Unit
                             is RecognitionPickResult.Unavailable -> {
                                 libraryExportFailed = true
@@ -2611,8 +2617,8 @@ private fun GuitarScoreAppContent(
         )
     }
 
-    // R83：多张相册照片进入保存前的页序确认。全屏盖在曲库上，底下的按钮不可误触；
-    // 确认后走同一个 archiveScannedPhotos（裁边、写多页 PDF、入原谱库）。
+    // R83/R84：相册多张、单张与相机照片进入保存前的页序确认。全屏盖在曲库上，
+    // 底下的按钮不可误触；确认后走同一个 archiveScannedPhotos（按顺序转向、裁边、写 PDF）。
     if (pendingScanPhotos != null) {
         Box(
             modifier = Modifier
@@ -2627,17 +2633,37 @@ private fun GuitarScoreAppContent(
                 onMove = { from, to ->
                     pendingScanPhotos = pendingScanPhotos?.let { moveScanPage(it, from, to) }
                 },
+                onRotate = { index, clockwiseSteps ->
+                    pendingScanPhotos = pendingScanPhotos?.let { rotateScanPage(it, index, clockwiseSteps) }
+                },
                 onRemove = { index ->
-                    pendingScanPhotos = pendingScanPhotos?.let { removeScanPage(it, index) }
+                    val current = pendingScanPhotos
+                    if (current != null && index in current.indices && current.size > 1) {
+                        lastRemovedScanPage = RemovedScanPage(index, current[index])
+                        pendingScanPhotos = removeScanPage(current, index)
+                    }
+                },
+                canUndoRemove = lastRemovedScanPage != null,
+                onUndoRemove = {
+                    val current = pendingScanPhotos
+                    val removed = lastRemovedScanPage
+                    if (current != null && removed != null) {
+                        pendingScanPhotos = restoreScanPage(current, removed)
+                        lastRemovedScanPage = null
+                    }
                 },
                 onConfirm = {
                     val photos = pendingScanPhotos
                     if (photos != null) {
                         pendingScanPhotos = null
+                        lastRemovedScanPage = null
                         archiveScannedPhotos(photos)
                     }
                 },
-                onCancel = { pendingScanPhotos = null },
+                onCancel = {
+                    pendingScanPhotos = null
+                    lastRemovedScanPage = null
+                },
             )
         }
     }

@@ -9,7 +9,11 @@ import kotlinx.cinterop.usePinned
 import platform.CoreGraphics.CGBitmapContextCreate
 import platform.CoreGraphics.CGColorSpaceCreateDeviceRGB
 import platform.CoreGraphics.CGContextDrawImage
+import platform.CoreGraphics.CGContextRestoreGState
+import platform.CoreGraphics.CGContextRotateCTM
+import platform.CoreGraphics.CGContextSaveGState
 import platform.CoreGraphics.CGContextRelease
+import platform.CoreGraphics.CGContextTranslateCTM
 import platform.CoreGraphics.CGImageAlphaInfo
 import platform.CoreGraphics.CGImageCreateWithImageInRect
 import platform.CoreGraphics.CGRectMake
@@ -25,6 +29,7 @@ import platform.UIKit.UIGraphicsPDFRenderer
 import platform.UIKit.drawInRect
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.PI
 import kotlin.math.roundToInt
 
 /**
@@ -32,11 +37,11 @@ import kotlin.math.roundToInt
  * 像素读取用 CoreGraphics 位图上下文，PDF 用 UIGraphicsPDFRenderer 按页序写 A4。
  * 所有 Draw/Image 操作都在 UIGraphicsImageRenderer / PDFRenderer 上进行，可在后台线程调用。
  */
-private fun preparedScanImage(jpegBytes: ByteArray): UIImage? {
+private fun preparedScanImage(jpegBytes: ByteArray, quarterTurns: Int): UIImage? {
     if (jpegBytes.isEmpty()) return null
     return runCatching {
         val data = nsDataFromBytes(jpegBytes) ?: return null
-        val photo = UIImage(data = data)
+        val photo = rotateScanUIImage(UIImage(data = data), quarterTurns) ?: return null
         val (width, height) = photo.size.useContents { width to height }
         if (width <= 0.0 || height <= 0.0) return null
 
@@ -94,12 +99,67 @@ private fun preparedScanImage(jpegBytes: ByteArray): UIImage? {
 }
 
 /**
+ * R84：把一张照片先按 EXIF 转正，再按要求顺时针转 90° 的整数倍。
+ *
+ * `UIImage.drawInRect` 处理 EXIF；UIGraphicsImageRenderer 的坐标原点是左上角
+ * （y 向下），所以正角度的 CTM 旋转在屏幕上是顺时针。返回的图像方向为 up，
+ * 后面共用同一份自动裁边（转正后再找纸边）与 PDF 绘制。
+ */
+private fun rotateScanUIImage(image: UIImage, quarterTurns: Int): UIImage? {
+    val turns = normalizedScanQuarterTurns(quarterTurns)
+    if (turns == 0) return image
+    return runCatching {
+        val (width, height) = image.size.useContents { width to height }
+        if (width <= 0.0 || height <= 0.0) return null
+        val normalized = renderUIImage(image, width, height)
+        val swap = turns % 2 == 1
+        val outWidth = if (swap) height else width
+        val outHeight = if (swap) width else height
+        val format = UIGraphicsImageRendererFormat()
+        format.scale = 1.0
+        format.opaque = true
+        val renderer = UIGraphicsImageRenderer(
+            size = CGSizeMake(outWidth, outHeight),
+            format = format,
+        )
+        renderer.imageWithActions { context ->
+            val cg = context?.CGContext ?: return@imageWithActions
+            CGContextSaveGState(cg)
+            when (turns) {
+                1 -> {
+                    CGContextTranslateCTM(cg, outWidth, 0.0)
+                    CGContextRotateCTM(cg, PI / 2.0)
+                }
+                2 -> {
+                    CGContextTranslateCTM(cg, outWidth, outHeight)
+                    CGContextRotateCTM(cg, PI)
+                }
+                else -> {
+                    CGContextTranslateCTM(cg, 0.0, outHeight)
+                    CGContextRotateCTM(cg, -PI / 2.0)
+                }
+            }
+            normalized.drawInRect(CGRectMake(0.0, 0.0, width, height))
+            CGContextRestoreGState(cg)
+        }
+    }.getOrNull()
+}
+
+/**
  * 每一张照片各占 A4 一页，按入参顺序排列；图像等比适配并居中，四周留 24pt 白边
  * （PDF 可打印、可缩略图预览）。逐页解码和释放图像，不把整本多页谱的全尺寸位图
  * 同时留在内存里；任何一页读不出来都拒绝整份输出，避免保存半本谱。
  */
 actual fun scanPhotosToPdf(jpegPages: List<ByteArray>): ByteArray? {
+    return scanPhotosToPdfRotated(jpegPages, List(jpegPages.size) { 0 })
+}
+
+actual fun scanPhotosToPdfRotated(
+    jpegPages: List<ByteArray>,
+    quarterTurns: List<Int>,
+): ByteArray? {
     if (jpegPages.isEmpty() || jpegPages.any { it.isEmpty() }) return null
+    if (quarterTurns.size != jpegPages.size) return null
     val pageWidth = 595.0
     val pageHeight = 842.0
     val margin = 24.0
@@ -107,10 +167,10 @@ actual fun scanPhotosToPdf(jpegPages: List<ByteArray>): ByteArray? {
         var failed = false
         val renderer = UIGraphicsPDFRenderer(bounds = CGRectMake(0.0, 0.0, pageWidth, pageHeight))
         val pdf = renderer.PDFDataWithActions { context ->
-            for (jpegBytes in jpegPages) {
+            for ((pageIndex, jpegBytes) in jpegPages.withIndex()) {
                 if (failed) break
                 autoreleasepool {
-                    val target = preparedScanImage(jpegBytes)
+                    val target = preparedScanImage(jpegBytes, quarterTurns[pageIndex])
                     if (target == null) {
                         failed = true
                         return@autoreleasepool

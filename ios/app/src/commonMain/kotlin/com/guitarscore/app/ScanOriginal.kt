@@ -162,12 +162,28 @@ internal fun nextScannedOriginalName(existingNames: List<String>): String {
 expect fun scanPhotosToPdf(jpegPages: List<ByteArray>): ByteArray?
 
 /**
+ * R84：与 [scanPhotosToPdf] 相同的多页扫描管线，但每页先按 [quarterTurns] 的
+ * 顺时针 90° 次数转正，再做自动裁边。旋转发生在布料检测和写入 PDF 之前，
+ * 所以裁边和纸面方向一起正确；任一张读不出来仍整份拒绝。
+ */
+expect fun scanPhotosToPdfRotated(jpegPages: List<ByteArray>, quarterTurns: List<Int>): ByteArray?
+
+/**
  * 整个扫描归档流程：一张或多张照片 → 一份多页 PDF → 可读文件名。
  * 空列表或任一张为空都明确失败，由界面提示重新选择或改用文件导入。
  */
 fun scannedOriginalFromPhotos(jpegPages: List<ByteArray>): ScannedOriginal? {
+    return scannedOriginalFromPhotos(jpegPages, List(jpegPages.size) { 0 })
+}
+
+/**
+ * R84：照片列表 + 每张转向的归档入口。转向列表必须与照片一一对应；
+ * 数量不符、空页或平台读取失败都返回 null，不产生半份原谱。
+ */
+fun scannedOriginalFromPhotos(jpegPages: List<ByteArray>, quarterTurns: List<Int>): ScannedOriginal? {
     if (jpegPages.isEmpty() || jpegPages.any { it.isEmpty() }) return null
-    val pdf = runCatching { scanPhotosToPdf(jpegPages) }.getOrNull() ?: return null
+    if (quarterTurns.size != jpegPages.size) return null
+    val pdf = runCatching { scanPhotosToPdfRotated(jpegPages, quarterTurns) }.getOrNull() ?: return null
     if (pdf.isEmpty()) return null
     return ScannedOriginal(scannedPdfName(pdf), pdf)
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -46,11 +48,11 @@ import kotlinx.coroutines.withContext
  * R83：相册多选后的页序确认只改「将要保存的照片列表」，不会碰原谱库。
  * 越界或原地移动返回原列表，避免一次无意的按钮点击改变相机/相册选中的照片。
  */
-internal fun moveScanPage(
-    pages: List<ByteArray>,
+internal fun <T> moveScanPage(
+    pages: List<T>,
     fromIndex: Int,
     toIndex: Int,
-): List<ByteArray> {
+): List<T> {
     if (fromIndex !in pages.indices || toIndex !in pages.indices || fromIndex == toIndex) {
         return pages
     }
@@ -64,9 +66,66 @@ internal fun moveScanPage(
  * 移除预览里拍坏的一页。最后一页不允许在预览里删掉：至少保留一张才能保存；
  * 想全部重选应直接取消回曲库，再走「扫描原谱」。
  */
-internal fun removeScanPage(pages: List<ByteArray>, index: Int): List<ByteArray> {
+internal fun <T> removeScanPage(pages: List<T>, index: Int): List<T> {
     if (index !in pages.indices || pages.size <= 1) return pages
     return pages.filterIndexed { position, _ -> position != index }
+}
+
+/**
+ * R84：还没保存的一张扫描照片，以及它在确认页里的转向。
+ *
+ * [quarterTurns] 是顺时针的 90° 次数，只取 0..3：1 = 右转 90°，2 = 180°，3 = 左转 90°。
+ * 转向只影响这一张的最终 PDF，不改相册原照片，也不改已归档的原谱。
+ */
+internal data class ScanPageDraft(
+    val bytes: ByteArray,
+    val quarterTurns: Int = 0,
+)
+
+/** 刚移除的一页和它原来的位置，用于在确认页里撤销移除。 */
+internal data class RemovedScanPage(val index: Int, val page: ScanPageDraft)
+
+internal fun normalizedScanQuarterTurns(turns: Int): Int = ((turns % 4) + 4) % 4
+
+/**
+ * 把确认页中第 [index] 张顺时针转 [clockwiseSteps] 个 90°。
+ * 越界或净变化为 0 时返回原列表，顺序、其它照片和已存档内容都不动。
+ */
+internal fun rotateScanPage(
+    pages: List<ScanPageDraft>,
+    index: Int,
+    clockwiseSteps: Int,
+): List<ScanPageDraft> {
+    if (index !in pages.indices) return pages
+    val delta = normalizedScanQuarterTurns(clockwiseSteps)
+    if (delta == 0) return pages
+    val page = pages[index]
+    val next = normalizedScanQuarterTurns(page.quarterTurns + delta)
+    if (next == page.quarterTurns) return pages
+    return pages.mapIndexed { position, item ->
+        if (position == index) item.copy(quarterTurns = next) else item
+    }
+}
+
+/** 把刚才移除的一页放回原位置；列表若已变化，位置夹到当前范围内。 */
+internal fun restoreScanPage(
+    pages: List<ScanPageDraft>,
+    removed: RemovedScanPage,
+): List<ScanPageDraft> {
+    val at = removed.index.coerceIn(0, pages.size)
+    return buildList(pages.size + 1) {
+        addAll(pages.take(at))
+        add(removed.page)
+        addAll(pages.drop(at))
+    }
+}
+
+/** 预览卡片上的短标记，让转向不只用倾斜的缩略图来猜。 */
+internal fun scanPageRotationLabel(quarterTurns: Int): String? = when (normalizedScanQuarterTurns(quarterTurns)) {
+    1 -> "已右转 90°"
+    2 -> "已转 180°"
+    3 -> "已左转 90°"
+    else -> null
 }
 
 /**
@@ -78,9 +137,12 @@ internal fun removeScanPage(pages: List<ByteArray>, index: Int): List<ByteArray>
  */
 @Composable
 internal fun ScanPagesReviewScreen(
-    pages: List<ByteArray>,
+    pages: List<ScanPageDraft>,
     onMove: (from: Int, to: Int) -> Unit,
+    onRotate: (index: Int, clockwiseSteps: Int) -> Unit,
     onRemove: (index: Int) -> Unit,
+    canUndoRemove: Boolean,
+    onUndoRemove: () -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -98,7 +160,7 @@ internal fun ScanPagesReviewScreen(
         )
         Spacer(Modifier.height(6.dp))
         BasicText(
-            text = "共 ${pages.size} 张。这里从 1 开始就是原谱的页序；用「前移」「后移」调整，拍坏的可以移除。保存时每张会自动裁掉纸外背景。",
+            text = "共 ${pages.size} 张。这里从 1 开始就是原谱的页序；用「前移」「后移」调整，倒着的照片用「左转」「右转」转正，拍坏的可以移除（移除后可撤销）。保存时每张会自动裁掉纸外背景。",
             style = TextStyle(fontSize = 14.sp, color = MUTED, lineHeight = 20.sp),
         )
         Spacer(Modifier.height(14.dp))
@@ -113,13 +175,14 @@ internal fun ScanPagesReviewScreen(
         ) {
             itemsIndexed(
                 items = pages,
-                key = { _, bytes -> bytes },
-            ) { index, bytes ->
+                key = { _, page -> page.bytes },
+            ) { index, page ->
                 ScanReviewPageCard(
                     index = index,
-                    bytes = bytes,
+                    page = page,
                     count = pages.size,
                     onMove = onMove,
+                    onRotate = onRotate,
                     onRemove = onRemove,
                 )
             }
@@ -131,6 +194,13 @@ internal fun ScanPagesReviewScreen(
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
             )
             Spacer(Modifier.weight(1f))
+            ScanReviewButton(
+                label = "撤销移除",
+                enabled = canUndoRemove,
+                description = "撤销刚才的移除",
+                onClick = onUndoRemove,
+            )
+            Spacer(Modifier.size(8.dp))
             ScanReviewButton(label = "取消", onClick = onCancel)
             Spacer(Modifier.size(10.dp))
             ScanReviewButton(
@@ -146,16 +216,19 @@ internal fun ScanPagesReviewScreen(
 @Composable
 private fun ScanReviewPageCard(
     index: Int,
-    bytes: ByteArray,
+    page: ScanPageDraft,
     count: Int,
     onMove: (from: Int, to: Int) -> Unit,
+    onRotate: (index: Int, clockwiseSteps: Int) -> Unit,
     onRemove: (index: Int) -> Unit,
 ) {
     val shape = RoundedCornerShape(14.dp)
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, key1 = bytes) {
+    val quarterTurns = normalizedScanQuarterTurns(page.quarterTurns)
+    val rotationLabel = scanPageRotationLabel(quarterTurns)
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, key1 = page.bytes) {
         value = withContext(Dispatchers.Default) {
             runCatching {
-                renderOriginalPageForDisplay(bytes, "scan-photo.jpg", 0, 768).bitmap
+                renderOriginalPageForDisplay(page.bytes, "scan-photo.jpg", 0, 768).bitmap
             }.getOrNull()
         }
     }
@@ -179,6 +252,13 @@ private fun ScanReviewPageCard(
                     style = TextStyle(fontSize = 11.sp, color = MUTED),
                 )
             }
+            if (rotationLabel != null) {
+                Spacer(Modifier.size(8.dp))
+                BasicText(
+                    text = rotationLabel,
+                    style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = ACCENT),
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
         Box(
@@ -191,18 +271,60 @@ private fun ScanReviewPageCard(
         ) {
             val image = bitmap
             if (image != null) {
-                Image(
-                    bitmap = image,
-                    contentDescription = "第 ${index + 1} 页照片预览",
+                BoxWithConstraints(
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Fit,
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // 先按原图比例算 Fit 后的尺寸；转动后仍要留在预览框内，
+                    // 否则横过来的照片会被卡片左右裁掉一截。
+                    val imageAspect = image.width.toFloat() / image.height.coerceAtLeast(1).toFloat()
+                    val boxWidth = maxWidth.value.coerceAtLeast(1f)
+                    val boxHeight = maxHeight.value.coerceAtLeast(1f)
+                    val fitWidth = minOf(boxWidth, boxHeight * imageAspect)
+                    val fitHeight = fitWidth / imageAspect
+                    val turned = quarterTurns % 2 != 0
+                    val turnedWidth = if (turned) fitHeight else fitWidth
+                    val turnedHeight = if (turned) fitWidth else fitHeight
+                    val fitScale = minOf(1f, boxWidth / turnedWidth, boxHeight / turnedHeight)
+                    Image(
+                        bitmap = image,
+                        contentDescription = "第 ${index + 1} 页照片预览" +
+                            (rotationLabel?.let { "，$it" } ?: ""),
+                        modifier = Modifier
+                            .size(fitWidth.dp, fitHeight.dp)
+                            .graphicsLayer {
+                                rotationZ = quarterTurns * 90f
+                                scaleX = fitScale
+                                scaleY = fitScale
+                            },
+                        contentScale = ContentScale.Fit,
+                    )
+                }
             } else {
                 BasicText(
                     text = "正在显示预览…",
                     style = TextStyle(fontSize = 13.sp, color = MUTED),
                 )
             }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ScanReviewButton(
+                label = "左转",
+                description = "第 ${index + 1} 页，向左转",
+                modifier = Modifier.weight(1f),
+                onClick = { onRotate(index, -1) },
+            )
+            ScanReviewButton(
+                label = "右转",
+                description = "第 ${index + 1} 页，向右转",
+                modifier = Modifier.weight(1f),
+                onClick = { onRotate(index, 1) },
+            )
         }
         Spacer(Modifier.height(8.dp))
         Row(
