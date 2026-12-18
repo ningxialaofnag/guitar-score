@@ -165,4 +165,38 @@ class OriginalViewerGestureTest {
         )
         assertEquals(OriginalViewerZoomAnchor(37, 81), anchored)
     }
+
+    @Test
+    fun plusButtonKeepsTheScreenCenterInsteadOfTopLeft() {
+        // 100% 整页居中时视口中心是页面中心；点一次 ＋ 到 125% 后，原中心仍留在中心。
+        val atFit = originalViewerCenterZoomAnchor(
+            viewportWidth = 1000f,
+            viewportHeight = 1500f,
+            imageWidth = 1000,
+            imageHeight = 1400,
+            startZoom = 1f,
+            startScrollX = 0,
+            startScrollY = 0,
+            newZoom = 1.25f,
+        )
+        assertEquals(125, atFit.x)
+        // 整页时页面上下有 50 px 留白；放大后页面中心落在视口中心，y 也是 125。
+        assertEquals(125, atFit.y)
+        assertEquals(500f * 1.25f, atFit.x + 500f, 0.01f)
+        assertEquals(700f * 1.25f, atFit.y + 750f, 0.01f)
+
+        // 已放大并滚动后再点 ＋：用当前滚动量为起点，不跳回左上角。
+        val fromScrolled = originalViewerCenterZoomAnchor(
+            viewportWidth = 1000f,
+            viewportHeight = 1500f,
+            imageWidth = 1000,
+            imageHeight = 1400,
+            startZoom = 1.25f,
+            startScrollX = 125,
+            startScrollY = 125,
+            newZoom = 1.5625f,
+        )
+        assertEquals(281, fromScrolled.x)
+        assertEquals(344, fromScrolled.y)
+    }
 }

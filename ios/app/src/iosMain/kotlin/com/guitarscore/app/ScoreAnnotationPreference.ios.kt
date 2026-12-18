@@ -115,6 +115,13 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = ORIGINAL_ZOOM_PREFERENCES_KEY)
     }
 
+    override fun loadOriginalScrollPreferences(): String? =
+        defaults.stringForKey(ORIGINAL_SCROLL_PREFERENCES_KEY)
+
+    override fun saveOriginalScrollPreferences(text: String) {
+        defaults.setObject(text, forKey = ORIGINAL_SCROLL_PREFERENCES_KEY)
+    }
+
     override fun loadReaderBookmarks(): String? = defaults.stringForKey(READER_BOOKMARKS_KEY)
 
     override fun saveReaderBookmarks(text: String) {
@@ -257,6 +264,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val READER_POSITIONS_KEY: String = "com.guitarscore.reader.positions"
         const val READER_ZOOM_PREFERENCES_KEY: String = "com.guitarscore.reader.zoomPreferences"
         const val ORIGINAL_ZOOM_PREFERENCES_KEY: String = "com.guitarscore.original.zoomPreferences"
+        const val ORIGINAL_SCROLL_PREFERENCES_KEY: String = "com.guitarscore.original.scrollPreferences"
         const val SCORE_METADATA_OVERRIDES_KEY: String = "com.guitarscore.score.metadata"
         const val SETLISTS_KEY: String = "com.guitarscore.setlists"
         const val LIBRARY_SORT_KEY: String = "com.guitarscore.library.sort"

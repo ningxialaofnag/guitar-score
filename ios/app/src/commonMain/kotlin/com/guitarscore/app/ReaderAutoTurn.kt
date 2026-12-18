@@ -78,3 +78,16 @@ internal fun readerAutoTurnEligible(
 ): Boolean =
     seconds != null && appForeground && documentReady && !loading && !playing &&
         !audioTrackPlaying && !audioTrackRecording && !performanceMode && pureReading
+
+/**
+ * R73：根作用域盖在指法谱上的浮层。这些浮层打开期间看谱页仍留在组合里，
+ * 所以必须显式告诉 ReaderScreen「现在不是纯读谱」：自动翻页、隐形点按和踏板
+ * 都应暂停，不能只挡住触摸却让计时器继续走。
+ */
+internal fun readerBlockingOverlayVisible(
+    recognitionQueueVisible: Boolean,
+    originalVisible: Boolean,
+    tunerVisible: Boolean,
+    metronomeVisible: Boolean,
+): Boolean =
+    recognitionQueueVisible || originalVisible || tunerVisible || metronomeVisible

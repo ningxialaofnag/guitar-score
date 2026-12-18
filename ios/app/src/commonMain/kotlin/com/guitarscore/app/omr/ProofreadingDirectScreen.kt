@@ -997,6 +997,7 @@ internal fun DirectProofreadingPanel(
     onSetTimeSignature: (Int, Int, Int) -> Unit,
     onFillMeasureGap: (Int) -> Unit,
     onToggleAutoRepair: () -> Unit,
+    onToggleAck: (Issue) -> Unit,
     onDeleteNote: (String) -> Unit,
     onSplitMeasure: (Int, Long) -> Unit,
     onMergeMeasure: (Int) -> Unit,
@@ -1018,6 +1019,11 @@ internal fun DirectProofreadingPanel(
     val errorIssues = remember(model) { model.issues.filter { it.severity == IssueSeverity.ERROR } }
     val events = remember(score) { scoreEventsById(score) }
     val spots = remember(errorIssues, score) { buildErrorSpots(errorIssues, score) }
+    // R73 走查阻断：确认保留是「已看过、仍按识别结果保存」的开关。旧版校对页有
+    // 每条的确认按钮；直接校对页重做时把入口丢了，导致有 1 处错就永远点不了保存。
+    val unresolvedSpots = spots.count { spot ->
+        spot.issues.any { issueKey(it) !in state.acknowledged }
+    }
     // 排版/指法求解在后台重建；重建期间沿用旧布局（红标立即跟校验变化）。
     var render by remember(model.decoded) { mutableStateOf<DirectRender?>(null) }
     var renderError by remember(model.decoded) { mutableStateOf<String?>(null) }
@@ -1362,6 +1368,7 @@ internal fun DirectProofreadingPanel(
                     measureErrorFor = measureErrorFor,
                     spots = spots,
                     currentSpot = currentSpot,
+                    onToggleAck = onToggleAck,
                     scrollRequest = scrollRequest,
                     touchRadiusPx = 22.dp,
                     onTapNote = tapNote,
@@ -1399,6 +1406,7 @@ internal fun DirectProofreadingPanel(
                 )
                 DirectErrorRail(
                     count = spots.size,
+                    remaining = unresolvedSpots,
                     onPrev = { stepError(-1) },
                     onNext = { stepError(1) },
                     modifier = Modifier.width(210.dp),
@@ -1416,6 +1424,7 @@ internal fun DirectProofreadingPanel(
                 ) {
                     DirectErrorRailContent(
                         count = spots.size,
+                        remaining = unresolvedSpots,
                         onPrev = { stepError(-1) },
                         onNext = { stepError(1) },
                         modifier = Modifier.weight(1f),
@@ -1447,6 +1456,7 @@ internal fun DirectProofreadingPanel(
                     measureErrorFor = measureErrorFor,
                     spots = spots,
                     currentSpot = currentSpot,
+                    onToggleAck = onToggleAck,
                     scrollRequest = scrollRequest,
                     touchRadiusPx = 24.dp,
                     onTapNote = tapNote,
@@ -1814,7 +1824,11 @@ private fun DirectAutoRepairBanner(
 // ── 侧栏一行 ─────────────────────────────────────────────────────────────────
 
 @Composable
-private fun DirectIssueExplanationCard(explanation: DirectIssueExplanation) {
+private fun DirectIssueExplanationCard(
+    explanation: DirectIssueExplanation,
+    acknowledged: Boolean,
+    onToggleAcknowledged: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1853,12 +1867,31 @@ private fun DirectIssueExplanationCard(explanation: DirectIssueExplanation) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DirectChip(
+                text = if (acknowledged) "取消确认" else "确认保留",
+                selected = acknowledged,
+            ) { onToggleAcknowledged() }
+            if (acknowledged) {
+                BasicText(
+                    text = "已确认：这处不改，保存时按现在的谱面保留",
+                    style = TextStyle(fontSize = 11.sp, color = SOFT_FG),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun DirectErrorRail(
     count: Int,
+    remaining: Int = count,
     onPrev: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1869,13 +1902,14 @@ private fun DirectErrorRail(
             .background(CARD)
             .padding(horizontal = 8.dp, vertical = 14.dp),
     ) {
-        DirectErrorRailContent(count = count, onPrev = onPrev, onNext = onNext)
+        DirectErrorRailContent(count = count, remaining = remaining, onPrev = onPrev, onNext = onNext)
     }
 }
 
 @Composable
 private fun DirectErrorRailContent(
     count: Int,
+    remaining: Int = count,
     onPrev: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1896,10 +1930,17 @@ private fun DirectErrorRailContent(
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(ERROR))
+                Box(
+                    Modifier.size(8.dp).clip(CircleShape)
+                        .background(if (remaining == 0) SUCCESS else ERROR),
+                )
                 BasicText(
-                    text = "$count 处需要确认",
-                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ERROR),
+                    text = if (remaining == 0) "$count 处已确认" else "$remaining 处需要确认",
+                    style = TextStyle(
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (remaining == 0) SUCCESS else ERROR,
+                    ),
                     maxLines = 1,
                 )
             }
@@ -2130,6 +2171,7 @@ private fun DirectScorePanel(
     measureErrorFor: Int?,
     spots: List<ErrorSpot>,
     currentSpot: ErrorSpot?,
+    onToggleAck: (Issue) -> Unit,
     scrollRequest: Int,
     touchRadiusPx: androidx.compose.ui.unit.Dp,
     onTapNote: (String, Int?) -> Unit,
@@ -2213,6 +2255,19 @@ private fun DirectScorePanel(
     val currentSpotExplanation = remember(currentSpot, score) {
         currentSpot?.let { explainDirectIssues(it.issues, score) }
     }
+    val currentSpotAllAcknowledged = currentSpot?.issues?.isNotEmpty() == true &&
+        currentSpot.issues.all { issueKey(it) in state.acknowledged }
+    val toggleCurrentSpotAck: () -> Unit = {
+        val spot = currentSpot
+        if (spot != null) {
+            val targets = if (currentSpotAllAcknowledged) {
+                spot.issues
+            } else {
+                spot.issues.filter { issueKey(it) !in state.acknowledged }
+            }
+            targets.forEach(onToggleAck)
+        }
+    }
 
     Box(
         modifier = modifier
@@ -2256,7 +2311,11 @@ private fun DirectScorePanel(
             }
             if (currentSpotExplanation != null) {
                 Spacer(Modifier.height(5.dp))
-                DirectIssueExplanationCard(currentSpotExplanation)
+                DirectIssueExplanationCard(
+                    explanation = currentSpotExplanation,
+                    acknowledged = currentSpotAllAcknowledged,
+                    onToggleAcknowledged = toggleCurrentSpotAck,
+                )
             }
             Spacer(Modifier.height(6.dp))
             Box(

@@ -255,6 +255,7 @@ internal fun ProofreadingScreen(
                     onSetTimeSignature = onSetTimeSignature,
                     onFillMeasureGap = onFillMeasureGap,
                     onToggleAutoRepair = onToggleAutoRepair,
+                    onToggleAck = onToggleAck,
                     onDeleteNote = onDeleteNote,
                     onSplitMeasure = onSplitMeasure,
                     onMergeMeasure = onMergeMeasure,

@@ -2412,7 +2412,12 @@ private fun GuitarScoreAppContent(
             },
             queue = recognitionQueue,
             onOpenQueue = { showQueue = true },
-            modalOverlayOpen = showQueue || activeOriginal != null,
+            modalOverlayOpen = readerBlockingOverlayVisible(
+                recognitionQueueVisible = showQueue,
+                originalVisible = activeOriginal != null,
+                tunerVisible = tunerOpen,
+                metronomeVisible = metronomeOpen,
+            ),
             onScoreSaved = {
                 scope.launch {
                     userEntries = withContext(Dispatchers.Default) { library.entries() }
@@ -2619,6 +2624,10 @@ private fun GuitarScoreAppContent(
                         annotationSettings.loadOriginalZoomPreferences(),
                         original.id,
                     ),
+                    initialScrolls = originalScrollsFor(
+                        annotationSettings.loadOriginalScrollPreferences(),
+                        original.id,
+                    ),
                     onZoomChange = { zoom ->
                         annotationSettings.saveOriginalZoomPreferences(
                             putOriginalZoomPreference(
@@ -2627,6 +2636,21 @@ private fun GuitarScoreAppContent(
                                 zoom,
                             ),
                         )
+                    },
+                    onScrollPositionChange = { page, x, y ->
+                        // 删原谱后组合退出也会走 onDispose 的保存回调；此时条目已不在
+                        // originalEntries 里，不能再把刚 purge 的滚动记录写回去。
+                        if (originalEntries.any { it.id == original.id }) {
+                            val before = annotationSettings.loadOriginalScrollPreferences()
+                            val after = putOriginalScrollPreference(
+                                before,
+                                original.id,
+                                page,
+                                x,
+                                y,
+                            )
+                            if (after != before) annotationSettings.saveOriginalScrollPreferences(after)
+                        }
                     },
                     bookmarkedPages = originalBookmarkedPages,
                     onToggleBookmark = { page ->
