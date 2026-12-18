@@ -28,6 +28,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - R66：原乐谱查看器的上次读到页（ORIGPOSITION）；旧备份缺这项时保留本机进度。
  * - R69：指法谱按曲记住的缩放档位（ZOOM）；旧备份缺这项时保留本机显示偏好。
  * - R70：原谱按份记住的放大倍率（ORIGZOOM）；旧备份缺这项时保留本机原谱倍率。
+ * - R74：原谱按页记住的页内段落（ORIGSCROLL）；旧备份缺这项时保留本机原谱段落。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -120,6 +121,15 @@ object LibraryBackup {
             if (safe == ORIGINAL_DEFAULT_ZOOM) continue
             appendLine("ORIGZOOM ${b64(originalId)} $safe")
         }
+        for ((originalId, pages) in bundle.originalScrolls.entries.sortedBy { it.key }) {
+            if (originalId.isEmpty()) continue
+            for ((page, scroll) in pages.entries.sortedBy { it.key }) {
+                val x = scroll.x.coerceAtLeast(0)
+                val y = scroll.y.coerceAtLeast(0)
+                if (page < 0 || (x == 0 && y == 0)) continue
+                appendLine("ORIGSCROLL ${b64(originalId)} $page $x $y")
+            }
+        }
         for ((scoreId, text) in bundle.fingeringEdits.entries.sortedBy { it.key }) {
             if (scoreId.isEmpty() || text.isBlank()) continue
             appendLine("FINGERING ${b64(scoreId)} ${b64(text.encodeToByteArray())}")
@@ -166,6 +176,7 @@ object LibraryBackup {
         val readerZooms = LinkedHashMap<String, ReaderZoomPreference>()
         val originalPositions = LinkedHashMap<String, Int>()
         val originalZooms = LinkedHashMap<String, Float>()
+        val originalScrolls = LinkedHashMap<String, MutableMap<Int, OriginalViewerScroll>>()
         val fingeringEdits = LinkedHashMap<String, String>()
         var metadata: Map<String, ScoreMetadataOverride> = emptyMap()
         val setlists = ArrayList<Setlist>()
@@ -301,6 +312,20 @@ object LibraryBackup {
                     }
                     if (raw != ORIGINAL_DEFAULT_ZOOM) originalZooms[originalId] = raw
                 }
+                "ORIGSCROLL" -> {
+                    require(parts.size == 5) { "bad ORIGSCROLL" }
+                    val originalId = unb64Text(parts[1])
+                    require(originalId.isNotEmpty()) { "empty original scroll id" }
+                    val page = parts[2].toIntOrNull() ?: error("bad original scroll page")
+                    val x = parts[3].toIntOrNull() ?: error("bad original scroll x")
+                    val y = parts[4].toIntOrNull() ?: error("bad original scroll y")
+                    require(page >= 0 && x >= 0 && y >= 0 && (x != 0 || y != 0)) {
+                        "bad original scroll range or default"
+                    }
+                    val pages = originalScrolls.getOrPut(originalId) { LinkedHashMap() }
+                    require(page !in pages) { "duplicate original scroll page" }
+                    pages[page] = OriginalViewerScroll(x, y)
+                }
                 "FINGERING" -> {
                     require(parts.size == 3) { "bad FINGERING" }
                     val scoreId = unb64Text(parts[1])
@@ -434,6 +459,7 @@ object LibraryBackup {
             readerZooms = readerZooms,
             originalPositions = originalPositions,
             originalZooms = originalZooms,
+            originalScrolls = originalScrolls.mapValues { it.value.toMap() },
             fingeringEdits = fingeringEdits,
             metadata = metadata,
             setlists = setlists,
@@ -506,6 +532,12 @@ object LibraryBackup {
             originalZooms = decodeOriginalZoomPreferences(settings.loadOriginalZoomPreferences())
                 .filterKeys { id -> originals.any { it.id == id } }
                 .filterValues { it != ORIGINAL_DEFAULT_ZOOM },
+            originalScrolls = decodeOriginalScrollPreferences(settings.loadOriginalScrollPreferences())
+                .filterKeys { id -> originals.any { it.id == id } }
+                .mapValues { (_, pages) ->
+                    pages.filterValues { it.x > 0 || it.y > 0 }
+                }
+                .filterValues { it.isNotEmpty() },
             fingeringEdits = settings.loadAllFingeringEditLogs().entries.mapNotNull { (scoreId, text) ->
                 if (scoreId.isBlank()) return@mapNotNull null
                 val ops = decodeFingeringEditLog(text)
@@ -726,6 +758,36 @@ object LibraryBackup {
                 }
             }
         }
+        // R74：原谱页内段落跟原谱 id 与页号走，备份明确带到的页覆盖本机该页，未提到的保留。
+        // 不能把原始 GSOS1 文本整份覆盖，否则一次部分恢复会抹掉别的原谱段落。
+        var restoredOriginalScrolls = 0
+        if (bundle.originalScrolls.isNotEmpty()) {
+            val mergedOriginalScrolls = decodeOriginalScrollPreferences(
+                settings.loadOriginalScrollPreferences(),
+            ).mapValues { (_, pages) -> LinkedHashMap(pages) }.toMutableMap()
+            for ((oldOriginalId, pages) in bundle.originalScrolls) {
+                val mappedOriginalId = idMap[oldOriginalId] ?: oldOriginalId
+                if (mappedOriginalId.isEmpty()) continue
+                val mergedPages = mergedOriginalScrolls.getOrPut(mappedOriginalId) { LinkedHashMap() }
+                for ((page, scroll) in pages) {
+                    if (page < 0 || scroll.x < 0 || scroll.y < 0) continue
+                    if (scroll.x == 0 && scroll.y == 0) continue
+                    mergedPages[page] = OriginalViewerScroll(scroll.x, scroll.y)
+                    restoredOriginalScrolls += 1
+                }
+                if (mergedPages.isEmpty()) mergedOriginalScrolls.remove(mappedOriginalId)
+            }
+            if (restoredOriginalScrolls > 0) {
+                runCatching {
+                    settings.saveOriginalScrollPreferences(
+                        encodeOriginalScrollPreferences(mergedOriginalScrolls),
+                    )
+                }.onFailure {
+                    restoredOriginalScrolls = 0
+                    errors.add("原谱页内位置：${it.message ?: "保存失败"}")
+                }
+            }
+        }
         // R69：缩放档跟谱走。备份带到的覆盖本机同名曲，未提到的保留本机；
         // 迁移过旧 score_id 的曲改写键。只有明选过的非默认档才会出现在这里。
         var restoredReaderZooms = 0
@@ -930,6 +992,7 @@ object LibraryBackup {
             halfPageSplits = restoredHalfPageSplits,
             readerZooms = restoredReaderZooms,
             originalZooms = restoredOriginalZooms,
+            originalScrolls = restoredOriginalScrolls,
         )
     }
 
@@ -1008,6 +1071,8 @@ data class BackupBundle(
     val originalPositions: Map<String, Int> = emptyMap(),
     /** R70：原谱 id → 相对「适应」的放大倍率；默认 1 不记，旧备份没有时为空。 */
     val originalZooms: Map<String, Float> = emptyMap(),
+    /** R74：原谱 id → 页号 → 页内滚动段落；只记非页首的位置，旧备份没有时为空。 */
+    val originalScrolls: Map<String, Map<Int, OriginalViewerScroll>> = emptyMap(),
     /** R50：score id → R49 指法编辑操作序列；旧备份没有这些记录时为空。 */
     val fingeringEdits: Map<String, String> = emptyMap(),
     /** R21：score id → 用户改过的曲名 / 作曲家；旧备份没有此记录时为空。 */
@@ -1047,6 +1112,8 @@ data class BackupRestoreReport(
     val readerZooms: Int = 0,
     /** R70：从备份写回的原谱放大倍率份数。 */
     val originalZooms: Int = 0,
+    /** R74：从备份写回的原谱页内位置条数（按原谱与页计）。 */
+    val originalScrolls: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

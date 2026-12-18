@@ -121,6 +121,10 @@ class LibraryBackupTest {
                 "mx-actual" to ReaderZoomPreference(ReaderZoomMode.ACTUAL),
             ),
             originalPositions = mapOf("orig 1" to 2, "含 空格" to 0),
+            originalScrolls = mapOf(
+                "orig 1" to mapOf(2 to OriginalViewerScroll(120, 340)),
+                "含 空格" to mapOf(0 to OriginalViewerScroll(7, 0)),
+            ),
             fingeringEdits = mapOf(
                 "mx-1" to encodeFingeringEditLog(
                     listOf(
@@ -174,6 +178,13 @@ class LibraryBackupTest {
         assertEquals(mapOf("orig 1" to 2, "含 空格" to 0), decoded.originalPositions)
         assertEquals(
             mapOf(
+                "orig 1" to mapOf(2 to OriginalViewerScroll(120, 340)),
+                "含 空格" to mapOf(0 to OriginalViewerScroll(7, 0)),
+            ),
+            decoded.originalScrolls,
+        )
+        assertEquals(
+            mapOf(
                 "mx-1" to encodeFingeringEditLog(
                     listOf(
                         FingeringEditOp.Apply("note-1", 3, 4, 1),
@@ -218,6 +229,17 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nORIGPOSITION !!! 1\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nORIGPOSITION YQ== -1\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nORIGPOSITION YQ== 1 extra\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nORIGSCROLL !!! 0 1 2\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nORIGSCROLL YQ== -1 1 2\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nORIGSCROLL YQ== 0 -1 2\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nORIGSCROLL YQ== 0 1 0 2\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nORIGSCROLL YQ== 0 1\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nORIGSCROLL YQ== 0 0 0\n".encodeToByteArray()))
+        assertNull(
+            LibraryBackup.decode(
+                "GSBK1\nORIGSCROLL YQ== 0 1 2\nORIGSCROLL YQ== 0 3 4\n".encodeToByteArray(),
+            ),
+        )
         assertNull(LibraryBackup.decode("GSBK1\nZOOM !!! actual\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nZOOM YQ== fit\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nZOOM YQ== huge\n".encodeToByteArray()))
@@ -1324,5 +1346,81 @@ class LibraryBackupTest {
         val decoded = assertNotNull(LibraryBackup.decode(encoded))
         assertEquals(mapOf(imported.id to 1.25f), decoded.originalZooms)
         assertTrue(encoded.decodeToString().contains("ORIGZOOM "))
+    }
+
+    @Test
+    fun r74RestoreOriginalScrollsMapsImportedOriginalAndKeepsUnmentionedLocalPages() {
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val imported = originals.import("练习 手册.pdf", byteArrayOf(4, 5, 6))
+        val localId = "local-original"
+        val settings = InMemoryScoreAnnotationSettings(
+            initialOriginalScrollPreferences = encodeOriginalScrollPreferences(
+                mapOf(
+                    imported.id to mapOf(0 to OriginalViewerScroll(9, 10)),
+                    localId to mapOf(1 to OriginalViewerScroll(11, 12)),
+                ),
+            ),
+        )
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                originals = listOf(BackupOriginal("old-original", "练习 手册.pdf", byteArrayOf(4, 5, 6))),
+                originalScrolls = mapOf(
+                    "old-original" to mapOf(
+                        2 to OriginalViewerScroll(41, 88),
+                        0 to OriginalViewerScroll(7, 9),
+                    ),
+                ),
+            ),
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = originals,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(2, report.originalScrolls)
+        assertEquals(OriginalViewerScroll(7, 9), originalScrollFor(settings.loadOriginalScrollPreferences(), imported.id, 0))
+        assertEquals(OriginalViewerScroll(41, 88), originalScrollFor(settings.loadOriginalScrollPreferences(), imported.id, 2))
+        assertEquals(OriginalViewerScroll(11, 12), originalScrollFor(settings.loadOriginalScrollPreferences(), localId, 1))
+
+        val legacy = assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray()))
+        assertTrue(legacy.originalScrolls.isEmpty(), "旧备份没有 ORIGSCROLL 仍可读")
+        val legacyReport = LibraryBackup.restore(
+            legacy,
+            UserLibrary(BackupMemoryUserStore()),
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(legacyReport.ok, legacyReport.errors.toString())
+        assertEquals(0, legacyReport.originalScrolls)
+        assertEquals(OriginalViewerScroll(41, 88), originalScrollFor(settings.loadOriginalScrollPreferences(), imported.id, 2))
+    }
+
+    @Test
+    fun r74CollectOriginalScrollsOnlyForExistingOriginalsAndRoundTripsOptionalRecord() {
+        val originals = OriginalLibrary(BackupMemoryOriginalStore())
+        val imported = originals.import("书.pdf", byteArrayOf(7, 8))
+        val settings = InMemoryScoreAnnotationSettings(
+            initialOriginalScrollPreferences = encodeOriginalScrollPreferences(
+                mapOf(
+                    imported.id to mapOf(0 to OriginalViewerScroll(0, 0), 2 to OriginalViewerScroll(31, 62)),
+                    "deleted-original" to mapOf(1 to OriginalViewerScroll(99, 100)),
+                ),
+            ),
+        )
+        val collected = LibraryBackup.collect(
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = originals,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertEquals(
+            mapOf(imported.id to mapOf(2 to OriginalViewerScroll(31, 62))),
+            collected.originalScrolls,
+        )
+        val encoded = LibraryBackup.encode(collected)
+        val decoded = assertNotNull(LibraryBackup.decode(encoded))
+        assertEquals(collected.originalScrolls, decoded.originalScrolls)
+        assertTrue(encoded.decodeToString().contains("ORIGSCROLL "))
     }
 }
