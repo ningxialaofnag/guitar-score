@@ -645,13 +645,15 @@ private fun ReaderPlayButton(playing: Boolean, enabled: Boolean, onClick: () -> 
 
 /**
  * 批注工具条：只在批注模式出现。R58 起可选四档墨色与三档笔宽（只影响之后新画的笔迹），
- * R61 起可选「笔 / 橡皮」：橡皮点中哪一笔就只擦掉哪一笔。两行排布给 13 寸竖屏留足
- * 面积，不再把墨色、笔粗、擦除和完成全挤在一条接近满宽的横排里。
+ * R61 起可选「笔 / 橡皮」：橡皮点中哪一笔就只擦掉哪一笔。R62 起「撤销 / 重做」成对，
+ * 只走本次会话里真实做过的编辑；重开或翻页后的空历史不显示成可点的撤销。
+ * 两行排布给 13 寸竖屏留足面积，不再把墨色、笔粗、擦除和完成全挤在一条接近满宽的横排里。
  * 「清除本页」只在有笔迹时可点，并在真的清掉前确认一次。旧的已落笔迹不被换色/换笔宽改动。
  */
 @Composable
 internal fun ReaderAnnotationBar(
     canUndo: Boolean,
+    canRedo: Boolean,
     canClear: Boolean,
     saveFailed: Boolean,
     pointerActive: Boolean,
@@ -659,6 +661,7 @@ internal fun ReaderAnnotationBar(
     selectedInk: AnnotationInk,
     selectedPenWidth: AnnotationPenWidth,
     onUndo: () -> Unit,
+    onRedo: () -> Unit,
     onSelectTool: (AnnotationTool) -> Unit,
     onSelectInk: (AnnotationInk) -> Unit,
     onSelectPenWidth: (AnnotationPenWidth) -> Unit,
@@ -698,6 +701,7 @@ internal fun ReaderAnnotationBar(
             }
             Spacer(Modifier.weight(1f))
             ChromeBarChip("撤销", enabled = canUndo, onClick = onUndo)
+            ChromeBarChip("重做", enabled = canRedo, onClick = onRedo)
             ChromeBarChip("清除本页", enabled = canClear, onClick = onClearPage)
             ChromeBarChip("完成", primary = true, onClick = onDone)
         }

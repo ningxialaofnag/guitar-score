@@ -64,6 +64,7 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 import com.guitarscore.app.annotation.AnnotationDocument
 import com.guitarscore.app.annotation.AnnotationEditing
+import com.guitarscore.app.annotation.AnnotationHistory
 import com.guitarscore.app.annotation.AnnotationStroke
 import com.guitarscore.app.annotation.AnnotationSyncBridge
 import com.guitarscore.app.annotation.AnnotationSyncEvent
@@ -3367,11 +3368,12 @@ private fun ReaderScreen(
     var annotationDoc by remember(entry.id) { mutableStateOf(AnnotationDocument(entry.id)) }
     var annotationLoaded by remember(entry.id) { mutableStateOf(false) }
     var annotationSaveFailed by remember(entry.id) { mutableStateOf(false) }
-    // R61：橡皮是这一次批注会话的输入模式（不落盘）；撤销栈保存擦除前的整页快照，
-    // 这样擦掉的中间一笔可以用「撤销」原样恢复，而不是误删最后一笔。
+    // R61：橡皮是这一次批注会话的输入模式（不落盘）。
+    // R62：撤销 / 重做都只认本次会话里真实做过的落笔与擦除；打开已有批注时历史为空，
+    // 不能让「撤销」退回去删一条上次保存的旧笔。
     var annotationTool by remember(entry.id) { mutableStateOf(AnnotationTool.PEN) }
-    var annotationUndoStack by remember(entry.id) {
-        mutableStateOf(emptyList<AnnotationDocument>())
+    var annotationHistory by remember(entry.id) {
+        mutableStateOf(AnnotationHistory())
     }
     // R58：当前选的笔只决定之后画的新笔迹；已落下的每一笔带着自己的墨色与笔宽。
     var annotationInk by remember(entry.id) {
@@ -3553,7 +3555,7 @@ private fun ReaderScreen(
             halfTurnAfter = false
             annotationMode = true
             annotationTool = AnnotationTool.PEN
-            annotationUndoStack = emptyList()
+            annotationHistory = AnnotationHistory()
             pointerActive = false
             chromeVisible = true
         }
@@ -3606,7 +3608,7 @@ private fun ReaderScreen(
         annotationLoaded = false
         annotationSaveFailed = false
         annotationTool = AnnotationTool.PEN
-        annotationUndoStack = emptyList()
+        annotationHistory = AnnotationHistory()
         pointerActive = false
         readerZoomMode = if (kotlin.math.abs(initialZoom - 1f) < 0.001f) {
             ReaderZoomMode.FIT_WIDTH
@@ -3765,7 +3767,7 @@ private fun ReaderScreen(
         syncBridge.notifyFromViewport(AnnotationSyncEvent.PAGE_TURN)
         // 翻页后另起一次批注上下文：不让上一页的撤销快照把当前页改回去，也把输入切回笔。
         if (annotationMode) {
-            annotationUndoStack = emptyList()
+            annotationHistory = AnnotationHistory()
             annotationTool = AnnotationTool.PEN
         }
     }
@@ -4486,7 +4488,7 @@ private fun ReaderScreen(
                     if (next) pauseTrackAudio()
                     annotationMode = next
                     annotationTool = AnnotationTool.PEN
-                    annotationUndoStack = emptyList()
+                    annotationHistory = AnnotationHistory()
                     pointerActive = false
                     if (next) halfTurnAfter = false
                     if (next && editMode) editMode = false
@@ -4589,8 +4591,7 @@ private fun ReaderScreen(
                             practiceMarks = if (practiceMode) practiceState?.live?.problems.orEmpty() else emptyList(),
                             onStrokeCommitted = { stroke ->
                                 val current = annotationDoc
-                                annotationUndoStack = (annotationUndoStack + current)
-                                    .takeLast(ANNOTATION_UNDO_LIMIT)
+                                annotationHistory = annotationHistory.record(current)
                                 annotationDoc = AnnotationEditing.addStroke(current, stroke)
                             },
                             annotationEraser = annotationTool == AnnotationTool.ERASER,
@@ -4598,8 +4599,7 @@ private fun ReaderScreen(
                                 val current = annotationDoc
                                 val next = AnnotationEditing.removeStroke(current, strokeId)
                                 if (next != current) {
-                                    annotationUndoStack = (annotationUndoStack + current)
-                                        .takeLast(ANNOTATION_UNDO_LIMIT)
+                                    annotationHistory = annotationHistory.record(current)
                                     annotationDoc = next
                                     readerNotice = "已擦掉 1 笔，可点「撤销」恢复"
                                 }
@@ -5038,7 +5038,8 @@ private fun ReaderScreen(
             if (annotationMode) {
                 val clearableCount = visiblePages.sumOf { annotationDoc.strokesOnPage(it).size }
                 ReaderAnnotationBar(
-                    canUndo = clearableCount > 0 || annotationUndoStack.isNotEmpty(),
+                    canUndo = annotationHistory.canUndo,
+                    canRedo = annotationHistory.canRedo,
                     canClear = clearableCount > 0,
                     saveFailed = annotationSaveFailed,
                     pointerActive = pointerActive,
@@ -5046,17 +5047,17 @@ private fun ReaderScreen(
                     selectedInk = annotationInk,
                     selectedPenWidth = annotationPenWidth,
                     onUndo = {
-                        val previous = annotationUndoStack.lastOrNull()
-                        if (previous != null) {
-                            annotationUndoStack = annotationUndoStack.dropLast(1)
-                            annotationDoc = previous
+                        annotationHistory.undo(annotationDoc)?.let { step ->
+                            annotationHistory = step.history
+                            annotationDoc = step.document
                             readerNotice = "已撤销"
-                        } else {
-                            val next = AnnotationEditing.undoOnPages(annotationDoc, visiblePages)
-                            if (next != annotationDoc) {
-                                annotationDoc = next
-                                readerNotice = "已撤销"
-                            }
+                        }
+                    },
+                    onRedo = {
+                        annotationHistory.redo(annotationDoc)?.let { step ->
+                            annotationHistory = step.history
+                            annotationDoc = step.document
+                            readerNotice = "已重做"
                         }
                     },
                     onSelectTool = { annotationTool = it },
@@ -5073,7 +5074,7 @@ private fun ReaderScreen(
                         annotationClearAsk = false
                         annotationMode = false
                         annotationTool = AnnotationTool.PEN
-                        annotationUndoStack = emptyList()
+                        annotationHistory = AnnotationHistory()
                         pointerActive = false
                     },
                 )
@@ -5130,7 +5131,7 @@ private fun ReaderScreen(
                 onCancel = { annotationClearAsk = false },
                 onDelete = {
                     annotationDoc = AnnotationEditing.clearPages(annotationDoc, visiblePages)
-                    annotationUndoStack = emptyList()
+                    annotationHistory = AnnotationHistory()
                     annotationClearAsk = false
                     pointerActive = false
                 },
@@ -5332,9 +5333,6 @@ private fun FingeringDialogButton(
 
 /** 起播／绕回瞬间音频时钟可能比页面边界低几十毫秒；这段时间不按光标自动翻页。 */
 private const val PAGE_EDGE_GRACE_SECONDS = 0.15
-
-/** 批注撤销栈最多保存的会话内整页快照数（限制内存；超出后仍按原语义撤销最后一笔）。 */
-private const val ANNOTATION_UNDO_LIMIT = 64
 
 /** 设置里保存的默认速度 → 档位下标；不认识的旧值退回原速。 */
 private fun playbackSpeedIndex(rate: Double): Int =
