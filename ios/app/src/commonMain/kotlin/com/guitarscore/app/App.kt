@@ -112,6 +112,7 @@ import com.guitarscore.app.metronome.encodeMetronomeSpec
 import com.guitarscore.app.metronome.metronomeBeatAt
 import com.guitarscore.app.practice.PracticeController
 import com.guitarscore.app.practice.PracticeTranscription
+import com.guitarscore.app.practice.practiceTimelineFromPage
 import com.guitarscore.app.tuner.TunerPreferences
 import com.guitarscore.app.tuner.TunerPanel
 import com.guitarscore.app.tuner.decodeTunerPreferences
@@ -2853,6 +2854,14 @@ private fun PracticeSidePanel(
                 ),
             )
         }
+        val rangeNotes = state?.noteCount ?: 0
+        if (rangeNotes > 0) {
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = "这一遍：从第 ${state?.startPageNumber ?: 1} 页起到曲末，${rangeNotes} 个音",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+        }
 
         Spacer(Modifier.height(10.dp))
         PracticeStrictnessChooser(
@@ -2901,7 +2910,7 @@ private fun PracticeSidePanel(
             }
         } else {
             BasicText(
-                text = "准备好后点「开始校准」，对着麦克风按谱面顺序弹奏。",
+                text = "准备好后点「开始校准」，从这一页起对着麦克风按谱面顺序弹奏。",
                 style = TextStyle(fontSize = 12.sp, color = MUTED),
             )
         }
@@ -3112,7 +3121,7 @@ private fun PracticeReportView(
     }
     Spacer(Modifier.height(4.dp))
     BasicText(
-        text = "全曲 ${summary.total_notes} 音 · 多弹 ${summary.extra_notes} 音 · 未判定 ${summary.undetermined_notes} 音",
+        text = "本次 ${summary.total_notes} 音 · 多弹 ${summary.extra_notes} 音 · 未判定 ${summary.undetermined_notes} 音",
         style = TextStyle(fontSize = 12.sp, color = MUTED),
     )
     if (report.degradation.reason != null) {
@@ -3967,9 +3976,18 @@ private fun ReaderScreen(
             val host = editHost
             val doc = document
             if (host != null && doc != null) {
+                // R68：从当前页最早的发声音符起截出剩余演奏顺序。开始后光标用切片内的
+                // 0 起序号，画谱/翻页时再加回 docLinearIndexOffset 才是原谱的线性序号。
+                val scope = practiceTimelineFromPage(
+                    timeline = host.practiceTimeline(),
+                    cursorPages = doc.cursorPages,
+                    pageIndex = pageIndex,
+                )
                 val created = PracticeController(
                     platform = createPlatformAudioCapture(),
-                    timeline = host.practiceTimeline(),
+                    timeline = scope.timeline,
+                    docLinearIndexOffset = scope.sourceStartIndex,
+                    startPageNumber = scope.startPageIndex + 1,
                     secondsPerTickHint = doc.secondsPerTickHint,
                     initialStrictness = practiceStrictness,
                 )
@@ -4003,7 +4021,8 @@ private fun ReaderScreen(
             if (live.active && !live.finished) frameTick.value += 1
             val index = live.cursorLinearIndex
             if (index != null) {
-                val page = doc.cursorPageOf(index)
+                // R68：live 的 linearIndex 属于「从当前页起」的切片；回到原谱要加回偏移。
+                val page = doc.cursorPageOf(index + current.docLinearIndexOffset)
                 if (page != null && page != pageIndex) {
                     pageIndex = page
                     halfTurnAfter = false
@@ -4639,6 +4658,11 @@ private fun ReaderScreen(
                             syncBridge = syncBridge,
                             practiceLive = if (practiceMode) ({ practiceController?.live() }) else null,
                             practiceMarks = if (practiceMode) practiceState?.live?.problems.orEmpty() else emptyList(),
+                            practiceTimelineOffset = if (practiceMode) {
+                                practiceController?.docLinearIndexOffset ?: 0
+                            } else {
+                                0
+                            },
                             onStrokeCommitted = { stroke ->
                                 val current = annotationDoc
                                 annotationHistory = annotationHistory.record(current)
@@ -5406,6 +5430,8 @@ private fun PagePane(
     syncBridge: AnnotationSyncBridge,
     practiceLive: (() -> PracticeLiveSnapshot?)? = null,
     practiceMarks: List<PracticeMark> = emptyList(),
+    /** R68：实时校准的切片 linearIndex 加回这个偏移才是原谱 cursorPages/eventX 的序号。 */
+    practiceTimelineOffset: Int = 0,
     onStrokeCommitted: (AnnotationStroke) -> Unit,
     annotationEraser: Boolean = false,
     onStrokeErased: (Long) -> Unit = {},
@@ -5605,10 +5631,11 @@ private fun PagePane(
                             if (live != null) {
                                 // 练错/漏掉的音累积标记：画在该行起始处上方的小圆点。
                                 for (mark in practiceMarks) {
-                                    if (document.cursorPageOf(mark.linearIndex) != safeIndex) continue
-                                    val systemIndex = document.cursorSystemOf(mark.linearIndex) ?: continue
+                                    val docLinearIndex = mark.linearIndex + practiceTimelineOffset
+                                    if (document.cursorPageOf(docLinearIndex) != safeIndex) continue
+                                    val systemIndex = document.cursorSystemOf(docLinearIndex) ?: continue
                                     val system = document.layout.system(systemIndex)
-                                    val x = document.layout.eventX(mark.linearIndex).toFloat() * scale
+                                    val x = document.layout.eventX(docLinearIndex).toFloat() * scale
                                     val y = (system.y_top.toFloat() - 8f) * scale
                                     drawCircle(
                                         // 圆点颜色跟随同一套纸墨主题：浅色纸用深色，暗纸用亮警告/亮红。
@@ -5621,7 +5648,9 @@ private fun PagePane(
                                         center = Offset(x, y),
                                     )
                                 }
-                                live.cursorLinearIndex?.let { drawCursorAt(it, practicePlayheadColor) }
+                                live.cursorLinearIndex?.let {
+                                    drawCursorAt(it + practiceTimelineOffset, practicePlayheadColor)
+                                }
                             }
                         }
                     }

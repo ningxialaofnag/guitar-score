@@ -262,7 +262,7 @@ actual fun pickRecognitionSource(
                 )
             ) {
                 onResult(
-                    RecognitionPickResult.Unavailable("这台设备没有可用相机（模拟器无相机），请改用相册或文件导入"),
+                    RecognitionPickResult.Unavailable("这台设备没有可用的相机。请改用相册或文件导入。"),
                 )
                 return
             }

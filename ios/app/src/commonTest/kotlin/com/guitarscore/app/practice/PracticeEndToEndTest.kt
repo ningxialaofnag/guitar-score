@@ -358,6 +358,76 @@ class PracticeEndToEndTest {
         assertEquals(1, result.report.ignored_error_note_ids.size)
         assertTrue(!controller.ignoreLastProblem(), "收尾后不能再改判定")
     }
+
+    @Test
+    fun practiceFromSecondPageStartsAtItsFirstNoteAndRebasesContractIndices() {
+        val full = timeline()
+        val pages = IntArray(full.events.size) { if (it < 10) 0 else 1 }
+        val scope = practiceTimelineFromPage(full, pages, 1)
+        assertEquals(10, scope.sourceStartIndex, "应定位到第 2 页首音的原谱线性序号")
+        assertEquals(1, scope.startPageIndex)
+        assertEquals(10, scope.timeline.events.size, "只留下第 2 页起的演奏顺序")
+        assertEquals((0 until 10).toList(), scope.timeline.events.map { it.linear_index },
+            "切片必须从 0 连续重排，校准器才能开始")
+        assertEquals((0 until 10).map { it * 480L }, scope.timeline.events.map { it.onset_tick },
+            "第一音归零，其余相对它的 tick 不变")
+        assertEquals(full.events[10].note_id, scope.timeline.events.first().note_id)
+        assertEquals(10, scope.soundingNoteCount)
+        assertEquals(10, scope.timeline.playback_map.size)
+        assertTrue(scope.timeline.events.last().onset_tick + scope.timeline.events.last().duration_tick <= scope.timeline.total_ticks)
+        assertTrue(scope.timeline.events.first().score_measure_index == full.events[10].score_measure_index)
+        assertEquals((0 until 10).toList(), scope.timeline.playback_map.map { it.linear_index })
+        assertEquals(full.total_ticks - full.events[10].onset_tick, scope.timeline.total_ticks)
+        assertEquals(20, full.events.size, "截取不改原谱时间轴")
+        assertEquals(0L, full.events.first().onset_tick)
+    }
+
+    @Test
+    fun practiceScopeSkipsInitialRestAndFallsBackWhenPageHasNoNotes() {
+        val full = timeline()
+        val withRest = full.copy(events = full.events.mapIndexed { index, event ->
+            if (index == 10) event.copy(is_rest = true, pitch_midi = null) else event
+        })
+        val pages = IntArray(full.events.size) { if (it < 10) 0 else 1 }
+        val scoped = practiceTimelineFromPage(withRest, pages, 1)
+        assertEquals(11, scoped.sourceStartIndex, "第 2 页的开头若是休止，应从下一个发声音符起")
+        assertEquals(9, scoped.soundingNoteCount)
+        assertEquals(withRest.events[11].note_id, scoped.timeline.events.first().note_id)
+        assertEquals(0L, scoped.timeline.events.first().onset_tick)
+
+        val noneOnPage = practiceTimelineFromPage(full, pages, 7)
+        assertEquals(0, noneOnPage.sourceStartIndex, "本页没有可练的音时退回整首，不造半截空白时间轴")
+        assertEquals(0, noneOnPage.startPageIndex)
+        assertEquals(20, noneOnPage.timeline.events.size)
+
+        val firstPage = practiceTimelineFromPage(full, pages, 0)
+        assertTrue(firstPage.timeline === full, "第 1 页本来就从头开始，直接复用原时间轴")
+        val badCursorPages = practiceTimelineFromPage(full, IntArray(3), 1)
+        assertEquals(20, badCursorPages.timeline.events.size, "cursorPages 与事件数不符时不猜")
+    }
+
+    @Test
+    fun practiceControllerReportsRangeAndKeepsDocumentLinearOffset() {
+        val full = timeline()
+        val pages = IntArray(full.events.size) { if (it < 10) 0 else 1 }
+        val scope = practiceTimelineFromPage(full, pages, 1)
+        val controller = PracticeController(
+            platform = BlockPlatform(),
+            timeline = scope.timeline,
+            docLinearIndexOffset = scope.sourceStartIndex,
+            startPageNumber = scope.startPageIndex + 1,
+            secondsPerTickHint = 1.0 / 960.0,
+        )
+        val before = controller.snapshot()
+        assertEquals(2, before.startPageNumber, "进入时在第 2 页，侧栏就写第 2 页")
+        assertEquals(10, before.noteCount)
+        assertEquals(10, controller.docLinearIndexOffset, "光标回译到原谱时加回这个偏移")
+        assertTrue(controller.start())
+        val live = controller.snapshot().live
+        assertEquals(0, live.cursorLinearIndex, "会话内部从切片第 0 音开始")
+        assertEquals(full.events[10].note_id, scope.timeline.events[live.cursorLinearIndex!!].note_id)
+        assertTrue(controller.finish() != null)
+    }
 }
 
 

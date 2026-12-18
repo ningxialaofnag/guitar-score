@@ -38,6 +38,10 @@ data class PracticeUiState(
     val live: PracticeLiveSnapshot = PracticeLiveSnapshot(),
     val report: PracticeReport? = null,
     val digest: PracticeDigest? = null,
+    /** R68：这一遍从第几页起（1 起）；换行/翻页后仍显示进入校准时的起点。 */
+    val startPageNumber: Int = 1,
+    /** R68：这一遍包含的发声音符数，不含休止符。 */
+    val noteCount: Int = 0,
 ) {
     val hasReport: Boolean get() = report != null
     val canStart: Boolean get() = status != CaptureStatus.RUNNING && status != CaptureStatus.STARTING
@@ -64,6 +68,13 @@ data class PracticeUiState(
 class PracticeController(
     platform: PlatformAudioCapture,
     private val timeline: LinearTimeline,
+    /**
+     * R68：本控制器用的是从当前页起截出的时间轴时，切片第 0 个事件在原谱线性
+     * 时间轴里的序号。谱面光标/错音标记/自动翻页要用原序号，所以由调用方加回它。
+     */
+    val docLinearIndexOffset: Int = 0,
+    /** R68：本遍的起始页（1 起），用于侧栏明确写出「从第 N 页起」。 */
+    private val startPageNumber: Int = 1,
     secondsPerTickHint: Double? = null,
     initialStrictness: Strictness = Strictness.STANDARD,
     private val clock: CalibratorClock = CalibratorClock.system(),
@@ -72,6 +83,9 @@ class PracticeController(
     private val hint: Double? = secondsPerTickHint?.takeIf { it > 0.0 }
 
     private var strictness: Strictness = initialStrictness
+
+    /** R68：本遍包含的发声音符数（只算一次；snapshot() 每 60 ms 被轮询）。 */
+    private val soundingCount: Int = timeline.events.count { !it.is_rest }
 
     @Volatile
     private var session: PracticeSession? = null
@@ -143,6 +157,8 @@ class PracticeController(
             live = live,
             report = report,
             digest = digest,
+            startPageNumber = startPageNumber,
+            noteCount = soundingCount,
         )
     }
 

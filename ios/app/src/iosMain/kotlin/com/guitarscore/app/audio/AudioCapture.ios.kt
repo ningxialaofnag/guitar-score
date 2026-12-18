@@ -142,7 +142,7 @@ private class IosAudioCapture : PlatformAudioCapture {
         val simulator = getenv("SIMULATOR_DEVICE_NAME") != null ||
             getenv("SIMULATOR_UDID") != null
         if (simulator) {
-            onError("iOS 模拟器没有可用的实时麦克风输入；请用真机验收采集。核心降噪/分块已由 JVM 测试覆盖。")
+            onError("没有可用的麦克风输入。请检查系统的麦克风权限和音频输入后重试。")
             return
         }
         try {
@@ -158,21 +158,21 @@ private class IosAudioCapture : PlatformAudioCapture {
                 categoryOk = session.setCategory(AVAudioSessionCategoryPlayAndRecord, error = null)
             }
             if (!categoryOk) {
-                onError("无法配置录音会话（AVAudioSession.setCategory 失败）")
+                onError("无法开始录音：音频会话配置失败。请关闭其他正在使用麦克风的应用后重试。")
                 return
             }
             session.setPreferredSampleRate(config.preferredSampleRateHz.toDouble(), error = null)
             session.setPreferredIOBufferDuration(0.005, error = null)
             val activeOk = session.setActive(true, error = null)
             if (!activeOk) {
-                onError("无法激活录音会话（可能被其他 App 占用）")
+                onError("无法开始录音：麦克风可能正被其他应用占用，请关闭后重试。")
                 return
             }
             val inputs = session.availableInputs
             if (!session.inputAvailable || inputs.isNullOrEmpty()) {
                 // 无头模拟器没有接宿主麦克风时，AVAudioEngine.inputNode 会卡在
                 // CoreAudio RPC 上直到系统 abort；必须在创建引擎前拦住。
-                onError("没有可用的麦克风输入（模拟器需在 I/O → Audio Input 选宿主麦克风；真机请检查权限）")
+                onError("没有可用的麦克风输入。请检查系统的麦克风权限和音频输入后重试。")
                 return
             }
             NSLog("T-0501: session active, creating engine")
