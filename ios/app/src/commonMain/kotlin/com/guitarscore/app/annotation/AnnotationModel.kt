@@ -5,6 +5,7 @@ import com.guitarscore.contract.LayoutResult
 import com.guitarscore.contract.Transform
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.sqrt
 
 /**
  * 手写笔批注的数据模型（T-0403）。
@@ -333,6 +334,69 @@ object AnnotationEditing {
 
     fun addStroke(doc: AnnotationDocument, stroke: AnnotationStroke): AnnotationDocument =
         doc.copy(strokes = doc.strokes + stroke)
+
+    /** 橡皮点按的命中半径（逻辑像素）。与缩放无关，屏幕上的误差由渲染 Transform 换算。 */
+    const val ERASER_HIT_TOLERANCE: Double = 18.0
+
+    /**
+     * R61：找出 [point] 附近最近的一笔。
+     *
+     * 距离按当前排版重锚后的逻辑折线算，不缓存旧的屏幕坐标；完全相同时取更晚画的那一笔
+     * （画在最上面）。超过 [toleranceLogical] 或锚点已丢失的笔画不参与。
+     */
+    fun strokeNear(
+        layout: LayoutResult,
+        strokes: List<AnnotationStroke>,
+        pageIndex: Int,
+        point: LogicalPoint,
+        toleranceLogical: Double = ERASER_HIT_TOLERANCE,
+    ): AnnotationStroke? {
+        if (!toleranceLogical.isFinite() || toleranceLogical <= 0.0) return null
+        var best: AnnotationStroke? = null
+        var bestDistance = Double.POSITIVE_INFINITY
+        for (stroke in strokes.asReversed()) {
+            if (stroke.anchor.pageIndex != pageIndex) continue
+            val points = AnnotationAnchors.logicalPoints(layout, stroke) ?: continue
+            if (points.isEmpty()) continue
+            var distance = pointToPointDistance(point, points[0])
+            for (i in 1 until points.size) {
+                distance = minOf(distance, pointToSegmentDistance(point, points[i - 1], points[i]))
+            }
+            if (distance <= toleranceLogical && distance < bestDistance - 1e-9) {
+                best = stroke
+                bestDistance = distance
+            }
+        }
+        return best
+    }
+
+    /** 按 id 删除一笔（橡皮）；找不到时原样返回。撤销历史由调用方保存。 */
+    fun removeStroke(doc: AnnotationDocument, strokeId: Long): AnnotationDocument {
+        if (doc.strokes.none { it.id == strokeId }) return doc
+        return doc.copy(strokes = doc.strokes.filterNot { it.id == strokeId })
+    }
+
+    private fun pointToPointDistance(point: LogicalPoint, target: LogicalPoint): Double {
+        val dx = point.x - target.x
+        val dy = point.y - target.y
+        return sqrt(dx * dx + dy * dy)
+    }
+
+    private fun pointToSegmentDistance(
+        point: LogicalPoint,
+        from: LogicalPoint,
+        to: LogicalPoint,
+    ): Double {
+        val dx = to.x - from.x
+        val dy = to.y - from.y
+        val lengthSquared = dx * dx + dy * dy
+        val t = if (lengthSquared <= 1e-18) {
+            0.0
+        } else {
+            (((point.x - from.x) * dx + (point.y - from.y) * dy) / lengthSquared).coerceIn(0.0, 1.0)
+        }
+        return pointToPointDistance(point, LogicalPoint(from.x + dx * t, from.y + dy * t))
+    }
 
     /** 撤销本页最后一笔；本页没有笔画时原样返回。 */
     fun undoOnPage(doc: AnnotationDocument, pageIndex: Int): AnnotationDocument {

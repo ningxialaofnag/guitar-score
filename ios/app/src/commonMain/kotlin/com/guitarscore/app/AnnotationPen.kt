@@ -30,6 +30,9 @@ enum class AnnotationPenWidth(
     BOLD("bold", "粗", 4.2),
 }
 
+/** R61：当前批注手势是书写还是单笔橡皮。它管这一次会话的输入，不写偏好、不进 `.msa`。 */
+internal enum class AnnotationTool { PEN, ERASER }
+
 internal val ANNOTATION_INKS: List<AnnotationInk> = AnnotationInk.entries
 internal val ANNOTATION_PEN_WIDTHS: List<AnnotationPenWidth> = AnnotationPenWidth.entries
 

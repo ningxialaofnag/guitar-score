@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -52,6 +53,8 @@ import com.guitarscore.ui.render.rememberMusicFont
  *   字形走；解析不到就跳过（不按旧坐标糊上去）。
  * - **输入不滚动页面**：批注模式下覆盖层消费指针事件（down/move/up），父级
  *   `verticalScroll` 收不到拖动，笔迹不会变成翻页。
+ * - **R61 单笔橡皮**：`eraserEnabled` 时只响应点按；把设备坐标逆变换回当前逻辑点，
+ *   在当前排版里找最近一笔并回调其 id。点空白不删，不在覆盖层里保存另一套坐标。
  */
 @Composable
 fun AnnotatedPageView(
@@ -66,6 +69,8 @@ fun AnnotatedPageView(
     penColorArgb: Long = AnnotationStroke.DEFAULT_INK,
     penWidthLogical: Double = AnnotationStroke.DEFAULT_WIDTH,
     onStrokeCommitted: (AnnotationStroke) -> Unit = {},
+    eraserEnabled: Boolean = false,
+    onStrokeErased: (Long) -> Unit = {},
 ) {
     val font = rememberMusicFont()
     val renderer = remember(rules, font) { ScoreRenderer(rules, font) }
@@ -75,6 +80,7 @@ fun AnnotatedPageView(
     // 否则连续两笔会拿到同一个 nextStrokeId（旧闭包里的 strokes 少一笔）。
     val latestStrokes by rememberUpdatedState(strokes)
     val latestOnCommit by rememberUpdatedState(onStrokeCommitted)
+    val latestOnErase by rememberUpdatedState(onStrokeErased)
     val latestPenColor by rememberUpdatedState(penColorArgb)
     val latestPenWidth by rememberUpdatedState(penWidthLogical)
 
@@ -117,8 +123,21 @@ fun AnnotatedPageView(
     }
 
     // ── Canvas ②：批注覆盖层（独立于渲染容器）。 ──
-    val overlayModifier = if (penEnabled) {
-        Modifier
+    val overlayModifier = when {
+        eraserEnabled -> Modifier
+            .matchParentSize()
+            .pointerInput(pageIndex, layout) {
+                detectTapGestures { position ->
+                    val logical = AnnotationCoordinates.toLogical(
+                        xform = renderer.currentTransform(),
+                        deviceX = position.x.toDouble(),
+                        deviceY = position.y.toDouble(),
+                    )
+                    AnnotationEditing.strokeNear(layout, latestStrokes, pageIndex, logical)
+                        ?.let { latestOnErase(it.id) }
+                }
+            }
+        penEnabled -> Modifier
             .matchParentSize()
             .pointerInput(pageIndex, layout) {
                 awaitEachGesture {
@@ -177,8 +196,7 @@ fun AnnotatedPageView(
                     builder.cancel()
                 }
             }
-    } else {
-        Modifier.matchParentSize()
+        else -> Modifier.matchParentSize()
     }
 
     Canvas(overlayModifier) {

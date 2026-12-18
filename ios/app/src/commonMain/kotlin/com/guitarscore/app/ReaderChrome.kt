@@ -645,6 +645,8 @@ private fun ReaderPlayButton(playing: Boolean, enabled: Boolean, onClick: () -> 
 
 /**
  * 批注工具条：只在批注模式出现。R58 起可选四档墨色与三档笔宽（只影响之后新画的笔迹），
+ * R61 起可选「笔 / 橡皮」：橡皮点中哪一笔就只擦掉哪一笔。两行排布给 13 寸竖屏留足
+ * 面积，不再把墨色、笔粗、擦除和完成全挤在一条接近满宽的横排里。
  * 「清除本页」只在有笔迹时可点，并在真的清掉前确认一次。旧的已落笔迹不被换色/换笔宽改动。
  */
 @Composable
@@ -653,60 +655,116 @@ internal fun ReaderAnnotationBar(
     canClear: Boolean,
     saveFailed: Boolean,
     pointerActive: Boolean,
+    selectedTool: AnnotationTool,
     selectedInk: AnnotationInk,
     selectedPenWidth: AnnotationPenWidth,
     onUndo: () -> Unit,
+    onSelectTool: (AnnotationTool) -> Unit,
     onSelectInk: (AnnotationInk) -> Unit,
     onSelectPenWidth: (AnnotationPenWidth) -> Unit,
     onClearPage: () -> Unit,
     onDone: () -> Unit,
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 18.dp, vertical = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        BasicText(
-            text = "批注",
-            style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = INK),
-        )
-        BasicText(
-            text = "墨色",
-            style = TextStyle(fontSize = 12.sp, color = MUTED),
-        )
-        for (ink in ANNOTATION_INKS) {
-            AnnotationInkChip(
-                ink = ink,
-                selected = ink == selectedInk,
-                onClick = { onSelectInk(ink) },
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                text = "批注",
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = INK),
             )
-        }
-        Spacer(Modifier.width(2.dp))
-        BasicText(
-            text = "笔粗",
-            style = TextStyle(fontSize = 12.sp, color = MUTED),
-        )
-        for (width in ANNOTATION_PEN_WIDTHS) {
-            AnnotationPenWidthChip(
-                width = width,
-                selected = width == selectedPenWidth,
-                onClick = { onSelectPenWidth(width) },
+            AnnotationToolChip(
+                label = "笔",
+                selected = selectedTool == AnnotationTool.PEN,
+                onClick = { onSelectTool(AnnotationTool.PEN) },
             )
+            AnnotationToolChip(
+                label = "橡皮",
+                selected = selectedTool == AnnotationTool.ERASER,
+                onClick = { onSelectTool(AnnotationTool.ERASER) },
+            )
+            if (saveFailed) {
+                BasicText(text = "批注未保存", style = TextStyle(fontSize = 12.sp, color = ERROR))
+            }
+            if (pointerActive) {
+                BasicText(text = "书写中…", style = TextStyle(fontSize = 12.sp, color = ACCENT))
+            }
+            Spacer(Modifier.weight(1f))
+            ChromeBarChip("撤销", enabled = canUndo, onClick = onUndo)
+            ChromeBarChip("清除本页", enabled = canClear, onClick = onClearPage)
+            ChromeBarChip("完成", primary = true, onClick = onDone)
         }
-        Spacer(Modifier.width(2.dp))
-        ChromeBarChip("撤销", enabled = canUndo, onClick = onUndo)
-        ChromeBarChip("清除本页", enabled = canClear, onClick = onClearPage)
-        if (saveFailed) {
-            BasicText(text = "批注未保存", style = TextStyle(fontSize = 12.sp, color = ERROR))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (selectedTool == AnnotationTool.PEN) {
+                BasicText(
+                    text = "墨色",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+                for (ink in ANNOTATION_INKS) {
+                    AnnotationInkChip(
+                        ink = ink,
+                        selected = ink == selectedInk,
+                        onClick = { onSelectInk(ink) },
+                    )
+                }
+                Spacer(Modifier.width(4.dp))
+                BasicText(
+                    text = "笔粗",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+                for (width in ANNOTATION_PEN_WIDTHS) {
+                    AnnotationPenWidthChip(
+                        width = width,
+                        selected = width == selectedPenWidth,
+                        onClick = { onSelectPenWidth(width) },
+                    )
+                }
+            } else {
+                BasicText(
+                    text = "橡皮：点一笔擦掉；擦错了可以点「撤销」恢复。",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+            }
         }
-        if (pointerActive) {
-            BasicText(text = "书写中…", style = TextStyle(fontSize = 12.sp, color = ACCENT))
-        }
-        Spacer(Modifier.weight(1f))
-        ChromeBarChip("完成", primary = true, onClick = onDone)
     }
+}
+
+/** 笔 / 橡皮切换：实底 + `selected` 语义；与墨色片同一套可点外观。 */
+@Composable
+private fun AnnotationToolChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    BasicText(
+        text = label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (selected) ACTIVE_BG else CHIP_BG)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = label
+                this.selected = selected
+            }
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        style = TextStyle(
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) ON_ACTIVE else INK,
+        ),
+        maxLines = 1,
+    )
 }
 
 /** 一个可点的墨色片：色点在左、颜色名在右；读屏带「墨色 …」与 selected 语义。 */
