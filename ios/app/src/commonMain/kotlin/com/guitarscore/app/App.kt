@@ -935,6 +935,59 @@ private fun GuitarScoreAppContent(
         metronomeOpen = true
     }
 
+    // R79：系统「用吉他谱务打开」送来的 MusicXML（冷启动或 App 已在前台）。
+    // 首次上手速览和未保存的识别校对不抢：等用户离开那一屏后，文件已经在收件箱里，
+    // 再导入并打开。其它浮层都是可安全退出的浏览面，所以让位给用户刚点开的乐谱。
+    val externalDocumentOffer = ExternalDocumentInbox.pending.firstOrNull()
+    val externalDocumentReady = externalDocumentOffer != null && !guideVisible &&
+        omrState == null && pendingOmrLeave == null
+    LaunchedEffect(externalDocumentOffer?.serial, externalDocumentReady) {
+        val offer = externalDocumentOffer ?: return@LaunchedEffect
+        if (!externalDocumentReady) return@LaunchedEffect
+
+        showSettings = false
+        showAbout = false
+        showSetlists = false
+        activeSetlistId = null
+        importChooser = false
+        importError = null
+        showQueue = false
+        tunerOpen = false
+        metronomeOpen = false
+        selectedOriginal = null
+        originalBytes = null
+        originalLoadError = null
+        pendingReaderRunLanding = null
+        pendingReaderPageLink = null
+        libraryError = null
+        libraryImportFailure = null
+        libraryExportMessage = null
+        libraryExportFailed = false
+
+        val bytes = offer.bytes
+        if (bytes == null) {
+            selectedId = null
+            libraryImportFailure = externalDocumentUnreadableFailure(offer.name)
+            ExternalDocumentInbox.consume(offer.serial)
+            return@LaunchedEffect
+        }
+
+        importing = true
+        try {
+            val imported = withContext(Dispatchers.Default) { library.importScore(bytes) }
+            userEntries = withContext(Dispatchers.Default) { library.entries() }
+            selectedId = imported.id
+        } catch (t: Throwable) {
+            selectedId = null
+            libraryImportFailure = libraryImportFailureFor(t)
+        } finally {
+            importing = false
+            // 必须等处理完再移出收件箱：改 pending 会改变本 effect 的 key 并取消当前协程，
+            // 提前移除会把正在解析的导入误判成失败。
+            ExternalDocumentInbox.consume(offer.serial)
+        }
+    }
+
     // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
     // 顺序与下面的界面分支一致：速览 → 关于 → 设置 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(

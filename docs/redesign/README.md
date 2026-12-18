@@ -566,6 +566,12 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-135 | P1 | 「导入 MusicXML…」只收 `.xml` / `.musicxml`，MuseScore 常见的 `.mxl` 在系统文件选择器里置灰；坏 XML 只在曲库顶栏下出现 `parse failed [invalid_format] at ?: …`，没有原因、下一步或重试入口。 | 新增纯 Kotlin `MusicXmlMxl`（ZIP 中央目录 + raw DEFLATE、CRC、条目/大小上限、拒绝绝对路径/`..`/加密/ZIP64 等）按 `META-INF/container.xml` 取根 MusicXML；`MusicXmlScoreParser` 接 `.mxl`，`UserLibrary` 入库前规范化为标准 `.musicxml`；Info.plist 导出 `com.guitarscore.mxl` UTI 并加入选择器/Inbox；解析错误映射成 7 类白话说明，模态卡有「关闭 / 重新选择」，不再暴露异常词。 | 清装 release 模拟器选 `.mxl` 直接开看谱并可返回曲库，坏 XML 出「这不是可读取的 MusicXML」卡，「重新选择」真的重开选择器再选好文件成功。XCUITest 85.496 秒 0 失败；jvmTest 235 套件 / 1998 条 0 失败（新 `MusicXmlMxlTest` 10 条等）；视觉 33/33；Android debug / iOS release 编译通过。落盘只有 1 个 `<?xml` 的 `mx-979d…musicxml`。见 [R78.md](R78.md)。 |
 
+### 3.65 R79 从系统「用吉他谱务打开」接住 MusicXML
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-136 | P1 | App 已声明 MusicXML 文档类型，但「文件」或别的 App 里选「用吉他谱务打开」没有反应：曲库开着不导入、看谱中不换谱、完全退出后冷启动丢文件；坏文件也没有提示。 | Swift `IncomingDocumentRelay` 收 `connectionOptions`/`openURLContexts`（冷启动排队到窗口 attach 后再投递），安全作用域读完以 Base64 交 Kotlin；`ExternalDocumentInbox` 有序入箱/容错解码/逐项消费；根 effect 先收浏览浮层、避开首启速览与未完成识别校对，再用既有 `importScore` 入库并直接看谱；失败复用 R78 白话提示卡。 | 清装 release 模拟器系统 `XCUIDevice.system.open`：曲库中送 `.mxl` 直接看谱 → 返回生成封面卡 → 看谱中送第二份切新谱 → 杀进程冷启动打开直接看谱 → 坏 `.mxl` 出「这不是可读取的 MusicXML」且曲库无坏卡。XCUITest 40.646 秒 0 失败；新增 4 条单测；jvmTest 236 套件 / 2002 条（加工具 248 / 2037）0 失败；视觉 33/33；Android debug 与 iOS release 编译通过。见 [R79.md](R79.md)。 |
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)

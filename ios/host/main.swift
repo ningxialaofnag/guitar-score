@@ -11,6 +11,52 @@ final class ReadingOrientationPolicy {
 
 let readingOrientationNotification = Notification.Name("GuitarScoreReadingOrientationChanged")
 
+/// R79：系统「用吉他谱务打开」送来的 MusicXML。
+///
+/// Compose 根控制器在 SceneDelegate 里创建，冷启动时 URL 已经先到了；先把 URL 排在这里，
+/// 等根控制器创建并进入窗口后再投给 Kotlin。App 已经在前台时由
+/// `scene(_:openURLContexts:)` 直接投递。
+final class IncomingDocumentRelay {
+    static let shared = IncomingDocumentRelay()
+    private var ready = false
+    private var pending: [URL] = []
+
+    func receive(_ url: URL) {
+        guard url.isFileURL else { return }
+        if ready {
+            deliver(url)
+        } else {
+            pending.append(url)
+        }
+    }
+
+    /// 根控制器已经创建；把启动时排队的文件按到达顺序交给 Kotlin 收件箱。
+    func attach() {
+        guard !ready else { return }
+        ready = true
+        let queued = pending
+        pending.removeAll()
+        for url in queued { deliver(url) }
+    }
+
+    private func deliver(_ url: URL) {
+        let name = url.lastPathComponent
+        // 「在当前位置打开」的 URL 来自别的文件提供方，需在读取期间持有安全作用域授权。
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let data = try Data(contentsOf: url)
+            ExternalDocumentBridge.shared.openDocument(
+                name: name,
+                base64: data.base64EncodedString()
+            )
+        } catch {
+            // 只把文件名交给 Kotlin；系统错误原文不进入用户界面。
+            ExternalDocumentBridge.shared.openDocumentFailed(name: name)
+        }
+    }
+}
+
 // T-0303：iPad 应用入口。
 // 不建 Xcode 工程：shell 的界面全在 Kotlin/Compose 侧（GuitarScoreApp.framework），
 // Swift 这里只负责「拿到一个 UIViewController 放进窗口」，与渲染 spike 的组装方式一致
@@ -91,12 +137,23 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             name: readingOrientationNotification,
             object: nil
         )
+        for context in connectionOptions.urlContexts {
+            IncomingDocumentRelay.shared.receive(context.url)
+        }
         let w = UIWindow(windowScene: windowScene)
         let content = MainViewControllerKt.MainViewController()
         w.rootViewController = PedalHostViewController(content: content)
         window = w
         w.makeKeyAndVisible()
         applyReadingOrientation()
+        IncomingDocumentRelay.shared.attach()
+    }
+
+    /// R79：App 已在前台时，从「文件」或另一个 App 再次选择「用吉他谱务打开」。
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        for context in URLContexts {
+            IncomingDocumentRelay.shared.receive(context.url)
+        }
     }
 
     @objc private func readingOrientationChanged(_ note: Notification) {
