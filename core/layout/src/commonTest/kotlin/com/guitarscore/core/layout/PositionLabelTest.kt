@@ -290,20 +290,27 @@ class PositionLabelTest {
 
     @Test
     fun two_wide_adjacent_labels_are_stacked_instead_of_overlapping() {
-        // 相邻两列都是三十二分音符：间距 = 2.0 + 1.6×√0.125 ≈ 2.566 space。
-        // VIII（4 字符，半宽 1.24 space）与 XVIII（5 字符，半宽 1.55 space）半宽和
-        // 2.79 space > 2.566，横向真的重叠，必须纵向错开。
+        // VIII（4 字符）与 XVIII（5 字符）各 × 0.46 / 2 的半宽和为 2.07 space。
+        // 专用紧间距规则（最小 1.7 + 1.0×√0.0625 = 1.95 < 2.07）让两标签横向真的
+        // 重叠，验证仍然必须纵向错开（默认 2.4 space 已不重叠）。
         val (score, fingering) = specScore(
             listOf(
                 listOf(
                     fretted(8, onset = 0),
+                    fretted(18, finger = 2, onset = 30),
                     fretted(18, finger = 2, onset = 60),
-                    fretted(18, finger = 2, onset = 120),
-                    fretted(18, finger = 2, onset = 180),
+                    fretted(18, finger = 2, onset = 90),
                 ),
             ),
         )
-        val layout = buildLayout(score, fingering = fingering)
+        val layout = buildLayout(
+            score,
+            fingering = fingering,
+            rules = LayoutRules(
+                minimum_note_spacing_spaces = 1.7,
+                quarter_note_extra_spacing_spaces = 1.0,
+            ),
+        )
         val positionLabels = layout.system(0).glyphs.filter { it.kind == "position" }
         assertEquals(listOf("VIII", "XVIII"), positionLabels.map { it.text })
         val left = positionLabels[0]

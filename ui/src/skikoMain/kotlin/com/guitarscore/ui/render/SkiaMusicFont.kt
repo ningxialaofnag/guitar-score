@@ -22,6 +22,7 @@ import kotlin.math.roundToLong
 class SkiaMusicFont private constructor(
     private val music: Typeface?,
     private val text: Typeface?,
+    private val serifBold: Typeface?,
 ) : MusicFont {
 
     private val paint = Paint().apply {
@@ -114,7 +115,11 @@ class SkiaMusicFont private constructor(
         val size = em.toFloat().coerceAtLeast(0.01f)
         val key = (face.ordinal.toLong() shl 40) or (size * 4f).roundToLong()
         fontCache[key]?.let { return it }
-        val typeface = if (face == FontFace.MUSIC) music else text
+        val typeface = when (face) {
+            FontFace.MUSIC -> music
+            FontFace.TEXT -> text
+            FontFace.SERIF_BOLD -> serifBold ?: text
+        }
         val created = Font(typeface, size).apply { isSubpixel = true }
         fontCache[key] = created
         return created
@@ -141,7 +146,7 @@ class SkiaMusicFont private constructor(
             val musicTypeface = loadMusicFontBytes()?.let { bytes ->
                 runCatching { FontMgr.default.makeFromData(Data.makeFromBytes(bytes)) }.getOrNull()
             }
-            return SkiaMusicFont(musicTypeface, resolveTextTypeface())
+            return SkiaMusicFont(musicTypeface, resolveTextTypeface(), resolveSerifBoldTypeface())
         }
 
         /** 测试/预览用：不经平台缝，直接注入字体字节。 */
@@ -149,7 +154,18 @@ class SkiaMusicFont private constructor(
             val musicTypeface = musicFontBytes?.let { bytes ->
                 runCatching { FontMgr.default.makeFromData(Data.makeFromBytes(bytes)) }.getOrNull()
             }
-            return SkiaMusicFont(musicTypeface, resolveTextTypeface())
+            return SkiaMusicFont(musicTypeface, resolveTextTypeface(), resolveSerifBoldTypeface())
+        }
+
+        /** R76：TAB 竖排标头用粗衬线字（Times/Georgia 等），找不到则回退粗体默认族。 */
+        private fun resolveSerifBoldTypeface(): Typeface? {
+            val manager = FontMgr.default
+            val families = listOf("Times New Roman", "Georgia", "Baskerville", "Palatino", "Noto Serif", "DejaVu Serif")
+            for (family in families) {
+                val typeface = runCatching { manager.matchFamilyStyle(family, FontStyle.BOLD) }.getOrNull()
+                if (typeface != null) return typeface
+            }
+            return runCatching { manager.matchFamilyStyle(null, FontStyle.BOLD) }.getOrNull()
         }
 
         private fun resolveTextTypeface(): Typeface? {

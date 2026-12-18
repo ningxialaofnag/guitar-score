@@ -27,14 +27,14 @@ class TypographyBaselineTest {
     @Test
     fun a1_fret_digits_string_spacing_and_performance_space_meet_minimums() {
         // 正文字体大写高度约为 0.70 em（平台实际值 0.70–0.72）；用保守 0.70 校验。
-        val digitVisualHeight = 0.70 * rules.text_font_height_spaces
+        val digitVisualHeight = rules.text_ink_height_ratio * rules.text_font_height_spaces
         assertTrue(
-            digitVisualHeight >= 1.0 - 1e-9,
-            "品位数字实际高度必须 ≥1.0 ss：em=${rules.text_font_height_spaces} → $digitVisualHeight",
+            digitVisualHeight >= 0.95 * rules.notehead_height_spaces - 1e-9,
+            "品位数字可见墨迹高应≈符头黑点1.0 ss：${digitVisualHeight} vs notehead ${rules.notehead_height_spaces}",
         )
         assertTrue(
-            rules.tab_string_spacing_spaces >= rules.text_font_height_spaces - 1e-9,
-            "六线谱弦距必须装得下品位数字盒：${rules.tab_string_spacing_spaces} vs ${rules.text_font_height_spaces}",
+            rules.tab_string_spacing_spaces >= digitVisualHeight - 1e-9,
+            "六线谱弦距必须装得下品位数字的可见墨迹：${rules.tab_string_spacing_spaces} vs $digitVisualHeight",
         )
         assertTrue(
             LayoutRules.PERFORMANCE.staff_space_mm >= 2.5,
@@ -45,9 +45,15 @@ class TypographyBaselineTest {
     @Test
     fun user_feedback_tab_is_more_compact_than_a1() {
         // 用户 2026-12-16 反馈：六线谱六条线之间离得太远。弦距 2.4 → 1.6，文字 1.75 → 1.5。
-        assertEquals(1.6, rules.tab_string_spacing_spaces, 1e-9)
-        assertEquals(1.5, rules.text_font_height_spaces, 1e-9)
-        assertEquals(0.72, rules.text_char_width_spaces, 1e-9)
-        assertEquals("layout-rules/1.24.0", rules.rules_version)
+        // 用户 2026-12-18 看真机后仍说「比五线谱高多了」，又明确「六线谱两条线的距离
+        // 应该和五线谱两条线的距离相等，不是明显大于」：弦距 1.6 → **1.0 space**，
+        // 用户又指出数字缩得太小：文字 em 回到 1.4、字宽估 0.67（可见墨迹 0.70×1.4=
+        // 0.98 ss，≈符头黑点1.0 ss）；em 盒虽高于弦距，纵向避让改按 text_ink_height_ratio，
+        // 相邻弦实际墨迹仍不相撞。弦距本身仍 **严格 1.0 = 五线谱线距**。
+        assertEquals(1.0, rules.tab_string_spacing_spaces, 1e-9)
+        assertEquals(1.4, rules.text_font_height_spaces, 1e-9)
+        assertEquals(0.67, rules.text_char_width_spaces, 1e-9)
+        assertEquals(0.70, rules.text_ink_height_ratio, 1e-9)
+        assertEquals("layout-rules/1.25.0", rules.rules_version)
     }
 }

@@ -24,20 +24,24 @@ package com.guitarscore.core.layout
  * 物理尺寸由 [staff_space_mm] × [px_per_mm] 得到 `space_px`。默认 1.50 mm 是
  * 竖屏整页的验收线距；演奏模式 2.88 mm 通过 `copy(staff_space_mm = 2.88)` 切换。
  *
- * # 六线谱弦距必须是 2 space（spike T-0005 的硬结论）
+ * # 六线谱弦距向五线谱线距收紧（用户反馈优先）
  *
- * 品位数字墨迹高 1.92 mm = 1.28 个 1.50 mm 线距。若弦距取 1 space，数字会压到
- * 相邻弦线上。取 2 space 后净空 1.08 mm。**直接后果是整页系统数由 10 降到 7**，
- * 分页算法必须按这个值算，不能沿用五线谱的 1 space。
+ * spike T-0005 曾因「1.92 mm 的品位数字会被 1 space 弦距压到」建议 2 space；此后
+ * 用户两次在真机看图说「六线谱比五线谱高多了」：12-16 从 2.4 收到 1.6，12-18 再
+ * 明确「六线谱两条线的距离应该和五线谱两条线的距离**相等**」→ 最终 **1.0 space**
+ * （= 五线谱线距）。字高/字宽与弦距同步降为 0.95 / 0.46，数字仍装得下且不压邻弦；
+ * 分页按新的 `content_height_spaces` 算。最终优先级是用户看见的版面，而不是已过时的
+ * 2 space 建议。
  *
  * @property rules_version 规则版本；进 [com.guitarscore.contract.BuiltFrom] 与
  *   `layout_id`，用于缓存失效与复现。
  * @property staff_space_mm 五线谱线距的物理尺寸（毫米）。竖屏整页 1.50，演奏模式 2.88。
  * @property px_per_mm 逻辑像素/毫米。默认 5.20 来自 iPad Pro 13" 的竖屏逻辑分辨率
  *   （1032×1376 逻辑 px ≈ 198.6×264.7 mm）。**排版自身不查 DPI**，这是纯常量。
- * @property tab_string_spacing_spaces 六线谱相邻弦线间距（space）。整改 A-1 曾取 2.40；
- *   用户反馈六线谱显得过于疏远，改为 **1.60**，向五线谱 1.0 space 的线距靠拢；
- *   品位数字字号同步从 1.75 降到 1.50（实际字高约 1.05），数字盒仍低于弦距。
+ * @property tab_string_spacing_spaces 六线谱相邻弦线间距（space）。整改 A-1 取 2.40；
+ *   12-16 用户反馈太疏 → 1.60；12-18 看真机后仍嫌高，并明确应为 **1.0**，与五线谱
+ *   线距相等。品位数字字号同步 1.75 → 1.50 → 0.95（实际字高约 0.665），文字盒不高于
+ *   弦距，避免相邻弦数字相撞。
  * @property staff_line_count 五线谱线数，恒为 5。
  * @property tab_string_count 六线谱线数，恒为 6（F-06：特殊调弦改弦音高，不改线数）。
  * @property staff_to_tab_gap_spaces 五线谱末线与六线谱首线之间的空隙（space）。
@@ -77,10 +81,12 @@ package com.guitarscore.core.layout
  * @property notehead_width_spaces 符头宽（space），整改 A-1 取 1.20（≈1.2 ss 宽）。
  * @property notehead_height_spaces 符头高（space），整改 A-1 取 1.00（1 ss 高）。
  * @property text_font_height_spaces 文字类字形（品位数字/pima/圈号）的 em 高度（space）。
- *   整改 A-1 曾取 1.75；用户反馈六线谱弦距要收紧后，改为 **1.50**（实际数字高约 1.05 ss），
- *   让文字盒低于 1.6 ss 的六线谱弦距，避免相邻弦的品位数字被避让推开。
+ *   整改 A-1 取 1.75；12-16 收紧到 1.50；12-18 随弦距对齐五线谱再降到 **0.95**
+ *   （实际数字高约 0.665 ss），让文字盒低于 1.0 ss 的六线谱弦距，避免相邻弦的
+ *   品位数字被避让推开。
  * @property text_char_width_spaces 单个文字字符的估算 advance（space）。**只用于排版
- *   留白，不用于判定字号**（spike：advance 不能用来判字号）；随字号同比从 0.62 调到 0.72。
+ *   留白，不用于判定字号**（spike：advance 不能用来判字号）；随字号同比
+ *   0.84 → 0.72 → **0.46**。
  * @property tab_string_name_gap_spaces 六线谱左侧弦名与弦线起点的水平间隙（space）。
  *   弦名右对齐在这个间隙左侧；不参与 `event_x` 与横向断行。
  * @property measure_number_gap_spaces 行首小节号与谱号占位左缘的水平间隙（space）。
@@ -178,7 +184,7 @@ data class LayoutRules(
     val rules_version: String = DEFAULT_RULES_VERSION,
     val staff_space_mm: Double = 1.50,
     val px_per_mm: Double = 5.20,
-    val tab_string_spacing_spaces: Double = 1.60,
+    val tab_string_spacing_spaces: Double = 1.00,
     val staff_line_count: Int = 5,
     val tab_string_count: Int = 6,
     val staff_to_tab_gap_spaces: Double = 4.0,
@@ -222,9 +228,26 @@ data class LayoutRules(
     val time_signature_number_height_spaces: Double = 2.0,
     val notehead_width_spaces: Double = 1.20,
     val notehead_height_spaces: Double = 1.00,
-    val text_font_height_spaces: Double = 1.50,
-    val text_char_width_spaces: Double = 0.72,
+    val text_font_height_spaces: Double = 1.40,
+    val text_char_width_spaces: Double = 0.67,
+    /**
+     * R76：正文字体数字/大写字母的墨迹高 ÷ em（本机 Helvetica 实测约 0.70–0.72）。
+     * 品位数字要在 1.0 space 的弦距内仍保持近符头大小：文字盒(em)=1.4 space 会大于
+     * 弦距，但可见墨迹只有约 0.98 space。纵向避让用这个墨迹高，不用整块 em 盒。
+     */
+    val text_ink_height_ratio: Double = 0.70,
+    /**
+     * R76：六线谱左侧竖排 TAB 标头的字号（space）。按用户给的标准 forScore 版式，
+     * 三个字母从首线铺到末线：墨迹高≈5/3 个弦距，3 字满铺六线；字体用 SERIF_BOLD。
+     * 只影响 TAB 标头，不改品位数字的正文尺寸。
+     */
+    val tab_label_font_height_spaces: Double = 2.30,
+    /** 竖排 TAB 标头左缘距六线谱起线的水平内边距（space）。R76 起在谱线内左侧。 */
     val tab_string_name_gap_spaces: Double = 0.30,
+    /** R76：连接五线谱+六线谱的左侧系统括线右缘到起线的间隙（space）。 */
+    val system_bracket_gap_spaces: Double = 0.35,
+    /** R76：系统括线的粗（space，约 barline 的两倍；forScore 例子中的粗竖线）。 */
+    val system_bracket_thickness_spaces: Double = 0.25,
     val measure_number_gap_spaces: Double = 0.30,
     val measure_number_top_gap_spaces: Double = 0.25,
     val tab_marker_gap_font_heights: Double = 0.30,
@@ -369,12 +392,16 @@ data class LayoutRules(
         }
         require(notehead_width_spaces > 0.0 && notehead_height_spaces > 0.0) { "符头尺寸必须 > 0" }
         require(text_font_height_spaces > 0.0 && text_char_width_spaces > 0.0) { "文字尺寸必须 > 0" }
+        require(text_ink_height_ratio in 0.1..1.0) { "text_ink_height_ratio 必须在 0.1..1.0，实际 $text_ink_height_ratio" }
         require(tab_technique_label_height_spaces > 0.0) {
             "tab_technique_label_height_spaces 必须 > 0，实际 $tab_technique_label_height_spaces"
         }
         require(tab_string_name_gap_spaces >= 0.0) {
             "tab_string_name_gap_spaces 不能为负，实际 $tab_string_name_gap_spaces"
         }
+        require(tab_label_font_height_spaces > 0.0) { "tab_label_font_height_spaces 必须 > 0" }
+        require(system_bracket_gap_spaces >= 0.0) { "system_bracket_gap_spaces 不能为负" }
+        require(system_bracket_thickness_spaces > 0.0) { "system_bracket_thickness_spaces 必须 > 0" }
         require(measure_number_gap_spaces >= 0.0) {
             "measure_number_gap_spaces 不能为负，实际 $measure_number_gap_spaces"
         }
@@ -575,11 +602,11 @@ data class LayoutRules(
         const val MIN_LEDGER_OVERHANG_SPACES: Double = 0.2
 
         /** 默认规则版本。改任何默认阈值都必须同时升这个版本。 */
-        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.24.0"
+        const val DEFAULT_RULES_VERSION: String = "layout-rules/1.25.0"
 
         /**
          * 竖屏 13 英寸整页的验收线距：1.50 mm（ADR-002 / spike §2.7）。
-         * 六线谱弦距按 [tab_string_spacing_spaces] = 2 space。
+         * 六线谱弦距按 [tab_string_spacing_spaces] = 1.0 space（R76 用户要求与五线谱线距相等）。
          */
         val PAGE: LayoutRules = LayoutRules()
 
@@ -597,7 +624,7 @@ data class LayoutRules(
             max_extra_system_gap_spaces = 8.0,
             justify_last_system = true,
             justified_trailing_gap = true,
-            rules_version = "layout-rules/1.24.0-reading-4bars",
+            rules_version = "layout-rules/1.25.0-reading-4bars",
         )
 
         /**
@@ -611,7 +638,7 @@ data class LayoutRules(
          */
         val PERFORMANCE: LayoutRules = LayoutRules(
             staff_space_mm = 2.88,
-            rules_version = "layout-rules/1.24.0-space2.88mm",
+            rules_version = "layout-rules/1.25.0-space2.88mm",
         )
     }
 }

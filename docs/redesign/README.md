@@ -544,6 +544,16 @@ R75 新增 `ReaderScrollPreferencesTest` 4 条，并扩 `LibraryDeletionTest` �
 按宽 173% 第 1 页、与清装默认整页去状态栏 **0 px 不同**。真机截图共 16 张
 `assets/ipad-r75-*.png`；完整步骤、截图和数字见 [R75.md](R75.md) 与 `assets/ios-r75-*.png`。
 
+### 3.62 R76 六线谱严格等距 + 大号粗衬线竖排 TAB + 行首竖线 + 曲谱定弦
+
+用户反馈 R75：六条线已经调对，但「六条线上的数字又变小了，要跟五线谱的豆豆（符头）差不多大小」；参考截图还「前面有竖道道，这个 TAB 比较大、充满整个六条线之间，字体也不一样」。
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-133 | P1 | 1) 六线谱 1.15 space 仍比五线谱 1.0 space 宽；2) R75 把文字 em 缩到 0.95、数字墨迹仅约 0.67 space，明显小于 1.00 space 的符头；3) 无行首起线/系统括线；4) TAB 标头仍是线外三行小号无衬线；5) 顶栏只有曲名和页码，没有定弦。 | 弦距严格 1.0、文字 em 1.40 / 字宽 0.67 / 墨迹比 0.70（墨迹≈0.98 space 与符头等高），品位数字按墨迹高做避让而不是整块 em；每行加 `system_bracket`（0.25 宽）+`start_barline`（0.125 宽）贯穿两谱表；TAB 三字用 `FontFace.SERIF_BOLD`、2.30 space em，从首线到末线满铺；新增 `TuningSummary`，顶栏按 `tuning` 动态显示「定弦 1=E…6=E」。 | 真机最终包实拍：五线谱 19.25 px/距 vs 六线谱 19.20 px/距（0.997）；数字墨迹按规则 0.98 space≈符头1.00 space；`jvmTest` 233 套件 / 1982 条 0 失败，layout 306 条；视觉基线 33/33 重出后二次通过；最终 XCUITest 2 项（普通定弦 + Drop D）通过；真机截图 `assets/ios-r76-00-ipad-default.png` 等。 |
+
+R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相邻弦品位数字挤走或丢弃，而仍要求数字中心 = 弦线（实际墨迹 0.98 ≤ 1.0 弦距）；`FontFace.SERIF_BOLD` 走平台衬线粗体（桌面/iOS 用 Times New Roman 等，Android `serif` BOLD）。仍保留的限制：括线没做 forScore 端部的细小斜钩，正文其它文字仍是无衬线。完整步骤与图片见 [R76.md](R76.md) 和 `assets/ios-r76-*.png`。
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)

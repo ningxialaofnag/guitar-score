@@ -49,6 +49,8 @@ data class ScoreDocument(
     val solveElapsedMs: Double,
     /** 指法结果的算法版本（`FingeringResult.algo_version`）；T-0602 随事件记录，复现问题用。 */
     val algoVersion: String,
+    /** R76：本曲定弦摘要（如 `1=E 2=B 3=G 4=D 5=A 6=E`），按 Score.tuning 实值生成。 */
+    val tuningSummary: String,
     /**
      * T-0508：校准器冷启动的「秒/tick」提示，由谱面第一个速度标记（缺省 120 BPM）与
      * `ticks_per_quarter` 换算。`LinearTimeline` 契约不带 tempo，只能从装配层注入；
@@ -164,6 +166,7 @@ object ScoreDocumentBuilder {
             elapsedMs = started.elapsedNow().inWholeMicroseconds / 1000.0,
             solveElapsedMs = solveElapsedMs,
             algoVersion = fingering.algo_version,
+            tuningSummary = tuningSummary(score.tuning),
             secondsPerTickHint = secondsPerTickHint(score),
             playback = playback,
             performance = performance,

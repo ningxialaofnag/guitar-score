@@ -47,6 +47,9 @@ enum class FontFace {
 
     /** 正文无衬线字体：品位数字、pima、降级圈号。 */
     TEXT,
+
+    /** R76：六线谱左侧竖排 TAB 标头的粗衬线展示字（参照 forScore/传统刻版）。 */
+    SERIF_BOLD,
 }
 
 /**
@@ -96,12 +99,12 @@ object FallbackMusicFont : MusicFont {
     override val hasMusicFace: Boolean = false
 
     override fun advance(text: String, em: Double, face: FontFace): Double =
-        text.length * em * if (face == FontFace.TEXT) 0.55 else 0.62
+        text.length * em * if (face == FontFace.MUSIC) 0.62 else 0.55
 
     override fun inkBounds(text: String, em: Double, face: FontFace): InkBounds {
         val advance = advance(text, em, face)
-        val ascent = if (face == FontFace.TEXT) 0.72 * em else 0.9 * em
-        val descent = if (face == FontFace.TEXT) 0.0 else 0.2 * em
+        val ascent = if (face == FontFace.MUSIC) 0.9 * em else 0.72 * em
+        val descent = if (face == FontFace.MUSIC) 0.2 * em else 0.0
         return InkBounds(left = 0.0, top = -ascent, right = advance, bottom = descent)
     }
 

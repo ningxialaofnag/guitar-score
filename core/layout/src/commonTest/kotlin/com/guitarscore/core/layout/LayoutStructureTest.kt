@@ -246,7 +246,7 @@ class LayoutStructureTest {
             .max()
         assertEquals(sixthStringLineY, fretGlyph.y + fretGlyph.height / 2.0, 1e-9)
         assertNotNull(system.glyphs.firstOrNull { it.kind == "notehead" })
-        assertEquals(1.6, rules.tab_string_spacing_spaces, 1e-9)
+        assertEquals(1.0, rules.tab_string_spacing_spaces, 1e-9)
     }
 
     // ── 幂等：同输入逐字段相等（不是「差不多」） ───────────────────────────
@@ -363,15 +363,18 @@ class LayoutStructureTest {
         assertEquals(6, stringLines.size, "六线谱恒为 6 条线（F-06）")
 
         assertEquals(rules.space_px, staffLines[1].y - staffLines[0].y, 1e-9)
+        val tabSpacing = stringLines[1].y - stringLines[0].y
         assertEquals(
             rules.tab_string_spacing_spaces * rules.space_px,
-            stringLines[1].y - stringLines[0].y,
+            tabSpacing,
             1e-9,
-            "六线谱弦距必须等于配置值（用户反馈后默认 1.6 space）",
+            "六线谱弦距必须等于配置值（用户 12-18 明确要求：和五线谱线距相等）",
         )
-        assertTrue(
-            stringLines[1].y - stringLines[0].y > 1.5 * rules.space_px,
-            "绝不能是五线谱的 1 space 弦距",
+        assertEquals(
+            staffLines[1].y - staffLines[0].y,
+            tabSpacing,
+            1e-9,
+            "六线谱相邻两线的距离必须与五线谱相邻两线的距离相等（R76 用户原话）",
         )
 
         // glyph_id 在同一 system 内唯一；事件字形只能指向本行事件。

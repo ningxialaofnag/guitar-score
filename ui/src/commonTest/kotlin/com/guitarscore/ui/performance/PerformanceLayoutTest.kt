@@ -42,11 +42,11 @@ class PerformanceLayoutTest {
     }
 
     @Test
-    fun line_spacing_is_2_88_mm_and_content_height_is_20_spaces() {
+    fun line_spacing_is_2_88_mm_and_content_height_is_13_75_spaces() {
         val rules = LayoutRules.PERFORMANCE
         assertEquals(2.88, rules.staff_space_mm, exact)
         assertEquals(2.88 * 5.20, rules.space_px, exact)
-        assertEquals(16.0, rules.content_height_spaces, exact, "4 谱表 + 4 间隙 + 8 六线谱（用户反馈弦距 1.6）")
+        assertEquals(13.0, rules.content_height_spaces, exact, "4 谱表 + 4 间隙 + 5×1.0 六线谱（R76 弦距等于五线谱线距）")
 
         val layout = performanceLayout(simpleScore(8), rules = rules)
         val system = layout.system(0)

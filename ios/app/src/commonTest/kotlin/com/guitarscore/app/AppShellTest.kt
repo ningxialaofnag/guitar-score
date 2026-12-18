@@ -55,6 +55,7 @@ class ScoreDocumentBuilderTest {
                 document.secondsPerTickHint > 0.0 && document.secondsPerTickHint < 0.01,
                 "${entry.id} 秒/tick 提示异常：${document.secondsPerTickHint}",
             )
+            assertEquals("1=E 2=B 3=G 4=D 5=A 6=E", document.tuningSummary, "${entry.id} 定弦摘要")
         }
     }
 

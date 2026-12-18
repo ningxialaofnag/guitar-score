@@ -69,6 +69,8 @@ internal fun ReaderTopBar(
     pageLabel: String?,
     /** 从曲目单打开时，曲目单名与第几首；普通看谱不显示。 */
     contextLabel: String? = null,
+    /** R76：本曲真实的定弦摘要（`1=E 2=B …`），来自 Score.tuning，不假定标准定弦。 */
+    tuningSummary: String? = null,
     annotationMode: Boolean,
     bookmarked: Boolean,
     metronomeRunning: Boolean = false,
@@ -124,6 +126,15 @@ internal fun ReaderTopBar(
                         maxLines = 1,
                     )
                 }
+            }
+            if (!tuningSummary.isNullOrBlank()) {
+                BasicText(
+                    text = "定弦 $tuningSummary",
+                    style = TextStyle(fontSize = 10.sp, color = MUTED),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
             }
         }
         ChromeIconButton(

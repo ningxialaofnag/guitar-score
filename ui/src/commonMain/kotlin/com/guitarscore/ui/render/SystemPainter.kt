@@ -71,7 +71,7 @@ internal class SystemPainter(
                     drawLine(glyph, frame, target)
                     true
                 }
-                KIND_BARLINE -> {
+                KIND_BARLINE, KIND_START_BARLINE, KIND_SYSTEM_BRACKET -> {
                     drawBarline(glyph, frame, target)
                     true
                 }
@@ -105,9 +105,10 @@ internal class SystemPainter(
                 KIND_TAB_TECHNIQUE -> drawPosition(glyph, frame, target)
                 // L-D16：和弦名左对齐在 event_x；盒宽只用于重叠检测/叠层。
                 KIND_CHORD_SYMBOL -> drawChordSymbol(glyph, frame, target)
-                // A-2：六线谱左侧弦名与行首小节号；排版层给盒，渲染层只按盒右缘对齐。
-                KIND_STRING_NAME, KIND_MEASURE_NUMBER ->
-                    drawRightAlignedText(glyph, frame, target)
+                // R76：六线谱左侧竖排 TAB 标头用大号粗衬线展示字（每字一盒，右对齐）。
+                KIND_STRING_NAME -> drawTabLabel(glyph, frame, target)
+                // A-2：行首小节号；排版层给盒，渲染层只按盒右缘对齐。
+                KIND_MEASURE_NUMBER -> drawRightAlignedText(glyph, frame, target)
                 // 整改 A-2：三连音 `3`，与把位号一样按盒中心居中排文字。
                 KIND_TUPLET -> drawPosition(glyph, frame, target)
                 else -> {
@@ -571,6 +572,25 @@ internal class SystemPainter(
         return true
     }
 
+    /** R76：竖排 TAB 的 T/A/B 单字，使用粗衬线展示字体（区别于品位数字的正文字体）。 */
+    private fun drawTabLabel(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
+        val text = glyph.text?.trim() ?: return false
+        if (text.isEmpty()) return false
+        val em = frame.dy(emFor(glyph))
+        val centerY = frame.py(glyph.y + glyph.height / 2.0)
+        val baselineY = centerY + font.capHeight(em, FontFace.SERIF_BOLD) / 2.0
+        val right = frame.px(glyph.x + glyph.width)
+        target.text(
+            text = text,
+            x = right - font.advance(text, em, FontFace.SERIF_BOLD),
+            baselineY = baselineY,
+            em = em,
+            face = FontFace.SERIF_BOLD,
+            color = rules.ink,
+        )
+        return true
+    }
+
     private fun drawPosition(glyph: Glyph, frame: Frame, target: RenderTarget): Boolean {
         val text = glyph.text ?: return false
         if (text.isEmpty()) return false
@@ -733,6 +753,9 @@ internal class SystemPainter(
         const val KIND_STAFF_LINE = "staff_line"
         const val KIND_STRING_LINE = "string_line"
         const val KIND_BARLINE = "barline"
+        /** R76：system 左端起线与连接五线谱/六线谱的粗系统括线。 */
+        const val KIND_START_BARLINE = "start_barline"
+        const val KIND_SYSTEM_BRACKET = "system_bracket"
         const val KIND_CLEF = "clef"
         const val KIND_NOTEHEAD = "notehead"
         const val KIND_REST = "rest"

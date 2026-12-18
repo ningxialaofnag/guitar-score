@@ -317,6 +317,36 @@ internal class GlyphFactory(
             tabArcLanePx = tabArcLanePx,
         )
 
+        // R76：每个 system 最左端的起线（细）与系统括线（粗、只在五线谱+六线谱同时
+        // 出现时画）。它们和普通小节线同高（五线谱首线 → TAB 末线）；forScore 的标准
+        // 双谱表例子在左侧就有这两条竖道，且 TAB 竖标头从起线内侧开始。
+        val systemTopBar = if (annotation.showsStaff) vertical.staff_top else vertical.tab_top
+        val systemBottomBar = if (annotation.showsTab) vertical.content_bottom else vertical.staff_bottom
+        drafts.addDraft(
+            kind = "start_barline",
+            x = leftMargin,
+            y = systemTopBar,
+            width = rules.barline_thickness_spaces * space,
+            height = systemBottomBar - systemTopBar,
+            text = null,
+            eventLinearIndex = null,
+        )
+        if (annotation.showsStaff && annotation.showsTab) {
+            val bracketWidth = rules.system_bracket_thickness_spaces * space
+            val bracketX = leftMargin - rules.system_bracket_gap_spaces * space - bracketWidth
+            if (bracketX >= 0.0) {
+                drafts.addDraft(
+                    kind = "system_bracket",
+                    x = bracketX,
+                    y = systemTopBar,
+                    width = bracketWidth,
+                    height = systemBottomBar - systemTopBar,
+                    text = null,
+                    eventLinearIndex = null,
+                )
+            }
+        }
+
         // 1) 五线谱线。仅六线谱视图整块隐藏五线谱侧字形。
         if (annotation.showsStaff) {
             vertical.staffLineYs().forEach { lineY ->
@@ -331,7 +361,7 @@ internal class GlyphFactory(
                 )
             }
         }
-        // 2) 六线谱弦线：间距必须 = tab_string_spacing_spaces space（默认 1.5 space）。
+        // 2) 六线谱弦线：间距必须 = tab_string_spacing_spaces space（默认 1.0 = 五线谱线距，R76）。
         //    NONE（纯谱）隐藏整块六线谱，连弦线都不发射（路线 §7.2 表）。
         if (annotation.showsTab) {
             vertical.tabLineYs().forEach { lineY ->
@@ -345,23 +375,34 @@ internal class GlyphFactory(
                     eventLinearIndex = null,
                 )
             }
-            // A-2：弦名放在六线谱左侧、谱线起点之前；不参与 event_x/横向断行。
-            // 用户反馈：原来「小写 e + 五个大写」混排看起来不统一；统一成六个大写。
-            val stringNames = listOf("E", "B", "G", "D", "A", "E")
-            val stringNameWidth = rules.text_char_width_spaces * space
-            val stringNameGap = rules.tab_string_name_gap_spaces * space
-            for (index in 0 until minOf(rules.tab_string_count, stringNames.size)) {
-                val lineY = vertical.tabLineY(index + 1) ?: continue
-                drafts.addDraft(
-                    kind = "string_name",
-                    x = leftMargin - stringNameWidth - stringNameGap,
-                    y = lineY - textHeight / 2.0,
-                    width = stringNameWidth,
-                    height = textHeight,
-                    text = stringNames[index],
-                    eventLinearIndex = null,
-                )
-            }
+            // A-2 / R76：六线谱左侧写竖排「TAB」标头（T 在上、A 在中、B 在下），
+        // 不再逐弦写 E B G D A E。三个字母用粗衬线展示字、从首线铺到末线：
+        // 墨迹高 = tab_label_font_height_spaces × text_ink_height_ratio，首字中心在
+        // 首线 + 半个墨迹高，末字中心在末线 − 半个墨迹高，中字在六弦中点；右对齐
+        // 在左起线内侧 tab_string_name_gap_spaces，不参与 event_x/横向断行。
+        // 音符数字仍用正文无衬线字体（FontFace.TEXT），两者不混。
+        val tabLines = vertical.tabLineYs()
+        val tabLabelFontHeight = rules.tab_label_font_height_spaces * space
+        val tabLabelInkHeight = tabLabelFontHeight * rules.text_ink_height_ratio
+        val tabLabelWidth = rules.text_char_width_spaces * space *
+            (rules.tab_label_font_height_spaces / rules.text_font_height_spaces)
+        val tabLabelInset = rules.tab_string_name_gap_spaces * space
+        val tabLabelCenters = listOf(
+            tabLines.first() + tabLabelInkHeight / 2.0,
+            (tabLines.first() + tabLines.last()) / 2.0,
+            tabLines.last() - tabLabelInkHeight / 2.0,
+        )
+        "TAB".forEachIndexed { index, letter ->
+            drafts.addDraft(
+                kind = "string_name",
+                x = leftMargin + tabLabelInset,
+                y = tabLabelCenters[index] - tabLabelFontHeight / 2.0,
+                width = tabLabelWidth,
+                height = tabLabelFontHeight,
+                text = letter.toString(),
+                eventLinearIndex = null,
+            )
+        }
         }
         // A-2：每行左上角标本行第一个小节号。位置在谱号左侧、五线谱上方，
         // 不占 event_x，也不参与符头/标记避让；NONE 纯五线谱同样保留。

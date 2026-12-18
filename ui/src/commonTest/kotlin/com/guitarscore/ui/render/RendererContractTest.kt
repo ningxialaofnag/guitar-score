@@ -260,15 +260,20 @@ class RendererContractTest {
         val target = RecordingRenderTarget()
         draw(target, sys)
 
-        for (glyph in listOf(stringName, measureNumber)) {
-            val op = target.texts.single { it.face == FontFace.TEXT && it.text == glyph.text }
-            assertEquals(
-                glyph.x + glyph.width,
-                op.x + font.advance(op.text, op.em, FontFace.TEXT),
-                exact,
-                "A-2 文本必须右对齐到排版盒右缘（${glyph.kind}）",
-            )
-        }
+        val tabOp = target.texts.single { it.face == FontFace.SERIF_BOLD && it.text == stringName.text }
+        assertEquals(
+            stringName.x + stringName.width / 2.0,
+            tabOp.x + font.advance(tabOp.text, tabOp.em, FontFace.SERIF_BOLD) / 2.0,
+            exact,
+            "R76：竖排 TAB 粗衬线字必须横向居中在自己的字盒里",
+        )
+        val numberOp = target.texts.single { it.face == FontFace.TEXT && it.text == measureNumber.text }
+        assertEquals(
+            measureNumber.x + measureNumber.width,
+            numberOp.x + font.advance(numberOp.text, numberOp.em, FontFace.TEXT),
+            exact,
+            "A-2 行首小节号必须右对齐到排版盒右缘",
+        )
     }
 
     @Test

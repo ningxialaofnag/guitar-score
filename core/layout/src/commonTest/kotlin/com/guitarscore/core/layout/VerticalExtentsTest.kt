@@ -222,8 +222,9 @@ class VerticalExtentsTest {
             monophonicMeasure(measureIndex, first, second)
         }
         val score = scoreOf(measures)
-        // 窄而矮的视口：12 小节会被断成多行，且每页只能装下 2 行（撑高后）。
-        val small = portraitViewport(width = 400.0, height = 600.0)
+        // 窄而矮的视口：12 小节会被断成多行；R76 全部收紧后每页能装的行更多，
+        // 把视口高度由 600 缩到 500，仍让撑高后的 12 小节必须跨页（每页至多 2 行）。
+        val small = portraitViewport(width = 400.0, height = 500.0)
         val smallTopMargin = minOf(rules.page_margin_px, small.height_px * 0.25)
         val result = buildLayout(score, viewport = small)
         val pageBottom = small.height_px - smallTopMargin
@@ -236,7 +237,7 @@ class VerticalExtentsTest {
         }
         // 每页按 pitch 装填，各页自洽：系统序号递增、page_index 不回退。
         assertTrue(result.systemList().zipWithNext().all { (a, b) -> b.page_index >= a.page_index })
-        assertTrue(result.pages.size >= 2, "撑高后 600px 高的一页装不下全部行，应该分页")
+        assertTrue(result.pages.size >= 2, "撑高后 500px 高的一页装不下全部行，应该分页")
         assertTrue(abs(result.system(0).y_top - (smallTopMargin + rules.system_padding_top_spaces * space)) > space)
     }
 }

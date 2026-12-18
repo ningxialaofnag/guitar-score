@@ -26,6 +26,7 @@ import kotlin.math.roundToLong
 class AndroidMusicFont private constructor(
     private val musicTypeface: Typeface?,
     private val textTypeface: Typeface,
+    private val serifBoldTypeface: Typeface,
 ) : MusicFont {
 
     private data class FontKey(val music: Boolean, val emQ: Long)
@@ -46,6 +47,7 @@ class AndroidMusicFont private constructor(
                 typeface = when (face) {
                     FontFace.MUSIC -> musicTypeface ?: textTypeface
                     FontFace.TEXT -> textTypeface
+                    FontFace.SERIF_BOLD -> serifBoldTypeface
                 }
             }
         }
@@ -139,7 +141,7 @@ class AndroidMusicFont private constructor(
                 .map { runCatching { Typeface.create(it, Typeface.NORMAL) }.getOrNull() }
                 .firstOrNull { it != null }
                 ?: Typeface.SANS_SERIF
-            return AndroidMusicFont(music, fallback)
+            return AndroidMusicFont(music, fallback, Typeface.create("serif", Typeface.BOLD))
         }
 
         fun fallback(): AndroidMusicFont = fromBytes(null)

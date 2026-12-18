@@ -151,7 +151,7 @@ class ScoreAnnotationPreferenceTest {
         assertTrue(kinds.any { it == "string_line" }, "TAB_ONLY 保留六线谱弦线")
         assertTrue(kinds.any { it == "fret_number" }, "TAB_ONLY 保留品位数字")
         assertTrue(kinds.any { it == "tab_stem" }, "TAB_ONLY 保留 TAB 自身节奏")
-        assertTrue(kinds.any { it == "string_name" }, "TAB_ONLY 保留弦名")
+        assertTrue(kinds.any { it == "string_name" }, "TAB_ONLY 保留 TAB 标头")
     }
 
     @Test

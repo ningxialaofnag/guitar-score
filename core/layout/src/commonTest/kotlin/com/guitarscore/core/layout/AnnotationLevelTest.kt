@@ -244,7 +244,7 @@ class AnnotationLevelTest {
         assertEquals(6, layout.ofKind("string_line").size, "六根弦线保留")
         assertEquals(listOf("0", "1", "5", "0"), layout.ofKind("fret_number").map { it.text })
         assertEquals(4, layout.ofKind("tab_stem").size, "TAB 自身节奏保留")
-        assertEquals(6, layout.ofKind("string_name").size / layout.system_count.coerceAtLeast(1), "每行六根弦名")
+        assertEquals(3 * layout.system_count, layout.ofKind("string_name").size, "每行竖排三个 TAB 字母")
         assertTrue(layout.ofKind("measure_number").isNotEmpty(), "小节号保留")
 
         val rules = LayoutRules()

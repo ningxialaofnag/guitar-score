@@ -291,13 +291,13 @@ class VerticalZonesTest {
 
         // 顺序装填：翻页只由「上一行的实际 pitch」决定。L-D14 的六线谱节奏撑高了下留白，
         // 实际 pitch = 前一 system 的 y_top 差（比固定 system_pitch 大）。高度 710：
-        // 用户反馈后六线谱弦距 1.6、文字 1.5、TAB 节奏 2.6；对照版在本视口每页 3 行，
+        // R76 弦距=五线谱 1.0、文字 0.95、TAB 节奏 2.6；对照版在本视口每页 4 行，
         // 低音圈号版每行更高，实际行数/页数由 compute 出的 pitch 校验。
         val normalPitch = normal.system(1).y_top - normal.system(0).y_top
         val lowPitch = low.system(1).y_top - low.system(0).y_top
         val available = 710.0 - 2.0 * rules.page_margin_px
         assertTrue(normalPitch > rules.system_pitch_px, "节奏字形必须撑高实际 pitch")
-        assertEquals(3, (available / normalPitch).toInt(), "对照版 pitch 下每页 3 行")
+        assertEquals(4, (available / normalPitch).toInt(), "对照版 pitch 下每页 4 行")
         assertEquals(
             (available / lowPitch).toInt(),
             low.pages.first().systems.size,
@@ -332,7 +332,7 @@ class VerticalZonesTest {
         }
         // 区高至少放得下一个字形：间距字段与上下留白耦合，配置错误在构造期就拒绝。
         assertFailsWith<IllegalArgumentException> {
-            LayoutRules(system_padding_bottom_spaces = 1.5)
+            LayoutRules(system_padding_bottom_spaces = 1.2)
         }
     }
 

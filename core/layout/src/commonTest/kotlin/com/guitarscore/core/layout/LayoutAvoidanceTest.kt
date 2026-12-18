@@ -173,12 +173,13 @@ class LayoutAvoidanceTest {
         assertEquals(2, frets.size, "两个声部各一个品位数字，一个都不许丢")
         assertEquals(0, layout.avoidance.dropped_count)
 
-        // 发射顺序（voice 0 在前）决定谁不动：先到者贴锚点，后到者按「就近 + 偏上」错开整一个字高。
+        // 发射顺序（voice 0 在前）决定谁不动：先到者贴锚点，后到者按「就近 + 偏上」错开整
+        // 一个**可见墨迹**高（R76 品位数字 em 盒大于弦距，透明边不参与碰撞）。
         val first = frets[0]
         val second = frets[1]
         val stringY = stringLineY(layout.system(0), 2)
         assertEquals(stringY, first.y + first.height / 2.0, 1e-9, "先到者留在弦线上")
-        assertEquals(first.y - first.height, second.y, 1e-9, "后到者向上错开整整一个盒高")
+        assertEquals(first.y - inkHeight(first), second.y, 1e-9, "后到者向上错开整整一个墨迹高")
         assertFalse(intersects2D(first, second))
 
         // 同级同位移（上下都空）时方向写死为「偏上」，换一次 build 结果逐位相同。
@@ -452,9 +453,19 @@ class LayoutAvoidanceTest {
         else -> if (stringId == 3) "p" else "i"
     }
 
+    /** R76：品位数字的 em 盒大于弦距；碰撞看可见墨迹盒（垂直于 em 盒中心，高×ratio）。 */
+    private fun inkHeight(glyph: Glyph): Double =
+        if (glyph.kind == "fret_number") {
+            glyph.height * LayoutRules().text_ink_height_ratio
+        } else {
+            glyph.height
+        }
+
+    private fun inkTop(glyph: Glyph): Double = glyph.y + (glyph.height - inkHeight(glyph)) / 2.0
+
     private fun intersects2D(a: Glyph, b: Glyph): Boolean =
         a.x < b.x + b.width && b.x < a.x + a.width &&
-            a.y < b.y + b.height && b.y < a.y + a.height
+            inkTop(a) < inkTop(b) + inkHeight(b) && inkTop(b) < inkTop(a) + inkHeight(a)
 
     private fun describe(glyph: Glyph): String =
         "${glyph.kind}(${glyph.text}) x=${glyph.x} y=${glyph.y} w=${glyph.width} h=${glyph.height}"

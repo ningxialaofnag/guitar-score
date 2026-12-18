@@ -357,12 +357,19 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
         }
         val bounds = arrayOfNulls<TabVerticalZones.BoxBounds>(column.size)
         val zoneOf = arrayOfNulls<TabZone>(column.size)
+        // R76：品位数字的 em 盒为在 1.0 space 弦距下保持近符头大小而大于弦距；真正参与
+        // 碰撞/带约束的是可见墨迹高（text_ink_height_ratio × em），盒的上下透明边不占位。
+        // 其余标记（圈号/pima/把位）仍按 em 盒处理；文字盒整体高度仍用于分页/上下留白。
+        val inkHeights = DoubleArray(column.size) { index ->
+            val draft = column[index]
+            if (draft.kind == "fret_number") draft.height * rules.text_ink_height_ratio else draft.height
+        }
         if (zones != null) {
             for (index in column.indices) {
                 val draft = column[index]
                 if (priorities[index]?.movable != true) continue
                 zoneOf[index] = TabZone.of(draft.kind)
-                bounds[index] = zones.boxBounds(draft.kind, draft.height)
+                bounds[index] = zones.boxBounds(draft.kind, inkHeights[index])
             }
         }
 
@@ -419,9 +426,11 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
             } else {
                 capPx
             }
+            val inkHeight = inkHeights[index]
+            val inkInset = (draft.height - inkHeight) / 2.0
             val slot = findSlot(
-                anchorTop = draft.y,
-                height = draft.height,
+                anchorTop = draft.y + inkInset,
+                height = inkHeight,
                 prefersUpward = prefersUpward(priority),
                 placed = placed,
                 minTop = boxBounds.minTop,
@@ -441,9 +450,9 @@ internal class VerticalAvoidance(private val rules: LayoutRules) {
                 continue
             }
 
-            val displacement = abs(top - draft.y)
-            draft.y = top
-            placed.add(PlacedBox(top = top, bottom = top + draft.height))
+            val displacement = abs(top - (draft.y + inkInset))
+            draft.y = top - inkInset
+            placed.add(PlacedBox(top = top, bottom = top + inkHeight))
             ledger.recordPlaced(displacement)
         }
 

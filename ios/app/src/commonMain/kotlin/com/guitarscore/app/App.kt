@@ -4673,6 +4673,7 @@ private fun ReaderScreen(
                     readerHalfTurnPageLabel(pageIndex, it.pageCount, halfTurnShowing)
                 },
                 contextLabel = setlistRun?.contextLabel,
+                tuningSummary = document?.tuningSummary,
                 annotationMode = annotationMode,
                 bookmarked = pageIndex in bookmarkedPages,
                 metronomeRunning = metronomeRunning,
