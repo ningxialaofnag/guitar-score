@@ -405,6 +405,12 @@ private data class PendingReaderRunLanding(
 )
 
 /**
+ * R72：原谱「打开指法谱 · 第 N 页」的一次性落点。必须带上 score_id 并保留 0 起页号：
+ * 第 1 页就是 0，不能和「没有指定页码」混在一起。
+ */
+private data class PendingReaderPageLink(val scoreId: String, val page: Int)
+
+/**
  * 应用根：曲库列表与看谱两态。
  *
  * 曲库 = 随包内置（只读）+ 用户导入（ADR-006：`Documents/Library/<score_id>.musicxml`）。
@@ -561,6 +567,12 @@ private fun GuitarScoreAppContent(
         if (activeSetlistId != null) setlistDetailScrollState.scrollTo(0)
     }
     var pendingReaderRunLanding by remember { mutableStateOf<PendingReaderRunLanding?>(null) }
+    var pendingReaderPageLink by remember { mutableStateOf<PendingReaderPageLink?>(null) }
+    LaunchedEffect(selectedId, pendingReaderPageLink) {
+        val request = pendingReaderPageLink ?: return@LaunchedEffect
+        // 对应看谱页自己会在应用后清掉；若用户已离开或换到别的谱，则不能让旧页号跟过去。
+        if (selectedId == null || request.scoreId != selectedId) pendingReaderPageLink = null
+    }
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
     LaunchedEffect(showSettings) {
@@ -2368,6 +2380,10 @@ private fun GuitarScoreAppContent(
             initialEditDemo = initialEditDemo,
             initialPractice = initialPractice,
             initialPage = initialPage,
+            requestedStartPage = pendingReaderPageLink
+                ?.takeIf { it.scoreId == selected.id }
+                ?.page,
+            onStartPageRequestApplied = { pendingReaderPageLink = null },
             runLanding = pendingReaderRunLanding?.takeIf { it.memberId == selected.id }?.landing,
             autoContinuePlayback = pendingReaderRunLanding
                 ?.takeIf { it.memberId == selected.id }
@@ -2633,9 +2649,10 @@ private fun GuitarScoreAppContent(
                             original.pageCount,
                         )
                     },
-                    onOpenScore = { scoreId ->
+                    onOpenScore = { scoreId, page ->
                         selectedOriginal = null
                         pendingReaderRunLanding = null
+                        pendingReaderPageLink = PendingReaderPageLink(scoreId, page)
                         selectedId = scoreId
                     },
                     onRecognizeThisPage = { page ->
@@ -3260,6 +3277,9 @@ private fun ReaderScreen(
     initialEditDemo: Boolean,
     initialPractice: Boolean = false,
     initialPage: Int = 0,
+    /** R72：原谱第 N 页打开的明确落点（0 也有效）；null 才走续读。 */
+    requestedStartPage: Int? = null,
+    onStartPageRequestApplied: () -> Unit = {},
     /** R23：从曲目单跨曲翻进来时，落在第一页或最后一页；普通打开为 null（恢复上次进度）。 */
     runLanding: ReaderRunLanding? = null,
     /** R26：上一首播完后自动续播到这一首；装载完成后直接起播。 */
@@ -3306,9 +3326,14 @@ private fun ReaderScreen(
     val readerStoredPage = remember(entry.id) {
         decodeReaderPositions(settings.loadReaderPositions())[entry.id] ?: 0
     }
-    val explicitReaderPage = initialPage > 0 || runLanding != null
-    // 跨曲落点 LAST 要先等文档装载后才知道末页；装载前先停在第 1 页，装载后立即夹到末页。
-    val readerOpeningPage = if (runLanding != null) 0 else if (explicitReaderPage) initialPage else readerStoredPage
+    // R72：原谱链接带来的明确页（包括下标 0）优先于 R18 续读；初始命令行 --page 只在
+    // 正数时才算明确指定，null 才恢复上次读到页。
+    val explicitReaderPage = requestedStartPage != null || initialPage > 0 || runLanding != null
+    val readerOpeningPage = readerStartPage(
+        explicitPage = requestedStartPage ?: initialPage.takeIf { it > 0 },
+        runLanding = runLanding,
+        storedPage = readerStoredPage,
+    )
     var pageIndex by remember(entry.id) { mutableStateOf(readerOpeningPage) }
     // R17：页书签（score id → 0 起页号）从轻量存储读入；加删都即时写回。
     var bookmarksByScore by remember(entry.id) {
@@ -3342,6 +3367,19 @@ private fun ReaderScreen(
     // R32：半页翻页是显示选项，跨曲目保留（直到关闭）；当前读到哪一半只属于这一首。
     var halfPageTurns by remember { mutableStateOf(settings.loadHalfPageTurns()) }
     var halfTurnAfter by remember(entry.id) { mutableStateOf(false) }
+    // R72：从已打开着的同一首谱去原谱看再点「打开指法谱 · 第 N 页」时，ReaderScreen
+    // 不会被重建；这次请求仍必须把页号切过去，而不是只靠初始 remember。应用后立刻消费。
+    LaunchedEffect(requestedStartPage) {
+        val requested = requestedStartPage ?: return@LaunchedEffect
+        val count = document?.pageCount ?: 0
+        pageIndex = if (count > 0) {
+            requested.coerceIn(0, count - 1)
+        } else {
+            requested.coerceAtLeast(0)
+        }
+        halfTurnAfter = false
+        onStartPageRequestApplied()
+    }
     // R33：分隔线位置按「当前页 → 下一页」的锚点页记，跨重启保留；未拖过的页仍是 50%。
     var halfPageSplits by remember {
         mutableStateOf(decodeReaderHalfPageSplits(settings.loadHalfPageSplits()))

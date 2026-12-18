@@ -27,6 +27,20 @@ fun readerResumePage(byScore: Map<String, Int>, scoreId: String, pageCount: Int)
     return (byScore[scoreId] ?: 0).coerceIn(0, pageCount - 1)
 }
 
+/**
+ * 看谱页打开时的初始页。曲单落点（首项 / 末项）优先于显式页，显式页（包括 0）优先于
+ * 本机续读；只有没有任何显式页时才走 [readerStoredPage]。`null` 表示「这次没有指定」，
+ * 与「明确要第 1 页（下标 0）」必须分开，否则原谱第 1 页的链接会被续读页吞掉。
+ */
+internal fun readerStartPage(
+    explicitPage: Int?,
+    runLanding: ReaderRunLanding?,
+    storedPage: Int,
+): Int {
+    if (runLanding != null) return 0
+    return (explicitPage ?: storedPage).coerceAtLeast(0)
+}
+
 /** 记下一页。scoreId 为空或页号越界时不改原表，避免把坏值写进存储。 */
 fun putReaderPosition(
     byScore: Map<String, Int>,

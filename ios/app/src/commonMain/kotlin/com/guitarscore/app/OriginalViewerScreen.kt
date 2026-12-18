@@ -175,7 +175,7 @@ internal fun OriginalViewerScreen(
     onToggleBookmark: (Int) -> Unit,
     linkedScoreTitles: Map<String, String>,
     onPageChange: (Int) -> Unit,
-    onOpenScore: (String) -> Unit,
+    onOpenScore: (String, Int) -> Unit,
     onRecognizeThisPage: (Int) -> Unit,
     onBack: () -> Unit,
     onDelete: () -> Unit = {},
@@ -658,7 +658,9 @@ internal fun OriginalViewerScreen(
                     if (openScoreId != null && openScoreTitle != null && openPage != null) {
                         add(
                             LibraryMenuItem("打开指法谱 · 第 ${openPage + 1} 页 · $openScoreTitle") {
-                                onOpenScore(openScoreId)
+                                // 原谱第 N 页对应的指法谱要从第 N 页打开，不能沿用那首谱
+                                // 上次停下的页。0 起页号必须原样交出：第 1 页就是 0。
+                                onOpenScore(openScoreId, openPage)
                             },
                         )
                     }

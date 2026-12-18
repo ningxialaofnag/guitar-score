@@ -65,6 +65,19 @@ class ReaderPositionsTest {
     }
 
     @Test
+    fun explicitOpenPageWinsOverResumeIncludingTheFirstPage() {
+        // 原谱第 1 页的链接明确要下标 0；不能因为 0 和「没传」同值而退回上次的第 2 页。
+        assertEquals(0, readerStartPage(explicitPage = 0, runLanding = null, storedPage = 1))
+        assertEquals(2, readerStartPage(explicitPage = 2, runLanding = null, storedPage = 1))
+        // 普通打开不传显式页，仍沿用 R18 的读到哪里续哪里。
+        assertEquals(1, readerStartPage(explicitPage = null, runLanding = null, storedPage = 1))
+        // 曲目单落到首/末项时仍优先于显式页，交给装载后夹到实际末页。
+        assertEquals(0, readerStartPage(explicitPage = 2, runLanding = ReaderRunLanding.FIRST, storedPage = 1))
+        assertEquals(0, readerStartPage(explicitPage = 2, runLanding = ReaderRunLanding.LAST, storedPage = 1))
+        assertEquals(0, readerStartPage(explicitPage = -1, runLanding = null, storedPage = 1))
+    }
+
+    @Test
     fun preferencesStoreRoundTripThePositionText() {
         val settings = InMemoryScoreAnnotationSettings()
         assertEquals(null, settings.loadReaderPositions())
