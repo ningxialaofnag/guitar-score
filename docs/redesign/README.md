@@ -634,8 +634,16 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 | G-147 | P1 | R89 的「导出带批注的 PDF…」只认 PDF；R88 的图片原谱（相册照片、PNG/JPG）能写批注，但导出只有原样图片，圈出的难点和指法不能发给老师/自己另一台设备或打印，R89 的边界明确把这条留给后续。 | 有有效墨迹的图片原谱也在「更多」出现「导出带批注的 PDF…」（空白图不占位、原样导出保留）；默认名先剥原扩展名再输出 `-批注.pdf`；iOS 用 UIImage 应用 EXIF → 长边最多 2048 的单页 UIGraphicsPDFRenderer 白底 → 复用 R89 墨迹绘制；Android 用查看器渲染 + PdfDocument/Canvas 单页；共享 `originalInkImagePdfPageSize` 保持比例并拒绝非法尺寸；PDF 分支不动。 | 清装 release，1500×1900 相册 JPEG：无墨时[菜单无入口](assets/ios-r90-01-menu-before-ink.png)→[靛蓝粗笔](assets/ios-r90-02-image-blue-bold-stroke.png)→[有墨菜单](assets/ios-r90-04-menu-with-annotated-export.png)→[保存面板建议 `相册练习谱-批注`](assets/ios-r90-05-save-sheet.png)→[回执](assets/ios-r90-06-receipt.png)；落盘 250,650 B/1 页/1500×1900/无 Rotate，[渲染页](assets/ios-r90-export-page.png)蓝笔 bbox (188,367)–(528,403)（750×950）；源 JPG 哈希/mtime 与 `.goi` 1,509 B 均未变。EXIF orientation=6（原始 1900×1500）[正向写作](assets/ios-r90-07-exif-red-stroke.png)→[回执](assets/ios-r90-08-exif-receipt.png)，导出 302,207 B/1 页/1500×1900 正向，[渲染页](assets/ios-r90-exif-export-page.png)红笔 bbox (206,591)–(502,627)。XCUITest 主 47.700 s、EXIF 38.138 s、R89 PDF 回归 101.569 s 全 0 失败；`OriginalInkPdfExportTest` 8→10 条；jvmTest **241/2075** + 工具 12/35 = **253/2110**，视觉 33/33，iOS arm64 / Android debug 编译通过（Android 未实点）。边界：图片只当 1 页；输出为最多 2048 长边的压平位图 PDF，不是原格式带批注图片；PNG/HEIC 等未逐一实点。见 [R90.md](R90.md)。 |
 
 
+### 3.76 R91 原谱批注中可直接翻页：换页清掉页内撤销
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-148 | P1 | R88–R90 能让原谱写批注并导出带批注 PDF，但批注模式停在一页；多页原谱每标一页都要「完成 → 翻页 → 再点批注」。R88 边界写明批注时没有翻页按钮/踏板。 | 批注时在工具栏上方保留「‹ 上一页 · 第 x / y 页 · 下一页 ›」（单页原谱不出现）；只藏缩放排。批注内翻页限本份原谱、不跨曲目单；换页清本次会话撤销/重做与指针态，保留墨色/笔粗；翻页键/踏板在批注时经同一 `PerformanceKeyHub` 生效。 | 清装 release 三页夹具：第 1 页 [批注+页码条、上一页禁用](assets/ios-r91-00-annotation-page1-pager.png)、蓝粗笔 1 条，点下一页到 [第 2 页仍批注、撤销重做灰、墨色/笔粗保留](assets/ios-r91-02-page2-after-switch-undo-disabled.png)，写红中笔 1 条 → [第 3 页再写蓝粗笔 1 条](assets/ios-r91-04-page3-blue-stroke-still-annotation.png)，上一页 1 条红笔，键盘 ← 回第 1 页 1 条蓝笔 → [仍批注、撤销重做灰](assets/ios-r91-05-page1-keeps-one-after-keyboard.png)；完成 → [第 3 页普通阅读](assets/ios-r91-06-finished-page3-reading.png)；杀进程重开回第 3 页 → [第 2 页一条红笔](assets/ios-r91-08-relaunch-page2-one-red-stroke.png)、[第 1 页一条蓝笔](assets/ios-r91-09-relaunch-page1-one-blue-stroke.png)。`GOI1` 4,236 B，按页 0/1/2 各一条（36/34/32 点）；原 PDF 哈希不变。XCUITest 134.568 s 0 失败；R88 回归 191.951 s、R90 单页回归 49.572 s；jvmTest **241 套件 / 2075 条** + 工具 12/35 = **253/2110**，视觉 33/33，iOS arm64 / Android debug 编译通过（Android 未实点）。边界：只补批注时翻页，不动缩放；整产品目标未完成。见 [R91.md](R91.md)。 |
+
+
 ## 4. 下一步
 
+- R91（**原谱批注中直接翻页**：批注时保留页码条与 ←/→/踏板翻页；单页原谱不加条；换页清本次撤销/重做、保留墨色笔粗；批注内翻页不跨曲目单）：[R91.md](R91.md)
 - R90（**图片原谱带批注导出**：相册照片有墨即出「导出带批注的 PDF…」、剥掉 jpg/png 扩展名命名、iOS UIImage/EXIF 单页重画、Android PdfDocument 分支）：[R90.md](R90.md)
 - R89（**导出带批注的 PDF 副本**：有墨迹才出入口、后台生成+系统保存回执、按页/页转向把归一化墨迹叠进新 PDF、原样导出保留）：[R89.md](R89.md)
 - R88（**原谱手写批注**：归一化墨迹、笔/橡皮/撤销重做、跨重开与整理迁移、删除清理与备份）：[R88.md](R88.md)

@@ -267,6 +267,8 @@ internal fun OriginalViewerScreen(
     // 否则 scrollTo 会被旧页的最大滚动范围夹住。
     var pendingScrollTarget by remember(entry.id, page) { mutableStateOf<OriginalViewerZoomAnchor?>(null) }
     val viewerGesturesActive = !annotationMode && !moreVisible && !pageChooserVisible && !deleteConfirm
+    // R91：批注时页面点按/滑动让给落笔，但页码条和翻页键仍可换页；浮层打开时不抢键。
+    val viewerKeyNavigationActive = !moreVisible && !pageChooserVisible && !deleteConfirm && !inkClearAsk
     val latestSetlistRun by rememberUpdatedState(setlistRun)
     val latestOnTurnToSetlistMember by rememberUpdatedState(onTurnToSetlistMember)
     val latestOnZoomChange by rememberUpdatedState(onZoomChange)
@@ -305,6 +307,10 @@ internal fun OriginalViewerScreen(
     }
 
     LaunchedEffect(entry.id, page) {
+        // R91：换页时清空本次会话的撤销/重做。否则在页 2 点「撤销」会把看不见的
+        // 页 1 刚写的一笔撤掉；打开已有旧笔迹时历史也始终是空的。
+        inkHistory = OriginalInkHistory()
+        inkPointerActive = false
         pendingScrollTarget = null
         pageScrollReady = false
         val restored = scrollByPage[page] ?: OriginalViewerScroll.ZERO
@@ -492,6 +498,12 @@ internal fun OriginalViewerScreen(
      * 边界才换成员。原谱成员可以直接接到下一份原谱或指法谱。
      */
     fun turnPage(direction: ReaderRunDirection) {
+        // R91：批注只在本份原谱内换页，不在落笔途中悄悄跨到曲目单的下一首。
+        // 要续读下一首，先「完成」退出批注，再走普通看谱的跨曲边界。
+        if (annotationMode) {
+            goPage(page + if (direction == ReaderRunDirection.NEXT) 1 else -1)
+            return
+        }
         val run = latestSetlistRun
         when (
             readerRunStep(
@@ -514,8 +526,8 @@ internal fun OriginalViewerScreen(
     // 与指法谱的读谱页共用 1/3 点按分区、20% 横向轻扫和同一套踏板按键：
     // 原谱默认整页适配，左右点按/滑动即可翻页；放大后横滑交给滚动条，避免误翻。
     // 浮层打开或离开查看器时清掉自己的按键 owner，不会抢演奏模式或读谱页的注册。
-    DisposableEffect(keyOwner, viewerGesturesActive) {
-        if (viewerGesturesActive) {
+    DisposableEffect(keyOwner, viewerKeyNavigationActive) {
+        if (viewerKeyNavigationActive) {
             PerformanceKeyHub.install(keyOwner) { action ->
                 val direction = when (action) {
                     PedalAction.NEXT -> ReaderRunDirection.NEXT
@@ -830,7 +842,7 @@ internal fun OriginalViewerScreen(
                     }
                 }
             }
-            if (chromeVisible && !annotationMode) {
+            if (chromeVisible && (!annotationMode || lastPage > 0)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -857,25 +869,29 @@ internal fun OriginalViewerScreen(
                         enabled = page < lastPage || setlistRun?.nextId != null,
                     ) { turnPage(ReaderRunDirection.NEXT) }
                 }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    ViewerBarButton("适应") { setViewerZoom(1f) }
-                    Spacer(Modifier.width(6.dp))
-                    ViewerBarButton("−", enabled = zoom > ORIGINAL_MIN_ZOOM) {
-                        setViewerZoom(zoom / 1.25f, anchorToViewportCenter = true)
-                    }
-                    BasicText(
-                        text = "${(zoom * 100f).roundToInt()}%",
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        style = TextStyle(fontSize = 13.sp, color = MUTED),
-                    )
-                    ViewerBarButton("＋", enabled = zoom < ORIGINAL_MAX_ZOOM) {
-                        setViewerZoom(zoom * 1.25f, anchorToViewportCenter = true)
+                // 批注时只保留上方页码条（上一页 / 页码书签 / 下一页）；缩放按钮和
+                // 双指手势都在落笔时让位，避免想把谱放大却变成多一笔。
+                if (!annotationMode) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        ViewerBarButton("适应") { setViewerZoom(1f) }
+                        Spacer(Modifier.width(6.dp))
+                        ViewerBarButton("−", enabled = zoom > ORIGINAL_MIN_ZOOM) {
+                            setViewerZoom(zoom / 1.25f, anchorToViewportCenter = true)
+                        }
+                        BasicText(
+                            text = "${(zoom * 100f).roundToInt()}%",
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            style = TextStyle(fontSize = 13.sp, color = MUTED),
+                        )
+                        ViewerBarButton("＋", enabled = zoom < ORIGINAL_MAX_ZOOM) {
+                            setViewerZoom(zoom * 1.25f, anchorToViewportCenter = true)
+                        }
                     }
                 }
             }
