@@ -584,6 +584,12 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-138 | P1 | R71/R73 只修了原谱锚点。指法谱在屏幕中央双指放大到 784% 后只剩第 1 小节的左上角，原本在两指之间的第 10 小节（`VII / V / 10 / 8`）消失；放大后点屏幕中央也没有反应——点按区按放大后的内容宽度分 1/3 且没减横向滚动量，中心落入“上一页”区；显示选项＋/－也只改倍率（174→217% 从页首开始），重开只恢复倍率不恢复放大时保住的中段。 | 新增 `ReaderPageZoomAnchor.kt`：按版式宽高比算页面几何，双指以起手屏幕质心为锚（当前质心先减滚动量转回屏幕坐标），＋/－以视口中心为锚；等新 zoom 的 maxValue 就绪再 scrollTo；成功锚定后写入 R75 的 `GSRS1`；放大后的点按区改用 `contentX - scrollX` 与视口宽度分 1/3。`GSZ1` 仍按原口径保存。 | 清装 release 两页夹具：改前 [中央 pinch 后第 1 小节左上角](assets/ios-r81-before-01-pinch-at-center-topleft.png)、[再点中央无反应](assets/ios-r81-before-02-center-tap-same-topleft.png)；改后 [784% 仍居中第 10 小节](assets/ios-r81-after-02-pinch-center-keeps-measure-10.png)、[点中央唤出顶栏](assets/ios-r81-after-03-center-tap-opens-chrome.png)、[＋174→217% 仍锚中心](assets/ios-r81-after-09-after-plus-217.png)、[－到 628% 重开仍同一段](assets/ios-r81-after-11-relaunch-center-628.png)。XCUITest `testR81PinchAnchorAndCenterTap` 49.365 秒、`testR81PlusButtonKeepsViewportCenter` 20.834 秒，均 0 失败；`testR75AReaderScrollPerPage` 回归 81.437 秒通过；新增 8 条 `ReaderPageZoomAnchorTest`；全仓 jvmTest **237 套件 / 2013 条** + 工具 **12 / 35**（合计 249 / 2048）0 失败；视觉 33/33；Android debug / iOS arm64 编译通过。见 [R81.md](R81.md)。 |
 
+### 3.68 R82 扫描原谱从相册一次选多张，按页序合成一份多页原谱
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-139 | P1 | R57 的「扫描原谱 → 从相册选照片」一次只能挑一张，且 `scanPhotoToPdf` 永远写 A4 一页。一本三页的纸质曲谱得扫三次，得到三份各自一页的「扫描原谱 N」，不能作为同一份谱连续翻页、加书签或从第 N 页链到指法谱。 | `ScanOriginal` 改 `scanPhotosToPdf(List)` + `scannedOriginalFromPhotos`（按输入顺序每张一页，任一张坏就拒绝整份）；iOS PHPicker `selectionLimit=20` + `PHPickerConfigurationSelectionOrdered`，新 delegate 逐张取 JPEG/HEIC 后一次交回有序列表；Android `ACTION_GET_CONTENT + EXTRA_ALLOW_MULTIPLE` 读 `clipData` 多 Uri，逐张裁边后写同一份 `PdfDocument`；`App.kt` 的相册来源走新多选、相机仍走单张，整批成功才归档并打开查看器。 | 清装 release 两张照片，先点 PAGE 1（编号 1）再点 PAGE 2（编号 2）：[查看器第 1 / 2 页是 PAGE 1](assets/ios-r82-07-viewer-page1-is-picked-first.png)、[第 2 / 2 页是 PAGE 2](assets/ios-r82-08-viewer-page2-is-picked-second.png)、[曲库是一张 2 页卡](assets/ios-r82-09-library-one-two-page-original.png)、[杀进程重开仍 2 页](assets/ios-r82-10-after-relaunch-two-page-original.png)；pypdf 实读 PDF 2 页 / 595×842、两张内嵌图 1113×1538 / 1091×1520（原照片 1500×1900，裁边生效）；单张回归仍是 1 / 1 页。XCUITest 37.797 / 7.716 / 28.812 秒，0 失败；`ScanOriginalTest` +2 条；jvmTest **237 套件 / 2015 条** + 工具 **12 / 35**（合计 249 / 2050）0 失败；视觉 33/33；iOS arm64、Android debug 编译通过（Android 未实点，相机仍单张）。见 [R82.md](R82.md)。 |
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)

@@ -43,12 +43,34 @@ sealed interface RecognitionPickResult {
 }
 
 /**
+ * R82：扫描原谱时从相册一次挑多张照片。与单张的 [RecognitionPickResult] 分开，
+ * 避免识别导入（一次只处理一份）误以为多张还能照旧走单文件流程。
+ *
+ * [RecognitionPhotosPickResult.Picked.files] 必须保持用户在系统选择器里点选的顺序：
+ * 多页原谱的页序不能靠照片在相册里的日期重新排。
+ */
+sealed interface RecognitionPhotosPickResult {
+    data class Picked(val files: List<PickedRecognitionFile>) : RecognitionPhotosPickResult
+    data object Cancelled : RecognitionPhotosPickResult
+    data class Unavailable(val message: String) : RecognitionPhotosPickResult
+    data class Failed(val message: String) : RecognitionPhotosPickResult
+}
+
+/**
  * Platform seam: let the user pick an image/PDF ([RecognitionSource.FILE]) or one image
  * from the photo library / camera. [onResult] is invoked on the main thread.
  */
 expect fun pickRecognitionSource(
     source: RecognitionSource,
     onResult: (RecognitionPickResult) -> Unit,
+)
+
+/**
+ * R82：为「扫描原谱 → 从相册选照片」选择一张或多张已有照片，并按点选顺序返回。
+ * 相册不可用/读取失败时给可操作的原因；取消与失败分开。
+ */
+expect fun pickRecognitionPhotos(
+    onResult: (RecognitionPhotosPickResult) -> Unit,
 )
 
 /** Number of selectable pages in the picked artifact (images: 1; PDFs: page count). */

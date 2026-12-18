@@ -69,7 +69,7 @@ internal val LIBRARY_ADD_CHOICES: List<LibraryAddChoice> = listOf(
         action = LibraryAddAction.SCAN_ORIGINAL,
         group = "保存原谱",
         label = "扫描原谱…",
-        detail = "拍照或从相册选照片，自动裁边后保存为原谱。",
+        detail = "拍照或从相册选一张或多张，自动裁边后保存为原谱。",
     ),
 )
 
@@ -92,6 +92,6 @@ internal val SCAN_ORIGINAL_SOURCES: List<ScanOriginalSourceChoice> = listOf(
     ScanOriginalSourceChoice(
         source = RecognitionSource.PHOTO_LIBRARY,
         label = "从相册选照片",
-        detail = "从相册挑一张已经拍好的谱面照片，自动裁掉纸外背景。",
+        detail = "一次可选 20 张以内，按点选顺序合成一份原谱；每张自动裁掉纸外背景。",
     ),
 )

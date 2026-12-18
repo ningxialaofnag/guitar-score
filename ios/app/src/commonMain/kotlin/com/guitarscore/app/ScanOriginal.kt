@@ -5,11 +5,13 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * 整改 E（手册「导入 / 扫描」两个入口）：相机拍一张谱面照片 → 尽量自动裁掉纸外背景 →
- * 单页 A4 PDF → 归档为原乐谱（只读）。原乐谱字节一旦入库不再修改。
+ * 整改 E（手册「导入 / 扫描」两个入口）：拍一张或多张谱面照片 → 逐张尽量自动裁掉
+ * 纸外背景 → 按用户选择的顺序合成一份 A4 PDF → 归档为原乐谱（只读）。原乐谱字节
+ * 一旦入库不再修改。
  *
  * 相机与权限沿用 T-0507 已有的 `pickRecognitionSource(CAMERA)`（iOS 相机权限、
- * Android 相机应用都已在那边处理）；这里只负责拿到 JPEG 之后的裁剪与转 PDF。
+ * Android 相机应用都已在那边处理）；相册一次多选走 `pickRecognitionPhotos`。
+ * 这里只负责拿到 JPEG 之后的裁剪与转 PDF。
  */
 data class ScannedOriginal(val name: String, val bytes: ByteArray)
 
@@ -153,15 +155,23 @@ internal fun nextScannedOriginalName(existingNames: List<String>): String {
 }
 
 /**
- * 平台侧：JPEG →（尽量自动裁边）→ 单页 A4 PDF（Android 中间转 JPEG 质量 90）。
- * 失败或平台不支持（JVM 只用于跑单测）返回 null；成功返回 PDF 字节。
+ * 平台侧：把每张 JPEG 依次裁边并画到一份 A4 PDF 的一页上；页序就是列表顺序。
+ * 失败（包括其中任一张读不出来）或平台不支持（JVM 只用于跑单测）返回 null；
+ * 成功返回完整的 PDF 字节。不会写出只有前几页的半份原谱。
  */
-expect fun scanPhotoToPdf(jpegBytes: ByteArray): ByteArray?
+expect fun scanPhotosToPdf(jpegPages: List<ByteArray>): ByteArray?
 
-/** 整个扫描归档流程：照片 → PDF → 文件名。失败返回 null，由界面提示改用相册/文件。 */
-fun scannedOriginalFromPhoto(jpegBytes: ByteArray): ScannedOriginal? {
-    if (jpegBytes.isEmpty()) return null
-    val pdf = runCatching { scanPhotoToPdf(jpegBytes) }.getOrNull() ?: return null
+/**
+ * 整个扫描归档流程：一张或多张照片 → 一份多页 PDF → 可读文件名。
+ * 空列表或任一张为空都明确失败，由界面提示重新选择或改用文件导入。
+ */
+fun scannedOriginalFromPhotos(jpegPages: List<ByteArray>): ScannedOriginal? {
+    if (jpegPages.isEmpty() || jpegPages.any { it.isEmpty() }) return null
+    val pdf = runCatching { scanPhotosToPdf(jpegPages) }.getOrNull() ?: return null
     if (pdf.isEmpty()) return null
     return ScannedOriginal(scannedPdfName(pdf), pdf)
 }
+
+/** 单张照片的归档入口；相机一次拍一张时仍走这里。 */
+fun scannedOriginalFromPhoto(jpegBytes: ByteArray): ScannedOriginal? =
+    scannedOriginalFromPhotos(listOf(jpegBytes))

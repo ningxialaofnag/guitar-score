@@ -52,6 +52,32 @@ actual fun pickRecognitionSource(
     }
 }
 
+/**
+ * R82：扫描原谱的相册多选。系统文件选择器给出多个 Uri 时按原顺序逐个读字节；
+ * 任一张读不出来都整批失败，避免把缺页的谱保存成完整原谱。
+ */
+actual fun pickRecognitionPhotos(
+    onResult: (RecognitionPhotosPickResult) -> Unit,
+) {
+    AndroidHost.openImagePickerMultiple(AndroidHost.REQUEST_RECOGNITION_SCAN_PHOTOS) { picked ->
+        when {
+            picked.isEmpty() -> onResult(RecognitionPhotosPickResult.Cancelled)
+            picked.any { it.second == null } ->
+                onResult(RecognitionPhotosPickResult.Failed("有照片读取失败，请重新选择"))
+            else -> onResult(
+                RecognitionPhotosPickResult.Picked(
+                    picked.mapIndexed { index, pair ->
+                        PickedRecognitionFile(
+                            pair.first.ifBlank { "scan-${index + 1}.jpg" },
+                            pair.second!!,
+                        )
+                    },
+                ),
+            )
+        }
+    }
+}
+
 private fun hasPdfMagic(bytes: ByteArray): Boolean =
     bytes.size >= 4 && bytes[0] == '%'.code.toByte() && bytes[1] == 'P'.code.toByte() &&
         bytes[2] == 'D'.code.toByte() && bytes[3] == 'F'.code.toByte()

@@ -3,6 +3,7 @@
 package com.guitarscore.app
 
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.autoreleasepool
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
 import platform.CoreGraphics.CGBitmapContextCreate
@@ -27,11 +28,11 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * 相机拍照后的裁剪与转 PDF（iOS）。方向由 UIImage 处理（相机照片常带 EXIF 旋转），
- * 像素读取用 CoreGraphics 位图上下文，PDF 用 UIGraphicsPDFRenderer 写 A4 单页。
+ * 相机/相册照片的裁剪与转 PDF（iOS）。方向由 UIImage 处理（相机照片常带 EXIF 旋转），
+ * 像素读取用 CoreGraphics 位图上下文，PDF 用 UIGraphicsPDFRenderer 按页序写 A4。
  * 所有 Draw/Image 操作都在 UIGraphicsImageRenderer / PDFRenderer 上进行，可在后台线程调用。
  */
-actual fun scanPhotoToPdf(jpegBytes: ByteArray): ByteArray? {
+private fun preparedScanImage(jpegBytes: ByteArray): UIImage? {
     if (jpegBytes.isEmpty()) return null
     return runCatching {
         val data = nsDataFromBytes(jpegBytes) ?: return null
@@ -51,7 +52,7 @@ actual fun scanPhotoToPdf(jpegBytes: ByteArray): ByteArray? {
         val luminance = luminanceOf(analysisImage, analysisWidth, analysisHeight)
         val bounds = luminance?.let { scanPaperCropBounds(analysisWidth, analysisHeight, it) }
 
-        val target: UIImage = if (bounds == null) {
+        if (bounds == null) {
             photo
         } else {
             // 先按原像素尺寸渲染成方向正确、刻度 1 的图，再按像素框裁。
@@ -89,30 +90,50 @@ actual fun scanPhotoToPdf(jpegBytes: ByteArray): ByteArray? {
                 )
             }
         }
+    }.getOrNull()
+}
 
-        // A4 单页；图像等比适配并居中，四周留 24pt 白边（PDF 可打印、可缩略图预览）。
-        val pageWidth = 595.0
-        val pageHeight = 842.0
-        val margin = 24.0
-        val (imageWidth, imageHeight) = target.size.useContents { width to height }
-        val fit = min(
-            (pageWidth - margin * 2) / imageWidth,
-            (pageHeight - margin * 2) / imageHeight,
-        )
-        val drawWidth = imageWidth * fit
-        val drawHeight = imageHeight * fit
-        val drawRect = CGRectMake(
-            (pageWidth - drawWidth) / 2.0,
-            (pageHeight - drawHeight) / 2.0,
-            drawWidth,
-            drawHeight,
-        )
+/**
+ * 每一张照片各占 A4 一页，按入参顺序排列；图像等比适配并居中，四周留 24pt 白边
+ * （PDF 可打印、可缩略图预览）。逐页解码和释放图像，不把整本多页谱的全尺寸位图
+ * 同时留在内存里；任何一页读不出来都拒绝整份输出，避免保存半本谱。
+ */
+actual fun scanPhotosToPdf(jpegPages: List<ByteArray>): ByteArray? {
+    if (jpegPages.isEmpty() || jpegPages.any { it.isEmpty() }) return null
+    val pageWidth = 595.0
+    val pageHeight = 842.0
+    val margin = 24.0
+    return runCatching {
+        var failed = false
         val renderer = UIGraphicsPDFRenderer(bounds = CGRectMake(0.0, 0.0, pageWidth, pageHeight))
         val pdf = renderer.PDFDataWithActions { context ->
-            context?.beginPage()
-            target.drawInRect(drawRect)
+            for (jpegBytes in jpegPages) {
+                if (failed) break
+                autoreleasepool {
+                    val target = preparedScanImage(jpegBytes)
+                    if (target == null) {
+                        failed = true
+                        return@autoreleasepool
+                    }
+                    val (imageWidth, imageHeight) = target.size.useContents { width to height }
+                    val fit = min(
+                        (pageWidth - margin * 2) / imageWidth,
+                        (pageHeight - margin * 2) / imageHeight,
+                    )
+                    val drawWidth = imageWidth * fit
+                    val drawHeight = imageHeight * fit
+                    val drawRect = CGRectMake(
+                        (pageWidth - drawWidth) / 2.0,
+                        (pageHeight - drawHeight) / 2.0,
+                        drawWidth,
+                        drawHeight,
+                    )
+                    context?.beginPage()
+                    target.drawInRect(drawRect)
+                }
+            }
         }
-        nsDataToBytes(pdf)
+        if (failed) null else nsDataToBytes(pdf)
     }.getOrNull()
 }
 

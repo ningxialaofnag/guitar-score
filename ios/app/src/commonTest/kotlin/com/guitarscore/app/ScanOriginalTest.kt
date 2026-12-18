@@ -139,4 +139,16 @@ class ScanOriginalTest {
     fun emptyPhotoDoesNotProduceArchive() {
         assertNull(scannedOriginalFromPhoto(ByteArray(0)))
     }
+
+    @Test
+    fun emptyPhotoBatchDoesNotProduceArchive() {
+        assertNull(scannedOriginalFromPhotos(emptyList()))
+    }
+
+    @Test
+    fun anyEmptyPhotoRejectsTheWholeBatch() {
+        // 多页原谱不能悄悄少一页：有一张是空数据就整批失败，界面会让用户重选。
+        assertNull(scannedOriginalFromPhotos(listOf(ByteArray(0), ByteArray(8) { 1 })))
+        assertNull(scannedOriginalFromPhotos(listOf(ByteArray(8) { 1 }, ByteArray(0))))
+    }
 }

@@ -11,11 +11,11 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * 相机拍照后的裁剪与转 PDF（Android）。相机应用返回的 JPEG 由 BitmapFactory 解码
- * （会按 EXIF 方向转正），分析小图长边 ≤1024；PDF 用 android.graphics.pdf.PdfDocument
- * 写 A4 单页。此目标只保编译与后续真机使用，当前没有 Android 相机模拟器可验。
+ * 单张照片先裁边，再统一压成 JPEG 交给多页 PDF；这样逐页解码/回收，
+ * 不会把多张未压缩 Bitmap 同时留在内存里。
+ * JPEG 由 BitmapFactory 解码（会按 EXIF 方向转正），分析小图长边 ≤1024。
  */
-actual fun scanPhotoToPdf(jpegBytes: ByteArray): ByteArray? {
+private fun croppedScanJpeg(jpegBytes: ByteArray): ByteArray? {
     if (jpegBytes.isEmpty()) return null
     return runCatching {
         val source = BitmapFactory.decodeByteArray(jpegBytes, 0, jpegBytes.size) ?: return@runCatching null
@@ -48,7 +48,7 @@ actual fun scanPhotoToPdf(jpegBytes: ByteArray): ByteArray? {
                 val encoded = ByteArrayOutputStream()
                 val compressed = cropped.compress(Bitmap.CompressFormat.JPEG, 90, encoded)
                 if (!compressed) return@runCatching null
-                pdfFromJpeg(encoded.toByteArray())
+                encoded.toByteArray()
             } finally {
                 if (cropped !== source) cropped.recycle()
             }
@@ -67,12 +67,33 @@ private const val PDF_PAGE_MARGIN = 24f
 private fun analysisLimitReached(analysisWidth: Int, analysisHeight: Int, width: Int, height: Int): Boolean =
     analysisWidth < width || analysisHeight < height
 
-private fun pdfFromJpeg(jpegBytes: ByteArray): ByteArray? {
-    val image = BitmapFactory.decodeByteArray(jpegBytes, 0, jpegBytes.size) ?: return null
-    val document = PdfDocument()
+/**
+ * 每张裁好的照片占 A4 一页，按入参顺序排列；图像等比适配并居中，四周留 24pt 白边。
+ * 任何一页读不出来都拒绝整份输出，不保存只有前几页的半本原谱。
+ */
+actual fun scanPhotosToPdf(jpegPages: List<ByteArray>): ByteArray? {
+    if (jpegPages.isEmpty() || jpegPages.any { it.isEmpty() }) return null
+    return runCatching {
+        val document = PdfDocument()
+        try {
+            for ((index, jpegBytes) in jpegPages.withIndex()) {
+                val croppedJpeg = croppedScanJpeg(jpegBytes) ?: return@runCatching null
+                if (!appendPdfPage(document, index + 1, croppedJpeg)) return@runCatching null
+            }
+            val out = ByteArrayOutputStream()
+            document.writeTo(out)
+            out.toByteArray()
+        } finally {
+            document.close()
+        }
+    }.getOrNull()
+}
+
+private fun appendPdfPage(document: PdfDocument, pageNumber: Int, jpegBytes: ByteArray): Boolean {
+    val image = BitmapFactory.decodeByteArray(jpegBytes, 0, jpegBytes.size) ?: return false
     return try {
         val page = document.startPage(
-            PdfDocument.PageInfo.Builder(PDF_PAGE_WIDTH, PDF_PAGE_HEIGHT, 1).create(),
+            PdfDocument.PageInfo.Builder(PDF_PAGE_WIDTH, PDF_PAGE_HEIGHT, pageNumber).create(),
         )
         val fit = min(
             (PDF_PAGE_WIDTH - PDF_PAGE_MARGIN * 2) / image.width.toFloat(),
@@ -89,11 +110,8 @@ private fun pdfFromJpeg(jpegBytes: ByteArray): ByteArray? {
             Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG),
         )
         document.finishPage(page)
-        val out = ByteArrayOutputStream()
-        document.writeTo(out)
-        out.toByteArray()
+        true
     } finally {
-        document.close()
         image.recycle()
     }
 }

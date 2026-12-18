@@ -31,6 +31,8 @@ object AndroidHost {
     const val REQUEST_RECOGNITION_CAMERA = 1004
     /** G-1 备份恢复：选择 .gsbk 文件（SAF，* / *）。 */
     const val REQUEST_BACKUP_FILE = 1005
+    /** R82 扫描原谱：从相册一次选多张照片，按选择顺序合成多页原谱。 */
+    const val REQUEST_RECOGNITION_SCAN_PHOTOS = 1006
     const val REQUEST_RECORD_AUDIO = 2001
     /** 导出 MusicXML：ACTION_CREATE_DOCUMENT（SAF）。 */
     const val REQUEST_EXPORT_MUSICXML = 3001
@@ -46,6 +48,7 @@ object AndroidHost {
     private class PendingDocument(val onResult: (String, ByteArray?) -> Unit)
 
     private val pendingDocuments = HashMap<Int, PendingDocument>()
+    private val pendingPhotoGroups = HashMap<Int, (List<Pair<String, ByteArray?>>) -> Unit>()
     private val pendingPermissions = HashMap<Int, (Boolean) -> Unit>()
 
     /** 待写入的导出文件：用户选好位置后把 bytes 写进返回的 Uri。 */
@@ -148,6 +151,37 @@ object AndroidHost {
     }
 
     /**
+     * R82：从相册一次挑多张照片（扫描原谱的多页来源）。用系统文件选择器的多选模式，
+     * 返回的列表按选择器给出的顺序（不按相册日期重排）；不请求存储权限。
+     * 取消时回调空列表；读取失败的那张 bytes 为 null，由调用方决定整批失败。
+     */
+    fun openImagePickerMultiple(
+        requestCode: Int,
+        onResult: (List<Pair<String, ByteArray?>>) -> Unit,
+    ) {
+        val activity = currentActivity
+        if (activity == null) {
+            onResult(emptyList())
+            return
+        }
+        if (pendingDocuments.containsKey(requestCode) || pendingPhotoGroups.containsKey(requestCode)) {
+            onResult(emptyList())
+            return
+        }
+        pendingPhotoGroups[requestCode] = onResult
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        runCatching { activity.startActivityForResult(intent, requestCode) }
+            .onFailure {
+                pendingPhotoGroups.remove(requestCode)
+                onResult(emptyList())
+            }
+    }
+
+    /**
      * 用系统「保存到」面板让用户挑位置写文件（`ACTION_CREATE_DOCUMENT`）。
      * 不需要存储权限；取消回调 [ScoreExportResult.CANCELLED]，写入失败回调
      * [ScoreExportResult.FAILED]。回调在主线程。
@@ -241,6 +275,27 @@ object AndroidHost {
 
     /** 由 MainActivity.onActivityResult 转发。 */
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        pendingPhotoGroups.remove(requestCode)?.let { pending ->
+            if (resultCode != Activity.RESULT_OK || data == null) {
+                pending(emptyList())
+                return
+            }
+            val uris = mutableListOf<Uri>()
+            val clip = data.clipData
+            if (clip != null) {
+                for (i in 0 until clip.itemCount) clip.getItemAt(i).uri?.let { uris.add(it) }
+            }
+            data.data?.let { if (uris.isEmpty()) uris.add(it) }
+            if (uris.isEmpty()) {
+                pending(emptyList())
+                return
+            }
+            thread(name = "guitar-score-photo-group-$requestCode") {
+                val picked = uris.map { uri -> displayName(uri) to readUriBytes(uri) }
+                mainHandler.post { pending(picked) }
+            }
+            return
+        }
         if (requestCode == REQUEST_RECOGNITION_CAMERA) {
             val capture = pendingCapture ?: return
             pendingCapture = null

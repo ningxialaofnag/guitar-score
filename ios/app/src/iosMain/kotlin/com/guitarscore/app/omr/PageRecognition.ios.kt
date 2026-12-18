@@ -39,6 +39,7 @@ import platform.Foundation.timeIntervalSince1970
 import platform.PDFKit.PDFDocument
 import platform.PDFKit.kPDFDisplayBoxMediaBox
 import platform.PhotosUI.PHPickerConfiguration
+import platform.PhotosUI.PHPickerConfigurationSelectionOrdered
 import platform.PhotosUI.PHPickerFilter
 import platform.PhotosUI.PHPickerResult
 import platform.PhotosUI.PHPickerViewController
@@ -83,6 +84,7 @@ private fun nsDataFromBytes(bytes: ByteArray): NSData? {
 
 private var activeRecognitionPickerDelegate: RecognitionFilePickerDelegate? = null
 private var activePhotoPickerDelegate: PhotoRecognitionPickerDelegate? = null
+private var activePhotosPickerDelegate: MultiPhotoRecognitionPickerDelegate? = null
 private var activeCameraPickerDelegate: CameraRecognitionPickerDelegate? = null
 
 /** 主线程回调：PHPicker 的图片读取完成在后台队列，界面状态只能在主线程改。 */
@@ -180,6 +182,61 @@ private class PhotoRecognitionPickerDelegate(
     }
 }
 
+/**
+ * R82：扫描原谱的多选相册。PHPicker 默认不保证返回顺序，这里显式把 selection 设为
+ * .ordered（结果按用户点选先后返回），再逐张向系统要 JPEG，全读到后才交回列表。
+ */
+private class MultiPhotoRecognitionPickerDelegate(
+    private val onResult: (RecognitionPhotosPickResult) -> Unit,
+) : NSObject(), PHPickerViewControllerDelegateProtocol {
+    override fun picker(picker: PHPickerViewController, didFinishPicking: List<*>) {
+        picker.dismissViewControllerAnimated(true, completion = null)
+        val results = didFinishPicking.mapNotNull { it as? PHPickerResult }
+        if (results.isEmpty()) {
+            activePhotosPickerDelegate = null
+            onResult(RecognitionPhotosPickResult.Cancelled)
+            return
+        }
+        loadAt(0, results, mutableListOf())
+    }
+
+    private fun loadAt(
+        index: Int,
+        results: List<PHPickerResult>,
+        out: MutableList<PickedRecognitionFile>,
+    ) {
+        if (index >= results.size) {
+            val files = out.toList()
+            deliverOnMain {
+                activePhotosPickerDelegate = null
+                onResult(RecognitionPhotosPickResult.Picked(files))
+            }
+            return
+        }
+        val provider = results[index].itemProvider
+        provider.loadDataRepresentationForTypeIdentifier("public.jpeg") { data, _ ->
+            val jpeg = bytesFromNSData(data)
+            if (jpeg != null) {
+                out.add(PickedRecognitionFile(imageNameForBytes(jpeg, "scan"), jpeg))
+                loadAt(index + 1, results, out)
+            } else {
+                provider.loadDataRepresentationForTypeIdentifier("public.image") { raw, _ ->
+                    val bytes = bytesFromNSData(raw)
+                    if (bytes != null) {
+                        out.add(PickedRecognitionFile(imageNameForBytes(bytes, "scan"), bytes))
+                        loadAt(index + 1, results, out)
+                    } else {
+                        deliverOnMain {
+                            activePhotosPickerDelegate = null
+                            onResult(RecognitionPhotosPickResult.Failed("有照片读取失败，请重新选择"))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 private class CameraRecognitionPickerDelegate(
     private val onResult: (RecognitionPickResult) -> Unit,
 ) : NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
@@ -238,6 +295,7 @@ actual fun pickRecognitionSource(
     }
     if (activeRecognitionPickerDelegate != null ||
         activePhotoPickerDelegate != null ||
+        activePhotosPickerDelegate != null ||
         activeCameraPickerDelegate != null
     ) {
         // P2-8：系统选择器/相册/相机都只有一个 delegate 槽，已有面板时不覆盖。
@@ -287,6 +345,34 @@ actual fun pickRecognitionSource(
             }
         }
     }
+}
+
+actual fun pickRecognitionPhotos(
+    onResult: (RecognitionPhotosPickResult) -> Unit,
+) {
+    val root = appRootViewController
+    if (root == null) {
+        onResult(RecognitionPhotosPickResult.Failed("界面尚未就绪，请稍后再试"))
+        return
+    }
+    if (activeRecognitionPickerDelegate != null ||
+        activePhotoPickerDelegate != null ||
+        activePhotosPickerDelegate != null ||
+        activeCameraPickerDelegate != null
+    ) {
+        onResult(RecognitionPhotosPickResult.Failed("已有选择器在打开，请先完成或取消"))
+        return
+    }
+    val configuration = PHPickerConfiguration()
+    configuration.filter = PHPickerFilter.imagesFilter
+    // 一本曲谱通常 2–10 页；20 页足够，又不会让一次选入的未压缩照片撑爆内存。
+    configuration.selectionLimit = 20
+    configuration.selection = PHPickerConfigurationSelectionOrdered
+    val picker = PHPickerViewController(configuration = configuration)
+    val delegate = MultiPhotoRecognitionPickerDelegate(onResult)
+    activePhotosPickerDelegate = delegate
+    picker.delegate = delegate
+    root.presentViewController(picker, animated = true, completion = null)
 }
 
 actual fun recognitionPageCount(bytes: ByteArray, name: String): Int {

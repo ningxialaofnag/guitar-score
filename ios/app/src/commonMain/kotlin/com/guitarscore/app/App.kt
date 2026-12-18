@@ -86,8 +86,10 @@ import com.guitarscore.app.omr.decodeRecognitionPage
 import com.guitarscore.app.omr.issueKey
 import com.guitarscore.app.omr.PageInspection
 import com.guitarscore.app.omr.RecognitionPickResult
+import com.guitarscore.app.omr.RecognitionPhotosPickResult
 import com.guitarscore.app.omr.RecognitionSource
 import com.guitarscore.app.omr.inspectPickedPage
+import com.guitarscore.app.omr.pickRecognitionPhotos
 import com.guitarscore.app.omr.pickRecognitionSource
 import com.guitarscore.app.omr.recognitionPageCount
 import com.guitarscore.app.omr.recognizePickedFile
@@ -2226,48 +2228,81 @@ private fun GuitarScoreAppContent(
                 libraryError = null
                 libraryExportFailed = false
                 libraryExportMessage = null
-                pickRecognitionSource(source) { result ->
-                    when (result) {
-                        is RecognitionPickResult.Picked -> {
-                            libraryExportMessage = "正在裁剪照片并保存为原谱…"
-                            scope.launch {
-                                try {
-                                    val fileName = nextScannedOriginalName(originalEntries.map { it.name })
-                                    val scanned = withContext(Dispatchers.Default) {
-                                        scannedOriginalFromPhoto(result.file.bytes)
-                                    }
-                                    if (scanned == null) {
-                                        libraryExportFailed = true
-                                        libraryExportMessage = "扫描失败：无法读取这张照片，请改用「导入原谱（PDF / 图片）…」"
-                                        return@launch
-                                    }
-                                    val entry = withContext(Dispatchers.Default) {
-                                        originalLibrary.import(fileName, scanned.bytes)
-                                    }
-                                    originalEntries = withContext(Dispatchers.Default) {
-                                        runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
-                                    }
-                                    libraryExportFailed = false
-                                    libraryExportMessage = "扫描已归档为原乐谱：${entry.name}"
-                                    selectedOriginal = entry
-                                } catch (t: Throwable) {
-                                    libraryExportFailed = true
-                                    libraryExportMessage = "扫描失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                fun archiveScannedPhotos(photos: List<ByteArray>) {
+                    if (photos.isEmpty()) return
+                    libraryExportMessage = if (photos.size == 1) {
+                        "正在裁剪照片并保存为原谱…"
+                    } else {
+                        "正在按顺序裁剪 ${photos.size} 张照片并保存为原谱…"
+                    }
+                    scope.launch {
+                        try {
+                            val fileName = nextScannedOriginalName(originalEntries.map { it.name })
+                            val scanned = withContext(Dispatchers.Default) {
+                                scannedOriginalFromPhotos(photos)
+                            }
+                            if (scanned == null) {
+                                libraryExportFailed = true
+                                libraryExportMessage = if (photos.size == 1) {
+                                    "扫描失败：无法读取这张照片，请改用「导入原谱（PDF / 图片）…」"
+                                } else {
+                                    "扫描失败：有照片无法读取，请重新选择，或改用「导入原谱（PDF / 图片）…」"
+                                }
+                                return@launch
+                            }
+                            val entry = withContext(Dispatchers.Default) {
+                                originalLibrary.import(fileName, scanned.bytes)
+                            }
+                            originalEntries = withContext(Dispatchers.Default) {
+                                runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                            }
+                            libraryExportFailed = false
+                            libraryExportMessage = if (photos.size == 1) {
+                                "扫描已归档为原乐谱：${entry.name}"
+                            } else {
+                                "已将 ${photos.size} 张照片按顺序保存为一份原谱：${entry.name}"
+                            }
+                            selectedOriginal = entry
+                        } catch (t: Throwable) {
+                            libraryExportFailed = true
+                            libraryExportMessage = "扫描失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
+                        }
+                    }
+                }
+                if (source == RecognitionSource.PHOTO_LIBRARY) {
+                    pickRecognitionPhotos { result ->
+                        when (result) {
+                            is RecognitionPhotosPickResult.Picked ->
+                                archiveScannedPhotos(result.files.map { it.bytes })
+                            RecognitionPhotosPickResult.Cancelled -> Unit
+                            is RecognitionPhotosPickResult.Unavailable -> {
+                                libraryExportFailed = true
+                                libraryExportMessage = "扫描不可用：${result.message}"
+                            }
+                            is RecognitionPhotosPickResult.Failed -> {
+                                libraryExportFailed = true
+                                libraryExportMessage = "扫描失败：${result.message}"
+                            }
+                        }
+                    }
+                } else {
+                    pickRecognitionSource(source) { result ->
+                        when (result) {
+                            is RecognitionPickResult.Picked ->
+                                archiveScannedPhotos(listOf(result.file.bytes))
+                            RecognitionPickResult.Cancelled -> Unit
+                            is RecognitionPickResult.Unavailable -> {
+                                libraryExportFailed = true
+                                libraryExportMessage = if (source == RecognitionSource.CAMERA) {
+                                    "扫描不可用：没有可用的相机。请改用「从相册选照片」。"
+                                } else {
+                                    "扫描不可用：${result.message}"
                                 }
                             }
-                        }
-                        RecognitionPickResult.Cancelled -> Unit
-                        is RecognitionPickResult.Unavailable -> {
-                            libraryExportFailed = true
-                            libraryExportMessage = if (source == RecognitionSource.CAMERA) {
-                                "扫描不可用：没有可用的相机。请改用「从相册选照片」。"
-                            } else {
-                                "扫描不可用：${result.message}"
+                            is RecognitionPickResult.Failed -> {
+                                libraryExportFailed = true
+                                libraryExportMessage = "扫描失败：${result.message}"
                             }
-                        }
-                        is RecognitionPickResult.Failed -> {
-                            libraryExportFailed = true
-                            libraryExportMessage = "扫描失败：${result.message}"
                         }
                     }
                 }
