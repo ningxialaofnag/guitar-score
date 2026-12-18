@@ -32,6 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,9 +51,9 @@ import com.guitarscore.app.performance.PedalAction
 import com.guitarscore.app.performance.PerformanceKeyHub
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.math.hypot
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -73,6 +75,82 @@ internal fun originalViewerSwipeAction(
     dy: Float,
     width: Float,
 ): ReaderTapZone? = if (zoom > 1f) null else readerSwipeZone(dx, dy, width)
+
+/** 原谱在视口内的显示尺寸和居中留白（单位都是像素，缩放后按同样比例放大）。 */
+internal data class OriginalViewerPageGeometry(
+    val widthPx: Float,
+    val heightPx: Float,
+    val insetX: Float,
+    val insetY: Float,
+)
+
+internal fun originalViewerPageGeometry(
+    viewportWidth: Float,
+    viewportHeight: Float,
+    imageWidth: Int,
+    imageHeight: Int,
+    zoom: Float,
+): OriginalViewerPageGeometry {
+    if (!viewportWidth.isFinite() || !viewportHeight.isFinite() ||
+        viewportWidth <= 0f || viewportHeight <= 0f || imageWidth <= 0 || imageHeight <= 0
+    ) {
+        return OriginalViewerPageGeometry(1f, 1f, 0f, 0f)
+    }
+    val fit = minOf(viewportWidth / imageWidth, viewportHeight / imageHeight)
+    val scale = fit * originalZoomClamp(zoom)
+    val width = (imageWidth * scale).coerceAtLeast(1f)
+    val height = (imageHeight * scale).coerceAtLeast(1f)
+    return OriginalViewerPageGeometry(
+        widthPx = width,
+        heightPx = height,
+        insetX = ((viewportWidth - width) / 2f).coerceAtLeast(0f),
+        insetY = ((viewportHeight - height) / 2f).coerceAtLeast(0f),
+    )
+}
+
+/** 原谱双指缩放后要滚到的位置，让两指之间的谱面仍停在两指之间。 */
+internal data class OriginalViewerZoomAnchor(val x: Int, val y: Int)
+
+/**
+ * 双指缩放锚点：起手时落在 [startAnchor] 下面的那一点，在缩放后要回到
+ * [currentAnchor] 下面。双指的质心也随手指移动，所以它同时完成「放大不跳走」和
+ * 「两指带着谱面平移」。返回的滚动量会夹在可滚动范围内。
+ */
+internal fun originalViewerZoomAnchor(
+    viewportWidth: Float,
+    viewportHeight: Float,
+    imageWidth: Int,
+    imageHeight: Int,
+    startZoom: Float,
+    startScrollX: Int,
+    startScrollY: Int,
+    startAnchorX: Float,
+    startAnchorY: Float,
+    currentAnchorX: Float,
+    currentAnchorY: Float,
+    newZoom: Float,
+): OriginalViewerZoomAnchor {
+    val safeStartZoom = originalZoomClamp(startZoom)
+    val safeNewZoom = originalZoomClamp(newZoom)
+    val starts = originalViewerPageGeometry(
+        viewportWidth, viewportHeight, imageWidth, imageHeight, safeStartZoom,
+    )
+    val now = originalViewerPageGeometry(
+        viewportWidth, viewportHeight, imageWidth, imageHeight, safeNewZoom,
+    )
+    if (!viewportWidth.isFinite() || !viewportHeight.isFinite() ||
+        viewportWidth <= 0f || viewportHeight <= 0f || imageWidth <= 0 || imageHeight <= 0
+    ) {
+        return OriginalViewerZoomAnchor(startScrollX, startScrollY)
+    }
+    val ratio = safeNewZoom / safeStartZoom
+    val targetX = now.insetX + (startScrollX + startAnchorX - starts.insetX) * ratio - currentAnchorX
+    val targetY = now.insetY + (startScrollY + startAnchorY - starts.insetY) * ratio - currentAnchorY
+    return OriginalViewerZoomAnchor(
+        x = targetX.roundToInt().coerceIn(0, (now.widthPx - viewportWidth).roundToInt().coerceAtLeast(0)),
+        y = targetY.roundToInt().coerceIn(0, (now.heightPx - viewportHeight).roundToInt().coerceAtLeast(0)),
+    )
+}
 
 /**
  * 原乐谱只读查看器（产品化 R2）。
@@ -119,6 +197,11 @@ internal fun OriginalViewerScreen(
     var bookmarkNotice by remember(entry.id) { mutableStateOf<String?>(null) }
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
+    // 换页/换谱重建这两项，旧页不会短暂显示在新页上。
+    var displayed by remember(entry.id, page) { mutableStateOf<DisplayPageImage?>(null) }
+    var error by remember(entry.id, page) { mutableStateOf<String?>(null) }
+    // 双指缩放后等新尺寸布局完成再滚动，否则 scrollTo 会被旧页的最大滚动范围夹住。
+    var pendingPinchAnchor by remember(entry.id, page) { mutableStateOf<OriginalViewerZoomAnchor?>(null) }
     val viewerGesturesActive = !moreVisible && !pageChooserVisible && !deleteConfirm
     val latestSetlistRun by rememberUpdatedState(setlistRun)
     val latestOnTurnToSetlistMember by rememberUpdatedState(onTurnToSetlistMember)
@@ -139,8 +222,21 @@ internal fun OriginalViewerScreen(
     }
 
     LaunchedEffect(entry.id, page) {
+        pendingPinchAnchor = null
         hScroll.scrollTo(0)
         vScroll.scrollTo(0)
+    }
+
+    LaunchedEffect(pendingPinchAnchor, displayed?.width) {
+        val target = pendingPinchAnchor ?: return@LaunchedEffect
+        // 等这一轮布局把新倍率下的最大滚动量写进 ScrollState；第一帧时它仍是旧值，
+        // 立即 scrollTo 会被夹回 0，页面看起来仍是左上角。
+        snapshotFlow { hScroll.maxValue to vScroll.maxValue }
+            .first { (maxX, maxY) -> maxX + 1 >= target.x && maxY + 1 >= target.y }
+        withFrameNanos { }
+        hScroll.scrollTo(target.x.coerceIn(0, hScroll.maxValue))
+        vScroll.scrollTo(target.y.coerceIn(0, vScroll.maxValue))
+        if (pendingPinchAnchor == target) pendingPinchAnchor = null
     }
 
     fun setViewerZoom(next: Float) {
@@ -293,94 +389,128 @@ internal fun OriginalViewerScreen(
                     .weight(1f)
                     .padding(horizontal = 10.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(pagePaper)
-                    .pointerInput(entry.id, page, viewerGesturesActive) {
-                        if (!viewerGesturesActive) return@pointerInput
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            val zoomAtGestureStart = zoom
-                            var multiTouch = false
-                            var moved = false
-                            var last = down.position
-                            var pinchActive = false
-                            var pinchStartDistance = 0f
-                            var pinchStartZoom = zoom
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val pressed = event.changes.filter { it.pressed }
-                                if (pressed.size >= 2) {
-                                    multiTouch = true
-                                    val distance = hypot(
-                                        (pressed[0].position.x - pressed[1].position.x).toDouble(),
-                                        (pressed[0].position.y - pressed[1].position.y).toDouble(),
-                                    ).toFloat()
-                                    if (!pinchActive) {
-                                        pinchActive = true
-                                        pinchStartDistance = distance
-                                        pinchStartZoom = zoom
-                                    } else if (pinchStartDistance > 0f && distance > 0f) {
-                                        zoom = originalZoomClamp(
-                                            pinchStartZoom * distance / pinchStartDistance,
-                                        )
-                                    }
-                                    event.changes.forEach { if (it.pressed) it.consume() }
-                                    continue
-                                }
-                                if (pinchActive) pinchActive = false
-                                event.changes.firstOrNull()?.let { last = it.position }
-                                if (pressed.any {
-                                        hypot(
-                                            (it.position.x - down.position.x).toDouble(),
-                                            (it.position.y - down.position.y).toDouble(),
-                                        ).toFloat() > viewConfiguration.touchSlop
-                                    }
-                                ) {
-                                    moved = true
-                                }
-                                if (pressed.isEmpty()) break
-                            }
-                            if (multiTouch) {
-                                // 一次双指手势只落盘一次，避免动画帧反复写偏好。
-                                if (zoom != zoomAtGestureStart) latestOnZoomChange(zoom)
-                                return@awaitEachGesture
-                            }
-                            val width = size.width.toFloat()
-                            if (moved) {
-                                // 放大后可横向滚动；这时右滑看上一段谱，不是翻页。
-                                originalViewerSwipeAction(
-                                    zoom = zoom,
-                                    dx = last.x - down.position.x,
-                                    dy = last.y - down.position.y,
-                                    width = width,
-                                )?.let { zone ->
-                                    if (zone == ReaderTapZone.PREVIOUS_PAGE) {
-                                        turnPage(ReaderRunDirection.PREVIOUS)
-                                    }
-                                    if (zone == ReaderTapZone.NEXT_PAGE) {
-                                        turnPage(ReaderRunDirection.NEXT)
-                                    }
-                                }
-                            } else {
-                                when (originalViewerTapAction(down.position.x, width)) {
-                                    OriginalViewerTap.PREVIOUS_PAGE ->
-                                        turnPage(ReaderRunDirection.PREVIOUS)
-                                    OriginalViewerTap.TOGGLE_CHROME -> chromeVisible = !chromeVisible
-                                    OriginalViewerTap.NEXT_PAGE ->
-                                        turnPage(ReaderRunDirection.NEXT)
-                                }
-                            }
-                        }
-                    },
+                    .background(pagePaper),
                 contentAlignment = Alignment.Center,
             ) {
-                BoxWithConstraints(Modifier.fillMaxSize().padding(10.dp)) {
+                BoxWithConstraints(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(10.dp)
+                        .pointerInput(
+                            entry.id,
+                            page,
+                            viewerGesturesActive,
+                        ) {
+                            if (!viewerGesturesActive) return@pointerInput
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                val zoomAtGestureStart = zoom
+                                var multiTouch = false
+                                var moved = false
+                                var last = down.position
+                                var pinchActive = false
+                                var pinchStartDistance = 0f
+                                var pinchStartZoom = zoom
+                                var pinchStartScrollX = 0
+                                var pinchStartScrollY = 0
+                                var pinchStartAnchorX = 0f
+                                var pinchStartAnchorY = 0f
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val pressed = event.changes.filter { it.pressed }
+                                    if (pressed.size >= 2) {
+                                        multiTouch = true
+                                        val distance = hypot(
+                                            (pressed[0].position.x - pressed[1].position.x).toDouble(),
+                                            (pressed[0].position.y - pressed[1].position.y).toDouble(),
+                                        ).toFloat()
+                                        val centroidX = (pressed[0].position.x + pressed[1].position.x) / 2f
+                                        val centroidY = (pressed[0].position.y + pressed[1].position.y) / 2f
+                                        if (!pinchActive) {
+                                            pinchActive = true
+                                            pinchStartDistance = distance
+                                            pinchStartZoom = zoom
+                                            pinchStartScrollX = hScroll.value
+                                            pinchStartScrollY = vScroll.value
+                                            pinchStartAnchorX = centroidX
+                                            pinchStartAnchorY = centroidY
+                                        } else if (pinchStartDistance > 0f && distance > 0f) {
+                                            val nextZoom = originalZoomClamp(
+                                                pinchStartZoom * distance / pinchStartDistance,
+                                            )
+                                            zoom = nextZoom
+                                            // 以起手的手指中心为锚：放大后同一段谱仍停在手指下面；
+                                            // 两指的质心跟着动，也一并把谱面带着平移。
+                                            displayed?.let { pageImage ->
+                                                pendingPinchAnchor = originalViewerZoomAnchor(
+                                                    viewportWidth = size.width.toFloat(),
+                                                    viewportHeight = size.height.toFloat(),
+                                                    imageWidth = pageImage.width,
+                                                    imageHeight = pageImage.height,
+                                                    startZoom = pinchStartZoom,
+                                                    startScrollX = pinchStartScrollX,
+                                                    startScrollY = pinchStartScrollY,
+                                                    startAnchorX = pinchStartAnchorX,
+                                                    startAnchorY = pinchStartAnchorY,
+                                                    currentAnchorX = centroidX,
+                                                    currentAnchorY = centroidY,
+                                                    newZoom = nextZoom,
+                                                )
+                                            }
+                                        }
+                                        event.changes.forEach { if (it.pressed) it.consume() }
+                                        continue
+                                    }
+                                    if (pinchActive) pinchActive = false
+                                    event.changes.firstOrNull()?.let { last = it.position }
+                                    if (pressed.any {
+                                            hypot(
+                                                (it.position.x - down.position.x).toDouble(),
+                                                (it.position.y - down.position.y).toDouble(),
+                                            ).toFloat() > viewConfiguration.touchSlop
+                                        }
+                                    ) {
+                                        moved = true
+                                    }
+                                    if (pressed.isEmpty()) break
+                                }
+                                if (multiTouch) {
+                                    // 一次双指手势只落盘一次，避免动画帧反复写偏好。
+                                    if (zoom != zoomAtGestureStart) latestOnZoomChange(zoom)
+                                    return@awaitEachGesture
+                                }
+                                val width = size.width.toFloat()
+                                if (moved) {
+                                    // 放大后可横向滚动；这时右滑看上一段谱，不是翻页。
+                                    originalViewerSwipeAction(
+                                        zoom = zoom,
+                                        dx = last.x - down.position.x,
+                                        dy = last.y - down.position.y,
+                                        width = width,
+                                    )?.let { zone ->
+                                        if (zone == ReaderTapZone.PREVIOUS_PAGE) {
+                                            turnPage(ReaderRunDirection.PREVIOUS)
+                                        }
+                                        if (zone == ReaderTapZone.NEXT_PAGE) {
+                                            turnPage(ReaderRunDirection.NEXT)
+                                        }
+                                    }
+                                } else {
+                                    when (originalViewerTapAction(down.position.x, width)) {
+                                        OriginalViewerTap.PREVIOUS_PAGE ->
+                                            turnPage(ReaderRunDirection.PREVIOUS)
+                                        OriginalViewerTap.TOGGLE_CHROME -> chromeVisible = !chromeVisible
+                                        OriginalViewerTap.NEXT_PAGE ->
+                                            turnPage(ReaderRunDirection.NEXT)
+                                    }
+                                }
+                            }
+                        },
+                ) {
                     val density = LocalDensity.current
                     val viewportW = with(density) { maxWidth.toPx() }
                     val viewportH = with(density) { maxHeight.toPx() }
                     val targetWidth = originalPageRenderWidth(viewportW, zoom)
-                    // 换页/换谱重建这两项，旧页不会短暂显示在新页上。
-                    var displayed by remember(entry.id, page) { mutableStateOf<DisplayPageImage?>(null) }
-                    var error by remember(entry.id, page) { mutableStateOf<String?>(null) }
                     LaunchedEffect(entry.id, page, targetWidth) {
                         if (!originalPageNeedsRerender(displayed?.width, targetWidth)) return@LaunchedEffect
                         // 连续点 + / − 时只渲染最后一次落档的宽度。
@@ -407,16 +537,17 @@ internal fun OriginalViewerScreen(
                         )
                         else -> {
                             val image = displayed!!
-                            val fit = if (image.width > 0 && image.height > 0) {
-                                min(viewportW / image.width, viewportH / image.height)
-                            } else {
-                                1f
-                            }
-                            val scale = fit * zoom
-                            val widthPx = (image.width * scale).roundToInt().coerceAtLeast(1)
-                            val heightPx = (image.height * scale).roundToInt().coerceAtLeast(1)
-                            val insetX = ((viewportW - widthPx) / 2f).coerceAtLeast(0f)
-                            val insetY = ((viewportH - heightPx) / 2f).coerceAtLeast(0f)
+                            val geometry = originalViewerPageGeometry(
+                                viewportWidth = viewportW,
+                                viewportHeight = viewportH,
+                                imageWidth = image.width,
+                                imageHeight = image.height,
+                                zoom = zoom,
+                            )
+                            val widthPx = geometry.widthPx.roundToInt().coerceAtLeast(1)
+                            val heightPx = geometry.heightPx.roundToInt().coerceAtLeast(1)
+                            val insetX = geometry.insetX
+                            val insetY = geometry.insetY
                             Box(
                                 Modifier
                                     .fillMaxSize()
