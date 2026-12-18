@@ -578,6 +578,12 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-137 | P1 | R79 只接住系统送来的 MusicXML；在「文件」里长按 PDF / 图片点「打开方式」只有预览，没有吉他谱务，用户只能先进 App 再找「导入原谱」。 | `Info.plist` 追加 PDF / 图片文档类型（`CFBundleTypeRole=Viewer`、`LSHandlerRank=Alternate`，不抢默认）；`ExternalDocumentOffer` 按扩展名分 MusicXML / 原谱，共用 R79 收件箱与根 effect；原谱走 `originalLibrary.import` 后直接设置 `selectedOriginal` 进既有查看器，清掉旧 `selectedId`；字段 `retryOriginal` 让原谱失败的「重新选择」回到原谱选择器。 | 「文件」长按 PDF → 打开方式 → 吉他谱务：清装首启点跳过后直接开三页原谱第 1 页；返回生成 3 页封面卡；看指法谱时再送同一 PDF 切到原谱、返回曲库不再回旧谱；PNG 也按 1 页原谱打开。三项 XCUITest 284.446 / 280.148 / 274.545 秒 0 失败；`ExternalDocumentOpenTest` 7 条；全仓 jvmTest 236 套件 / 2005 条（加工具 248 / 2040）0 失败；视觉 33/33；Android debug、iOS release 编译通过。见 [R80.md](R80.md)。 |
 
+### 3.67 R81 指法谱缩放以手指/视口中心为锚，放大后点中间仍能唤出工具
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-138 | P1 | R71/R73 只修了原谱锚点。指法谱在屏幕中央双指放大到 784% 后只剩第 1 小节的左上角，原本在两指之间的第 10 小节（`VII / V / 10 / 8`）消失；放大后点屏幕中央也没有反应——点按区按放大后的内容宽度分 1/3 且没减横向滚动量，中心落入“上一页”区；显示选项＋/－也只改倍率（174→217% 从页首开始），重开只恢复倍率不恢复放大时保住的中段。 | 新增 `ReaderPageZoomAnchor.kt`：按版式宽高比算页面几何，双指以起手屏幕质心为锚（当前质心先减滚动量转回屏幕坐标），＋/－以视口中心为锚；等新 zoom 的 maxValue 就绪再 scrollTo；成功锚定后写入 R75 的 `GSRS1`；放大后的点按区改用 `contentX - scrollX` 与视口宽度分 1/3。`GSZ1` 仍按原口径保存。 | 清装 release 两页夹具：改前 [中央 pinch 后第 1 小节左上角](assets/ios-r81-before-01-pinch-at-center-topleft.png)、[再点中央无反应](assets/ios-r81-before-02-center-tap-same-topleft.png)；改后 [784% 仍居中第 10 小节](assets/ios-r81-after-02-pinch-center-keeps-measure-10.png)、[点中央唤出顶栏](assets/ios-r81-after-03-center-tap-opens-chrome.png)、[＋174→217% 仍锚中心](assets/ios-r81-after-09-after-plus-217.png)、[－到 628% 重开仍同一段](assets/ios-r81-after-11-relaunch-center-628.png)。XCUITest `testR81PinchAnchorAndCenterTap` 49.365 秒、`testR81PlusButtonKeepsViewportCenter` 20.834 秒，均 0 失败；`testR75AReaderScrollPerPage` 回归 81.437 秒通过；新增 8 条 `ReaderPageZoomAnchorTest`；全仓 jvmTest **237 套件 / 2013 条** + 工具 **12 / 35**（合计 249 / 2048）0 失败；视觉 33/33；Android debug / iOS arm64 编译通过。见 [R81.md](R81.md)。 |
+
 ## 4. 下一步
 
 - 目标信息架构与操作习惯：[PLAN.md](PLAN.md)

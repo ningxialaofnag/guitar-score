@@ -3644,6 +3644,11 @@ private fun ReaderScreen(
             ),
         )
     }
+    // R81：显示选项里的＋/－先发出请求，由当前 PagePane 按自己的视口与滚动量算
+    // 「屏幕中心那块谱」的新位置，再把真正的新倍率交回 applyReaderZoom。
+    var readerCenterZoomRequest by remember(entry.id) {
+        mutableStateOf<ReaderViewportCenterZoomRequest?>(null)
+    }
     var readerPageSlotSize by remember(entry.id) { mutableStateOf(IntSize.Zero) }
 
     // 指法编辑（T-0305 集成）：宿主私有持有 timeline/session，界面只拿只读投影。
@@ -4866,6 +4871,7 @@ private fun ReaderScreen(
                             frameTick = frameTick,
                             zoom = readerChromeFittedZoom,
                             onZoomChange = applyReaderZoom,
+                            centerZoomRequest = readerCenterZoomRequest,
                             initialScrolls = readerScrollByPage,
                             onScrollPositionChange = { page, x, y ->
                                 saveReaderPageScroll(page, x, y)
@@ -5106,8 +5112,18 @@ private fun ReaderScreen(
                             annotation = annotationLevel,
                             halfPageTurns = halfPageTurns,
                             onZoomMode = { mode -> setReaderZoomMode(mode) },
-                            onZoomOut = { applyReaderZoom(readerChromeFittedZoom / READER_ZOOM_STEP) },
-                            onZoomIn = { applyReaderZoom(readerChromeFittedZoom * READER_ZOOM_STEP) },
+                            onZoomOut = {
+                                readerCenterZoomRequest = ReaderViewportCenterZoomRequest(
+                                    serial = (readerCenterZoomRequest?.serial ?: 0L) + 1L,
+                                    targetZoom = readerClampZoom(readerChromeFittedZoom / READER_ZOOM_STEP),
+                                )
+                            },
+                            onZoomIn = {
+                                readerCenterZoomRequest = ReaderViewportCenterZoomRequest(
+                                    serial = (readerCenterZoomRequest?.serial ?: 0L) + 1L,
+                                    targetZoom = readerClampZoom(readerChromeFittedZoom * READER_ZOOM_STEP),
+                                )
+                            },
                             onSelectAnnotation = onChangeAnnotationLevel,
                             onToggleHalfPage = { enabled ->
                                 halfPageTurns = enabled
@@ -5642,6 +5658,8 @@ private fun PagePane(
     frameTick: State<Long>,
     zoom: Float,
     onZoomChange: (Float) -> Unit,
+    /** R81：显示选项 ＋/－ 的一次请求；当前页按屏幕中心换滚动位置。 */
+    centerZoomRequest: ReaderViewportCenterZoomRequest? = null,
     /** R75：这首曲各页上次的页内滚动像素；默认空表示都从页首开始。 */
     initialScrolls: Map<Int, ReaderPageScroll> = emptyMap(),
     onScrollPositionChange: (page: Int, x: Int, y: Int) -> Unit = { _, _, _ -> },
@@ -5701,23 +5719,6 @@ private fun PagePane(
     val latestOnTapZone by rememberUpdatedState(onTapZone)
     val latestOnLongPress by rememberUpdatedState(onLongPress)
     val latestOnSwipe by rememberUpdatedState(onSwipe)
-    val pinchScope = rememberCoroutineScope()
-    // 不传 onDoubleTap：双击判定由 ReaderScreen 的 onTapZone 回调按时间做（见那里注释）。
-    // 不传还有一个好处：单击不用等双击超时，点中间立刻显示/隐藏。
-    val tapDetector = if (onTapZone != null || onLongPress != null) {
-        Modifier.pointerInput(Unit) {
-            detectTapGestures(
-                onLongPress = { latestOnLongPress?.invoke() },
-                onTap = { position ->
-                    latestOnTapZone?.invoke(
-                        readerTapZone(position.x, size.width.toFloat()),
-                    )
-                },
-            )
-        }
-    } else {
-        Modifier
-    }
     LaunchedEffect(verticalScroll.value, horizontalScroll.value) {
         syncBridge.notifyFromViewport(AnnotationSyncEvent.SCROLL)
     }
@@ -5727,6 +5728,77 @@ private fun PagePane(
         val insetX = if (zoom < 1f) maxWidth * (1f - zoom) / 2f else 0.dp
         val insetY = if (pageHeight < maxHeight) (maxHeight - pageHeight) / 2f else 0.dp
         val density = LocalDensity.current
+        val viewportWidthPx = with(density) { maxWidth.toPx() }
+        val viewportHeightPx = with(density) { maxHeight.toPx() }
+        // pointerInput(Unit) 的协程不随重组重启，读最新视口尺寸/版式比例要走 State。
+        val latestViewportWidthPx = rememberUpdatedState(viewportWidthPx)
+        val latestViewportHeightPx = rememberUpdatedState(viewportHeightPx)
+        val latestPageAspect = rememberUpdatedState(pageAspect)
+        var pendingZoomScroll by remember(document.entry.id, safeIndex) {
+            mutableStateOf<ReaderPendingZoomScroll?>(null)
+        }
+        var handledCenterZoomSerial by remember(document.entry.id) { mutableStateOf(0L) }
+        // R81：＋/－ 的锚点必须在当前页自己的视口与 ScrollState 里算；外层只有倍率。
+        LaunchedEffect(centerZoomRequest?.serial, zoom, safeIndex) {
+            val request = centerZoomRequest ?: return@LaunchedEffect
+            if (request.serial == handledCenterZoomSerial) return@LaunchedEffect
+            handledCenterZoomSerial = request.serial
+            val target = readerClampZoom(request.targetZoom)
+            if (!readerZoomChangedEnough(target, zoom)) return@LaunchedEffect
+            pendingZoomScroll = ReaderPendingZoomScroll(
+                zoom = target,
+                scroll = readerPageCenterZoomAnchor(
+                    viewportWidth = viewportWidthPx,
+                    viewportHeight = viewportHeightPx,
+                    pageAspect = pageAspect,
+                    startZoom = zoom,
+                    startScrollX = horizontalScroll.value,
+                    startScrollY = verticalScroll.value,
+                    newZoom = target,
+                ),
+            )
+            latestOnZoomChange(target)
+        }
+        // 新倍率下的布局与 maxValue 要一两帧才更新；等它们就绪再滚，避免被旧上限
+        // 夹回左上角。pending 随双指每帧更新，最后留下的是当前倍率对应的锚点。
+        LaunchedEffect(pendingZoomScroll, zoom, viewportWidthPx, viewportHeightPx) {
+            val pending = pendingZoomScroll ?: return@LaunchedEffect
+            if (readerZoomChangedEnough(zoom, pending.zoom)) return@LaunchedEffect
+            val geometry = readerPageZoomGeometry(viewportWidthPx, viewportHeightPx, pageAspect, pending.zoom)
+            val expectedX = (geometry.widthPx - viewportWidthPx).roundToInt().coerceAtLeast(0)
+            val expectedY = (geometry.heightPx - viewportHeightPx).roundToInt().coerceAtLeast(0)
+            snapshotFlow { horizontalScroll.maxValue to verticalScroll.maxValue }
+                .first { (maxX, maxY) -> maxX + 1 >= expectedX && maxY + 1 >= expectedY }
+            withFrameNanos { }
+            horizontalScroll.scrollTo(pending.scroll.x.coerceIn(0, horizontalScroll.maxValue))
+            verticalScroll.scrollTo(pending.scroll.y.coerceIn(0, verticalScroll.maxValue))
+            // 缩放后留住的这段就是用户刚刚选中的位置：立刻写进 R75 的按页滚动
+            // 记录，否则翻到别页再回来／重开又按 zoom 放大但回到页首。
+            recordScrollPosition(safeIndex, horizontalScroll.value, verticalScroll.value)
+            if (pendingZoomScroll == pending) pendingZoomScroll = null
+        }
+        // 不传 onDoubleTap：双击判定由 ReaderScreen 的 onTapZone 回调按时间做（见那里注释）。
+        // 不传还有一个好处：单击不用等双击超时，点中间立刻显示/隐藏。
+        // 放大后 pointerInput 的 x 与宽度都在内容坐标系里；先减水平滚动量，再按屏幕
+        // 视口宽度分 1/3，手指在屏幕中间点按就仍是「开关控件」，不会误翻到上一页。
+        val tapDetector = if (onTapZone != null || onLongPress != null) {
+            Modifier.pointerInput(Unit) {
+                detectTapGestures(
+                    onLongPress = { latestOnLongPress?.invoke() },
+                    onTap = { position ->
+                        latestOnTapZone?.invoke(
+                            readerScreenTapZone(
+                                contentX = position.x,
+                                scrollX = horizontalScroll.value,
+                                viewportWidth = latestViewportWidthPx.value,
+                            ),
+                        )
+                    },
+                )
+            }
+        } else {
+            Modifier
+        }
         // 新页的布局约束与 ScrollState.maxValue 之间有一两帧的空档。等这一代约束下
         // 的最大滚动量就绪再滚，否则恢复会被旧的 0 夹回页首（与 R73 原谱同一做法）。
         val expectedMaxX = with(density) { (pageWidth - maxWidth).roundToPx() }.coerceAtLeast(0)
@@ -5820,7 +5892,10 @@ private fun PagePane(
                         var pinchReady = false
                         var startDistance = 0f
                         var startZoom = 1f
-                        var lastCentroid = Offset.Zero
+                        var pinchStartScrollX = 0
+                        var pinchStartScrollY = 0
+                        var pinchStartAnchorX = 0f
+                        var pinchStartAnchorY = 0f
                         while (true) {
                             val event = awaitPointerEvent()
                             val pressed = event.changes.filter { it.pressed }
@@ -5839,7 +5914,12 @@ private fun PagePane(
                                     pinchReady = true
                                     startDistance = distance
                                     startZoom = latestZoom
-                                    lastCentroid = centroid
+                                    pinchStartScrollX = horizontalScroll.value
+                                    pinchStartScrollY = verticalScroll.value
+                                    // 指针 x/y 是内容坐标（滚了多少就随之偏移）；锚点几何
+                                    // 要的是屏幕坐标，先减掉起手时的滚动量。
+                                    pinchStartAnchorX = centroid.x - horizontalScroll.value
+                                    pinchStartAnchorY = centroid.y - verticalScroll.value
                                     // 批注覆盖层据此作废进行中的笔画，避免双指缩放留下一笔。
                                     syncBridge.notifyFromViewport(AnnotationSyncEvent.MODE_SWITCH)
                                 } else if (!pinchReady) {
@@ -5847,29 +5927,36 @@ private fun PagePane(
                                     pinchReady = true
                                     startDistance = distance
                                     startZoom = latestZoom
-                                    lastCentroid = centroid
+                                    pinchStartScrollX = horizontalScroll.value
+                                    pinchStartScrollY = verticalScroll.value
+                                    pinchStartAnchorX = centroid.x - horizontalScroll.value
+                                    pinchStartAnchorY = centroid.y - verticalScroll.value
                                 } else {
                                     if (startDistance > 0f && distance > 0f) {
                                         val ratio = distance / startDistance
                                         if (kotlin.math.abs(ratio - 1f) > 0.001f) {
+                                            val targetZoom = readerClampZoom(startZoom * ratio)
+                                            // R81：以两指起手的中心为锚，放大后手指下面仍是
+                                            // 同一段谱；两指移动时也一起平移（同 R71 原谱）。
+                                            pendingZoomScroll = ReaderPendingZoomScroll(
+                                                zoom = targetZoom,
+                                                scroll = readerPageZoomAnchor(
+                                                    viewportWidth = latestViewportWidthPx.value,
+                                                    viewportHeight = latestViewportHeightPx.value,
+                                                    pageAspect = latestPageAspect.value,
+                                                    startZoom = startZoom,
+                                                    startScrollX = pinchStartScrollX,
+                                                    startScrollY = pinchStartScrollY,
+                                                    startAnchorX = pinchStartAnchorX,
+                                                    startAnchorY = pinchStartAnchorY,
+                                                    currentAnchorX = centroid.x - horizontalScroll.value,
+                                                    currentAnchorY = centroid.y - verticalScroll.value,
+                                                    newZoom = targetZoom,
+                                                ),
+                                            )
                                             latestOnZoomChange(startZoom * ratio)
                                         }
-                                        val panX = centroid.x - lastCentroid.x
-                                        val panY = centroid.y - lastCentroid.y
-                                        if (kotlin.math.abs(panX) > 0.01f) {
-                                            val target = (horizontalScroll.value - panX)
-                                                .roundToInt()
-                                                .coerceIn(0, horizontalScroll.maxValue)
-                                            pinchScope.launch { horizontalScroll.scrollTo(target) }
-                                        }
-                                        if (kotlin.math.abs(panY) > 0.01f) {
-                                            val target = (verticalScroll.value - panY)
-                                                .roundToInt()
-                                                .coerceIn(0, verticalScroll.maxValue)
-                                            pinchScope.launch { verticalScroll.scrollTo(target) }
-                                        }
                                     }
-                                    lastCentroid = centroid
                                 }
                                 event.changes.forEach { change ->
                                     if (change.pressed) change.consume()
@@ -5884,7 +5971,7 @@ private fun PagePane(
                                     readerSwipeZone(
                                         dx = up.x - down.position.x,
                                         dy = up.y - down.position.y,
-                                        width = size.width.toFloat(),
+                                        width = latestViewportWidthPx.value,
                                     )?.let { latestOnSwipe?.invoke(it) }
                                 }
                                 break
