@@ -1,3 +1,3 @@
 package com.guitarscore.app
 
-actual fun appVersionLabel(): String = "0.1.0"
+actual fun appVersionLabel(): String = "0.2.0"

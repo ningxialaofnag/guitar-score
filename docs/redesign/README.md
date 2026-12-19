@@ -739,8 +739,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-165 | P1 | R104 把「改指法」改成了全宽谱面 + 底栏，左手可点「左手 ⓵」弹框换手指，但右手只有谱面上的自动字母：A2 空弦的 p 想改成 i 没有任何点选入口，违背「指法左右手点按弹框选」；R104 边界也写了右手不在编辑范围。 | `FingeringEditSession.applyRightFinger(noteId, letter)` 只改 `right_finger` 并标用户改动/生效锁；`FingeringEditRow.rightFinger` + `noteDetail` 写出右手；底栏新增「右手 p」按钮，点开全列 p/i/m/a 与中文名，点选即改。日志 GSF1 新增 `R <b64 noteId> <letter>` 操作，撤销/重做、保存重开、导出和重置同走原路径。 | 改前：[R104 底栏没有右手入口](assets/ios-r104-01-initial-full-score-bar.png)；改后：[底栏现读右手 p 并可点](assets/ios-r108-01-editor-shows-both-hands.png) → [右手弹框 p/i/m/a 全列](assets/ios-r108-02-right-hand-popup-all-four.png) → [只把 p 改成 i](assets/ios-r108-03-right-hand-changed-to-i.png) → [撤销/重做](assets/ios-r108-04-after-undo-redo.png) → [保存](assets/ios-r108-05-saved.png) → [重开仍右手 i](assets/ios-r108-06-relaunch-still-right-hand-i.png)。XCUITest **40.983 s，0 失败**；R104 回归 54.917 s；新增 4 条单测；jvmTest **247 / 2130** + 工具 **12 / 35**；视觉 33/33；见 [R108.md](R108.md)。 |
 
+### 3.93 R109 真机验收 R108，版本号升到 0.2.0 (20261219)
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-166 | P1 | R108 之后版本号仍是 R11（12 月 15 日）的 **0.1.0 (2)**。把 R108 的签名 release 装到刚插上的真机“看谱PAD”后，`设置 › 关于与许可` 和 `devicectl device info apps` 都还是 `0.1.0 2`，安装成功却与四天前的 R11 包无法区分；此外该机曲库仍留着前几轮导入的《续读两页夹具 — 教学改编》。 | `ios/host/Info.plist` 改 `CFBundleShortVersionString=0.2.0`、`CFBundleVersion=20261219`；Android `versionName=0.2.0`、`versionCode=20261219`；`AppVersion` 的 jvm/ios/android 回退值同步为 0.2.0。不改业务逻辑/偏好/数据格式。真机上先备份夹具与偏好，卸载并重装同签名包，清掉旧夹具；用户手动信任开发者。 | 改前真机：[关于页 0.1.0 (2)](assets/ios-r109-01-real-device-about-before-bump.png)；改后真机：[关于页 0.2.0 (20261219)](assets/ios-r109-03-real-device-about-020.png) → [曲库只有随包 5 首](assets/ios-r109-04-real-device-clean-five-scores.png) → [Lágrima 深色看谱](assets/ios-r109-05-real-device-reader.png) → [调音器演示浮层](assets/ios-r109-06-real-device-tuner.png) → [改指法出现 R108「右手 p」入口](assets/ios-r109-02-real-device-r108-right-hand-button.png)。`devicectl apps` 读 **0.2.0 20261219**；`jvmTest` **247 套件 / 2130 条**，Android debug 编译成功（aapt2 versionCode 20261219 / versionName 0.2.0）。**边界**：真机 UI 测试 runner 无描述文件（No Accounts），未做真机点按注入，真机截图只证明安装/启动/状态画面；见 [R109.md](R109.md)。 |
+
 ## 4. 下一步
 
+- R109（**真机验收 R108 + 可辨认版本 0.2.0 (20261219)**：用户主动插机后签名安装、`devicectl` 读回版本、关于/清装曲库/看谱/调音器/R108 改指法真机截图；清掉旧测试夹具；真机无法注入点击的边界写入）：[R109.md](R109.md)
 - R108（**改指法底栏右手也点按弹框选**：新增右手 p/i/m/a 弹框、`RightFinger` 日志/撤销保存重开；不改弦品左手；新增 4 条测试 + 模拟器实点）：[R108.md](R108.md)
 - R107（**校对「确认保留」不再替后来的错误放行**：确认只对当时仍原样存在的问题有效；问题改好消失后确认淘汰，拖回/重做重现需重新确认并挡保存；四条改谱路径统一收口，新增 2 条状态单测 + 真实 OMR 实拖）：[R107.md](R107.md)
 - R106（**校对六线谱改弦品后的音高校验**：`validateTabPitch` 比五线谱发声音高与定弦/变调夹下六线谱弦品的实音；矛盾即报 ERROR、红圈、1 处需要确认并挡保存；说明两边音名与半音差，拖回/撤销/重做/确认保留后放行；保留泛音、capo、缺字段边界；7 条新语义单测 + 2 条校对单测 + 真实 OMR 拖改验收）：[R106.md](R106.md)

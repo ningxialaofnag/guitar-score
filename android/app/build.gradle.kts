@@ -33,8 +33,8 @@ android {
         applicationId = "com.guitarscore.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 20261219
+        versionName = "0.2.0"
     }
 
     buildTypes {
