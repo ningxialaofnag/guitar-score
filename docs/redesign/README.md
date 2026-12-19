@@ -856,9 +856,16 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-185 | P1 | R126 后硬书普通看谱首帧中位 1.383 秒，约 1.04 秒仍在束搜索。JFR 显示 `HardConstraintFilter.assessShiftRaw` 与 `ShiftAssessment` 构造占分配 12.7–13.0%；一次硬书求解评估 1,363,740 次转移（872,620 可行、491,120 不可行），每次新建带 17 条 `require` 的 17 字段 data class。五张 `SoftCostModel` 缓存又以 `HandShape.signature` String 为键，JFR 里 String.hashCode / HashMap.getNode / String.equals 合计占大量采样；右手一致性检查逐对比较长 noteId 字符串。 | `HandShape.physicalKey` 为 6×8 位无分配物理键（0 缺位、1 空弦、否则品与手指）；`ShapeValueCache` 用 LongArray 开放寻址替换五张 HashMap<String,…>。`ShiftScout` 草稿复用：`assessTransitionInto` 填同一组值，`evaluateTransitionTotalShapesWithScout` 直接读无明细数值；`shiftCostTotal`/`trendCostTotal` 与公开 ShiftAssessment 路径同公式，公开 API 保留。右手一致性检查先把 noteId 编号成 Int 再比。 | 同进程 JVM 硬书 `buildEditHost` 中位 **445.079→413.510 ms（−7.1%）**；JFR 分配采样权重 11.15→9.31GB；release 模拟器五次真实点卡首帧 **1335 / 1316 / 1343 / 1324 / 1309ms，中位 1324ms**（R126 1383ms，−59ms/−4.3%）；XCUITest 查询 1.415 秒仍受 1 秒轮询影响，不当成绩；快照 1,189,910 B / SHA `11292e…2eb7` 不变，去状态栏截图与 R126 0 px；全仓 **256 套件 / 2172 条** 0 失败、视觉 33/33、Android 编译通过；见 [R127.md](R127.md)。 |
 
+### 3.111 R128 手型签名按需构造、延音约束复用：首帧 1.094 秒
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-186 | P1 | R127 后硬书普通看谱首帧中位 1.324 秒；JFR 显示 `buildSignature` 仍在每个 `HandShape` 构造时立即造 String（枚举 38 次、延音增强 31 次、握把 2 次执行采样），包括随后被丢弃的候选；`expand`/`createNode` 对空的延音/连音列表反复 `filter`；`augment` 每次复制落位并重建等价 `HandShape`；`retentionCost` 用 LinkedHashMap/FingerState/List，逐转移比较 List。 | `HandShape.signature` 首次读取才构造并缓存；求解器剩余签名比较改用 48 位 `physicalKey`（握把键、去重、路径指纹）。新增 `heldTiesAfter`/`pendingSlursAfter` 复用父列表，只在实际到期时建新表；`augment` 先核对已包含的持续音，直接复用 raw/noteIds；`FingerStates` 改成 5 格数组 + 弦位掩码，弦距查 64×64 表，明细文字保留。不改代价公式/权重/候选/排序/输出。 | JVM 硬书 `buildEditHost` 中位 **389.477→346.583 ms（−11.0%，干净 HEAD worktree 对照）**；release 模拟器五次首帧 **1101 / 1094 / 1160 / 1088 / 1094 ms，中位 1094**（R127 1324 ms，−230 ms/−17.4%）；展示快照逐字节相同，最终 release `.fingering` **1,189,910 B / SHA `11292e…2eb7`**；去状态栏截图与 R127 **0 px**；全仓 **256 / 2173** + 工具 **12 / 35** 0 失败，视觉 33/33，iOS arm64 / Android debug 编译通过；见 [R128.md](R128.md)。 |
+
 
 ## 4. 下一步
 
+- R128（**手型签名按需构造、复用延音/连音列表、augment 早退、保留指数组+掩码**：JVM 硬书 `buildEditHost` 中位 389.477→346.583 ms（−11.0%）；release 模拟器五次首帧中位 **1.324→1.094 秒（−230 ms/−17.4%）**；快照逐字节相同、去状态栏截图 0 px；全仓 256/2173 + 工具 12/35 0 失败、视觉 33/33；见 [R128.md](R128.md)）
 - R127（**手型缓存改 48 位物理键、束搜索复用换把草稿、右手 noteId 编号**：JVM 硬书 `buildEditHost` 中位 445.079→413.510ms（−7.1%）；release 模拟器五次首帧中位 1.383→1.324 秒（−59ms/−4.3%），XCUITest 查询 1.415 秒跨 1 秒轮询边界；快照 SHA/去状态栏截图 0 差异；256 套件 / 2172 条 0 失败、视觉 33/33；见 [R127.md](R127.md)）
 - R126（**演奏模式排版延迟到首次读取，首帧后后台预热**：点卡→Content 首帧 1.523→1.383 s（中位，−140ms/−9.2%），直接移出首帧的演奏排版 112ms；XCUITest 2.401→1.413 s 跨 1 秒轮询边界不当成绩；演奏模式实测 261 行正常；255/2168、视觉 33/33；见 [R126.md](R126.md)）
 - R125（**只读展示不重建逐音代价说明，热路径去掉捕获闭包、装箱与 Iterator**：JVM 硬书 `buildEditHost` 中位 628.9→539.8 ms（−14.2%）；**模拟器 release 五次冷开 2.402 s，R124 2.399 s，没有用户可见加速**；快照 SHA、裁状态栏截图 0 差异；全仓 255/2168 0 失败；见 [R125.md](R125.md)）

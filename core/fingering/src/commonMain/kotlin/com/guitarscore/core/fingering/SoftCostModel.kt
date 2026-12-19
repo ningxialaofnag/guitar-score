@@ -1250,17 +1250,20 @@ class SoftCostModel(
         var seenMask = 0
         var total = 0.0
 
-        for (source in fromFingers.states) {
-            seenMask = seenMask or (1 shl source.finger.number)
-            val target = toFingers.byNumber[source.finger.number]
-            if (target == null) {
+        for (index in fromFingers.fingers.indices) {
+            val number = fromFingers.fingers[index]
+            seenMask = seenMask or (1 shl number)
+            val sourceFret = fromFingers.fretByNumber[number]
+            val sourceMask = fromFingers.stringMaskByNumber[number]
+            val targetFret = toFingers.fretByNumber[number]
+            if (targetFret < 0) {
                 total += parameters.perRelease
                 if (details != null) {
                     details += SoftCostDetail(
                         item = SoftCostItem.RETENTION,
-                        subKind = "release.${source.finger.number}",
-                        description = "${source.finger.symbol} 释放（原 " +
-                            "${source.strings.joinToString("/")} 弦 ${source.fret} 品），计 " +
+                        subKind = "release.$number",
+                        description = "${LeftFinger.ofNumber(number).symbol} 释放（原 " +
+                            "${fingerStringLabel(sourceMask)} 弦 $sourceFret 品），计 " +
                             "${formatCost(parameters.perRelease)}",
                         value = parameters.perRelease,
                         fromNoteIndex = null,
@@ -1268,21 +1271,24 @@ class SoftCostModel(
                         toPosition = to.position,
                     )
                 }
-            } else if (target.fret == source.fret && target.strings == source.strings) {
+            } else if (targetFret == sourceFret &&
+                toFingers.stringMaskByNumber[number] == sourceMask
+            ) {
                 if (details != null) {
                     details += SoftCostDetail(
                         item = SoftCostItem.RETENTION,
-                        subKind = "retain.${source.finger.number}",
-                        description = "${source.finger.symbol} 保留（" +
-                            "${source.strings.joinToString("/")} 弦 ${source.fret} 品不动），本指为 0",
+                        subKind = "retain.$number",
+                        description = "${LeftFinger.ofNumber(number).symbol} 保留（" +
+                            "${fingerStringLabel(sourceMask)} 弦 $sourceFret 品不动），本指为 0",
                         value = 0.0,
                         fromPosition = from.position,
                         toPosition = to.position,
                     )
                 }
             } else {
-                val fretDelta = abs(target.fret - source.fret)
-                val stringDelta = minStringDistance(source.strings, target.strings)
+                val fretDelta = abs(targetFret - sourceFret)
+                val targetMask = toFingers.stringMaskByNumber[number]
+                val stringDelta = stringMaskDistance(sourceMask, targetMask)
                 val cost = parameters.perMove +
                     parameters.perFretMove * fretDelta +
                     parameters.perStringMove * stringDelta
@@ -1290,10 +1296,10 @@ class SoftCostModel(
                 if (details != null) {
                     details += SoftCostDetail(
                         item = SoftCostItem.RETENTION,
-                        subKind = "move.${source.finger.number}",
-                        description = "${source.finger.symbol} 移动：" +
-                            "${source.strings.joinToString("/")} 弦 ${source.fret} 品 → " +
-                            "${target.strings.joinToString("/")} 弦 ${target.fret} 品；" +
+                        subKind = "move.$number",
+                        description = "${LeftFinger.ofNumber(number).symbol} 移动：" +
+                            "${fingerStringLabel(sourceMask)} 弦 $sourceFret 品 → " +
+                            "${fingerStringLabel(targetMask)} 弦 $targetFret 品；" +
                             "固定 ${formatCost(parameters.perMove)} + 品距 $fretDelta × " +
                             "${formatCost(parameters.perFretMove)} + 弦距 $stringDelta × " +
                             "${formatCost(parameters.perStringMove)} = ${formatCost(cost)}",
@@ -1305,15 +1311,17 @@ class SoftCostModel(
             }
         }
 
-        for (target in toFingers.states) {
-            if ((seenMask and (1 shl target.finger.number)) != 0) continue
+        for (index in toFingers.fingers.indices) {
+            val number = toFingers.fingers[index]
+            if ((seenMask and (1 shl number)) != 0) continue
             total += parameters.perNewPress
             if (details != null) {
                 details += SoftCostDetail(
                     item = SoftCostItem.RETENTION,
-                    subKind = "press.${target.finger.number}",
-                    description = "${target.finger.symbol} 新按（" +
-                        "${target.strings.joinToString("/")} 弦 ${target.fret} 品），计 " +
+                    subKind = "press.$number",
+                    description = "${LeftFinger.ofNumber(number).symbol} 新按（" +
+                        "${fingerStringLabel(toFingers.stringMaskByNumber[number])} 弦 " +
+                        "${toFingers.fretByNumber[number]} 品），计 " +
                         "${formatCost(parameters.perNewPress)}",
                     value = parameters.perNewPress,
                     fromPosition = from.position,
@@ -1322,7 +1330,7 @@ class SoftCostModel(
             }
         }
 
-        if (fromFingers.states.isEmpty() && toFingers.states.isEmpty() && details != null) {
+        if (fromFingers.fingers.isEmpty() && toFingers.fingers.isEmpty() && details != null) {
             details += SoftCostDetail(
                 item = SoftCostItem.RETENTION,
                 subKind = "none",
@@ -1496,57 +1504,59 @@ class SoftCostModel(
 
     // ── 手指状态 ──────────────────────────────────────────────────────────
 
-    private data class FingerState(
-        val finger: LeftFinger,
-        val fret: Int,
-        val strings: List<Int>,
-    )
-
-    /** 按手型签名缓存的手指状态，及按编号 1..4 的 O(1) 查找表。 */
+    /**
+     * R128：按手型物理键缓存的手指状态。只存 4 个手指的定长数组与弦位掩码，
+     * 不再为每个手型建 LinkedHashMap / FingerState / List；
+     * 保留指代价逐转移读取这些数组，比较弦集合时只需比较掩码。
+     */
     private class FingerStates(
-        val states: List<FingerState>,
-        val byNumber: Array<FingerState?>,
+        /** 实际参与按弦的手指编号，升序（1..4）。 */
+        val fingers: IntArray,
+        /** 下标 1..4，-1 表示该手指未参与。 */
+        val fretByNumber: IntArray,
+        /** 下标 1..4，bit (stringNumber-1) 表示该手指横按/按住的弦。 */
+        val stringMaskByNumber: IntArray,
     )
 
     private fun fingerStates(shape: HandShape): FingerStates {
         val key = shape.physicalKey
         val cached = fingerStateCache.get(key)
         if (cached != null) return cached
-        val stringsByFinger = LinkedHashMap<Int, MutableList<Int>>()
-        val fretByFinger = HashMap<Int, Int>()
-        for (stop in shape.stops) {
+        val fretByNumber = IntArray(5) { -1 }
+        val maskByNumber = IntArray(5)
+        for (stopIndex in shape.stops.indices) {
+            val stop = shape.stops[stopIndex]
             val finger = stop.finger ?: continue
-            stringsByFinger.getOrPut(finger.number) { mutableListOf() }.add(stop.stringNumber)
-            fretByFinger[finger.number] = stop.fret
+            val number = finger.number
+            fretByNumber[number] = stop.fret
+            maskByNumber[number] = maskByNumber[number] or (1 shl (stop.stringNumber - 1))
         }
-        val states = stringsByFinger.keys.sorted().map { number ->
-            val strings = stringsByFinger.getValue(number)
-            FingerState(
-                finger = LeftFinger.ofNumber(number),
-                fret = fretByFinger.getValue(number),
-                // 单元素时 `sorted()` 也会每次新建一个 SingletonList；这里列表在本
-                // 缓存项内只读，单元素可直接复用，多根弦才做一次排序。
-                strings = if (strings.size <= 1) strings else strings.sorted(),
-            )
+        var count = 0
+        for (number in 1..4) if (maskByNumber[number] != 0) count++
+        val fingers = IntArray(count)
+        var cursor = 0
+        for (number in 1..4) {
+            if (maskByNumber[number] != 0) {
+                fingers[cursor] = number
+                cursor++
+            }
         }
-        val byNumber = arrayOfNulls<FingerState>(5)
-        for (state in states) byNumber[state.finger.number] = state
-        val computed = FingerStates(states, byNumber)
+        val computed = FingerStates(fingers, fretByNumber, maskByNumber)
         fingerStateCache.put(key, computed)
         return computed
     }
 
-    private fun minStringDistance(a: List<Int>, b: List<Int>): Int {
-        var min = FretboardTable.STRING_COUNT
-        // R125：热路径每枚转移都会比较保留指弦号；按索引读，不新建两个 Iterator。
-        for (i in a.indices) {
-            val x = a[i]
-            for (j in b.indices) {
-                val distance = abs(x - b[j])
-                if (distance < min) min = distance
-            }
+    /** 两个弦位掩码之间最近弦距；查 64×64 表，热路径不建 List。 */
+    private fun stringMaskDistance(a: Int, b: Int): Int = STRING_MASK_DISTANCE[a][b]
+
+    private fun fingerStringLabel(mask: Int): String {
+        val builder = StringBuilder(12)
+        for (stringNumber in 1..6) {
+            if (mask and (1 shl (stringNumber - 1)) == 0) continue
+            if (builder.isNotEmpty()) builder.append('/')
+            builder.append(stringNumber)
         }
-        return min
+        return builder.toString()
     }
 
     // ── 明细排序与展示 ────────────────────────────────────────────────────
@@ -1562,6 +1572,22 @@ class SoftCostModel(
     }
 
     companion object {
+        /** 掩码 0 不会进入最小距离（调用方只对已参与手指的 mask 调用）。 */
+        private val STRING_MASK_DISTANCE: Array<IntArray> = Array(64) { a ->
+            IntArray(64) { b ->
+                var best = FretboardTable.STRING_COUNT
+                for (i in 1..6) {
+                    if (a and (1 shl (i - 1)) == 0) continue
+                    for (j in 1..6) {
+                        if (b and (1 shl (j - 1)) == 0) continue
+                        val distance = abs(i - j)
+                        if (distance < best) best = distance
+                    }
+                }
+                best
+            }
+        }
+
         /**
          * 软代价算法版本，供契约 `algo_version` 与 `rules_version` 一起记录/复现。
          *

@@ -6,6 +6,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /**
@@ -363,5 +364,22 @@ class HandShapeTest {
         assertEquals(cMajor.signature, copied.signature)
         assertEquals(cMajor.physicalKey, copied.physicalKey)
         assertNotEquals(0L, cMajor.physicalKey)
+    }
+
+    @Test
+    fun signatureIsBuiltOnceAndKeepsTheSameTextAcrossCopies() {
+        // R128：签名改为首次读取时才构造并缓存；热路径不再给每个枚举/延音增强手型
+        // 造 String。缓存只影响性能，文本与副本必须和之前完全一样。
+        val original = shape(
+            FingerPlacement(0, c(5, 3), LeftFinger.RING),
+            FingerPlacement(1, c(4, 2), LeftFinger.MIDDLE),
+            FingerPlacement(2, c(3, 0), null),
+            FingerPlacement(3, c(2, 1), LeftFinger.INDEX),
+            FingerPlacement(4, c(1, 0), null),
+        )
+        val first = original.signature
+        assertSame(first, original.signature, "再次读取签名应复用同一个 String")
+        assertEquals(first, original.copy().signature, "副本首次读取仍产生逐字符相同的签名")
+        assertTrue(first.contains("barre:none"))
     }
 }

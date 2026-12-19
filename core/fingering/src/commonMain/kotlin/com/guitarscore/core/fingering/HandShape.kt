@@ -222,7 +222,18 @@ data class HandShape(
      * 只描述**物理形态**（横按 + 每根弦的品与手指 + 空弦集合），不含音高/音名/输入顺序，
      * 因此也能给 T-0203 做「手型签名去重」。
      */
-    val signature: String = buildSignature(barre, stops, openPlacements)
+    // R128：签名只在首次读取时构造并缓存在这个普通不可变手型值对象里。构造
+    // HandShape 的热路径（枚举与延音增强）只看 physicalKey，不需要为每个被丢弃的
+    // 候选造一个 StringBuilder/String。缓存是等价的重复计算，不是可观察状态。
+    private var signatureCache: String? = null
+
+    val signature: String
+        get() {
+            signatureCache?.let { return it }
+            val built = buildSignature(barre, stops, openPlacements)
+            signatureCache = built
+            return built
+        }
 
     /**
      * R127：物理签名的无分配等价键。每根弦 8 位：0 没有落位，1 空弦，否则

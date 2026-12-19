@@ -1084,7 +1084,7 @@ class BeamFingeringSolver(
                 val step = prepared[stepIndex] ?: continue
                 if (step.shapes.isEmpty()) continue
                 val designated = gripOptions[stepIndex] ?: continue
-                if (step.shapes.any { it.shape.signature == designated.signature }) continue
+                if (step.shapes.any { it.shape.physicalKey == designated.physicalKey }) continue
                 val chord = step.chord
                 if (!matchesForced(designated, chord)) continue
                 val gripPenalty = melodyPenaltyOf(stepIndex, designated)
@@ -1100,7 +1100,7 @@ class BeamFingeringSolver(
                 // 契约 max_shapes_per_event：CLASSIC 的手型表同样 ≤ 上限，握把顶掉最后一个
                 // （代价最高的）普通发声手型；其它目标的手型表不变。
                 val classic = step.shapes.take(maxOf(0, settings.maxShapesPerEvent - 1)) + grip
-                prepared[stepIndex] = PreparedStep(chord, step.shapes, classic, designated.signature)
+                prepared[stepIndex] = PreparedStep(chord, step.shapes, classic, designated.physicalKey)
             }
             return prepared
         }
@@ -1251,7 +1251,7 @@ class BeamFingeringSolver(
                     fingerPenalty = shape.fingerCount,
                     fingerSum = fingerSum(shape),
                     deviation = prepared.deviation,
-                    gripMisses = if (step.gripSignature != null && shape.signature != step.gripSignature) 1 else 0,
+                    gripMisses = if (step.gripKey != null && shape.physicalKey != step.gripKey) 1 else 0,
                     lastStoppedPosition = if (shape.stops.isEmpty()) null else shape.position,
                     activeTies = activeTiesStartingAt(startStep, shape),
                     pendingSlurs = pendingSlursStartingAt(startStep, shape),
@@ -1348,19 +1348,21 @@ class BeamFingeringSolver(
                 val slots = Array(targetShapes.size) { Slot() }
                 var augmentedSlots: LinkedHashMap<String, Slot>? = null
 
-                for (node in beam) {
+                for (nodeIndex in beam.indices) {
+                    val node = beam[nodeIndex]
                     deadline.check()
                     val repeatRequired = repeatRequirementsFor(stepIndex, node)
                     val parentChord = problem.chords[node.step]
-                    val holdsAtTarget = node.activeTies.filter { it.endMs > chord.onsetMs }
+                    val holdsAtTarget = heldTiesAfter(node.activeTies, chord.onsetMs)
+                    val keptSlurs = pendingSlursAfter(node.pendingSlurs, stepIndex)
                     val hasPendingSlurs = node.pendingSlurs.isNotEmpty()
 
                     for (targetIndex in targetShapes.indices) {
                         val prepared = targetShapes[targetIndex]
                         val stepGripMiss = if (
                             objective == Objective.CLASSIC_POSITIONS &&
-                            step.gripSignature != null &&
-                            prepared.shape.signature != step.gripSignature
+                            step.gripKey != null &&
+                            prepared.shape.physicalKey != step.gripKey
                         ) {
                             1
                         } else {
@@ -1471,11 +1473,13 @@ class BeamFingeringSolver(
                                 } else {
                                     effective.position
                                 },
+                                keptTies = holdsAtTarget,
+                                keptSlurs = keptSlurs,
                                 parent = node,
                             )
                         } else {
                             val holdsKey = buildString {
-                                append(effective.signature)
+                                append(effective.physicalKey)
                                 for (hold in holdsAtTarget) {
                                     append('|')
                                     // R124：endMs 是 Double，append 会走 DoubleToDecimal
@@ -1517,6 +1521,8 @@ class BeamFingeringSolver(
                                 } else {
                                     effective.position
                                 },
+                                keptTies = holdsAtTarget,
+                                keptSlurs = keptSlurs,
                                 parent = node,
                             )
                         }
@@ -1524,7 +1530,7 @@ class BeamFingeringSolver(
                 }
 
                 val collected = ArrayList<Node>(targetShapes.size + 4)
-                for (slot in slots) slot.node?.let { collected += it }
+                for (slotIndex in slots.indices) slots[slotIndex].node?.let { collected += it }
                 augmentedSlots?.values?.forEach { slot -> slot.node?.let { collected += it } }
                 collected.sortWith(nodeComparator(objective))
                 val taken = if (collected.size > settings.beamWidth) {
@@ -1552,9 +1558,10 @@ class BeamFingeringSolver(
             deviation: Int,
             gripMisses: Int,
             lastStoppedPosition: Int?,
+            keptTies: List<ActiveTie>,
+            keptSlurs: List<PendingSlur>,
             parent: Node,
         ): Node {
-            val keptTies = parent.activeTies.filter { it.endMs > problem.chords[stepIndex].onsetMs }
             val startedTies = activeTiesStartingAt(stepIndex, shape)
             val activeTies = if (keptTies.isEmpty()) {
                 startedTies
@@ -1563,7 +1570,6 @@ class BeamFingeringSolver(
             } else {
                 keptTies + startedTies
             }
-            val keptSlurs = parent.pendingSlurs.filter { it.toChordIndex > stepIndex }
             val startedSlurs = pendingSlursStartingAt(stepIndex, shape)
             val pendingSlurs = if (keptSlurs.isEmpty()) {
                 startedSlurs
@@ -1634,7 +1640,8 @@ class BeamFingeringSolver(
             stepIndex: Int,
             shape: HandShape,
         ): Boolean {
-            for (constraint in pending) {
+            for (index in pending.indices) {
+                val constraint = pending[index]
                 if (constraint.toChordIndex != stepIndex) continue
                 val placement = shape.placementFor(constraint.toNoteIndex) ?: return false
                 if (placement.stringNumber != constraint.sourceString) return false
@@ -1645,9 +1652,49 @@ class BeamFingeringSolver(
             return true
         }
 
+        /**
+         * R128：延音/连音约束在没有到期时直接沿用父节点的只读列表，避免每个候选
+         * 子节点都 `filter` 出一份新 List。空列表同样返回共享 emptyList。
+         */
+        private fun heldTiesAfter(ties: List<ActiveTie>, onsetMs: Double): List<ActiveTie> {
+            if (ties.isEmpty()) return emptyList()
+            var allHeld = true
+            for (index in ties.indices) {
+                if (ties[index].endMs <= onsetMs) {
+                    allHeld = false
+                    break
+                }
+            }
+            if (allHeld) return ties
+            val kept = ArrayList<ActiveTie>(ties.size)
+            for (index in ties.indices) {
+                val tie = ties[index]
+                if (tie.endMs > onsetMs) kept += tie
+            }
+            return kept
+        }
+
+        private fun pendingSlursAfter(slurs: List<PendingSlur>, stepIndex: Int): List<PendingSlur> {
+            if (slurs.isEmpty()) return emptyList()
+            var allPending = true
+            for (index in slurs.indices) {
+                if (slurs[index].toChordIndex <= stepIndex) {
+                    allPending = false
+                    break
+                }
+            }
+            if (allPending) return slurs
+            val kept = ArrayList<PendingSlur>(slurs.size)
+            for (index in slurs.indices) {
+                val slur = slurs[index]
+                if (slur.toChordIndex > stepIndex) kept += slur
+            }
+            return kept
+        }
+
         private fun passesEndBoundary(node: Node, endShape: HandShape, endStepIndex: Int): Boolean {
             val endChord = problem.chords[endStepIndex]
-            val holds = node.activeTies.filter { it.endMs > endChord.onsetMs }
+            val holds = heldTiesAfter(node.activeTies, endChord.onsetMs)
             var shape = endShape
             if (holds.isNotEmpty()) {
                 val augmented = augment(
@@ -1689,6 +1736,45 @@ class BeamFingeringSolver(
             holds: List<ActiveTie>,
             noteIds: List<String>,
         ): Augmented? {
+            // R128：先不复制落位，逐条核对延音是否已包含在目标手型里。多数持续音
+            // 已经按在同一弦同一品，直接复用 raw/noteIds，不必为每个候选复制三份
+            // ArrayList 再重建一个等价 HandShape（重建还要重新校验全部不变式）。
+            var needsAddedPlacements = false
+            var hasOpenHold = false
+            for (holdIndex in holds.indices) {
+                val hold = holds[holdIndex]
+                if (hold.candidate.isOpen) {
+                    hasOpenHold = true
+                    continue
+                }
+                var alreadyPresent = false
+                for (placementIndex in raw.placements.indices) {
+                    val placement = raw.placements[placementIndex]
+                    if (placement.stringNumber != hold.candidate.stringNumber) continue
+                    if (placement.fret != hold.candidate.fret ||
+                        placement.finger != hold.leftFinger
+                    ) {
+                        return null
+                    }
+                    alreadyPresent = true
+                    break
+                }
+                if (!alreadyPresent) needsAddedPlacements = true
+            }
+            if (!needsAddedPlacements) {
+                if (hasOpenHold) {
+                    for (holdIndex in holds.indices) {
+                        val hold = holds[holdIndex]
+                        if (!hold.candidate.isOpen) continue
+                        val stringNumber = hold.candidate.stringNumber
+                        for (stopIndex in raw.stops.indices) {
+                            if (raw.stops[stopIndex].stringNumber == stringNumber) return null
+                        }
+                        if (raw.barre?.covers(stringNumber) == true) return null
+                    }
+                }
+                return Augmented(raw, noteIds)
+            }
             val placements = ArrayList<FingerPlacement>(raw.placements.size + holds.size)
             placements.addAll(raw.placements)
             val ids = ArrayList<String>(noteIds.size + holds.size)
@@ -1781,7 +1867,7 @@ class BeamFingeringSolver(
                 val node = chain[index]
                 append(node.step)
                 append(':')
-                append(node.shape.signature)
+                append(node.shape.physicalKey)
                 append(';')
             }
         }
@@ -2095,8 +2181,8 @@ class BeamFingeringSolver(
         val shapes: List<PreparedShape>,
         /** CLASSIC_POSITIONS 目标专用的手型列表（普通 + 握把，总数仍 ≤ maxShapesPerEvent）。 */
         val classicShapes: List<PreparedShape> = shapes,
-        /** 该事件所属握把窗口指定握把的事件手型签名；不在握把窗口/无握把为 null。 */
-        val gripSignature: String? = null,
+        /** 该事件所属握把窗口指定握把的手型物理键；不在握把窗口/无握把为 null。 */
+        val gripKey: Long? = null,
     )
 
     private class PreparedShape(
