@@ -842,8 +842,18 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-183 | P1 | R124 后硬书真实点卡冷开 2.399 秒仍慢；App 只读展示不读 `CostBreakdown.details[]` 却在三条候选回溯里为每个音重算并格式化整套说明；JFR 还显示每次转移的 `openStringRouteCost` 局部函数捕获 `total` 产生 `Ref$DoubleRef`，`TensionModel.fingersOf` 的 `toList()` 装箱、`HandShape.span` 每手型一个 `HandSpan`、`StrokeChoice.signature()` 在比较器里反复造 StringBuilder，以及 `augment`/`fingerSum`/`minStringDistance`/右手 `advance` 的 Iterator 与枚举每个叶子的 `violations()` 清单。 | `BeamSearchSettings.collectCostDetails=true`；只读展示 `false` 时 `buildCandidate` 不调用明细评估/格式化，逐音 cost 用固定零 breakdown、累计取节点 cost、总价取根 cost，弦品与顺序不变。`solveSkippingUnreachable`/fallback/`buildEditHost` 的带 cache 展示路径接该开关。无明细空弦路径改 `openStringRouteTotal` / `openStringDampingTotal`（无捕获闭包/Map/排序）；`fingersOf` 定长数组 + `IntArray.asList()`；`HandShape.spanFrets`、`StrokeChoice` 签名缓存、索引循环；`ChordConstraints.hasViolation` 弦位掩码代替建清单。 | 同进程 JVM 硬书 `buildEditHost` 中位 **628.925→539.765 ms（−14.2%）**；**release 模拟器五次真实点卡 2.565 / 2.424 / 2.402 / 2.401 / 2.401 s，中位 2.402，R124 2.399→没有可见加速**；重开中位 2.829 s；仍 74 skipped/4323 assignments/39 页，快照 1,189,910 B 与 SHA `11292e…2eb7` 相同，三张截图与 R124 裁状态栏后 0 像素差；全仓 **255/2168** 0 失败（+1 等价回归）、视觉 33/33，iOS/Android 编译通过；**2.40 秒仍不快，目标未完成**；见 [R125.md](R125.md) |
 
+### 3.109 R126 普通看谱首帧不再同步构建演奏模式排版：1.523→1.383 秒
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-184 | P1 | R125 的 2.40 秒是 XCUITest 每秒一次查询的边界值，不是首帧：进程内从点卡墙钟到 Content 首帧打点后，改动前是 1.523 秒；其中普通看谱首帧在后台线程同步算完了只给「演奏模式」用的另一张 39 页整谱排版（112ms）和行时间，但用户没有进入演奏模式。 | `ScoreDocument.performance` 从构造时算好改为 `by lazy { performanceFactory() }`；首建与 `rebuildDocument` 都传会随新指法重算的工厂。`ReaderScreen` 在 `loading=false` 后先等一帧，再用 `Dispatchers.Default` 预热 `doc.performance`；普通看谱首帧不等待它。既有 `PerformanceDocumentTest` 与编辑后重建断言全过。 | 同一台 M5 模拟器 release、删 `.fingering` 冷开：五次首帧 **1.365 / 1.371 / 1.383 / 1.401 / 1.446 秒，中位 1.383**（改动前同口径一次 1.523）；XCUITest 查询值 2.401→1.413 秒，跨过 1 秒轮询边界，不能宣称 41%。首帧后后台预热自身 75–77ms。全仓 255 套件 / 2168 条 0 失败、视觉 33/33；[同画面](assets/ios-r126-01-cold-open-after-deferred-performance-layout.png) 与 R125 裁状态栏 0 px；真实点「工具→演奏模式」到「第 2 / 261 行 · 含反复 · 自动推进中」通过；见 [R126.md](R126.md)。 |
+
+> R126 量法更正：R125 的「2.40 秒」是 XCUITest `waitForExistence` 的查询返回时间，不等于首帧；同口径改动前首帧为 1.523 秒。以后测首屏等待用进程内 `withFrameNanos` 墙钟或录屏帧，不用 1 秒轮询差。
+
+
 ## 4. 下一步
 
+- R126（**演奏模式排版延迟到首次读取，首帧后后台预热**：点卡→Content 首帧 1.523→1.383 s（中位，−140ms/−9.2%），直接移出首帧的演奏排版 112ms；XCUITest 2.401→1.413 s 跨 1 秒轮询边界不当成绩；演奏模式实测 261 行正常；255/2168、视觉 33/33；见 [R126.md](R126.md)）
 - R125（**只读展示不重建逐音代价说明，热路径去掉捕获闭包、装箱与 Iterator**：JVM 硬书 `buildEditHost` 中位 628.9→539.8 ms（−14.2%）；**模拟器 release 五次冷开 2.402 s，R124 2.399 s，没有用户可见加速**；快照 SHA、裁状态栏截图 0 差异；全仓 255/2168 0 失败；见 [R125.md](R125.md)）
 - R124（**束搜索去掉每转移包装对象、装箱比较器与手型临时表**：HandShape 单趟派生/稳定签名，转移扁平 DoubleArray 缓存，比较器共用，raw shape/onset 快路；硬书真实点卡 3.39→2.40 s，快 29.3%；快照 SHA/去状态栏截图 0 差异；全仓 255/2167 0 失败；**2.40 s 仍不快**；见 [R124.md](R124.md)）
 - R123（**求解器/布局去掉逐转移临时对象与线性查找**：右手不建代价对象+查表，左手空 ties 快速返回、HandShape 数组校验、延音预检，布局查表；硬书真实点卡冷开 6.47→3.39 s，快约 47.7%；快照 SHA 与截图（去状态栏）0 差异；全仓 255/2165 0 失败；**3.39 s 仍不快**；见 [R123.md](R123.md)）

@@ -5100,6 +5100,15 @@ private fun ReaderScreen(
         }
     }
 
+    LaunchedEffect(loading, document) {
+        val doc = document
+        if (!loading && doc != null) {
+            withFrameNanos { }
+            // R126：演奏模式排版不占普通看谱的首帧；可见后再在后台预热同一份懒结果。
+            withContext(Dispatchers.Default) { doc.performance }
+        }
+    }
+
     // 标注层级变化（设置页、看谱工具栏或进出编辑模式）：宿主按同一份指法重排文档。
     // 指法、播放表与行时间都不重算；同层级时是 no-op。
     LaunchedEffect(annotationLevel, editMode, editHost) {

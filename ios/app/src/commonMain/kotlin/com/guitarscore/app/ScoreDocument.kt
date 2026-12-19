@@ -74,8 +74,12 @@ data class ScoreDocument(
     val secondsPerTickHint: Double,
     /** 播放时间表（T-0401）：由展开后的时间轴派生，不持有 LinearTimeline 本身。 */
     val playback: PlaybackPlan,
-    /** 演奏模式（T-0402）：按行放大的排版 + 每行演奏时间，进入演奏模式时直接用。 */
-    val performance: PerformanceDocument,
+    /**
+     * R126：演奏模式（T-0402）专用排版不在普通看谱首屏路径里同步构建。
+     * 这里只留工厂；首次读取 `performance` 时才计算一次（进入演奏模式 / 首帧后后台预热），
+     * 普通打开不必为一张不显示的演奏模式排版等约 100ms。
+     */
+    private val performanceFactory: () -> PerformanceDocument,
     /**
      * 线性序号 → 谱面位置（T-0401，按下标对齐 timeline 的 linear_index）。
      *
@@ -93,6 +97,9 @@ data class ScoreDocument(
      */
     val originalPageToLayoutPage: IntArray = IntArray(0),
 ) {
+    /** R126：按行放大的演奏模式排版 + 每行实际演奏时间；首次读取才计算并缓存。 */
+    val performance: PerformanceDocument by lazy { performanceFactory() }
+
     val pageCount: Int get() = layout.pages.size
     val systemCount: Int get() = layout.system_count
 
@@ -225,8 +232,7 @@ object ScoreDocumentBuilder {
         }
         val fingering = solved.fingering
         val layout = layout(score, timeline, fingering, annotation = annotation)
-        // 行时间按记谱顺序从 tempo_map 积分（不展开反复，见 PerformanceDocument 的说明）。
-        val performance = performanceDocument(score, timeline, fingering, annotation)
+        // R126：演奏模式排版/行时间延迟到首次读取 performance；普通看谱首屏不再等待空转。
         val playback = PlaybackPlanBuilder.build(score, timeline)
         val (cursorPages, cursorSystems) = cursorLocations(layout, timeline)
 
@@ -249,7 +255,7 @@ object ScoreDocumentBuilder {
             metronomeScoreStart = metronomeScoreStart(score),
             secondsPerTickHint = secondsPerTickHint(score),
             playback = playback,
-            performance = performance,
+            performanceFactory = { performanceDocument(score, timeline, fingering, annotation) },
             cursorPages = cursorPages,
             cursorSystems = cursorSystems,
             originalPageToLayoutPage = originalPageToLayoutPage(score, layout),
@@ -306,7 +312,7 @@ object ScoreDocumentBuilder {
         return base.copy(
             layout = pageLayout,
             candidateCount = fingering.candidates.size,
-            performance = performanceDocument(score, timeline, fingering, annotation),
+            performanceFactory = { performanceDocument(score, timeline, fingering, annotation) },
             metronomeScoreStart = metronomeScoreStart(score),
             cursorPages = cursorPages,
             cursorSystems = cursorSystems,
