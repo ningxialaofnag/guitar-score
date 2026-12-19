@@ -770,6 +770,45 @@ class SoftCostModelTest {
         assertEquals(0.12, evaluated.steps[1].evaluation.raw.openString, 1e-9)
     }
 
+    @Test
+    fun repeatedEvaluationsReuseShapeFactsWithoutLeakingContext() {
+        // R121：张力/手指状态按物理手型缓存，不能把上一次的声部或长音语境也缓存进去。
+        val shared = SoftCostModel()
+        val shapes = listOf(openStringShape(1), singleNoteShape(2, 5), cMajorShape())
+        val contexts = listOf(
+            SoftCostEventContext.NONE,
+            SoftCostEventContext(roles = listOf(VoiceRole.MELODY)),
+            SoftCostEventContext(roles = listOf(VoiceRole.BASS)),
+            SoftCostEventContext(
+                roles = listOf(VoiceRole.MELODY),
+                longNotes = setOf(0),
+            ),
+        )
+        for (shape in shapes) {
+            for (context in contexts) {
+                val fresh = SoftCostModel().evaluateShape(shape, context).weighted.total
+                val first = shared.evaluateShape(shape, context).weighted.total
+                val afterOtherContext = shared.evaluateShape(shape, SoftCostEventContext.NONE).weighted.total
+                val repeated = shared.evaluateShape(shape, context).weighted.total
+                assertEquals(fresh, first, 0.0)
+                assertEquals(fresh, repeated, 0.0)
+                assertEquals(
+                    SoftCostModel().evaluateShape(shape, SoftCostEventContext.NONE).weighted.total,
+                    afterOtherContext,
+                    0.0,
+                )
+            }
+        }
+        val from = t0201Step(cMajorShape(), onsetMs = 0.0)
+        val to = t0201Step(singleNoteShape(1, 3), onsetMs = 500.0)
+        val assessment = shared.hardConstraints.checkTransition(from, to).shift
+        assertEquals(
+            SoftCostModel().evaluateTransitionTotal(from, to, assessment),
+            shared.evaluateTransitionTotal(from, to, assessment),
+            0.0,
+        )
+    }
+
     // ── 测试用和弦 ────────────────────────────────────────────────────────
 
     /** A 小调开放和弦 x02210：5:0 / 4:2⓶ / 3:2⓷ / 2:1⓵ / 1:0。 */

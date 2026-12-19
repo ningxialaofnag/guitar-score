@@ -2150,15 +2150,20 @@ class BeamFingeringSolver(
         }
 
         /**
-         * 转移缓存键：目标（objective）+ 前手型下标 + 目标手型下标。
+         * 转移缓存键：手型表分组 + 前手型下标 + 目标手型下标。
          *
          * CLASSIC_POSITIONS 的手型表与其它目标不同（含握把、可能顶掉尾部普通手型），
-         * 下标不再跨目标共享，所以 objective 必须进键。
+         * 单独用分组 0。其余两个目标使用同一份 `step.shapes`，同一 (前, 后) 下标对应
+         * 完全相同的物理转移；硬约束、转移代价和趋势/空弦语境都与 objective 无关，
+         * 之前按 objective 分别重复计算同一对转移，现在共用分组 1。这把非经典目标的
+         * 转移评估从两份并成一份，不改变束的排序（每个目标仍各自 `beats` 选优）。
          */
-        private fun cacheKey(objectiveIndex: Int, fromShapeIndex: Int, toShapeIndex: Int): Long =
-            (objectiveIndex.toLong() shl 40) or
+        private fun cacheKey(objectiveIndex: Int, fromShapeIndex: Int, toShapeIndex: Int): Long {
+            val group = if (objectiveIndex == Objective.CLASSIC_POSITIONS.ordinal) 0L else 1L
+            return (group shl 40) or
                 ((fromShapeIndex + 1).toLong() shl 20) or
                 ((toShapeIndex + 1).toLong() and 0xFFFFFL)
+        }
 
     }
 }

@@ -106,6 +106,20 @@ class SoftCostModel(
     val weights: FingeringCostWeights get() = rules.weights
 
     /**
+     * R121：束搜索会对同一手型重复做「前手型 → 各目标手型」的转移评估。张力明细
+     * （手指配对列表、排序）和按手指聚合的状态只由物理手型决定，每次重算纯属浪费；
+     * 这两张表按物理签名复用同一次结果。模型实例由单次求解创建，不在线程间共享。
+     *
+     * 注意只缓存不依赖音高/泛音标记的量；空弦替代判断涉及 candidate.midi 与谐波，
+     * 不放进这里，避免相同弦品签名但不同泛音语义的落位互相污染。
+     */
+    private val tensionCostCache = HashMap<String, TensionCost>()
+    private val fingerStateCache = HashMap<String, List<FingerState>>()
+
+    private fun tensionOf(shape: HandShape): TensionCost =
+        tensionCostCache.getOrPut(shape.signature) { tensionModel.costOf(shape) }
+
+    /**
      * 评估**单个手型**的静态三项（伸展、空弦、常用指型）。
      *
      * 换把/声部/保留指需要前后文，恒为 0，并各给一条「没有前置手型」的明细，保证六项
@@ -119,7 +133,7 @@ class SoftCostModel(
         context: SoftCostEventContext = SoftCostEventContext.NONE,
     ): SoftCostEvaluation {
         val details = ArrayList<SoftCostDetail>()
-        val tension = tensionModel.costOf(shape)
+        val tension = tensionOf(shape)
         val stretch = stretchCost(tension, shape, details)
         val open = openStringCost(shape, context, details)
         val common = commonPatternCost(tension, shape, details)
@@ -227,7 +241,7 @@ class SoftCostModel(
         }
 
         val details = ArrayList<SoftCostDetail>()
-        val tension = tensionModel.costOf(to.shape)
+        val tension = tensionOf(to.shape)
         val stretch = stretchCost(tension, to.shape, details)
         val open = combinedOpenCost(
             from = from.shape,
@@ -337,7 +351,7 @@ class SoftCostModel(
         shape: HandShape,
         context: SoftCostEventContext = SoftCostEventContext.NONE,
     ): Double {
-        val tension = tensionModel.costOf(shape)
+        val tension = tensionOf(shape)
         val stretch = weights.stretch * stretchCost(tension, shape, null)
         val open = weights.openString * openStringCost(shape, context, null)
         val common = weights.commonPattern * commonPatternCost(tension, shape, null)
@@ -381,7 +395,7 @@ class SoftCostModel(
             "传入的 ShiftAssessment 目标把位 ${assessment.toPosition} 与手型 " +
                 "${to.shape.position} 不一致"
         }
-        val tension = tensionModel.costOf(to.shape)
+        val tension = tensionOf(to.shape)
         val stretch = weights.stretch * stretchCost(tension, to.shape, null)
         val open = weights.openString * combinedOpenCost(
             from = from.shape,
@@ -1194,22 +1208,23 @@ class SoftCostModel(
         val strings: List<Int>,
     )
 
-    private fun fingerStates(shape: HandShape): List<FingerState> {
-        val stringsByFinger = LinkedHashMap<Int, MutableList<Int>>()
-        val fretByFinger = HashMap<Int, Int>()
-        for (stop in shape.stops) {
-            val finger = stop.finger ?: continue
-            stringsByFinger.getOrPut(finger.number) { mutableListOf() }.add(stop.stringNumber)
-            fretByFinger[finger.number] = stop.fret
+    private fun fingerStates(shape: HandShape): List<FingerState> =
+        fingerStateCache.getOrPut(shape.signature) {
+            val stringsByFinger = LinkedHashMap<Int, MutableList<Int>>()
+            val fretByFinger = HashMap<Int, Int>()
+            for (stop in shape.stops) {
+                val finger = stop.finger ?: continue
+                stringsByFinger.getOrPut(finger.number) { mutableListOf() }.add(stop.stringNumber)
+                fretByFinger[finger.number] = stop.fret
+            }
+            stringsByFinger.keys.sorted().map { number ->
+                FingerState(
+                    finger = LeftFinger.ofNumber(number),
+                    fret = fretByFinger.getValue(number),
+                    strings = stringsByFinger.getValue(number).sorted(),
+                )
+            }
         }
-        return stringsByFinger.keys.sorted().map { number ->
-            FingerState(
-                finger = LeftFinger.ofNumber(number),
-                fret = fretByFinger.getValue(number),
-                strings = stringsByFinger.getValue(number).sorted(),
-            )
-        }
-    }
 
     private fun minStringDistance(a: List<Int>, b: List<Int>): Int {
         var min = FretboardTable.STRING_COUNT
