@@ -239,6 +239,51 @@ class ReaderPlaybackTest {
     }
 
     @Test
+    fun manual_jump_while_playing_seeks_to_the_new_page_and_replaces_page_loop() {
+        val plan = pagePlan()
+        val (player, audio) = loadedPagePlayer()
+        // 第 2 页「本页」循环中，往回跳到第 1 页。
+        applyReaderPlaybackSettings(player, plan, TWO_PAGE_CURSORS, 1, ReaderLoopMode.PAGE, 1.0)
+        assertTrue(player.start())
+        audio.setPosition(4.0)
+        assertEquals(1, TWO_PAGE_CURSORS[player.cursorLinearIndex()], "跳页前光标在第 2 页")
+        assertTrue(
+            seekReaderPlaybackToPage(player, plan, TWO_PAGE_CURSORS, 0, ReaderLoopMode.PAGE, 1.0),
+        )
+        assertEquals(PlaybackState.PLAYING, player.state, "跳页只定位，不应把正在播的试听停掉")
+        assertEquals(0.0, audio.positionSeconds, 1e-9, "跳到第 1 页应回到第 1 页起点")
+        assertEquals(0, player.cursorLinearIndex(), "第 1 页起点对应第 1 页第一条事件")
+        assertEquals(0.0, assertNotNull(player.loop).startSeconds, 1e-9)
+        assertEquals(3.0, assertNotNull(player.loop).endSeconds, 1e-9, "本页循环应立即换成第 1 页")
+        assertEquals(0, player.update(), "帧循环读新位置后不会按旧光标弹回第 2 页")
+
+        // 再从第 1 页向前跳到第 2 页，同样要继续播放并从新页开始。
+        audio.setPosition(1.0)
+        assertTrue(
+            seekReaderPlaybackToPage(player, plan, TWO_PAGE_CURSORS, 1, ReaderLoopMode.PAGE, 1.0),
+        )
+        assertEquals(3.0, audio.positionSeconds, 1e-9)
+        assertEquals(3, player.cursorLinearIndex())
+        assertEquals(3.0, assertNotNull(player.loop).startSeconds, 1e-9)
+        assertEquals(6.0, assertNotNull(player.loop).endSeconds, 1e-9)
+        assertEquals(3, player.update())
+    }
+
+    @Test
+    fun manual_jump_without_a_playable_span_does_not_move_the_clock() {
+        val plan = pagePlan()
+        val (player, audio) = loadedPagePlayer()
+        assertTrue(startReaderPlayback(player, plan, TWO_PAGE_CURSORS, 1, ReaderLoopMode.OFF, 1.0))
+        audio.setPosition(4.0)
+        assertFalse(
+            seekReaderPlaybackToPage(player, plan, TWO_PAGE_CURSORS, 9, ReaderLoopMode.OFF, 1.0),
+            "空页不应假装已经定位成功",
+        )
+        assertEquals(4.0, audio.positionSeconds, 1e-9, "失败时不能改时钟")
+        assertEquals(PlaybackState.PLAYING, player.state, "暂停由调用方决定，这里不偷偷改状态")
+    }
+
+    @Test
     fun page_without_events_cannot_offer_a_page_span() {
         val plan = pagePlan()
         assertNull(pagePlaybackSpan(plan, TWO_PAGE_CURSORS, 9))

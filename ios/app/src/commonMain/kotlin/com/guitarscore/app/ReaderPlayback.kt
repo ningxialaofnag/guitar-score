@@ -185,6 +185,33 @@ internal fun startReaderPlayback(
     return player.start()
 }
 
+/**
+ * R98：合成试听正在播放时，用户手动翻页、点页点或从页码面板跳页。
+ *
+ * 之前这些入口只改界面的 `pageIndex`，音频时钟不动；帧循环马上按旧光标把页面翻回来
+ * （往回跳），或让新页暂时没有光标、声音仍停在旧页（往前跳）。既然 R19 已经规定
+ * 「在第几页按播放，就从这一页开头放」，手动跳到另一页也应把音频定位到那一页的
+ * 起点，并马上把「本页」循环换成新页的区间，再保持播放。
+ *
+ * 只调用真实存在的页面；该页没有可播事件时返回 false，由调用方暂停而不是让
+ * 页面与时钟错开。暂停状态不经过这里（暂停后的普通翻页不该自己起播）。
+ */
+internal fun seekReaderPlaybackToPage(
+    player: PlaybackPlayer,
+    plan: PlaybackPlan,
+    cursorPages: IntArray,
+    pageIndex: Int,
+    mode: ReaderLoopMode,
+    speed: Double,
+): Boolean {
+    val span = pagePlaybackSpan(plan, cursorPages, pageIndex) ?: return false
+    // 先换循环区间再定位：上一页的「本页」循环还挂在播放器上时，不能把新页起点
+    // 夹到旧区间里，也不能让下一帧先按旧循环把它拉回上一页开头。
+    applyReaderPlaybackSettings(player, plan, cursorPages, pageIndex, mode, speed)
+    player.seekTo(span.startSeconds)
+    return true
+}
+
 private const val SPEED_UP_STEP = 0.05
 private const val SPEED_UP_MAX_RATE = 1.0
 private const val TIME_EPSILON = 1e-9

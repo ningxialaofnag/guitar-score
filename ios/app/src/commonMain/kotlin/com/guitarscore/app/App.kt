@@ -4277,6 +4277,31 @@ private fun ReaderScreen(
             readerNotice = "自动翻页：第 ${target + 1} 页"
         }
     }
+    /**
+     * R98：所有**手动**选页都经过这里。暂停时只是切页；合成试听正在播时，和在本页
+     * 按播放一样定位到该页开头并继续，这样帧循环的光标不会再把人弹回旧页。
+     * 自动翻页、播放光标跟页与练习光标不经过这里，它们本来就由各自时钟驱动。
+     */
+    fun showReaderPage(target: Int) {
+        val doc = document ?: return
+        if (target !in 0 until doc.pageCount) return
+        if (playing && target != pageIndex) {
+            val p = player
+            val moved = p != null && seekReaderPlaybackToPage(
+                p, doc.playback, doc.cursorPages, target, loopMode, currentRate,
+            )
+            if (moved) {
+                readerNotice = "从第 ${target + 1} 页开始播放"
+            } else {
+                // 新页没有可播放的事件（例如空白页）：宁可停在播放按钮，也不能
+                // 一边放旧页的声音，一边把画面留在没有光标的页上。
+                pauseSynthesizedPlayback()
+                readerNotice = "第 ${target + 1} 页没有可播放的内容，已暂停"
+            }
+        }
+        pageIndex = target
+        halfTurnAfter = false
+    }
     val turnReaderPage: (ReaderTapZone) -> Unit = { zone ->
         val doc = document
         if (doc != null && zone != ReaderTapZone.CENTER) {
@@ -4311,8 +4336,7 @@ private fun ReaderScreen(
                             ReaderSpread.previousStart(pageIndex, doc.pageCount, spread = false)
                         }
                         if (target != null) {
-                            pageIndex = target
-                            halfTurnAfter = false
+                            showReaderPage(target)
                         }
                     }
                     ReaderRunStep.NEXT_SCORE -> {
@@ -5785,10 +5809,7 @@ private fun ReaderScreen(
                             pageCount = doc.pageCount,
                             bookmarkedPages = bookmarkedPages,
                             onSelectPage = { target ->
-                                if (target in 0 until doc.pageCount) {
-                                    pageIndex = target
-                                    halfTurnAfter = false
-                                }
+                                showReaderPage(target)
                                 bookmarksVisible = false
                             },
                             onToggleBookmark = { page -> toggleBookmarkAt(page) },
@@ -5942,12 +5963,7 @@ private fun ReaderScreen(
                     // 遮罩后不再露一个冻住的「还剩 15 秒」，避免把暂停读成仍在走表。
                     autoTurnRemainingSeconds = autoTurnRemainingSeconds.takeIf { autoTurnEligible },
                     onOpenNavigator = { bookmarksVisible = true },
-                    onSelectPage = { target ->
-                        if (target in 0 until doc.pageCount) {
-                            pageIndex = target
-                            halfTurnAfter = false
-                        }
-                    },
+                    onSelectPage = { target -> showReaderPage(target) },
                     onPlayPause = {
                         // 录制翻页的时钟是伴奏音频，不允许用合成播放把这段时间轴打断。
                         if (!audioTrackRecording) {
