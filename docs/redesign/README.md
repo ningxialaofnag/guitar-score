@@ -689,8 +689,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-156 | P1 | R98 只修了合成试听；R34–R36 的伴奏播到第 2 页 0:06 后，从顶栏页码面板点「跳到第 1 页」只改一下 `pageIndex`，1 秒后又被旧音频时钟拉回第 2 页：改前 `page1=false page2=true audio=0:11`，42.006 秒断言失败。暂停时跳到另一页只改画面、音频仍在旧时刻，再点播放从旧页接。 | `ReaderAudioTrack.kt` 新增 `audioTrackHasPageCues` 与 `audioSeekMsForPage`（页 → 该页入口时刻；第 1 页回 0，同页重复入口取最早，坏点/越界/无点不猜）。`App.kt` 的 `showReaderPage` 在伴奏已载入且有点时把音频 seek 到目标页入口：在播继续、暂停只对齐；这页没入口则暂停说明；录制、无真正翻页点、合成试听分支不动。`startAudioTrack(false)` 在无入口页不再从旧位置恢复后弹回。 | 改前：[点第 1 页后仍第 2 页、伴奏 0:11](assets/ios-r99-00-before-jump-to-page1-bounced.png)；改后：[第 1 页入口 0:01 且仍在播](assets/ios-r99-02-after-jump-page1-audio-001.png)、[2 秒后仍留第 1 页](assets/ios-r99-03-stays-page1-2s-later.png)、[正向到第 3 页 0:14 入口](assets/ios-r99-04-forward-page3-audio-014.png)、[暂停跳第 3 页仍是播放按钮](assets/ios-r99-05-paused-jump-stays-paused.png)、[播放后从 0:14 接上](assets/ios-r99-06-resumed-from-page3-cue.png)。XCUITest **79.465 s，0 失败**；R98 回归 42.405 s；`ReaderAudioTrackTest` 14 条；全仓 jvmTest **243 / 2094** + 工具 **12 / 35** = **255 / 2129**，视觉 33/33；见 [R99.md](R99.md)。 |
 
+### 3.85 R100 指法编辑：按小节和音序找到要改的那个音
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-157 | P1 | 《Lágrima》的「改指法」有 69 个音，右侧每行只有音名/弦品/手指，没有小节号和音序；没有上一音/下一音，编辑时左侧谱面又点不了。想改第 9 小节一个 B3 只能在 260dp 清单里滚动猜行。改前 XCUITest 11.179 秒失败（找不到下一音）。 | `FingeringEditRow` 加 `measureLabel`，`fingeringEditRows` 接 `score.measures` 的显示号（无映射回落 1 起源号）；每行与页头写小节号+第几个音，上一音/下一音按 `neighborNoteId` 步进并在首末置灰；`LazyColumn` + `rememberLazyListState` 在选中后 `animateScrollToItem`，把目标行滚进视野；保存/重开逻辑不改。 | 改前：[69 个音没有小节号的滚动清单](assets/ios-r100-00-before-long-score-editor.png)；改后：[初始上下文与首末禁用](assets/ios-r100-01-after-measure-and-step-controls.png) → [下一音 B3](assets/ios-r100-02-after-next-note-step.png) → [步到第 23 个音并自动滚到该行](assets/ios-r100-03-after-step23-row-autoscroll.png) → [上一音回第 22 个音](assets/ios-r100-04-after-prev-step22.png)。XCUITest **30.596 s，0 失败**；R49 回归 72.853 s；jvmTest **243 / 2095** + 工具 **12 / 35** = **255 / 2130**；视觉 33/33；见 [R100.md](R100.md)。 |
+
 ## 4. 下一步
 
+- R100（**指法编辑按小节和音序找音**：69 个音每行带「第 x 小节 · 第 n 个音」、页头给当前上下文、上一音/下一音步进并在首末置灰，选中行自动滚入视野）：[R100.md](R100.md)
 - R99（**伴奏音频播放中手动翻页/跳页也真正对准目标页**：R98 只管合成试听；伴奏按录下的翻页点 seek，在播继续、暂停只对齐，没点的页先暂停说明，不再被旧音频时钟弹回；`audioTrackHasPageCues`、`audioSeekMsForPage` + `showReaderPage`）：[R99.md](R99.md)
 - R98（**播放中手动翻页/跳页真正定位到新页并继续播放**：第 2 页听谱中点「第 1 页」不再被旧光标弹回；顶栏页码面板、底栏页点、左右点按/轻扫共用 `showReaderPage`，`seekReaderPlaybackToPage` 先换循环再 seek；暂停后跳页不会自播）：[R98.md](R98.md)
 - R97（**进入调音器、批注或指法编辑前先停下合成试听**：Lágrima 播放中点工具→调音器 / 顶栏批注 / 长按批注 / 工具→指法编辑，不再一边出声一边走播放光标；新增 `pauseSynthesizedPlayback()`，退出后底栏回到播放可再播）：[R97.md](R97.md)

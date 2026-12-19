@@ -106,7 +106,14 @@ internal class ScoreEditHost(
 
     /** 时间轴顺序的只读行投影；无会话时为空列表。 */
     fun rows(): List<FingeringEditRow> =
-        editSession?.let { fingeringEditRows(it.current, timeline) } ?: emptyList()
+        editSession?.let {
+            // R100：每行带乐谱上看到的小节号（可含 12a 这类显示号），不是 0 起数组下标。
+            fingeringEditRows(
+                it.current,
+                timeline,
+                score.measures.associate { measure -> measure.measure_index to measure.number },
+            )
+        } ?: emptyList()
 
     /** 某个音在当前和弦上下文里物理可行的指法（已按 `FingeringEditSession` 口径过滤）。 */
     fun optionsFor(noteId: String): List<FingeringEditOptionView> =

@@ -12,12 +12,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,6 +144,12 @@ fun FingeringEditPanel(
     val colors = LocalFingeringEditColors.current
     val selected = rows.firstOrNull { it.noteId == selectedNoteId }
     val selectedIndex = if (selected == null) -1 else rows.indexOf(selected)
+    val listState = rememberLazyListState()
+    // R100：用「上一音 / 下一音」或列表点选后，目标行必须自己滚进可视范围，
+    // 不能再让用户从已滚走的 69 行里猜它去了哪里。只跟随选中项，不改列表顺序。
+    LaunchedEffect(selectedNoteId, rows.size) {
+        if (selectedIndex >= 0) listState.animateScrollToItem(selectedIndex)
+    }
     Column(
         modifier = modifier
             .width(width)
@@ -232,18 +242,41 @@ fun FingeringEditPanel(
             text = "谱中的音（${rows.size} 个）",
             style = TextStyle(fontSize = 11.sp, color = colors.muted),
         )
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NoteStepButton(
+                label = "上一音",
+                enabled = selectedIndex in 1..rows.lastIndex,
+                onClick = { neighborNoteId(rows, selectedNoteId, -1)?.let(onSelect) },
+            )
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                BasicText(
+                    text = if (selectedIndex >= 0) "第 ${selectedIndex + 1} / ${rows.size} 个音" else "共 ${rows.size} 个音",
+                    style = TextStyle(fontSize = 11.sp, color = colors.muted),
+                )
+            }
+            NoteStepButton(
+                label = "下一音",
+                enabled = selectedIndex in 0 until rows.lastIndex,
+                onClick = { neighborNoteId(rows, selectedNoteId, 1)?.let(onSelect) },
+            )
+        }
         Spacer(Modifier.height(4.dp))
-        Column(
+        LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 80.dp, max = 260.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(colors.listBackground)
-                .verticalScroll(rememberScrollState()),
+                .background(colors.listBackground),
         ) {
-            for (row in rows) {
+            itemsIndexed(rows) { index, row ->
                 NoteRowHeader(
                     row = row,
+                    ordinal = index + 1,
                     selected = row.noteId == selectedNoteId,
                     onClick = { onSelect(row.noteId) },
                 )
@@ -262,7 +295,7 @@ fun FingeringEditPanel(
         }
 
         BasicText(
-            text = "第 ${selectedIndex + 1} 个音 · ${selected.pitchName}",
+            text = "第 ${selected.measureLabel} 小节 · 第 ${selectedIndex + 1} 个音 · ${selected.pitchName}",
             style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.ink),
         )
         Spacer(Modifier.height(3.dp))
@@ -324,35 +357,67 @@ internal fun noteDetail(row: FingeringEditRow): String {
 }
 
 @Composable
-private fun NoteRowHeader(row: FingeringEditRow, selected: Boolean, onClick: () -> Unit) {
+private fun NoteStepButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val colors = LocalFingeringEditColors.current
+    Box(
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (enabled) colors.listBackground else colors.divider)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (enabled) colors.ink else colors.muted,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun NoteRowHeader(row: FingeringEditRow, ordinal: Int, selected: Boolean, onClick: () -> Unit) {
     val colors = LocalFingeringEditColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(if (selected) colors.selectedRow else Color.Transparent)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(
-            row.pitchName.padEnd(4),
-            style = TextStyle(
-                fontSize = 12.sp,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                color = colors.rowInk,
-            ),
-        )
-        Spacer(Modifier.width(6.dp))
-        BasicText(
-            "${row.stringNumber} 弦 ${row.fret} 品 · ${row.fingerLabel}",
-            style = TextStyle(fontSize = 12.sp, color = colors.rowInk),
-        )
-        Spacer(Modifier.weight(1f))
-        if (row.isUserModified) {
-            BasicText("已改", style = TextStyle(fontSize = 10.sp, color = colors.success))
-        } else if (row.isLocked) {
-            BasicText("已固定", style = TextStyle(fontSize = 10.sp, color = colors.noteInk))
+        Column(Modifier.weight(1f)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    row.pitchName.padEnd(4),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        color = colors.rowInk,
+                    ),
+                )
+                Spacer(Modifier.width(6.dp))
+                BasicText(
+                    "${row.stringNumber} 弦 ${row.fret} 品 · ${row.fingerLabel}",
+                    style = TextStyle(fontSize = 12.sp, color = colors.rowInk),
+                )
+                Spacer(Modifier.weight(1f))
+                if (row.isUserModified) {
+                    BasicText("已改", style = TextStyle(fontSize = 10.sp, color = colors.success))
+                } else if (row.isLocked) {
+                    BasicText("已固定", style = TextStyle(fontSize = 10.sp, color = colors.noteInk))
+                }
+            }
+            Spacer(Modifier.height(2.dp))
+            BasicText(
+                text = "第 ${row.measureLabel} 小节 · 第 $ordinal 个音",
+                style = TextStyle(fontSize = 10.sp, color = colors.muted),
+            )
         }
     }
 }

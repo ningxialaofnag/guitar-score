@@ -79,6 +79,29 @@ class FingeringEditRowsTest {
     }
 
     @Test
+    fun rowsCarryDisplayedMeasureLabelAndFallBackToSourceMeasure() {
+        val events = listOf(
+            event("a", midi = 60, measure = 0),
+            event("b", midi = 62, measure = 2),
+            event("c", midi = 64, measure = 2),
+        )
+        val result = result(
+            assignments = listOf(
+                assignment("a", midi = 60, string = 2, fret = 1, finger = 1),
+                assignment("b", midi = 62, string = 3, fret = 2, finger = 2),
+                assignment("c", midi = 64, string = 1, fret = 0, finger = null),
+            ),
+        )
+        val mapped = fingeringEditRows(result, timeline(events), mapOf(0 to "1", 2 to "3a"))
+        assertEquals(listOf("a", "b", "c"), mapped.map { it.noteId }, "带小节号仍须按时间轴顺序")
+        assertEquals(listOf("1", "3a", "3a"), mapped.map { it.measureLabel })
+
+        val fallback = fingeringEditRows(result, timeline(events))
+        assertEquals(listOf("1", "3", "3"), fallback.map { it.measureLabel },
+            "没有显示号映射时应回落为 1 起的源小节下标，不能显示「第 小节」")
+    }
+
+    @Test
     fun fingerLabelCoversOpenStringAndAllFourFingers() {
         val events = listOf(
             event("open", midi = 64),

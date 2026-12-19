@@ -21,6 +21,8 @@ import com.guitarscore.core.model.Pitch
  * @property position 所属把位。
  * @property isUserModified 用户手动改过（契约 `user_modified`）。
  * @property isLocked 是否已锁：显式锁 ∪ `user_modified`。锁住的音重算不会动它。
+ * @property measureLabel 乐谱显示用的小节号（如 "9"、"12a"）。长谱里光有音名无法
+ *   找到要改的那个音，所以每行也带小节号；投影缺省回落为 1 起的源小节下标。
  */
 data class FingeringEditRow(
     val noteId: String,
@@ -32,6 +34,7 @@ data class FingeringEditRow(
     val position: Int,
     val isUserModified: Boolean,
     val isLocked: Boolean,
+    val measureLabel: String = "",
 )
 
 /**
@@ -78,6 +81,7 @@ fun fingerSymbol(finger: Int?): String = when (finger) {
 fun fingeringEditRows(
     result: FingeringResult,
     timeline: LinearTimeline,
+    measureLabels: Map<Int, String> = emptyMap(),
 ): List<FingeringEditRow> {
     val byNoteId = result.candidates.firstOrNull()?.assignments?.associateBy { it.note_id }
         ?: return emptyList()
@@ -97,6 +101,10 @@ fun fingeringEditRows(
             position = assignment.position,
             isUserModified = assignment.user_modified,
             isLocked = assignment.user_modified || assignment.note_id in locked,
+            // 显示用乐谱小节号；没有映射（旧夹具/预览）时退回 1 起的源小节下标，
+            // 不把缺失变成空字符串而让界面出现「第 小节」。
+            measureLabel = measureLabels[event.score_measure_index]?.takeIf { it.isNotBlank() }
+                ?: (event.score_measure_index + 1).toString(),
         )
     }
     return rows
