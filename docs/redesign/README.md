@@ -683,8 +683,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-155 | P1 | R19 的合成试听在播时，手动翻页、点页点或从顶栏页码跳页只改 `pageIndex`、不动音频：第 2 页播放中点「第 1 页」只闪一下就被旧光标弹回第 2 页（改前 `page1=false page2=true playing=true`，23.086 秒失败）；反向跳到第 2 页则没有光标、声音仍在第 1 页或按旧页循环。R19 当时把这条留作边界。 | `ReaderPlayback.kt` 新增 `seekReaderPlaybackToPage`：按目标页先重设循环，再 `seekTo(pagePlaybackSpan.start)`，保持 PLAYING。`App.kt` 新增 `showReaderPage`：合成试听中手动跳页就定位并写「从第 N 页开始播放」，无可播事件则暂停并告知；暂停时只是切页。顶栏页码面板、底栏页点、左右点按/轻扫/键共用的 `turnReaderPage` 全部接入；自动翻页与两类自动光标不改。 | 改前：[点第 1 页页点后被弹回第 2 页](assets/ios-r98-00b-before-after-page-dot-bounced-back-page2.png)；改后：[页码面板跳到第 1 页仍在播放、有光标](assets/ios-r98-01-after-jump-page1-playing.png) → [页点跳到第 2 页仍播放](assets/ios-r98-02-after-jump-page2-playing.png) → [左侧点按回第 1 页仍播放](assets/ios-r98-03-after-side-tap-page1-playing.png) → [暂停后跳页不自播](assets/ios-r98-04-paused-jump-stays-paused.png)。XCUITest **43.516 s，0 失败**；R97 / R96 回归 66.351 / 66.597 s；`ReaderPlaybackTest` 14 条；全仓 jvmTest **243 / 2092** + 工具 **12 / 35** = **255 / 2127**，视觉 33/33；见 [R98.md](R98.md)。 |
 
+### 3.84 R99 伴奏音频播放中手动翻页/跳页：音频也对准目标页入口
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-156 | P1 | R98 只修了合成试听；R34–R36 的伴奏播到第 2 页 0:06 后，从顶栏页码面板点「跳到第 1 页」只改一下 `pageIndex`，1 秒后又被旧音频时钟拉回第 2 页：改前 `page1=false page2=true audio=0:11`，42.006 秒断言失败。暂停时跳到另一页只改画面、音频仍在旧时刻，再点播放从旧页接。 | `ReaderAudioTrack.kt` 新增 `audioTrackHasPageCues` 与 `audioSeekMsForPage`（页 → 该页入口时刻；第 1 页回 0，同页重复入口取最早，坏点/越界/无点不猜）。`App.kt` 的 `showReaderPage` 在伴奏已载入且有点时把音频 seek 到目标页入口：在播继续、暂停只对齐；这页没入口则暂停说明；录制、无真正翻页点、合成试听分支不动。`startAudioTrack(false)` 在无入口页不再从旧位置恢复后弹回。 | 改前：[点第 1 页后仍第 2 页、伴奏 0:11](assets/ios-r99-00-before-jump-to-page1-bounced.png)；改后：[第 1 页入口 0:01 且仍在播](assets/ios-r99-02-after-jump-page1-audio-001.png)、[2 秒后仍留第 1 页](assets/ios-r99-03-stays-page1-2s-later.png)、[正向到第 3 页 0:14 入口](assets/ios-r99-04-forward-page3-audio-014.png)、[暂停跳第 3 页仍是播放按钮](assets/ios-r99-05-paused-jump-stays-paused.png)、[播放后从 0:14 接上](assets/ios-r99-06-resumed-from-page3-cue.png)。XCUITest **79.465 s，0 失败**；R98 回归 42.405 s；`ReaderAudioTrackTest` 14 条；全仓 jvmTest **243 / 2094** + 工具 **12 / 35** = **255 / 2129**，视觉 33/33；见 [R99.md](R99.md)。 |
+
 ## 4. 下一步
 
+- R99（**伴奏音频播放中手动翻页/跳页也真正对准目标页**：R98 只管合成试听；伴奏按录下的翻页点 seek，在播继续、暂停只对齐，没点的页先暂停说明，不再被旧音频时钟弹回；`audioTrackHasPageCues`、`audioSeekMsForPage` + `showReaderPage`）：[R99.md](R99.md)
 - R98（**播放中手动翻页/跳页真正定位到新页并继续播放**：第 2 页听谱中点「第 1 页」不再被旧光标弹回；顶栏页码面板、底栏页点、左右点按/轻扫共用 `showReaderPage`，`seekReaderPlaybackToPage` 先换循环再 seek；暂停后跳页不会自播）：[R98.md](R98.md)
 - R97（**进入调音器、批注或指法编辑前先停下合成试听**：Lágrima 播放中点工具→调音器 / 顶栏批注 / 长按批注 / 工具→指法编辑，不再一边出声一边走播放光标；新增 `pauseSynthesizedPlayback()`，退出后底栏回到播放可再播）：[R97.md](R97.md)
 - R96（**离开一首谱就停它的节拍器**：从 Lágrima 72/2 开始后回曲库不再绿色「正在响」，曲库入口停为未开始且无旧曲上下文；同进程再开 Sor 是自己的 76/4；`metronomeOwnerLeftScore` + App 清理归属，曲库入口无归属的节拍器仍可跨屏）：[R96.md](R96.md)

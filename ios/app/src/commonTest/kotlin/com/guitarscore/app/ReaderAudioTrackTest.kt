@@ -122,6 +122,51 @@ class ReaderAudioTrackTest {
     }
 
     @Test
+    fun manualPageJumpFindsThatPagesEntranceCueAndRewindsTheFirstPage() {
+        val points = listOf(
+            AudioTurnPoint(0, 0),
+            AudioTurnPoint(1, 6_250),
+            AudioTurnPoint(2, 13_500),
+        )
+        assertTrue(audioTrackHasPageCues(points, 3))
+        assertEquals(0, audioSeekMsForPage(points, 0, 3, 36_000))
+        assertEquals(6_250, audioSeekMsForPage(points, 1, 3, 36_000))
+        assertEquals(13_500, audioSeekMsForPage(points, 2, 3, 36_000))
+        // 输入顺序是倒的、还带一个同页负时刻坏点时，也应取最早的有效入口。
+        assertEquals(
+            5_000,
+            audioSeekMsForPage(
+                listOf(AudioTurnPoint(1, 8_000), AudioTurnPoint(1, -1), AudioTurnPoint(1, 5_000)),
+                1,
+                2,
+                36_000,
+            ),
+        )
+        // 越界时刻按总长夹取，和进度条用同一个时钟。
+        assertEquals(10_000, audioSeekMsForPage(points, 2, 3, 10_000))
+    }
+
+    @Test
+    fun manualPageJumpDoesNotGuessWhenThereAreNoCuesOrThePageHasNone() {
+        val noCues = listOf(AudioTurnPoint(0, 0))
+        assertTrue(!audioTrackHasPageCues(noCues, 3))
+        assertTrue(!audioTrackHasPageCues(emptyList(), 3))
+        assertTrue(!audioTrackHasPageCues(listOf(AudioTurnPoint(1, 3_000)), 0))
+        assertNull(audioSeekMsForPage(noCues, 0, 3, 36_000), "没记过翻页点的伴奏只翻谱")
+
+        val onlyFirstTwo = listOf(AudioTurnPoint(0, 0), AudioTurnPoint(1, 6_250))
+        assertTrue(audioTrackHasPageCues(onlyFirstTwo, 3))
+        assertNull(audioSeekMsForPage(onlyFirstTwo, 2, 3, 36_000), "有点但目标页没点：不能猜")
+        assertNull(audioSeekMsForPage(onlyFirstTwo, 4, 3, 36_000), "越界页")
+        assertNull(audioSeekMsForPage(onlyFirstTwo, 0, 3, 0), "未载入时长")
+
+        // 跳到目标页的入口时刻后，自动跟页不会再把人拉回旧页。
+        assertNull(audioReplayTarget(points = onlyFirstTwo, atMs = 6_250, pageCount = 3, currentPage = 1))
+        assertNull(audioReplayTarget(points = onlyFirstTwo, atMs = 7_000, pageCount = 3, currentPage = 1))
+        assertEquals(1, audioReplayTarget(onlyFirstTwo, 7_000, 3, currentPage = 0))
+    }
+
+    @Test
     fun pointsRoundTripWithUnicodeNameAndManyScores() {
         val table = mapOf(
             "sor-op60-no1-c-major" to ScoreAudioTrack(

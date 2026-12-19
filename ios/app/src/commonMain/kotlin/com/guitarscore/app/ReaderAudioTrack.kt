@@ -100,6 +100,43 @@ internal fun audioPageAtSeekTime(
         ?: 0
 }
 
+/**
+ * R99：这份伴奏是否真的按页记过翻页点。只有 (0, 0) 的内部起点不算；
+ * 没有真正翻页点时，手动翻页只是翻谱，不应把音频一起挪走（沿用 R36 的口径）。
+ */
+internal fun audioTrackHasPageCues(
+    points: List<AudioTurnPoint>,
+    pageCount: Int,
+): Boolean = pageCount > 0 && points.any { it.pageIndex in 1 until pageCount && it.atMs >= 0 }
+
+/**
+ * R99：手动跳到第 [pageIndex] 页时，伴奏播放头应落到哪一毫秒。
+ *
+ * [audioPageAtSeekTime] 是「时刻 → 页」，这里反过来求「页 → 该页开头时刻」：
+ * - 第 1 页固定回音频开头；
+ * - 其余页用录制时记下的进入该页的翻页点（同一页有重复点时取最早的入口）；
+ * - 没有真正翻页点、页号越界、或这一页没记过点时返回 null，由调用方决定
+ *   保持音频不动（完全没点）还是暂停并说明（有点但这一页没记）。
+ *
+ * 传入音频总长用于和进度条/平台播放器共用同一套夹取，不拿越界时刻冒充可播段。
+ */
+internal fun audioSeekMsForPage(
+    points: List<AudioTurnPoint>,
+    pageIndex: Int,
+    pageCount: Int,
+    durationMs: Int,
+): Int? {
+    if (pageCount <= 0 || pageIndex !in 0 until pageCount || durationMs <= 0) return null
+    if (!audioTrackHasPageCues(points, pageCount)) return null
+    if (pageIndex == 0) return 0
+    val atMs = points
+        .asSequence()
+        .filter { it.pageIndex == pageIndex && it.atMs >= 0 }
+        .minOfOrNull { it.atMs }
+        ?: return null
+    return atMs.coerceIn(0, durationMs)
+}
+
 /** 用于面板里展示已记翻页点；最多按页面顺序显示全部，排版由调用方滚动。 */
 internal fun audioTurnPointText(point: AudioTurnPoint): String =
     "第 ${point.pageIndex + 1} 页  ${audioTrackClock(point.atMs)}"

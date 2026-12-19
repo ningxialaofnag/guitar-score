@@ -4281,6 +4281,12 @@ private fun ReaderScreen(
      * R98：所有**手动**选页都经过这里。暂停时只是切页；合成试听正在播时，和在本页
      * 按播放一样定位到该页开头并继续，这样帧循环的光标不会再把人弹回旧页。
      * 自动翻页、播放光标跟页与练习光标不经过这里，它们本来就由各自时钟驱动。
+     *
+     * R99：伴奏音频已关联并载入时也走这里。这份音频记过翻页点，就把音频位置
+     * 对齐到目标页的翻页点（第 1 页回 0:00）：正在播就继续放，暂停就只对齐、
+     * 不起播，这样之后按播放不会从旧页的声音接上。目标页没有翻页点则暂停并说明，
+     * 不能留在旧页上让下一个翻页点把画面再拉走。录制翻页时仍只是翻页，由录制
+     * effect 记时刻；完全没有翻页点时只翻谱、不猜音频位置，保持 R36 的约定。
      */
     fun showReaderPage(target: Int) {
         val doc = document ?: return
@@ -4297,6 +4303,33 @@ private fun ReaderScreen(
                 // 一边放旧页的声音，一边把画面留在没有光标的页上。
                 pauseSynthesizedPlayback()
                 readerNotice = "第 ${target + 1} 页没有可播放的内容，已暂停"
+            }
+        } else if (!audioTrackRecording && target != pageIndex) {
+            val currentTrack = audioTrack
+            val audio = trackAudio
+            if (currentTrack != null && audio != null && audioTrackLoaded &&
+                audioTrackError == null &&
+                audioTrackHasPageCues(currentTrack.turnPoints, doc.pageCount)
+            ) {
+                val cueMs = audioSeekMsForPage(
+                    currentTrack.turnPoints,
+                    target,
+                    doc.pageCount,
+                    audioTrackDurationMs,
+                )
+                if (cueMs != null) {
+                    audio.seekTo(cueMs / 1000.0)
+                    audioTrackPositionMs = cueMs
+                    audioTrackEnded = false
+                    audioTrackMessage = "已跳到 ${audioTrackClock(cueMs)} · 第 ${target + 1} 页"
+                    readerNotice = "伴奏跟页：第 ${target + 1} 页"
+                } else {
+                    // 音频是有限的，不能从「没记过点的页」猜一个时刻。宁可停在
+                    // 播放按钮上，也不能让旧位置的下一个翻页点马上把谱面弹走。
+                    pauseTrackAudio()
+                    audioTrackMessage = "第 ${target + 1} 页没有伴奏翻页点，已暂停"
+                    readerNotice = audioTrackMessage
+                }
             }
         }
         pageIndex = target
@@ -5207,6 +5240,25 @@ private fun ReaderScreen(
     fun startAudioTrack(fromStart: Boolean) {
         val audio = trackAudio ?: return
         if (!audioTrackLoaded || audioTrackError != null) return
+        // R99：停在没记过翻页点的页时不能从旧时刻恢复播放，否则下一帧自动跟页
+        // 会马上把画面拉回旧页（手动跳页的同一问题）。先请用户回到有点的页或补记。
+        if (!fromStart && !audioTrackEnded) {
+            val currentDoc = document
+            val currentTrack = audioTrack
+            if (currentDoc != null && currentTrack != null &&
+                audioTrackHasPageCues(currentTrack.turnPoints, currentDoc.pageCount) &&
+                audioSeekMsForPage(
+                    currentTrack.turnPoints,
+                    pageIndex,
+                    currentDoc.pageCount,
+                    audioTrackDurationMs,
+                ) == null
+            ) {
+                audioTrackMessage = "第 ${pageIndex + 1} 页没有伴奏翻页点，无法从这里播放"
+                readerNotice = audioTrackMessage
+                return
+            }
+        }
         halfTurnAfter = false
         if (fromStart || audioTrackEnded) {
             audio.seekTo(0.0)
