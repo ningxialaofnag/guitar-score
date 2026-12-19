@@ -309,6 +309,23 @@ class HandShapeTest {
     }
 
     @Test
+    fun signatureKeepsTheOldStringOrderAndOpenStringMarker() {
+        // R124 用 1..6 弦单趟扫描替代 sortedBy/map+sorted；锁住原排序规则：
+        // 按弦音按弦号升序，空弦段只写一次 |open，再按弦号升序追加 .N。
+        val cMajor = shape(
+            FingerPlacement(0, c(5, 3), LeftFinger.RING),
+            FingerPlacement(1, c(4, 2), LeftFinger.MIDDLE),
+            FingerPlacement(2, c(3, 0), null),
+            FingerPlacement(3, c(2, 1), LeftFinger.INDEX),
+            FingerPlacement(4, c(1, 0), null),
+        )
+        assertEquals(
+            "barre:none|2:1@1|4:2@2|5:3@3|open.1.3",
+            cMajor.signature,
+        )
+    }
+
+    @Test
     fun toStringIsReadableAndMentionsTheBarre() {
         val f = shape(
             FingerPlacement(0, c(6, 1), LeftFinger.INDEX),

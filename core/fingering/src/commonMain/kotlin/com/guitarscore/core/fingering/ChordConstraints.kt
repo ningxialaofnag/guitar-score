@@ -187,11 +187,24 @@ object ChordConstraints {
      * 传入重复候选不会去重（那是 [violations] 的职责），按出现次数统计。
      */
     fun span(candidates: List<FretCandidate>): HandSpan {
+        return spanBy(candidates.size) { candidates[it] }
+    }
+
+    /**
+     * R124：与 [span] 同一套计算，但直接取手型落位里的候选，不再为每个手型先
+     * `placements.map { it.candidate }` 分配一张临时候选表。两接口结果逐字段相同。
+     */
+    internal fun spanOfPlacements(placements: List<FingerPlacement>): HandSpan {
+        return spanBy(placements.size) { placements[it].candidate }
+    }
+
+    private inline fun spanBy(size: Int, candidateAt: (Int) -> FretCandidate): HandSpan {
         var lowest: Int? = null
         var highest: Int? = null
         var frettedCount = 0
         var openCount = 0
-        for (candidate in candidates) {
+        for (index in 0 until size) {
+            val candidate = candidateAt(index)
             if (candidate.isOpen) {
                 openCount++
                 continue

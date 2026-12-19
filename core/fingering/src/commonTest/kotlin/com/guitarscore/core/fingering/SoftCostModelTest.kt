@@ -866,6 +866,55 @@ class SoftCostModelTest {
         assertTrue(sawDifferentContexts, "测试语境必须真的改变空弦代价，否则没有验证到缓存隔离")
     }
 
+    @Test
+    fun shapeOnlyFastPathMatchesStepOverloadWithAllContexts() {
+        // R124：束搜索不再为每个转移建 HandShapeStep。新入口只在参数形状上不同，
+        // 换把评估与全部语境下的过渡总价必须与旧入口逐位相同（含趋势、声部、
+        // 换把和乐句空弦语境）。
+        val from = t0201Step(openStringShape(1), onsetMs = 0.0)
+        val to = t0201Step(openStringShape(5), onsetMs = 2_000.0)
+        val trend = PhraseTrendContext(PhraseTrendKind.UP, 0.6, 0.75)
+        val route = OpenStringRouteContext(
+            fromMelodyNoteIndex = 0,
+            toMelodyNoteIndex = 0,
+        )
+        val context = SoftCostEventContext(
+            roles = listOf(VoiceRole.MELODY),
+            longNotes = setOf(0),
+        )
+        val links = listOf(VoiceLink(0, 0))
+
+        val stepShift = model.hardConstraints.checkTransition(from, to).shift
+        val shapeShift = model.hardConstraints.assessTransition(
+            from.shape, from.onsetMs, to.shape, to.onsetMs,
+        )
+        assertEquals(stepShift, shapeShift)
+
+        val stepTotal = model.evaluateTransitionTotal(
+            from = from,
+            to = to,
+            assessment = stepShift,
+            voiceLinks = links,
+            fromContext = context,
+            toContext = context,
+            trend = trend,
+            openStringContext = route,
+        )
+        val shapeTotal = model.evaluateTransitionTotalShapes(
+            fromShape = from.shape,
+            fromOnsetMs = from.onsetMs,
+            toShape = to.shape,
+            toOnsetMs = to.onsetMs,
+            assessment = shapeShift,
+            voiceLinks = links,
+            fromContext = context,
+            toContext = context,
+            trend = trend,
+            openStringContext = route,
+        )
+        assertEquals(stepTotal, shapeTotal, 0.0)
+    }
+
     // ── 测试用和弦 ────────────────────────────────────────────────────────
 
     /** A 小调开放和弦 x02210：5:0 / 4:2⓶ / 3:2⓷ / 2:1⓵ / 1:0。 */

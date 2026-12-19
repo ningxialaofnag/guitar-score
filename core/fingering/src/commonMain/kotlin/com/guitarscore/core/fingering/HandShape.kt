@@ -189,7 +189,7 @@ data class HandShape(
     val openPlacements: List<FingerPlacement> = placements.filter { it.isOpen }
 
     /** 伸展信息：直接复用 T-0104 的定义（空弦不参与物理伸展）。 */
-    val span: HandSpan = ChordConstraints.span(placements.map { it.candidate })
+    val span: HandSpan = ChordConstraints.spanOfPlacements(placements)
 
     /** 横按信息；不是横按为 `null`。 */
     val barre: Barre? = deriveBarre(stops)
@@ -198,7 +198,9 @@ data class HandShape(
     val position: Int = derivePosition(stops)
 
     /** 实际用到的不同手指数（0..4）。 */
-    val fingerCount: Int = stops.mapNotNull { it.finger }.distinct().size
+    // R124：合法手型每个都会构造一次，这里原来会为手指数分配 mapNotNull/distinct。
+    // 四根手指只需一个 4 位掩码，按落位下标循环即可，结果与去重计数相同。
+    val fingerCount: Int = deriveFingerCount(stops)
 
     /** 相对自然指距的最大伸展（品），恒 >= 0。 */
     val maxStretch: Int = deriveMaxStretch(stops, position)
@@ -376,32 +378,72 @@ data class HandShape(
         const val WIDE_SPAN_FRETS: Int = 4
 
         private fun deriveBarre(stops: List<FingerPlacement>): Barre? {
-            val indexStops = stops.filter { it.finger == LeftFinger.INDEX }
-            if (indexStops.size < 2) return null
-            val frets = indexStops.map { it.fret }.distinct()
-            // 非法（一根手指两个品）由 init 报更准确的错；这里不猜。
-            if (frets.size != 1) return null
-            val strings = indexStops.map { it.stringNumber }.sorted()
+            // R124：每个手型都会算横按；原来两次 filter、两次 map、distinct 与 sorted
+            // 在无横按的绝大多数手型上也要分配临时列表。改为一趟扫描。
+            var count = 0
+            var fret = -1
+            var lowestString = Int.MAX_VALUE
+            var highestString = Int.MIN_VALUE
+            for (index in stops.indices) {
+                val stop = stops[index]
+                if (stop.finger != LeftFinger.INDEX) continue
+                count++
+                if (fret < 0) {
+                    fret = stop.fret
+                } else if (fret != stop.fret) {
+                    // 非法（一根手指两个品）由 init 报更准确的错；这里不猜。
+                    return null
+                }
+                val stringNumber = stop.stringNumber
+                if (stringNumber < lowestString) lowestString = stringNumber
+                if (stringNumber > highestString) highestString = stringNumber
+            }
+            if (count < 2) return null
             return Barre(
-                fret = frets.single(),
-                stringRange = strings.first()..strings.last(),
-                stoppedStringCount = strings.size,
+                fret = fret,
+                stringRange = lowestString..highestString,
+                stoppedStringCount = count,
             )
         }
 
         private fun derivePosition(stops: List<FingerPlacement>): Int {
             if (stops.isEmpty()) return 0
-            val indexStops = stops.filter { it.finger == LeftFinger.INDEX }
-            if (indexStops.isNotEmpty()) return indexStops.first().fret
-            val lowest = stops.minWithOrNull(
-                compareBy({ it.fret }, { it.finger?.number ?: Int.MAX_VALUE }),
-            ) ?: return 0
-            return lowest.fret - ((lowest.finger?.number ?: 1) - 1)
+            // R124：原来是 filter + minWithOrNull(compareBy…)；改为一趟下标扫描，
+            // 保留「第一个食指落位优先、否则最低品位且低编号手指优先」的判定。
+            var lowestFret = Int.MAX_VALUE
+            var lowestFingerKey = Int.MAX_VALUE
+            for (index in stops.indices) {
+                val stop = stops[index]
+                if (stop.finger == LeftFinger.INDEX) return stop.fret
+                val fingerKey = stop.finger?.number ?: Int.MAX_VALUE
+                if (stop.fret < lowestFret ||
+                    (stop.fret == lowestFret && fingerKey < lowestFingerKey)
+                ) {
+                    lowestFret = stop.fret
+                    lowestFingerKey = fingerKey
+                }
+            }
+            return lowestFret - ((if (lowestFingerKey == Int.MAX_VALUE) 1 else lowestFingerKey) - 1)
+        }
+
+        private fun deriveFingerCount(stops: List<FingerPlacement>): Int {
+            var mask = 0
+            for (index in stops.indices) {
+                val finger = stops[index].finger ?: continue
+                mask = mask or (1 shl finger.number)
+            }
+            var count = 0
+            for (number in 1..4) {
+                if ((mask and (1 shl number)) != 0) count++
+            }
+            return count
         }
 
         private fun deriveMaxStretch(stops: List<FingerPlacement>, position: Int): Int {
             var max = 0
-            for (stop in stops) {
+            // R124：用下标循环，不给每个手型分配一个 ArrayList$Itr。
+            for (index in stops.indices) {
+                val stop = stops[index]
                 val finger = stop.finger ?: continue
                 val natural = position + finger.number - 1
                 val stretch = stop.fret - natural
@@ -416,18 +458,30 @@ data class HandShape(
             openPlacements: List<FingerPlacement>,
         ): String = buildString {
             append(barre?.signature ?: "barre:none")
-            for (stop in stops.sortedBy { it.stringNumber }) {
-                append('|')
-                append(stop.stringNumber)
-                append(':')
-                append(stop.fret)
-                append('@')
-                append(stop.finger?.number ?: 0)
+            // R124：原实现 sortedBy 复制整表并建装箱比较器，后面还 map+sorted 空弦。
+            // 弦号只有 1..6；按弦号依次扫原表（稳定）与稳定排序后的输出逐字符相同。
+            for (stringNumber in 1..6) {
+                for (index in stops.indices) {
+                    val stop = stops[index]
+                    if (stop.stringNumber != stringNumber) continue
+                    append('|')
+                    append(stop.stringNumber)
+                    append(':')
+                    append(stop.fret)
+                    append('@')
+                    append(stop.finger?.number ?: 0)
+                }
             }
-            val opens = openPlacements.map { it.stringNumber }.sorted()
-            if (opens.isNotEmpty()) {
-                append("|open")
-                opens.forEach { append(".").append(it) }
+            var hasOpen = false
+            for (stringNumber in 1..6) {
+                for (index in openPlacements.indices) {
+                    if (openPlacements[index].stringNumber != stringNumber) continue
+                    if (!hasOpen) {
+                        append("|open")
+                        hasOpen = true
+                    }
+                    append('.').append(stringNumber)
+                }
             }
         }
     }

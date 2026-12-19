@@ -586,6 +586,33 @@ class BeamFingeringSolver(
             }
         }
 
+        // R124：nodeComparator 原来每步、每个目标都重新 compareBy(...) 建比较器与
+        // 装箱 lambda，排序时产生大量 Double 对象。比较规则不变，每个 Run 只建一次。
+        private val leastEffortOrder = Comparator<Node> { left, right ->
+            val byCost = left.cost.compareTo(right.cost)
+            if (byCost != 0) byCost else left.deviation.compareTo(right.deviation)
+        }
+        private val fewestMovesOrder = Comparator<Node> { left, right ->
+            val byMoves = left.moveCount.compareTo(right.moveCount)
+            if (byMoves != 0) return@Comparator byMoves
+            val byCost = left.cost.compareTo(right.cost)
+            if (byCost != 0) byCost else left.deviation.compareTo(right.deviation)
+        }
+        private val classicPositionsOrder = Comparator<Node> { left, right ->
+            var result = left.gripMisses.compareTo(right.gripMisses)
+            if (result != 0) return@Comparator result
+            result = left.anchorPenalty.compareTo(right.anchorPenalty)
+            if (result != 0) return@Comparator result
+            result = left.positionPenalty.compareTo(right.positionPenalty)
+            if (result != 0) return@Comparator result
+            result = left.fingerPenalty.compareTo(right.fingerPenalty)
+            if (result != 0) return@Comparator result
+            result = left.fingerSum.compareTo(right.fingerSum)
+            if (result != 0) return@Comparator result
+            result = left.cost.compareTo(right.cost)
+            if (result != 0) result else left.deviation.compareTo(right.deviation)
+        }
+
         /**
          * 路线 §6.4：进入 [stepIndex] 的转移语境（前一个事件 = `stepIndex - 1`）。
          * 关闭时返回 null，与旧搜索逐位相同。
@@ -1272,11 +1299,32 @@ class BeamFingeringSolver(
             // Map<Int, …> 的每次取键都要把 stepIndex 装箱，长谱上累计出大量临时
             // Integer。提前取一次，仍传同一个 List。
             val voiceLinks = voiceLinksInto(stepIndex)
-            val cache = HashMap<Long, CachedTransition>()
+            // R124：这里原来是 HashMap<Long, CachedTransition>，每个首次转移都会
+            // 分配键值对象。合法手型下标都在本步 targetShapes 内，两个目标组
+            // （经典把位 / 其余）各按实际用到的大小建一张扁平 DoubleArray；NaN = 尚未
+            // 计算，负数 = 不可行，非负 = 与原先相同的 stepCost（含旋律罚分）。
+            var classicSourceCount = 0
+            var otherSourceCount = 0
+            for (index in beams.indices) {
+                val classic = objectives[index] == Objective.CLASSIC_POSITIONS
+                for (node in beams[index]) {
+                    if (node.shapeIndex < 0) continue
+                    val count = node.shapeIndex + 1
+                    if (classic) {
+                        if (count > classicSourceCount) classicSourceCount = count
+                    } else if (count > otherSourceCount) {
+                        otherSourceCount = count
+                    }
+                }
+            }
+            val classicCache = DoubleArray(classicSourceCount * step.classicShapes.size) { Double.NaN }
+            val otherCache = DoubleArray(otherSourceCount * step.shapes.size) { Double.NaN }
             val newBeams = ArrayList<List<Node>>(beams.size)
 
             for (objectiveIndex in beams.indices) {
                 val objective = objectives[objectiveIndex]
+                val transitionCache =
+                    if (objective == Objective.CLASSIC_POSITIONS) classicCache else otherCache
                 val beam = beams[objectiveIndex]
                 if (beam.isEmpty()) {
                     newBeams.add(emptyList())
@@ -1296,11 +1344,6 @@ class BeamFingeringSolver(
                     deadline.check()
                     val repeatRequired = repeatRequirementsFor(stepIndex, node)
                     val parentChord = problem.chords[node.step]
-                    val fromStep = HandShapeStep(
-                        shape = node.shape,
-                        onsetMs = parentChord.onsetMs,
-                        durationMs = parentChord.durationMs,
-                    )
                     val holdsAtTarget = node.activeTies.filter { it.endMs > chord.onsetMs }
                     val hasPendingSlurs = node.pendingSlurs.isNotEmpty()
 
@@ -1332,38 +1375,44 @@ class BeamFingeringSolver(
                         val stepCost: Double
                         val cacheable = holdsAtTarget.isEmpty() && !hasPendingSlurs && node.shapeIndex >= 0
                         if (cacheable) {
-                            val key = cacheKey(objectiveIndex, node.shapeIndex, targetIndex)
-                            val cached = cache[key]
-                            if (cached != null) {
-                                if (!cached.feasible) continue
-                                stepCost = cached.stepCost
+                            val cacheIndex = node.shapeIndex * targetShapes.size + targetIndex
+                            val cached = transitionCache[cacheIndex]
+                            if (!cached.isNaN()) {
+                                if (cached < 0.0) continue
+                                stepCost = cached
                             } else {
-                                val toStep = HandShapeStep(effective, chord.onsetMs, chord.durationMs)
-                                val check = hardConstraints.checkTransition(fromStep, toStep)
-                                if (!check.isFeasible) {
-                                    cache[key] = CachedTransition(false, 0.0)
+                                val shift = hardConstraints.assessTransition(
+                                    node.shape, parentChord.onsetMs, effective, chord.onsetMs,
+                                )
+                                if (!shift.isFeasible) {
+                                    transitionCache[cacheIndex] = -1.0
                                     continue
                                 }
-                                stepCost = costModel.evaluateTransitionTotal(
-                                    from = fromStep,
-                                    to = toStep,
-                                    assessment = check.shift,
+                                stepCost = costModel.evaluateTransitionTotalShapes(
+                                    fromShape = node.shape,
+                                    fromOnsetMs = parentChord.onsetMs,
+                                    toShape = effective,
+                                    toOnsetMs = chord.onsetMs,
+                                    assessment = shift,
                                     voiceLinks = voiceLinks,
                                     fromContext = contextAt(node.step),
                                     toContext = contextAt(stepIndex),
                                     trend = trend,
                                     openStringContext = openStringRoute,
                                 ) + prepared.melodyPenalty
-                                cache[key] = CachedTransition(true, stepCost)
+                                transitionCache[cacheIndex] = stepCost
                             }
                         } else {
-                            val toStep = HandShapeStep(effective, chord.onsetMs, chord.durationMs)
-                            val check = hardConstraints.checkTransition(fromStep, toStep)
-                            if (!check.isFeasible) continue
-                            stepCost = costModel.evaluateTransitionTotal(
-                                from = fromStep,
-                                to = toStep,
-                                assessment = check.shift,
+                            val shift = hardConstraints.assessTransition(
+                                node.shape, parentChord.onsetMs, effective, chord.onsetMs,
+                            )
+                            if (!shift.isFeasible) continue
+                            stepCost = costModel.evaluateTransitionTotalShapes(
+                                fromShape = node.shape,
+                                fromOnsetMs = parentChord.onsetMs,
+                                toShape = effective,
+                                toOnsetMs = chord.onsetMs,
+                                assessment = shift,
                                 voiceLinks = voiceLinks,
                                 fromContext = contextAt(node.step),
                                 toContext = contextAt(stepIndex),
@@ -1421,7 +1470,9 @@ class BeamFingeringSolver(
                                 append(effective.signature)
                                 for (hold in holdsAtTarget) {
                                     append('|')
-                                    append(hold.endMs)
+                                    // R124：endMs 是 Double，append 会走 DoubleToDecimal
+                                    // 生成十进制小数字符串；此键只用于去重，按位长即可。
+                                    append(hold.endMs.toRawBits())
                                 }
                             }
                             val map = augmentedSlots
@@ -1990,19 +2041,9 @@ class BeamFingeringSolver(
         }
 
         private fun nodeComparator(objective: Objective): Comparator<Node> = when (objective) {
-            Objective.LEAST_EFFORT -> compareBy({ it.cost }, { it.deviation })
-            Objective.FEWEST_MOVES ->
-                compareBy({ it.moveCount }, { it.cost }, { it.deviation })
-            Objective.CLASSIC_POSITIONS ->
-                compareBy(
-                    { it.gripMisses },
-                    { it.anchorPenalty },
-                    { it.positionPenalty },
-                    { it.fingerPenalty },
-                    { it.fingerSum },
-                    { it.cost },
-                    { it.deviation },
-                )
+            Objective.LEAST_EFFORT -> leastEffortOrder
+            Objective.FEWEST_MOVES -> fewestMovesOrder
+            Objective.CLASSIC_POSITIONS -> classicPositionsOrder
         }
     }
 
@@ -2075,11 +2116,6 @@ class BeamFingeringSolver(
     private class Augmented(
         val shape: HandShape,
         val noteIds: List<String>,
-    )
-
-    private class CachedTransition(
-        val feasible: Boolean,
-        val stepCost: Double,
     )
 
     private class Slot {
@@ -2179,22 +2215,6 @@ class BeamFingeringSolver(
                 if (placement.finger != placement.candidate.leftFinger) deviation++
             }
             return deviation
-        }
-
-        /**
-         * 转移缓存键：手型表分组 + 前手型下标 + 目标手型下标。
-         *
-         * CLASSIC_POSITIONS 的手型表与其它目标不同（含握把、可能顶掉尾部普通手型），
-         * 单独用分组 0。其余两个目标使用同一份 `step.shapes`，同一 (前, 后) 下标对应
-         * 完全相同的物理转移；硬约束、转移代价和趋势/空弦语境都与 objective 无关，
-         * 之前按 objective 分别重复计算同一对转移，现在共用分组 1。这把非经典目标的
-         * 转移评估从两份并成一份，不改变束的排序（每个目标仍各自 `beats` 选优）。
-         */
-        private fun cacheKey(objectiveIndex: Int, fromShapeIndex: Int, toShapeIndex: Int): Long {
-            val group = if (objectiveIndex == Objective.CLASSIC_POSITIONS.ordinal) 0L else 1L
-            return (group shl 40) or
-                ((fromShapeIndex + 1).toLong() shl 20) or
-                ((toShapeIndex + 1).toLong() and 0xFFFFFL)
         }
 
     }

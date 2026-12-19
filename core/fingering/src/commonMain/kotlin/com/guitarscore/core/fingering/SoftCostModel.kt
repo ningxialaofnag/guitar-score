@@ -282,8 +282,8 @@ class SoftCostModel(
         val shift = baseShift + trendCost(assessment, baseShift, trend, details)
         val retention = retentionCost(from.shape, to.shape, details)
         val voice = voiceLeadingCost(
-            from = from,
-            to = to,
+            fromShape = from.shape,
+            toShape = to.shape,
             links = voiceLinks,
             fromContext = fromContext,
             toContext = toContext,
@@ -422,22 +422,64 @@ class SoftCostModel(
             "传入的 ShiftAssessment 目标把位 ${assessment.toPosition} 与手型 " +
                 "${to.shape.position} 不一致"
         }
-        val tension = tensionOf(to.shape)
-        val stretch = weights.stretch * stretchCost(tension, to.shape, null)
+        return evaluateTransitionTotalShapes(
+            fromShape = from.shape,
+            fromOnsetMs = from.onsetMs,
+            toShape = to.shape,
+            toOnsetMs = to.onsetMs,
+            assessment = assessment,
+            voiceLinks = voiceLinks,
+            fromContext = fromContext,
+            toContext = toContext,
+            trend = trend,
+            openStringContext = openStringContext,
+        )
+    }
+
+    /**
+     * R124：束搜索内层只需要手型与来源 onset（duration 不参与任何软代价，
+     * [voiceLeadingCost] 也只读手型）。这个重载省掉逐转移临时构造的
+     * [HandShapeStep]；上面的公开入口保留原来的参数校验后转到这里，数值相同。
+     */
+    internal fun evaluateTransitionTotalShapes(
+        fromShape: HandShape,
+        fromOnsetMs: Double,
+        toShape: HandShape,
+        toOnsetMs: Double,
+        assessment: ShiftAssessment,
+        voiceLinks: List<VoiceLink> = emptyList(),
+        fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        toContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        trend: PhraseTrendContext? = null,
+        openStringContext: OpenStringRouteContext? = null,
+    ): Double {
+        require(toOnsetMs > fromOnsetMs) {
+            "相邻事件的 onset 必须严格递增：$fromOnsetMs → $toOnsetMs"
+        }
+        require(assessment.fromPosition == fromShape.position) {
+            "传入的 ShiftAssessment 源把位 ${assessment.fromPosition} 与手型 " +
+                "${fromShape.position} 不一致"
+        }
+        require(assessment.toPosition == toShape.position) {
+            "传入的 ShiftAssessment 目标把位 ${assessment.toPosition} 与手型 " +
+                "${toShape.position} 不一致"
+        }
+        val tension = tensionOf(toShape)
+        val stretch = weights.stretch * stretchCost(tension, toShape, null)
         val open = weights.openString * combinedOpenCost(
-            from = from.shape,
-            to = to.shape,
+            from = fromShape,
+            to = toShape,
             toContext = toContext,
             route = openStringContext,
             details = null,
         )
-        val common = weights.commonPattern * commonPatternCostTotal(to.shape)
+        val common = weights.commonPattern * commonPatternCostTotal(toShape)
         val baseShift = shiftCost(assessment, null)
         val shift = weights.shift * (baseShift + trendCost(assessment, baseShift, trend, null))
-        val retention = weights.retention * retentionCost(from.shape, to.shape, null)
+        val retention = weights.retention * retentionCost(fromShape, toShape, null)
         val voice = weights.voiceLeading * voiceLeadingCost(
-            from = from,
-            to = to,
+            fromShape = fromShape,
+            toShape = toShape,
             links = voiceLinks,
             fromContext = fromContext,
             toContext = toContext,
@@ -1084,8 +1126,8 @@ class SoftCostModel(
     // ── 4. 声部连续性 ─────────────────────────────────────────────────────
 
     private fun voiceLeadingCost(
-        from: HandShapeStep,
-        to: HandShapeStep,
+        fromShape: HandShape,
+        toShape: HandShape,
         links: List<VoiceLink>,
         fromContext: SoftCostEventContext,
         toContext: SoftCostEventContext,
@@ -1098,8 +1140,8 @@ class SoftCostModel(
                     subKind = "none",
                     description = "没有提供声部连接，本项为 0（T-0203 可按声部填入）",
                     value = 0.0,
-                    fromPosition = from.shape.position,
-                    toPosition = to.shape.position,
+                    fromPosition = fromShape.position,
+                    toPosition = toShape.position,
                 )
             }
             return 0.0
@@ -1114,10 +1156,10 @@ class SoftCostModel(
                 sorted.map { it.toNoteIndex }
         }
         for (link in sorted) {
-            require(from.shape.placementFor(link.fromNoteIndex) != null) {
+            require(fromShape.placementFor(link.fromNoteIndex) != null) {
                 "声部连接的源音 ${link.fromNoteIndex} 不在前一个手型里"
             }
-            require(to.shape.placementFor(link.toNoteIndex) != null) {
+            require(toShape.placementFor(link.toNoteIndex) != null) {
                 "声部连接的目标音 ${link.toNoteIndex} 不在当前手型里"
             }
         }
@@ -1129,9 +1171,9 @@ class SoftCostModel(
         // 时间轴下永远拿不到成本。
         var total = 0.0
         for (link in sorted) {
-            val source = from.shape.placementFor(link.fromNoteIndex)
+            val source = fromShape.placementFor(link.fromNoteIndex)
                 ?: error("前面已经校验过的源音又找不到了：${link.fromNoteIndex}")
-            val target = to.shape.placementFor(link.toNoteIndex)
+            val target = toShape.placementFor(link.toNoteIndex)
                 ?: error("前面已经校验过的目标音又找不到了：${link.toNoteIndex}")
             val stringDelta = abs(target.stringNumber - source.stringNumber)
             val role = linkRole(link, fromContext, toContext)
@@ -1148,8 +1190,8 @@ class SoftCostModel(
                         "${formatCost(parameters.perStringChange)} × 系数 " +
                         "${formatCost(factor)} = ${formatCost(cost)}",
                     value = cost,
-                    fromPosition = from.shape.position,
-                    toPosition = to.shape.position,
+                    fromPosition = fromShape.position,
+                    toPosition = toShape.position,
                     fromNoteIndex = link.fromNoteIndex,
                     toNoteIndex = link.toNoteIndex,
                 )

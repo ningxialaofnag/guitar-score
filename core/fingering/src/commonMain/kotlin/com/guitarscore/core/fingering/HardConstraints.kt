@@ -680,6 +680,22 @@ class HardConstraintFilter(
     }
 
     /**
+     * R124：束搜索内层每个候选转移都要建两个 HandShapeStep，仅为了让这里读
+     * shape/onset。这里直接返回 [ShiftAssessment]，绕开包装对象和只用于检查的
+     * [TransitionCheck]/两个空列表——束搜索只消费换把是否可行与同一份评估，
+     * 不检查延音。判定与 [checkTransition] 的 `shift` 完全相同；
+     * durationMs 不参与换把硬约束（见 [HandShapeStep] 的 KDoc）。
+     */
+    internal fun assessTransition(
+        fromShape: HandShape,
+        fromOnsetMs: Double,
+        toShape: HandShape,
+        toOnsetMs: Double,
+    ): ShiftAssessment = assessShiftRaw(
+        fromShape, fromOnsetMs, toShape, toOnsetMs, fromStep = 0, toStep = 1,
+    )
+
+    /**
      * 批量过滤：保留硬约束违反 = 0 的序列，拒绝其余，保持输入顺序。
      *
      * 这是验收里「过滤后没有一条违反硬约束」的入口；T-0203 也可以在搜索节点上直接用
@@ -712,17 +728,28 @@ class HardConstraintFilter(
         to: HandShapeStep,
         fromStep: Int,
         toStep: Int,
+    ): ShiftAssessment = assessShiftRaw(
+        from.shape, from.onsetMs, to.shape, to.onsetMs, fromStep, toStep,
+    )
+
+    private fun assessShiftRaw(
+        fromShape: HandShape,
+        fromOnsetMs: Double,
+        toShape: HandShape,
+        toOnsetMs: Double,
+        fromStep: Int,
+        toStep: Int,
     ): ShiftAssessment {
-        val available = to.onsetMs - from.onsetMs
+        val available = toOnsetMs - fromOnsetMs
         require(available > 0.0) {
-            "相邻事件的 onset 必须严格递增：${from.onsetMs} → ${to.onsetMs}"
+            "相邻事件的 onset 必须严格递增：$fromOnsetMs → $toOnsetMs"
         }
-        val fromPosition = from.shape.position
-        val toPosition = to.shape.position
+        val fromPosition = fromShape.position
+        val toPosition = toShape.position
         val effectiveFrom = max(1, fromPosition)
         val effectiveTo = max(1, toPosition)
         val distance = abs(effectiveTo - effectiveFrom)
-        val barreInvolved = from.shape.barre != null || to.shape.barre != null
+        val barreInvolved = fromShape.barre != null || toShape.barre != null
         val required = if (distance == 0) {
             0.0
         } else {
@@ -730,7 +757,7 @@ class HardConstraintFilter(
                 (if (barreInvolved) config.barreShiftMultiplier else 1.0)
         }
         val ratio = required / available
-        val anchored = from.shape.stops.isNotEmpty() && to.shape.stops.isNotEmpty()
+        val anchored = fromShape.stops.isNotEmpty() && toShape.stops.isNotEmpty()
         val exceedsMaxJump = anchored && distance > config.largeJumpFrets
         return ShiftAssessment(
             fromStep = fromStep,

@@ -830,8 +830,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-181 | P1 | R122 后硬书真实点卡冷开仍 6.47 秒：右手 `costTotal` 每个转移仍构造 `RightHandCost`/逐项校验，共享弦与位移线性扫、`advance` 做键从不重复的签名归并；左手无延音也建比较器/HashSet、`HandShape` 校验用排序/哈希/Map、每个转移装箱取声部连接、每个手型叶子分配 `IntArray`，延音非法合并靠抛异常剪枝；布局每个音组线性扫符杠组。 | 右手 `costTotal` 直接按同一顺序累加六项，不建代价对象；`StrokeChoice` 建弦号/手指首次下标查表，`advance` 直接返回已唯一的状态。`checkTransition` 空 ties 快速返回并省 `listOf`；`HandShape` 校验改逐对循环/`IntArray`，枚举复用 `fingerOfScratch`；`voiceLinks` 每步取一次；`fingerSum`/`anchorPenalty` 用循环；`fingerStates` 单元素不复建列表；`augment` 先预检预期无效合并；布局复用 `beamGroupById`。 | release 模拟器四次删硬书 `.fingering` 后实点：**3.507 / 3.395 / 3.392 / 3.366 s**（R122 中位 6.493→3.394，约快 47.7%），重开 2.837 / 2.858 / 2.804 / 2.820 s；快照仍 1,189,910 B、SHA 仍 `11292e…2eb7`，与 R122 同类截图裁掉状态栏后 **0 像素差**。JVM 硬书用例同机中位 2.879→2.113 s（−26.6%）；新增查表回归，全仓 **255/2165** 0 失败、视觉 33/33，iOS/Android 编译通过；**3.39 s 仍不快，目标未完成**；见 [R123.md](R123.md) |
 
+### 3.107 R124 束搜索去掉每转移包装对象、装箱比较器与手型临时表：硬书冷开 3.39→2.40 秒
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-182 | P1 | R123 后硬书真实点卡冷开仍 3.39 秒：束搜索每个唯一转移仍造 `TransitionCheck`/两个空列表和 `HandShapeStep`；`nodeComparator` 每步每目标重建 `compareBy` 并装箱 `Double`；`HandShape` 的 span/fingerCount/barre/position/maxStretch/signature 每个手型都建临时表或排序；转移缓存每次分配 `Long`/`CachedTransition`/HashMap 节点；`holdsKey` 把 `endMs` 按十进制拼字符串。 | `HandShape` 用 `spanOfPlacements`、扫描式 barre/position/掩码 fingerCount、下标循环；signature 按 1..6 弦稳定扫描。`expand` 用按实际 shape 下标大小的两张扁平 `DoubleArray` 缓存（NaN/负值哨兵），比较器每 Run 建一次、直接比字段；`holdsKey` 用 raw bits；`HardConstraintFilter.assessTransition(shape/onset)` 与 `SoftCostModel.evaluateTransitionTotalShapes` 去包装，公开入口不变。 | 同进程先热身3次再7次整本：中位 **690.4→616.4 ms（−10.7%）**；release 模拟器五次删硬书 `.fingering` 实点 **2.387 / 2.403 / 2.400 / 2.399 / 2.395 s**（中位 2.399，R123 3.394→−29.3%），最终 `<3.0` 门限 1 test / 0 失败 / 14.968 s；重开 2.82–2.84 s。快照仍 1,189,910 B、SHA 仍 `11292e…2eb7`，与 R123 截图裁状态栏后 0 像素差。全仓 **255/2167** 0 失败（+2 回归）、视觉 33/33，iOS/Android 编译通过；**2.40 s 仍不快，目标未完成**；见 [R124.md](R124.md) |
+
 ## 4. 下一步
 
+- R124（**束搜索去掉每转移包装对象、装箱比较器与手型临时表**：HandShape 单趟派生/稳定签名，转移扁平 DoubleArray 缓存，比较器共用，raw shape/onset 快路；硬书真实点卡 3.39→2.40 s，快 29.3%；快照 SHA/去状态栏截图 0 差异；全仓 255/2167 0 失败；**2.40 s 仍不快**；见 [R124.md](R124.md)）
 - R123（**求解器/布局去掉逐转移临时对象与线性查找**：右手不建代价对象+查表，左手空 ties 快速返回、HandShape 数组校验、延音预检，布局查表；硬书真实点卡冷开 6.47→3.39 s，快约 47.7%；快照 SHA 与截图（去状态栏）0 差异；全仓 255/2165 0 失败；**3.39 s 仍不快**；见 [R123.md](R123.md)）
 - R122（**右手 DP 只给选中路径造明细；左手空弦/保留指静态缓存**：硬书真实点卡冷开 9.38→6.47 s，快 31%，快照 SHA 与截图（去状态栏）0 差异；app 92/768、全仓 255/2164 0 失败；**6.47 s 仍慢**；见 [R122.md](R122.md)）
 - R121（**六线谱求解去掉重复手型代价**：张力/指法状态按物理签名复用，非经典两个目标共用转移评估；真实点卡冷开 14.55→9.38 s，快照命中 2.84 s，画面与 R120 0 像素差；app 92/768、全仓 254/2162 0 失败；见 [R121.md](R121.md)）
