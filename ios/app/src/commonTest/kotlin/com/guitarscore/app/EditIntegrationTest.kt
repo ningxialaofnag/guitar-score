@@ -4,6 +4,7 @@ import com.guitarscore.app.annotation.buildDemoStroke
 import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditRow
+import com.guitarscore.ui.scoreNoteHitOnPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -256,5 +257,56 @@ class EditIntegrationTest {
         assertEquals(after.performance.rowCount, after.performance.layout.pages.size)
         assertTrue(after.cursorPages.all { it in 0 until after.pageCount })
         assertTrue(after.cursorSystems.all { it in 0 until after.systemCount })
+    }
+
+    @Test
+    fun scoreTapLookupOnlyResolvesEditableEventsAndEveryRowHasAHittableNotehead() {
+        val host = loadHost()
+        val rows = host.rows()
+        val editableIds = rows.map { it.noteId }.toSet()
+        val timeline = host.practiceTimeline()
+        var editableEvents = 0
+        for (event in timeline.events) {
+            val resolved = host.editableNoteIdAtLinearIndex(event.linear_index)
+            assertEquals(
+                event.note_id.takeIf { it in editableIds },
+                resolved,
+                "第 ${event.linear_index} 个展开事件只有在可编辑集合里时才应可被点谱选中",
+            )
+            if (resolved != null) editableEvents++
+        }
+        assertTrue(editableEvents >= rows.size, "至少每个可编辑音的一次出现应能查到")
+        assertNull(host.editableNoteIdAtLinearIndex(-1))
+        assertNull(host.editableNoteIdAtLinearIndex(timeline.events.size))
+
+        for (row in rows) {
+            val indices = host.linearIndicesForNote(row.noteId)
+            assertTrue(indices.isNotEmpty(), "每个可编辑音都必须能拿到线性序号以高亮所点字形")
+            assertTrue(indices.all { host.editableNoteIdAtLinearIndex(it) == row.noteId })
+
+            var hitNoteId: String? = null
+            for (page in host.document.layout.pages) {
+                for (system in page.systems) {
+                    for (glyph in system.glyphs) {
+                        if (glyph.kind != "notehead" || glyph.event_linear_index !in indices) continue
+                        val hit = scoreNoteHitOnPage(
+                            page,
+                            glyph.x + glyph.width / 2.0,
+                            glyph.y + glyph.height / 2.0,
+                            20.0,
+                        )
+                        if (hit != null) {
+                            hitNoteId = host.editableNoteIdAtLinearIndex(hit.eventLinearIndex)
+                            if (hitNoteId != null) break
+                        }
+                    }
+                    if (hitNoteId != null) break
+                }
+                if (hitNoteId != null) break
+            }
+            assertEquals(row.noteId, hitNoteId, "每个可编辑音的音符头都应能被点中并回到同一行")
+        }
+
+        assertEquals(emptySet(), host.linearIndicesForNote("不存在这个音"))
     }
 }

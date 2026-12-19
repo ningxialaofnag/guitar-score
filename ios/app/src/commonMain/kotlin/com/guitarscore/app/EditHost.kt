@@ -115,6 +115,34 @@ internal class ScoreEditHost(
             )
         } ?: emptyList()
 
+    /**
+     * R101：排版里第 [linearIndex] 个展开事件是否是当前能改指法的音；是则返回它的
+     * `note_id`，休止符、纯延音终点、没有 assignment 的音一律返回 null。
+     *
+     * 读谱界面拿到的是 `Glyph.event_linear_index`，不能接触时间轴；这一处查表让
+     * 「点谱选音」与右侧清单共用同一份可编辑集合，避免选中一个没有指法行的音。
+     */
+    fun editableNoteIdAtLinearIndex(linearIndex: Int): String? {
+        val noteId = timeline.events.getOrNull(linearIndex)?.note_id ?: return null
+        val assignments = editSession?.current?.candidates?.firstOrNull()?.assignments ?: return null
+        return noteId.takeIf { id -> assignments.any { it.note_id == id } }
+    }
+
+    /**
+     * R101：某个 `note_id` 在展开时间轴里的全部线性序号。反复段落在同一张谱面上
+     * 只印一次，排版字形可能锚到其中任一遍；给看谱页的是这份集合，选中后能高亮
+     * 该音在当前页印出的所有字形，而不是只猜第一遍。
+     */
+    fun linearIndicesForNote(noteId: String): Set<Int> =
+        if (editSession == null) {
+            emptySet()
+        } else {
+            timeline.events.asSequence()
+                .filter { it.note_id == noteId }
+                .map { it.linear_index }
+                .toSet()
+        }
+
     /** 某个音在当前和弦上下文里物理可行的指法（已按 `FingeringEditSession` 口径过滤）。 */
     fun optionsFor(noteId: String): List<FingeringEditOptionView> =
         editSession?.optionsFor(noteId)?.map { option ->

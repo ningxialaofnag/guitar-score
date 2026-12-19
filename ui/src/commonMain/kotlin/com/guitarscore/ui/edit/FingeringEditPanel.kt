@@ -175,7 +175,7 @@ fun FingeringEditPanel(
         }
         Spacer(Modifier.height(2.dp))
         BasicText(
-            text = "点选一个音，再挑一种按法。",
+            text = "点左侧谱面或下面清单里的音，再挑一种按法。",
             style = TextStyle(fontSize = 12.sp, color = colors.muted),
         )
         if (onSave != null) {

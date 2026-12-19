@@ -695,8 +695,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-157 | P1 | 《Lágrima》的「改指法」有 69 个音，右侧每行只有音名/弦品/手指，没有小节号和音序；没有上一音/下一音，编辑时左侧谱面又点不了。想改第 9 小节一个 B3 只能在 260dp 清单里滚动猜行。改前 XCUITest 11.179 秒失败（找不到下一音）。 | `FingeringEditRow` 加 `measureLabel`，`fingeringEditRows` 接 `score.measures` 的显示号（无映射回落 1 起源号）；每行与页头写小节号+第几个音，上一音/下一音按 `neighborNoteId` 步进并在首末置灰；`LazyColumn` + `rememberLazyListState` 在选中后 `animateScrollToItem`，把目标行滚进视野；保存/重开逻辑不改。 | 改前：[69 个音没有小节号的滚动清单](assets/ios-r100-00-before-long-score-editor.png)；改后：[初始上下文与首末禁用](assets/ios-r100-01-after-measure-and-step-controls.png) → [下一音 B3](assets/ios-r100-02-after-next-note-step.png) → [步到第 23 个音并自动滚到该行](assets/ios-r100-03-after-step23-row-autoscroll.png) → [上一音回第 22 个音](assets/ios-r100-04-after-prev-step22.png)。XCUITest **30.596 s，0 失败**；R49 回归 72.853 s；jvmTest **243 / 2095** + 工具 **12 / 35** = **255 / 2130**；视觉 33/33；见 [R100.md](R100.md)。 |
 
+### 3.86 R101 指法编辑：直接点谱面上的音来选指法
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-158 | P1 | R100 把长清单补上了小节号与上一音/下一音，但边界写明仍不能在左侧谱面点音来选它；编辑态关闭了谱面点按，69 个音只能靠右栏清单和步进找，直接点眼前音符没有反应。 | `ui/ScoreNoteHit.kt` 新增 `scoreNoteHitOnPage`：只认带 `event_linear_index` 的音符头/休止符/TAB 品位与左右手指字，22dp 半径内取最近；`PagePane` 编辑态按当前页宽换算坐标并回传线性序号，`ScoreEditHost.editableNoteIdAtLinearIndex` 只把当前可编辑的 `note_id` 交给既有 `selectEditNote`；`linearIndicesForNote` 给选中的音符头/TAB 数字/手指字画强调框，空白处不改选中，面板提示同步可点左侧谱面。 | 改后：[初始](assets/ios-r101-00-before-tap-initial-selected-note.png) → [点E5符头](assets/ios-r101-01-after-tap-e5-notehead.png) → [点TAB11](assets/ios-r101-02-after-tap-tab-fret-11.png) → [下一音](assets/ios-r101-03-after-next-from-tapped-note.png) → [点TAB9](assets/ios-r101-04-after-tap-second-tab-fret.png) → [点空白保持](assets/ios-r101-05-after-empty-page-tap-kept-selection.png)。XCUITest **22.324 s，0 失败**；R100 / R49 回归 30.907 / 71.716 s；jvmTest **244 / 2101** + 工具 **12 / 35** = **256 / 2136**；视觉 33/33；见 [R101.md](R101.md)。 |
+
 ## 4. 下一步
 
+- R101（**指法编辑可直接点谱面选音**：音符头、TAB 品位数字与左右手指字都能点中同一音；右栏自动滚到目标行并显示小节/音序；选中音在五线谱与六线谱上带强调框；空白页边不误选，上一音/下一音与保存重开不变）：[R101.md](R101.md)
 - R100（**指法编辑按小节和音序找音**：69 个音每行带「第 x 小节 · 第 n 个音」、页头给当前上下文、上一音/下一音步进并在首末置灰，选中行自动滚入视野）：[R100.md](R100.md)
 - R99（**伴奏音频播放中手动翻页/跳页也真正对准目标页**：R98 只管合成试听；伴奏按录下的翻页点 seek，在播继续、暂停只对齐，没点的页先暂停说明，不再被旧音频时钟弹回；`audioTrackHasPageCues`、`audioSeekMsForPage` + `showReaderPage`）：[R99.md](R99.md)
 - R98（**播放中手动翻页/跳页真正定位到新页并继续播放**：第 2 页听谱中点「第 1 页」不再被旧光标弹回；顶栏页码面板、底栏页点、左右点按/轻扫共用 `showReaderPage`，`seekReaderPlaybackToPage` 先换循环再 seek；暂停后跳页不会自播）：[R98.md](R98.md)

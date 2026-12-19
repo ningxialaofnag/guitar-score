@@ -48,8 +48,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -107,6 +110,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import com.guitarscore.ui.edit.FingeringEditOptionView
 import com.guitarscore.ui.edit.FingeringEditPanel
 import com.guitarscore.ui.edit.FingeringEditRow
+import com.guitarscore.ui.scoreNoteHitOnPage
 import com.guitarscore.app.audio.CaptureStatus
 import com.guitarscore.app.audio.createPlatformAudioCapture
 import com.guitarscore.app.metronome.ClickTrack
@@ -5481,6 +5485,20 @@ private fun ReaderScreen(
                     style = TextStyle(fontSize = 15.sp, color = ERROR),
                 )
                 doc != null -> {
+                    // R101：当前选中音在展开时间轴里的所有序号。排版字形带的是线性
+                    // 事件序号，靠它高亮本页上属于同一个音的符头与六线谱数字。
+                    val selectedEditLinearIndices: Set<Int> = remember(
+                        doc.layout,
+                        editMode,
+                        editSelectedId,
+                        editHost,
+                    ) {
+                        if (editMode) {
+                            editHost?.linearIndicesForNote(editSelectedId.orEmpty()).orEmpty()
+                        } else {
+                            emptySet()
+                        }
+                    }
                     val page: @Composable (Int) -> Unit = { pageToDraw ->
                         PagePane(
                             document = doc,
@@ -5526,6 +5544,20 @@ private fun ReaderScreen(
                             onLongPress = readerOnLongPress,
                             onSwipe = readerOnSwipe,
                             gestureEnabled = !modalOverlayOpen && !readerHelpVisible,
+                            onNoteTap = if (editMode) {
+                                { linearIndex ->
+                                    val noteId = editHost?.editableNoteIdAtLinearIndex(linearIndex)
+                                    if (noteId == null) {
+                                        editMessage = "这里没有可改的指法；请点音符或六线谱上的数字。"
+                                        editMessageIsError = true
+                                    } else {
+                                        selectEditNote(noteId)
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                            selectedNoteLinearIndices = selectedEditLinearIndices,
                         )
                     }
                     if (practiceMode) {
@@ -6292,6 +6324,16 @@ private fun PagePane(
     onSwipe: ((ReaderTapZone) -> Unit)? = null,
     /** 原乐谱/队列浮层盖住时，连双指缩放也不传给被盖住的谱面。 */
     gestureEnabled: Boolean = true,
+    /**
+     * R101：指法编辑中轻点谱面时回传被点中的线性事件序号。null = 不接点谱选音
+     * （普通读谱与其他模式仍走原来的翻页/显示控件手势）。
+     */
+    onNoteTap: ((Int) -> Unit)? = null,
+    /**
+     * R101：当前选中的可编辑音在线性时间轴里的全部序号；当前页上属于这些事件的
+     * 音符头与六线谱数字会加一圈强调框，让「点谱选中」在左侧也有可见反馈。
+     */
+    selectedNoteLinearIndices: Set<Int> = emptySet(),
 ) {
     // 深色外观下谱纸纯黑、谱面纯白：阅读、批注、实时校准共用这一张纸和一套笔色。
     val colors = AppColors
@@ -6330,6 +6372,7 @@ private fun PagePane(
     val latestOnTapZone by rememberUpdatedState(onTapZone)
     val latestOnLongPress by rememberUpdatedState(onLongPress)
     val latestOnSwipe by rememberUpdatedState(onSwipe)
+    val latestOnNoteTap by rememberUpdatedState(onNoteTap)
     LaunchedEffect(verticalScroll.value, horizontalScroll.value) {
         syncBridge.notifyFromViewport(AnnotationSyncEvent.SCROLL)
     }
@@ -6406,6 +6449,32 @@ private fun PagePane(
                         )
                     },
                 )
+            }
+        } else {
+            Modifier
+        }
+        // R101：指法编辑期间没有翻页/显示控件手势；把轻点落在页内音符头或六线谱
+        // 数字上的事件序号交回宿主，由宿主查可编辑的 note_id 并走同一套 selectEditNote。
+        // 坐标全部来自排版字形与当前页宽；不读时间轴、不按固定屏幕位置猜音。
+        // 同一屏幕触摸半径（22dp）按页宽换算成逻辑半径，放大后命中范围不会变小。
+        val noteTapDetector = if (onNoteTap != null) {
+            Modifier.pointerInput(document.layout, safeIndex) {
+                detectTapGestures { position ->
+                    val layoutPage = document.layout.pages.getOrNull(safeIndex)
+                        ?: return@detectTapGestures
+                    val viewportWidth = document.layout.viewport.width_px
+                    val widthPx = size.width.toFloat()
+                    if (viewportWidth <= 0.0 || widthPx <= 0f) return@detectTapGestures
+                    val scale = widthPx / viewportWidth.toFloat()
+                    if (!(scale > 0f)) return@detectTapGestures
+                    val hit = scoreNoteHitOnPage(
+                        page = layoutPage,
+                        x = position.x.toDouble() / scale,
+                        y = position.y.toDouble() / scale,
+                        radius = (22.dp.toPx() / scale).toDouble(),
+                    )
+                    hit?.let { latestOnNoteTap?.invoke(it.eventLinearIndex) }
+                }
             }
         } else {
             Modifier
@@ -6595,7 +6664,8 @@ private fun PagePane(
                 modifier = Modifier
                     .padding(start = insetX, top = insetY)
                     .width(pageWidth)
-                    .aspectRatio(pageAspect),
+                    .aspectRatio(pageAspect)
+                    .then(noteTapDetector),
             ) {
                 AnnotatedPageView(
                     layout = document.layout,
@@ -6612,6 +6682,53 @@ private fun PagePane(
                     onStrokeCommitted = onStrokeCommitted,
                     onStrokeErased = onStrokeErased,
                 )
+                // R101：点谱选中后，在所点音符头与对应六线谱数字上画强调框。
+                // 只加在谱面之上、光标之下；不改排版字形，也不影响普通读谱。
+                if (selectedNoteLinearIndices.isNotEmpty()) {
+                    Canvas(Modifier.matchParentSize()) {
+                        val viewportWidth = document.layout.viewport.width_px
+                        if (viewportWidth <= 0.0) return@Canvas
+                        val page = document.layout.pages.getOrNull(safeIndex) ?: return@Canvas
+                        val scale = (size.width / viewportWidth).toFloat()
+                        val accent = colors.accent
+                        val fill = accent.copy(alpha = if (darkPaper) 0.24f else 0.15f)
+                        val border = accent.copy(alpha = if (darkPaper) 0.95f else 0.85f)
+                        val padding = 2.dp.toPx()
+                        val borderWidth = 1.5.dp.toPx()
+                        val corner = 4.dp.toPx()
+                        for (system in page.systems) {
+                            for (glyph in system.glyphs) {
+                                if (glyph.kind != "notehead" &&
+                                    glyph.kind != "fret_number" &&
+                                    glyph.kind != "left_finger" &&
+                                    glyph.kind != "right_finger"
+                                ) continue
+                                val linearIndex = glyph.event_linear_index ?: continue
+                                if (linearIndex !in selectedNoteLinearIndices) continue
+                                val left = glyph.x.toFloat() * scale - padding
+                                val top = glyph.y.toFloat() * scale - padding
+                                val size = Size(
+                                    glyph.width.toFloat() * scale + padding * 2f,
+                                    glyph.height.toFloat() * scale + padding * 2f,
+                                )
+                                val topLeft = Offset(left, top)
+                                drawRoundRect(
+                                    color = fill,
+                                    topLeft = topLeft,
+                                    size = size,
+                                    cornerRadius = CornerRadius(corner, corner),
+                                )
+                                drawRoundRect(
+                                    color = border,
+                                    topLeft = topLeft,
+                                    size = size,
+                                    cornerRadius = CornerRadius(corner, corner),
+                                    style = Stroke(width = borderWidth),
+                                )
+                            }
+                        }
+                    }
+                }
                 if (player != null || practiceLive != null) {
                     // 光标层画在谱面之上：x 只取 layout.eventX（F-04），y 取该行 y_top..y_bottom；
                     // 音频时钟/实时快照在**绘制时**直接读，所以光标与声音的差就是这一次读取到
