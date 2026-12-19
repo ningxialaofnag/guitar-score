@@ -195,12 +195,19 @@ sealed interface OmrUiState {
     val pageIndex: Int
     val pageCount: Int
 
+    /**
+     * R118：这一页是从哪份归档原谱来的。有值时保存要回到整本的页缓存与合并谱，
+     * 不再另存一首单页指法谱；普通文件识别 / --omr-demo 没有这个上下文，保持原行为。
+     */
+    val sourceOriginalId: String? get() = null
+
     /** 识别前检查：等用户确认后才跑模型（手动从文件/相册/相机导入时走这里）。 */
     data class QualityGate(
         override val fileName: String,
         override val pageIndex: Int,
         override val pageCount: Int,
         val inspection: PageInspection,
+        override val sourceOriginalId: String? = null,
     ) : OmrUiState
 
     data class Running(
@@ -208,6 +215,7 @@ sealed interface OmrUiState {
         override val pageIndex: Int,
         override val pageCount: Int,
         val progress: String,
+        override val sourceOriginalId: String? = null,
     ) : OmrUiState
 
     data class Failed(
@@ -215,6 +223,7 @@ sealed interface OmrUiState {
         override val pageIndex: Int,
         override val pageCount: Int,
         val message: String,
+        override val sourceOriginalId: String? = null,
     ) : OmrUiState
 
     data class Ready(
@@ -230,13 +239,19 @@ sealed interface OmrUiState {
         val saving: Boolean = false,
         /** 校对页的撤销/重做历史；换页重新识别会清零。 */
         val history: ProofreadingHistory = ProofreadingHistory(),
+        override val sourceOriginalId: String? = null,
+        /**
+         * R118：整本页缓存已经写入，但其它页还没识别完，暂时没有可打开的整本谱。
+         * 它和 [savedScoreId] 一样表示当前版本已经落盘，不再触发未保存离开确认。
+         */
+        val savedToPageCache: Boolean = false,
     ) : OmrUiState {
 
         /**
          * 当前页是否有尚未写入曲库的内容：识别完成或修改后 `savedScoreId` 为空。
          * 返回曲库/换页前会据此提示，避免识别结果或手工修改被静默丢弃。
          */
-        val hasUnsavedChanges: Boolean get() = omrHasUnsavedChanges(savedScoreId)
+        val hasUnsavedChanges: Boolean get() = omrHasUnsavedChanges(savedScoreId, savedToPageCache)
 
         /**
          * 校对页把一次成功的乐谱修改放进状态：只有乐谱真的变化才入栈，
@@ -250,6 +265,7 @@ sealed interface OmrUiState {
                 model = nextModel,
                 acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
+                savedToPageCache = false,
                 saveError = null,
                 history = history.record(model.score),
             )
@@ -266,7 +282,31 @@ sealed interface OmrUiState {
                     saveError = "保存期间乐谱已修改：刚才写入的是旧版本，当前修改尚未保存，请再次保存",
                 )
             }
-            return copy(savedScoreId = savedScoreId, saving = false, saveError = null)
+            return copy(
+                savedScoreId = savedScoreId,
+                savedToPageCache = false,
+                saving = false,
+                saveError = null,
+            )
+        }
+
+        /**
+         * R118：没有整本可开时，本页校对结果已写进 rqp- 页缓存。仍按内容判断保存
+         * 期间有没有又改谱；内容一致才算保存成功。
+         */
+        fun finishSavedToPageCache(savedModel: ProofreadingModel): Ready {
+            if (model.score != savedModel.score) {
+                return copy(
+                    saving = false,
+                    saveError = "保存期间乐谱已修改：刚才写入的是旧版本，当前修改尚未保存，请再次保存",
+                )
+            }
+            return copy(
+                savedScoreId = null,
+                savedToPageCache = true,
+                saving = false,
+                saveError = null,
+            )
         }
 
         /** 切换自动修复版本；有手动修改（撤销/重做栈非空）时拒绝，避免丢编辑。 */
@@ -277,6 +317,7 @@ sealed interface OmrUiState {
                 model = nextModel,
                 acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
+                savedToPageCache = false,
                 saveError = null,
             )
         }
@@ -288,6 +329,7 @@ sealed interface OmrUiState {
                 model = nextModel,
                 acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
+                savedToPageCache = false,
                 saveError = null,
                 history = nextHistory,
             )
@@ -300,6 +342,7 @@ sealed interface OmrUiState {
                 model = nextModel,
                 acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
+                savedToPageCache = false,
                 saveError = null,
                 history = nextHistory,
             )
@@ -311,7 +354,8 @@ sealed interface OmrUiState {
  * 校对页当前是否有未保存内容：识别完成或后续修改都会清空 `savedScoreId`。
  * 单独抽成纯函数，方便在没有完整识别模型时测试离开确认条件。
  */
-fun omrHasUnsavedChanges(savedScoreId: String?): Boolean = savedScoreId == null
+fun omrHasUnsavedChanges(savedScoreId: String?, savedToPageCache: Boolean = false): Boolean =
+    savedScoreId == null && !savedToPageCache
 
 /** 校对页最多保留的撤销步数（超出丢最旧的一步）。 */
 const val MAX_PROOFREADING_UNDO = 32

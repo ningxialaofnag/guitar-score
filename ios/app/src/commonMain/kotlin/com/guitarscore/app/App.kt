@@ -1166,6 +1166,7 @@ private fun GuitarScoreAppContent(
         stopAtQualityGate: Boolean = false,
         precomputed: PageInspection? = null,
         autoContinueAfterGate: Boolean = false,
+        sourceOriginalId: String? = null,
     ) {
         omrJob?.cancel()
         val pageCount = precomputed?.pageCount
@@ -1174,21 +1175,31 @@ private fun GuitarScoreAppContent(
         var jobRef: Job? = null
         val job = scope.launch {
             val initialProgress = if (precomputed == null) "解码页面" else "准备"
-            omrState = OmrUiState.Running(file.name, clampedPage, pageCount, initialProgress)
+            omrState = OmrUiState.Running(
+                file.name, clampedPage, pageCount, initialProgress,
+                sourceOriginalId = sourceOriginalId,
+            )
             try {
                 val inspection = precomputed ?: inspectPickedPage(file, clampedPage)
                 val current = omrState
                 val samePage = current is OmrUiState.Running &&
-                    current.fileName == file.name && current.pageIndex == clampedPage
+                    current.fileName == file.name && current.pageIndex == clampedPage &&
+                    current.sourceOriginalId == sourceOriginalId
                 if (stopAtQualityGate) {
                     if (samePage) {
-                        omrState = OmrUiState.QualityGate(file.name, clampedPage, pageCount, inspection)
+                        omrState = OmrUiState.QualityGate(
+                            file.name, clampedPage, pageCount, inspection,
+                            sourceOriginalId = sourceOriginalId,
+                        )
                     }
                     if (!autoContinueAfterGate) return@launch
                     // 无头验收：让检查页停留一会儿（截图用）再自动继续识别。
                     delay(1500)
                     if (jobRef?.isActive != false) {
-                        omrState = OmrUiState.Running(file.name, clampedPage, pageCount, "准备")
+                        omrState = OmrUiState.Running(
+                            file.name, clampedPage, pageCount, "准备",
+                            sourceOriginalId = sourceOriginalId,
+                        )
                     }
                 } else if (samePage) {
                     omrState = current.copy(progress = "准备")
@@ -1202,7 +1213,8 @@ private fun GuitarScoreAppContent(
                         scope.launch(Dispatchers.Main) {
                             val latest = omrState
                             if (latest is OmrUiState.Running &&
-                                latest.fileName == file.name && latest.pageIndex == clampedPage
+                                latest.fileName == file.name && latest.pageIndex == clampedPage &&
+                                latest.sourceOriginalId == sourceOriginalId
                             ) {
                                 omrState = latest.copy(progress = progress)
                             }
@@ -1212,21 +1224,28 @@ private fun GuitarScoreAppContent(
                 )
                 val latest = omrState
                 if (latest is OmrUiState.Running && latest.fileName == file.name &&
-                    latest.pageIndex == clampedPage
+                    latest.pageIndex == clampedPage && latest.sourceOriginalId == sourceOriginalId
                 ) {
-                    omrState = OmrUiState.Ready(file.name, clampedPage, pageCount, model)
+                    omrState = OmrUiState.Ready(
+                        file.name, clampedPage, pageCount, model,
+                        sourceOriginalId = sourceOriginalId,
+                    )
                 }
             } catch (e: OmrCancelledException) {
                 // 用户取消：界面已返回曲库，不再改状态。
             } catch (e: OmrTimeoutException) {
                 if (jobRef?.isActive != false) {
-                    omrState = OmrUiState.Failed(file.name, clampedPage, pageCount, e.message ?: "识别超时")
+                    omrState = OmrUiState.Failed(
+                        file.name, clampedPage, pageCount, e.message ?: "识别超时",
+                        sourceOriginalId = sourceOriginalId,
+                    )
                 }
             } catch (t: Throwable) {
                 if (jobRef?.isActive != false) {
                     omrState = OmrUiState.Failed(
                         file.name, clampedPage, pageCount,
                         t.message ?: t::class.simpleName ?: "未知错误",
+                        sourceOriginalId = sourceOriginalId,
                     )
                 }
             }
@@ -1259,24 +1278,22 @@ private fun GuitarScoreAppContent(
      * 合成成功后：一份 `mx-book-<原谱id>` 进曲库，每一页 SourceLink 都指向它，
      * 原先前几版的逐页 OMR 指法谱从曲库清掉（只是本次生成的中间页，原谱不动）。
      */
-    fun finalizeBookIfComplete(originalId: String): String? {
+    fun finalizeBookIfComplete(originalId: String, rebuild: Boolean = false): String? {
         val original = originalLibrary.entry(originalId) ?: return null
         val pageCount = original.pageCount.coerceAtLeast(1)
         val oldLinks = (0 until pageCount).map { original.linkedScoreForPage(it) }
         val existing = (0 until pageCount).map { oldLinks[it] }.firstOrNull()
-        if (existing != null && oldLinks.all { it == existing } && library.contains(existing)) {
+        if (!rebuild && existing != null && oldLinks.all { it == existing } && library.contains(existing)) {
             return existing
         }
-        val pages = (0 until pageCount).map { page ->
-            library.readRecognitionPage(originalId, page) ?: return null
-        }
-        val merged = OmrBookMerger.merge(
+        // R118：校对保存也走这里。rebuild=true 时即使整本已链接也要按当前页缓存重合成；
+        // 合并谱沿用 mx-book-<原谱id>，写回同一份曲目卡，书签与阅读位置不跟着换 id。
+        val imported = rebuildRecognitionBookInLibrary(
+            library = library,
             originalId = originalId,
-            pages = pages,
+            pageCount = pageCount,
             title = originalDisplayTitle(original.name),
         ) ?: return null
-        val xml = MusicXmlWriter.write(merged)
-        val imported = library.importScore(xml.encodeToByteArray())
         var linksOk = true
         for (page in 0 until pageCount) {
             linksOk = originalLibrary.link(originalId, imported.id, page) && linksOk
@@ -1296,7 +1313,7 @@ private fun GuitarScoreAppContent(
             val entry = library.entries().firstOrNull { it.id == imported.id } ?: return@runCatching
             ScoreDocumentBuilder.warmFingeringDisplayCache(
                 entry = entry,
-                bytes = xml.encodeToByteArray(),
+                bytes = library.readBytes(entry) ?: return@runCatching,
                 fingeringCache = library.fingeringCacheHandle(imported.id),
             )
         }
@@ -1831,10 +1848,16 @@ private fun GuitarScoreAppContent(
                     pageIndex = gate.pageIndex,
                     stopAtQualityGate = false,
                     precomputed = gate.inspection,
+                    sourceOriginalId = gate.sourceOriginalId,
                 )
             },
             onRetry = {
-                lastOmrFile?.let { startRecognition(it, activeOmr.pageIndex) }
+                lastOmrFile?.let {
+                    startRecognition(
+                        it, activeOmr.pageIndex,
+                        sourceOriginalId = activeOmr.sourceOriginalId,
+                    )
+                }
             },
             onReprocessPage = { pageIndex ->
                 if (activeOmr is OmrUiState.Ready && activeOmr.hasUnsavedChanges) {
@@ -1848,6 +1871,7 @@ private fun GuitarScoreAppContent(
                             file,
                             pageIndex,
                             stopAtQualityGate = activeOmr is OmrUiState.QualityGate,
+                            sourceOriginalId = activeOmr.sourceOriginalId,
                         )
                     }
                 }
@@ -1856,21 +1880,44 @@ private fun GuitarScoreAppContent(
                 val ready = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
                 if (ready.saving) return@ProofreadingScreen
                 val savedModel = ready.model
+                val sourceOriginalId = ready.sourceOriginalId
                 omrState = ready.copy(saving = true, saveError = null)
                 scope.launch {
                     try {
-                        val imported = withContext(Dispatchers.Default) {
-                            val xml = MusicXmlWriter.write(savedModel.score)
-                            library.importScore(xml.encodeToByteArray())
-                        }
-                        withContext(Dispatchers.Default) {
-                            val original = runCatching {
-                                originalLibrary.import(savedModel.file.name, savedModel.file.bytes)
-                            }.getOrNull()
-                            if (original != null) {
-                                // P2-9：手工保存也记录保存的是哪一页，后保存的页不覆盖前页。
-                                originalLibrary.link(original.id, imported.id, savedModel.pageIndex)
+                        var bookScoreId: String? = null
+                        if (sourceOriginalId != null) {
+                            // R118：从原谱进来的校对先写回这一页的 rqp- 缓存，整本到齐就
+                            // 无条件重合成同一份 mx-book-*；不再另存一首单页指法谱。
+                            bookScoreId = withContext(Dispatchers.Default) {
+                                val original = originalLibrary.entry(sourceOriginalId)
+                                check(original != null) { "原乐谱已不在曲库，无法更新整本指法谱" }
+                                check(savedModel.pageIndex in 0 until original.pageCount) {
+                                    "这一页已不在原乐谱中，请返回曲库重新打开"
+                                }
+                                check(
+                                    library.writeRecognitionPage(
+                                        sourceOriginalId,
+                                        savedModel.pageIndex,
+                                        savedModel.score,
+                                    ),
+                                ) { "无法保存这一页的校对结果" }
+                                finalizeBookIfComplete(sourceOriginalId, rebuild = true)
                             }
+                        } else {
+                            val imported = withContext(Dispatchers.Default) {
+                                val xml = MusicXmlWriter.write(savedModel.score)
+                                library.importScore(xml.encodeToByteArray())
+                            }
+                            withContext(Dispatchers.Default) {
+                                val original = runCatching {
+                                    originalLibrary.import(savedModel.file.name, savedModel.file.bytes)
+                                }.getOrNull()
+                                if (original != null) {
+                                    // P2-9：手工保存也记录保存的是哪一页，后保存的页不覆盖前页。
+                                    originalLibrary.link(original.id, imported.id, savedModel.pageIndex)
+                                }
+                            }
+                            bookScoreId = imported.id
                         }
                         userEntries = withContext(Dispatchers.Default) { library.entries() }
                         originalEntries = withContext(Dispatchers.Default) {
@@ -1878,14 +1925,25 @@ private fun GuitarScoreAppContent(
                         }
                         val current = omrState
                         if (current is OmrUiState.Ready &&
-                            current.fileName == ready.fileName && current.pageIndex == ready.pageIndex
+                            current.fileName == ready.fileName && current.pageIndex == ready.pageIndex &&
+                            current.sourceOriginalId == sourceOriginalId
                         ) {
-                            omrState = current.finishSave(savedModel, imported.id)
+                            omrState = when {
+                                sourceOriginalId != null && bookScoreId == null ->
+                                    // 这本书还有页没识别完：修改已进页缓存，暂时还没有可开的整本。
+                                    current.finishSavedToPageCache(savedModel)
+                                bookScoreId != null -> current.finishSave(savedModel, bookScoreId)
+                                else -> current.copy(
+                                    saving = false,
+                                    saveError = "保存失败：没有生成可打开的指法谱，请重试",
+                                )
+                            }
                         }
                     } catch (t: Throwable) {
                         val current = omrState
                         if (current is OmrUiState.Ready &&
-                            current.fileName == ready.fileName && current.pageIndex == ready.pageIndex
+                            current.fileName == ready.fileName && current.pageIndex == ready.pageIndex &&
+                            current.sourceOriginalId == sourceOriginalId
                         ) {
                             omrState = current.copy(
                                 saving = false,
@@ -2269,7 +2327,11 @@ private fun GuitarScoreAppContent(
                             omrState = null
                         }
                         is OmrPendingLeave.SwitchPage -> {
-                            startRecognition(activeOmr.model.file, pending.pageIndex)
+                            startRecognition(
+                                activeOmr.model.file,
+                                pending.pageIndex,
+                                sourceOriginalId = activeOmr.sourceOriginalId,
+                            )
                         }
                     }
                 },
@@ -2886,7 +2948,11 @@ private fun GuitarScoreAppContent(
                         val file = PickedRecognitionFile(original.name, bytes)
                         lastOmrFile = file
                         selectedOriginal = null
-                        startRecognition(file, 0, stopAtQualityGate = true)
+                        startRecognition(
+                            file, 0,
+                            stopAtQualityGate = true,
+                            sourceOriginalId = original.id,
+                        )
                     }
                 }
             },
@@ -3130,25 +3196,45 @@ private fun GuitarScoreAppContent(
                         val pageIndex = job.pageIndex
                         val pageCount = job.pageCount
                         val savedScoreId = job.scoreId
-                        omrState = OmrUiState.Running(fileName, pageIndex, pageCount, "正在载入校对页…")
+                        omrState = OmrUiState.Running(
+                            fileName, pageIndex, pageCount, "正在载入校对页…",
+                            sourceOriginalId = job.originalId,
+                        )
                         showQueue = false
                         // P0：队列只存轻量结果；打开校对时重新解码这一页，避免多页 PDF 常驻整页图。
                         val openJob = scope.launch {
                             try {
-                                val decoded = withContext(Dispatchers.Default) {
-                                    decodeRecognitionPage(job.file.bytes, job.file.name, pageIndex)
+                                val (decoded, cachedPage, openableId) = withContext(Dispatchers.Default) {
+                                    val decodedPage =
+                                        decodeRecognitionPage(job.file.bytes, job.file.name, pageIndex)
+                                    // R118：再次校对必须从上次保存的 rqp- 页缓存继续改，
+                                    // 不能拿队列里识别当时那份旧结果把已保存的修改覆盖掉。
+                                    val cached = job.originalId?.let {
+                                        library.readRecognitionPage(it, pageIndex)
+                                    }
+                                    val bookId = job.originalId?.let { originalId ->
+                                        originalLibrary.entry(originalId)?.linkedScoreForPage(pageIndex)
+                                    }
+                                    val openable = bookId?.takeIf { library.contains(it) }
+                                        ?: savedScoreId?.takeIf { library.contains(it) }
+                                    Triple(decodedPage, cached, openable)
                                 }
                                 if (!isActive) return@launch
                                 val current = omrState
                                 if (current is OmrUiState.Running &&
-                                    current.fileName == fileName && current.pageIndex == pageIndex
+                                    current.fileName == fileName && current.pageIndex == pageIndex &&
+                                    current.sourceOriginalId == job.originalId
                                 ) {
+                                    val baseModel = queued.withDecoded(decoded)
+                                    val loadedModel = cachedPage?.let { baseModel.withScore(it) } ?: baseModel
                                     omrState = OmrUiState.Ready(
                                         fileName = fileName,
                                         pageIndex = pageIndex,
                                         pageCount = pageCount,
-                                        model = queued.withDecoded(decoded),
-                                        savedScoreId = savedScoreId,
+                                        model = loadedModel,
+                                        savedScoreId = openableId,
+                                        sourceOriginalId = job.originalId,
+                                        savedToPageCache = cachedPage != null,
                                     )
                                 }
                             } catch (e: CancellationException) {
@@ -3157,11 +3243,13 @@ private fun GuitarScoreAppContent(
                                 if (!isActive) return@launch
                                 val current = omrState
                                 if (current is OmrUiState.Running &&
-                                    current.fileName == fileName && current.pageIndex == pageIndex
+                                    current.fileName == fileName && current.pageIndex == pageIndex &&
+                                    current.sourceOriginalId == job.originalId
                                 ) {
                                     omrState = OmrUiState.Failed(
                                         fileName, pageIndex, pageCount,
                                         "载入校对页失败：${t.message ?: t::class.simpleName ?: "未知错误"}",
+                                        sourceOriginalId = job.originalId,
                                     )
                                 }
                             }
@@ -3488,7 +3576,11 @@ private fun GuitarScoreAppContent(
                         val file = PickedRecognitionFile(original.name, bytes)
                         lastOmrFile = file
                         selectedOriginal = null
-                        startRecognition(file, page, stopAtQualityGate = true)
+                        startRecognition(
+                            file, page,
+                            stopAtQualityGate = true,
+                            sourceOriginalId = original.id,
+                        )
                     },
                     onOrganizePages = if (original.kind == "PDF") {
                         {

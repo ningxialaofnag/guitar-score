@@ -1,0 +1,94 @@
+package com.guitarscore.app
+
+import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.musicxml.MusicXmlScoreParser
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private class BookMemoryStore : UserScoreStore {
+    val files = linkedMapOf<String, ByteArray>()
+    override fun list(): List<String> = files.keys.sorted()
+    override fun read(id: String): ByteArray? = files[id]
+    override fun write(id: String, bytes: ByteArray): Boolean {
+        files[id] = bytes.copyOf()
+        return true
+    }
+    override fun delete(id: String): Boolean {
+        files.remove(id)
+        return true
+    }
+}
+
+private fun pageXml(pitch: String): String = """
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+      <note><pitch><step>$pitch</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>
+""".trimIndent()
+
+private fun parsedPage(pitch: String) =
+    MusicXmlScoreParser().parse(pageXml(pitch).encodeToByteArray(), ScoreFormat.MUSICXML)
+
+/**
+ * R118：校对写回隐藏页缓存后，用同一份 mx-book-<原谱id> 原地重合成。
+ * 不再因为校对一页而生成第二首单页指法谱。
+ */
+class OmrBookPersistenceTest {
+    private val originalId = "abcdef0123456789"
+
+    @Test
+    fun rebuildUsesCurrentPageCacheAndKeepsTheBookIdStable() {
+        val store = BookMemoryStore()
+        val library = UserLibrary(store)
+        assertTrue(library.writeRecognitionPage(originalId, 0, parsedPage("E")))
+        assertTrue(library.writeRecognitionPage(originalId, 1, parsedPage("A")))
+
+        val first = assertNotNull(
+            rebuildRecognitionBookInLibrary(library, originalId, 2, "两页书"),
+        )
+        assertEquals("mx-book-$originalId", first.id)
+        val firstBytes = store.files[first.id]!!
+        val firstBook = MusicXmlScoreParser().parse(firstBytes, ScoreFormat.MUSICXML)
+        assertEquals("E4", firstBook.measures[0].voices[0].events[0].pitch_name)
+        assertEquals(2, firstBook.measures.size)
+
+        // 校对把第 1 页第一个音改掉，再写回页缓存：整本必须跟着变，
+        // 但仍然是同一份曲目（id 不变、entries 仍只有 1 首）。
+        assertTrue(library.writeRecognitionPage(originalId, 0, parsedPage("F")))
+        val second = assertNotNull(
+            rebuildRecognitionBookInLibrary(library, originalId, 2, "两页书"),
+        )
+        assertEquals(first.id, second.id)
+        assertEquals(1, library.entries().size)
+        assertTrue(!firstBytes.contentEquals(store.files[second.id]!!))
+        val secondBook = MusicXmlScoreParser().parse(store.files[second.id]!!, ScoreFormat.MUSICXML)
+        assertEquals("F4", secondBook.measures[0].voices[0].events[0].pitch_name)
+        assertEquals("A4", secondBook.measures[1].voices[0].events[0].pitch_name)
+    }
+
+    @Test
+    fun missingPagesNeverPublishAHalfBook() {
+        val store = BookMemoryStore()
+        val library = UserLibrary(store)
+        assertTrue(library.writeRecognitionPage(originalId, 0, parsedPage("E")))
+
+        assertNull(rebuildRecognitionBookInLibrary(library, originalId, 2, "两页书"))
+        assertTrue(library.entries().isEmpty(), "缺第 2 页时不能先发半本书")
+
+        assertTrue(library.writeRecognitionPage(originalId, 1, parsedPage("A")))
+        val book = assertNotNull(rebuildRecognitionBookInLibrary(library, originalId, 2, "两页书"))
+        assertEquals("mx-book-$originalId", book.id)
+        assertEquals(1, library.entries().size)
+        assertEquals(1, library.readRecognitionPage(originalId, 0)!!.measures.size)
+        assertTrue(library.readRecognitionPage(originalId, 1) != null)
+    }
+}

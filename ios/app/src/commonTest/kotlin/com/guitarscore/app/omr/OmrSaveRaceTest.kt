@@ -97,6 +97,54 @@ class OmrSaveRaceTest {
     }
 
     @Test
+    fun finishSavedToPageCacheCountsAsSavedUntilARealEdit() {
+        val savedModel = model()
+        val ready = OmrUiState.Ready(
+            "page.png", 0, 2, savedModel,
+            saving = true,
+            sourceOriginalId = "original-book",
+        )
+
+        val saved = ready.finishSavedToPageCache(savedModel)
+        assertTrue(saved.savedToPageCache)
+        assertNull(saved.savedScoreId, "整本还没到齐时，不该给出一个打不开的曲谱 id")
+        assertFalse(saved.saving)
+        assertNull(saved.saveError)
+        assertFalse(saved.hasUnsavedChanges, "本页已进隐藏缓存，离开时不该再提示未保存")
+
+        // 保存期间改了内容：旧版本已写盘，当前修改仍要算未保存、可再次保存。
+        val changed = savedModel.withScore(
+            savedModel.score.copy(score_revision = savedModel.score.score_revision + 1),
+        )
+        val raced = ready.copy(model = changed).finishSavedToPageCache(savedModel)
+        assertFalse(raced.savedToPageCache)
+        assertNotNull(raced.saveError)
+        assertTrue(raced.hasUnsavedChanges)
+
+        // 再改一笔会让「已保存到页缓存」失效，保存按钮应回来。
+        val edited = saved.withEditedScore(changed.score)
+        assertFalse(edited.savedToPageCache)
+        assertTrue(edited.hasUnsavedChanges)
+
+        // 整本到齐后走 finishSave，要同时清掉页缓存标记。
+        val withBook = saved.copy(savedToPageCache = true).finishSave(savedModel, "mx-book-original-book")
+        assertEquals("mx-book-original-book", withBook.savedScoreId)
+        assertFalse(withBook.savedToPageCache)
+        assertFalse(withBook.hasUnsavedChanges)
+    }
+
+    @Test
+    fun queuedPageReopensFromTheSavedPageCacheInsteadOfTheOriginalRecognition() {
+        val original = model()
+        val queued = original.withoutDecoded()
+        val decoded = DecodedPageImage(StubImageBitmap(), 1, 1, ByteArray(3))
+        val savedEdit = original.score.copy(score_revision = original.score.score_revision + 1)
+
+        val reopened = queued.withDecoded(decoded).withScore(savedEdit)
+        assertEquals(savedEdit, reopened.score, "再次校对必须看到上次保存的修改，而不是队列里的旧稿")
+    }
+
+    @Test
     fun queuedResultKeepsProofButRebuildsTheDecodedPageOnOpen() {
         val original = model()
         val queued = original.withoutDecoded()

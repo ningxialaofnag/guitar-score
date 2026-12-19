@@ -218,6 +218,10 @@ internal fun ProofreadingScreen(
                     if (state is OmrUiState.Ready) {
                         if (state.savedScoreId != null) {
                             PillButton("打开曲谱", enabled = true, onClick = { onOpenSaved(state.savedScoreId) })
+                        } else if (state.savedToPageCache) {
+                            // R118：本页已写进隐藏页缓存，这本书还有页没识别完；
+                            // 先不让「打开曲谱」指向尚不存在的整本，也不要再显示保存按钮。
+                            PillButton("本页已保存", enabled = false, onClick = {})
                         } else {
                             val unresolved = state.model.issues.count {
                                 it.severity == IssueSeverity.ERROR && issueKey(it) !in state.acknowledged

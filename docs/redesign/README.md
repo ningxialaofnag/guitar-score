@@ -793,8 +793,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-175 | P1 | 整本按页识别队列只活在进程内存（R110/R111 已写明「杀进程/退后台会停」）：开始识别 14 页或 219 页后 App 被系统回收/误划掉/崩溃，再打开无队列、无进度、不会接着识别；已写好的页缓存虽在，却要再触发验收入口才能收尾。 | 新增 `GSQ1` 本机偏好待续任务（只存 `originalId`/名/页码/页数/状态 Q/R/F/失败消息，不存结果、进度或文件字节）；只编码排队/识别中/失败待重试且原始页字节非空的任务，完成/取消后清空键；`restorePendingRecognitionQueue` 启动时按归档原谱与实际页缓存对账：缺页恢复排队并自动续跑、已有页缓存跳过、整本已齐未合并补合并、失败页保留需手动重试、删除/读不到的跳过；`recognitionQueueRestored` 前不回写空队列，`--queue-demo` 不持久化；`--recognize-originals` 去重不重复入队。iOS NSUserDefaults / Android SharedPreferences / JVM 内存实现同步，不进 `.gsbk`。 | 终版 release 模拟器 XCUITest（iPad Pro 13-inch M5，iPadOS 26.5）：单页夹具识别到 35% 时 `app.terminate()`，**普通启动不传批量标志不点按钮**，曲库顶部自动出现「识别中 1/1 页 · 30%」→「整本识别完成…已生成一份 1 页指法谱」；再启动无幽灵条；续跑生成整本可开（仍有 48 音排不出指法提示）：[杀前队列](assets/ios-r117-01-queue-before-kill.png) → [重启自动续跑](assets/ios-r117-02-relaunch-queue-resumed.png) → [续跑完成](assets/ios-r117-03-resumed-recognition-complete.png) → [再启动无幽灵](assets/ios-r117-04-second-relaunch-no-ghost.png) → [生成的整本可开](assets/ios-r117-05-resumed-book-opens.png)。**1 test / 0 失败 / 40.709 s**；新增 `RecognitionQueuePersistenceTest` 6 条（多页对账只由纯逻辑覆盖，未实跑多页中途杀），定向 14/0；app **90 / 759**、全仓 **252 / 2152** 0 失败；arm64 / Android 编译通过，release 重编 254 s。测试夹具与文档已从模拟器清理还原；见 [R117.md](R117.md)。 |
 
+### 3.101 R118 校对保存回到整本：改一页不再另存碎片，再次校对接着改
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-176 | P1 | R112 的整本合并只改了识别入队链路；识别队列「校对」保存仍把当前页 `importScore` 成新单页并把该页链接改指过去，一本书拆回整本 + 单页两份卡。队列任务还保留识别当时的旧结果：保存后再次点「校对」又看到改前错误，第二次保存会覆盖第一次修改。 | 给 `OmrUiState` 全状态带 `sourceOriginalId`（原谱查看器识别/识别此页、重试、换页与队列校对都传）；有原谱上下文时保存先写回该页 `rqp-` 缓存，再经新 `rebuildRecognitionBookInLibrary` + `finalizeBookIfComplete(rebuild=true)` 无条件重合成同一份 `mx-book-<原谱id>`，重链全书页并重算展示快照，不再生成单页曲目。未齐页只存 `savedToPageCache` 并显示「本页已保存」；队列再次校对读已保存页缓存恢复问题与谱面，不从旧 `job.result` 回滚。 | 终版 release 模拟器从队列补识别第 14 页：改前 [1 处过拍错误](assets/ios-r118-02-proofreading-before-edit.png) → [删掉多出一拍的低音](assets/ios-r118-05-after-delete-issue-fixed.png) → [保存](assets/ios-r118-06-after-save.png) → [返回曲库仍只有一张整本](assets/ios-r118-07-library-one-book.png) → [再次校对直接未发现问题](assets/ios-r118-08-reopened-saved-edit.png) → [打开重合成整本](assets/ios-r118-09-open-rebuilt-book.png) → 杀进程再开仍可打开。**1 test / 0 失败 / 56.473 s**；磁盘实读只有 14 份 `rqp-` + 1 份 `mx-book-*`，links 14 条全指同一本，第 5 小节 7→6 个 note、时长 1920→1440 tick，整本 SHA 改变而 id 不变；新增 4 条单测，app **91/763**、全仓 **253/2156** 0 失败，Android/iOS 编译通过；保存等待约 11.4 秒未优化。见 [R118.md](R118.md) |
+
 ## 4. 下一步
 
+- R118（**校对保存写回整本页缓存并原地重合并**：改一页不再另存单页碎片；再次校对从已保存页缓存继续，整本 id 与书签/阅读位置不变；模拟器真实删音、保存、重开、杀进程再开；1 test / 0 失败 / 56.473 s；app 91/763、全仓 253/2156 0 失败；见 [R118.md](R118.md)）
 - R117（**未完成识别队列跨重启续跑**：杀掉 App 后普通启动自动接着识别；`GSQ1` 只存未完成原始页、与页缓存对账跳过已识别并补合并整本、完成即清；终版 release XCUITest 1 test / 0 失败 / 40.709 s；app 90/759、全仓 252/2152 0 失败；见 [R117.md](R117.md)）
 
 - R116（**整本 OMR 识别收尾时预热只读快照**：合并完成前算好 R115 `GSFC1`；硬书第一次真实点卡 14.55→1.51 秒，收尾多 14.46 秒；同 74 音提示与同像素；app 89/753、jvmTest 251/2146）：[R116.md](R116.md)
