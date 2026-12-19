@@ -114,10 +114,37 @@ class SoftCostModel(
      * 不放进这里，避免相同弦品签名但不同泛音语义的落位互相污染。
      */
     private val tensionCostCache = HashMap<String, TensionCost>()
-    private val fingerStateCache = HashMap<String, List<FingerState>>()
+    private val fingerStateCache = HashMap<String, FingerStates>()
+    private val commonPatternTotalCache = HashMap<String, Double>()
+    private val usedStringsMaskCache = HashMap<String, Int>()
+
+    /**
+     * R122：束搜索里同一个目标手型会在同一事件/语境下被每个前驱手型反复评估
+     * 静态空弦项。此项只依赖「目标手型 + 目标事件语境」，与来源手型无关；按当前
+     * 上下文对象分隔缓存（求解器为每个事件保存同一个语境实例，换事件即清空）。
+     * 只缓存不带明细的总价路径；完整 [evaluateShape]/[evaluateTransition] 仍逐次
+     * 生成明细。语境对象按不可变使用。
+     */
+    private var openStringContextOwner: SoftCostEventContext? = null
+    private val openStringCostCache = HashMap<String, Double>()
 
     private fun tensionOf(shape: HandShape): TensionCost =
         tensionCostCache.getOrPut(shape.signature) { tensionModel.costOf(shape) }
+
+    private fun commonPatternCostTotal(shape: HandShape): Double =
+        commonPatternTotalCache.getOrPut(shape.signature) {
+            commonPatternCost(tensionOf(shape), shape, null)
+        }
+
+    private fun openStringCostTotal(shape: HandShape, context: SoftCostEventContext): Double {
+        if (openStringContextOwner !== context) {
+            openStringContextOwner = context
+            openStringCostCache.clear()
+        }
+        return openStringCostCache.getOrPut(shape.signature) {
+            openStringCost(shape, context, null)
+        }
+    }
 
     /**
      * 评估**单个手型**的静态三项（伸展、空弦、常用指型）。
@@ -353,8 +380,8 @@ class SoftCostModel(
     ): Double {
         val tension = tensionOf(shape)
         val stretch = weights.stretch * stretchCost(tension, shape, null)
-        val open = weights.openString * openStringCost(shape, context, null)
-        val common = weights.commonPattern * commonPatternCost(tension, shape, null)
+        val open = weights.openString * openStringCostTotal(shape, context)
+        val common = weights.commonPattern * commonPatternCostTotal(shape)
         // 求和顺序与 FingeringCostBreakdown.total 一致（move/stretch/hold/melody/righthand/barre/position），
         // 保证与 evaluateShape 的结果逐位相同。
         return 0.0 + stretch + 0.0 + 0.0 + 0.0 + common + open
@@ -404,7 +431,7 @@ class SoftCostModel(
             route = openStringContext,
             details = null,
         )
-        val common = weights.commonPattern * commonPatternCost(tension, to.shape, null)
+        val common = weights.commonPattern * commonPatternCostTotal(to.shape)
         val baseShift = shiftCost(assessment, null)
         val shift = weights.shift * (baseShift + trendCost(assessment, baseShift, trend, null))
         val retention = weights.retention * retentionCost(from.shape, to.shape, null)
@@ -614,7 +641,12 @@ class SoftCostModel(
         route: OpenStringRouteContext?,
         details: MutableList<SoftCostDetail>?,
     ): Double {
-        val raw = openStringCost(to, toContext, details) +
+        val staticOpen = if (details == null) {
+            openStringCostTotal(to, toContext)
+        } else {
+            openStringCost(to, toContext, details)
+        }
+        val raw = staticOpen +
             openStringDamping(from, to, details) +
             openStringRouteCost(from, to, route, details)
         return max(0.0, raw)
@@ -841,14 +873,23 @@ class SoftCostModel(
         // 泛音的实际发声音高不等于按弦位置的音高，不能用「同音高有没有空弦」来算
         // 机会成本；泛音本身也不是可用空弦替代的普通按法。
         if (placement.candidate.harmonicNode != null) return false
-        val usedStrings = shape.placements.map { it.stringNumber }.toSet()
-        val barre = shape.barre
-        return fretboard.positionsFor(placement.candidate.midi).any { position ->
-            position.isOpen &&
-                position.stringNumber != placement.stringNumber &&
-                position.stringNumber !in usedStrings &&
-                (barre == null || !barre.covers(position.stringNumber))
+        val usedStrings = usedStringsMaskCache.getOrPut(shape.signature) {
+            var mask = 0
+            for (item in shape.placements) mask = mask or (1 shl item.stringNumber)
+            mask
         }
+        val barre = shape.barre
+        for (position in fretboard.positionsFor(placement.candidate.midi)) {
+            if (
+                position.isOpen &&
+                position.stringNumber != placement.stringNumber &&
+                (usedStrings and (1 shl position.stringNumber)) == 0 &&
+                (barre == null || !barre.covers(position.stringNumber))
+            ) {
+                return true
+            }
+        }
+        return false
     }
 
     /**
@@ -952,13 +993,12 @@ class SoftCostModel(
         val parameters = rules.retention
         val fromFingers = fingerStates(from)
         val toFingers = fingerStates(to)
-        val toByFinger = toFingers.associateBy { it.finger }
-        val seen = HashSet<LeftFinger>()
+        var seenMask = 0
         var total = 0.0
 
-        for (source in fromFingers) {
-            seen += source.finger
-            val target = toByFinger[source.finger]
+        for (source in fromFingers.states) {
+            seenMask = seenMask or (1 shl source.finger.number)
+            val target = toFingers.byNumber[source.finger.number]
             if (target == null) {
                 total += parameters.perRelease
                 if (details != null) {
@@ -1011,8 +1051,8 @@ class SoftCostModel(
             }
         }
 
-        for (target in toFingers) {
-            if (target.finger in seen) continue
+        for (target in toFingers.states) {
+            if ((seenMask and (1 shl target.finger.number)) != 0) continue
             total += parameters.perNewPress
             if (details != null) {
                 details += SoftCostDetail(
@@ -1028,7 +1068,7 @@ class SoftCostModel(
             }
         }
 
-        if (fromFingers.isEmpty() && toFingers.isEmpty() && details != null) {
+        if (fromFingers.states.isEmpty() && toFingers.states.isEmpty() && details != null) {
             details += SoftCostDetail(
                 item = SoftCostItem.RETENTION,
                 subKind = "none",
@@ -1208,7 +1248,13 @@ class SoftCostModel(
         val strings: List<Int>,
     )
 
-    private fun fingerStates(shape: HandShape): List<FingerState> =
+    /** 按手型签名缓存的手指状态，及按编号 1..4 的 O(1) 查找表。 */
+    private class FingerStates(
+        val states: List<FingerState>,
+        val byNumber: Array<FingerState?>,
+    )
+
+    private fun fingerStates(shape: HandShape): FingerStates =
         fingerStateCache.getOrPut(shape.signature) {
             val stringsByFinger = LinkedHashMap<Int, MutableList<Int>>()
             val fretByFinger = HashMap<Int, Int>()
@@ -1217,13 +1263,16 @@ class SoftCostModel(
                 stringsByFinger.getOrPut(finger.number) { mutableListOf() }.add(stop.stringNumber)
                 fretByFinger[finger.number] = stop.fret
             }
-            stringsByFinger.keys.sorted().map { number ->
+            val states = stringsByFinger.keys.sorted().map { number ->
                 FingerState(
                     finger = LeftFinger.ofNumber(number),
                     fret = fretByFinger.getValue(number),
                     strings = stringsByFinger.getValue(number).sorted(),
                 )
             }
+            val byNumber = arrayOfNulls<FingerState>(5)
+            for (state in states) byNumber[state.finger.number] = state
+            FingerStates(states, byNumber)
         }
 
     private fun minStringDistance(a: List<Int>, b: List<Int>): Int {

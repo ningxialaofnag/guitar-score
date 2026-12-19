@@ -249,18 +249,15 @@ class RightHandAssigner(
         val next = ArrayList<Node>(candidates.size)
         for (candidate in candidates) {
             if (previous.isEmpty()) {
-                val breakdown = costModel.cost(
+                val stepCost = costModel.costTotal(
                     previous = null,
                     current = candidate,
                     melodyFingerBefore = RightHandCostModel.NO_MELODY_FINGER,
                     cycle = cycle,
                 )
-                val stepCost = breakdown.weighted(options.weights)
                 next += Node(
                     choice = candidate,
                     cost = stepCost,
-                    stepCost = stepCost,
-                    breakdown = breakdown,
                     previous = null,
                     melodySegmentIndex = if (mark != null) mark.segmentIndex else NO_SEGMENT,
                     melodyFinger = candidate.melodyFinger,
@@ -269,33 +266,26 @@ class RightHandAssigner(
             }
             var best: Node? = null
             var bestCost = Double.MAX_VALUE
-            var bestStep = 0.0
-            var bestBreakdown: RightHandCost = RightHandCost.ZERO
             for (state in previous) {
                 // 只有还在同一个轮指段里，「上一个旋律音」才有效；换段就当没拨过。
                 val sameSegment = mark != null && state.melodySegmentIndex == mark.segmentIndex
                 val melodyBefore =
                     if (sameSegment) state.melodyFinger else RightHandCostModel.NO_MELODY_FINGER
-                val breakdown = costModel.cost(
+                val transition = costModel.costTotal(
                     previous = state.choice,
                     current = candidate,
                     melodyFingerBefore = melodyBefore,
                     cycle = cycle,
                 )
-                val transition = breakdown.weighted(options.weights)
                 val total = state.cost + transition
                 if (total < bestCost) {
                     bestCost = total
-                    bestStep = transition
                     best = state
-                    bestBreakdown = breakdown
                 }
             }
             next += Node(
                 choice = candidate,
                 cost = bestCost,
-                stepCost = bestStep,
-                breakdown = bestBreakdown,
                 previous = best,
                 // 非旋律音事件：段号与「上一个旋律音手指」全部沿用前一个状态，
                 // 这样低音插在旋律音之间时轮指相位不会丢（见类注释的 Viterbi 说明）。
@@ -337,8 +327,26 @@ class RightHandAssigner(
             val stroke = choice.stroke
             val mark = detection.markOf(strokeIndex)
             val cycle = mark?.let { detection.segments[it.segmentIndex].cycle }
-            val cost = node.breakdown
-            val weighted = node.stepCost
+            // DP 只算加权总数；只有真正留下的路径才补一次六项明细与解释。
+            // melodyFingerBefore 必须与 advance 选这条转移时的状态相同：
+            // 同一轮指段的上一节点携带「上一个旋律音手指」，换段清空。
+            val previousNode = if (strokeIndex == 0) null else path[strokeIndex - 1]
+            val melodyBefore = if (
+                mark != null &&
+                previousNode != null &&
+                previousNode.melodySegmentIndex == mark.segmentIndex
+            ) {
+                previousNode.melodyFinger
+            } else {
+                RightHandCostModel.NO_MELODY_FINGER
+            }
+            val cost = costModel.cost(
+                previous = previousNode?.choice,
+                current = choice,
+                melodyFingerBefore = melodyBefore,
+                cycle = cycle,
+            )
+            val weighted = cost.weighted(options.weights)
             cumulative += weighted
             val fingers = LinkedHashMap<String, RightHandFinger>()
             for ((noteIndex, note) in stroke.notes.withIndex()) {
@@ -478,10 +486,6 @@ class RightHandAssigner(
         val choice: StrokeChoice,
         /** 到本事件为止的累计加权代价。 */
         val cost: Double,
-        /** 本事件本身的加权代价（= 累计 - 前一状态累计）。 */
-        val stepCost: Double,
-        /** 本事件的六项代价与明细；报告用，与 DP 实际用的完全同一个对象。 */
-        val breakdown: RightHandCost,
         val previous: Node?,
         /** 本事件若在轮指段内，段号；否则 [NO_SEGMENT]。 */
         val melodySegmentIndex: Int,

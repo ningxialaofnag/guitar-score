@@ -177,10 +177,33 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
         current: StrokeChoice,
         melodyFingerBefore: Int = NO_MELODY_FINGER,
         cycle: List<RightHandFinger>? = null,
+    ): RightHandCost = evaluate(previous, current, melodyFingerBefore, cycle, ArrayList())
+
+    /**
+     * DP 转移用的快速路径：与 `cost(...).weighted(weights)` 逐位相同，但不生成
+     * 说明字符串和明细对象。
+     *
+     * 束搜索每步最多比较几十×几十个（前状态、当前指法）组合，真正留在最优路径上的
+     * 只有一条；若每个候选转移都构造 `RightHandCostDetail`、`buildString` 与用
+     * `indexOfFirst` 拼说明，绝大多数工作会随落选状态一起丢掉。这里与 [cost] 共用
+     * 同一个 `evaluate`，只是不传明细容器，避免维护两套公式。
+     */
+    fun costTotal(
+        previous: StrokeChoice?,
+        current: StrokeChoice,
+        melodyFingerBefore: Int = NO_MELODY_FINGER,
+        cycle: List<RightHandFinger>? = null,
+    ): Double = evaluate(previous, current, melodyFingerBefore, cycle, null).weighted(weights)
+
+    private fun evaluate(
+        previous: StrokeChoice?,
+        current: StrokeChoice,
+        melodyFingerBefore: Int,
+        cycle: List<RightHandFinger>?,
+        details: MutableList<RightHandCostDetail>?,
     ): RightHandCost {
         val stroke = current.stroke
         val fingers = current.fingers
-        val details = ArrayList<RightHandCostDetail>()
 
         // 1) 分工
         var affinity = 0.0
@@ -188,7 +211,7 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
             val finger = RightHandFinger.ofOrder(fingers[index])
             val value = affinity(note.stringNumber, finger)
             affinity += value
-            if (value > EPSILON) {
+            if (value > EPSILON && details != null) {
                 details += RightHandCostDetail(
                     item = RightHandCostItem.AFFINITY,
                     description = "$finger 弹 ${note.stringNumber} 弦不是该弦的常规分工",
@@ -217,7 +240,7 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
                     val samePitch = previousNote.fret == note.fret
                     val value = repeat(currentFinger, note.stringNumber, samePitch)
                     repeatSum += value
-                    if (value > EPSILON) {
+                    if (value > EPSILON && details != null) {
                         details += RightHandCostDetail(
                             item = RightHandCostItem.REPEAT,
                             description = buildString {
@@ -233,7 +256,7 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
                 } else {
                     val value = alternation(previousFinger, currentFinger)
                     alternationSum += value
-                    if (value > EPSILON) {
+                    if (value > EPSILON && details != null) {
                         details += RightHandCostDetail(
                             item = RightHandCostItem.ALTERNATION,
                             description = "$previousFinger → $currentFinger 在 " +
@@ -264,7 +287,7 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
                 // 「跳」——距离 ≥2 才有手感，距离 5（1 弦↔6 弦）才是满代价。
                 val value = ((distance - 1).toDouble() / (MAX_STRING_DISTANCE - 1)).coerceIn(0.0, 1.0)
                 travelSum += value
-                if (value > EPSILON) {
+                if (value > EPSILON && details != null) {
                     details += RightHandCostDetail(
                         item = RightHandCostItem.TRAVEL,
                         description = "$finger 从 ${previousNote.stringNumber} 弦移到 " +
@@ -279,7 +302,7 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
 
         // 5) 指序交叉（事件内）
         val crossed = crossed(stroke, fingers)
-        if (crossed > EPSILON) {
+        if (crossed > EPSILON && details != null) {
             details += RightHandCostDetail(
                 item = RightHandCostItem.CROSSED,
                 description = "本事件里指序与弦序反向，手指互相挡路",
@@ -294,7 +317,7 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
             val finger = RightHandFinger.ofOrder(fingers[current.melodyNoteIndex])
             val value = tremoloDeviation(cycle, melodyFingerBefore, finger)
             tremolo = value
-            if (value > EPSILON) {
+            if (value > EPSILON && details != null) {
                 details += RightHandCostDetail(
                     item = RightHandCostItem.TREMOLO,
                     description = "轮指段里 $finger 不在 a-m-i 循环的下一拍上",
@@ -312,7 +335,7 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
             travel = if (previous == null) 0.0 else travelSum / count,
             crossed = crossed,
             tremolo = tremolo,
-            details = details,
+            details = details ?: emptyList(),
         )
     }
 

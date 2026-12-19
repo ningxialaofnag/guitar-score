@@ -809,6 +809,63 @@ class SoftCostModelTest {
         )
     }
 
+    @Test
+    fun cachedOpenStringCostsMatchFreshModelsAcrossContextsAndRoutes() {
+        // R122：按目标手型+当前语境缓存的无明细空弦总价，不能在换语境、换路线或
+        // 换前后手型后复用旧结果；与新建模型的完整快路径逐位比对。
+        val shared = SoftCostModel()
+        val from = t0201Step(singleNoteShape(1, 7), onsetMs = 0.0)
+        val targets = listOf(
+            t0201Step(openStringShape(1), onsetMs = 2_000.0),
+            t0201Step(openStringShape(5), onsetMs = 2_000.0),
+            t0201Step(cMajorShape(), onsetMs = 2_000.0),
+        )
+        val contexts = listOf(
+            SoftCostEventContext.NONE,
+            SoftCostEventContext(roles = listOf(VoiceRole.MELODY)),
+            SoftCostEventContext(roles = listOf(VoiceRole.BASS)),
+            SoftCostEventContext(roles = listOf(VoiceRole.MELODY), longNotes = setOf(0)),
+        )
+        val routes = listOf(
+            null,
+            OpenStringRouteContext(fromMelodyNoteIndex = 0, toMelodyNoteIndex = 0),
+            OpenStringRouteContext(
+                fromMelodyNoteIndex = 0,
+                toMelodyNoteIndex = 0,
+                samePhrase = false,
+            ),
+        )
+        var sawDifferentContexts = false
+        for (target in targets) {
+            val assessment = shared.hardConstraints.checkTransition(from, target).shift
+            var previous: Double? = null
+            for (context in contexts) {
+                for (route in routes) {
+                    val fresh = SoftCostModel().evaluateTransitionTotal(
+                        from, target, assessment,
+                        toContext = context,
+                        openStringContext = route,
+                    )
+                    val cached = shared.evaluateTransitionTotal(
+                        from, target, assessment,
+                        toContext = context,
+                        openStringContext = route,
+                    )
+                    assertEquals(fresh, cached, 0.0)
+                    val detailed = shared.evaluateTransition(
+                        from, target, assessment,
+                        toContext = context,
+                        openStringContext = route,
+                    )
+                    assertEquals(detailed.total, cached, 0.0)
+                    if (previous != null && previous != cached) sawDifferentContexts = true
+                    previous = cached
+                }
+            }
+        }
+        assertTrue(sawDifferentContexts, "测试语境必须真的改变空弦代价，否则没有验证到缓存隔离")
+    }
+
     // ── 测试用和弦 ────────────────────────────────────────────────────────
 
     /** A 小调开放和弦 x02210：5:0 / 4:2⓶ / 3:2⓷ / 2:1⓵ / 1:0。 */

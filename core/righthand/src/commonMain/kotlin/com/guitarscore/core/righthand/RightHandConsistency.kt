@@ -60,13 +60,22 @@ class RightHandConsistency {
         }
 
         // 3) 空弦与按弦在时间上重叠 = 物理不可能。
+        // 先按弦号分桶再查：只有同弦的按弦音才可能冲突。原先每个空弦音都扫全曲
+        // 所有音，硬书 4804 音 × 3 候选的多轮后置检查因此做了大量无用的跨弦比较。
+        // 桶内仍保持输入顺序，违规的次序与逐条全表扫描完全一致。
         val allNotes = input.strokes.flatMap { it.notes }
+        val stoppedByString = Array<MutableList<RightHandNote>?>(7) { null }
+        for (note in allNotes) {
+            if (note.isOpenString) continue
+            val bucket = stoppedByString[note.stringNumber]
+                ?: ArrayList<RightHandNote>().also { stoppedByString[note.stringNumber] = it }
+            bucket += note
+        }
         for (open in allNotes) {
             if (!open.isOpenString) continue
-            for (other in allNotes) {
+            val candidates = stoppedByString[open.stringNumber] ?: continue
+            for (other in candidates) {
                 if (other.noteId == open.noteId) continue
-                if (other.stringNumber != open.stringNumber) continue
-                if (other.isOpenString) continue
                 if (!overlaps(open, other)) continue
                 violations += RightHandViolation(
                     code = RightHandViolation.OPEN_STRING_CONFLICT,
