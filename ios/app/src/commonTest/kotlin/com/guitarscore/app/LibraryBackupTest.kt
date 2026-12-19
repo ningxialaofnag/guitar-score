@@ -17,6 +17,8 @@ import com.guitarscore.app.tuner.decodeTunerPreferences
 import com.guitarscore.app.tuner.encodeTunerPreferences
 import com.guitarscore.contract.Strictness
 import com.guitarscore.core.layout.AnnotationLevel
+import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -124,6 +126,10 @@ class LibraryBackupTest {
             originals = listOf(
                 BackupOriginal("orig 1", "扫描 谱 (1).png", byteArrayOf(9, 8, 7)),
             ),
+            proofreadingPages = listOf(
+                BackupProofreadingPage("orig-1", 0, byteArrayOf(4, 5, 6)),
+                BackupProofreadingPage("orig-1", 12, "edited page".encodeToByteArray()),
+            ),
             links = mapOf("orig 1" to "mx-1", "orig 1#2" to "mx-2"),
             annotations = listOf(
                 BackupAnnotation("mx-1", "MSA1\nscore mx-1\n"),
@@ -184,6 +190,10 @@ class LibraryBackupTest {
         assertEquals("扫描 谱 (1).png", decoded.originals.single().name)
         assertEquals("orig 1", decoded.originals.single().id)
         assertTrue(decoded.originals.single().bytes.contentEquals(byteArrayOf(9, 8, 7)))
+        assertEquals(listOf(0, 12), decoded.proofreadingPages.map { it.pageIndex })
+        assertEquals("orig-1", decoded.proofreadingPages.first().originalId)
+        assertTrue(decoded.proofreadingPages.first().bytes.contentEquals(byteArrayOf(4, 5, 6)))
+        assertEquals("edited page", decoded.proofreadingPages.last().bytes.decodeToString())
         assertEquals(mapOf("orig 1" to "mx-1", "orig 1#2" to "mx-2"), decoded.links)
         assertEquals("MSA1\nscore mx-1\n", decoded.annotations.single().text)
         assertEquals("full", decoded.settings.annotationLevelWire)
@@ -308,6 +318,19 @@ class LibraryBackupTest {
         assertNull(LibraryBackup.decode("GSBK1\nFINGERING YQ== !!!\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nFINGERING YQ== YQ== extra\n".encodeToByteArray()))
         assertNull(LibraryBackup.decode("GSBK1\nFINGERING YQ== YQ==\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPROOFREADPAGE b3JpZw== -1 AQ==\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPROOFREADPAGE b3JpZw== x AQ==\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPROOFREADPAGE b3JpZw== 0\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPROOFREADPAGE b3JpZw== 0 !!!\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPROOFREADPAGE b3JpZw== 0 AQ== extra\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPROOFREADPAGE b3JpZw== 0 \n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nPROOFREADPAGE YmFkIGlk 0 AQ==\n".encodeToByteArray()))
+        assertNull(
+            LibraryBackup.decode(
+                ("GSBK1\nPROOFREADPAGE b3JpZw== 0 AQ==\n" +
+                    "PROOFREADPAGE b3JpZw== 0 Ag==\n").encodeToByteArray(),
+            ),
+        )
         assertNull(
             LibraryBackup.decode(
                 "GSBK1\nAUDIO YQ== YQ== - AQ==\nAUDIO YQ== YQ== - Ag==\n".encodeToByteArray(),
@@ -1689,6 +1712,119 @@ class LibraryBackupTest {
         val afterLegacy = decodeMetronomeScoreSettings(restoreSettings.loadMetronomeScoreSettings())
         assertEquals(second, afterLegacy[mappedId])
         assertEquals(MetronomeSpec(bpm = 66, beatsPerBar = 3), afterLegacy["local-only"])
+    }
+
+    @Test
+    fun r131ProofreadingPagesAreCollectedRestoredAndCanRebuildTheBook() {
+        val sampleBytes = readBundledAsset(
+            BundledLibrary.assetPath(BundledLibrary.entries.first()),
+        )!!
+        val sample = MusicXmlScoreParser().parse(sampleBytes, ScoreFormat.MUSICXML)
+        val originalStore = BackupMemoryOriginalStore()
+        val originalLibrary = OriginalLibrary(originalStore)
+        val original = originalLibrary.import("八首小品合集.pdf", byteArrayOf(1, 2, 3, 4))
+        val pageIndex = 0
+        val editedPage = sample.copy(
+            score_id = recognitionPageScoreId(original.id, pageIndex),
+            meta = sample.meta.copy(source_note = "校对保存稿：已改第 5 小节的过拍低音"),
+        )
+        val sourceStore = BackupMemoryUserStore()
+        val library = UserLibrary(sourceStore)
+        assertTrue(library.writeRecognitionPage(original.id, pageIndex, editedPage))
+        // 没有对应原谱的孤儿页缓存不能混进备份。
+        assertTrue(
+            library.writeRecognitionPage(
+                "ghost-original",
+                pageIndex,
+                editedPage.copy(score_id = recognitionPageScoreId("ghost-original", pageIndex)),
+            ),
+        )
+
+        val collected = LibraryBackup.collect(
+            library = library,
+            originalLibrary = originalLibrary,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = InMemoryScoreAnnotationSettings(),
+        )
+        assertEquals(1, collected.proofreadingPages.size)
+        assertEquals(original.id, collected.proofreadingPages.single().originalId)
+        assertEquals(pageIndex, collected.proofreadingPages.single().pageIndex)
+        val decoded = assertNotNull(LibraryBackup.decode(LibraryBackup.encode(collected)))
+        assertEquals(1, decoded.proofreadingPages.size)
+        assertTrue(decoded.proofreadingPages.single().bytes.contentEquals(collected.proofreadingPages.single().bytes))
+
+        val restoredStore = BackupMemoryUserStore()
+        val restoredLibrary = UserLibrary(restoredStore)
+        val restoredOriginalLibrary = OriginalLibrary(BackupMemoryOriginalStore())
+        // 恢复不删除备份未提到的本机页：先放一页第 10 页（索引 9）的本地稿。
+        assertTrue(
+            restoredLibrary.writeRecognitionPage(
+                original.id,
+                9,
+                editedPage.copy(score_id = recognitionPageScoreId(original.id, 9)),
+            ),
+        )
+        val report = LibraryBackup.restore(
+            bundle = decoded,
+            library = restoredLibrary,
+            originalLibrary = restoredOriginalLibrary,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = InMemoryScoreAnnotationSettings(),
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.proofreadingPages)
+        assertEquals(1, report.originals)
+        val restoredId = restoredOriginalLibrary.entries().single().id
+        assertEquals(original.id, restoredId, "原谱按内容哈希 id 恢复，页缓存仍挂在同一份原谱上")
+        assertEquals(
+            "校对保存稿：已改第 5 小节的过拍低音",
+            assertNotNull(restoredLibrary.readRecognitionPage(restoredId, pageIndex)).meta.source_note,
+        )
+        assertTrue(
+            restoredStore.read(recognitionPageScoreId(restoredId, pageIndex))!!
+                .contentEquals(sourceStore.read(recognitionPageScoreId(original.id, pageIndex))!!),
+            "恢复后的校对页应与备份时的页面字节一致",
+        )
+        assertNotNull(
+            restoredLibrary.readRecognitionPage(restoredId, 9),
+            "备份未提到的本机校对页不能被恢复流程删掉",
+        )
+        assertEquals(null, restoredLibrary.readRecognitionPage("ghost-original", pageIndex))
+        assertTrue(restoredLibrary.hasAllRecognitionPagesFor(restoredId, 1))
+        val rebuilt = assertNotNull(
+            rebuildRecognitionBookInLibrary(
+                library = restoredLibrary,
+                originalId = restoredId,
+                pageCount = 1,
+                title = "八首小品合集",
+            ),
+        )
+        assertEquals("mx-book-$restoredId", rebuilt.id)
+    }
+
+    @Test
+    fun r131BadProofreadingPageOnRestoreIsReportedWithoutStoppingEverythingElse() {
+        val originalStore = BackupMemoryOriginalStore()
+        val original = OriginalLibrary(originalStore).import("原谱.pdf", byteArrayOf(7, 8, 9))
+        val bundle = BackupBundle(
+            originals = listOf(BackupOriginal(original.id, "原谱.pdf", byteArrayOf(7, 8, 9))),
+            proofreadingPages = listOf(
+                BackupProofreadingPage(original.id, 0, "not musicxml".encodeToByteArray()),
+                BackupProofreadingPage(original.id, 1, byteArrayOf()),
+            ),
+        )
+        val report = LibraryBackup.restore(
+            bundle,
+            UserLibrary(BackupMemoryUserStore()),
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            InMemoryScoreAnnotationSettings(),
+        )
+        assertFalse(report.ok)
+        assertEquals(0, report.proofreadingPages)
+        assertEquals(1, report.originals)
+        assertEquals(2, report.errors.size)
+        assertFalse(original.id.isEmpty())
     }
 
 }

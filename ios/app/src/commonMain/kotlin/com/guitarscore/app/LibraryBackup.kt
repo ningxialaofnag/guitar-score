@@ -35,6 +35,8 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - R74：原谱按页记住的页内段落（ORIGSCROLL）；旧备份缺这项时保留本机原谱段落。
  * - R93：指法谱按页记住的页内段落（READSCROLL）；旧备份缺这项时保留本机指法谱段落。
  * - R95：按曲分别记住的节拍器速度与拍号（METROSCORE）；旧备份缺这项时保留本机记录。
+ * - R131：原谱名下已保存的校对页（PROOFREADPAGE）。R118 后它是校对修改的底稿，
+ *   不再是可丢的临时缓存；旧备份缺这项时保留本机页缓存。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -92,6 +94,13 @@ object LibraryBackup {
         for (original in bundle.originals) {
             appendLine(
                 "ORIGINAL ${b64(original.id)} ${b64(original.name)} ${b64(original.bytes)}",
+            )
+        }
+        // R131：校对保存页是用户修改过的谱面底稿，不再是可丢的临时中间产物。
+        for (page in bundle.proofreadingPages) {
+            if (!isSafeScoreId(page.originalId) || page.pageIndex < 0 || page.bytes.isEmpty()) continue
+            appendLine(
+                "PROOFREADPAGE ${b64(page.originalId)} ${page.pageIndex} ${b64(page.bytes)}",
             )
         }
         for ((originalId, scoreId) in bundle.links) {
@@ -195,6 +204,7 @@ object LibraryBackup {
         var settings = BackupSettings()
         val scores = ArrayList<BackupScore>()
         val originals = ArrayList<BackupOriginal>()
+        val proofreadingPages = ArrayList<BackupProofreadingPage>()
         val links = LinkedHashMap<String, String>()
         val annotations = ArrayList<BackupAnnotation>()
         val originalInks = ArrayList<BackupOriginalInk>()
@@ -272,6 +282,18 @@ object LibraryBackup {
                             bytes = unb64(parts[3]),
                         ),
                     )
+                }
+                "PROOFREADPAGE" -> {
+                    require(parts.size == 4) { "bad PROOFREADPAGE" }
+                    val originalId = unb64Text(parts[1])
+                    val page = parts[2].toIntOrNull() ?: error("bad proofreading page")
+                    require(isSafeScoreId(originalId) && page >= 0) { "bad proofreading page key" }
+                    val pageBytes = unb64(parts[3])
+                    require(pageBytes.isNotEmpty()) { "empty proofreading page" }
+                    require(proofreadingPages.none { it.originalId == originalId && it.pageIndex == page }) {
+                        "duplicate proofreading page"
+                    }
+                    proofreadingPages.add(BackupProofreadingPage(originalId, page, pageBytes))
                 }
                 "LINK" -> {
                     require(parts.size == 3) { "bad LINK" }
@@ -514,6 +536,7 @@ object LibraryBackup {
         BackupBundle(
             scores = scores,
             originals = originals,
+            proofreadingPages = proofreadingPages,
             links = links,
             annotations = annotations,
             originalInks = originalInks,
@@ -564,6 +587,10 @@ object LibraryBackup {
             }
         }
         val currentOriginalIds = originals.map { it.id }.toSet()
+        // R131：只备份仍存在的原谱的校对保存页；还没合并的页也保留，恢复后可接着校对。
+        val proofreadingPages = library.recognitionPageSnapshots()
+            .filter { it.originalId in currentOriginalIds }
+            .map { BackupProofreadingPage(it.originalId, it.pageIndex, it.bytes) }
         val originalInks = originalInkStore?.listIds().orEmpty().mapNotNull { id ->
             val doc = originalInkStore?.load(id) ?: return@mapNotNull null
             if (doc.originalId !in currentOriginalIds || doc.strokes.isEmpty()) return@mapNotNull null
@@ -572,6 +599,7 @@ object LibraryBackup {
         return BackupBundle(
             scores = scores,
             originals = originals,
+            proofreadingPages = proofreadingPages,
             links = links,
             annotations = annotations,
             originalInks = originalInks,
@@ -681,6 +709,24 @@ object LibraryBackup {
                     idMap[original.id] = it.id
                 }
                 .onFailure { errors.add("原乐谱 ${original.name}：${it.message ?: "导入失败"}") }
+        }
+        // R131：把用户保存的校对页放回原谱名下；先于查询恢复的页会重新参与
+        // 「识别」与「生成整本指法谱」。备份未提到的本机页不删除，坏页只报一项。
+        var restoredProofreadingPages = 0
+        for (page in bundle.proofreadingPages) {
+            val mappedOriginalId = idMap[page.originalId] ?: page.originalId
+            if (originalLibrary.entry(mappedOriginalId) == null) {
+                errors.add("原谱校对页 ${page.originalId} 第 ${page.pageIndex + 1} 页：原谱不在备份中")
+                continue
+            }
+            val ok = runCatching {
+                library.restoreRecognitionPage(mappedOriginalId, page.pageIndex, page.bytes)
+            }.getOrDefault(false)
+            if (ok) {
+                restoredProofreadingPages += 1
+            } else {
+                errors.add("原谱校对页 ${page.originalId} 第 ${page.pageIndex + 1} 页：格式损坏或写入失败")
+            }
         }
         var restoredLinks = 0
         for ((linkKey, scoreId) in bundle.links) {
@@ -1130,6 +1176,7 @@ object LibraryBackup {
         return BackupRestoreReport(
             scores = importedScores,
             originals = importedOriginals,
+            proofreadingPages = restoredProofreadingPages,
             links = restoredLinks,
             annotations = restoredAnnotations,
             settings = settingsRestored,
@@ -1177,6 +1224,13 @@ object LibraryBackup {
 data class BackupScore(val id: String, val bytes: ByteArray)
 
 data class BackupOriginal(val id: String, val name: String, val bytes: ByteArray)
+
+/** R131：原谱某页经过用户校对并保存的 MusicXML 底稿；页码从 0 起。 */
+data class BackupProofreadingPage(
+    val originalId: String,
+    val pageIndex: Int,
+    val bytes: ByteArray,
+)
 
 data class BackupAnnotation(val scoreId: String, val text: String)
 
@@ -1246,6 +1300,8 @@ data class BackupBundle(
     val halfPageSplits: Map<String, Map<Int, Float>> = emptyMap(),
     /** R95：score id → 每首谱各自的节拍器速度与拍号；旧备份没有这项时为空。 */
     val metronomeByScore: Map<String, MetronomeSpec> = emptyMap(),
+    /** R131：原谱名下的校对保存页（含尚未合并的页）；旧备份没有这项时为空。 */
+    val proofreadingPages: List<BackupProofreadingPage> = emptyList(),
 )
 
 data class BackupRestoreReport(
@@ -1281,6 +1337,8 @@ data class BackupRestoreReport(
     val readerScrolls: Int = 0,
     /** R95：从备份写回的按曲节拍器设置条数（每首一首）。 */
     val metronomeScores: Int = 0,
+    /** R131：从备份写回并覆盖本机的校对保存页数（按原谱与页计）。 */
+    val proofreadingPages: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

@@ -95,6 +95,40 @@ class UserLibrary(private val store: UserScoreStore) {
         return runCatching { parse(bytes) }.getOrNull()
     }
 
+    /**
+     * R131：整库备份读取校对页的统一入口。`rqp-` 是内部 id，但 R118 之后保存页就是
+     * 用户校对修改的唯一底稿，不能再像 R112 的临时中间产物那样随备份丢弃。
+     * 只按严格 id 形状反解，坏文件名/其他原谱的缓存不会混进备份。
+     */
+    internal fun recognitionPageSnapshots(): List<RecognitionPageSnapshot> = buildList {
+        for (id in store.list()) {
+            if (!id.startsWith(RECOGNITION_PAGE_SCORE_PREFIX)) continue
+            val rest = id.removePrefix(RECOGNITION_PAGE_SCORE_PREFIX)
+            val dash = rest.lastIndexOf('-')
+            if (dash <= 0) continue
+            val originalId = rest.substring(0, dash)
+            val pageIndex = rest.substring(dash + 1).toIntOrNull() ?: continue
+            if (pageIndex < 0 || !isSafeScoreId(originalId)) continue
+            if (recognitionPageScoreId(originalId, pageIndex) != id) continue
+            val bytes = store.read(id) ?: continue
+            if (bytes.isNotEmpty()) add(RecognitionPageSnapshot(originalId, pageIndex, bytes))
+        }
+    }.sortedWith(compareBy({ it.originalId }, { it.pageIndex }))
+
+    /**
+     * R131：从备份恢复一页校对稿。备份是用户文件，先解析校验再按原谱 id 重写页内
+     * score_id；坏页只报一项错误，不影响其它页或原谱。未提到的本机页不删除。
+     */
+    internal fun restoreRecognitionPage(
+        originalId: String,
+        pageIndex: Int,
+        bytes: ByteArray,
+    ): Boolean {
+        if (!isSafeScoreId(originalId) || pageIndex < 0 || bytes.isEmpty()) return false
+        val score = runCatching { parse(bytes) }.getOrNull() ?: return false
+        return writeRecognitionPage(originalId, pageIndex, score)
+    }
+
     fun clearRecognitionPages(originalId: String, pageCount: Int) {
         if (!isSafeScoreId(originalId) || pageCount <= 0) return
         for (page in 0 until pageCount) store.delete(recognitionPageScoreId(originalId, page))
@@ -230,3 +264,10 @@ internal const val RECOGNITION_PAGE_SCORE_PREFIX = "rqp-"
 
 internal fun recognitionPageScoreId(originalId: String, pageIndex: Int): String =
     "$RECOGNITION_PAGE_SCORE_PREFIX$originalId-$pageIndex"
+
+/** R131：一页用户保存过的识别/校对稿，随整库备份走。 */
+internal data class RecognitionPageSnapshot(
+    val originalId: String,
+    val pageIndex: Int,
+    val bytes: ByteArray,
+)

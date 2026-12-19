@@ -831,12 +831,13 @@ private fun GuitarScoreAppContent(
                     val originalCount = bundle.originals.size
                     val audioCount = bundle.audioTracks.size
                     val fingeringCount = bundle.fingeringEdits.size
+                    val proofreadingPageCount = bundle.proofreadingPages.size
                     exportMusicXmlFile("guitar-score-backup.gsbk", bytes) { outcome ->
                         backupBusy = false
                         backupMessage = when (outcome.result) {
                             ScoreExportResult.SAVED ->
                                 if (scoreCount == 0 && originalCount == 0 && audioCount == 0 &&
-                                    fingeringCount == 0
+                                    fingeringCount == 0 && proofreadingPageCount == 0
                                 ) {
                                     "备份已保存；当前没有你导入的乐谱、原谱或指法修改"
                                 } else {
@@ -844,6 +845,9 @@ private fun GuitarScoreAppContent(
                                         append("备份已保存：$scoreCount 首乐谱、$originalCount 份原谱")
                                         if (audioCount > 0) append("、$audioCount 段伴奏")
                                         if (fingeringCount > 0) append("、$fingeringCount 份指法修改")
+                                        if (proofreadingPageCount > 0) {
+                                            append("、$proofreadingPageCount 页校对保存稿")
+                                        }
                                     }
                                 }
                             ScoreExportResult.CANCELLED -> "备份已取消"
@@ -952,6 +956,9 @@ private fun GuitarScoreAppContent(
                         }
                         if (report.metronomeScores > 0) {
                             append("、${report.metronomeScores} 首的节拍器设置")
+                        }
+                        if (report.proofreadingPages > 0) {
+                            append("、${report.proofreadingPages} 页校对保存稿")
                         }
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
