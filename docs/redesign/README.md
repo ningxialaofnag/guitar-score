@@ -671,8 +671,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 | G-153 | P1 | R95 的按曲节拍器只在「没在响」时换用：Lágrima 调到 72 BPM / 2 拍并开始后点返回回曲库，曲库节拍器图标还是绿色「节拍器，正在响」，声音继续按上一首走；R95 边界写明此时换到另一首或回曲库不会自动停/换速，面板仍挂旧曲名，改的数值继续记给旧曲。 | 新增 `metronomeOwnerLeftScore(ownerScoreId, currentScoreId)`；`App.kt` 在 `selectedId`/曲谱归属变化时发现离开归属那首（含回曲库）就把 `metronomeRunning` 停止并清掉 `metronomeOwner`；同一首内打开工具/设置不禁停（`selectedId` 不变），无归属的曲库入口节拍器不误判。停止不重写 `GSMS1` 与全局 `PREF metronome`，曲库入口仍显示最近一次的 72/2 但为「未开始」、无曲名上下文；下一次打开另一首用它自己的设置。 | 改前清装 release：Lágrima 72/2 开始 → 返回曲库，[图标仍绿色「正在响」](assets/ios-r96-00-before-library-still-running.png)，同用例 37.520 秒在断言曲库入口读屏名是「节拍器」处失败。改后：[Lágrima 72/2 正在响](assets/ios-r96-01-lagrima-running-72-2.png) → [同曲工具仍「正在响」](assets/ios-r96-02-tools-row-still-running.png) → [返回曲库图标恢复普通色](assets/ios-r96-03-library-after-leaving-score.png) → [曲库节拍器未开始、72/2、无旧曲上下文](assets/ios-r96-04-library-metronome-stopped-keeps-last.png) → 同进程搜索打开 Sor → [它自己的 76/4、已采用、未开始](assets/ios-r96-05-sor-fresh-76-4.png)。XCUITest 65.626 s 0 失败；R95 回归 97.578 s、R56 回归 37.819 s；`MetronomeScoreTest` 6 条；全仓 jvmTest 243 套件/2090 条 + 工具 12/35 = 255/2125，视觉 33/33，iOS release / iOS arm64 / Android debug 编译通过。见 [R96.md](R96.md)。 |
 
 
+### 3.82 R97 进入调音器、批注或指法编辑前先停下合成试听
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-154 | P1 | 看谱页合成试听正在播时，打开工具里的调音器、顶栏批注、长按批注或工具→指法编辑，声音与播放光标/时钟仍继续：调音器一边要听琴弦一边还在放合成谱音；批注条出来后底栏被遮住、用户无处暂停；指法编辑的右侧面板开着，左侧谱面与光标仍在走。改前 release 探针三处均记录 playing=true，40.417 秒首次断言失败。 | `App.kt` 的 `ReaderScreen` 新增 `pauseSynthesizedPlayback()`（正在播就 `p.pause()` 且 `playing=false`；不清当前页、不改速度/循环、不写偏好）；顶栏批注、长按批注、进入指法编辑与「工具→调音器」共用它；`togglePractice` 原手写暂停改共用同一 helper。退出后底栏是「播放」按钮并可再播；工具/节拍器/显示选项打开时仍可边听边调，未改。 | 改前：[关调音器仍暂停](assets/ios-r97-00-before-after-tuner-still-playing.png)、[批注时光标仍走](assets/ios-r97-00b-before-annotation-still-playing.png)、[退出指法编辑仍暂停](assets/ios-r97-00c-before-after-edit-still-playing.png)；改后：[调音器打开已回到播放](assets/ios-r97-02-tuner-open-playback-paused.png)、[退出后是播放](assets/ios-r97-03-after-tuner-play-button.png)、[批注时无播放光标](assets/ios-r97-04-annotation-open-playback-paused.png)、[退出后是播放](assets/ios-r97-05-after-annotation-play-button.png)、[编辑打开时已停](assets/ios-r97-06-edit-open-playback-paused.png)、[长按批注时已停](assets/ios-r97-08-longpress-annotation-playback-paused.png)、[最后再播正常](assets/ios-r97-10-play-again-after-all-modes.png)。XCUITest **65.585 s，0 失败**；全仓 jvmTest **247 套件 / 2122 条** + 工具 **12 / 35** = **259 / 2157**，视觉 33/33；见 [R97.md](R97.md)。 |
+
 ## 4. 下一步
 
+- R97（**进入调音器、批注或指法编辑前先停下合成试听**：Lágrima 播放中点工具→调音器 / 顶栏批注 / 长按批注 / 工具→指法编辑，不再一边出声一边走播放光标；新增 `pauseSynthesizedPlayback()`，退出后底栏回到播放可再播）：[R97.md](R97.md)
 - R96（**离开一首谱就停它的节拍器**：从 Lágrima 72/2 开始后回曲库不再绿色「正在响」，曲库入口停为未开始且无旧曲上下文；同进程再开 Sor 是自己的 76/4；`metronomeOwnerLeftScore` + App 清理归属，曲库入口无归属的节拍器仍可跨屏）：[R96.md](R96.md)
 - R95（**节拍器按曲谱标注起步、按曲分别记住**：Lágrima 60/3、Adelita 75/3、Sor 76/4 首次打开自动用本曲开头速度与拍号，改过的 72/2 只留该曲；`GSMS1` 本机记录、`METROSCORE` 备份）：[R95.md](R95.md)
 - R94（**调音器按当前乐谱真实定弦校音**：标准 / Drop D / DADGAD / 降半音；曲谱内自动跟随 `Score.tuning`，锁六弦在 Drop D 是 D2；手动换定弦并记住常用预设，旧 `GS-TUNER-v1` 偏好照读）：[R94.md](R94.md)

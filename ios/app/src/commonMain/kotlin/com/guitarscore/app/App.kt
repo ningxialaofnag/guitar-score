@@ -4121,6 +4121,13 @@ private fun ReaderScreen(
     var audioReady by remember { mutableStateOf(false) }
     var audioError by remember { mutableStateOf<String?>(null) }
     var playing by remember { mutableStateOf(false) }
+    /** R97：进入会接管谱面或要用麦克风的模式前，真正停下合成试听并回到「播放」态。 */
+    fun pauseSynthesizedPlayback() {
+        player?.let { p ->
+            if (p.isPlaying) p.pause()
+        }
+        playing = false
+    }
     val openingRate = initialPlaybackRate ?: defaultSpeed
     var loopMode by remember(entry.id) {
         mutableStateOf(
@@ -4350,6 +4357,7 @@ private fun ReaderScreen(
         {
             // 批注只认一整页，不能在「上一页下半 + 下一页上半」上落笔。
             pauseTrackAudio()
+            pauseSynthesizedPlayback()
             halfTurnAfter = false
             annotationMode = true
             annotationTool = AnnotationTool.PEN
@@ -4909,12 +4917,7 @@ private fun ReaderScreen(
         editMode = false
         annotationMode = false
         pointerActive = false
-        player?.let { p ->
-            if (p.isPlaying) {
-                p.pause()
-                playing = false
-            }
-        }
+        pauseSynthesizedPlayback()
         practiceMode = true
     }
 
@@ -4924,6 +4927,7 @@ private fun ReaderScreen(
         if (!next) return
         // 编辑和手写批注互斥：笔在谱面上画会挡住/误触编辑行，进编辑就收起批注。
         pauseTrackAudio()
+        pauseSynthesizedPlayback()
         exitPractice()
         annotationMode = false
         pointerActive = false
@@ -5298,7 +5302,10 @@ private fun ReaderScreen(
                     bookmarksVisible = false
                     // 批注与编辑/校准互斥：打开批注就退出它们，几个模式不抢同一块谱面。
                     val next = !annotationMode
-                    if (next) pauseTrackAudio()
+                    if (next) {
+                        pauseTrackAudio()
+                        pauseSynthesizedPlayback()
+                    }
                     annotationMode = next
                     annotationTool = AnnotationTool.PEN
                     annotationHistory = AnnotationHistory()
@@ -5745,6 +5752,7 @@ private fun ReaderScreen(
                             onTuner = {
                                 toolsVisible = false
                                 pauseTrackAudio()
+                                pauseSynthesizedPlayback()
                                 onOpenTuner(document?.tunerTuning ?: TunerTuning.Standard)
                             },
                             onMetronome = {
