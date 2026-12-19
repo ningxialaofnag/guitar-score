@@ -245,8 +245,10 @@ sealed interface OmrUiState {
          */
         fun withEditedScore(newScore: Score): Ready {
             if (newScore == model.score) return this
+            val nextModel = model.withScore(newScore)
             return copy(
-                model = model.withScore(newScore),
+                model = nextModel,
+                acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
                 saveError = null,
                 history = history.record(model.score),
@@ -273,6 +275,7 @@ sealed interface OmrUiState {
             val nextModel = model.toggleAutoRepair() ?: return this
             return copy(
                 model = nextModel,
+                acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
                 saveError = null,
             )
@@ -280,8 +283,10 @@ sealed interface OmrUiState {
 
         fun undoEdit(): Ready {
             val (nextHistory, previous) = history.undo(model.score) ?: return this
+            val nextModel = model.withScore(previous)
             return copy(
-                model = model.withScore(previous),
+                model = nextModel,
+                acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
                 saveError = null,
                 history = nextHistory,
@@ -290,8 +295,10 @@ sealed interface OmrUiState {
 
         fun redoEdit(): Ready {
             val (nextHistory, nextScore) = history.redo(model.score) ?: return this
+            val nextModel = model.withScore(nextScore)
             return copy(
-                model = model.withScore(nextScore),
+                model = nextModel,
+                acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
                 saveError = null,
                 history = nextHistory,
@@ -348,6 +355,21 @@ data class ProofreadingHistory(
 /** Stable identity of an analyzer issue across re-validation. */
 fun issueKey(issue: Issue): String =
     "${issue.severity}:${issue.code}:${issue.measure_index}:${issue.note_id}:${issue.message}"
+
+/**
+ * 只留下当前乐谱里仍然存在的已确认问题。
+ *
+ * 「确认保留」确认的是当时那一版谱面：把某个问题真正改好以后，这个问题就从
+ * [issues] 里消失，它的确认也必须失效；之后再拖回同样的弦品、重做同样的动作，
+ * 重现的是修改后的新谱面，必须重新向用户确认，不能拿旧确认自动放行保存。
+ * 同一时刻仍原样存在的问题（即便顺手改了其它音）继续保留确认，免得每改一处
+ * 就要把其它已经看过的问题重新点一遍。
+ */
+internal fun retainedAcknowledgements(acknowledged: Set<String>, issues: List<Issue>): Set<String> {
+    if (acknowledged.isEmpty()) return emptySet()
+    val stillPresent = issues.mapTo(HashSet()) { issueKey(it) }
+    return acknowledged intersect stillPresent
+}
 
 fun canFixSlurAsTie(issue: Issue): Boolean =
     issue.severity == IssueSeverity.ERROR && issue.code == IssueCodes.SLUR_PITCH_SAME && issue.note_id != null

@@ -9,6 +9,7 @@ import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.PageQuality
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.omr.OmrPageQuality
+import com.guitarscore.core.semantic.IssueCodes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -110,5 +111,74 @@ class OmrSaveRaceTest {
         assertTrue(reopened.proof === original.proof)
         assertEquals(original.pageIndex, reopened.pageIndex)
         assertEquals(original.pageCount, reopened.pageCount)
+    }
+
+    /**
+     * R107：确认保留只对「当时那一版谱面」有效。问题被改好以后就从乐谱里消失，
+     * 确认也要随之失效；再把同一个音拖回同样的错误，必须重新确认、重新挡保存。
+     */
+    @Test
+    fun acknowledgementDoesNotOutliveTheIssueItAccepted() {
+        val baseModel = model()
+        val base = OmrUiState.Ready("page.png", 0, 1, baseModel)
+        val note = baseModel.score.measures.flatMap { it.voices }.flatMap { it.events }
+            .first { !it.is_rest }
+
+        // 把这首曲子的首音改成明显与五线谱不符的 1 弦 19 品，得到一条真实交叉校验问题。
+        val wrongScore = assertNotNull(
+            ProofreadingEdits.applyManualFingering(baseModel.score, note.note_id, null, 1, null, 19),
+        )
+        val wrong = base.withEditedScore(wrongScore)
+        val mismatch = assertNotNull(
+            wrong.model.issues.firstOrNull { it.code == IssueCodes.STRING_FRET_PITCH_MISMATCH },
+            "1 弦 19 品应与五线谱原音高不符",
+        )
+        val key = issueKey(mismatch)
+
+        val acknowledged = wrong.copy(acknowledged = setOf(key))
+        assertEquals(setOf(key), acknowledged.acknowledged, "先确认这一处")
+
+        // 改回原音高：问题消失，确认不能继续留着。
+        val fixed = acknowledged.withEditedScore(baseModel.score)
+        assertTrue(fixed.acknowledged.isEmpty(), "问题已经改好，旧确认必须一起失效")
+
+        // 再拖回同样的错误：这是修改后的新谱面，不能沿用之前的确认。
+        val again = fixed.withEditedScore(wrongScore)
+        assertTrue(again.model.issues.any { issueKey(it) == key }, "同一处错误确实重现")
+        assertTrue(again.acknowledged.isEmpty(), "错误重现后必须重新确认，不能自动放行")
+
+        // 被改好后再撤销/重做回到同一处错误，也不能偷带旧确认。
+        val undoFromFixed = acknowledged.withEditedScore(baseModel.score).undoEdit()
+        assertTrue(undoFromFixed.model.issues.any { issueKey(it) == key })
+        assertTrue(undoFromFixed.acknowledged.isEmpty(), "撤销回到旧错误也要重新确认")
+        val redoAfterUndo = acknowledged.undoEdit().redoEdit()
+        assertTrue(redoAfterUndo.model.issues.any { issueKey(it) == key })
+        assertTrue(redoAfterUndo.acknowledged.isEmpty(), "重做后出现的问题同样要重新确认")
+    }
+
+    @Test
+    fun acknowledgementStaysWhileTheSameIssueIsStillPresent() {
+        val baseModel = model()
+        val base = OmrUiState.Ready("page.png", 0, 1, baseModel)
+        val note = baseModel.score.measures.flatMap { it.voices }.flatMap { it.events }
+            .first { !it.is_rest }
+        val wrongScore = assertNotNull(
+            ProofreadingEdits.applyManualFingering(baseModel.score, note.note_id, null, 1, null, 19),
+        )
+        val wrong = base.withEditedScore(wrongScore)
+        val key = issueKey(
+            assertNotNull(
+                wrong.model.issues.firstOrNull { it.code == IssueCodes.STRING_FRET_PITCH_MISMATCH },
+            ),
+        )
+        val acknowledged = wrong.copy(acknowledged = setOf(key))
+
+        // 只改一个与这条音高矛盾无关的修订号：问题原样仍在，确认不应该被清掉。
+        val editedElsewhere = acknowledged.model.score.copy(
+            score_revision = acknowledged.model.score.score_revision + 1,
+        )
+        val after = acknowledged.withEditedScore(editedElsewhere)
+        assertTrue(after.model.issues.any { issueKey(it) == key }, "原本的问题仍原样存在")
+        assertEquals(setOf(key), after.acknowledged, "没被改动的已确认问题继续有效，不打扰用户")
     }
 }
