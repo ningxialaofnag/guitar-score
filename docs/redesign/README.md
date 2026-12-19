@@ -752,8 +752,17 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 | G-167 | P0 | 随包五首示范曲被用户明确说「都是错的」，仍占着曲库「指法谱」段；同时用户 `~/Downloads/名曲100首` 的 51 个 PDF（219 页、1–13 页/本）不在系统里，无法用真实长短曲目测试原谱与指法谱对照。 | `ios/stage_resources.sh` 不再把 golden 五首拷进 App 的 `Scores/`（每次清空重建）；`BundledLibrary.installedEntries()` 只列包内确有资源的条目，App 曲库与删谱清理改用该表，jvm 测试夹具保留。按既有 hash 前缀命名把 51 个 PDF 全部写入真机 `Documents/Originals`。新增 `--recognize-originals` 调试入口：把全部原谱每页加入现有 `RecognitionQueue`，经原有识别/自动保存/SourceLink 链路逐页跑。 | 改前 [五首指法谱 + 51 原谱](assets/ios-r110-01-library-before-remove-bundled.png)；改后 [曲库只剩 51 张真实原谱](assets/ios-r110-02-library-only-real-pdfs.png) → [219 页全部入队，识别第 1 页](assets/ios-r110-03-queue-219-pages-started.png) → [已生成 7 页仍在跑](assets/ios-r110-04-queue-7-done-running.png)。真机 `Documents/Originals` 实读 51 PDF + `.links.tsv`，`Documents/Library` 随页增长；jvmTest **247 / 2130** 0 失败，强制重链 iOS release 6m20s 成功后重装成功。**进行中**：219 页尚未跑完，结果未验收，不能当可交付；见 [R110.md](R110.md)。 |
 
 
+### 3.95 R111 修真实 OMR 谱点开即报错：反复回跳的乐句越界 + 重复反复记号；失败页可重试/返回
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-168 | P0 | 用户 20:05 点开刚生成的指法谱只看到「加载失败：结束小节 3 不能小于起始小节 23」，没有关闭/返回。旧 22 个 OMR 成果中 6 个装载失败：5 个反复展开后小节号回落（如 23→3）让 `FingeringPhrase` 的 end≥start 抛异常；1 个 OMR 在同小节重复写 forward repeat，解析出同起点嵌套反复，展开到 H3 4× 事件上限 (1024) 抛 `ExpandLoopException`。 | `PhraseBoundaryReason.REPEAT_BACK`：`next.measureIndex < chord.measureIndex` 时先切句再开新句，不再跨遍比较小节；`assembleRepeats` 同一起点只保留最远终点（遍数取最大）。`ReaderScreen` 错误区改成「这首谱暂时打不开」卡片，有「重试」(loadAttempt+1 重走装载) 与「返回曲库」，catch 时让顶栏可见。 | 用户现场：[加载失败照片](assets/ios-r111-00-user-photo-error-stuck.jpg)；旧 22 个 OMR 成果诊断修前 6 失败→修后 **22/22 装载成功**，全仓 jvmTest **248 套件 / 2132 条** 0 失败（+2 回归）；真机重装修复版后 `--open mx-e5b9…` **原本报错那页可打开**：[修后可打开](assets/ios-r111-01-fixed-score-opens.png)；原谱链接保住 68 页，重跑 skip 后队列 **等待150/识别中1**（=219−68）：[续跑剩余页](assets/ios-r111-02-queue-resumed-150-left.png)。边界：能打开≠准确/可用，打开那页六线谱仍空；见 [R111.md](R111.md)。 |
+
+> 未实现的想法记录：[曲目介绍（作品小记）设计备忘](SCORE-GUIDES.md)（用户 12-19 提出，不在本轮范围）。
+
 ## 4. 下一步
 
+- R111（**修 OMR 谱点开报错和错误页卡死**：`REPEAT_BACK` 反复回跳切句、同起点重复反复折叠；错误页「重试 / 返回曲库」；22 个 OMR 成果 6 失败→0，jvmTest 248/2132，真机原出错谱可打开并续跑 151 页）：[R111.md](R111.md)
 - R110（**撤下随包五首 + 导入 51 份真实原谱 + 启动 219 页逐页识别**：空 Scores、`installedEntries()`、hash 命名 PDF、`--recognize-originals` 全量队列、`Documents/Originals` 与 `.links.tsv` 真机实读；**识别尚在运行，未完成**）：[R110.md](R110.md)
 - R109（**真机验收 R108 + 可辨认版本 0.2.0 (20261219)**：用户主动插机后签名安装、`devicectl` 读回版本、关于/清装曲库/看谱/调音器/R108 改指法真机截图；清掉旧测试夹具；真机无法注入点击的边界写入）：[R109.md](R109.md)
 - R108（**改指法底栏右手也点按弹框选**：新增右手 p/i/m/a 弹框、`RightFinger` 日志/撤销保存重开；不改弦品左手；新增 4 条测试 + 模拟器实点）：[R108.md](R108.md)

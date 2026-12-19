@@ -291,4 +291,34 @@ class PhraseSegmentationTest {
         }
         assertTrue(phrases.all { it.measureCount <= 8 }, "每句最多 8 小节：$phrases")
     }
+
+    @Test
+    fun repeatBackToEarlierMeasureCutsPhraseWithoutInvertingRange() {
+        // R110 真机：反复展开后小节号从 23 回到 3，若无条件切句会构造
+        // startMeasure=23/endMeasure=3 的 FingeringPhrase 并在 init 抛异常。
+        val chords = listOf(
+            chord(0.0, 500.0, 23, 60),
+            chord(500.0, 500.0, 24, 62),
+            chord(1000.0, 500.0, 25, 64),
+            chord(1500.0, 500.0, 3, 65),
+            chord(2000.0, 500.0, 4, 67),
+        )
+        val phrases = PhraseSegmenter(
+            PhraseSegmentationConfig(
+                minMeasures = 2,
+                maxMeasures = 100,
+                restGapBeats = 10.0,
+                longNoteBeats = 10.0,
+                textureChangeCuts = false,
+            ),
+        ).segment(problem(chords))
+        assertEquals(2, phrases.size)
+        assertEquals(0 to 2, phrases[0].firstStep to phrases[0].lastStep)
+        assertEquals(23 to 25, phrases[0].startMeasure to phrases[0].endMeasure)
+        assertEquals(PhraseBoundaryReason.REPEAT_BACK, phrases[0].boundaryAfter)
+        assertEquals(3 to 4, phrases[1].firstStep to phrases[1].lastStep)
+        assertEquals(3 to 4, phrases[1].startMeasure to phrases[1].endMeasure)
+        assertEquals(PhraseBoundaryReason.END, phrases[1].boundaryAfter)
+        assertTrue(phrases.all { it.endMeasure >= it.startMeasure })
+    }
 }

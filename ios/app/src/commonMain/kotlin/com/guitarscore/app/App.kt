@@ -1412,10 +1412,14 @@ private fun GuitarScoreAppContent(
         recognizeOriginalsStarted = true
         var updated = recognitionQueue
         for (entry in originalEntries) {
+            val pageCount = entry.pageCount.coerceAtLeast(1)
+            // R110：重装/重启后再次用这个入口时，只补还没生成指法谱的页；已经由
+            // originalLibrary.link 记住的页跳过，避免把已经跑完的 30 页全部重跑。
+            val missingPages = (0 until pageCount).filter { entry.linkedScoreForPage(it) == null }
+            if (missingPages.isEmpty()) continue
             val bytes = withContext(Dispatchers.Default) { originalLibrary.readBytes(entry.id) } ?: continue
             val file = PickedRecognitionFile(entry.name, bytes)
-            val pageCount = entry.pageCount.coerceAtLeast(1)
-            for (page in 0 until pageCount) {
+            for (page in missingPages) {
                 val (next, _) = updated.enqueue(
                     file = file,
                     pageIndex = page,
@@ -4013,6 +4017,8 @@ private fun ReaderScreen(
     var document by remember { mutableStateOf<ScoreDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
+    // R110：加载失败不能把用户困在错误页；「重试」递增这个键，重新走同一装载管线。
+    var loadAttempt by remember(entry.id) { mutableStateOf(0) }
     // R18：上次读到的页（对标 MobileSheets 的 Always Load Last Viewed Page）。显式 --page
     // 正数仍优先；普通打开按当前谱的进度恢复。页数变化时下面装载后按新页数夹紧。
     val readerStoredPage = remember(entry.id) {
@@ -4520,7 +4526,7 @@ private fun ReaderScreen(
     }
 
     // 换曲子时重新装载。读盘、求解都是 CPU/IO 活，必须离开主线程（A4：不在主线程调 solve）。
-    LaunchedEffect(entry.id) {
+    LaunchedEffect(entry.id, loadAttempt) {
         val loadStarted = TimeSource.Monotonic.markNow()
         loading = true
         document = null
@@ -4686,6 +4692,8 @@ private fun ReaderScreen(
             annotationLoaded = true
         } catch (t: Throwable) {
             error = t.message ?: t::class.simpleName ?: "未知错误"
+            // 失败也要有可见的返回入口，不能等用户猜「轻点中间会出顶栏」。
+            chromeVisible = true
             if (!loadCoreOk) {
                 AppTelemetry.recordCrash("ScoreDocumentBuilder.buildEditHost", t, scoreSession = scoreSession)
                 AppTelemetry.recordScoreOpen(
@@ -5734,10 +5742,46 @@ private fun ReaderScreen(
                     text = "正在排版…",
                     style = TextStyle(fontSize = 15.sp, color = MUTED),
                 )
-                error != null -> BasicText(
-                    text = "加载失败：$error",
-                    style = TextStyle(fontSize = 15.sp, color = ERROR),
-                )
+                error != null -> Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(horizontal = 28.dp),
+                ) {
+                    BasicText(
+                        text = "这首谱暂时打不开",
+                        style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                    )
+                    BasicText(
+                        text = "加载失败：$error",
+                        style = TextStyle(fontSize = 15.sp, color = ERROR),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(CARD)
+                                .clickable(role = Role.Button) { loadAttempt += 1 }
+                                .padding(horizontal = 22.dp, vertical = 12.dp),
+                        ) {
+                            BasicText(
+                                text = "重试",
+                                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(ACCENT)
+                                .clickable(role = Role.Button) { requestReaderBack() }
+                                .padding(horizontal = 22.dp, vertical = 12.dp),
+                        ) {
+                            BasicText(
+                                text = "返回曲库",
+                                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = ON_ACCENT),
+                            )
+                        }
+                    }
+                }
                 doc != null -> {
                     // R101：当前选中音在展开时间轴里的所有序号。排版字形带的是线性
                     // 事件序号，靠它高亮本页上属于同一个音的符头与六线谱数字。

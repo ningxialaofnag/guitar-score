@@ -72,6 +72,8 @@ enum class PhraseBoundaryReason(val label: String) {
     LONG_NOTE("长音后"),
     TEXTURE_CHANGE("织体变化"),
     MEASURE_LIMIT("长度上限"),
+    /** 反复回跳：展开后的下一事件回到更早的小节，乐句必须在这里结束，不能跨遍比较小节号。 */
+    REPEAT_BACK("反复回头"),
     END("曲终"),
 }
 
@@ -145,12 +147,17 @@ class PhraseSegmenter(
                 val next = chords[index + 1]
                 val gapMs = next.onsetMs - (chord.onsetMs + chord.durationMs)
                 val restCut = gapMs >= config.restGapBeats * beatMs
-                val lengthCut = next.measureIndex - startMeasure >= config.maxMeasures
+                // R110：展开后的时间轴在反复处回到更早的小节（如 24→3），小节号会回落。
+                // 乐句不能跨过这个边界：先切句，本句的 endMeasure 才仍 ≥ startMeasure；
+                // 否则 FingeringPhrase 的构造 require 会直接抛异常，整首谱无法打开。
+                val repeatBack = next.measureIndex < chord.measureIndex
+                val lengthCut = !repeatBack && next.measureIndex - startMeasure >= config.maxMeasures
                 val longCut = chord.durationMs >= config.longNoteBeats * beatMs
                 val textureCut = config.textureChangeCuts &&
                     ((chord.notes.size == 1) != (next.notes.size == 1))
                 val softAllowed = measuresSoFar >= config.minMeasures
                 reason = when {
+                    repeatBack -> PhraseBoundaryReason.REPEAT_BACK
                     restCut -> PhraseBoundaryReason.REST
                     lengthCut -> PhraseBoundaryReason.MEASURE_LIMIT
                     softAllowed && longCut -> PhraseBoundaryReason.LONG_NOTE

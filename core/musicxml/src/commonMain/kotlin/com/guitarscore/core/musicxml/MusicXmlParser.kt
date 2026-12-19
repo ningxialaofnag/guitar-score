@@ -2039,7 +2039,20 @@ private class MusicXmlImporter(
                 }
             }
         }
-        return found.values.sortedWith(compareBy({ it.from_measure_index }, { it.to_measure_index }))
+        // R110：OMR 会把同一个反复起点重复标几次；按栈配对后会得到同起点、不同终点的
+        // 嵌套 Repeat（0–36、0–37…），展开时内层反复会被重复重新进入，超过 H3 的 4×
+        // 事件上限后整首谱加载失败。记谱上一个反复起点只应对应一个反复；同起点时保留
+        // 最远终点（覆盖整段），遍数取最大值，避免识别噪声把时间轴撑爆。
+        val byStart = LinkedHashMap<Int, Repeat>()
+        for (repeat in found.values.sortedWith(compareBy({ it.from_measure_index }, { it.to_measure_index }))) {
+            val old = byStart[repeat.from_measure_index]
+            byStart[repeat.from_measure_index] = if (old == null || repeat.to_measure_index > old.to_measure_index) {
+                repeat.copy(times = maxOf(repeat.times, old?.times ?: repeat.times))
+            } else {
+                old.copy(times = maxOf(old.times, repeat.times))
+            }
+        }
+        return byStart.values.sortedWith(compareBy({ it.from_measure_index }, { it.to_measure_index }))
     }
 
     private fun assembleVoltas(measureCount: Int, repeats: List<Repeat>): List<Volta> {
