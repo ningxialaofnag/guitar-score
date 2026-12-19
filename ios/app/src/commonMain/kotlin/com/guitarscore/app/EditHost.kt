@@ -95,6 +95,14 @@ internal class ScoreEditHost(
     private val opLog = mutableListOf<FingeringEditOp>()
 
     /**
+     * R102：会话内「撤销」拿走的操作按逆序放这里，随后一次「重做」原样放回。
+     *
+     * 只要产生了新的成功修改或保存，就用 [discardRedoHistory] 清掉这条分支，
+     * 避免把两条不同历史的操作混在一起。它不落盘，离开编辑即消失。
+     */
+    private val redoLog = mutableListOf<FingeringEditOp>()
+
+    /**
      * 当前标注层级（路线 §7.2）。换层级必须重排文档（字形集合变了），由
      * [setAnnotationLevel] 负责；之后的改指法/整段重算都沿用这个层级。
      */
@@ -172,6 +180,88 @@ internal class ScoreEditHost(
     /** R49：到此刻为止成功的指法操作（外壳按顺序编码后存进本机偏好）。 */
     fun editLog(): List<FingeringEditOp> = opLog.toList()
 
+    /** R102：还有能撤销的修改（包括打开时重放的已保存操作）。 */
+    fun canUndo(): Boolean = opLog.isNotEmpty()
+
+    /** R102：刚撤销的修改还没有被新的修改盖掉，可以重做。 */
+    fun canRedo(): Boolean = redoLog.isNotEmpty()
+
+    /**
+     * R102：保存后清掉重做分支。保存前撤销再重做仍能回到已保存状态；保存后不能再
+     * 用旧分支覆盖刚提交的内容。可撤销的已保存操作仍保留，撤销后会重新变成未保存。
+     */
+    fun discardRedoHistory() {
+        redoLog.clear()
+    }
+
+    /**
+     * R102：撤销最近一次成功的修改或固定。
+     *
+     * 会话不能原地回滚相邻音的重算，所以按同一套 [FingeringEditSession] 从最初自动解
+     * 重放剩余操作（同一个求解器、同一个顺序）。重放失败时不改旧会话/操作日志，
+     * 返回 null；成功才替换会话、重排整页并返回被撤销的操作。
+     */
+    fun undoLastEdit(): FingeringEditOp? {
+        val last = opLog.lastOrNull() ?: return null
+        val remaining = opLog.dropLast(1)
+        if (!replaceSessionFromLog(remaining)) return null
+        opLog.clear()
+        opLog.addAll(remaining)
+        redoLog += last
+        return last
+    }
+
+    /** R102：重做最近一次被撤销的修改或固定；没有可重做项时返回 null。 */
+    fun redoLastEdit(): FingeringEditOp? {
+        val op = redoLog.lastOrNull() ?: return null
+        val restored = opLog + op
+        if (!replaceSessionFromLog(restored)) return null
+        opLog.clear()
+        opLog.addAll(restored)
+        redoLog.removeAt(redoLog.lastIndex)
+        return op
+    }
+
+    /**
+     * 用一组操作重建一份干净会话；只在全部操作重放成功时才替换现有状态。
+     * 失败时旧会话、旧排版和旧日志原封不动，撤销/重做不会留下半截结果。
+     */
+    private fun replaceSessionFromLog(ops: List<FingeringEditOp>): Boolean {
+        val fresh = runCatching { FingeringEditSession(timeline, initialFingering, solver) }.getOrNull()
+            ?: return false
+        for (op in ops) {
+            if (!applyOpToSession(fresh, op)) return false
+        }
+        editSession = fresh
+        currentFingering = fresh.current
+        document = ScoreDocumentBuilder.rebuildDocument(
+            base = document,
+            score = score,
+            timeline = timeline,
+            fingering = fresh.current,
+            annotation = annotation,
+        )
+        return true
+    }
+
+    /** 把一条已记录的操作按原语义应用到给定会话；失败时不把它算作成功。 */
+    private fun applyOpToSession(session: FingeringEditSession, op: FingeringEditOp): Boolean =
+        when (op) {
+            is FingeringEditOp.Apply -> {
+                val finger = op.leftFinger?.let { number ->
+                    runCatching { LeftFinger.ofNumber(number) }.getOrNull()
+                }
+                if (op.leftFinger != null && finger == null) return false
+                val outcome = runCatching {
+                    session.apply(FingeringEdit(op.noteId, op.stringNumber, op.fret, finger))
+                }.getOrNull()
+                outcome is EditOutcome.Applied
+            }
+
+            is FingeringEditOp.Lock -> runCatching { session.lock(op.noteId) }.isSuccess
+            is FingeringEditOp.Unlock -> runCatching { session.unlock(op.noteId) }.isSuccess
+        }
+
     /**
      * R51：清掉这次会话的手动指法和固定，回到自动求解的指法。
      *
@@ -187,6 +277,7 @@ internal class ScoreEditHost(
         }.getOrNull() ?: return false
         editSession = fresh
         opLog.clear()
+        redoLog.clear()
         currentFingering = initialFingering
         document = ScoreDocumentBuilder.rebuildDocument(
             base = document,
@@ -259,6 +350,7 @@ internal class ScoreEditHost(
                     annotation = annotation,
                 )
                 opLog += FingeringEditOp.Apply(noteId, stringNumber, fret, finger?.number)
+                redoLog.clear()
                 FingeringEditResult.Applied(outcome.neighborsRecomputed)
             }
 
@@ -281,10 +373,12 @@ internal class ScoreEditHost(
             if (session.isLocked(noteId)) {
                 session.unlock(noteId)
                 opLog += FingeringEditOp.Unlock(noteId)
+                redoLog.clear()
                 false
             } else {
                 session.lock(noteId)
                 opLog += FingeringEditOp.Lock(noteId)
+                redoLog.clear()
                 true
             }
         } catch (_: IllegalArgumentException) {

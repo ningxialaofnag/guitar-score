@@ -701,7 +701,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-158 | P1 | R100 把长清单补上了小节号与上一音/下一音，但边界写明仍不能在左侧谱面点音来选它；编辑态关闭了谱面点按，69 个音只能靠右栏清单和步进找，直接点眼前音符没有反应。 | `ui/ScoreNoteHit.kt` 新增 `scoreNoteHitOnPage`：只认带 `event_linear_index` 的音符头/休止符/TAB 品位与左右手指字，22dp 半径内取最近；`PagePane` 编辑态按当前页宽换算坐标并回传线性序号，`ScoreEditHost.editableNoteIdAtLinearIndex` 只把当前可编辑的 `note_id` 交给既有 `selectEditNote`；`linearIndicesForNote` 给选中的音符头/TAB 数字/手指字画强调框，空白处不改选中，面板提示同步可点左侧谱面。 | 改后：[初始](assets/ios-r101-00-before-tap-initial-selected-note.png) → [点E5符头](assets/ios-r101-01-after-tap-e5-notehead.png) → [点TAB11](assets/ios-r101-02-after-tap-tab-fret-11.png) → [下一音](assets/ios-r101-03-after-next-from-tapped-note.png) → [点TAB9](assets/ios-r101-04-after-tap-second-tab-fret.png) → [点空白保持](assets/ios-r101-05-after-empty-page-tap-kept-selection.png)。XCUITest **22.324 s，0 失败**；R100 / R49 回归 30.907 / 71.716 s；jvmTest **244 / 2101** + 工具 **12 / 35** = **256 / 2136**；视觉 33/33；见 [R101.md](R101.md)。 |
 
+### 3.87 R102 指法编辑：撤销 / 重做刚改的指法
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-159 | P1 | R101 已能点谱选音与点候选改指法，但候选一点即生效还会带动邻音；改错没有退路——面板只有「保存指法」和把整首清空的「恢复自动指法…」，为改错一个音要把之前所有修改都丢掉。 | `ScoreEditHost` 新增会话级撤销/重做：从自动解按同一顺序重放剩余操作，整份 assignment（弦、品、左手、已改、已固定）一起还原；新的成功修改或保存清掉旧重做分支，重放失败不替换旧状态；撤销后与已保存日志比较会如实回到「有未保存的指法修改」，重做回已保存状态后保存按钮重新置灰；`FingeringEditPanel` 新增 44pt「撤销 / 重做」并在无历史 / 无重做时置灰。 | 改前：[没有撤销入口](assets/ios-r102-00-before-no-undo.png)；改后：[初始置灰](assets/ios-r102-01-initial-history-disabled.png) → [改为 3 弦 4 品 ⓵](assets/ios-r102-02-after-apply-alternative.png) → [撤销回 2 弦空弦](assets/ios-r102-03-after-undo-restored-auto.png) → [重做回 ⓵](assets/ios-r102-04-after-redo-alternative.png) → [新修改清掉重做](assets/ios-r102-05-new-edit-clears-redo.png) → [保存后撤销变未保存](assets/ios-r102-06-undo-after-save-marks-unsaved.png) → [完成回看谱](assets/ios-r102-07-after-finish-back-to-reader.png) → [重开仍 ⓶](assets/ios-r102-08-relaunch-saved-alternative.png)。XCUITest **73.171 s，0 失败**；R100 / R101 / R49 / R51 回归 31.000 / 21.129 / 72.569 / 48.423 s；jvmTest **244 / 2103** + 工具 **12 / 35**；视觉 33/33；见 [R102.md](R102.md)。 |
+
 ## 4. 下一步
+
+- R102（**指法编辑可撤销 / 重做刚改的指法**：会话内按剩余操作重放还原整份指法，改指法 / 固定 / 解固定都能退；新修改清旧重做，保存后撤销如实变未保存、重做回已保存再置灰保存；新增 2 条集成测试并模拟器实点）：[R102.md](R102.md)
 
 - R101（**指法编辑可直接点谱面选音**：音符头、TAB 品位数字与左右手指字都能点中同一音；右栏自动滚到目标行并显示小节/音序；选中音在五线谱与六线谱上带强调框；空白页边不误选，上一音/下一音与保存重开不变）：[R101.md](R101.md)
 - R100（**指法编辑按小节和音序找音**：69 个音每行带「第 x 小节 · 第 n 个音」、页头给当前上下文、上一音/下一音步进并在首末置灰，选中行自动滚入视野）：[R100.md](R100.md)

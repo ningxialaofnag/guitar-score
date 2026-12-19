@@ -55,6 +55,18 @@ class EditIntegrationTest {
         error("内置曲目 ${host.entry.id} 上找不到换弦换品的第二种可行按法")
     }
 
+    /** R102：撤销/重做必须还原整份分配状态，不只比较被选中的一个音。 */
+    private fun fingeringSnapshot(host: ScoreEditHost): Map<String, List<Any?>> =
+        host.rows().associate { row ->
+            row.noteId to listOf(
+                row.stringNumber,
+                row.fret,
+                row.leftFinger,
+                row.isUserModified,
+                row.isLocked,
+            )
+        }
+
     @Test
     fun bundled_score_can_enter_edit_session_and_has_rows() {
         val host = loadHost()
@@ -308,5 +320,103 @@ class EditIntegrationTest {
         }
 
         assertEquals(emptySet(), host.linearIndicesForNote("不存在这个音"))
+    }
+
+    @Test
+    fun undoRedoRestoresApplyAndLockWithWholeAssignmentState() {
+        val host = loadHost()
+        val alternative = findAlternative(host)
+        val noteId = alternative.row.noteId
+        val initial = fingeringSnapshot(host)
+        assertFalse(host.canUndo(), "刚打开还没有改动，不应能撤销")
+        assertNull(host.undoLastEdit(), "没有历史时撤销应原样返回 null")
+
+        assertIs<FingeringEditResult.Applied>(
+            host.applyFingering(
+                noteId = noteId,
+                stringNumber = alternative.option.stringNumber,
+                fret = alternative.option.fret,
+                leftFinger = alternative.option.leftFinger,
+            ),
+        )
+        val afterApply = fingeringSnapshot(host)
+        assertNotEquals(initial, afterApply)
+        assertTrue(host.canUndo())
+        assertFalse(host.canRedo())
+        assertTrue(host.isLocked(noteId), "改过的音立即可撤销，同时仍是锁定状态")
+
+        val undoneApply = host.undoLastEdit()
+        assertIs<FingeringEditOp.Apply>(undoneApply, "第一次撤销返还刚才的改指法")
+        assertEquals(noteId, undoneApply.noteId)
+        assertEquals(initial, fingeringSnapshot(host), "撤销改指法必须连同邻音一起回到改前")
+        assertFalse(host.canUndo())
+        assertTrue(host.canRedo())
+
+        val redoneApply = host.redoLastEdit()
+        assertEquals(undoneApply, redoneApply)
+        assertEquals(afterApply, fingeringSnapshot(host), "重做必须回到改后的整份指法")
+        assertTrue(host.canUndo())
+        assertFalse(host.canRedo())
+
+        assertEquals(false, host.toggleLock(noteId), "已改过的音是生效锁，点一次取消固定")
+        val afterUnlock = fingeringSnapshot(host)
+        assertFalse(host.isLocked(noteId))
+        assertTrue(host.canUndo(), "取消固定也是一次可撤销的修改")
+
+        assertIs<FingeringEditOp.Unlock>(host.undoLastEdit(), "第二次撤销返还取消固定")
+        assertEquals(afterApply, fingeringSnapshot(host), "只撤销固定，不把弦品指法一起改掉")
+        assertTrue(host.canRedo())
+        assertIs<FingeringEditOp.Apply>(host.undoLastEdit())
+        assertEquals(initial, fingeringSnapshot(host))
+        assertTrue(host.canRedo())
+        assertNull(host.undoLastEdit(), "已经没有更早的修改可撤销")
+    }
+
+    @Test
+    fun newEditClearsRedoBranchAndSavedLogStillReplaysAsUndoable() {
+        val source = loadHost()
+        val alternative = findAlternative(source)
+        val noteId = alternative.row.noteId
+        val initial = fingeringSnapshot(source)
+        assertIs<FingeringEditResult.Applied>(
+            source.applyFingering(
+                noteId = noteId,
+                stringNumber = alternative.option.stringNumber,
+                fret = alternative.option.fret,
+                leftFinger = alternative.option.leftFinger,
+            ),
+        )
+        val applied = fingeringSnapshot(source)
+        val savedOps = source.editLog()
+        assertTrue(source.undoLastEdit() != null)
+        assertTrue(source.canRedo())
+
+        // 撤销之后又做了一次新修改：旧重做分支作废，不能把两条历史混在一起。
+        assertNotNull(source.toggleLock(noteId))
+        assertTrue(source.canUndo())
+        assertFalse(source.canRedo(), "产生新修改后应清掉旧的重做分支")
+        assertNull(source.redoLastEdit())
+        assertNotEquals(initial, fingeringSnapshot(source))
+
+        // 保存记录重放到一份新会话仍是同一个状态，而且打开后也能撤销和重做。
+        val restored = loadHost()
+        assertEquals(savedOps.size, restored.restoreFingeringEditLog(savedOps))
+        assertEquals(applied, fingeringSnapshot(restored))
+        assertTrue(restored.canUndo(), "已保存的修改应可撤销（撤销后变成未保存）")
+        assertFalse(restored.canRedo())
+        assertNotNull(restored.undoLastEdit())
+        assertEquals(initial, fingeringSnapshot(restored))
+        assertFalse(restored.canUndo())
+        assertTrue(restored.canRedo())
+        assertNotNull(restored.redoLastEdit())
+        assertEquals(applied, fingeringSnapshot(restored))
+
+        // 保存提交当前历史时应明确清掉不再有效的重做分支。
+        assertNotNull(restored.undoLastEdit())
+        assertTrue(restored.canRedo())
+        restored.discardRedoHistory()
+        assertFalse(restored.canRedo())
+        assertNull(restored.redoLastEdit())
+        assertEquals(initial, fingeringSnapshot(restored))
     }
 }

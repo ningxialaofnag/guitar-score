@@ -4209,6 +4209,9 @@ private fun ReaderScreen(
     var editBusy by remember(entry.id) { mutableStateOf(false) }
     // R49：最近一次落盘（或载入）的指法操作序列；host.editLog() 与它不同 = 有未保存的修改。
     var editSavedLog by remember(entry.id) { mutableStateOf<List<FingeringEditOp>>(emptyList()) }
+    // R102：会话内的撤销/重做是否可用。变更后同一次后台结果带回，界面不自已再猜一遍。
+    var editCanUndo by remember(entry.id) { mutableStateOf(false) }
+    var editCanRedo by remember(entry.id) { mutableStateOf(false) }
     // R49：正在问「未保存的指法修改怎么办」；null = 没在问。
     var editLeaveAsk by remember(entry.id) { mutableStateOf<EditLeaveTarget?>(null) }
     // R51：正在问「恢复成自动指法？」；确认后清掉保存记录并回到初始解。
@@ -4496,6 +4499,8 @@ private fun ReaderScreen(
         editMessageIsError = false
         editBusy = false
         editSavedLog = emptyList()
+        editCanUndo = false
+        editCanRedo = false
         editLeaveAsk = null
         editResetAsk = false
         practiceController?.release()
@@ -4539,6 +4544,8 @@ private fun ReaderScreen(
             }
             editHost = loaded.host
             editSavedLog = loaded.savedLog
+            editCanUndo = loaded.host.canUndo()
+            editCanRedo = loaded.host.canRedo()
             document = loaded.host.document
             val loadedPageCount = loaded.host.document.pageCount
             val clampedStartPage = if (runLanding != null) {
@@ -5072,6 +5079,8 @@ private fun ReaderScreen(
                 editOptions = applied.options
                 editMessage = text
                 editMessageIsError = isError
+                editCanUndo = host.canUndo()
+                editCanRedo = host.canRedo()
             } finally {
                 editBusy = false
             }
@@ -5094,6 +5103,8 @@ private fun ReaderScreen(
                 }
                 editRows = state.rows
                 editOptions = state.options
+                editCanUndo = host.canUndo()
+                editCanRedo = host.canRedo()
                 if (state.locked == null) {
                     editMessage = "这个音暂时不能固定，请再试一次"
                     editMessageIsError = true
@@ -5117,6 +5128,60 @@ private fun ReaderScreen(
         }
     }
 
+    /**
+     * R102：撤销 / 重做指法编辑会话里的最近一次成功操作。
+     *
+     * 宿主用同一份自动解与同一顺序重建相邻音的重算结果，所以撤销一次改弦换品会连同
+     * 被它带动的邻音一起回到改前；撤销一次固定只恢复「是否固定」，不动指法本身。
+     * 结果回主线程一次性替换 document/行/候选，不把半截状态画出来。
+     */
+    fun stepEditHistory(undo: Boolean) {
+        val host = editHost ?: return
+        if (editBusy) return
+        editBusy = true
+        scope.launch {
+            try {
+                val state = withContext(Dispatchers.Default) {
+                    val op = if (undo) host.undoLastEdit() else host.redoLastEdit()
+                    if (op == null) {
+                        null
+                    } else {
+                        val rows = host.rows()
+                        val selected = editSelectedId?.takeIf { id -> rows.any { it.noteId == id } }
+                            ?: rows.firstOrNull()?.noteId
+                        EditHistoryState(
+                            document = host.document,
+                            rows = rows,
+                            selectedNoteId = selected,
+                            options = selected?.let { host.optionsFor(it) } ?: emptyList(),
+                            canUndo = host.canUndo(),
+                            canRedo = host.canRedo(),
+                        )
+                    }
+                }
+                if (state == null) {
+                    editMessage = if (undo) "没有可以撤销的修改" else "没有可以重做的修改"
+                    editMessageIsError = true
+                    editCanUndo = host.canUndo()
+                    editCanRedo = host.canRedo()
+                    return@launch
+                }
+                document = state.document
+                editRows = state.rows
+                editSelectedId = state.selectedNoteId
+                editOptions = state.options
+                editCanUndo = state.canUndo
+                editCanRedo = state.canRedo
+                editMessage = if (undo) "已撤销上一次改动" else "已重做上一次改动"
+                editMessageIsError = false
+                pageIndex = pageIndex.coerceIn(0, (state.document.pageCount - 1).coerceAtLeast(0))
+                halfTurnAfter = false
+            } finally {
+                editBusy = false
+            }
+        }
+    }
+
     // ── R49：指法修改的保存与「未保存」保护 ──────────────────────────────────
     //
     // 指法编辑会话是纯内存的。主按钮「保存指法」把本会话成功的操作序列写进本机
@@ -5128,7 +5193,11 @@ private fun ReaderScreen(
         val stored = if (ops.isEmpty()) null else encodeFingeringEditLog(ops)
         val ok = settings.saveFingeringEditLog(entry.id, stored)
         if (ok) {
+            // 保存提交的是此刻这一条历史；旧的「重做」分支不能再覆盖它。
+            host.discardRedoHistory()
             editSavedLog = ops
+            editCanUndo = host.canUndo()
+            editCanRedo = host.canRedo()
             editMessage = "已保存：重开这首谱仍会用你的指法"
             editMessageIsError = false
         } else {
@@ -5180,6 +5249,8 @@ private fun ReaderScreen(
                 editSelectedId = reset.selectedNoteId
                 editOptions = reset.options
                 editSavedLog = emptyList()
+                editCanUndo = false
+                editCanRedo = false
                 editMessage = "已恢复自动指法，重开这首谱仍会用软件选的按法"
                 editMessageIsError = false
                 pageIndex = pageIndex.coerceIn(0, (reset.document.pageCount - 1).coerceAtLeast(0))
@@ -5709,6 +5780,10 @@ private fun ReaderScreen(
                                 onDone = { requestFinishEdit() },
                                 hasSavedEdits = editSavedLog.isNotEmpty(),
                                 onReset = { if (!editBusy) editResetAsk = true },
+                                canUndo = editCanUndo,
+                                canRedo = editCanRedo,
+                                onUndo = { if (!editBusy) stepEditHistory(undo = true) },
+                                onRedo = { if (!editBusy) stepEditHistory(undo = false) },
                             )
                         }
                     } else {
@@ -6815,6 +6890,10 @@ private fun EditSidePanel(
     onDone: (() -> Unit)? = null,
     hasSavedEdits: Boolean = false,
     onReset: (() -> Unit)? = null,
+    canUndo: Boolean = false,
+    canRedo: Boolean = false,
+    onUndo: (() -> Unit)? = null,
+    onRedo: (() -> Unit)? = null,
 ) {
     if (!canEdit) {
         Column(
@@ -6853,6 +6932,10 @@ private fun EditSidePanel(
         onDone = onDone,
         hasSavedEdits = hasSavedEdits,
         onReset = onReset,
+        canUndo = canUndo,
+        canRedo = canRedo,
+        onUndo = onUndo,
+        onRedo = onRedo,
     )
 }
 
@@ -6899,6 +6982,16 @@ private data class EditResetState(
     val rows: List<FingeringEditRow>,
     val selectedNoteId: String?,
     val options: List<FingeringEditOptionView>,
+)
+
+/** R102：一次撤销/重做后由宿主带回的完整面板投影与历史可用性。 */
+private data class EditHistoryState(
+    val document: ScoreDocument,
+    val rows: List<FingeringEditRow>,
+    val selectedNoteId: String?,
+    val options: List<FingeringEditOptionView>,
+    val canUndo: Boolean,
+    val canRedo: Boolean,
 )
 
 /** 成功/拒绝原因文案：成功绿字、失败红字（面板按 [messageIsError] 选色）。 */

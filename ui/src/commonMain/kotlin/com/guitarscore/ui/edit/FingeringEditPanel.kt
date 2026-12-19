@@ -3,7 +3,6 @@ package com.guitarscore.ui.edit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -137,6 +136,14 @@ fun FingeringEditPanel(
     hasSavedEdits: Boolean = false,
     /** R51：点「恢复自动指法…」；null 时不显示这个入口（旧调用方与预览不受影响）。 */
     onReset: (() -> Unit)? = null,
+    /** R102：还能不能撤销上一次成功的修改或固定。 */
+    canUndo: Boolean = false,
+    /** R102：刚撤销的修改还能不能重做。 */
+    canRedo: Boolean = false,
+    /** R102：撤销最近一次修改或固定；null 时不显示这组历史按钮（旧调用方与预览不受影响）。 */
+    onUndo: (() -> Unit)? = null,
+    /** R102：重做最近一次被撤销的修改或固定。 */
+    onRedo: (() -> Unit)? = null,
     onSelect: (String) -> Unit = {},
     onApply: (FingeringEditOptionView) -> Unit = {},
     onToggleLock: (String) -> Unit = {},
@@ -220,21 +227,36 @@ fun FingeringEditPanel(
                 }
             }
         }
-        if (onReset != null && (dirty || hasSavedEdits || savedCount > 0)) {
+        val showReset = onReset != null && (dirty || hasSavedEdits || savedCount > 0)
+        if (onUndo != null || showReset) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 44.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(role = Role.Button, onClick = onReset)
-                    .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.End,
+                    .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BasicText(
-                    text = "恢复自动指法…",
-                    style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.muted),
-                )
+                if (onUndo != null) {
+                    NoteStepButton(label = "撤销", enabled = canUndo, onClick = onUndo)
+                    Spacer(Modifier.width(6.dp))
+                    NoteStepButton(label = "重做", enabled = canRedo, onClick = onRedo ?: {})
+                    Spacer(Modifier.weight(1f))
+                }
+                if (showReset && onReset != null) {
+                    Box(
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(role = Role.Button, onClick = onReset)
+                            .padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = "恢复自动指法…",
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.muted),
+                        )
+                    }
+                }
             }
         }
         Spacer(Modifier.height(10.dp))
