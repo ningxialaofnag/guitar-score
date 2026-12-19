@@ -2,6 +2,9 @@ package com.guitarscore.app
 
 import com.guitarscore.app.annotation.AnnotationDocument
 import com.guitarscore.app.annotation.AnnotationStore
+import com.guitarscore.app.metronome.MetronomeSpec
+import com.guitarscore.app.metronome.decodeMetronomeScoreSettings
+import com.guitarscore.app.metronome.encodeMetronomeScoreSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -79,6 +82,9 @@ class LibraryDeletionTest {
             initialReaderScrollPreferences = encodeReaderScrollPreferences(
                 mapOf(imported.id to mapOf(1 to ReaderPageScroll(31, 52))),
             ),
+            initialMetronomeScoreSettings = encodeMetronomeScoreSettings(
+                mapOf(imported.id to MetronomeSpec(bpm = 72, beatsPerBar = 3)),
+            ),
         )
 
         assertTrue(
@@ -98,6 +104,7 @@ class LibraryDeletionTest {
         assertTrue(decodeReaderPositions(settings.loadReaderPositions()).isEmpty())
         assertTrue(decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()).isEmpty())
         assertTrue(decodeReaderScrollPreferences(settings.loadReaderScrollPreferences()).isEmpty())
+        assertTrue(decodeMetronomeScoreSettings(settings.loadMetronomeScoreSettings()).isEmpty())
     }
 
     @Test
@@ -119,6 +126,12 @@ class LibraryDeletionTest {
                 mapOf(
                     target to mapOf(1 to ReaderPageScroll(31, 52)),
                     other to mapOf(0 to ReaderPageScroll(7, 8)),
+                ),
+            ),
+            initialMetronomeScoreSettings = encodeMetronomeScoreSettings(
+                mapOf(
+                    target to MetronomeSpec(bpm = 66, beatsPerBar = 3),
+                    other to MetronomeSpec(bpm = 92, beatsPerBar = 4),
                 ),
             ),
             initialScoreMetadataOverrides = encodeScoreMetadataOverrides(
@@ -152,6 +165,10 @@ class LibraryDeletionTest {
             decodeReaderScrollPreferences(settings.loadReaderScrollPreferences()),
         )
         assertEquals(
+            mapOf(other to MetronomeSpec(bpm = 92, beatsPerBar = 4)),
+            decodeMetronomeScoreSettings(settings.loadMetronomeScoreSettings()),
+        )
+        assertEquals(
             mapOf(other to ScoreMetadataOverride(title = "另一首")),
             decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()),
         )
@@ -177,6 +194,9 @@ class LibraryDeletionTest {
             initialReaderScrollPreferences = encodeReaderScrollPreferences(
                 mapOf(only to mapOf(0 to ReaderPageScroll(9, 10))),
             ),
+            initialMetronomeScoreSettings = encodeMetronomeScoreSettings(
+                mapOf(only to MetronomeSpec(bpm = 58, beatsPerBar = 3)),
+            ),
             initialScoreMetadataOverrides = encodeScoreMetadataOverrides(
                 mapOf(only to ScoreMetadataOverride(title = "仅此一首")),
             ),
@@ -190,6 +210,7 @@ class LibraryDeletionTest {
         assertTrue(decodeReaderPositions(settings.loadReaderPositions()).isEmpty())
         assertTrue(decodeReaderZoomPreferences(settings.loadReaderZoomPreferences()).isEmpty())
         assertTrue(decodeReaderScrollPreferences(settings.loadReaderScrollPreferences()).isEmpty())
+        assertTrue(decodeMetronomeScoreSettings(settings.loadMetronomeScoreSettings()).isEmpty())
         assertTrue(decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides()).isEmpty())
         assertTrue(decodeReaderHalfPageSplits(settings.loadHalfPageSplits()).isEmpty())
         assertTrue(decodeRecentlyOpened(settings.loadRecentlyOpened()).isEmpty())

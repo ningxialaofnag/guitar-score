@@ -6,7 +6,9 @@ import com.guitarscore.app.annotation.OriginalInkCodec
 import com.guitarscore.app.annotation.OriginalInkStore
 import com.guitarscore.app.metronome.MetronomeSpec
 import com.guitarscore.app.metronome.decodeMetronomeSpec
+import com.guitarscore.app.metronome.decodeMetronomeScoreSettings
 import com.guitarscore.app.metronome.encodeMetronomeSpec
+import com.guitarscore.app.metronome.encodeMetronomeScoreSettings
 import com.guitarscore.app.omr.sha256Hex
 import com.guitarscore.app.tuner.TunerPreferences
 import com.guitarscore.app.tuner.decodeTunerPreferences
@@ -32,6 +34,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * - R70：原谱按份记住的放大倍率（ORIGZOOM）；旧备份缺这项时保留本机原谱倍率。
  * - R74：原谱按页记住的页内段落（ORIGSCROLL）；旧备份缺这项时保留本机原谱段落。
  * - R93：指法谱按页记住的页内段落（READSCROLL）；旧备份缺这项时保留本机指法谱段落。
+ * - R95：按曲分别记住的节拍器速度与拍号（METROSCORE）；旧备份缺这项时保留本机记录。
  *
  * 文件是 UTF-8 文本，二进制统一 Base64，便于系统「文件」App/iCloud Drive 直接流转，
  * 也方便用 cat 检查是否被截断。`contracts/`、`UserLibrary` 与 `OriginalLibrary` 的
@@ -78,6 +81,11 @@ object LibraryBackup {
         }
         bundle.settings.metronomeWire?.let { appendLine("PREF metronome $it") }
         bundle.settings.tunerWire?.let { appendLine("PREF tuner $it") }
+        // R95：每首谱各自的节拍器设置。全局 PREF metronome 仍只记最近一次用。
+        for ((scoreId, spec) in bundle.metronomeByScore.entries.sortedBy { it.key }) {
+            if (scoreId.isEmpty()) continue
+            appendLine("METROSCORE ${b64(scoreId)} ${encodeMetronomeSpec(spec)}")
+        }
         for (score in bundle.scores) {
             appendLine("SCORE ${b64(score.id)} ${b64(score.bytes)}")
         }
@@ -202,6 +210,7 @@ object LibraryBackup {
         val setlists = ArrayList<Setlist>()
         val audioTracks = ArrayList<BackupAudioTrack>()
         val halfPageSplits = LinkedHashMap<String, MutableMap<Int, Float>>()
+        val metronomeByScore = LinkedHashMap<String, MetronomeSpec>()
         for (raw in lines.drop(1)) {
             val line = raw.trimEnd('\r')
             if (line.isBlank()) continue
@@ -477,6 +486,15 @@ object LibraryBackup {
                         else -> error("unknown preference")
                     }
                 }
+                "METROSCORE" -> {
+                    require(parts.size == 3) { "bad METROSCORE" }
+                    val scoreId = unb64Text(parts[1])
+                    require(scoreId.isNotEmpty()) { "empty metronome score id" }
+                    require(scoreId !in metronomeByScore) { "duplicate metronome score id" }
+                    val spec = decodeMetronomeSpec(parts[2]) ?: error("bad metronome score")
+                    require(encodeMetronomeSpec(spec) == parts[2]) { "non-canonical metronome score" }
+                    metronomeByScore[scoreId] = spec
+                }
                 "HALFSPLIT" -> {
                     require(parts.size == 4) { "bad HALFSPLIT" }
                     val scoreId = unb64Text(parts[1])
@@ -512,6 +530,7 @@ object LibraryBackup {
             setlists = setlists,
             audioTracks = audioTracks,
             halfPageSplits = halfPageSplits.mapValues { it.value.toMap() },
+            metronomeByScore = metronomeByScore,
         )
     }.getOrNull()
 
@@ -613,6 +632,7 @@ object LibraryBackup {
                 BackupAudioTrack(scoreId, track.displayName, track.turnPoints, bytes)
             },
             halfPageSplits = decodeReaderHalfPageSplits(settings.loadHalfPageSplits()),
+            metronomeByScore = decodeMetronomeScoreSettings(settings.loadMetronomeScoreSettings()),
         )
     }
 
@@ -896,6 +916,30 @@ object LibraryBackup {
                 }
             }
         }
+        // R95：每首曲各自的节拍器速度 / 拍号也跟 score id 走；备份明确带到的曲覆盖本机同名项，
+        // 未提到的曲保留本机。旧备份没有 METROSCORE 记录时不清本机已有记录。
+        var restoredMetronomeScores = 0
+        if (bundle.metronomeByScore.isNotEmpty()) {
+            val mergedMetronome = decodeMetronomeScoreSettings(
+                settings.loadMetronomeScoreSettings(),
+            ).toMutableMap()
+            for ((oldScoreId, spec) in bundle.metronomeByScore) {
+                val mappedScoreId = scoreIdMap[oldScoreId] ?: oldScoreId
+                if (mappedScoreId.isEmpty()) continue
+                mergedMetronome[mappedScoreId] = spec
+                restoredMetronomeScores += 1
+            }
+            if (restoredMetronomeScores > 0) {
+                runCatching {
+                    settings.saveMetronomeScoreSettings(
+                        encodeMetronomeScoreSettings(mergedMetronome),
+                    )
+                }.onFailure {
+                    restoredMetronomeScores = 0
+                    errors.add("按曲节拍器设置：${it.message ?: "保存失败"}")
+                }
+            }
+        }
         // R69：缩放档跟谱走。备份带到的覆盖本机同名曲，未提到的保留本机；
         // 迁移过旧 score_id 的曲改写键。只有明选过的非默认档才会出现在这里。
         var restoredReaderZooms = 0
@@ -1102,6 +1146,7 @@ object LibraryBackup {
             originalZooms = restoredOriginalZooms,
             originalScrolls = restoredOriginalScrolls,
             readerScrolls = restoredReaderScrolls,
+            metronomeScores = restoredMetronomeScores,
         )
     }
 
@@ -1199,6 +1244,8 @@ data class BackupBundle(
     val audioTracks: List<BackupAudioTrack> = emptyList(),
     /** R64：按谱与页记的半页分隔线；旧备份没有 HALFSPLIT 记录时为空。 */
     val halfPageSplits: Map<String, Map<Int, Float>> = emptyMap(),
+    /** R95：score id → 每首谱各自的节拍器速度与拍号；旧备份没有这项时为空。 */
+    val metronomeByScore: Map<String, MetronomeSpec> = emptyMap(),
 )
 
 data class BackupRestoreReport(
@@ -1232,6 +1279,8 @@ data class BackupRestoreReport(
     val originalScrolls: Int = 0,
     /** R93：从备份写回的指法谱页内位置条数（按曲目与页计）。 */
     val readerScrolls: Int = 0,
+    /** R95：从备份写回的按曲节拍器设置条数（每首一首）。 */
+    val metronomeScores: Int = 0,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 }

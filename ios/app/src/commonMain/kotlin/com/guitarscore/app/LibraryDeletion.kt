@@ -2,6 +2,8 @@ package com.guitarscore.app
 
 import com.guitarscore.app.annotation.AnnotationStore
 import com.guitarscore.app.annotation.OriginalInkStore
+import com.guitarscore.app.metronome.decodeMetronomeScoreSettings
+import com.guitarscore.app.metronome.encodeMetronomeScoreSettings
 
 /**
  * 删除一首用户指法谱，并清理只属于它的派生记录：
@@ -54,6 +56,14 @@ internal fun purgeDeletedScoreTraces(scoreId: String, settings: ScoreAnnotationS
     val splits = decodeReaderHalfPageSplits(settings.loadHalfPageSplits())
     if (scoreId in splits) {
         settings.saveHalfPageSplits(encodeReaderHalfPageSplits(splits - scoreId))
+    }
+    // R95：每首曲各自记住的节拍器速度与拍号也不是曲谱内容；同 id 的内容重新导入
+    // 不能复活已经随删除清掉的旧练习速度。
+    val metronomeByScore = decodeMetronomeScoreSettings(settings.loadMetronomeScoreSettings())
+    if (scoreId in metronomeByScore) {
+        settings.saveMetronomeScoreSettings(
+            encodeMetronomeScoreSettings(metronomeByScore - scoreId),
+        )
     }
     val metadata = decodeScoreMetadataOverrides(settings.loadScoreMetadataOverrides())
     if (scoreId in metadata) {

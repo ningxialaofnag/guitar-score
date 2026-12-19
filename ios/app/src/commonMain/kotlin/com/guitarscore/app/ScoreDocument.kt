@@ -18,6 +18,8 @@ import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.app.performance.PerformanceDocument
+import com.guitarscore.app.metronome.MetronomeScoreStart
+import com.guitarscore.app.metronome.metronomeScoreStart
 import com.guitarscore.app.tuner.TunerTuning
 import com.guitarscore.app.tuner.tunerTuningForScore
 import com.guitarscore.app.performance.PerformanceRowTiming
@@ -55,6 +57,11 @@ data class ScoreDocument(
     val tuningSummary: String,
     /** R94：同一份 Score.tuning 给调音器的六根空弦；从这一首打开调音器时自动跟随。 */
     val tunerTuning: TunerTuning = TunerTuning.Standard,
+    /**
+     * R95：这首第一处速度标记和第一个四拍子拍号，给节拍器做首次打开起点；
+     * 没有标注的字段为 null，不能拿默认 120 冒充曲谱标注。
+     */
+    val metronomeScoreStart: MetronomeScoreStart = MetronomeScoreStart(),
     /**
      * T-0508：校准器冷启动的「秒/tick」提示，由谱面第一个速度标记（缺省 120 BPM）与
      * `ticks_per_quarter` 换算。`LinearTimeline` 契约不带 tempo，只能从装配层注入；
@@ -172,6 +179,7 @@ object ScoreDocumentBuilder {
             algoVersion = fingering.algo_version,
             tuningSummary = tuningSummary(score.tuning),
             tunerTuning = tunerTuningForScore(score.tuning),
+            metronomeScoreStart = metronomeScoreStart(score),
             secondsPerTickHint = secondsPerTickHint(score),
             playback = playback,
             performance = performance,
@@ -215,6 +223,7 @@ object ScoreDocumentBuilder {
             layout = pageLayout,
             candidateCount = fingering.candidates.size,
             performance = performanceDocument(score, timeline, fingering, annotation),
+            metronomeScoreStart = metronomeScoreStart(score),
             cursorPages = cursorPages,
             cursorSystems = cursorSystems,
         )

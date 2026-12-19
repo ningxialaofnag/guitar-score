@@ -214,6 +214,13 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putString(METRONOME_SPEC_KEY, text).apply()
     }
 
+    override fun loadMetronomeScoreSettings(): String? =
+        prefs.getString(METRONOME_SCORE_SETTINGS_KEY, null)
+
+    override fun saveMetronomeScoreSettings(text: String) {
+        prefs.edit().putString(METRONOME_SCORE_SETTINGS_KEY, text).apply()
+    }
+
     override fun loadTunerPreferences(): String? = prefs.getString(TUNER_PREFERENCES_KEY, null)
 
     override fun saveTunerPreferences(text: String) {
@@ -260,6 +267,7 @@ private class AndroidScoreAnnotationSettings(
         const val HALF_PAGE_SPLITS_KEY: String = "score_reader_half_page_splits"
         const val AUDIO_TRACKS_KEY: String = "score_reader_audio_tracks"
         const val METRONOME_SPEC_KEY: String = "score_metronome_spec"
+        const val METRONOME_SCORE_SETTINGS_KEY: String = "score_metronome_scores"
         const val TUNER_PREFERENCES_KEY: String = "score_tuner_preferences"
         const val PRACTICE_STRICTNESS_KEY: String = "score_practice_strictness"
         const val WELCOME_SEEN_KEY: String = "score_welcome_seen"

@@ -25,6 +25,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var halfPageSplits: String? = null
     private var scoreAudioTracks: String? = null
     private var metronomeSpec: String? = null
+    private var metronomeScoreSettings: String? = null
     private var tunerPreferences: String? = null
     private val fingeringEditLogs = mutableMapOf<String, String>()
 
@@ -158,6 +159,12 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveMetronomeSpec(text: String) {
         metronomeSpec = text
+    }
+
+    override fun loadMetronomeScoreSettings(): String? = metronomeScoreSettings
+
+    override fun saveMetronomeScoreSettings(text: String) {
+        metronomeScoreSettings = text
     }
 
     override fun loadTunerPreferences(): String? = tunerPreferences

@@ -9,7 +9,9 @@ import com.guitarscore.app.annotation.OriginalInkStore
 import com.guitarscore.app.annotation.OriginalInkStroke
 import com.guitarscore.app.metronome.MetronomeSpec
 import com.guitarscore.app.metronome.decodeMetronomeSpec
+import com.guitarscore.app.metronome.decodeMetronomeScoreSettings
 import com.guitarscore.app.metronome.encodeMetronomeSpec
+import com.guitarscore.app.metronome.encodeMetronomeScoreSettings
 import com.guitarscore.app.tuner.TunerPreferences
 import com.guitarscore.app.tuner.decodeTunerPreferences
 import com.guitarscore.app.tuner.encodeTunerPreferences
@@ -1615,6 +1617,78 @@ class LibraryBackupTest {
 
         val legacy = assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray()))
         assertTrue(legacy.originalInks.isEmpty(), "旧备份没有 ORIGINK 仍可读")
+    }
+
+    @Test
+    fun r95PerScoreMetronomeSettingsRoundTripRestoreAndMigrateWithLegacyId() {
+        val first = MetronomeSpec(bpm = 60, beatsPerBar = 3, subdivision = 1, accentFirstBeat = true)
+        val second = MetronomeSpec(bpm = 92, beatsPerBar = 4, subdivision = 2, accentFirstBeat = false)
+        val settings = InMemoryScoreAnnotationSettings(
+            initialMetronomeSpec = encodeMetronomeSpec(MetronomeSpec(bpm = 100)),
+            initialMetronomeScoreSettings = encodeMetronomeScoreSettings(
+                mapOf("mx-1" to first, "已删曲谱" to second),
+            ),
+        )
+        val collected = LibraryBackup.collect(
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertEquals(mapOf("mx-1" to first, "已删曲谱" to second), collected.metronomeByScore)
+        val encoded = LibraryBackup.encode(collected)
+        assertTrue(encoded.decodeToString().contains("METROSCORE "))
+        assertTrue(encoded.decodeToString().contains("METROSCORE bXgtMQ== ${encodeMetronomeSpec(first)}"))
+        val decoded = assertNotNull(LibraryBackup.decode(encoded))
+        assertEquals(collected.metronomeByScore, decoded.metronomeByScore)
+
+        // 旧 score id 经 legacy 迁移后，按新 id 写回；本机别的曲目和未提到的设置保留。
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val legacyId = "旧#节拍器"
+        val library = UserLibrary(BackupMemoryUserStore())
+        val restoreSettings = InMemoryScoreAnnotationSettings(
+            initialMetronomeScoreSettings = encodeMetronomeScoreSettings(
+                mapOf("local-only" to MetronomeSpec(bpm = 66, beatsPerBar = 3)),
+            ),
+        )
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                scores = listOf(BackupScore(legacyId, withScoreId(scoreBytes, legacyId))),
+                metronomeByScore = mapOf(legacyId to second),
+            ),
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            restoreSettings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.migratedScores)
+        assertEquals(1, report.metronomeScores)
+        val mappedId = library.entries().single().id
+        assertTrue(mappedId.startsWith("legacy-"), mappedId)
+        assertEquals(
+            mapOf(
+                "local-only" to MetronomeSpec(bpm = 66, beatsPerBar = 3),
+                mappedId to second,
+            ),
+            decodeMetronomeScoreSettings(restoreSettings.loadMetronomeScoreSettings()),
+        )
+
+        // 旧备份没有 METROSCORE：照常可读/恢复，不能用空表抹掉本机已有的按曲节拍器。
+        val legacy = assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray()))
+        assertTrue(legacy.metronomeByScore.isEmpty())
+        val legacyReport = LibraryBackup.restore(
+            legacy,
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            restoreSettings,
+        )
+        assertTrue(legacyReport.ok, legacyReport.errors.toString())
+        assertEquals(0, legacyReport.metronomeScores)
+        val afterLegacy = decodeMetronomeScoreSettings(restoreSettings.loadMetronomeScoreSettings())
+        assertEquals(second, afterLegacy[mappedId])
+        assertEquals(MetronomeSpec(bpm = 66, beatsPerBar = 3), afterLegacy["local-only"])
     }
 
 }

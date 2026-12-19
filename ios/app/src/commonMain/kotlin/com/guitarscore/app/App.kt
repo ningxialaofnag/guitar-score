@@ -112,10 +112,14 @@ import com.guitarscore.app.audio.createPlatformAudioCapture
 import com.guitarscore.app.metronome.ClickTrack
 import com.guitarscore.app.metronome.MetronomeBeat
 import com.guitarscore.app.metronome.MetronomePanel
+import com.guitarscore.app.metronome.MetronomeScoreContext
+import com.guitarscore.app.metronome.MetronomeScoreStart
 import com.guitarscore.app.metronome.MetronomeSpec
 import com.guitarscore.app.metronome.createMetronomeAudio
 import com.guitarscore.app.metronome.decodeMetronomeSpec
+import com.guitarscore.app.metronome.decodeMetronomeScoreSettings
 import com.guitarscore.app.metronome.encodeMetronomeSpec
+import com.guitarscore.app.metronome.encodeMetronomeScoreSettings
 import com.guitarscore.app.metronome.metronomeBeatAt
 import com.guitarscore.app.practice.PracticeController
 import com.guitarscore.app.practice.PracticeTranscription
@@ -647,6 +651,8 @@ private fun GuitarScoreAppContent(
     var metronomeSpec by remember {
         mutableStateOf(decodeMetronomeSpec(annotationSettings.loadMetronomeSpec()) ?: MetronomeSpec())
     }
+    // R95：当前这套节拍器设置记给哪一首（从曲库打开则为 null）。只在一次打开会话内有效。
+    var metronomeOwner by remember { mutableStateOf<MetronomeScoreContext?>(null) }
     // R30：排序/视图是用户选择，跨重启保留；最近打开只在本机记顺序，不进备份。
     var librarySort by remember {
         mutableStateOf(librarySortFromWire(annotationSettings.loadLibrarySort()))
@@ -870,6 +876,7 @@ private fun GuitarScoreAppContent(
                     metronomeSpec = decodeMetronomeSpec(
                         annotationSettings.loadMetronomeSpec(),
                     ) ?: MetronomeSpec()
+                    metronomeOwner = null
                     librarySort = librarySortFromWire(annotationSettings.loadLibrarySort())
                     libraryView = libraryViewFromWire(annotationSettings.loadLibraryView())
                     practiceStrictness = practiceStrictnessFromWire(
@@ -913,6 +920,9 @@ private fun GuitarScoreAppContent(
                         }
                         if (report.readerScrolls > 0) {
                             append("、${report.readerScrolls} 个指法谱页内位置")
+                        }
+                        if (report.metronomeScores > 0) {
+                            append("、${report.metronomeScores} 首的节拍器设置")
                         }
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
@@ -965,8 +975,31 @@ private fun GuitarScoreAppContent(
         tunerOpen = true
     }
     val openTuner = { openTunerWith(null) }
-    val openMetronome = {
+    val openMetronome: (MetronomeScoreContext?) -> Unit = { context ->
         metronomeError = null
+        if (!metronomeRunning) {
+            val table = decodeMetronomeScoreSettings(
+                annotationSettings.loadMetronomeScoreSettings(),
+            )
+            if (context != null) {
+                val saved = table[context.scoreId]
+                val next = saved ?: context.opening.applyTo(metronomeSpec)
+                metronomeOwner = context
+                metronomeSpec = next
+                annotationSettings.saveMetronomeSpec(encodeMetronomeSpec(next))
+                if (saved == null && context.opening.hasAny) {
+                    // 第一次在这首谱打开节拍器：把曲谱开头的速度和拍号就位，并记成这首的起点。
+                    annotationSettings.saveMetronomeScoreSettings(
+                        encodeMetronomeScoreSettings(table + (context.scoreId to next)),
+                    )
+                }
+            } else {
+                metronomeOwner = null
+                metronomeSpec = decodeMetronomeSpec(
+                    annotationSettings.loadMetronomeSpec(),
+                ) ?: MetronomeSpec()
+            }
+        }
         metronomeOpen = true
     }
 
@@ -2639,7 +2672,7 @@ private fun GuitarScoreAppContent(
                 }
             },
             onTuner = openTuner,
-            onMetronome = openMetronome,
+            onMetronome = { openMetronome(null) },
             metronomeRunning = metronomeActive,
             onRecognitionImport = {
                 libraryError = null
@@ -2695,7 +2728,19 @@ private fun GuitarScoreAppContent(
             practiceStrictness = practiceStrictness,
             onSelectPracticeStrictness = changePracticeStrictness,
             onOpenTuner = { tuning -> openTunerWith(tuning) },
-            onOpenMetronome = openMetronome,
+            onOpenMetronome = { start ->
+                openMetronome(
+                    MetronomeScoreContext(
+                        scoreId = selected.id,
+                        title = libraryCardTitle(
+                            selected,
+                            translationMode,
+                            displayTranslations[selected.id],
+                        ),
+                        opening = start ?: MetronomeScoreStart(),
+                    ),
+                )
+            },
             metronomeRunning = metronomeActive,
             linkedOriginal = originalEntries.firstOrNull { selected.id in it.linkedScoreIds },
             onOpenOriginal = { original ->
@@ -2761,10 +2806,23 @@ private fun GuitarScoreAppContent(
             onSpecChange = {
                 metronomeSpec = it
                 annotationSettings.saveMetronomeSpec(encodeMetronomeSpec(it))
+                // R95：打开过这首谱就更新它自己的记录；别的曲的条目原样保留。
+                metronomeOwner?.let { owner ->
+                    val table = decodeMetronomeScoreSettings(
+                        annotationSettings.loadMetronomeScoreSettings(),
+                    ).toMutableMap()
+                    if (table[owner.scoreId] != it) {
+                        table[owner.scoreId] = it
+                        annotationSettings.saveMetronomeScoreSettings(
+                            encodeMetronomeScoreSettings(table),
+                        )
+                    }
+                }
             },
             onStart = { metronomeRunning = true },
             onStop = { metronomeRunning = false },
             onClose = { metronomeOpen = false },
+            scoreContext = metronomeOwner,
         )
     }
 
@@ -3871,7 +3929,8 @@ private fun ReaderScreen(
     onSelectPracticeStrictness: (Strictness) -> Unit = {},
     onScoreSaved: () -> Unit = {},
     onOpenTuner: (TunerTuning) -> Unit = {},
-    onOpenMetronome: () -> Unit = {},
+    /** R95：带上这首谱开头的速度 / 拍号，供节拍器第一次打开时自动就位。 */
+    onOpenMetronome: (MetronomeScoreStart?) -> Unit = {},
     metronomeRunning: Boolean = false,
     linkedOriginal: OriginalEntry? = null,
     onOpenOriginal: (OriginalEntry) -> Unit = {},
@@ -4781,7 +4840,7 @@ private fun ReaderScreen(
             showTabRhythm = showTabRhythm,
             keepAwakeEnabled = keepAwakeEnabled,
             onOpenTuner = { onOpenTuner(loaded.tunerTuning) },
-            onOpenMetronome = onOpenMetronome,
+            onOpenMetronome = { onOpenMetronome(loaded.metronomeScoreStart) },
             onExit = { performanceMode = false },
         )
         return
@@ -5242,7 +5301,7 @@ private fun ReaderScreen(
                     toolsVisible = false
                     displayOptionsVisible = false
                     pauseTrackAudio()
-                    onOpenMetronome()
+                    onOpenMetronome(document?.metronomeScoreStart)
                 },
                 onPages = { bookmarksVisible = true },
                 onTools = {
@@ -5679,7 +5738,7 @@ private fun ReaderScreen(
                             onMetronome = {
                                 toolsVisible = false
                                 pauseTrackAudio()
-                                onOpenMetronome()
+                                onOpenMetronome(document?.metronomeScoreStart)
                             },
                             onDisplayOptions = {
                                 toolsVisible = false

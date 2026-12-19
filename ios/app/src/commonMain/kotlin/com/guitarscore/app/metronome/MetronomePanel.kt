@@ -34,6 +34,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -81,6 +83,8 @@ fun MetronomePanel(
     onStart: () -> Unit,
     onStop: () -> Unit,
     onClose: () -> Unit,
+    /** R95：从曲谱打开时，显示这首自己的节拍器记忆与可重新采用的曲谱标注。 */
+    scoreContext: MetronomeScoreContext? = null,
 ) {
     var startedHere by remember { mutableStateOf(false) }
     // R37：常用拍号常驻，其余拍号收进「更多」；展开后点选任一拍号即收起。
@@ -139,6 +143,54 @@ fun MetronomePanel(
         }
 
         Spacer(Modifier.height(14.dp))
+
+        if (scoreContext != null) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                BasicText(
+                    text = "《${scoreContext.title}》· 节拍器设置单独保存",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
+                )
+                val opening = scoreContext.opening
+                if (opening.hasAny) {
+                    val summary = opening.summaryText()
+                    val applied = opening.matches(spec)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BasicText(
+                            text = "曲谱标注：$summary",
+                            style = TextStyle(fontSize = 13.sp, color = INK),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        BasicText(
+                            text = if (applied) "已采用" else "用这组",
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (applied) ACCENT else DISABLED_BG)
+                                .clickable(role = Role.Button) {
+                                    update { opening.applyTo(it) }
+                                }
+                                .semantics {
+                                    selected = applied
+                                    contentDescription = "用曲谱标注：$summary"
+                                }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = TextStyle(
+                                fontSize = 13.sp,
+                                color = if (applied) ON_ACCENT else ACCENT,
+                            ),
+                        )
+                    }
+                } else {
+                    BasicText(
+                        text = "这首谱没有标注速度或拍号，先沿用上次设置；改过的数值仍会记给这首。",
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
 
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically) {

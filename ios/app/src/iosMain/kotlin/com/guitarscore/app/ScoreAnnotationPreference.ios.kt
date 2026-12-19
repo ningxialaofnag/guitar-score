@@ -233,6 +233,13 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setObject(text, forKey = METRONOME_SPEC_KEY)
     }
 
+    override fun loadMetronomeScoreSettings(): String? =
+        defaults.stringForKey(METRONOME_SCORE_SETTINGS_KEY)
+
+    override fun saveMetronomeScoreSettings(text: String) {
+        defaults.setObject(text, forKey = METRONOME_SCORE_SETTINGS_KEY)
+    }
+
     override fun loadTunerPreferences(): String? = defaults.stringForKey(TUNER_PREFERENCES_KEY)
 
     override fun saveTunerPreferences(text: String) {
@@ -282,6 +289,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val HALF_PAGE_SPLITS_KEY: String = "com.guitarscore.reader.halfPageSplits"
         const val AUDIO_TRACKS_KEY: String = "com.guitarscore.reader.audioTracks"
         const val METRONOME_SPEC_KEY: String = "com.guitarscore.metronome.spec"
+        const val METRONOME_SCORE_SETTINGS_KEY: String = "com.guitarscore.metronome.scores"
         const val TUNER_PREFERENCES_KEY: String = "com.guitarscore.tuner.preferences"
         const val PRACTICE_STRICTNESS_KEY: String = "com.guitarscore.practice.strictness"
         const val WELCOME_SEEN_KEY: String = "com.guitarscore.welcome.seen"

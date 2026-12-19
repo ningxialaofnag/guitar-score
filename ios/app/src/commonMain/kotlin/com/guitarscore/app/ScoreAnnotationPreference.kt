@@ -233,6 +233,15 @@ interface ScoreAnnotationSettings {
     fun saveMetronomeSpec(text: String) {}
 
     /**
+     * R95：按曲谱 id 记的节拍器速度 / 拍号 / 细分 / 重音（[encodeMetronomeScoreSettings] 文本）。
+     * 与上面「最近一次用」的全局规格分开：打开别的曲不会串掉已经分别记好的节拍器。
+     * 未记过返回 null；删曲时只清该曲的项。
+     */
+    fun loadMetronomeScoreSettings(): String? = null
+
+    fun saveMetronomeScoreSettings(text: String) {}
+
+    /**
      * R38：调音器的本机偏好（[encodeTunerPreferences] 文本）：A4 参考音高与手动锁定弦。
      * 本机跨重启保留，R64 起随整库备份；没有保存过返回 null，由调用方用默认 440/自动。
      */
@@ -341,6 +350,7 @@ class InMemoryScoreAnnotationSettings(
     initialOriginalPages: Map<String, Int> = emptyMap(),
     initialOriginalZoomPreferences: String? = null,
     initialOriginalScrollPreferences: String? = null,
+    initialMetronomeScoreSettings: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -372,6 +382,7 @@ class InMemoryScoreAnnotationSettings(
     private var halfPageSplits: String? = initialHalfPageSplits
     private var scoreAudioTracks: String? = initialScoreAudioTracks
     private var metronomeSpec: String? = initialMetronomeSpec
+    private var metronomeScoreSettings: String? = initialMetronomeScoreSettings
     private var tunerPreferences: String? = initialTunerPreferences
     private var practiceStrictness: String = initialPracticeStrictness
     private var welcomeSeen: Boolean = initialWelcomeSeen
@@ -559,6 +570,12 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveMetronomeSpec(text: String) {
         metronomeSpec = text
+    }
+
+    override fun loadMetronomeScoreSettings(): String? = metronomeScoreSettings
+
+    override fun saveMetronomeScoreSettings(text: String) {
+        metronomeScoreSettings = text
     }
 
     override fun loadTunerPreferences(): String? = tunerPreferences
