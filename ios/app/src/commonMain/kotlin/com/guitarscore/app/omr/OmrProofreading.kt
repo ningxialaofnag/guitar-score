@@ -2,6 +2,7 @@ package com.guitarscore.app.omr
 
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.AlterSource
+import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.Event
 import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.HarmonyMark
@@ -12,6 +13,8 @@ import com.guitarscore.contract.JumpKind
 import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.KeySignature
 import com.guitarscore.contract.Measure
+import com.guitarscore.contract.OmrPageResult
+import com.guitarscore.contract.PageQuality
 import com.guitarscore.contract.PitchStep
 import com.guitarscore.contract.RasterPage
 import com.guitarscore.contract.Score
@@ -110,6 +113,49 @@ class ProofreadingModel(
             autoRepair = info.copy(applied = !info.applied, alternativeProof = proof),
         )
     }
+}
+
+/**
+ * R119：校对页翻到相邻页时，用那一页已经保存的 `rqp-` 谱面恢复校对模型。
+ *
+ * 有同书同页的排队结果时沿用它的页面元数据（识别警告、质量、自动修复备选），
+ * 只把乐谱换成缓存里的最新版本；没有队列任务（例如重启后从原谱进入）时不再
+ * 凭空重跑识别，只需一页重新解码的图像和缓存谱。此时没有可复用的识别元数据，
+ * 用中性占位值——它们不参与谱面、问题与保存判断，焦点框则等下一次有 bbox 的
+ * 识别结果再显示。绝不把队列里的旧识别稿放回缓存谱之上。
+ */
+internal fun cachedProofreadingModel(
+    file: PickedRecognitionFile,
+    pageIndex: Int,
+    pageCount: Int,
+    decoded: DecodedPageImage,
+    cachedScore: Score,
+    queued: QueuedProofreading? = null,
+): ProofreadingModel {
+    if (queued != null && queued.pageIndex == pageIndex && queued.pageCount == pageCount) {
+        return queued.withDecoded(decoded).withScore(cachedScore)
+    }
+    val page = OmrPageResult(
+        version = CONTRACT_VERSION,
+        page_index = pageIndex,
+        score = cachedScore,
+        recognized_notes = emptyList(),
+        unparsed_symbols = emptyList(),
+        quality = PageQuality(0.0, emptyList()),
+        warnings = emptyList(),
+        elapsed_ms = 0,
+        engine_version = "saved-page-cache",
+    )
+    return ProofreadingModel(
+        file = file,
+        pageIndex = pageIndex,
+        pageCount = pageCount,
+        decoded = decoded,
+        proof = HomrProofreadingPage(page = page, fingeringMatches = emptyList()),
+        issues = proofreadingIssues(cachedScore),
+        elapsedMs = 0,
+        quality = OmrPageQuality.EMPTY,
+    )
 }
 
 /**

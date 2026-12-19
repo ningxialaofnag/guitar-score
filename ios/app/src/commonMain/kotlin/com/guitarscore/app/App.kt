@@ -88,6 +88,7 @@ import com.guitarscore.app.omr.ProofreadingEdits
 import com.guitarscore.app.omr.ProofreadingModel
 import com.guitarscore.app.omr.ProofreadingScreen
 import com.guitarscore.app.omr.QueuedProofreading
+import com.guitarscore.app.omr.cachedProofreadingModel
 import com.guitarscore.app.omr.decodeRecognitionPage
 import com.guitarscore.app.omr.issueKey
 import com.guitarscore.app.omr.PageInspection
@@ -1254,6 +1255,92 @@ private fun GuitarScoreAppContent(
         omrJob = job
     }
 
+    /**
+     * R119：校对页「上一页 / 下一页」打开同一原谱的邻页。已有 `rqp-` 页缓存时
+     * 只解码那一页的图像并读回已保存谱面，不再重跑整页 OMR，也不拿队列里的
+     * 识别旧稿盖掉已校对的修改。还没识别过的邻页才回到原来的识别路径；
+     * 没有原谱上下文的单页导入 / 演示路径也不变。
+     */
+    fun openProofreadingPage(
+        file: PickedRecognitionFile,
+        pageIndex: Int,
+        pageCount: Int,
+        sourceOriginalId: String?,
+    ) {
+        val target = pageIndex.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+        if (sourceOriginalId == null) {
+            startRecognition(file, target, sourceOriginalId = null)
+            return
+        }
+        omrJob?.cancel()
+        val job = scope.launch {
+            omrState = OmrUiState.Running(
+                file.name, target, pageCount, "正在载入校对页…",
+                sourceOriginalId = sourceOriginalId,
+            )
+            try {
+                // 队列里同一页的轻量结果能保留页面元数据（警告、质量、自动修复备选）。
+                // 已完成的队列只在本次进程中存在；重启后或从原谱进入时可能没有，仍然
+                // 可以只用保存的谱面进入校对。
+                val queued = recognitionQueue.jobs.lastOrNull {
+                    it.originalId == sourceOriginalId && it.pageIndex == target &&
+                        it.status == RecognitionJobStatus.DONE && it.result != null
+                }?.result
+                val loaded = withContext(Dispatchers.Default) {
+                    val cached = library.readRecognitionPage(sourceOriginalId, target)
+                        ?: return@withContext null
+                    val decoded = decodeRecognitionPage(file.bytes, file.name, target)
+                    val model = cachedProofreadingModel(
+                        file = file,
+                        pageIndex = target,
+                        pageCount = pageCount,
+                        decoded = decoded,
+                        cachedScore = cached,
+                        queued = queued,
+                    )
+                    val openable = originalLibrary.entry(sourceOriginalId)
+                        ?.linkedScoreForPage(target)?.takeIf { library.contains(it) }
+                    model to openable
+                }
+                if (!isActive) return@launch
+                if (loaded == null) {
+                    // 这一页还没写过缓存：沿用原来的「识别这一页」路径，界面显示真实识别进度。
+                    startRecognition(file, target, sourceOriginalId = sourceOriginalId)
+                    return@launch
+                }
+                val current = omrState
+                if (current is OmrUiState.Running && current.pageIndex == target &&
+                    current.sourceOriginalId == sourceOriginalId
+                ) {
+                    omrState = OmrUiState.Ready(
+                        fileName = file.name,
+                        pageIndex = target,
+                        pageCount = pageCount,
+                        model = loaded.first,
+                        savedScoreId = loaded.second,
+                        sourceOriginalId = sourceOriginalId,
+                        savedToPageCache = true,
+                    )
+                    lastOmrFile = file
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                val current = omrState
+                if (current is OmrUiState.Running && current.pageIndex == target &&
+                    current.sourceOriginalId == sourceOriginalId
+                ) {
+                    omrState = OmrUiState.Failed(
+                        file.name, target, pageCount,
+                        "载入这一页失败：${t.message ?: t::class.simpleName ?: "未知错误"}",
+                        sourceOriginalId = sourceOriginalId,
+                    )
+                }
+            }
+        }
+        omrJob = job
+    }
+
     /** T-0507：打开来源选择器并把结果映射成界面行为（取消不改界面，不可用/失败给原因）。 */
     fun chooseRecognitionSource(source: RecognitionSource) {
         importError = null
@@ -1867,12 +1954,22 @@ private fun GuitarScoreAppContent(
                         ?: (activeOmr as? OmrUiState.QualityGate)?.inspection?.file
                         ?: lastOmrFile
                     if (file != null) {
-                        startRecognition(
-                            file,
-                            pageIndex,
-                            stopAtQualityGate = activeOmr is OmrUiState.QualityGate,
-                            sourceOriginalId = activeOmr.sourceOriginalId,
-                        )
+                        if (activeOmr is OmrUiState.Ready) {
+                            // R119：邻页已保存就直接读回那一页，不重新识别覆盖修改。
+                            openProofreadingPage(
+                                file = file,
+                                pageIndex = pageIndex,
+                                pageCount = activeOmr.pageCount,
+                                sourceOriginalId = activeOmr.sourceOriginalId,
+                            )
+                        } else {
+                            startRecognition(
+                                file,
+                                pageIndex,
+                                stopAtQualityGate = activeOmr is OmrUiState.QualityGate,
+                                sourceOriginalId = activeOmr.sourceOriginalId,
+                            )
+                        }
                     }
                 }
             },
@@ -2310,7 +2407,7 @@ private fun GuitarScoreAppContent(
                 }
                 is OmrPendingLeave.SwitchPage -> {
                     title = "第 ${activeOmr.pageIndex + 1} 页还没保存"
-                    message = "换到第 ${pending.pageIndex + 1} 页会重新识别并丢掉当前页的识别结果和修改。\n若要保留，请先点「继续校对」并保存。"
+                    message = "换到第 ${pending.pageIndex + 1} 页会丢掉当前页的识别结果和修改。\n若要保留，请先点「继续校对」并保存。"
                     leaveLabel = "放弃并换页"
                 }
             }
@@ -2327,9 +2424,10 @@ private fun GuitarScoreAppContent(
                             omrState = null
                         }
                         is OmrPendingLeave.SwitchPage -> {
-                            startRecognition(
-                                activeOmr.model.file,
-                                pending.pageIndex,
+                            openProofreadingPage(
+                                file = activeOmr.model.file,
+                                pageIndex = pending.pageIndex,
+                                pageCount = activeOmr.pageCount,
                                 sourceOriginalId = activeOmr.sourceOriginalId,
                             )
                         }

@@ -161,6 +161,79 @@ class OmrSaveRaceTest {
         assertEquals(original.pageCount, reopened.pageCount)
     }
 
+    @Test
+    fun cachedAdjacentPageUsesTheSavedScoreAndThatPagesQueueMetadata() {
+        val original = model()
+        val queuedForSecondPage = QueuedProofreading(
+            file = original.file,
+            pageIndex = 1,
+            pageCount = 2,
+            proof = original.proof.copy(page = original.proof.page.copy(page_index = 1)),
+            issues = original.issues,
+            elapsedMs = original.elapsedMs,
+            quality = original.quality,
+        )
+        val decoded = DecodedPageImage(StubImageBitmap(), 1, 1, ByteArray(3))
+        val savedScore = original.score.copy(score_revision = original.score.score_revision + 1)
+
+        val restored = cachedProofreadingModel(
+            file = original.file,
+            pageIndex = 1,
+            pageCount = 2,
+            decoded = decoded,
+            cachedScore = savedScore,
+            queued = queuedForSecondPage,
+        )
+
+        assertEquals(savedScore, restored.score, "邻页应读取已保存的 rqp- 谱面，而不是队列里的旧识别稿")
+        assertEquals(proofreadingIssues(savedScore), restored.issues, "问题应跟保存后的谱面重新算")
+        assertEquals(1, restored.pageIndex)
+        assertEquals(2, restored.pageCount)
+        assertTrue(restored.decoded === decoded)
+        assertEquals(queuedForSecondPage.quality, restored.quality)
+        assertEquals(queuedForSecondPage.elapsedMs, restored.elapsedMs)
+    }
+
+    @Test
+    fun cachedAdjacentPageWithoutAQueueResultStillOpensWithoutRecognition() {
+        val original = model()
+        val decoded = DecodedPageImage(StubImageBitmap(), 1, 1, ByteArray(3))
+        val savedScore = original.score.copy(score_revision = original.score.score_revision + 1)
+
+        val restored = cachedProofreadingModel(
+            file = original.file,
+            pageIndex = 2,
+            pageCount = 3,
+            decoded = decoded,
+            cachedScore = savedScore,
+            queued = null,
+        )
+
+        assertEquals(savedScore, restored.score)
+        assertEquals(proofreadingIssues(savedScore), restored.issues)
+        assertEquals(2, restored.pageIndex)
+        assertEquals(3, restored.pageCount)
+        assertEquals(original.file, restored.file)
+        assertTrue(restored.proof.page.recognized_notes.isEmpty())
+        assertTrue(restored.proof.page.warnings.isEmpty())
+        assertNull(restored.autoRepair)
+
+        // 队列对象若误配到别的页，宁可不用它的元数据，也不能把别页的页号/警告带过来。
+        val wrongPageQueued = original.withoutDecoded().let {
+            QueuedProofreading(it.file, 0, 1, it.proof, it.issues, it.elapsedMs, it.quality, it.autoRepair)
+        }
+        val safe = cachedProofreadingModel(
+            file = original.file,
+            pageIndex = 2,
+            pageCount = 3,
+            decoded = decoded,
+            cachedScore = savedScore,
+            queued = wrongPageQueued,
+        )
+        assertEquals(2, safe.pageIndex)
+        assertEquals(savedScore, safe.score)
+    }
+
     /**
      * R107：确认保留只对「当时那一版谱面」有效。问题被改好以后就从乐谱里消失，
      * 确认也要随之失效；再把同一个音拖回同样的错误，必须重新确认、重新挡保存。
