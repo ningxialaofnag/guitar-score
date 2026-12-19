@@ -66,6 +66,15 @@ data class MetronomeScoreContext(
 )
 
 /**
+ * R96：曲谱里开始的节拍器只归这一首。换到另一首、或回曲库（当前谱为 null）就不再归它。
+ *
+ * 曲库入口开始的节拍器没有归属（ownerScoreId = null），不算离开某首谱；
+ * 调用方在 true 时停止并清掉归属，下一次从曲库打开才回到「最近一次」的全局值。
+ */
+fun metronomeOwnerLeftScore(ownerScoreId: String?, currentScoreId: String?): Boolean =
+    ownerScoreId != null && ownerScoreId != currentScoreId
+
+/**
  * R95：按曲谱 id 记的节拍器规格。文本格式：
  *
  * ```

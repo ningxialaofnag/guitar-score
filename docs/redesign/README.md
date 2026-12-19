@@ -664,9 +664,16 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-152 | P1 | R37 的节拍器只有一套全局速度/拍号（清装 100 BPM、4 拍）。内置《Lágrima》标 60 BPM · 3/4，《Adelita》75 BPM · 3/4，《Estudio en Do mayor (Op. 60 No. 1)》76 BPM · 4/4，打开却都用上一套；在 Lágrima 调成 72 BPM / 2 拍后开 Sor 或杀进程再开仍是这一个值。forScore 15 的指南写明每首各存 BPM 与拍号。 | `ScoreDocument.metronomeScoreStart` 从第一处速度标记与第一个四拍子拍号派生起点（缺的字段为 null，6/8 不拿分子冒充拍数）；`GSMS1` 按曲存完整 `MetronomeSpec`，`PREF metronome` 仍是最近一次用。从谱面首次打开且无记录时采用曲谱标注并记给该曲，面板显示「《曲名》· 节拍器设置单独保存」「曲谱标注 … 已采用/用这组」，点它恢复开头速度/拍号；细分与首拍重音仍保留用户偏好。从曲库打开不冒用谱面上下文。删谱只清该曲；`.gsbk` 加可选 `METROSCORE`，恢复随旧 id 迁移并合并、旧备份不清本机；回执加「N 首的节拍器设置」。 | 清装 release：Lágrima [首开 60 BPM、3 拍、已采用](assets/ios-r95-01-lagrima-score-opening-60-3.png) → [改 72 BPM、2 拍](assets/ios-r95-02-lagrima-changed-72-2.png) → [点用曲谱标注回 60/3](assets/ios-r95-03-lagrima-use-score-marking-back-60-3.png) → [再改回 72/2](assets/ios-r95-04-lagrima-final-72-2.png) → [杀进程重开仍 72/2](assets/ios-r95-05-lagrima-relaunch-keeps-72-2.png) → [Sor 首开自己的 76 BPM、4/4](assets/ios-r95-06-sor-own-76-4.png) → [再回 Lágrima 仍 72/2](assets/ios-r95-07-lagrima-still-72-2-after-sor.png) → [曲库入口无曲谱上下文](assets/ios-r95-08-library-metronome-no-score-context.png)。XCUITest **98.431 s，0 失败**；`MetronomeScoreTest` 5 条、`LibraryBackupTest` 41 条、`LibraryDeletionTest` 5 条；全仓 jvmTest **243 套件 / 2089 条** + 工具 **12 / 35** = **255 / 2124**，视觉 33/33，iOS release / Android debug 编译通过。见 [R95.md](R95.md)。 |
 
+### 3.81 R96 离开一首谱时自动停下节拍器，不把旧速度带进下一首
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-153 | P1 | R95 的按曲节拍器只在「没在响」时换用：Lágrima 调到 72 BPM / 2 拍并开始后点返回回曲库，曲库节拍器图标还是绿色「节拍器，正在响」，声音继续按上一首走；R95 边界写明此时换到另一首或回曲库不会自动停/换速，面板仍挂旧曲名，改的数值继续记给旧曲。 | 新增 `metronomeOwnerLeftScore(ownerScoreId, currentScoreId)`；`App.kt` 在 `selectedId`/曲谱归属变化时发现离开归属那首（含回曲库）就把 `metronomeRunning` 停止并清掉 `metronomeOwner`；同一首内打开工具/设置不禁停（`selectedId` 不变），无归属的曲库入口节拍器不误判。停止不重写 `GSMS1` 与全局 `PREF metronome`，曲库入口仍显示最近一次的 72/2 但为「未开始」、无曲名上下文；下一次打开另一首用它自己的设置。 | 改前清装 release：Lágrima 72/2 开始 → 返回曲库，[图标仍绿色「正在响」](assets/ios-r96-00-before-library-still-running.png)，同用例 37.520 秒在断言曲库入口读屏名是「节拍器」处失败。改后：[Lágrima 72/2 正在响](assets/ios-r96-01-lagrima-running-72-2.png) → [同曲工具仍「正在响」](assets/ios-r96-02-tools-row-still-running.png) → [返回曲库图标恢复普通色](assets/ios-r96-03-library-after-leaving-score.png) → [曲库节拍器未开始、72/2、无旧曲上下文](assets/ios-r96-04-library-metronome-stopped-keeps-last.png) → 同进程搜索打开 Sor → [它自己的 76/4、已采用、未开始](assets/ios-r96-05-sor-fresh-76-4.png)。XCUITest 65.626 s 0 失败；R95 回归 97.578 s、R56 回归 37.819 s；`MetronomeScoreTest` 6 条；全仓 jvmTest 243 套件/2090 条 + 工具 12/35 = 255/2125，视觉 33/33，iOS release / iOS arm64 / Android debug 编译通过。见 [R96.md](R96.md)。 |
+
 
 ## 4. 下一步
 
+- R96（**离开一首谱就停它的节拍器**：从 Lágrima 72/2 开始后回曲库不再绿色「正在响」，曲库入口停为未开始且无旧曲上下文；同进程再开 Sor 是自己的 76/4；`metronomeOwnerLeftScore` + App 清理归属，曲库入口无归属的节拍器仍可跨屏）：[R96.md](R96.md)
 - R95（**节拍器按曲谱标注起步、按曲分别记住**：Lágrima 60/3、Adelita 75/3、Sor 76/4 首次打开自动用本曲开头速度与拍号，改过的 72/2 只留该曲；`GSMS1` 本机记录、`METROSCORE` 备份）：[R95.md](R95.md)
 - R94（**调音器按当前乐谱真实定弦校音**：标准 / Drop D / DADGAD / 降半音；曲谱内自动跟随 `Score.tuning`，锁六弦在 Drop D 是 D2；手动换定弦并记住常用预设，旧 `GS-TUNER-v1` 偏好照读）：[R94.md](R94.md)
 - R93（**指法谱每页的阅读段落进整库备份**：`.gsbk` 新增可选 `READSCROLL`；导出非页首位置，恢复随旧 id 迁移并逐页合并、本机未提到的段落保留；回执加「N 个指法谱页内位置」）：[R93.md](R93.md)

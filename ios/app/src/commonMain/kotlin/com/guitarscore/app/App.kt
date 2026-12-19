@@ -121,6 +121,7 @@ import com.guitarscore.app.metronome.decodeMetronomeScoreSettings
 import com.guitarscore.app.metronome.encodeMetronomeSpec
 import com.guitarscore.app.metronome.encodeMetronomeScoreSettings
 import com.guitarscore.app.metronome.metronomeBeatAt
+import com.guitarscore.app.metronome.metronomeOwnerLeftScore
 import com.guitarscore.app.practice.PracticeController
 import com.guitarscore.app.practice.PracticeTranscription
 import com.guitarscore.app.practice.practiceTimelineFromPage
@@ -965,6 +966,17 @@ private fun GuitarScoreAppContent(
         } finally {
             metronomeAudio.stop()
             metronomeActive = false
+        }
+    }
+
+    // R96：从某首谱里开始的节拍器只服务这一首。离开去看另一首或回曲库时自动停止并
+    // 清掉归属，不能把上一首的 72/2 继续带到下一首，也不能让面板还挂着旧曲名。
+    // 曲库入口开始的无归属节拍器不在这里被停，仍然可以跨屏走拍。
+    LaunchedEffect(selectedId, metronomeOwner?.scoreId) {
+        val ownerId = metronomeOwner?.scoreId
+        if (metronomeOwnerLeftScore(ownerId, selectedId)) {
+            metronomeRunning = false
+            metronomeOwner = null
         }
     }
 

@@ -123,4 +123,16 @@ class MetronomeScoreTest {
         assertNull(parseMetronomeScoreSettings("GSMS1\nbXgtMQ== GS-METRO-v1;$reordered\n"))
         assertTrue(decodeMetronomeScoreSettings("GSMS0\nanything").isEmpty())
     }
+
+    @Test
+    fun score_ownership_is_released_only_when_leaving_that_score() {
+        // 同一首谱里打开工具、换面板、翻页都仍算同一首。
+        assertFalse(metronomeOwnerLeftScore("lagrima", "lagrima"))
+        // 直接换另一首、或回曲库（当前谱为 null）都释放归属；调用方会顺带停表。
+        assertTrue(metronomeOwnerLeftScore("lagrima", "sor"))
+        assertTrue(metronomeOwnerLeftScore("lagrima", null))
+        // 曲库入口开始的节拍器没有归属，不当成「离开某首谱」。
+        assertFalse(metronomeOwnerLeftScore(null, null))
+        assertFalse(metronomeOwnerLeftScore(null, "lagrima"))
+    }
 }
