@@ -107,9 +107,15 @@ import com.guitarscore.core.layout.AnnotationLevel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
+import com.guitarscore.ui.edit.FingeringDragModel
+import com.guitarscore.ui.edit.FingeringEditBar
 import com.guitarscore.ui.edit.FingeringEditOptionView
-import com.guitarscore.ui.edit.FingeringEditPanel
 import com.guitarscore.ui.edit.FingeringEditRow
+import com.guitarscore.ui.edit.fingeringDragModel
+import com.guitarscore.ui.edit.fingeringDragSlots
+import com.guitarscore.ui.edit.fingeringDragTarget
+import com.guitarscore.ui.edit.optionLabel
+import com.guitarscore.ui.ScoreNoteHit
 import com.guitarscore.ui.scoreNoteHitOnPage
 import com.guitarscore.app.audio.CaptureStatus
 import com.guitarscore.app.audio.createPlatformAudioCapture
@@ -4212,9 +4218,11 @@ private fun ReaderScreen(
     // R102：会话内的撤销/重做是否可用。变更后同一次后台结果带回，界面不自已再猜一遍。
     var editCanUndo by remember(entry.id) { mutableStateOf(false) }
     var editCanRedo by remember(entry.id) { mutableStateOf(false) }
-    // R103：清单/上一音/下一音选中一个音后，把左侧谱面换到它所在的页并滚到它所在的行。
-    // serial 让同一个音再次被选中也重新定位；点谱面选音不发请求，免得把用户拉回反复的另一遍。
+    // R103：选中/进入编辑后把左侧谱面换到该音所在页并滚到所在行；R104 已撤下清单与
+    // 上一音/下一音入口，这个请求现在只服务进入编辑时的初始定位（不把点谱选音拉去别页）。
     var editRevealRequest by remember(entry.id) { mutableStateOf<EditRevealRequest?>(null) }
+    // R104：按住谱面音符/六线谱数字上下拖时，松手前要用的目标按法（只做预览，未写入乐谱）。
+    var editDragPreview by remember(entry.id) { mutableStateOf<FingeringEditOptionView?>(null) }
     // R49：正在问「未保存的指法修改怎么办」；null = 没在问。
     var editLeaveAsk by remember(entry.id) { mutableStateOf<EditLeaveTarget?>(null) }
     // R51：正在问「恢复成自动指法？」；确认后清掉保存记录并回到初始解。
@@ -4521,6 +4529,7 @@ private fun ReaderScreen(
         editCanUndo = false
         editCanRedo = false
         editRevealRequest = null
+        editDragPreview = null
         editLeaveAsk = null
         editResetAsk = false
         practiceController?.release()
@@ -5030,6 +5039,7 @@ private fun ReaderScreen(
     fun toggleEditMode() {
         val next = !editMode
         editMode = next
+        editDragPreview = null
         if (!next) return
         // 编辑和手写批注互斥：笔在谱面上画会挡住/误触编辑行，进编辑就收起批注。
         pauseTrackAudio()
@@ -5072,7 +5082,9 @@ private fun ReaderScreen(
 
     fun selectEditNote(noteId: String, revealInPage: Boolean = true) {
         if (editBusy) return
+        val sameNote = editSelectedId == noteId
         editSelectedId = noteId
+        editDragPreview = null
         editMessage = null
         editMessageIsError = false
         val host = editHost
@@ -5080,6 +5092,8 @@ private fun ReaderScreen(
             editOptions = emptyList()
             return
         }
+        // 换音时先清掉上一音的选项，避免底栏一帧里拿旧选项判断新音的拖动范围。
+        if (!sameNote) editOptions = emptyList()
         if (revealInPage) revealEditNote(noteId)
         scope.launch {
             val options = withContext(Dispatchers.Default) { host.optionsFor(noteId) }
@@ -5088,10 +5102,13 @@ private fun ReaderScreen(
         }
     }
 
-    fun applyEditOption(option: FingeringEditOptionView) {
+    fun applyEditOption(noteId: String, option: FingeringEditOptionView) {
         val host = editHost ?: return
-        val noteId = editSelectedId ?: return
         if (editBusy) return
+        editSelectedId = noteId
+        editDragPreview = null
+        editMessage = null
+        editMessageIsError = false
         editBusy = true
         scope.launch {
             try {
@@ -5133,9 +5150,42 @@ private fun ReaderScreen(
         }
     }
 
+    /**
+     * R104：按在某个音符头/六线谱数字上时，读取这个音可换的弦品位置。
+     * 这是只读的候选查询，不写会话、不改乐谱；真正落地只在松手时走 [applyEditOption]。
+     */
+    fun editDragModelAtLinear(linearIndex: Int): FingeringDragModel? {
+        val host = editHost ?: return null
+        val noteId = host.editableNoteIdAtLinearIndex(linearIndex) ?: return null
+        return fingeringDragModel(noteId, host.optionsFor(noteId))
+    }
+
+    /**
+     * R104：拖动中只更新预览与底栏上下文，不改乐谱也不写撤销历史。
+     * 拖的是刚手指按下但还没选中的音时也顺手把它选中，松手/取消后由正常状态接管。
+     */
+    fun previewEditDrag(model: FingeringDragModel, option: FingeringEditOptionView?) {
+        if (editBusy) {
+            editDragPreview = null
+            return
+        }
+        if (option == null) {
+            editDragPreview = null
+            return
+        }
+        if (editSelectedId != model.noteId) {
+            editSelectedId = model.noteId
+            editOptions = model.positions.flatMap { it.options }
+            editMessage = null
+            editMessageIsError = false
+        }
+        editDragPreview = option
+    }
+
     fun toggleEditLock(noteId: String) {
         val host = editHost ?: return
         if (editBusy) return
+        editDragPreview = null
         editBusy = true
         scope.launch {
             try {
@@ -5184,6 +5234,7 @@ private fun ReaderScreen(
     fun stepEditHistory(undo: Boolean) {
         val host = editHost ?: return
         if (editBusy) return
+        editDragPreview = null
         editBusy = true
         scope.launch {
             try {
@@ -5260,6 +5311,7 @@ private fun ReaderScreen(
         val host = editHost ?: return
         editResetAsk = false
         if (editBusy) return
+        editDragPreview = null
         editBusy = true
         scope.launch {
             try {
@@ -5309,6 +5361,7 @@ private fun ReaderScreen(
 
     fun exitEditMode() {
         editMode = false
+        editDragPreview = null
         editLeaveAsk = null
         editResetAsk = false
         chromeVisible = true
@@ -5677,6 +5730,27 @@ private fun ReaderScreen(
                                 null
                             },
                             selectedNoteLinearIndices = selectedEditLinearIndices,
+                            // R104：按住音符或六线谱数字上下拖，一格换一处弦品位置；松手才改。
+                            editDragLookup = if (editMode) {
+                                { linearIndex -> editDragModelAtLinear(linearIndex) }
+                            } else {
+                                null
+                            },
+                            onEditDragPreview = if (editMode) {
+                                { model, option -> previewEditDrag(model, option) }
+                            } else {
+                                null
+                            },
+                            onEditDragCommit = if (editMode) {
+                                { noteId, option -> applyEditOption(noteId, option) }
+                            } else {
+                                null
+                            },
+                            editDragLabel = if (editMode) {
+                                editDragPreview?.let { "松手换成 ${optionLabel(it)}" }
+                            } else {
+                                null
+                            },
                             revealEditRequest = if (editMode) editRevealRequest else null,
                         )
                     }
@@ -5802,40 +5876,65 @@ private fun ReaderScreen(
                             )
                         }
                     } else if (editMode) {
-                        Row(Modifier.fillMaxSize()) {
+                        // R104：谱面占满整宽；底下只留「选中谁 / 怎么拖 / 保存完成」一条底栏。
+                        // 右侧不再有全曲音名清单、上一音/下一音或候选按法列表。
+                        Column(Modifier.fillMaxSize()) {
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .fillMaxHeight()
+                                    .fillMaxWidth()
                                     .onSizeChanged { readerPageSlotSize = it },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 page(pageIndex)
                             }
-                            EditSidePanel(
-                                canEdit = editHost?.canEdit == true,
-                                rows = editRows,
-                                selectedNoteId = editSelectedId,
-                                options = editOptions,
-                                message = editMessage,
-                                messageIsError = editMessageIsError,
-                                candidateCount = document?.candidateCount ?: 0,
-                                onSelect = { selectEditNote(it) },
-                                onApply = { applyEditOption(it) },
-                                onToggleLock = { toggleEditLock(it) },
-                                dirty = editDirty,
-                                savedCount = editRows.count { it.isUserModified },
-                                onSave = { saveFingeringEdits() },
-                                onDone = { requestFinishEdit() },
-                                hasSavedEdits = editSavedLog.isNotEmpty(),
-                                onReset = { if (!editBusy) editResetAsk = true },
-                                canUndo = editCanUndo,
-                                canRedo = editCanRedo,
-                                onUndo = { if (!editBusy) stepEditHistory(undo = true) },
-                                onRedo = { if (!editBusy) stepEditHistory(undo = false) },
-                                currentPage = pageIndex,
-                                pageCount = document?.pageCount ?: 1,
-                            )
+                            if (editHost?.canEdit == true) {
+                                FingeringEditBar(
+                                    rows = editRows,
+                                    selectedNoteId = editSelectedId,
+                                    options = editOptions,
+                                    message = editMessage,
+                                    messageIsError = editMessageIsError,
+                                    dragPreview = editDragPreview,
+                                    dirty = editDirty,
+                                    savedCount = editRows.count { it.isUserModified },
+                                    hasSavedEdits = editSavedLog.isNotEmpty(),
+                                    canUndo = editCanUndo,
+                                    canRedo = editCanRedo,
+                                    currentPage = pageIndex,
+                                    pageCount = document?.pageCount ?: 1,
+                                    onApply = { option ->
+                                        editSelectedId?.let { applyEditOption(it, option) }
+                                    },
+                                    onToggleLock = { toggleEditLock(it) },
+                                    onUndo = { if (!editBusy) stepEditHistory(undo = true) },
+                                    onRedo = { if (!editBusy) stepEditHistory(undo = false) },
+                                    onSave = { saveFingeringEdits() },
+                                    onDone = { requestFinishEdit() },
+                                    onReset = { if (!editBusy) editResetAsk = true },
+                                )
+                            } else {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(PANEL_BG)
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                ) {
+                                    BasicText(
+                                        text = "指法编辑",
+                                        style = TextStyle(
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = INK,
+                                        ),
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    BasicText(
+                                        text = "当前曲目没有可编辑的指法。看谱、播放、演奏与批注不受影响。",
+                                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                                    )
+                                }
+                            }
                         }
                     } else {
                         Box(
@@ -6460,8 +6559,16 @@ private fun PagePane(
      * 音符头与六线谱数字会加一圈强调框，让「点谱选中」在左侧也有可见反馈。
      */
     selectedNoteLinearIndices: Set<Int> = emptySet(),
+    /** R104：按住某个音符头/六线谱数字时，取这个音可换的弦品位置（只读）。 */
+    editDragLookup: ((Int) -> FingeringDragModel?)? = null,
+    /** R104：拖动中把目标按法交回宿主做预览；null 表示松手/取消，清掉预览。 */
+    onEditDragPreview: ((FingeringDragModel, FingeringEditOptionView?) -> Unit)? = null,
+    /** R104：松手后提交这次拖动已经预览过的目标按法。 */
+    onEditDragCommit: ((String, FingeringEditOptionView) -> Unit)? = null,
+    /** R104：拖动时盖在页顶的简短提示；字由宿主按同一个 optionLabel 给出。 */
+    editDragLabel: String? = null,
     /**
-     * R103：从清单 / 上一音 / 下一音选中后，把目标音所在的谱行实际滚进视口。
+     * R103：进入编辑时把目标音所在的谱行实际滚进视口（现在不再有清单/上一音/下一音）。
      * 外层已把页号换到请求页；本组件等该页恢复好滚动量后只消费一次。
      */
     revealEditRequest: EditRevealRequest? = null,
@@ -6504,6 +6611,9 @@ private fun PagePane(
     val latestOnLongPress by rememberUpdatedState(onLongPress)
     val latestOnSwipe by rememberUpdatedState(onSwipe)
     val latestOnNoteTap by rememberUpdatedState(onNoteTap)
+    val latestEditDragLookup by rememberUpdatedState(editDragLookup)
+    val latestOnEditDragPreview by rememberUpdatedState(onEditDragPreview)
+    val latestOnEditDragCommit by rememberUpdatedState(onEditDragCommit)
     LaunchedEffect(verticalScroll.value, horizontalScroll.value) {
         syncBridge.notifyFromViewport(AnnotationSyncEvent.SCROLL)
     }
@@ -6584,27 +6694,81 @@ private fun PagePane(
         } else {
             Modifier
         }
-        // R101：指法编辑期间没有翻页/显示控件手势；把轻点落在页内音符头或六线谱
-        // 数字上的事件序号交回宿主，由宿主查可编辑的 note_id 并走同一套 selectEditNote。
-        // 坐标全部来自排版字形与当前页宽；不读时间轴、不按固定屏幕位置猜音。
-        // 同一屏幕触摸半径（22dp）按页宽换算成逻辑半径，放大后命中范围不会变小。
+        // R104：指法编辑期间，轻点谱上的音选它；按住同一音（或它的六线谱数字）上下拖，
+        // 一格换一处可行弦品位置，松手才提交。拖动目标只在内存里预览，不写求解会话。
+        // 命中坐标仍全部走排版字形与当前页宽；不是固定屏幕位置表。
         val noteTapDetector = if (onNoteTap != null) {
             Modifier.pointerInput(document.layout, safeIndex) {
-                detectTapGestures { position ->
+                val dragStepPx = 28.dp.toPx()
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
                     val layoutPage = document.layout.pages.getOrNull(safeIndex)
-                        ?: return@detectTapGestures
-                    val viewportWidth = document.layout.viewport.width_px
-                    val widthPx = size.width.toFloat()
-                    if (viewportWidth <= 0.0 || widthPx <= 0f) return@detectTapGestures
-                    val scale = widthPx / viewportWidth.toFloat()
-                    if (!(scale > 0f)) return@detectTapGestures
-                    val hit = scoreNoteHitOnPage(
-                        page = layoutPage,
-                        x = position.x.toDouble() / scale,
-                        y = position.y.toDouble() / scale,
-                        radius = (22.dp.toPx() / scale).toDouble(),
-                    )
-                    hit?.let { latestOnNoteTap?.invoke(it.eventLinearIndex) }
+                    var hit: ScoreNoteHit? = null
+                    if (layoutPage != null) {
+                        val viewportWidth = document.layout.viewport.width_px
+                        val widthPx = size.width.toFloat()
+                        if (viewportWidth > 0.0 && widthPx > 0f) {
+                            val scale = widthPx / viewportWidth.toFloat()
+                            if (scale > 0f) {
+                                hit = scoreNoteHitOnPage(
+                                    page = layoutPage,
+                                    x = down.position.x.toDouble() / scale,
+                                    y = down.position.y.toDouble() / scale,
+                                    radius = (22.dp.toPx() / scale).toDouble(),
+                                )
+                            }
+                        }
+                    }
+                    val model = hit?.eventLinearIndex?.let { linear ->
+                        latestEditDragLookup?.invoke(linear)
+                    }
+                    val canDrag = model?.canDrag == true
+                    // 有多个位置才从按下就占住手势；只有一处位置时不拦滚动，轻点仍照旧选中。
+                    if (canDrag) down.consume()
+                    var moved = false
+                    var dragging = false
+                    var cancelled = false
+                    var lastSlots = 0
+                    var lastTarget: FingeringEditOptionView? = null
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        if (event.changes.count { it.pressed } >= 2) {
+                            cancelled = true
+                            break
+                        }
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) break
+                        val dx = change.position.x - down.position.x
+                        val dy = change.position.y - down.position.y
+                        if (!moved && hypot(dx.toDouble(), dy.toDouble()) > viewConfiguration.touchSlop) {
+                            moved = true
+                        }
+                        if (canDrag && moved) {
+                            dragging = true
+                            change.consume()
+                            val slots = fingeringDragSlots(dy, dragStepPx)
+                            if (slots != lastSlots || (lastTarget == null && slots != 0)) {
+                                lastSlots = slots
+                                val target = fingeringDragTarget(model, slots)
+                                if (target != lastTarget) {
+                                    lastTarget = target
+                                    latestOnEditDragPreview?.invoke(model, target)
+                                }
+                            }
+                        }
+                    }
+                    val dragModel = model
+                    if (!cancelled) {
+                        if (dragging && dragModel != null) {
+                            val target = lastTarget
+                            if (target != null) latestOnEditDragCommit?.invoke(dragModel.noteId, target)
+                        } else if (!moved && hit != null) {
+                            latestOnNoteTap?.invoke(hit.eventLinearIndex)
+                        }
+                    }
+                    if (dragging || lastTarget != null) {
+                        dragModel?.let { latestOnEditDragPreview?.invoke(it, null) }
+                    }
                 }
             }
         } else {
@@ -6958,86 +7122,30 @@ private fun PagePane(
                 }
             }
         }
-    }
-}
-
-
-/**
- * 看谱页右侧的指法编辑栏（T-0305 集成）。
- *
- * 面板本身是 `:ui` 的 [FingeringEditPanel]（只读投影 + 回调）；这里只做「不可用时」的
- * 兜底：没有编辑会话时显示说明，而不是让面板拿到空数据后自己报错/崩溃。
- */
-@Composable
-private fun EditSidePanel(
-    canEdit: Boolean,
-    rows: List<FingeringEditRow>,
-    selectedNoteId: String?,
-    options: List<FingeringEditOptionView>,
-    message: String?,
-    messageIsError: Boolean,
-    candidateCount: Int,
-    onSelect: (String) -> Unit,
-    onApply: (FingeringEditOptionView) -> Unit,
-    onToggleLock: (String) -> Unit,
-    dirty: Boolean = false,
-    savedCount: Int = 0,
-    onSave: (() -> Unit)? = null,
-    onDone: (() -> Unit)? = null,
-    hasSavedEdits: Boolean = false,
-    onReset: (() -> Unit)? = null,
-    canUndo: Boolean = false,
-    canRedo: Boolean = false,
-    onUndo: (() -> Unit)? = null,
-    onRedo: (() -> Unit)? = null,
-    currentPage: Int? = null,
-    pageCount: Int? = null,
-) {
-    if (!canEdit) {
-        Column(
-            modifier = Modifier
-                .width(300.dp)
-                .fillMaxHeight()
-                .background(PANEL_BG)
-                .padding(12.dp),
-        ) {
-            BasicText(
-                text = "指法编辑",
-                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = INK),
-            )
-            Spacer(Modifier.height(8.dp))
-            BasicText(
-                text = "当前曲目没有可编辑的指法（空时间轴或没有解出指法）。看谱、播放、演奏与批注不受影响。",
-                style = TextStyle(fontSize = 12.sp, color = MUTED),
-            )
+        // R104：拖动中的目标按法只盖在页顶做提示，松手前不改谱、不写历史。
+        if (editDragLabel != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 10.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.accent)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            ) {
+                BasicText(
+                    text = editDragLabel,
+                    style = TextStyle(
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onAccent,
+                    ),
+                    maxLines = 1,
+                )
+            }
         }
-        return
     }
-    FingeringEditPanel(
-        rows = rows,
-        selectedNoteId = selectedNoteId,
-        options = options,
-        message = message,
-        messageIsError = messageIsError,
-        candidateCount = candidateCount,
-        modifier = Modifier.fillMaxHeight(),
-        onSelect = onSelect,
-        onApply = onApply,
-        onToggleLock = onToggleLock,
-        dirty = dirty,
-        savedCount = savedCount,
-        onSave = onSave,
-        onDone = onDone,
-        hasSavedEdits = hasSavedEdits,
-        onReset = onReset,
-        canUndo = canUndo,
-        canRedo = canRedo,
-        onUndo = onUndo,
-        onRedo = onRedo,
-        currentPage = currentPage,
-        pageCount = pageCount,
-    )
 }
+
 
 /** 子线程装载完成后一次性带回主线程的编辑状态（T-0305 集成）。 */
 private data class LoadedEditState(

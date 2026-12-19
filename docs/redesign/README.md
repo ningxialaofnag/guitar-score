@@ -713,8 +713,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-160 | P1 | R100–R102 已能按小节/音序找音、点谱选音、撤销改动，但左页不跟选中音走：两页夹具上步进到第 91 个音（第 22 小节）时左页仍停在第 1 页（第 1–20 小节）；从第 2 页进入编辑时右栏先选全曲第 1 个音，右栏也不写第几页。 | `ScoreEditHost.preferredLinearIndexForNote` / `pageForNote` 与 `editSelectionForPage`：进入编辑先选当前页第一个可编辑音（上次选过的音仍在本页才保留）；清单点选与「上一音 / 下一音」走 `revealEditNote` 把页号换到该音所在页，`PagePane` 等 `pageScrollReady` 后按 `cursorSystemOf` / `layout.eventX` 将所在谱行与列滚到视口中间；点谱面选音不翻页；右栏新增「第 x / y 页」。 | 改前：[步进到第 91 个音，左页仍在第 1 页](assets/ios-r103-00-before-step90-still-page1.png)；改后：[第 1 页第 85 个音](assets/ios-r103-02-page1-last-note-85.png) → [再点下一音，翻到第 2 页选中第 86 个音 A2](assets/ios-r103-03-next-to-note86-turns-to-page2.png) → [上一音回第 1 页](assets/ios-r103-04-prev-back-page1.png) → [清单点第 86 个音也翻到第 2 页](assets/ios-r103-05-list-row86-turns-page2.png) → [第 2 页进入编辑初始选第 86 个音](assets/ios-r103-06-reopen-on-page2-selects-note86.png) → [1.5 倍步到第 138 个音，末行滚进视口](assets/ios-r103-07-zoomed-last-note-row-scrolled-into-view.png)。XCUITest **69.038 + 33.734 s，0 失败**；R102 / R101 / R100 回归 70.563 / 20.855 / 31.580 s；jvmTest **244 / 2104** + 工具 **12 / 35**；视觉 33/33；见 [R103.md](R103.md)。 |
 
+### 3.89 R104 改指法：在谱面上直接拖，撤下右侧找音清单
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-161 | P1 | R100–R103 把「在右侧 69 / 138 行音名清单找音 → 上一音/下一音 → 点候选按法」做顺了，但仍是先认音名、找序号再选择；用户明确说「无论五线谱还是六线谱的编辑修改和校正，都应该采用拖拉拽……在右边弹出来选择哪个音比较困难」。 | `App.kt` 编辑态改为全宽谱面 + `FingeringEditBar` 底栏：撤下全曲音名清单、上一音/下一音、候选按法列表，只留选中音/当前指法、撤销/重做、固定、左手小弹框、恢复自动、保存与完成；`FingeringDrag.kt` 把同弦品的多个左手手指归并成一处位置（B3 17 个选项 → 5 处弦品，2弦0→3弦4→4弦9→5弦14→6弦19），竖向 28dp 一格、首尾夹取，换位沿用当前手指否则第一项；`PagePane` 用 `awaitEachGesture`：按住符头或六线谱数字即拖、松手才 `applyFingering`，页顶和底栏只显示目标预览；直接拖未选中的音会先选中它再改；同位置 ①–④ 仍点按小弹框选。 | 改前：[R103 的右侧全曲音名清单](assets/ios-r103-01-initial-page1-note1.png)；改后：[全宽谱面 + 底栏（无清单，可换 2 种位置）](assets/ios-r104-01-initial-full-score-bar.png) → [拖符头 A2 到 6 弦 5 品 ①](assets/ios-r104-02-staff-drag-a2-to-string6-fret5.png) → [撤销后改从六线谱 0 拖到同一目标](assets/ios-r104-03-tab-drag-a2-to-string6-fret5.png) → [左手小弹框](assets/ios-r104-04-finger-popup-in-bar.png) → [点 ⓷ 改手指](assets/ios-r104-05-finger3-selected.png) → [直接拖未选中的 B3 到 4 弦 9 品](assets/ios-r104-06-drag-unselected-b3-directly.png) → [保存](assets/ios-r104-07-saved-drag-results.png) → [重开仍是 6 弦 5 品 ③](assets/ios-r104-08-relaunch-a2-still-6x5-finger3.png) → [点 B3 仍是 4 弦 9 品](assets/ios-r104-09-tap-b3-selected-after-relaunch.png)。XCUITest **55.281 s，0 失败**；新增 `FingeringDragTest` 7 条；jvmTest **245 套件 / 2111 条** + 工具 **12 套件 / 35 条**；视觉 33/33；见 [R104.md](R104.md)。 |
+
 ## 4. 下一步
 
+- R104（**改指法改为谱面直接拖**：撤下右侧全曲音名清单 / 上一音下一音 / 候选按法列表，改为全宽谱面 + 底栏；五线谱符头和六线谱数字上下拖一格换一处弦品位置、松手才生效；拖未选中的音先选再改；同位置左手点按小弹框；撤销/重做/固定/保存重开沿用；7 条新单测 + 真拖验收）：[R104.md](R104.md)
 - R103（**指法编辑里选中的音与左侧谱面同步翻页**：清单点选 / 上一音 / 下一音把左页带到该音所在页并把所在谱行滚进视口；从第 2 页进入编辑先选本页第一个音；点谱不拉走，右栏新增「第 x / y 页」；新增 1 条集成测试 + 2 项 XCUITest）：[R103.md](R103.md)
 - R102（**指法编辑可撤销 / 重做刚改的指法**：会话内按剩余操作重放还原整份指法，改指法 / 固定 / 解固定都能退；新修改清旧重做，保存后撤销如实变未保存、重做回已保存再置灰保存；新增 2 条集成测试并模拟器实点）：[R102.md](R102.md)
 

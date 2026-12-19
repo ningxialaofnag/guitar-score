@@ -486,7 +486,7 @@ private fun OptionRow(option: FingeringEditOptionView, onClick: () -> Unit) {
 }
 
 /** 一种按法的读法：`5 弦 3 品 · ⓷`，空弦显示「空弦」。 */
-internal fun optionLabel(option: FingeringEditOptionView): String {
+fun optionLabel(option: FingeringEditOptionView): String {
     val fingering = if (option.leftFinger == null) "空弦" else option.fingerLabel
     return "${option.stringNumber} 弦 ${option.fret} 品 · $fingering"
 }
