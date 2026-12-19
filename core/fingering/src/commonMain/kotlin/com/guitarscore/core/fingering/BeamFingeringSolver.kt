@@ -200,6 +200,11 @@ data class FingeringSearchResult(
     val algorithmVersion: String,
     val elapsedMs: Long,
     val diagnostics: FingeringDiagnostics? = null,
+    /**
+     * 仅 `tolerateUnreachable=true` 的装配层兜底搜索会填：为让其余音继续求解而略过的音。
+     * 普通 `solve` 永远为空；它不是契约 `unsolvable`（后者仍要求候选全空）。
+     */
+    val skipped: List<UnsolvableNote> = emptyList(),
 ) {
 
     init {
@@ -426,6 +431,7 @@ class BeamFingeringSolver(
         settings: BeamSearchSettings = BeamSearchSettings(),
         contractName: String = "solve",
         cancellation: CancellationToken = CancellationToken.NONE,
+        tolerateUnreachable: Boolean = false,
     ): FingeringSearchResult = solveAdaptive(
         problem = problem,
         settings = settings,
@@ -433,6 +439,7 @@ class BeamFingeringSolver(
         boundary = null,
         contractName = contractName,
         cancellation = cancellation,
+        tolerateUnreachable = tolerateUnreachable,
     )
 
     /**
@@ -478,6 +485,7 @@ class BeamFingeringSolver(
         boundary: SearchBoundary?,
         contractName: String,
         cancellation: CancellationToken,
+        tolerateUnreachable: Boolean = false,
     ): FingeringSearchResult {
         val deadline = Deadline(contractName, settings.timeBudgetMs, cancellation)
         val widthsTried = ArrayList<Int>()
@@ -499,6 +507,7 @@ class BeamFingeringSolver(
                 contractName = contractName,
                 cancellation = cancellation,
                 sharedDeadline = deadline,
+                tolerateUnreachable = tolerateUnreachable,
             ).execute()
             totalSearchMs += result.elapsedMs
             val diagnostics = result.diagnostics
@@ -534,6 +543,7 @@ class BeamFingeringSolver(
         contractName: String,
         private val cancellation: CancellationToken,
         sharedDeadline: Deadline? = null,
+        private val tolerateUnreachable: Boolean = false,
     ) {
 
         private val deadline: Deadline =
@@ -658,13 +668,15 @@ class BeamFingeringSolver(
         fun execute(): FingeringSearchResult {
             val startMark = TimeSource.Monotonic.markNow()
             val unsolvable = mutableListOf<UnsolvableNote>()
+            val skipped = mutableListOf<UnsolvableNote>()
             val unsolvableClusters = mutableListOf<UnsolvableCluster>()
             for (stepIndex in range) {
                 deadline.check()
                 val step = steps[stepIndex] ?: continue
                 if (step.shapes.isEmpty()) {
+                    val target = if (tolerateUnreachable) skipped else unsolvable
                     for (note in step.chord.notes) {
-                        unsolvable += UnsolvableNote(note.linearIndex, note.noteId, NO_COMBINATION)
+                        target += UnsolvableNote(note.linearIndex, note.noteId, NO_COMBINATION)
                     }
                     unsolvableClusters += clusterOf(stepIndex, step.chord, NO_COMBINATION)
                 }
@@ -680,8 +692,23 @@ class BeamFingeringSolver(
                 )
             }
 
-            var beams: List<List<Node>> = initialBeams()
-            val firstToExpand = if (boundary?.startShape == null) range.first + 1 else range.first
+            // 容忍模式：形状为空的音已经记为 skipped，起手要落在下一个还能求解的事件上。
+            // 普通求解的 startStep 仍是 range.first，行为逐字节不变。
+            var startStep = range.first
+            if (tolerateUnreachable) {
+                while (startStep <= range.last && steps[startStep]?.shapes.isNullOrEmpty()) startStep++
+                if (startStep > range.last) {
+                    val elapsed = startMark.elapsedNow().inWholeMilliseconds
+                    return FingeringSearchResult(
+                        candidates = emptyList(), unsolvable = emptyList(),
+                        algorithmVersion = ALGO_VERSION, elapsedMs = elapsed,
+                        diagnostics = buildDiagnostics(unsolvableClusters, null, elapsed),
+                        skipped = skipped.toList(),
+                    )
+                }
+            }
+            var beams: List<List<Node>> = initialBeams(startStep)
+            val firstToExpand = if (boundary?.startShape == null) startStep + 1 else range.first
             // F-01：按乐句推进；每句结束时保留的束就是传给下一句的终止状态。
             for (phrase in phrases) {
                 val phraseFirst = maxOf(phrase.firstStep, firstToExpand)
@@ -689,10 +716,33 @@ class BeamFingeringSolver(
                 if (phraseFirst > phraseLast) continue
                 for (stepIndex in phraseFirst..phraseLast) {
                     deadline.check()
-                    beams = expand(stepIndex, beams)
-                    if (beams.all { it.isEmpty() }) {
+                    if (tolerateUnreachable && steps[stepIndex]?.shapes.isNullOrEmpty()) continue
+                    // 先放临时变量：容忍分支要保留上一步的 beams，不能在失败时把全空束写回。
+                    // R114 曾先 `beams = expand(...)` 再 continue，结果从第一个坏和弦之后
+                    // 每一步都拿空束，连环跳过 3739 个音（正确是 74 个）。
+                    val expanded = expand(stepIndex, beams)
+                    if (expanded.all { it.isEmpty() }) {
                         val chord = problem.chords[stepIndex]
                         unsolvableClusters += clusterOf(stepIndex, chord, NO_FEASIBLE_TRANSITION)
+                        if (tolerateUnreachable) {
+                            // 当前这一步的全部手型都接不上任何存活束：只跳过这一步，保留
+                            // 上一步的束继续向后搜索；不重跑整首曲子的前缀。
+                            skipped += chord.notes.map {
+                                UnsolvableNote(it.linearIndex, it.noteId, NO_FEASIBLE_TRANSITION)
+                            }
+                            // 与「删掉这个事件再重解」的语义保持一致：指向它的 pending slur
+                            // 不再约束，仍在保持的 tie 也随之消失（不能拿已不存在事件的
+                            // endMs 继续卡后面的合法音）。
+                            beams = beams.map { beam ->
+                                beam.map { node ->
+                                    node.copy(
+                                        activeTies = node.activeTies.filter { it.endMs <= chord.onsetMs },
+                                        pendingSlurs = node.pendingSlurs.filter { it.toChordIndex != stepIndex },
+                                    )
+                                }
+                            }
+                            continue
+                        }
                         val elapsed = startMark.elapsedNow().inWholeMilliseconds
                         return FingeringSearchResult(
                             candidates = emptyList(),
@@ -704,11 +754,17 @@ class BeamFingeringSolver(
                             diagnostics = buildDiagnostics(unsolvableClusters, null, elapsed),
                         )
                     }
+                    beams = expanded
                 }
             }
 
             val endBoundary = boundary?.endShape
-            val lastStep = range.last
+            // 容忍模式末尾几步可能也被跳过，候选应保留在最后一个真正解出的事件上。
+            val lastStep = if (tolerateUnreachable) {
+                beams.asSequence().flatten().maxOfOrNull { it.step } ?: startStep
+            } else {
+                range.last
+            }
             if (endBoundary != null) {
                 beams = beams.map { beam ->
                     beam.filter { passesEndBoundary(it, endBoundary, lastStep + 1) }
@@ -768,6 +824,7 @@ class BeamFingeringSolver(
                 algorithmVersion = ALGO_VERSION,
                 elapsedMs = elapsed,
                 diagnostics = buildDiagnostics(unsolvableClusters, rankedCandidates.firstOrNull(), elapsed),
+                skipped = skipped.toList(),
             )
         }
 
@@ -1113,8 +1170,7 @@ class BeamFingeringSolver(
 
         // ── 初始束 ────────────────────────────────────────────────────────
 
-        private fun initialBeams(): List<List<Node>> {
-            val startStep = range.first
+        private fun initialBeams(startStep: Int): List<List<Node>> {
             val boundaryShape = boundary?.startShape
             if (boundaryShape != null) {
                 val startNode = Node(
@@ -1181,7 +1237,7 @@ class BeamFingeringSolver(
                 }
                 val sorted = nodes.sortedWith(nodeComparator(objective))
                 if (sorted.size > settings.beamWidth) {
-                    truncatedSteps += range.first
+                    truncatedSteps += startStep
                     sorted.subList(0, settings.beamWidth).toList()
                 } else {
                     sorted
@@ -1960,7 +2016,7 @@ class BeamFingeringSolver(
         val finger: LeftFinger?,
     )
 
-    private class Node(
+    private data class Node(
         val step: Int,
         val shape: HandShape,
         val shapeIndex: Int,

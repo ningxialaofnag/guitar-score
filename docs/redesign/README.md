@@ -766,10 +766,18 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 | G-170 | P0 | 整本 OMR 的六线谱从第一页到最后一页基本只有六根空线：solver 整曲全有或全无，爱的罗曼史 9 个 / 阿美利亚 48 个 / 硬书55个不可达事件就让 1136 / 153 / 4323 个有解音全无指法；初版兜底在硬书多轮删除时按错下标过滤、335小节排版预演还撞200ms预算。 | 装配层无解时只排除 solver 明确 `unsolvable` 的线性事件重解并把 assignment 映射回原索引（最多32轮）；核心 solver 契约不改。partial 数全程可见，曲库阅读顶部写「N个音暂时排不出指法，其余音已生成六线谱」；校对屏不再误报未发现问题；有跳过音时不开残缺指法编辑；大谱布局预算按小节数放宽（仅上限）。 | 清装两轮重识别：爱的3页+阿美1页4页全跑完仍合成2张整本，书永久哈希一致，阅读 [TAB出现数字](assets/ios-r113-01-fallback-tab-numbers.png)；换 `~/Downloads/曲谱/八首小品合集.叶进材.pdf` 14页/335小节/4804事件清装重识别，queue 14完成→整本mx-book-1份、39页、3候选4323指法、74跳过：[硬书第1页](assets/ios-r113-08-hard-open-tab-numbers.png)。app jvm 88套件/749测试，全仓250结果/2142测试，0失败；release首开约59–128秒仍慢。见 [R113.md](R113.md)。 |
 | G-171 | P1 | R112 以 `--page 0/1/2` 打开就称“3页整本谱”，没校对实际页数：128小节自然排版实为11页（硬书39页），原谱第2页从印出19/27不等；`original.linkedScoreForPage(pageIndex)` 把原谱页直接当排版页，跳转错位。 | `ScoreDocument.originalPageToLayoutPage` 根据每张原谱页首小节+真实 `LayoutResult.pages` 算映射（爱的[0,2,6]）；Reader 原谱链接用映射（加载完成即映射，避免先停错页）；OriginalViewer 文案改「从原谱第N页打开指法谱」；`originalPageForLayoutPage` 反查顶栏原谱页号。 | JVM断言爱的 `pageCount=11`、原谱页1→排版页2、顶栏反查1；硬书39页映射14项；单页阿美4排版页不误做多页映射。清装重识别的 `--page2` screenshot从印出27起。见[R113.md](R113.md)。 |
 
+
+### 3.97 R114 硬书首开优化：14 遍整曲重解 → 一次单趟容忍搜索
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-172 | P1 | R113 的整本兜底每发现一个 `NO_FEASIBLE_TRANSITION` 就删音并把整曲从头重解，硬书 14 轮才成功：JVM 全链路 16.642 s，release 模拟器首开 59–128 s；六线谱出来了但用户等不起。 | 给束搜索加仅由 `FingeringSolverImpl.solveSkippingUnreachable` 打开的 `tolerateUnreachable`：物理无形状/接不上任存活束时只记 skipped，保留上一步的 beams 单趟向前；跳时清指向该步的 slur/tie 约束；绝不把失败时的空束写回去。`FingeringSolver` 契约 `solve` 默认路径不动；装配层只调一次，结果仍用原 linear_index。 | [R114 真点击](assets/ios-r114-01-xcui-tap-hard-open.png)：同 3 候选 / 4323 assignment / 74 skipped / 39 页；JVM 探针 14 轮 14.591 s → 单趟 3.698 s，硬书单测 16.642→4.957 s；release 首开两次约 10–30 s（仍慢，不宣称完成），XCUITest 真实点卡 35.962 s（原 131.223 s），0 失败；app 88/749、全仓 266 结果/2209 条，0 失败。见 [R114.md](R114.md)。 |
+
 > 未实现的想法记录：[曲目介绍（作品小记）设计备忘](SCORE-GUIDES.md)（用户 12-19 提出，不在本轮范围）。
 
 ## 4. 下一步
 
+- R114（**硬书首开的 14 遍整曲重解改成单趟容忍搜索**：`solveSkippingUnreachable` 只略过坏事件并保留上一步束，契约 `solve` 不变；同 74 skipped/4323 assignment，JVM 14.6→3.7 s、release 首开约 10–30 s 仍慢；XCUITest 35.962 s）：[R114.md](R114.md)
 - R112（**整本原谱只生成一份指法谱**：页缓存 `rqp-`、`OmrBookMerger` 合一、`print new-page` 强制分页、SourceLink 统一、7 音并发裁切；模拟器 3+1 页两本实际完成并打开三页；app 87/743 + layout 37/306）：[R112.md](R112.md)
 - R111（**修 OMR 谱点开报错和错误页卡死**：`REPEAT_BACK` 反复回跳切句、同起点重复反复折叠；错误页「重试 / 返回曲库」；22 个 OMR 成果 6 失败→0，jvmTest 248/2132，真机原出错谱可打开并续跑 151 页）：[R111.md](R111.md)
 - R110（**撤下随包五首 + 导入 51 份真实原谱 + 启动 219 页逐页识别**：空 Scores、`installedEntries()`、hash 命名 PDF、`--recognize-originals` 全量队列、`Documents/Originals` 与 `.links.tsv` 真机实读；**识别尚在运行，未完成**）：[R110.md](R110.md)

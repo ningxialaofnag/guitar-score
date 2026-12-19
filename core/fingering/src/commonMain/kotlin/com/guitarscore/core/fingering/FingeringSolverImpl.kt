@@ -104,6 +104,17 @@ data class FingeringSolveReport(
 )
 
 /**
+ * `solveSkippingUnreachable` 的结果（引擎侧扩展，不改变 `FingeringSolver.solve` 契约）。
+ *
+ * @property result 已按原时间轴编号的候选；`unsolvable` 为空（因为部分音被有意略过）。
+ * @property skippedLinearIndices 被略过的原始时间轴下标；这些位置的音没有伪造弦品。
+ */
+data class FingeringSkipResult(
+    val result: FingeringResult,
+    val skippedLinearIndices: Set<Int>,
+)
+
+/**
  * 契约 [`FingeringSolver`] 的实现（T-0203 / T-0205 的接口层）。
  *
  * ## 职责划分
@@ -239,6 +250,87 @@ class FingeringSolverImpl(
             result = result,
             diagnostics = search.diagnostics,
             engineElapsedMs = search.elapsedMs,
+        )
+    }
+
+    /**
+     * 整曲兜底求解：遇到物理不可达或接不上任何存活束的事件时，**只略过该事件**并
+     * 保留上一步的束继续向后搜索。与反复「删掉坏音再全曲重解」相比，前者一趟扫完，
+     * 不再为后段暴露出的一两个坏音重复计算前面几百小节；后者在《八首小品合集》
+     * 真实 OMR 谱上要重跑 14 遍（JVM 16.6 秒，release 模拟器 59–128 秒）。
+     *
+     * 这不是契约 `solve`：`solve` 仍保持无解返回空候选 + `unsolvable`。调用方必须把
+     * [FingeringSkipResult.skippedLinearIndices] 明示给用户，不能把结果当完整指法。
+     * 略过不会改 Score 音符，也不会编造弦品。
+     */
+    fun solveSkippingUnreachable(
+        timeline: LinearTimeline,
+        kb: KbHandle,
+        opts: SolveOptions,
+    ): FingeringSkipResult {
+        validateTimeline(timeline, "solve")
+        if (opts.beam_width <= 0) {
+            throw ContractPreconditionException("solve", "beam_width 必须 > 0：${opts.beam_width}")
+        }
+        if (opts.max_shapes_per_event <= 0) {
+            throw ContractPreconditionException(
+                "solve",
+                "max_shapes_per_event 必须 > 0：${opts.max_shapes_per_event}",
+            )
+        }
+        if (opts.max_candidates < 1) {
+            throw ContractPreconditionException(
+                "solve",
+                "max_candidates 必须 >= 1：${opts.max_candidates}",
+            )
+        }
+        val rulesForCall = rulesFor(kb, opts.weights_version)
+        val engine = BeamFingeringSolver(
+            costModel = SoftCostModel(
+                rules = rulesForCall,
+                hardConstraints = hardConstraints,
+            ),
+            hardConstraints = hardConstraints,
+            useMelodyFirst = settings.useMelodyFirst,
+            melodyDeviationWeight = settings.melodyDeviationWeight,
+            useVoiceContext = settings.useVoiceContext,
+            useOpenStringContext = settings.useOpenStringContext,
+        )
+        val prepared = prepare(
+            timeline = timeline,
+            forced = forcedPlacementsFromTimeline(timeline, opts.locked_note_ids),
+            settings = settings,
+        )
+        val search = engine.solve(
+            problem = prepared.problem,
+            settings = BeamSearchSettings(
+                beamWidth = opts.beam_width,
+                maxCandidates = minOf(opts.max_candidates, BeamSearchSettings.MAX_CANDIDATES),
+                maxShapesPerEvent = opts.max_shapes_per_event,
+                timeBudgetMs = opts.time_budget_ms,
+                useAdaptiveBeamWidth = settings.useAdaptiveBeamWidth,
+                maxAdaptiveBeamWidth = settings.maxAdaptiveBeamWidth,
+            ),
+            contractName = "solve",
+            cancellation = opts.cancellation,
+            tolerateUnreachable = true,
+        )
+        val solved = toContractResult(
+            search = search,
+            timeline = timeline,
+            lockedNoteIds = opts.locked_note_ids,
+            rules = rulesForCall,
+        )
+        // 右手后置 pass 对缺 assignment 的发声事件只记 violation（不抛），所以部分解也可用。
+        val result = applyRightHand(
+            timeline = timeline,
+            result = solved,
+            pinned = pinnedRightFingers(timeline, opts.locked_note_ids),
+            contractName = "solve",
+        )
+        return FingeringSkipResult(
+            result = result,
+            skippedLinearIndices = search.skipped.map { it.linearIndex }.toSet(),
         )
     }
 

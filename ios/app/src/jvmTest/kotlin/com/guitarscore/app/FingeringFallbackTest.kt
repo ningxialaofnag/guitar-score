@@ -57,7 +57,7 @@ class FingeringFallbackTest {
         assertEquals(9, fallback.skippedLinearIndices.size, "只跳过 solver 明确说不可达的 9 个事件")
         assertEquals(1136, fallback.fingering.candidates.first().assignments.size)
         assertEquals(1, fallback.fingering.candidates.first().candidate_rank)
-        assertEquals(2, fallback.attempts, "第一次无候选，第二次去掉 9 个不可达音后成功")
+        assertEquals(1, fallback.attempts, "R114 单趟容忍搜索：一次束搜索里略过 9 个不可达音，不再整曲重跑")
         assertTrue(fallback.fingering.candidates.first().assignments.isNotEmpty())
         // 不改谱面音符：原时间轴仍 1248 个事件，只是缺 9 个位置的指法。
         assertEquals(1248, ScoreSemantics.expand(score).events.size)
@@ -95,8 +95,9 @@ class FingeringFallbackTest {
     @Test
     fun hardBookSurvivesFourteenRoundsOfPhysicallyUnreachableEvents() {
         // R113 真实验收夹具：《八首小品合集.叶进材》14页/335小节/4804事件。
-        // 首轮55个NO_STRING_FRET_COMBINATION；之后逐轮暴露NO_FEASIBLE_TRANSITION，
-        // 共14轮才全解。初版第二轮起按错误下标过滤，永远无候选；此测试锁住修复。
+        // 55个NO_STRING_FRET_COMBINATION + 19个NO_FEASIBLE_TRANSITION。R113 曾整曲重解
+        // 14轮才全解（16.6s）；R114 单趟容忍搜索仍略过同样的74个音、得到同样4323个
+        // assignment。此测试同时锁住数量、页数、可编辑性与候选。
         val bytes = fixture("hard.musicxml")
         val entry = LibraryEntry(
             id = "r113-hard", title = "八首小品合集.叶进材", composer = "", summary = "",
