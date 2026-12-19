@@ -1,5 +1,6 @@
 package com.guitarscore.app.tuner
 
+import com.guitarscore.contract.Tuning
 import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.pow
@@ -46,6 +47,105 @@ object StandardTuning {
     )
 
     val byNumber: Map<Int, GuitarString> = strings.associateBy { it.number }
+}
+
+/**
+ * R94：调音时实际要对照的六根空弦。可以是一套常用定弦预设，也可以是某首谱
+ * `Score.tuning` 声明的自定义定弦。列表从低音 6 弦到高音 1 弦，和 [StandardTuning.strings]
+ * 同序；[byNumber] 是按用户看到的一弦到六弦取目标弦。
+ *
+ * 音名里的 `#` 保留 ASCII 写法，避免旧字体缺 `♯` 字形；界面另有「降半音」的白话名。
+ */
+data class TunerTuning(
+    val id: String,
+    val label: String,
+    val strings: List<GuitarString>,
+) {
+    val byNumber: Map<Int, GuitarString> get() = strings.associateBy { it.number }
+
+    /** 六根空弦的 midi 从低音 6 弦到高音 1 弦拼成唯一键；同音高不同写法的定弦视为同一套。 */
+    val midiKey: String get() = strings.sortedByDescending { it.number }.joinToString("-") { it.midi.toString() }
+
+    /** 给界面的一行小字，如「6=D 5=A 4=D 3=G 2=B 1=E」。 */
+    val noteSummary: String get() = strings.sortedByDescending { it.number }.joinToString(" ") { string ->
+        "${string.number}=${string.label.dropLast(1)}"
+    }
+
+    companion object {
+        val Standard = TunerTuning("standard", "标准", StandardTuning.strings)
+
+        val DropD = TunerTuning(
+            "drop-d",
+            "Drop D",
+            listOf(
+                GuitarString(6, "D2", 38),
+                GuitarString(5, "A2", 45),
+                GuitarString(4, "D3", 50),
+                GuitarString(3, "G3", 55),
+                GuitarString(2, "B3", 59),
+                GuitarString(1, "E4", 64),
+            ),
+        )
+
+        val Dadgad = TunerTuning(
+            "dadgad",
+            "DADGAD",
+            listOf(
+                GuitarString(6, "D2", 38),
+                GuitarString(5, "A2", 45),
+                GuitarString(4, "D3", 50),
+                GuitarString(3, "G3", 55),
+                GuitarString(2, "A3", 57),
+                GuitarString(1, "D4", 62),
+            ),
+        )
+
+        val HalfStepDown = TunerTuning(
+            "half-step-down",
+            "降半音",
+            listOf(
+                GuitarString(6, "D#2", 39),
+                GuitarString(5, "G#2", 44),
+                GuitarString(4, "C#3", 49),
+                GuitarString(3, "F#3", 54),
+                GuitarString(2, "A#3", 58),
+                GuitarString(1, "D#4", 63),
+            ),
+        )
+
+        /** 调音器里可手动挑选的定弦；顺序即界面顺序。 */
+        val presets: List<TunerTuning> = listOf(Standard, DropD, Dadgad, HalfStepDown)
+
+        fun preset(id: String?): TunerTuning? =
+            presets.firstOrNull { it.id == id }
+    }
+}
+
+/**
+ * 从乐谱的 `Score.tuning` 得出调音器要对照的空弦。MIDI 与一个预设完全一致时用预设
+ * 的白话名（如 Drop D）；否则保留曲谱声明的名字（若只是解析器的占位 `custom` 就
+ * 写「本曲定弦」），让用户看得出来现在按的是这份谱，不是默认的标准定弦。
+ *
+ * 读取不合法（缺少某根弦、midi 越界或重复弦号）时退回标准定弦，不让坏谱拦下调音器。
+ */
+fun tunerTuningForScore(tuning: Tuning): TunerTuning {
+    val byNumber = tuning.strings.associate { it.string_id to it.open_pitch_midi }
+    if ((1..6).any { it !in byNumber || byNumber.getValue(it) !in 0..127 }) {
+        return TunerTuning.Standard
+    }
+    val strings = (6 downTo 1).map { number ->
+        val midi = byNumber.getValue(number)
+        GuitarString(number, NoteNames.ofMidi(midi), midi)
+    }
+    val key = strings.joinToString("-") { it.midi.toString() }
+    TunerTuning.presets.firstOrNull { it.midiKey == key }?.let { return it }
+    val declared = tuning.name.trim()
+    val label = if (declared.isEmpty() || declared.equals("custom", ignoreCase = true)) {
+        "本曲定弦"
+    } else {
+        declared.take(18)
+    }
+    return TunerTuning(id = "score:$key", label = label, strings = strings)
 }
 
 /** 音分偏差：正值 = 实际频率偏高，负值 = 偏低。 */
@@ -142,6 +242,7 @@ class TunerCore(
         confidence: Double,
         target: GuitarString? = null,
         referenceA4Hz: Double = 440.0,
+        strings: List<GuitarString> = StandardTuning.strings,
     ): TunerReading? {
         if (frequencyHz == null || !frequencyHz.isFinite() || frequencyHz <= 0.0 ||
             !confidence.isFinite() || confidence < minConfidence
@@ -159,7 +260,7 @@ class TunerCore(
         recent.addLast(frequencyHz)
         while (recent.size > window) recent.removeFirst()
         val smoothed = median(recent)
-        val chosen = target ?: nearestGuitarString(smoothed, referenceA4Hz = referenceA4Hz)
+        val chosen = target ?: nearestGuitarString(smoothed, strings, referenceA4Hz)
         val cents = centsBetween(smoothed, chosen.frequencyAt(referenceA4Hz))
         val within = abs(cents) <= inTuneCents
         inTuneStreak = if (within) inTuneStreak + 1 else 0

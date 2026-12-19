@@ -102,6 +102,33 @@ class TunerEngineTest {
         engine.stop()
     }
 
+    @Test
+    fun `drop d tuning changes auto targets and keeps locked string number across tuning`() {
+        val capture = ManualCapture()
+        val engine = TunerEngine(platform = capture)
+        engine.start()
+        engine.setTuning(TunerTuning.DropD)
+        capture.feed(48_000, 73.42, 1.2)
+        var reading = assertNotNull(engine.snapshot().reading, "Drop D 的六弦 D2 未检出")
+        assertEquals(6, reading.target.number)
+        assertEquals("D2", reading.target.label)
+        assertTrue(reading.automatic)
+        assertEquals(0.0, reading.cents, 3.0)
+        assertTrue(reading.inTune, "Drop D 的 D2 应判准，实际 ${reading.cents} 音分")
+
+        // 锁定六弦后换回标准定弦：仍锁六弦，但目标从 D2 换成 E2，不把旧 D2 当准音。
+        engine.setTarget(6)
+        engine.setTuning(TunerTuning.Standard)
+        capture.feed(48_000, 82.41, 1.2)
+        reading = assertNotNull(engine.snapshot().reading, "切换标准定弦后 E2 未检出")
+        assertEquals(6, reading.target.number)
+        assertEquals("E2", reading.target.label)
+        assertFalse(reading.automatic)
+        assertEquals(0.0, reading.cents, 3.0)
+        assertTrue(reading.inTune)
+        engine.stop()
+    }
+
     private data class Segment(val sampleRateHz: Int, val seconds: Double, val frequencyHz: Double)
 
     /** 同步送出若干段不同采样率的连续正弦波；不需要线程。 */

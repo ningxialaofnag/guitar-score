@@ -61,6 +61,32 @@ class TunerPreferencesTest {
     }
 
     @Test
+    fun r94_optional_tuning_field_round_trips_and_old_v1_defaults_to_standard() {
+        val old = decodeTunerPreferences("GS-TUNER-v1;a4=442;lock=4")
+        assertEquals(TunerPreferences(442, 4, TunerTuning.Standard.id), old)
+
+        val dropD = TunerPreferences(referenceA4Hz = 442, lockedString = 4, tuningId = "drop-d")
+        val encoded = encodeTunerPreferences(dropD)
+        assertEquals("GS-TUNER-v1;a4=442;lock=4;tuning=drop-d", encoded)
+        assertEquals(dropD, decodeTunerPreferences(encoded))
+        // 标准定弦仍写旧三段，旧备份与应用无需迁移。
+        assertEquals("GS-TUNER-v1;a4=442;lock=4", encodeTunerPreferences(TunerPreferences(442, 4)))
+
+        for (bad in listOf(
+            "GS-TUNER-v1;a4=442;lock=4;tuning=no-such",
+            "GS-TUNER-v1;a4=442;lock=4;tuning=",
+            "GS-TUNER-v1;a4=442;lock=4;tuning=drop-d;tuning=dadgad",
+            "GS-TUNER-v1;a4=442;lock=4;tuning=drop-d;extra=1",
+        )) {
+            assertNull(decodeTunerPreferences(bad), "不应接受偏好文本：$bad")
+        }
+        assertEquals(
+            TunerTuning.Standard.id,
+            TunerPreferences(tuningId = "no-such").normalized().tuningId,
+        )
+    }
+
+    @Test
     fun reference_pitch_442_moves_string_frequency_and_cents_together() {
         val e4 = StandardTuning.byNumber.getValue(1)
         assertEquals(329.63, e4.frequencyAt(440.0), 0.01)

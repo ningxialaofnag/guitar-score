@@ -18,6 +18,8 @@ import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.app.performance.PerformanceDocument
+import com.guitarscore.app.tuner.TunerTuning
+import com.guitarscore.app.tuner.tunerTuningForScore
 import com.guitarscore.app.performance.PerformanceRowTiming
 import com.guitarscore.app.playback.PlaybackPlan
 import com.guitarscore.app.playback.PlaybackPlanBuilder
@@ -51,6 +53,8 @@ data class ScoreDocument(
     val algoVersion: String,
     /** R76：本曲定弦摘要（如 `1=E 2=B 3=G 4=D 5=A 6=E`），按 Score.tuning 实值生成。 */
     val tuningSummary: String,
+    /** R94：同一份 Score.tuning 给调音器的六根空弦；从这一首打开调音器时自动跟随。 */
+    val tunerTuning: TunerTuning = TunerTuning.Standard,
     /**
      * T-0508：校准器冷启动的「秒/tick」提示，由谱面第一个速度标记（缺省 120 BPM）与
      * `ticks_per_quarter` 换算。`LinearTimeline` 契约不带 tempo，只能从装配层注入；
@@ -167,6 +171,7 @@ object ScoreDocumentBuilder {
             solveElapsedMs = solveElapsedMs,
             algoVersion = fingering.algo_version,
             tuningSummary = tuningSummary(score.tuning),
+            tunerTuning = tunerTuningForScore(score.tuning),
             secondsPerTickHint = secondsPerTickHint(score),
             playback = playback,
             performance = performance,

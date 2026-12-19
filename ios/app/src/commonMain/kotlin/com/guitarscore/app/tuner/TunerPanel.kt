@@ -94,17 +94,27 @@ internal val TUNER_STRING_ORDER: List<Int> = listOf(1, 2, 3, 4, 5, 6)
  *
  * R38：六根弦名可以点选，手动锁定后不再自动跳弦；右上角「自动选弦」恢复自动。
  * 参考音高 A4 可在 415–466 Hz 内逐 1 Hz 调，也可点常用落点；两项都只存本机。
+ *
+ * R94：从看谱页打开时，自动按这一首 `Score.tuning` 的六根空弦校音（如 Drop D 的
+ * 六弦是 D2 而不是 E2）；也可在这一层手动换标准 / Drop D / DADGAD / 降半音。
+ * 手动选过的常用定弦会记住；再打开别的曲谱时仍以本曲声明的定弦为准。
  */
 @Composable
 fun TunerPanel(
     onClose: () -> Unit,
     demoCents: Double? = null,
     initialPreferences: TunerPreferences = TunerPreferences(),
+    /** 当前正在看的那首谱的定弦；从曲库顶栏直接开调音器时为 null。 */
+    scoreTuning: TunerTuning? = null,
     onPreferencesChange: (TunerPreferences) -> Unit = {},
 ) {
     var preferences by remember { mutableStateOf(initialPreferences.normalized()) }
+    var tuning by remember {
+        mutableStateOf(scoreTuning ?: TunerTuning.preset(preferences.tuningId) ?: TunerTuning.Standard)
+    }
     val engine = remember {
         TunerEngine().also {
+            it.setTuning(tuning)
             it.setTarget(preferences.lockedString)
             it.setReferenceA4Hz(preferences.referenceA4Hz)
         }
@@ -119,19 +129,29 @@ fun TunerPanel(
         engine.setReferenceA4Hz(valid.referenceA4Hz)
         onPreferencesChange(valid)
     }
-    // 以 440 Hz 下的标准第 3 弦为演示声源；手选其他目标或改参考音高时，
+    // 选一套定弦：本曲自定义但不在预设里的那套也作为一个可回选的「本曲」选项显示。
+    fun selectTuning(next: TunerTuning) {
+        if (next.midiKey == tuning.midiKey) return
+        tuning = next
+        engine.setTuning(next)
+        val preset = TunerTuning.preset(next.id)
+        if (preset != null && preferences.tuningId != preset.id) {
+            applyPreferences(preferences.copy(tuningId = preset.id))
+        }
+    }
+    // 以当前定弦第 3 弦（440 Hz 基准）为演示声源；手选其他目标、换定弦或改参考音高时，
     // 用同一套音分/音名换算重新算，让无麦克风验收也能看到真实的关系变化。
-    val demoFrequencyHz: Double? = remember(demoCents) {
+    val demoFrequencyHz: Double? = remember(demoCents, tuning) {
         demoCents?.let { cents ->
-            (StandardTuning.byNumber[3] ?: StandardTuning.strings.first()).frequencyHz *
+            (tuning.byNumber[3] ?: StandardTuning.byNumber.getValue(3)).frequencyHz *
                 2.0.pow(cents / 1200.0)
         }
     }
     val demoReading: TunerReading? = demoFrequencyHz?.let { frequency ->
         val reference = preferences.referenceA4Hz.toDouble()
         val target = preferences.lockedString
-            ?.let { StandardTuning.byNumber[it] }
-            ?: nearestGuitarString(frequency, referenceA4Hz = reference)
+            ?.let { tuning.byNumber[it] }
+            ?: nearestGuitarString(frequency, tuning.strings, reference)
         val cents = centsBetween(frequency, target.frequencyAt(reference))
         TunerReading(
             frequencyHz = frequency,
@@ -147,7 +167,8 @@ fun TunerPanel(
         )
     }
 
-    LaunchedEffect(preferences.lockedString, preferences.referenceA4Hz) {
+    LaunchedEffect(preferences.lockedString, preferences.referenceA4Hz, tuning) {
+        engine.setTuning(tuning)
         engine.setTarget(preferences.lockedString)
         engine.setReferenceA4Hz(preferences.referenceA4Hz)
     }
@@ -216,6 +237,47 @@ fun TunerPanel(
 
         Spacer(Modifier.height(12.dp))
 
+        // R94：本曲是特殊定弦时先让用户看见「现在按什么定弦校音」，常用备选也能直接换。
+        val tuningChoices = buildList {
+            if (scoreTuning != null && TunerTuning.preset(scoreTuning.id) == null) add(scoreTuning)
+            addAll(TunerTuning.presets)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "定弦",
+                style = TextStyle(fontSize = 12.sp, color = MUTED),
+            )
+            Spacer(Modifier.width(10.dp))
+            for (choice in tuningChoices) {
+                val label = if (scoreTuning != null &&
+                    scoreTuning.id !in TunerTuning.presets.map { it.id } &&
+                    choice.id == scoreTuning.id
+                ) {
+                    "本曲"
+                } else {
+                    choice.label
+                }
+                TunerChoiceChip(
+                    label = label,
+                    accessibilityLabel = "定弦 $label",
+                    selected = choice.midiKey == tuning.midiKey,
+                ) {
+                    selectTuning(choice)
+                }
+                Spacer(Modifier.width(6.dp))
+            }
+        }
+        if (scoreTuning != null) {
+            val following = scoreTuning.midiKey == tuning.midiKey
+            Spacer(Modifier.height(2.dp))
+            BasicText(
+                text = "本曲定弦 ${scoreTuning.label}：${scoreTuning.noteSummary}" +
+                    if (following) " · 已跟随本曲" else " · 当前按 ${tuning.label} 校音",
+                style = TextStyle(fontSize = 11.sp, color = if (following) SUCCESS else MUTED),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TunerChoiceChip(
                 label = "自动选弦",
@@ -244,7 +306,7 @@ fun TunerPanel(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 for (number in TUNER_STRING_ORDER) {
-                    val string = StandardTuning.byNumber[number] ?: continue
+                    val string = tuning.byNumber[number] ?: continue
                     val lockedHere = preferences.lockedString == number
                     val active = reading?.target?.number == number
                     val activeReading = if (active) reading else null
@@ -366,7 +428,7 @@ fun TunerPanel(
                             modifier = Modifier.widthIn(max = 200.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            val locked = preferences.lockedString?.let { StandardTuning.byNumber[it] }
+                            val locked = preferences.lockedString?.let { tuning.byNumber[it] }
                             BasicText(
                                 text = locked?.let { "第 ${it.number} 弦 · ${it.label}" } ?: "拨一下琴弦",
                                 style = deepTextStyle(

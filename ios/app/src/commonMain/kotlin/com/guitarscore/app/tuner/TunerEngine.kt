@@ -82,6 +82,8 @@ class TunerEngine(
     private data class TuningControl(
         val target: GuitarString? = null,
         val referenceA4Hz: Double = DEFAULT_TUNER_REFERENCE_A4_HZ.toDouble(),
+        /** R94：自动选弦和手动锁弦都按当前这套六根空弦；默认仍是标准定弦。 */
+        val tuning: TunerTuning = TunerTuning.Standard,
         val generation: Long = 0L,
     )
 
@@ -99,10 +101,25 @@ class TunerEngine(
     /** 当前 A4 参考音高（Hz）。 */
     fun referenceA4Hz(): Double = control.referenceA4Hz
 
-    /** 锁定某根弦（缺省 6/1 等弦号对应标准定弦）或切回自动选弦（null）。 */
+    /** 当前按哪套空弦定弦校音。 */
+    fun tuning(): TunerTuning = control.tuning
+
+    /** R94：换定弦时保留原来的锁定弦号，但目标改成新定弦同号那根弦的空弦音。 */
+    fun setTuning(tuning: TunerTuning) {
+        val current = control
+        if (tuning == current.tuning) return
+        val nextTarget = current.target?.let { tuning.byNumber[it.number] }
+        control = current.copy(
+            tuning = tuning,
+            target = nextTarget,
+            generation = current.generation + 1,
+        )
+    }
+
+    /** 锁定当前定弦的某根弦（按 1..6 弦号）或切回自动选弦（null）。 */
     fun setTarget(number: Int?) {
         val current = control
-        val next = number?.let { StandardTuning.byNumber[it] }
+        val next = number?.let { current.tuning.byNumber[it] }
         if (next == current.target) return
         control = current.copy(target = next, generation = current.generation + 1)
     }
@@ -251,6 +268,7 @@ class TunerEngine(
                         confidence = result.confidence,
                         target = activeControl.target,
                         referenceA4Hz = activeControl.referenceA4Hz,
+                        strings = activeControl.tuning.strings,
                     )
                     if (reading != null) detections += 1
                     latestReading = reading

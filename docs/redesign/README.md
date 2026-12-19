@@ -653,8 +653,16 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-150 | P1 | R75 让指法谱按「曲 × 页」记住页内滚动位置 `GSRS1`，R74 只把原谱段落 `ORIGSCROLL` 放进了整库备份。清装恢复、换机备份恢复后谱、页码、缩放都在，一打开却回到这一页的页首；长页读到一半的段落要重新往下翻。 | `.gsbk` 追加可选 `READSCROLL <b64 score_id> <page> <x> <y>`：导出非页首段落，解码按既有的严格口径拒绝坏记录；旧备份没有这项照读不清本机，恢复按旧 score id 映射后逐页合并、未提到的本机段落保留；回执加「N 个指法谱页内位置」，设置说明改为「指法谱与原谱的页内段落」。 | 清装 release 两页夹具 305%：第 1 页滚到 `x=563, y=1806`、第 2 页到 `x=0, y=1259` → [两页段落截图](assets/ios-r93-02-page2-scrolled-before-export.png) → 系统保存 46,279 B 备份，含两行 `READSCROLL` → 卸载重装 → 系统选择器恢复，[回执写「2 个指法谱页内位置」](assets/ios-r93-05-restore-receipt.png) → 从曲库真打开[第 2 页中段、305%](assets/ios-r93-06-restored-page2-chrome.png)、← [第 1 页中段](assets/ios-r93-07-restored-page1-chrome.png)、→ 回第 2 页仍是中段 → 杀进程重开[第 2 页](assets/ios-r93-09-relaunch-page2-chrome.png)与[第 1 页](assets/ios-r93-10-relaunch-page1-chrome.png)仍各自回到段落。去状态栏像素比较 4 对均 **0 px**，与第 2 页页首差 582,567 px。主 68.985 s、恢复 67.001 s，0 失败；`LibraryBackupTest` 40 条；全仓 jvmTest **241 套件 / 2077 条** + 工具 **12 / 35** = **253 / 2112**，视觉 33/33，iOS arm64 / Android debug 编译通过。见 [R93.md](R93.md)。 |
 
+### 3.79 R94 调音器按当前乐曲的真实定弦校音
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-151 | P1 | R76 已把 `Score.tuning` 写进顶栏（如 Drop D 的 6=D），但调音器只认 `StandardTuning`：在 Drop D 曲谱里打开调音器，六弦仍标 E2（82.41 Hz）；真的调到 D2（73.42 Hz）会读成约 −200 音分、永远不准，手动锁六弦也一样。常用特殊定弦没有入口。 | 新增 `TunerTuning` 四个预设（标准 / Drop D / DADGAD / 降半音）与 `tunerTuningForScore(Score.tuning)`：曲谱定弦不在预设时用「本曲定弦」；`TunerCore`/`TunerEngine.setTuning` 的自动选弦、锁弦、目标频率都用当前定弦，换定弦保留锁定的弦号；`ScoreDocument.tunerTuning` 由看谱工具与演奏模式顶栏传入调音器，曲库入口用本机记下的常用预设。顶部「定弦」一行可手动换，写清「本曲定弦 … · 已跟随本曲」或「当前按 … 校音」；`TunerPreferences` 加 `tuningId`（标准仍写旧三段文本，非标准追加可选 `;tuning=<id>`，旧备份照读；`.gsbk` 沿用 `PREF tuner`）。 | 清装 release，Adelita Drop D 夹具 21,487 B（`staff-tuning` 6=D2，SHA-256 `275d93fb…90e5c0`）：顶栏[定弦 1=E 2=B 3=G 4=D 5=A 6=D](assets/ios-r94-01-reader-drop-d-topbar.png) → 工具里打开调音器[已跟随本曲、六弦 D2](assets/ios-r94-02-tuner-follows-drop-d.png) → 锁六弦[第 6 弦 · 已锁定 / D2](assets/ios-r94-03-drop-d-string6-locked.png) → 手动换标准[六弦 E2、当前按标准校音](assets/ios-r94-04-standard-override-keeps-lock-on-string6.png) → 换 DADGAD[1 弦 D4、2 弦 A3](assets/ios-r94-05-dadgad-string-labels.png) → 回 Drop D[已跟随本曲](assets/ios-r94-06-back-to-drop-d-following.png) → 杀进程从曲库重开[仍 Drop D、六弦 D2、无本曲提示](assets/ios-r94-07-library-tuner-remembers-drop-d.png)；清装首启[没有曲谱上下文仍是标准 E2](assets/ios-r94-00-initial-demo-standard.png)。`--tuner-demo 0` 是无麦克风固定声源（当前定弦第 3 弦），锁六弦显示的 1700 音分是夹具换算；真实 73.42 Hz 的 Drop D D2 判准由 `TunerCore`/`TunerEngine` 合成 PCM 单测证明。XCUITest **40.918 s，0 失败**；`TunerTuningTest` 4 条、`TunerEngineTest` 4 条、`TunerPreferencesTest` 8 条、`LibraryBackupTest` 40 条；全仓 jvmTest **242 套件 / 2083 条** + 工具 **12 / 35** = **254 / 2118**，视觉 33/33，iOS arm64 / Android debug 编译通过。见 [R94.md](R94.md)。 |
+
+
 ## 4. 下一步
 
+- R94（**调音器按当前乐谱真实定弦校音**：标准 / Drop D / DADGAD / 降半音；曲谱内自动跟随 `Score.tuning`，锁六弦在 Drop D 是 D2；手动换定弦并记住常用预设，旧 `GS-TUNER-v1` 偏好照读）：[R94.md](R94.md)
 - R93（**指法谱每页的阅读段落进整库备份**：`.gsbk` 新增可选 `READSCROLL`；导出非页首位置，恢复随旧 id 迁移并逐页合并、本机未提到的段落保留；回执加「N 个指法谱页内位置」）：[R93.md](R93.md)
 - R92（**原谱批注时也能双指缩放**：批注模式保留页面双指张合，单指仍归笔、不翻页；橡皮下不误擦；沿用质心锚点与 `GSOZ1` 持久化，Viewport 读屏为「原谱页面」）：[R92.md](R92.md)
 - R91（**原谱批注中直接翻页**：批注时保留页码条与 ←/→/踏板翻页；单页原谱不加条；换页清本次撤销/重做、保留墨色笔粗；批注内翻页不跨曲目单）：[R91.md](R91.md)

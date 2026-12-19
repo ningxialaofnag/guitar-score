@@ -122,6 +122,7 @@ import com.guitarscore.app.practice.PracticeTranscription
 import com.guitarscore.app.practice.practiceTimelineFromPage
 import com.guitarscore.app.tuner.TunerPreferences
 import com.guitarscore.app.tuner.TunerPanel
+import com.guitarscore.app.tuner.TunerTuning
 import com.guitarscore.app.tuner.decodeTunerPreferences
 import com.guitarscore.app.tuner.encodeTunerPreferences
 import com.guitarscore.app.practice.PracticeUiState
@@ -603,6 +604,8 @@ private fun GuitarScoreAppContent(
         if (showSettings) settingsScrollState.scrollTo(0)
     }
     var tunerOpen by remember { mutableStateOf(initialTuner) }
+    // R94：从看谱/演奏打开调音器时带上当前曲谱的定弦；从曲库打开时为 null（用本机偏好）。
+    var tunerScoreTuning by remember { mutableStateOf<TunerTuning?>(null) }
     var metronomeOpen by remember { mutableStateOf(initialMetronome && !initialMetronomeStart) }
     var omrState by remember { mutableStateOf<OmrUiState?>(null) }
     var omrJob by remember { mutableStateOf<Job?>(null) }
@@ -956,10 +959,12 @@ private fun GuitarScoreAppContent(
     }
 
     // 打开调音器要听清琴弦，先把正在走的节拍器停掉；之后要练琴再点节拍器重新开始。
-    val openTuner = {
+    val openTunerWith: (TunerTuning?) -> Unit = { tuning ->
         if (metronomeRunning) metronomeRunning = false
+        tunerScoreTuning = tuning
         tunerOpen = true
     }
+    val openTuner = { openTunerWith(null) }
     val openMetronome = {
         metronomeError = null
         metronomeOpen = true
@@ -2689,7 +2694,7 @@ private fun GuitarScoreAppContent(
             defaultLoopMode = defaultLoopMode,
             practiceStrictness = practiceStrictness,
             onSelectPracticeStrictness = changePracticeStrictness,
-            onOpenTuner = openTuner,
+            onOpenTuner = { tuning -> openTunerWith(tuning) },
             onOpenMetronome = openMetronome,
             metronomeRunning = metronomeActive,
             linkedOriginal = originalEntries.firstOrNull { selected.id in it.linkedScoreIds },
@@ -2735,11 +2740,15 @@ private fun GuitarScoreAppContent(
         TunerPanel(
             demoCents = initialTunerDemoCents,
             initialPreferences = tunerPreferences,
+            scoreTuning = tunerScoreTuning,
             onPreferencesChange = { next ->
                 tunerPreferences = next
                 annotationSettings.saveTunerPreferences(encodeTunerPreferences(next))
             },
-            onClose = { tunerOpen = false },
+            onClose = {
+                tunerOpen = false
+                tunerScoreTuning = null
+            },
         )
     }
     if (metronomeOpen) {
@@ -3861,7 +3870,7 @@ private fun ReaderScreen(
     practiceStrictness: Strictness = Strictness.STANDARD,
     onSelectPracticeStrictness: (Strictness) -> Unit = {},
     onScoreSaved: () -> Unit = {},
-    onOpenTuner: () -> Unit = {},
+    onOpenTuner: (TunerTuning) -> Unit = {},
     onOpenMetronome: () -> Unit = {},
     metronomeRunning: Boolean = false,
     linkedOriginal: OriginalEntry? = null,
@@ -4771,7 +4780,7 @@ private fun ReaderScreen(
             metronomeRunning = metronomeRunning,
             showTabRhythm = showTabRhythm,
             keepAwakeEnabled = keepAwakeEnabled,
-            onOpenTuner = onOpenTuner,
+            onOpenTuner = { onOpenTuner(loaded.tunerTuning) },
             onOpenMetronome = onOpenMetronome,
             onExit = { performanceMode = false },
         )
@@ -5665,7 +5674,7 @@ private fun ReaderScreen(
                             onTuner = {
                                 toolsVisible = false
                                 pauseTrackAudio()
-                                onOpenTuner()
+                                onOpenTuner(document?.tunerTuning ?: TunerTuning.Standard)
                             },
                             onMetronome = {
                                 toolsVisible = false

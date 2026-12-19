@@ -1089,7 +1089,7 @@ class LibraryBackupTest {
             subdivision = 2,
             accentFirstBeat = false,
         )
-        val tuner = TunerPreferences(referenceA4Hz = 442, lockedString = 4)
+        val tuner = TunerPreferences(referenceA4Hz = 442, lockedString = 4, tuningId = "dadgad")
         val bundle = BackupBundle(
             settings = BackupSettings(
                 annotationLevelWire = "full",
