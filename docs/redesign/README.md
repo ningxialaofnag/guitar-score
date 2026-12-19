@@ -647,8 +647,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-149 | P1 | R88–R91 让原谱能写批注、翻页、按页撤销，但一进批注，页面的点按/缩放手势整体关闭；R91 的边界也写明「批注时仍没有双指缩放」。想把密排的小谱放大再圈难点，只能退出批注→缩放→再进批注。 | `viewerPointerGestureActive` 不再排除 `annotationMode`，仅由浮层/清除确认框控制；双指张合沿用普通阅读的 `originalViewerZoomAnchor`（以起手两指质心为锚，滚动量随缩放更新，结束按既有 `onZoomChange` 写 `GSOZ1`）。单指在批注中仍只归笔：双指分支结束后直接返回，不进入点按/横滑/开关控件的判断；橡皮模式下同样消费双指事件。给页面视口加「原谱页面」读屏区域。 | 清装 release 三页夹具：100% 进批注 [整页、0 条](assets/ios-r92-00-annotation-100.png) → 页面视口双指张到 400% [仍批注、不翻页、0 条笔迹](assets/ios-r92-01-pinch-zoomed-annotation.png) → 放大后写 [1 条靛蓝粗笔](assets/ios-r92-02-one-stroke-at-400.png) → 切橡皮，收拢到 201% [仍 1 条、不误擦](assets/ios-r92-03-eraser-pinch-keeps-stroke.png)，张开 [回 400%](assets/ios-r92-03c-eraser-pinch-back-400.png) → [完成显示 400%](assets/ios-r92-04-finished-400.png) → [重进批注仍 400%、1 条](assets/ios-r92-05-reenter-still-400-with-ink.png) → 再收拢 [完成显示 201%](assets/ios-r92-06-finished-shrunk-201.png) → 杀进程重开 [仍 201%、笔迹 1 条](assets/ios-r92-07-relaunch-201-ink.png)。`GOI1` 1,411 B/1 条 page 0 蓝粗笔 33 点；`GSOZ1` 2.0126352，`GSOS1` 第 0 页 x=1004；原 PDF 哈希不变。改前 R91 包 38.810 s 失败（捏后仍 100%）；R92 主 101.817 s 0 失败；R91/R88/R90 回归 135.250/191.760/50.126 s 0 失败；jvmTest 241 套件/2075 条 + 工具 12/35 = 253/2110，视觉 33/33，iOS arm64 / Android debug 编译通过。见 [R92.md](R92.md)。 |
 
+### 3.78 R93 指法谱每页的阅读段落也随整库备份
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-150 | P1 | R75 让指法谱按「曲 × 页」记住页内滚动位置 `GSRS1`，R74 只把原谱段落 `ORIGSCROLL` 放进了整库备份。清装恢复、换机备份恢复后谱、页码、缩放都在，一打开却回到这一页的页首；长页读到一半的段落要重新往下翻。 | `.gsbk` 追加可选 `READSCROLL <b64 score_id> <page> <x> <y>`：导出非页首段落，解码按既有的严格口径拒绝坏记录；旧备份没有这项照读不清本机，恢复按旧 score id 映射后逐页合并、未提到的本机段落保留；回执加「N 个指法谱页内位置」，设置说明改为「指法谱与原谱的页内段落」。 | 清装 release 两页夹具 305%：第 1 页滚到 `x=563, y=1806`、第 2 页到 `x=0, y=1259` → [两页段落截图](assets/ios-r93-02-page2-scrolled-before-export.png) → 系统保存 46,279 B 备份，含两行 `READSCROLL` → 卸载重装 → 系统选择器恢复，[回执写「2 个指法谱页内位置」](assets/ios-r93-05-restore-receipt.png) → 从曲库真打开[第 2 页中段、305%](assets/ios-r93-06-restored-page2-chrome.png)、← [第 1 页中段](assets/ios-r93-07-restored-page1-chrome.png)、→ 回第 2 页仍是中段 → 杀进程重开[第 2 页](assets/ios-r93-09-relaunch-page2-chrome.png)与[第 1 页](assets/ios-r93-10-relaunch-page1-chrome.png)仍各自回到段落。去状态栏像素比较 4 对均 **0 px**，与第 2 页页首差 582,567 px。主 68.985 s、恢复 67.001 s，0 失败；`LibraryBackupTest` 40 条；全仓 jvmTest **241 套件 / 2077 条** + 工具 **12 / 35** = **253 / 2112**，视觉 33/33，iOS arm64 / Android debug 编译通过。见 [R93.md](R93.md)。 |
+
 ## 4. 下一步
 
+- R93（**指法谱每页的阅读段落进整库备份**：`.gsbk` 新增可选 `READSCROLL`；导出非页首位置，恢复随旧 id 迁移并逐页合并、本机未提到的段落保留；回执加「N 个指法谱页内位置」）：[R93.md](R93.md)
 - R92（**原谱批注时也能双指缩放**：批注模式保留页面双指张合，单指仍归笔、不翻页；橡皮下不误擦；沿用质心锚点与 `GSOZ1` 持久化，Viewport 读屏为「原谱页面」）：[R92.md](R92.md)
 - R91（**原谱批注中直接翻页**：批注时保留页码条与 ←/→/踏板翻页；单页原谱不加条；换页清本次撤销/重做、保留墨色笔粗；批注内翻页不跨曲目单）：[R91.md](R91.md)
 - R90（**图片原谱带批注导出**：相册照片有墨即出「导出带批注的 PDF…」、剥掉 jpg/png 扩展名命名、iOS UIImage/EXIF 单页重画、Android PdfDocument 分支）：[R90.md](R90.md)
