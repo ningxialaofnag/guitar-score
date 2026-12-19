@@ -187,6 +187,42 @@ class FingeringEditSession(
     fun isLocked(noteId: String): Boolean = noteId in effectiveLocks
 
     /**
+     * R108：人工点选一个音的右手手指（p / i / m / a）。
+     *
+     * 右手是左手求解后的独立后置步骤，不改变弦、品、左手与把位；仍把这个音标成
+     * [FingeringAssignment.user_modified] 并加入生效锁，后续改别的音或整段重算
+     * 都不会把用户点过的右手字母又换成自动分配。解开锁定后恢复为可重算。
+     *
+     * 只能改本来就有右手字母的 assignment。延音终点、连音目标等没有 assignment
+     * 或 `right_finger == null` 的音不在此处改；非法字母、未知音、同一个手指或
+     * 无变化的请求返回 false，当前结果一个字都不动。
+     */
+    fun applyRightFinger(noteId: String, finger: String): Boolean {
+        if (finger !in RIGHT_HAND_FINGERS) return false
+        val assignment = assignmentFor(noteId) ?: return false
+        val currentFinger = assignment.right_finger ?: return false
+        if (currentFinger == finger) return false
+        current = current.copy(
+            locked_note_ids = current.locked_note_ids + noteId,
+            candidates = current.candidates.map { candidate ->
+                candidate.copy(
+                    assignments = candidate.assignments.map { item ->
+                        if (item.note_id == noteId) {
+                            item.copy(
+                                right_finger = finger,
+                                user_modified = true,
+                            )
+                        } else {
+                            item
+                        }
+                    },
+                )
+            },
+        )
+        return true
+    }
+
+    /**
      * 显式锁定一个音。
      *
      * 锁定只影响**后续**重算；不改变它当前的指法，也不触发重算（省一次求解）。
@@ -588,4 +624,8 @@ class FingeringEditSession(
             string_id == candidate.stringNumber &&
             fret == candidate.fret &&
             left_finger == finger?.number
+
+    private companion object {
+        val RIGHT_HAND_FINGERS = setOf("p", "i", "m", "a")
+    }
 }

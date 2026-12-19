@@ -31,6 +31,9 @@ internal sealed interface FingeringEditResult {
     data object Unavailable : FingeringEditResult
 }
 
+/** 与契约的右手手指记号一致。 */
+private val RIGHT_HAND_FINGERS = setOf("p", "i", "m", "a")
+
 /** `--edit-demo` 的确定性结果：改了哪个音、结局是什么。 */
 internal data class EditDemoResult(
     val noteId: String,
@@ -272,6 +275,8 @@ internal class ScoreEditHost(
 
             is FingeringEditOp.Lock -> runCatching { session.lock(op.noteId) }.isSuccess
             is FingeringEditOp.Unlock -> runCatching { session.unlock(op.noteId) }.isSuccess
+            is FingeringEditOp.RightFinger ->
+                runCatching { session.applyRightFinger(op.noteId, op.finger) }.getOrDefault(false)
         }
 
     /**
@@ -374,6 +379,46 @@ internal class ScoreEditHost(
     }
 
     /**
+     * R108：人工点选一个音的右手手指。
+     *
+     * 只改 assignment 的 `right_finger`，不改弦、品、左手与把位；成功后和改指法
+     * 一样记入操作日志并重建排版，所以撤销/重做、保存重开和导出都会带上这一笔。
+     * 右手指是求解结果的一部分；把它标成用户改动并锁住，之后翻转别的按法也不会
+     * 悄悄换掉它。
+     */
+    fun applyRightFinger(noteId: String, finger: String): FingeringEditResult {
+        val session = editSession ?: return FingeringEditResult.Unavailable
+        val assignment = session.assignmentFor(noteId)
+            ?: return FingeringEditResult.Rejected("UNKNOWN_NOTE", "这个音现在没有可编辑的指法")
+        if (assignment.right_finger == null) {
+            return FingeringEditResult.Rejected(
+                "RIGHT_HAND_UNAVAILABLE",
+                "这个音不需要右手手指（例如延音的后一个音）",
+            )
+        }
+        if (finger !in RIGHT_HAND_FINGERS) {
+            return FingeringEditResult.Rejected("OUT_OF_RANGE", "右手手指只能是 p、i、m、a")
+        }
+        if (assignment.right_finger == finger) {
+            return FingeringEditResult.Rejected("NO_CHANGE", "这个音已经是右手 $finger")
+        }
+        if (runCatching { session.applyRightFinger(noteId, finger) }.getOrDefault(false).not()) {
+            return FingeringEditResult.Rejected("UNKNOWN_NOTE", "这个音现在不能改右手手指")
+        }
+        currentFingering = session.current
+        document = ScoreDocumentBuilder.rebuildDocument(
+            base = document,
+            score = score,
+            timeline = timeline,
+            fingering = session.current,
+            annotation = annotation,
+        )
+        opLog += FingeringEditOp.RightFinger(noteId, finger)
+        redoLog.clear()
+        return FingeringEditResult.Applied(neighborsRecomputed = false)
+    }
+
+    /**
      * 锁定/解锁一个音。返回操作后的锁定状态；无会话或未知音返回 null。
      *
      * 锁定只影响后续重算、不改变当前指法，所以这里**不重建排版**；解锁会清掉
@@ -432,6 +477,13 @@ internal class ScoreEditHost(
 
                 is FingeringEditOp.Unlock -> {
                     if (runCatching { session.unlock(op.noteId) }.isSuccess) {
+                        opLog += op
+                        applied++
+                    }
+                }
+
+                is FingeringEditOp.RightFinger -> {
+                    if (runCatching { session.applyRightFinger(op.noteId, op.finger) }.getOrDefault(false)) {
                         opLog += op
                         applied++
                     }

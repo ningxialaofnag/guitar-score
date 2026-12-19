@@ -32,7 +32,8 @@ import androidx.compose.ui.unit.sp
  *
  * **不是找音面板。** 这里不再有全曲音名清单、上一音/下一音或逐条候选按法：
  * 目标音就在眼前谱面，按住音符或六线谱数字上下拖，一格换一处弦品位置，松手才生效。
- * 选中位置内的左手手指（①–④）才用点按的小选择；不编辑就保持求解器给的默认。
+ * 选中音的左手手指（①–④）与右手手指（p/i/m/a）才用点按的小选择；不编辑就保持
+ * 求解器给的默认。R108：右手也进了这个弹框，不让左手改得了、右手只能看。
  *
  * @param rows 全曲可编辑音（只用于取选中音的小节号/全谱音序与已改计数，不渲染成清单）
  * @param options 选中音的可行指法；切换选中音后异步更新
@@ -60,6 +61,7 @@ fun FingeringEditBar(
     onSave: () -> Unit,
     onDone: () -> Unit,
     onReset: (() -> Unit)? = null,
+    onApplyRightFinger: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalFingeringEditColors.current
@@ -73,6 +75,9 @@ fun FingeringEditBar(
     }
     val currentChoice = dragModel?.currentChoice
     var fingerMenuOpen by remember(selectedNoteId, selected?.stringNumber, selected?.fret) {
+        mutableStateOf(false)
+    }
+    var rightMenuOpen by remember(selectedNoteId, selected?.rightFinger) {
         mutableStateOf(false)
     }
     val showReset = onReset != null && (dirty || hasSavedEdits || savedCount > 0)
@@ -171,7 +176,22 @@ fun FingeringEditBar(
                         text = "左手 ${selected.fingerLabel}",
                         enabled = true,
                         primary = fingerMenuOpen,
-                        onClick = { fingerMenuOpen = !fingerMenuOpen },
+                        onClick = {
+                            fingerMenuOpen = !fingerMenuOpen
+                            rightMenuOpen = false
+                        },
+                    )
+                }
+                if (selected.rightFinger != null) {
+                    Spacer(Modifier.width(5.dp))
+                    BarAction(
+                        text = "右手 ${selected.rightFinger}",
+                        enabled = true,
+                        primary = rightMenuOpen,
+                        onClick = {
+                            rightMenuOpen = !rightMenuOpen
+                            fingerMenuOpen = false
+                        },
                     )
                 }
             }
@@ -241,6 +261,47 @@ fun FingeringEditBar(
                 }
                 BasicText(
                     text = "点一下就改用这根手指；不换就保持默认。",
+                    style = TextStyle(fontSize = 11.sp, color = colors.muted),
+                )
+            }
+        }
+        if (rightMenuOpen && selected != null && selected.rightFinger != null) {
+            Spacer(Modifier.padding(top = 2.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicText(
+                    text = "这个音的右手手指",
+                    style = TextStyle(fontSize = 11.sp, color = colors.muted),
+                )
+                for (letter in listOf("p", "i", "m", "a")) {
+                    val chosen = letter == selected.rightFinger
+                    Box(
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (chosen) colors.ink else colors.listBackground)
+                            .clickable(role = Role.Button) {
+                                rightMenuOpen = false
+                                if (!chosen) onApplyRightFinger(letter)
+                            }
+                            .padding(horizontal = 15.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = letter,
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (chosen) colors.background else colors.ink,
+                            ),
+                        )
+                    }
+                }
+                BasicText(
+                    text = "p 拇指 · i 食指 · m 中指 · a 无名指",
                     style = TextStyle(fontSize = 11.sp, color = colors.muted),
                 )
             }

@@ -23,6 +23,8 @@ import com.guitarscore.core.model.Pitch
  * @property isLocked 是否已锁：显式锁 ∪ `user_modified`。锁住的音重算不会动它。
  * @property measureLabel 乐谱显示用的小节号（如 "9"、"12a"）。长谱里光有音名无法
  *   找到要改的那个音，所以每行也带小节号；投影缺省回落为 1 起的源小节下标。
+ * @property rightFinger 右手手指 p/i/m/a；延音终点等不需要右手手指的 assignment
+ *   为 null。R108 起可点选。
  */
 data class FingeringEditRow(
     val noteId: String,
@@ -35,6 +37,7 @@ data class FingeringEditRow(
     val isUserModified: Boolean,
     val isLocked: Boolean,
     val measureLabel: String = "",
+    val rightFinger: String? = null,
 )
 
 /**
@@ -105,6 +108,7 @@ fun fingeringEditRows(
             // 不把缺失变成空字符串而让界面出现「第 小节」。
             measureLabel = measureLabels[event.score_measure_index]?.takeIf { it.isNotBlank() }
                 ?: (event.score_measure_index + 1).toString(),
+            rightFinger = assignment.right_finger,
         )
     }
     return rows

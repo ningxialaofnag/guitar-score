@@ -242,6 +242,67 @@ class FingeringEditSessionTest {
         }
     }
 
+    @Test
+    fun rightHandEditChangesOnlyTheRightFingerAndSurvivesOtherEdits() {
+        val timeline = ContractTimelineFixture.arpeggioTimeline(measures = 6, revision = 7)
+        val session = FingeringEditSession(timeline, solve(timeline))
+        val initial = session.assignments().values.first { it.right_finger != null }
+        val oldLetter = initial.right_finger
+        val newLetter = listOf("p", "i", "m", "a").first { it != oldLetter }
+
+        assertTrue(session.applyRightFinger(initial.note_id, newLetter))
+        val afterRight = assertNotNull(session.assignmentFor(initial.note_id))
+        assertEquals(newLetter, afterRight.right_finger, "右手应改为点选的手指")
+        assertEquals(initial.string_id, afterRight.string_id, "点右手不能改弦")
+        assertEquals(initial.fret, afterRight.fret, "点右手不能改品")
+        assertEquals(initial.left_finger, afterRight.left_finger, "点右手不能改左手")
+        assertTrue(afterRight.user_modified, "右手点选也是用户改动，撤销/保存要能追踪")
+        assertTrue(session.isLocked(initial.note_id))
+
+        // 改别的音（会重算一段）后，用户点的右手不能被自动分配悄悄换掉。
+        val other = session.assignments().values.firstNotNullOfOrNull { a ->
+            a.takeIf { it.note_id != initial.note_id && !it.user_modified }
+        }
+        assertNotNull(other)
+        val option = session.optionsFor(other.note_id).firstOrNull {
+            !it.isCurrent && (it.stringNumber != other.string_id || it.fret != other.fret)
+        }
+        if (option != null) {
+            assertIs<EditOutcome.Applied>(
+                session.apply(FingeringEdit(noteId = other.note_id, stringNumber = option.stringNumber, fret = option.fret, leftFinger = option.leftFinger)),
+            )
+            assertEquals(
+                newLetter,
+                assertNotNull(session.assignmentFor(initial.note_id)).right_finger,
+                "改别的音后，已点选的右手必须保持",
+            )
+        }
+
+        assertEquals(
+            newLetter,
+            assertNotNull(session.reSolveAll().candidates.first().assignments.firstOrNull {
+                it.note_id == initial.note_id
+            }).right_finger,
+            "整段重算后，已点选的右手必须保持",
+        )
+    }
+
+    @Test
+    fun rightHandEditRejectsBadOrNoOpInputsWithoutChangingTheResult() {
+        val timeline = ContractTimelineFixture.arpeggioTimeline(measures = 4, revision = 8)
+        val session = FingeringEditSession(timeline, solve(timeline))
+        val assignment = assertNotNull(session.assignments().values.firstOrNull { it.right_finger != null })
+        val before = session.current
+
+        assertFalse(session.applyRightFinger(assignment.note_id, "q"))
+        assertFalse(session.applyRightFinger("no-such-note", "p"))
+        assertFalse(
+            session.applyRightFinger(assignment.note_id, assignment.right_finger ?: "p"),
+            "同一个右手手指不产生改动或历史",
+        )
+        assertEquals(before, session.current, "被拒与空操作都不能改结果")
+    }
+
     // ── 夹具与工具 ────────────────────────────────────────────────────────
 
     private fun solve(timeline: com.guitarscore.contract.LinearTimeline): FingeringResult = solver.solve(

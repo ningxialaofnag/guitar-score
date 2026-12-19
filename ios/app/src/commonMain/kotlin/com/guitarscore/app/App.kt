@@ -5151,6 +5151,51 @@ private fun ReaderScreen(
     }
 
     /**
+     * R108：在底栏的「右手」小弹框里点选 p/i/m/a。
+     *
+     * 只改这个音的右手手指，不换弦品；成功后重排谱面并记入同一条指法操作日志，
+     * 因此撤销/重做、保存重开与导出仍走原来的唯一路径。
+     */
+    fun applyEditRightFinger(noteId: String, finger: String) {
+        val host = editHost ?: return
+        if (editBusy) return
+        editSelectedId = noteId
+        editDragPreview = null
+        editMessage = null
+        editMessageIsError = false
+        editBusy = true
+        scope.launch {
+            try {
+                val applied = withContext(Dispatchers.Default) {
+                    val outcome = host.applyRightFinger(noteId, finger)
+                    EditAppliedState(
+                        outcome = outcome,
+                        document = host.document,
+                        rows = host.rows(),
+                        options = host.optionsFor(noteId),
+                    )
+                }
+                document = applied.document
+                editRows = applied.rows
+                editOptions = applied.options
+                val outcome = applied.outcome
+                if (outcome is FingeringEditResult.Applied) {
+                    editMessage = "右手改为 $finger"
+                    editMessageIsError = false
+                } else {
+                    val (text, isError) = editMessageFor(outcome)
+                    editMessage = text
+                    editMessageIsError = isError
+                }
+                editCanUndo = host.canUndo()
+                editCanRedo = host.canRedo()
+            } finally {
+                editBusy = false
+            }
+        }
+    }
+
+    /**
      * R104：按在某个音符头/六线谱数字上时，读取这个音可换的弦品位置。
      * 这是只读的候选查询，不写会话、不改乐谱；真正落地只在松手时走 [applyEditOption]。
      */
@@ -5912,6 +5957,9 @@ private fun ReaderScreen(
                                     onSave = { saveFingeringEdits() },
                                     onDone = { requestFinishEdit() },
                                     onReset = { if (!editBusy) editResetAsk = true },
+                                    onApplyRightFinger = { letter ->
+                                        editSelectedId?.let { applyEditRightFinger(it, letter) }
+                                    },
                                 )
                             } else {
                                 Column(
@@ -7220,6 +7268,8 @@ private fun editMessageFor(outcome: FingeringEditResult): Pair<String, Boolean> 
             "WRONG_PITCH" -> "这个位置弹不出这个音，换一个试试。" to true
             "UNPLAYABLE_POSITION" -> "这个按法弹不出来，换一个试试。" to true
             "OUT_OF_RANGE", "OPEN_STRING_FINGER" -> "这个按法不成立，换一个试试。" to true
+            "NO_CHANGE" -> "这个音已经是这根右手手指。" to false
+            "RIGHT_HAND_UNAVAILABLE", "UNKNOWN_NOTE" -> "这个音不能改右手手指。" to true
             else -> "没有改成，请再试一次。" to true
         }
 

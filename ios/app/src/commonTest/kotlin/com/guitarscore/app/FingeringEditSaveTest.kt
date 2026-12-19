@@ -46,6 +46,8 @@ class FingeringEditSaveTest {
             FingeringEditOp.Lock("n1-0-2"),
             FingeringEditOp.Unlock("n1-0-2"),
             FingeringEditOp.Apply("odd note id / with spaces", 2, 12, 4),
+            FingeringEditOp.RightFinger("n1-0-1", "a"),
+            FingeringEditOp.RightFinger("odd note id / with spaces", "i"),
         )
         val text = encodeFingeringEditLog(ops)
         assertTrue(text.startsWith(FINGERING_EDIT_LOG_FORMAT))
@@ -63,6 +65,49 @@ class FingeringEditSaveTest {
         assertEquals(emptyList(), decodeFingeringEditLog("GSF1\nA aWQ= 2 0 1\n"))
         assertEquals(emptyList(), decodeFingeringEditLog("GSF1\nL aWQ= extra\n"))
         assertEquals(emptyList(), decodeFingeringEditLog("GSF1\nX aWQ=\n"))
+        assertEquals(emptyList(), decodeFingeringEditLog("GSF1\nR aWQ= z\n"))
+        assertEquals(emptyList(), decodeFingeringEditLog("GSF1\nR aWQ=\n"))
+    }
+
+    @Test
+    fun right_hand_choice_is_recorded_undoable_and_replayed_on_reopen() {
+        val first = loadHost()
+        val row = first.rows().firstOrNull { it.rightFinger != null }
+            ?: error("内置曲目应至少有一个带右手手指的音")
+        val oldFinger = assertNotNull(row.rightFinger)
+        val newFinger = listOf("p", "i", "m", "a").first { it != oldFinger }
+
+        val applied = assertIs<FingeringEditResult.Applied>(
+            first.applyRightFinger(row.noteId, newFinger),
+        )
+        assertFalse(applied.neighborsRecomputed, "点右手不应改弦品或重排左手")
+        assertEquals(newFinger, first.rows().first { it.noteId == row.noteId }.rightFinger)
+        assertTrue(first.rows().first { it.noteId == row.noteId }.isUserModified)
+        assertEquals(FingeringEditOp.RightFinger(row.noteId, newFinger), first.editLog().last())
+
+        assertIs<FingeringEditResult.Rejected>(first.applyRightFinger(row.noteId, newFinger))
+        assertEquals(1, first.editLog().size, "同一个右手手指不能重复写操作日志")
+
+        assertEquals(
+            FingeringEditOp.RightFinger(row.noteId, newFinger),
+            first.undoLastEdit(),
+        )
+        assertEquals(oldFinger, first.rows().first { it.noteId == row.noteId }.rightFinger)
+        assertNotNull(first.redoLastEdit())
+        assertEquals(newFinger, first.rows().first { it.noteId == row.noteId }.rightFinger)
+
+        val saved = encodeFingeringEditLog(first.editLog())
+        val decoded = decodeFingeringEditLog(saved)
+        assertEquals(first.editLog(), decoded)
+        val second = loadHost()
+        assertEquals(decoded.size, second.restoreFingeringEditLog(decoded))
+        assertEquals(first.rows(), second.rows(), "重开重放后右手手指与改动标记必须一致")
+        assertEquals(newFinger, assertNotNull(second.assignmentFor(row.noteId)).right_finger)
+        assertTrue(assertNotNull(second.assignmentFor(row.noteId)).user_modified)
+        val exported = second.scoreForExport(metadataOverride = null)
+            .measures.flatMap { it.voices }.flatMap { it.events }
+            .first { it.note_id == row.noteId }
+        assertEquals(newFinger, exported.right_finger, "单曲导出写回同一个右手字母")
     }
 
     @Test

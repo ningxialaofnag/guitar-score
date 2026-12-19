@@ -384,10 +384,11 @@ fun FingeringEditPanel(
     }
 }
 
-/** 选中音的读法：弦、品、左手与把位。空弦不说「左手 空」。 */
+/** 选中音的读法：弦、品、左右手与把位。空弦不说「左手 空」。 */
 internal fun noteDetail(row: FingeringEditRow): String {
     val fingering = if (row.leftFinger == null) "空弦" else "左手 ${row.fingerLabel}"
-    return "${row.stringNumber} 弦 ${row.fret} 品 · $fingering · 第 ${row.position} 把位"
+    val right = row.rightFinger?.let { " · 右手 $it" }.orEmpty()
+    return "${row.stringNumber} 弦 ${row.fret} 品 · $fingering · 第 ${row.position} 把位$right"
 }
 
 @Composable

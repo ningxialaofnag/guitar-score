@@ -79,6 +79,21 @@ class FingeringEditRowsTest {
     }
 
     @Test
+    fun rightHandLetterIsProjectedAndNamedInTheSelectedDetail() {
+        val events = listOf(event("open", midi = 52), event("fretted", midi = 59))
+        val result = result(
+            assignments = listOf(
+                assignment("open", midi = 52, string = 5, fret = 0, finger = null),
+                assignment("fretted", midi = 59, string = 4, fret = 4, finger = 2),
+            ),
+        )
+        val rows = fingeringEditRows(result, timeline(events))
+        assertEquals(listOf("p", "i"), rows.map { it.rightFinger })
+        assertTrue(noteDetail(rows.first()).contains("右手 p"))
+        assertTrue(noteDetail(rows[1]).contains("右手 i"))
+    }
+
+    @Test
     fun rowsCarryDisplayedMeasureLabelAndFallBackToSourceMeasure() {
         val events = listOf(
             event("a", midi = 60, measure = 0),

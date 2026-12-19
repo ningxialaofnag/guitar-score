@@ -30,6 +30,9 @@ sealed interface FingeringEditOp {
     data class Lock(val noteId: String) : FingeringEditOp
 
     data class Unlock(val noteId: String) : FingeringEditOp
+
+    /** R108：在「改指法」底栏点选的右手手指（p/i/m/a）。 */
+    data class RightFinger(val noteId: String, val finger: String) : FingeringEditOp
 }
 
 const val FINGERING_EDIT_LOG_FORMAT: String = "GSF1"
@@ -57,6 +60,13 @@ fun encodeFingeringEditLog(ops: List<FingeringEditOp>): String = buildString {
             is FingeringEditOp.Unlock -> {
                 append("U ")
                 append(Base64.Default.encode(op.noteId.encodeToByteArray()))
+                append('\n')
+            }
+
+            is FingeringEditOp.RightFinger -> {
+                append("R ")
+                append(Base64.Default.encode(op.noteId.encodeToByteArray()))
+                append(' ').append(op.finger)
                 append('\n')
             }
         }
@@ -101,6 +111,14 @@ fun decodeFingeringEditLog(text: String?): List<FingeringEditOp> {
                     val noteId = Base64.Default.decode(parts[1]).decodeToString()
                     require(noteId.isNotEmpty()) { "empty note id" }
                     ops += if (parts[0] == "L") FingeringEditOp.Lock(noteId) else FingeringEditOp.Unlock(noteId)
+                }
+
+                "R" -> {
+                    require(parts.size == 3) { "bad right finger record" }
+                    val noteId = Base64.Default.decode(parts[1]).decodeToString()
+                    require(noteId.isNotEmpty()) { "empty note id" }
+                    require(parts[2] in setOf("p", "i", "m", "a")) { "bad right finger" }
+                    ops += FingeringEditOp.RightFinger(noteId, parts[2])
                 }
 
                 else -> error("unknown fingering edit op")
