@@ -908,6 +908,9 @@ private fun GuitarScoreAppContent(
                         if (report.originalScrolls > 0) {
                             append("、${report.originalScrolls} 个原谱页内位置")
                         }
+                        if (report.readerScrolls > 0) {
+                            append("、${report.readerScrolls} 个指法谱页内位置")
+                        }
                         if (report.errors.isNotEmpty()) {
                             append("；有 ${report.errors.size} 项内容未能恢复")
                         }

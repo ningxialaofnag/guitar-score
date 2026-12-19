@@ -17,6 +17,7 @@ import com.guitarscore.contract.Strictness
 import com.guitarscore.core.layout.AnnotationLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -147,6 +148,10 @@ class LibraryBackupTest {
                 "orig 1" to mapOf(2 to OriginalViewerScroll(120, 340)),
                 "含 空格" to mapOf(0 to OriginalViewerScroll(7, 0)),
             ),
+            readerScrolls = mapOf(
+                "mx-1" to mapOf(1 to ReaderPageScroll(45, 678)),
+                "含 空格" to mapOf(0 to ReaderPageScroll(0, 91)),
+            ),
             fingeringEdits = mapOf(
                 "mx-1" to encodeFingeringEditLog(
                     listOf(
@@ -207,6 +212,13 @@ class LibraryBackupTest {
         )
         assertEquals(
             mapOf(
+                "mx-1" to mapOf(1 to ReaderPageScroll(45, 678)),
+                "含 空格" to mapOf(0 to ReaderPageScroll(0, 91)),
+            ),
+            decoded.readerScrolls,
+        )
+        assertEquals(
+            mapOf(
                 "mx-1" to encodeFingeringEditLog(
                     listOf(
                         FingeringEditOp.Apply("note-1", 3, 4, 1),
@@ -260,6 +272,18 @@ class LibraryBackupTest {
         assertNull(
             LibraryBackup.decode(
                 "GSBK1\nORIGSCROLL YQ== 0 1 2\nORIGSCROLL YQ== 0 3 4\n".encodeToByteArray(),
+            ),
+        )
+        assertNull(LibraryBackup.decode("GSBK1\nREADSCROLL !!! 0 1 2\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nREADSCROLL YQ== -1 1 2\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nREADSCROLL YQ== 0 -1 2\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nREADSCROLL YQ== 0 -1\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nREADSCROLL YQ== 0 1 2 3\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nREADSCROLL YQ== 0 0 0\n".encodeToByteArray()))
+        assertNull(LibraryBackup.decode("GSBK1\nREADSCROLL YQ== -2 0 1\n".encodeToByteArray()))
+        assertNull(
+            LibraryBackup.decode(
+                "GSBK1\nREADSCROLL YQ== 0 1 2\nREADSCROLL YQ== 0 3 4\n".encodeToByteArray(),
             ),
         )
         assertNull(LibraryBackup.decode("GSBK1\nZOOM !!! actual\n".encodeToByteArray()))
@@ -1444,6 +1468,97 @@ class LibraryBackupTest {
         val decoded = assertNotNull(LibraryBackup.decode(encoded))
         assertEquals(collected.originalScrolls, decoded.originalScrolls)
         assertTrue(encoded.decodeToString().contains("ORIGSCROLL "))
+    }
+
+    @Test
+    fun r93RestoreReaderScrollsMapsMigratedScoreAndKeepsUnmentionedLocalPages() {
+        val scoreBytes = readBundledAsset(BundledLibrary.assetPath(BundledLibrary.entries.first()))!!
+        val legacyId = "旧#滚动"
+        val library = UserLibrary(BackupMemoryUserStore())
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderScrollPreferences = encodeReaderScrollPreferences(
+                mapOf(
+                    "local-only" to mapOf(0 to ReaderPageScroll(7, 8)),
+                    "mx-1" to mapOf(1 to ReaderPageScroll(12, 34)),
+                ),
+            ),
+        )
+        val report = LibraryBackup.restore(
+            BackupBundle(
+                scores = listOf(BackupScore(legacyId, withScoreId(scoreBytes, legacyId))),
+                readerScrolls = mapOf(
+                    legacyId to mapOf(
+                        0 to ReaderPageScroll(31, 62),
+                        2 to ReaderPageScroll(0, 88),
+                    ),
+                ),
+            ),
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(report.ok, report.errors.toString())
+        assertEquals(1, report.migratedScores)
+        assertEquals(2, report.readerScrolls)
+        val mappedId = library.entries().single().id
+        assertTrue(mappedId.startsWith("legacy-"), mappedId)
+        val restored = decodeReaderScrollPreferences(settings.loadReaderScrollPreferences())
+        assertEquals(mapOf(0 to ReaderPageScroll(31, 62), 2 to ReaderPageScroll(0, 88)), restored[mappedId])
+        assertEquals(mapOf(0 to ReaderPageScroll(7, 8)), restored["local-only"])
+        assertEquals(mapOf(1 to ReaderPageScroll(12, 34)), restored["mx-1"])
+
+        // 旧备份没有 READSCROLL：仍能恢复，不能把本机 GSRS1 里的页内段落清掉。
+        val legacy = assertNotNull(LibraryBackup.decode("GSBK1\n".encodeToByteArray()))
+        assertTrue(legacy.readerScrolls.isEmpty())
+        val legacyReport = LibraryBackup.restore(
+            legacy,
+            library,
+            OriginalLibrary(BackupMemoryOriginalStore()),
+            BackupMemoryAnnotationStore(),
+            settings,
+        )
+        assertTrue(legacyReport.ok, legacyReport.errors.toString())
+        assertEquals(0, legacyReport.readerScrolls)
+        assertEquals(
+            mapOf(0 to ReaderPageScroll(31, 62), 2 to ReaderPageScroll(0, 88)),
+            decodeReaderScrollPreferences(settings.loadReaderScrollPreferences())[mappedId],
+        )
+    }
+
+    @Test
+    fun r93CollectReaderScrollsSkipsPageTopAndRoundTripsOptionalRecord() {
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderScrollPreferences = encodeReaderScrollPreferences(
+                mapOf(
+                    "mx-1" to mapOf(
+                        0 to ReaderPageScroll(0, 0),
+                        2 to ReaderPageScroll(31, 62),
+                    ),
+                    "含 空格" to mapOf(0 to ReaderPageScroll(7, 0)),
+                ),
+            ),
+        )
+        val collected = LibraryBackup.collect(
+            library = UserLibrary(BackupMemoryUserStore()),
+            originalLibrary = OriginalLibrary(BackupMemoryOriginalStore()),
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = settings,
+        )
+        assertEquals(
+            mapOf(
+                "mx-1" to mapOf(2 to ReaderPageScroll(31, 62)),
+                "含 空格" to mapOf(0 to ReaderPageScroll(7, 0)),
+            ),
+            collected.readerScrolls,
+        )
+        val encoded = LibraryBackup.encode(collected)
+        val decoded = assertNotNull(LibraryBackup.decode(encoded))
+        assertEquals(collected.readerScrolls, decoded.readerScrolls)
+        val text = encoded.decodeToString()
+        assertTrue(text.contains("READSCROLL "))
+        assertTrue(text.contains("READSCROLL bXgtMQ== 2 31 62"))
+        assertFalse(text.contains("READSCROLL bXgtMQ== 0 0 0"))
     }
     @Test
     fun r88OriginalInkCollectsRoundTripsAndRestoresWithImportedOriginalId() {
