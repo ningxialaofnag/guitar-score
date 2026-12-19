@@ -133,6 +133,19 @@ data class RecognitionQueue<T>(
             }
         })
 
+    /**
+     * R112：一本书全部页识别完并合成一份指法谱后，把这份整本的 id 挂到本书所有
+     * 已完成页上（此前它们只是中间页，scoreId 为 null）；不会动正在运行/失败的页。
+     */
+    fun attachBookScore(originalId: String, scoreId: String): RecognitionQueue<T> =
+        copy(jobs = jobs.map {
+            if (it.originalId == originalId && it.status == RecognitionJobStatus.DONE && it.scoreId == null) {
+                it.copy(scoreId = scoreId, message = "已并入整本指法谱")
+            } else {
+                it
+            }
+        })
+
     fun fail(id: String, message: String, attempt: Int? = null): RecognitionQueue<T> =
         copy(jobs = jobs.map {
             if (it.id == id && it.status == RecognitionJobStatus.RUNNING &&

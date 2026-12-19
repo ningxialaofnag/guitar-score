@@ -758,10 +758,17 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-168 | P0 | 用户 20:05 点开刚生成的指法谱只看到「加载失败：结束小节 3 不能小于起始小节 23」，没有关闭/返回。旧 22 个 OMR 成果中 6 个装载失败：5 个反复展开后小节号回落（如 23→3）让 `FingeringPhrase` 的 end≥start 抛异常；1 个 OMR 在同小节重复写 forward repeat，解析出同起点嵌套反复，展开到 H3 4× 事件上限 (1024) 抛 `ExpandLoopException`。 | `PhraseBoundaryReason.REPEAT_BACK`：`next.measureIndex < chord.measureIndex` 时先切句再开新句，不再跨遍比较小节；`assembleRepeats` 同一起点只保留最远终点（遍数取最大）。`ReaderScreen` 错误区改成「这首谱暂时打不开」卡片，有「重试」(loadAttempt+1 重走装载) 与「返回曲库」，catch 时让顶栏可见。 | 用户现场：[加载失败照片](assets/ios-r111-00-user-photo-error-stuck.jpg)；旧 22 个 OMR 成果诊断修前 6 失败→修后 **22/22 装载成功**，全仓 jvmTest **248 套件 / 2132 条** 0 失败（+2 回归）；真机重装修复版后 `--open mx-e5b9…` **原本报错那页可打开**：[修后可打开](assets/ios-r111-01-fixed-score-opens.png)；原谱链接保住 68 页，重跑 skip 后队列 **等待150/识别中1**（=219−68）：[续跑剩余页](assets/ios-r111-02-queue-resumed-150-left.png)。边界：能打开≠准确/可用，打开那页六线谱仍空；见 [R111.md](R111.md)。 |
 
+### 3.96 R112 整本原谱只生成一份指法谱
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-169 | P0 | R110 的逐页队列把每页识别完就单独 `importScore` 成一首 `mx-*` 指法谱，用户看到同一本 PDF 多页变成多个页面/任务，30 页就是 30 个独立曲目。 | 隐藏 `rqp-<原谱id>-<页号>` 页缓存（不进 entries/备份）；`OmrBookMerger` 把全部页按序合成一个 `mx-book-<原谱id>`（小节/tick/引用/反复/谱号标记偏移，每页起首写 `print new-page`）；`ScoreLayoutEngine(pageBreakBeforeMeasures)` 强制原谱一页=整本一页；全本到齐才导入，SourceLink 全指向同一份并清旧单页 OMR；队列每页可打开同一整本。 | 模拟器《爱的罗曼史》3 页 +《阿美利亚的遗书》1 页：2/3 页完成时 `rqp=2 scores=0`、[尚未出指法谱卡](assets/ios-r112-02-two-pages-done-no-score.png)；4 页完成→[整本回执](assets/ios-r112-03-queue-all-merged.png)、[曲库只有 2 张指法谱卡](assets/ios-r112-04-library-two-whole-books.png)；整本可开 [第1页](assets/ios-r112-05-book1-page1.png)/[第2页](assets/ios-r112-06-book1-page2.png)/[第3页](assets/ios-r112-07-book1-page3.png)，1 页书也开 [单页](assets/ios-r112-08-single-page-book.png)。另拦下 7 音同时发声的 OMR 越界页，app jvmTest **87/743**、layout **37/306** 0 失败；边界：只验 4 页、准确率仍差/六线谱空、旧真机数据迁移未实机；见 [R112.md](R112.md)。 |
+
 > 未实现的想法记录：[曲目介绍（作品小记）设计备忘](SCORE-GUIDES.md)（用户 12-19 提出，不在本轮范围）。
 
 ## 4. 下一步
 
+- R112（**整本原谱只生成一份指法谱**：页缓存 `rqp-`、`OmrBookMerger` 合一、`print new-page` 强制分页、SourceLink 统一、7 音并发裁切；模拟器 3+1 页两本实际完成并打开三页；app 87/743 + layout 37/306）：[R112.md](R112.md)
 - R111（**修 OMR 谱点开报错和错误页卡死**：`REPEAT_BACK` 反复回跳切句、同起点重复反复折叠；错误页「重试 / 返回曲库」；22 个 OMR 成果 6 失败→0，jvmTest 248/2132，真机原出错谱可打开并续跑 151 页）：[R111.md](R111.md)
 - R110（**撤下随包五首 + 导入 51 份真实原谱 + 启动 219 页逐页识别**：空 Scores、`installedEntries()`、hash 命名 PDF、`--recognize-originals` 全量队列、`Documents/Originals` 与 `.links.tsv` 真机实读；**识别尚在运行，未完成**）：[R110.md](R110.md)
 - R109（**真机验收 R108 + 可辨认版本 0.2.0 (20261219)**：用户主动插机后签名安装、`devicectl` 读回版本、关于/清装曲库/看谱/调音器/R108 改指法真机截图；清掉旧测试夹具；真机无法注入点击的边界写入）：[R109.md](R109.md)

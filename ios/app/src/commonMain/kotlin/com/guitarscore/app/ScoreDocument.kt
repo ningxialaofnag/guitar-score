@@ -381,7 +381,11 @@ object ScoreDocumentBuilder {
             orientation = Orientation.PORTRAIT,
             scale = 1.0,
         )
-        return ScoreLayoutEngine(rules, annotation).build(
+        return ScoreLayoutEngine(
+            rules = rules,
+            annotation = annotation,
+            pageBreakBeforeMeasures = pageBreakBeforeMeasures(score),
+        ).build(
             score = score,
             timeline = timeline,
             fingering = fingering,
@@ -390,3 +394,28 @@ object ScoreDocumentBuilder {
         )
     }
 }
+
+
+// ── 整本识别：原谱页边界 ──────────────────────────────────────────────────
+
+private val PAGE_BREAK_PATH = Regex("""/measure\[(\d+)]$""")
+private val PAGE_BREAK_YES = Regex("""new-page\s*=\s*["']yes["']""")
+
+/**
+ * 从 MusicXML 的 `<print new-page="yes"/>` 取出「这些小节必须从新一页开始」。
+ * 契约不把纯排版指令放进 Score（原文在 unparsed_nodes）；排版引擎需要把它们当作
+ * 分页约束，所以在这里读回来。普通导入谱没有这种节点时返回空集，分页行为不变。
+ */
+internal fun pageBreakBeforeMeasures(score: Score): Set<Int> =
+    score.unparsed_nodes.mapNotNull { node ->
+        if (!PAGE_BREAK_YES.containsMatchIn(node.raw_fragment)) return@mapNotNull null
+        PAGE_BREAK_PATH.find(node.parent_path)?.groupValues?.get(1)?.toIntOrNull()?.minus(1)
+    }.toSet()
+
+/**
+ * 一本原谱被逐页识别后写下的分页标记，用来看「第 N 个原谱页」在新整本谱的第几页。
+ * 返回每一页的起始小节下标（升序）；首项总是 0。空谱返回空表。
+ */
+internal fun bookPageStartMeasures(score: Score): List<Int> =
+    if (score.measures.isEmpty()) emptyList()
+    else (listOf(0) + pageBreakBeforeMeasures(score).filter { it in 1 until score.measures.size }.sorted())

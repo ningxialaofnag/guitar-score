@@ -103,6 +103,9 @@ import com.guitarscore.app.omr.withoutDecoded
 import com.guitarscore.app.performance.PerformanceKeyHub
 import com.guitarscore.app.performance.PedalAction
 import com.guitarscore.core.musicxml.MusicXmlWriter
+import com.guitarscore.core.musicxml.MusicXmlScoreParser
+import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.contract.SourceProvenance
 import com.guitarscore.core.layout.AnnotationLevel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
@@ -1248,8 +1251,48 @@ private fun GuitarScoreAppContent(
     }
 
     /**
-     * G-2：单页识别任务。跑完自动入库并建立 SourceLink；即使自动入库失败，
-     * 识别结果仍留在队列里，用户可以从队列打开校对页手动保存，原乐谱始终保留。
+     * R112：把一本书已暂存的所有页合成**一份**指法谱。只有 0..pageCount-1 全部
+     * 都已有页结果才落库；返回已存在的整本 scoreId（含旧结果的幂等调用）或 null。
+     *
+     * 合成成功后：一份 `mx-book-<原谱id>` 进曲库，每一页 SourceLink 都指向它，
+     * 原先前几版的逐页 OMR 指法谱从曲库清掉（只是本次生成的中间页，原谱不动）。
+     */
+    fun finalizeBookIfComplete(originalId: String): String? {
+        val original = originalLibrary.entry(originalId) ?: return null
+        val pageCount = original.pageCount.coerceAtLeast(1)
+        val oldLinks = (0 until pageCount).map { original.linkedScoreForPage(it) }
+        val existing = (0 until pageCount).map { oldLinks[it] }.firstOrNull()
+        if (existing != null && oldLinks.all { it == existing } && library.contains(existing)) {
+            return existing
+        }
+        val pages = (0 until pageCount).map { page ->
+            library.readRecognitionPage(originalId, page) ?: return null
+        }
+        val merged = OmrBookMerger.merge(
+            originalId = originalId,
+            pages = pages,
+            title = originalDisplayTitle(original.name),
+        ) ?: return null
+        val xml = MusicXmlWriter.write(merged)
+        val imported = library.importScore(xml.encodeToByteArray())
+        var linksOk = true
+        for (page in 0 until pageCount) {
+            linksOk = originalLibrary.link(originalId, imported.id, page) && linksOk
+        }
+        if (!linksOk) return null
+        // 清掉旧版/中间版本留下的单页 OMR 指法谱，只保留这一份整本谱。
+        for (legacy in oldLinks.filterNotNull().toSet()) {
+            if (legacy != imported.id) {
+                library.delete(legacy)
+                originalLibrary.unlinkScore(legacy)
+            }
+        }
+        return imported.id
+    }
+
+    /**
+     * G-2 → R112：一页识别任务。结果先以不可见的 rqp- 页缓存写入曲库目录，
+     * 等这本书每一页都到齐后合成一份整本谱再入库；不会再把一页变成一张曲目卡。
      */
     suspend fun runQueueJob(job: RecognitionJob<QueuedProofreading>) {
         val activeJob = currentCoroutineContext()[Job]
@@ -1269,31 +1312,49 @@ private fun GuitarScoreAppContent(
             var scoreId: String? = null
             var saveNote: String? = null
             try {
-                val imported = withContext(Dispatchers.Default) {
-                    val xml = MusicXmlWriter.write(model.score)
-                    library.importScore(xml.encodeToByteArray())
-                }
-                scoreId = imported.id
-                withContext(Dispatchers.Default) {
-                    // P2-9：每一页都按页记录 SourceLink，第一页失败/取消也不会让后续页丢失链接。
-                    job.originalId?.let {
-                        originalLibrary.link(it, imported.id, job.pageIndex)
+                val originalId = job.originalId
+                if (originalId == null) {
+                    val imported = withContext(Dispatchers.Default) {
+                        val xml = MusicXmlWriter.write(model.score)
+                        library.importScore(xml.encodeToByteArray())
+                    }
+                    scoreId = imported.id
+                } else {
+                    val savedPage = withContext(Dispatchers.Default) {
+                        library.writeRecognitionPage(originalId, job.pageIndex, model.score)
+                    }
+                    check(savedPage) { "这一页的识别结果暂存失败" }
+                    val mergedId = withContext(Dispatchers.Default) {
+                        finalizeBookIfComplete(originalId)
+                    }
+                    scoreId = mergedId
+                    saveNote = if (mergedId != null) {
+                        "这本 ${job.pageCount} 页已合成一份整本指法谱，可在曲库中打开。"
+                    } else {
+                        "已识别第 ${job.pageIndex + 1}/${job.pageCount} 页；这本书全部页完成后合并为一份指法谱。"
                     }
                 }
                 userEntries = withContext(Dispatchers.Default) { library.entries() }
                 originalEntries = withContext(Dispatchers.Default) {
                     runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                 }
+                if (scoreId != null) {
+                    libraryExportFailed = false
+                    libraryExportMessage = if (originalId != null) {
+                        "整本识别完成：${job.file.name} 已生成一份 ${job.pageCount} 页指法谱。"
+                    } else {
+                        "后台识别完成：${job.file.name} ${job.pageLabel} 已生成指法谱。"
+                    }
+                }
             } catch (t: Throwable) {
                 if (activeJob?.isActive != true) throw CancellationException("识别已取消")
-                saveNote = "已识别，但自动入库失败：${t.message ?: t::class.simpleName ?: "未知错误"}；可在校对页手动保存"
+                saveNote = "已识别，但保存失败：${t.message ?: t::class.simpleName ?: "未知错误"}"
             }
             recognitionQueue = recognitionQueue.complete(
                 job.id, model.withoutDecoded(), scoreId, saveNote, job.attempt,
             )
-            if (scoreId != null) {
-                libraryExportFailed = false
-                libraryExportMessage = "后台识别完成：${job.file.name} ${job.pageLabel} 已生成指法谱。"
+            if (scoreId != null && job.originalId != null) {
+                recognitionQueue = recognitionQueue.attachBookScore(job.originalId, scoreId)
             }
         } catch (e: OmrCancelledException) {
             recognitionQueue = recognitionQueue.cancel(job.id, job.attempt)
@@ -1403,19 +1464,48 @@ private fun GuitarScoreAppContent(
         }
     }
 
-    // 真机批量验收：把库中已导入的原谱整本按页排进同一个识别队列。每页识别完成
-    // 会照常自动入库并建立该原谱页的 SourceLink，不绕过普通队列的状态机。
+    // 模拟器批量验收：把库中已导入的整本原谱按页排进同一个识别队列。
+    // R112 起页结果只进隐藏缓存；全部页到齐才合成**一份**整本指法谱。
     LaunchedEffect(initialRecognizeOriginals, originalEntries) {
         if (!initialRecognizeOriginals || recognizeOriginalsStarted || originalEntries.isEmpty()) {
             return@LaunchedEffect
         }
         recognizeOriginalsStarted = true
         var updated = recognitionQueue
+        var refreshedUserEntries = userEntries
         for (entry in originalEntries) {
             val pageCount = entry.pageCount.coerceAtLeast(1)
-            // R110：重装/重启后再次用这个入口时，只补还没生成指法谱的页；已经由
-            // originalLibrary.link 记住的页跳过，避免把已经跑完的 30 页全部重跑。
-            val missingPages = (0 until pageCount).filter { entry.linkedScoreForPage(it) == null }
+            val oldLinks = (0 until pageCount).map { entry.linkedScoreForPage(it) }
+            var finalized = oldLinks.firstOrNull()?.let { first ->
+                oldLinks.all { it == first } && library.contains(first)
+            } == true
+
+            // 旧版本逐页入库的 OMR 指法谱：把它们当作页缓存收回，等整本到齐后换成一份；
+            // 用户手工导入的非 OMR 曲目不动（只有 provenance=OMR 才迁移）。
+            if (!finalized) {
+                for (page in 0 until pageCount) {
+                    if (library.readRecognitionPage(entry.id, page) != null) continue
+                    val legacyId = oldLinks[page] ?: continue
+                    val scoreBytes = withContext(Dispatchers.Default) {
+                        library.entries().firstOrNull { it.id == legacyId }?.let { library.readBytes(it) }
+                    } ?: continue
+                    val legacyScore = runCatching {
+                        MusicXmlScoreParser().parse(scoreBytes, ScoreFormat.MUSICXML)
+                    }.getOrNull() ?: continue
+                    if (legacyScore.source.provenance == SourceProvenance.OMR) {
+                        withContext(Dispatchers.Default) {
+                            library.writeRecognitionPage(entry.id, page, legacyScore)
+                        }
+                    }
+                }
+                val mergedId = withContext(Dispatchers.Default) { finalizeBookIfComplete(entry.id) }
+                if (mergedId != null) finalized = true
+            }
+
+            if (finalized) continue
+            val missingPages = (0 until pageCount).filter {
+                library.readRecognitionPage(entry.id, it) == null
+            }
             if (missingPages.isEmpty()) continue
             val bytes = withContext(Dispatchers.Default) { originalLibrary.readBytes(entry.id) } ?: continue
             val file = PickedRecognitionFile(entry.name, bytes)
@@ -1430,6 +1520,11 @@ private fun GuitarScoreAppContent(
             }
         }
         recognitionQueue = updated
+        refreshedUserEntries = withContext(Dispatchers.Default) { library.entries() }
+        userEntries = refreshedUserEntries
+        originalEntries = withContext(Dispatchers.Default) {
+            runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+        }
         showQueue = true
         ensureQueueWorker()
     }

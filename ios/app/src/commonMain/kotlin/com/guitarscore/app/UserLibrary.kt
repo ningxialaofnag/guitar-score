@@ -4,6 +4,7 @@ import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.core.musicxml.MusicXmlMxl
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
+import com.guitarscore.core.musicxml.MusicXmlWriter
 
 /**
  * 用户曲库的存储接口（ADR-006：**原始 MusicXML 即单曲文件**）。
@@ -58,8 +59,33 @@ class UserLibrary(private val store: UserScoreStore) {
     /** 扫描当前用户曲目。解析失败的文件被跳过（不删、不崩）。 */
     fun entries(): List<LibraryEntry> =
         store.list()
+            // R112：整本识别未完成前，逐页结果暂存在 Library 目录的隐藏前缀文件里；
+            // 它们是中间产物，绝不能作为独立曲目出现在曲库。
+            .filterNot { it.startsWith(RECOGNITION_PAGE_SCORE_PREFIX) }
             .mapNotNull { id -> entryOf(id) }
             .sortedWith(compareBy({ it.title.lowercase() }, { it.id }))
+
+    /**
+     * R112：暂存 OMR 一页的结果。用当前不可见的 `rqp-` id 写进同一个存储，重启后
+     * 仍可续跑；同一本的所有页到齐后由 [OmrBookMerger] 合成一份，导入后再清掉。
+     */
+    fun writeRecognitionPage(originalId: String, pageIndex: Int, score: Score): Boolean {
+        if (!isSafeScoreId(originalId) || pageIndex < 0) return false
+        val id = recognitionPageScoreId(originalId, pageIndex)
+        val bytes = MusicXmlWriter.write(score.copy(score_id = id)).encodeToByteArray()
+        return store.write(id, bytes)
+    }
+
+    fun readRecognitionPage(originalId: String, pageIndex: Int): Score? {
+        if (!isSafeScoreId(originalId) || pageIndex < 0) return null
+        val bytes = store.read(recognitionPageScoreId(originalId, pageIndex)) ?: return null
+        return runCatching { parse(bytes) }.getOrNull()
+    }
+
+    fun clearRecognitionPages(originalId: String, pageCount: Int) {
+        if (!isSafeScoreId(originalId) || pageCount <= 0) return
+        for (page in 0 until pageCount) store.delete(recognitionPageScoreId(originalId, page))
+    }
 
     /**
      * 导入一份 MusicXML。先解析成功才写入——坏文件不占位置。
@@ -142,3 +168,9 @@ internal fun isSafeScoreId(id: String): Boolean {
     if (id == "." || id == ".." || id.startsWith(".") || id.endsWith(".")) return false
     return id.all { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '.' || it == '_' || it == '-' }
 }
+
+
+internal const val RECOGNITION_PAGE_SCORE_PREFIX = "rqp-"
+
+internal fun recognitionPageScoreId(originalId: String, pageIndex: Int): String =
+    "$RECOGNITION_PAGE_SCORE_PREFIX$originalId-$pageIndex"

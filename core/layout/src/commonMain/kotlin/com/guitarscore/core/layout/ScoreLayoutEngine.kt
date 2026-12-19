@@ -200,6 +200,12 @@ class ScoreLayoutEngine(
      * 平台接入前的产品输出逐字形相同。
      */
     val annotation: AnnotationLevel = AnnotationLevel.FULL,
+    /**
+     * 识别导入按原谱页拆分后重新合并的曲子：这些小节必须是新一页的第一小节。
+     * 默认空集，不影响普通 MusicXML 已有的自动分页。空页（该小节没有列）用
+     * 「第一列 measure_index ≥ 断点」定位，仍能从一个确定的 system 起页。
+     */
+    val pageBreakBeforeMeasures: Set<Int> = emptySet(),
 ) : LayoutEngine {
 
     override fun build(
@@ -248,9 +254,17 @@ class ScoreLayoutEngine(
         val breakIndentPx = maxIndentSpaces * rules.space_px
         val contentWidth = (geometry.usable_width - breakIndentPx).coerceAtLeast(rules.space_px)
         val contentRight = geometry.left_margin + geometry.usable_width
-        val slices = breakSystems(columns, gaps, blocked, contentWidth, rules.max_measures_per_system) {
+        val automaticSlices = breakSystems(columns, gaps, blocked, contentWidth, rules.max_measures_per_system) {
             opts.cancellation.throwIfCancelled(CONTRACT_NAME)
         }
+        val pageBreakColumns: Set<Int> = if (kind == LayoutModeKind.PAGE && pageBreakBeforeMeasures.isNotEmpty()) {
+            pageBreakBeforeMeasures.mapNotNull { mark ->
+                columns.indexOfFirst { it.measure_index >= mark }.takeIf { it >= 0 }
+            }.toSet()
+        } else {
+            emptySet()
+        }
+        val slices = splitSlicesAtPageBreaks(automaticSlices, columns, pageBreakColumns)
         applyMeasureCoverage(slices, score)
 
         // 3) 逐 system：对齐 → 纵向位置 → 字形 → 线性序号映射。
@@ -516,7 +530,8 @@ class ScoreLayoutEngine(
                 pageIndex = m.index
                 yTop = geometry.top_margin + topPaddingPx
             } else {
-                if (pageUsedPx > 0.0 && pageUsedPx + pitchPx > pageAvailablePx + 1e-9) {
+                val forcedBreak = pageUsedPx > 0.0 && m.slice.first_column in pageBreakColumns
+                if (forcedBreak || (pageUsedPx > 0.0 && pageUsedPx + pitchPx > pageAvailablePx + 1e-9)) {
                     currentPage++
                     pageUsedPx = 0.0
                 }
@@ -951,6 +966,34 @@ class ScoreLayoutEngine(
             }
         }
         slices.last().measure_to = score.measures.last().measure_index
+    }
+
+    /** 在识别原谱的页边界切开自动断行结果：一页对应一个或多个完整 system。 */
+    private fun splitSlicesAtPageBreaks(
+        slices: List<SystemSlice>,
+        columns: List<LayoutColumn>,
+        breakColumns: Set<Int>,
+    ): List<SystemSlice> {
+        if (breakColumns.isEmpty()) return slices
+        val out = ArrayList<SystemSlice>(slices.size + breakColumns.size)
+        for (slice in slices) {
+            var start = slice.first_column
+            while (start < slice.end_column) {
+                val cut = breakColumns
+                    .filter { it > start && it < slice.end_column }
+                    .minOrNull() ?: slice.end_column
+                out.add(
+                    SystemSlice(
+                        first_column = start,
+                        end_column = cut,
+                        measure_from = columns[start].measure_index,
+                        measure_to = columns[cut - 1].measure_index,
+                    ),
+                )
+                start = cut
+            }
+        }
+        return out
     }
 
     private fun buildPages(systems: List<SystemLayout>): List<PageLayout> {
