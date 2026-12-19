@@ -96,6 +96,9 @@ object IssueCodes {
     const val RIGHT_FINGER_INVALID = "RIGHT_FINGER_INVALID"
     const val STRING_FRET_CONFLICT = "STRING_FRET_CONFLICT"
 
+    /** 六线谱弦品按当前定弦/变调夹发出的音高与五线谱的 `pitch_midi` 不一致。 */
+    const val STRING_FRET_PITCH_MISMATCH = "STRING_FRET_PITCH_MISMATCH"
+
     // 事件自身
     const val REST_HAS_PITCH = "REST_HAS_PITCH"
     const val GRACE_HAS_DURATION = "GRACE_HAS_DURATION"

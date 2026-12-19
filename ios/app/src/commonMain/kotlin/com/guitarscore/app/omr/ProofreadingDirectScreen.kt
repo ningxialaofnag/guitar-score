@@ -310,6 +310,13 @@ internal fun explainDirectIssues(issues: List<Issue>, score: Score): DirectIssue
             "点六线谱数字改弦 / 品，或清除其中一个音的指法。",
             extraCount,
         )
+        IssueCodes.STRING_FRET_PITCH_MISMATCH -> DirectIssueExplanation(
+            location,
+            issue.message,
+            "把六线谱数字拖到与五线谱同音的位置（左右拖改品、上下拖换弦），" +
+                "或上下拖五线谱音符改音高；也可以确认保留后照现在的谱面保存。",
+            extraCount,
+        )
         else -> DirectIssueExplanation(
             location,
             issue.message,

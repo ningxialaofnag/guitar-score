@@ -44,6 +44,21 @@ data class OmrAutoRepairInfo(
     val alternativeProof: HomrProofreadingPage? = null,
 )
 
+/**
+ * 校对页看到的全部问题：原有乐理校验 + 六线谱/五线谱音高交叉校验。
+ * 两项各自返回稳定顺序，合并后按 measure_index → note_id → code 再排一次。
+ * 只在校对页使用；[ScoreSemantics.validate] 原本的导入/检查口径不变。
+ */
+internal fun proofreadingIssues(score: Score): List<Issue> =
+    (ScoreSemantics.validate(score) + ScoreSemantics.validateTabPitch(score)).sortedWith(
+        compareBy(
+            { it.measure_index ?: -1 },
+            { it.note_id ?: "" },
+            { it.code },
+            { it.message },
+        ),
+    )
+
 /** One decoded page + contract result + analyzer issues, ready for proofreading. */
 class ProofreadingModel(
     val file: PickedRecognitionFile,
@@ -72,7 +87,7 @@ class ProofreadingModel(
             pageCount = pageCount,
             decoded = decoded,
             proof = proof.copy(page = page),
-            issues = ScoreSemantics.validate(newScore),
+            issues = proofreadingIssues(newScore),
             elapsedMs = elapsedMs,
             quality = quality,
             autoRepair = autoRepair,
@@ -89,7 +104,7 @@ class ProofreadingModel(
             pageCount = pageCount,
             decoded = decoded,
             proof = other,
-            issues = ScoreSemantics.validate(other.page.score),
+            issues = proofreadingIssues(other.page.score),
             elapsedMs = elapsedMs,
             quality = quality,
             autoRepair = info.copy(applied = !info.applied, alternativeProof = proof),
@@ -4192,7 +4207,7 @@ suspend fun recognizePickedFile(
             pageCount = pageCount,
             decoded = decoded,
             proof = proof,
-            issues = ScoreSemantics.validate(proof.page.score),
+            issues = proofreadingIssues(proof.page.score),
             elapsedMs = elapsed,
             quality = quality,
             autoRepair = autoRepair,

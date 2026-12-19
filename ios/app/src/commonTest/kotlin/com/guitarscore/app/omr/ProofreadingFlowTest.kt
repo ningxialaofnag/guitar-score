@@ -4524,4 +4524,33 @@ class ProofreadingFlowTest {
         assertNull(ProofreadingEdits.deleteHarmony(parsed, 0, parsed.measures[0].duration_ticks))
     }
 
+    @Test
+    fun changingOnlyTabFretFailsTabPitchCrossCheckUntilRestored() {
+        val score = MusicXmlScoreParser().parse(chromaticPairXml().encodeToByteArray(), ScoreFormat.MUSICXML)
+        val note = score.measures.flatMap { it.voices }.flatMap { it.events }.first { !it.is_rest }
+        assertEquals(49, note.pitch_midi, "夹具第一个音是实际发声 C♯3")
+        val good = ProofreadingEdits.applyManualFingering(score, note.note_id, null, 5, null, 4)
+        assertNotNull(good)
+        assertTrue(proofreadingIssues(good).none { it.code == IssueCodes.STRING_FRET_PITCH_MISMATCH },
+            "5 弦 4 品与五线谱 C♯3 相符: ${proofreadingIssues(good).filter { it.code == IssueCodes.STRING_FRET_PITCH_MISMATCH }.map { it.message }}")
+
+        val wrong = ProofreadingEdits.applyManualFingering(good, note.note_id, null, 5, null, 5)
+        assertNotNull(wrong)
+        val mismatches = proofreadingIssues(wrong).filter { it.code == IssueCodes.STRING_FRET_PITCH_MISMATCH }
+        assertEquals(1, mismatches.size, "只把六线谱数字拖到 5 品后必须在校对页报出音高对不上")
+        val issue = mismatches.single()
+        assertEquals(IssueSeverity.ERROR, issue.severity)
+        assertEquals(note.note_id, issue.note_id)
+        assertTrue(issue.message.contains("5 弦 5 品"), issue.message)
+        assertTrue(issue.message.contains("D3"), issue.message)
+        assertTrue(issue.message.contains("C♯3"), issue.message)
+        assertTrue(ScoreSemantics.validate(wrong).none { it.code == IssueCodes.STRING_FRET_PITCH_MISMATCH },
+            "新校验不改变原本 validate 对导入/检查的口径")
+
+        // 左右拖回 4 品：音高重新与五线谱相符，问题自动消失。
+        val restored = ProofreadingEdits.applyManualFingering(wrong, note.note_id, null, 5, null, 4)
+        assertNotNull(restored)
+        assertTrue(proofreadingIssues(restored).none { it.code == IssueCodes.STRING_FRET_PITCH_MISMATCH })
+    }
+
 }

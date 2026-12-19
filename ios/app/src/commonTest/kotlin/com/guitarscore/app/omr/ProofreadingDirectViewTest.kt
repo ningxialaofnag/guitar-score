@@ -204,4 +204,24 @@ class ProofreadingDirectViewTest {
         assertTrue(!reason.contains("part"))
         assertEquals("找不到这一小节", directReadableReason("小节下标越界"))
     }
+    @Test
+    fun tabPitchMismatchExplainsBothSoundingPitchesAndHowToFix() {
+        val score = parse(quarter())
+        val noteId = score.measures[0].voices[0].events[0].note_id
+        val issue = Issue(
+            severity = IssueSeverity.ERROR,
+            code = IssueCodes.STRING_FRET_PITCH_MISMATCH,
+            message = "六线谱的 3 弦 6 品发出 C♯3，五线谱这个音是 C3，两处对不上（相差 1 个半音）。",
+            measure_index = 0,
+            note_id = noteId,
+            linear_index = null,
+        )
+        val explanation = explainDirectIssues(listOf(issue), score)
+        assertNotNull(explanation)
+        assertEquals("第 1 小节 · 第 1 拍", explanation.location)
+        assertTrue(explanation.detail.contains("3 弦 6 品") && explanation.detail.contains("C♯3"))
+        assertTrue(explanation.fix.contains("六线谱数字拖到与五线谱同音"))
+        assertTrue(explanation.fix.contains("确认保留"))
+    }
+
 }

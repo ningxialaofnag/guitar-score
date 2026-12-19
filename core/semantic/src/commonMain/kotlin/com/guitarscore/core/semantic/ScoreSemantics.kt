@@ -61,4 +61,13 @@ object ScoreSemantics : Semantics {
 
     /** 契约方法：乐理校验，返回稳定顺序的问题列表。 */
     override fun validate(score: Score): List<Issue> = ScoreValidator(score).validate()
+
+    /**
+     * 校对专用的第二道校验：六线谱弦品与同一事件五线谱音高是否一致。
+     *
+     * 独立于 [validate] 的既有口径，避免影响导入/检查等只关心乐理结构的调用方；
+     * 校对页把它和 [validate] 的结果合并后一起显示、一起决定保存是否被挡下。
+     * 返回顺序与 [validate] 相同的稳定排序。
+     */
+    fun validateTabPitch(score: Score): List<Issue> = TabPitchValidator(score).validate()
 }
