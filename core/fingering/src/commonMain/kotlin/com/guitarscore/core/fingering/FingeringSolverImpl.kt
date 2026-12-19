@@ -267,6 +267,7 @@ class FingeringSolverImpl(
         timeline: LinearTimeline,
         kb: KbHandle,
         opts: SolveOptions,
+        collectCostDetails: Boolean = true,
     ): FingeringSkipResult {
         validateTimeline(timeline, "solve")
         if (opts.beam_width <= 0) {
@@ -310,6 +311,7 @@ class FingeringSolverImpl(
                 timeBudgetMs = opts.time_budget_ms,
                 useAdaptiveBeamWidth = settings.useAdaptiveBeamWidth,
                 maxAdaptiveBeamWidth = settings.maxAdaptiveBeamWidth,
+                collectCostDetails = collectCostDetails,
             ),
             contractName = "solve",
             cancellation = opts.cancellation,

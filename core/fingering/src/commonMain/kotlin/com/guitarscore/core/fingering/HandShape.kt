@@ -188,8 +188,16 @@ data class HandShape(
     /** 空弦的落位，按输入顺序。 */
     val openPlacements: List<FingerPlacement> = placements.filter { it.isOpen }
 
+    /**
+     * 跨度（品），与 T-0104 [HandSpan.span] 同口径。手型枚举时每个合法手型都要构造，
+     * 先只算这个整数；需要完整 [HandSpan] 的调用方再经 [span] 按需取，避免给每个
+     * 手型常驻一个只读两三个字段就被丢掉的临时 HandSpan 对象。
+     */
+    val spanFrets: Int = ChordConstraints.spanFretsOfPlacements(placements)
+
     /** 伸展信息：直接复用 T-0104 的定义（空弦不参与物理伸展）。 */
-    val span: HandSpan = ChordConstraints.spanOfPlacements(placements)
+    val span: HandSpan
+        get() = ChordConstraints.spanOfPlacements(placements)
 
     /** 横按信息；不是横按为 `null`。 */
     val barre: Barre? = deriveBarre(stops)
@@ -206,7 +214,7 @@ data class HandShape(
     val maxStretch: Int = deriveMaxStretch(stops, position)
 
     /** 跨度是否达到 [WIDE_SPAN_FRETS]：高代价提示，不是禁止。 */
-    val isWideSpan: Boolean = span.span >= WIDE_SPAN_FRETS
+    val isWideSpan: Boolean = spanFrets >= WIDE_SPAN_FRETS
 
     /**
      * 稳定签名：同一手型重复枚举两次逐字符相同，可直接用作契约 `hand_shape_id`。
@@ -343,7 +351,7 @@ data class HandShape(
         append("HandShape(pos=")
         append(position)
         append(", span=")
-        append(span.span)
+        append(spanFrets)
         append(", fingers=")
         append(fingerCount)
         append(", stretch=")

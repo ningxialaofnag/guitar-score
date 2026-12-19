@@ -247,7 +247,10 @@ class RightHandAssigner(
         val mark = marks[strokeIndex]
         val cycle = mark?.let { segments[it.segmentIndex].cycle }
         val next = ArrayList<Node>(candidates.size)
-        for (candidate in candidates) {
+        // R125：候选数和上一事件状态数都在内层；按索引读避免每候选都新建一个
+        // previous.iterator()（硬书右手后置 pass 的热点之一）。
+        for (candidateIndex in candidates.indices) {
+            val candidate = candidates[candidateIndex]
             if (previous.isEmpty()) {
                 val stepCost = costModel.costTotal(
                     previous = null,
@@ -266,7 +269,8 @@ class RightHandAssigner(
             }
             var best: Node? = null
             var bestCost = Double.MAX_VALUE
-            for (state in previous) {
+            for (stateIndex in previous.indices) {
+                val state = previous[stateIndex]
                 // 只有还在同一个轮指段里，「上一个旋律音」才有效；换段就当没拨过。
                 val sameSegment = mark != null && state.melodySegmentIndex == mark.segmentIndex
                 val melodyBefore =

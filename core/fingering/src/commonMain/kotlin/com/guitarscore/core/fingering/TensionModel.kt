@@ -604,20 +604,40 @@ class TensionModel(
      * 不变式 3 保证按手指编号升序就是按品位升序。
      */
     private fun fingersOf(shape: HandShape): List<FingerState> {
-        val stringsByFinger = LinkedHashMap<Int, MutableList<Int>>()
-        val fretByFinger = HashMap<Int, Int>()
+        // R125：手型最多只有 1..4 四根手指，按指号开定长数组即可。此函数按物理签名
+        // 缓存后仍要为大量新形状各算一次；原先每形状建两张 Map + 每个指号一条 List，
+        // 分配/扩容占了这个热路径的大头。仍按指号升序产出，弦号后排序。
+        val counts = IntArray(5)
+        val frets = IntArray(5) { -1 }
         for (stop in shape.stops) {
             val finger = stop.finger ?: continue
-            fretByFinger[finger.number] = stop.fret
-            stringsByFinger.getOrPut(finger.number) { mutableListOf() }.add(stop.stringNumber)
+            counts[finger.number]++
+            frets[finger.number] = stop.fret
         }
-        return stringsByFinger.keys.sorted().map { number ->
-            FingerState(
+        val stringsByFinger = arrayOfNulls<IntArray>(5)
+        for (number in 1..4) {
+            if (counts[number] > 0) stringsByFinger[number] = IntArray(counts[number])
+        }
+        val used = IntArray(5)
+        for (stop in shape.stops) {
+            val finger = stop.finger ?: continue
+            val number = finger.number
+            val bucket = stringsByFinger[number]!!
+            bucket[used[number]++] = stop.stringNumber
+        }
+        val result = ArrayList<FingerState>(4)
+        for (number in 1..4) {
+            val strings = stringsByFinger[number] ?: continue
+            strings.sort()
+            result += FingerState(
                 finger = LeftFinger.ofNumber(number),
-                fret = fretByFinger.getValue(number),
-                strings = stringsByFinger.getValue(number).sorted(),
+                fret = frets[number],
+                // `IntArray.asList()` 保留原始 int 数组，不在每个张弦落位上装箱。
+                // 只读取内容，外层也不修改这个数组（已在上方排好序）。
+                strings = strings.asList(),
             )
         }
+        return result
     }
 
     private fun pairTension(

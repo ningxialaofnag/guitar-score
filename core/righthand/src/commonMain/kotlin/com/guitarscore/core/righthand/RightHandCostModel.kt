@@ -518,12 +518,19 @@ internal data class StrokeChoice(
         }
     }
 
-    /** 稳定签名，用于去重/平局判定与调试输出。 */
-    fun signature(): String = buildString {
+    /**
+     * R125：同一枚 StrokeChoice 在 `enumerate` 的 `sortBy { it.signature() }` 会被反复
+     * 比较，筛选比较器不能每次都新建 StringBuilder/String。字号很小且每个候选都要排序，
+     * 构造时算一次并复用；字符串内容仍逐字符等于原实现（p/i/m/a 的 wire 序）。
+     */
+    private val signatureText: String = buildString {
         for (finger in fingers) {
             append(RightHandFinger.ofOrder(finger).wire)
         }
     }
+
+    /** 稳定签名，用于去重/平局判定与调试输出。 */
+    fun signature(): String = signatureText
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

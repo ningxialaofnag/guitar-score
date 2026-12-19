@@ -325,7 +325,7 @@ class HandShapeEnumerator(
             // 位掩码已经在搜索时预筛过，这里是复核，不是重复实现规则。
             val chosen = ArrayList<FretCandidate>(noteCount)
             for (i in 0 until noteCount) chosen += selected[i]!!
-            if (ChordConstraints.violations(chosen).isNotEmpty()) return
+            if (ChordConstraints.hasViolation(chosen)) return
 
             // 按品分组：品 -> 音编号；品升序，品内弦号降序（粗弦在前，对应低编号手指）。
             val byFret = LinkedHashMap<Int, MutableList<Int>>()

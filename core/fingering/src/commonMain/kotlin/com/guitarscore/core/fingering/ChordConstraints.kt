@@ -198,6 +198,25 @@ object ChordConstraints {
         return spanBy(placements.size) { placements[it].candidate }
     }
 
+    /**
+     * R125：只算 [HandSpan.span] 这个整数。手型构造/枚举只读这个值（`isWideSpan`、
+     * 调试输出与软代价的伸展分项），不需要为了一个 Int 常驻整个 HandSpan。
+     */
+    internal fun spanFretsOfPlacements(placements: List<FingerPlacement>): Int {
+        var lowest = Int.MAX_VALUE
+        var highest = -1
+        var frettedCount = 0
+        for (index in placements.indices) {
+            val candidate = placements[index].candidate
+            if (candidate.isOpen) continue
+            frettedCount++
+            val fret = candidate.fret
+            if (fret < lowest) lowest = fret
+            if (fret > highest) highest = fret
+        }
+        return if (frettedCount >= 2) highest - lowest else 0
+    }
+
     private inline fun spanBy(size: Int, candidateAt: (Int) -> FretCandidate): HandSpan {
         var lowest: Int? = null
         var highest: Int? = null
@@ -263,9 +282,24 @@ object ChordConstraints {
         return result
     }
 
+    /**
+     * R125：不分配违反清单，只回答「是否存在违反」。手型枚举每个叶子都用它复核：
+     * 同一根弦出现两个候选无论品相同还是不同都是一种违反；超 6 音也是一种。
+     * 与 [violations] 的判定逐项一致。
+     */
+    fun hasViolation(candidates: List<FretCandidate>): Boolean {
+        if (candidates.size > MAX_SIMULTANEOUS_NOTES) return true
+        var usedStrings = 0
+        for (index in candidates.indices) {
+            val bit = 1 shl candidates[index].stringNumber
+            if (usedStrings and bit != 0) return true
+            usedStrings = usedStrings or bit
+        }
+        return false
+    }
+
     /** 一组候选是否物理可弹（硬约束违反数为 0）。 */
-    fun isPlayable(candidates: List<FretCandidate>): Boolean =
-        violations(candidates).isEmpty()
+    fun isPlayable(candidates: List<FretCandidate>): Boolean = !hasViolation(candidates)
 
     /** 一次拿到候选、伸展与违反清单。 */
     fun check(candidates: List<FretCandidate>): ChordCheck = ChordCheck(

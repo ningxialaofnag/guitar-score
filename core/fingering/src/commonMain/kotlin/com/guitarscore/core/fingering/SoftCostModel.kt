@@ -688,10 +688,70 @@ class SoftCostModel(
         } else {
             openStringCost(to, toContext, details)
         }
-        val raw = staticOpen +
-            openStringDamping(from, to, details) +
+        val damping = if (details == null) {
+            openStringDampingTotal(from, to)
+        } else {
+            openStringDamping(from, to, details)
+        }
+        val route = if (details == null) {
+            openStringRouteTotal(from, to, route)
+        } else {
             openStringRouteCost(from, to, route, details)
+        }
+        val raw = staticOpen +
+            damping +
+            route
         return max(0.0, raw)
+    }
+
+    /**
+     * R125：束搜索的每次转移都要算空弦乐句语境，但不需要明细。原带明细版本用局部函数
+     * 修改捕获的 `total`，JVM 上每次调用会分配一个 `Ref$DoubleRef`。这里用普通循环
+     * 直接算同一个和；`details` 版本保留，说明文字与排序完全不变。
+     */
+    private fun openStringRouteTotal(
+        from: HandShape,
+        to: HandShape,
+        context: OpenStringRouteContext?,
+    ): Double {
+        if (context == null) return 0.0
+        val parameters = rules.openString
+        val threshold = parameters.highPositionFret
+        val fromMelody = context.fromMelodyNoteIndex?.let { from.placementFor(it) }
+        val toMelody = context.toMelodyNoteIndex?.let { to.placementFor(it) }
+        var total = 0.0
+        if (toMelody != null && fromMelody != null) {
+            total += openStringNeighbourAmount(toMelody, fromMelody, threshold, parameters)
+            total += openStringNeighbourAmount(fromMelody, toMelody, threshold, parameters)
+        }
+        if (
+            context.samePhrase &&
+            from.openPlacements.isNotEmpty() &&
+            to.openPlacements.isNotEmpty()
+        ) {
+            val penalty = parameters.consecutiveOpenPenalty
+            if (penalty > 0.0) total += penalty
+        }
+        return total
+    }
+
+    /** 单个「旋律空弦 ↔ 邻音」调整量；与 [openStringRouteCost] 的明细版同判定。 */
+    private fun openStringNeighbourAmount(
+        open: FingerPlacement,
+        neighbour: FingerPlacement,
+        threshold: Int,
+        parameters: OpenStringCostParameters,
+    ): Double {
+        if (!open.isOpen || neighbour.isOpen) return 0.0
+        if (neighbour.stringNumber == open.stringNumber && neighbour.fret >= threshold) {
+            val bonus = parameters.sameStringHighNeighborBonus
+            return if (bonus > 0.0) -bonus else 0.0
+        }
+        if (abs(neighbour.stringNumber - open.stringNumber) == 1) {
+            val penalty = parameters.adjacentStringPenalty
+            return if (penalty > 0.0) penalty else 0.0
+        }
+        return 0.0
     }
 
     /**
@@ -973,6 +1033,29 @@ class SoftCostModel(
                     toNoteIndex = target?.noteIndex,
                 )
             }
+        }
+        return total
+    }
+
+    /**
+     * R125：不带明细时不必为每次转移建 `associateBy` 的 Map 和按弦号排序的新表。
+     * 每个空弦音命中同一根弦的按弦/横按时加同一个固定代价，合计与带明细版一致。
+     */
+    private fun openStringDampingTotal(from: HandShape, to: HandShape): Double {
+        if (from.openPlacements.isEmpty() || to.stops.isEmpty()) return 0.0
+        val cost = rules.openString.stringReuseDamping
+        val barre = to.barre
+        var total = 0.0
+        for (index in from.openPlacements.indices) {
+            val source = from.openPlacements[index]
+            var stopped = false
+            for (stopIndex in to.stops.indices) {
+                if (to.stops[stopIndex].stringNumber == source.stringNumber) {
+                    stopped = true
+                    break
+                }
+            }
+            if (stopped || barre?.covers(source.stringNumber) == true) total += cost
         }
         return total
     }
@@ -1322,9 +1405,11 @@ class SoftCostModel(
 
     private fun minStringDistance(a: List<Int>, b: List<Int>): Int {
         var min = FretboardTable.STRING_COUNT
-        for (x in a) {
-            for (y in b) {
-                val distance = abs(x - y)
+        // R125：热路径每枚转移都会比较保留指弦号；按索引读，不新建两个 Iterator。
+        for (i in a.indices) {
+            val x = a[i]
+            for (j in b.indices) {
+                val distance = abs(x - b[j])
                 if (distance < min) min = distance
             }
         }

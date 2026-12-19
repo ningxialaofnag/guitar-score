@@ -208,7 +208,9 @@ object ScoreDocumentBuilder {
             )
             solveElapsedMs = 0.0
         } else {
-            solved = solve(score, timeline, solver)
+            // 应用只读展示不读逐音代价明细；首次冷算不再为每个候选重建解释字符串。
+            // 没有展示缓存句柄的编辑/导出/测试路径仍走默认的完整明细。
+            solved = solve(score, timeline, solver, collectCostDetails = fingeringCache == null)
             solveElapsedMs = solveStarted.elapsedNow().inWholeMicroseconds / 1000.0
             if (fingeringCache != null && inputSha != null &&
                 solved.fingering.candidates.isNotEmpty() && solved.skippedLinearIndices.isNotEmpty()
@@ -404,6 +406,7 @@ object ScoreDocumentBuilder {
         score: Score,
         timeline: LinearTimeline,
         solver: FingeringSolverImpl,
+        collectCostDetails: Boolean = true,
     ): FingeringFallbackResult {
         val kb = FingeringKnowledgeBase().load(score.tuning.tuning_id)
         // 参数取契约默认（束宽 64 / 3 候选 / 48 手型），与 score-lint 和黄金集打分同口径：
@@ -423,6 +426,7 @@ object ScoreDocumentBuilder {
                 time_budget_ms = solveBudgetMs(score, timeline),
                 max_shapes_per_event = MAX_SHAPES_PER_EVENT,
             ),
+            collectCostDetails = collectCostDetails,
         )
     }
 

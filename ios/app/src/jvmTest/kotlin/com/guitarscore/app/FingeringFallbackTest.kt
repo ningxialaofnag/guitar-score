@@ -1,6 +1,7 @@
 package com.guitarscore.app
 
 import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.contract.CostBreakdown
 import com.guitarscore.contract.SolveOptions
 import com.guitarscore.core.fingering.FingeringKnowledgeBase
 import com.guitarscore.core.fingering.FingeringSolverImpl
@@ -12,6 +13,10 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+
+private val ZERO_COST = CostBreakdown(
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, emptyList(),
+)
 
 /**
  * R113：两个从真实 OMR 整本结果复制来的脱敏测试夹具。
@@ -25,7 +30,10 @@ class FingeringFallbackTest {
         checkNotNull(javaClass.getResourceAsStream("/r113/$name")) { "缺夹具 /r113/$name" }
             .use { it.readBytes() }
 
-    private fun solve(bytes: ByteArray): Pair<com.guitarscore.contract.Score, FingeringFallbackResult> {
+    private fun solve(
+        bytes: ByteArray,
+        collectCostDetails: Boolean = true,
+    ): Pair<com.guitarscore.contract.Score, FingeringFallbackResult> {
         val score = MusicXmlScoreParser().parse(bytes, ScoreFormat.MUSICXML)
         val timeline = ScoreSemantics.expand(score)
         val solver = FingeringSolverImpl()
@@ -38,8 +46,47 @@ class FingeringFallbackTest {
                 beam_width = 64, max_candidates = 3,
                 time_budget_ms = 1200, max_shapes_per_event = 48,
             ),
+            collectCostDetails = collectCostDetails,
         )
         return score to fallback
+    }
+
+    @Test
+    fun displaySolverSkipsExplanationsButKeepsTheSameAssignmentsAndTotals() {
+        val (_, full) = solve(fixture("amelia.musicxml"))
+        val (_, lean) = solve(fixture("amelia.musicxml"), collectCostDetails = false)
+        assertEquals(full.skippedLinearIndices, lean.skippedLinearIndices)
+        assertEquals(full.fingering.candidate_count, lean.fingering.candidate_count)
+        assertEquals(full.fingering.candidates.map { it.label }, lean.fingering.candidates.map { it.label })
+        assertEquals(full.fingering.candidates.map { it.move_count }, lean.fingering.candidates.map { it.move_count })
+        assertEquals(full.fingering.candidates.map { it.max_span }, lean.fingering.candidates.map { it.max_span })
+        assertEquals(full.fingering.candidates.map { it.barre_count }, lean.fingering.candidates.map { it.barre_count })
+        assertEquals(
+            full.fingering.candidates.map { it.assignments.size },
+            lean.fingering.candidates.map { it.assignments.size },
+        )
+        for (index in full.fingering.candidates.indices) {
+            assertEquals(
+                full.fingering.candidates[index].total_cost,
+                lean.fingering.candidates[index].total_cost,
+                absoluteTolerance = 1e-6,
+                "候选 ${index + 1} 的合计代价仍应一致",
+            )
+            val fullAssignments = full.fingering.candidates[index].assignments
+            val leanAssignments = lean.fingering.candidates[index].assignments
+            assertTrue(fullAssignments.any { it.cost_breakdown.details.isNotEmpty() }, "完整求解应保留解释")
+            for (position in fullAssignments.indices) {
+                val left = fullAssignments[position]
+                val right = leanAssignments[position]
+                assertEquals(
+                    left.copy(total_cost = 0.0, cost_breakdown = ZERO_COST),
+                    right.copy(total_cost = 0.0, cost_breakdown = ZERO_COST),
+                    "候选 ${index + 1} 第 ${position + 1} 个 assignment 的弦品/手指/标识必须完全一致",
+                )
+                assertEquals(ZERO_COST, right.cost_breakdown)
+                assertTrue(right.total_cost >= 0.0)
+            }
+        }
     }
 
     @Test

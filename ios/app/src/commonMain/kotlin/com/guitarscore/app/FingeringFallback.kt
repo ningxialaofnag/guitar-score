@@ -36,6 +36,7 @@ internal fun solveFingeringWithOutlierFallback(
     kb: KbHandle,
     solver: FingeringSolverImpl,
     options: SolveOptions,
+    collectCostDetails: Boolean = true,
 ): FingeringFallbackResult {
     // Kotlin/Native 的模拟器 debug 比 JVM 慢数倍；预算超时只放宽上限（最多 4 倍、仍有限），
     // 不把整本书变成加载失败。正常曲不会触发；预算不是耗时，成功时不会多等。
@@ -46,6 +47,7 @@ internal fun solveFingeringWithOutlierFallback(
                 timeline = timeline,
                 kb = kb,
                 opts = options.copy(time_budget_ms = budgetMs),
+                collectCostDetails = collectCostDetails,
             )
             if (partial.result.candidates.isNotEmpty()) {
                 return FingeringFallbackResult(

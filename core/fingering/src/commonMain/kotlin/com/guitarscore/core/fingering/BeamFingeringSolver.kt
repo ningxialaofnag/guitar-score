@@ -32,6 +32,10 @@ import kotlin.time.TimeSource
  *   不等耗时，因此同输入同种子仍得到同输出（预算耗尽仍是契约错误）。
  * @property maxAdaptiveBeamWidth 自动加宽的上限；只有当 `beamWidth < maxAdaptiveBeamWidth`
  *   时才继续加倍。默认 256（64 → 128 → 256）。
+ * @property collectCostDetails 回溯候选时是否重建每个事件的六项代价明细与可读解释。
+ *   求解器内部排序始终使用搜索时的真实加权代价；默认 true 保持契约/诊断输出不变。
+ *   只读展示调用方可设 false：仍算出同样的候选、弦品、左右手与合计代价，但不再为
+ *   每个音生成 `CostBreakdown.details[]` 的解释字符串（应用界面不读取这些明细）。
  */
 data class BeamSearchSettings(
     val beamWidth: Int = 64,
@@ -40,6 +44,7 @@ data class BeamSearchSettings(
     val timeBudgetMs: Int = 400,
     val useAdaptiveBeamWidth: Boolean = false,
     val maxAdaptiveBeamWidth: Int = DEFAULT_MAX_ADAPTIVE_BEAM_WIDTH,
+    val collectCostDetails: Boolean = true,
 ) {
 
     init {
@@ -1687,7 +1692,8 @@ class BeamFingeringSolver(
             ids.addAll(noteIds)
             val openHolds = ArrayList<ActiveTie>(holds.size)
             var nextIndex = raw.placements.size
-            for (hold in holds) {
+            for (holdIndex in holds.indices) {
+                val hold = holds[holdIndex]
                 if (hold.candidate.isOpen) {
                     openHolds += hold
                     continue
@@ -1695,8 +1701,13 @@ class BeamFingeringSolver(
                 // 握把（N-20）：目标手型里可能已经有这个延音的静默落位——同一根弦、同一个品、
                 // 同一根手指就是「手指还按在那里」，延音自然延续；不同落位/手指则是手型
                 // 与延音矛盾，这条转移物理上不成立，直接剪掉。
-                val existing = placements.firstOrNull {
-                    it.stringNumber == hold.candidate.stringNumber
+                var existing: FingerPlacement? = null
+                for (placementIndex in placements.indices) {
+                    val placement = placements[placementIndex]
+                    if (placement.stringNumber == hold.candidate.stringNumber) {
+                        existing = placement
+                        break
+                    }
                 }
                 if (existing != null) {
                     if (existing.fret != hold.candidate.fret ||
@@ -1736,10 +1747,13 @@ class BeamFingeringSolver(
             } catch (_: IllegalArgumentException) {
                 return null
             }
-            for (hold in openHolds) {
+            for (holdIndex in openHolds.indices) {
+                val hold = openHolds[holdIndex]
                 val stringNumber = hold.candidate.stringNumber
                 // 静默的「空弦落位」不按任何品，不算把空弦按掉；只有按弦落位/横按覆盖才冲突。
-                if (shape.stops.any { it.stringNumber == stringNumber }) return null
+                for (stopIndex in shape.stops.indices) {
+                    if (shape.stops[stopIndex].stringNumber == stringNumber) return null
+                }
                 if (shape.barre?.covers(stringNumber) == true) return null
             }
             return Augmented(shape, ids)
@@ -1791,14 +1805,39 @@ class BeamFingeringSolver(
                 val node = path[index]
                 val chord = problem.chords[node.step]
                 val parent = node.parent
-                // 与 expand 用同一个趋势语境重算明细，保证排序数值与展示明细逐位一致。
-                val trend = trendByStep[node.step]
-                val evaluation: SoftCostEvaluation
-                val fromIds: List<String>
-                if (parent == null || parent === boundaryNode) {
-                    if (parent == null) {
-                        evaluation = costModel.evaluateShape(node.shape, contextAt(node.step))
-                        fromIds = node.noteIds
+                val breakdown: CostBreakdown
+                if (settings.collectCostDetails) {
+                    // 与 expand 用同一个趋势语境重算明细，保证排序数值与展示明细逐位一致。
+                    val trend = trendByStep[node.step]
+                    val evaluation: SoftCostEvaluation
+                    val fromIds: List<String>
+                    if (parent == null || parent === boundaryNode) {
+                        if (parent == null) {
+                            evaluation = costModel.evaluateShape(node.shape, contextAt(node.step))
+                            fromIds = node.noteIds
+                        } else {
+                            val fromStep = HandShapeStep(
+                                parent.shape,
+                                problem.chords[parent.step].onsetMs,
+                                problem.chords[parent.step].durationMs,
+                            )
+                            val toStep = HandShapeStep(node.shape, chord.onsetMs, chord.durationMs)
+                            val check = hardConstraints.checkTransition(fromStep, toStep)
+                            require(check.isFeasible) {
+                                "回溯时发现一条不可行的转移，说明搜索与校验口径不一致"
+                            }
+                            evaluation = costModel.evaluateTransition(
+                                from = fromStep,
+                                to = toStep,
+                                assessment = check.shift,
+                                voiceLinks = voiceLinksInto(node.step),
+                                fromContext = contextAt(parent.step),
+                                toContext = contextAt(node.step),
+                                trend = trend,
+                                openStringContext = openStringRouteInto(node.step),
+                            )
+                            fromIds = parent.noteIds
+                        }
                     } else {
                         val fromStep = HandShapeStep(
                             parent.shape,
@@ -1822,63 +1861,47 @@ class BeamFingeringSolver(
                         )
                         fromIds = parent.noteIds
                     }
-                } else {
-                    val fromStep = HandShapeStep(
-                        parent.shape,
-                        problem.chords[parent.step].onsetMs,
-                        problem.chords[parent.step].durationMs,
-                    )
-                    val toStep = HandShapeStep(node.shape, chord.onsetMs, chord.durationMs)
-                    val check = hardConstraints.checkTransition(fromStep, toStep)
-                    require(check.isFeasible) {
-                        "回溯时发现一条不可行的转移，说明搜索与校验口径不一致"
-                    }
-                    evaluation = costModel.evaluateTransition(
-                        from = fromStep,
-                        to = toStep,
-                        assessment = check.shift,
-                        voiceLinks = voiceLinksInto(node.step),
-                        fromContext = contextAt(parent.step),
-                        toContext = contextAt(node.step),
-                        trend = trend,
-                        openStringContext = openStringRouteInto(node.step),
-                    )
-                    fromIds = parent.noteIds
-                }
 
-                // F-02：旋律落位相对阶段 B 首选档的 4b 破坏分 × 权重，记入契约 `melody`
-                // （声部连续性）——搜索（expand）与明细重算（这里）必须用同一个值。
-                val melodyPenalty = melodyPenaltyOf(node.step, node.shape)
-                cumulative += evaluation.total + melodyPenalty
-                val weighted = evaluation.weighted
-                val details = toCostDetails(weighted.details, fromIds, node.noteIds).toMutableList()
-                if (melodyPenalty > 0.0) {
-                    val melodyIndex = melodyLine.melodyNoteIndex(node.step)
-                    val melodyNoteId = problem.chords[node.step].notes[melodyIndex].noteId
-                    val parentMelody = parent?.let {
-                        problem.chords[it.step].notes[melodyLine.melodyNoteIndex(it.step)].noteId
+                    // F-02：旋律落位相对阶段 B 首选档的 4b 破坏分 × 权重，记入契约 `melody`
+                    // （声部连续性）——搜索（expand）与明细重算（这里）必须用同一个值。
+                    val melodyPenalty = melodyPenaltyOf(node.step, node.shape)
+                    cumulative += evaluation.total + melodyPenalty
+                    val weighted = evaluation.weighted
+                    val details = toCostDetails(weighted.details, fromIds, node.noteIds).toMutableList()
+                    if (melodyPenalty > 0.0) {
+                        val melodyIndex = melodyLine.melodyNoteIndex(node.step)
+                        val melodyNoteId = problem.chords[node.step].notes[melodyIndex].noteId
+                        val parentMelody = parent?.let {
+                            problem.chords[it.step].notes[melodyLine.melodyNoteIndex(it.step)].noteId
+                        }
+                        details += CostDetail(
+                            kind = "melody",
+                            description = "旋律落位偏离阶段 B 首选档：4b 破坏分 × 权重 " +
+                                "$melodyDeviationWeight = $melodyPenalty（逆趋势 2、品距 0.25/品、换弦 1）",
+                            value = melodyPenalty,
+                            from_position = parent?.shape?.position ?: node.shape.position,
+                            to_position = node.shape.position,
+                            from_note_id = parentMelody,
+                            to_note_id = melodyNoteId,
+                        )
                     }
-                    details += CostDetail(
-                        kind = "melody",
-                        description = "旋律落位偏离阶段 B 首选档：4b 破坏分 × 权重 " +
-                            "$melodyDeviationWeight = $melodyPenalty（逆趋势 2、品距 0.25/品、换弦 1）",
-                        value = melodyPenalty,
-                        from_position = parent?.shape?.position ?: node.shape.position,
-                        to_position = node.shape.position,
-                        from_note_id = parentMelody,
-                        to_note_id = melodyNoteId,
+                    breakdown = CostBreakdown(
+                        move = weighted.move,
+                        stretch = weighted.stretch,
+                        hold = weighted.hold,
+                        melody = weighted.melody + melodyPenalty,
+                        righthand = weighted.righthand,
+                        barre = weighted.barre,
+                        position = weighted.position,
+                        details = details,
                     )
+                } else {
+                    // 只读展示不需要解释字符串：搜索节点已带着每一步的真实累计代价，
+                    // 候选仍由同一条路径、同样多的音投影出来；只是不重播放/重排/拼说明。
+                    // 合计代价直接取搜索时累加值；逐音累计取对应节点的 cost。
+                    cumulative = node.cost
+                    breakdown = EMPTY_COST_BREAKDOWN
                 }
-                val breakdown = CostBreakdown(
-                    move = weighted.move,
-                    stretch = weighted.stretch,
-                    hold = weighted.hold,
-                    melody = weighted.melody + melodyPenalty,
-                    righthand = weighted.righthand,
-                    barre = weighted.barre,
-                    position = weighted.position,
-                    details = details,
-                )
                 stepCosts += breakdown
 
                 val fretted = ArrayList<FingerPlacement>(chord.notes.size)
@@ -1960,7 +1983,7 @@ class BeamFingeringSolver(
                         isSlide = holdKey in slideEndpoints,
                         chordId = chord.chordId,
                         cost = breakdown,
-                        cumulativeCost = cumulative,
+                        cumulativeCost = if (settings.collectCostDetails) cumulative else node.cost,
                     )
                 }
             }
@@ -1968,7 +1991,7 @@ class BeamFingeringSolver(
             return FingeringCandidate(
                 rank = rank,
                 label = label,
-                totalCost = cumulative,
+                totalCost = if (settings.collectCostDetails) cumulative else root.cost,
                 moveCount = moveCount,
                 maxSpan = maxSpan,
                 barreCount = barreIds.size,
@@ -1977,6 +2000,21 @@ class BeamFingeringSolver(
                 stepCosts = stepCosts,
             )
         }
+
+        /**
+         * `collectCostDetails=false` 时只保留契约要求的形状；应用只读展示不读这七项，
+         * 也不显示 `details`。搜索与排序使用的代价不受影响。
+         */
+        private val EMPTY_COST_BREAKDOWN = CostBreakdown(
+            move = 0.0,
+            stretch = 0.0,
+            hold = 0.0,
+            melody = 0.0,
+            righthand = 0.0,
+            barre = 0.0,
+            position = 0.0,
+            details = emptyList(),
+        )
 
         private fun toCostDetails(
             details: List<SoftCostDetail>,
@@ -2196,7 +2234,8 @@ class BeamFingeringSolver(
          */
         private fun fingerSum(shape: HandShape): Int {
             var sum = 0
-            for (stop in shape.stops) sum += stop.finger?.number ?: 0
+            // 每次合法转移都要算，不为了这个整数和新建 stops 的迭代器。
+            for (index in shape.stops.indices) sum += shape.stops[index].finger?.number ?: 0
             return sum
         }
 
