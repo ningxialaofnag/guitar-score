@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -266,7 +268,10 @@ internal fun OriginalViewerScreen(
     // 双指/围绕中心的按钮缩放、换页恢复滚动位置，都等新尺寸布局完成再滚，
     // 否则 scrollTo 会被旧页的最大滚动范围夹住。
     var pendingScrollTarget by remember(entry.id, page) { mutableStateOf<OriginalViewerZoomAnchor?>(null) }
-    val viewerGesturesActive = !annotationMode && !moreVisible && !pageChooserVisible && !deleteConfirm
+    // R92：批注时单指仍归笔（不点按翻页、不横滑），但双指缩放/平移要留在页面手势里。
+    // 浮层和清除确认框打开时，笔与双指手势都不再响应。
+    val viewerPointerGestureActive =
+        !moreVisible && !pageChooserVisible && !deleteConfirm && !inkClearAsk
     // R91：批注时页面点按/滑动让给落笔，但页码条和翻页键仍可换页；浮层打开时不抢键。
     val viewerKeyNavigationActive = !moreVisible && !pageChooserVisible && !deleteConfirm && !inkClearAsk
     val latestSetlistRun by rememberUpdatedState(setlistRun)
@@ -625,12 +630,16 @@ internal fun OriginalViewerScreen(
                         .fillMaxSize()
                         .padding(10.dp)
                         .onSizeChanged { viewerViewport = it }
+                        // 页面视口作为一个可缩放的整体：读屏能读「原谱页面」，
+                        // 双指张合也只落在这块内容区域里（不会碰到上下工具条）。
+                        .semantics { contentDescription = "原谱页面" }
                         .pointerInput(
                             entry.id,
                             page,
-                            viewerGesturesActive,
+                            viewerPointerGestureActive,
+                            annotationMode,
                         ) {
-                            if (!viewerGesturesActive) return@pointerInput
+                            if (!viewerPointerGestureActive) return@pointerInput
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
                                 val zoomAtGestureStart = zoom
@@ -708,6 +717,9 @@ internal fun OriginalViewerScreen(
                                     if (zoom != zoomAtGestureStart) latestOnZoomChange(zoom)
                                     return@awaitEachGesture
                                 }
+                                // R92：批注中单指点按/拖动是落笔，不再走翻页或开关控件；
+                                // 两指已在上面按原谱缩放锚点处理，手指抬起后到此直接结束。
+                                if (annotationMode) return@awaitEachGesture
                                 val width = size.width.toFloat()
                                 if (moved) {
                                     // 放大后可横向滚动；这时右滑看上一段谱，不是翻页。
@@ -869,8 +881,8 @@ internal fun OriginalViewerScreen(
                         enabled = page < lastPage || setlistRun?.nextId != null,
                     ) { turnPage(ReaderRunDirection.NEXT) }
                 }
-                // 批注时只保留上方页码条（上一页 / 页码书签 / 下一页）；缩放按钮和
-                // 双指手势都在落笔时让位，避免想把谱放大却变成多一笔。
+                // 批注时只保留上方页码条（上一页 / 页码书签 / 下一页），按钮行仍隐藏；
+                // 想放大/缩小可以双指张合：它不落笔、不翻页，仍以手指之间为锚点。
                 if (!annotationMode) {
                     Row(
                         modifier = Modifier

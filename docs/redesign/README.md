@@ -641,8 +641,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 | G-148 | P1 | R88–R90 能让原谱写批注并导出带批注 PDF，但批注模式停在一页；多页原谱每标一页都要「完成 → 翻页 → 再点批注」。R88 边界写明批注时没有翻页按钮/踏板。 | 批注时在工具栏上方保留「‹ 上一页 · 第 x / y 页 · 下一页 ›」（单页原谱不出现）；只藏缩放排。批注内翻页限本份原谱、不跨曲目单；换页清本次会话撤销/重做与指针态，保留墨色/笔粗；翻页键/踏板在批注时经同一 `PerformanceKeyHub` 生效。 | 清装 release 三页夹具：第 1 页 [批注+页码条、上一页禁用](assets/ios-r91-00-annotation-page1-pager.png)、蓝粗笔 1 条，点下一页到 [第 2 页仍批注、撤销重做灰、墨色/笔粗保留](assets/ios-r91-02-page2-after-switch-undo-disabled.png)，写红中笔 1 条 → [第 3 页再写蓝粗笔 1 条](assets/ios-r91-04-page3-blue-stroke-still-annotation.png)，上一页 1 条红笔，键盘 ← 回第 1 页 1 条蓝笔 → [仍批注、撤销重做灰](assets/ios-r91-05-page1-keeps-one-after-keyboard.png)；完成 → [第 3 页普通阅读](assets/ios-r91-06-finished-page3-reading.png)；杀进程重开回第 3 页 → [第 2 页一条红笔](assets/ios-r91-08-relaunch-page2-one-red-stroke.png)、[第 1 页一条蓝笔](assets/ios-r91-09-relaunch-page1-one-blue-stroke.png)。`GOI1` 4,236 B，按页 0/1/2 各一条（36/34/32 点）；原 PDF 哈希不变。XCUITest 134.568 s 0 失败；R88 回归 191.951 s、R90 单页回归 49.572 s；jvmTest **241 套件 / 2075 条** + 工具 12/35 = **253/2110**，视觉 33/33，iOS arm64 / Android debug 编译通过（Android 未实点）。边界：只补批注时翻页，不动缩放；整产品目标未完成。见 [R91.md](R91.md)。 |
 
 
+### 3.77 R92 原谱批注时也能双指缩放：单指仍是落笔，橡皮下不误擦
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-149 | P1 | R88–R91 让原谱能写批注、翻页、按页撤销，但一进批注，页面的点按/缩放手势整体关闭；R91 的边界也写明「批注时仍没有双指缩放」。想把密排的小谱放大再圈难点，只能退出批注→缩放→再进批注。 | `viewerPointerGestureActive` 不再排除 `annotationMode`，仅由浮层/清除确认框控制；双指张合沿用普通阅读的 `originalViewerZoomAnchor`（以起手两指质心为锚，滚动量随缩放更新，结束按既有 `onZoomChange` 写 `GSOZ1`）。单指在批注中仍只归笔：双指分支结束后直接返回，不进入点按/横滑/开关控件的判断；橡皮模式下同样消费双指事件。给页面视口加「原谱页面」读屏区域。 | 清装 release 三页夹具：100% 进批注 [整页、0 条](assets/ios-r92-00-annotation-100.png) → 页面视口双指张到 400% [仍批注、不翻页、0 条笔迹](assets/ios-r92-01-pinch-zoomed-annotation.png) → 放大后写 [1 条靛蓝粗笔](assets/ios-r92-02-one-stroke-at-400.png) → 切橡皮，收拢到 201% [仍 1 条、不误擦](assets/ios-r92-03-eraser-pinch-keeps-stroke.png)，张开 [回 400%](assets/ios-r92-03c-eraser-pinch-back-400.png) → [完成显示 400%](assets/ios-r92-04-finished-400.png) → [重进批注仍 400%、1 条](assets/ios-r92-05-reenter-still-400-with-ink.png) → 再收拢 [完成显示 201%](assets/ios-r92-06-finished-shrunk-201.png) → 杀进程重开 [仍 201%、笔迹 1 条](assets/ios-r92-07-relaunch-201-ink.png)。`GOI1` 1,411 B/1 条 page 0 蓝粗笔 33 点；`GSOZ1` 2.0126352，`GSOS1` 第 0 页 x=1004；原 PDF 哈希不变。改前 R91 包 38.810 s 失败（捏后仍 100%）；R92 主 101.817 s 0 失败；R91/R88/R90 回归 135.250/191.760/50.126 s 0 失败；jvmTest 241 套件/2075 条 + 工具 12/35 = 253/2110，视觉 33/33，iOS arm64 / Android debug 编译通过。见 [R92.md](R92.md)。 |
+
 ## 4. 下一步
 
+- R92（**原谱批注时也能双指缩放**：批注模式保留页面双指张合，单指仍归笔、不翻页；橡皮下不误擦；沿用质心锚点与 `GSOZ1` 持久化，Viewport 读屏为「原谱页面」）：[R92.md](R92.md)
 - R91（**原谱批注中直接翻页**：批注时保留页码条与 ←/→/踏板翻页；单页原谱不加条；换页清本次撤销/重做、保留墨色笔粗；批注内翻页不跨曲目单）：[R91.md](R91.md)
 - R90（**图片原谱带批注导出**：相册照片有墨即出「导出带批注的 PDF…」、剥掉 jpg/png 扩展名命名、iOS UIImage/EXIF 单页重画、Android PdfDocument 分支）：[R90.md](R90.md)
 - R89（**导出带批注的 PDF 副本**：有墨迹才出入口、后台生成+系统保存回执、按页/页转向把归一化墨迹叠进新 PDF、原样导出保留）：[R89.md](R89.md)
