@@ -707,8 +707,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-159 | P1 | R101 已能点谱选音与点候选改指法，但候选一点即生效还会带动邻音；改错没有退路——面板只有「保存指法」和把整首清空的「恢复自动指法…」，为改错一个音要把之前所有修改都丢掉。 | `ScoreEditHost` 新增会话级撤销/重做：从自动解按同一顺序重放剩余操作，整份 assignment（弦、品、左手、已改、已固定）一起还原；新的成功修改或保存清掉旧重做分支，重放失败不替换旧状态；撤销后与已保存日志比较会如实回到「有未保存的指法修改」，重做回已保存状态后保存按钮重新置灰；`FingeringEditPanel` 新增 44pt「撤销 / 重做」并在无历史 / 无重做时置灰。 | 改前：[没有撤销入口](assets/ios-r102-00-before-no-undo.png)；改后：[初始置灰](assets/ios-r102-01-initial-history-disabled.png) → [改为 3 弦 4 品 ⓵](assets/ios-r102-02-after-apply-alternative.png) → [撤销回 2 弦空弦](assets/ios-r102-03-after-undo-restored-auto.png) → [重做回 ⓵](assets/ios-r102-04-after-redo-alternative.png) → [新修改清掉重做](assets/ios-r102-05-new-edit-clears-redo.png) → [保存后撤销变未保存](assets/ios-r102-06-undo-after-save-marks-unsaved.png) → [完成回看谱](assets/ios-r102-07-after-finish-back-to-reader.png) → [重开仍 ⓶](assets/ios-r102-08-relaunch-saved-alternative.png)。XCUITest **73.171 s，0 失败**；R100 / R101 / R49 / R51 回归 31.000 / 21.129 / 72.569 / 48.423 s；jvmTest **244 / 2103** + 工具 **12 / 35**；视觉 33/33；见 [R102.md](R102.md)。 |
 
+### 3.88 R103 指法编辑：选中的音与左侧谱面同步翻页
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-160 | P1 | R100–R102 已能按小节/音序找音、点谱选音、撤销改动，但左页不跟选中音走：两页夹具上步进到第 91 个音（第 22 小节）时左页仍停在第 1 页（第 1–20 小节）；从第 2 页进入编辑时右栏先选全曲第 1 个音，右栏也不写第几页。 | `ScoreEditHost.preferredLinearIndexForNote` / `pageForNote` 与 `editSelectionForPage`：进入编辑先选当前页第一个可编辑音（上次选过的音仍在本页才保留）；清单点选与「上一音 / 下一音」走 `revealEditNote` 把页号换到该音所在页，`PagePane` 等 `pageScrollReady` 后按 `cursorSystemOf` / `layout.eventX` 将所在谱行与列滚到视口中间；点谱面选音不翻页；右栏新增「第 x / y 页」。 | 改前：[步进到第 91 个音，左页仍在第 1 页](assets/ios-r103-00-before-step90-still-page1.png)；改后：[第 1 页第 85 个音](assets/ios-r103-02-page1-last-note-85.png) → [再点下一音，翻到第 2 页选中第 86 个音 A2](assets/ios-r103-03-next-to-note86-turns-to-page2.png) → [上一音回第 1 页](assets/ios-r103-04-prev-back-page1.png) → [清单点第 86 个音也翻到第 2 页](assets/ios-r103-05-list-row86-turns-page2.png) → [第 2 页进入编辑初始选第 86 个音](assets/ios-r103-06-reopen-on-page2-selects-note86.png) → [1.5 倍步到第 138 个音，末行滚进视口](assets/ios-r103-07-zoomed-last-note-row-scrolled-into-view.png)。XCUITest **69.038 + 33.734 s，0 失败**；R102 / R101 / R100 回归 70.563 / 20.855 / 31.580 s；jvmTest **244 / 2104** + 工具 **12 / 35**；视觉 33/33；见 [R103.md](R103.md)。 |
+
 ## 4. 下一步
 
+- R103（**指法编辑里选中的音与左侧谱面同步翻页**：清单点选 / 上一音 / 下一音把左页带到该音所在页并把所在谱行滚进视口；从第 2 页进入编辑先选本页第一个音；点谱不拉走，右栏新增「第 x / y 页」；新增 1 条集成测试 + 2 项 XCUITest）：[R103.md](R103.md)
 - R102（**指法编辑可撤销 / 重做刚改的指法**：会话内按剩余操作重放还原整份指法，改指法 / 固定 / 解固定都能退；新修改清旧重做，保存后撤销如实变未保存、重做回已保存再置灰保存；新增 2 条集成测试并模拟器实点）：[R102.md](R102.md)
 
 - R101（**指法编辑可直接点谱面选音**：音符头、TAB 品位数字与左右手指字都能点中同一音；右栏自动滚到目标行并显示小节/音序；选中音在五线谱与六线谱上带强调框；空白页边不误选，上一音/下一音与保存重开不变）：[R101.md](R101.md)

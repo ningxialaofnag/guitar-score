@@ -4212,11 +4212,30 @@ private fun ReaderScreen(
     // R102：会话内的撤销/重做是否可用。变更后同一次后台结果带回，界面不自已再猜一遍。
     var editCanUndo by remember(entry.id) { mutableStateOf(false) }
     var editCanRedo by remember(entry.id) { mutableStateOf(false) }
+    // R103：清单/上一音/下一音选中一个音后，把左侧谱面换到它所在的页并滚到它所在的行。
+    // serial 让同一个音再次被选中也重新定位；点谱面选音不发请求，免得把用户拉回反复的另一遍。
+    var editRevealRequest by remember(entry.id) { mutableStateOf<EditRevealRequest?>(null) }
     // R49：正在问「未保存的指法修改怎么办」；null = 没在问。
     var editLeaveAsk by remember(entry.id) { mutableStateOf<EditLeaveTarget?>(null) }
     // R51：正在问「恢复成自动指法？」；确认后清掉保存记录并回到初始解。
     var editResetAsk by remember(entry.id) { mutableStateOf(false) }
     val editDirty = (editHost?.editLog() ?: emptyList()) != editSavedLog
+
+    /** R103：选中音后把页号与滚动请求一起发出；没有可编辑位置时什么也不做。 */
+    fun revealEditNote(noteId: String) {
+        val host = editHost ?: return
+        val linear = host.preferredLinearIndexForNote(noteId) ?: return
+        val targetPage = host.document.cursorPageOf(linear) ?: return
+        if (targetPage != pageIndex) {
+            pageIndex = targetPage
+            halfTurnAfter = false
+        }
+        editRevealRequest = EditRevealRequest(
+            serial = (editRevealRequest?.serial ?: 0L) + 1L,
+            pageIndex = targetPage,
+            linearIndex = linear,
+        )
+    }
 
     // 实时校准（T-0508）：采集 → 起音/音高 → PracticeSession → 校准器；界面只拿只读快照。
     var practiceMode by remember(entry.id) { mutableStateOf(initialPractice) }
@@ -4501,6 +4520,7 @@ private fun ReaderScreen(
         editSavedLog = emptyList()
         editCanUndo = false
         editCanRedo = false
+        editRevealRequest = null
         editLeaveAsk = null
         editResetAsk = false
         practiceController?.release()
@@ -4577,8 +4597,26 @@ private fun ReaderScreen(
             )
             editRows = loaded.rows
             if (loaded.wantsEdit && editMode) {
-                editSelectedId = loaded.selected
-                editOptions = loaded.options
+                // R103：恢复阅读进度到第 2 页后再进指法编辑时，先选眼前这个谱页上的音，
+                // 不再先把全曲第一个音（另一页）选出来； --edit-demo 的确定性目标不动。
+                val chosen = loaded.demo?.noteId ?: editSelectionForPage(
+                    rows = loaded.rows,
+                    rememberedNoteId = loaded.selected,
+                    currentPage = pageIndex,
+                    pageOf = loaded.host::pageForNote,
+                )
+                editSelectedId = chosen
+                editOptions = chosen?.let { loaded.host.optionsFor(it) } ?: emptyList()
+                val chosenLinear = chosen?.let { loaded.host.preferredLinearIndexForNote(it) }
+                val chosenPage = chosenLinear?.let { loaded.host.document.cursorPageOf(it) }
+                if (chosenLinear != null && chosenPage != null) {
+                    if (chosenPage != pageIndex) pageIndex = chosenPage
+                    editRevealRequest = EditRevealRequest(
+                        serial = 1L,
+                        pageIndex = chosenPage,
+                        linearIndex = chosenLinear,
+                    )
+                }
                 val demo = loaded.demo
                 if (demo != null) {
                     val (text, isError) = editMessageFor(demo.outcome)
@@ -5008,11 +5046,17 @@ private fun ReaderScreen(
             editOptions = emptyList()
             return
         }
+        val currentPage = pageIndex
+        val remembered = editSelectedId
         scope.launch {
             val snapshot = withContext(Dispatchers.Default) {
                 val rows = host.rows()
-                val selected = editSelectedId?.takeIf { id -> rows.any { it.noteId == id } }
-                    ?: rows.firstOrNull()?.noteId
+                val selected = editSelectionForPage(
+                    rows = rows,
+                    rememberedNoteId = remembered,
+                    currentPage = currentPage,
+                    pageOf = host::pageForNote,
+                )
                 EditPanelSnapshot(
                     rows = rows,
                     selectedNoteId = selected,
@@ -5022,10 +5066,11 @@ private fun ReaderScreen(
             editRows = snapshot.rows
             editSelectedId = snapshot.selectedNoteId
             editOptions = snapshot.options
+            snapshot.selectedNoteId?.let { revealEditNote(it) }
         }
     }
 
-    fun selectEditNote(noteId: String) {
+    fun selectEditNote(noteId: String, revealInPage: Boolean = true) {
         if (editBusy) return
         editSelectedId = noteId
         editMessage = null
@@ -5035,6 +5080,7 @@ private fun ReaderScreen(
             editOptions = emptyList()
             return
         }
+        if (revealInPage) revealEditNote(noteId)
         scope.launch {
             val options = withContext(Dispatchers.Default) { host.optionsFor(noteId) }
             // 快速连点时只采用最后一次选中音的结果。
@@ -5622,13 +5668,16 @@ private fun ReaderScreen(
                                         editMessage = "这里没有可改的指法；请点音符或六线谱上的数字。"
                                         editMessageIsError = true
                                     } else {
-                                        selectEditNote(noteId)
+                                        // R103：手指点的就是眼前这一页的音；反复段落可能还有
+                                        // 另一遍印在别的页，不能凭 note_id 把用户拉去别页。
+                                        selectEditNote(noteId, revealInPage = false)
                                     }
                                 }
                             } else {
                                 null
                             },
                             selectedNoteLinearIndices = selectedEditLinearIndices,
+                            revealEditRequest = if (editMode) editRevealRequest else null,
                         )
                     }
                     if (practiceMode) {
@@ -5784,6 +5833,8 @@ private fun ReaderScreen(
                                 canRedo = editCanRedo,
                                 onUndo = { if (!editBusy) stepEditHistory(undo = true) },
                                 onRedo = { if (!editBusy) stepEditHistory(undo = false) },
+                                currentPage = pageIndex,
+                                pageCount = document?.pageCount ?: 1,
                             )
                         }
                     } else {
@@ -6409,6 +6460,11 @@ private fun PagePane(
      * 音符头与六线谱数字会加一圈强调框，让「点谱选中」在左侧也有可见反馈。
      */
     selectedNoteLinearIndices: Set<Int> = emptySet(),
+    /**
+     * R103：从清单 / 上一音 / 下一音选中后，把目标音所在的谱行实际滚进视口。
+     * 外层已把页号换到请求页；本组件等该页恢复好滚动量后只消费一次。
+     */
+    revealEditRequest: EditRevealRequest? = null,
 ) {
     // 深色外观下谱纸纯黑、谱面纯白：阅读、批注、实时校准共用这一张纸和一套笔色。
     val colors = AppColors
@@ -6586,6 +6642,46 @@ private fun PagePane(
             }.first { !it }
             withFrameNanos { }
             pageScrollReady = true
+        }
+        // R103：清单 / 上一音 / 下一音选中后，外层先换到目标页；等这一页自己的滚动
+        // 恢复完，再把选中音所在的谱行（及横向的列）滚到视口中央。只消费一次请求，
+        // 不把这看成用户滚到了新段落，所以不改 R75 的按页滚动记忆。
+        var handledEditRevealSerial by remember(document.entry.id) { mutableStateOf(-1L) }
+        LaunchedEffect(
+            revealEditRequest?.serial,
+            safeIndex,
+            pageScrollReady,
+            scrollShownPage,
+            viewportWidthPx,
+            viewportHeightPx,
+            zoom,
+        ) {
+            val request = revealEditRequest ?: return@LaunchedEffect
+            if (request.pageIndex != safeIndex || !pageScrollReady || scrollShownPage != safeIndex) {
+                return@LaunchedEffect
+            }
+            if (handledEditRevealSerial == request.serial) return@LaunchedEffect
+            val layoutPage = document.layout.pages.getOrNull(safeIndex) ?: return@LaunchedEffect
+            val systemIndex = document.cursorSystemOf(request.linearIndex) ?: return@LaunchedEffect
+            val pageStartSystem = document.layout.pages.take(safeIndex).sumOf { it.systems.size }
+            val system = layoutPage.systems.firstOrNull { it.system_index == systemIndex }
+                ?: layoutPage.systems.getOrNull(systemIndex - pageStartSystem)
+                ?: return@LaunchedEffect
+            val layoutWidth = document.layout.viewport.width_px.toFloat()
+            if (layoutWidth <= 0f) return@LaunchedEffect
+            val pageWidthPx = with(density) { pageWidth.toPx() }
+            if (pageWidthPx <= 0f) return@LaunchedEffect
+            val scale = pageWidthPx / layoutWidth
+            val centerY = ((system.y_top + system.y_bottom) / 2.0 * scale).roundToInt()
+            val targetY = (centerY - viewportHeightPx / 2f).roundToInt()
+                .coerceIn(0, verticalScroll.maxValue)
+            val centerX = (document.layout.eventX(request.linearIndex) * scale).roundToInt()
+            val targetX = (centerX - viewportWidthPx / 2f).roundToInt()
+                .coerceIn(0, horizontalScroll.maxValue)
+            verticalScroll.scrollTo(targetY)
+            horizontalScroll.scrollTo(targetX)
+            handledEditRevealSerial = request.serial
+            syncBridge.notifyFromViewport(AnnotationSyncEvent.SCROLL)
         }
         // 手指拖动/惯性/双指平移实际在滚时只留最新值；isScrollInProgress 先翻 false 时
         // 惯性/回弹尾帧还可能再走几像素，所以离开手势后再等 500ms 安静期，落盘时读 ScrollState
@@ -6894,6 +6990,8 @@ private fun EditSidePanel(
     canRedo: Boolean = false,
     onUndo: (() -> Unit)? = null,
     onRedo: (() -> Unit)? = null,
+    currentPage: Int? = null,
+    pageCount: Int? = null,
 ) {
     if (!canEdit) {
         Column(
@@ -6936,6 +7034,8 @@ private fun EditSidePanel(
         canRedo = canRedo,
         onUndo = onUndo,
         onRedo = onRedo,
+        currentPage = currentPage,
+        pageCount = pageCount,
     )
 }
 
@@ -6992,6 +7092,13 @@ private data class EditHistoryState(
     val options: List<FingeringEditOptionView>,
     val canUndo: Boolean,
     val canRedo: Boolean,
+)
+
+/** R103：一次「选中音 → 所在页 → 所在谱行」的定位请求；serial 防止重组重复滚动。 */
+private data class EditRevealRequest(
+    val serial: Long,
+    val pageIndex: Int,
+    val linearIndex: Int,
 )
 
 /** 成功/拒绝原因文案：成功绿字、失败红字（面板按 [messageIsError] 选色）。 */

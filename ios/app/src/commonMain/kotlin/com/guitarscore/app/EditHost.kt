@@ -151,6 +151,18 @@ internal class ScoreEditHost(
                 .toSet()
         }
 
+    /**
+     * R103：这个音在时间轴里最早出现的位置，用来在清单点选 / 上一音 / 下一音时
+     * 把左侧谱面带到它所在的页并滚到它所在的行。反复段落在时间轴上有多遍，
+     * 这里只用最早一遍做导航；点谱选音仍只改选中，不把用户从当前反复页拉走。
+     */
+    fun preferredLinearIndexForNote(noteId: String): Int? =
+        linearIndicesForNote(noteId).minOrNull()
+
+    /** R103：这个音当前排在哪一页；找不到这个音或没有会话时返回 null。 */
+    fun pageForNote(noteId: String): Int? =
+        preferredLinearIndexForNote(noteId)?.let { document.cursorPageOf(it) }
+
     /** 某个音在当前和弦上下文里物理可行的指法（已按 `FingeringEditSession` 口径过滤）。 */
     fun optionsFor(noteId: String): List<FingeringEditOptionView> =
         editSession?.optionsFor(noteId)?.map { option ->
@@ -506,4 +518,25 @@ internal class ScoreEditHost(
         // 会话存在但没有任何音有第二种按法：本次演示无内容。
         return null
     }
+}
+
+/**
+ * R103：进入指法编辑时，优先选中「眼前这一页」上的音，而不是全曲第一个音。
+ * 之前选过的音若仍在当前页就保留它；否则选本页第一个可编辑音；本页没有音
+ * （如封面页）才回落到全曲第一个。这样右侧上下文与左侧谱面从第一帧就对得上。
+ */
+internal fun editSelectionForPage(
+    rows: List<FingeringEditRow>,
+    rememberedNoteId: String?,
+    currentPage: Int,
+    pageOf: (String) -> Int?,
+): String? {
+    if (rows.isEmpty()) return null
+    if (rememberedNoteId != null &&
+        rows.any { it.noteId == rememberedNoteId && pageOf(it.noteId) == currentPage }
+    ) {
+        return rememberedNoteId
+    }
+    return rows.firstOrNull { pageOf(it.noteId) == currentPage }?.noteId
+        ?: rows.firstOrNull()?.noteId
 }

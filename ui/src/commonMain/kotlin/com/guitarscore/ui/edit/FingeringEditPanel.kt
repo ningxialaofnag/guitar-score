@@ -144,6 +144,9 @@ fun FingeringEditPanel(
     onUndo: (() -> Unit)? = null,
     /** R102：重做最近一次被撤销的修改或固定。 */
     onRedo: (() -> Unit)? = null,
+    /** R103：选中音当前所在的页与总页数；一并对齐左侧谱面，这个提示让用户知道翻到了哪。 */
+    currentPage: Int? = null,
+    pageCount: Int? = null,
     onSelect: (String) -> Unit = {},
     onApply: (FingeringEditOptionView) -> Unit = {},
     onToggleLock: (String) -> Unit = {},
@@ -316,6 +319,15 @@ fun FingeringEditPanel(
             return@Column
         }
 
+        // R103：选中项在另一页时左侧已跟着翻页，这里同时写明页码，避免只报小节号时
+        // 用户不知道第 22 小节在哪。单页谱也显示「第 1 / 1 页」，口径与看谱顶栏一致。
+        if (currentPage != null && pageCount != null && pageCount > 0) {
+            BasicText(
+                text = "第 ${currentPage + 1} / $pageCount 页",
+                style = TextStyle(fontSize = 11.sp, color = colors.muted),
+            )
+            Spacer(Modifier.height(2.dp))
+        }
         BasicText(
             text = "第 ${selected.measureLabel} 小节 · 第 ${selectedIndex + 1} 个音 · ${selected.pitchName}",
             style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.ink),

@@ -419,4 +419,49 @@ class EditIntegrationTest {
         assertNull(restored.redoLastEdit())
         assertEquals(initial, fingeringSnapshot(restored))
     }
+
+    @Test
+    fun enteringEditPicksVisiblePageAndRememberedNoteOnlyOnThatPage() {
+        val host = loadHost()
+        val rows = host.rows()
+        assertTrue(rows.size >= 4, "需要至少四个可编辑音来验证跨页选择")
+        val firstPageEnd = rows.size / 2
+        val pageByNote = rows.withIndex().associate {
+            it.value.noteId to if (it.index < firstPageEnd) 0 else 1
+        }
+        val pageOf: (String) -> Int? = { pageByNote[it] }
+
+        assertEquals(
+            rows.first().noteId,
+            editSelectionForPage(rows, rememberedNoteId = null, currentPage = 0, pageOf = pageOf),
+            "第 1 页进入编辑应选本页第一个音，而不是碰巧的全曲第一项",
+        )
+        assertEquals(
+            rows[firstPageEnd].noteId,
+            editSelectionForPage(rows, rememberedNoteId = null, currentPage = 1, pageOf = pageOf),
+            "从第 2 页进入编辑应选第 2 页第一个音",
+        )
+        assertEquals(
+            rows[firstPageEnd + 1].noteId,
+            editSelectionForPage(rows, rows[firstPageEnd + 1].noteId, currentPage = 1, pageOf = pageOf),
+            "上次选过的音若仍在当前页，应保留它",
+        )
+        assertEquals(
+            rows.first().noteId,
+            editSelectionForPage(rows, rows[firstPageEnd + 1].noteId, currentPage = 0, pageOf = pageOf),
+            "上次选过的音在别的页时不能把它硬拉过来，应改选本页第一个音",
+        )
+        assertEquals(
+            rows.first().noteId,
+            editSelectionForPage(rows, rememberedNoteId = null, currentPage = 99, pageOf = pageOf),
+            "当前页没有可编辑音时回落到全曲第一个，不能空选",
+        )
+        assertNull(editSelectionForPage(emptyList(), null, 0, pageOf = pageOf))
+
+        val last = rows.last()
+        val linear = assertNotNull(host.preferredLinearIndexForNote(last.noteId))
+        assertEquals(host.linearIndicesForNote(last.noteId).minOrNull(), linear)
+        assertEquals(host.document.cursorPageOf(linear), host.pageForNote(last.noteId))
+        assertNull(host.pageForNote("不存在这个音"))
+    }
 }
