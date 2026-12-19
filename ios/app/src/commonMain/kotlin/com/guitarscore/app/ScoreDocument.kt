@@ -274,6 +274,19 @@ object ScoreDocumentBuilder {
     }
 
     /**
+     * R116：整本 OMR 识别完成、尚未展示成曲库卡之前，先把 R115 的只读展示快照算好。
+     *
+     * 复用 [buildEditHost] 的同一条求解/校验/写缓存路径，不另写一套「预热求解」；带跳过音
+     * 的书会写出快照，第一次点卡也能直接命中。没有跳过音的谱不写缓存，这次计算只是白做，
+     * 但它本来就可在预算内编辑，打开不依赖这条快路径。必须是后台线程调用；失败由调用方吞掉。
+     */
+    internal fun warmFingeringDisplayCache(
+        entry: LibraryEntry,
+        bytes: ByteArray,
+        fingeringCache: FingeringCacheHandle,
+    ): ScoreDocument = buildEditHost(entry, bytes, fingeringCache = fingeringCache).document
+
+    /**
      * 用新的 [FingeringResult] 重建整页排版、演奏模式排版与「线性序号 → 页/行」映射。
      *
      * 只替换派生的排版数据：`playback`（由时间轴派生，与指法无关）原样复用，播放器与

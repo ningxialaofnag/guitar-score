@@ -118,4 +118,28 @@ class FingeringDisplayCacheTest {
             "重算后的新快照可按真实 revision 解码",
         )
     }
+
+    @Test
+    fun postRecognitionWarmupMakesTheFirstOpenUseTheSameSnapshot() {
+        val bytes = hardBytes()
+        var stored: ByteArray? = null
+        var writes = 0
+        val handle = FingeringCacheHandle(
+            read = { stored },
+            write = { stored = it; writes++; true },
+        )
+
+        // 相当于 R116 在整本识别收尾时（曲库卡出现之前）做的预热。
+        val warm = ScoreDocumentBuilder.warmFingeringDisplayCache(entry(), bytes, handle)
+        assertEquals(1, writes, "预热应写出只读展示快照")
+        assertEquals(74, warm.partialFingeringNoteCount)
+        assertNotNull(stored)
+
+        // 第一次点开就是缓存命中，不再求解，也不需要第二次写文件。
+        val firstOpen = ScoreDocumentBuilder.buildEditHost(entry(), bytes, fingeringCache = handle)
+        assertEquals(0.0, firstOpen.document.solveElapsedMs)
+        assertEquals(1, writes)
+        assertFalse(firstOpen.canEdit)
+        assertEquals(glyphSignature(warm), glyphSignature(firstOpen.document), "预热与首次打开版面逐 glyph 相同")
+    }
 }

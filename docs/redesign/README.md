@@ -781,8 +781,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-173 | P1 | R114 后硬书每次回曲库再点、杀进程重开都要重跑 10–30 秒束搜索：JVM 分段探针显示 87–90% 时间在求解；六线谱每次出现得慢，使用中反复打开尤其受罪。 | 只对 `canEdit=false` 的带跳过音整本 OMR 写 `GSFC1` 只读展示快照（候选/每个音弦品与左右手/跳过索引，无代价明细）；输入 SHA、timeline revision、`FingeringSolverImpl.ENGINE_VERSION` 前缀、格式版本、FNV 校验任一处不符就丢缓存重算。缓存落 `Library/Cache/<id>.fingering`，不进曲库列表 / 备份，重导与删谱清；完整可编辑谱、导出、校对、默认 `solve` 不变；`buildEditHost` 的 cache 参数默认 null。 | 清缓存后 XCUITest 真实点硬书卡：首次 **14.551 s**，杀进程重开再点仅 **1.414 s**（同 74 音横幅，1 test / 0 失败 / 32.167 s）；两张截图裁掉状态栏后 **0 像素差**；JVM 3 条缓存测试使 `secondMs=178.536`、逐 glyph 相同、错 SHA/版本/截断/坏字节都重算；app **89 / 752**、jvmTest **251 / 2145**，iOS arm64 / Android 编译通过。**首次 14.55 s 仍慢，目标未完成**。见 [R115.md](R115.md)。 |
 
+### 3.99 R116 整本识别收尾预热：硬书第一次点开 14.55→1.51 秒
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-174 | P1 | R115 快照只帮第二次：整本 OMR 第一次点开仍要等现场束搜索，release 真实点卡 14.551 秒。用户等到 14 页识别完成，点新出的整本还要再等 14 秒；这不是「识别完成后即可读」。 | 新增 `ScoreDocumentBuilder.warmFingeringDisplayCache`，复用 `buildEditHost` 同一求解/校验/写 GSFC1 路径；`finalizeBookIfComplete` 在合并导入/清旧单页、还未刷新 `userEntries` 时同步预热，失败不影响合并；带跳过音的整本第一次点卡直接读快照。缓存格式/输入摘要/版本校验与 R115 同，不碰识别/求解契约。 | 保留硬书 14 份页缓存、删除合并谱与 `.fingering` 后以 `--recognize-originals` 重新收尾：launch→快照 **14.46 s**，合并 XML 与 R115 备份 SHA 相同，快照 SHA 与 R115 相同。XCUITest 真实点第一张指法谱卡（同名卡共 2 张）：**1.507 s** 出现 74 音提示，1 test / 0 失败 / 9.281 s；与 R115 缓存命中画面去状态栏 **0 px 差**。app **89 / 753**、jvmTest **251 / 2146** 0 失败；arm64 / Android 编译通过。等待移到收尾、未重跑 OMR、其余 50 本未计；见 [R116.md](R116.md)。 |
+
 ## 4. 下一步
 
+- R116（**整本 OMR 识别收尾时预热只读快照**：合并完成前算好 R115 `GSFC1`；硬书第一次真实点卡 14.55→1.51 秒，收尾多 14.46 秒；同 74 音提示与同像素；app 89/753、jvmTest 251/2146）：[R116.md](R116.md)
 - R115（**整本 OMR 只读展示快照**：带跳过音的硬书第二次真实点卡 14.55→1.41 s，版本+摘要+校验和；首次仍 14.55 s）：[R115.md](R115.md)
 - R114（**硬书首开的 14 遍整曲重解改成单趟容忍搜索**：`solveSkippingUnreachable` 只略过坏事件并保留上一步束，契约 `solve` 不变；同 74 skipped/4323 assignment，JVM 14.6→3.7 s、release 首开约 10–30 s 仍慢；XCUITest 35.962 s）：[R114.md](R114.md)
 - R112（**整本原谱只生成一份指法谱**：页缓存 `rqp-`、`OmrBookMerger` 合一、`print new-page` 强制分页、SourceLink 统一、7 音并发裁切；模拟器 3+1 页两本实际完成并打开三页；app 87/743 + layout 37/306）：[R112.md](R112.md)

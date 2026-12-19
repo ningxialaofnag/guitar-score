@@ -1287,6 +1287,17 @@ private fun GuitarScoreAppContent(
                 originalLibrary.unlinkScore(legacy)
             }
         }
+        // R116：就在最后一页收尾、曲库卡尚未刷新出来时先算好只读展示快照。对带跳过音的
+        // 整本 OMR，这才第一次点开也从「每次重新求解十几秒」变成直接读 R115 快照；
+        // 失败不影响识别结果，第一次打开仍会走原来的求解并自行写缓存。
+        runCatching {
+            val entry = library.entries().firstOrNull { it.id == imported.id } ?: return@runCatching
+            ScoreDocumentBuilder.warmFingeringDisplayCache(
+                entry = entry,
+                bytes = xml.encodeToByteArray(),
+                fingeringCache = library.fingeringCacheHandle(imported.id),
+            )
+        }
         return imported.id
     }
 
