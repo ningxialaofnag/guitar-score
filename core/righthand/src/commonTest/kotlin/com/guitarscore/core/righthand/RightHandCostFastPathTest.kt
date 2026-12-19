@@ -80,4 +80,28 @@ class RightHandCostFastPathTest {
             }
         }
     }
+
+    @Test
+    fun precomputedLookupsMatchNaiveScansForOpenStringsAndDoubleThumb() {
+        // R123 的快速路径把「前一个事件按弦号/手指找下标」换成构建时一次生成的表。
+        // 双拇指会重复同一个手指序号：按位查找必须与原来的 firstOrNull 同样取第一个。
+        val stroke = Fixtures.chord(0.0, 6 to 0, 5 to 0, 1 to 0)
+        for (fingers in assignments(stroke.notes.size)) {
+            val choice = StrokeChoice(0, stroke, fingers)
+            for (stringNumber in 1..6) {
+                assertEquals(
+                    stroke.notes.indexOfFirst { it.stringNumber == stringNumber },
+                    choice.noteIndexByString[stringNumber],
+                    "弦 $stringNumber 的查表下标必须与线性查找一致：$fingers",
+                )
+            }
+            for (finger in 0..3) {
+                assertEquals(
+                    stroke.notes.indices.firstOrNull { fingers[it] == finger } ?: -1,
+                    choice.firstNoteIndexByFinger[finger],
+                    "手指 $finger 的首次出现位置必须与 firstOrNull 一致：$fingers",
+                )
+            }
+        }
+    }
 }

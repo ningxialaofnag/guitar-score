@@ -1264,10 +1264,13 @@ class SoftCostModel(
                 fretByFinger[finger.number] = stop.fret
             }
             val states = stringsByFinger.keys.sorted().map { number ->
+                val strings = stringsByFinger.getValue(number)
                 FingerState(
                     finger = LeftFinger.ofNumber(number),
                     fret = fretByFinger.getValue(number),
-                    strings = stringsByFinger.getValue(number).sorted(),
+                    // 单元素时 `sorted()` 也会每次新建一个 SingletonList；这里列表在本
+                    // 缓存项内只读，单元素可直接复用，多根弦才做一次排序。
+                    strings = if (strings.size <= 1) strings else strings.sorted(),
                 )
             }
             val byNumber = arrayOfNulls<FingerState>(5)

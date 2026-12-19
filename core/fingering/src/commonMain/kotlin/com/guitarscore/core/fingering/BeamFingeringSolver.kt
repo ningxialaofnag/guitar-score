@@ -1268,6 +1268,10 @@ class BeamFingeringSolver(
             // 路线 §6.4 的空弦乐句语境：同一步的所有转移共用同一对旋律/角色/乐句归属，
             // 缓存键仍然有效。
             val openStringRoute = openStringRouteInto(stepIndex)
+            // 这一步所有转移共用同一份声部连接；原先在每个转移里调用 voiceLinksInto，
+            // Map<Int, …> 的每次取键都要把 stepIndex 装箱，长谱上累计出大量临时
+            // Integer。提前取一次，仍传同一个 List。
+            val voiceLinks = voiceLinksInto(stepIndex)
             val cache = HashMap<Long, CachedTransition>()
             val newBeams = ArrayList<List<Node>>(beams.size)
 
@@ -1344,7 +1348,7 @@ class BeamFingeringSolver(
                                     from = fromStep,
                                     to = toStep,
                                     assessment = check.shift,
-                                    voiceLinks = voiceLinksInto(stepIndex),
+                                    voiceLinks = voiceLinks,
                                     fromContext = contextAt(node.step),
                                     toContext = contextAt(stepIndex),
                                     trend = trend,
@@ -1360,7 +1364,7 @@ class BeamFingeringSolver(
                                 from = fromStep,
                                 to = toStep,
                                 assessment = check.shift,
-                                voiceLinks = voiceLinksInto(stepIndex),
+                                voiceLinks = voiceLinks,
                                 fromContext = contextAt(node.step),
                                 toContext = contextAt(stepIndex),
                                 trend = trend,
@@ -1654,6 +1658,27 @@ class BeamFingeringSolver(
                 placements += FingerPlacement(nextIndex, hold.candidate, hold.leftFinger)
                 ids += hold.noteId
                 nextIndex++
+            }
+            // 延音合并常会造出「同指按两品 / 手指跨品 / 同弦重复」的手型；这些在
+            // target 组合上是可预期的剪枝，不该靠构造 HandShape 时抛异常来判定——
+            // 异常栈的填充在分配采样里占很大一块。先用无分配的逐对检查剪掉
+            // 这三类，剩下的少见不变式违例仍由构造器的 require 兜底。
+            for (index in placements.indices) {
+                val placement = placements[index]
+                for (other in index + 1 until placements.size) {
+                    val candidate = placements[other]
+                    if (placement.stringNumber == candidate.stringNumber) return null
+                    val finger = placement.finger ?: continue
+                    val otherFinger = candidate.finger ?: continue
+                    if (finger.number == otherFinger.number && placement.fret != candidate.fret) return null
+                    val lower = if (finger.number < otherFinger.number) placement else candidate
+                    val higher = if (finger.number < otherFinger.number) candidate else placement
+                    val lowerFinger = lower.finger
+                    val higherFinger = higher.finger
+                    if (lowerFinger != null && higherFinger != null &&
+                        lower.fret > higher.fret
+                    ) return null
+                }
             }
             val shape = try {
                 HandShape(placements)
@@ -2121,7 +2146,11 @@ class BeamFingeringSolver(
          */
         private fun anchorPenalty(shape: HandShape): Int {
             if (shape.stops.isEmpty()) return 0
-            val lowest = shape.stops.minOf { it.fret }
+            var lowest = shape.stops[0].fret
+            for (index in 1 until shape.stops.size) {
+                val fret = shape.stops[index].fret
+                if (fret < lowest) lowest = fret
+            }
             return max(0, lowest - shape.position)
         }
 
@@ -2129,8 +2158,11 @@ class BeamFingeringSolver(
          * 手指编号之和（N-20）：同一个按法集合可以用 ⓵⓶⓷ 或 ⓵⓷⓸，
          * 经典指法取编号更小、连续的那组。只给 [Objective.CLASSIC_POSITIONS] 做细粒度取舍。
          */
-        private fun fingerSum(shape: HandShape): Int =
-            shape.stops.sumOf { it.finger?.number ?: 0 }
+        private fun fingerSum(shape: HandShape): Int {
+            var sum = 0
+            for (stop in shape.stops) sum += stop.finger?.number ?: 0
+            return sum
+        }
 
         /**
          * 手型相对 T-0104「单音自然手指初判」偏离的手指个数。

@@ -336,7 +336,8 @@ internal class RhythmPlan(
         }
     }
 
-    private val beamGroupById: Map<String, BeamGroupPlan> = beamGroups.associateBy { it.groupId }
+    /** 符杠组 id → 组（组 id 由 beamEntries 的 Map 唯一产生，不会重复）。 */
+    internal val beamGroupById: Map<String, BeamGroupPlan> = beamGroups.associateBy { it.groupId }
 
     /** 每列的节奏信息，按 [columns] 下标索引。没有音符的列（纯休止/空列）value=null。 */
     val columnInfo: List<ColumnRhythmInfo> = columns.mapIndexed { index, column ->

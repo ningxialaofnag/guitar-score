@@ -263,6 +263,8 @@ class HandShapeEnumerator(
         private val selected = arrayOfNulls<FretCandidate>(noteCount)
         private val shapes = ArrayList<HandShape>()
         private val seenSignatures = HashSet<Long>()
+        /** addShape 即刻用完的临时数组；一次 Search 里所有叶子依次复用，不再每个手型分配 [I。 */
+        private val fingerOfScratch = IntArray(noteCount)
 
         fun run(): List<HandShape> {
             walk(noteIndex = 0, usedStrings = 0, lowFret = 0, highFret = 0, fretMask = 0L, fretCount = 0)
@@ -415,7 +417,7 @@ class HandShapeEnumerator(
 
         /** 构造并登记手型；同一物理形态（同一签名）只保留第一次出现。 */
         private fun addShape(slots: List<IntArray>, fingers: IntArray) {
-            val fingerOf = IntArray(noteCount)
+            val fingerOf = fingerOfScratch
             for (slot in slots.indices) {
                 val finger = fingers[slot]
                 for (noteIndex in slots[slot]) fingerOf[noteIndex] = finger

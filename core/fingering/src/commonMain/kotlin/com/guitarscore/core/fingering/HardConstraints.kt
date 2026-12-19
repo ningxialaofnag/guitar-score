@@ -635,9 +635,19 @@ class HardConstraintFilter(
             "相邻事件的 onset 必须严格递增：${from.onsetMs} → ${to.onsetMs}；" +
                 "同时发声应合并成一个手型。"
         }
-        val steps = listOf(from, to)
-        val shift = assessShift(steps, 0, 1)
+        val shift = assessShift(from, to, 0, 1)
         val shiftViolations = if (shift.isFeasible) emptyList() else listOf(shiftViolation(shift))
+        // 束搜索里的相邻转移绝大多数没有延音：原来仍会为 `ties.sortedWith(compareBy(...))`
+        // 构造比较器数组，再建 HashSet 与两个空列表；分配采样里它是最大的一项。空 ties
+        // 直接返回，不改变任何字段；有延音的检查仍走下面的原路径。
+        if (ties.isEmpty()) {
+            return TransitionCheck(
+                shift = shift,
+                ties = emptyList(),
+                violations = shiftViolations,
+            )
+        }
+        val steps = listOf(from, to)
 
         val seenTies = HashSet<Pair<Int, Int?>>()
         for (tie in ties) {
@@ -695,9 +705,14 @@ class HardConstraintFilter(
         steps: List<HandShapeStep>,
         fromStep: Int,
         toStep: Int,
+    ): ShiftAssessment = assessShift(steps[fromStep], steps[toStep], fromStep, toStep)
+
+    private fun assessShift(
+        from: HandShapeStep,
+        to: HandShapeStep,
+        fromStep: Int,
+        toStep: Int,
     ): ShiftAssessment {
-        val from = steps[fromStep]
-        val to = steps[toStep]
         val available = to.onsetMs - from.onsetMs
         require(available > 0.0) {
             "相邻事件的 onset 必须严格递增：${from.onsetMs} → ${to.onsetMs}"

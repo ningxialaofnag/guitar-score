@@ -147,12 +147,14 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
         var crossedPairs = 0
         for (i in stroke.notes.indices) {
             for (j in i + 1 until stroke.notes.size) {
-                val lower = RightHandFinger.ofOrder(fingers[i])
-                val higher = RightHandFinger.ofOrder(fingers[j])
-                val bad = when {
-                    lower.isThumb && !higher.isThumb -> false // p 在低音：正确
-                    !lower.isThumb && higher.isThumb -> true // p 跳到自由指上方
-                    else -> lower.order > higher.order // 自由指倒置
+                val lower = fingers[i]
+                val higher = fingers[j]
+                // 与原来的枚举比较等价：p 在低音（p 在前）不计；自由指跑到 p 前面计；
+                // 两根自由指按序号倒置计。
+                val bad = if (lower == RightHandFinger.P.order) {
+                    false
+                } else {
+                    higher == RightHandFinger.P.order || lower > higher
                 }
                 if (bad) crossedPairs++
             }
@@ -186,14 +188,101 @@ internal class RightHandCostModel(val weights: RightHandWeights = RightHandWeigh
      * 束搜索每步最多比较几十×几十个（前状态、当前指法）组合，真正留在最优路径上的
      * 只有一条；若每个候选转移都构造 `RightHandCostDetail`、`buildString` 与用
      * `indexOfFirst` 拼说明，绝大多数工作会随落选状态一起丢掉。这里与 [cost] 共用
-     * 同一个 `evaluate`，只是不传明细容器，避免维护两套公式。
+     * 同一组代价定义，但直接累加为加权总价，不构造 `RightHandCost`/明细对象，也不
+     * 触发它的逐项校验。测试对 16,320 对转移逐位比对两种入口。
+     *
+     * 逐项值与 [evaluate] 完全一致：分工/击弦/换指/位移/交叉/轮指，求和顺序与
+     * [RightHandCost.weighted] 相同（浮点加法不重排）。
      */
     fun costTotal(
         previous: StrokeChoice?,
         current: StrokeChoice,
         melodyFingerBefore: Int = NO_MELODY_FINGER,
         cycle: List<RightHandFinger>? = null,
-    ): Double = evaluate(previous, current, melodyFingerBefore, cycle, null).weighted(weights)
+    ): Double {
+        val stroke = current.stroke
+        val notes = stroke.notes
+        val fingers = current.fingers
+        val count = notes.size
+
+        // 1) 分工。用整数指序直接查表，避免每个落选转移都装箱/校界。
+        var affinity = 0.0
+        for (index in 0 until count) {
+            affinity += affinityTable[notes[index].stringNumber][fingers[index]]
+        }
+        affinity /= count
+
+        // 2) 同弦连击 / 3) 换指搭配。前一个事件按「弦号 → 音下标」一次查表，
+        //    不再对当前每个音线性扫 previous.stroke.notes。
+        var repeatSum = 0.0
+        var alternationSum = 0.0
+        var sharedStrings = 0
+        if (previous != null) {
+            val previousFingers = previous.fingers
+            val previousByString = previous.noteIndexByString
+            for (index in 0 until count) {
+                val note = notes[index]
+                val previousIndex = previousByString[note.stringNumber]
+                if (previousIndex < 0) continue
+                sharedStrings++
+                val previousFinger = previousFingers[previousIndex]
+                val currentFinger = fingers[index]
+                if (previousFinger == currentFinger) {
+                    repeatSum += repeat(
+                        RightHandFinger.ALL[currentFinger],
+                        note.stringNumber,
+                        previous.stroke.notes[previousIndex].fret == note.fret,
+                    )
+                } else {
+                    alternationSum += alternation(
+                        RightHandFinger.ALL[previousFinger],
+                        RightHandFinger.ALL[currentFinger],
+                    )
+                }
+            }
+        }
+
+        // 4) 换弦位移。前一个事件按「手指 → 该指第一次出现的位置」一次查表，
+        //    保持原来 firstOrNull 对双拇指取前一个音位的语义。
+        var travelSum = 0.0
+        if (previous != null) {
+            val previousByFinger = previous.firstNoteIndexByFinger
+            val previousNotes = previous.stroke.notes
+            for (index in 0 until count) {
+                val previousIndex = previousByFinger[fingers[index]]
+                if (previousIndex < 0) continue
+                val previousString = previousNotes[previousIndex].stringNumber
+                val stringNumber = notes[index].stringNumber
+                if (previousString == stringNumber) continue
+                val distance = kotlin.math.abs(previousString - stringNumber)
+                travelSum += ((distance - 1).toDouble() / (MAX_STRING_DISTANCE - 1))
+                    .coerceIn(0.0, 1.0)
+            }
+        }
+
+        // 5) 指序交叉（事件内）
+        val crossed = crossed(stroke, fingers)
+
+        // 6) 轮指一致性
+        var tremolo = 0.0
+        if (cycle != null && current.melodyNoteIndex >= 0) {
+            tremolo = tremoloDeviation(
+                cycle,
+                melodyFingerBefore,
+                RightHandFinger.ALL[fingers[current.melodyNoteIndex]],
+            )
+        }
+
+        val repeat = if (sharedStrings == 0) 0.0 else repeatSum / sharedStrings
+        val alternation = if (sharedStrings == 0) 0.0 else alternationSum / sharedStrings
+        val travel = if (previous == null) 0.0 else travelSum / count
+        return weights.affinity * affinity +
+            weights.repeat * repeat +
+            weights.alternation * alternation +
+            weights.travel * travel +
+            weights.crossed * crossed +
+            weights.tremolo * tremolo
+    }
 
     private fun evaluate(
         previous: StrokeChoice?,
@@ -403,6 +492,31 @@ internal data class StrokeChoice(
     val fingers: IntArray,
     val melodyNoteIndex: Int = RightHandCostModel.NO_MELODY_FINGER,
 ) {
+
+    /**
+     * 弦号 → 本事件里的音下标（没出现为 -1，0 号位不用）。
+     *
+     * 同一事件的弦号互不相同；快速路径把每次转移里对前一事件的线性查找
+     * （`indexOfFirst`）换成这次构建、反复使用的查表。
+     */
+    internal val noteIndexByString: IntArray = IntArray(7) { -1 }.also { lookup ->
+        for (index in stroke.notes.indices) {
+            lookup[stroke.notes[index].stringNumber] = index
+        }
+    }
+
+    /**
+     * 手指序号 → 该手指在本事件里**第一次**出现的位置（没出现为 -1）。
+     *
+     * 拇指可同时落在相邻两根弦（最多两次）；位移项原来用 `firstOrNull` 取前一个
+     * 音位，这里保持同一选择。
+     */
+    internal val firstNoteIndexByFinger: IntArray = IntArray(4) { -1 }.also { lookup ->
+        for (index in fingers.indices) {
+            val finger = fingers[index]
+            if (lookup[finger] < 0) lookup[finger] = index
+        }
+    }
 
     /** 稳定签名，用于去重/平局判定与调试输出。 */
     fun signature(): String = buildString {

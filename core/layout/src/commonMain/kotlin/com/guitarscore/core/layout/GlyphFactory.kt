@@ -550,7 +550,9 @@ internal class GlyphFactory(
             } else {
                 for (group in stemGroups) {
                     val beamGroup = group.beamGroupId?.let { id ->
-                        plan.beamGroups.firstOrNull { it.groupId == id }
+                        // R123：这是每个音组一次的全表线性查找 + 字符串比较；同一
+                        // RhythmPlan 在构造时已建好 id→组 的映射，直接查表。
+                        plan.beamGroupById[id]
                     }
                     val beamedHere = beamGroup != null && beamGroup.columnIndices.all {
                         it in slice.first_column until slice.end_column

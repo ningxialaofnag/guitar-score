@@ -301,14 +301,12 @@ class RightHandAssigner(
                 },
             )
         }
-        // 状态归并：同（指法签名, 段号, 旋律手指）只留最低代价，避免无谓增长。
-        val merged = LinkedHashMap<StateKey, Node>()
-        for (node in next) {
-            val key = StateKey(node.choice.signature(), node.melodySegmentIndex, node.melodyFinger)
-            val existing = merged[key]
-            if (existing == null || node.cost < existing.cost) merged[key] = node
-        }
-        return merged.values.toList()
+        // 每个候选指法恰好生成一个状态：`enumerate` 的递归对每个音分配只产出一个
+        // 指序，同一事件内的指序字符串因此互不重复（其长度也固定等于音数）。
+        // 原先按 `(signature, 段号, 旋律手指)` 再做一次 LinkedHashMap 归并，每次
+        // 转移都要为每个候选构造签名字符串并哈希，但键从未重复；直接返回已保持
+        // 候选枚举顺序的 next，状态集合逐项不变。
+        return next
     }
 
     // ── 投影 ──────────────────────────────────────────────────────────────
@@ -490,12 +488,6 @@ class RightHandAssigner(
         /** 本事件若在轮指段内，段号；否则 [NO_SEGMENT]。 */
         val melodySegmentIndex: Int,
         /** 携带到这里的「段内上一个旋律音手指」；不在段内为 -1。 */
-        val melodyFinger: Int,
-    )
-
-    private data class StateKey(
-        val signature: String,
-        val melodySegmentIndex: Int,
         val melodyFinger: Int,
     )
 

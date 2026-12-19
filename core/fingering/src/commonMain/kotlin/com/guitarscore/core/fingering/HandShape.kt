@@ -217,41 +217,59 @@ data class HandShape(
     init {
         require(placements.isNotEmpty()) { "手型至少要有一个落位（空事件不产生手型）" }
 
-        val noteIndices = placements.map { it.noteIndex }
-        require(noteIndices == noteIndices.sorted()) {
-            "落位必须按 noteIndex 升序存放：$noteIndices"
+        // R123：这两条原先用 `map + sorted()` / `distinct()` 校验；每个合法手型在枚举里
+        // 都要构建一次，会产生大量数组与装箱临时对象。改为逐对
+        // 比较（落位 ≤ 4 个），判定与报错文本不变，也不产生临时列表/集合。
+        for (index in 1 until placements.size) {
+            require(placements[index - 1].noteIndex <= placements[index].noteIndex) {
+                "落位必须按 noteIndex 升序存放：${placements.map { it.noteIndex }}"
+            }
         }
-        require(noteIndices.distinct().size == noteIndices.size) {
-            "同一个音不能出现两次：$noteIndices"
+        for (index in 1 until placements.size) {
+            require(placements[index - 1].noteIndex != placements[index].noteIndex) {
+                "同一个音不能出现两次：${placements.map { it.noteIndex }}"
+            }
         }
 
-        val strings = placements.map { it.stringNumber }
-        require(strings.distinct().size == strings.size) {
-            "同一根弦不能有两个落位：${placements.map { it }}"
+        for (index in placements.indices) {
+            for (other in index + 1 until placements.size) {
+                require(placements[index].stringNumber != placements[other].stringNumber) {
+                    "同一根弦不能有两个落位：${placements.map { it }}"
+                }
+            }
         }
 
-        // 不变式 2：一根手指只按一个品位。
-        val fretOfFinger = LinkedHashMap<LeftFinger, Int>()
+        // 不变式 2：一根手指只按一个品位。R123：用按手指编号索引的 5 格数组代替
+        // LinkedHashMap，不产生每个合法手型一次的 Entry/Node 分配；判定不变。
+        val fretOfFinger = IntArray(5) { -1 }
         for (placement in placements) {
             val finger = placement.finger ?: continue
-            val previous = fretOfFinger[finger]
-            require(previous == null || previous == placement.fret) {
+            val previous = fretOfFinger[finger.number]
+            require(previous < 0 || previous == placement.fret) {
                 "手指 ${finger.number}（${finger.symbol}）在同一手型里按了两个不同品位：" +
-                    "$previous 品与 ${placement.fret} 品（noteIndex=${placement.noteIndex}）。" +
+                    "${if (previous < 0) "null" else previous.toString()} 品与 ${placement.fret} 品" +
+                    "（noteIndex=${placement.noteIndex}）。" +
                     "一个手指跨两个品位的按法不是横按，应被拒绝。"
             }
-            fretOfFinger[finger] = placement.fret
+            fretOfFinger[finger.number] = placement.fret
         }
 
         // 不变式 3：手指与品位同序。
-        val usedFingers = fretOfFinger.keys.sortedBy { it.number }
-        for (i in 1 until usedFingers.size) {
-            val low = usedFingers[i - 1]
-            val high = usedFingers[i]
-            require(fretOfFinger.getValue(low) <= fretOfFinger.getValue(high)) {
-                "手指与品位不同序：${low.symbol} 按 ${fretOfFinger[low]} 品，" +
-                    "${high.symbol} 按 ${fretOfFinger[high]} 品；低编号手指不得按更高的品。"
+        var previousNumber = -1
+        var previousFret = -1
+        for (number in 1..4) {
+            val fret = fretOfFinger[number]
+            if (fret < 0) continue
+            if (previousNumber >= 0) {
+                require(previousFret <= fret) {
+                    val low = LeftFinger.ofNumber(previousNumber)
+                    val high = LeftFinger.ofNumber(number)
+                    "手指与品位不同序：${low.symbol} 按 $previousFret 品，" +
+                        "${high.symbol} 按 $fret 品；低编号手指不得按更高的品。"
+                }
             }
+            previousNumber = number
+            previousFret = fret
         }
 
         // 把位与最低按弦品。
@@ -264,8 +282,8 @@ data class HandShape(
             require(position <= lowestFret) {
                 "把位 $position 不能高于最低按弦品 $lowestFret"
             }
-            val indexFret = fretOfFinger[LeftFinger.INDEX]
-            if (indexFret != null) {
+            val indexFret = fretOfFinger[LeftFinger.INDEX.number]
+            if (indexFret >= 0) {
                 require(indexFret == lowestFret) {
                     "食指参与时必须按最低的按弦品：食指 $indexFret 品，最低按弦品 $lowestFret"
                 }
