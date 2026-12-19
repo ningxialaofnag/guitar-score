@@ -75,6 +75,9 @@ import com.guitarscore.app.SOFT_FG
 import com.guitarscore.app.SUCCESS
 import com.guitarscore.app.scorePaperFor
 import com.guitarscore.app.scoreRulesFor
+import com.guitarscore.app.FingeringFallbackResult
+import com.guitarscore.app.largeScoreLayoutBudgetMs
+import com.guitarscore.app.solveFingeringWithOutlierFallback
 import com.guitarscore.app.playback.PlaybackAudio
 import com.guitarscore.app.playback.PlaybackAudioSynth
 import com.guitarscore.app.playback.PlaybackPlayer
@@ -92,6 +95,7 @@ import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.KeyMode
 import com.guitarscore.contract.LayoutMode
+import com.guitarscore.contract.LayoutOptions
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.contract.LinearEvent
@@ -371,6 +375,8 @@ internal class DirectRender(
     val solverFingering: FingeringResult,
     /** 这份排版对应的乐谱，用于比较下一次改动是音高、指法还是结构。 */
     val score: Score,
+    /** R113：solver 明确不可达、暂未排六线谱数字的音数；0 表示完整指法。 */
+    val partialFingeringNoteCount: Int = 0,
 )
 
 internal fun buildDirectRender(score: Score, previous: DirectRender? = null): DirectRender {
@@ -390,9 +396,13 @@ internal fun buildDirectRender(score: Score, previous: DirectRender? = null): Di
         unsolvable = emptyList(),
     )
     // 先排版拿页数（与曲库同一个求解预算口径：每页 400 ms），再求解指法并重排。
-    val preview = engine.build(score, timeline, empty, viewport, LayoutMode.PAGE)
+    val preview = engine.build(
+        score, timeline, empty, viewport, LayoutMode.PAGE,
+        opts = LayoutOptions(time_budget_ms = largeScoreLayoutBudgetMs(score.measures.size)),
+    )
     var solverResult: FingeringResult? = null
     var displayResult: FingeringResult = empty
+    var skippedFingeringCount = previous?.partialFingeringNoteCount ?: 0
     if (previous != null) {
         when (val kind = classifyDirectEdit(previous.score, score)) {
             DirectEditKind.FingerOnly -> {
@@ -424,15 +434,19 @@ internal fun buildDirectRender(score: Score, previous: DirectRender? = null): Di
             solveDirectFingering(score, timeline, preview.pages.size.coerceAtLeast(1))
         }.getOrNull()
         if (solved != null) {
-            solverResult = solved
-            displayResult = withManualFingering(score, solved)
+            solverResult = solved.fingering
+            displayResult = withManualFingering(score, solved.fingering)
+            skippedFingeringCount = solved.skippedLinearIndices.size
         }
     }
     val fingering = displayResult
     val layout = if (solverResult == null) {
         preview
     } else {
-        engine.build(score, timeline, fingering, viewport, LayoutMode.PAGE)
+        engine.build(
+            score, timeline, fingering, viewport, LayoutMode.PAGE,
+            opts = LayoutOptions(time_budget_ms = largeScoreLayoutBudgetMs(score.measures.size)),
+        )
     }
     val page = layout.pages.firstOrNull()
     val glyphs = ArrayList<DirectGlyph>()
@@ -529,6 +543,7 @@ internal fun buildDirectRender(score: Score, previous: DirectRender? = null): Di
         fingering = fingering,
         solverFingering = solverResult ?: empty,
         score = score,
+        partialFingeringNoteCount = skippedFingeringCount,
     )
 }
 
@@ -544,21 +559,22 @@ private fun directSolver(score: Score): FingeringSolverImpl {
     )
 }
 
-private fun solveDirectFingering(score: Score, timeline: LinearTimeline, pages: Int) =
-    run {
-        val solver = directSolver(score)
-        val kb = FingeringKnowledgeBase().load(score.tuning.tuning_id)
-        solver.solve(
-            timeline,
-            kb,
-            SolveOptions(
-                beam_width = 64,
-                max_candidates = 3,
-                time_budget_ms = 2000 * pages.coerceAtLeast(1),
-                max_shapes_per_event = 48,
-            ),
-        )
-    }
+private fun solveDirectFingering(score: Score, timeline: LinearTimeline, pages: Int): FingeringFallbackResult {
+    val solver = directSolver(score)
+    val kb = FingeringKnowledgeBase().load(score.tuning.tuning_id)
+    // R113：与曲库阅读共用同一兜底，OMR 少数不可达和弦不再让整页六线谱空白。
+    return solveFingeringWithOutlierFallback(
+        timeline = timeline,
+        kb = kb,
+        solver = solver,
+        options = SolveOptions(
+            beam_width = 64,
+            max_candidates = 3,
+            time_budget_ms = 2000 * pages.coerceAtLeast(1),
+            max_shapes_per_event = 48,
+        ),
+    )
+}
 
 // ── 局部重解：只动本簇+相邻簇 ─────────────────────────────────────────────
 
@@ -1449,6 +1465,7 @@ internal fun DirectProofreadingPanel(
                     onPrev = { stepError(-1) },
                     onNext = { stepError(1) },
                     modifier = Modifier.width(210.dp),
+                    skippedFingeringCount = render?.partialFingeringNoteCount ?: 0,
                 )
             }
         } else {
@@ -1467,6 +1484,7 @@ internal fun DirectProofreadingPanel(
                         onPrev = { stepError(-1) },
                         onNext = { stepError(1) },
                         modifier = Modifier.weight(1f),
+                        skippedFingeringCount = render?.partialFingeringNoteCount ?: 0,
                     )
                     DirectChip(
                         text = if (originalVisible) "收起原谱" else "原谱",
@@ -1934,6 +1952,7 @@ private fun DirectErrorRail(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
+    skippedFingeringCount: Int = 0,
 ) {
     Box(
         modifier = modifier
@@ -1941,7 +1960,10 @@ private fun DirectErrorRail(
             .background(CARD)
             .padding(horizontal = 8.dp, vertical = 14.dp),
     ) {
-        DirectErrorRailContent(count = count, remaining = remaining, onPrev = onPrev, onNext = onNext)
+        DirectErrorRailContent(
+            count = count, remaining = remaining, onPrev = onPrev, onNext = onNext,
+            skippedFingeringCount = skippedFingeringCount,
+        )
     }
 }
 
@@ -1952,6 +1974,7 @@ private fun DirectErrorRailContent(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
+    skippedFingeringCount: Int = 0,
 ) {
     Row(
         modifier = modifier,
@@ -1960,11 +1983,16 @@ private fun DirectErrorRailContent(
     ) {
         if (count == 0) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(SUCCESS))
+                Box(Modifier.size(8.dp).clip(CircleShape).background(if (skippedFingeringCount > 0) AMBER_DOT else SUCCESS))
                 BasicText(
-                    text = "未发现问题",
-                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SUCCESS),
+                    text = if (skippedFingeringCount > 0) "未发现谱面问题 · $skippedFingeringCount 个音无指法" else "未发现问题",
+                    style = TextStyle(
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (skippedFingeringCount > 0) AMBER_TEXT else SUCCESS,
+                    ),
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         } else {

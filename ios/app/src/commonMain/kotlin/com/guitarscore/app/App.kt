@@ -4184,14 +4184,17 @@ private fun ReaderScreen(
     var halfTurnAfter by remember(entry.id) { mutableStateOf(false) }
     // R72：从已打开着的同一首谱去原谱看再点「打开指法谱 · 第 N 页」时，ReaderScreen
     // 不会被重建；这次请求仍必须把页号切过去，而不是只靠初始 remember。应用后立刻消费。
-    LaunchedEffect(requestedStartPage) {
+    LaunchedEffect(requestedStartPage, document) {
         val requested = requestedStartPage ?: return@LaunchedEffect
-        val count = document?.pageCount ?: 0
-        pageIndex = if (count > 0) {
-            requested.coerceIn(0, count - 1)
-        } else {
-            requested.coerceAtLeast(0)
+        val current = document
+        val count = current?.pageCount ?: 0
+        if (current == null || count <= 0) {
+            // 原谱链接的页号是「原谱页」；需等 ScoreDocument 的排版映射算好再落点。
+            // 此时消费请求会丢掉映射机会，所以仅先暂设、不 onStartPageRequestApplied。
+            pageIndex = requested.coerceAtLeast(0)
+            return@LaunchedEffect
         }
+        pageIndex = current.layoutPageForOriginalPage(requested).coerceIn(0, count - 1)
         halfTurnAfter = false
         onStartPageRequestApplied()
     }
@@ -4719,6 +4722,9 @@ private fun ReaderScreen(
             val loadedPageCount = loaded.host.document.pageCount
             val clampedStartPage = if (runLanding != null) {
                 readerRunLandingPage(runLanding, loadedPageCount)
+            } else if (requestedStartPage != null) {
+                loaded.host.document.layoutPageForOriginalPage(requestedStartPage)
+                    .coerceIn(0, (loadedPageCount - 1).coerceAtLeast(0))
             } else {
                 pageIndex.coerceIn(0, (loadedPageCount - 1).coerceAtLeast(0))
             }
@@ -6250,8 +6256,13 @@ private fun ReaderScreen(
                             audioTrackName = audioTrack?.displayName,
                             hasLinkedOriginal = linkedOriginal != null,
                             linkedOriginalPage = linkedOriginal?.let { original ->
-                                original.linkedScoreForPage(pageIndex)?.let { pageIndex }
-                                    ?: original.linkedScorePage
+                                // 原谱页和排版页在密集原谱上不是一一对应；反查本页来自哪张原谱。
+                                val sourcePage = document?.originalPageForLayoutPage(pageIndex)
+                                if (sourcePage != null && original.linkedScoreForPage(sourcePage) != null) {
+                                    sourcePage
+                                } else {
+                                    original.linkedScorePage
+                                }
                             },
                             metronomeRunning = metronomeRunning,
                             onPerformance = {
@@ -6418,7 +6429,10 @@ private fun ReaderScreen(
                             )
                         }
                     }
-                    if (audioTrackRecording || (upNextVisible && upNextTitle != null) || readerNotice != null) {
+                    val partialFingeringCount = document?.partialFingeringNoteCount ?: 0
+                    if (audioTrackRecording || (upNextVisible && upNextTitle != null) ||
+                        readerNotice != null || partialFingeringCount > 0
+                    ) {
                         Column(
                             modifier = Modifier.align(Alignment.TopCenter),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -6435,6 +6449,11 @@ private fun ReaderScreen(
                                 ReaderUpNextNotice(upNextTitle)
                             }
                             readerNotice?.let { note -> ReaderBookmarkNotice(note) }
+                            if (partialFingeringCount > 0) {
+                                ReaderBookmarkNotice(
+                                    "$partialFingeringCount 个音暂时排不出指法，其余音已生成六线谱",
+                                )
+                            }
                         }
                     }
                 }

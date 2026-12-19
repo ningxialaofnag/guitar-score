@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import com.guitarscore.contract.FingeringResult
 import com.guitarscore.contract.LayoutMode
+import com.guitarscore.contract.LayoutOptions
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.contract.MODEL_VERSION
 import com.guitarscore.contract.Orientation
@@ -47,6 +48,8 @@ data class ScoreDocument(
     val noteCount: Int,
     /** 求解出的指法候选数（1..3）。 */
     val candidateCount: Int,
+    /** R113：因物理不可达而未排指法的音数（OMR 兜底）；正常谱为 0。 */
+    val partialFingeringNoteCount: Int = 0,
     /** 求解 + 排版的总耗时（毫秒，桌面测试与模拟器数字只作量级参考）。 */
     val elapsedMs: Double,
     /** 只算指法求解（束搜索）的耗时（毫秒）；T-0602 耗时分布埋点用，不含解析/排版。 */
@@ -81,12 +84,32 @@ data class ScoreDocument(
      */
     val cursorPages: IntArray,
     val cursorSystems: IntArray,
+    /**
+     * R113：整本 OMR 的「原谱第 N 页 → 排版后指法谱第几页」。
+     * R112 的强分页只保证每张原谱从新的一页开始；一面 20 多小节的密集原谱排上六线谱
+     * 数字后仍会自然溢成多张。所以原谱页码不能再直接当排版页号用（否则第 2 页会
+     * 落到排版第 2 页、看到的其实是原谱第 1 页中部）。空数组表示没有原谱分页映射。
+     */
+    val originalPageToLayoutPage: IntArray = IntArray(0),
 ) {
     val pageCount: Int get() = layout.pages.size
     val systemCount: Int get() = layout.system_count
 
     fun cursorPageOf(linearIndex: Int): Int? = cursorPages.getOrNull(linearIndex)
     fun cursorSystemOf(linearIndex: Int): Int? = cursorSystems.getOrNull(linearIndex)
+
+    /** 原谱页（0 起）对应的指法谱排版页（0 起）；没有映射时保守退回原页号。 */
+    fun layoutPageForOriginalPage(originalPage: Int): Int =
+        originalPageToLayoutPage.getOrNull(originalPage)?.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+            ?: originalPage.coerceAtLeast(0)
+
+    /** 排版第几页（0 起）当前对应原谱哪一页；中间自然溢出的页沿用最近的原谱页。 */
+    fun originalPageForLayoutPage(layoutPage: Int): Int? {
+        if (originalPageToLayoutPage.isEmpty()) return null
+        return originalPageToLayoutPage.indices.lastOrNull {
+            originalPageToLayoutPage[it] <= layoutPage
+        }
+    }
 }
 
 /**
@@ -156,7 +179,8 @@ object ScoreDocumentBuilder {
         val timeline = ScoreSemantics.expand(score)
         val solver = solverFor(score)
         val solveStarted = TimeSource.Monotonic.markNow()
-        val fingering = solve(score, timeline, solver)
+        val solved = solve(score, timeline, solver)
+        val fingering = solved.fingering
         val solveElapsedMs = solveStarted.elapsedNow().inWholeMicroseconds / 1000.0
         val layout = layout(score, timeline, fingering, annotation = annotation)
         // 行时间按记谱顺序从 tempo_map 积分（不展开反复，见 PerformanceDocument 的说明）。
@@ -174,6 +198,7 @@ object ScoreDocumentBuilder {
             timelineEventCount = timeline.events.size,
             noteCount = noteCount,
             candidateCount = fingering.candidates.size,
+            partialFingeringNoteCount = solved.skippedLinearIndices.size,
             elapsedMs = started.elapsedNow().inWholeMicroseconds / 1000.0,
             solveElapsedMs = solveElapsedMs,
             algoVersion = fingering.algo_version,
@@ -185,9 +210,13 @@ object ScoreDocumentBuilder {
             performance = performance,
             cursorPages = cursorPages,
             cursorSystems = cursorSystems,
+            originalPageToLayoutPage = originalPageToLayoutPage(score, layout),
         )
         // 没有可编辑音（空时间轴或无解）时不给会话：界面显示「不可用」而不是崩。
-        val editSession = if (timeline.events.isNotEmpty() && fingering.candidates.isNotEmpty()) {
+        // R113 兜底后仍有跳过音时也不开指法编辑：缺少 assignment 的局部分解不能假装可编辑。
+        val editSession = if (timeline.events.isNotEmpty() && fingering.candidates.isNotEmpty() &&
+            solved.skippedLinearIndices.isEmpty()
+        ) {
             runCatching { FingeringEditSession(timeline, fingering, solver) }.getOrNull()
         } else {
             null
@@ -226,6 +255,7 @@ object ScoreDocumentBuilder {
             metronomeScoreStart = metronomeScoreStart(score),
             cursorPages = cursorPages,
             cursorSystems = cursorSystems,
+            originalPageToLayoutPage = originalPageToLayoutPage(score, pageLayout),
         )
     }
 
@@ -321,7 +351,7 @@ object ScoreDocumentBuilder {
         score: Score,
         timeline: LinearTimeline,
         solver: FingeringSolverImpl,
-    ): FingeringResult {
+    ): FingeringFallbackResult {
         val kb = FingeringKnowledgeBase().load(score.tuning.tuning_id)
         // 参数取契约默认（束宽 64 / 3 候选 / 48 手型），与 score-lint 和黄金集打分同口径：
         // 同一首曲子从哪个入口解，结果必须一样。
@@ -329,10 +359,12 @@ object ScoreDocumentBuilder {
         // 求解仍只给 400 ms 时 32 小节以上的曲子会以 BudgetExceededException 整体打不开
         // （实测 2×16 小节就抛）。这里按不含指法的排版先数出页数，每页给 400 ms；
         // 仍是整曲一次求解，不切断跨页的把位连续性（分页独立求解会改变整曲结果）。
-        return solver.solve(
-            timeline,
-            kb,
-            SolveOptions(
+        // R113：OMR 的个别不可达和弦不能让整本六线谱空白；只降级这些明确无解的音。
+        return solveFingeringWithOutlierFallback(
+            timeline = timeline,
+            kb = kb,
+            solver = solver,
+            options = SolveOptions(
                 beam_width = BEAM_WIDTH,
                 max_candidates = 3,
                 time_budget_ms = solveBudgetMs(score, timeline),
@@ -391,6 +423,11 @@ object ScoreDocumentBuilder {
             fingering = fingering,
             vp = viewport,
             mode = mode,
+            // R113：契约默认 200ms 是为缩放重排定的；《八首小品合集》335 小节实测
+            // 一次整曲排版 >400ms，默认预算会让 solveBudgetMs 的预演误判成 1 页、
+            // 只给 400ms 指法预算并直接失败。这里只把整曲构建的上限按小节数放宽，
+            // 正常小曲仍不增加任何等待（预算不是 sleep）。
+            opts = LayoutOptions(time_budget_ms = largeScoreLayoutBudgetMs(score.measures.size)),
         )
     }
 }
@@ -419,3 +456,26 @@ internal fun pageBreakBeforeMeasures(score: Score): Set<Int> =
 internal fun bookPageStartMeasures(score: Score): List<Int> =
     if (score.measures.isEmpty()) emptyList()
     else (listOf(0) + pageBreakBeforeMeasures(score).filter { it in 1 until score.measures.size }.sorted())
+
+
+/**
+ * R113：用合并谱里每个原谱页首的小节下标，在真实排版结果中找回该原谱页的起始页。
+ * 原谱页内容可能自然溢出；起点所在页永远可以找到，中间新增的排版页不会让跳转错位。
+ */
+internal fun originalPageToLayoutPage(score: Score, layout: LayoutResult): IntArray {
+    val starts = bookPageStartMeasures(score)
+    if (starts.size <= 1) return IntArray(0)
+    return IntArray(starts.size) { originalIndex ->
+        val startMeasure = starts[originalIndex]
+        layout.pages.indexOfFirst { page ->
+            page.systems.any { system ->
+                system.measure_span.from <= startMeasure && startMeasure <= system.measure_span.to
+            }
+        }.takeIf { it >= 0 } ?: originalIndex
+    }
+}
+
+
+/** R113：整曲首次排版的硬上限；与耗时无关，只防止长谱被 200ms 的交互预算误杀。 */
+internal fun largeScoreLayoutBudgetMs(measureCount: Int): Int =
+    maxOf(200, measureCount.coerceAtLeast(0) * 100)
