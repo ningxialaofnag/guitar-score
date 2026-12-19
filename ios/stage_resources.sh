@@ -15,7 +15,10 @@ HOMR_SRC=${HOMR_MODELS_DIR:-$HOME/.cache/homr-venv/lib/python3.12/site-packages/
 mkdir -p "$APP/Scores" "$APP/Models" "$APP/Licenses" "$APP/TestPages"
 
 cp "$ROOT/ui/src/commonMain/resources/Bravura.otf" "$APP/Bravura.otf"
-cp "$ROOT"/core-test/golden/scores/*.musicxml "$APP/Scores/"
+# R110：随包五首示范曲已从产品移除（仅保留为 jvm 单测夹具）。每次重新建空目录，
+# 避免上一次构建留下的 Scores/*.musicxml 被增量打包继续带进安装包。
+rm -rf "$APP/Scores"
+mkdir -p "$APP/Scores"
 # 仅无头验收用：OMR_TEST_PAGE 指向一张本地扫描页，随包放进 TestPages/（不进仓库）。
 # 未设置时必须删掉上一次构建留在产物目录里的旧页，否则「常规包」会悄悄带上它。
 if [ -n "${OMR_TEST_PAGE:-}" ] && [ -f "$OMR_TEST_PAGE" ]; then

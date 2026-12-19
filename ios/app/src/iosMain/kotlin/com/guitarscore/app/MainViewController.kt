@@ -28,6 +28,7 @@ fun MainViewController(): UIViewController {
     val importChooser = LaunchArguments.parseImportChooser(arguments)
     val queueOpen = LaunchArguments.parseQueueOpen(arguments)
     val queueDemo = LaunchArguments.parseQueueDemo(arguments)
+    val recognizeOriginals = LaunchArguments.parseRecognizeOriginals(arguments)
     val importSource = LaunchArguments.parseImportSource(arguments)
     val scanDemo = LaunchArguments.parseScanDemo(arguments)
     val originalDemo = LaunchArguments.parseOriginalDemoName(arguments)
@@ -60,6 +61,7 @@ fun MainViewController(): UIViewController {
             initialImportChooser = importChooser,
             initialQueue = queueOpen,
             initialQueueDemo = queueDemo,
+            initialRecognizeOriginals = recognizeOriginals,
             initialImportSource = importSource,
             initialScanDemo = scanDemo,
             initialOriginalDemo = originalDemo,

@@ -233,6 +233,9 @@ object LaunchArguments {
     /** 调试/验收：启动直接打开空的「识别队列」页。 */
     const val QUEUE_FLAG = "--queue"
 
+    /** 调试/验收：把曲库里已经导入的原谱全部按页放入识别队列（每页一项）。 */
+    const val RECOGNIZE_ORIGINALS_FLAG = "--recognize-originals"
+
     /** 调试/验收：打开「识别队列」并展示运行中/等待/已完成/失败的固定样本。 */
     const val QUEUE_DEMO_FLAG = "--queue-demo"
 
@@ -338,6 +341,8 @@ object LaunchArguments {
     }
 
     /** 调试/验收用：`--queue` 打开空队列，`--queue-demo` 打开带四态样本的队列。 */
+    fun parseRecognizeOriginals(args: List<String>): Boolean = RECOGNIZE_ORIGINALS_FLAG in args
+
     fun parseQueueOpen(args: List<String>): Boolean =
         QUEUE_FLAG in args || QUEUE_DEMO_FLAG in args
 
@@ -468,6 +473,7 @@ fun GuitarScoreApp(
     initialImportChooser: Boolean = false,
     initialQueue: Boolean = false,
     initialQueueDemo: Boolean = false,
+    initialRecognizeOriginals: Boolean = false,
     initialImportSource: RecognitionSource? = null,
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
@@ -506,6 +512,7 @@ fun GuitarScoreApp(
             initialImportChooser = initialImportChooser,
             initialQueue = initialQueue,
             initialQueueDemo = initialQueueDemo,
+            initialRecognizeOriginals = initialRecognizeOriginals,
             initialImportSource = initialImportSource,
             initialScanDemo = initialScanDemo,
             initialOriginalDemo = initialOriginalDemo,
@@ -549,6 +556,7 @@ private fun GuitarScoreAppContent(
     initialImportChooser: Boolean = false,
     initialQueue: Boolean = false,
     initialQueueDemo: Boolean = false,
+    initialRecognizeOriginals: Boolean = false,
     initialImportSource: RecognitionSource? = null,
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
@@ -635,6 +643,7 @@ private fun GuitarScoreAppContent(
         )
     }
     var queueWorker by remember { mutableStateOf<Job?>(null) }
+    var recognizeOriginalsStarted by remember { mutableStateOf(false) }
     var queueCurrentJob by remember { mutableStateOf<Job?>(null) }
     var showQueue by remember { mutableStateOf(initialQueue || initialQueueDemo) }
     // T-0507：识别导入来源选择（文件/相册/相机）与来源错误提示。
@@ -1394,6 +1403,33 @@ private fun GuitarScoreAppContent(
         }
     }
 
+    // 真机批量验收：把库中已导入的原谱整本按页排进同一个识别队列。每页识别完成
+    // 会照常自动入库并建立该原谱页的 SourceLink，不绕过普通队列的状态机。
+    LaunchedEffect(initialRecognizeOriginals, originalEntries) {
+        if (!initialRecognizeOriginals || recognizeOriginalsStarted || originalEntries.isEmpty()) {
+            return@LaunchedEffect
+        }
+        recognizeOriginalsStarted = true
+        var updated = recognitionQueue
+        for (entry in originalEntries) {
+            val bytes = withContext(Dispatchers.Default) { originalLibrary.readBytes(entry.id) } ?: continue
+            val file = PickedRecognitionFile(entry.name, bytes)
+            val pageCount = entry.pageCount.coerceAtLeast(1)
+            for (page in 0 until pageCount) {
+                val (next, _) = updated.enqueue(
+                    file = file,
+                    pageIndex = page,
+                    pageCount = pageCount,
+                    originalId = entry.id,
+                )
+                updated = next
+            }
+        }
+        recognitionQueue = updated
+        showQueue = true
+        ensureQueueWorker()
+    }
+
     LaunchedEffect(initialOmrDemo) {
         if (initialOmrDemo) {
             when (initialOmrDemoState) {
@@ -1496,7 +1532,10 @@ private fun GuitarScoreAppContent(
         if (selectedOriginal == null) selectedOriginal = entry
     }
 
-    val allEntries = BundledLibrary.entries + userEntries
+    // R110：随包五首示范曲已从安装包移除。只列出确实带在包内的随包曲目；
+    // 没有 Scores 资源的安装包返回空表，曲库只剩用户自己的乐谱。
+    val bundledEntries = remember { BundledLibrary.installedEntries() }
+    val allEntries = bundledEntries + userEntries
     val displayEntries = applyScoreMetadataOverrides(allEntries, metadataOverrides)
     // 用户亲手填写的名称优先于自动翻译：覆盖生效期间不再用旧译文，也不发去翻译。
     val displayTranslations = translationCache.filterKeys { it !in metadataOverrides }
@@ -2572,7 +2611,7 @@ private fun GuitarScoreAppContent(
                         runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                     }
                     originalEntries = nextOriginals
-                    val remainingIds = (BundledLibrary.entries + nextUserEntries).map { it.id }.toSet() +
+                    val remainingIds = (bundledEntries + nextUserEntries).map { it.id }.toSet() +
                         nextOriginals.map { setlistOriginalMemberId(it.id) }
                     val nextSetlists = pruneSetlistScores(setlists, remainingIds)
                     if (nextSetlists != setlists) {

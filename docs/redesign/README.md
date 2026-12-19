@@ -745,8 +745,16 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-166 | P1 | R108 之后版本号仍是 R11（12 月 15 日）的 **0.1.0 (2)**。把 R108 的签名 release 装到刚插上的真机“看谱PAD”后，`设置 › 关于与许可` 和 `devicectl device info apps` 都还是 `0.1.0 2`，安装成功却与四天前的 R11 包无法区分；此外该机曲库仍留着前几轮导入的《续读两页夹具 — 教学改编》。 | `ios/host/Info.plist` 改 `CFBundleShortVersionString=0.2.0`、`CFBundleVersion=20261219`；Android `versionName=0.2.0`、`versionCode=20261219`；`AppVersion` 的 jvm/ios/android 回退值同步为 0.2.0。不改业务逻辑/偏好/数据格式。真机上先备份夹具与偏好，卸载并重装同签名包，清掉旧夹具；用户手动信任开发者。 | 改前真机：[关于页 0.1.0 (2)](assets/ios-r109-01-real-device-about-before-bump.png)；改后真机：[关于页 0.2.0 (20261219)](assets/ios-r109-03-real-device-about-020.png) → [曲库只有随包 5 首](assets/ios-r109-04-real-device-clean-five-scores.png) → [Lágrima 深色看谱](assets/ios-r109-05-real-device-reader.png) → [调音器演示浮层](assets/ios-r109-06-real-device-tuner.png) → [改指法出现 R108「右手 p」入口](assets/ios-r109-02-real-device-r108-right-hand-button.png)。`devicectl apps` 读 **0.2.0 20261219**；`jvmTest` **247 套件 / 2130 条**，Android debug 编译成功（aapt2 versionCode 20261219 / versionName 0.2.0）。**边界**：真机 UI 测试 runner 无描述文件（No Accounts），未做真机点按注入，真机截图只证明安装/启动/状态画面；见 [R109.md](R109.md)。 |
 
+### 3.94 R110 撤下随包五首，导入名曲 51 份原谱并启动逐页识别
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-167 | P0 | 随包五首示范曲被用户明确说「都是错的」，仍占着曲库「指法谱」段；同时用户 `~/Downloads/名曲100首` 的 51 个 PDF（219 页、1–13 页/本）不在系统里，无法用真实长短曲目测试原谱与指法谱对照。 | `ios/stage_resources.sh` 不再把 golden 五首拷进 App 的 `Scores/`（每次清空重建）；`BundledLibrary.installedEntries()` 只列包内确有资源的条目，App 曲库与删谱清理改用该表，jvm 测试夹具保留。按既有 hash 前缀命名把 51 个 PDF 全部写入真机 `Documents/Originals`。新增 `--recognize-originals` 调试入口：把全部原谱每页加入现有 `RecognitionQueue`，经原有识别/自动保存/SourceLink 链路逐页跑。 | 改前 [五首指法谱 + 51 原谱](assets/ios-r110-01-library-before-remove-bundled.png)；改后 [曲库只剩 51 张真实原谱](assets/ios-r110-02-library-only-real-pdfs.png) → [219 页全部入队，识别第 1 页](assets/ios-r110-03-queue-219-pages-started.png) → [已生成 7 页仍在跑](assets/ios-r110-04-queue-7-done-running.png)。真机 `Documents/Originals` 实读 51 PDF + `.links.tsv`，`Documents/Library` 随页增长；jvmTest **247 / 2130** 0 失败，强制重链 iOS release 6m20s 成功后重装成功。**进行中**：219 页尚未跑完，结果未验收，不能当可交付；见 [R110.md](R110.md)。 |
+
+
 ## 4. 下一步
 
+- R110（**撤下随包五首 + 导入 51 份真实原谱 + 启动 219 页逐页识别**：空 Scores、`installedEntries()`、hash 命名 PDF、`--recognize-originals` 全量队列、`Documents/Originals` 与 `.links.tsv` 真机实读；**识别尚在运行，未完成**）：[R110.md](R110.md)
 - R109（**真机验收 R108 + 可辨认版本 0.2.0 (20261219)**：用户主动插机后签名安装、`devicectl` 读回版本、关于/清装曲库/看谱/调音器/R108 改指法真机截图；清掉旧测试夹具；真机无法注入点击的边界写入）：[R109.md](R109.md)
 - R108（**改指法底栏右手也点按弹框选**：新增右手 p/i/m/a 弹框、`RightFinger` 日志/撤销保存重开；不改弦品左手；新增 4 条测试 + 模拟器实点）：[R108.md](R108.md)
 - R107（**校对「确认保留」不再替后来的错误放行**：确认只对当时仍原样存在的问题有效；问题改好消失后确认淘汰，拖回/重做重现需重新确认并挡保存；四条改谱路径统一收口，新增 2 条状态单测 + 真实 OMR 实拖）：[R107.md](R107.md)

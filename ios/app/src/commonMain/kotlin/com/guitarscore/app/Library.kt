@@ -74,6 +74,13 @@ object BundledLibrary {
     /** 某首曲子在包装里的相对路径：`Scores/<id>.musicxml`。 */
     fun assetPath(entry: LibraryEntry): String = "Scores/${entry.id}.musicxml"
 
+    /**
+     * 当前安装包实际携带的随包曲目。手机/平板包里不再随包 Scores，返回空表；
+     * jvm 单测仍从 classpath 读黄金集夹具，所以原有单测不受影响。
+     */
+    fun installedEntries(): List<LibraryEntry> =
+        entries.filter { readBundledAsset(assetPath(it)) != null }
+
     /** 按 id 取条目；未知 id 返回 null（调用方自己决定是 404 还是回曲库）。 */
     fun find(id: String): LibraryEntry? = entries.firstOrNull { it.id == id }
 }
