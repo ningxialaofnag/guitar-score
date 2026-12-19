@@ -1026,7 +1026,7 @@ internal fun OriginalViewerScreen(
         if (deleteConfirm) {
             LibraryDeleteConfirmDialog(
                 title = "删除这份原谱？",
-                message = "将删除原谱「$displayName」及它与指法谱的链接；已生成的指法谱保留。",
+                message = "将删除原谱「$displayName」及它与指法谱的链接；这份原谱的识别进度与暂存结果也会清除，已生成的指法谱保留。",
                 onCancel = { deleteConfirm = false },
                 onDelete = {
                     deleteConfirm = false

@@ -1446,6 +1446,11 @@ private fun GuitarScoreAppContent(
                     }
                     scoreId = imported.id
                 } else {
+                    // R129：原谱在识别途中被删时，旧任务不允许把结果再写回页缓存。
+                    // 这是删除入口之外的兜底；正常删除会先取消并等待当前 worker。
+                    check(withContext(Dispatchers.Default) { originalLibrary.entry(originalId) != null }) {
+                        "原谱已删除，取消保存识别结果"
+                    }
                     val savedPage = withContext(Dispatchers.Default) {
                         library.writeRecognitionPage(originalId, job.pageIndex, model.score)
                     }
@@ -1519,6 +1524,24 @@ private fun GuitarScoreAppContent(
                 }
             }
             queueWorker = null
+        }
+    }
+
+    /**
+     * R129：删除原谱的共用步骤。先把属于它的任务从队列摘掉，再取消并等待在途 worker，
+     * 最后才删原谱与隐藏页缓存——这样 worker 来不及在清理之后又写回一页 rqp-。
+     * 只删这本书的识别任务；其它书的队列与已经生成的整本指法谱保持不动。
+     */
+    suspend fun deleteOriginalAndRecognitionProgress(originalId: String) {
+        val runningThisOriginal = recognitionQueue.running?.originalId == originalId
+        recognitionQueue = recognitionQueue.withoutOriginal(originalId)
+        if (runningThisOriginal) {
+            queueCurrentJob?.cancel()
+            queueCurrentJob?.join()
+        }
+        withContext(Dispatchers.Default) {
+            originalLibrary.delete(originalId)
+            library.clearRecognitionPagesFor(originalId)
         }
     }
 
@@ -2968,7 +2991,7 @@ private fun GuitarScoreAppContent(
             onDeleteOriginal = { original ->
                 libraryError = null
                 scope.launch {
-                    withContext(Dispatchers.Default) { originalLibrary.delete(original.id) }
+                    deleteOriginalAndRecognitionProgress(original.id)
                     val nextOriginals = withContext(Dispatchers.Default) {
                         runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                     }
@@ -3736,7 +3759,7 @@ private fun GuitarScoreAppContent(
                     onDelete = {
                         libraryError = null
                         scope.launch {
-                            withContext(Dispatchers.Default) { originalLibrary.delete(original.id) }
+                            deleteOriginalAndRecognitionProgress(original.id)
                             val nextOriginals = withContext(Dispatchers.Default) {
                                 runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                             }

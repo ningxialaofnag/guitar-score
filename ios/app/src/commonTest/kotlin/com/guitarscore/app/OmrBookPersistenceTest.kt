@@ -91,4 +91,24 @@ class OmrBookPersistenceTest {
         assertEquals(1, library.readRecognitionPage(originalId, 0)!!.measures.size)
         assertTrue(library.readRecognitionPage(originalId, 1) != null)
     }
+
+    @Test
+    fun clearingAnOriginalsRecognitionPagesLeavesOtherBooksGeneratedScoreAndNonPageFiles() {
+        val store = BookMemoryStore()
+        val library = UserLibrary(store)
+        val other = "abcdef0123456789-other"
+        assertTrue(library.writeRecognitionPage(originalId, 0, parsedPage("E")))
+        assertTrue(library.writeRecognitionPage(originalId, 13, parsedPage("A")))
+        assertTrue(library.writeRecognitionPage(other, 0, parsedPage("E")))
+        assertTrue(store.write("mx-book-$originalId", byteArrayOf(1, 2, 3)))
+        assertTrue(store.write("rqp-$originalId-not-a-page", byteArrayOf(4)))
+
+        assertEquals(2, library.clearRecognitionPagesFor(originalId))
+        assertNull(library.readRecognitionPage(originalId, 0))
+        assertNull(library.readRecognitionPage(originalId, 13))
+        assertNotNull(library.readRecognitionPage(other, 0), "同前缀的另一本原谱不能被误清")
+        assertTrue(store.files.containsKey("mx-book-$originalId"), "已生成的整本指法谱保留")
+        assertTrue(store.files.containsKey("rqp-$originalId-not-a-page"), "非纯数字页号不是页缓存")
+        assertEquals(0, library.clearRecognitionPagesFor("../bad"))
+    }
 }

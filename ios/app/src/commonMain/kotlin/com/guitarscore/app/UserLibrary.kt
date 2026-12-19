@@ -101,6 +101,24 @@ class UserLibrary(private val store: UserScoreStore) {
     }
 
     /**
+     * R129：删除原谱时清掉它的全部隐藏页缓存。这里按 id 的前缀扫描，不依赖页数：
+     * 归档被整理/换页后旧页号可能比当前页数多，也可以把残留一次清干净。
+     * 只认「rqp-<原谱 id>-<十进制页号>」，不会碰到同前缀的原谱或它生成的整本指法谱。
+     */
+    fun clearRecognitionPagesFor(originalId: String): Int {
+        if (!isSafeScoreId(originalId)) return 0
+        val prefix = "$RECOGNITION_PAGE_SCORE_PREFIX$originalId-"
+        var removed = 0
+        for (id in store.list()) {
+            if (!id.startsWith(prefix)) continue
+            val page = id.removePrefix(prefix)
+            if (page.isEmpty() || page.any { it !in '0'..'9' }) continue
+            if (store.delete(id)) removed += 1
+        }
+        return removed
+    }
+
+    /**
      * 导入一份 MusicXML。先解析成功才写入——坏文件不占位置。
      * 同一份字节重复导入得到同一 score_id（内容哈希），覆盖写入（幂等）。
      * 解析失败抛 [com.guitarscore.contract.ParseException]；写不进去抛 [IllegalStateException]。

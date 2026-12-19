@@ -196,4 +196,25 @@ class RecognitionQueueTest {
         assertTrue(queue.jobs.all { it.file.bytes.isEmpty() })
         assertTrue(queue.jobs.any { it.message?.contains("五线谱") == true })
     }
+
+    @Test
+    fun removingAnOriginalDropsEveryStageButKeepsOtherBooksAndStandaloneJobs() {
+        var queue = RecognitionQueue<String>()
+        queue = queue.enqueue(file(), 0, 2, "original-a").first
+        queue = queue.enqueue(file(), 1, 2, "original-a").first
+        queue = queue.enqueue(file("other.pdf"), 0, 1, "original-b").first
+        queue = queue.enqueue(file("standalone.pdf"), 0, 1).first
+        val started = queue.startNext()
+        val job = assertNotNull(started.second)
+        queue = started.first.complete(job.id, "result", "mx-book-original-a", attempt = job.attempt)
+
+        val next = queue.withoutOriginal("original-a")
+        assertEquals(2, next.jobs.size)
+        assertTrue(next.jobs.none { it.originalId == "original-a" })
+        assertEquals(setOf("other.pdf", "standalone.pdf"), next.jobs.map { it.file.name }.toSet())
+        assertEquals(2, next.queuedCount)
+        assertNull(next.running)
+        assertEquals(next, next.withoutOriginal(""))
+        assertEquals(next, next.withoutOriginal("not-present"))
+    }
 }

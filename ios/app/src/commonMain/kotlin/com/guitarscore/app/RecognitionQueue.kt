@@ -225,6 +225,17 @@ data class RecognitionQueue<T>(
             it.status == RecognitionJobStatus.QUEUED || it.status == RecognitionJobStatus.RUNNING
         },
     )
+
+    /**
+     * R129：原谱被删除时，把只属于它的排队、在跑、已完成和失败页都从队列拿掉。
+     * 已完成任务仍带着已删除的 originalId / 整本 scoreId，不能继续留在队列页里当入口；
+     * 其它原谱与未归属任何原谱的临时识别任务不受影响。
+     */
+    fun withoutOriginal(originalId: String): RecognitionQueue<T> {
+        if (originalId.isEmpty()) return this
+        val remaining = jobs.filterNot { it.originalId == originalId }
+        return if (remaining.size == jobs.size) this else copy(jobs = remaining)
+    }
 }
 
 private val noteProgress = Regex("识别音符\\s+(\\d+)/(\\d+)")
