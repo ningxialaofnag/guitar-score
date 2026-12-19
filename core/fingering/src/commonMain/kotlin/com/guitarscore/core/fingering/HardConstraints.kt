@@ -356,6 +356,32 @@ data class ShiftAssessment(
 }
 
 /**
+ * R127：束搜索内层重复使用的换把评估草稿。
+ *
+ * [ShiftAssessment] 是带 17 项构造校验的公开 data class，硬书一次求解要评估约
+ * 136 万次转移。那些转移是顺序执行的，不需要每次新分配一个不可变对象；这里用调用方
+ * 自己的草稿接收同样的数值。只给 [HardConstraintFilter.assessTransitionInto] /
+ * [SoftCostModel] 的束搜索快路使用，公开入口仍返回完整的 [ShiftAssessment]。
+ */
+internal class ShiftScout {
+    var fromPosition: Int = 0
+    var toPosition: Int = 0
+    var effectiveFromFret: Int = 0
+    var effectiveToFret: Int = 0
+    var fretDistance: Int = 0
+    var availableMs: Double = 0.0
+    var requiredMs: Double = 0.0
+    var ratio: Double = 0.0
+    var maxAllowedRatio: Double = 0.0
+    var barreInvolved: Boolean = false
+    var isFeasible: Boolean = false
+    var isLargeJump: Boolean = false
+    var largeJumpFrets: Int = 0
+    var exceedsMaxJump: Boolean = false
+    var handAnchored: Boolean = false
+}
+
+/**
  * 一条延音的检查结果（可解释分项）。
  *
  * @property fromStep 源事件（0 基）。
@@ -696,6 +722,20 @@ class HardConstraintFilter(
     )
 
     /**
+     * R127：与 [assessTransition] 数值完全相同，但把结果写进调用方复用的 [ShiftScout]，
+     * 不分配 [ShiftAssessment]、不跑它的 17 条构造校验。只用于顺序执行的束搜索内层。
+     */
+    internal fun assessTransitionInto(
+        fromShape: HandShape,
+        fromOnsetMs: Double,
+        toShape: HandShape,
+        toOnsetMs: Double,
+        out: ShiftScout,
+    ) {
+        assessShiftInto(fromShape, fromOnsetMs, toShape, toOnsetMs, out)
+    }
+
+    /**
      * 批量过滤：保留硬约束违反 = 0 的序列，拒绝其余，保持输入顺序。
      *
      * 这是验收里「过滤后没有一条违反硬约束」的入口；T-0203 也可以在搜索节点上直接用
@@ -740,6 +780,36 @@ class HardConstraintFilter(
         fromStep: Int,
         toStep: Int,
     ): ShiftAssessment {
+        val scout = ShiftScout()
+        assessShiftInto(fromShape, fromOnsetMs, toShape, toOnsetMs, scout)
+        return ShiftAssessment(
+            fromStep = fromStep,
+            toStep = toStep,
+            fromPosition = scout.fromPosition,
+            toPosition = scout.toPosition,
+            effectiveFromFret = scout.effectiveFromFret,
+            effectiveToFret = scout.effectiveToFret,
+            fretDistance = scout.fretDistance,
+            availableMs = scout.availableMs,
+            requiredMs = scout.requiredMs,
+            ratio = scout.ratio,
+            maxAllowedRatio = scout.maxAllowedRatio,
+            barreInvolved = scout.barreInvolved,
+            isFeasible = scout.isFeasible,
+            isLargeJump = scout.isLargeJump,
+            largeJumpFrets = scout.largeJumpFrets,
+            exceedsMaxJump = scout.exceedsMaxJump,
+            handAnchored = scout.handAnchored,
+        )
+    }
+
+    private fun assessShiftInto(
+        fromShape: HandShape,
+        fromOnsetMs: Double,
+        toShape: HandShape,
+        toOnsetMs: Double,
+        out: ShiftScout,
+    ) {
         val available = toOnsetMs - fromOnsetMs
         require(available > 0.0) {
             "相邻事件的 onset 必须严格递增：$fromOnsetMs → $toOnsetMs"
@@ -759,25 +829,21 @@ class HardConstraintFilter(
         val ratio = required / available
         val anchored = fromShape.stops.isNotEmpty() && toShape.stops.isNotEmpty()
         val exceedsMaxJump = anchored && distance > config.largeJumpFrets
-        return ShiftAssessment(
-            fromStep = fromStep,
-            toStep = toStep,
-            fromPosition = fromPosition,
-            toPosition = toPosition,
-            effectiveFromFret = effectiveFrom,
-            effectiveToFret = effectiveTo,
-            fretDistance = distance,
-            availableMs = available,
-            requiredMs = required,
-            ratio = ratio,
-            maxAllowedRatio = config.maxShiftRatio,
-            barreInvolved = barreInvolved,
-            isFeasible = ratio <= config.maxShiftRatio && !exceedsMaxJump,
-            isLargeJump = distance >= config.largeJumpFrets,
-            largeJumpFrets = config.largeJumpFrets,
-            exceedsMaxJump = exceedsMaxJump,
-            handAnchored = anchored,
-        )
+        out.fromPosition = fromPosition
+        out.toPosition = toPosition
+        out.effectiveFromFret = effectiveFrom
+        out.effectiveToFret = effectiveTo
+        out.fretDistance = distance
+        out.availableMs = available
+        out.requiredMs = required
+        out.ratio = ratio
+        out.maxAllowedRatio = config.maxShiftRatio
+        out.barreInvolved = barreInvolved
+        out.isFeasible = ratio <= config.maxShiftRatio && !exceedsMaxJump
+        out.isLargeJump = distance >= config.largeJumpFrets
+        out.largeJumpFrets = config.largeJumpFrets
+        out.exceedsMaxJump = exceedsMaxJump
+        out.handAnchored = anchored
     }
 
     private fun shiftViolation(shift: ShiftAssessment): HardConstraintViolation {

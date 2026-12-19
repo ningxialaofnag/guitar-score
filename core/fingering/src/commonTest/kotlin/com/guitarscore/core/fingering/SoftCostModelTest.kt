@@ -521,6 +521,52 @@ class SoftCostModelTest {
     }
 
     @Test
+    fun reusableShiftScoutMatchesTheImmutableTransitionPath() {
+        // R127：束搜索快路用同一个 ShiftScout 填换把数值，不能再建 136 万个
+        // ShiftAssessment；必须与公开路径逐字段、逐位相同（含趋势代价）。
+        val from = t0201Step(singleNoteShape(2, 1), onsetMs = 0.0)
+        val to = t0201Step(singleNoteShape(2, 4), onsetMs = 500.0)
+        val assessment = model.hardConstraints.assessTransition(
+            from.shape, from.onsetMs, to.shape, to.onsetMs,
+        )
+        val scout = ShiftScout()
+        model.hardConstraints.assessTransitionInto(
+            from.shape, from.onsetMs, to.shape, to.onsetMs, scout,
+        )
+        assertEquals(assessment.fromPosition, scout.fromPosition)
+        assertEquals(assessment.toPosition, scout.toPosition)
+        assertEquals(assessment.effectiveFromFret, scout.effectiveFromFret)
+        assertEquals(assessment.effectiveToFret, scout.effectiveToFret)
+        assertEquals(assessment.fretDistance, scout.fretDistance)
+        assertEquals(assessment.availableMs, scout.availableMs)
+        assertEquals(assessment.requiredMs, scout.requiredMs)
+        assertEquals(assessment.ratio, scout.ratio)
+        assertEquals(assessment.maxAllowedRatio, scout.maxAllowedRatio)
+        assertEquals(assessment.barreInvolved, scout.barreInvolved)
+        assertEquals(assessment.isFeasible, scout.isFeasible)
+        assertEquals(assessment.isLargeJump, scout.isLargeJump)
+        assertEquals(assessment.largeJumpFrets, scout.largeJumpFrets)
+        assertEquals(assessment.exceedsMaxJump, scout.exceedsMaxJump)
+        assertEquals(assessment.handAnchored, scout.handAnchored)
+
+        val trend = PhraseTrendContext(PhraseTrendKind.UP, 0.8, 1.0)
+        val immutable = model.evaluateTransitionTotalShapes(
+            from.shape, from.onsetMs, to.shape, to.onsetMs, assessment, trend = trend,
+        )
+        val reusable = model.evaluateTransitionTotalShapesWithScout(
+            from.shape, to.shape, scout, trend = trend,
+        )
+        assertEquals(immutable, reusable, 0.0)
+
+        val infeasible = t0201Step(singleNoteShape(2, 12), onsetMs = 1.0)
+        model.hardConstraints.assessTransitionInto(
+            from.shape, from.onsetMs, infeasible.shape, infeasible.onsetMs, scout,
+        )
+        assertFalse(scout.isFeasible)
+        assertTrue(scout.exceedsMaxJump)
+    }
+
+    @Test
     fun fallbackRulesStillProduceFiniteCosts() {
         val fallback = SoftCostRulesLoader.loadYaml("")
         assertTrue(fallback.isFallback)

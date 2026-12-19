@@ -64,18 +64,42 @@ class RightHandConsistency {
         // 所有音，硬书 4804 音 × 3 候选的多轮后置检查因此做了大量无用的跨弦比较。
         // 桶内仍保持输入顺序，违规的次序与逐条全表扫描完全一致。
         val allNotes = input.strokes.flatMap { it.notes }
-        val stoppedByString = Array<MutableList<RightHandNote>?>(7) { null }
-        for (note in allNotes) {
+        // R127：同弦扫描里原来逐对做 noteId 字符串比较；硬书的 noteId 共享较长前缀，
+        // 这段比较在 JFR 里占了整次求解的 4% 采样。先把每个不同的 noteId 编号一次，
+        // 内层只比整数。编号仍按 noteId（不是 linearIndex），所以反复出现同一 noteId
+        // 时「跳过自身」的语义和违规顺序都不变。
+        val noteCodeById = HashMap<String, Int>(allNotes.size)
+        val noteCodes = IntArray(allNotes.size)
+        for (index in allNotes.indices) {
+            val id = allNotes[index].noteId
+            val code = noteCodeById[id]
+            if (code != null) {
+                noteCodes[index] = code
+            } else {
+                val next = noteCodeById.size
+                noteCodeById[id] = next
+                noteCodes[index] = next
+            }
+        }
+        // 桶里存 allNotes 的下标，既保持原来「按输入顺序」的违规顺序，也能在扫描中
+        // 用同一份 noteCodes 做 O(1) 的整数等价判断。
+        val stoppedByString = Array<MutableList<Int>?>(7) { null }
+        for (index in allNotes.indices) {
+            val note = allNotes[index]
             if (note.isOpenString) continue
             val bucket = stoppedByString[note.stringNumber]
-                ?: ArrayList<RightHandNote>().also { stoppedByString[note.stringNumber] = it }
-            bucket += note
+                ?: ArrayList<Int>().also { stoppedByString[note.stringNumber] = it }
+            bucket += index
         }
-        for (open in allNotes) {
+        for (openIndex in allNotes.indices) {
+            val open = allNotes[openIndex]
             if (!open.isOpenString) continue
             val candidates = stoppedByString[open.stringNumber] ?: continue
-            for (other in candidates) {
-                if (other.noteId == open.noteId) continue
+            val openCode = noteCodes[openIndex]
+            for (candidateIndex in candidates.indices) {
+                val otherIndex = candidates[candidateIndex]
+                if (noteCodes[otherIndex] == openCode) continue
+                val other = allNotes[otherIndex]
                 if (!overlaps(open, other)) continue
                 violations += RightHandViolation(
                     code = RightHandViolation.OPEN_STRING_CONFLICT,

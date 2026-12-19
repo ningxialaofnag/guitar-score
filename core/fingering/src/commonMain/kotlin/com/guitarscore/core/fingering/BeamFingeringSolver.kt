@@ -697,6 +697,9 @@ class BeamFingeringSolver(
         /** F-06：手型数超过 `maxShapesPerEvent` 而被截断的事件数。 */
         private var shapesCappedEvents: Int = 0
 
+        /** R127：单线程束搜索复用的换把草稿，避免每个候选转移分配 ShiftAssessment。 */
+        private val shiftScout = ShiftScout()
+
         fun execute(): FingeringSearchResult {
             val startMark = TimeSource.Monotonic.markNow()
             val unsolvable = mutableListOf<UnsolvableNote>()
@@ -1386,19 +1389,18 @@ class BeamFingeringSolver(
                                 if (cached < 0.0) continue
                                 stepCost = cached
                             } else {
-                                val shift = hardConstraints.assessTransition(
-                                    node.shape, parentChord.onsetMs, effective, chord.onsetMs,
+                                val shift = shiftScout
+                                hardConstraints.assessTransitionInto(
+                                    node.shape, parentChord.onsetMs, effective, chord.onsetMs, shift,
                                 )
                                 if (!shift.isFeasible) {
                                     transitionCache[cacheIndex] = -1.0
                                     continue
                                 }
-                                stepCost = costModel.evaluateTransitionTotalShapes(
+                                stepCost = costModel.evaluateTransitionTotalShapesWithScout(
                                     fromShape = node.shape,
-                                    fromOnsetMs = parentChord.onsetMs,
                                     toShape = effective,
-                                    toOnsetMs = chord.onsetMs,
-                                    assessment = shift,
+                                    shift = shift,
                                     voiceLinks = voiceLinks,
                                     fromContext = contextAt(node.step),
                                     toContext = contextAt(stepIndex),
@@ -1408,16 +1410,17 @@ class BeamFingeringSolver(
                                 transitionCache[cacheIndex] = stepCost
                             }
                         } else {
-                            val shift = hardConstraints.assessTransition(
-                                node.shape, parentChord.onsetMs, effective, chord.onsetMs,
+                            val shift = shiftScout
+                            hardConstraints.assessTransitionInto(
+                                node.shape, parentChord.onsetMs, effective, chord.onsetMs, shift,
                             )
-                            if (!shift.isFeasible) continue
-                            stepCost = costModel.evaluateTransitionTotalShapes(
+                            if (!shift.isFeasible) {
+                                continue
+                            }
+                            stepCost = costModel.evaluateTransitionTotalShapesWithScout(
                                 fromShape = node.shape,
-                                fromOnsetMs = parentChord.onsetMs,
                                 toShape = effective,
-                                toOnsetMs = chord.onsetMs,
-                                assessment = shift,
+                                shift = shift,
                                 voiceLinks = voiceLinks,
                                 fromContext = contextAt(node.step),
                                 toContext = contextAt(stepIndex),

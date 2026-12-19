@@ -224,6 +224,15 @@ data class HandShape(
      */
     val signature: String = buildSignature(barre, stops, openPlacements)
 
+    /**
+     * R127：物理签名的无分配等价键。每根弦 8 位：0 没有落位，1 空弦，否则
+     * `(品 << 3) | (手指号 - 1)`（合法按弦品 1..19、手指 1..4，最小值 8，不会与
+     * 空弦的 1 冲突）。它与 [signature] 等价，但不含音名/音序，也不构造字符串。
+     *
+     * 只用于本模块内的缓存查找；不是 `hand_shape_id`，不出现在契约里。
+     */
+    internal val physicalKey: Long = buildPhysicalKey(placements)
+
     init {
         require(placements.isNotEmpty()) { "手型至少要有一个落位（空事件不产生手型）" }
 
@@ -491,6 +500,20 @@ data class HandShape(
                     append('.').append(stringNumber)
                 }
             }
+        }
+
+        private fun buildPhysicalKey(placements: List<FingerPlacement>): Long {
+            var key = 0L
+            for (index in placements.indices) {
+                val placement = placements[index]
+                val value = if (placement.isOpen) {
+                    1L
+                } else {
+                    ((placement.fret shl 3) or ((placement.finger?.number ?: 1) - 1)).toLong()
+                }
+                key = key or (value shl ((placement.stringNumber - 1) * 8))
+            }
+            return key
         }
     }
 }

@@ -850,9 +850,16 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 
 > R126 量法更正：R125 的「2.40 秒」是 XCUITest `waitForExistence` 的查询返回时间，不等于首帧；同口径改动前首帧为 1.523 秒。以后测首屏等待用进程内 `withFrameNanos` 墙钟或录屏帧，不用 1 秒轮询差。
 
+### 3.110 R127 束搜索改物理键缓存、复用换把草稿：JVM −7.1%，首帧 1.324 秒
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-185 | P1 | R126 后硬书普通看谱首帧中位 1.383 秒，约 1.04 秒仍在束搜索。JFR 显示 `HardConstraintFilter.assessShiftRaw` 与 `ShiftAssessment` 构造占分配 12.7–13.0%；一次硬书求解评估 1,363,740 次转移（872,620 可行、491,120 不可行），每次新建带 17 条 `require` 的 17 字段 data class。五张 `SoftCostModel` 缓存又以 `HandShape.signature` String 为键，JFR 里 String.hashCode / HashMap.getNode / String.equals 合计占大量采样；右手一致性检查逐对比较长 noteId 字符串。 | `HandShape.physicalKey` 为 6×8 位无分配物理键（0 缺位、1 空弦、否则品与手指）；`ShapeValueCache` 用 LongArray 开放寻址替换五张 HashMap<String,…>。`ShiftScout` 草稿复用：`assessTransitionInto` 填同一组值，`evaluateTransitionTotalShapesWithScout` 直接读无明细数值；`shiftCostTotal`/`trendCostTotal` 与公开 ShiftAssessment 路径同公式，公开 API 保留。右手一致性检查先把 noteId 编号成 Int 再比。 | 同进程 JVM 硬书 `buildEditHost` 中位 **445.079→413.510 ms（−7.1%）**；JFR 分配采样权重 11.15→9.31GB；release 模拟器五次真实点卡首帧 **1335 / 1316 / 1343 / 1324 / 1309ms，中位 1324ms**（R126 1383ms，−59ms/−4.3%）；XCUITest 查询 1.415 秒仍受 1 秒轮询影响，不当成绩；快照 1,189,910 B / SHA `11292e…2eb7` 不变，去状态栏截图与 R126 0 px；全仓 **256 套件 / 2172 条** 0 失败、视觉 33/33、Android 编译通过；见 [R127.md](R127.md)。 |
+
 
 ## 4. 下一步
 
+- R127（**手型缓存改 48 位物理键、束搜索复用换把草稿、右手 noteId 编号**：JVM 硬书 `buildEditHost` 中位 445.079→413.510ms（−7.1%）；release 模拟器五次首帧中位 1.383→1.324 秒（−59ms/−4.3%），XCUITest 查询 1.415 秒跨 1 秒轮询边界；快照 SHA/去状态栏截图 0 差异；256 套件 / 2172 条 0 失败、视觉 33/33；见 [R127.md](R127.md)）
 - R126（**演奏模式排版延迟到首次读取，首帧后后台预热**：点卡→Content 首帧 1.523→1.383 s（中位，−140ms/−9.2%），直接移出首帧的演奏排版 112ms；XCUITest 2.401→1.413 s 跨 1 秒轮询边界不当成绩；演奏模式实测 261 行正常；255/2168、视觉 33/33；见 [R126.md](R126.md)）
 - R125（**只读展示不重建逐音代价说明，热路径去掉捕获闭包、装箱与 Iterator**：JVM 硬书 `buildEditHost` 中位 628.9→539.8 ms（−14.2%）；**模拟器 release 五次冷开 2.402 s，R124 2.399 s，没有用户可见加速**；快照 SHA、裁状态栏截图 0 差异；全仓 255/2168 0 失败；见 [R125.md](R125.md)）
 - R124（**束搜索去掉每转移包装对象、装箱比较器与手型临时表**：HandShape 单趟派生/稳定签名，转移扁平 DoubleArray 缓存，比较器共用，raw shape/onset 快路；硬书真实点卡 3.39→2.40 s，快 29.3%；快照 SHA/去状态栏截图 0 差异；全仓 255/2167 0 失败；**2.40 s 仍不快**；见 [R124.md](R124.md)）

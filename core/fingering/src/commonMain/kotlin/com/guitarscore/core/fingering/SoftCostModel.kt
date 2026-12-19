@@ -113,10 +113,12 @@ class SoftCostModel(
      * 注意只缓存不依赖音高/泛音标记的量；空弦替代判断涉及 candidate.midi 与谐波，
      * 不放进这里，避免相同弦品签名但不同泛音语义的落位互相污染。
      */
-    private val tensionCostCache = HashMap<String, TensionCost>()
-    private val fingerStateCache = HashMap<String, FingerStates>()
-    private val commonPatternTotalCache = HashMap<String, Double>()
-    private val usedStringsMaskCache = HashMap<String, Int>()
+    // R127：键从物理签名字符串换成同值的 48 位 physicalKey；查找不再对每个新字符串
+    // 算 hashCode、比较内容或装箱 Long。缓存内容和失效方式与 R125 完全一致。
+    private val tensionCostCache = ShapeValueCache<TensionCost>()
+    private val fingerStateCache = ShapeValueCache<FingerStates>()
+    private val commonPatternTotalCache = ShapeValueCache<Double>()
+    private val usedStringsMaskCache = ShapeValueCache<Int>()
 
     /**
      * R122：束搜索里同一个目标手型会在同一事件/语境下被每个前驱手型反复评估
@@ -126,24 +128,37 @@ class SoftCostModel(
      * 生成明细。语境对象按不可变使用。
      */
     private var openStringContextOwner: SoftCostEventContext? = null
-    private val openStringCostCache = HashMap<String, Double>()
+    private val openStringCostCache = ShapeValueCache<Double>()
 
-    private fun tensionOf(shape: HandShape): TensionCost =
-        tensionCostCache.getOrPut(shape.signature) { tensionModel.costOf(shape) }
+    private fun tensionOf(shape: HandShape): TensionCost {
+        val key = shape.physicalKey
+        val cached = tensionCostCache.get(key)
+        if (cached != null) return cached
+        val computed = tensionModel.costOf(shape)
+        tensionCostCache.put(key, computed)
+        return computed
+    }
 
-    private fun commonPatternCostTotal(shape: HandShape): Double =
-        commonPatternTotalCache.getOrPut(shape.signature) {
-            commonPatternCost(tensionOf(shape), shape, null)
-        }
+    private fun commonPatternCostTotal(shape: HandShape): Double {
+        val key = shape.physicalKey
+        val cached = commonPatternTotalCache.get(key)
+        if (cached != null) return cached
+        val computed = commonPatternCost(tensionOf(shape), shape, null)
+        commonPatternTotalCache.put(key, computed)
+        return computed
+    }
 
     private fun openStringCostTotal(shape: HandShape, context: SoftCostEventContext): Double {
         if (openStringContextOwner !== context) {
             openStringContextOwner = context
             openStringCostCache.clear()
         }
-        return openStringCostCache.getOrPut(shape.signature) {
-            openStringCost(shape, context, null)
-        }
+        val key = shape.physicalKey
+        val cached = openStringCostCache.get(key)
+        if (cached != null) return cached
+        val computed = openStringCost(shape, context, null)
+        openStringCostCache.put(key, computed)
+        return computed
     }
 
     /**
@@ -464,6 +479,69 @@ class SoftCostModel(
             "传入的 ShiftAssessment 目标把位 ${assessment.toPosition} 与手型 " +
                 "${toShape.position} 不一致"
         }
+        return transitionTotalCore(
+            fromShape = fromShape,
+            toShape = toShape,
+            shiftDistance = assessment.fretDistance,
+            shiftRatio = assessment.ratio,
+            shiftIsLargeJump = assessment.isLargeJump,
+            shiftLargeJumpFrets = assessment.largeJumpFrets,
+            shiftEffectiveFrom = assessment.effectiveFromFret,
+            shiftEffectiveTo = assessment.effectiveToFret,
+            voiceLinks = voiceLinks,
+            fromContext = fromContext,
+            toContext = toContext,
+            trend = trend,
+            openStringContext = openStringContext,
+        )
+    }
+
+    /**
+     * R127：与 [evaluateTransitionTotalShapes] 数值相同，但直接读束搜索复用的
+     * [ShiftScout]，不再构造带校验的 [ShiftAssessment]。调用方已持有同一个
+     * [HardConstraintFilter] 的配置并用 [HardConstraintFilter.assessTransitionInto]
+     * 填好草稿；这里只计算软代价，不再重复要求源/目标把位对齐。
+     */
+    internal fun evaluateTransitionTotalShapesWithScout(
+        fromShape: HandShape,
+        toShape: HandShape,
+        shift: ShiftScout,
+        voiceLinks: List<VoiceLink> = emptyList(),
+        fromContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        toContext: SoftCostEventContext = SoftCostEventContext.NONE,
+        trend: PhraseTrendContext? = null,
+        openStringContext: OpenStringRouteContext? = null,
+    ): Double = transitionTotalCore(
+        fromShape = fromShape,
+        toShape = toShape,
+        shiftDistance = shift.fretDistance,
+        shiftRatio = shift.ratio,
+        shiftIsLargeJump = shift.isLargeJump,
+        shiftLargeJumpFrets = shift.largeJumpFrets,
+        shiftEffectiveFrom = shift.effectiveFromFret,
+        shiftEffectiveTo = shift.effectiveToFret,
+        voiceLinks = voiceLinks,
+        fromContext = fromContext,
+        toContext = toContext,
+        trend = trend,
+        openStringContext = openStringContext,
+    )
+
+    private fun transitionTotalCore(
+        fromShape: HandShape,
+        toShape: HandShape,
+        shiftDistance: Int,
+        shiftRatio: Double,
+        shiftIsLargeJump: Boolean,
+        shiftLargeJumpFrets: Int,
+        shiftEffectiveFrom: Int,
+        shiftEffectiveTo: Int,
+        voiceLinks: List<VoiceLink>,
+        fromContext: SoftCostEventContext,
+        toContext: SoftCostEventContext,
+        trend: PhraseTrendContext?,
+        openStringContext: OpenStringRouteContext?,
+    ): Double {
         val tension = tensionOf(toShape)
         val stretch = weights.stretch * stretchCost(tension, toShape, null)
         val open = weights.openString * combinedOpenCost(
@@ -474,8 +552,10 @@ class SoftCostModel(
             details = null,
         )
         val common = weights.commonPattern * commonPatternCostTotal(toShape)
-        val baseShift = shiftCost(assessment, null)
-        val shift = weights.shift * (baseShift + trendCost(assessment, baseShift, trend, null))
+        val baseShift = shiftCostTotal(shiftDistance, shiftRatio, shiftIsLargeJump, shiftLargeJumpFrets)
+        val shift = weights.shift * (
+            baseShift + trendCostTotal(shiftDistance, shiftEffectiveFrom, shiftEffectiveTo, baseShift, trend)
+        )
         val retention = weights.retention * retentionCost(fromShape, toShape, null)
         val voice = weights.voiceLeading * voiceLeadingCost(
             fromShape = fromShape,
@@ -555,6 +635,27 @@ class SoftCostModel(
         return extra
     }
 
+    /** R127：[trendCost] 的无评估对象快路；数值与公开/明细路径同一公式。 */
+    private fun trendCostTotal(
+        fretDistance: Int,
+        effectiveFromFret: Int,
+        effectiveToFret: Int,
+        baseShift: Double,
+        trend: PhraseTrendContext?,
+    ): Double {
+        if (trend == null || !trend.isActive) return 0.0
+        if (fretDistance <= 0 || baseShift <= 0.0) return 0.0
+        val movingUp = effectiveToFret > effectiveFromFret
+        val factor = when (trend.kind) {
+            PhraseTrendKind.UP -> if (movingUp) trend.progress else 1.0
+            PhraseTrendKind.DOWN -> if (!movingUp) 1.0 - trend.progress else 1.0
+            PhraseTrendKind.ARC -> 2.0
+            PhraseTrendKind.FLAT -> 0.0
+        }
+        val extra = baseShift * trend.strength * factor
+        return if (extra <= 0.0) 0.0 else extra
+    }
+
     private fun shiftCost(
         assessment: ShiftAssessment,
         details: MutableList<SoftCostDetail>?,
@@ -629,6 +730,26 @@ class SoftCostModel(
             }
         }
         return total
+    }
+
+    /** R127：[shiftCost] 的无评估对象快路；无明细时的三项相加公式与明细路径相同。 */
+    private fun shiftCostTotal(
+        fretDistance: Int,
+        ratio: Double,
+        isLargeJump: Boolean,
+        largeJumpFrets: Int,
+    ): Double {
+        if (fretDistance == 0) return 0.0
+        val parameters = rules.shift
+        val baseCost = parameters.basePositionCost * fretDistance
+        val excess = max(0.0, ratio - parameters.freeRatio)
+        val ratioCost = parameters.ratioScale * excess.pow(parameters.ratioExponent)
+        val jumpCost = if (isLargeJump) {
+            parameters.largeJumpExtra * (fretDistance - largeJumpFrets + 1)
+        } else {
+            0.0
+        }
+        return baseCost + ratioCost + jumpCost
     }
 
     // ── 2. 伸展 ───────────────────────────────────────────────────────────
@@ -975,11 +1096,7 @@ class SoftCostModel(
         // 泛音的实际发声音高不等于按弦位置的音高，不能用「同音高有没有空弦」来算
         // 机会成本；泛音本身也不是可用空弦替代的普通按法。
         if (placement.candidate.harmonicNode != null) return false
-        val usedStrings = usedStringsMaskCache.getOrPut(shape.signature) {
-            var mask = 0
-            for (item in shape.placements) mask = mask or (1 shl item.stringNumber)
-            mask
-        }
+        val usedStrings = usedStringsMaskOf(shape)
         val barre = shape.barre
         for (position in fretboard.positionsFor(placement.candidate.midi)) {
             if (
@@ -992,6 +1109,18 @@ class SoftCostModel(
             }
         }
         return false
+    }
+
+    private fun usedStringsMaskOf(shape: HandShape): Int {
+        val key = shape.physicalKey
+        val cached = usedStringsMaskCache.get(key)
+        if (cached != null) return cached
+        var mask = 0
+        for (index in shape.placements.indices) {
+            mask = mask or (1 shl shape.placements[index].stringNumber)
+        }
+        usedStringsMaskCache.put(key, mask)
+        return mask
     }
 
     /**
@@ -1379,29 +1508,33 @@ class SoftCostModel(
         val byNumber: Array<FingerState?>,
     )
 
-    private fun fingerStates(shape: HandShape): FingerStates =
-        fingerStateCache.getOrPut(shape.signature) {
-            val stringsByFinger = LinkedHashMap<Int, MutableList<Int>>()
-            val fretByFinger = HashMap<Int, Int>()
-            for (stop in shape.stops) {
-                val finger = stop.finger ?: continue
-                stringsByFinger.getOrPut(finger.number) { mutableListOf() }.add(stop.stringNumber)
-                fretByFinger[finger.number] = stop.fret
-            }
-            val states = stringsByFinger.keys.sorted().map { number ->
-                val strings = stringsByFinger.getValue(number)
-                FingerState(
-                    finger = LeftFinger.ofNumber(number),
-                    fret = fretByFinger.getValue(number),
-                    // 单元素时 `sorted()` 也会每次新建一个 SingletonList；这里列表在本
-                    // 缓存项内只读，单元素可直接复用，多根弦才做一次排序。
-                    strings = if (strings.size <= 1) strings else strings.sorted(),
-                )
-            }
-            val byNumber = arrayOfNulls<FingerState>(5)
-            for (state in states) byNumber[state.finger.number] = state
-            FingerStates(states, byNumber)
+    private fun fingerStates(shape: HandShape): FingerStates {
+        val key = shape.physicalKey
+        val cached = fingerStateCache.get(key)
+        if (cached != null) return cached
+        val stringsByFinger = LinkedHashMap<Int, MutableList<Int>>()
+        val fretByFinger = HashMap<Int, Int>()
+        for (stop in shape.stops) {
+            val finger = stop.finger ?: continue
+            stringsByFinger.getOrPut(finger.number) { mutableListOf() }.add(stop.stringNumber)
+            fretByFinger[finger.number] = stop.fret
         }
+        val states = stringsByFinger.keys.sorted().map { number ->
+            val strings = stringsByFinger.getValue(number)
+            FingerState(
+                finger = LeftFinger.ofNumber(number),
+                fret = fretByFinger.getValue(number),
+                // 单元素时 `sorted()` 也会每次新建一个 SingletonList；这里列表在本
+                // 缓存项内只读，单元素可直接复用，多根弦才做一次排序。
+                strings = if (strings.size <= 1) strings else strings.sorted(),
+            )
+        }
+        val byNumber = arrayOfNulls<FingerState>(5)
+        for (state in states) byNumber[state.finger.number] = state
+        val computed = FingerStates(states, byNumber)
+        fingerStateCache.put(key, computed)
+        return computed
+    }
 
     private fun minStringDistance(a: List<Int>, b: List<Int>): Int {
         var min = FretboardTable.STRING_COUNT

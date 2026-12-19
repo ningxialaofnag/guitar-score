@@ -339,4 +339,29 @@ class HandShapeTest {
         assertTrue(text.contains("full-barre@1[1..6]"), text)
         assertTrue(text.contains("pos=1"), text)
     }
+
+    @Test
+    fun physicalKeyMatchesSignatureIdentityIncludingOpenStrings() {
+        // R127：SoftCostModel 的手指状态/张力等缓存从 String 签名键换成 physicalKey。
+        // 两个键必须表达同一手型身份；特别锁住「同一按弦落位，有没有空弦」不能撞键。
+        val stoppedOnly = shape(FingerPlacement(0, c(2, 1), LeftFinger.INDEX))
+        val stoppedPlusOpen = shape(
+            FingerPlacement(0, c(2, 1), LeftFinger.INDEX),
+            FingerPlacement(1, c(1, 0), null),
+        )
+        assertNotEquals(stoppedOnly.signature, stoppedPlusOpen.signature)
+        assertNotEquals(stoppedOnly.physicalKey, stoppedPlusOpen.physicalKey)
+
+        val cMajor = shape(
+            FingerPlacement(0, c(5, 3), LeftFinger.RING),
+            FingerPlacement(1, c(4, 2), LeftFinger.MIDDLE),
+            FingerPlacement(2, c(3, 0), null),
+            FingerPlacement(3, c(2, 1), LeftFinger.INDEX),
+            FingerPlacement(4, c(1, 0), null),
+        )
+        val copied = cMajor.copy(placements = cMajor.placements.toList())
+        assertEquals(cMajor.signature, copied.signature)
+        assertEquals(cMajor.physicalKey, copied.physicalKey)
+        assertNotEquals(0L, cMajor.physicalKey)
+    }
 }
