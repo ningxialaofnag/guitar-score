@@ -1259,9 +1259,12 @@ private fun GuitarScoreAppContent(
     }
 
     /**
-     * R119：校对页「上一页 / 下一页」打开同一原谱的邻页。已有 `rqp-` 页缓存时
-     * 只解码那一页的图像并读回已保存谱面，不再重跑整页 OMR，也不拿队列里的
-     * 识别旧稿盖掉已校对的修改。还没识别过的邻页才回到原来的识别路径；
+     * R119/R130：从同一原谱打开任意一页校对时的共用入口——包括校对页的
+     * 「上一页 / 下一页」、原谱查看器顶栏的「识别」，以及曲库原谱长按菜单的
+     * 「识别」。已有 `rqp-` 页缓存时只解码那一页的图像并读回已保存谱面，不再
+     * 重跑整页 OMR，也不拿队列里的识别旧稿或新一次识别盖掉已校对的修改。
+     * 还没识别过的页才回到原来的识别路径；[stopAtQualityGate] 只在真正要
+     * 重新识别时生效（邻页翻页不重走门禁；从原谱主动点「识别」仍保留检查页）。
      * 没有原谱上下文的单页导入 / 演示路径也不变。
      */
     fun openProofreadingPage(
@@ -1269,10 +1272,15 @@ private fun GuitarScoreAppContent(
         pageIndex: Int,
         pageCount: Int,
         sourceOriginalId: String?,
+        stopAtQualityGate: Boolean = false,
     ) {
         val target = pageIndex.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
         if (sourceOriginalId == null) {
-            startRecognition(file, target, sourceOriginalId = null)
+            startRecognition(
+                file, target,
+                stopAtQualityGate = stopAtQualityGate,
+                sourceOriginalId = null,
+            )
             return
         }
         omrJob?.cancel()
@@ -1303,12 +1311,18 @@ private fun GuitarScoreAppContent(
                     )
                     val openable = originalLibrary.entry(sourceOriginalId)
                         ?.linkedScoreForPage(target)?.takeIf { library.contains(it) }
-                    model to openable
+                    val rebuildable = openable == null &&
+                        library.hasAllRecognitionPagesFor(sourceOriginalId, pageCount)
+                    Triple(model, openable, rebuildable)
                 }
                 if (!isActive) return@launch
                 if (loaded == null) {
                     // 这一页还没写过缓存：沿用原来的「识别这一页」路径，界面显示真实识别进度。
-                    startRecognition(file, target, sourceOriginalId = sourceOriginalId)
+                    startRecognition(
+                        file, target,
+                        stopAtQualityGate = stopAtQualityGate,
+                        sourceOriginalId = sourceOriginalId,
+                    )
                     return@launch
                 }
                 val current = omrState
@@ -1323,6 +1337,7 @@ private fun GuitarScoreAppContent(
                         savedScoreId = loaded.second,
                         sourceOriginalId = sourceOriginalId,
                         savedToPageCache = true,
+                        canRebuildBook = loaded.third,
                     )
                     lastOmrFile = file
                 }
@@ -3096,10 +3111,14 @@ private fun GuitarScoreAppContent(
                         val file = PickedRecognitionFile(original.name, bytes)
                         lastOmrFile = file
                         selectedOriginal = null
-                        startRecognition(
-                            file, 0,
-                            stopAtQualityGate = true,
+                        // R130：已保存过校对稿的原谱，从长按「识别」回来也一样先读回
+                        // 那一页（以及整本的链接），不再无条件重跑 OMR 盖掉修改。
+                        openProofreadingPage(
+                            file = file,
+                            pageIndex = 0,
+                            pageCount = original.pageCount,
                             sourceOriginalId = original.id,
+                            stopAtQualityGate = true,
                         )
                     }
                 }
@@ -3725,10 +3744,14 @@ private fun GuitarScoreAppContent(
                         val file = PickedRecognitionFile(original.name, bytes)
                         lastOmrFile = file
                         selectedOriginal = null
-                        startRecognition(
-                            file, page,
-                            stopAtQualityGate = true,
+                        // R130：顶栏「识别」是对原谱这一页的入口。有保存过校对稿就
+                        // 回那一页读回保存稿；没保存过才进入识别前检查并做 OMR。
+                        openProofreadingPage(
+                            file = file,
+                            pageIndex = page,
+                            pageCount = original.pageCount,
                             sourceOriginalId = original.id,
+                            stopAtQualityGate = true,
                         )
                     },
                     onOrganizePages = if (original.kind == "PDF") {

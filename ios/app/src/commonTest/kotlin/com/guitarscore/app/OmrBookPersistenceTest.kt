@@ -4,6 +4,7 @@ import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -110,5 +111,27 @@ class OmrBookPersistenceTest {
         assertTrue(store.files.containsKey("mx-book-$originalId"), "已生成的整本指法谱保留")
         assertTrue(store.files.containsKey("rqp-$originalId-not-a-page"), "非纯数字页号不是页缓存")
         assertEquals(0, library.clearRecognitionPagesFor("../bad"))
+    }
+
+    @Test
+    fun allRecognitionPagesRequiresEveryPageOfThisOriginalOnly() {
+        val store = BookMemoryStore()
+        val library = UserLibrary(store)
+        assertFalse(library.hasAllRecognitionPagesFor(originalId, 3), "还没有页缓存时不能重建")
+
+        assertTrue(library.writeRecognitionPage(originalId, 0, parsedPage("E")))
+        assertTrue(library.writeRecognitionPage(originalId, 2, parsedPage("A")))
+        assertFalse(library.hasAllRecognitionPagesFor(originalId, 3), "缺中间那一页时不能重建")
+
+        assertTrue(library.writeRecognitionPage(originalId, 1, parsedPage("G")))
+        assertTrue(library.hasAllRecognitionPagesFor(originalId, 3), "三页齐了才可给出重建入口")
+        assertFalse(library.hasAllRecognitionPagesFor(originalId, 4), "多出来的未识别页仍要等识别")
+        assertFalse(library.hasAllRecognitionPagesFor("abcdef0123456789-other", 1),
+            "别的原谱的页缓存不能算给这本")
+        assertFalse(library.hasAllRecognitionPagesFor("../bad", 1), "非法原谱 id 不访问存储")
+        assertFalse(library.hasAllRecognitionPagesFor(originalId, 0), "没有页数时不能判定为齐")
+
+        assertTrue(store.delete(recognitionPageScoreId(originalId, 1)))
+        assertFalse(library.hasAllRecognitionPagesFor(originalId, 3), "删掉一页后必须重新等那一页")
     }
 }

@@ -218,7 +218,7 @@ internal fun ProofreadingScreen(
                     if (state is OmrUiState.Ready) {
                         if (state.savedScoreId != null) {
                             PillButton("打开曲谱", enabled = true, onClick = { onOpenSaved(state.savedScoreId) })
-                        } else if (state.savedToPageCache) {
+                        } else if (state.savedToPageCache && !state.canRebuildBook) {
                             // R118：本页已写进隐藏页缓存，这本书还有页没识别完；
                             // 先不让「打开曲谱」指向尚不存在的整本，也不要再显示保存按钮。
                             PillButton("本页已保存", enabled = false, onClick = {})
@@ -229,6 +229,9 @@ internal fun ProofreadingScreen(
                             PillButton(
                                 text = when {
                                     state.saving -> "保存中…"
+                                    state.canRebuildBook && unresolved > 0 ->
+                                        "生成整本指法谱（还有 $unresolved 处）"
+                                    state.canRebuildBook -> "生成整本指法谱"
                                     unresolved > 0 -> "保存到乐谱（还有 $unresolved 处）"
                                     else -> "保存到乐谱"
                                 },

@@ -291,6 +291,12 @@ sealed interface OmrUiState {
          * 它和 [savedScoreId] 一样表示当前版本已经落盘，不再触发未保存离开确认。
          */
         val savedToPageCache: Boolean = false,
+        /**
+         * R130：第 0..pageCount-1 页的保存稿都在，但整本指法谱已不在曲库（例如用户
+         * 单独删掉了指法谱而保留了原谱）。页稿本身已保存，不算未保存修改；校对页
+         * 额外给「生成整本指法谱」，把现有各页缓存重新组装成整本。
+         */
+        val canRebuildBook: Boolean = false,
     ) : OmrUiState {
 
         /**
@@ -312,6 +318,7 @@ sealed interface OmrUiState {
                 acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
                 savedToPageCache = false,
+                canRebuildBook = false,
                 saveError = null,
                 history = history.record(model.score),
             )
@@ -331,6 +338,7 @@ sealed interface OmrUiState {
             return copy(
                 savedScoreId = savedScoreId,
                 savedToPageCache = false,
+                canRebuildBook = false,
                 saving = false,
                 saveError = null,
             )
@@ -364,6 +372,7 @@ sealed interface OmrUiState {
                 acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
                 savedToPageCache = false,
+                canRebuildBook = false,
                 saveError = null,
             )
         }
@@ -376,6 +385,7 @@ sealed interface OmrUiState {
                 acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
                 savedToPageCache = false,
+                canRebuildBook = false,
                 saveError = null,
                 history = nextHistory,
             )
@@ -389,6 +399,7 @@ sealed interface OmrUiState {
                 acknowledged = retainedAcknowledgements(acknowledged, nextModel.issues),
                 savedScoreId = null,
                 savedToPageCache = false,
+                canRebuildBook = false,
                 saveError = null,
                 history = nextHistory,
             )

@@ -119,6 +119,18 @@ class UserLibrary(private val store: UserScoreStore) {
     }
 
     /**
+     * R130：这份原谱的 0..pageCount-1 是否每一页都已有保存过的识别页缓存。
+     * 整本指法谱被删除后，页缓存仍是用户已保存的校对稿；从原谱回来时据此给出
+     * 「生成整本指法谱」，让这些已保存页面能重新组装，而不是停在「本页已保存」
+     * 的无路可走状态。只检查文件名是否存在，能否解析仍由重建时校验。
+     */
+    fun hasAllRecognitionPagesFor(originalId: String, pageCount: Int): Boolean {
+        if (!isSafeScoreId(originalId) || pageCount <= 0) return false
+        val ids = store.list().toSet()
+        return (0 until pageCount).all { recognitionPageScoreId(originalId, it) in ids }
+    }
+
+    /**
      * 导入一份 MusicXML。先解析成功才写入——坏文件不占位置。
      * 同一份字节重复导入得到同一 score_id（内容哈希），覆盖写入（幂等）。
      * 解析失败抛 [com.guitarscore.contract.ParseException]；写不进去抛 [IllegalStateException]。
