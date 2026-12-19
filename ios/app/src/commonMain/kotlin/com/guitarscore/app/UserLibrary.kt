@@ -13,6 +13,11 @@ import com.guitarscore.core.musicxml.MusicXmlWriter
  * 一律不落盘——它们能从这份原文件重算（整页求解 105 ms + 排版 1.4 ms），缓存只会
  * 带来版本迁移和「缓存与文件不一致」两类问题。
  *
+ * R115 的唯一例外：带跳过音的整本 OMR 要重算十到三十秒，且本来就不能编辑；只把
+ * 版面所需的只读展示字段写到 `Library/Cache/<score_id>.fingering`，由
+ * [FingeringDisplayCache] 严格复核输入 SHA、时间轴 revision、算法与校验和。它是
+ * 可删的派生文件，不进曲库列表/备份，删谱或重导同 id 时清除。
+ *
  * 为什么是接口而不是直接 expect 一组文件函数：曲库逻辑（解析元数据、导入去重、坏文件
  * 跳过）要能在 jvm 单元测试里用内存实现验证；平台差异被压到 list/read/write/delete
  * 这四个动作和一个暂存区（iOS 的 Inbox）上。
@@ -35,6 +40,14 @@ interface UserScoreStore {
      * `*.mxl` / `*.musicxml` / `*.xml`）。取走即移除原文件；读失败的文件留在原地。
      */
     fun takePendingImports(): List<ByteArray> = emptyList()
+
+    /**
+     * R115：带跳过音的整本 OMR 只读展示快照。它是可删除的派生物，不属于曲目内容：
+     * 默认无缓存（单元测试的内存 store 无需实现），只有真机文件 store 读写。
+     */
+    fun readFingeringDisplayCache(id: String): ByteArray? = null
+    fun writeFingeringDisplayCache(id: String, bytes: ByteArray): Boolean = false
+    fun deleteFingeringDisplayCache(id: String) {}
 }
 
 /** 平台缝：本机曲库存根（iOS `Documents/Library`，jvm 测试用临时目录）。 */
@@ -108,6 +121,8 @@ class UserLibrary(private val store: UserScoreStore) {
             "score_id 与已有曲目仅大小写不同，无法同时保存：$conflicting / $id"
         }
         check(store.write(id, musicXml)) { "无法写入曲库文件：$id" }
+        // R115：同 id 的原谱被重写后，旧展示快照必须失效（摘要之外的兜底）。
+        store.deleteFingeringDisplayCache(id)
         return entryFromScore(score, id)
     }
 
@@ -122,7 +137,16 @@ class UserLibrary(private val store: UserScoreStore) {
     }
 
     /** 删除一首用户曲目；返回是否删除（不存在也算成功，见 [UserScoreStore.delete]）。 */
-    fun delete(id: String): Boolean = store.delete(id)
+    fun delete(id: String): Boolean = store.delete(id).also {
+        // 删谱连只读展示快照一起清，不让私有的“跳过音”留在设备上。
+        store.deleteFingeringDisplayCache(id)
+    }
+
+    /** R115：给 [ScoreDocumentBuilder.buildEditHost] 的按曲只读展示快照句柄。 */
+    fun fingeringCacheHandle(id: String): FingeringCacheHandle = FingeringCacheHandle(
+        read = { store.readFingeringDisplayCache(id) },
+        write = { bytes -> store.writeFingeringDisplayCache(id, bytes) },
+    )
 
     /** R75：轻量判断一首用户曲目是否仍在库中；不解析 MusicXML，供滚动回调做删谱保护。 */
     fun contains(id: String): Boolean = store.list().contains(id)

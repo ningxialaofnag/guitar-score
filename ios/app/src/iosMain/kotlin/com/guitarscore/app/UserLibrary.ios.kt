@@ -81,6 +81,19 @@ private class IosUserScoreStore : UserScoreStore {
 
     private fun pathOf(id: String): String = "$libraryDir/$id.musicxml"
 
+    private fun cacheDir(): String = "$libraryDir/Cache"
+    private fun cachePathOf(id: String): String = "${cacheDir()}/$id.fingering"
+
+    private fun ensureCacheDir(): Boolean {
+        if (fm.fileExistsAtPath(cacheDir())) return true
+        return fm.createDirectoryAtPath(
+            path = cacheDir(),
+            withIntermediateDirectories = true,
+            attributes = null,
+            error = null,
+        )
+    }
+
     override fun list(): List<String> {
         ensureLibraryDir()
         val names = fm.contentsOfDirectoryAtPath(libraryDir, error = null) as? List<*> ?: return emptyList()
@@ -105,6 +118,20 @@ private class IosUserScoreStore : UserScoreStore {
         val path = pathOf(id)
         if (!fm.fileExistsAtPath(path)) return true
         return fm.removeItemAtPath(path, error = null)
+    }
+
+    override fun readFingeringDisplayCache(id: String): ByteArray? =
+        bytesFromNSData(NSData.dataWithContentsOfFile(cachePathOf(id)))
+
+    override fun writeFingeringDisplayCache(id: String, bytes: ByteArray): Boolean {
+        if (!ensureCacheDir()) return false
+        val data = nsDataFromBytes(bytes) ?: return false
+        return data.writeToFile(cachePathOf(id), atomically = true)
+    }
+
+    override fun deleteFingeringDisplayCache(id: String) {
+        val path = cachePathOf(id)
+        if (fm.fileExistsAtPath(path)) fm.removeItemAtPath(path, error = null)
     }
 
     override fun takePendingImports(): List<ByteArray> {

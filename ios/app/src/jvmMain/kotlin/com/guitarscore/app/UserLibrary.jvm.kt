@@ -6,6 +6,7 @@ import java.io.File
 private class JvmUserScoreStore(private val root: File) : UserScoreStore {
 
     private fun fileOf(id: String): File = File(root, "$id.musicxml")
+    private fun cacheFileOf(id: String): File = File(File(root, "Cache"), "$id.fingering")
 
     override fun list(): List<String> =
         root.listFiles { f -> f.isFile && f.name.endsWith(".musicxml") }
@@ -32,6 +33,27 @@ private class JvmUserScoreStore(private val root: File) : UserScoreStore {
     override fun delete(id: String): Boolean {
         val file = fileOf(id)
         return !file.exists() || file.delete()
+    }
+
+    override fun readFingeringDisplayCache(id: String): ByteArray? {
+        val file = cacheFileOf(id)
+        return if (file.isFile) runCatching { file.readBytes() }.getOrNull() else null
+    }
+
+    override fun writeFingeringDisplayCache(id: String, bytes: ByteArray): Boolean = try {
+        val dir = cacheFileOf(id).parentFile
+        dir?.mkdirs()
+        val tmp = File(dir, "$id.fingering.tmp")
+        tmp.writeBytes(bytes)
+        val target = cacheFileOf(id)
+        if (target.exists()) target.delete()
+        tmp.renameTo(target)
+    } catch (t: Throwable) {
+        false
+    }
+
+    override fun deleteFingeringDisplayCache(id: String) {
+        runCatching { cacheFileOf(id).delete() }
     }
 }
 

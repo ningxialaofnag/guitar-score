@@ -11,6 +11,7 @@ private class AndroidUserScoreStore(private val filesDir: File) : UserScoreStore
     private val inboxDir = File(filesDir, "Inbox")
 
     private fun fileOf(id: String): File = File(libraryDir, "$id.musicxml")
+    private fun cacheFileOf(id: String): File = File(File(libraryDir, "Cache"), "$id.fingering")
 
     override fun list(): List<String> =
         libraryDir.listFiles { f -> f.isFile && f.name.endsWith(".musicxml") }
@@ -35,6 +36,25 @@ private class AndroidUserScoreStore(private val filesDir: File) : UserScoreStore
     override fun delete(id: String): Boolean {
         val file = fileOf(id)
         return !file.exists() || file.delete()
+    }
+
+    override fun readFingeringDisplayCache(id: String): ByteArray? {
+        val file = cacheFileOf(id)
+        return if (file.isFile) runCatching { file.readBytes() }.getOrNull() else null
+    }
+
+    override fun writeFingeringDisplayCache(id: String, bytes: ByteArray): Boolean = runCatching {
+        val cacheDir = cacheFileOf(id).parentFile ?: return false
+        cacheDir.mkdirs()
+        val tmp = File(cacheDir, "$id.fingering.tmp")
+        tmp.writeBytes(bytes)
+        val target = cacheFileOf(id)
+        if (target.exists()) target.delete()
+        tmp.renameTo(target)
+    }.getOrDefault(false)
+
+    override fun deleteFingeringDisplayCache(id: String) {
+        runCatching { cacheFileOf(id).delete() }
     }
 
     override fun takePendingImports(): List<ByteArray> {

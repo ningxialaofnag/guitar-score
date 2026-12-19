@@ -4699,7 +4699,15 @@ private fun ReaderScreen(
             AppTelemetry.beginOperation("ScoreDocumentBuilder.buildEditHost")
             val loaded = try {
                 withContext(Dispatchers.Default) {
-                    val host = ScoreDocumentBuilder.buildEditHost(entry, bytes, effectiveAnnotation)
+                    // R115：只给用户曲库的整本 OMR 接只读展示快照；随包样例不写缓存。
+                    val displayCache = if (entry.source == LibrarySource.USER) {
+                        library.fingeringCacheHandle(entry.id)
+                    } else {
+                        null
+                    }
+                    val host = ScoreDocumentBuilder.buildEditHost(
+                        entry, bytes, effectiveAnnotation, displayCache,
+                    )
                     // R49：先重放这首谱保存过的指法操作，再按用户当前要做的下一步继续。
                     val savedLog = decodeFingeringEditLog(settings.loadFingeringEditLog(entry.id))
                     if (savedLog.isNotEmpty()) host.restoreFingeringEditLog(savedLog)

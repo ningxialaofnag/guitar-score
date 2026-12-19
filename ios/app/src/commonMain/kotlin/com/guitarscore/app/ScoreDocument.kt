@@ -26,6 +26,7 @@ import com.guitarscore.app.tuner.tunerTuningForScore
 import com.guitarscore.app.performance.PerformanceRowTiming
 import com.guitarscore.app.playback.PlaybackPlan
 import com.guitarscore.app.playback.PlaybackPlanBuilder
+import com.guitarscore.app.omr.sha256Hex
 import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.core.fingering.FingeringEditSession
 import kotlin.time.TimeSource
@@ -172,16 +173,55 @@ object ScoreDocumentBuilder {
         entry: LibraryEntry,
         bytes: ByteArray,
         annotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
+        fingeringCache: FingeringCacheHandle? = null,
     ): ScoreEditHost {
         val started = TimeSource.Monotonic.markNow()
 
         val score = MusicXmlScoreParser().parse(bytes, ScoreFormat.MUSICXML)
         val timeline = ScoreSemantics.expand(score)
         val solver = solverFor(score)
+
+        // R115：带跳过音的整本 OMR（只能看、不能编辑）在第二次打开时直接复现只读展示
+        // 快照；仍需当前输入 SHA-256、时间轴 revision 与引擎版本全部对得上，否则丢弃重算。
+        // 不带 handle 的测试/导出路径保持完全原来的求解行为，不被缓存悄悄改变。
+        val inputSha = if (fingeringCache != null) sha256Hex(bytes) else null
+        val cached = if (inputSha != null && fingeringCache != null) {
+            runCatching {
+                decodeFingeringDisplayCache(
+                    bytes = fingeringCache.read(),
+                    inputSha256 = inputSha,
+                    timelineRevision = timeline.score_revision,
+                    engineVersionPrefix = FingeringSolverImpl.ENGINE_VERSION,
+                )?.takeIf { it.skippedLinearIndices.isNotEmpty() }
+            }.getOrNull()
+        } else {
+            null
+        }
         val solveStarted = TimeSource.Monotonic.markNow()
-        val solved = solve(score, timeline, solver)
+        val solved: FingeringFallbackResult
+        val solveElapsedMs: Double
+        if (cached != null) {
+            solved = FingeringFallbackResult(
+                fingering = cached.fingering,
+                skippedLinearIndices = cached.skippedLinearIndices,
+                attempts = 0,
+            )
+            solveElapsedMs = 0.0
+        } else {
+            solved = solve(score, timeline, solver)
+            solveElapsedMs = solveStarted.elapsedNow().inWholeMicroseconds / 1000.0
+            if (fingeringCache != null && inputSha != null &&
+                solved.fingering.candidates.isNotEmpty() && solved.skippedLinearIndices.isNotEmpty()
+            ) {
+                // 写缓存失败不影响打开；这是纯加速，不是正确性依赖。
+                runCatching {
+                    fingeringCache.write(
+                        encodeFingeringDisplayCache(inputSha, solved.fingering, solved.skippedLinearIndices),
+                    )
+                }
+            }
+        }
         val fingering = solved.fingering
-        val solveElapsedMs = solveStarted.elapsedNow().inWholeMicroseconds / 1000.0
         val layout = layout(score, timeline, fingering, annotation = annotation)
         // 行时间按记谱顺序从 tempo_map 积分（不展开反复，见 PerformanceDocument 的说明）。
         val performance = performanceDocument(score, timeline, fingering, annotation)
