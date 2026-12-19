@@ -198,6 +198,24 @@ data class RecognitionQueue<T>(
             }
         })
 
+    /**
+     * R117：从本机偏好恢复时，把上次还记得的失败页原样放回「失败，可重试」，
+     * 不让它被默默丢成普通排队项再自动重跑。只允许作用在刚入队的排队项上。
+     */
+    fun restoreFailed(id: String, message: String?): RecognitionQueue<T> =
+        copy(jobs = jobs.map {
+            if (it.id == id && it.status == RecognitionJobStatus.QUEUED) {
+                it.copy(
+                    status = RecognitionJobStatus.FAILED,
+                    progress = "失败",
+                    message = message?.takeIf { text -> text.isNotBlank() }
+                        ?: "上次识别未成功，可点重试。",
+                )
+            } else {
+                it
+            }
+        })
+
     /** 运行中的任务要先取消；其余状态可以直接移除。 */
     fun remove(id: String): RecognitionQueue<T> =
         copy(jobs = jobs.filterNot { it.id == id && it.status != RecognitionJobStatus.RUNNING })

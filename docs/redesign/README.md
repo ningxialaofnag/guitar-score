@@ -787,7 +787,15 @@ R76 的细化：`text_ink_height_ratio` 让「em 盒高于弦距」不再把相�
 |---|---|---|---|---|
 | G-174 | P1 | R115 快照只帮第二次：整本 OMR 第一次点开仍要等现场束搜索，release 真实点卡 14.551 秒。用户等到 14 页识别完成，点新出的整本还要再等 14 秒；这不是「识别完成后即可读」。 | 新增 `ScoreDocumentBuilder.warmFingeringDisplayCache`，复用 `buildEditHost` 同一求解/校验/写 GSFC1 路径；`finalizeBookIfComplete` 在合并导入/清旧单页、还未刷新 `userEntries` 时同步预热，失败不影响合并；带跳过音的整本第一次点卡直接读快照。缓存格式/输入摘要/版本校验与 R115 同，不碰识别/求解契约。 | 保留硬书 14 份页缓存、删除合并谱与 `.fingering` 后以 `--recognize-originals` 重新收尾：launch→快照 **14.46 s**，合并 XML 与 R115 备份 SHA 相同，快照 SHA 与 R115 相同。XCUITest 真实点第一张指法谱卡（同名卡共 2 张）：**1.507 s** 出现 74 音提示，1 test / 0 失败 / 9.281 s；与 R115 缓存命中画面去状态栏 **0 px 差**。app **89 / 753**、jvmTest **251 / 2146** 0 失败；arm64 / Android 编译通过。等待移到收尾、未重跑 OMR、其余 50 本未计；见 [R116.md](R116.md)。 |
 
+### 3.100 R117 未完成识别队列跨重启续跑：杀掉 App 后普通启动自动接着识别
+
+| 编号 | 级别 | 差距 | 目标做法 | 现状证据 |
+|---|---|---|---|---|
+| G-175 | P1 | 整本按页识别队列只活在进程内存（R110/R111 已写明「杀进程/退后台会停」）：开始识别 14 页或 219 页后 App 被系统回收/误划掉/崩溃，再打开无队列、无进度、不会接着识别；已写好的页缓存虽在，却要再触发验收入口才能收尾。 | 新增 `GSQ1` 本机偏好待续任务（只存 `originalId`/名/页码/页数/状态 Q/R/F/失败消息，不存结果、进度或文件字节）；只编码排队/识别中/失败待重试且原始页字节非空的任务，完成/取消后清空键；`restorePendingRecognitionQueue` 启动时按归档原谱与实际页缓存对账：缺页恢复排队并自动续跑、已有页缓存跳过、整本已齐未合并补合并、失败页保留需手动重试、删除/读不到的跳过；`recognitionQueueRestored` 前不回写空队列，`--queue-demo` 不持久化；`--recognize-originals` 去重不重复入队。iOS NSUserDefaults / Android SharedPreferences / JVM 内存实现同步，不进 `.gsbk`。 | 终版 release 模拟器 XCUITest（iPad Pro 13-inch M5，iPadOS 26.5）：单页夹具识别到 35% 时 `app.terminate()`，**普通启动不传批量标志不点按钮**，曲库顶部自动出现「识别中 1/1 页 · 30%」→「整本识别完成…已生成一份 1 页指法谱」；再启动无幽灵条；续跑生成整本可开（仍有 48 音排不出指法提示）：[杀前队列](assets/ios-r117-01-queue-before-kill.png) → [重启自动续跑](assets/ios-r117-02-relaunch-queue-resumed.png) → [续跑完成](assets/ios-r117-03-resumed-recognition-complete.png) → [再启动无幽灵](assets/ios-r117-04-second-relaunch-no-ghost.png) → [生成的整本可开](assets/ios-r117-05-resumed-book-opens.png)。**1 test / 0 失败 / 40.709 s**；新增 `RecognitionQueuePersistenceTest` 6 条（多页对账只由纯逻辑覆盖，未实跑多页中途杀），定向 14/0；app **90 / 759**、全仓 **252 / 2152** 0 失败；arm64 / Android 编译通过，release 重编 254 s。测试夹具与文档已从模拟器清理还原；见 [R117.md](R117.md)。 |
+
 ## 4. 下一步
+
+- R117（**未完成识别队列跨重启续跑**：杀掉 App 后普通启动自动接着识别；`GSQ1` 只存未完成原始页、与页缓存对账跳过已识别并补合并整本、完成即清；终版 release XCUITest 1 test / 0 失败 / 40.709 s；app 90/759、全仓 252/2152 0 失败；见 [R117.md](R117.md)）
 
 - R116（**整本 OMR 识别收尾时预热只读快照**：合并完成前算好 R115 `GSFC1`；硬书第一次真实点卡 14.55→1.51 秒，收尾多 14.46 秒；同 74 音提示与同像素；app 89/753、jvmTest 251/2146）：[R116.md](R116.md)
 - R115（**整本 OMR 只读展示快照**：带跳过音的硬书第二次真实点卡 14.55→1.41 s，版本+摘要+校验和；首次仍 14.55 s）：[R115.md](R115.md)

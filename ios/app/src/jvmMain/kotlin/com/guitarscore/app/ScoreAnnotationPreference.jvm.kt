@@ -27,6 +27,7 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
     private var metronomeSpec: String? = null
     private var metronomeScoreSettings: String? = null
     private var tunerPreferences: String? = null
+    private var pendingRecognitionJobs: String? = null
     private val fingeringEditLogs = mutableMapOf<String, String>()
 
     override fun load(): AnnotationLevel = level
@@ -171,6 +172,12 @@ private object JvmScoreAnnotationSettings : ScoreAnnotationSettings {
 
     override fun saveTunerPreferences(text: String) {
         tunerPreferences = text
+    }
+
+    override fun loadPendingRecognitionJobs(): String? = pendingRecognitionJobs
+
+    override fun savePendingRecognitionJobs(text: String?) {
+        pendingRecognitionJobs = text
     }
 }
 

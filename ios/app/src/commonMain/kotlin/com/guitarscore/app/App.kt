@@ -645,6 +645,8 @@ private fun GuitarScoreAppContent(
             else RecognitionQueue<QueuedProofreading>(),
         )
     }
+    // R117：持久化读到之前不许回写「空队列」，否则冷启动第一帧会把待续任务清掉。
+    var recognitionQueueRestored by remember { mutableStateOf(false) }
     var queueWorker by remember { mutableStateOf<Job?>(null) }
     var recognizeOriginalsStarted by remember { mutableStateOf(false) }
     var queueCurrentJob by remember { mutableStateOf<Job?>(null) }
@@ -1470,15 +1472,60 @@ private fun GuitarScoreAppContent(
             library.adoptPendingImports()
             library.entries()
         }
-        originalEntries = withContext(Dispatchers.Default) {
+        val loadedOriginals = withContext(Dispatchers.Default) {
             runCatching { originalLibrary.entries() }.getOrDefault(emptyList())
+        }
+        originalEntries = loadedOriginals
+        if (initialQueueDemo) {
+            recognitionQueueRestored = true
+            return@LaunchedEffect
+        }
+        // R117：上次进程被杀时未真正结束的页（排队 / 识别中 / 失败待重试）从本机
+        // 偏好里取回。原谱字节与已识别的页缓存都在磁盘上：这里只按 originalId
+        // 重新打开归档原谱，并剔除重启前已经写好的页，绝不把完成的页再识别一遍。
+        val saved = decodePendingRecognitionJobs(annotationSettings.loadPendingRecognitionJobs())
+        val restored = withContext(Dispatchers.Default) {
+            restorePendingRecognitionQueue(
+                saved = saved,
+                originals = loadedOriginals,
+                base = recognitionQueue,
+                pageAlreadyRecognized = { originalId, page ->
+                    library.readRecognitionPage(originalId, page) != null
+                },
+                readOriginalBytes = { originalId -> originalLibrary.readBytes(originalId) },
+                finalizeBook = { originalId -> finalizeBookIfComplete(originalId) },
+            )
+        }
+        val restoredQueue = restored.queue
+        recognitionQueue = restoredQueue
+        if (restored.finalizedOriginalIds.isNotEmpty()) {
+            userEntries = withContext(Dispatchers.Default) { library.entries() }
+            originalEntries = withContext(Dispatchers.Default) {
+                runCatching { originalLibrary.entries() }.getOrDefault(loadedOriginals)
+            }
+        }
+        recognitionQueueRestored = true
+        if (restoredQueue.hasUnfinished) ensureQueueWorker()
+    }
+
+    // R117：只把「排队 / 识别中 / 失败待重试」这一小段状态写本机偏好；进度文字、
+    // 识别结果与文件字节都不写。进度刷新时 wire 不变，不会每一帧都打存储。
+    val pendingRecognitionWire = remember(recognitionQueue) {
+        encodePendingRecognitionJobs(recognitionQueue)
+    }
+    LaunchedEffect(pendingRecognitionWire, recognitionQueueRestored, initialQueueDemo) {
+        if (!recognitionQueueRestored || initialQueueDemo) return@LaunchedEffect
+        if (annotationSettings.loadPendingRecognitionJobs() != pendingRecognitionWire) {
+            annotationSettings.savePendingRecognitionJobs(pendingRecognitionWire)
         }
     }
 
     // 模拟器批量验收：把库中已导入的整本原谱按页排进同一个识别队列。
     // R112 起页结果只进隐藏缓存；全部页到齐才合成**一份**整本指法谱。
-    LaunchedEffect(initialRecognizeOriginals, originalEntries) {
-        if (!initialRecognizeOriginals || recognizeOriginalsStarted || originalEntries.isEmpty()) {
+    LaunchedEffect(initialRecognizeOriginals, originalEntries, recognitionQueueRestored) {
+        if (!recognitionQueueRestored || !initialRecognizeOriginals ||
+            recognizeOriginalsStarted || originalEntries.isEmpty()
+        ) {
             return@LaunchedEffect
         }
         recognizeOriginalsStarted = true
@@ -1514,8 +1561,9 @@ private fun GuitarScoreAppContent(
             }
 
             if (finalized) continue
-            val missingPages = (0 until pageCount).filter {
-                library.readRecognitionPage(entry.id, it) == null
+            val missingPages = (0 until pageCount).filter { page ->
+                library.readRecognitionPage(entry.id, page) == null &&
+                    updated.jobs.none { it.originalId == entry.id && it.pageIndex == page }
             }
             if (missingPages.isEmpty()) continue
             val bytes = withContext(Dispatchers.Default) { originalLibrary.readBytes(entry.id) } ?: continue

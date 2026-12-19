@@ -259,6 +259,17 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         defaults.setBool(seen, forKey = WELCOME_SEEN_KEY)
     }
 
+    override fun loadPendingRecognitionJobs(): String? =
+        defaults.stringForKey(PENDING_RECOGNITION_JOBS_KEY)
+
+    override fun savePendingRecognitionJobs(text: String?) {
+        if (text == null) {
+            defaults.removeObjectForKey(PENDING_RECOGNITION_JOBS_KEY)
+        } else {
+            defaults.setObject(text, forKey = PENDING_RECOGNITION_JOBS_KEY)
+        }
+    }
+
     private fun originalPageKey(originalId: String): String = ORIGINAL_PAGE_PREFIX + originalId
 
     private companion object {
@@ -293,6 +304,7 @@ private class IosScoreAnnotationSettings : ScoreAnnotationSettings {
         const val TUNER_PREFERENCES_KEY: String = "com.guitarscore.tuner.preferences"
         const val PRACTICE_STRICTNESS_KEY: String = "com.guitarscore.practice.strictness"
         const val WELCOME_SEEN_KEY: String = "com.guitarscore.welcome.seen"
+        const val PENDING_RECOGNITION_JOBS_KEY: String = "com.guitarscore.recognition.pending"
         const val FINGERING_EDIT_PREFIX: String = "com.guitarscore.fingering.edit."
     }
 }

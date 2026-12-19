@@ -240,6 +240,15 @@ private class AndroidScoreAnnotationSettings(
         prefs.edit().putBoolean(WELCOME_SEEN_KEY, seen).apply()
     }
 
+    override fun loadPendingRecognitionJobs(): String? =
+        prefs.getString(PENDING_RECOGNITION_JOBS_KEY, null)
+
+    override fun savePendingRecognitionJobs(text: String?) {
+        prefs.edit().apply {
+            if (text == null) remove(PENDING_RECOGNITION_JOBS_KEY) else putString(PENDING_RECOGNITION_JOBS_KEY, text)
+        }.apply()
+    }
+
     private companion object {
         const val KEY: String = "score_annotation_level"
         const val TAB_RHYTHM_KEY: String = "score_tab_rhythm"
@@ -271,6 +280,7 @@ private class AndroidScoreAnnotationSettings(
         const val TUNER_PREFERENCES_KEY: String = "score_tuner_preferences"
         const val PRACTICE_STRICTNESS_KEY: String = "score_practice_strictness"
         const val WELCOME_SEEN_KEY: String = "score_welcome_seen"
+        const val PENDING_RECOGNITION_JOBS_KEY: String = "score_recognition_pending"
         const val FINGERING_EDIT_PREFIX: String = "score_fingering_edit_"
     }
 }

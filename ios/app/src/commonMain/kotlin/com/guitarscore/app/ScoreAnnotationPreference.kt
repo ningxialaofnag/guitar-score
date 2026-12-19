@@ -264,6 +264,14 @@ interface ScoreAnnotationSettings {
     fun loadWelcomeSeen(): Boolean = false
 
     fun saveWelcomeSeen(seen: Boolean) {}
+
+    /**
+     * R117：未完成的整本识别队列（[encodePendingRecognitionJobs] 文本）。
+     * 只存本机：它引用的是本机 OriginalLibrary 的 id；null/空串表示没有待续任务。
+     */
+    fun loadPendingRecognitionJobs(): String? = null
+
+    fun savePendingRecognitionJobs(text: String?) {}
 }
 
 /** 产品默认层级（路线 §7.2）。 */
@@ -351,6 +359,7 @@ class InMemoryScoreAnnotationSettings(
     initialOriginalZoomPreferences: String? = null,
     initialOriginalScrollPreferences: String? = null,
     initialMetronomeScoreSettings: String? = null,
+    initialPendingRecognitionJobs: String? = null,
 ) : ScoreAnnotationSettings {
     private var level: AnnotationLevel = initial
     private var tabRhythm: Boolean = initialTabRhythm
@@ -386,6 +395,7 @@ class InMemoryScoreAnnotationSettings(
     private var tunerPreferences: String? = initialTunerPreferences
     private var practiceStrictness: String = initialPracticeStrictness
     private var welcomeSeen: Boolean = initialWelcomeSeen
+    private var pendingRecognitionJobs: String? = initialPendingRecognitionJobs
     private val fingeringEditLogs: MutableMap<String, String> =
         initialFingeringEditLogs.toMutableMap()
 
@@ -594,5 +604,11 @@ class InMemoryScoreAnnotationSettings(
 
     override fun saveWelcomeSeen(seen: Boolean) {
         welcomeSeen = seen
+    }
+
+    override fun loadPendingRecognitionJobs(): String? = pendingRecognitionJobs
+
+    override fun savePendingRecognitionJobs(text: String?) {
+        pendingRecognitionJobs = text
     }
 }
