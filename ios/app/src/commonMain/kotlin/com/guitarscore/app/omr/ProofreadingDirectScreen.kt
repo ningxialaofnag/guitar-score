@@ -968,6 +968,38 @@ private fun blankKeySignatureHit(
     return null
 }
 
+/**
+ * R105：校对页六线谱数字的拖动轴与目标弦品。
+ *
+ * - 左右拖：改品（同一根弦）；dx 每 24dp 一格，0–19 夹取。
+ * - 上下拖：换弦（不动品）；dy 每 1 个六线谱弦距一格，弦 1（最高音/最上面）到 6 夹取。
+ *
+ * 纯函数只负责「拖到哪」，真正的写入仍走 [onSetManualFingering] 的现有
+ * `applyManualFingering`，所以校验、revision、撤销历史和导出都只有一套。
+ */
+internal enum class DirectTabDragAxis { FRET, STRING }
+
+internal data class DirectTabFingering(val stringNumber: Int, val fret: Int)
+
+internal fun directTabDragAxis(dx: Float, dy: Float): DirectTabDragAxis =
+    if (abs(dx) >= abs(dy)) DirectTabDragAxis.FRET else DirectTabDragAxis.STRING
+
+internal fun directTabDragTarget(
+    currentString: Int,
+    currentFret: Int,
+    axis: DirectTabDragAxis,
+    steps: Int,
+): DirectTabFingering = when (axis) {
+    DirectTabDragAxis.FRET -> DirectTabFingering(
+        stringNumber = currentString.coerceIn(1, 6),
+        fret = (currentFret + steps).coerceIn(0, 19),
+    )
+    DirectTabDragAxis.STRING -> DirectTabFingering(
+        stringNumber = (currentString + steps).coerceIn(1, 6),
+        fret = currentFret.coerceIn(0, 19),
+    )
+}
+
 private class DirectDrag(
     val noteId: String,
     val anchor: DirectGlyph,
@@ -2210,6 +2242,10 @@ private fun DirectScorePanel(
     val currentRender = render
     val updating = currentRender != null && currentRender.scoreRevision != score.score_revision
     var dragPreview by remember { mutableStateOf<DirectDrag?>(null) }
+    // R105：六线谱数字拖完后的一句回执（读屏也能读到），不让用户只能靠肉眼找新数字。
+    // 绑定到这次写入产生的 score_revision：一撤销/改别处，旧回执立刻不再显示。
+    var tabEditNotice by remember { mutableStateOf<String?>(null) }
+    var tabEditNoticeRevision by remember { mutableStateOf<Long?>(null) }
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
     var handledScrollRequest by remember(state.fileName, state.pageIndex) { mutableStateOf(0) }
     val scroll = rememberScrollState()
@@ -2226,6 +2262,7 @@ private fun DirectScorePanel(
     val latestTapMeasureError by rememberUpdatedState(onTapMeasureError)
     val latestShift by rememberUpdatedState(onShiftDiatonic)
     val latestMove by rememberUpdatedState(onMoveOnset)
+    val latestSetManualFingering by rememberUpdatedState(onSetManualFingering)
     val localDensity = LocalDensity.current
     val radiusPx = with(localDensity) { touchRadiusPx.toPx() }
     val passedWidth = render?.layout?.viewport?.width_px ?: DIRECT_PAGE_WIDTH
@@ -2386,10 +2423,13 @@ private fun DirectScorePanel(
                                         Modifier
                                             .fillMaxSize()
                                             .pointerInput(shownRender, radiusPx, redMeasures) {
+                                                val tabFretStepPx = 24.dp.toPx()
                                                 awaitEachGesture {
                                                     val down = awaitFirstDown(requireUnconsumed = false)
                                                     val scale = size.width.toFloat() /
                                                         shownRender.layout.viewport.width_px.toFloat()
+                                                    val tabStringStepPx =
+                                                        (LayoutRules.READING.tab_string_spacing_px * scale).toFloat()
                                                     val hit = measureErrorHit(
                                                         shownRender,
                                                         redMeasures,
@@ -2410,17 +2450,18 @@ private fun DirectScorePanel(
                                                         scale,
                                                         radiusPx,
                                                     )
-                                                    // 只有可拖动的音符需要独占手势；六线谱数字、调号拍号与
-                                                    // 小节红线的轻点仍然按点处理，但起手不拦单指滚动，
-                                                    // 否则从这些位置起手的平移会被当成一次轻点。
-                                                    if (hit is DirectHit.Note) down.consume()
+                                                    // R105：音符头（音高/拍位）和六线谱数字（品/弦）都要能拖；
+                                                    // 它们从按下就占住手势。调号、拍号与红线仍不拦单指滚动。
+                                                    if (hit is DirectHit.Note || hit is DirectHit.Tab) down.consume()
+                                                    if (hit is DirectHit.Tab) tabEditNotice = null
                                                     val downX = down.position.x
                                                     val downY = down.position.y
                                                     val touchSlop = viewConfiguration.touchSlop
                                                     var dragging = false
-                                                    var mode = 0 // 0 none, 1 pitch, 2 position
+                                                    var mode = 0 // 0 none, 1 pitch, 2 position, 3 tab string/fret
                                                     var lastSteps = 0
                                                     var lastOnset = -1L
+                                                    var lastTab: DirectTabFingering? = null
                                                     var lastLabel: String? = null
                                                     var lastGuide: Double? = null
                                                     var released = false
@@ -2506,13 +2547,13 @@ private fun DirectScorePanel(
                                                         val change = event.changes
                                                             .firstOrNull { it.id == down.id } ?: break
                                                         if (!change.pressed) {
-                                                            if (hit is DirectHit.Note) change.consume()
+                                                            if (hit is DirectHit.Note || hit is DirectHit.Tab) change.consume()
                                                             released = true
                                                             break
                                                         }
                                                         val activeHit = hit
                                                         if (activeHit == null) continue
-                                                        if (activeHit is DirectHit.Note) change.consume()
+                                                        if (activeHit is DirectHit.Note || activeHit is DirectHit.Tab) change.consume()
                                                         val dx = change.position.x - downX
                                                         val dy = change.position.y - downY
                                                         if (!dragging && hypot(dx.toDouble(), dy.toDouble()) > touchSlop) {
@@ -2521,6 +2562,7 @@ private fun DirectScorePanel(
                                                                 is DirectHit.Note ->
                                                                     if (h.glyph.isRest) 2
                                                                     else if (abs(dx) >= abs(dy)) 2 else 1
+                                                                is DirectHit.Tab -> 3
                                                                 else -> 0
                                                             }
                                                         }
@@ -2549,7 +2591,7 @@ private fun DirectScorePanel(
                                                                     kind = "pitch",
                                                                     label = label,
                                                                 )
-                                                            } else {
+                                                            } else if (mode == 2) {
                                                                 val range = shownRender.measures[measureIndex] ?: continue
                                                                 val measure = scoreNow.measures.getOrNull(measureIndex)
                                                                     ?: continue
@@ -2582,6 +2624,36 @@ private fun DirectScorePanel(
                                                                     label = lastLabel ?: "—",
                                                                     guideX = lastGuide,
                                                                 )
+                                                            } else {
+                                                                // R105：六线谱数字——左右拖改品、上下拖换弦（另一轴不动）。
+                                                                val assignment = directAssignmentsByNote(shownRender.fingering)[noteId]
+                                                                val baseString = assignment?.string_id ?: eventNow.string_id
+                                                                val baseFret = assignment?.fret ?: eventNow.fret
+                                                                if (baseString == null || baseFret == null) continue
+                                                                val axis = directTabDragAxis(dx, dy)
+                                                                val steps = if (axis == DirectTabDragAxis.FRET) {
+                                                                    (dx / tabFretStepPx).roundToInt()
+                                                                } else {
+                                                                    (dy / tabStringStepPx).roundToInt()
+                                                                }
+                                                                val target = directTabDragTarget(
+                                                                    baseString,
+                                                                    baseFret,
+                                                                    axis,
+                                                                    steps,
+                                                                )
+                                                                if (target != lastTab) {
+                                                                    lastTab = target
+                                                                    val label =
+                                                                        "${target.stringNumber} 弦 ${target.fret} 品"
+                                                                    lastLabel = label
+                                                                    dragPreview = DirectDrag(
+                                                                        noteId = noteId,
+                                                                        anchor = activeHit.glyph,
+                                                                        kind = "tab",
+                                                                        label = label,
+                                                                    )
+                                                                }
                                                             }
                                                         }
                                                     }
@@ -2620,6 +2692,32 @@ private fun DirectScorePanel(
                                                             lastOnset >= 0 && lastOnset != eventNow.onset_tick
                                                         ) {
                                                             latestMove(noteId, lastOnset)
+                                                        }
+                                                    } else if (mode == 3) {
+                                                        // 松手才写入：弦/品与原值不同才发一次 manual fingering，
+                                                        // 现有撤销历史、校验与保存逻辑全部照旧。
+                                                        val noteId = glyph.noteId
+                                                        val target = lastTab
+                                                        if (noteId != null && target != null) {
+                                                            val scoreNow = latestScore
+                                                            val eventNow = scoreEventsById(scoreNow)[noteId]
+                                                            val assignment = directAssignmentsByNote(shownRender.fingering)[noteId]
+                                                            val baseString = assignment?.string_id ?: eventNow?.string_id
+                                                            val baseFret = assignment?.fret ?: eventNow?.fret
+                                                            if (baseString != null && baseFret != null &&
+                                                                (target.stringNumber != baseString || target.fret != baseFret)
+                                                            ) {
+                                                                latestSetManualFingering(
+                                                                    noteId,
+                                                                    assignment?.left_finger ?: eventNow?.left_finger,
+                                                                    target.stringNumber,
+                                                                    assignment?.right_finger ?: eventNow?.right_finger,
+                                                                    target.fret,
+                                                                )
+                                                                tabEditNotice =
+                                                                    "已改为 ${target.stringNumber} 弦 ${target.fret} 品"
+                                                                tabEditNoticeRevision = scoreNow.score_revision + 1
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -2983,59 +3081,18 @@ private fun DirectScorePanel(
                                             val effectiveLeft = assignment?.left_finger ?: fingerEvent.left_finger
                                             val effectiveRight = assignment?.right_finger ?: fingerEvent.right_finger
                                             PopupCard(title = "指法") {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                ) {
-                                                    BasicText(
-                                                        text = "弦",
-                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
-                                                        modifier = Modifier.width(34.dp),
-                                                    )
-                                                    for (string in 1..6) {
-                                                        DirectChip(
-                                                            text = string.toString(),
-                                                            selected = effectiveString == string,
-                                                        ) {
-                                                            onSetManualFingering(
-                                                                fingerNoteId,
-                                                                effectiveLeft,
-                                                                string,
-                                                                effectiveRight,
-                                                                effectiveFret,
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                ) {
-                                                    BasicText(
-                                                        text = "品",
-                                                        style = TextStyle(fontSize = 12.sp, color = HINT_COLOR),
-                                                        modifier = Modifier.width(34.dp),
-                                                    )
-                                                    Row(
-                                                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                    ) {
-                                                        for (fret in 0..19) {
-                                                            DirectChip(
-                                                                text = fret.toString(),
-                                                                selected = effectiveFret == fret,
-                                                            ) {
-                                                                onSetManualFingering(
-                                                                    fingerNoteId,
-                                                                    effectiveLeft,
-                                                                    effectiveString,
-                                                                    effectiveRight,
-                                                                    fret,
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                }
+                                                BasicText(
+                                                    text = "在六线谱数字上：左右拖改品，上下拖换弦。这里只点选左右手。",
+                                                    style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
+                                                )
+                                                BasicText(
+                                                    text = "当前 ${effectiveString ?: "—"} 弦 ${effectiveFret ?: "—"} 品",
+                                                    style = TextStyle(
+                                                        fontSize = 12.sp,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = SOFT_FG,
+                                                    ),
+                                                )
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -3089,7 +3146,7 @@ private fun DirectScorePanel(
                                                 }
                                                 if (effectiveFret == 0) {
                                                     BasicText(
-                                                        text = "空弦没有左手手指；改品后可选 ①②③④。",
+                                                        text = "空弦没有左手手指；左右拖改品后可点 ①②③④。",
                                                         style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                                                     )
                                                 }
@@ -3324,9 +3381,17 @@ private fun DirectScorePanel(
                         maxLines = 1,
                     )
                 }
+                if (tabEditNotice != null && tabEditNoticeRevision == score.score_revision) {
+                    BasicText(
+                        text = tabEditNotice ?: "",
+                        style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = SOFT_FG),
+                        maxLines = 1,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                }
                 Spacer(Modifier.weight(1f))
                 BasicText(
-                    text = "点音符改时值 · 上下拖改音高 · 左右拖改拍位 · 六线谱可改弦、品和指法",
+                    text = "点音符改时值 · 音符上下拖音高 / 左右拖拍位 · 六线谱数字左右拖改品 / 上下拖换弦 · 点数字改左右手",
                     style = TextStyle(fontSize = 11.sp, color = HINT_COLOR),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
