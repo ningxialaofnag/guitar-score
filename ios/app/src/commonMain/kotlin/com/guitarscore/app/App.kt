@@ -581,6 +581,9 @@ private fun GuitarScoreAppContent(
     // R88：原谱手写批注独立存放，按原谱 id 取用。
     val originalInkStore = remember { platformOriginalInkStore() }
     val scope = rememberCoroutineScope()
+    // R120：校对保存后的整本展示快照预热。看谱页打开同一首谱时等同一条任务，
+    // 不重算第二遍；没有排队任务时立即返回。
+    val fingeringWarmQueue = remember { FingeringDisplayWarmQueue() }
     var userEntries by remember { mutableStateOf<List<LibraryEntry>>(emptyList()) }
     var originalEntries by remember { mutableStateOf<List<OriginalEntry>>(emptyList()) }
     var selectedOriginal by remember { mutableStateOf<OriginalEntry?>(null) }
@@ -1365,7 +1368,11 @@ private fun GuitarScoreAppContent(
      * 合成成功后：一份 `mx-book-<原谱id>` 进曲库，每一页 SourceLink 都指向它，
      * 原先前几版的逐页 OMR 指法谱从曲库清掉（只是本次生成的中间页，原谱不动）。
      */
-    fun finalizeBookIfComplete(originalId: String, rebuild: Boolean = false): String? {
+    fun finalizeBookIfComplete(
+        originalId: String,
+        rebuild: Boolean = false,
+        warmDisplaySnapshot: Boolean = true,
+    ): String? {
         val original = originalLibrary.entry(originalId) ?: return null
         val pageCount = original.pageCount.coerceAtLeast(1)
         val oldLinks = (0 until pageCount).map { original.linkedScoreForPage(it) }
@@ -1396,13 +1403,15 @@ private fun GuitarScoreAppContent(
         // R116：就在最后一页收尾、曲库卡尚未刷新出来时先算好只读展示快照。对带跳过音的
         // 整本 OMR，这才第一次点开也从「每次重新求解十几秒」变成直接读 R115 快照；
         // 失败不影响识别结果，第一次打开仍会走原来的求解并自行写缓存。
-        runCatching {
-            val entry = library.entries().firstOrNull { it.id == imported.id } ?: return@runCatching
-            ScoreDocumentBuilder.warmFingeringDisplayCache(
-                entry = entry,
-                bytes = library.readBytes(entry) ?: return@runCatching,
-                fingeringCache = library.fingeringCacheHandle(imported.id),
-            )
+        if (warmDisplaySnapshot) {
+            runCatching {
+                val entry = library.entries().firstOrNull { it.id == imported.id } ?: return@runCatching
+                ScoreDocumentBuilder.warmFingeringDisplayCache(
+                    entry = entry,
+                    bytes = library.readBytes(entry) ?: return@runCatching,
+                    fingeringCache = library.fingeringCacheHandle(imported.id),
+                )
+            }
         }
         return imported.id
     }
@@ -1998,7 +2007,13 @@ private fun GuitarScoreAppContent(
                                         savedModel.score,
                                     ),
                                 ) { "无法保存这一页的校对结果" }
-                                finalizeBookIfComplete(sourceOriginalId, rebuild = true)
+                                // R120：先落库并回到可打开态；展示快照在下面排后台任务，
+                                // 不再让保存按钮等整本束搜索。
+                                finalizeBookIfComplete(
+                                    sourceOriginalId,
+                                    rebuild = true,
+                                    warmDisplaySnapshot = false,
+                                )
                             }
                         } else {
                             val imported = withContext(Dispatchers.Default) {
@@ -2019,6 +2034,18 @@ private fun GuitarScoreAppContent(
                         userEntries = withContext(Dispatchers.Default) { library.entries() }
                         originalEntries = withContext(Dispatchers.Default) {
                             runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                        }
+                        val warmEntry = bookScoreId?.let { id -> userEntries.firstOrNull { it.id == id } }
+                        if (sourceOriginalId != null && bookScoreId != null && warmEntry != null) {
+                            val warmId = bookScoreId
+                            fingeringWarmQueue.enqueue(scope, warmId) {
+                                val warmBytes = library.readBytes(warmEntry) ?: return@enqueue
+                                ScoreDocumentBuilder.warmFingeringDisplayCache(
+                                    entry = warmEntry,
+                                    bytes = warmBytes,
+                                    fingeringCache = library.fingeringCacheHandle(warmId),
+                                )
+                            }
                         }
                         val current = omrState
                         if (current is OmrUiState.Ready &&
@@ -3079,6 +3106,7 @@ private fun GuitarScoreAppContent(
                 displayTranslations[selected.id],
             ),
             library = library,
+            fingeringWarmQueue = fingeringWarmQueue,
             settings = annotationSettings,
             autoplay = autoplay,
             initialPerformance = initialPerformance,
@@ -4305,6 +4333,8 @@ private fun ReaderScreen(
     /** 顶栏曲名：走与曲库卡面同一套元数据语言（原文 / 中英对照 / 只中文）。 */
     displayTitle: String,
     library: UserLibrary,
+    /** R120：校对保存后后台预热同一整本的展示快照；打开时等当前任务，不再重算一遍。 */
+    fingeringWarmQueue: FingeringDisplayWarmQueue? = null,
     settings: ScoreAnnotationSettings,
     autoplay: Boolean,
     initialPerformance: Boolean,
@@ -4941,6 +4971,9 @@ private fun ReaderScreen(
             loading = false
             return@LaunchedEffect
         }
+        // R120：保存已经落库，快照可以还在后台更新。等当前这条预热，成功时下一次
+        // buildEditHost 直接命中；失败/没有任务则照常现场计算。
+        fingeringWarmQueue?.awaitCurrent(entry.id)
         // T-0602：装载成功后的批注等步骤不属于核心管线；失败时不重复记 score_open。
         var loadCoreOk = false
         try {

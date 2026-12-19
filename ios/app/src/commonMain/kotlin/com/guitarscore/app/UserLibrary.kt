@@ -145,7 +145,9 @@ class UserLibrary(private val store: UserScoreStore) {
     /** R115：给 [ScoreDocumentBuilder.buildEditHost] 的按曲只读展示快照句柄。 */
     fun fingeringCacheHandle(id: String): FingeringCacheHandle = FingeringCacheHandle(
         read = { store.readFingeringDisplayCache(id) },
-        write = { bytes -> store.writeFingeringDisplayCache(id, bytes) },
+        // R120：快照预热已移到保存之后的后台；若预热途中用户删了这首谱，不能把
+        // 私有派生缓存重新写回库里。当前曲目不在了就拒绝写入。
+        write = { bytes -> contains(id) && store.writeFingeringDisplayCache(id, bytes) },
     )
 
     /** R75：轻量判断一首用户曲目是否仍在库中；不解析 MusicXML，供滚动回调做删谱保护。 */
