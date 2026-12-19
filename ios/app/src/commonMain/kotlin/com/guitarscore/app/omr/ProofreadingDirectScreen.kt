@@ -713,11 +713,16 @@ internal fun reSolvePitchClusters(
 /**
  * 把 `Score` 里用户改过的指法合进求解结果，供六线谱显示。
  *
- * 第 49 批起校对页可以改弦/品/左手/右手：只要用户改过（`fingering_source == USER`）
- * 且弦品都有值，就**四个通道都以乐谱事件为准**（人工指法即锁定，求解器不得覆盖）。
- * 只设置了左右手、弦品仍为空的旧数据保持旧口径：弦/品取求解器，左右手取事件。
+ * 校对页可以改弦/品/左手/右手，曲库重开时也必须沿用这份确认结果：
+ * - 用户整组写入（`fingering_source == USER` 且弦/品都有值）时四个通道都照事件
+ *   **原样**（包括用户清空的左手/右手），求解器不得补回；
+ * - 采用原谱圈号（ORIGINAL_PRINT）或旧版保存稿丢了来源标记（null）时，非空的
+ *   弦/品/左右手以事件为准；原谱本来没写的左右手仍允许求解器补全。
+ *
+ * R132 之前 [ScoreDocumentBuilder] 直接使用求解结果，没有经过这一步，导致校对
+ * 保存后重开时弦品被自动解覆盖；现在读谱与校对共用同一份叠加规则。
  */
-private fun withManualFingering(score: Score, solved: FingeringResult): FingeringResult {
+internal fun withManualFingering(score: Score, solved: FingeringResult): FingeringResult {
     val events = HashMap<String, Event>()
     for (measure in score.measures) for (voice in measure.voices) for (e in voice.events) {
         events[e.note_id] = e
@@ -728,16 +733,21 @@ private fun withManualFingering(score: Score, solved: FingeringResult): Fingerin
         ?: return solved
     val patched: List<FingeringAssignment> = selected.assignments.map { assignment ->
         val e = events[assignment.note_id] ?: return@map assignment
-        val userFull = e.fingering_source == FingeringSource.USER && e.string_id != null && e.fret != null
-        if (userFull) {
+        val eventString = e.string_id
+        val eventFret = e.fret
+        if (e.fingering_source == FingeringSource.USER && eventString != null && eventFret != null) {
             assignment.copy(
-                string_id = e.string_id ?: assignment.string_id,
-                fret = e.fret ?: assignment.fret,
-                left_finger = if (e.fret == 0) null else e.left_finger,
+                string_id = eventString,
+                fret = eventFret,
+                left_finger = if (eventFret == 0) null else e.left_finger,
                 right_finger = e.right_finger,
             )
         } else {
+            val hasPlacement = eventString != null && eventFret != null
             assignment.copy(
+                // 只采用成对的弦+品，避免半个新按法配上旧弦的品而发错音。
+                string_id = if (hasPlacement) eventString ?: assignment.string_id else assignment.string_id,
+                fret = if (hasPlacement) eventFret ?: assignment.fret else assignment.fret,
                 left_finger = e.left_finger ?: assignment.left_finger,
                 right_finger = e.right_finger ?: assignment.right_finger,
             )

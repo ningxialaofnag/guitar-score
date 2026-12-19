@@ -27,6 +27,7 @@ import com.guitarscore.app.performance.PerformanceRowTiming
 import com.guitarscore.app.playback.PlaybackPlan
 import com.guitarscore.app.playback.PlaybackPlanBuilder
 import com.guitarscore.app.omr.sha256Hex
+import com.guitarscore.app.omr.withManualFingering
 import com.guitarscore.contract.LinearTimeline
 import com.guitarscore.core.fingering.FingeringEditSession
 import kotlin.time.TimeSource
@@ -230,7 +231,9 @@ object ScoreDocumentBuilder {
                 }
             }
         }
-        val fingering = solved.fingering
+        // R132：已保存到 MusicXML 的校对指法是用户确认过的按法，自动求解不得覆盖。
+        // 校对页与曲库读谱共用同一条叠加规则；缓存仍存纯求解结果，按输入 SHA 复核。
+        val fingering = withManualFingering(score, solved.fingering)
         val layout = layout(score, timeline, fingering, annotation = annotation)
         // R126：演奏模式排版/行时间延迟到首次读取 performance；普通看谱首屏不再等待空转。
         val playback = PlaybackPlanBuilder.build(score, timeline)

@@ -181,10 +181,37 @@ private class Writer(private val score: Score) {
             writeMiscField("guitarscore.tuning_id", score.tuning.tuning_id)
             writeMiscField("guitarscore.tuning_name", score.tuning.name)
         }
+        writeFingeringSources()
         appendFragments(miscPath, 3)
         line(2, "</miscellaneous>")
         appendFragments(identificationPath, 2)
         line(1, "</identification>")
+    }
+
+    /**
+     * 指法来源不是 MusicXML 的标准字段，但它是产品自己的编辑语义：
+     * 「用户确认过」和「求解器可以重算」必须区分，否则写盘再打开时校对好的
+     * 弦/品/左右手会被自动解覆盖。
+     *
+     * 这里存在 identification/miscellaneous 的隐藏元数据里，不往音符可见内容里
+     * 加任何标签。键按实际写出的小节内音符序号定位（与解析器的 note_id 同口径；
+     * 整本页前缀 note_id 写盘时会被重新编号，所以不能直接用旧 note_id 做键）。
+     */
+    private fun writeFingeringSources() {
+        for ((partIndex, part) in score.parts.withIndex()) {
+            score.measures.forEachIndexed { measureIndex, measure ->
+                val events = orderEvents(
+                    measure.voices.filter { it.part_id == part.part_id }.flatMap { it.events },
+                )
+                events.forEachIndexed { index, event ->
+                    val source = event.fingering_source ?: return@forEachIndexed
+                    writeMiscField(
+                        "guitarscore.fingering_source.p$partIndex.m$measureIndex.n${index + 1}",
+                        source.wire,
+                    )
+                }
+            }
+        }
     }
 
     private fun writeMiscField(name: String, value: String) {

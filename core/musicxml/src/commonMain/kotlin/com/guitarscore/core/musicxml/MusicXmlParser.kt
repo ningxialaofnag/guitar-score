@@ -3,6 +3,7 @@ package com.guitarscore.core.musicxml
 import com.guitarscore.contract.AccidentalDisplay
 import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.Event
+import com.guitarscore.contract.FingeringSource
 import com.guitarscore.contract.HarmonicKind
 import com.guitarscore.contract.HarmonicTechnique
 import com.guitarscore.contract.ChordFrame
@@ -193,9 +194,9 @@ private class MusicXmlImporter(
 
         // 先给 builder 回填 slur_ids，再 build 成不可变 Event；顺序反过来引用会丢。
         val slurs = assembleSlurs()
-        val measures = assembleMeasures()
-        val repeats = assembleRepeats(measures.size)
         val misc = readMiscFields()
+        val measures = applyFingeringSources(assembleMeasures(), misc)
+        val repeats = assembleRepeats(measures.size)
         val scoreId = misc["guitarscore.score_id"] ?: ("mx-" + Sha256.hexDigest(bytes).take(32))
         val revision = misc["guitarscore.score_revision"]?.toLongOrNull()?.coerceAtLeast(1L) ?: 1L
         val capo = misc["guitarscore.capo"]?.toIntOrNull()?.coerceIn(0, 24) ?: 0
@@ -244,6 +245,39 @@ private class MusicXmlImporter(
             revision_history = emptyList(),
             unparsed_nodes = buildUnparsedNodes(),
         )
+    }
+
+    /**
+     * R132：恢复 [MusicXmlExporter] 写出的指法来源。键里的序号就是写盘时
+     * 小节内 `<note>` 的顺序，解析时由 note_id 反查回同一音；坏键/坏值/找不到音
+     * 一律忽略，不打断其余谱面。
+     */
+    private fun applyFingeringSources(
+        measures: List<Measure>,
+        misc: Map<String, String>,
+    ): List<Measure> {
+        val sources = LinkedHashMap<String, FingeringSource>()
+        for ((name, wire) in misc) {
+            if (!name.startsWith(FINGERING_SOURCE_PREFIX)) continue
+            val match = FINGERING_SOURCE_KEY.matchEntire(name) ?: continue
+            val source = FingeringSource.entries.firstOrNull { it.wire == wire } ?: continue
+            val partIndex = match.groupValues[1].toIntOrNull() ?: continue
+            val measureIndex = match.groupValues[2].toIntOrNull() ?: continue
+            val seq = match.groupValues[3].toIntOrNull() ?: continue
+            sources[noteId(partIndex, measureIndex, seq)] = source
+        }
+        if (sources.isEmpty()) return measures
+        return measures.map { measure ->
+            measure.copy(
+                voices = measure.voices.map { voice ->
+                    voice.copy(
+                        events = voice.events.map { event ->
+                            sources[event.note_id]?.let { event.copy(fingering_source = it) } ?: event
+                        },
+                    )
+                },
+            )
+        }
     }
 
     // ── 补出记谱者省略的 <accidental> ───────────────────────────────────────
@@ -2266,7 +2300,7 @@ private class MusicXmlImporter(
                             continue
                         }
                         val name = miscChild.attr("name")
-                        if (name !in KNOWN_MISC_FIELDS) {
+                        if (name !in KNOWN_MISC_FIELDS && name?.startsWith(FINGERING_SOURCE_PREFIX) != true) {
                             recordUnparsed(
                                 miscPath,
                                 miscChild,
@@ -2398,6 +2432,10 @@ private class MusicXmlImporter(
             "guitarscore.capo",
             "guitarscore.tuning_id",
             "guitarscore.tuning_name",
+        )
+        const val FINGERING_SOURCE_PREFIX: String = "guitarscore.fingering_source."
+        val FINGERING_SOURCE_KEY: Regex = Regex(
+            """^guitarscore\.fingering_source\.p(\d+)\.m(\d+)\.n(\d+)$""",
         )
 
         /** 标准定弦 MIDI，按 1..6 弦（细→粗）。 */
