@@ -1404,11 +1404,15 @@ private fun GuitarScoreAppContent(
         }
         // R118：校对保存也走这里。rebuild=true 时即使整本已链接也要按当前页缓存重合成；
         // 合并谱沿用 mx-book-<原谱id>，写回同一份曲目卡，书签与阅读位置不跟着换 id。
+        // R135：原谱整理页面换过内容 id 后，旧整本 id 不再等于 mx-book-<新原谱id>；
+        // 仍沿用当前链接指向的旧整本 id，否则会多出一份新卡并丢掉旧的阅读数据。
+        val existingBook = reusableLinkedBookScoreId(oldLinks, library::contains)
         val imported = rebuildRecognitionBookInLibrary(
             library = library,
             originalId = originalId,
             pageCount = pageCount,
             title = originalDisplayTitle(original.name),
+            bookScoreId = existingBook,
         ) ?: return null
         var linksOk = true
         for (page in 0 until pageCount) {
@@ -2048,7 +2052,8 @@ private fun GuitarScoreAppContent(
                                 // R133：先读改前整本，和改后整本按解析后的 note id 比较（如
                                 // n1-317-3），不能拿页缓存局部 id 加前缀来猜。局部 id 在
                                 // 合并写读后会重新编号；只有同一整本 id 才能命中 GSF1 日志。
-                                val bookIdBefore = OmrBookMerger.scoreIdForOriginal(sourceOriginalId)
+                                val bookIdBefore = originalLibrary.linkedScore(sourceOriginalId)
+                                    ?: OmrBookMerger.scoreIdForOriginal(sourceOriginalId)
                                 val bookBefore = library.readScore(bookIdBefore)
                                 check(
                                     library.writeRecognitionPage(
@@ -3602,6 +3607,17 @@ private fun GuitarScoreAppContent(
                                     is OriginalPageRewriteResult.Saved -> {
                                         val oldId = original.id
                                         val next = outcome.entry
+                                        val oldBookId = reusableLinkedBookScoreId(
+                                            original.linkedScoreIds.toList(),
+                                            library::contains,
+                                        )
+                                        // R135：旧识别队列任务还拿着旧原谱 id 和旧页号。
+                                        // 原谱已换 id，继续保留这些行只会在校对/重试时找到
+                                        // 不存在的原谱；已保存的页稿由下面的迁移接管。
+                                        val hadOldQueueRows = recognitionQueue.jobs.any {
+                                            it.originalId == oldId
+                                        }
+                                        recognitionQueue = recognitionQueue.withoutOriginal(oldId)
                                         // R88：原谱批注跟着「同一张页面」换页号/转向；旧 id 的
                                         // 批注文件写成功新 id 后才清掉，不让半截迁移覆盖。
                                         val inkMigrated = withContext(Dispatchers.Default) {
@@ -3613,6 +3629,22 @@ private fun GuitarScoreAppContent(
                                                     arrangedPages,
                                                 )
                                             }.getOrDefault(false)
+                                        }
+                                        val recognitionMigration = withContext(Dispatchers.Default) {
+                                            runCatching {
+                                                migrateRecognitionAfterOriginalPageEdit(
+                                                    library = library,
+                                                    oldOriginalId = oldId,
+                                                    newOriginalId = next.id,
+                                                    oldPageCount = original.pageCount,
+                                                    newPageCount = next.pageCount,
+                                                    pages = arrangedPages,
+                                                    existingBookScoreId = oldBookId,
+                                                    title = oldBookId?.let { bookId ->
+                                                        library.readScore(bookId)?.meta?.title
+                                                    },
+                                                )
+                                            }.getOrNull()
                                         }
                                         val oldCurrent = (
                                             originalPages[oldId]
@@ -3682,6 +3714,11 @@ private fun GuitarScoreAppContent(
                                         originalEntries = withContext(Dispatchers.Default) {
                                             runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
                                         }
+                                        if (recognitionMigration != null) {
+                                            userEntries = withContext(Dispatchers.Default) {
+                                                runCatching { library.entries() }.getOrDefault(userEntries)
+                                            }
+                                        }
                                         originalLoadError = null
                                         originalBytes = null
                                         originalEditBusy = false
@@ -3689,11 +3726,19 @@ private fun GuitarScoreAppContent(
                                         organizingOriginal = false
                                         originalOrganizerBytes = null
                                         originalOrganizerSourceCount = 0
-                                        originalEditNotice = if (inkMigrated) {
-                                            "页面已更新：现在共 ${next.pageCount} 页"
-                                        } else {
-                                            "页面已更新：现在共 ${next.pageCount} 页；原谱批注未能迁移"
+                                        val pageNotice = "页面已更新：现在共 ${next.pageCount} 页"
+                                        val inkNotice = if (inkMigrated) "" else "；原谱批注未能迁移"
+                                        val recognitionNotice = when {
+                                            recognitionMigration == null -> "；已保存的校对稿未能迁移"
+                                            recognitionMigration.bookRebuilt ->
+                                                "；已保存的校对稿和整本指法谱已随页面更新"
+                                            recognitionMigration.migratedPages > 0 ->
+                                                "；已保留 ${recognitionMigration.migratedPages} 页校对稿"
+                                            else -> ""
                                         }
+                                        val queueNotice = if (hadOldQueueRows) "；旧识别队列任务已移除" else ""
+                                        originalEditNotice =
+                                            pageNotice + inkNotice + recognitionNotice + queueNotice
                                         selectedOriginal = next
                                     }
                                     is OriginalPageRewriteResult.Unchanged -> {
@@ -5907,7 +5952,7 @@ private fun ReaderScreen(
                     // 会让它继续当基线，重开/再进校对又回来。先把它从页缓存/整本/曲库
                     // 的落盘处一并清掉，再从更新后的谱面装载真正由求解器选出的按法。
                     val linkedBookOriginal = linkedOriginal?.takeIf {
-                        entry.id == OmrBookMerger.scoreIdForOriginal(it.id)
+                        entry.id in it.linkedScoreIds
                     }
                     val originalId = linkedBookOriginal?.id
                     val originalPageCount = linkedBookOriginal?.pageCount ?: 0

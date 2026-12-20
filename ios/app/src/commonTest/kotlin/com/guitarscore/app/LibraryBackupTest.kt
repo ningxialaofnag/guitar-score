@@ -1827,4 +1827,64 @@ class LibraryBackupTest {
         assertFalse(original.id.isEmpty())
     }
 
+    @Test
+    fun r135MigratedProofreadingPagesFollowTheNewOriginalAndStayDeletable() {
+        val originalLibrary = OriginalLibrary(BackupMemoryOriginalStore())
+        val newOriginal = originalLibrary.import("整理后.pdf", byteArrayOf(9, 8, 7, 6))
+        val oldOriginal = "1111111111111111"
+        val library = UserLibrary(BackupMemoryUserStore())
+        val sampleBytes = readBundledAsset(
+            BundledLibrary.assetPath(BundledLibrary.entries.first()),
+        )!!
+        val sample = MusicXmlScoreParser().parse(sampleBytes, ScoreFormat.MUSICXML)
+        assertTrue(library.writeRecognitionPage(oldOriginal, 0, sample))
+        val oldBook = assertNotNull(
+            rebuildRecognitionBookInLibrary(
+                library,
+                oldOriginal,
+                1,
+                sample.meta.title,
+                bookScoreId = "mx-book-$oldOriginal",
+            ),
+        )
+        assertEquals("mx-book-$oldOriginal", oldBook.id)
+
+        val migrated = assertNotNull(
+            migrateRecognitionAfterOriginalPageEdit(
+                library = library,
+                oldOriginalId = oldOriginal,
+                newOriginalId = newOriginal.id,
+                oldPageCount = 1,
+                newPageCount = newOriginal.pageCount,
+                pages = listOf(OriginalPagePlacement(0)),
+                existingBookScoreId = oldBook.id,
+                title = sample.meta.title,
+            ),
+        )
+        assertTrue(migrated.bookRebuilt)
+        assertEquals(oldBook.id, migrated.bookScoreId)
+        assertEquals(setOf(newOriginal.id), library.recognitionPageSnapshots().map { it.originalId }.toSet())
+        // rewritePages 会同步把链接键迁到新原谱 id，值仍指向原来那份整本曲目。
+        assertTrue(originalLibrary.link(newOriginal.id, oldBook.id, 0))
+
+        // 备份按「当前仍存在的原谱 id」筛选；文本若还挂旧 id 就会在这里被当孤儿丢掉。
+        val collected = LibraryBackup.collect(
+            library = library,
+            originalLibrary = originalLibrary,
+            annotationStore = BackupMemoryAnnotationStore(),
+            settings = InMemoryScoreAnnotationSettings(),
+        )
+        assertEquals(listOf(newOriginal.id), collected.proofreadingPages.map { it.originalId })
+        assertEquals(newOriginal.id, collected.originals.single().id)
+        assertTrue(collected.links.any { (key, scoreId) ->
+            key.startsWith(newOriginal.id) && scoreId == oldBook.id
+        })
+
+        // 删除新原谱时按当前 id 能清干净，旧 id 不再留下会复活的校对稿。
+        assertEquals(1, library.clearRecognitionPagesFor(newOriginal.id))
+        assertTrue(library.recognitionPageSnapshots().isEmpty())
+        assertFalse(library.hasAllRecognitionPagesFor(oldOriginal, 1))
+        assertEquals(listOf(oldBook.id), library.entries().map { it.id }, "整本曲目不因原谱删除而消失")
+    }
+
 }

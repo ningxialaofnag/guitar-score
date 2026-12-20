@@ -6,17 +6,20 @@ import com.guitarscore.core.musicxml.MusicXmlWriter
 /**
  * R118：用当前 `rqp-` 页缓存重新合成整本谱并写进曲库。
  *
- * 每次校对保存都会先更新页缓存，再调用这里无条件重合成；合并结果沿用
- * `mx-book-<原谱 id>`，所以曲库卡片、书签、阅读位置、缩放与曲目单引用不会因
- * 内容变了一点点就换 id、丢状态。缺任何一页时返回 null，绝不发布半本书。
+ * 每次校对保存都会先更新页缓存，再调用这里无条件重合成；合并结果通常沿用
+ * `mx-book-<原谱 id>`，已有整本还可通过 [bookScoreId] 继续使用原来的 id，
+ * 所以曲库卡片、书签、阅读位置、缩放与曲目单引用不会因内容或原谱 id 变了
+ * 就丢状态（R135）。缺任何一页时返回 null，绝不发布半本书。
  */
 internal fun rebuildRecognitionBookInLibrary(
     library: UserLibrary,
     originalId: String,
     pageCount: Int,
     title: String? = null,
+    bookScoreId: String? = null,
 ): LibraryEntry? {
     if (!isSafeScoreId(originalId) || pageCount <= 0) return null
+    if (bookScoreId != null && !isSafeScoreId(bookScoreId)) return null
     val pages = (0 until pageCount).map { page ->
         library.readRecognitionPage(originalId, page) ?: return null
     }
@@ -25,7 +28,12 @@ internal fun rebuildRecognitionBookInLibrary(
         pages = pages,
         title = title,
     ) ?: return null
-    return library.importScore(MusicXmlWriter.write(merged).encodeToByteArray())
+    // R135：整本曲目一旦建立，它的 score_id 就是曲库、书签、阅读位置、曲目单与
+    // 指法日志共同引用的稳定键。原谱整理页面后内容哈希会变，但已存在的整本必须
+    // 继续沿用原来的 id，只把重新合并后的谱面内容写进同一份曲目卡。
+    val targetId = bookScoreId ?: OmrBookMerger.scoreIdForOriginal(originalId)
+    val published = if (merged.score_id == targetId) merged else merged.copy(score_id = targetId)
+    return library.importScore(MusicXmlWriter.write(published).encodeToByteArray())
 }
 
 /**
@@ -57,7 +65,13 @@ internal fun clearProofreadingUserFingeringsInLibrary(
         }
         if (pageCleared) {
             val rebuilt = runCatching {
-                rebuildRecognitionBookInLibrary(library, originalId, originalPageCount, title)
+                rebuildRecognitionBookInLibrary(
+                    library,
+                    originalId,
+                    originalPageCount,
+                    title,
+                    bookScoreId = scoreId,
+                )
             }.getOrNull()
             if (rebuilt != null) return true
             // 页缓存缺页等使整本暂不能重组时，下面仍把当前这本曲库文件清洗掉。
