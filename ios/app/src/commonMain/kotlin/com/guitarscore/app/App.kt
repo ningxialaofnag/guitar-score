@@ -1400,6 +1400,9 @@ private fun GuitarScoreAppContent(
         val oldLinks = (0 until pageCount).map { original.linkedScoreForPage(it) }
         val existing = (0 until pageCount).map { oldLinks[it] }.firstOrNull()
         if (!rebuild && existing != null && oldLinks.all { it == existing } && library.contains(existing)) {
+            // R137：即使整本早已完整（例如上次在迁移完成前进程被杀），只要还留着
+            // 补页时的待办，就在交回可打开的整本前补上这份随页状态迁移。
+            runCatching { applyPendingBookReaderMigration(library, annotationSettings, existing) }
             return existing
         }
         // R118：校对保存也走这里。rebuild=true 时即使整本已链接也要按当前页缓存重合成；
@@ -1426,6 +1429,10 @@ private fun GuitarScoreAppContent(
                 originalLibrary.unlinkScore(legacy)
             }
         }
+        // R137：原谱补页时新页未识别，R136 的迁移无法立刻计算；现在整本真正写到同一
+        // score_id 后才拿改前整本与此刻的整本对照，把书签/进度/滚动/半页/GSF1 搬过来。
+        // 全部写好才清待办；失败时保留待办，下一次 finalize/打开前仍会再试。
+        runCatching { applyPendingBookReaderMigration(library, annotationSettings, imported.id) }
         // R116：就在最后一页收尾、曲库卡尚未刷新出来时先算好只读展示快照。对带跳过音的
         // 整本 OMR，这才第一次点开也从「每次重新求解十几秒」变成直接读 R115 快照；
         // 失败不影响识别结果，第一次打开仍会走原来的求解并自行写缓存。
@@ -2055,6 +2062,12 @@ private fun GuitarScoreAppContent(
                                 val bookIdBefore = originalLibrary.linkedScore(sourceOriginalId)
                                     ?: OmrBookMerger.scoreIdForOriginal(sourceOriginalId)
                                 val bookBefore = library.readScore(bookIdBefore)
+                                // R137：如果这次保存正好补完整本、还要消费补页留下的
+                                // 待办，bookBefore 是改页序前的整本，note_id 不能逐号比较；
+                                // 先待迁移日志按内容搬到新编号，再用页内 USER 映射做 R133
+                                // 的清理，不能把刚搬好的旧音指法当成「改了指法」删掉。
+                                val hadPendingReaderMigration =
+                                    readPendingBookReaderMigration(library, bookIdBefore) != null
                                 check(
                                     library.writeRecognitionPage(
                                         sourceOriginalId,
@@ -2072,7 +2085,11 @@ private fun GuitarScoreAppContent(
                                 if (mergedId != null) {
                                     val bookAfter = library.readScore(mergedId)
                                     if (bookAfter != null) {
-                                        val changedFingeringNotes = changedFingeringNoteIds(bookBefore, bookAfter)
+                                        val changedFingeringNotes = if (hadPendingReaderMigration) {
+                                            emptySet()
+                                        } else {
+                                            changedFingeringNoteIds(bookBefore, bookAfter)
+                                        }
                                         var pageStartMeasure = 0
                                         for (prior in 0 until savedModel.pageIndex) {
                                             pageStartMeasure += library.readRecognitionPage(
@@ -3663,11 +3680,15 @@ private fun GuitarScoreAppContent(
                                             ?.let { pageMap ->
                                                 recognitionMigration.bookScoreId?.let { bookId ->
                                                     runCatching {
-                                                        migrateLinkedBookReaderStateAfterPageEdit(
+                                                        val report = migrateLinkedBookReaderStateAfterPageEdit(
                                                             annotationSettings,
                                                             bookId,
                                                             pageMap,
                                                         )
+                                                        // R137：如果这次是补页待办与新整本对照后的
+                                                        // 迁移，写完才删待办，避免重复搬或漏搬。
+                                                        library.deletePendingBookMigration(bookId)
+                                                        report
                                                     }.getOrNull()
                                                 }
                                             }
@@ -3766,8 +3787,16 @@ private fun GuitarScoreAppContent(
                                                 "；${labels.joinToString("、")}已随页序更新"
                                             }
                                             .orEmpty()
+                                        val deferredReaderNotice = when {
+                                            recognitionMigration?.readerMigrationDeferred != true -> ""
+                                            recognitionMigration.readerMigrationDeferralSaved ->
+                                                "；书签、阅读位置、滚动位置、半页分隔和指法修改将在整本指法谱生成后随页序同步"
+                                            else ->
+                                                "；书签、阅读位置、滚动位置、半页分隔和指法修改未能等待整本更新"
+                                        }
                                         originalEditNotice =
-                                            pageNotice + inkNotice + recognitionNotice + readerNotice + queueNotice
+                                            pageNotice + inkNotice + recognitionNotice + readerNotice +
+                                                deferredReaderNotice + queueNotice
                                         selectedOriginal = next
                                     }
                                     is OriginalPageRewriteResult.Unchanged -> {

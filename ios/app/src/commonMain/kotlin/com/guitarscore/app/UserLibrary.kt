@@ -48,6 +48,17 @@ interface UserScoreStore {
     fun readFingeringDisplayCache(id: String): ByteArray? = null
     fun writeFingeringDisplayCache(id: String, bytes: ByteArray): Boolean = false
     fun deleteFingeringDisplayCache(id: String) {}
+
+    /**
+     * R137：原谱补页时整本还不能立刻重合成，旧整本的页号/note_id 随页序迁移要等到
+     * 新页识别完、整本真正写回时才知道。这份待办是本地内部状态，不是曲目：
+     * 不进 [list]，也不进整库备份；由 [UserLibrary] 按整本 score_id 读写。
+     */
+    fun readPendingBookMigration(bookScoreId: String): ByteArray? = null
+
+    fun writePendingBookMigration(bookScoreId: String, bytes: ByteArray): Boolean = false
+
+    fun deletePendingBookMigration(bookScoreId: String) {}
 }
 
 /** 平台缝：本机曲库存根（iOS `Documents/Library`，jvm 测试用临时目录）。 */
@@ -194,6 +205,20 @@ class UserLibrary(private val store: UserScoreStore) {
     internal fun readScore(id: String): Score? =
         store.read(id)?.let { bytes -> runCatching { parse(bytes) }.getOrNull() }
 
+    /** R137：读出整本曲目的原始 MusicXML，供延后迁移保留改前整本。 */
+    internal fun readScoreMusicXml(id: String): String? =
+        if (!isSafeScoreId(id)) null else store.read(id)?.decodeToString()
+
+    internal fun readPendingBookMigration(bookScoreId: String): ByteArray? =
+        if (isSafeScoreId(bookScoreId)) store.readPendingBookMigration(bookScoreId) else null
+
+    internal fun writePendingBookMigration(bookScoreId: String, bytes: ByteArray): Boolean =
+        isSafeScoreId(bookScoreId) && store.writePendingBookMigration(bookScoreId, bytes)
+
+    internal fun deletePendingBookMigration(bookScoreId: String) {
+        if (isSafeScoreId(bookScoreId)) store.deletePendingBookMigration(bookScoreId)
+    }
+
     /** 取走平台暂存区并逐份导入；返回成功入库的数量（坏文件跳过）。 */
     fun adoptPendingImports(): Int {
         var adopted = 0
@@ -208,6 +233,7 @@ class UserLibrary(private val store: UserScoreStore) {
     fun delete(id: String): Boolean = store.delete(id).also {
         // 删谱连只读展示快照一起清，不让私有的“跳过音”留在设备上。
         store.deleteFingeringDisplayCache(id)
+        store.deletePendingBookMigration(id)
     }
 
     /** R115：给 [ScoreDocumentBuilder.buildEditHost] 的按曲只读展示快照句柄。 */

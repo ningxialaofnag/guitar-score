@@ -83,6 +83,8 @@ private class IosUserScoreStore : UserScoreStore {
 
     private fun cacheDir(): String = "$libraryDir/Cache"
     private fun cachePathOf(id: String): String = "${cacheDir()}/$id.fingering"
+    private fun pendingDir(): String = "$libraryDir/Pending"
+    private fun pendingPathOf(id: String): String = "${pendingDir()}/$id.migration"
 
     private fun ensureCacheDir(): Boolean {
         if (fm.fileExistsAtPath(cacheDir())) return true
@@ -131,6 +133,29 @@ private class IosUserScoreStore : UserScoreStore {
 
     override fun deleteFingeringDisplayCache(id: String) {
         val path = cachePathOf(id)
+        if (fm.fileExistsAtPath(path)) fm.removeItemAtPath(path, error = null)
+    }
+
+    override fun readPendingBookMigration(bookScoreId: String): ByteArray? =
+        bytesFromNSData(NSData.dataWithContentsOfFile(pendingPathOf(bookScoreId)))
+
+    override fun writePendingBookMigration(bookScoreId: String, bytes: ByteArray): Boolean {
+        if (!fm.fileExistsAtPath(pendingDir()) &&
+            !fm.createDirectoryAtPath(
+                path = pendingDir(),
+                withIntermediateDirectories = true,
+                attributes = null,
+                error = null,
+            )
+        ) {
+            return false
+        }
+        val data = nsDataFromBytes(bytes) ?: return false
+        return data.writeToFile(pendingPathOf(bookScoreId), atomically = true)
+    }
+
+    override fun deletePendingBookMigration(bookScoreId: String) {
+        val path = pendingPathOf(bookScoreId)
         if (fm.fileExistsAtPath(path)) fm.removeItemAtPath(path, error = null)
     }
 

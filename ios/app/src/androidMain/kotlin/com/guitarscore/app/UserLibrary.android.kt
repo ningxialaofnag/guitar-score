@@ -12,6 +12,7 @@ private class AndroidUserScoreStore(private val filesDir: File) : UserScoreStore
 
     private fun fileOf(id: String): File = File(libraryDir, "$id.musicxml")
     private fun cacheFileOf(id: String): File = File(File(libraryDir, "Cache"), "$id.fingering")
+    private fun pendingFileOf(id: String): File = File(File(libraryDir, "Pending"), "$id.migration")
 
     override fun list(): List<String> =
         libraryDir.listFiles { f -> f.isFile && f.name.endsWith(".musicxml") }
@@ -55,6 +56,25 @@ private class AndroidUserScoreStore(private val filesDir: File) : UserScoreStore
 
     override fun deleteFingeringDisplayCache(id: String) {
         runCatching { cacheFileOf(id).delete() }
+    }
+
+    override fun readPendingBookMigration(bookScoreId: String): ByteArray? {
+        val file = pendingFileOf(bookScoreId)
+        return if (file.isFile) runCatching { file.readBytes() }.getOrNull() else null
+    }
+
+    override fun writePendingBookMigration(bookScoreId: String, bytes: ByteArray): Boolean = runCatching {
+        val target = pendingFileOf(bookScoreId)
+        val parent = target.parentFile ?: return false
+        parent.mkdirs()
+        val tmp = File(parent, "$bookScoreId.migration.tmp")
+        tmp.writeBytes(bytes)
+        if (target.exists()) target.delete()
+        tmp.renameTo(target)
+    }.getOrDefault(false)
+
+    override fun deletePendingBookMigration(bookScoreId: String) {
+        runCatching { pendingFileOf(bookScoreId).delete() }
     }
 
     override fun takePendingImports(): List<ByteArray> {

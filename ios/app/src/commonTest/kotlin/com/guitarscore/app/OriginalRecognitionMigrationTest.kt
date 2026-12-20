@@ -12,6 +12,8 @@ import kotlin.test.assertTrue
 
 private class RecognitionMigrationStore : UserScoreStore {
     val files = linkedMapOf<String, ByteArray>()
+    val pending = linkedMapOf<String, ByteArray>()
+    var pendingWritesWork = true
     override fun list(): List<String> = files.keys.sorted()
     override fun read(id: String): ByteArray? = files[id]
     override fun write(id: String, bytes: ByteArray): Boolean {
@@ -22,6 +24,18 @@ private class RecognitionMigrationStore : UserScoreStore {
     override fun delete(id: String): Boolean {
         files.remove(id)
         return true
+    }
+
+    override fun readPendingBookMigration(bookScoreId: String): ByteArray? = pending[bookScoreId]?.copyOf()
+
+    override fun writePendingBookMigration(bookScoreId: String, bytes: ByteArray): Boolean {
+        if (!pendingWritesWork) return false
+        pending[bookScoreId] = bytes.copyOf()
+        return true
+    }
+
+    override fun deletePendingBookMigration(bookScoreId: String) {
+        pending.remove(bookScoreId)
     }
 }
 
@@ -508,5 +522,263 @@ class OriginalBookReaderStateMigrationTest {
             noteIdsComplete = false,
         )
         assertEquals(ops, fingeringOpsAfterBookPageEdit(ops, uncertain))
+    }
+}
+
+/**
+ * R137：补入的新原谱页还没识别完时，整本不能重合成；改前整本的随页状态要等到
+ * 新页到齐、整本真正写回时，再按最终页序与 note_id 一次搬完。
+ */
+class DeferredBookReaderMigrationTest {
+    private val oldOriginal = "aaaaaaaaaaaaaaaa"
+    private val secondOriginal = "bbbbbbbbbbbbbbbb"
+    private val thirdOriginal = "cccccccccccccccc"
+    private val oldBook = "mx-book-$oldOriginal"
+
+    private fun setup(): Triple<UserLibrary, RecognitionMigrationStore, InMemoryScoreAnnotationSettings> {
+        val store = RecognitionMigrationStore()
+        val library = UserLibrary(store)
+        assertTrue(library.writeRecognitionPage(oldOriginal, 0, migrationPage("E")))
+        assertTrue(library.writeRecognitionPage(oldOriginal, 1, migrationPage("A")))
+        assertTrue(library.writeRecognitionPage(oldOriginal, 2, migrationPage("D")))
+        assertNotNull(
+            rebuildRecognitionBookInLibrary(library, oldOriginal, 3, "三页夹具", bookScoreId = oldBook),
+        )
+        val oldScore = assertNotNull(library.readScore(oldBook))
+        val byPitch = oldScore.measures.flatMap { it.voices }.flatMap { it.events }
+            .associate { event -> assertNotNull(event.pitch_name) to event.note_id }
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderBookmarks = encodeReaderBookmarks(
+                mapOf(oldBook to setOf(0, 2), "mx-other" to setOf(1)),
+            ),
+            initialReaderPositions = encodeReaderPositions(mapOf(oldBook to 1, "mx-other" to 0)),
+            initialReaderScrollPreferences = encodeReaderScrollPreferences(
+                mapOf(oldBook to mapOf(0 to ReaderPageScroll(10, 11), 2 to ReaderPageScroll(30, 31))),
+            ),
+            initialHalfPageSplits = encodeReaderHalfPageSplits(
+                mapOf(oldBook to mapOf(0 to 0.3f, 1 to 0.4f), "mx-other" to mapOf(0 to 0.6f)),
+            ),
+            initialFingeringEditLogs = mapOf(
+                oldBook to encodeFingeringEditLog(
+                    listOf(
+                        FingeringEditOp.Apply(byPitch.getValue("E4"), 5, 5, 3),
+                        FingeringEditOp.RightFinger(byPitch.getValue("A4"), "i"),
+                        FingeringEditOp.Lock(byPitch.getValue("D4")),
+                    ),
+                ),
+            ),
+        )
+        return Triple(library, store, settings)
+    }
+
+    private fun noteIdsByPitch(library: UserLibrary): Map<String, String> =
+        assertNotNull(library.readScore(oldBook)).measures
+            .flatMap { it.voices }.flatMap { it.events }
+            .associate { assertNotNull(it.pitch_name) to it.note_id }
+
+    private fun opNoteIds(ops: List<FingeringEditOp>): List<String> = ops.map { op ->
+        when (op) {
+            is FingeringEditOp.Apply -> op.noteId
+            is FingeringEditOp.Lock -> op.noteId
+            is FingeringEditOp.Unlock -> op.noteId
+            is FingeringEditOp.RightFinger -> op.noteId
+        }
+    }
+
+    @Test
+    fun insertedUnrecognizedPageAppliesBaselineReaderStateWhenTheBookFinallyArrives() {
+        val (library, store, settings) = setup()
+
+        // 补入的 G4 页插到最前（来源 3），三张旧页依次后移；新页暂无识别稿。
+        val first = assertNotNull(
+            migrateRecognitionAfterOriginalPageEdit(
+                library = library,
+                oldOriginalId = oldOriginal,
+                newOriginalId = secondOriginal,
+                oldPageCount = 3,
+                newPageCount = 4,
+                pages = listOf(
+                    OriginalPagePlacement(3),
+                    OriginalPagePlacement(0),
+                    OriginalPagePlacement(1),
+                    OriginalPagePlacement(2),
+                ),
+                existingBookScoreId = oldBook,
+                title = "三页夹具",
+            ),
+        )
+        assertFalse(first.allPagesSaved)
+        assertFalse(first.bookRebuilt)
+        assertNull(first.readerPageMap, "整本还没重合成，不能提前套旧页号")
+        assertTrue(first.readerMigrationDeferred)
+        assertTrue(first.readerMigrationDeferralSaved)
+        assertTrue(store.pending.containsKey(oldBook))
+        val pending = assertNotNull(decodePendingBookReaderMigration(store.pending[oldBook]!!.decodeToString()))
+        assertEquals(oldBook, pending.bookScoreId)
+        assertEquals(3, pending.oldPageCount)
+        assertEquals(listOf(null, 0, 1, 2), pending.baselineSourceByCurrentPage)
+        assertEquals(listOf("E4", "A4", "D4"), migrationPitches(library, oldBook), "整本仍停在改前内容")
+
+        // 新页识别结果到齐，整本才以同一 id 重合成 [G4,E4,A4,D4]。
+        assertTrue(library.writeRecognitionPage(secondOriginal, 0, migrationPage("G")))
+        val rebuilt = assertNotNull(
+            rebuildRecognitionBookInLibrary(library, secondOriginal, 4, "三页夹具", bookScoreId = oldBook),
+        )
+        assertEquals(oldBook, rebuilt.id)
+        assertEquals(listOf("G4", "E4", "A4", "D4"), migrationPitches(library, oldBook))
+
+        val report = assertNotNull(applyPendingBookReaderMigration(library, settings, oldBook))
+        assertTrue(report.any)
+        assertTrue(report.bookmarks)
+        assertTrue(report.position)
+        assertTrue(report.scrolls)
+        assertTrue(report.halfPageSplits)
+        assertTrue(report.fingeringOps)
+        assertNull(store.pending[oldBook], "写下全部迁移后才清待办")
+        assertNull(applyPendingBookReaderMigration(library, settings, oldBook), "同一待办只能消费一次")
+
+        val bookmarks = decodeReaderBookmarks(settings.loadReaderBookmarks())
+        assertEquals(setOf(1, 3), bookmarks[oldBook], "旧 E4 0→1、旧 D4 2→3")
+        assertEquals(setOf(1), bookmarks["mx-other"])
+        assertEquals(2, decodeReaderPositions(settings.loadReaderPositions())[oldBook], "旧 A4 1→2")
+        assertEquals(
+            mapOf(1 to ReaderPageScroll(10, 11), 3 to ReaderPageScroll(30, 31)),
+            decodeReaderScrollPreferences(settings.loadReaderScrollPreferences())[oldBook],
+        )
+        assertEquals(
+            mapOf(1 to 0.3f, 2 to 0.4f),
+            decodeReaderHalfPageSplits(settings.loadHalfPageSplits())[oldBook],
+            "旧 0→1、旧 1→2 仍相邻，两条半页分隔都要跟到新边界",
+        )
+        assertEquals(mapOf(0 to 0.6f), decodeReaderHalfPageSplits(settings.loadHalfPageSplits())["mx-other"])
+
+        val newByPitch = noteIdsByPitch(library)
+        val afterOps = decodeFingeringEditLog(settings.loadFingeringEditLog(oldBook))
+        assertEquals(
+            listOf(newByPitch.getValue("E4"), newByPitch.getValue("A4"), newByPitch.getValue("D4")),
+            opNoteIds(afterOps),
+        )
+        assertTrue(afterOps[0] is FingeringEditOp.Apply)
+        assertEquals("i", (afterOps[1] as FingeringEditOp.RightFinger).finger)
+        assertTrue(afterOps[2] is FingeringEditOp.Lock)
+    }
+
+    @Test
+    fun aSecondEditBeforeRecognitionComposesFromTheOriginalBaseline() {
+        val (library, store, settings) = setup()
+        assertTrue(
+            assertNotNull(
+                migrateRecognitionAfterOriginalPageEdit(
+                    library = library,
+                    oldOriginalId = oldOriginal,
+                    newOriginalId = secondOriginal,
+                    oldPageCount = 3,
+                    newPageCount = 4,
+                    pages = listOf(
+                        OriginalPagePlacement(3),
+                        OriginalPagePlacement(0),
+                        OriginalPagePlacement(1),
+                        OriginalPagePlacement(2),
+                    ),
+                    existingBookScoreId = oldBook,
+                    title = "三页夹具",
+                ),
+            ).readerMigrationDeferred,
+        )
+        // 待办后当前顺序 [G,E,A,D]；再整理成 [E,G,D,A]（仍缺 G 的识别结果）。
+        val second = assertNotNull(
+            migrateRecognitionAfterOriginalPageEdit(
+                library = library,
+                oldOriginalId = secondOriginal,
+                newOriginalId = thirdOriginal,
+                oldPageCount = 4,
+                newPageCount = 4,
+                pages = listOf(
+                    OriginalPagePlacement(1),
+                    OriginalPagePlacement(0),
+                    OriginalPagePlacement(3),
+                    OriginalPagePlacement(2),
+                ),
+                existingBookScoreId = oldBook,
+                title = "三页夹具",
+            ),
+        )
+        assertFalse(second.bookRebuilt)
+        assertTrue(second.readerMigrationDeferred)
+        assertTrue(second.readerMigrationDeferralSaved)
+        val afterTwo = assertNotNull(decodePendingBookReaderMigration(store.pending[oldBook]!!.decodeToString()))
+        assertEquals(listOf(0, null, 2, 1), afterTwo.baselineSourceByCurrentPage)
+
+        assertTrue(library.writeRecognitionPage(thirdOriginal, 1, migrationPage("G")))
+        assertNotNull(rebuildRecognitionBookInLibrary(library, thirdOriginal, 4, "三页夹具", bookScoreId = oldBook))
+        assertEquals(listOf("E4", "G4", "D4", "A4"), migrationPitches(library, oldBook))
+        val report = assertNotNull(applyPendingBookReaderMigration(library, settings, oldBook))
+        assertTrue(report.position)
+        assertTrue(report.fingeringOps)
+        assertEquals(setOf(0, 2), decodeReaderBookmarks(settings.loadReaderBookmarks())[oldBook])
+        assertEquals(3, decodeReaderPositions(settings.loadReaderPositions())[oldBook], "旧 A4 1→3")
+        val newByPitch = noteIdsByPitch(library)
+        assertEquals(
+            listOf(
+                newByPitch.getValue("E4"),
+                newByPitch.getValue("A4"),
+                newByPitch.getValue("D4"),
+            ),
+            opNoteIds(decodeFingeringEditLog(settings.loadFingeringEditLog(oldBook))),
+        )
+    }
+
+    @Test
+    fun deferralWriteFailureIsReportedAndLeavesNoPendingFile() {
+        val (library, store, _) = setup()
+        store.pendingWritesWork = false
+        val moved = assertNotNull(
+            migrateRecognitionAfterOriginalPageEdit(
+                library = library,
+                oldOriginalId = oldOriginal,
+                newOriginalId = secondOriginal,
+                oldPageCount = 3,
+                newPageCount = 4,
+                pages = listOf(
+                    OriginalPagePlacement(0),
+                    OriginalPagePlacement(1),
+                    OriginalPagePlacement(2),
+                    OriginalPagePlacement(3),
+                ),
+                existingBookScoreId = oldBook,
+                title = "三页夹具",
+            ),
+        )
+        assertTrue(moved.readerMigrationDeferred)
+        assertFalse(moved.readerMigrationDeferralSaved)
+        assertFalse(store.pending.containsKey(oldBook))
+    }
+
+    @Test
+    fun pendingCodecRejectsTruncatedOrContradictoryRecordsAndDeleteCleansIt() {
+        val valid = PendingBookReaderMigration(
+            bookScoreId = oldBook,
+            oldBookXml = "<score-partwise/>",
+            oldPageCount = 3,
+            baselineSourceByCurrentPage = listOf(null, 0, 2),
+        )
+        val text = encodePendingBookReaderMigration(valid)
+        assertEquals(valid, decodePendingBookReaderMigration(text))
+        assertNull(decodePendingBookReaderMigration("GBR2\n" + text.substringAfter('\n')))
+        assertNull(decodePendingBookReaderMigration(text.replace("\n3\n-,0,2\n", "\n3\n0,0,2\n")))
+        assertNull(decodePendingBookReaderMigration(text.replace("\n3\n-,0,2\n", "\n3\n9,-,2\n")))
+        assertNull(decodePendingBookReaderMigration(text.substringBeforeLast('\n') + "\nnot-base64"))
+
+        val store = RecognitionMigrationStore()
+        val library = UserLibrary(store)
+        assertNotNull(library.writeRecognitionPage(oldOriginal, 0, migrationPage("E")))
+        assertNotNull(library.readRecognitionPage(oldOriginal, 0))
+        assertTrue(library.writePendingBookMigration(oldBook, text.encodeToByteArray()))
+        assertTrue(library.delete(oldBook))
+        assertNull(store.pending[oldBook], "删除整本曲目要连它的内部待办一起清")
+
+        // 坏字节不是合法 UTF-8 时也不能让读待办的保存路径抛异常。
+        assertTrue(library.writePendingBookMigration(oldBook, byteArrayOf(0xFF.toByte(), 0xFE.toByte())))
+        assertNull(readPendingBookReaderMigration(library, oldBook))
     }
 }

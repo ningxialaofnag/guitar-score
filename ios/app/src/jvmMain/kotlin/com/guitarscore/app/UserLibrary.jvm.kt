@@ -7,6 +7,7 @@ private class JvmUserScoreStore(private val root: File) : UserScoreStore {
 
     private fun fileOf(id: String): File = File(root, "$id.musicxml")
     private fun cacheFileOf(id: String): File = File(File(root, "Cache"), "$id.fingering")
+    private fun pendingFileOf(id: String): File = File(File(root, "Pending"), "$id.migration")
 
     override fun list(): List<String> =
         root.listFiles { f -> f.isFile && f.name.endsWith(".musicxml") }
@@ -54,6 +55,26 @@ private class JvmUserScoreStore(private val root: File) : UserScoreStore {
 
     override fun deleteFingeringDisplayCache(id: String) {
         runCatching { cacheFileOf(id).delete() }
+    }
+
+    override fun readPendingBookMigration(bookScoreId: String): ByteArray? {
+        val file = pendingFileOf(bookScoreId)
+        return if (file.isFile) runCatching { file.readBytes() }.getOrNull() else null
+    }
+
+    override fun writePendingBookMigration(bookScoreId: String, bytes: ByteArray): Boolean = try {
+        val target = pendingFileOf(bookScoreId)
+        target.parentFile?.mkdirs()
+        val tmp = File(target.parentFile, "$bookScoreId.migration.tmp")
+        tmp.writeBytes(bytes)
+        if (target.exists()) target.delete()
+        tmp.renameTo(target)
+    } catch (t: Throwable) {
+        false
+    }
+
+    override fun deletePendingBookMigration(bookScoreId: String) {
+        runCatching { pendingFileOf(bookScoreId).delete() }
     }
 }
 
