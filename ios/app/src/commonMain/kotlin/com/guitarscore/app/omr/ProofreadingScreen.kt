@@ -55,6 +55,7 @@ import com.guitarscore.app.ACCENT
 import com.guitarscore.app.AppColors
 import com.guitarscore.app.CARD
 import com.guitarscore.app.DARK_PAPER_RASTER_FILTER
+import com.guitarscore.app.DANGER_SOFT_BG
 import com.guitarscore.app.DISABLED_BG
 import com.guitarscore.app.DISABLED_FG
 import com.guitarscore.app.ERROR
@@ -109,6 +110,16 @@ internal fun proofreadingScreenTitle(state: OmrUiState): String = when (state) {
         if (state.progress.startsWith("正在载入")) "正在载入校对页" else "正在识别"
     is OmrUiState.Failed -> "识别失败"
     is OmrUiState.Ready -> "校对乐谱"
+}
+
+/**
+ * 保存失败时留在校对页上的回执。只在 Ready 且不在保存中时显示；
+ * 去掉旧的「保存失败：」前缀，避免和回执标题重复。
+ */
+internal fun proofreadingSaveError(state: OmrUiState): String? {
+    val ready = state as? OmrUiState.Ready ?: return null
+    if (ready.saving) return null
+    return ready.saveError?.trim()?.takeIf { it.isNotEmpty() }?.removePrefix("保存失败：")
 }
 
 @Composable
@@ -256,6 +267,35 @@ internal fun ProofreadingScreen(
             }
         }
         Spacer(Modifier.height(14.dp))
+        val saveFailure = proofreadingSaveError(state)
+        if (saveFailure != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(DANGER_SOFT_BG)
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    BasicText(
+                        text = "保存失败",
+                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ERROR),
+                    )
+                    BasicText(
+                        text = saveFailure,
+                        style = TextStyle(fontSize = 13.sp, color = INK),
+                    )
+                    BasicText(
+                        text = "你的修改还在，请重试保存。",
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                PillButton("重试保存", enabled = true, onClick = onSave)
+            }
+            Spacer(Modifier.height(10.dp))
+        }
         when (state) {
             is OmrUiState.Running -> RunningPanel(state)
             is OmrUiState.QualityGate -> QualityGatePanel(state, onReprocessPage = onReprocessPage)

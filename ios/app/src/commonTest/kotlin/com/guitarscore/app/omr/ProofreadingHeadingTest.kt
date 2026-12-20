@@ -11,6 +11,7 @@ import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.omr.OmrPageQuality
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** JVM 单测没有注册 Compose Graphics，仅需一个不触碰像素的 ImageBitmap 占位。 */
 private class HeadingStubImageBitmap : ImageBitmap {
@@ -93,6 +94,29 @@ class ProofreadingHeadingTest {
         assertEquals(
             "校对乐谱",
             proofreadingScreenTitle(OmrUiState.Ready("page.png", 0, 1, readyModel())),
+        )
+    }
+
+    @Test
+    fun saveFailureShowsItsReasonOnTheReadyPageAndNowhereElse() {
+        val ready = OmrUiState.Ready("page.png", 0, 1, readyModel())
+        assertNull(proofreadingSaveError(ready), "普通校对页不应出现保存失败回执")
+        assertEquals(
+            "无法保存这一页的校对结果",
+            proofreadingSaveError(ready.copy(saveError = "无法保存这一页的校对结果")),
+        )
+        assertEquals(
+            "没有生成可打开的指法谱，请重试",
+            proofreadingSaveError(ready.copy(saveError = "保存失败：没有生成可打开的指法谱，请重试")),
+            "回执标题已写保存失败，不再重复前缀",
+        )
+        assertNull(
+            proofreadingSaveError(ready.copy(saving = true, saveError = "无法保存这一页的校对结果")),
+            "重试保存进行中不继续显示旧失败回执",
+        )
+        assertNull(
+            proofreadingSaveError(OmrUiState.Running("page.png", 0, 1, "正在识别")),
+            "非 Ready 状态不属于校对页保存回执",
         )
     }
 }
