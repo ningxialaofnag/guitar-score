@@ -301,6 +301,7 @@ class FingeringSolverImpl(
             timeline = timeline,
             forced = forcedPlacementsFromTimeline(timeline, opts.locked_note_ids),
             settings = settings,
+            tolerateOverfullOnset = true,
         )
         val search = engine.solve(
             problem = prepared.problem,
@@ -332,7 +333,8 @@ class FingeringSolverImpl(
         )
         return FingeringSkipResult(
             result = result,
-            skippedLinearIndices = search.skipped.map { it.linearIndex }.toSet(),
+            skippedLinearIndices = prepared.preSkippedLinearIndices +
+                search.skipped.map { it.linearIndex }.toSet(),
         )
     }
 
@@ -694,6 +696,12 @@ class FingeringSolverImpl(
         val problem: FingeringProblem,
         /** linear_index → 事件（step）下标；非发声事件为 null。 */
         val stepOfLinear: IntArray,
+        /**
+         * 容忍求解时在分组阶段就确定要略过的音（例如同一 onset 上的装饰音 / 重复音
+         * 超过六弦上限）。它们没有对应的搜索步，但仍须出现在 skipped 里，
+         * 不能静默丢掉指法。
+         */
+        val preSkippedLinearIndices: Set<Int> = emptySet(),
     )
 
     /** 一个连音端点：所在手型与音下标，以及在「它是起点」时从事件上取到的种类。 */
@@ -727,6 +735,7 @@ class FingeringSolverImpl(
         timeline: LinearTimeline,
         forced: Map<String, ForcedPlacement>,
         settings: FingeringSolverSettings,
+        tolerateOverfullOnset: Boolean = false,
     ): Prepared {
         val tickToMs = 60_000.0 / (settings.defaultTempoBpm * settings.defaultTicksPerQuarter)
         val events = timeline.events
@@ -742,18 +751,39 @@ class FingeringSolverImpl(
 
         val chords = ArrayList<FingeringChord>(groups.size)
         val stepOfLinear = IntArray(events.size) { -1 }
+        val preSkippedLinearIndices = LinkedHashSet<Int>()
         // H-32：反复展开后同一 note_id 会出现在多个 linear_index 上，延音/连音的配对
         // 必须按 linear_index 定位，不能用 note_id 建表（后一遍会覆盖前一遍的位置）。
         val noteIndexOfLinear = IntArray(events.size) { -1 }
         for ((onsetTick, groupEvents) in groups) {
             val sorted = groupEvents.sortedBy { it.linear_index }
-            val sounding = ArrayList<LinearEvent>(sorted.size)
+            var sounding = ArrayList<LinearEvent>(sorted.size)
             for (event in sorted) {
                 if (event.is_rest) continue
                 val tie = event.source_event.tie
                 val pureTieStop = tie != null && tie.is_tie_stop && !tie.is_tie_start
                 if (pureTieStop) continue
                 sounding += event
+            }
+            // R184 / D-008：真实 OMR 整本里有两种「同一 onset 超过六个音」：
+            // 1) 装饰音时值为 0、和主音共用 onset（其中一本一次有 188–205 个装饰音）；
+            // 2) OMR 把同一个音误复制成超过六份的普通和弦（《樱花变奏曲》12 个）。
+            // 它们都不是六弦能同时按下的手型，构造 FingeringProblem 时的 require 会让
+            // 整本书打不开。严格 solve 仍按契约报错；只有「跳过不可达」兜底才可以
+            // 在分组阶段跳过这些音：不改原谱，不给它们编弦品，其余音照常求解。
+            if (tolerateOverfullOnset && sounding.size > 6) {
+                val withoutGrace = sounding.filterNot { it.source_event.is_grace }
+                if (withoutGrace.size <= 6) {
+                    // 优先只略过装饰音，保留它们后面的实际和弦。
+                    preSkippedLinearIndices += sounding
+                        .filter { it.source_event.is_grace }
+                        .map { it.linear_index }
+                    sounding = ArrayList(withoutGrace)
+                } else {
+                    // 普通音本身也超过六根弦：整组都不生成指法，不裁掉也不伪造音符。
+                    preSkippedLinearIndices += sounding.map { it.linear_index }
+                    sounding = ArrayList()
+                }
             }
             if (sounding.isEmpty()) continue
             val notes = ArrayList<FingeringNote>(sounding.size)
@@ -915,6 +945,7 @@ class FingeringSolverImpl(
                 quarterMs = settings.defaultTicksPerQuarter * tickToMs,
             ),
             stepOfLinear = stepOfLinear,
+            preSkippedLinearIndices = preSkippedLinearIndices,
         )
     }
 
