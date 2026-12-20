@@ -64,11 +64,11 @@ internal fun <T> moveScanPage(
 }
 
 /**
- * 移除预览里拍坏的一页。最后一页不允许在预览里删掉：至少保留一张才能保存；
- * 想全部重选应直接取消回曲库，再走「扫描原谱」。
+ * 移除预览里拍坏的一页。最后一张也能移除：移除后停在无照片的确认页，
+ * 可以撤销移除、继续从相册添加照片，或取消回曲库；没有照片时不能保存空原谱。
  */
 internal fun <T> removeScanPage(pages: List<T>, index: Int): List<T> {
-    if (index !in pages.indices || pages.size <= 1) return pages
+    if (index !in pages.indices) return pages
     return pages.filterIndexed { position, _ -> position != index }
 }
 
@@ -206,7 +206,11 @@ internal fun ScanPagesReviewScreen(
         }
         Spacer(Modifier.height(6.dp))
         BasicText(
-            text = "共 ${pages.size} 张。这里从 1 开始就是原谱的页序；用「前移」「后移」调整，倒着的照片用「左转」「右转」转正，拍坏的可以移除（移除后可撤销）。保存时每张会自动裁掉纸外背景；一份原谱最多 $MAX_SCAN_PHOTO_PAGES 张。",
+            text = if (pages.isEmpty()) {
+                "共 0 张。可以继续从相册添加照片，或撤销刚才的移除放回这一页；也可以取消返回曲库。"
+            } else {
+                "共 ${pages.size} 张。这里从 1 开始就是原谱的页序；用「前移」「后移」调整，倒着的照片用「左转」「右转」转正，拍坏的可以移除（移除后可撤销）。保存时每张会自动裁掉纸外背景；一份原谱最多 $MAX_SCAN_PHOTO_PAGES 张。"
+            },
             style = TextStyle(fontSize = 14.sp, color = MUTED, lineHeight = 20.sp),
         )
         if (notice != null) {
@@ -217,35 +221,58 @@ internal fun ScanPagesReviewScreen(
             )
         }
         Spacer(Modifier.height(14.dp))
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            contentPadding = PaddingValues(bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            itemsIndexed(
-                items = pages,
-                key = { _, page -> page.bytes },
-            ) { index, page ->
-                ScanReviewPageCard(
-                    index = index,
-                    page = page,
-                    count = pages.size,
-                    onMove = onMove,
-                    onRotate = onRotate,
-                    onRemove = onRemove,
-                )
+        if (pages.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    BasicText(
+                        text = "已移除全部照片",
+                        style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold, color = INK),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    BasicText(
+                        text = "没有待保存的照片，不会生成原谱。",
+                        style = TextStyle(fontSize = 15.sp, color = MUTED),
+                    )
+                }
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(3),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                itemsIndexed(
+                    items = pages,
+                    key = { _, page -> page.bytes },
+                ) { index, page ->
+                    ScanReviewPageCard(
+                        index = index,
+                        page = page,
+                        count = pages.size,
+                        onMove = onMove,
+                        onRotate = onRotate,
+                        onRemove = onRemove,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
-                text = "将按以上 ${pages.size} 页顺序保存为一份原谱",
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
-            )
+            if (pages.isNotEmpty()) {
+                BasicText(
+                    text = "将按以上 ${pages.size} 页顺序保存为一份原谱",
+                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+            }
             Spacer(Modifier.weight(1f))
             ReviewActionButton(
                 label = "撤销移除",
@@ -401,7 +428,7 @@ private fun ScanReviewPageCard(
             )
             ReviewActionButton(
                 label = "移除",
-                enabled = count > 1,
+                enabled = count > 0,
                 description = "第 ${index + 1} 页，移除",
                 dangerous = true,
                 modifier = Modifier.weight(1f),

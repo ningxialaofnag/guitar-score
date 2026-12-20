@@ -58,22 +58,39 @@ class ScanPageOrderTest {
     }
 
     @Test
-    fun removingOutOfRangeOrTheLastPhotoIsANoOp() {
+    fun removingTheOnlyPhotoLeavesAnEmptyReview() {
         val one = listOf(photo(7))
         val two = listOf(photo(1), photo(2))
 
-        assertSame(one, removeScanPage(one, index = 0))
+        val empty = removeScanPage(one, index = 0)
+        assertTrue(empty.isEmpty(), "最后一张也能移除；确认页用空态承接")
         assertSame(two, removeScanPage(two, index = -1))
         assertSame(two, removeScanPage(two, index = 2))
     }
 
     @Test
-    fun removingUntilOneLeftStillAllowsReorderingIt() {
-        var pages: List<ByteArray> = listOf(photo(1), photo(2))
+    fun removingAllThenUndoRestoresTheLastPhoto() {
+        var pages: List<ScanPageDraft> = listOf(draft(1), draft(2))
         pages = removeScanPage(pages, index = 0)
-        assertEquals(1, pages.size)
-        assertSame(pages, removeScanPage(pages, index = 0))
-        assertSame(pages, moveScanPage(pages, fromIndex = 0, toIndex = 0))
+        val last = pages.single()
+        pages = removeScanPage(pages, index = 0)
+        assertTrue(pages.isEmpty())
+        val restored = restoreScanPage(pages, RemovedScanPage(0, last))
+        assertEquals(1, restored.size)
+        assertSame(last, restored.single())
+    }
+
+    @Test
+    fun addingPhotosAfterRemovingEverythingCanStartAFreshList() {
+        val empty: List<ScanPageDraft> = emptyList()
+        val added = draft(8, turns = 2)
+
+        val outcome = appendScanPages(empty, listOf(added))
+
+        assertEquals(1, outcome.addedCount)
+        assertNull(outcome.error)
+        assertSame(added, outcome.pages.single())
+        assertEquals(19, remainingScanPageSlots(outcome.pages))
     }
 
     private fun draft(id: Int, turns: Int = 0) =

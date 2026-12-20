@@ -3375,7 +3375,7 @@ private fun GuitarScoreAppContent(
                 },
                 onRemove = { index ->
                     val current = pendingScanPhotos
-                    if (current != null && index in current.indices && current.size > 1) {
+                    if (current != null && index in current.indices) {
                         lastRemovedScanPage = RemovedScanPage(index, current[index])
                         pendingScanPhotos = removeScanPage(current, index)
                         scanReviewNotice = null
@@ -3396,7 +3396,7 @@ private fun GuitarScoreAppContent(
                 notice = scanReviewNotice,
                 onConfirm = {
                     val photos = pendingScanPhotos
-                    if (photos != null) {
+                    if (photos != null && photos.isNotEmpty()) {
                         pendingScanPhotos = null
                         lastRemovedScanPage = null
                         scanReviewNotice = null
