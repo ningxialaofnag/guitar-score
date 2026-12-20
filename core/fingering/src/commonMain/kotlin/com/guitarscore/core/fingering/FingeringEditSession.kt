@@ -156,6 +156,25 @@ class FingeringEditSession(
         require(timeline.events.isNotEmpty()) { "空时间轴没有可编辑的音" }
     }
 
+    /**
+     * R138 / A-B01：这份起始结果是否缺了少数音（通常来自整本 OMR 兜底跳过）。
+     *
+     * 缺音时仍允许编辑已有 assignment 的音；但 [apply] 不调用核心 `resolveLocal`：
+     * 后者按契约要求 prev 对每个发声事件都有 assignment，不能拿不完整的结果冒充完整解。
+     * 这时只把被选中的音合法地换成同 onset 手型里的新弦品并加入锁定集合；邻音保持原样，
+     * `neighborsRecomputed=false` 会如实说明没做过局部重算。被跳过的音没有 assignment，
+     * 不在可编辑行中，仍由阅读页顶部「N 个音暂时排不出指法」提示交代。
+     */
+    val isPartial: Boolean = initial.candidates.firstOrNull()?.let { solution ->
+        val assigned = solution.assignments.map { it.linear_index }.toHashSet()
+        timeline.events.any { event ->
+            event.linear_index !in assigned &&
+                event.pitch_midi != null &&
+                !event.is_rest &&
+                !event.isPureTieStop()
+        }
+    } ?: false
+
     /** 当前结果（最近一次接受后的状态）。 */
     var current: FingeringResult = initial
         private set
@@ -320,7 +339,10 @@ class FingeringEditSession(
             )
         }
 
-        val check = validateChordShape(event, candidate, edit.leftFinger)
+        // 完整结果仍沿用原来的「同声部和弦」快速校验，随后交给 resolveLocal 做全曲权威校验。
+        // 缺音会话没有 resolveLocal 兜底，必须在这里把同一 onset 的其它声部也纳入手型，
+        // 否则可能把一个与另一声部冲突的按法写进当前结果。
+        val check = validateChordShape(event, candidate, edit.leftFinger, allVoices = isPartial)
         val shape = check.shape
             ?: return EditOutcome.Rejected(
                 EditRejection.SHAPE_CONFLICT,
@@ -350,7 +372,18 @@ class FingeringEditSession(
         )
         // 手型是整只手共享的：同一和弦里其它音虽然弦品不变，但它们引用的 hand_shape_id /
         // position / barre_group_id 必须跟着换，否则一次编辑后同一和弦会显示两种手型。
-        val staged = withChordMetadata(stagedAssignment, event, shape)
+        val staged = withChordMetadata(stagedAssignment, event, shape, allVoices = isPartial)
+
+        if (isPartial) {
+            // A-B01 / R138：74 音缺 assignment 的整本不能走 resolveLocal（它要求完整的
+            // prev）。这里只做合法的「钉住被改音」：候选已通过完整同 onset 手型校验，
+            // 其余音逐字段不动；neighborsRecomputed=false 会如实写回回执。
+            val updated = staged.copy(
+                locked_note_ids = staged.locked_note_ids + edit.noteId,
+            )
+            current = updated
+            return EditOutcome.Applied(updated, neighborsRecomputed = false)
+        }
 
         val result = solver.resolveLocal(timeline, staged, listOf(event.linear_index))
         val after = result.candidates.firstOrNull()
@@ -397,6 +430,9 @@ class FingeringEditSession(
      * 于是窗口覆盖全曲。
      */
     fun reSolveAll(): FingeringResult {
+        // 缺音结果没有完整的 prev，不能拿它当整曲局部重算的基线（resolveLocal 会拒绝）。
+        // 产品里的「恢复自动指法」重新建会话，不靠本函数；这里保持当前已确认的结果。
+        if (isPartial) return current
         val indices = timeline.events
             .filter { !it.is_rest && it.pitch_midi != null }
             .map { it.linear_index }
@@ -511,8 +547,9 @@ class FingeringEditSession(
         event: LinearEvent,
         candidate: FretCandidate,
         finger: LeftFinger?,
+        allVoices: Boolean = false,
     ): ChordShapeCheck {
-        val mates = chordMatesOf(event)
+        val mates = chordMatesOf(event, allVoices)
         val placements = ArrayList<FingerPlacement>(mates.size)
         var assignedIndex = 0
         for (mate in mates) {
@@ -543,13 +580,15 @@ class FingeringEditSession(
     }
 
     /** 同一次发声里除休止符外的所有事件（按 linear_index 升序）。 */
-    private fun chordMatesOf(event: LinearEvent): List<LinearEvent> = timeline.events
+    private fun chordMatesOf(event: LinearEvent, allVoices: Boolean = false): List<LinearEvent> =
+        timeline.events
         .filter {
             !it.is_rest &&
                 it.pitch_midi != null &&
+                !it.isPureTieStop() &&
                 it.onset_tick == event.onset_tick &&
                 it.score_measure_index == event.score_measure_index &&
-                it.voice_index == event.voice_index
+                (allVoices || it.voice_index == event.voice_index)
         }
         .sortedBy { it.linear_index }
 
@@ -594,8 +633,9 @@ class FingeringEditSession(
         result: FingeringResult,
         event: LinearEvent,
         shape: HandShape,
+        allVoices: Boolean = false,
     ): FingeringResult {
-        val chordNoteIds = chordMatesOf(event).map { it.note_id }.toSet()
+        val chordNoteIds = chordMatesOf(event, allVoices).map { it.note_id }.toSet()
         return result.copy(
             candidates = result.candidates.map { candidate ->
                 candidate.copy(
@@ -628,4 +668,9 @@ class FingeringEditSession(
     private companion object {
         val RIGHT_HAND_FINGERS = setOf("p", "i", "m", "a")
     }
+}
+
+private fun LinearEvent.isPureTieStop(): Boolean {
+    val tie = source_event.tie ?: return false
+    return tie.is_tie_stop && !tie.is_tie_start
 }

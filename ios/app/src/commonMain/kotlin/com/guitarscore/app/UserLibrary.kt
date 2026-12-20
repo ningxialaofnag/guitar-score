@@ -13,8 +13,8 @@ import com.guitarscore.core.musicxml.MusicXmlWriter
  * 一律不落盘——它们能从这份原文件重算（整页求解 105 ms + 排版 1.4 ms），缓存只会
  * 带来版本迁移和「缓存与文件不一致」两类问题。
  *
- * R115 的唯一例外：带跳过音的整本 OMR 要重算十到三十秒，且本来就不能编辑；只把
- * 版面所需的只读展示字段写到 `Library/Cache/<score_id>.fingering`，由
+ * R115 的唯一例外：带跳过音的整本 OMR 要重算数秒到几十秒；才把版面所需的展示字段
+ * 写到 `Library/Cache/<score_id>.fingering`，由
  * [FingeringDisplayCache] 严格复核输入 SHA、时间轴 revision、算法与校验和。它是
  * 可删的派生文件，不进曲库列表/备份，删谱或重导同 id 时清除。
  *

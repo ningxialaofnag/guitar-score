@@ -129,7 +129,7 @@ class FingeringFallbackTest {
         val host = ScoreDocumentBuilder.buildEditHost(entry, bytes)
         val doc = host.document
         assertEquals(9, doc.partialFingeringNoteCount)
-        assertFalse(host.canEdit, "有跳过音的残缺解不应冒称可编辑的完整指法")
+        assertTrue(host.canEdit, "R138：有少量跳过音时也应允许编辑其余已有指法的音")
         assertEquals(11, doc.pageCount, "26 小节的原谱页排上六线数字后仍自然溢出；这是事实不是错误页数")
         assertEquals(listOf(0, 2, 6), doc.originalPageToLayoutPage.toList())
         assertEquals(2, doc.layoutPageForOriginalPage(1), "从原谱第2页进入指法谱必须去排版第3页（从印出第27小节起）")
@@ -155,7 +155,7 @@ class FingeringFallbackTest {
         assertEquals(39, doc.pageCount)
         assertEquals(3, doc.candidateCount)
         assertEquals(74, doc.partialFingeringNoteCount)
-        assertFalse(host.canEdit, "有74个跳过的音时不能把残缺解当完整指法来编辑")
+        assertTrue(host.canEdit, "R138：有74个跳过音时其余音应仍可进入指法编辑")
         assertEquals(
             listOf(0, 2, 5, 9, 12, 14, 16, 19, 22, 25, 28, 32, 35, 37),
             doc.originalPageToLayoutPage.toList(),
@@ -163,6 +163,55 @@ class FingeringFallbackTest {
         assertEquals(335, doc.measureCount)
         assertEquals(4804, doc.timelineEventCount)
         assertEquals(4323, 4397 - doc.partialFingeringNoteCount, "4397个发声事件-74跳过=4323应有指法")
+    }
+
+    @Test
+    fun skippedBookEditsOnlyAssignedNotesAndUndoRestoresThePartialResult() {
+        val bytes = fixture("love.musicxml")
+        val entry = LibraryEntry(
+            id = "r138-love", title = "爱的罗曼史", composer = "", summary = "",
+            source = LibrarySource.USER,
+        )
+        val host = ScoreDocumentBuilder.buildEditHost(entry, bytes)
+        assertTrue(host.canEdit)
+        assertEquals(9, host.document.partialFingeringNoteCount)
+        val rows = host.rows()
+        assertEquals(1136, rows.size)
+
+        var targetNoteId: String? = null
+        var altString = 0
+        var altFret = 0
+        var altFinger: Int? = null
+        for (row in rows.take(200)) {
+            val option = host.optionsFor(row.noteId).firstOrNull { !it.isCurrent } ?: continue
+            targetNoteId = row.noteId
+            altString = option.stringNumber
+            altFret = option.fret
+            altFinger = option.leftFinger
+            break
+        }
+        val noteId = checkNotNull(targetNoteId) { "前 200 个已指法的音里应该能找到一种替代按法" }
+        val before = rows.first { it.noteId == noteId }
+
+        val outcome = host.applyFingering(noteId, altString, altFret, altFinger)
+        assertTrue(outcome is FingeringEditResult.Applied, "缺音会话的合法按法应被应用")
+        assertFalse(outcome.neighborsRecomputed)
+        val after = host.rows().first { it.noteId == noteId }
+        assertEquals(altString, after.stringNumber)
+        assertEquals(altFret, after.fret)
+        assertEquals(altFinger, after.leftFinger)
+        assertTrue(after.isUserModified)
+        assertEquals(1136, host.assignmentCount(), "只改已有指法的一条，不伪造 9 个跳过音")
+        assertEquals(9, host.document.partialFingeringNoteCount)
+        assertEquals(1, host.editLog().size)
+
+        assertTrue(host.undoLastEdit() != null)
+        val restored = host.rows().first { it.noteId == noteId }
+        assertEquals(before.stringNumber, restored.stringNumber)
+        assertEquals(before.fret, restored.fret)
+        assertEquals(before.leftFinger, restored.leftFinger)
+        assertFalse(restored.isUserModified)
+        assertEquals(1136, host.assignmentCount())
     }
 
     @Test

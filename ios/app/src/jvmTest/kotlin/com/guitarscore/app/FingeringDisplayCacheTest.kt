@@ -6,7 +6,6 @@ import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.ScoreSemantics
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -50,7 +49,7 @@ class FingeringDisplayCacheTest {
         assertEquals(39, first.document.pageCount)
         assertEquals(3, first.document.candidateCount)
         assertEquals(74, first.document.partialFingeringNoteCount)
-        assertFalse(first.canEdit)
+        assertTrue(first.canEdit, "R138：带跳过音的整本仍可编辑其余已有指法的音")
         assertTrue(first.document.solveElapsedMs > 0, "第一次仍真的求解")
 
         val secondClock = kotlin.time.TimeSource.Monotonic.markNow()
@@ -70,7 +69,7 @@ class FingeringDisplayCacheTest {
             first.document.originalPageToLayoutPage.toList(),
             second.document.originalPageToLayoutPage.toList(),
         )
-        assertFalse(second.canEdit, "只读展示快照恢复出的部分解仍不得开放残缺指法编辑")
+        assertTrue(second.canEdit, "缓存命中恢复出的部分解与首次一致，仍可编辑已有指法的音")
         assertEquals(glyphSignature(first.document), glyphSignature(second.document), "版面逐 glyph 相同")
     }
 
@@ -139,7 +138,7 @@ class FingeringDisplayCacheTest {
         val firstOpen = ScoreDocumentBuilder.buildEditHost(entry(), bytes, fingeringCache = handle)
         assertEquals(0.0, firstOpen.document.solveElapsedMs)
         assertEquals(1, writes)
-        assertFalse(firstOpen.canEdit)
+        assertTrue(firstOpen.canEdit)
         assertEquals(glyphSignature(warm), glyphSignature(firstOpen.document), "预热与首次打开版面逐 glyph 相同")
     }
 }

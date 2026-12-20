@@ -200,8 +200,9 @@ object ScoreDocumentBuilder {
         val timeline = ScoreSemantics.expand(score)
         val solver = solverFor(score)
 
-        // R115：带跳过音的整本 OMR（只能看、不能编辑）在第二次打开时直接复现只读展示
-        // 快照；仍需当前输入 SHA-256、时间轴 revision 与引擎版本全部对得上，否则丢弃重算。
+        // R115：带跳过音的整本 OMR 在第二次打开时直接复现展示快照；仍需当前输入
+        // SHA-256、时间轴 revision 与引擎版本全部对得上，否则丢弃重算。R138 起这类
+        // 结果仍可用 FingeringEditSession(isPartial=true) 编辑其余已有指法的音。
         // 不带 handle 的测试/导出路径保持完全原来的求解行为，不被缓存悄悄改变。
         val inputSha = if (fingeringCache != null) sha256Hex(bytes) else null
         val cached = if (inputSha != null && fingeringCache != null) {
@@ -275,10 +276,10 @@ object ScoreDocumentBuilder {
             originalPageToLayoutPage = originalPageToLayoutPage(score, layout),
         )
         // 没有可编辑音（空时间轴或无解）时不给会话：界面显示「不可用」而不是崩。
-        // R113 兜底后仍有跳过音时也不开指法编辑：缺少 assignment 的局部分解不能假装可编辑。
-        val editSession = if (timeline.events.isNotEmpty() && fingering.candidates.isNotEmpty() &&
-            solved.skippedLinearIndices.isEmpty()
-        ) {
+        // R138 / A-B01：整本 OMR 有少量跳过的音时也开给剩余音用的编辑会话；它由
+        // FingeringEditSession.isPartial 标记为「只钉住被改音、不局部重算邻音」，
+        // 没有 assignment 的音仍不进可编辑行，不伪造它们的弦品。
+        val editSession = if (timeline.events.isNotEmpty() && fingering.candidates.isNotEmpty()) {
             runCatching { FingeringEditSession(timeline, fingering, solver) }.getOrNull()
         } else {
             null

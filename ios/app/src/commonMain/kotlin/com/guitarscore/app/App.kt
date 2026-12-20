@@ -5691,10 +5691,19 @@ private fun ReaderScreen(
         editMessageIsError = false
         val host = editHost
         if (host == null || !host.canEdit) {
+            // 完全没有可编辑音时不进入空编辑态（旧路径会停在无底栏、无返回的页面）。
+            editMode = false
             editRows = host?.rows() ?: emptyList()
             editSelectedId = null
             editOptions = emptyList()
+            readerNotice = "这本书现在没有可改的指法；请先在「校对」里处理识别结果。"
             return
+        }
+        // R138 / A-B01：缺指法的音不在可改列表里；其余音照常可改。说清楚哪些改不了，
+        // 用户才不会以为整个入口坏了。
+        val missing = host.document.partialFingeringNoteCount
+        if (missing > 0) {
+            editMessage = "还有 $missing 个音暂时没有指法；这些音要先到「校对」里处理，其余音现在仍可改。"
         }
         val currentPage = pageIndex
         val remembered = editSelectedId

@@ -5,8 +5,19 @@
 
 | ID | 断在哪（入口 → 实际） | 是否阻断 | 根因（代码事实） | 补在哪轮 |
 |---|---|---|---|---|
-| **A-B01** | 曲库 -> 《八首小品合集.叶进材》 -> 等 74 个跳过提示 -> 工具 -> 指法编辑：`toggleEditMode()` 把 `editMode=true`；因 `canEdit=false` 没有 `FingeringEditBar`，也没有可见返回，用户到不了改指法。 | **是，唯一已确认阻断** | `ScoreDocumentBuilder.buildEditHost` 把 `FingeringEditSession` 建在「`skippedLinearIndices.isEmpty()`」前提上（R113 安全口径）；`ScoreDocument.partialFingeringNoteCount=74` 时 `canEdit=false`。根因不是 74 这数字本身，而是：**一个局部残缺就让全本编辑入口整块关闭，且入口没有给出路**。74 = 55 个 `NO_STRING_FRET_COMBINATION`（39/38 低于产品音域、同音重复、同发声音域跨度不可达）+ 19 个后续 `NO_FEASIBLE_TRANSITION`。 | **下一轮（R139）只修这一条**；修完用 74 音书和同一路径复验，再回头补其他待验项。 |
+| **A-B01** | 曲库 -> 《八首小品合集.叶进材》 -> 等 74 个跳过提示 -> 工具 -> 指法编辑：`toggleEditMode()` 把 `editMode=true`；因 `canEdit=false` 没有 `FingeringEditBar`，也没有可见返回，用户到不了改指法。 | **是，唯一已确认阻断** | `ScoreDocumentBuilder.buildEditHost` 把 `FingeringEditSession` 建在「`skippedLinearIndices.isEmpty()`」前提上（R113 安全口径）；`ScoreDocument.partialFingeringNoteCount=74` 时 `canEdit=false`。根因不是 74 这数字本身，而是：**一个局部残缺就让全本编辑入口整块关闭，且入口没有给出路**。74 = 55 个 `NO_STRING_FRET_COMBINATION`（39/38 低于产品音域、同音重复、同发声音域跨度不可达）+ 19 个后续 `NO_FEASIBLE_TRANSITION`。 | **R138 已修，同路径模拟器复验通过**；只动这一条。 |
 | A-B01-注 | 非阻断但同一问题里要保留的已实现行为 | — | `Reader` 顶部横幅「74 个音暂时排不出指法，其余音已生成六线谱」必须有；其余 4,323 个 assignment 不能伪造。 | 随 A-B01 同一轮复核 |
+
+## R138 · A-B01 修复结果
+
+- `FingeringEditSession.isPartial`：起始结果缺 assignment 时不再把整本编辑关闭。缺音的 74 个 event 没有 assignment，不进可编辑行；其余 4,323 音可进编辑。
+- 缺音会话**不走** `resolveLocal`（核心契约要求完整 prev）：`apply` 先按同一 onset 的**所有声部**验证完整 `HandShape`，通过后只把选中音的弦/品/左手指/手型元数据替换并加入锁定；邻音逐字段不动，`neighborsRecomputed=false` 如实回传。不会补造任何 skipped 弦品，也不冒充做过局部重算。
+- 进入编辑时底栏明说「还有 74 个音暂时没有指法；这些音要先到「校对」里处理，其余音现在仍可改。」（截图 01）。
+- 同路径复验：`--open mx-book-06bd949bb4a15de7` → 等 74 音横幅 → 工具 → 指法编辑 → 底栏出现；右侧「右手 p」→「i」→「保存指法」→ 完成 → 杀进程重开 → 仍是 **5 弦 0 品 · 空弦 · 第 0 把位 · 右手 i** 且「已保存 1 处修改」（截图 02/03）。`--edit-demo` 确定性改弦品后也显示「已换成这个按法。」（截图 04；该调试入口不落盘，持久化由右手实际保存那一条证明）。
+- 单测：`FingeringFallbackTest` **8/0**（旧 `canEdit=false` 断言改为 `true`；新增 `skippedBookEditsOnlyAssignedNotesAndUndoRestoresThePartialResult`：1,136 assignment、9 跳过、合法替代按法成功、assignment 数不变、撤销回原值）；`FingeringEditSessionTest` **12/0**；全仓 JVM **261 套件 / 2,201 条 / 0 失败 / 0 错误 / 0 跳过**。
+- 复现材料来自 `ios/app/src/jvmTest/resources/r113/hard.musicxml`（R113 真实 OMR 落盘的那份 14 页/335 小节/4,804 事件整本，不是编造音符），当前轮**没有**再跑 14 页 OMR；A-B01 是编辑入口/结果处理缺陷，输入与事件数都和 R114 一致。
+- 截图：`assets/ios-r138-01-partial-editor-74-skipped.png`、`assets/ios-r138-02-partial-edit-saved-right-hand-i.png`、`assets/ios-r138-03-partial-edit-persists-right-hand-i.png`、`assets/ios-r138-04-partial-edit-stringfret-demo.png`。
+- **仍待本项复验**：在真实 iPad 手势上做一次「拖动弦品→保存→重开」（本轮 `apply` 由 JVM 新测 + `--edit-demo` 调用链证明，真实点击链只走了右手弹框/保存）。这不影响已修的阻断，但门 A 不把它写成全通过。
 
 ## 门 A 复验时发现但不算阻断（留门 D）
 
