@@ -5295,7 +5295,7 @@ private fun ReaderScreen(
             annotationDoc = annotations
             annotationLoaded = true
         } catch (t: Throwable) {
-            error = t.message ?: t::class.simpleName ?: "未知错误"
+            error = bookLoadFailureReasonFor(t)
             // 失败也要有可见的返回入口，不能等用户猜「轻点中间会出顶栏」。
             chromeVisible = true
             if (!loadCoreOk) {
