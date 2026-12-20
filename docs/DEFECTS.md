@@ -19,3 +19,4 @@
 | 编号 | 日期 | 来源轮次 | 所属功能 / 位置 | 现象与复现 | 证据 | 状态 |
 |---|---|---|---|---|---|---|
 | D-001 | 2026-12-20 | R159 | F-07 原谱阅读 · 原谱页渲染失败提示 | 把《英雄大奏鸣曲.pdf》原谱文件的内容换成非 PDF 字节（文件名、页数不变），在曲库点开该原谱：查看器白屏只显红字「原乐谱页面渲染失败：NullPointerException」，其余空白；直接把内部异常类名给用户看，没有白话原因或下一步。轻点中间可唤出顶栏「返回」回曲库；把原文件放回后再开可恢复可读。 | [R159.md](redesign/R159.md)；[截图](redesign/assets/ios-r159-13-render-failed-nullpointer.png)；`/tmp/ipad-uitest-r138/r159-c.log` 的 `R159 AP05 render-error-texts` | 已登记（待全部阶段闭环后统一梳理） |
+| D-002 | 2026-12-20 | R161 | F-06 原谱管理 · 扫描确认页「移除」 | A-P04 表头写有 `单张后仍可移除`。从相册选 A、D 两张进「确认扫描页序」（共 2 张），点「第 2 页，移除」后剩 1 张：第 1 页的「移除」置灰不可点（XCUITest `isEnabled == false`），无法把最后一张也移走，只能「撤销移除」或「取消」整批。R83/R84 的既有说明为有意「至少保留一页」；与该验点不符。 | [R161.md](redesign/R161.md)；[截图](redesign/assets/ios-r161-ap04-10-single-page-remove-disabled.png)；`/tmp/ipad-uitest-r138/r161-cancel.log` | 已登记（待全部阶段闭环后统一梳理） |
