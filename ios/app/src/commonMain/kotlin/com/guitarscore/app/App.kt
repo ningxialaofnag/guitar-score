@@ -3788,7 +3788,7 @@ private fun GuitarScoreAppContent(
                                         }
                                         val queueNotice = if (hadOldQueueRows) "；旧识别队列任务已移除" else ""
                                         val readerNotice = linkedReaderMigration
-                                            ?.takeIf { it.any }
+                                            ?.takeIf { it.any || it.fingeringOpsNotMigrated }
                                             ?.let { report ->
                                                 val labels = buildList {
                                                     if (report.bookmarks) add("书签")
@@ -3797,7 +3797,14 @@ private fun GuitarScoreAppContent(
                                                     if (report.halfPageSplits) add("半页分隔")
                                                     if (report.fingeringOps) add("指法修改")
                                                 }
-                                                "；${labels.joinToString("、")}已随页序更新"
+                                                val migrated = if (labels.isEmpty()) "" else
+                                                    "；${labels.joinToString("、")}已随页序更新"
+                                                val notMigrated = if (report.fingeringOpsNotMigrated) {
+                                                    "；指法修改未能随页序更新，旧记录仍保留"
+                                                } else {
+                                                    ""
+                                                }
+                                                migrated + notMigrated
                                             }
                                             .orEmpty()
                                         val deferredReaderNotice = when {

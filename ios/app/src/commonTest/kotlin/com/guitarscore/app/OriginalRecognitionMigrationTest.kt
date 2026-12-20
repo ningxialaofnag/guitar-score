@@ -122,6 +122,40 @@ private fun migrationDensePage(): com.guitarscore.contract.Score = MusicXmlScore
 )
 
 /**
+ * D-004：前八个短音后接一个跨 note_id 个位/十位的双音和弦，另有第二声部的整小节休止。
+ * 原谱页换到整本第二页后，MusicXmlWriter 按 onset/voice 重排会把这枚休止插进前缀，
+ * 和弦成员由旧 `9,10` 变成新 `10,11`；按数组下标对照会把两个和弦音判错。
+ */
+private fun migrationChordOrderPage(): com.guitarscore.contract.Score = MusicXmlScoreParser().parse(
+    buildString {
+        append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+        append("<score-partwise version=\"4.0\"><part-list>")
+        append("<score-part id=\"P1\"><part-name>Guitar</part-name></score-part></part-list>")
+        append("<part id=\"P1\"><measure number=\"1\"><attributes><divisions>16</divisions>")
+        append("<time><beats>4</beats><beat-type>4</beat-type></time></attributes>")
+        repeat(8) {
+            append(
+                "<note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration>" +
+                    "<voice>1</voice><type>32nd</type></note>",
+            )
+        }
+        append(
+            "<note><pitch><step>A</step><octave>4</octave></pitch><duration>16</duration>" +
+                "<voice>1</voice><type>quarter</type></note>",
+        )
+        append(
+            "<note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>" +
+                "<duration>16</duration><voice>1</voice><type>quarter</type></note>",
+        )
+        append("<note><rest/><duration>32</duration><voice>1</voice><type>half</type></note>")
+        append("<backup><duration>64</duration></backup>")
+        append("<note><rest/><duration>64</duration><voice>2</voice><type>whole</type></note>")
+        append("</measure></part></score-partwise>")
+    }.encodeToByteArray(),
+    ScoreFormat.MUSICXML,
+)
+
+/**
  * R135：原谱调序、转正、移除或补页后，原谱 id 会因内容哈希改变；旧 id 下的逐页校对稿
  * 必须跟着页走。已建立整本的 score_id 保持稳定，不能丢书签、进度与指法日志的宿主。
  */
@@ -513,6 +547,72 @@ class OriginalBookReaderStateMigrationTest {
     }
 
     @Test
+    fun reorderedChordMembersMapByContentInsteadOfEventIndexAndMigrateFingering() {
+        val library = UserLibrary(RecognitionMigrationStore())
+        assertTrue(library.writeRecognitionPage(oldOriginal, 0, migrationChordOrderPage()))
+        assertTrue(library.writeRecognitionPage(oldOriginal, 1, migrationPage("E")))
+        assertNotNull(rebuildRecognitionBookInLibrary(library, oldOriginal, 2, "和弦重排夹具", oldBook))
+
+        val oldScore = assertNotNull(library.readScore(oldBook))
+        val oldC4 = oldScore.measures[0].voices[0].events.first { it.pitch_midi == 60 }
+        val oldA4 = oldScore.measures[0].voices[0].events.single { it.pitch_midi == 69 }
+        assertEquals(480L, oldA4.onset_tick)
+        assertEquals(480L, oldA4.duration_tick)
+        assertEquals("n1-0-9", oldA4.note_id, "旧和弦主音的 note_id 正是下一轮会变含义的 id")
+        assertTrue(oldScore.measures[0].voices[0].events.any { it.pitch_midi == 66 }, "同 onset 的另一个和弦音")
+
+        val moved = assertNotNull(
+            migrateRecognitionAfterOriginalPageEdit(
+                library = library,
+                oldOriginalId = oldOriginal,
+                newOriginalId = newOriginal,
+                oldPageCount = 2,
+                newPageCount = 2,
+                pages = listOf(OriginalPagePlacement(1), OriginalPagePlacement(0)),
+                existingBookScoreId = oldBook,
+                title = "和弦重排夹具",
+            ),
+        )
+        val pageMap = assertNotNull(moved.readerPageMap)
+        val newScore = assertNotNull(library.readScore(oldBook))
+        val newC4 = newScore.measures[1].voices[0].events.first { it.pitch_midi == 60 }
+        val newA4 = newScore.measures[1].voices[0].events.single { it.pitch_midi == 69 }
+        val newFSharp4 = newScore.measures[1].voices[0].events.single { it.pitch_midi == 66 }
+        assertTrue(pageMap.noteIdsComplete, "和弦成员换序后仍应完整映射")
+        assertEquals(13, pageMap.noteIds.size, "13 个旧音（含休止）都要有唯一落点")
+        assertEquals(newC4.note_id, pageMap.noteIds[oldC4.note_id])
+        assertEquals(newA4.note_id, pageMap.noteIds[oldA4.note_id])
+        assertEquals(newFSharp4.note_id, pageMap.noteIds[oldScore.measures[0].voices[0].events.last { it.pitch_midi == 66 }.note_id])
+        assertEquals(64, newScore.measures[0].voices[0].events.single { it.note_id == oldC4.note_id }.pitch_midi,
+            "迁移前旧 C4 的同 id 在新整本第 1 小节已经是 E4；不迁移就会改错音")
+        val newById = newScore.measures.flatMap { it.voices }.flatMap { it.events }.associateBy { it.note_id }
+        for (before in oldScore.measures.flatMap { it.voices }.flatMap { it.events }) {
+            val after = assertNotNull(newById[pageMap.noteIds.getValue(before.note_id)])
+            assertEquals(
+                listOf(before.onset_tick, before.duration_tick, before.pitch_midi, before.is_rest, before.is_grace),
+                listOf(after.onset_tick, after.duration_tick, after.pitch_midi, after.is_rest, after.is_grace),
+                "映射必须仍指向同一个音乐事件：${before.note_id} -> ${after.note_id}",
+            )
+        }
+
+        val settings = InMemoryScoreAnnotationSettings(
+            initialFingeringEditLogs = mapOf(
+                oldBook to encodeFingeringEditLog(
+                    listOf(
+                        FingeringEditOp.RightFinger(oldC4.note_id, "i"),
+                        FingeringEditOp.RightFinger(oldA4.note_id, "a"),
+                    ),
+                ),
+            ),
+        )
+        val report = migrateLinkedBookReaderStateAfterPageEdit(settings, oldBook, pageMap)
+        assertTrue(report.fingeringOps, "日志随页序改号后回执要写指法修改已迁移")
+        val afterOps = decodeFingeringEditLog(settings.loadFingeringEditLog(oldBook))
+        assertEquals(listOf(newC4.note_id, newA4.note_id), opNoteIds(afterOps))
+        assertEquals(listOf("i", "a"), afterOps.map { (it as FingeringEditOp.RightFinger).finger })
+    }
+
+    @Test
     fun removedPageDropsItsStateAndMovesReadingPositionToNearestRemainingPage() {
         val library = libraryWithOldThreePagesBook()
         val oldScore = assertNotNull(library.readScore(oldBook))
@@ -644,6 +744,13 @@ class OriginalBookReaderStateMigrationTest {
             noteIdsComplete = false,
         )
         assertEquals(ops, fingeringOpsAfterBookPageEdit(ops, uncertain))
+        val settings = InMemoryScoreAnnotationSettings(
+            initialFingeringEditLogs = mapOf(oldBook to encodeFingeringEditLog(ops)),
+        )
+        val report = migrateLinkedBookReaderStateAfterPageEdit(settings, oldBook, uncertain)
+        assertFalse(report.fingeringOps, "不完整映射不能改日志")
+        assertTrue(report.fingeringOpsNotMigrated, "未迁移必须如实回执，不能静默")
+        assertEquals(ops, decodeFingeringEditLog(settings.loadFingeringEditLog(oldBook)))
     }
 }
 

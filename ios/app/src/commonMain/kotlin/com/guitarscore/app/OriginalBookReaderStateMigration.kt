@@ -1,5 +1,6 @@
 package com.guitarscore.app
 
+import com.guitarscore.contract.Event
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.contract.Score
 import com.guitarscore.core.layout.AnnotationLevel
@@ -125,9 +126,11 @@ private fun layoutStartsForOriginalPages(
 }
 
 /**
- * 以「原谱页 → 页内小节 → voice → 事件顺序」对照改前/改后整本。
- * 两份谱都来自同一个 MusicXmlWriter 的读回结果；只有逐项相同才写入映射。
- * 任何一处结构对不上都把整份标成不完整，调用方不拿半份映射去改指法日志。
+ * 以「原谱页 → 页内小节 → voice → 音符内容」对照改前/改后整本。
+ * 两份谱都来自同一个 MusicXmlWriter 的读回结果。MusicXML 重排会让同一 onset 的和弦
+ * 成员按新的 note_id 次序排列（R162：n1-3-10 与 n1-3-9 交换），所以不能按数组下标
+ * 比较事件；用 onset、时值、音高与休止属性作内容键，组内按出现次数一一对应。
+ * 任何一处内容对不上（或数量不同）都把整份标成不完整，调用方不拿半份映射去改指法日志。
  */
 private fun mapBookNoteIds(
     oldStarts: List<Int>,
@@ -168,14 +171,18 @@ private fun mapBookNoteIds(
                     complete = false
                     continue
                 }
-                for (index in oldVoice.events.indices) {
-                    val before = oldVoice.events[index]
-                    val after = newVoice.events[index]
-                    if (before.is_rest != after.is_rest || before.pitch_midi != after.pitch_midi ||
-                        before.duration_tick != after.duration_tick
-                    ) {
+                val candidatesByContent = newVoice.events
+                    .groupBy { it.bookNoteIdentity() }
+                    .mapValues { (_, events) -> events.toMutableList() }
+                val nextCandidate = HashMap<BookNoteIdentity, Int>()
+                for (before in oldVoice.events) {
+                    val key = before.bookNoteIdentity()
+                    val candidateIndex = nextCandidate[key] ?: 0
+                    val after = candidatesByContent[key]?.getOrNull(candidateIndex)
+                    if (after == null) {
                         complete = false
                     } else {
+                        nextCandidate[key] = candidateIndex + 1
                         result[before.note_id] = after.note_id
                     }
                 }
@@ -184,6 +191,33 @@ private fun mapBookNoteIds(
     }
     return result to complete
 }
+
+/**
+ * D-004：小节换序、整体平移后仍保持同一音乐含义的字段。note_id、小节下标、和弦/连音线
+ * 引用和符尾分组会随重新编号变化，不能当身份；onset 与音高、时值、休止、装饰音
+ * 及延音起止才能说明是同一个演奏事件。内容键相同的多个事件按原顺序一一配对，不重复使用新音。
+ */
+private data class BookNoteIdentity(
+    val onsetTick: Long,
+    val durationTick: Long,
+    val pitchMidi: Int?,
+    val isRest: Boolean,
+    val isGrace: Boolean,
+    val isTieStart: Boolean,
+    val isTieStop: Boolean,
+    val isChordMember: Boolean,
+)
+
+private fun Event.bookNoteIdentity() = BookNoteIdentity(
+    onsetTick = onset_tick,
+    durationTick = duration_tick,
+    pitchMidi = pitch_midi,
+    isRest = is_rest,
+    isGrace = is_grace,
+    isTieStart = tie?.is_tie_start == true,
+    isTieStop = tie?.is_tie_stop == true,
+    isChordMember = chord_id != null,
+)
 
 // ── 四张按页记的阅读表和一张按 note id 记的指法日志 ─────────────────────────
 
@@ -281,6 +315,8 @@ internal data class BookReaderStateMigrationReport(
     val scrolls: Boolean = false,
     val halfPageSplits: Boolean = false,
     val fingeringOps: Boolean = false,
+    /** D-004：结构不够一一对应时整份旧日志原样保留，回执必须说明这次没有迁移它。 */
+    val fingeringOpsNotMigrated: Boolean = false,
 ) {
     val any: Boolean get() = bookmarks || position || scrolls || halfPageSplits || fingeringOps
 }
@@ -317,6 +353,7 @@ internal fun migrateLinkedBookReaderStateAfterPageEdit(
     }
 
     val beforeOps = decodeFingeringEditLog(settings.loadFingeringEditLog(bookScoreId))
+    val fingeringCanMap = map.noteIdsComplete && map.noteIds.isNotEmpty()
     val afterOps = fingeringOpsAfterBookPageEdit(beforeOps, map)
     var fingeringSaved = false
     if (afterOps != beforeOps) {
@@ -329,5 +366,6 @@ internal fun migrateLinkedBookReaderStateAfterPageEdit(
         scrolls = afterScrolls != beforeScrolls,
         halfPageSplits = afterSplits != beforeSplits,
         fingeringOps = fingeringSaved,
+        fingeringOpsNotMigrated = beforeOps.isNotEmpty() && !fingeringCanMap,
     )
 }
