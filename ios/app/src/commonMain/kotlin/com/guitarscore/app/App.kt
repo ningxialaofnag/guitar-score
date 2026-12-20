@@ -5173,7 +5173,7 @@ private fun ReaderScreen(
         practiceMode = initialPractice
         val bytes = withContext(Dispatchers.Default) { library.readBytes(entry) }
         if (bytes == null) {
-            error = "找不到曲谱资源：${entry.id}"
+            error = BOOK_LOAD_MISSING_FILE_REASON
             AppTelemetry.recordScoreOpen(
                 ok = false,
                 durationMs = loadStarted.elapsedNow().inWholeMicroseconds / 1000.0,

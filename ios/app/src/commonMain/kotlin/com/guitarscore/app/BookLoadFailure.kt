@@ -4,6 +4,13 @@ import com.guitarscore.contract.ParseErrorCode
 import com.guitarscore.contract.ParseException
 
 /**
+ * 整本文件在曲库目录里找不到时给用户看的原因。
+ * 不拼接 entry.id：那是内部的 `mx-book-…` 资源名，用户无法据此做任何事。
+ */
+internal const val BOOK_LOAD_MISSING_FILE_REASON =
+    "这份曲谱的文件已不在曲库里，可能已被移动或删除。请返回曲库，重新导入原文件。"
+
+/**
  * 整本曲谱打不开时给用户看的原因。不要把它接到异常的 [Throwable.message]：
  * 解析异常的消息里带 `parse failed [invalid_format] at ?` 这类内部字段。
  */

@@ -47,4 +47,16 @@ class BookLoadFailureTest {
         assertFalse(reason.contains("IOException"))
         assertFalse(reason.contains("/private"))
     }
+
+    @Test
+    fun missing_book_file_reason_is_plain_and_does_not_echo_internal_id() {
+        val reason = BOOK_LOAD_MISSING_FILE_REASON
+        assertContains(reason, "已不在曲库里")
+        assertContains(reason, "可能已被移动或删除")
+        assertContains(reason, "返回曲库")
+        assertContains(reason, "重新导入原文件")
+        for (token in forbidden + listOf("找不到曲谱资源", "mx-book-", "musicxml")) {
+            assertFalse(reason.contains(token, ignoreCase = true), "$token: $reason")
+        }
+    }
 }
