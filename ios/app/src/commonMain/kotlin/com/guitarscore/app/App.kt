@@ -123,6 +123,7 @@ import com.guitarscore.ui.ScoreNoteHit
 import com.guitarscore.ui.scoreNoteHitOnPage
 import com.guitarscore.app.audio.CaptureStatus
 import com.guitarscore.app.audio.createPlatformAudioCapture
+import com.guitarscore.app.audio.practiceAudioCaptureForAcceptance
 import com.guitarscore.app.metronome.ClickTrack
 import com.guitarscore.app.metronome.MetronomeBeat
 import com.guitarscore.app.metronome.MetronomePanel
@@ -5525,7 +5526,7 @@ private fun ReaderScreen(
                     pageIndex = pageIndex,
                 )
                 val created = PracticeController(
-                    platform = createPlatformAudioCapture(),
+                    platform = practiceAudioCaptureForAcceptance ?: createPlatformAudioCapture(),
                     timeline = scope.timeline,
                     docLinearIndexOffset = scope.sourceStartIndex,
                     startPageNumber = scope.startPageIndex + 1,

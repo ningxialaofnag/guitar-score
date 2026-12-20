@@ -110,6 +110,14 @@ interface PlatformAudioCapture {
 expect fun createPlatformAudioCapture(): PlatformAudioCapture
 
 /**
+ * R157：仅验收启动环境注入的练习音频采集器；正常启动为 null。
+ *
+ * 不改变实时校准的公共管线：注入的 PCM 仍走 AudioCaptureSession、起音/音高、
+ * PracticeSession、校准报告和转谱出口。只给练习模式使用，调音器不用这条缝。
+ */
+internal var practiceAudioCaptureForAcceptance: PlatformAudioCapture? = null
+
+/**
  * 把平台采集器接到公共管线上，并发布给界面轮询的快照。
  *
  * 只允许一个采集线程；`onBlock` 由平台实现保证串行。停止时先让平台停掉回调，

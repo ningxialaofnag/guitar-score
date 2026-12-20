@@ -10,6 +10,7 @@ internal var appRootViewController: UIViewController? = null
 /** iOS 入口：给 ios/host/main.swift 调用。 */
 fun MainViewController(): UIViewController {
     val arguments = NSProcessInfo.processInfo.arguments.filterIsInstance<String>()
+    installPracticeAudioFixtureFromEnvironment()
     val initialScoreId = LaunchArguments.parseOpenScoreId(arguments)
     val autoplay = LaunchArguments.parseAutoplay(arguments)
     val performance = LaunchArguments.parsePerformance(arguments)
