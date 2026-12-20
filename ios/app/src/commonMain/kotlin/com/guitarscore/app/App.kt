@@ -5574,11 +5574,10 @@ private fun ReaderScreen(
                 // R19：实测 AVAudioPlayer 刚起播时会先回报比 seek 目标低约 30 ms 的时钟；
                 // 从第 2 页 15.000 s 起播的第一帧读到的 14.971 s 仍对应第 1 页末条事件，
                 // 若立刻按它翻页就会把本页循环改写成上一页并跳回曲首。进入本页开头这一小段
-                // 暂不自动翻页，等时钟正常越过边界后光标映射自然就是本页。
+                // 暂不自动翻页，等时钟正常越过边界后光标映射自然就是本页。R145：整曲循环
+                // 从末页绕回 0 秒时位置同样早于当前页起点，但离起点很远，不能当抖动吞掉。
                 val span = pagePlaybackSpan(doc.playback, doc.cursorPages, pageIndex)
-                val justEnteredPage = span != null &&
-                    p.positionSeconds < span.startSeconds + PAGE_EDGE_GRACE_SECONDS
-                if (!justEnteredPage) {
+                if (readerPlaybackShouldFollowPage(page, pageIndex, span, p.positionSeconds)) {
                     pageIndex = page
                     halfTurnAfter = false
                 }
@@ -7291,9 +7290,6 @@ private fun FingeringDialogButton(
         style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = contentColor),
     )
 }
-
-/** 起播／绕回瞬间音频时钟可能比页面边界低几十毫秒；这段时间不按光标自动翻页。 */
-private const val PAGE_EDGE_GRACE_SECONDS = 0.15
 
 /** 设置里保存的默认速度 → 档位下标；不认识的旧值退回原速。 */
 private fun playbackSpeedIndex(rate: Double): Int =

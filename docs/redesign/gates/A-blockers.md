@@ -5,8 +5,9 @@
 
 | ID | 断在哪（入口 → 实际） | 是否阻断 | 根因（代码事实） | 补在哪轮 |
 |---|---|---|---|---|
-| **A-B01** | 曲库 -> 《八首小品合集.叶进材》 -> 等 74 个跳过提示 -> 工具 -> 指法编辑：`toggleEditMode()` 把 `editMode=true`；因 `canEdit=false` 没有 `FingeringEditBar`，也没有可见返回，用户到不了改指法。 | **是，唯一已确认阻断** | `ScoreDocumentBuilder.buildEditHost` 把 `FingeringEditSession` 建在「`skippedLinearIndices.isEmpty()`」前提上（R113 安全口径）；`ScoreDocument.partialFingeringNoteCount=74` 时 `canEdit=false`。根因不是 74 这数字本身，而是：**一个局部残缺就让全本编辑入口整块关闭，且入口没有给出路**。74 = 55 个 `NO_STRING_FRET_COMBINATION`（39/38 低于产品音域、同音重复、同发声音域跨度不可达）+ 19 个后续 `NO_FEASIBLE_TRANSITION`。 | **R138 已修，同路径模拟器复验通过；R139 在 A-S01 的 35 个跳过音上继续复验通过**；只动这一条。 |
+| **A-B01** | 曲库 -> 《八首小品合集.叶进材》 -> 等 74 个跳过提示 -> 工具 -> 指法编辑：`toggleEditMode()` 把 `editMode=true`；因 `canEdit=false` 没有 `FingeringEditBar`，也没有可见返回，用户到不了改指法。 | **是（R138 时唯一已确认）** | `ScoreDocumentBuilder.buildEditHost` 把 `FingeringEditSession` 建在「`skippedLinearIndices.isEmpty()`」前提上（R113 安全口径）；`ScoreDocument.partialFingeringNoteCount=74` 时 `canEdit=false`。根因不是 74 这数字本身，而是：**一个局部残缺就让全本编辑入口整块关闭，且入口没有给出路**。74 = 55 个 `NO_STRING_FRET_COMBINATION`（39/38 低于产品音域、同音重复、同发声音域跨度不可达）+ 19 个后续 `NO_FEASIBLE_TRANSITION`。 | **R138 已修，同路径模拟器复验通过；R139 在 A-S01 的 35 个跳过音上继续复验通过**；只动这一条。 |
 | A-B01-注 | 非阻断但同一问题里要保留的已实现行为 | — | `Reader` 顶部横幅「74 个音暂时排不出指法，其余音已生成六线谱」必须有；其余 4,323 个 assignment 不能伪造。 | 随 A-B01 同一轮复核 |
+| **A-B02** | 看谱第 11/11 页 → 工具 → 循环 → 整曲 → 播放：曲末绕回曲首时页面停在第 11 页，红色光标消失，底栏却一直是「暂停」；60 秒也不回第 1 页。用户选了「整曲循环」却只能卡在末页。 | **是，已修并模拟器复验** | `App.kt` 的帧循环用旧的 `positionSeconds < 当前页起点 + 0.15` 判「起播边界抖动」。整曲循环从末页绕回 0 秒，新页应是第 1 页，但当前页还是第 11 页（起点 261 秒）；`0 < 261.15` 永远成立，所以永远拒绝 `pageIndex=0`。`PlaybackPlayer.state` 仍是 `PLAYING`，底栏仍显示暂停，光标映射在第 1 页但画在第 11 页外，于是看不见。 | **R145 已修**：新增 `readerPlaybackShouldFollowPage`；只在 `|positionSeconds - 当前页起点| <= 0.15` 时忽略为起抖，绕回 0 秒距末页起点 261 秒，正常翻回第 1 页。`ReaderPlaybackTest` 新增绕回回归；最终 XCUITest 从第 11 页整曲循环 11.4 秒后到第 1/11 页仍在播。见 [R145.md](../R145.md)。 |
 
 ## R138 · A-B01 修复结果
 
@@ -106,3 +107,26 @@
   `tab.rhythm=false`、`playback.speed=1`、`playback.loopMode=off`、
   `translation.mode=original`）；界面与跨重启正确。
 - 门 A 仍未通过：`A-P19` 已通过；A-P15–A-P18、A-P20 等及其失败 / 取消 / 清理分支仍待验。
+
+## R145 · A-P15 播放 / 循环 / 自动翻页与 A-B02 修复结果
+
+- **新增并修复 A-B02**。改前从 S03 第 11/11 页选「循环 → 整曲」并播放：12 秒时
+  光标走到第 128 小节，18/24/30 秒仍第 11 页且红色光标像素为 0（12 秒时 302 个），
+  底栏仍是「暂停」；另一轮等满 60 秒仍没回第 1 页。只读临时探针读到
+  `totalSeconds=274`，第 11 页区间 261–274 秒，所以不是曲长。
+- 根因是 `App.kt` 帧循环中旧 `justEnteredPage = positionSeconds < 当前页起点 + 0.15`：
+  整曲循环从末页绕回 0 秒时，当前页仍是第 11 页（起点 261 秒），`0 < 261.15` 永远成立，
+  于是永远拒绝 `pageIndex=0`。修法是 `ReaderPlayback.kt` 的
+  `readerPlaybackShouldFollowPage`：仅在离当前页起点 ±0.15 秒内才视为起抖，绕回曲首时
+  距末页起点 261 秒必须接受。`App.kt:5580` 调用它；`ReaderPlaybackTest.kt:299`
+  新增回归（绕回 / 正常向后翻 / 反复向后跳 / 起抖忽略）。
+- 改后同一路径：第 11 页 → 整曲 → 播放，11.4 秒后到第 1/11 页、光标在第 1 小节、
+  仍是「暂停」；2 秒后仍第 1 页在播。
+- 同轮 A-P15 主路：工具根页 `1.0× / 循环关 / 伴奏未关联 / 自动翻页关`；速度三档全列，
+  1.0× 与 0.5× 从按下播放到同一处反复约 5.3 / 10.2 秒（墙钟，约 1.9 倍）；
+  暂停后页不动；重开速度回 1.0×、循环回关；播放中页码跳第 7 页继续播；
+  本页循环 5 秒仍第 5/11 页；自动翻页六档列全，15 秒 13.46 秒翻到第 11 页、
+  再约 14 秒末页自动停并回到关。4 个最终 XCUITest 108.688 / 51.872 / 46.527 /
+  72.329 秒，0 失败。`ReaderPlaybackTest` 15/0；全仓 261 结果文件 / 2,202 条，0 失败。
+- **A-P15 仍只是部分通过**：伴奏音频（只读到未关联）、无事件页告知、自动翻页各暂停
+  分支和循环提速数值本轮未验。门 A 仍未通过。详见 [R145.md](../R145.md)。

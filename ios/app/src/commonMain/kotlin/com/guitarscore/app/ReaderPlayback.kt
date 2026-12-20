@@ -212,6 +212,28 @@ internal fun seekReaderPlaybackToPage(
     return true
 }
 
+/**
+ * R145 / A-B02：帧循环是否应该把页面跟到 [newPage]。
+ *
+ * AVAudioPlayer 刚 seek／起播时可能回报比目标低约 30 ms 的时钟，所以当时钟还贴
+ * 着**当前页**区间起点（±0.15 秒）时，不按它翻到上一页。旧写法只看
+ * `position < 当前页起点 + 0.15`，从末页「整曲」循环绕回 0 秒时同样成立
+ * （0 < 261.15），于是永远拒绝把页面翻回第 1 页；画面停在末页、光标消失，播放
+ * 器却仍在 PLAYING。这里比较的是离当前页起点的距离，绕回曲首就能正常翻页。
+ */
+internal fun readerPlaybackShouldFollowPage(
+    newPage: Int,
+    currentPage: Int,
+    currentPageSpan: PagePlaybackSpan?,
+    positionSeconds: Double,
+): Boolean {
+    if (newPage == currentPage) return false
+    val startupJitter = currentPageSpan != null &&
+        kotlin.math.abs(positionSeconds - currentPageSpan.startSeconds) <= PLAYBACK_PAGE_EDGE_GRACE_SECONDS
+    return !startupJitter
+}
+
 private const val SPEED_UP_STEP = 0.05
 private const val SPEED_UP_MAX_RATE = 1.0
 private const val TIME_EPSILON = 1e-9
+private const val PLAYBACK_PAGE_EDGE_GRACE_SECONDS = 0.15

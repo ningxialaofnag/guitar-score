@@ -294,4 +294,22 @@ class ReaderPlaybackTest {
         assertEquals(0.0, audio.positionSeconds, 1e-9, "没有可播区间的页退回不循环，不改当前位置")
         assertTrue(player.isPlaying)
     }
+
+    @Test
+    fun whole_loop_wrap_back_to_first_page_is_not_swallowed_as_start_jitter() {
+        val lastPageSpan = PagePlaybackSpan(261.0, 274.0)
+        // 末页整曲循环绕回 0 秒：新页是第 1 页，离末页起点 261 秒很远，必须跟去第 1 页。
+        assertTrue(
+            readerPlaybackShouldFollowPage(0, 10, lastPageSpan, 0.0),
+            "整曲循环绕回曲首不能被起播抖动规则吞掉",
+        )
+        // 正常向后翻页、带反复的向后跳页也都要接受。
+        assertTrue(readerPlaybackShouldFollowPage(1, 0, PagePlaybackSpan(0.0, 3.0), 3.01))
+        assertTrue(readerPlaybackShouldFollowPage(2, 4, PagePlaybackSpan(71.0, 127.0), 40.2))
+        // 起播瞬间 AVAudioPlayer 回报的目标前约 30 ms 仍应忽略。
+        assertFalse(readerPlaybackShouldFollowPage(0, 1, PagePlaybackSpan(3.0, 6.0), 2.97))
+        assertFalse(readerPlaybackShouldFollowPage(0, 1, PagePlaybackSpan(3.0, 6.0), 3.0 - 0.14))
+        // 同页不需要改状态。
+        assertFalse(readerPlaybackShouldFollowPage(1, 1, PagePlaybackSpan(3.0, 6.0), 3.5))
+    }
 }
