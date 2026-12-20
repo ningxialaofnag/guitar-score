@@ -3655,6 +3655,22 @@ private fun GuitarScoreAppContent(
                                             arrangedPages,
                                             oldCurrent,
                                         )
+                                        // R136：整本仍用同一个 score_id，但重合成后的页与音符
+                                        // 编号变了。书签、续读页、滚动、半页分隔和 GSF1 都按
+                                        // 旧整本的值记着，必须趁旧谱读出来时对照新谱一起搬走。
+                                        val linkedReaderMigration = recognitionMigration
+                                            ?.readerPageMap
+                                            ?.let { pageMap ->
+                                                recognitionMigration.bookScoreId?.let { bookId ->
+                                                    runCatching {
+                                                        migrateLinkedBookReaderStateAfterPageEdit(
+                                                            annotationSettings,
+                                                            bookId,
+                                                            pageMap,
+                                                        )
+                                                    }.getOrNull()
+                                                }
+                                            }
                                         // 书签、缩放、页内位置、最近打开和曲目单都以原谱 id 为键；
                                         // 内容改变后 id 也变了，这些状态跟着同一张页面迁移。
                                         val beforeBookmarks = decodeReaderBookmarks(annotationSettings.loadReaderBookmarks())
@@ -3737,8 +3753,21 @@ private fun GuitarScoreAppContent(
                                             else -> ""
                                         }
                                         val queueNotice = if (hadOldQueueRows) "；旧识别队列任务已移除" else ""
+                                        val readerNotice = linkedReaderMigration
+                                            ?.takeIf { it.any }
+                                            ?.let { report ->
+                                                val labels = buildList {
+                                                    if (report.bookmarks) add("书签")
+                                                    if (report.position) add("阅读位置")
+                                                    if (report.scrolls) add("滚动位置")
+                                                    if (report.halfPageSplits) add("半页分隔")
+                                                    if (report.fingeringOps) add("指法修改")
+                                                }
+                                                "；${labels.joinToString("、")}已随页序更新"
+                                            }
+                                            .orEmpty()
                                         originalEditNotice =
-                                            pageNotice + inkNotice + recognitionNotice + queueNotice
+                                            pageNotice + inkNotice + recognitionNotice + readerNotice + queueNotice
                                         selectedOriginal = next
                                     }
                                     is OriginalPageRewriteResult.Unchanged -> {

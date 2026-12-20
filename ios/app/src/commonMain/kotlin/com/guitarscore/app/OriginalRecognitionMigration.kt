@@ -20,6 +20,8 @@ internal data class OriginalRecognitionMigration(
     val allPagesSaved: Boolean,
     val bookScoreId: String?,
     val bookRebuilt: Boolean,
+    /** R136：改前/改后整本的页与 note id 对应；只有真的重合成才有。 */
+    val readerPageMap: BookPageReaderMap? = null,
 )
 
 /**
@@ -76,6 +78,9 @@ internal fun migrateRecognitionAfterOriginalPageEdit(
     val reusableBook = existingBookScoreId?.takeIf {
         it.startsWith(OmrBookMerger.BOOK_SCORE_PREFIX) && library.contains(it)
     }
+    // R136：重合成会原地覆盖同一 id；先把改前读出来，才能在写回后对照出
+    // 哪些排版页和 note id 是同一内容，供随页阅读状态迁移。
+    val oldBookScore = reusableBook?.let { library.readScore(it) }
     var rebuiltId: String? = reusableBook
     var rebuilt = false
     if (allPagesSaved) {
@@ -91,12 +96,25 @@ internal fun migrateRecognitionAfterOriginalPageEdit(
             rebuilt = true
         }
     }
+    val readerPageMap = if (rebuilt && rebuiltId != null && oldBookScore != null) {
+        val newBookScore = library.readScore(rebuiltId)
+        if (newBookScore != null && newBookScore.measures.isNotEmpty()) {
+            runCatching {
+                bookPageReaderMapAfterOriginalPageEdit(oldBookScore, newBookScore, pages)
+            }.getOrNull()
+        } else {
+            null
+        }
+    } else {
+        null
+    }
     return OriginalRecognitionMigration(
         migratedPages = written,
         droppedPages = dropped,
         allPagesSaved = allPagesSaved,
         bookScoreId = rebuiltId,
         bookRebuilt = rebuilt,
+        readerPageMap = readerPageMap,
     )
 }
 

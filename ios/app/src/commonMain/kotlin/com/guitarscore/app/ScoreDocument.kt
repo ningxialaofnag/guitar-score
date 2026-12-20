@@ -169,6 +169,17 @@ object ScoreDocumentBuilder {
     }
 
     /**
+     * R136：原谱整理页面后，把随整本保存的页号（书签、续读页、滚动、半页）与
+     * 指法日志跟到重新合成的同一份谱。只推导页/行边界，不求解指法：
+     * 求解结果只影响字形避让，不参与分页，与真实阅读的页数一致。
+     * 只读，不改变传入的谱，也不创建新的文档状态。
+     */
+    internal fun pageMappingLayout(score: Score): LayoutResult {
+        val timeline = ScoreSemantics.expand(score)
+        return layout(score, timeline, emptyFingering(timeline))
+    }
+
+    /**
      * 构建「文档 + 指法编辑宿主」（T-0305 集成）。
      *
      * 编辑所需的 `Score` / `LinearTimeline` / `FingeringEditSession` 只活在外壳私有的
