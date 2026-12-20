@@ -2045,6 +2045,11 @@ private fun GuitarScoreAppContent(
                                 check(savedModel.pageIndex in 0 until original.pageCount) {
                                     "这一页已不在原乐谱中，请返回曲库重新打开"
                                 }
+                                // R133：先读改前整本，和改后整本按解析后的 note id 比较（如
+                                // n1-317-3），不能拿页缓存局部 id 加前缀来猜。局部 id 在
+                                // 合并写读后会重新编号；只有同一整本 id 才能命中 GSF1 日志。
+                                val bookIdBefore = OmrBookMerger.scoreIdForOriginal(sourceOriginalId)
+                                val bookBefore = library.readScore(bookIdBefore)
                                 check(
                                     library.writeRecognitionPage(
                                         sourceOriginalId,
@@ -2054,11 +2059,43 @@ private fun GuitarScoreAppContent(
                                 ) { "无法保存这一页的校对结果" }
                                 // R120：先落库并回到可打开态；展示快照在下面排后台任务，
                                 // 不再让保存按钮等整本束搜索。
-                                finalizeBookIfComplete(
+                                val mergedId = finalizeBookIfComplete(
                                     sourceOriginalId,
                                     rebuild = true,
                                     warmDisplaySnapshot = false,
                                 )
+                                if (mergedId != null) {
+                                    val bookAfter = library.readScore(mergedId)
+                                    if (bookAfter != null) {
+                                        val changedFingeringNotes = changedFingeringNoteIds(bookBefore, bookAfter)
+                                        var pageStartMeasure = 0
+                                        for (prior in 0 until savedModel.pageIndex) {
+                                            pageStartMeasure += library.readRecognitionPage(
+                                                sourceOriginalId,
+                                                prior,
+                                            )?.measures?.size ?: 0
+                                        }
+                                        // R133 旧稿升级：即使这次只是再点一次保存、指法字段没变，
+                                        // 页内已保存的 USER 指法也重新确认了；旧 GSF1 里同一音的
+                                        // 操作同样必须失效，否则旧日志仍会在重开时盖回来。
+                                        val pageUsers = bookNoteIdsForPageUserFingerings(
+                                            page = savedModel.score,
+                                            book = bookAfter,
+                                            pageStartMeasureIndex = pageStartMeasure,
+                                        )
+                                        val staleNoteIds = changedFingeringNotes + pageUsers
+                                        if (staleNoteIds.isNotEmpty()) {
+                                            check(
+                                                pruneProofreadingEditorLog(
+                                                    annotationSettings,
+                                                    mergedId,
+                                                    staleNoteIds,
+                                                ),
+                                            ) { "无法更新这一页的指法修改记录" }
+                                        }
+                                    }
+                                }
+                                mergedId
                             }
                         } else {
                             val imported = withContext(Dispatchers.Default) {

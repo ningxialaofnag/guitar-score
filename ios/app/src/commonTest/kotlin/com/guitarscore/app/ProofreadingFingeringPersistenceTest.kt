@@ -10,7 +10,9 @@ import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.musicxml.MusicXmlWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /**
  * R132：校对改好的按法写进页缓存 / 整本 XML 后，重新从曲库打开仍必须是那个按法。
@@ -134,6 +136,148 @@ class ProofreadingFingeringPersistenceTest {
         assertEquals(alternative.fret, reopenedRow.fret, "旧保存稿的品位也不能被自动解换掉")
         assertEquals(alternative.leftFinger, reopenedRow.leftFinger)
         assertEquals("i", reopenedRow.rightFinger)
+    }
+
+    @Test
+    fun proofreadingSaveDropsOnlyEditedNotesOldEditorOperations() {
+        val ops = listOf(
+            FingeringEditOp.Apply("n1-317-3", 2, 5, 2),
+            FingeringEditOp.RightFinger("n1-317-3", "i"),
+            FingeringEditOp.Lock("n1-317-3"),
+            FingeringEditOp.Apply("n1-318-1", 3, 4, 1),
+            FingeringEditOp.Apply("n1-317-4", 2, 5, 2),
+            FingeringEditOp.Lock("n1-318-2"),
+        )
+
+        val kept = pruneFingeringEditOpsForProofreading(ops, setOf("n1-317-3"))
+
+        // 被改的音：旧的改弦品、右手、固定都失效；同页别的音与其它小节不能误删。
+        assertEquals(
+            listOf(ops[3], ops[4], ops[5]),
+            kept,
+            "只清本次校对改过的整本 note id，不能误删相邻音或其它小节",
+        )
+        assertEquals(ops, pruneFingeringEditOpsForProofreading(ops, emptySet()), "没改指法不应动日志")
+    }
+
+    @Test
+    fun mergedProofreadingSaveFindsRenumberedBookNoteIdForStaleLogPrune() {
+        val page1 = parseScore(notePage("A", 4))
+        val page2 = parseScore(notePage("E", 4))
+        val oldBook = assertNotNull(OmrBookMerger.merge("abcdef0123456789", listOf(page1, page2), "两页校对夹具"))
+        val oldParsed = parseScore(MusicXmlWriter.write(oldBook).encodeToByteArray())
+        val localTarget = page2.measures.single().voices.single().events.single().note_id
+        val editedPage2 = assertNotNull(
+            ProofreadingEdits.applyManualFingering(
+                score = page2,
+                noteId = localTarget,
+                leftFinger = 2,
+                stringNumber = 2,
+                rightLetter = "m",
+                fret = 5,
+            ),
+        )
+        val newBook = assertNotNull(OmrBookMerger.merge("abcdef0123456789", listOf(page1, editedPage2), "两页校对夹具"))
+        val newParsed = parseScore(MusicXmlWriter.write(newBook).encodeToByteArray())
+        val target = newParsed.measures.flatMap { it.voices }.flatMap { it.events }
+            .single { it.measure_index == 1 && !it.is_rest }
+
+        val changed = changedFingeringNoteIds(oldParsed, newParsed)
+        assertEquals(setOf(target.note_id), changed, "合并写读会重新编号，必须用解析后的整本 id")
+        assertTrue(!target.note_id.startsWith("pg2-"), "实际整本 id 不是页缓存局部 id 加前缀")
+        assertEquals(
+            setOf(target.note_id),
+            bookNoteIdsForPageUserFingerings(editedPage2, newParsed, page1.measures.size),
+            "即使这次只是重存旧稿，也要把页内 USER 指法映到整本 note id，清掉旧日志",
+        )
+        val oldOps = listOf(
+            FingeringEditOp.Apply(target.note_id, 4, 15, 1),
+            FingeringEditOp.Apply("n1-318-1", 3, 4, 1),
+        )
+        assertEquals(
+            listOf(oldOps[1]),
+            pruneFingeringEditOpsForProofreading(oldOps, changed),
+            "旧编辑日志中改过该音的记录必须被去除，别的音保留",
+        )
+    }
+
+    @Test
+    fun changedFingeringNoteIdsOnlyReportsFingeringChanges() {
+        val original = parseScore(notePage("E", 4))
+        val before = ScoreDocumentBuilder.buildEditHost(testEntry, notePage("E", 4))
+        val row = before.rows().single()
+        val alternative = assertNotNull(before.optionsFor(row.noteId).firstOrNull {
+            it.stringNumber != row.stringNumber || it.fret != row.fret
+        })
+        val edited = assertNotNull(
+            ProofreadingEdits.applyManualFingering(
+                score = original,
+                noteId = row.noteId,
+                leftFinger = alternative.leftFinger,
+                stringNumber = alternative.stringNumber,
+                rightLetter = "a",
+                fret = alternative.fret,
+            ),
+        )
+
+        assertEquals(emptySet(), changedFingeringNoteIds(original, original), "原样保存不应清日志")
+        assertEquals(setOf(row.noteId), changedFingeringNoteIds(original, edited))
+        assertEquals(emptySet(), changedFingeringNoteIds(edited, edited.copy(score_id = "renamed-only")))
+    }
+
+    @Test
+    fun proofreadingUserFingeringStaysPinnedButALaterMainEditorEditStillWins() {
+        val original = parseScore(notePage("E", 4))
+        val autoHost = ScoreDocumentBuilder.buildEditHost(testEntry, notePage("E", 4))
+        val autoRow = autoHost.rows().single()
+        val proofreadAlternative = assertNotNull(autoHost.optionsFor(autoRow.noteId).firstOrNull {
+            it.stringNumber != autoRow.stringNumber || it.fret != autoRow.fret
+        })
+        val edited = assertNotNull(
+            ProofreadingEdits.applyManualFingering(
+                score = original,
+                noteId = autoRow.noteId,
+                leftFinger = proofreadAlternative.leftFinger,
+                stringNumber = proofreadAlternative.stringNumber,
+                rightLetter = "a",
+                fret = proofreadAlternative.fret,
+            ),
+        )
+        val savedXml = MusicXmlWriter.write(edited).encodeToByteArray()
+
+        val reopened = ScoreDocumentBuilder.buildEditHost(testEntry, savedXml)
+        val pinnedRow = reopened.rows().single()
+        assertEquals(proofreadAlternative.stringNumber, pinnedRow.stringNumber)
+        assertEquals(proofreadAlternative.fret, pinnedRow.fret)
+        assertTrue(reopened.isLocked(autoRow.noteId), "校对保存的 USER 指法应进锁集，不能当普通自动值重算")
+
+        // R133 前：没加锁，reSolveAll 会把刚校对的另一按法重新解回自动首选。
+        reopened.reSolveAll()
+        val afterResolve = reopened.rows().single()
+        assertEquals(proofreadAlternative.stringNumber, afterResolve.stringNumber)
+        assertEquals(proofreadAlternative.fret, afterResolve.fret)
+        assertEquals(proofreadAlternative.leftFinger, afterResolve.leftFinger)
+
+        // 校对之后再从主编辑页明确改了同一个音：新的操作仍应能覆盖，并保存重开生效。
+        val laterAlternative = assertNotNull(reopened.optionsFor(autoRow.noteId).firstOrNull {
+            it.stringNumber != proofreadAlternative.stringNumber || it.fret != proofreadAlternative.fret
+        })
+        assertIs<FingeringEditResult.Applied>(
+            reopened.applyFingering(
+                noteId = autoRow.noteId,
+                stringNumber = laterAlternative.stringNumber,
+                fret = laterAlternative.fret,
+                leftFinger = laterAlternative.leftFinger,
+            ),
+        )
+        val laterOps = reopened.editLog()
+        assertEquals(1, laterOps.size)
+        val reloaded = ScoreDocumentBuilder.buildEditHost(testEntry, savedXml)
+        assertEquals(1, reloaded.restoreFingeringEditLog(laterOps))
+        val finalRow = reloaded.rows().single()
+        assertEquals(laterAlternative.stringNumber, finalRow.stringNumber)
+        assertEquals(laterAlternative.fret, finalRow.fret)
+        assertEquals(laterAlternative.leftFinger, finalRow.leftFinger)
     }
 
     @Test

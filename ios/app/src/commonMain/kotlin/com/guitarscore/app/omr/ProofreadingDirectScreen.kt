@@ -731,11 +731,18 @@ internal fun withManualFingering(score: Score, solved: FingeringResult): Fingeri
         .firstOrNull { it.candidate_rank == solved.selected_candidate_rank }
         ?: solved.candidates.firstOrNull()
         ?: return solved
+    // R133：校对页整组确认的按法不只是「这次显示的覆盖」。把对应音加入
+    // locked_note_ids（求解器据此冻结它所在和弦），保证在主编辑页改别处而触发
+    // 局部重算时，这份确认过的按法仍不会被自动解改掉。没有置 user_modified：
+    // 这是读谱的持久化前提，不是主编辑页新添的「已改 N 处」计数；否则「恢复自动
+    // 指法」会被新计数误触发，却清不掉校对稿，入口会说反话。
+    val manualUserNoteIds = LinkedHashSet<String>()
     val patched: List<FingeringAssignment> = selected.assignments.map { assignment ->
         val e = events[assignment.note_id] ?: return@map assignment
         val eventString = e.string_id
         val eventFret = e.fret
         if (e.fingering_source == FingeringSource.USER && eventString != null && eventFret != null) {
+            manualUserNoteIds += assignment.note_id
             assignment.copy(
                 string_id = eventString,
                 fret = eventFret,
@@ -758,6 +765,7 @@ internal fun withManualFingering(score: Score, solved: FingeringResult): Fingeri
         candidates = solved.candidates.map {
             if (it.candidate_rank == selected.candidate_rank) newSelected else it
         },
+        locked_note_ids = solved.locked_note_ids + manualUserNoteIds,
     )
 }
 

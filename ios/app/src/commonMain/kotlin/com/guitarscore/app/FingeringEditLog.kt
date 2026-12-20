@@ -1,5 +1,8 @@
 package com.guitarscore.app
 
+import com.guitarscore.contract.Event
+import com.guitarscore.contract.FingeringSource
+import com.guitarscore.contract.Score
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -126,4 +129,108 @@ fun decodeFingeringEditLog(text: String?): List<FingeringEditOp> {
         }
         ops
     }.getOrElse { emptyList() }
+}
+
+/**
+ * R133：校对保存之后，上一版主编辑日志里针对同一音的操作不能再回来覆盖它。
+ *
+ * 校对页保存的是整页新底稿，页面内已确认的按法优先级等同于「刚刚做过的手动改动」；
+ * 但 R49 的 GSF1 日志按曲目 id 另存，在曲库重新载入时会被随后重放。若那一条日志
+ * 恰好也改过同一个音，旧 Apply / RightFinger / Lock / Unlock 就会盖掉新校对稿。
+ * 传入的是比对整本改前/改后、或从页内 USER 指法映射得到的**整本** note id
+ * （如 `n1-317-3`），不是页缓存里的局部 id。只清掉这些音的操作，不动其它音。
+ */
+internal fun pruneFingeringEditOpsForProofreading(
+    ops: List<FingeringEditOp>,
+    changedBookNoteIds: Set<String>,
+): List<FingeringEditOp> {
+    if (ops.isEmpty() || changedBookNoteIds.isEmpty()) return ops
+    return ops.filterNot { op ->
+        when (op) {
+            is FingeringEditOp.Apply -> op.noteId
+            is FingeringEditOp.Lock -> op.noteId
+            is FingeringEditOp.Unlock -> op.noteId
+            is FingeringEditOp.RightFinger -> op.noteId
+        } in changedBookNoteIds
+    }
+}
+
+/**
+ * 两份整本谱之间哪些音的指法字段变了（仅比较弦、品、左右手与来源五列）。
+ *
+ * 任一谱读不出时返回空集；宁可不判定变化，也不拿页内局部 id 冒险。
+ */
+internal fun changedFingeringNoteIds(before: Score?, after: Score?): Set<String> {
+    if (after == null) return emptySet()
+    val beforeNotes = before?.let { score ->
+        HashMap<String, Event>().also { map ->
+            for (measure in score.measures) for (voice in measure.voices) for (e in voice.events) {
+                map[e.note_id] = e
+            }
+        }
+    }
+    val changed = HashSet<String>()
+    for (measure in after.measures) for (voice in measure.voices) for (e in voice.events) {
+        val old = beforeNotes?.get(e.note_id)
+        if (beforeNotes == null || old == null ||
+            old.string_id != e.string_id || old.fret != e.fret ||
+            old.left_finger != e.left_finger || old.right_finger != e.right_finger ||
+            old.fingering_source != e.fingering_source
+        ) {
+            changed += e.note_id
+        }
+    }
+    return changed
+}
+
+/**
+ * R133：把要失效的整本 note id 从该书 GSF1 日志中删去并写回；
+ * 没有需要清的记录也算成功。只删这些音，别的音的操作原样保留。
+ */
+internal fun pruneProofreadingEditorLog(
+    settings: ScoreAnnotationSettings,
+    bookScoreId: String,
+    changedBookNoteIds: Set<String>,
+): Boolean {
+    val stored = decodeFingeringEditLog(settings.loadFingeringEditLog(bookScoreId))
+    val kept = pruneFingeringEditOpsForProofreading(stored, changedBookNoteIds)
+    if (kept == stored) return true
+    return settings.saveFingeringEditLog(
+        bookScoreId,
+        if (kept.isEmpty()) null else encodeFingeringEditLog(kept),
+    )
+}
+
+/**
+ * R133：把这一页里已确认的 USER 指法对应到整本解析后的 note id。
+ *
+ * 合并写读会按整本小节号与音符写出顺序重新生成 id（实测页内 `n1-0-2` 在整本里是
+ * `n1-317-3`），不能加前缀猜。页内事件在所属 voice 里的顺序与整本合并后保序；
+ * 用「页起始小节偏移 + 小节内同 voice 同序号 + 同音高」找到整本里的那个音，供升级前
+ * 已保存过的校对稿再次保存时清掉旧主编辑日志。映射不上的音宁可不碰日志。
+ */
+internal fun bookNoteIdsForPageUserFingerings(
+    page: Score,
+    book: Score,
+    pageStartMeasureIndex: Int,
+): Set<String> {
+    val result = HashSet<String>()
+    for (measure in page.measures) for (voice in measure.voices) {
+        for ((index, event) in voice.events.withIndex()) {
+            if (event.fingering_source != FingeringSource.USER) continue
+            if (event.string_id == null || event.fret == null) continue
+            val bookMeasure = book.measures.firstOrNull {
+                it.measure_index == pageStartMeasureIndex + measure.measure_index
+            } ?: continue
+            val bookVoice = bookMeasure.voices.firstOrNull {
+                it.voice_index == voice.voice_index && it.part_id == voice.part_id &&
+                    it.staff_index == voice.staff_index
+            } ?: bookMeasure.voices.firstOrNull { it.voice_index == voice.voice_index } ?: continue
+            val mapped = bookVoice.events.getOrNull(index) ?: continue
+            if (mapped.is_rest == event.is_rest && mapped.pitch_midi == event.pitch_midi) {
+                result += mapped.note_id
+            }
+        }
+    }
+    return result
 }

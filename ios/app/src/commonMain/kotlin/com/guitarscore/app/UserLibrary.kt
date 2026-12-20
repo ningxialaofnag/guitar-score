@@ -190,6 +190,10 @@ class UserLibrary(private val store: UserScoreStore) {
         return entryFromScore(score, id)
     }
 
+    /** R133：按曲目 id 读并解析整本谱面；用于比较校对保存前后的指法变化。 */
+    internal fun readScore(id: String): Score? =
+        store.read(id)?.let { bytes -> runCatching { parse(bytes) }.getOrNull() }
+
     /** 取走平台暂存区并逐份导入；返回成功入库的数量（坏文件跳过）。 */
     fun adoptPendingImports(): Int {
         var adopted = 0
