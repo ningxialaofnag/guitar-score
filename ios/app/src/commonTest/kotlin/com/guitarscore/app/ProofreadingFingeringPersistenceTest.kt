@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -316,5 +317,186 @@ class ProofreadingFingeringPersistenceTest {
         assertEquals(5, reopenedRow.fret, "整本重开第 2 页仍应为校对时选的 5 品")
         assertEquals(2, reopenedRow.leftFinger)
         assertEquals("m", reopenedRow.rightFinger)
+    }
+}
+
+private class ResetProofreadingMemoryStore : UserScoreStore {
+    private val files = LinkedHashMap<String, ByteArray>()
+
+    override fun list(): List<String> = files.keys.sorted()
+    override fun read(id: String): ByteArray? = files[id]
+    override fun write(id: String, bytes: ByteArray): Boolean {
+        files[id] = bytes.copyOf()
+        return true
+    }
+
+    override fun delete(id: String): Boolean {
+        files.remove(id)
+        return true
+    }
+}
+
+class ProofreadingUserFingeringResetTest {
+
+    private val entry = LibraryEntry(
+        id = "mx-book-abcdef0123456789",
+        title = "两页校对夹具",
+        composer = "",
+        summary = "",
+        source = LibrarySource.USER,
+    )
+
+    private fun parse(bytes: ByteArray): Score =
+        MusicXmlScoreParser().parse(bytes, ScoreFormat.MUSICXML)
+
+    private fun notePage(step: String, octave: Int): ByteArray = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <score-partwise version="4.0">
+          <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+          <part id="P1">
+            <measure number="1">
+              <attributes>
+                <divisions>1</divisions>
+                <time><beats>4</beats><beat-type>4</beat-type></time>
+                <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+              </attributes>
+              <note><pitch><step>$step</step><octave>$octave</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+            </measure>
+          </part>
+        </score-partwise>
+    """.trimIndent().encodeToByteArray()
+
+    @Test
+    fun clearingUserFingeringsDropsOnlyUserMarkedValuesAndKeepsPrintedFingering() {
+        val original = parse(notePage("E", 4))
+        val host = ScoreDocumentBuilder.buildEditHost(entry, notePage("E", 4))
+        val row = host.rows().single()
+        val alternative = assertNotNull(host.optionsFor(row.noteId).firstOrNull {
+            it.stringNumber != row.stringNumber || it.fret != row.fret
+        })
+        val edited = assertNotNull(
+            ProofreadingEdits.applyManualFingering(
+                score = original,
+                noteId = row.noteId,
+                leftFinger = alternative.leftFinger,
+                stringNumber = alternative.stringNumber,
+                rightLetter = "a",
+                fret = alternative.fret,
+            ),
+        )
+        assertEquals(1, countProofreadingUserFingerings(edited))
+
+        val cleared = assertNotNull(withoutProofreadingUserFingerings(edited))
+        val event = cleared.measures.single().voices.single().events.single()
+        assertEquals(edited.score_revision + 1, cleared.score_revision, "清洗要升修订号让缓存失效")
+        assertNull(event.string_id)
+        assertNull(event.fret)
+        assertNull(event.left_finger)
+        assertNull(event.right_finger)
+        assertNull(event.fingering_source)
+        assertEquals(0, countProofreadingUserFingerings(cleared))
+        assertNull(withoutProofreadingUserFingerings(cleared), "没有 USER 可清时不重写也不升修订号")
+
+        // 印刷圈号不是用户这次校对的选择；重置自动指法不应把原谱的印字一起抹掉。
+        val printed = original.copy(
+            measures = original.measures.map { measure ->
+                measure.copy(voices = measure.voices.map { voice ->
+                    voice.copy(events = voice.events.map { it.copy(
+                        string_id = 2,
+                        fret = 0,
+                        left_finger = null,
+                        right_finger = "i",
+                        fingering_source = FingeringSource.ORIGINAL_PRINT,
+                    ) })
+                })
+            },
+        )
+        assertNull(withoutProofreadingUserFingerings(printed), "印刷圈号必须原样保留")
+        assertNull(printed.measures.single().voices.single().events.single().fingering_source?.let {
+            if (it == FingeringSource.USER) "unexpected" else null
+        })
+    }
+
+    @Test
+    fun standaloneSavedProofreadingFingeringIsGoneAfterResetAndNoLongerInXml() {
+        val library = UserLibrary(ResetProofreadingMemoryStore())
+        val scoreId = "mx-standalone-proofread-reset"
+        val original = parse(notePage("E", 4)).copy(score_id = scoreId)
+        val autoHost = ScoreDocumentBuilder.buildEditHost(entry, MusicXmlWriter.write(original).encodeToByteArray())
+        val autoRow = autoHost.rows().single()
+        val alternative = assertNotNull(autoHost.optionsFor(autoRow.noteId).firstOrNull {
+            it.stringNumber != autoRow.stringNumber || it.fret != autoRow.fret
+        })
+        val edited = assertNotNull(
+            ProofreadingEdits.applyManualFingering(
+                score = original,
+                noteId = autoRow.noteId,
+                leftFinger = alternative.leftFinger,
+                stringNumber = alternative.stringNumber,
+                rightLetter = "m",
+                fret = alternative.fret,
+            ),
+        )
+        val savedEntry = library.importScore(MusicXmlWriter.write(edited).encodeToByteArray())
+        assertEquals(scoreId, savedEntry.id)
+        val loaded = ScoreDocumentBuilder.buildEditHost(savedEntry, assertNotNull(library.readBytes(savedEntry)))
+        assertEquals(alternative.stringNumber, loaded.rows().single().stringNumber, "前提：校对保存值确实在曲库文件里")
+        assertEquals(1, loaded.proofreadingUserFingeringCount)
+
+        assertEquals(
+            true,
+            clearProofreadingUserFingeringsInLibrary(library, scoreId, originalId = null, originalPageCount = 0),
+        )
+        val clearedScore = assertNotNull(library.readScore(scoreId))
+        assertEquals(0, countProofreadingUserFingerings(clearedScore))
+        val afterBytes = assertNotNull(library.readBytes(savedEntry))
+        assertTrue(!afterBytes.decodeToString().contains("guitarscore.fingering_source."), "USER 来源元数据也要随值一起清掉")
+        val reopened = ScoreDocumentBuilder.buildEditHost(savedEntry, afterBytes)
+        assertEquals(autoHost.rows(), reopened.rows(), "重开必须真的回到求解器最初的自动按法")
+        assertEquals(0, reopened.proofreadingUserFingeringCount)
+    }
+
+    @Test
+    fun twoPageBookResetClearsBookAndPageCachesAndReopensAsAuto() {
+        val library = UserLibrary(ResetProofreadingMemoryStore())
+        val originalId = "abcdef0123456789"
+        val page1 = parse(notePage("A", 4))
+        val page2 = parse(notePage("E", 4))
+        val editedPage2 = assertNotNull(
+            ProofreadingEdits.applyManualFingering(
+                score = page2,
+                noteId = page2.measures.single().voices.single().events.single().note_id,
+                leftFinger = 2,
+                stringNumber = 2,
+                rightLetter = "m",
+                fret = 5,
+            ),
+        )
+        assertTrue(library.writeRecognitionPage(originalId, 0, page1))
+        assertTrue(library.writeRecognitionPage(originalId, 1, editedPage2))
+        val book = assertNotNull(rebuildRecognitionBookInLibrary(library, originalId, 2, "两页校对夹具"))
+        assertEquals("mx-book-$originalId", book.id)
+        val bookBefore = assertNotNull(library.readBytes(book))
+        val withManual = ScoreDocumentBuilder.buildEditHost(book, bookBefore)
+        val manualRow = withManual.rows().single { it.measureLabel == "2" }
+        assertEquals(2, manualRow.stringNumber)
+        assertEquals(5, manualRow.fret)
+        assertEquals(1, withManual.proofreadingUserFingeringCount)
+
+        val autoBook = assertNotNull(OmrBookMerger.merge(originalId, listOf(page1, page2), "两页校对夹具"))
+        val autoHost = ScoreDocumentBuilder.buildEditHost(book, MusicXmlWriter.write(autoBook).encodeToByteArray())
+        assertEquals(
+            true,
+            clearProofreadingUserFingeringsInLibrary(library, book.id, originalId, 2, "两页校对夹具"),
+            "整本重置要同时改页缓存与当前整本",
+        )
+
+        val pageAfter = assertNotNull(library.readRecognitionPage(originalId, 1))
+        assertEquals(0, countProofreadingUserFingerings(pageAfter), "原谱第 2 页下次识别/校对不能再读回旧 USER 按法")
+        val bookAfter = assertNotNull(library.readScore(book.id))
+        assertEquals(0, countProofreadingUserFingerings(bookAfter), "整本 XML 也不能残留旧 USER 按法")
+        val reopened = ScoreDocumentBuilder.buildEditHost(book, assertNotNull(library.readBytes(book)))
+        assertEquals(autoHost.rows(), reopened.rows(), "整本重开回到纯自动按法，而不是仍显示 2 弦 5 品")
+        assertEquals(0, reopened.proofreadingUserFingeringCount)
     }
 }

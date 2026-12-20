@@ -234,3 +234,47 @@ internal fun bookNoteIdsForPageUserFingerings(
     }
     return result
 }
+
+/**
+ * R134：整本/单页谱里由校对页手工确认（`FingeringSource.USER`）的按法数量。
+ * 主编辑页的重置确认据实告诉用户还会清掉多少校对按法；非人工的印刷圈号/旧来源不算。
+ */
+internal fun countProofreadingUserFingerings(score: Score): Int =
+    score.measures.sumOf { measure ->
+        measure.voices.sumOf { voice ->
+            voice.events.count { it.fingering_source == FingeringSource.USER }
+        }
+    }
+
+/**
+ * R134：去掉校对页保存的人工指法，只清 `FingeringSource.USER` 的音。弦/品/左右手、
+ * 来源与置信度一起清掉，回到求解器可重新选择的未指定状态；印刷圈号（ORIGINAL_PRINT）
+ * 与旧稿里没有来源标记的非人工值原样保留。没有可清的内容返回 null，不升修订号。
+ */
+internal fun withoutProofreadingUserFingerings(score: Score): Score? {
+    var changed = false
+    val measures = score.measures.map { measure ->
+        measure.copy(
+            voices = measure.voices.map { voice ->
+                voice.copy(
+                    events = voice.events.map { event ->
+                        if (event.fingering_source == FingeringSource.USER) {
+                            changed = true
+                            event.copy(
+                                string_id = null,
+                                fret = null,
+                                left_finger = null,
+                                right_finger = null,
+                                fingering_source = null,
+                                fingering_confidence = null,
+                            )
+                        } else {
+                            event
+                        }
+                    },
+                )
+            },
+        )
+    }
+    return if (changed) score.copy(score_revision = score.score_revision + 1, measures = measures) else null
+}

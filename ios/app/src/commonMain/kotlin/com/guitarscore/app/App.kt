@@ -5886,44 +5886,70 @@ private fun ReaderScreen(
         return ok
     }
 
-    // ── R51：恢复自动指法 ───────────────────────────────────────────────────
+    // ── R51 / R134：恢复自动指法 ────────────────────────────────────────────
     // 保存后想从头再试时，只逐音改回非常费事。这里先问清楚，再把本机记录清掉、
-    // 用同一个求解器从最初的自动指法重开会话并重建排版；清完不是「未保存」。
+    // 并清掉校对页写进 MusicXML 的 USER 按法，从更新后的谱面重开自动解并重建排版；
+    // 清完不是「未保存」。
     fun resetFingeringEditsToAuto() {
         val host = editHost ?: return
         editResetAsk = false
         if (editBusy) return
         editDragPreview = null
         editBusy = true
+        val selectedBefore = editSelectedId
+        val proofreadingCount = host.proofreadingUserFingeringCount
         scope.launch {
             try {
-                val cleared = withContext(Dispatchers.Default) {
-                    settings.saveFingeringEditLog(entry.id, null)
-                }
-                if (!cleared) {
-                    editMessage = "没能恢复自动指法，请再试一次"
-                    editMessageIsError = true
-                    return@launch
-                }
                 val reset = withContext(Dispatchers.Default) {
-                    if (!host.resetFingeringEdits()) {
-                        null
-                    } else {
-                        val rows = host.rows()
-                        val selected = editSelectedId?.takeIf { id -> rows.any { it.noteId == id } }
-                        EditResetState(
-                            document = host.document,
-                            rows = rows,
-                            selectedNoteId = selected,
-                            options = selected?.let { host.optionsFor(it) }.orEmpty(),
-                        )
+                    val cleared = settings.saveFingeringEditLog(entry.id, null)
+                    if (!cleared) return@withContext null
+                    // R134：校对页保存的 USER 按法写进了 MusicXML；只重开当前编辑会话
+                    // 会让它继续当基线，重开/再进校对又回来。先把它从页缓存/整本/曲库
+                    // 的落盘处一并清掉，再从更新后的谱面装载真正由求解器选出的按法。
+                    val linkedBookOriginal = linkedOriginal?.takeIf {
+                        entry.id == OmrBookMerger.scoreIdForOriginal(it.id)
                     }
+                    val originalId = linkedBookOriginal?.id
+                    val originalPageCount = linkedBookOriginal?.pageCount ?: 0
+                    val bookTitle = library.readScore(entry.id)?.meta?.title
+                    val proofreadingCleared = clearProofreadingUserFingeringsInLibrary(
+                        library = library,
+                        scoreId = entry.id,
+                        originalId = originalId,
+                        originalPageCount = originalPageCount,
+                        title = bookTitle,
+                    ) ?: return@withContext null
+                    val freshHost = if (proofreadingCleared) {
+                        val freshBytes = library.readBytes(entry) ?: return@withContext null
+                        runCatching {
+                            ScoreDocumentBuilder.buildEditHost(
+                                entry = entry,
+                                bytes = freshBytes,
+                                annotation = effectiveAnnotation,
+                                fingeringCache = library.fingeringCacheHandle(entry.id),
+                            )
+                        }.getOrNull() ?: return@withContext null
+                    } else {
+                        if (!host.resetFingeringEdits()) return@withContext null
+                        host
+                    }
+                    val rows = freshHost.rows()
+                    val selected = selectedBefore?.takeIf { id -> rows.any { it.noteId == id } }
+                    EditResetState(
+                        host = freshHost,
+                        document = freshHost.document,
+                        rows = rows,
+                        selectedNoteId = selected,
+                        options = selected?.let { freshHost.optionsFor(it) }.orEmpty(),
+                        clearedProofreadingFingerings = if (proofreadingCleared) proofreadingCount else 0,
+                    )
                 }
                 if (reset == null) {
                     editMessage = "没能恢复自动指法，请再试一次"
                     editMessageIsError = true
                     return@launch
                 }
+                editHost = reset.host
                 document = reset.document
                 editRows = reset.rows
                 editSelectedId = reset.selectedNoteId
@@ -5931,7 +5957,11 @@ private fun ReaderScreen(
                 editSavedLog = emptyList()
                 editCanUndo = false
                 editCanRedo = false
-                editMessage = "已恢复自动指法，重开这首谱仍会用软件选的按法"
+                editMessage = if (reset.clearedProofreadingFingerings > 0) {
+                    "已恢复自动指法，校对时保存的 ${reset.clearedProofreadingFingerings} 个按法也一起清掉了"
+                } else {
+                    "已恢复自动指法，重开这首谱仍会用软件选的按法"
+                }
                 editMessageIsError = false
                 pageIndex = pageIndex.coerceIn(0, (reset.document.pageCount - 1).coerceAtLeast(0))
                 halfTurnAfter = false
@@ -6981,6 +7011,7 @@ private fun ReaderScreen(
             FingeringResetDialog(
                 modifiedCount = editRows.count { it.isUserModified },
                 hasSaved = editSavedLog.isNotEmpty(),
+                proofreadingCount = editHost?.proofreadingUserFingeringCount ?: 0,
                 onCancel = { editResetAsk = false },
                 onConfirm = { resetFingeringEditsToAuto() },
             )
@@ -7071,6 +7102,7 @@ private fun FingeringLeaveDialog(
 private fun FingeringResetDialog(
     modifiedCount: Int,
     hasSaved: Boolean,
+    proofreadingCount: Int,
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -7094,14 +7126,20 @@ private fun FingeringResetDialog(
             )
             Spacer(Modifier.height(10.dp))
             BasicText(
-                text = if (hasSaved) {
-                    if (modifiedCount > 0) {
-                        "会清掉这首谱保存的 $modifiedCount 处指法修改，恢复成软件自动选出的按法。之后仍可以重新改。"
+                text = buildString {
+                    if (hasSaved) {
+                        if (modifiedCount > 0) {
+                            append("会清掉这首谱保存的 $modifiedCount 处指法修改")
+                        } else {
+                            append("会清掉这首谱保存的指法与固定设置")
+                        }
                     } else {
-                        "会清掉这首谱保存的指法与固定设置，恢复成软件自动选出的按法。之后仍可以重新改。"
+                        append("会丢掉这次改过的指法")
                     }
-                } else {
-                    "会丢掉这次改过的指法，恢复成软件自动选出的按法。"
+                    if (proofreadingCount > 0) {
+                        append("，以及校对时保存的 $proofreadingCount 个按法")
+                    }
+                    append("，恢复成软件自动选出的按法。之后仍可以重新改。")
                 },
                 style = TextStyle(fontSize = 14.sp, color = INK, lineHeight = 22.sp),
             )
@@ -7820,10 +7858,13 @@ private data class EditLockedState(
 
 /** R51：恢复自动指法后，一次性带回主线程的初始排版与面板投影。 */
 private data class EditResetState(
+    val host: ScoreEditHost,
     val document: ScoreDocument,
     val rows: List<FingeringEditRow>,
     val selectedNoteId: String?,
     val options: List<FingeringEditOptionView>,
+    /** R134：本次真的清掉的校对页 USER 按法数量，用来写准确回执。 */
+    val clearedProofreadingFingerings: Int,
 )
 
 /** R102：一次撤销/重做后由宿主带回的完整面板投影与历史可用性。 */

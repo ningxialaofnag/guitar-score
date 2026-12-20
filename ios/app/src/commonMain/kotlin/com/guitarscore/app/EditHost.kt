@@ -78,6 +78,10 @@ internal class ScoreEditHost(
      */
     private val initialFingering: FingeringResult = initialFingering
 
+    /** R134：这份底稿里由校对页保存的人工按法数量。重置时要一起清，不能再重开又回来。 */
+    val proofreadingUserFingeringCount: Int
+        get() = countProofreadingUserFingerings(score)
+
     /** 最近一次派生数据；改指法/整段重算后整体替换。 */
     var document: ScoreDocument = initialDocument
         private set

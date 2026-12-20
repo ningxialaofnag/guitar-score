@@ -27,3 +27,47 @@ internal fun rebuildRecognitionBookInLibrary(
     ) ?: return null
     return library.importScore(MusicXmlWriter.write(merged).encodeToByteArray())
 }
+
+/**
+ * R134：把一首谱里校对页保存的 USER 指法从所有落盘处清掉，让主编辑页的「恢复自动指法」
+ * 真的回到软件求出的按法，而不是一重开又读回校对稿。
+ *
+ * - 整本 OMR（`mx-book-<原谱 id>`）：先逐页清 `rqp-` 页缓存里的 USER 标记并重合成同一本；
+ *   以后原谱点「识别」/翻邻页读到的也都是恢复后的底稿。
+ * - 普通指法谱：直接清洗曲库里的 MusicXML。
+ * - 印刷圈号/旧来源值不动；可写的页缺失时不发布半本，回退清洗当前整本。
+ *
+ * 返回是否改写了文件。读取不到当前谱时返回 null；任一步写入失败也返回 null，调用方把
+ * 它当成失败提示，绝不假装已经恢复。
+ */
+internal fun clearProofreadingUserFingeringsInLibrary(
+    library: UserLibrary,
+    scoreId: String,
+    originalId: String?,
+    originalPageCount: Int,
+    title: String? = null,
+): Boolean? {
+    var pageCleared = false
+    if (originalId != null && isSafeScoreId(originalId) && originalPageCount > 0) {
+        for (page in 0 until originalPageCount) {
+            val pageScore = library.readRecognitionPage(originalId, page) ?: continue
+            val cleaned = withoutProofreadingUserFingerings(pageScore) ?: continue
+            if (!library.writeRecognitionPage(originalId, page, cleaned)) return null
+            pageCleared = true
+        }
+        if (pageCleared) {
+            val rebuilt = runCatching {
+                rebuildRecognitionBookInLibrary(library, originalId, originalPageCount, title)
+            }.getOrNull()
+            if (rebuilt != null) return true
+            // 页缓存缺页等使整本暂不能重组时，下面仍把当前这本曲库文件清洗掉。
+        }
+    }
+    val book = library.readScore(scoreId) ?: return if (pageCleared) true else null
+    val cleanedBook = withoutProofreadingUserFingerings(book)
+    if (cleanedBook == null) return pageCleared
+    val imported = runCatching {
+        library.importScore(MusicXmlWriter.write(cleanedBook).encodeToByteArray())
+    }.getOrNull() ?: return null
+    return imported.id == scoreId || pageCleared
+}
