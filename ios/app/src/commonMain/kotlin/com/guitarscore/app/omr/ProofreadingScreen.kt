@@ -99,6 +99,18 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
+/**
+ * 校对页顶部大标题。顶部写当前步骤或结果，正文才写进度或错误原因；
+ * 不能在等待识别 / 识别失败时仍把整页叫作「校对乐谱」。
+ */
+internal fun proofreadingScreenTitle(state: OmrUiState): String = when (state) {
+    is OmrUiState.QualityGate -> "识别前检查"
+    is OmrUiState.Running ->
+        if (state.progress.startsWith("正在载入")) "正在载入校对页" else "正在识别"
+    is OmrUiState.Failed -> "识别失败"
+    is OmrUiState.Ready -> "校对乐谱"
+}
+
 @Composable
 internal fun ProofreadingScreen(
     state: OmrUiState,
@@ -160,7 +172,7 @@ internal fun ProofreadingScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 BasicText(
-                    text = if (state is OmrUiState.QualityGate) "识别前检查" else "校对乐谱",
+                    text = proofreadingScreenTitle(state),
                     style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK),
                 )
                 Spacer(Modifier.height(4.dp))
