@@ -224,11 +224,11 @@
 ## 开发进度
 
 <!-- PROGRESS:BEGIN 由 bin/progress.py 生成，手改无效 -->
-**产品化重做进行中 · 最新已提交批次：R174**（2026-12-20）
+**产品化重做进行中 · 最新已提交批次：R175**（2026-12-20）
 
 > iPad 端按参考软件逐屏重做；**交付不看任务卡百分比**，只认模拟器实点截图、测试与提交。
 >
-> **先读**：[产品化重做总览与差距清单](docs/redesign/README.md) · [目标信息架构与操作习惯](docs/redesign/PLAN.md) · [最新批次 R174](docs/redesign/R174.md)
+> **先读**：[产品化重做总览与差距清单](docs/redesign/README.md) · [目标信息架构与操作习惯](docs/redesign/PLAN.md) · [最新批次 R175](docs/redesign/R175.md)
 >
 > 旧的 41 张任务卡台账只保留为历史工程记录，**不代表产品完成度**：[历史台账](docs/PROGRESS.md)。
 <!-- PROGRESS:END -->
