@@ -715,8 +715,11 @@ object LibraryBackup {
         var restoredProofreadingPages = 0
         for (page in bundle.proofreadingPages) {
             val mappedOriginalId = idMap[page.originalId] ?: page.originalId
-            if (originalLibrary.entry(mappedOriginalId) == null) {
-                errors.add("原谱校对页 ${page.originalId} 第 ${page.pageIndex + 1} 页：原谱不在备份中")
+            val restoredOriginal = originalLibrary.entry(mappedOriginalId)
+            if (restoredOriginal == null) {
+                errors.add(
+                    "一份原谱的第 ${page.pageIndex + 1} 页校对保存稿未能恢复：备份中没有这份原谱",
+                )
                 continue
             }
             val ok = runCatching {
@@ -725,7 +728,9 @@ object LibraryBackup {
             if (ok) {
                 restoredProofreadingPages += 1
             } else {
-                errors.add("原谱校对页 ${page.originalId} 第 ${page.pageIndex + 1} 页：格式损坏或写入失败")
+                errors.add(
+                    "原谱「${restoredOriginal.name}」第 ${page.pageIndex + 1} 页的校对保存稿未能恢复：格式损坏或写入失败",
+                )
             }
         }
         var restoredLinks = 0

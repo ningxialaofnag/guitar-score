@@ -1824,6 +1824,10 @@ class LibraryBackupTest {
         assertEquals(0, report.proofreadingPages)
         assertEquals(1, report.originals)
         assertEquals(2, report.errors.size)
+        // A-B04：每条坏项都能指回原谱名与页码，UI 不再只显示「N 项」让用户猜哪里没恢复。
+        assertTrue(report.errors.any { it.contains("原谱「原谱.pdf」第 1 页") }, report.errors.toString())
+        assertTrue(report.errors.any { it.contains("原谱「原谱.pdf」第 2 页") }, report.errors.toString())
+        assertTrue(report.errors.all { it.contains("格式损坏或写入失败") }, report.errors.toString())
         assertFalse(original.id.isEmpty())
     }
 

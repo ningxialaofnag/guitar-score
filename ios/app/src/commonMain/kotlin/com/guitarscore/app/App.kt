@@ -961,7 +961,13 @@ private fun GuitarScoreAppContent(
                             append("、${report.proofreadingPages} 页校对保存稿")
                         }
                         if (report.errors.isNotEmpty()) {
-                            append("；有 ${report.errors.size} 项内容未能恢复")
+                            // A-B04：只报「N 项」没法知道哪一页要重做，留下不可行动的黑箱。
+                            // 逐条写出已恢复流程自己记下的原因，用户才能回去补那一页。
+                            append("；有 ${report.errors.size} 项内容未能恢复：\n")
+                            report.errors.forEachIndexed { index, error ->
+                                if (index > 0) append("\n")
+                                append("• $error")
+                            }
                         }
                     }
                 }
