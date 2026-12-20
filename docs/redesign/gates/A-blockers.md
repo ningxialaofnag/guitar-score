@@ -5,7 +5,7 @@
 
 | ID | 断在哪（入口 → 实际） | 是否阻断 | 根因（代码事实） | 补在哪轮 |
 |---|---|---|---|---|
-| **A-B01** | 曲库 -> 《八首小品合集.叶进材》 -> 等 74 个跳过提示 -> 工具 -> 指法编辑：`toggleEditMode()` 把 `editMode=true`；因 `canEdit=false` 没有 `FingeringEditBar`，也没有可见返回，用户到不了改指法。 | **是，唯一已确认阻断** | `ScoreDocumentBuilder.buildEditHost` 把 `FingeringEditSession` 建在「`skippedLinearIndices.isEmpty()`」前提上（R113 安全口径）；`ScoreDocument.partialFingeringNoteCount=74` 时 `canEdit=false`。根因不是 74 这数字本身，而是：**一个局部残缺就让全本编辑入口整块关闭，且入口没有给出路**。74 = 55 个 `NO_STRING_FRET_COMBINATION`（39/38 低于产品音域、同音重复、同发声音域跨度不可达）+ 19 个后续 `NO_FEASIBLE_TRANSITION`。 | **R138 已修，同路径模拟器复验通过**；只动这一条。 |
+| **A-B01** | 曲库 -> 《八首小品合集.叶进材》 -> 等 74 个跳过提示 -> 工具 -> 指法编辑：`toggleEditMode()` 把 `editMode=true`；因 `canEdit=false` 没有 `FingeringEditBar`，也没有可见返回，用户到不了改指法。 | **是，唯一已确认阻断** | `ScoreDocumentBuilder.buildEditHost` 把 `FingeringEditSession` 建在「`skippedLinearIndices.isEmpty()`」前提上（R113 安全口径）；`ScoreDocument.partialFingeringNoteCount=74` 时 `canEdit=false`。根因不是 74 这数字本身，而是：**一个局部残缺就让全本编辑入口整块关闭，且入口没有给出路**。74 = 55 个 `NO_STRING_FRET_COMBINATION`（39/38 低于产品音域、同音重复、同发声音域跨度不可达）+ 19 个后续 `NO_FEASIBLE_TRANSITION`。 | **R138 已修，同路径模拟器复验通过；R139 在 A-S01 的 35 个跳过音上继续复验通过**；只动这一条。 |
 | A-B01-注 | 非阻断但同一问题里要保留的已实现行为 | — | `Reader` 顶部横幅「74 个音暂时排不出指法，其余音已生成六线谱」必须有；其余 4,323 个 assignment 不能伪造。 | 随 A-B01 同一轮复核 |
 
 ## R138 · A-B01 修复结果
@@ -26,3 +26,15 @@
 | OMR 把《拉格里马》3/4 拍识别成 9/8，第一页 16 段、第二页 8 段都报时值不齐；逐处确认可保存，用户可完成主路径 | R138 第 1、2 页校对截图，文字「实际 3.33 拍，9/8 要求 3 拍，多了 0.33 拍」；逐处「确认保留」后保存成功 | **质量，不阻断**；门 D 才看识别/拍号 |
 | 整本保存后点「打开曲谱」5 秒内没有可读标签，稍后能打开 | R138 XCUITest：点后在 5 秒时 `app.debugDescription` 仅有应用外壳；稍后 simctl 实拍显示整本第 1 页 | 可能是首次排版/加载的长等待；不作门 A 阻断，门 D 记性能与加载反馈 |
 | 51 本真实原谱未发现“输入自带 TAB”的页 | 219 页 OCR 无「TAB / 六线谱」命中；51 张首页缩略图均为五线谱 + 和弦图；详见 A-acceptance | 验收样本口径，不是 app 缺陷；见 A-acceptance 的替代建议 |
+
+
+## R139 · A-S01 复验结果
+
+- **无新增阻断**。A-S01 的六页手动路走完：识别前检查 → 6 页识别 / 共 15 处确认 → 逐页保存 →
+  同一 `mx-book-7896a6e0117db0a5`（19 页整本）→ 看谱 / 翻页 → 右手 p→i 保存 → 杀进程重启仍在。
+- A-B01 的修复在新书上也成立：《巴赫 鲁特琴组曲四 BWV 1006a》整本有 **35 个音暂时排不出指法**，
+  仍能进入「指法编辑」、改其余音、保存并在重开后保持；缺音没有被伪造。
+- 计入出门 D 草稿（不是门 A 阻断）：S01 六页的 OMR 需确认数是 5 / 0 / 3 / 0 / 4 / 3（共 15 处，
+  多为小节实际拍子与识别拍号差半拍到一拍）；均按「确认保留」后可保存；35 个无指法音仍需
+  在门 D 看覆盖率。第一次 XCUITest 默认 `app.swipeLeft()` 未翻页、同一状态用显式横拖成功，
+  原因未定位；作为验收器材备注，不写成产品缺陷。
