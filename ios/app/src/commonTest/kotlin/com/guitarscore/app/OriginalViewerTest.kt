@@ -51,6 +51,18 @@ class OriginalViewerTest {
     }
 
     @Test
+    fun render_failure_copy_is_plain_language_and_gives_next_steps() {
+        val copy = "$ORIGINAL_PAGE_RENDER_FAILURE_TITLE $ORIGINAL_PAGE_RENDER_FAILURE_BODY"
+        assertTrue("原谱页面无法显示" in copy)
+        assertTrue("原谱文件可能已损坏" in copy)
+        assertTrue("重试" in copy)
+        assertTrue("返回曲库" in copy)
+        assertTrue("重新导入一份完好的原谱" in copy)
+        assertFalse("Exception" in copy, "不向用户暴露异常类名")
+        assertFalse("NullPointer" in copy, "不向用户暴露异常类名")
+    }
+
+    @Test
     fun original_page_persists_per_original_and_clamps_to_page_count() {
         val settings = InMemoryScoreAnnotationSettings()
         assertEquals(0, settings.loadOriginalPage("a"))

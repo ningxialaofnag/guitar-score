@@ -35,6 +35,11 @@ internal const val ORIGINAL_DISPLAY_MIN_RENDER_WIDTH: Int = 768
 /** 上限受移动端位图内存约束（A4 约 3072×4345×4 ≈ 53 MB）；再放大是位图插值。 */
 internal const val ORIGINAL_DISPLAY_MAX_RENDER_WIDTH: Int = 3072
 
+/** 原谱页渲染失败时的用户面说明：不暴露异常类名，并给出可执行的两步。 */
+internal const val ORIGINAL_PAGE_RENDER_FAILURE_TITLE = "原谱页面无法显示"
+internal const val ORIGINAL_PAGE_RENDER_FAILURE_BODY =
+    "原谱文件可能已损坏，这一页暂时无法显示。可以先点「重试」；仍不行就返回曲库，重新导入一份完好的原谱。"
+
 /**
  * 由「视口宽（px）× 缩放」算重栅格目标宽：留 25% 余量后向上取档。
  * 目标宽只用于渲染精度，不改变页面在屏幕上的显示尺寸（显示尺寸仍按适配比例 × 缩放）。

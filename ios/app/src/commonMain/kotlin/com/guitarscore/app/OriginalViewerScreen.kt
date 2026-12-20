@@ -42,10 +42,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -264,7 +266,8 @@ internal fun OriginalViewerScreen(
     var pageScrollReady by remember(entry.id) { mutableStateOf(false) }
     // 换页/换谱重建这两项，旧页不会短暂显示在新页上。
     var displayed by remember(entry.id, page) { mutableStateOf<DisplayPageImage?>(null) }
-    var error by remember(entry.id, page) { mutableStateOf<String?>(null) }
+    var renderFailed by remember(entry.id, page) { mutableStateOf(false) }
+    var renderAttempt by remember(entry.id, page) { mutableStateOf(0) }
     // 双指/围绕中心的按钮缩放、换页恢复滚动位置，都等新尺寸布局完成再滚，
     // 否则 scrollTo 会被旧页的最大滚动范围夹住。
     var pendingScrollTarget by remember(entry.id, page) { mutableStateOf<OriginalViewerZoomAnchor?>(null) }
@@ -638,8 +641,10 @@ internal fun OriginalViewerScreen(
                             page,
                             viewerPointerGestureActive,
                             annotationMode,
+                            renderFailed,
                         ) {
-                            if (!viewerPointerGestureActive) return@pointerInput
+                            // 失败卡自带「重试 / 返回曲库」；不让整页点按手势抢掉这两个按钮的动作。
+                            if (!viewerPointerGestureActive || renderFailed) return@pointerInput
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
                                 val zoomAtGestureStart = zoom
@@ -752,24 +757,27 @@ internal fun OriginalViewerScreen(
                     val viewportW = with(density) { maxWidth.toPx() }
                     val viewportH = with(density) { maxHeight.toPx() }
                     val targetWidth = originalPageRenderWidth(viewportW, zoom)
-                    LaunchedEffect(entry.id, page, targetWidth) {
+                    LaunchedEffect(entry.id, page, targetWidth, renderAttempt) {
                         if (!originalPageNeedsRerender(displayed?.width, targetWidth)) return@LaunchedEffect
                         // 连续点 + / − 时只渲染最后一次落档的宽度。
                         delay(120)
-                        error = null
+                        renderFailed = false
                         val result = withContext(Dispatchers.Default) {
                             runCatching {
                                 renderOriginalPageForDisplay(bytes, entry.name, page, targetWidth)
                             }
                         }
                         result.onSuccess { displayed = it }
-                            .onFailure { error = it.message ?: it::class.simpleName ?: "渲染失败" }
+                            .onFailure { renderFailed = true }
                     }
                     when {
-                        displayed == null && error != null -> BasicText(
-                            text = "原乐谱页面渲染失败：$error",
-                            style = TextStyle(fontSize = 15.sp, color = ERROR),
+                        displayed == null && renderFailed -> OriginalPageRenderFailureCard(
                             modifier = Modifier.align(Alignment.Center),
+                            onRetry = {
+                                renderFailed = false
+                                renderAttempt += 1
+                            },
+                            onBack = onBack,
                         )
                         displayed == null -> BasicText(
                             text = "正在渲染第 ${page + 1} 页…",
@@ -1048,6 +1056,75 @@ internal fun OriginalViewerScreen(
                     inkClearAsk = false
                 },
             )
+        }
+    }
+}
+
+/**
+ * D-001：原谱页渲染失败是可恢复的错误态。保留纸张背景，直接在页面中心给出
+ * 白话原因与下一步，避免把 `NullPointerException` 之类的内部异常带到用户面前。
+ */
+@Composable
+private fun OriginalPageRenderFailureCard(
+    modifier: Modifier = Modifier,
+    onRetry: () -> Unit,
+    onBack: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth(0.66f)
+            .clip(RoundedCornerShape(20.dp))
+            .background(RAISED_BG)
+            .padding(horizontal = 24.dp, vertical = 22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        BasicText(
+            text = ORIGINAL_PAGE_RENDER_FAILURE_TITLE,
+            style = TextStyle(
+                fontSize = 21.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = INK,
+                textAlign = TextAlign.Center,
+            ),
+        )
+        BasicText(
+            text = ORIGINAL_PAGE_RENDER_FAILURE_BODY,
+            style = TextStyle(
+                fontSize = 15.sp,
+                color = MUTED,
+                textAlign = TextAlign.Center,
+                lineHeight = 22.sp,
+            ),
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(CARD)
+                    .clickable(role = Role.Button, onClick = onRetry)
+                    .padding(horizontal = 22.dp, vertical = 12.dp),
+            ) {
+                BasicText(
+                    text = "重试",
+                    style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(ACCENT)
+                    .clickable(role = Role.Button, onClick = onBack)
+                    .padding(horizontal = 22.dp, vertical = 12.dp),
+            ) {
+                BasicText(
+                    text = "返回曲库",
+                    style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = ON_ACCENT),
+                )
+            }
         }
     }
 }
