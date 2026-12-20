@@ -127,8 +127,13 @@ class UserLibrary(private val store: UserScoreStore) {
     }.sortedWith(compareBy({ it.originalId }, { it.pageIndex }))
 
     /**
-     * R131：从备份恢复一页校对稿。备份是用户文件，先解析校验再按原谱 id 重写页内
-     * score_id；坏页只报一项错误，不影响其它页或原谱。未提到的本机页不删除。
+     * R131：从备份恢复一页校对稿。备份是用户文件，先解析校验，并保证页内
+     * score_id 指向恢复后的原谱；坏页只报一项错误，不影响其它页或原谱。
+     * 未提到的本机页不删除。
+     *
+     * R185：解析校验只用于防止坏页写回，不能让 MusicXmlWriter 成为恢复的中转站——
+     * 写入器会有意重排元素/符杠，219 页里就有两页因此变化。页内 score_id 已指向
+     * 目标位置时直接写回备份原字节；只有旧备份需要换页内 id 时才重新序列化。
      */
     internal fun restoreRecognitionPage(
         originalId: String,
@@ -137,6 +142,8 @@ class UserLibrary(private val store: UserScoreStore) {
     ): Boolean {
         if (!isSafeScoreId(originalId) || pageIndex < 0 || bytes.isEmpty()) return false
         val score = runCatching { parse(bytes) }.getOrNull() ?: return false
+        val pageId = recognitionPageScoreId(originalId, pageIndex)
+        if (score.score_id == pageId) return store.write(pageId, bytes)
         return writeRecognitionPage(originalId, pageIndex, score)
     }
 

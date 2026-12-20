@@ -18,6 +18,7 @@ import com.guitarscore.app.tuner.encodeTunerPreferences
 import com.guitarscore.contract.Strictness
 import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -1889,6 +1890,39 @@ class LibraryBackupTest {
         assertTrue(library.recognitionPageSnapshots().isEmpty())
         assertFalse(library.hasAllRecognitionPagesFor(oldOriginal, 1))
         assertEquals(listOf(oldBook.id), library.entries().map { it.id }, "整本曲目不因原谱删除而消失")
+    }
+
+    @Test
+    fun r185RestoringAnUnchangedProofreadingPageKeepsTheBackupBytesExact() {
+        val originalLibrary = OriginalLibrary(BackupMemoryOriginalStore())
+        val original = originalLibrary.import("原谱.pdf", byteArrayOf(4, 3, 2, 1))
+        val pageIndex = 0
+        val sampleBytes = readBundledAsset(
+            BundledLibrary.assetPath(BundledLibrary.entries.first()),
+        )!!
+        val sample = MusicXmlScoreParser().parse(sampleBytes, ScoreFormat.MUSICXML)
+        val pageScore = sample.copy(score_id = recognitionPageScoreId(original.id, pageIndex))
+        val written = MusicXmlWriter.write(pageScore).encodeToByteArray()
+        // A legal annotation is semantically ignored by the parser, while MusicXmlWriter
+        // drops it. Re-serializing this backup page would therefore change the user's file.
+        val backupBytes = written.decodeToString()
+            .replace("</score-partwise>", "<!-- 用户校对稿原字节 -->\n</score-partwise>")
+            .encodeToByteArray()
+        assertEquals(pageScore.score_id, MusicXmlScoreParser().parse(backupBytes, ScoreFormat.MUSICXML).score_id)
+        assertFalse(
+            MusicXmlWriter.write(MusicXmlScoreParser().parse(backupBytes, ScoreFormat.MUSICXML))
+                .encodeToByteArray().contentEquals(backupBytes),
+            "the fixture must expose writer re-serialization",
+        )
+
+        val store = BackupMemoryUserStore()
+        val library = UserLibrary(store)
+        assertTrue(library.restoreRecognitionPage(original.id, pageIndex, backupBytes))
+        assertTrue(
+            store.read(recognitionPageScoreId(original.id, pageIndex))!!.contentEquals(backupBytes),
+            "restoring an unchanged page must write the backup bytes back, not re-serialize them",
+        )
+        assertNotNull(library.readRecognitionPage(original.id, pageIndex))
     }
 
 }
