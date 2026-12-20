@@ -5382,6 +5382,35 @@ private fun ReaderScreen(
             audioTrackError = "这段音频读不出来，可能格式不受支持或文件已损坏。"
         }
     }
+    // R146：重启或回到看谱时，页码可能已经恢复到录过翻页点的第 N 页，但伴奏装载
+    // 后总是从 0:00 起——用户点「播放伴奏」会从第 1 页的音频开始，画面却留在第 N 页，
+    // 直到越过下一条翻页点才突然跳页（页内的前奏被跳掉）。只要伴奏此刻不在当前页，
+    // 就把它对齐到这一页的起点；暂停在页中的位置不动，播放/录制/自然播完也不抢时钟。
+    LaunchedEffect(
+        audioTrackLoaded,
+        trackAudio,
+        document?.pageCount,
+        audioTrack?.turnPoints,
+        pageIndex,
+    ) {
+        if (!audioTrackLoaded || audioTrackPlaying || audioTrackRecording || audioTrackEnded) {
+            return@LaunchedEffect
+        }
+        val audio = trackAudio ?: return@LaunchedEffect
+        val doc = document ?: return@LaunchedEffect
+        val current = audioTrack ?: return@LaunchedEffect
+        val cue = audioSeekMsForPage(
+            current.turnPoints,
+            pageIndex,
+            doc.pageCount,
+            audioTrackDurationMs,
+        ) ?: return@LaunchedEffect
+        val nowMs = (audio.positionSeconds * 1000.0).roundToInt().coerceAtLeast(0)
+        if (audioPageAtSeekTime(current.turnPoints, nowMs, doc.pageCount) != pageIndex) {
+            audio.seekTo(cue / 1000.0)
+            audioTrackPositionMs = cue
+        }
+    }
     DisposableEffect(trackAudio) {
         val current = trackAudio
         onDispose { current?.release() }
