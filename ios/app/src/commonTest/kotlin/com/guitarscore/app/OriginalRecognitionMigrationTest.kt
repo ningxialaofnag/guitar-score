@@ -82,6 +82,46 @@ private fun migrationLongPage(): com.guitarscore.contract.Score = MusicXmlScoreP
 )
 
 /**
+ * R179：密集的 96 小节和弦页。真实求解的左手圈号会把每个系统垫高，
+ * 空指法预演 5 页、实际阅读 6 页——与原谱整理后 9 页预演 / 11 页阅读同源。
+ */
+private fun migrationDensePage(): com.guitarscore.contract.Score = MusicXmlScoreParser().parse(
+    buildString {
+        val chords = listOf(
+            listOf("C" to 3, "E" to 4, "G" to 4),
+            listOf("A" to 2, "C" to 4, "E" to 4),
+            listOf("D" to 3, "F" to 4, "A" to 4),
+            listOf("E" to 2, "G" to 3, "B" to 3),
+            listOf("F" to 2, "A" to 3, "C" to 4),
+            listOf("G" to 2, "B" to 3, "D" to 4),
+        )
+        append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+        append("<score-partwise version=\"4.0\">")
+        append("<part-list><score-part id=\"P1\"><part-name>Guitar</part-name></score-part></part-list>")
+        append("<part id=\"P1\">")
+        for (measure in 0 until 96) {
+            append("<measure number=\"${measure + 1}\">")
+            if (measure == 0) {
+                append("<attributes><divisions>4</divisions><key><fifths>0</fifths></key>")
+                append("<time><beats>4</beats><beat-type>4</beat-type></time></attributes>")
+            }
+            for (chordInMeasure in 0 until 4) {
+                val chord = chords[(measure * 4 + chordInMeasure) % chords.size]
+                for ((index, pitch) in chord.withIndex()) {
+                    append("<note>")
+                    if (index > 0) append("<chord/>")
+                    append("<pitch><step>${pitch.first}</step><octave>${pitch.second}</octave></pitch>")
+                    append("<duration>4</duration><voice>1</voice><type>quarter</type></note>")
+                }
+            }
+            append("</measure>")
+        }
+        append("</part></score-partwise>")
+    }.encodeToByteArray(),
+    ScoreFormat.MUSICXML,
+)
+
+/**
  * R135：原谱调序、转正、移除或补页后，原谱 id 会因内容哈希改变；旧 id 下的逐页校对稿
  * 必须跟着页走。已建立整本的 score_id 保持稳定，不能丢书签、进度与指法日志的宿主。
  */
@@ -286,6 +326,88 @@ class OriginalBookReaderStateMigrationTest {
             is FingeringEditOp.Unlock -> op.noteId
             is FingeringEditOp.RightFinger -> op.noteId
         }
+    }
+
+    @Test
+    fun reorderedSpillingPageMigratesBookmarksAndPositionWithTheActualReaderLayout() {
+        val library = UserLibrary(RecognitionMigrationStore())
+        assertTrue(library.writeRecognitionPage(oldOriginal, 0, migrationDensePage()))
+        assertTrue(library.writeRecognitionPage(oldOriginal, 1, migrationPage("E")))
+        assertTrue(library.writeRecognitionPage(oldOriginal, 2, migrationPage("D")))
+        assertNotNull(
+            rebuildRecognitionBookInLibrary(library, oldOriginal, 3, "密集页夹具", bookScoreId = oldBook),
+        )
+        val oldScore = assertNotNull(library.readScore(oldBook))
+        val oldEntry = LibraryEntry(oldBook, "密集页夹具", "", "", LibrarySource.USER)
+        val oldReader = ScoreDocumentBuilder.buildEditHost(
+            oldEntry,
+            assertNotNull(library.readScoreMusicXml(oldBook)).encodeToByteArray(),
+        ).document
+        val oldStarts = bookPageStartMeasures(oldScore)
+        assertEquals(listOf(0, 96, 97), oldStarts)
+        val oldLayout = oldReader.layout
+        val firstNonDense = oldLayout.pages.indexOfFirst { page ->
+            page.systems.any { it.measure_span.to >= oldStarts[1] }
+        }
+        val lastDensePage = (firstNonDense - 1).coerceAtLeast(0)
+        assertTrue(lastDensePage >= 2, "密集长页在实际阅读排版中应溢出多页")
+        assertTrue(
+            oldReader.pageCount > lastDensePage + 2,
+            "指法测量把长页多排了一页；不能沿用空指法预演页数",
+        )
+
+        // 在真实阅读页上种书签和续读位置；这两个页号只按实际 11/8 页布局才有意义。
+        val seededBookmarks = setOf(lastDensePage - 1, lastDensePage)
+        val settings = InMemoryScoreAnnotationSettings(
+            initialReaderBookmarks = encodeReaderBookmarks(mapOf(oldBook to seededBookmarks)),
+            initialReaderPositions = encodeReaderPositions(mapOf(oldBook to lastDensePage)),
+        )
+        val moved = assertNotNull(
+            migrateRecognitionAfterOriginalPageEdit(
+                library = library,
+                oldOriginalId = oldOriginal,
+                newOriginalId = newOriginal,
+                oldPageCount = 3,
+                newPageCount = 3,
+                pages = listOf(
+                    OriginalPagePlacement(2),
+                    OriginalPagePlacement(0),
+                    OriginalPagePlacement(1),
+                ),
+                existingBookScoreId = oldBook,
+                title = "密集页夹具",
+            ),
+        )
+        val pageMap = assertNotNull(moved.readerPageMap)
+        val newScore = assertNotNull(library.readScore(oldBook))
+        val newReader = ScoreDocumentBuilder.buildEditHost(
+            oldEntry,
+            assertNotNull(library.readScoreMusicXml(oldBook)).encodeToByteArray(),
+        ).document
+        assertEquals(oldReader.pageCount, pageMap.oldLayoutPageCount)
+        assertEquals(newReader.pageCount, pageMap.newLayoutPageCount)
+        assertTrue(pageMap.oldLayoutPageCount > 1 && pageMap.newLayoutPageCount > 1)
+
+        val newStarts = bookPageStartMeasures(newScore)
+        val newDenseIndex = 1
+        fun expectedNewPage(oldPage: Int): Int {
+            val firstMeasure = oldLayout.pages[oldPage].systems.first().measure_span.from
+            val target = firstMeasure - oldStarts[0] + newStarts[newDenseIndex]
+            return newReader.layout.pages.indexOfFirst { page ->
+                page.systems.any { it.measure_span.from <= target && target <= it.measure_span.to }
+            }
+        }
+
+        val expectedBookmarks = seededBookmarks.map(::expectedNewPage).toSet()
+        assertEquals(expectedNewPage(lastDensePage), pageMap.retained[lastDensePage])
+        val report = migrateLinkedBookReaderStateAfterPageEdit(settings, oldBook, pageMap)
+        assertTrue(report.bookmarks)
+        assertTrue(report.position)
+        assertEquals(
+            expectedBookmarks,
+            decodeReaderBookmarks(settings.loadReaderBookmarks())[oldBook],
+        )
+        assertEquals(expectedNewPage(lastDensePage), decodeReaderPositions(settings.loadReaderPositions())[oldBook])
     }
 
     @Test

@@ -169,14 +169,35 @@ object ScoreDocumentBuilder {
     }
 
     /**
-     * R136：原谱整理页面后，把随整本保存的页号（书签、续读页、滚动、半页）与
-     * 指法日志跟到重新合成的同一份谱。只推导页/行边界，不求解指法：
-     * 求解结果只影响字形避让，不参与分页，与真实阅读的页数一致。
+     * R136 / R179：原谱整理页面后，把随整本保存的页号（书签、续读页、滚动、半页）
+     * 与指法日志跟到重新合成的同一份谱。
+     *
+     * 必须走真实阅读的求解结果（R179）：带左手圈号的系统会因实际指法而变高，
+     * 所以空指法预演的页数会比 [buildEditHost] 少（实测《爱的罗曼史》9 对 11 页）。
+     * 这里使用同一个求解器、同一份 [withManualFingering] 叠加结果、同一份已保存的
+     * GSF1 重放和标注层级，只读地得到与读者实际相同的页/行边界。
      * 只读，不改变传入的谱，也不创建新的文档状态。
      */
-    internal fun pageMappingLayout(score: Score): LayoutResult {
+    internal fun pageMappingLayout(
+        score: Score,
+        annotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
+        editOps: List<FingeringEditOp> = emptyList(),
+    ): LayoutResult {
         val timeline = ScoreSemantics.expand(score)
-        return layout(score, timeline, emptyFingering(timeline))
+        val solver = solverFor(score)
+        val solved = solve(score, timeline, solver, collectCostDetails = false)
+        val initial = withManualFingering(score, solved.fingering)
+        val fingering = if (
+            editOps.isEmpty() || timeline.events.isEmpty() || initial.candidates.isEmpty()
+        ) {
+            initial
+        } else {
+            runCatching { FingeringEditSession(timeline, initial, solver) }.getOrNull()?.let { session ->
+                for (op in editOps) replayFingeringEditOp(session, op)
+                session.current
+            } ?: initial
+        }
+        return layout(score, timeline, fingering, annotation = annotation)
     }
 
     /**

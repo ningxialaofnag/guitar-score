@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreFormat
+import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 
 /**
@@ -45,6 +46,8 @@ internal fun migrateRecognitionAfterOriginalPageEdit(
     pages: List<OriginalPagePlacement>,
     existingBookScoreId: String? = null,
     title: String? = null,
+    readerAnnotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
+    readerEditOps: List<FingeringEditOp> = emptyList(),
 ): OriginalRecognitionMigration? {
     if (oldOriginalId == newOriginalId || oldPageCount <= 0 || newPageCount <= 0) {
         return OriginalRecognitionMigration(
@@ -173,6 +176,8 @@ internal fun migrateRecognitionAfterOriginalPageEdit(
                     previousBaselineScore,
                     newBookScore,
                     mappingPlacements,
+                    annotation = readerAnnotation,
+                    editOps = readerEditOps,
                 )
             }.getOrNull()
         }

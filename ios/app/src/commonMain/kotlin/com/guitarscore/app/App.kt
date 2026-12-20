@@ -3667,6 +3667,12 @@ private fun GuitarScoreAppContent(
                                                     title = oldBookId?.let { bookId ->
                                                         library.readScore(bookId)?.meta?.title
                                                     },
+                                                    readerAnnotation = annotationLevel,
+                                                    readerEditOps = oldBookId?.let { bookId ->
+                                                        decodeFingeringEditLog(
+                                                            annotationSettings.loadFingeringEditLog(bookId),
+                                                        )
+                                                    }.orEmpty(),
                                                 )
                                             }.getOrNull()
                                         }

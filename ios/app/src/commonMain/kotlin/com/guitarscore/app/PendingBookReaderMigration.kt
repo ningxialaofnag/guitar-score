@@ -113,6 +113,8 @@ internal fun applyPendingBookReaderMigration(
             oldScore,
             newScore,
             pendingBaselinePlacements(pending.oldPageCount, pending.baselineSourceByCurrentPage),
+            annotation = settings.load(),
+            editOps = decodeFingeringEditLog(settings.loadFingeringEditLog(bookScoreId)),
         )
     }.getOrNull() ?: return null
     val report = migrateLinkedBookReaderStateAfterPageEdit(settings, bookScoreId, map)

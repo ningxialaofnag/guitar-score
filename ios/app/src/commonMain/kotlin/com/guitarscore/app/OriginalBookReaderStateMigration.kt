@@ -2,6 +2,7 @@ package com.guitarscore.app
 
 import com.guitarscore.contract.LayoutResult
 import com.guitarscore.contract.Score
+import com.guitarscore.core.layout.AnnotationLevel
 
 /**
  * R136：原谱「整理页面」后，整本指法谱沿用同一 score_id（R135），但它的内容、
@@ -31,13 +32,19 @@ internal fun bookPageReaderMapAfterOriginalPageEdit(
     oldBook: Score,
     newBook: Score,
     pages: List<OriginalPagePlacement>,
+    annotation: AnnotationLevel = DEFAULT_ANNOTATION_LEVEL,
+    editOps: List<FingeringEditOp> = emptyList(),
 ): BookPageReaderMap? {
     val oldStarts = bookPageStartMeasures(oldBook)
     val newStarts = bookPageStartMeasures(newBook)
     if (oldStarts.isEmpty() || newStarts.isEmpty()) return null
-    val oldLayout = runCatching { ScoreDocumentBuilder.pageMappingLayout(oldBook) }.getOrNull()
+    val oldLayout = runCatching {
+        ScoreDocumentBuilder.pageMappingLayout(oldBook, annotation, editOps)
+    }.getOrNull()
         ?: return null
-    val newLayout = runCatching { ScoreDocumentBuilder.pageMappingLayout(newBook) }.getOrNull()
+    val newLayout = runCatching {
+        ScoreDocumentBuilder.pageMappingLayout(newBook, annotation, editOps)
+    }.getOrNull()
         ?: return null
     val oldLayoutCount = oldLayout.pages.size
     val newLayoutCount = newLayout.pages.size

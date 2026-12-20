@@ -457,41 +457,9 @@ internal class ScoreEditHost(
         val session = editSession ?: return 0
         var applied = 0
         for (op in ops) {
-            when (op) {
-                is FingeringEditOp.Apply -> {
-                    val finger = op.leftFinger?.let { number ->
-                        runCatching { LeftFinger.ofNumber(number) }.getOrNull()
-                    }
-                    if (op.leftFinger != null && finger == null) continue
-                    val outcome = runCatching {
-                        session.apply(FingeringEdit(op.noteId, op.stringNumber, op.fret, finger))
-                    }.getOrNull() ?: continue
-                    if (outcome is EditOutcome.Applied) {
-                        opLog += op
-                        applied++
-                    }
-                }
-
-                is FingeringEditOp.Lock -> {
-                    if (runCatching { session.lock(op.noteId) }.isSuccess) {
-                        opLog += op
-                        applied++
-                    }
-                }
-
-                is FingeringEditOp.Unlock -> {
-                    if (runCatching { session.unlock(op.noteId) }.isSuccess) {
-                        opLog += op
-                        applied++
-                    }
-                }
-
-                is FingeringEditOp.RightFinger -> {
-                    if (runCatching { session.applyRightFinger(op.noteId, op.finger) }.getOrDefault(false)) {
-                        opLog += op
-                        applied++
-                    }
-                }
+            if (replayFingeringEditOp(session, op)) {
+                opLog += op
+                applied++
             }
         }
         if (applied > 0) {
@@ -575,6 +543,34 @@ internal class ScoreEditHost(
         return null
     }
 }
+
+/**
+ * R49：把一条已保存的指法操作重放进会话，返回它是否真正生效。
+ *
+ * 真实阅读的 [ScoreEditHost.restoreFingeringEditLog] 与页面迁移的排版预览
+ * （R179）共用这一份重放规则，避免两边对同一条 GSF1 是否生效产生不同结果。
+ */
+internal fun replayFingeringEditOp(session: FingeringEditSession, op: FingeringEditOp): Boolean =
+    when (op) {
+        is FingeringEditOp.Apply -> {
+            val finger = op.leftFinger?.let { number ->
+                runCatching { LeftFinger.ofNumber(number) }.getOrNull()
+            }
+            if (op.leftFinger != null && finger == null) {
+                false
+            } else {
+                val outcome = runCatching {
+                    session.apply(FingeringEdit(op.noteId, op.stringNumber, op.fret, finger))
+                }.getOrNull()
+                outcome is EditOutcome.Applied
+            }
+        }
+
+        is FingeringEditOp.Lock -> runCatching { session.lock(op.noteId) }.isSuccess
+        is FingeringEditOp.Unlock -> runCatching { session.unlock(op.noteId) }.isSuccess
+        is FingeringEditOp.RightFinger ->
+            runCatching { session.applyRightFinger(op.noteId, op.finger) }.getOrDefault(false)
+    }
 
 /**
  * R103：进入指法编辑时，优先选中「眼前这一页」上的音，而不是全曲第一个音。
