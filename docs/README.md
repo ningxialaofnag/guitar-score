@@ -1,5 +1,7 @@
 # 文档中心
 
+> 2026-12-21 起唯一主要工作：**识别质量 / 指法谱一致性 / 识别速度专项**，入口 [quality/README.md](quality/README.md)；当前阶段、真值/指标与第一轮基线见 [quality/PLAN.md](quality/PLAN.md)、[quality/TRUTH.md](quality/TRUTH.md)、[quality/R206.md](quality/R206.md)。
+
 这个项目有五份定稿文档，加一份作者文档索引和一套可直接在网页里读的摘要页。**定稿是权威，摘要页只做导航**——摘要与定稿冲突时，以定稿为准。仓库只收录 docx/PDF/pptx 原件（与既有约定一致）；作者的 Markdown 源文件在 NAS `/vol2/1000/吉他看谱`，要点已摘入 [route-alignment](handoff/route-alignment.md)。
 
 > 两份新路线与现有实现的逐条差异、裁决与待决项：[route-diff](handoff/route-diff.md)（核对记录，不代表实现完成）。

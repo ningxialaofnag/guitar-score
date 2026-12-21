@@ -1,0 +1,113 @@
+{
+  "title": "Un Sueño en la Floresta",
+  "composer": "Agustín Barrios Mangoré",
+  "workbook": "杨雪霏[Romance.De.Amor]专辑全谱b.pdf",
+  "source_pdf_sha256": "4f8f5d58a2503bed3b18c50102d0f69c196b64efe4e64e5b2eb598b74d7897e7",
+  "pdf_pages_1based": [
+    6,
+    15
+  ],
+  "printed_pages": [
+    "P41",
+    "P50"
+  ],
+  "page_count": 10,
+  "render": "pypdfium2 300dpi grayscale; 2481x3509 px each; page files not committed (copyrighted book)",
+  "rendered_pages_sha256": [
+    "cbb8f6359695b3dd696941bd76b8898b20016f3acb654935b727821796c88f9d",
+    "d33914eb815c849bc3e7ea71730d89945964e4e135969f8e0b5959f8cc26a783",
+    "8a24025cc757e87ff385d8ce0fa1520899d11b0ac6f22d08424e0b1e9189b78b",
+    "096854e0337b9e5ba9ebc48edca142e9656d4722e0624e2297d84dca6cbae668",
+    "d6f67702a6a2ccd4907d340ece77ced37f9c451283b11030e91ca0170b6ee83b",
+    "bc5c4c45588bf4f3b6eb668546bdd5bb5e19d6723b86b869af20536108e39fc6",
+    "273ffc166713af7a732660e563adee5bf084a5aae32c0b5316be37631b565362",
+    "bdc2703120ddaa83db8c168b559d7e224d08f9f6749ce377a388a9cccf2583b6",
+    "8ee0a9fe4707e399f4c9845a9ffb2825ed54afe0dd5c25be3b5303d2996fefaa",
+    "35d34cb78ee357e9fae0d90cd92652a7e584789fd969c9720f7fe135c70914f3"
+  ],
+  "truth_source": {
+    "dataset": "PDMX (Public Domain MusicXML dataset; CC0 1.0)",
+    "page_url": "https://scoretail.com/en/sheet-music/un-sueo-en-la-floresta-agustin-barrios-agustn-barrios-mangor-qmxtyvjh",
+    "musicxml_url": "https://scoretail.com/api/musicxml/oViMdKP3GrSmDvYPWRjl",
+    "pdmx_record": "mxl/15/44/QmXtyvJhbjHr6ncnMPPD8rtADBJ8sMn98pHbeLHbex4ZSp.mxl",
+    "downloaded_sha256": "ea6e19790fbd02bf01258526c9d7d06bb3a3aebdcedb18fa640b8d167d0204da",
+    "license": "CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/",
+    "nature": "外部人类制谱 MusicXML（非本机或任何 OMR 自动输出）；本机仅做与印刷谱对照的版式订正"
+  },
+  "corrections": [
+    {
+      "what": "pitch: every <pitch><octave> incremented by 1 (+12 semitones) to match the printed local edition",
+      "evidence": "PDMX m1 is D3/B3/G4 plus G2; the printed P41 m1 is D4/B4/G5 plus G3 (all +12). After this shift the page-1 sounding-pitch multiset equals the scanner on 15/25 measures (the rest include real OMR errors). The clef (G2, octave-change -1) is retained."
+    },
+    {
+      "what": "time signature: measure 21 set to 6/8 (printed); source had 6/8 at m23",
+      "evidence": "PDF P41 第 1 页第 21 小节左侧可见 6/8"
+    },
+    {
+      "what": "tuning: added staff-details/staff-tuning for the printed opening instruction 5 in G, 6 in D (E4 B3 G3 D3 G2 D2)",
+      "evidence": "P41 谱首可见 “5 in G / 6 in D”；MusicXML 的 direction words 不是结构化 tuning，故补为 staff-tuning。"
+    }
+  ],
+  "truth_musicxml_sha256": "f4fa74ccd0260c03e89bc7c2e450069f66949b7f340e330a7679bf9091fc9176",
+  "page_map_sha256": "284f66a21b5cabf9d5cc693f9d0472ac4bfa4baa220d9d68ac2a0ef6aa24ea6c",
+  "page_map": [
+    {
+      "page": "p01",
+      "first": 1,
+      "last": 25
+    },
+    {
+      "page": "p02",
+      "first": 26,
+      "last": 37
+    },
+    {
+      "page": "p03",
+      "first": 38,
+      "last": 49
+    },
+    {
+      "page": "p04",
+      "first": 50,
+      "last": 61
+    },
+    {
+      "page": "p05",
+      "first": 62,
+      "last": 86
+    },
+    {
+      "page": "p06",
+      "first": 87,
+      "last": 98
+    },
+    {
+      "page": "p07",
+      "first": 99,
+      "last": 110
+    },
+    {
+      "page": "p08",
+      "first": 111,
+      "last": 122
+    },
+    {
+      "page": "p09",
+      "first": 123,
+      "last": 134
+    },
+    {
+      "page": "p10",
+      "first": 135,
+      "last": 150
+    }
+  ],
+  "notes": {
+    "pitched_events": 1644,
+    "rests": 36,
+    "grace_events": 10,
+    "tie_marks": 6,
+    "slurs": 2,
+    "measures": 150
+  }
+}

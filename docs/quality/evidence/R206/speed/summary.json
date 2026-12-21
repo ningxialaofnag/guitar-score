@@ -1,0 +1,244 @@
+{
+  "device": "iPad Pro 13-inch (M5) simulator, iOS 26.5",
+  "app": "吉他谱务 0.2.0 (20261219) / commit af0b46c2",
+  "input": "r206-sueno-10p.pdf, 10 pages, 3219410 bytes, sha256 568b0d6ad909f3cd63d647c01370dd362c09e0b8b4042c2380836043197bb464",
+  "method": "XCUITest real Files picker -> 按页识别整本 PDF -> normal queue; poll 已完成 N; cold fresh-install snapshot before each run",
+  "runs": [
+    {
+      "run": 1,
+      "log": "r206-speed2.log",
+      "queued_at": "2026-12-21T01:58:08Z",
+      "total_from_queued_s": 132.997,
+      "first_page_s": 13.47,
+      "median_page_interval_s": 13.39,
+      "min_page_interval_s": 11.89,
+      "max_page_interval_s": 15.0,
+      "all_ten_done_marker": true,
+      "pages": [
+        {
+          "page": 1,
+          "seen_at": "2026-12-21T01:58:22Z",
+          "cumulative_s": 13.47,
+          "interval_s": 13.47
+        },
+        {
+          "page": 2,
+          "seen_at": "2026-12-21T01:58:34Z",
+          "cumulative_s": 25.36,
+          "interval_s": 11.89
+        },
+        {
+          "page": 3,
+          "seen_at": "2026-12-21T01:58:46Z",
+          "cumulative_s": 37.39,
+          "interval_s": 12.03
+        },
+        {
+          "page": 4,
+          "seen_at": "2026-12-21T01:59:00Z",
+          "cumulative_s": 51.5,
+          "interval_s": 14.11
+        },
+        {
+          "page": 5,
+          "seen_at": "2026-12-21T01:59:12Z",
+          "cumulative_s": 64.0,
+          "interval_s": 12.5
+        },
+        {
+          "page": 6,
+          "seen_at": "2026-12-21T01:59:25Z",
+          "cumulative_s": 77.07,
+          "interval_s": 13.07
+        },
+        {
+          "page": 7,
+          "seen_at": "2026-12-21T01:59:39Z",
+          "cumulative_s": 90.38,
+          "interval_s": 13.31
+        },
+        {
+          "page": 8,
+          "seen_at": "2026-12-21T01:59:52Z",
+          "cumulative_s": 104.01,
+          "interval_s": 13.63
+        },
+        {
+          "page": 9,
+          "seen_at": "2026-12-21T02:00:06Z",
+          "cumulative_s": 118.0,
+          "interval_s": 13.99
+        },
+        {
+          "page": 10,
+          "seen_at": "2026-12-21T02:00:21Z",
+          "cumulative_s": 133.0,
+          "interval_s": 15.0
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "log": "r206-speed3.log",
+      "queued_at": "2026-12-21T02:02:02Z",
+      "total_from_queued_s": 131.304,
+      "first_page_s": 13.56,
+      "median_page_interval_s": 13.23,
+      "min_page_interval_s": 11.81,
+      "max_page_interval_s": 14.94,
+      "all_ten_done_marker": true,
+      "pages": [
+        {
+          "page": 1,
+          "seen_at": "2026-12-21T02:02:16Z",
+          "cumulative_s": 13.56,
+          "interval_s": 13.56
+        },
+        {
+          "page": 2,
+          "seen_at": "2026-12-21T02:02:28Z",
+          "cumulative_s": 25.46,
+          "interval_s": 11.9
+        },
+        {
+          "page": 3,
+          "seen_at": "2026-12-21T02:02:39Z",
+          "cumulative_s": 37.27,
+          "interval_s": 11.81
+        },
+        {
+          "page": 4,
+          "seen_at": "2026-12-21T02:02:53Z",
+          "cumulative_s": 51.24,
+          "interval_s": 13.97
+        },
+        {
+          "page": 5,
+          "seen_at": "2026-12-21T02:03:05Z",
+          "cumulative_s": 63.22,
+          "interval_s": 11.98
+        },
+        {
+          "page": 6,
+          "seen_at": "2026-12-21T02:03:18Z",
+          "cumulative_s": 76.03,
+          "interval_s": 12.81
+        },
+        {
+          "page": 7,
+          "seen_at": "2026-12-21T02:03:31Z",
+          "cumulative_s": 88.94,
+          "interval_s": 12.91
+        },
+        {
+          "page": 8,
+          "seen_at": "2026-12-21T02:03:45Z",
+          "cumulative_s": 102.55,
+          "interval_s": 13.61
+        },
+        {
+          "page": 9,
+          "seen_at": "2026-12-21T02:03:58Z",
+          "cumulative_s": 116.36,
+          "interval_s": 13.81
+        },
+        {
+          "page": 10,
+          "seen_at": "2026-12-21T02:04:13Z",
+          "cumulative_s": 131.3,
+          "interval_s": 14.94
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "log": "r206-speed4.log",
+      "queued_at": "2026-12-21T02:04:47Z",
+      "total_from_queued_s": 129.596,
+      "first_page_s": 13.13,
+      "median_page_interval_s": 12.98,
+      "min_page_interval_s": 11.78,
+      "max_page_interval_s": 14.74,
+      "all_ten_done_marker": true,
+      "pages": [
+        {
+          "page": 1,
+          "seen_at": "2026-12-21T02:05:00Z",
+          "cumulative_s": 13.13,
+          "interval_s": 13.13
+        },
+        {
+          "page": 2,
+          "seen_at": "2026-12-21T02:05:12Z",
+          "cumulative_s": 24.91,
+          "interval_s": 11.78
+        },
+        {
+          "page": 3,
+          "seen_at": "2026-12-21T02:05:24Z",
+          "cumulative_s": 36.88,
+          "interval_s": 11.97
+        },
+        {
+          "page": 4,
+          "seen_at": "2026-12-21T02:05:38Z",
+          "cumulative_s": 50.65,
+          "interval_s": 13.77
+        },
+        {
+          "page": 5,
+          "seen_at": "2026-12-21T02:05:50Z",
+          "cumulative_s": 62.64,
+          "interval_s": 11.99
+        },
+        {
+          "page": 6,
+          "seen_at": "2026-12-21T02:06:03Z",
+          "cumulative_s": 75.46,
+          "interval_s": 12.82
+        },
+        {
+          "page": 7,
+          "seen_at": "2026-12-21T02:06:15Z",
+          "cumulative_s": 88.24,
+          "interval_s": 12.78
+        },
+        {
+          "page": 8,
+          "seen_at": "2026-12-21T02:06:29Z",
+          "cumulative_s": 101.45,
+          "interval_s": 13.21
+        },
+        {
+          "page": 9,
+          "seen_at": "2026-12-21T02:06:42Z",
+          "cumulative_s": 114.86,
+          "interval_s": 13.41
+        },
+        {
+          "page": 10,
+          "seen_at": "2026-12-21T02:06:57Z",
+          "cumulative_s": 129.6,
+          "interval_s": 14.74
+        }
+      ]
+    }
+  ],
+  "median_total_s": 131.304,
+  "high_total_s": 132.997,
+  "median_first_page_s": 13.47,
+  "high_first_page_s": 13.56,
+  "median_of_page_medians_s": 13.23,
+  "page_median_intervals_s": [
+    13.47,
+    11.89,
+    11.97,
+    13.97,
+    11.99,
+    12.82,
+    12.91,
+    13.61,
+    13.81,
+    14.94
+  ]
+}

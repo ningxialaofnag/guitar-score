@@ -1,0 +1,9 @@
+layout: p04.png 2481x3509 deskew=false angle=0.050 notation=7 tab=0 unknown=0
+  system 0 NOTATION lines=5 pitch=19.5 linesY=587.5,607.0,626.5,646.0,665.5 band=538..715
+  system 1 NOTATION lines=5 pitch=8.0 linesY=962.5,972.0,978.5,988.0,993.0 band=942..1013
+  system 2 NOTATION lines=5 pitch=19.5 linesY=1054.0,1074.5,1094.0,1113.5,1133.0 band=1023..1182
+  system 3 NOTATION lines=6 pitch=19.5 linesY=1501.5,1522.0,1541.5,1560.5,1579.5,1599.0 band=1452..1648
+  system 4 NOTATION lines=5 pitch=19.5 linesY=1987.5,2007.0,2026.5,2046.0,2065.5 band=1938..2115
+  system 5 NOTATION lines=5 pitch=19.8 linesY=2454.0,2474.0,2493.5,2513.0,2533.0 band=2404..2583
+  system 6 NOTATION lines=5 pitch=19.5 linesY=2922.0,2941.0,2960.5,2980.0,2999.5 band=2873..3049
+  warning: fragments_dropped:9
