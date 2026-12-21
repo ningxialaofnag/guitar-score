@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:guitar-score:recognition:schema:recognition-evidence:1.0",
+  "title": "Recognition Evidence v1",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "page_index",
+    "page_id",
+    "source_hash",
+    "preprocess_version",
+    "cache_policy_version",
+    "calls",
+    "stage_timings",
+    "violations",
+    "corrections",
+    "pending_list",
+    "totals",
+    "result_json_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": "recognition.evidence/1.0" },
+    "page_index": { "type": "integer", "minimum": 0 },
+    "page_id": { "type": "string", "pattern": "^p[0-9]{3}$" },
+    "source_hash": { "$ref": "#/$defs/hex64" },
+    "preprocess_version": { "type": "string", "minLength": 1 },
+    "cache_policy_version": { "type": "string", "minLength": 1 },
+    "calls": { "type": "array", "items": { "$ref": "#/$defs/call" } },
+    "stage_timings": { "type": "array", "items": { "$ref": "#/$defs/stage_timing" } },
+    "violations": { "type": "array", "items": { "$ref": "violation.schema.json" } },
+    "corrections": { "type": "array", "items": { "$ref": "#/$defs/correction" } },
+    "pending_list": { "type": "array", "items": { "$ref": "#/$defs/pending" } },
+    "totals": { "$ref": "#/$defs/totals" },
+    "result_json_sha256": {
+      "anyOf": [{ "$ref": "#/$defs/hex64" }, { "type": "null" }]
+    }
+  },
+  "$defs": {
+    "hex64": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "box4": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number" }, { "type": "number" },
+        { "type": "number" }, { "type": "number" }
+      ],
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt_id", "stage", "system_id", "crop_sha256", "model_id", "model_version",
+        "prompt_version", "prompt_hash", "reasoning_effort", "params_hash", "cache_key",
+        "cache_hit", "started_at", "latency_ms", "token_in", "token_out", "cost_usd",
+        "raw_response_sha256", "stop_reason", "error"
+      ],
+      "properties": {
+        "attempt_id": { "type": "string", "minLength": 1 },
+        "stage": {
+          "type": "string",
+          "enum": ["s2_initial", "s2_blind", "s2_line", "s4_review", "s4_final", "s4_second_opinion"]
+        },
+        "system_id": { "type": ["string", "null"], "pattern": "^p[0-9]{3}-s[0-9]{2}$" },
+        "crop_sha256": { "anyOf": [{ "$ref": "#/$defs/hex64" }, { "type": "null" }] },
+        "model_id": { "type": "string", "minLength": 1 },
+        "model_version": { "type": ["string", "null"] },
+        "prompt_version": { "type": "string", "minLength": 1 },
+        "prompt_hash": { "$ref": "#/$defs/hex64" },
+        "reasoning_effort": { "type": "string", "minLength": 1 },
+        "params_hash": { "$ref": "#/$defs/hex64" },
+        "cache_key": { "$ref": "#/$defs/hex64" },
+        "cache_hit": { "type": "boolean" },
+        "started_at": { "type": "string", "format": "date-time" },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "token_in": { "type": "integer", "minimum": 0 },
+        "token_out": { "type": "integer", "minimum": 0 },
+        "cost_usd": { "type": ["number", "null"], "minimum": 0 },
+        "raw_response_sha256": { "$ref": "#/$defs/hex64" },
+        "stop_reason": { "type": ["string", "null"] },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "stage_timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "latency_ms"],
+      "properties": {
+        "stage": { "type": "string", "enum": ["s1", "s2", "s3", "s4", "s5", "render", "network", "parse"] },
+        "latency_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "correction_id", "round", "trigger", "event_id", "measure", "bbox_in_page",
+        "before", "after", "reason", "evidence_crop_sha256", "model_id",
+        "reasoning_effort", "applied_at", "revalidation_passed"
+      ],
+      "properties": {
+        "correction_id": { "type": "string", "minLength": 1 },
+        "round": { "type": "integer", "minimum": 1 },
+        "trigger": {
+          "type": "string",
+          "enum": ["rule_violation", "uncertain", "low_confidence", "unknown_symbol", "second_opinion", "final_audit"]
+        },
+        "event_id": { "type": ["string", "null"] },
+        "measure": { "type": ["integer", "null"], "minimum": 0 },
+        "bbox_in_page": { "anyOf": [{ "$ref": "#/$defs/box4" }, { "type": "null" }] },
+        "before": { "anyOf": [{ "type": ["string", "number", "boolean", "null"] }, { "type": "object" }] },
+        "after": { "anyOf": [{ "type": ["string", "number", "boolean", "null"] }, { "type": "object" }] },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidence_crop_sha256": { "anyOf": [{ "$ref": "#/$defs/hex64" }, { "type": "null" }] },
+        "model_id": { "type": ["string", "null"] },
+        "reasoning_effort": { "type": ["string", "null"] },
+        "applied_at": { "type": "string", "format": "date-time" },
+        "revalidation_passed": { "type": "boolean" }
+      }
+    },
+    "pending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "measure", "bbox_in_page", "reason", "detail"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "enum": ["uncertain", "violation", "unknown_symbol"] },
+        "measure": { "type": ["integer", "null"], "minimum": 0 },
+        "bbox_in_page": { "anyOf": [{ "$ref": "#/$defs/box4" }, { "type": "null" }] },
+        "reason": { "type": "string", "minLength": 1 },
+        "detail": { "type": ["string", "null"] }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wall_ms", "calls", "token_in", "token_out", "cost_usd"],
+      "properties": {
+        "wall_ms": { "type": "integer", "minimum": 0 },
+        "calls": { "type": "integer", "minimum": 0 },
+        "token_in": { "type": "integer", "minimum": 0 },
+        "token_out": { "type": "integer", "minimum": 0 },
+        "cost_usd": { "type": ["number", "null"], "minimum": 0 }
+      }
+    }
+  }
+}

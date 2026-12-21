@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:guitar-score:recognition:schema:line-result:1.0",
+  "title": "Recognition LineResult v1",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "system_id",
+    "crop_sha256",
+    "model_id",
+    "model_version",
+    "prompt_version",
+    "coordinate_space",
+    "clef",
+    "key",
+    "time",
+    "measures",
+    "uncertainties"
+  ],
+  "properties": {
+    "schema_version": { "const": "recognition.line_result/1.0" },
+    "system_id": { "type": "string", "pattern": "^p[0-9]{3}-s[0-9]{2}$" },
+    "crop_sha256": { "$ref": "#/$defs/hex64" },
+    "model_id": { "type": "string", "minLength": 1 },
+    "model_version": { "type": ["string", "null"] },
+    "prompt_version": { "type": "string", "minLength": 1 },
+    "coordinate_space": { "const": "line_crop_normalized" },
+    "clef": { "$ref": "#/$defs/clef" },
+    "key": { "$ref": "#/$defs/key" },
+    "time": { "$ref": "#/$defs/time" },
+    "measures": { "type": "array", "items": { "$ref": "#/$defs/measure" } },
+    "uncertainties": { "type": "array", "items": { "$ref": "#/$defs/uncertainty" } }
+  },
+  "$defs": {
+    "hex64": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "rational": { "type": "string", "pattern": "^(0|-?[1-9][0-9]*)(/[1-9][0-9]*)?$" },
+    "box": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 }
+      ],
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "clef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sign", "line", "octave_change"],
+      "properties": {
+        "sign": { "type": "string", "enum": ["G", "F", "C"] },
+        "line": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "octave_change": { "type": "integer", "minimum": -2, "maximum": 2 }
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fifths", "mode"],
+      "properties": {
+        "fifths": { "type": "integer", "minimum": -7, "maximum": 7 },
+        "mode": { "type": ["string", "null"], "enum": ["major", "minor", null] }
+      }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["beats", "beat_type"],
+      "properties": {
+        "beats": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "beat_type": { "type": "integer", "enum": [1, 2, 4, 8, 16, 32] }
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clef", "key", "time"],
+      "properties": {
+        "clef": { "$ref": "#/$defs/clef" },
+        "key": { "$ref": "#/$defs/key" },
+        "time": { "$ref": "#/$defs/time" }
+      }
+    },
+    "tie": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "stop"],
+      "properties": {
+        "start": { "type": "boolean" },
+        "stop": { "type": "boolean" }
+      }
+    },
+    "slur": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "stop", "kind"],
+      "properties": {
+        "start": { "type": "boolean" },
+        "stop": { "type": "boolean" },
+        "kind": { "type": ["string", "null"] }
+      }
+    },
+    "tuplet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actual", "normal"],
+      "properties": {
+        "actual": { "type": "integer", "minimum": 1 },
+        "normal": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "kind", "step", "alter", "octave", "duration", "type", "dots",
+        "rest", "grace", "voice", "staff", "onset", "tie", "slur", "tuplet",
+        "notehead", "finger_left", "finger_right", "tech", "bbox", "confidence"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "enum": ["note", "rest"] },
+        "step": { "type": ["string", "null"], "enum": ["A", "B", "C", "D", "E", "F", "G", null] },
+        "alter": { "type": ["integer", "null"], "minimum": -2, "maximum": 2 },
+        "octave": { "type": ["integer", "null"], "minimum": 0, "maximum": 9 },
+        "duration": { "anyOf": [{ "$ref": "#/$defs/rational" }, { "type": "null" }] },
+        "type": {
+          "type": ["string", "null"],
+          "enum": ["breve", "whole", "half", "quarter", "eighth", "16th", "32nd", "64th", null]
+        },
+        "dots": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "rest": { "type": "boolean" },
+        "grace": { "type": "boolean" },
+        "voice": { "type": "string", "minLength": 1 },
+        "staff": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "onset": { "anyOf": [{ "$ref": "#/$defs/rational" }, { "type": "null" }] },
+        "tie": { "anyOf": [{ "$ref": "#/$defs/tie" }, { "type": "null" }] },
+        "slur": { "anyOf": [{ "$ref": "#/$defs/slur" }, { "type": "null" }] },
+        "tuplet": { "anyOf": [{ "$ref": "#/$defs/tuplet" }, { "type": "null" }] },
+        "notehead": {
+          "type": ["string", "null"],
+          "enum": ["normal", "diamond", "harmonic", "triangle", "slash", "x", null]
+        },
+        "finger_left": { "type": ["string", "null"], "pattern": "^[1-4]$" },
+        "finger_right": { "type": ["string", "null"], "enum": ["p", "i", "m", "a", null] },
+        "tech": { "type": ["string", "null"] },
+        "bbox": { "$ref": "#/$defs/box" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "text", "bbox", "confidence"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["title", "composer", "editor", "publisher", "tempo", "instruction", "page_number", "copyright", "chord", "other"]
+        },
+        "text": { "type": "string" },
+        "bbox": { "$ref": "#/$defs/box" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "unknown_symbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "bbox", "description", "confidence"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "bbox": { "$ref": "#/$defs/box" },
+        "description": { "type": ["string", "null"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "barline_end", "attributes", "events", "texts", "unknown_symbols", "warnings"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 0 },
+        "barline_end": {
+          "type": "string",
+          "enum": ["single", "double", "final", "repeat_forward", "repeat_backward", "none", "unknown"]
+        },
+        "attributes": { "anyOf": [{ "$ref": "#/$defs/attributes" }, { "type": "null" }] },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+        "texts": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "unknown_symbols": { "type": "array", "items": { "$ref": "#/$defs/unknown_symbol" } },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "measure", "event_id", "bbox", "reason", "kind"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "measure": { "type": ["integer", "null"], "minimum": 0 },
+        "event_id": { "type": ["string", "null"] },
+        "bbox": { "anyOf": [{ "$ref": "#/$defs/box" }, { "type": "null" }] },
+        "reason": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "enum": ["illegible", "ambiguous", "model_reported", "missing_evidence"] }
+      }
+    }
+  }
+}
