@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "b2657988d0757135390026287a3c403ac6bf87d7619dbdd78cd6e30a43ba766c",
+ "image_sha256": "90fabcb2f5478a57c368c8fa002c6fa365616fae175a9e2fa3fd0abaed35a65b",
+ "response": {
+  "text": "{\"measure\":89,\"part\":2,\"notes\":[{\"x\":0.02,\"y\":0.48,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"符头中心紧贴左边缘，左侧被裁切，仅部分可见\"},{\"x\":0.27,\"y\":0.65,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.53,\"y\":0.48,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.78,\"y\":0.65,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 713,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 138,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.685
+ }
+}

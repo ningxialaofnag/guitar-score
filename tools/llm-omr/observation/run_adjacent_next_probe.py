@@ -60,6 +60,18 @@ def build_page_layout(page: str, root: Path) -> dict[str, Any]:
         if not bars:
             raise AssertionError(f"{page} system {sid}: no interior barline found")
         width = int(image.shape[1])
+        # A system can end with a double bar followed only by a courtesy
+        # key/time-signature change for the next system.  That is not a new
+        # measure.  On this corpus the shortest genuine measure is 618 px;
+        # a final barline leaving a <500 px suffix is such a courtesy zone.
+        excluded_trailing: list[dict[str, Any]] = []
+        if width - int(bars[-1]["x"]) < 500:
+            excluded_trailing.append(
+                {
+                    **bars.pop(),
+                    "reason": "trailing_suffix_under_500px_is_courtesy_signature_not_measure",
+                }
+            )
         boundaries = [LEFT_MARGIN] + [int(bar["x"]) for bar in bars] + [width - RIGHT_MARGIN]
         if any(b <= a for a, b in zip(boundaries, boundaries[1:])):
             raise AssertionError(f"{page} system {sid}: non-increasing measure boundaries {boundaries}")
@@ -78,6 +90,7 @@ def build_page_layout(page: str, root: Path) -> dict[str, Any]:
                 "staff_top": top,
                 "staff_bottom": bottom,
                 "interior_barlines": bars,
+                "excluded_trailing_barlines": excluded_trailing,
                 "measure_boundaries": boundaries,
                 "measures": measures,
             }
@@ -97,11 +110,16 @@ def build_page_layout(page: str, root: Path) -> dict[str, Any]:
     return layout
 
 
-def numbered_measures(layouts: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+def numbered_measures(
+    layouts: dict[str, dict[str, Any]],
+    pages: tuple[str, ...] | None = None,
+    first_measure: int | None = None,
+) -> list[dict[str, Any]]:
     """Assign consecutive printed-number space from the first page's label."""
-    number = FIRST_MEASURE
+    selected_pages = pages or PAGES
+    number = FIRST_MEASURE if first_measure is None else int(first_measure)
     rows: list[dict[str, Any]] = []
-    for page in PAGES:
+    for page in selected_pages:
         for system in layouts[page]["systems"]:
             for index, measure in enumerate(system["measures"], start=1):
                 rows.append(
@@ -146,11 +164,25 @@ def main() -> None:
     )
     parser.add_argument("--provider", type=Path)
     parser.add_argument("--layout-only", action="store_true")
+    parser.add_argument(
+        "--pages",
+        default=",".join(PAGES),
+        help="comma-separated page ids; default remains the frozen p04,p05 replay",
+    )
+    parser.add_argument(
+        "--first-measure",
+        type=int,
+        default=FIRST_MEASURE,
+        help="number assigned to the first detected measure; default remains p04=50",
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    layouts = {page: build_page_layout(page, root) for page in PAGES}
-    entries = numbered_measures(layouts)
+    selected_pages = tuple(item.strip() for item in args.pages.split(",") if item.strip())
+    if not selected_pages or any(page not in {f"p{i:02d}" for i in range(1, 11)} for page in selected_pages):
+        raise ValueError(f"invalid --pages value: {args.pages}")
+    layouts = {page: build_page_layout(page, root) for page in selected_pages}
+    entries = numbered_measures(layouts, pages=selected_pages, first_measure=args.first_measure)
     if args.layout_only:
         print(
             json.dumps(
@@ -161,7 +193,7 @@ def main() -> None:
                         "measures": layouts[page]["measure_count"],
                         "per_system": [len(s["measures"]) for s in layouts[page]["systems"]],
                     }
-                    for page in PAGES
+                    for page in selected_pages
                 ],
                 ensure_ascii=False,
                 indent=1,
@@ -277,14 +309,14 @@ def main() -> None:
         "model": (provider or {}).get("model", "deepseek-flash"),
         "thinking": "disabled",
         "key_fifths": KEY_FIFTHS,
-        "pages": list(PAGES),
+        "pages": list(selected_pages),
         "layout": {
             page: {
                 "layout_json": f"docs/quality/evidence/R213/runs/{page}/autolayout.json",
                 "systems": len(layouts[page]["systems"]),
                 "measures": layouts[page]["measure_count"],
             }
-            for page in PAGES
+            for page in selected_pages
         },
         "truth_loaded_during_prediction": False,
         "truth_scored_separately": True,

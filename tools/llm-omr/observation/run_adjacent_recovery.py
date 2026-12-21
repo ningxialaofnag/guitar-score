@@ -138,13 +138,18 @@ def _geometry_note(candidate: dict[str, Any], *, top: float, bottom: float) -> d
     }
 
 
-def convert_all(notes: list[dict[str, Any]], top: float, bottom: float) -> list[dict[str, Any]]:
+def convert_all(
+    notes: list[dict[str, Any]],
+    top: float,
+    bottom: float,
+    key_fifths: int = 1,
+) -> list[dict[str, Any]]:
     """Recompute written pitch in left-to-right / top-to-bottom reading order."""
     measured = sorted(
         [n for n in notes if n.get("cx") is not None],
         key=lambda n: (float(n["cx"]), float(n["cy"])),
     )
-    converted = iter(convert_snapped_notes(measured, top, bottom, 1))
+    converted = iter(convert_snapped_notes(measured, top, bottom, key_fifths))
     out: list[dict[str, Any]] = []
     for note in notes:
         if note.get("cx") is None:

@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "46ea6ecbe029cfd06a014a2bebc8487f66074d70afbd570fa1798f864339062b",
+ "image_sha256": "3bffb338f17d2c737498c852757136459a8e8465161fa9a5f384a91ca91602eb",
+ "response": {
+  "text": "{\"measure\":111,\"part\":4,\"notes\":[{\"x\":0.055,\"y\":0.225,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"该符头位于左边缘，仅部分可见，不确定是否完整\"},{\"x\":0.167,\"y\":0.235,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.295,\"y\":0.235,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.422,\"y\":0.365,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.633,\"y\":0.235,\"kind\":\"filled\",\"accidental\":\"natural\",\"uncertain\":false},{\"x\":0.755,\"y\":0.235,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.897,\"y\":0.235,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 759,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 214,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 2.005
+ }
+}

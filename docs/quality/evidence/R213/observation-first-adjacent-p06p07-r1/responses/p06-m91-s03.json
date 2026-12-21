@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "929583175af47f618d8bdd0f2d6e54115a586965b53db88a1b72b64f9440a678",
+ "image_sha256": "9bb34dddb09a1309c797fac5600d4956b2ef75a603606ed230cbfa32705f8610",
+ "response": {
+  "text": "{\"measure\":91,\"part\":3,\"notes\":[{\"x\":0.018,\"y\":0.365,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"左边缘符头被裁切，中心不完整，仅露右侧\"},{\"x\":0.102,\"y\":0.35,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.203,\"y\":0.575,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.34,\"y\":0.355,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.492,\"y\":0.355,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.657,\"y\":0.355,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.794,\"y\":0.71,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.922,\"y\":0.365,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 731,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 241,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.118
+ }
+}

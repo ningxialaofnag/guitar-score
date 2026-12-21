@@ -92,6 +92,7 @@ def main() -> None:
         height, width = image.shape
         top = float(original["staff_top_in_crop"])
         bottom = float(original["staff_bottom_in_crop"])
+        key_fifths = int(original.get("key_fifths", 1))
         observations: list[dict[str, Any]] = []
         for view in original["views"]:
             a, z = map(float, view["view"])
@@ -105,7 +106,7 @@ def main() -> None:
             observations,
             top=top,
             bottom=bottom,
-            key_fifths=1,
+            key_fifths=key_fifths,
             safe_min_staff_position=-12,
             safe_max_staff_position=20,
             normal_filled_peak_min=17.0,
@@ -144,7 +145,7 @@ def main() -> None:
                     }
                 )
                 note.update(uncertain=True, pitch=None, reason="hollow_geometry_rejected")
-        notes = convert_all(notes, top, bottom)
+        notes = convert_all(notes, top, bottom, key_fifths)
 
         claimed = {n.get("candidate_id") for n in notes if n.get("candidate_id")}
         for candidate in candidates:
@@ -197,14 +198,13 @@ def main() -> None:
                     "ellipse_rms": candidate.get("ellipse_rms"),
                 }
             )
-        notes = convert_all(notes, top, bottom)
+        notes = convert_all(notes, top, bottom, key_fifths)
         auto = _auto(notes)
         predicted = [n["pitch"] for n in auto]
         stage_totals["base_automatic"] += len(before)
         stage_totals["after_recovery_automatic"] += len(predicted)
         totals.update(stats)
-        records.append(
-            {
+        output_row = {
                 **{
                     key: original[key]
                     for key in (
@@ -226,7 +226,8 @@ def main() -> None:
                 "stats": dict(stats),
                 "automatic": len(auto),
             }
-        )
+        output_row["key_fifths"] = key_fifths
+        records.append(output_row)
         print(
             f"{page} m{measure}: {len(before)} -> {len(predicted)} "
             f"(+{sum(1 for a in admissions if a['page'] == page and a['measure'] == measure)})",
@@ -253,7 +254,8 @@ def main() -> None:
         "rejected_hollow_matches": rejected,
         "rejected_wide_flat_beam_candidates": guard_rejected,
         "admissions_by_page": {
-            page: sum(1 for item in admissions if item["page"] == page) for page in ("p04", "p05")
+            page: sum(1 for item in admissions if item["page"] == page)
+            for page in dict.fromkeys(row["page"] for row in records)
         },
         "per_measure": [
             {

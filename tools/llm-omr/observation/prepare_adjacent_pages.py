@@ -18,7 +18,7 @@ def sha(p):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument('--page',required=True,choices=['p02','p03','p04','p05'])
+    ap.add_argument('--page',required=True,choices=[f'p{i:02d}' for i in range(2, 11)])
     root=Path(__file__).resolve().parents[3]
     ap.add_argument('--runs-dir',type=Path,default=root/'docs/quality/evidence/R213/runs')
     args=ap.parse_args()

@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "17adaef39da1da62972ddadd86cc55b326da91dce93a598d95e8e145335139c9",
+ "image_sha256": "e91f68735eab242ead3f5003adb995ee830ea65622597f48e0c2518b90c7094b",
+ "response": {
+  "text": "{\"measure\":87,\"part\":3,\"notes\":[{\"x\":0.009,\"y\":0.267,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"左侧边缘符头仅部分可见，中心靠近或超出裁图边界\"},{\"x\":0.201,\"y\":0.302,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.393,\"y\":0.266,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.587,\"y\":0.245,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.743,\"y\":0.265,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.935,\"y\":0.291,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 761,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 189,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.832
+ }
+}

@@ -465,7 +465,9 @@ def main() -> None:
                     record["area"] = candidate.get("area")
                     relaxed_hollow_admissions.append(record)
 
-        row["notes"] = convert_all(row["notes"], top, bottom)
+        row["notes"] = convert_all(
+            row["notes"], top, bottom, int(row.get("key_fifths", 1))
+        )
         for collection in (stack_admissions, tiny_admissions, relaxed_hollow_admissions):
             for admitted in collection:
                 if admitted["page"] != page or admitted["measure"] != row["measure"]:

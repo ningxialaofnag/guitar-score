@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "e1e04a07c70c41ebd99268fe83dcf6dd0127932a7356992950d439146974dd4a",
+ "image_sha256": "54ca7d8fee92ac19e368288fe38e11aac9c4ce8170a1b153155a18984028cea2",
+ "response": {
+  "text": "{\"measure\":106,\"part\":4,\"notes\":[{\"x\":0.015,\"y\":0.27,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"左边缘符头左侧被裁切，仅右半可见，无法确认是否完整；按边缘不完整规则未计入\"},{\"x\":0.135,\"y\":0.555,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.195,\"y\":0.285,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.275,\"y\":0.285,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.36,\"y\":0.285,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.545,\"y\":0.36,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.62,\"y\":0.285,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.71,\"y\":0.285,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 717,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 252,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.564
+ }
+}

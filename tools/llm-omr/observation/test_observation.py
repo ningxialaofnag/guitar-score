@@ -1447,6 +1447,55 @@ class NextAdjacentPageProbeTest(unittest.TestCase):
         self.assertIn("C#5", overlay["physical_by_measure"]["76"])
         self.assertNotIn("C5", overlay["physical_by_measure"]["76"])
 
+    def test_p06p07_layout_courtesy_bar_and_system_key_replay(self):
+        layouts = {
+            page: json.loads(
+                (ROOT / f"docs/quality/evidence/R213/runs/{page}/autolayout.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            for page in ("p06", "p07")
+        }
+        self.assertEqual(layouts["p06"]["measure_count"], 12)
+        self.assertEqual(layouts["p07"]["measure_count"], 13)
+        excluded = layouts["p06"]["systems"][0]["excluded_trailing_barlines"]
+        self.assertEqual(len(excluded), 1)
+        self.assertEqual(excluded[0]["x"], 3765)
+        entries = numbered_measures(layouts, pages=("p06", "p07"), first_measure=87)
+        self.assertEqual([entry["measure"] for entry in entries], list(range(87, 112)))
+        self.assertEqual(
+            next(entry["measure"] for entry in entries if entry["page"] == "p07"),
+            99,
+        )
+
+        base = ROOT / "docs/quality/evidence/R213"
+        r1 = json.loads(
+            (base / "observation-first-adjacent-p06p07-r1/prediction.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        r10 = json.loads(
+            (base / "observation-first-adjacent-p06p07-r10-paired-hollow-guard/prediction.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        old_m90 = next(row for row in r1["records"] if row["measure"] == 90)
+        new_m90 = next(row for row in r10["records"] if row["measure"] == 90)
+        # The original probe hardcoded the opening G-major key; the printed
+        # key changes to two flats at p06 system 2.  The zero-call replay uses
+        # the frozen r1 responses and changes only pitch interpretation.
+        self.assertIn("B4", old_m90["predicted"])
+        self.assertIn("E5", old_m90["predicted"])
+        self.assertNotIn("Bb4", old_m90["predicted"])
+        self.assertEqual(new_m90["key_fifths"], -2)
+        self.assertIn("Bb4", new_m90["predicted"])
+        self.assertIn("Eb5", new_m90["predicted"])
+        self.assertEqual(sum(len(row["predicted"]) for row in r10["records"]), 543)
+        self.assertEqual(
+            [row["predicted"] for row in r10["records"] if row["measure"] == 90][0][:10],
+            ["G3", "D5", "D5", "D5", "D4", "D5", "D5", "D5", "Bb4", "Eb5"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
