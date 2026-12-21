@@ -3,7 +3,7 @@
  "source_preprocess_meta": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p08/preprocess/preprocess-meta.json",
  "source_preprocess_meta_sha256": "9d50b9c0b2c9daf2a714b97626b185e6aa5c301d2ab0affa079b6a86f0cfb1b6",
  "staff_and_bar_detection": "image pixels only; no model bbox or truth coordinates",
- "measure_count": 13,
+ "measure_count": 12,
  "systems": [
   {
    "system": 1,
@@ -201,25 +201,12 @@
        "hi": 514
       }
      ]
-    },
-    {
-     "x": 3505,
-     "parts": [
-      {
-       "start": 3503,
-       "end": 3508,
-       "x": 3505,
-       "lo": 353,
-       "hi": 519
-      }
-     ]
     }
    ],
    "excluded_trailing_barlines": [],
    "measure_boundaries": [
     60,
     2163,
-    3505,
     4080
    ],
    "measures": [
@@ -230,13 +217,8 @@
     },
     {
      "left": 2163,
-     "right": 3505,
-     "width": 1342
-    },
-    {
-     "left": 3505,
      "right": 4080,
-     "width": 575
+     "width": 1917
     }
    ]
   },

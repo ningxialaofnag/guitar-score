@@ -951,6 +951,43 @@ class NextAdjacentPageProbeTest(unittest.TestCase):
         self.assertEqual([e["measure"] for e in entries if e["page"] == "p04"][-1], 62)
         self.assertEqual([e["measure"] for e in entries if e["page"] == "p05"][0], 63)
 
+    def test_d038_false_stem_barlines_are_rejected_without_losing_true_bars(self):
+        from run_adjacent_probe import detect_interior_barlines, detect_staff_lines
+
+        expected = {
+            "p06": [[3765], [1222, 1944], [2151], [2218], [2152], [2229]],
+            "p07": [[2233], [2268], [2169], [2205], [2219], [2194]],
+            "p08": [[2178], [2232], [2163], [2198], [2161], [2155]],
+            "p09": [[2213], [2112], [2206], [2185], [2163], [2176]],
+            "p10": [[2170], [1989], [2188], [2189], [2189], [3401]],
+        }
+        for page, per_system in expected.items():
+            for system, wanted in enumerate(per_system, start=1):
+                path = (
+                    ROOT
+                    / f"docs/quality/evidence/R213/runs/{page}/preprocess/{page}-system-{system:02d}.png"
+                )
+                image = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+                self.assertIsNotNone(image)
+                _, top, bottom = detect_staff_lines(image)
+                bars = detect_interior_barlines(image, top, bottom)
+                self.assertEqual([b["x"] for b in bars], wanted, (page, system))
+        # The three D-038 regressions are stems attached to filled noteheads,
+        # not the neighbouring true barlines.
+        for page, system, false_x in [
+            ("p07", 2, 2886),
+            ("p08", 3, 3505),
+            ("p09", 1, 2804),
+        ]:
+            path = (
+                ROOT
+                / f"docs/quality/evidence/R213/runs/{page}/preprocess/{page}-system-{system:02d}.png"
+            )
+            image = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+            _, top, bottom = detect_staff_lines(image)
+            xs = [b["x"] for b in detect_interior_barlines(image, top, bottom)]
+            self.assertNotIn(false_x, xs, (page, system))
+
     def test_r3_pixel_recovery_is_zero_call_and_rejects_wide_flat_beam_cores(self):
         directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r3-guarded-recovery"
         summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
@@ -1458,12 +1495,12 @@ class NextAdjacentPageProbeTest(unittest.TestCase):
             for page in ("p06", "p07")
         }
         self.assertEqual(layouts["p06"]["measure_count"], 12)
-        self.assertEqual(layouts["p07"]["measure_count"], 13)
+        self.assertEqual(layouts["p07"]["measure_count"], 12)
         excluded = layouts["p06"]["systems"][0]["excluded_trailing_barlines"]
         self.assertEqual(len(excluded), 1)
         self.assertEqual(excluded[0]["x"], 3765)
         entries = numbered_measures(layouts, pages=("p06", "p07"), first_measure=87)
-        self.assertEqual([entry["measure"] for entry in entries], list(range(87, 112)))
+        self.assertEqual([entry["measure"] for entry in entries], list(range(87, 111)))
         self.assertEqual(
             next(entry["measure"] for entry in entries if entry["page"] == "p07"),
             99,

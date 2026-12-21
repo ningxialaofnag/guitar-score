@@ -40,6 +40,8 @@ GROUPS_PER_MEASURE = 6
 SAFE_MIN_POSITION = -12
 SAFE_MAX_POSITION = 20
 GROUP_PADDING = 40
+NOTEHEAD_MIN_SPAN_STAFF_SPACES = 0.55
+NOTEHEAD_ATTACHMENT_WIDTH_MARGIN = 6
 
 
 def _row_runs(mask: np.ndarray) -> list[tuple[int, int]]:
@@ -84,10 +86,77 @@ def detect_staff_lines(image: np.ndarray) -> tuple[list[tuple[int, int, int]], f
     return rows, centres[0], centres[-1]
 
 
+def _overlapping_ink_run_width(row: np.ndarray, start: int, end: int) -> int:
+    """Widest contiguous ink run on one row that intersects [start, end]."""
+    width = len(row)
+    best = 0
+    x = start
+    while x <= end:
+        if not row[x]:
+            x += 1
+            continue
+        left = x
+        while left > 0 and row[left - 1]:
+            left -= 1
+        right = x
+        while right + 1 < width and row[right + 1]:
+            right += 1
+        if left <= end and right >= start:
+            best = max(best, right - left + 1)
+        x = right + 1
+    return best
+
+
+def _attached_notehead_span(
+    image: np.ndarray,
+    candidate: dict[str, Any],
+    staff_rows: list[tuple[int, int, int]],
+) -> tuple[int, list[tuple[int, int]]]:
+    """Vertical span of wide ink directly connected beside a candidate line.
+
+    A stem that survives the full-staff-height test is joined to a filled
+    notehead: at non-staff rows its horizontal ink run extends well beyond
+    the stem's own columns, and the connected notehead spans about one staff
+    space vertically.  Slurs/beams crossing a real barline may also widen a
+    few rows, but stay much shorter.  Staff-line rows are skipped (not reset)
+    so a notehead sitting across a staff line remains one vertical run.
+    """
+    ink = image < 160
+    start, end = int(candidate["start"]), int(candidate["end"])
+    own_width = end - start + 1
+    excluded = np.zeros(image.shape[0], dtype=bool)
+    for line_start, line_end, _ in staff_rows:
+        excluded[max(0, line_start - 2) : line_end + 3] = True
+    runs: list[tuple[int, int]] = []
+    run_start: int | None = None
+    run_end: int | None = None
+    for y in range(int(candidate["lo"]), int(candidate["hi"]) + 1):
+        if excluded[y]:
+            continue
+        wide = _overlapping_ink_run_width(ink[y], start, end) > (
+            own_width + NOTEHEAD_ATTACHMENT_WIDTH_MARGIN
+        )
+        if wide:
+            if run_start is None:
+                run_start = y
+            run_end = y
+        elif run_start is not None and run_end is not None:
+            runs.append((run_start, run_end))
+            run_start = run_end = None
+    if run_start is not None and run_end is not None:
+        runs.append((run_start, run_end))
+    return max((b - a + 1 for a, b in runs), default=0), runs
+
+
 def detect_interior_barlines(image: np.ndarray, staff_top: float, staff_bottom: float) -> list[dict[str, Any]]:
     """Find full-height barlines, then merge the two bars of a repeat boundary."""
     height, width = image.shape
     ink = image < 160
+    staff_rows, _, _ = detect_staff_lines(image)
+    staff_space = (staff_bottom - staff_top) / 4.0
+    # A printed filled notehead is about 0.7 staff-space tall.  A stem joined
+    # to one is rejected; a slur/beam crossing a true barline is much shorter.
+    min_notehead_span = NOTEHEAD_MIN_SPAN_STAFF_SPACES * staff_space
     band = ink[int(round(staff_top)) - 2 : int(round(staff_bottom)) + 3, :]
     fraction = band.sum(axis=0) / float(band.shape[0])
     candidates: list[dict[str, Any]] = []
@@ -107,7 +176,13 @@ def detect_interior_barlines(image: np.ndarray, staff_top: float, staff_bottom: 
         # A barline covers the whole staff and stops there.  Stems continue
         # into beams or extra ledger strokes and are rejected by this guard.
         if lo <= staff_top and hi >= staff_bottom and staff_top - lo <= 8 and hi - staff_bottom <= 8:
-            candidates.append({"start": a, "end": b, "x": x, "lo": lo, "hi": hi})
+            candidate = {"start": a, "end": b, "x": x, "lo": lo, "hi": hi}
+            attached_span, _ = _attached_notehead_span(image, candidate, staff_rows)
+            if attached_span >= min_notehead_span:
+                # D-038: a filled notehead joined at non-staff rows means this
+                # full-height stroke is a stem, not a barline.
+                continue
+            candidates.append(candidate)
     clusters: list[list[dict[str, Any]]] = []
     for candidate in candidates:
         if clusters and candidate["start"] - clusters[-1][-1]["end"] <= 60:
