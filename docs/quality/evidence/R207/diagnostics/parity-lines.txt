@@ -1,0 +1,10 @@
+R207_PARITY p01 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=2/5214720 max=1 maskDiff=0/5214720 firstMask=-1 xorCounts={}
+R207_PARITY p02 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=25/5214720 max=1 maskDiff=1/5214720 firstMask=926393 xorCounts={4=1}
+R207_PARITY p03 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=8/5214720 max=1 maskDiff=1/5214720 firstMask=945437 xorCounts={8=1}
+R207_PARITY p04 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=9/5214720 max=1 maskDiff=0/5214720 firstMask=-1 xorCounts={}
+R207_PARITY p05 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=3/5214720 max=1 maskDiff=0/5214720 firstMask=-1 xorCounts={}
+R207_PARITY p06 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=6/5214720 max=1 maskDiff=0/5214720 firstMask=-1 xorCounts={}
+R207_PARITY p07 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=26/5214720 max=1 maskDiff=0/5214720 firstMask=-1 xorCounts={}
+R207_PARITY p08 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=16/5214720 max=1 maskDiff=1/5214720 firstMask=930218 xorCounts={9=1}
+R207_PARITY p09 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=16/5214720 max=1 maskDiff=0/5214720 firstMask=-1 xorCounts={}
+R207_PARITY p10 input=2481x3509 cropOffset=0,0 cropDiff=0 resize=1920x2716 resizeDiff=0 claheDiff=14/5214720 max=1 maskDiff=2/5214720 firstMask=914530 xorCounts={1=1, 4=1}
