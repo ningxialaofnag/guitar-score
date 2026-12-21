@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "106090876737e60ca8489c3f807247bcf5bb92b59ac22de158a11d5e0079f3a6",
+ "image_sha256": "eb80399b11bcb2af8b52fea9ae1442592f000432f644d487317805a680980d15",
+ "response": {
+  "text": "{\"measure\":129,\"part\":5,\"notes\":[{\"x\":0.019,\"y\":0.237,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"符头位于左边缘，部分被裁切\"},{\"x\":0.146,\"y\":0.266,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.269,\"y\":0.273,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.469,\"y\":0.369,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.594,\"y\":0.404,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.616,\"y\":0.308,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.736,\"y\":0.398,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.874,\"y\":0.397,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 728,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 236,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.164
+ }
+}

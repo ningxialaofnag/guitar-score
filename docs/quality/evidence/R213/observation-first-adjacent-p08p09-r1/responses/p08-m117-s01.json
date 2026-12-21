@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "113ec45e5021cf179b811ce1ca14487d691246266370fbc8f6bc1505312c5cc1",
+ "image_sha256": "647f9f19a6cff7332665d485ba57dc62248abc797510bda8b07e2cf00f0781a0",
+ "response": {
+  "text": "{\"measure\":117,\"part\":1,\"notes\":[{\"x\":0.014,\"y\":0.408,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.191,\"y\":0.342,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.367,\"y\":0.342,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.548,\"y\":0.342,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.726,\"y\":0.414,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.977,\"y\":0.342,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"右边缘符头仅一部分可见，中心可能靠近或超出裁图边界\"}]}",
+  "usage": {
+   "input_tokens": 709,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 190,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.53
+ }
+}

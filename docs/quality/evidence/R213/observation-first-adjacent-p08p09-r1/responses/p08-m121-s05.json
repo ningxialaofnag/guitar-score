@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "24a1fe3207171aa64d7c085889f46e15e780597c0f5497361c5cf5786c5968ef",
+ "image_sha256": "d7b88a2c643bf587720c94bfd85cec192ebf9ed1d1b306841d9c8cb60b0a1eed",
+ "response": {
+  "text": "{\"measure\":121,\"part\":5,\"notes\":[{\"x\":0.03,\"y\":0.32,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"符头被左边缘裁切，仅露右侧一部分，中心不完整\"},{\"x\":0.18,\"y\":0.32,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.31,\"y\":0.41,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.47,\"y\":0.31,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.61,\"y\":0.31,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.76,\"y\":0.31,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 702,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 190,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.809
+ }
+}

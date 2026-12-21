@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "0188ad92534ea4d8e8abc845ca8e096fd422fcecc703deb9e34eee339985c3e8",
+ "image_sha256": "b8e7995801443ffbf1795f12eaa85ef73b2e2d1e03108870732217685975b4de",
+ "response": {
+  "text": "{\"measure\":111,\"part\":4,\"notes\":[{\"x\":0.018,\"y\":0.145,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"最左侧符头被图左边缘裁切，中心不完整\"},{\"x\":0.137,\"y\":0.445,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.253,\"y\":0.195,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.357,\"y\":0.19,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.46,\"y\":0.195,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.67,\"y\":0.31,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.72,\"y\":0.195,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.91,\"y\":0.205,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 762,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 240,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.317
+ }
+}

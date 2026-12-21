@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "8f232c09311a80eadf89c7b9daded4f8e0c17885bd8913858947adff90ec362b",
+ "image_sha256": "f127c70e489b9e87decbecb6189ee1715494eb28ee15a4a322d85f3473a98c38",
+ "response": {
+  "text": "{\"measure\":116,\"part\":2,\"notes\":[{\"x\":0.043,\"y\":0.336,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.154,\"y\":0.336,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.269,\"y\":0.425,\"kind\":\"filled\",\"accidental\":\"natural\",\"uncertain\":false},{\"x\":0.358,\"y\":0.336,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.467,\"y\":0.336,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.584,\"y\":0.336,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.756,\"y\":0.336,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.756,\"y\":0.808,\"kind\":\"hollow\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.979,\"y\":0.336,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"右边缘符头只露出左侧一部分，中心不完整，按规则边缘不完整符头本不应报；此处为右缘被裁切前仍可见的符头，可能应排除。\"}]}",
+  "usage": {
+   "input_tokens": 730,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 294,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.375
+ }
+}

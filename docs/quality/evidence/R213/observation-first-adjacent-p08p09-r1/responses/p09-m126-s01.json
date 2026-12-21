@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "91efecaca18874baa4133ad2c05ec2aa3942561e016a1af06bcb2c25461a3ad6",
+ "image_sha256": "9e040b3e40cebd2744075f1f7c8baddc4d4b20597eb3d025d7e33a63d83533f5",
+ "response": {
+  "text": "{\"measure\":126,\"part\":1,\"notes\":[{\"x\":0.006,\"y\":0.436,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"左侧边缘符头仅部分可见，中心在裁图外，按规则不应计入；若仅露部分不算则忽略\"},{\"x\":0.18,\"y\":0.30,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.32,\"y\":0.30,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.46,\"y\":0.30,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.64,\"y\":0.52,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.77,\"y\":0.30,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.92,\"y\":0.30,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 713,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 226,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.037
+ }
+}

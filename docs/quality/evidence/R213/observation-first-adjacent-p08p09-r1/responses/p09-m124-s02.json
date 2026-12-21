@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "a6880c4bc0337679293298dd4d0210ecee83bbda7c3edb56f113460eed1149dd",
+ "image_sha256": "67e6e9d11f9f961e85191e3963e8f9b419d88fc478744bfd3b78524f97c4c90c",
+ "response": {
+  "text": "{\"measure\":124,\"part\":2,\"notes\":[{\"x\":0.187,\"y\":0.305,\"kind\":\"filled\",\"accidental\":\"sharp\",\"uncertain\":false},{\"x\":0.185,\"y\":0.265,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.185,\"y\":0.225,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.283,\"y\":0.225,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.287,\"y\":0.265,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.287,\"y\":0.305,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.378,\"y\":0.305,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.378,\"y\":0.265,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.378,\"y\":0.225,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.505,\"y\":0.362,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.609,\"y\":0.305,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.609,\"y\":0.265,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.609,\"y\":0.225,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.706,\"y\":0.225,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.706,\"y\":0.265,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.706,\"y\":0.305,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.798,\"y\":0.305,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.798,\"y\":0.265,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.798,\"y\":0.225,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 730,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 507,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.321
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "846ae8dec7504a4a2a827fe38c0b07327ac1dd8382e75058cff0907eec9b23f2",
+ "image_sha256": "6007173d2aea792c39a1191d1a801bad80249396859f0e1182107fc0f37dfa68",
+ "response": {
+  "text": "{\"measure\":115,\"part\":1,\"notes\":[{\"x\":0.985,\"y\":0.24,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"符头紧靠右边缘，右侧可能被裁切，中心约在 x≈0.985\"}]}",
+  "usage": {
+   "input_tokens": 700,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 65,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.679
+ }
+}

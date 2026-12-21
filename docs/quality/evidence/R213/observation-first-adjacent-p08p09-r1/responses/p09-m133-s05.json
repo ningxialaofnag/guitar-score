@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "874421dad7fa9901a4b6af7e948df746839d576dfd40f69931170a0a18451ca9",
+ "image_sha256": "4e6b01c94260ff2d6066d1b5f6ee40fa3110307031099ebc178a89e86f56677a",
+ "response": {
+  "text": "{\"measure\":133,\"part\":5,\"notes\":[{\"x\":0.062,\"y\":0.323,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"左边缘处有符头局部被裁切，中心不完整，可能不计入；无法确认完整印刷符头\"},{\"x\":0.167,\"y\":0.322,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.282,\"y\":0.322,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.583,\"y\":0.322,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.725,\"y\":0.322,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.845,\"y\":0.322,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.445,\"y\":0.487,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 728,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 225,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.104
+ }
+}

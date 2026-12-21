@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "0132a81ade52696c56eefb31d7da65af11987c2a0ffc8791596fff47ff66b709",
+ "image_sha256": "0e04af5bcad2efc2d3eb8e8ed6ef0da856668d3e0aa124ef6831d02a188defa9",
+ "response": {
+  "text": "{\"measure\":130,\"part\":5,\"notes\":[{\"x\":0.07,\"y\":0.315,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"符头左侧被图左边缘截断，中心不完全可见，按规则不报未计入；若中心实际在0.05以内则可能应计\"},{\"x\":0.28,\"y\":0.49,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.44,\"y\":0.40,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.60,\"y\":0.40,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.76,\"y\":0.40,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 699,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 181,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.571
+ }
+}
