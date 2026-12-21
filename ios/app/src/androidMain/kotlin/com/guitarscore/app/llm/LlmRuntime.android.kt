@@ -17,6 +17,12 @@ actual fun readLlmProviderConfigText(): String? {
     return if (f.isFile) runCatching { f.readText() }.getOrNull() else null
 }
 
+actual fun writeLlmProviderConfigText(text: String): Boolean = runCatching {
+    val f = File(AndroidHost.filesDir(), "llm-provider.json")
+    f.writeText(text)
+    true
+}.getOrDefault(false)
+
 actual fun encodeBase64Llm(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.NO_WRAP)
 
 actual suspend fun platformPostJson(url: String, headers: Map<String, String>, body: String, timeoutMs: Long): HttpWireResponse =

@@ -71,6 +71,7 @@ internal fun SettingsScreen(
     onRestoreBackup: () -> Unit,
     onAbout: () -> Unit,
     onOpenGuide: () -> Unit,
+    onOpenModelConfig: () -> Unit,
     onBack: () -> Unit,
     scrollState: ScrollState,
 ) {
@@ -205,6 +206,26 @@ internal fun SettingsScreen(
                         SettingsCaption("上一页：PageUp、↑ 或 ←", strong = true)
                         Spacer(Modifier.height(6.dp))
                         SettingsCaption("演奏模式里，Esc 或 P 暂停或继续自动推进。")
+                    }
+
+                    // ── 识别模型 ──────────────────────────────────────────────────
+                    SettingsGroupTitle("识别模型")
+
+                    SettingsCard(
+                        modifier = Modifier.clickable(role = Role.Button, onClick = onOpenModelConfig),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                SettingsLabel(
+                                    "识别模型与 API Key",
+                                    "配置 DeepSeek / 智谱 GLM / 火山引擎豆包等视觉模型；密钥只存本机",
+                                )
+                            }
+                            BasicText(
+                                text = "配置 ›",
+                                style = TextStyle(fontSize = 13.sp, color = ACCENT),
+                            )
+                        }
                     }
 
                     // ── 备份 ──────────────────────────────────────────────────────

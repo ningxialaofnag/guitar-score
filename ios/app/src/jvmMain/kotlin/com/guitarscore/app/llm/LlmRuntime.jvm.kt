@@ -25,6 +25,15 @@ actual fun readLlmProviderConfigText(): String? {
     return if (Files.isRegularFile(p)) Files.readString(p) else null
 }
 
+actual fun writeLlmProviderConfigText(text: String): Boolean = runCatching {
+    val env = System.getenv("GUITAR_SCORE_LLM_CONFIG")
+    val p = if (!env.isNullOrBlank()) Path.of(env)
+    else Path.of(System.getProperty("user.home"), "Documents", "guitar-score-llm-provider.json")
+    p.parent?.let { Files.createDirectories(it) }
+    Files.writeString(p, text)
+    true
+}.getOrDefault(false)
+
 actual fun encodeBase64Llm(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)
 
 private val jvmHttp: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(30)).build()

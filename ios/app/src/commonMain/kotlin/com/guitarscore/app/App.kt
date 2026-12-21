@@ -630,6 +630,7 @@ private fun GuitarScoreAppContent(
     }
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
+    var showModelConfig by remember { mutableStateOf(false) }
     LaunchedEffect(showSettings) {
         // 从曲库重新进入设置从开头看；设置 → 关于 → 返回时 showSettings 不变，不回顶。
         if (showSettings) settingsScrollState.scrollTo(0)
@@ -1132,7 +1133,7 @@ private fun GuitarScoreAppContent(
     // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
     // 顺序与下面的界面分支一致：速览 → 关于 → 设置 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
-        enabled = pendingScanPhotos != null || guideVisible || tunerOpen || metronomeOpen || showAbout || showSettings ||
+        enabled = pendingScanPhotos != null || guideVisible || tunerOpen || metronomeOpen || showAbout || showModelConfig || showSettings ||
             showQueue || omrState != null || importChooser || selectedOriginal != null ||
             selectedId != null || showSetlists,
     ) {
@@ -1148,6 +1149,7 @@ private fun GuitarScoreAppContent(
             tunerOpen -> tunerOpen = false
             metronomeOpen -> metronomeOpen = false
             showAbout -> showAbout = false // 回到设置
+            showModelConfig -> showModelConfig = false // 回到设置
             showQueue -> showQueue = false
             showSettings -> showSettings = false
             omrState != null -> {
@@ -1938,6 +1940,11 @@ private fun GuitarScoreAppContent(
         return
     }
 
+    if (showModelConfig) {
+        ModelProviderScreen(onBack = { showModelConfig = false })
+        return
+    }
+
     if (showSettings) {
         SettingsScreen(
             annotationLevel = annotationLevel,
@@ -1962,6 +1969,7 @@ private fun GuitarScoreAppContent(
             onSelectAppearance = onSelectAppearance,
             onAbout = { showAbout = true },
             onOpenGuide = { guideVisible = true },
+            onOpenModelConfig = { showModelConfig = true },
             onBack = { showSettings = false },
             scrollState = settingsScrollState,
         )

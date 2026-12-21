@@ -68,6 +68,13 @@ actual fun readLlmProviderConfigText(): String? {
     return llmBytes(NSData.dataWithContentsOfFile(path))?.decodeToString()
 }
 
+actual fun writeLlmProviderConfigText(text: String): Boolean {
+    val env = NSProcessInfo.processInfo.environment["GUITAR_SCORE_LLM_CONFIG"] as? String
+    val path = if (!env.isNullOrBlank()) env else llmDocuments() + "/llm-provider.json"
+    val data = llmNSData(text.encodeToByteArray()) ?: return false
+    return data.writeToFile(path, atomically = true)
+}
+
 actual fun encodeBase64Llm(bytes: ByteArray): String =
     llmNSData(bytes)?.base64EncodedStringWithOptions(0u) ?: ""
 

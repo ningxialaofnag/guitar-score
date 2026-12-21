@@ -27,6 +27,8 @@ import kotlin.math.roundToInt
 
 /** 由平台从应用私有 Documents/files 目录读取 llm-provider.json；不把 token 编译进仓库。 */
 expect fun readLlmProviderConfigText(): String?
+/** 写回同一份应用私有配置（V21-012 设置页）；只落本机，不写日志/证据/备份。 */
+expect fun writeLlmProviderConfigText(text: String): Boolean
 expect fun encodeBase64Llm(bytes: ByteArray): String
 expect suspend fun platformPostJson(url: String, headers: Map<String, String>, body: String, timeoutMs: Long): HttpWireResponse
 expect fun encodeGrayJpegLlm(gray: GrayImage, quality: Int): ByteArray
