@@ -101,7 +101,7 @@ def render_block(_cards, _st):
     """根 README 只讲当前产品进展；旧的 41 张卡表不再作为交付完成度。"""
     latest = latest_redesign_round()
     lines = [BEGIN]
-    lines.append("**产品化重做进行中 · 最新已提交批次：%s**（2026-12-20）"
+    lines.append("**产品化重做 · 最新已提交批次：%s**（2026-12-21）"
                  % ("R%d" % latest if latest is not None else "见 docs/redesign"))
     lines.append("")
     lines.append("> iPad 端按参考软件逐屏重做；**交付不看任务卡百分比**，只认模拟器实点截图、测试与提交。")
