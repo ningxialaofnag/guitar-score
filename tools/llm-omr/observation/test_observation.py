@@ -1970,15 +1970,137 @@ class ObservationStageClosureTest(unittest.TestCase):
         self.assertEqual(
             result,
             {
-                "gate_signed": False,
+                "gate_signed": True,
                 "groups": 6,
-                "locked_files": 49,
+                "locked_files": 51,
                 "measures": 146,
                 "pages": 10,
                 "printed_unique_heads": 2685,
-                "stages": 27,
+                "stages": 28,
             },
         )
+
+    def test_owner_approval_is_recorded_as_all_a_and_limited_gate(self):
+        manifest = json.loads(
+            (
+                ROOT
+                / "docs/quality/evidence/R213/observation-first-stage-closure/manifest.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["status"], "limited_stage_closure_signed")
+        self.assertTrue(manifest["gate_signed"])
+        decision = manifest["owner_decision"]
+        self.assertEqual(decision["user_reply"], "好，全部按建议。")
+        self.assertTrue(decision["effective"])
+        self.assertEqual(
+            decision["selected"],
+            {
+                "P-01": "A",
+                "P-02a": "A",
+                "P-02b": "A",
+                "P-03": "A",
+                "P-04": "A",
+                "P-05": "A",
+            },
+        )
+        self.assertEqual(
+            manifest["p01_primary_denominator"],
+            {
+                "decision": "P-01 A",
+                "name": "printed_unique_pitched_noteheads",
+                "count": 219,
+                "parallel_xml_event_count": 243,
+            },
+        )
+        self.assertEqual(manifest["open_disputes"], ["D-037"])
+        self.assertEqual(
+            manifest["authorized_repair_order"], ["D-038", "D-039", "D-041"]
+        )
+
+    def test_p02a_versioned_overlay_changes_only_d036_and_rescore_is_494(self):
+        truth_dir = ROOT / "docs/quality/evidence/R213/truth-dispute-p04p05"
+        v1_raw = (truth_dir / "print-literal-p04p05.json").read_bytes()
+        v1 = json.loads(v1_raw)
+        v2 = json.loads((truth_dir / "print-literal-p04p05-v2.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            hashlib.sha256(v1_raw).hexdigest(),
+            "a91492bd9cb0ff2d74e92e8fd9446032282207375013c2d5b044cb97c1f31192",
+        )
+        self.assertEqual(v2["superseded_sha256"], hashlib.sha256(v1_raw).hexdigest())
+        self.assertEqual(v2["owner_decision"]["decision"], "P-02a option A")
+        self.assertEqual(v2["owner_decision"]["user_reply"], "好，全部按建议。")
+        self.assertEqual(
+            v2["changes_from_v1"],
+            [
+                {
+                    "list": "physical_by_measure",
+                    "measure": 60,
+                    "index_0based": 20,
+                    "before": "Ab5",
+                    "after": "A5",
+                },
+                {
+                    "list": "event_by_measure",
+                    "measure": 60,
+                    "index_0based": 20,
+                    "before": "Ab5",
+                    "after": "A5",
+                },
+            ],
+        )
+        for key in ("physical_by_measure", "event_by_measure"):
+            self.assertEqual(set(v1[key]), set(v2[key]))
+            for measure in v1[key]:
+                old_list = list(v1[key][measure])
+                new_list = list(v2[key][measure])
+                if int(measure) == 60:
+                    self.assertEqual(old_list[20], "Ab5")
+                    self.assertEqual(new_list[20], "A5")
+                    old_list[20] = "A5"
+                self.assertEqual(old_list, new_list, (key, measure))
+            self.assertEqual(v2[key]["60"].count("Ab5"), 1)
+            self.assertEqual(v2[key]["60"].count("A5"), 2)
+        rescore = json.loads(
+            (
+                truth_dir
+                / "d036-owner-approved-rescore/scorecard.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(rescore["truth_sha256"], hashlib.sha256(
+            (truth_dir / "print-literal-p04p05-v2.json").read_bytes()
+        ).hexdigest())
+        self.assertEqual(
+            rescore["physical_unique_truth_summary"],
+            {
+                "truth": 495,
+                "predicted": 495,
+                "exact_matches": 494,
+                "coverage_percent": 99.8,
+                "automatic_precision_percent": 99.8,
+                "wrong_automatic_or_extra": 1,
+                "unmatched_truth": 1,
+            },
+        )
+        self.assertEqual(
+            rescore["xml_event_truth_summary"]["exact_matches"], 494
+        )
+        self.assertEqual(rescore["xml_event_truth_summary"]["truth"], 500)
+        self.assertEqual(
+            (
+                rescore["by_page"]["p04"]["physical_unique"]["exact_matches"],
+                rescore["by_page"]["p04"]["physical_unique"]["truth"],
+                rescore["by_page"]["p05"]["physical_unique"]["exact_matches"],
+                rescore["by_page"]["p05"]["physical_unique"]["truth"],
+            ),
+            (304, 304, 190, 191),
+        )
+        residual = [
+            (r["page"], r["measure"])
+            for r in rescore["per_measure"]
+            if r["score_physical"]["exact_matches"] != r["score_physical"]["truth"]
+            or r["score_physical"]["predicted"] != r["score_physical"]["truth"]
+        ]
+        self.assertEqual(residual, [("p05", 76)])
 
 
 if __name__ == "__main__":

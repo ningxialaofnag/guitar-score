@@ -81,7 +81,7 @@ GROUPS = [
             "correct": 219,
             "unmatched_truth": 24,
         },
-        "truth_layer": "冻结truth-r213-p01.musicxml；物理口径219是同一真值的唯一印刷符头诊断层，冻结XML事件243保留并列。",
+        "truth_layer": "负责人 P-01 A：正式主口径为冻结 truth-r213-p01.musicxml 的219枚唯一印刷有音高符头；冻结XML事件243继续并列，不混入主分母。",
         "truth_files": [
             source("truth/truth-r213-p01.musicxml"),
         ],
@@ -128,7 +128,7 @@ GROUPS = [
         "pages": ["p04", "p05"],
         "measure_range": "m50-m86",
         "first_physical_stage": "r5",
-        "final_stage": "r12",
+        "final_stage": "p02a",
         "stages": [
             physical("r5", "首次按印刷对照层评分（通用回收/守卫后）",
                      "observation-first-adjacent-p04p05-r5-paired-hollow-guard/scorecard.json",
@@ -145,6 +145,9 @@ GROUPS = [
             physical("r12", "T0/H1局部定向裁决后对冻结对照层收尾",
                      "observation-first-adjacent-p04p05-r12-residual-adjudication/scorecard.json",
                      495, 495, 493),
+            physical("p02a", "负责人 P-02a A：D-036 版本化订正后定点重评（零新调）",
+                     "truth-dispute-p04p05/d036-owner-approved-rescore/scorecard.json",
+                     495, 495, 494),
         ],
         "first_evidence": {
             "kind": "scorecard_per_measure",
@@ -152,15 +155,16 @@ GROUPS = [
         },
         "final_evidence": {
             "kind": "scorecard_per_measure",
-            "source": source("observation-first-adjacent-p04p05-r12-residual-adjudication/scorecard.json"),
+            "source": source("truth-dispute-p04p05/d036-owner-approved-rescore/scorecard.json"),
         },
-        "truth_layer": "印刷对照层print-literal-p04p05.json（495物理唯一符头）；规范truth/page-map未改。剩余2处为D-036/D-037真值争议。",
+        "truth_layer": "P-02a A 后采用版本化印刷对照层 print-literal-p04p05-v2.json（495物理唯一符头）：仅 D-036 的 p04 m60 第4和弦顶音 Ab5→A5，v1 与争议记录保留；P-02b A 的 D-037 仍未决（p05 m76 C#5）。规范 truth/page-map 未改。",
         "truth_files": [
             source("truth-dispute-p04p05/print-literal-p04p05.json"),
+            source("truth-dispute-p04p05/print-literal-p04p05-v2.json"),
             source("truth-dispute-p04p05/arbiter-p04.json"),
             source("truth-dispute-p04p05/arbiter-p05.json"),
         ],
-        "disputes": ["D-036", "D-037"],
+        "disputes": ["D-037"],
         "related_defects": ["D-035", "D-036", "D-037"],
     },
     {
@@ -278,7 +282,7 @@ PAGES = [
      "printed_unique_heads": 288, "first_correct": 246, "final_correct": 288,
      "final_predicted": 288, "related_defects": []},
     {"page": "p04", "first_measure": 50, "last_measure": 62, "measures": 13,
-     "printed_unique_heads": 304, "first_correct": 297, "final_correct": 303,
+     "printed_unique_heads": 304, "first_correct": 297, "final_correct": 304,
      "final_predicted": 304, "related_defects": ["D-035", "D-036"]},
     {"page": "p05", "first_measure": 63, "last_measure": 86, "measures": 24,
      "printed_unique_heads": 191, "first_correct": 178, "final_correct": 190,
@@ -331,15 +335,51 @@ def build() -> dict:
     return {
         "schema": "r213-observation-first-stage-closure-v1",
         "date": "2026-12-22",
-        "status": "materials_prepared_for_owner_review",
-        "gate_signed": False,
+        "status": "limited_stage_closure_signed",
+        "gate_signed": True,
         "plan_source": "docs/quality/R213-observation-first-plan.md",
+        "owner_decision": {
+            "date": "2026-12-22",
+            "user_reply": "好，全部按建议。",
+            "effective": True,
+            "selected": {
+                "P-01": "A",
+                "P-02a": "A",
+                "P-02b": "A",
+                "P-03": "A",
+                "P-04": "A",
+                "P-05": "A",
+            },
+            "scope": "P-05 A：仅签限定范围的十页音高符头观察样机阶段收尾；下一步只授权按 P-04 A 的 D-038→D-039→D-041 逐项修；不授权生产化、产品验收或完整真值重建。",
+        },
+        "p01_primary_denominator": {
+            "decision": "P-01 A",
+            "name": "printed_unique_pitched_noteheads",
+            "count": 219,
+            "parallel_xml_event_count": 243,
+        },
+        "canonical_truth_usage": {
+            "decision": "P-03 A",
+            "physical_page_boundaries_accepted": {
+                "p04": "m50-m62 (13)",
+                "p05": "m63-m86 (24)",
+                "p10": "m135-m146 (12)",
+            },
+            "old_canonical_truth_not_valid_for_scoring_or_training": [
+                "p04", "p05", "p10",
+            ],
+            "files_unchanged": True,
+            "full_rebuild": "separate future round; not started by P-05 A",
+        },
+        "open_disputes": ["D-037"],
+        "authorized_repair_order": ["D-038", "D-039", "D-041"],
         "scope": (
-            "单页印刷有音高符头的记谱音高/升降还原拼写/八度多重集；p01并列冻结XML事件口径。"
+            "十页印刷有音高符头的记谱音高/升降还原拼写/八度多重集；P-01 A 以219唯一印刷头"
+            "为p01主分母、243冻结XML事件并列；P-02a A 启用版本化p04/p05对照层，p05 D-037未决。"
         ),
         "non_scope": [
             "时值、休止、声部、读序、事件角色、完整乐谱正确性",
-            "生产识别链、正式门槛、正式真值或page-map改写",
+            "生产识别链、正式产品门槛、规范真值或page-map改写；P-03完整重建未启动",
             "整本/整曲/跨字体泛化或产品验收",
             "新模型调用或推理档位A/B",
         ],

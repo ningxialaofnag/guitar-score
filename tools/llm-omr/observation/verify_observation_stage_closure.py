@@ -72,8 +72,35 @@ def verify(root: Path) -> dict:
     root = Path(root)
     manifest = _load(root, MANIFEST)
     assert manifest["schema"] == "r213-observation-first-stage-closure-v1"
-    assert manifest["status"] == "materials_prepared_for_owner_review"
-    assert manifest["gate_signed"] is False
+    assert manifest["status"] == "limited_stage_closure_signed"
+    assert manifest["gate_signed"] is True
+    decision = manifest["owner_decision"]
+    assert decision["date"] == "2026-12-22"
+    assert decision["user_reply"] == "好，全部按建议。"
+    assert decision["effective"] is True
+    assert decision["selected"] == {
+        "P-01": "A",
+        "P-02a": "A",
+        "P-02b": "A",
+        "P-03": "A",
+        "P-04": "A",
+        "P-05": "A",
+    }
+    assert manifest["p01_primary_denominator"] == {
+        "decision": "P-01 A",
+        "name": "printed_unique_pitched_noteheads",
+        "count": 219,
+        "parallel_xml_event_count": 243,
+    }
+    truth_usage = manifest["canonical_truth_usage"]
+    assert truth_usage["decision"] == "P-03 A"
+    assert truth_usage["old_canonical_truth_not_valid_for_scoring_or_training"] == [
+        "p04", "p05", "p10"
+    ]
+    assert truth_usage["files_unchanged"] is True
+    assert truth_usage["full_rebuild"] == "separate future round; not started by P-05 A"
+    assert manifest["open_disputes"] == ["D-037"]
+    assert manifest["authorized_repair_order"] == ["D-038", "D-039", "D-041"]
 
     # All inventoried files still have the exact frozen bytes.
     for relative, expected in manifest["locked_files"].items():
@@ -166,6 +193,21 @@ def verify(root: Path) -> dict:
     assert sum(page["measures"] for page in manifest["pages"]) == 146
     assert sum(page["printed_unique_heads"] for page in manifest["pages"]) == 2685
     assert sum(page["final_predicted"] for page in manifest["pages"]) == 2685
+
+    # P-02a is an owner-approved, versioned point correction.  The current
+    # p04/p05 final scorecard must hash and score the v2 overlay; the v1
+    # overlay and its 493/495 scorecard stay locked as historical evidence.
+    p04_group = next(group for group in manifest["groups"] if group["id"] == "p04p05")
+    p04_final = _load(root, p04_group["final_evidence"]["source"])
+    v2_overlay = (
+        "docs/quality/evidence/R213/truth-dispute-p04p05/"
+        "print-literal-p04p05-v2.json"
+    )
+    assert p04_final["truth_overlay"].endswith("print-literal-p04p05-v2.json")
+    assert p04_final["truth_sha256"] == _sha256(root / v2_overlay)
+    assert p04_final["physical_unique_truth_summary"]["exact_matches"] == 494
+    assert p04_final["by_page"]["p04"]["physical_unique"]["exact_matches"] == 304
+    assert p04_final["by_page"]["p05"]["physical_unique"]["exact_matches"] == 190
 
     # The defect IDs cited by closure exist in the living register. The register
     # itself is not hash-locked because later rounds may append new findings.

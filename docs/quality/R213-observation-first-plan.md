@@ -960,3 +960,40 @@ JPEG 取经目视核对的 full-size 印刷控制，4 个 **natural**（均 p04�
 收尾：计划出处 §27.5 的“更清源”分支；完成项为本地副本哈希/页数/嵌入图清点与边界说明；
 新登记 0；未改任何结论性文件。下一轮仍须负责人裁定 P-01–P-05，或提供能可靠分辨该字形
 的人工复核；不自动改真值、不开缺陷修复。
+
+## 28. 负责人裁定生效、限定阶段门签署与 P-02a 版本化重评（2026-12-22）
+
+在把“全部按建议”逐项解释为六项 A 之后，负责人明确回复原文：
+
+> 好，全部按建议。
+
+因此 P-01–P-05 的 A 项全部生效；`manifest.json` 由待签改为
+`status=limited_stage_closure_signed`、`gate_signed=true`，并写入 `owner_decision`、
+`p01_primary_denominator`、`canonical_truth_usage`、`open_disputes=["D-037"]`、
+`authorized_repair_order=["D-038","D-039","D-041"]`。执行总览见
+[阶段收尾 README §11](evidence/R213/observation-first-stage-closure/README.md#11-负责人裁定生效与-p-02a-版本化重评2026-12-22)。
+
+- **P-01 A**：p01 正式主分母定为 **219 枚唯一印刷有音高符头**；冻结 XML 事件 243 继续并列。
+  不把选择 219 扩大为坐标级、逐实体、读序、时值或声部验收。
+- **P-02a A / D-036**：新增版本化
+  [print-literal-p04p05-v2.json](evidence/R213/truth-dispute-p04p05/print-literal-p04p05-v2.json)，
+  只把 p04 m60 第4个三音和弦顶音（物理/事件两列索引20）从 `Ab5` 改为 `A5`；其余逐项断言
+  与 v1 相同，v1 与旧 493/495 全部保留。生成脚本
+  [apply_p02a_d036_versioned_overlay.py](evidence/R213/truth-dispute-p04p05/apply_p02a_d036_versioned_overlay.py)
+  校验 v1 SHA；没有改规范 truth/page-map 或预测。零新调定点重评
+  [scorecard.json](evidence/R213/truth-dispute-p04p05/d036-owner-approved-rescore/scorecard.json)：
+  p04 **304/304**、p05 **190/191**、整组 **494/495（99.80%）**（错/多1、未覆盖1），
+  并列 XML 事件口径 **494/500（98.80%）**。唯一残余为 p05 m76 D-037。
+- **P-02b A / D-037**：不订正，v2 仍保留 `C#5`；p05 仍 190/191，D-037 保留未决及全部
+  冲突证据，不把辅助探针或旧自然票写成人工裁定。
+- **P-03 A / D-035、D-040**：接受物理页界 p04=m50–62（13）、p05=m63–86（24）、
+  p10=m135–146（12）；旧规范 truth/page-map 在 p04/p05/p10 不再作为有效评分/训练基准。
+  两个规范文件均未改；完整重建另轮，**P-05 A 未授权本轮启动**。
+- **P-04 A / P-05 A**：只签限定范围阶段收尾，下一步才可按 D-038→D-039→D-041 一次一项修；
+  不授权生产化/产品验收。签后 `build_manifest.py` 得 **51 文件锁、28 阶段**；
+  校验器输出 `gate_signed=true`；观察回归 **62/62** 通过（新增 owner/P02a 两条）。
+
+收尾：计划出处 §27 的负责人待决事项及本次明确回复；完成项为生效裁定归档、P-01 主口径
+写入、P-02a 版本化对照与零新调重评、P-03 使用边界记录、限定阶段门与 verifier/回归更新；
+新登记 0；下一轮严格开始 **D-038 第一项**修复：先补失败用例，再修小节界栏检测，在冻结
+原图上复算并复验既有回归；不先修 D-039/D-041、不改生产 Kotlin 链或开始完整真值重建。
