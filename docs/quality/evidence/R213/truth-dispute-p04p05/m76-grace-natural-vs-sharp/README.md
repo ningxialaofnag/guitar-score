@@ -58,6 +58,12 @@
 
 后续确认原始工作簿 p05 只有 1654×2275 的嵌入 JPEG、无矢量字形，R206 PDF 中同一 JPEG
 字节完全相同。直接从原嵌入 JPEG 取样的预览与两路新鲜盲读见
-[原源原生像素复核](../observation-first-stage-closure/d037-embedded-jpeg-native-recheck/README.md)：
+[原源原生像素复核](../../observation-first-stage-closure/d037-embedded-jpeg-native-recheck/README.md)：
 两路新盲读仍报 natural 但仅 low/medium；辅助模板相似度与可见端部方向反而略偏 sharp。
 两者都不足以改判，以上旧票与限制原样保留；未改本页任何对照、预测、分数或状态。
+
+同工作簿 full-size 字形对照（2026-12-22 追加）：p04 m60 实际 natural 的端部向下右移
+7.127 px，p05 system 4 调号 sharp 向下左移 4.571 px；D-037 的极端可见行方向同 sharp，
+但仅约 +0.202 / −0.722 px 且身体逐行中心会回跳，只能算弱形态线索。详见
+[同书对照 §7](../../observation-first-stage-closure/d037-embedded-jpeg-native-recheck/README.md#7-同工作簿实际字形的端点方向对照2026-12-22仍只补证据)。
+它不足以推翻 blind natural 票或代替人工；D-037 仍未决，未改任何对照、预测、分数或状态。

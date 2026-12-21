@@ -1,0 +1,278 @@
+{
+  "purpose": "D-037 same-workbook printed-glyph orientation control; auxiliary morphology evidence only, no truth/prediction read and no final label",
+  "workbook_pdf": {
+    "file_name": "杨雪霏[Romance.De.Amor]专辑全谱b.pdf",
+    "sha256": "4f8f5d58a2503bed3b18c50102d0f69c196b64efe4e64e5b2eb598b74d7897e7"
+  },
+  "source_pages": {
+    "p04": {
+      "page_index_0based": 8,
+      "embedded_jpeg_xref": 32,
+      "embedded_jpeg_shape_hw": [
+        2306,
+        1654
+      ],
+      "embedded_jpeg_bytes": 337153,
+      "embedded_jpeg_sha256": "2151daa86cf777bc2d7a292e9ffcec13a5017e0e7de9c1ff5bda5bef7ae51a0e"
+    },
+    "p05": {
+      "page_index_0based": 9,
+      "embedded_jpeg_xref": 36,
+      "embedded_jpeg_shape_hw": [
+        2275,
+        1654
+      ],
+      "embedded_jpeg_bytes": 253808,
+      "embedded_jpeg_sha256": "381be07508f156094edc5fcad5a0a0468f3874d60e975c7c7df093ff5f78b72b"
+    }
+  },
+  "reference_glyphs": {
+    "natural": {
+      "font_or_workbook_context": "p04 m60 clear full-size natural, same workbook",
+      "ink_bbox_inclusive": [
+        498,
+        507,
+        1898,
+        1936
+      ],
+      "top_stem_rows_and_cols": [
+        [
+          1898,
+          1906
+        ],
+        [
+          498,
+          500
+        ]
+      ],
+      "bottom_stem_rows_and_cols": [
+        [
+          1932,
+          1936
+        ],
+        [
+          505,
+          507
+        ]
+      ],
+      "top_stem": {
+        "weighted_x": 499.021,
+        "weighted_mass": 5329.0
+      },
+      "bottom_stem": {
+        "weighted_x": 506.148,
+        "weighted_mass": 2620.0
+      },
+      "bottom_minus_top_px": 7.127
+    },
+    "sharp": {
+      "font_or_workbook_context": "p05 system-4 opening key-signature sharp, same page",
+      "ink_bbox_inclusive": [
+        241,
+        252,
+        1283,
+        1317
+      ],
+      "top_rows_and_cols": [
+        [
+          1283,
+          1284
+        ],
+        [
+          241,
+          252
+        ]
+      ],
+      "bottom_row_and_cols": [
+        [
+          1317
+        ],
+        [
+          241,
+          252
+        ]
+      ],
+      "top_stem": {
+        "weighted_x": 248.463,
+        "weighted_mass": 1022.0
+      },
+      "bottom_stem": {
+        "weighted_x": 243.892,
+        "weighted_mass": 482.0
+      },
+      "bottom_minus_top_px": -4.571
+    }
+  },
+  "target": {
+    "embedded_page": "p05",
+    "observation_columns_used": [
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      280,
+      281,
+      282
+    ],
+    "staff_line_rows_excluded": [
+      1312,
+      1313,
+      1314
+    ],
+    "row_centers": [
+      {
+        "row": 1310,
+        "local_baseline": 2.0,
+        "weighted_x": 278.852,
+        "weighted_mass": 61.0
+      },
+      {
+        "row": 1311,
+        "local_baseline": 2.0,
+        "weighted_x": 278.557,
+        "weighted_mass": 359.0
+      },
+      {
+        "row": 1315,
+        "local_baseline": 1.0,
+        "weighted_x": 278.355,
+        "weighted_mass": 1527.0
+      },
+      {
+        "row": 1316,
+        "local_baseline": 2.0,
+        "weighted_x": 277.946,
+        "weighted_mass": 1607.0
+      },
+      {
+        "row": 1317,
+        "local_baseline": 0.0,
+        "weighted_x": 277.676,
+        "weighted_mass": 1576.0
+      },
+      {
+        "row": 1318,
+        "local_baseline": 0.0,
+        "weighted_x": 277.505,
+        "weighted_mass": 1350.0
+      },
+      {
+        "row": 1319,
+        "local_baseline": 1.0,
+        "weighted_x": 277.306,
+        "weighted_mass": 697.0
+      },
+      {
+        "row": 1320,
+        "local_baseline": 0.0,
+        "weighted_x": 278.995,
+        "weighted_mass": 798.0
+      },
+      {
+        "row": 1321,
+        "local_baseline": 0.0,
+        "weighted_x": 278.55,
+        "weighted_mass": 1434.0
+      },
+      {
+        "row": 1322,
+        "local_baseline": 0.0,
+        "weighted_x": 278.062,
+        "weighted_mass": 1639.0
+      },
+      {
+        "row": 1323,
+        "local_baseline": 5.0,
+        "weighted_x": 277.658,
+        "weighted_mass": 1516.0
+      },
+      {
+        "row": 1324,
+        "local_baseline": 61.0,
+        "weighted_x": 277.633,
+        "weighted_mass": 1265.0
+      }
+    ],
+    "top_fringe_row1311_minus_first_clean_row1315_px": 0.202,
+    "last_pre_line_row1324_minus_first_clean_row1315_px": -0.722,
+    "all_body_rows_linear_slope_px_per_row": 0.0133
+  },
+  "earlier_fixed_threshold_sensitivity": [
+    {
+      "threshold": 0,
+      "top_fringe_minus_first_clean_row_px": 0.101,
+      "last_clean_row_minus_first_px": -0.724
+    },
+    {
+      "threshold": 2,
+      "top_fringe_minus_first_clean_row_px": 0.203,
+      "last_clean_row_minus_first_px": -0.717
+    },
+    {
+      "threshold": 8,
+      "top_fringe_minus_first_clean_row_px": 0.371,
+      "last_clean_row_minus_first_px": -0.689
+    },
+    {
+      "threshold": 16,
+      "top_fringe_minus_first_clean_row_px": 0.54,
+      "last_clean_row_minus_first_px": -0.69
+    },
+    {
+      "threshold": 24,
+      "top_fringe_minus_first_clean_row_px": 0.779,
+      "last_clean_row_minus_first_px": -0.697
+    },
+    {
+      "threshold": 32,
+      "top_fringe_minus_first_clean_row_px": 0.825,
+      "last_clean_row_minus_first_px": -0.704
+    },
+    {
+      "threshold": 40,
+      "top_fringe_minus_first_clean_row_px": 0.75,
+      "last_clean_row_minus_first_px": -0.721
+    },
+    {
+      "threshold": 60,
+      "top_fringe_minus_first_clean_row_px": 0.836,
+      "last_clean_row_minus_first_px": -0.813
+    }
+  ],
+  "interpretation_boundary": "The full-size same-print natural shifts right from top stem to bottom stem, while the sharp shifts left; the tiny target has the sharp-like direction for its visible extreme rows. Magnitudes are subpixel/tiny, the clean-body row centers oscillate (linear slope is not a uniform diagonal), and this cannot override the inconclusive blind votes or decide D-037 by itself.",
+  "outputs": {
+    "d037-same-print-natural-p04m60-nearest12x.png": {
+      "source_box_ltrb_in_embedded_jpeg": [
+        494,
+        512,
+        1894,
+        1942
+      ],
+      "nearest_neighbor_integer_zoom": 12,
+      "output_shape_hw": [
+        576,
+        216
+      ],
+      "bytes": 12665,
+      "sha256": "c9e492b7d06379bde4fabfd38126b1a065977ef2ebd0a35e76385dcc5f2b5603"
+    },
+    "d037-same-print-sharp-p05-key-nearest12x.png": {
+      "source_box_ltrb_in_embedded_jpeg": [
+        238,
+        258,
+        1278,
+        1322
+      ],
+      "nearest_neighbor_integer_zoom": 12,
+      "output_shape_hw": [
+        528,
+        240
+      ],
+      "bytes": 13936,
+      "sha256": "dff261ab05385078114d8c7f1c011955cf6c7c2399e928ef2ae0448d4d645257"
+    }
+  }
+}
