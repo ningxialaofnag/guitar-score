@@ -2,6 +2,8 @@
 
 > 版本：1.0（2026-12-22 启动）。依据：[开发手册](README.md)、用户补订 v2.1。状态列只在有代码/测试/证据后改「完成」。
 > 路径：`core/recognition/`（新 KMP 模块）、`contracts/recognition/`、`skills/score-image-prep/`、`tools/recognition-cli/`。
+>
+> **2026-12-22 用户补充优先级**：产品先成型、先能端到端用起来，再打磨细节；模型必须可由用户配置（GLM、火山引擎豆包、OpenAI 兼容端点等）。因此先做「可运行垂直主链 + 可配置多模型网关」，不把 S1 参数标定或 K1 100% 当作启动前置；但在产品里如实标注试验/未达 100% 的项，不把评测 99.62% 写成产品验收。精度、速度、K1–K6 仍是同一目标，主链贯通后按同口径逐项打磨。
 
 ## 阶段与任务卡
 
@@ -11,8 +13,10 @@
 |---|---|---|---|---|---|
 | V21-001 | 转译开发手册与实施计划 | `docs/recognition-v2.1/{README,IMPLEMENTATION-PLAN}.md` | 与用户补订/K1–K6/铁律一致；启动依据为 2026-12-22 用户批准 | — | 本轮 |
 | V21-002 | 识别契约 `PageManifest/LineResult/Violation/RecognitionEvidence` | `contracts/recognition/*.schema.json` + 校验脚本 | draft 2020-12 校验通过、必填/枚举/版本/坐标字段有哨兵测试；不改旧 contracts 字段 | V21-001 | 待开 |
-| V21-003 | `:core:recognition` KMP 模块骨架与五函数接口 | `settings.gradle.kts`、`core/recognition/build.gradle.kts`、common 源码与测试 | `:core:recognition:jvmTest` 通过；`checkCoreDependencies` 通过；ios arm64/sim 至少编译一次 | V21-002 | 待开 |
+| V21-003 | `:core:recognition` KMP 模块骨架与五函数接口 | `settings.gradle.kts`、`core/recognition/build.gradle.kts`、common 源码与测试 | `:core:recognition:jvmTest` 通过；`checkCoreDependencies` 通过；ios arm64/sim 至少编译一次 | V21-002 | 已完成（10 项单测；jvm + iosArm64 + iosSimulatorArm64 通过） |
 | V21-004 | 回放基准与证据哈希基础 | `tools/recognition-cli` 或测试 fixture 加载器 | 同输入同哈希、可复现，不写产品库 | V21-003 | 待开 |
+| V21-011 | 过渡期产品模型网关：`protocol=anthropic|openai`、OpenAI 兼容 `/chat/completions`（GLM / 豆包等）、Bearer 认证、`extra_body` 供应商参数 | `core/llmomr` 传输/配置解析 + 单测 + 用户配置说明 | 现有 App 配置文件不换代码即可选协议；不泄露 token；解析/错误/响应 usage 测试通过 | V21-001 | 本轮开工 |
+| V21-012 | 应用内模型配置入口（当前识别模型/端点/密钥/档位；密钥只存本机安全存储或应用私有文件） | 设置页/模型配置页 + 文档 | 真实页面可填、可保存、可切换、可测试连接；不把密钥写日志/证据；不要求用户自己改应用私有目录 | V21-011 | 待开 |
 
 ### P1 · S1 修图技能与纯 KMP 预处理
 
@@ -50,5 +54,6 @@
 
 ## 当前进度（每轮收尾更新）
 
-- 2026-12-22 07:17 · 用户批准启动；V21-001 手册与计划落盘。下一步 V21-002 契约 → V21-003 骨架 → V21-101/102 S1。
+- 2026-12-22 07:17 · 用户批准启动；V21-001 手册与计划落盘。
+- 2026-12-22 07:21 · V21-002 契约与校验通过并盖章；V21-003 模块骨架 + 10 项单测 + jvm/iosArm64/iosSimulatorArm64 编译通过。按用户「先产品成型、模型可配置」新增 V21-011/012；下一步 V21-011 网关 → V21-012 配置入口 → S1/S2/S4 垂直贯通。
 - 不变边界：未切换产品识别、未删除旧 OMR/homr、未向外部发送新的开发总结、未把 r218 99.62% 写成 K1–K6 验收。
