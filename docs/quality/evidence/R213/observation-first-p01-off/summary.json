@@ -1,0 +1,251 @@
+{
+ "run": "R213 observation-first p01 off",
+ "scope": "printed pitched noteheads only; coverage + written pitch; no durations/voices",
+ "model": "deepseek-flash",
+ "thinking": "disabled",
+ "max_tokens": 12000,
+ "layout": "locked p01 geometry in run_p01.py; not model bbox",
+ "truth_sha256": "587dc0ae60f46d61d0aa839bb9bfe2e1f0c1f8b1efe8786b46b871bf970b175a",
+ "input_raw_sha256": "3b983a7fa096ff3105cbb680b6562367a6069c17df0466e0134cb60a19ce2b48",
+ "stats": {
+  "truth": 243,
+  "model_reported": 219,
+  "snapped": 143,
+  "automatic": 143,
+  "pending": 76,
+  "pending_no_measured": 76,
+  "pending_model_uncertain": 0,
+  "automatic_exact": 120,
+  "automatic_wrong": 23,
+  "unmatched_truth": 123
+ },
+ "coverage_percent": 49.38,
+ "automatic_pitch_precision_percent": 83.92,
+ "per_measure": [
+  {
+   "measure": 1,
+   "model_reported": 11,
+   "snapped": 7,
+   "automatic_confirmed": 7,
+   "pending": 4,
+   "exact_matches": 7,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 2,
+   "model_reported": 7,
+   "snapped": 3,
+   "automatic_confirmed": 3,
+   "pending": 4,
+   "exact_matches": 3,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 3,
+   "model_reported": 7,
+   "snapped": 7,
+   "automatic_confirmed": 7,
+   "pending": 0,
+   "exact_matches": 6,
+   "wrong_automatic": 1
+  },
+  {
+   "measure": 4,
+   "model_reported": 9,
+   "snapped": 5,
+   "automatic_confirmed": 5,
+   "pending": 4,
+   "exact_matches": 5,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 5,
+   "model_reported": 7,
+   "snapped": 5,
+   "automatic_confirmed": 5,
+   "pending": 2,
+   "exact_matches": 4,
+   "wrong_automatic": 1
+  },
+  {
+   "measure": 6,
+   "model_reported": 6,
+   "snapped": 3,
+   "automatic_confirmed": 3,
+   "pending": 3,
+   "exact_matches": 1,
+   "wrong_automatic": 2
+  },
+  {
+   "measure": 7,
+   "model_reported": 3,
+   "snapped": 3,
+   "automatic_confirmed": 3,
+   "pending": 0,
+   "exact_matches": 3,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 8,
+   "model_reported": 4,
+   "snapped": 4,
+   "automatic_confirmed": 4,
+   "pending": 0,
+   "exact_matches": 3,
+   "wrong_automatic": 1
+  },
+  {
+   "measure": 9,
+   "model_reported": 5,
+   "snapped": 3,
+   "automatic_confirmed": 3,
+   "pending": 2,
+   "exact_matches": 3,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 10,
+   "model_reported": 8,
+   "snapped": 5,
+   "automatic_confirmed": 5,
+   "pending": 3,
+   "exact_matches": 3,
+   "wrong_automatic": 2
+  },
+  {
+   "measure": 11,
+   "model_reported": 7,
+   "snapped": 5,
+   "automatic_confirmed": 5,
+   "pending": 2,
+   "exact_matches": 5,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 12,
+   "model_reported": 8,
+   "snapped": 6,
+   "automatic_confirmed": 6,
+   "pending": 2,
+   "exact_matches": 4,
+   "wrong_automatic": 2
+  },
+  {
+   "measure": 13,
+   "model_reported": 8,
+   "snapped": 6,
+   "automatic_confirmed": 6,
+   "pending": 2,
+   "exact_matches": 6,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 14,
+   "model_reported": 11,
+   "snapped": 7,
+   "automatic_confirmed": 7,
+   "pending": 4,
+   "exact_matches": 7,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 15,
+   "model_reported": 8,
+   "snapped": 6,
+   "automatic_confirmed": 6,
+   "pending": 2,
+   "exact_matches": 4,
+   "wrong_automatic": 2
+  },
+  {
+   "measure": 16,
+   "model_reported": 7,
+   "snapped": 5,
+   "automatic_confirmed": 5,
+   "pending": 2,
+   "exact_matches": 5,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 17,
+   "model_reported": 6,
+   "snapped": 4,
+   "automatic_confirmed": 4,
+   "pending": 2,
+   "exact_matches": 4,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 18,
+   "model_reported": 6,
+   "snapped": 3,
+   "automatic_confirmed": 3,
+   "pending": 3,
+   "exact_matches": 3,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 19,
+   "model_reported": 6,
+   "snapped": 5,
+   "automatic_confirmed": 5,
+   "pending": 1,
+   "exact_matches": 5,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 20,
+   "model_reported": 2,
+   "snapped": 2,
+   "automatic_confirmed": 2,
+   "pending": 0,
+   "exact_matches": 1,
+   "wrong_automatic": 1
+  },
+  {
+   "measure": 21,
+   "model_reported": 6,
+   "snapped": 4,
+   "automatic_confirmed": 4,
+   "pending": 2,
+   "exact_matches": 4,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 22,
+   "model_reported": 6,
+   "snapped": 4,
+   "automatic_confirmed": 4,
+   "pending": 2,
+   "exact_matches": 4,
+   "wrong_automatic": 0
+  },
+  {
+   "measure": 23,
+   "model_reported": 23,
+   "snapped": 14,
+   "automatic_confirmed": 14,
+   "pending": 9,
+   "exact_matches": 11,
+   "wrong_automatic": 3
+  },
+  {
+   "measure": 24,
+   "model_reported": 23,
+   "snapped": 13,
+   "automatic_confirmed": 13,
+   "pending": 10,
+   "exact_matches": 7,
+   "wrong_automatic": 6
+  },
+  {
+   "measure": 25,
+   "model_reported": 25,
+   "snapped": 14,
+   "automatic_confirmed": 14,
+   "pending": 11,
+   "exact_matches": 12,
+   "wrong_automatic": 2
+  }
+ ]
+}
