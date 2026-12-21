@@ -1,0 +1,9 @@
+layout: p07.png 2481x3509 deskew=true angle=0.150 notation=2 tab=0 unknown=4
+  system 0 UNKNOWN lines=7 pitch=19.0 linesY=666.5,686.0,704.5,723.5,743.0,761.5,780.5 band=619..828
+  system 1 UNKNOWN lines=7 pitch=19.0 linesY=1123.5,1143.0,1161.5,1180.5,1200.0,1219.0,1237.5 band=1076..1285
+  system 2 NOTATION lines=5 pitch=19.0 linesY=1619.5,1638.5,1657.5,1676.5,1695.5 band=1572..1743
+  system 3 NOTATION lines=6 pitch=19.0 linesY=2056.0,2076.0,2095.0,2114.0,2133.0,2152.0 band=2008..2200
+  system 4 UNKNOWN lines=8 pitch=19.0 linesY=2475.0,2494.0,2513.0,2532.5,2551.0,2570.0,2589.5,2608.5 band=2427..2656
+  system 5 UNKNOWN lines=10 pitch=19.0 linesY=2897.0,2915.5,2934.0,2953.0,2972.0,2991.0,3009.5,3028.5,3048.0,3067.0 band=2849..3115
+  warning: fragments_dropped:8
+  warning: unknown_systems:4

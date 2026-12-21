@@ -1,0 +1,35 @@
+
+score-lint solve
+────────────────
+  乐谱  /tmp/gs-quality/sueno/truth/truth-tuned.musicxml
+  曲目  Un sueño en la Floresta
+  小节  150
+  事件  2033（发声 1974，休止 56，纯延音终点 3）
+  速度  120.0 BPM（用于 tick→ms 换算）
+  耗时  解析 118.93 ms | 展开 5.76 ms | 求解 233.00 ms | 总 357.68 ms
+  候选  0 条
+
+无解事件 170 条（物理不可达，不是静默丢音）：
+  - linear 161 / n1-14-4：NO_STRING_FRET_COMBINATION
+  - linear 162 / n1-14-5：NO_STRING_FRET_COMBINATION
+  - linear 163 / n1-14-6：NO_STRING_FRET_COMBINATION
+  - linear 164 / n1-14-8：NO_STRING_FRET_COMBINATION
+  - linear 194 / n1-20-1：NO_STRING_FRET_COMBINATION
+  - linear 195 / n1-20-7：NO_STRING_FRET_COMBINATION
+  - linear 203 / n1-21-1：NO_STRING_FRET_COMBINATION
+  - linear 204 / n1-21-7：NO_STRING_FRET_COMBINATION
+  - linear 212 / n1-22-1：NO_STRING_FRET_COMBINATION
+  - linear 213 / n1-22-25：NO_STRING_FRET_COMBINATION
+  - linear 242 / n1-23-1：NO_STRING_FRET_COMBINATION
+  - linear 243 / n1-23-7：NO_STRING_FRET_COMBINATION
+  - linear 254 / n1-24-1：NO_STRING_FRET_COMBINATION
+  - linear 255 / n1-24-7：NO_STRING_FRET_COMBINATION
+  - linear 266 / n1-25-1：NO_STRING_FRET_COMBINATION
+  - linear 267 / n1-25-7：NO_STRING_FRET_COMBINATION
+  - linear 278 / n1-26-1：NO_STRING_FRET_COMBINATION
+  - linear 279 / n1-26-7：NO_STRING_FRET_COMBINATION
+  - linear 290 / n1-27-1：NO_STRING_FRET_COMBINATION
+  - linear 291 / n1-27-7：NO_STRING_FRET_COMBINATION
+  … 其余 150 条省略
+
+结果：失败（无解，未导出）
