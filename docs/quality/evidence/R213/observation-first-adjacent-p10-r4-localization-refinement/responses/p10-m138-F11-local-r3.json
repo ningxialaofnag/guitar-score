@@ -1,0 +1,21 @@
+{
+ "target": "p10-m138-F11-local",
+ "repeat": 3,
+ "prompt_sha256": "efb98cb606d6027f3113f828acc81fd644ab77f76607c7ead69e3db4b2774a96",
+ "image_sha256": [
+  "87d25b4c3957ac89b8acfa9cf6d721b78c4bddbbfe2ff9b935ff167eeb58e7a0",
+  "78e66d05c86c97d382ce7f16b49a33f43a996e4cf265ac7d2b72acf2a2e30f58"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为倾斜的实心符头，右侧连符干，下方有加线穿过，轮廓完整可辨。\"}",
+  "usage": {
+   "input_tokens": 234,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1408,
+   "output_tokens": 49,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.639
+ }
+}

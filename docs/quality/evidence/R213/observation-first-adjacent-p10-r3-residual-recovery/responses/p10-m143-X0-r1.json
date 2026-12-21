@@ -1,0 +1,21 @@
+{
+ "target": "p10-m143-X0",
+ "repeat": 1,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "a22263934ea978cedb3a2760e94a7e18a90574b1233c211a0df08f967d8966d2",
+  "271aa7caee7bb87e6fcdc1c2eea8c7cff1f96af791625d4a61202d3808692db4"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心菱形符头，位于谱线上方加线处，右侧连有向上符干，属独立印刷实心符头。\"}",
+  "usage": {
+   "input_tokens": 783,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 768,
+   "output_tokens": 54,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.691
+ }
+}

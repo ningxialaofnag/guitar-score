@@ -1,0 +1,21 @@
+{
+ "target": "p10-m142-F15",
+ "repeat": 1,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "dd177f92e8220a71d2000e97083322dd4c8a038ed85bd63d6ee45528faf3f145",
+  "3e39273b4b8d8373b56e59aaa62f17372db6ad1d936a5600f3aac974be4f01ed"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为实心符头，位于加线上，符干向上连接符梁，是独立印刷实心音符。\"}",
+  "usage": {
+   "input_tokens": 997,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 640,
+   "output_tokens": 49,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.716
+ }
+}

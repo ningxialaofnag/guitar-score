@@ -1,0 +1,21 @@
+{
+ "target": "p10-m141-F13-local",
+ "repeat": 2,
+ "prompt_sha256": "0adff3aaf8e5693de98c665cfedf9899c4677cb0cf05acb96313de090f7f3255",
+ "image_sha256": [
+  "5d9ca73adc7cc95794f60e284caeb093c6c131bd9d6d5a1fc46f29b2f24cb1da",
+  "c05a0bbe51214e3b7d09f65d9e266a247c20cce2a62a8e3d48b873d6aa38c0fe"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为倾斜的实心符头，底部有加线穿过，右侧连符干，属独立印刷实心音高符头。\"}",
+  "usage": {
+   "input_tokens": 134,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1406,
+   "output_tokens": 54,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.815
+ }
+}

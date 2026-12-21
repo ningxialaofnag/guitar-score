@@ -1,0 +1,21 @@
+{
+ "target": "p10-m138-F17-local",
+ "repeat": 1,
+ "prompt_sha256": "80f664ca3268c39718835ccf8d72d193668c8fbd30cea41f11c265a2af485269",
+ "image_sha256": [
+  "87d25b4c3957ac89b8acfa9cf6d721b78c4bddbbfe2ff9b935ff167eeb58e7a0",
+  "41dffc7080141b55459ee37fddb57d15a701424a2a389c404435d69918c8af08"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为倾斜的实心椭圆符头，右侧连有向上符干，下方有谱线，属独立印刷实心符头。\"}",
+  "usage": {
+   "input_tokens": 916,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 640,
+   "output_tokens": 54,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.633
+ }
+}

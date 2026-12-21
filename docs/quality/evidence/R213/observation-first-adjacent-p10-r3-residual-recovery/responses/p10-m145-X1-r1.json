@@ -1,0 +1,21 @@
+{
+ "target": "p10-m145-X1",
+ "repeat": 1,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "f16757379d7635a40b1c5ef3bad23879c65662e59d3cc991d270a0ee91fc0347",
+  "186b07442b84ee81c431a49f181c21b66687fcf9b92c667bd0ec3012b6bc48dd"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心符头，右侧连符干，下方有加线，属独立印刷实心音符。\"}",
+  "usage": {
+   "input_tokens": 809,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 768,
+   "output_tokens": 47,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.819
+ }
+}

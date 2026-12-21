@@ -1,0 +1,21 @@
+{
+ "target": "p10-m145-F18",
+ "repeat": 2,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "f16757379d7635a40b1c5ef3bad23879c65662e59d3cc991d270a0ee91fc0347",
+  "020f6b636b3a196c831008fd8192c04b502ec3c912f4e261a80b4537322d8ddb"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心菱形符头，位于五线谱最上方谱线上，右侧接向上符干，与图1中低音声部的实心符头一致。\"}",
+  "usage": {
+   "input_tokens": 147,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1664,
+   "output_tokens": 60,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.585
+ }
+}

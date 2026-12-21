@@ -1,0 +1,450 @@
+{
+ "run": "R213 observation-first next adjacent pages p04/p05, initial blind local-slice probe",
+ "scope": "printed pitched noteheads only; written pitch and explicit accidental; no durations/voices accepted as product output",
+ "model": "deepseek-flash",
+ "thinking": "disabled",
+ "key_fifths": 1,
+ "pages": [
+  "p10"
+ ],
+ "layout": {
+  "p10": {
+   "layout_json": "docs/quality/evidence/R213/runs/p10/autolayout.json",
+   "systems": 6,
+   "measures": 12
+  }
+ },
+ "truth_loaded_during_prediction": false,
+ "truth_scored_separately": true,
+ "measurement": {
+  "engine": "shape-first v2 with the final audited p02/p03 configuration",
+  "normal_filled_peak_min": 17.0,
+  "dummy_cost": 4.0,
+  "safe_staff_position_range": [
+   -12,
+   20
+  ],
+  "refine_normal_centroid": true,
+  "window_core_max_width": 450,
+  "window_overlap_px": 70,
+  "why_slices": "p04/p05 have variable measure widths, chords and ornamentation; no six-group assumption and no truth coordinates"
+ },
+ "automatic_totals": {
+  "model_reported": 326,
+  "measured": 319,
+  "deduped_away": 64,
+  "automatic": 254,
+  "pending_no_measurement": 7
+ },
+ "token_and_latency_usage_reported": {
+  "input_tokens": 43520,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 9456
+ },
+ "per_measure": [
+  {
+   "page": "p10",
+   "measure": 135,
+   "predicted": [
+    "C#4",
+    "E6",
+    "E6",
+    "E6",
+    "A#4",
+    "E6",
+    "E6",
+    "C#5",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C#5",
+    "G5",
+    "G5",
+    "G5",
+    "E4",
+    "G5",
+    "G5",
+    "G5"
+   ],
+   "stats": {
+    "model_reported": 26,
+    "measured": 26,
+    "deduped_away": 4,
+    "automatic": 22
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 136,
+   "predicted": [
+    "D3",
+    "B5",
+    "B5",
+    "B5",
+    "D4",
+    "B5",
+    "B5",
+    "B5",
+    "D5",
+    "B5",
+    "B5",
+    "B5",
+    "D4",
+    "B5",
+    "B5",
+    "B5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5"
+   ],
+   "stats": {
+    "model_reported": 30,
+    "measured": 30,
+    "deduped_away": 6,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 137,
+   "predicted": [
+    "A3",
+    "G3",
+    "G5",
+    "G5",
+    "G5",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "D4",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "D4",
+    "A5",
+    "A5",
+    "A5"
+   ],
+   "stats": {
+    "model_reported": 32,
+    "measured": 32,
+    "deduped_away": 8,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 138,
+   "predicted": [
+    "D3",
+    "B5",
+    "B5",
+    "A4",
+    "C5",
+    "B5",
+    "B5",
+    "B5",
+    "E5",
+    "B5",
+    "B5",
+    "B5",
+    "E#5",
+    "B5",
+    "B5",
+    "A5",
+    "A4",
+    "C5",
+    "A5",
+    "A5",
+    "A5"
+   ],
+   "stats": {
+    "model_reported": 25,
+    "pending_no_measurement": 1,
+    "measured": 24,
+    "deduped_away": 3,
+    "automatic": 21
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 139,
+   "predicted": [
+    "G3",
+    "G5",
+    "G5",
+    "G5",
+    "D4",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "D4",
+    "G5",
+    "G5",
+    "G5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5"
+   ],
+   "stats": {
+    "model_reported": 30,
+    "measured": 30,
+    "deduped_away": 6,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 140,
+   "predicted": [
+    "G3",
+    "G5",
+    "G5",
+    "G5",
+    "D4",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "D4",
+    "G5",
+    "G5",
+    "G5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5"
+   ],
+   "stats": {
+    "model_reported": 30,
+    "measured": 30,
+    "deduped_away": 6,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 141,
+   "predicted": [
+    "G3",
+    "B5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5",
+    "D5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "D5",
+    "B5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5"
+   ],
+   "stats": {
+    "model_reported": 29,
+    "measured": 28,
+    "pending_no_measurement": 1,
+    "deduped_away": 5,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 142,
+   "predicted": [
+    "G3",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "D5",
+    "D6",
+    "D6",
+    "D6",
+    "G5",
+    "D6",
+    "D6",
+    "D5",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6"
+   ],
+   "stats": {
+    "model_reported": 24,
+    "measured": 24,
+    "deduped_away": 2,
+    "automatic": 22
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 143,
+   "predicted": [
+    "G6",
+    "G6",
+    "G6",
+    "D5",
+    "G6",
+    "G6",
+    "G6",
+    "G6",
+    "G6",
+    "G6",
+    "G6",
+    "G6",
+    "G6",
+    "G5",
+    "G6",
+    "G6",
+    "G6",
+    "D5",
+    "G6",
+    "G6",
+    "G6"
+   ],
+   "stats": {
+    "model_reported": 31,
+    "measured": 29,
+    "pending_no_measurement": 2,
+    "deduped_away": 7,
+    "automatic": 21
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 144,
+   "predicted": [
+    "G3",
+    "B6",
+    "B6",
+    "B6",
+    "D5",
+    "B6",
+    "B6",
+    "B6",
+    "E5",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "D5",
+    "B6",
+    "B6",
+    "B6"
+   ],
+   "stats": {
+    "model_reported": 30,
+    "measured": 30,
+    "deduped_away": 8,
+    "automatic": 22
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 145,
+   "predicted": [
+    "G4",
+    "B6",
+    "B6",
+    "B6",
+    "D5",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "B6",
+    "D5",
+    "B6",
+    "B6",
+    "B6"
+   ],
+   "stats": {
+    "model_reported": 27,
+    "pending_no_measurement": 1,
+    "measured": 26,
+    "deduped_away": 5,
+    "automatic": 21
+   }
+  },
+  {
+   "page": "p10",
+   "measure": 146,
+   "predicted": [
+    "G4",
+    "D5",
+    "G3",
+    "G5",
+    "D4",
+    "B4"
+   ],
+   "stats": {
+    "model_reported": 12,
+    "pending_no_measurement": 2,
+    "measured": 10,
+    "deduped_away": 4,
+    "automatic": 6
+   }
+  }
+ ]
+}

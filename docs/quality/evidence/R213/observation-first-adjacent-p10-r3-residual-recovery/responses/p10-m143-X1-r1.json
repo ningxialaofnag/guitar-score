@@ -1,0 +1,21 @@
+{
+ "target": "p10-m143-X1",
+ "repeat": 1,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "a22263934ea978cedb3a2760e94a7e18a90574b1233c211a0df08f967d8966d2",
+  "8f5220cc1b1e78a5778253bfeefac2152140721d4e08126998b1cb6fdcd07e10"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心菱形符头，位于加线上，右侧连有向上符干，与图1中低音区实心菱形音符一致。\"}",
+  "usage": {
+   "input_tokens": 783,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 768,
+   "output_tokens": 55,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.926
+ }
+}

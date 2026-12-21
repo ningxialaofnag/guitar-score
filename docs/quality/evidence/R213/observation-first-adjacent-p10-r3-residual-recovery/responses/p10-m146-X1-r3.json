@@ -1,0 +1,21 @@
+{
+ "target": "p10-m146-X1",
+ "repeat": 3,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "9c75abcc361585c3ada3f4e3ff5f631092d4dc9a34baad114dee3821e63ed20f",
+  "443447b8b8fc775d90ae9276094b8e81e131898356d8f57629aa9d8a4a6dfc75"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为加线间被符干穿过的黑色块状符号，左侧有竖笔、右侧有附点，与图1上方调号/变音记号区域对应，非独立音高符头。\"}",
+  "usage": {
+   "input_tokens": 151,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 768,
+   "output_tokens": 67,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.645
+ }
+}

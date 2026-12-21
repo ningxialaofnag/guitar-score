@@ -1,0 +1,21 @@
+{
+ "target": "p10-m137-F176",
+ "repeat": 3,
+ "prompt_sha256": "01a2dde37a25521e7ddc265d52935e85001557a33b507ca174e3c7acc347f25f",
+ "image_sha256": [
+  "7b496a501e1fb888b79562c8d80fa363323d6ee71bb7b309ec13f9b1f54eac15",
+  "9471282311f8bd4a4164e7c566eb6bd4df3cedd1790e303fe7c8d316ef061c46"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_hollow_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"目标为带符干的空心符头，位于加线下方，右侧有附点，左侧邻近指法0。\"}",
+  "usage": {
+   "input_tokens": 186,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 48,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.641
+ }
+}

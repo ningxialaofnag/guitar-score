@@ -1,0 +1,21 @@
+{
+ "target": "p10-m137-F0",
+ "repeat": 2,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "7b496a501e1fb888b79562c8d80fa363323d6ee71bb7b309ec13f9b1f54eac15",
+  "01d65153d38bdd3d3aaf47b36f51b71a126a79bd8e39c6225cea376b3143c8c3"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"0\",\"uncertain\":false,\"note\":\"中心处为细长空心椭圆状手写数字0，位于谱线下方、邻近实心符头左侧，无符干相连，与图1中该处指法0一致。\"}",
+  "usage": {
+   "input_tokens": 151,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1408,
+   "output_tokens": 63,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.811
+ }
+}

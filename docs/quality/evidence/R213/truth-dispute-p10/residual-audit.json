@@ -1,0 +1,297 @@
+{
+ "date": "2026-12-22",
+ "scope": "R213 p10 printed pitched-notehead pitch/spelling multiset only: 272 unique printed heads, 12 physical measures m135-146; no duration/voice/onset/order or production acceptance",
+ "baseline": {
+  "prediction": "docs/quality/evidence/R213/observation-first-adjacent-p10-r2-key-aware-replay/prediction.json",
+  "prediction_sha256": "f0dcee98cd177f371391dfb752993403386347953aa26ef3fc64a1e6d80ce2d2",
+  "scorecard": "docs/quality/evidence/R213/truth-dispute-p10/scorecard.json",
+  "physical_unique": {
+   "truth": 272,
+   "predicted": 254,
+   "exact_matches": 250,
+   "coverage_percent": 91.91,
+   "automatic_precision_percent": 98.43,
+   "wrong_automatic_or_extra": 4,
+   "unmatched_truth": 22
+  },
+  "nonperfect_measures": 9,
+  "nonperfect_measure_ids": [
+   135,
+   137,
+   138,
+   141,
+   142,
+   143,
+   144,
+   145,
+   146
+  ],
+  "perfect_measure_ids": [
+   136,
+   139,
+   140
+  ]
+ },
+ "wrong_or_extra_automatic_predictions": {
+  "scored_count": 4,
+  "by_measure": {
+   "137": [
+    "A3"
+   ],
+   "138": [
+    "A4",
+    "A4"
+   ],
+   "144": [
+    "E5"
+   ]
+  },
+  "categories": [
+   {
+    "cause": "kind-incompatible assignment of model filled reports to hollow white negative spaces (D-039 recurrence on p10)",
+    "affected_predictions": 3,
+    "cases": [
+     {
+      "measure": 138,
+      "candidate": "H1",
+      "baseline_pitch": "A4",
+      "r3_votes": [
+       "handwritten_fingering",
+       "handwritten_fingering",
+       "handwritten_fingering"
+      ],
+      "r3_resolution": "screened; tight r4 detail had been distracted, r3 broad detail identified handwritten digit 1"
+     },
+     {
+      "measure": 138,
+      "candidate": "H2",
+      "baseline_pitch": "A4",
+      "r3_votes": [
+       "handwritten_fingering",
+       "handwritten_fingering",
+       "handwritten_fingering"
+      ],
+      "r3_resolution": "screened as handwritten digit 1"
+     },
+     {
+      "measure": 144,
+      "candidate": "H1",
+      "baseline_pitch": "E5",
+      "r3_result": "split 1 handwritten_fingering / 2 printed_filled_notehead so not applied",
+      "r4_votes": [
+       "blank_gap_not_symbol",
+       "blank_gap_not_symbol",
+       "blank_gap_not_symbol"
+      ],
+      "r4_resolution": "screened as white gap between stems"
+     }
+    ]
+   },
+   {
+    "cause": "tiny filled distance-peak candidate on the dark rim of the same hollow G3 head H4",
+    "affected_predictions": 1,
+    "case": {
+     "measure": 137,
+     "candidate": "F176",
+     "baseline_pitch": "A3",
+     "same_hollow_id": "H4",
+     "same_hollow_pitch": "G3",
+     "center_distance_px": 16.824,
+     "r3_votes": [
+      "printed_hollow_notehead",
+      "printed_hollow_notehead",
+      "printed_hollow_notehead"
+     ],
+     "r4_resolution": "screened as duplicate fragment of the already counted hollow H4; kept H4 G3"
+    }
+   }
+  ]
+ },
+ "missing_true_printed_heads_at_baseline": {
+  "positional_count": 22,
+  "by_measure": {
+   "135": [
+    "E6",
+    "E6"
+   ],
+   "137": [
+    "D4"
+   ],
+   "138": [
+    "B5",
+    "B5",
+    "F#5",
+    "A5",
+    "A5"
+   ],
+   "141": [
+    "B5"
+   ],
+   "142": [
+    "D6",
+    "D6"
+   ],
+   "143": [
+    "G3",
+    "G5",
+    "B5"
+   ],
+   "144": [
+    "G5",
+    "G5",
+    "B5"
+   ],
+   "145": [
+    "G5",
+    "G5",
+    "B5"
+   ],
+   "146": [
+    "B6",
+    "B5"
+   ]
+  },
+  "categories": [
+   {
+    "cause": "ordinary filled pixel candidate already existed but was unclaimed by coarse reports",
+    "count": 11,
+    "ids": [
+     "p10 m135 F22",
+     "p10 m135 F19",
+     "p10 m137 F0",
+     "p10 m138 F9",
+     "p10 m138 F11",
+     "p10 m138 F22",
+     "p10 m138 F17",
+     "p10 m138 F21",
+     "p10 m141 F13",
+     "p10 m142 F14",
+     "p10 m142 F15"
+    ],
+    "resolution": "fresh 3/3 printed_filled_notehead: 7 in r3; 4 after tighter r4 crops that excluded adjacent handwritten digits"
+   },
+   {
+    "cause": "compact diamond-core filled candidate already existed but was unclaimed",
+    "count": 3,
+    "ids": [
+     "p10 m144 F21",
+     "p10 m144 F22",
+     "p10 m145 F18"
+    ],
+    "resolution": "fresh 3/3 printed_filled_notehead in r3"
+   },
+   {
+    "cause": "filled diamond head whose thick core joins a stem, excluded by the frozen compact-diamond detector bounds",
+    "count": 7,
+    "ids": [
+     "p10 m143 X0",
+     "p10 m143 X1",
+     "p10 m144 X0",
+     "p10 m145 X0",
+     "p10 m145 X1",
+     "p10 m146 X0",
+     "p10 m146 X1"
+    ],
+    "resolution": "centre measured only locally from the maximum distance-transform peak in an audited +-30 px gap; r3 admitted six after 3/3 printed_filled_notehead; X1 was split 2/3 in r3 and r4 and admitted only after r5 isolated 8x detail gave 3/3"
+   },
+   {
+    "cause": "measured hollow candidate existed but model raw marked it uncertain",
+    "count": 1,
+    "ids": [
+     "p10 m143 H2"
+    ],
+    "resolution": "r3 broad detail split 1 printed_hollow / 2 digit0; r4 tighter crop excluding adjacent 0 gave 3/3 printed_hollow_notehead and released G3"
+   }
+  ],
+  "pending_reports_without_shape_candidate_at_baseline": 7,
+  "pending_note": "The seven frozen pending coarse reports were not auto-admitted. Missing heads were recovered from explicit pixel candidates or locally measured shape evidence, then only by 3/3 parsed confident identical classification; no report alone added a pitch."
+ },
+ "recovery_stages": [
+  {
+   "stage": "r3",
+   "directory": "docs/quality/evidence/R213/observation-first-adjacent-p10-r3-residual-recovery",
+   "network_calls": 78,
+   "usage": {
+    "input_tokens": 38494,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 82904,
+    "output_tokens": 4302
+   },
+   "latency_s": 67.109,
+   "predicted_sha256": "6776182796b28d0f30841ad7b8fd28c9f036cc949790c18b6b9ae7ee6312ebbc",
+   "final_automatic": 268,
+   "score_physical": {
+    "truth": 272,
+    "predicted": 268,
+    "exact_matches": 266,
+    "coverage_percent": 97.79,
+    "automatic_precision_percent": 99.25,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 6
+   },
+   "nonperfect_measures": [
+    137,
+    138,
+    141,
+    143,
+    146
+   ]
+  },
+  {
+   "stage": "r4",
+   "directory": "docs/quality/evidence/R213/observation-first-adjacent-p10-r4-localization-refinement",
+   "network_calls": 21,
+   "usage": {
+    "input_tokens": 9031,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 22652,
+    "output_tokens": 1096
+   },
+   "latency_s": 22.732,
+   "predicted_sha256": "84482a695e350214b928c352f64bdbaa36cfdd9d829d57446fdcd013257aa1c5",
+   "final_automatic": 271,
+   "score_physical": {
+    "truth": 272,
+    "predicted": 271,
+    "exact_matches": 271,
+    "coverage_percent": 99.63,
+    "automatic_precision_percent": 100.0,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   },
+   "nonperfect_measures": [
+    146
+   ]
+  },
+  {
+   "stage": "r5",
+   "directory": "docs/quality/evidence/R213/observation-first-adjacent-p10-r5-column-disambiguation",
+   "network_calls": 3,
+   "usage": {
+    "input_tokens": 1206,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1920,
+    "output_tokens": 170
+   },
+   "latency_s": 4.696,
+   "predicted_sha256": "9079e640909f1900ab655d719813f227649fa1181418dfbf8bd38e14fa89965f",
+   "final_automatic": 272,
+   "score_physical": {
+    "truth": 272,
+    "predicted": 272,
+    "exact_matches": 272,
+    "coverage_percent": 100.0,
+    "automatic_precision_percent": 100.0,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "nonperfect_measures": []
+  }
+ ],
+ "limitations": [
+  "This is an audit-guided recovery result on the same p10 images, not a new blind page score. The frozen blind baseline 250/272=91.91% remains reported separately.",
+  "Scope is written-pitch/spelling multiset of printed pitched heads only; no durations, voices, onset/order, harmonic semantics or production acceptance.",
+  "Canonical truth.musicxml/page-map is unchanged; its p10 allocation conflicts with the printed page and is registered as D-040 for later adjudication.",
+  "D-039 and D-041 are registered only; neither the candidate association nor the candidate detector was modified."
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "run": "R213 p10 r5 isolated-diamond disambiguation",
+ "base": "docs/quality/evidence/R213/observation-first-adjacent-p10-r4-localization-refinement/prediction.json",
+ "base_sha256": "84482a695e350214b928c352f64bdbaa36cfdd9d829d57446fdcd013257aa1c5",
+ "out": "docs/quality/evidence/R213/observation-first-adjacent-p10-r5-column-disambiguation",
+ "network_calls": 3,
+ "usage": {
+  "input_tokens": 1206,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 1920,
+  "output_tokens": 170
+ },
+ "latency_s": 4.696,
+ "per_read": [
+  {
+   "target_class": "printed_filled_notehead",
+   "uncertain": false,
+   "digit": null,
+   "note": "归一化中心处为被符干与加线穿过的实心符头，轮廓呈倾斜实心块，右侧可见附点，属独立印刷实心音高符头。"
+  },
+  {
+   "target_class": "printed_filled_notehead",
+   "uncertain": false,
+   "digit": null,
+   "note": "归一化中心处为实心菱形符头，被竖直符干穿过，右侧可见附点；与图1左侧实心菱形符头一致。"
+  },
+  {
+   "target_class": "printed_filled_notehead",
+   "uncertain": false,
+   "digit": null,
+   "note": "中心处为实心菱形符头，被竖直符干穿过，右侧有附点，属独立印刷音高符头。"
+  }
+ ],
+ "labels_per_read": [
+  "printed_filled_notehead",
+  "printed_filled_notehead",
+  "printed_filled_notehead"
+ ],
+ "unanimous_confident": true,
+ "applied": true,
+ "verdict": "printed_filled_notehead",
+ "change": "admit hidden stem-joined diamond candidate X1 in m146",
+ "final_automatic": 272
+}

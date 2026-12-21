@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "0433246bdb2117c1bff46f76244dafb917dbf2bc5b0c5f71e59be50e3eb67384",
+ "image_sha256": "5f2715ee65b7afd078e694aaf98228ba382dc9d633f71e03d2ec7b623f9bef25",
+ "response": {
+  "text": "{\"measure\":141,\"part\":4,\"notes\":[{\"x\":0.09,\"y\":0.322,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.203,\"y\":0.319,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.296,\"y\":0.326,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.402,\"y\":0.326,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.614,\"y\":0.486,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.721,\"y\":0.326,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.816,\"y\":0.316,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.987,\"y\":0.32,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"最右侧符头在图像右边缘被截断，仅左侧部分可见，属于边缘不完整符头\"}]}",
+  "usage": {
+   "input_tokens": 732,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 249,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.958
+ }
+}

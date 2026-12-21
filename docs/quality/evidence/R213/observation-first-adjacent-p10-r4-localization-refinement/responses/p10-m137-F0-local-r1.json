@@ -1,0 +1,21 @@
+{
+ "target": "p10-m137-F0-local",
+ "repeat": 1,
+ "prompt_sha256": "23537e674ada640ee4e9219f9b1b344070270c2cb9c5d567bc82ecf993187131",
+ "image_sha256": [
+  "7b496a501e1fb888b79562c8d80fa363323d6ee71bb7b309ec13f9b1f54eac15",
+  "d7c80c523057d6539cc5e1aa7084b1e30aa41264aa02e8c31c9d66513fde55de"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为倾斜的实心符头，被谱线穿过，符干向下，轮廓完整可辨。\"}",
+  "usage": {
+   "input_tokens": 937,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 512,
+   "output_tokens": 47,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 2.38
+ }
+}

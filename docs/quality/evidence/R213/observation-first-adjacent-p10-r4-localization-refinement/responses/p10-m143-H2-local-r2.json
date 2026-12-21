@@ -1,0 +1,21 @@
+{
+ "target": "p10-m143-H2-local",
+ "repeat": 2,
+ "prompt_sha256": "acfdba81f1a2ac4bdb18c25cf36f0687e55c1917a9f807059ca9a2907a6afcce",
+ "image_sha256": [
+  "a22263934ea978cedb3a2760e94a7e18a90574b1233c211a0df08f967d8966d2",
+  "125d04609f110f41e8af41981e5decc4bd9f0b458c82ce94b1df21e844837148"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_hollow_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为独立印刷空心符头，呈倾斜椭圆，被符干穿过，周围可见加线。\"}",
+  "usage": {
+   "input_tokens": 207,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1408,
+   "output_tokens": 46,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.928
+ }
+}

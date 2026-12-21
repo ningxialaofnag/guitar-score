@@ -1,0 +1,21 @@
+{
+ "target": "p10-m142-F14",
+ "repeat": 3,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "dd177f92e8220a71d2000e97083322dd4c8a038ed85bd63d6ee45528faf3f145",
+  "eba53da3f4420c53b78148bb8b86447c4d57790b903e5ee90e849dcdede841d9"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为实心椭圆符头，右侧连有向上符干，下方有加线，属独立印刷实心音符。\"}",
+  "usage": {
+   "input_tokens": 229,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1408,
+   "output_tokens": 51,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.659
+ }
+}

@@ -1,0 +1,349 @@
+{
+ "run": "R213 p10 r4 tighter localization refinement",
+ "base": "docs/quality/evidence/R213/observation-first-adjacent-p10-r3-residual-recovery/prediction.json",
+ "base_sha256": "6776182796b28d0f30841ad7b8fd28c9f036cc949790c18b6b9ae7ee6312ebbc",
+ "out": "docs/quality/evidence/R213/observation-first-adjacent-p10-r4-localization-refinement",
+ "network_calls": 21,
+ "usage": {
+  "input_tokens": 9031,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 22652,
+  "output_tokens": 1096
+ },
+ "latency_s": 22.732,
+ "targets_count": 7,
+ "votes": [
+  {
+   "name": "p10-m137-F0-local",
+   "role": "admit",
+   "measure": 137,
+   "candidate_id": "F0",
+   "per_read": [
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心符头，被谱线穿过，符干向下，轮廓完整可辨。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心符头，被谱线穿过，符干向下，轮廓完整可辨。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心椭圆符头，被谱线穿过，符干向下，轮廓完整可辨。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_filled_notehead",
+   "apply": "admit_existing_candidate_tight_localization"
+  },
+  {
+   "name": "p10-m138-F11-local",
+   "role": "admit",
+   "measure": 138,
+   "candidate_id": "F11",
+   "per_read": [
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜实心符头，右侧连符干，下方有加线穿过，轮廓完整可辨。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心符头，右侧接符干，下方有加线穿过，轮廓完整可辨。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心符头，右侧连符干，下方有加线穿过，轮廓完整可辨。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_filled_notehead",
+   "apply": "admit_existing_candidate_tight_localization"
+  },
+  {
+   "name": "p10-m138-F17-local",
+   "role": "admit",
+   "measure": 138,
+   "candidate_id": "F17",
+   "per_read": [
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心椭圆符头，右侧连有向上符干，下方有谱线，属独立印刷实心符头。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心椭圆符头，右侧连有向上符干，左右有短加线穿过，是独立印刷实心符头。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心椭圆符头，右侧连有向上符干，左右有短加线穿过，是独立印刷实心符头。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_filled_notehead",
+   "apply": "admit_existing_candidate_tight_localization"
+  },
+  {
+   "name": "p10-m141-F13-local",
+   "role": "admit",
+   "measure": 141,
+   "candidate_id": "F13",
+   "per_read": [
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心符头，底部有加线穿过，右侧连符干，属独立印刷实心音高符头。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心符头，底部有加线穿过，右侧连符干，属独立印刷实心音高符头。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为倾斜的实心符头，底部有加线穿过，右侧连符干，属独立印刷实心音高符头。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_filled_notehead",
+   "apply": "admit_existing_candidate_tight_localization"
+  },
+  {
+   "name": "p10-m143-H2-local",
+   "role": "resolve",
+   "measure": 143,
+   "candidate_id": "H2",
+   "per_read": [
+    {
+     "target_class": "printed_hollow_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为被符干穿过的空心符头，轮廓呈闭合白心，位于下方加线附近。"
+    },
+    {
+     "target_class": "printed_hollow_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为独立印刷空心符头，呈倾斜椭圆，被符干穿过，周围可见加线。"
+    },
+    {
+     "target_class": "printed_hollow_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为被加线穿过的空心符头，轮廓独立，属印刷空心音符头。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_hollow_notehead",
+    "printed_hollow_notehead",
+    "printed_hollow_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_hollow_notehead",
+   "apply": "resolve_uncertain_hollow"
+  },
+  {
+   "name": "p10-m144-H1-gap",
+   "role": "screen",
+   "measure": 144,
+   "candidate_id": "H1",
+   "per_read": [
+    {
+     "target_class": "blank_gap_not_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为两条竖向符干之间的白色空隙，上下由横向符梁/谱线围成，无独立符头或符号墨迹。"
+    },
+    {
+     "target_class": "blank_gap_not_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "归一化中心位于两条竖向符干之间的空白区域，上下为横向符梁/谱线，未见独立符头或手写笔画。"
+    },
+    {
+     "target_class": "blank_gap_not_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为两条竖向符干之间的白色空隙，上下由横向符梁/谱线围成，无独立符头或符号墨迹。"
+    }
+   ],
+   "labels_per_read": [
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "blank_gap_not_symbol",
+   "apply": "screen_nonpitched_or_duplicate_fragment"
+  },
+  {
+   "name": "p10-m146-X1-local",
+   "role": "admit",
+   "measure": 146,
+   "candidate_id": "X1",
+   "per_read": [
+    {
+     "target_class": "other_nonpitched_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "目标处为夹在两条短横线之间的实心菱形块，右侧有附点，被竖线穿过，呈变音号/记号形态，非独立音高符头。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "中心处为被加线穿过的实心菱形符头，右侧有附点，左侧为手写指法1，属独立印刷实心符头。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "归一化中心处为被加线/符干穿过的实心菱形符头，左侧有手写指法1，右侧有附点，轮廓可辨为独立音高符头。"
+    }
+   ],
+   "labels_per_read": [
+    "other_nonpitched_symbol",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": false,
+   "admitted": false,
+   "verdict": null
+  }
+ ],
+ "changes": [
+  {
+   "name": "p10-m137-F0-local",
+   "measure": 137,
+   "candidate_id": "F0",
+   "change": "admit_existing_candidate_tight_localization",
+   "verdict": "printed_filled_notehead",
+   "votes": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ]
+  },
+  {
+   "name": "p10-m138-F11-local",
+   "measure": 138,
+   "candidate_id": "F11",
+   "change": "admit_existing_candidate_tight_localization",
+   "verdict": "printed_filled_notehead",
+   "votes": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ]
+  },
+  {
+   "name": "p10-m138-F17-local",
+   "measure": 138,
+   "candidate_id": "F17",
+   "change": "admit_existing_candidate_tight_localization",
+   "verdict": "printed_filled_notehead",
+   "votes": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ]
+  },
+  {
+   "name": "p10-m141-F13-local",
+   "measure": 141,
+   "candidate_id": "F13",
+   "change": "admit_existing_candidate_tight_localization",
+   "verdict": "printed_filled_notehead",
+   "votes": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ]
+  },
+  {
+   "name": "p10-m143-H2-local",
+   "measure": 143,
+   "candidate_id": "H2",
+   "change": "resolve_uncertain_hollow",
+   "verdict": "printed_hollow_notehead",
+   "votes": [
+    "printed_hollow_notehead",
+    "printed_hollow_notehead",
+    "printed_hollow_notehead"
+   ]
+  },
+  {
+   "name": "p10-m144-H1-gap",
+   "measure": 144,
+   "candidate_id": "H1",
+   "change": "screen_nonpitched_or_duplicate_fragment",
+   "verdict": "blank_gap_not_symbol",
+   "votes": [
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol"
+   ]
+  },
+  {
+   "name": "p10-m137-F176-duplicate-fragment",
+   "measure": 137,
+   "candidate_id": "F176",
+   "change": "screen_duplicate_fragment",
+   "verdict": "same_head_as_existing_H4",
+   "votes": [
+    "printed_hollow_notehead",
+    "printed_hollow_notehead",
+    "printed_hollow_notehead"
+   ],
+   "center_distance_px": 16.824
+  }
+ ],
+ "final_automatic": 271
+}

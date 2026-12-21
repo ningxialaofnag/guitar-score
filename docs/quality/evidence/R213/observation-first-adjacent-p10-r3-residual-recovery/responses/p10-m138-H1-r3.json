@@ -1,0 +1,21 @@
+{
+ "target": "p10-m138-H1",
+ "repeat": 3,
+ "prompt_sha256": "2afeba3696ad95e35a3f0c19f280dd8ece73858ad04c4d3879bf11739f7d7947",
+ "image_sha256": [
+  "87d25b4c3957ac89b8acfa9cf6d721b78c4bddbbfe2ff9b935ff167eeb58e7a0",
+  "7b93808541a95ef306cc5938c173eeda5a8097f475583c5a1f1e5a53d88d1254"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"1\",\"uncertain\":false,\"note\":\"目标处为一条竖直手写笔画，位于谱线间、紧邻右侧实心符头，与图1中该处指法数字1对应。\"}",
+  "usage": {
+   "input_tokens": 166,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 56,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.022
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "target": "p10-m144-X0",
+ "repeat": 3,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "dfead60a3528c64f007a8ce8352f28cdc260090bfe45f292f6f3670b773f3a55",
+  "dce268f4023f493c3b2c814736202cb1fa7c244fcd1aa9ebab3c9d80f5035e66"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心菱形符头，位于加线下方，右侧连向上符干，下方连向下符干，属独立印刷实心符头。\"}",
+  "usage": {
+   "input_tokens": 215,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 56,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.697
+ }
+}

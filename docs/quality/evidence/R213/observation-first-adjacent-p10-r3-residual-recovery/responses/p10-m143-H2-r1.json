@@ -1,0 +1,21 @@
+{
+ "target": "p10-m143-H2",
+ "repeat": 1,
+ "prompt_sha256": "9fba4d615da34633d5b259fdc4293f5f5913f8446044cda64ba5e79bd50fa6c8",
+ "image_sha256": [
+  "a22263934ea978cedb3a2760e94a7e18a90574b1233c211a0df08f967d8966d2",
+  "13959d662a5474e44e7fa4dffccf0e311da86381405be1b2feadb960540b2775"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_hollow_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"图2中心为带符干和右侧附点的空心符头，位于加线下方，与图1低音附点二分音符对应。\"}",
+  "usage": {
+   "input_tokens": 1551,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 54,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.926
+ }
+}

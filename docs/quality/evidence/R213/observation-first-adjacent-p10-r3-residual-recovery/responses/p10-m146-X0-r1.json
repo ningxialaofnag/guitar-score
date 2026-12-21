@@ -1,0 +1,21 @@
+{
+ "target": "p10-m146-X0",
+ "repeat": 1,
+ "prompt_sha256": "c0e05dbed45a492335be4321ea97ef21e614ed45969cdb6f717da1b4481958e8",
+ "image_sha256": [
+  "9c75abcc361585c3ada3f4e3ff5f631092d4dc9a34baad114dee3821e63ed20f",
+  "3f323ff9ed0e9dac4e5dca85c208b7eec67932b3aa034f1252057d8fc4c8b2d5"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"图2中心为实心菱形符头，左侧紧邻印刷数字4，右侧有附点，下方有加线，符干向下延伸，属独立实心菱形符头。\"}",
+  "usage": {
+   "input_tokens": 941,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 63,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.938
+ }
+}

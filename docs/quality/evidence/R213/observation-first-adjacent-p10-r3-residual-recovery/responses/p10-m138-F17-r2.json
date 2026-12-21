@@ -1,0 +1,21 @@
+{
+ "target": "p10-m138-F17",
+ "repeat": 2,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "87d25b4c3957ac89b8acfa9cf6d721b78c4bddbbfe2ff9b935ff167eeb58e7a0",
+  "48e1eb67e650b8e6f1b61313a99a216db122b975f3ae3d7308b010f51dee9147"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"1\",\"uncertain\":false,\"note\":\"图2中心为竖直手写数字1，位于符梁下方、加线符头上方，与图1对应位置的指法1一致。\"}",
+  "usage": {
+   "input_tokens": 134,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1532,
+   "output_tokens": 53,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.65
+ }
+}

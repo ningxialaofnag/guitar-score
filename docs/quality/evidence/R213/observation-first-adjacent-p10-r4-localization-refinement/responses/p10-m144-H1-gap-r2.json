@@ -1,0 +1,21 @@
+{
+ "target": "p10-m144-H1-gap",
+ "repeat": 2,
+ "prompt_sha256": "b897b08b8da533771d05bdcde4dc6136bc430c2d9543695343abc6a2561662c7",
+ "image_sha256": [
+  "dfead60a3528c64f007a8ce8352f28cdc260090bfe45f292f6f3670b773f3a55",
+  "efc94df53cc9882523cb7a0d8935f71e3456f899e24a96dd6b49b54c31274ef5"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"blank_gap_not_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"归一化中心位于两条竖向符干之间的空白区域，上下为横向符梁/谱线，未见独立符头或手写笔画。\"}",
+  "usage": {
+   "input_tokens": 150,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1408,
+   "output_tokens": 52,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.541
+ }
+}

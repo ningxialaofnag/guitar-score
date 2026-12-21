@@ -1788,5 +1788,179 @@ class NextAdjacentP08P09TruthReindexTest(unittest.TestCase):
             )
 
 
+class NextAdjacentP10TruthAndRecoveryTest(unittest.TestCase):
+    def _read(self, relative: str):
+        return json.loads((ROOT / relative).read_text(encoding="utf-8"))
+
+    def test_p10_two_isolated_readers_and_printed_truth_are_frozen(self):
+        overlay = self._read(
+            "docs/quality/evidence/R213/truth-dispute-p10/print-literal-p10.json"
+        )
+        physical = overlay["physical_by_measure"]
+        self.assertEqual(sorted(map(int, physical)), list(range(135, 147)))
+        self.assertEqual(
+            [len(physical[str(i)]) for i in range(135, 147)],
+            [24] * 11 + [8],
+        )
+        self.assertEqual(sum(map(len, physical.values())), 272)
+        self.assertEqual(
+            overlay["page_boundary_finding"]["p10_printed_starts"],
+            [135, 137, 139, 141, 143, 145],
+        )
+        self.assertTrue(overlay["page_boundary_finding"]["auto_layout_matches_print"])
+        self.assertNotIn("147", physical)
+        a = self._read(
+            "docs/quality/evidence/R213/truth-dispute-p10/arbiter-p10-a.json"
+        )
+        b = self._read(
+            "docs/quality/evidence/R213/truth-dispute-p10/arbiter-p10-b.json"
+        )
+        self.assertEqual(a["uncertainties"], [])
+        self.assertEqual(b["uncertainties"], [])
+        self.assertEqual(
+            [m["pitches"] for m in a["measures"]],
+            [m["pitches"] for m in b["measures"]],
+        )
+        self.assertEqual([m["measure"] for m in a["measures"]], list(range(135, 147)))
+
+    def test_p10_frozen_blind_baseline_has_no_retroactive_cleanup(self):
+        r1 = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r1/prediction.json"
+        )
+        r2 = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r2-key-aware-replay/prediction.json"
+        )
+        self.assertEqual(len(r1["records"]), 12)
+        self.assertEqual([int(r["measure"]) for r in r1["records"]], list(range(135, 147)))
+        self.assertTrue(all(int(r["key_fifths"]) == 1 for r in r2["records"]))
+        self.assertTrue(
+            all(a["predicted"] == b["predicted"] for a, b in zip(r1["records"], r2["records"]))
+        )
+        self.assertEqual(sum(len(r["predicted"]) for r in r2["records"]), 254)
+        score = self._read(
+            "docs/quality/evidence/R213/truth-dispute-p10/scorecard.json"
+        )
+        p = score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (
+                p["truth"], p["predicted"], p["exact_matches"],
+                p["wrong_automatic_or_extra"], p["unmatched_truth"],
+            ),
+            (272, 254, 250, 4, 22),
+        )
+
+    def test_p10_r3_vote_gated_recovery_and_rejections_are_replayable(self):
+        summary = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r3-residual-recovery/summary.json"
+        )
+        self.assertEqual(summary["targets_count"], 26)
+        self.assertEqual(summary["network_calls"], 78)
+        self.assertEqual(summary["final_automatic"], 268)
+        self.assertEqual(summary["targets_with_local_measurement"], 7)
+        self.assertEqual(sum(v["admitted"] for v in summary["votes"]), 18)
+        self.assertEqual(
+            {v["name"] for v in summary["votes"] if not v["admitted"]},
+            {
+                "p10-m137-F0", "p10-m138-F11", "p10-m138-F17",
+                "p10-m141-F13", "p10-m137-F176", "p10-m143-H2",
+                "p10-m144-H1", "p10-m146-X1",
+            },
+        )
+        self.assertEqual(
+            Counter(c["change"] for c in summary["changes"]),
+            {
+                "admit_existing_candidate": 10,
+                "admit_locally_measured_hidden_candidate": 6,
+                "screen_nonpitched_or_duplicate_fragment": 2,
+            },
+        )
+        for vote in summary["votes"]:
+            if vote["admitted"]:
+                self.assertEqual(len(vote["labels_per_read"]), 3)
+                self.assertEqual(len(set(vote["labels_per_read"])), 1)
+        r3 = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r3-residual-recovery/prediction.json"
+        )
+        self.assertEqual(sum(len(r["predicted"]) for r in r3["records"]), 268)
+        by = {int(r["measure"]): r for r in r3["records"]}
+        self.assertEqual(
+            next(n for n in by[146]["notes"] if n.get("candidate_id") == "X0")["pitch"],
+            "B6",
+        )
+        self.assertFalse(
+            any(n.get("candidate_id") == "X1" for n in by[146]["notes"])
+        )
+        score = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r3-residual-recovery/scorecard.json"
+        )
+        p = score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (
+                p["truth"], p["predicted"], p["exact_matches"],
+                p["wrong_automatic_or_extra"], p["unmatched_truth"],
+            ),
+            (272, 268, 266, 2, 6),
+        )
+
+    def test_p10_r4_and_r5_close_272_without_overriding_split_vote(self):
+        r4s = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r4-localization-refinement/summary.json"
+        )
+        self.assertEqual(r4s["targets_count"], 7)
+        self.assertEqual(r4s["network_calls"], 21)
+        self.assertEqual(r4s["final_automatic"], 271)
+        self.assertEqual(sum(v["admitted"] for v in r4s["votes"]), 6)
+        self.assertEqual(
+            [v["name"] for v in r4s["votes"] if not v["admitted"]],
+            ["p10-m146-X1-local"],
+        )
+        self.assertEqual(
+            Counter(c["change"] for c in r4s["changes"]),
+            {
+                "admit_existing_candidate_tight_localization": 4,
+                "resolve_uncertain_hollow": 1,
+                "screen_nonpitched_or_duplicate_fragment": 1,
+                "screen_duplicate_fragment": 1,
+            },
+        )
+        r4score = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r4-localization-refinement/scorecard.json"
+        )
+        p4 = r4score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (p4["truth"], p4["predicted"], p4["exact_matches"], p4["unmatched_truth"]),
+            (272, 271, 271, 1),
+        )
+        r5s = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r5-column-disambiguation/summary.json"
+        )
+        self.assertEqual(r5s["network_calls"], 3)
+        self.assertTrue(r5s["applied"])
+        self.assertEqual(r5s["labels_per_read"], ["printed_filled_notehead"] * 3)
+        self.assertEqual(r5s["final_automatic"], 272)
+        r5 = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r5-column-disambiguation/prediction.json"
+        )
+        self.assertEqual(sum(len(r["predicted"]) for r in r5["records"]), 272)
+        self.assertEqual(
+            len(next(r for r in r5["records"] if int(r["measure"]) == 146)["predicted"]), 8
+        )
+        r5score = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p10-r5-column-disambiguation/scorecard.json"
+        )
+        p5 = r5score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (
+                p5["truth"], p5["predicted"], p5["exact_matches"],
+                p5["wrong_automatic_or_extra"], p5["unmatched_truth"],
+            ),
+            (272, 272, 272, 0, 0),
+        )
+        self.assertTrue(
+            all(r["score_physical"]["exact_matches"] == 24 for r in r5score["per_measure"][:11])
+        )
+        self.assertEqual(r5score["per_measure"][-1]["score_physical"]["exact_matches"], 8)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

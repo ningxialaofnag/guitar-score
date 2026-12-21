@@ -1,0 +1,21 @@
+{
+ "target": "p10-m146-X1-isolated",
+ "repeat": 1,
+ "prompt_sha256": "c4e8d9f4a5c871d8ddf7bd8f887341bcd0db0351c607250f1984a677c75c8379",
+ "image_sha256": [
+  "9c75abcc361585c3ada3f4e3ff5f631092d4dc9a34baad114dee3821e63ed20f",
+  "09591fbce8033b7a852e8539d99a11240d79354fdcec9aeb636130a1c5ae769d"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"归一化中心处为被符干与加线穿过的实心符头，轮廓呈倾斜实心块，右侧可见附点，属独立印刷实心音高符头。\"}",
+  "usage": {
+   "input_tokens": 914,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 128,
+   "output_tokens": 63,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.128
+ }
+}

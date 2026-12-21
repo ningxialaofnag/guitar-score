@@ -1,0 +1,21 @@
+{
+ "target": "p10-m146-X1-local",
+ "repeat": 3,
+ "prompt_sha256": "c751bb853f3a6bdc7d523da3c8639d42b177ff20312431caab33740bc895ba7d",
+ "image_sha256": [
+  "9c75abcc361585c3ada3f4e3ff5f631092d4dc9a34baad114dee3821e63ed20f",
+  "0473105f61e008bf83087a5c757b5a9950f6767f4c7d62e26e744d7d41bd2488"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"归一化中心处为被加线/符干穿过的实心菱形符头，左侧有手写指法1，右侧有附点，轮廓可辨为独立音高符头。\"}",
+  "usage": {
+   "input_tokens": 177,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1024,
+   "output_tokens": 65,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.715
+ }
+}

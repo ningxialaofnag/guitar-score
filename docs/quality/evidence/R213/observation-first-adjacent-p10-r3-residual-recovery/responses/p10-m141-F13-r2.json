@@ -1,0 +1,21 @@
+{
+ "target": "p10-m141-F13",
+ "repeat": 2,
+ "prompt_sha256": "f4b5a8da44b6708b4e1a89eac6a020a9811aef8431316eef1f8c6c5f710eba6b",
+ "image_sha256": [
+  "5d9ca73adc7cc95794f60e284caeb093c6c131bd9d6d5a1fc46f29b2f24cb1da",
+  "80446ed08d83cef62621d1c0d0c42f09404c8f814b548f4ffb76991f990b62cf"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"2\",\"uncertain\":false,\"note\":\"中心处为手写数字2的弯曲笔画，位于谱线上方、邻近实心符头左侧，与图1中该处指法2对应。\"}",
+  "usage": {
+   "input_tokens": 145,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1536,
+   "output_tokens": 56,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.733
+ }
+}

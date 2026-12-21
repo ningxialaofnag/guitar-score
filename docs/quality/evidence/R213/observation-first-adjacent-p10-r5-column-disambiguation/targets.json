@@ -1,0 +1,53 @@
+{
+ "source": {
+  "frozen_r4_prediction": "docs/quality/evidence/R213/observation-first-adjacent-p10-r4-localization-refinement/prediction.json",
+  "frozen_r4_prediction_sha256": "84482a695e350214b928c352f64bdbaa36cfdd9d829d57446fdcd013257aa1c5",
+  "prior_r3_r4_votes_remain_frozen": true
+ },
+ "targets": [
+  {
+   "name": "p10-m146-X1-isolated",
+   "page": "p10",
+   "measure": 146,
+   "candidate_id": "X1",
+   "candidate": {
+    "cx": 82.0,
+    "cy": 162.0,
+    "kind": "filled",
+    "shape_source": "stem_joined_diamond_core",
+    "peak_distance": 17.18,
+    "core_w": 13,
+    "core_h": 18,
+    "core_area": 156,
+    "core_cx": 81.6923076923077,
+    "core_cy": 161.3397435897436,
+    "id": "X1"
+   },
+   "role": "admit",
+   "candidate_cx_in_frame": 82.0,
+   "candidate_cy_in_frame": 162.0,
+   "detail_crop_in_frame": [
+    55,
+    120,
+    125,
+    205
+   ],
+   "target_normalized": [
+    0.3857,
+    0.4941
+   ],
+   "detail_scale": 8.0,
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1中紧贴目标的一小块高倍局部放大，里面可能同时出现邻近的手写指法、变音号或邻音。\n\n请只分类图2中位于归一化中心约 (x=0.386, y=0.494) 的那个局部目标（x=0..1从左到右，y=0..1从上到下）。请以该坐标所在的轮廓为准，不要把紧邻的、更显眼的数字、变音号或邻近符头当作目标。选择以下之一：\n- printed_hollow_notehead：一个独立印刷的空心有音高符头；\n- printed_filled_notehead：一个独立印刷的实心有音高符头（含独立实心菱形符头）；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、升/降/还原号、谱号、文字、休止符等）；\n- blank_gap_not_symbol：目标位置只是空白，或由邻近谱线/符干/符梁围成，或只是某个既有符头的边缘/内孔，不是独立的印刷/手写音符或符号。\n\n印刷的实心/空心菱形符头可能被五线谱、加线或符干穿过或遮住一小段边缘；若综合完整轮廓仍可确认它是独立的音高符头，请选对应的 printed_*_notehead，而不要仅因附近有横线或像某种变音号就误归为非音高。手写指法0/1/2/3/4是细长单笔或弯笔，不是倾斜的实心菱形块。\n只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol|blank_gap_not_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "c4e8d9f4a5c871d8ddf7bd8f887341bcd0db0351c607250f1984a677c75c8379",
+   "why_this_round": "r3/r4 had 2/3 confident printed_filled_notehead and one contrary read; this crop removes the adjacent printed 1 and most neighbouring marks",
+   "crop_paths": {
+    "context": "crops/p10-m146-context.png",
+    "detail": "crops/p10-m146-X1-isolated-detail.png"
+   },
+   "crop_hashes": {
+    "context": "9c75abcc361585c3ada3f4e3ff5f631092d4dc9a34baad114dee3821e63ed20f",
+    "detail": "09591fbce8033b7a852e8539d99a11240d79354fdcec9aeb636130a1c5ae769d"
+   }
+  }
+ ]
+}
