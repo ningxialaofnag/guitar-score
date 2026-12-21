@@ -177,3 +177,30 @@ p04 natural + 11 个 sharp（p04 6、p05 5）**；原样最近邻 ×4 的清点�
 /tmp/r210-candidates/venv-oemer/bin/python \
   docs/quality/evidence/R213/observation-first-stage-closure/d037-embedded-jpeg-native-recheck/d037_same_print_contour.py
 ```
+
+## 9. 本地更清副本查找（2026-12-22，未发现）
+
+§27.5 的边界之一是需要“更清源”。按这一条，[scan_d037_source_copies.py](scan_d037_source_copies.py)
+只读取 `~/Downloads` 内文件名含“杨雪霏 / Romance.De.Amor / 专辑全谱”的 PDF，核对文件哈希、
+页数、嵌入图哈希与尺寸；结果在 [副本扫描 JSON](d037-source-copy-scan.json)。没有读真值/
+预测/旧票，也没有联网搜索。
+
+- 共找到 **8 个**候选 PDF（6 个可打开、2 个由 MuPDF 读出 0 页），只有 **3 个**不同的整文件
+  SHA-256。
+- 原工作簿 **b 分卷**在本地共有 **4 份**文件（含原文件），整文件 SHA-256 全部是
+  `4f8f5d58…d7897e7`，彼此逐字节相同（各 37 页、37 张嵌入图）；所以除原文件外没有
+  任何一份提供额外像素细节。
+- 另外可读的是 **a 分卷**（2 份同哈希、37 页）：与本十页的嵌入图 SHA **0 个相同**，不是
+  这十页的重复/更清副本。其最高嵌入图像素数为 1662×2285，低于原 b 分卷本组十页最高
+  1654×2306（约低 0.4%）。a 的目录页列有《Un Sueño en la Floresta》（印刷第 41 页），
+  但它的可读页图像与本十页无交集，未提供同一页面的更清扫描。
+- **边界**：只查本地 Downloads 的匹配文件名，不代表全盘或网络不存在其它版本。未找到更清
+  副本；D-037 仍只能依据原嵌入 JPEG 的原生像素，仍待人工复核。处理不变：不改真值、对照、
+  预测、门槛、阶段门或缺陷状态，p04/p05 仍 **493/495**，P-02b 仍建议 A。
+
+复算（只写本目录的副本扫描 JSON，零模型调用）：
+
+```bash
+/tmp/r210-candidates/venv-oemer/bin/python \
+  docs/quality/evidence/R213/observation-first-stage-closure/d037-embedded-jpeg-native-recheck/scan_d037_source_copies.py
+```

@@ -171,3 +171,12 @@ natural **0.916722–0.925167**，sharp **0.943331–0.964249**；加可见顶�
 D-037 仍未决，P-02b 仍建议 A（暂不订正）；`gate_signed=false`，canonical truth/page-map、
 冻结对照、预测、门槛、生产链和缺陷状态均未改，p04/p05 仍 **493/495**。脚本、15 个控制
 字形清点图、搜索空间、分数与限制见[同书全轮廓对照 §8](d037-embedded-jpeg-native-recheck/README.md#8-同工作簿实际字形的全轮廓相似度2026-12-22仍只补辅助证据)。
+
+## 10. D-037 本地更清副本查找（未发现，仍不改判）
+
+§27.6 只检查 `~/Downloads` 内同名候选：8 个 PDF 中，b 的 4 份文件（含原件）整文件哈希完全相同，
+可读 a 副本与本十页嵌入图无共享、像素不更高，另有 2 个损坏副本。没有找到更清源；D-037
+仍只能依据原嵌入 JPEG 小字，仍需人工复核。详见
+[同书复核 §9](d037-embedded-jpeg-native-recheck/README.md#9-本地更清副本查找2026-12-22未发现)
+及[扫描 JSON](d037-embedded-jpeg-native-recheck/d037-source-copy-scan.json)。
+D-037 仍未决，P-02b 仍建议 A；`gate_signed=false`，真值、对照、预测、门槛、缺陷状态均未改。

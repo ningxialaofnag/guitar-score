@@ -1,0 +1,197 @@
+{
+  "purpose": "Check whether the local Downloads folder contains a clearer or duplicate copy of the D-037 source workbook; read-only, no truth/prediction/glyph classification input",
+  "date": "2026-12-22",
+  "scope": "PDF files under ~/Downloads whose filename contains 杨雪霏, Romance.De.Amor, and 专辑全谱; no online search",
+  "source_workbook": {
+    "path": "~/Downloads/古典吉他谱全集/杨雪霏[Romance.De.Amor]专辑全谱b.pdf",
+    "sha256": "4f8f5d58a2503bed3b18c50102d0f69c196b64efe4e64e5b2eb598b74d7897e7",
+    "page_count": 37,
+    "relevant_ten_pages": [
+      {
+        "excerpt_page": "p01",
+        "workbook_page_1based": 6,
+        "embedded_jpeg_sha256": "fad3c5e6ff3631a5146f9a455402501541b841cc824b479018e7b90c4e63e958",
+        "width_px": 1654,
+        "height_px": 2275
+      },
+      {
+        "excerpt_page": "p02",
+        "workbook_page_1based": 7,
+        "embedded_jpeg_sha256": "39b0b4bc1fc1cb4574614a457942a02afc5fe4e3916436a95586eb999eb6cccf",
+        "width_px": 1654,
+        "height_px": 2275
+      },
+      {
+        "excerpt_page": "p03",
+        "workbook_page_1based": 8,
+        "embedded_jpeg_sha256": "22c843b31f12ae66de4bc6d4a4fe2979944f7e0d58e3ebc1dc392df90116aed5",
+        "width_px": 1654,
+        "height_px": 2275
+      },
+      {
+        "excerpt_page": "p04",
+        "workbook_page_1based": 9,
+        "embedded_jpeg_sha256": "2151daa86cf777bc2d7a292e9ffcec13a5017e0e7de9c1ff5bda5bef7ae51a0e",
+        "width_px": 1654,
+        "height_px": 2306
+      },
+      {
+        "excerpt_page": "p05",
+        "workbook_page_1based": 10,
+        "embedded_jpeg_sha256": "381be07508f156094edc5fcad5a0a0468f3874d60e975c7c7df093ff5f78b72b",
+        "width_px": 1654,
+        "height_px": 2275
+      },
+      {
+        "excerpt_page": "p06",
+        "workbook_page_1based": 11,
+        "embedded_jpeg_sha256": "e84d9bdf3bd40b6766e61617cb1f076f238c94efaa54ac6ed61aef083a23f8cb",
+        "width_px": 1654,
+        "height_px": 2275
+      },
+      {
+        "excerpt_page": "p07",
+        "workbook_page_1based": 12,
+        "embedded_jpeg_sha256": "bba0fc9826a9888d2715b70f292edf2626b1d04cc6c368d0adf2fcb0db48a2b7",
+        "width_px": 1654,
+        "height_px": 2275
+      },
+      {
+        "excerpt_page": "p08",
+        "workbook_page_1based": 13,
+        "embedded_jpeg_sha256": "2a3b22a3bb45776d0ff5e5a16d4e95985b011209bfa621be325149f31af80e1b",
+        "width_px": 1654,
+        "height_px": 2275
+      },
+      {
+        "excerpt_page": "p09",
+        "workbook_page_1based": 14,
+        "embedded_jpeg_sha256": "ffb523a8d6f88e4bf24c672ae54a606fa454b15fa82eb61b5ad13762a3998e52",
+        "width_px": 1654,
+        "height_px": 2275
+      },
+      {
+        "excerpt_page": "p10",
+        "workbook_page_1based": 15,
+        "embedded_jpeg_sha256": "da4b43cd3421fa8c1592f751bac9b25685aa2c721dfa888f60f59e059f113b21",
+        "width_px": 1654,
+        "height_px": 2275
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "readable": false,
+      "page_count": 0,
+      "error": "zero_page_pdf",
+      "path": "~/Downloads/古典吉他谱全集/杨雪霏[Romance.De.Amor]专辑全谱a.pdf",
+      "bytes": 10494437,
+      "sha256": "3ceaac117dd1990f928a76c9c65a2e65ca89273a042b27cfcaee082dd21f3ced",
+      "byte_identical_to_original_b": false,
+      "shared_embedded_image_digests_with_source_b": 0
+    },
+    {
+      "readable": true,
+      "page_count": 37,
+      "embedded_image_count": 37,
+      "unique_embedded_image_count": 37,
+      "max_embedded_width_px": 1654,
+      "max_embedded_height_px": 2364,
+      "max_embedded_pixels": 3910056,
+      "path": "~/Downloads/古典吉他谱全集/杨雪霏[Romance.De.Amor]专辑全谱b.pdf",
+      "bytes": 10382236,
+      "sha256": "4f8f5d58a2503bed3b18c50102d0f69c196b64efe4e64e5b2eb598b74d7897e7",
+      "byte_identical_to_original_b": true,
+      "shared_embedded_image_digests_with_source_b": 10
+    },
+    {
+      "readable": false,
+      "page_count": 0,
+      "error": "zero_page_pdf",
+      "path": "~/Downloads/吉他资料1/吉他谱大全和CD/古典吉他谱全集/杨雪霏[Romance.De.Amor]专辑全谱a.pdf",
+      "bytes": 10494437,
+      "sha256": "3ceaac117dd1990f928a76c9c65a2e65ca89273a042b27cfcaee082dd21f3ced",
+      "byte_identical_to_original_b": false,
+      "shared_embedded_image_digests_with_source_b": 0
+    },
+    {
+      "readable": true,
+      "page_count": 37,
+      "embedded_image_count": 37,
+      "unique_embedded_image_count": 37,
+      "max_embedded_width_px": 1654,
+      "max_embedded_height_px": 2364,
+      "max_embedded_pixels": 3910056,
+      "path": "~/Downloads/吉他资料1/吉他谱大全和CD/古典吉他谱全集/杨雪霏[Romance.De.Amor]专辑全谱b.pdf",
+      "bytes": 10382236,
+      "sha256": "4f8f5d58a2503bed3b18c50102d0f69c196b64efe4e64e5b2eb598b74d7897e7",
+      "byte_identical_to_original_b": true,
+      "shared_embedded_image_digests_with_source_b": 10
+    },
+    {
+      "readable": true,
+      "page_count": 37,
+      "embedded_image_count": 37,
+      "unique_embedded_image_count": 37,
+      "max_embedded_width_px": 1662,
+      "max_embedded_height_px": 2285,
+      "max_embedded_pixels": 3797670,
+      "path": "~/Downloads/曲谱/杨雪霏[Romance.De.Amor]专辑全谱a.pdf",
+      "bytes": 10494437,
+      "sha256": "4c23bc6bee64a04db151ae1fce9ebc8486b5fe17af76f55db2ef6ef2dddc4844",
+      "byte_identical_to_original_b": false,
+      "shared_embedded_image_digests_with_source_b": 0
+    },
+    {
+      "readable": true,
+      "page_count": 37,
+      "embedded_image_count": 37,
+      "unique_embedded_image_count": 37,
+      "max_embedded_width_px": 1654,
+      "max_embedded_height_px": 2364,
+      "max_embedded_pixels": 3910056,
+      "path": "~/Downloads/曲谱/杨雪霏[Romance.De.Amor]专辑全谱b.pdf",
+      "bytes": 10382236,
+      "sha256": "4f8f5d58a2503bed3b18c50102d0f69c196b64efe4e64e5b2eb598b74d7897e7",
+      "byte_identical_to_original_b": true,
+      "shared_embedded_image_digests_with_source_b": 10
+    },
+    {
+      "readable": true,
+      "page_count": 37,
+      "embedded_image_count": 37,
+      "unique_embedded_image_count": 37,
+      "max_embedded_width_px": 1662,
+      "max_embedded_height_px": 2285,
+      "max_embedded_pixels": 3797670,
+      "path": "~/Downloads/杨雪霏[Romance.De.Amor]专辑全谱a.pdf",
+      "bytes": 10494437,
+      "sha256": "4c23bc6bee64a04db151ae1fce9ebc8486b5fe17af76f55db2ef6ef2dddc4844",
+      "byte_identical_to_original_b": false,
+      "shared_embedded_image_digests_with_source_b": 0
+    },
+    {
+      "readable": true,
+      "page_count": 37,
+      "embedded_image_count": 37,
+      "unique_embedded_image_count": 37,
+      "max_embedded_width_px": 1654,
+      "max_embedded_height_px": 2364,
+      "max_embedded_pixels": 3910056,
+      "path": "~/Downloads/杨雪霏[Romance.De.Amor]专辑全谱b.pdf",
+      "bytes": 10382236,
+      "sha256": "4f8f5d58a2503bed3b18c50102d0f69c196b64efe4e64e5b2eb598b74d7897e7",
+      "byte_identical_to_original_b": true,
+      "shared_embedded_image_digests_with_source_b": 10
+    }
+  ],
+  "summary": {
+    "candidate_pdf_files": 8,
+    "readable_pdf_files": 6,
+    "unreadable_pdf_files": 2,
+    "unique_file_sha256": 3,
+    "files_byte_identical_to_original_b": 4,
+    "other_readable_files_sharing_source_page_images": 0
+  },
+  "interpretation_boundary": "Only local filename-matched copies are inventoried. Other readable PDFs with zero shared source page images are not byte/image-level copies of this ten-page excerpt. This does not prove that no clearer source exists elsewhere, and matching high-resolution text does not decide D-037. The source-B copies found are byte-identical, so none adds pixel detail."
+}
