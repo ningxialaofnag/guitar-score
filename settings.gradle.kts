@@ -44,6 +44,7 @@ include(
     ":core:musicxml",
     ":core:omr",
     ":core:llmomr",
+    ":core:recognition",
 )
 
 // L7 渲染层（T-0303 / A4）：三端共享的 Compose Multiplatform 看谱界面与 Renderer 实现。

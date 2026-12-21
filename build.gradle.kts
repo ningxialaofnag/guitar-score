@@ -42,6 +42,8 @@ val coreModuleDependencies: Map<String, Set<String>> = mapOf(
     "core:musicxml" to setOf("contracts", "core:model"),
     "core:omr" to setOf("contracts", "core:model"),
     "core:llmomr" to setOf("contracts", "core:model", "core:musicxml"),
+    // v2.1 新识别链路：纯 KMP，只依赖冻结契约与数据模型；网络/文件/PDF 在宿主。
+    "core:recognition" to setOf("contracts", "core:model"),
 )
 
 // core/ 允许的第三方依赖：Multiplatform 的基础库。平台专属库永远不放行。
