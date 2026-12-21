@@ -1,0 +1,91 @@
+{
+  "round": "R211",
+  "date": "2026-12-21",
+  "scope": "p01 first system, measures 1-5; written five-line notation/rhythm/voices only; not fingerings, TAB, titles, or full-page accuracy",
+  "model": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash",
+    "display_name": "DeepSeek-V4.1-Flash",
+    "rounds": 3,
+    "isolation": "three independent subagent contexts; no round or the leader shared truth files with them"
+  },
+  "inputs": {
+    "page_300dpi": "/tmp/gs-quality/sueno/pages/p01.png",
+    "page_sha256": "cbb8f6359695b3dd696941bd76b8898b20016f3acb654935b727821796c88f9d",
+    "crop": "/tmp/gs-llm-r211/p01-m1-5.png",
+    "crop_box": [60, 640, 2420, 1128],
+    "crop_sha256": "9ef900a68d0e6f2287d66746c0613ada11e80a8719dc3b93b2eeebecf4b7faed",
+    "truth_subset": "truth-check/truth-m1-5.musicxml",
+    "truth_subset_sha256": "9169564e2c5f7850178ce8d103aec5164581b6a220f38f2b8bb152a485c535f1"
+  },
+  "rounds": {
+    "round1": {
+      "file": "round1/round1.musicxml",
+      "sha256": "6497823bfab6559445988ac5a48bad36cb80bd7cbf9d6dcad56323cf6de190d3",
+      "pitched_notes": 37,
+      "rests": 4,
+      "xml_parse": "ok",
+      "measures": 5,
+      "cut_time_each_voice_divisions": 96
+    },
+    "round2": {
+      "file": "round2/round2.musicxml",
+      "sha256": "6497823bfab6559445988ac5a48bad36cb80bd7cbf9d6dcad56323cf6de190d3",
+      "changes": 0,
+      "note": "byte-identical to round1"
+    },
+    "round3": {
+      "file": "round3/round3-audit.md",
+      "candidate_modified": false,
+      "verdict": "fail",
+      "audit_alleged_issue": "missing <transpose> octave change",
+      "actual_visible_difference_found_by_leader": "none in the tested note/rhythm scope at 600dpi; auditor missed the grace/dotted-note question and flagged an issue that the frozen truth itself does not contain"
+    }
+  },
+  "strict_score_against_frozen_r206_truth_subset": {
+    "truth_pitched_notes": 38,
+    "truth_rests": 4,
+    "pred_pitched_notes": 37,
+    "pred_rests": 4,
+    "correct_strict_notes": 35,
+    "wrong_notes": 2,
+    "miss_notes": 1,
+    "extra_notes": 0,
+    "strict_note_accuracy": 0.9210526315789473,
+    "strict_all_event_accuracy": 0.9285714285714286,
+    "strict_full_accuracy": 0.9047619047619048,
+    "rhythm_ok_notes": 35,
+    "rest_strict_ok": 4,
+    "measures": "5/5",
+    "time_mismatches": 0,
+    "key_mismatches": 0,
+    "clef_mismatches": 0,
+    "page_perfect": false,
+    "field_counts": {
+      "pitch": 0,
+      "spelling": 0,
+      "duration": 2,
+      "onset": 1,
+      "grace": 0,
+      "tuplet": 0,
+      "voice": 0,
+      "staff": 0,
+      "tie": 0,
+      "chord_group": 1
+    },
+    "official_verdict": "round1=round2, 35/38 strict; cannot be called 100%"
+  },
+  "truth_issue": {
+    "defect_id": "D-024",
+    "m3": "frozen truth has grace B5 with slide start/stop; source PDF page 6 re-rendered at 600 dpi shows A5-G5-D6-D6 quarters only",
+    "m4": "frozen truth has D6 dotted-quarter and C6 eighth plus fermatas; 600 dpi print shows D6 and C6 quarters, then four eighth notes, no visible fermata",
+    "truth_modified": false,
+    "consequence": "the official 35/38 may undercount the candidate; unresolved until truth is adjudicated"
+  },
+  "scope_limits": [
+    "only first 5 of 150 measures",
+    "no fingerings/string/fret, harmonics, tuning instruction, TAB generation, title or other text checked",
+    "one run only; no statistical claim",
+    "same model for all three roles; errors are correlated"
+  ]
+}
