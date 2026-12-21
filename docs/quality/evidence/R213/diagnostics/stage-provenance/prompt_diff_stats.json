@@ -1,0 +1,157 @@
+{
+  "schema": "r213-p01-prompt-diff-stats-v1",
+  "generator": "guitar-score/docs/quality/evidence/R213/diagnostics/stage-provenance/merge_replay.py",
+  "inputs": {
+    "calls.json": {
+      "path": "guitar-score/docs/quality/evidence/R213/runs/p01/calls.json",
+      "sha256": "86c66f9b3714ebb78a608df9a6d1f082baa7b67ebcbc6dd30ea1d0492566aaa0",
+      "bytes": 4968465
+    }
+  },
+  "definitions": {
+    "diff_text_chars": "Kotlin interpolated `diffText` variable in Prompts.calibrate: the text between `程序差异：\\n` and `\\n\\n程序硬校验红点：\\n`; excludes both markers.",
+    "diff_share_of_prompt": "diff_text_chars / prompt_chars where prompt_chars = len(request_user) in Python code points (the captured text is BMP, so this equals Kotlin UTF-16 length).",
+    "diff_lines": "lines in diffText beginning with `- m`; one line per DraftDiff entry.",
+    "fixed_other_chars": "prompt_chars minus candidate JSON, diffText, issueText, uncertaintyText and cropsText lengths; contains SCHEMA, RULES, fixed labels/markers/newlines.",
+    "replayed_diff_lines": "independently reconstructed with DraftDiffer.diff + system_attributes extraDiffs and filtered to the prompt candidate measures; compared in order to prompt lines."
+  },
+  "summary": {
+    "calibrate_calls": 6,
+    "prompt_chars_total": 90839,
+    "diff_text_chars_total": 39009,
+    "diff_lines_total": 329,
+    "diff_share_of_prompt_total": 0.4294300905998525,
+    "replayed_diff_lines_total": 329,
+    "replayed_diff_kind_counts": {
+      "event_only_blind": 166,
+      "event_only_initial": 162,
+      "measure_missing_blind": 1
+    },
+    "all_prompt_diff_lines_match_replay": true,
+    "call_with_most_diff_lines": 12,
+    "max_diff_lines": 98
+  },
+  "calls": [
+    {
+      "call_index": 12,
+      "system_index": 6,
+      "label": "m24–m25 差异校准",
+      "prompt_chars": 21008,
+      "candidate_json_chars": 5121,
+      "diff_text_chars": 11857,
+      "diff_lines": 98,
+      "diff_share_of_prompt": 0.5644040365575019,
+      "diff_line_kinds": {
+        "event_only_blind": 49,
+        "event_only_initial": 49
+      },
+      "validation_text_chars": 1166,
+      "uncertainty_text_chars": 652,
+      "crops_text_chars": 134,
+      "fixed_other_chars": 2078,
+      "replayed_diff_lines": 98,
+      "prompt_diff_matches_replay": true
+    },
+    {
+      "call_index": 13,
+      "system_index": 5,
+      "label": "m21–m23 差异校准",
+      "prompt_chars": 13498,
+      "candidate_json_chars": 4057,
+      "diff_text_chars": 5497,
+      "diff_lines": 46,
+      "diff_share_of_prompt": 0.407245517854497,
+      "diff_line_kinds": {
+        "event_only_blind": 26,
+        "event_only_initial": 20
+      },
+      "validation_text_chars": 1077,
+      "uncertainty_text_chars": 589,
+      "crops_text_chars": 200,
+      "fixed_other_chars": 2078,
+      "replayed_diff_lines": 46,
+      "prompt_diff_matches_replay": true
+    },
+    {
+      "call_index": 14,
+      "system_index": 4,
+      "label": "m17–m20 差异校准",
+      "prompt_chars": 9402,
+      "candidate_json_chars": 2297,
+      "diff_text_chars": 2887,
+      "diff_lines": 24,
+      "diff_share_of_prompt": 0.3070623271644331,
+      "diff_line_kinds": {
+        "event_only_blind": 12,
+        "event_only_initial": 12
+      },
+      "validation_text_chars": 1132,
+      "uncertainty_text_chars": 740,
+      "crops_text_chars": 268,
+      "fixed_other_chars": 2078,
+      "replayed_diff_lines": 24,
+      "prompt_diff_matches_replay": true
+    },
+    {
+      "call_index": 15,
+      "system_index": 1,
+      "label": "m1–m5 差异校准",
+      "prompt_chars": 15616,
+      "candidate_json_chars": 4288,
+      "diff_text_chars": 7142,
+      "diff_lines": 62,
+      "diff_share_of_prompt": 0.4573514344262295,
+      "diff_line_kinds": {
+        "event_only_blind": 29,
+        "event_only_initial": 32,
+        "measure_missing_blind": 1
+      },
+      "validation_text_chars": 1041,
+      "uncertainty_text_chars": 752,
+      "crops_text_chars": 315,
+      "fixed_other_chars": 2078,
+      "replayed_diff_lines": 62,
+      "prompt_diff_matches_replay": true
+    },
+    {
+      "call_index": 16,
+      "system_index": 3,
+      "label": "m12–m16 差异校准",
+      "prompt_chars": 16594,
+      "candidate_json_chars": 4016,
+      "diff_text_chars": 6197,
+      "diff_lines": 53,
+      "diff_share_of_prompt": 0.37344823430155477,
+      "diff_line_kinds": {
+        "event_only_blind": 28,
+        "event_only_initial": 25
+      },
+      "validation_text_chars": 2332,
+      "uncertainty_text_chars": 1634,
+      "crops_text_chars": 337,
+      "fixed_other_chars": 2078,
+      "replayed_diff_lines": 53,
+      "prompt_diff_matches_replay": true
+    },
+    {
+      "call_index": 17,
+      "system_index": 2,
+      "label": "m6–m11 差异校准",
+      "prompt_chars": 14721,
+      "candidate_json_chars": 4117,
+      "diff_text_chars": 5429,
+      "diff_lines": 46,
+      "diff_share_of_prompt": 0.3687928809184159,
+      "diff_line_kinds": {
+        "event_only_blind": 22,
+        "event_only_initial": 24
+      },
+      "validation_text_chars": 1506,
+      "uncertainty_text_chars": 1210,
+      "crops_text_chars": 381,
+      "fixed_other_chars": 2078,
+      "replayed_diff_lines": 46,
+      "prompt_diff_matches_replay": true
+    }
+  ]
+}

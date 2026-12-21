@@ -1,0 +1,11 @@
+measure	truth_order	truth_pitch	truth_onset	truth_duration	truth_voice	in_uncertainty_anchor	initial	blind	calibrated	final_audit	verify1	verify2	first_actual_bad	pred_sig_initial|blind|calibrated|audit|verify1|verify2
+2	4	A03	0	2	2	yes	C	W	W	W	W	W	calibrated	A03@0/2[v2] | E03@0/2[v2] | E03@0/2[v2] | E03@0/2[v2] | E03@0/2[v2] | E03@0/2[v2]
+2	5	D04	0	2	2	yes	C	W	W	W	W	W	calibrated	D04@0/2[v2] | G04@0/2[v2] | G03@0/2[v2] | G03@0/2[v2] | G03@0/2[v2] | G03@0/2[v2]
+11	0	G05	0	1	1	yes	C	W	W	W	W	W	calibrated	G05@0/1[v1] | A05@0/1[v1] | A05@0/1[v1] | A05@0/1[v1] | A05@0/1[v1] | A05@0/1[v1]
+12	0	C06	0	1	1	no	C	W	W	W	W	W	calibrated	C06@0/1[v1] | F15@0/1[v1] | B05@0/1[v1] | B05@0/1[v1] | B05@0/1[v1] | B05@0/1[v1]
+12	1	C06	1	1	1	no	C	W	W	W	W	W	calibrated	C06@1/1[v1] | G05@1/1[v1] | B05@1/1[v1] | B05@1/1[v1] | B05@1/1[v1] | B05@1/1[v1]
+21	3	G05	3/2	1/2	1	no	C	W	W	W	W	W	calibrated	G05@3/2/1/2[v1] | A04@3/2/1/2[v1] | G05@1/1/2[v1] | G05@1/1/2[v1] | G05@1/1/2[v1] | G05@1/1/2[v1]
+21	5	G05	5/2	1/2	1	no	C	W	W	W	W	W	calibrated	G05@5/2/1/2[v1] | F14@5/2/1/2[v1] | B04@5/2/1/2[v1] | B04@5/2/1/2[v1] | B04@5/2/1/2[v1] | B04@5/2/1/2[v1]
+22	3	G05	3/2	1/2	1	no	C	W	W	W	W	W	calibrated	G05@3/2/1/2[v1] | G04@3/2/1/2[v2] | G05@1/1/2[v1] | G05@1/1/2[v1] | G05@1/1/2[v1] | G05@1/1/2[v1]
+22	5	G05	5/2	1/2	1	no	C	W	W	W	W	W	calibrated	G05@5/2/1/2[v1] | B04@5/2/1/2[v2] | B04@5/2/1/2[v1] | B04@5/2/1/2[v1] | B04@5/2/1/2[v1] | B04@5/2/1/2[v1]
+23	8	B04	1	1/8	1	no	C	W	C	C	W	W	verify1	B04@1/1/8[v1] | B05@1/1/8[v1] | B04@1/1/8[v1] | B04@1/1/8[v1] | G04@1/1/8[v1] | G04@1/1/8[v1]

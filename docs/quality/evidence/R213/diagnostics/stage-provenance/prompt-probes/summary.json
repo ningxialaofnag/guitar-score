@@ -1,0 +1,48 @@
+{
+  "metric": "strict pitched core fields (sc.NOTE_FIELDS), m24–m25, truth unchanged",
+  "archived_initial_call5": {
+    "correct": 17,
+    "total": 60,
+    "wrong": 33,
+    "miss": 10,
+    "extra": 0
+  },
+  "anti-fingering": {
+    "status": "ok",
+    "elapsed_s": 144.1,
+    "usage": {
+      "input_tokens": 280,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 3840,
+      "output_tokens": 30047,
+      "service_tier": "standard",
+      "output_tokens_details": {
+        "thinking_tokens": 26769
+      }
+    },
+    "correct": 16,
+    "total": 60,
+    "wrong": 34,
+    "miss": 10,
+    "extra": 0
+  },
+  "single-full-image": {
+    "status": "ok",
+    "elapsed_s": 130.7,
+    "usage": {
+      "input_tokens": 1235,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 896,
+      "output_tokens": 28607,
+      "service_tier": "standard",
+      "output_tokens_details": {
+        "thinking_tokens": 25239
+      }
+    },
+    "correct": 12,
+    "total": 60,
+    "wrong": 38,
+    "miss": 10,
+    "extra": 0
+  }
+}

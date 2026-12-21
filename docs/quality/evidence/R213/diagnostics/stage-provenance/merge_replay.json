@@ -1,0 +1,5201 @@
+{
+  "schema": "r213-p01-merge-replay-v1",
+  "generator": "guitar-score/docs/quality/evidence/R213/diagnostics/stage-provenance/merge_replay.py",
+  "run_dir": "guitar-score/docs/quality/evidence/R213/runs/p01",
+  "inputs": {
+    "calls.json": {
+      "path": "guitar-score/docs/quality/evidence/R213/runs/p01/calls.json",
+      "sha256": "86c66f9b3714ebb78a608df9a6d1f082baa7b67ebcbc6dd30ea1d0492566aaa0",
+      "bytes": 4968465
+    },
+    "final-draft.json": {
+      "path": "guitar-score/docs/quality/evidence/R213/runs/p01/final-draft.json",
+      "sha256": "04a80e55e43b0538e26da0fb768cc54d6aecb3188ac21d2afc99dcb4a734c75c",
+      "bytes": 53627
+    },
+    "stage-scores.json": {
+      "path": "guitar-score/docs/quality/evidence/R213/runs/p01/stage-scores.json",
+      "sha256": "6047ced8a12df49136a3e8bc623518165395052c7f95e0d333e65e76a23b5f18",
+      "bytes": 1743
+    }
+  },
+  "source_semantics_hashes": {
+    "LlmRecognitionEngine.kt": {
+      "path": "guitar-score/core/llmomr/src/commonMain/kotlin/com/guitarscore/core/llmomr/LlmRecognitionEngine.kt",
+      "sha256": "cf4f39791515ae8d62a5c8bd910c4015e0486480ba964a4264066a2636fd80fd"
+    },
+    "ModelTypes.kt": {
+      "path": "guitar-score/core/llmomr/src/commonMain/kotlin/com/guitarscore/core/llmomr/ModelTypes.kt",
+      "sha256": "543e14b9f3363d02ac036785b9d5237636eeb1d12f56f229fb567253b6dc4315"
+    },
+    "Validator.kt": {
+      "path": "guitar-score/core/llmomr/src/commonMain/kotlin/com/guitarscore/core/llmomr/Validator.kt",
+      "sha256": "1481dff59866995c0715dfdff43d6a5fc4e56c5dc4f4bbb8cfe05eb738c489df"
+    },
+    "Prompts.kt": {
+      "path": "guitar-score/core/llmomr/src/commonMain/kotlin/com/guitarscore/core/llmomr/Prompts.kt",
+      "sha256": "8cec57caa2b71543a77214edc385cdc470aeca419b4b79e21f06333891043492"
+    }
+  },
+  "semantics": {
+    "initial": "initial calls processed in ascending system_index; measures concatenated by mergeInitial; only the first system's start_attributes is pageInitial; later system starts are used only for inheritance/diagnostics.",
+    "blind": "blind calls run in parallel; results are appended in ascending system_index. Blind measures are never merged; they feed DraftDiffer.diff and are unioned into uncertainties only.",
+    "review_call_order": "review calls processed in source task order (ascending system_index), not calls.json completion order; failed parse calls are skipped because callParsed retries separately.",
+    "sameMusicalContent": "a.number == b.number && a.events == b.events && a.attributes == b.attributes; bbox and start_attributes are ignored. Event list equality is order-sensitive after Kotlin defaults normalization.",
+    "evidence_gate": "A changed measure is accepted iff at least one declared change has that measure and nonblank evidence, and every such nonblank-evidence change with a non-null crop_id names a crop actually offered this call. Evidence text is never checked against the image or the proposed delta.",
+    "start_attributes": "Draft.startAttributes is never read by mergeReviewMeasures and never copied into a measure; a start_attributes-only proposal cannot change state. If another measure of the same call is accepted, its start_attributes change record can still enter final-draft.changes because changes are appended wholesale for the call scope.",
+    "changes_ledger": "draft.changes is appended only when accepted.applied > 0: calibrate filters change.measure in affected nums; review filters change.measure in system range. There is no per-change check that the named measure actually changed or that the described delta matches the returned events.",
+    "uncertainties": "For each task, old uncertainties with measure==null or in task scope are unconditionally removed, then that draft's uncertainties in scope are appended. After all calls of a stage, distinctUncertainties dedupes by raw key, trims detail, drops blanks.",
+    "classifications": {
+      "accepted": "at least one changed measure accepted; no rejected/missing/out-of-range issue in the call",
+      "mixed": "at least one changed measure accepted and at least one rejected/missing/out-of-range issue",
+      "rejected": "no measure accepted and at least one changed measure rejected",
+      "no-op": "no measure accepted and no rejected changed measure (returned measures equal candidates or were missing)",
+      "parse_failed": "calls.json parsed=false; no draft, merge or uncertainty update exists for this call",
+      "initial_merged": "initial transcription concatenated; not evidence-gated",
+      "blind_not_merged": "diagnostic blind transcription; never enters answer state"
+    },
+    "phantom_definition": "A declared change is phantom here iff location starts with start_attributes (merge never reads it) or its measure is not in this call's accepted measures. This is a target-level check, not a text-to-event semantic matcher within an accepted measure. recorded_in_final_changes says whether it nevertheless appears in final-draft.changes."
+  },
+  "checks": {
+    "assertions_failed": [],
+    "final": {
+      "final_measures_equal": true,
+      "final_initial_attributes_equal": true,
+      "final_uncertainties_equal": true,
+      "final_changes_equal": true,
+      "final_nonrest_event_count": 230,
+      "final_measure_count": 25,
+      "final_uncertainty_count": 32,
+      "final_change_count": 62
+    },
+    "stages": [
+      {
+        "stage": "initial",
+        "nonrest_event_count": 221,
+        "uncertainty_count": 53,
+        "matches_stage_scores": true
+      },
+      {
+        "stage": "blind",
+        "nonrest_event_count": 220,
+        "uncertainty_count": 111,
+        "matches_stage_scores": true
+      },
+      {
+        "stage": "calibrated",
+        "nonrest_event_count": 229,
+        "uncertainty_count": 68,
+        "matches_stage_scores": true
+      },
+      {
+        "stage": "final_audit",
+        "nonrest_event_count": 230,
+        "uncertainty_count": 52,
+        "matches_stage_scores": true
+      },
+      {
+        "stage": "verify_1",
+        "nonrest_event_count": 230,
+        "uncertainty_count": 40,
+        "matches_stage_scores": true
+      },
+      {
+        "stage": "verify_2",
+        "nonrest_event_count": 230,
+        "uncertainty_count": 32,
+        "matches_stage_scores": true
+      }
+    ],
+    "prompt": {
+      "calibrate_calls": 6,
+      "prompt_chars_total": 90839,
+      "diff_text_chars_total": 39009,
+      "diff_lines_total": 329,
+      "diff_share_of_prompt_total": 0.4294300905998525,
+      "replayed_diff_lines_total": 329,
+      "replayed_diff_kind_counts": {
+        "event_only_blind": 166,
+        "event_only_initial": 162,
+        "measure_missing_blind": 1
+      },
+      "all_prompt_diff_lines_match_replay": true,
+      "call_with_most_diff_lines": 12,
+      "max_diff_lines": 98
+    }
+  },
+  "summary": {
+    "calls_total": 37,
+    "call_classifications": {
+      "accepted": 15,
+      "blind_not_merged": 6,
+      "initial_merged": 6,
+      "no-op": 9,
+      "parse_failed": 1
+    },
+    "initial_calls": 6,
+    "blind_calls": 6,
+    "merge_calls_parsed": 24,
+    "merge_calls_with_applied_changes": 15,
+    "applied_call_indices": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      19,
+      20,
+      24,
+      28,
+      29,
+      30,
+      33,
+      35,
+      36
+    ],
+    "accepted_measure_transitions": 29,
+    "noop_measure_observations": 71,
+    "rejected_measure_observations": 0,
+    "missing_measure_observations": 0,
+    "out_of_range_measure_observations": 0,
+    "declared_changes_total": 68,
+    "recorded_changes_total": 62,
+    "phantom_changes_declared_total": 9,
+    "phantom_changes_recorded_total": 3,
+    "phantom_changes_suppressed_total": 6,
+    "registered_changes_that_are_phantom_total": 3,
+    "calls_with_start_attributes_returned": 20
+  },
+  "stages": [
+    {
+      "stage": "initial",
+      "score_stage": "initial",
+      "merged_into_answer": true,
+      "call_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "measure_count": 25,
+      "event_count_total": 231,
+      "pitched_nonrest_event_count": 221,
+      "uncertainty_count": 53,
+      "stage_scores_reference": {
+        "note_count": 221,
+        "uncertainty_count": 53,
+        "blocking_issues": 62,
+        "strict_note_accuracy": 0.35802469135802467
+      },
+      "measures_sha256": "53da12e5daf14955ce07691ddc8fec3e387376460080fca95af680e9b29eadf2",
+      "state_sha256": "5328f830ef54285a7cef7aa47935e733683a44550af1d67848893959b8039013"
+    },
+    {
+      "stage": "blind",
+      "score_stage": "blind",
+      "merged_into_answer": false,
+      "call_indices": [
+        9,
+        8,
+        7,
+        6,
+        10,
+        11
+      ],
+      "measure_count": 24,
+      "event_count_total": 228,
+      "pitched_nonrest_event_count": 220,
+      "uncertainty_count": 111,
+      "stage_scores_reference": {
+        "note_count": 220,
+        "uncertainty_count": 111,
+        "blocking_issues": 128,
+        "strict_note_accuracy": 0.03292181069958848
+      },
+      "measures_sha256": "c9e63c25b9a7e71943c059109c5b7b1ad4674ead7dc93f17b39290373786b97a",
+      "state_sha256": "988265c2a1dc8973d2f979dbd00f534a8d87ecbed868104219f3ce33783c4a37"
+    },
+    {
+      "stage": "calibrated",
+      "score_stage": "calibrated",
+      "merged_into_answer": true,
+      "call_indices": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "measure_count": 25,
+      "event_count_total": 240,
+      "pitched_nonrest_event_count": 229,
+      "uncertainty_count": 68,
+      "stage_scores_reference": {
+        "note_count": 229,
+        "uncertainty_count": 68,
+        "blocking_issues": 77,
+        "strict_note_accuracy": 0.3292181069958848
+      },
+      "measures_sha256": "1af3ae53013d9403f6f93676eff83bf57032f904b935024cd617db408a4d9870",
+      "state_sha256": "e79e5c882f22d32c13f96f7db6d63e9334e1bd9706bdc218e0b3b7cd77b6b5ca"
+    },
+    {
+      "stage": "final_audit",
+      "score_stage": "final_audit",
+      "merged_into_answer": true,
+      "call_indices": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "measure_count": 25,
+      "event_count_total": 241,
+      "pitched_nonrest_event_count": 230,
+      "uncertainty_count": 52,
+      "stage_scores_reference": {
+        "note_count": 230,
+        "uncertainty_count": 52,
+        "blocking_issues": 61,
+        "strict_note_accuracy": 0.3333333333333333
+      },
+      "measures_sha256": "a26ddfb5427139fffafceac5aa870783f04756f95169e4c6e7957e673e906354",
+      "state_sha256": "cc9aa5eb8a610c76cfbedfb7d3146bfc8e29c907bff32eec9be0e9b0f74a335d"
+    },
+    {
+      "stage": "verify_1",
+      "score_stage": "verify_1",
+      "merged_into_answer": true,
+      "call_indices": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "measure_count": 25,
+      "event_count_total": 241,
+      "pitched_nonrest_event_count": 230,
+      "uncertainty_count": 40,
+      "stage_scores_reference": {
+        "note_count": 230,
+        "uncertainty_count": 40,
+        "blocking_issues": 49,
+        "strict_note_accuracy": 0.35802469135802467
+      },
+      "measures_sha256": "7156e7ccec14bb1f65aded15d79ff595c6128cb591a816c48f66e7c914916e78",
+      "state_sha256": "582d5ee05e1eb15abee46253ae59e56d74d580c2b3913c0270193f87f1dd7e67"
+    },
+    {
+      "stage": "verify_2",
+      "score_stage": "verify_2",
+      "merged_into_answer": true,
+      "call_indices": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "measure_count": 25,
+      "event_count_total": 241,
+      "pitched_nonrest_event_count": 230,
+      "uncertainty_count": 32,
+      "stage_scores_reference": {
+        "note_count": 230,
+        "uncertainty_count": 32,
+        "blocking_issues": 41,
+        "strict_note_accuracy": 0.35802469135802467
+      },
+      "measures_sha256": "6c4a14eb8b057acffaaba3e4c0c0a1f27a36686a27b792a1ef500df3a5558729",
+      "state_sha256": "9148eb13ac037e9b2518402c3e4aaf839e2fe2ee23700c1f3f764e091f693a69"
+    }
+  ],
+  "calls": [
+    {
+      "call_index": 0,
+      "stage": "initial",
+      "round": 0,
+      "system_index": 1,
+      "label": "第1行 m1 起",
+      "classification": "initial_merged",
+      "system_range": [
+        1,
+        5
+      ],
+      "measures_added": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_effective_for_this_system": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_persisted_to_page": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_added_raw": 8
+    },
+    {
+      "call_index": 1,
+      "stage": "initial",
+      "round": 0,
+      "system_index": 2,
+      "label": "第2行 m6 起",
+      "classification": "initial_merged",
+      "system_range": [
+        6,
+        11
+      ],
+      "measures_added": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_effective_for_this_system": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_persisted_to_page": null,
+      "uncertainties_added_raw": 11
+    },
+    {
+      "call_index": 2,
+      "stage": "initial",
+      "round": 0,
+      "system_index": 3,
+      "label": "第3行 m12 起",
+      "classification": "initial_merged",
+      "system_range": [
+        12,
+        16
+      ],
+      "measures_added": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_effective_for_this_system": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_persisted_to_page": null,
+      "uncertainties_added_raw": 17
+    },
+    {
+      "call_index": 3,
+      "stage": "initial",
+      "round": 0,
+      "system_index": 4,
+      "label": "第4行 m17 起",
+      "classification": "initial_merged",
+      "system_range": [
+        17,
+        20
+      ],
+      "measures_added": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_effective_for_this_system": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_persisted_to_page": null,
+      "uncertainties_added_raw": 5
+    },
+    {
+      "call_index": 4,
+      "stage": "initial",
+      "round": 0,
+      "system_index": 5,
+      "label": "第5行 m21 起",
+      "classification": "initial_merged",
+      "system_range": [
+        21,
+        23
+      ],
+      "measures_added": [
+        21,
+        22,
+        23
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_effective_for_this_system": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_persisted_to_page": null,
+      "uncertainties_added_raw": 5
+    },
+    {
+      "call_index": 5,
+      "stage": "initial",
+      "round": 0,
+      "system_index": 6,
+      "label": "第6行 m24 起",
+      "classification": "initial_merged",
+      "system_range": [
+        24,
+        25
+      ],
+      "measures_added": [
+        24,
+        25
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_effective_for_this_system": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_persisted_to_page": null,
+      "uncertainties_added_raw": 7
+    },
+    {
+      "call_index": 6,
+      "stage": "blind",
+      "round": 0,
+      "system_index": 4,
+      "label": "第4行 m17 起",
+      "classification": "blind_not_merged",
+      "merged_into_answer": false,
+      "measures_returned": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 12
+    },
+    {
+      "call_index": 7,
+      "stage": "blind",
+      "round": 0,
+      "system_index": 3,
+      "label": "第3行 m12 起",
+      "classification": "blind_not_merged",
+      "merged_into_answer": false,
+      "measures_returned": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 16
+    },
+    {
+      "call_index": 8,
+      "stage": "blind",
+      "round": 0,
+      "system_index": 2,
+      "label": "第2行 m6 起",
+      "classification": "blind_not_merged",
+      "merged_into_answer": false,
+      "measures_returned": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 12
+    },
+    {
+      "call_index": 9,
+      "stage": "blind",
+      "round": 0,
+      "system_index": 1,
+      "label": "第1行 m1 起",
+      "classification": "blind_not_merged",
+      "merged_into_answer": false,
+      "measures_returned": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 7
+    },
+    {
+      "call_index": 10,
+      "stage": "blind",
+      "round": 0,
+      "system_index": 5,
+      "label": "第5行 m21 起",
+      "classification": "blind_not_merged",
+      "merged_into_answer": false,
+      "measures_returned": [
+        21,
+        22,
+        23
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 5
+    },
+    {
+      "call_index": 11,
+      "stage": "blind",
+      "round": 0,
+      "system_index": 6,
+      "label": "第6行 m24 起",
+      "classification": "blind_not_merged",
+      "merged_into_answer": false,
+      "measures_returned": [
+        24,
+        25
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 6
+    },
+    {
+      "call_index": 12,
+      "stage": "calibrate",
+      "round": 0,
+      "system_index": 6,
+      "label": "m24–m25 差异校准",
+      "classification": "accepted",
+      "system_range": [
+        24,
+        25
+      ],
+      "scope": "affected_measure_numbers",
+      "scope_measure_numbers": [
+        24,
+        25
+      ],
+      "candidate_measure_numbers": [
+        24,
+        25
+      ],
+      "returned_measure_numbers": [
+        24,
+        25
+      ],
+      "applied_measure_numbers": [
+        25
+      ],
+      "noop_measure_numbers": [
+        24
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 25,
+          "event_count_before": 25,
+          "event_count_after": 25,
+          "before_event_canonicals": [
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=13/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=15/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=G15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=17/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=19/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/8|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=21/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=23/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=13/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=15/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=G15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=17/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=19/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/8|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=21/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/4|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=23/8|dur=1/8|rest=false|grace=false|p=E06|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.515,
+            0.02,
+            0.995,
+            0.99
+          ],
+          "after_bbox": [
+            0.515,
+            0.02,
+            0.995,
+            0.99
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 1,
+      "recorded_changes": [
+        {
+          "final_change_index": 31,
+          "change": {
+            "measure": 25,
+            "location": "v2 onset=0",
+            "before": "E3",
+            "after": "D3",
+            "evidence": "m25空心附点低音符头比m24的E3低一个线级，符头位于下加四线位置；旁标0空弦。",
+            "crop_id": "s06-m25"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        31
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": null,
+      "start_attributes_in_candidate": null,
+      "uncertainties_returned": 11,
+      "valid_crop_ids": [
+        "s06-m24",
+        "s06-m25"
+      ],
+      "measures_state_sha256_before": "eaf2ec0e3885cd8a34bf928949157d30d0d5dcc599f7900b06c9eb0171550819",
+      "state_sha256_after": "e79e5c882f22d32c13f96f7db6d63e9334e1bd9706bdc218e0b3b7cd77b6b5ca"
+    },
+    {
+      "call_index": 13,
+      "stage": "calibrate",
+      "round": 0,
+      "system_index": 5,
+      "label": "m21–m23 差异校准",
+      "classification": "accepted",
+      "system_range": [
+        21,
+        23
+      ],
+      "scope": "affected_measure_numbers",
+      "scope_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "candidate_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "returned_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "applied_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "noop_measure_numbers": [],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 21,
+          "event_count_before": 7,
+          "event_count_after": 7,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.11,
+            0.06,
+            0.245,
+            0.93
+          ],
+          "after_bbox": [
+            0.11,
+            0.06,
+            0.245,
+            0.93
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 22,
+          "event_count_before": 7,
+          "event_count_after": 7,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.245,
+            0.06,
+            0.34,
+            0.93
+          ],
+          "after_bbox": [
+            0.245,
+            0.06,
+            0.34,
+            0.93
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 23,
+          "event_count_before": 25,
+          "event_count_after": 31,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=13/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=15/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=17/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/4|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=19/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=21/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=23/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=13/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=15/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=17/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/4|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=19/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=21/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=23/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1/2|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=3|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1/2|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=3|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.35,
+            0.04,
+            0.995,
+            0.95
+          ],
+          "after_bbox": [
+            0.35,
+            0.04,
+            0.995,
+            0.95
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 11,
+      "recorded_changes": [
+        {
+          "final_change_index": 20,
+          "change": {
+            "measure": 21,
+            "location": "v1 onset=3/2",
+            "before": "G5",
+            "after": "D5",
+            "evidence": "第四个八分音符位于第四线并带指法1、圈3，非顶线上方G5。",
+            "crop_id": "s05-m21"
+          }
+        },
+        {
+          "final_change_index": 21,
+          "change": {
+            "measure": 21,
+            "location": "v1 onset=2",
+            "before": "B4",
+            "after": "G5",
+            "evidence": "第五个八分音符位于第五线上方间，为高音G5。",
+            "crop_id": "s05-m21"
+          }
+        },
+        {
+          "final_change_index": 22,
+          "change": {
+            "measure": 21,
+            "location": "v1 onset=5/2",
+            "before": "G5",
+            "after": "B4",
+            "evidence": "横梁末音位于第三线，为B4，不是高音G5。",
+            "crop_id": "s05-m21"
+          }
+        },
+        {
+          "final_change_index": 23,
+          "change": {
+            "measure": 22,
+            "location": "v1 onset=3/2",
+            "before": "G5",
+            "after": "D5",
+            "evidence": "第四个八分音符位于第四线并带指法1、圈3。",
+            "crop_id": "s05-m22"
+          }
+        },
+        {
+          "final_change_index": 24,
+          "change": {
+            "measure": 22,
+            "location": "v1 onset=2",
+            "before": "B4",
+            "after": "G5",
+            "evidence": "第五个八分音符位于第五线上方间，为G5。",
+            "crop_id": "s05-m22"
+          }
+        },
+        {
+          "final_change_index": 25,
+          "change": {
+            "measure": 22,
+            "location": "v1 onset=5/2",
+            "before": "G5",
+            "after": "B4",
+            "evidence": "末音位于第三线，为B4。",
+            "crop_id": "s05-m22"
+          }
+        },
+        {
+          "final_change_index": 26,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=1/2",
+            "before": "B4",
+            "after": "A4",
+            "evidence": "第二组最左符干连到带指法3的较低符头，位于第二间附近；盲读伴奏层也读作A4。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 27,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=3/2",
+            "before": "B4",
+            "after": "G4",
+            "evidence": "第四组组首低音符头明显低于第三线，带指法3，暂按第二线G4。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 28,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=2",
+            "before": "B4",
+            "after": "F#4",
+            "evidence": "第五组组首符头位于升号下方、带指法2，低于B4；按调号F#及第一间位置读F#4。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 29,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=1/2,1,3/2,2,5/2 组首层",
+            "before": "候选初识仅把组首一律读B4，盲读把伴奏单列",
+            "after": "按图中双符干/下层单梁保留快速组首低音，并在voice 2另列六个八分音符伴奏",
+            "evidence": "组首低符头有向下连到单梁的符干，同时上方三重梁组含该低音与三枚高重复音；需两声部同时记写。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 30,
+          "change": {
+            "measure": 23,
+            "location": "onset=0 低音",
+            "before": "voice 2 E3",
+            "after": "voice 3 E3",
+            "evidence": "附点二分低音独立向下符干，与带单梁的八分伴奏分属不同声部；暂保留E3音高。",
+            "crop_id": "s05-m23"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": null,
+      "start_attributes_in_candidate": null,
+      "uncertainties_returned": 11,
+      "valid_crop_ids": [
+        "s05-m21",
+        "s05-m22",
+        "s05-m23"
+      ],
+      "measures_state_sha256_before": "a42b8a5ee657850f310df071d237e903d829505a042be9fdca8e48832998d2b3",
+      "state_sha256_after": "eaf2ec0e3885cd8a34bf928949157d30d0d5dcc599f7900b06c9eb0171550819"
+    },
+    {
+      "call_index": 14,
+      "stage": "calibrate",
+      "round": 0,
+      "system_index": 4,
+      "label": "m17–m20 差异校准",
+      "classification": "accepted",
+      "system_range": [
+        17,
+        20
+      ],
+      "scope": "affected_measure_numbers",
+      "scope_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "candidate_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "returned_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "applied_measure_numbers": [
+        17,
+        19
+      ],
+      "noop_measure_numbers": [
+        18,
+        20
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 17,
+          "event_count_before": 6,
+          "event_count_after": 6,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=E-15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=E-15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.02,
+            0.08,
+            0.38,
+            0.93
+          ],
+          "after_bbox": [
+            0.02,
+            0.08,
+            0.38,
+            0.93
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 19,
+          "event_count_before": 6,
+          "event_count_after": 6,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=F04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=E-14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=F04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=E-14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.595,
+            0.08,
+            0.815,
+            0.93
+          ],
+          "after_bbox": [
+            0.595,
+            0.08,
+            0.815,
+            0.93
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 2,
+      "recorded_changes": [
+        {
+          "final_change_index": 18,
+          "change": {
+            "measure": 17,
+            "location": "v1 onset=1/2",
+            "before": "B4",
+            "after": "C5",
+            "evidence": "第二音符头位于第三间（第三线B与第四线D之间），且指法3→1与同弦3品→1品位置相符。",
+            "crop_id": "s04-m17"
+          }
+        },
+        {
+          "final_change_index": 19,
+          "change": {
+            "measure": 19,
+            "location": "v1 onset=5/2",
+            "before": "A4",
+            "after": "B4",
+            "evidence": "末音符头在第三线上；前音G♯4标指法1，末音标指法4，符合同弦1品→4品的G♯到B进行。",
+            "crop_id": "s04-m19"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        18,
+        19
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": null,
+      "uncertainties_returned": 0,
+      "valid_crop_ids": [
+        "s04-m17",
+        "s04-m18",
+        "s04-m19",
+        "s04-m20"
+      ],
+      "measures_state_sha256_before": "fc00a237b835043b90cf8b55d4583942475c8407deee7314139580b7b9fd4524",
+      "state_sha256_after": "a42b8a5ee657850f310df071d237e903d829505a042be9fdca8e48832998d2b3"
+    },
+    {
+      "call_index": 15,
+      "stage": "calibrate",
+      "round": 0,
+      "system_index": 1,
+      "label": "m1–m5 差异校准",
+      "classification": "accepted",
+      "system_range": [
+        1,
+        5
+      ],
+      "scope": "affected_measure_numbers",
+      "scope_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "candidate_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "returned_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "applied_measure_numbers": [
+        1,
+        2,
+        3
+      ],
+      "noop_measure_numbers": [
+        4,
+        5
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 1,
+          "event_count_before": 10,
+          "event_count_after": 10,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.12,
+            0.12,
+            0.225,
+            0.88
+          ],
+          "after_bbox": [
+            0.12,
+            0.12,
+            0.225,
+            0.88
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 2,
+          "event_count_before": 8,
+          "event_count_after": 8,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.225,
+            0.1,
+            0.42,
+            0.88
+          ],
+          "after_bbox": [
+            0.225,
+            0.1,
+            0.42,
+            0.88
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 3,
+          "event_count_before": 8,
+          "event_count_after": 8,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.42,
+            0.1,
+            0.59,
+            0.88
+          ],
+          "after_bbox": [
+            0.42,
+            0.1,
+            0.59,
+            0.88
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 6,
+      "recorded_changes": [
+        {
+          "final_change_index": 0,
+          "change": {
+            "measure": 1,
+            "location": "v1 onset=0",
+            "before": "C5",
+            "after": "D5",
+            "evidence": "圈③旁的开头白符头中心在高音谱表第四线，按D5读；与第二弦8品G5（指法4）同处高把位，而非第三间C5。",
+            "crop_id": "s01-m1"
+          }
+        },
+        {
+          "final_change_index": 1,
+          "change": {
+            "measure": 1,
+            "location": "v1 onset=3",
+            "before": "B4",
+            "after": "D5",
+            "evidence": "右侧实心最高符头位于第四线附近，明显高于第三线B4；相对左侧G5约低四度。",
+            "crop_id": "s01-m1"
+          }
+        },
+        {
+          "final_change_index": 2,
+          "change": {
+            "measure": 2,
+            "location": "v2 onset=0",
+            "before": "D4",
+            "after": "G3",
+            "evidence": "中低白符头标0并位于谱表下方的开放弦区；本行明示5 in G，第5弦空弦为G3，而非谱内D4。",
+            "crop_id": "s01-m2"
+          }
+        },
+        {
+          "final_change_index": 3,
+          "change": {
+            "measure": 2,
+            "location": "v2 onset=0",
+            "before": "A3",
+            "after": "E3",
+            "evidence": "最低音旁为圈⑥和指法2；6 in D，第6弦2品为E3，故不能读A3。",
+            "crop_id": "s01-m2"
+          }
+        },
+        {
+          "final_change_index": 4,
+          "change": {
+            "measure": 3,
+            "location": "v2 onset=0",
+            "before": "D4",
+            "after": "G3",
+            "evidence": "与第2小节相同的指法0开放低音位置；按5 in G读第5弦空弦G3。",
+            "crop_id": "s01-m3"
+          }
+        },
+        {
+          "final_change_index": 5,
+          "change": {
+            "measure": 3,
+            "location": "v2 onset=0",
+            "before": "A3",
+            "after": "E3",
+            "evidence": "低音旁同样为圈⑥加指法2；按6 in D读第6弦2品E3。",
+            "crop_id": "s01-m3"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": null,
+      "uncertainties_returned": 10,
+      "valid_crop_ids": [
+        "s01-m1",
+        "s01-m2",
+        "s01-m3",
+        "s01-m4",
+        "s01-m5"
+      ],
+      "measures_state_sha256_before": "95bab9737926b58fba59e466c88ca5c7b9b40f46109fca9435a173470f783f52",
+      "state_sha256_after": "4a897fa9fb1880399fa06671518368e5952b4c99d54001d997e794f4c878c6c9"
+    },
+    {
+      "call_index": 16,
+      "stage": "calibrate",
+      "round": 0,
+      "system_index": 3,
+      "label": "m12–m16 差异校准",
+      "classification": "accepted",
+      "system_range": [
+        12,
+        16
+      ],
+      "scope": "affected_measure_numbers",
+      "scope_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "candidate_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "returned_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "applied_measure_numbers": [
+        12,
+        13,
+        16
+      ],
+      "noop_measure_numbers": [
+        14,
+        15
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 12,
+          "event_count_before": 6,
+          "event_count_after": 7,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=G14|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=G14|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.06,
+            0.08,
+            0.242,
+            0.88
+          ],
+          "after_bbox": [
+            0.06,
+            0.08,
+            0.242,
+            0.88
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 13,
+          "event_count_before": 7,
+          "event_count_after": 8,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=B-14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=B-14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.242,
+            0.08,
+            0.456,
+            0.9
+          ],
+          "after_bbox": [
+            0.242,
+            0.08,
+            0.456,
+            0.9
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 16,
+          "event_count_before": 8,
+          "event_count_after": 9,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=4|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=2|s=1|on=0|dur=4|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.808,
+            0.06,
+            0.985,
+            0.93
+          ],
+          "after_bbox": [
+            0.808,
+            0.06,
+            0.985,
+            0.93
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 9,
+      "recorded_changes": [
+        {
+          "final_change_index": 9,
+          "change": {
+            "measure": 12,
+            "location": "v1 onset=0",
+            "before": "C6",
+            "after": "B5",
+            "evidence": "高音实心符头只可见一条上加线且坐在其上方，按高音谱号应读B5；C6需要上加二线穿过符头。",
+            "crop_id": "s03-m12"
+          }
+        },
+        {
+          "final_change_index": 10,
+          "change": {
+            "measure": 12,
+            "location": "v1 onset=1",
+            "before": "C6",
+            "after": "B5",
+            "evidence": "与第一高音同高，同样只见到一条上方加线，符头坐在加线上方。",
+            "crop_id": "s03-m12"
+          }
+        },
+        {
+          "final_change_index": 11,
+          "change": {
+            "measure": 12,
+            "location": "v2 onset=0",
+            "before": "仅A4二分",
+            "after": "A4+D5两个同时二分音",
+            "evidence": "小节起始上下两个空心符头共用向下符干，下方另有圈④；上符头在第四线，不能只记单音A4。",
+            "crop_id": "s03-m12"
+          }
+        },
+        {
+          "final_change_index": 12,
+          "change": {
+            "measure": 13,
+            "location": "v1 onset=0",
+            "before": "E5",
+            "after": "F#5",
+            "evidence": "圈②虚线旋律首音位于第五线；本行调号一升，第五线F读F#5。",
+            "crop_id": "s03-m13"
+          }
+        },
+        {
+          "final_change_index": 13,
+          "change": {
+            "measure": 13,
+            "location": "v1 onset=1",
+            "before": "F#5",
+            "after": "G5",
+            "evidence": "第二音在第五线上方间，读G5。",
+            "crop_id": "s03-m13"
+          }
+        },
+        {
+          "final_change_index": 14,
+          "change": {
+            "measure": 13,
+            "location": "v1 onset=2",
+            "before": "G5",
+            "after": "A5",
+            "evidence": "第三音带4，符头位于上加一线处，与前后级进一致，读A5。",
+            "crop_id": "s03-m13"
+          }
+        },
+        {
+          "final_change_index": 15,
+          "change": {
+            "measure": 13,
+            "location": "v1 onset=3",
+            "before": "F#5",
+            "after": "G5",
+            "evidence": "末音回落到第五线上方间，与第二音同高，读G5。",
+            "crop_id": "s03-m13"
+          }
+        },
+        {
+          "final_change_index": 16,
+          "change": {
+            "measure": 13,
+            "location": "v2 onset=0",
+            "before": "仅A4二分",
+            "after": "A4+D5两个同时二分音",
+            "evidence": "起始伴奏的指法2、3对应上下两个符头；下音在第二间、上音在第四线，与上方旋律F#共同构成D大音组。",
+            "crop_id": "s03-m13"
+          }
+        },
+        {
+          "final_change_index": 17,
+          "change": {
+            "measure": 16,
+            "location": "v2 onset=0",
+            "before": "E3全音符",
+            "after": "E3二分音符，并在onset=2补二分休止",
+            "evidence": "低音空心符头有向下符干并位于延长记号弧上方，是二分而非全音符；Pizz.下方另有黑色二分休止块，补齐声部后两拍。",
+            "crop_id": "s03-m16"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": null,
+      "start_attributes_in_candidate": null,
+      "uncertainties_returned": 19,
+      "valid_crop_ids": [
+        "s03-m12",
+        "s03-m13",
+        "s03-m14",
+        "s03-m15",
+        "s03-m16"
+      ],
+      "measures_state_sha256_before": "91e0c6f839d3c4554064ee7cb22c8c543c0e7d7953eb3055c97e2fedda601ca3",
+      "state_sha256_after": "fc00a237b835043b90cf8b55d4583942475c8407deee7314139580b7b9fd4524"
+    },
+    {
+      "call_index": 17,
+      "stage": "calibrate",
+      "round": 0,
+      "system_index": 2,
+      "label": "m6–m11 差异校准",
+      "classification": "accepted",
+      "system_range": [
+        6,
+        11
+      ],
+      "scope": "affected_measure_numbers",
+      "scope_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "candidate_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "returned_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "applied_measure_numbers": [
+        8,
+        9,
+        11
+      ],
+      "noop_measure_numbers": [
+        6,
+        7,
+        10
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 8,
+          "event_count_before": 4,
+          "event_count_after": 4,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=B03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=D15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=G15|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=B03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=D15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=G15|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.37,
+            0.07,
+            0.53,
+            0.84
+          ],
+          "after_bbox": [
+            0.37,
+            0.07,
+            0.53,
+            0.84
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 9,
+          "event_count_before": 8,
+          "event_count_after": 8,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=0|rest=false|grace=true|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=D06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=4|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=0|rest=false|grace=true|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=D06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=4|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.55,
+            0.05,
+            0.71,
+            0.84
+          ],
+          "after_bbox": [
+            0.55,
+            0.05,
+            0.71,
+            0.84
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 11,
+          "event_count_before": 8,
+          "event_count_after": 8,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=0|rest=false|grace=true|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=D06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=4|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=0|rest=false|grace=true|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=D06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=4|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.85,
+            0.05,
+            0.998,
+            0.84
+          ],
+          "after_bbox": [
+            0.85,
+            0.05,
+            0.998,
+            0.84
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 3,
+      "recorded_changes": [
+        {
+          "final_change_index": 6,
+          "change": {
+            "measure": 8,
+            "location": "v1 onset=0 竖叠和弦",
+            "before": "B3,B4,D#5,G#5",
+            "after": "B3,F#4,D#5,A5",
+            "evidence": "C IV下最高白符头被上加一线穿过为A5；中间较低白符头位于第一间F位，调号升F得F#4；临时升号位于第四线D得D#5；最低为B3。",
+            "crop_id": "s02-m8"
+          }
+        },
+        {
+          "final_change_index": 7,
+          "change": {
+            "measure": 9,
+            "location": "v1 onset=0 起始三音和弦",
+            "before": "A4,D5,G5",
+            "after": "D5,F#5,A5",
+            "evidence": "双纵线后起始和弦最低黑符头在第四线D5，中间在第五线F5（调号升F为F#5），最高有上加一线A5；不是第二间A4与无加线G5的写法。",
+            "crop_id": "s02-m9"
+          }
+        },
+        {
+          "final_change_index": 8,
+          "change": {
+            "measure": 11,
+            "location": "v1 onset=0 起始三音和弦",
+            "before": "A4,D5,G5",
+            "after": "D5,F#5,A5",
+            "evidence": "末小节重复快速段起始高音动机，三个黑符头竖叠于D5、第五线F#5及上加一线A5位置。",
+            "crop_id": "s02-m11"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        6,
+        7,
+        8
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": null,
+      "start_attributes_in_candidate": null,
+      "uncertainties_returned": 17,
+      "valid_crop_ids": [
+        "s02-m10",
+        "s02-m11",
+        "s02-m6",
+        "s02-m7",
+        "s02-m8",
+        "s02-m9"
+      ],
+      "measures_state_sha256_before": "4a897fa9fb1880399fa06671518368e5952b4c99d54001d997e794f4c878c6c9",
+      "state_sha256_after": "91e0c6f839d3c4554064ee7cb22c8c543c0e7d7953eb3055c97e2fedda601ca3"
+    },
+    {
+      "call_index": 18,
+      "stage": "final_audit",
+      "round": 1,
+      "system_index": 4,
+      "label": "第4行 m17–m20",
+      "classification": "parse_failed",
+      "parse_error": "$.changes[0].before 期待字符串",
+      "merged_into_answer": false
+    },
+    {
+      "call_index": 19,
+      "stage": "final_audit",
+      "round": 1,
+      "system_index": 4,
+      "label": "第4行 m17–m20",
+      "classification": "accepted",
+      "system_range": [
+        17,
+        20
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "candidate_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "returned_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "applied_measure_numbers": [
+        19
+      ],
+      "noop_measure_numbers": [
+        17,
+        18,
+        20
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 19,
+          "event_count_before": 6,
+          "event_count_after": 6,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=F04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=E-14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/2|rest=false|grace=false|p=F04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/2|rest=false|grace=false|p=E-14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.595,
+            0.08,
+            0.815,
+            0.93
+          ],
+          "after_bbox": [
+            0.595,
+            0.08,
+            0.815,
+            0.93
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 2,
+      "recorded_changes": [
+        {
+          "final_change_index": 36,
+          "change": {
+            "measure": 17,
+            "location": "start_attributes.time",
+            "before": "beats=2, beat_type=2 (2/2)",
+            "after": "beats=3, beat_type=4 (3/4)",
+            "evidence": "行首拍号清楚印为上3下4；各小节由三组连梁八分音符组成，共六个八分=3个四分音符拍，与3/4一致。",
+            "crop_id": "s04-m17"
+          }
+        },
+        {
+          "final_change_index": 37,
+          "change": {
+            "measure": 19,
+            "location": "v1 onset=5/2",
+            "before": "step=B, alter=0, octave=4",
+            "after": "step=A, alter=0, octave=4",
+            "evidence": "m19第六个八分音符的符头位于第二间A4，仅比前一个带升号的G#4（第二线）高一个级进；并非位于第三线B4。",
+            "crop_id": "s04-m19"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        36,
+        37
+      ],
+      "phantom_changes": [
+        {
+          "measure": 17,
+          "location": "start_attributes.time",
+          "recorded_in_final_changes": true,
+          "final_change_index": 36,
+          "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+        }
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 0,
+      "valid_crop_ids": [
+        "s04-m17",
+        "s04-m18",
+        "s04-m19",
+        "s04-m20"
+      ],
+      "measures_state_sha256_before": "64fc120db507e8a8f52aa1ffe5b69b18b86dedb7560730945209eeda47d0eb6b",
+      "state_sha256_after": "1c4de396c780f05a55bc6265560b65e31dfc3ae2fca66c0251265cd22d517207"
+    },
+    {
+      "call_index": 20,
+      "stage": "final_audit",
+      "round": 1,
+      "system_index": 5,
+      "label": "第5行 m21–m23",
+      "classification": "accepted",
+      "system_range": [
+        21,
+        23
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "candidate_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "returned_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "applied_measure_numbers": [
+        23
+      ],
+      "noop_measure_numbers": [
+        21,
+        22
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 23,
+          "event_count_before": 31,
+          "event_count_after": 31,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=13/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=15/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=17/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/4|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=19/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=21/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=23/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1/2|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=3|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=13/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=15/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=17/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/4|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=19/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=21/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=23/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1/2|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=3|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.35,
+            0.04,
+            0.995,
+            0.95
+          ],
+          "after_bbox": [
+            0.35,
+            0.04,
+            0.995,
+            0.95
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 2,
+      "recorded_changes": [
+        {
+          "final_change_index": 38,
+          "change": {
+            "measure": 21,
+            "location": "start_attributes.time",
+            "before": "2/2 (beats=2, beat_type=2)",
+            "after": "6/8 (beats=6, beat_type=8)",
+            "evidence": "行首拍号上下数字清楚为6与8；6/8全小节为3个四分音符，正好等于六个八分音符、附点二分低音以及m23的24个三十二分音符。",
+            "crop_id": "s05-m21"
+          }
+        },
+        {
+          "final_change_index": 39,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=0",
+            "before": "B5, duration=1/8",
+            "after": "B4, duration=1/8",
+            "evidence": "第一组上方清楚只见三枚上加一间B5符头；组首低音被低音长音与指法遮挡，按与voice2第一个八分共用B4补足四个三十二分时值。该处为遮挡推断，已写入uncertainties。",
+            "crop_id": "s05-m23"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        38,
+        39
+      ],
+      "phantom_changes": [
+        {
+          "measure": 21,
+          "location": "start_attributes.time",
+          "recorded_in_final_changes": true,
+          "final_change_index": 38,
+          "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+        }
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 14,
+      "valid_crop_ids": [
+        "s05-m21",
+        "s05-m22",
+        "s05-m23"
+      ],
+      "measures_state_sha256_before": "1c4de396c780f05a55bc6265560b65e31dfc3ae2fca66c0251265cd22d517207",
+      "state_sha256_after": "2eb620bedbc56bce85da0b5362a87e04d9123e3af1b25a451a7917d15ec1a89a"
+    },
+    {
+      "call_index": 21,
+      "stage": "final_audit",
+      "round": 1,
+      "system_index": 1,
+      "label": "第1行 m1–m5",
+      "classification": "no-op",
+      "system_range": [
+        1,
+        5
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "candidate_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "returned_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "applied_measure_numbers": [],
+      "noop_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [],
+      "declared_changes": 0,
+      "recorded_changes": [],
+      "recorded_final_change_indices": [],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 11,
+      "valid_crop_ids": [
+        "s01-m1",
+        "s01-m2",
+        "s01-m3",
+        "s01-m4",
+        "s01-m5"
+      ],
+      "measures_state_sha256_before": "e79e5c882f22d32c13f96f7db6d63e9334e1bd9706bdc218e0b3b7cd77b6b5ca",
+      "state_sha256_after": "c832a7607c910bfd3ff7746e90040c111ecc6d514cb06ee068627d2ddb32449a"
+    },
+    {
+      "call_index": 22,
+      "stage": "final_audit",
+      "round": 1,
+      "system_index": 2,
+      "label": "第2行 m6–m11",
+      "classification": "no-op",
+      "system_range": [
+        6,
+        11
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "candidate_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "returned_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "applied_measure_numbers": [],
+      "noop_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [],
+      "declared_changes": 0,
+      "recorded_changes": [],
+      "recorded_final_change_indices": [],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 17,
+      "valid_crop_ids": [
+        "s02-m10",
+        "s02-m11",
+        "s02-m6",
+        "s02-m7",
+        "s02-m8",
+        "s02-m9"
+      ],
+      "measures_state_sha256_before": "c832a7607c910bfd3ff7746e90040c111ecc6d514cb06ee068627d2ddb32449a",
+      "state_sha256_after": "574350ed1242809e98026a9c06c75b72ec5e8c6071b771e8fa4f960da06c2ea8"
+    },
+    {
+      "call_index": 23,
+      "stage": "final_audit",
+      "round": 1,
+      "system_index": 6,
+      "label": "第6行 m24–m25",
+      "classification": "no-op",
+      "system_range": [
+        24,
+        25
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        24,
+        25
+      ],
+      "candidate_measure_numbers": [
+        24,
+        25
+      ],
+      "returned_measure_numbers": [
+        24,
+        25
+      ],
+      "applied_measure_numbers": [],
+      "noop_measure_numbers": [
+        24,
+        25
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [],
+      "declared_changes": 1,
+      "recorded_changes": [],
+      "recorded_final_change_indices": [],
+      "phantom_changes": [
+        {
+          "measure": 24,
+          "location": "start_attributes.time",
+          "recorded_in_final_changes": false,
+          "final_change_index": null,
+          "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+        }
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 0,
+      "valid_crop_ids": [
+        "s06-m24",
+        "s06-m25"
+      ],
+      "measures_state_sha256_before": "2eb620bedbc56bce85da0b5362a87e04d9123e3af1b25a451a7917d15ec1a89a",
+      "state_sha256_after": "cc9aa5eb8a610c76cfbedfb7d3146bfc8e29c907bff32eec9be0e9b0f74a335d"
+    },
+    {
+      "call_index": 24,
+      "stage": "final_audit",
+      "round": 1,
+      "system_index": 3,
+      "label": "第3行 m12–m16",
+      "classification": "accepted",
+      "system_range": [
+        12,
+        16
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "candidate_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "returned_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "applied_measure_numbers": [
+        12,
+        16
+      ],
+      "noop_measure_numbers": [
+        13,
+        14,
+        15
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 12,
+          "event_count_before": 7,
+          "event_count_after": 8,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=G14|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=G14|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [],
+          "added_events": [
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.06,
+            0.08,
+            0.242,
+            0.88
+          ],
+          "after_bbox": [
+            0.06,
+            0.08,
+            0.242,
+            0.88
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 16,
+          "event_count_before": 9,
+          "event_count_after": 9,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.808,
+            0.06,
+            0.985,
+            0.93
+          ],
+          "after_bbox": [
+            0.808,
+            0.06,
+            0.985,
+            0.93
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 4,
+      "recorded_changes": [
+        {
+          "final_change_index": 32,
+          "change": {
+            "measure": 12,
+            "location": "v1 onset=2",
+            "before": "仅B5二分",
+            "after": "新增同起D5二分，与B5构成和弦",
+            "evidence": "第三拍高音空心B5下方同列可见带指法3及圈③的白色二分符头，线位为第四线D5；与第1弦7品B5同把位，应同时发声。",
+            "crop_id": "s03-m12"
+          }
+        },
+        {
+          "final_change_index": 33,
+          "change": {
+            "measure": 16,
+            "location": "v1 onset=5/2",
+            "before": "A4",
+            "after": "G4",
+            "evidence": "Pizz.后第一个八分符头中心压在第二线G4而非第二间；圈④与指法3对应第4弦5品G。",
+            "crop_id": "s03-m16"
+          }
+        },
+        {
+          "final_change_index": 34,
+          "change": {
+            "measure": 16,
+            "location": "v1 onset=3",
+            "before": "A4",
+            "after": "G4",
+            "evidence": "第二个八分符头与第一个同梁且同高，位于第二线G4。",
+            "crop_id": "s03-m16"
+          }
+        },
+        {
+          "final_change_index": 35,
+          "change": {
+            "measure": 16,
+            "location": "v1 onset=7/2",
+            "before": "A4",
+            "after": "G4",
+            "evidence": "第三个八分符头与前两音同梁同高，位于第二线G4。",
+            "crop_id": "s03-m16"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        32,
+        33,
+        34,
+        35
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 10,
+      "valid_crop_ids": [
+        "s03-m12",
+        "s03-m13",
+        "s03-m14",
+        "s03-m15",
+        "s03-m16"
+      ],
+      "measures_state_sha256_before": "574350ed1242809e98026a9c06c75b72ec5e8c6071b771e8fa4f960da06c2ea8",
+      "state_sha256_after": "64fc120db507e8a8f52aa1ffe5b69b18b86dedb7560730945209eeda47d0eb6b"
+    },
+    {
+      "call_index": 25,
+      "stage": "verify",
+      "round": 1,
+      "system_index": 4,
+      "label": "第4行 m17–m20",
+      "classification": "no-op",
+      "system_range": [
+        17,
+        20
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "candidate_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "returned_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "applied_measure_numbers": [],
+      "noop_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [],
+      "declared_changes": 1,
+      "recorded_changes": [],
+      "recorded_final_change_indices": [],
+      "phantom_changes": [
+        {
+          "measure": 17,
+          "location": "start_attributes.time",
+          "recorded_in_final_changes": false,
+          "final_change_index": null,
+          "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+        }
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 0,
+      "valid_crop_ids": [
+        "s04-m17",
+        "s04-m18",
+        "s04-m19",
+        "s04-m20"
+      ],
+      "measures_state_sha256_before": "425b2407f22ad9c16e9138031d347d7a6c0a038426972d57ec1a9ff0dc295185",
+      "state_sha256_after": "425b2407f22ad9c16e9138031d347d7a6c0a038426972d57ec1a9ff0dc295185"
+    },
+    {
+      "call_index": 26,
+      "stage": "verify",
+      "round": 1,
+      "system_index": 2,
+      "label": "第2行 m6–m11",
+      "classification": "no-op",
+      "system_range": [
+        6,
+        11
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "candidate_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "returned_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "applied_measure_numbers": [],
+      "noop_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [],
+      "declared_changes": 0,
+      "recorded_changes": [],
+      "recorded_final_change_indices": [],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 17,
+      "valid_crop_ids": [
+        "s02-m10",
+        "s02-m11",
+        "s02-m6",
+        "s02-m7",
+        "s02-m8",
+        "s02-m9"
+      ],
+      "measures_state_sha256_before": "618d0b219d8de5656c7dc5a7dbfcf8fa50319e7bfb9e56ea2c87edbbefe2baf0",
+      "state_sha256_after": "81b656f3994881c3e0900cc489b5bd6570479e1ab865a0b0249b866072ca8a95"
+    },
+    {
+      "call_index": 27,
+      "stage": "verify",
+      "round": 1,
+      "system_index": 6,
+      "label": "第6行 m24–m25",
+      "classification": "no-op",
+      "system_range": [
+        24,
+        25
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        24,
+        25
+      ],
+      "candidate_measure_numbers": [
+        24,
+        25
+      ],
+      "returned_measure_numbers": [
+        24,
+        25
+      ],
+      "applied_measure_numbers": [],
+      "noop_measure_numbers": [
+        24,
+        25
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [],
+      "declared_changes": 1,
+      "recorded_changes": [],
+      "recorded_final_change_indices": [],
+      "phantom_changes": [
+        {
+          "measure": 24,
+          "location": "start_attributes.time",
+          "recorded_in_final_changes": false,
+          "final_change_index": null,
+          "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+        }
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 1,
+      "valid_crop_ids": [
+        "s06-m24",
+        "s06-m25"
+      ],
+      "measures_state_sha256_before": "67a761c9749278ffe778c685b2f4959646d796ce33f3ada4c4aa665bdd956833",
+      "state_sha256_after": "582d5ee05e1eb15abee46253ae59e56d74d580c2b3913c0270193f87f1dd7e67"
+    },
+    {
+      "call_index": 28,
+      "stage": "verify",
+      "round": 1,
+      "system_index": 5,
+      "label": "第5行 m21–m23",
+      "classification": "accepted",
+      "system_range": [
+        21,
+        23
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "candidate_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "returned_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "applied_measure_numbers": [
+        23
+      ],
+      "noop_measure_numbers": [
+        21,
+        22
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 23,
+          "event_count_before": 31,
+          "event_count_after": 31,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=13/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=15/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=17/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/4|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=19/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=21/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=23/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1/2|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=3|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=13/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=15/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=E04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=17/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=9/4|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=19/8|dur=1/8|rest=false|grace=false|p=A15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=21/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=11/4|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=23/8|dur=1/8|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1/2|rest=false|grace=false|p=E04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=3|s=1|on=0|dur=3|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1/2|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=1/8|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1/2|dur=1/8|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1/8|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/8|rest=false|grace=false|p=E04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3/2|dur=1/8|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1/2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1/2|dur=1/2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1/2|rest=false|grace=false|p=E04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3/2|dur=1/2|rest=false|grace=false|p=F14|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.35,
+            0.04,
+            0.995,
+            0.95
+          ],
+          "after_bbox": [
+            0.35,
+            0.04,
+            0.995,
+            0.95
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 11,
+      "recorded_changes": [
+        {
+          "final_change_index": 46,
+          "change": {
+            "measure": 21,
+            "location": "start_attributes.time",
+            "before": "2/2",
+            "after": "6/8",
+            "evidence": "行首调号后清楚印有上下叠置的6/8拍号；低音为附点二分音符、上层六枚八分音符，合计均为6/8整小节。",
+            "crop_id": "s05-m21"
+          }
+        },
+        {
+          "final_change_index": 47,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=0",
+            "before": "B4",
+            "after": "A4",
+            "evidence": "第一组组首共用低音被遮挡；C VII横按第4弦7品为A4，且首组只见指法1/横按标记，推为A4；此项保留不确定。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 48,
+          "change": {
+            "measure": 23,
+            "location": "v2 onset=0",
+            "before": "B4",
+            "after": "A4",
+            "evidence": "第一组组首八分音符与快速声部共用符头，位于C VII横按位置，推为A4；符头被遮挡，保留不确定。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 49,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=1/2",
+            "before": "A4",
+            "after": "B4",
+            "evidence": "第二组组首低音符头位于第三线B4附近，配指法3；C VII横按下为第4弦9品B4。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 50,
+          "change": {
+            "measure": 23,
+            "location": "v2 onset=1/2",
+            "before": "A4",
+            "after": "B4",
+            "evidence": "第二组组首八分共用符头在第三线B4，指法3；不是第二间A4。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 51,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=1",
+            "before": "B4",
+            "after": "G4",
+            "evidence": "第三组组首低音位于第二线G4，配指法4；C VII横按下为第5弦10品G4。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 52,
+          "change": {
+            "measure": 23,
+            "location": "v2 onset=1",
+            "before": "B4",
+            "after": "G4",
+            "evidence": "第三组组首八分音符头位于第二线G4并配指法4，非第三线B4。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 53,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=3/2",
+            "before": "G4",
+            "after": "F#4",
+            "evidence": "第四组组首低音在第二线下方的第一间，配指法3；调号一升，故为F#4（C VII第5弦9品）。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 54,
+          "change": {
+            "measure": 23,
+            "location": "v2 onset=3/2",
+            "before": "G4",
+            "after": "F#4",
+            "evidence": "第四组组首八分音符头在第一间F#4并配指法3，非第二线G4。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 55,
+          "change": {
+            "measure": 23,
+            "location": "v1 onset=2",
+            "before": "F#4",
+            "after": "E4",
+            "evidence": "第五组转入C VI，组首符头位于底线E4并配指法2；C VI横按下第5弦7品为E4。",
+            "crop_id": "s05-m23"
+          }
+        },
+        {
+          "final_change_index": 56,
+          "change": {
+            "measure": 23,
+            "location": "v2 onset=2",
+            "before": "F#4",
+            "after": "E4",
+            "evidence": "第五组八分共用符头在底线E4；C VI下指法2对应第5弦7品E4，非第一间F#4。",
+            "crop_id": "s05-m23"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56
+      ],
+      "phantom_changes": [
+        {
+          "measure": 21,
+          "location": "start_attributes.time",
+          "recorded_in_final_changes": true,
+          "final_change_index": 46,
+          "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+        }
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 2,
+      "valid_crop_ids": [
+        "s05-m21",
+        "s05-m22",
+        "s05-m23"
+      ],
+      "measures_state_sha256_before": "425b2407f22ad9c16e9138031d347d7a6c0a038426972d57ec1a9ff0dc295185",
+      "state_sha256_after": "67a761c9749278ffe778c685b2f4959646d796ce33f3ada4c4aa665bdd956833"
+    },
+    {
+      "call_index": 29,
+      "stage": "verify",
+      "round": 1,
+      "system_index": 3,
+      "label": "第3行 m12–m16",
+      "classification": "accepted",
+      "system_range": [
+        12,
+        16
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "candidate_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "returned_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "applied_measure_numbers": [
+        14,
+        15,
+        16
+      ],
+      "noop_measure_numbers": [
+        12,
+        13
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 14,
+          "event_count_before": 10,
+          "event_count_after": 10,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=B03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=F13|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=B03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=F13|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.456,
+            0.07,
+            0.632,
+            0.92
+          ],
+          "after_bbox": [
+            0.456,
+            0.07,
+            0.632,
+            0.92
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 15,
+          "event_count_before": 8,
+          "event_count_after": 8,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=A04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.632,
+            0.08,
+            0.808,
+            0.93
+          ],
+          "after_bbox": [
+            0.632,
+            0.08,
+            0.808,
+            0.93
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 16,
+          "event_count_before": 9,
+          "event_count_after": 9,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=E03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.808,
+            0.06,
+            0.985,
+            0.93
+          ],
+          "after_bbox": [
+            0.808,
+            0.06,
+            0.985,
+            0.93
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 3,
+      "recorded_changes": [
+        {
+          "final_change_index": 43,
+          "change": {
+            "measure": 14,
+            "location": "v2 onset=3",
+            "before": "F#3",
+            "after": "A3",
+            "evidence": "圈⑥低音实心符头位于下加二线A3而非下加三线F3；并与同拍CV五品横按的低音位置相合。",
+            "crop_id": "s03-m14"
+          }
+        },
+        {
+          "final_change_index": 44,
+          "change": {
+            "measure": 15,
+            "location": "v1 onset=2（和弦）",
+            "before": "A4+D5+F#5",
+            "after": "C5+E5+A5",
+            "evidence": "φV半横按五品的三个白符头分别位于第三间C5、第四间E5、上加一线A5，构成五品A小三和弦；非第二间A4、第四线D5、第五线F#5。",
+            "crop_id": "s03-m15"
+          }
+        },
+        {
+          "final_change_index": 45,
+          "change": {
+            "measure": 16,
+            "location": "v1 onset=0（和弦）",
+            "before": "G4+B4+E5",
+            "after": "B4+D5+G5",
+            "evidence": "φIII三品半横按处符头位于第三线B4、第四线D5及第五线上方G5，为三品双弦横按加第三弦四品的排列；非第二线G4、第三线B4、第四间E5。",
+            "crop_id": "s03-m16"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        43,
+        44,
+        45
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 11,
+      "valid_crop_ids": [
+        "s03-m12",
+        "s03-m13",
+        "s03-m14",
+        "s03-m15",
+        "s03-m16"
+      ],
+      "measures_state_sha256_before": "81b656f3994881c3e0900cc489b5bd6570479e1ab865a0b0249b866072ca8a95",
+      "state_sha256_after": "425b2407f22ad9c16e9138031d347d7a6c0a038426972d57ec1a9ff0dc295185"
+    },
+    {
+      "call_index": 30,
+      "stage": "verify",
+      "round": 1,
+      "system_index": 1,
+      "label": "第1行 m1–m5",
+      "classification": "accepted",
+      "system_range": [
+        1,
+        5
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "candidate_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "returned_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "applied_measure_numbers": [
+        1,
+        4
+      ],
+      "noop_measure_numbers": [
+        2,
+        3,
+        5
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 1,
+          "event_count_before": 10,
+          "event_count_after": 10,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.12,
+            0.12,
+            0.225,
+            0.88
+          ],
+          "after_bbox": [
+            0.12,
+            0.12,
+            0.225,
+            0.88
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 4,
+          "event_count_before": 10,
+          "event_count_after": 10,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.59,
+            0.1,
+            0.785,
+            0.88
+          ],
+          "after_bbox": [
+            0.59,
+            0.1,
+            0.785,
+            0.88
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 3,
+      "recorded_changes": [
+        {
+          "final_change_index": 40,
+          "change": {
+            "measure": 1,
+            "location": "v1 onset=0 附点二分和弦中音",
+            "before": "D5",
+            "after": "C5",
+            "evidence": "被圈③和指法1遮挡的白符头中心落在第三间（B4与D5之间），结合圈③第三弦与指法1读C5；若为第四线D5则与高音G5的指法4/弦位组合不相称。",
+            "crop_id": "s01-m1"
+          }
+        },
+        {
+          "final_change_index": 41,
+          "change": {
+            "measure": 4,
+            "location": "v2 onset=0 二分和弦中音",
+            "before": "D4",
+            "after": "G4",
+            "evidence": "CV五品横按处白色符头位于第二线G4，系第四弦五品音；原读D4过低且与横按指法不符。",
+            "crop_id": "s01-m4"
+          }
+        },
+        {
+          "final_change_index": 42,
+          "change": {
+            "measure": 4,
+            "location": "v2 onset=0 二分和弦低音",
+            "before": "A3",
+            "after": "C4",
+            "evidence": "低音白符头位于下加一线C4，左侧降号状笔画为横按指法1；按特殊定弦第五弦G3五品得C4，原A3不成立。",
+            "crop_id": "s01-m4"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        40,
+        41,
+        42
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 9,
+      "valid_crop_ids": [
+        "s01-m1",
+        "s01-m2",
+        "s01-m3",
+        "s01-m4",
+        "s01-m5"
+      ],
+      "measures_state_sha256_before": "cc9aa5eb8a610c76cfbedfb7d3146bfc8e29c907bff32eec9be0e9b0f74a335d",
+      "state_sha256_after": "618d0b219d8de5656c7dc5a7dbfcf8fa50319e7bfb9e56ea2c87edbbefe2baf0"
+    },
+    {
+      "call_index": 31,
+      "stage": "verify",
+      "round": 2,
+      "system_index": 4,
+      "label": "第4行 m17–m20",
+      "classification": "no-op",
+      "system_range": [
+        17,
+        20
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "candidate_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "returned_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "applied_measure_numbers": [],
+      "noop_measure_numbers": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [],
+      "declared_changes": 1,
+      "recorded_changes": [],
+      "recorded_final_change_indices": [],
+      "phantom_changes": [
+        {
+          "measure": 17,
+          "location": "start_attributes.time",
+          "recorded_in_final_changes": false,
+          "final_change_index": null,
+          "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+        }
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 0,
+      "valid_crop_ids": [
+        "s04-m17",
+        "s04-m18",
+        "s04-m19",
+        "s04-m20"
+      ],
+      "measures_state_sha256_before": "587b25bba565baf27ee3180ad31cf2c25549e19aaa3cee8ccc49833c7fcc0ded",
+      "state_sha256_after": "587b25bba565baf27ee3180ad31cf2c25549e19aaa3cee8ccc49833c7fcc0ded"
+    },
+    {
+      "call_index": 32,
+      "stage": "verify",
+      "round": 2,
+      "system_index": 6,
+      "label": "第6行 m24–m25",
+      "classification": "no-op",
+      "system_range": [
+        24,
+        25
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        24,
+        25
+      ],
+      "candidate_measure_numbers": [
+        24,
+        25
+      ],
+      "returned_measure_numbers": [
+        24,
+        25
+      ],
+      "applied_measure_numbers": [],
+      "noop_measure_numbers": [
+        24,
+        25
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [],
+      "declared_changes": 1,
+      "recorded_changes": [],
+      "recorded_final_change_indices": [],
+      "phantom_changes": [
+        {
+          "measure": 24,
+          "location": "start_attributes.time",
+          "recorded_in_final_changes": false,
+          "final_change_index": null,
+          "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+        }
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 0,
+      "valid_crop_ids": [
+        "s06-m24",
+        "s06-m25"
+      ],
+      "measures_state_sha256_before": "6f740f5cd539b809ebce296dd23c2b1d8e1f6f441181fbea806a069dfc32f6de",
+      "state_sha256_after": "9148eb13ac037e9b2518402c3e4aaf839e2fe2ee23700c1f3f764e091f693a69"
+    },
+    {
+      "call_index": 33,
+      "stage": "verify",
+      "round": 2,
+      "system_index": 2,
+      "label": "第2行 m6–m11",
+      "classification": "accepted",
+      "system_range": [
+        6,
+        11
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "candidate_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "returned_measure_numbers": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "applied_measure_numbers": [
+        6
+      ],
+      "noop_measure_numbers": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 6,
+          "event_count_before": 7,
+          "event_count_after": 7,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=G15|head=diamond|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1|rest=false|grace=false|p=A04|head=diamond|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=A04|head=diamond|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=A04|head=diamond|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=B04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=D05|head=diamond|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=G15|head=diamond|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=1|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=1|dur=1|rest=false|grace=false|p=A04|head=diamond|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=A04|head=diamond|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=A04|head=diamond|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=0|dur=4|rest=false|grace=false|p=D05|head=diamond|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.02,
+            0.1,
+            0.3,
+            0.84
+          ],
+          "after_bbox": [
+            0.02,
+            0.1,
+            0.3,
+            0.84
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 1,
+      "recorded_changes": [
+        {
+          "final_change_index": 60,
+          "change": {
+            "measure": 6,
+            "location": "v1 onset=0, D5 member",
+            "before": "notehead=normal（未标，按普通空心符头）",
+            "after": "notehead=diamond",
+            "evidence": "图4及整行图m6开头竖叠中，位于普通低音B4上方的中间空心符头左右尖、与最高菱形泛音符头同形；最低音才是圆形普通符头。",
+            "crop_id": "s02-m6"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        60
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 17,
+      "valid_crop_ids": [
+        "s02-m10",
+        "s02-m11",
+        "s02-m6",
+        "s02-m7",
+        "s02-m8",
+        "s02-m9"
+      ],
+      "measures_state_sha256_before": "a52c0f60e04ffed841b8ee723a8a77779d384f2bf9f6d72821ca786e68eb29eb",
+      "state_sha256_after": "67ab9596fd3260bd90a1d1009597a2bc358627a5f698788fb11c526ace014fe6"
+    },
+    {
+      "call_index": 34,
+      "stage": "verify",
+      "round": 2,
+      "system_index": 5,
+      "label": "第5行 m21–m23",
+      "classification": "no-op",
+      "system_range": [
+        21,
+        23
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "candidate_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "returned_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "applied_measure_numbers": [],
+      "noop_measure_numbers": [
+        21,
+        22,
+        23
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [],
+      "declared_changes": 1,
+      "recorded_changes": [],
+      "recorded_final_change_indices": [],
+      "phantom_changes": [
+        {
+          "measure": 21,
+          "location": "start_attributes.time",
+          "recorded_in_final_changes": false,
+          "final_change_index": null,
+          "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+        }
+      ],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 2,
+      "valid_crop_ids": [
+        "s05-m21",
+        "s05-m22",
+        "s05-m23"
+      ],
+      "measures_state_sha256_before": "587b25bba565baf27ee3180ad31cf2c25549e19aaa3cee8ccc49833c7fcc0ded",
+      "state_sha256_after": "6f740f5cd539b809ebce296dd23c2b1d8e1f6f441181fbea806a069dfc32f6de"
+    },
+    {
+      "call_index": 35,
+      "stage": "verify",
+      "round": 2,
+      "system_index": 1,
+      "label": "第1行 m1–m5",
+      "classification": "accepted",
+      "system_range": [
+        1,
+        5
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "candidate_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "returned_measure_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "applied_measure_numbers": [
+        1,
+        4
+      ],
+      "noop_measure_numbers": [
+        2,
+        3,
+        5
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 1,
+          "event_count_before": 10,
+          "event_count_after": 10,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=0|dur=3|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=3|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=D03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=G03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.12,
+            0.12,
+            0.225,
+            0.88
+          ],
+          "after_bbox": [
+            0.12,
+            0.12,
+            0.225,
+            0.88
+          ],
+          "bbox_changed": false
+        },
+        {
+          "measure": 4,
+          "event_count_before": 10,
+          "event_count_after": 10,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=5/2|dur=1/2|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1/2|rest=false|grace=false|p=C06|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=7/2|dur=1/2|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=G04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=C04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=2|rest=true|grace=false|p=-|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=E05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1/2|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.59,
+            0.1,
+            0.785,
+            0.88
+          ],
+          "after_bbox": [
+            0.59,
+            0.1,
+            0.785,
+            0.88
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 3,
+      "recorded_changes": [
+        {
+          "final_change_index": 57,
+          "change": {
+            "measure": 1,
+            "location": "整小节声部分配",
+            "before": "开头5音及第4拍5音全部写为voice 1",
+            "after": "上声G5,C5→D5,G4归voice 1；空弦低音组D4,G3,D3的两组和弦归voice 2",
+            "evidence": "最低附点二分符头有独立向下符干，最高/中音组符干向上；第4拍实心和弦亦见上下两组符干方向",
+            "crop_id": "s01-m1"
+          }
+        },
+        {
+          "final_change_index": 58,
+          "change": {
+            "measure": 4,
+            "location": "voice 1 onset=1",
+            "before": "G5",
+            "after": "E5",
+            "evidence": "该实心符头位于第四间而非第五线上方；指法1与CV五品横按及低音C5/G4/C4的第五品横按相合，构成C-E-G-E分解",
+            "crop_id": "s01-m4"
+          }
+        },
+        {
+          "final_change_index": 59,
+          "change": {
+            "measure": 4,
+            "location": "voice 1 onset=2",
+            "before": "D5",
+            "after": "G5",
+            "evidence": "连梁首音明显高于其后的E5，符头在第五线上方间，指法3；在C大三持续和声上为五音，第五把位可奏；D5位于第四线不合物形",
+            "crop_id": "s01-m4"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        57,
+        58,
+        59
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 11,
+      "valid_crop_ids": [
+        "s01-m1",
+        "s01-m2",
+        "s01-m3",
+        "s01-m4",
+        "s01-m5"
+      ],
+      "measures_state_sha256_before": "582d5ee05e1eb15abee46253ae59e56d74d580c2b3913c0270193f87f1dd7e67",
+      "state_sha256_after": "a52c0f60e04ffed841b8ee723a8a77779d384f2bf9f6d72821ca786e68eb29eb"
+    },
+    {
+      "call_index": 36,
+      "stage": "verify",
+      "round": 2,
+      "system_index": 3,
+      "label": "第3行 m12–m16",
+      "classification": "accepted",
+      "system_range": [
+        12,
+        16
+      ],
+      "scope": "system_range",
+      "scope_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "candidate_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "returned_measure_numbers": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "applied_measure_numbers": [
+        14
+      ],
+      "noop_measure_numbers": [
+        12,
+        13,
+        15,
+        16
+      ],
+      "bbox_only_noop": [],
+      "rejected_measures": [],
+      "missing_measures": [],
+      "out_of_range_measures": [],
+      "accepted_transitions": [
+        {
+          "measure": 14,
+          "event_count_before": 10,
+          "event_count_after": 10,
+          "before_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=B03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "after_event_canonicals": [
+            "m|v=1|s=1|on=0|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=1|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=2|dur=1|rest=false|grace=false|p=G05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=D05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=F15|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=0|dur=2|rest=false|grace=false|p=D04|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=2|dur=1|rest=false|grace=false|p=B03|head=|tie=|slur=/|tup=:|trem=:",
+            "m|v=2|s=1|on=3|dur=1|rest=false|grace=false|p=A03|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "removed_events": [
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=A05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "added_events": [
+            "m|v=1|s=1|on=3|dur=1|rest=false|grace=false|p=B05|head=|tie=|slur=/|tup=:|trem=:"
+          ],
+          "order_only_event_change": false,
+          "before_attributes": null,
+          "after_attributes": null,
+          "attributes_changed": false,
+          "before_bbox": [
+            0.456,
+            0.07,
+            0.632,
+            0.92
+          ],
+          "after_bbox": [
+            0.456,
+            0.07,
+            0.632,
+            0.92
+          ],
+          "bbox_changed": false
+        }
+      ],
+      "declared_changes": 1,
+      "recorded_changes": [
+        {
+          "final_change_index": 61,
+          "change": {
+            "measure": 14,
+            "location": "v1 onset=3",
+            "before": "A5 (step=A, alter=0, octave=5)",
+            "after": "B5 (step=B, alter=0, octave=5)",
+            "evidence": "CV处最高黑符头位于上加一线之上，短加线在符头下方，不是穿过符头中心的A5；指法4与第五品横按配合七品小横按构成D5–F#5–B5音组，低音A3形成Bm7/A。",
+            "crop_id": "s03-m14"
+          }
+        }
+      ],
+      "recorded_final_change_indices": [
+        61
+      ],
+      "phantom_changes": [],
+      "start_attributes_returned": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "start_attributes_in_candidate": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "uncertainties_returned": 2,
+      "valid_crop_ids": [
+        "s03-m12",
+        "s03-m13",
+        "s03-m14",
+        "s03-m15",
+        "s03-m16"
+      ],
+      "measures_state_sha256_before": "67ab9596fd3260bd90a1d1009597a2bc358627a5f698788fb11c526ace014fe6",
+      "state_sha256_after": "587b25bba565baf27ee3180ad31cf2c25549e19aaa3cee8ccc49833c7fcc0ded"
+    }
+  ],
+  "phantom_changes": [
+    {
+      "call_index": 19,
+      "measure": 17,
+      "location": "start_attributes.time",
+      "recorded_in_final_changes": true,
+      "final_change_index": 36,
+      "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+    },
+    {
+      "call_index": 20,
+      "measure": 21,
+      "location": "start_attributes.time",
+      "recorded_in_final_changes": true,
+      "final_change_index": 38,
+      "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+    },
+    {
+      "call_index": 23,
+      "measure": 24,
+      "location": "start_attributes.time",
+      "recorded_in_final_changes": false,
+      "final_change_index": null,
+      "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+    },
+    {
+      "call_index": 25,
+      "measure": 17,
+      "location": "start_attributes.time",
+      "recorded_in_final_changes": false,
+      "final_change_index": null,
+      "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+    },
+    {
+      "call_index": 28,
+      "measure": 21,
+      "location": "start_attributes.time",
+      "recorded_in_final_changes": true,
+      "final_change_index": 46,
+      "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+    },
+    {
+      "call_index": 27,
+      "measure": 24,
+      "location": "start_attributes.time",
+      "recorded_in_final_changes": false,
+      "final_change_index": null,
+      "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+    },
+    {
+      "call_index": 31,
+      "measure": 17,
+      "location": "start_attributes.time",
+      "recorded_in_final_changes": false,
+      "final_change_index": null,
+      "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+    },
+    {
+      "call_index": 34,
+      "measure": 21,
+      "location": "start_attributes.time",
+      "recorded_in_final_changes": false,
+      "final_change_index": null,
+      "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+    },
+    {
+      "call_index": 32,
+      "measure": 24,
+      "location": "start_attributes.time",
+      "recorded_in_final_changes": false,
+      "final_change_index": null,
+      "reason": "start_attributes_not_read_by_mergeReviewMeasures"
+    }
+  ]
+}

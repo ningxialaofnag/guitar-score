@@ -1,0 +1,204 @@
+{
+  "truth_pitched": 243,
+  "stage_correct": {
+    "initial": 87,
+    "blind": 8,
+    "calibrated": 80,
+    "final_audit": 81,
+    "verify1": 87,
+    "verify2": 87
+  },
+  "stage_counts": {
+    "initial": {
+      "W": 132,
+      "C": 87,
+      "M": 24
+    },
+    "blind": {
+      "W": 176,
+      "C": 8,
+      "M": 59
+    },
+    "calibrated": {
+      "W": 146,
+      "C": 80,
+      "M": 17
+    },
+    "final_audit": {
+      "W": 146,
+      "C": 81,
+      "M": 16
+    },
+    "verify1": {
+      "W": 140,
+      "C": 87,
+      "M": 16
+    },
+    "verify2": {
+      "W": 140,
+      "C": 87,
+      "M": 16
+    }
+  },
+  "actual_transitions": {
+    "initial->calibrated": {
+      "W->W": 128,
+      "C->C": 77,
+      "C->W": 10,
+      "M->M": 15,
+      "W->C": 2,
+      "M->W": 8,
+      "W->M": 2,
+      "M->C": 1
+    },
+    "calibrated->final_audit": {
+      "W->W": 145,
+      "C->C": 80,
+      "M->M": 16,
+      "M->W": 1,
+      "W->C": 1
+    },
+    "final_audit->verify1": {
+      "W->W": 138,
+      "C->C": 79,
+      "W->C": 8,
+      "M->M": 16,
+      "C->W": 2
+    },
+    "verify1->verify2": {
+      "W->W": 140,
+      "C->C": 87,
+      "M->M": 16
+    }
+  },
+  "final_bad": 156,
+  "final_bad_in_uncertainty_anchor": 40,
+  "final_bad_outside_uncertainty_anchor": 116,
+  "outside116_initial_state": {
+    "W": 86,
+    "C": 7,
+    "M": 23
+  },
+  "outside116_first_actual_bad": {
+    "initial": 109,
+    "calibrated": 6,
+    "verify1": 1
+  },
+  "outside116_by_measure": {
+    "3": 2,
+    "4": 4,
+    "6": 2,
+    "9": 1,
+    "10": 3,
+    "11": 2,
+    "12": 7,
+    "13": 8,
+    "14": 6,
+    "15": 5,
+    "16": 4,
+    "19": 1,
+    "21": 9,
+    "22": 9,
+    "23": 10,
+    "24": 15,
+    "25": 28
+  },
+  "initial_correct_final_bad": 10,
+  "initial_bad_final_correct": 10,
+  "same_image_path_comparison": {
+    "R212_agent_read_image_round1": {
+      "m1-m5": {
+        "correct": 37,
+        "total": 37
+      },
+      "m6-m11": {
+        "correct": 36,
+        "total": 36
+      },
+      "m12-m16": {
+        "correct": 41,
+        "total": 42
+      },
+      "m17-m20": {
+        "correct": 20,
+        "total": 20
+      },
+      "m21-m23": {
+        "correct": 42,
+        "total": 48
+      },
+      "m24-m25": {
+        "correct": 60,
+        "total": 60
+      }
+    },
+    "R213_direct_api_initial": {
+      "m1-m5": {
+        "correct": 18,
+        "total": 37
+      },
+      "m6-m11": {
+        "correct": 6,
+        "total": 36
+      },
+      "m12-m16": {
+        "correct": 5,
+        "total": 42
+      },
+      "m17-m20": {
+        "correct": 18,
+        "total": 20
+      },
+      "m21-m23": {
+        "correct": 23,
+        "total": 48
+      },
+      "m24-m25": {
+        "correct": 17,
+        "total": 60
+      }
+    },
+    "R212_round1_total": 236,
+    "R213_initial_total": 87,
+    "note": "R212 image pixel sizes almost identical; path/tool/context and output contract differ."
+  },
+  "initial_vs_blind_identical_requests": [
+    {
+      "system": 1,
+      "initial_correct": 18,
+      "blind_correct": 4,
+      "total": 37
+    },
+    {
+      "system": 2,
+      "initial_correct": 6,
+      "blind_correct": 0,
+      "total": 36
+    },
+    {
+      "system": 3,
+      "initial_correct": 5,
+      "blind_correct": 2,
+      "total": 42
+    },
+    {
+      "system": 4,
+      "initial_correct": 18,
+      "blind_correct": 0,
+      "total": 20
+    },
+    {
+      "system": 5,
+      "initial_correct": 23,
+      "blind_correct": 2,
+      "total": 48
+    },
+    {
+      "system": 6,
+      "initial_correct": 17,
+      "blind_correct": 0,
+      "total": 60
+    }
+  ],
+  "request_identity_initial_vs_blind": true
+}
