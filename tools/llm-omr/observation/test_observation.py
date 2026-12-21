@@ -1962,5 +1962,24 @@ class NextAdjacentP10TruthAndRecoveryTest(unittest.TestCase):
         self.assertEqual(r5score["per_measure"][-1]["score_physical"]["exact_matches"], 8)
 
 
+class ObservationStageClosureTest(unittest.TestCase):
+    def test_stage_closure_manifest_rechecks_all_ten_pages(self):
+        from verify_observation_stage_closure import verify
+
+        result = verify(ROOT)
+        self.assertEqual(
+            result,
+            {
+                "gate_signed": False,
+                "groups": 6,
+                "locked_files": 49,
+                "measures": 146,
+                "pages": 10,
+                "printed_unique_heads": 2685,
+                "stages": 27,
+            },
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
