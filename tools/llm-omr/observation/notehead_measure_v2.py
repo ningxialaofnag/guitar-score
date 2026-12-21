@@ -44,6 +44,9 @@ NORMAL_FILLED_PEAK_MIN = 17.5
 DIAMOND_PEAK_MIN = 14.0
 HOLLOW_MAX_ELLIPSE_RMS = 0.12
 HOLLOW_PAIR_MIN_AREA = 190.0
+SAFE_MIN_STAFF_POSITION = -8
+SAFE_MAX_STAFF_POSITION = 17
+MAX_POSITION_RESIDUAL = 0.48
 
 MATCH_MAX_DX = 95.0
 MATCH_MAX_DY = 170.0
@@ -539,6 +542,16 @@ def measure_shape_first_v2(
             continue
         conversion = next(iterator)
         item.update(conversion)
+        if not (
+            SAFE_MIN_STAFF_POSITION
+            <= int(item.get("staff_position", 999))
+            <= SAFE_MAX_STAFF_POSITION
+        ):
+            item.update(uncertain=True, reason="outside_staff_range", pitch=None)
+        elif float(item.get("position_residual", 1.0)) > MAX_POSITION_RESIDUAL:
+            item.update(
+                uncertain=True, reason="position_not_on_staff_step", pitch=None
+            )
         stats["automatic"] += int(not item.get("uncertain"))
         final.append(item)
     return final, stats
