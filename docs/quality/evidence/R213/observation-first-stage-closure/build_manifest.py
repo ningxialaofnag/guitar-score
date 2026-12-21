@@ -188,7 +188,7 @@ GROUPS = [
             "kind": "scorecard_per_measure",
             "source": source("observation-first-adjacent-p06p07-r11-residual-recovery/scorecard.json"),
         },
-        "truth_layer": "印刷对照层print-literal-p06p07.json（547物理唯一符头）；规范truth/page-map未改。D-038假界栏在评分层重映射，检测器未修。",
+        "truth_layer": "印刷对照层print-literal-p06p07.json（547物理唯一符头）；规范truth/page-map未改。D-038 已按 P-04 A 修复（见 p04a-d038-barline-stem-guard）；历史预测/评分仍保留独立物理重映射，不改旧记录。",
         "truth_files": [
             source("truth-dispute-p06p07/print-literal-p06p07.json"),
             source("truth-dispute-p06p07/arbiter-p06.json"),
@@ -222,7 +222,7 @@ GROUPS = [
             "kind": "scorecard_per_measure",
             "source": source("observation-first-adjacent-p08p09-r4-localization-refinement/scorecard.json"),
         },
-        "truth_layer": "印刷对照层print-literal-p08p09.json（576物理唯一符头）；规范truth/page-map未改。D-038重映射及D-039局部筛除不表示检测器/关联函数已修。",
+        "truth_layer": "印刷对照层print-literal-p08p09.json（576物理唯一符头）；规范truth/page-map未改。D-038 已修；D-039 的局部筛除尚未修关联函数（P-04 下一项）。",
         "truth_files": [
             source("truth-dispute-p08p09/print-literal-p08p09.json"),
             source("truth-dispute-p08p09/arbiter-p08.json"),

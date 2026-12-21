@@ -1,0 +1,448 @@
+{
+ "defect": "D-038",
+ "date": "2026-12-22",
+ "authorization": "P-04 A, first repair: D-038 before D-039 before D-041",
+ "method": "Same frozen 600dpi preprocessed system PNGs; detect_interior_barlines now rejects full-height strokes that are directly attached to a notehead-sized ink mass at non-staff rows; no model call and no prediction/truth/threshold change.",
+ "before_affected": {
+  "p07": {
+   "measure_count": 13,
+   "per_system": [
+    2,
+    3,
+    2,
+    2,
+    2,
+    2
+   ],
+   "interior_bar_x": [
+    [
+     2233
+    ],
+    [
+     2268,
+     2886
+    ],
+    [
+     2169
+    ],
+    [
+     2205
+    ],
+    [
+     2219
+    ],
+    [
+     2194
+    ]
+   ]
+  },
+  "p08": {
+   "measure_count": 13,
+   "per_system": [
+    2,
+    2,
+    3,
+    2,
+    2,
+    2
+   ],
+   "interior_bar_x": [
+    [
+     2178
+    ],
+    [
+     2232
+    ],
+    [
+     2163,
+     3505
+    ],
+    [
+     2198
+    ],
+    [
+     2161
+    ],
+    [
+     2155
+    ]
+   ]
+  },
+  "p09": {
+   "measure_count": 13,
+   "per_system": [
+    3,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "interior_bar_x": [
+    [
+     2213,
+     2804
+    ],
+    [
+     2112
+    ],
+    [
+     2206
+    ],
+    [
+     2185
+    ],
+    [
+     2163
+    ],
+    [
+     2176
+    ]
+   ]
+  }
+ },
+ "after": {
+  "p06": 12,
+  "p07": 12,
+  "p08": 12,
+  "p09": 12,
+  "p10": 12,
+  "accepted_bars": [
+   {
+    "page": "p06",
+    "system": 1,
+    "bar_x": [],
+    "measure_count": 1
+   },
+   {
+    "page": "p06",
+    "system": 2,
+    "bar_x": [
+     1222,
+     1944
+    ],
+    "measure_count": 3
+   },
+   {
+    "page": "p06",
+    "system": 3,
+    "bar_x": [
+     2151
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p06",
+    "system": 4,
+    "bar_x": [
+     2218
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p06",
+    "system": 5,
+    "bar_x": [
+     2152
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p06",
+    "system": 6,
+    "bar_x": [
+     2229
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p07",
+    "system": 1,
+    "bar_x": [
+     2233
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p07",
+    "system": 2,
+    "bar_x": [
+     2268
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p07",
+    "system": 3,
+    "bar_x": [
+     2169
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p07",
+    "system": 4,
+    "bar_x": [
+     2205
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p07",
+    "system": 5,
+    "bar_x": [
+     2219
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p07",
+    "system": 6,
+    "bar_x": [
+     2194
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p08",
+    "system": 1,
+    "bar_x": [
+     2178
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p08",
+    "system": 2,
+    "bar_x": [
+     2232
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p08",
+    "system": 3,
+    "bar_x": [
+     2163
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p08",
+    "system": 4,
+    "bar_x": [
+     2198
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p08",
+    "system": 5,
+    "bar_x": [
+     2161
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p08",
+    "system": 6,
+    "bar_x": [
+     2155
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p09",
+    "system": 1,
+    "bar_x": [
+     2213
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p09",
+    "system": 2,
+    "bar_x": [
+     2112
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p09",
+    "system": 3,
+    "bar_x": [
+     2206
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p09",
+    "system": 4,
+    "bar_x": [
+     2185
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p09",
+    "system": 5,
+    "bar_x": [
+     2163
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p09",
+    "system": 6,
+    "bar_x": [
+     2176
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p10",
+    "system": 1,
+    "bar_x": [
+     2170
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p10",
+    "system": 2,
+    "bar_x": [
+     1989
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p10",
+    "system": 3,
+    "bar_x": [
+     2188
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p10",
+    "system": 4,
+    "bar_x": [
+     2189
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p10",
+    "system": 5,
+    "bar_x": [
+     2189
+    ],
+    "measure_count": 2
+   },
+   {
+    "page": "p10",
+    "system": 6,
+    "bar_x": [
+     3401
+    ],
+    "measure_count": 2
+   }
+  ]
+ },
+ "rejected_false_barlines": [
+  {
+   "page": "p07",
+   "system": 2,
+   "x": 2886,
+   "part_start": 2882,
+   "part_end": 2890,
+   "attached_notehead_span_px": 27,
+   "min_span_threshold_px": 20.969,
+   "wide_attachment_runs_y": [
+    [
+     412,
+     438
+    ],
+    [
+     553,
+     564
+    ]
+   ],
+   "old_measure_count": 13,
+   "new_measure_count": 12,
+   "new_bar_x_in_system": [
+    2268
+   ]
+  },
+  {
+   "page": "p08",
+   "system": 3,
+   "x": 3505,
+   "part_start": 3503,
+   "part_end": 3508,
+   "attached_notehead_span_px": 27,
+   "min_span_threshold_px": 20.831,
+   "wide_attachment_runs_y": [
+    [
+     353,
+     379
+    ],
+    [
+     496,
+     519
+    ]
+   ],
+   "old_measure_count": 13,
+   "new_measure_count": 12,
+   "new_bar_x_in_system": [
+    2163
+   ]
+  },
+  {
+   "page": "p09",
+   "system": 1,
+   "x": 2804,
+   "part_start": 2802,
+   "part_end": 2807,
+   "attached_notehead_span_px": 27,
+   "min_span_threshold_px": 20.9,
+   "wide_attachment_runs_y": [
+    [
+     508,
+     534
+    ],
+    [
+     649,
+     661
+    ]
+   ],
+   "old_measure_count": 13,
+   "new_measure_count": 12,
+   "new_bar_x_in_system": [
+    2213
+   ]
+  }
+ ],
+ "max_retained_attachment_span_px_p06_p10": 0,
+ "max_retained_attachment_span_px_p02_p10": 12,
+ "max_retained_attachment_reference": {
+  "page": "p05",
+  "system": 1,
+  "bar_x": 1770,
+  "span_px": 12,
+  "wide_rows": [
+   [
+    327,
+    338
+   ],
+   [
+    396,
+    407
+   ]
+  ]
+ },
+ "min_ratio_notehead_span_guard": 0.55,
+ "new_model_calls": 0,
+ "production_chain_touched": false,
+ "predictions_truth_thresholds_modified": false
+}
