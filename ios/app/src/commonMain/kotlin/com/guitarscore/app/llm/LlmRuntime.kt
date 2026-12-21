@@ -15,6 +15,7 @@ import com.guitarscore.core.llmomr.ModelConfig
 import com.guitarscore.core.llmomr.ModelImage
 import com.guitarscore.core.llmomr.ModelTransport
 import com.guitarscore.core.llmomr.NormalizedRect
+import com.guitarscore.core.llmomr.OpenAiCompatibleTransport
 import com.guitarscore.core.llmomr.PagePreprocessor
 import com.guitarscore.core.llmomr.PageRecognitionInput
 import com.guitarscore.core.llmomr.PreparedGrayPage
@@ -39,12 +40,24 @@ internal fun parseLlmModelConfig(text: String): ModelConfig {
     }
     val headers = LinkedHashMap<String, String>()
     o.objOrNull("extra_headers")?.let { h -> for (k in h.keys()) h.strOrNull(k)?.let { headers[k] = it } }
+    val protocol = (o.strOrNull("protocol") ?: "anthropic").lowercase()
+    require(protocol in setOf("anthropic", "openai")) { "不支持的模型 protocol：$protocol（只支持 anthropic / openai）" }
+    val defaultAuthHeader = if (protocol == "openai") "Authorization" else "x-api-key"
+    val defaultAuthPrefix = if (protocol == "openai") "Bearer " else ""
+    val extraBody = when (val raw = o.raw("extra_body")) {
+        null, JsonValue.Null -> null
+        is JsonValue.Obj -> raw
+        else -> error("extra_body 必须是 JSON 对象（供应商特有请求字段）")
+    }
     val token = o.strOrNull("token")?.takeIf { it.isNotBlank() }
         ?: error("llm-provider.json 缺少 token（只放在应用私有文件，不入库）")
     return ModelConfig(
         endpoint = o.str("endpoint").trimEnd('/'), model = o.strOrNull("model") ?: "deepseek-flash",
-        authHeader = o.strOrNull("auth_header") ?: "x-api-key", authPrefix = o.strOrNull("auth_prefix") ?: "",
+        protocol = protocol,
+        authHeader = o.strOrNull("auth_header") ?: defaultAuthHeader,
+        authPrefix = o.strOrNull("auth_prefix") ?: defaultAuthPrefix,
         token = token, extraHeaders = headers,
+        extraBody = extraBody, sendReasoningEffort = o.bool("send_reasoning_effort", false),
         initialEffort = effort("effort_initial", ReasoningEffort.HIGH),
         reviewEffort = effort("effort_review", ReasoningEffort.HIGH),
         finalEffort = effort("effort_final", ReasoningEffort.MAX),
@@ -66,8 +79,13 @@ private object PlatformHttp : HttpWireTransport {
         platformPostJson(url, headers, body, timeoutMs)
 }
 
-internal fun currentLlmTransport(): ModelTransport =
-    AnthropicModelTransport(PlatformHttp, Base64Encoder(::encodeBase64Llm))
+internal fun currentLlmTransport(config: ModelConfig = currentLlmModelConfig()): ModelTransport {
+    val base64 = Base64Encoder(::encodeBase64Llm)
+    return when (config.protocol) {
+        "openai" -> OpenAiCompatibleTransport(PlatformHttp, base64)
+        else -> AnthropicModelTransport(PlatformHttp, base64)
+    }
+}
 
 internal fun rgbToGray(width: Int, height: Int, rgb: ByteArray): GrayImage {
     require(rgb.size >= width * height * 3)
@@ -111,7 +129,7 @@ internal suspend fun recognizeWithLlm(
         systems += SystemSource(s.index, listOf(full, left, right))
     }
     val cfg = currentLlmModelConfig()
-    val outcome = LlmRecognitionEngine(cfg, currentLlmTransport(), onProgress).recognize(
+    val outcome = LlmRecognitionEngine(cfg, currentLlmTransport(cfg), onProgress).recognize(
         PageRecognitionInput(title, 0, firstMeasure, initialAttributes, systems, AppEvidenceCropper(prepared)),
     )
     if (outcome.status != RecognitionStatus.ACCEPTED || outcome.musicXml == null) {
