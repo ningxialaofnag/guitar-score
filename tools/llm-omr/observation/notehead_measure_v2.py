@@ -265,7 +265,7 @@ def filled_core_candidates_v2(image: np.ndarray) -> list[dict[str, Any]]:
         # candidate.
         is_tiny = (
             TINY_FILLED_PEAK_MIN <= peak <= 12.0
-            and 13 <= width <= 15
+            and 13 <= width <= 16
             and 9 <= height <= 12
             and 70 <= area <= 110
         )

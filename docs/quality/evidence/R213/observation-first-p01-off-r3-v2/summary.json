@@ -45,7 +45,7 @@
   "model_reported": 279,
   "measured": 267,
   "automatic": 210,
-  "deduped_away": 56,
+  "deduped_away": 55,
   "pending_no_measurement": 12
  },
  "baseline_physical_summary": {
@@ -687,7 +687,7 @@
    "predicted": [
     "G5",
     "G5",
-    "C6",
+    "A5",
     "C6"
    ],
    "score_xml": {
@@ -707,7 +707,6 @@
    "selected_stats": {
     "model_reported": 5,
     "measured": 5,
-    "deduped_away": 1,
     "automatic": 4
    }
   },

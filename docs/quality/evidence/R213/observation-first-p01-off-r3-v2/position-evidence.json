@@ -1218,22 +1218,22 @@
    "match_cost": 0.0187
   },
   {
-   "prediction_id": "m11-F3",
+   "prediction_id": "m11-F7",
    "measure": 11,
    "prediction_index_in_measure": 3,
-   "candidate_id": "F3",
-   "cx": 392.0,
-   "cy": 68.0,
+   "candidate_id": "F7",
+   "cx": 315.0,
+   "cy": 107.0,
    "kind": "filled",
-   "shape_source": "normal_distance_peak",
-   "pitch": "C6",
-   "staff_position": -4,
-   "position_residual_steps": 0.1462,
+   "shape_source": "tiny_distance_peak",
+   "pitch": "A5",
+   "staff_position": -2,
+   "position_residual_steps": 0.0731,
    "raw_view": 2,
    "raw_x_normalized": 0.5297323308270676,
    "raw_y_normalized": 0.187,
    "raw_reported_kind": "filled",
-   "match_cost": 0.6902
+   "match_cost": 0.6833
   },
   {
    "prediction_id": "m11-F2",

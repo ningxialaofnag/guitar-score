@@ -28,7 +28,7 @@ from notehead_measure_v2 import (  # noqa: E402
     shape_candidates,
 )
 from pitch_rules import convert_snapped_notes, staff_position_to_step  # noqa: E402
-from run_p01 import P01_LAYOUT, crop_plan, truth_by_measure  # noqa: E402
+from run_p01 import KEY_FIFTHS, P01_LAYOUT, crop_plan, parse_model_json, truth_by_measure  # noqa: E402
 from run_p01_round2 import (  # noqa: E402
     beam_group_bounds,
     measure_and_convert,
@@ -427,6 +427,50 @@ class ShapeFirstMeasurementV2Test(unittest.TestCase):
                 if note.get("measurement")
             )
         )
+
+    def test_m11_small_a5_core_is_measured_without_inventing_a_duplicate_c6(self):
+        """The cached m11 first-segment report is at the small A5 head.
+
+        Its independent thick core is 16 px wide.  Missing that candidate sent
+        the report to the far C6 candidate, where multiset scoring still
+        counted the resulting duplicate C6 as correct.  Keep both the pixel
+        geometry and the measured outcome of the frozen response explicit.
+        """
+        m11 = self._measure_image(11)
+        tiny = [
+            candidate
+            for candidate in filled_core_candidates_v2(m11)
+            if candidate["shape_source"] == "tiny_distance_peak"
+        ]
+        self.assertEqual(len(tiny), 1)
+        self.assertEqual(
+            (tiny[0]["cx"], tiny[0]["cy"], tiny[0]["core_w"], tiny[0]["core_h"]),
+            (315.0, 107.0, 16, 10),
+        )
+        responses = (
+            ROOT / "docs/quality/evidence/R213/observation-first-p01-off-r3/responses"
+        )
+        observations = []
+        height, width = m11.shape
+        for part, (_, _, view_start, view_end) in enumerate(slice_windows(width), 1):
+            saved = json.loads((responses / f"m11-s{part:02}.json").read_text())
+            for note in parse_model_json(saved["response"]["text"])["notes"]:
+                copied = dict(note)
+                local_x = float(copied.pop("x"))
+                copied["x"] = (view_start + local_x * (view_end - view_start)) / width
+                copied["_view"] = part
+                observations.append(copied)
+        final, _ = measure_shape_first_v2(
+            m11, observations, top=146.0, bottom=296.5, key_fifths=KEY_FIFTHS
+        )
+        automatic = [
+            note for note in final if note.get("pitch") and not note.get("uncertain")
+        ]
+        self.assertEqual([note["pitch"] for note in automatic], ["G5", "G5", "A5", "C6"])
+        self.assertEqual(
+            [note["candidate_id"] for note in automatic], ["F0", "F1", "F7", "F2"]
+        )
+        self.assertEqual(automatic[2]["measurement"]["shape_source"], "tiny_distance_peak")
 
     def test_cached_v2_replay_summary_keeps_both_denominators_and_unique_ids(self):
         evidence = (

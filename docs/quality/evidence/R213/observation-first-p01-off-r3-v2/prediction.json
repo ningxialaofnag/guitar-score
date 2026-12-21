@@ -46,7 +46,7 @@
    "model_reported": 279,
    "measured": 267,
    "automatic": 210,
-   "deduped_away": 56,
+   "deduped_away": 55,
    "pending_no_measurement": 12
   },
   "baseline_physical_summary": {
@@ -688,7 +688,7 @@
     "predicted": [
      "G5",
      "G5",
-     "C6",
+     "A5",
      "C6"
     ],
     "score_xml": {
@@ -708,7 +708,6 @@
     "selected_stats": {
      "model_reported": 5,
      "measured": 5,
-     "deduped_away": 1,
      "automatic": 4
     }
    },
@@ -7917,7 +7916,6 @@
    "selected_stats": {
     "model_reported": 5,
     "measured": 5,
-    "deduped_away": 1,
     "automatic": 4
    },
    "notes": [
@@ -8014,11 +8012,50 @@
      "doubt": "",
      "kind_source": "shape_only_v2",
      "view": 2,
+     "cx": 315.0,
+     "cy": 107.0,
+     "kind": "filled",
+     "candidate_id": "F7",
+     "matched_cost": 0.6833,
+     "position_float": -2.0730897009966776,
+     "staff_position": -2,
+     "position_residual": 0.07308970099667755,
+     "measurement": {
+      "method": "v2_tiny_distance_peak_filled",
+      "shape_source": "tiny_distance_peak",
+      "peak_distance": 10.0,
+      "ellipse_rms": null,
+      "core_w": 16,
+      "core_h": 10,
+      "core_area": 83,
+      "measured_w": 16,
+      "measured_h": 10
+     },
+     "step": "A",
+     "octave": 5,
+     "alter": 0,
+     "pitch": "A5"
+    },
+    {
+     "raw": {
+      "y": 0.2,
+      "kind": "filled",
+      "accidental": "none",
+      "uncertain": true,
+      "x": 0.5742857142857143,
+      "_view": 1
+     },
+     "kind_reported": "filled",
+     "accidental": "none",
+     "uncertain": true,
+     "doubt": "",
+     "kind_source": "shape_only_v2",
+     "view": 1,
      "cx": 392.0,
      "cy": 68.0,
      "kind": "filled",
      "candidate_id": "F3",
-     "matched_cost": 0.6902,
+     "matched_cost": 0.1512,
      "position_float": -4.146179401993355,
      "staff_position": -4,
      "position_residual": 0.1461794019933551,
@@ -8081,7 +8118,7 @@
    "predicted": [
     "G5",
     "G5",
-    "C6",
+    "A5",
     "C6"
    ],
    "score_xml": {
@@ -8102,7 +8139,6 @@
     "stats": {
      "model_reported": 5,
      "measured": 5,
-     "deduped_away": 1,
      "automatic": 4
     },
     "geometry": {
@@ -8261,11 +8297,50 @@
       "doubt": "",
       "kind_source": "shape_only_v2",
       "view": 2,
+      "cx": 315.0,
+      "cy": 107.0,
+      "kind": "filled",
+      "candidate_id": "F7",
+      "matched_cost": 0.6833,
+      "position_float": -2.0730897009966776,
+      "staff_position": -2,
+      "position_residual": 0.07308970099667755,
+      "measurement": {
+       "method": "v2_tiny_distance_peak_filled",
+       "shape_source": "tiny_distance_peak",
+       "peak_distance": 10.0,
+       "ellipse_rms": null,
+       "core_w": 16,
+       "core_h": 10,
+       "core_area": 83,
+       "measured_w": 16,
+       "measured_h": 10
+      },
+      "step": "A",
+      "octave": 5,
+      "alter": 0,
+      "pitch": "A5"
+     },
+     {
+      "raw": {
+       "y": 0.2,
+       "kind": "filled",
+       "accidental": "none",
+       "uncertain": true,
+       "x": 0.5742857142857143,
+       "_view": 1
+      },
+      "kind_reported": "filled",
+      "accidental": "none",
+      "uncertain": true,
+      "doubt": "",
+      "kind_source": "shape_only_v2",
+      "view": 1,
       "cx": 392.0,
       "cy": 68.0,
       "kind": "filled",
       "candidate_id": "F3",
-      "matched_cost": 0.6902,
+      "matched_cost": 0.1512,
       "position_float": -4.146179401993355,
       "staff_position": -4,
       "position_residual": 0.1461794019933551,
