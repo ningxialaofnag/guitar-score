@@ -17,6 +17,10 @@ import cv2
 import numpy as np
 
 
+FILLED_MAX_ROW_GAP = 12
+FILLED_MAX_ROW_CENTRE_SHIFT = 28.0
+
+
 def _extract_cores(ink: np.ndarray) -> list[dict[str, Any]]:
     horizontal = cv2.morphologyEx(
         ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (100, 1))
@@ -191,6 +195,7 @@ def hollow_hole_candidates(image: np.ndarray) -> list[dict[str, Any]]:
     if hierarchy is None:
         return []
     found: list[dict[str, Any]] = []
+    fragments: list[dict[str, Any]] = []
     for index, contour in enumerate(contours):
         # RETR_CCOMP: top-level contours are outer ink boundaries; contours
         # with a parent are white holes inside an ink shape.
@@ -201,21 +206,92 @@ def hollow_hole_candidates(image: np.ndarray) -> list[dict[str, Any]]:
         # Require a lens-shaped enclosed area.  A narrow tall hole (e.g. the
         # printed open-string digit "0" beside p01 m25 D3, 15 x 44 px) is not
         # a hollow head and must not be used as a pitch target.
-        if not (250 <= area <= 2500 and 25 <= width <= 95 and 15 <= height <= 70):
-            continue
         moments = cv2.moments(contour)
         if moments["m00"] == 0:
             continue
+        # A single open head's white interior is a compact lens (typically
+        # 23–47 px wide, 24–33 px tall, area 300–800).  Much larger enclosed
+        # white regions arise between stacked noteheads, stems, accidentals
+        # and staff lines; accepting those as "holes" pointed measurements at
+        # the wrong x (p01 m15 had 77–92 px wide false interiors).
+        if 200 <= area <= 1000 and 20 <= width <= 55 and 15 <= height <= 38:
+            found.append(
+                {
+                    "cx": float(moments["m10"] / moments["m00"]),
+                    "cy": float(moments["m01"] / moments["m00"]),
+                    "w": int(width),
+                    "h": int(height),
+                    "area": area,
+                }
+            )
+        elif 30 <= area <= 400 and 10 <= width <= 45 and 3 <= height <= 16:
+            # A hollow head sitting on a staff line has its white interior cut
+            # into two small lobes by the ink line (p01 m07 gives four clear
+            # examples).  Keep these fragments for the pairing pass below.
+            fragments.append(
+                {
+                    "cx": float(moments["m10"] / moments["m00"]),
+                    "cy": float(moments["m01"] / moments["m00"]),
+                    "x": int(x),
+                    "y": int(y),
+                    "w": int(width),
+                    "h": int(height),
+                    "area": area,
+                }
+            )
+
+    # Re-join white lobes cut apart by a staff/ledger line.  Two printed
+    # shapes occur in p01: a symmetric head gives lobes with the same centre
+    # x (m07), while the slanted open heads give an upper-right and a
+    # lower-left lobe about 18 px apart in both x and y (m15).  Pair each
+    # fragment at most once, preferring the tightest valid pairing.
+    pairs: list[tuple[float, int, int]] = []
+    for upper_index, upper in enumerate(fragments):
+        for lower_index, lower in enumerate(fragments):
+            if upper_index == lower_index:
+                continue
+            dy = lower["cy"] - upper["cy"]
+            dx = upper["cx"] - lower["cx"]
+            if not (8.0 <= dy <= 26.0 and -6.0 <= dx <= 28.0):
+                continue
+            left = min(upper["x"], lower["x"])
+            top = min(upper["y"], lower["y"])
+            right = max(upper["x"] + upper["w"], lower["x"] + lower["w"])
+            bottom = max(upper["y"] + upper["h"], lower["y"] + lower["h"])
+            width, height = right - left, bottom - top
+            area = upper["area"] + lower["area"]
+            if not (
+                17 <= width <= 55
+                and 18 <= height <= 40
+                and min(width, height) / max(width, height) >= 0.55
+                and area >= 150
+            ):
+                continue
+            score = (dy * dy + dx * dx) ** 0.5
+            pairs.append((score, upper_index, lower_index))
+    pairs.sort()
+    used_fragments: set[int] = set()
+    for _, upper_index, lower_index in pairs:
+        if upper_index in used_fragments or lower_index in used_fragments:
+            continue
+        used_fragments.update((upper_index, lower_index))
+        group = [fragments[upper_index], fragments[lower_index]]
+        left = min(part["x"] for part in group)
+        top = min(part["y"] for part in group)
+        right = max(part["x"] + part["w"] for part in group)
+        bottom = max(part["y"] + part["h"] for part in group)
+        width, height = right - left, bottom - top
+        total_area = sum(part["area"] for part in group)
         found.append(
             {
-                "cx": float(moments["m10"] / moments["m00"]),
-                "cy": float(moments["m01"] / moments["m00"]),
+                "cx": sum(part["cx"] * part["area"] for part in group) / total_area,
+                "cy": sum(part["cy"] * part["area"] for part in group) / total_area,
                 "w": int(width),
                 "h": int(height),
-                "area": area,
+                "area": float(total_area),
             }
         )
-    return found
+    return sorted(found, key=lambda item: (item["cy"], item["cx"]))
 
 
 def notehead_residual(image: np.ndarray) -> np.ndarray:
@@ -244,10 +320,10 @@ def _filled_band_from_residual(
 
     For every scan row we keep only the horizontal run nearest the predicted
     x and between 15 and 105 px wide.  Runs are then grouped across adjacent
-    rows.  Allowing a gap of up to 12 rows joins the upper/lower halves of a
-    black head cut by a staff line, without merging a neighbouring chord head
-    (normally >= 2 staff steps away).  The band's width-weighted centre is the
-    reported pixel measurement.
+    rows.  Allowing a row gap of up to 12 joins the upper/lower halves of a
+    black head cut by a staff line, without bridging unrelated punctuation or
+    merging a neighbouring chord head (normally >= 2 staff steps away).  The
+    band's width-weighted centre is the reported pixel measurement.
     """
     height, width = residual.shape
     xa = max(0, int(pred_x - x_radius))
@@ -278,8 +354,9 @@ def _filled_band_from_residual(
     current: list[tuple[int, float, int]] = []
     for row in rows:
         if current and (
-            row[0] > current[-1][0] + 12
-            or abs(row[1] - float(np.mean([part[1] for part in current]))) > 28
+            row[0] > current[-1][0] + FILLED_MAX_ROW_GAP
+            or abs(row[1] - float(np.mean([part[1] for part in current])))
+            > FILLED_MAX_ROW_CENTRE_SHIFT
         ):
             runs.append(current)
             current = []
@@ -292,7 +369,11 @@ def _filled_band_from_residual(
         ys = np.asarray([part[0] for part in run], dtype=float)
         widths = np.asarray([part[2] for part in run], dtype=float)
         span = int(ys.max() - ys.min() + 1)
-        if not (18 <= span <= 70) or widths.max() < 24:
+        # One long stray residue row (for example a beam end next to an
+        # augmentation dot) must not turn a narrow dot run into a head.  A
+        # real filled head keeps most of its scan rows at head width, not just
+        # one exceptional row.
+        if not (18 <= span <= 70) or widths.max() < 24 or np.median(widths) < 24:
             continue
         cy = float(np.average(ys, weights=widths))
         cx = float(np.average([part[1] for part in run], weights=widths))

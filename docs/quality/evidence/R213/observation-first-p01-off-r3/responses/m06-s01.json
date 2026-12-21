@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "89eb1b7b5ae245e58e444c25dd4cbeef1f125898948a4dea85ed3ebfef15e642",
+ "image_sha256": "bf4a4f911e25154d8288b310d49f88c784d7fdf7c2f953a7101fcce05baa2c17",
+ "response": {
+  "text": "{\"measure\":6,\"part\":1,\"notes\":[{\"x\":0.97,\"y\":0.31,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"右边缘上方符头仅部分可见，中心约在边缘附近，是否完整难以判定\"}]}",
+  "usage": {
+   "input_tokens": 625,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 63,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.601
+ }
+}

@@ -23,7 +23,8 @@ from notehead_measure import (  # noqa: E402
 )
 from pitch_rules import convert_snapped_notes, staff_position_to_step  # noqa: E402
 from run_p01 import P01_LAYOUT, crop_plan, truth_by_measure  # noqa: E402
-from run_p01_round2 import beam_group_bounds, physical_truth_by_measure  # noqa: E402
+from run_p01_round2 import beam_group_bounds, measure_and_convert, physical_truth_by_measure  # noqa: E402
+from run_p01_round3 import SLICE_OVERLAP, prompt_slice, slice_windows  # noqa: E402
 
 ROOT = HERE.parents[2]
 
@@ -133,7 +134,7 @@ class LocalMeasurementTest(unittest.TestCase):
 
     def test_hollow_interior_is_an_independent_measurement_channel(self):
         image = self._blank()
-        cv2.ellipse(image, (120, 120), (32, 21), 0, 0, 360, 0, 4)
+        cv2.ellipse(image, (120, 120), (18, 18), 0, 0, 360, 0, 5)
         holes = hollow_hole_candidates(image)
         self.assertEqual(len(holes), 1)
         self.assertAlmostEqual(holes[0]["cx"], 120.0, delta=3.0)
@@ -144,6 +145,28 @@ class LocalMeasurementTest(unittest.TestCase):
         self.assertIsNotNone(measured)
         self.assertEqual(measured["method"], "hollow_hole")
         self.assertLess(abs(measured["cy"] - 120.0), 4.0)
+
+    def test_hollow_split_by_staff_line_rejoins_upper_and_lower_lobes(self):
+        image = self._blank()
+        # Same ~29 px interior size as the printed open heads in p01.
+        cv2.ellipse(image, (120, 120), (18, 18), 0, 0, 360, 0, 6)
+        # A long staff line crossing the open centre splits its white interior
+        # into two small lobes; both fragments belong to one physical head.
+        cv2.line(image, (10, 120), (290, 120), 0, 5)
+        holes = hollow_hole_candidates(image)
+        self.assertEqual(len(holes), 1)
+        self.assertAlmostEqual(holes[0]["cx"], 120.0, delta=3.0)
+        self.assertAlmostEqual(holes[0]["cy"], 120.0, delta=4.0)
+        measured = measure_reported_note(
+            image, {"x": 0.40, "y": 0.40, "kind": "hollow"}
+        )
+        self.assertIsNotNone(measured)
+        self.assertLess(abs(measured["cy"] - 120.0), 4.0)
+
+    def test_tall_printed_open_string_zero_is_not_a_hollow_notehead(self):
+        image = self._blank()
+        cv2.ellipse(image, (120, 140), (9, 23), 0, 0, 360, 0, 4)
+        self.assertEqual(hollow_hole_candidates(image), [])
 
     def test_unmeasured_report_stays_unmeasured_instead_of_guessing(self):
         measured = measure_reported_note(
@@ -161,6 +184,24 @@ class LocalMeasurementTest(unittest.TestCase):
         result = dedupe_measured_notes(notes)
         self.assertEqual(len(result), 3)
         self.assertEqual(sum(1 for n in result if n["pitch"] == "G3"), 2)
+
+    def test_two_hollow_reports_in_one_view_do_not_share_one_hole(self):
+        image = np.full((300, 300), 255, dtype=np.uint8)
+        holes = [
+            {"cx": 100.0, "cy": 90.0, "w": 30, "h": 28, "area": 500.0},
+            {"cx": 100.0, "cy": 150.0, "w": 30, "h": 28, "area": 500.0},
+        ]
+        shared = {"residual": np.zeros((300, 300), dtype=bool), "holes": holes}
+        reports = [
+            {"x": 100.0 / 300.0, "y": 84.0 / 300.0, "kind": "hollow"},
+            {"x": 100.0 / 300.0, "y": 86.0 / 300.0, "kind": "hollow"},
+        ]
+        final, _ = measure_and_convert(
+            image, reports, top=50.0, bottom=210.0, kind="test", shared=shared
+        )
+        measured = [item for item in final if item.get("cx") is not None]
+        self.assertEqual(len(measured), 2)
+        self.assertEqual(len({item["cy"] for item in measured}), 2)
 
 
 class ZoomGeometryTest(unittest.TestCase):
@@ -190,6 +231,33 @@ class ZoomGeometryTest(unittest.TestCase):
             {m: len(original[m]) - len(physical[m]) for m in range(21, 26)},
             {21: 3, 22: 3, 23: 6, 24: 6, 25: 6},
         )
+
+
+class HorizontalSliceGeometryTest(unittest.TestCase):
+    def test_slices_partition_full_width_and_overlap_on_both_sides(self):
+        for width in (506, 523, 689, 758, 954, 1011, 1286):
+            windows = slice_windows(width)
+            self.assertGreaterEqual(len(windows), 2)
+            self.assertEqual(windows[0][0], 0)
+            self.assertEqual(windows[-1][1], width)
+            for left, right in zip(windows, windows[1:]):
+                self.assertEqual(left[1], right[0])  # ownership cores meet, no gap
+                self.assertLessEqual(left[3], right[3])
+            for core_start, core_end, view_start, view_end in windows:
+                self.assertLessEqual(view_start, core_start)
+                self.assertGreaterEqual(view_end, core_end)
+                self.assertLessEqual(core_start - view_start, SLICE_OVERLAP)
+                self.assertLessEqual(view_end - core_end, SLICE_OVERLAP)
+            # Interior overlap is real and the narrow crop still splits in two.
+            self.assertEqual(windows[1][2], max(0, windows[1][0] - SLICE_OVERLAP))
+            self.assertLessEqual(max(core_end - core_start for core_start, core_end, _, _ in windows), 450)
+
+    def test_slice_prompt_is_local_not_a_rhythm_group(self):
+        prompt = prompt_slice(7, 2, 2, 191, 523, 332, 518)
+        self.assertIn("不是节奏组", prompt)
+        self.assertIn("第 2/2 段", prompt)
+        self.assertIn("完整可见", prompt)
+        self.assertIn("空的 notes 也为合法", prompt)
 
 
 if __name__ == "__main__":

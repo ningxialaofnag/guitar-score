@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "2f9b2732866b9dd5969b8b970dc9b2a9eaaf18279b8f503d705878ba5f7a87fd",
+ "image_sha256": "82cba01014546dc87d085b63785f6407ac5c2f005a025acc4e00b79c90709c85",
+ "response": {
+  "text": "{\"measure\":13,\"part\":2,\"notes\":[{\"x\":0.218,\"y\":0.212,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.640,\"y\":0.232,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.217,\"y\":0.334,\"kind\":\"filled\",\"accidental\":\"flat\",\"uncertain\":false},{\"x\":0.601,\"y\":0.381,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 625,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 117,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.917
+ }
+}

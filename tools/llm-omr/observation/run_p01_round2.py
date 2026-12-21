@@ -231,6 +231,42 @@ def measure_and_convert(
             "residual": notehead_residual(image),
             "holes": hollow_hole_candidates(image),
         }
+    # Pair hollow reports and measured white interiors one-to-one inside each
+    # independent view.  Without this, a report for an undetected upper head
+    # can steal the nearby interior belonging to another reported head, and
+    # both reports end up pointing at the same lower measurement.  Different
+    # overlapping views remain independent; their identical measurements are
+    # collapsed by the pixel-centre dedupe below.
+    by_view: dict[Any, list[tuple[int, float, float]]] = {}
+    for report_index, original in enumerate(raw_notes):
+        if (original.get("kind") or "").lower() != "hollow":
+            continue
+        report_x = float(original.get("x", 0.0)) * width
+        if view_width is not None:
+            report_x = view_offset_x + float(original.get("x", 0.0)) * view_width
+        report_y = float(original.get("y", 0.0)) * height
+        by_view.setdefault(original.get("_view"), []).append(
+            (report_index, report_x, report_y)
+        )
+    hollow_assignment: dict[int, dict[str, Any]] = {}
+    for reports in by_view.values():
+        pairs: list[tuple[float, int, int]] = []
+        for report_index, report_x, report_y in reports:
+            for hole_index, hole in enumerate(shared["holes"]):
+                dx = abs(hole["cx"] - report_x)
+                dy = abs(hole["cy"] - report_y)
+                if dx <= 95 and dy <= 170:
+                    distance = (dx / 55.0) ** 2 + (dy / 100.0) ** 2
+                    pairs.append((distance, report_index, hole_index))
+        pairs.sort()
+        used_reports: set[int] = set()
+        used_holes: set[int] = set()
+        for _, report_index, hole_index in pairs:
+            if report_index in used_reports or hole_index in used_holes:
+                continue
+            used_reports.add(report_index)
+            used_holes.add(hole_index)
+            hollow_assignment[report_index] = shared["holes"][hole_index]
     step = (bottom - top) / 8.0
     measured: list[dict[str, Any]] = []
     stats: Counter[str] = Counter()
@@ -238,12 +274,29 @@ def measure_and_convert(
         raw = dict(original)
         if view_width is not None:
             raw["x"] = (view_offset_x + float(raw.get("x", 0.0)) * view_width) / width
-        found = measure_reported_note(
-            image,
-            raw,
-            residual=shared["residual"],
-            hollow_candidates=shared["holes"],
-        )
+        if index in hollow_assignment:
+            hole = hollow_assignment[index]
+            pred_x = float(raw.get("x", 0.0)) * width
+            pred_y = float(raw.get("y", 0.0)) * height
+            found = {
+                **hole,
+                "method": "hollow_hole",
+                "measured_w": hole["w"],
+                "measured_h": hole["h"],
+                "offset_x": hole["cx"] - pred_x,
+                "offset_y": hole["cy"] - pred_y,
+            }
+        else:
+            # An unpaired hollow report may still be measured by the filled
+            # ink channel (some thick printed open heads have no clean white
+            # contour); do not let it steal a hole already owned by another
+            # report in this same view.
+            found = measure_reported_note(
+                image,
+                raw,
+                residual=shared["residual"],
+                hollow_candidates=[] if (raw.get("kind") or "").lower() == "hollow" else shared["holes"],
+            )
         base = {
             "note_index": index,
             "raw": original,
