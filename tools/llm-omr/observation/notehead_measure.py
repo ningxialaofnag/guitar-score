@@ -170,3 +170,221 @@ def snap_notes(
             }
         )
     return sorted(snapped, key=lambda item: item["note_index"])
+
+
+def hollow_hole_candidates(image: np.ndarray) -> list[dict[str, Any]]:
+    """Find the enclosed white centres of printed hollow noteheads.
+
+    A hollow head may touch a staff line, stem or ledger line, which makes a
+    connected-component detector unreliable.  The white interior, however, is
+    still an enclosed contour.  It gives an independent measurement channel
+    which does not depend on the model's y coordinate or on removing staff
+    lines.
+
+    These are *candidates*, not automatic pitch claims.  The caller must still
+    associate one with a model-observed note and apply the written-pitch rules.
+    """
+    ink = (image < 170).astype(np.uint8) * 255
+    contours, hierarchy = cv2.findContours(
+        ink, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE
+    )
+    if hierarchy is None:
+        return []
+    found: list[dict[str, Any]] = []
+    for index, contour in enumerate(contours):
+        # RETR_CCOMP: top-level contours are outer ink boundaries; contours
+        # with a parent are white holes inside an ink shape.
+        if hierarchy[0][index][3] == -1:
+            continue
+        x, y, width, height = cv2.boundingRect(contour)
+        area = float(cv2.contourArea(contour))
+        # Require a lens-shaped enclosed area.  A narrow tall hole (e.g. the
+        # printed open-string digit "0" beside p01 m25 D3, 15 x 44 px) is not
+        # a hollow head and must not be used as a pitch target.
+        if not (250 <= area <= 2500 and 25 <= width <= 95 and 15 <= height <= 70):
+            continue
+        moments = cv2.moments(contour)
+        if moments["m00"] == 0:
+            continue
+        found.append(
+            {
+                "cx": float(moments["m10"] / moments["m00"]),
+                "cy": float(moments["m01"] / moments["m00"]),
+                "w": int(width),
+                "h": int(height),
+                "area": area,
+            }
+        )
+    return found
+
+
+def notehead_residual(image: np.ndarray) -> np.ndarray:
+    """Ink after subtracting long horizontal strokes (staff/ledger lines).
+
+    This is the same residual used by :func:`extract_notehead_candidates`; it
+    is exposed so several reported notes can share one expensive computation.
+    """
+    ink = (image < 170).astype(np.uint8) * 255
+    horizontal = cv2.morphologyEx(
+        ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (100, 1))
+    )
+    residual = cv2.subtract(ink, horizontal)
+    return cv2.morphologyEx(residual, cv2.MORPH_CLOSE, np.ones((2, 2), np.uint8)) > 0
+
+
+def _filled_band_from_residual(
+    residual: np.ndarray,
+    pred_x: float,
+    pred_y: float,
+    *,
+    x_radius: int = 65,
+    y_radius: int = 80,
+) -> dict[str, Any] | None:
+    """Measure the filled notehead band nearest a coarse model position.
+
+    For every scan row we keep only the horizontal run nearest the predicted
+    x and between 15 and 105 px wide.  Runs are then grouped across adjacent
+    rows.  Allowing a gap of up to 12 rows joins the upper/lower halves of a
+    black head cut by a staff line, without merging a neighbouring chord head
+    (normally >= 2 staff steps away).  The band's width-weighted centre is the
+    reported pixel measurement.
+    """
+    height, width = residual.shape
+    xa = max(0, int(pred_x - x_radius))
+    xb = min(width, int(pred_x + x_radius))
+    ya = max(0, int(pred_y - y_radius))
+    yb = min(height, int(pred_y + y_radius))
+    rows: list[tuple[int, float, int]] = []
+    for yy in range(ya, yb):
+        xs = np.flatnonzero(residual[yy, xa:xb])
+        if len(xs) == 0:
+            continue
+        breaks = np.where(np.diff(xs) > 1)[0]
+        starts = np.r_[0, breaks + 1]
+        ends = np.r_[breaks, len(xs) - 1]
+        best: tuple[float, int, int] | None = None
+        for start, end in zip(starts, ends):
+            x0 = int(xs[start] + xa)
+            x1 = int(xs[end] + xa)
+            run_width = x1 - x0 + 1
+            centre = (x0 + x1) / 2.0
+            if 15 <= run_width <= 105 and abs(centre - pred_x) < 50:
+                if best is None or abs(centre - pred_x) < abs(best[0] - pred_x):
+                    best = (centre, run_width, x0)
+        if best is not None:
+            rows.append((yy, best[0], best[1]))
+
+    runs: list[list[tuple[int, float, int]]] = []
+    current: list[tuple[int, float, int]] = []
+    for row in rows:
+        if current and (
+            row[0] > current[-1][0] + 12
+            or abs(row[1] - float(np.mean([part[1] for part in current]))) > 28
+        ):
+            runs.append(current)
+            current = []
+        current.append(row)
+    if current:
+        runs.append(current)
+
+    candidates: list[tuple[float, float, float, int, int]] = []
+    for run in runs:
+        ys = np.asarray([part[0] for part in run], dtype=float)
+        widths = np.asarray([part[2] for part in run], dtype=float)
+        span = int(ys.max() - ys.min() + 1)
+        if not (18 <= span <= 70) or widths.max() < 24:
+            continue
+        cy = float(np.average(ys, weights=widths))
+        cx = float(np.average([part[1] for part in run], weights=widths))
+        candidates.append((abs(cy - pred_y), cx, cy, span, int(widths.max())))
+    if not candidates:
+        return None
+    candidates.sort()
+    _, cx, cy, span, max_width = candidates[0]
+    return {
+        "cx": cx,
+        "cy": cy,
+        "method": "filled_row_band",
+        "measured_h": span,
+        "measured_w": max_width,
+        "offset_x": cx - pred_x,
+        "offset_y": cy - pred_y,
+    }
+
+
+def measure_reported_note(
+    image: np.ndarray,
+    note: dict[str, Any],
+    *,
+    residual: np.ndarray | None = None,
+    hollow_candidates: list[dict[str, Any]] | None = None,
+) -> dict[str, Any] | None:
+    """Measure one model-reported head against the unchanged source pixels.
+
+    The model only supplies a coarse position and the visible kind/accidental.
+    A hollow report is first paired one-to-one with an enclosed white interior;
+    otherwise the local filled-oval row band is measured.  No model-supplied
+    staff position is consumed.  Returns ``None`` when neither pixel channel
+    supports the report, so the caller must keep it pending / red.
+    """
+    image_h, image_w = image.shape[:2]
+    pred_x = float(note.get("x", 0.0)) * image_w
+    pred_y = float(note.get("y", 0.0)) * image_h
+    if (note.get("kind") or "").lower() == "hollow":
+        holes = hollow_candidates
+        if holes is None:
+            holes = hollow_hole_candidates(image)
+        near = [
+            hole
+            for hole in holes
+            if abs(hole["cx"] - pred_x) <= 95 and abs(hole["cy"] - pred_y) <= 170
+        ]
+        if near:
+            hole = min(
+                near,
+                key=lambda item: ((item["cx"] - pred_x) / 55.0) ** 2
+                + ((item["cy"] - pred_y) / 100.0) ** 2,
+            )
+            return {
+                **hole,
+                "method": "hollow_hole",
+                "measured_w": hole["w"],
+                "measured_h": hole["h"],
+                "offset_x": hole["cx"] - pred_x,
+                "offset_y": hole["cy"] - pred_y,
+            }
+    if residual is None:
+        residual = notehead_residual(image)
+    return _filled_band_from_residual(residual, pred_x, pred_y)
+
+
+def dedupe_measured_notes(
+    notes: list[dict[str, Any]], *, dx: float = 24.0, dy: float = 14.0
+) -> list[dict[str, Any]]:
+    """Collapse repeated observations of the same measured physical head.
+
+    Overlapping zoom views may report a head twice.  Only reports whose pixel
+    measurements coincide in both axes are merged; distinct notes at the same
+    x (a chord) or repeated notes at later x are kept.
+    """
+    kept: list[dict[str, Any]] = []
+    for note in sorted(notes, key=lambda item: (item["cx"], item["cy"])):
+        duplicate = next(
+            (
+                old
+                for old in kept
+                if abs(note["cx"] - old["cx"]) <= dx and abs(note["cy"] - old["cy"]) <= dy
+            ),
+            None,
+        )
+        if duplicate is not None:
+            # One view may clip/cover a boundary head and mark it uncertain,
+            # while the owning overlapping view measures the same centre
+            # confidently.  Keep the confident observation, not whichever
+            # happened to be sorted first.
+            if duplicate.get("uncertain") and not note.get("uncertain"):
+                duplicate.clear()
+                duplicate.update(note)
+            continue
+        kept.append(note)
+    return kept
