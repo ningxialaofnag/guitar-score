@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.guitarscore.app.llm.ModelProviderDraft
 import com.guitarscore.app.llm.ModelProviderPreset
+import com.guitarscore.app.llm.ModelProviderRegion
 import com.guitarscore.app.llm.applyProviderPreset
 import com.guitarscore.app.llm.buildProviderConfigJson
 import com.guitarscore.app.llm.currentLlmTransport
@@ -49,6 +50,8 @@ import com.guitarscore.app.llm.loadModelProviderDraft
 import com.guitarscore.app.llm.parseLlmModelConfig
 import com.guitarscore.app.llm.providerSummary
 import com.guitarscore.app.llm.readLlmProviderConfigText
+import com.guitarscore.app.llm.selectProviderProtocol
+import com.guitarscore.app.llm.updateProviderEndpoint
 import com.guitarscore.app.llm.validateProviderDraft
 import com.guitarscore.app.llm.writeLlmProviderConfigText
 import com.guitarscore.core.llmomr.ModelRequest
@@ -65,6 +68,8 @@ internal fun ModelProviderScreen(onBack: () -> Unit) {
     var notice by remember { mutableStateOf<String?>(null) }
     var noticeError by remember { mutableStateOf(false) }
     var presetHint by remember { mutableStateOf<String?>(null) }
+    var region by remember { mutableStateOf(ModelProviderRegion.ALL) }
+    var advancedAuth by remember { mutableStateOf(false) }
     var testing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
@@ -94,12 +99,24 @@ internal fun ModelProviderScreen(onBack: () -> Unit) {
                 BasicText(providerSummary(draft), style = TextStyle(fontSize = 13.sp, color = INK, fontWeight = FontWeight.SemiBold))
                 Spacer(Modifier.height(14.dp))
 
-                ProviderGroup("快速选择")
+                ProviderGroup("供应商模板（可改；不是支持名单）")
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    for (preset in ModelProviderPreset.entries) {
+                    for (item in ModelProviderRegion.entries) {
+                        ProviderButton(item.label, primary = region == item) {
+                            region = item
+                            presetHint = null
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    for (preset in ModelProviderPreset.entries.filter { region == ModelProviderRegion.ALL || it.region == region }) {
                         ProviderButton(preset.label, primary = false) {
                             draft = applyProviderPreset(draft, preset)
                             presetHint = preset.hint
@@ -116,30 +133,48 @@ internal fun ModelProviderScreen(onBack: () -> Unit) {
                 ProviderGroup("接口协议")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProviderButton("Anthropic 兼容", primary = draft.protocol == "anthropic") {
-                        draft = draft.copy(protocol = "anthropic"); notice = null
+                        draft = selectProviderProtocol(draft, "anthropic"); notice = null
                     }
-                    ProviderButton("OpenAI 兼容（GLM / 豆包等）", primary = draft.protocol == "openai") {
-                        draft = draft.copy(protocol = "openai"); notice = null
+                    ProviderButton("OpenAI 兼容", primary = draft.protocol == "openai") {
+                        draft = selectProviderProtocol(draft, "openai"); notice = null
                     }
                 }
                 Spacer(Modifier.height(4.dp))
                 BasicText(
-                    if (draft.protocol == "anthropic") "Anthropic 协议会发送推理档位；DeepSeek 原配置保持可用。" else "OpenAI 兼容端点追加 /chat/completions，默认 Bearer 认证；供应商特有字段写下方参数。",
+                    if (draft.protocol == "anthropic") "Anthropic Messages 兼容协议（DeepSeek 原网关、Anthropic 官方或自建兼容网关）。" else "OpenAI Chat Completions 兼容协议：OpenAI、Gemini、OpenRouter、GLM、豆包、通义、Kimi 以及 Ollama、LM Studio、vLLM、llama.cpp、SGLang、LocalAI、Jan 等本地/自托管服务。",
                     style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
 
                 Spacer(Modifier.height(14.dp))
-                ProviderField("端点地址", draft.endpoint, { draft = draft.copy(endpoint = it); notice = null }, "https://…", singleLine = true)
+                ProviderField("端点地址", draft.endpoint, { draft = updateProviderEndpoint(draft, it); notice = null }, "https://… 或 http://127.0.0.1:端口/v1", singleLine = true)
                 Spacer(Modifier.height(10.dp))
                 ProviderField("模型 ID / 接入点 ID", draft.model, { draft = draft.copy(model = it); notice = null }, "必须支持图片输入", singleLine = true)
                 Spacer(Modifier.height(10.dp))
                 ProviderField(
-                    "API Key" + if (draft.hasStoredToken) "（已保存，留空保持不变）" else "",
+                    "API Key" + when {
+                        draft.tokenOptional -> "（本地/免鉴权服务可留空）"
+                        draft.hasStoredToken -> "（已保存，留空保持不变）"
+                        else -> ""
+                    },
                     draft.tokenInput,
                     { draft = draft.copy(tokenInput = it); notice = null },
-                    if (draft.hasStoredToken) "已保存；留空保持不变" else "输入你的密钥",
+                    when {
+                        draft.tokenOptional -> "可留空；若服务端设置了 Key 再填"
+                        draft.hasStoredToken -> "已保存；留空保持不变"
+                        else -> "输入你的密钥"
+                    },
                     singleLine = true,
                     password = true,
+                )
+                Spacer(Modifier.height(6.dp))
+                ProviderButton(
+                    if (draft.tokenOptional) "无需密钥：已开启（本地/自托管）" else "需要密钥；点此切换为无需密钥",
+                    primary = draft.tokenOptional,
+                ) { draft = draft.copy(tokenOptional = !draft.tokenOptional); notice = null }
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    "Ollama、LM Studio 等本机服务通常无需 Key。切到另一家供应商时不会沿用上一家的密钥或私有参数；在 iPad 上请用电脑的局域网地址，不要填 127.0.0.1。",
+                    style = TextStyle(fontSize = 12.sp, color = MUTED),
                 )
                 Spacer(Modifier.height(10.dp))
                 ProviderField(
@@ -149,6 +184,24 @@ internal fun ModelProviderScreen(onBack: () -> Unit) {
                     "例如 {\"thinking\":{\"type\":\"enabled\"}}",
                     singleLine = false,
                 )
+                Spacer(Modifier.height(10.dp))
+                ProviderButton(
+                    if (advancedAuth) "收起认证与请求头（高级）" else "认证与请求头（高级）",
+                    primary = false,
+                ) { advancedAuth = !advancedAuth; notice = null }
+                if (advancedAuth) {
+                    Spacer(Modifier.height(8.dp))
+                    ProviderField("认证头名称", draft.authHeader, { draft = draft.copy(authHeader = it); notice = null }, "Authorization / x-api-key / api-key", singleLine = true)
+                    Spacer(Modifier.height(8.dp))
+                    ProviderField("认证前缀", draft.authPrefix, { draft = draft.copy(authPrefix = it); notice = null }, "Bearer （注意结尾空格）或留空", singleLine = true)
+                    Spacer(Modifier.height(8.dp))
+                    ProviderField("附加请求头 extra_headers（JSON 对象，可选）", draft.extraHeadersText, { draft = draft.copy(extraHeadersText = it); notice = null }, "例如 {\"HTTP-Referer\":\"https://example.com\"}", singleLine = false)
+                    Spacer(Modifier.height(4.dp))
+                    BasicText(
+                        "只有自建网关或特殊认证才需要改。Azure OpenAI 用 api-key 且前缀留空；普通 Bearer 用 Authorization + 「Bearer 」。不要把 API Key 放进 extra_headers。",
+                        style = TextStyle(fontSize = 12.sp, color = MUTED),
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 ProviderGroup("推理档位字段")
                 Row(verticalAlignment = Alignment.CenterVertically) {

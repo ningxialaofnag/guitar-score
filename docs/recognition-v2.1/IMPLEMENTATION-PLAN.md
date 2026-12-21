@@ -15,8 +15,8 @@
 | V21-002 | 识别契约 `PageManifest/LineResult/Violation/RecognitionEvidence` | `contracts/recognition/*.schema.json` + 校验脚本 | draft 2020-12 校验通过、必填/枚举/版本/坐标字段有哨兵测试；不改旧 contracts 字段 | V21-001 | 待开 |
 | V21-003 | `:core:recognition` KMP 模块骨架与五函数接口 | `settings.gradle.kts`、`core/recognition/build.gradle.kts`、common 源码与测试 | `:core:recognition:jvmTest` 通过；`checkCoreDependencies` 通过；ios arm64/sim 至少编译一次 | V21-002 | 已完成（10 项单测；jvm + iosArm64 + iosSimulatorArm64 通过） |
 | V21-004 | 回放基准与证据哈希基础 | `tools/recognition-cli` 或测试 fixture 加载器 | 同输入同哈希、可复现，不写产品库 | V21-003 | 待开 |
-| V21-011 | 过渡期产品模型网关：`protocol=anthropic / openai`、OpenAI 兼容 `/chat/completions`（GLM / 豆包等）、Bearer 认证、`extra_body` 供应商参数 | `core/llmomr` 传输/配置解析 + 单测 + 用户配置说明 | 现有 App 配置文件不换代码即可选协议；不泄露 token；解析/错误/响应 usage 测试通过 | V21-001 | 代码完成：5 项传输单测 + 4 项配置解析测试通过；CLI/App JVM 编译通过。**未真实联网调用 GLM/豆包**（无密钥），待用户填入配置后实测 |
-| V21-012 | 应用内模型配置入口（当前识别模型/端点/密钥/档位；密钥只存本机安全存储或应用私有文件） | 设置页/模型配置页 + 文档 | 真实页面可填、可保存、可切换、可测试连接；不把密钥写日志/证据；不要求用户自己改应用私有目录 | V21-011 | 代码完成 + 模拟器截图已核：设置页出现「识别模型与 API Key → 配置」入口；`--model-config` 启动到配置页，见 `evidence/v21-012-*.png`；3 个快速预设、协议/端点/模型/密钥/extra_body/开关/保存/纯文本连接测试 UI 与配置逻辑 5 项单测通过；jvm + iosSimulatorArm64 编译通过。**尚未在模拟器注入点击/输入验证按钮与落盘，也未用真实密钥联网** |
+| V21-011 | 过渡期产品模型网关：`protocol=anthropic / openai`、OpenAI 兼容 `/chat/completions`（国内外云厂商与本地/自托管服务）、可配认证、`extra_body` 供应商参数 | `core/llmomr` 传输/配置解析 + 单测 + 用户配置说明 | 开放式任意兼容端点，不限定两三家；本地免鉴权不发认证头；现有 App 配置文件不换代码即可选协议；不泄露 token；解析/错误/响应 usage 测试通过 | V21-001 | 扩展完成：官方/兼容/本地/自定义均可配；URL 支持完整 Azure 查询串与 Anthropic 完整 `/v1/messages`；8 项传输单测通过。**未真实联网调用任何模型**（无密钥），待用户填入配置后实测 |
+| V21-012 | 应用内模型配置入口（开放式供应商模板 + 任意端点/模型/密钥/认证/请求头/档位；密钥只存本机应用私有文件） | 设置页/模型配置页 + 文档 | 页面可按国内外/本地/自定义筛模板并改任意字段；本地可无 Key；切换供应商不沿用旧密钥；不把密钥写日志/证据 | V21-011 | 扩展完成：31 个模板（国内 9 / 国外 13 / 本地 7 / 自定义 2），地区筛选、协议/端点/模型/Key/免鉴权开关/extra_body/高级认证头/前缀/extra_headers/保存/测试；配置草稿与目录共 11 项单测通过；jvm 编译/测试通过；已重打 simulator 包并截图 `evidence/v21-013-model-catalog-all.png`。**尚未注入点击/输入验证全部按钮，也未用真实密钥联网** |
 
 ### P1 · S1 修图技能与纯 KMP 预处理
 
@@ -59,4 +59,5 @@
 - 2026-12-22 07:24 · V21-011 模型网关代码完成：OpenAI 兼容传输 + App/CLI 协议选择 + `extra_body`/`send_reasoning_effort`；单测与 JVM 编译通过，配置模板见 `MODEL-PROVIDERS.md`。未做真实供应商联网测试。下一步 V21-012 应用内配置页 → S1/S2/S4 垂直贯通。
 - 2026-12-22 07:30 · V21-012 应用内配置页代码完成：`ModelProviderScreen` + 设置入口 + 三平台写回实际；配置草稿纯逻辑单测通过，app JVM/iOS 模拟器目标编译通过。未做真实页面实点/截图，未用真实密钥测试。下一步：模拟器实点验收配置页；随后 S1/S2/S4 垂直贯通（优先把可运行产品主链接通）。
 - 2026-12-22 07:31 · 模拟器 debug 包实装并截图：`--skip-guide --settings` 设置页有「识别模型与 API Key → 配置 ›」；`--model-config` 直达配置页，默认 DeepSeek、3 预设、表单、保存/测试按钮全部可见（`evidence/v21-012-*.png`）。无头模拟器不能注入点击，按钮/落盘交互仍只由纯逻辑单测 + 编译覆盖；真实 GLM/豆包需用户密钥后实测。
+- 2026-12-22 · 用户要求模型配置「不仅两三家，国内外和本地的 Ollama 都要支持」。V21-011/012 扩为开放式：31 个可改模板（含 Ollama/LM Studio/vLLM/llama.cpp/SGLang/LocalAI/Jan、国内与国外主流兼容端点、两种自定义）；UI 可按地区筛选；支持免 Key 本地服务、自定义认证头/前缀/请求头；切换供应商自动清旧密钥与私有参数；Azure 查询串端点不重复拼接。`core:llmomr` 传输 8 项、App 模型配置/目录 11 项测试通过；simulator 重打包与全量模板页截图见 `evidence/v21-013-model-catalog-all.png`。仍无真实第三方密钥，联网能力未实测。
 - 不变边界：未切换产品识别、未删除旧 OMR/homr、未向外部发送新的开发总结、未把 r218 99.62% 写成 K1–K6 验收。

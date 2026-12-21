@@ -75,6 +75,32 @@ class OpenAiCompatibleTransportTest {
         assertEquals("max", body.str("reasoning_effort"))
     }
 
+    @Test fun localOpenAiServiceWithoutTokenOmitsAuthorizationHeader() = runBlocking {
+        val http = CaptureHttp(ok)
+        val cfg = ModelConfig(endpoint = "http://127.0.0.1:11434/v1", model = "local-vision", protocol = "openai", token = "")
+        OpenAiCompatibleTransport(http, encoder).send(cfg, req.copy(model = "local-vision"))
+        assertEquals("http://127.0.0.1:11434/v1/chat/completions", http.url)
+        assertNull(http.headers["Authorization"])
+        assertEquals("local-vision", JsonObj.of(Json.parse(http.body)).str("model"))
+    }
+
+    @Test fun fullAzureStyleEndpointKeepsItsApiVersionQuery() {
+        assertEquals(
+            "https://res.openai.azure.com/openai/deployments/dep/chat/completions?api-version=2024-10-21",
+            openAiCompatibleUrl("https://res.openai.azure.com/openai/deployments/dep/chat/completions?api-version=2024-10-21"),
+        )
+        assertEquals(
+            "https://host.example/v1/chat/completions?api-version=1",
+            openAiCompatibleUrl("https://host.example/v1?api-version=1"),
+        )
+    }
+
+    @Test fun anthropicEndpointAcceptsRootVersionOrCompleteMessagesUrl() {
+        assertEquals("https://api.anthropic.com/v1/messages", anthropicMessagesUrl("https://api.anthropic.com"))
+        assertEquals("https://api.example.test/v1/messages", anthropicMessagesUrl("https://api.example.test/v1/"))
+        assertEquals("https://api.example.test/v1/messages", anthropicMessagesUrl("https://api.example.test/v1/messages/"))
+    }
+
     @Test fun httpErrorIsParsedAndRetryabilityKept() = runBlocking {
         val http = CaptureHttp(HttpWireResponse(429, """{"error":{"message":"rate limited"}}"""))
         val ex = assertFailsWith<ModelFailure> {

@@ -101,5 +101,9 @@ class OpenAiCompatibleTransport(
 fun openAiCompatibleUrl(endpoint: String): String {
     val base = endpoint.trim().trimEnd('/')
     require(base.isNotEmpty()) { "模型 endpoint 不能为空" }
-    return if (base.endsWith("/chat/completions")) base else "$base/chat/completions"
+    // 支持 Azure 等把 api-version 放在查询串的完整端点：只检查路径部分，片段原样保留。
+    val queryStart = base.indexOf('?')
+    val path = if (queryStart >= 0) base.substring(0, queryStart).trimEnd('/') else base
+    val query = if (queryStart >= 0) base.substring(queryStart) else ""
+    return if (path.endsWith("/chat/completions")) "$path$query" else "$path/chat/completions$query"
 }

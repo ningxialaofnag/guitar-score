@@ -1,93 +1,67 @@
-# 识别模型配置（过渡期可切换供应商版）
+# 识别模型配置（开放式多供应商）
 
-> 2026-12-22 · V21-011。当前产品 App 的识别入口读取应用私有 `llm-provider.json`；本版新增 `protocol: "openai"`，可接 **OpenAI Chat Completions 兼容** 的 GLM（智谱开放平台）与火山引擎豆包（方舟）等。**真实密钥只放本机应用私有文件，绝不写进仓库、聊天、日志或证据。**
-> 说明：本版只验证了请求/响应适配的单元测试；没有密钥，未对任何第三方端点做真实联网识谱。能否识图、模型 ID、费用与限速以你开通的供应商为准；模型能否达到目标准确率要另测，不能由兼容性推断。
+> 2026-12-22 · V21-011 / V21-012；同日按用户要求从「少量预设」扩展为开放式目录。**预设只是填写模板，不是支持名单，也不锁定模型 ID。** 密钥只在本机应用私有配置，绝不写仓库、聊天、日志或证据。
 
-**推荐方式（V21-012）**：打开 App「设置 → 识别模型 → 识别模型与 API Key」，点快速选择（DeepSeek / 智谱 GLM / 火山引擎豆包），填端点、模型 ID、API Key，点「保存配置」。下方按文件手改的方法保留给调试，不必手动改应用私有目录。
+**推荐方式**：App「设置 → 识别模型 → 识别模型与 API Key」→ 选「全部 / 国内 / 国外 / 本地 / 自定义」→ 选模板或直接改字段 → 填模型 ID / API Key → 保存或点「测试连接（纯文本）」。需要私有认证方式时展开「认证与请求头（高级）」；本地免鉴权服务点「无需密钥」。
 
-## 1. 配置文件位置
+> 实测边界：当前只完成了请求构造、响应解析、配置保存与草稿逻辑的离线单测/JVM 编译；没有用户密钥，**未对任何云厂商或本地推理服务做真实联网/识谱实测**。模板端点和模型 ID 会随厂商变化，以你账号控制台当前文档为准；能否看图、速度、费用与准确率必须用本机配置后实跑确认。
+
+## 1. 支持的接入协议
+
+| 协议 | 请求形态 | 典型来源 |
+|---|---|---|
+| `openai` | OpenAI Chat Completions 兼容：`/chat/completions`，图片以 `image_url` data URL 传入 | OpenAI、Gemini 兼容端点、xAI、OpenRouter、Mistral、Groq、Together、Fireworks、DeepInfra、NVIDIA NIM、GitHub Models、Azure OpenAI；国内 GLM、豆包/方舟、通义/百炼、Kimi、硅基流动、混元、千帆、MiniMax；本地/自托管 Ollama、LM Studio、vLLM、llama.cpp server、SGLang、LocalAI、Jan；以及任意自建兼容网关 |
+| `anthropic` | Anthropic Messages 兼容：`/v1/messages` | Anthropic 官方、DeepSeek 原网关、任意 Anthropic 兼容网关/代理 |
+| 自定义 | 用 `extra_body` 加供应商参数；`auth_header` / `auth_prefix` / `extra_headers` 自定义认证；端点已带 `/chat/completions` 或 `/v1/messages` 时不重复追加 | Azure、网关、企业内部中转、自建服务 |
+
+**不是万能适配**：只提供私有原生协议、且没有 OpenAI/Anthropic 兼容入口的服务不能仅靠模板工作，需要另写协议适配器。界面不会把「列了模板」说成「已真实调通」。所有模型都必须支持图片输入并返回可供程序解析的文本。
+
+## 2. 模板目录（31 个，全部可改）
+
+| 分类 | 模板 |
+|---|---|
+| 国内 | DeepSeek、智谱 GLM、火山方舟/豆包、阿里云百炼/通义千问、月之暗面 Kimi、硅基流动、腾讯混元、百度千帆、MiniMax |
+| 国外 | OpenAI、Anthropic（原生协议）、Google Gemini（兼容端点）、xAI Grok、OpenRouter、Groq、Mistral AI、Together AI、Fireworks AI、DeepInfra、NVIDIA NIM、GitHub Models、Azure OpenAI |
+| 本地/自托管 | Ollama、LM Studio、vLLM、llama.cpp server、SGLang、LocalAI、Jan |
+| 自定义 | 自定义 OpenAI 兼容、自定义 Anthropic 兼容 |
+
+- 云端模板默认不写死模型 ID；除 DeepSeek 原默认 `deepseek-flash` 外，要求你填写自己账号可用的视觉模型 ID / 接入点 ID。端点根、认证头、协议随模板填入，可继续修改。
+- 本地模板默认 `http://127.0.0.1:<端口>/v1` 并开启「无需密钥」。**在 iPad/手机上 `127.0.0.1` 是设备自己**；连接电脑/局域网服务器时改成其局域网 IP（如 `http://192.168.1.x:11434/v1`），并确保服务监听地址允许局域网访问。Ollama、LM Studio、vLLM、llama.cpp、SGLang 等都提供 OpenAI 兼容 `/v1`。
+- Azure 模板的端点已带完整 `/chat/completions?api-version=…` 与 `api-key` 头、空前缀；替换 `{resource}`、`{deployment}`、版本号，模型填部署名。带查询串的完整端点不会被再次拼接 `/chat/completions`。
+- OpenRouter、Together、Fireworks 等使用 `vendor/model` 形式完整 ID；模板不替你猜哪个是视觉模型。
+
+## 3. 配置字段（应用私有 `llm-provider.json`）
 
 | 平台 | 路径 |
 |---|---|
-| iPad / iPhone App（Documents） | `Documents/llm-provider.json`（也可用环境变量 `GUITAR_SCORE_LLM_CONFIG` 指定路径） |
+| iPad / iPhone | App `Documents/llm-provider.json`（也可用环境变量 `GUITAR_SCORE_LLM_CONFIG` 指定路径） |
 | Android | 应用私有 `files/llm-provider.json` |
 | 桌面 JVM 测试 | `~/Documents/guitar-score-llm-provider.json` |
 
-改完配置后重启识别入口即可，无需改代码。保存后不要把整份配置贴到聊天或提交到 git。
-
-## 2. 通用字段
-
 | 字段 | 说明 |
 |---|---|
-| `protocol` | `"anthropic"`（默认，DeepSeek Anthropic Messages 网关）或 `"openai"`（OpenAI 兼容 `/chat/completions`） |
-| `endpoint` | OpenAI 兼容：填版本根（如 `https://open.bigmodel.cn/api/paas/v4`、`https://ark.cn-beijing.volces.com/api/v3`），程序追加 `/chat/completions`；也可直接填完整 `.../chat/completions` |
-| `model` | 供应商的实际视觉模型 ID / 接入点 ID；必须支持图片输入并返回文本 JSON |
-| `token` | 你的 API Key（不要入库） |
-| `auth_header` / `auth_prefix` | `protocol=openai` 未填时默认 `Authorization` + `"Bearer "`；若供应商用其它头可显式覆盖 |
-| `extra_headers` | 可选附加请求头（不要放 token） |
-| `extra_body` | 可选供应商原生请求字段（JSON 对象），如 `{"thinking":{"type":"enabled"}}`；会合并入请求体 |
-| `send_reasoning_effort` | OpenAI 兼容默认 `false`：不自动发送 `reasoning_effort`。只有确认供应商支持这个字段时才设 `true`；否则用 `extra_body` 填它的原生思考开关。**未发送时不得把配置里的档位当作已调用最高推理。** |
-| `effort_initial` / `effort_review` / `effort_final` | 旧识别引擎读的档位意图；Anthropic 协议会真实发送 `output_config.effort`，OpenAI 兼容协议的发送见上一条 |
-| `max_tokens` / `temperature` / `request_timeout_ms` | 该模型的生成上限、温度、单次超时（毫秒）；视觉长 JSON 适当加大 |
-| `max_repair_rounds` / `max_parse_retries` | 复核轮数/解析重试上限（旧引擎字段） |
+| `protocol` | `"anthropic"` 或 `"openai"`；旧配置没有该字段仍按 `anthropic` |
+| `endpoint` | 版本根或完整请求端点；OpenAI 兼容默认追加 `/chat/completions`，Anthropic 兼容按 `/v1`、`/v1/messages` 规范补全，已完整给出不重复追加 |
+| `model` | 视觉模型 ID / 接入点 ID / Azure 部署名；由你填写，不由供应商预设限定 |
+| `token` | API Key；可缺省（本地/免鉴权服务） |
+| `api_key_optional` | UI 的「无需密钥」状态；仅允许空 token，不代表跳过图片/协议要求 |
+| `auth_header` / `auth_prefix` | 默认 OpenAI 兼容 `Authorization` + `"Bearer "`，Anthropic `x-api-key` + 空；可改成 Azure `api-key` 等 |
+| `extra_headers` | 可选附加请求头 JSON 对象（值均为字符串）；**不要把 API Key 放这里** |
+| `extra_body` | 可选供应商原生请求字段（JSON 对象），合入请求体，如 `{"thinking":{"type":"enabled"}}`；不写日志/证据 |
+| `send_reasoning_effort` | OpenAI 兼容默认 `false`，不自动发 `reasoning_effort`；只有在确认供应商支持时才开，否则用它的原生思考开关。未真实发送的档位不得算最高推理 |
+| `effort_initial` / `effort_review` / `effort_final` | 旧识别引擎的档位意图；Anthropic 协议会发送 `output_config.effort` |
+| `max_tokens` / `temperature` / `request_timeout_ms` | 生成上限、温度、单次超时（毫秒） |
+| `max_repair_rounds` / `max_parse_retries` | 旧引擎复核轮数/解析重试上限 |
 
-## 3. 智谱 GLM（OpenAI 兼容）模板
+### 密钥切换保护
 
-模型 ID 请填你在智谱开放平台已开通的**视觉模型**（例如当时可用的 GLM 视觉型号；不要原样照抄占位符）。接口根以控制台当前文档为准；本模板用 `https://open.bigmodel.cn/api/paas/v4` 作为版本根示例。
+- 已有密钥不回显；留空且仍指向同一主机的供应商时保持原密钥。
+- 切换模板（或手动把端点主机改到另一家）时，**旧密钥、`extra_body`、`extra_headers` 自动清空**，旧密钥不会被发送给新主机；切换后在保存/识别前重新填新家的 Key（本地模板可留空）。
+- 同一主机内改路径或协议保留密钥；协议默认认证头/前缀随协议切换，自定义认证值保留。
+- 无 token 时传输层完全不发送认证头；本地模板保存内容不含 `token` 字段。
 
-```json
-{
-  "protocol": "openai",
-  "endpoint": "https://open.bigmodel.cn/api/paas/v4",
-  "model": "<你的GLM视觉模型ID>",
-  "token": "<你的API Key>",
-  "auth_header": "Authorization",
-  "auth_prefix": "Bearer ",
-  "extra_body": { "thinking": { "type": "enabled" } },
-  "send_reasoning_effort": false,
-  "effort_initial": "high",
-  "effort_review": "high",
-  "effort_final": "high",
-  "max_tokens": 32000,
-  "temperature": 0.0,
-  "request_timeout_ms": 600000,
-  "max_repair_rounds": 1,
-  "max_parse_retries": 1
-}
-```
+## 4. 旧配置兼容与排错
 
-## 4. 火山引擎豆包（方舟 OpenAI 兼容）模板
-
-`model` 填方舟控制台创建的**视觉模型推理接入点 ID**或当前可用的模型 ID；`api/v3` 为方舟兼容版本根示例。
-
-```json
-{
-  "protocol": "openai",
-  "endpoint": "https://ark.cn-beijing.volces.com/api/v3",
-  "model": "<你的豆包视觉模型接入点ID>",
-  "token": "<你的方舟API Key>",
-  "auth_header": "Authorization",
-  "auth_prefix": "Bearer ",
-  "send_reasoning_effort": false,
-  "effort_initial": "off",
-  "effort_review": "high",
-  "effort_final": "high",
-  "max_tokens": 32000,
-  "temperature": 0.0,
-  "request_timeout_ms": 600000,
-  "max_repair_rounds": 1,
-  "max_parse_retries": 1
-}
-```
-
-如豆包的该模型要求 `thinking` 原生字段，把它加到 `extra_body`（按供应商当前文档为准）。
-
-## 5. DeepSeek Anthropic 兼容（默认/原路径，不回归）
-
-旧配置无需加 `protocol`，仍按 `anthropic` 解析：`x-api-key`、`/v1/messages`、`thinking` + `output_config.effort`。原示例见 `docs/quality/evidence/R213/llm-provider.example.json`。
-
-## 6. 适配边界与排错
-
-- 错误响应里的 `error.message` 会显示在识别失败提示；HTTP 429/5xx 标记可重试，401/403/404 为配置/权限/模型 ID 问题，不要当识别错误刷重试。
-- 该兼容层只改模型通信；旧识谱算法（按系统转录→盲读→差异校准→终审复核）没变。速度/准确率因模型而异，须按同一真值重测。
-- V21-012 已把配置搬进应用设置页「设置 → 识别模型 → 识别模型与 API Key」（填写、保存、测试连接）；之后新 `core/recognition` 复用同一模型网关。
+- 旧 DeepSeek 配置无需 `protocol`、`api_key_optional`、`auth_header` 等新字段：仍按 `anthropic` + 原 DeepSeek 网关读取，旧密钥保留。原来需要 token 的旧配置不能把 token 删掉后冒充满血配置。
+- HTTP 429/5xx 标记可重试，401/403/404 是 Key/权限/模型 ID/端点问题，不要当识谱错误刷重试。连接测试是纯文本、16 token，不代表模型能识图。
+- 本兼容层只改模型通信与配置；旧识谱算法不变，新 `core/recognition` 后续复用同一传输边界。模型能否达到验收准确率/速度必须另测，不能由兼容性或模板推断。

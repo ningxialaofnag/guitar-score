@@ -51,8 +51,8 @@ internal fun parseLlmModelConfig(text: String): ModelConfig {
         is JsonValue.Obj -> raw
         else -> error("extra_body 必须是 JSON 对象（供应商特有请求字段）")
     }
-    val token = o.strOrNull("token")?.takeIf { it.isNotBlank() }
-        ?: error("llm-provider.json 缺少 token（只放在应用私有文件，不入库）")
+    // 本地/自托管服务可以免鉴权；传输层只在 token 非空时发送认证头。
+    val token = o.strOrNull("token").orEmpty()
     return ModelConfig(
         endpoint = o.str("endpoint").trimEnd('/'), model = o.strOrNull("model") ?: "deepseek-flash",
         protocol = protocol,
@@ -73,7 +73,7 @@ internal fun parseLlmModelConfig(text: String): ModelConfig {
 
 internal fun currentLlmModelConfig(): ModelConfig =
     parseLlmModelConfig(readLlmProviderConfigText() ?: error(
-        "尚未配置识别模型。请在应用私有目录放置 llm-provider.json（endpoint/model/auth_header/token 与推理档配置）。",
+        "尚未配置识别模型。请在「设置 → 识别模型」填写端点、模型与认证，或放置应用私有 llm-provider.json。",
     ))
 
 private object PlatformHttp : HttpWireTransport {

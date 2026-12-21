@@ -48,7 +48,7 @@ class AnthropicModelTransport(
         )
         headers.putAll(config.extraHeaders)
         if (config.token.isNotBlank()) headers[config.authHeader] = config.authPrefix + config.token
-        val url = if (config.endpoint.endsWith("/v1")) "${config.endpoint}/messages" else "${config.endpoint}/v1/messages"
+        val url = anthropicMessagesUrl(config.endpoint)
         val wire = http.post(url, headers, Json.stringify(JsonValue.Obj(body)), config.requestTimeoutMs)
         val elapsed = started.elapsedNow().inWholeMilliseconds
         if (wire.status !in 200..299) {
@@ -80,5 +80,15 @@ class AnthropicModelTransport(
             text = text.toString(), thinking = thinking.toString(), usage = usage,
             stopReason = root.strOrNull("stop_reason") ?: "", requestId = root.strOrNull("id") ?: "", latencyMs = elapsed,
         )
+    }
+}
+
+fun anthropicMessagesUrl(endpoint: String): String {
+    val base = endpoint.trim().trimEnd('/')
+    require(base.isNotEmpty()) { "模型 endpoint 不能为空" }
+    return when {
+        base.endsWith("/v1/messages") -> base
+        base.endsWith("/v1") -> "$base/messages"
+        else -> "$base/v1/messages"
     }
 }
