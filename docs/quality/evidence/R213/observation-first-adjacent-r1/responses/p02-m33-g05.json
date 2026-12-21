@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "03b34e2e212e854b2eead266a5152818b75b6f2147f9249316ca6c14f1a10718",
+ "image_sha256": "58bc219e1d854cd0039769a565981b3ed4b9d41634de92991ddd6932b85f65ac",
+ "response": {
+  "text": "{\"measure\":33,\"part\":5,\"notes\":[{\"x\":0.10,\"y\":0.35,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.33,\"y\":0.34,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.55,\"y\":0.34,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.99,\"y\":0.43,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"最右侧符头仅露出左缘，按边缘截断规则应慎重，但可见部分更像符头左缘\"}]}",
+  "usage": {
+   "input_tokens": 687,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 147,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.87
+ }
+}

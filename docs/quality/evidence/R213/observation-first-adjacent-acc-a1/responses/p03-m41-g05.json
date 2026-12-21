@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "effa55f98c55e2f87922c845c32368f6f12b3461dba2741540337d1c4b7fe876",
+ "image_sha256": "dadae8f2c8a82afc37c966f84ba32303c4dec3fe25a248977985ed4dc1532873",
+ "response": {
+  "text": "{\"measure\":41,\"part\":5,\"notes\":[{\"x\":0.04,\"y\":0.57,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.26,\"y\":0.38,\"accidental\":\"natural\",\"uncertain\":true,\"doubt\":\"左侧紧贴首枚高音符头有一枚还原号状记号，但其与符干、符梁及相邻低音位置重叠，字形不完整，难以完全确认类型\"},{\"x\":0.42,\"y\":0.38,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.61,\"y\":0.38,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.97,\"y\":0.38,\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 647,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 165,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.045
+ }
+}

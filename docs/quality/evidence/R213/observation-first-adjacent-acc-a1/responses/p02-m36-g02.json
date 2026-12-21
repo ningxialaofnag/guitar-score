@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "bbf886cca6b3a89d6be6493f46ef40e1902eb2197fc403110674c74eaef5d20e",
+ "image_sha256": "6a73edb1b425cbcf76ccc91f02c14ca11d3f1ebacdad7de6e60d83e21b0166d8",
+ "response": {
+  "text": "{\"measure\":36,\"part\":2,\"notes\":[{\"x\":0.18,\"y\":0.42,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.18,\"y\":0.42,\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"该起始符头紧邻图左边缘，其左上方可见升号字形，但升号与符头的归属位置不够清楚\"},{\"x\":0.36,\"y\":0.30,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.56,\"y\":0.30,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.77,\"y\":0.30,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.98,\"y\":0.60,\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 647,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 178,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.915
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "58149516062260b9434076007f36a6d4ccbfa8e1aab4dbbe5ac7d7121b88e05b",
+ "image_sha256": "ef699974836383296b4968aca0288b29cbafe81f6ce52128f7208783b0812972",
+ "response": {
+  "text": "{\"measure\":30,\"part\":4,\"notes\":[{\"x\":0.05,\"y\":0.34,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.14,\"y\":0.30,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.31,\"y\":0.30,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.53,\"y\":0.30,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.78,\"y\":0.30,\"accidental\":\"none\",\"uncertain\":false},{\"x\":1.00,\"y\":0.39,\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"右侧边缘符头只部分可见，其紧左方未见临时记号，但右边界裁切影响完整观察\"}]}",
+  "usage": {
+   "input_tokens": 135,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 512,
+   "output_tokens": 174,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.755
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "d848c536b899cce4a2ad9ea0dbd5db6e2572c2590c752a0744e2ef4b3f50749b",
+ "image_sha256": "d33e8340de17fbc079c1da850d7744eba6a7719965fef3fe3397d0bb21de9ad1",
+ "response": {
+  "text": "{\"measure\":42,\"part\":5,\"notes\":[{\"x\":0.17,\"y\":0.60,\"accidental\":\"flat\",\"uncertain\":true,\"doubt\":\"该符头左侧紧邻的变音记号字形模糊，看起来像降号♭，但也可能只是被截断的印刷笔画，无法确认。\"},{\"x\":0.33,\"y\":0.44,\"accidental\":\"sharp\",\"uncertain\":false},{\"x\":0.51,\"y\":0.44,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.73,\"y\":0.44,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.96,\"y\":0.64,\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 146,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 512,
+   "output_tokens": 160,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.851
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "6a1f7d436cfe29e627cfb32127b9e4f432940a2899d8bef233dc64e94855c7a9",
+ "image_sha256": "ff0b9cb895dceb69567248d5a42b32f29cbebb552d902124f42b61e749bb12e1",
+ "response": {
+  "text": "{\"measure\":38,\"part\":2,\"notes\":[{\"x\":0.157,\"y\":0.385,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.346,\"y\":0.310,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.528,\"y\":0.310,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.719,\"y\":0.310,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.975,\"y\":0.660,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"右侧谱表线上符头仅部分露出，右侧被裁切，无法完全确认是否完整\"}]}",
+  "usage": {
+   "input_tokens": 706,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 168,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.777
+ }
+}

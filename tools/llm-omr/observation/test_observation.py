@@ -735,5 +735,115 @@ class RecoveredObservationRoundsTest(unittest.TestCase):
             self.assertEqual(Counter(row["predicted"]), Counter(row["truth_physical"]), measure)
 
 
+class AdjacentPageProbeTest(unittest.TestCase):
+    """Regression checks for the image-only p02/p03 layout and denominators."""
+
+    def test_adjacent_truth_has_24_physical_heads_in_every_measure(self):
+        from run_adjacent_probe import event_truth_by_measure, physical_truth_by_measure
+
+        truth = ROOT / "docs/quality/evidence/R213/truth/truth-r213-p02p03.musicxml"
+        physical = physical_truth_by_measure(truth)
+        events = event_truth_by_measure(truth)
+        self.assertEqual(list(physical), list(range(26, 50)))
+        self.assertEqual(list(events), list(range(26, 50)))
+        self.assertTrue(all(len(v) == 24 for v in physical.values()))
+        self.assertTrue(all(len(v) == 30 for v in events.values()))
+        self.assertEqual(sum(map(len, physical.values())), 576)
+        self.assertEqual(sum(map(len, events.values())), 720)
+        # m46 has six heads shared between a 32nd voice and an inner voice;
+        # physical dedup counts each printed head once, event view keeps all.
+        self.assertEqual(len(physical[46]), 24)
+        self.assertEqual(Counter(events[46])["E4"], 2)
+        self.assertEqual(Counter(physical[46])["E4"], 1)
+
+    def test_adjacent_layout_is_detected_from_pixels_for_both_pages(self):
+        from run_adjacent_probe import detect_beam_groups, detect_interior_barlines, detect_staff_lines
+
+        expected_bars = {
+            "p02": [2206, 2172, 2141, 2190, 2155, 2185],
+            "p03": [2208, 2269, 2241, 2171, 2202, 2188],
+        }
+        for page in ("p02", "p03"):
+            preprocess = ROOT / f"docs/quality/evidence/R213/runs/{page}/preprocess"
+            for system in range(1, 7):
+                image = cv2.imread(
+                    str(preprocess / f"{page}-system-{system:02d}.png"),
+                    cv2.IMREAD_GRAYSCALE,
+                )
+                self.assertIsNotNone(image)
+                _, top, bottom = detect_staff_lines(image)
+                self.assertLess(25, top)
+                self.assertGreater(bottom, top + 100)
+                bars = detect_interior_barlines(image, top, bottom)
+                self.assertEqual(len(bars), 1, (page, system, bars))
+                self.assertEqual(bars[0]["x"], expected_bars[page][system - 1])
+                self.assertLess(top - bars[0]["parts"][0]["lo"], 9)
+                self.assertLess(bars[0]["parts"][-1]["hi"] - bottom, 9)
+                if (page, system) == ("p03", 3):
+                    # The repeat boundary is two close printed bars.
+                    self.assertEqual(len(bars[0]["parts"]), 2)
+
+    def test_beam_groups_exclude_volta_brackets_and_split_six_groups(self):
+        from run_adjacent_probe import detect_beam_groups, detect_staff_lines
+        from run_p01_round2 import beam_top_y
+
+        for page, system, left, right in [
+            ("p03", 1, 2208, 4071),
+            ("p03", 3, 60, 2241),
+            ("p03", 3, 2241, 4071),
+            ("p02", 4, 60, 2190),
+        ]:
+            path = ROOT / f"docs/quality/evidence/R213/runs/{page}/preprocess/{page}-system-{system:02d}.png"
+            image = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+            _, top, bottom = detect_staff_lines(image)
+            step = (bottom - top) / 8.0
+            crop_top = max(0, int(np.floor(top - 11 * step - 10)))
+            beam_top = beam_top_y(image[:, left:right], top)
+            if beam_top is not None:
+                crop_top = min(crop_top, max(0, beam_top - 12))
+            crop = image[crop_top:, left:right]
+            groups = detect_beam_groups(crop, top - crop_top)
+            self.assertEqual(len(groups), 6, (page, system, left, groups))
+            self.assertTrue(all(g[1] - g[0] <= 450 for g in groups))
+
+    def test_adjacent_replay_and_guarded_consensus_keep_frozen_evidence(self):
+        def summary(name):
+            return json.loads(
+                (ROOT / f"docs/quality/evidence/R213/{name}/summary.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+
+        r1 = summary("observation-first-adjacent-r1")
+        r2 = summary("observation-first-adjacent-r2")
+        broad = summary("observation-first-adjacent-r3-broad-majority-negative")
+        final = summary("observation-first-adjacent-r4-guarded")
+        self.assertEqual(r1["physical_unique_truth_summary"]["exact_matches"], 502)
+        self.assertEqual(r2["network_calls"], 0)
+        self.assertEqual(r2["physical_unique_truth_summary"]["exact_matches"], 536)
+        # Broad majority also revoked a correctly read printed sharp and
+        # destroyed pitch propagation; it is retained as a negative A/B only.
+        self.assertEqual(broad["physical_unique_truth_summary"]["exact_matches"], 523)
+        self.assertEqual(final["network_calls"], 0)
+        self.assertEqual(final["changed_candidates"], 4)
+        self.assertEqual(final["changed_pitches"], 4)
+        self.assertEqual(
+            {(c["page"], c["measure"], c["candidate_id"]) for c in final["changes"]},
+            {("p02", 37, "F22"), ("p03", 42, "F1"), ("p03", 49, "F0"), ("p03", 49, "F1")},
+        )
+        self.assertTrue(all(c["before"] == "none" and c["after"] == "sharp" for c in final["changes"]))
+        physical = final["physical_unique_truth_summary"]
+        self.assertEqual(
+            (physical["truth"], physical["predicted"], physical["exact_matches"]),
+            (576, 556, 540),
+        )
+        self.assertEqual(physical["coverage_percent"], 93.75)
+        self.assertEqual(physical["automatic_precision_percent"], 97.12)
+        self.assertEqual(physical["wrong_automatic_or_extra"], 16)
+        self.assertEqual(physical["unmatched_truth"], 36)
+        self.assertEqual(final["xml_event_truth_summary"]["exact_matches"], 544)
+        self.assertEqual(final["xml_event_truth_summary"]["truth"], 720)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

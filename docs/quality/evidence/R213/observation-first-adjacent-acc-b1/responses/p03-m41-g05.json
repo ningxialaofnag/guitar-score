@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "effa55f98c55e2f87922c845c32368f6f12b3461dba2741540337d1c4b7fe876",
+ "image_sha256": "dadae8f2c8a82afc37c966f84ba32303c4dec3fe25a248977985ed4dc1532873",
+ "response": {
+  "text": "{\"measure\":41,\"part\":5,\"notes\":[{\"x\":0.035,\"y\":0.495,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.27,\"y\":0.315,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.51,\"y\":0.315,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.78,\"y\":0.315,\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.995,\"y\":0.38,\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"右侧符头被裁切，左侧仅见疑似变音记号边缘，无法确认是否作用于该符头\"}]}",
+  "usage": {
+   "input_tokens": 135,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 512,
+   "output_tokens": 151,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.771
+ }
+}

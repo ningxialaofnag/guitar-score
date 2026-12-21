@@ -1,0 +1,1231 @@
+{
+ "run": "R213 adjacent pages r2, cached response measurement replay",
+ "scope": "printed pitched noteheads only; written pitch and explicit accidental; no durations/voices accepted as product output",
+ "model": "deepseek-flash",
+ "thinking": "disabled",
+ "network_calls": 0,
+ "baseline_prediction_sha256": "7e44d64b34c778fc72473022aa2efc045b31612429c6501142a26fde5fd66dd6",
+ "truth_source_sha256": "bb26e3e8071428f6663a45808ea5252ec3ae5bb7b91d481f0f9a73480773870b",
+ "parameter_changes_vs_r1": {
+  "normal_filled_peak_min": {
+   "before": 17.5,
+   "after": 17.0
+  },
+  "association_dummy_cost": {
+   "before": 3.2,
+   "after": 4.0
+  }
+ },
+ "rationale": "r1 zero-call sweep: normal thick cores at peaks 17.18-17.49 px with normal geometry were excluded; dense groups' coarse reports are compressed left relative to measured heads and dummy 3.2 prefers dropping a report. Chosen replay uses the already-established p01 dense dummy ceiling 4.0 and the lowest plateau peak ceiling 17.0. No production gate or truth changed.",
+ "parameter_sweep_file": "parameter-sweep.json",
+ "physical_unique_truth_summary": {
+  "truth": 576,
+  "predicted": 556,
+  "exact_matches": 536,
+  "coverage_percent": 93.06,
+  "automatic_precision_percent": 96.4,
+  "wrong_automatic_or_extra": 20,
+  "unmatched_truth": 40
+ },
+ "xml_event_truth_summary": {
+  "truth": 720,
+  "predicted": 556,
+  "exact_matches": 540,
+  "coverage_percent": 75.0,
+  "automatic_precision_percent": 97.12,
+  "wrong_automatic_or_extra": 16,
+  "unmatched_truth": 180
+ },
+ "automatic_totals": {
+  "model_reported": 597,
+  "measured": 583,
+  "pending_no_measurement": 14,
+  "automatic": 556,
+  "deduped_away": 22
+ },
+ "per_measure": [
+  {
+   "page": "p02",
+   "measure": 26,
+   "predicted": [
+    "D3",
+    "A5",
+    "A5",
+    "A5",
+    "F#5",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "E5",
+    "A5",
+    "A5",
+    "A5",
+    "D5",
+    "A5",
+    "A5",
+    "A5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 24,
+    "pending_no_measurement": 1,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 27,
+   "predicted": [
+    "D3",
+    "C6",
+    "C6",
+    "C6",
+    "F#5",
+    "C6",
+    "C6",
+    "C6",
+    "A4",
+    "C6",
+    "C6",
+    "C6",
+    "F#5",
+    "C6",
+    "C6",
+    "C6",
+    "D5",
+    "B5",
+    "B5",
+    "B5",
+    "F#5",
+    "C6",
+    "C6",
+    "C6"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 24,
+    "measured": 24,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 28,
+   "predicted": [
+    "D3",
+    "F#6",
+    "F#6",
+    "F#6",
+    "C6",
+    "F#6",
+    "F#6",
+    "F#6",
+    "D5",
+    "F#6",
+    "F#6",
+    "F#6",
+    "C6",
+    "F#6",
+    "F#6",
+    "F#6",
+    "F#5",
+    "E6",
+    "E6",
+    "E6",
+    "C6",
+    "E6",
+    "E6",
+    "E6"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 26,
+    "measured": 25,
+    "pending_no_measurement": 1,
+    "deduped_away": 1,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 29,
+   "predicted": [
+    "E6",
+    "E6",
+    "E6",
+    "B5",
+    "E6",
+    "E6",
+    "E6",
+    "D5",
+    "E6",
+    "E6",
+    "E6",
+    "B5",
+    "E6",
+    "E6",
+    "G5",
+    "C6",
+    "C6",
+    "C6",
+    "C6"
+   ],
+   "score_physical": {
+    "predicted": 19,
+    "truth": 24,
+    "exact_matches": 15,
+    "wrong_automatic_or_extra": 4,
+    "unmatched_truth": 9
+   },
+   "score_event": {
+    "predicted": 19,
+    "truth": 30,
+    "exact_matches": 15,
+    "wrong_automatic_or_extra": 4,
+    "unmatched_truth": 15
+   },
+   "stats": {
+    "model_reported": 27,
+    "pending_no_measurement": 4,
+    "measured": 23,
+    "deduped_away": 2,
+    "automatic": 19
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 30,
+   "predicted": [
+    "G3",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "D5",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 7
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 25,
+    "deduped_away": 2,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 31,
+   "predicted": [
+    "G3",
+    "D6",
+    "D6",
+    "B5",
+    "D6",
+    "D6",
+    "D6",
+    "D5",
+    "D6",
+    "D6",
+    "D6",
+    "B5",
+    "D6",
+    "D6",
+    "G5",
+    "C#6",
+    "C#6",
+    "C#6",
+    "B5",
+    "C#6"
+   ],
+   "score_physical": {
+    "predicted": 20,
+    "truth": 24,
+    "exact_matches": 19,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 5
+   },
+   "score_event": {
+    "predicted": 20,
+    "truth": 30,
+    "exact_matches": 19,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 11
+   },
+   "stats": {
+    "model_reported": 24,
+    "pending_no_measurement": 1,
+    "measured": 23,
+    "deduped_away": 1,
+    "automatic": 20
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 32,
+   "predicted": [
+    "G3",
+    "A6",
+    "A6",
+    "A6",
+    "B5",
+    "A6",
+    "A6",
+    "A6",
+    "D5",
+    "A6",
+    "A6",
+    "A6",
+    "B5",
+    "A6",
+    "A6",
+    "A6",
+    "G6",
+    "G6",
+    "G6",
+    "B5",
+    "G6",
+    "G6",
+    "G6"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 7
+   },
+   "stats": {
+    "model_reported": 23,
+    "measured": 23,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 33,
+   "predicted": [
+    "C4",
+    "G6",
+    "G6",
+    "G6",
+    "A5",
+    "G6",
+    "G6",
+    "G6",
+    "E5",
+    "G6",
+    "G6",
+    "G6",
+    "A5",
+    "G6",
+    "G6",
+    "G6",
+    "G5",
+    "G6",
+    "G6",
+    "A5",
+    "G6",
+    "G6",
+    "G6"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 7
+   },
+   "stats": {
+    "model_reported": 24,
+    "measured": 24,
+    "deduped_away": 1,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 34,
+   "predicted": [
+    "C4",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "E5",
+    "A5",
+    "A4",
+    "A5",
+    "A5",
+    "A5",
+    "E5",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "E5",
+    "A5",
+    "A5",
+    "A5"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 22,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 2
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 7
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 24,
+    "pending_no_measurement": 1,
+    "deduped_away": 1,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 35,
+   "predicted": [
+    "G#3",
+    "D6",
+    "D6",
+    "D6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F#5",
+    "D6",
+    "D6"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 20,
+    "wrong_automatic_or_extra": 3,
+    "unmatched_truth": 4
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 20,
+    "wrong_automatic_or_extra": 3,
+    "unmatched_truth": 10
+   },
+   "stats": {
+    "model_reported": 24,
+    "measured": 24,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 36,
+   "predicted": [
+    "G#3",
+    "E6",
+    "E6",
+    "E6",
+    "F5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6",
+    "F5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F5",
+    "D6",
+    "D6",
+    "D6"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 25,
+    "deduped_away": 1,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p02",
+   "measure": 37,
+   "predicted": [
+    "A3",
+    "D6",
+    "D6",
+    "D6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "C5",
+    "D6",
+    "D6",
+    "D6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "D5",
+    "C6",
+    "C6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 21,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 3
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 21,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 9
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 24,
+    "pending_no_measurement": 1,
+    "deduped_away": 1,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 38,
+   "predicted": [
+    "D3",
+    "F#6",
+    "F#6",
+    "F#6",
+    "C6",
+    "F#6",
+    "F#6",
+    "F#6",
+    "D5",
+    "F#6",
+    "F#6",
+    "F#6",
+    "C6",
+    "F#6",
+    "F#6",
+    "F#6",
+    "F#5",
+    "G6",
+    "G6",
+    "G6",
+    "C6",
+    "G6",
+    "G6",
+    "G6"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 25,
+    "deduped_away": 1,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 39,
+   "predicted": [
+    "D3",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C5",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "E5",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 25,
+    "deduped_away": 1,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 40,
+   "predicted": [
+    "D3",
+    "D6",
+    "D6",
+    "D6",
+    "G#5",
+    "D6",
+    "D6",
+    "D6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "G#5",
+    "D6",
+    "D6",
+    "G#5",
+    "E6",
+    "E6",
+    "E6",
+    "B5",
+    "E6",
+    "E6",
+    "E6"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 20,
+    "wrong_automatic_or_extra": 3,
+    "unmatched_truth": 4
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 21,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 9
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 24,
+    "pending_no_measurement": 1,
+    "deduped_away": 1,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 41,
+   "predicted": [
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "A5",
+    "D6",
+    "D6",
+    "D6",
+    "E5",
+    "C6",
+    "C6",
+    "C6",
+    "C6",
+    "C6",
+    "C6",
+    "D#5",
+    "G5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 22,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 2
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 22,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 8
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 25,
+    "deduped_away": 2,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 42,
+   "predicted": [
+    "D5",
+    "A5",
+    "A5",
+    "A5",
+    "F#5",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "F#5",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "D4",
+    "A#5",
+    "A#5",
+    "A#5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 24,
+    "measured": 24,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 43,
+   "predicted": [
+    "D3",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C5",
+    "E6",
+    "E6",
+    "E6",
+    "E6",
+    "E6",
+    "E6",
+    "E5",
+    "C6",
+    "C6",
+    "C6",
+    "G5",
+    "C6",
+    "C6",
+    "C6"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 23,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 7
+   },
+   "stats": {
+    "model_reported": 26,
+    "measured": 25,
+    "pending_no_measurement": 1,
+    "deduped_away": 2,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 44,
+   "predicted": [
+    "D4",
+    "A5",
+    "A5",
+    "A5",
+    "F#5",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "F#5",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "F#5",
+    "A#5",
+    "A#5",
+    "A#5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 24,
+    "measured": 24,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 45,
+   "predicted": [
+    "B3",
+    "B5",
+    "B5",
+    "B5",
+    "D#5",
+    "B5",
+    "B5",
+    "B5",
+    "F#4",
+    "B5",
+    "B5",
+    "B5",
+    "D#5",
+    "B5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5",
+    "D#5",
+    "B5",
+    "B5",
+    "B5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 25,
+    "deduped_away": 1,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 46,
+   "predicted": [
+    "E4",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "E5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "G5",
+    "B5",
+    "B5",
+    "B5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 24,
+    "pending_no_measurement": 1,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 47,
+   "predicted": [
+    "E4",
+    "C6",
+    "C6",
+    "C6",
+    "G5",
+    "C6",
+    "C6",
+    "C6",
+    "B4",
+    "C6",
+    "C6",
+    "C6",
+    "G5",
+    "C6",
+    "C6",
+    "C6",
+    "E5",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 25,
+    "deduped_away": 1,
+    "automatic": 24
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 48,
+   "predicted": [
+    "E4",
+    "A#5",
+    "A#5",
+    "A#5",
+    "F#5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "A#4",
+    "A#5",
+    "A#5",
+    "A#5",
+    "F#5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "C5",
+    "A#5",
+    "A#5",
+    "F#5",
+    "A#5",
+    "A#5",
+    "A#5"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 22,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 2
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 22,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 8
+   },
+   "stats": {
+    "model_reported": 26,
+    "measured": 24,
+    "pending_no_measurement": 2,
+    "deduped_away": 1,
+    "automatic": 23
+   }
+  },
+  {
+   "page": "p03",
+   "measure": 49,
+   "predicted": [
+    "E5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "F#5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "C5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "F#5",
+    "A#5",
+    "A#5",
+    "A4",
+    "A#5",
+    "A#5",
+    "A#5",
+    "F#5",
+    "A#5",
+    "A#5",
+    "A#5"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 24,
+    "exact_matches": 21,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 3
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 30,
+    "exact_matches": 21,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 9
+   },
+   "stats": {
+    "model_reported": 25,
+    "measured": 25,
+    "deduped_away": 2,
+    "automatic": 23
+   }
+  }
+ ]
+}

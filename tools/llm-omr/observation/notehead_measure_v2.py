@@ -201,7 +201,11 @@ def _core_shape(
     return width, height, area, float(cx), float(cy)
 
 
-def filled_core_candidates_v2(image: np.ndarray) -> list[dict[str, Any]]:
+def filled_core_candidates_v2(
+    image: np.ndarray,
+    *,
+    normal_peak_min: float = NORMAL_FILLED_PEAK_MIN,
+) -> list[dict[str, Any]]:
     """Find compact filled ink cores with a distance transform.
 
     Normal filled heads peak at about 18-24 px from the nearest background;
@@ -250,7 +254,7 @@ def filled_core_candidates_v2(image: np.ndarray) -> list[dict[str, Any]]:
         peak = float(distance[y, x])
         width, height, area, core_cx, core_cy = _core_shape(distance, x, y, peak)
         is_normal = (
-            peak >= NORMAL_FILLED_PEAK_MIN
+            peak >= normal_peak_min
             and 15 <= width <= 45
             and 12 <= height <= 80
             and area >= 100
@@ -304,9 +308,10 @@ def shape_candidates(
     image: np.ndarray,
     *,
     pair_min_area: float = HOLLOW_PAIR_MIN_AREA,
+    normal_filled_peak_min: float = NORMAL_FILLED_PEAK_MIN,
 ) -> list[dict[str, Any]]:
     """All independent filled-core and hollow-interior candidates."""
-    filled = filled_core_candidates_v2(image)
+    filled = filled_core_candidates_v2(image, normal_peak_min=normal_filled_peak_min)
     hollow = hollow_hole_candidates_v2(image, pair_min_area=pair_min_area)
     # Prefix hollow IDs separately so repeated-view dedupe can address both.
     for index, candidate in enumerate(hollow):
@@ -515,6 +520,9 @@ def measure_shape_first_v2(
     key_fifths: int,
     pair_min_area: float = HOLLOW_PAIR_MIN_AREA,
     dummy_cost: float = MATCH_DUMMY_COST,
+    safe_min_staff_position: int = SAFE_MIN_STAFF_POSITION,
+    safe_max_staff_position: int = SAFE_MAX_STAFF_POSITION,
+    normal_filled_peak_min: float = NORMAL_FILLED_PEAK_MIN,
 ) -> tuple[list[dict[str, Any]], Counter[str]]:
     """Measure all reports with independent shape candidates, then convert.
 
@@ -525,7 +533,11 @@ def measure_shape_first_v2(
     from pitch_rules import convert_snapped_notes
 
     height, width = image.shape[:2]
-    candidates = shape_candidates(image, pair_min_area=pair_min_area)
+    candidates = shape_candidates(
+        image,
+        pair_min_area=pair_min_area,
+        normal_filled_peak_min=normal_filled_peak_min,
+    )
     assigned = assign_observations_to_candidates(
         observations, candidates, width, height, dummy_cost=dummy_cost
     )
@@ -618,9 +630,9 @@ def measure_shape_first_v2(
         conversion = next(iterator)
         item.update(conversion)
         if not (
-            SAFE_MIN_STAFF_POSITION
+            safe_min_staff_position
             <= int(item.get("staff_position", 999))
-            <= SAFE_MAX_STAFF_POSITION
+            <= safe_max_staff_position
         ):
             item.update(uncertain=True, reason="outside_staff_range", pitch=None)
         elif float(item.get("position_residual", 1.0)) > MAX_POSITION_RESIDUAL:
