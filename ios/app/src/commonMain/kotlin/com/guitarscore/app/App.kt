@@ -1225,7 +1225,7 @@ private fun GuitarScoreAppContent(
                 val model = recognizePickedFile(
                     file = file,
                     pageIndex = clampedPage,
-                    timeoutMs = 60_000,
+                    timeoutMs = 1_800_000,
                     isCancelled = { jobRef?.isActive == false },
                     onProgress = { progress ->
                         scope.launch(Dispatchers.Main) {
@@ -1466,7 +1466,7 @@ private fun GuitarScoreAppContent(
             val model = recognizePickedFile(
                 file = job.file,
                 pageIndex = job.pageIndex,
-                timeoutMs = 180_000,
+                timeoutMs = 1_800_000,
                 isCancelled = { activeJob?.isActive != true },
                 onProgress = { progress ->
                     // 回调来自 Default 调度器；回主线程改 Compose 状态。

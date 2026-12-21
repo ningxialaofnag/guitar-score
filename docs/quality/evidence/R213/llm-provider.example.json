@@ -1,0 +1,24 @@
+{
+  "endpoint": "https://api.deepseek.com/anthropic",
+  "model": "deepseek-flash",
+  "auth_header": "x-api-key",
+  "auth_prefix": "",
+  "token": "<从应用私有配置注入，禁止提交真实 token>",
+  "extra_headers": {
+    "x-client-platform": "web",
+    "x-client-version": "0.2.0-rc.2"
+  },
+  "effort_initial": "off",
+  "effort_review": "off",
+  "effort_final": "max",
+  "max_tokens": 96000,
+  "temperature": 0.0,
+  "request_timeout_ms": 900000,
+  "max_repair_rounds": 2,
+  "max_parse_retries": 1,
+  "pricing": {
+    "input_per_million": 0.15,
+    "output_per_million": 0.60,
+    "cache_read_per_million": 0.003
+  }
+}

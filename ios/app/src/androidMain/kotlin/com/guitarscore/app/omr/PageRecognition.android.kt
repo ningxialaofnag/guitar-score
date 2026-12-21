@@ -8,11 +8,6 @@ import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.graphics.asImageBitmap
 import com.guitarscore.app.AndroidHost
-import com.guitarscore.core.omr.homr.HomrOnnxSession
-import com.guitarscore.core.omr.homr.HomrPipeline
-import com.guitarscore.core.omr.homr.HomrPipelineSessions
-import com.guitarscore.core.omr.homr.HomrRecognitionResult
-import com.guitarscore.core.omr.homr.HomrRgbImage
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -138,8 +133,8 @@ actual fun decodeRecognitionPage(bytes: ByteArray, name: String, pageIndex: Int)
         // BitmapFactory 不应用 EXIF 方向：手机竖拍照片拿到的是横躺的原始像素。
         return orientPage(bitmapToPage(bitmap), JpegExifOrientationReader.read(bytes))
     }
-    // 与 iOS 一致：识别链会把页面缩到 1920 宽，PDF 先在设备上栅格到 2400 宽留余量。
-    val targetWidth = 2400
+    // R213：大模型链先做校正/分行，需要接近 600dpi 的页面（A4 约 4960px 宽）。
+    val targetWidth = 4960
     return withPdfRenderer(bytes) { renderer ->
         require(pageIndex in 0 until renderer.pageCount) {
             "PDF 页码 $pageIndex 超出范围（共 ${renderer.pageCount} 页）"
@@ -173,61 +168,4 @@ private fun orientPage(page: DecodedPageImage, orientation: ExifOrientation): De
     }
     val bitmap = Bitmap.createBitmap(pixels, oriented.width, oriented.height, Bitmap.Config.ARGB_8888)
     return DecodedPageImage(bitmap.asImageBitmap(), oriented.width, oriented.height, oriented.rgb)
-}
-
-private val REQUIRED_MODELS = listOf(
-    "segnet.onnx", "encoder.onnx", "decoder.onnx",
-    "staff_relations.onnx", "staff_pieces.onnx", "numbers.onnx",
-)
-
-actual fun recognitionModelStatus(): String {
-    val assets = runCatching { AndroidHost.context().assets.list("Models")?.toSet() }.getOrNull()
-    if (assets.isNullOrEmpty()) {
-        return "应用内未找到 Models/ 目录（homr 模型未随包构建）"
-    }
-    val missing = REQUIRED_MODELS.filterNot { assets.contains(it) }
-    if (missing.isNotEmpty()) return "缺少模型：${missing.joinToString("、")}（assets/Models）"
-    val version = runCatching { ai.onnxruntime.OrtEnvironment.getEnvironment().version }.getOrNull() ?: "unknown"
-    return "ONNX Runtime Android $version · 6 个模型齐备"
-}
-
-actual fun recognizePageOnDevice(
-    rgb: ByteArray,
-    width: Int,
-    height: Int,
-    title: String,
-    onProgress: (String) -> Unit,
-    isCancelled: () -> Boolean,
-): HomrRecognitionResult {
-    val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
-    val sessions = ArrayList<HomrOnnxSession>(6)
-    try {
-        onProgress("加载模型")
-        // 逐个「读资产 → 建会话 → 释放字节」，不要一次性把 6 个模型（约 167 MB）都读进
-        // 堆里：模拟器堆上限下会在第三个模型 decoder 处 OOM，并表现为「缺少模型」。
-        fun openModel(name: String): AndroidHomrOnnxSession {
-            val bytes = AndroidHost.readAsset("Models/$name")
-                ?: error("缺少模型 $name（assets/Models）")
-            return AndroidHomrOnnxSession.open(bytes, threads).also { sessions.add(it) }
-        }
-        val segnet = openModel("segnet.onnx")
-        val encoder = openModel("encoder.onnx")
-        val decoder = openModel("decoder.onnx")
-        val relations = openModel("staff_relations.onnx")
-        val pieces = openModel("staff_pieces.onnx")
-        val numbers = openModel("numbers.onnx")
-        val pipeline = HomrPipeline(
-            HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers),
-            skipTabSystems = true,
-            assumeGuitarOctaveClef = true,
-        )
-        return pipeline.recognizePage(
-            rgb = HomrRgbImage(width, height, rgb),
-            title = title,
-            isCancelled = isCancelled,
-            onProgress = onProgress,
-        )
-    } finally {
-        sessions.forEach { runCatching { it.close() } }
-    }
 }

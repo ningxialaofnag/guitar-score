@@ -41,6 +41,7 @@ val coreModuleDependencies: Map<String, Set<String>> = mapOf(
     "core:audio" to setOf("contracts", "core:model"),
     "core:musicxml" to setOf("contracts", "core:model"),
     "core:omr" to setOf("contracts", "core:model"),
+    "core:llmomr" to setOf("contracts", "core:model", "core:musicxml"),
 )
 
 // core/ 允许的第三方依赖：Multiplatform 的基础库。平台专属库永远不放行。

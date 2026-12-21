@@ -8,7 +8,6 @@ import com.guitarscore.app.readBundledAsset
 import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.PageQuality
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
-import com.guitarscore.core.omr.OmrPageQuality
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -56,10 +55,10 @@ class ProofreadingHeadingTest {
             pageIndex = 0,
             pageCount = 1,
             decoded = DecodedPageImage(HeadingStubImageBitmap(), 1, 1, ByteArray(3)),
-            proof = HomrProofreadingPage(page = page, fingeringMatches = emptyList()),
+            proof = RecognitionProofreadingPage(page = page),
             issues = emptyList(),
             elapsedMs = 0,
-            quality = OmrPageQuality.EMPTY,
+            quality = PageQualityReport.EMPTY,
         )
     }
 
@@ -75,7 +74,7 @@ class ProofreadingHeadingTest {
                 pageIndex = 0,
                 pageCount = 1,
                 decoded = decoded,
-                quality = OmrPageQuality.EMPTY,
+                quality = PageQualityReport.EMPTY,
             ),
         )
         assertEquals("识别前检查", proofreadingScreenTitle(gate))

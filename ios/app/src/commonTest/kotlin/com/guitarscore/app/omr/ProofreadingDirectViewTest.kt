@@ -4,7 +4,7 @@ import com.guitarscore.contract.Issue
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.Score
 import com.guitarscore.contract.ScoreFormat
-import com.guitarscore.core.omr.homr.HomrAutoRepairKind
+import com.guitarscore.app.omr.AutoRepairKind
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.core.semantic.ScoreSemantics
@@ -196,8 +196,8 @@ class ProofreadingDirectViewTest {
 
     @Test
     fun autoRepairDetailsAndBlockReasonsArePlainLanguage() {
-        val ghost = directAutoRepairDetail(HomrAutoRepairKind.GHOST_VOICE, 3)
-        val triplet = directAutoRepairDetail(HomrAutoRepairKind.TRIPLET_REARRANGE, 6)
+        val ghost = directAutoRepairDetail(AutoRepairKind.GHOST_VOICE, 3)
+        val triplet = directAutoRepairDetail(AutoRepairKind.TRIPLET_REARRANGE, 6)
         assertTrue(ghost.contains("重复") && !ghost.contains("voice"))
         assertTrue(triplet.contains("三连音") && !triplet.contains("divisions"))
         val reason = directReadableReason("延音线只能连同一 part、同一声部、同一谱表的音")

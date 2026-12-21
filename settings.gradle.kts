@@ -43,6 +43,7 @@ include(
     ":core:audio",
     ":core:musicxml",
     ":core:omr",
+    ":core:llmomr",
 )
 
 // L7 渲染层（T-0303 / A4）：三端共享的 Compose Multiplatform 看谱界面与 Renderer 实现。
@@ -60,6 +61,9 @@ include(":ui:preview")
 // 它和 :ui:preview 一样是**开发与验收用的可执行程序**，不是业务模块：所以允许它同时
 // 依赖 musicxml/semantic/fingering/theory，把全链路串起来；core/ 的依赖方向表不变。
 include(":tools:score-lint")
+
+// 大模型识谱主链路的可执行入口（纯 JVM 装配层；产品 iOS/Android 共用 :core:llmomr）。
+include(":tools:llm-omr")
 
 // T-0507：真实 ONNX Runtime 的 JVM 侧适配器与真实模型端到端验证（纯 JVM 验证模块，
 // 不是业务模块；core/ 必须零平台依赖，所以 onnxruntime 依赖只在这里出现）。

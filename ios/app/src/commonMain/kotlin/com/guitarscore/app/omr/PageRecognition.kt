@@ -1,7 +1,6 @@
 package com.guitarscore.app.omr
 
 import androidx.compose.ui.graphics.ImageBitmap
-import com.guitarscore.core.omr.homr.HomrRecognitionResult
 
 /** A decoded page ready for both on-device recognition and on-screen proofreading. */
 class DecodedPageImage(
@@ -86,20 +85,3 @@ expect fun recognitionPageCount(bytes: ByteArray, name: String): Int
  * the platform decoder is unavailable.
  */
 expect fun decodeRecognitionPage(bytes: ByteArray, name: String, pageIndex: Int): DecodedPageImage
-
-/**
- * Run the homr port on this device. Blocks the caller (call from a background dispatcher);
- * [onProgress] receives human-readable stage labels and [isCancelled] is checked between
- * stages and decoder steps.
- */
-expect fun recognizePageOnDevice(
-    rgb: ByteArray,
-    width: Int,
-    height: Int,
-    title: String,
-    onProgress: (String) -> Unit,
-    isCancelled: () -> Boolean,
-): HomrRecognitionResult
-
-/** Human-readable reason when model files are missing from the app bundle. */
-expect fun recognitionModelStatus(): String

@@ -46,9 +46,17 @@
     {
       "what": "tuning: added staff-details/staff-tuning for the printed opening instruction 5 in G, 6 in D (E4 B3 G3 D3 G2 D2)",
       "evidence": "P41 谱首可见 “5 in G / 6 in D”；MusicXML 的 direction words 不是结构化 tuning，故补为 staff-tuning。"
+    },
+    {
+      "what": "R213 D-024/D-025: p01 m3/m4/m6/m20/m23/m24-25 corrected from printed local edition after independent arbitration (see truth_revisions).",
+      "evidence": "docs/quality/R213.md §3; docs/quality/evidence/R213/truth-dispute/arbitration-report.md"
+    },
+    {
+      "what": "R213 D-027: p02-p03 rebuilt print-literal from independent 600dpi arbiter tables (6x4 written 32nds all 24 measures; exceptions m41/42/49/46-48; corrected accidentals/voices). Old PDMX tremolo shorthand discarded.",
+      "evidence": "docs/quality/disputes/D-027.md; docs/quality/evidence/R213/truth-dispute-p02p03/report.md"
     }
   ],
-  "truth_musicxml_sha256": "f4fa74ccd0260c03e89bc7c2e450069f66949b7f340e330a7679bf9091fc9176",
+  "truth_musicxml_sha256": "bb26e3e8071428f6663a45808ea5252ec3ae5bb7b91d481f0f9a73480773870b",
   "page_map_sha256": "284f66a21b5cabf9d5cc693f9d0472ac4bfa4baa220d9d68ac2a0ef6aa24ea6c",
   "page_map": [
     {
@@ -103,11 +111,179 @@
     }
   ],
   "notes": {
-    "pitched_events": 1644,
-    "rests": 36,
-    "grace_events": 10,
+    "pitched_events": 2111,
+    "rests": 40,
+    "grace_events": 9,
     "tie_marks": 6,
     "slurs": 2,
     "measures": 150
-  }
+  },
+  "truth_revisions": [
+    {
+      "from_version": "R206",
+      "to_version": "R213",
+      "old_sha256": "f4fa74ccd0260c03e89bc7c2e450069f66949b7f340e330a7679bf9091fc9176",
+      "new_sha256": "587dc0ae60f46d61d0aa839bb9bfe2e1f0c1f8b1efe8786b46b871bf970b175a",
+      "archived_old_at": "docs/quality/truth/un-sueno-en-la-floresta/history/truth-r206.musicxml",
+      "adjudication": "docs/quality/disputes/D-024-D-025.md",
+      "independent_arbiter_report": "docs/quality/evidence/R213/truth-dispute/arbitration-report.md",
+      "changes": [
+        {
+          "measure": 3,
+          "what": "remove grace B5 asserted by PDMX"
+        },
+        {
+          "measure": 3,
+          "what": "remove slide not visible on print"
+        },
+        {
+          "measure": 4,
+          "what": "D6 dotted quarter -> quarter"
+        },
+        {
+          "measure": 4,
+          "what": "remove fermata absent from print"
+        },
+        {
+          "measure": 4,
+          "what": "C6 eighth -> quarter"
+        },
+        {
+          "measure": 4,
+          "what": "remove fermata absent from print"
+        },
+        {
+          "measure": 6,
+          "what": "three D4 diamond quarter notes -> D5 (diamond)"
+        },
+        {
+          "measure": 20,
+          "what": "replace with source-adjudicated print-literal events"
+        },
+        {
+          "measure": 23,
+          "what": "replace with source-adjudicated print-literal events"
+        },
+        {
+          "measure": 24,
+          "what": "replace with source-adjudicated print-literal events"
+        },
+        {
+          "measure": 25,
+          "what": "replace with source-adjudicated print-literal events"
+        }
+      ]
+    },
+    {
+      "from_version": "R213-p01",
+      "to_version": "R213-p02p03",
+      "old_sha256": "587dc0ae60f46d61d0aa839bb9bfe2e1f0c1f8b1efe8786b46b871bf970b175a",
+      "new_sha256": "bb26e3e8071428f6663a45808ea5252ec3ae5bb7b91d481f0f9a73480773870b",
+      "archived_old_at": "docs/quality/truth/un-sueno-en-la-floresta/history/truth-r213-p01.musicxml",
+      "adjudication": "docs/quality/disputes/D-027.md",
+      "independent_arbiter_report": "docs/quality/evidence/R213/truth-dispute-p02p03/report.md",
+      "arbiter_tables": [
+        "docs/quality/evidence/R213/truth-dispute-p02p03/measure-events.tsv",
+        "docs/quality/evidence/R213/truth-dispute-p02p03/sustained.tsv"
+      ],
+      "changes": [
+        {
+          "measure": 26,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 27,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 28,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 29,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 30,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 31,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 32,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 33,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 34,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 35,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 36,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 37,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 38,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 39,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 40,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 41,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 42,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 43,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 44,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 45,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 46,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 47,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 48,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        },
+        {
+          "measure": 49,
+          "what": "replace PDMX tremolo shorthand with print-literal 32nd groups from independent arbiter tables"
+        }
+      ]
+    }
+  ]
 }

@@ -4,7 +4,7 @@
 
 一份乐谱从「发黄模糊的一张纸」到「弹对的那一遍」，中间只有三件事：**看谱**、**识谱与制谱**、**实时校准**。这个项目把这三件事做成一条链，共用同一份标准乐谱数据。
 
-> **当前进展（2026-12-21）：产品化重做已做交付前收尾，最新已提交批次是 R205「A-P04 复验与整体交付前收尾」。**
+> **当前进展（2026-12-21）：R213 已把产品识谱主链路切换为大模型程序化闭环（可替换模型层、最高档终审、硬校验不合格不输出）。旧 homr/ONNX 已从 App 运行链路与发行包移除；新链路按页严格实测见 [R213 报告](docs/quality/R213.md)。**
 >
 > **先读：[产品化重做总览：逐屏对照、差距清单与每轮截图](docs/redesign/README.md) · [目标信息架构与操作习惯](docs/redesign/PLAN.md) · [最新批次 R205](docs/redesign/R205.md)。**
 >
@@ -12,10 +12,10 @@
 
 | 项 | 现状 |
 |---|---|
-| 阶段 | **模拟器可验范围收尾（R205）**：截至 2026-12-21 最新已提交 **R205**；统一测试 20 条已走完（19 条整项通过、A-P04 仅模拟器无相机取景未验），D-001–D-010 全部关闭；[R205 交付评估](docs/redesign/R205.md) |
+| 阶段 | **R213 大模型识谱主链路**：模型/端点通过应用私有 `llm-provider.json` 配置；流水线=校正/清理/分行→初识→独立盲读→差异校准→最高推理终审→独立复核/再修→硬校验；不合规不出终稿 |
 | 目标 | iPad 端达到可交付水准：参考 forScore、看谱（Sheetopia）与成熟六线谱软件逐屏对照，见 [产品化重做总览](docs/redesign/README.md) · [目标架构与操作习惯](docs/redesign/PLAN.md) |
 | 形态 | 大屏平板三端同构（**iPad 首发**、安卓、鸿蒙 NEXT），离线优先，不做服务端 |
-| 许可 | 主体 Apache-2.0（[LICENSE](LICENSE)）；识别使用 homr（AGPL-3.0 附 app permission）与其 CC BY-SA 4.0 权重，见文末 |
+| 许可 | 主体 Apache-2.0（[LICENSE](LICENSE)）；R213 起发行包不再携带 homr 权重/ONNX Runtime；旧 OMR 源码只作离线质量对照保留 |
 | 文档 | **[产品化重做总览](docs/redesign/README.md) · [目标信息架构](docs/redesign/PLAN.md) · [最新批次 R205](docs/redesign/R205.md)** · [详细方案 v1.3](docs/spec/古典吉他智能谱务系统-详细方案%28定稿版%29-v1.3.pdf) · [开发手册 v1.2](docs/spec/古典吉他智能谱务系统-开发手册-v1.2.pdf) |
 
 ---
@@ -125,7 +125,7 @@
 | 方向 | 候选 | 状态 |
 |---|---|---|
 | 乐谱渲染 | **CMP（Skia）自绘** + SMuFL(Bravura) | ✅ 已落定（ADR-002）：整页 7.04 ms、滚动 59.7 fps、重排 8.15 ms |
-| 乐谱识别 | **homr 1.0.0（AGPL-3.0 附 app permission，权重 CC BY-SA 4.0）**：6 个 ONNX 模型 + Kotlin 移植管线，三端 onnxruntime 原生推理，无服务端 | ✅ 已采用（ADR-030），已接入 iOS/Android；oemer 降为参照实现。评测见 [清晰 30 页](docs/handoff/omr-clear30.md)、[真实老扫描](docs/handoff/omr-public-real.md) |
+| 乐谱识别 | **DeepSeek Flash（多模态，模型层可替换）**：纯 Kotlin 校正/裁切/分行；结构化 JSON 草稿；独立盲读、差异校准、最高推理终审、独立复核，程序硬校验。旧 homr 1.0.0 只保留为离线对照，不再进 App 入口、运行链路或发行依赖 | ✅ R213 主链路；实测与证据见 [R213 报告](docs/quality/R213.md)；DeepSeek 账号/模型配置放应用私有目录，不入仓库 |
 | 音高检测 | 概率 YIN 类（端上首选）/ CREPE（精度高但端上不可行） | ✅ 已落地概率 YIN（T-0503）；真机声学回环 5/5 次检出，采集→回调 7.8 ms（ADR-005） |
 | 许可证 | **主体 Apache-2.0**；homr 派生文件 **AGPL-3.0 + app permission**；权重 **CC BY-SA 4.0** | ✅ 已接受（ADR-003 / ADR-030）。AGPL-3.0 + app permission 与 CC BY-SA 4.0 条款即许可；About/许可页署名、LICENSE-HOMR.md 与 AGPL 全文随仓库/应用包，按条款执行即合规 |
 | 实现语言 | **Kotlin Multiplatform（KMP）** + Compose Multiplatform | ✅ 已落定（ADR-001 / ADR-009）：`core/` 一套 Kotlin，JVM 桌面测试 + iosArm64 + Android 外壳 |

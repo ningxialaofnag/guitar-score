@@ -4,11 +4,6 @@ package com.guitarscore.app.omr
 
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.guitarscore.app.appRootViewController
-import com.guitarscore.core.omr.homr.HomrOnnxSession
-import com.guitarscore.core.omr.homr.HomrPipeline
-import com.guitarscore.core.omr.homr.HomrPipelineSessions
-import com.guitarscore.core.omr.homr.HomrRecognitionResult
-import com.guitarscore.core.omr.homr.HomrRgbImage
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.useContents
@@ -399,8 +394,8 @@ private fun decodePdfPage(bytes: ByteArray, pageIndex: Int): Image {
         size.width to size.height
     }
     require(bounds.first > 0.0 && bounds.second > 0.0) { "PDF 页面尺寸无效" }
-    // 识别链会把页面缩到 1920 宽；PDF 先在设备上栅格到 2400 宽留出余量。
-    val targetWidth = 2400.0
+    // R213：大模型链先做校正/分行，需要接近 600dpi 的页面（A4 约 4960px 宽）。
+    val targetWidth = 4960.0
     val targetHeight = (targetWidth * bounds.second / bounds.first).coerceAtLeast(1.0)
     val uiImage = page.thumbnailOfSize(
         CGSizeMake(targetWidth, targetHeight),
@@ -436,76 +431,4 @@ actual fun decodeRecognitionPage(bytes: ByteArray, name: String, pageIndex: Int)
         si += 4
     }
     return DecodedPageImage(image.toComposeImageBitmap(), width, height, rgb)
-}
-
-private fun modelsDirectory(): String? {
-    val env = NSProcessInfo.processInfo.environment["HOMR_MODELS_DIR"] as? String
-    if (!env.isNullOrBlank() && NSFileManager.defaultManager.fileExistsAtPath(env)) return env
-    val resources = NSBundle.mainBundle.resourcePath ?: return null
-    val bundled = "$resources/Models"
-    if (NSFileManager.defaultManager.fileExistsAtPath(bundled)) return bundled
-    return null
-}
-
-private fun modelPath(dir: String, fileName: String): String? {
-    val candidate = "$dir/$fileName"
-    return if (NSFileManager.defaultManager.fileExistsAtPath(candidate)) candidate else null
-}
-
-actual fun recognitionModelStatus(): String {
-    val dir = modelsDirectory()
-        ?: return "应用包内未找到 Models/ 目录（homr 模型未随包构建）"
-    val required = listOf(
-        "segnet.onnx", "encoder.onnx", "decoder.onnx",
-        "staff_relations.onnx", "staff_pieces.onnx", "numbers.onnx",
-    )
-    val missing = required.filter { modelPath(dir, it) == null }
-    if (missing.isNotEmpty()) return "缺少模型：${missing.joinToString("、")}（$dir）"
-    val version = runCatching { IosOrtRuntime.version() }.getOrNull() ?: "unknown"
-    return "ONNX Runtime $version · 6 个模型齐备"
-}
-
-actual fun recognizePageOnDevice(
-    rgb: ByteArray,
-    width: Int,
-    height: Int,
-    title: String,
-    onProgress: (String) -> Unit,
-    isCancelled: () -> Boolean,
-): HomrRecognitionResult {
-    val dir = modelsDirectory() ?: error(recognitionModelStatus())
-    val required = listOf(
-        "segnet.onnx", "encoder.onnx", "decoder.onnx",
-        "staff_relations.onnx", "staff_pieces.onnx", "numbers.onnx",
-    )
-    val paths = required.associateWith { name ->
-        modelPath(dir, name) ?: error("缺少模型 $name（$dir）")
-    }
-    val threads = (NSProcessInfo.processInfo.activeProcessorCount.toInt() / 2).coerceIn(1, 4)
-    if ((NSProcessInfo.processInfo.environment["HOMR_DEBUG"] as? String) == "1") {
-        println("[homr] cpu=${NSProcessInfo.processInfo.activeProcessorCount} threads=$threads")
-    }
-    val sessions = ArrayList<HomrOnnxSession>(6)
-    try {
-        onProgress("加载模型")
-        val segnet = IosHomrOnnxSession.open(paths.getValue("segnet.onnx"), threads).also { sessions.add(it) }
-        val encoder = IosHomrOnnxSession.open(paths.getValue("encoder.onnx"), threads).also { sessions.add(it) }
-        val decoder = IosHomrOnnxSession.open(paths.getValue("decoder.onnx"), threads).also { sessions.add(it) }
-        val relations = IosHomrOnnxSession.open(paths.getValue("staff_relations.onnx"), threads).also { sessions.add(it) }
-        val pieces = IosHomrOnnxSession.open(paths.getValue("staff_pieces.onnx"), threads).also { sessions.add(it) }
-        val numbers = IosHomrOnnxSession.open(paths.getValue("numbers.onnx"), threads).also { sessions.add(it) }
-        val pipeline = HomrPipeline(
-            HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers),
-            skipTabSystems = true,
-            assumeGuitarOctaveClef = true,
-        )
-        return pipeline.recognizePage(
-            rgb = HomrRgbImage(width, height, rgb),
-            title = title,
-            isCancelled = isCancelled,
-            onProgress = onProgress,
-        )
-    } finally {
-        sessions.forEach { runCatching { it.close() } }
-    }
 }

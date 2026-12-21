@@ -38,20 +38,16 @@ targets:
           - "$(inherited)"
           - "-framework"
           - "GuitarScoreApp"
-          - "-framework"
-          - "onnxruntime"
       configs:
         Debug:
           FRAMEWORK_SEARCH_PATHS:
             - "$(inherited)"
             - "$(SRCROOT)/../app/build/bin/iosArm64/debugFramework"
-            - "$(SRCROOT)/../third_party/onnxruntime/onnxruntime.xcframework/ios-arm64"
           KOTLIN_FRAMEWORK_TASK: ":ios:app:linkDebugFrameworkIosArm64"
         Release:
           FRAMEWORK_SEARCH_PATHS:
             - "$(inherited)"
             - "$(SRCROOT)/../app/build/bin/iosArm64/releaseFramework"
-            - "$(SRCROOT)/../third_party/onnxruntime/onnxruntime.xcframework/ios-arm64"
           KOTLIN_FRAMEWORK_TASK: ":ios:app:linkReleaseFrameworkIosArm64"
     preBuildScripts:
       - name: Build Kotlin framework
@@ -66,7 +62,7 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           set -euo pipefail
-          # 字体、曲库、许可、homr 模型与 build_app.sh 共用同一份清单。
+          # 字体、曲库、许可与 build_app.sh 共用同一份清单（R213 起不再带 homr 模型）。
           bash "$SRCROOT/../stage_resources.sh" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
 schemes:
   GuitarScore:

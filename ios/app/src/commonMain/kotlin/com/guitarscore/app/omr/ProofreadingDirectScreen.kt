@@ -115,7 +115,7 @@ import com.guitarscore.core.layout.AnnotationLevel
 import com.guitarscore.core.layout.LayoutRules
 import com.guitarscore.core.layout.ScoreLayoutEngine
 import com.guitarscore.core.musicxml.HarmonyText
-import com.guitarscore.core.omr.homr.HomrAutoRepairKind
+import com.guitarscore.app.omr.AutoRepairKind
 import com.guitarscore.core.semantic.ScoreSemantics
 import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.ui.render.ComposeRenderTarget
@@ -220,9 +220,9 @@ internal fun directMeasureDurationText(
 }
 
 /** 识别后自动修正的条目：不把内部声部号、division 写进展开列表。 */
-internal fun directAutoRepairDetail(kind: HomrAutoRepairKind, noteCount: Int): String = when (kind) {
-    HomrAutoRepairKind.GHOST_VOICE -> "移除了 $noteCount 个重复识别的音（它们和三连音声部重叠）"
-    HomrAutoRepairKind.TRIPLET_REARRANGE -> "把 $noteCount 个音按三连音重新排好了"
+internal fun directAutoRepairDetail(kind: AutoRepairKind, noteCount: Int): String = when (kind) {
+    AutoRepairKind.GHOST_VOICE -> "移除了 $noteCount 个重复识别的音（它们和三连音声部重叠）"
+    AutoRepairKind.TRIPLET_REARRANGE -> "把 $noteCount 个音按三连音重新排好了"
 }
 
 /** 核心层校验原因里的人话替换；不改校验逻辑，只去掉界面不该出现的内部词。 */

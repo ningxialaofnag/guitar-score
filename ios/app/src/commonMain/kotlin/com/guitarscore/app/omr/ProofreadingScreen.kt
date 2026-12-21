@@ -90,8 +90,6 @@ import com.guitarscore.contract.SlurKind
 import com.guitarscore.contract.TimeSignature
 import com.guitarscore.core.model.Pitch
 import com.guitarscore.core.musicxml.MusicXmlWriter
-import com.guitarscore.core.omr.OmrPageQuality
-import com.guitarscore.core.omr.PageQualityCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

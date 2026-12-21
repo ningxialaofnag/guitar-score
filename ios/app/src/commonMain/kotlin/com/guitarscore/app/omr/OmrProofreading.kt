@@ -25,11 +25,6 @@ import com.guitarscore.contract.TieState
 import com.guitarscore.contract.UnparsedNode
 import com.guitarscore.contract.Voice
 import com.guitarscore.core.musicxml.HarmonyText
-import com.guitarscore.core.omr.OmrPageQuality
-import com.guitarscore.core.omr.OmrPageQualityAnalyzer
-import com.guitarscore.core.omr.homr.HomrAutoRepairItem
-import com.guitarscore.core.omr.homr.HomrNoStaffDetectedException
-import com.guitarscore.core.omr.homr.HomrRecognitionCancelledException
 import com.guitarscore.core.semantic.IssueCodes
 import com.guitarscore.core.semantic.ScoreSemantics
 import kotlinx.coroutines.Dispatchers
@@ -39,12 +34,16 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 /** 自动修复记录 + 另一版本（修复前/后）的校对页，用于校对页切换。 */
+enum class AutoRepairKind { GHOST_VOICE, TRIPLET_REARRANGE }
+
+data class OmrAutoRepairItem(val measureIndex: Int, val kind: AutoRepairKind, val noteCount: Int)
+
 data class OmrAutoRepairInfo(
-    val items: List<HomrAutoRepairItem>,
+    val items: List<OmrAutoRepairItem>,
     /** 当前 model.proof 是否处于「已自动修复」版本。 */
     val applied: Boolean,
     /** 与当前 proof 相对的另一版本（自动修复前或后）；切换时互换。 */
-    val alternativeProof: HomrProofreadingPage? = null,
+    val alternativeProof: RecognitionProofreadingPage? = null,
 )
 
 /**
@@ -68,11 +67,11 @@ class ProofreadingModel(
     val pageIndex: Int,
     val pageCount: Int,
     val decoded: DecodedPageImage,
-    val proof: HomrProofreadingPage,
+    val proof: RecognitionProofreadingPage,
     val issues: List<Issue>,
     val elapsedMs: Long,
     /** 识别前的页面质量评分（方案 §6.2；不阻止继续识别，只提示用户）。 */
-    val quality: OmrPageQuality,
+    val quality: PageQualityReport,
     /** 自动修复（幽灵声部/三连音重排）的记录与可切换的另一版本；没有修复时 null。 */
     val autoRepair: OmrAutoRepairInfo? = null,
 ) {
@@ -151,10 +150,10 @@ internal fun cachedProofreadingModel(
         pageIndex = pageIndex,
         pageCount = pageCount,
         decoded = decoded,
-        proof = HomrProofreadingPage(page = page, fingeringMatches = emptyList()),
+        proof = RecognitionProofreadingPage(page = page),
         issues = proofreadingIssues(cachedScore),
         elapsedMs = 0,
-        quality = OmrPageQuality.EMPTY,
+        quality = PageQualityReport.EMPTY,
     )
 }
 
@@ -168,10 +167,10 @@ class QueuedProofreading(
     val file: PickedRecognitionFile,
     val pageIndex: Int,
     val pageCount: Int,
-    val proof: HomrProofreadingPage,
+    val proof: RecognitionProofreadingPage,
     val issues: List<Issue>,
     val elapsedMs: Long,
-    val quality: OmrPageQuality,
+    val quality: PageQualityReport,
     val autoRepair: OmrAutoRepairInfo? = null,
 ) {
     fun withDecoded(decoded: DecodedPageImage): ProofreadingModel = ProofreadingModel(
@@ -208,7 +207,7 @@ class PageInspection(
     val pageIndex: Int,
     val pageCount: Int,
     val decoded: DecodedPageImage,
-    val quality: OmrPageQuality,
+    val quality: PageQualityReport,
 )
 
 /** 只解码页面并做质量评分（不跑识别模型）；供识别前检查页前置展示。 */
@@ -224,7 +223,7 @@ suspend fun inspectPickedPage(
         pageIndex = pageIndex,
         pageCount = pageCount,
         decoded = decoded,
-        quality = OmrPageQualityAnalyzer.analyzeRgb(
+        quality = LlmPageQualityAnalyzer.analyzeRgb(
             rgb = decoded.rgb,
             width = decoded.width,
             height = decoded.height,
@@ -4236,31 +4235,22 @@ object ProofreadingEdits {
 }
 
 /**
- * Decode [file]'s [pageIndex] and run homr on device, then adapt to the contract + analyzer.
- *
- * Runs on [Dispatchers.Default]. [isCancelled] is polled by the pipeline and should also
- * respect the caller's timeout; this function adds its own [timeoutMs] budget.
+ * R213 产品识谱主入口：解码/质量检查 → 纯 Kotlin 预处理 → 大模型程序化闭环 → 契约/校对模型。
+ * 不再载入任何 homr/ONNX 模型；模型提供方、端点、推理档来自应用私有 llm-provider.json。
  */
 suspend fun recognizePickedFile(
     file: PickedRecognitionFile,
     pageIndex: Int,
-    timeoutMs: Long = 60_000,
+    timeoutMs: Long = 1_800_000,
     isCancelled: () -> Boolean = { false },
     onProgress: (String) -> Unit = {},
     /** 识别前检查页已经解码并评过质量时传进来，避免重复解码；null 则在本函数内解码。 */
     inspection: PageInspection? = null,
 ): ProofreadingModel = withContext(Dispatchers.Default) {
     val started = TimeSource.Monotonic.markNow()
-    var timeoutTriggered = false
-    val cancelled: () -> Boolean = {
-        if (isCancelled()) {
-            true
-        } else if (started.elapsedNow() >= timeoutMs.milliseconds) {
-            timeoutTriggered = true
-            true
-        } else {
-            false
-        }
+    fun checkBudget() {
+        if (isCancelled()) throw OmrCancelledException()
+        if (started.elapsedNow() >= timeoutMs.milliseconds) throw OmrTimeoutException(timeoutMs)
     }
     try {
         val checked = if (inspection != null) {
@@ -4275,15 +4265,14 @@ suspend fun recognizePickedFile(
         require(pageIndex in 0 until pageCount) { "页码超出范围：$pageIndex / $pageCount" }
         val decoded = checked.decoded
         val quality = checked.quality
-        if (cancelled()) throw HomrRecognitionCancelledException()
-        val recognized = recognizePageOnDevice(
-            rgb = decoded.rgb,
-            width = decoded.width,
-            height = decoded.height,
-            title = file.name.substringBeforeLast('.'),
+        checkBudget()
+        onProgress("预处理：校正、裁切、分行")
+        val title = file.name.substringBeforeLast('.').ifBlank { "识别乐谱" }
+        val outcome = com.guitarscore.app.llm.recognizeWithLlm(
+            title = title, width = decoded.width, height = decoded.height, rgb = decoded.rgb,
             onProgress = onProgress,
-            isCancelled = cancelled,
         )
+        checkBudget()
         val elapsed = started.elapsedNow().inWholeMilliseconds
         val format = when {
             file.name.lowercase().endsWith(".jpg") || file.name.lowercase().endsWith(".jpeg") -> ImageFormat.JPEG
@@ -4297,32 +4286,13 @@ suspend fun recognizePickedFile(
             format = format,
             bytes = file.bytes,
         )
-        val adapter = HomrOmrAdapter()
         val assetSha = sha256Hex(file.bytes)
-        val proof = adapter.toProofreadingPage(
-            result = recognized,
-            page = raster,
-            pageIndex = pageIndex,
-            elapsedMs = elapsed,
-            rawAssetSha256 = assetSha,
+        val cfg = com.guitarscore.app.llm.currentLlmModelConfig()
+        val proof = LlmOmrAdapter.toProofreadingPage(
+            outcome = outcome, rawRgb = decoded.rgb, width = decoded.width, height = decoded.height,
+            page = raster, pageIndex = pageIndex, elapsedMs = elapsed, rawAssetSha256 = assetSha,
+            modelName = cfg.model, finalEffort = cfg.finalEffort.wire,
         )
-        // 核心在识别时同时给了「自动修复前」的 XML 与 token 映射；构造可切换的校对页。
-        val rawProof = recognized.musicXmlBeforeAutoRepair?.let { rawXml ->
-            adapter.toProofreadingPage(
-                result = recognized,
-                page = raster,
-                pageIndex = pageIndex,
-                elapsedMs = elapsed,
-                rawAssetSha256 = assetSha,
-                musicXml = rawXml,
-                generatedNotes = recognized.generatedNotesBeforeAutoRepair,
-            )
-        }
-        val autoRepair = if (recognized.autoRepairs.isNotEmpty() && rawProof != null) {
-            OmrAutoRepairInfo(items = recognized.autoRepairs, applied = true, alternativeProof = rawProof)
-        } else {
-            null
-        }
         onProgress("乐理校验")
         ProofreadingModel(
             file = file,
@@ -4333,11 +4303,11 @@ suspend fun recognizePickedFile(
             issues = proofreadingIssues(proof.page.score),
             elapsedMs = elapsed,
             quality = quality,
-            autoRepair = autoRepair,
+            autoRepair = null,
         )
-    } catch (e: HomrNoStaffDetectedException) {
-        throw IllegalStateException("未检测到五线谱：可能是封面/文字页、页面过小或全是 TAB（TAB 不识别）", e)
-    } catch (e: HomrRecognitionCancelledException) {
-        if (timeoutTriggered) throw OmrTimeoutException(timeoutMs) else throw OmrCancelledException()
+    } catch (e: OmrCancelledException) {
+        throw e
+    } catch (e: OmrTimeoutException) {
+        throw e
     }
 }

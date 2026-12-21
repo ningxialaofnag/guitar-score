@@ -5,6 +5,7 @@
 - 方案、指标与阶段目标：[PLAN.md](PLAN.md)
 - 十页真实谱真值与严格口径：[TRUTH.md](TRUTH.md)
 - 第一轮实测与瓶颈：[R206.md](R206.md)
+- R213 大模型识谱产品主链路（程序化闭环 + 连续页严格实测）：[R213.md](R213.md) · [方案/证据](evidence/R213/protocol.md)
 - 真值来源、许可与逐页边界：[truth/un-sueno-en-la-floresta/provenance.json](truth/un-sueno-en-la-floresta/provenance.json)
 
 三件事分开记账，任何一项都不拿另一项的通过来代替：

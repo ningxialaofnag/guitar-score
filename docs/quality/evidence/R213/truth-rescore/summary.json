@@ -1,0 +1,157 @@
+{
+  "truth_sha256": "587dc0ae60f46d61d0aa839bb9bfe2e1f0c1f8b1efe8786b46b871bf970b175a",
+  "runs": {
+    "r212_raw_300dpi_full": {
+      "source": "/tmp/gs-llm-r212/round1-raw/p01.musicxml",
+      "corrected_truth": {
+        "truth_pitched": 243,
+        "pred_pitched": 258,
+        "correct_strict_notes": 10,
+        "wrong_notes": 182,
+        "miss_notes": 51,
+        "extra_notes": 66,
+        "strict_note_accuracy": 0.0411522633744856,
+        "rhythm_accuracy": 0.31275720164609055,
+        "rest_strict_ok": 0,
+        "truth_rests": 10,
+        "grouping_wrong_notes": 6,
+        "page_perfect": false,
+        "page_zero_wrong": false,
+        "page_zero_miss": false
+      }
+    },
+    "r212_round1_preprocessed": {
+      "source": "/tmp/gs-llm-r212/round1/p01.musicxml",
+      "corrected_truth": {
+        "truth_pitched": 243,
+        "pred_pitched": 239,
+        "correct_strict_notes": 236,
+        "wrong_notes": 2,
+        "miss_notes": 5,
+        "extra_notes": 1,
+        "strict_note_accuracy": 0.9711934156378601,
+        "rhythm_accuracy": 0.9711934156378601,
+        "rest_strict_ok": 10,
+        "truth_rests": 10,
+        "grouping_wrong_notes": 4,
+        "page_perfect": false,
+        "page_zero_wrong": false,
+        "page_zero_miss": false
+      }
+    },
+    "r212_round2_blind": {
+      "source": "/tmp/gs-llm-r212/round2/blind-p01.musicxml",
+      "corrected_truth": {
+        "truth_pitched": 243,
+        "pred_pitched": 239,
+        "correct_strict_notes": 177,
+        "wrong_notes": 62,
+        "miss_notes": 4,
+        "extra_notes": 0,
+        "strict_note_accuracy": 0.7283950617283951,
+        "rhythm_accuracy": 0.9753086419753086,
+        "rest_strict_ok": 10,
+        "truth_rests": 10,
+        "grouping_wrong_notes": 4,
+        "page_perfect": false,
+        "page_zero_wrong": false,
+        "page_zero_miss": false
+      }
+    },
+    "r212_round2_calibrated": {
+      "source": "/tmp/gs-llm-r212/round2/calibrated.musicxml",
+      "corrected_truth": {
+        "truth_pitched": 243,
+        "pred_pitched": 239,
+        "correct_strict_notes": 237,
+        "wrong_notes": 2,
+        "miss_notes": 4,
+        "extra_notes": 0,
+        "strict_note_accuracy": 0.9753086419753086,
+        "rhythm_accuracy": 0.9753086419753086,
+        "rest_strict_ok": 10,
+        "truth_rests": 10,
+        "grouping_wrong_notes": 4,
+        "page_perfect": false,
+        "page_zero_wrong": false,
+        "page_zero_miss": false
+      }
+    },
+    "r212_round4_reread": {
+      "source": "/tmp/gs-llm-r212/round4/p01-reread.musicxml",
+      "corrected_truth": {
+        "truth_pitched": 243,
+        "pred_pitched": 243,
+        "correct_strict_notes": 243,
+        "wrong_notes": 0,
+        "miss_notes": 0,
+        "extra_notes": 0,
+        "strict_note_accuracy": 1.0,
+        "rhythm_accuracy": 1.0,
+        "rest_strict_ok": 10,
+        "truth_rests": 10,
+        "grouping_wrong_notes": 0,
+        "page_perfect": true,
+        "page_zero_wrong": true,
+        "page_zero_miss": true
+      }
+    },
+    "r206_app_homr_baseline": {
+      "source": "/tmp/gs-quality/sueno/app1-omr/p01.musicxml",
+      "corrected_truth": {
+        "truth_pitched": 243,
+        "pred_pitched": 230,
+        "correct_strict_notes": 134,
+        "wrong_notes": 94,
+        "miss_notes": 15,
+        "extra_notes": 2,
+        "strict_note_accuracy": 0.551440329218107,
+        "rhythm_accuracy": 0.5761316872427984,
+        "rest_strict_ok": 10,
+        "truth_rests": 10,
+        "grouping_wrong_notes": 24,
+        "page_perfect": false,
+        "page_zero_wrong": false,
+        "page_zero_miss": false
+      }
+    },
+    "r206_cli_homr_baseline": {
+      "source": "/tmp/gs-quality/sueno/omr/p01.musicxml",
+      "corrected_truth": {
+        "truth_pitched": 243,
+        "pred_pitched": 223,
+        "correct_strict_notes": 127,
+        "wrong_notes": 95,
+        "miss_notes": 21,
+        "extra_notes": 1,
+        "strict_note_accuracy": 0.522633744855967,
+        "rhythm_accuracy": 0.5473251028806584,
+        "rest_strict_ok": 10,
+        "truth_rests": 10,
+        "grouping_wrong_notes": 22,
+        "page_perfect": false,
+        "page_zero_wrong": false,
+        "page_zero_miss": false
+      }
+    },
+    "r212_same_input_official_homr_default": {
+      "source": "/tmp/gs-llm-r212/omr-same-input/p01-clean.musicxml",
+      "corrected_truth": {
+        "truth_pitched": 243,
+        "pred_pitched": 237,
+        "correct_strict_notes": 0,
+        "wrong_notes": 235,
+        "miss_notes": 8,
+        "extra_notes": 2,
+        "strict_note_accuracy": 0.0,
+        "rhythm_accuracy": 0.5843621399176955,
+        "rest_strict_ok": 10,
+        "truth_rests": 10,
+        "grouping_wrong_notes": 0,
+        "page_perfect": false,
+        "page_zero_wrong": false,
+        "page_zero_miss": false
+      }
+    }
+  }
+}

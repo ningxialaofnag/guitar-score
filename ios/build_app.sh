@@ -46,17 +46,6 @@ APP_NAME=GuitarScore
 FW_DIR="$ROOT/ios/app/build/bin/$PLATFORM_TARGET/${MODE}Framework"
 APP="$ROOT/ios/build/$APP_NAME-$MODE$APP_SUFFIX.app"
 
-# P2 M6：平台 ONNX Runtime（MIT，二进制不进仓库）与 homr 模型（CC BY-SA 4.0，不进仓库）。
-# 模型来源：HOMR_MODELS_DIR，默认本机 homr 1.0.0 安装目录；缺模型时仍可构建，但 App 内识别
-# 会明确提示「缺少模型」，不会崩溃。
-bash "$ROOT/ios/fetch_onnxruntime.sh" >/dev/null
-if [ "$DEVICE" = "1" ]; then
-  ORT_SLICE=ios-arm64
-else
-  ORT_SLICE=ios-arm64_x86_64-simulator
-fi
-ORT_FW="$ROOT/ios/third_party/onnxruntime/onnxruntime.xcframework/$ORT_SLICE/onnxruntime.framework"
-
 export JAVA_HOME=${JAVA_HOME:-$(bash _ci/jdk-home.sh)}
 ./gradlew --console=plain -q "$GRADLE_TASK"
 
@@ -95,9 +84,7 @@ xcrun --sdk "$SDK_NAME" swiftc \
   -target "$TARGET_TRIPLE" \
   -sdk "$SDK" \
   -F "$FW_DIR" \
-  -F "$ORT_FW/.." \
   -framework GuitarScoreApp \
-  -framework onnxruntime \
   -o "$APP/$APP_NAME" \
   "$ROOT/ios/host/main.swift"
 
