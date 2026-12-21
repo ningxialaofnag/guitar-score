@@ -1,0 +1,862 @@
+{
+ "run": "R213 observation-first p01 off round3 audit",
+ "source": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/observation-first-p01-off-r3/prediction.json",
+ "source_sha256": "e09dba322e7c66ef5351a7c5ef7599f80e7d184771d316e6a382ebae3724828a",
+ "truth_sha256": "587dc0ae60f46d61d0aa839bb9bfe2e1f0c1f8b1efe8786b46b871bf970b175a",
+ "scope": "逐条核对第三轮 22 条自动错/多与 38 个未覆盖；归因是审计判断，不改变冻结真值、门槛或第三轮已发布数字。",
+ "wrong_extra": 22,
+ "unmatched_truth": 38,
+ "wrong_by_primary": {
+  "模型·变音": 3,
+  "测量·实心行带": 11,
+  "模型·多报/重报": 5,
+  "模型·形态误判+测量通道": 2,
+  "测量·假白洞/错配": 1
+ },
+ "missed_by_primary": {
+  "测量·无候选/pending": 7,
+  "模型·变音": 3,
+  "测量·实心行带": 15,
+  "模型·形态误判+测量通道": 5,
+  "模型·漏报": 7,
+  "测量·假白洞/错配": 1
+ },
+ "wrong_rows": [
+  {
+   "measure": 2,
+   "predicted": "Ab3",
+   "cx": 176.3,
+   "cy": 373.0,
+   "view": 1,
+   "raw": {
+    "x": 0.22509234828496044,
+    "y": 0.74,
+    "kind": "hollow",
+    "accidental": "flat",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "hollow_hole",
+    "measured_w": 38,
+    "measured_h": 27,
+    "offset_x": 5.694102564102565,
+    "offset_y": 5.976381766381735
+   },
+   "cause": "V-ACC",
+   "evidence": "模型把实际 A3 报告为 hollow/flat；像素位置落到 A3 行，变音由模型给错。"
+  },
+  {
+   "measure": 4,
+   "predicted": "B5",
+   "cx": 283.2,
+   "cy": 210.7,
+   "view": 1,
+   "raw": {
+    "x": 0.3168982630272953,
+    "y": 0.29,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 70,
+    "measured_h": 63,
+    "offset_x": 27.77319938176197,
+    "offset_y": 29.48608964451313
+   },
+   "cause": "P-SOLID",
+   "evidence": "实心行带高 63 px，中心 210.7 偏低，把 C6 四舍五入到 B5。"
+  },
+  {
+   "measure": 6,
+   "predicted": "G5",
+   "cx": 334.6,
+   "cy": 130.4,
+   "view": 2,
+   "raw": {
+    "x": 0.36544689800210306,
+    "y": 0.34,
+    "kind": "hollow",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 39,
+    "measured_h": 34,
+    "offset_x": -12.944609475032053,
+    "offset_y": -21.91282970550577
+   },
+   "cause": "V-EXTRA",
+   "evidence": "同一视图出现两条完全相同的报告 (x=.22,y=.34)；多出的报告再落到 FILLED 行带，成为无实体的 G5。"
+  },
+  {
+   "measure": 6,
+   "predicted": "A5",
+   "cx": 395.7,
+   "cy": 108.9,
+   "view": 2,
+   "raw": {
+    "x": 0.36544689800210306,
+    "y": 0.29,
+    "kind": "hollow",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "hollow_hole",
+    "measured_w": 21,
+    "measured_h": 29,
+    "offset_x": 48.13152103559867,
+    "offset_y": -20.975016181229762
+   },
+   "cause": "V-ACC",
+   "evidence": "A#5 的实心符头位置量对，但模型未报上方临时升号，输出 A5。"
+  },
+  {
+   "measure": 6,
+   "predicted": "C5",
+   "cx": 501.2,
+   "cy": 203.4,
+   "view": 2,
+   "raw": {
+    "x": 0.5528601472134596,
+    "y": 0.49,
+    "kind": "hollow",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "hollow_hole",
+    "measured_w": 23,
+    "measured_h": 32,
+    "offset_x": -24.555368630799933,
+    "offset_y": -16.135997722744094
+   },
+   "cause": "V-KIND",
+   "evidence": "黑色菱形 D5 被模型报成 hollow，一配对到圈⑤数字的白洞，输出伪 C5。"
+  },
+  {
+   "measure": 10,
+   "predicted": "A5",
+   "cx": 82.8,
+   "cy": 106.4,
+   "view": 1,
+   "raw": {
+    "x": 0.10822839506172838,
+    "y": 0.198,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 72,
+    "measured_h": 23,
+    "offset_x": 12.713014807502475,
+    "offset_y": 17.716533070088843
+   },
+   "cause": "V-KIND",
+   "evidence": "实心 B5 空腔被模型报成 filled；未走空腔通道，实心行带把中心拉到 106.4，成为 A5。"
+  },
+  {
+   "measure": 11,
+   "predicted": "B5",
+   "cx": 384.5,
+   "cy": 82.0,
+   "view": 2,
+   "raw": {
+    "x": 0.5297323308270676,
+    "y": 0.187,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 63,
+    "measured_h": 18,
+    "offset_x": 32.2078387096775,
+    "offset_y": -1.8190107526881718
+   },
+   "cause": "P-SOLID",
+   "evidence": "带中心 y=82.0 较同列真实 C6 行低约 11 px，四舍五入成 B5。"
+  },
+  {
+   "measure": 12,
+   "predicted": "D4",
+   "cx": 338.7,
+   "cy": 312.3,
+   "view": 1,
+   "raw": {
+    "x": 0.338160237388724,
+    "y": 0.563,
+    "kind": "hollow",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "hollow_hole",
+    "measured_w": 20,
+    "measured_h": 24,
+    "offset_x": -3.2052197430696765,
+    "offset_y": 31.386867478025692
+   },
+   "cause": "P-HOLE",
+   "evidence": "模型报的 hollow 粗点 (约342,281) 并非真实 A4 (约350,242)；配到注释区假白洞 (338.7,312.3) 成 D4。"
+  },
+  {
+   "measure": 12,
+   "predicted": "E5",
+   "cx": 312.7,
+   "cy": 166.7,
+   "view": 2,
+   "raw": {
+    "x": 0.32071216617210685,
+    "y": 0.335,
+    "kind": "hollow",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "hollow_hole",
+    "measured_w": 36,
+    "measured_h": 32,
+    "offset_x": -11.529063965484966,
+    "offset_y": -0.4818261114237714
+   },
+   "cause": "V-EXTRA",
+   "evidence": "模型把印出的指法数字 3 的内白洞报成 hollow（位于真实 E5 左侧）；是模型多报加假内腔命中。"
+  },
+  {
+   "measure": 12,
+   "predicted": "B5",
+   "cx": 351.7,
+   "cy": 86.9,
+   "view": 1,
+   "raw": {
+    "x": 0.3502373887240356,
+    "y": 0.126,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 84,
+    "measured_h": 63,
+    "offset_x": -2.352750455373382,
+    "offset_y": 24.029005464480868
+   },
+   "cause": "P-SOLID",
+   "evidence": "C6 被量成 h=63 的合并行带，中心 y=86.9，四舍五入成 B5。"
+  },
+  {
+   "measure": 12,
+   "predicted": "B5",
+   "cx": 520.6,
+   "cy": 83.4,
+   "view": 2,
+   "raw": {
+    "x": 0.5188724035608309,
+    "y": 0.17,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 72,
+    "measured_h": 64,
+    "offset_x": -3.9544680851064413,
+    "offset_y": -1.412205029013549
+   },
+   "cause": "P-SOLID",
+   "evidence": "第二条 C6 的实心行带 h=64，中心 y=83.4，四舍五入成 B5。"
+  },
+  {
+   "measure": 12,
+   "predicted": "C5",
+   "cx": 704.5,
+   "cy": 205.6,
+   "view": 2,
+   "raw": {
+    "x": 0.6934421364985163,
+    "y": 0.5,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 50,
+    "measured_h": 30,
+    "offset_x": 3.4066493699036755,
+    "offset_y": -43.9329132690882
+   },
+   "cause": "V-EXTRA",
+   "evidence": "同一真实 C5 在重叠/同视图被再次报成 hollow 与 filled；多出的 filled 再落到行带成第二条 C5。"
+  },
+  {
+   "measure": 12,
+   "predicted": "D#5",
+   "cx": 801.8,
+   "cy": 187.3,
+   "view": 3,
+   "raw": {
+    "x": 0.8107912957467854,
+    "y": 0.44,
+    "kind": "filled",
+    "accidental": "sharp",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 80,
+    "measured_h": 24,
+    "offset_x": -17.898605108054994,
+    "offset_y": -32.23583497053045
+   },
+   "cause": "P-SOLID",
+   "evidence": "有升号的 C#5 粗点被实心行带量到 y=187.3，降到相邻行位；sharp 套到 D 成 D#5。"
+  },
+  {
+   "measure": 13,
+   "predicted": "Eb5",
+   "cx": 362.1,
+   "cy": 171.8,
+   "view": 2,
+   "raw": {
+    "x": 0.533646492434663,
+    "y": 0.334,
+    "kind": "filled",
+    "accidental": "flat",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 36,
+    "measured_h": 28,
+    "offset_x": -25.85242857142856,
+    "offset_y": 5.088285714285718
+   },
+   "cause": "V-EXTRA",
+   "evidence": "两份重叠视图都报了唯一的降号音 Db5；这一份粗点 (388,167) 被量到 362.1,171.8，成为额外 Eb5。"
+  },
+  {
+   "measure": 13,
+   "predicted": "Cb5",
+   "cx": 408.2,
+   "cy": 197.8,
+   "view": 1,
+   "raw": {
+    "x": 0.55339477303989,
+    "y": 0.317,
+    "kind": "filled",
+    "accidental": "flat",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 51,
+    "measured_h": 18,
+    "offset_x": 5.87901086956515,
+    "offset_y": 39.56700000000001
+   },
+   "cause": "P-SOLID",
+   "evidence": "同一降号音的可见报告被量到 y=197.8；落到 C 行位后再加 flat，成为 Cb5。"
+  },
+  {
+   "measure": 14,
+   "predicted": "D5",
+   "cx": 592.5,
+   "cy": 186.6,
+   "view": 2,
+   "raw": {
+    "x": 0.8244429347826087,
+    "y": 0.393,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 51,
+    "measured_h": 69,
+    "offset_x": -14.250718094560966,
+    "offset_y": -9.532879843583373
+   },
+   "cause": "P-SOLID",
+   "evidence": "行带 h=69，把相邻的 E5 与 C5 合成一个中心 y=186.6；在 C5 位置输出 D5。"
+  },
+  {
+   "measure": 16,
+   "predicted": "C5",
+   "cx": 565.6,
+   "cy": 198.0,
+   "view": 2,
+   "raw": {
+    "x": 0.7146751918158567,
+    "y": 0.391,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 51,
+    "measured_h": 18,
+    "offset_x": 6.676036199095051,
+    "offset_y": 2.8683755656108474
+   },
+   "cause": "P-SOLID",
+   "evidence": "符头被谱线/梁分成上下瓣，只取到下半中心 y=198.0；D5 行位被算成 C5。"
+  },
+  {
+   "measure": 17,
+   "predicted": "C5",
+   "cx": 1166.7,
+   "cy": 197.0,
+   "view": 3,
+   "raw": {
+    "x": 0.9076500777604977,
+    "y": 0.381,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 52,
+    "measured_h": 18,
+    "offset_x": -0.5331541850221129,
+    "offset_y": 6.898621145374449
+   },
+   "cause": "P-SOLID",
+   "evidence": "同型错误：只取到下半中心 y=197.0，D5 行位被算成 C5。"
+  },
+  {
+   "measure": 18,
+   "predicted": "B4",
+   "cx": 526.1,
+   "cy": 220.0,
+   "view": 2,
+   "raw": {
+    "x": 0.5811247264770241,
+    "y": 0.462,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 63,
+    "measured_h": 42,
+    "offset_x": -5.07494693314959,
+    "offset_y": -10.511121984838041
+   },
+   "cause": "V-ACC",
+   "evidence": "该音是 B♭4；模型在 overlap 中报 filled 但 accidental=none，像素行位正确却输出 B4。"
+  },
+  {
+   "measure": 19,
+   "predicted": "F4",
+   "cx": 586.1,
+   "cy": 280.6,
+   "view": 2,
+   "raw": {
+    "x": 0.5438129285014691,
+    "y": 0.563,
+    "kind": "hollow",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "hollow_hole",
+    "measured_w": 32,
+    "measured_h": 32,
+    "offset_x": 30.86523891364311,
+    "offset_y": -0.36984532145123694
+   },
+   "cause": "V-EXTRA",
+   "evidence": "模型对已由 filled 报过的真实 D4 附近又多报一条 hollow；落到数字/标注假白洞 (586.1,280.6)，成为 F4。"
+  },
+  {
+   "measure": 25,
+   "predicted": "C6",
+   "cx": 1199.3,
+   "cy": 189.5,
+   "view": 4,
+   "raw": {
+    "x": 0.6154812268640931,
+    "y": 0.357,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 61,
+    "measured_h": 26,
+    "offset_x": 35.40862797847808,
+    "offset_y": -32.201996156802466
+   },
+   "cause": "P-SOLID",
+   "evidence": "实心行带只保留 h=26 的下缘中心 y=189.5；第三枚 D6 落到 C6。"
+  },
+  {
+   "measure": 25,
+   "predicted": "D5",
+   "cx": 1239.2,
+   "cy": 305.2,
+   "view": 5,
+   "raw": {
+    "x": 0.6647355896351137,
+    "y": 0.605,
+    "kind": "filled",
+    "accidental": "none",
+    "uncertain": false
+   },
+   "measurement": {
+    "method": "filled_row_band",
+    "measured_w": 36,
+    "measured_h": 19,
+    "offset_x": -17.833181818181856,
+    "offset_y": -70.5231818181818
+   },
+   "cause": "P-SOLID",
+   "evidence": "仅 h=19 的窄带被接受，中心 y=305.2；真实 F#5 位置被算成 D5。"
+  }
+ ],
+ "missed_rows": [
+  {
+   "measure": 1,
+   "truth_pitch": "B4",
+   "count": 1,
+   "predicted_count_for_pitch": 1,
+   "truth_count_for_pitch": 2,
+   "cause": "P-PENDING",
+   "evidence": "三分段末段已报告该实心 B4，但整小节行带未量到；未覆盖。"
+  },
+  {
+   "measure": 2,
+   "truth_pitch": "A3",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "V-ACC",
+   "evidence": "实际 A3 被模型加 flat，计为 Ab3 错；因此真值 A3 未匹配。"
+  },
+  {
+   "measure": 4,
+   "truth_pitch": "C6",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-SOLID",
+   "evidence": "该处实心符头被量成 B5（见错音）；C6 未覆盖。"
+  },
+  {
+   "measure": 6,
+   "truth_pitch": "A#5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "V-ACC",
+   "evidence": "同一列最上空心符头测量位置正确但模型漏报升号，计为 A5 错；真值 A#5 未匹配。"
+  },
+  {
+   "measure": 6,
+   "truth_pitch": "D5",
+   "count": 1,
+   "predicted_count_for_pitch": 2,
+   "truth_count_for_pitch": 3,
+   "cause": "V-KIND",
+   "evidence": "三枚黑色菱形 D5 中一枚被报 hollow 并配到圈⑤假白洞，成为 C5（见错音）；漏一枚 D5。"
+  },
+  {
+   "measure": 9,
+   "truth_pitch": "B5",
+   "count": 1,
+   "predicted_count_for_pitch": 1,
+   "truth_count_for_pitch": 2,
+   "cause": "P-PENDING",
+   "evidence": "左列最上实心 B5 有 filled 报告，但因与下方空心叠置的残墨连成过大行带，未量到。"
+  },
+  {
+   "measure": 9,
+   "truth_pitch": "E5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "V-KIND",
+   "evidence": "真实空心 E5 被模型报 filled；未用空腔（已检出 74.8,165.1），实心行带失败。"
+  },
+  {
+   "measure": 9,
+   "truth_pitch": "G5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "V-KIND",
+   "evidence": "真实空心 G5 被模型报 filled；未用空腔（已检出 75.7,127.0），实心行带失败。"
+  },
+  {
+   "measure": 10,
+   "truth_pitch": "D6",
+   "count": 1,
+   "predicted_count_for_pitch": 1,
+   "truth_count_for_pitch": 2,
+   "cause": "V-OMIT",
+   "evidence": "左边第一枚高音 D6 完全未出现在任一视图的模型响应。"
+  },
+  {
+   "measure": 10,
+   "truth_pitch": "B5",
+   "count": 1,
+   "predicted_count_for_pitch": 1,
+   "truth_count_for_pitch": 3,
+   "cause": "P-SOLID",
+   "evidence": "上方实心 B5 已报告但 filled 行带 pending；未覆盖。"
+  },
+  {
+   "measure": 10,
+   "truth_pitch": "B5",
+   "count": 1,
+   "predicted_count_for_pitch": 1,
+   "truth_count_for_pitch": 3,
+   "cause": "V-KIND",
+   "evidence": "下方空心 B5 被报 filled 并量成 A5（V-KIND，见错音）；未覆盖。"
+  },
+  {
+   "measure": 11,
+   "truth_pitch": "G5",
+   "count": 1,
+   "predicted_count_for_pitch": 1,
+   "truth_count_for_pitch": 2,
+   "cause": "P-PENDING",
+   "evidence": "左列上方 G5 有报告，但重残墨未量到中心。"
+  },
+  {
+   "measure": 11,
+   "truth_pitch": "C6",
+   "count": 1,
+   "predicted_count_for_pitch": 1,
+   "truth_count_for_pitch": 2,
+   "cause": "P-SOLID",
+   "evidence": "左中 C6 有报告，量成 B5（见错音）；C6 未覆盖。"
+  },
+  {
+   "measure": 11,
+   "truth_pitch": "A5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "V-OMIT",
+   "evidence": "模型响应中无该音报告。"
+  },
+  {
+   "measure": 11,
+   "truth_pitch": "B4",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "V-OMIT",
+   "evidence": "左列空心 B4 未出现在响应中。"
+  },
+  {
+   "measure": 11,
+   "truth_pitch": "E5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "V-OMIT",
+   "evidence": "左列空心 E5 未出现在响应中。"
+  },
+  {
+   "measure": 12,
+   "truth_pitch": "C6",
+   "count": 2,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 2,
+   "cause": "P-SOLID",
+   "evidence": "两枚上方实心 C6 均有 filled 报告且粗定位正确，但实心行带中心偏低，均量成 B5（见两条错音）。"
+  },
+  {
+   "measure": 12,
+   "truth_pitch": "A4",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-HOLE",
+   "evidence": "粗定位偏到注释假白洞成 D4（见错音）；真实空心 A4 未覆盖。"
+  },
+  {
+   "measure": 12,
+   "truth_pitch": "C#5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-SOLID",
+   "evidence": "有升号报告和粗定位，但行带中心落到相邻行位成了 D#5（见错音）；C#5 未覆盖。"
+  },
+  {
+   "measure": 13,
+   "truth_pitch": "F#5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "V-KIND",
+   "evidence": "左列真实空心 F#5 被模型报 filled 且粗 y 尚可；没走空腔通道，实心行带产出的是别的行位。"
+  },
+  {
+   "measure": 13,
+   "truth_pitch": "Db5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-SOLID",
+   "evidence": "降号音报告量到 y=197.8，加 flat 后成 Cb5（见错音）；Db5 未覆盖。"
+  },
+  {
+   "measure": 13,
+   "truth_pitch": "C5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-SOLID",
+   "evidence": "模型关于下方 C5 的 filled 报告只落到同列上方 A5 行带；输出 A5 与另一条重合，C5 未覆盖。"
+  },
+  {
+   "measure": 14,
+   "truth_pitch": "D6",
+   "count": 2,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 2,
+   "cause": "V-OMIT",
+   "evidence": "两个最高声部 D6 在四个分段的模型响应中均未出现。"
+  },
+  {
+   "measure": 14,
+   "truth_pitch": "E5",
+   "count": 1,
+   "predicted_count_for_pitch": 1,
+   "truth_count_for_pitch": 2,
+   "cause": "P-SOLID",
+   "evidence": "中部两枚相邻实心符头的行带混成 h=74 的整体被丢弃；两条报告均 pending。"
+  },
+  {
+   "measure": 14,
+   "truth_pitch": "E4",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-SOLID",
+   "evidence": "下方实心 E4 被谱线分成两小瓣（14 px/17 px 行带），各自低于最小高度，未量到。"
+  },
+  {
+   "measure": 14,
+   "truth_pitch": "C5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-SOLID",
+   "evidence": "C5 与同列 E5 被合成一个行带中心，量到 D5 行位（见错音）；C5 未覆盖。"
+  },
+  {
+   "measure": 15,
+   "truth_pitch": "B5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "V-OMIT",
+   "evidence": "左列最上空心 B5 没有模型报告；其余两枚空心与低声部已量到。"
+  },
+  {
+   "measure": 16,
+   "truth_pitch": "D5",
+   "count": 1,
+   "predicted_count_for_pitch": 3,
+   "truth_count_for_pitch": 4,
+   "cause": "P-SOLID",
+   "evidence": "中间八分 D5 只取到下半瓣成 C5（见错音）；D5 未覆盖。"
+  },
+  {
+   "measure": 17,
+   "truth_pitch": "D5",
+   "count": 1,
+   "predicted_count_for_pitch": 2,
+   "truth_count_for_pitch": 3,
+   "cause": "P-SOLID",
+   "evidence": "末个八分 D5 只取到下半瓣成 C5（见错音）；D5 未覆盖。"
+  },
+  {
+   "measure": 18,
+   "truth_pitch": "Bb4",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 2,
+   "cause": "P-PENDING",
+   "evidence": "第一条 B♭4 以 filled/flat 报出，但行带未量到（剩余残墨小段）。"
+  },
+  {
+   "measure": 18,
+   "truth_pitch": "C5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-PENDING",
+   "evidence": "第二条 C5 有 filled 报告，行带未量到中心。"
+  },
+  {
+   "measure": 18,
+   "truth_pitch": "Bb4",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 2,
+   "cause": "V-ACC",
+   "evidence": "第四条实际 B♭4 模型报 accidental=none；像素行位正确，输出 B4（见错音）。"
+  },
+  {
+   "measure": 23,
+   "truth_pitch": "D5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-PENDING",
+   "evidence": "中低声部实心 D5 在两个重叠段均有报告 (x≈.683)，但行带均未量到。"
+  },
+  {
+   "measure": 25,
+   "truth_pitch": "D3",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-PENDING",
+   "evidence": "最低空心 D3 有 hollow 报告，候选空腔没检到，未量到。"
+  },
+  {
+   "measure": 25,
+   "truth_pitch": "D6",
+   "count": 1,
+   "predicted_count_for_pitch": 14,
+   "truth_count_for_pitch": 15,
+   "cause": "P-SOLID",
+   "evidence": "第三枚 D6 的实心行带只保留窄下缘，落到 C6（见错音）；D6 未覆盖。"
+  },
+  {
+   "measure": 25,
+   "truth_pitch": "F#5",
+   "count": 1,
+   "predicted_count_for_pitch": 0,
+   "truth_count_for_pitch": 1,
+   "cause": "P-SOLID",
+   "evidence": "中段实心 F#5 的窄行带上偏/被合并，量成 D5（见错音）；F#5 未覆盖。"
+  }
+ ],
+ "limitations": [
+  "多音集合评分不能证明像素位置属于该实体；已单列 m2 C5 的假白洞误命中，其是否计入严格实体覆盖须由独立真值坐标标注后解决。",
+  "本审计没有新增模型请求；结论来自第三轮冻结响应、prediction 原始测量值和原图局部核查。"
+ ]
+}
