@@ -1,0 +1,13 @@
+{
+  "warning": "analysis-only source-verified reference; not frozen truth",
+  "changes": [
+    "m3 remove grace B5",
+    "m4 D6 dotted-quarter -> quarter",
+    "m4 C6 eighth -> quarter",
+    "m6 3 D4 diamond notes -> D5",
+    "m20 replaced with source-audited print-literal events",
+    "m23 replaced with source-audited print-literal events",
+    "m24 replaced with source-audited print-literal events",
+    "m25 replaced with source-audited print-literal events"
+  ]
+}

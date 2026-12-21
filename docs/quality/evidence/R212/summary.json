@@ -1,0 +1,497 @@
+{
+  "round": "R212",
+  "date": "2026-12-21",
+  "scope": "Un Sueño en la Floresta p01, measures 1–25, full page; five-line note pitch/rhythm/voices/notation; no fingerings/TAB/text.",
+  "model": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash",
+    "display_name": "DeepSeek-V4.1-Flash",
+    "roles": "same model in fresh contexts; agents instructed truth-isolation"
+  },
+  "input": {
+    "raw_page_for_baseline": "/tmp/gs-quality/sueno/pages/p01.png",
+    "raw_page_sha256": "cbb8f6359695b3dd696941bd76b8898b20016f3acb654935b727821796c88f9d",
+    "rerender_600dpi": "/tmp/gs-llm-r212/input/p01-600.png",
+    "rerender_600dpi_sha256": "44e0d864a9bf748b0235bbc13e87d667b557b54d28a6991d4bd751e9980af627",
+    "preprocessed_score_sha256": "76973bd5eab0d1500a47e712a06a40ca7f6cf11bf0f1c6a03c21c463360ebac0",
+    "preprocess_meta": {
+      "source_page_600": "input/p01-600.png",
+      "source_page_600_sha256": "44e0d864a9bf748b0235bbc13e87d667b557b54d28a6991d4bd751e9980af627",
+      "size_600": [
+        4961,
+        7017
+      ],
+      "estimated_skew_deg_cv_positive_ccw": 0.2799999999999999,
+      "rotated_full": "preprocess/p01-600-deskewed.png",
+      "score_bbox_in_rotated_600": [
+        366,
+        1327,
+        4465,
+        6410
+      ],
+      "score_shape": [
+        4099,
+        5083
+      ],
+      "background_lo_pct_0.2": 0.0,
+      "background_hi_pct_99.8": 255.0,
+      "major_bands": [
+        [
+          60,
+          702
+        ],
+        [
+          942,
+          1424
+        ],
+        [
+          1762,
+          2446
+        ],
+        [
+          2783,
+          3235
+        ],
+        [
+          3465,
+          4114
+        ],
+        [
+          4360,
+          5043
+        ]
+      ],
+      "systems": [
+        {
+          "id": 1,
+          "y0_in_score": 32,
+          "y1_in_score": 730,
+          "height": 699,
+          "file": "/tmp/gs-llm-r212/preprocess/system-01.png",
+          "sha256": "69e244f3e9f282dc722cec1f1a60f83a0c43a8aa104d9ccc70d25498cdfcd784",
+          "tiles": {
+            "left": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-01-left.png",
+              "x0": 0,
+              "x1": 2377,
+              "sha256": "41ac8c78aa12e5f57e17d3b26f0c2a02f1174592835fa3f83d07543f5e51ab40"
+            },
+            "right": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-01-right.png",
+              "x0": 1721,
+              "x1": 4099,
+              "sha256": "02ad5039fcfad9b7f01cee91ca709480c5af094dfd866c9e57a21144eb52a513"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "y0_in_score": 914,
+          "y1_in_score": 1452,
+          "height": 539,
+          "file": "/tmp/gs-llm-r212/preprocess/system-02.png",
+          "sha256": "959c355d8feadeee15f778534618e56477f71ce186c45e55c02cd5b0d05cfa3c",
+          "tiles": {
+            "left": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-02-left.png",
+              "x0": 0,
+              "x1": 2377,
+              "sha256": "54f562294c5ba89cf134db60fae6771c3f563156a5dad49640ef2c4f4e3dee02"
+            },
+            "right": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-02-right.png",
+              "x0": 1721,
+              "x1": 4099,
+              "sha256": "aec7807d2aa0920df2f1770273cb551cb6da125394378446d7897fe04e0a4929"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "y0_in_score": 1734,
+          "y1_in_score": 2474,
+          "height": 741,
+          "file": "/tmp/gs-llm-r212/preprocess/system-03.png",
+          "sha256": "1d4482fa0880127167583c09202a73944b478febc2d6dbbd7e43ce366a37002b",
+          "tiles": {
+            "left": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-03-left.png",
+              "x0": 0,
+              "x1": 2377,
+              "sha256": "95bd5fa8b007853fe0de5c778235da42842a166c3234e5d0bb4908f8e37ea4c1"
+            },
+            "right": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-03-right.png",
+              "x0": 1721,
+              "x1": 4099,
+              "sha256": "3022df7f3e5461ef78b2b8b4e9fa1e002385c601f7196ac429685e3bfdc57e08"
+            }
+          }
+        },
+        {
+          "id": 4,
+          "y0_in_score": 2603,
+          "y1_in_score": 3263,
+          "height": 661,
+          "file": "/tmp/gs-llm-r212/preprocess/system-04.png",
+          "sha256": "3d4614ab30402fbb204a13bf7d89be785a7a2128f3de38aad111d9a10ef1c545",
+          "tiles": {
+            "left": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-04-left.png",
+              "x0": 0,
+              "x1": 2377,
+              "sha256": "0d536f6fb681f6327f56d07bd24e86e3f5645e29a0b1c9f671c08c835ef5c1a7"
+            },
+            "right": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-04-right.png",
+              "x0": 1721,
+              "x1": 4099,
+              "sha256": "67b460d615832b2af277fa9daf3dee1bc42a6ff2e9967e7c53fba62f44e1cb60"
+            }
+          }
+        },
+        {
+          "id": 5,
+          "y0_in_score": 3437,
+          "y1_in_score": 4142,
+          "height": 706,
+          "file": "/tmp/gs-llm-r212/preprocess/system-05.png",
+          "sha256": "ad0da16303cc34535b840ee6568346e6ec16babfab18beaf6be17cb9aad70a01",
+          "tiles": {
+            "left": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-05-left.png",
+              "x0": 0,
+              "x1": 2377,
+              "sha256": "1d7e51c6db6071e0bd6a526254e14e5c376bb49f157a91a47d68046abb246ca9"
+            },
+            "right": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-05-right.png",
+              "x0": 1721,
+              "x1": 4099,
+              "sha256": "7de3e15a8007ae110ccb27bc8ce792331944f9c94df6e117f019374750672ad5"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "y0_in_score": 4332,
+          "y1_in_score": 5071,
+          "height": 740,
+          "file": "/tmp/gs-llm-r212/preprocess/system-06.png",
+          "sha256": "a8eb4ad4bb0714fa596dda6c2b79a6cb7b061947211deb5b5a0df934bbba300b",
+          "tiles": {
+            "left": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-06-left.png",
+              "x0": 0,
+              "x1": 2377,
+              "sha256": "0907108b6d480e28c3f3b13fff12220ba3747534db9cbdce460352a4f8d9110f"
+            },
+            "right": {
+              "file": "/tmp/gs-llm-r212/preprocess/system-06-right.png",
+              "x0": 1721,
+              "x1": 4099,
+              "sha256": "1f0fa9e6648431b3a39c306984e7988eedd361e54c49ecb5396d566736f8e0e9"
+            }
+          }
+        }
+      ],
+      "derived_sha256": {
+        "score-clean-gray.png": "76973bd5eab0d1500a47e712a06a40ca7f6cf11bf0f1c6a03c21c463360ebac0",
+        "score-clean-binary.png": "ad4547434f1db5256728b08fea3406350aa04d58ac787d04741f19fe1e07d506"
+      },
+      "white_clip_threshold": 235
+    }
+  },
+  "runs": {
+    "raw_300dpi_full_page": {
+      "truth_pitched": 208,
+      "pred_pitched": 258,
+      "correct_strict_notes": 10,
+      "wrong_notes": 167,
+      "miss_notes": 31,
+      "extra_notes": 81,
+      "strict_note_accuracy": 0.04807692307692308,
+      "strict_all_event_accuracy": 0.04608294930875576,
+      "strict_full_accuracy": 0.02304147465437788,
+      "rhythm_accuracy": 0.3605769230769231,
+      "rest_strict_ok": 0,
+      "miss_rests": 7,
+      "extra_rests": 1,
+      "time_mismatch_measures": 0,
+      "key_mismatch_measures": 0,
+      "clef_mismatch_measures": 0,
+      "grouping_wrong_notes": 5,
+      "field_counts": {
+        "pitch": 137,
+        "spelling": 137,
+        "onset": 37,
+        "duration": 103,
+        "tuplet": 41,
+        "grace": 2,
+        "tie": 0,
+        "voice": 38,
+        "staff": 0,
+        "chord_group": 145
+      }
+    },
+    "round1_preprocessed": {
+      "truth_pitched": 208,
+      "pred_pitched": 239,
+      "correct_strict_notes": 166,
+      "wrong_notes": 36,
+      "miss_notes": 6,
+      "extra_notes": 37,
+      "strict_note_accuracy": 0.7980769230769231,
+      "strict_all_event_accuracy": 0.8064516129032258,
+      "strict_full_accuracy": 0.7188940092165899,
+      "rhythm_accuracy": 0.8798076923076923,
+      "rest_strict_ok": 9,
+      "miss_rests": 0,
+      "extra_rests": 1,
+      "time_mismatch_measures": 0,
+      "key_mismatch_measures": 0,
+      "clef_mismatch_measures": 0,
+      "grouping_wrong_notes": 19,
+      "field_counts": {
+        "pitch": 17,
+        "spelling": 17,
+        "onset": 13,
+        "duration": 19,
+        "tuplet": 0,
+        "grace": 0,
+        "tie": 0,
+        "voice": 17,
+        "staff": 0,
+        "chord_group": 22
+      }
+    },
+    "round2_blind": {
+      "truth_pitched": 208,
+      "pred_pitched": 239,
+      "correct_strict_notes": 157,
+      "wrong_notes": 46,
+      "miss_notes": 5,
+      "extra_notes": 36,
+      "strict_note_accuracy": 0.7548076923076923,
+      "strict_all_event_accuracy": 0.7649769585253456,
+      "strict_full_accuracy": 0.7235023041474654,
+      "rhythm_accuracy": 0.8846153846153846,
+      "rest_strict_ok": 9,
+      "miss_rests": 0,
+      "extra_rests": 1,
+      "time_mismatch_measures": 0,
+      "key_mismatch_measures": 0,
+      "clef_mismatch_measures": 0,
+      "grouping_wrong_notes": 9,
+      "field_counts": {
+        "pitch": 40,
+        "spelling": 40,
+        "onset": 2,
+        "duration": 19,
+        "tuplet": 0,
+        "grace": 0,
+        "tie": 0,
+        "voice": 34,
+        "staff": 0,
+        "chord_group": 43
+      }
+    },
+    "round2_calibrated": {
+      "truth_pitched": 208,
+      "pred_pitched": 239,
+      "correct_strict_notes": 167,
+      "wrong_notes": 36,
+      "miss_notes": 5,
+      "extra_notes": 36,
+      "strict_note_accuracy": 0.8028846153846154,
+      "strict_all_event_accuracy": 0.8110599078341014,
+      "strict_full_accuracy": 0.7235023041474654,
+      "rhythm_accuracy": 0.8846153846153846,
+      "rest_strict_ok": 9,
+      "miss_rests": 0,
+      "extra_rests": 1,
+      "time_mismatch_measures": 0,
+      "key_mismatch_measures": 0,
+      "clef_mismatch_measures": 0,
+      "grouping_wrong_notes": 19,
+      "field_counts": {
+        "pitch": 17,
+        "spelling": 17,
+        "onset": 13,
+        "duration": 19,
+        "tuplet": 0,
+        "grace": 0,
+        "tie": 0,
+        "voice": 20,
+        "staff": 0,
+        "chord_group": 20
+      }
+    },
+    "round3_audit_fixed": {
+      "truth_pitched": 208,
+      "pred_pitched": 243,
+      "correct_strict_notes": 173,
+      "wrong_notes": 34,
+      "miss_notes": 1,
+      "extra_notes": 36,
+      "strict_note_accuracy": 0.8317307692307693,
+      "strict_all_event_accuracy": 0.8387096774193549,
+      "strict_full_accuracy": 0.7695852534562212,
+      "rhythm_accuracy": 0.9134615384615384,
+      "rest_strict_ok": 9,
+      "miss_rests": 0,
+      "extra_rests": 1,
+      "time_mismatch_measures": 0,
+      "key_mismatch_measures": 0,
+      "clef_mismatch_measures": 0,
+      "grouping_wrong_notes": 15,
+      "field_counts": {
+        "pitch": 17,
+        "spelling": 17,
+        "onset": 13,
+        "duration": 17,
+        "tuplet": 0,
+        "grace": 0,
+        "tie": 0,
+        "voice": 17,
+        "staff": 0,
+        "chord_group": 18
+      }
+    },
+    "print_adjudicated_analysis_only": {
+      "truth_pitched": 243,
+      "pred_pitched": 243,
+      "correct_strict_notes": 243,
+      "wrong_notes": 0,
+      "miss_notes": 0,
+      "extra_notes": 0,
+      "strict_note_accuracy": 1.0,
+      "strict_all_event_accuracy": 1.0,
+      "strict_full_accuracy": 1.0,
+      "rhythm_accuracy": 1.0,
+      "rest_strict_ok": 10,
+      "miss_rests": 0,
+      "extra_rests": 0,
+      "time_mismatch_measures": 0,
+      "key_mismatch_measures": 0,
+      "clef_mismatch_measures": 0,
+      "grouping_wrong_notes": 0,
+      "field_counts": {
+        "pitch": 0,
+        "spelling": 0,
+        "onset": 0,
+        "duration": 0,
+        "tuplet": 0,
+        "grace": 0,
+        "tie": 0,
+        "voice": 0,
+        "staff": 0,
+        "chord_group": 0
+      }
+    },
+    "r206_app_omr_official_truth": {
+      "truth_pitched": 208,
+      "pred_pitched": 230,
+      "correct_strict_notes": 128,
+      "wrong_notes": 62,
+      "miss_notes": 18,
+      "extra_notes": 40,
+      "strict_note_accuracy": 0.6153846153846154,
+      "strict_all_event_accuracy": 0.631336405529954,
+      "strict_full_accuracy": 0.5069124423963134,
+      "rhythm_accuracy": 0.6634615384615384,
+      "rest_strict_ok": 9,
+      "miss_rests": 0,
+      "extra_rests": 1,
+      "time_mismatch_measures": 0,
+      "key_mismatch_measures": 0,
+      "clef_mismatch_measures": 0,
+      "grouping_wrong_notes": 27,
+      "field_counts": {
+        "pitch": 10,
+        "spelling": 10,
+        "onset": 47,
+        "duration": 35,
+        "tuplet": 27,
+        "grace": 0,
+        "tie": 0,
+        "voice": 14,
+        "staff": 0,
+        "chord_group": 35
+      }
+    }
+  },
+  "truth_issues_confirmed_by_source_reread": {
+    "D-024_m3_m4": {
+      "detail": "no grace/slide/dotted D6 or fermata visible; four quarters A5 G5 D6 D6 in m3 and two quarters D6 C6 then four eighths in m4",
+      "evidence": "round4/spot-report.md"
+    },
+    "D-025_m6_m20_m23_m24_m25": {
+      "m6": "three diamond D5 quarter notes, not D4",
+      "m20": "upper voice whole-measure rest; lower voice D4 quarter + D5 diamond half with fermata; not two D4s in v1",
+      "m23": "six 32nd groups: G3,B5×3 | G5,B5×3 | B4,B5×3 | G5,B5×3 | D5,A#5×3 | G5,B5×3; lower 5 eighth heads G5 B4 G5 D5 G5 plus shared G3",
+      "m24_m25": "printed as written independent 32nd-note groups (24 visible heads incl shared bass) not PDMX one-eighth tremolo shorthand; candidate matches print",
+      "evidence": "round4/spot-report.md; round3/audit-system-04.md,05.md,06.md"
+    }
+  },
+  "print_adjudicated_reference": {
+    "status": "ANALYSIS ONLY — not frozen truth; built by applying source-read corrections D-024/D-025 to a p01 copy, then comparing the audited candidate.",
+    "patch": "print-adjudicated-patch.json",
+    "score": {
+      "truth_pitched": 243,
+      "pred_pitched": 243,
+      "correct_strict_notes": 243,
+      "wrong_notes": 0,
+      "miss_notes": 0,
+      "extra_notes": 0,
+      "strict_note_accuracy": 1.0,
+      "strict_all_event_accuracy": 1.0,
+      "strict_full_accuracy": 1.0,
+      "rhythm_accuracy": 1.0,
+      "rest_strict_ok": 10,
+      "miss_rests": 0,
+      "extra_rests": 0,
+      "time_mismatch_measures": 0,
+      "key_mismatch_measures": 0,
+      "clef_mismatch_measures": 0,
+      "grouping_wrong_notes": 0,
+      "field_counts": {
+        "pitch": 0,
+        "spelling": 0,
+        "onset": 0,
+        "duration": 0,
+        "tuplet": 0,
+        "grace": 0,
+        "tie": 0,
+        "voice": 0,
+        "staff": 0,
+        "chord_group": 0
+      }
+    }
+  },
+  "omr_reference": {
+    "r206_app_p01_frozen_truth": {
+      "correct_strict_notes": 128,
+      "truth_pitched": 208,
+      "strict_note_accuracy": 0.6153846153846154,
+      "source": "docs/quality/evidence/R206/app-baseline/strict-report.json"
+    },
+    "r206_app_p01_on_print_adjudicated_reference": {
+      "correct_strict_notes": 134,
+      "truth_pitched": 243,
+      "strict_note_accuracy": 0.551440329218107,
+      "note": "same R206 App OMR output as above, rescored against the source-adjudicated reference; not a same-preprocessing run"
+    },
+    "same_clean_page_official_homr_default": {
+      "note": "official homr default on score-clean-gray produced 237 notes but 0 strict because it does not reproduce the guitar 8vb clef; not a usable same-condition accuracy comparison and not used as the baseline."
+    }
+  },
+  "key_findings": [
+    "Preprocessing mattered: raw 300dpi full page 10/208=4.81%; preprocessed 600dpi/cropped system input 166/208=79.81% before calibration/audit.",
+    "Same-model blind second pass did not improve: 157/208=75.48% vs 79.81%; corroboration is correlated, not independent truth.",
+    "Calibration plus R3 audits + source reread fixed real omissions (m12 voice group, m15 extra E5, m20 diamond marker, m21/22 missing shared-head inner voices) → 173/208=83.17% vs frozen truth.",
+    "All 35 remaining truth-note discrepancies are in D-024/D-025: m3/m4, m6, m20, m23, m24–25; source rereads contradict the frozen truth there. After analysis-only source corrections the candidate is 243/243 on p01, but this does not replace the frozen-truth formal 83.17% and is not an independent holdout.",
+    "p01 R206 app OMR baseline (frozen truth) 128/208=61.54%; model after preprocessing/audit 173/208=83.17% against the same frozen truth. Conditions were not identical, so this supports but does not replace a controlled same-input model/OMR test.",
+    "This is one full page (25 measures), not multi-page/whole-piece; fingerings/TAB were not tested."
+  ]
+}

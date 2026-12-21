@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>Un Sueño en la Floresta (p01, system 2, m6-m11, blind transcription)</work-title></work>
+  <part-list>
+    <score-part id="P1"><part-name>Guitar</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="6">
+      <attributes>
+        <divisions>24</divisions>
+        <key><fifths>1</fifths></key>
+        <time><beats>2</beats><beat-type>2</beat-type></time>
+        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+      </attributes>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type></note>
+      <note><chord/><pitch><step>F</step><alter>1</alter><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type></note>
+      <note><chord/><pitch><step>A</step><alter>1</alter><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type><accidental>sharp</accidental></note>
+      <backup><duration>96</duration></backup>
+      <note><rest/><duration>24</duration><voice>2</voice><type>quarter</type></note>
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notehead>diamond</notehead></note>
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notehead>diamond</notehead></note>
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notehead>diamond</notehead></note>
+    </measure>
+    <measure number="7">
+      <barline location="left"><ending number="1" type="start"/></barline>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type><notehead>diamond</notehead><notations><arpeggiate/></notations></note>
+      <note><chord/><pitch><step>D</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type><notehead>diamond</notehead></note>
+      <note><chord/><pitch><step>G</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type><notehead>diamond</notehead></note>
+      <note><chord/><pitch><step>B</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type><notehead>diamond</notehead></note>
+      <barline location="right"><bar-style>light-heavy</bar-style><ending number="1" type="stop"/><repeat direction="backward"/></barline>
+    </measure>
+    <measure number="8">
+      <barline location="left"><ending number="2" type="start"/></barline>
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type><notations><arpeggiate/></notations></note>
+      <note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type></note>
+      <note><chord/><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type><accidental>sharp</accidental></note>
+      <note><chord/><pitch><step>B</step><octave>5</octave></pitch><duration>96</duration><voice>1</voice><type>whole</type></note>
+      <barline location="right"><bar-style>light-light</bar-style><ending number="2" type="stop"/></barline>
+    </measure>
+    <measure number="9">
+      <note><pitch><step>B</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <note><pitch><step>B</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <note><grace slash="yes"/><pitch><step>D</step><octave>6</octave></pitch><voice>1</voice><type>eighth</type><stem>up</stem></note>
+      <note><pitch><step>E</step><octave>6</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <note><pitch><step>E</step><octave>6</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <backup><duration>96</duration></backup>
+      <note><pitch><step>E</step><octave>5</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+      <note><chord/><pitch><step>G</step><octave>5</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+      <note><rest/><duration>48</duration><voice>2</voice><type>half</type></note>
+    </measure>
+    <measure number="10">
+      <note><pitch><step>D</step><octave>6</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <note><pitch><step>D</step><octave>6</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <note><pitch><step>B</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <note><pitch><step>B</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <backup><duration>96</duration></backup>
+      <note><pitch><step>F</step><alter>1</alter><octave>5</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+      <note><chord/><pitch><step>B</step><octave>5</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+      <note><pitch><step>E</step><octave>5</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+      <note><chord/><pitch><step>G</step><octave>5</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+    </measure>
+    <measure number="11">
+      <note><pitch><step>G</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <note><pitch><step>G</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <note><grace slash="yes"/><pitch><step>A</step><octave>5</octave></pitch><voice>1</voice><type>eighth</type><stem>up</stem></note>
+      <note><pitch><step>C</step><octave>6</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <note><pitch><step>C</step><octave>6</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+      <backup><duration>96</duration></backup>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+      <note><chord/><pitch><step>E</step><octave>5</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+      <note><rest/><duration>48</duration><voice>2</voice><type>half</type></note>
+    </measure>
+  </part>
+</score-partwise>

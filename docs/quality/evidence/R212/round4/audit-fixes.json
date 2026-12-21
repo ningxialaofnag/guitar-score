@@ -1,0 +1,18 @@
+[
+  {
+    "measure": 12,
+    "change": "moved G5 half into voice1 chord with E6; C5/C#5 voice3->voice2, removed empty voice3 forward"
+  },
+  {
+    "measure": 20,
+    "change": "added <notehead>diamond</notehead> to D5 half (audit finding)"
+  },
+  {
+    "measure": 21,
+    "change": "voice2: G3 dotted-half -> G3/B4/D5 quarter notes on visible shared noteheads"
+  },
+  {
+    "measure": 22,
+    "change": "voice2: G3 dotted-half -> G3/B4/D5 quarter notes on visible shared noteheads"
+  }
+]
