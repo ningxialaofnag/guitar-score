@@ -1,0 +1,101 @@
+{
+  "purpose": "D-037 source-resolution audit; evidence only, no truth decision",
+  "workbook_pdf": {
+    "file_name": "杨雪霏[Romance.De.Amor]专辑全谱b.pdf",
+    "sha256": "4f8f5d58a2503bed3b18c50102d0f69c196b64efe4e64e5b2eb598b74d7897e7",
+    "page_index_0based": 9,
+    "page_label_in_ten_page_run": "p05",
+    "embedded_jpeg_xref": 36,
+    "embedded_jpeg_width": 1654,
+    "embedded_jpeg_height": 2275,
+    "embedded_jpeg_bytes": 253808,
+    "embedded_jpeg_sha256": "381be07508f156094edc5fcad5a0a0468f3874d60e975c7c7df093ff5f78b72b",
+    "page_has_fonts": false,
+    "page_vector_drawings": 0,
+    "page_text_chars": 0
+  },
+  "working_r206_pdf": {
+    "r206_pdf_sha256": "568b0d6ad909f3cd63d647c01370dd362c09e0b8b4042c2380836043197bb464",
+    "page_index_0based": 4,
+    "embedded_jpeg_xref": 26,
+    "same_jpeg_bytes_as_workbook": true
+  },
+  "source_resolution_finding": "workbook and R206 PDF carry the identical 1654x2275 JPEG; the 600dpi page render upsamples it; no vector glyph is present",
+  "frozen_t0_location_check": {
+    "system4_xy": [
+      421.0,
+      357.5
+    ],
+    "rotated_600_xy": [
+      870.0,
+      4065.5
+    ],
+    "page_600_xy": [
+      867.5849675276532,
+      4058.4675881583653
+    ],
+    "embedded_jpeg_xy": [
+      288.90810541594755,
+      1319.7124242065502
+    ]
+  },
+  "outputs": {
+    "d037-source-native-system4-start-nearest8x.png": {
+      "source_box_ltrb_in_embedded_jpeg": [
+        220,
+        1245,
+        330,
+        1350
+      ],
+      "source_crop_shape_hw": [
+        105,
+        110
+      ],
+      "nearest_neighbor_integer_zoom": 8,
+      "output_shape_hw": [
+        840,
+        880
+      ],
+      "bytes": 17945,
+      "sha256": "0b9f301ae54e8fca720baee8c8132c7cb80d3aae95c002412820f85cc7a9c82a"
+    },
+    "d037-source-native-target-nearest12x.png": {
+      "source_box_ltrb_in_embedded_jpeg": [
+        233,
+        1299,
+        343,
+        1369
+      ],
+      "source_crop_shape_hw": [
+        70,
+        110
+      ],
+      "nearest_neighbor_integer_zoom": 12,
+      "output_shape_hw": [
+        840,
+        1320
+      ],
+      "bytes": 165082,
+      "sha256": "bf1c31a59770e3c12303d1360ad88a7ec46bfc477635824f9c584fc15bcbf59e"
+    },
+    "d037-source-native-glyph-only-nearest24x.png": {
+      "source_box_ltrb_in_embedded_jpeg": [
+        270,
+        1302,
+        284,
+        1329
+      ],
+      "source_crop_shape_hw": [
+        27,
+        14
+      ],
+      "nearest_neighbor_integer_zoom": 24,
+      "output_shape_hw": [
+        648,
+        336
+      ],
+      "bytes": 25560,
+      "sha256": "e8af5b0165b782e4534c66f173fca165943db38f22dccf880fc5897c4c3600d7"
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "purpose": "supporting shape-similarity probe only; no truth/prediction access",
+  "observed_region_in_embedded_jpeg": {
+    "columns_inclusive": [
+      270,
+      283
+    ],
+    "clean_rows_between_staff_lines": [
+      1315,
+      1323
+    ],
+    "additional_top_fringe_row": 1311,
+    "excluded_staff_line_bands": [
+      [
+        1312,
+        1314
+      ],
+      [
+        1324,
+        1327
+      ]
+    ]
+  },
+  "font_sources": {
+    "Leland": {
+      "sha256": "58cea5c15afb00d9e0b520a9f8da723af3eb6d01a5afb64ab6eee66a2ac6d64e",
+      "glyph_codepoints": {
+        "flat": 57952,
+        "natural": 57953,
+        "sharp": 57954
+      }
+    },
+    "Bravura": {
+      "sha256": "87b58a7b1e163cf358f7d5b4a088f67b32ad0e5b7afedf73ad63be496bcfd897",
+      "glyph_codepoints": {
+        "flat": 57952,
+        "natural": 57953,
+        "sharp": 57954
+      }
+    }
+  },
+  "interpretation_limit": "Tiny, blurred source glyph; NCC differences are modest for natural vs sharp. Use only as auxiliary evidence with human review, never as a truth override.",
+  "scopes": {
+    "between_stafflines_only": {
+      "Leland": {
+        "flat": {
+          "best_pearson_correlation": 0.809451,
+          "search_parameters": {
+            "w": 5,
+            "h": 17,
+            "blur_sigma": 1.2,
+            "cx": 278.0,
+            "top_y": 1308
+          }
+        },
+        "natural": {
+          "best_pearson_correlation": 0.929529,
+          "search_parameters": {
+            "w": 5,
+            "h": 17,
+            "blur_sigma": 1.2,
+            "cx": 278.0,
+            "top_y": 1311
+          }
+        },
+        "sharp": {
+          "best_pearson_correlation": 0.944093,
+          "search_parameters": {
+            "w": 7,
+            "h": 15,
+            "blur_sigma": 1.0,
+            "cx": 278.5,
+            "top_y": 1312
+          }
+        }
+      },
+      "Bravura": {
+        "flat": {
+          "best_pearson_correlation": 0.802808,
+          "search_parameters": {
+            "w": 6,
+            "h": 17,
+            "blur_sigma": 1.0,
+            "cx": 278.5,
+            "top_y": 1308
+          }
+        },
+        "natural": {
+          "best_pearson_correlation": 0.924186,
+          "search_parameters": {
+            "w": 5,
+            "h": 19,
+            "blur_sigma": 1.0,
+            "cx": 278.0,
+            "top_y": 1310
+          }
+        },
+        "sharp": {
+          "best_pearson_correlation": 0.95869,
+          "search_parameters": {
+            "w": 7,
+            "h": 17,
+            "blur_sigma": 0.8,
+            "cx": 278.5,
+            "top_y": 1311
+          }
+        }
+      }
+    },
+    "with_visible_top_tail": {
+      "Leland": {
+        "flat": {
+          "best_pearson_correlation": 0.797765,
+          "search_parameters": {
+            "w": 5,
+            "h": 17,
+            "blur_sigma": 1.2,
+            "cx": 278.0,
+            "top_y": 1308
+          }
+        },
+        "natural": {
+          "best_pearson_correlation": 0.926074,
+          "search_parameters": {
+            "w": 5,
+            "h": 17,
+            "blur_sigma": 1.2,
+            "cx": 278.0,
+            "top_y": 1311
+          }
+        },
+        "sharp": {
+          "best_pearson_correlation": 0.945626,
+          "search_parameters": {
+            "w": 7,
+            "h": 16,
+            "blur_sigma": 1.0,
+            "cx": 278.5,
+            "top_y": 1312
+          }
+        }
+      },
+      "Bravura": {
+        "flat": {
+          "best_pearson_correlation": 0.78541,
+          "search_parameters": {
+            "w": 6,
+            "h": 17,
+            "blur_sigma": 1.2,
+            "cx": 278.5,
+            "top_y": 1308
+          }
+        },
+        "natural": {
+          "best_pearson_correlation": 0.914502,
+          "search_parameters": {
+            "w": 5,
+            "h": 20,
+            "blur_sigma": 1.2,
+            "cx": 278.0,
+            "top_y": 1310
+          }
+        },
+        "sharp": {
+          "best_pearson_correlation": 0.960463,
+          "search_parameters": {
+            "w": 7,
+            "h": 17,
+            "blur_sigma": 0.8,
+            "cx": 278.5,
+            "top_y": 1311
+          }
+        }
+      }
+    }
+  },
+  "tail_direction_descriptor": {
+    "top_fringe": {
+      "row": 1311,
+      "weighted_x": 279.214,
+      "ink_weight": 159.0
+    },
+    "body_first_clean_row": {
+      "row": 1315,
+      "weighted_x": 278.349,
+      "ink_weight": 1471.0
+    },
+    "body_last_clean_row": {
+      "row": 1323,
+      "weighted_x": 277.661,
+      "ink_weight": 1492.0
+    },
+    "top_minus_body_first_row_px": 0.865,
+    "bottom_minus_body_first_row_px": -0.688,
+    "note": "Upper fringe sits right of the body; bottom edge drifts left. Standard natural has the opposite slant; sharp has this orientation."
+  }
+}

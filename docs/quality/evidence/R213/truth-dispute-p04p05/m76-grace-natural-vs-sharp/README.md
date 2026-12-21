@@ -53,3 +53,11 @@
 `docs/DEFECTS.md` 追加 **D-037**，状态“已登记（未改主真值/未改对照层）”。
 是否订正 `arbiter-p05.json` / `print-literal-p04p05.json` 及 canonical truth，
 留给用户或第三人复核；在此之前不静默改期望、不宣称正式 495/495 或产品验收。
+
+## 后续原生像素证据（2026-12-22，状态仍待复核）
+
+后续确认原始工作簿 p05 只有 1654×2275 的嵌入 JPEG、无矢量字形，R206 PDF 中同一 JPEG
+字节完全相同。直接从原嵌入 JPEG 取样的预览与两路新鲜盲读见
+[原源原生像素复核](../observation-first-stage-closure/d037-embedded-jpeg-native-recheck/README.md)：
+两路新盲读仍报 natural 但仅 low/medium；辅助模板相似度与可见端部方向反而略偏 sharp。
+两者都不足以改判，以上旧票与限制原样保留；未改本页任何对照、预测、分数或状态。
