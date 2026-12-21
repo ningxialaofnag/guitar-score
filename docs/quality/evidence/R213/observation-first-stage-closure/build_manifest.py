@@ -259,7 +259,7 @@ GROUPS = [
             "kind": "scorecard_per_measure",
             "source": source("observation-first-adjacent-p10-r5-column-disambiguation/scorecard.json"),
         },
-        "truth_layer": "两路独立印刷首读一致的print-literal-p10.json（272物理唯一符头）；规范truth/page-map仍写16小节，未改。D-039 关联函数已按 P-04 A 修复；D-041 尚未修。",
+        "truth_layer": "两路独立印刷首读一致的print-literal-p10.json（272物理唯一符头）；规范truth/page-map仍写16小节，未改。D-039、D-041 已按 P-04 A 修复（p04b/p04c）；D-041 后新登记 D-042 未修（raw flat→Bb5 vs 对照 B5）。",
         "truth_files": [
             source("truth-dispute-p10/print-literal-p10.json"),
             source("truth-dispute-p10/arbiter-p10-a.json"),
@@ -301,7 +301,7 @@ PAGES = [
      "final_predicted": 288, "related_defects": ["D-038", "D-039"]},
     {"page": "p10", "first_measure": 135, "last_measure": 146, "measures": 12,
      "printed_unique_heads": 272, "first_correct": 250, "final_correct": 272,
-     "final_predicted": 272, "related_defects": ["D-039", "D-040", "D-041"]},
+     "final_predicted": 272, "related_defects": ["D-039", "D-040", "D-041", "D-042"]},
 ]
 
 
@@ -386,7 +386,7 @@ def build() -> dict:
         "totals": {"pages": 10, "measures": 146, "printed_unique_heads": 2685},
         "pages": PAGES,
         "groups": GROUPS,
-        "defect_ids": ["D-035", "D-036", "D-037", "D-038", "D-039", "D-040", "D-041"],
+        "defect_ids": ["D-035", "D-036", "D-037", "D-038", "D-039", "D-040", "D-041", "D-042"],
         "locked_files": locked,
     }
 

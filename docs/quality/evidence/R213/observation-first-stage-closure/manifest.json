@@ -185,7 +185,8 @@
    "related_defects": [
     "D-039",
     "D-040",
-    "D-041"
+    "D-041",
+    "D-042"
    ]
   }
  ],
@@ -629,7 +630,7 @@
     "kind": "scorecard_per_measure",
     "source": "docs/quality/evidence/R213/observation-first-adjacent-p10-r5-column-disambiguation/scorecard.json"
    },
-   "truth_layer": "两路独立印刷首读一致的print-literal-p10.json（272物理唯一符头）；规范truth/page-map仍写16小节，未改。D-039 关联函数已按 P-04 A 修复；D-041 尚未修。",
+   "truth_layer": "两路独立印刷首读一致的print-literal-p10.json（272物理唯一符头）；规范truth/page-map仍写16小节，未改。D-039、D-041 已按 P-04 A 修复（p04b/p04c）；D-041 后新登记 D-042 未修（raw flat→Bb5 vs 对照 B5）。",
    "truth_files": [
     "docs/quality/evidence/R213/truth-dispute-p10/print-literal-p10.json",
     "docs/quality/evidence/R213/truth-dispute-p10/arbiter-p10-a.json",
@@ -650,7 +651,8 @@
   "D-038",
   "D-039",
   "D-040",
-  "D-041"
+  "D-041",
+  "D-042"
  ],
  "locked_files": {
   "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r10-pixel-anchored-glyph-association/scorecard.json": {

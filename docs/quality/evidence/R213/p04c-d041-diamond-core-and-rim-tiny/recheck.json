@@ -1,0 +1,281 @@
+{
+ "defect": "D-041",
+ "date": "2026-12-22",
+ "authorization": "P-04 A third repair: stem-joined diamond detection + hollow-rim tiny duplicate",
+ "new_model_calls": 0,
+ "predictions_truth_thresholds_modified": false,
+ "before_frozen_r2": {
+  "truth": 272,
+  "predicted": 254,
+  "exact_matches": 250,
+  "wrong_or_extra": 4,
+  "unmatched_truth": 22
+ },
+ "after_d039_only": {
+  "truth": 272,
+  "predicted": 252,
+  "exact_matches": 251,
+  "wrong_or_extra": 1,
+  "unmatched_truth": 21
+ },
+ "after_d039_plus_d041": {
+  "truth": 272,
+  "predicted": 255,
+  "exact_matches": 254,
+  "wrong_or_extra": 1,
+  "unmatched_truth": 18
+ },
+ "changed_measures_vs_frozen_r2": [
+  {
+   "measure": 137,
+   "before_auto": 24,
+   "after_auto": 23,
+   "removed_pitch_counts": {
+    "A3": 1
+   },
+   "added_pitch_counts": {}
+  },
+  {
+   "measure": 138,
+   "before_auto": 21,
+   "after_auto": 19,
+   "removed_pitch_counts": {
+    "A4": 2
+   },
+   "added_pitch_counts": {}
+  },
+  {
+   "measure": 143,
+   "before_auto": 21,
+   "after_auto": 23,
+   "removed_pitch_counts": {},
+   "added_pitch_counts": {
+    "G5": 1,
+    "B5": 1
+   }
+  },
+  {
+   "measure": 144,
+   "before_auto": 22,
+   "after_auto": 22,
+   "removed_pitch_counts": {
+    "E5": 1
+   },
+   "added_pitch_counts": {
+    "G5": 1
+   }
+  },
+  {
+   "measure": 146,
+   "before_auto": 6,
+   "after_auto": 8,
+   "removed_pitch_counts": {},
+   "added_pitch_counts": {
+    "B6": 1,
+    "Bb5": 1
+   }
+  }
+ ],
+ "stem_joined_candidate_mappings": [
+  {
+   "audited_name": "p10-m143-X0",
+   "audit_peak": [
+    953,
+    309
+   ],
+   "new_candidate_id": "F23",
+   "new_measure": 143,
+   "new_peak": [
+    953.0,
+    309.0
+   ],
+   "core_wh_area": [
+    17,
+    19,
+    122
+   ],
+   "peak_distance": 14.8
+  },
+  {
+   "audited_name": "p10-m143-X1",
+   "audit_peak": [
+    1256,
+    272
+   ],
+   "new_candidate_id": "F19",
+   "new_measure": 143,
+   "new_peak": [
+    1256.0,
+    272.0
+   ],
+   "core_wh_area": [
+    16,
+    19,
+    111
+   ],
+   "peak_distance": 15.4
+  },
+  {
+   "audited_name": "p10-m144-X0",
+   "audit_peak": [
+    988,
+    308
+   ],
+   "new_candidate_id": "F18",
+   "new_measure": 144,
+   "new_peak": [
+    988.0,
+    308.0
+   ],
+   "core_wh_area": [
+    15,
+    19,
+    107
+   ],
+   "peak_distance": 15.4
+  },
+  {
+   "audited_name": "p10-m145-X0",
+   "audit_peak": [
+    1344,
+    349
+   ],
+   "new_candidate_id": "F20",
+   "new_measure": 145,
+   "new_peak": [
+    1344.0,
+    349.0
+   ],
+   "core_wh_area": [
+    15,
+    20,
+    109
+   ],
+   "peak_distance": 15.59
+  },
+  {
+   "audited_name": "p10-m145-X1",
+   "audit_peak": [
+    1846,
+    311
+   ],
+   "new_candidate_id": "F21",
+   "new_measure": 145,
+   "new_peak": [
+    1846.0,
+    311.0
+   ],
+   "core_wh_area": [
+    15,
+    20,
+    140
+   ],
+   "peak_distance": 15.59
+  },
+  {
+   "audited_name": "p10-m146-X0",
+   "audit_peak": [
+    78,
+    34
+   ],
+   "new_candidate_id": "F5",
+   "new_measure": 146,
+   "new_peak": [
+    78.0,
+    34.0
+   ],
+   "core_wh_area": [
+    21,
+    13,
+    118
+   ],
+   "peak_distance": 15.59
+  },
+  {
+   "audited_name": "p10-m146-X1",
+   "audit_peak": [
+    82,
+    162
+   ],
+   "new_candidate_id": "F4",
+   "new_measure": 146,
+   "new_peak": [
+    82.0,
+    162.0
+   ],
+   "core_wh_area": [
+    13,
+    18,
+    156
+   ],
+   "peak_distance": 17.18
+  }
+ ],
+ "stem_joined_automatic": [
+  {
+   "measure": 143,
+   "candidate_id": "F23",
+   "pitch": "G5",
+   "matched_cost": 0.0304,
+   "kind_reported": "filled"
+  },
+  {
+   "measure": 143,
+   "candidate_id": "F19",
+   "pitch": "B5",
+   "matched_cost": 0.5895,
+   "kind_reported": "filled"
+  },
+  {
+   "measure": 146,
+   "candidate_id": "F5",
+   "pitch": "B6",
+   "matched_cost": 0.0467,
+   "kind_reported": "filled"
+  },
+  {
+   "measure": 146,
+   "candidate_id": "F4",
+   "pitch": "Bb5",
+   "matched_cost": 0.1818,
+   "kind_reported": "filled"
+  }
+ ],
+ "stem_joined_unclaimed": [
+  {
+   "measure": 144,
+   "candidate_id": "F18",
+   "peak": [
+    988.0,
+    308.0
+   ]
+  },
+  {
+   "measure": 145,
+   "candidate_id": "F20",
+   "peak": [
+    1344.0,
+    349.0
+   ]
+  },
+  {
+   "measure": 145,
+   "candidate_id": "F21",
+   "peak": [
+    1846.0,
+    311.0
+   ]
+  }
+ ],
+ "tiny_candidates_after_rim_guard": [
+  {
+   "measure": 139,
+   "candidate_id": "F35",
+   "cx": 144.0,
+   "cy": 172.0,
+   "head_pitch": null
+  }
+ ],
+ "f176_removed_from_candidates_and_notes": true,
+ "limitation": "Diagnostic replay of frozen p10 r2 views on the same preprocessed images with current shape v2 (includes D-039 and D-041 fixes). No new model call; frozen r2/scorecards/history remain unchanged."
+}

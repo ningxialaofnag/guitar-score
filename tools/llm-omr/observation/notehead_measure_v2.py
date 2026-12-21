@@ -15,7 +15,10 @@ responses, but measures shape independently of the model's kind label:
 
 * filled noteheads are compact thick ink cores found by the distance
   transform.  Two touching printed heads retain separate local maxima;
-  thin staff lines, stems and beams do not produce a core;
+  thin staff lines, stems and beams do not produce a core.  A diamond whose
+  core joins its stem is accepted separately only when the merged core
+  retains the bounded elongated geometry of a notehead (not a round clef
+  loop), and a low tiny peak on an already-detected hollow rim is duplicate;
 * hollow noteheads are compact, ellipse-like white interiors surrounded by
   ink.  Irregular negative space enclosed by a stem, staff line and a
   neighbouring head is rejected;
@@ -44,6 +47,12 @@ import numpy as np
 TINY_FILLED_PEAK_MIN = 9.5
 NORMAL_FILLED_PEAK_MIN = 17.5
 DIAMOND_PEAK_MIN = 14.0
+STEM_JOINED_DIAMOND_PEAK_MAX = 18.0
+STEM_JOINED_DIAMOND_MIN_CORE_SIDE = 12
+STEM_JOINED_DIAMOND_MAX_CORE_SIDE = 24
+STEM_JOINED_DIAMOND_MIN_LONG_SIDE = 18
+STEM_JOINED_DIAMOND_MAX_AREA = 180.0
+TINY_HOLLOW_RIM_MARGIN = 3.0
 HOLLOW_MAX_ELLIPSE_RMS = 0.12
 HOLLOW_PAIR_MIN_AREA = 190.0
 SAFE_MIN_STAFF_POSITION = -8
@@ -280,7 +289,32 @@ def filled_core_candidates_v2(
             and 9 <= height <= 12
             and 70 <= area <= 110
         )
-        if not (is_normal or is_diamond or is_tiny):
+        # A filled diamond whose thick core merges into its stem extends the
+        # old compact 15..20 x 13..17 core box.  Accept a separate, bounded
+        # "stem-joined diamond" class only when the joined core elongates one
+        # side beyond the compact box (long side >=18) while both sides stay
+        # in 12..24 and area <=180.  This excludes the round clef loops at the
+        # left margin (their long side is only 15..17), without relaxing the
+        # existing normal/diamond/tiny thresholds.
+        is_stem_joined_diamond = (
+            not is_normal
+            and not is_diamond
+            and not is_tiny
+            and DIAMOND_PEAK_MIN <= peak < STEM_JOINED_DIAMOND_PEAK_MAX
+            and (
+                STEM_JOINED_DIAMOND_MIN_CORE_SIDE
+                <= width
+                <= STEM_JOINED_DIAMOND_MAX_CORE_SIDE
+            )
+            and (
+                STEM_JOINED_DIAMOND_MIN_CORE_SIDE
+                <= height
+                <= STEM_JOINED_DIAMOND_MAX_CORE_SIDE
+            )
+            and max(width, height) >= STEM_JOINED_DIAMOND_MIN_LONG_SIDE
+            and 100 <= area <= STEM_JOINED_DIAMOND_MAX_AREA
+        )
+        if not (is_normal or is_diamond or is_tiny or is_stem_joined_diamond):
             continue
         source = (
             "normal_distance_peak"
@@ -288,6 +322,8 @@ def filled_core_candidates_v2(
             else "diamond_core"
             if is_diamond
             else "tiny_distance_peak"
+            if is_tiny
+            else "stem_joined_diamond_core"
         )
         candidates.append(
             {
@@ -320,7 +356,25 @@ def shape_candidates(
     for index, candidate in enumerate(hollow):
         candidate["id"] = f"H{index}"
         candidate["kind"] = "hollow"
-    return filled + hollow
+    # A low-peak tiny filled candidate that lies on the dark rim of an
+    # already-detected hollow head is a duplicate fragment, not a new head
+    # (p10 m137 F176 on H4).  Keep genuinely separate tiny grace heads.
+    filtered_filled = []
+    for candidate in filled:
+        duplicate_tiny = False
+        if candidate.get("shape_source") == "tiny_distance_peak":
+            for hollow_candidate in hollow:
+                if (
+                    abs(candidate["cx"] - hollow_candidate["cx"])
+                    <= hollow_candidate["w"] / 2.0 + TINY_HOLLOW_RIM_MARGIN
+                    and abs(candidate["cy"] - hollow_candidate["cy"])
+                    <= hollow_candidate["h"] / 2.0 + TINY_HOLLOW_RIM_MARGIN
+                ):
+                    duplicate_tiny = True
+                    break
+        if not duplicate_tiny:
+            filtered_filled.append(candidate)
+    return filtered_filled + hollow
 
 
 def is_candidate_only_wide_hollow(candidate: dict[str, Any]) -> bool:

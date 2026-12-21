@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 sys.path.insert(0, str(ROOT / "tools/llm-omr/observation"))
 
+import notehead_measure_v2 as notehead_v2  # noqa: E402
 from notehead_measure_v2 import measure_shape_first_v2  # noqa: E402
 
 
@@ -27,6 +28,35 @@ FILES = {
 
 def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _pre_d041_shape_candidates(
+    image,
+    *,
+    pair_min_area: float = notehead_v2.HOLLOW_PAIR_MIN_AREA,
+    normal_filled_peak_min: float = notehead_v2.NORMAL_FILLED_PEAK_MIN,
+):
+    """The frozen pre-D041 inventory, reconstructed for this isolated check.
+
+    D-041 later added stem_joined_diamond_core and removed hollow-rim tiny
+    candidates.  This script measures only the D-039 association change, so
+    it replays the shape inventory that existed when D-039's baselines were
+    frozen: the two D-041-only transformations are undone on the candidate
+    list without touching any frozen file.
+    """
+    filled = notehead_v2.filled_core_candidates_v2(
+        image, normal_peak_min=normal_filled_peak_min
+    )
+    filled = [
+        c for c in filled if c.get("shape_source") != "stem_joined_diamond_core"
+    ]
+    hollow = notehead_v2.hollow_hole_candidates_v2(
+        image, pair_min_area=pair_min_area
+    )
+    for index, candidate in enumerate(hollow):
+        candidate["id"] = f"H{index}"
+        candidate["kind"] = "hollow"
+    return filled + hollow
 
 
 def replay(path: Path) -> list[dict]:
@@ -162,6 +192,15 @@ def auto_cross_kind(records: list[dict]) -> list[dict]:
 
 
 def main() -> None:
+    original_shape_candidates = notehead_v2.shape_candidates
+    notehead_v2.shape_candidates = _pre_d041_shape_candidates
+    try:
+        main_with_pre_d041_inventory()
+    finally:
+        notehead_v2.shape_candidates = original_shape_candidates
+
+
+def main_with_pre_d041_inventory() -> None:
     old08 = read_json(EVIDENCE / FILES["p08p09_r2"])["records"]
     new08 = replay(EVIDENCE / FILES["p08p09_r2"])
     old10 = read_json(EVIDENCE / FILES["p10_r2"])["records"]

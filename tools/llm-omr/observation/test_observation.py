@@ -311,6 +311,26 @@ class ShapeFirstMeasurementV2Test(unittest.TestCase):
         crop_top, crop_bottom = music_vertical_crop(full, top, bottom)
         return full[crop_top:crop_bottom]
 
+    @staticmethod
+    def _p10_v2_measure_image(measure: int) -> np.ndarray:
+        saved = json.loads(
+            (
+                ROOT
+                / "docs/quality/evidence/R213/observation-first-adjacent-p10-r2-key-aware-replay/prediction.json"
+            ).read_text(encoding="utf-8")
+        )
+        row = next(r for r in saved["records"] if int(r["measure"]) == measure)
+        system = int(row["system"])
+        left, top, right, bottom = map(int, row["source_rect_in_system"])
+        image = cv2.imread(
+            str(
+                ROOT
+                / f"docs/quality/evidence/R213/runs/p10/preprocess/p10-system-{system:02d}.png"
+            ),
+            cv2.IMREAD_GRAYSCALE,
+        )[top:bottom, left:right]
+        return image
+
     def test_filled_core_wins_even_when_model_calls_it_hollow(self):
         image = np.full((320, 360), 255, dtype=np.uint8)
         cv2.ellipse(image, (180, 150), (33, 19), 0, 0, 360, 0, -1)
@@ -383,6 +403,105 @@ class ShapeFirstMeasurementV2Test(unittest.TestCase):
             [hollow_report], narrow_gap, 100, 100, dummy_cost=4.0
         )
         self.assertEqual(assigned[0]["candidate_id"], "H1")
+
+    def test_d041_stem_joined_diamonds_are_detected_on_frozen_p10(self):
+        expected = {
+            143: {(1256, 272, 16, 19, 111), (953, 309, 17, 19, 122)},
+            144: {(988, 308, 15, 19, 107)},
+            145: {(1344, 349, 15, 20, 109), (1846, 311, 15, 20, 140)},
+            146: {(82, 162, 13, 18, 156), (78, 34, 21, 13, 118)},
+        }
+        for measure, wanted in expected.items():
+            image = self._p10_v2_measure_image(measure)
+            candidates = shape_candidates(image, normal_filled_peak_min=17.0)
+            got = {
+                (
+                    round(c["cx"]),
+                    round(c["cy"]),
+                    int(c["core_w"]),
+                    int(c["core_h"]),
+                    int(c["core_area"]),
+                )
+                for c in candidates
+                if c.get("shape_source") == "stem_joined_diamond_core"
+            }
+            self.assertEqual(got, wanted, measure)
+        # The similar-sized round clef loops at the left of several systems
+        # are not stem-joined diamonds and must not enter.
+        for measure, x, y in [
+            (135, 102, 487), (137, 107, 414), (139, 112, 413),
+            (141, 111, 427), (143, 109, 522), (145, 102, 563),
+        ]:
+            candidates = shape_candidates(
+                self._p10_v2_measure_image(measure), normal_filled_peak_min=17.0
+            )
+            self.assertFalse(
+                any(
+                    c.get("shape_source") == "stem_joined_diamond_core"
+                    and abs(c["cx"] - x) <= 2
+                    and abs(c["cy"] - y) <= 2
+                    for c in candidates
+                ),
+                (measure, x, y),
+            )
+
+    def test_d041_rim_tiny_duplicate_is_removed_but_genuine_tiny_graces_remain(self):
+        # D-041: F176 sits on the dark rim of hollow H4 (G3) in m137.
+        image = self._p10_v2_measure_image(137)
+        candidates = shape_candidates(image, normal_filled_peak_min=17.0)
+        self.assertFalse(
+            any(
+                c.get("shape_source") == "tiny_distance_peak"
+                and abs(c["cx"] - 345) <= 2
+                and abs(c["cy"] - 455) <= 2
+                for c in candidates
+            )
+        )
+        # A real tiny filled head (m139 F35) not on a hollow rim survives;
+        # two more unobserved rim duplicates (m139 F192, m143 F212) go too.
+        m139 = shape_candidates(
+            self._p10_v2_measure_image(139), normal_filled_peak_min=17.0
+        )
+        self.assertTrue(
+            any(
+                c.get("shape_source") == "tiny_distance_peak"
+                and abs(c["cx"] - 144) <= 2
+                and abs(c["cy"] - 172) <= 2
+                for c in m139
+            )
+        )
+        self.assertFalse(
+            any(
+                c.get("shape_source") == "tiny_distance_peak"
+                and abs(c["cx"] - 352) <= 2
+                and abs(c["cy"] - 452) <= 2
+                for c in m139
+            )
+        )
+        self.assertFalse(
+            any(
+                c.get("shape_source") == "tiny_distance_peak"
+                and abs(c["cx"] - 345) <= 2
+                and abs(c["cy"] - 563) <= 2
+                for c in shape_candidates(
+                    self._p10_v2_measure_image(143),
+                    normal_filled_peak_min=17.0,
+                )
+            )
+        )
+        # The two genuine p01 tiny grace heads F7 are away from hollow rims
+        # and remain in shape_candidates.
+        for measure, x, y in [(9, 336, 50), (11, 315, 107)]:
+            p01 = shape_candidates(self._measure_image(measure))
+            self.assertTrue(
+                any(
+                    c.get("shape_source") == "tiny_distance_peak"
+                    and abs(c["cx"] - x) <= 2
+                    and abs(c["cy"] - y) <= 2
+                    for c in p01
+                ),
+                measure,
+            )
 
     def test_touching_stacked_filled_heads_keep_two_cores(self):
         image = np.full((360, 360), 255, dtype=np.uint8)
@@ -2089,6 +2208,58 @@ class D039CrossKindAssociationTest(unittest.TestCase):
         )
         self.assertEqual(data["preserved_p01_r12_cross_kind"]["count"], 6)
         self.assertTrue(data["preserved_p01_r12_cross_kind"]["all_wide"])
+
+
+class D041DetectorRecheckTest(unittest.TestCase):
+    def test_d041_frozen_recheck_has_seven_diamonds_and_one_remaining_wrong_spelling(self):
+        path = (
+            ROOT
+            / "docs/quality/evidence/R213/p04c-d041-diamond-core-and-rim-tiny/recheck.json"
+        )
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(data["defect"], "D-041")
+        self.assertEqual(data["new_model_calls"], 0)
+        self.assertEqual(
+            data["before_frozen_r2"],
+            {"truth": 272, "predicted": 254, "exact_matches": 250,
+             "wrong_or_extra": 4, "unmatched_truth": 22},
+        )
+        self.assertEqual(
+            data["after_d039_only"],
+            {"truth": 272, "predicted": 252, "exact_matches": 251,
+             "wrong_or_extra": 1, "unmatched_truth": 21},
+        )
+        self.assertEqual(
+            data["after_d039_plus_d041"],
+            {"truth": 272, "predicted": 255, "exact_matches": 254,
+             "wrong_or_extra": 1, "unmatched_truth": 18},
+        )
+        self.assertEqual(len(data["stem_joined_candidate_mappings"]), 7)
+        self.assertEqual(
+            {m["audited_name"] for m in data["stem_joined_candidate_mappings"]},
+            {
+                "p10-m143-X0", "p10-m143-X1", "p10-m144-X0",
+                "p10-m145-X0", "p10-m145-X1", "p10-m146-X0", "p10-m146-X1",
+            },
+        )
+        self.assertEqual(
+            {(x["measure"], x["candidate_id"], x["pitch"])
+             for x in data["stem_joined_automatic"]},
+            {
+                (143, "F23", "G5"), (143, "F19", "B5"),
+                (146, "F5", "B6"), (146, "F4", "Bb5"),
+            },
+        )
+        self.assertEqual(
+            {(x["measure"], x["candidate_id"]) for x in data["stem_joined_unclaimed"]},
+            {(144, "F18"), (145, "F20"), (145, "F21")},
+        )
+        self.assertEqual(
+            [(x["measure"], x["cx"], x["cy"])
+             for x in data["tiny_candidates_after_rim_guard"]],
+            [(139, 144.0, 172.0)],
+        )
+        self.assertTrue(data["f176_removed_from_candidates_and_notes"])
 
 
 class ObservationStageClosureTest(unittest.TestCase):
