@@ -494,6 +494,56 @@ class ShapeFirstMeasurementV2Test(unittest.TestCase):
             all(row["position_residual_steps"] <= 0.48 for row in evidence_rows)
         )
 
+    def test_local_gapcheck_recovers_four_filled_heads_and_withholds_tight_hollows(self):
+        """Round 4a/4b are supplemental views, not edits to frozen inputs."""
+        root = ROOT / "docs/quality/evidence/R213"
+        r4a = json.loads(
+            (root / "observation-first-p01-off-r4/summary.json").read_text(encoding="utf-8")
+        )
+        r4b = json.loads(
+            (root / "observation-first-p01-off-r4b/summary.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(r4a["model_observation_calls"], 18)
+        self.assertEqual(r4a["physical_unique_truth_summary"]["exact_matches"], 208)
+        self.assertEqual(r4a["physical_unique_truth_summary"]["predicted"], 212)
+        self.assertEqual(r4b["model_observation_calls"], 27)
+        self.assertEqual(r4b["physical_unique_truth_summary"]["exact_matches"], 210)
+        self.assertEqual(r4b["physical_unique_truth_summary"]["predicted"], 214)
+        self.assertEqual(r4b["physical_unique_truth_summary"]["wrong_automatic_or_extra"], 4)
+        self.assertEqual(r4b["xml_truth_summary"]["exact_matches"], 212)
+        records = {
+            row["measure"]: row
+            for row in json.loads(
+                (root / "observation-first-p01-off-r4b/prediction.json").read_text()
+            )["records"]
+        }
+        # Four real filled heads missed by the coarse slices were recovered:
+        # two in the full-height strips, two in the tight minimal-context zoom.
+        self.assertEqual(records[10]["predicted"][0], "D6")
+        self.assertEqual(records[14]["predicted"][:1], ["D6"])
+        self.assertEqual(records[14]["predicted"][3], "D6")
+        self.assertEqual(records[15]["predicted"][2], "B5")
+        # Tight minimal-context hollow readings were clef and glyph loops.
+        # They stay red and never enter the merged prediction.
+        self.assertEqual(records[1]["predicted"].count("G5"), 2)  # true heads only
+        self.assertEqual(records[1]["gapcheck_tight_zoom"]["admitted"], [])
+        for measure, candidate_ids in ((1, {"H1"}), (6, {"H0"}), (12, {"H1"})):
+            self.assertEqual(
+                {x["candidate_id"] for x in records[measure]["gapcheck_tight_zoom"]["withheld_by_shape_rule"]},
+                candidate_ids,
+            )
+            for note in records[measure]["notes"]:
+                if str(note.get("view", "")).startswith("zoom-"):
+                    self.assertIn(note["candidate_id"], {"F0", "F4"})
+        auto_ids = [
+            (m, n["candidate_id"])
+            for m in range(1, 23)
+            for n in records[m]["notes"]
+            if n.get("pitch") and not n.get("uncertain")
+        ]
+        self.assertEqual(len(auto_ids), 144)
+        self.assertEqual(len(set(auto_ids)), len(auto_ids))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

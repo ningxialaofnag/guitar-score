@@ -1,0 +1,540 @@
+{
+ "run": "R213 observation-first p01 off round4 gap-check",
+ "scope": "printed pitched noteheads only; coverage + written pitch",
+ "measurement_version": "shape_first_v2_plus_local_gapcheck",
+ "selection_input": "round3 reports + independent v2 shapes only",
+ "truth_used_for_selection": false,
+ "model": "deepseek-flash",
+ "thinking": "disabled",
+ "max_tokens": 12000,
+ "local_radius_px": 90,
+ "cluster_max_x_gap_px": 90,
+ "already_claimed_head_exclusion_dx_dy_px": [
+  18,
+  15
+ ],
+ "round3_prediction_sha256": "e09dba322e7c66ef5351a7c5ef7599f80e7d184771d316e6a382ebae3724828a",
+ "base_v2_prediction_sha256": "6873cc28a7e0b7725d3441a9b31befc87e385f3d94cc4ddd408aea45f1769b39",
+ "views": [
+  {
+   "view_id": "m01-k01",
+   "measure": 1,
+   "part": 1,
+   "total": 2,
+   "window": [
+    31,
+    234
+   ],
+   "width": 203,
+   "height": 496,
+   "target_candidate_ids": [
+    "H0",
+    "H1",
+    "H2"
+   ],
+   "targets": [
+    {
+     "id": "H0",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 121.06,
+     "cy": 251.45
+    },
+    {
+     "id": "H1",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 135.66,
+     "cy": 128.83
+    },
+    {
+     "id": "H2",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 144.04,
+     "cy": 250.42
+    }
+   ]
+  },
+  {
+   "view_id": "m01-k02",
+   "measure": 1,
+   "part": 2,
+   "total": 2,
+   "window": [
+    507,
+    687
+   ],
+   "width": 180,
+   "height": 496,
+   "target_candidate_ids": [
+    "H7"
+   ],
+   "targets": [
+    {
+     "id": "H7",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 597.43,
+     "cy": 203.67
+    }
+   ]
+  },
+  {
+   "view_id": "m06-k01",
+   "measure": 6,
+   "part": 1,
+   "total": 1,
+   "window": [
+    47,
+    234
+   ],
+   "width": 187,
+   "height": 448,
+   "target_candidate_ids": [
+    "H0",
+    "H1"
+   ],
+   "targets": [
+    {
+     "id": "H0",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 136.56,
+     "cy": 127.24
+    },
+    {
+     "id": "H1",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 144.23,
+     "cy": 249.21
+    }
+   ]
+  },
+  {
+   "view_id": "m10-k01",
+   "measure": 10,
+   "part": 1,
+   "total": 1,
+   "window": [
+    0,
+    165
+   ],
+   "width": 165,
+   "height": 448,
+   "target_candidate_ids": [
+    "F0"
+   ],
+   "targets": [
+    {
+     "id": "F0",
+     "kind": "filled",
+     "shape_source": "normal_distance_peak",
+     "cx": 75.0,
+     "cy": 58.0
+    }
+   ]
+  },
+  {
+   "view_id": "m11-k01",
+   "measure": 11,
+   "part": 1,
+   "total": 1,
+   "window": [
+    0,
+    162
+   ],
+   "width": 162,
+   "height": 448,
+   "target_candidate_ids": [
+    "H0",
+    "H1"
+   ],
+   "targets": [
+    {
+     "id": "H0",
+     "kind": "hollow",
+     "shape_source": "paired_white_lobes",
+     "cx": 71.54,
+     "cy": 222.51
+    },
+    {
+     "id": "H1",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 71.6,
+     "cy": 165.77
+    }
+   ]
+  },
+  {
+   "view_id": "m12-k01",
+   "measure": 12,
+   "part": 1,
+   "total": 2,
+   "window": [
+    34,
+    230
+   ],
+   "width": 196,
+   "height": 499,
+   "target_candidate_ids": [
+    "H0",
+    "H1"
+   ],
+   "targets": [
+    {
+     "id": "H0",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 123.81,
+     "cy": 252.64
+    },
+    {
+     "id": "H1",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 139.53,
+     "cy": 128.4
+    }
+   ]
+  },
+  {
+   "view_id": "m12-k02",
+   "measure": 12,
+   "part": 2,
+   "total": 2,
+   "window": [
+    224,
+    404
+   ],
+   "width": 180,
+   "height": 499,
+   "target_candidate_ids": [
+    "H2"
+   ],
+   "targets": [
+    {
+     "id": "H2",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 313.59,
+     "cy": 242.05
+    }
+   ]
+  },
+  {
+   "view_id": "m14-k01",
+   "measure": 14,
+   "part": 1,
+   "total": 2,
+   "window": [
+    0,
+    169
+   ],
+   "width": 169,
+   "height": 499,
+   "target_candidate_ids": [
+    "F4"
+   ],
+   "targets": [
+    {
+     "id": "F4",
+     "kind": "filled",
+     "shape_source": "normal_distance_peak",
+     "cx": 79.0,
+     "cy": 56.0
+    }
+   ]
+  },
+  {
+   "view_id": "m14-k02",
+   "measure": 14,
+   "part": 2,
+   "total": 2,
+   "window": [
+    158,
+    338
+   ],
+   "width": 180,
+   "height": 499,
+   "target_candidate_ids": [
+    "F2"
+   ],
+   "targets": [
+    {
+     "id": "F2",
+     "kind": "filled",
+     "shape_source": "normal_distance_peak",
+     "cx": 248.0,
+     "cy": 57.0
+    }
+   ]
+  },
+  {
+   "view_id": "m15-k01",
+   "measure": 15,
+   "part": 1,
+   "total": 1,
+   "window": [
+    0,
+    169
+   ],
+   "width": 169,
+   "height": 499,
+   "target_candidate_ids": [
+    "H0",
+    "H3"
+   ],
+   "targets": [
+    {
+     "id": "H0",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 16.65,
+     "cy": 204.4
+    },
+    {
+     "id": "H3",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 78.81,
+     "cy": 91.19
+    }
+   ]
+  },
+  {
+   "view_id": "m17-k01",
+   "measure": 17,
+   "part": 1,
+   "total": 1,
+   "window": [
+    52,
+    232
+   ],
+   "width": 180,
+   "height": 499,
+   "target_candidate_ids": [
+    "H0"
+   ],
+   "targets": [
+    {
+     "id": "H0",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 142.03,
+     "cy": 128.52
+    }
+   ]
+  },
+  {
+   "view_id": "m18-k01",
+   "measure": 18,
+   "part": 1,
+   "total": 2,
+   "window": [
+    305,
+    485
+   ],
+   "width": 180,
+   "height": 499,
+   "target_candidate_ids": [
+    "H0"
+   ],
+   "targets": [
+    {
+     "id": "H0",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 394.88,
+     "cy": 204.19
+    }
+   ]
+  },
+  {
+   "view_id": "m18-k02",
+   "measure": 18,
+   "part": 2,
+   "total": 2,
+   "window": [
+    581,
+    761
+   ],
+   "width": 180,
+   "height": 499,
+   "target_candidate_ids": [
+    "H1"
+   ],
+   "targets": [
+    {
+     "id": "H1",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 670.52,
+     "cy": 203.26
+    }
+   ]
+  },
+  {
+   "view_id": "m19-k01",
+   "measure": 19,
+   "part": 1,
+   "total": 2,
+   "window": [
+    344,
+    524
+   ],
+   "width": 180,
+   "height": 499,
+   "target_candidate_ids": [
+    "H0"
+   ],
+   "targets": [
+    {
+     "id": "H0",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 433.92,
+     "cy": 241.44
+    }
+   ]
+  },
+  {
+   "view_id": "m19-k02",
+   "measure": 19,
+   "part": 2,
+   "total": 2,
+   "window": [
+    622,
+    836
+   ],
+   "width": 214,
+   "height": 499,
+   "target_candidate_ids": [
+    "H1",
+    "H2"
+   ],
+   "targets": [
+    {
+     "id": "H1",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 712.13,
+     "cy": 241.51
+    },
+    {
+     "id": "H2",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 745.66,
+     "cy": 242.19
+    }
+   ]
+  },
+  {
+   "view_id": "m21-k01",
+   "measure": 21,
+   "part": 1,
+   "total": 2,
+   "window": [
+    32,
+    228
+   ],
+   "width": 196,
+   "height": 515,
+   "target_candidate_ids": [
+    "H0",
+    "H1"
+   ],
+   "targets": [
+    {
+     "id": "H0",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 122.34,
+     "cy": 267.33
+    },
+    {
+     "id": "H1",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 138.43,
+     "cy": 144.15
+    }
+   ]
+  },
+  {
+   "view_id": "m21-k02",
+   "measure": 21,
+   "part": 2,
+   "total": 2,
+   "window": [
+    249,
+    437
+   ],
+   "width": 188,
+   "height": 515,
+   "target_candidate_ids": [
+    "H2",
+    "H3"
+   ],
+   "targets": [
+    {
+     "id": "H2",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 339.49,
+     "cy": 295.75
+    },
+    {
+     "id": "H3",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 346.54,
+     "cy": 254.63
+    }
+   ]
+  },
+  {
+   "view_id": "m22-k01",
+   "measure": 22,
+   "part": 1,
+   "total": 1,
+   "window": [
+    536,
+    644
+   ],
+   "width": 108,
+   "height": 515,
+   "target_candidate_ids": [
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "targets": [
+    {
+     "id": "H1",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 626.03,
+     "cy": 255.81
+    },
+    {
+     "id": "H2",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 626.23,
+     "cy": 218.45
+    },
+    {
+     "id": "H3",
+     "kind": "hollow",
+     "shape_source": "single_white_contour",
+     "cx": 626.86,
+     "cy": 180.61
+    }
+   ]
+  }
+ ]
+}

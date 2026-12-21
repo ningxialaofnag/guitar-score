@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "0cbc3f60c343a67bc0ccca5e94766c5e0c52bfba9a458ee6a0118871b068bb99",
+ "image_sha256": "c403cf995f6b581d50a3f7b1d27335226561f32e548bab3288f158dbaf869e77",
+ "response": {
+  "text": "{\"measure\":19,\"part\":2,\"notes\":[]}",
+  "usage": {
+   "input_tokens": 692,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 13,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.612
+ }
+}
