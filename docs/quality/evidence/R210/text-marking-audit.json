@@ -1,0 +1,461 @@
+{
+  "truth": {
+    "title": "Un sueño en la Floresta",
+    "creators": [
+      "Agustín Barrios Mangoré"
+    ],
+    "words": 25,
+    "tremolo": 570,
+    "slur": 4,
+    "tie": 6,
+    "technical": 2,
+    "words_by_page": {
+      "p01": [
+        "Intoduccion",
+        "=G",
+        "=D",
+        "rall.",
+        "a tempo",
+        "pizz.",
+        "poco mas.",
+        "Lento",
+        "trem. sigue"
+      ],
+      "p02": [],
+      "p03": [],
+      "p04": [
+        "rit.",
+        "a tempo"
+      ],
+      "p05": [
+        "Andante",
+        "rit.",
+        "a tempo",
+        "rit.",
+        "a tempo"
+      ],
+      "p06": [
+        "ad lib.",
+        "ràpido",
+        "a tempo",
+        "Lento",
+        "trem. sigue"
+      ],
+      "p07": [
+        "(C traste 20)*"
+      ],
+      "p08": [
+        "* Barrios had on his guitar one more fret and could play the high C on 20th fret. \n",
+        "Those who can not reach this high C can use the A note on 17th fret instead.\n",
+        ""
+      ],
+      "p09": [],
+      "p10": []
+    }
+  },
+  "candidates": {
+    "homr": {
+      "words_output": 0,
+      "words_exact_hits_by_page": 0,
+      "counts": {
+        "tremolo": 0,
+        "slur": 4,
+        "tie": 62,
+        "tuplet": 842,
+        "technical": 0,
+        "dynamics": 0,
+        "harmony": 0,
+        "fingering": 0
+      },
+      "pages": {
+        "p01": {
+          "words": [],
+          "title": "Un Sueño en la Floresta",
+          "credits": [],
+          "creators": []
+        },
+        "p02": {
+          "words": [],
+          "title": "0# 26",
+          "credits": [],
+          "creators": []
+        },
+        "p03": {
+          "words": [],
+          "title": "3",
+          "credits": [],
+          "creators": []
+        },
+        "p04": {
+          "words": [],
+          "title": "eIV",
+          "credits": [],
+          "creators": []
+        },
+        "p05": {
+          "words": [],
+          "title": "XII",
+          "credits": [],
+          "creators": []
+        },
+        "p06": {
+          "words": [],
+          "title": "4",
+          "credits": [],
+          "creators": []
+        },
+        "p07": {
+          "words": [],
+          "title": "C VIII-",
+          "credits": [],
+          "creators": []
+        },
+        "p08": {
+          "words": [],
+          "title": "2",
+          "credits": [],
+          "creators": []
+        },
+        "p09": {
+          "words": [],
+          "title": "C VII-",
+          "credits": [],
+          "creators": []
+        },
+        "p10": {
+          "words": [],
+          "title": "用用",
+          "credits": [],
+          "creators": []
+        }
+      }
+    },
+    "audiveris": {
+      "words_output": 0,
+      "words_exact_hits_by_page": 0,
+      "counts": {
+        "tremolo": 0,
+        "slur": 43,
+        "tie": 46,
+        "tuplet": 117,
+        "technical": 0,
+        "dynamics": 8,
+        "harmony": 0,
+        "fingering": 0
+      },
+      "pages": {
+        "p01": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p02": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p03": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p04": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p05": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p06": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p07": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p08": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p09": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p10": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        }
+      }
+    },
+    "dolce": {
+      "words_output": 2,
+      "words_exact_hits_by_page": 0,
+      "counts": {
+        "tremolo": 0,
+        "slur": 10,
+        "tie": 26,
+        "tuplet": 0,
+        "technical": 0,
+        "dynamics": 0,
+        "harmony": 0,
+        "fingering": 0
+      },
+      "pages": {
+        "p01": {
+          "words": [
+            "Pizz.---."
+          ],
+          "title": "Un Sueño en la Floresta",
+          "credits": [
+            "Un Sueño en la Floresta",
+            "Agustín Barrios Mangoré",
+            "Copyright controlled",
+            "5inG",
+            "6inD"
+          ],
+          "creators": []
+        },
+        "p02": {
+          "words": [],
+          "title": "用用",
+          "credits": [
+            "用用"
+          ],
+          "creators": []
+        },
+        "p03": {
+          "words": [],
+          "title": "p03",
+          "credits": [],
+          "creators": []
+        },
+        "p04": {
+          "words": [
+            "rit.-----------"
+          ],
+          "title": "p04",
+          "credits": [],
+          "creators": []
+        },
+        "p05": {
+          "words": [],
+          "title": "XII",
+          "credits": [
+            "XII"
+          ],
+          "creators": []
+        },
+        "p06": {
+          "words": [],
+          "title": "p06",
+          "credits": [],
+          "creators": []
+        },
+        "p07": {
+          "words": [],
+          "title": "p07",
+          "credits": [],
+          "creators": []
+        },
+        "p08": {
+          "words": [],
+          "title": "苏制用用",
+          "credits": [
+            "苏制用用"
+          ],
+          "creators": []
+        },
+        "p09": {
+          "words": [],
+          "title": "可",
+          "credits": [
+            "可"
+          ],
+          "creators": []
+        },
+        "p10": {
+          "words": [],
+          "title": "p10",
+          "credits": [],
+          "creators": []
+        }
+      }
+    },
+    "copisteria": {
+      "words_output": 0,
+      "words_exact_hits_by_page": 0,
+      "counts": {
+        "tremolo": 0,
+        "slur": 12,
+        "tie": 62,
+        "tuplet": 100,
+        "technical": 0,
+        "dynamics": 0,
+        "harmony": 0,
+        "fingering": 0
+      },
+      "pages": {
+        "p01": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p02": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p03": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p04": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p05": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p06": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p07": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p08": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p09": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        },
+        "p10": {
+          "words": [],
+          "title": null,
+          "credits": [],
+          "creators": []
+        }
+      }
+    },
+    "score-reader": {
+      "words_output": 3,
+      "words_exact_hits_by_page": 1,
+      "counts": {
+        "tremolo": 1,
+        "slur": 10,
+        "tie": 118,
+        "tuplet": 20,
+        "technical": 3,
+        "dynamics": 0,
+        "harmony": 0,
+        "fingering": 2
+      },
+      "pages": {
+        "p01": {
+          "words": [],
+          "title": "p01.png",
+          "credits": [],
+          "creators": []
+        },
+        "p02": {
+          "words": [],
+          "title": "p02.png",
+          "credits": [],
+          "creators": []
+        },
+        "p03": {
+          "words": [],
+          "title": "p03.png",
+          "credits": [],
+          "creators": []
+        },
+        "p04": {
+          "words": [
+            "rit.",
+            "rit."
+          ],
+          "title": "p04.png",
+          "credits": [],
+          "creators": []
+        },
+        "p05": {
+          "words": [],
+          "title": "p05.png",
+          "credits": [],
+          "creators": []
+        },
+        "p06": {
+          "words": [],
+          "title": "p06.png",
+          "credits": [],
+          "creators": []
+        },
+        "p07": {
+          "words": [],
+          "title": "p07.png",
+          "credits": [],
+          "creators": []
+        },
+        "p08": {
+          "words": [],
+          "title": "p08.png",
+          "credits": [],
+          "creators": []
+        },
+        "p09": {
+          "words": [],
+          "title": "p09.png",
+          "credits": [],
+          "creators": []
+        },
+        "p10": {
+          "words": [
+            "rall."
+          ],
+          "title": "p10.png",
+          "credits": [],
+          "creators": []
+        }
+      }
+    }
+  }
+}

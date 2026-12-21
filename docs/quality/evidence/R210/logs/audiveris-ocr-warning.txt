@@ -1,0 +1,2 @@
+WARN  []                 Languages 142  | *** No installed OCR languages ***
+INFO  [p01]                   OcrUtil 106  | Missing support for 'eng' language(s)
