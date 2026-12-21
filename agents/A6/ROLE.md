@@ -10,6 +10,8 @@
 - `core/recognition/`
 - `skills/score-image-prep/`
 - `tools/recognition-cli/`
+- `core/llmomr/`
+- `tools/llm-omr/`
 - `core/omr/`
 - `feature-ocr/`
 - `tools/omr-corpus/`

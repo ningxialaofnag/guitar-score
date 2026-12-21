@@ -117,7 +117,7 @@ roles:
     # 2026-12-22 用户批准启动 v2.1 大模型识谱链路。
     # 新链路写 core/recognition、skills/score-image-prep、tools/recognition-cli；
     # core/omr 旧链路只读保留到新链路过验收后由 V21-504 移除。
-    write: [core/recognition/, skills/score-image-prep/, tools/recognition-cli/, core/omr/, feature-ocr/, tools/omr-corpus/, docs/handoff/]
+    write: [core/recognition/, skills/score-image-prep/, tools/recognition-cli/, core/llmomr/, tools/llm-omr/, core/omr/, feature-ocr/, tools/omr-corpus/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不识别/不采用原图 TAB（六线谱只由算法生成）

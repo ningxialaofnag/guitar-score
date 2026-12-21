@@ -15,7 +15,7 @@
 | V21-002 | 识别契约 `PageManifest/LineResult/Violation/RecognitionEvidence` | `contracts/recognition/*.schema.json` + 校验脚本 | draft 2020-12 校验通过、必填/枚举/版本/坐标字段有哨兵测试；不改旧 contracts 字段 | V21-001 | 待开 |
 | V21-003 | `:core:recognition` KMP 模块骨架与五函数接口 | `settings.gradle.kts`、`core/recognition/build.gradle.kts`、common 源码与测试 | `:core:recognition:jvmTest` 通过；`checkCoreDependencies` 通过；ios arm64/sim 至少编译一次 | V21-002 | 已完成（10 项单测；jvm + iosArm64 + iosSimulatorArm64 通过） |
 | V21-004 | 回放基准与证据哈希基础 | `tools/recognition-cli` 或测试 fixture 加载器 | 同输入同哈希、可复现，不写产品库 | V21-003 | 待开 |
-| V21-011 | 过渡期产品模型网关：`protocol=anthropic|openai`、OpenAI 兼容 `/chat/completions`（GLM / 豆包等）、Bearer 认证、`extra_body` 供应商参数 | `core/llmomr` 传输/配置解析 + 单测 + 用户配置说明 | 现有 App 配置文件不换代码即可选协议；不泄露 token；解析/错误/响应 usage 测试通过 | V21-001 | 本轮开工 |
+| V21-011 | 过渡期产品模型网关：`protocol=anthropic / openai`、OpenAI 兼容 `/chat/completions`（GLM / 豆包等）、Bearer 认证、`extra_body` 供应商参数 | `core/llmomr` 传输/配置解析 + 单测 + 用户配置说明 | 现有 App 配置文件不换代码即可选协议；不泄露 token；解析/错误/响应 usage 测试通过 | V21-001 | 代码完成：5 项传输单测 + 4 项配置解析测试通过；CLI/App JVM 编译通过。**未真实联网调用 GLM/豆包**（无密钥），待用户填入配置后实测 |
 | V21-012 | 应用内模型配置入口（当前识别模型/端点/密钥/档位；密钥只存本机安全存储或应用私有文件） | 设置页/模型配置页 + 文档 | 真实页面可填、可保存、可切换、可测试连接；不把密钥写日志/证据；不要求用户自己改应用私有目录 | V21-011 | 待开 |
 
 ### P1 · S1 修图技能与纯 KMP 预处理
@@ -55,5 +55,6 @@
 ## 当前进度（每轮收尾更新）
 
 - 2026-12-22 07:17 · 用户批准启动；V21-001 手册与计划落盘。
-- 2026-12-22 07:21 · V21-002 契约与校验通过并盖章；V21-003 模块骨架 + 10 项单测 + jvm/iosArm64/iosSimulatorArm64 编译通过。按用户「先产品成型、模型可配置」新增 V21-011/012；下一步 V21-011 网关 → V21-012 配置入口 → S1/S2/S4 垂直贯通。
+- 2026-12-22 07:21 · V21-002 契约与校验通过并盖章；V21-003 模块骨架 + 10 项单测 + jvm/iosArm64/iosSimulatorArm64 编译通过。按用户「先产品成型、模型可配置」新增 V21-011/012。
+- 2026-12-22 07:24 · V21-011 模型网关代码完成：OpenAI 兼容传输 + App/CLI 协议选择 + `extra_body`/`send_reasoning_effort`；单测与 JVM 编译通过，配置模板见 `MODEL-PROVIDERS.md`。未做真实供应商联网测试。下一步 V21-012 应用内配置页 → S1/S2/S4 垂直贯通。
 - 不变边界：未切换产品识别、未删除旧 OMR/homr、未向外部发送新的开发总结、未把 r218 99.62% 写成 K1–K6 验收。
