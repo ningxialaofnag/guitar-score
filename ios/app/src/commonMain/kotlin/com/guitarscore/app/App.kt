@@ -264,6 +264,8 @@ object LaunchArguments {
 
     /** 调试/验收：启动即打开「设置」页（无头模拟器截图验收用）。 */
     const val SETTINGS_FLAG = "--settings"
+    /** 调试/验收：启动即打开「设置 → 识别模型与 API Key」页（无头模拟器截图验收用）。 */
+    const val MODEL_CONFIG_FLAG = "--model-config"
 
     /** 调试/验收：`--annotation-level <full|performance|minimal|none>` 指定谱面标注层级。 */
     const val ANNOTATION_LEVEL_FLAG = "--annotation-level"
@@ -376,6 +378,8 @@ object LaunchArguments {
 
     /** 调试/验收用：`--settings` 启动直接进设置页。 */
     fun parseSettings(args: List<String>): Boolean = SETTINGS_FLAG in args
+    /** 调试/验收用：`--model-config` 启动直接进识别模型配置页（同时保留设置为其返回页）。 */
+    fun parseModelConfig(args: List<String>): Boolean = MODEL_CONFIG_FLAG in args
 
     /**
      * 调试/验收用：`--annotation-level <full|performance|minimal|none>`。
@@ -483,6 +487,7 @@ fun GuitarScoreApp(
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
     initialSettings: Boolean = false,
+    initialModelConfig: Boolean = false,
     initialAnnotationLevel: AnnotationLevel? = null,
     initialAbout: Boolean = false,
     initialTuner: Boolean = false,
@@ -522,6 +527,7 @@ fun GuitarScoreApp(
             initialScanDemo = initialScanDemo,
             initialOriginalDemo = initialOriginalDemo,
             initialSettings = initialSettings,
+            initialModelConfig = initialModelConfig,
             initialAnnotationLevel = initialAnnotationLevel,
             initialAbout = initialAbout,
             initialTuner = initialTuner,
@@ -566,6 +572,7 @@ private fun GuitarScoreAppContent(
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
     initialSettings: Boolean = false,
+    initialModelConfig: Boolean = false,
     initialAnnotationLevel: AnnotationLevel? = null,
     initialAbout: Boolean = false,
     initialTuner: Boolean = false,
@@ -630,7 +637,7 @@ private fun GuitarScoreAppContent(
     }
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
-    var showModelConfig by remember { mutableStateOf(false) }
+    var showModelConfig by remember { mutableStateOf(initialModelConfig) }
     LaunchedEffect(showSettings) {
         // 从曲库重新进入设置从开头看；设置 → 关于 → 返回时 showSettings 不变，不回顶。
         if (showSettings) settingsScrollState.scrollTo(0)

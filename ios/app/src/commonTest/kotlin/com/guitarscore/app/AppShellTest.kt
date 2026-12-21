@@ -116,6 +116,8 @@ class LaunchArgumentsTest {
     fun parses_settings_and_about_flags() {
         assertTrue(LaunchArguments.parseSettings(listOf("--settings")))
         assertTrue(!LaunchArguments.parseSettings(emptyList()))
+        assertTrue(LaunchArguments.parseModelConfig(listOf("--model-config")))
+        assertTrue(!LaunchArguments.parseModelConfig(emptyList()))
         assertTrue(LaunchArguments.parseAbout(listOf("--about")))
         assertTrue(!LaunchArguments.parseAbout(listOf("--settings")))
         assertTrue(!LaunchArguments.parseAbout(emptyList()))
