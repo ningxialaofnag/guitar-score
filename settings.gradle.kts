@@ -66,6 +66,10 @@ include(":tools:score-lint")
 // 大模型识谱主链路的可执行入口（纯 JVM 装配层；产品 iOS/Android 共用 :core:llmomr）。
 include(":tools:llm-omr")
 
+// v2.1 识别新链路的纯 JVM 宿主入口：解码 PDF/PNG/JPEG，调用 :core:recognition 的纯 KMP S1。
+// 平台能力（PDF 渲染、图片解码、文件写回）只允许在这里，不进入 core/recognition。
+include(":tools:recognition-cli")
+
 // T-0507：真实 ONNX Runtime 的 JVM 侧适配器与真实模型端到端验证（纯 JVM 验证模块，
 // 不是业务模块；core/ 必须零平台依赖，所以 onnxruntime 依赖只在这里出现）。
 include(":tools:omr-onnx")

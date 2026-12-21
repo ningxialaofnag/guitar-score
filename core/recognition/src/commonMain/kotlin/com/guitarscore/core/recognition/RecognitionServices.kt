@@ -29,6 +29,8 @@ data class PreprocessOutcome(
     val manifest: PageManifest,
     /** key = systemId / cropRef; values are lossless derived crops. */
     val crops: Map<String, GrayPage>,
+    /** key = systemId; value is exactly the PNG whose SHA-256 is manifest.cropSha256. */
+    val cropPngs: Map<String, ByteArray> = emptyMap(),
 )
 
 /** S1：纯代码，不调模型。 */

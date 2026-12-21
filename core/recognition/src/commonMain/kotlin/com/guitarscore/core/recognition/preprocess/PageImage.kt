@@ -37,4 +37,18 @@ data class PreprocessConfig(
     val systemPaddingPx: Int = 28,
     val minLineSpacingPx: Double = 6.0,
     val maxLineSpacingPx: Double = 40.0,
+    /** 以下为 S1-0.1 初始阈值；必须先由 S1-CALIBRATION 的 A/B 实测修订，不能当作已标定结论。 */
+    val minPageWidthPx: Int = 600,
+    val minPageHeightPx: Int = 800,
+    val minMeanLuminance: Double = 40.0,
+    val minContrastRange: Int = 28,
+    val blankContrastRange: Int = 3,
+    val minSharpnessVariance: Double = 40.0,
+    val staffRowInkCoverage: Double = 0.12,
+    val staffGapToleranceRatio: Double = 0.18,
+    val horizontalPaddingPx: Int = 28,
+    val angleSearchMaxDeg: Double = 3.0,
+    val angleCoarseStepDeg: Double = 0.08,
+    val angleFineStepDeg: Double = 0.02,
+    val angleFinalStepDeg: Double = 0.005,
 )
