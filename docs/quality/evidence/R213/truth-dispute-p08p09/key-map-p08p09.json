@@ -1,0 +1,28 @@
+{
+ "system_key_map": {
+  "p08": [
+   -2,
+   -2,
+   -2,
+   1,
+   1,
+   1
+  ],
+  "p09": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "measure_key_map": {
+  "p08": {
+   "115": -2,
+   "116": 1,
+   "117": 1
+  }
+ },
+ "basis": "Image-only printed clef-following signatures: p08 systems 1-3 start with two flats (Bb,Eb); m115 remains two flats; after double bar before m116 printed naturals cancel Bb/Eb and F# is introduced, so m116 and systems4-6 use one sharp. p09 all six systems one sharp. r1 record numbering still has D-038 false splits: old116 and old117 are both inside physical m116 and both get +1."
+}

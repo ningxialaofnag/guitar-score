@@ -1596,5 +1596,68 @@ class NextAdjacentResidualRecoveryTest(unittest.TestCase):
         )
 
 
+class NextAdjacentP08P09TruthReindexTest(unittest.TestCase):
+    def _read(self, relative: str):
+        return json.loads((ROOT / relative).read_text(encoding="utf-8"))
+
+    def test_independent_truth_has_24_per_measure_and_576_total(self):
+        overlay = self._read(
+            "docs/quality/evidence/R213/truth-dispute-p08p09/print-literal-p08p09.json"
+        )
+        physical = overlay["physical_by_measure"]
+        self.assertEqual(sorted(map(int, physical)), list(range(111, 135)))
+        self.assertEqual(sum(map(len, physical.values())), 576)
+        self.assertEqual([len(physical[str(i)]) for i in range(111, 123)], [24] * 12)
+        self.assertEqual([len(physical[str(i)]) for i in range(123, 135)], [24] * 12)
+        self.assertNotIn("135", physical)
+        self.assertNotIn("136", physical)
+
+    def test_key_aware_replay_and_false_split_remap(self):
+        r1 = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r1/prediction.json"
+        )
+        r2 = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r2-key-aware-replay/prediction.json"
+        )
+        self.assertEqual(len(r1["records"]), 26)
+        self.assertEqual(len(r2["records"]), 26)
+        self.assertEqual(sum(len(r["predicted"]) for r in r2["records"]), 549)
+        by = {(r["page"], int(r["measure"])): r for r in r2["records"]}
+        # p08 system3 starts with two flats; printed natural/sharp changes
+        # make m116 onward one sharp.  Old116+117 are both inside m116.
+        self.assertEqual(by[("p08", 115)]["key_fifths"], -2)
+        self.assertEqual(by[("p08", 116)]["key_fifths"], 1)
+        self.assertEqual(by[("p08", 117)]["key_fifths"], 1)
+        self.assertTrue(all(by[("p09", m)]["key_fifths"] == 1 for m in range(124, 137)))
+        reindexed = self._read(
+            "docs/quality/evidence/R213/truth-dispute-p08p09/prediction-physical-measures.json"
+        )
+        self.assertEqual(reindexed["predicted_total"], 549)
+        self.assertEqual(
+            [(r["page"], r["measure"]) for r in reindexed["records"]],
+            [("p08", m) for m in range(111, 123)]
+            + [("p09", m) for m in range(123, 135)],
+        )
+        rows = {(r["page"], r["measure"]): r for r in reindexed["records"]}
+        self.assertEqual(
+            rows[("p08", 116)]["predicted"],
+            by[("p08", 116)]["predicted"] + by[("p08", 117)]["predicted"],
+        )
+        self.assertEqual(
+            rows[("p09", 124)]["predicted"],
+            by[("p09", 125)]["predicted"] + by[("p09", 126)]["predicted"],
+        )
+        score = self._read(
+            "docs/quality/evidence/R213/truth-dispute-p08p09/scorecard.json"
+        )
+        p = score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (p["truth"], p["predicted"], p["exact_matches"], p["wrong_automatic_or_extra"], p["unmatched_truth"]),
+            (576, 549, 525, 24, 51),
+        )
+        self.assertEqual(score["by_page"]["p08"]["physical_unique"]["exact_matches"], 253)
+        self.assertEqual(score["by_page"]["p09"]["physical_unique"]["exact_matches"], 272)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

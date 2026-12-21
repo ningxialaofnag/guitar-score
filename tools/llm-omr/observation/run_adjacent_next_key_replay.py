@@ -53,6 +53,15 @@ def main() -> None:
         / "docs/quality/evidence/R213/observation-first-adjacent-p06p07-r6-key-aware-replay",
     )
     parser.add_argument("--key-map", type=Path)
+    parser.add_argument(
+        "--measure-key-map",
+        type=Path,
+        help=(
+            "optional JSON {page: {record_measure: key_fifths}} for a printed "
+            "key change inside a system; overrides the per-system map only at "
+            "the listed record numbers, before any physical reindexing"
+        ),
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -60,6 +69,11 @@ def main() -> None:
         json.loads(args.key_map.read_text(encoding="utf-8"))
         if args.key_map
         else copy.deepcopy(DEFAULT_KEY_MAP)
+    )
+    measure_key_map = (
+        json.loads(args.measure_key_map.read_text(encoding="utf-8"))
+        if args.measure_key_map
+        else None
     )
     base = json.loads(args.base.read_text(encoding="utf-8"))
     records: list[dict[str, Any]] = []
@@ -70,6 +84,10 @@ def main() -> None:
         if len(signatures) != 6:
             raise AssertionError(f"{page}: expected six system key signatures")
         key_fifths = int(signatures[system - 1])
+        if measure_key_map is not None:
+            key_fifths = int(
+                measure_key_map.get(page, {}).get(str(measure), key_fifths)
+            )
         left, crop_top, right, crop_bottom = map(int, row["source_rect_in_system"])
         image = cv2.imread(
             str(
@@ -120,6 +138,7 @@ def main() -> None:
         "base_prediction_sha256": sha256_file(args.base),
         "truth_used": False,
         "key_signature_map": key_map,
+        "measure_key_overrides": measure_key_map,
         "key_signature_basis": "visually read printed clef-following signature on each system strip; no truth used",
         "scope": "printed pitched noteheads only; written pitch and explicit accidental; no durations/voices",
         "measurement": base["summary"].get("measurement"),
