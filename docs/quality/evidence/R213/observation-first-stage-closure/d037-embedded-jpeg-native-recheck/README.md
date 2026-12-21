@@ -139,3 +139,41 @@ JPEG，不读真值、预测或旧票；结果与原图哈希在
 /tmp/r210-candidates/venv-oemer/bin/python \
   docs/quality/evidence/R213/observation-first-stage-closure/d037-embedded-jpeg-native-recheck/d037_same_print_controls.py
 ```
+
+## 8. 同工作簿实际字形的全轮廓相似度（2026-12-22，仍只补辅助证据）
+
+§4 的模板来自 MuseScore 的 Leland/Bravura，§7 只看端部方向；本轮直接把**同工作簿实际
+印出的全轮廓**缩到目标尺寸做相关比较，所用脚本
+[d037_same_print_contour.py](d037_same_print_contour.py) 只读原工作簿 p04/p05 的原生嵌入
+JPEG，不读真值、预测或旧票。取图时逐一目视核对了 15 个 full-size 印刷控制字形：**4 个
+p04 natural + 11 个 sharp（p04 6、p05 5）**；原样最近邻 ×4 的清点图见
+[对照网格](d037-same-print-controls-grid-nearest4x.png)，坐标与排除的谱线行在
+[结果 JSON](same-print-contour-results.json)。
+
+目标仍是 §2–§4 的 p05 m76 原生小字形；把每个控制字形的轮廓缩放到搜索宽度 3–14 px、
+高度 9–27 px，搜索模糊与位置后，在主预处理（`soft_interpolate, base=232`）下比较：
+
+| 观察窗 | natural 控制（4 个） | sharp 控制（11 个） |
+|---|---|---|
+| 仅两谱线之间 y1315–1323，NCC 范围（均值） | 0.916722–0.925167（0.920883） | **0.943331–0.964249**（0.951929） |
+| 加可见顶端弱墨迹 y1311，NCC 范围（均值） | 0.899483–0.911557（0.905736） | **0.942336–0.964317**（0.952146） |
+
+- **主结果**：4 个 natural 与 11 个 sharp 的分数区间**完全不重叠**；按页拆开也如此
+  （p04 6 个 sharp 最低 0.944033，p05 5 个最低 0.943331，均高于 p04 natural 最高 0.925167）。
+  对 §7 所用的代表对，换 7 种阈值/插值/置零预处理后，sharp 减 natural 的差在两观察窗
+  全部为正，幅度 **+0.033948…+0.058371**。
+- **这还是辅助证据，不是裁定**：natural 控制仅 4 个且都在 p04，sharp 控制跨两页/不同
+  谱位，样本很小；目标本身只有约 7–8 px 宽、被有损 JPEG 与谱线粘连，且模板搜索含多个
+  尺度/模糊自由度。故不能把这里的高相关当作分类准确率或人工复核，也不能据此把旧
+  blind natural 票作废；它只把 §4/§7 的形态倾向从“端部弱线索”加强为“同书实际字形
+  全轮廓也不支持 natural、更接近 sharp”。证据仍冲突，不能宣称真值已确定。
+- **处理不变**：不改 canonical truth/page-map、冻结印刷对照、预测/响应、门槛、阶段门
+  或缺陷状态；p04/p05 仍 **493/495**，D-037 仍未决，P-02b 仍建议 A（暂不订正）。
+  若未来人工能可靠分辨该字形，它才决定是保留旧 sharp 对照还是版本化订正；本轮不代签。
+
+复算（脚本只写本目录的网格 PNG 与 JSON；约 4 分钟，零模型调用）：
+
+```bash
+/tmp/r210-candidates/venv-oemer/bin/python \
+  docs/quality/evidence/R213/observation-first-stage-closure/d037-embedded-jpeg-native-recheck/d037_same_print_contour.py
+```

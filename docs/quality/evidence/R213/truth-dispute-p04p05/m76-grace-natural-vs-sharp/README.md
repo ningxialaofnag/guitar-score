@@ -67,3 +67,11 @@
 但仅约 +0.202 / −0.722 px 且身体逐行中心会回跳，只能算弱形态线索。详见
 [同书对照 §7](../../observation-first-stage-closure/d037-embedded-jpeg-native-recheck/README.md#7-同工作簿实际字形的端点方向对照2026-12-22仍只补证据)。
 它不足以推翻 blind natural 票或代替人工；D-037 仍未决，未改任何对照、预测、分数或状态。
+
+同工作簿实际字形**全轮廓**对照（2026-12-22 再追加）：4 个 p04 full-size natural 与
+11 个同书 sharp 控制缩到目标尺度后，与 D-037 原 JPEG 小字的 NCC 区间完全不重叠
+（natural 0.916722–0.925167，sharp 0.943331–0.964249；7 种预处理敏感性检查方向一致）。
+这比 §7 的端部弱线索更有区分力，仍只是辅助探针：控制样本很小且页/谱位不完全匹配，
+目标小字被 JPEG 与谱线粘连，不能替代人工。它更支持保留旧 sharp 字面，不能用旧 natural
+票自动订正；D-037 仍未决，未改任何对照、预测、分数或状态。详见
+[同书对照 §8](../../observation-first-stage-closure/d037-embedded-jpeg-native-recheck/README.md#8-同工作簿实际字形的全轮廓相似度2026-12-22仍只补辅助证据)。
