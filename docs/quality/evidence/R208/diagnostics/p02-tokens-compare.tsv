@@ -1,0 +1,7 @@
+staff	official_tokens	kotlin_tokens	lcs	lcs_over_max	identical
+0	76	76	76	1.0000	true
+1	70	70	70	1.0000	true
+2	73	74	71	0.9595	false
+3	70	74	57	0.7703	false
+4	76	76	76	1.0000	true
+5	77	77	76	0.9870	false

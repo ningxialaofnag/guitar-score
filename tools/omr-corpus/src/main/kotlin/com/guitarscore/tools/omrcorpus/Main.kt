@@ -95,6 +95,9 @@ internal fun usage(): Nothing {
                             [--drop-duplicate-pitches]   # 回到 homr 参考行为：丢弃和弦内同音同位置重复音符
                             [--skip-tab-systems]   # 复现 App 入口的 P3 策略：识别前把 TAB 系统带涂白
                             [--skip-unknown-systems]   # 旧 App 行为：连同 UNKNOWN 系统带一起涂白（需配合 --skip-tab-systems；仅诊断）
+                            [--no-autorepair]   # 关闭 MusicXML 自动修复（幽灵声部/三连音），单变量诊断
+                            [--no-normalize-clef-octaves]   # 保留原版 raw 谱号八度语义（8vb 折进 pitch），单变量诊断
+                            [--homr-reference]   # R207 纯原版等价模式：以上 App 加料全关（含版面预筛、吉他八度、去重保留、autoRepair、谱号归一）
 
         退出码：0 成功；2 用法/输入/内部错误。
         """.trimIndent(),

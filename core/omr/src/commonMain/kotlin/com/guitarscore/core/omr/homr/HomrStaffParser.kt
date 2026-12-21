@@ -204,6 +204,8 @@ object HomrStaffParser {
         onStage: ((Int, String, GrayImage) -> Unit)? = null,
         isCancelled: (() -> Boolean)? = null,
         onStaffProgress: ((Int, Int) -> Unit)? = null,
+        /** 诊断用：每识别完一个 staff 的原始 token（cleanup 前），供与官方逐 staff 对照。 */
+        onParsedStaff: ((Int, List<HomrEncodedSymbol>) -> Unit)? = null,
         /**
          * 第 37 批：保留和弦内同音同位置的重复音符（多声部同度）。默认 false 与 homr
          * 的 remove_duplicated_symbols 行为一致；产品路径由 HomrPipeline 开启。
@@ -252,6 +254,7 @@ object HomrStaffParser {
                 i++
                 onStaffProgress?.invoke(i, totalStaffs)
                 if (isCancelled?.invoke() == true) throw HomrRecognitionCancelledException()
+                onParsedStaff?.invoke(i - 1, resultStaff)
                 if (resultStaff.isEmpty()) continue
                 resultStaff.lastOrNull { it.rhythm.startsWith("clef_") }?.let { voiceClefs[voice] = it.rhythm }
                 results[staffIndex to voice] = resultStaff

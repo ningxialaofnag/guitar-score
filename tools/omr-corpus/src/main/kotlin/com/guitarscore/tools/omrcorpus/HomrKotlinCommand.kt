@@ -2,6 +2,7 @@ package com.guitarscore.tools.omrcorpus
 
 import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
+import com.guitarscore.core.omr.homr.HomrAutoRepairOptions
 import com.guitarscore.core.omr.homr.HomrPipeline
 import com.guitarscore.core.omr.homr.HomrPipelineSessions
 import com.guitarscore.core.omr.homr.HomrRecognitionResult
@@ -12,6 +13,45 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import javax.imageio.ImageIO
+
+/**
+ * R207 第四步：`homr-kotlin` 的识别开关。`--homr-reference` 是显式的纯原版等价配置，
+ * 会把吉他八度、TAB 版面预筛、重复音保留、谱号八度归一、autoRepair 全部关掉（其余开关
+ * 忽略）；不带它时保持 App 现有默认（可用 `--no-autorepair` / `--no-normalize-clef-octaves`
+ * 逐项单变量对照）。
+ */
+internal data class HomrCliRecognition(
+    val homrReference: Boolean,
+    val skipTabSystems: Boolean,
+    val skipUnknownSystems: Boolean,
+    val assumeGuitarOctaveClef: Boolean,
+    val keepDuplicatePitchNotes: Boolean,
+    val normalizeClefOctaves: Boolean,
+    val autoRepair: Boolean,
+)
+
+internal fun homrCliRecognition(args: List<String>): HomrCliRecognition {
+    if (args.contains("--homr-reference")) {
+        return HomrCliRecognition(
+            homrReference = true,
+            skipTabSystems = false,
+            skipUnknownSystems = false,
+            assumeGuitarOctaveClef = false,
+            keepDuplicatePitchNotes = false,
+            normalizeClefOctaves = false,
+            autoRepair = false,
+        )
+    }
+    return HomrCliRecognition(
+        homrReference = false,
+        skipTabSystems = args.contains("--skip-tab-systems"),
+        skipUnknownSystems = args.contains("--skip-unknown-systems"),
+        assumeGuitarOctaveClef = args.contains("--guitar-8vb"),
+        keepDuplicatePitchNotes = !args.contains("--drop-duplicate-pitches"),
+        normalizeClefOctaves = !args.contains("--no-normalize-clef-octaves"),
+        autoRepair = !args.contains("--no-autorepair"),
+    )
+}
 
 /**
  * `omr-corpus homr-kotlin` —— 纯 Kotlin 的 homr 1.0.0 端上推理链（T-0507 P2）。
@@ -40,16 +80,9 @@ internal fun homrKotlin(args: List<String>): Int {
     val dumpStages = option(args, "dump-stages")?.let { Paths.get(it) }
     val dumpStaffInfo = option(args, "dump-staff-info")?.let { Paths.get(it) }
     val dumpTokens = option(args, "dump-tokens")?.let { Paths.get(it) }
+    val dumpStaffTokens = option(args, "dump-staff-tokens")?.let { Paths.get(it) }
     val dumpFingerings = option(args, "dump-fingerings")?.let { Paths.get(it) }
-    val guitarOctave = args.contains("--guitar-8vb")
-    // 第 37 批：默认保留多声部同度的重复音符；--drop-duplicate-pitches 回到 homr
-    // remove_duplicated_symbols 的参考行为（排查对照用）。
-    val dropDuplicatePitches = args.contains("--drop-duplicate-pitches")
-    // App 入口（iOS/Android PageRecognition）开启 P3「跳过 TAB 系统」；加这个开关可在
-    // CLI 里复现 App 的同一路径（T-0008 真实老扫描 App 口径复跑）。
-    // --skip-unknown-systems 是旧 App 行为（UNKNOWN 也涂白），只用于诊断对照。
-    val skipTabSystems = args.contains("--skip-tab-systems")
-    val skipUnknownSystems = args.contains("--skip-unknown-systems")
+    val recognition = homrCliRecognition(args)
 
     val image: BufferedImage = Files.newInputStream(page).use { ImageIO.read(it) }
         ?: error("无法解码图片：$page")
@@ -101,13 +134,30 @@ internal fun homrKotlin(args: List<String>): Int {
     val numbers = JvmHomrOnnxSession.open(model("number_recognition", "numbers_v1"), threads)
     try {
         val started = System.nanoTime()
-        val result: HomrRecognitionResult = HomrPipeline(
-            HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers),
-            skipTabSystems = skipTabSystems,
-            skipUnknownSystems = skipUnknownSystems,
-            assumeGuitarOctaveClef = guitarOctave,
-            keepDuplicatePitchNotes = !dropDuplicatePitches,
-        ).recognizePage(
+        val pipelineSessions = HomrPipelineSessions(segnet, encoder, decoder, relations, pieces, numbers)
+        val pipeline = if (recognition.homrReference) {
+            HomrPipeline.officialReference(pipelineSessions)
+        } else {
+            HomrPipeline(
+                pipelineSessions,
+                skipTabSystems = recognition.skipTabSystems,
+                skipUnknownSystems = recognition.skipUnknownSystems,
+                assumeGuitarOctaveClef = recognition.assumeGuitarOctaveClef,
+                keepDuplicatePitchNotes = recognition.keepDuplicatePitchNotes,
+                normalizeClefOctaves = recognition.normalizeClefOctaves,
+                autoRepair = if (recognition.autoRepair) {
+                    HomrAutoRepairOptions()
+                } else {
+                    HomrAutoRepairOptions(deleteGhostVoices = false, rearrangeTriplets = false)
+                },
+            )
+        }
+        println(
+            "homr-profile: reference=${recognition.homrReference} skipTab=${recognition.skipTabSystems} " +
+                "guitar8vb=${recognition.assumeGuitarOctaveClef} keepDuplicatePitches=${recognition.keepDuplicatePitchNotes} " +
+                "normalizeClefOctaves=${recognition.normalizeClefOctaves} autoRepair=${recognition.autoRepair}",
+        )
+        val result: HomrRecognitionResult = pipeline.recognizePage(
             HomrRgbImage(width, height, rgb), title = title,
             onPreparedStaff = if (dumpStaffs != null) { index, prepared ->
                 Files.createDirectories(dumpStaffs)
@@ -116,6 +166,10 @@ internal fun homrKotlin(args: List<String>): Int {
             onStaffStage = if (dumpStages != null) { index, name, image ->
                 Files.createDirectories(dumpStages)
                 Files.write(dumpStages.resolve("s%02d_%s.gray".format(index, name)), image.pixels)
+                Files.writeString(
+                    dumpStages.resolve("s%02d_%s.meta".format(index, name)),
+                    "${image.width} ${image.height}\n",
+                )
             } else null,
             onStaffsDetected = if (dumpStaffInfo != null) { staffsOut ->
                 dumpStaffInfo.parent?.let { Files.createDirectories(it) }
@@ -126,6 +180,16 @@ internal fun homrKotlin(args: List<String>): Int {
                     for (p in st.grid) sb.append("P ${p.x} ${p.y.joinToString(" ")} ${p.angle}\n")
                 }
                 Files.writeString(dumpStaffInfo, sb.toString())
+            } else null,
+            onParsedStaff = if (dumpStaffTokens != null) { index, symbols ->
+                Files.createDirectories(dumpStaffTokens)
+                val sb = StringBuilder()
+                for (sym in symbols) {
+                    sb.append(
+                        "${sym.rhythm}\t${sym.pitch}\t${sym.lift}\t${sym.articulation}\t${sym.slur}\t${sym.position}\n",
+                    )
+                }
+                Files.writeString(dumpStaffTokens.resolve("s%02d.tsv".format(index)), sb.toString())
             } else null,
         )
         val elapsedMs = (System.nanoTime() - started) / 1_000_000
