@@ -1,0 +1,21 @@
+{
+ "target": "p08-m115-glyph",
+ "repeat": 3,
+ "prompt_sha256": "8bcec0b4dda80eb8c546c86e47dad183a0be831472754bbf4ab7eedfcc522381",
+ "image_sha256": [
+  "d4e3e920faa649afbcfe161586e5990cd8e67930ea2f3b9eaf52a5b511d365fd",
+  "074461574cba901754f6ac1a9b0836288b253f17b64a85c703ae76932d3b0e92"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"sharp\",\"uncertain\":false,\"note\":\"目标空心音符头左侧紧贴一个印刷升号，可见两条竖线与两条斜横杠及上下白色小孔。\"}",
+  "usage": {
+   "input_tokens": 253,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 40,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.599
+ }
+}

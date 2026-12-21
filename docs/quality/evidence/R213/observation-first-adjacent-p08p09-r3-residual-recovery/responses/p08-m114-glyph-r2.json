@@ -1,0 +1,21 @@
+{
+ "target": "p08-m114-glyph",
+ "repeat": 2,
+ "prompt_sha256": "20ef24765894fd2e9ec93e59567ddbc2d198598e94ad2b48af50ae2967b85298",
+ "image_sha256": [
+  "67064032ca7df00a9488fa07673b2239f37de30ab9df47bd79f1fe1810d13d4d",
+  "e29fc206ff6d9ae1b3026d0e4e653830e9c277aafa2637c7977f8e112d45d386"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"none\",\"uncertain\":false,\"note\":\"目标音符头左侧紧邻处只有手写指法数字3，未见独立印刷的升、降或还原记号。\"}",
+  "usage": {
+   "input_tokens": 148,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 40,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.485
+ }
+}

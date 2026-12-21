@@ -1,0 +1,1305 @@
+{
+ "source": {
+  "frozen_r2_prediction": "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r2-key-aware-replay/prediction.json",
+  "frozen_r2_prediction_sha256": "4552b8c035e257e0521bddec1e5a3d9234b7678b5c8985882d5ae86f550d21d1",
+  "truth_labels_used_in_prompts": false,
+  "target_selection": "17 non-perfect physical measures of frozen blind baseline; audit only"
+ },
+ "targets": [
+  {
+   "name": "p08-m111-F10",
+   "page": "p08",
+   "source_measure_r2": 111,
+   "physical_measure": 111,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F10",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 912.0,
+   "candidate_cy_in_frame": 183.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    732,
+    68,
+    1092,
+    298
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old111-context.png",
+    "detail": "crops/p08-m111-F10-detail.png"
+   },
+   "crop_hashes": {
+    "context": "f6989887e94a60c26e582b1213cc99cb91d0b2589e6cf47787eaa11c74702cf9",
+    "detail": "75ad9b9e3e8494c5bb30cf0269896665264cc496ec1df0d9a4191459dd2eedcb"
+   }
+  },
+  {
+   "name": "p08-m111-F19",
+   "page": "p08",
+   "source_measure_r2": 111,
+   "physical_measure": 111,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F19",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 991.0,
+   "candidate_cy_in_frame": 274.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    811,
+    159,
+    1171,
+    389
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old111-context.png",
+    "detail": "crops/p08-m111-F19-detail.png"
+   },
+   "crop_hashes": {
+    "context": "f6989887e94a60c26e582b1213cc99cb91d0b2589e6cf47787eaa11c74702cf9",
+    "detail": "ca5ecc75c83106cb775057d4d7f5a5458b4a8160f8198432d9702313ab397a91"
+   }
+  },
+  {
+   "name": "p08-m111-F11",
+   "page": "p08",
+   "source_measure_r2": 111,
+   "physical_measure": 111,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F11",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1136.0,
+   "candidate_cy_in_frame": 184.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    956,
+    69,
+    1316,
+    299
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old111-context.png",
+    "detail": "crops/p08-m111-F11-detail.png"
+   },
+   "crop_hashes": {
+    "context": "f6989887e94a60c26e582b1213cc99cb91d0b2589e6cf47787eaa11c74702cf9",
+    "detail": "d3243718df9597042f088135687cdf5ac0fc1252cfa73adef3a27047636eee2f"
+   }
+  },
+  {
+   "name": "p08-m111-F4",
+   "page": "p08",
+   "source_measure_r2": 111,
+   "physical_measure": 111,
+   "kind": "target_class",
+   "role": "resolve",
+   "candidate_id": "F4",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1213.992,
+   "candidate_cy_in_frame": 180.402,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1034,
+    65,
+    1394,
+    295
+   ],
+   "target_normalized": [
+    0.5,
+    0.5017
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.502) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "5f8df3b90d93cc2a3b555951af718969ad2c14f3f71fedf68d81b8e6c6b49ef9",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old111-context.png",
+    "detail": "crops/p08-m111-F4-detail.png"
+   },
+   "crop_hashes": {
+    "context": "f6989887e94a60c26e582b1213cc99cb91d0b2589e6cf47787eaa11c74702cf9",
+    "detail": "4e247910a2afa149403fc95d5a4c41c2f66af719ab74ad647f1ae950bdd52ee0"
+   }
+  },
+  {
+   "name": "p08-m113-F14",
+   "page": "p08",
+   "source_measure_r2": 113,
+   "physical_measure": 113,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F14",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1828.0,
+   "candidate_cy_in_frame": 181.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1648,
+    66,
+    2008,
+    296
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old113-context.png",
+    "detail": "crops/p08-m113-F14-detail.png"
+   },
+   "crop_hashes": {
+    "context": "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+    "detail": "444a96705598d292e263bb42ccadd641a24033663c1b6ca3be37ca94cc12e5c0"
+   }
+  },
+  {
+   "name": "p08-m113-F9",
+   "page": "p08",
+   "source_measure_r2": 113,
+   "physical_measure": 113,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F9",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1905.0,
+   "candidate_cy_in_frame": 218.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1725,
+    103,
+    2085,
+    333
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old113-context.png",
+    "detail": "crops/p08-m113-F9-detail.png"
+   },
+   "crop_hashes": {
+    "context": "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+    "detail": "7910d95180a1e4f4491356b67c9e24a5ec4dbcfc23be4cf7d7d98b6e782665ed"
+   }
+  },
+  {
+   "name": "p08-m113-F6",
+   "page": "p08",
+   "source_measure_r2": 113,
+   "physical_measure": 113,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F6",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1978.0,
+   "candidate_cy_in_frame": 181.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1798,
+    66,
+    2158,
+    296
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old113-context.png",
+    "detail": "crops/p08-m113-F6-detail.png"
+   },
+   "crop_hashes": {
+    "context": "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+    "detail": "f50cc538259f309e636379e4ce6d544741d8d36bd1fe44e374a1fad445d1249a"
+   }
+  },
+  {
+   "name": "p08-m113-F21",
+   "page": "p08",
+   "source_measure_r2": 113,
+   "physical_measure": 113,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F21",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 2054.0,
+   "candidate_cy_in_frame": 181.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1874,
+    66,
+    2172,
+    296
+   ],
+   "target_normalized": [
+    0.604,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.604, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "cba3a2b45294fe8b9e5a82837e1b196592eff3c95c27498822567111476d1dac",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old113-context.png",
+    "detail": "crops/p08-m113-F21-detail.png"
+   },
+   "crop_hashes": {
+    "context": "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+    "detail": "d6bf696bdc38c1c20081c14d923e135d766ed2e74cb6edabd09980646bf32cdf"
+   }
+  },
+  {
+   "name": "p08-m113-F7",
+   "page": "p08",
+   "source_measure_r2": 113,
+   "physical_measure": 113,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F7",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 2127.0,
+   "candidate_cy_in_frame": 181.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1947,
+    66,
+    2172,
+    296
+   ],
+   "target_normalized": [
+    0.8,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.800, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "0f2905d851efee962ce01f65f52e2e0c096038bd9e8608f9b56595ddfead7d1a",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old113-context.png",
+    "detail": "crops/p08-m113-F7-detail.png"
+   },
+   "crop_hashes": {
+    "context": "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+    "detail": "08b6e8ad13f62c998607da5d1de90c35d872c5a38a4d8970a59047dbffb02559"
+   }
+  },
+  {
+   "name": "p08-m117-F4",
+   "page": "p08",
+   "source_measure_r2": 118,
+   "physical_measure": 117,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F4",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 653.0,
+   "candidate_cy_in_frame": 316.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    473,
+    201,
+    833,
+    431
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old118-context.png",
+    "detail": "crops/p08-m117-F4-detail.png"
+   },
+   "crop_hashes": {
+    "context": "cbf8118d5b897a564b2fd959f215197264c2aca15f643ef3e5f5e1c6f0a44577",
+    "detail": "69a6a51bb70bbb4fea9da33ba8f5cfdaac7d7fb910fc651622f1667607725118"
+   }
+  },
+  {
+   "name": "p08-m117-F0",
+   "page": "p08",
+   "source_measure_r2": 118,
+   "physical_measure": 117,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F0",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1496.0,
+   "candidate_cy_in_frame": 202.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1316,
+    87,
+    1676,
+    317
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old118-context.png",
+    "detail": "crops/p08-m117-F0-detail.png"
+   },
+   "crop_hashes": {
+    "context": "cbf8118d5b897a564b2fd959f215197264c2aca15f643ef3e5f5e1c6f0a44577",
+    "detail": "9a5fe0f6f287175af1de7d742f01d3011659c755d560f0c9fb96211e6292e637"
+   }
+  },
+  {
+   "name": "p08-m122-F11",
+   "page": "p08",
+   "source_measure_r2": 123,
+   "physical_measure": 122,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F11",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1236.0,
+   "candidate_cy_in_frame": 181.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1056,
+    66,
+    1416,
+    296
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old123-context.png",
+    "detail": "crops/p08-m122-F11-detail.png"
+   },
+   "crop_hashes": {
+    "context": "d35780b4dcd36aca80c3d5d2ab7f9ad5838c1b4df1db98df78dbe9633c7dd61c",
+    "detail": "9c190343f048c3d4c678df4e32f0cee0489fdf0be24c72e92533c3c1f61c75db"
+   }
+  },
+  {
+   "name": "p08-m122-F2",
+   "page": "p08",
+   "source_measure_r2": 123,
+   "physical_measure": 122,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F2",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 675.0,
+   "candidate_cy_in_frame": 279.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    495,
+    164,
+    855,
+    394
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old123-context.png",
+    "detail": "crops/p08-m122-F2-detail.png"
+   },
+   "crop_hashes": {
+    "context": "d35780b4dcd36aca80c3d5d2ab7f9ad5838c1b4df1db98df78dbe9633c7dd61c",
+    "detail": "f980af9611cea065a26f7803c52a0a0e15b7030abbf919175f2dda236e952203"
+   }
+  },
+  {
+   "name": "p08-m122-F22",
+   "page": "p08",
+   "source_measure_r2": 123,
+   "physical_measure": 122,
+   "kind": "target_class",
+   "role": "resolve",
+   "candidate_id": "F22",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1459.0,
+   "candidate_cy_in_frame": 180.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1279,
+    65,
+    1639,
+    295
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old123-context.png",
+    "detail": "crops/p08-m122-F22-detail.png"
+   },
+   "crop_hashes": {
+    "context": "d35780b4dcd36aca80c3d5d2ab7f9ad5838c1b4df1db98df78dbe9633c7dd61c",
+    "detail": "51d9dd288873254ed5581e3e626ab23f6de9f69e33c0637f99fa454d4a2e3c3e"
+   }
+  },
+  {
+   "name": "p08-m122-F3",
+   "page": "p08",
+   "source_measure_r2": 123,
+   "physical_measure": 122,
+   "kind": "target_class",
+   "role": "resolve",
+   "candidate_id": "F3",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1307.195,
+   "candidate_cy_in_frame": 238.191,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1127,
+    123,
+    1487,
+    353
+   ],
+   "target_normalized": [
+    0.5005,
+    0.5008
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.501) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "da98ab914bcfd3770f68cdff079e0b1d9d09dc4dbfb2e919175bfd77f6da5df9",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old123-context.png",
+    "detail": "crops/p08-m122-F3-detail.png"
+   },
+   "crop_hashes": {
+    "context": "d35780b4dcd36aca80c3d5d2ab7f9ad5838c1b4df1db98df78dbe9633c7dd61c",
+    "detail": "69df45b6e28614b3be6c1d828e03359409e1631def91d6c6d1687548ee45cbba"
+   }
+  },
+  {
+   "name": "p08-m122-H1",
+   "page": "p08",
+   "source_measure_r2": 123,
+   "physical_measure": 122,
+   "kind": "target_class",
+   "role": "screen",
+   "candidate_id": "H1",
+   "candidate_kind": "hollow",
+   "candidate_cx_in_frame": 337.695,
+   "candidate_cy_in_frame": 274.5,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    158,
+    160,
+    518,
+    390
+   ],
+   "target_normalized": [
+    0.4992,
+    0.4978
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.499, y=0.498) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "610e73117eafefa31c29977983f463edd596b4f6411bb2b2c7aa300065b21f83",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p08-old123-context.png",
+    "detail": "crops/p08-m122-H1-detail.png"
+   },
+   "crop_hashes": {
+    "context": "d35780b4dcd36aca80c3d5d2ab7f9ad5838c1b4df1db98df78dbe9633c7dd61c",
+    "detail": "78ed2b051a741caee6a5e5409fb2048dca6848e9fac8f9c36a2af48fa49c5e9d"
+   }
+  },
+  {
+   "name": "p09-m124-F14",
+   "page": "p09",
+   "source_measure_r2": 126,
+   "physical_measure": 124,
+   "kind": "target_class",
+   "role": "resolve",
+   "candidate_id": "F14",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 611.0,
+   "candidate_cy_in_frame": 277.0,
+   "coordinate_frame": "whole physical p09 m124 in system coordinates",
+   "frame_offset_x": 591,
+   "detail_crop_in_frame": [
+    431,
+    162,
+    791,
+    392
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old126-context.png",
+    "detail": "crops/p09-m124-F14-detail.png"
+   },
+   "crop_hashes": {
+    "context": "a811a7368d1b15e96ed6e4496e76e638e8a5338e3778b96639deb9a0b8e1a73f",
+    "detail": "9d69e46ea9276a923cb9088f351de096b0c358598d6ea9b298f88348ff5644e2"
+   }
+  },
+  {
+   "name": "p09-m125-F19",
+   "page": "p09",
+   "source_measure_r2": 127,
+   "physical_measure": 125,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F19",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 625.0,
+   "candidate_cy_in_frame": 300.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    445,
+    185,
+    805,
+    415
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old127-context.png",
+    "detail": "crops/p09-m125-F19-detail.png"
+   },
+   "crop_hashes": {
+    "context": "f80ef7b9d9576f2d1574d800412204c870d3ab9bcc48bae94d2867d60cab0336",
+    "detail": "778e072179931570b6fa6dbe1fb4a39b340c69c68e09cf1781426abbd9fd5fd7"
+   }
+  },
+  {
+   "name": "p09-m127-F15",
+   "page": "p09",
+   "source_measure_r2": 129,
+   "physical_measure": 127,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F15",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 955.0,
+   "candidate_cy_in_frame": 258.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    775,
+    143,
+    1135,
+    373
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old129-context.png",
+    "detail": "crops/p09-m127-F15-detail.png"
+   },
+   "crop_hashes": {
+    "context": "6a44c74eaf31f314c318e8e0aceefe471f5eeffed51f2b1cfa263ccddd4b514f",
+    "detail": "114f2a805dc47352993b7e781753713ef2dcb92dbd09a8fe9d86a98b0d787101"
+   }
+  },
+  {
+   "name": "p09-m128-F16",
+   "page": "p09",
+   "source_measure_r2": 130,
+   "physical_measure": 128,
+   "kind": "target_class",
+   "role": "resolve",
+   "candidate_id": "F16",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 319.0,
+   "candidate_cy_in_frame": 179.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    139,
+    64,
+    499,
+    294
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old130-context.png",
+    "detail": "crops/p09-m128-F16-detail.png"
+   },
+   "crop_hashes": {
+    "context": "5336cca97b8f75be8625a29607b12848ff4406d8395a424cf7567d71803c8b6b",
+    "detail": "828af7cc6b611683c980567f30f9bf2952590ea7a0bfcd13d2d32277944dea67"
+   }
+  },
+  {
+   "name": "p09-m129-F20",
+   "page": "p09",
+   "source_measure_r2": 131,
+   "physical_measure": 129,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F20",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1780.0,
+   "candidate_cy_in_frame": 181.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1600,
+    66,
+    1960,
+    296
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old131-context.png",
+    "detail": "crops/p09-m129-F20-detail.png"
+   },
+   "crop_hashes": {
+    "context": "a19df6789957ff50f70318ecbba0845a88bda006b12091d8c12bd969cb8a43bc",
+    "detail": "96706f9f3f41444fb4c786409272caed2e08d54d02f415d2dd2c216d2d0b76fe"
+   }
+  },
+  {
+   "name": "p09-m130-F9",
+   "page": "p09",
+   "source_measure_r2": 132,
+   "physical_measure": 130,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F9",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 318.0,
+   "candidate_cy_in_frame": 185.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    138,
+    70,
+    498,
+    300
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old132-context.png",
+    "detail": "crops/p09-m130-F9-detail.png"
+   },
+   "crop_hashes": {
+    "context": "fd69a95f621febbea0d401d5f9df3aff19e007645dd61f42a2856288ce03ab2b",
+    "detail": "9f6faccd64deb3ed2c387df5428391a0488f937c1bbc833684dd880e4588deb1"
+   }
+  },
+  {
+   "name": "p09-m130-F4",
+   "page": "p09",
+   "source_measure_r2": 132,
+   "physical_measure": 130,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F4",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1732.0,
+   "candidate_cy_in_frame": 186.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1552,
+    71,
+    1907,
+    301
+   ],
+   "target_normalized": [
+    0.507,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.507, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "14b677d3e6919fe92c6b7d36ccd464c68b0f930c39d4d549d3dfba199b00d374",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old132-context.png",
+    "detail": "crops/p09-m130-F4-detail.png"
+   },
+   "crop_hashes": {
+    "context": "fd69a95f621febbea0d401d5f9df3aff19e007645dd61f42a2856288ce03ab2b",
+    "detail": "204d08b4f16c8b38ead29f443900ff6edc61e3fd02d58840d3ae31e2d4fe3efe"
+   }
+  },
+  {
+   "name": "p09-m130-F8",
+   "page": "p09",
+   "source_measure_r2": 132,
+   "physical_measure": 130,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F8",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1816.0,
+   "candidate_cy_in_frame": 186.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1636,
+    71,
+    1907,
+    301
+   ],
+   "target_normalized": [
+    0.6642,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.664, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "2cf2cc93a9b09365d7ff0ab5b67edccf7dd8f92ccb1dd148b9e285878722c404",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old132-context.png",
+    "detail": "crops/p09-m130-F8-detail.png"
+   },
+   "crop_hashes": {
+    "context": "fd69a95f621febbea0d401d5f9df3aff19e007645dd61f42a2856288ce03ab2b",
+    "detail": "9d2287d2b1c77325939d3eefd433319f555719f9139e24654214c77ab6ab3356"
+   }
+  },
+  {
+   "name": "p09-m131-F6",
+   "page": "p09",
+   "source_measure_r2": 133,
+   "physical_measure": 131,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F6",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1536.0,
+   "candidate_cy_in_frame": 259.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1356,
+    144,
+    1716,
+    374
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old133-context.png",
+    "detail": "crops/p09-m131-F6-detail.png"
+   },
+   "crop_hashes": {
+    "context": "81893d6dc43d3e8f190b8e50e4d94115c6e71aed6f9df796e318ab0d433d7522",
+    "detail": "84e302b5b919a15c3c9e0af1b6d376f1edc9886616a11c316f3ba2da2e16482c"
+   }
+  },
+  {
+   "name": "p09-m132-F10",
+   "page": "p09",
+   "source_measure_r2": 134,
+   "physical_measure": 132,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F10",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1617.0,
+   "candidate_cy_in_frame": 316.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    1437,
+    201,
+    1797,
+    431
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old134-context.png",
+    "detail": "crops/p09-m132-F10-detail.png"
+   },
+   "crop_hashes": {
+    "context": "7bb1c5b537725833a4da1f1bfcb3ceec7fc6504517f061111efe9900fa085825",
+    "detail": "3e23931c34203a4e7dff21fe02bd6559adb63fa9e13062329ba46576f0b6ff12"
+   }
+  },
+  {
+   "name": "p09-m133-F20",
+   "page": "p09",
+   "source_measure_r2": 135,
+   "physical_measure": 133,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F20",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 637.0,
+   "candidate_cy_in_frame": 349.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    457,
+    234,
+    817,
+    464
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old135-context.png",
+    "detail": "crops/p09-m133-F20-detail.png"
+   },
+   "crop_hashes": {
+    "context": "de323fe9e472853491368bf83189899bcb74a2d8211891cc2fddf492f2ff8468",
+    "detail": "44776628bc3d76549812301046f7af2f519d6d7b4a90450d64f6025bba6799c4"
+   }
+  },
+  {
+   "name": "p09-m133-H3",
+   "page": "p09",
+   "source_measure_r2": 135,
+   "physical_measure": 133,
+   "kind": "target_class",
+   "role": "screen",
+   "candidate_id": "H3",
+   "candidate_kind": "hollow",
+   "candidate_cx_in_frame": 600.388,
+   "candidate_cy_in_frame": 368.688,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    420,
+    254,
+    780,
+    484
+   ],
+   "target_normalized": [
+    0.5011,
+    0.4986
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.501, y=0.499) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "2297875137b3b4fa201ae6f8c1e0fb8abb5fe370bad577943077d91052ea9f8f",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old135-context.png",
+    "detail": "crops/p09-m133-H3-detail.png"
+   },
+   "crop_hashes": {
+    "context": "de323fe9e472853491368bf83189899bcb74a2d8211891cc2fddf492f2ff8468",
+    "detail": "d324116719814fafd6ff29525c275e58343b5260a0bea489590f461207412d1d"
+   }
+  },
+  {
+   "name": "p09-m134-F8",
+   "page": "p09",
+   "source_measure_r2": 136,
+   "physical_measure": 134,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F8",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 387.0,
+   "candidate_cy_in_frame": 316.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    207,
+    201,
+    567,
+    431
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old136-context.png",
+    "detail": "crops/p09-m134-F8-detail.png"
+   },
+   "crop_hashes": {
+    "context": "0ffb143141bb868e0fbf00366f1183926f90c4efedb6130c2f5ac48df3903c9b",
+    "detail": "4dc7a8c1926c85366acee36301d2b1fc28b3aad932b42c146688eebc0d4d68a5"
+   }
+  },
+  {
+   "name": "p09-m134-F2",
+   "page": "p09",
+   "source_measure_r2": 136,
+   "physical_measure": 134,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F2",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 696.0,
+   "candidate_cy_in_frame": 270.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    516,
+    155,
+    876,
+    385
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old136-context.png",
+    "detail": "crops/p09-m134-F2-detail.png"
+   },
+   "crop_hashes": {
+    "context": "0ffb143141bb868e0fbf00366f1183926f90c4efedb6130c2f5ac48df3903c9b",
+    "detail": "4a8b567c12c328e31eb74ecac6b992d65df1108f28dd6b631847515bb9ee603a"
+   }
+  },
+  {
+   "name": "p09-m134-F3",
+   "page": "p09",
+   "source_measure_r2": 136,
+   "physical_measure": 134,
+   "kind": "target_class",
+   "role": "admit",
+   "candidate_id": "F3",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 996.0,
+   "candidate_cy_in_frame": 309.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    816,
+    194,
+    1176,
+    424
+   ],
+   "target_normalized": [
+    0.5,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1一处区域的放大，保留原五线谱/加线、符干、符梁、手写或印刷指法及邻近音符，不是单个符号的贴图。\n\n请只分类图2中位于归一化中心约 (x=0.500, y=0.500) 的那个目标轮廓（x=0..1从左到右，y=0..1从上到下）。它可能是印刷符头，也可能是别的符号或手写数字；不要因为轮廓有白心或黑心就直接归类，请结合完整笔画、符干、谱线/加线、与邻近符号的关系判断。选择以下之一：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或其白心；\n- other_nonpitched_symbol：其他非音高符号（印刷/手写均可，含调号、谱号、文字、休止符等）。\n\n如果它属于手写指法，请在 digit 尽量写数字（0/1/2/3/4），否则 null。只依据可见墨迹，不按音名、和声、弹奏法、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n只输出一个合法JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+   "admission": "3/3 parsed confident identical class; deterministic role-specific apply only",
+   "crop_paths": {
+    "context": "crops/p09-old136-context.png",
+    "detail": "crops/p09-m134-F3-detail.png"
+   },
+   "crop_hashes": {
+    "context": "0ffb143141bb868e0fbf00366f1183926f90c4efedb6130c2f5ac48df3903c9b",
+    "detail": "a4fdd83cc03b249b2fb7a293294cddba1b34a0c0375e40e08f278e375220b277"
+   }
+  },
+  {
+   "name": "p08-m113-high-glyph",
+   "page": "p08",
+   "source_measure_r2": 113,
+   "physical_measure": 113,
+   "kind": "glyph_only",
+   "role": "glyph",
+   "candidate_id": "F22",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 496.655,
+   "candidate_cy_in_frame": 181.464,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    307,
+    81,
+    617,
+    281
+   ],
+   "target_normalized": [
+    0.6118,
+    0.5023
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1中一个音符头附近的放大，保留五线谱、全部墨迹、符干、符梁、手写指法和邻近上下文。\n\n图2中已有一个印刷音符头（实心或空心），位于归一化中心约 (x=0.612, y=0.502)（x=0..1从左到右，y=0..1从上到下）。请只判断紧贴这个目标音符头左侧、作用于它的印刷临时变音号字形：sharp ♯、flat ♭、natural ♮，或 none。不要报告音高，不要根据调性、和声、音名、和弦、旋律或预期读法推断；只按实际可见墨迹形状：\n- sharp ♯ 通常两条竖线配两条斜/横杠，有上下两个白色小孔；\n- natural ♮ 通常两条平行竖笔配中间斜向粗笔，形成一个斜向白色窗口；\n- flat ♭ 是单竖笔下部的圆形碗；\n- none 表示这个目标头左侧没有独立印刷的临时记号（只有指法数字、符干、符梁、调号或它按调号/同小节前文承接，不算作用于它的记号）。\n\n不要把目标左边的调号、其他音符的临时号、手写指法0/1/2/3/4、圈号、符干/符尾/连线当作目标记号。若目标字形被谱线或墨迹遮挡、确实无法辨认才写 uncertain=true。\n只输出一个合法JSON：\n{\"glyph\":\"sharp|flat|natural|none\",\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "682e3372032b0a6459aae083aef8dbf255890fc0473cd60b90a253240b83e4f9",
+   "admission": "3/3 parsed confident identical glyph; deterministic key/scope rules rerun",
+   "crop_paths": {
+    "context": "crops/p08-old113-context.png",
+    "detail": "crops/p08-m113-high-glyph-detail.png"
+   },
+   "crop_hashes": {
+    "context": "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+    "detail": "7f710dbd90dae5e9e54c761f82c6f301badbc01aaf8b3e3eb91aff29a00b007e"
+   }
+  },
+  {
+   "name": "p08-m113-low-glyph",
+   "page": "p08",
+   "source_measure_r2": 113,
+   "physical_measure": 113,
+   "kind": "glyph_only",
+   "role": "glyph",
+   "candidate_id": "F0",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 1043.0,
+   "candidate_cy_in_frame": 311.0,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    853,
+    211,
+    1163,
+    411
+   ],
+   "target_normalized": [
+    0.6129,
+    0.5
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1中一个音符头附近的放大，保留五线谱、全部墨迹、符干、符梁、手写指法和邻近上下文。\n\n图2中已有一个印刷音符头（实心或空心），位于归一化中心约 (x=0.613, y=0.500)（x=0..1从左到右，y=0..1从上到下）。请只判断紧贴这个目标音符头左侧、作用于它的印刷临时变音号字形：sharp ♯、flat ♭、natural ♮，或 none。不要报告音高，不要根据调性、和声、音名、和弦、旋律或预期读法推断；只按实际可见墨迹形状：\n- sharp ♯ 通常两条竖线配两条斜/横杠，有上下两个白色小孔；\n- natural ♮ 通常两条平行竖笔配中间斜向粗笔，形成一个斜向白色窗口；\n- flat ♭ 是单竖笔下部的圆形碗；\n- none 表示这个目标头左侧没有独立印刷的临时记号（只有指法数字、符干、符梁、调号或它按调号/同小节前文承接，不算作用于它的记号）。\n\n不要把目标左边的调号、其他音符的临时号、手写指法0/1/2/3/4、圈号、符干/符尾/连线当作目标记号。若目标字形被谱线或墨迹遮挡、确实无法辨认才写 uncertain=true。\n只输出一个合法JSON：\n{\"glyph\":\"sharp|flat|natural|none\",\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "8bcec0b4dda80eb8c546c86e47dad183a0be831472754bbf4ab7eedfcc522381",
+   "admission": "3/3 parsed confident identical glyph; deterministic key/scope rules rerun",
+   "crop_paths": {
+    "context": "crops/p08-old113-context.png",
+    "detail": "crops/p08-m113-low-glyph-detail.png"
+   },
+   "crop_hashes": {
+    "context": "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+    "detail": "94ac4bc6661e8b701526857e3e331c294075c4dae33986bf2e057685491823e1"
+   }
+  },
+  {
+   "name": "p08-m114-glyph",
+   "page": "p08",
+   "source_measure_r2": 114,
+   "physical_measure": 114,
+   "kind": "glyph_only",
+   "role": "glyph",
+   "candidate_id": "F6",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 383.179,
+   "candidate_cy_in_frame": 220.889,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    193,
+    121,
+    503,
+    321
+   ],
+   "target_normalized": [
+    0.6135,
+    0.4994
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1中一个音符头附近的放大，保留五线谱、全部墨迹、符干、符梁、手写指法和邻近上下文。\n\n图2中已有一个印刷音符头（实心或空心），位于归一化中心约 (x=0.614, y=0.499)（x=0..1从左到右，y=0..1从上到下）。请只判断紧贴这个目标音符头左侧、作用于它的印刷临时变音号字形：sharp ♯、flat ♭、natural ♮，或 none。不要报告音高，不要根据调性、和声、音名、和弦、旋律或预期读法推断；只按实际可见墨迹形状：\n- sharp ♯ 通常两条竖线配两条斜/横杠，有上下两个白色小孔；\n- natural ♮ 通常两条平行竖笔配中间斜向粗笔，形成一个斜向白色窗口；\n- flat ♭ 是单竖笔下部的圆形碗；\n- none 表示这个目标头左侧没有独立印刷的临时记号（只有指法数字、符干、符梁、调号或它按调号/同小节前文承接，不算作用于它的记号）。\n\n不要把目标左边的调号、其他音符的临时号、手写指法0/1/2/3/4、圈号、符干/符尾/连线当作目标记号。若目标字形被谱线或墨迹遮挡、确实无法辨认才写 uncertain=true。\n只输出一个合法JSON：\n{\"glyph\":\"sharp|flat|natural|none\",\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "20ef24765894fd2e9ec93e59567ddbc2d198598e94ad2b48af50ae2967b85298",
+   "admission": "3/3 parsed confident identical glyph; deterministic key/scope rules rerun",
+   "crop_paths": {
+    "context": "crops/p08-old114-context.png",
+    "detail": "crops/p08-m114-glyph-detail.png"
+   },
+   "crop_hashes": {
+    "context": "67064032ca7df00a9488fa07673b2239f37de30ab9df47bd79f1fe1810d13d4d",
+    "detail": "e29fc206ff6d9ae1b3026d0e4e653830e9c277aafa2637c7977f8e112d45d386"
+   }
+  },
+  {
+   "name": "p08-m115-glyph",
+   "page": "p08",
+   "source_measure_r2": 115,
+   "physical_measure": 115,
+   "kind": "glyph_only",
+   "role": "glyph",
+   "candidate_id": "H3",
+   "candidate_kind": "hollow",
+   "candidate_cx_in_frame": 413.133,
+   "candidate_cy_in_frame": 389.061,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    223,
+    289,
+    533,
+    489
+   ],
+   "target_normalized": [
+    0.6133,
+    0.5003
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1中一个音符头附近的放大，保留五线谱、全部墨迹、符干、符梁、手写指法和邻近上下文。\n\n图2中已有一个印刷音符头（实心或空心），位于归一化中心约 (x=0.613, y=0.500)（x=0..1从左到右，y=0..1从上到下）。请只判断紧贴这个目标音符头左侧、作用于它的印刷临时变音号字形：sharp ♯、flat ♭、natural ♮，或 none。不要报告音高，不要根据调性、和声、音名、和弦、旋律或预期读法推断；只按实际可见墨迹形状：\n- sharp ♯ 通常两条竖线配两条斜/横杠，有上下两个白色小孔；\n- natural ♮ 通常两条平行竖笔配中间斜向粗笔，形成一个斜向白色窗口；\n- flat ♭ 是单竖笔下部的圆形碗；\n- none 表示这个目标头左侧没有独立印刷的临时记号（只有指法数字、符干、符梁、调号或它按调号/同小节前文承接，不算作用于它的记号）。\n\n不要把目标左边的调号、其他音符的临时号、手写指法0/1/2/3/4、圈号、符干/符尾/连线当作目标记号。若目标字形被谱线或墨迹遮挡、确实无法辨认才写 uncertain=true。\n只输出一个合法JSON：\n{\"glyph\":\"sharp|flat|natural|none\",\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "8bcec0b4dda80eb8c546c86e47dad183a0be831472754bbf4ab7eedfcc522381",
+   "admission": "3/3 parsed confident identical glyph; deterministic key/scope rules rerun",
+   "crop_paths": {
+    "context": "crops/p08-old115-context.png",
+    "detail": "crops/p08-m115-glyph-detail.png"
+   },
+   "crop_hashes": {
+    "context": "d4e3e920faa649afbcfe161586e5990cd8e67930ea2f3b9eaf52a5b511d365fd",
+    "detail": "074461574cba901754f6ac1a9b0836288b253f17b64a85c703ae76932d3b0e92"
+   }
+  },
+  {
+   "name": "p08-m121-glyph",
+   "page": "p08",
+   "source_measure_r2": 122,
+   "physical_measure": 121,
+   "kind": "glyph_only",
+   "role": "glyph",
+   "candidate_id": "F21",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 336.411,
+   "candidate_cy_in_frame": 275.768,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    146,
+    176,
+    456,
+    376
+   ],
+   "target_normalized": [
+    0.6142,
+    0.4988
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1中一个音符头附近的放大，保留五线谱、全部墨迹、符干、符梁、手写指法和邻近上下文。\n\n图2中已有一个印刷音符头（实心或空心），位于归一化中心约 (x=0.614, y=0.499)（x=0..1从左到右，y=0..1从上到下）。请只判断紧贴这个目标音符头左侧、作用于它的印刷临时变音号字形：sharp ♯、flat ♭、natural ♮，或 none。不要报告音高，不要根据调性、和声、音名、和弦、旋律或预期读法推断；只按实际可见墨迹形状：\n- sharp ♯ 通常两条竖线配两条斜/横杠，有上下两个白色小孔；\n- natural ♮ 通常两条平行竖笔配中间斜向粗笔，形成一个斜向白色窗口；\n- flat ♭ 是单竖笔下部的圆形碗；\n- none 表示这个目标头左侧没有独立印刷的临时记号（只有指法数字、符干、符梁、调号或它按调号/同小节前文承接，不算作用于它的记号）。\n\n不要把目标左边的调号、其他音符的临时号、手写指法0/1/2/3/4、圈号、符干/符尾/连线当作目标记号。若目标字形被谱线或墨迹遮挡、确实无法辨认才写 uncertain=true。\n只输出一个合法JSON：\n{\"glyph\":\"sharp|flat|natural|none\",\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "20ef24765894fd2e9ec93e59567ddbc2d198598e94ad2b48af50ae2967b85298",
+   "admission": "3/3 parsed confident identical glyph; deterministic key/scope rules rerun",
+   "crop_paths": {
+    "context": "crops/p08-old122-context.png",
+    "detail": "crops/p08-m121-glyph-detail.png"
+   },
+   "crop_hashes": {
+    "context": "4e19f301bcbb4820c2433507a628d9bdc387f00bfb84ffc784223ee8f60dc087",
+    "detail": "47ea0840acf3309b07c77dafa82a2bbcfab6af183f85a6eec11b4ac62ff3dc96"
+   }
+  },
+  {
+   "name": "p09-m130-glyph",
+   "page": "p09",
+   "source_measure_r2": 132,
+   "physical_measure": 130,
+   "kind": "glyph_only",
+   "role": "glyph",
+   "candidate_id": "F21",
+   "candidate_kind": "filled",
+   "candidate_cx_in_frame": 688.096,
+   "candidate_cy_in_frame": 276.435,
+   "coordinate_frame": "frozen r2 source measure crop",
+   "frame_offset_x": 0,
+   "detail_crop_in_frame": [
+    498,
+    176,
+    808,
+    376
+   ],
+   "target_normalized": [
+    0.6132,
+    0.5022
+   ],
+   "prompt": "这是同一小节的两张无标注600dpi印刷谱原图。图1是完整小节，保留谱号、调号、五线谱、全部音符和指法；图2是图1中一个音符头附近的放大，保留五线谱、全部墨迹、符干、符梁、手写指法和邻近上下文。\n\n图2中已有一个印刷音符头（实心或空心），位于归一化中心约 (x=0.613, y=0.502)（x=0..1从左到右，y=0..1从上到下）。请只判断紧贴这个目标音符头左侧、作用于它的印刷临时变音号字形：sharp ♯、flat ♭、natural ♮，或 none。不要报告音高，不要根据调性、和声、音名、和弦、旋律或预期读法推断；只按实际可见墨迹形状：\n- sharp ♯ 通常两条竖线配两条斜/横杠，有上下两个白色小孔；\n- natural ♮ 通常两条平行竖笔配中间斜向粗笔，形成一个斜向白色窗口；\n- flat ♭ 是单竖笔下部的圆形碗；\n- none 表示这个目标头左侧没有独立印刷的临时记号（只有指法数字、符干、符梁、调号或它按调号/同小节前文承接，不算作用于它的记号）。\n\n不要把目标左边的调号、其他音符的临时号、手写指法0/1/2/3/4、圈号、符干/符尾/连线当作目标记号。若目标字形被谱线或墨迹遮挡、确实无法辨认才写 uncertain=true。\n只输出一个合法JSON：\n{\"glyph\":\"sharp|flat|natural|none\",\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "e9d40fd7a34eb866e0d5159a0060c1f72d0110584002844766a4f72a5192bbe1",
+   "admission": "3/3 parsed confident identical glyph; deterministic key/scope rules rerun",
+   "crop_paths": {
+    "context": "crops/p09-old132-context.png",
+    "detail": "crops/p09-m130-glyph-detail.png"
+   },
+   "crop_hashes": {
+    "context": "fd69a95f621febbea0d401d5f9df3aff19e007645dd61f42a2856288ce03ab2b",
+    "detail": "24a72e29033f23e7895dd76de383894f165937e09b1dd3421cebce4ebd63e260"
+   }
+  }
+ ]
+}

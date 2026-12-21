@@ -1,0 +1,21 @@
+{
+ "target": "p09-m125-F19-local",
+ "repeat": 1,
+ "prompt_sha256": "1af9551b1fd629cb28abdb088821992f3709630b5443cd22ebd026c086771277",
+ "image_sha256": [
+  "f80ef7b9d9576f2d1574d800412204c870d3ab9bcc48bae94d2867d60cab0336",
+  "c642888ba48040dd3dbd0e4929fcd9399b12105983bbdbc2f5e0d23a0d3dffcb"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"图2中心为实心椭圆符头，位于两条谱线之间，右侧接向上符干，与图1中带指法2的实心音符一致。\"}",
+  "usage": {
+   "input_tokens": 931,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 640,
+   "output_tokens": 59,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.795
+ }
+}

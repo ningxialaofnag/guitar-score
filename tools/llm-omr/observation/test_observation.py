@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import sys
 import unittest
 from collections import Counter
@@ -1657,6 +1658,134 @@ class NextAdjacentP08P09TruthReindexTest(unittest.TestCase):
         )
         self.assertEqual(score["by_page"]["p08"]["physical_unique"]["exact_matches"], 253)
         self.assertEqual(score["by_page"]["p09"]["physical_unique"]["exact_matches"], 272)
+
+    def test_p08p09_r3_targeted_recovery_is_vote_gated_and_replayable(self):
+        r2 = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r2-key-aware-replay/prediction.json"
+        )
+        r3 = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r3-residual-recovery/prediction.json"
+        )
+        summary = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r3-residual-recovery/summary.json"
+        )
+        self.assertEqual(summary["targets_count"], 37)
+        self.assertEqual(summary["network_calls"], 111)
+        self.assertEqual(summary["final_automatic"], 573)
+        self.assertEqual(len(summary["changes"]), 29)
+        admitted = [v for v in summary["votes"] if v["admitted"]]
+        rejected = [v for v in summary["votes"] if not v["admitted"]]
+        self.assertEqual(len(admitted), 29)
+        self.assertEqual(len(rejected), 8)
+        for vote in admitted:
+            self.assertEqual(len(vote["labels_per_read"]), 3)
+            self.assertEqual(len(set(vote["labels_per_read"])), 1)
+        self.assertEqual(
+            {v["name"] for v in rejected},
+            {
+                "p08-m111-F10", "p08-m117-F0", "p08-m122-H1",
+                "p09-m125-F19", "p09-m127-F15", "p09-m132-F10",
+                "p09-m133-H3", "p08-m114-glyph",
+            },
+        )
+        self.assertEqual(
+            Counter(c["change"] for c in summary["changes"]),
+            {"admit_candidate": 19, "resolve_uncertain": 5, "accidental_set": 5},
+        )
+        # r3 is an additive prediction layer over the frozen r2 objects.
+        self.assertEqual(sum(len(r["predicted"]) for r in r2["records"]), 549)
+        self.assertEqual(sum(len(r["predicted"]) for r in r3["records"]), 573)
+        self.assertEqual(
+            hashlib.sha256(
+                (ROOT / summary["base"]).read_bytes()
+            ).hexdigest(),
+            summary["base_sha256"],
+        )
+        score = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r3-residual-recovery/scorecard.json"
+        )
+        p = score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (p["truth"], p["predicted"], p["exact_matches"],
+             p["wrong_automatic_or_extra"], p["unmatched_truth"]),
+            (576, 573, 568, 5, 8),
+        )
+        # The split B-natural vote and two false white-gap "noteheads" were
+        # deliberately not guessed into the r3 automatic result.
+        by_old = {(r["page"], int(r["measure"])): r for r in r3["records"]}
+        self.assertEqual(
+            next(n for n in by_old[("p08", 114)]["notes"]
+                 if n.get("candidate_id") == "F6").get("accidental"),
+            "none",
+        )
+        self.assertEqual(
+            next(n for n in by_old[("p08", 123)]["notes"]
+                 if n.get("candidate_id") == "H1").get("uncertain"),
+            False,
+        )
+
+    def test_p08p09_r4_tight_views_close_576_and_screen_two_gaps(self):
+        r4 = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r4-localization-refinement/prediction.json"
+        )
+        physical = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r4-localization-refinement/prediction-physical-measures.json"
+        )
+        summary = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r4-localization-refinement/summary.json"
+        )
+        self.assertEqual(summary["targets_count"], 8)
+        self.assertEqual(summary["network_calls"], 24)
+        self.assertEqual(summary["final_automatic"], 576)
+        self.assertEqual(len(summary["changes"]), 8)
+        self.assertTrue(all(v["admitted"] for v in summary["votes"]))
+        for vote in summary["votes"]:
+            self.assertEqual(len(vote["labels_per_read"]), 3)
+            self.assertEqual(len(set(vote["labels_per_read"])), 1)
+        self.assertEqual(
+            Counter(c["change"] for c in summary["changes"]),
+            {"admit_candidate": 5, "screen_nonpitched": 2, "accidental_set": 1},
+        )
+        self.assertEqual(sum(len(r["predicted"]) for r in r4["records"]), 576)
+        self.assertTrue(all(len(r["predicted"]) == 24 for r in physical["records"]))
+        by_old = {(r["page"], int(r["measure"])): r for r in r4["records"]}
+        for page, old, cid in (
+            ("p08", 114, "F6"),
+            ("p08", 123, "H1"),
+            ("p09", 135, "H3"),
+        ):
+            note = next(
+                n for n in by_old[(page, old)]["notes"]
+                if n.get("candidate_id") == cid
+            )
+            if cid == "F6":
+                self.assertEqual((note["accidental"], note["pitch"]), ("natural", "B5"))
+            else:
+                self.assertTrue(note["uncertain"])
+                self.assertIn("screened_out_nonpitched", note)
+                self.assertEqual(note["reason"], "r4_tight_view_targeted_nonpitched_symbol")
+        self.assertEqual(
+            Counter(by_old[("p08", 123)]["predicted"]),
+            {"C5": 1, "C6": 18, "G5": 2, "E5": 2, "A5": 1},
+        )
+        self.assertEqual(
+            Counter(by_old[("p09", 135)]["predicted"]),
+            {"B4": 1, "D6": 12, "D5": 2, "F#5": 2, "E5": 1, "E6": 3, "F#6": 3},
+        )
+        score = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r4-localization-refinement/scorecard.json"
+        )
+        p = score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (p["truth"], p["predicted"], p["exact_matches"],
+             p["wrong_automatic_or_extra"], p["unmatched_truth"]),
+            (576, 576, 576, 0, 0),
+        )
+        for page in ("p08", "p09"):
+            page_score = score["by_page"][page]["physical_unique"]
+            self.assertEqual(
+                (page_score["truth"], page_score["exact_matches"]), (288, 288)
+            )
 
 
 if __name__ == "__main__":

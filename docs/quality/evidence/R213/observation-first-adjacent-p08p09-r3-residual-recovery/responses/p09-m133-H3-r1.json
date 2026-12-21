@@ -1,0 +1,21 @@
+{
+ "target": "p09-m133-H3",
+ "repeat": 1,
+ "prompt_sha256": "2297875137b3b4fa201ae6f8c1e0fb8abb5fe370bad577943077d91052ea9f8f",
+ "image_sha256": [
+  "de323fe9e472853491368bf83189899bcb74a2d8211891cc2fddf492f2ff8468",
+  "d324116719814fafd6ff29525c275e58343b5260a0bea489590f461207412d1d"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，位于五线谱线上，右侧连有向上符干，下方连有向下符干及符梁，是印刷实心符头。\"}",
+  "usage": {
+   "input_tokens": 817,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 640,
+   "output_tokens": 61,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.619
+ }
+}

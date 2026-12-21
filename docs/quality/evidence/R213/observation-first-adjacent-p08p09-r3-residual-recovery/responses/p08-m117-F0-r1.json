@@ -1,0 +1,21 @@
+{
+ "target": "p08-m117-F0",
+ "repeat": 1,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "cbf8118d5b897a564b2fd959f215197264c2aca15f643ef3e5f5e1c6f0a44577",
+  "9a5fe0f6f287175af1de7d742f01d3011659c755d560f0c9fb96211e6292e637"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"3\",\"uncertain\":false,\"note\":\"中心处为手写数字3的弯曲笔画，位于下方符干旁，非符头\"}",
+  "usage": {
+   "input_tokens": 817,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 640,
+   "output_tokens": 42,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.761
+ }
+}

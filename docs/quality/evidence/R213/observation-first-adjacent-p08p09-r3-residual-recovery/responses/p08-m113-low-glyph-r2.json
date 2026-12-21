@@ -1,0 +1,21 @@
+{
+ "target": "p08-m113-low-glyph",
+ "repeat": 2,
+ "prompt_sha256": "8bcec0b4dda80eb8c546c86e47dad183a0be831472754bbf4ab7eedfcc522381",
+ "image_sha256": [
+  "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+  "94ac4bc6661e8b701526857e3e331c294075c4dae33986bf2e057685491823e1"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"natural\",\"uncertain\":false,\"note\":\"目标实心符头左侧紧贴一个印刷还原号：两条平行竖笔加中间斜向粗笔，形成斜向白色窗口。\"}",
+  "usage": {
+   "input_tokens": 140,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 44,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.559
+ }
+}

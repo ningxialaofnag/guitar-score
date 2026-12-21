@@ -1,0 +1,21 @@
+{
+ "target": "p09-m133-H3-gap",
+ "repeat": 3,
+ "prompt_sha256": "c21467e4acbc41ce33a09a16e6176d8a5ab060cfcb8f366019ca754b707c2aa0",
+ "image_sha256": [
+  "de323fe9e472853491368bf83189899bcb74a2d8211891cc2fddf492f2ff8468",
+  "8bfe569d14a56ac3c63aec5be64cfc0f1d5817fa4c92edc724e1b65e07e5467b"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"blank_gap_not_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"图2中心位于两条竖向符干/笔画与上下横向符梁之间的白色矩形空隙，未见独立符头或数字笔画。\"}",
+  "usage": {
+   "input_tokens": 235,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 50,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.634
+ }
+}

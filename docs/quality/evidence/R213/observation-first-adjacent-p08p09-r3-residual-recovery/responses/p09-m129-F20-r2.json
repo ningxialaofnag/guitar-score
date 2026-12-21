@@ -1,0 +1,21 @@
+{
+ "target": "p09-m129-F20",
+ "repeat": 2,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "a19df6789957ff50f70318ecbba0845a88bda006b12091d8c12bd969cb8a43bc",
+  "96706f9f3f41444fb4c786409272caed2e08d54d02f415d2dd2c216d2d0b76fe"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，位于加线上方，符干向上连接符梁，与左右同组实心符头一致。\"}",
+  "usage": {
+   "input_tokens": 253,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 53,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.59
+ }
+}

@@ -1,0 +1,459 @@
+{
+ "run": "R213 p08/p09 r4 targeted localization refinement",
+ "base": "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r3-residual-recovery/prediction.json",
+ "base_sha256": "911ce56d54b1093ffcdac561d14d24806799bfaeb8806a0aef84a8d6d759d1ee",
+ "out": "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r4-localization-refinement",
+ "network_calls": 24,
+ "usage": {
+  "input_tokens": 10223,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 27136,
+  "output_tokens": 1244
+ },
+ "latency_s": 18.676,
+ "targets_count": 8,
+ "votes": [
+  {
+   "name": "p08-m111-F10-local",
+   "kind": "target_class",
+   "role": "admit",
+   "page": "p08",
+   "source_measure_r2": 111,
+   "physical_measure": 111,
+   "candidate_id": "F10",
+   "candidate_kind": "filled",
+   "per_read": [
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心椭圆符头，右侧连有向上符干，下方紧贴加线，属印刷实心音符符头。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心椭圆符头，右侧连有向上符干，下方紧贴一条加线，属独立印刷实心音符。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心椭圆符头，右侧连有向上符干，下方紧贴一条加线，属独立印刷实心音符。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_filled_notehead"
+  },
+  {
+   "name": "p08-m117-F0-local",
+   "kind": "target_class",
+   "role": "admit",
+   "page": "p08",
+   "source_measure_r2": 118,
+   "physical_measure": 117,
+   "candidate_id": "F0",
+   "candidate_kind": "filled",
+   "per_read": [
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心椭圆符头，右侧连有向上符干，下方紧邻一条加线，属独立印刷实心音符。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心椭圆符头，右侧连有向上符干，下方紧邻一条加线，属独立印刷实心音符。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心黑色符头，右侧连有向上符干，下方紧邻一条加线，属独立印刷实心音符。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_filled_notehead"
+  },
+  {
+   "name": "p09-m125-F19-local",
+   "kind": "target_class",
+   "role": "admit",
+   "page": "p09",
+   "source_measure_r2": 127,
+   "physical_measure": 125,
+   "candidate_id": "F19",
+   "candidate_kind": "filled",
+   "per_read": [
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心椭圆符头，位于两条谱线之间，右侧接向上符干，与图1中带指法2的实心音符一致。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心黑色符头，位于两条谱线之间，右侧接向上符干，与图1中带指法2的实心音符一致。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心黑色符头，位于两条谱线之间，右侧接向上符干，与图1中带指法2的实心音符一致。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_filled_notehead"
+  },
+  {
+   "name": "p09-m127-F15-local",
+   "kind": "target_class",
+   "role": "admit",
+   "page": "p09",
+   "source_measure_r2": 129,
+   "physical_measure": 127,
+   "candidate_id": "F15",
+   "candidate_kind": "filled",
+   "per_read": [
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "坐标处为实心椭圆符头，位于加线上，右侧连有向上符干，上方可见手写指法2的局部笔画。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "坐标处为实心黑色椭圆符头，位于加线上，右侧连有向上符干，上方邻近手写数字2。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "坐标处为实心黑色椭圆符头，位于加线上，右侧连有向上符干，上方邻近手写数字2。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_filled_notehead"
+  },
+  {
+   "name": "p09-m132-F10-local",
+   "kind": "target_class",
+   "role": "admit",
+   "page": "p09",
+   "source_measure_r2": 134,
+   "physical_measure": 132,
+   "candidate_id": "F10",
+   "candidate_kind": "filled",
+   "per_read": [
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心椭圆符头，位于谱线上方，右侧连有向上符干，属印刷实心音符符头。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心黑色符头，位于谱线上方，右侧连有向上符干，与图1中带指法1的实心音符对应。"
+    },
+    {
+     "target_class": "printed_filled_notehead",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为实心黑色符头，位于谱线上方，右侧连有向上符干，属印刷实心音符符头。"
+    }
+   ],
+   "labels_per_read": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "printed_filled_notehead"
+  },
+  {
+   "name": "p08-m122-H1-gap",
+   "kind": "target_class",
+   "role": "screen",
+   "page": "p08",
+   "source_measure_r2": 123,
+   "physical_measure": 122,
+   "candidate_id": "H1",
+   "candidate_kind": "hollow",
+   "per_read": [
+    {
+     "target_class": "blank_gap_not_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为符干与符梁围出的白色矩形间隙，无独立符头或数字笔画。"
+    },
+    {
+     "target_class": "blank_gap_not_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为粗黑笔画围出的白色矩形空隙，未见独立符头或数字笔画。"
+    },
+    {
+     "target_class": "blank_gap_not_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心为符干与符梁围出的白色矩形间隙，无独立符头或数字笔画。"
+    }
+   ],
+   "labels_per_read": [
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "blank_gap_not_symbol"
+  },
+  {
+   "name": "p09-m133-H3-gap",
+   "kind": "target_class",
+   "role": "screen",
+   "page": "p09",
+   "source_measure_r2": 135,
+   "physical_measure": 133,
+   "candidate_id": "H3",
+   "candidate_kind": "hollow",
+   "per_read": [
+    {
+     "target_class": "blank_gap_not_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心位于两条竖向墨迹与上下横向墨迹围出的白色矩形间隙内，未见独立符头或数字笔画。"
+    },
+    {
+     "target_class": "blank_gap_not_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心位于两条竖向符干与上下横向符梁围出的白色矩形间隙内，未见独立符头或数字笔画。"
+    },
+    {
+     "target_class": "blank_gap_not_symbol",
+     "uncertain": false,
+     "digit": null,
+     "note": "图2中心位于两条竖向符干/笔画与上下横向符梁之间的白色矩形空隙，未见独立符头或数字笔画。"
+    }
+   ],
+   "labels_per_read": [
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "blank_gap_not_symbol"
+  },
+  {
+   "name": "p08-m114-B5-glyph-tight",
+   "kind": "glyph_only",
+   "role": "glyph",
+   "page": "p08",
+   "source_measure_r2": 114,
+   "physical_measure": 114,
+   "candidate_id": "F6",
+   "per_read": [
+    {
+     "glyph": "natural",
+     "uncertain": false,
+     "note": "目标音符头左侧紧邻一个两条竖笔加中间斜粗笔、形成斜向白色窗口的印刷字形，为还原号；其上方数字3为指法。"
+    },
+    {
+     "glyph": "natural",
+     "uncertain": false,
+     "note": "目标音符头左侧紧邻可见两条平行竖笔与中间斜向粗笔，形成斜向白色窗口，为印刷还原号字形。"
+    },
+    {
+     "glyph": "natural",
+     "uncertain": false,
+     "note": "目标音符头左侧紧邻可见两条平行竖笔与中间斜向粗笔，形成斜向白色窗口，为印刷还原号字形。"
+    }
+   ],
+   "labels_per_read": [
+    "natural",
+    "natural",
+    "natural"
+   ],
+   "unanimous_confident": true,
+   "admitted": true,
+   "verdict": "natural"
+  }
+ ],
+ "changes": [
+  {
+   "name": "p08-m111-F10-local",
+   "page": "p08",
+   "source_measure_r2": 111,
+   "physical_measure": 111,
+   "candidate_id": "F10",
+   "change": "admit_candidate",
+   "verdict": "printed_filled_notehead",
+   "votes": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ]
+  },
+  {
+   "name": "p08-m117-F0-local",
+   "page": "p08",
+   "source_measure_r2": 118,
+   "physical_measure": 117,
+   "candidate_id": "F0",
+   "change": "admit_candidate",
+   "verdict": "printed_filled_notehead",
+   "votes": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ]
+  },
+  {
+   "name": "p09-m125-F19-local",
+   "page": "p09",
+   "source_measure_r2": 127,
+   "physical_measure": 125,
+   "candidate_id": "F19",
+   "change": "admit_candidate",
+   "verdict": "printed_filled_notehead",
+   "votes": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ]
+  },
+  {
+   "name": "p09-m127-F15-local",
+   "page": "p09",
+   "source_measure_r2": 129,
+   "physical_measure": 127,
+   "candidate_id": "F15",
+   "change": "admit_candidate",
+   "verdict": "printed_filled_notehead",
+   "votes": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ]
+  },
+  {
+   "name": "p09-m132-F10-local",
+   "page": "p09",
+   "source_measure_r2": 134,
+   "physical_measure": 132,
+   "candidate_id": "F10",
+   "change": "admit_candidate",
+   "verdict": "printed_filled_notehead",
+   "votes": [
+    "printed_filled_notehead",
+    "printed_filled_notehead",
+    "printed_filled_notehead"
+   ]
+  },
+  {
+   "name": "p08-m122-H1-gap",
+   "page": "p08",
+   "source_measure_r2": 123,
+   "physical_measure": 122,
+   "candidate_id": "H1",
+   "change": "screen_nonpitched",
+   "verdict": "blank_gap_not_symbol",
+   "votes": [
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol"
+   ]
+  },
+  {
+   "name": "p09-m133-H3-gap",
+   "page": "p09",
+   "source_measure_r2": 135,
+   "physical_measure": 133,
+   "candidate_id": "H3",
+   "change": "screen_nonpitched",
+   "verdict": "blank_gap_not_symbol",
+   "votes": [
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol",
+    "blank_gap_not_symbol"
+   ]
+  },
+  {
+   "name": "p08-m114-B5-glyph-tight",
+   "page": "p08",
+   "source_measure_r2": 114,
+   "physical_measure": 114,
+   "candidate_id": "F6",
+   "change": "accidental_set",
+   "old_accidental": "none",
+   "new_accidental": "natural",
+   "votes": [
+    "natural",
+    "natural",
+    "natural"
+   ]
+  }
+ ],
+ "final_automatic": 576,
+ "final_auto_by_physical_measure": {
+  "p08-m111": 24,
+  "p08-m112": 24,
+  "p08-m113": 24,
+  "p08-m114": 24,
+  "p08-m115": 24,
+  "p08-m116": 24,
+  "p08-m117": 24,
+  "p08-m118": 24,
+  "p08-m119": 24,
+  "p08-m120": 24,
+  "p08-m121": 24,
+  "p08-m122": 24,
+  "p09-m123": 24,
+  "p09-m124": 24,
+  "p09-m125": 24,
+  "p09-m126": 24,
+  "p09-m127": 24,
+  "p09-m128": 24,
+  "p09-m129": 24,
+  "p09-m130": 24,
+  "p09-m131": 24,
+  "p09-m132": 24,
+  "p09-m133": 24,
+  "p09-m134": 24
+ }
+}

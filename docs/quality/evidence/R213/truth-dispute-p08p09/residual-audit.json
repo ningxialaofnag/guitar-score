@@ -1,0 +1,218 @@
+{
+ "date": "2026-12-22",
+ "scope": "R213 p08/p09 printed pitched-notehead pitch/spelling multiset only; 576 unique printed heads, 24 physical measures; no duration/voice/onset/product acceptance",
+ "baseline": {
+  "prediction": "docs/quality/evidence/R213/truth-dispute-p08p09/prediction-physical-measures.json",
+  "prediction_sha256": "4552b8c035e257e0521bddec1e5a3d9234b7678b5c8985882d5ae86f550d21d1",
+  "scorecard": "docs/quality/evidence/R213/truth-dispute-p08p09/scorecard.json",
+  "physical_unique": {
+   "truth": 576,
+   "predicted": 549,
+   "exact_matches": 525,
+   "coverage_percent": 91.15,
+   "automatic_precision_percent": 95.63,
+   "wrong_automatic_or_extra": 24,
+   "unmatched_truth": 51
+  },
+  "nonperfect_measures": 17
+ },
+ "wrong_or_extra_automatic_predictions": {
+  "scored_count": 24,
+  "categories": [
+   {
+    "cause": "missing_or_misread_local_printed_accidental",
+    "affected_predictions": 23,
+    "by_measure": [
+     {
+      "page": "p08",
+      "measure": 113,
+      "affected": 16,
+      "needed_visible_glyph": "natural",
+      "fixed_by": "r3 glyph-only F22 and F0: all E6/E5 in measure scope become E natural"
+     },
+     {
+      "page": "p08",
+      "measure": 114,
+      "affected": 3,
+      "needed_visible_glyph": "natural",
+      "fixed_by": "r4 tighter glyph-only F6; first B5 and all following B5 in measure become natural"
+     },
+     {
+      "page": "p08",
+      "measure": 115,
+      "affected": 1,
+      "needed_visible_glyph": "sharp",
+      "fixed_by": "r3 glyph-only H3 on printed hollow low head; F4 becomes F#4"
+     },
+     {
+      "page": "p08",
+      "measure": 121,
+      "affected": 1,
+      "needed_visible_glyph": "none",
+      "fixed_by": "r3 glyph-only F21 removed a falsely read sharp; D#5 becomes D5"
+     },
+     {
+      "page": "p09",
+      "measure": 130,
+      "affected": 2,
+      "needed_visible_glyph": "none",
+      "fixed_by": "r3 glyph-only F21 removed a falsely read sharp; both D#5 become D5"
+     }
+    ]
+   },
+   {
+    "cause": "kind-incompatible assignment of a model filled report to a hollow white-gap candidate",
+    "scored_affected_predictions": 1,
+    "cases": [
+     {
+      "page": "p08",
+      "old_record": 123,
+      "physical_measure": 122,
+      "candidate": "H1",
+      "baseline": "raw model kind=filled assigned to hollow single-white-contour gap; counted as E5, masking missing true E5 F2"
+     },
+     {
+      "page": "p09",
+      "old_record": 135,
+      "physical_measure": 133,
+      "candidate": "H3",
+      "baseline": "raw model kind=filled assigned to hollow single-white-contour gap; counted as wrong C5"
+     }
+    ],
+    "fixed_by": "r4 tight-gap 3/3 blank_gap_not_symbol screening; true filled F2/F20 were separately admitted from their own pixel candidates"
+   }
+  ]
+ },
+ "missing_true_printed_heads_at_baseline": {
+  "positional_count": 29,
+  "categories": [
+   {
+    "cause": "model report omitted/coarsely localised; independent strong filled pixel candidate already existed but was unclaimed",
+    "count": 24,
+    "resolution": "all 24 admitted by unanimous confident printed_filled_notehead targeted class reads: 19 in r3, 5 in r4 tighter localisation"
+   },
+   {
+    "cause": "measured candidate existed but frozen automatic branch held it as uncertain",
+    "count": 5,
+    "ids": [
+     "p08 old111 F4",
+     "p08 old123 F22",
+     "p08 old123 F3",
+     "p09 old126 F14 (left edge of false split)",
+     "p09 old130 F16"
+    ],
+    "resolution": "all 5 uncertainty flags cleared only after 3/3 printed_filled_notehead"
+   }
+  ],
+  "pending_reports_without_shape_candidate_in_the_17_nonperfect_measures": 15,
+  "pending_note": "Frozen r2 had 15 pending raw reports in these 17 measures; they had no shape candidate and were not treated as missing-head evidence or auto-admitted. Some other measures/records also had pending reports but were already pitch-perfect; no blanket acceptance or rejection is claimed."
+ },
+ "recovery_stages": [
+  {
+   "stage": "r3",
+   "directory": "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r3-residual-recovery",
+   "targets": 37,
+   "calls": 111,
+   "changes": 29,
+   "final_automatic": 573,
+   "score": {
+    "truth": 576,
+    "predicted": 573,
+    "exact_matches": 568,
+    "coverage_percent": 98.61,
+    "automatic_precision_percent": 99.13,
+    "wrong_automatic_or_extra": 5,
+    "unmatched_truth": 8
+   },
+   "not_admitted": [
+    {
+     "name": "p08-m111-F10",
+     "labels": [
+      "handwritten_fingering",
+      "handwritten_fingering",
+      "handwritten_fingering"
+     ]
+    },
+    {
+     "name": "p08-m117-F0",
+     "labels": [
+      "handwritten_fingering",
+      "handwritten_fingering",
+      "handwritten_fingering"
+     ]
+    },
+    {
+     "name": "p08-m122-H1",
+     "labels": [
+      "printed_filled_notehead",
+      "printed_filled_notehead",
+      "printed_filled_notehead"
+     ]
+    },
+    {
+     "name": "p09-m125-F19",
+     "labels": [
+      "handwritten_fingering",
+      "handwritten_fingering",
+      "handwritten_fingering"
+     ]
+    },
+    {
+     "name": "p09-m127-F15",
+     "labels": [
+      "handwritten_fingering",
+      "printed_filled_notehead",
+      "printed_filled_notehead"
+     ]
+    },
+    {
+     "name": "p09-m132-F10",
+     "labels": [
+      "handwritten_fingering",
+      "printed_filled_notehead",
+      "handwritten_fingering"
+     ]
+    },
+    {
+     "name": "p09-m133-H3",
+     "labels": [
+      "printed_filled_notehead",
+      "printed_filled_notehead",
+      "printed_filled_notehead"
+     ]
+    },
+    {
+     "name": "p08-m114-glyph",
+     "labels": [
+      "natural",
+      "none",
+      "natural"
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "r4",
+   "directory": "docs/quality/evidence/R213/observation-first-adjacent-p08p09-r4-localization-refinement",
+   "targets": 8,
+   "calls": 24,
+   "changes": 8,
+   "final_automatic": 576,
+   "score": {
+    "truth": 576,
+    "predicted": 576,
+    "exact_matches": 576,
+    "coverage_percent": 100.0,
+    "automatic_precision_percent": 100.0,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "not_admitted": []
+  }
+ ],
+ "limitations": [
+  "Both recovery rounds are audit-conditioned on the print-literal comparison layer and the frozen blind residual ledger; the 100% result is not a held-out blind score.",
+  "Both rounds only adjudicate printed pitched notehead pitch/spelling multiset; per-entity coordinate attribution is not a separate formal scoring denominator, duration/voices/order/events are not adjudicated, and production recognition was not changed.",
+  "D-036/D-037 remain open truth disputes on p04/p05; D-038 remains unmodified; D-039 registers the newly observed cross-kind candidate association in the observation prototype."
+ ]
+}

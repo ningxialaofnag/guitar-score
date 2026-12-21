@@ -1,0 +1,21 @@
+{
+ "target": "p08-m111-F4",
+ "repeat": 1,
+ "prompt_sha256": "5f8df3b90d93cc2a3b555951af718969ad2c14f3f71fedf68d81b8e6c6b49ef9",
+ "image_sha256": [
+  "f6989887e94a60c26e582b1213cc99cb91d0b2589e6cf47787eaa11c74702cf9",
+  "4e247910a2afa149403fc95d5a4c41c2f66af719ab74ad647f1ae950bdd52ee0"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为实心椭圆符头，右侧连有向上符干，下方有加线，与邻近符头同组排列。\"}",
+  "usage": {
+   "input_tokens": 741,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 768,
+   "output_tokens": 52,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.69
+ }
+}

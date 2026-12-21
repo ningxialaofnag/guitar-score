@@ -1,0 +1,21 @@
+{
+ "target": "p08-m111-F19",
+ "repeat": 3,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "f6989887e94a60c26e582b1213cc99cb91d0b2589e6cf47787eaa11c74702cf9",
+  "ca5ecc75c83106cb775057d4d7f5a5458b4a8160f8198432d9702313ab397a91"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，位于加线上，带向上符干并与上方符梁相连；其上方数字3为独立指法，非目标轮廓。\"}",
+  "usage": {
+   "input_tokens": 229,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 58,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.825
+ }
+}

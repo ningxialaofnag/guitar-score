@@ -1,0 +1,21 @@
+{
+ "target": "p08-m111-F10",
+ "repeat": 1,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "f6989887e94a60c26e582b1213cc99cb91d0b2589e6cf47787eaa11c74702cf9",
+  "75ad9b9e3e8494c5bb30cf0269896665264cc496ec1df0d9a4191459dd2eedcb"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"3\",\"uncertain\":false,\"note\":\"中心处为手写数字3，位于加线间、邻近符头左侧，无符干相连\"}",
+  "usage": {
+   "input_tokens": 1509,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 44,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 2.006
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "target": "p09-m130-F8",
+ "repeat": 1,
+ "prompt_sha256": "2cf2cc93a9b09365d7ff0ab5b67edccf7dd8f92ccb1dd148b9e285878722c404",
+ "image_sha256": [
+  "fd69a95f621febbea0d401d5f9df3aff19e007645dd61f42a2856288ce03ab2b",
+  "9d2287d2b1c77325939d3eefd433319f555719f9139e24654214c77ab6ab3356"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"目标为实心椭圆符头，位于加线上，符干向上并与上方符梁相连，属印刷实心音符。\"}",
+  "usage": {
+   "input_tokens": 801,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 512,
+   "output_tokens": 50,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.829
+ }
+}

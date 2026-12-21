@@ -1,0 +1,21 @@
+{
+ "target": "p09-m130-F4",
+ "repeat": 2,
+ "prompt_sha256": "14b677d3e6919fe92c6b7d36ccd464c68b0f930c39d4d549d3dfba199b00d374",
+ "image_sha256": [
+  "fd69a95f621febbea0d401d5f9df3aff19e007645dd61f42a2856288ce03ab2b",
+  "204d08b4f16c8b38ead29f443900ff6edc61e3fd02d58840d3ae31e2d4fe3efe"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"目标为实心椭圆符头，右侧连有向上符干，下方有短加线，与左右同组符头一致。\"}",
+  "usage": {
+   "input_tokens": 167,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 52,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.581
+ }
+}

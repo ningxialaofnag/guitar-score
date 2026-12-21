@@ -1,0 +1,21 @@
+{
+ "target": "p08-m111-F11",
+ "repeat": 2,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "f6989887e94a60c26e582b1213cc99cb91d0b2589e6cf47787eaa11c74702cf9",
+  "d3243718df9597042f088135687cdf5ac0fc1252cfa73adef3a27047636eee2f"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为实心椭圆符头，右侧连符干，下方有加线，属三连音组中的印刷实心音符。\"}",
+  "usage": {
+   "input_tokens": 229,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 53,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.661
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "target": "p09-m134-F2",
+ "repeat": 1,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "0ffb143141bb868e0fbf00366f1183926f90c4efedb6130c2f5ac48df3903c9b",
+  "4a8b567c12c328e31eb74ecac6b992d65df1108f28dd6b631847515bb9ee603a"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，位于五线谱上方加线处，右侧连有向上符干，与上方符梁组相连；左侧竖笔为邻近指法数字，非该符头笔画。\"}",
+  "usage": {
+   "input_tokens": 771,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 512,
+   "output_tokens": 69,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.798
+ }
+}

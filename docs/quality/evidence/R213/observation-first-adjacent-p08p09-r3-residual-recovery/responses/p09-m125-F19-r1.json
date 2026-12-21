@@ -1,0 +1,21 @@
+{
+ "target": "p09-m125-F19",
+ "repeat": 1,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "f80ef7b9d9576f2d1574d800412204c870d3ab9bcc48bae94d2867d60cab0336",
+  "778e072179931570b6fa6dbe1fb4a39b340c69c68e09cf1781426abbd9fd5fd7"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"2\",\"uncertain\":false,\"note\":\"中心轮廓为手写数字2的弯曲笔画，位于谱线间、紧邻右侧实心符头，非符头。\"}",
+  "usage": {
+   "input_tokens": 1375,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 50,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.825
+ }
+}

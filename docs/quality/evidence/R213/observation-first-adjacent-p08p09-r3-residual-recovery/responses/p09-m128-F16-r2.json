@@ -1,0 +1,21 @@
+{
+ "target": "p09-m128-F16",
+ "repeat": 2,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "5336cca97b8f75be8625a29607b12848ff4406d8395a424cf7567d71803c8b6b",
+  "828af7cc6b611683c980567f30f9bf2952590ea7a0bfcd13d2d32277944dea67"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为实心椭圆符头，右侧连有向上符干，下方有两条加线，属印刷实心音符头。\"}",
+  "usage": {
+   "input_tokens": 209,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 52,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.023
+ }
+}

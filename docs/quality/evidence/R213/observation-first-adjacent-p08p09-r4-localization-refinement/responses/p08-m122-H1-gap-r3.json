@@ -1,0 +1,21 @@
+{
+ "target": "p08-m122-H1-gap",
+ "repeat": 3,
+ "prompt_sha256": "a129d4375510208f2daaffb052af05d88ea3d108057a5d6aa70535be1e106114",
+ "image_sha256": [
+  "d35780b4dcd36aca80c3d5d2ab7f9ad5838c1b4df1db98df78dbe9633c7dd61c",
+  "fbde266bc5319181386f85800bff4445fea0aad27c68424ace38a5dc4c5de38b"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"blank_gap_not_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"图2中心为符干与符梁围出的白色矩形间隙，无独立符头或数字笔画。\"}",
+  "usage": {
+   "input_tokens": 227,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 45,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.819
+ }
+}

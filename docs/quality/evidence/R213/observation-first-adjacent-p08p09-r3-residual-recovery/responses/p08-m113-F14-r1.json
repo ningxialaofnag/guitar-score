@@ -1,0 +1,21 @@
+{
+ "target": "p08-m113-F14",
+ "repeat": 1,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+  "444a96705598d292e263bb42ccadd641a24033663c1b6ca3be37ca94cc12e5c0"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为实心椭圆符头，位于两条加线之间，符干向上并与上方符梁相连，属独立有音高符头。\"}",
+  "usage": {
+   "input_tokens": 1420,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 55,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.838
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "target": "p08-m113-F6",
+ "repeat": 1,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+  "f50cc538259f309e636379e4ce6d544741d8d36bd1fe44e374a1fad445d1249a"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，带向上符干并与上方符梁相连，位于加线间，是印刷实心音符头。\"}",
+  "usage": {
+   "input_tokens": 780,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 640,
+   "output_tokens": 53,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.686
+ }
+}

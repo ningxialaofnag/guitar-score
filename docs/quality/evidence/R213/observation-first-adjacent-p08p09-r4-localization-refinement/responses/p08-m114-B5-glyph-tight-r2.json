@@ -1,0 +1,21 @@
+{
+ "target": "p08-m114-B5-glyph-tight",
+ "repeat": 2,
+ "prompt_sha256": "e9881462aaee96b236db37e6742a3ca42c692f717013563116b63d1a97fcff79",
+ "image_sha256": [
+  "67064032ca7df00a9488fa07673b2239f37de30ab9df47bd79f1fe1810d13d4d",
+  "9392d17f755e11e5d6b59da11f8c7b95bc30213eebc21f1cb3078868ce357b97"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"natural\",\"uncertain\":false,\"note\":\"目标音符头左侧紧邻可见两条平行竖笔与中间斜向粗笔，形成斜向白色窗口，为印刷还原号字形。\"}",
+  "usage": {
+   "input_tokens": 214,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 44,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.601
+ }
+}

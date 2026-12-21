@@ -1,0 +1,21 @@
+{
+ "target": "p09-m127-F15-local",
+ "repeat": 3,
+ "prompt_sha256": "eae4874bf26e22b01525abb24d22a58139ee3c422f4e60881b2bc4285023c01a",
+ "image_sha256": [
+  "6a44c74eaf31f314c318e8e0aceefe471f5eeffed51f2b1cfa263ccddd4b514f",
+  "a06e053113a7c79fa1cef540ad86c8781e90c92302a85b407987c3c58aa9ec10"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"坐标处为实心黑色椭圆符头，位于加线上，右侧连有向上符干，上方邻近手写数字2。\"}",
+  "usage": {
+   "input_tokens": 148,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1536,
+   "output_tokens": 51,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.697
+ }
+}

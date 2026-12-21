@@ -1,0 +1,21 @@
+{
+ "target": "p09-m132-F10",
+ "repeat": 1,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "7bb1c5b537725833a4da1f1bfcb3ceec7fc6504517f061111efe9900fa085825",
+  "3e23931c34203a4e7dff21fe02bd6559adb63fa9e13062329ba46576f0b6ff12"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"2\",\"uncertain\":false,\"note\":\"中心处为手写数字2，位于下方实心符头与上方加线音符之间，笔画独立于符干和符头。\"}",
+  "usage": {
+   "input_tokens": 1424,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 52,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.13
+ }
+}

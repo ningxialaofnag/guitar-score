@@ -1,0 +1,21 @@
+{
+ "target": "p08-m113-F9",
+ "repeat": 2,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+  "7910d95180a1e4f4491356b67c9e24a5ec4dbcfc23be4cf7d7d98b6e782665ed"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，位于加线上，符干向上，与邻近实心符头同列。\"}",
+  "usage": {
+   "input_tokens": 140,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 48,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.543
+ }
+}

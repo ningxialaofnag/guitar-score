@@ -1,0 +1,21 @@
+{
+ "target": "p08-m122-F11",
+ "repeat": 3,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "d35780b4dcd36aca80c3d5d2ab7f9ad5838c1b4df1db98df78dbe9633c7dd61c",
+  "9c190343f048c3d4c678df4e32f0cee0489fdf0be24c72e92533c3c1f61c75db"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为实心椭圆符头，位于五线谱最上方谱线上，右侧连有向上符干，与上方符梁组相连，属独立印刷实心音高符头。\"}",
+  "usage": {
+   "input_tokens": 178,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 65,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.822
+ }
+}

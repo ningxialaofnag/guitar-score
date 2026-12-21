@@ -1,0 +1,21 @@
+{
+ "target": "p09-m134-F3",
+ "repeat": 2,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "0ffb143141bb868e0fbf00366f1183926f90c4efedb6130c2f5ac48df3903c9b",
+  "a4fdd83cc03b249b2fb7a293294cddba1b34a0c0375e40e08f278e375220b277"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，位于五线谱第三线附近，右侧连向上符干，与图1中低音层实心音符一致。\"}",
+  "usage": {
+   "input_tokens": 134,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1149,
+   "output_tokens": 57,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.696
+ }
+}

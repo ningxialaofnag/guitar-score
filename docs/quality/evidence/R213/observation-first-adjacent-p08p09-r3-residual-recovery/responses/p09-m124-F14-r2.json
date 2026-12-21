@@ -1,0 +1,21 @@
+{
+ "target": "p09-m124-F14",
+ "repeat": 2,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "a811a7368d1b15e96ed6e4496e76e638e8a5338e3778b96639deb9a0b8e1a73f",
+  "9d69e46ea9276a923cb9088f351de096b0c358598d6ea9b298f88348ff5644e2"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，位于五线谱最上方谱线上，右侧连有向上符干，左侧紧邻一个手写数字1；符头本身是印刷实心音符。\"}",
+  "usage": {
+   "input_tokens": 209,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 65,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.736
+ }
+}

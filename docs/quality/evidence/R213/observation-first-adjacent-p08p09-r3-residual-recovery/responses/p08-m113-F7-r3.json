@@ -1,0 +1,21 @@
+{
+ "target": "p08-m113-F7",
+ "repeat": 3,
+ "prompt_sha256": "0f2905d851efee962ce01f65f52e2e0c096038bd9e8608f9b56595ddfead7d1a",
+ "image_sha256": [
+  "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+  "08b6e8ad13f62c998607da5d1de90c35d872c5a38a4d8970a59047dbffb02559"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"图2中心偏右为实心椭圆符头，带向上符干并与上方符梁相连，下方有两条加线，属有音高实心符头。\"}",
+  "usage": {
+   "input_tokens": 255,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 60,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.699
+ }
+}

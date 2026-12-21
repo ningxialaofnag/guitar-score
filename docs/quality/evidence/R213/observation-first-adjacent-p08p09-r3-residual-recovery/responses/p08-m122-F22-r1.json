@@ -1,0 +1,21 @@
+{
+ "target": "p08-m122-F22",
+ "repeat": 1,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "d35780b4dcd36aca80c3d5d2ab7f9ad5838c1b4df1db98df78dbe9633c7dd61c",
+  "51d9dd288873254ed5581e3e626ab23f6de9f69e33c0637f99fa454d4a2e3c3e"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，右侧连有向上符干，下方有短加线，与左右同组符头一致。\"}",
+  "usage": {
+   "input_tokens": 818,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 512,
+   "output_tokens": 52,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.658
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "target": "p09-m133-F20",
+ "repeat": 2,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "de323fe9e472853491368bf83189899bcb74a2d8211891cc2fddf492f2ff8468",
+  "44776628bc3d76549812301046f7af2f519d6d7b4a90450d64f6025bba6799c4"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心为实心椭圆符头，位于五线谱第二线附近，右侧连有向上符干，左侧邻近一短竖笔画，非空心符头或指法数字。\"}",
+  "usage": {
+   "input_tokens": 177,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 62,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.685
+ }
+}

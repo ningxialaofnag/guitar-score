@@ -1,0 +1,21 @@
+{
+ "target": "p08-m113-high-glyph",
+ "repeat": 1,
+ "prompt_sha256": "682e3372032b0a6459aae083aef8dbf255890fc0473cd60b90a253240b83e4f9",
+ "image_sha256": [
+  "76b77998a2c152eaf2607a1fcb740a3de559e437816b4585cb2869e0c789ddb0",
+  "7f710dbd90dae5e9e54c761f82c6f301badbc01aaf8b3e3eb91aff29a00b007e"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"natural\",\"uncertain\":false,\"note\":\"目标音符头左侧紧贴一个印刷还原号：两条竖笔与中间斜粗笔构成斜向白色窗口，位于指法数字2下方。\"}",
+  "usage": {
+   "input_tokens": 780,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 640,
+   "output_tokens": 46,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.715
+ }
+}

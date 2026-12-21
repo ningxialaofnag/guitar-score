@@ -1,0 +1,21 @@
+{
+ "target": "p09-m130-glyph",
+ "repeat": 3,
+ "prompt_sha256": "e9d40fd7a34eb866e0d5159a0060c1f72d0110584002844766a4f72a5192bbe1",
+ "image_sha256": [
+  "fd69a95f621febbea0d401d5f9df3aff19e007645dd61f42a2856288ce03ab2b",
+  "24a72e29033f23e7895dd76de383894f165937e09b1dd3421cebce4ebd63e260"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"none\",\"uncertain\":false,\"note\":\"目标音符头左侧紧邻处仅见一条细竖笔（与符干/谱线相连），未见sharp、flat或natural的独立字形。\"}",
+  "usage": {
+   "input_tokens": 178,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 46,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.681
+ }
+}

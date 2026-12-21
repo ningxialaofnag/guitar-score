@@ -1,0 +1,21 @@
+{
+ "target": "p08-m122-H1",
+ "repeat": 2,
+ "prompt_sha256": "610e73117eafefa31c29977983f463edd596b4f6411bb2b2c7aa300065b21f83",
+ "image_sha256": [
+  "d35780b4dcd36aca80c3d5d2ab7f9ad5838c1b4df1db98df78dbe9633c7dd61c",
+  "78ed2b051a741caee6a5e5409fb2048dca6848e9fac8f9c36a2af48fa49c5e9d"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"中心处为实心黑色符头，位于五线谱上方加线位置，右侧连有向上符干，与上方符梁组相连，属独立印刷实心符头。\"}",
+  "usage": {
+   "input_tokens": 178,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 63,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.139
+ }
+}

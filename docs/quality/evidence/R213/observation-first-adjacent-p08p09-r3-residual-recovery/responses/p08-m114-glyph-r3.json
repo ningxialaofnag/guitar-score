@@ -1,0 +1,21 @@
+{
+ "target": "p08-m114-glyph",
+ "repeat": 3,
+ "prompt_sha256": "20ef24765894fd2e9ec93e59567ddbc2d198598e94ad2b48af50ae2967b85298",
+ "image_sha256": [
+  "67064032ca7df00a9488fa07673b2239f37de30ab9df47bd79f1fe1810d13d4d",
+  "e29fc206ff6d9ae1b3026d0e4e653830e9c277aafa2637c7977f8e112d45d386"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"natural\",\"uncertain\":false,\"note\":\"目标音符头左侧紧贴一个印刷还原号：两条平行竖笔加中间斜向粗笔，形成斜向白色窗口，位于目标头左侧并作用于它。\"}",
+  "usage": {
+   "input_tokens": 148,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 50,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.561
+ }
+}

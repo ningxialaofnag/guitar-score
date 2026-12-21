@@ -1,0 +1,21 @@
+{
+ "target": "p09-m132-F10-local",
+ "repeat": 3,
+ "prompt_sha256": "b9164ddff86fef2bcb0e0e268436d2706cfc91ec04327318c6f499e145400882",
+ "image_sha256": [
+  "7bb1c5b537725833a4da1f1bfcb3ceec7fc6504517f061111efe9900fa085825",
+  "e90f114258bbbd075329358d602b6f0b70edea42fb2838fcd76895dc03483e81"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"图2中心为实心黑色符头，位于谱线上方，右侧连有向上符干，属印刷实心音符符头。\"}",
+  "usage": {
+   "input_tokens": 136,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1408,
+   "output_tokens": 53,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.521
+ }
+}

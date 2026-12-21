@@ -1,0 +1,21 @@
+{
+ "target": "p09-m127-F15",
+ "repeat": 1,
+ "prompt_sha256": "f134d295eab3cdc9a339b3a7e2ccb55b9ca34e29d4950a2fe27ec036833c1886",
+ "image_sha256": [
+  "6a44c74eaf31f314c318e8e0aceefe471f5eeffed51f2b1cfa263ccddd4b514f",
+  "114f2a805dc47352993b7e781753713ef2dcb92dbd09a8fe9d86a98b0d787101"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"3\",\"uncertain\":false,\"note\":\"中心处为手写数字3，位于加线下方、邻近符干左侧，非符头\"}",
+  "usage": {
+   "input_tokens": 1526,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 43,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.756
+ }
+}
