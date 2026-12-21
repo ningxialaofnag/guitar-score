@@ -1,0 +1,209 @@
+{
+ "defect": "D-039",
+ "date": "2026-12-22",
+ "authorization": "P-04 A second repair: cross-morphology association",
+ "rule": "a raw filled report cannot be assigned to a hollow candidate whose white interior is not a horizontal notehead oval (width <= height); same-kind hollow reports and wide cross-kind legitimate cases stay",
+ "new_model_calls": 0,
+ "predictions_truth_thresholds_modified": false,
+ "p08p09": {
+  "frozen_baseline": "observation-first-adjacent-p08p09-r2-key-aware-replay/prediction.json",
+  "before": {
+   "truth": 576,
+   "predicted": 549,
+   "exact_matches": 525,
+   "wrong_or_extra": 24,
+   "unmatched_truth": 51
+  },
+  "after": {
+   "truth": 576,
+   "predicted": 548,
+   "exact_matches": 525,
+   "wrong_or_extra": 23,
+   "unmatched_truth": 51
+  },
+  "changed_measures": [
+   {
+    "page": "p08",
+    "r2_measure": 123,
+    "before_auto": 21,
+    "after_auto": 20,
+    "removed_pitch_counts": {
+     "E5": 1
+    },
+    "added_pitch_counts": {}
+   },
+   {
+    "page": "p09",
+    "r2_measure": 135,
+    "before_auto": 24,
+    "after_auto": 24,
+    "removed_pitch_counts": {
+     "C5": 1
+    },
+    "added_pitch_counts": {
+     "D5": 1
+    }
+   }
+  ],
+  "auto_cross_kind_after": 1
+ },
+ "p10": {
+  "frozen_baseline": "observation-first-adjacent-p10-r2-key-aware-replay/prediction.json",
+  "before": {
+   "truth": 272,
+   "predicted": 254,
+   "exact_matches": 250,
+   "wrong_or_extra": 4,
+   "unmatched_truth": 22
+  },
+  "after": {
+   "truth": 272,
+   "predicted": 252,
+   "exact_matches": 251,
+   "wrong_or_extra": 1,
+   "unmatched_truth": 21
+  },
+  "changed_measures": [
+   {
+    "page": "p10",
+    "r2_measure": 138,
+    "before_auto": 21,
+    "after_auto": 19,
+    "removed_pitch_counts": {
+     "A4": 2
+    },
+    "added_pitch_counts": {}
+   },
+   {
+    "page": "p10",
+    "r2_measure": 144,
+    "before_auto": 22,
+    "after_auto": 22,
+    "removed_pitch_counts": {
+     "E5": 1
+    },
+    "added_pitch_counts": {
+     "G5": 1
+    }
+   }
+  ],
+  "auto_cross_kind_after": 0
+ },
+ "avoided_false_cases": [
+  {
+   "page": "p08",
+   "r2_measure": 123,
+   "candidate_id": "H1",
+   "old_false_pitch": "E5",
+   "hollow_size_wh": [
+    26,
+    32
+   ],
+   "after_auto": false,
+   "after_kind": "no_assignment_or_filled_candidate"
+  },
+  {
+   "page": "p09",
+   "r2_measure": 135,
+   "candidate_id": "H3",
+   "old_false_pitch": "C5",
+   "hollow_size_wh": [
+    21,
+    35
+   ],
+   "after_auto": false,
+   "after_kind": "no_assignment_or_filled_candidate"
+  },
+  {
+   "page": "p10",
+   "r2_measure": 138,
+   "candidate_id": "H1",
+   "old_false_pitch": "A4",
+   "hollow_size_wh": [
+    30,
+    34
+   ],
+   "after_auto": false,
+   "after_kind": "no_assignment_or_filled_candidate"
+  },
+  {
+   "page": "p10",
+   "r2_measure": 138,
+   "candidate_id": "H2",
+   "old_false_pitch": "A4",
+   "hollow_size_wh": [
+    30,
+    33
+   ],
+   "after_auto": false,
+   "after_kind": "no_assignment_or_filled_candidate"
+  },
+  {
+   "page": "p10",
+   "r2_measure": 144,
+   "candidate_id": "H1",
+   "old_false_pitch": "E5",
+   "hollow_size_wh": [
+    21,
+    32
+   ],
+   "after_auto": false,
+   "after_kind": "no_assignment_or_filled_candidate"
+  }
+ ],
+ "p10_m144_recovered_compatible_filled_F21": {
+  "pitch": "G5",
+  "kind": "filled",
+  "matched_cost": 2.5917,
+  "uncertain": false
+ },
+ "preserved_p01_r12_cross_kind": {
+  "count": 6,
+  "all_wide": true,
+  "cases": [
+   {
+    "measure": 9,
+    "candidate_id": "H0",
+    "pitch": "E5",
+    "w": 38,
+    "h": 26
+   },
+   {
+    "measure": 9,
+    "candidate_id": "H1",
+    "pitch": "G5",
+    "w": 38,
+    "h": 29
+   },
+   {
+    "measure": 10,
+    "candidate_id": "H1",
+    "pitch": "B5",
+    "w": 37,
+    "h": 27
+   },
+   {
+    "measure": 13,
+    "candidate_id": "H0",
+    "pitch": "F#5",
+    "w": 38,
+    "h": 26
+   },
+   {
+    "measure": 13,
+    "candidate_id": "H1",
+    "pitch": "D5",
+    "w": 36,
+    "h": 24
+   },
+   {
+    "measure": 15,
+    "candidate_id": "H3",
+    "pitch": "B5",
+    "w": 38,
+    "h": 24
+   }
+  ]
+ },
+ "limitation": "Replays the frozen p08/p09 and p10 r2 raw views on the same preprocessed images; it is a diagnostic recheck, not a new model run and not a replacement for the frozen baseline/scorecards."
+}

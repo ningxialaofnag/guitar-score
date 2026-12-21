@@ -343,6 +343,47 @@ class ShapeFirstMeasurementV2Test(unittest.TestCase):
         self.assertAlmostEqual(note["cx"], 180.0, delta=3.0)
         self.assertAlmostEqual(note["cy"], 150.0, delta=3.0)
 
+    def test_d039_filled_report_cannot_claim_vertical_hollow_gap(self):
+        from notehead_measure_v2 import assign_observations_to_candidates
+
+        def candidate(cid: str, width: int, height: int) -> dict:
+            return {
+                "id": cid,
+                "kind": "hollow",
+                "shape_source": "single_white_contour",
+                "cx": 50.0,
+                "cy": 50.0,
+                "w": width,
+                "h": height,
+            }
+
+        filled_report = {
+            "x": 0.5, "y": 0.5, "kind": "filled", "uncertain": False, "_view": 1
+        }
+        # D-039: the 21x35 vertical white gap was chosen by a raw filled
+        # report only because association ignored morphology.
+        narrow_gap = [candidate("H1", 21, 35)]
+        assigned = assign_observations_to_candidates(
+            [filled_report], narrow_gap, 100, 100, dummy_cost=4.0
+        )
+        self.assertIsNone(assigned[0]["candidate"])
+
+        # A horizontal oval is compatible with a hollow notehead even when
+        # the model misreported it as filled (the p01/p08 legitimate cases).
+        wide_hollow = [candidate("H0", 35, 28)]
+        assigned = assign_observations_to_candidates(
+            [filled_report], wide_hollow, 100, 100, dummy_cost=4.0
+        )
+        self.assertEqual(assigned[0]["candidate_id"], "H0")
+
+        # Same-kind hollow reports keep their channel; this is not a blanket
+        # ban on tall hollow candidates.
+        hollow_report = {**filled_report, "kind": "hollow"}
+        assigned = assign_observations_to_candidates(
+            [hollow_report], narrow_gap, 100, 100, dummy_cost=4.0
+        )
+        self.assertEqual(assigned[0]["candidate_id"], "H1")
+
     def test_touching_stacked_filled_heads_keep_two_cores(self):
         image = np.full((360, 360), 255, dtype=np.uint8)
         cv2.ellipse(image, (180, 120), (33, 19), 0, 0, 360, 0, -1)
@@ -1997,6 +2038,57 @@ class NextAdjacentP10TruthAndRecoveryTest(unittest.TestCase):
             all(r["score_physical"]["exact_matches"] == 24 for r in r5score["per_measure"][:11])
         )
         self.assertEqual(r5score["per_measure"][-1]["score_physical"]["exact_matches"], 8)
+
+
+class D039CrossKindAssociationTest(unittest.TestCase):
+    def test_d039_frozen_recheck_removes_false_gaps_without_losing_legitimate_cross_kind(self):
+        path = (
+            ROOT
+            / "docs/quality/evidence/R213/p04b-d039-cross-kind-association/recheck.json"
+        )
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(data["defect"], "D-039")
+        self.assertEqual(data["new_model_calls"], 0)
+        self.assertEqual(
+            data["p08p09"]["before"],
+            {"truth": 576, "predicted": 549, "exact_matches": 525,
+             "wrong_or_extra": 24, "unmatched_truth": 51},
+        )
+        self.assertEqual(
+            data["p08p09"]["after"],
+            {"truth": 576, "predicted": 548, "exact_matches": 525,
+             "wrong_or_extra": 23, "unmatched_truth": 51},
+        )
+        self.assertEqual(
+            data["p10"]["before"],
+            {"truth": 272, "predicted": 254, "exact_matches": 250,
+             "wrong_or_extra": 4, "unmatched_truth": 22},
+        )
+        self.assertEqual(
+            data["p10"]["after"],
+            {"truth": 272, "predicted": 252, "exact_matches": 251,
+             "wrong_or_extra": 1, "unmatched_truth": 21},
+        )
+        self.assertEqual(
+            {
+                (c["page"], c["r2_measure"], c["candidate_id"])
+                for c in data["avoided_false_cases"]
+            },
+            {
+                ("p08", 123, "H1"),
+                ("p09", 135, "H3"),
+                ("p10", 138, "H1"),
+                ("p10", 138, "H2"),
+                ("p10", 144, "H1"),
+            },
+        )
+        self.assertTrue(all(not c["after_auto"] for c in data["avoided_false_cases"]))
+        self.assertEqual(
+            data["p10_m144_recovered_compatible_filled_F21"],
+            {"pitch": "G5", "kind": "filled", "matched_cost": 2.5917, "uncertain": False},
+        )
+        self.assertEqual(data["preserved_p01_r12_cross_kind"]["count"], 6)
+        self.assertTrue(data["preserved_p01_r12_cross_kind"]["all_wide"])
 
 
 class ObservationStageClosureTest(unittest.TestCase):

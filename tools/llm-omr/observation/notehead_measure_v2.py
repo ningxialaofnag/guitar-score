@@ -20,8 +20,10 @@ responses, but measures shape independently of the model's kind label:
   ink.  Irregular negative space enclosed by a stem, staff line and a
   neighbouring head is rejected;
 * every coarse model report is paired one-to-one, inside its own view, to the
-  nearest shape candidate regardless of the reported kind.  Overlapping views
-  that resolve to the same physical candidate are collapsed afterwards.
+  nearest shape candidate; a model's ``filled`` label may be overridden by a
+  hollow candidate only when that hollow's white interior is a horizontal
+  notehead oval (width > height), never by a vertical white gap.  Overlapping
+  views that resolve to the same physical candidate are collapsed afterwards.
 
 The model still supplies only approximate positions, the visible accidental
 and an uncertainty flag.  The pitch position comes from the measured shape
@@ -460,7 +462,13 @@ def assign_observations_to_candidates(
     *,
     dummy_cost: float = MATCH_DUMMY_COST,
 ) -> list[dict[str, Any]]:
-    """Pair reports to shape candidates independently inside each view."""
+    """Pair reports to shape candidates independently inside each view.
+
+    D-039: a raw ``filled`` report cannot be reassigned to a vertical
+    (height >= width) hollow white gap.  Genuine printed hollow heads are
+    horizontal ovals, and the cross-kind override remains available for them
+    (the legitimate p01/p08 cases); same-kind hollow reports are not limited.
+    """
     invalid = 1e6
     assigned: list[dict[str, Any]] = []
     by_view: dict[Any, list[dict[str, Any]]] = {}
@@ -471,12 +479,21 @@ def assign_observations_to_candidates(
         for report in reports:
             report_x = float(report.get("x", 0.0)) * width
             report_y = float(report.get("y", 0.0)) * height
+            report_kind = (report.get("kind") or "").strip().lower()
             row = []
             for candidate in candidates:
                 value = None
-                if not (
+                cross_kind_gap = (
+                    report_kind == "filled"
+                    and candidate.get("kind") == "hollow"
+                    and float(candidate.get("w") or 0.0)
+                    <= float(candidate.get("h") or 0.0)
+                )
+                if cross_kind_gap:
+                    value = None
+                elif not (
                     candidate.get("shape_source") == "tiny_distance_peak"
-                    and (report.get("kind") or "").lower() != "filled"
+                    and report_kind != "filled"
                 ):
                     value = candidate_cost(candidate, report_x, report_y)
                 row.append(invalid if value is None else value)

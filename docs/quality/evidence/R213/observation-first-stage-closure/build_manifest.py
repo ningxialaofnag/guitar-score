@@ -222,7 +222,7 @@ GROUPS = [
             "kind": "scorecard_per_measure",
             "source": source("observation-first-adjacent-p08p09-r4-localization-refinement/scorecard.json"),
         },
-        "truth_layer": "印刷对照层print-literal-p08p09.json（576物理唯一符头）；规范truth/page-map未改。D-038 已修；D-039 的局部筛除尚未修关联函数（P-04 下一项）。",
+        "truth_layer": "印刷对照层print-literal-p08p09.json（576物理唯一符头）；规范truth/page-map未改。D-038、D-039 均已按 P-04 A 修复（见 p04a/p04b 证据）；历史预测/评分仍保留独立重映射和局部筛除记录。",
         "truth_files": [
             source("truth-dispute-p08p09/print-literal-p08p09.json"),
             source("truth-dispute-p08p09/arbiter-p08.json"),
@@ -259,7 +259,7 @@ GROUPS = [
             "kind": "scorecard_per_measure",
             "source": source("observation-first-adjacent-p10-r5-column-disambiguation/scorecard.json"),
         },
-        "truth_layer": "两路独立印刷首读一致的print-literal-p10.json（272物理唯一符头）；规范truth/page-map仍写16小节，未改。",
+        "truth_layer": "两路独立印刷首读一致的print-literal-p10.json（272物理唯一符头）；规范truth/page-map仍写16小节，未改。D-039 关联函数已按 P-04 A 修复；D-041 尚未修。",
         "truth_files": [
             source("truth-dispute-p10/print-literal-p10.json"),
             source("truth-dispute-p10/arbiter-p10-a.json"),
