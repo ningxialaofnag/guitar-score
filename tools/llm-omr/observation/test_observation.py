@@ -21,9 +21,20 @@ from notehead_measure import (  # noqa: E402
     measure_reported_note,
     snap_notes,
 )
+from notehead_measure_v2 import (  # noqa: E402
+    filled_core_candidates_v2,
+    hollow_hole_candidates_v2,
+    measure_shape_first_v2,
+    shape_candidates,
+)
 from pitch_rules import convert_snapped_notes, staff_position_to_step  # noqa: E402
 from run_p01 import P01_LAYOUT, crop_plan, truth_by_measure  # noqa: E402
-from run_p01_round2 import beam_group_bounds, measure_and_convert, physical_truth_by_measure  # noqa: E402
+from run_p01_round2 import (  # noqa: E402
+    beam_group_bounds,
+    measure_and_convert,
+    music_vertical_crop,
+    physical_truth_by_measure,
+)
 from run_p01_round3 import SLICE_OVERLAP, prompt_slice, slice_windows  # noqa: E402
 
 ROOT = HERE.parents[2]
@@ -258,6 +269,186 @@ class HorizontalSliceGeometryTest(unittest.TestCase):
         self.assertIn("第 2/2 段", prompt)
         self.assertIn("完整可见", prompt)
         self.assertIn("空的 notes 也为合法", prompt)
+
+
+class ShapeFirstMeasurementV2Test(unittest.TestCase):
+    """Regression checks for the round-3 shape-first offline A/B."""
+
+    @staticmethod
+    def _measure_image(measure: int) -> np.ndarray:
+        saved = json.loads(
+            (
+                ROOT
+                / "docs/quality/evidence/R213/observation-first-p01-off-r3/prediction.json"
+            ).read_text(encoding="utf-8")
+        )
+        row = saved["records"][measure - 1]
+        system = row["system"]
+        left, _, right, _ = row["source_rect"]
+        full = cv2.imread(
+            str(
+                ROOT
+                / f"docs/quality/evidence/R213/runs/p01/preprocess/system-{system:02d}.png"
+            ),
+            cv2.IMREAD_GRAYSCALE,
+        )[:, left:right]
+        top, bottom = P01_LAYOUT[system][0:2]
+        crop_top, crop_bottom = music_vertical_crop(full, top, bottom)
+        return full[crop_top:crop_bottom]
+
+    def test_filled_core_wins_even_when_model_calls_it_hollow(self):
+        image = np.full((320, 360), 255, dtype=np.uint8)
+        cv2.ellipse(image, (180, 150), (33, 19), 0, 0, 360, 0, -1)
+        cv2.line(image, (20, 150), (340, 150), 0, 5)
+        final, _ = measure_shape_first_v2(
+            image,
+            [
+                {
+                    "x": 180 / 360,
+                    "y": 150 / 320,
+                    "kind": "hollow",
+                    "accidental": "none",
+                    "uncertain": False,
+                    "_view": 1,
+                }
+            ],
+            top=50.0,
+            bottom=210.0,
+            key_fifths=0,
+        )
+        automatic = [
+            note
+            for note in final
+            if note.get("pitch") and not note.get("uncertain")
+        ]
+        self.assertEqual(len(automatic), 1)
+        note = automatic[0]
+        self.assertEqual(note["kind"], "filled")
+        self.assertEqual(note["measurement"]["shape_source"], "normal_distance_peak")
+        self.assertAlmostEqual(note["cx"], 180.0, delta=3.0)
+        self.assertAlmostEqual(note["cy"], 150.0, delta=3.0)
+
+    def test_touching_stacked_filled_heads_keep_two_cores(self):
+        image = np.full((360, 360), 255, dtype=np.uint8)
+        cv2.ellipse(image, (180, 120), (33, 19), 0, 0, 360, 0, -1)
+        cv2.ellipse(image, (180, 155), (33, 19), 0, 0, 360, 0, -1)
+        candidates = filled_core_candidates_v2(image)
+        self.assertEqual(len(candidates), 2)
+        self.assertGreaterEqual(abs(candidates[0]["cy"] - candidates[1]["cy"]), 25.0)
+
+    def test_hollow_lens_is_kept_but_irregular_negative_space_is_rejected(self):
+        image = np.full((300, 300), 255, dtype=np.uint8)
+        cv2.ellipse(image, (150, 150), (20, 15), 0, 0, 360, 0, 5)
+        holes = hollow_hole_candidates_v2(image)
+        self.assertEqual(len(holes), 1)
+        self.assertEqual(holes[0]["shape_source"], "single_white_contour")
+        self.assertAlmostEqual(holes[0]["cx"], 150.0, delta=3.0)
+        self.assertAlmostEqual(holes[0]["cy"], 150.0, delta=3.0)
+
+        # Printed p01 m12 has a genuine open E5 at about (350,168) and an
+        # irregular enclosed gap beside a stem at about (313,167).  The
+        # ellipse gate must keep the former and reject the latter.
+        m12 = self._measure_image(12)
+        near_true = [
+            hole
+            for hole in hollow_hole_candidates_v2(m12)
+            if abs(hole["cx"] - 350) <= 5 and abs(hole["cy"] - 168) <= 5
+        ]
+        near_gap = [
+            hole
+            for hole in hollow_hole_candidates_v2(m12)
+            if abs(hole["cx"] - 313) <= 5 and abs(hole["cy"] - 167) <= 5
+        ]
+        self.assertEqual(len(near_true), 1)
+        self.assertEqual(near_gap, [])
+
+    def test_vertical_false_core_and_unselected_fake_hole_do_not_survive(self):
+        # p01 m7: the stack of high-DT peaks at x~522 is a vertical text/line
+        # structure (core only 8 px wide), not a column of filled heads.
+        m7 = self._measure_image(7)
+        self.assertEqual(
+            [c for c in filled_core_candidates_v2(m7) if c["cx"] > 500], []
+        )
+        # p01 m19: v1 counted the irregular gap at (586,281) as a hollow F4.
+        m19 = self._measure_image(19)
+        self.assertFalse(
+            any(
+                abs(hole["cx"] - 586) <= 5 and abs(hole["cy"] - 281) <= 5
+                for hole in hollow_hole_candidates_v2(m19)
+            )
+        )
+
+    def test_small_grace_head_requires_filled_kind_and_is_one_to_one(self):
+        m9 = self._measure_image(9)
+        tiny = [
+            candidate
+            for candidate in shape_candidates(m9)
+            if candidate["shape_source"] == "tiny_distance_peak"
+            and abs(candidate["cx"] - 336) <= 3
+            and abs(candidate["cy"] - 50) <= 3
+        ]
+        self.assertEqual(len(tiny), 1)
+        report = {
+            "x": 329.6 / m9.shape[1],
+            "y": 76.2 / m9.shape[0],
+            "accidental": "none",
+            "uncertain": False,
+            "_view": 1,
+        }
+        filled_final, _ = measure_shape_first_v2(
+            m9,
+            [{**report, "kind": "filled"}],
+            top=146.0,
+            bottom=296.5,
+            key_fifths=1,
+        )
+        self.assertEqual(
+            [note["pitch"] for note in filled_final if note.get("pitch")], ["D6"]
+        )
+        emitted = [
+            note
+            for note in filled_final
+            if not note.get("uncertain") and note.get("pitch")
+        ]
+        self.assertEqual(len(emitted), 1)
+        # The low-confidence tiny channel cannot claim a hollow-kind report.
+        hollow_final, _ = measure_shape_first_v2(
+            m9,
+            [{**report, "kind": "hollow"}],
+            top=146.0,
+            bottom=296.5,
+            key_fifths=1,
+        )
+        self.assertFalse(
+            any(
+                note.get("measurement", {}).get("shape_source")
+                == "tiny_distance_peak"
+                for note in hollow_final
+                if note.get("measurement")
+            )
+        )
+
+    def test_cached_v2_replay_summary_keeps_both_denominators_and_unique_ids(self):
+        evidence = (
+            ROOT / "docs/quality/evidence/R213/observation-first-p01-off-r3-v2"
+        )
+        summary = json.loads((evidence / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(summary["replayed_response_count"], 51)
+        self.assertEqual(summary["network_calls"], 0)
+        self.assertEqual(summary["physical_unique_truth_summary"]["exact_matches"], 206)
+        self.assertEqual(summary["physical_unique_truth_summary"]["truth"], 219)
+        self.assertEqual(summary["xml_truth_summary"]["exact_matches"], 208)
+        self.assertEqual(summary["xml_truth_summary"]["truth"], 243)
+        evidence_rows = json.loads(
+            (evidence / "position-evidence.json").read_text(encoding="utf-8")
+        )["predictions"]
+        self.assertEqual(len(evidence_rows), 140)
+        self.assertEqual(
+            len({row["prediction_id"] for row in evidence_rows}), len(evidence_rows)
+        )
+        self.assertTrue(
+            all(row["position_residual_steps"] <= 0.48 for row in evidence_rows)
+        )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,544 @@
+"""Shape-first pixel measurement v2 for the R213 p01 observation prototype.
+
+The v1 pipeline used the model's reported ``kind`` to select a measurement
+channel: ``hollow`` reports searched enclosed white interiors first, while
+``filled`` reports used a row-width profile after removing long horizontal
+strokes.  The round-3 audit showed two structural failures in that design:
+
+* a wrong model kind blocked the correct pixel channel (for example a real
+  open head reported as filled, or a black diamond reported as hollow);
+* row profiles merged vertically adjacent heads, kept staff/ledger strokes
+  belonging to another symbol, or used only one lobe of a filled oval.
+
+This module keeps the same untouched source pixels and the same model
+responses, but measures shape independently of the model's kind label:
+
+* filled noteheads are compact thick ink cores found by the distance
+  transform.  Two touching printed heads retain separate local maxima;
+  thin staff lines, stems and beams do not produce a core;
+* hollow noteheads are compact, ellipse-like white interiors surrounded by
+  ink.  Irregular negative space enclosed by a stem, staff line and a
+  neighbouring head is rejected;
+* every coarse model report is paired one-to-one, inside its own view, to the
+  nearest shape candidate regardless of the reported kind.  Overlapping views
+  that resolve to the same physical candidate are collapsed afterwards.
+
+The model still supplies only approximate positions, the visible accidental
+and an uncertainty flag.  The pitch position comes from the measured shape
+centre and the fixed staff geometry.  Unmatched or uncertain reports stay
+red.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import Counter
+from typing import Any
+
+import cv2
+import numpy as np
+
+
+TINY_FILLED_PEAK_MIN = 9.5
+NORMAL_FILLED_PEAK_MIN = 17.5
+DIAMOND_PEAK_MIN = 14.0
+HOLLOW_MAX_ELLIPSE_RMS = 0.12
+HOLLOW_PAIR_MIN_AREA = 190.0
+
+MATCH_MAX_DX = 95.0
+MATCH_MAX_DY = 170.0
+MATCH_DX_SCALE = 50.0
+MATCH_DY_SCALE = 65.0
+MATCH_DUMMY_COST = 3.2
+
+
+def _ellipse_residual(contour: np.ndarray) -> float:
+    """RMS radial departure of a white contour from its best-fit ellipse."""
+    if len(contour) < 5:
+        return float("inf")
+    try:
+        (ex, ey), (d1, d2), angle = cv2.fitEllipse(contour)
+    except cv2.error:
+        return float("inf")
+    a, b = d1 / 2.0, d2 / 2.0
+    if a <= 0 or b <= 0:
+        return float("inf")
+    ca, sa = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    pts = contour.reshape(-1, 2).astype(float)
+    dx, dy = pts[:, 0] - ex, pts[:, 1] - ey
+    u = dx * ca + dy * sa
+    v = -dx * sa + dy * ca
+    radii = np.sqrt((u / a) ** 2 + (v / b) ** 2)
+    return float(np.sqrt(np.mean((radii - 1.0) ** 2)))
+
+
+def hollow_hole_candidates_v2(image: np.ndarray) -> list[dict[str, Any]]:
+    """Return compact, ellipse-like white interiors of printed hollow heads.
+
+    Single interiors must fit an ellipse closely (RMS <= 0.12); the v1
+    false positives were irregular spaces bounded by a stem, staff line and a
+    nearby head, not interiors of a ring.  White lobes split by a staff line
+    keep the v1 lobe-pairing geometry, with a slightly stronger minimum area
+    to reject small noise pairs.
+    """
+    ink = (image < 170).astype(np.uint8) * 255
+    # Keep every boundary pixel: the ellipse residual is a shape test, not
+    # just a polygon approximation test.  CHAIN_APPROX_SIMPLE can move the
+    # residual of a real lens across the threshold and let an irregular
+    # negative-space hole through.
+    contours, hierarchy = cv2.findContours(
+        ink, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE
+    )
+    if hierarchy is None:
+        return []
+    found: list[dict[str, Any]] = []
+    fragments: list[dict[str, Any]] = []
+    for index, contour in enumerate(contours):
+        if hierarchy[0][index][3] == -1:
+            continue
+        x, y, width, height = cv2.boundingRect(contour)
+        area = float(cv2.contourArea(contour))
+        moments = cv2.moments(contour)
+        if moments["m00"] == 0:
+            continue
+        if 200 <= area <= 1000 and 20 <= width <= 55 and 15 <= height <= 38:
+            residual = _ellipse_residual(contour)
+            if residual <= HOLLOW_MAX_ELLIPSE_RMS:
+                found.append(
+                    {
+                        "cx": float(moments["m10"] / moments["m00"]),
+                        "cy": float(moments["m01"] / moments["m00"]),
+                        "w": int(width),
+                        "h": int(height),
+                        "area": area,
+                        "shape_source": "single_white_contour",
+                        "ellipse_rms": round(residual, 4),
+                    }
+                )
+        elif 30 <= area <= 400 and 10 <= width <= 45 and 3 <= height <= 16:
+            fragments.append(
+                {
+                    "cx": float(moments["m10"] / moments["m00"]),
+                    "cy": float(moments["m01"] / moments["m00"]),
+                    "x": int(x),
+                    "y": int(y),
+                    "w": int(width),
+                    "h": int(height),
+                    "area": area,
+                }
+            )
+
+    pairs: list[tuple[float, int, int]] = []
+    for upper_index, upper in enumerate(fragments):
+        for lower_index, lower in enumerate(fragments):
+            if upper_index == lower_index:
+                continue
+            dy = lower["cy"] - upper["cy"]
+            dx = upper["cx"] - lower["cx"]
+            if not (8.0 <= dy <= 26.0 and -6.0 <= dx <= 28.0):
+                continue
+            left = min(upper["x"], lower["x"])
+            top = min(upper["y"], lower["y"])
+            right = max(upper["x"] + upper["w"], lower["x"] + lower["w"])
+            bottom = max(upper["y"] + upper["h"], lower["y"] + lower["h"])
+            width, height = right - left, bottom - top
+            area = upper["area"] + lower["area"]
+            if not (
+                17 <= width <= 55
+                and 18 <= height <= 40
+                and min(width, height) / max(width, height) >= 0.55
+                and area >= 150
+            ):
+                continue
+            score = math.sqrt(dy * dy + dx * dx)
+            pairs.append((score, upper_index, lower_index))
+    pairs.sort()
+    used_fragments: set[int] = set()
+    for _, upper_index, lower_index in pairs:
+        if upper_index in used_fragments or lower_index in used_fragments:
+            continue
+        used_fragments.update((upper_index, lower_index))
+        group = [fragments[upper_index], fragments[lower_index]]
+        left = min(part["x"] for part in group)
+        top = min(part["y"] for part in group)
+        right = max(part["x"] + part["w"] for part in group)
+        bottom = max(part["y"] + part["h"] for part in group)
+        width, height = right - left, bottom - top
+        total_area = sum(part["area"] for part in group)
+        if total_area < HOLLOW_PAIR_MIN_AREA:
+            continue
+        found.append(
+            {
+                "cx": sum(part["cx"] * part["area"] for part in group) / total_area,
+                "cy": sum(part["cy"] * part["area"] for part in group) / total_area,
+                "w": int(width),
+                "h": int(height),
+                "area": float(total_area),
+                "shape_source": "paired_white_lobes",
+            }
+        )
+    return sorted(found, key=lambda item: (item["cx"], item["cy"]))
+
+
+def _core_shape(
+    distance: np.ndarray, x: int, y: int, peak: float
+) -> tuple[int, int, int, float, float]:
+    """Bounding box and centroid of the thick core around one peak."""
+    core = (distance >= max(6.0, peak * 0.7)).astype(np.uint8)
+    count, labels, stats, centroids = cv2.connectedComponentsWithStats(core, 8)
+    label = int(labels[y, x])
+    if label <= 0:
+        return 0, 0, 0, float(x), float(y)
+    _, _, width, height, area = map(int, stats[label])
+    cx, cy = centroids[label]
+    return width, height, area, float(cx), float(cy)
+
+
+def filled_core_candidates_v2(image: np.ndarray) -> list[dict[str, Any]]:
+    """Find compact filled ink cores with a distance transform.
+
+    Normal filled heads peak at about 18-24 px from the nearest background;
+    the dark diamond heads peak near 15-16 px and are recognised by their
+    compact core box.  Small printed grace heads peak near 10 px and remain
+    candidates too.  Thin strokes never reach the minimum peak.
+    """
+    ink = (image < 170).astype(np.uint8)
+    distance = cv2.distanceTransform(ink, cv2.DIST_L2, 5)
+    local_max = cv2.dilate(distance, np.ones((17, 17), np.uint8))
+    mask = ((distance >= TINY_FILLED_PEAK_MIN) & (distance >= local_max - 1e-6)).astype(
+        np.uint8
+    )
+    count, labels, stats, centroids = cv2.connectedComponentsWithStats(mask, 8)
+    raw: list[dict[str, Any]] = []
+    for index in range(1, count):
+        x, y = (float(value) for value in centroids[index])
+        peak = float(distance[labels == index].max())
+        raw.append({"cx": x, "cy": y, "peak": peak})
+
+    # One head can produce two adjacent local-maximum pixels on a plateau.
+    # Collapse only sub-head-size duplicates; vertically stacked heads have
+    # their own peaks at least one staff step apart.
+    raw.sort(key=lambda item: (-item["peak"], item["cx"], item["cy"]))
+    selected: list[dict[str, Any]] = []
+    for item in raw:
+        if any(
+            abs(item["cx"] - other["cx"]) <= 12.0
+            and abs(item["cy"] - other["cy"]) <= 10.0
+            for other in selected
+        ):
+            continue
+        selected.append(item)
+
+    candidates: list[dict[str, Any]] = []
+    for index, item in enumerate(selected):
+        x = int(round(item["cx"]))
+        y = int(round(item["cy"]))
+        # Refine to the actual maximum pixel in a tiny neighborhood; the
+        # connected-component centroid may sit on a plateau edge.
+        x0, x1 = max(0, x - 3), min(distance.shape[1], x + 4)
+        y0, y1 = max(0, y - 3), min(distance.shape[0], y + 4)
+        sub = distance[y0:y1, x0:x1]
+        dy, dx = np.unravel_index(int(sub.argmax()), sub.shape)
+        x, y = int(x0 + dx), int(y0 + dy)
+        peak = float(distance[y, x])
+        width, height, area, core_cx, core_cy = _core_shape(distance, x, y, peak)
+        is_normal = (
+            peak >= NORMAL_FILLED_PEAK_MIN
+            and 15 <= width <= 45
+            and 12 <= height <= 80
+            and area >= 100
+        )
+        is_diamond = (
+            DIAMOND_PEAK_MIN <= peak < NORMAL_FILLED_PEAK_MIN
+            and 15 <= width <= 20
+            and 13 <= height <= 17
+            and area >= 100
+        )
+        # A small printed grace/cue head is much smaller than a normal head
+        # (about 14 x 11 px at this scale).  Low distance-transform peaks are
+        # common in text, digits and rests, so this channel is deliberately
+        # narrow and is only allowed when the model itself reported a filled
+        # head; it can never steal a hollow-kind report from a white-interior
+        # candidate.
+        is_tiny = (
+            TINY_FILLED_PEAK_MIN <= peak <= 12.0
+            and 13 <= width <= 15
+            and 9 <= height <= 12
+            and 70 <= area <= 110
+        )
+        if not (is_normal or is_diamond or is_tiny):
+            continue
+        source = (
+            "normal_distance_peak"
+            if is_normal
+            else "diamond_core"
+            if is_diamond
+            else "tiny_distance_peak"
+        )
+        candidates.append(
+            {
+                "id": f"F{index}",
+                "cx": float(x),
+                "cy": float(y),
+                "kind": "filled",
+                "shape_source": source,
+                "peak_distance": round(peak, 2),
+                "core_w": width,
+                "core_h": height,
+                "core_area": area,
+                "core_cx": core_cx,
+                "core_cy": core_cy,
+            }
+        )
+    return sorted(candidates, key=lambda item: (item["cx"], item["cy"]))
+
+
+def shape_candidates(image: np.ndarray) -> list[dict[str, Any]]:
+    """All independent filled-core and hollow-interior candidates."""
+    filled = filled_core_candidates_v2(image)
+    hollow = hollow_hole_candidates_v2(image)
+    # Prefix hollow IDs separately so repeated-view dedupe can address both.
+    for index, candidate in enumerate(hollow):
+        candidate["id"] = f"H{index}"
+        candidate["kind"] = "hollow"
+    return filled + hollow
+
+
+def _hungarian(cost: list[list[float]]) -> list[int]:
+    """Minimum-cost assignment for a rectangular matrix (rows <= columns)."""
+    rows = len(cost)
+    cols = len(cost[0]) if rows else 0
+    u = [0.0] * (rows + 1)
+    v = [0.0] * (cols + 1)
+    p = [0] * (cols + 1)
+    way = [0] * (cols + 1)
+    for row in range(1, rows + 1):
+        p[0] = row
+        column0 = 0
+        minv = [float("inf")] * (cols + 1)
+        used = [False] * (cols + 1)
+        while True:
+            used[column0] = True
+            row0 = p[column0]
+            delta = float("inf")
+            column1 = 0
+            for column in range(1, cols + 1):
+                if used[column]:
+                    continue
+                current = cost[row0 - 1][column - 1] - u[row0] - v[column]
+                if current < minv[column]:
+                    minv[column] = current
+                    way[column] = column0
+                if minv[column] < delta:
+                    delta = minv[column]
+                    column1 = column
+            for column in range(cols + 1):
+                if used[column]:
+                    u[p[column]] += delta
+                    v[column] -= delta
+                else:
+                    minv[column] -= delta
+            column0 = column1
+            if p[column0] == 0:
+                break
+        while True:
+            column1 = way[column0]
+            p[column0] = p[column1]
+            column0 = column1
+            if column0 == 0:
+                break
+    assignment = [-1] * rows
+    for column in range(1, cols + 1):
+        if p[column] != 0:
+            assignment[p[column] - 1] = column - 1
+    return assignment
+
+
+def candidate_cost(
+    candidate: dict[str, Any],
+    report_x: float,
+    report_y: float,
+    *,
+    max_dx: float = MATCH_MAX_DX,
+    max_dy: float = MATCH_MAX_DY,
+) -> float | None:
+    """Normalised squared distance, or None outside the association gate."""
+    dx = float(candidate["cx"]) - report_x
+    dy = float(candidate["cy"]) - report_y
+    if abs(dx) > max_dx or abs(dy) > max_dy:
+        return None
+    return (dx / MATCH_DX_SCALE) ** 2 + (dy / MATCH_DY_SCALE) ** 2
+
+
+def assign_observations_to_candidates(
+    observations: list[dict[str, Any]],
+    candidates: list[dict[str, Any]],
+    width: int,
+    height: int,
+    *,
+    dummy_cost: float = MATCH_DUMMY_COST,
+) -> list[dict[str, Any]]:
+    """Pair reports to shape candidates independently inside each view."""
+    invalid = 1e6
+    assigned: list[dict[str, Any]] = []
+    by_view: dict[Any, list[dict[str, Any]]] = {}
+    for observation in observations:
+        by_view.setdefault(observation.get("_view"), []).append(observation)
+    for view, reports in by_view.items():
+        costs: list[list[float]] = []
+        for report in reports:
+            report_x = float(report.get("x", 0.0)) * width
+            report_y = float(report.get("y", 0.0)) * height
+            row = []
+            for candidate in candidates:
+                value = None
+                if not (
+                    candidate.get("shape_source") == "tiny_distance_peak"
+                    and (report.get("kind") or "").lower() != "filled"
+                ):
+                    value = candidate_cost(candidate, report_x, report_y)
+                row.append(invalid if value is None else value)
+            row.extend([dummy_cost] * len(reports))
+            costs.append(row)
+        assignment = _hungarian(costs)
+        for row_index, (report, column) in enumerate(zip(reports, assignment)):
+            report_x = float(report.get("x", 0.0)) * width
+            report_y = float(report.get("y", 0.0)) * height
+            if column < len(candidates):
+                cost = costs[row_index][column]
+                if cost < invalid:
+                    candidate = candidates[column]
+                    assigned.append(
+                        {
+                            "candidate": candidate,
+                            "candidate_id": candidate["id"],
+                            "matched_cost": round(float(cost), 4),
+                            "raw": report,
+                            "view": view,
+                        }
+                    )
+                    continue
+            assigned.append(
+                {
+                    "candidate": None,
+                    "candidate_id": None,
+                    "matched_cost": None,
+                    "raw": report,
+                    "view": view,
+                }
+            )
+    return assigned
+
+
+def measure_shape_first_v2(
+    image: np.ndarray,
+    observations: list[dict[str, Any]],
+    *,
+    top: float,
+    bottom: float,
+    key_fifths: int,
+) -> tuple[list[dict[str, Any]], Counter[str]]:
+    """Measure all reports with independent shape candidates, then convert.
+
+    ``observations`` have full-measure normalised x/y coords and a ``_view``
+    label.  The function returns final note records (including red unmatched
+    reports) and counters with the same three-state meaning as v1.
+    """
+    from pitch_rules import convert_snapped_notes
+
+    height, width = image.shape[:2]
+    candidates = shape_candidates(image)
+    assigned = assign_observations_to_candidates(
+        observations, candidates, width, height
+    )
+    stats: Counter[str] = Counter()
+    matched: list[dict[str, Any]] = []
+    for item in assigned:
+        raw = item["raw"]
+        base: dict[str, Any] = {
+            "raw": raw,
+            "kind_reported": raw.get("kind"),
+            "accidental": raw.get("accidental", "none"),
+            "uncertain": bool(raw.get("uncertain", False)),
+            "doubt": raw.get("doubt", ""),
+            "kind_source": "shape_only_v2",
+            "view": item["view"],
+        }
+        stats["model_reported"] += 1
+        candidate = item["candidate"]
+        if candidate is None:
+            stats["pending_no_measurement"] += 1
+            base.update(
+                uncertain=True,
+                reason="no_shape_candidate",
+                pitch=None,
+                measurement=None,
+            )
+            matched.append(base)
+            continue
+        stats["measured"] += 1
+        step = (bottom - top) / 8.0
+        position = (float(candidate["cy"]) - top) / step
+        rounded = int(round(position))
+        base.update(
+            cx=float(candidate["cx"]),
+            cy=float(candidate["cy"]),
+            kind=candidate["kind"],
+            candidate_id=candidate["id"],
+            matched_cost=item["matched_cost"],
+            position_float=position,
+            staff_position=rounded,
+            position_residual=abs(position - rounded),
+            measurement={
+                "method": f"v2_{candidate['shape_source']}_{candidate['kind']}",
+                "shape_source": candidate["shape_source"],
+                "peak_distance": candidate.get("peak_distance"),
+                "ellipse_rms": candidate.get("ellipse_rms"),
+                "core_w": candidate.get("core_w"),
+                "core_h": candidate.get("core_h"),
+                "core_area": candidate.get("core_area"),
+                "measured_w": candidate.get("w", candidate.get("core_w")),
+                "measured_h": candidate.get("h", candidate.get("core_h")),
+            },
+        )
+        matched.append(base)
+
+    # Collapse repeated views of one measured physical candidate.  Prefer a
+    # confident observation over an uncertain duplicate.
+    kept: list[dict[str, Any]] = []
+    index_by_candidate: dict[str, int] = {}
+    for note in matched:
+        candidate_id = note.get("candidate_id")
+        if candidate_id is None:
+            kept.append(note)
+            continue
+        if candidate_id not in index_by_candidate:
+            index_by_candidate[candidate_id] = len(kept)
+            kept.append(note)
+            continue
+        old = kept[index_by_candidate[candidate_id]]
+        stats["deduped_away"] += 1
+        if old.get("uncertain") and not note.get("uncertain"):
+            kept[index_by_candidate[candidate_id]] = note
+
+    # Keep pending reports next to measured notes in reading order.  Candidate
+    # coordinates are global to this measure, so repeated reports at different
+    # views have identical centres.
+    kept.sort(key=lambda item: (item.get("cx", -1.0), item.get("cy", -1.0)))
+    convertible = [
+        {**item, "cx": item["cx"], "cy": item["cy"]}
+        for item in kept
+        if item.get("cx") is not None
+    ]
+    converted = convert_snapped_notes(convertible, top, bottom, key_fifths)
+    iterator = iter(converted)
+    final: list[dict[str, Any]] = []
+    for item in kept:
+        if item.get("cx") is None:
+            final.append(item)
+            continue
+        conversion = next(iterator)
+        item.update(conversion)
+        stats["automatic"] += int(not item.get("uncertain"))
+        final.append(item)
+    return final, stats
