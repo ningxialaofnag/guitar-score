@@ -46,6 +46,10 @@ from run_adjacent_next_probe import (  # noqa: E402
     build_page_layout,
     numbered_measures,
 )
+from run_adjacent_next_glyph_bbox_association import (  # noqa: E402
+    _associate_read,
+    _components,
+)
 
 ROOT = HERE.parents[2]
 
@@ -1169,6 +1173,175 @@ class NextAdjacentPageProbeTest(unittest.TestCase):
         )
         self.assertEqual(r6["final_automatic"], 494)
         self.assertEqual(r6["tiny_held_for_accidental_confirmation"][0]["measure"], 76)
+
+    def test_r8_whole_chord_context_reads_are_retained_and_not_final(self):
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r8-contextual-chord-accidentals"
+        summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+        self.assertFalse(summary["truth_used"])
+        self.assertEqual(
+            (
+                summary["retained_calls"],
+                summary["calls_made_for_this_evidence"],
+                len(summary["targets"]),
+            ),
+            (15, 15, 5),
+        )
+        self.assertEqual(summary["admitted_chords"], 4)
+        votes = {v["name"]: v for v in summary["votes"]}
+        self.assertTrue(votes["p04-m60-c1"]["admitted"])
+        self.assertFalse(votes["p04-m60-c2"]["admitted"])
+        self.assertEqual(
+            votes["p04-m60-c2"]["majority"],
+            {"top": "flat", "middle": "none", "bottom": "flat"},
+        )
+        self.assertEqual(
+            votes["p05-m63-c1"]["admitted_labels"],
+            {"1": "none", "2": "none", "3": "none", "4": "none"},
+        )
+        for target in summary["targets"]:
+            for repeat in (1, 2, 3):
+                path = directory / "responses" / f"{target['name']}-r{repeat}.json"
+                self.assertTrue(path.exists(), path)
+        score = json.loads((directory / "scorecard.json").read_text(encoding="utf-8"))
+        physical = score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (
+                physical["predicted"],
+                physical["exact_matches"],
+                physical["coverage_percent"],
+                physical["automatic_precision_percent"],
+            ),
+            (494, 490, 98.99, 99.19),
+        )
+        self.assertEqual(
+            (
+                score["by_page"]["p04"]["physical_unique"]["exact_matches"],
+                score["by_page"]["p05"]["physical_unique"]["exact_matches"],
+            ),
+            (300, 190),
+        )
+
+    def test_r9_glyph_inventory_is_raw_evidence_but_association_is_not_final(self):
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r9-glyph-inventory-association"
+        summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+        self.assertFalse(summary["truth_used"])
+        self.assertEqual(
+            (
+                summary["retained_calls"],
+                summary["calls_made_for_this_evidence"],
+                len(summary["targets"]),
+            ),
+            (12, 12, 4),
+        )
+        self.assertEqual(summary["final_automatic"], 494)
+        votes = {v["name"]: v for v in summary["votes"]}
+        # The model's glyph classes are useful; these repeated observations of
+        # the chord-4 top glyph as natural are preserved for D-036.
+        for repeat in range(3):
+            glyphs = votes["p04-m60-c4"]["parsed_glyphs"][repeat]
+            self.assertEqual(len(glyphs), 3)
+            self.assertTrue(
+                any(
+                    g["glyph"] == "natural"
+                    and abs(g["x"] - 0.42) < 0.01
+                    and abs(g["y"] - 0.33) < 0.01
+                    for g in glyphs
+                )
+            )
+        # The intermediate naive association was wrong for chord 1 because
+        # it counted the system key signature; it is not carried into r10.
+        self.assertEqual(
+            votes["p04-m60-c1"]["admitted_labels"],
+            {"top": "none", "middle": "sharp", "bottom": "none"},
+        )
+        score = json.loads((directory / "scorecard.json").read_text(encoding="utf-8"))
+        self.assertEqual(score["physical_unique_truth_summary"]["exact_matches"], 490)
+
+    def test_r10_pixel_anchored_association_is_final_for_m60_and_m63(self):
+        root = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r10-pixel-anchored-glyph-association"
+        summary = json.loads((root / "summary.json").read_text(encoding="utf-8"))
+        self.assertFalse(summary["truth_used"])
+        self.assertEqual(
+            (summary["new_network_calls"], summary["network_calls_for_replay"], summary["admitted_chords"]),
+            (0, 0, 3),
+        )
+        self.assertEqual(summary["final_automatic"], 495)
+        self.assertEqual(
+            {v["name"]: v["admitted_labels"] for v in summary["votes"]},
+            {
+                "p04-m60-c2": {"top": "flat", "middle": "natural", "bottom": "flat"},
+                "p04-m60-c3": {"top": "flat", "middle": "none", "bottom": "flat"},
+                "p04-m60-c4": {"top": "natural", "middle": "sharp", "bottom": "natural"},
+            },
+        )
+        prediction = json.loads((root / "prediction.json").read_text(encoding="utf-8"))
+        records = {(r["page"], int(r["measure"])): r for r in prediction["records"]}
+        m60 = records[("p04", 60)]
+        self.assertEqual(
+            Counter(m60["predicted"]),
+            Counter(
+                ["C5", "F#5", "A5", "Cb5", "F5", "Ab5", "Db5", "G5", "Bb5", "C5", "F#5", "A5"]
+                + ["D4"] * 12
+            ),
+        )
+        f23 = next(n for n in m60["notes"] if n.get("candidate_id") == "F23")
+        self.assertFalse(f23["uncertain"])
+        self.assertEqual(f23["pitch"], "Ab5")
+        self.assertIn("r10_contextual_uncertainty_release", f23)
+        self.assertEqual(
+            records[("p05", 63)]["predicted"],
+            ["F#6", "C6", "D5", "F#5"],
+        )
+        self.assertEqual(
+            records[("p05", 76)]["predicted"],
+            ["E5", "F#5", "C#6", "C#6", "F#5", "C#6", "F#5"],
+        )
+        # Directly exercise the pixel bbox/anchor path on the intermediate r9
+        # responses: c3's two flats must anchor to top and bottom, not middle.
+        r9 = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r9-glyph-inventory-association"
+        r9s = json.loads((r9 / "summary.json").read_text(encoding="utf-8"))
+        target = next(t for t in r9s["targets"] if t["name"] == "p04-m60-c3")
+        vote = next(v for v in r9s["votes"] if v["name"] == "p04-m60-c3")
+        image = cv2.imread(str(r9 / "crops" / "p04-m60-c3-chord.png"), cv2.IMREAD_GRAYSCALE)
+        association = _associate_read(image, _components(image), vote["parsed_glyphs"][0], target)
+        self.assertTrue(association["ok"])
+        self.assertEqual(association["labels"], {"top": "flat", "middle": "none", "bottom": "flat"})
+        # Frozen overlay was not edited: its one m60 mismatch stays visible.
+        overlay = json.loads(
+            (ROOT / "docs/quality/evidence/R213/truth-dispute-p04p05/print-literal-p04p05.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(overlay["physical_by_measure"]["60"].count("Ab5"), 2)
+        self.assertEqual(overlay["physical_by_measure"]["60"].count("A5"), 1)
+        score = json.loads((root / "scorecard.json").read_text(encoding="utf-8"))
+        physical = score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (
+                physical["truth"],
+                physical["predicted"],
+                physical["exact_matches"],
+                physical["coverage_percent"],
+                physical["automatic_precision_percent"],
+            ),
+            (495, 495, 493, 99.6, 99.6),
+        )
+        self.assertEqual(
+            (
+                score["by_page"]["p04"]["physical_unique"]["exact_matches"],
+                score["by_page"]["p05"]["physical_unique"]["exact_matches"],
+            ),
+            (303, 190),
+        )
+        residual = [
+            (r["page"], r["measure"])
+            for r in score["per_measure"]
+            if r["score_physical"]["exact_matches"] != r["score_physical"]["truth"]
+            or r["score_physical"]["predicted"] != r["score_physical"]["truth"]
+        ]
+        self.assertEqual(residual, [("p04", 60), ("p05", 76), ("p05", 81)])
+        xml = score["xml_event_truth_summary"]
+        self.assertEqual((xml["truth"], xml["predicted"], xml["exact_matches"]), (500, 495, 493))
 
 
 if __name__ == "__main__":

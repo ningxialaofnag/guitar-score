@@ -1,0 +1,21 @@
+{
+ "target": "p04-m60-c1",
+ "repeat": 1,
+ "prompt_sha256": "a64f03610e24df2e27e1772d9ed82f83410a8cae6645e45dacd27a39bf12ff4c",
+ "image_sha256": [
+  "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d",
+  "5f143c0e36ae9b281d76e090d142a288c405ea4e73b821f2e50db627dbb67df9"
+ ],
+ "response": {
+  "text": "{\"heads\":[{\"slot\":\"top\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"最高符头左侧只有指法数字1，未见临时变音号\"},{\"slot\":\"middle\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"中间符头左侧只有指法数字3，未见临时变音号\"},{\"slot\":\"bottom\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"最低符头左侧只有指法数字1，未见临时变音号；左侧升号位于谱表上方，属调号\"}]}",
+  "usage": {
+   "input_tokens": 1570,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 116,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.984
+ }
+}

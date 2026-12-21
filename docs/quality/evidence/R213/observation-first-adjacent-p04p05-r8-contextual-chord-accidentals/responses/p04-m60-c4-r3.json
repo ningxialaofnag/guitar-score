@@ -1,0 +1,21 @@
+{
+ "target": "p04-m60-c4",
+ "repeat": 3,
+ "prompt_sha256": "a64f03610e24df2e27e1772d9ed82f83410a8cae6645e45dacd27a39bf12ff4c",
+ "image_sha256": [
+  "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d",
+  "715058d47a7e87305537b21c2f78ab5d5a89bba5b3351a0f103cd9dcf3d345c0"
+ ],
+ "response": {
+  "text": "{\"heads\":[{\"slot\":\"top\",\"accidental\":\"natural\",\"uncertain\":false,\"note\":\"图2中最高符头左侧、同一高度处印有还原号♮，位于升号右侧、符头左边。\"},{\"slot\":\"middle\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"中间符头左侧同一高度未见临时变音号；左侧的升号位于更低谱表高度，不属于此符头。\"},{\"slot\":\"bottom\",\"accidental\":\"sharp\",\"uncertain\":false,\"note\":\"最低符头左侧、同一高度处印有升号♯，位于还原号左侧。\"}]}",
+  "usage": {
+   "input_tokens": 162,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1408,
+   "output_tokens": 130,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.111
+ }
+}

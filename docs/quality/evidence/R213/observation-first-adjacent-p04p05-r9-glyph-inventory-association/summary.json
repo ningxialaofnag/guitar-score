@@ -1,0 +1,2039 @@
+{
+ "run": "R213 p04/p05 r9 glyph inventory with program vertical association",
+ "network_calls_for_replay": 0,
+ "calls_made_this_invocation": 0,
+ "retained_calls": 12,
+ "calls_made_for_this_evidence": 12,
+ "base_prediction": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/observation-first-adjacent-p04p05-r8-contextual-chord-accidentals/prediction.json",
+ "base_prediction_sha256": "702bbc9e3d891758ec405eaeb96fa489f18fd6cd388d0f84b9d0f886c3a4c8af",
+ "truth_used": false,
+ "scope": "printed pitched noteheads only; written pitch and explicit accidental; no durations/voices accepted as product output",
+ "admission_rule": "three fresh disabled-thinking calls per p04 m60 chord; model lists visible glyphs with approximate centre; program filters to left of chord and vertical head span, finds unique minimum-cost one-to-one vertical assignment (<=0.055 normalised), and admits only if all three repeats produce the same valid slot->label mapping; otherwise leaves chord at r8",
+ "context": "same two unannotated images as r8: complete measure crop + 2x full-staff-height whole-chord crop",
+ "targets": [
+  {
+   "name": "p04-m60-c1",
+   "page": "p04",
+   "measure": 60,
+   "chord_index": 1,
+   "heads": [
+    {
+     "slot": "top",
+     "candidate_id": "F19",
+     "cx": 355.80408163265304,
+     "cy": 187.14285714285714,
+     "staff_position": -2,
+     "before_accidental": "none",
+     "before_pitch": "A5",
+     "before_uncertain": false
+    },
+    {
+     "slot": "middle",
+     "candidate_id": "F20",
+     "cx": 357.0,
+     "cy": 222.0,
+     "staff_position": 0,
+     "before_accidental": "none",
+     "before_pitch": "F#5",
+     "before_uncertain": false
+    },
+    {
+     "slot": "bottom",
+     "candidate_id": "F16",
+     "cx": 350.0,
+     "cy": 287.0,
+     "staff_position": 3,
+     "before_accidental": "none",
+     "before_pitch": "C5",
+     "before_uncertain": false
+    }
+   ],
+   "head_positions_in_detail": [
+    {
+     "slot": "top",
+     "candidate_id": "F19",
+     "x": 0.5935414165666266,
+     "y": 0.31399808245445826,
+     "cy": 187.14285714285714
+    },
+    {
+     "slot": "middle",
+     "candidate_id": "F20",
+     "x": 0.5970588235294118,
+     "y": 0.3724832214765101,
+     "cy": 222.0
+    },
+    {
+     "slot": "bottom",
+     "candidate_id": "F16",
+     "x": 0.5764705882352941,
+     "y": 0.4815436241610738,
+     "cy": 287.0
+    }
+   ],
+   "context_crop": {
+    "rect_in_measure": [
+     0,
+     0,
+     1536,
+     596
+    ],
+    "width": 1536,
+    "height": 596,
+    "sha256": "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d"
+   },
+   "detail_crop": {
+    "rect_in_measure": [
+     154,
+     0,
+     494,
+     596
+    ],
+    "width": 680,
+    "height": 1192,
+    "scale": 2,
+    "sha256": "5f143c0e36ae9b281d76e090d142a288c405ea4e73b821f2e50db627dbb67df9"
+   },
+   "prompt_sha256": "0a001a47cdaf96a1a515746310a67a37c3031b8750bd245f11f206e64a744b8b"
+  },
+  {
+   "name": "p04-m60-c2",
+   "page": "p04",
+   "measure": 60,
+   "chord_index": 2,
+   "heads": [
+    {
+     "slot": "top",
+     "candidate_id": "F23",
+     "cx": 720.296992481203,
+     "cy": 186.8684210526316,
+     "staff_position": -2,
+     "before_accidental": "none",
+     "before_pitch": "A5",
+     "before_uncertain": true
+    },
+    {
+     "slot": "middle",
+     "candidate_id": "F17",
+     "cx": 721.0,
+     "cy": 222.0,
+     "staff_position": 0,
+     "before_accidental": "none",
+     "before_pitch": "F#5",
+     "before_uncertain": false
+    },
+    {
+     "slot": "bottom",
+     "candidate_id": "F12",
+     "cx": 721.0,
+     "cy": 278.0,
+     "staff_position": 3,
+     "before_accidental": "none",
+     "before_pitch": "C5",
+     "before_uncertain": false
+    }
+   ],
+   "head_positions_in_detail": [
+    {
+     "slot": "top",
+     "candidate_id": "F23",
+     "x": 0.5861676249447147,
+     "y": 0.3135376192158248,
+     "cy": 186.8684210526316
+    },
+    {
+     "slot": "middle",
+     "candidate_id": "F17",
+     "x": 0.5882352941176471,
+     "y": 0.3724832214765101,
+     "cy": 222.0
+    },
+    {
+     "slot": "bottom",
+     "candidate_id": "F12",
+     "x": 0.5882352941176471,
+     "y": 0.4664429530201342,
+     "cy": 278.0
+    }
+   ],
+   "context_crop": {
+    "rect_in_measure": [
+     0,
+     0,
+     1536,
+     596
+    ],
+    "width": 1536,
+    "height": 596,
+    "sha256": "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d"
+   },
+   "detail_crop": {
+    "rect_in_measure": [
+     521,
+     0,
+     861,
+     596
+    ],
+    "width": 680,
+    "height": 1192,
+    "scale": 2,
+    "sha256": "d4806424f386c2dd2b640577552921269903145c2051bc2a4b2e36d2e42aa5c8"
+   },
+   "prompt_sha256": "0a001a47cdaf96a1a515746310a67a37c3031b8750bd245f11f206e64a744b8b"
+  },
+  {
+   "name": "p04-m60-c3",
+   "page": "p04",
+   "measure": 60,
+   "chord_index": 3,
+   "heads": [
+    {
+     "slot": "top",
+     "candidate_id": "F0",
+     "cx": 941.0,
+     "cy": 174.0,
+     "staff_position": -3,
+     "before_accidental": "flat",
+     "before_pitch": "Bb5",
+     "before_uncertain": false
+    },
+    {
+     "slot": "middle",
+     "candidate_id": "F1",
+     "cx": 944.0,
+     "cy": 198.0,
+     "staff_position": -1,
+     "before_accidental": "none",
+     "before_pitch": "G5",
+     "before_uncertain": false
+    },
+    {
+     "slot": "bottom",
+     "candidate_id": "F22",
+     "cx": 940.2556390977444,
+     "cy": 261.96992481203006,
+     "staff_position": 2,
+     "before_accidental": "flat",
+     "before_pitch": "Db5",
+     "before_uncertain": false
+    }
+   ],
+   "head_positions_in_detail": [
+    {
+     "slot": "top",
+     "candidate_id": "F0",
+     "x": 0.5852941176470589,
+     "y": 0.29194630872483224,
+     "cy": 174.0
+    },
+    {
+     "slot": "middle",
+     "candidate_id": "F1",
+     "x": 0.5941176470588235,
+     "y": 0.33221476510067116,
+     "cy": 198.0
+    },
+    {
+     "slot": "bottom",
+     "candidate_id": "F22",
+     "x": 0.5831048208757188,
+     "y": 0.43954685371145985,
+     "cy": 261.96992481203006
+    }
+   ],
+   "context_crop": {
+    "rect_in_measure": [
+     0,
+     0,
+     1536,
+     596
+    ],
+    "width": 1536,
+    "height": 596,
+    "sha256": "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d"
+   },
+   "detail_crop": {
+    "rect_in_measure": [
+     742,
+     0,
+     1082,
+     596
+    ],
+    "width": 680,
+    "height": 1192,
+    "scale": 2,
+    "sha256": "d521d08fc939cdbdbc3570ccc04fa6ab0bb2b74adc724f142e5e8207fc993b2f"
+   },
+   "prompt_sha256": "0a001a47cdaf96a1a515746310a67a37c3031b8750bd245f11f206e64a744b8b"
+  },
+  {
+   "name": "p04-m60-c4",
+   "page": "p04",
+   "measure": 60,
+   "chord_index": 4,
+   "heads": [
+    {
+     "slot": "top",
+     "candidate_id": "F21",
+     "cx": 1192.893280632411,
+     "cy": 185.58498023715416,
+     "staff_position": -2,
+     "before_accidental": "natural",
+     "before_pitch": "A5",
+     "before_uncertain": false
+    },
+    {
+     "slot": "middle",
+     "candidate_id": "F18",
+     "cx": 1195.0,
+     "cy": 221.0,
+     "staff_position": 0,
+     "before_accidental": "none",
+     "before_pitch": "F#5",
+     "before_uncertain": false
+    },
+    {
+     "slot": "bottom",
+     "candidate_id": "F2",
+     "cx": 1194.0,
+     "cy": 278.0,
+     "staff_position": 3,
+     "before_accidental": "sharp",
+     "before_pitch": "C#5",
+     "before_uncertain": false
+    }
+   ],
+   "head_positions_in_detail": [
+    {
+     "slot": "top",
+     "candidate_id": "F21",
+     "x": 0.58498023715415,
+     "y": 0.3113841950287821,
+     "cy": 185.58498023715416
+    },
+    {
+     "slot": "middle",
+     "candidate_id": "F18",
+     "x": 0.5911764705882353,
+     "y": 0.37080536912751677,
+     "cy": 221.0
+    },
+    {
+     "slot": "bottom",
+     "candidate_id": "F2",
+     "x": 0.5882352941176471,
+     "y": 0.4664429530201342,
+     "cy": 278.0
+    }
+   ],
+   "context_crop": {
+    "rect_in_measure": [
+     0,
+     0,
+     1536,
+     596
+    ],
+    "width": 1536,
+    "height": 596,
+    "sha256": "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d"
+   },
+   "detail_crop": {
+    "rect_in_measure": [
+     994,
+     0,
+     1334,
+     596
+    ],
+    "width": 680,
+    "height": 1192,
+    "scale": 2,
+    "sha256": "715058d47a7e87305537b21c2f78ab5d5a89bba5b3351a0f103cd9dcf3d345c0"
+   },
+   "prompt_sha256": "0a001a47cdaf96a1a515746310a67a37c3031b8750bd245f11f206e64a744b8b"
+  }
+ ],
+ "votes": [
+  {
+   "name": "p04-m60-c1",
+   "page": "p04",
+   "measure": 60,
+   "chord_index": 1,
+   "parsed_glyphs": [
+    [
+     {
+      "glyph": "sharp",
+      "x": 0.21,
+      "y": 0.42
+     }
+    ],
+    [
+     {
+      "glyph": "sharp",
+      "x": 0.21,
+      "y": 0.42
+     }
+    ],
+    [
+     {
+      "glyph": "sharp",
+      "x": 0.21,
+      "y": 0.42
+     }
+    ]
+   ],
+   "associations": [
+    {
+     "ok": true,
+     "labels": {
+      "top": "none",
+      "middle": "sharp",
+      "bottom": "none"
+     },
+     "relevant": [
+      {
+       "glyph": "sharp",
+       "x": 0.21,
+       "y": 0.42
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "sharp",
+       "glyph_xy": [
+        0.21,
+        0.42
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F20",
+       "measured_head_y": 0.3724832214765101,
+       "abs_y_delta": 0.04752
+      }
+     ],
+     "cost": 0.04752
+    },
+    {
+     "ok": true,
+     "labels": {
+      "top": "none",
+      "middle": "sharp",
+      "bottom": "none"
+     },
+     "relevant": [
+      {
+       "glyph": "sharp",
+       "x": 0.21,
+       "y": 0.42
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "sharp",
+       "glyph_xy": [
+        0.21,
+        0.42
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F20",
+       "measured_head_y": 0.3724832214765101,
+       "abs_y_delta": 0.04752
+      }
+     ],
+     "cost": 0.04752
+    },
+    {
+     "ok": true,
+     "labels": {
+      "top": "none",
+      "middle": "sharp",
+      "bottom": "none"
+     },
+     "relevant": [
+      {
+       "glyph": "sharp",
+       "x": 0.21,
+       "y": 0.42
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "sharp",
+       "glyph_xy": [
+        0.21,
+        0.42
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F20",
+       "measured_head_y": 0.3724832214765101,
+       "abs_y_delta": 0.04752
+      }
+     ],
+     "cost": 0.04752
+    }
+   ],
+   "unanimous": true,
+   "admitted": true,
+   "admitted_labels": {
+    "top": "none",
+    "middle": "sharp",
+    "bottom": "none"
+   }
+  },
+  {
+   "name": "p04-m60-c2",
+   "page": "p04",
+   "measure": 60,
+   "chord_index": 2,
+   "parsed_glyphs": [
+    [
+     {
+      "glyph": "natural",
+      "x": 0.14,
+      "y": 0.38
+     },
+     {
+      "glyph": "flat",
+      "x": 0.25,
+      "y": 0.47
+     },
+     {
+      "glyph": "flat",
+      "x": 0.4,
+      "y": 0.33
+     }
+    ],
+    [
+     {
+      "glyph": "natural",
+      "x": 0.14,
+      "y": 0.38
+     },
+     {
+      "glyph": "flat",
+      "x": 0.25,
+      "y": 0.47
+     },
+     {
+      "glyph": "flat",
+      "x": 0.4,
+      "y": 0.33
+     }
+    ],
+    [
+     {
+      "glyph": "natural",
+      "x": 0.14,
+      "y": 0.38
+     },
+     {
+      "glyph": "flat",
+      "x": 0.25,
+      "y": 0.47
+     },
+     {
+      "glyph": "flat",
+      "x": 0.4,
+      "y": 0.33
+     }
+    ]
+   ],
+   "associations": [
+    {
+     "ok": true,
+     "labels": {
+      "top": "flat",
+      "middle": "natural",
+      "bottom": "flat"
+     },
+     "relevant": [
+      {
+       "glyph": "natural",
+       "x": 0.14,
+       "y": 0.38
+      },
+      {
+       "glyph": "flat",
+       "x": 0.25,
+       "y": 0.47
+      },
+      {
+       "glyph": "flat",
+       "x": 0.4,
+       "y": 0.33
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.4,
+        0.33
+       ],
+       "head_slot": "top",
+       "head_candidate_id": "F23",
+       "measured_head_y": 0.3135376192158248,
+       "abs_y_delta": 0.01646
+      },
+      {
+       "glyph": "natural",
+       "glyph_xy": [
+        0.14,
+        0.38
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F17",
+       "measured_head_y": 0.3724832214765101,
+       "abs_y_delta": 0.00752
+      },
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.25,
+        0.47
+       ],
+       "head_slot": "bottom",
+       "head_candidate_id": "F12",
+       "measured_head_y": 0.4664429530201342,
+       "abs_y_delta": 0.00356
+      }
+     ],
+     "cost": 0.02754
+    },
+    {
+     "ok": true,
+     "labels": {
+      "top": "flat",
+      "middle": "natural",
+      "bottom": "flat"
+     },
+     "relevant": [
+      {
+       "glyph": "natural",
+       "x": 0.14,
+       "y": 0.38
+      },
+      {
+       "glyph": "flat",
+       "x": 0.25,
+       "y": 0.47
+      },
+      {
+       "glyph": "flat",
+       "x": 0.4,
+       "y": 0.33
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.4,
+        0.33
+       ],
+       "head_slot": "top",
+       "head_candidate_id": "F23",
+       "measured_head_y": 0.3135376192158248,
+       "abs_y_delta": 0.01646
+      },
+      {
+       "glyph": "natural",
+       "glyph_xy": [
+        0.14,
+        0.38
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F17",
+       "measured_head_y": 0.3724832214765101,
+       "abs_y_delta": 0.00752
+      },
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.25,
+        0.47
+       ],
+       "head_slot": "bottom",
+       "head_candidate_id": "F12",
+       "measured_head_y": 0.4664429530201342,
+       "abs_y_delta": 0.00356
+      }
+     ],
+     "cost": 0.02754
+    },
+    {
+     "ok": true,
+     "labels": {
+      "top": "flat",
+      "middle": "natural",
+      "bottom": "flat"
+     },
+     "relevant": [
+      {
+       "glyph": "natural",
+       "x": 0.14,
+       "y": 0.38
+      },
+      {
+       "glyph": "flat",
+       "x": 0.25,
+       "y": 0.47
+      },
+      {
+       "glyph": "flat",
+       "x": 0.4,
+       "y": 0.33
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.4,
+        0.33
+       ],
+       "head_slot": "top",
+       "head_candidate_id": "F23",
+       "measured_head_y": 0.3135376192158248,
+       "abs_y_delta": 0.01646
+      },
+      {
+       "glyph": "natural",
+       "glyph_xy": [
+        0.14,
+        0.38
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F17",
+       "measured_head_y": 0.3724832214765101,
+       "abs_y_delta": 0.00752
+      },
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.25,
+        0.47
+       ],
+       "head_slot": "bottom",
+       "head_candidate_id": "F12",
+       "measured_head_y": 0.4664429530201342,
+       "abs_y_delta": 0.00356
+      }
+     ],
+     "cost": 0.02754
+    }
+   ],
+   "unanimous": true,
+   "admitted": true,
+   "admitted_labels": {
+    "top": "flat",
+    "middle": "natural",
+    "bottom": "flat"
+   }
+  },
+  {
+   "name": "p04-m60-c3",
+   "page": "p04",
+   "measure": 60,
+   "chord_index": 3,
+   "parsed_glyphs": [
+    [
+     {
+      "glyph": "flat",
+      "x": 0.27,
+      "y": 0.42
+     },
+     {
+      "glyph": "flat",
+      "x": 0.42,
+      "y": 0.33
+     }
+    ],
+    [
+     {
+      "glyph": "flat",
+      "x": 0.3,
+      "y": 0.44
+     },
+     {
+      "glyph": "flat",
+      "x": 0.42,
+      "y": 0.33
+     }
+    ],
+    [
+     {
+      "glyph": "flat",
+      "x": 0.3,
+      "y": 0.44
+     },
+     {
+      "glyph": "flat",
+      "x": 0.42,
+      "y": 0.33
+     },
+     {
+      "glyph": "sharp",
+      "x": 0.9,
+      "y": 0.42
+     }
+    ]
+   ],
+   "associations": [
+    {
+     "ok": true,
+     "labels": {
+      "top": "none",
+      "middle": "flat",
+      "bottom": "flat"
+     },
+     "relevant": [
+      {
+       "glyph": "flat",
+       "x": 0.27,
+       "y": 0.42
+      },
+      {
+       "glyph": "flat",
+       "x": 0.42,
+       "y": 0.33
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.42,
+        0.33
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F1",
+       "measured_head_y": 0.33221476510067116,
+       "abs_y_delta": 0.00221
+      },
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.27,
+        0.42
+       ],
+       "head_slot": "bottom",
+       "head_candidate_id": "F22",
+       "measured_head_y": 0.43954685371145985,
+       "abs_y_delta": 0.01955
+      }
+     ],
+     "cost": 0.02176
+    },
+    {
+     "ok": true,
+     "labels": {
+      "top": "none",
+      "middle": "flat",
+      "bottom": "flat"
+     },
+     "relevant": [
+      {
+       "glyph": "flat",
+       "x": 0.3,
+       "y": 0.44
+      },
+      {
+       "glyph": "flat",
+       "x": 0.42,
+       "y": 0.33
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.42,
+        0.33
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F1",
+       "measured_head_y": 0.33221476510067116,
+       "abs_y_delta": 0.00221
+      },
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.3,
+        0.44
+       ],
+       "head_slot": "bottom",
+       "head_candidate_id": "F22",
+       "measured_head_y": 0.43954685371145985,
+       "abs_y_delta": 0.00045
+      }
+     ],
+     "cost": 0.00267
+    },
+    {
+     "ok": true,
+     "labels": {
+      "top": "none",
+      "middle": "flat",
+      "bottom": "flat"
+     },
+     "relevant": [
+      {
+       "glyph": "flat",
+       "x": 0.3,
+       "y": 0.44
+      },
+      {
+       "glyph": "flat",
+       "x": 0.42,
+       "y": 0.33
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.42,
+        0.33
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F1",
+       "measured_head_y": 0.33221476510067116,
+       "abs_y_delta": 0.00221
+      },
+      {
+       "glyph": "flat",
+       "glyph_xy": [
+        0.3,
+        0.44
+       ],
+       "head_slot": "bottom",
+       "head_candidate_id": "F22",
+       "measured_head_y": 0.43954685371145985,
+       "abs_y_delta": 0.00045
+      }
+     ],
+     "cost": 0.00267
+    }
+   ],
+   "unanimous": true,
+   "admitted": true,
+   "admitted_labels": {
+    "top": "none",
+    "middle": "flat",
+    "bottom": "flat"
+   }
+  },
+  {
+   "name": "p04-m60-c4",
+   "page": "p04",
+   "measure": 60,
+   "chord_index": 4,
+   "parsed_glyphs": [
+    [
+     {
+      "glyph": "sharp",
+      "x": 0.14,
+      "y": 0.38
+     },
+     {
+      "glyph": "natural",
+      "x": 0.29,
+      "y": 0.44
+     },
+     {
+      "glyph": "natural",
+      "x": 0.42,
+      "y": 0.33
+     }
+    ],
+    [
+     {
+      "glyph": "sharp",
+      "x": 0.14,
+      "y": 0.38
+     },
+     {
+      "glyph": "natural",
+      "x": 0.28,
+      "y": 0.47
+     },
+     {
+      "glyph": "natural",
+      "x": 0.42,
+      "y": 0.33
+     }
+    ],
+    [
+     {
+      "glyph": "sharp",
+      "x": 0.14,
+      "y": 0.38
+     },
+     {
+      "glyph": "natural",
+      "x": 0.28,
+      "y": 0.47
+     },
+     {
+      "glyph": "natural",
+      "x": 0.42,
+      "y": 0.33
+     }
+    ]
+   ],
+   "associations": [
+    {
+     "ok": true,
+     "labels": {
+      "top": "natural",
+      "middle": "sharp",
+      "bottom": "natural"
+     },
+     "relevant": [
+      {
+       "glyph": "sharp",
+       "x": 0.14,
+       "y": 0.38
+      },
+      {
+       "glyph": "natural",
+       "x": 0.29,
+       "y": 0.44
+      },
+      {
+       "glyph": "natural",
+       "x": 0.42,
+       "y": 0.33
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "natural",
+       "glyph_xy": [
+        0.42,
+        0.33
+       ],
+       "head_slot": "top",
+       "head_candidate_id": "F21",
+       "measured_head_y": 0.3113841950287821,
+       "abs_y_delta": 0.01862
+      },
+      {
+       "glyph": "sharp",
+       "glyph_xy": [
+        0.14,
+        0.38
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F18",
+       "measured_head_y": 0.37080536912751677,
+       "abs_y_delta": 0.00919
+      },
+      {
+       "glyph": "natural",
+       "glyph_xy": [
+        0.29,
+        0.44
+       ],
+       "head_slot": "bottom",
+       "head_candidate_id": "F2",
+       "measured_head_y": 0.4664429530201342,
+       "abs_y_delta": 0.02644
+      }
+     ],
+     "cost": 0.05425
+    },
+    {
+     "ok": true,
+     "labels": {
+      "top": "natural",
+      "middle": "sharp",
+      "bottom": "natural"
+     },
+     "relevant": [
+      {
+       "glyph": "sharp",
+       "x": 0.14,
+       "y": 0.38
+      },
+      {
+       "glyph": "natural",
+       "x": 0.28,
+       "y": 0.47
+      },
+      {
+       "glyph": "natural",
+       "x": 0.42,
+       "y": 0.33
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "natural",
+       "glyph_xy": [
+        0.42,
+        0.33
+       ],
+       "head_slot": "top",
+       "head_candidate_id": "F21",
+       "measured_head_y": 0.3113841950287821,
+       "abs_y_delta": 0.01862
+      },
+      {
+       "glyph": "sharp",
+       "glyph_xy": [
+        0.14,
+        0.38
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F18",
+       "measured_head_y": 0.37080536912751677,
+       "abs_y_delta": 0.00919
+      },
+      {
+       "glyph": "natural",
+       "glyph_xy": [
+        0.28,
+        0.47
+       ],
+       "head_slot": "bottom",
+       "head_candidate_id": "F2",
+       "measured_head_y": 0.4664429530201342,
+       "abs_y_delta": 0.00356
+      }
+     ],
+     "cost": 0.03137
+    },
+    {
+     "ok": true,
+     "labels": {
+      "top": "natural",
+      "middle": "sharp",
+      "bottom": "natural"
+     },
+     "relevant": [
+      {
+       "glyph": "sharp",
+       "x": 0.14,
+       "y": 0.38
+      },
+      {
+       "glyph": "natural",
+       "x": 0.28,
+       "y": 0.47
+      },
+      {
+       "glyph": "natural",
+       "x": 0.42,
+       "y": 0.33
+      }
+     ],
+     "assignments": [
+      {
+       "glyph": "natural",
+       "glyph_xy": [
+        0.42,
+        0.33
+       ],
+       "head_slot": "top",
+       "head_candidate_id": "F21",
+       "measured_head_y": 0.3113841950287821,
+       "abs_y_delta": 0.01862
+      },
+      {
+       "glyph": "sharp",
+       "glyph_xy": [
+        0.14,
+        0.38
+       ],
+       "head_slot": "middle",
+       "head_candidate_id": "F18",
+       "measured_head_y": 0.37080536912751677,
+       "abs_y_delta": 0.00919
+      },
+      {
+       "glyph": "natural",
+       "glyph_xy": [
+        0.28,
+        0.47
+       ],
+       "head_slot": "bottom",
+       "head_candidate_id": "F2",
+       "measured_head_y": 0.4664429530201342,
+       "abs_y_delta": 0.00356
+      }
+     ],
+     "cost": 0.03137
+    }
+   ],
+   "unanimous": true,
+   "admitted": true,
+   "admitted_labels": {
+    "top": "natural",
+    "middle": "sharp",
+    "bottom": "natural"
+   }
+  }
+ ],
+ "admitted_chords": 4,
+ "changes": [
+  {
+   "page": "p04",
+   "measure": 60,
+   "name": "p04-m60-c1",
+   "admitted": true,
+   "candidate_id": "F20",
+   "slot": "middle",
+   "before_accidental": "none",
+   "after_accidental": "sharp",
+   "before_pitch_unconverted": "F#5",
+   "after_pitch": "F#5"
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "name": "p04-m60-c2",
+   "admitted": true,
+   "candidate_id": "F23",
+   "slot": "top",
+   "before_accidental": "none",
+   "after_accidental": "flat",
+   "before_pitch_unconverted": "A5",
+   "after_pitch": "Ab5"
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "name": "p04-m60-c2",
+   "admitted": true,
+   "candidate_id": "F17",
+   "slot": "middle",
+   "before_accidental": "none",
+   "after_accidental": "natural",
+   "before_pitch_unconverted": "F#5",
+   "after_pitch": "F5"
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "name": "p04-m60-c2",
+   "admitted": true,
+   "candidate_id": "F12",
+   "slot": "bottom",
+   "before_accidental": "none",
+   "after_accidental": "flat",
+   "before_pitch_unconverted": "C5",
+   "after_pitch": "Cb5"
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "name": "p04-m60-c3",
+   "admitted": true,
+   "candidate_id": "F0",
+   "slot": "top",
+   "before_accidental": "flat",
+   "after_accidental": "none",
+   "before_pitch_unconverted": "Bb5",
+   "after_pitch": "B5"
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "name": "p04-m60-c3",
+   "admitted": true,
+   "candidate_id": "F1",
+   "slot": "middle",
+   "before_accidental": "none",
+   "after_accidental": "flat",
+   "before_pitch_unconverted": "G5",
+   "after_pitch": "Gb5"
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "name": "p04-m60-c4",
+   "admitted": true,
+   "candidate_id": "F18",
+   "slot": "middle",
+   "before_accidental": "none",
+   "after_accidental": "sharp",
+   "before_pitch_unconverted": "F#5",
+   "after_pitch": "F#5"
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "name": "p04-m60-c4",
+   "admitted": true,
+   "candidate_id": "F2",
+   "slot": "bottom",
+   "before_accidental": "sharp",
+   "after_accidental": "natural",
+   "before_pitch_unconverted": "C#5",
+   "after_pitch": "C5"
+  }
+ ],
+ "final_automatic": 494,
+ "usage": {
+  "input_tokens": 3764,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 14848,
+  "output_tokens": 548
+ },
+ "latency_s_sum": 13.088,
+ "per_measure": [
+  {
+   "page": "p04",
+   "measure": 50,
+   "automatic": 24,
+   "predicted": [
+    "D#4",
+    "A5",
+    "A5",
+    "A5",
+    "B4",
+    "A5",
+    "A5",
+    "A5",
+    "A4",
+    "A5",
+    "A5",
+    "A5",
+    "B4",
+    "A5",
+    "A5",
+    "A5",
+    "D#5",
+    "G#5",
+    "G#5",
+    "G#5",
+    "B4",
+    "A5",
+    "A5",
+    "A5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 51,
+   "automatic": 24,
+   "predicted": [
+    "E4",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "A3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "C5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "A#3",
+    "G5",
+    "G5",
+    "G5",
+    "C#5",
+    "G5",
+    "G5",
+    "G5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 52,
+   "automatic": 24,
+   "predicted": [
+    "B3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "B4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 53,
+   "automatic": 24,
+   "predicted": [
+    "D#3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "A4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "E3",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "F#3",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 54,
+   "automatic": 24,
+   "predicted": [
+    "G3",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "D5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "G5",
+    "B5",
+    "B5",
+    "B5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 55,
+   "automatic": 24,
+   "predicted": [
+    "A#3",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C#5",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C#5",
+    "F#6",
+    "F#6",
+    "F#6",
+    "G5",
+    "F#6",
+    "F#6",
+    "F#6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 56,
+   "automatic": 24,
+   "predicted": [
+    "B3",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6",
+    "F#5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 57,
+   "automatic": 24,
+   "predicted": [
+    "G#3",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 58,
+   "automatic": 24,
+   "predicted": [
+    "A3",
+    "D6",
+    "D6",
+    "D6",
+    "A4",
+    "D6",
+    "D6",
+    "D6",
+    "E5",
+    "D6",
+    "D6",
+    "D6",
+    "A4",
+    "D6",
+    "D6",
+    "D6",
+    "E5",
+    "C6",
+    "C6",
+    "C6",
+    "A4",
+    "C6",
+    "C6",
+    "C6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 59,
+   "automatic": 24,
+   "predicted": [
+    "D3",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "B5",
+    "B5",
+    "B5",
+    "D4",
+    "B5",
+    "B5",
+    "B5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "automatic": 23,
+   "predicted": [
+    "C5",
+    "D4",
+    "A5",
+    "F#5",
+    "D4",
+    "D4",
+    "D4",
+    "F5",
+    "Cb5",
+    "D4",
+    "D4",
+    "Db5",
+    "B5",
+    "D4",
+    "Gb5",
+    "D4",
+    "A5",
+    "C5",
+    "D4",
+    "F#5",
+    "D4",
+    "D4",
+    "D4"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 61,
+   "automatic": 24,
+   "predicted": [
+    "Db5",
+    "Bb5",
+    "D4",
+    "G5",
+    "D4",
+    "D4",
+    "D4",
+    "C5",
+    "A5",
+    "D4",
+    "F#5",
+    "D4",
+    "Db5",
+    "C6",
+    "D4",
+    "G5",
+    "D4",
+    "Db5",
+    "D4",
+    "Bb5",
+    "G5",
+    "D4",
+    "D4",
+    "D4"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 62,
+   "automatic": 16,
+   "predicted": [
+    "C6",
+    "Eb5",
+    "A5",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "F5",
+    "D6",
+    "B5",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 63,
+   "automatic": 4,
+   "predicted": [
+    "F#6",
+    "C6",
+    "D5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 64,
+   "automatic": 7,
+   "predicted": [
+    "G3",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 65,
+   "automatic": 9,
+   "predicted": [
+    "B4",
+    "G3",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 66,
+   "automatic": 8,
+   "predicted": [
+    "G5",
+    "G3",
+    "B5",
+    "D6",
+    "B5",
+    "D6",
+    "D6",
+    "B5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 67,
+   "automatic": 8,
+   "predicted": [
+    "G5",
+    "D5",
+    "B5",
+    "G5",
+    "D5",
+    "B4",
+    "G5",
+    "D5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 68,
+   "automatic": 8,
+   "predicted": [
+    "B4",
+    "E5",
+    "C6",
+    "G5",
+    "C6",
+    "G5",
+    "C6",
+    "G5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 69,
+   "automatic": 7,
+   "predicted": [
+    "E5",
+    "F#5",
+    "A5",
+    "D6",
+    "E5",
+    "G5",
+    "C6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 70,
+   "automatic": 8,
+   "predicted": [
+    "A4",
+    "D3",
+    "C5",
+    "F#5",
+    "F#5",
+    "C5",
+    "C5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 71,
+   "automatic": 6,
+   "predicted": [
+    "A4",
+    "B4",
+    "B4",
+    "C5",
+    "D5",
+    "C5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 72,
+   "automatic": 8,
+   "predicted": [
+    "G3",
+    "B4",
+    "D5",
+    "G5",
+    "D5",
+    "G5",
+    "D5",
+    "G5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 73,
+   "automatic": 8,
+   "predicted": [
+    "B4",
+    "G4",
+    "D5",
+    "B4",
+    "D5",
+    "B4",
+    "D5",
+    "B4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 74,
+   "automatic": 7,
+   "predicted": [
+    "G5",
+    "E6",
+    "B5",
+    "B5",
+    "E6",
+    "B5",
+    "E6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 75,
+   "automatic": 7,
+   "predicted": [
+    "F#5",
+    "A#5",
+    "E6",
+    "F#5",
+    "C#5",
+    "E5",
+    "A#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 76,
+   "automatic": 7,
+   "predicted": [
+    "E5",
+    "F#5",
+    "C#6",
+    "C#6",
+    "F#5",
+    "C#6",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 77,
+   "automatic": 9,
+   "predicted": [
+    "F#5",
+    "B5",
+    "D5",
+    "E5",
+    "D5",
+    "C#5",
+    "D5",
+    "E5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 78,
+   "automatic": 7,
+   "predicted": [
+    "F#5",
+    "E5",
+    "A#5",
+    "E5",
+    "A#5",
+    "A#5",
+    "E5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 79,
+   "automatic": 3,
+   "predicted": [
+    "G#4",
+    "D5",
+    "C#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 80,
+   "automatic": 10,
+   "predicted": [
+    "B4",
+    "F#5",
+    "D5",
+    "B5",
+    "F#5",
+    "B5",
+    "D5",
+    "F#5",
+    "D5",
+    "B5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 81,
+   "automatic": 11,
+   "predicted": [
+    "D3",
+    "D4",
+    "F#5",
+    "C6",
+    "D6",
+    "F#5",
+    "C6",
+    "D6",
+    "F#5",
+    "C6",
+    "D6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 82,
+   "automatic": 7,
+   "predicted": [
+    "C#5",
+    "B4",
+    "E#5",
+    "E#5",
+    "B4",
+    "B4",
+    "E#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 83,
+   "automatic": 6,
+   "predicted": [
+    "D5",
+    "B4",
+    "E#5",
+    "C#5",
+    "B4",
+    "E#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 84,
+   "automatic": 12,
+   "predicted": [
+    "F#3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4",
+    "A3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 85,
+   "automatic": 12,
+   "predicted": [
+    "C4",
+    "A4",
+    "C5",
+    "F#5",
+    "C5",
+    "A4",
+    "D#4",
+    "B#4",
+    "D#5",
+    "A5",
+    "D#5",
+    "B#4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 86,
+   "automatic": 12,
+   "predicted": [
+    "F#4",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "B#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "F#6"
+   ]
+  }
+ ]
+}

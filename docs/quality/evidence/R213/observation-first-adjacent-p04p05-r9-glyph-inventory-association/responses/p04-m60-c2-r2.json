@@ -1,0 +1,21 @@
+{
+ "target": "p04-m60-c2",
+ "repeat": 2,
+ "prompt_sha256": "0a001a47cdaf96a1a515746310a67a37c3031b8750bd245f11f206e64a744b8b",
+ "image_sha256": [
+  "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d",
+  "d4806424f386c2dd2b640577552921269903145c2051bc2a4b2e36d2e42aa5c8"
+ ],
+ "response": {
+  "text": "{\"glyphs\":[{\"glyph\":\"natural\",\"x\":0.14,\"y\":0.38},{\"glyph\":\"flat\",\"x\":0.25,\"y\":0.47},{\"glyph\":\"flat\",\"x\":0.40,\"y\":0.33}]}",
+  "usage": {
+   "input_tokens": 143,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1408,
+   "output_tokens": 57,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.536
+ }
+}

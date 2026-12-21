@@ -1,0 +1,21 @@
+{
+ "target": "p04-m60-c2",
+ "repeat": 1,
+ "prompt_sha256": "a64f03610e24df2e27e1772d9ed82f83410a8cae6645e45dacd27a39bf12ff4c",
+ "image_sha256": [
+  "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d",
+  "d4806424f386c2dd2b640577552921269903145c2051bc2a4b2e36d2e42aa5c8"
+ ],
+ "response": {
+  "text": "{\"heads\":[{\"slot\":\"top\",\"accidental\":\"flat\",\"uncertain\":false,\"note\":\"符头左侧同一高度可见一个降号♭，位于指法1下方、符头左边\"},{\"slot\":\"middle\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"该高度左侧只有指法数字3，未见临时变音号\"},{\"slot\":\"bottom\",\"accidental\":\"flat\",\"uncertain\":false,\"note\":\"符头左侧同一高度可见一个降号♭，位于指法1上方、符头左边\"}]}",
+  "usage": {
+   "input_tokens": 1186,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 384,
+   "output_tokens": 115,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 2.305
+ }
+}

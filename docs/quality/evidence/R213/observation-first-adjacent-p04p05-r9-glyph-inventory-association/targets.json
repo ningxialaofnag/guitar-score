@@ -1,0 +1,382 @@
+[
+ {
+  "name": "p04-m60-c1",
+  "page": "p04",
+  "measure": 60,
+  "chord_index": 1,
+  "kind": "filled",
+  "prompt_kind": "filled_top_middle_bottom",
+  "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节，保留高音谱号、调号、五线谱、全部音符和小节上下文；图2是该小节中某一个高音和弦列的放大，图2是整段五线高度，不是单个目标符头的紧贴图。\n\n图2中同一横向位置有恰好三个较高的印刷实心符头，叠在一列，按从上到下分别称为 top、middle、bottom。下方低音声部的符头、指法数字、圈号、符干、符梁、连线、文字都不是这三个目标符头。请只看这三个印刷符头各自左侧、在同一小节中实际印出的临时变音号，并把它对应到正确的谱表高度：同一列和弦的临时号通常在符头左边叠成一列，要沿每个符头的垂直高度向左追踪属于它的那个字形。\n\n请仔细区分 sharp ♯、flat ♭、natural ♮、指法数字0/1/2/3/4、圈号和谱号/调号。页首高音谱号之后、属于本页调号的那个升号是调号，不是任何符头的临时变音号，三枚符头都不要把它算入；不要根据音名、和弦名称、旋律习惯、重复模式或调号推断未印出的临时号。只报本小节在符头左侧实际印出的字形，没有就 none。若把指法数字或调号误认成临时号，会直接答错。\n\n请逐个仔细看图后，只输出 JSON：\n{\"heads\":[{\"slot\":\"top\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"简短中文所见依据\"},{\"slot\":\"middle\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"\"},{\"slot\":\"bottom\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"\"}]}\n三个 slot 必须齐全，顺序 top→middle→bottom；确实看不清才把对应项 uncertain 写 true。",
+  "slots": [
+   "top",
+   "middle",
+   "bottom"
+  ],
+  "heads": [
+   {
+    "slot": "top",
+    "candidate_id": "F19",
+    "cx": 355.80408163265304,
+    "cy": 187.14285714285714,
+    "staff_position": -2,
+    "before_accidental": "none",
+    "before_pitch": "A5",
+    "before_uncertain": false
+   },
+   {
+    "slot": "middle",
+    "candidate_id": "F20",
+    "cx": 357.0,
+    "cy": 222.0,
+    "staff_position": 0,
+    "before_accidental": "none",
+    "before_pitch": "F#5",
+    "before_uncertain": false
+   },
+   {
+    "slot": "bottom",
+    "candidate_id": "F16",
+    "cx": 350.0,
+    "cy": 287.0,
+    "staff_position": 3,
+    "before_accidental": "none",
+    "before_pitch": "C5",
+    "before_uncertain": false
+   }
+  ],
+  "context_crop": {
+   "rect_in_measure": [
+    0,
+    0,
+    1536,
+    596
+   ],
+   "width": 1536,
+   "height": 596,
+   "sha256": "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d"
+  },
+  "detail_crop": {
+   "rect_in_measure": [
+    154,
+    0,
+    494,
+    596
+   ],
+   "width": 680,
+   "height": 1192,
+   "scale": 2,
+   "sha256": "5f143c0e36ae9b281d76e090d142a288c405ea4e73b821f2e50db627dbb67df9"
+  },
+  "context_image": "crops/p04-m60-c1-context.png",
+  "detail_image": "crops/p04-m60-c1-chord.png",
+  "prompt_sha256": "0a001a47cdaf96a1a515746310a67a37c3031b8750bd245f11f206e64a744b8b",
+  "head_positions_in_detail": [
+   {
+    "slot": "top",
+    "candidate_id": "F19",
+    "x": 0.5935414165666266,
+    "y": 0.31399808245445826,
+    "cy": 187.14285714285714
+   },
+   {
+    "slot": "middle",
+    "candidate_id": "F20",
+    "x": 0.5970588235294118,
+    "y": 0.3724832214765101,
+    "cy": 222.0
+   },
+   {
+    "slot": "bottom",
+    "candidate_id": "F16",
+    "x": 0.5764705882352941,
+    "y": 0.4815436241610738,
+    "cy": 287.0
+   }
+  ]
+ },
+ {
+  "name": "p04-m60-c2",
+  "page": "p04",
+  "measure": 60,
+  "chord_index": 2,
+  "kind": "filled",
+  "prompt_kind": "filled_top_middle_bottom",
+  "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节，保留高音谱号、调号、五线谱、全部音符和小节上下文；图2是该小节中某一个高音和弦列的放大，图2是整段五线高度，不是单个目标符头的紧贴图。\n\n图2中同一横向位置有恰好三个较高的印刷实心符头，叠在一列，按从上到下分别称为 top、middle、bottom。下方低音声部的符头、指法数字、圈号、符干、符梁、连线、文字都不是这三个目标符头。请只看这三个印刷符头各自左侧、在同一小节中实际印出的临时变音号，并把它对应到正确的谱表高度：同一列和弦的临时号通常在符头左边叠成一列，要沿每个符头的垂直高度向左追踪属于它的那个字形。\n\n请仔细区分 sharp ♯、flat ♭、natural ♮、指法数字0/1/2/3/4、圈号和谱号/调号。页首高音谱号之后、属于本页调号的那个升号是调号，不是任何符头的临时变音号，三枚符头都不要把它算入；不要根据音名、和弦名称、旋律习惯、重复模式或调号推断未印出的临时号。只报本小节在符头左侧实际印出的字形，没有就 none。若把指法数字或调号误认成临时号，会直接答错。\n\n请逐个仔细看图后，只输出 JSON：\n{\"heads\":[{\"slot\":\"top\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"简短中文所见依据\"},{\"slot\":\"middle\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"\"},{\"slot\":\"bottom\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"\"}]}\n三个 slot 必须齐全，顺序 top→middle→bottom；确实看不清才把对应项 uncertain 写 true。",
+  "slots": [
+   "top",
+   "middle",
+   "bottom"
+  ],
+  "heads": [
+   {
+    "slot": "top",
+    "candidate_id": "F23",
+    "cx": 720.296992481203,
+    "cy": 186.8684210526316,
+    "staff_position": -2,
+    "before_accidental": "none",
+    "before_pitch": "A5",
+    "before_uncertain": true
+   },
+   {
+    "slot": "middle",
+    "candidate_id": "F17",
+    "cx": 721.0,
+    "cy": 222.0,
+    "staff_position": 0,
+    "before_accidental": "none",
+    "before_pitch": "F#5",
+    "before_uncertain": false
+   },
+   {
+    "slot": "bottom",
+    "candidate_id": "F12",
+    "cx": 721.0,
+    "cy": 278.0,
+    "staff_position": 3,
+    "before_accidental": "none",
+    "before_pitch": "C5",
+    "before_uncertain": false
+   }
+  ],
+  "context_crop": {
+   "rect_in_measure": [
+    0,
+    0,
+    1536,
+    596
+   ],
+   "width": 1536,
+   "height": 596,
+   "sha256": "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d"
+  },
+  "detail_crop": {
+   "rect_in_measure": [
+    521,
+    0,
+    861,
+    596
+   ],
+   "width": 680,
+   "height": 1192,
+   "scale": 2,
+   "sha256": "d4806424f386c2dd2b640577552921269903145c2051bc2a4b2e36d2e42aa5c8"
+  },
+  "context_image": "crops/p04-m60-c2-context.png",
+  "detail_image": "crops/p04-m60-c2-chord.png",
+  "prompt_sha256": "0a001a47cdaf96a1a515746310a67a37c3031b8750bd245f11f206e64a744b8b",
+  "head_positions_in_detail": [
+   {
+    "slot": "top",
+    "candidate_id": "F23",
+    "x": 0.5861676249447147,
+    "y": 0.3135376192158248,
+    "cy": 186.8684210526316
+   },
+   {
+    "slot": "middle",
+    "candidate_id": "F17",
+    "x": 0.5882352941176471,
+    "y": 0.3724832214765101,
+    "cy": 222.0
+   },
+   {
+    "slot": "bottom",
+    "candidate_id": "F12",
+    "x": 0.5882352941176471,
+    "y": 0.4664429530201342,
+    "cy": 278.0
+   }
+  ]
+ },
+ {
+  "name": "p04-m60-c3",
+  "page": "p04",
+  "measure": 60,
+  "chord_index": 3,
+  "kind": "filled",
+  "prompt_kind": "filled_top_middle_bottom",
+  "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节，保留高音谱号、调号、五线谱、全部音符和小节上下文；图2是该小节中某一个高音和弦列的放大，图2是整段五线高度，不是单个目标符头的紧贴图。\n\n图2中同一横向位置有恰好三个较高的印刷实心符头，叠在一列，按从上到下分别称为 top、middle、bottom。下方低音声部的符头、指法数字、圈号、符干、符梁、连线、文字都不是这三个目标符头。请只看这三个印刷符头各自左侧、在同一小节中实际印出的临时变音号，并把它对应到正确的谱表高度：同一列和弦的临时号通常在符头左边叠成一列，要沿每个符头的垂直高度向左追踪属于它的那个字形。\n\n请仔细区分 sharp ♯、flat ♭、natural ♮、指法数字0/1/2/3/4、圈号和谱号/调号。页首高音谱号之后、属于本页调号的那个升号是调号，不是任何符头的临时变音号，三枚符头都不要把它算入；不要根据音名、和弦名称、旋律习惯、重复模式或调号推断未印出的临时号。只报本小节在符头左侧实际印出的字形，没有就 none。若把指法数字或调号误认成临时号，会直接答错。\n\n请逐个仔细看图后，只输出 JSON：\n{\"heads\":[{\"slot\":\"top\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"简短中文所见依据\"},{\"slot\":\"middle\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"\"},{\"slot\":\"bottom\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"\"}]}\n三个 slot 必须齐全，顺序 top→middle→bottom；确实看不清才把对应项 uncertain 写 true。",
+  "slots": [
+   "top",
+   "middle",
+   "bottom"
+  ],
+  "heads": [
+   {
+    "slot": "top",
+    "candidate_id": "F0",
+    "cx": 941.0,
+    "cy": 174.0,
+    "staff_position": -3,
+    "before_accidental": "flat",
+    "before_pitch": "Bb5",
+    "before_uncertain": false
+   },
+   {
+    "slot": "middle",
+    "candidate_id": "F1",
+    "cx": 944.0,
+    "cy": 198.0,
+    "staff_position": -1,
+    "before_accidental": "none",
+    "before_pitch": "G5",
+    "before_uncertain": false
+   },
+   {
+    "slot": "bottom",
+    "candidate_id": "F22",
+    "cx": 940.2556390977444,
+    "cy": 261.96992481203006,
+    "staff_position": 2,
+    "before_accidental": "flat",
+    "before_pitch": "Db5",
+    "before_uncertain": false
+   }
+  ],
+  "context_crop": {
+   "rect_in_measure": [
+    0,
+    0,
+    1536,
+    596
+   ],
+   "width": 1536,
+   "height": 596,
+   "sha256": "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d"
+  },
+  "detail_crop": {
+   "rect_in_measure": [
+    742,
+    0,
+    1082,
+    596
+   ],
+   "width": 680,
+   "height": 1192,
+   "scale": 2,
+   "sha256": "d521d08fc939cdbdbc3570ccc04fa6ab0bb2b74adc724f142e5e8207fc993b2f"
+  },
+  "context_image": "crops/p04-m60-c3-context.png",
+  "detail_image": "crops/p04-m60-c3-chord.png",
+  "prompt_sha256": "0a001a47cdaf96a1a515746310a67a37c3031b8750bd245f11f206e64a744b8b",
+  "head_positions_in_detail": [
+   {
+    "slot": "top",
+    "candidate_id": "F0",
+    "x": 0.5852941176470589,
+    "y": 0.29194630872483224,
+    "cy": 174.0
+   },
+   {
+    "slot": "middle",
+    "candidate_id": "F1",
+    "x": 0.5941176470588235,
+    "y": 0.33221476510067116,
+    "cy": 198.0
+   },
+   {
+    "slot": "bottom",
+    "candidate_id": "F22",
+    "x": 0.5831048208757188,
+    "y": 0.43954685371145985,
+    "cy": 261.96992481203006
+   }
+  ]
+ },
+ {
+  "name": "p04-m60-c4",
+  "page": "p04",
+  "measure": 60,
+  "chord_index": 4,
+  "kind": "filled",
+  "prompt_kind": "filled_top_middle_bottom",
+  "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节，保留高音谱号、调号、五线谱、全部音符和小节上下文；图2是该小节中某一个高音和弦列的放大，图2是整段五线高度，不是单个目标符头的紧贴图。\n\n图2中同一横向位置有恰好三个较高的印刷实心符头，叠在一列，按从上到下分别称为 top、middle、bottom。下方低音声部的符头、指法数字、圈号、符干、符梁、连线、文字都不是这三个目标符头。请只看这三个印刷符头各自左侧、在同一小节中实际印出的临时变音号，并把它对应到正确的谱表高度：同一列和弦的临时号通常在符头左边叠成一列，要沿每个符头的垂直高度向左追踪属于它的那个字形。\n\n请仔细区分 sharp ♯、flat ♭、natural ♮、指法数字0/1/2/3/4、圈号和谱号/调号。页首高音谱号之后、属于本页调号的那个升号是调号，不是任何符头的临时变音号，三枚符头都不要把它算入；不要根据音名、和弦名称、旋律习惯、重复模式或调号推断未印出的临时号。只报本小节在符头左侧实际印出的字形，没有就 none。若把指法数字或调号误认成临时号，会直接答错。\n\n请逐个仔细看图后，只输出 JSON：\n{\"heads\":[{\"slot\":\"top\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"简短中文所见依据\"},{\"slot\":\"middle\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"\"},{\"slot\":\"bottom\",\"accidental\":\"none|sharp|flat|natural\",\"uncertain\":false,\"note\":\"\"}]}\n三个 slot 必须齐全，顺序 top→middle→bottom；确实看不清才把对应项 uncertain 写 true。",
+  "slots": [
+   "top",
+   "middle",
+   "bottom"
+  ],
+  "heads": [
+   {
+    "slot": "top",
+    "candidate_id": "F21",
+    "cx": 1192.893280632411,
+    "cy": 185.58498023715416,
+    "staff_position": -2,
+    "before_accidental": "natural",
+    "before_pitch": "A5",
+    "before_uncertain": false
+   },
+   {
+    "slot": "middle",
+    "candidate_id": "F18",
+    "cx": 1195.0,
+    "cy": 221.0,
+    "staff_position": 0,
+    "before_accidental": "none",
+    "before_pitch": "F#5",
+    "before_uncertain": false
+   },
+   {
+    "slot": "bottom",
+    "candidate_id": "F2",
+    "cx": 1194.0,
+    "cy": 278.0,
+    "staff_position": 3,
+    "before_accidental": "sharp",
+    "before_pitch": "C#5",
+    "before_uncertain": false
+   }
+  ],
+  "context_crop": {
+   "rect_in_measure": [
+    0,
+    0,
+    1536,
+    596
+   ],
+   "width": 1536,
+   "height": 596,
+   "sha256": "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d"
+  },
+  "detail_crop": {
+   "rect_in_measure": [
+    994,
+    0,
+    1334,
+    596
+   ],
+   "width": 680,
+   "height": 1192,
+   "scale": 2,
+   "sha256": "715058d47a7e87305537b21c2f78ab5d5a89bba5b3351a0f103cd9dcf3d345c0"
+  },
+  "context_image": "crops/p04-m60-c4-context.png",
+  "detail_image": "crops/p04-m60-c4-chord.png",
+  "prompt_sha256": "0a001a47cdaf96a1a515746310a67a37c3031b8750bd245f11f206e64a744b8b",
+  "head_positions_in_detail": [
+   {
+    "slot": "top",
+    "candidate_id": "F21",
+    "x": 0.58498023715415,
+    "y": 0.3113841950287821,
+    "cy": 185.58498023715416
+   },
+   {
+    "slot": "middle",
+    "candidate_id": "F18",
+    "x": 0.5911764705882353,
+    "y": 0.37080536912751677,
+    "cy": 221.0
+   },
+   {
+    "slot": "bottom",
+    "candidate_id": "F2",
+    "x": 0.5882352941176471,
+    "y": 0.4664429530201342,
+    "cy": 278.0
+   }
+  ]
+ }
+]

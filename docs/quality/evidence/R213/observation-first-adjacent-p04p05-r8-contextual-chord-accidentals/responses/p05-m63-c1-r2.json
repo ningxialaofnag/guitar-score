@@ -1,0 +1,21 @@
+{
+ "target": "p05-m63-c1",
+ "repeat": 2,
+ "prompt_sha256": "44fdda4ee55ca192fbd26f15609b4e284cbb98186bf1b9dbc35e54d0cdb7e957",
+ "image_sha256": [
+  "edfb477643b2165cdb0f597e152e2fef0cf49cd6f8f6a715b3a56978faf97e94",
+  "4c177ca0a0716459944537d89bb8eba851d150227db5813c11608bc16b92df86"
+ ],
+ "response": {
+  "text": "{\"heads\":[{\"slot\":\"1\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"最高空心符头左侧只有指法数字4和琶音波浪线，无独立临时变音号\"},{\"slot\":\"2\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"第二空心符头左侧只有指法数字3和琶音波浪线，无独立临时变音号\"},{\"slot\":\"3\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"第三空心符头左侧只有指法数字1和琶音波浪线，无独立临时变音号\"},{\"slot\":\"4\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"最低空心符头左侧只有指法数字2和琶音波浪线；左侧升号位于谱表线间，属页首调号，非该符头临时号\"}]}",
+  "usage": {
+   "input_tokens": 189,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 180,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.817
+ }
+}

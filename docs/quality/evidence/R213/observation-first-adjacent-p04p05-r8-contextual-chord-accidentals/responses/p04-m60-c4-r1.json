@@ -1,0 +1,21 @@
+{
+ "target": "p04-m60-c4",
+ "repeat": 1,
+ "prompt_sha256": "a64f03610e24df2e27e1772d9ed82f83410a8cae6645e45dacd27a39bf12ff4c",
+ "image_sha256": [
+  "3a361c000e0749d4c31499702937da7ca726b09f16071e1fae7704776fc13b9d",
+  "715058d47a7e87305537b21c2f78ab5d5a89bba5b3351a0f103cd9dcf3d345c0"
+ ],
+ "response": {
+  "text": "{\"heads\":[{\"slot\":\"top\",\"accidental\":\"natural\",\"uncertain\":false,\"note\":\"最高符头左侧同一高度可见一个还原号♮，位于该符头左上方。\"},{\"slot\":\"middle\",\"accidental\":\"none\",\"uncertain\":false,\"note\":\"中间符头左侧未见独立临时变音号；其左侧的♮属于上方符头，下方♯属于更低位置。\"},{\"slot\":\"bottom\",\"accidental\":\"sharp\",\"uncertain\":false,\"note\":\"最低符头左侧同一高度可见一个升号♯，位于该符头左边。\"}]}",
+  "usage": {
+   "input_tokens": 1186,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 384,
+   "output_tokens": 123,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.33
+ }
+}
