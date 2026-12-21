@@ -1,0 +1,168 @@
+{
+  "report": "R210",
+  "date": "2026-12-21",
+  "corpus": {
+    "pages": 10,
+    "measures": 150,
+    "pitched_notes": 1644,
+    "rests": 36,
+    "source": "R206 truth, unchanged"
+  },
+  "metrics": {
+    "omr_ned": "homr native OMR-NED, lower is better; raw candidate output",
+    "strict_note_accuracy": "R206 strict all-field note accuracy; guitar8vb diagnostic adds only the conventional classical-guitar treble 8vb clef interpretation to candidate output, without changing pitch spellings/durations/onsets",
+    "raw": "candidate output as-is; all five missing 8vb so raw strict is 0"
+  },
+  "candidates": [
+    {
+      "id": "homr",
+      "version": "1.0.0",
+      "license": "AGPL-3.0 + homr app permission; weights CC BY-SA 4.0",
+      "pages_attempted": 10,
+      "source": "prior R207/R209 same-image CPU evidence",
+      "raw": {
+        "strict_note_accuracy": 0.0,
+        "correct": 0,
+        "pred_pitched": 3111
+      },
+      "guitar8vb_diagnostic": {
+        "strict_note_accuracy": 0.11557177615571776,
+        "correct": 190,
+        "wrong": 1311,
+        "miss": 143,
+        "extra": 1610,
+        "pred_pitched": 3111,
+        "measures_pred": 146,
+        "rhythm_accuracy": 0.1599756690997567
+      },
+      "omr_ned": 0.5007701193685021,
+      "notes": "prior CPU result; raw strict 0 from R209"
+    },
+    {
+      "id": "audiveris",
+      "version": "5.11.0",
+      "license": "AGPL-3.0",
+      "pages_attempted": 10,
+      "raw": {
+        "strict_note_accuracy": 0.0,
+        "correct": 0,
+        "pred_pitched": 2973
+      },
+      "guitar8vb_diagnostic": {
+        "strict_note_accuracy": 0.11618004866180048,
+        "correct": 191,
+        "wrong": 1076,
+        "miss": 377,
+        "extra": 1706,
+        "pred_pitched": 2973,
+        "measures_pred": 133,
+        "rhythm_accuracy": 0.1897810218978102
+      },
+      "omr_ned": 0.54063674115088,
+      "notes": null
+    },
+    {
+      "id": "dolce",
+      "version": "0.9.1",
+      "license": "MIT",
+      "pages_attempted": 10,
+      "raw": {
+        "strict_note_accuracy": 0.0,
+        "correct": 0,
+        "pred_pitched": 1904
+      },
+      "guitar8vb_diagnostic": {
+        "strict_note_accuracy": 0.031630170316301706,
+        "correct": 52,
+        "wrong": 771,
+        "miss": 821,
+        "extra": 1081,
+        "pred_pitched": 1904,
+        "measures_pred": 99,
+        "rhythm_accuracy": 0.06934306569343066
+      },
+      "omr_ned": 0.48173690932311625,
+      "notes": null
+    },
+    {
+      "id": "score-reader",
+      "version": "0.2.5",
+      "license": "Apache-2.0",
+      "pages_attempted": 10,
+      "raw": {
+        "strict_note_accuracy": 0.0,
+        "correct": 0,
+        "pred_pitched": 2640
+      },
+      "guitar8vb_diagnostic": {
+        "strict_note_accuracy": 0.027980535279805353,
+        "correct": 46,
+        "wrong": 1364,
+        "miss": 234,
+        "extra": 1230,
+        "pred_pitched": 2640,
+        "measures_pred": 146,
+        "rhythm_accuracy": 0.06630170316301703
+      },
+      "omr_ned": 0.5645682001614205,
+      "notes": null
+    },
+    {
+      "id": "copisteria",
+      "version": "1.3.4 / copista-28m",
+      "license": "Apache-2.0 (code and weights)",
+      "pages_attempted": 10,
+      "raw": {
+        "strict_note_accuracy": 0.0,
+        "correct": 0,
+        "pred_pitched": 2687
+      },
+      "guitar8vb_diagnostic": {
+        "strict_note_accuracy": 0.025547445255474453,
+        "correct": 42,
+        "wrong": 1358,
+        "miss": 244,
+        "extra": 1287,
+        "pred_pitched": 2687,
+        "measures_pred": 153,
+        "rhythm_accuracy": 0.11253041362530414
+      },
+      "omr_ned": 0.5477334447461876,
+      "notes": null
+    }
+  ],
+  "oemer": {
+    "version": "0.1.8",
+    "license": "MIT code; prior project decision flags training-data restriction on weights",
+    "attempted": [
+      "p01",
+      "p05"
+    ],
+    "succeeded": 0,
+    "failures": [
+      {
+        "page": "p05",
+        "seconds": 118.16,
+        "error": "IndexError: invalid index to scalar variable at bbox.py:125 (staffline_extraction.further_infer_track_nums)"
+      },
+      {
+        "page": "p01",
+        "seconds": 148.98,
+        "error": "same IndexError"
+      }
+    ]
+  },
+  "runtimes_seconds_cli": {
+    "dolce_10_pages": 13.14,
+    "audiveris_10_pages": 64.63,
+    "copisteria_10_pages": 114.59,
+    "score_reader_10_pages": 497.42,
+    "note": "single-machine command line; concurrent test load and first-run model load included; exploratory not performance acceptance"
+  },
+  "artifacts": {
+    "audiveris_dmg_sha256": "17491af8b6d40153b031dd1f0815e37213f0999ef23f10586af46706e59b2eb6",
+    "dolce_cli_tar_sha256": "c021edd9c9db11ad68c0267918174264e490e6aca6906467efd0f1e352052677",
+    "copista_evidence_sha256": "7a3eb0362b44016e941680c5df1e133239576592ab134057c3dbac8e9f3b8838",
+    "copista_detector_sha256": "9f1db282271fb1064461387da4a2e15de14b099c49b619c21429cdc45be85cfe"
+  }
+}
