@@ -7,6 +7,9 @@
 把糊掉的纸谱救成可编辑的矢量对照谱。
 
 ## 写权（唯一）
+- `core/recognition/`
+- `skills/score-image-prep/`
+- `tools/recognition-cli/`
 - `core/omr/`
 - `feature-ocr/`
 - `tools/omr-corpus/`
@@ -24,13 +27,13 @@
 - 不把无法确定的识别结果标成确定
 
 ## 交付物
-- 预处理链
-- oemer 模型接入(onnxruntime 三端)
-- Kotlin 后处理移植
-- 校对界面
+- S1 修图技能与预处理链
+- S2 严格行识别
+- S3 规则校验
+- S4 自动校核与最高推理终审
+- S5 汇总与证据包
 - 来源标记
 - 准确率报告
-- 五线谱指法圈号识别
 
 ## 完成定义（DoD，逐条可验）
 1. 准确率达标

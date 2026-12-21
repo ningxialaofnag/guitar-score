@@ -114,16 +114,16 @@ roles:
   A6:
     name: 识谱
     goal: 把糊掉的纸谱救成可编辑的矢量对照谱。
-    # 已由 ADR-004 定稿：识别引擎为 oemer（MIT），后端处理重写为 Kotlin 共享模块。
-    # feature-ocr/ 是与 A4 共享的 feature 模块（三端各一份 UI，逻辑在 core/omr/），
-    # 本目录归 A6 独占写权，A4 只读——消除原「共管」冲突。
-    write: [core/omr/, feature-ocr/, tools/omr-corpus/, docs/handoff/]
+    # 2026-12-22 用户批准启动 v2.1 大模型识谱链路。
+    # 新链路写 core/recognition、skills/score-image-prep、tools/recognition-cli；
+    # core/omr 旧链路只读保留到新链路过验收后由 V21-504 移除。
+    write: [core/recognition/, skills/score-image-prep/, tools/recognition-cli/, core/omr/, feature-ocr/, tools/omr-corpus/, docs/handoff/]
     read: ["*"]
     forbid:
       - 不识别/不采用原图 TAB（六线谱只由算法生成）
       - 不把「全自动」写进对外文案
       - 不把无法确定的识别结果标成确定
-    deliver: [预处理链, oemer 模型接入(onnxruntime 三端), Kotlin 后处理移植, 校对界面, 来源标记, 准确率报告, 五线谱指法圈号识别]
+    deliver: [S1 修图技能与预处理链, S2 严格行识别, S3 规则校验, S4 自动校核与最高推理终审, S5 汇总与证据包, 来源标记, 准确率报告]
     dod:
       - 准确率达标
       - 修正耗时达标（单页人工修正 ≤3 分钟；识别后台导入 ≤2 分钟/页）

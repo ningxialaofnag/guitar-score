@@ -3,6 +3,9 @@
 把糊掉的纸谱救成可编辑的矢量对照谱。
 
 ## 你的写权（硬边界，机器会查）
+- core/recognition/
+- skills/score-image-prep/
+- tools/recognition-cli/
 - core/omr/
 - feature-ocr/
 - tools/omr-corpus/

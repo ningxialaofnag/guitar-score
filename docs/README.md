@@ -1,6 +1,8 @@
 # 文档中心
 
 > 2026-12-21 起唯一主要工作：**识别质量 / 指法谱一致性 / 识别速度专项**，入口 [quality/README.md](quality/README.md)；当前阶段、真值/指标与第一轮基线见 [quality/PLAN.md](quality/PLAN.md)、[quality/TRUTH.md](quality/TRUTH.md)、[quality/R206.md](quality/R206.md)。
+>
+> **2026-12-22 用户批准启动 v2.1 大模型识谱开发**：正式转译与任务卡见 [recognition-v2.1/README.md](recognition-v2.1/README.md)（开发手册）与 [recognition-v2.1/IMPLEMENTATION-PLAN.md](recognition-v2.1/IMPLEMENTATION-PLAN.md)（实施计划）。
 
 这个项目有五份定稿文档，加一份作者文档索引和一套可直接在网页里读的摘要页。**定稿是权威，摘要页只做导航**——摘要与定稿冲突时，以定稿为准。仓库只收录 docx/PDF/pptx 原件（与既有约定一致）；作者的 Markdown 源文件在 NAS `/vol2/1000/吉他看谱`，要点已摘入 [route-alignment](handoff/route-alignment.md)。
 
