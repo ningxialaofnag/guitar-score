@@ -1,0 +1,252 @@
+{
+  "local_encoder": {
+    "page_dpi": 600,
+    "page_input": "4960x7016 px（原始 input-raw.png）",
+    "system_images": "每系统 3 张：4100×系统高 的 full，与 2378×系统高 的 left/right；无本地 resize",
+    "jpeg_quality_param": 0.95,
+    "crop_padding_px": 12,
+    "crop_source": "模型返回的 measure bbox，归一化后乘 system 图宽高，只加 12px padding；程序未验证 bbox 是否完整"
+  },
+  "systems": [
+    {
+      "system": 1,
+      "full_bytes": 363198,
+      "left_bytes": 223131,
+      "right_bytes": 190622,
+      "full_sha256": "d63411ccae1c05cb21642ba93dff52e5d9cd1d97082340b048c1b73ed04d8073",
+      "matches_preprocess_jpeg_sha256": true,
+      "declared_width_height": [
+        4100,
+        699
+      ]
+    },
+    {
+      "system": 2,
+      "full_bytes": 320814,
+      "left_bytes": 202659,
+      "right_bytes": 164564,
+      "full_sha256": "b7847f7cb1f46ec7850bd35cc11d15954c9f2035b8c4ccbbc7bd0954e49fdeaa",
+      "matches_preprocess_jpeg_sha256": true,
+      "declared_width_height": [
+        4100,
+        541
+      ]
+    },
+    {
+      "system": 3,
+      "full_bytes": 415594,
+      "left_bytes": 246323,
+      "right_bytes": 238400,
+      "full_sha256": "9488f78064775c988c51bb5ef28206e62a9a7f79f73b7098ed3c1048e41f42b0",
+      "matches_preprocess_jpeg_sha256": true,
+      "declared_width_height": [
+        4100,
+        743
+      ]
+    },
+    {
+      "system": 4,
+      "full_bytes": 341525,
+      "left_bytes": 205380,
+      "right_bytes": 196283,
+      "full_sha256": "07a115a0cd32d6fe44410165267ad83eb1dc1181bd85237599f6c9dd20fb5ec3",
+      "matches_preprocess_jpeg_sha256": true,
+      "declared_width_height": [
+        4100,
+        661
+      ]
+    },
+    {
+      "system": 5,
+      "full_bytes": 405166,
+      "left_bytes": 232030,
+      "right_bytes": 243379,
+      "full_sha256": "4ae05e91bbe2c96138ea7b72be9dc0999140dcabe0b7f8b53fc83350c3b4073d",
+      "matches_preprocess_jpeg_sha256": true,
+      "declared_width_height": [
+        4100,
+        707
+      ]
+    },
+    {
+      "system": 6,
+      "full_bytes": 475513,
+      "left_bytes": 273561,
+      "right_bytes": 274017,
+      "full_sha256": "864a09a941915c96fa13b3b279d3d305953fe3a3e557f98fd25c824b25fee15f",
+      "matches_preprocess_jpeg_sha256": true,
+      "declared_width_height": [
+        4100,
+        739
+      ]
+    }
+  ],
+  "crop_count": 25,
+  "crop_files": [
+    {
+      "name": "s01-m1.jpg",
+      "bytes": 49087
+    },
+    {
+      "name": "s01-m2.jpg",
+      "bytes": 68834
+    },
+    {
+      "name": "s01-m3.jpg",
+      "bytes": 51051
+    },
+    {
+      "name": "s01-m4.jpg",
+      "bytes": 68936
+    },
+    {
+      "name": "s01-m5.jpg",
+      "bytes": 62829
+    },
+    {
+      "name": "s02-m10.jpg",
+      "bytes": 43796
+    },
+    {
+      "name": "s02-m11.jpg",
+      "bytes": 33202
+    },
+    {
+      "name": "s02-m6.jpg",
+      "bytes": 104658
+    },
+    {
+      "name": "s02-m7.jpg",
+      "bytes": 20126
+    },
+    {
+      "name": "s02-m8.jpg",
+      "bytes": 65135
+    },
+    {
+      "name": "s02-m9.jpg",
+      "bytes": 48195
+    },
+    {
+      "name": "s03-m12.jpg",
+      "bytes": 75870
+    },
+    {
+      "name": "s03-m13.jpg",
+      "bytes": 93394
+    },
+    {
+      "name": "s03-m14.jpg",
+      "bytes": 84188
+    },
+    {
+      "name": "s03-m15.jpg",
+      "bytes": 76387
+    },
+    {
+      "name": "s03-m16.jpg",
+      "bytes": 64611
+    },
+    {
+      "name": "s04-m17.jpg",
+      "bytes": 129576
+    },
+    {
+      "name": "s04-m18.jpg",
+      "bytes": 79413
+    },
+    {
+      "name": "s04-m19.jpg",
+      "bytes": 78871
+    },
+    {
+      "name": "s04-m20.jpg",
+      "bytes": 45350
+    },
+    {
+      "name": "s05-m21.jpg",
+      "bytes": 64198
+    },
+    {
+      "name": "s05-m22.jpg",
+      "bytes": 36373
+    },
+    {
+      "name": "s05-m23.jpg",
+      "bytes": 265920
+    },
+    {
+      "name": "s06-m24.jpg",
+      "bytes": 242999
+    },
+    {
+      "name": "s06-m25.jpg",
+      "bytes": 233604
+    }
+  ],
+  "calls_with_images": {
+    "initial": [
+      3
+    ],
+    "blind": [
+      3
+    ],
+    "calibrate": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "final_or_verify": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "initial_usage_observed": [
+    {
+      "call": 0,
+      "input_tokens": 174,
+      "cache_read_tokens": 3968,
+      "image_count": 3
+    },
+    {
+      "call": 1,
+      "input_tokens": 207,
+      "cache_read_tokens": 3456,
+      "image_count": 3
+    },
+    {
+      "call": 2,
+      "input_tokens": 233,
+      "cache_read_tokens": 3840,
+      "image_count": 3
+    },
+    {
+      "call": 3,
+      "input_tokens": 3988,
+      "cache_read_tokens": 0,
+      "image_count": 3
+    },
+    {
+      "call": 4,
+      "input_tokens": 4193,
+      "cache_read_tokens": 0,
+      "image_count": 3
+    },
+    {
+      "call": 5,
+      "input_tokens": 4073,
+      "cache_read_tokens": 0,
+      "image_count": 3
+    }
+  ],
+  "limitations": [
+    "calls.json 记录图像 id/尺寸文本与 usage，不保存服务端解码后的像素。服务端是否缩放无法从这里直接观测。",
+    "因此不能把模型的“压缩图”措辞当成已证实本地缩图；没有证据表明本地丢图或缩小。",
+    "裁块来自模型自己的近似 bbox；个别裁块可见切边（例如 s02-m07 左缘切入 XII 和弦）；裁块不作为唯一图像，完整 full/left/right 始终同时发送。"
+  ]
+}

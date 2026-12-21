@@ -1,0 +1,663 @@
+{
+  "input": "evidence/R213/runs/p01/final-draft.json",
+  "code_reading_notes": [
+    "LlmRecognitionEngine.mergeInitial() 只取 SystemDraft.measures，SystemDraft.startAttributes 不进入 measures",
+    "LlmRecognitionEngine.mergeReviewMeasures() 只合并 measures，返回的 startAttributes 不写回",
+    "LlmRecognitionEngine.startAttributesBySystem() 只读 measures[].attributes；最终稿所有 measures 都无 attributes，复核输入一直是 2/2",
+    "LlmRecognitionEngine.validatePage() 用 (code, measure, message) 做 distinctBy，没有 voice",
+    "ScoreValidator.validate() 15/16 项名为 blocking；任何 uncertainties 均加 UNCERTAIN"
+  ],
+  "validator_replay": {
+    "actual_validator_expected": "下载后可由 jshell 调用 ScoreValidator；(见 README) 实际 48 条，16 VOICE_SHORT + 32 UNCERTAIN",
+    "actual_saved_page_issues": 41,
+    "actual_saved_uncertainties": 32,
+    "raw_short_overflow_replayed": [
+      {
+        "code": "VOICE_SHORT",
+        "measure": 17,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 18,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 19,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 20,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 20,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 21,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 21,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 22,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 22,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 23,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 23,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 23,
+        "voice": "3",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 24,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 24,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 25,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 25,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      }
+    ],
+    "raw_short_overflow_counts": {
+      "VOICE_SHORT": 16
+    },
+    "displayed_after_distinctBy": [
+      {
+        "code": "VOICE_SHORT",
+        "measure": 17,
+        "voice": "1",
+        "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）"
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 18,
+        "voice": "1",
+        "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）"
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 19,
+        "voice": "1",
+        "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）"
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 20,
+        "voice": "1",
+        "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）"
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 21,
+        "voice": "1",
+        "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）"
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 22,
+        "voice": "1",
+        "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）"
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 23,
+        "voice": "1",
+        "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）"
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 24,
+        "voice": "2",
+        "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）"
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 25,
+        "voice": "2",
+        "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）"
+      }
+    ],
+    "displayed_count": 9,
+    "hidden_by_distinctBy": [
+      {
+        "code": "VOICE_SHORT",
+        "measure": 20,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 21,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 22,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 23,
+        "voice": "2",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 23,
+        "voice": "3",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 24,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "code": "VOICE_SHORT",
+        "measure": 25,
+        "voice": "1",
+        "end": "3",
+        "full": "4",
+        "expected_attrs": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 2,
+            "beat_type": 2
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      }
+    ],
+    "hidden_count": 7
+  },
+  "model_initial_start_attributes": {
+    "1": {
+      "call": 0,
+      "start_attributes": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "measure_start": 1,
+      "measure_end": 5
+    },
+    "2": {
+      "call": 1,
+      "start_attributes": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "measure_start": 6,
+      "measure_end": 11
+    },
+    "3": {
+      "call": 2,
+      "start_attributes": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 2,
+          "beat_type": 2
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "measure_start": 12,
+      "measure_end": 16
+    },
+    "4": {
+      "call": 3,
+      "start_attributes": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "measure_start": 17,
+      "measure_end": 20
+    },
+    "5": {
+      "call": 4,
+      "start_attributes": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "measure_start": 21,
+      "measure_end": 23
+    },
+    "6": {
+      "call": 5,
+      "start_attributes": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      },
+      "measure_start": 24,
+      "measure_end": 25
+    }
+  },
+  "diagnostic_counterfactual": {
+    "only_applied": [
+      {
+        "system": 4,
+        "measure": 17,
+        "source_call": 3,
+        "attributes": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 3,
+            "beat_type": 4
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      },
+      {
+        "system": 5,
+        "measure": 21,
+        "source_call": 4,
+        "attributes": {
+          "key_fifths": 1,
+          "time": {
+            "beats": 6,
+            "beat_type": 8
+          },
+          "clef": {
+            "sign": "G",
+            "line": 2,
+            "octave_change": -1
+          }
+        }
+      }
+    ],
+    "raw_short_overflow_after": [],
+    "raw_short_overflow_count_after": 0,
+    "uncertainty_count_unchanged": 32,
+    "saved_validation_issues_unchanged": 41
+  }
+}

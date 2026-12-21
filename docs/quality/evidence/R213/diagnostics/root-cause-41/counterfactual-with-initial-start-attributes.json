@@ -1,0 +1,3728 @@
+{
+  "title": "r206-sueno-10p",
+  "first_measure": 1,
+  "initial_attributes": {
+    "key_fifths": 1,
+    "time": {
+      "beats": 2,
+      "beat_type": 2
+    },
+    "clef": {
+      "sign": "G",
+      "line": 2,
+      "octave_change": -1
+    }
+  },
+  "measures": [
+    {
+      "number": 1,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 3
+        }
+      ],
+      "bbox": [
+        0.12,
+        0.12,
+        0.225,
+        0.88
+      ]
+    },
+    {
+      "number": 2,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "F",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": true
+        }
+      ],
+      "bbox": [
+        0.225,
+        0.1,
+        0.42,
+        0.88
+      ]
+    },
+    {
+      "number": 3,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": true
+        }
+      ],
+      "bbox": [
+        0.42,
+        0.1,
+        0.59,
+        0.88
+      ]
+    },
+    {
+      "number": 4,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1/2",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "7/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": true
+        }
+      ],
+      "bbox": [
+        0.59,
+        0.1,
+        0.785,
+        0.88
+      ]
+    },
+    {
+      "number": 5,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "F",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": true
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 4
+        }
+      ],
+      "bbox": [
+        0.785,
+        0.1,
+        0.975,
+        0.88
+      ]
+    },
+    {
+      "number": 6,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5,
+          "notehead": "diamond"
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "G",
+          "alter": 1,
+          "octave": 5,
+          "notehead": "diamond"
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": true
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4,
+          "notehead": "diamond"
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4,
+          "notehead": "diamond"
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4,
+          "notehead": "diamond"
+        }
+      ],
+      "bbox": [
+        0.02,
+        0.1,
+        0.3,
+        0.84
+      ]
+    },
+    {
+      "number": 7,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4,
+          "notehead": "diamond"
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5,
+          "notehead": "diamond"
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5,
+          "notehead": "diamond"
+        }
+      ],
+      "bbox": [
+        0.3,
+        0.07,
+        0.37,
+        0.76
+      ]
+    },
+    {
+      "number": 8,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "F",
+          "alter": 1,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "D",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 5
+        }
+      ],
+      "bbox": [
+        0.37,
+        0.07,
+        0.53,
+        0.84
+      ]
+    },
+    {
+      "number": 9,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "F",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "0",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6,
+          "grace": true
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": true
+        }
+      ],
+      "bbox": [
+        0.55,
+        0.05,
+        0.71,
+        0.84
+      ]
+    },
+    {
+      "number": 10,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": true
+        }
+      ],
+      "bbox": [
+        0.71,
+        0.05,
+        0.85,
+        0.84
+      ]
+    },
+    {
+      "number": 11,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "F",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "0",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6,
+          "grace": true
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "4",
+          "rest": true
+        }
+      ],
+      "bbox": [
+        0.85,
+        0.05,
+        0.998,
+        0.84
+      ]
+    },
+    {
+      "number": 12,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 1,
+          "octave": 4
+        }
+      ],
+      "bbox": [
+        0.06,
+        0.08,
+        0.242,
+        0.88
+      ]
+    },
+    {
+      "number": 13,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "F",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": -1,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4
+        }
+      ],
+      "bbox": [
+        0.242,
+        0.08,
+        0.456,
+        0.9
+      ]
+    },
+    {
+      "number": 14,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "F",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 3
+        }
+      ],
+      "bbox": [
+        0.456,
+        0.07,
+        0.632,
+        0.92
+      ]
+    },
+    {
+      "number": 15,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 3
+        }
+      ],
+      "bbox": [
+        0.632,
+        0.08,
+        0.808,
+        0.93
+      ]
+    },
+    {
+      "number": 16,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/2",
+          "rest": true
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "7/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "2",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "2",
+          "rest": true
+        }
+      ],
+      "bbox": [
+        0.808,
+        0.06,
+        0.985,
+        0.93
+      ]
+    },
+    {
+      "number": 17,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1/2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1/2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "E",
+          "alter": -1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        }
+      ],
+      "bbox": [
+        0.02,
+        0.08,
+        0.38,
+        0.93
+      ],
+      "attributes": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 3,
+          "beat_type": 4
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      }
+    },
+    {
+      "number": 18,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1/2",
+          "rest": false,
+          "step": "B",
+          "alter": -1,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1/2",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "B",
+          "alter": -1,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4
+        }
+      ],
+      "bbox": [
+        0.38,
+        0.08,
+        0.595,
+        0.93
+      ]
+    },
+    {
+      "number": 19,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1/2",
+          "rest": false,
+          "step": "F",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1/2",
+          "rest": false,
+          "step": "E",
+          "alter": -1,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 1,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4
+        }
+      ],
+      "bbox": [
+        0.595,
+        0.08,
+        0.815,
+        0.93
+      ]
+    },
+    {
+      "number": 20,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": true
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "1",
+          "duration": "2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5,
+          "notehead": "diamond"
+        }
+      ],
+      "bbox": [
+        0.815,
+        0.08,
+        0.965,
+        0.95
+      ]
+    },
+    {
+      "number": 21,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 3
+        }
+      ],
+      "bbox": [
+        0.11,
+        0.06,
+        0.245,
+        0.93
+      ],
+      "attributes": {
+        "key_fifths": 1,
+        "time": {
+          "beats": 6,
+          "beat_type": 8
+        },
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": -1
+        }
+      }
+    },
+    {
+      "number": 22,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 3
+        }
+      ],
+      "bbox": [
+        0.245,
+        0.06,
+        0.34,
+        0.93
+      ]
+    },
+    {
+      "number": 23,
+      "events": [
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1/8",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "7/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1/8",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "9/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "11/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "F",
+          "alter": 1,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "13/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "7/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "15/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "17/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "A",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "9/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "A",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "19/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "A",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "21/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "11/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "23/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1/2",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "1/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1/2",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "3/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "F",
+          "alter": 1,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/2",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 4
+        },
+        {
+          "voice": "3",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 3
+        }
+      ],
+      "bbox": [
+        0.35,
+        0.04,
+        0.995,
+        0.95
+      ]
+    },
+    {
+      "number": 24,
+      "events": [
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "7/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1/8",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "9/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "11/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "13/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "7/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "15/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "17/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "9/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "19/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "B",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "21/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "11/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "23/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        }
+      ],
+      "bbox": [
+        0.01,
+        0.02,
+        0.515,
+        0.99
+      ]
+    },
+    {
+      "number": 25,
+      "events": [
+        {
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "duration": "3",
+          "rest": false,
+          "step": "D",
+          "alter": 0,
+          "octave": 3
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "0",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1/2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "7/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "1",
+          "duration": "1/8",
+          "rest": false,
+          "step": "A",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "9/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "11/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "3/2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "C",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "13/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "7/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "15/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "G",
+          "alter": 1,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "17/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "9/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "19/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "5/2",
+          "duration": "1/8",
+          "rest": false,
+          "step": "G",
+          "alter": 0,
+          "octave": 5
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "21/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "11/4",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        },
+        {
+          "voice": "1",
+          "staff": 1,
+          "onset": "23/8",
+          "duration": "1/8",
+          "rest": false,
+          "step": "E",
+          "alter": 0,
+          "octave": 6
+        }
+      ],
+      "bbox": [
+        0.515,
+        0.02,
+        0.995,
+        0.99
+      ]
+    }
+  ],
+  "uncertainties": [
+    {
+      "detail": "开头附点二分和弦的中音白符头被指法1与圈③部分遮挡；按第三间并结合第三弦阅读暂定为C5，第四线D5仍有两可。",
+      "measure": 1,
+      "voice": "1",
+      "onset": "0"
+    },
+    {
+      "detail": "低音区D4是否与G3、D3同属向下符干声部并同时独立存在受叠压影响；此处按三个空弦低音分入voice 2读取。",
+      "measure": 1,
+      "voice": "2",
+      "onset": "0"
+    },
+    {
+      "detail": "第4拍实心和弦内声按第二线G4、第四线D5读取；与开放低音挤叠，不能完全排除最高内声为B4或另有内声的读法。",
+      "measure": 1,
+      "voice": "1",
+      "onset": "3"
+    },
+    {
+      "detail": "上加线区第三旋律音按上加二线读C6，指法4与弦位支持；D6仍不能完全排除，末音B5的加线亦略重叠。",
+      "measure": 2,
+      "voice": "1",
+      "onset": "2"
+    },
+    {
+      "detail": "二分低音组按C5、G3、E3读取；带0的中间低音受加线叠压，暂按第五弦空弦G3，D4仍有两可。",
+      "measure": 2,
+      "voice": "2",
+      "onset": "0"
+    },
+    {
+      "detail": "第二个四分音符按第四间及指法1读E5；线间略糊，D5不能完全排除。",
+      "measure": 3,
+      "voice": "1",
+      "onset": "1"
+    },
+    {
+      "detail": "加线区后两个四分音符按C6、B5读取；两音高度接近且加线拥挤，末音不能完全排除C6。",
+      "measure": 3,
+      "voice": "1",
+      "onset": "3"
+    },
+    {
+      "detail": "二分低音组按C5、G3、E3读取；内声0音及最低加线受符头重叠影响，G3与D4仍有两可。",
+      "measure": 3,
+      "voice": "2",
+      "onset": "0"
+    },
+    {
+      "detail": "第二个四分音符按第四间E5并由CV五品横按指法1支持读取；G5仍有两可。",
+      "measure": 4,
+      "voice": "1",
+      "onset": "1"
+    },
+    {
+      "detail": "连梁首音按第五线上方间G5、指法3及C大三和弦五音读取；第五线F#5仍有两可。",
+      "measure": 4,
+      "voice": "1",
+      "onset": "2"
+    },
+    {
+      "detail": "连梁末音按上加一间B5读取；加线符头略拥挤，C6仍不能完全排除。",
+      "measure": 4,
+      "voice": "1",
+      "onset": "7/2"
+    },
+    {
+      "detail": "开头竖叠全音符和弦受压缩：按B4-D5-G#5读取；最高菱形符头的加线/间位、临时升号究竟属于G还是D，以及中间D自然/升D仍有两可。",
+      "measure": 6,
+      "voice": "1",
+      "onset": "0"
+    },
+    {
+      "detail": "下方弯曲休止符按四分休止读取；其具体形态与声部归属略模糊。",
+      "measure": 6,
+      "voice": "2",
+      "onset": "0"
+    },
+    {
+      "detail": "三个向下符干菱形重复音按第二间A4读取；其与VII把位、圈5弦号及泛音节点的对应关系仍不完全清楚。",
+      "measure": 6,
+      "voice": "2",
+      "onset": "1"
+    },
+    {
+      "detail": "第一结尾XII泛音和弦中间/最高菱形符头的线位略模糊；按A4-D5-G5读取。",
+      "measure": 7,
+      "voice": "1",
+      "onset": "0"
+    },
+    {
+      "detail": "本行仅印出小节号6；第一/第二结尾后的连续编号7、8等为本行视觉续排，原印刷谱未另印这些小节号。",
+      "measure": 7,
+      "voice": "1",
+      "onset": "0"
+    },
+    {
+      "detail": "第二结尾C IV全音符和弦按B7音组读为B3-F#4-D#5-A5；横按线与指法数字遮挡下最低B3及内声部F#4线位仍不完全确定，亦存在读作G#-B-D#-G#等较低/内声部的可能。",
+      "measure": 8,
+      "voice": "1",
+      "onset": "0"
+    },
+    {
+      "detail": "双纵线后的起始三音和弦按D5-F#5-A5读取；图面压缩下最低/中间符头线位仍有两可。",
+      "measure": 9,
+      "voice": "1",
+      "onset": "0"
+    },
+    {
+      "detail": "高音单音及末尾单音按C6读取；加线数在压缩图中易与B5混读，主音按D6读取。",
+      "measure": 9,
+      "voice": "1",
+      "onset": "1"
+    },
+    {
+      "detail": "倚音按C6读取；小音符符尾数及是否带临时记号不完全清楚。",
+      "measure": 9,
+      "voice": "1",
+      "onset": "2"
+    },
+    {
+      "detail": "谱表中黑色休止块按整小节全休止读为4；其悬挂/坐落线位受压缩影响，形态也近二分休止。",
+      "measure": 9,
+      "voice": "2",
+      "onset": "0"
+    },
+    {
+      "detail": "第一和弦按B4-D5-G5读取；最高音及内声部线位较拥挤。",
+      "measure": 10,
+      "voice": "1",
+      "onset": "0"
+    },
+    {
+      "detail": "两个高音单音按上加一线A5读取；加线数压缩，八度仍有误读可能。",
+      "measure": 10,
+      "voice": "1",
+      "onset": "1"
+    },
+    {
+      "detail": "第二和弦按G4-B4-D5读取；与前和弦为同和弦不同排列，但拥挤处组成仍可能另有读法。",
+      "measure": 10,
+      "voice": "1",
+      "onset": "2"
+    },
+    {
+      "detail": "黑色休止块按整小节全休止读为4；二分/全休止形态仍有歧义。",
+      "measure": 10,
+      "voice": "2",
+      "onset": "0"
+    },
+    {
+      "detail": "起始和弦按与m9相同动机读作D5-F#5-A5；符头压缩，亦不能完全排除B4-D5-G5读法。",
+      "measure": 11,
+      "voice": "1",
+      "onset": "0"
+    },
+    {
+      "detail": "高音前后单音按C6、倚音按C6、主音按D6读取；加线数及倚音小符头位置仍较模糊，存在B5-C6-D6读法的两可。",
+      "measure": 11,
+      "voice": "1",
+      "onset": "1"
+    },
+    {
+      "detail": "谱表休止块按整小节全休止读为4，仍可能是二分休止形态。",
+      "measure": 11,
+      "voice": "2",
+      "onset": "0"
+    },
+    {
+      "detail": "CV处最高黑符头与上加一线紧贴或位于其上，已按指法4及第五品横按加七品小横按的Bm音型改读B5；仅从符头与加线的贴合形态看，A5仍有极小两可。",
+      "measure": 14,
+      "voice": "1",
+      "onset": "3"
+    },
+    {
+      "detail": "谱表下方黑色矩形休止符排印明显低于常规二分休止位置；按低音声部二分音符后的余量补作二分休止，其声部归属依时值推定。",
+      "measure": 16,
+      "voice": "2",
+      "onset": "2"
+    },
+    {
+      "detail": "第一组组首共用的低音符头被附点低音及横按/指法标记遮挡，无法直接看清完整符头；按 C VII 横按（第4弦7品）及组内后续指法推为 A4，仍不能完全排除其他横按音。",
+      "measure": 23,
+      "voice": "1",
+      "onset": "0"
+    },
+    {
+      "detail": "第一组组首八分音符与 voice 1 首个三十二分共用同一被遮挡符头；按 C VII 横按推为 A4，直接符头形态仍未完全核验。",
+      "measure": 23,
+      "voice": "2",
+      "onset": "0"
+    }
+  ],
+  "validation_issues": [
+    {
+      "code": "VOICE_SHORT",
+      "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）",
+      "measure": 17,
+      "voice": "1",
+      "onset": null,
+      "blocking": true
+    },
+    {
+      "code": "VOICE_SHORT",
+      "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）",
+      "measure": 18,
+      "voice": "1",
+      "onset": null,
+      "blocking": true
+    },
+    {
+      "code": "VOICE_SHORT",
+      "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）",
+      "measure": 19,
+      "voice": "1",
+      "onset": null,
+      "blocking": true
+    },
+    {
+      "code": "VOICE_SHORT",
+      "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）",
+      "measure": 20,
+      "voice": "1",
+      "onset": null,
+      "blocking": true
+    },
+    {
+      "code": "VOICE_SHORT",
+      "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）",
+      "measure": 21,
+      "voice": "1",
+      "onset": null,
+      "blocking": true
+    },
+    {
+      "code": "VOICE_SHORT",
+      "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）",
+      "measure": 22,
+      "voice": "1",
+      "onset": null,
+      "blocking": true
+    },
+    {
+      "code": "VOICE_SHORT",
+      "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）",
+      "measure": 23,
+      "voice": "1",
+      "onset": null,
+      "blocking": true
+    },
+    {
+      "code": "VOICE_SHORT",
+      "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）",
+      "measure": 24,
+      "voice": "2",
+      "onset": null,
+      "blocking": true
+    },
+    {
+      "code": "VOICE_SHORT",
+      "message": "声部结束 3 小于小节长度 4（末尾缺休止/时值）",
+      "measure": 25,
+      "voice": "2",
+      "onset": null,
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：开头附点二分和弦的中音白符头被指法1与圈③部分遮挡；按第三间并结合第三弦阅读暂定为C5，第四线D5仍有两可。",
+      "measure": 1,
+      "voice": "1",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：低音区D4是否与G3、D3同属向下符干声部并同时独立存在受叠压影响；此处按三个空弦低音分入voice 2读取。",
+      "measure": 1,
+      "voice": "2",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：第4拍实心和弦内声按第二线G4、第四线D5读取；与开放低音挤叠，不能完全排除最高内声为B4或另有内声的读法。",
+      "measure": 1,
+      "voice": "1",
+      "onset": "3",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：上加线区第三旋律音按上加二线读C6，指法4与弦位支持；D6仍不能完全排除，末音B5的加线亦略重叠。",
+      "measure": 2,
+      "voice": "1",
+      "onset": "2",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：二分低音组按C5、G3、E3读取；带0的中间低音受加线叠压，暂按第五弦空弦G3，D4仍有两可。",
+      "measure": 2,
+      "voice": "2",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：第二个四分音符按第四间及指法1读E5；线间略糊，D5不能完全排除。",
+      "measure": 3,
+      "voice": "1",
+      "onset": "1",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：加线区后两个四分音符按C6、B5读取；两音高度接近且加线拥挤，末音不能完全排除C6。",
+      "measure": 3,
+      "voice": "1",
+      "onset": "3",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：二分低音组按C5、G3、E3读取；内声0音及最低加线受符头重叠影响，G3与D4仍有两可。",
+      "measure": 3,
+      "voice": "2",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：第二个四分音符按第四间E5并由CV五品横按指法1支持读取；G5仍有两可。",
+      "measure": 4,
+      "voice": "1",
+      "onset": "1",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：连梁首音按第五线上方间G5、指法3及C大三和弦五音读取；第五线F#5仍有两可。",
+      "measure": 4,
+      "voice": "1",
+      "onset": "2",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：连梁末音按上加一间B5读取；加线符头略拥挤，C6仍不能完全排除。",
+      "measure": 4,
+      "voice": "1",
+      "onset": "7/2",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：开头竖叠全音符和弦受压缩：按B4-D5-G#5读取；最高菱形符头的加线/间位、临时升号究竟属于G还是D，以及中间D自然/升D仍有两可。",
+      "measure": 6,
+      "voice": "1",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：下方弯曲休止符按四分休止读取；其具体形态与声部归属略模糊。",
+      "measure": 6,
+      "voice": "2",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：三个向下符干菱形重复音按第二间A4读取；其与VII把位、圈5弦号及泛音节点的对应关系仍不完全清楚。",
+      "measure": 6,
+      "voice": "2",
+      "onset": "1",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：第一结尾XII泛音和弦中间/最高菱形符头的线位略模糊；按A4-D5-G5读取。",
+      "measure": 7,
+      "voice": "1",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：本行仅印出小节号6；第一/第二结尾后的连续编号7、8等为本行视觉续排，原印刷谱未另印这些小节号。",
+      "measure": 7,
+      "voice": "1",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：第二结尾C IV全音符和弦按B7音组读为B3-F#4-D#5-A5；横按线与指法数字遮挡下最低B3及内声部F#4线位仍不完全确定，亦存在读作G#-B-D#-G#等较低/内声部的可能。",
+      "measure": 8,
+      "voice": "1",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：双纵线后的起始三音和弦按D5-F#5-A5读取；图面压缩下最低/中间符头线位仍有两可。",
+      "measure": 9,
+      "voice": "1",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：高音单音及末尾单音按C6读取；加线数在压缩图中易与B5混读，主音按D6读取。",
+      "measure": 9,
+      "voice": "1",
+      "onset": "1",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：倚音按C6读取；小音符符尾数及是否带临时记号不完全清楚。",
+      "measure": 9,
+      "voice": "1",
+      "onset": "2",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：谱表中黑色休止块按整小节全休止读为4；其悬挂/坐落线位受压缩影响，形态也近二分休止。",
+      "measure": 9,
+      "voice": "2",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：第一和弦按B4-D5-G5读取；最高音及内声部线位较拥挤。",
+      "measure": 10,
+      "voice": "1",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：两个高音单音按上加一线A5读取；加线数压缩，八度仍有误读可能。",
+      "measure": 10,
+      "voice": "1",
+      "onset": "1",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：第二和弦按G4-B4-D5读取；与前和弦为同和弦不同排列，但拥挤处组成仍可能另有读法。",
+      "measure": 10,
+      "voice": "1",
+      "onset": "2",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：黑色休止块按整小节全休止读为4；二分/全休止形态仍有歧义。",
+      "measure": 10,
+      "voice": "2",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：起始和弦按与m9相同动机读作D5-F#5-A5；符头压缩，亦不能完全排除B4-D5-G5读法。",
+      "measure": 11,
+      "voice": "1",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：高音前后单音按C6、倚音按C6、主音按D6读取；加线数及倚音小符头位置仍较模糊，存在B5-C6-D6读法的两可。",
+      "measure": 11,
+      "voice": "1",
+      "onset": "1",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：谱表休止块按整小节全休止读为4，仍可能是二分休止形态。",
+      "measure": 11,
+      "voice": "2",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：CV处最高黑符头与上加一线紧贴或位于其上，已按指法4及第五品横按加七品小横按的Bm音型改读B5；仅从符头与加线的贴合形态看，A5仍有极小两可。",
+      "measure": 14,
+      "voice": "1",
+      "onset": "3",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：谱表下方黑色矩形休止符排印明显低于常规二分休止位置；按低音声部二分音符后的余量补作二分休止，其声部归属依时值推定。",
+      "measure": 16,
+      "voice": "2",
+      "onset": "2",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：第一组组首共用的低音符头被附点低音及横按/指法标记遮挡，无法直接看清完整符头；按 C VII 横按（第4弦7品）及组内后续指法推为 A4，仍不能完全排除其他横按音。",
+      "measure": 23,
+      "voice": "1",
+      "onset": "0",
+      "blocking": true
+    },
+    {
+      "code": "UNCERTAIN",
+      "message": "未解决不确定：第一组组首八分音符与 voice 1 首个三十二分共用同一被遮挡符头；按 C VII 横按推为 A4，直接符头形态仍未完全核验。",
+      "measure": 23,
+      "voice": "2",
+      "onset": "0",
+      "blocking": true
+    }
+  ],
+  "changes": [
+    {
+      "measure": 1,
+      "location": "v1 onset=0",
+      "before": "C5",
+      "after": "D5",
+      "evidence": "圈③旁的开头白符头中心在高音谱表第四线，按D5读；与第二弦8品G5（指法4）同处高把位，而非第三间C5。",
+      "crop_id": "s01-m1"
+    },
+    {
+      "measure": 1,
+      "location": "v1 onset=3",
+      "before": "B4",
+      "after": "D5",
+      "evidence": "右侧实心最高符头位于第四线附近，明显高于第三线B4；相对左侧G5约低四度。",
+      "crop_id": "s01-m1"
+    },
+    {
+      "measure": 2,
+      "location": "v2 onset=0",
+      "before": "D4",
+      "after": "G3",
+      "evidence": "中低白符头标0并位于谱表下方的开放弦区；本行明示5 in G，第5弦空弦为G3，而非谱内D4。",
+      "crop_id": "s01-m2"
+    },
+    {
+      "measure": 2,
+      "location": "v2 onset=0",
+      "before": "A3",
+      "after": "E3",
+      "evidence": "最低音旁为圈⑥和指法2；6 in D，第6弦2品为E3，故不能读A3。",
+      "crop_id": "s01-m2"
+    },
+    {
+      "measure": 3,
+      "location": "v2 onset=0",
+      "before": "D4",
+      "after": "G3",
+      "evidence": "与第2小节相同的指法0开放低音位置；按5 in G读第5弦空弦G3。",
+      "crop_id": "s01-m3"
+    },
+    {
+      "measure": 3,
+      "location": "v2 onset=0",
+      "before": "A3",
+      "after": "E3",
+      "evidence": "低音旁同样为圈⑥加指法2；按6 in D读第6弦2品E3。",
+      "crop_id": "s01-m3"
+    },
+    {
+      "measure": 8,
+      "location": "v1 onset=0 竖叠和弦",
+      "before": "B3,B4,D#5,G#5",
+      "after": "B3,F#4,D#5,A5",
+      "evidence": "C IV下最高白符头被上加一线穿过为A5；中间较低白符头位于第一间F位，调号升F得F#4；临时升号位于第四线D得D#5；最低为B3。",
+      "crop_id": "s02-m8"
+    },
+    {
+      "measure": 9,
+      "location": "v1 onset=0 起始三音和弦",
+      "before": "A4,D5,G5",
+      "after": "D5,F#5,A5",
+      "evidence": "双纵线后起始和弦最低黑符头在第四线D5，中间在第五线F5（调号升F为F#5），最高有上加一线A5；不是第二间A4与无加线G5的写法。",
+      "crop_id": "s02-m9"
+    },
+    {
+      "measure": 11,
+      "location": "v1 onset=0 起始三音和弦",
+      "before": "A4,D5,G5",
+      "after": "D5,F#5,A5",
+      "evidence": "末小节重复快速段起始高音动机，三个黑符头竖叠于D5、第五线F#5及上加一线A5位置。",
+      "crop_id": "s02-m11"
+    },
+    {
+      "measure": 12,
+      "location": "v1 onset=0",
+      "before": "C6",
+      "after": "B5",
+      "evidence": "高音实心符头只可见一条上加线且坐在其上方，按高音谱号应读B5；C6需要上加二线穿过符头。",
+      "crop_id": "s03-m12"
+    },
+    {
+      "measure": 12,
+      "location": "v1 onset=1",
+      "before": "C6",
+      "after": "B5",
+      "evidence": "与第一高音同高，同样只见到一条上方加线，符头坐在加线上方。",
+      "crop_id": "s03-m12"
+    },
+    {
+      "measure": 12,
+      "location": "v2 onset=0",
+      "before": "仅A4二分",
+      "after": "A4+D5两个同时二分音",
+      "evidence": "小节起始上下两个空心符头共用向下符干，下方另有圈④；上符头在第四线，不能只记单音A4。",
+      "crop_id": "s03-m12"
+    },
+    {
+      "measure": 13,
+      "location": "v1 onset=0",
+      "before": "E5",
+      "after": "F#5",
+      "evidence": "圈②虚线旋律首音位于第五线；本行调号一升，第五线F读F#5。",
+      "crop_id": "s03-m13"
+    },
+    {
+      "measure": 13,
+      "location": "v1 onset=1",
+      "before": "F#5",
+      "after": "G5",
+      "evidence": "第二音在第五线上方间，读G5。",
+      "crop_id": "s03-m13"
+    },
+    {
+      "measure": 13,
+      "location": "v1 onset=2",
+      "before": "G5",
+      "after": "A5",
+      "evidence": "第三音带4，符头位于上加一线处，与前后级进一致，读A5。",
+      "crop_id": "s03-m13"
+    },
+    {
+      "measure": 13,
+      "location": "v1 onset=3",
+      "before": "F#5",
+      "after": "G5",
+      "evidence": "末音回落到第五线上方间，与第二音同高，读G5。",
+      "crop_id": "s03-m13"
+    },
+    {
+      "measure": 13,
+      "location": "v2 onset=0",
+      "before": "仅A4二分",
+      "after": "A4+D5两个同时二分音",
+      "evidence": "起始伴奏的指法2、3对应上下两个符头；下音在第二间、上音在第四线，与上方旋律F#共同构成D大音组。",
+      "crop_id": "s03-m13"
+    },
+    {
+      "measure": 16,
+      "location": "v2 onset=0",
+      "before": "E3全音符",
+      "after": "E3二分音符，并在onset=2补二分休止",
+      "evidence": "低音空心符头有向下符干并位于延长记号弧上方，是二分而非全音符；Pizz.下方另有黑色二分休止块，补齐声部后两拍。",
+      "crop_id": "s03-m16"
+    },
+    {
+      "measure": 17,
+      "location": "v1 onset=1/2",
+      "before": "B4",
+      "after": "C5",
+      "evidence": "第二音符头位于第三间（第三线B与第四线D之间），且指法3→1与同弦3品→1品位置相符。",
+      "crop_id": "s04-m17"
+    },
+    {
+      "measure": 19,
+      "location": "v1 onset=5/2",
+      "before": "A4",
+      "after": "B4",
+      "evidence": "末音符头在第三线上；前音G♯4标指法1，末音标指法4，符合同弦1品→4品的G♯到B进行。",
+      "crop_id": "s04-m19"
+    },
+    {
+      "measure": 21,
+      "location": "v1 onset=3/2",
+      "before": "G5",
+      "after": "D5",
+      "evidence": "第四个八分音符位于第四线并带指法1、圈3，非顶线上方G5。",
+      "crop_id": "s05-m21"
+    },
+    {
+      "measure": 21,
+      "location": "v1 onset=2",
+      "before": "B4",
+      "after": "G5",
+      "evidence": "第五个八分音符位于第五线上方间，为高音G5。",
+      "crop_id": "s05-m21"
+    },
+    {
+      "measure": 21,
+      "location": "v1 onset=5/2",
+      "before": "G5",
+      "after": "B4",
+      "evidence": "横梁末音位于第三线，为B4，不是高音G5。",
+      "crop_id": "s05-m21"
+    },
+    {
+      "measure": 22,
+      "location": "v1 onset=3/2",
+      "before": "G5",
+      "after": "D5",
+      "evidence": "第四个八分音符位于第四线并带指法1、圈3。",
+      "crop_id": "s05-m22"
+    },
+    {
+      "measure": 22,
+      "location": "v1 onset=2",
+      "before": "B4",
+      "after": "G5",
+      "evidence": "第五个八分音符位于第五线上方间，为G5。",
+      "crop_id": "s05-m22"
+    },
+    {
+      "measure": 22,
+      "location": "v1 onset=5/2",
+      "before": "G5",
+      "after": "B4",
+      "evidence": "末音位于第三线，为B4。",
+      "crop_id": "s05-m22"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=1/2",
+      "before": "B4",
+      "after": "A4",
+      "evidence": "第二组最左符干连到带指法3的较低符头，位于第二间附近；盲读伴奏层也读作A4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=3/2",
+      "before": "B4",
+      "after": "G4",
+      "evidence": "第四组组首低音符头明显低于第三线，带指法3，暂按第二线G4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=2",
+      "before": "B4",
+      "after": "F#4",
+      "evidence": "第五组组首符头位于升号下方、带指法2，低于B4；按调号F#及第一间位置读F#4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=1/2,1,3/2,2,5/2 组首层",
+      "before": "候选初识仅把组首一律读B4，盲读把伴奏单列",
+      "after": "按图中双符干/下层单梁保留快速组首低音，并在voice 2另列六个八分音符伴奏",
+      "evidence": "组首低符头有向下连到单梁的符干，同时上方三重梁组含该低音与三枚高重复音；需两声部同时记写。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "onset=0 低音",
+      "before": "voice 2 E3",
+      "after": "voice 3 E3",
+      "evidence": "附点二分低音独立向下符干，与带单梁的八分伴奏分属不同声部；暂保留E3音高。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 25,
+      "location": "v2 onset=0",
+      "before": "E3",
+      "after": "D3",
+      "evidence": "m25空心附点低音符头比m24的E3低一个线级，符头位于下加四线位置；旁标0空弦。",
+      "crop_id": "s06-m25"
+    },
+    {
+      "measure": 12,
+      "location": "v1 onset=2",
+      "before": "仅B5二分",
+      "after": "新增同起D5二分，与B5构成和弦",
+      "evidence": "第三拍高音空心B5下方同列可见带指法3及圈③的白色二分符头，线位为第四线D5；与第1弦7品B5同把位，应同时发声。",
+      "crop_id": "s03-m12"
+    },
+    {
+      "measure": 16,
+      "location": "v1 onset=5/2",
+      "before": "A4",
+      "after": "G4",
+      "evidence": "Pizz.后第一个八分符头中心压在第二线G4而非第二间；圈④与指法3对应第4弦5品G。",
+      "crop_id": "s03-m16"
+    },
+    {
+      "measure": 16,
+      "location": "v1 onset=3",
+      "before": "A4",
+      "after": "G4",
+      "evidence": "第二个八分符头与第一个同梁且同高，位于第二线G4。",
+      "crop_id": "s03-m16"
+    },
+    {
+      "measure": 16,
+      "location": "v1 onset=7/2",
+      "before": "A4",
+      "after": "G4",
+      "evidence": "第三个八分符头与前两音同梁同高，位于第二线G4。",
+      "crop_id": "s03-m16"
+    },
+    {
+      "measure": 17,
+      "location": "start_attributes.time",
+      "before": "beats=2, beat_type=2 (2/2)",
+      "after": "beats=3, beat_type=4 (3/4)",
+      "evidence": "行首拍号清楚印为上3下4；各小节由三组连梁八分音符组成，共六个八分=3个四分音符拍，与3/4一致。",
+      "crop_id": "s04-m17"
+    },
+    {
+      "measure": 19,
+      "location": "v1 onset=5/2",
+      "before": "step=B, alter=0, octave=4",
+      "after": "step=A, alter=0, octave=4",
+      "evidence": "m19第六个八分音符的符头位于第二间A4，仅比前一个带升号的G#4（第二线）高一个级进；并非位于第三线B4。",
+      "crop_id": "s04-m19"
+    },
+    {
+      "measure": 21,
+      "location": "start_attributes.time",
+      "before": "2/2 (beats=2, beat_type=2)",
+      "after": "6/8 (beats=6, beat_type=8)",
+      "evidence": "行首拍号上下数字清楚为6与8；6/8全小节为3个四分音符，正好等于六个八分音符、附点二分低音以及m23的24个三十二分音符。",
+      "crop_id": "s05-m21"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=0",
+      "before": "B5, duration=1/8",
+      "after": "B4, duration=1/8",
+      "evidence": "第一组上方清楚只见三枚上加一间B5符头；组首低音被低音长音与指法遮挡，按与voice2第一个八分共用B4补足四个三十二分时值。该处为遮挡推断，已写入uncertainties。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 1,
+      "location": "v1 onset=0 附点二分和弦中音",
+      "before": "D5",
+      "after": "C5",
+      "evidence": "被圈③和指法1遮挡的白符头中心落在第三间（B4与D5之间），结合圈③第三弦与指法1读C5；若为第四线D5则与高音G5的指法4/弦位组合不相称。",
+      "crop_id": "s01-m1"
+    },
+    {
+      "measure": 4,
+      "location": "v2 onset=0 二分和弦中音",
+      "before": "D4",
+      "after": "G4",
+      "evidence": "CV五品横按处白色符头位于第二线G4，系第四弦五品音；原读D4过低且与横按指法不符。",
+      "crop_id": "s01-m4"
+    },
+    {
+      "measure": 4,
+      "location": "v2 onset=0 二分和弦低音",
+      "before": "A3",
+      "after": "C4",
+      "evidence": "低音白符头位于下加一线C4，左侧降号状笔画为横按指法1；按特殊定弦第五弦G3五品得C4，原A3不成立。",
+      "crop_id": "s01-m4"
+    },
+    {
+      "measure": 14,
+      "location": "v2 onset=3",
+      "before": "F#3",
+      "after": "A3",
+      "evidence": "圈⑥低音实心符头位于下加二线A3而非下加三线F3；并与同拍CV五品横按的低音位置相合。",
+      "crop_id": "s03-m14"
+    },
+    {
+      "measure": 15,
+      "location": "v1 onset=2（和弦）",
+      "before": "A4+D5+F#5",
+      "after": "C5+E5+A5",
+      "evidence": "φV半横按五品的三个白符头分别位于第三间C5、第四间E5、上加一线A5，构成五品A小三和弦；非第二间A4、第四线D5、第五线F#5。",
+      "crop_id": "s03-m15"
+    },
+    {
+      "measure": 16,
+      "location": "v1 onset=0（和弦）",
+      "before": "G4+B4+E5",
+      "after": "B4+D5+G5",
+      "evidence": "φIII三品半横按处符头位于第三线B4、第四线D5及第五线上方G5，为三品双弦横按加第三弦四品的排列；非第二线G4、第三线B4、第四间E5。",
+      "crop_id": "s03-m16"
+    },
+    {
+      "measure": 21,
+      "location": "start_attributes.time",
+      "before": "2/2",
+      "after": "6/8",
+      "evidence": "行首调号后清楚印有上下叠置的6/8拍号；低音为附点二分音符、上层六枚八分音符，合计均为6/8整小节。",
+      "crop_id": "s05-m21"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=0",
+      "before": "B4",
+      "after": "A4",
+      "evidence": "第一组组首共用低音被遮挡；C VII横按第4弦7品为A4，且首组只见指法1/横按标记，推为A4；此项保留不确定。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v2 onset=0",
+      "before": "B4",
+      "after": "A4",
+      "evidence": "第一组组首八分音符与快速声部共用符头，位于C VII横按位置，推为A4；符头被遮挡，保留不确定。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=1/2",
+      "before": "A4",
+      "after": "B4",
+      "evidence": "第二组组首低音符头位于第三线B4附近，配指法3；C VII横按下为第4弦9品B4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v2 onset=1/2",
+      "before": "A4",
+      "after": "B4",
+      "evidence": "第二组组首八分共用符头在第三线B4，指法3；不是第二间A4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=1",
+      "before": "B4",
+      "after": "G4",
+      "evidence": "第三组组首低音位于第二线G4，配指法4；C VII横按下为第5弦10品G4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v2 onset=1",
+      "before": "B4",
+      "after": "G4",
+      "evidence": "第三组组首八分音符头位于第二线G4并配指法4，非第三线B4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=3/2",
+      "before": "G4",
+      "after": "F#4",
+      "evidence": "第四组组首低音在第二线下方的第一间，配指法3；调号一升，故为F#4（C VII第5弦9品）。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v2 onset=3/2",
+      "before": "G4",
+      "after": "F#4",
+      "evidence": "第四组组首八分音符头在第一间F#4并配指法3，非第二线G4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v1 onset=2",
+      "before": "F#4",
+      "after": "E4",
+      "evidence": "第五组转入C VI，组首符头位于底线E4并配指法2；C VI横按下第5弦7品为E4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 23,
+      "location": "v2 onset=2",
+      "before": "F#4",
+      "after": "E4",
+      "evidence": "第五组八分共用符头在底线E4；C VI下指法2对应第5弦7品E4，非第一间F#4。",
+      "crop_id": "s05-m23"
+    },
+    {
+      "measure": 1,
+      "location": "整小节声部分配",
+      "before": "开头5音及第4拍5音全部写为voice 1",
+      "after": "上声G5,C5→D5,G4归voice 1；空弦低音组D4,G3,D3的两组和弦归voice 2",
+      "evidence": "最低附点二分符头有独立向下符干，最高/中音组符干向上；第4拍实心和弦亦见上下两组符干方向",
+      "crop_id": "s01-m1"
+    },
+    {
+      "measure": 4,
+      "location": "voice 1 onset=1",
+      "before": "G5",
+      "after": "E5",
+      "evidence": "该实心符头位于第四间而非第五线上方；指法1与CV五品横按及低音C5/G4/C4的第五品横按相合，构成C-E-G-E分解",
+      "crop_id": "s01-m4"
+    },
+    {
+      "measure": 4,
+      "location": "voice 1 onset=2",
+      "before": "D5",
+      "after": "G5",
+      "evidence": "连梁首音明显高于其后的E5，符头在第五线上方间，指法3；在C大三持续和声上为五音，第五把位可奏；D5位于第四线不合物形",
+      "crop_id": "s01-m4"
+    },
+    {
+      "measure": 6,
+      "location": "v1 onset=0, D5 member",
+      "before": "notehead=normal（未标，按普通空心符头）",
+      "after": "notehead=diamond",
+      "evidence": "图4及整行图m6开头竖叠中，位于普通低音B4上方的中间空心符头左右尖、与最高菱形泛音符头同形；最低音才是圆形普通符头。",
+      "crop_id": "s02-m6"
+    },
+    {
+      "measure": 14,
+      "location": "v1 onset=3",
+      "before": "A5 (step=A, alter=0, octave=5)",
+      "after": "B5 (step=B, alter=0, octave=5)",
+      "evidence": "CV处最高黑符头位于上加一线之上，短加线在符头下方，不是穿过符头中心的A5；指法4与第五品横按配合七品小横按构成D5–F#5–B5音组，低音A3形成Bm7/A。",
+      "crop_id": "s03-m14"
+    }
+  ],
+  "diagnostic_note": "仅诊断反事实；不是最终稿/不改真值。把 initial 调用已返回的 start_attributes 放回系统起点。"
+}
