@@ -1,0 +1,16 @@
+{
+ "response": {
+  "text": "{\"target_kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false,\"doubt\":\"目标左侧紧邻的竖笔带上下方块，形似指法数字1，不是升/降/还原号；未见作用于该符头的变音记号。\"}",
+  "usage": {
+   "input_tokens": 168,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 384,
+   "output_tokens": 1257,
+   "service_tier": "standard",
+   "output_tokens_details": {
+    "thinking_tokens": 1200
+   }
+  },
+  "latency_s": 8.115
+ }
+}

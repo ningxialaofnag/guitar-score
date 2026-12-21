@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "0a6d3df9b4669a18f684d5991095a7d8312aefc0ea76fc8b4103628767ac18f0",
+ "image_sha256": "22af4d53ae8cebd211d9a178c2213bd1f459e34fbe58f9054eb69e05e351b4b4",
+ "response": {
+  "text": "{\"target_kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false,\"doubt\":\"目标符头左侧可见一个♮形记号，但它紧贴更靠左的符干/音符，属于左侧音符；目标符头与它之间还有数字3（指法）和符干，未见紧邻目标符头的变音号。\"}",
+  "usage": {
+   "input_tokens": 369,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 128,
+   "output_tokens": 75,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.746
+ }
+}

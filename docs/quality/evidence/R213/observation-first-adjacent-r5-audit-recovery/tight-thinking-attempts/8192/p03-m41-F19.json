@@ -1,0 +1,16 @@
+{
+ "response": {
+  "text": "",
+  "usage": {
+   "input_tokens": 168,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 384,
+   "output_tokens": 8192,
+   "service_tier": "standard",
+   "output_tokens_details": {
+    "thinking_tokens": 8192
+   }
+  },
+  "latency_s": 40.106
+ }
+}

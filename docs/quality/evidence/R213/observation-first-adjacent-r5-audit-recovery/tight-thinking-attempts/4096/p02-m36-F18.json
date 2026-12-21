@@ -1,0 +1,16 @@
+{
+ "response": {
+  "text": "{\"target_kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false,\"doubt\":\"目标左侧紧邻字形像指法数字3，不是♯/♭/♮变音记号。\"}",
+  "usage": {
+   "input_tokens": 552,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 1182,
+   "service_tier": "standard",
+   "output_tokens_details": {
+    "thinking_tokens": 1136
+   }
+  },
+  "latency_s": 6.664
+ }
+}

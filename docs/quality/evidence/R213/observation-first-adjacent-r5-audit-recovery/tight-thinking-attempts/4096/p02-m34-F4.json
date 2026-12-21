@@ -1,0 +1,16 @@
+{
+ "response": {
+  "text": "{\"target_kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false,\"doubt\":\"目标左侧紧邻的窄竖形墨迹没有升号、降号或还原号的典型结构，更像指法数字1或其他非变音符号；未见作用于目标符头的临时记号。\"}",
+  "usage": {
+   "input_tokens": 552,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 1315,
+   "service_tier": "standard",
+   "output_tokens_details": {
+    "thinking_tokens": 1252
+   }
+  },
+  "latency_s": 7.332
+ }
+}

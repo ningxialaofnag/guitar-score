@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "ddfbca70e594965a4bd2262795d2710bf4d5c48f4ef7444b9c14c9884c265dfd",
+ "image_sha256": "877801bceb32265905ec58ae83660f1c4f2ace1d47fbcc51a5a83dbaa3921806",
+ "response": {
+  "text": "{\"target_kind\":\"filled\",\"accidental\":\"natural\",\"uncertain\":false,\"doubt\":\"\"}",
+  "usage": {
+   "input_tokens": 611,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 22,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.513
+ }
+}

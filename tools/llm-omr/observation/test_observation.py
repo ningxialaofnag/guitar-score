@@ -28,6 +28,7 @@ from notehead_measure_v2 import (  # noqa: E402
     is_candidate_only_wide_hollow,
     is_strong_pixel_filled_evidence,
     measure_shape_first_v2,
+    refine_normal_core_center,
     shape_candidates,
 )
 from pitch_rules import convert_snapped_notes, staff_position_to_step  # noqa: E402
@@ -843,6 +844,83 @@ class AdjacentPageProbeTest(unittest.TestCase):
         self.assertEqual(physical["unmatched_truth"], 36)
         self.assertEqual(final["xml_event_truth_summary"]["exact_matches"], 544)
         self.assertEqual(final["xml_event_truth_summary"]["truth"], 720)
+
+
+    def test_optional_core_centroid_refinement_is_narrow_and_conservative(self):
+        from notehead_measure_v2 import refine_normal_core_center
+
+        # Small upward bias on a normal filled core: allowed for pitch centre.
+        c = {"kind": "filled", "shape_source": "normal_distance_peak", "cx": 1673.0, "cy": 205.0,
+             "core_cx": 1676.49, "core_cy": 202.37}
+        cx, cy, used = refine_normal_core_center(c)
+        self.assertTrue(used)
+        self.assertAlmostEqual(cx, 1676.49)
+        self.assertAlmostEqual(cy, 202.37)
+        # Large merged-component shift is rejected (the p01 m14 regression).
+        c.update(cy=169.0, core_cy=147.15, core_cx=1673.0)
+        self.assertEqual(refine_normal_core_center(c), (1673.0, 169.0, False))
+        # Downward shifts and hollow candidates keep the original centre.
+        c.update(cy=135.0, core_cy=145.0)
+        self.assertEqual(refine_normal_core_center(c), (1673.0, 135.0, False))
+        c.update(kind="hollow", cy=205.0, core_cy=202.0)
+        self.assertEqual(refine_normal_core_center(c), (1673.0, 205.0, False))
+
+    def test_r5_hollow_signature_and_filled_recovery_are_pixel_only(self):
+        from run_adjacent_recovery import plausible_single_hollow, recoverable_normal_filled
+        from run_adjacent_probe import build_page_layout
+        from run_adjacent_recovery import parse_saved_response
+        # Genuine compact wide hollow at m29 x80; false digit/staff holes rejected.
+        good = {"kind": "hollow", "shape_source": "single_white_contour", "w": 35, "h": 29,
+                "area": 501.5, "ellipse_rms": 0.0888}
+        narrow = dict(good, w=26, h=26, area=592.0)
+        round_hole = dict(good, w=30, h=32, area=875.5, ellipse_rms=0.0916)
+        self.assertTrue(plausible_single_hollow(good))
+        self.assertFalse(plausible_single_hollow(narrow))
+        self.assertFalse(plausible_single_hollow(round_hole))
+        self.assertFalse(plausible_single_hollow({"kind": "hollow", "shape_source": "paired_white_lobes", "w": 35, "h": 25, "area": 400}))
+        self.assertTrue(recoverable_normal_filled({"kind": "filled", "shape_source": "normal_distance_peak", "peak_distance": 17.39, "core_w": 28, "core_h": 16, "core_area": 247}))
+        self.assertFalse(recoverable_normal_filled({"kind": "filled", "shape_source": "tiny_distance_peak", "peak_distance": 11.39, "core_w": 13, "core_h": 12, "core_area": 70}))
+        self.assertIsNone(parse_saved_response(ROOT / "no-such-evidence-file.json"))
+
+    def test_r5_recovery_evidence_replays_to_unique_print_closure_only(self):
+        import hashlib
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-r5-audit-recovery"
+        summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(summary["network_calls_for_replay"], 0)
+        self.assertEqual(summary["retained_provider_calls"], 631)
+        physical = summary["physical_unique_truth_summary"]
+        self.assertEqual((physical["truth"], physical["predicted"], physical["exact_matches"]), (576, 576, 576))
+        self.assertEqual(physical["coverage_percent"], 100.0)
+        self.assertEqual(physical["automatic_precision_percent"], 100.0)
+        self.assertEqual(physical["wrong_automatic_or_extra"], 0)
+        self.assertEqual(physical["unmatched_truth"], 0)
+        self.assertEqual(len(summary["per_measure"]), 24)
+        self.assertTrue(all(r["score_physical"]["exact_matches"] == 24 for r in summary["per_measure"]))
+        # Original event-level denominator stays visible: shared heads are not
+        # multiplied into extra printed predictions.
+        xml = summary["xml_event_truth_summary"]
+        self.assertEqual((xml["truth"], xml["predicted"], xml["exact_matches"], xml["unmatched_truth"]), (720, 576, 576, 144))
+        self.assertEqual(xml["coverage_percent"], 80.0)
+        self.assertEqual(len(summary["pixel_only_admissions"]), 17)
+        self.assertEqual({a["candidate_id"] for a in summary["pixel_only_admissions"] if a["kind"] == "hollow_pixel_only"}, {"H0"})
+        self.assertEqual({(r["page"], r["measure"], r["candidate_id"]) for r in summary["rejected_hollow_matches"]},
+                         {("p02", 34, "H1"), ("p03", 41, "H0")})
+        self.assertEqual(len(summary["accepted_label_changes"]), 14)
+        by_name = {c["name"]: c for c in summary["accepted_label_changes"]}
+        self.assertEqual(by_name["p03-m42-F0"]["after"], "natural")
+        self.assertEqual(by_name["p03-m41-F19"]["after"], "natural")
+        self.assertEqual(by_name["p02-m26-F2"]["after"], "sharp")
+        self.assertEqual(by_name["p03-m40-F0"]["votes"], ["natural", "natural", "sharp"])
+        self.assertEqual(by_name["p03-m40-F2"]["votes"], ["none", "flat", "flat"])
+        # Every retained response is inside the evidence tree and parses;
+        # tight targets have matching image digests.
+        targets = json.loads((directory / "tight-targets.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(targets), 575)
+        for target in targets:
+            saved = json.loads((directory / "tight-responses" / f"{target['name']}.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["image_sha256"], hashlib.sha256((directory / target["crop"]).read_bytes()).hexdigest())
+        for rel in summary["retained_response_files"]:
+            self.assertTrue((directory / rel).exists(), rel)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+{
+ "response": {
+  "text": "{\"target_kind\":\"filled\",\"accidental\":\"natural\",\"uncertain\":false,\"doubt\":\"\"}",
+  "usage": {
+   "input_tokens": 168,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 384,
+   "output_tokens": 1610,
+   "service_tier": "standard",
+   "output_tokens_details": {
+    "thinking_tokens": 1587
+   }
+  },
+  "latency_s": 8.876
+ }
+}

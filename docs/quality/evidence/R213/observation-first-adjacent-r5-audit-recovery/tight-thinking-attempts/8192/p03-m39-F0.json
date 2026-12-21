@@ -1,0 +1,16 @@
+{
+ "response": {
+  "text": "{\"target_kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"目标左侧紧邻的竖笔顶端带短横，外形更像指法数字1；未见升号的双空腔、降号的圆腹或还原号的两条平行竖笔，无法确认是变音号。\"}",
+  "usage": {
+   "input_tokens": 168,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 384,
+   "output_tokens": 2392,
+   "service_tier": "standard",
+   "output_tokens_details": {
+    "thinking_tokens": 2324
+   }
+  },
+  "latency_s": 13.681
+ }
+}

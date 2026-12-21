@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "ddfbca70e594965a4bd2262795d2710bf4d5c48f4ef7444b9c14c9884c265dfd",
+ "image_sha256": "c319db98c745715213ae749567d8269d2d3d70868c9b40ed5bc7cf392c6083e7",
+ "response": {
+  "text": "{\"target_kind\":\"filled\",\"accidental\":\"natural\",\"uncertain\":true,\"doubt\":\"中心符头左侧紧贴的记号呈还原号形状，但为像素化且模糊，笔画辨识不完全确定\"}",
+  "usage": {
+   "input_tokens": 611,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 45,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.688
+ }
+}

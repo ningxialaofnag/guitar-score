@@ -511,6 +511,32 @@ def assign_observations_to_candidates(
     return assigned
 
 
+def refine_normal_core_center(candidate: dict[str, Any]) -> tuple[float, float, bool]:
+    """Optionally reduce the down-right peak bias of an asymmetric normal core.
+
+    The distance-transform peak is the robust default used by the p01 frozen
+    results.  On some slanted/solid heads attached to an upward stem it sits
+    up to 4 px below the core centroid; that can move a high ledger-line/space
+    head across the half-step rounding boundary.  Only a small *upward* shift
+    inside the same core and within 8 px horizontally is accepted; large or
+    downward shifts indicate a merged/irregular component and keep the peak.
+    Association still uses the original peak coordinates.
+    """
+    cx, cy = float(candidate["cx"]), float(candidate["cy"])
+    if not (
+        candidate.get("kind") == "filled"
+        and candidate.get("shape_source") == "normal_distance_peak"
+        and candidate.get("core_cx") is not None
+        and candidate.get("core_cy") is not None
+    ):
+        return cx, cy, False
+    shift_y = cy - float(candidate["core_cy"])
+    shift_x = abs(cx - float(candidate["core_cx"]))
+    if 0.0 < shift_y <= 4.0 and shift_x <= 8.0:
+        return float(candidate["core_cx"]), float(candidate["core_cy"]), True
+    return cx, cy, False
+
+
 def measure_shape_first_v2(
     image: np.ndarray,
     observations: list[dict[str, Any]],
@@ -523,6 +549,7 @@ def measure_shape_first_v2(
     safe_min_staff_position: int = SAFE_MIN_STAFF_POSITION,
     safe_max_staff_position: int = SAFE_MAX_STAFF_POSITION,
     normal_filled_peak_min: float = NORMAL_FILLED_PEAK_MIN,
+    refine_normal_centroid: bool = False,
 ) -> tuple[list[dict[str, Any]], Counter[str]]:
     """Measure all reports with independent shape candidates, then convert.
 
@@ -568,11 +595,16 @@ def measure_shape_first_v2(
             continue
         stats["measured"] += 1
         step = (bottom - top) / 8.0
-        position = (float(candidate["cy"]) - top) / step
+        measured_cx, measured_cy = float(candidate["cx"]), float(candidate["cy"])
+        centroid_refined = False
+        if refine_normal_centroid:
+            measured_cx, measured_cy, centroid_refined = refine_normal_core_center(candidate)
+        position = (measured_cy - top) / step
         rounded = int(round(position))
         base.update(
-            cx=float(candidate["cx"]),
-            cy=float(candidate["cy"]),
+            cx=measured_cx,
+            cy=measured_cy,
+            centroid_refined=centroid_refined,
             kind=candidate["kind"],
             candidate_id=candidate["id"],
             matched_cost=item["matched_cost"],
