@@ -1,0 +1,2396 @@
+{
+ "views": [
+  {
+   "measure": 1,
+   "part": 1,
+   "view_id": "m01-a01",
+   "x_centre": 470.38,
+   "target_candidate_ids": [
+    "H3",
+    "H4",
+    "H5",
+    "H6"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    355,
+    585
+   ],
+   "width": 230,
+   "height": 496,
+   "image_width": 954,
+   "image_height": 496,
+   "prompt_sha256": "04f36b766472d5a48090d0d930bbb18266fc07c166cca693cbd07995c74f2a34",
+   "image_sha256": "923fa8ca94ad955ca6efc452d501840c87a80d67c874236f35f2ccbdd304ba3d",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m01-a01.json",
+   "response_sha256": "2ac50078dd1c1647b55fede083b9caa916bd6141c69d57c2e6f23b6bcacaf20d",
+   "notes": [
+    {
+     "x": 0.58,
+     "y": 0.26,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.52,
+     "y": 0.46,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.5,
+     "y": 0.62,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.48,
+     "y": 0.76,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "H4",
+     "cx": 469.75921658986175,
+     "cy": 129.58294930875576,
+     "models_local": {
+      "x": 0.5119496855345912,
+      "y": 0.26,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H3",
+     "cx": 468.8575268817204,
+     "cy": 224.3561827956989,
+     "models_local": {
+      "x": 0.49748427672955975,
+      "y": 0.46,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H5",
+     "cx": 471.3604098060739,
+     "cy": 317.21258690084153,
+     "models_local": {
+      "x": 0.49266247379454925,
+      "y": 0.62,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H6",
+     "cx": 471.54052936310995,
+     "cy": 391.4028122415219,
+     "models_local": {
+      "x": 0.48784067085953875,
+      "y": 0.76,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 215,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 97,
+    "service_tier": "standard"
+   },
+   "latency_s": 1.68
+  },
+  {
+   "measure": 1,
+   "part": 2,
+   "view_id": "m01-a02",
+   "x_centre": 799.0,
+   "target_candidate_ids": [
+    "F3",
+    "F0",
+    "F2",
+    "F1"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    684,
+    914
+   ],
+   "width": 230,
+   "height": 496,
+   "image_width": 954,
+   "image_height": 496,
+   "prompt_sha256": "04f36b766472d5a48090d0d930bbb18266fc07c166cca693cbd07995c74f2a34",
+   "image_sha256": "c4516b859781178add184c4417835b4d815ce2af3f7806cc35c802994f6e2183",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m01-a02.json",
+   "response_sha256": "9cd9e679b80e40fdc1f274216b25dbbf7e8107e4b59e1dd9c42d67c1095d8cc2",
+   "notes": [
+    {
+     "x": 0.51,
+     "y": 0.28,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.51,
+     "y": 0.45,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.51,
+     "y": 0.65,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.51,
+     "y": 0.76,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F1",
+     "cx": 803.0,
+     "cy": 129.0,
+     "models_local": {
+      "x": 0.839937106918239,
+      "y": 0.28,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F3",
+     "cx": 796.0,
+     "cy": 224.0,
+     "models_local": {
+      "x": 0.839937106918239,
+      "y": 0.45,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F0",
+     "cx": 796.0,
+     "cy": 321.0,
+     "models_local": {
+      "x": 0.839937106918239,
+      "y": 0.65,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F2",
+     "cx": 801.0,
+     "cy": 388.0,
+     "models_local": {
+      "x": 0.839937106918239,
+      "y": 0.76,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 215,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 97,
+    "service_tier": "standard"
+   },
+   "latency_s": 1.596
+  },
+  {
+   "measure": 2,
+   "part": 1,
+   "view_id": "m02-a01",
+   "x_centre": 175.32,
+   "target_candidate_ids": [
+    "F1",
+    "H0",
+    "H1",
+    "H2"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": [
+     "flat",
+     "natural"
+    ]
+   },
+   "window": [
+    60,
+    290
+   ],
+   "width": 230,
+   "height": 496,
+   "image_width": 758,
+   "image_height": 496,
+   "prompt_sha256": "b4f338e4ccf7f384580c5c66ccdbe897e92ceeb91785f2f6a13c5e157c9be762",
+   "image_sha256": "4ae336f2808ff543b815ded5b585e8c07e832f36f82e35dd0a26085122b6ff2a",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m02-a01.json",
+   "response_sha256": "774e8caa8c3f1a42967700e1bf479282e4ef8a149271fcd3fa563745925d037c",
+   "notes": [
+    {
+     "x": 0.56,
+     "y": 0.28,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.56,
+     "y": 0.42,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.56,
+     "y": 0.7,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.56,
+     "y": 0.81,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F1",
+     "cx": 172.0,
+     "cy": 132.0,
+     "models_local": {
+      "x": 0.2490765171503958,
+      "y": 0.28,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H0",
+     "cx": 176.01564245810056,
+     "cy": 203.75828677839849,
+     "models_local": {
+      "x": 0.2490765171503958,
+      "y": 0.42,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H2",
+     "cx": 176.9589578872234,
+     "cy": 316.29014989293364,
+     "models_local": {
+      "x": 0.2490765171503958,
+      "y": 0.7,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H1",
+     "cx": 176.31410256410257,
+     "cy": 373.01638176638176,
+     "models_local": {
+      "x": 0.2490765171503958,
+      "y": 0.81,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 215,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 97,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.499
+  },
+  {
+   "measure": 3,
+   "part": 1,
+   "view_id": "m03-a01",
+   "x_centre": 197.65,
+   "target_candidate_ids": [
+    "F3",
+    "H0",
+    "H1",
+    "H2"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    83,
+    313
+   ],
+   "width": 230,
+   "height": 496,
+   "image_width": 769,
+   "image_height": 496,
+   "prompt_sha256": "5401ec2c60e1c4d73bab6824c4f3c28b819884a460dc54d5f7182c7d295cb418",
+   "image_sha256": "2ae56e20fb4db15214d0aa04cd55f28d83776fbd0612dd1f61dd9132b4f70886",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m03-a01.json",
+   "response_sha256": "c8d916ef6faf2580607b5921ee00b706287e9cde9991d117645090a2c9be2cfd",
+   "notes": [
+    {
+     "x": 0.36,
+     "y": 0.27,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.51,
+     "y": 0.36,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.51,
+     "y": 0.54,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.48,
+     "y": 0.71,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F3",
+     "cx": 197.0,
+     "cy": 109.0,
+     "models_local": {
+      "x": 0.21560468140442135,
+      "y": 0.27,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H1",
+     "cx": 197.78923476005187,
+     "cy": 184.92477302204927,
+     "models_local": {
+      "x": 0.2604681404421327,
+      "y": 0.36,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H2",
+     "cx": 198.44544906570223,
+     "cy": 259.7456298975286,
+     "models_local": {
+      "x": 0.2604681404421327,
+      "y": 0.54,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H0",
+     "cx": 197.35917602996253,
+     "cy": 353.8827715355805,
+     "models_local": {
+      "x": 0.25149544863459034,
+      "y": 0.71,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 215,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 97,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.563
+  },
+  {
+   "measure": 4,
+   "part": 1,
+   "view_id": "m04-a01",
+   "x_centre": 123.95,
+   "target_candidate_ids": [
+    "F2",
+    "H0",
+    "H1",
+    "H2"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    9,
+    239
+   ],
+   "width": 230,
+   "height": 625,
+   "image_width": 806,
+   "image_height": 625,
+   "prompt_sha256": "0bfca6b09f5dbb81bdd0fd59ce2f83e333cc96000ff9c3f23e1e53a443a8c5a5",
+   "image_sha256": "b58dc3b774b2844511b87f1ea420df55acbd7bbe4ac46a08ac9518207fcd83e4",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m04-a01.json",
+   "response_sha256": "19075c5c2becd7f4812c1a366c863926bce6afd60b564e505e204e3c0ce38994",
+   "notes": [
+    {
+     "x": 0.55,
+     "y": 0.31,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.55,
+     "y": 0.51,
+     "accidental": "natural",
+     "uncertain": false
+    },
+    {
+     "x": 0.55,
+     "y": 0.65,
+     "accidental": "natural",
+     "uncertain": false
+    },
+    {
+     "x": 0.55,
+     "y": 0.79,
+     "accidental": "natural",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F2",
+     "cx": 121.0,
+     "cy": 186.0,
+     "models_local": {
+      "x": 0.16811414392059554,
+      "y": 0.31,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H0",
+     "cx": 124.84740259740259,
+     "cy": 294.82142857142856,
+     "models_local": {
+      "x": 0.16811414392059554,
+      "y": 0.51,
+      "accidental": "natural",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H1",
+     "cx": 124.85501858736059,
+     "cy": 389.0768277571251,
+     "models_local": {
+      "x": 0.16811414392059554,
+      "y": 0.65,
+      "accidental": "natural",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H2",
+     "cx": 125.09633911368016,
+     "cy": 464.2382787411688,
+     "models_local": {
+      "x": 0.16811414392059554,
+      "y": 0.79,
+      "accidental": "natural",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 223,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 97,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.539
+  },
+  {
+   "measure": 5,
+   "part": 1,
+   "view_id": "m05-a01",
+   "x_centre": 104.81,
+   "target_candidate_ids": [
+    "H0",
+    "H1",
+    "H2"
+   ],
+   "trigger": {
+    "stacked_note_count": 3,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    0,
+    220
+   ],
+   "width": 220,
+   "height": 496,
+   "image_width": 689,
+   "image_height": 496,
+   "prompt_sha256": "20794c6deef4c7c757647bdf5c201d88f99534ab78443c6895ea43ff9e22694d",
+   "image_sha256": "6e34bc84588372163fe47299c65b3a2f5a867210cc702ee24419816ed8a50d1b",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m05-a01.json",
+   "response_sha256": "82f2449cd92ba97c4b34b26c38b3c2c11ca70699766d0a14ef1739c973929a05",
+   "notes": [
+    {
+     "x": 0.54,
+     "y": 0.23,
+     "accidental": "natural",
+     "uncertain": false
+    },
+    {
+     "x": 0.55,
+     "y": 0.36,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "H0",
+     "cx": 104.59259259259258,
+     "cy": 110.75523349436394,
+     "models_local": {
+      "x": 0.17242380261248189,
+      "y": 0.23,
+      "accidental": "natural",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H2",
+     "cx": 105.20483820295318,
+     "cy": 203.88878416588125,
+     "models_local": {
+      "x": 0.1756168359941945,
+      "y": 0.36,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 53,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.586
+  },
+  {
+   "measure": 6,
+   "part": 1,
+   "view_id": "m06-a01",
+   "x_centre": 395.51,
+   "target_candidate_ids": [
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "trigger": {
+    "stacked_note_count": 3,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    281,
+    511
+   ],
+   "width": 230,
+   "height": 448,
+   "image_width": 951,
+   "image_height": 448,
+   "prompt_sha256": "15e3178b60996a17233066b4c1f8a572a7c8e620d15eaad39418d547a10c91bb",
+   "image_sha256": "db34fcf33683fdc0d58f5e8602fa84670cc6873555f932e607bb2e63d15fce23",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m06-a01.json",
+   "response_sha256": "a5d91cf51c03444c0e85f16f0a14bafd678504ada15d3f70dbeae9e1b15d6655",
+   "notes": [
+    {
+     "x": 0.52,
+     "y": 0.24,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.45,
+     "y": 0.42,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "H4",
+     "cx": 395.6715210355987,
+     "cy": 108.94498381877023,
+     "models_local": {
+      "x": 0.42124079915878027,
+      "y": 0.24,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H3",
+     "cx": 395.5992873339812,
+     "cy": 204.12989957887916,
+     "models_local": {
+      "x": 0.4043112513144059,
+      "y": 0.42,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 234,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 53,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.427
+  },
+  {
+   "measure": 7,
+   "part": 1,
+   "view_id": "m07-a01",
+   "x_centre": 209.67,
+   "target_candidate_ids": [
+    "H0",
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    95,
+    325
+   ],
+   "width": 230,
+   "height": 518,
+   "image_width": 523,
+   "image_height": 518,
+   "prompt_sha256": "79d704ded0129166bd16d39b29837fe58e8cb7f7aeececd164fd2a367fb94fef",
+   "image_sha256": "28f980833cb750cfde41a55c3376f04123b8fb93ae6e24f8a16ec2c23829a9e1",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m07-a01.json",
+   "response_sha256": "49dc489921707a705b35a19da7930e9ccd8eba395a27354c2f196ae44bfd0242",
+   "notes": [
+    {
+     "x": 0.53,
+     "y": 0.34,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.52,
+     "y": 0.49,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.48,
+     "y": 0.64,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "H0",
+     "cx": 209.5793450881612,
+     "cy": 158.71284634760704,
+     "models_local": {
+      "x": 0.41472275334608033,
+      "y": 0.34,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H1",
+     "cx": 209.645,
+     "cy": 254.575,
+     "models_local": {
+      "x": 0.41032504780114726,
+      "y": 0.49,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H3",
+     "cx": 209.7457396046353,
+     "cy": 328.947511929107,
+     "models_local": {
+      "x": 0.39273422562141486,
+      "y": 0.64,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 75,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.439
+  },
+  {
+   "measure": 8,
+   "part": 1,
+   "view_id": "m08-a01",
+   "x_centre": 121.87,
+   "target_candidate_ids": [
+    "H0",
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": [
+     "sharp"
+    ]
+   },
+   "window": [
+    7,
+    237
+   ],
+   "width": 230,
+   "height": 519,
+   "image_width": 506,
+   "image_height": 519,
+   "prompt_sha256": "ce1a93d2d3b0ce2f6936eeb8d912a7466183bbeae08702628b1b51ea28560904",
+   "image_sha256": "63e46b27c6df723a4b3d61b1de97c9b8305af584539637d45146ddb44a6251d1",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m08-a01.json",
+   "response_sha256": "fb2454ac5731eba69d00d077c1871105465754fbfb16b2bf1267c318363c867f",
+   "notes": [
+    {
+     "x": 0.58,
+     "y": 0.31,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.53,
+     "y": 0.5,
+     "accidental": "sharp",
+     "uncertain": false
+    },
+    {
+     "x": 0.5,
+     "y": 0.67,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.52,
+     "y": 0.82,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "H1",
+     "cx": 121.58051689860835,
+     "cy": 159.87574552683895,
+     "models_local": {
+      "x": 0.27747035573122525,
+      "y": 0.31,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H0",
+     "cx": 121.50421000495294,
+     "cy": 255.3481921743437,
+     "models_local": {
+      "x": 0.2547430830039526,
+      "y": 0.5,
+      "accidental": "sharp",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H2",
+     "cx": 122.18333333333334,
+     "cy": 349.1781045751634,
+     "models_local": {
+      "x": 0.24110671936758893,
+      "y": 0.67,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H3",
+     "cx": 122.20345879959308,
+     "cy": 423.861987114276,
+     "models_local": {
+      "x": 0.250197628458498,
+      "y": 0.82,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 97,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.52
+  },
+  {
+   "measure": 9,
+   "part": 1,
+   "view_id": "m09-a01",
+   "x_centre": 73.82,
+   "target_candidate_ids": [
+    "F0",
+    "H0",
+    "H1"
+   ],
+   "trigger": {
+    "stacked_note_count": 3,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    0,
+    189
+   ],
+   "width": 189,
+   "height": 448,
+   "image_width": 684,
+   "image_height": 448,
+   "prompt_sha256": "54a9fda44d46b27c2a293ae7d59d12a08bdb781808f95a5091767a6d03fd649c",
+   "image_sha256": "9e794b85645233f311034f3bc431033e52baf1bd51266b9b5e767768820e057f",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m09-a01.json",
+   "response_sha256": "d2527e7fa4ce8c96d43ac3d0fa7e256837597cd332a8944a7fd6b5fa15a37371",
+   "notes": [
+    {
+     "x": 0.43,
+     "y": 0.22,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F0",
+     "cx": 71.0,
+     "cy": 94.0,
+     "models_local": {
+      "x": 0.11881578947368421,
+      "y": 0.22,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.465
+  },
+  {
+   "measure": 10,
+   "part": 1,
+   "view_id": "m10-a01",
+   "x_centre": 77.61,
+   "target_candidate_ids": [
+    "F0",
+    "H0",
+    "H1"
+   ],
+   "trigger": {
+    "stacked_note_count": 3,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    0,
+    193
+   ],
+   "width": 193,
+   "height": 448,
+   "image_width": 648,
+   "image_height": 448,
+   "prompt_sha256": "fe1409f3b5d360aca52b1915ee6f8f0a890f7fc83ce35648c93e2c4c60a8793a",
+   "image_sha256": "063ecf5c6df4ccb30a4c10d221036006743340cbf923f1c776ff094c2a00070c",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m10-a01.json",
+   "response_sha256": "98d6687708e73ab2eb225866366c53e8c10ee5257ab05751b7ede5aa38851f93",
+   "notes": [
+    {
+     "x": 0.33,
+     "y": 0.12,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F0",
+     "cx": 75.0,
+     "cy": 58.0,
+     "models_local": {
+      "x": 0.09828703703703705,
+      "y": 0.12,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.521
+  },
+  {
+   "measure": 10,
+   "part": 2,
+   "view_id": "m10-a02",
+   "x_centre": 376.61,
+   "target_candidate_ids": [
+    "F3",
+    "H2",
+    "H3"
+   ],
+   "trigger": {
+    "stacked_note_count": 3,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    262,
+    492
+   ],
+   "width": 230,
+   "height": 448,
+   "image_width": 648,
+   "image_height": 448,
+   "prompt_sha256": "84f32f1aeada000fe675f981a8cb7a5c7754e5fef3eab94e0a029c61b7a1fc84",
+   "image_sha256": "8d7de7db7818434e151f8151aabb2d4d773d3eb645888e7387791e4d352a489f",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m10-a02.json",
+   "response_sha256": "8f1c59ef8c0fafa97904a76d1eabfdf9690a158e045e672f99ad6ea28f321c2b",
+   "notes": [
+    {
+     "x": 0.51,
+     "y": 0.22,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F3",
+     "cx": 374.0,
+     "cy": 94.0,
+     "models_local": {
+      "x": 0.5853395061728395,
+      "y": 0.22,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 234,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.391
+  },
+  {
+   "measure": 12,
+   "part": 1,
+   "view_id": "m12-a01",
+   "x_centre": 349.73,
+   "target_candidate_ids": [
+    "F3",
+    "H3",
+    "H4"
+   ],
+   "trigger": {
+    "stacked_note_count": 3,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    235,
+    465
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 1011,
+   "image_height": 499,
+   "prompt_sha256": "22541f4d73ce2412308d3f50f8c245563fc512b6b6e30a86b1efedbba858cd78",
+   "image_sha256": "717bd5827a6ef372f5646fa1084d50a73d92bc25bee6935ec11a99dea9714b55",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m12-a01.json",
+   "response_sha256": "670990cb0976fc56f64d63977e4ea8a5de8935ca276bca03e48190b614886647",
+   "notes": [
+    {
+     "x": 0.51,
+     "y": 0.14,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.53,
+     "y": 0.31,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.54,
+     "y": 0.48,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F3",
+     "cx": 349.0,
+     "cy": 73.0,
+     "models_local": {
+      "x": 0.3484668644906034,
+      "y": 0.14,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H4",
+     "cx": 350.15235065394126,
+     "cy": 167.63308589607635,
+     "models_local": {
+      "x": 0.3530168150346192,
+      "y": 0.31,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H3",
+     "cx": 350.04324324324324,
+     "cy": 243.5434234234234,
+     "models_local": {
+      "x": 0.3552917903066271,
+      "y": 0.48,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 75,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.676
+  },
+  {
+   "measure": 12,
+   "part": 2,
+   "view_id": "m12-a02",
+   "x_centre": 688.49,
+   "target_candidate_ids": [
+    "H5",
+    "H6"
+   ],
+   "trigger": {
+    "stacked_note_count": 2,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    573,
+    803
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 1011,
+   "image_height": 499,
+   "prompt_sha256": "22541f4d73ce2412308d3f50f8c245563fc512b6b6e30a86b1efedbba858cd78",
+   "image_sha256": "c0ced2d3a5b0dd2e753e283609fe68674055f73ddee0f01e132ada68f37bc3b7",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m12-a02.json",
+   "response_sha256": "254010e83f7b784281cef7a21988788cd297b112815efeb7d37bd58764b24645",
+   "notes": [
+    {
+     "x": 0.53,
+     "y": 0.05,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.53,
+     "y": 0.27,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.53,
+     "y": 0.45,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "H6",
+     "cx": 688.7084233261339,
+     "cy": 34.223902087832975,
+     "models_local": {
+      "x": 0.6873392680514342,
+      "y": 0.05,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H5",
+     "cx": 688.2774832096146,
+     "cy": 129.5125486037469,
+     "models_local": {
+      "x": 0.6873392680514342,
+      "y": 0.27,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F1",
+     "cx": 705.0,
+     "cy": 203.0,
+     "models_local": {
+      "x": 0.6873392680514342,
+      "y": 0.45,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 75,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.508
+  },
+  {
+   "measure": 12,
+   "part": 3,
+   "view_id": "m12-a03",
+   "x_centre": 857.0,
+   "target_candidate_ids": [
+    "F0"
+   ],
+   "trigger": {
+    "stacked_note_count": 1,
+    "reported_nondefault_accidentals": [
+     "sharp"
+    ]
+   },
+   "window": [
+    742,
+    972
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 1011,
+   "image_height": 499,
+   "prompt_sha256": "22541f4d73ce2412308d3f50f8c245563fc512b6b6e30a86b1efedbba858cd78",
+   "image_sha256": "df5c76236aee29c7764a738692611069e83ef4cfd4c73f556ccd61f9a66e4ceb",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m12-a03.json",
+   "response_sha256": "559f2f221b16af2e14bc97b2f4ccf540cbd5346b9f7e935f6ec9a7c8e54d94ce",
+   "notes": [
+    {
+     "x": 0.5,
+     "y": 0.37,
+     "accidental": "sharp",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F0",
+     "cx": 857.0,
+     "cy": 208.0,
+     "models_local": {
+      "x": 0.847675568743818,
+      "y": 0.37,
+      "accidental": "sharp",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.511
+  },
+  {
+   "measure": 13,
+   "part": 1,
+   "view_id": "m13-a01",
+   "x_centre": 70.13,
+   "target_candidate_ids": [
+    "F2",
+    "H0",
+    "H1"
+   ],
+   "trigger": {
+    "stacked_note_count": 3,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    0,
+    185
+   ],
+   "width": 185,
+   "height": 499,
+   "image_width": 727,
+   "image_height": 499,
+   "prompt_sha256": "9f822af31d1aca7d50eaf0122ea4f59e85f3e7d8a83ba405e0cad3d7ce8f0541",
+   "image_sha256": "986cc2c8edf6a3a396e48885ade231499eda4603f7d7f4b2aee4e7a0c7eb0743",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m13-a01.json",
+   "response_sha256": "e2067e5d703a77cb73e119219304eade43c3e96b1069b98326abc52f7380fb52",
+   "notes": [
+    {
+     "x": 0.24,
+     "y": 0.22,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F2",
+     "cx": 67.0,
+     "cy": 114.0,
+     "models_local": {
+      "x": 0.06107290233837689,
+      "y": 0.22,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 223,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.528
+  },
+  {
+   "measure": 13,
+   "part": 2,
+   "view_id": "m13-a02",
+   "x_centre": 411.5,
+   "target_candidate_ids": [
+    "F0",
+    "F5"
+   ],
+   "trigger": {
+    "stacked_note_count": 2,
+    "reported_nondefault_accidentals": [
+     "flat"
+    ]
+   },
+   "window": [
+    296,
+    526
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 727,
+   "image_height": 499,
+   "prompt_sha256": "9df9ddf878874f5d3b646d1c41a48dedb81c048daec4b7922cd4ffb9349139f0",
+   "image_sha256": "f3e02c53dc57b468f71e7cb36f99080fef05bd2a51f4856eae85e5c164f9735f",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m13-a02.json",
+   "response_sha256": "1ffd0b7bf50f4e096cb35bc245f3180c333ba60472d21da6c608baf357378094",
+   "notes": [
+    {
+     "x": 0.53,
+     "y": 0.19,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.49,
+     "y": 0.37,
+     "accidental": "flat",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F0",
+     "cx": 410.0,
+     "cy": 94.0,
+     "models_local": {
+      "x": 0.574828060522696,
+      "y": 0.19,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F5",
+     "cx": 413.0,
+     "cy": 185.0,
+     "models_local": {
+      "x": 0.5621733149931224,
+      "y": 0.37,
+      "accidental": "flat",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 53,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.399
+  },
+  {
+   "measure": 13,
+   "part": 3,
+   "view_id": "m13-a03",
+   "x_centre": 580.5,
+   "target_candidate_ids": [
+    "F1",
+    "F4"
+   ],
+   "trigger": {
+    "stacked_note_count": 2,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    466,
+    696
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 727,
+   "image_height": 499,
+   "prompt_sha256": "9df9ddf878874f5d3b646d1c41a48dedb81c048daec4b7922cd4ffb9349139f0",
+   "image_sha256": "ad164593f4e65c9a0c1dfd1d2602a4e8ed70f52e9e7b679372cee96570be4a1c",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m13-a03.json",
+   "response_sha256": "78ddccb1e5fa90fadfc03f84c1d287dbd4c07ea34e836c78a56e40c9acd122d2",
+   "notes": [
+    {
+     "x": 0.53,
+     "y": 0.22,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.47,
+     "y": 0.42,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F4",
+     "cx": 581.0,
+     "cy": 109.0,
+     "models_local": {
+      "x": 0.808665749656121,
+      "y": 0.22,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F1",
+     "cx": 580.0,
+     "cy": 207.0,
+     "models_local": {
+      "x": 0.7896836313617607,
+      "y": 0.42,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 53,
+    "service_tier": "standard"
+   },
+   "latency_s": 1.162
+  },
+  {
+   "measure": 14,
+   "part": 1,
+   "view_id": "m14-a01",
+   "x_centre": 80.7,
+   "target_candidate_ids": [
+    "F4",
+    "H0",
+    "H1"
+   ],
+   "trigger": {
+    "stacked_note_count": 3,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    0,
+    196
+   ],
+   "width": 196,
+   "height": 499,
+   "image_width": 736,
+   "image_height": 499,
+   "prompt_sha256": "ab54805d106a0ae5562df85cca7fb69b40175aeb932d144cb21f055c2f83a48f",
+   "image_sha256": "80685a6dd13f81696bececaa68694aff9e6163002050a703ab7e27502c0ae833",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m14-a01.json",
+   "response_sha256": "39a1a412e52b693ef6085d7abc63af63034fbc185c9780ca08122531cb660ce2",
+   "notes": [
+    {
+     "x": 0.51,
+     "y": 0.1,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.41,
+     "y": 0.31,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.4,
+     "y": 0.46,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F4",
+     "cx": 79.0,
+     "cy": 56.0,
+     "models_local": {
+      "x": 0.13581521739130437,
+      "y": 0.1,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H0",
+     "cx": 81.13295454545455,
+     "cy": 128.6905303030303,
+     "models_local": {
+      "x": 0.10918478260869566,
+      "y": 0.31,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H1",
+     "cx": 81.96248462484624,
+     "cy": 223.09471094710946,
+     "models_local": {
+      "x": 0.10652173913043479,
+      "y": 0.46,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 235,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 75,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.597
+  },
+  {
+   "measure": 14,
+   "part": 2,
+   "view_id": "m14-a02",
+   "x_centre": 419.67,
+   "target_candidate_ids": [
+    "F5",
+    "F7",
+    "F0"
+   ],
+   "trigger": {
+    "stacked_note_count": 3,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    305,
+    535
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 736,
+   "image_height": 499,
+   "prompt_sha256": "ad5bfe36e166c4921b0cdc85659ae8b4289bb1c46c7c7d4a6313c9330ebff576",
+   "image_sha256": "34139317863b59ca71de5f3ffb33275365dd7ee29d0ac4d391633aea3526e646",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m14-a02.json",
+   "response_sha256": "5fd7eeef55fcca5b44638a9202374553f6d5902dfcbb37d5d25d2698ecb0bb6a",
+   "notes": [
+    {
+     "x": 0.5,
+     "y": 0.31,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.45,
+     "y": 0.61,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F5",
+     "cx": 418.0,
+     "cy": 169.0,
+     "models_local": {
+      "x": 0.5706521739130435,
+      "y": 0.31,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F7",
+     "cx": 420.0,
+     "cy": 299.0,
+     "models_local": {
+      "x": 0.5550271739130435,
+      "y": 0.61,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 53,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.466
+  },
+  {
+   "measure": 14,
+   "part": 3,
+   "view_id": "m14-a03",
+   "x_centre": 591.5,
+   "target_candidate_ids": [
+    "F8",
+    "F6",
+    "F1",
+    "F3"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    476,
+    706
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 736,
+   "image_height": 499,
+   "prompt_sha256": "ad5bfe36e166c4921b0cdc85659ae8b4289bb1c46c7c7d4a6313c9330ebff576",
+   "image_sha256": "9abdf34e00857f702dab442ca26c6fb555802fcf0d6f9136a201e01d2350dbf8",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m14-a03.json",
+   "response_sha256": "b54d68f5ff0900cb38c8cc332789e14474cfbd0b605ddc0df4647ebd5ad2f61e",
+   "notes": [
+    {
+     "x": 0.55,
+     "y": 0.16,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.52,
+     "y": 0.32,
+     "accidental": "natural",
+     "uncertain": false
+    },
+    {
+     "x": 0.52,
+     "y": 0.41,
+     "accidental": "natural",
+     "uncertain": false
+    },
+    {
+     "x": 0.45,
+     "y": 0.7,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F8",
+     "cx": 587.0,
+     "cy": 73.0,
+     "models_local": {
+      "x": 0.8186141304347826,
+      "y": 0.16,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F1",
+     "cx": 592.0,
+     "cy": 172.0,
+     "models_local": {
+      "x": 0.8092391304347827,
+      "y": 0.32,
+      "accidental": "natural",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F3",
+     "cx": 596.0,
+     "cy": 197.0,
+     "models_local": {
+      "x": 0.8092391304347827,
+      "y": 0.41,
+      "accidental": "natural",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "F6",
+     "cx": 591.0,
+     "cy": 374.0,
+     "models_local": {
+      "x": 0.7873641304347826,
+      "y": 0.7,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 97,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.567
+  },
+  {
+   "measure": 15,
+   "part": 1,
+   "view_id": "m15-a01",
+   "x_centre": 78.47,
+   "target_candidate_ids": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    0,
+    193
+   ],
+   "width": 193,
+   "height": 499,
+   "image_width": 612,
+   "image_height": 499,
+   "prompt_sha256": "1fc41aac5c2dd3ee7003274a9adfa52b820f17899949228c2540cc4aa0948c3e",
+   "image_sha256": "a5716ec6d284c1c408d85ed569bd7d0e79f54cf45b0633b5188f5edad9fe4cb8",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m15-a01.json",
+   "response_sha256": "00ecd7359e44b59dd8d4d62bbd813bb14a3a70a8832dc7bb3c65fbae33065ade",
+   "notes": [
+    {
+     "x": 0.52,
+     "y": 0.23,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.52,
+     "y": 0.32,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.52,
+     "y": 0.42,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.47,
+     "y": 0.69,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "H3",
+     "cx": 78.81448632668143,
+     "cy": 91.19068736141907,
+     "models_local": {
+      "x": 0.16398692810457516,
+      "y": 0.23,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H2",
+     "cx": 78.55625,
+     "cy": 129.1638888888889,
+     "models_local": {
+      "x": 0.16398692810457516,
+      "y": 0.32,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H1",
+     "cx": 77.45427196149217,
+     "cy": 186.71901323706376,
+     "models_local": {
+      "x": 0.16398692810457516,
+      "y": 0.42,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H4",
+     "cx": 79.06613149847094,
+     "cy": 318.2400611620795,
+     "models_local": {
+      "x": 0.148218954248366,
+      "y": 0.69,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 235,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 97,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.501
+  },
+  {
+   "measure": 15,
+   "part": 2,
+   "view_id": "m15-a02",
+   "x_centre": 358.08,
+   "target_candidate_ids": [
+    "H5",
+    "H6",
+    "H7",
+    "H8"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    243,
+    473
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 612,
+   "image_height": 499,
+   "prompt_sha256": "eb4b0f312ae23130faced0405c59d828ff74068faeb0b0af12e1f38bacdd1f8e",
+   "image_sha256": "e1366c8f496d4b5f6cbf669c06b8503adb8ec33620b6171030c1ea8f1c1a4014",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m15-a02.json",
+   "response_sha256": "9003a4b4e15a102727d4851fc635cb20300a1e388fcd5ebba3ce978b7c65e78a",
+   "notes": [
+    {
+     "x": 0.62,
+     "y": 0.25,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.47,
+     "y": 0.85,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "H6",
+     "cx": 357.8084388185654,
+     "cy": 109.71054852320674,
+     "models_local": {
+      "x": 0.6300653594771242,
+      "y": 0.25,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H8",
+     "cx": 359.65946724262056,
+     "cy": 448.26061915046796,
+     "models_local": {
+      "x": 0.5736928104575164,
+      "y": 0.85,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 53,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.475
+  },
+  {
+   "measure": 16,
+   "part": 1,
+   "view_id": "m16-a01",
+   "x_centre": 79.55,
+   "target_candidate_ids": [
+    "H0",
+    "H1",
+    "H2",
+    "H3"
+   ],
+   "trigger": {
+    "stacked_note_count": 4,
+    "reported_nondefault_accidentals": []
+   },
+   "window": [
+    0,
+    195
+   ],
+   "width": 195,
+   "height": 499,
+   "image_width": 782,
+   "image_height": 499,
+   "prompt_sha256": "e89b34b402448127026c9e22298881dfab0137d3465022ca376613df1eb1a763",
+   "image_sha256": "329740bd525e3361ad64b7255c21a41bbae33135278be7a034c1e82cafac504e",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m16-a01.json",
+   "response_sha256": "f11c80a0b8f14658426d8db7e4cd0e3a3c1ec7d79ceed6d0fedf299259fb4106",
+   "notes": [
+    {
+     "x": 0.45,
+     "y": 0.25,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.45,
+     "y": 0.4,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.42,
+     "y": 0.48,
+     "accidental": "none",
+     "uncertain": false
+    },
+    {
+     "x": 0.42,
+     "y": 0.78,
+     "accidental": "none",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "H0",
+     "cx": 79.16173361522199,
+     "cy": 129.60218463706835,
+     "models_local": {
+      "x": 0.11221227621483376,
+      "y": 0.25,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H2",
+     "cx": 79.55285714285715,
+     "cy": 186.3490476190476,
+     "models_local": {
+      "x": 0.11221227621483376,
+      "y": 0.4,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H1",
+     "cx": 79.49030303030302,
+     "cy": 224.08060606060604,
+     "models_local": {
+      "x": 0.1047314578005115,
+      "y": 0.48,
+      "accidental": "none",
+      "uncertain": false
+     }
+    },
+    {
+     "candidate_id": "H3",
+     "cx": 79.98956002982848,
+     "cy": 394.00111856823264,
+     "models_local": {
+      "x": 0.1047314578005115,
+      "y": 0.78,
+      "accidental": "none",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 235,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 97,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.57
+  },
+  {
+   "measure": 17,
+   "part": 1,
+   "view_id": "m17-a01",
+   "x_centre": 891.0,
+   "target_candidate_ids": [
+    "F1"
+   ],
+   "trigger": {
+    "stacked_note_count": 1,
+    "reported_nondefault_accidentals": [
+     "flat"
+    ]
+   },
+   "window": [
+    776,
+    1006
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 1286,
+   "image_height": 499,
+   "prompt_sha256": "08d2e1cb3e5172c0d9d13854e1d259d46bab1e855c9420bf1274de27e71a03c5",
+   "image_sha256": "3033c41527c2d1152ea874d7630662adbe7382bd4f7e0497b932ccf5415b3519",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m17-a01.json",
+   "response_sha256": "9408e5fc51c88e26dc972ab178e276b6448a51074926d073283d934c7b543cb1",
+   "notes": [
+    {
+     "x": 0.51,
+     "y": 0.33,
+     "accidental": "flat",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F1",
+     "cx": 891.0,
+     "cy": 162.0,
+     "models_local": {
+      "x": 0.6946345256609642,
+      "y": 0.33,
+      "accidental": "flat",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.62
+  },
+  {
+   "measure": 17,
+   "part": 2,
+   "view_id": "m17-a02",
+   "x_centre": 1031.0,
+   "target_candidate_ids": [
+    "F2"
+   ],
+   "trigger": {
+    "stacked_note_count": 1,
+    "reported_nondefault_accidentals": [
+     "natural"
+    ]
+   },
+   "window": [
+    916,
+    1146
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 1286,
+   "image_height": 499,
+   "prompt_sha256": "08d2e1cb3e5172c0d9d13854e1d259d46bab1e855c9420bf1274de27e71a03c5",
+   "image_sha256": "33f37f5c7310296e40a6f3543adddbe556b0245760d999383824390211d2d3c0",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m17-a02.json",
+   "response_sha256": "c5b9c969418ecd461bf999bbc434b3febbd248dc9c855f5998d7af5d48f575ec",
+   "notes": [
+    {
+     "x": 0.47,
+     "y": 0.39,
+     "accidental": "natural",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F2",
+     "cx": 1031.0,
+     "cy": 202.0,
+     "models_local": {
+      "x": 0.7963452566096423,
+      "y": 0.39,
+      "accidental": "natural",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.417
+  },
+  {
+   "measure": 18,
+   "part": 1,
+   "view_id": "m18-a01",
+   "x_centre": 116.0,
+   "target_candidate_ids": [
+    "F3"
+   ],
+   "trigger": {
+    "stacked_note_count": 1,
+    "reported_nondefault_accidentals": [
+     "flat"
+    ]
+   },
+   "window": [
+    1,
+    231
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 914,
+   "image_height": 499,
+   "prompt_sha256": "35ea691bb0739e7a213b3b32675a831457b8a6a8bc1c7919ea291e1088c6c8ce",
+   "image_sha256": "03d6f6411016a8f86a35de3d786d3ac3d9d77be3420951a21b9eb0f8526aa9de",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m18-a01.json",
+   "response_sha256": "4f171f3310ac9097eefed7e8fe8b418e89680fa6056cf4e1f98dd58c2167ef2b",
+   "notes": [
+    {
+     "x": 0.54,
+     "y": 0.47,
+     "accidental": "flat",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F3",
+     "cx": 116.0,
+     "cy": 221.0,
+     "models_local": {
+      "x": 0.13698030634573305,
+      "y": 0.47,
+      "accidental": "flat",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.382
+  },
+  {
+   "measure": 19,
+   "part": 1,
+   "view_id": "m19-a01",
+   "x_centre": 116.0,
+   "target_candidate_ids": [
+    "F1"
+   ],
+   "trigger": {
+    "stacked_note_count": 1,
+    "reported_nondefault_accidentals": [
+     "natural"
+    ]
+   },
+   "window": [
+    1,
+    231
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 1021,
+   "image_height": 499,
+   "prompt_sha256": "c0c3563f0df11a74df1b1df4273e1aa12526685520c2a983a2358bcad6e444f1",
+   "image_sha256": "92c5afffa90a4f2561298db8d43b8672440718829c04b3d3c08d05ad14f56ab0",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m19-a01.json",
+   "response_sha256": "0682eced4a292ed5c12bb6768576a7d063a6364d0a74e6688cb8b3e7766be378",
+   "notes": [
+    {
+     "x": 0.53,
+     "y": 0.64,
+     "accidental": "natural",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F1",
+     "cx": 116.0,
+     "cy": 281.0,
+     "models_local": {
+      "x": 0.12037218413320275,
+      "y": 0.64,
+      "accidental": "natural",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.478
+  },
+  {
+   "measure": 19,
+   "part": 2,
+   "view_id": "m19-a02",
+   "x_centre": 427.0,
+   "target_candidate_ids": [
+    "F4"
+   ],
+   "trigger": {
+    "stacked_note_count": 1,
+    "reported_nondefault_accidentals": [
+     "flat"
+    ]
+   },
+   "window": [
+    312,
+    542
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 1021,
+   "image_height": 499,
+   "prompt_sha256": "c0c3563f0df11a74df1b1df4273e1aa12526685520c2a983a2358bcad6e444f1",
+   "image_sha256": "4132bbbb94920778c20731e8e4ef7da2f8d4fb61b513c467b5a36b720b64d34c",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m19-a02.json",
+   "response_sha256": "a887dfbdf3f3b7fb6f516fd06bc154ae2e9861cf2068fcafd39a1babedfbe0ba",
+   "notes": [
+    {
+     "x": 0.34,
+     "y": 0.6,
+     "accidental": "flat",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F4",
+     "cx": 427.0,
+     "cy": 298.0,
+     "models_local": {
+      "x": 0.3821743388834476,
+      "y": 0.6,
+      "accidental": "flat",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.508
+  },
+  {
+   "measure": 19,
+   "part": 3,
+   "view_id": "m19-a03",
+   "x_centre": 736.0,
+   "target_candidate_ids": [
+    "F2"
+   ],
+   "trigger": {
+    "stacked_note_count": 1,
+    "reported_nondefault_accidentals": [
+     "sharp"
+    ]
+   },
+   "window": [
+    621,
+    851
+   ],
+   "width": 230,
+   "height": 499,
+   "image_width": 1021,
+   "image_height": 499,
+   "prompt_sha256": "c0c3563f0df11a74df1b1df4273e1aa12526685520c2a983a2358bcad6e444f1",
+   "image_sha256": "6830a258e8a1039d1dae830365f18d00a0b5e8e4300d5dd77070f92c45378862",
+   "response_file": "docs/quality/evidence/R213/observation-first-p01-off-r10/responses/m19-a03.json",
+   "response_sha256": "c0a4d6755b00c99c899a55ca0b5187cac33f3ed55f623f917a512b80b98711c7",
+   "notes": [
+    {
+     "x": 0.52,
+     "y": 0.58,
+     "accidental": "sharp",
+     "uncertain": false
+    }
+   ],
+   "mapped": [
+    {
+     "candidate_id": "F2",
+     "cx": 736.0,
+     "cy": 284.0,
+     "models_local": {
+      "x": 0.7253672869735553,
+      "y": 0.58,
+      "accidental": "sharp",
+      "uncertain": false
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 225,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 256,
+    "output_tokens": 31,
+    "service_tier": "standard"
+   },
+   "latency_s": 2.082
+  }
+ ]
+}

@@ -1,0 +1,947 @@
+{
+ "run": "R213 observation-first p01 off round6 accidental recheck",
+ "scope": "printed pitched noteheads; local non-default/stacked-column accidental audit only",
+ "model": "deepseek-flash",
+ "thinking": "disabled",
+ "base_r5_prediction_sha256": "4fbf73a1a6134b796c5f4ac556edab9eedcc52af1fddc645cec7c58cd441224e",
+ "truth_source_sha256": "587dc0ae60f46d61d0aa839bb9bfe2e1f0c1f8b1efe8786b46b871bf970b175a",
+ "recheck_plan_sha256": "8a22cd3289e4c02c86e940d4387b50489af65dfc1e80a8ec54c7208f303b1d21",
+ "local_recheck_calls": 30,
+ "baseline_physical_summary": {
+  "truth": 219,
+  "predicted": 215,
+  "exact_matches": 213,
+  "coverage_percent": 97.26,
+  "automatic_precision_percent": 99.07,
+  "wrong_automatic_or_extra": 2,
+  "unmatched_truth": 6
+ },
+ "physical_unique_truth_summary": {
+  "truth": 219,
+  "predicted": 215,
+  "exact_matches": 212,
+  "coverage_percent": 96.8,
+  "automatic_precision_percent": 98.6,
+  "wrong_automatic_or_extra": 3,
+  "unmatched_truth": 7
+ },
+ "baseline_xml_summary": {
+  "truth": 243,
+  "predicted": 215,
+  "exact_matches": 213,
+  "coverage_percent": 87.65,
+  "automatic_precision_percent": 99.07,
+  "wrong_automatic_or_extra": 2,
+  "unmatched_truth": 30
+ },
+ "xml_truth_summary": {
+  "truth": 243,
+  "predicted": 215,
+  "exact_matches": 212,
+  "coverage_percent": 87.24,
+  "automatic_precision_percent": 98.6,
+  "wrong_automatic_or_extra": 3,
+  "unmatched_truth": 31
+ },
+ "changes": [
+  {
+   "measure": 2,
+   "candidate_id": "H0",
+   "cx": 176.01564245810056,
+   "cy": 203.75828677839849,
+   "old_accidental": "natural",
+   "new_accidental": "flat",
+   "old_pitch": "C5",
+   "new_pitch": "Cb5",
+   "view_id": "m02-a01"
+  },
+  {
+   "measure": 2,
+   "candidate_id": "H2",
+   "cx": 176.9589578872234,
+   "cy": 316.29014989293364,
+   "old_accidental": "natural",
+   "new_accidental": "none",
+   "old_pitch": "D4",
+   "new_pitch": "D4",
+   "view_id": "m02-a01"
+  },
+  {
+   "measure": 2,
+   "candidate_id": "H1",
+   "cx": 176.31410256410257,
+   "cy": 373.01638176638176,
+   "old_accidental": "flat",
+   "new_accidental": "none",
+   "old_pitch": "Ab3",
+   "new_pitch": "A3",
+   "view_id": "m02-a01"
+  },
+  {
+   "measure": 4,
+   "candidate_id": "H0",
+   "cx": 124.84740259740259,
+   "cy": 294.82142857142856,
+   "old_accidental": "none",
+   "new_accidental": "natural",
+   "old_pitch": "E5",
+   "new_pitch": "E5",
+   "view_id": "m04-a01"
+  },
+  {
+   "measure": 4,
+   "candidate_id": "H1",
+   "cx": 124.85501858736059,
+   "cy": 389.0768277571251,
+   "old_accidental": "none",
+   "new_accidental": "natural",
+   "old_pitch": "G4",
+   "new_pitch": "G4",
+   "view_id": "m04-a01"
+  },
+  {
+   "measure": 4,
+   "candidate_id": "H2",
+   "cx": 125.09633911368016,
+   "cy": 464.2382787411688,
+   "old_accidental": "none",
+   "new_accidental": "flat",
+   "old_pitch": "C4",
+   "new_pitch": "Cb4",
+   "view_id": "m04-a01"
+  },
+  {
+   "measure": 6,
+   "candidate_id": "H4",
+   "cx": 395.6715210355987,
+   "cy": 108.94498381877023,
+   "old_accidental": "none",
+   "new_accidental": "sharp",
+   "old_pitch": "A5",
+   "new_pitch": "A#5",
+   "view_id": "m06-a01"
+  },
+  {
+   "measure": 10,
+   "candidate_id": "H0",
+   "cx": 78.49684343434342,
+   "cy": 147.135101010101,
+   "old_accidental": "none",
+   "new_accidental": "flat",
+   "old_pitch": "F#5",
+   "new_pitch": "Fb5",
+   "view_id": "m10-a01"
+  },
+  {
+   "measure": 17,
+   "candidate_id": "F2",
+   "cx": 1031.0,
+   "cy": 202.0,
+   "old_accidental": "natural",
+   "new_accidental": "none",
+   "old_pitch": "C5",
+   "new_pitch": "C5",
+   "view_id": "m17-a02"
+  }
+ ],
+ "per_measure": [
+  {
+   "measure": 1,
+   "base_predicted": [
+    "B4",
+    "G5",
+    "D4",
+    "G3",
+    "B4",
+    "D4",
+    "G3",
+    "G5"
+   ],
+   "after_predicted": [
+    "B4",
+    "G5",
+    "D4",
+    "G3",
+    "B4",
+    "D4",
+    "G3",
+    "G5"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 2,
+   "base_predicted": [
+    "G5",
+    "C5",
+    "Ab3",
+    "D4",
+    "F#5",
+    "C6",
+    "B5"
+   ],
+   "after_predicted": [
+    "G5",
+    "Cb5",
+    "A3",
+    "D4",
+    "F#5",
+    "C6",
+    "B5"
+   ],
+   "changes": [
+    "H0",
+    "H2",
+    "H1"
+   ],
+   "base_score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   },
+   "after_score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "measure": 3,
+   "base_predicted": [
+    "A5",
+    "B3",
+    "D5",
+    "G4",
+    "G5",
+    "D6",
+    "D6"
+   ],
+   "after_predicted": [
+    "A5",
+    "B3",
+    "D5",
+    "G4",
+    "G5",
+    "D6",
+    "D6"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 4,
+   "base_predicted": [
+    "D6",
+    "E5",
+    "G4",
+    "C4",
+    "C6",
+    "B5",
+    "A5",
+    "F#6",
+    "E6"
+   ],
+   "after_predicted": [
+    "D6",
+    "E5",
+    "G4",
+    "Cb4",
+    "C6",
+    "B5",
+    "A5",
+    "F#6",
+    "E6"
+   ],
+   "changes": [
+    "H0",
+    "H1",
+    "H2"
+   ],
+   "base_score_physical": {
+    "predicted": 9,
+    "truth": 9,
+    "exact_matches": 9,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 9,
+    "truth": 9,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "measure": 5,
+   "base_predicted": [
+    "A5",
+    "F#5",
+    "C5",
+    "D4",
+    "D4",
+    "D4"
+   ],
+   "after_predicted": [
+    "A5",
+    "F#5",
+    "C5",
+    "D4",
+    "D4",
+    "D4"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 6,
+   "base_predicted": [
+    "F#5",
+    "C5",
+    "A5",
+    "D5",
+    "D5",
+    "D5"
+   ],
+   "after_predicted": [
+    "F#5",
+    "C5",
+    "A#5",
+    "D5",
+    "D5",
+    "D5"
+   ],
+   "changes": [
+    "H4"
+   ],
+   "base_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   },
+   "after_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 7,
+   "base_predicted": [
+    "B5",
+    "D5",
+    "G5",
+    "G4"
+   ],
+   "after_predicted": [
+    "B5",
+    "D5",
+    "G5",
+    "G4"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 4,
+    "truth": 4,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 4,
+    "truth": 4,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 8,
+   "base_predicted": [
+    "D#5",
+    "B5",
+    "F#4",
+    "B3"
+   ],
+   "after_predicted": [
+    "D#5",
+    "B5",
+    "F#4",
+    "B3"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 4,
+    "truth": 4,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 4,
+    "truth": 4,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 9,
+   "base_predicted": [
+    "B5",
+    "E5",
+    "G5",
+    "B5",
+    "D6",
+    "E6",
+    "E6"
+   ],
+   "after_predicted": [
+    "B5",
+    "E5",
+    "G5",
+    "B5",
+    "D6",
+    "E6",
+    "E6"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 10,
+   "base_predicted": [
+    "D6",
+    "F#5",
+    "B5",
+    "D6",
+    "B5",
+    "E5",
+    "G5",
+    "B5"
+   ],
+   "after_predicted": [
+    "D6",
+    "Fb5",
+    "B5",
+    "D6",
+    "B5",
+    "E5",
+    "G5",
+    "B5"
+   ],
+   "changes": [
+    "H0"
+   ],
+   "base_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "measure": 11,
+   "base_predicted": [
+    "G5",
+    "G5",
+    "A5",
+    "C6"
+   ],
+   "after_predicted": [
+    "G5",
+    "G5",
+    "A5",
+    "C6"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 4,
+    "truth": 7,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 3
+   },
+   "after_score_physical": {
+    "predicted": 4,
+    "truth": 7,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 3
+   }
+  },
+  {
+   "measure": 12,
+   "base_predicted": [
+    "C6",
+    "A4",
+    "E5",
+    "C6",
+    "G5",
+    "E6",
+    "C5",
+    "C#5"
+   ],
+   "after_predicted": [
+    "C6",
+    "A4",
+    "E5",
+    "C6",
+    "G5",
+    "E6",
+    "C5",
+    "C#5"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 13,
+   "base_predicted": [
+    "A5",
+    "F#5",
+    "D5",
+    "A5",
+    "B5",
+    "Db5",
+    "C5",
+    "A5"
+   ],
+   "after_predicted": [
+    "A5",
+    "F#5",
+    "D5",
+    "A5",
+    "B5",
+    "Db5",
+    "C5",
+    "A5"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 14,
+   "base_predicted": [
+    "D6",
+    "G5",
+    "B4",
+    "D6",
+    "E5",
+    "E4",
+    "G5",
+    "C6",
+    "A3",
+    "E5",
+    "C5"
+   ],
+   "after_predicted": [
+    "D6",
+    "G5",
+    "B4",
+    "D6",
+    "E5",
+    "E4",
+    "G5",
+    "C6",
+    "A3",
+    "E5",
+    "C5"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 11,
+    "truth": 11,
+    "exact_matches": 11,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 11,
+    "truth": 11,
+    "exact_matches": 11,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 15,
+   "base_predicted": [
+    "D5",
+    "G5",
+    "B5",
+    "D4",
+    "F#5",
+    "A5",
+    "C5",
+    "D3"
+   ],
+   "after_predicted": [
+    "D5",
+    "G5",
+    "B5",
+    "D4",
+    "F#5",
+    "A5",
+    "C5",
+    "D3"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 16,
+   "base_predicted": [
+    "G5",
+    "B4",
+    "D5",
+    "G3",
+    "D5",
+    "D5",
+    "D5"
+   ],
+   "after_predicted": [
+    "G5",
+    "B4",
+    "D5",
+    "G3",
+    "D5",
+    "D5",
+    "D5"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 17,
+   "base_predicted": [
+    "D5",
+    "C5",
+    "D5",
+    "Eb5",
+    "C5",
+    "D5"
+   ],
+   "after_predicted": [
+    "D5",
+    "C5",
+    "D5",
+    "Eb5",
+    "C5",
+    "D5"
+   ],
+   "changes": [
+    "F2"
+   ],
+   "base_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 18,
+   "base_predicted": [
+    "Bb4",
+    "C5",
+    "A4",
+    "Bb4",
+    "G4",
+    "A4"
+   ],
+   "after_predicted": [
+    "Bb4",
+    "C5",
+    "A4",
+    "Bb4",
+    "G4",
+    "A4"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 19,
+   "base_predicted": [
+    "F4",
+    "G4",
+    "Eb4",
+    "D4",
+    "F#4",
+    "A4"
+   ],
+   "after_predicted": [
+    "F4",
+    "G4",
+    "Eb4",
+    "D4",
+    "F#4",
+    "A4"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 20,
+   "base_predicted": [
+    "D4",
+    "D5"
+   ],
+   "after_predicted": [
+    "D4",
+    "D5"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 2,
+    "truth": 2,
+    "exact_matches": 2,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 2,
+    "truth": 2,
+    "exact_matches": 2,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 21,
+   "base_predicted": [
+    "G3",
+    "G5",
+    "B4",
+    "G5",
+    "D5",
+    "G5"
+   ],
+   "after_predicted": [
+    "G3",
+    "G5",
+    "B4",
+    "G5",
+    "D5",
+    "G5"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 22,
+   "base_predicted": [
+    "G3",
+    "G5",
+    "B4",
+    "G5",
+    "D5",
+    "G5"
+   ],
+   "after_predicted": [
+    "G3",
+    "G5",
+    "B4",
+    "G5",
+    "D5",
+    "G5"
+   ],
+   "changes": [],
+   "base_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "after_score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  }
+ ],
+ "delta_physical": {
+  "exact_matches": -1,
+  "predicted": 0,
+  "wrong_automatic_or_extra": 1,
+  "unmatched_truth": 1
+ },
+ "delta_xml": {
+  "exact_matches": -1,
+  "predicted": 0,
+  "wrong_automatic_or_extra": 1,
+  "unmatched_truth": 1
+ }
+}

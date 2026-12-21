@@ -75,7 +75,11 @@ def _ellipse_residual(contour: np.ndarray) -> float:
     return float(np.sqrt(np.mean((radii - 1.0) ** 2)))
 
 
-def hollow_hole_candidates_v2(image: np.ndarray) -> list[dict[str, Any]]:
+def hollow_hole_candidates_v2(
+    image: np.ndarray,
+    *,
+    pair_min_area: float = HOLLOW_PAIR_MIN_AREA,
+) -> list[dict[str, Any]]:
     """Return compact, ellipse-like white interiors of printed hollow heads.
 
     Single interiors must fit an ellipse closely (RMS <= 0.12); the v1
@@ -168,7 +172,7 @@ def hollow_hole_candidates_v2(image: np.ndarray) -> list[dict[str, Any]]:
         bottom = max(part["y"] + part["h"] for part in group)
         width, height = right - left, bottom - top
         total_area = sum(part["area"] for part in group)
-        if total_area < HOLLOW_PAIR_MIN_AREA:
+        if total_area < pair_min_area:
             continue
         found.append(
             {
@@ -296,15 +300,84 @@ def filled_core_candidates_v2(image: np.ndarray) -> list[dict[str, Any]]:
     return sorted(candidates, key=lambda item: (item["cx"], item["cy"]))
 
 
-def shape_candidates(image: np.ndarray) -> list[dict[str, Any]]:
+def shape_candidates(
+    image: np.ndarray,
+    *,
+    pair_min_area: float = HOLLOW_PAIR_MIN_AREA,
+) -> list[dict[str, Any]]:
     """All independent filled-core and hollow-interior candidates."""
     filled = filled_core_candidates_v2(image)
-    hollow = hollow_hole_candidates_v2(image)
+    hollow = hollow_hole_candidates_v2(image, pair_min_area=pair_min_area)
     # Prefix hollow IDs separately so repeated-view dedupe can address both.
     for index, candidate in enumerate(hollow):
         candidate["id"] = f"H{index}"
         candidate["kind"] = "hollow"
     return filled + hollow
+
+
+def is_candidate_only_wide_hollow(candidate: dict[str, Any]) -> bool:
+    """Conservative pixel-only signature for an unclaimed printed hollow head.
+
+    This is deliberately narrower than the normal hollow detector.  Wide
+    printed heads on this scan are about 35-39 px wide and 24-29 px high;
+    handwritten zeroes and other negative spaces are typically tall and narrow.
+    Candidate-only admission is reserved for the wide, compact, high-area
+    shapes with either a clean ellipse fit or the paired-lobe source.  It is
+    used only after the ordinary model-report admission has left a candidate
+    unclaimed, and never changes a candidate that a report already claimed.
+    """
+    if candidate.get("kind") != "hollow":
+        return False
+    width = float(candidate.get("w", 0.0))
+    height = float(candidate.get("h", 0.0))
+    area = float(candidate.get("area", 0.0))
+    if not (28.0 <= width <= 45.0 and 20.0 <= height <= 32.0 and area >= 230.0):
+        return False
+    if height <= 0.0 or width / height < 1.25:
+        return False
+    source = candidate.get("shape_source")
+    if source == "paired_white_lobes":
+        return True
+    rms = candidate.get("ellipse_rms")
+    return source == "single_white_contour" and rms is not None and float(rms) <= 0.095
+
+
+def is_strong_pixel_filled_evidence(note: dict[str, Any]) -> bool:
+    """Whether an independent measured filled core is strong enough to clear
+    a model's own uncertainty flag.
+
+    A registered report is necessary: this never invents a new observation
+    from a shape alone.  The head must already have passed the normal filled
+    core detector with a generous peak (>=18 px), normal core geometry and a
+    sub-half-step staff position.  The original raw report is preserved; this
+    only resolves the model's uncertainty using the independent pixel fact.
+    """
+    measurement = note.get("measurement") or {}
+    if note.get("kind") != "filled":
+        return False
+    if measurement.get("shape_source") != "normal_distance_peak":
+        return False
+    peak = measurement.get("peak_distance")
+    width = measurement.get("core_w")
+    height = measurement.get("core_h")
+    area = measurement.get("core_area")
+    if not all(v is not None for v in (peak, width, height, area)):
+        return False
+    residual = note.get("position_residual")
+    if residual is None or float(residual) > MAX_POSITION_RESIDUAL:
+        return False
+    if not (
+        SAFE_MIN_STAFF_POSITION
+        <= int(note.get("staff_position", 999))
+        <= SAFE_MAX_STAFF_POSITION
+    ):
+        return False
+    return bool(
+        float(peak) >= 18.0
+        and 15 <= int(width) <= 45
+        and 12 <= int(height) <= 80
+        and float(area) >= 100.0
+    )
 
 
 def _hungarian(cost: list[list[float]]) -> list[int]:
@@ -440,6 +513,8 @@ def measure_shape_first_v2(
     top: float,
     bottom: float,
     key_fifths: int,
+    pair_min_area: float = HOLLOW_PAIR_MIN_AREA,
+    dummy_cost: float = MATCH_DUMMY_COST,
 ) -> tuple[list[dict[str, Any]], Counter[str]]:
     """Measure all reports with independent shape candidates, then convert.
 
@@ -450,9 +525,9 @@ def measure_shape_first_v2(
     from pitch_rules import convert_snapped_notes
 
     height, width = image.shape[:2]
-    candidates = shape_candidates(image)
+    candidates = shape_candidates(image, pair_min_area=pair_min_area)
     assigned = assign_observations_to_candidates(
-        observations, candidates, width, height
+        observations, candidates, width, height, dummy_cost=dummy_cost
     )
     stats: Counter[str] = Counter()
     matched: list[dict[str, Any]] = []

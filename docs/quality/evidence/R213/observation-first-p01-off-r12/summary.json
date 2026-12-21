@@ -1,0 +1,2002 @@
+{
+ "run": "R213 observation-first p01 round12 specialist consensus",
+ "scope": "printed pitched noteheads only; coverage + written pitch; no durations/voices",
+ "measurement_version": "shape_first_v2_1_recovered_hollows_strong_core_resolution_specialist_consensus",
+ "model": "deepseek-flash",
+ "thinking": "disabled",
+ "network_calls": 0,
+ "base_r9_prediction_sha256": "b2c28bb8d5f2d9070b3667b2ce56eb9933d3c88425ced682ad8a8f2ceb57597f",
+ "truth_source_sha256": "587dc0ae60f46d61d0aa839bb9bfe2e1f0c1f8b1efe8786b46b871bf970b175a",
+ "consensus_inputs": [
+  {
+   "run": "observation-first-p01-off-r6",
+   "observations_sha256": "16354d4c8b55e1933c45e69753364943eab8439e8bcc500d610fb71f3e83f814"
+  },
+  {
+   "run": "observation-first-p01-off-r10",
+   "observations_sha256": "bef2ebb1eef8a15bcb99400dbff60553d8c253f00090b26d2bbd4ed17bd10342"
+  },
+  {
+   "run": "observation-first-p01-off-r11",
+   "observations_sha256": "6dc98f2e7b59ff9a7a617edd0cbd402b5a2dddbc53292f725f90ffb9b7bdf2de"
+  }
+ ],
+ "decision_rule": "at least 2 of 3 confident local votes agree on a different accidental, and the admitted label is only none (withdrawal) or sharp (missing explicit sharp); natural/flat additions rejected",
+ "admitted_changes": [
+  {
+   "measure": 2,
+   "candidate_id": "H0",
+   "old_accidental": "natural",
+   "old_pitch": "C5",
+   "votes": {
+    "observation-first-p01-off-r6": "flat",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "flat": 1,
+    "none": 2
+   },
+   "majority_label": "none",
+   "decision": "admit",
+   "reason": "majority low-risk repair"
+  },
+  {
+   "measure": 2,
+   "candidate_id": "H1",
+   "old_accidental": "flat",
+   "old_pitch": "Ab3",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "admit",
+   "reason": "majority low-risk repair"
+  },
+  {
+   "measure": 2,
+   "candidate_id": "H2",
+   "old_accidental": "natural",
+   "old_pitch": "D4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "admit",
+   "reason": "majority low-risk repair"
+  },
+  {
+   "measure": 6,
+   "candidate_id": "H4",
+   "old_accidental": "none",
+   "old_pitch": "A5",
+   "votes": {
+    "observation-first-p01-off-r6": "sharp",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "sharp"
+   },
+   "counts": {
+    "sharp": 2,
+    "none": 1
+   },
+   "majority_label": "sharp",
+   "decision": "admit",
+   "reason": "majority low-risk repair"
+  }
+ ],
+ "all_disagreements": [
+  {
+   "measure": 1,
+   "candidate_id": "H3",
+   "old_accidental": "none",
+   "old_pitch": "B4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 1,
+   "candidate_id": "H4",
+   "old_accidental": "none",
+   "old_pitch": "G5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 1,
+   "candidate_id": "H5",
+   "old_accidental": "none",
+   "old_pitch": "D4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 1,
+   "candidate_id": "H6",
+   "old_accidental": "none",
+   "old_pitch": "G3",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 1,
+   "candidate_id": "F3",
+   "old_accidental": "none",
+   "old_pitch": "B4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 1,
+   "candidate_id": "F0",
+   "old_accidental": "none",
+   "old_pitch": "D4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 1,
+   "candidate_id": "F2",
+   "old_accidental": "none",
+   "old_pitch": "G3",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 1,
+   "candidate_id": "F1",
+   "old_accidental": "none",
+   "old_pitch": "G5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 2,
+   "candidate_id": "F1",
+   "old_accidental": "none",
+   "old_pitch": "G5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 2,
+   "candidate_id": "H0",
+   "old_accidental": "natural",
+   "old_pitch": "C5",
+   "votes": {
+    "observation-first-p01-off-r6": "flat",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "flat": 1,
+    "none": 2
+   },
+   "majority_label": "none",
+   "decision": "admit",
+   "reason": "majority low-risk repair"
+  },
+  {
+   "measure": 2,
+   "candidate_id": "H1",
+   "old_accidental": "flat",
+   "old_pitch": "Ab3",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "admit",
+   "reason": "majority low-risk repair"
+  },
+  {
+   "measure": 2,
+   "candidate_id": "H2",
+   "old_accidental": "natural",
+   "old_pitch": "D4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "admit",
+   "reason": "majority low-risk repair"
+  },
+  {
+   "measure": 3,
+   "candidate_id": "F3",
+   "old_accidental": "none",
+   "old_pitch": "A5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 3,
+   "candidate_id": "H0",
+   "old_accidental": "none",
+   "old_pitch": "B3",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 3,
+   "candidate_id": "H1",
+   "old_accidental": "none",
+   "old_pitch": "D5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 3,
+   "candidate_id": "H2",
+   "old_accidental": "none",
+   "old_pitch": "G4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 4,
+   "candidate_id": "F2",
+   "old_accidental": "none",
+   "old_pitch": "D6",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 4,
+   "candidate_id": "H0",
+   "old_accidental": "none",
+   "old_pitch": "E5",
+   "votes": {
+    "observation-first-p01-off-r6": "natural",
+    "observation-first-p01-off-r10": "natural",
+    "observation-first-p01-off-r11": "natural"
+   },
+   "counts": {
+    "natural": 3
+   },
+   "majority_label": "natural",
+   "decision": "reject_or_unchanged",
+   "reason": "majority is not an allowed high-risk addition"
+  },
+  {
+   "measure": 4,
+   "candidate_id": "H1",
+   "old_accidental": "none",
+   "old_pitch": "G4",
+   "votes": {
+    "observation-first-p01-off-r6": "natural",
+    "observation-first-p01-off-r10": "natural",
+    "observation-first-p01-off-r11": "natural"
+   },
+   "counts": {
+    "natural": 3
+   },
+   "majority_label": "natural",
+   "decision": "reject_or_unchanged",
+   "reason": "majority is not an allowed high-risk addition"
+  },
+  {
+   "measure": 4,
+   "candidate_id": "H2",
+   "old_accidental": "none",
+   "old_pitch": "C4",
+   "votes": {
+    "observation-first-p01-off-r6": "flat",
+    "observation-first-p01-off-r10": "natural",
+    "observation-first-p01-off-r11": "flat"
+   },
+   "counts": {
+    "flat": 2,
+    "natural": 1
+   },
+   "majority_label": "flat",
+   "decision": "reject_or_unchanged",
+   "reason": "majority is not an allowed high-risk addition"
+  },
+  {
+   "measure": 5,
+   "candidate_id": "H0",
+   "old_accidental": "none",
+   "old_pitch": "A5",
+   "votes": {
+    "observation-first-p01-off-r10": "natural",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "natural": 1,
+    "none": 1
+   },
+   "majority_label": null,
+   "decision": "reject_or_unchanged",
+   "reason": "no majority"
+  },
+  {
+   "measure": 5,
+   "candidate_id": "H2",
+   "old_accidental": "none",
+   "old_pitch": "C5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none"
+   },
+   "counts": {
+    "none": 2
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 6,
+   "candidate_id": "H3",
+   "old_accidental": "none",
+   "old_pitch": "C5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 6,
+   "candidate_id": "H4",
+   "old_accidental": "none",
+   "old_pitch": "A5",
+   "votes": {
+    "observation-first-p01-off-r6": "sharp",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "sharp"
+   },
+   "counts": {
+    "sharp": 2,
+    "none": 1
+   },
+   "majority_label": "sharp",
+   "decision": "admit",
+   "reason": "majority low-risk repair"
+  },
+  {
+   "measure": 7,
+   "candidate_id": "H0",
+   "old_accidental": "none",
+   "old_pitch": "B5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 7,
+   "candidate_id": "H1",
+   "old_accidental": "none",
+   "old_pitch": "D5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 7,
+   "candidate_id": "H3",
+   "old_accidental": "none",
+   "old_pitch": "G4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 8,
+   "candidate_id": "H0",
+   "old_accidental": "sharp",
+   "old_pitch": "D#5",
+   "votes": {
+    "observation-first-p01-off-r6": "sharp",
+    "observation-first-p01-off-r10": "sharp",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "sharp": 2,
+    "none": 1
+   },
+   "majority_label": "sharp",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 8,
+   "candidate_id": "H1",
+   "old_accidental": "none",
+   "old_pitch": "B5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 8,
+   "candidate_id": "H2",
+   "old_accidental": "none",
+   "old_pitch": "F#4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 8,
+   "candidate_id": "H3",
+   "old_accidental": "none",
+   "old_pitch": "B3",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 9,
+   "candidate_id": "F0",
+   "old_accidental": "none",
+   "old_pitch": "B5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 10,
+   "candidate_id": "F0",
+   "old_accidental": "none",
+   "old_pitch": "D6",
+   "votes": {
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 2
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 10,
+   "candidate_id": "H0",
+   "old_accidental": "none",
+   "old_pitch": "F#5",
+   "votes": {
+    "observation-first-p01-off-r6": "flat"
+   },
+   "counts": {
+    "flat": 1
+   },
+   "majority_label": null,
+   "decision": "reject_or_unchanged",
+   "reason": "no majority"
+  },
+  {
+   "measure": 10,
+   "candidate_id": "F3",
+   "old_accidental": "none",
+   "old_pitch": "B5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 12,
+   "candidate_id": "F3",
+   "old_accidental": "none",
+   "old_pitch": "C6",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "sharp"
+   },
+   "counts": {
+    "none": 2,
+    "sharp": 1
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 12,
+   "candidate_id": "H3",
+   "old_accidental": "none",
+   "old_pitch": "A4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 12,
+   "candidate_id": "H5",
+   "old_accidental": "none",
+   "old_pitch": "G5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 12,
+   "candidate_id": "H6",
+   "old_accidental": "none",
+   "old_pitch": "E6",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 12,
+   "candidate_id": "F0",
+   "old_accidental": "sharp",
+   "old_pitch": "C#5",
+   "votes": {
+    "observation-first-p01-off-r6": "sharp",
+    "observation-first-p01-off-r10": "sharp",
+    "observation-first-p01-off-r11": "sharp"
+   },
+   "counts": {
+    "sharp": 3
+   },
+   "majority_label": "sharp",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 13,
+   "candidate_id": "F2",
+   "old_accidental": "none",
+   "old_pitch": "A5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 13,
+   "candidate_id": "F0",
+   "old_accidental": "none",
+   "old_pitch": "B5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 13,
+   "candidate_id": "F5",
+   "old_accidental": "flat",
+   "old_pitch": "Db5",
+   "votes": {
+    "observation-first-p01-off-r6": "flat",
+    "observation-first-p01-off-r10": "flat",
+    "observation-first-p01-off-r11": "flat"
+   },
+   "counts": {
+    "flat": 3
+   },
+   "majority_label": "flat",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 13,
+   "candidate_id": "F1",
+   "old_accidental": "none",
+   "old_pitch": "C5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 13,
+   "candidate_id": "F4",
+   "old_accidental": "none",
+   "old_pitch": "A5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 14,
+   "candidate_id": "F4",
+   "old_accidental": "none",
+   "old_pitch": "D6",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 14,
+   "candidate_id": "H0",
+   "old_accidental": "none",
+   "old_pitch": "G5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 14,
+   "candidate_id": "H1",
+   "old_accidental": "none",
+   "old_pitch": "B4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 14,
+   "candidate_id": "F7",
+   "old_accidental": "none",
+   "old_pitch": "E4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 14,
+   "candidate_id": "F0",
+   "old_accidental": "none",
+   "old_pitch": "G5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 2
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 14,
+   "candidate_id": "F8",
+   "old_accidental": "none",
+   "old_pitch": "C6",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 14,
+   "candidate_id": "F6",
+   "old_accidental": "none",
+   "old_pitch": "A3",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 15,
+   "candidate_id": "H1",
+   "old_accidental": "none",
+   "old_pitch": "D5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 15,
+   "candidate_id": "H2",
+   "old_accidental": "none",
+   "old_pitch": "G5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none"
+   },
+   "counts": {
+    "none": 2
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 15,
+   "candidate_id": "H3",
+   "old_accidental": "none",
+   "old_pitch": "B5",
+   "votes": {
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 2
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 15,
+   "candidate_id": "H4",
+   "old_accidental": "none",
+   "old_pitch": "D4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 15,
+   "candidate_id": "H6",
+   "old_accidental": "none",
+   "old_pitch": "A5",
+   "votes": {
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 2
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 15,
+   "candidate_id": "H8",
+   "old_accidental": "none",
+   "old_pitch": "D3",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 16,
+   "candidate_id": "H0",
+   "old_accidental": "none",
+   "old_pitch": "G5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 16,
+   "candidate_id": "H1",
+   "old_accidental": "none",
+   "old_pitch": "B4",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 16,
+   "candidate_id": "H2",
+   "old_accidental": "none",
+   "old_pitch": "D5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 16,
+   "candidate_id": "H3",
+   "old_accidental": "none",
+   "old_pitch": "G3",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "none",
+    "observation-first-p01-off-r11": "none"
+   },
+   "counts": {
+    "none": 3
+   },
+   "majority_label": "none",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 17,
+   "candidate_id": "F1",
+   "old_accidental": "flat",
+   "old_pitch": "Eb5",
+   "votes": {
+    "observation-first-p01-off-r6": "flat",
+    "observation-first-p01-off-r10": "flat",
+    "observation-first-p01-off-r11": "flat"
+   },
+   "counts": {
+    "flat": 3
+   },
+   "majority_label": "flat",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 17,
+   "candidate_id": "F2",
+   "old_accidental": "natural",
+   "old_pitch": "C5",
+   "votes": {
+    "observation-first-p01-off-r6": "none",
+    "observation-first-p01-off-r10": "natural",
+    "observation-first-p01-off-r11": "natural"
+   },
+   "counts": {
+    "none": 1,
+    "natural": 2
+   },
+   "majority_label": "natural",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 18,
+   "candidate_id": "F3",
+   "old_accidental": "flat",
+   "old_pitch": "Bb4",
+   "votes": {
+    "observation-first-p01-off-r6": "flat",
+    "observation-first-p01-off-r10": "flat",
+    "observation-first-p01-off-r11": "flat"
+   },
+   "counts": {
+    "flat": 3
+   },
+   "majority_label": "flat",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 19,
+   "candidate_id": "F1",
+   "old_accidental": "natural",
+   "old_pitch": "F4",
+   "votes": {
+    "observation-first-p01-off-r6": "natural",
+    "observation-first-p01-off-r10": "natural",
+    "observation-first-p01-off-r11": "natural"
+   },
+   "counts": {
+    "natural": 3
+   },
+   "majority_label": "natural",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 19,
+   "candidate_id": "F4",
+   "old_accidental": "flat",
+   "old_pitch": "Eb4",
+   "votes": {
+    "observation-first-p01-off-r6": "flat",
+    "observation-first-p01-off-r10": "flat",
+    "observation-first-p01-off-r11": "natural"
+   },
+   "counts": {
+    "flat": 2,
+    "natural": 1
+   },
+   "majority_label": "flat",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  },
+  {
+   "measure": 19,
+   "candidate_id": "F2",
+   "old_accidental": "sharp",
+   "old_pitch": "F#4",
+   "votes": {
+    "observation-first-p01-off-r6": "sharp",
+    "observation-first-p01-off-r10": "sharp",
+    "observation-first-p01-off-r11": "sharp"
+   },
+   "counts": {
+    "sharp": 3
+   },
+   "majority_label": "sharp",
+   "decision": "unchanged_confirmed",
+   "reason": "majority agrees with baseline"
+  }
+ ],
+ "baseline_physical_summary": {
+  "truth": 219,
+  "predicted": 219,
+  "exact_matches": 217,
+  "coverage_percent": 99.09,
+  "automatic_precision_percent": 99.09,
+  "wrong_automatic_or_extra": 2,
+  "unmatched_truth": 2
+ },
+ "physical_unique_truth_summary": {
+  "truth": 219,
+  "predicted": 219,
+  "exact_matches": 219,
+  "coverage_percent": 100.0,
+  "automatic_precision_percent": 100.0,
+  "wrong_automatic_or_extra": 0,
+  "unmatched_truth": 0
+ },
+ "baseline_xml_summary": {
+  "truth": 243,
+  "predicted": 219,
+  "exact_matches": 217,
+  "coverage_percent": 89.3,
+  "automatic_precision_percent": 99.09,
+  "wrong_automatic_or_extra": 2,
+  "unmatched_truth": 26
+ },
+ "xml_truth_summary": {
+  "truth": 243,
+  "predicted": 219,
+  "exact_matches": 219,
+  "coverage_percent": 90.12,
+  "automatic_precision_percent": 100.0,
+  "wrong_automatic_or_extra": 0,
+  "unmatched_truth": 24
+ },
+ "delta_physical_vs_r9": {
+  "exact_matches": 2,
+  "predicted": 0,
+  "wrong_automatic_or_extra": -2,
+  "unmatched_truth": -2
+ },
+ "delta_xml_vs_r9": {
+  "exact_matches": 2,
+  "predicted": 0,
+  "wrong_automatic_or_extra": -2,
+  "unmatched_truth": -2
+ },
+ "changed_measures_vs_r9": [
+  2,
+  6
+ ],
+ "per_measure": [
+  {
+   "measure": 1,
+   "predicted": [
+    "B4",
+    "G5",
+    "D4",
+    "G3",
+    "B4",
+    "D4",
+    "G3",
+    "G5"
+   ],
+   "score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 2,
+   "predicted": [
+    "G5",
+    "C5",
+    "A3",
+    "D4",
+    "F#5",
+    "C6",
+    "B5"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 3,
+   "predicted": [
+    "A5",
+    "B3",
+    "D5",
+    "G4",
+    "G5",
+    "D6",
+    "D6"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 4,
+   "predicted": [
+    "D6",
+    "E5",
+    "G4",
+    "C4",
+    "C6",
+    "B5",
+    "A5",
+    "F#6",
+    "E6"
+   ],
+   "score_physical": {
+    "predicted": 9,
+    "truth": 9,
+    "exact_matches": 9,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 9,
+    "truth": 9,
+    "exact_matches": 9,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 5,
+   "predicted": [
+    "A5",
+    "F#5",
+    "C5",
+    "D4",
+    "D4",
+    "D4"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 6,
+   "predicted": [
+    "F#5",
+    "C5",
+    "A#5",
+    "D5",
+    "D5",
+    "D5"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 7,
+   "predicted": [
+    "B5",
+    "D5",
+    "G5",
+    "G4"
+   ],
+   "score_physical": {
+    "predicted": 4,
+    "truth": 4,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 4,
+    "truth": 4,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 8,
+   "predicted": [
+    "D#5",
+    "B5",
+    "F#4",
+    "B3"
+   ],
+   "score_physical": {
+    "predicted": 4,
+    "truth": 4,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 4,
+    "truth": 4,
+    "exact_matches": 4,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 9,
+   "predicted": [
+    "B5",
+    "E5",
+    "G5",
+    "B5",
+    "D6",
+    "E6",
+    "E6"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 10,
+   "predicted": [
+    "D6",
+    "F#5",
+    "B5",
+    "D6",
+    "B5",
+    "E5",
+    "G5",
+    "B5"
+   ],
+   "score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 11,
+   "predicted": [
+    "G5",
+    "B4",
+    "E5",
+    "G5",
+    "A5",
+    "C6",
+    "C6"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 12,
+   "predicted": [
+    "C6",
+    "A4",
+    "E5",
+    "C6",
+    "G5",
+    "E6",
+    "C5",
+    "C#5"
+   ],
+   "score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 13,
+   "predicted": [
+    "A5",
+    "F#5",
+    "D5",
+    "A5",
+    "B5",
+    "Db5",
+    "C5",
+    "A5"
+   ],
+   "score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 14,
+   "predicted": [
+    "D6",
+    "G5",
+    "B4",
+    "D6",
+    "E5",
+    "E4",
+    "G5",
+    "C6",
+    "A3",
+    "E5",
+    "C5"
+   ],
+   "score_physical": {
+    "predicted": 11,
+    "truth": 11,
+    "exact_matches": 11,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 11,
+    "truth": 11,
+    "exact_matches": 11,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 15,
+   "predicted": [
+    "D5",
+    "G5",
+    "B5",
+    "D4",
+    "F#5",
+    "A5",
+    "C5",
+    "D3"
+   ],
+   "score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 8,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 16,
+   "predicted": [
+    "G5",
+    "B4",
+    "D5",
+    "G3",
+    "D5",
+    "D5",
+    "D5"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 7,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 17,
+   "predicted": [
+    "D5",
+    "C5",
+    "D5",
+    "Eb5",
+    "C5",
+    "D5"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 18,
+   "predicted": [
+    "Bb4",
+    "C5",
+    "A4",
+    "Bb4",
+    "G4",
+    "A4"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 19,
+   "predicted": [
+    "F4",
+    "G4",
+    "Eb4",
+    "D4",
+    "F#4",
+    "A4"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 20,
+   "predicted": [
+    "D4",
+    "D5"
+   ],
+   "score_physical": {
+    "predicted": 2,
+    "truth": 2,
+    "exact_matches": 2,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 2,
+    "truth": 2,
+    "exact_matches": 2,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "measure": 21,
+   "predicted": [
+    "G3",
+    "G5",
+    "B4",
+    "G5",
+    "D5",
+    "G5"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 6,
+    "truth": 9,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 3
+   }
+  },
+  {
+   "measure": 22,
+   "predicted": [
+    "G3",
+    "G5",
+    "B4",
+    "G5",
+    "D5",
+    "G5"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 6,
+    "truth": 9,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 3
+   }
+  },
+  {
+   "measure": 23,
+   "predicted": [
+    "G3",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "D5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "G5",
+    "B5",
+    "B5",
+    "B5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   }
+  },
+  {
+   "measure": 24,
+   "predicted": [
+    "G3",
+    "E6",
+    "E6",
+    "E6",
+    "B5",
+    "E6",
+    "E6",
+    "E6",
+    "D5",
+    "E6",
+    "E6",
+    "E6",
+    "B5",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "D6",
+    "D6",
+    "D6",
+    "B5",
+    "D6",
+    "D6",
+    "D6"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   }
+  },
+  {
+   "measure": 25,
+   "predicted": [
+    "D3",
+    "D6",
+    "D6",
+    "D6",
+    "C6",
+    "D6",
+    "D6",
+    "D6",
+    "D5",
+    "D6",
+    "D6",
+    "D6",
+    "C6",
+    "D6",
+    "D6",
+    "D6",
+    "F#5",
+    "C#6",
+    "C#6",
+    "C#6",
+    "C6",
+    "D6",
+    "D6",
+    "D6"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 24,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_xml": {
+    "predicted": 24,
+    "truth": 30,
+    "exact_matches": 24,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 6
+   }
+  }
+ ]
+}

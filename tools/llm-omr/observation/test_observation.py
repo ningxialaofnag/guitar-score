@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 import unittest
+from collections import Counter
 from pathlib import Path
 
 import cv2
@@ -24,6 +25,8 @@ from notehead_measure import (  # noqa: E402
 from notehead_measure_v2 import (  # noqa: E402
     filled_core_candidates_v2,
     hollow_hole_candidates_v2,
+    is_candidate_only_wide_hollow,
+    is_strong_pixel_filled_evidence,
     measure_shape_first_v2,
     shape_candidates,
 )
@@ -543,6 +546,193 @@ class ShapeFirstMeasurementV2Test(unittest.TestCase):
         ]
         self.assertEqual(len(auto_ids), 144)
         self.assertEqual(len(set(auto_ids)), len(auto_ids))
+
+
+class RecoveredObservationRoundsTest(unittest.TestCase):
+    """Regression checks for rounds 5 and 7-12 (frozen p01 evidence)."""
+
+    ROOT_EVIDENCE = ROOT / "docs/quality/evidence/R213"
+
+    @staticmethod
+    def _load_prediction(name: str) -> dict:
+        return json.loads(
+            (ROOT / f"docs/quality/evidence/R213/{name}/prediction.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+    @staticmethod
+    def _summary(name: str) -> dict:
+        return json.loads(
+            (ROOT / f"docs/quality/evidence/R213/{name}/summary.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+    def _measure_and_row(self, measure: int) -> tuple[np.ndarray, dict]:
+        prediction = self._load_prediction("observation-first-p01-off-r9")
+        row = next(r for r in prediction["records"] if r["measure"] == measure)
+        system = int(row["system"])
+        left, top, right, bottom = map(int, row["source_rect"])
+        image = cv2.imread(
+            str(
+                self.ROOT_EVIDENCE
+                / f"runs/p01/preprocess/system-{system:02d}.png"
+            ),
+            cv2.IMREAD_GRAYSCALE,
+        )
+        self.assertIsNotNone(image)
+        return image[top:bottom, left:right], row
+
+    def test_low_hollow_pair_guard_and_secondary_assignment_recover_m25_d3(self):
+        m25, _ = self._measure_and_row(25)
+        height, width = m25.shape
+        old = [
+            c
+            for c in hollow_hole_candidates_v2(m25, pair_min_area=190.0)
+            if c["cy"] > 430
+        ]
+        self.assertEqual(old, [])
+        widened = [
+            c
+            for c in hollow_hole_candidates_v2(m25, pair_min_area=180.0)
+            if c["cy"] > 430
+        ]
+        self.assertEqual(len(widened), 1)
+        low = widened[0]
+        self.assertEqual(low["shape_source"], "paired_white_lobes")
+        self.assertEqual((low["w"], low["h"], low["area"]), (35, 27, 183.5))
+        self.assertAlmostEqual(low["cx"], 76.05, delta=0.05)
+        self.assertAlmostEqual(low["cy"], 573.26, delta=0.05)
+        # Exact frozen coarse report for the low head in view 1: its y is far
+        # above the true centre.  The old 3.2 dummy cost could not pair them.
+        observation = {
+            "x": 44.6 / width,
+            "y": 0.74,
+            "kind": "hollow",
+            "accidental": "none",
+            "uncertain": False,
+            "_view": 1,
+        }
+        strict, _ = measure_shape_first_v2(
+            m25, [observation], top=269.0, bottom=420.5, key_fifths=1,
+            pair_min_area=180.0, dummy_cost=3.2,
+        )
+        self.assertFalse(any(n.get("pitch") == "D3" for n in strict))
+        recovered, _ = measure_shape_first_v2(
+            m25, [observation], top=269.0, bottom=420.5, key_fifths=1,
+            pair_min_area=180.0, dummy_cost=4.0,
+        )
+        auto = [n for n in recovered if n.get("pitch") and not n.get("uncertain")]
+        self.assertEqual(len(auto), 1)
+        self.assertEqual(auto[0]["pitch"], "D3")
+        self.assertEqual(auto[0]["candidate_id"], "H0")
+        self.assertEqual(auto[0]["kind"], "hollow")
+        self.assertLess(auto[0]["position_residual"], 0.48)
+
+    def test_candidate_only_wide_hollow_signature_isolates_m11_hollow_chord_heads(self):
+        m11, _ = self._measure_and_row(11)
+        candidates = shape_candidates(m11, pair_min_area=180.0)
+        selected = [
+            c for c in candidates if is_candidate_only_wide_hollow(c)
+        ]
+        self.assertEqual({c["id"] for c in selected}, {"H0", "H1"})
+        by_id = {c["id"]: c for c in selected}
+        self.assertEqual(by_id["H0"]["shape_source"], "paired_white_lobes")
+        self.assertEqual((by_id["H0"]["w"], by_id["H0"]["h"]), (35, 28))
+        self.assertEqual(by_id["H0"]["area"], 280.5)
+        self.assertEqual(by_id["H1"]["shape_source"], "single_white_contour")
+        self.assertEqual((by_id["H1"]["w"], by_id["H1"]["h"]), (35, 26))
+        self.assertEqual(by_id["H1"]["area"], 465.5)
+        self.assertLessEqual(by_id["H1"]["ellipse_rms"], 0.095)
+        # Tall, narrow negative spaces (handwritten zero-like loops) fail.
+        false_wide = {
+            "kind": "hollow", "shape_source": "single_white_contour",
+            "w": 20, "h": 32, "area": 500.0, "ellipse_rms": 0.05,
+        }
+        self.assertFalse(is_candidate_only_wide_hollow(false_wide))
+        # A wide but irregular white space is also not admitted.
+        irregular = {
+            "kind": "hollow", "shape_source": "single_white_contour",
+            "w": 35, "h": 26, "area": 500.0, "ellipse_rms": 0.12,
+        }
+        self.assertFalse(is_candidate_only_wide_hollow(irregular))
+
+    def test_strong_core_evidence_only_releases_models_own_uncertainty_flag(self):
+        base = self._load_prediction("observation-first-p01-off-r9")
+        m11 = next(r for r in base["records"] if r["measure"] == 11)
+        f3 = next(n for n in m11["notes"] if n.get("candidate_id") == "F3")
+        self.assertEqual(f3["pitch"], "C6")
+        self.assertFalse(f3["uncertain"])
+        self.assertTrue(f3["raw"]["uncertain"])
+        self.assertTrue(f3["model_raw_uncertain"])
+        self.assertEqual(f3["measurement"]["shape_source"], "normal_distance_peak")
+        self.assertTrue(is_strong_pixel_filled_evidence(f3))
+        weak = {**f3, "measurement": {**f3["measurement"], "peak_distance": 17.9}}
+        self.assertFalse(is_strong_pixel_filled_evidence(weak))
+        hollow = {**f3, "kind": "hollow"}
+        self.assertFalse(is_strong_pixel_filled_evidence(hollow))
+        off_step = {**f3, "position_residual": 0.49}
+        self.assertFalse(is_strong_pixel_filled_evidence(off_step))
+
+    def test_specialist_replicates_and_conservative_consensus_are_auditable(self):
+        r6 = self._summary("observation-first-p01-off-r6")
+        r10 = self._summary("observation-first-p01-off-r10")
+        r11 = self._summary("observation-first-p01-off-r11")
+        self.assertEqual(r6["physical_unique_truth_summary"]["exact_matches"], 212)
+        self.assertEqual(r10["physical_unique_truth_summary"]["exact_matches"], 214)
+        self.assertEqual(r11["physical_unique_truth_summary"]["exact_matches"], 206)
+        final = self._summary("observation-first-p01-off-r12")
+        self.assertEqual(final["network_calls"], 0)
+        self.assertEqual(
+            {a["measure"] for a in final["admitted_changes"]}, {2, 6}
+        )
+        admitted = {
+            (a["measure"], a["candidate_id"]): a["majority_label"]
+            for a in final["admitted_changes"]
+        }
+        self.assertEqual(
+            admitted,
+            {
+                (2, "H0"): "none",
+                (2, "H1"): "none",
+                (2, "H2"): "none",
+                (6, "H4"): "sharp",
+            },
+        )
+        blocked = next(
+            a
+            for a in final["all_disagreements"]
+            if a["measure"] == 4 and a["candidate_id"] == "H2"
+        )
+        self.assertEqual(blocked["majority_label"], "flat")
+        self.assertEqual(blocked["decision"], "reject_or_unchanged")
+        physical = final["physical_unique_truth_summary"]
+        self.assertEqual(
+            (physical["truth"], physical["predicted"], physical["exact_matches"]),
+            (219, 219, 219),
+        )
+        self.assertEqual(physical["coverage_percent"], 100.0)
+        self.assertEqual(physical["automatic_precision_percent"], 100.0)
+        self.assertEqual(physical["wrong_automatic_or_extra"], 0)
+        self.assertEqual(physical["unmatched_truth"], 0)
+        xml = final["xml_truth_summary"]
+        self.assertEqual(
+            (xml["truth"], xml["predicted"], xml["exact_matches"]), (243, 219, 219)
+        )
+        self.assertEqual(xml["coverage_percent"], 90.12)
+        self.assertEqual(xml["wrong_automatic_or_extra"], 0)
+        self.assertEqual(xml["unmatched_truth"], 24)
+        prediction = self._load_prediction("observation-first-p01-off-r12")
+        rows = {r["measure"]: r for r in prediction["records"]}
+        self.assertEqual(
+            rows[2]["predicted"], ["G5", "C5", "A3", "D4", "F#5", "C6", "B5"]
+        )
+        self.assertEqual(
+            rows[6]["predicted"], ["F#5", "C5", "A#5", "D5", "D5", "D5"]
+        )
+        for measure, row in rows.items():
+            self.assertEqual(Counter(row["predicted"]), Counter(row["truth_physical"]), measure)
 
 
 if __name__ == "__main__":
