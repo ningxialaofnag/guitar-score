@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "e718cae685de17c4308756fbebf3981e76dd2b4064b88bbd00284be8be491915",
+ "image_sha256": "42af457baa86202f7bee7052f81f74bf66670b09c313a0f58e68e76a119f29ea",
+ "response": {
+  "text": "{\"measure\":57,\"part\":1,\"notes\":[{\"x\":0.125,\"y\":0.866,\"kind\":\"hollow\",\"accidental\":\"sharp\",\"uncertain\":false},{\"x\":0.37,\"y\":0.314,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.607,\"y\":0.314,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.855,\"y\":0.314,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.937,\"y\":0.601,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"右边缘符头中心略被裁切，但符头主体可见，按完整符头计入\"}]}",
+  "usage": {
+   "input_tokens": 697,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 170,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.851
+ }
+}

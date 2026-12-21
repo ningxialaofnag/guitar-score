@@ -1,0 +1,465 @@
+{
+  "page": 5,
+  "piece": "Un Sueño en la Floresta",
+  "page_image": "p05",
+  "printed_key_signature": "1 sharp (F#)",
+  "clef": "treble",
+  "written_pitch_reference": "C4=middle C",
+  "ordering": "roughly left-to-right; simultaneous chord heads listed low-to-high",
+  "source_images": [
+    "docs/quality/evidence/R213/runs/p05/input-raw.png",
+    "docs/quality/evidence/R213/runs/p05/preprocess/p05-system-01.png",
+    "docs/quality/evidence/R213/runs/p05/preprocess/p05-system-02.png",
+    "docs/quality/evidence/R213/runs/p05/preprocess/p05-system-03.png",
+    "docs/quality/evidence/R213/runs/p05/preprocess/p05-system-04.png",
+    "docs/quality/evidence/R213/runs/p05/preprocess/p05-system-05.png",
+    "docs/quality/evidence/R213/runs/p05/preprocess/p05-system-06.png"
+  ],
+  "measure_range": [
+    63,
+    86
+  ],
+  "total_physical_noteheads": 190,
+  "counts_by_measure": {
+    "63": 4,
+    "64": 7,
+    "65": 9,
+    "66": 8,
+    "67": 8,
+    "68": 8,
+    "69": 7,
+    "70": 7,
+    "71": 6,
+    "72": 8,
+    "73": 8,
+    "74": 7,
+    "75": 7,
+    "76": 8,
+    "77": 9,
+    "78": 7,
+    "79": 3,
+    "80": 10,
+    "81": 10,
+    "82": 7,
+    "83": 6,
+    "84": 12,
+    "85": 12,
+    "86": 12
+  },
+  "uncertain_measures": [
+    82,
+    83
+  ],
+  "measures": [
+    {
+      "page": 5,
+      "measure": 63,
+      "count": 4,
+      "pitches": [
+        "F#6",
+        "C6",
+        "F#5",
+        "D5"
+      ],
+      "notes": "印出起始小节号63；琶音长和弦带延长记号，按最高到最低列出4个空心符头。F按调号升为F#。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 64,
+      "count": 7,
+      "pitches": [
+        "G3",
+        "G4",
+        "B4",
+        "G4",
+        "B4",
+        "G4",
+        "B4"
+      ],
+      "notes": "低声部G3空心符头；随后3组G4/B4双音（每组低到高），3×2+1=7。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 65,
+      "count": 9,
+      "pitches": [
+        "G3",
+        "G4",
+        "B4",
+        "G4",
+        "B4",
+        "G4",
+        "B4",
+        "G4",
+        "B4"
+      ],
+      "notes": "低声部G3；随后4组G4/B4双音，4×2+1=9。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 66,
+      "count": 8,
+      "pitches": [
+        "G3",
+        "G5",
+        "B5",
+        "D6",
+        "B5",
+        "D6",
+        "B5",
+        "D6"
+      ],
+      "notes": "开头G3与G5上下同时发声；后3组B5/D6双音，共2+6=8。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 67,
+      "count": 8,
+      "pitches": [
+        "G5",
+        "D5",
+        "G5",
+        "B5",
+        "D5",
+        "B4",
+        "D5",
+        "G5"
+      ],
+      "notes": "含两个小号倚音（第1个G5、第5个D5）；主音D5、G5/B5双音、B4、D5/G5双音。和弦按低到高列。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 68,
+      "count": 8,
+      "pitches": [
+        "B4",
+        "E5",
+        "G5",
+        "C6",
+        "G5",
+        "C6",
+        "G5",
+        "C6"
+      ],
+      "notes": "首音为小号倚音B4；主音为空心E5；随后3组G5/C6双音。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 69,
+      "count": 7,
+      "pitches": [
+        "E5",
+        "F#5",
+        "A5",
+        "D6",
+        "E5",
+        "G5",
+        "C6"
+      ],
+      "notes": "首音为小号倚音E5；主音F5按调号读F#5；高双音A5/D6（低到高）；再单音E5；高双音G5/C6。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 70,
+      "count": 7,
+      "pitches": [
+        "D3",
+        "C5",
+        "F#5",
+        "C5",
+        "F#5",
+        "C5",
+        "F#5"
+      ],
+      "notes": "低声部D3空心符头；后3组C5/F#5双音。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 71,
+      "count": 6,
+      "pitches": [
+        "A4",
+        "B4",
+        "B4",
+        "C5",
+        "D5",
+        "C5"
+      ],
+      "notes": "六个主音依次为A4、B4、B4、C5、D5、C5。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 72,
+      "count": 8,
+      "pitches": [
+        "G3",
+        "A4",
+        "D5",
+        "G5",
+        "D5",
+        "G5",
+        "D5",
+        "G5"
+      ],
+      "notes": "印出小节号72；低声部G3；空心单音A4；3组D5/G5双音（低到高）。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 73,
+      "count": 8,
+      "pitches": [
+        "B4",
+        "G4",
+        "B4",
+        "D5",
+        "B4",
+        "D5",
+        "B4",
+        "D5"
+      ],
+      "notes": "首音为小号倚音B4；空心主音G4；3组B4/D5双音（低到高）。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 74,
+      "count": 7,
+      "pitches": [
+        "G5",
+        "B5",
+        "E6",
+        "B5",
+        "E6",
+        "B5",
+        "E6"
+      ],
+      "notes": "空心单音G5；3组B5/E6双音（低到高）。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 75,
+      "count": 7,
+      "pitches": [
+        "F#5",
+        "A#5",
+        "E6",
+        "F#5",
+        "C#5",
+        "E5",
+        "A#5"
+      ],
+      "notes": "主音F#5；高双音A#5/E6（低到高）；小号倚音F#5；主音C#5；末双音E5/A#5。末音A#5沿用本小节此前A5上的升号；F来自调号。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 76,
+      "count": 8,
+      "pitches": [
+        "C#5",
+        "E5",
+        "F#5",
+        "C#6",
+        "F#5",
+        "C#6",
+        "F#5",
+        "C#6"
+      ],
+      "notes": "印出小节号76；小号倚音读C#5；空心主音E5；3组F#5/C#6双音（低到高）。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 77,
+      "count": 9,
+      "pitches": [
+        "D5",
+        "F#5",
+        "B5",
+        "E5",
+        "D5",
+        "C#5",
+        "D5",
+        "E5",
+        "F#5"
+      ],
+      "notes": "起始三音和弦D5/F#5/B5（低到高）；其后单音E5、D5、C#5、D5、E5、F#5。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 78,
+      "count": 7,
+      "pitches": [
+        "E5",
+        "E5",
+        "A#5",
+        "E5",
+        "A#5",
+        "E5",
+        "A#5"
+      ],
+      "notes": "空心主音E5；随后3组E5/A#5双音（低到高），A的升号在小节内沿用。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 79,
+      "count": 3,
+      "pitches": [
+        "G#4",
+        "D5",
+        "C#5"
+      ],
+      "notes": "三枚主音依次为G#4、D5、C#5；G与C前见升号。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 80,
+      "count": 10,
+      "pitches": [
+        "A4",
+        "D5",
+        "F#5",
+        "B5",
+        "D5",
+        "F#5",
+        "B5",
+        "D5",
+        "F#5",
+        "B5"
+      ],
+      "notes": "印出小节号80；开头空心单音按A4读；随后3组D5/F#5/B5三音和弦（每组低到高），共1+9=10。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 81,
+      "count": 10,
+      "pitches": [
+        "D3",
+        "F#5",
+        "C6",
+        "D6",
+        "F#5",
+        "C6",
+        "D6",
+        "F#5",
+        "C6",
+        "D6"
+      ],
+      "notes": "低声部D3；随后3组F#5/C6/D6三音和弦（低到高），共1+9=10。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 82,
+      "count": 7,
+      "pitches": [
+        "C#5",
+        "B4",
+        "E#5",
+        "B4",
+        "E#5",
+        "B4",
+        "E#5"
+      ],
+      "notes": "开头空心符头心在C5并前有升号读C#5；随后3组B4/E#5双音（低到高）。",
+      "uncertain": [
+        "m82：和弦上音E5前的升号辨认为作用于E5，故记E#5（等音F5）；若该升号不归E5则应改记为E5，音符位置均在E5。计数与重复结构不受影响。"
+      ]
+    },
+    {
+      "page": 5,
+      "measure": 83,
+      "count": 6,
+      "pitches": [
+        "D5",
+        "B4",
+        "E#5",
+        "C#5",
+        "B4",
+        "E#5"
+      ],
+      "notes": "依次为单音D5、双音B4/E#5、单音C#5、双音B4/E#5；后一双音沿用同小节E的升号。",
+      "uncertain": [
+        "m83：两处升号归属（读作E#5及C#5）受印刷叠压影响较难确认；音位本身为D5、B4/E5、C5、B4/E5。若升号作用不同，将相应改为E5或C5；计数6不变。"
+      ]
+    },
+    {
+      "page": 5,
+      "measure": 84,
+      "count": 12,
+      "pitches": [
+        "F#3",
+        "F#4",
+        "A4",
+        "D5",
+        "A4",
+        "F#4",
+        "A3",
+        "F#4",
+        "A4",
+        "D5",
+        "A4",
+        "F#4"
+      ],
+      "notes": "印出小节号84；两个六连音组各6枚。第1组F#3,F#4,A4,D5,A4,F#4；第2组A3,F#4,A4,D5,A4,F#4。所有F依调号升为F#。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 85,
+      "count": 12,
+      "pitches": [
+        "C4",
+        "A4",
+        "C5",
+        "F#5",
+        "C5",
+        "A4",
+        "D#4",
+        "B4",
+        "D#5",
+        "A#5",
+        "D#5",
+        "B4"
+      ],
+      "notes": "两个六连音组各6枚。第1组C4,A4,C5,F#5,C5,A4；第2组按可见升号读D#4,B4,D#5,A#5,D#5,B4。",
+      "uncertain": []
+    },
+    {
+      "page": 5,
+      "measure": 86,
+      "count": 12,
+      "pitches": [
+        "A4",
+        "D#5",
+        "F#5",
+        "B5",
+        "D#6",
+        "B5",
+        "F#5",
+        "D#5",
+        "F#5",
+        "B5",
+        "D#6",
+        "F#6"
+      ],
+      "notes": "两个六连音组各6枚；第一组开头的白/空心符头计A4，其后D#5,F#5,B5,D#6,B5；第二组F#5,D#5,F#5,B5,D#6,F#6。D#、F#按本小节临时升号/调号及同音名同八度延续读取。",
+      "uncertain": []
+    }
+  ]
+}

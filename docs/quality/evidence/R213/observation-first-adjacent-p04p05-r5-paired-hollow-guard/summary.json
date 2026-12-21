@@ -1,0 +1,774 @@
+{
+ "run": "R213 p04/p05 guarded rejection of paired-lobe hollow on a non-head symbol",
+ "network_calls_for_replay": 0,
+ "base_prediction": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/observation-first-adjacent-p04p05-r4-strong-core-release/prediction.json",
+ "base_prediction_sha256": "e450c03ecb41b8a04ae5c85e0486292943cfb8bc92f8ee9461549fc31ce68bcf",
+ "truth_used": false,
+ "guard_rule": "paired_white_lobes matched hollow must have measured_w>=32, measured_h<=32, width/height>=1.15",
+ "rejected_count": 1,
+ "rejected": [
+  {
+   "page": "p04",
+   "measure": 62,
+   "candidate_id": "H0",
+   "previous_pitch": "F5",
+   "kind_reported": "filled",
+   "accidental": "natural",
+   "measured_w": 20,
+   "measured_h": 23,
+   "raw": {
+    "y": 0.395,
+    "kind": "filled",
+    "accidental": "natural",
+    "uncertain": false,
+    "x": 0.5186475349521708,
+    "_view": 3
+   },
+   "reason": "paired_white_lobes_not_wide_ellipse"
+  }
+ ],
+ "final_automatic": 482,
+ "per_measure": [
+  {
+   "page": "p04",
+   "measure": 50,
+   "automatic": 24,
+   "predicted": [
+    "D#4",
+    "A5",
+    "A5",
+    "A5",
+    "B4",
+    "A5",
+    "A5",
+    "A5",
+    "A4",
+    "A5",
+    "A5",
+    "A5",
+    "B4",
+    "A5",
+    "A5",
+    "A5",
+    "D#5",
+    "G#5",
+    "G#5",
+    "G#5",
+    "B4",
+    "A5",
+    "A5",
+    "A5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 51,
+   "automatic": 24,
+   "predicted": [
+    "E4",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "A3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "C5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "A#3",
+    "G5",
+    "G5",
+    "G5",
+    "C#5",
+    "G5",
+    "G5",
+    "G5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 52,
+   "automatic": 24,
+   "predicted": [
+    "B3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "B4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 53,
+   "automatic": 24,
+   "predicted": [
+    "D#3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "A4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "E3",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "F#3",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 54,
+   "automatic": 24,
+   "predicted": [
+    "G3",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "D5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "G5",
+    "B5",
+    "B5",
+    "B5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 55,
+   "automatic": 24,
+   "predicted": [
+    "A#3",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C#5",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C#5",
+    "F#6",
+    "F#6",
+    "F#6",
+    "G5",
+    "F#6",
+    "F#6",
+    "F#6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 56,
+   "automatic": 24,
+   "predicted": [
+    "B3",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6",
+    "F#5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 57,
+   "automatic": 24,
+   "predicted": [
+    "G#3",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 58,
+   "automatic": 24,
+   "predicted": [
+    "A3",
+    "D6",
+    "D6",
+    "D6",
+    "A4",
+    "D6",
+    "D6",
+    "D6",
+    "E5",
+    "D6",
+    "D6",
+    "D6",
+    "A4",
+    "D6",
+    "D6",
+    "D6",
+    "E5",
+    "C6",
+    "C6",
+    "C6",
+    "A4",
+    "C6",
+    "C6",
+    "C6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 59,
+   "automatic": 24,
+   "predicted": [
+    "D3",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "B5",
+    "B5",
+    "B5",
+    "D4",
+    "B5",
+    "B5",
+    "B5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "automatic": 23,
+   "predicted": [
+    "C5",
+    "D4",
+    "A5",
+    "F#5",
+    "D4",
+    "D4",
+    "D4",
+    "F#5",
+    "C5",
+    "D4",
+    "D4",
+    "D5",
+    "B5",
+    "D4",
+    "Gb5",
+    "D4",
+    "A5",
+    "C5",
+    "D4",
+    "F5",
+    "D4",
+    "D4",
+    "D4"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 61,
+   "automatic": 23,
+   "predicted": [
+    "Db5",
+    "Bb5",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "C5",
+    "A5",
+    "D4",
+    "F#5",
+    "D4",
+    "Db5",
+    "C6",
+    "D4",
+    "G5",
+    "D4",
+    "Db5",
+    "D4",
+    "Bb5",
+    "G5",
+    "D4",
+    "D4",
+    "D4"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 62,
+   "automatic": 16,
+   "predicted": [
+    "C6",
+    "Eb5",
+    "A5",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "F5",
+    "D6",
+    "B5",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 63,
+   "automatic": 3,
+   "predicted": [
+    "C6",
+    "D#5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 64,
+   "automatic": 7,
+   "predicted": [
+    "G3",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 65,
+   "automatic": 9,
+   "predicted": [
+    "B4",
+    "G3",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 66,
+   "automatic": 8,
+   "predicted": [
+    "G5",
+    "G3",
+    "B5",
+    "D6",
+    "B5",
+    "B5",
+    "D6",
+    "D6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 67,
+   "automatic": 5,
+   "predicted": [
+    "D5",
+    "B5",
+    "B4",
+    "G5",
+    "D5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 68,
+   "automatic": 7,
+   "predicted": [
+    "E5",
+    "C6",
+    "G5",
+    "C6",
+    "G5",
+    "C6",
+    "G5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 69,
+   "automatic": 6,
+   "predicted": [
+    "F#5",
+    "A5",
+    "D6",
+    "E5",
+    "G5",
+    "C6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 70,
+   "automatic": 8,
+   "predicted": [
+    "A4",
+    "D3",
+    "C5",
+    "F#5",
+    "F#5",
+    "C5",
+    "C5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 71,
+   "automatic": 6,
+   "predicted": [
+    "A4",
+    "B4",
+    "B4",
+    "C5",
+    "D5",
+    "C5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 72,
+   "automatic": 8,
+   "predicted": [
+    "G3",
+    "B4",
+    "D5",
+    "G5",
+    "D5",
+    "G5",
+    "D5",
+    "G5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 73,
+   "automatic": 7,
+   "predicted": [
+    "G4",
+    "D5",
+    "B4",
+    "D5",
+    "B4",
+    "D5",
+    "B4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 74,
+   "automatic": 7,
+   "predicted": [
+    "G5",
+    "E6",
+    "B5",
+    "B5",
+    "E6",
+    "B5",
+    "E6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 75,
+   "automatic": 6,
+   "predicted": [
+    "F#5",
+    "A#5",
+    "E6",
+    "C#5",
+    "E5",
+    "A#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 76,
+   "automatic": 7,
+   "predicted": [
+    "E5",
+    "F#5",
+    "C#6",
+    "C#6",
+    "F#5",
+    "C#6",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 77,
+   "automatic": 9,
+   "predicted": [
+    "F#5",
+    "B5",
+    "D5",
+    "E5",
+    "D5",
+    "C#5",
+    "D5",
+    "E5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 78,
+   "automatic": 7,
+   "predicted": [
+    "F#5",
+    "E5",
+    "A#5",
+    "E5",
+    "A#5",
+    "A#5",
+    "E5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 79,
+   "automatic": 3,
+   "predicted": [
+    "G#4",
+    "D5",
+    "C#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 80,
+   "automatic": 10,
+   "predicted": [
+    "B4",
+    "F#5",
+    "D5",
+    "B5",
+    "F#5",
+    "B5",
+    "D5",
+    "F#5",
+    "D5",
+    "B5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 81,
+   "automatic": 8,
+   "predicted": [
+    "D3",
+    "D4",
+    "F#5",
+    "D6",
+    "F#5",
+    "D6",
+    "F#5",
+    "D6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 82,
+   "automatic": 7,
+   "predicted": [
+    "C#5",
+    "B4",
+    "E#5",
+    "E#5",
+    "B4",
+    "B4",
+    "E#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 83,
+   "automatic": 6,
+   "predicted": [
+    "D5",
+    "B4",
+    "E#5",
+    "C#5",
+    "B4",
+    "E#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 84,
+   "automatic": 12,
+   "predicted": [
+    "F#3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4",
+    "A3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 85,
+   "automatic": 12,
+   "predicted": [
+    "C4",
+    "A4",
+    "C5",
+    "F#5",
+    "C5",
+    "A4",
+    "D#4",
+    "B#4",
+    "D#5",
+    "A5",
+    "D#5",
+    "B#4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 86,
+   "automatic": 12,
+   "predicted": [
+    "F#4",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "B#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "F#6"
+   ]
+  }
+ ]
+}

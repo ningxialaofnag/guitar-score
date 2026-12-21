@@ -1,0 +1,2177 @@
+{
+ "run": "R213 p04/p05 blind prediction scored after freeze",
+ "prediction": "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r2-pixel-recovery/prediction.json",
+ "prediction_sha256": "9a356eeb3bd6e7fd26a5565b79cbd7d3fe7606bb38dd6065303ec0b3d7ed658a",
+ "truth": "/Users/kevin/看谱软件/guitar-score/docs/quality/truth/un-sueno-en-la-floresta/truth.musicxml",
+ "truth_sha256": "bb26e3e8071428f6663a45808ea5252ec3ae5bb7b91d481f0f9a73480773870b",
+ "truth_status": "Existing frozen truth: p04/p05 have not yet received a print-literal adjudication. Both denominators are diagnostic; any notation/page-map mismatch is recorded separately.",
+ "physical_unique_truth_summary": {
+  "truth": 349,
+  "predicted": 479,
+  "exact_matches": 322,
+  "coverage_percent": 92.26,
+  "automatic_precision_percent": 67.22,
+  "wrong_automatic_or_extra": 157,
+  "unmatched_truth": 27
+ },
+ "xml_event_truth_summary": {
+  "truth": 354,
+  "predicted": 479,
+  "exact_matches": 322,
+  "coverage_percent": 90.96,
+  "automatic_precision_percent": 67.22,
+  "wrong_automatic_or_extra": 157,
+  "unmatched_truth": 32
+ },
+ "by_page": {
+  "p04": {
+   "physical_unique": {
+    "truth": 184,
+    "predicted": 297,
+    "exact_matches": 172,
+    "coverage_percent": 93.48,
+    "automatic_precision_percent": 57.91,
+    "wrong_automatic_or_extra": 125,
+    "unmatched_truth": 12
+   },
+   "xml_event": {
+    "truth": 184,
+    "predicted": 297,
+    "exact_matches": 172,
+    "coverage_percent": 93.48,
+    "automatic_precision_percent": 57.91,
+    "wrong_automatic_or_extra": 125,
+    "unmatched_truth": 12
+   }
+  },
+  "p05": {
+   "physical_unique": {
+    "truth": 165,
+    "predicted": 182,
+    "exact_matches": 150,
+    "coverage_percent": 90.91,
+    "automatic_precision_percent": 82.42,
+    "wrong_automatic_or_extra": 32,
+    "unmatched_truth": 15
+   },
+   "xml_event": {
+    "truth": 170,
+    "predicted": 182,
+    "exact_matches": 150,
+    "coverage_percent": 88.24,
+    "automatic_precision_percent": 82.42,
+    "wrong_automatic_or_extra": 32,
+    "unmatched_truth": 20
+   }
+  }
+ },
+ "per_measure": [
+  {
+   "page": "p04",
+   "measure": 50,
+   "automatic_count": 24,
+   "predicted": [
+    "D#4",
+    "A5",
+    "A5",
+    "A5",
+    "B4",
+    "A5",
+    "A5",
+    "A5",
+    "A4",
+    "A5",
+    "A5",
+    "A5",
+    "B4",
+    "A5",
+    "A5",
+    "A5",
+    "D#5",
+    "G#5",
+    "G#5",
+    "G#5",
+    "B4",
+    "A5",
+    "A5",
+    "A5"
+   ],
+   "truth_physical": [
+    "A5",
+    "A5",
+    "A5",
+    "A5",
+    "G#5",
+    "A5",
+    "D#4",
+    "B4",
+    "A4",
+    "B4",
+    "D#5",
+    "B4"
+   ],
+   "truth_event": [
+    "A5",
+    "A5",
+    "A5",
+    "A5",
+    "G#5",
+    "A5",
+    "D#4",
+    "B4",
+    "A4",
+    "B4",
+    "D#5",
+    "B4"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 51,
+   "automatic_count": 24,
+   "predicted": [
+    "E4",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "A3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "C5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "A#3",
+    "G5",
+    "G5",
+    "G5",
+    "C#5",
+    "G5",
+    "G5",
+    "G5"
+   ],
+   "truth_physical": [
+    "G5",
+    "G5",
+    "F#5",
+    "F#5",
+    "G5",
+    "G5",
+    "E4",
+    "B4",
+    "A3",
+    "C5",
+    "A#3",
+    "C#5"
+   ],
+   "truth_event": [
+    "G5",
+    "G5",
+    "F#5",
+    "F#5",
+    "G5",
+    "G5",
+    "E4",
+    "B4",
+    "A3",
+    "C5",
+    "A#3",
+    "C#5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 52,
+   "automatic_count": 24,
+   "predicted": [
+    "B3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "B4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5"
+   ],
+   "truth_physical": [
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "B3",
+    "D#5",
+    "F#4",
+    "D#5",
+    "F#4",
+    "D#5"
+   ],
+   "truth_event": [
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "B3",
+    "D#5",
+    "F#4",
+    "D#5",
+    "F#4",
+    "D#5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 11,
+    "wrong_automatic_or_extra": 13,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 11,
+    "wrong_automatic_or_extra": 13,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 53,
+   "automatic_count": 24,
+   "predicted": [
+    "D#3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "A4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "E3",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "F#3",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5"
+   ],
+   "truth_physical": [
+    "F#5",
+    "F#5",
+    "G5",
+    "G5",
+    "A5",
+    "A5",
+    "D#3",
+    "A4",
+    "E3",
+    "B4",
+    "F#3",
+    "C5"
+   ],
+   "truth_event": [
+    "F#5",
+    "F#5",
+    "G5",
+    "G5",
+    "A5",
+    "A5",
+    "D#3",
+    "A4",
+    "E3",
+    "B4",
+    "F#3",
+    "C5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 54,
+   "automatic_count": 23,
+   "predicted": [
+    "G3",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "D5",
+    "A#5",
+    "A#5",
+    "G5",
+    "B5",
+    "B5",
+    "B5"
+   ],
+   "truth_physical": [
+    "B5",
+    "B5",
+    "B5",
+    "B5",
+    "A#5",
+    "B5",
+    "G3",
+    "G5",
+    "B4",
+    "G5",
+    "D5",
+    "G5"
+   ],
+   "truth_event": [
+    "B5",
+    "B5",
+    "B5",
+    "B5",
+    "A#5",
+    "B5",
+    "G3",
+    "G5",
+    "B4",
+    "G5",
+    "D5",
+    "G5"
+   ],
+   "score_physical": {
+    "predicted": 23,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 11,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 23,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 11,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 55,
+   "automatic_count": 24,
+   "predicted": [
+    "A#3",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C#5",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C#5",
+    "F#6",
+    "F#6",
+    "F#6",
+    "G5",
+    "F#6",
+    "F#6",
+    "F#6"
+   ],
+   "truth_physical": [
+    "E6",
+    "E6",
+    "E6",
+    "E6",
+    "F#6",
+    "F#6",
+    "A#3",
+    "G5",
+    "C#5",
+    "G5",
+    "C#5",
+    "G5"
+   ],
+   "truth_event": [
+    "E6",
+    "E6",
+    "E6",
+    "E6",
+    "F#6",
+    "F#6",
+    "A#3",
+    "G5",
+    "C#5",
+    "G5",
+    "C#5",
+    "G5"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 56,
+   "automatic_count": 24,
+   "predicted": [
+    "B3",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6",
+    "F#5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6"
+   ],
+   "truth_physical": [
+    "E6",
+    "E6",
+    "E6",
+    "E6",
+    "D6",
+    "D6",
+    "B3",
+    "B4",
+    "F#5",
+    "B4",
+    "F#5",
+    "B4"
+   ],
+   "truth_event": [
+    "E6",
+    "E6",
+    "E6",
+    "E6",
+    "D6",
+    "D6",
+    "B3",
+    "B4",
+    "F#5",
+    "B4",
+    "F#5",
+    "B4"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 57,
+   "automatic_count": 24,
+   "predicted": [
+    "G#3",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6"
+   ],
+   "truth_physical": [
+    "D6",
+    "D6",
+    "D6",
+    "D6",
+    "E6",
+    "E6",
+    "G#3",
+    "B4",
+    "F5",
+    "B4",
+    "F5",
+    "B4"
+   ],
+   "truth_event": [
+    "D6",
+    "D6",
+    "D6",
+    "D6",
+    "E6",
+    "E6",
+    "G#3",
+    "B4",
+    "F5",
+    "B4",
+    "F5",
+    "B4"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 58,
+   "automatic_count": 24,
+   "predicted": [
+    "A3",
+    "D6",
+    "D6",
+    "D6",
+    "A4",
+    "D6",
+    "D6",
+    "D6",
+    "E5",
+    "D6",
+    "D6",
+    "D6",
+    "A4",
+    "D6",
+    "D6",
+    "D6",
+    "E5",
+    "C6",
+    "C6",
+    "C6",
+    "A4",
+    "C6",
+    "C6",
+    "C6"
+   ],
+   "truth_physical": [
+    "D6",
+    "D6",
+    "D6",
+    "D6",
+    "C6",
+    "C6",
+    "A3",
+    "A4",
+    "E5",
+    "A4",
+    "E5",
+    "A4"
+   ],
+   "truth_event": [
+    "D6",
+    "D6",
+    "D6",
+    "D6",
+    "C6",
+    "C6",
+    "A3",
+    "A4",
+    "E5",
+    "A4",
+    "E5",
+    "A4"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 59,
+   "automatic_count": 24,
+   "predicted": [
+    "D3",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "B5",
+    "B5",
+    "B5",
+    "D4",
+    "B5",
+    "B5",
+    "B5"
+   ],
+   "truth_physical": [
+    "A5",
+    "A5",
+    "A5",
+    "A5",
+    "B5",
+    "B5",
+    "D3",
+    "D4",
+    "C5",
+    "D4",
+    "C5",
+    "D4"
+   ],
+   "truth_event": [
+    "A5",
+    "A5",
+    "A5",
+    "A5",
+    "B5",
+    "B5",
+    "D3",
+    "D4",
+    "C5",
+    "D4",
+    "C5",
+    "D4"
+   ],
+   "score_physical": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 24,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 12,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "automatic_count": 22,
+   "predicted": [
+    "C5",
+    "D4",
+    "A5",
+    "F#5",
+    "D4",
+    "D4",
+    "D4",
+    "F#5",
+    "D4",
+    "D4",
+    "D5",
+    "B5",
+    "D4",
+    "Gb5",
+    "D4",
+    "A5",
+    "C5",
+    "D4",
+    "F5",
+    "D4",
+    "D4",
+    "D4"
+   ],
+   "truth_physical": [
+    "C5",
+    "F#5",
+    "A5",
+    "B4",
+    "F5",
+    "G#5",
+    "D5",
+    "G5",
+    "B5",
+    "C5",
+    "F#5",
+    "A5",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4"
+   ],
+   "truth_event": [
+    "C5",
+    "F#5",
+    "A5",
+    "B4",
+    "F5",
+    "G#5",
+    "D5",
+    "G5",
+    "B5",
+    "C5",
+    "F#5",
+    "A5",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4"
+   ],
+   "score_physical": {
+    "predicted": 22,
+    "truth": 24,
+    "exact_matches": 21,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 3
+   },
+   "score_event": {
+    "predicted": 22,
+    "truth": 24,
+    "exact_matches": 21,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 3
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 61,
+   "automatic_count": 19,
+   "predicted": [
+    "Db5",
+    "Bb5",
+    "C5",
+    "A5",
+    "D4",
+    "F#5",
+    "D4",
+    "Db5",
+    "C6",
+    "D4",
+    "G5",
+    "D4",
+    "Db5",
+    "D4",
+    "Bb5",
+    "G5",
+    "D4",
+    "D4",
+    "D4"
+   ],
+   "truth_physical": [
+    "C#5",
+    "G5",
+    "Bb5",
+    "C5",
+    "F#5",
+    "A5",
+    "D#5",
+    "A5",
+    "C6",
+    "C#5",
+    "G5",
+    "Bb5",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4"
+   ],
+   "truth_event": [
+    "C#5",
+    "G5",
+    "Bb5",
+    "C5",
+    "F#5",
+    "A5",
+    "D#5",
+    "A5",
+    "C6",
+    "C#5",
+    "G5",
+    "Bb5",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4",
+    "D4"
+   ],
+   "score_physical": {
+    "predicted": 19,
+    "truth": 24,
+    "exact_matches": 16,
+    "wrong_automatic_or_extra": 3,
+    "unmatched_truth": 8
+   },
+   "score_event": {
+    "predicted": 19,
+    "truth": 24,
+    "exact_matches": 16,
+    "wrong_automatic_or_extra": 3,
+    "unmatched_truth": 8
+   }
+  },
+  {
+   "page": "p04",
+   "measure": 62,
+   "automatic_count": 17,
+   "predicted": [
+    "C6",
+    "Eb5",
+    "A5",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "F5",
+    "F5",
+    "D6",
+    "B5",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3"
+   ],
+   "truth_physical": [
+    "Eb5",
+    "A5",
+    "C6",
+    "F5",
+    "B5",
+    "D6",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3"
+   ],
+   "truth_event": [
+    "Eb5",
+    "A5",
+    "C6",
+    "F5",
+    "B5",
+    "D6",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3"
+   ],
+   "score_physical": {
+    "predicted": 17,
+    "truth": 16,
+    "exact_matches": 16,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 17,
+    "truth": 16,
+    "exact_matches": 16,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 63,
+   "automatic_count": 3,
+   "predicted": [
+    "C6",
+    "D#5",
+    "F#5"
+   ],
+   "truth_physical": [
+    "F#5",
+    "C6",
+    "F#6",
+    "D5"
+   ],
+   "truth_event": [
+    "F#5",
+    "C6",
+    "F#6",
+    "D5"
+   ],
+   "score_physical": {
+    "predicted": 3,
+    "truth": 4,
+    "exact_matches": 2,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 2
+   },
+   "score_event": {
+    "predicted": 3,
+    "truth": 4,
+    "exact_matches": 2,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 2
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 64,
+   "automatic_count": 7,
+   "predicted": [
+    "G3",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4"
+   ],
+   "truth_physical": [
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G3"
+   ],
+   "truth_event": [
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G3"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 5,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 7,
+    "truth": 5,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 65,
+   "automatic_count": 9,
+   "predicted": [
+    "B4",
+    "G3",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4"
+   ],
+   "truth_physical": [
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G3"
+   ],
+   "truth_event": [
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G3"
+   ],
+   "score_physical": {
+    "predicted": 9,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 9,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 66,
+   "automatic_count": 8,
+   "predicted": [
+    "G5",
+    "G3",
+    "B5",
+    "D6",
+    "B5",
+    "B5",
+    "D6",
+    "D6"
+   ],
+   "truth_physical": [
+    "B5",
+    "D6",
+    "B5",
+    "D6",
+    "G3",
+    "G5"
+   ],
+   "truth_event": [
+    "B5",
+    "D6",
+    "B5",
+    "D6",
+    "G3",
+    "G5"
+   ],
+   "score_physical": {
+    "predicted": 8,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 8,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 67,
+   "automatic_count": 5,
+   "predicted": [
+    "D5",
+    "B5",
+    "B4",
+    "G5",
+    "D5"
+   ],
+   "truth_physical": [
+    "G5",
+    "B5",
+    "D5",
+    "G5",
+    "E5",
+    "D5",
+    "C5",
+    "B4"
+   ],
+   "truth_event": [
+    "G5",
+    "B5",
+    "D5",
+    "G5",
+    "E5",
+    "D5",
+    "C5",
+    "B4"
+   ],
+   "score_physical": {
+    "predicted": 5,
+    "truth": 8,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 3
+   },
+   "score_event": {
+    "predicted": 5,
+    "truth": 8,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 3
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 68,
+   "automatic_count": 7,
+   "predicted": [
+    "E5",
+    "C6",
+    "G5",
+    "C6",
+    "G5",
+    "C6",
+    "G5"
+   ],
+   "truth_physical": [
+    "G5",
+    "C6",
+    "G5",
+    "C6",
+    "G3",
+    "E5"
+   ],
+   "truth_event": [
+    "G5",
+    "C6",
+    "G5",
+    "C6",
+    "G3",
+    "E5"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 6,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 7,
+    "truth": 6,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 69,
+   "automatic_count": 6,
+   "predicted": [
+    "F#5",
+    "A5",
+    "D6",
+    "E5",
+    "G5",
+    "C6"
+   ],
+   "truth_physical": [
+    "A5",
+    "D6",
+    "G5",
+    "C6",
+    "E5",
+    "F#5",
+    "E5"
+   ],
+   "truth_event": [
+    "A5",
+    "D6",
+    "G5",
+    "C6",
+    "E5",
+    "F#5",
+    "E5"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 7,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 6,
+    "truth": 7,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 70,
+   "automatic_count": 8,
+   "predicted": [
+    "A4",
+    "D3",
+    "C5",
+    "F#5",
+    "F#5",
+    "C5",
+    "C5",
+    "F#5"
+   ],
+   "truth_physical": [
+    "C5",
+    "F#5",
+    "C5",
+    "F#5",
+    "D3",
+    "A4"
+   ],
+   "truth_event": [
+    "C5",
+    "F#5",
+    "C5",
+    "F#5",
+    "D3",
+    "A4"
+   ],
+   "score_physical": {
+    "predicted": 8,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 8,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 71,
+   "automatic_count": 6,
+   "predicted": [
+    "A4",
+    "B4",
+    "B4",
+    "C5",
+    "D5",
+    "C5"
+   ],
+   "truth_physical": [
+    "A4",
+    "B4",
+    "B4",
+    "B4",
+    "C5",
+    "D5",
+    "C5"
+   ],
+   "truth_event": [
+    "A4",
+    "B4",
+    "B4",
+    "B4",
+    "C5",
+    "D5",
+    "C5"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 7,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 6,
+    "truth": 7,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 72,
+   "automatic_count": 8,
+   "predicted": [
+    "G3",
+    "B4",
+    "D5",
+    "G5",
+    "D5",
+    "G5",
+    "D5",
+    "G5"
+   ],
+   "truth_physical": [
+    "D5",
+    "G5",
+    "D5",
+    "G5",
+    "G3",
+    "B4"
+   ],
+   "truth_event": [
+    "D5",
+    "G5",
+    "D5",
+    "G5",
+    "G3",
+    "B4"
+   ],
+   "score_physical": {
+    "predicted": 8,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 8,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 73,
+   "automatic_count": 7,
+   "predicted": [
+    "G4",
+    "D5",
+    "B4",
+    "D5",
+    "B4",
+    "D5",
+    "B4"
+   ],
+   "truth_physical": [
+    "B4",
+    "D5",
+    "B4",
+    "D5",
+    "C5",
+    "G4"
+   ],
+   "truth_event": [
+    "B4",
+    "D5",
+    "B4",
+    "D5",
+    "C5",
+    "G4"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 6,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 7,
+    "truth": 6,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 74,
+   "automatic_count": 7,
+   "predicted": [
+    "G5",
+    "E6",
+    "B5",
+    "B5",
+    "E6",
+    "B5",
+    "E6"
+   ],
+   "truth_physical": [
+    "B5",
+    "E6",
+    "B5",
+    "E6",
+    "G5"
+   ],
+   "truth_event": [
+    "B5",
+    "E6",
+    "B5",
+    "E6",
+    "G5"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 5,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 7,
+    "truth": 5,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 75,
+   "automatic_count": 6,
+   "predicted": [
+    "F#5",
+    "A#5",
+    "E6",
+    "C#5",
+    "E5",
+    "A#5"
+   ],
+   "truth_physical": [
+    "A#5",
+    "E6",
+    "E5",
+    "A#5",
+    "F#5",
+    "F#5",
+    "C#5"
+   ],
+   "truth_event": [
+    "A#5",
+    "E6",
+    "E5",
+    "A#5",
+    "F#5",
+    "F#5",
+    "C#5"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 7,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 6,
+    "truth": 7,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 76,
+   "automatic_count": 7,
+   "predicted": [
+    "E5",
+    "F#5",
+    "C#6",
+    "C#6",
+    "F#5",
+    "C#6",
+    "F#5"
+   ],
+   "truth_physical": [
+    "F#5",
+    "C#6",
+    "F#5",
+    "C#6",
+    "C#5",
+    "E5"
+   ],
+   "truth_event": [
+    "F#5",
+    "C#6",
+    "F#5",
+    "C#6",
+    "C#5",
+    "E5"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 6,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 7,
+    "truth": 6,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 77,
+   "automatic_count": 11,
+   "predicted": [
+    "F#5",
+    "B5",
+    "D5",
+    "E5",
+    "D5",
+    "C#5",
+    "D5",
+    "E4",
+    "E5",
+    "E4",
+    "F#5"
+   ],
+   "truth_physical": [
+    "F#5",
+    "B5",
+    "D5",
+    "E5",
+    "D5",
+    "C#5",
+    "D5",
+    "E5",
+    "F#5"
+   ],
+   "truth_event": [
+    "F#5",
+    "B5",
+    "D5",
+    "E5",
+    "D5",
+    "C#5",
+    "D5",
+    "E5",
+    "F#5"
+   ],
+   "score_physical": {
+    "predicted": 11,
+    "truth": 9,
+    "exact_matches": 9,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 11,
+    "truth": 9,
+    "exact_matches": 9,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 78,
+   "automatic_count": 7,
+   "predicted": [
+    "F#5",
+    "E5",
+    "A#5",
+    "E5",
+    "A#5",
+    "A#5",
+    "E5"
+   ],
+   "truth_physical": [
+    "E5",
+    "A#5",
+    "E5",
+    "A#5",
+    "F#5"
+   ],
+   "truth_event": [
+    "E5",
+    "A#5",
+    "E5",
+    "A#5",
+    "F#5"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 5,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 7,
+    "truth": 5,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 79,
+   "automatic_count": 3,
+   "predicted": [
+    "G#4",
+    "D5",
+    "C#5"
+   ],
+   "truth_physical": [
+    "A#4",
+    "D5",
+    "C#5"
+   ],
+   "truth_event": [
+    "A#4",
+    "D5",
+    "C#5"
+   ],
+   "score_physical": {
+    "predicted": 3,
+    "truth": 3,
+    "exact_matches": 2,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 3,
+    "truth": 3,
+    "exact_matches": 2,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 80,
+   "automatic_count": 10,
+   "predicted": [
+    "B4",
+    "F#5",
+    "D5",
+    "B5",
+    "F#5",
+    "B5",
+    "D5",
+    "F#5",
+    "D5",
+    "B5"
+   ],
+   "truth_physical": [
+    "D5",
+    "F#5",
+    "B5",
+    "D5",
+    "F#5",
+    "B5",
+    "B4"
+   ],
+   "truth_event": [
+    "D5",
+    "F#5",
+    "B5",
+    "D5",
+    "F#5",
+    "B5",
+    "B4"
+   ],
+   "score_physical": {
+    "predicted": 10,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 3,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 10,
+    "truth": 7,
+    "exact_matches": 7,
+    "wrong_automatic_or_extra": 3,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 81,
+   "automatic_count": 8,
+   "predicted": [
+    "D3",
+    "D4",
+    "F#5",
+    "D6",
+    "F#5",
+    "D6",
+    "F#5",
+    "D6"
+   ],
+   "truth_physical": [
+    "F#5",
+    "C6",
+    "D6",
+    "F#5",
+    "C6",
+    "D6",
+    "D3",
+    "D4"
+   ],
+   "truth_event": [
+    "F#5",
+    "C6",
+    "D6",
+    "F#5",
+    "C6",
+    "D6",
+    "D3",
+    "D4"
+   ],
+   "score_physical": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 2
+   },
+   "score_event": {
+    "predicted": 8,
+    "truth": 8,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 2
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 82,
+   "automatic_count": 7,
+   "predicted": [
+    "C#5",
+    "B4",
+    "E#5",
+    "E#5",
+    "B4",
+    "B4",
+    "E#5"
+   ],
+   "truth_physical": [
+    "B4",
+    "E#5",
+    "B4",
+    "E#5",
+    "C#5"
+   ],
+   "truth_event": [
+    "B4",
+    "E#5",
+    "B4",
+    "E#5",
+    "C#5"
+   ],
+   "score_physical": {
+    "predicted": 7,
+    "truth": 5,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 7,
+    "truth": 5,
+    "exact_matches": 5,
+    "wrong_automatic_or_extra": 2,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 83,
+   "automatic_count": 6,
+   "predicted": [
+    "D5",
+    "B4",
+    "E#5",
+    "C#5",
+    "B4",
+    "E#5"
+   ],
+   "truth_physical": [
+    "B4",
+    "E#5",
+    "B4",
+    "E#5",
+    "D5",
+    "C#5"
+   ],
+   "truth_event": [
+    "B4",
+    "E#5",
+    "B4",
+    "E#5",
+    "D5",
+    "C#5"
+   ],
+   "score_physical": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 6,
+    "truth": 6,
+    "exact_matches": 6,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 84,
+   "automatic_count": 12,
+   "predicted": [
+    "F#3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4",
+    "A3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4"
+   ],
+   "truth_physical": [
+    "F#3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4",
+    "A3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4"
+   ],
+   "truth_event": [
+    "F#3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4",
+    "A3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4",
+    "F#3",
+    "A3"
+   ],
+   "score_physical": {
+    "predicted": 12,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 12,
+    "truth": 14,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 2
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 85,
+   "automatic_count": 12,
+   "predicted": [
+    "C4",
+    "A4",
+    "C5",
+    "F#5",
+    "C5",
+    "A4",
+    "D#4",
+    "B#4",
+    "D#5",
+    "A5",
+    "D#5",
+    "B#4"
+   ],
+   "truth_physical": [
+    "B#3",
+    "A4",
+    "C5",
+    "F#5",
+    "C5",
+    "A4",
+    "D#4",
+    "B#4",
+    "D#5",
+    "A5",
+    "D#5",
+    "B#4"
+   ],
+   "truth_event": [
+    "B#3",
+    "A4",
+    "C5",
+    "F#5",
+    "C5",
+    "A4",
+    "D#4",
+    "B#4",
+    "D#5",
+    "A5",
+    "D#5",
+    "B#4",
+    "B#3",
+    "D#4"
+   ],
+   "score_physical": {
+    "predicted": 12,
+    "truth": 12,
+    "exact_matches": 11,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 1
+   },
+   "score_event": {
+    "predicted": 12,
+    "truth": 14,
+    "exact_matches": 11,
+    "wrong_automatic_or_extra": 1,
+    "unmatched_truth": 3
+   }
+  },
+  {
+   "page": "p05",
+   "measure": 86,
+   "automatic_count": 12,
+   "predicted": [
+    "F#4",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "B#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "F#6"
+   ],
+   "truth_physical": [
+    "F#4",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "B#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "F#6"
+   ],
+   "truth_event": [
+    "F#4",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "B#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "F#6",
+    "F#4"
+   ],
+   "score_physical": {
+    "predicted": 12,
+    "truth": 12,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 0
+   },
+   "score_event": {
+    "predicted": 12,
+    "truth": 13,
+    "exact_matches": 12,
+    "wrong_automatic_or_extra": 0,
+    "unmatched_truth": 1
+   }
+  }
+ ]
+}

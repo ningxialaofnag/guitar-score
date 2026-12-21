@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "04863114fd5539e9d432497c4a594926addd27e3c964b5e51282f82f85fbbad9",
+ "image_sha256": "0c9bc8d1fa75f7f0dea52a629ee5da3dd4339ee8969978320943c51010d4c062",
+ "response": {
+  "text": "{\"measure\":50,\"part\":4,\"notes\":[{\"x\":0.022,\"y\":0.313,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"符头中心靠近左边缘，左部被裁切（左半被截掉），仅部分可见，无法确认完整符头；按“左右边缘只露出一部分、中心不完整的符头不报”未计入。本记录为提示，请以不计入为准。\"}]}",
+  "usage": {
+   "input_tokens": 717,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 102,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.847
+ }
+}

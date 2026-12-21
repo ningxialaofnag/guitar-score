@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "0f4a3ebac26e809fd558566e37c1dae56916f6e3b981832fc1b6eaeb3e0003d8",
+ "image_sha256": "f3ce076625eb3a238cbbca800d18256e5d9cb299dbe551ce36668f277d7d32a1",
+ "response": {
+  "text": "{\"measure\":56,\"part\":2,\"notes\":[{\"x\":0.104,\"y\":0.293,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.207,\"y\":0.293,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.310,\"y\":0.293,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.632,\"y\":0.293,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.728,\"y\":0.293,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.893,\"y\":0.293,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.537,\"y\":0.592,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false}]}",
+  "usage": {
+   "input_tokens": 745,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 195,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.818
+ }
+}

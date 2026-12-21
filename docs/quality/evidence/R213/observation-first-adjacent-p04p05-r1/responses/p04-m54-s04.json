@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "436f375ccad45e55a8738fdaad5bbdf2e7b6343088e00773c3894cca3c7ab351",
+ "image_sha256": "82609711a12f9c2ffb8a17c64d60062bcd7a3cba2377ed72ac590d9e161d2dcb",
+ "response": {
+  "text": "{\"measure\":54,\"part\":4,\"notes\":[{\"x\":0.060,\"y\":0.345,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.195,\"y\":0.315,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.321,\"y\":0.320,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.451,\"y\":0.318,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.587,\"y\":0.492,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.690,\"y\":0.368,\"kind\":\"filled\",\"accidental\":\"sharp\",\"uncertain\":false},{\"x\":0.824,\"y\":0.382,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.985,\"y\":0.385,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"最右侧符头仅部分可见，中心接近右边缘\"}]}",
+  "usage": {
+   "input_tokens": 732,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 238,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.203
+ }
+}

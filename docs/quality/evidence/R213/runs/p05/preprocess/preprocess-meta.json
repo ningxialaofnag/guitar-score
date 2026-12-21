@@ -1,0 +1,186 @@
+{
+  "source_page_600": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/input-raw.png",
+  "source_page_600_sha256": "d3d61ded8c9d268f4ddf03069af7ca58696cfd95414f3daa962ca3db52be7446",
+  "size_600": [
+    4961,
+    7017
+  ],
+  "estimated_skew_deg_cv_positive_ccw": 0.25,
+  "rotated_full": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-600-deskewed.png",
+  "score_bbox_in_rotated_600": [
+    449,
+    927,
+    4547,
+    6417
+  ],
+  "score_shape": [
+    4098,
+    5490
+  ],
+  "background_lo_pct_0.2": 0.0,
+  "background_hi_pct_99.8": 255.0,
+  "major_bands": [
+    [
+      60,
+      679
+    ],
+    [
+      959,
+      1651
+    ],
+    [
+      1920,
+      2517
+    ],
+    [
+      2809,
+      3423
+    ],
+    [
+      3700,
+      4393
+    ],
+    [
+      4528,
+      5271
+    ]
+  ],
+  "systems": [
+    {
+      "id": 1,
+      "y0_in_score": 32,
+      "y1_in_score": 788,
+      "height": 757,
+      "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-01.png",
+      "sha256": "5857b1d9af3e9ec348f1dceae59c35cb3d9874b88fde9ba17cc0d7a8a79c6030",
+      "tiles": {
+        "left": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-01-left.png",
+          "x0": 0,
+          "x1": 2376,
+          "sha256": "a385f04457a27bc02539b5b35f12260eae6c6320665d988640981a0179633f65"
+        },
+        "right": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-01-right.png",
+          "x0": 1721,
+          "x1": 4098,
+          "sha256": "2e461a6957b44f58d82ba1730b648e578b9fc05740dc71cbf0330b3ca6eb762f"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "y0_in_score": 931,
+      "y1_in_score": 1679,
+      "height": 749,
+      "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-02.png",
+      "sha256": "7035a1e8e7ab2a9a56c670f373e9a00f1d981fcec1720cc56fa181de44d7b16e",
+      "tiles": {
+        "left": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-02-left.png",
+          "x0": 0,
+          "x1": 2376,
+          "sha256": "1d34f1f06d1c044ffd6d9a50a815d7f529695536964c46c79426419ec024a3d3"
+        },
+        "right": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-02-right.png",
+          "x0": 1721,
+          "x1": 4098,
+          "sha256": "0ea489924dbc91e7f7ae77c924e59b50aac64219a753b2a8b9246a4c3cfabad5"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "y0_in_score": 1892,
+      "y1_in_score": 2689,
+      "height": 798,
+      "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-03.png",
+      "sha256": "21bf682d81e41a53cb1b0aff0be80dbac25b243bd9f3db99d3f3f53a0cfa5242",
+      "tiles": {
+        "left": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-03-left.png",
+          "x0": 0,
+          "x1": 2376,
+          "sha256": "ffdc6cf0bc67adab4e6bd0fa89c1954bcffb48be9f1d3ba300b5ef183cda59c7"
+        },
+        "right": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-03-right.png",
+          "x0": 1721,
+          "x1": 4098,
+          "sha256": "3305f53db722524b3e938f98b816f5b2258a808ea1d2d0986a3a969dc1cd0009"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "y0_in_score": 2781,
+      "y1_in_score": 3451,
+      "height": 671,
+      "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-04.png",
+      "sha256": "7895644b57b94f5399391f13b9359fe4da21488b3f92d4d27b0b8b391a2ea84f",
+      "tiles": {
+        "left": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-04-left.png",
+          "x0": 0,
+          "x1": 2376,
+          "sha256": "30eb947082556bef744fec77689589e7f0141d243d4693435d96af46ca33889e"
+        },
+        "right": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-04-right.png",
+          "x0": 1721,
+          "x1": 4098,
+          "sha256": "74d1b72cd9ee3fd466b1cc4a60cd08730baeae371ef51cc77417f8b98faa0002"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "y0_in_score": 3672,
+      "y1_in_score": 4421,
+      "height": 750,
+      "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-05.png",
+      "sha256": "20c56573343a4841e3634c54e9b1e7bbe02b798625be6b026ea4fd687304200b",
+      "tiles": {
+        "left": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-05-left.png",
+          "x0": 0,
+          "x1": 2376,
+          "sha256": "8c51dc76acb564e0210cd1c39101b51aa622d35ae8fb42d6f31cabf1cc10131a"
+        },
+        "right": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-05-right.png",
+          "x0": 1721,
+          "x1": 4098,
+          "sha256": "eadd59ed081687a1082580594c5cdb5e4e2ffc9b8e411e04c3628413b60f8120"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "y0_in_score": 4500,
+      "y1_in_score": 5478,
+      "height": 979,
+      "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-06.png",
+      "sha256": "d9ac9dec21baf1d46fb40d8bc0fd8a834c868b9416e5c35a9c50dc0289267de0",
+      "tiles": {
+        "left": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-06-left.png",
+          "x0": 0,
+          "x1": 2376,
+          "sha256": "2aa64a1a603b1b4f4dce99ab5f98abf8c44e8ca0aa6a8e2287a86bf29742d03c"
+        },
+        "right": {
+          "file": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-06-right.png",
+          "x0": 1721,
+          "x1": 4098,
+          "sha256": "2e0cc87e91cca2bee1c28704b0f0d0f07ba2fd2e9ce326366bff353093f43fbd"
+        }
+      }
+    }
+  ],
+  "derived_sha256": {
+    "score-clean-gray.png": "47c35863afebc08d9337b9abf72365d2cb8dcc0642cb42e1e79a320d6a57f1f0",
+    "score-clean-binary.png": "a0a1b094adf93d3a6da791e289cd584f6fd0ee034be9fa4aa2cee47140ac8230"
+  }
+}

@@ -40,6 +40,12 @@ from run_p01_round2 import (  # noqa: E402
     physical_truth_by_measure,
 )
 from run_p01_round3 import SLICE_OVERLAP, prompt_slice, slice_windows  # noqa: E402
+from run_adjacent_next_probe import (  # noqa: E402
+    FIRST_MEASURE,
+    PAGES,
+    build_page_layout,
+    numbered_measures,
+)
 
 ROOT = HERE.parents[2]
 
@@ -921,6 +927,99 @@ class AdjacentPageProbeTest(unittest.TestCase):
             self.assertEqual(saved["image_sha256"], hashlib.sha256((directory / target["crop"]).read_bytes()).hexdigest())
         for rel in summary["retained_response_files"]:
             self.assertTrue((directory / rel).exists(), rel)
+
+
+class NextAdjacentPageProbeTest(unittest.TestCase):
+    """p04/p05 use variable bars; no p02/p03 two-measure assumption."""
+
+    def test_next_pages_detect_all_pixel_barlines_and_number_sequentially(self):
+        layouts = {page: build_page_layout(page, ROOT) for page in PAGES}
+        self.assertEqual([len(layouts[p]["systems"]) for p in PAGES], [6, 6])
+        self.assertEqual(
+            [[len(system["measures"]) for system in layouts[p]["systems"]] for p in PAGES],
+            [[2, 2, 2, 2, 2, 3], [5, 4, 4, 4, 4, 3]],
+        )
+        self.assertEqual([layouts[p]["measure_count"] for p in PAGES], [13, 24])
+        entries = numbered_measures(layouts)
+        self.assertEqual(len(entries), 37)
+        self.assertEqual([entries[0]["measure"], entries[-1]["measure"]], [FIRST_MEASURE, 86])
+        self.assertEqual([e["measure"] for e in entries if e["page"] == "p04"][-1], 62)
+        self.assertEqual([e["measure"] for e in entries if e["page"] == "p05"][0], 63)
+
+    def test_r3_pixel_recovery_is_zero_call_and_rejects_wide_flat_beam_cores(self):
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r3-guarded-recovery"
+        summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(summary["network_calls_for_replay"], 0)
+        self.assertEqual(summary["stage_totals"]["base_automatic"], 447)
+        self.assertEqual(summary["final_automatic"], 477)
+        self.assertEqual(summary["admissions_by_page"], {"p04": 23, "p05": 7})
+        self.assertEqual(summary["rejected_hollow_matches"], [])
+        self.assertEqual(
+            {(x["page"], x["measure"], x["candidate_id"]) for x in summary["rejected_wide_flat_beam_candidates"]},
+            {("p05", 77, "F0"), ("p05", 77, "F1")},
+        )
+        self.assertEqual(len(summary["per_measure"]), 37)
+        self.assertTrue(all(len(r["predicted"]) == r["automatic"] for r in summary["per_measure"]))
+
+    def test_r4_strong_core_release_is_narrow_and_replayable(self):
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r4-strong-core-release"
+        summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(summary["network_calls_for_replay"], 0)
+        self.assertEqual(summary["resolved_count"], 6)
+        self.assertEqual(summary["final_automatic"], 483)
+        self.assertEqual(
+            {(x["page"], x["measure"], x["candidate_id"], x["pitch"]) for x in summary["resolved"]},
+            {
+                ("p04", 54, "F20", "A#5"),
+                ("p04", 60, "F12", "C5"),
+                ("p04", 61, "F9", "D4"),
+                ("p04", 61, "F7", "D4"),
+                ("p04", 61, "F4", "D4"),
+                ("p04", 61, "F10", "D4"),
+            },
+        )
+        self.assertTrue(all(x["model_raw_uncertain"] for x in summary["resolved"]))
+
+    def test_p04p05_print_overlay_and_final_r5_score_are_closed(self):
+        truth_dir = ROOT / "docs/quality/evidence/R213/truth-dispute-p04p05"
+        overlay = json.loads((truth_dir / "print-literal-p04p05.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            overlay["counts"],
+            {"p04_physical": 304, "p05_physical": 191, "physical_total": 495, "event_total": 500},
+        )
+        self.assertEqual(sum(len(v) for k, v in overlay["physical_by_measure"].items() if int(k) <= 62), 304)
+        self.assertEqual(sum(len(v) for k, v in overlay["physical_by_measure"].items() if int(k) >= 63), 191)
+        self.assertEqual(
+            set(overlay["root_reconciliation_p05"]),
+            {"70", "72", "78", "80", "84", "85", "86"},
+        )
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r5-paired-hollow-guard"
+        scorecard = json.loads((directory / "scorecard.json").read_text(encoding="utf-8"))
+        physical = scorecard["physical_unique_truth_summary"]
+        self.assertEqual(
+            (physical["truth"], physical["predicted"], physical["exact_matches"]),
+            (495, 482, 475),
+        )
+        self.assertEqual(
+            (
+                physical["wrong_automatic_or_extra"],
+                physical["unmatched_truth"],
+                physical["coverage_percent"],
+                physical["automatic_precision_percent"],
+            ),
+            (7, 20, 95.96, 98.55),
+        )
+        self.assertEqual(
+            (
+                scorecard["by_page"]["p04"]["physical_unique"]["exact_matches"],
+                scorecard["by_page"]["p04"]["physical_unique"]["truth"],
+                scorecard["by_page"]["p05"]["physical_unique"]["exact_matches"],
+                scorecard["by_page"]["p05"]["physical_unique"]["truth"],
+            ),
+            (297, 304, 178, 191),
+        )
+        xml = scorecard["xml_event_truth_summary"]
+        self.assertEqual((xml["truth"], xml["exact_matches"], xml["coverage_percent"]), (500, 475, 95.0))
 
 
 if __name__ == "__main__":

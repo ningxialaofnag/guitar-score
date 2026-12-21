@@ -1,0 +1,660 @@
+{
+ "page": "p05",
+ "source_preprocess_meta": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/preprocess-meta.json",
+ "source_preprocess_meta_sha256": "dc34c982600b405ef46c42971fb1caeaf00be5275bf28053b17228d5eaca6efc",
+ "staff_and_bar_detection": "image pixels only; no model bbox or truth coordinates",
+ "measure_count": 24,
+ "systems": [
+  {
+   "system": 1,
+   "image": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-01.png",
+   "sha256": "5857b1d9af3e9ec348f1dceae59c35cb3d9874b88fde9ba17cc0d7a8a79c6030",
+   "shape": [
+    757,
+    4098
+   ],
+   "staff_rows": [
+    [
+     304,
+     311,
+     3977
+    ],
+    [
+     342,
+     349,
+     3977
+    ],
+    [
+     380,
+     387,
+     3975
+    ],
+    [
+     419,
+     425,
+     3976
+    ],
+    [
+     456,
+     463,
+     3977
+    ]
+   ],
+   "staff_top": 307.5,
+   "staff_bottom": 459.5,
+   "interior_barlines": [
+    {
+     "x": 868,
+     "parts": [
+      {
+       "start": 856,
+       "end": 861,
+       "x": 858,
+       "lo": 304,
+       "hi": 462
+      },
+      {
+       "start": 874,
+       "end": 881,
+       "x": 877,
+       "lo": 304,
+       "hi": 462
+      }
+     ]
+    },
+    {
+     "x": 1770,
+     "parts": [
+      {
+       "start": 1767,
+       "end": 1774,
+       "x": 1770,
+       "lo": 303,
+       "hi": 464
+      }
+     ]
+    },
+    {
+     "x": 2464,
+     "parts": [
+      {
+       "start": 2441,
+       "end": 2463,
+       "x": 2452,
+       "lo": 303,
+       "hi": 461
+      },
+      {
+       "start": 2482,
+       "end": 2487,
+       "x": 2484,
+       "lo": 303,
+       "hi": 461
+      }
+     ]
+    },
+    {
+     "x": 3268,
+     "parts": [
+      {
+       "start": 3265,
+       "end": 3272,
+       "x": 3268,
+       "lo": 305,
+       "hi": 463
+      }
+     ]
+    }
+   ],
+   "measure_boundaries": [
+    60,
+    868,
+    1770,
+    2464,
+    3268,
+    4053
+   ],
+   "measures": [
+    {
+     "left": 60,
+     "right": 868,
+     "width": 808
+    },
+    {
+     "left": 868,
+     "right": 1770,
+     "width": 902
+    },
+    {
+     "left": 1770,
+     "right": 2464,
+     "width": 694
+    },
+    {
+     "left": 2464,
+     "right": 3268,
+     "width": 804
+    },
+    {
+     "left": 3268,
+     "right": 4053,
+     "width": 785
+    }
+   ]
+  },
+  {
+   "system": 2,
+   "image": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-02.png",
+   "sha256": "7035a1e8e7ab2a9a56c670f373e9a00f1d981fcec1720cc56fa181de44d7b16e",
+   "shape": [
+    749,
+    4098
+   ],
+   "staff_rows": [
+    [
+     320,
+     327,
+     3977
+    ],
+    [
+     358,
+     365,
+     3977
+    ],
+    [
+     397,
+     403,
+     3975
+    ],
+    [
+     435,
+     441,
+     3976
+    ],
+    [
+     473,
+     479,
+     3976
+    ]
+   ],
+   "staff_top": 323.5,
+   "staff_bottom": 476.0,
+   "interior_barlines": [
+    {
+     "x": 1220,
+     "parts": [
+      {
+       "start": 1217,
+       "end": 1224,
+       "x": 1220,
+       "lo": 320,
+       "hi": 479
+      }
+     ]
+    },
+    {
+     "x": 2032,
+     "parts": [
+      {
+       "start": 2029,
+       "end": 2036,
+       "x": 2032,
+       "lo": 320,
+       "hi": 478
+      }
+     ]
+    },
+    {
+     "x": 2806,
+     "parts": [
+      {
+       "start": 2802,
+       "end": 2810,
+       "x": 2806,
+       "lo": 320,
+       "hi": 480
+      }
+     ]
+    }
+   ],
+   "measure_boundaries": [
+    60,
+    1220,
+    2032,
+    2806,
+    4053
+   ],
+   "measures": [
+    {
+     "left": 60,
+     "right": 1220,
+     "width": 1160
+    },
+    {
+     "left": 1220,
+     "right": 2032,
+     "width": 812
+    },
+    {
+     "left": 2032,
+     "right": 2806,
+     "width": 774
+    },
+    {
+     "left": 2806,
+     "right": 4053,
+     "width": 1247
+    }
+   ]
+  },
+  {
+   "system": 3,
+   "image": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-03.png",
+   "sha256": "21bf682d81e41a53cb1b0aff0be80dbac25b243bd9f3db99d3f3f53a0cfa5242",
+   "shape": [
+    798,
+    4098
+   ],
+   "staff_rows": [
+    [
+     274,
+     280,
+     3972
+    ],
+    [
+     312,
+     318,
+     3974
+    ],
+    [
+     349,
+     356,
+     3972
+    ],
+    [
+     387,
+     393,
+     3972
+    ],
+    [
+     425,
+     431,
+     3974
+    ]
+   ],
+   "staff_top": 277.0,
+   "staff_bottom": 428.0,
+   "interior_barlines": [
+    {
+     "x": 1213,
+     "parts": [
+      {
+       "start": 1209,
+       "end": 1217,
+       "x": 1213,
+       "lo": 274,
+       "hi": 431
+      }
+     ]
+    },
+    {
+     "x": 2215,
+     "parts": [
+      {
+       "start": 2210,
+       "end": 2220,
+       "x": 2215,
+       "lo": 272,
+       "hi": 432
+      }
+     ]
+    },
+    {
+     "x": 3112,
+     "parts": [
+      {
+       "start": 3108,
+       "end": 3116,
+       "x": 3112,
+       "lo": 274,
+       "hi": 431
+      }
+     ]
+    }
+   ],
+   "measure_boundaries": [
+    60,
+    1213,
+    2215,
+    3112,
+    4053
+   ],
+   "measures": [
+    {
+     "left": 60,
+     "right": 1213,
+     "width": 1153
+    },
+    {
+     "left": 1213,
+     "right": 2215,
+     "width": 1002
+    },
+    {
+     "left": 2215,
+     "right": 3112,
+     "width": 897
+    },
+    {
+     "left": 3112,
+     "right": 4053,
+     "width": 941
+    }
+   ]
+  },
+  {
+   "system": 4,
+   "image": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-04.png",
+   "sha256": "7895644b57b94f5399391f13b9359fe4da21488b3f92d4d27b0b8b391a2ea84f",
+   "shape": [
+    671,
+    4098
+   ],
+   "staff_rows": [
+    [
+     297,
+     303,
+     3980
+    ],
+    [
+     335,
+     341,
+     3980
+    ],
+    [
+     373,
+     379,
+     3979
+    ],
+    [
+     411,
+     417,
+     3979
+    ],
+    [
+     449,
+     456,
+     3980
+    ]
+   ],
+   "staff_top": 300.0,
+   "staff_bottom": 452.5,
+   "interior_barlines": [
+    {
+     "x": 1369,
+     "parts": [
+      {
+       "start": 1366,
+       "end": 1373,
+       "x": 1369,
+       "lo": 297,
+       "hi": 455
+      }
+     ]
+    },
+    {
+     "x": 2407,
+     "parts": [
+      {
+       "start": 2403,
+       "end": 2411,
+       "x": 2407,
+       "lo": 296,
+       "hi": 456
+      }
+     ]
+    },
+    {
+     "x": 3286,
+     "parts": [
+      {
+       "start": 3283,
+       "end": 3290,
+       "x": 3286,
+       "lo": 297,
+       "hi": 456
+      }
+     ]
+    }
+   ],
+   "measure_boundaries": [
+    60,
+    1369,
+    2407,
+    3286,
+    4053
+   ],
+   "measures": [
+    {
+     "left": 60,
+     "right": 1369,
+     "width": 1309
+    },
+    {
+     "left": 1369,
+     "right": 2407,
+     "width": 1038
+    },
+    {
+     "left": 2407,
+     "right": 3286,
+     "width": 879
+    },
+    {
+     "left": 3286,
+     "right": 4053,
+     "width": 767
+    }
+   ]
+  },
+  {
+   "system": 5,
+   "image": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-05.png",
+   "sha256": "20c56573343a4841e3634c54e9b1e7bbe02b798625be6b026ea4fd687304200b",
+   "shape": [
+    750,
+    4098
+   ],
+   "staff_rows": [
+    [
+     321,
+     327,
+     3983
+    ],
+    [
+     359,
+     365,
+     3981
+    ],
+    [
+     397,
+     403,
+     3981
+    ],
+    [
+     435,
+     442,
+     3982
+    ],
+    [
+     473,
+     480,
+     3983
+    ]
+   ],
+   "staff_top": 324.0,
+   "staff_bottom": 476.5,
+   "interior_barlines": [
+    {
+     "x": 1172,
+     "parts": [
+      {
+       "start": 1168,
+       "end": 1176,
+       "x": 1172,
+       "lo": 321,
+       "hi": 479
+      }
+     ]
+    },
+    {
+     "x": 2275,
+     "parts": [
+      {
+       "start": 2251,
+       "end": 2261,
+       "x": 2256,
+       "lo": 319,
+       "hi": 480
+      },
+      {
+       "start": 2280,
+       "end": 2300,
+       "x": 2290,
+       "lo": 319,
+       "hi": 480
+      }
+     ]
+    },
+    {
+     "x": 3253,
+     "parts": [
+      {
+       "start": 3249,
+       "end": 3257,
+       "x": 3253,
+       "lo": 321,
+       "hi": 479
+      }
+     ]
+    }
+   ],
+   "measure_boundaries": [
+    60,
+    1172,
+    2275,
+    3253,
+    4053
+   ],
+   "measures": [
+    {
+     "left": 60,
+     "right": 1172,
+     "width": 1112
+    },
+    {
+     "left": 1172,
+     "right": 2275,
+     "width": 1103
+    },
+    {
+     "left": 2275,
+     "right": 3253,
+     "width": 978
+    },
+    {
+     "left": 3253,
+     "right": 4053,
+     "width": 800
+    }
+   ]
+  },
+  {
+   "system": 6,
+   "image": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/runs/p05/preprocess/p05-system-06.png",
+   "sha256": "d9ac9dec21baf1d46fb40d8bc0fd8a834c868b9416e5c35a9c50dc0289267de0",
+   "shape": [
+    979,
+    4098
+   ],
+   "staff_rows": [
+    [
+     407,
+     414,
+     3983
+    ],
+    [
+     445,
+     452,
+     3983
+    ],
+    [
+     483,
+     489,
+     3982
+    ],
+    [
+     521,
+     527,
+     3984
+    ],
+    [
+     559,
+     566,
+     3986
+    ]
+   ],
+   "staff_top": 410.5,
+   "staff_bottom": 562.5,
+   "interior_barlines": [
+    {
+     "x": 1467,
+     "parts": [
+      {
+       "start": 1463,
+       "end": 1471,
+       "x": 1467,
+       "lo": 408,
+       "hi": 565
+      }
+     ]
+    },
+    {
+     "x": 2725,
+     "parts": [
+      {
+       "start": 2721,
+       "end": 2729,
+       "x": 2725,
+       "lo": 406,
+       "hi": 566
+      }
+     ]
+    }
+   ],
+   "measure_boundaries": [
+    60,
+    1467,
+    2725,
+    4053
+   ],
+   "measures": [
+    {
+     "left": 60,
+     "right": 1467,
+     "width": 1407
+    },
+    {
+     "left": 1467,
+     "right": 2725,
+     "width": 1258
+    },
+    {
+     "left": 2725,
+     "right": 4053,
+     "width": 1328
+    }
+   ]
+  }
+ ]
+}

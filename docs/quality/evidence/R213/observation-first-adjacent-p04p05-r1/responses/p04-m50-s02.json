@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "a9ec6d03a3902983b7b9778683740398c93e8b90db005d5c780434ed4dcea655",
+ "image_sha256": "4a15fd419ecf969443c60efe5eb24ef0327ea297d86bef2c2072f7c6850f09cc",
+ "response": {
+  "text": "{\"measure\":50,\"part\":2,\"notes\":[{\"x\":0.08,\"y\":0.64,\"kind\":\"filled\",\"accidental\":\"sharp\",\"uncertain\":true,\"doubt\":\"左边缘符头及紧邻升号部分被裁切，符头中心仍可辨但左缘不完整\"}]}",
+  "usage": {
+   "input_tokens": 715,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 69,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.625
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "prompt_sha256": "7eb4eeb1180162783fb30f238e85ad77ac77593e3ba2ee8b96066c97177d8d8e",
+ "image_sha256": "163093896eea108656acc6dde3924bf3c01e1912da89a113c515b58bf3e27438",
+ "response": {
+  "text": "{\"measure\":60,\"part\":3,\"notes\":[{\"x\":0.018,\"y\":0.32,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"左缘列的中心在裁图边界外，仅露局部，是否应计入存疑\"},{\"x\":0.018,\"y\":0.49,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"左缘列的中心在裁图边界外，仅露局部，是否应计入存疑\"},{\"x\":0.13,\"y\":0.74,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.23,\"y\":0.42,\"kind\":\"filled\",\"accidental\":\"flat\",\"uncertain\":false},{\"x\":0.265,\"y\":0.74,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.415,\"y\":0.35,\"kind\":\"filled\",\"accidental\":\"flat\",\"uncertain\":false},{\"x\":0.425,\"y\":0.52,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.475,\"y\":0.74,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.665,\"y\":0.45,\"kind\":\"filled\",\"accidental\":\"sharp\",\"uncertain\":false},{\"x\":0.69,\"y\":0.74,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.755,\"y\":0.62,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.87,\"y\":0.74,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false},{\"x\":0.905,\"y\":0.42,\"kind\":\"filled\",\"accidental\":\"natural\",\"uncertain\":false},{\"x\":0.965,\"y\":0.31,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"右缘列符头部分被裁切，中心接近边界\"},{\"x\":0.965,\"y\":0.49,\"kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":true,\"doubt\":\"右缘列符头部分被裁切，中心接近边界\"}]}",
+  "usage": {
+   "input_tokens": 716,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 487,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.48
+ }
+}
