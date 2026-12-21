@@ -1,0 +1,30 @@
+{
+  "source_session": "session-10c96599-e342-4dba-a7ff-844bdc64f5ca",
+  "turn": 221,
+  "start": "2026-12-21T16:55:33+08:00",
+  "freeze": "2026-12-21T17:01:00+08:00",
+  "timed_seconds": 327,
+  "model_config_before_start": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash",
+    "reasoningEffort": "high",
+    "maxTokens": 256000
+  },
+  "all_turn_tool_calls": {
+    "bash": 67,
+    "present": 1,
+    "read_image": 48
+  },
+  "timed_reading_tool_calls": {
+    "bash": 29,
+    "read_image": 46
+  },
+  "timed_read_image_count": 46,
+  "read_image_categories_whole_turn": {
+    "local_zooms_or_annotations": 22,
+    "measure_crops": 24,
+    "page_thumbnails_before_timer": 2
+  },
+  "skill_calls": 0,
+  "non_builtin_reading_tools": []
+}
