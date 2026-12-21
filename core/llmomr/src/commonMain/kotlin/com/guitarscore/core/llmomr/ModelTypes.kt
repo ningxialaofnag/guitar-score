@@ -8,10 +8,16 @@ enum class ReasoningEffort(val wire: String) { OFF("off"), LOW("low"), HIGH("hig
 data class ModelConfig(
     val endpoint: String,
     val model: String = "deepseek-flash",
+    /** 传输协议：anthropic（Messages API）或 openai（OpenAI 兼容 /chat/completions，如 GLM / 豆包）。 */
+    val protocol: String = "anthropic",
     val authHeader: String = "x-api-key",
     val authPrefix: String = "",
     val token: String = "",
     val extraHeaders: Map<String, String> = emptyMap(),
+    /** 供应商特有请求字段（如 {"thinking":{"type":"enabled"}}）；合入请求体，不写日志/证据。 */
+    val extraBody: JsonValue.Obj? = null,
+    /** OpenAI 兼容协议是否自动发送 reasoning_effort；不支持该字段的供应商保持 false，用 extra_body 配其原生参数。 */
+    val sendReasoningEffort: Boolean = false,
     val initialEffort: ReasoningEffort = ReasoningEffort.HIGH,
     val reviewEffort: ReasoningEffort = ReasoningEffort.HIGH,
     val finalEffort: ReasoningEffort = ReasoningEffort.MAX,
