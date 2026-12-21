@@ -4,22 +4,20 @@ import com.guitarscore.core.llmomr.Json
 import com.guitarscore.core.llmomr.JsonObj
 import com.guitarscore.core.llmomr.JsonValue
 import com.guitarscore.core.llmomr.ModelConfig
-import com.guitarscore.core.llmomr.ModelFailure
-import com.guitarscore.core.llmomr.ModelImage
 import com.guitarscore.core.llmomr.ModelRequest
 import com.guitarscore.core.llmomr.ModelResponse
 import com.guitarscore.core.llmomr.ModelTransport
 import com.guitarscore.core.llmomr.ModelUsage
+import com.guitarscore.core.llmomr.AnthropicModelTransport
+import com.guitarscore.core.llmomr.Base64Encoder
+import com.guitarscore.core.llmomr.HttpWireResponse
+import com.guitarscore.core.llmomr.HttpWireTransport
+import com.guitarscore.core.llmomr.OpenAiCompatibleTransport
 import com.guitarscore.core.llmomr.ReasoningEffort
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.nio.file.Path
-import java.time.Duration
 import java.util.Base64
 
 data class Pricing(val inputPerMillion: Double = 0.15, val outputPerMillion: Double = 0.60, val cacheReadPerMillion: Double = 0.003) {
@@ -38,13 +36,23 @@ fun loadModelConfig(path: Path): Pair<ModelConfig, Pricing> {
         for (k in obj.keys()) obj.strOrNull(k)?.let { extra[k] = it }
     }
     val token = o.strOrNull("token")?.takeIf { it.isNotBlank() } ?: System.getenv("GUITAR_SCORE_LLM_TOKEN") ?: ""
+    val protocol = (o.strOrNull("protocol") ?: "anthropic").lowercase()
+    require(protocol in setOf("anthropic", "openai")) { "不支持的模型 protocol：$protocol" }
+    val extraBody = when (val raw = o.raw("extra_body")) {
+        null, JsonValue.Null -> null
+        is JsonValue.Obj -> raw
+        else -> error("extra_body 必须是 JSON 对象")
+    }
     val cfg = ModelConfig(
         endpoint = o.str("endpoint").trimEnd('/'),
         model = o.strOrNull("model") ?: "deepseek-flash",
-        authHeader = o.strOrNull("auth_header") ?: "x-api-key",
-        authPrefix = o.strOrNull("auth_prefix") ?: "",
+        protocol = protocol,
+        authHeader = o.strOrNull("auth_header") ?: if (protocol == "openai") "Authorization" else "x-api-key",
+        authPrefix = o.strOrNull("auth_prefix") ?: if (protocol == "openai") "Bearer " else "",
         token = token,
         extraHeaders = extra,
+        extraBody = extraBody,
+        sendReasoningEffort = o.bool("send_reasoning_effort", false),
         initialEffort = effort("effort_initial", ReasoningEffort.HIGH),
         reviewEffort = effort("effort_review", ReasoningEffort.HIGH),
         finalEffort = effort("effort_final", ReasoningEffort.MAX),
@@ -63,88 +71,41 @@ fun loadModelConfig(path: Path): Pair<ModelConfig, Pricing> {
     return cfg to pricing
 }
 
-class JvmModelTransport : ModelTransport {
-    private val client: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(30)).followRedirects(HttpClient.Redirect.NEVER).build()
+private class JvmHttpWireTransport : HttpWireTransport {
+    private val client: java.net.http.HttpClient = java.net.http.HttpClient.newBuilder()
+        .connectTimeout(java.time.Duration.ofSeconds(30))
+        .followRedirects(java.net.http.HttpClient.Redirect.NEVER).build()
 
-    override suspend fun send(config: ModelConfig, request: ModelRequest): ModelResponse = withContext(Dispatchers.IO) {
-        val started = System.nanoTime()
-        val content = ArrayList<JsonValue>()
-        for (im in request.images) {
-            content += JsonValue.Obj(linkedMapOf(
-                "type" to JsonValue.Str("image"),
-                "source" to JsonValue.Obj(linkedMapOf(
-                    "type" to JsonValue.Str("base64"),
-                    "media_type" to JsonValue.Str(im.mediaType),
-                    "data" to JsonValue.Str(Base64.getEncoder().encodeToString(im.bytes)),
-                )),
-            ))
-        }
-        content += JsonValue.Obj(linkedMapOf("type" to JsonValue.Str("text"), "text" to JsonValue.Str(request.userText)))
-        val bodyMap = linkedMapOf<String, JsonValue>(
-            "model" to JsonValue.Str(request.model),
-            "stream" to JsonValue.Bool(false),
-            "max_tokens" to JsonValue.Num(request.maxTokens.toDouble()),
-            "system" to JsonValue.Str(request.system),
-            "messages" to JsonValue.Arr(listOf(JsonValue.Obj(linkedMapOf(
-                "role" to JsonValue.Str("user"), "content" to JsonValue.Arr(content),
-            )))),
-        )
-        if (request.temperature > 0.0) bodyMap["temperature"] = JsonValue.Num(request.temperature)
-        if (request.effort == ReasoningEffort.OFF) {
-            bodyMap["thinking"] = JsonValue.Obj(linkedMapOf("type" to JsonValue.Str("disabled")))
-        } else {
-            bodyMap["thinking"] = JsonValue.Obj(linkedMapOf("type" to JsonValue.Str("enabled")))
-            bodyMap["output_config"] = JsonValue.Obj(linkedMapOf("effort" to JsonValue.Str(request.effort.wire)))
-        }
-        val url = if (config.endpoint.endsWith("/v1")) "${config.endpoint}/messages" else "${config.endpoint}/v1/messages"
-        val builder = HttpRequest.newBuilder(URI.create(url))
-            .timeout(Duration.ofMillis(config.requestTimeoutMs))
-            .header("content-type", "application/json")
-            .header("accept", "application/json")
-            .header("anthropic-version", "2023-06-01")
-            .POST(HttpRequest.BodyPublishers.ofString(Json.stringify(JsonValue.Obj(bodyMap))))
-        if (config.token.isNotBlank()) builder.header(config.authHeader, if (config.authPrefix.isBlank()) config.token else config.authPrefix + config.token)
-        for ((k, v) in config.extraHeaders) builder.header(k, v)
-        val response = try {
-            client.send(builder.build(), HttpResponse.BodyHandlers.ofString())
-        } catch (t: Throwable) {
-            throw ModelFailure("TRANSPORT", "模型请求失败：${t.message ?: t::class.simpleName}", retryable = true)
-        }
-        val latency = (System.nanoTime() - started) / 1_000_000
-        val raw = response.body()
-        if (response.statusCode() !in 200..299) {
-            val detail = runCatching {
-                val o = JsonObj.of(Json.parse(raw))
-                val err = o.objOrNull("error")
-                err?.strOrNull("message") ?: raw.take(500)
-            }.getOrDefault(raw.take(500))
-            throw ModelFailure(
-                "HTTP_${response.statusCode()}", "模型端点返回 HTTP ${response.statusCode()}：${detail.take(800)}",
-                retryable = response.statusCode() == 429 || response.statusCode() >= 500,
-            )
-        }
-        val root = try { JsonObj.of(Json.parse(raw)) } catch (t: Throwable) {
-            throw ModelFailure("BAD_RESPONSE", "模型端点返回非 JSON：${raw.take(300)}", retryable = true)
-        }
-        val text = StringBuilder(); val thinking = StringBuilder()
-        for (v in root.arr("content")) {
-            val block = JsonObj.of(v, "$.content[]")
-            when (block.strOrNull("type")) {
-                "text" -> text.append(block.strOrNull("text") ?: "")
-                "thinking" -> thinking.append(block.strOrNull("thinking") ?: "")
+    override suspend fun post(url: String, headers: Map<String, String>, body: String, timeoutMs: Long): HttpWireResponse =
+        withContext(Dispatchers.IO) {
+            val builder = java.net.http.HttpRequest.newBuilder(java.net.URI.create(url))
+                .timeout(java.time.Duration.ofMillis(timeoutMs))
+                .POST(java.net.http.HttpRequest.BodyPublishers.ofString(body))
+            for ((k, v) in headers) builder.header(k, v)
+            val response = try {
+                client.send(builder.build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+            } catch (t: Throwable) {
+                throw com.guitarscore.core.llmomr.ModelFailure(
+                    "TRANSPORT", "模型请求失败：${t.message ?: t::class.simpleName}", retryable = true,
+                )
             }
+            HttpWireResponse(response.statusCode(), response.body())
         }
-        val usageObj = root.objOrNull("usage")
-        val usage = ModelUsage(
-            inputTokens = usageObj?.intOrNull("input_tokens") ?: 0,
-            outputTokens = usageObj?.intOrNull("output_tokens") ?: 0,
-            cacheReadTokens = usageObj?.intOrNull("cache_read_input_tokens") ?: 0,
-            cacheWriteTokens = usageObj?.intOrNull("cache_creation_input_tokens") ?: 0,
-            reasoningTokens = usageObj?.objOrNull("output_tokens_details")?.intOrNull("thinking_tokens") ?: 0,
-        )
-        ModelResponse(
-            text = text.toString(), thinking = thinking.toString(), usage = usage,
-            stopReason = root.strOrNull("stop_reason") ?: "", requestId = root.strOrNull("id") ?: "", latencyMs = latency,
-        )
-    }
+}
+
+/**
+ * CLI 传输：按 config.protocol 委托给共享 Anthropic / OpenAI 兼容实现（V21-011），
+ * 不再在此复制一份协议解析。JVM HTTP/Base64 只是平台适配。
+ */
+class JvmModelTransport : ModelTransport {
+    private val http = JvmHttpWireTransport()
+    private val base64 = Base64Encoder { bytes -> Base64.getEncoder().encodeToString(bytes) }
+    private val anthropic = AnthropicModelTransport(http, base64)
+    private val openAi = OpenAiCompatibleTransport(http, base64)
+
+    override suspend fun send(config: ModelConfig, request: ModelRequest): ModelResponse =
+        when (config.protocol) {
+            "openai" -> openAi.send(config, request)
+            else -> anthropic.send(config, request)
+        }
 }
