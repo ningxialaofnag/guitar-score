@@ -1,0 +1,21 @@
+{
+ "target": "p05-m76-small-notehead",
+ "repeat": 2,
+ "prompt_sha256": "219c78b62506ab9f94acf1a7e649d8960c121c60a171990f253f4bdb15ac1ad4",
+ "image_sha256": [
+  "66ea854e2d8a9ff2cad9cee29e21d2d0ab580fb3ef143790c604b7b25a050b78",
+  "11dedd7c9582f4bab18ed2289d1622820b9af978187e9ef26e5354cf40766d28"
+ ],
+ "response": {
+  "text": "{\"noteheads\":[{\"size\":\"small\",\"kind\":\"filled\",\"x\":0.29,\"y\":0.48,\"accidental\":\"natural\",\"pitch\":\"G4\",\"uncertain\":false,\"note\":\"小尺寸实心符头，位于第二线附近，左侧紧邻还原号\"},{\"size\":\"normal\",\"kind\":\"hollow\",\"x\":0.48,\"y\":0.36,\"accidental\":\"none\",\"pitch\":\"C5\",\"uncertain\":false,\"note\":\"普通尺寸空心符头，位于第三间，符干向下\"}]}",
+  "usage": {
+   "input_tokens": 152,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 117,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.88
+ }
+}

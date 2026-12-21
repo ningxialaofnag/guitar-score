@@ -1,0 +1,21 @@
+{
+ "target": "p05-m81-h1-class",
+ "repeat": 3,
+ "prompt_sha256": "31ffd688c54a033bf0a419c1f3bc0ab007a2fe20bddc6439dfb00a1cea5f767e",
+ "image_sha256": [
+  "7fef093a36b7cf20cde3a44ace0897d44250200f2d39801b8630e79209444267",
+  "f091bea6843ca2466869925f2c5de0912c27783fb6c70988f274aba2e6d8477e"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"handwritten_fingering\",\"digit\":\"0\",\"uncertain\":false,\"note\":\"该斜向白色椭圆环是手写数字0的环形笔画，紧邻其右侧的斜向笔画构成手写0；它位于低处空心符头上方，无符干或加线与之相连，不是印刷符头。\"}",
+  "usage": {
+   "input_tokens": 150,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 73,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.641
+ }
+}

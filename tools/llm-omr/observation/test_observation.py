@@ -1343,6 +1343,110 @@ class NextAdjacentPageProbeTest(unittest.TestCase):
         xml = score["xml_event_truth_summary"]
         self.assertEqual((xml["truth"], xml["predicted"], xml["exact_matches"]), (500, 495, 493))
 
+    def test_r11_context_pass_is_negative_and_partial_only(self):
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r11-residual-context-evidence"
+        summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+        self.assertFalse(summary["truth_used"])
+        self.assertEqual(summary["response_files_retained"], 6)
+        self.assertEqual(summary["changes"], [])
+        self.assertEqual(summary["final_automatic"], 495)
+        votes = {vote["name"]: vote for vote in summary["votes"]}
+        m76 = votes["p05-m76-small-notehead"]
+        self.assertFalse(m76["admitted"])
+        self.assertFalse(any(m76["accepted_per_read"]))
+        self.assertEqual([item["accidental"] for item in m76["matched_small_head_per_read"]], ["natural"] * 3)
+        m81 = votes["p05-m81-low-white-contours"]
+        self.assertFalse(m81["admitted"])
+        self.assertEqual(m81["target_class_per_read"], ["handwritten_fingering"] * 3)
+        self.assertEqual(
+            m81["control_class_per_read"],
+            ["printed_hollow_notehead", "printed_hollow_notehead", "handwritten_fingering"],
+        )
+        prediction = json.loads((directory / "prediction.json").read_text(encoding="utf-8"))
+        rows = {(row["page"], int(row["measure"])): row for row in prediction["records"]}
+        # Neither strict predeclared admission fired, so this intermediate
+        # round may not silently alter the two residual measures.
+        self.assertEqual(
+            rows[("p05", 76)]["predicted"],
+            ["E5", "F#5", "C#6", "C#6", "F#5", "C#6", "F#5"],
+        )
+        self.assertTrue(
+            next(item for item in rows[("p05", 81)]["notes"] if item.get("candidate_id") == "H1")["uncertain"]
+            is False
+        )
+
+    def test_r12_shape_adjudication_adds_natural_t0_and_rejects_h1(self):
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r12-residual-adjudication"
+        summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+        self.assertFalse(summary["truth_used"])
+        self.assertEqual(summary["response_files_retained"], 6)
+        self.assertEqual(summary["final_automatic"], 495)
+        votes = {vote["name"]: vote for vote in summary["votes"]}
+        shape = votes["p05-m76-accidental-shape"]
+        self.assertTrue(shape["admitted"])
+        self.assertEqual(shape["admitted_glyph"], "natural")
+        self.assertEqual(shape["glyphs_per_read"], ["natural"] * 3)
+        h1 = votes["p05-m81-h1-class"]
+        self.assertTrue(h1["admitted_as_not_notehead"])
+        self.assertEqual(h1["target_class_per_read"], ["handwritten_fingering"] * 3)
+
+        prediction = json.loads((directory / "prediction.json").read_text(encoding="utf-8"))
+        rows = {(row["page"], int(row["measure"])): row for row in prediction["records"]}
+        m76 = rows[("p05", 76)]
+        self.assertEqual(
+            m76["predicted"],
+            ["C5", "E5", "F#5", "C#6", "C#6", "F#5", "C#6", "F#5"],
+        )
+        t0 = next(item for item in m76["notes"] if item.get("candidate_id") == "T0")
+        self.assertEqual((t0["kind"], t0["accidental"], t0["pitch"]), ("filled", "natural", "C5"))
+        self.assertEqual(t0["staff_position"], 3)
+        self.assertFalse(t0["uncertain"])
+
+        m81 = rows[("p05", 81)]
+        self.assertEqual(
+            m81["predicted"],
+            ["D3", "F#5", "C6", "D6", "F#5", "C6", "D6", "F#5", "C6", "D6"],
+        )
+        rejected = next(item for item in m81["notes"] if item.get("candidate_id") == "H1")
+        self.assertTrue(rejected["uncertain"])
+        self.assertEqual(rejected["reason"], "r11_contextual_handwritten_fingering_not_notehead")
+
+        score = json.loads((directory / "scorecard.json").read_text(encoding="utf-8"))
+        physical = score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (
+                physical["truth"],
+                physical["predicted"],
+                physical["exact_matches"],
+                physical["wrong_automatic_or_extra"],
+                physical["unmatched_truth"],
+            ),
+            (495, 495, 493, 2, 2),
+        )
+        self.assertEqual(
+            (
+                score["by_page"]["p04"]["physical_unique"]["exact_matches"],
+                score["by_page"]["p05"]["physical_unique"]["exact_matches"],
+            ),
+            (303, 190),
+        )
+        residual = [
+            (r["page"], r["measure"])
+            for r in score["per_measure"]
+            if r["score_physical"]["exact_matches"] != r["score_physical"]["truth"]
+            or r["score_physical"]["predicted"] != r["score_physical"]["truth"]
+        ]
+        # After r12 the only visible differences are the two frozen-truth
+        # disputes: D-036 (p04 m60 A5 vs Ab5) and D-037 (p05 m76 C5 vs C#5).
+        self.assertEqual(residual, [("p04", 60), ("p05", 76)])
+        overlay = json.loads(
+            (ROOT / "docs/quality/evidence/R213/truth-dispute-p04p05/print-literal-p04p05.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertIn("C#5", overlay["physical_by_measure"]["76"])
+        self.assertNotIn("C5", overlay["physical_by_measure"]["76"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

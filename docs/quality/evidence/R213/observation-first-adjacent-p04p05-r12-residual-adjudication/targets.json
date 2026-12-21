@@ -1,0 +1,42 @@
+[
+ {
+  "name": "p05-m76-accidental-shape",
+  "page": "p05",
+  "measure": 76,
+  "kind": "glyph_shape_only",
+  "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节；图2是图1开头/装饰音区域的放大，保留原五线谱、全部墨迹、符干、手写指法和小节上下文。\n\n图2中有一个小号实心音符头，位于画面中部偏左、约归一化 (x=0.28,y=0.50)，右上方有向上符干和斜线，左下方有手写数字2。请只判断紧贴这个小号符头左侧的独立印刷临时变音号字形：sharp ♯、flat ♭、natural ♮，或 none。不要报告音高，不要根据调性、和声、音名、和弦或预期旋律推断；只看实际可见的墨迹拓扑：\n- sharp ♯ 通常由两条竖线、两条横杠构成，可见上下两个白色小孔；\n- natural ♮ 通常形成中间一个斜向白色窗口；\n- flat ♭ 是下部的单个圆形碗；\n- none 表示该小符头左侧没有作用于它的印刷临时记号。\n\n目标只是这个小符头左侧的独立符号。不要把它上方的符干/符尾/斜线、下方手写数字2、更左侧的调号升号或普通指法笔画当成目标。如果目标字形被谱线遮挡，确实无法辨认再写 uncertain=true。\n\n只输出一个合法 JSON：\n{\"glyph\":\"sharp|flat|natural|none\",\"uncertain\":false,\"note\":\"简短所见\"}",
+  "prompt_sha256": "efcdd1804377eca66323e765b9f7198cf3c3114dd6ac16951ed29b4998650f1b",
+  "target_source": "r6 measured T0 and r11 3/3 small-head confirmation",
+  "anchor": {
+   "candidate_id": "T0",
+   "cx": 361.0,
+   "cy": 277.5,
+   "staff_position": 3
+  },
+  "crop_source": [
+   "crops/p05-m76-small-notehead-context.png",
+   "crops/p05-m76-small-notehead-detail.png"
+  ],
+  "admission": "3/3 parse, confident, same glyph among sharp/flat/natural/none; compute pitch from measured staff position + glyph"
+ },
+ {
+  "name": "p05-m81-h1-class",
+  "page": "p05",
+  "measure": 81,
+  "kind": "targeted_contour_class_only",
+  "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节；图2是图1左下低位加线区域的放大，保留原五线谱、印刷符号和手写笔迹。\n\n请只判断图2左上部一个指定的斜向白色椭圆环：它的近似归一化中心为 (x=0.19,y=0.20)，紧靠小节线和大写横线下方，位于另一枚低处空心符头的上方。它可能是印刷空心符头，也可能只是手写指法数字的一段环形笔画。请结合完整笔画、符干、加线及它与手写数字的关系判断，不要因为内部是白色就认定符头。\n\n把该指定轮廓分到以下一类：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或环状内部；\n- other_nonpitched_symbol：其它非音高符号。\n\n若它是手写指法，请尽量写数字 digit（0/1/2/3/4），否则 null。不要按音名、和声、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n\n只输出一个合法 JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+  "prompt_sha256": "31ffd688c54a033bf0a419c1f3bc0ab007a2fe20bddc6439dfb00a1cea5f767e",
+  "target_source": "r10 measured H1",
+  "anchor": {
+   "candidate_id": "H1",
+   "cx": 77.50381426202321,
+   "cy": 479.34262023217246,
+   "staff_position": 9
+  },
+  "crop_source": [
+   "crops/p05-m81-low-white-contours-context.png",
+   "crops/p05-m81-low-white-contours-detail.png"
+  ],
+  "admission": "3/3 parse, confident, all three classify H1 as handwritten_fingering or other_nonpitched_symbol; otherwise no change"
+ }
+]

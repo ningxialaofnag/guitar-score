@@ -1,0 +1,201 @@
+{
+ "run": "R213 p04/p05 r12 residual shape-only adjudication",
+ "base_prediction": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/observation-first-adjacent-p04p05-r10-pixel-anchored-glyph-association/prediction.json",
+ "base_prediction_sha256": "339f52ca32bc34d6ea906f13191bc527b6d0d596c804c9c4d606b30e01f65027",
+ "r11_targets": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/observation-first-adjacent-p04p05-r11-residual-context-evidence/targets.json",
+ "r11_targets_sha256": "076d2250266ab6ca84c4679028451f7ab60cd19335ee053fb6cc66ef5594ee6e",
+ "r6_summary": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/observation-first-adjacent-p04p05-r6-stack-tiny-recovery/summary.json",
+ "r6_summary_sha256": "a4a38da1a0a301b7597b44e6c4d93c51c8730e699b22cdbfd912c4123a1371ac",
+ "truth_used": false,
+ "scope": "local shape classification at T0/h1 only; written pitch computed by existing snapped-staff rules",
+ "selection_basis": "r10 prediction, r6 held T0 measurement, r11 crops/partial votes; no truth read",
+ "admission_rule": {
+  "m76": "3/3 parse, confident and same glyph among sharp/flat/natural/none; add measured T0 with that glyph",
+  "m81": "3/3 parse, confident and target class in handwritten_fingering/other_nonpitched_symbol; reject H1"
+ },
+ "targets": [
+  {
+   "name": "p05-m76-accidental-shape",
+   "page": "p05",
+   "measure": 76,
+   "kind": "glyph_shape_only",
+   "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节；图2是图1开头/装饰音区域的放大，保留原五线谱、全部墨迹、符干、手写指法和小节上下文。\n\n图2中有一个小号实心音符头，位于画面中部偏左、约归一化 (x=0.28,y=0.50)，右上方有向上符干和斜线，左下方有手写数字2。请只判断紧贴这个小号符头左侧的独立印刷临时变音号字形：sharp ♯、flat ♭、natural ♮，或 none。不要报告音高，不要根据调性、和声、音名、和弦或预期旋律推断；只看实际可见的墨迹拓扑：\n- sharp ♯ 通常由两条竖线、两条横杠构成，可见上下两个白色小孔；\n- natural ♮ 通常形成中间一个斜向白色窗口；\n- flat ♭ 是下部的单个圆形碗；\n- none 表示该小符头左侧没有作用于它的印刷临时记号。\n\n目标只是这个小符头左侧的独立符号。不要把它上方的符干/符尾/斜线、下方手写数字2、更左侧的调号升号或普通指法笔画当成目标。如果目标字形被谱线遮挡，确实无法辨认再写 uncertain=true。\n\n只输出一个合法 JSON：\n{\"glyph\":\"sharp|flat|natural|none\",\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "efcdd1804377eca66323e765b9f7198cf3c3114dd6ac16951ed29b4998650f1b",
+   "target_source": "r6 measured T0 and r11 3/3 small-head confirmation",
+   "anchor": {
+    "candidate_id": "T0",
+    "cx": 361.0,
+    "cy": 277.5,
+    "staff_position": 3
+   },
+   "crop_source": [
+    "crops/p05-m76-small-notehead-context.png",
+    "crops/p05-m76-small-notehead-detail.png"
+   ],
+   "admission": "3/3 parse, confident, same glyph among sharp/flat/natural/none; compute pitch from measured staff position + glyph"
+  },
+  {
+   "name": "p05-m81-h1-class",
+   "page": "p05",
+   "measure": 81,
+   "kind": "targeted_contour_class_only",
+   "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节；图2是图1左下低位加线区域的放大，保留原五线谱、印刷符号和手写笔迹。\n\n请只判断图2左上部一个指定的斜向白色椭圆环：它的近似归一化中心为 (x=0.19,y=0.20)，紧靠小节线和大写横线下方，位于另一枚低处空心符头的上方。它可能是印刷空心符头，也可能只是手写指法数字的一段环形笔画。请结合完整笔画、符干、加线及它与手写数字的关系判断，不要因为内部是白色就认定符头。\n\n把该指定轮廓分到以下一类：\n- printed_hollow_notehead：独立印刷的空心有音高符头；\n- printed_filled_notehead：独立印刷的实心有音高符头；\n- handwritten_fingering：手写指法数字的笔画或环状内部；\n- other_nonpitched_symbol：其它非音高符号。\n\n若它是手写指法，请尽量写数字 digit（0/1/2/3/4），否则 null。不要按音名、和声、预期音数或作品记忆推断；确实看不清才 uncertain=true。\n\n只输出一个合法 JSON：\n{\"target_class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"digit\":null,\"uncertain\":false,\"note\":\"简短所见\"}",
+   "prompt_sha256": "31ffd688c54a033bf0a419c1f3bc0ab007a2fe20bddc6439dfb00a1cea5f767e",
+   "target_source": "r10 measured H1",
+   "anchor": {
+    "candidate_id": "H1",
+    "cx": 77.50381426202321,
+    "cy": 479.34262023217246,
+    "staff_position": 9
+   },
+   "crop_source": [
+    "crops/p05-m81-low-white-contours-context.png",
+    "crops/p05-m81-low-white-contours-detail.png"
+   ],
+   "admission": "3/3 parse, confident, all three classify H1 as handwritten_fingering or other_nonpitched_symbol; otherwise no change"
+  }
+ ],
+ "votes": [
+  {
+   "name": "p05-m76-accidental-shape",
+   "admitted": true,
+   "admitted_glyph": "natural",
+   "glyphs_per_read": [
+    "natural",
+    "natural",
+    "natural"
+   ],
+   "parsed_reads": [
+    {
+     "glyph": "natural",
+     "uncertain": false,
+     "note": "小号实心符头左侧紧邻一个独立印刷符号，可见两条竖笔与中间斜向白色窗口，呈natural字形；其上方斜线为符尾，下方2为手写指法。"
+    },
+    {
+     "glyph": "natural",
+     "uncertain": false,
+     "note": "小号实心符头左侧紧邻一个独立印刷符号，可见两条竖笔与中间斜向白色窗口，呈 natural 字形；其上方斜线为符尾，下方2为手写指法。"
+    },
+    {
+     "glyph": "natural",
+     "uncertain": false,
+     "note": "小号实心符头左侧紧邻一个独立印刷符号，可见两条竖笔与中间斜向白色窗口，呈natural字形；其上方斜线为符尾，下方2为手写指法。"
+    }
+   ],
+   "prompt_sha256": "efcdd1804377eca66323e765b9f7198cf3c3114dd6ac16951ed29b4998650f1b"
+  },
+  {
+   "name": "p05-m81-h1-class",
+   "admitted_as_not_notehead": true,
+   "target_class_per_read": [
+    "handwritten_fingering",
+    "handwritten_fingering",
+    "handwritten_fingering"
+   ],
+   "parsed_reads": [
+    {
+     "target_class": "handwritten_fingering",
+     "digit": "0",
+     "uncertain": false,
+     "note": "该斜向白色椭圆环是手写数字0的环形笔画，紧邻其右侧的斜向笔画构成同一手写0；它位于小节线下方、低处空心符头上方，无符干或加线与之相连。"
+    },
+    {
+     "target_class": "handwritten_fingering",
+     "digit": "0",
+     "uncertain": false,
+     "note": "该斜向白色椭圆环是手写数字0的环形笔画，紧邻其右侧的斜向笔画构成手写0；它位于低处空心符头上方，无符干或加线与之相连。"
+    },
+    {
+     "target_class": "handwritten_fingering",
+     "digit": "0",
+     "uncertain": false,
+     "note": "该斜向白色椭圆环是手写数字0的环形笔画，紧邻其右侧的斜向笔画构成手写0；它位于低处空心符头上方，无符干或加线与之相连，不是印刷符头。"
+    }
+   ],
+   "prompt_sha256": "31ffd688c54a033bf0a419c1f3bc0ab007a2fe20bddc6439dfb00a1cea5f767e"
+  }
+ ],
+ "changes": [
+  {
+   "page": "p05",
+   "measure": 76,
+   "candidate_id": "T0",
+   "action": "add",
+   "before": [
+    "E5",
+    "F#5",
+    "C#6",
+    "C#6",
+    "F#5",
+    "C#6",
+    "F#5"
+   ],
+   "after": [
+    "C5",
+    "E5",
+    "F#5",
+    "C#6",
+    "C#6",
+    "F#5",
+    "C#6",
+    "F#5"
+   ],
+   "admitted_glyph": "natural"
+  },
+  {
+   "page": "p05",
+   "measure": 81,
+   "candidate_id": "H1",
+   "action": "reject_as_not_notehead",
+   "target_classes_per_read": [
+    "handwritten_fingering",
+    "handwritten_fingering",
+    "handwritten_fingering"
+   ]
+  }
+ ],
+ "network_calls_this_execution": 6,
+ "response_cache_hits_this_execution": 0,
+ "response_files_retained": 6,
+ "usage": {
+  "input_tokens": 1674,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5760,
+  "output_tokens": 392
+ },
+ "final_automatic": 495,
+ "per_measure_changed": [
+  {
+   "page": "p05",
+   "measure": 76,
+   "automatic": 8,
+   "predicted": [
+    "C5",
+    "E5",
+    "F#5",
+    "C#6",
+    "C#6",
+    "F#5",
+    "C#6",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 81,
+   "automatic": 10,
+   "predicted": [
+    "D3",
+    "F#5",
+    "C6",
+    "D6",
+    "F#5",
+    "C6",
+    "D6",
+    "F#5",
+    "C6",
+    "D6"
+   ]
+  }
+ ]
+}

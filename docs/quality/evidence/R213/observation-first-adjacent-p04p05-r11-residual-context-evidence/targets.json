@@ -1,0 +1,95 @@
+[
+ {
+  "name": "p05-m76-small-notehead",
+  "page": "p05",
+  "measure": 76,
+  "kind": "held_tiny_notehead",
+  "prompt_sha256": "219c78b62506ab9f94acf1a7e649d8960c121c60a171990f253f4bdb15ac1ad4",
+  "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节，保留高音谱号、调号、五线谱、全部音符和指法；图2是图1左侧区域的放大，保留原五线谱、全部墨迹和小节上下文，不是单个符头贴图。\n\n请清点图2中所有印刷的有音高符头：既包括普通大小的音符，也包括尺寸明显较小的倚音/装饰音符头（若存在）。不要预设小音符一定存在；没有 small 就返回空数组。手写指法数字0/1/2/3/4、圈号、谱号、调号、符干、符尾、斜线、连线和文字不是符头，不要列入。\n\n对每个真正的印刷符头报告：\n- size：normal 或 small；\n- kind：实心 filled 或空心 hollow；\n- 图2中的近似归一化中心 (x,y)，x=0..1 从左到右，y=0..1 从上到下；\n- 紧邻该符头左侧、本小节实际印刷的独立临时变音号 accidental：none/sharp/flat/natural。若小符头左侧紧贴 ♯/♭/♮，必须报告该字形；调号中重复的升号不是小符头旁的局部临时号，不要混入；\n- 该符头的记谱音高（如 C#5；按高音谱号线/间和局部临时号确定）；\n- 确实看不清才把 uncertain 写 true。\n\n不要根据和声、音名、重复模式、预期音数或作品记忆推断；只登记图中实际看见的印刷符头与字形。不要把手写数字2的环形笔画当成符头，也不要把印刷依音的小符头漏掉。\n\n只输出一个合法 JSON：\n{\"noteheads\":[{\"size\":\"normal|small\",\"kind\":\"filled|hollow\",\"x\":0.25,\"y\":0.55,\"accidental\":\"none|sharp|flat|natural\",\"pitch\":\"C#5\",\"uncertain\":false,\"note\":\"简短所见\"}]}",
+  "detail_crop": {
+   "rect_in_measure": [
+    260,
+    190,
+    620,
+    360
+   ],
+   "scale": 3,
+   "width": 1080,
+   "height": 510,
+   "sha256": "11dedd7c9582f4bab18ed2289d1622820b9af978187e9ef26e5354cf40766d28"
+  },
+  "anchor": {
+   "candidate_id": "T0",
+   "cx": 361.0,
+   "cy": 277.5,
+   "staff_position": 3,
+   "base_state": "held_for_accidental_confirmation"
+  },
+  "source_basis": "r6 summary tiny_held_for_accidental_confirmation (geometry only, no truth)",
+  "context_crop": {
+   "rect_in_measure": [
+    0,
+    0,
+    1309,
+    584
+   ],
+   "width": 1309,
+   "height": 584,
+   "sha256": "66ea854e2d8a9ff2cad9cee29e21d2d0ab580fb3ef143790c604b7b25a050b78"
+  },
+  "crop_paths": [
+   "crops/p05-m76-small-notehead-context.png",
+   "crops/p05-m76-small-notehead-detail.png"
+  ]
+ },
+ {
+  "name": "p05-m81-low-white-contours",
+  "page": "p05",
+  "measure": 81,
+  "kind": "suspect_extra_notehead",
+  "prompt_sha256": "094bce61872451ecdf9f0f8ed6194f5778f10613fd5c4d079d306b7ae35d70c4",
+  "prompt": "这是同一小节的上下两张无标注原图。图1是完整小节；图2是图1左下方谱表外/加线区域的放大，保留原五线谱、印刷符号和手写笔迹，不是单个符头贴图。\n\n图2中有环状、椭圆和白色内心等不同墨迹。请独立分类，不要因为一个轮廓有白色椭圆中心就把它当作空心符头：\n- printed_hollow_notehead：真正的印刷空心有音高符头，与谱线/加线/符干和节奏排版一致；\n- printed_filled_notehead：真正的印刷实心符头；\n- handwritten_fingering：手写指法数字（如0/1/2/3/4）的笔画或其白色环状内部；\n- other_nonpitched_symbol：其他非音高符号。\n\n请检查图2中所有可疑的白色椭圆/闭合环/空心符头轮廓（包括紧靠小节线、手写数字旁以及加线上的），逐一报告其近似归一化中心 (x,y)，x=0..1 从左到右，y=0..1 从上到下、类别 class 和是否不确定 uncertain。既要列出真正的印刷符头，也要列出容易被误认为白心符头的手写环笔；不要因先入为主而漏掉任何一类。\n\n只依据可见的笔画结构、是否与加线/符干/排版相符来判断；不要根据音名、和声、作品记忆或“应该有几个音”推断。一个斜向的白色环状笔画如果属于手写数字，要如实标 handwritten_fingering。确实看不清才写 uncertain=true。\n\n只输出一个合法 JSON：\n{\"contours\":[{\"x\":0.18,\"y\":0.27,\"class\":\"printed_hollow_notehead|printed_filled_notehead|handwritten_fingering|other_nonpitched_symbol\",\"uncertain\":false,\"note\":\"简短所见\"}]}",
+  "detail_crop": {
+   "rect_in_measure": [
+    0,
+    430,
+    390,
+    665
+   ],
+   "scale": 3,
+   "width": 1170,
+   "height": 705,
+   "sha256": "f091bea6843ca2466869925f2c5de0912c27783fb6c70988f274aba2e6d8477e"
+  },
+  "anchor": {
+   "candidate_id": "H1",
+   "cx": 77.50381426202321,
+   "cy": 479.34262023217246,
+   "staff_position": 9,
+   "base_state": "predicted_D4_extra_in_r6_score"
+  },
+  "control_anchor": {
+   "candidate_id": "H0",
+   "cx": 75.70722713864306,
+   "cy": 612.2986725663717,
+   "staff_position": 16,
+   "role": "nearby genuine printed hollow head"
+  },
+  "source_basis": "r10 prediction H1/H0 geometry (no truth)",
+  "context_crop": {
+   "rect_in_measure": [
+    0,
+    0,
+    1103,
+    672
+   ],
+   "width": 1103,
+   "height": 672,
+   "sha256": "7fef093a36b7cf20cde3a44ace0897d44250200f2d39801b8630e79209444267"
+  },
+  "crop_paths": [
+   "crops/p05-m81-low-white-contours-context.png",
+   "crops/p05-m81-low-white-contours-detail.png"
+  ]
+ }
+]

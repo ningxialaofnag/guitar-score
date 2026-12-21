@@ -1,0 +1,21 @@
+{
+ "target": "p05-m81-low-white-contours",
+ "repeat": 1,
+ "prompt_sha256": "094bce61872451ecdf9f0f8ed6194f5778f10613fd5c4d079d306b7ae35d70c4",
+ "image_sha256": [
+  "7fef093a36b7cf20cde3a44ace0897d44250200f2d39801b8630e79209444267",
+  "f091bea6843ca2466869925f2c5de0912c27783fb6c70988f274aba2e6d8477e"
+ ],
+ "response": {
+  "text": "{\"contours\":[{\"x\":0.06,\"y\":0.22,\"class\":\"handwritten_fingering\",\"uncertain\":false,\"note\":\"紧靠顶部横线下方，竖向白色椭圆环，为手写数字0的笔画\"},{\"x\":0.19,\"y\":0.20,\"class\":\"handwritten_fingering\",\"uncertain\":false,\"note\":\"斜向白色环状笔画，位于顶部横线下方、符干左侧，为手写数字2的环笔\"},{\"x\":0.06,\"y\":0.72,\"class\":\"handwritten_fingering\",\"uncertain\":false,\"note\":\"左下方竖向白色椭圆环，为手写数字0的笔画\"},{\"x\":0.20,\"y\":0.70,\"class\":\"printed_hollow_notehead\",\"uncertain\":false,\"note\":\"位于加线上、与竖直符干相连的横向空心椭圆符头，白色内心，符合印刷空心符头结构\"}]}",
+  "usage": {
+   "input_tokens": 1397,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 206,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.125
+ }
+}

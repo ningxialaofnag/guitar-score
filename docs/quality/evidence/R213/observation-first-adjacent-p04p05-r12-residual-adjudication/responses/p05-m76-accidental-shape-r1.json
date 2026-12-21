@@ -1,0 +1,21 @@
+{
+ "target": "p05-m76-accidental-shape",
+ "repeat": 1,
+ "prompt_sha256": "efcdd1804377eca66323e765b9f7198cf3c3114dd6ac16951ed29b4998650f1b",
+ "image_sha256": [
+  "66ea854e2d8a9ff2cad9cee29e21d2d0ab580fb3ef143790c604b7b25a050b78",
+  "11dedd7c9582f4bab18ed2289d1622820b9af978187e9ef26e5354cf40766d28"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"natural\",\"uncertain\":false,\"note\":\"小号实心符头左侧紧邻一个独立印刷符号，可见两条竖笔与中间斜向白色窗口，呈natural字形；其上方斜线为符尾，下方2为手写指法。\"}",
+  "usage": {
+   "input_tokens": 536,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 640,
+   "output_tokens": 59,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.675
+ }
+}
