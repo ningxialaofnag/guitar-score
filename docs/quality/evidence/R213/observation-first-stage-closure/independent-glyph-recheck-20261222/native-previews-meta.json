@@ -1,0 +1,45 @@
+{
+  "source_system": "docs/quality/evidence/R213/runs/p05/preprocess/p05-system-04.png",
+  "source_system_sha256": "7895644b57b94f5399391f13b9359fe4da21488b3f92d4d27b0b8b391a2ea84f",
+  "system_rect_in_image": [
+    60,
+    80,
+    1369,
+    664
+  ],
+  "measure_crop_shape": [
+    584,
+    1309
+  ],
+  "detail_rect_in_measure": [
+    260,
+    190,
+    620,
+    360
+  ],
+  "native_crop_shape": [
+    170,
+    360
+  ],
+  "zoom": 4,
+  "interpolation": "INTER_NEAREST (no smoothing)",
+  "binary_threshold": 190,
+  "files": {
+    "native-nearest-4x.png": {
+      "bytes": 74439,
+      "shape": [
+        680,
+        1440
+      ],
+      "sha256": "e92bc1f2222d8c5345f864ac2abd4fed294dc8612a5fad77c22273357ee7d370"
+    },
+    "native-binary-190-4x.png": {
+      "bytes": 10009,
+      "shape": [
+        680,
+        1440
+      ],
+      "sha256": "124db8251133edd7d886f0b5cb06fc986dcc2b0c8d6283cc683449db5022e362"
+    }
+  }
+}
