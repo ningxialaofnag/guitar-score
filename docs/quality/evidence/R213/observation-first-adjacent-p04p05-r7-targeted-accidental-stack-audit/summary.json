@@ -1,0 +1,426 @@
+{
+ "run": "R213 p04/p05 targeted single-target accidental/kind recheck (audit only; not applied to prediction)",
+ "source_prediction": "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r6-stack-tiny-recovery/prediction.json",
+ "targets": 15,
+ "primary": [
+  {
+   "name": "p04-m60-F0",
+   "file": "responses/p04-m60-F0.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "flat",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.454
+  },
+  {
+   "name": "p04-m60-F1",
+   "file": "responses/p04-m60-F1.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "flat",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.47
+  },
+  {
+   "name": "p04-m60-F12",
+   "file": "responses/p04-m60-F12.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.664
+  },
+  {
+   "name": "p04-m60-F16",
+   "file": "responses/p04-m60-F16.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 1.381
+  },
+  {
+   "name": "p04-m60-F17",
+   "file": "responses/p04-m60-F17.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 1.402
+  },
+  {
+   "name": "p04-m60-F18",
+   "file": "responses/p04-m60-F18.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "natural",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.476
+  },
+  {
+   "name": "p04-m60-F19",
+   "file": "responses/p04-m60-F19.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": "目标符头左侧紧邻处仅见一条竖直短笔画（疑似指法数字1）及下方小弯钩状墨迹，未见♯/♭/♮字形；更靠左的♯与目标相隔较远，属于另一音符。"
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 77,
+    "service_tier": "standard"
+   },
+   "latency_s": 1.755
+  },
+  {
+   "name": "p04-m60-F2",
+   "file": "responses/p04-m60-F2.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.444
+  },
+  {
+   "name": "p04-m60-F20",
+   "file": "responses/p04-m60-F20.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 1.387
+  },
+  {
+   "name": "p04-m60-F21",
+   "file": "responses/p04-m60-F21.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "natural",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.502
+  },
+  {
+   "name": "p04-m60-F22",
+   "file": "responses/p04-m60-F22.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": "目标符头左侧紧邻的是数字3和1（指法数字），更左侧的♭形记号与目标相隔较远且位于另一竖笔旁，不作用于该符头。"
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 62,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.597
+  },
+  {
+   "name": "p04-m60-F23",
+   "file": "responses/p04-m60-F23.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "flat",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.493
+  },
+  {
+   "name": "p05-m63-H4",
+   "file": "responses/p05-m63-H4.json",
+   "parsed": {
+    "target_kind": "hollow",
+    "accidental": "none",
+    "uncertain": true,
+    "doubt": "目标符头位于画面约三分之二处，呈空心椭圆，但其右侧紧贴一个类似降号/谱号的粗黑字形，左侧紧邻一个带上下横笔的竖形符号（形似数字1或还原号的一部分），无法确认其中是否有作用于该符头的变音号；更左侧的♯形记号距离较远，可能属于另一音符。"
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 101,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.898
+  },
+  {
+   "name": "p05-m76-T0",
+   "file": "responses/p05-m76-T0.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.496
+  },
+  {
+   "name": "p05-m81-H1",
+   "file": "responses/p05-m81-H1.json",
+   "parsed": {
+    "target_kind": "not_notehead",
+    "accidental": "none",
+    "uncertain": true,
+    "doubt": "画面中未见可辨认的实心或空心符头；仅见上方横线框、左侧椭圆环状墨迹及右侧带横杠的竖笔，无法确认目标符头及其左侧变音记号。"
+   },
+   "usage": {
+    "input_tokens": 497,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 70,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.66
+  }
+ ],
+ "refined_red_circle_followups": [
+  {
+   "name": "p05-m63-H4",
+   "file": "refined/p05-m63-H4.json",
+   "parsed": {
+    "target_kind": "not_notehead",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": "红圈圆心处可见的是数字“3”形状的指法数字，位于五线谱线间，非实心或空心符头；其左侧未见作用于它的临时变音记号。"
+   },
+   "usage": {
+    "input_tokens": 785,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 65,
+    "service_tier": "standard"
+   },
+   "latency_s": 2.222
+  },
+  {
+   "name": "p05-m76-T0",
+   "file": "refined/p05-m76-T0.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 536,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 22,
+    "service_tier": "standard"
+   },
+   "latency_s": 1.908
+  },
+  {
+   "name": "p05-m81-H1",
+   "file": "refined/p05-m81-H1.json",
+   "parsed": {
+    "target_kind": "not_notehead",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": "红圈内为粗黑斜向笔画与白色斜向空隙构成的字形，下方紧邻一条水平粗线，左侧有竖向椭圆状墨迹；未见可辨的实心或空心椭圆符头，也无临时变音记号。"
+   },
+   "usage": {
+    "input_tokens": 557,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 75,
+    "service_tier": "standard"
+   },
+   "latency_s": 0.998
+  }
+ ],
+ "thinking_4096_followups": [
+  {
+   "name": "p05-m63-H4",
+   "file": "thinking4096/p05-m63-H4.json",
+   "parsed": {
+    "target_kind": "not_notehead",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 522,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3786,
+    "service_tier": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 3760
+    }
+   },
+   "latency_s": 19.743
+  },
+  {
+   "name": "p05-m76-T0",
+   "file": "thinking4096/p05-m76-T0.json",
+   "parsed": {
+    "target_kind": "filled",
+    "accidental": "flat",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 522,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3256,
+    "service_tier": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 3233
+    }
+   },
+   "latency_s": 16.992
+  },
+  {
+   "name": "p05-m81-H1",
+   "file": "thinking4096/p05-m81-H1.json",
+   "parsed": {
+    "target_kind": "hollow",
+    "accidental": "none",
+    "uncertain": false,
+    "doubt": ""
+   },
+   "usage": {
+    "input_tokens": 522,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2556,
+    "service_tier": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2532
+    }
+   },
+   "latency_s": 13.336
+  }
+ ],
+ "usage_by_pass": {
+  "primary": {
+   "calls": 15,
+   "input_tokens": 7455,
+   "output_tokens": 552,
+   "latency_s": 12.079
+  },
+  "refined": {
+   "calls": 3,
+   "input_tokens": 1878,
+   "output_tokens": 162,
+   "latency_s": 5.128
+  },
+  "thinking_4096": {
+   "calls": 3,
+   "input_tokens": 1566,
+   "output_tokens": 9598,
+   "latency_s": 50.071
+  }
+ },
+ "usage_total": {
+  "calls": 21,
+  "input_tokens": 10899,
+  "output_tokens": 10312,
+  "latency_s": 67.278
+ },
+ "decision": "No prediction change. Primary labels on m60 conflict with the arbiter print-literal overlay and with each other; follow-up reads flip m63 H4 to not_notehead and m76 T0 to flat and m81 H1 to hollow. Since the same target is unstable across passes, the experiment holds the p05 m76 tiny head red and leaves m60/m63/m81 untouched; all votes remain evidence.",
+ "applied": false
+}

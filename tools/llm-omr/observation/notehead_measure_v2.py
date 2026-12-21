@@ -79,6 +79,7 @@ def hollow_hole_candidates_v2(
     image: np.ndarray,
     *,
     pair_min_area: float = HOLLOW_PAIR_MIN_AREA,
+    max_ellipse_rms: float = HOLLOW_MAX_ELLIPSE_RMS,
 ) -> list[dict[str, Any]]:
     """Return compact, ellipse-like white interiors of printed hollow heads.
 
@@ -110,7 +111,7 @@ def hollow_hole_candidates_v2(
             continue
         if 200 <= area <= 1000 and 20 <= width <= 55 and 15 <= height <= 38:
             residual = _ellipse_residual(contour)
-            if residual <= HOLLOW_MAX_ELLIPSE_RMS:
+            if residual <= max_ellipse_rms:
                 found.append(
                     {
                         "cx": float(moments["m10"] / moments["m00"]),

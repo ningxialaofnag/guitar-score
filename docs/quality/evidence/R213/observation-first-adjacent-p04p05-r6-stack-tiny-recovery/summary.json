@@ -1,0 +1,1079 @@
+{
+ "run": "R213 p04/p05 merged-stack and model-supported tiny geometry recovery",
+ "network_calls": 0,
+ "truth_used": false,
+ "base_prediction": "/Users/kevin/看谱软件/guitar-score/docs/quality/evidence/R213/observation-first-adjacent-p04p05-r5-paired-hollow-guard/prediction.json",
+ "base_prediction_sha256": "32a539c710aef6ef5b78c4079f307c5eb337cca152d3f7ab41a4db8d0283be39",
+ "scope": "printed pitched noteheads only; written pitch and explicit accidental; no durations/voices accepted as product output",
+ "rules": {
+  "secondary_stack": "13x13 distance local maximum >=17; within 50x30 of an existing normal filled core; >15 px from all existing candidates; different snapped staff step from anchor; core 15..90 x 12..90, area>=100",
+  "tiny_reported": "17x17 local maximum peak 8.8..12.5; core 10..20 x 6..13, area 55..120; snapped staff step -1..4; nearby non-uncertain filled raw report within 30x38; >=70 px horizontal clearance from automatic notes; >15 px from any candidate",
+  "same_pitch_duplicate": "two filled automatic notes of the same written pitch within 15x16 px are one head; keep lower position residual"
+ },
+ "stack_admissions": [
+  {
+   "page": "p04",
+   "measure": 61,
+   "candidate_id": "S0",
+   "cx": 167.0,
+   "cy": 197.5,
+   "staff_position": -1,
+   "kind": "filled",
+   "shape_source": "merged_stack_secondary_peak",
+   "peak_distance": 21.0,
+   "core_w": 23,
+   "core_h": 53,
+   "core_area": 766,
+   "anchor_ids": [
+    "F1"
+   ],
+   "pitch": "G5",
+   "position_residual": 0.3846153846153846
+  },
+  {
+   "page": "p05",
+   "measure": 66,
+   "candidate_id": "S0",
+   "cx": 657.0,
+   "cy": 175.0,
+   "staff_position": -3,
+   "kind": "filled",
+   "shape_source": "merged_stack_secondary_peak",
+   "peak_distance": 20.59,
+   "core_w": 23,
+   "core_h": 54,
+   "core_area": 799,
+   "anchor_ids": [
+    "F1"
+   ],
+   "pitch": "B5",
+   "position_residual": 0.4473684210526314
+  },
+  {
+   "page": "p05",
+   "measure": 67,
+   "candidate_id": "S0",
+   "cx": 309.0,
+   "cy": 194.0,
+   "staff_position": -1,
+   "kind": "filled",
+   "shape_source": "merged_stack_secondary_peak",
+   "peak_distance": 20.98,
+   "core_w": 24,
+   "core_h": 51,
+   "core_area": 798,
+   "anchor_ids": [
+    "F0"
+   ],
+   "pitch": "G5",
+   "position_residual": 0.3421052631578947
+  },
+  {
+   "page": "p05",
+   "measure": 81,
+   "candidate_id": "S0",
+   "cx": 326.0,
+   "cy": 232.0,
+   "staff_position": -4,
+   "kind": "filled",
+   "shape_source": "merged_stack_secondary_peak",
+   "peak_distance": 18.18,
+   "core_w": 67,
+   "core_h": 34,
+   "core_area": 654,
+   "anchor_ids": [
+    "F1"
+   ],
+   "pitch": "C6",
+   "position_residual": 0.013114754098360493
+  },
+  {
+   "page": "p05",
+   "measure": 81,
+   "candidate_id": "S1",
+   "cx": 576.5,
+   "cy": 229.5,
+   "staff_position": -4,
+   "kind": "filled",
+   "shape_source": "merged_stack_secondary_peak",
+   "peak_distance": 17.98,
+   "core_w": 67,
+   "core_h": 34,
+   "core_area": 648,
+   "anchor_ids": [
+    "F2"
+   ],
+   "pitch": "C6",
+   "position_residual": 0.11803278688524621
+  },
+  {
+   "page": "p05",
+   "measure": 81,
+   "candidate_id": "S2",
+   "cx": 827.0,
+   "cy": 230.0,
+   "staff_position": -4,
+   "kind": "filled",
+   "shape_source": "merged_stack_secondary_peak",
+   "peak_distance": 17.79,
+   "core_w": 68,
+   "core_h": 36,
+   "core_area": 670,
+   "anchor_ids": [
+    "F0"
+   ],
+   "pitch": "C6",
+   "position_residual": 0.09180327868852434
+  }
+ ],
+ "tiny_admissions": [
+  {
+   "page": "p05",
+   "measure": 67,
+   "candidate_id": "T1",
+   "cx": 388.0,
+   "cy": 257.0,
+   "staff_position": 2,
+   "kind": "filled",
+   "shape_source": "tiny_reported_distance_peak",
+   "peak_distance": 9.39,
+   "core_w": 19,
+   "core_h": 8,
+   "core_area": 87,
+   "support_raw_global_xy": [
+    392.7,
+    279.36
+   ],
+   "support_raw_view": 1,
+   "raw_accidental": "none",
+   "pitch": "D5",
+   "position_residual": 0.026315789473684292
+  },
+  {
+   "page": "p05",
+   "measure": 67,
+   "candidate_id": "T0",
+   "cx": 58.0,
+   "cy": 199.0,
+   "staff_position": -1,
+   "kind": "filled",
+   "shape_source": "tiny_reported_distance_peak",
+   "peak_distance": 9.79,
+   "core_w": 13,
+   "core_h": 9,
+   "core_area": 65,
+   "support_raw_global_xy": [
+    60.06,
+    168.78
+   ],
+   "support_raw_view": 1,
+   "raw_accidental": "none",
+   "pitch": "G5",
+   "position_residual": 0.07894736842105265
+  },
+  {
+   "page": "p05",
+   "measure": 68,
+   "candidate_id": "T0",
+   "cx": 329.0,
+   "cy": 296.0,
+   "staff_position": 4,
+   "kind": "filled",
+   "shape_source": "tiny_reported_distance_peak",
+   "peak_distance": 9.2,
+   "core_w": 15,
+   "core_h": 10,
+   "core_area": 70,
+   "support_raw_global_xy": [
+    334.981,
+    292.584
+   ],
+   "support_raw_view": 1,
+   "raw_accidental": "none",
+   "pitch": "B4",
+   "position_residual": 0.03934426229508192
+  },
+  {
+   "page": "p05",
+   "measure": 69,
+   "candidate_id": "T0",
+   "cx": 54.0,
+   "cy": 242.0,
+   "staff_position": 1,
+   "kind": "filled",
+   "shape_source": "tiny_reported_distance_peak",
+   "peak_distance": 9.39,
+   "core_w": 14,
+   "core_h": 10,
+   "core_area": 63,
+   "support_raw_global_xy": [
+    59.5,
+    259.88
+   ],
+   "support_raw_view": 1,
+   "raw_accidental": "none",
+   "pitch": "E5",
+   "position_residual": 0.12786885245901636
+  },
+  {
+   "page": "p05",
+   "measure": 73,
+   "candidate_id": "T0",
+   "cx": 56.0,
+   "cy": 294.0,
+   "staff_position": 4,
+   "kind": "filled",
+   "shape_source": "tiny_reported_distance_peak",
+   "peak_distance": 9.2,
+   "core_w": 15,
+   "core_h": 9,
+   "core_area": 65,
+   "support_raw_global_xy": [
+    64.64,
+    300.56
+   ],
+   "support_raw_view": 1,
+   "raw_accidental": "none",
+   "pitch": "B4",
+   "position_residual": 0.026490066225165698
+  },
+  {
+   "page": "p05",
+   "measure": 75,
+   "candidate_id": "T0",
+   "cx": 404.0,
+   "cy": 220.0,
+   "staff_position": 0,
+   "kind": "filled",
+   "shape_source": "tiny_reported_distance_peak",
+   "peak_distance": 9.39,
+   "core_w": 15,
+   "core_h": 10,
+   "core_area": 72,
+   "support_raw_global_xy": [
+    396.661,
+    218.484
+   ],
+   "support_raw_view": 2,
+   "raw_accidental": "none",
+   "pitch": "F#5",
+   "position_residual": 0.10596026490066225
+  }
+ ],
+ "tiny_shape_rejections_after_model_support": [],
+ "same_pitch_duplicate_rejections": [
+  {
+   "page": "p05",
+   "measure": 66,
+   "dropped_candidate_id": "F3",
+   "kept_candidate_id": "F4",
+   "pitch": "B5",
+   "dropped_xy": [
+    309.0,
+    175.0
+   ],
+   "kept_xy": [
+    302.0,
+    188.0
+   ],
+   "reason": "same_pitch_filled_heads_within_15x16_px"
+  }
+ ],
+ "tiny_held_for_accidental_confirmation": [
+  {
+   "page": "p05",
+   "measure": 76,
+   "candidate_id": "T0",
+   "cx": 361.0,
+   "cy": 277.5,
+   "staff_position": 3,
+   "raw_accidental": "natural",
+   "reason": "non_none_accidental_on_new_tiny_needs_dedicated_confirmation"
+  }
+ ],
+ "relaxed_wide_hollow_admissions": [
+  {
+   "page": "p05",
+   "measure": 63,
+   "candidate_id": "W0",
+   "cx": 342.34805587013966,
+   "cy": 88.640241600604,
+   "staff_position": -7,
+   "kind": "hollow",
+   "shape_source": "single_white_contour_relaxed_ellipse",
+   "peak_distance": null,
+   "core_w": null,
+   "core_h": null,
+   "core_area": null,
+   "ellipse_rms": 0.1291,
+   "measured_w": 38,
+   "measured_h": 25,
+   "area": 441.5,
+   "pitch": "F#6",
+   "position_residual": 0.11264429476863125
+  }
+ ],
+ "counts": {
+  "stack_admissions": 6,
+  "tiny_admissions": 6,
+  "tiny_held": 1,
+  "relaxed_wide_hollow_admissions": 1,
+  "same_pitch_duplicates_dropped": 1
+ },
+ "final_automatic": 494,
+ "per_measure": [
+  {
+   "page": "p04",
+   "measure": 50,
+   "automatic": 24,
+   "predicted": [
+    "D#4",
+    "A5",
+    "A5",
+    "A5",
+    "B4",
+    "A5",
+    "A5",
+    "A5",
+    "A4",
+    "A5",
+    "A5",
+    "A5",
+    "B4",
+    "A5",
+    "A5",
+    "A5",
+    "D#5",
+    "G#5",
+    "G#5",
+    "G#5",
+    "B4",
+    "A5",
+    "A5",
+    "A5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 51,
+   "automatic": 24,
+   "predicted": [
+    "E4",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "A3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "C5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "A#3",
+    "G5",
+    "G5",
+    "G5",
+    "C#5",
+    "G5",
+    "G5",
+    "G5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 52,
+   "automatic": 24,
+   "predicted": [
+    "B3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "F#4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5",
+    "B4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "F#5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 53,
+   "automatic": 24,
+   "predicted": [
+    "D#3",
+    "F#5",
+    "F#5",
+    "F#5",
+    "A4",
+    "F#5",
+    "F#5",
+    "F#5",
+    "E3",
+    "G5",
+    "G5",
+    "G5",
+    "B4",
+    "G5",
+    "G5",
+    "G5",
+    "F#3",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 54,
+   "automatic": 24,
+   "predicted": [
+    "G3",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "B4",
+    "B5",
+    "B5",
+    "B5",
+    "G5",
+    "B5",
+    "B5",
+    "B5",
+    "D5",
+    "A#5",
+    "A#5",
+    "A#5",
+    "G5",
+    "B5",
+    "B5",
+    "B5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 55,
+   "automatic": 24,
+   "predicted": [
+    "A#3",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C#5",
+    "E6",
+    "E6",
+    "E6",
+    "G5",
+    "E6",
+    "E6",
+    "E6",
+    "C#5",
+    "F#6",
+    "F#6",
+    "F#6",
+    "G5",
+    "F#6",
+    "F#6",
+    "F#6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 56,
+   "automatic": 24,
+   "predicted": [
+    "B3",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6",
+    "F#5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6",
+    "F#5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 57,
+   "automatic": 24,
+   "predicted": [
+    "G#3",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F5",
+    "D6",
+    "D6",
+    "D6",
+    "B4",
+    "D6",
+    "D6",
+    "D6",
+    "F5",
+    "E6",
+    "E6",
+    "E6",
+    "B4",
+    "E6",
+    "E6",
+    "E6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 58,
+   "automatic": 24,
+   "predicted": [
+    "A3",
+    "D6",
+    "D6",
+    "D6",
+    "A4",
+    "D6",
+    "D6",
+    "D6",
+    "E5",
+    "D6",
+    "D6",
+    "D6",
+    "A4",
+    "D6",
+    "D6",
+    "D6",
+    "E5",
+    "C6",
+    "C6",
+    "C6",
+    "A4",
+    "C6",
+    "C6",
+    "C6"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 59,
+   "automatic": 24,
+   "predicted": [
+    "D3",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "A5",
+    "A5",
+    "A5",
+    "D4",
+    "A5",
+    "A5",
+    "A5",
+    "C5",
+    "B5",
+    "B5",
+    "B5",
+    "D4",
+    "B5",
+    "B5",
+    "B5"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 60,
+   "automatic": 23,
+   "predicted": [
+    "C5",
+    "D4",
+    "A5",
+    "F#5",
+    "D4",
+    "D4",
+    "D4",
+    "F#5",
+    "C5",
+    "D4",
+    "D4",
+    "D5",
+    "B5",
+    "D4",
+    "Gb5",
+    "D4",
+    "A5",
+    "C5",
+    "D4",
+    "F5",
+    "D4",
+    "D4",
+    "D4"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 61,
+   "automatic": 24,
+   "predicted": [
+    "Db5",
+    "Bb5",
+    "D4",
+    "G5",
+    "D4",
+    "D4",
+    "D4",
+    "C5",
+    "A5",
+    "D4",
+    "F#5",
+    "D4",
+    "Db5",
+    "C6",
+    "D4",
+    "G5",
+    "D4",
+    "Db5",
+    "D4",
+    "Bb5",
+    "G5",
+    "D4",
+    "D4",
+    "D4"
+   ]
+  },
+  {
+   "page": "p04",
+   "measure": 62,
+   "automatic": 16,
+   "predicted": [
+    "C6",
+    "Eb5",
+    "A5",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "F5",
+    "D6",
+    "B5",
+    "D3",
+    "D3",
+    "D3",
+    "D3",
+    "D3"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 63,
+   "automatic": 4,
+   "predicted": [
+    "F#6",
+    "C6",
+    "D#5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 64,
+   "automatic": 7,
+   "predicted": [
+    "G3",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 65,
+   "automatic": 9,
+   "predicted": [
+    "B4",
+    "G3",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4",
+    "B4",
+    "G4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 66,
+   "automatic": 8,
+   "predicted": [
+    "G5",
+    "G3",
+    "B5",
+    "D6",
+    "B5",
+    "D6",
+    "D6",
+    "B5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 67,
+   "automatic": 8,
+   "predicted": [
+    "G5",
+    "D5",
+    "B5",
+    "G5",
+    "D5",
+    "B4",
+    "G5",
+    "D5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 68,
+   "automatic": 8,
+   "predicted": [
+    "B4",
+    "E5",
+    "C6",
+    "G5",
+    "C6",
+    "G5",
+    "C6",
+    "G5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 69,
+   "automatic": 7,
+   "predicted": [
+    "E5",
+    "F#5",
+    "A5",
+    "D6",
+    "E5",
+    "G5",
+    "C6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 70,
+   "automatic": 8,
+   "predicted": [
+    "A4",
+    "D3",
+    "C5",
+    "F#5",
+    "F#5",
+    "C5",
+    "C5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 71,
+   "automatic": 6,
+   "predicted": [
+    "A4",
+    "B4",
+    "B4",
+    "C5",
+    "D5",
+    "C5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 72,
+   "automatic": 8,
+   "predicted": [
+    "G3",
+    "B4",
+    "D5",
+    "G5",
+    "D5",
+    "G5",
+    "D5",
+    "G5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 73,
+   "automatic": 8,
+   "predicted": [
+    "B4",
+    "G4",
+    "D5",
+    "B4",
+    "D5",
+    "B4",
+    "D5",
+    "B4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 74,
+   "automatic": 7,
+   "predicted": [
+    "G5",
+    "E6",
+    "B5",
+    "B5",
+    "E6",
+    "B5",
+    "E6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 75,
+   "automatic": 7,
+   "predicted": [
+    "F#5",
+    "A#5",
+    "E6",
+    "F#5",
+    "C#5",
+    "E5",
+    "A#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 76,
+   "automatic": 7,
+   "predicted": [
+    "E5",
+    "F#5",
+    "C#6",
+    "C#6",
+    "F#5",
+    "C#6",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 77,
+   "automatic": 9,
+   "predicted": [
+    "F#5",
+    "B5",
+    "D5",
+    "E5",
+    "D5",
+    "C#5",
+    "D5",
+    "E5",
+    "F#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 78,
+   "automatic": 7,
+   "predicted": [
+    "F#5",
+    "E5",
+    "A#5",
+    "E5",
+    "A#5",
+    "A#5",
+    "E5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 79,
+   "automatic": 3,
+   "predicted": [
+    "G#4",
+    "D5",
+    "C#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 80,
+   "automatic": 10,
+   "predicted": [
+    "B4",
+    "F#5",
+    "D5",
+    "B5",
+    "F#5",
+    "B5",
+    "D5",
+    "F#5",
+    "D5",
+    "B5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 81,
+   "automatic": 11,
+   "predicted": [
+    "D3",
+    "D4",
+    "F#5",
+    "C6",
+    "D6",
+    "F#5",
+    "C6",
+    "D6",
+    "F#5",
+    "C6",
+    "D6"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 82,
+   "automatic": 7,
+   "predicted": [
+    "C#5",
+    "B4",
+    "E#5",
+    "E#5",
+    "B4",
+    "B4",
+    "E#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 83,
+   "automatic": 6,
+   "predicted": [
+    "D5",
+    "B4",
+    "E#5",
+    "C#5",
+    "B4",
+    "E#5"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 84,
+   "automatic": 12,
+   "predicted": [
+    "F#3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4",
+    "A3",
+    "F#4",
+    "A4",
+    "D#5",
+    "A4",
+    "F#4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 85,
+   "automatic": 12,
+   "predicted": [
+    "C4",
+    "A4",
+    "C5",
+    "F#5",
+    "C5",
+    "A4",
+    "D#4",
+    "B#4",
+    "D#5",
+    "A5",
+    "D#5",
+    "B#4"
+   ]
+  },
+  {
+   "page": "p05",
+   "measure": 86,
+   "automatic": 12,
+   "predicted": [
+    "F#4",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "B#5",
+    "F#5",
+    "D#5",
+    "F#5",
+    "B#5",
+    "D#6",
+    "F#6"
+   ]
+  }
+ ]
+}

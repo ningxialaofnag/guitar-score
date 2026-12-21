@@ -1021,6 +1021,155 @@ class NextAdjacentPageProbeTest(unittest.TestCase):
         xml = scorecard["xml_event_truth_summary"]
         self.assertEqual((xml["truth"], xml["exact_matches"], xml["coverage_percent"]), (500, 475, 95.0))
 
+    def test_p04p05_r6_stack_tiny_geometry_is_narrow_and_replayable(self):
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r6-stack-tiny-recovery"
+        summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(summary["network_calls"], 0)
+        self.assertFalse(summary["truth_used"])
+        self.assertEqual(summary["final_automatic"], 494)
+        self.assertEqual(
+            summary["counts"],
+            {
+                "stack_admissions": 6,
+                "tiny_admissions": 6,
+                "tiny_held": 1,
+                "relaxed_wide_hollow_admissions": 1,
+                "same_pitch_duplicates_dropped": 1,
+            },
+        )
+        self.assertEqual(
+            {
+                (x["page"], x["measure"], x["candidate_id"], x["pitch"])
+                for x in summary["stack_admissions"]
+            },
+            {
+                ("p04", 61, "S0", "G5"),
+                ("p05", 66, "S0", "B5"),
+                ("p05", 67, "S0", "G5"),
+                ("p05", 81, "S0", "C6"),
+                ("p05", 81, "S1", "C6"),
+                ("p05", 81, "S2", "C6"),
+            },
+        )
+        self.assertEqual(
+            {
+                (x["page"], x["measure"], x["candidate_id"], x["pitch"])
+                for x in summary["tiny_admissions"]
+            },
+            {
+                ("p05", 67, "T0", "G5"),
+                ("p05", 67, "T1", "D5"),
+                ("p05", 68, "T0", "B4"),
+                ("p05", 69, "T0", "E5"),
+                ("p05", 73, "T0", "B4"),
+                ("p05", 75, "T0", "F#5"),
+            },
+        )
+        self.assertEqual(
+            {
+                (x["page"], x["measure"], x["candidate_id"], x["pitch"])
+                for x in summary["relaxed_wide_hollow_admissions"]
+            },
+            {("p05", 63, "W0", "F#6")},
+        )
+        # The p05 m76 tiny candidate has a non-none wide-slice accidental;
+        # hold the whole candidate until a dedicated crop confirms the glyph,
+        # instead of admitting a guessed pitch or silently dropping it.
+        self.assertEqual(
+            {
+                (x["page"], x["measure"], x["candidate_id"], x["raw_accidental"])
+                for x in summary["tiny_held_for_accidental_confirmation"]
+            },
+            {("p05", 76, "T0", "natural")},
+        )
+        self.assertEqual(
+            {
+                (x["page"], x["measure"], x["dropped_candidate_id"], x["kept_candidate_id"])
+                for x in summary["same_pitch_duplicate_rejections"]
+            },
+            {("p05", 66, "F3", "F4")},
+        )
+        scorecard = json.loads((directory / "scorecard.json").read_text(encoding="utf-8"))
+        physical = scorecard["physical_unique_truth_summary"]
+        self.assertEqual(
+            (
+                physical["truth"],
+                physical["predicted"],
+                physical["exact_matches"],
+                physical["wrong_automatic_or_extra"],
+                physical["unmatched_truth"],
+                physical["coverage_percent"],
+                physical["automatic_precision_percent"],
+            ),
+            (495, 494, 487, 7, 8, 98.38, 98.58),
+        )
+        self.assertEqual(
+            (
+                scorecard["by_page"]["p04"]["physical_unique"]["exact_matches"],
+                scorecard["by_page"]["p04"]["physical_unique"]["truth"],
+                scorecard["by_page"]["p05"]["physical_unique"]["exact_matches"],
+                scorecard["by_page"]["p05"]["physical_unique"]["truth"],
+            ),
+            (298, 304, 189, 191),
+        )
+        xml = scorecard["xml_event_truth_summary"]
+        self.assertEqual(
+            (xml["truth"], xml["predicted"], xml["exact_matches"], xml["unmatched_truth"]),
+            (500, 494, 487, 13),
+        )
+        self.assertEqual(
+            [
+                (row["page"], row["measure"])
+                for row in scorecard["per_measure"]
+                if row["score_physical"]["exact_matches"] != row["score_physical"]["truth"]
+            ],
+            [("p04", 60), ("p05", 63), ("p05", 76)],
+        )
+
+    def test_r7_targeted_recheck_is_evidence_only_and_does_not_override_r6(self):
+        directory = ROOT / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r7-targeted-accidental-stack-audit"
+        targets = json.loads((directory / "targets.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(targets), 15)
+        self.assertEqual(sum(1 for t in targets if t["measure"] == 60), 12)
+        self.assertEqual(
+            {(t["page"], t["measure"], t["candidate_id"]) for t in targets if t["measure"] != 60},
+            {
+                ("p05", 63, "H4"),
+                ("p05", 76, "T0"),
+                ("p05", 81, "H1"),
+            },
+        )
+        # Every cached primary response is inside evidence and records the
+        # exact crop digest.  The contradictory follow-ups are retained; no
+        # vote is strong enough to rewrite a prediction in this stage.
+        for target in targets:
+            crop = directory / "crops" / f"{target['name']}.png"
+            response = json.loads(
+                (directory / "responses" / f"{target['name']}.json").read_text(encoding="utf-8")
+            )
+            import hashlib
+
+            self.assertEqual(
+                response["image_sha256"], hashlib.sha256(crop.read_bytes()).hexdigest()
+            )
+        refined = json.loads(
+            (directory / "refined" / "p05-m81-H1.json").read_text(encoding="utf-8")
+        )
+        self.assertIn("not_notehead", refined["response"]["text"])
+        thinking = json.loads(
+            (directory / "thinking4096" / "p05-m81-H1.json").read_text(encoding="utf-8")
+        )
+        self.assertIn("hollow", thinking["text"])
+        # The applied prediction remains the conservative r6 artifact.
+        r6 = json.loads(
+            (
+                ROOT
+                / "docs/quality/evidence/R213/observation-first-adjacent-p04p05-r6-stack-tiny-recovery/summary.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(r6["final_automatic"], 494)
+        self.assertEqual(r6["tiny_held_for_accidental_confirmation"][0]["measure"], 76)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,0 +1,17 @@
+{
+ "thinking": "enabled",
+ "budget_tokens": 4096,
+ "text": "{\"target_kind\":\"not_notehead\",\"accidental\":\"none\",\"uncertain\":false,\"doubt\":\"\"}",
+ "usage": {
+  "input_tokens": 522,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 3786,
+  "service_tier": "standard",
+  "output_tokens_details": {
+   "thinking_tokens": 3760
+  }
+ },
+ "stop_reason": "end_turn",
+ "latency_s": 19.743
+}

@@ -1,0 +1,167 @@
+[
+ {
+  "name": "p04-m60-F16",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F16",
+  "cx": 350.0,
+  "cy": 287.0,
+  "before_pitch": "C5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F19",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F19",
+  "cx": 355.80408163265304,
+  "cy": 187.14285714285714,
+  "before_pitch": "A5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F20",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F20",
+  "cx": 357.0,
+  "cy": 222.0,
+  "before_pitch": "F#5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F23",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F23",
+  "cx": 720.296992481203,
+  "cy": 186.8684210526316,
+  "before_pitch": "A5",
+  "before_uncertain": true,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F17",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F17",
+  "cx": 721.0,
+  "cy": 222.0,
+  "before_pitch": "F#5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F12",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F12",
+  "cx": 721.0,
+  "cy": 278.0,
+  "before_pitch": "C5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F22",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F22",
+  "cx": 940.2556390977444,
+  "cy": 261.96992481203006,
+  "before_pitch": "D5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F0",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F0",
+  "cx": 941.0,
+  "cy": 174.0,
+  "before_pitch": "B5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F1",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F1",
+  "cx": 944.0,
+  "cy": 198.0,
+  "before_pitch": "Gb5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F21",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F21",
+  "cx": 1192.893280632411,
+  "cy": 185.58498023715416,
+  "before_pitch": "A5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F2",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F2",
+  "cx": 1194.0,
+  "cy": 278.0,
+  "before_pitch": "C5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p04-m60-F18",
+  "page": "p04",
+  "measure": 60,
+  "candidate_id": "F18",
+  "cx": 1195.0,
+  "cy": 221.0,
+  "before_pitch": "F5",
+  "before_uncertain": false,
+  "why_targeted": "m60 dense high chords: wide-slice accidentals conflicted with printed glyphs"
+ },
+ {
+  "name": "p05-m63-H4",
+  "page": "p05",
+  "measure": 63,
+  "candidate_id": "H4",
+  "cx": 343.0464285714286,
+  "cy": 258.64166666666665,
+  "before_pitch": "D#5",
+  "before_uncertain": false,
+  "why_targeted": "a sharp was inherited at D5 from the system-start key signature"
+ },
+ {
+  "name": "p05-m76-T0",
+  "page": "p05",
+  "measure": 76,
+  "candidate_id": "T0",
+  "cx": 361.0,
+  "cy": 277.5,
+  "before_pitch": "C5",
+  "before_uncertain": false,
+  "why_targeted": "newly recovered tiny head; wide-slice report said natural"
+ },
+ {
+  "name": "p05-m81-H1",
+  "page": "p05",
+  "measure": 81,
+  "candidate_id": "H1",
+  "cx": 77.50381426202321,
+  "cy": 479.34262023217246,
+  "before_pitch": "D4",
+  "before_uncertain": false,
+  "why_targeted": "single white contour in handwritten fingering area that produced the D4 extra"
+ }
+]

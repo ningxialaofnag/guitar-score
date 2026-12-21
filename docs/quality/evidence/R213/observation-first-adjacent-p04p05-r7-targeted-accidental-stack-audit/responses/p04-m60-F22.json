@@ -1,0 +1,17 @@
+{
+ "target": "p04-m60-F22",
+ "prompt_sha256": "0a6d3df9b4669a18f684d5991095a7d8312aefc0ea76fc8b4103628767ac18f0",
+ "image_sha256": "8c152f4dad19d2a9398b1e0896532a376c7f1e2d3c90b5e2a4544577683b7b40",
+ "response": {
+  "text": "{\"target_kind\":\"filled\",\"accidental\":\"none\",\"uncertain\":false,\"doubt\":\"目标符头左侧紧邻的是数字3和1（指法数字），更左侧的♭形记号与目标相隔较远且位于另一竖笔旁，不作用于该符头。\"}",
+  "usage": {
+   "input_tokens": 497,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 62,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.597
+ }
+}
