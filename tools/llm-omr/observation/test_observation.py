@@ -1497,5 +1497,104 @@ class NextAdjacentPageProbeTest(unittest.TestCase):
         )
 
 
+class NextAdjacentResidualRecoveryTest(unittest.TestCase):
+    def _read(self, relative: str):
+        return json.loads((ROOT / relative).read_text(encoding="utf-8"))
+
+    def test_print_literal_arbitration_and_root_corrections(self):
+        overlay = self._read(
+            "docs/quality/evidence/R213/truth-dispute-p06p07/print-literal-p06p07.json"
+        )
+        physical = overlay["physical_by_measure"]
+        self.assertEqual(sorted(map(int, physical)), list(range(87, 111)))
+        self.assertEqual(sum(map(len, physical.values())), 547)
+        self.assertEqual(sum(len(physical[str(i)]) for i in range(87, 99)), 259)
+        self.assertEqual(sum(len(physical[str(i)]) for i in range(99, 111)), 288)
+        self.assertNotIn("111", physical)
+        # Two p06 arbiter first-read disagreements were resolved by pixel
+        # geometry and key signature; raw arbiter JSON stays untouched.
+        self.assertEqual(physical["97"][0], "Bb3")
+        self.assertNotIn("C4", physical["97"])
+        self.assertEqual(physical["98"][0], "Eb4")
+        self.assertNotIn("E4", physical["98"])
+
+    def test_r10_physical_reindex_merges_false_p07_split_only(self):
+        from run_adjacent_next_residual_recovery import physical_records
+
+        base = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p06p07-r10-paired-hollow-guard/prediction.json"
+        )
+        rows = physical_records(base)
+        p07 = [row for row in rows if row["page"] == "p07"]
+        self.assertEqual([row["measure"] for row in p07], list(range(99, 111)))
+        self.assertEqual(sum(len(row["predicted"]) for row in rows), 543)
+        merged = next(row for row in p07 if row["measure"] == 102)
+        old = {
+            row["measure"]: row
+            for row in base["records"]
+            if row["page"] == "p07"
+        }
+        self.assertEqual(
+            merged["predicted"], old[102]["predicted"] + old[103]["predicted"]
+        )
+        self.assertEqual(merged["source_measures_r10"], [102, 103])
+        self.assertEqual(
+            next(row for row in p07 if row["measure"] == 110)["predicted"],
+            old[111]["predicted"],
+        )
+
+    def test_targeted_recovery_has_three_votes_and_only_seven_changes(self):
+        from run_adjacent_next_residual_recovery import physical_records
+
+        base = physical_records(
+            self._read(
+                "docs/quality/evidence/R213/observation-first-adjacent-p06p07-r10-paired-hollow-guard/prediction.json"
+            )
+        )
+        out = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p06p07-r11-residual-recovery/prediction.json"
+        )
+        summary = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p06p07-r11-residual-recovery/summary.json"
+        )
+        self.assertEqual(summary["network_calls"], 21)
+        self.assertEqual(summary["final_automatic"], 547)
+        self.assertEqual(len(summary["changes"]), 7)
+        self.assertEqual(len(summary["votes"]), 7)
+        for vote in summary["votes"]:
+            self.assertTrue(vote["admitted"])
+            self.assertEqual(len(vote["labels_per_read"]), 3)
+            self.assertEqual(len(set(vote["labels_per_read"])), 1)
+        changed = {(c["page"], c["measure"]) for c in summary["changes"]}
+        self.assertEqual(
+            changed, {("p06", 95), ("p07", 100), ("p07", 101), ("p07", 104), ("p07", 105), ("p07", 106)}
+        )
+        before = {(r["page"], int(r["measure"])): r["predicted"] for r in base}
+        after = {(r["page"], int(r["measure"])): r["predicted"] for r in out["records"]}
+        self.assertEqual(set(before), set(after))
+        for key in before:
+            if key not in changed:
+                self.assertEqual(before[key], after[key], key)
+        self.assertEqual(sum(map(len, after.values())), 547)
+        self.assertIn("G3", after[("p06", 95)])
+        self.assertEqual(after[("p06", 95)].count("Bb4"), 2)
+        self.assertEqual(after[("p07", 100)].count("Eb4"), 1)
+        self.assertEqual(after[("p07", 101)].count("E5"), 2)
+        self.assertEqual(after[("p07", 104)].count("E5"), 2)
+        self.assertEqual(after[("p07", 105)].count("F#5"), 2)
+        self.assertEqual(after[("p07", 106)].count("D3"), 1)
+        score = self._read(
+            "docs/quality/evidence/R213/observation-first-adjacent-p06p07-r11-residual-recovery/scorecard.json"
+        )
+        physical = score["physical_unique_truth_summary"]
+        self.assertEqual(
+            (
+                physical["truth"], physical["predicted"], physical["exact_matches"],
+                physical["wrong_automatic_or_extra"], physical["unmatched_truth"],
+            ),
+            (547, 547, 547, 0, 0),
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

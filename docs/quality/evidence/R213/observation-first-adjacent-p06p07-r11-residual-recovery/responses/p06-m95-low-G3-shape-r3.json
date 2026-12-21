@@ -1,0 +1,21 @@
+{
+ "target": "p06-m95-low-G3-shape",
+ "repeat": 3,
+ "prompt_sha256": "6fb2fe08c87f1d9f05a035cb1b84fbae8716a11360b41b790865aaa599be0049",
+ "image_sha256": [
+  "8d2a6676353e7a5765e405230e99afa7455435148f18fb93c56a4fa44f31ccaa",
+  "4894025f556d55b1c0a6f4ddd0deaba519b872cd17475e42c1af448e6fa56796"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_hollow_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"目标为带白心的空心符头，位于下加线下方，右侧有附点，符干向下延伸，与图1低音空心附点音符一致。\"}",
+  "usage": {
+   "input_tokens": 188,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 59,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.887
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "target": "p07-m100-low-Eb4-shape",
+ "repeat": 3,
+ "prompt_sha256": "6e77fae5e7e43143259ea96cef289948cf05b853e7f7a5da5aae1420a6d852a0",
+ "image_sha256": [
+  "632551f9beb76fc8beca17c1c917409ff73a09a80e31556d03d410343a0f0d66",
+  "dd210d0f70dfaea765701e6ce3f7d592b1881afbbf1b5bc533755ed7ff0db321"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_hollow_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"目标为带白心的空心符头，位于五线谱下方，右侧有附点，左侧连有向下符干，是独立印刷的有音高符头。\"}",
+  "usage": {
+   "input_tokens": 227,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 59,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.987
+ }
+}

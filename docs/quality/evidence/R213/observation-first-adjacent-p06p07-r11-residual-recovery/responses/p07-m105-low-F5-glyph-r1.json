@@ -1,0 +1,21 @@
+{
+ "target": "p07-m105-low-F5-glyph",
+ "repeat": 1,
+ "prompt_sha256": "e4e1df4ed3e7a09d2204bdd689e27d8cd58540cf66fe59430904ced246439b05",
+ "image_sha256": [
+  "5921dfe5dcc8047f229dc2c70abbf63814a4e3e85bb2089ac047333323e4b74c",
+  "5177c45e5759c18b34160c14badcfdeb31f9614de23de49c4151671f8eca130b"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"sharp\",\"uncertain\":false,\"note\":\"目标音符头左侧紧贴一个♯形墨迹：两条竖线配两条斜杠，上下各有一个白色小孔，位于谱线上。\"}",
+  "usage": {
+   "input_tokens": 1351,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 46,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.841
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "target": "p07-m106-low-D3-shape",
+ "repeat": 1,
+ "prompt_sha256": "b9b5b050ebd79a02b98615a7669f7e4ad45c23bf83ec52e3233e8e71262ffbd6",
+ "image_sha256": [
+  "4cd0f469b3d27d958fb7343bde31ed02bb3eb9b59c09ef11a4a18ccb048000a2",
+  "eb851512bcbb25493a721f50bbae1606d6396700da4c4da9664d286d14ce1fc9"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_hollow_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"目标为带白心的空心符头，位于加线上，右侧有附点，符干向下延伸，与图1左下低音空心符头一致。\"}",
+  "usage": {
+   "input_tokens": 1305,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 57,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.928
+ }
+}

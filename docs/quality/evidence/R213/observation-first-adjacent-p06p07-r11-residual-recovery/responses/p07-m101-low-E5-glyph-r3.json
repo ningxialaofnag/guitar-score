@@ -1,0 +1,21 @@
+{
+ "target": "p07-m101-low-E5-glyph",
+ "repeat": 3,
+ "prompt_sha256": "6865e1204157099206de39811296f49cf4b065af4887338437294d3bf2c5b320",
+ "image_sha256": [
+  "a638f40c60ea0a7b7d427fa14b7468390f434b4f2e87dcd64091d44b6e35979f",
+  "505c6d42e0f53055585401112fbf2322487c917a2c9eecb6c1b38cf903684acb"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"natural\",\"uncertain\":false,\"note\":\"目标实心符头左侧紧贴一个两条竖笔加中间斜粗笔的记号，形成斜向白色窗口，为还原号。\"}",
+  "usage": {
+   "input_tokens": 247,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1280,
+   "output_tokens": 44,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 0.797
+ }
+}

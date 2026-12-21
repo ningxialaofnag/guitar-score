@@ -1,0 +1,21 @@
+{
+ "target": "p06-m95-low-Bb4-shape",
+ "repeat": 3,
+ "prompt_sha256": "686844b307728381c2f2b35fa43bb2aff353c1e8ea56293fde612eb90d21845d",
+ "image_sha256": [
+  "8d2a6676353e7a5765e405230e99afa7455435148f18fb93c56a4fa44f31ccaa",
+  "c7faccff7ca755845ce70bdd5b5c54627abc10b89e067e23a057bb875f36b116"
+ ],
+ "response": {
+  "text": "{\"target_class\":\"printed_filled_notehead\",\"digit\":null,\"uncertain\":false,\"note\":\"目标为实心椭圆符头，位于谱线上，右侧连有向上符干，与邻近符头同属印刷音符。\"}",
+  "usage": {
+   "input_tokens": 228,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1152,
+   "output_tokens": 51,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.43
+ }
+}

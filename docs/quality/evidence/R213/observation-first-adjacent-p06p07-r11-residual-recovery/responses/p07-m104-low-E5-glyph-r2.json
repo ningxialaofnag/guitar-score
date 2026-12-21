@@ -1,0 +1,21 @@
+{
+ "target": "p07-m104-low-E5-glyph",
+ "repeat": 2,
+ "prompt_sha256": "ec0e1351b7b5f5c5767df51c7fb86105b62bbe75303d163b8526544b3eac4c6b",
+ "image_sha256": [
+  "a859e36d4c0f0901104d9deef92324fcf0c859e11042c08a81aa5eb04437ce1c",
+  "c969920dc400ab3175294d37019623398c6bebaf6f375eeb1d24ed7b7dcf59a2"
+ ],
+ "response": {
+  "text": "{\"glyph\":\"natural\",\"uncertain\":false,\"note\":\"目标音符头左侧紧贴一个两条竖笔加中间斜粗笔、形成斜向白色窗口的印刷记号，为还原号。\"}",
+  "usage": {
+   "input_tokens": 196,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 1024,
+   "output_tokens": 43,
+   "service_tier": "standard"
+  },
+  "stop_reason": "end_turn",
+  "latency_s": 1.0
+ }
+}
