@@ -1,0 +1,114 @@
+{
+  "schema": "d053-validation-summary/1.0",
+  "slice": "after-slice25",
+  "title": "p000-s02 blind-image rhythm/voice truth and real partial field score",
+  "status": "implemented_not_accepted",
+  "source_identity_before": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "source_identity_after": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "product_source_changed": false,
+  "weights_or_params_changed": false,
+  "product_runtime_rerun_this_slice": false,
+  "candidate_result_reused_from_previous_same_identity_slice": "after-slice22",
+  "candidate_result_path": "artifacts/after-slice22/results/p000/p000-s02.json",
+  "candidate_result_sha256": "28d7ede76644093a6f4d841da79c37d327755c4a289eff34c27981e3c7381ae4",
+  "truth": {
+    "scope_system_ids": [
+      "p000-s02"
+    ],
+    "previously_adjudicated_rhythm_system_ids": [
+      "p000-s01"
+    ],
+    "rhythm_not_adjudicated_system_ids": [
+      "p000-s03",
+      "p000-s04"
+    ],
+    "truth_notes_in_scope": 34,
+    "combined_p000_rhythm_truth_notes_after_slice": 64,
+    "p000_rhythm_unadjudicated_notes": 109,
+    "truth_file_sha256": "8a10e18a0b3ce4df25b86cffd8a2713efea794c808771065e99a234da7a6cfd1",
+    "source_image_sha256": "e826d7654de43139366f7049a773cc1dd571f5d105a113ca79f7e5463589f205",
+    "blind_annotation_sha256": "10c9cf38e3b16c8f6c5407097e17cbe073b31b8a4d250409b0f7ecdc3b5c1fb5",
+    "base_truth_file_sha256": "e370187316a30fb23455017b4ee357b10a04f41f56181abc97e84926a329830d",
+    "previous_s01_rhythm_truth_file_sha256": "a15576e5f494c058b9caae9d8c6fc41ce50461adfa8c2f7f79fbac9dc2842f30",
+    "human_signature_claimed": false,
+    "blind_read_input": "printed p000-s02 normalized image only; no time signature visible in this crop",
+    "meter_visible_in_crop": false,
+    "page_meter_context": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "page_meter_context_source": "independently blind-read printed 2/4 time signature in p000-s01; not visible in the p000-s02 crop",
+    "adjudicated_fields": [
+      "system_order",
+      "pitched_note_order",
+      "pitch_step_alter_octave",
+      "printed_measure_assignment",
+      "type",
+      "duration",
+      "dots",
+      "onset",
+      "voice",
+      "grace",
+      "tuplet",
+      "visible_rest_absence",
+      "page_meter_context_inherited_from_previously_fixed_s01"
+    ],
+    "not_adjudicated_fields": [
+      "time_signature_visible_in_this_crop",
+      "tie",
+      "slur",
+      "notehead",
+      "finger_left",
+      "finger_right",
+      "tech",
+      "bbox",
+      "confidence",
+      "clef",
+      "key",
+      "time",
+      "barline_end"
+    ]
+  },
+  "real_score": {
+    "candidate_note_events": 34,
+    "candidate_rest_events": 0,
+    "candidate_uncertainties": 2,
+    "pitch_exact": 34,
+    "measure_exact": 34,
+    "type_exact": 34,
+    "duration_exact": 34,
+    "dots_exact": 34,
+    "onset_exact": 34,
+    "voice_exact": 34,
+    "grace_exact": 34,
+    "tuplet_exact": 34,
+    "all_adjudicated_note_fields_exact": 34,
+    "page_meter_context_exact": true,
+    "visible_rest_absence_exact": true,
+    "report_sha256": "cb8e6862f1842a79faf08b5cdeeab8bce17e7dd98e3ab178211698fd88c67194"
+  },
+  "verification": {
+    "scorer_unit_tests": {
+      "passed": 12,
+      "total": 12,
+      "log_sha256": "32000c8f5f89536d6460e4aa1c8a2812ecb531f611c59d21408a5fbc9408064b"
+    },
+    "independent_audit": {
+      "passed": 22,
+      "total": 22,
+      "report_sha256": "7bf3c36d4a5427942608031beeae45f8c7a3a1876a02de8621bced4920d0a55a"
+    },
+    "python_product_suite_rerun": false,
+    "app_jvm_rerun": false,
+    "cli_rerun": false,
+    "ios_compile_rerun": false,
+    "reason_no_product_suite_rerun": "no product source, model, weights, thresholds, contract or expectations changed"
+  },
+  "claims": {
+    "acceptance_claimed": false,
+    "full_field_accuracy_claim": false,
+    "GA_G_B_claimed": false,
+    "D053_closed": false,
+    "scoped_statement": "On p000-s02 only, 34/34 real recognized notes match the blind-image-adjudicated pitch, printed measure, type, duration, dots, onset, voice, grace and tuplet; the page-inherited 2/4 context and absence of visible rests also match. The separate s01 truth covers 30 more notes; 109 p000 notes remain unadjudicated for rhythm/voice, and other curves, the final app/device entry and G-A/G-B remain open."
+  }
+}

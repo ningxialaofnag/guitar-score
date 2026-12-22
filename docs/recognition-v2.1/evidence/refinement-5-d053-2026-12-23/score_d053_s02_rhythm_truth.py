@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Score only the blind-image-adjudicated rhythm fields for p000-s02.
+
+The scorer is deliberately offline and partial.  It never excludes an
+uncertain candidate, never fills an unadjudicated field and never calls this
+single-system rhythm score a full score, G-A pass or acceptance.
+
+The crop has no visible time signature.  Its 2/4 page-meter comparison comes
+explicitly from the separately fixed p000-s01 printed-image truth; it is not
+claimed as a time signature read from this crop.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+
+TRUTH_SCHEMA = "recognition-field-truth/1.2"
+TRUTH_SCOPE = "blind_image_adjudicated_pitched_note_rhythm_voice_p000_s02_only_page_inherited_meter_context"
+REPORT_SCHEMA = "recognition-field-score/1.1"
+REPORT_SCOPE = "blind_image_adjudicated_rhythm_fields_for_p000_s02_only_not_full_score_not_G-A"
+RESULT_SCHEMA = "recognition.line_result/1.1"
+SYSTEM_ID = "p000-s02"
+NOTE_FIELDS = ["type", "duration", "dots", "onset", "voice", "grace", "tuplet"]
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def rate(numerator: int, denominator: int) -> float | None:
+    if denominator == 0:
+        return None
+    return round(numerator / denominator, 6)
+
+
+def parse_fraction(value: Any) -> Fraction | None:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        return Fraction(value)
+    except (ValueError, ZeroDivisionError):
+        return None
+
+
+def pitch_token(event: dict[str, Any]) -> str | None:
+    step = event.get("step")
+    alter = event.get("alter")
+    octave = event.get("octave")
+    if not isinstance(step, str) or not step:
+        return None
+    if not isinstance(alter, int) or isinstance(alter, bool):
+        return None
+    if not isinstance(octave, int) or isinstance(octave, bool):
+        return None
+    accidental = "#" * alter if alter > 0 else "b" * (-alter)
+    return f"{step}{accidental}{octave}"
+
+
+def align_by_pitch(
+    expected: list[dict[str, Any]],
+    actual: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Levenshtein alignment using only the pitch sequence."""
+    n, m = len(expected), len(actual)
+    cost = [[0] * (m + 1) for _ in range(n + 1)]
+    choice = [[""] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        cost[i][0] = i
+        choice[i][0] = "missing"
+    for j in range(1, m + 1):
+        cost[0][j] = j
+        choice[0][j] = "extra"
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            same = expected[i - 1]["pitch"] == actual[j - 1]["pitch"]
+            options = [
+                (cost[i - 1][j - 1] + (0 if same else 1), 0, "diag"),
+                (cost[i - 1][j] + 1, 1, "missing"),
+                (cost[i][j - 1] + 1, 2, "extra"),
+            ]
+            best_cost, _preference, best_choice = min(options)
+            cost[i][j] = best_cost
+            choice[i][j] = best_choice
+    operations = []
+    i, j = n, m
+    while i > 0 or j > 0:
+        operation = choice[i][j]
+        operations.append(operation)
+        if operation == "diag":
+            i -= 1
+            j -= 1
+        elif operation == "missing":
+            i -= 1
+        elif operation == "extra":
+            j -= 1
+        else:
+            raise AssertionError(f"no alignment operation at {i},{j}")
+    operations.reverse()
+    pairs = []
+    i = j = 0
+    for operation in operations:
+        if operation == "diag":
+            pairs.append({"status": "diag", "expected": expected[i], "actual": actual[j]})
+            i += 1
+            j += 1
+        elif operation == "missing":
+            pairs.append({"status": "missing", "expected": expected[i], "actual": None})
+            i += 1
+        else:
+            pairs.append({"status": "extra", "expected": None, "actual": actual[j]})
+            j += 1
+    assert i == n and j == m
+    return pairs
+
+
+def candidate_events(document: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    notes: list[dict[str, Any]] = []
+    rests: list[dict[str, Any]] = []
+    for measure_rank, measure in enumerate(document.get("measures", [])):
+        for event in measure.get("events", []):
+            row = {
+                "event_id": event.get("id"),
+                "pitch": pitch_token(event),
+                "measure_rank": measure_rank,
+                "raw": event,
+            }
+            if event.get("kind") == "note":
+                notes.append(row)
+            elif event.get("kind") == "rest":
+                rests.append(row)
+    return notes, rests
+
+
+def field_matches(expected: dict[str, Any], got: dict[str, Any], field: str) -> bool:
+    actual = got["raw"].get(field)
+    truth = expected.get(field)
+    if field == "duration":
+        return parse_fraction(truth) == parse_fraction(actual) and parse_fraction(truth) is not None
+    if field == "onset":
+        return parse_fraction(truth) == parse_fraction(actual) and parse_fraction(truth) is not None
+    if field == "dots":
+        return (
+            isinstance(truth, int) and not isinstance(truth, bool)
+            and isinstance(actual, int) and not isinstance(actual, bool)
+            and truth == actual
+        )
+    if field == "grace":
+        return isinstance(truth, bool) and isinstance(actual, bool) and truth == actual
+    return truth == actual
+
+
+def score_document(
+    truth: dict[str, Any],
+    truth_bytes: bytes,
+    candidate_path: Path,
+) -> dict[str, Any]:
+    if truth.get("schema") != TRUTH_SCHEMA or truth.get("scope") != TRUTH_SCOPE:
+        raise ValueError("not the fixed blind-image rhythm truth document")
+    if truth.get("adjudicated_systems") != [SYSTEM_ID]:
+        raise ValueError("rhythm truth must cover exactly p000-s02")
+    if truth.get("previously_adjudicated_rhythm_system_ids") != ["p000-s01"]:
+        raise ValueError("p000-s01 must remain the previously fixed rhythm system")
+    if truth.get("rhythm_not_adjudicated_system_ids") != ["p000-s03", "p000-s04"]:
+        raise ValueError("rhythm truth must keep p000-s03 and p000-s04 unadjudicated")
+    if truth.get("meter_visible_in_crop") is not False:
+        raise ValueError("p000-s02 crop must not claim a visible time signature")
+    if len(truth.get("systems", [])) != 1 or truth["systems"][0].get("system_id") != SYSTEM_ID:
+        raise ValueError("rhythm truth system identity mismatch")
+
+    document = json.loads(candidate_path.read_text(encoding="utf-8"))
+    if document.get("schema_version") != RESULT_SCHEMA:
+        raise ValueError("unexpected candidate schema")
+    if document.get("system_id") != SYSTEM_ID or candidate_path.stem != SYSTEM_ID:
+        raise ValueError("candidate system identity mismatch")
+    if not isinstance(document.get("measures"), list):
+        raise ValueError("candidate measures is not an array")
+
+    system = truth["systems"][0]
+    expected_notes = system["notes"]
+    measure_rank_by_printed = {
+        printed: rank for rank, printed in enumerate(system["printed_measures"])
+    }
+    expected = [
+        {**note, "measure_rank": measure_rank_by_printed[note["printed_measure"]]}
+        for note in expected_notes
+    ]
+    actual, rest_rows = candidate_events(document)
+    pairs = align_by_pitch(expected, actual)
+
+    counts = {
+        "pitch_exact": 0,
+        "pitch_wrong": 0,
+        "pitch_missing": 0,
+        "pitch_extra": 0,
+        "measure_exact": 0,
+        "measure_wrong": 0,
+        "all_adjudicated_note_fields_exact": 0,
+    }
+    counts.update({f"{field}_exact": 0 for field in NOTE_FIELDS})
+    aligned_rows = []
+    non_exact_notes = []
+
+    for pair in pairs:
+        if pair["status"] == "extra":
+            counts["pitch_extra"] += 1
+            continue
+        if pair["status"] == "missing":
+            counts["pitch_missing"] += 1
+            exp = pair["expected"]
+            aligned_rows.append({
+                "status": "missing",
+                "truth_index": exp["index"],
+                "truth_pitch": exp["pitch"],
+                "truth_printed_measure": exp["printed_measure"],
+                "candidate_id": None,
+                "pitch_exact": False,
+                "measure_exact": False,
+                **{f"{field}_exact": False for field in NOTE_FIELDS},
+                "all_adjudicated_note_fields_exact": False,
+            })
+            non_exact_notes.append({
+                "truth_index": exp["index"],
+                "candidate_id": None,
+                "failed_fields": ["missing_note", *NOTE_FIELDS],
+            })
+            continue
+
+        exp = pair["expected"]
+        got = pair["actual"]
+        pitch_ok = exp["pitch"] == got["pitch"] and got["pitch"] is not None
+        measure_ok = exp["measure_rank"] == got["measure_rank"]
+        counts["pitch_exact" if pitch_ok else "pitch_wrong"] += 1
+        counts["measure_exact" if measure_ok else "measure_wrong"] += 1
+        aligned = pitch_ok and measure_ok
+        row: dict[str, Any] = {
+            "status": "matched" if pitch_ok else "wrong_pitch",
+            "truth_index": exp["index"],
+            "truth_pitch": exp["pitch"],
+            "truth_printed_measure": exp["printed_measure"],
+            "candidate_id": got["event_id"],
+            "actual_pitch": got["pitch"],
+            "candidate_measure_rank": got["measure_rank"],
+            "pitch_exact": pitch_ok,
+            "measure_exact": measure_ok,
+        }
+        failed = []
+        if not pitch_ok:
+            failed.append("pitch")
+        if not measure_ok:
+            failed.append("measure")
+        for field in NOTE_FIELDS:
+            exact = aligned and field_matches(exp, got, field)
+            row[f"{field}_exact"] = exact
+            if exact:
+                counts[f"{field}_exact"] += 1
+            else:
+                failed.append(field)
+        all_exact = aligned and not any(field in failed for field in NOTE_FIELDS)
+        row["all_adjudicated_note_fields_exact"] = all_exact
+        if all_exact:
+            counts["all_adjudicated_note_fields_exact"] += 1
+        else:
+            non_exact_notes.append({
+                "truth_index": exp["index"],
+                "candidate_id": got["event_id"],
+                "failed_fields": failed,
+                "actual_type": got["raw"].get("type"),
+                "actual_duration": got["raw"].get("duration"),
+                "actual_dots": got["raw"].get("dots"),
+                "actual_onset": got["raw"].get("onset"),
+                "actual_voice": got["raw"].get("voice"),
+                "actual_grace": got["raw"].get("grace"),
+                "actual_tuplet": got["raw"].get("tuplet"),
+            })
+        aligned_rows.append(row)
+
+    expected_time = truth["page_meter_context"]
+    actual_time = document.get("time")
+    page_meter_context_exact = (
+        isinstance(actual_time, dict)
+        and actual_time.get("beats") == expected_time["beats"]
+        and actual_time.get("beat_type") == expected_time["beat_type"]
+    )
+    denominator = len(expected)
+    summary: dict[str, Any] = {
+        "systems_expected": 1,
+        "systems_scored": 1,
+        "systems_missing": 0,
+        "invalid_results": 0,
+        "truth_notes_total": denominator,
+        "candidate_note_events_total": len(actual),
+        "candidate_rest_events_total": len(rest_rows),
+        "candidate_uncertainties_total": len(document.get("uncertainties", [])),
+        "truth_visible_rest_events_total": sum(
+            len(measure["visible_rest_events"]) for measure in system["measures"]
+        ),
+        "visible_rest_absence_exact": len(rest_rows) == 0,
+        "page_meter_context_exact": page_meter_context_exact,
+        "meter_truth": expected_time,
+        "meter_actual": actual_time,
+        **counts,
+        "pitch_exact_rate": rate(counts["pitch_exact"], denominator),
+        "measure_exact_rate": rate(counts["measure_exact"], denominator),
+    }
+    for field in NOTE_FIELDS:
+        summary[f"{field}_exact_rate"] = rate(counts[f"{field}_exact"], denominator)
+    summary["all_adjudicated_rhythm_fields_exact_rate"] = rate(
+        counts["all_adjudicated_note_fields_exact"], denominator,
+    )
+    summary.update({
+        # Coverage of the fixed 34-note truth is independent of whether values
+        # match.  A wrong field still leaves the scoring complete.
+        "scoring_complete_for_adjudicated_fields": len(aligned_rows) == denominator,
+        "full_field_accuracy_claim": False,
+        "acceptance_claimed": False,
+        "GA_G_B_claimed": False,
+    })
+
+    return {
+        "schema": REPORT_SCHEMA,
+        "scope": REPORT_SCOPE,
+        "acceptance_claimed": False,
+        "full_field_accuracy_claim": False,
+        "GA_G_B_claimed": False,
+        "truth_file_sha256": sha256_bytes(truth_bytes),
+        "source_image_sha256": truth["source_image_sha256"],
+        "blind_annotation_sha256": truth["blind_annotation_sha256"],
+        "adjudicated_fields": truth["adjudicated_fields"],
+        "not_adjudicated_fields": truth["not_adjudicated_fields"],
+        "previously_adjudicated_rhythm_system_ids": truth["previously_adjudicated_rhythm_system_ids"],
+        "unadjudicated_rhythm_system_ids": truth["rhythm_not_adjudicated_system_ids"],
+        "meter_visible_in_crop": truth["meter_visible_in_crop"],
+        "page_meter_context_source": truth["page_meter_context_source"],
+        "result_file": candidate_path.name,
+        "result_sha256": sha256_bytes(candidate_path.read_bytes()),
+        "system": {
+            "system_id": SYSTEM_ID,
+            "result_file": candidate_path.name,
+            "result_sha256": sha256_bytes(candidate_path.read_bytes()),
+            "crop_sha256": document.get("crop_sha256"),
+            "model_id": document.get("model_id"),
+            "model_version": document.get("model_version"),
+            "prompt_version": document.get("prompt_version"),
+            "truth_notes": denominator,
+            "candidate_note_events": len(actual),
+            "candidate_rest_events": len(rest_rows),
+            "candidate_uncertainties_total": len(document.get("uncertainties", [])),
+            "truth_printed_measures": system["printed_measures"],
+            "candidate_measure_count": len(document["measures"]),
+            **counts,
+            "page_meter_context_exact": page_meter_context_exact,
+            "visible_rest_absence_exact": len(rest_rows) == 0,
+            "non_exact_notes": non_exact_notes,
+        },
+        "summary": summary,
+    }
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--truth", type=Path, required=True)
+    parser.add_argument("--result", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--product-source-identity", required=True)
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    truth_bytes = args.truth.read_bytes()
+    truth = json.loads(truth_bytes.decode("utf-8"))
+    report = score_document(truth, truth_bytes, args.result)
+    report["product_source_identity_recorded_by_scorer"] = args.product_source_identity
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
