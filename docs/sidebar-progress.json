@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updated": "2026-12-23",
-  "note": "精修 #05 D-053 进行中（2026-12-23，第二十段：真实相邻页跨页 tie 经整本缓存写回、无 hints 冷重建与重开仍保留；测试/证据已实施，未验收）。新增 App JVM 回归 realP001CrossPageTieSurvivesWholeBookCacheWritebackColdRebuildAndReopen：真实 p000-s04、p001-s01 经 NewRecognitionAdapter 各自得到 Score 与唯一 A3 开口候选；UserLibrary 写两页缓存后经 rebuildRecognitionBookInLibrary(...boundaryCurveHints) 生成7小节整本，恰一条 tie start/stop、同A3、measure_index2→3、同组、无TIE ERROR，两页缓存各留互补 start/stop。把落盘字节复制到全新 store/UserLibrary、不传内存 hints 冷重建仍同 id、entries 仅整本；MusicXML writer→parser 重开仍一对同组tie。单页缓存经MusicXML导入会重编页内group id，持久关系以互补start/stop为准，合本/重开后组号一致，属正常解析，不是缺陷。产品源码/权重/阈值/契约未改，身份仍 e85723ba933c34399eba7d517fd5da9c27a6bf870fdefde67ce52e9a38140b9b，仅改测试，未重跑真实识别（无新LineResult，schema22/22沿用同输出）；Python72/72、App JVM892/892、CLI29/29、iOS目标编译通过、独立审计16/16、acceptance_claimed=false。仍缺完整两页最终模拟器/iPad整本界面、固定真值逐字段评分、多音/跨小节/跨系统弧、其余tie/slur/tuplet；累计关闭23、公开队列50，G-A/G-B未达标。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §25 与 artifacts/after-slice20/audit-persistence-slice.json。",
+  "note": "精修 #05 D-053 进行中（2026-12-23，第二十一段：真实 p002-s01 高位符梁上方两条孤立曲线由横向恰两音得到两对圆滑线；已实施，未验收）。真实 r5-s1-all 彝族舞曲 p002-s01 的 raw55/raw61 两条曲线印在带符梁高音区，旧纵向带±8px 命中0（最近间距61.0px），但横向恰好各2个同小节同具体声部且无第三列的音：n018 G5→n019 A5、n041 D6→n042 E6。_project_curves 只在主纵向带0命中且横向恰2个时改用该横向集合，其余原同小节/同具体声部/onset有序/中间无第三列/音高或同音连续时值校验全保留；>2列、重叠、单侧开口及长弧仍不猜。真实 p002-s01 仍4小节/45事件，仅4事件slur（两对LEGATO）、m2/m4 warning、uncertainties4→2（只移除两条curve未决，time/key fallback保留）变化，其余字段与tie全同。新身份 ac8cfdc4…a5099 真实local-detect4次7系统 exit0/stderr空/绑定身份；p0004+D0501+r5 p001 1共6份旧输出与第十九段逐字节同，7份新输出严格schema7/7，独立审计22/22、acceptance_claimed=false；Python73/73、App JVM893/893、CLI29/29、iOS模拟器目标编译通过。仍缺多音/和弦弧、其余tie/slur/tuplet、固定独立真值逐字段、最终模拟器/iPad整本入口；累计关闭23、公开队列50，G-A/G-B未达标。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §26 与 artifacts/after-slice21/audit-high-curve-slice.json。",
   "hardTargets": {
     "accuracy": ">99%",
     "singlePageSeconds": 10
@@ -42,10 +42,10 @@
   ],
   "recentlyCompleted": "精修 #04 D-050「真实扫描裁图找不到谱线」已按原复现的 scan72 p3 裁图验收通过（2026-12-23，本机宿主/CLI阶段）：修复前同一路径退出2、无结果，错误 hint=38.372625；修后同一命令退出0、1/1系统42事件/1小节/0不确定/0观察，严格LineResult 1.1 schema 0错、manifest裁图与模型/身份锁/结果哈希绑定通过。根因是真实扫描最上谱线峰值90.7%、最强线94.2%，相对最强96.5%阈值90.9%误排除仍在既有绝对90%下限之上的最外线；仅在该相对轮失败后用既有90%下限在同一墨迹带重跑原best_grid，线距/拟合/评分守卫未变，未改权重/后处理阈值/音高/置信度/真值。r160-lagrima两页8/8系统147事件，8/8结果SHA与D-098旧宿主结果逐个相同；旧98/D-098 8/D-100 6网格全部不变。Python27/27、App JVM882/882、CLI28/28；重建CLI后9份结果与重建前逐字节同。证据 docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md。G-A/G-B和真机仍未达标。",
   "pending": [
-    "当前唯一进行中：精修 #05 · D-053（P0，running，第二十段：真实相邻页跨页tie经整本缓存写回、冷重建与重开仍保留；已实施未验收）。第二十段：新增真实输入App JVM回归，p000-s04→p001-s01经适配得Score与唯一A3候选，写两页缓存后经rebuildRecognitionBookInLibrary(...boundaryCurveHints)成7小节整本，恰一对同A3、measure_index2→3、同组tie且无TIE ERROR；落盘字节复制到全新store/UserLibrary不传hints冷重建仍同id、entries仅整本，MusicXML重开仍一对同组tie。单页缓存经MusicXML导入重编页内group id，只以互补start/stop判持久关系，合本/重开后组号一致，非缺陷。产品源码/权重/阈值/契约未改，身份仍e85723ba…140b9b，未重跑真实识别（无新LineResult，schema22/22沿用同输出）；Python72/72、App JVM892/892、CLI29/29、iOS目标编译通过、独立审计16/16、acceptance_claimed=false。仍缺完整两页最终模拟器/iPad整本界面、固定真值逐字段评分、多音/跨小节/跨系统弧、其余tie/slur/tuplet；累计关闭23、公开队列50，D-053仍唯一running、G-A/G-B未达标。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §25 与 artifacts/after-slice20/audit-persistence-slice.json。",
+    "当前唯一进行中：精修 #05 · D-053（P0，running，第二十一段：真实 p002-s01 两条高位符梁上方孤立 raw curve 经“纵向0命中且横向恰2个”窄门投影两对 LEGATO；已实施未验收）。真实 p002-s01 45事件/4小节，n018 G5→n019 A5、n041 D6→n042 E6，其余字段与tie不变；uncertainties4→2只移除两条curve未决；新身份local-detect4次7系统，6份旧输出逐字节同，7份严格schema7/7、独立审计22/22、acceptance_claimed=false；Python73/73、App JVM893/893、CLI29/29、iOS目标编译通过。仍缺未检出的多音/和弦弧、其余tie/slur/tuplet、固定独立真值逐字段、完整最终模拟器/iPad整本界面；D-053仍唯一running、累计关闭23/公开队列50，G-A/G-B未达标。证据 README §26、after-slice21/audit-high-curve-slice.json。",
     "剩余公开队列50条中，D-053为当前条，其余49条均todo；随后 #06 D-026 严格对照器语义，后续准确率字段/评测、产品回执与看谱缺陷、工程门禁；完整顺序与验收见 REFINEMENT-REGISTRY.md。",
     "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前有序宿主已接通真实前页key继承，单页无前页上下文仍透明fallback；真实p000-s04→p001-s01两页边界Score已走通整本写回/无hints冷重建/重开，7小节恰一对同组A3 tie且无TIE ERROR；但仍非完整两页最终模拟器/iPad界面，跨小节/跨系统/多音弧、其余tie/slur/tuplet未投影，固定真值逐字段与双硬指标同包实测未过，不能把结构证据当准确率。",
-    "精修全闭环后：全量统一复查→双硬指标同包同时通过→iPad真机实测→功能审计审核与完善；不新增计划外功能。"
+    "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前真实 p002-s01 仍只检出并投影2条可见弧，其他印刷弧未被 raw 检出，不能冒充全部连音已识别；真实 p000-s04→p001-s01 边界Score/整本持久化已接通，但仍非完整两页最终模拟器/iPad界面，多音/和弦弧、其余tie/slur/tuplet、固定真值逐字段与双硬指标同包实测未过。"
   ],
   "cards": [
     {
@@ -301,7 +301,7 @@
       "stage": "FIX",
       "status": "doing",
       "title": "精修 #05 · D-053 · 输出缺完整记谱字段【进行中】",
-      "detail": "第二十段：新增真实输入App JVM回归，真实p000-s04→p001-s01经适配得到Score与唯一A3候选，写两页缓存后经整本入口成7小节，恰一对同A3、measure_index2→3、同组tie且无TIE ERROR；落盘字节冷重建不传hints仍同id、entries仅整本，MusicXML重开仍一对同组tie。单页缓存经MusicXML导入局部重编group id，跨页关系由互补start/stop保留，合本/重开后同组，非缺陷。产品源码/权重/阈值/契约未改，未重跑真实识别；Python72/72、App JVM892/892、CLI29/29、iOS目标编译通过、独立审计16/16，未验收。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §25。"
+      "detail": "第二十一段：真实 r5-s1-all 彝族舞曲 p002-s01 的 raw55/raw61 两条孤立曲线印在带符梁高音区，与音符头最近纵向间距61.0px，旧纵向带±8px命中0；横向各恰2个同小节同具体声部且无第三列的音：n018 G5→n019 A5、n041 D6→n042 E6。_project_curves 只在主纵向带0命中且横向恰2个时改用横向集合，其余原同小节/同具体声部/onset有序/中间无第三列/音高等校验全保留；>2列、重叠歧义、单侧开口、长弧仍不猜。真实 p002-s01 仍4小节/45事件，仅4事件slur（两对LEGATO）、m2/m4 warning、uncertainties4→2变化，其余字段与tie全同。新身份ac8cfdc4…a5099 真实local-detect4次7系统 exit0/stderr空/身份绑定；6份旧输出逐字节同，7份严格schema7/7，独立审计22/22、acceptance_claimed=false；Python73/73、App JVM893/893、CLI29/29、iOS模拟器目标编译通过。仍缺未检出的多音/和弦弧、其余tie/slur/tuplet、固定独立真值逐字段、最终模拟器/iPad整本入口；累计关闭23/公开队列50，G-A/G-B未达标。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §26 与 artifacts/after-slice21/audit-high-curve-slice.json。"
     },
     {
       "id": "FIX-D-026",

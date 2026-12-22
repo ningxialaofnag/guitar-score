@@ -1,0 +1,91 @@
+{
+  "recorded_at": "2026-12-23T07:06:33+08:00",
+  "scope": "D-053 twentieth-first slice: on real p002-s01 (彝族舞曲), two isolated raw curve arcs sit above beamed high-register notes and strict vertical-band admission finds zero endpoints; when and only when zero vertical hits leave exactly two horizontal pitched candidates, existing endpoint/voice/onset/column checks now admit the pair. Result: two legato slurs (n018->n019 G5->A5, n041->n042 D6->E6). Still running, not acceptance.",
+  "acceptance_claimed": false,
+  "python_semantic_source_changed": true,
+  "source_identity_before": "e85723ba933c34399eba7d517fd5da9c27a6bf870fdefde67ce52e9a38140b9b",
+  "source_identity_after": "ac8cfdc43f51a5070406861eff7a57177bb37d5e7277eebfb3de5336d70a5099",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "e9ce25b7789c618588dcd0f0468b9b0418fd7c3fd846b0fc2bdf5d60774f867b",
+    "tools/local-pitch-detector/test_semantic_producer.py": "79e6d1441e6ac0e414c38687f2ae873279fcaf53122dcbf7135a8e74dee07875",
+    "tools/local-pitch-detector/lock.json": "1596d122f65a5b8a6094d92fe15e13d4c4eb2e678b338db29b58d393698cfd61",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "b961bd0758d0693e89aa1f1d3c830482baaa26aef932ea28a292e53450e1a169",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "06856273aff1d8ccb7728df92ac234f6799fa2826810b6b0e667cf3505b86fa9"
+  },
+  "python_unittest": {
+    "ran": 73,
+    "status": "OK",
+    "new_tests": 1
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 893,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips",
+    "new_tests": 1
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "real_local_detect_runs": {
+    "p000": 4,
+    "d050": 1,
+    "r5-p001-s01": 1,
+    "p002-s01": 1,
+    "systems_total": 7,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 7,
+    "total": 7,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json"
+  },
+  "prior_six_reruns_byte_identical_to_slice19": {
+    "count": 6,
+    "files": [
+      "p000/p000-s01.json",
+      "p000/p000-s02.json",
+      "p000/p000-s03.json",
+      "p000/p000-s04.json",
+      "d050/p002-s01.json",
+      "r5-p001/p001-s01.json"
+    ]
+  },
+  "new_real_p002_s01": {
+    "events_before": 45,
+    "events_after": 45,
+    "measures_before": 4,
+    "measures_after": 4,
+    "slur_endpoints_after": 4,
+    "slur_pairs_after": 2,
+    "ties_after": 0,
+    "curve_uncertainties_before": 2,
+    "curve_uncertainties_after": 0,
+    "all_other_fields_unchanged": true
+  },
+  "independent_audit": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice21/audit-high-curve-slice.json",
+    "expectations_pass": true,
+    "expectation_count": 22,
+    "sha256": "be35bcf114ddd0719ca82837096119ff64ca5ff932d77d66b2f49ee8fa91039f"
+  },
+  "evidence_paths": [
+    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice21/",
+    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/audit_d053_high_curve_slice.py"
+  ]
+}

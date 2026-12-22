@@ -1531,6 +1531,17 @@ def _project_curves(
             item for item in horizontally_admitted
             if _curve_vertically_admits_event(curve, item[2], height)
         ]
+        # A slur printed above a beamed high-register passage can be separated
+        # from both noteheads by the stems/beam itself.  In that case the
+        # vertical-band rule finds no endpoint even though the isolated raw
+        # arc spans exactly two printed columns.  Keep the strict band as the
+        # primary admission rule; only when it admits none, admit the
+        # horizontal candidates if there are exactly two.  Everything below
+        # still requires one measure, one concrete voice, ordered onsets and
+        # no intervening printed column, and a curve over a longer passage
+        # remains unresolved rather than guessing its endpoints.
+        if not hits and len(horizontally_admitted) == 2:
+            hits = list(horizontally_admitted)
         hits.sort(key=lambda item: (item[5], item[0], item[1]))
 
         reason: str | None = None

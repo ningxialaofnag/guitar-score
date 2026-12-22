@@ -1181,6 +1181,55 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertIn("enters the first measure from the left", uncertainties[0]["reason"])
         self.assertIn("open-ended curve remains unprojected", uncertainties[0]["reason"])
 
+    def test_high_curve_above_beamed_pair_projects_only_when_exactly_two_columns_remain(self):
+        # A slur above a beamed high-register pair sits far above both
+        # noteheads, so the strict vertical band admits none.  When the
+        # horizontal candidates are exactly the two adjacent notes in one
+        # concrete voice, the isolated arc is still a slur.  A third column
+        # under the same kind of arc stays unresolved.
+        def case(extra_third: bool):
+            first = event("n001", 100, 60)
+            second = event("n002", 150, 60)
+            first.update(step="G", octave=5)
+            second.update(step="A", octave=5)
+            events = [first, second]
+            candidates = [candidate(0, 100, 60, 0), candidate(1, 150, 60, 1)]
+            rows = [
+                raw("meterSig_2_4", 10, 10, 30, 90),
+                raw("measure", 0, 20, 1000, 95),
+                raw("note_eighth", 90, 52, 110, 68, voice_slot="1"),
+                raw("note_eighth", 140, 52, 160, 68, voice_slot="1"),
+                raw("curve", 106, 10, 190 if extra_third else 144, 20, conf=0.825),
+            ]
+            if extra_third:
+                third = event("n003", 195, 60)
+                third.update(step="B", octave=5)
+                events.append(third)
+                candidates.append(candidate(2, 195, 60, 2))
+                rows.append(raw("note_eighth", 185, 52, 205, 68, voice_slot="1"))
+            return producer.project_semantics(
+                line(events), rows, candidates, width=W, height=H,
+            )
+
+        projected = case(False)
+        measure = projected["measures"][0]
+        self.assertIn(producer.SLUR_PROJECTED_WARNING, measure["warnings"])
+        by_id = {e["id"]: e for e in measure["events"]}
+        self.assertEqual(by_id["n001"]["slur"], {"start": True, "stop": False, "kind": "legato"})
+        self.assertEqual(by_id["n002"]["slur"], {"start": False, "stop": True, "kind": "legato"})
+        self.assertEqual(
+            [u for u in projected["uncertainties"] if u["id"].startswith("sem-curve-")], [],
+        )
+
+        unresolved = case(True)
+        self.assertNotIn(producer.SLUR_PROJECTED_WARNING, unresolved["measures"][0]["warnings"])
+        self.assertTrue(all(e["slur"] is None for e in unresolved["measures"][0]["events"]))
+        curve_notes = [
+            u for u in unresolved["uncertainties"] if u["id"].startswith("sem-curve-")
+        ]
+        self.assertEqual(len(curve_notes), 1)
+        self.assertIn("admits 0 vertically proximate events", curve_notes[0]["reason"])
+
     def test_overlapping_curve_fragment_resolves_only_from_unique_connected_arc_pixel_evidence(self):
         width, height = float(producer.DETECTOR_WIDTH), 120.0
 
