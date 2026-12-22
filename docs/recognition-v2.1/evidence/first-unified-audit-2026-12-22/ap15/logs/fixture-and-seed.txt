@@ -1,0 +1,32 @@
+A-P15 夹具、种子与重置
+======================
+
+一、A–E、G：clean AP15 seed（每例前 reset_seed.sh 整份写回）
+- 来源：/private/tmp/ipad-uitest-ap14/seed（AP14 已验收种子的逐字节复制）。
+- 清理成 A-P15 clean 起点：
+  * 删除 Documents/AudioTracks 目录（应用持有的旧伴奏副本）；
+  * 删除 com.guitarscore.reader.audioTracks 偏好键（旧关联与四个旧翻页点不进入本段）；
+  * 删除 com.guitarscore.playback.speed / loop / loopMode 三个播放偏好键，使用默认 1.0× / 循环关；
+  * Documents/R146_伴奏验收_28秒.wav 仍保留在 App Documents 根，供系统 Files 选择器真实选入（用户素材副本，不是产品包内置）。
+- Documents 共 14 个文件：Originals 3（2 个 PDF 原谱 + .links.tsv）、Library 9（2 个整本 MusicXML + 1 个 .fingering 缓存 + 6 页 rqp）、Documents 根 2（《爱的罗曼史.pdf》与 R146 WAV）。Documents/Annotations 为空目录。
+- 偏好：GSP1 目标 mx-book-cae87de2864ec2ba 索引 4（显示第 5 / 11 页）；GSF1 只有基线 `R bjEtMjYtMQ== i`；annotation.ink=brown / penWidth=medium / level=performance；GSB1 空；无伴奏键；无 playback speed/loop 键。
+- 关键哈希：
+  * seed Documents/Library/mx-book-cae87de2864ec2ba.musicxml 281,519 B SHA-256 655ff85afd7e4c4a60e142bf716465e73fb597bef3a3a2a9d6fc55ce6aef6fe3
+  * seed Documents/Library/mx-book-5ad764182df73197.musicxml SHA-256 1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3
+  * seed Documents/R146_伴奏验收_28秒.wav 2,469,644 B SHA-256 062cd06cd921138cbd5f10e26260ff2cf247dd4ee261b885d79330ea8cf8d2bd
+  * seed 偏好文件 SHA-256 34c34a7a01a30a2b2c5224ca0f9cb12f590b578ca36508572400296af26d3451
+- 每例运行前先 xcrun simctl terminate，随后关机，整份替换 Documents，写回偏好 plist，再 boot 并等 bootstatus；只在专用 AP15 上操作，不触及个人模拟器。
+
+二、F：补充真实无事件页夹具 seed-F（仅 F 例，测后不混用）
+- 来源：/private/tmp/r202-start（2026-12-21 已有的 51 本真实原谱基线；对源只读复制到 /private/tmp/ipad-uitest-ap15/seed-F，reset_F_seed.sh 再写回）。
+- 规模：Documents 364 文件；Originals 52；Library 309（51 个 mx-book-*.musicxml、219 页 rqp 等）；偏好 plist SHA-256 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49。
+- 目标：真实 35 页整本《梦中的森林》mx-book-09487897e05aba74.musicxml（1,132,585 B，SHA-256 81779193206a5dadb66aae7ab8c51ecac1abb69d118e30499793b7c6f4ac4315），在旧只读扫描与 R199 记录中第 19 页无播放事件；本轮只用作 A-P15 无事件页失败分支的真实 UI 夹具，不把它当作本轮识别样本或准确率证据。
+- F 只传 --skip-guide；搜索书名→点真实书卡→等 35 页加载→真实页码面板跳第 17 页→按播放→播放中用页码面板跳到第 19 页。
+
+三、系统文件选择器
+- A–E clean 首启动的 系统 Files 选择器初始停在「最近项目」「无最近项目」；不是夹具缺失。测试脚本真实点左侧「我的iPad」→进入「吉他谱务」文件夹→可见 `R146_伴奏验收_28秒`（wav, 2.5 MB）及 App 其它文件，再点取消/选中。见 ap15-e03-file-picker-before-cancel.png。
+
+四、重置脚本与证据
+- /private/tmp/ipad-uitest-ap15/reset_seed.sh（随 test/ 收录）、reset_F_seed.sh（随 test/ 收录）。
+- 种子偏好 plist：artifacts/seed-preferences.plist；F 种子偏好：artifacts/seed-F-preferences.plist。
+- E 测后偏好：artifacts/prefs-after-E.plist（audioTracks 为空、GSP1 回到索引 0，Documents/AudioTracks 空）；G 测后偏好：artifacts/prefs-after-G.plist（仅留作观察）。

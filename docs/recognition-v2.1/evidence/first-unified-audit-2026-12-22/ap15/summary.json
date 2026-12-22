@@ -1,0 +1,105 @@
+{
+  "segment": "第一次统一审计 · 第 18 段 A-P15 播放、速度、循环、伴奏、自动翻页",
+  "planSource": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md -> 第一次统一审计并集中列缺陷台账",
+  "date": "2026-12-23",
+  "device": "GuitarScore-FirstAudit-AP15 (iPad Pro 13-inch (M5) 16GB, iPadOS 26.5 / 23F77), portrait light, new dedicated simulator",
+  "device_udid": "0010B2EC-FFE7-48BB-9EFD-B03C4A0A3935",
+  "app_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "app_executable_bytes": 122925664,
+  "app_version": "0.2.0 (20261219)",
+  "seed": "AP14 seed copied byte-for-byte then cleaned: AudioTracks directory and reader.audioTracks + playback speed/loop keys removed; 14 Documents files, Documents/Annotations empty, GSP1 index 4 (displayed page 5 / 11), GSF1 R bjEtMjYtMQ== i; WAV fixture retained in Documents root for system picker. Supplemental F uses seed-F (read-only copy of real 51-book / 364-file baseline /private/tmp/r202-start).",
+  "test_total_seconds": 961.688,
+  "test_failures": 0,
+  "tests": [
+    {
+      "name": "R231AP15AuditTests/testAP15A_PlaybackSpeedPauseRelaunchJump",
+      "seconds": 119.491,
+      "result": "passed",
+      "screenshots": 10,
+      "covers": "干净工具根页默认1.0×/循环关/伴奏未关联/自动翻页关；速度三档与实际1.0×/0.5×用时5.394/10.302s到同一第3页；暂停不回播不动；杀进程重开页码留、临时速度回1.0×/循环关；播放中从第3页跳第7页仍播放并有新页告知，1.5s不被旧光标拉回"
+    },
+    {
+      "name": "R231AP15AuditTests/testAP15B_LoopsAndSessionReset",
+      "seconds": 113.518,
+      "result": "passed",
+      "screenshots": 7,
+      "covers": "循环三档说明；0.5×+本页循环11.2s始终第5页仍在播，工具读到0.55×证明首圈提速；杀进程重开回1.0×/关；整曲循环从第11页13.334s绕回第1页继续播、2s后仍第1页仍播"
+    },
+    {
+      "name": "R231AP15AuditTests/testAP15C_AutoTurnChoicesPauseBackgroundAndStopAtLast",
+      "seconds": 165.916,
+      "result": "passed",
+      "screenshots": 10,
+      "covers": "自动翻页六档、15秒选中；15→12秒走表；工具开隐藏并保留剩余、等15.2s不翻、关闭满15重计；后台16.5s不翻返回满15重计；杀重开回关；第10页15秒真实14.137s翻第11页、末页计时满后再停并写原因、根页回关；发现D-101瞬显0秒"
+    },
+    {
+      "name": "R231AP15AuditTests/testAP15D_AutoTurnPausesInAnnotationAndSynthStopsSafely",
+      "seconds": 65.257,
+      "result": "passed",
+      "screenshots": 4,
+      "covers": "自动翻页在批注中隐藏，15.2s不翻页，完成后从14秒（查询耗时后可见值）重计；合成试听播放中自动翻页隐藏；试听中点批注并退出后按钮回到播放、无暂停，页未走，安全停播"
+    },
+    {
+      "name": "R231AP15AuditTests/testAP15E_AccompanimentPickRecordFollowSeekClearRemove",
+      "seconds": 247.746,
+      "result": "passed",
+      "screenshots": 26,
+      "covers": "未关联空态；系统Files经我的iPad→吉他谱务选WAV取消不改、选中0:00/0:28；更换取消保留；重开关联/载入仍在；录4点(0:03/0:05/0:08/0:10)保存；手动跳第4页设伴奏跟页并重开对齐0:08/0:28；播放2.691s自动第4→5页且仍播；进批注立即停伴奏并退出不自动续播；真实拖0:12→0:03对齐第1页保持暂停；0:22起播5.850s自然到0:28显示播放伴奏仍留mini；清点后从头12.5s旧点不翻页；移除重开未关联、audioTracks为空"
+    },
+    {
+      "name": "R231AP15AuditTests/testAP15F_NoEventPageManualJumpPausesAndExplains",
+      "seconds": 35.132,
+      "result": "passed",
+      "screenshots": 4,
+      "covers": "补充真实35页《梦中的森林》整本：加载第1/35，真实面板到第17/35起播（暂停按钮显示），播放中手动跳第19/35；立即停播并写第19页没有可播放的内容，已暂停；底栏回播放，1.5s仍在第19页且无暂停。补齐历史无事件页UI证据边界"
+    },
+    {
+      "name": "R231AP15AuditTests/testAP15G_AutoTurnManualResetAndPausesInSixModes",
+      "seconds": 214.628,
+      "result": "passed",
+      "screenshots": 14,
+      "covers": "自动翻页剩4秒手动翻第5→6页后重置满15；显示选项/调音器/节拍器/指法编辑/实时校准/演奏模式内每次等5.2s跨原到期时刻仍第6页且倒计时隐藏；退出后分别读回12/12/12/12/12/8秒（查询耗时内新周期）；六模式后再真实翻到第7页并回15秒；D-101再复现"
+    }
+  ],
+  "screenshots": 75,
+  "distinct_screenshot_sha256": 71,
+  "screenshot_dimensions": "2064x2752 all 75",
+  "duplicate_screenshots": [
+    "ap15-e02-audio-empty-panel.png == ap15-e04-after-picker-cancel-still-empty.png",
+    "ap15-e06-after-cancel-replace-keeps-track.png == ap15-e08-relaunch-audio-loaded.png",
+    "ap15-g-02-tuner-resumed-countdown.png == ap15-g-03-metronome-resumed-countdown.png == ap15-g-04-editor-resumed-countdown.png"
+  ],
+  "new_defects": [
+    {
+      "id": "D-101",
+      "severity": "low",
+      "kind": "体验文案 · 一帧/极短暂残留",
+      "summary": "自动翻页换页瞬间可读到上一周期『自动翻页 · 0 秒后翻下一页』，随后下一帧稳定为15秒。C第10→11页与G第6→7页各复现一次；不影响计时/翻页/停止。",
+      "evidence": "logs/ap15-C.log; logs/ap15-G.log; screens/ap15-c08-last-page-countdown.png; screens/ap15-g09-really-turned-to-page7-after-six-modes.png"
+    }
+  ],
+  "reproduced_existing": [
+    "D-096：A–E、G 多张截图仍见《爱的罗曼史》第 5/6 等页『9 个音暂时排不出指法，其余音已生成六线谱』；未修、不另编号。",
+    "D-097–D-100 本段未重验，保持未修。"
+  ],
+  "observations": {
+    "A_root": "播放速度, 1.0× | 循环, 关 | 伴奏音频, 未关联 | 自动翻页, 关",
+    "A_timing": "1.0× 5.394436955451965s; 0.5× 10.302383065223694s to same page3; pause then 1.2s same page",
+    "A_relaunch": "page3; speed1.0×; loop关; play->pause; jump7 continues with notice 从第7页开始播放; 1.5s stays page7",
+    "B_page_loop": "seen={第5/11页} over 11.2s; playing=true; tools 播放速度0.55× 循环本页; relaunch 1.0×/关",
+    "B_whole_loop": "11→1 in 13.33402395248413s; playing=true; 2s later page1 playing=true; pause",
+    "C_auto_turn": "root15秒; countdown15→12 in2.2s; tools paused at10s;15.2s page5; close→15; background16.5s page5→15; relaunch关;10→11 in14.137436032295227s; last page settles15 then stops; message已是最后一页，自动翻页已停止; root关",
+    "D_annotation": "after15.2s page5; finish countdown14; play hides countdown; annotation stops synth; bottom shows播放 not暂停; page5",
+    "E_audio": "pick cancel no change; pick WAV 0:00/0:28; replace cancel keeps; relaunch persists; record banners 0:02,0:04,0:06,0:09,0:11 for pages1–5; saved points page2 0:03 page3 0:05 page4 0:08 page5 0:10; manifest message 已保存4个翻页点.; relaunch page4 status 0:08/0:28; auto follow2.6910250186920166s page5 still playing; annotation stops and no auto resume; drag0:12→0:03 message已跳到0:03·第1页 stays paused; natural end5.850283980369568s mini伴奏0:28/0:28 播放伴奏; panel0:28/0:28; clear→还没有翻页点→record; restart page1 12.5s seen only page1 still playing; remove→未关联; prefs audioTracks empty",
+    "F_no_events": "loaded第1/35; jump17播放→暂停显示; jump19→第19/35, notice第19页没有可播放的内容，已暂停, pause=false play=true,1.5s stays19",
+    "G_six_modes": "manual reset before4→after15, page6; resume counts12/12/12/12/12/8 at wall3.2/3.4/3.4/3.5/3.3/7.8s; after6 modes real turn page7; immediate countdown0 then settles15",
+    "D101": "C immediate page11 countdown 自动翻页 · 0 秒后翻下一页 then settles15; G immediate page7 countdown 自动翻页 · 0 秒后翻下一页 then settles15; no functional failure"
+  },
+  "boundaries": [
+    "同一 M5 封存最终包（0.2.0 / 20261219，可执行 SHA-256 789b37bb…40668f）；未重构建、未改任何产品源码、模型、阈值、验收期望",
+    "只经 App 真实界面（M5 最终包，全新 AP15 专用模拟器竖屏浅色）；不把旧轮界面结果当本轮证据，A–G 为本次新跑；F 只补充历史无事件页所需真实书夹具，与 A–E/G clean seed 分开",
+    "播放『出声』只验证控制按钮、计时、自动跟页/翻页、状态与可访问提示，没有录声波或做人耳听觉判断；WAV 是验证夹具而非音乐伴奏质量样本",
+    "未重验真机触控/音频路由/真机性能；未在这一段重验 D-097–D-100；识别准确率>99%、单页≤10s 两条硬指标不在本段宣称通过",
+    "D-101 是唯一本轮新登记问题；为低优先级瞬态文案残留，不阻断 A-P15 播放功能通过；未修、等审计后集中按台账处理"
+  ]
+}

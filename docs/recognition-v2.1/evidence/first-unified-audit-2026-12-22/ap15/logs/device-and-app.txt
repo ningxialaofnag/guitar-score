@@ -1,0 +1,26 @@
+第一次统一审计 · 第 18 段 A-P15 · 设备与被测包
+================================================
+
+设备：GuitarScore-FirstAudit-AP15（审计专用全新模拟器，非个人设备）
+- 型号：iPad Pro 13-inch (M5) 16GB（com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-16GB）
+- 系统：iPadOS 26.5（23F77，com.apple.CoreSimulator.SimRuntime.iOS-26-5）
+- UDID：0010B2EC-FFE7-48BB-9EFD-B03C4A0A3935
+- 方向/外观：竖屏、浅色
+- 创建：2026-12-23 00:15 CST 前，由 xcrun simctl create 新建；A–G 均只使用此模拟器
+
+被测包（M5 同一封存最终包，未重构建、未改产品源码）
+- 本地路径：/Users/kevin/看谱软件/guitar-score/ios/build/GuitarScore-debug.app
+- 版本：0.2.0（20261219）
+- 可执行文件：GuitarScore，122,925,664 B
+- SHA-256：789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f
+- 安装：xcrun simctl install 该包到 AP15 专用模拟器
+
+测试宿主与工具
+- Xcode 27.3（27C47），iPhoneSimulator SDK 27.3；目标部署 iOS 18.0，向上在 26.5 运行
+- XcodeGen 生成 /private/tmp/ipad-uitest-ap15/IPadUITestAP15.xcodeproj
+- 测试 target：AP15UITests（com.guitarscore.uitest.ap15）；被测 App：com.guitarscore.app
+- 每例用 xcodebuild test -only-testing 单跑；启动参数只有 --skip-guide（F 除外也相同）
+
+A–E：clean AP15 seed（从 AP14 seed 逐字节复制 Documents 后，去掉 AudioTracks 目录与伴奏关联/播放偏好；见 fixture-and-seed.txt）。
+F：额外的一项真实边界补证，使用 AP15 模拟器上的 51 本真实原谱基线副本 seed-F（见 fixture-and-seed.txt）；仍为同一安装包/同一设备/只走 App 界面。
+G：回到 clean AP15 seed 运行；麦克风授权在最终通过的 G 之前一次试跑中已由系统弹窗「允许」，最终通过日志显示无需再弹窗，仅打开调音器浮层验证自动翻页停表。

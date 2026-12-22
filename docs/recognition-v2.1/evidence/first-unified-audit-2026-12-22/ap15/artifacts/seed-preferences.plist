@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.guitarscore.annotation.ink</key>
+	<string>brown</string>
+	<key>com.guitarscore.annotation.level</key>
+	<string>performance</string>
+	<key>com.guitarscore.annotation.penWidth</key>
+	<string>medium</string>
+	<key>com.guitarscore.appearance</key>
+	<string>system</string>
+	<key>com.guitarscore.fingering.edit.mx-book-cae87de2864ec2ba</key>
+	<string>GSF1
+R bjEtMjYtMQ== i
+</string>
+	<key>com.guitarscore.keep.awake</key>
+	<false/>
+	<key>com.guitarscore.library.recent</key>
+	<string>GSR1
+score:mx-book-cae87de2864ec2ba
+original:cae87de2864ec2ba
+</string>
+	<key>com.guitarscore.metronome.scores</key>
+	<string>GSMS1
+bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh GS-METRO-v1;bpm=96;beats=3;subdivision=1;accent=1
+</string>
+	<key>com.guitarscore.metronome.spec</key>
+	<string>GS-METRO-v1;bpm=96;beats=3;subdivision=1;accent=1</string>
+	<key>com.guitarscore.practice.strictness</key>
+	<string>standard</string>
+	<key>com.guitarscore.reader.bookmarks</key>
+	<string>GSB1
+</string>
+	<key>com.guitarscore.reader.halfPageTurns</key>
+	<false/>
+	<key>com.guitarscore.reader.positions</key>
+	<string>GSP1
+bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4
+</string>
+	<key>com.guitarscore.reader.zoomPreferences</key>
+	<string>GSZ1
+</string>
+	<key>com.guitarscore.tab.rhythm</key>
+	<false/>
+	<key>com.guitarscore.translation.mode</key>
+	<string>original</string>
+	<key>com.guitarscore.tuner.preferences</key>
+	<string>GS-TUNER-v1;a4=440;lock=0</string>
+</dict>
+</plist>

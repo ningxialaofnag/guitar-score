@@ -1,0 +1,8 @@
+R231AP15AuditTests/testAP15A_PlaybackSpeedPauseRelaunchJump                  passed  119.491 s  10 screenshots
+R231AP15AuditTests/testAP15B_LoopsAndSessionReset                            passed  113.518 s   7 screenshots
+R231AP15AuditTests/testAP15C_AutoTurnChoicesPauseBackgroundAndStopAtLast     passed  165.916 s  10 screenshots
+R231AP15AuditTests/testAP15D_AutoTurnPausesInAnnotationAndSynthStopsSafely   passed   65.257 s   4 screenshots
+R231AP15AuditTests/testAP15E_AccompanimentPickRecordFollowSeekClearRemove    passed  247.746 s  26 screenshots
+R231AP15AuditTests/testAP15F_NoEventPageManualJumpPausesAndExplains           passed   35.132 s   4 screenshots
+R231AP15AuditTests/testAP15G_AutoTurnManualResetAndPausesInSixModes          passed  214.628 s  14 screenshots
+TOTAL: 7 tests, 7 passed, 0 failed; 119.491 + 113.518 + 165.916 + 65.257 + 247.746 + 35.132 + 214.628 = 961.688 s; 75 screenshots, 71 distinct SHA-256, all 2064x2752
