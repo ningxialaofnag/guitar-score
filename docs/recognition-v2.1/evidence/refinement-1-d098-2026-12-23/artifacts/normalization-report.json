@@ -1,0 +1,240 @@
+{
+  "input_crops": [
+    {
+      "system_id": "p000-s01",
+      "detector_page": 1,
+      "system_order": 1,
+      "original_size": [
+        2163,
+        273
+      ],
+      "detector_size": [
+        2380,
+        300
+      ],
+      "s1_crop_sha256": "70af16ee0447c5c5a2caf8f01788a72687a6eddc41ea5091066fb65794d5619c",
+      "detector_crop_sha256": "1b41b1b201cb4ab76df877ca455db6d6cb934bb0aaa11f98295c9b8e01be46f9",
+      "original_staff_top": 87.5,
+      "original_staff_bottom": 171.5,
+      "detector_staff_top": 96.278,
+      "detector_staff_bottom": 188.706,
+      "resize": "cv2.INTER_AREA"
+    },
+    {
+      "system_id": "p000-s02",
+      "detector_page": 1,
+      "system_order": 2,
+      "original_size": [
+        2163,
+        231
+      ],
+      "detector_size": [
+        2380,
+        254
+      ],
+      "s1_crop_sha256": "083941213c0e049ce334412238f29d902a91ff8026a6c45f6802db2ba12aea78",
+      "detector_crop_sha256": "94cd8fa99112e859c3e27630a5bfc9495cf86a5d819c02987afeea138e073cc9",
+      "original_staff_top": 87.5,
+      "original_staff_bottom": 171.5,
+      "detector_staff_top": 96.278,
+      "detector_staff_bottom": 188.706,
+      "resize": "cv2.INTER_AREA"
+    },
+    {
+      "system_id": "p000-s03",
+      "detector_page": 1,
+      "system_order": 3,
+      "original_size": [
+        2163,
+        231
+      ],
+      "detector_size": [
+        2380,
+        254
+      ],
+      "s1_crop_sha256": "f8bc2cfb420bbd4118011d8aa49e06cffe73e2a72c5ddb4491aaac94b5af58b3",
+      "detector_crop_sha256": "5f261f3676473729ba9261038fce68f7ae3d13017a731c34530e51c7b49c13c1",
+      "original_staff_top": 87.5,
+      "original_staff_bottom": 171.5,
+      "detector_staff_top": 96.278,
+      "detector_staff_bottom": 188.706,
+      "resize": "cv2.INTER_AREA"
+    },
+    {
+      "system_id": "p000-s04",
+      "detector_page": 1,
+      "system_order": 4,
+      "original_size": [
+        2163,
+        262
+      ],
+      "detector_size": [
+        2380,
+        288
+      ],
+      "s1_crop_sha256": "dfcb2c2a2963b6ed3fd4a1036e162a5d4f11160f377816f599aa0421cc70a874",
+      "detector_crop_sha256": "c300a30379e8e85853ec71d833836de2ff603c56080c6cb51bd079bdc13af9d4",
+      "original_staff_top": 87.5,
+      "original_staff_bottom": 171.5,
+      "detector_staff_top": 96.278,
+      "detector_staff_bottom": 188.706,
+      "resize": "cv2.INTER_AREA"
+    },
+    {
+      "system_id": "p001-s01",
+      "detector_page": 2,
+      "system_order": 1,
+      "original_size": [
+        2163,
+        273
+      ],
+      "detector_size": [
+        2380,
+        300
+      ],
+      "s1_crop_sha256": "aa167f1aab0f9aa112d923ce5f1475f14cf15929c05c0d0853bc2f0bbba1a5ab",
+      "detector_crop_sha256": "aa04fcb41295dd5bd12e6844d7008109a8a0e77373d7063af1e94c1d484b65d9",
+      "original_staff_top": 87.5,
+      "original_staff_bottom": 171.5,
+      "detector_staff_top": 96.278,
+      "detector_staff_bottom": 188.706,
+      "resize": "cv2.INTER_AREA"
+    },
+    {
+      "system_id": "p001-s02",
+      "detector_page": 2,
+      "system_order": 2,
+      "original_size": [
+        2163,
+        231
+      ],
+      "detector_size": [
+        2380,
+        254
+      ],
+      "s1_crop_sha256": "7aa1ed4fbb483a80be0ada321bdaa36578e1417c08ae6256c193c2572d11ef8a",
+      "detector_crop_sha256": "d010250c57b967e9c841dfb2689f1bcee9c6f45f10401f09f0b6a5a7219d300e",
+      "original_staff_top": 87.5,
+      "original_staff_bottom": 171.5,
+      "detector_staff_top": 96.278,
+      "detector_staff_bottom": 188.706,
+      "resize": "cv2.INTER_AREA"
+    },
+    {
+      "system_id": "p001-s03",
+      "detector_page": 2,
+      "system_order": 3,
+      "original_size": [
+        2163,
+        273
+      ],
+      "detector_size": [
+        2380,
+        300
+      ],
+      "s1_crop_sha256": "f1d85436ce1c7a30037dc6eb424a2cc73b867c14021355e2cfcb8ea03534101a",
+      "detector_crop_sha256": "923e41ac234b3d30fdf242e298f10182442eb18d8e1cbeabc4b47282685636b0",
+      "original_staff_top": 87.5,
+      "original_staff_bottom": 171.5,
+      "detector_staff_top": 96.278,
+      "detector_staff_bottom": 188.706,
+      "resize": "cv2.INTER_AREA"
+    },
+    {
+      "system_id": "p001-s04",
+      "detector_page": 2,
+      "system_order": 4,
+      "original_size": [
+        2163,
+        274
+      ],
+      "detector_size": [
+        2380,
+        301
+      ],
+      "s1_crop_sha256": "575ab24dedd7c1946eca1dd542819c25ddf43a0e69ad0746823024b02a281908",
+      "detector_crop_sha256": "5ff9b2962421c61f80f83b5e058b19731e4bccc49896bd7ea813135cb2ef203a",
+      "original_staff_top": 87.5,
+      "original_staff_bottom": 171.5,
+      "detector_staff_top": 96.278,
+      "detector_staff_bottom": 188.706,
+      "resize": "cv2.INTER_AREA"
+    }
+  ],
+  "by_s1_page": {
+    "p000": 1,
+    "p001": 2
+  },
+  "by_detector_page": {
+    "1": "p000",
+    "2": "p001"
+  },
+  "detector_width": 2380,
+  "systems": 8,
+  "manifest_files": [
+    "/private/tmp/d098-real-s1/manifests/v21-s1-0.2/p000.manifest.json",
+    "/private/tmp/d098-real-s1/manifests/v21-s1-0.2/p001.manifest.json"
+  ],
+  "meta": {
+    "1": [
+      {
+        "sys": 1,
+        "top": 0,
+        "bottom": 300,
+        "staff_top": 96.278,
+        "staff_bottom": 188.706
+      },
+      {
+        "sys": 2,
+        "top": 0,
+        "bottom": 254,
+        "staff_top": 96.278,
+        "staff_bottom": 188.706
+      },
+      {
+        "sys": 3,
+        "top": 0,
+        "bottom": 254,
+        "staff_top": 96.278,
+        "staff_bottom": 188.706
+      },
+      {
+        "sys": 4,
+        "top": 0,
+        "bottom": 288,
+        "staff_top": 96.278,
+        "staff_bottom": 188.706
+      }
+    ],
+    "2": [
+      {
+        "sys": 1,
+        "top": 0,
+        "bottom": 300,
+        "staff_top": 96.278,
+        "staff_bottom": 188.706
+      },
+      {
+        "sys": 2,
+        "top": 0,
+        "bottom": 254,
+        "staff_top": 96.278,
+        "staff_bottom": 188.706
+      },
+      {
+        "sys": 3,
+        "top": 0,
+        "bottom": 300,
+        "staff_top": 96.278,
+        "staff_bottom": 188.706
+      },
+      {
+        "sys": 4,
+        "top": 0,
+        "bottom": 301,
+        "staff_top": 96.278,
+        "staff_bottom": 188.706
+      }
+    ]
+  }
+}

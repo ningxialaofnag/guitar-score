@@ -1,0 +1,137 @@
+{
+  "scope": "S1 PageManifest/crop -> 2380px detector view -> v12 local pitch candidates -> frozen LineResult; research host adapter, pitch-only, not calibrated product S2 and not K1-K6",
+  "s1_dir": "/private/tmp/d098-real-s1",
+  "detector_input_width": 2380,
+  "systems_written": 8,
+  "events_written": 147,
+  "review_uncertainties": 0,
+  "systems": {
+    "p000-s01": {
+      "page_index": 0,
+      "detector_page": 1,
+      "events": 19,
+      "review_uncertainties": 0,
+      "crop_sha256": "70af16ee0447c5c5a2caf8f01788a72687a6eddc41ea5091066fb65794d5619c",
+      "detector_crop_size": [
+        2380,
+        300
+      ],
+      "original_crop_size": [
+        2163,
+        273
+      ]
+    },
+    "p000-s02": {
+      "page_index": 0,
+      "detector_page": 1,
+      "events": 17,
+      "review_uncertainties": 0,
+      "crop_sha256": "083941213c0e049ce334412238f29d902a91ff8026a6c45f6802db2ba12aea78",
+      "detector_crop_size": [
+        2380,
+        254
+      ],
+      "original_crop_size": [
+        2163,
+        231
+      ]
+    },
+    "p000-s03": {
+      "page_index": 0,
+      "detector_page": 1,
+      "events": 17,
+      "review_uncertainties": 0,
+      "crop_sha256": "f8bc2cfb420bbd4118011d8aa49e06cffe73e2a72c5ddb4491aaac94b5af58b3",
+      "detector_crop_size": [
+        2380,
+        254
+      ],
+      "original_crop_size": [
+        2163,
+        231
+      ]
+    },
+    "p000-s04": {
+      "page_index": 0,
+      "detector_page": 1,
+      "events": 19,
+      "review_uncertainties": 0,
+      "crop_sha256": "dfcb2c2a2963b6ed3fd4a1036e162a5d4f11160f377816f599aa0421cc70a874",
+      "detector_crop_size": [
+        2380,
+        288
+      ],
+      "original_crop_size": [
+        2163,
+        262
+      ]
+    },
+    "p001-s01": {
+      "page_index": 1,
+      "detector_page": 2,
+      "events": 20,
+      "review_uncertainties": 0,
+      "crop_sha256": "aa167f1aab0f9aa112d923ce5f1475f14cf15929c05c0d0853bc2f0bbba1a5ab",
+      "detector_crop_size": [
+        2380,
+        300
+      ],
+      "original_crop_size": [
+        2163,
+        273
+      ]
+    },
+    "p001-s02": {
+      "page_index": 1,
+      "detector_page": 2,
+      "events": 17,
+      "review_uncertainties": 0,
+      "crop_sha256": "7aa1ed4fbb483a80be0ada321bdaa36578e1417c08ae6256c193c2572d11ef8a",
+      "detector_crop_size": [
+        2380,
+        254
+      ],
+      "original_crop_size": [
+        2163,
+        231
+      ]
+    },
+    "p001-s03": {
+      "page_index": 1,
+      "detector_page": 2,
+      "events": 19,
+      "review_uncertainties": 0,
+      "crop_sha256": "f1d85436ce1c7a30037dc6eb424a2cc73b867c14021355e2cfcb8ea03534101a",
+      "detector_crop_size": [
+        2380,
+        300
+      ],
+      "original_crop_size": [
+        2163,
+        273
+      ]
+    },
+    "p001-s04": {
+      "page_index": 1,
+      "detector_page": 2,
+      "events": 19,
+      "review_uncertainties": 0,
+      "crop_sha256": "575ab24dedd7c1946eca1dd542819c25ddf43a0e69ad0746823024b02a281908",
+      "detector_crop_size": [
+        2380,
+        301
+      ],
+      "original_crop_size": [
+        2163,
+        274
+      ]
+    }
+  },
+  "limitations": [
+    "confidence is detector-local det_conf, not calibrated correctness probability",
+    "clef/key/time and measure number are explicit placeholders, not recognition claims",
+    "rhythm/voice/text/tie/slur/tuplet/fingering/tech fields are explicit nulls/placeholders",
+    "input is sharp printed score; scanned/skewed/shadowed/photographed pages not validated",
+    "model weights and Copisteria runtime are external to this repository"
+  ]
+}

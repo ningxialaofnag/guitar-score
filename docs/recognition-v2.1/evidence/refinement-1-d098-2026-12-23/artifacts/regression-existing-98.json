@@ -1,0 +1,10 @@
+{
+  "prior_real_crops": 98,
+  "exact_staff_grid_changes": 0,
+  "sources": [
+    "/private/tmp/r5-s1-all",
+    "/private/tmp/r5-s1-sor500"
+  ],
+  "all_before_passed": true,
+  "all_after_passed": true
+}

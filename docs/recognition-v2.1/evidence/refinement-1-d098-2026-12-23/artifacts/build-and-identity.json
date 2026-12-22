@@ -1,0 +1,53 @@
+{
+  "base_git_head": "184f23a4f3b77aaead33b0d2ac15a41c7f66abcb",
+  "app_path": "ios/build/GuitarScore-debug.app",
+  "app_version": "0.2.0",
+  "app_build": "20261219",
+  "executable_bytes": 122925664,
+  "executable_sha256": "b1af3b0d2be5f1b12713177026ed8bb96aa3de535eb0de5ffc5c5459e9b3201a",
+  "installed_executable_sha256": "b1af3b0d2be5f1b12713177026ed8bb96aa3de535eb0de5ffc5c5459e9b3201a",
+  "installed_equals_built": true,
+  "simulator": {
+    "name": "GuitarScore-FirstAudit",
+    "udid": "3836F8CB-1FF4-4816-8686-8AD425552C56",
+    "model": "iPad Pro 13-inch (M5) 16GB",
+    "os": "iOS 26.5 (23F77)",
+    "kind": "simulator (not iPad hardware)"
+  },
+  "old_adapter_sha256": "b13b50322b4b1565f79056eef4713753f9b9e4d510e598366b4ec01bc78edf6f",
+  "new_adapter_sha256": "35718e173563efded451af2113a7d145217de0a77e2a7823730bfc11e1ed69d2",
+  "new_identity": {
+    "protocol_version": "local-pitch-detector/1.0",
+    "model_id": "copisteria/copista-28m+v12-geometry",
+    "model_version": "v12",
+    "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+    "source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7",
+    "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+    "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+    "device": "cpu"
+  },
+  "tests": {
+    "python_unittest": {
+      "tests": 18,
+      "failures": 0
+    },
+    "app_jvm": {
+      "tests": 882,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "cli_jvm": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "ui_acceptance": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "seconds": 207.701
+    }
+  }
+}

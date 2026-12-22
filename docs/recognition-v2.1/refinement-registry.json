@@ -6,11 +6,11 @@
   "frozen_product_commit": "a8c42d864cc60245f646d8a7535b6906df85548b",
   "counts": {
     "total": 106,
-    "closed": 19,
+    "closed": 20,
     "archive": 33,
-    "queue": 54
+    "queue": 53
   },
-  "first_queue_item": "D-098",
+  "first_queue_item": "D-100",
   "entries": [
     {
       "id": "D-001",
@@ -1418,14 +1418,16 @@
       "title": "产品识别 · 原谱查看器新识别 `r160-lagrima.pdf` 两页均失败",
       "phenomenon": "已在 A-P03 经系统 Files 导入的真实 2 页原谱 `r160-lagrima.pdf`，从查看器「识别」：质量检查页两页都写「这张谱面看起来很清楚 / 可以开始识别」，开始后顶部显示「正在识别」和「新识别：本地检测器读取第 1/4 行」，随后两页都在首系统失败：第 1 页 `p000-s01`、第 2 页 `p001-s01`，均报 `ValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]`（HTTP 422 / `INFERENCE_FAILED`）。两页都未生成校对稿；宿主容器 `Documents/Library` 没有该原谱的 `rqp-` 或整本文件。说明实际走新路径但无法在既有真实样本上出谱；与历史 D-050 的 v13 S1 适配器同种拒绝形态，本条是当前产品真实入口复现，审计结束后统一归并判重与定级。",
       "evidence": "[E-03 证据](recognition-v2.1/evidence/first-unified-audit-2026-12-22/e03/README.md)；[第2页预检称很清楚](recognition-v2.1/evidence/first-unified-audit-2026-12-22/e03/screens/e03-11-viewer-preflight.png)、[第2页运行](recognition-v2.1/evidence/first-unified-audit-2026-12-22/e03/screens/e03-12-viewer-running-new-detector.png)、[第1页失败](recognition-v2.1/evidence/first-unified-audit-2026-12-22/e03/screens/e03-19-lagrima-page1-terminal-failure.png)",
-      "ledger_status": "已登记（未修；与 D-050 同类，待审计后统一梳理）",
-      "class": "queue",
+      "ledger_status": "**已修复精修 #01（2026-12-23，模拟器真实入口验收通过；见 DEFECTS 追加回执）**",
+      "class": "closed",
       "priority": "P0",
       "owner": "产品识别 / 本机检测器宿主 / v13 适配器",
       "impact": "真实两页原谱两页都在首系统失败；产品当前入口无法出谱，直接挡硬指标实测。",
       "acceptance": "同一封存基线的真实入口重跑 r160-lagrima 两页；两页都从识别开始到达可操作校对页并保存、重开可读；零失败且不靠改样本、阈值、期望或绕开真实入口。",
-      "disposition": "进入公开修复队列，按验收通过才关闭",
-      "queue_position": 1
+      "disposition": "精修 #01 验收通过并关闭（仅本条与模拟器阶段；不代表 G-A/G-B 或真机）",
+      "queue_position": 1,
+      "repair_status": "done",
+      "repair_evidence": "recognition-v2.1/evidence/refinement-1-d098-2026-12-23/README.md"
     },
     {
       "id": "D-099",
@@ -1457,7 +1459,9 @@
       "impact": "相册真实页补入 PDF，A4 重渲染后与原始 PNG 像素不同；整本重建识别失败且 Pending 未消费。",
       "acceptance": "同一补页流程保存后从新第 1 页识别成功；整本重建、旧校对稿/链接、书签/续读迁移与 Pending 消费全部真实完成并重开验证；不靠改原图或跳过重渲染。",
       "disposition": "进入公开修复队列，按验收通过才关闭",
-      "queue_position": 2
+      "queue_position": 2,
+      "repair_status": "running",
+      "repair_note": "精修 #02 当前唯一进行中；尚未开始改码，按原验收口径执行。"
     },
     {
       "id": "D-101",
@@ -1552,5 +1556,19 @@
       "queue_position": null,
       "disposition": "精修 0 当场恢复：D-094 原行原样回填，新增只读登记册校验；非产品代码修复"
     }
-  ]
+  ],
+  "initial_first_queue_item": "D-098",
+  "progress": {
+    "refinement": "#01",
+    "updated": "2026-12-23",
+    "completed": [
+      "D-098"
+    ],
+    "current": "D-100",
+    "current_status": "running",
+    "remaining_queue": 53,
+    "evidence": "recognition-v2.1/evidence/refinement-1-d098-2026-12-23/README.md",
+    "g_a": "not_met",
+    "g_b": "not_met"
+  }
 }

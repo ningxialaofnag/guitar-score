@@ -1,0 +1,108 @@
+{
+  "scope": "same local HTTP entry used by App: POST /v1/recognize-system for all S1 systems of both true 2380px PDF pages; per-system host latency only, NOT G-B page wall-clock",
+  "host_identity": {
+    "protocol_version": "local-pitch-detector/1.0",
+    "model_id": "copisteria/copista-28m+v12-geometry",
+    "model_version": "v12",
+    "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+    "source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7",
+    "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+    "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+    "device": "cpu"
+  },
+  "calls": [
+    {
+      "page_id": "p000",
+      "system_id": "p000-s01",
+      "http_status": 200,
+      "seconds": 4.555,
+      "events": 19,
+      "review_uncertainties": 0,
+      "line_result_sha256": "09bd66028b0a4c277befae5b7c1a9406c18c4cb6a752e28b0fa85d79add831a2",
+      "line_result_hash_matches": true,
+      "identity_source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7"
+    },
+    {
+      "page_id": "p000",
+      "system_id": "p000-s02",
+      "http_status": 200,
+      "seconds": 3.639,
+      "events": 17,
+      "review_uncertainties": 0,
+      "line_result_sha256": "fe82f21585c399b67d471039263363bfc6ef7b30aab7b75fc3f38f6bb3259d04",
+      "line_result_hash_matches": true,
+      "identity_source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7"
+    },
+    {
+      "page_id": "p000",
+      "system_id": "p000-s03",
+      "http_status": 200,
+      "seconds": 4.031,
+      "events": 17,
+      "review_uncertainties": 0,
+      "line_result_sha256": "de91b6750eff3dede4a46769474090ec62d0083149f22647228464cd6fa4169a",
+      "line_result_hash_matches": true,
+      "identity_source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7"
+    },
+    {
+      "page_id": "p000",
+      "system_id": "p000-s04",
+      "http_status": 200,
+      "seconds": 4.332,
+      "events": 19,
+      "review_uncertainties": 0,
+      "line_result_sha256": "efdc88437e323306dfb378c9f46c3dcfe996605a594db2f650c6e7b3635b96c8",
+      "line_result_hash_matches": true,
+      "identity_source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7"
+    },
+    {
+      "page_id": "p001",
+      "system_id": "p001-s01",
+      "http_status": 200,
+      "seconds": 3.181,
+      "events": 20,
+      "review_uncertainties": 0,
+      "line_result_sha256": "cf5c85214fc140c5b9b2f95dd0be43c7d8a405c4b013469d58d6b0ff08fc116e",
+      "line_result_hash_matches": true,
+      "identity_source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7"
+    },
+    {
+      "page_id": "p001",
+      "system_id": "p001-s02",
+      "http_status": 200,
+      "seconds": 3.532,
+      "events": 17,
+      "review_uncertainties": 0,
+      "line_result_sha256": "08ad4d500bf934be58173c97e903b72b846607d4b26af549ce23a9aa09fcfd6d",
+      "line_result_hash_matches": true,
+      "identity_source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7"
+    },
+    {
+      "page_id": "p001",
+      "system_id": "p001-s03",
+      "http_status": 200,
+      "seconds": 4.246,
+      "events": 19,
+      "review_uncertainties": 0,
+      "line_result_sha256": "f0bf6093d548e94caa6a61715fdfa04303a0d40d7b4d33021c8af836fc5dc828",
+      "line_result_hash_matches": true,
+      "identity_source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7"
+    },
+    {
+      "page_id": "p001",
+      "system_id": "p001-s04",
+      "http_status": 200,
+      "seconds": 4.027,
+      "events": 19,
+      "review_uncertainties": 0,
+      "line_result_sha256": "a88ffd8541cb2388873d6ee91c9e68de69137d25544f3c953156c8171b135b0e",
+      "line_result_hash_matches": true,
+      "identity_source_sha256": "0f6342cde1c5c7689a248dbac411d6560c093d8bc11773dcf27e22b466d69fb7"
+    }
+  ],
+  "all_http_200": true,
+  "systems": 8,
+  "events": 147,
+  "max_call_seconds": 4.555,
+  "min_call_seconds": 3.181
+}

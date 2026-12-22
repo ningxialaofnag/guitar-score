@@ -1,0 +1,48 @@
+{
+  "scope": "pre-cut system PNGs -> dual-scale detections -> evidence read -> v12 features/filters/state/fusion/grouping -> per-page JSON; excludes PDF rasterization/system segmentation, product IPC/UI/export and full-field decoding",
+  "timing_mode": "same_process_per_page_detect_then_solve",
+  "startup": {
+    "detector_load_s": 0.109,
+    "detector_warmup_s": 1.021,
+    "evidence_model_load_s": 0.011
+  },
+  "pages": {
+    "1": {
+      "systems": 4,
+      "predicted": 72,
+      "review_count": 0,
+      "detect_s": 4.11,
+      "read_s": 0.475,
+      "features_s": 0.198,
+      "finalize_s": 0.022,
+      "serialize_s": 0.001,
+      "solve_s": 0.696,
+      "page_wall_s": 4.83,
+      "page_total_with_detect_s": 4.83
+    },
+    "2": {
+      "systems": 4,
+      "predicted": 75,
+      "review_count": 0,
+      "detect_s": 3.495,
+      "read_s": 0.175,
+      "features_s": 0.197,
+      "finalize_s": 0.024,
+      "serialize_s": 0.001,
+      "solve_s": 0.397,
+      "page_wall_s": 3.915,
+      "page_total_with_detect_s": 3.915
+    }
+  },
+  "summary": {
+    "page_total_s_min": 3.915,
+    "page_total_s_median": 4.373,
+    "page_total_s_max": 4.83,
+    "page_total_s_sum": 8.745,
+    "detect_s_median": 3.803,
+    "detect_s_max": 4.11,
+    "solve_s_median": 0.546,
+    "solve_s_max": 0.696,
+    "pages_under_60s": 2
+  }
+}

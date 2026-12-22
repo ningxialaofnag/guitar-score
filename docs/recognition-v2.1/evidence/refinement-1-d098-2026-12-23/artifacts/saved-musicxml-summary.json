@@ -1,0 +1,47 @@
+[
+  {
+    "file": "mx-book-ecb663a88b1ba20a.musicxml",
+    "sha256": "f9351c0b553e523804f4b95ef2372b6563c7b4c4c47cf5deb49dd6b039050476",
+    "bytes": 32449,
+    "parts": 1,
+    "measures": 37,
+    "notes_total": 148,
+    "pitched": 147,
+    "rests": 1,
+    "page_layouts": 0,
+    "scaling": {
+      "millimeters": null,
+      "tenths": null
+    }
+  },
+  {
+    "file": "rqp-ecb663a88b1ba20a-0.musicxml",
+    "sha256": "fc7e92a66710e725e08cf7c9e73c8e4fb29eb86d0e0510da6ef8db9f64c2e70d",
+    "bytes": 16164,
+    "parts": 1,
+    "measures": 18,
+    "notes_total": 72,
+    "pitched": 72,
+    "rests": 0,
+    "page_layouts": 0,
+    "scaling": {
+      "millimeters": null,
+      "tenths": null
+    }
+  },
+  {
+    "file": "rqp-ecb663a88b1ba20a-1.musicxml",
+    "sha256": "74e7d2693269e8a3f973776d595d0db1a47001142ca548275fb9e8ae666c9436",
+    "bytes": 16938,
+    "parts": 1,
+    "measures": 19,
+    "notes_total": 76,
+    "pitched": 75,
+    "rests": 1,
+    "page_layouts": 0,
+    "scaling": {
+      "millimeters": null,
+      "tenths": null
+    }
+  }
+]

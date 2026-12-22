@@ -1,0 +1,8 @@
+p000 p000-s01 FAIL ValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]
+p000 p000-s02 FAIL ValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]
+p000 p000-s03 FAIL ValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]
+p000 p000-s04 FAIL ValueError: cannot find five regularly spaced staff lines; hint=20.999908, long-dark-row centers=[129.5]
+p001 p001-s01 FAIL ValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]
+p001 p001-s02 FAIL ValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]
+p001 p001-s03 FAIL ValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]
+p001 p001-s04 FAIL ValueError: cannot find five regularly spaced staff lines; hint=20.999908, long-dark-row centers=[129.5]

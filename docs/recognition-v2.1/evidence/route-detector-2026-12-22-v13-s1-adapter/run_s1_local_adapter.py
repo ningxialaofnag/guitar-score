@@ -124,33 +124,59 @@ def find_five_staff_lines(gray: np.ndarray, spacing_hint: float) -> tuple[float,
     can also span a row, so accept a five-row combination only when its mean
     gap is close to the manifest lineSpacingPx; this failed for a naive
     top-five pick on p000-s04, which shifted every pitch by four semitones.
+
+    S1 adds a horizontal page/clef indent before the staff starts.  On pages
+    rasterized at the local detector's 2380px width that indent is a larger
+    share of the crop than on the original 4885px research crops, so even a
+    real staff line can cover slightly less than 95% of the whole crop.  The
+    strict full-width threshold remains the primary rule.  Only when it yields
+    no five-line grid, and the strongest row still spans at least 90% of the
+    crop, also admit rows close to that strongest band.  The spacing/fit gates
+    below still decide whether those rows are a staff.
     """
     h, w = gray.shape
     row_dark = (gray < 160).sum(axis=1).astype(np.float64) / float(w)
-    strong = np.where(row_dark > 0.95)[0]
-    groups: list[list[int]] = []
-    for y in strong:
-        if groups and y - groups[-1][-1] <= 1:
-            groups[-1].append(int(y))
-        else:
-            groups.append([int(y)])
-    centers = [float(np.mean(g)) for g in groups]
-    candidates = []
-    for c in itertools.combinations(centers, 5):
-        gaps = [c[i + 1] - c[i] for i in range(4)]
-        mean_gap = sum(gaps) / 4.0
-        score = (
-            sum(abs(g - spacing_hint) for g in gaps)
-            + abs(mean_gap - spacing_hint) * 4.0
-        )
-        if abs(mean_gap - spacing_hint) <= 2.5 and max(abs(g - spacing_hint) for g in gaps) <= 7.0:
-            candidates.append((score, c))
-    if not candidates:
+
+    def dark_band_centers(threshold: float) -> list[float]:
+        strong = np.where(row_dark > threshold)[0]
+        groups: list[list[int]] = []
+        for y in strong:
+            if groups and y - groups[-1][-1] <= 1:
+                groups[-1].append(int(y))
+            else:
+                groups.append([int(y)])
+        return [float(np.mean(g)) for g in groups]
+
+    def best_grid(centers: list[float]) -> tuple[float, tuple[float, ...]] | None:
+        candidates = []
+        for c in itertools.combinations(centers, 5):
+            gaps = [c[i + 1] - c[i] for i in range(4)]
+            mean_gap = sum(gaps) / 4.0
+            score = (
+                sum(abs(g - spacing_hint) for g in gaps)
+                + abs(mean_gap - spacing_hint) * 4.0
+            )
+            if abs(mean_gap - spacing_hint) <= 2.5 and max(abs(g - spacing_hint) for g in gaps) <= 7.0:
+                candidates.append((score, c))
+        return min(candidates, key=lambda item: item[0]) if candidates else None
+
+    centers = dark_band_centers(0.95)
+    fitted = best_grid(centers)
+    if fitted is None:
+        strongest = float(row_dark.max()) if row_dark.size else 0.0
+        if strongest >= 0.90:
+            # Close to the strongest long-dark row, but never admit a page whose
+            # best row covers less than 90% of the crop.
+            adaptive = max(0.90, strongest * 0.965)
+            if adaptive < 0.95:
+                centers = dark_band_centers(adaptive)
+                fitted = best_grid(centers)
+    if fitted is None:
         raise ValueError(
             f"cannot find five regularly spaced staff lines; hint={spacing_hint}, "
             f"long-dark-row centers={centers}"
         )
-    score, best = min(candidates, key=lambda item: item[0])
+    score, best = fitted
     if score > 24.0:
         raise ValueError(f"staff-line grid fit too poor: score={score:.2f}, centers={best}")
     return round(best[0], 3), round(best[-1], 3)
