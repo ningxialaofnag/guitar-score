@@ -1,0 +1,158 @@
+{
+  "schema": "guitar-score-first-unified-audit/segment-1",
+  "date": "2026-12-22",
+  "plan": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md",
+  "phase": "第一次统一审计（只检查、集中登记；不改产品、不修缺陷）",
+  "device": {
+    "name": "GuitarScore-FirstAudit",
+    "model": "iPad Pro 13-inch (M5) 16GB",
+    "os": "iOS 26.5 (23F77)",
+    "udid": "3836F8CB-1FF4-4816-8686-8AD425552C56"
+  },
+  "app": {
+    "path": "ios/build/GuitarScore-debug.app",
+    "source_commit": "a8c42d86",
+    "executable_bytes": 122925664,
+    "executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f"
+  },
+  "recognition_host": {
+    "protocol_version": "local-recognition-host/1.0",
+    "base_url": "http://127.0.0.1:18788",
+    "model_id": "copisteria/copista-28m+v12-geometry",
+    "model_version": "v12"
+  },
+  "tests": [
+    {
+      "path": "A-P01",
+      "name": "R158UnifiedAP01Tests.testR158AP01FirstRunStartAddMenuHelpAndPersistence",
+      "status": "passed",
+      "seconds": 40.283
+    },
+    {
+      "path": "A-P02",
+      "name": "R158UnifiedAP02Tests.testR158AP02ImportMusicXMLCancelThenValidReaderBackAndRelaunch",
+      "status": "passed",
+      "seconds": 75.386
+    },
+    {
+      "path": "A-P02",
+      "name": "R158UnifiedAP02Tests.testR158AP02MalformedAndTruncatedErrorsThenRetryCancelKeepLibrary",
+      "status": "passed",
+      "seconds": 41.698
+    }
+  ],
+  "summary": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "seconds": 157.367,
+    "screenshots": 17,
+    "unique_screenshot_sha256": 15,
+    "new_product_defects": 0
+  },
+  "harness_note": "A-P02 首次重跑在全新模拟器的 Files「最近项目」空页上找不到夹具（旧测试未点侧栏「我的 iPad」）；补测试的侧栏导航后同一产品包原断言通过，属于测试夹具导航适配，不是产品缺陷。第一次失败日志未作为产品结果/缺陷依据。",
+  "screenshots": [
+    {
+      "path": "screens/ap01-01-first-run-welcome.png",
+      "bytes": 286785,
+      "sha256": "811637e9d71fceeb12d18e3774b0b575456ef58a8b90ef4e768ffa3ee4eae824"
+    },
+    {
+      "path": "screens/ap01-02-empty-library.png",
+      "bytes": 135836,
+      "sha256": "12ccbba358779b98b69169e669194eda3d8fc13daa4ca3a53bda282897ce3426"
+    },
+    {
+      "path": "screens/ap01-03-add-menu.png",
+      "bytes": 226936,
+      "sha256": "bd2fc9af3de75a5d4b5b458cafcdcf5534eab67fcbfa4957cb4b14b05e467660"
+    },
+    {
+      "path": "screens/ap01-04-relaunch-empty.png",
+      "bytes": 135836,
+      "sha256": "12ccbba358779b98b69169e669194eda3d8fc13daa4ca3a53bda282897ce3426"
+    },
+    {
+      "path": "screens/ap01-05-settings-help-entry.png",
+      "bytes": 396433,
+      "sha256": "8cc603b6ffef58264b1424b59fbf561a7861d4de96515a1861b0522744af592d"
+    },
+    {
+      "path": "screens/ap01-06-help-revisited.png",
+      "bytes": 283456,
+      "sha256": "934bb7df07b8ee01f476e07b68512e7a4193b5e2e0df63bc4295c3c6718658d7"
+    },
+    {
+      "path": "screens/ap01-07-back-to-settings.png",
+      "bytes": 396433,
+      "sha256": "8cc603b6ffef58264b1424b59fbf561a7861d4de96515a1861b0522744af592d"
+    },
+    {
+      "path": "screens/ap02-01-system-picker.png",
+      "bytes": 339712,
+      "sha256": "bf1588c2f6a05667fcaa7a71bd452f20b424d4ee4d480764b7efaf4d5fcde2b9"
+    },
+    {
+      "path": "screens/ap02-02-after-cancel.png",
+      "bytes": 135397,
+      "sha256": "046daceee08f33380d68da6bb453d3e3d7cbdc47d58bcbba4c4cf112f855bfbb"
+    },
+    {
+      "path": "screens/ap02-03-valid-opens-reader.png",
+      "bytes": 243220,
+      "sha256": "e12dda1547731a827e571e89c6b59942c7383363a8cd173625b8325bd83680fd"
+    },
+    {
+      "path": "screens/ap02-04-library-new-card.png",
+      "bytes": 171332,
+      "sha256": "e17c9c44eb79ae1a3cf31f044d778ac41233dd1bf08977259508f8553816d214"
+    },
+    {
+      "path": "screens/ap02-05-relaunch-card.png",
+      "bytes": 171324,
+      "sha256": "fd81a04e6d9579a56267f227b43ed44df4932f92d19163e1d4a17d2cbaa21bb2"
+    },
+    {
+      "path": "screens/ap02-06-relaunch-reader.png",
+      "bytes": 243232,
+      "sha256": "2d2da040a202b65d8cc5c59b957fa6d536a0c6f27849188afa5080d9ecbbd69b"
+    },
+    {
+      "path": "screens/ap02-07-malformed-error.png",
+      "bytes": 221870,
+      "sha256": "474b53dd584eef486535d17dbb564cec4b5e281c05409044254ed025860d43b6"
+    },
+    {
+      "path": "screens/ap02-08-retry-picker.png",
+      "bytes": 367311,
+      "sha256": "e837595385964087077325f87e9bbf08063e47a615451aa7521e62d76ac252e7"
+    },
+    {
+      "path": "screens/ap02-09-truncated-error.png",
+      "bytes": 208838,
+      "sha256": "9a0dea275df134eae90d6869c740a665fb68095d80d38872e440207502922e1c"
+    },
+    {
+      "path": "screens/ap02-10-library-unchanged-after-failures.png",
+      "bytes": 171340,
+      "sha256": "b57b9f8217392cacf80710ed72a9b097153a63d91641b2b377db76d297100b48"
+    }
+  ],
+  "logs": [
+    {
+      "path": "logs/ap01-pass.log",
+      "bytes": 164637,
+      "sha256": "d4bb9b1ef44c3d5c411334c41550f179747fb9fd1c16aa499360f2266fa10f3d"
+    },
+    {
+      "path": "logs/ap02a-pass.log",
+      "bytes": 49498,
+      "sha256": "bc488e532dc52398d5457868caaaffce4bcfef7b9cb1c7977e94af91d6b904b8"
+    },
+    {
+      "path": "logs/ap02b-pass.log",
+      "bytes": 14648,
+      "sha256": "98a8c767d636c379e6b60b8ec93dde45991f0ab5a14698caf7d09cfdabef0a4e"
+    }
+  ]
+}
