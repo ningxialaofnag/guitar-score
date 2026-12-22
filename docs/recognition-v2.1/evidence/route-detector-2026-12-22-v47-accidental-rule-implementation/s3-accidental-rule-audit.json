@@ -1,0 +1,205 @@
+{
+  "schema": "guitar-score.recognition.v47.accidental-rule-implementation-audit/1",
+  "date": "2026-12-22",
+  "scope": "Read-only audit of real v45 outputs plus temp-copy counterfactuals; not a new blind test or product acceptance.",
+  "input": {
+    "v45_summary": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v45-accidental-observations-producer/real-run-summary.json",
+    "result_file_hashes": {
+      "p001-s01.json": "e946bcfe4b1c223e920df88b69e3a23fc3e5fefa768c7212347408bc9447c1af",
+      "p001-s02.json": "57f576b4cbd5fde94f4df574e874e4dc0b78a0a14e484847b7c3187d2240f4a2",
+      "p001-s03.json": "e945d7e99d55f8e0f7019cf7eebcb0d22e18a6fb99e2fd44348c62a6afd4eed3",
+      "p001-s04.json": "1948d6544d4881f6ed456dffc0fc88e026386e0e558ba834089d8c5191fe0eba"
+    },
+    "hash_matches_v45_summary": true,
+    "originals_unchanged_after_audit": true
+  },
+  "unmodified_real_outputs_through_current_kmp": {
+    "strict_parsed_and_validated": 4,
+    "repeat_harness_stdout_identical": true,
+    "total": 14,
+    "by_code": {
+      "R-04": 14
+    },
+    "r04_total": 14,
+    "new_accidental_observation_rule": 0,
+    "legacy_r04_without_observation_marker": 14,
+    "per_system": [
+      {
+        "system_id": "p001-s01",
+        "violations": 3,
+        "new_rule": 0
+      },
+      {
+        "system_id": "p001-s02",
+        "violations": 7,
+        "new_rule": 0
+      },
+      {
+        "system_id": "p001-s03",
+        "violations": 4,
+        "new_rule": 0
+      },
+      {
+        "system_id": "p001-s04",
+        "violations": 0,
+        "new_rule": 0
+      }
+    ]
+  },
+  "real_observations": {
+    "count": 5,
+    "all_single_reference": true,
+    "all_sharp": true,
+    "items": [
+      {
+        "system_id": "p001-s01",
+        "id": "obs-accidental-001",
+        "glyph": "sharp",
+        "event_ids": [
+          "n002"
+        ]
+      },
+      {
+        "system_id": "p001-s01",
+        "id": "obs-accidental-002",
+        "glyph": "sharp",
+        "event_ids": [
+          "n020"
+        ]
+      },
+      {
+        "system_id": "p001-s02",
+        "id": "obs-accidental-001",
+        "glyph": "sharp",
+        "event_ids": [
+          "n001"
+        ]
+      },
+      {
+        "system_id": "p001-s02",
+        "id": "obs-accidental-002",
+        "glyph": "sharp",
+        "event_ids": [
+          "n063"
+        ]
+      },
+      {
+        "system_id": "p001-s03",
+        "id": "obs-accidental-001",
+        "glyph": "sharp",
+        "event_ids": [
+          "n021"
+        ]
+      }
+    ]
+  },
+  "counterfactual_temp_copies_only": {
+    "description": "Change one directly referenced note alter from 1 to 0 in a temp JSON; originals remain hash-identical.",
+    "repeat_harness_stdout_identical": true,
+    "total_observations_mutated": 5,
+    "caught_by_exactly_one_matching_rule_violation": 5,
+    "results": [
+      {
+        "system_id": "p001-s01",
+        "observation_id": "obs-accidental-001",
+        "event_id": "n002",
+        "mutation_applied_to_temp_copy_only": "alter 1 -> 0",
+        "new_rule_violation_count": 1,
+        "matching_observation_target_violation_count": 1,
+        "matched_violations": [
+          {
+            "id": "v-p001-s01-5",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "expected": "1",
+            "actual": "0",
+            "details": "rule=accidental_observation_consistency; observation=obs-accidental-001; glyph=sharp; target_event=n002; step=D; octave=4; observation_bbox=[0.172647, 0.404104, 0.178613, 0.525373]; target_bbox=[0.18084, 0.442164, 0.187437, 0.487687]; line_bbox=[0.18084, 0.442164, 0.187437, 0.487687]"
+          }
+        ]
+      },
+      {
+        "system_id": "p001-s01",
+        "observation_id": "obs-accidental-002",
+        "event_id": "n020",
+        "mutation_applied_to_temp_copy_only": "alter 1 -> 0",
+        "new_rule_violation_count": 1,
+        "matching_observation_target_violation_count": 1,
+        "matched_violations": [
+          {
+            "id": "v-p001-s01-5",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "expected": "1",
+            "actual": "0",
+            "details": "rule=accidental_observation_consistency; observation=obs-accidental-002; glyph=sharp; target_event=n020; step=D; octave=4; observation_bbox=[0.423908, 0.402239, 0.430042, 0.522388]; target_bbox=[0.431975, 0.444403, 0.438235, 0.486567]; line_bbox=[0.431975, 0.444403, 0.438235, 0.486567]"
+          }
+        ]
+      },
+      {
+        "system_id": "p001-s02",
+        "observation_id": "obs-accidental-001",
+        "event_id": "n001",
+        "mutation_applied_to_temp_copy_only": "alter 1 -> 0",
+        "new_rule_violation_count": 1,
+        "matching_observation_target_violation_count": 1,
+        "matched_violations": [
+          {
+            "id": "v-p001-s02-4",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "expected": "1",
+            "actual": "0",
+            "details": "rule=accidental_observation_consistency; observation=obs-accidental-001; glyph=sharp; target_event=n001; step=C; octave=4; observation_bbox=[0.067815, 0.461638, 0.07416, 0.59181]; target_bbox=[0.076176, 0.502586, 0.081891, 0.550862]; line_bbox=[0.076176, 0.502586, 0.081891, 0.550862]"
+          }
+        ]
+      },
+      {
+        "system_id": "p001-s02",
+        "observation_id": "obs-accidental-002",
+        "event_id": "n063",
+        "mutation_applied_to_temp_copy_only": "alter 1 -> 0",
+        "new_rule_violation_count": 1,
+        "matching_observation_target_violation_count": 1,
+        "matched_violations": [
+          {
+            "id": "v-p001-s02-8",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "expected": "1",
+            "actual": "0",
+            "details": "rule=accidental_observation_consistency; observation=obs-accidental-002; glyph=sharp; target_event=n063; step=G; octave=3; observation_bbox=[0.808613, 0.546983, 0.81479, 0.684052]; target_bbox=[0.816975, 0.594397, 0.822605, 0.64181]; line_bbox=[0.816975, 0.594397, 0.822605, 0.64181]"
+          }
+        ]
+      },
+      {
+        "system_id": "p001-s03",
+        "observation_id": "obs-accidental-001",
+        "event_id": "n021",
+        "mutation_applied_to_temp_copy_only": "alter 1 -> 0",
+        "new_rule_violation_count": 1,
+        "matching_observation_target_violation_count": 1,
+        "matched_violations": [
+          {
+            "id": "v-p001-s03-4",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "expected": "1",
+            "actual": "0",
+            "details": "rule=accidental_observation_consistency; observation=obs-accidental-001; glyph=sharp; target_event=n021; step=C; octave=4; observation_bbox=[0.353277, 0.473109, 0.359538, 0.601681]; target_bbox=[0.361345, 0.518067, 0.367227, 0.564706]; line_bbox=[0.361345, 0.518067, 0.367227, 0.564706]"
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "The 4 p001 systems / 5 observations are previously seen research fixtures; this is execution evidence, not a new blind score.",
+    "The counterfactuals are temp-copy test mutations, not recognized results and not written to evidence/LineResult outputs.",
+    "The rule proves pointwise field consistency only; it does not prove detector correctness, K1-K6 or product readiness.",
+    "Existing 14 R-04 results on unmodified outputs remain synthetic one-measure scope artifacts; the new rule does not suppress them."
+  ]
+}
