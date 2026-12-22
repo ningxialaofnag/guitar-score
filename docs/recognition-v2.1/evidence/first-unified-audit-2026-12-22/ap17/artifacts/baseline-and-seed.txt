@@ -1,0 +1,11 @@
+Seed source: /private/tmp/r202-start (read-only source)
+Documents files: 364; originals PDF: 51; mx-book: 51; rqp: 219; link rows: 219; Library files: 309
+Baseline plist bytes: 1414
+Baseline plist SHA-256: 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+Data container: /Users/kevin/Library/Developer/CoreSimulator/Devices/7592A31D-74D2-4412-ABED-B592E0973171/data/Containers/Data/Application/975C1928-041B-41E6-A389-C987A4CC99C2
+After final reset: Documents files 364; originals PDF 51; mx-book 51; rqp 219; link rows 219; Library 309
+After final reset plist SHA-256: 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+After final reset Documents diff to seed: 0 lines
+Every test starts from reset_seed.sh copy of the 51-book baseline; B and C additionally grant microphone privacy before launch.
+A-P17 harness copied from the prior AP17/R201 test and adapted only for this audit environment: current Xcode host, robust search-field keyboard focus, class/print/screenshot names. Assertions and product flow are unchanged.
+No product source/model/threshold changed.

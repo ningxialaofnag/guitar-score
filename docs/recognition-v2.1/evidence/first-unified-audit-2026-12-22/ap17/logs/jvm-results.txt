@@ -1,0 +1,14 @@
+JVM targeted re-run with JAVA_HOME=/Users/kevin/tools/jdk-21.0.2.jdk/Contents/Home; both Gradle commands BUILD SUCCESSFUL.
+
+| 测试套件 | tests | failures+errors | skipped | time(s) |
+|---|---:|---:|---:|---:|
+| PracticeControllerFailureTest[jvm] | 3 | 0 | 0 | 0.019 |
+| PracticeEndToEndTest[jvm] | 6 | 0 | 0 | 0.178 |
+| PracticeTranscriptionTest[jvm] | 3 | 0 | 0 | 0.031 |
+| WavFixtureTest[jvm] | 2 | 0 | 0 | 0.017 |
+| CalibratorReportTest[jvm] | 12 | 0 | 0 | 0.057 |
+| CalibratorTest[jvm] | 20 | 0 | 0 | 0.048 |
+| PracticeSessionTest[jvm] | 5 | 0 | 0 | 0.01 |
+
+Total: 51 tests, 0 failures/errors, 0 skipped.
+Key coverage: practice 12/0, WavFixture 2/0, CalibratorReport 12/0, CalibratorTest 20/0, PracticeSessionTest 5/0; low-confidence/insufficient evidence is undetermined, excluded from accuracy denominator, not an error type.

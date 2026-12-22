@@ -1,0 +1,8 @@
+Host verification after AP17 runs
+A after: Documents files 364; diff -qr against /private/tmp/r202-start/Documents 0 lines; plist SHA-256 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49.
+B after: Documents files 364; diff -qr 0 lines; plist SHA-256 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49.
+C after: Documents files 367 = baseline 364 + fixture r157-scale.musicxml + fixture R157_practice_scale.wav + new mx-c9b81af2f7d12b1dcf1a3d716903a44f.musicxml. New file 2919 B SHA-256 f833a17e07c50ec61c32223f8f7a4108f8086b0a9ad042bfa636564f53b949a6; cmp to /private/tmp/r173-saved-transcription.musicxml identical. C-after plist SHA-256 769d3112d79ec68e93cf3f9731bd323a24b9b1314e66f76fea9a96234d7ef9e0 (the test opened the new transcription/last position); final reset restores baseline.
+C rerun: passed 106.295 s; saved score copied before reset to artifacts/mx-c9b81af2f7d12b1dcf1a3d716903a44f.musicxml; SHA-256 f833a17e...; cmp identical to R173 saved transcription.
+Final reset after C rerun (RESET_MIC=1): Documents 364 files; originals PDF 51; mx-book 51; rqp 219; link rows 219; Library 309; diff -qr 0 lines; plist SHA-256 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49; Documents permission 0o755.
+App executable after tests: 122925664 B SHA-256 789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f (unchanged from sealed M5).
+Product source changed by this audit: none.

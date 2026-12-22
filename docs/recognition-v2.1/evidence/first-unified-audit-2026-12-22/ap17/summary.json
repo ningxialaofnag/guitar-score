@@ -1,0 +1,283 @@
+{
+  "segment": "第一次统一审计 A-P17 演奏模式 / 实时校准 / 转谱",
+  "date": "2026-12-23",
+  "result": "pass",
+  "app": "ios/build/GuitarScore-debug.app",
+  "appVersion": "0.2.0 (20261219)",
+  "appSha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "device": {
+    "name": "GuitarScore-FirstAudit-AP17",
+    "udid": "7592A31D-74D2-4412-ABED-B592E0973171",
+    "type": "iPad Pro 13-inch (M5) 16GB",
+    "runtime": "iOS 26.5 (23F77)",
+    "orientation": "portrait",
+    "appearance": "light"
+  },
+  "seed": {
+    "source": "/private/tmp/r202-start",
+    "documentsFiles": 364,
+    "originalPdfs": 51,
+    "mxBooks": 51,
+    "proofPages": 219,
+    "links": 219,
+    "plistSha256": "31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49"
+  },
+  "tests": [
+    {
+      "id": "A",
+      "test": "testAP17A_PerformanceEntryExitLockAndNoPersistence",
+      "status": "passed",
+      "durationSeconds": 134.177,
+      "screenshots": 9,
+      "coverage": "演奏模式暂停2秒不动→下一行只进第2行→锁定点谱不翻/长按解锁仍第2行→继续自动第3行→退出回第5/11页→重进/杀进程重开第1行"
+    },
+    {
+      "id": "B",
+      "test": "testAP17B_PracticeStrictnessNoInputFailureAndReset",
+      "status": "passed",
+      "durationSeconds": 124.531,
+      "screenshots": 9,
+      "coverage": "第5页起802音、三档阈值全列、宽松跨读屏/重开保留并回标准；已授权无输入白话失败+重试，不显正在听/本次结果；重试同错、收起回第5页、再进未开始"
+    },
+    {
+      "id": "C",
+      "test": "testAP17C_FixtureRealtimeReportAndTranscriptionSave",
+      "status": "passed",
+      "durationSeconds": 113.358,
+      "screenshots": 11,
+      "coverage": "受控WAV经公共采集8音实时判定→100%只读报告（无textFields/textViews）→保存2小节/8音回执+人工校对提示→曲库新卡/重开→不带夹具普通重启仍在再打开"
+    }
+  ],
+  "totalDurationSeconds": 372.066,
+  "failures": 0,
+  "screenshots": 29,
+  "uniqueScreenshotSha256": 20,
+  "screenshotDimensions": [
+    [
+      2064,
+      2752
+    ]
+  ],
+  "newDefects": [],
+  "existingObservedNotFixed": [
+    "D-096：第5页《爱的罗曼史》的实时校准底座仍显示「9 个音暂时排不出指法，其余音已生成六线谱」，不阻断 A-P17，不另编号。"
+  ],
+  "oldObservationNotReRecorded": "旧门 D 观察再现：已授权但无输入失败时仍同时显示「已判 0 音」；错误状态与白话原因清楚、无「本次结果」、不伪报成绩。按 R148/R201 旧记录规则不重抄，不进入新增缺陷。",
+  "boundaries": [
+    "仅浅色竖屏 iPad Pro 13-inch (M5) 模拟器；未在真机验证触控/麦克风/性能。",
+    "实时校准真实设备麦克风输入未验证：授予权限后模拟器无输入，只验证诚实错误；C 的 WAV 是合成受控输入，走同一公共采集/判定/报告/转谱管线，不等于真机声学或尼龙弦判准。",
+    "界面报告只验证读取，未在报告上编辑音符；「无法判定不计分母」由定向 JVM 覆盖，界面本轮为未判定 0 音，不声称界面生成了无法判定。",
+    "未重测识别 >99%/≤10 秒硬指标，不宣称达成；本轮无产品源码改动。"
+  ],
+  "notes": [
+    "A/B/C 各自从同一 51 本基线硬恢复，B/C 启动前授予麦克风权限；测试后最终恢复基线并 reset 麦克风权限。",
+    "A 后/B 后 Documents 0 差异、plist 与基线同哈希；C 后仅比基线多 2 个同字节夹具与 1 份新转谱。",
+    "C 首跑 113.358 s，复跑 106.295 s，0 失败，保存出的 2,919 B MusicXML 与 R173 原保存产物逐字节相同；以复跑产物归档。",
+    "测试用 R157 口径既存旧断言与流程，只适配当前 Xcode/搜索框焦点与命名；不改产品、不改期望。"
+  ],
+  "screenshotsList": [
+    {
+      "file": "ap17-fixture-library-transcription.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "75594450fc1ac0a81715b389888611f0e33fb849d592c2ef778160e61dc6ce11",
+      "bytes": 137365
+    },
+    {
+      "file": "ap17-fixture-library.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f416f8cce03700cace147b893d5ef258c1b0fc9d28789d27f903bc08fc149824",
+      "bytes": 137476
+    },
+    {
+      "file": "ap17-fixture-listening.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "40f8e2840b0aefc66ae3f327bcbf7b252fc911e33de12dbfda941a6f34784536",
+      "bytes": 195765
+    },
+    {
+      "file": "ap17-fixture-live-eight.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f88fac64e7c8a641236df7eba0f3893216ad13a1cf137c538b525ea669982207",
+      "bytes": 197331
+    },
+    {
+      "file": "ap17-fixture-open-saved-reader.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "5712426f511a5d8bd7bf7f25de0c8d474bca719df0e3a13b62bf1885810d58d9",
+      "bytes": 136421
+    },
+    {
+      "file": "ap17-fixture-practice-idle.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ff73d63ca9d14d73b5f5345ce5afd605eb8880fc51498f93a6c7f606edfdbf13",
+      "bytes": 195080
+    },
+    {
+      "file": "ap17-fixture-reader.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "04deae3d4547ffd4167950cf75b508a5f495c2b0300af3202b6d9961206706d4",
+      "bytes": 132579
+    },
+    {
+      "file": "ap17-fixture-relaunch-library-saved.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "75594450fc1ac0a81715b389888611f0e33fb849d592c2ef778160e61dc6ce11",
+      "bytes": 137365
+    },
+    {
+      "file": "ap17-fixture-relaunch-open-saved.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "5712426f511a5d8bd7bf7f25de0c8d474bca719df0e3a13b62bf1885810d58d9",
+      "bytes": 136421
+    },
+    {
+      "file": "ap17-fixture-report.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "609b0e0b6335d18b373514c881524ecfe945b19d98a050e78fb8665418b7fb4d",
+      "bytes": 271323
+    },
+    {
+      "file": "ap17-fixture-transcription-saved.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "fe471b3c43b974c7666fc73c6134716b5cb450c9d4ea61c2f49599bd438f087c",
+      "bytes": 302291
+    },
+    {
+      "file": "ap17-performance-auto-advanced.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2a1f29c80a73bebbe9c7fd2719fd264d7758ee3cf8df02aad34bb6c82fea2fda",
+      "bytes": 297297
+    },
+    {
+      "file": "ap17-performance-entry.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "00ab46690796d862af07df81040177742d5dbcecdee4a4bed256cbf6aea9a7cb",
+      "bytes": 236760
+    },
+    {
+      "file": "ap17-performance-exit-reader.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "84d47342d074f7f37475a8b75c9c26353043f22b314f91c97cf4917e2b30358e",
+      "bytes": 248968
+    },
+    {
+      "file": "ap17-performance-locked.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "af6e1e597e1746c4895f06d564e39c31b179562e5cfd9104962a91f51769098a",
+      "bytes": 240370
+    },
+    {
+      "file": "ap17-performance-next-row-paused.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2f2e39826941324339404615ca81cce6c9dac040329888abfed3ec93f95be9fd",
+      "bytes": 269979
+    },
+    {
+      "file": "ap17-performance-paused.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e48c7c9e7cd92801acc0b33259401d18797c08ee56730563c680fdfabf00ab04",
+      "bytes": 237712
+    },
+    {
+      "file": "ap17-performance-reenter-row-1.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "00ab46690796d862af07df81040177742d5dbcecdee4a4bed256cbf6aea9a7cb",
+      "bytes": 236760
+    },
+    {
+      "file": "ap17-performance-relaunch-row-1.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "00ab46690796d862af07df81040177742d5dbcecdee4a4bed256cbf6aea9a7cb",
+      "bytes": 236760
+    },
+    {
+      "file": "ap17-performance-unlocked-same-row.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2f2e39826941324339404615ca81cce6c9dac040329888abfed3ec93f95be9fd",
+      "bytes": 269979
+    },
+    {
+      "file": "ap17-practice-collapse-reader.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "84d47342d074f7f37475a8b75c9c26353043f22b314f91c97cf4917e2b30358e",
+      "bytes": 248968
+    },
+    {
+      "file": "ap17-practice-idle.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ad408e9e9c1f01889aeee38de724b1c3865ac71b1ca3daea881ddf8f8eaed0d7",
+      "bytes": 289187
+    },
+    {
+      "file": "ap17-practice-lenient-selected.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e80a5f7644d70ac82e88383c6eb04564dfe805bb53df55d6f33eef159877e69a",
+      "bytes": 289445
+    },
+    {
+      "file": "ap17-practice-no-audio-error.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "6ef36c82b33d5e11ddce17c811b42fbd4fb62266730e9b520855f96b986a5d76",
+      "bytes": 301304
+    },
+    {
+      "file": "ap17-practice-relaunch-lenient.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e80a5f7644d70ac82e88383c6eb04564dfe805bb53df55d6f33eef159877e69a",
+      "bytes": 289445
+    },
+    {
+      "file": "ap17-practice-retry-still-no-audio.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "6ef36c82b33d5e11ddce17c811b42fbd4fb62266730e9b520855f96b986a5d76",
+      "bytes": 301304
+    },
+    {
+      "file": "ap17-practice-standard-restored.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ad408e9e9c1f01889aeee38de724b1c3865ac71b1ca3daea881ddf8f8eaed0d7",
+      "bytes": 289187
+    },
+    {
+      "file": "ap17-practice-strictness-expanded-before-lenient.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "afe7e183574f4599b89007bfd5a93413d03027d14979241d1987fbef7c99a5c8",
+      "bytes": 361557
+    },
+    {
+      "file": "ap17-practice-strictness-expanded-before-standard.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "82699364b961c4c87d691c4d69634c05af9b20fa25dccda9e0138fd1567ed87f",
+      "bytes": 361848
+    }
+  ]
+}

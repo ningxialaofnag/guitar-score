@@ -1,0 +1,9 @@
+| XCUITest | 结果 | 实测秒 | 截图 | 覆盖 |
+|---|---|---:|---:|---|
+| `R232AP17AuditTests/testAP17A_PerformanceEntryExitLockAndNoPersistence` | 通过 | 134.177 | 9 | 演奏模式暂停2秒不动→下一行只进第2行→锁定点谱不翻/长按解锁仍第2行→继续自动第3行→退出回第5/11页→重进/杀进程重开第1行 |
+| `R232AP17AuditTests/testAP17B_PracticeStrictnessNoInputFailureAndReset` | 通过 | 124.531 | 9 | 第5页起802音、三档阈值全列、宽松跨读屏/重开保留并回标准；已授权无输入白话失败+重试，不显正在听/本次结果；重试同错、收起回第5页、再进未开始 |
+| `R232AP17AuditTests/testAP17C_FixtureRealtimeReportAndTranscriptionSave` | 通过 | 113.358 | 11 | 受控WAV经公共采集8音实时判定→100%只读报告（无textFields/textViews）→保存2小节/8音回执+人工校对提示→曲库新卡/重开→不带夹具普通重启仍在再打开 |
+
+- 3 个 XCUITest 全部通过：372.066 秒、0 失败。
+- C 复跑：`R232AP17AuditTests/testAP17C_FixtureRealtimeReportAndTranscriptionSave` 通过，106.295 秒、0 失败；保存产物 SHA-256 与首跑及 R173 逐字节相同。
+- 原始通过轮日志：`logs/ap17-A.log` / `logs/ap17-B.log` / `logs/ap17-C.log`；复跑 `logs/ap17-C-rerun.log`。

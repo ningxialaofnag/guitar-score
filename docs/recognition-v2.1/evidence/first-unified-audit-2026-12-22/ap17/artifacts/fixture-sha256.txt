@@ -1,0 +1,9 @@
+A-P17 synthetic input fixtures (copied from R157 controlled fixtures)
+r157-scale.musicxml 3327 bytes SHA-256 97fff6415e6d0c7bb43cccdf789c235d7c09c4d6520f3a31667edd17d2698
+R157_practice_scale.wav 630674 bytes SHA-256 070479b76b4afc8b9aab658bf35763716296b3dd52a4a53dc685b8ca8098b0df
+C fixture Documents files after copying: 366
+C saved score: Library/mx-c9b81af2f7d12b1dcf1a3d716903a44f.musicxml
+bytes: 2919
+sha256: f833a17e07c50ec61c32223f8f7a4108f8086b0a9ad042bfa636564f53b949a6
+Rerun produced the same bytes (cmp with /private/tmp/r173-saved-transcription.musicxml = identical).
+xmllint --noout: pass; parsed measures=2, notes=8 (4 quarters per measure), step/octave: C3 D3 E3 F3 G3 A3 B3 C4, each duration=480 type=quarter.

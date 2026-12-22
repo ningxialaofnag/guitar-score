@@ -1,0 +1,5 @@
+Relevant preferences read by host from App data plist
+com.guitarscore.practice.strictness = 'standard'
+com.guitarscore.reader.positions = 'GSP1\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4\n'
+com.guitarscore.library.recent = 'GSR1\nscore:mx-book-cae87de2864ec2ba\noriginal:cae87de2864ec2ba\n'
+all plist keys: com.guitarscore.annotation.ink, com.guitarscore.annotation.level, com.guitarscore.annotation.penWidth, com.guitarscore.appearance, com.guitarscore.fingering.edit.mx-book-cae87de2864ec2ba, com.guitarscore.keep.awake, com.guitarscore.library.recent, com.guitarscore.metronome.scores, com.guitarscore.metronome.spec, com.guitarscore.playback.loop, com.guitarscore.playback.loopMode, com.guitarscore.playback.speed, com.guitarscore.practice.strictness, com.guitarscore.reader.audioTracks, com.guitarscore.reader.bookmarks, com.guitarscore.reader.halfPageTurns, com.guitarscore.reader.positions, com.guitarscore.reader.zoomPreferences, com.guitarscore.tab.rhythm, com.guitarscore.translation.mode, com.guitarscore.tuner.preferences

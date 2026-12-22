@@ -1,0 +1,36 @@
+## A · 演奏模式
+log: ap17-A.log
+R232-AP17-PERF entry=第 1 / 81 行 · 含反复 · 自动推进中 exit=true
+R232-AP17-PERF unlock row=第 2 / 81 行 · 含反复 · 自动已暂停
+R232-AP17-PERF auto row=第 3 / 81 行 · 含反复 · 自动推进中
+R232-AP17-P17 PERFORMANCE DONE
+Test Case '-[AP17UITests.R232AP17AuditTests testAP17A_PerformanceEntryExitLockAndNoPersistence]' passed (134.177 seconds).
+
+## B · 实时校准严格度/无输入
+log: ap17-B.log
+R232-AP17-PRACTICE idle=判定严格度, 标准 ›, 只影响下一遍，不会重算已有成绩。点开比较三档。
+R232-AP17-PRACTICE buttons expanded: ["判定严格度, 标准 ›, 只影响下一遍，不会重算已有成绩。点开比较三档。", "严格, 稍有偏差就标出：节奏约 ±0.07 秒、音高 ±30 音分。适合已经弹熟、想抠细节的段落。", "标准, 已选, 默认档：节奏约 ±0.12 秒、音高 ±50 音分。适合大多数日常练习。", "宽松, 先放过小偏差：节奏约 ±0.19 秒、音高 ±80 音分。适合刚上手、还不稳定时。"]
+R232-AP17-PRACTICE buttons expanded: ["判定严格度, 宽松 ›, 只影响下一遍，不会重算已有成绩。点开比较三档。", "严格, 稍有偏差就标出：节奏约 ±0.07 秒、音高 ±30 音分。适合已经弹熟、想抠细节的段落。", "标准, 默认档：节奏约 ±0.12 秒、音高 ±50 音分。适合大多数日常练习。", "宽松, 已选, 先放过小偏差：节奏约 ±0.19 秒、音高 ±80 音分。适合刚上手、还不稳定时。"]
+R232-AP17-PRACTICE error labels: ["没有可用的麦克风输入。请检查系统的麦克风权限和音频输入后重试。"] / ["已判 0 音"]
+R232-AP17-P17 PRACTICE DONE
+Test Case '-[AP17UITests.R232AP17AuditTests testAP17B_PracticeStrictnessNoInputFailureAndReset]' passed (124.531 seconds).
+
+## C · WAV 夹具实时→报告→转谱
+log: ap17-C.log
+R232-AP17-P17 LIVE judged=已判 8 音 correct=["对 8 · 错 0 · 漏 0"] last=["最新判定：第 8 音 · 正确"]
+R232-AP17-P17 REPORT accuracy=["100%", "4 音 · 对 100%", "4 音 · 对 100%"] counts=["本次 8 音 · 多弹 0 音 · 未判定 0 音"] measures=["4 音 · 对 100%", "4 音 · 对 100%"]
+R232-AP17-P17 SAVED receipt=["已保存到乐谱：转谱：C 大调音阶练习（2 小节 / 8 个音）\n需要人工校对：拍速是按起音间隔估的（按起音间隔中位数估算），刻度可能成倍偏差"]
+R232-AP17-P17 LIBRARY saved=转谱：C 大调音阶练习, 未知作曲家
+R232-AP17-P17 SAVED READER page=第 1 / 1 页
+R232-AP17-P17 DONE
+Test Case '-[AP17UITests.R232AP17AuditTests testAP17C_FixtureRealtimeReportAndTranscriptionSave]' passed (113.358 seconds).
+
+## C 复跑 · 保存产物前
+log: ap17-C-rerun.log
+R232-AP17-P17 LIVE judged=已判 8 音 correct=["对 8 · 错 0 · 漏 0"] last=["最新判定：第 8 音 · 正确"]
+R232-AP17-P17 REPORT accuracy=["100%", "4 音 · 对 100%", "4 音 · 对 100%"] counts=["本次 8 音 · 多弹 0 音 · 未判定 0 音"] measures=["4 音 · 对 100%", "4 音 · 对 100%"]
+R232-AP17-P17 SAVED receipt=["已保存到乐谱：转谱：C 大调音阶练习（2 小节 / 8 个音）\n需要人工校对：拍速是按起音间隔估的（按起音间隔中位数估算），刻度可能成倍偏差"]
+R232-AP17-P17 LIBRARY saved=转谱：C 大调音阶练习, 未知作曲家
+R232-AP17-P17 SAVED READER page=第 1 / 1 页
+R232-AP17-P17 DONE
+Test Case '-[AP17UITests.R232AP17AuditTests testAP17C_FixtureRealtimeReportAndTranscriptionSave]' passed (106.295 seconds).
