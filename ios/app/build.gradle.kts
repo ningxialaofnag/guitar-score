@@ -62,6 +62,9 @@ kotlin {
             implementation(project(":core:theory"))
             // R213：产品识谱主链路改为可替换大模型，使用 :core:llmomr 程序化闭环。
             implementation(project(":core:llmomr"))
+            // V21-203 W-A：新的 S1 真实页输出适配器只调用纯 KMP :core:recognition；
+            // 尚未接入产品识别入口，旧 :core:llmomr 路径保持不变。
+            implementation(project(":core:recognition"))
             // T-0501：PCM 采集管线的公共部分（降噪/分块/电平）在 :core:audio。
             implementation(project(":core:audio"))
             implementation(compose.runtime)

@@ -1,8 +1,8 @@
 package com.guitarscore.tools.recognitioncli
 
 import com.guitarscore.core.recognition.PreprocessOutcome
-import com.guitarscore.core.recognition.contracts.BBox
 import com.guitarscore.core.recognition.contracts.PageManifest
+import com.guitarscore.core.recognition.page.PageManifestJson
 import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.preprocess.PreprocessConfig
 import com.guitarscore.core.recognition.preprocess.S1PagePreprocessor
@@ -20,7 +20,6 @@ import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 import kotlin.io.path.name
 import kotlin.io.path.readBytes
-import kotlin.math.roundToLong
 
 private data class CliArgs(
     val input: Path,
@@ -244,65 +243,8 @@ private fun summaryJson(pages: List<PageSummary>, root: Path): String = buildStr
 }
 
 object ManifestJson {
-    fun encode(m: PageManifest): String = buildString {
-        append("{\n")
-        append("  \"schema_version\": \"").append(m.schemaVersion).append("\",\n")
-        append("  \"page_index\": ").append(m.pageIndex).append(",\n")
-        append("  \"page_id\": \"").append(m.pageId).append("\",\n")
-        append("  \"preprocess_version\": \"").append(jsonEsc(m.preprocessVersion)).append("\",\n")
-        append("  \"render_dpi\": ").append(num(m.renderDpi)).append(",\n")
-        append("  \"source\": {\"file_hash\": \"").append(m.source.fileHash).append("\", \"width_px\": ")
-            .append(m.source.widthPx).append(", \"height_px\": ").append(m.source.heightPx)
-            .append(", \"dpi\": ").append(m.source.dpi?.let { num(it) } ?: "null").append("},\n")
-        append("  \"systems\": [")
-        m.systems.forEachIndexed { i, s ->
-            if (i > 0) append(',')
-            append("\n    {\"system_id\": \"").append(s.systemId).append("\", \"order\": ").append(s.order)
-            append(", \"bbox_in_page\": ").append(box(s.bboxInPage))
-            append(", \"crop_ref\": \"").append(jsonEsc(s.cropRef)).append("\"")
-            append(", \"crop_sha256\": \"").append(s.cropSha256).append("\"")
-            append(", \"crop_size_px\": [").append(s.cropSizePx.joinToString(", ")).append(']')
-            val t = s.transform
-            append(", \"transform\": {\"offset_x\": ").append(num(t.offsetX))
-                .append(", \"offset_y\": ").append(num(t.offsetY))
-                .append(", \"scale_x\": ").append(num(t.scaleX))
-                .append(", \"scale_y\": ").append(num(t.scaleY))
-                .append(", \"rotation_deg\": ").append(num(t.rotationDeg))
-                .append(", \"perspective\": ").append(t.perspective?.joinToString(prefix = "[", postfix = "]") { num(it) } ?: "null")
-                .append("}, \"line_spacing_px\": ").append(num(s.lineSpacingPx)).append("}")
-        }
-        if (m.systems.isNotEmpty()) append("\n  ")
-        append("],\n")
-        append("  \"no_staff\": ").append(m.noStaff).append(",\n")
-        append("  \"quality\": {\"status\": \"").append(m.quality.status).append("\", \"checks\": [")
-        m.quality.checks.forEachIndexed { i, c ->
-            if (i > 0) append(',')
-            append("\n    {\"name\": \"").append(jsonEsc(c.name)).append("\", \"status\": \"").append(c.status)
-                .append("\", \"actual\": ").append(nullable(c.actual)).append(", \"expected\": ")
-                .append(nullable(c.expected)).append(", \"message\": ").append(nullable(c.message)).append("}")
-        }
-        if (m.quality.checks.isNotEmpty()) append("\n  ")
-        append("]},\n")
-        append("  \"warnings\": [").append(m.warnings.joinToString(", ") { "\"" + jsonEsc(it) + "\"" }).append("],\n")
-        append("  \"stage_versions\": [")
-        m.stageVersions.forEachIndexed { i, s ->
-            if (i > 0) append(',')
-            append("\n    {\"name\": \"").append(jsonEsc(s.name)).append("\", \"version\": \"").append(jsonEsc(s.version))
-                .append("\", \"params_hash\": ").append(nullable(s.paramsHash)).append("}")
-        }
-        if (m.stageVersions.isNotEmpty()) append("\n  ")
-        append("],\n")
-        append("  \"original_preserved\": ").append(m.originalPreserved).append("\n}\n")
-    }
-
-    private fun box(b: BBox): String = "[${num(b.x0)}, ${num(b.y0)}, ${num(b.x1)}, ${num(b.y1)}]"
-    private fun nullable(s: String?): String = if (s == null) "null" else "\"${jsonEsc(s)}\""
-    private fun num(d: Double): String {
-        require(d.isFinite()) { "manifest 出现非有限数" }
-        // 600dpi 整页坐标远超 Int 上限（2147.483647）；必须用 Long 舍入，否则 bbox 会被饱和成 2147.483647。
-        val r = (d * 1_000_000.0).roundToLong() / 1_000_000.0
-        return r.toString()
-    }
+    /** V21-203 W-A：唯一规范编码已下沉到 core，CLI 不再保留第二份格式。 */
+    fun encode(m: PageManifest): String = PageManifestJson.encode(m)
 }
 
 private fun jsonEsc(s: String): String = buildString {

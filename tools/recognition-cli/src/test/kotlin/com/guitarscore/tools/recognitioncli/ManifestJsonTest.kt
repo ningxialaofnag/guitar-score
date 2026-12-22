@@ -7,7 +7,9 @@ import com.guitarscore.core.recognition.contracts.PageQuality
 import com.guitarscore.core.recognition.contracts.RecognitionSchemaVersions
 import com.guitarscore.core.recognition.contracts.SourceInfo
 import com.guitarscore.core.recognition.contracts.Transform
+import com.guitarscore.core.recognition.page.PageManifestJson
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ManifestJsonTest {
@@ -37,5 +39,7 @@ class ManifestJsonTest {
         assertTrue(json.contains("\"bbox_in_page\": [64.0, 872.0, 4949.0, 7015.5]"), json)
         assertTrue(json.contains("\"offset_y\": 872.0"), json)
         assertTrue(!json.contains("2147.483647"), json)
+        // W-A: CLI 只剩委托，输出必须与 core 的唯一规范编码逐字节一致。
+        assertEquals(PageManifestJson.encode(m), json)
     }
 }
