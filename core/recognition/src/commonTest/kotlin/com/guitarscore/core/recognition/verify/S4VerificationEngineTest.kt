@@ -4,6 +4,8 @@ import com.guitarscore.core.recognition.ModelProfile
 import com.guitarscore.core.recognition.ValidationContext
 import com.guitarscore.core.recognition.VerificationAction
 import com.guitarscore.core.recognition.contracts.BBox
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
+import com.guitarscore.core.recognition.contracts.BarreObservation
 import com.guitarscore.core.recognition.contracts.Clef
 import com.guitarscore.core.recognition.contracts.KeySignature
 import com.guitarscore.core.recognition.contracts.LineAttributes
@@ -13,12 +15,14 @@ import com.guitarscore.core.recognition.contracts.PageManifest
 import com.guitarscore.core.recognition.contracts.PageQuality
 import com.guitarscore.core.recognition.contracts.RecognitionEvent
 import com.guitarscore.core.recognition.contracts.RecognitionMeasure
+import com.guitarscore.core.recognition.contracts.RecognitionSchemaVersions
 import com.guitarscore.core.recognition.contracts.SourceInfo
 import com.guitarscore.core.recognition.contracts.StageVersion
 import com.guitarscore.core.recognition.contracts.TimeSignature
 import com.guitarscore.core.recognition.contracts.Transform
 import com.guitarscore.core.recognition.contracts.Uncertainty
 import com.guitarscore.core.recognition.contracts.UnknownSymbol
+import com.guitarscore.core.recognition.contracts.LineObservation
 import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.preprocess.Sha256
 import com.guitarscore.core.recognition.validate.RuleCarry
@@ -96,10 +100,12 @@ private fun measure(
 private fun line(
     measures: List<RecognitionMeasure>,
     uncertainties: List<Uncertainty> = emptyList(),
+    observations: List<LineObservation> = emptyList(),
+    schemaVersion: String = RecognitionSchemaVersions.LINE_RESULT,
 ) = LineResult(
     systemId = SYS, cropSha256 = "b".repeat(64), modelId = "s2-test", modelVersion = null,
     promptVersion = "s2-test", clef = G, key = K, time = T, measures = measures,
-    uncertainties = uncertainties,
+    uncertainties = uncertainties, observations = observations, schemaVersion = schemaVersion,
 )
 
 private fun profile(id: String, effort: String) = ModelProfile(
@@ -610,5 +616,77 @@ class S4VerificationEngineTest {
         }
         assertTrue(error.message!!.contains("终审必须用真实最高推理档"))
         assertEquals(0, calls)
+    }
+
+    @Test
+    fun removeEventReferencedByObservationIsRejectedAndLeavesLineUnchanged() = runTest {
+        val observation = AccidentalObservation("o-acc", M1, 0.9, listOf("n1"), "sharp")
+        val inputLine = line(
+            listOf(measure(5, listOf(BAD))), observations = listOf(observation),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+        )
+        val reviewer = S4RedPointReviewer { request ->
+            S4ReviewResult(
+                VerificationAction.CORRECTED, S4Patch.RemoveEvent(5, "n1"),
+                "试图删除被观察项引用的事件", request.crop.pngSha256, usage(),
+            )
+        }
+        val config = S4Config(highestReasoningEffort = "high", maxCalls = 1)
+        val outcome = S4VerificationEngine(reviewer, config, clock).verify(
+            page(), manifest(), inputLine, context(), reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+        assertEquals("rejected_patch", outcome.ledger.attempts.single().outcome)
+        assertTrue(outcome.ledger.attempts.single().rejection!!.contains("不能删除"))
+        assertTrue(outcome.ledger.corrections.isEmpty())
+        assertEquals(inputLine, outcome.line)
+        assertFalse(outcome.fullyResolved)
+    }
+
+    @Test
+    fun replaceReferencedNoteWithRestIsRejectedByObservationSubjectGuard() = runTest {
+        val observation = AccidentalObservation("o-acc", M1, 0.9, listOf("n1"), "sharp")
+        val inputLine = line(
+            listOf(measure(5, listOf(BAD))), observations = listOf(observation),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+        )
+        val asRest = BAD.copy(
+            kind = "rest", step = null, alter = null, octave = null, rest = true,
+            type = "whole", duration = "4",
+        )
+        val reviewer = S4RedPointReviewer { request ->
+            S4ReviewResult(
+                VerificationAction.CORRECTED, S4Patch.ReplaceEvent(5, "n1", asRest),
+                "试图把被引用音符改成休止", request.crop.pngSha256, usage(),
+            )
+        }
+        val config = S4Config(highestReasoningEffort = "high", maxCalls = 1)
+        val outcome = S4VerificationEngine(reviewer, config, clock).verify(
+            page(), manifest(), inputLine, context(), reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+        assertEquals("rejected_patch", outcome.ledger.attempts.single().outcome)
+        assertTrue(outcome.ledger.attempts.single().rejection!!.contains("不能改为 rest"))
+        assertEquals(inputLine, outcome.line)
+    }
+
+    @Test
+    fun unrelatedBarreObservationSurvivesAcceptedRemoveEvent() = runTest {
+        val barre = BarreObservation("o-barre", M2, 0.9, emptyList(), null, null, null, null)
+        val inputLine = line(
+            listOf(measure(5, listOf(BAD))), observations = listOf(barre),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+        )
+        val reviewer = S4RedPointReviewer { request ->
+            S4ReviewResult(
+                VerificationAction.CORRECTED, S4Patch.RemoveEvent(5, "n1"),
+                "该漏认事件与横按柱标无关", request.crop.pngSha256, usage(),
+            )
+        }
+        val config = S4Config(highestReasoningEffort = "high", maxCalls = 2)
+        val outcome = S4VerificationEngine(reviewer, config, clock).verify(
+            page(), manifest(), inputLine, context(), reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+        assertTrue(outcome.line.measures.single().events.isEmpty())
+        assertEquals(listOf(barre), outcome.line.observations)
+        assertEquals(1, outcome.ledger.corrections.size)
     }
 }

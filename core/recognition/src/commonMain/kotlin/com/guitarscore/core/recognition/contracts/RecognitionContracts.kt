@@ -8,8 +8,10 @@ package com.guitarscore.core.recognition.contracts
 object RecognitionSchemaVersions {
     const val PAGE_MANIFEST = "recognition.page_manifest/1.0"
     const val LINE_RESULT = "recognition.line_result/1.0"
+    const val LINE_RESULT_1_1 = "recognition.line_result/1.1"
     const val VIOLATION = "recognition.violation/1.0"
     const val EVIDENCE = "recognition.evidence/1.0"
+    val SUPPORTED_LINE_RESULTS = setOf(LINE_RESULT, LINE_RESULT_1_1)
 }
 
 /** [x0,y0,x1,y1]；页面坐标单位为 renderDpi 像素，行内坐标为裁图归一化 0..1。 */
@@ -164,6 +166,112 @@ data class Uncertainty(
     val kind: String,
 )
 
+/**
+ * LineResult 1.1 的印刷观察证据（Q-01）。
+ * 语义事件仍是权威；observations 只记录可见印刷对象及其引用，不代替音高/时值/声部，
+ * 也不是全谱符号全集。id 全行唯一；event_ids 引用同一行事件。
+ */
+sealed interface LineObservation {
+    val id: String
+    val kind: String
+    val bbox: BBox
+    val confidence: Double
+    val eventIds: List<String>
+
+    /** 非空 event_ids 是否只能指向 note 事件（O-06）。volta/tuplet 可包含休止。 */
+    val noteSubjectsOnly: Boolean
+        get() = this !is VoltaObservation && this !is TupletGroupObservation
+
+    /** 是否至少需要一个事件引用（barre/volta 允许空数组表示未关联）。 */
+    val requiresEventReference: Boolean
+        get() = this !is BarreObservation && this !is VoltaObservation
+}
+
+data class AccidentalObservation(
+    override val id: String,
+    override val bbox: BBox,
+    override val confidence: Double,
+    override val eventIds: List<String>,
+    val glyph: String,
+) : LineObservation {
+    override val kind: String get() = "accidental"
+}
+
+data class StemObservation(
+    override val id: String,
+    override val bbox: BBox,
+    override val confidence: Double,
+    override val eventIds: List<String>,
+    val direction: String,
+) : LineObservation {
+    override val kind: String get() = "stem"
+}
+
+data class FingerLeftObservation(
+    override val id: String,
+    override val bbox: BBox,
+    override val confidence: Double,
+    override val eventIds: List<String>,
+    val value: String,
+) : LineObservation {
+    override val kind: String get() = "finger_left"
+}
+
+data class FingerRightObservation(
+    override val id: String,
+    override val bbox: BBox,
+    override val confidence: Double,
+    override val eventIds: List<String>,
+    val value: String,
+) : LineObservation {
+    override val kind: String get() = "finger_right"
+}
+
+data class BarreObservation(
+    override val id: String,
+    override val bbox: BBox,
+    override val confidence: Double,
+    override val eventIds: List<String>,
+    val fret: Int?,
+    val fromString: Int?,
+    val toStringValue: Int?,
+    val positionLabel: String?,
+) : LineObservation {
+    override val kind: String get() = "barre"
+}
+
+data class VoltaObservation(
+    override val id: String,
+    override val bbox: BBox,
+    override val confidence: Double,
+    override val eventIds: List<String>,
+    val endingNumber: Int,
+) : LineObservation {
+    override val kind: String get() = "volta"
+}
+
+data class TupletGroupObservation(
+    override val id: String,
+    override val bbox: BBox,
+    override val confidence: Double,
+    override val eventIds: List<String>,
+    val actual: Int,
+    val normal: Int,
+) : LineObservation {
+    override val kind: String get() = "tuplet_group"
+}
+
+data class OctaveShiftObservation(
+    override val id: String,
+    override val bbox: BBox,
+    override val confidence: Double,
+    override val eventIds: List<String>,
+    val direction: String,
+    val octaves: Int,
+) : LineObservation {
+    override val kind: String get() = "octave_shift"
+}
+
 data class LineResult(
     val systemId: String,
     val cropSha256: String,
@@ -177,6 +285,7 @@ data class LineResult(
     val uncertainties: List<Uncertainty>,
     val schemaVersion: String = RecognitionSchemaVersions.LINE_RESULT,
     val coordinateSpace: String = "line_crop_normalized",
+    val observations: List<LineObservation> = emptyList(),
 )
 
 data class ViolationEvidence(val expected: Any?, val actual: Any?, val details: String?)

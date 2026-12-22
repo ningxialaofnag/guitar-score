@@ -4,6 +4,7 @@ import com.guitarscore.core.recognition.ModelProfile
 import com.guitarscore.core.recognition.ValidationContext
 import com.guitarscore.core.recognition.VerificationAction
 import com.guitarscore.core.recognition.contracts.BBox
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
 import com.guitarscore.core.recognition.contracts.Clef
 import com.guitarscore.core.recognition.contracts.EvidenceTotals
 import com.guitarscore.core.recognition.contracts.KeySignature
@@ -15,6 +16,7 @@ import com.guitarscore.core.recognition.contracts.PageQuality
 import com.guitarscore.core.recognition.contracts.RecognitionEvidence
 import com.guitarscore.core.recognition.contracts.RecognitionEvent
 import com.guitarscore.core.recognition.contracts.RecognitionMeasure
+import com.guitarscore.core.recognition.contracts.RecognitionSchemaVersions
 import com.guitarscore.core.recognition.contracts.SourceInfo
 import com.guitarscore.core.recognition.contracts.StageVersion
 import com.guitarscore.core.recognition.contracts.TimeSignature
@@ -252,6 +254,26 @@ class RecognitionEvidenceCacheTest {
         assertNotEquals(lineResultFingerprint(BAD_LINE), lineResultFingerprint(BAD_LINE.copy(modelId = "s2-other")))
         val changedRound = seen.single().copy(round = 2)
         assertNotEquals(key, S4ReviewCacheKeys.keyFor(changedRound))
+    }
+
+    @Test
+    fun lineFingerprintAndCacheKeyBindObservationsInV11() = runTest {
+        val seen = mutableListOf<S4ReviewRequest>()
+        resolveWith(resolvingReviewer { seen += it })
+        val request = seen.single()
+        val baseV11 = request.line.copy(schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1)
+        val sharp = baseV11.copy(
+            observations = listOf(AccidentalObservation("o1", M1, 0.9, listOf("n1"), "sharp")),
+        )
+        val natural = sharp.copy(
+            observations = listOf(AccidentalObservation("o1", M1, 0.9, listOf("n1"), "natural")),
+        )
+        assertNotEquals(lineResultFingerprint(baseV11), lineResultFingerprint(sharp))
+        assertNotEquals(lineResultFingerprint(sharp), lineResultFingerprint(natural))
+        assertNotEquals(
+            S4ReviewCacheKeys.keyFor(request.copy(line = sharp)),
+            S4ReviewCacheKeys.keyFor(request.copy(line = natural)),
+        )
     }
 
     @Test

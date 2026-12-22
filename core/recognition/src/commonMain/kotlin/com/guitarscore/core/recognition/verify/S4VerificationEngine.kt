@@ -508,6 +508,14 @@ class S4VerificationEngine(
                 if (original.confidence >= config.lowConfidenceBelow && replacement.confidence < config.lowConfidenceBelow) {
                     return PatchApplication.Rejected("修正不能把高置信事件降成新的低置信红点；看不清应用 UNCERTAIN")
                 }
+                val observationBlocker = line.observations.firstOrNull {
+                    patch.eventId in it.eventIds && it.noteSubjectsOnly && replacement.kind != "note"
+                }
+                if (observationBlocker != null) {
+                    return PatchApplication.Rejected(
+                        "事件 ${patch.eventId} 被 ${observationBlocker.kind} 观察项 ${observationBlocker.id} 引用，不能改为 ${replacement.kind}",
+                    )
+                }
                 val beforeAll = eventFields(original)
                 val afterAll = eventFields(replacement)
                 val changed = beforeAll.keys.filter { beforeAll[it] != afterAll[it] }
@@ -554,6 +562,12 @@ class S4VerificationEngine(
                 if (onlyUnknownSymbol) return PatchApplication.Rejected("未知符号红点不能用删除音符结案")
                 val matches = measure.events.withIndex().filter { it.value.id == patch.eventId }
                 if (matches.size != 1) return PatchApplication.Rejected("待删除事件不存在或 id 不唯一")
+                val observationRefs = line.observations.filter { patch.eventId in it.eventIds }
+                if (observationRefs.isNotEmpty()) {
+                    return PatchApplication.Rejected(
+                        "事件 ${patch.eventId} 仍被观察项 ${observationRefs.joinToString { it.id }} 引用，不能删除；需显式 observation 补丁",
+                    )
+                }
                 val removed = matches.single().value
                 val events = measure.events.toMutableList()
                 events.removeAt(matches.single().index)

@@ -1,12 +1,21 @@
 package com.guitarscore.core.recognition.identify
 
 import com.guitarscore.core.recognition.contracts.BBox
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
+import com.guitarscore.core.recognition.contracts.BarreObservation
+import com.guitarscore.core.recognition.contracts.FingerLeftObservation
+import com.guitarscore.core.recognition.contracts.FingerRightObservation
+import com.guitarscore.core.recognition.contracts.OctaveShiftObservation
 import com.guitarscore.core.recognition.contracts.Slur
+import com.guitarscore.core.recognition.contracts.StemObservation
 import com.guitarscore.core.recognition.contracts.Tie
 import com.guitarscore.core.recognition.contracts.Tuplet
+import com.guitarscore.core.recognition.contracts.TupletGroupObservation
+import com.guitarscore.core.recognition.contracts.VoltaObservation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -101,6 +110,23 @@ class LineResultParserTest {
           ]
         }
     """.trimIndent()
+
+    private val allObservations = """
+        [
+          {"id":"o1","kind":"accidental","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"glyph":"double_sharp","event_ids":["n1"]},
+          {"id":"o2","kind":"stem","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"direction":"up","event_ids":["n1"]},
+          {"id":"o3","kind":"finger_left","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"value":"2","event_ids":["n1"]},
+          {"id":"o4","kind":"finger_right","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"value":"i","event_ids":["n1"]},
+          {"id":"o5","kind":"barre","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"fret":null,"from_string":null,"to_string":null,"position_label":"II","event_ids":[]},
+          {"id":"o6","kind":"volta","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"ending_number":1,"event_ids":[]},
+          {"id":"o7","kind":"tuplet_group","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"actual":3,"normal":2,"event_ids":["n1"]},
+          {"id":"o8","kind":"octave_shift","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"direction":"down","octaves":2,"event_ids":["n1"]}
+        ]
+    """.trimIndent()
+
+    private fun line11Json(observations: String = allObservations, base: String = fullLineJson()): String =
+        base.replaceFirst("\"recognition.line_result/1.0\"", "\"recognition.line_result/1.1\"")
+            .replaceFirst("\"uncertainties\": [", "\"observations\": $observations,\n          \"uncertainties\": [")
 
     private fun assertRejected(
         json: String,
@@ -315,5 +341,91 @@ class LineResultParserTest {
         }
         assertEquals("$", e.path)
         assertTrue("上限" in e.message!!)
+    }
+
+    @Test
+    fun parsesLineResult11WithAllEightObservationKinds() {
+        val r = LineResultParser.parse(line11Json())
+        assertEquals("recognition.line_result/1.1", r.schemaVersion)
+        assertEquals(8, r.observations.size)
+        assertEquals("double_sharp", assertIs<AccidentalObservation>(r.observations[0]).glyph)
+        assertEquals("up", assertIs<StemObservation>(r.observations[1]).direction)
+        assertEquals("2", assertIs<FingerLeftObservation>(r.observations[2]).value)
+        assertEquals("i", assertIs<FingerRightObservation>(r.observations[3]).value)
+        val barre = assertIs<BarreObservation>(r.observations[4])
+        assertEquals(null, barre.fret)
+        assertEquals("II", barre.positionLabel)
+        assertTrue(barre.eventIds.isEmpty())
+        assertEquals(1, assertIs<VoltaObservation>(r.observations[5]).endingNumber)
+        assertEquals(3, assertIs<TupletGroupObservation>(r.observations[6]).actual)
+        assertEquals(2, assertIs<TupletGroupObservation>(r.observations[6]).normal)
+        assertEquals("down", assertIs<OctaveShiftObservation>(r.observations[7]).direction)
+    }
+
+    @Test
+    fun lineResult10RejectsObservationsAnd11RequiresObservations() {
+        assertRejected(
+            fullLineJson().replaceFirst("\"uncertainties\": [", "\"observations\": [],\n          \"uncertainties\": ["),
+            "$",
+            "多出字段 observations",
+        )
+        assertRejected(
+            fullLineJson().replaceFirst("recognition.line_result/1.0", "recognition.line_result/1.1"),
+            "$",
+            "缺少必填字段 observations",
+        )
+    }
+
+    @Test
+    fun rejectsDuplicateObservationIdAndDanglingEventReference() {
+        assertRejected(
+            line11Json("""[
+              {"id":"dup","kind":"accidental","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"glyph":"sharp","event_ids":["n1"]},
+              {"id":"dup","kind":"stem","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"direction":"up","event_ids":["n1"]}
+            ]"""),
+            "$.observations[1].id",
+            "重复",
+        )
+        assertRejected(
+            line11Json("""[
+              {"id":"dangling","kind":"accidental","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"glyph":"sharp","event_ids":["missing"]}
+            ]"""),
+            "$.observations[0].event_ids[0]",
+            "不存在的事件",
+        )
+    }
+
+    @Test
+    fun noteOnlyObservationRejectsRestButTupletMayReferenceRest() {
+        assertRejected(
+            line11Json("""[
+              {"id":"bad","kind":"accidental","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"glyph":"sharp","event_ids":["e0"]}
+            ]""", nullableLineJson()),
+            "$.observations[0].event_ids[0]",
+            "只能引用 note",
+        )
+        val r = LineResultParser.parse(line11Json("""[
+          {"id":"t","kind":"tuplet_group","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"actual":3,"normal":2,"event_ids":["e0"]}
+        ]""", nullableLineJson()))
+        assertEquals(1, r.observations.size)
+        assertTrue("e0" in r.observations.single().eventIds)
+    }
+
+    @Test
+    fun rejectsInvalidObservationEnumAndDuplicateEventIds() {
+        assertRejected(
+            line11Json("""[
+              {"id":"s","kind":"stem","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"direction":"both","event_ids":["n1"]}
+            ]"""),
+            "$.observations[0].direction",
+            "非法值",
+        )
+        assertRejected(
+            line11Json("""[
+              {"id":"o","kind":"accidental","bbox":[0.1,0.2,0.3,0.4],"confidence":0.8,"glyph":"sharp","event_ids":["n1","n1"]}
+            ]"""),
+            "$.observations[0].event_ids",
+            "重复事件引用",
+        )
     }
 }

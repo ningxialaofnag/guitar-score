@@ -1,16 +1,26 @@
 package com.guitarscore.core.recognition.evidence
 
 import com.guitarscore.core.recognition.contracts.BBox
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
+import com.guitarscore.core.recognition.contracts.BarreObservation
+import com.guitarscore.core.recognition.contracts.FingerLeftObservation
+import com.guitarscore.core.recognition.contracts.FingerRightObservation
 import com.guitarscore.core.recognition.contracts.LineAttributes
+import com.guitarscore.core.recognition.contracts.LineObservation
 import com.guitarscore.core.recognition.contracts.LineResult
+import com.guitarscore.core.recognition.contracts.OctaveShiftObservation
 import com.guitarscore.core.recognition.contracts.RecognitionEvent
 import com.guitarscore.core.recognition.contracts.RecognitionMeasure
+import com.guitarscore.core.recognition.contracts.RecognitionSchemaVersions
 import com.guitarscore.core.recognition.contracts.RecognitionText
 import com.guitarscore.core.recognition.contracts.Slur
+import com.guitarscore.core.recognition.contracts.StemObservation
 import com.guitarscore.core.recognition.contracts.Tie
 import com.guitarscore.core.recognition.contracts.Tuplet
+import com.guitarscore.core.recognition.contracts.TupletGroupObservation
 import com.guitarscore.core.recognition.contracts.Uncertainty
 import com.guitarscore.core.recognition.contracts.UnknownSymbol
+import com.guitarscore.core.recognition.contracts.VoltaObservation
 import com.guitarscore.core.recognition.preprocess.Sha256
 import com.guitarscore.core.recognition.verify.S4RedPointReviewer
 import com.guitarscore.core.recognition.verify.S4ReviewRequest
@@ -200,6 +210,10 @@ private fun canonicalLine(line: LineResult): String = buildString {
     for (m in line.measures) canonicalMeasure(m)
     f("uncertainty_count", line.uncertainties.size.toString())
     for (u in line.uncertainties) canonicalUncertainty(u)
+    if (line.observations.isNotEmpty() || line.schemaVersion != RecognitionSchemaVersions.LINE_RESULT) {
+        f("observation_count", line.observations.size.toString())
+        for (o in line.observations) canonicalObservation(o)
+    }
 }
 
 private fun StringBuilder.f(name: String, value: String) {
@@ -297,4 +311,40 @@ private fun StringBuilder.canonicalUncertainty(u: Uncertainty) {
     f("reason", u.reason)
     f("kind", u.kind)
     f("unc", "end")
+}
+
+private fun StringBuilder.canonicalObservation(o: LineObservation) {
+    f("obs", "begin")
+    f("id", o.id)
+    f("kind", o.kind)
+    box("bbox", o.bbox)
+    n("confidence", o.confidence)
+    n("event_ids", o.eventIds.size)
+    for (eventId in o.eventIds) f("event_id", eventId)
+    when (o) {
+        is AccidentalObservation -> f("glyph", o.glyph)
+        is StemObservation -> f("direction", o.direction)
+        is FingerLeftObservation -> f("finger_value", o.value)
+        is FingerRightObservation -> f("finger_value", o.value)
+        is BarreObservation -> {
+            optionalInt("fret", o.fret)
+            optionalInt("from_string", o.fromString)
+            optionalInt("to_string", o.toStringValue)
+            o("position_label", o.positionLabel)
+        }
+        is VoltaObservation -> n("ending_number", o.endingNumber)
+        is TupletGroupObservation -> {
+            n("actual", o.actual)
+            n("normal", o.normal)
+        }
+        is OctaveShiftObservation -> {
+            f("octave_direction", o.direction)
+            n("octaves", o.octaves)
+        }
+    }
+    f("obs", "end")
+}
+
+private fun StringBuilder.optionalInt(name: String, value: Int?) {
+    if (value == null) f(name, "null") else n(name, value)
 }

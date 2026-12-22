@@ -440,8 +440,14 @@ class RecognitionRuleValidator(
     // ---------------------------------------------------------------- R-09
 
     private fun checkR09RequiredFields(result: LineResult, context: ValidationContext, e: Emitter) {
-        if (result.schemaVersion != RecognitionSchemaVersions.LINE_RESULT) {
-            e.add("R-09", null, "LineResult.schemaVersion 非法", RecognitionSchemaVersions.LINE_RESULT, result.schemaVersion, null)
+        if (result.schemaVersion !in RecognitionSchemaVersions.SUPPORTED_LINE_RESULTS) {
+            e.add(
+                "R-09", null, "LineResult.schemaVersion 非法",
+                RecognitionSchemaVersions.SUPPORTED_LINE_RESULTS.sorted().joinToString("|"), result.schemaVersion, null,
+            )
+        }
+        if (result.schemaVersion == RecognitionSchemaVersions.LINE_RESULT && result.observations.isNotEmpty()) {
+            e.add("R-09", null, "LineResult 1.0 不得携带 observations", "empty observations", "non-empty", null)
         }
         if (result.coordinateSpace != "line_crop_normalized") {
             e.add("R-09", null, "coordinateSpace 必须是 line_crop_normalized", "line_crop_normalized", result.coordinateSpace, null)
@@ -475,6 +481,7 @@ class RecognitionRuleValidator(
         }
 
         val eventIds = mutableSetOf<String>()
+        val eventKinds = mutableMapOf<String, String>()
         val measureNumbers = result.measures.map { it.number }.toSet()
         for (measure in result.measures) {
             if (measure.number < 0) {
@@ -482,6 +489,7 @@ class RecognitionRuleValidator(
             }
             for (event in measure.events) {
                 val path = "event=${event.id}"
+                eventKinds[event.id] = event.kind
                 if (event.id.isBlank()) {
                     e.add("R-09", measure.number, "事件 id 不能为空", "nonblank", event.id, null)
                 } else if (!eventIds.add(event.id)) {
@@ -544,6 +552,37 @@ class RecognitionRuleValidator(
                 }
                 if (!symbol.confidence.isFinite() || symbol.confidence !in 0.0..1.0) {
                     e.add("R-09", measure.number, "未知符号 ${symbol.id} confidence 越界/非有限", "0..1 finite", symbol.confidence.toString(), null)
+                }
+            }
+        }
+        val observationIds = mutableSetOf<String>()
+        for ((index, obs) in result.observations.withIndex()) {
+            val path = "observations[$index](${obs.id})"
+            if (obs.id.isBlank() || !observationIds.add(obs.id)) {
+                e.add("R-09", null, "观察项 id 为空或重复：\"${obs.id}\"", "unique nonblank", obs.id, path)
+            }
+            if (!validBox(obs.bbox)) {
+                e.add("R-09", null, "观察项 $path bbox 非法", "valid normalized bbox", obs.bbox.toString(), path)
+            }
+            if (!obs.confidence.isFinite() || obs.confidence !in 0.0..1.0) {
+                e.add("R-09", null, "观察项 $path confidence 越界/非有限", "0..1 finite", obs.confidence.toString(), path)
+            }
+            if (obs.requiresEventReference && obs.eventIds.isEmpty()) {
+                e.add("R-09", null, "观察项 $path kind=${obs.kind} 至少需要 1 个事件引用", ">=1 event_id", "empty", path)
+            }
+            val referenced = mutableSetOf<String>()
+            for (eventId in obs.eventIds) {
+                if (!referenced.add(eventId)) {
+                    e.add("R-09", null, "观察项 $path 重复引用事件 $eventId", "unique event_ids", eventId, path)
+                }
+                val targetKind = eventKinds[eventId]
+                if (targetKind == null) {
+                    e.add("R-09", null, "观察项 $path 引用了不存在的事件 $eventId", "existing event id", eventId, path)
+                } else if (obs.noteSubjectsOnly && targetKind != "note") {
+                    e.add(
+                        "R-09", null, "观察项 $path kind=${obs.kind} 只能引用 note 事件，$eventId 是 $targetKind",
+                        "note", targetKind, path,
+                    )
                 }
             }
         }

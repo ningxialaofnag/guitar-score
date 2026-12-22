@@ -2,17 +2,23 @@ package com.guitarscore.core.recognition.validate
 
 import com.guitarscore.core.recognition.ValidationContext
 import com.guitarscore.core.recognition.contracts.BBox
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
+import com.guitarscore.core.recognition.contracts.BarreObservation
 import com.guitarscore.core.recognition.contracts.Clef
+import com.guitarscore.core.recognition.contracts.FingerLeftObservation
 import com.guitarscore.core.recognition.contracts.KeySignature
 import com.guitarscore.core.recognition.contracts.LineAttributes
+import com.guitarscore.core.recognition.contracts.LineObservation
 import com.guitarscore.core.recognition.contracts.LineResult
 import com.guitarscore.core.recognition.contracts.RecognitionEvent
 import com.guitarscore.core.recognition.contracts.RecognitionMeasure
+import com.guitarscore.core.recognition.contracts.RecognitionSchemaVersions
 import com.guitarscore.core.recognition.contracts.RecognitionText
 import com.guitarscore.core.recognition.contracts.Slur
 import com.guitarscore.core.recognition.contracts.Tie
 import com.guitarscore.core.recognition.contracts.TimeSignature
 import com.guitarscore.core.recognition.contracts.Tuplet
+import com.guitarscore.core.recognition.contracts.TupletGroupObservation
 import com.guitarscore.core.recognition.contracts.Uncertainty
 import com.guitarscore.core.recognition.contracts.UnknownSymbol
 import kotlin.test.Test
@@ -89,10 +95,13 @@ private fun result(
     time: TimeSignature = FOUR_FOUR,
     uncertainties: List<Uncertainty> = emptyList(),
     systemId: String = "p000-s01",
+    observations: List<LineObservation> = emptyList(),
+    schemaVersion: String = RecognitionSchemaVersions.LINE_RESULT,
 ) = LineResult(
     systemId = systemId, cropSha256 = "a".repeat(64), modelId = "test-model", modelVersion = null,
     promptVersion = "test-prompt", clef = clef, key = key, time = time,
-    measures = measures, uncertainties = uncertainties,
+    measures = measures, uncertainties = uncertainties, observations = observations,
+    schemaVersion = schemaVersion,
 )
 
 private fun context(
@@ -461,6 +470,48 @@ class RecognitionRuleValidatorTest {
 
         val wrongPage = result(listOf(fourQuarters(1)), systemId = "p001-s01")
         assertTrue(validator.validateSystem(wrongPage, context(pageIndex = 0)).any { it.code == "R-09" && it.message.contains("pageIndex") })
+    }
+
+    @Test
+    fun r09_acceptsValidV11ObservationsAndRejectsDanglingOrWrongSubject() {
+        val note = event("a")
+        val rest = restEvent("r")
+        val good = result(
+            listOf(measure(1, listOf(note, rest))),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(
+                AccidentalObservation("o1", BOX, 0.9, listOf("a"), "sharp"),
+                FingerLeftObservation("o2", BOX, 0.9, listOf("a"), "2"),
+                BarreObservation("o3", BOX, 0.9, emptyList(), null, null, null, null),
+                TupletGroupObservation("o4", BOX, 0.9, listOf("r"), 3, 2),
+            ),
+        )
+        assertTrue(validator.validateSystem(good, context()).none { it.code == "R-09" })
+
+        val dangling = good.copy(observations = listOf(AccidentalObservation("o", BOX, 0.9, listOf("missing"), "sharp")))
+        assertTrue(validator.validateSystem(dangling, context()).any { it.code == "R-09" && it.message.contains("不存在的事件") })
+
+        val wrongKind = good.copy(observations = listOf(AccidentalObservation("o", BOX, 0.9, listOf("r"), "sharp")))
+        assertTrue(validator.validateSystem(wrongKind, context()).any { it.code == "R-09" && it.message.contains("只能引用 note") })
+    }
+
+    @Test
+    fun r09_rejectsDuplicateObservationAndV10WithObservations() {
+        val line = result(
+            listOf(measure(1, listOf(event("a")))),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(
+                AccidentalObservation("dup", BOX, 0.9, listOf("a"), "sharp"),
+                AccidentalObservation("dup", BOX, 0.9, listOf("a"), "natural"),
+            ),
+        )
+        assertTrue(validator.validateSystem(line, context()).any { it.code == "R-09" && it.message.contains("重复") })
+
+        val v10 = result(
+            listOf(measure(1, listOf(event("a")))),
+            observations = listOf(AccidentalObservation("o", BOX, 0.9, listOf("a"), "sharp")),
+        )
+        assertTrue(validator.validateSystem(v10, context()).any { it.code == "R-09" && it.message.contains("1.0 不得携带") })
     }
 
     // ---------------------------------------------------------------- R-10

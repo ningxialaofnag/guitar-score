@@ -1,20 +1,29 @@
 package com.guitarscore.core.recognition.identify
 
 import com.guitarscore.core.recognition.contracts.BBox
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
+import com.guitarscore.core.recognition.contracts.BarreObservation
 import com.guitarscore.core.recognition.contracts.Clef
+import com.guitarscore.core.recognition.contracts.FingerLeftObservation
+import com.guitarscore.core.recognition.contracts.FingerRightObservation
 import com.guitarscore.core.recognition.contracts.KeySignature
 import com.guitarscore.core.recognition.contracts.LineAttributes
+import com.guitarscore.core.recognition.contracts.LineObservation
 import com.guitarscore.core.recognition.contracts.LineResult
+import com.guitarscore.core.recognition.contracts.OctaveShiftObservation
 import com.guitarscore.core.recognition.contracts.RecognitionEvent
 import com.guitarscore.core.recognition.contracts.RecognitionMeasure
 import com.guitarscore.core.recognition.contracts.RecognitionSchemaVersions
 import com.guitarscore.core.recognition.contracts.RecognitionText
 import com.guitarscore.core.recognition.contracts.Slur
+import com.guitarscore.core.recognition.contracts.StemObservation
 import com.guitarscore.core.recognition.contracts.Tie
 import com.guitarscore.core.recognition.contracts.TimeSignature
 import com.guitarscore.core.recognition.contracts.Tuplet
+import com.guitarscore.core.recognition.contracts.TupletGroupObservation
 import com.guitarscore.core.recognition.contracts.Uncertainty
 import com.guitarscore.core.recognition.contracts.UnknownSymbol
+import com.guitarscore.core.recognition.contracts.VoltaObservation
 
 /** 严格解析 LineResult 时失败；路径是 JSON 路径（如 `$.measures[0].events[2].bbox`）。 */
 class LineResultParseException(val path: String, detail: String) :
@@ -34,10 +43,12 @@ object LineResultParser {
     private val RATIONAL = Regex("^(0|-?[1-9][0-9]*)(/[1-9][0-9]*)?$")
     private val HEX64 = Regex("^[0-9a-f]{64}$")
 
-    private val ROOT_KEYS = setOf(
+    private val ROOT_KEYS_1_0 = setOf(
         "schema_version", "system_id", "crop_sha256", "model_id", "model_version", "prompt_version",
         "coordinate_space", "clef", "key", "time", "measures", "uncertainties",
     )
+    private val ROOT_KEYS_1_1 = ROOT_KEYS_1_0 + "observations"
+    private val OBSERVATION_KEYS = setOf("id", "kind", "bbox", "confidence", "event_ids")
     private val EVENT_KEYS = setOf(
         "id", "kind", "step", "alter", "octave", "duration", "type", "dots", "rest", "grace", "voice",
         "staff", "onset", "tie", "slur", "tuplet", "notehead", "finger_left", "finger_right", "tech",
@@ -58,11 +69,17 @@ object LineResultParser {
     }
 
     internal fun decode(root: RJson): LineResult {
-        val m = exactObject(root, "$", ROOT_KEYS)
-        val schemaVersion = string(m, "schema_version", "$", requireNonEmpty = true)
-        if (schemaVersion != RecognitionSchemaVersions.LINE_RESULT) {
-            fail("$.schema_version", "不支持的值 '$schemaVersion'，应为 '${RecognitionSchemaVersions.LINE_RESULT}'")
+        val rootFields = (root as? RJson.Obj)?.fields ?: fail("$", "期待对象")
+        val schemaVersion = string(rootFields, "schema_version", "$", requireNonEmpty = true)
+        val is11 = when (schemaVersion) {
+            RecognitionSchemaVersions.LINE_RESULT -> false
+            RecognitionSchemaVersions.LINE_RESULT_1_1 -> true
+            else -> fail(
+                "$.schema_version",
+                "不支持的值 '$schemaVersion'，应为 '${RecognitionSchemaVersions.LINE_RESULT}' 或 '${RecognitionSchemaVersions.LINE_RESULT_1_1}'",
+            )
         }
+        val m = exactObject(root, "$", if (is11) ROOT_KEYS_1_1 else ROOT_KEYS_1_0)
         val systemId = string(m, "system_id", "$", requireNonEmpty = true)
         if (!SYSTEM_ID.matches(systemId)) fail("$.system_id", "不符合 pNNN-sNN：'$systemId'")
         val cropSha256 = string(m, "crop_sha256", "$", requireNonEmpty = true)
@@ -83,6 +100,7 @@ object LineResultParser {
         val uncertainties = array(m, "uncertainties", "$").mapIndexed { i, v ->
             decodeUncertainty(v, "$.uncertainties[$i]")
         }
+        val observations = if (is11) decodeObservations(m, measures) else emptyList()
         return LineResult(
             systemId = systemId,
             cropSha256 = cropSha256,
@@ -96,7 +114,112 @@ object LineResultParser {
             uncertainties = uncertainties,
             schemaVersion = schemaVersion,
             coordinateSpace = coordinateSpace,
+            observations = observations,
         )
+    }
+
+    private data class ObservationBase(
+        val id: String,
+        val bbox: BBox,
+        val confidence: Double,
+        val eventIds: List<String>,
+    )
+
+    private fun decodeObservations(
+        m: Map<String, RJson>,
+        measures: List<RecognitionMeasure>,
+    ): List<LineObservation> {
+        val eventKinds = measures.flatMap { it.events }.associate { it.id to it.kind }
+        val observationIds = mutableSetOf<String>()
+        return array(m, "observations", "$").mapIndexed { i, v ->
+            val path = "$.observations[$i]"
+            val obs = decodeObservation(v, path)
+            if (!observationIds.add(obs.id)) {
+                fail("$path.id", "observation id 重复：'${obs.id}'")
+            }
+            if (obs.requiresEventReference && obs.eventIds.isEmpty()) {
+                fail("$path.event_ids", "kind=${obs.kind} 至少需要 1 个事件引用")
+            }
+            obs.eventIds.forEachIndexed { j, eventId ->
+                val targetKind = eventKinds[eventId]
+                    ?: fail("$path.event_ids[$j]", "引用了不存在的事件 '$eventId'")
+                if (obs.noteSubjectsOnly && targetKind != "note") {
+                    fail("$path.event_ids[$j]", "kind=${obs.kind} 只能引用 note 事件，'$eventId' 是 $targetKind")
+                }
+            }
+            obs
+        }
+    }
+
+    private fun decodeObservation(v: RJson, path: String): LineObservation {
+        val fields = (v as? RJson.Obj)?.fields ?: fail(path, "期待对象")
+        val kind = string(fields, "kind", path, requireNonEmpty = true)
+        val specificKeys = when (kind) {
+            "accidental" -> setOf("glyph")
+            "stem" -> setOf("direction")
+            "octave_shift" -> setOf("direction", "octaves")
+            "finger_left", "finger_right" -> setOf("value")
+            "barre" -> setOf("fret", "from_string", "to_string", "position_label")
+            "volta" -> setOf("ending_number")
+            "tuplet_group" -> setOf("actual", "normal")
+            else -> fail("$path.kind", "非法观察项 kind '$kind'")
+        }
+        val m = exactObject(v, path, OBSERVATION_KEYS + specificKeys)
+        val b = decodeObservationBase(m, path)
+        return when (kind) {
+            "accidental" -> AccidentalObservation(
+                b.id, b.bbox, b.confidence, b.eventIds,
+                glyph = enumString(m, "glyph", path, setOf("sharp", "flat", "natural", "double_sharp", "double_flat")),
+            )
+            "stem" -> StemObservation(
+                b.id, b.bbox, b.confidence, b.eventIds,
+                direction = enumString(m, "direction", path, setOf("up", "down")),
+            )
+            "finger_left" -> FingerLeftObservation(
+                b.id, b.bbox, b.confidence, b.eventIds,
+                value = enumString(m, "value", path, setOf("1", "2", "3", "4")),
+            )
+            "finger_right" -> FingerRightObservation(
+                b.id, b.bbox, b.confidence, b.eventIds,
+                value = enumString(m, "value", path, setOf("p", "i", "m", "a")),
+            )
+            "barre" -> BarreObservation(
+                b.id, b.bbox, b.confidence, b.eventIds,
+                fret = nullableInteger(m, "fret", path, 0, 20),
+                fromString = nullableInteger(m, "from_string", path, 1, 6),
+                toStringValue = nullableInteger(m, "to_string", path, 1, 6),
+                positionLabel = nullableString(m, "position_label", path),
+            )
+            "volta" -> VoltaObservation(
+                b.id, b.bbox, b.confidence, b.eventIds,
+                endingNumber = integer(m, "ending_number", path, 1, 64),
+            )
+            "tuplet_group" -> TupletGroupObservation(
+                b.id, b.bbox, b.confidence, b.eventIds,
+                actual = integer(m, "actual", path, 1, 64),
+                normal = integer(m, "normal", path, 1, 64),
+            )
+            "octave_shift" -> OctaveShiftObservation(
+                b.id, b.bbox, b.confidence, b.eventIds,
+                direction = enumString(m, "direction", path, setOf("up", "down")),
+                octaves = integer(m, "octaves", path, 1, 2),
+            )
+            else -> fail("$path.kind", "非法观察项 kind '$kind'")
+        }
+    }
+
+    private fun decodeObservationBase(m: Map<String, RJson>, path: String): ObservationBase {
+        val id = string(m, "id", path, requireNonEmpty = true)
+        val bbox = strictBox(m.getValue("bbox"), "$path.bbox")
+        val confidence = number(m, "confidence", path, 0.0, 1.0)
+        val eventIds = array(m, "event_ids", path).mapIndexed { j, raw ->
+            val itemPath = "$path.event_ids[$j]"
+            val s = (raw as? RJson.Str)?.value ?: fail(itemPath, "期待字符串")
+            if (s.isEmpty()) fail(itemPath, "不能为空字符串")
+            s
+        }
+        if (eventIds.toSet().size != eventIds.size) fail("$path.event_ids", "不能包含重复事件引用")
+        return ObservationBase(id, bbox, confidence, eventIds)
     }
 
     private fun decodeClef(v: RJson, path: String): Clef {
