@@ -20,13 +20,14 @@
       "title": "并行研究与长线治理"
     }
   ],
-  "recentlyCompleted": "v75 W-B 模型传输适配（Anthropic/OpenAI，10 测，未接产品）",
+  "recentlyCompleted": "v76 W-B 宿主逐系统执行与调用账目载体（8 测，真实 W-A→S2 合成接线；未接产品）",
   "pending": [
+    "W-G05：S2账目→EvidenceCall的stage/attempt_id、失败调用与未知usage/token/cost口径待定",
     "Q-06：S4 误报消音、观察补丁的自动结案语义待裁定",
     "真实模型校核/终审 reviewer 尚未实现；Q-06 未定前不接自动结案",
     "D-090：native/Android 测试被既有 JVM-only 测试代码阻塞",
     "K1–K6：多页/整本、准确率、速度待真实链路成立后实测",
-    "Gitee：仓库超过 1024 MB 配额仍落后，不影响 GitHub"
+    "Gitee 清理事故：旧仓库已删除、重建因旧令牌无权而阻塞（404）；本地/GitHub 完整历史仍在，待登录或新仓库写权限"
   ],
   "cards": [
     {
@@ -86,8 +87,9 @@
     {
       "id": "B2",
       "stage": "M1",
-      "status": "todo",
-      "title": "W-B S2 逐系统执行与调用账目（W-G05）"
+      "status": "doing",
+      "title": "v76 S2 宿主逐系统执行/账目载体（有测试，未接产品）；W-G05 页证据映射待做",
+      "detail": "v76 App 内部 S2HostPageExecutor/S2HostCallRecord：W-A→S2 顺序/继承、准入/crop 校验、失败无部分页、宿主调用观察对账；8 条离线测试。W-G05 stage/attempt_id/失败与未知 usage 口径未闭环；未调真实模型。"
     },
     {
       "id": "B3",
