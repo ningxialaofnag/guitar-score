@@ -1,0 +1,661 @@
+{
+  "audit": "V21-203/S5-Q-02 v51 read-only page result/evidence acceptance and negative matrix",
+  "date": "2026-12-22",
+  "mode": "synthetic in-memory probe of already installed compiled KMP; no network/model; no KMP/contract/product change; no real recognition output generated",
+  "inputs": {
+    "runner_source": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionBookRunner.kt",
+    "runner_source_sha256": "29f1d8d69387b09e88e07194458fee7040dcc20d3ecbc990ce6d33cfe4ccd848",
+    "runner_source_last_commit": "76066ceb",
+    "contracts_source_sha256": "f42b3be09c1b3971b3788849ffbf896bf002dc8f48dd1bbcebbda523f799fecc",
+    "evidence_json_source_sha256": "ff5d564ecf513ef86e25720fee691dc7612e1f58c568bf830945671977458945",
+    "evidence_schema_sha256": "861535df59373f608d972a7854b35732b8952c770664d907396698c86a4bdd75",
+    "harness": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v51-s5-q02-page-evidence-matrix/ProbeBookRunner.java",
+    "harness_sha256": "c5230008460550d35b8e415e53ac25296acec92b16a975bbd66b018e2b08ca18",
+    "classpath_jars": {
+      "annotations-23.0.0.jar": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",
+      "commons-logging-1.3.5.jar": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
+      "contracts-jvm-0.1.0-SNAPSHOT.jar": "3d7e21e638bc91fea7b4b71e1040b4e37de5a65b332b6cc32e10f10770945bd9",
+      "fontbox-3.0.5.jar": "e8a62be2df27a0d44191b6669c0b18df6efe5271232db8dcb8745d5d9774755b",
+      "kotlin-stdlib-2.4.10.jar": "4ec0293bc3751423b203f1d8493251c57c42e73eb6377a6b8560d0974ff0a6df",
+      "kotlinx-coroutines-core-jvm-1.10.2.jar": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd",
+      "model-jvm-0.1.0-SNAPSHOT.jar": "d58310807ea0761adc239dfd878411b7f65ca7bc3f6aeb552d6cf665fabc346d",
+      "pdfbox-3.0.5.jar": "f0e5d3a1e573c707e4fbcc2ee8e42ea8ca1d5261bdcb3a05a08d2118553c1e5a",
+      "pdfbox-io-3.0.5.jar": "6df3f3b4db4fd55ef502847ea4e4ebc58e28908800e86eab031345efe219b705",
+      "recognition-cli-0.1.0-SNAPSHOT.jar": "21a11cb6f42f246a505a0ce6cb35b12037621f5ae1aa1a59f154ccc3b20971ec",
+      "recognition-jvm-0.1.0-SNAPSHOT.jar": "e7438ec019982d7c594c8f5237ae18416a7570eb0f1d2c231220074fff652f32"
+    },
+    "classpath_lib_dir": "tools/recognition-cli/build/install/recognition-cli/lib"
+  },
+  "source_anchors": {
+    "runner_page_checks": [
+      156,
+      159
+    ],
+    "runner_accepts_to_checkpoint": 162,
+    "runner_resume_shortcut": 147,
+    "artifact_declaration": 25,
+    "artifact_init_end": 39
+  },
+  "static_assertions": {
+    "artifact_has_no_lines_field": true,
+    "runner_does_not_access_evidence_pageId": true,
+    "runner_does_not_access_evidence_sourceHash": true,
+    "runner_does_not_access_evidence_preprocessVersion": true,
+    "runner_does_not_access_evidence_resultJsonSha256": true,
+    "runner_does_not_call_json_parser_or_sha": true,
+    "runner_does_compare_artifact_page_identity": true,
+    "runner_does_compare_evidence_page_index": true,
+    "runner_does_not_revalidate_resumed_entry": true,
+    "bundle_builder_still_takes_single_line": true
+  },
+  "schema_checks": {
+    "evidence_schema_version_const": "recognition.evidence/1.0",
+    "evidence_required_count": 13,
+    "evidence_additionalProperties": false,
+    "page_id_pattern": "^p[0-9]{3}$",
+    "result_json_sha256_allows_null": true,
+    "schema_cannot_compare_artifact_or_manifest": true
+  },
+  "dynamic_probe": {
+    "repetitions": 2,
+    "stdout_identical": true,
+    "stdout_sha256": "24f33a5be9d78f9b8915285b0277ffab6dcdbf3aba9aa8df426fa09a44540310",
+    "tsv_header": [
+      "caseId",
+      "allCompleted",
+      "completedPages",
+      "resumedPages",
+      "ranPages",
+      "failedCount",
+      "failedPageIndex",
+      "errorType",
+      "message",
+      "taskCalls"
+    ],
+    "cases": [
+      {
+        "id": "B0",
+        "kind": "baseline",
+        "mutation": "完全一致：artifact 0/p000；evidence pageIndex=0/pageId=p000/sourceHash=e×64/preprocessVersion=s1-test/0.2/resultJsonSha256=sha256(VALID_A)/schema=1.0；totals.wallMs=artifact.elapsedMs=10",
+        "expectedAcceptance": "accept",
+        "d088Direct": false,
+        "group": "baseline",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N01",
+        "kind": "negative",
+        "mutation": "artifact.pageIndex 0→1、artifact.pageId p000→p001、evidence 同步为 1/p001（请求仍是 0/p000）",
+        "expectedAcceptance": "reject",
+        "d088Direct": false,
+        "group": "artifact identity (existing guard)",
+        "observedByInstalledRunner": {
+          "allCompleted": false,
+          "completedPages": [],
+          "resumedPages": [],
+          "ranPages": [],
+          "failedCount": 1,
+          "failedPages": [
+            {
+              "pageIndex": 0,
+              "errorType": "IllegalArgumentException",
+              "message": "任务返回的页身份 1/p001 与请求 0/p000 不一致"
+            }
+          ],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": false
+      },
+      {
+        "id": "N02",
+        "kind": "negative",
+        "mutation": "artifact.pageIndex=0 但 artifact.pageId p000→p999；evidence 同步 p999",
+        "expectedAcceptance": "reject",
+        "d088Direct": false,
+        "group": "artifact identity (existing guard)",
+        "observedByInstalledRunner": {
+          "allCompleted": false,
+          "completedPages": [],
+          "resumedPages": [],
+          "ranPages": [],
+          "failedCount": 1,
+          "failedPages": [
+            {
+              "pageIndex": 0,
+              "errorType": "IllegalArgumentException",
+              "message": "任务返回的页身份 0/p999 与请求 0/p000 不一致"
+            }
+          ],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": false
+      },
+      {
+        "id": "N03",
+        "kind": "negative",
+        "mutation": "artifact 0/p000 正确；evidence.pageIndex 0→1（其余不变）",
+        "expectedAcceptance": "reject",
+        "d088Direct": false,
+        "group": "evidence page index (existing guard)",
+        "observedByInstalledRunner": {
+          "allCompleted": false,
+          "completedPages": [],
+          "resumedPages": [],
+          "ranPages": [],
+          "failedCount": 1,
+          "failedPages": [
+            {
+              "pageIndex": 0,
+              "errorType": "IllegalArgumentException",
+              "message": "任务返回的 Evidence 页序号 1 与请求 0 不一致"
+            }
+          ],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": false
+      },
+      {
+        "id": "N04",
+        "kind": "negative",
+        "mutation": "artifact 0/p000 正确；evidence.pageIndex=0 但 evidence.pageId p000→p999",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "evidence page/source identity",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N05",
+        "kind": "negative",
+        "mutation": "artifact 0/p000 正确；evidence.sourceHash e×64→f×64（仍为合法 64 hex）",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "evidence page/source identity",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N06",
+        "kind": "negative",
+        "mutation": "artifact 0/p000 正确；evidence.preprocessVersion s1-test/0.2→s1-other/9.9",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "evidence page/source identity",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N07",
+        "kind": "negative",
+        "mutation": "artifact 0/p000 正确；resultJson=VALID_A，但 evidence.resultJsonSha256=sha256(VALID_A)→f×64",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "result↔evidence hash binding",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N08",
+        "kind": "negative",
+        "mutation": "artifact 0/p000 正确；resultJson=VALID_A，但 evidence.resultJsonSha256→null",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "result↔evidence hash binding",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N09",
+        "kind": "negative",
+        "mutation": "artifact.resultJson VALID_A→`not-json`，evidence.resultJsonSha256 改算 sha256(`not-json`)（绑定一致但不是 JSON）",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "result content parse",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N10",
+        "kind": "negative",
+        "mutation": "resultJson=VALID_A，但 evidence.resultJsonSha256=sha256(VALID_B)（两者都是合法 JSON，只是一个字段不同）",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "result content parse",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N11",
+        "kind": "negative",
+        "mutation": "resultJson VALID_A→`{}`，evidence.resultJsonSha256 改算 sha256(`{}`)（合法 JSON 但没有 lines）",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "result content parse",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N12",
+        "kind": "negative",
+        "mutation": "其余正确；仅 evidence.schemaVersion recognition.evidence/1.0→recognition.evidence/9.9",
+        "expectedAcceptance": "reject",
+        "d088Direct": false,
+        "group": "evidence structural metadata (adjacent)",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N13",
+        "kind": "negative",
+        "mutation": "其余正确；仅 evidence.sourceHash e×64→`not-a-sha256`（违反冻结 schema hex 格式）",
+        "expectedAcceptance": "reject",
+        "d088Direct": false,
+        "group": "evidence structural metadata (adjacent)",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N14",
+        "kind": "negative",
+        "mutation": "其余正确；evidence.totals.wallMs 10→999，而 artifact.elapsedMs 仍为 10（无任何一致性断言）",
+        "expectedAcceptance": "reject",
+        "d088Direct": false,
+        "group": "accounting consistency (adjacent)",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 1
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N15",
+        "kind": "negative",
+        "mutation": "两页请求 0/p000、1/p001；page0 正确；page1 artifact=1/p001、resultJson=VALID_B，但 evidence.pageIndex=1、pageId=p000、sourceHash=e×64（把第 0 页的来源和页 id 配到第 1 页）",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "cross-page evidence binding",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0,
+            1
+          ],
+          "resumedPages": [],
+          "ranPages": [
+            0,
+            1
+          ],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 2
+        },
+        "acceptedByInstalledRunner": true
+      },
+      {
+        "id": "N16",
+        "kind": "negative",
+        "mutation": "断点已含正确页键的 completed 记录，其 artifact evidence.pageId=p999；再次 run 同一页（任务体被调用 0 次）",
+        "expectedAcceptance": "reject",
+        "d088Direct": true,
+        "group": "resume path trusts saved artifact",
+        "observedByInstalledRunner": {
+          "allCompleted": true,
+          "completedPages": [
+            0
+          ],
+          "resumedPages": [
+            0
+          ],
+          "ranPages": [],
+          "failedCount": 0,
+          "failedPages": [],
+          "taskCalls": 0
+        },
+        "acceptedByInstalledRunner": true
+      }
+    ],
+    "summary": {
+      "totalCases": 17,
+      "baselineValidAccepted": true,
+      "negativeCases": 16,
+      "negativeRejected": 3,
+      "negativeRejectedIds": [
+        "N01",
+        "N02",
+        "N03"
+      ],
+      "negativeAcceptedAsCompleted": 13,
+      "negativeAcceptedIds": [
+        "N04",
+        "N05",
+        "N06",
+        "N07",
+        "N08",
+        "N09",
+        "N10",
+        "N11",
+        "N12",
+        "N13",
+        "N14",
+        "N15",
+        "N16"
+      ],
+      "d088DirectAcceptedIds": [
+        "N04",
+        "N05",
+        "N06",
+        "N07",
+        "N08",
+        "N09",
+        "N10",
+        "N11",
+        "N15",
+        "N16"
+      ],
+      "adjacentNotCheckedIds": [
+        "N12",
+        "N13",
+        "N14"
+      ],
+      "resumedBadEvidenceAccepted": true
+    }
+  },
+  "pendingAcceptanceMatrix": {
+    "status": "written plan only; finalizer/page bundle not implemented in this round; none of AC-01..AC-24 was executed",
+    "executedCount": 0,
+    "plannedCount": 24,
+    "cases": [
+      {
+        "id": "AC-01",
+        "group": "正例/页身份",
+        "case": "一页多系统：artifact、manifest、evidence 页身份/source/preprocess/result 哈希一致，outcomes 按 manifest 顺序一一对应；页级 finalizer 接受为候选，不等于 G2/产品验收。",
+        "expect": "生成一份完整页结果与一份页级 evidence"
+      },
+      {
+        "id": "AC-02",
+        "group": "页身份",
+        "case": "artifact.pageIndex 与 manifest.pageIndex 不同（含 task 返回别的页）。",
+        "expect": "拒绝，不产 AcceptedPage"
+      },
+      {
+        "id": "AC-03",
+        "group": "页身份",
+        "case": "artifact.pageId 与 manifest.pageId 不同。",
+        "expect": "拒绝"
+      },
+      {
+        "id": "AC-04",
+        "group": "页身份",
+        "case": "evidence.pageIndex 与 manifest.pageIndex 不同。",
+        "expect": "拒绝"
+      },
+      {
+        "id": "AC-05",
+        "group": "页身份",
+        "case": "evidence.pageId 与 manifest.pageId 不同（artifact 页身份正确）。",
+        "expect": "拒绝"
+      },
+      {
+        "id": "AC-06",
+        "group": "来源",
+        "case": "evidence.sourceHash 与 manifest.source.fileHash 不同，或格式不是 64 hex。",
+        "expect": "拒绝"
+      },
+      {
+        "id": "AC-07",
+        "group": "来源",
+        "case": "evidence.preprocessVersion 与 manifest.preprocessVersion 不同。",
+        "expect": "拒绝"
+      },
+      {
+        "id": "AC-08",
+        "group": "证据元数据",
+        "case": "evidence.schemaVersion 不等于冻结 recognition.evidence/1.0。",
+        "expect": "拒绝"
+      },
+      {
+        "id": "AC-09",
+        "group": "证据元数据",
+        "case": "evidence.cachePolicyVersion 为空；或最终 evidence DTO 缺必填/字段格式不合 schema。",
+        "expect": "拒绝，不先把结构坏对象当证据"
+      },
+      {
+        "id": "AC-10",
+        "group": "页结果绑定",
+        "case": "artifact.resultJson 不能按严格 JSON 解析（尾随垃圾、截断、非法转义等）。",
+        "expect": "拒绝"
+      },
+      {
+        "id": "AC-11",
+        "group": "页结果绑定",
+        "case": "resultJson 是合法 JSON 但无 lines、lines 为空而 manifest 有系统，或形状不是页结果约定。",
+        "expect": "拒绝（完整形状由 A0 在批准后定）"
+      },
+      {
+        "id": "AC-12",
+        "group": "页结果绑定",
+        "case": "evidence.resultJsonSha256 与写入字节的 SHA-256 不同；或有 result 文件却为 null；或无 result 却声明哈希。",
+        "expect": "拒绝"
+      },
+      {
+        "id": "AC-13",
+        "group": "页结果覆盖",
+        "case": "result.lines 的数目/系统 id/顺序与 manifest.systems 不一一对应（少行、多行、重行、乱序、跨页混入）。",
+        "expect": "拒绝，不排序掩盖错误"
+      },
+      {
+        "id": "AC-14",
+        "group": "页结果覆盖",
+        "case": "某行 line.systemId 或 cropSha256 不等于对应 ManifestSystem。",
+        "expect": "拒绝"
+      },
+      {
+        "id": "AC-15",
+        "group": "校核覆盖",
+        "case": "outcomes 相对 manifest.systems 缺项、重复、多项、越界页或乱序。",
+        "expect": "拒绝；与 result.lines 同一份有序系统集合"
+      },
+      {
+        "id": "AC-16",
+        "group": "失败隔离",
+        "case": "多系统页中恰一系统无 outcome/校核失败；其余行成功。",
+        "expect": "整页不 AcceptedPage，不把局部行拼成整页成功；保留原因/pending"
+      },
+      {
+        "id": "AC-17",
+        "group": "空页政策",
+        "case": "manifest.systems=[]（noStaff / skipped / reject 等空页）。",
+        "expect": "待 Q-02-G3 定：明确 skipped 语义或拒绝；不得静默伪造成有内容页"
+      },
+      {
+        "id": "AC-18",
+        "group": "聚合完整性",
+        "case": "多系统 outcomes 的 calls/violations/corrections/pending_list（以及行内 observations、uncertainties）被汇总；调换系统顺序、漏一行或重复一条时输出应变化/拒绝。",
+        "expect": "按 manifest 顺序完整保留，不静默丢项或去重混掉独立同类问题"
+      },
+      {
+        "id": "AC-19",
+        "group": "聚合账目",
+        "case": "totals.calls 与 calls 数不等；token 和不对；任一 cost 未知却把总 cost 写 0/数值；wallMs 与声明的页级策略不一致。",
+        "expect": "计数/token 由程序核对；未知 cost 保持 null；wallMs 口径需 Q-02-G3 明确"
+      },
+      {
+        "id": "AC-20",
+        "group": "不丢证据语义",
+        "case": "LineResult 1.1 带 observations（如 v45 的 5 条 accidental）和 uncertainties（16 条）进入页结果；任一被序列化丢失。",
+        "expect": "页级结果严格保留每条，重编码/重读仍存在；合成夹具，不冒充实测模型输出"
+      },
+      {
+        "id": "AC-21",
+        "group": "规范编码",
+        "case": "同一组有序多行结果（含 observations）编码两次并改变一个字段/观测/顺序。",
+        "expect": "两次字节与哈希相同；任一语义变动哈希变。规范 JSON 形状/版本待 A0 批准，当前 LineResult 规范编码器为 0"
+      },
+      {
+        "id": "AC-22",
+        "group": "页级证据包",
+        "case": "用带 result 的页级 bundle 产 result/evidence/checksums；分别篡改 result 字节、evidence 字节、checksum 结果。",
+        "expect": "新页级 API（非单 LineResult Builder）；哈希/checksum 可重算校验，篡改被拒，不能拿单行 line_fingerprint 充页指纹"
+      },
+      {
+        "id": "AC-23",
+        "group": "断点/重入",
+        "case": "从已有断点恢复的 artifact 证据页 id/来源/哈希错误（D-088 场景）；runner 报 allCompleted/resumed。",
+        "expect": "finalizer/AcceptedPage 每次独立重验并拒绝；runner 报告或断点键不当作验收通过"
+      },
+      {
+        "id": "AC-24",
+        "group": "输出契约",
+        "case": "finalizer 产出的 evidence 经冻结编码重读后与原 DTO 不等，或不符合 recognition.evidence/1.0 schema。",
+        "expect": "拒绝输出/测试失败；只有通过结构+页绑定才可给页级 bundle 使用"
+      }
+    ]
+  },
+  "d088": {
+    "status": "already registered as unfixed; v51 reproduces the gap by direct dynamic probe; not fixed in this round",
+    "evidence_note": "Installed KMP runner accepted evidence.pageId/sourceHash/preprocessVersion/resultJsonSha256 mismatches, malformed/no-lines result JSON, and mismatched checkpoint entries. Synthetic in-memory only; no real stored output is shown corrupted."
+  },
+  "conclusion": "D-088 is now reproduced dynamically: 16 negative probes, 3 existing guards reject N01–N03, 13 still report allCompleted=true; no page finalizer/AcceptedPage/Score/MusicXML/real RecognitionEvidence bundle was produced."
+}
