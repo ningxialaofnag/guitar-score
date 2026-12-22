@@ -27,6 +27,8 @@ import com.guitarscore.core.recognition.identify.StrictJson
 import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.preprocess.Sha256
 import com.guitarscore.core.recognition.verify.S4Config
+import com.guitarscore.core.recognition.verify.S4OneShotRequestConfig
+import com.guitarscore.core.recognition.verify.S4OneShotRequestFactory
 import com.guitarscore.core.recognition.verify.S4Patch
 import com.guitarscore.core.recognition.verify.S4RedPointReviewer
 import com.guitarscore.core.recognition.verify.S4ReviewRequest
@@ -184,7 +186,13 @@ class RecognitionEvidenceCacheTest {
         val hit = second.ledger.calls.single()
         assertTrue(hit.cacheHit)
         assertEquals("s4_review", hit.stage)
-        assertEquals(MEDIUM, captured.single().model)
+        val capturedModel = captured.single().model
+        assertEquals(MEDIUM.modelId, capturedModel.modelId)
+        assertEquals(MEDIUM.modelVersion, capturedModel.modelVersion)
+        assertEquals(MEDIUM.reasoningEffort, capturedModel.reasoningEffort)
+        assertEquals(S4OneShotRequestFactory.PROMPT_VERSION, capturedModel.promptVersion)
+        assertNotEquals(MEDIUM.promptHash, capturedModel.promptHash, "引擎必须把本次实际摘要绑定到缓存/账目")
+        assertEquals(S4OneShotRequestConfig().paramsHash, capturedModel.paramsHash)
         assertEquals("medium", hit.reasoningEffort)
         assertEquals(0, hit.tokenIn)
         assertEquals(0, hit.tokenOut)
@@ -245,9 +253,9 @@ class RecognitionEvidenceCacheTest {
         val material = S4ReviewCacheKeys.materialFor(seen.single())
         assertTrue(Regex("^[0-9a-f]{64}$").matches(material.imageSha256))
         assertEquals("s1-test/0.2", material.preprocessVersion)
-        assertEquals("s4-review/1.0.0", material.promptVersion)
-        assertEquals(MEDIUM.promptHash, material.promptHash)
-        assertEquals(MEDIUM.paramsHash, material.paramsHash)
+        assertEquals(S4OneShotRequestFactory.PROMPT_VERSION, material.promptVersion)
+        assertEquals(seen.single().model.promptHash, material.promptHash)
+        assertEquals(S4OneShotRequestConfig().paramsHash, material.paramsHash)
         assertEquals("medium", material.reasoningEffort)
         assertEquals("s4_review:r1", material.stage)
         assertEquals(lineResultFingerprint(BAD_LINE), lineResultFingerprint(BAD_LINE.copy()))

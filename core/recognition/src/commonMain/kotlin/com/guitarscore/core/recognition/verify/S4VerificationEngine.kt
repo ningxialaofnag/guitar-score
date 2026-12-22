@@ -53,6 +53,11 @@ class S4VerificationEngine(
     private val config: S4Config,
     private val clock: () -> String,
     private val validator: RecognitionRuleValidator = RecognitionRuleValidator(),
+    /**
+     * 默认按当前 v81 一次性 S4 请求口径，把本次实际 prompt/params 摘要绑定到
+     * reviewer 请求、证据账目和缓存键；离线替身可显式注入别的 binder。
+     */
+    private val modelBinder: S4ReviewModelBinder = S4OneShotReviewModelBinder(),
 ) {
     private val redPointConfig = RedPointConfig(
         lowConfidenceBelow = config.lowConfidenceBelow,
@@ -280,7 +285,7 @@ class S4VerificationEngine(
         callIndex: Int,
         correctionNumber: Int,
     ): AttemptOutcome {
-        val request = S4ReviewRequest(
+        val unboundRequest = S4ReviewRequest(
             redPoint = redPoint,
             line = currentLine,
             crop = crop,
@@ -290,6 +295,7 @@ class S4VerificationEngine(
             model = model,
             remainingBudgetCalls = config.maxCalls - callIndex,
         )
+        val request = unboundRequest.copy(model = modelBinder.bind(unboundRequest))
         val result: S4ReviewResult = try {
             reviewer.review(request)
         } catch (e: CancellationException) {

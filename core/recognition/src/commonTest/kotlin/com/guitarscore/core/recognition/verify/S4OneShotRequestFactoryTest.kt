@@ -253,4 +253,25 @@ class S4OneShotRequestFactoryTest {
             S4OneShotRequestFactory.prepare(review.copy(preprocessVersion = " "))
         }
     }
+
+    @Test
+    fun modelBinderReturnsOnlyTheEffectiveProfileAndUsesTheSameConfiguration() {
+        val review = review()
+        val config = S4OneShotRequestConfig(maxOutputTokens = 2048, temperature = 0.3)
+        val binder = S4OneShotReviewModelBinder(config)
+        val profile = binder.bind(review)
+
+        assertEquals(S4OneShotRequestFactory.prepare(review, config).request.model, profile)
+        assertEquals(config.paramsHash, profile.paramsHash)
+        assertEquals(S4OneShotRequestFactory.PROMPT_VERSION, profile.promptVersion)
+        assertEquals(review.model.modelId, profile.modelId)
+        assertEquals(review.model.modelVersion, profile.modelVersion)
+        assertEquals(review.model.reasoningEffort, profile.reasoningEffort)
+        assertNotEquals(review.model.promptHash, profile.promptHash)
+        assertEquals(review.model, review.model, "绑定不能原地改写调用方的请求")
+
+        val rebound = review.copy(model = profile)
+        assertEquals(profile, binder.bind(rebound), "已绑定的请求再次绑定必须得到同一有效 profile")
+        assertEquals(profile, rebound.model)
+    }
 }

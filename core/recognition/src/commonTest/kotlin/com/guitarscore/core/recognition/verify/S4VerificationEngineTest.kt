@@ -23,6 +23,7 @@ import com.guitarscore.core.recognition.contracts.Transform
 import com.guitarscore.core.recognition.contracts.Uncertainty
 import com.guitarscore.core.recognition.contracts.UnknownSymbol
 import com.guitarscore.core.recognition.contracts.LineObservation
+import com.guitarscore.core.recognition.evidence.S4ReviewCacheKeys
 import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.preprocess.Sha256
 import com.guitarscore.core.recognition.validate.RecognitionRuleValidator
@@ -32,6 +33,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -133,6 +135,13 @@ private val clock = { "2026-12-22T08:00:00Z" }
 private val BAD = event("n1", M1, type = "quarter", duration = "1/2")
 private val FIXED = BAD.copy(type = "whole", duration = "4")
 
+private fun assertBoundProfileIdentity(expected: ModelProfile, actual: ModelProfile) {
+    assertEquals(expected.modelId, actual.modelId)
+    assertEquals(expected.modelVersion, actual.modelVersion)
+    assertEquals(expected.reasoningEffort, actual.reasoningEffort)
+    assertEquals(S4OneShotRequestFactory.PROMPT_VERSION, actual.promptVersion)
+}
+
 class S4VerificationEngineTest {
     @Test
     fun reviewerCorrectionFixesS3RevalidatesAuditsAndKeepsOldUncertainty() = runTest {
@@ -164,7 +173,7 @@ class S4VerificationEngineTest {
         val request = requests.single()
         assertEquals(S4ReviewStage.REVIEWER, request.stage)
         assertEquals(1, request.round)
-        assertEquals(reviewerModel, request.model)
+        assertBoundProfileIdentity(reviewerModel, request.model)
         assertEquals(8, request.remainingBudgetCalls)
         assertEquals("p000-s01", request.redPoint.systemId)
 
@@ -257,7 +266,7 @@ class S4VerificationEngineTest {
         assertEquals(listOf(S4ReviewStage.REVIEWER, S4ReviewStage.FINAL_REVIEW), requests.map { it.stage })
         assertEquals(listOf("medium", "high"), requests.map { it.model.reasoningEffort })
         assertEquals(listOf(1, 2), requests.map { it.round })
-        assertEquals(finalModel, requests[1].model)
+        assertBoundProfileIdentity(finalModel, requests[1].model)
         assertEquals(listOf("s4_review", "s4_final"), outcome.ledger.calls.map { it.stage })
         assertEquals(listOf("medium", "high"), outcome.ledger.calls.map { it.reasoningEffort })
         assertEquals(2, outcome.ledger.calls.size)
@@ -295,7 +304,7 @@ class S4VerificationEngineTest {
         assertTrue(outcome.pendingList.isEmpty())
         assertEquals(listOf(S4ReviewStage.REVIEWER, S4ReviewStage.FINAL_REVIEW), requests.map { it.stage })
         assertEquals(listOf("medium", "high"), requests.map { it.model.reasoningEffort })
-        assertEquals(finalModel, requests[1].model)
+        assertBoundProfileIdentity(finalModel, requests[1].model)
         assertEquals(2, requests[1].round)
         val correction = outcome.ledger.corrections.single()
         assertEquals("final-model", correction.modelId)
@@ -689,6 +698,43 @@ class S4VerificationEngineTest {
         assertTrue(outcome.line.measures.single().events.isEmpty())
         assertEquals(listOf(barre), outcome.line.observations)
         assertEquals(1, outcome.ledger.corrections.size)
+    }
+
+    @Test
+    fun defaultOneShotBinderKeepsReviewerRequestEvidenceAndCacheProfileAligned() = runTest {
+        val reviewerRequests = mutableListOf<S4ReviewRequest>()
+        val reviewer = S4RedPointReviewer { request ->
+            reviewerRequests += request
+            S4ReviewResult(
+                VerificationAction.UNCERTAIN, null, "局部图仍看不清",
+                request.crop.pngSha256, usage(),
+            )
+        }
+        val outcome = S4VerificationEngine(
+            reviewer,
+            S4Config(highestReasoningEffort = "high", maxCalls = 1),
+            clock,
+        ).verify(
+            page(), manifest(), line(listOf(measure(5, listOf(BAD)))), context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        val request = reviewerRequests.single()
+        val call = outcome.ledger.calls.single()
+        val prepared = S4OneShotRequestFactory.prepare(request)
+        assertEquals(prepared.request.model, request.model, "reviewer 收到的 profile 必须是本次构造器算出的有效 profile")
+        assertBoundProfileIdentity(reviewerModel, request.model)
+        assertEquals(S4OneShotRequestConfig().paramsHash, request.model.paramsHash)
+        assertNotEquals(reviewerModel.promptHash, request.model.promptHash, "不能把调用方的旧占位摘要当成本次实际提示词摘要")
+        assertEquals(request.model.promptVersion, call.promptVersion)
+        assertEquals(request.model.promptHash, call.promptHash)
+        assertEquals(request.model.paramsHash, call.paramsHash)
+        assertEquals(S4ReviewCacheKeys.keyFor(request), call.cacheKey)
+        assertEquals(reviewerModel.modelId, call.modelId)
+        assertEquals(reviewerModel.modelVersion, call.modelVersion)
+        assertEquals(reviewerModel.reasoningEffort, call.reasoningEffort)
+        assertEquals(1, outcome.ledger.calls.size)
+        assertFalse(outcome.fullyResolved)
     }
 
     @Test
