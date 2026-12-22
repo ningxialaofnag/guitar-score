@@ -720,7 +720,7 @@
       "disposition": "进入公开修复队列，按验收通过才关闭",
       "queue_position": 5,
       "repair_status": "running",
-      "repair_note": "第二十一段：新增真实 `r5-s1-all` 彝族舞曲 `p002-s01`。raw55/raw61 两条孤立 curve 在带符梁高音区，与音符头最近纵向间距 61.0px，主纵向带 ±8px 命中 0；横向各恰 2 个同小节同具体声部且无第三列的音：`n018`G5→`n019`A5、`n041`D6→`n042`E6。`_project_curves` 仅在主纵向带 0 命中且横向恰 2 个时改用该横向集合，后续同小节/同具体声部/onset 有序/中间无第三列/音高等原校验全保留；>2 列、重叠歧义、单侧开口、长弧仍不猜。真实 p002-s01 仍 4 小节/45 事件，仅 4 事件 slur（2 对 LEGATO）、m2/m4 warning、uncertainties 4→2（移除两条 curve 未决，time/key fallback 保留）变化，其余字段与 tie 全同。新身份 `ac8cfdc4…a5099` 真实 local-detect 4 次 7 系统 exit0/stderr 空/绑定身份；6 份旧输出逐字节同、7 份严格 schema 7/7、独立审计 22/22、`acceptance_claimed=false`；Python73/73、App JVM893/893、CLI29/29、iOS模拟器目标编译通过。仍缺未检出的多音/和弦弧、其余 tie/slur/tuplet、固定独立真值逐字段、最终模拟器/iPad 整本入口；累计关闭 23/公开队列 50，D-053 唯一 running，G-A/G-B 未达标。回执见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §26。"
+      "repair_note": "第二十二段：对 r5 15页63归一化系统只读筛查（88形状候选、37既有raw curve命中、45被其他raw字形/tuplet守卫排除，余6 raw漏框）；新增 `_project_unboxed_high_pair_slurs`，只在完整图8连通墨迹弧满足形状/上拱/净空/在最高音符头上方/raw beam上方/不与raw字形相交且不邻接tuplet时进入端点校验，仍须恰两列、同小节同具体声部、onset有序、两端异音高、无既有tie/slur且无中间列；不造raw行、不改权重/阈值。真实 p002-s01 新增n008→n009、n020→n021、n043→n044（2→5对），p003-s01新增n010→n011（2→3对），p004-s04新增n021→n022（3→4对），p005-s01新增n021→n022（2→3对）；四系统仅slur与warning变化，其余字段/uncertainties不变。7次真实local-detect共25系统exit0/stderr空/新身份绑定，严格schema25/25；19份可比旧输出15份逐字节同；独立审计15/15、acceptance_claimed=false；Python74/74、App JVM893/893、CLI29/29、iOS模拟器目标编译通过；源码身份 ac8cfdc4…a5099→b3aadd62…bde5ed，锁/App同值、权重/params未变。仍缺多音/和弦弧、长/低/开口弧、其余tie/slur/tuplet、固定独立真值逐字段、最终模拟器/iPad整本；累计关闭23、公开队列50，D-053唯一running，G-A/G-B未达标。回执见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §27。"
     },
     {
       "id": "D-054",

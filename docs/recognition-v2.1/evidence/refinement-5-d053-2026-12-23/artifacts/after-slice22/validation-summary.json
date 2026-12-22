@@ -1,0 +1,126 @@
+{
+  "recorded_at": "2026-12-23T07:26:36+08:00",
+  "scope": "D-053 slice 22: recover six raw-unboxed high short slurs from normalized ink arcs in p002-s01/p003-s01/p004-s04/p005-s01; still running, not acceptance.",
+  "acceptance_claimed": false,
+  "python_semantic_source_changed": true,
+  "source_identity_before": "ac8cfdc43f51a5070406861eff7a57177bb37d5e7277eebfb3de5336d70a5099",
+  "source_identity_after": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "8ac6edce8c5c5f127c61403fd336ac66db7207e986383ca5fe989e4b1953c985",
+    "tools/local-pitch-detector/test_semantic_producer.py": "da1ff1146fe0bba7d9469b054e862ffe00fd67d9565f329b84f7acb9b3782974",
+    "tools/local-pitch-detector/lock.json": "90cd3f5701ff2a58df509218bd7e453ee0708e9aa133d2490ef232ec93040a02",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "a48c68d1040fc9132b55e543c4153a365f7de18d03c5c0d574824dbc6cd497f9",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "a0dc6e6ced7b3fe4ac0557dedee7364628fda4b78dcb3b768af9c0e9aef02c01"
+  },
+  "python_unittest": {
+    "files": 5,
+    "ran": 74,
+    "status": "OK",
+    "new_tests": 1
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 893,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "real_local_detect_runs": {
+    "p000": 4,
+    "p002-page": 4,
+    "p003": 4,
+    "p004": 4,
+    "p005": 4,
+    "r5-p001-page": 4,
+    "d050": 1,
+    "runs": 7,
+    "systems_total": 25,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 25,
+    "total": 25,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json"
+  },
+  "compared_prior_real_outputs": {
+    "count": 19,
+    "byte_identical": 15,
+    "changed": 4,
+    "changed_systems": [
+      "p002-s01",
+      "p003-s01",
+      "p004-s04",
+      "p005-s01"
+    ],
+    "only_slur_pairs_added": 6,
+    "only_warnings_appended": true,
+    "all_other_fields_identical": true
+  },
+  "new_slur_pairs": {
+    "p002-s01": [
+      [
+        "n008",
+        "n009"
+      ],
+      [
+        "n020",
+        "n021"
+      ],
+      [
+        "n043",
+        "n044"
+      ]
+    ],
+    "p003-s01": [
+      [
+        "n010",
+        "n011"
+      ]
+    ],
+    "p004-s04": [
+      [
+        "n021",
+        "n022"
+      ]
+    ],
+    "p005-s01": [
+      [
+        "n021",
+        "n022"
+      ]
+    ]
+  },
+  "screening": {
+    "schema": "d053-unboxed-arc-screening/1.0",
+    "corpus": "r5-s1-all 15 pages normalized systems (persistent /private/tmp/r5-s1-adapter-work; images match fresh worker p002 normalized SHA)",
+    "systems_screened": 63,
+    "shape_candidates": 88,
+    "raw_curve_center_hits": 37,
+    "excluded_by_other_raw_or_tuplet_guard": 45
+  },
+  "independent_audit": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice22/audit-unboxed-high-arc-slice.json",
+    "expectations_pass": true,
+    "expectation_count": 15,
+    "sha256": "44e151a9d94f0f6bfac64e87f255bf9caee5f525cce419b92bbff5dcd3a351d6"
+  },
+  "evidence_paths": [
+    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice22/",
+    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/audit_d053_unboxed_high_arc_slice.py"
+  ]
+}

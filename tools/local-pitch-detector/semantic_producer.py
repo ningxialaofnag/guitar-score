@@ -48,6 +48,13 @@ TIE_PROJECTED_WARNING = "tie_endpoints_projected_from_isolated_raw_curve_geometr
 OVERLAPPING_CURVE_PIXEL_WARNING = (
     "overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels"
 )
+# A short slur printed above a beamed high-register pair can be a clean
+# isolated ink arc that neither raw detector scale emits.  Recovering that
+# shape from the normalized system image is opt-in and narrowly guarded; it
+# must never be confused with a tuplet bracket or a generic glyph fragment.
+UNBOXED_HIGH_ARC_SLUR_WARNING = (
+    "unboxed_high_normalized_ink_arc_projected_as_pair_slur"
+)
 TRAILING_MEASURE_FRAME_RECOVERED_WARNING = (
     "missing_trailing_measure_frame_recovered_from_two_raw_barlines"
 )
@@ -1725,6 +1732,299 @@ def _project_curves(
     return affected_slurs, affected_ties, pixel_reconciled_measures
 
 
+def _project_unboxed_high_pair_slurs(
+    measure_events: list[list[dict[str, Any]]],
+    raw_rows: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
+    width: float,
+    height: float,
+    extra_uncertainties: list[dict[str, Any]],
+    image_path: Path | None,
+) -> set[int]:
+    """Recover an unboxed slur only from a narrow high-register ink shape.
+
+    Both raw detector scales occasionally omit a short slur whose arc is an
+    isolated connected component above a beamed pair.  This path does not
+    create raw rows or alter thresholds.  It accepts an image component only
+    when it is:
+
+    * a compact, thin arc with upward curvature (width >= 3 * height);
+    * above every printed event in the whole system and over a raw beam;
+    * not covered by any non-beam raw glyph or a raw curve;
+    * not adjacent to any raw tuplet/bracket/span-end row.
+
+    The recovered arc must then intersect exactly two printed event boxes,
+    both ordinary pitched notes in one concrete voice, in onset order, with
+    no intervening printed column, existing slur/tie or equal written pitch.
+    Everything else stays unprojected; a candidate that reaches endpoint
+    validation but fails receives an explicit ``sem-pixel-arc-unresolved``
+    record.  No raw row, pitch, rhythm, or other notation field is modified.
+    """
+    if image_path is None or not measure_events:
+        return set()
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            if (
+                image_width != DETECTOR_WIDTH
+                or image_height != int(round(height))
+                or image_width != int(round(width))
+            ):
+                return set()
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return set()
+
+    flat: list[tuple[int, dict[str, Any], float, float, float]] = []
+    event_top_by_measure: dict[int, float] = {}
+    for measure_index, events in enumerate(measure_events):
+        event_tops: list[float] = []
+        for event in events:
+            box = _box(event.get("bbox"))
+            if box is None:
+                continue
+            x0, x1 = box[0] * width, box[2] * width
+            event_tops.append(box[1] * height)
+            flat.append((measure_index, event, x0, x1, (x0 + x1) * 0.5))
+        if event_tops:
+            event_top_by_measure[measure_index] = min(event_tops)
+    if not flat or not event_top_by_measure:
+        return set()
+
+    # A high slur component is wholly above the highest notehead box.  Scan
+    # the complete connected component rather than cropping the raster at
+    # that height: a thin top edge of a sloped beam can otherwise be cut into
+    # a separate arc-shaped fragment.  The height test is applied only after
+    # connectivity is known.
+    system_event_top = min(event_top_by_measure.values())
+    scan_bottom = math.floor(system_event_top) - 4
+    if scan_bottom < 3:
+        return set()
+    raster_size = image_width * image_height
+
+    raw_curves: list[list[float]] = []
+    beams: list[list[float]] = []
+    other_raw_boxes: list[list[float]] = []
+    tuplet_boxes: list[list[float]] = []
+    for row in raw_rows:
+        cls = row.get("cls")
+        box = _box(row.get("xyxy"))
+        if not isinstance(cls, str) or box is None:
+            continue
+        if cls == "curve":
+            raw_curves.append(box)
+            continue
+        if cls == "beam":
+            beams.append(box)
+        elif not cls.startswith("note_"):
+            other_raw_boxes.append(box)
+        if any(token in cls for token in ("tuplet", "spanEnd", "grpSym")):
+            tuplet_boxes.append(box)
+    if not beams:
+        return set()
+
+    visited = bytearray(raster_size)
+    components: list[tuple[int, int, int, int, int, int]] = []
+    for start in range(raster_size):
+        if visited[start] or pixels[start] >= 180:
+            continue
+        visited[start] = 1
+        stack = [start]
+        count = 0
+        min_x = min_y = image_width
+        max_x = max_y = -1
+        while stack:
+            current = stack.pop()
+            count += 1
+            cy, cx = divmod(current, image_width)
+            min_x = min(min_x, cx)
+            max_x = max(max_x, cx)
+            min_y = min(min_y, cy)
+            max_y = max(max_y, cy)
+            for dy in (-1, 0, 1):
+                ny = cy + dy
+                if ny < 0 or ny >= image_height:
+                    continue
+                for dx in (-1, 0, 1):
+                    if dx == 0 and dy == 0:
+                        continue
+                    nx = cx + dx
+                    if nx < 0 or nx >= image_width:
+                        continue
+                    neighbour = ny * image_width + nx
+                    if visited[neighbour] or pixels[neighbour] >= 180:
+                        continue
+                    visited[neighbour] = 1
+                    stack.append(neighbour)
+        component_width = max_x - min_x + 1
+        component_height = max_y - min_y + 1
+        if (
+            24 <= count <= 300
+            and 12 <= component_width <= 90
+            and 2 <= component_height <= 12
+            and component_width >= 3 * component_height
+        ):
+            components.append(
+                (count, min_x, min_y, max_x, max_y, component_height)
+            )
+
+    affected: set[int] = set()
+    unresolved_no = 0
+    for count, x0, y0, x1, y1, component_height in components:
+        # Require the upper contour to bow upward relative to a straight
+        # chord.  Horizontal staff/ledger fragments and bracket hooks have
+        # zero (or negative) sag and are never considered.
+        top_profile: list[int] = []
+        for x in range(x0, x1 + 1):
+            column = [
+                y - y0 for y in range(y0, y1 + 1)
+                if pixels[y * image_width + x] < 180
+            ]
+            if column:
+                top_profile.append(min(column))
+        if len(top_profile) < math.ceil((x1 - x0 + 1) * 0.8):
+            continue
+        edge = max(1, (x1 - x0 + 1) // 8)
+        left = sum(top_profile[:edge]) / len(top_profile[:edge])
+        right = sum(top_profile[-edge:]) / len(top_profile[-edge:])
+        if (left + right) * 0.5 - min(top_profile) < 1.0:
+            continue
+
+        center_x = (x0 + x1) * 0.5
+        measure_index = _assign_measure(center_x, measure_boxes)
+        if (
+            measure_index is None
+            or measure_index not in event_top_by_measure
+            or y1 > system_event_top - 4
+        ):
+            continue
+        if not any(
+            beam[3] > y1 and beam[0] <= x1 + 4 and x0 - 4 <= beam[2]
+            for beam in beams
+        ):
+            continue
+        if any(
+            row[0] <= x1 and x0 <= row[2] and row[1] <= y1 and y0 <= row[3]
+            for row in other_raw_boxes
+        ):
+            continue
+        if any(
+            row[0] <= x1 + 120 and x0 <= row[2] + 120
+            and row[1] <= y1 + 40 and y0 <= row[3] + 40
+            for row in tuplet_boxes
+        ):
+            continue
+        if any(
+            row[0] <= x1 and x0 <= row[2] and row[1] <= y1 and y0 <= row[3]
+            for row in raw_curves
+        ):
+            continue
+
+        lo, hi = x0 - _CURVE_ENDPOINT_X_TOLERANCE, x1 + _CURVE_ENDPOINT_X_TOLERANCE
+        hits = [
+            item for item in flat
+            if item[2] < hi and item[3] > lo
+        ]
+        hits.sort(key=lambda item: (item[4], item[0], item[1].get("id", "")))
+        reason: str | None = None
+        start = stop = None
+        if len(hits) != 2:
+            reason = (
+                f"unboxed normalized ink arc admits {len(hits)} printed event "
+                "boxes, not exactly two"
+            )
+        else:
+            start, stop = hits
+            se, te = start[1], stop[1]
+            if start[0] != stop[0]:
+                reason = "unboxed normalized ink arc spans more than one measure"
+            elif (
+                se.get("kind") != "note" or te.get("kind") != "note"
+                or se.get("rest") or te.get("rest")
+            ):
+                reason = "unboxed ink arc endpoints are not two pitched note events"
+            elif se.get("grace") or te.get("grace"):
+                reason = "unboxed ink arc endpoint is a grace note"
+            elif (
+                se.get("step") is None or se.get("octave") is None
+                or te.get("step") is None or te.get("octave") is None
+            ):
+                reason = "unboxed ink arc endpoint lacks a written pitch"
+            elif (
+                str(se.get("voice") or "") != str(te.get("voice") or "")
+                or str(se.get("voice") or "") in ("", "unassigned", "unspecified")
+            ):
+                reason = "unboxed ink arc endpoints do not share one concrete voice"
+            elif (
+                not isinstance(se.get("onset"), str)
+                or not isinstance(te.get("onset"), str)
+                or not isinstance(se.get("duration"), str)
+                or not isinstance(te.get("duration"), str)
+                or not isinstance(se.get("type"), str)
+                or not isinstance(te.get("type"), str)
+            ):
+                reason = "unboxed ink arc endpoint lacks concrete onset/duration/type"
+            else:
+                try:
+                    start_onset = Fraction(se["onset"])
+                    stop_onset = Fraction(te["onset"])
+                    start_duration = Fraction(se["duration"])
+                    stop_duration = Fraction(te["duration"])
+                except (ValueError, ZeroDivisionError):
+                    reason = "unboxed ink arc endpoint onset/duration is not a rational"
+                else:
+                    if (
+                        start_onset < 0 or stop_onset <= start_onset
+                        or start_duration <= 0 or stop_duration <= 0
+                    ):
+                        reason = "unboxed ink arc endpoints are not in left-to-right onset order"
+            if reason is None and (se.get("slur") is not None or te.get("slur") is not None):
+                reason = "unboxed ink arc endpoint already carries a slur"
+            if reason is None and (se.get("tie") is not None or te.get("tie") is not None):
+                reason = "unboxed ink arc endpoint already carries a tie"
+            if reason is None and (
+                (se.get("step"), se.get("alter"), se.get("octave"))
+                == (te.get("step"), te.get("alter"), te.get("octave"))
+            ):
+                reason = (
+                    "unboxed ink arc endpoints share written pitch; without raw "
+                    "curve evidence they are not asserted as a tie or slur"
+                )
+            if reason is None and any(
+                item is not start and item is not stop
+                and start[4] < item[4] < stop[4]
+                for item in flat
+            ):
+                reason = (
+                    "another printed event column lies between the two unboxed "
+                    "ink arc endpoints"
+                )
+
+        if reason is not None:
+            unresolved_no += 1
+            extra_uncertainties.append({
+                "id": f"sem-pixel-arc-unresolved-{unresolved_no:03d}",
+                "measure": measure_index + 1,
+                "event_id": None,
+                "bbox": _normalized_box(
+                    [float(x0), float(y0), float(x1 + 1), float(y1 + 1)],
+                    width, height,
+                ),
+                "reason": reason + "; the unboxed ink arc is not asserted as a slur or tie",
+                "kind": "missing_evidence",
+            })
+            continue
+
+        assert start is not None and stop is not None
+        se, te = start[1], stop[1]
+        se["slur"] = {"start": True, "stop": False, "kind": "legato"}
+        te["slur"] = {"start": False, "stop": True, "kind": "legato"}
+        affected.add(measure_index)
+    return affected
+
+
 def _match_raw_note(
     candidate: dict[str, Any],
     raw_notes: list[tuple[dict[str, Any], list[float]]],
@@ -2339,6 +2639,12 @@ def project_semantics(
         measures_out[mi]["warnings"].append(TIE_PROJECTED_WARNING)
     for mi in overlapping_curve_pixel_measures:
         measures_out[mi]["warnings"].append(OVERLAPPING_CURVE_PIXEL_WARNING)
+    unboxed_high_arc_slur_measures = _project_unboxed_high_pair_slurs(
+        measure_events, raw_rows, measure_boxes, width, height,
+        extra_uncertainties, image_path,
+    )
+    for mi in unboxed_high_arc_slur_measures:
+        measures_out[mi]["warnings"].append(UNBOXED_HIGH_ARC_SLUR_WARNING)
 
     if derived_time and time is not None:
         extra_uncertainties.append({

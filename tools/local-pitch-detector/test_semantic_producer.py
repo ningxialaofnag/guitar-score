@@ -1309,6 +1309,108 @@ class SemanticProducerTests(unittest.TestCase):
             self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
             self.assertIn("overlap", json.dumps(out["uncertainties"]))
 
+    def test_unboxed_high_ink_arc_recovers_only_an_isolated_curved_two_column_pair(self):
+        width, height = float(producer.DETECTOR_WIDTH), 120.0
+
+        def pixel_event(eid, x, step, onset):
+            item = event(eid, 0, 0)
+            item.update(
+                bbox=[(x - 10) / width, 32 / height, (x + 10) / width, 48 / height],
+                step=step, octave=6, duration="1/8", type="32nd",
+                onset=onset, voice="1",
+            )
+            return item
+
+        # A thin isolated arc that bows upward above a raw beam, wholly above
+        # the highest notehead boxes.  Both raw detector scales omitted this
+        # shape on real systems, so the normalized ink itself is the evidence.
+        curved_arc = {
+            (x, 6 + round(5 * ((x - 128) / 32) ** 2))
+            for x in range(96, 161)
+        } | {
+            (x, 7 + round(5 * ((x - 128) / 32) ** 2))
+            for x in range(96, 161)
+        }
+        straight_line = {
+            (x, y) for x in range(96, 161) for y in (10, 11)
+        }
+        common_rows = [
+            raw("measure", 0, 20, 2380, 95),
+            raw("beam", 85, 18, 175, 28, conf=0.99),
+        ]
+
+        def run(events, rows, pixels, tmp):
+            image = Path(tmp) / "system.png"
+            image.write_bytes(gray_png(producer.DETECTOR_WIDTH, 120, pixels))
+            return producer.project_semantics(
+                line(events), rows,
+                [candidate(i, item["bbox"][0] * width + 10, 40, i)
+                 for i, item in enumerate(events)],
+                width=width, height=height, image_path=image,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pair = [
+                pixel_event("n001", 100, "D", "0"),
+                pixel_event("n002", 140, "C", "1/8"),
+            ]
+            rows = [
+                *common_rows,
+                raw("note_32nd", 90, 32, 110, 48, voice_slot="1"),
+                raw("note_32nd", 130, 32, 150, 48, voice_slot="1"),
+            ]
+            out = run(pair, rows, curved_arc, tmp)
+            measure = out["measures"][0]
+            by_id = {e["id"]: e for e in measure["events"]}
+            self.assertIn(producer.UNBOXED_HIGH_ARC_SLUR_WARNING, measure["warnings"])
+            self.assertNotIn(producer.SLUR_PROJECTED_WARNING, measure["warnings"])
+            self.assertEqual(
+                by_id["n001"]["slur"],
+                {"start": True, "stop": False, "kind": "legato"},
+            )
+            self.assertEqual(
+                by_id["n002"]["slur"],
+                {"start": False, "stop": True, "kind": "legato"},
+            )
+            self.assertFalse(any(u["id"].startswith("sem-pixel-arc-") for u in out["uncertainties"]))
+            self.assertIsNone(by_id["n001"]["tie"])
+            self.assertIsNone(by_id["n002"]["tie"])
+
+            # A flat residual line has the same dimensions but zero upward
+            # sag, so it is never promoted to a slur.
+            out = run(pair, rows, straight_line, tmp)
+            self.assertNotIn(
+                producer.UNBOXED_HIGH_ARC_SLUR_WARNING, out["measures"][0]["warnings"],
+            )
+            self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
+            self.assertFalse(any(u["id"].startswith("sem-pixel-arc-") for u in out["uncertainties"]))
+
+            # A third printed column under the candidate defeats the pair
+            # rule and records why it stays unprojected.
+            third = [*pair, pixel_event("n003", 170, "B", "1/4")]
+            third_rows = [
+                *rows, raw("note_32nd", 160, 32, 180, 48, voice_slot="1"),
+            ]
+            out = run(third, third_rows, curved_arc, tmp)
+            self.assertNotIn(
+                producer.UNBOXED_HIGH_ARC_SLUR_WARNING, out["measures"][0]["warnings"],
+            )
+            self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
+            notes = [u for u in out["uncertainties"] if u["id"].startswith("sem-pixel-arc-")]
+            self.assertEqual(len(notes), 1)
+            self.assertIn("admits 3 printed event boxes", notes[0]["reason"])
+
+            # A raw tuplet bracket/digit near the candidate is not a slur.
+            tuplet_rows = [
+                *rows, raw("tupletNum", 195, 5, 210, 20, conf=0.98),
+            ]
+            out = run(pair, tuplet_rows, curved_arc, tmp)
+            self.assertNotIn(
+                producer.UNBOXED_HIGH_ARC_SLUR_WARNING, out["measures"][0]["warnings"],
+            )
+            self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
+            self.assertFalse(any(u["id"].startswith("sem-pixel-arc-") for u in out["uncertainties"]))
+
     def test_same_pitch_curve_rejects_missing_or_noncontiguous_voice_clock(self):
         first = event("n001", 100, 40)
         second = event("n002", 150, 40)

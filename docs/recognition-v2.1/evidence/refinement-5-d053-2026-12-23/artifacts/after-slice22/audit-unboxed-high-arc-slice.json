@@ -1,0 +1,381 @@
+{
+  "scope": "D-053 in-progress slice 22: recover six isolated, upward-curved normalized-ink arcs that raw-adaptive omitted, only above a raw beam, above all event boxes, and clear of other raw glyphs/tuplet brackets; each must intersect exactly two same-voice pitched columns. Four of 19 compared real outputs change, by six added legato slur pairs only.",
+  "expectations_pass": true,
+  "expectation_count": 15,
+  "checks": {
+    "source_identity_advanced_and_weight_params_unchanged": true,
+    "all_seven_real_runs_bound_to_new_identity": true,
+    "all_25_real_outputs_strict_schema_valid": true,
+    "all_22_outputs_manifest_crop_bound_for_changed_four": true,
+    "exactly_four_real_systems_changed_and_15_prior_systems_byte_identical": true,
+    "six_added_slur_pairs_are_the_only_semantic_delta": true,
+    "added_pairs_are_exact_complementary_legato_endpoints_no_tie": true,
+    "six_arcs_are_isolated_upward_curved_unboxed_ink_above_raw_beam": true,
+    "screening_63_systems_finds_exact_six_raw_missed_candidates": true,
+    "screening_candidates_sorted_counts_and_guard_metrics_match": true,
+    "python_74_tests_ok": true,
+    "app_jvm_893_zero_failures": true,
+    "cli_29_zero_failures": true,
+    "ios_simulator_compile_successful": true,
+    "no_tie_was_added_anywhere_in_changed_systems": true
+  },
+  "source_identity_old": "ac8cfdc43f51a5070406861eff7a57177bb37d5e7277eebfb3de5336d70a5099",
+  "source_identity_new": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "8ac6edce8c5c5f127c61403fd336ac66db7207e986383ca5fe989e4b1953c985",
+    "tools/local-pitch-detector/test_semantic_producer.py": "da1ff1146fe0bba7d9469b054e862ffe00fd67d9565f329b84f7acb9b3782974",
+    "tools/local-pitch-detector/lock.json": "90cd3f5701ff2a58df509218bd7e453ee0708e9aa133d2490ef232ec93040a02",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "a48c68d1040fc9132b55e543c4153a365f7de18d03c5c0d574824dbc6cd497f9",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "a0dc6e6ced7b3fe4ac0557dedee7364628fda4b78dcb3b768af9c0e9aef02c01"
+  },
+  "screening": {
+    "schema": "d053-unboxed-arc-screening/1.0",
+    "corpus": "r5-s1-all 15 pages normalized systems (persistent /private/tmp/r5-s1-adapter-work; images match fresh worker p002 normalized SHA)",
+    "systems_screened": 63,
+    "shape_candidates": 88,
+    "raw_curve_center_hits": 37,
+    "excluded_by_other_raw_or_tuplet_guard": 45
+  },
+  "arcs": [
+    {
+      "system_id": "p002-s01",
+      "bbox_px_inclusive": [
+        462,
+        38,
+        477,
+        41
+      ],
+      "pixel_count": 56,
+      "expected_pixel_count": 56,
+      "metrics": {
+        "width": 16,
+        "height": 4,
+        "top_profile_present_fraction": 1.0,
+        "curvature_sag_px": 1.5,
+        "min_gap_to_ink_below_px": 9
+      },
+      "raw_curve_overlap": false,
+      "raw_beam_overlap": true,
+      "above_highest_notehead_by_px": 39.2,
+      "endpoint_pair": [
+        "n008",
+        "n009"
+      ],
+      "measure": 1,
+      "guard_ok": true
+    },
+    {
+      "system_id": "p002-s01",
+      "bbox_px_inclusive": [
+        1061,
+        46,
+        1082,
+        51
+      ],
+      "pixel_count": 86,
+      "expected_pixel_count": 86,
+      "metrics": {
+        "width": 22,
+        "height": 6,
+        "top_profile_present_fraction": 1.0,
+        "curvature_sag_px": 1.5,
+        "min_gap_to_ink_below_px": 7
+      },
+      "raw_curve_overlap": false,
+      "raw_beam_overlap": true,
+      "above_highest_notehead_by_px": 29.2,
+      "endpoint_pair": [
+        "n020",
+        "n021"
+      ],
+      "measure": 2,
+      "guard_ok": true
+    },
+    {
+      "system_id": "p002-s01",
+      "bbox_px_inclusive": [
+        2222,
+        13,
+        2246,
+        17
+      ],
+      "pixel_count": 80,
+      "expected_pixel_count": 80,
+      "metrics": {
+        "width": 25,
+        "height": 5,
+        "top_profile_present_fraction": 1.0,
+        "curvature_sag_px": 2.333,
+        "min_gap_to_ink_below_px": 11
+      },
+      "raw_curve_overlap": false,
+      "raw_beam_overlap": true,
+      "above_highest_notehead_by_px": 63.2,
+      "endpoint_pair": [
+        "n043",
+        "n044"
+      ],
+      "measure": 4,
+      "guard_ok": true
+    },
+    {
+      "system_id": "p003-s01",
+      "bbox_px_inclusive": [
+        635,
+        13,
+        660,
+        18
+      ],
+      "pixel_count": 88,
+      "expected_pixel_count": 88,
+      "metrics": {
+        "width": 26,
+        "height": 6,
+        "top_profile_present_fraction": 1.0,
+        "curvature_sag_px": 1.833,
+        "min_gap_to_ink_below_px": 8
+      },
+      "raw_curve_overlap": false,
+      "raw_beam_overlap": true,
+      "above_highest_notehead_by_px": 62.0,
+      "endpoint_pair": [
+        "n010",
+        "n011"
+      ],
+      "measure": 1,
+      "guard_ok": true
+    },
+    {
+      "system_id": "p004-s04",
+      "bbox_px_inclusive": [
+        1199,
+        38,
+        1224,
+        41
+      ],
+      "pixel_count": 73,
+      "expected_pixel_count": 73,
+      "metrics": {
+        "width": 26,
+        "height": 4,
+        "top_profile_present_fraction": 1.0,
+        "curvature_sag_px": 2.667,
+        "min_gap_to_ink_below_px": 9
+      },
+      "raw_curve_overlap": false,
+      "raw_beam_overlap": true,
+      "above_highest_notehead_by_px": 39.7,
+      "endpoint_pair": [
+        "n021",
+        "n022"
+      ],
+      "measure": 2,
+      "guard_ok": true
+    },
+    {
+      "system_id": "p005-s01",
+      "bbox_px_inclusive": [
+        1248,
+        38,
+        1273,
+        42
+      ],
+      "pixel_count": 78,
+      "expected_pixel_count": 78,
+      "metrics": {
+        "width": 26,
+        "height": 5,
+        "top_profile_present_fraction": 1.0,
+        "curvature_sag_px": 2.667,
+        "min_gap_to_ink_below_px": 8
+      },
+      "raw_curve_overlap": false,
+      "raw_beam_overlap": true,
+      "above_highest_notehead_by_px": 38.6,
+      "endpoint_pair": [
+        "n021",
+        "n022"
+      ],
+      "measure": 2,
+      "guard_ok": true
+    }
+  ],
+  "changed_audits": {
+    "p002-s01": {
+      "events": 45,
+      "measures": 4,
+      "uncertainties_before": 2,
+      "uncertainties_after": 2,
+      "slur_starts_before": 2,
+      "slur_starts_after": 5,
+      "new_pairs": [
+        [
+          "n008",
+          "n009"
+        ],
+        [
+          "n020",
+          "n021"
+        ],
+        [
+          "n043",
+          "n044"
+        ]
+      ],
+      "new_warning_measures": [
+        1,
+        2,
+        4
+      ],
+      "before_sha256": "ae8d3e5f5ec6acff559dff7e630ddc6db6cb3ba9fdd5bf59152443ad16a7bace",
+      "after_sha256": "f5ed5d1f51c00f76f7825564e9faeefe903c4a24be09c79595f8bece4ae77024"
+    },
+    "p003-s01": {
+      "events": 47,
+      "measures": 4,
+      "uncertainties_before": 3,
+      "uncertainties_after": 3,
+      "slur_starts_before": 2,
+      "slur_starts_after": 3,
+      "new_pairs": [
+        [
+          "n010",
+          "n011"
+        ]
+      ],
+      "new_warning_measures": [
+        1
+      ],
+      "before_sha256": "866c7cdb7150feb92ac8959ee556335e58ed4340a10007d810886b6f9f07aa98",
+      "after_sha256": "3fa25879317b4366e234ccff6978eeb78c553b637654a426e25da270709caba8"
+    },
+    "p004-s04": {
+      "events": 46,
+      "measures": 4,
+      "uncertainties_before": 3,
+      "uncertainties_after": 3,
+      "slur_starts_before": 3,
+      "slur_starts_after": 4,
+      "new_pairs": [
+        [
+          "n021",
+          "n022"
+        ]
+      ],
+      "new_warning_measures": [
+        2
+      ],
+      "before_sha256": "6ec7e9a659ca009ec56a4e0ff5c5a4f0a878a194ffe50d01779984846aae9988",
+      "after_sha256": "bf98c83283cb96f1c31c152788f6ef915e1b955ca8207ae3beb8f97dfb0d47a0"
+    },
+    "p005-s01": {
+      "events": 46,
+      "measures": 4,
+      "uncertainties_before": 3,
+      "uncertainties_after": 3,
+      "slur_starts_before": 2,
+      "slur_starts_after": 3,
+      "new_pairs": [
+        [
+          "n021",
+          "n022"
+        ]
+      ],
+      "new_warning_measures": [
+        2
+      ],
+      "before_sha256": "be50eb68e9fb46db4514dbdbd0760f4d5f06624be21e725a26b101e107c1a85e",
+      "after_sha256": "421f36183f854a33f0a6d901997b2c61f377cfc7d1f0f9ecd43940efb85035fe"
+    }
+  },
+  "unchanged_before_count": 15,
+  "result_files": [
+    "results/d050/p002-s01.json",
+    "results/p000/p000-s01.json",
+    "results/p000/p000-s02.json",
+    "results/p000/p000-s03.json",
+    "results/p000/p000-s04.json",
+    "results/p002-s01/p002-s01.json",
+    "results/p002-s01/p002-s02.json",
+    "results/p002-s01/p002-s03.json",
+    "results/p002-s01/p002-s04.json",
+    "results/p003/p003-s01.json",
+    "results/p003/p003-s02.json",
+    "results/p003/p003-s03.json",
+    "results/p003/p003-s04.json",
+    "results/p004/p004-s01.json",
+    "results/p004/p004-s02.json",
+    "results/p004/p004-s03.json",
+    "results/p004/p004-s04.json",
+    "results/p005/p005-s01.json",
+    "results/p005/p005-s02.json",
+    "results/p005/p005-s03.json",
+    "results/p005/p005-s04.json",
+    "results/r5-p001/p001-s01.json",
+    "results/r5-p001/p001-s02.json",
+    "results/r5-p001/p001-s03.json",
+    "results/r5-p001/p001-s04.json"
+  ],
+  "schema_valid": 25,
+  "schema_total": 25,
+  "schema_errors": {},
+  "python_unittest": {
+    "files": 5,
+    "tests": 74,
+    "status": "OK"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 893,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "stdout_identity_bindings": [
+    {
+      "file": "d050.stdout",
+      "source_sha256": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+      "systems_recognized": 1
+    },
+    {
+      "file": "p000.stdout",
+      "source_sha256": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+      "systems_recognized": 4
+    },
+    {
+      "file": "p002-s01.stdout",
+      "source_sha256": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+      "systems_recognized": 4
+    },
+    {
+      "file": "p003.stdout",
+      "source_sha256": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+      "systems_recognized": 4
+    },
+    {
+      "file": "p004.stdout",
+      "source_sha256": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+      "systems_recognized": 4
+    },
+    {
+      "file": "p005.stdout",
+      "source_sha256": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+      "systems_recognized": 4
+    },
+    {
+      "file": "r5-p001.stdout",
+      "source_sha256": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+      "systems_recognized": 4
+    }
+  ],
+  "acceptance_claimed": false
+}

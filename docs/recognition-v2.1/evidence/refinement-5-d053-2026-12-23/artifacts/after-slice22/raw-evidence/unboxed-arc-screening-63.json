@@ -1,0 +1,106 @@
+{
+  "schema": "d053-unboxed-arc-screening/1.0",
+  "corpus": "r5-s1-all 15 pages normalized systems (persistent /private/tmp/r5-s1-adapter-work; images match fresh worker p002 normalized SHA)",
+  "systems_screened": 63,
+  "shape_candidates": 88,
+  "raw_curve_center_hits": 37,
+  "excluded_by_other_raw_or_tuplet_guard": 45,
+  "raw_missed_candidates": [
+    {
+      "system_id": "p002-s01",
+      "screen_stem": "page-03-sys1",
+      "normalized_sha256": "3d7dac847b571cd130fe584e0993ca0f80e06926e766cca453550607789ffaf9",
+      "pixel_count": 80,
+      "bbox_px": [
+        2222,
+        13,
+        2246,
+        17
+      ],
+      "width": 25,
+      "height": 5,
+      "curvature_sag_px": 2.333,
+      "raw_curve_rows": 2
+    },
+    {
+      "system_id": "p002-s01",
+      "screen_stem": "page-03-sys1",
+      "normalized_sha256": "3d7dac847b571cd130fe584e0993ca0f80e06926e766cca453550607789ffaf9",
+      "pixel_count": 56,
+      "bbox_px": [
+        462,
+        38,
+        477,
+        41
+      ],
+      "width": 16,
+      "height": 4,
+      "curvature_sag_px": 1.5,
+      "raw_curve_rows": 2
+    },
+    {
+      "system_id": "p002-s01",
+      "screen_stem": "page-03-sys1",
+      "normalized_sha256": "3d7dac847b571cd130fe584e0993ca0f80e06926e766cca453550607789ffaf9",
+      "pixel_count": 86,
+      "bbox_px": [
+        1061,
+        46,
+        1082,
+        51
+      ],
+      "width": 22,
+      "height": 6,
+      "curvature_sag_px": 1.5,
+      "raw_curve_rows": 2
+    },
+    {
+      "system_id": "p003-s01",
+      "screen_stem": "page-04-sys1",
+      "normalized_sha256": "4df665f03abd598986b1e7c3e999df5df2bd1d46029e67638a756e93e9080985",
+      "pixel_count": 88,
+      "bbox_px": [
+        635,
+        13,
+        660,
+        18
+      ],
+      "width": 26,
+      "height": 6,
+      "curvature_sag_px": 1.833,
+      "raw_curve_rows": 3
+    },
+    {
+      "system_id": "p004-s04",
+      "screen_stem": "page-05-sys4",
+      "normalized_sha256": "09603a39bf0d680e0457fb4d277280dfd30165f0fe1af0d78607359bbe199308",
+      "pixel_count": 73,
+      "bbox_px": [
+        1199,
+        38,
+        1224,
+        41
+      ],
+      "width": 26,
+      "height": 4,
+      "curvature_sag_px": 2.667,
+      "raw_curve_rows": 4
+    },
+    {
+      "system_id": "p005-s01",
+      "screen_stem": "page-06-sys1",
+      "normalized_sha256": "56213edcfa37e3566025039abbf352e76bb362b5213f2ef4e7c8a636ce7861ba",
+      "pixel_count": 78,
+      "bbox_px": [
+        1248,
+        38,
+        1273,
+        42
+      ],
+      "width": 26,
+      "height": 5,
+      "curvature_sag_px": 2.667,
+      "raw_curve_rows": 3
+    }
+  ]
+}

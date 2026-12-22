@@ -232,17 +232,20 @@ class NewRecognitionRealInputTest {
         val file = File(
             repoRoot(),
             "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
-                "artifacts/after-slice21/results/p002-s01/p002-s01.json",
+                "artifacts/after-slice22/results/p002-s01/p002-s01.json",
         )
         val line = LineResultParser.parse(file.readText()) as LineResult
         val sourceEvents = line.measures.flatMap { it.events }
         assertEquals(45, sourceEvents.size)
-        assertEquals(2, sourceEvents.count { it.slur?.start == true })
-        assertEquals(2, sourceEvents.count { it.slur?.stop == true })
-        assertEquals(4, sourceEvents.count { it.slur != null })
+        assertEquals(5, sourceEvents.count { it.slur?.start == true })
+        assertEquals(5, sourceEvents.count { it.slur?.stop == true })
+        assertEquals(10, sourceEvents.count { it.slur != null })
         assertTrue(sourceEvents.all { it.tie == null })
         val sourceById = sourceEvents.associateBy { it.id }
-        for ((startId, stopId) in listOf("n018" to "n019", "n041" to "n042")) {
+        for ((startId, stopId) in listOf(
+            "n008" to "n009", "n018" to "n019", "n020" to "n021",
+            "n041" to "n042", "n043" to "n044",
+        )) {
             assertEquals("legato", sourceById.getValue(startId).slur?.kind)
             assertEquals("legato", sourceById.getValue(stopId).slur?.kind)
             assertEquals(true, sourceById.getValue(startId).slur?.start)
@@ -260,10 +263,10 @@ class NewRecognitionRealInputTest {
             rawAssetSha256 = "f".repeat(64), width = 4885, height = 589,
             title = "彝族舞曲 p002-s01 high beamed slurs",
         ).page
-        assertEquals(2, proof.score.slurs.size)
+        assertEquals(5, proof.score.slurs.size)
         assertTrue(proof.score.slurs.all { it.kind == SlurKind.LEGATO })
         val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
-        assertEquals(4, scoreEvents.count { it.slur_ids.isNotEmpty() })
+        assertEquals(10, scoreEvents.count { it.slur_ids.isNotEmpty() })
         assertEquals(45, proof.recognized_notes.size)
     }
 
