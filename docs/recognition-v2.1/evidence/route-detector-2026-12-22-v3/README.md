@@ -4,7 +4,7 @@
 
 ## 固定样本与口径
 
-- 仍为 15 页 / 63 系统 / 3151 音；真值仍是 `/Users/kevin/Documents/彝族舞曲逐音终稿-r218/final-notes.json`，SHA-256 `f106c86ed48bf1bc1ded39d8e27a9b48aad2cdef4cb69d9d0b3181868eb7049c`。未改真值、未增删样本、未改命中定义。
+- 仍为 15 页 / 63 系统 / 3151 音；真值仍是 `/Users/kevin/Documents/彝族舞曲逐音终稿-r218/final-notes.json`，实测 SHA-256 `8c137bb118313982e0f5cd3cc4bb8c93768edc145ccbf24bd9b77d572e32b069`（与同目录 `summary.json` 一致；此前此处误写为 `f106…`）。未改真值、未增删样本、未改命中定义。
 - 评分同 v2：逐页用 `difflib.SequenceMatcher`（`autojunk=False`）的最长顺序匹配块，`matched` 是顺序正确且拼写相同的音；召回=`matched/3151`，精确率=`matched/predicted`。
 - 输入候选缓存 `/tmp/route-tab/candidates.json`，SHA-256 `0bf73a570ca303534d3fe822392ff3258861f2f97d20855514124393115b0a5d`。它来自 v2 的 `generate_candidates.py`：Copisteria/copista-28m 检测原始输出 + 外部 `systems-input` 系统图。权重大文件与外部库仍不在仓库内，本轮仍是离线研究原型。
 

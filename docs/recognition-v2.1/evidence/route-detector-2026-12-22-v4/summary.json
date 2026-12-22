@@ -1,0 +1,182 @@
+{
+  "recognition_route": "v2.3 detector-first prototype / v4 reproducible full-page runner + review flags",
+  "scope": "printed pitched notehead written-pitch sequence on fixed 15-page pilot; NOT product recognition, K1-K6, TAB, rhythm or full-field acceptance",
+  "inputs": {
+    "systems_path": "/Users/kevin/Documents/musvit-eval/out/systems-input",
+    "truth_path": "/Users/kevin/Documents/彝族舞曲逐音终稿-r218/final-notes.json",
+    "truth_sha256": "8c137bb118313982e0f5cd3cc4bb8c93768edc145ccbf24bd9b77d572e32b069",
+    "truth_notes": 3151,
+    "raw_dir": "/tmp/route-detector-v4-raw",
+    "copisteria_path": "/Users/kevin/Documents/musvit-eval/copisteria",
+    "mode": "fresh_full_page_run"
+  },
+  "config": {
+    "detector": "Copisteria/copista-28m; adaptive imgsz_for(meta staff_space,long_side) conf=0.05; fixed 4096 conf=0.02",
+    "evidence_model": "Copisteria evidence-2m read() on fresh adaptive detections; pos mapped via front.build Symbol.det",
+    "base": "conf>=0.10; votes G/R/T/C majority inside staff; S outside; below-staff one-sided fallback only when S_or==C; v3 geometry/shape filters",
+    "highres": "conf>=0.25, unmatched dx<=9 dy<=10; hollow conf>=0.6; filled central-band mid>=0.5*sp; borderline<0.65*sp flagged",
+    "morph": "v2 ellipse gates + staff vertical range -5sp..+5sp; always review (no detector confidence)",
+    "accidental": "v3 accid_sharp conf>=0.5 applied to following same-letter natural until next barLine (none: system end)",
+    "grouping": "v3 union-find dx<=4 or (dx<=20 and dy<=1.5*sp), x asc then y asc",
+    "review_flags": [
+      "accidental_applied",
+      "accidental_low_conf",
+      "borderline_shape",
+      "grid_against_all",
+      "low_conf",
+      "morph_only",
+      "no_majority"
+    ]
+  },
+  "overall": {
+    "truth": 3151,
+    "predicted": 3155,
+    "matched": 3135,
+    "recall_pct": 99.492,
+    "precision_pct": 99.366
+  },
+  "pages": {
+    "1": {
+      "truth": 173,
+      "predicted": 173,
+      "matched": 173,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "2": {
+      "truth": 264,
+      "predicted": 266,
+      "matched": 257,
+      "recall_pct": 97.348,
+      "precision_pct": 96.617
+    },
+    "3": {
+      "truth": 253,
+      "predicted": 253,
+      "matched": 253,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "4": {
+      "truth": 239,
+      "predicted": 239,
+      "matched": 239,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "5": {
+      "truth": 252,
+      "predicted": 252,
+      "matched": 251,
+      "recall_pct": 99.603,
+      "precision_pct": 99.603
+    },
+    "6": {
+      "truth": 143,
+      "predicted": 142,
+      "matched": 142,
+      "recall_pct": 99.301,
+      "precision_pct": 100.0
+    },
+    "7": {
+      "truth": 152,
+      "predicted": 152,
+      "matched": 152,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "8": {
+      "truth": 129,
+      "predicted": 129,
+      "matched": 129,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "9": {
+      "truth": 128,
+      "predicted": 128,
+      "matched": 128,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "10": {
+      "truth": 137,
+      "predicted": 137,
+      "matched": 137,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "11": {
+      "truth": 127,
+      "predicted": 127,
+      "matched": 127,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "12": {
+      "truth": 234,
+      "predicted": 235,
+      "matched": 234,
+      "recall_pct": 100.0,
+      "precision_pct": 99.574
+    },
+    "13": {
+      "truth": 347,
+      "predicted": 347,
+      "matched": 343,
+      "recall_pct": 98.847,
+      "precision_pct": 98.847
+    },
+    "14": {
+      "truth": 398,
+      "predicted": 400,
+      "matched": 395,
+      "recall_pct": 99.246,
+      "precision_pct": 98.75
+    },
+    "15": {
+      "truth": 175,
+      "predicted": 175,
+      "matched": 175,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    }
+  },
+  "review": {
+    "total_candidates": 3155,
+    "review_count": 83,
+    "by_flag": {
+      "highres_only": 84,
+      "hollow": 33,
+      "accidental_applied": 39,
+      "vote_split": 58,
+      "outside_vote_conflict": 45,
+      "low_conf": 39,
+      "morph_only": 4,
+      "grid_conflict": 6,
+      "highres_uncertain": 36,
+      "grid_against_all": 5,
+      "no_evidence_pos": 64,
+      "wide_box": 2
+    }
+  },
+  "raw_candidate_counts": {
+    "base": 3088,
+    "hi": 3154,
+    "morph": 2812
+  },
+  "drop_and_keep_counts": {
+    "hi_conf_lt_025": 379,
+    "morph_outside_5sp": 13,
+    "kept_base": 3067,
+    "hi_deduped": 2654,
+    "morph_deduped": 1797,
+    "morph_gate_reject": 998,
+    "kept_hi": 84,
+    "kept_morph": 4,
+    "shape_thin_base": 13,
+    "base_conf_lt_010": 8,
+    "hollow_hi_conf_lt_060": 32,
+    "shape_thin_hi": 5
+  }
+}
