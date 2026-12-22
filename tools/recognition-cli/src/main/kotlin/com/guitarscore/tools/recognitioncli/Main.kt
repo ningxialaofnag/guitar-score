@@ -33,6 +33,7 @@ fun main(rawArgs: Array<String>) {
     try {
         when (rawArgs.firstOrNull()) {
             "score-pitch" -> runScorePitch(rawArgs.drop(1).toTypedArray())
+            "replay-baseline" -> runReplayBaseline(rawArgs.drop(1).toTypedArray())
             "pitch-prompt" -> runPitchPromptDump(rawArgs.drop(1).toTypedArray())
             "prepare" -> run(rawArgs.drop(1).toTypedArray())
             else -> run(rawArgs)

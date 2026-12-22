@@ -13,7 +13,6 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
 import kotlin.io.path.readBytes
-import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
 private data class ScoreArgs(val truth: Path, val resultsDir: Path, val output: Path?)
@@ -67,18 +66,38 @@ internal fun scorePitchReport(
     truthSha256: String,
     truthFileName: String? = null,
 ): String {
+    val resultFiles = linkedMapOf<String, ByteArray>()
+    resultsDir.toFile().listFiles()
+        ?.filter { it.isFile && it.name.endsWith(".json") }
+        ?.sortedBy { it.name }
+        ?.forEach { resultFiles[it.name] = it.readBytes() }
+    return scorePitchReportFromBytes(truthText, truthSha256, truthFileName, resultFiles)
+}
+
+/**
+ * 已读入内存的字节视图：V21-004 回放必须对“实际参与评分的同一份字节”计哈希，
+ * 不能在哈希和评分之间再次从磁盘读取，否则并发改写时基线会绑定到另一份输入。
+ * 键是 results 目录下的文件名（如 `p000-s01.json`）；只评其中 `<system_id>.json`。
+ */
+internal fun scorePitchReportFromBytes(
+    truthText: String,
+    truthSha256: String,
+    truthFileName: String?,
+    resultFiles: Map<String, ByteArray>,
+): String {
     val truth = PitchTruthParser.parse(truthText)
     val rows = mutableListOf<Row>()
     val notRun = mutableListOf<String>()
     val invalid = mutableListOf<Pair<String, String>>()
+    val expectedIds = truth.systems.map { it.systemId }.toSet()
     for (sys in truth.systems) {
-        val p = resultsDir.resolve("${sys.systemId}.json")
-        if (!p.isRegularFile()) {
+        val bytes = resultFiles["${sys.systemId}.json"]
+        if (bytes == null) {
             notRun += sys.systemId
             continue
         }
         val parsed = try {
-            LineResultParser.parse(p.readText(Charsets.UTF_8))
+            LineResultParser.parse(String(bytes, Charsets.UTF_8))
         } catch (e: Exception) {
             invalid += sys.systemId to (e.message ?: e::class.simpleName ?: "解析失败")
             continue
@@ -90,9 +109,9 @@ internal fun scorePitchReport(
         rows += Row(sys.systemId, parsed.modelId, parsed.modelVersion, parsed.promptVersion,
             PitchLineEvaluator.evaluate(sys.systemId, sys.pitches, parsed))
     }
-    val stray = resultsDir.toFile().listFiles()
-        ?.filter { it.isFile && it.name.endsWith(".json") && it.name.removeSuffix(".json") !in truth.systems.map { s -> s.systemId }.toSet() }
-        ?.map { it.name }?.sorted().orEmpty()
+    val stray = resultFiles.keys
+        .filter { it.endsWith(".json") && it.removeSuffix(".json") !in expectedIds }
+        .sorted()
     return encodeReport(
         truth.systems.size, truth.systems.sumOf { it.pitches.size }, truth.referenceSha256,
         truthSha256, truthFileName, rows, notRun, invalid, stray,
@@ -220,5 +239,5 @@ private fun q(s: String?): String = if (s == null) "null" else buildString {
 
 private fun arr(xs: List<String>): String = xs.joinToString(prefix = "[", postfix = "]", separator = ", ") { q(it) }
 
-private fun sha256Hex(bytes: ByteArray): String =
+internal fun sha256Hex(bytes: ByteArray): String =
     java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
