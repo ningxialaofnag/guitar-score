@@ -1,0 +1,303 @@
+{
+  "acceptance_supplements": {
+    "I-05": true,
+    "I-14": true
+  },
+  "audit_id": "v21.203.s5.candidate-phase-c/65",
+  "date": "2026-12-22",
+  "frozen_contract_sha256": {
+    "contracts/idl/Model.kt": "790d7b0dd4923442215d6627c3edb28e7a155aed0419683e2035bfc50769b67f",
+    "contracts/schema/event.schema.json": "667b41a6feca91f3c0be0c12e4a231bd1b2e13f4a272a8137635b63062ab985d",
+    "contracts/schema/score.schema.json": "f5c7e153db6a238d79ffa894d0ed8b77c32098291e2a668cb0b3f9d88fbc26dc"
+  },
+  "frozen_contracts_unchanged": true,
+  "frozen_schema_defect": {
+    "dangling_refs": [
+      "$defs.harmony_mark.properties.root_step -> #/$defs/pitch_step",
+      "$defs.harmony_mark.properties.bass_step -> #/$defs/pitch_step"
+    ],
+    "id": "D-092",
+    "instance_witness": "minimal candidate plus one valid HarmonyMark without frame",
+    "schema_modified": false,
+    "status": "registered_unfixed",
+    "validator_exception": "_WrappedReferencingError: PointerToNowhere: '/$defs/pitch_step' does not exist within {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': 'https://guitar-score.local/contracts/schema/score.schema.json', 'title': 'Score', 'description': '统一乐谱数据模型（方案 5.1–5.8）。字段集由冻结项 F-01 固定；每个根对象带 version。乐谱作者写下的反复/跳转结构在 playback_map，展开后的 PlaybackMapEntry[] 在 LinearTimeline（不是本对象）。', 'version': '1.4.0', 'type': 'object', 'additionalProperties': False, 'required': ['version', 'score_id', 'score_revi"
+  },
+  "junit": {
+    "core_recognition": {
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "suites": 21,
+      "tests": 258
+    },
+    "suites": [
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "RecognitionSkeletonTest[jvm]",
+        "tests": 10
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "AgentSystemRecognizerTest[jvm]",
+        "tests": 10
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S5AcceptanceSupplementsTest[jvm]",
+        "tests": 2
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S5ContextAdmissionTest[jvm]",
+        "tests": 11
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S5EndToEndAcceptanceTest[jvm]",
+        "tests": 29
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S5EventPropertyEvidenceTest[jvm]",
+        "tests": 10
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S5PageSemanticsTest[jvm]",
+        "tests": 15
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S5RelationSemanticsTest[jvm]",
+        "tests": 8
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S5SchemaValidationTest[jvm]",
+        "tests": 1
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S5ScopeSemanticsTest[jvm]",
+        "tests": 9
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S5ScoreAssemblySmokeTest[jvm]",
+        "tests": 1
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "ScoreAssemblyAuditTest[jvm]",
+        "tests": 10
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "RecognitionEvidenceCacheTest[jvm]",
+        "tests": 10
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "LineResultParserTest[jvm]",
+        "tests": 15
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "PitchLinePromptFactoryTest[jvm]",
+        "tests": 3
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "PageRecognitionTest[jvm]",
+        "tests": 16
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "PitchLineEvaluatorTest[jvm]",
+        "tests": 10
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S1PreprocessTest[jvm]",
+        "tests": 18
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "RecognitionRuleValidatorTest[jvm]",
+        "tests": 45
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "RedPointsAndCropTest[jvm]",
+        "tests": 8
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "S4VerificationEngineTest[jvm]",
+        "tests": 17
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "com.guitarscore.tools.recognitioncli.ManifestJsonTest",
+        "tests": 1
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "com.guitarscore.tools.recognitioncli.PageBundleVerifyCliTest",
+        "tests": 2
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "com.guitarscore.tools.recognitioncli.PitchScoreTest",
+        "tests": 3
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "com.guitarscore.tools.recognitioncli.ReplayBaselineTest",
+        "tests": 3
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "com.guitarscore.tools.recognitioncli.ScoreAssemblyAuditCliTest",
+        "tests": 2
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest",
+        "tests": 10
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "com.guitarscore.tools.recognitioncli.localdetector.ProcessLocalDetectorTransportTest",
+        "tests": 5
+      }
+    ],
+    "tools_recognition_cli": {
+      "errors": 0,
+      "failed": 0,
+      "skipped": 0,
+      "suites": 7,
+      "tests": 26
+    }
+  },
+  "next_round": "v66 Phase D: real upstream adapter design/implementation from verified page evidence to S5 explicit evidence, preserving missing/gap blockers; FailClosed remains null until proven.",
+  "s5ctx": {
+    "cases": {
+      "S5CTX-01": true,
+      "S5CTX-02": true,
+      "S5CTX-03": true,
+      "S5CTX-04": true,
+      "S5CTX-05": true,
+      "S5CTX-06": true,
+      "S5CTX-07": true,
+      "S5CTX-08": true,
+      "S5CTX-09": true,
+      "S5CTX-10": true,
+      "S5CTX-11": true,
+      "S5CTX-12": true,
+      "S5CTX-13": true,
+      "S5CTX-14": true,
+      "S5CTX-15": true,
+      "S5CTX-16": true,
+      "S5CTX-17": true,
+      "S5CTX-18": true,
+      "S5CTX-19": true,
+      "S5CTX-20": true,
+      "S5CTX-21": true,
+      "S5CTX-22": true,
+      "S5CTX-23": true,
+      "S5CTX-24": true,
+      "S5CTX-25": true,
+      "S5CTX-26": true,
+      "S5CTX-27": true,
+      "S5CTX-28": true,
+      "S5CTX-29": true,
+      "S5CTX-30": true
+    },
+    "executed": 30,
+    "passed": 30,
+    "planned": 30,
+    "task30_test_suite": "S5SchemaValidationTest[jvm]"
+  },
+  "schema_acceptance": {
+    "candidates": {
+      "all-optional-fields-valid-candidate": {
+        "bytes": 3140,
+        "frozen_schema_errors": [],
+        "path": "core/recognition/build/s5-v65-schema-probe/all-optional-fields-valid-candidate.json",
+        "sha256": "f8e6a89d6809d67135a1a38ac988117190cf741b40390b0cbea532e3bf94948f"
+      },
+      "minimal-valid-candidate": {
+        "bytes": 2172,
+        "frozen_schema_errors": [],
+        "path": "core/recognition/build/s5-v65-schema-probe/minimal-valid-candidate.json",
+        "sha256": "fdf957f04c55395baae08691cf05d1cc6ee364ae4fbeca0fc87603a83d8599c3"
+      }
+    },
+    "harmony_bearing_candidates_not_validated_due_to": "D-092",
+    "validator": "jsonschema Draft202012Validator with frozen score.schema.json + event.schema.json (Draft 2020-12)"
+  },
+  "scope": {
+    "candidate_assembler": "S5CandidateScoreAssembler (new internal S5 object)",
+    "failclosed_score_assembler_changed": false,
+    "note": "30 real assertions use synthetic explicit evidence and the actual unchanged ScoreSemantics.validate; this is S5 candidate/acceptance infrastructure, not product recognition accuracy or availability.",
+    "product_or_cli_path_changed": false,
+    "real_recognition_used": false
+  }
+}
