@@ -84,7 +84,7 @@
   xcodebuild test-without-building ... \
     -only-testing:AP04UITests/R220AP04AuditTests/testAP04PhotoLibraryScanReorderRotateRemoveSaveAndRelaunch ...
   ```
-  日志：[A 取消 / 权限](logs/ap04-A-pass.log)、[B 授权相机](logs/ap04-B-pass.log)、[C 相册主链](logs/ap04-C-pass.log)。
+  日志：[A 取消 / 权限](logs/ap04-A-pass.txt)、[B 授权相机](logs/ap04-B-pass.txt)、[C 相册主链](logs/ap04-C-pass.txt)。
 
 ## 4. 本轮收尾
 

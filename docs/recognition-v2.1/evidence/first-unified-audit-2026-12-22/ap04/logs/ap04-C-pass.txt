@@ -1,0 +1,425 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project /private/tmp/ipad-uitest-ap04/IPadUITestAP04.xcodeproj -scheme AP04UITests -destination id=0171A64E-72D3-43BB-BE55-3D6514E64EB4 -derivedDataPath /private/tmp/gs-first-audit-ap04-derived -parallel-testing-enabled NO -resultBundlePath /private/tmp/ap04-test3.xcresult "-only-testing:AP04UITests/R220AP04AuditTests/testAP04PhotoLibraryScanReorderRotateRemoveSaveAndRelaunch" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/private/tmp/ap04-test3.xcresult
+
+2026-12-22 21:23:00.733527+0800 AP04UITests-Runner[65512:11945859] [Default] Running tests...
+2026-12-22 21:23:00.757250+0800 AP04UITests-Runner[65512:11945859] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 21:23:01.211.
+Test Suite 'AP04UITests.xctest' started at 2026-12-22 21:23:01.211.
+Test Suite 'R220AP04AuditTests' started at 2026-12-22 21:23:01.211.
+Test Case '-[AP04UITests.R220AP04AuditTests testAP04PhotoLibraryScanReorderRotateRemoveSaveAndRelaunch]' started.
+    t =     0.00s Start Test at 2026-12-22 21:23:01.212
+    t =     0.02s Set Up
+    t =     0.02s Terminate com.guitarscore.app:65127
+objc[65512]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1063c4310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106854398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.07s Setting device orientation to Portrait
+    t =     2.08s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.09s     Wait for com.apple.springboard to idle
+    t =     2.09s Open com.guitarscore.app
+    t =     2.09s     Launch com.guitarscore.app
+    t =     2.19s         Setting up automation session
+    t =     2.67s         Wait for com.guitarscore.app to idle
+    t =     3.87s Wait for com.guitarscore.app to become Running Foreground
+    t =     5.88s Waiting 15.0s for Any (First Match) to exist
+    t =     6.92s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     6.92s         Checking existence of `Any (First Match)`
+    t =     6.95s Checking existence of `"清除搜索" Button`
+    t =     6.97s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =     8.00s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =     8.00s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =     8.02s Checking existence of `Any (First Match)`
+    t =     8.03s Waiting 8.0s for Any (First Match) to exist
+    t =     9.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     9.07s         Checking existence of `Any (First Match)`
+    t =     9.08s Tap Any (First Match)
+    t =     9.08s     Wait for com.guitarscore.app to idle
+    t =     9.08s     Find the Any (First Match)
+    t =     9.09s     Check for interrupting elements affecting "添加" Button
+    t =     9.10s         Wait for com.apple.springboard to idle
+    t =     9.12s     Synthesize event
+    t =     9.42s     Wait for com.guitarscore.app to idle
+    t =    10.42s Waiting 6.0s for Button (First Match) to exist
+    t =    11.46s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    11.46s         Checking existence of `Button (First Match)`
+    t =    11.50s Find the Button (First Match)
+R220 AP04 scan entry=扫描原谱…, 拍照或从相册选一张或多张，自动裁边后保存为原谱。
+    t =    11.51s Tap "扫描原谱…, 拍照或从相册选一张或多张，自动裁边后保存为原谱。" Button
+    t =    11.51s     Wait for com.guitarscore.app to idle
+    t =    11.51s     Find the "扫描原谱…, 拍照或从相册选一张或多张，自动裁边后保存为原谱。" Button
+    t =    11.52s     Check for interrupting elements affecting "扫描原谱…, 拍照或从相册选一张或多张，自动裁边后保存为原谱。" Button
+    t =    11.53s         Wait for com.apple.springboard to idle
+    t =    11.55s     Synthesize event
+    t =    11.84s     Wait for com.guitarscore.app to idle
+    t =    12.85s Waiting 6.0s for Any (First Match) to exist
+    t =    13.88s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    13.88s         Checking existence of `Any (First Match)`
+    t =    13.92s Checking existence of `Any (First Match)`
+    t =    13.93s Checking existence of `Any (First Match)`
+    t =    14.05s Added attachment named 'ap04-20-scan-sources'
+    t =    14.05s Waiting 6.0s for Button (First Match) to exist
+    t =    15.09s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    15.09s         Checking existence of `Button (First Match)`
+    t =    15.11s Tap Button (First Match)
+    t =    15.11s     Wait for com.guitarscore.app to idle
+    t =    15.11s     Find the Button (First Match)
+    t =    15.12s     Check for interrupting elements affecting "从相册选照片, 一次可选 20 张以内，按点选顺序合成一份原谱；每张自动裁掉纸外背景。" Button
+    t =    15.14s         Wait for com.apple.springboard to idle
+    t =    15.15s     Synthesize event
+    t =    15.44s     Wait for com.guitarscore.app to idle
+    t =    18.45s Waiting 15.0s for "完成" Button to exist
+    t =    19.49s     Checking `Expect predicate `existsNoRetry == 1` for object "完成" Button`
+    t =    19.49s         Checking existence of `"完成" Button`
+    t =    19.96s Checking existence of `"取消" Button`
+    t =    20.16s Checking existence of `Any (First Match)`
+    t =    20.48s Added attachment named 'ap04-21-picker-before-selection'
+    t =    20.49s Tap Application 'com.guitarscore.app'[0.71, 0.48]
+    t =    20.49s     Wait for com.guitarscore.app to idle
+    t =    20.49s     Find the Application 'com.guitarscore.app'
+    t =    20.62s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    20.76s         Wait for com.apple.springboard to idle
+    t =    20.77s     Synthesize event
+    t =    20.78s         Find the Application 'com.guitarscore.app'
+    t =    20.92s         Find the Application 'com.guitarscore.app'
+    t =    21.06s         Find the Application 'com.guitarscore.app'
+    t =    21.49s     Wait for com.guitarscore.app to idle
+    t =    22.19s Tap Application 'com.guitarscore.app'[0.54, 0.48]
+    t =    22.19s     Wait for com.guitarscore.app to idle
+    t =    22.20s     Find the Application 'com.guitarscore.app'
+    t =    22.34s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    22.48s         Wait for com.apple.springboard to idle
+    t =    22.50s     Synthesize event
+    t =    22.50s         Find the Application 'com.guitarscore.app'
+    t =    22.64s         Find the Application 'com.guitarscore.app'
+    t =    22.78s         Find the Application 'com.guitarscore.app'
+    t =    23.20s     Wait for com.guitarscore.app to idle
+    t =    23.90s Tap Application 'com.guitarscore.app'[0.63, 0.48]
+    t =    23.91s     Wait for com.guitarscore.app to idle
+    t =    23.91s     Find the Application 'com.guitarscore.app'
+    t =    24.07s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    24.21s         Wait for com.apple.springboard to idle
+    t =    24.22s     Synthesize event
+    t =    24.23s         Find the Application 'com.guitarscore.app'
+    t =    24.36s         Find the Application 'com.guitarscore.app'
+    t =    24.50s         Find the Application 'com.guitarscore.app'
+    t =    24.92s     Wait for com.guitarscore.app to idle
+    t =    25.63s Tap Application 'com.guitarscore.app'[0.45, 0.48]
+    t =    25.63s     Wait for com.guitarscore.app to idle
+    t =    25.63s     Find the Application 'com.guitarscore.app'
+    t =    25.78s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    25.92s         Wait for com.apple.springboard to idle
+    t =    25.93s     Synthesize event
+    t =    25.94s         Find the Application 'com.guitarscore.app'
+    t =    26.07s         Find the Application 'com.guitarscore.app'
+    t =    26.22s         Find the Application 'com.guitarscore.app'
+    t =    26.64s     Wait for com.guitarscore.app to idle
+    t =    27.35s Find the "完成" Button
+    t =    27.71s Added attachment named 'ap04-22-picker-four-selected-order-acbd'
+    t =    27.71s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "张照片"'
+    t =    27.92s Find the Button (Element at index 0)
+    t =    28.13s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "4张照片"'
+    t =    28.34s Find the Any (Element at index 0)
+    t =    28.56s Find the Any (Element at index 1)
+R220 AP04 selected buttons=["4张照片、含位置"] labels=["4张照片、含位置", "4张照片"]
+    t =    28.78s Tap "完成" Button
+    t =    28.78s     Wait for com.guitarscore.app to idle
+    t =    28.78s     Find the "完成" Button
+    t =    28.99s     Check for interrupting elements affecting "Add" Button
+    t =    29.16s         Wait for com.apple.springboard to idle
+    t =    29.18s     Synthesize event
+    t =    29.48s     Wait for com.guitarscore.app to idle
+    t =    32.00s Waiting 8.0s for Any (First Match) to exist
+    t =    33.03s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    33.03s         Checking existence of `Any (First Match)`
+    t =    33.20s Added attachment named 'ap04-23-review-four-acbd'
+    t =    33.20s Waiting 6.0s for Button (First Match) to exist
+    t =    34.23s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    34.23s         Checking existence of `Button (First Match)`
+    t =    34.25s Tap Button (First Match)
+    t =    34.25s     Wait for com.guitarscore.app to idle
+    t =    34.26s     Find the Button (First Match)
+    t =    34.27s     Check for interrupting elements affecting "第 3 页，前移, 前移" Button
+    t =    34.29s         Wait for com.apple.springboard to idle
+    t =    34.31s     Synthesize event
+    t =    34.60s     Wait for com.guitarscore.app to idle
+    t =    35.93s Added attachment named 'ap04-24-after-moving-B-to-page2'
+    t =    35.93s Waiting 8.0s for Any (First Match) to exist
+    t =    36.97s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    36.97s         Checking existence of `Any (First Match)`
+    t =    37.02s Waiting 6.0s for Button (First Match) to exist
+    t =    38.05s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    38.05s         Checking existence of `Button (First Match)`
+    t =    38.07s Tap Button (First Match)
+    t =    38.07s     Wait for com.guitarscore.app to idle
+    t =    38.07s     Find the Button (First Match)
+    t =    38.09s     Check for interrupting elements affecting "第 3 页，向右转, 右转" Button
+    t =    38.10s         Wait for com.apple.springboard to idle
+    t =    38.12s     Synthesize event
+    t =    38.41s     Wait for com.guitarscore.app to idle
+    t =    39.62s Waiting 6.0s for Any (First Match) to exist
+    t =    40.65s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    40.65s         Checking existence of `Any (First Match)`
+    t =    40.70s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "第 3 页照片预览"'
+    t =    40.71s Find the Any (Element at index 0)
+R220 AP04 ROTATED_PREVIEW=["第 3 页照片预览，已右转 90°"]
+    t =    40.84s Added attachment named 'ap04-25-after-rotating-C-on-page3'
+    t =    40.84s Waiting 6.0s for Button (First Match) to exist
+    t =    41.87s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    41.88s         Checking existence of `Button (First Match)`
+    t =    41.90s Tap Button (First Match)
+    t =    41.90s     Wait for com.guitarscore.app to idle
+    t =    41.90s     Find the Button (First Match)
+    t =    41.92s     Check for interrupting elements affecting "第 4 页，移除, 移除" Button
+    t =    41.93s         Wait for com.apple.springboard to idle
+    t =    41.95s     Synthesize event
+    t =    42.24s     Wait for com.guitarscore.app to idle
+    t =    43.45s Waiting 8.0s for Any (First Match) to exist
+    t =    44.49s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    44.49s         Checking existence of `Any (First Match)`
+    t =    44.52s Find the Button (First Match)
+    t =    44.66s Added attachment named 'ap04-26-after-removing-D-three-pages'
+    t =    44.66s Tap Button (First Match)
+    t =    44.66s     Wait for com.guitarscore.app to idle
+    t =    44.66s     Find the Button (First Match)
+    t =    44.67s     Check for interrupting elements affecting "撤销刚才的移除, 撤销移除" Button
+    t =    44.68s         Wait for com.apple.springboard to idle
+    t =    44.69s     Synthesize event
+    t =    44.99s     Wait for com.guitarscore.app to idle
+    t =    46.19s Waiting 8.0s for Any (First Match) to exist
+    t =    47.23s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    47.23s         Checking existence of `Any (First Match)`
+    t =    47.26s Waiting 6.0s for Any (First Match) to exist
+    t =    48.30s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    48.30s         Checking existence of `Any (First Match)`
+    t =    48.45s Added attachment named 'ap04-27-after-undo-remove-four-pages-again'
+    t =    48.45s Waiting 6.0s for Button (First Match) to exist
+    t =    49.48s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    49.48s         Checking existence of `Button (First Match)`
+    t =    49.51s Tap Button (First Match)
+    t =    49.51s     Wait for com.guitarscore.app to idle
+    t =    49.51s     Find the Button (First Match)
+    t =    49.53s     Check for interrupting elements affecting "第 4 页，移除, 移除" Button
+    t =    49.54s         Wait for com.apple.springboard to idle
+    t =    49.56s     Synthesize event
+    t =    49.86s     Wait for com.guitarscore.app to idle
+    t =    51.07s Waiting 8.0s for Any (First Match) to exist
+    t =    52.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    52.09s         Checking existence of `Any (First Match)`
+    t =    52.13s Waiting 6.0s for Any (First Match) to exist
+    t =    53.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    53.14s         Checking existence of `Any (First Match)`
+    t =    53.28s Added attachment named 'ap04-28-review-ready-to-save-three-pages'
+    t =    53.28s Checking existence of `Button (First Match)`
+    t =    53.29s Find the Button (First Match)
+    t =    53.30s Tap "保存为原谱" Button
+    t =    53.30s     Wait for com.guitarscore.app to idle
+    t =    53.30s     Find the "保存为原谱" Button
+    t =    53.30s     Check for interrupting elements affecting "保存为原谱" Button
+    t =    53.32s         Wait for com.apple.springboard to idle
+    t =    53.33s     Synthesize event
+    t =    53.62s     Wait for com.guitarscore.app to idle
+    t =    54.63s Waiting 60.0s for Any (First Match) to exist
+    t =    55.65s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    55.65s         Checking existence of `Any (First Match)`
+    t =    58.18s Waiting 2.0s for "下一页 ›" Button to exist
+    t =    59.20s     Checking `Expect predicate `existsNoRetry == 1` for object "下一页 ›" Button`
+    t =    59.20s         Checking existence of `"下一页 ›" Button`
+    t =    59.22s         Capturing element debug description
+    t =    60.18s     Checking `Expect predicate `existsNoRetry == 1` for object "下一页 ›" Button`
+    t =    60.18s         Checking existence of `"下一页 ›" Button`
+    t =    60.20s         Capturing element debug description
+    t =    60.20s     Checking existence of `"下一页 ›" Button`
+    t =    60.21s Collecting debug information to assist test failure triage
+    t =    60.21s     Requesting snapshot of accessibility hierarchy for app with pid 65523
+    t =    60.23s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    60.23s     Wait for com.guitarscore.app to idle
+    t =    60.23s     Find the Application 'com.guitarscore.app'
+    t =    60.24s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    60.25s         Wait for com.apple.springboard to idle
+    t =    60.27s     Synthesize event
+    t =    60.27s         Find the Application 'com.guitarscore.app'
+    t =    60.27s         Find the Application 'com.guitarscore.app'
+    t =    60.28s         Find the Application 'com.guitarscore.app'
+    t =    60.57s     Wait for com.guitarscore.app to idle
+    t =    61.78s Waiting 8.0s for "下一页 ›" Button to exist
+    t =    62.80s     Checking `Expect predicate `existsNoRetry == 1` for object "下一页 ›" Button`
+    t =    62.80s         Checking existence of `"下一页 ›" Button`
+    t =    62.83s Waiting 8.0s for "第 1 / 3 页" Button to exist
+    t =    63.86s     Checking `Expect predicate `existsNoRetry == 1` for object "第 1 / 3 页" Button`
+    t =    63.86s         Checking existence of `"第 1 / 3 页" Button`
+    t =    63.88s Checking existence of `"扫描原谱 1.pdf" StaticText`
+    t =    64.02s Added attachment named 'ap04-29-saved-opened-page1-A'
+    t =    64.02s Tap "下一页 ›" Button
+    t =    64.02s     Wait for com.guitarscore.app to idle
+    t =    64.02s     Find the "下一页 ›" Button
+    t =    64.03s     Check for interrupting elements affecting "下一页 ›" Button
+    t =    64.04s         Wait for com.apple.springboard to idle
+    t =    64.06s     Synthesize event
+    t =    64.36s     Wait for com.guitarscore.app to idle
+    t =    66.16s Waiting 8.0s for "第 2 / 3 页" Button to exist
+    t =    67.20s     Checking `Expect predicate `existsNoRetry == 1` for object "第 2 / 3 页" Button`
+    t =    67.20s         Checking existence of `"第 2 / 3 页" Button`
+    t =    67.36s Added attachment named 'ap04-30-saved-page2-B'
+    t =    67.36s Tap "下一页 ›" Button
+    t =    67.36s     Wait for com.guitarscore.app to idle
+    t =    67.36s     Find the "下一页 ›" Button
+    t =    67.37s     Check for interrupting elements affecting "下一页 ›" Button
+    t =    67.38s         Wait for com.apple.springboard to idle
+    t =    67.40s     Synthesize event
+    t =    67.69s     Wait for com.guitarscore.app to idle
+    t =    69.49s Waiting 8.0s for "第 3 / 3 页" Button to exist
+    t =    70.52s     Checking `Expect predicate `existsNoRetry == 1` for object "第 3 / 3 页" Button`
+    t =    70.52s         Checking existence of `"第 3 / 3 页" Button`
+    t =    70.67s Added attachment named 'ap04-31-saved-page3-C-rotated-upright'
+    t =    70.67s Waiting 6.0s for "返回" Button to exist
+    t =    71.70s     Checking `Expect predicate `existsNoRetry == 1` for object "返回" Button`
+    t =    71.70s         Checking existence of `"返回" Button`
+    t =    71.72s Tap "返回" Button
+    t =    71.72s     Wait for com.guitarscore.app to idle
+    t =    71.73s     Find the "返回" Button
+    t =    71.74s     Check for interrupting elements affecting "返回" Button
+    t =    71.76s         Wait for com.apple.springboard to idle
+    t =    71.77s     Synthesize event
+    t =    72.07s     Wait for com.guitarscore.app to idle
+    t =    72.07s Checking existence of `Any (First Match)`
+    t =    72.09s Checking existence of `Any (First Match)`
+    t =    72.10s Checking existence of `Any (First Match)`
+    t =    73.12s Waiting 6.0s for Any (First Match) to exist
+    t =    74.16s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    74.16s         Checking existence of `Any (First Match)`
+    t =    74.17s Checking existence of `"清除搜索" Button`
+    t =    74.19s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =    75.20s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    75.20s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    75.22s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =    76.24s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    76.25s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    76.26s Tap "搜索标题或作曲家" StaticText
+    t =    76.26s     Wait for com.guitarscore.app to idle
+    t =    76.26s     Find the "搜索标题或作曲家" StaticText
+    t =    76.27s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =    76.28s         Wait for com.apple.springboard to idle
+    t =    76.29s     Synthesize event
+    t =    76.58s     Wait for com.guitarscore.app to idle
+    t =    77.19s Type '扫描原谱' into Application 'com.guitarscore.app'
+    t =    77.19s     Wait for com.guitarscore.app to idle
+    t =    77.19s     Find the Application 'com.guitarscore.app'
+    t =    77.21s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    77.23s         Wait for com.apple.springboard to idle
+    t =    77.25s     Synthesize event
+    t =    77.25s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    77.53s     Wait for com.guitarscore.app to idle
+    t =    78.34s Checking existence of `"完成" Button`
+    t =    78.39s Tap "完成" Button
+    t =    78.39s     Wait for com.guitarscore.app to idle
+    t =    78.39s     Find the "完成" Button
+    t =    78.42s     Check for interrupting elements affecting "Done" Button
+    t =    78.44s         Wait for com.apple.springboard to idle
+    t =    78.46s     Synthesize event
+    t =    78.75s     Wait for com.guitarscore.app to idle
+    t =    79.79s Waiting 15.0s for Button (First Match) to exist
+    t =    80.82s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    80.82s         Checking existence of `Button (First Match)`
+    t =    80.84s Find the Button (First Match)
+R220 AP04 card=扫描原谱 1, 3 页
+    t =    80.85s Find the "扫描原谱 1, 3 页" Button
+    t =    80.98s Added attachment named 'ap04-32-library-scanned-original-card'
+    t =    80.98s Terminate com.guitarscore.app:65523
+    t =    83.08s Terminate com.guitarscore.app:0
+    t =    84.08s Setting device orientation to Portrait
+    t =    84.09s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =    84.09s     Wait for com.apple.springboard to idle
+    t =    84.10s Open com.guitarscore.app
+    t =    84.10s     Launch com.guitarscore.app
+    t =    84.18s         Setting up automation session
+    t =    84.70s         Wait for com.guitarscore.app to idle
+    t =    85.90s Wait for com.guitarscore.app to become Running Foreground
+    t =    87.91s Waiting 15.0s for Any (First Match) to exist
+    t =    88.94s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    88.95s         Checking existence of `Any (First Match)`
+    t =    89.01s Checking existence of `"清除搜索" Button`
+    t =    89.05s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =    90.06s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    90.06s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    90.08s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =    91.10s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    91.10s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    91.12s Tap "搜索标题或作曲家" StaticText
+    t =    91.12s     Wait for com.guitarscore.app to idle
+    t =    91.12s     Find the "搜索标题或作曲家" StaticText
+    t =    91.14s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =    91.18s         Wait for com.apple.springboard to idle
+    t =    91.23s     Synthesize event
+    t =    91.53s     Wait for com.guitarscore.app to idle
+    t =    92.25s Type '扫描原谱' into Application 'com.guitarscore.app'
+    t =    92.25s     Wait for com.guitarscore.app to idle
+    t =    92.25s     Find the Application 'com.guitarscore.app'
+    t =    92.29s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    92.33s         Wait for com.apple.springboard to idle
+    t =    92.35s     Synthesize event
+    t =    92.35s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    92.63s     Wait for com.guitarscore.app to idle
+    t =    93.44s Checking existence of `"完成" Button`
+    t =    93.50s Tap "完成" Button
+    t =    93.50s     Wait for com.guitarscore.app to idle
+    t =    93.50s     Find the "完成" Button
+    t =    93.52s     Check for interrupting elements affecting "Done" Button
+    t =    93.54s         Wait for com.apple.springboard to idle
+    t =    93.56s     Synthesize event
+    t =    93.85s     Wait for com.guitarscore.app to idle
+    t =    94.91s Waiting 15.0s for Button (First Match) to exist
+    t =    95.94s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    95.95s         Checking existence of `Button (First Match)`
+    t =    96.07s Added attachment named 'ap04-33-relaunch-library-card'
+    t =    96.07s Tap Button (First Match)
+    t =    96.07s     Wait for com.guitarscore.app to idle
+    t =    96.07s     Find the Button (First Match)
+    t =    96.08s     Check for interrupting elements affecting "扫描原谱 1, 3 页" Button
+    t =    96.09s         Wait for com.apple.springboard to idle
+    t =    96.10s     Synthesize event
+    t =    96.39s     Wait for com.guitarscore.app to idle
+    t =    96.39s Waiting 20.0s for Any (First Match) to exist
+    t =    97.43s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.43s         Checking existence of `Any (First Match)`
+    t =    99.95s Checking existence of `"下一页 ›" Button`
+    t =    99.96s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    99.97s     Wait for com.guitarscore.app to idle
+    t =    99.97s     Find the Application 'com.guitarscore.app'
+    t =    99.98s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    99.99s         Wait for com.apple.springboard to idle
+    t =   100.01s     Synthesize event
+    t =   100.01s         Find the Application 'com.guitarscore.app'
+    t =   100.01s         Find the Application 'com.guitarscore.app'
+    t =   100.02s         Find the Application 'com.guitarscore.app'
+    t =   100.31s     Wait for com.guitarscore.app to idle
+    t =   101.52s Waiting 8.0s for "下一页 ›" Button to exist
+    t =   102.54s     Checking `Expect predicate `existsNoRetry == 1` for object "下一页 ›" Button`
+    t =   102.54s         Checking existence of `"下一页 ›" Button`
+    t =   102.56s Waiting 8.0s for "第 3 / 3 页" Button to exist
+    t =   103.59s     Checking `Expect predicate `existsNoRetry == 1` for object "第 3 / 3 页" Button`
+    t =   103.59s         Checking existence of `"第 3 / 3 页" Button`
+    t =   103.74s Added attachment named 'ap04-34-relaunch-opened-page3-C'
+R220 AP04 MAIN_DONE
+    t =   103.74s Tear Down
+Test Case '-[AP04UITests.R220AP04AuditTests testAP04PhotoLibraryScanReorderRotateRemoveSaveAndRelaunch]' passed (104.029 seconds).
+Test Suite 'R220AP04AuditTests' passed at 2026-12-22 21:24:45.241.
+	 Executed 1 test, with 0 failures (0 unexpected) in 104.029 (104.030) seconds
+Test Suite 'AP04UITests.xctest' passed at 2026-12-22 21:24:45.242.
+	 Executed 1 test, with 0 failures (0 unexpected) in 104.029 (104.030) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 21:24:45.242.
+	 Executed 1 test, with 0 failures (0 unexpected) in 104.029 (104.031) seconds
+2026-12-22 21:24:45.536 xcodebuild[65504:11945633] [MT] IDETestOperationsObserverDebug: 105.631 elapsed -- Testing started completed.
+2026-12-22 21:24:45.536 xcodebuild[65504:11945633] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 21:24:45.536 xcodebuild[65504:11945633] [MT] IDETestOperationsObserverDebug: 105.631 sec, +105.631 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/ap04-test3.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
