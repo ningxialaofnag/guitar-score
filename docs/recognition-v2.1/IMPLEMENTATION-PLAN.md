@@ -30,7 +30,7 @@
 
 | 卡号 | 内容 | 交付物 | 验收 | 依赖 | 状态 |
 |---|---|---|---|---|---|
-| V21-201 | `LineResult` 严格解析 + 多轮工具白名单调用器 | `core/recognition/identify/`、`agent/` | 一行一调；JSON 解析失败有界；tool 白名单；模型不直接读文件/写库；请求日志含模型/版本/推理强度/哈希 | V21-003 | 待开 |
+| V21-201 | `LineResult` 严格解析 + 多轮工具白名单调用器 | `core/recognition/identify/`、`agent/` | 一行一调；JSON 解析失败有界；tool 白名单；模型不直接读文件/写库；请求日志含模型/版本/推理强度/哈希 | V21-003 | 已完成（严格 JSON + 冻结 LineResult schema 逐字段解析；一行一审多轮白名单工具调用器与 trace；48/48 JVM 测试、iOS arm64/sim + Android main 编译、依赖检查通过；未真实联网/未写正式提示词，见 `S2-IDENTIFY-BASE.md`） |
 | V21-202 | 当前里程碑：音高符头逐音登记 + 顺序 | S2 行 prompt/schema 子集、证据字段 | 固定清晰页逐行真值对比，漏/多/错分列；unccertain 单列；不得宣称 K1 | V21-201 | 待开 |
 | V21-301 | R-01…R-13 校验器与 Violation | `core/recognition/validate/` 测试 | 每条规则有正/反例；只白名单修正；红点进入 S4 路由 | V21-201 | 待开 |
 | V21-203 | 时值/声部/文字/指法/符号接入 | LineResult 全字段解析与校验 | 逐品类召回与 K1–K4 预备评测；单页 100% 不代表整本 | V21-202/301 | 待开 |
@@ -62,4 +62,5 @@
 - 2026-12-22 · 用户要求模型配置「不仅两三家，国内外和本地的 Ollama 都要支持」。V21-011/012 扩为开放式：31 个可改模板（含 Ollama/LM Studio/vLLM/llama.cpp/SGLang/LocalAI/Jan、国内与国外主流兼容端点、两种自定义）；UI 可按地区筛选；支持免 Key 本地服务、自定义认证头/前缀/请求头；切换供应商自动清旧密钥与私有参数；Azure 查询串端点不重复拼接。`core:llmomr` 传输 8 项、App 模型配置/目录 11 项测试通过；simulator 重打包与全量模板页截图见 `evidence/v21-013-model-catalog-all.png`。仍无真实第三方密钥，联网能力未实测。
 - 2026-12-22 · **V21-102 + V21-101 完成**：纯 KMP S1（质量门、投影估斜、五线/六线分组、内容扩展+padding、坐标回投、SHA-256 与确定性 PNG）落盘；JVM 宿主 CLI 与 `score-image-prep` 技能接通。`core:recognition:jvmTest` 27/27，JVM/iOS arm64/iOS sim/Android 编译与依赖检查通过；合成 PNG/PDF/两页 PDF 真跑，13 份 manifest schema 校验与裁图哈希全对，TAB 跳过/无谱与拒收状态、旧产物不覆盖均已验证。**仍属合成夹具，无真实 15 页标定，未宣称 P1 出口或 K1–K6 通过**；下一步 **V21-103 真实清晰页阈值标定与 A/B**（需可用的 15 页清晰谱样本；先用真实样张记录阈值与切行，不用合成冒充真实）。
 - 2026-12-22 · **V21-103 完成，S1 收尾**：真实《彝族舞曲》15 页 600dpi，原 PDF 直接经 CLI `--all-pages` 与独立灰度渲染逐页两路均 15/15 pass、63 系统；v0.2 行带投影阈值 + TAB 等距线/标注簇护栏落盘，63 个 TAB 全部排除且保留力度/踏板/P.M./指法。`core:recognition:jvmTest` 28/28、CLI 测试 1/1，iOS arm64/sim、Android main 与 `checkCoreDependencies` 通过；校准报告与 manifest/叠加图/边界图证据入库 `docs/recognition-v2.1/evidence/v21-103/`。**按用户指示在 S1 完成后暂停，不自动启动 S2；下一步需讨论开发手册与通宵成果后再定。**
+- 2026-12-22 · **V21-103 后继续，V21-201 完成**：新增纯 KMP 严格 JSON、`LineResult` 冻结 schema 解析、模型/工具协议、四个程序白名单工具（crop_zoom/get_line_hint/symbol_table_lookup/report_uncertain）与一行一审调用器（多轮工具、解析重问有界、调用预算、trace 模型/版本/实际推理强度/提示词与请求响应哈希）。`core:recognition:jvmTest` **48/48**，iOS arm64/simulator、Android main 与 `checkCoreDependencies` 通过；报告见 `S2-IDENTIFY-BASE.md`。**未真实联网、未写正式提示词、未接产品按钮、未宣布准确率/S2 验收**；下一轮 V21-202（固定清晰页逐行真值 + 当前里程碑行 prompt/schema 子集）。
 - 不变边界：未切换产品识别、未删除旧 OMR/homr、未向外部发送新的开发总结、未把 r218 99.62% 写成 K1–K6 验收。

@@ -33,6 +33,7 @@
 | whisper.cpp | 语音/音频转写，体积小可端上跑 | MIT |
 | PaddleOCR | 文字检测与识别（谱面文字、标题、作曲者） | Apache-2.0 |
 | Tesseract | OCR 备选 | Apache-2.0 |
+| kotlinx-coroutines-core 1.10.2 | KMP 协程（S2 模型调用器 suspend 编排；`core/recognition`，`core/llmomr` 已用同版本） | Apache-2.0 |
 | FastAPI / uvicorn | 服务端胶水层（**本项目不用**，无服务端） | MIT / BSD-3-Clause |
 
 ### 🟡 只隔离 —— 能用，但守住边界
