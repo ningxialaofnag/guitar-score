@@ -1,0 +1,395 @@
+{
+  "segment": "第一次统一审计 A-P19 设置、帮助、关于",
+  "date": "2026-12-23",
+  "result": "partial-pass-with-new-medium-defect",
+  "app": "ios/build/GuitarScore-debug.app",
+  "appVersion": "0.2.0 (20261219)",
+  "appSha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "device": {
+    "name": "GuitarScore-FirstAudit-AP19",
+    "udid": "86C3F8C8-7059-492B-83A3-72A3CB95830A",
+    "type": "iPad Pro 13-inch (M5) 16GB",
+    "runtime": "iOS 26.5 (23F77)",
+    "orientation": "portrait",
+    "appearance": "light"
+  },
+  "seed": {
+    "source": "/private/tmp/r202-start",
+    "documentsFiles": 364,
+    "originalPdfs": 51,
+    "mxBooks": 51,
+    "proofPages": 219,
+    "links": 219,
+    "plistSha256": "31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49"
+  },
+  "tests": [
+    {
+      "id": "A",
+      "test": "testAP19a_ThemeGuideAboutPersist",
+      "status": "passed",
+      "durationSeconds": 56.079,
+      "screenshots": 7,
+      "coverage": "主题跟随系统→深色→杀进程重开仍深色→改回；设置中操作说明往返；关于与许可版本可读并返回设置"
+    },
+    {
+      "id": "B",
+      "test": "testAP19b_RemainingSettingsApplyPersistRestore",
+      "status": "passed",
+      "durationSeconds": 165.288,
+      "screenshots": 18,
+      "coverage": "六项设置：指法标注极简、曲名语言中英对照并翻译完成、六线谱节奏1、屏幕常亮1、默认速度0.75×稍慢、默认循环本页循环；杀进程重开仍在；新开第5/11页工具与显示选项反映设置；逐项恢复后重开默认"
+    },
+    {
+      "id": "C",
+      "test": "testAP19c_TabRhythmVisualAndRestore",
+      "status": "passed",
+      "durationSeconds": 100.02,
+      "screenshots": 5,
+      "coverage": "同页只切换六线谱节奏：关→开变化18,176 px（0.3200%）；关回并跨杀进程重开与起点0 px同哈希"
+    },
+    {
+      "id": "D",
+      "test": "testAP19d_OptionCancelLibraryBackAndReaderHelpReturn",
+      "status": "passed",
+      "durationSeconds": 49.776,
+      "screenshots": 4,
+      "coverage": "速度选项取消不改值且与设置起点同哈希；设置外层返回曲库；看谱工具操作说明返回原第5/11页与工具控件，和节奏基线同哈希"
+    }
+  ],
+  "totalDurationSeconds": 371.163,
+  "failures": 0,
+  "screenshots": 34,
+  "uniqueScreenshotSha256": 23,
+  "screenshotDimensions": [
+    [
+      2064,
+      2752
+    ]
+  ],
+  "visualDiff": {
+    "pair": [
+      "ap19-rhythm-01-off.png",
+      "ap19-rhythm-03-on.png"
+    ],
+    "changedPixels": 18176,
+    "totalPixels": 5680128,
+    "percent": 0.32,
+    "note": "Full-screen RGB differing pixels; off and restored-off (ap19-rhythm-01-off.png / ap19-rhythm-05-off-restored.png) are byte-identical."
+  },
+  "newDefects": [
+    "D-103（中，未修）：设置 → 关于与许可仍把识谱模型写成 DeepSeek Flash（DeepSeek-V4.1-Flash / deepseek-flash），称默认通过 DeepSeek API 调用云端多模态模型且可在设置接入其他兼容模型，并展示其模型许可；当前同一最终包识别主链为本机宿主承载的本地检测器 copisteria/copista-28m+v12-geometry，旧 LLM 入口与模型配置已在 M4 删除。关于页说明和许可指代过时。"
+  ],
+  "existingDefects": "D-096–D-102 remain open; not re-tested in this segment.",
+  "boundaries": [
+    "仅在浅色竖屏 iPad Pro 13-inch (M5) 模拟器与 M5 同一最终包上审；未在真机验证。",
+    "本段只审设置、帮助、关于；不验证识别准确率/耗时，不宣称两大硬指标达成。",
+    "未新增范围，未构造损坏设备或写失败夹具。"
+  ],
+  "notes": [
+    "复用 R175 的四个 XCUITest 操作与断言；只做命名适配、将搜索输入聚焦函数换为 AP18 已验证的 textViews 方式，并更新截图/日志前缀；不改产品、不改期望。"
+  ],
+  "screenshotsList": [
+    {
+      "file": "ap19-07-theme-restored.png",
+      "test": "A",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3d47ca23c075a2020eaaab37a1fb90a5a31577ef4555075ef1c853edd59055e4",
+      "bytes": 397358
+    },
+    {
+      "file": "ap19-06-about.png",
+      "test": "A",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "abc142ec396beeab533e8773f9836912e235fe82818453dad2853acc09dfefdd",
+      "bytes": 283620
+    },
+    {
+      "file": "ap19-05-guide-back-entry.png",
+      "test": "A",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "fc2c7ecb270415f8f7bc19648125654bc997d11675c9d81818e4e63f0482a5da",
+      "bytes": 276196
+    },
+    {
+      "file": "ap19-04-settings-dark-after-relaunch.png",
+      "test": "A",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "515f002dad46a4362463e596fb47d5b9f41e4c531d39aef450e90d195e5d81e7",
+      "bytes": 401919
+    },
+    {
+      "file": "ap19-03-settings-dark.png",
+      "test": "A",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "515f002dad46a4362463e596fb47d5b9f41e4c531d39aef450e90d195e5d81e7",
+      "bytes": 401919
+    },
+    {
+      "file": "ap19-02-theme-choices.png",
+      "test": "A",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3bbb846f8b7e2f42a83a0cf58c484aaca8be85d872468c4f0d4265d3ac1abefa",
+      "bytes": 415470
+    },
+    {
+      "file": "ap19-01-settings.png",
+      "test": "A",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3d47ca23c075a2020eaaab37a1fb90a5a31577ef4555075ef1c853edd59055e4",
+      "bytes": 397358
+    },
+    {
+      "file": "ap19-27-final-relaunch-defaults.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3d47ca23c075a2020eaaab37a1fb90a5a31577ef4555075ef1c853edd59055e4",
+      "bytes": 397358
+    },
+    {
+      "file": "ap19-26-settings-restored.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3d47ca23c075a2020eaaab37a1fb90a5a31577ef4555075ef1c853edd59055e4",
+      "bytes": 397358
+    },
+    {
+      "file": "ap19-25-display-reflects-minimal.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "cdee5075cd3566128f991f4f99a75ec7245c16b2ef9451156d528d1ec815c952",
+      "bytes": 296252
+    },
+    {
+      "file": "ap19-24-tools-reflect-settings.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ffedfb25a1ce311b46b33db7f847c8573ba62daa29221ade98c577c6d648fcc1",
+      "bytes": 276651
+    },
+    {
+      "file": "ap19-23-reader-with-preferences.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7ec3f729b138c204e0cd948ec9b204dfc3cf48f68c20bae637c955e96b4d4c3d",
+      "bytes": 218128
+    },
+    {
+      "file": "ap19-22-relaunch-settings-kept.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2c75b09cae1d29d66290d163dcc525a7ffc3f2bd3f31d5c1fe9b0a2551dff2e4",
+      "bytes": 407762
+    },
+    {
+      "file": "ap19-21-all-settings-changed.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2c75b09cae1d29d66290d163dcc525a7ffc3f2bd3f31d5c1fe9b0a2551dff2e4",
+      "bytes": 407762
+    },
+    {
+      "file": "ap19-20-default-loop-page.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2c75b09cae1d29d66290d163dcc525a7ffc3f2bd3f31d5c1fe9b0a2551dff2e4",
+      "bytes": 407762
+    },
+    {
+      "file": "ap19-19-default-loop-options.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "23ae10e07ceebfd7ca687ea07aacd8435dcba5694c499befe1f2ec7094c2b0ad",
+      "bytes": 412981
+    },
+    {
+      "file": "ap19-18-default-speed-slow.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c0699be69df6079703ebca0a4be5e65d4ccd25af522bdf0a3113057f58f58cc0",
+      "bytes": 405462
+    },
+    {
+      "file": "ap19-17-default-speed-options.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "d5b92b74943bac611418a1bdfbfdac8745e68a395a03f08fb06250073e39c1b4",
+      "bytes": 422982
+    },
+    {
+      "file": "ap19-16-keep-awake-on.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "90af80f60e499fb48bf7e1f0e61a545e025ae2d56e049e3c0feedd835f77ec05",
+      "bytes": 404842
+    },
+    {
+      "file": "ap19-15-tab-rhythm-on.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "95051dbaa506a99ef1bbe0eed3cf832cd1c06a19bedc4575eb000f0cff482620",
+      "bytes": 404735
+    },
+    {
+      "file": "ap19-14-language-bilingual.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e2fe7c825e9d25c10aea6fe81ad9b6442cd4fa04072c32a23cbb5da16ec9ba97",
+      "bytes": 404655
+    },
+    {
+      "file": "ap19-13-language-options.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e35069f8d01ee9897826ca1bdd2d3ecb5d1771f92a2f237b0f6c98ac73e8eb29",
+      "bytes": 414518
+    },
+    {
+      "file": "ap19-12-annotation-minimal.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "bcbda6d032d3b1a72ba1d72cc7ce6e0eafd7fb7341979dce5ea7a51ac25a4f60",
+      "bytes": 395154
+    },
+    {
+      "file": "ap19-11-annotation-options.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a7329214cfadf1640b746b592857f1f7455ab56fa9d983670003d85a42612a2e",
+      "bytes": 430813
+    },
+    {
+      "file": "ap19-10-settings-defaults.png",
+      "test": "B",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3d47ca23c075a2020eaaab37a1fb90a5a31577ef4555075ef1c853edd59055e4",
+      "bytes": 397358
+    },
+    {
+      "file": "ap19-rhythm-05-off-restored.png",
+      "test": "C",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "84d47342d074f7f37475a8b75c9c26353043f22b314f91c97cf4917e2b30358e",
+      "bytes": 248968
+    },
+    {
+      "file": "ap19-rhythm-04-settings-relaunch-off.png",
+      "test": "C",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3d47ca23c075a2020eaaab37a1fb90a5a31577ef4555075ef1c853edd59055e4",
+      "bytes": 397358
+    },
+    {
+      "file": "ap19-rhythm-03-on.png",
+      "test": "C",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3ab0ada1c888dcdfa3ef6fc4f4db129032201018ea05b88d35a8680e1464945f",
+      "bytes": 250957
+    },
+    {
+      "file": "ap19-rhythm-02-settings-on.png",
+      "test": "C",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "179b0bc240f36d71ebd1d55ecd24dca7096139e6626410d0aa59cc53d0a7d574",
+      "bytes": 397411
+    },
+    {
+      "file": "ap19-rhythm-01-off.png",
+      "test": "C",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "84d47342d074f7f37475a8b75c9c26353043f22b314f91c97cf4917e2b30358e",
+      "bytes": 248968
+    },
+    {
+      "file": "ap19-33-reader-after-help-return.png",
+      "test": "D",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "84d47342d074f7f37475a8b75c9c26353043f22b314f91c97cf4917e2b30358e",
+      "bytes": 248968
+    },
+    {
+      "file": "ap19-32-reader-help.png",
+      "test": "D",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9f23caa1d1f535cd801f35a58358bb8f126e2e35408f094d2282300012f36bb4",
+      "bytes": 284160
+    },
+    {
+      "file": "ap19-31-reader-tools-help-entry.png",
+      "test": "D",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "41e2cb2b7cf2cf5969c1d05a6e33d520daa14d325e49fe62352cd127de15b675",
+      "bytes": 280234
+    },
+    {
+      "file": "ap19-30-settings-after-option-cancel.png",
+      "test": "D",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3d47ca23c075a2020eaaab37a1fb90a5a31577ef4555075ef1c853edd59055e4",
+      "bytes": 397358
+    }
+  ],
+  "status": "部分通过（设置、主题、操作说明、六项设置的读取/应用/持久化/恢复均通过；关于与许可的识谱模型说明发现 D-103，未修）",
+  "existingObservedNotFixed": [
+    "D-096 在设置→新开《爱的罗曼史》读谱第5/11页时再现「9 个音暂时排不出指法，其余音已生成六线谱」，未修；D-097–D-102 本段未重测，保持未修。"
+  ],
+  "d103Evidence": "artifacts/d103-about-claims-vs-current-runtime.txt；screens/ap19-06-about.png；源 AboutScreen.kt:105-119 与 LocalRecognitionHost.kt:26 只读对照",
+  "duplicateScreenshotGroups": [
+    [
+      "ap19-07-theme-restored.png",
+      "ap19-01-settings.png",
+      "ap19-27-final-relaunch-defaults.png",
+      "ap19-26-settings-restored.png",
+      "ap19-10-settings-defaults.png",
+      "ap19-rhythm-04-settings-relaunch-off.png",
+      "ap19-30-settings-after-option-cancel.png"
+    ],
+    [
+      "ap19-04-settings-dark-after-relaunch.png",
+      "ap19-03-settings-dark.png"
+    ],
+    [
+      "ap19-22-relaunch-settings-kept.png",
+      "ap19-21-all-settings-changed.png",
+      "ap19-20-default-loop-page.png"
+    ],
+    [
+      "ap19-rhythm-05-off-restored.png",
+      "ap19-rhythm-01-off.png",
+      "ap19-33-reader-after-help-return.png"
+    ]
+  ]
+}

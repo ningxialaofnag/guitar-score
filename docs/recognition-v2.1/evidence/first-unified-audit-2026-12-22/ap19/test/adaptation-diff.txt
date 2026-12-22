@@ -1,0 +1,11 @@
+测试适配说明
+- 复用 /private/tmp/ipad-uitest-r138/Tests/R175UnifiedAP19Tests.swift 的四个 XCUITest 与全部断言。
+- 仅机械改文件类名/方法名/截图与打印前缀为 AP19 审计命名。
+- 辅助功能树当前把曲库搜索框暴露为 textViews；原测试通过 staticTexts 占位文字点按失败，因此换为 R174/R202/AP18 已验证的 textViews 聚焦方式，随后仍输入相同「爱的罗曼史」并等待同一目标卡。此适配在 AP19 首次运行前完成，没有修改任何产品行为/期望。
+- 把这一处换回 R175 原写法后，与 R175 源文件做规范比较无任何剩余行差异（断言/流程/阈值完全一致）；仅类名/截图/打印前缀的改名不在此重复列出。
+
+实际聚焦适配：
+--- R175 typeSearch
++++ AP19 typeSearch
+@@ -3,7 +3,11 @@
+             app.buttons["清除搜索"].tap(); settle(1)         }-        let placeholder = app.staticTexts["搜索标题或作曲家"]-        XCTAssertTrue(placeholder.waitForExistence(timeout: 6), "library search placeholder")-        placeholder.tap(); settle(0.5)+        let field = app.textViews.firstMatch+        XCTAssertTrue(field.waitForExistence(timeout: 6), "library search field")+        field.tap(); settle(0.6)+        if !app.keyboards.firstMatch.waitForExistence(timeout: 2) {+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); settle(0.8)+        }+        XCTAssertTrue(app.keyboards.firstMatch.exists, "search field has keyboard focus")         app.typeText("爱的罗曼史"); settle(0.8)         if app.buttons["完成"].exists { app.buttons["完成"].tap(); settle(0.8) }

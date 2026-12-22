@@ -1,0 +1,11 @@
+Seed source: /private/tmp/r202-start
+Documents files: 364
+Original PDFs: 51
+Whole-book MusicXML: 51
+Proofread pages: 219
+Links: 219 non-empty rows in Originals/.links.tsv (9,538 bytes; 218 newline-terminated rows because last row lacks newline)
+Library files: 309
+Preferences plist bytes: 1,414
+Preferences SHA-256: 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+Documents sorted-file-hash aggregate SHA-256: 07997fb9d5cdd97cb3c6d56ed88bc14f3c21cf7432946e50fba12e3c751463b8
+Reset: dedicated AP19 simulator shutdown; replace Documents with seed; restore seed plist; boot; light appearance.

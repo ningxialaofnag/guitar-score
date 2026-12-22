@@ -1,0 +1,28 @@
+## A · 主题 / 操作说明 / 关于（56.079 s）
+AP19-P19 theme initial=主题, 跟随系统, ›, 跟随系统，或固定一套适合自己的明暗外观
+AP19-P19 theme after relaunch=主题, 深色, ›, 跟随系统，或固定一套适合自己的明暗外观
+AP19-P19 about version=版本 0.2.0 (20261219)
+AP19-P19a DONE
+Test Case '-[AP19UITests.R234AP19AuditTests testAP19a_ThemeGuideAboutPersist]' passed (56.079 seconds).
+
+## B · 其余六项设置（165.288 s）
+AP19-P19 initial annotation=[指法标注, 演奏默认, ›, 看谱时显示哪些指法标记] language=[曲名语言, 原文, ›, 只改曲库与看谱页的标题、作曲家, 只显示谱面原文，不联网] rhythm=0 awake=0 speed=[默认速度, 1.0×　原速, ›, 新打开一首谱面时的播放速度] loop=[默认循环, 关, ›, 新打开一首谱面时的循环方式]
+AP19-P19 annotation option 极简=[极简, 只保留六线谱与换把提示]
+AP19-P19 annotation after 极简=[指法标注, 极简, ›, 看谱时显示哪些指法标记]
+AP19-P19 language after 中英对照=[曲名语言, 中英对照, ›, 只改曲库与看谱页的标题、作曲家, 标题与作曲家：原文在上、译文在下；首次会联网翻译]
+AP19-P19 language settled=[曲名与作曲家已翻译]
+AP19-P19 speed after 0.75×=[默认速度, 0.75×　稍慢, ›, 新打开一首谱面时的播放速度]
+AP19-P19 loop after 本页=[默认循环, 本页循环, ›, 新打开一首谱面时的循环方式]
+AP19-P19 after-relaunch annotation=[指法标注, 极简, ›, 看谱时显示哪些指法标记] language=[曲名语言, 中英对照, ›, 只改曲库与看谱页的标题、作曲家, 标题与作曲家：原文在上、译文在下；首次会联网翻译] rhythm=1 awake=1 speed=[默认速度, 0.75×　稍慢, ›, 新打开一首谱面时的播放速度] loop=[默认循环, 本页循环, ›, 新打开一首谱面时的循环方式]
+AP19-P19 reader tools speed=[播放速度, 0.75×] loop=[循环, 本页]
+AP19-P19 final-relaunch annotation=[指法标注, 演奏默认, ›, 看谱时显示哪些指法标记] language=[曲名语言, 原文, ›, 只改曲库与看谱页的标题、作曲家, 只显示谱面原文，不联网] rhythm=0 awake=0 speed=[默认速度, 1.0×　原速, ›, 新打开一首谱面时的播放速度] loop=[默认循环, 关, ›, 新打开一首谱面时的循环方式]
+AP19-P19b DONE
+Test Case '-[AP19UITests.R234AP19AuditTests testAP19b_RemainingSettingsApplyPersistRestore]' passed (165.288 seconds).
+
+## C · 六线谱节奏画面与恢复（100.020 s）
+AP19-P19c DONE
+Test Case '-[AP19UITests.R234AP19AuditTests testAP19c_TabRhythmVisualAndRestore]' passed (100.020 seconds).
+
+## D · 选项取消 / 外层返回 / 看谱帮助返回（49.776 s）
+AP19-P19d DONE
+Test Case '-[AP19UITests.R234AP19AuditTests testAP19d_OptionCancelLibraryBackAndReaderHelpReturn]' passed (49.776 seconds).

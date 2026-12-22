@@ -1,0 +1,28 @@
+D-103 · A-P19「关于与许可」可见文字与同一最终包当前识别运行时对照
+日期：2026-12-23
+被测包：ios/build/GuitarScore-debug.app，版本 0.2.0 (20261219)，可执行文件 SHA-256 789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f
+
+一、关于页实际可见（本轮 AP19-A；截图 ap19-06-about.png）
+路径：曲库 → 设置 → 关于与许可
+可读版本：版本 0.2.0 (20261219)
+页面卡片标题：DeepSeek Flash · 识谱模型
+卡片正文（首段）：
+  本应用默认通过 DeepSeek API 调用多模态模型 DeepSeek-V4.1-Flash（模型 ID：deepseek-flash）。
+卡片正文（次段）：
+  模型代码与权重由 DeepSeek 以 MIT License 发布；本应用不随包分发模型权重，在线 API 服务适用 DeepSeek 的服务条款。也可在设置中接入其他兼容模型，其许可与条款以对应模型为准。
+卡片链接文字：查看 DeepSeek-V4.1-Flash 模型卡 ↗
+另一张卡标题：DeepSeek 模型许可；链接文字：查看 MIT 许可原文 ↗
+页面上未出现当前本地检测器 copisteria/copista-28m+v12-geometry 的说明。
+
+二、同一被测包当前识别运行时与源码（只读核对，未改产品）
+- REPLACEMENT-CLOSURE-PLAN.md M1/M4/M5 记录：M1 已改为本机宿主承载的已验证本地检测器；M4 删除旧 LLM→适配器桥、旧识别模型配置入口与开关；M5 在同一最终包走通本地检测器。
+- ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt:22-37：
+  VERIFIED_LOCAL_DETECTOR_IDENTITY 的 modelId = "copisteria/copista-28m+v12-geometry"，modelVersion = "v12"，promptVersion = "no-llm-prompt/v2.3-v12-s1-adapter"，device = "cpu"。
+  同文件注释与客户端说明：产品入口只接受这一身份；不调用旧识别、不请求 LLM、不改写或修补结果。
+- docs/recognition-v2.1/evidence/replacement-m5-2026-12-22-final-acceptance/host/host-identity.json：
+  protocol_version local-pitch-detector/1.0；model_id copisteria/copista-28m+v12-geometry；model_version v12。
+- ios/app/src/commonMain/kotlin/com/guitarscore/app/AboutScreen.kt:34、105-119：
+  仍硬编码 “识别主链已改为 DeepSeek Flash API” 及上述 DeepSeek Flash/DeepSeek-V4.1-Flash 文案与链接地址。
+
+三、结论（只登记）
+可复现的用户可见说明与当前识别主链不符：页面宣称默认使用云端 DeepSeek 多模态模型且可在设置中选择其他兼容模型，而同一最终包已走本地检测器且旧模型配置入口已在 M4 删除。本轮只证明关于页说明文字陈旧，不推断外部链接可达性，也未点击外部链接；未定位为何 M4 清扫未触及此页，未改文案、链接或产品代码。登记 D-103（中，未修）。
