@@ -1,0 +1,4 @@
+fixture=/private/tmp/ap20-partial-from-round.gsbk sha256=1174c5079727e3fb955cd107838cee6fcc56ea07b87be8245c057856c6eb086d
+diff_to_round_export=1
+counts=323/51/269
+proof_pages=218

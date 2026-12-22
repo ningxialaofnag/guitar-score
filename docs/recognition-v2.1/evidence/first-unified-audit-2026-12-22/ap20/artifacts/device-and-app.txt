@@ -1,0 +1,10 @@
+device_name=GuitarScore-FirstAudit-AP20
+udid=8DDAC5D8-91DE-4AB1-9239-31A512450556
+runtime=iOS 26.5 (23F77)
+device_type=iPad Pro 13-inch (M5) 16GB
+data=/Users/kevin/Library/Developer/CoreSimulator/Devices/8DDAC5D8-91DE-4AB1-9239-31A512450556/data/Containers/Data/Application/FD20950A-A06B-4148-B6FC-E2D356163CDC
+bundle=com.guitarscore.app
+version=0.2.0
+build=20261219
+789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f  /Users/kevin/看谱软件/guitar-score/ios/build/GuitarScore-debug.app/GuitarScore
+bytes=122925664

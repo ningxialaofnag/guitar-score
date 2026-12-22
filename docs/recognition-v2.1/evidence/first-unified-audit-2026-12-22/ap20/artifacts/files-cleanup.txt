@@ -1,0 +1,3 @@
+REMOVED 1 ['root:guitar-score-backup.gsbk']
+ROOT []
+TRASH []

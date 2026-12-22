@@ -4,7 +4,7 @@
 >
 > 顺序固定：**全功能闭环 → 统一测试、集中列缺陷 → 按缺陷台账逐项修**。执行中发现 bug 只登记到 [缺陷台账](DEFECTS.md)，不修、不打断当前功能闭环。
 >
-> **2026-12-22 识别替代已封存**：[识别替代 · 产品闭环计划](recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md) 的 M1–M5 全部完成；M5 在 M4 最终构建包上以真实排印页走通单页和 3 页整本（识别→校对保存→终止重开看谱→再校对→指法编辑），见 [M5 整体验收与封存](recognition-v2.1/evidence/replacement-m5-2026-12-22-final-acceptance/README.md) 与 [SEAL.json](recognition-v2.1/evidence/replacement-m5-2026-12-22-final-acceptance/SEAL.json)。表中 F-08 / F-09 的「已接」仍是上一代全功能盘点口径，当前产品识别入口已经统一替换为已验证本地检测器；**第一次统一审计已进行到 A-P19（设置、主题、操作说明与六项设置通过，本轮部分通过；新登记 D-103 中未修：关于与许可仍写已退出的 DeepSeek Flash 云端模型；主路径剩余 A-P20 与入口专项 E-05，审计阶段只登记不修）**，详见 [FIRST-UNIFIED-AUDIT.md](recognition-v2.1/FIRST-UNIFIED-AUDIT.md) 与 [A-P19 证据](recognition-v2.1/evidence/first-unified-audit-2026-12-22/ap19/README.md)。D-096–D-103 未修，不影响替代闭环封存。
+> **2026-12-22 识别替代已封存**：[识别替代 · 产品闭环计划](recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md) 的 M1–M5 全部完成；M5 在 M4 最终构建包上以真实排印页走通单页和 3 页整本（识别→校对保存→终止重开看谱→再校对→指法编辑），见 [M5 整体验收与封存](recognition-v2.1/evidence/replacement-m5-2026-12-22-final-acceptance/README.md) 与 [SEAL.json](recognition-v2.1/evidence/replacement-m5-2026-12-22-final-acceptance/SEAL.json)。表中 F-08 / F-09 的「已接」仍是上一代全功能盘点口径，当前产品识别入口已经统一替换为已验证本地检测器；**第一次统一审计已进行到 A-P20（曲库管理、导出、备份恢复、删除本轮部分通过；新登记 D-104 中未修：冷启动先显示误导性「还没有指法谱」空态约 6 秒；主路径已走完，入口专项只剩 E-05，审计阶段只登记不修）**，详见 [FIRST-UNIFIED-AUDIT.md](recognition-v2.1/FIRST-UNIFIED-AUDIT.md) 与 [A-P20 证据](recognition-v2.1/evidence/first-unified-audit-2026-12-22/ap20/README.md)。D-096–D-104 未修，不影响替代闭环封存。
 
 ## 0. 全集从哪来、状态怎么判
 

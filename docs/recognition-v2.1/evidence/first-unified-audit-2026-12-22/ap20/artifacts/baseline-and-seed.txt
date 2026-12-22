@@ -1,0 +1,10 @@
+baseline=/private/tmp/r202-start
+documents_files=364
+originals_pdf=51
+proofread_pages=219
+books=51
+library_files=309
+links_bytes=9538
+links_lines=218
+preferences_bytes=1414
+31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49  /private/tmp/r202-start/com.guitarscore.app.plist

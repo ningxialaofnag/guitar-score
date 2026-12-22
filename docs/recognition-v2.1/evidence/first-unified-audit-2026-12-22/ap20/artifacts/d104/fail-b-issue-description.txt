@@ -1,0 +1,12 @@
+Failed to get matching snapshot: No matches found for Elements matching predicate '"爱的罗曼史（改）, 泰雷加" IN identifiers' from input {(
+    Button, label: '调音器',
+    Button, label: '节拍器',
+    Button, label: '曲目单',
+    Button, label: '设置',
+    Button, label: '添加',
+    Button, label: '全部', Selected,
+    Button, label: '指法谱',
+    Button, label: '原谱',
+    Button, label: '排序（当前：作曲家）',
+    Button, label: '显示方式（当前：网格）'
+)}

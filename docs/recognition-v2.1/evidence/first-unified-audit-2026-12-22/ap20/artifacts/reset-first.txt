@@ -1,0 +1,3 @@
+RESET data=/Users/kevin/Library/Developer/CoreSimulator/Devices/8DDAC5D8-91DE-4AB1-9239-31A512450556/data/Containers/Data/Application/FD20950A-A06B-4148-B6FC-E2D356163CDC docs=364 pdf=51 rqp=219 books=51 library=309
+31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49  /Users/kevin/Library/Developer/CoreSimulator/Devices/8DDAC5D8-91DE-4AB1-9239-31A512450556/data/Containers/Data/Application/FD20950A-A06B-4148-B6FC-E2D356163CDC/Library/Preferences/com.guitarscore.app.plist
+31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49  /private/tmp/r202-start/com.guitarscore.app.plist

@@ -1,0 +1,50 @@
+D-104 第一次统一审计 · A-P20 · 曲库冷启动先显示误导性空态
+
+被测包：ios/build/GuitarScore-debug.app（M5 同包）
+可执行文件 SHA-256：789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f
+设备：GuitarScore-FirstAudit-AP20，iPad Pro 13-inch (M5) 16GB，iOS 26.5 (23F77)，浅色竖屏
+基线：Documents 364 文件 = 51 原谱 + 51 整本稿 + 219 校对页 + 219 链接记录 + 309 Library 文件；偏好 31aca3f7…e1e49
+
+原样复验（R204 测试仅按 AP19 已验证的方式把搜索聚焦换成 textViews，其余断言不改）：
+- A testAP20P20a_SearchFilterSortViewRecent 第一次：136.371 秒，失败；第二次：139.082 秒，同一失败。
+  失败处：切到列表并杀进程重开，等待「显示方式（当前：列表）」出现并 settle(2) 后，首次读取第一张谱卡 frame 失败（Swift 源文件第 184 行）。
+  XCTest 最终无障碍层级（fail2-empty-state-hierarchy.txt）在重开 3 秒多的时刻仍读：
+    Button '显示方式（当前：列表）'
+    StaticText '还没有指法谱。点右上角「＋ 添加」扫描或导入一份乐谱。'
+  无任何谱卡。手工随后对同一失败现场截图（ap20-d104-after-failure-late-loaded.png）已自动变成完整列表。
+  A 例在第一次重开（作曲家排序）时保存的截图 ap20-p20a-10-composer-sort-after-relaunch 也已看到同样空态（ap20-d104-after-relaunch-empty-state-grid.png）。
+- B testAP20P20b_ScoreInfoRenameComposerSortResetAndOriginalRename：119.838 秒，失败。
+  失败处：改名并把排序切到作曲家后杀进程重开，等待「排序（当前：作曲家）」并 settle(2) 后，首次读取已改名谱卡 frame 失败（Swift 源文件第 104 行）。
+  失败层级 fail-b-empty-state-hierarchy.txt 同样显示 '还没有指法谱……'，无任何谱卡。
+- 两次 A 失败与一次 B 失败后，Documents 未被删除；偏好仍保存 view=list / sort=title 或作曲家状态；数据与进程都没有崩溃，稍后能自动加载完。
+
+补充测量 testAP20D104_ListColdStartTransientEmpty（未改产品/断言）：
+- 初始基线进入曲库，切显示方式=列表；此时列表正常，首卡存在 frame 约 (28.0, 201.5, 976.0, 66.0)。
+- 杀进程后重启：app.launch() 到 runningForeground = 1.814 秒。
+- 从 foreground 起按约 0.22 秒间隔读无障碍状态：
+  * 0.000s～5.775s：card=0，empty_hint=1（界面显示「还没有指法谱。点右上角「＋ 添加」扫描或导入一份乐谱。」）
+  * 6.002s：card=0，empty_hint=0（空态消失，卡尚未出现）
+  * 6.313s：card=1（首卡出现；源码顺序为 51 本指法谱按标题排序）
+  本次从 app.launch() 到首卡存在 = 1.814 + 6.313 = 8.127 秒。
+- 随后首卡 frame.minY 为 201.5，宽度 976.0 > 500，列表行显示正常；无手动刷新。
+- 诊断 40.502 秒、0 失败；3 张截图。测量过程在 preferences-after-failure.plist 中仍为 view=list，Documents 364 文件同基线。
+
+只读源码定位（用于说明影响面，不在审计阶段修）：
+- App.kt:635-636 将 userEntries、originalEntries 初始化为 emptyList。
+- App.kt:1710 起 LaunchedEffect(Unit) 在后台 adoptPendingImports / library.entries()，随后 originalLibrary.entries()；未完成期间没有“正在读取”状态传给 LibraryHome。
+- LibraryHome.kt:372-380 当 visibleEntries 为空时直接显示 '还没有指法谱。点右上角「＋ 添加」扫描或导入一份乐谱。'。
+因此冷启动（网格或列表）在异步读取完成前都会错误呈现“空曲库”，D-104 新登记、未修。
+
+补充等待复走原断言（只额外在 relaunch helper 的 settle(2) 后插入 waitForExistence(timeout:30)：
+  XCTAssertTrue(app.buttons[firstTitleCard].waitForExistence(timeout: 30), "cold-start library loaded: \(what)")）：
+- A 218.792 秒，0 失败，17 张截图；完成列表重开→回网格并重开→最近打开真重排且跨重开。
+- B 276.500 秒，0 失败，20 张截图；完成作曲家排序跨重开→恢复原信息→原谱改名/空名/取消/改回/跨重开。
+这两例只证明“等待加载完成后其余业务步骤正常”，不把原失败改成通过；审计结论仍是 A-P20 部分通过、D-104 未修。
+
+关键截图：
+- ap20-d104-02-cold-start-empty-visible.png（补充测量，前台 0.0 秒的空态）
+- ap20-d104-03-list-loaded-after-wait.png（补充测量，前台 6.313 秒后自动出现列表）
+- ap20-d104-after-failure-late-loaded.png（原 A 失败后稍晚的手工现场，自动恢复）
+- ap20-d104-after-relaunch-empty-state-grid.png（A 第一次重开后，网格视图的空态）
+- failure-a/（A 原样失败的 12 张截图）、failure-b/（B 原样失败的 9 张截图）
+- supplemental/（等待后复走的 37 张截图）

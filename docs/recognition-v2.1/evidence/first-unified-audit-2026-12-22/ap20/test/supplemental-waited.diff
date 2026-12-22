@@ -1,0 +1,10 @@
+--- original/AP20UnifiedAP20LibraryTests.swift
++++ supplemental-waited/AP20UnifiedAP20LibraryTests.swift
+@@ -34,6 +34,7 @@
+         app.launchArguments = ["--skip-guide"]; app.launch()
+         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "relaunch foreground: \(what)")
+         settle(2)
++        XCTAssertTrue(app.buttons[firstTitleCard].waitForExistence(timeout: 30), "cold-start library loaded: \(what)")
+     }
+     private func typeSearch(_ text: String) {
+         let field = app.textViews.firstMatch

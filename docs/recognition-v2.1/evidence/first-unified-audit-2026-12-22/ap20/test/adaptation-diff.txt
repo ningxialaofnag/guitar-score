@@ -1,0 +1,64 @@
+测试适配说明
+- 复用 R204 的三份 A-P20 XCUITest 与全部断言；仅机械改名 R204→AP20 / r204→ap20 类名、打印与截图前缀。
+- 当前 M5 最终包的辅助功能树把曲库搜索框暴露为 textViews；沿用 AP19 已验证的 textViews 聚焦方式（点按后确认键盘存在，再输入原搜索文本）。这处适配在首次运行前完成，没有改任何产品行为、断言、阈值或期望。
+- 除下面聚焦方式外，其余步骤、输入与期望与 R204 原文件（机械改名后）逐行相同。
+
+聚焦适配逐行差异：
+
+--- mechanically-renamed/R204UnifiedAP20LibraryTests.swift
++++ AP20/AP20UnifiedAP20LibraryTests.swift
+@@ -36,9 +36,13 @@
+         settle(2)
+     }
+     private func typeSearch(_ text: String) {
+-        let placeholder = app.staticTexts["搜索标题或作曲家"]
+-        XCTAssertTrue(placeholder.waitForExistence(timeout: 6), "search placeholder")
+-        placeholder.tap(); settle(0.5)
++        let field = app.textViews.firstMatch
++        XCTAssertTrue(field.waitForExistence(timeout: 6), "library search field")
++        field.tap(); settle(0.5)
++        if !app.keyboards.firstMatch.waitForExistence(timeout: 2) {
++            field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); settle(0.8)
++        }
++        XCTAssertTrue(app.keyboards.firstMatch.exists, "search field has keyboard focus")
+         app.typeText(text); settle(1.0)
+         if app.buttons["完成"].exists { app.buttons["完成"].tap(); settle(0.7) }
+     }
+--- mechanically-renamed/R204UnifiedAP20TransferTests.swift
++++ AP20/AP20UnifiedAP20TransferTests.swift
+@@ -28,9 +28,13 @@
+         settle(2)
+     }
+     private func typeSearch(_ text: String) {
+-        let placeholder = app.staticTexts["搜索标题或作曲家"]
+-        XCTAssertTrue(placeholder.waitForExistence(timeout: 6), "search placeholder")
+-        placeholder.tap(); settle(0.5)
++        let field = app.textViews.firstMatch
++        XCTAssertTrue(field.waitForExistence(timeout: 6), "library search field")
++        field.tap(); settle(0.5)
++        if !app.keyboards.firstMatch.waitForExistence(timeout: 2) {
++            field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); settle(0.8)
++        }
++        XCTAssertTrue(app.keyboards.firstMatch.exists, "search field has keyboard focus")
+         app.typeText(text); settle(1.0)
+         if app.buttons["完成"].exists { app.buttons["完成"].tap(); settle(0.8) }
+     }
+--- mechanically-renamed/R204UnifiedAP20BackupTests.swift
++++ AP20/AP20UnifiedAP20BackupTests.swift
+@@ -31,9 +31,13 @@
+         settle(2)
+     }
+     private func typeSearch(_ text: String) {
+-        let placeholder = app.staticTexts["搜索标题或作曲家"]
+-        XCTAssertTrue(placeholder.waitForExistence(timeout: 6), "search placeholder")
+-        placeholder.tap(); settle(0.5)
++        let field = app.textViews.firstMatch
++        XCTAssertTrue(field.waitForExistence(timeout: 6), "library search field")
++        field.tap(); settle(0.5)
++        if !app.keyboards.firstMatch.waitForExistence(timeout: 2) {
++            field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); settle(0.8)
++        }
++        XCTAssertTrue(app.keyboards.firstMatch.exists, "search field has keyboard focus")
+         app.typeText(text); settle(1.0)
+         if app.buttons["完成"].exists { app.buttons["完成"].tap(); settle(0.8) }
+     }

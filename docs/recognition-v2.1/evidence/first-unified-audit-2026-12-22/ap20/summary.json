@@ -1,0 +1,1347 @@
+{
+  "segment": "第一次统一审计 A-P20 曲库管理、导出、备份恢复、删除",
+  "date": "2026-12-23",
+  "result": "partial-pass-with-new-medium-defect D-104",
+  "app": "ios/build/GuitarScore-debug.app",
+  "appVersion": "0.2.0 (20261219)",
+  "appSha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "device": {
+    "name": "GuitarScore-FirstAudit-AP20",
+    "udid": "8DDAC5D8-91DE-4AB1-9239-31A512450556",
+    "type": "iPad Pro 13-inch (M5) 16GB",
+    "runtime": "iOS 26.5 (23F77)",
+    "orientation": "portrait",
+    "appearance": "light"
+  },
+  "seed": {
+    "source": "/private/tmp/r202-start",
+    "documentsFiles": 364,
+    "originalPdfs": 51,
+    "mxBooks": 51,
+    "proofPages": 219,
+    "links": 219,
+    "libraryFiles": 309,
+    "plistSha256": "31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49"
+  },
+  "originalSuite": {
+    "source": "R204 三份 A-P20 XCUITest 机械改名（R204→AP20、r204→ap20）并仅把曲库搜索聚焦由 staticTexts 占位改为 textViews",
+    "declaredTests": 15,
+    "passed": 13,
+    "failed": 2,
+    "passedDurationSeconds": 669.096,
+    "failedAttempts": [
+      {
+        "id": "A",
+        "durationSeconds": 136.371
+      },
+      {
+        "id": "A-rerun",
+        "durationSeconds": 139.082
+      },
+      {
+        "id": "B",
+        "durationSeconds": 119.838
+      }
+    ]
+  },
+  "supplemental": {
+    "kind": "仅等待/测量，不改产品、断言期望或阈值",
+    "waitedTestsPassed": 2,
+    "waitedDurationSeconds": 495.292,
+    "waitPatch": "LibraryTests.relaunch helper 在 settle(2) 后加 firstTitleCard.waitForExistence(timeout:30)；其余点击/期望不变",
+    "diagnosis": {
+      "test": "testAP20D104_ListColdStartTransientEmpty",
+      "status": "passed",
+      "durationSeconds": 40.502,
+      "launchToForegroundSeconds": 1.814,
+      "emptyHintObservedThroughAfterForegroundSeconds": 5.775,
+      "firstCardAfterForegroundSeconds": 6.313,
+      "launchToFirstCardSeconds": 8.127
+    },
+    "nRoundCloneRerunSeconds": 40.734
+  },
+  "tests": [
+    {
+      "id": "A",
+      "test": "testAP20P20a_SearchFilterSortViewRecent",
+      "status": "failed-original-pass-supplemental-waited",
+      "originalAttemptSeconds": [
+        136.371,
+        139.082
+      ],
+      "waitedSupplementSeconds": 218.792,
+      "coverage": "搜索命中/清除/无结果；三筛选；三排序菜单与作曲家排序跨重开；网格↔列表；列表重开后等待→回网格重开→最近打开排序跨重开。原样先在同一冷启动空态失败两次，等待补充复走完成。"
+    },
+    {
+      "id": "B",
+      "test": "testAP20P20b_ScoreInfoRenameComposerSortResetAndOriginalRename",
+      "status": "failed-original-pass-supplemental-waited",
+      "originalAttemptSeconds": [
+        119.838
+      ],
+      "waitedSupplementSeconds": 276.5,
+      "coverage": "指法谱信息预填/取消/空名拦截/改名/作曲家真重排/跨重开/恢复原信息；原谱信息空名/改名/取消/改回/跨重开。原样在作曲家排序重开后的冷启动空态失败一次，等待补充复走完成。"
+    },
+    {
+      "id": "C",
+      "test": "testAP20P20c_ExportMusicXmlCancelSaveReplace",
+      "status": "passed",
+      "durationSeconds": 53.98,
+      "coverage": "导出指法谱 MusicXML 的系统面板取消、保存、同名替换；实物 441,660 B，128 小节/882 音/798 对弦品/786 pluck，xmllint 通过。"
+    },
+    {
+      "id": "D",
+      "test": "testAP20P20d_ExportOriginalPdfCancelSaveReplace",
+      "status": "passed",
+      "durationSeconds": 47.536,
+      "coverage": "导出原谱 PDF 的系统面板取消、保存、同名替换；实物 1,577,894 B，与基线库中原谱逐字节同。"
+    },
+    {
+      "id": "E",
+      "test": "testAP20P20e_DeleteScoreConfirmCancelThenActualCleanup",
+      "status": "passed",
+      "durationSeconds": 54.471,
+      "coverage": "指法谱/原谱两种删除说明及取消不动；真删指法谱，原谱仍在，重开仅原谱，清 3 文件和关联偏好。"
+    },
+    {
+      "id": "F",
+      "test": "testAP20P20f_DeleteOriginalCleanupAndLibraryNoGhost",
+      "status": "passed",
+      "durationSeconds": 45.118,
+      "coverage": "承接 E 再删原谱，搜索空态与重开无幽灵；比基线少编整本/缓存/音频/原谱/三页稿共 7 文件。"
+    },
+    {
+      "id": "G",
+      "test": "testAP20P20g_SeedBookmarkAndAnnotationThroughUI",
+      "status": "passed",
+      "durationSeconds": 39.713,
+      "coverage": "真实 UI 第5/11页加书签、朱红粗落一笔并完成；D-096 读谱提示同时再现（未修）。"
+    },
+    {
+      "id": "H",
+      "test": "testAP20P20h_ExportBackupCancelAndSave",
+      "status": "passed",
+      "durationSeconds": 56.754,
+      "coverage": "设置→导出备份：系统保存面板先取消再保存；新整库 222,358,259 B/606 条/219页稿。"
+    },
+    {
+      "id": "I",
+      "test": "testAP20P20i_CancelBackupAloneLeavesNoFile",
+      "status": "passed",
+      "durationSeconds": 30.631,
+      "coverage": "移走备份后再打开导出并单独取消；不产生新备份，365 文件/偏好不变。"
+    },
+    {
+      "id": "J",
+      "test": "testAP20P20j_FreshRestoreCancelAndInvalidBackup",
+      "status": "passed",
+      "durationSeconds": 41.895,
+      "coverage": "清装空库：恢复选择器取消『未选择备份文件』；18 B 坏备份被白话拒绝，回库/重开仍空。"
+    },
+    {
+      "id": "K",
+      "test": "testAP20P20k_RestoreValidBackupFreshInstall",
+      "status": "passed",
+      "durationSeconds": 50.387,
+      "coverage": "清装空库从本轮导出恢复整库；完整回执、两卡齐全；宿主逐字节 219/219 页稿/51整本/51原谱与载荷一致。"
+    },
+    {
+      "id": "L",
+      "test": "testAP20P20l_RestoredReaderBookmarkInkAndFingering",
+      "status": "passed",
+      "durationSeconds": 51.224,
+      "coverage": "恢复后第5/11页、第5页书签、朱红粗批注可清、GSF1 已保存2处修改；与种子读谱去顶部80px 0像素差。"
+    },
+    {
+      "id": "M",
+      "test": "testAP20P20m_RestoredProofreadingPageIsReadBack",
+      "status": "passed",
+      "durationSeconds": 27.935,
+      "coverage": "恢复后原谱第1/3页点识别直接读回保存稿『14 处需要确认』，不重新识别前检查。"
+    },
+    {
+      "id": "N",
+      "test": "testAP20P20n_PartialBackupReportsBadItem",
+      "status": "passed",
+      "durationSeconds": 40.734,
+      "coverage": "用本轮导出的 606 条备份克隆，仅把《爱的罗曼史.pdf》第2页载荷换为 not musicxml；回执 218 页并点名该页/原因，其余51+51恢复；另旧夹具也通过。",
+      "firstPassWithEarlierFixtureSeconds": 39.264
+    },
+    {
+      "id": "O",
+      "test": "testAP20P20o_MergeRestoreKeepsLocalExtraBookmark",
+      "status": "passed",
+      "durationSeconds": 130.188,
+      "coverage": "清装→恢复本轮有效备份→第6页加书签→再恢复同一备份；第5/6页书签均保留，GSB1=…4,5，位置仍第5页。"
+    }
+  ],
+  "newDefects": [
+    "D-104（中，未修）：同一最终包、51 本真实基线的曲库冷启动先显示误导性空态『还没有指法谱。点右上角「＋ 添加」扫描或导入一份乐谱。』且没有任何谱卡，约 6.3 秒后才自动加载出列表；A/B 两条原样 XCUITest 均因此在重开后约 3 秒仍读不到谱卡失败（A 两次、B 一次），诊断实测前台后 5.775 秒仍显示空态，6.313 秒首卡出现。数据未丢、自动恢复，属冷启动加载态缺失。"
+  ],
+  "existingObservedNotFixed": [
+    "D-096 在 G 打开《爱的罗曼史》第 5/11 页时再现『9 个音暂时排不出指法，其余音已生成六线谱』，未修；D-097–D-103 本段未重测，保持未修。"
+  ],
+  "screenshotCounts": {
+    "total": 114,
+    "uniqueSha256": 105,
+    "testAttachments": 112,
+    "manualDiagnostic": 2,
+    "originalPassing": 51,
+    "AOriginalFailure": 12,
+    "BOriginalFailure": 9,
+    "supplementalWaited": 37,
+    "D104Diagnosis": 3
+  },
+  "screenshotDimensions": [
+    [
+      2064,
+      2752
+    ]
+  ],
+  "visualDiff": [
+    {
+      "pair": [
+        "screens/ap20-p20c-01-library-start.png",
+        "screens/ap20-p20c-04-musicxml-cancel-no-receipt.png"
+      ],
+      "byteIdentical": true,
+      "changedBelowTop80Gt8": 0,
+      "note": "MusicXML 导出首次取消后回库状态与起点整屏同字节。"
+    },
+    {
+      "pair": [
+        "screens/ap20-p20d-01-library-before-original-export.png",
+        "screens/ap20-p20d-04-pdf-cancel-no-receipt.png"
+      ],
+      "byteIdentical": true,
+      "changedBelowTop80Gt8": 0,
+      "note": "PDF 导出首次取消回库同起点。"
+    },
+    {
+      "pair": [
+        "screens/ap20-p20e-01-before-delete-menu.png",
+        "screens/ap20-p20e-04-library-unchanged-after-delete-cancel.png"
+      ],
+      "byteIdentical": true,
+      "changedBelowTop80Gt8": 0,
+      "note": "两种删除确认均取消后库同起点。"
+    },
+    {
+      "pair": [
+        "screens/ap20-p20f-01-after-original-delete-empty-search.png",
+        "screens/ap20-p20f-02-relaunch-no-ghost.png"
+      ],
+      "byteIdentical": true,
+      "changedBelowTop80Gt8": 0,
+      "note": "删原谱后重开无幽灵与删后空搜索同画面。"
+    },
+    {
+      "pair": [
+        "screens/ap20-p20h-04-system-save-panel-again.png",
+        "screens/ap20-p20i-01-system-save-panel-cancel-alone.png"
+      ],
+      "byteIdentical": true,
+      "changedBelowTop80Gt8": 0,
+      "note": "独立取消后的导出保存面板与上次相同。"
+    },
+    {
+      "pair": [
+        "screens/ap20-p20g-04-reader-seeded-before-backup.png",
+        "screens/ap20-p20l-01-restored-reader-page5.png"
+      ],
+      "byteIdentical": false,
+      "changedBelowTop80Gt8": 0,
+      "note": "种子读谱与恢复后第5/11页、书签、批注、已存指法状态：去顶部80px逐像素0差（仅状态栏时间差）。"
+    },
+    {
+      "pair": [
+        "screens/supplemental/ap20-p20b-09-composer-sort-really-reordered.png",
+        "screens/supplemental/ap20-p20b-10-composer-sort-persisted.png"
+      ],
+      "byteIdentical": true,
+      "changedBelowTop80Gt8": 0,
+      "note": "作曲家排序重开前后整屏同字节。"
+    }
+  ],
+  "exportVerification": {
+    "musicxml": {
+      "file": "artifacts/爱的罗曼史.musicxml",
+      "bytes": 441660,
+      "sha256": "f09e83bad87580f2e8813a4ddd65c260711a1bdd19a8f588646012cdcf64eec3",
+      "xmllint": true,
+      "measures": 128,
+      "notes": 882,
+      "string": 798,
+      "fret": 798,
+      "pluck": 786
+    },
+    "pdf": {
+      "file": "artifacts/爱的罗曼史.pdf",
+      "bytes": 1577894,
+      "sha256": "cae87de2864ec2bace1fdb85475dbb27ef35db1d34da4043b6748805c48f1ef3",
+      "cmpWithBaselineOriginal": true
+    }
+  },
+  "deletionVerification": {
+    "afterScoreDelete": {
+      "documents": 361,
+      "originals": 51,
+      "library": 307,
+      "missingVsBaseline": [
+        "Library/mx-book-cae87de2864ec2ba.musicxml",
+        "Library/Cache/mx-book-cae87de2864ec2ba.fingering",
+        "AudioTracks/bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh.audio"
+      ],
+      "linksFileDiffers": true,
+      "prefsChanged": [
+        "fingering key removed",
+        "reader.positions cleared",
+        "metronome.scores cleared",
+        "reader.audioTracks cleared",
+        "library.recent original-only"
+      ]
+    },
+    "afterOriginalDelete": {
+      "documents": 357,
+      "originals": 50,
+      "library": 304,
+      "missingVsBaselineCount": 7,
+      "linksFileDiffers": true,
+      "prefsChanged": [
+        "GSR1 empty",
+        "GSP1 empty",
+        "GSMS1 empty",
+        "GSF1 target key absent"
+      ]
+    }
+  },
+  "backupVerification": {
+    "export": {
+      "bytes": 222358259,
+      "sha256": "b391dad0b25214da65c5f4cc9bdd581d4e1a784a5b0c54c388a2b97cde34c6a2",
+      "records": 606,
+      "counts": {
+        "SETTINGS": 1,
+        "PREF": 8,
+        "METROSCORE": 1,
+        "SCORE": 51,
+        "ORIGINAL": 51,
+        "PROOFREADPAGE": 219,
+        "LINK": 219,
+        "ANNOTATION": 1,
+        "BOOKMARK": 1,
+        "POSITION": 1,
+        "ORIGPOSITION": 51,
+        "FINGERING": 1,
+        "AUDIO": 1
+      }
+    },
+    "afterK": {
+      "receipt": "已恢复备份：51 首乐谱、51 份原谱、1 份批注、1 个书签、52 个阅读位置、15 项设置、1 份指法修改、1 段伴奏、1 首的节拍器设置、219 页校对保存稿",
+      "documents": 324,
+      "originals": 51,
+      "library": 270,
+      "proofPages": 219,
+      "proofPayloadBytes": 21847920,
+      "proofMismatch": 0,
+      "scoreMismatch": 0,
+      "originalMismatch": 0
+    },
+    "afterN": {
+      "partialFixtureBytes": 222240143,
+      "partialFixtureSha256": "1174c5079727e3fb955cd107838cee6fcc56ea07b87be8245c057856c6eb086d",
+      "diffFromRoundBackupRecords": 1,
+      "page": "爱的罗曼史.pdf 第2页（零基1）替换为 not musicxml",
+      "receiptContains": [
+        "51 首乐谱",
+        "51 份原谱",
+        "218 页校对保存稿",
+        "有 1 项内容未能恢复",
+        "原谱「爱的罗曼史.pdf」第 2 页的校对保存稿未能恢复：格式损坏或写入失败"
+      ],
+      "documents": 323,
+      "originals": 51,
+      "library": 269,
+      "proofPages": 218
+    },
+    "afterO": {
+      "bookmarks": "GSB1\\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4,5\\n",
+      "positions": "GSP1\\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4\\n",
+      "documents": 325,
+      "originals": 51,
+      "library": 271
+    }
+  },
+  "boundaries": [
+    "仅在浅色竖屏 iPad Pro 13-inch (M5) 模拟器、M5 同一最终 debug 包、51 本真实基线上审；未在真机验证。",
+    "本段只审曲库管理、导出、备份恢复、删除；不验证识别准确率/耗时，不宣称两项硬指标达成。",
+    "原样 A/B 因 D-104 失败，等待 30 秒的补充复走只证明加载完后其余业务路径正常，不改判原测试通过。",
+    "部分损坏备份 N 以本轮导出为源克隆后复跑；旧夹具仅作旁证。",
+    "未改产品源码、未降标准、未改期望、未新增功能；D-096 仅再现，D-097–D-103 未重测保持未修。"
+  ],
+  "notes": [
+    "测试来源：R204 三份 A-P20 源码机械改名并仅适配搜索聚焦为当前 textViews；已保存 source 与 adaptation-diff。",
+    "wait variant 仅给原 relaunch helper 多一行 firstTitleCard.waitForExistence(timeout:30)；diff 见 test/supplemental-waited.diff。",
+    "snapshot 每次硬恢复、导出过程中 Files 根/Trash 已清理；最终 Document diff=0、偏好 31aca3f7…、权限755。",
+    "实机/真机行为仍未验证；全局目标条旧起点文案受自动回合权限限制。"
+  ],
+  "duplicateScreenshotGroups": [
+    [
+      "screens/ap20-d104-01-list-loaded-before-relaunch.png",
+      "screens/ap20-d104-03-list-loaded-after-wait.png"
+    ],
+    [
+      "screens/ap20-d104-after-relaunch-empty-state-grid.png",
+      "screens/failure-a/ap20-p20a-10-composer-sort-after-relaunch.png"
+    ],
+    [
+      "screens/ap20-p20c-01-library-start.png",
+      "screens/ap20-p20c-04-musicxml-cancel-no-receipt.png"
+    ],
+    [
+      "screens/ap20-p20d-01-library-before-original-export.png",
+      "screens/ap20-p20d-04-pdf-cancel-no-receipt.png"
+    ],
+    [
+      "screens/ap20-p20e-01-before-delete-menu.png",
+      "screens/ap20-p20e-04-library-unchanged-after-delete-cancel.png"
+    ],
+    [
+      "screens/ap20-p20f-01-after-original-delete-empty-search.png",
+      "screens/ap20-p20f-02-relaunch-no-ghost.png"
+    ],
+    [
+      "screens/ap20-p20h-04-system-save-panel-again.png",
+      "screens/ap20-p20i-01-system-save-panel-cancel-alone.png"
+    ],
+    [
+      "screens/supplemental/ap20-p20b-09-composer-sort-really-reordered.png",
+      "screens/supplemental/ap20-p20b-10-composer-sort-persisted.png"
+    ],
+    [
+      "screens/supplemental/ap20-p20b-17-original-renamed-persisted.png",
+      "screens/supplemental/ap20-p20b-18-original-cancel-keeps-name.png"
+    ]
+  ],
+  "screenshotsList": [
+    {
+      "file": "screens/ap20-d104-01-list-loaded-before-relaunch.png",
+      "group": "D-104-diagnosis",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e4af22ecb92200749842bdfc35e0c23717ea7de3527654e873791b309f87feb6",
+      "bytes": 265131
+    },
+    {
+      "file": "screens/ap20-d104-02-cold-start-empty-visible.png",
+      "group": "D-104-diagnosis",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "1b8ba69b8b6f5ef4a9b7bfaf9f75190623eecdb67212afc6b261470b0247bd0e",
+      "bytes": 136233
+    },
+    {
+      "file": "screens/ap20-d104-03-list-loaded-after-wait.png",
+      "group": "D-104-diagnosis",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e4af22ecb92200749842bdfc35e0c23717ea7de3527654e873791b309f87feb6",
+      "bytes": 265131
+    },
+    {
+      "file": "screens/ap20-d104-after-failure-late-loaded.png",
+      "group": "manual-diagnostic",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "50455b039074f0691951833611c3b8e0048691ff8fae45e17a4fb5aa59252839",
+      "bytes": 307505
+    },
+    {
+      "file": "screens/ap20-d104-after-relaunch-empty-state-grid.png",
+      "group": "manual-diagnostic",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "417abb81e2f512fb0028264f5b398f969d8b260f165e27201408e36b7a3febc6",
+      "bytes": 136499
+    },
+    {
+      "file": "screens/ap20-p20-e-02-score-delete-confirm.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "19c458a07584afe75209f8929d14a50206024384a1006d976ccf573950aa7750",
+      "bytes": 436330
+    },
+    {
+      "file": "screens/ap20-p20-e-03-original-delete-confirm.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f5c2969716223585bd998c2f25509b06a53efb1771f83f57790d2e828cbdd77d",
+      "bytes": 450738
+    },
+    {
+      "file": "screens/ap20-p20-musicxml-replace-confirm.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "341585abb6c75b807a2a2d19c13334043e0b40b115716abfb314e335561487f8",
+      "bytes": 644619
+    },
+    {
+      "file": "screens/ap20-p20-pdf-replace-confirm.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8e4401b4a126141fb918f3936991847a537e153ceb1c7b75ba83b99a653516cb",
+      "bytes": 665787
+    },
+    {
+      "file": "screens/ap20-p20c-01-library-start.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a493787b68697e1de94a94388fc66494bea128b831d1436c826f1462c1a56425",
+      "bytes": 481109
+    },
+    {
+      "file": "screens/ap20-p20c-02-score-menu.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "478a02f54462e82875e16294827bb71f0147219f1ed4ef117a3ebfc875e92978",
+      "bytes": 428628
+    },
+    {
+      "file": "screens/ap20-p20c-03-musicxml-save-panel.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "fb010af4b317fefcedd76607ef45575cfc4ee1512e0a086957f7e28efff2e6d4",
+      "bytes": 611255
+    },
+    {
+      "file": "screens/ap20-p20c-04-musicxml-cancel-no-receipt.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a493787b68697e1de94a94388fc66494bea128b831d1436c826f1462c1a56425",
+      "bytes": 481109
+    },
+    {
+      "file": "screens/ap20-p20c-05-musicxml-saved-receipt.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9a4b1b37761140a5755e7b2656d30b54cb3f95d8d5ab9a991b0822395de4163d",
+      "bytes": 493129
+    },
+    {
+      "file": "screens/ap20-p20c-06-musicxml-save-panel-again.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c5cc8befde44c410950f5525625dbb2586c02646a15a44847f898a59b1fc09d2",
+      "bytes": 613949
+    },
+    {
+      "file": "screens/ap20-p20c-07-musicxml-replaced-receipt.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "aa2808673383e070c9cc9602c7f32420aa14f854a3fdc2973bbad1a0a9c36d5b",
+      "bytes": 493188
+    },
+    {
+      "file": "screens/ap20-p20d-01-library-before-original-export.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c2c700fc72dc6fff12f3438460938e60349bd12e4e86ce81b8bd75ae829c296f",
+      "bytes": 481167
+    },
+    {
+      "file": "screens/ap20-p20d-02-original-menu.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "49954a8aa59b3ea38a46b0fee35d3f18058fddaf335b5d967fee8f2ff9539313",
+      "bytes": 426819
+    },
+    {
+      "file": "screens/ap20-p20d-03-pdf-save-panel.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "510c0e61917ea4016be3cd23c14cfd2baaf2aa1c160e6cc738fdef38b81dcd43",
+      "bytes": 619380
+    },
+    {
+      "file": "screens/ap20-p20d-04-pdf-cancel-no-receipt.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c2c700fc72dc6fff12f3438460938e60349bd12e4e86ce81b8bd75ae829c296f",
+      "bytes": 481167
+    },
+    {
+      "file": "screens/ap20-p20d-05-pdf-saved-receipt.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a3a0ba19cce3277f4d2a5e81ae5ebedd00aecbd35bb34e183b7d0699f326aa41",
+      "bytes": 492445
+    },
+    {
+      "file": "screens/ap20-p20d-06-pdf-save-panel-again.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "b35926e43c01456f36e5fb41f4c70c374763fc191b09f08f21cfdbc7fa5b2de5",
+      "bytes": 635847
+    },
+    {
+      "file": "screens/ap20-p20d-07-pdf-replaced-receipt.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "347df42a9b0f67f352e20d4cbe79c1211e8c7c24af063e005223ee06983db8eb",
+      "bytes": 492456
+    },
+    {
+      "file": "screens/ap20-p20e-01-before-delete-menu.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e4990fba7c7e7d8542f23805c85a84715ef14f9211fba92d93a1b3676e50ce19",
+      "bytes": 481196
+    },
+    {
+      "file": "screens/ap20-p20e-04-library-unchanged-after-delete-cancel.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e4990fba7c7e7d8542f23805c85a84715ef14f9211fba92d93a1b3676e50ce19",
+      "bytes": 481196
+    },
+    {
+      "file": "screens/ap20-p20e-05-after-score-delete-original-kept.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "d1d0b0712cc7edffe3c05b58628e4ca08bded7e4bbdf5e5c911e0bf2cd9a3bbb",
+      "bytes": 407044
+    },
+    {
+      "file": "screens/ap20-p20e-06-relaunch-original-only.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "1c41e953313f582849361c967e25c764165b29e10684135c95d738a768501dbf",
+      "bytes": 407204
+    },
+    {
+      "file": "screens/ap20-p20f-01-after-original-delete-empty-search.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f167e8e98f76651c0514e4a8c50c8a3bfc88dd24f0ae4767c226f3193a63f81a",
+      "bytes": 127213
+    },
+    {
+      "file": "screens/ap20-p20f-02-relaunch-no-ghost.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f167e8e98f76651c0514e4a8c50c8a3bfc88dd24f0ae4767c226f3193a63f81a",
+      "bytes": 127213
+    },
+    {
+      "file": "screens/ap20-p20g-01-reader-before-seed.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a8b35ad2398c32b7c26941eba540ba8ece71cf33586412021aae1f7b6519e1c8",
+      "bytes": 248302
+    },
+    {
+      "file": "screens/ap20-p20g-02-reader-bookmark-added.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0dad31c64d182c61d2102e81a9aac122b2be3504378ec970ea312f3ba279e0b2",
+      "bytes": 252809
+    },
+    {
+      "file": "screens/ap20-p20g-03-reader-one-red-bold-stroke.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "cc7aba7175b08828e60ac863c4117003f05dbae479459b1f48a5aa8343b0f657",
+      "bytes": 275859
+    },
+    {
+      "file": "screens/ap20-p20g-04-reader-seeded-before-backup.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ed5a2cbe4d79c9e1d4db1eedfd8d2d4ae1a9eedb42514c5548de63ea7efc602f",
+      "bytes": 249655
+    },
+    {
+      "file": "screens/ap20-p20h-01-settings-before-backup.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "b5d725a4f55d476dceb9e6fa3905750e997e96a9e5c9369284d9c54b73714b47",
+      "bytes": 396876
+    },
+    {
+      "file": "screens/ap20-p20h-02-system-save-panel.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "b0ed88670afc2b4d9d2ae0f5b3a09f3c9d10e06b9b1b628f9aac067646f29305",
+      "bytes": 516935
+    },
+    {
+      "file": "screens/ap20-p20h-03-backup-cancel-receipt.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "5610e6dce86b81882e6e44cf6ee86058968be46145e8b9935efe3a8f49619de1",
+      "bytes": 387372
+    },
+    {
+      "file": "screens/ap20-p20h-04-system-save-panel-again.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0fd7447957534820422671c92d212ee44506fecf4793711b9e95e28bd811b6c6",
+      "bytes": 517303
+    },
+    {
+      "file": "screens/ap20-p20h-05-backup-saved-receipt.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "13b2bdfe278d45a2c9b1a8fe6cd56dd3567c578fe33ea90428a5841be1c9bc20",
+      "bytes": 399801
+    },
+    {
+      "file": "screens/ap20-p20i-01-system-save-panel-cancel-alone.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0fd7447957534820422671c92d212ee44506fecf4793711b9e95e28bd811b6c6",
+      "bytes": 517303
+    },
+    {
+      "file": "screens/ap20-p20i-02-cancel-alone-settings.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2b9aaddf47ca4abee61fd150728328ac50cf7535b7ed6d0bfa211a2b4e616e24",
+      "bytes": 387657
+    },
+    {
+      "file": "screens/ap20-p20j-01-fresh-settings-before-restore.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a4d664c7e352d436d130aac5a6671781f95f8ae9af8bdcaadafb92e7361e3a2f",
+      "bytes": 397162
+    },
+    {
+      "file": "screens/ap20-p20j-02-restore-file-picker.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8a8547b8f9d8a858d5f03892939fe6ba807e8c88fdf234f641577d1867af25cf",
+      "bytes": 464808
+    },
+    {
+      "file": "screens/ap20-p20j-03-restore-cancelled.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9edc72a4ef66409a706e5b28b66feeb82cf207d0ad944b2d1b34caf6c69e4bbd",
+      "bytes": 388769
+    },
+    {
+      "file": "screens/ap20-p20j-04-invalid-backup-rejected.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2c40176ca973d86d4a1b23d22ed7a2e184e96b3c7f9f0f56e8b00537508c9be4",
+      "bytes": 391180
+    },
+    {
+      "file": "screens/ap20-p20j-05-invalid-backup-keeps-library-empty.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7d991deb08d4e141643378f9e0e68e1cff25fe09419f58a2999c4795d8c26f58",
+      "bytes": 136464
+    },
+    {
+      "file": "screens/ap20-p20k-01-valid-backup-restore-receipt.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "cd3ed446048f391c148d18167a17dfd29ac8c1c6b95c444491bc6ce733cad583",
+      "bytes": 410484
+    },
+    {
+      "file": "screens/ap20-p20k-02-library-after-restore.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f31333916b409087fd21f7f707bca8decabc6d3f8b81857a6c3fefcfca731e7b",
+      "bytes": 481357
+    },
+    {
+      "file": "screens/ap20-p20l-01-restored-reader-page5.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f3d76ee031618976d3d50f3c114f6412a197757930642ea69073f7cd15e3f013",
+      "bytes": 250135
+    },
+    {
+      "file": "screens/ap20-p20l-02-restored-bookmark-panel.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "aea19b0f602645593d3531ce20e1ef820b89ffa6c9d42fae94a0b3fedf0a99fa",
+      "bytes": 271535
+    },
+    {
+      "file": "screens/ap20-p20l-03-restored-annotation-stroke.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "fd7e226370e616d6213ff93b3255a45098eff2132ac1e47d90252da6eeff8173",
+      "bytes": 276165
+    },
+    {
+      "file": "screens/ap20-p20l-04-restored-fingering-saved-two.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c57c00b58d8e67eff4df715034cf15dcfd9108f0e0b2e81f9305f195b12a38c4",
+      "bytes": 404624
+    },
+    {
+      "file": "screens/ap20-p20m-01-restored-original-page1.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "1be1aea6b4b15d0cf84f7b7ed04411f032850d3e9982721f2a505e21bab7729d",
+      "bytes": 1579231
+    },
+    {
+      "file": "screens/ap20-p20m-02-restored-proofreading-page1-cached.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "6d58d9578ef341fa7bde0d0f038317971aad2033af286cb786a0df9223cad6db",
+      "bytes": 371664
+    },
+    {
+      "file": "screens/ap20-p20n-01-partial-restore-receipt.png",
+      "group": "original-pass-n-round-clone",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0e8b1844290035c5e29d5ffec921a0906c963c0dae6b8c1b09ab4eaf556ef119",
+      "bytes": 432891
+    },
+    {
+      "file": "screens/ap20-p20o-01-local-extra-bookmark-page6-before-merge.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "96e03a138d7115aeaf6cbea462effac1a861cb9ab741970bfbeb0dc8a93d29b5",
+      "bytes": 208106
+    },
+    {
+      "file": "screens/ap20-p20o-02-merge-restore-keeps-extra-local-bookmark.png",
+      "group": "original-pass-cdefghijklmno",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c2416d7175fbff2d3b4314ab5edae7d50a5073945b3f2b212f7b1c4302e60352",
+      "bytes": 275300
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-01-library-start.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2d7a3f46ce84ed577d21b1730c8d1f665e45d53a0fafa095ed1422a0d6d306b6",
+      "bytes": 219910
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-02-search-title-hit.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "62abf9443910960154a3c20bc1e63e1daa002442e4ed934b79d72e70e30db57b",
+      "bytes": 479470
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-03-search-cleared.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "6d585803721d4824a52f20a92a898dcce40c4a7fb42db8a62f542b236f9a0485",
+      "bytes": 367453
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-04-search-no-result.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0a238f176f24bc2d761d89ddb74adc9abe808264ca08abf32d4fdb057d71f649",
+      "bytes": 120599
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-05-filter-originals-hit.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "02abfa82b512edcdb004d0337aee8033195942319be40d7ab33a0213e53b4694",
+      "bytes": 405447
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-06-filter-originals-no-result.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ce73c80d3d90519c8064d62e0125ffe503251569765fac91542eb7a122bcb847",
+      "bytes": 121286
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-07-filter-fingered-hit.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "24ed5e83c470ba7e6eef3fdede2e314b86daa57d7902064dc906664c00e09c05",
+      "bytes": 187891
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-08-sort-menu-title-selected.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3769c83a062eb44057a36e3cc18c1cb904ef9041eace180bcc1a013f81dbcbe8",
+      "bytes": 520825
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-09-composer-sort.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "bc1e5075c4437dca32eb71902d075e6178bdad3b79650063de79288c72ad706e",
+      "bytes": 241652
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-10-composer-sort-after-relaunch.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "417abb81e2f512fb0028264f5b398f969d8b260f165e27201408e36b7a3febc6",
+      "bytes": 136499
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-11-view-menu-grid-selected.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "461af7081bf6e2d62ed000b0df570162caecd756d15d25ae1191f1b248dc38fb",
+      "bytes": 520826
+    },
+    {
+      "file": "screens/failure-a/ap20-p20a-12-list-view.png",
+      "group": "A-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "d7dd58cd157bafc06d2302315517c9755bee14316b305bfcaf6976aee350f2e7",
+      "bytes": 265103
+    },
+    {
+      "file": "screens/failure-b/ap20-p20b-01-score-longpress-menu.png",
+      "group": "B-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "fcb36e78b115c45c424f373671f46c472caf2112255630db53d8dc9b44d77b59",
+      "bytes": 428651
+    },
+    {
+      "file": "screens/failure-b/ap20-p20b-02-score-info-initial.png",
+      "group": "B-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "171e07bdd1f56564e18aab7c6b0c011c52833dd7bb6c776872afe00688f0136b",
+      "bytes": 436252
+    },
+    {
+      "file": "screens/failure-b/ap20-p20b-03-score-info-empty-title-error.png",
+      "group": "B-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a77fa7039c9c9ccbc4e954c48c9c1ede4df440efe0dfe85c181b91139cf51290",
+      "bytes": 436186
+    },
+    {
+      "file": "screens/failure-b/ap20-p20b-04-score-info-filled.png",
+      "group": "B-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8479bb98db6c77346bc26220f186acbb7a2ad8e3ced7addcdf1c04718833ffa5",
+      "bytes": 414266
+    },
+    {
+      "file": "screens/failure-b/ap20-p20b-05-score-info-saved.png",
+      "group": "B-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8ff1601909ca2e9ec4d815e0aebc11218d30e03318738c685ae5908d241863a6",
+      "bytes": 372021
+    },
+    {
+      "file": "screens/failure-b/ap20-p20b-06-score-info-persisted.png",
+      "group": "B-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e8adf8cc0ba7d7ab0f540e48e4b7ead336d5100428f99abf1a0dbb827d3124b2",
+      "bytes": 223850
+    },
+    {
+      "file": "screens/failure-b/ap20-p20b-07-search-renamed-composer-hit.png",
+      "group": "B-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "d9b4eb825a956a20b5678eec034efac91e0c20ee50c521056f9cc99ca88f139e",
+      "bytes": 187972
+    },
+    {
+      "file": "screens/failure-b/ap20-p20b-08-search-renamed-title-hit.png",
+      "group": "B-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7657f47c1fdd2228a2d7db9dc649911f7dc3eb17cbbb355fbb771ae94b1956e0",
+      "bytes": 189427
+    },
+    {
+      "file": "screens/failure-b/ap20-p20b-09-composer-sort-really-reordered.png",
+      "group": "B-failure",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e690016c0a8e973ac5b673115733be0a43db0319770c0cc75868abf1b95f5466",
+      "bytes": 482334
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-01-library-start.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "6f709c9182361f2a53c62dcaeb8a78549bf4567cab1183287bd9f9bb5ba5ada8",
+      "bytes": 219912
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-02-search-title-hit.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "281767a02e67f5dc45729e12ae1bffd1fd96967615069ad0e7d3da117a4d684f",
+      "bytes": 479454
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-03-search-cleared.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0dcdaa16d23e36f018a1c2704fdce8f2ce39bcce333086602f9766165c523af9",
+      "bytes": 423239
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-04-search-no-result.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7d08889bc3b0719156d803d8ca79b02bbf0d7811382a4c191eb64f3b5481b6ab",
+      "bytes": 120545
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-05-filter-originals-hit.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3fcb05a76a5791a8c5096b1903a2f6bd46a745bc2efbf27ba7b1c7403323bb28",
+      "bytes": 405387
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-06-filter-originals-no-result.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a5fd33d483ceba90de503b9723dea6738c7c5674c34768bb239ac1654abafd13",
+      "bytes": 121235
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-07-filter-fingered-hit.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "dbd7d9d68ede892f0483568ffcb5d941141bcef7e1696bb26e3e36349ecedc8c",
+      "bytes": 187858
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-08-sort-menu-title-selected.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "cad3405628934e6ef8c130d0827b9026d1e37ad9a08b8955c5647786f13a5622",
+      "bytes": 520679
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-09-composer-sort.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3f101e2bd6a8eba943c482a786e566450314057058056a41608f3773aeed7e7b",
+      "bytes": 253899
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-10-composer-sort-after-relaunch.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "3f2140eeabf8bc6c0172817df86736a69cc1ed9731168bdf3b02ad346ebbece1",
+      "bytes": 314662
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-11-view-menu-grid-selected.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7798b1fc9d98c008407bcbd1b9a2892c552b7312262b8f9e57e6a29e60476708",
+      "bytes": 520677
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-12-list-view.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "faa39d04d2116527b4632a1679baca7a14a6d171ca12caa306fcfccaea2fa0e5",
+      "bytes": 265075
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-13-list-after-relaunch.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "676cd17b1d0ae8877f527d6376948fcd0b902870dca9433ec04a79dcdedcd9b4",
+      "bytes": 265325
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-14-grid-after-relaunch.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8baa12e786b37ccd73a8ba88cc852f6040f9a8db34b77474662d1dd7cfa08dff",
+      "bytes": 254194
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-15-recent-sort-after-open.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "382832931fd2aa622b6fae657b75fc971a5518178d42c866b2742c110a5fa8a2",
+      "bytes": 479285
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-16-recent-sort-after-relaunch.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f3e0a79406a20590884e7c9dbcf13c176df4dc495a33b5a45ff42bf203cae633",
+      "bytes": 424271
+    },
+    {
+      "file": "screens/supplemental/ap20-p20a-17-library-restored-for-info.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "20c4c3c2097374de302fcf2b2520f1d7ae3ce4080ce7a324d31724f2136a0cff",
+      "bytes": 254294
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-01-score-longpress-menu.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "06046fe8fc9d9216a46e05d3668701b8f1ec68570ed2d6fbde42ec5b90179d39",
+      "bytes": 429161
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-02-score-info-initial.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "5eeb02c72dcb7d313bf3ddacbed1b4ba2f044f66657447298584a0ae27687978",
+      "bytes": 436687
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-03-score-info-empty-title-error.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "6aaa37def4655804260a88db1a6ea37fafde09d17aee2675d3b035b6849c4a6b",
+      "bytes": 436499
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-04-score-info-filled.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "abd2e2b25d62e3b65ceb4fad83ef4c6e2973619623ec608f1a4a6fcc6b09c0f0",
+      "bytes": 414601
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-05-score-info-saved.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a09e65f2eba6d54fed762ff173cfabbb060881a849043bd5cc01e4bc56eeb5bd",
+      "bytes": 486362
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-06-score-info-persisted.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "576c9090dbbebaf5554a7a8dda25efa221d9c1117e7a3c659d6e15e826c46499",
+      "bytes": 245874
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-07-search-renamed-composer-hit.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "b0db2abcb10004ba3146ae3e68b15e2b68cdc18d21c309803f012da704d60ca9",
+      "bytes": 188143
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-08-search-renamed-title-hit.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "fc842c04a31f9c3c3ae50a8c26b89a53a1d8660e699fcdbda7404f28decb7114",
+      "bytes": 189596
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-09-composer-sort-really-reordered.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a624cb11e165a6e14b0d290c5d4c75a5d8b4cee5456c52a4590516f081880c0c",
+      "bytes": 482541
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-10-composer-sort-persisted.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a624cb11e165a6e14b0d290c5d4c75a5d8b4cee5456c52a4590516f081880c0c",
+      "bytes": 482541
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-11-score-info-reset-available.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "768b1810d49c8c21f181bcc54ecc3dd0519e70aea8032d0835010e3b4f832674",
+      "bytes": 228308
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-12-score-info-reset.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9063e069dafb1f4411f9d36a8860bc6aa91e5468158d64123652288a6e5e9d28",
+      "bytes": 477850
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-13-original-longpress-menu.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c39e9d12ff5aa9d1a3d7037236d76b6b49a9409cb35699eb3584ba38a91a6cfc",
+      "bytes": 427123
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-14-original-info-empty-title-error.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "5447bb12ae0aca60eaf666335ae9b078b2a0d0ece36bdebafc7352796f79277c",
+      "bytes": 438561
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-15-original-info-filled.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2cb0e7c6eefc8bdba56506c575562325721e989904ac96b4b70a5818ebff45f4",
+      "bytes": 416191
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-16-original-renamed.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "23c1bb8a48bdeeecdf3e64803246a326759b3ad2ad8513ef86a5b05db569e9c1",
+      "bytes": 419305
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-17-original-renamed-persisted.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8a47042bf7d99cfe2f0046bb0550de688b2835844a63eecc9ca7919ad2b6c720",
+      "bytes": 410830
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-18-original-cancel-keeps-name.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8a47042bf7d99cfe2f0046bb0550de688b2835844a63eecc9ca7919ad2b6c720",
+      "bytes": 410830
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-19-original-name-restored.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "afbafeaf69190e72c5e4c490fb07fceb3c29be4c3ea05e8f427b53da925ee6f2",
+      "bytes": 488714
+    },
+    {
+      "file": "screens/supplemental/ap20-p20b-20-original-restored-persisted.png",
+      "group": "supplemental-waited",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0c6668602746fa4025ed2d56f0d21a5316e73b51a3952f838cda5accccff8bc1",
+      "bytes": 481189
+    }
+  ],
+  "roundClonePartialBackup": {
+    "test": "testAP20P20n_PartialBackupReportsBadItem",
+    "status": "passed",
+    "durationSeconds": 40.734,
+    "firstPassWithEarlierFixtureSeconds": 39.264
+  },
+  "sumAllRecordedXCTestSeconds": 1640.915
+}
