@@ -489,3 +489,11 @@ D-046–D-069保持未修，D-070–D-072只登记未修；本轮无新增须用
 - **非权威 schema 校验**：`line-result-1.1.proposal.schema.json` 仅是草案，经 Draft 2020-12 meta-schema 验证；测试夹具含八种观察项可通过，10 项变异中 1 正例通过、9 负例拒绝，悬空 `event_ids` 由自定义引用检查抓到。库内 v12 35 + v13 63 + v14 4 = **102 份既有 1.0 结果**（98 份不同字节）全部按冻结 1.0 schema 通过，0 份未改 1.0 结果通过 1.1 草案（版本隔离，预期）。夹具只在内存中，不写 LineResult/识别结果；细节与哈希见本目录 README/`contract-proposal-validation-v37.json`。
 - **Q-02 提案**：[`proposals/Q-02-S5-BOUNDARY-PROPOSAL.md`](proposals/Q-02-S5-BOUNDARY-PROPOSAL.md)。建议给 `ScoreAssembler` 增加显式 `ScoreAssemblyContext`（scoreId/修订/meta/source/tuning/capo/ticksPerQuarter），不改冻结 `Score`；新增纯函数页级 finalizer，把一页多行 `S4VerificationOutcome` 聚合成唯一 `RecognitionEvidence`，并补页级证据 bundle；结果先写独立识别工作区，不猜默认值、不造 `AcceptedPage`。
 - **边界**：草案/提案都未获批准，未改 `.snapshot`/KMP/解析器/S3/S4/S5、未写 Score/MusicXML/Evidence、未改 D-046–D-085；v37 新增 D-085（G0 门禁数据行数排除缺陷，非识别逻辑）。**下一轮**：待 Q-01/Q-02 回复后按批准项实施；在此之前只做不越界的只读复核，不把草案当生效契约。
+
+## 44. Q-01 观察项草案的字段填充预演（v38；只读，无新 D）
+
+按 §43“未批前只读复核”，新增 `evidence/route-detector-2026-12-22-v38-observation-preflight/`。只读 v37 草案和已入库 v16/v20/v24/v25/v26/v31/v33/v34；未改契约/草案/KMP/产品/阈值/模型/桥接，未写 `LineResult`/Score/MusicXML/`AcceptedPage`/`RecognitionEvidence`。脚本断言八类 required 与 v37 schema 精确一致，两次及异路径输出逐字节相同。
+
+**主结果：0/8 类、当前可诚实填满的完整观察对象=0。** 草案标量域多数能承载观测值，但对象字段缺口不能补造：`accidental` 50/65 raw 行命中真字形、无 event 关联（必填 `event_ids` 缺）；`stem` 1088 单值中 637 有正确 raw 方向、451 缺，另 2 位置各 up+down 不能塞单个 `both`，raw 无 stem 类/框/本类分/已接受 event id；`finger_left/right` 无 raw 类、118 数字 1 与 23 圈数字（含 5）无手别语义或值；`barre` 24 真跨度无 raw barre 类，23 条 `octave_8a` 是错类分、1 条无框；`volta` 只有 2 个 label 框和 4 个混父类端、无括号整框/父关联；`tuplet_group` 20 数字/组候选但 `normal` 比例未证、raw 数字漏 2、`tuplet_3` 8 行与组范围 0 交集；`octave_shift` 无真实正例（23 条 raw 全是柱标）。
+
+**供 Q-01 审阅的 O-01–O-04（不是新 D/产品 bug）**：① `confidence` 须明确为“同一 kind/对象的生产者分；没有就不输出”，不得复用错类 `octave_8a` 分/数字分/note 分或拿真值填 1.0（v16 尚有 7/9 音高失配 det_conf≥.95）；② span 的 `bbox` 指完整对象还是局部、空 `event_ids` 表示未关联而非无影响，需明示；③ `tuplet_group.normal` 为推断比例（3:2 的 2），非印刷字形，需决定“未证前不产出”还是草案把数字和比例分开；④ 八类不是全谱观察全集，未证手别/弦号/重音等仍不可冒充 typed fact。**Q-01 批准只解锁契约/解析器实现，不等于当前能产观察项**；未批前仍不改契约/不造正式结果，Q-01/Q-02 及 Q-03–Q-05 待决不变。
