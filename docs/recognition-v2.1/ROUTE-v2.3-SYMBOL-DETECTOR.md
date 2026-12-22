@@ -539,3 +539,11 @@ D-046–D-069保持未修，D-070–D-072只登记未修；本轮无新增须用
 延续 §48，新增 `evidence/route-detector-2026-12-22-v43-observation-fixture-matrix/`（`build_observation_fixture_matrix_v43.py` + 报告 + README）。只以既有 v13 1.0 夹具为底座、按 v37 草案赋合成 observations；未改契约/提案/KMP/产品，未从图像产观察项，未写正式 LineResult/Score/证据。15 例中 **6 例过草案 schema，其中 3 例接受、3 例被引用检查拒绝；9 例被 schema 拒绝**。
 
 **关键发现**：schema 不检查重复 observation id 或悬空 event_ids；`semantic_s4_remove_referenced_event` 删除一个被 8 个 observation 引用的事件后草案 schema 仍通过，引用检查列出 8 条悬挂引用——O-05/O-06 必须由正式解析器/S3 复验解决，不能只靠 JSON Schema。`valid_barre_empty_event_ids` 只是草案允许形态，不代表无作用；`valid_all_eight_kinds_fixture` 是合成夹具，**不改变 v38–v41 的真实 0/8 结论**。冻结 schema、v37 草案和底座的哈希写入报告；脚本异路径输出逐字节同。未新增 D，Q-01/Q-02、O-01–O-06 仍待决。**下一步**：仍按用户指令做未批准前不越界的只读准备；不实现 1.1、不改 KMP/契约。
+
+## 50. 用户批准 Q-01，落 `LineResult 1.1` 契约与双版本解析（v44；非真实 observations 产出）
+
+用户 2026-12-22 明确批准「开始 A0 契约、双版本解析实施」，并授权按既定计划继续、不必逐项再等确认。按已备 RFC-2026-008 落正式 `contracts/recognition/schema/line-result-1.1.schema.json`；**冻结 1.0 schema 字节不改**，1.1 为追加，8 类严格 `oneOf`、observations 必填、Q-01 O-01–O-06 语义写入契约 README（同 kind 对象分、完整对象 bbox/空引用表未关联、normal 未证不发射、八类非全集、S4 引用保守拒绝、note-only 与 volta/tuplet 可引用 rest）。
+
+**KMP（A6）**：新增 `LINE_RESULT_1_1`、`LineObservation` sealed interface 与 8 个 typed DTO；`LineResult` 增加默认空 `observations`。`LineResultParser` 先按根版本分派：1.0 精确 12 根键且拒绝 observations，1.1 严格解码 8 类、枚举/范围/bbox/唯一 id、event_ids 唯一/存在/主体约束，未知版本/额外字段拒绝。R-09 接受 1.0/1.1、拒绝 1.0 携带 observations，并校验 observation id/引用/主体（S4 复验也走）；S4 守卫拒绝删除被引用事件及把 note-only 观察引用的 note 改成 rest，无关 observation 在合法删除后保留；`canonicalLine` 把 observations 纳入 S4 cache key/证据 line fingerprint（1.0 合法空表指纹保持原路径）。未改 S5/ScoreAssembler、detector/阈值/模型/产品，未产真实 observations/Score/证据。
+
+**验证**：`:core:recognition:jvmTest --rerun-tasks` **10 套件 / 140 测试 / 0 失败**（新增 11：1.1 8 类解析、1.0/1.1 隔离、重复/悬空/主体、R-09、S4 守卫、cache/fingerprint）；JVM、iOS arm64/sim、Android main 编译与 `checkCoreDependencies` 通过；契约哨兵 5 schema + Draft 2020-12 元校验通过，`.snapshot` 重盖章。A0 与 A6 各自 G0 边界/依赖/契约快照/规模通过，只卡既有 `T-XXXX` 卡号；D-085 未修。详见 `Q01-LINE-OBSERVATIONS-IMPLEMENTATION.md`。**真实证据仍 0/8 类可完整填，批准只解锁实现，不制造 producer 证据或产品验收。**
