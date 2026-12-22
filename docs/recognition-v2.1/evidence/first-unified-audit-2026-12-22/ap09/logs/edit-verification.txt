@@ -1,0 +1,15 @@
+baseline E-01 same page saved score
+  path=docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/artifacts/saved-score.musicxml
+  bytes=34018 sha256=410cd57d0b96c36f256c0a372c9090a42d3d4a3e7fed76639102a326ff0770d0
+  measures=38
+  measure 1 first four notes=[{'step': 'E', 'octave': '5', 'duration': '480', 'type': 'quarter'}, {'step': 'E', 'octave': '3', 'duration': '480', 'type': 'quarter'}, {'step': 'B', 'octave': '4', 'duration': '480', 'type': 'quarter'}, {'step': 'G', 'octave': '4', 'duration': '480', 'type': 'quarter'}]
+saved page cache
+  path=/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/ap09/artifacts/rqp-89c942fd03f7ffd3-0.musicxml
+  bytes=34005 sha256=2b9b7ec9670d02b30522040f943dcf576a7d8054013055050957e957dc7408f9
+  measures=38
+  measure 1 first four notes=[{'step': 'E', 'octave': '5', 'duration': '1920', 'type': 'whole'}, {'step': 'E', 'octave': '3', 'duration': '480', 'type': 'quarter'}, {'step': 'B', 'octave': '4', 'duration': '480', 'type': 'quarter'}, {'step': 'G', 'octave': '4', 'duration': '480', 'type': 'quarter'}]
+saved whole book
+  path=/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/ap09/artifacts/mx-book-89c942fd03f7ffd3.musicxml
+  bytes=34007 sha256=3ccb6aa813cd4d2d9da74b7413c5ebf508d3dd3f636e1822ebe2d4bc4b48f22b
+  measures=38
+  measure 1 first four notes=[{'step': 'E', 'octave': '5', 'duration': '1920', 'type': 'whole'}, {'step': 'E', 'octave': '3', 'duration': '480', 'type': 'quarter'}, {'step': 'B', 'octave': '4', 'duration': '480', 'type': 'quarter'}, {'step': 'G', 'octave': '4', 'duration': '480', 'type': 'quarter'}]

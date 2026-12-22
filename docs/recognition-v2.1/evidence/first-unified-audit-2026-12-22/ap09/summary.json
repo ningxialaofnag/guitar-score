@@ -1,0 +1,56 @@
+{
+  "scheme": "AP09UITests",
+  "class": "R225AP09AuditTests",
+  "fixture": "docs/handoff/prototype/proofreading-v1/original.png",
+  "fixture_sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+  "device": "GuitarScore-FirstAudit-AP09 (iPad Pro 13-inch (M5) 16GB, iPadOS 26.5 / 23F77)",
+  "app_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "tests": [
+    {
+      "name": "testAP09OriginalEditIssueConfirmUndoRedoLeaveGuardAndSave",
+      "seconds": 117.192,
+      "result": "passed",
+      "covers": "原谱长按识别→预检→校对；第一音时值四分→全音符；问题卡定位/原因/怎么改；未确认时保存按钮禁用并写还有1处；确认→撤销→重做后需重新确认；未保存返回提醒选继续校对；Library 555 保存失败留稿+白话回执；恢复后重试保存成功并打开看谱"
+    },
+    {
+      "name": "testAP09EditedScoreReopensAfterTerminate",
+      "seconds": 27.884,
+      "result": "passed",
+      "covers": "终止后带 --skip-guide 普通启动，从曲库重新打开刚保存的编辑谱；仍为第1/2页"
+    },
+    {
+      "name": "testAP09MultiPageSwitchGuardAndDiscard",
+      "seconds": 79.993,
+      "result": "passed",
+      "covers": "三页真实 PDF 入队识别并合并后，从原谱长按进入第1/3页校对；改第一音为全音符；点下一页弹出「第1页还没保存 / 继续校对 / 放弃并换页」；继续校对留在第1/3页且1处需要确认仍在；再点下一页并放弃换页，进入第2/3页"
+    }
+  ],
+  "test_total_seconds": 225.069,
+  "test_failures": 0,
+  "host_edit_check": {
+    "baseline": "E-01 同输入保存稿第1小节首音 E5 duration=480 type=quarter",
+    "before_change": "本轮校对前未写盘，UI初始为未发现谱面问题·2个音无指法",
+    "after_change": "rqp 与 mx-book 第1小节首音 E5 duration=1920 type=whole；其余三音仍为480/quarter",
+    "saved_rqp_sha256": "2b9b7ec9670d02b30522040f943dcf576a7d8054013055050957e957dc7408f9",
+    "saved_book_sha256": "3ccb6aa813cd4d2d9da74b7413c5ebf508d3dd3f636e1822ebe2d4bc4b48f22b",
+    "original_file_sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+    "link": "89c942fd03f7ffd3\tmx-book-89c942fd03f7ffd3"
+  },
+  "fault_injection": "宿主在 stdout 见 R225_MARKER_LOCK_LIBRARY 后把 Documents/Library chmod 555；见 RESTORE 后恢复 755（22:59:50→22:59:56）；最终 755",
+  "screenshots": 19,
+  "new_defects": 0,
+  "reproduced_existing": [
+    "D-096：单页2个音暂时排不出指法"
+  ],
+  "boundaries": [
+    "浅色竖屏；单页真实排印页经长按识别保存；三页可识别 PDF 用于多页切页确认",
+    "未评分识别准确率；未验保存失败后杀进程/多页整理补页迁移（分别属保存后异常/既有 D-100）"
+  ],
+  "multi_page_discard_check": {
+    "page1_rqp_sha256": "6c6b529ca18e8e11e9a71891619b6f9b913db3caf3cd2f000211dac4141728e4",
+    "equals_AP08_baseline": true,
+    "rqp1_sha256": "770f11df4da17751c45479f6948000acf2c992d34db94ef36b8e2bf21672b134",
+    "rqp2_sha256": "2bde790bdb27431e2edd7e5e291ede92234544a8af6396139e361990f2977a9f",
+    "book_sha256": "fa93fd13b869204b48bfcc991e2e4855e8f7619b4d165092184dd4e6a67fdf9f"
+  }
+}

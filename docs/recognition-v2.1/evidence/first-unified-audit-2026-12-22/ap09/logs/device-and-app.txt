@@ -1,0 +1,10 @@
+UDID=D2C7F540-7FA4-4D40-8FB5-62DB7D60E1B6
+    GuitarScore-FirstAudit-AP09 (D2C7F540-7FA4-4D40-8FB5-62DB7D60E1B6) (Booted) 
+--- app ---
+path=/Users/kevin/看谱软件/guitar-score/ios/build/GuitarScore-debug.app
+executable_bytes=122925664
+executable_sha256=789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f
+bundle_id=com.guitarscore.app
+short_version=0.2.0
+build=20261219
+documents_container=/Users/kevin/Library/Developer/CoreSimulator/Devices/D2C7F540-7FA4-4D40-8FB5-62DB7D60E1B6/data/Containers/Data/Application/BBFA8E60-7962-4B27-A652-D748D676337A/Documents

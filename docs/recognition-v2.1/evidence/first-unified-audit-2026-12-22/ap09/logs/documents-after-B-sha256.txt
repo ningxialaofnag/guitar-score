@@ -1,0 +1,13 @@
+Documents at end of B (after ordinary relaunch and reopen):
+89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773  /Users/kevin/Library/Developer/CoreSimulator/Devices/D2C7F540-7FA4-4D40-8FB5-62DB7D60E1B6/data/Containers/Data/Application/BBFA8E60-7962-4B27-A652-D748D676337A/Documents/AP09-fixtures/AP09-fullpage.png
+  bytes=109079 mode=-rw-r--r-- mtime=Dec 22 22:58:10 2026
+11a40ce7292948656f36862c620de9d7b26f1c8b18ddd687529d18619efb257a  /Users/kevin/Library/Developer/CoreSimulator/Devices/D2C7F540-7FA4-4D40-8FB5-62DB7D60E1B6/data/Containers/Data/Application/BBFA8E60-7962-4B27-A652-D748D676337A/Documents/Library/Cache/mx-book-89c942fd03f7ffd3.fingering
+  bytes=32769 mode=-rw-r--r-- mtime=Dec 22 22:59:59 2026
+3ccb6aa813cd4d2d9da74b7413c5ebf508d3dd3f636e1822ebe2d4bc4b48f22b  /Users/kevin/Library/Developer/CoreSimulator/Devices/D2C7F540-7FA4-4D40-8FB5-62DB7D60E1B6/data/Containers/Data/Application/BBFA8E60-7962-4B27-A652-D748D676337A/Documents/Library/mx-book-89c942fd03f7ffd3.musicxml
+  bytes=34007 mode=-rw-r--r-- mtime=Dec 22 22:59:58 2026
+2b9b7ec9670d02b30522040f943dcf576a7d8054013055050957e957dc7408f9  /Users/kevin/Library/Developer/CoreSimulator/Devices/D2C7F540-7FA4-4D40-8FB5-62DB7D60E1B6/data/Containers/Data/Application/BBFA8E60-7962-4B27-A652-D748D676337A/Documents/Library/rqp-89c942fd03f7ffd3-0.musicxml
+  bytes=34005 mode=-rw-r--r-- mtime=Dec 22 22:59:58 2026
+215e6d64ab852efdd33a5d604b158acf6efaa8efff3c0e642f20fdec4ad9040f  /Users/kevin/Library/Developer/CoreSimulator/Devices/D2C7F540-7FA4-4D40-8FB5-62DB7D60E1B6/data/Containers/Data/Application/BBFA8E60-7962-4B27-A652-D748D676337A/Documents/Originals/.links.tsv
+  bytes=41 mode=-rw-r--r-- mtime=Dec 22 22:59:58 2026
+89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773  /Users/kevin/Library/Developer/CoreSimulator/Devices/D2C7F540-7FA4-4D40-8FB5-62DB7D60E1B6/data/Containers/Data/Application/BBFA8E60-7962-4B27-A652-D748D676337A/Documents/Originals/89c942fd03f7ffd3__AP09-fullpage.png
+  bytes=109079 mode=-rw-r--r-- mtime=Dec 22 22:58:52 2026
