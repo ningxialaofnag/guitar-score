@@ -202,6 +202,42 @@ class NewRecognitionRealInputTest {
         assertEquals(30, proof.recognized_notes.size)
     }
 
+    @Test
+    fun realDoubleFlagSixteenthsCompleteInheritedTwoFourMeasureInScore() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice15/p000/p000-s02.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(34, line.measures.sumOf { it.events.size })
+        val third = line.measures[2]
+        val byId = third.events.associateBy { it.id }
+        assertEquals("16th", byId.getValue("n025").type)
+        assertEquals("1/4", byId.getValue("n025").duration)
+        assertEquals("1/2", byId.getValue("n025").onset)
+        assertEquals("16th", byId.getValue("n030").type)
+        assertEquals("1/4", byId.getValue("n030").duration)
+        assertEquals("5/4", byId.getValue("n030").onset)
+        assertEquals("15/8", byId.getValue("n034").onset)
+
+        val page = RasterPage(
+            page_id = "p000#p1", width_px = 4885, height_px = 474, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 0, elapsedMs = 123,
+            rawAssetSha256 = "b".repeat(64), width = 4885, height = 474, title = "彝族舞曲 p000-s02",
+        ).page
+        assertEquals(34, proof.recognized_notes.size)
+        assertEquals(3, proof.score.measures.size)
+        val thirdScoreEvents = proof.score.measures[2].voices.flatMap { it.events }
+        assertEquals(14, thirdScoreEvents.size)
+        assertEquals(960, thirdScoreEvents.sumOf { it.duration_tick })
+        val blockingIssues = proofreadingIssues(proof.score).filter { it.severity == IssueSeverity.ERROR }
+        assertTrue(blockingIssues.isEmpty(), "双符尾16分音符应使三小节都合2/4：$blockingIssues")
+    }
+
     private fun realNewRecognitionLines(): List<LineResult> {
         val dir = File(
             repoRoot(),

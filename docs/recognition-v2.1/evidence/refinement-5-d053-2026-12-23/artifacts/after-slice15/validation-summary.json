@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 886,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 68,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "2352125ecd8f0c95232dcf1f34fdb4bf4f8de4987045864f678bc88df2411a05",
+  "recorded_at": "2026-12-23T06:08:22+08:00",
+  "scope": "D-053 fifteenth slice: double-flag raw short notes project 16th (not eighth), resolving p000-s02 m3 5/2-vs-inherited-2/4 conflict; real 20/21 outputs unchanged except p000-s02; still running, not acceptance",
+  "acceptance_claimed": false
+}

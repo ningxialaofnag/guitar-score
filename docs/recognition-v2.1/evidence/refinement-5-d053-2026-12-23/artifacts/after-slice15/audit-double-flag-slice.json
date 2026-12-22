@@ -1,0 +1,560 @@
+{
+  "scope": "D-053 in-progress slice 15: original PDF and independent public tab confirm the two isolated flagged notes in p000-s02 m3 are 16ths; raw flag glyphs have two hooks (height ratio band), not one. Corrected durations/onsets make all three measures total 2 quarters, removing the inherited-meter conflict without changing the 2/4 meter. Still running, not acceptance.",
+  "expectations_pass": true,
+  "expectation_count": 27,
+  "checks": {
+    "new_identity_matches_lock": true,
+    "source_identity_is_new": true,
+    "source_identity_changed_from_old": true,
+    "weights_and_params_unchanged": true,
+    "app_identity_constant_matches_lock_once": true,
+    "all_single_runs_have_empty_stderr": true,
+    "all_single_runs_match_lock_identity": true,
+    "all_single_result_hashes_match_stdout": true,
+    "single_runs_recognized_4_1_4_4_systems": true,
+    "ordered_host_stderr_empty": true,
+    "ordered_host_identity_matches_lock": true,
+    "ordered_host_recognized_exact_physical_order": true,
+    "all_ordered_result_hashes_match_summary": true,
+    "only_p000_s02_changed_among_21_real_outputs": true,
+    "strict_schema_21_of_21": true,
+    "s02_event_ids_and_order_unchanged": true,
+    "s02_exact_changed_paths_only": true,
+    "s02_m3_total_5_over_2_to_2": true,
+    "s02_m3_two_flagged_notes_are_16th_quarter_duration": true,
+    "s02_m3_rhythm_sequence_and_contiguity": true,
+    "s02_m3_warning_swapped_and_conflict_removed": true,
+    "s02_only_conflict_uncertainty_removed": true,
+    "meter_still_inherited_2_over_4": true,
+    "raw_flag_geometry_clean_single_and_double_bands": true,
+    "source_crop_and_highres_crops_bound": true,
+    "independent_public_tab_confirms_bar6_16ths_and_2_quarters": true,
+    "tests_and_compile_recorded": true
+  },
+  "schema_valid": 21,
+  "schema_total": 21,
+  "schema_errors": [],
+  "source_identity_old": "70cce251b7728612d71a6e4b662aba75f60fc1e6da5ed2bb8b4ad610f1a3c563",
+  "source_identity_new": "2352125ecd8f0c95232dcf1f34fdb4bf4f8de4987045864f678bc88df2411a05",
+  "single_run_checks": {
+    "p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "d050": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1,
+      "expected_systems": 1
+    },
+    "r160-p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "r160-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    }
+  },
+  "changed_real_outputs": [
+    "p000/p000-s02.json"
+  ],
+  "unchanged_real_outputs": 20,
+  "raw_flag_geometry": {
+    "source_crop_sha256": "19574e2827f6c5870f95887f80b8332284d2452c4865c4013d21cb01d390d473",
+    "raw_identity_sha256_unchanged": true,
+    "flags_in_x_order": [
+      {
+        "flag_conf": 0.991,
+        "flag_xyxy": [
+          377.0,
+          24.7,
+          394.9,
+          60.0
+        ],
+        "note_cls": "note_eighth",
+        "note_conf": 0.957,
+        "note_xyxy": [
+          357.5,
+          79.1,
+          379.5,
+          95.4
+        ],
+        "note_height": 16.3,
+        "flag_height": 35.3,
+        "height_ratio": 2.1656,
+        "band": "single"
+      },
+      {
+        "flag_conf": 0.988,
+        "flag_xyxy": [
+          707.8,
+          27.2,
+          725.5,
+          59.3
+        ],
+        "note_cls": "note_eighth",
+        "note_conf": 0.901,
+        "note_xyxy": [
+          688.9,
+          79.7,
+          710.9,
+          96.1
+        ],
+        "note_height": 16.4,
+        "flag_height": 32.1,
+        "height_ratio": 1.9573,
+        "band": "single"
+      },
+      {
+        "flag_conf": 0.993,
+        "flag_xyxy": [
+          1094.0,
+          26.0,
+          1110.8,
+          59.2
+        ],
+        "note_cls": "note_eighth",
+        "note_conf": 0.978,
+        "note_xyxy": [
+          1073.9,
+          79.2,
+          1095.2,
+          95.1
+        ],
+        "note_height": 15.9,
+        "flag_height": 33.2,
+        "height_ratio": 2.0881,
+        "band": "single"
+      },
+      {
+        "flag_conf": 0.994,
+        "flag_xyxy": [
+          1393.6,
+          25.9,
+          1411.5,
+          59.5
+        ],
+        "note_cls": "note_eighth",
+        "note_conf": 0.982,
+        "note_xyxy": [
+          1375.5,
+          79.2,
+          1396.7,
+          95.2
+        ],
+        "note_height": 16.0,
+        "flag_height": 33.6,
+        "height_ratio": 2.1,
+        "band": "single"
+      },
+      {
+        "flag_conf": 0.971,
+        "flag_xyxy": [
+          1774.2,
+          16.1,
+          1791.8,
+          61.4
+        ],
+        "note_cls": "note_32nd",
+        "note_conf": 0.949,
+        "note_xyxy": [
+          1755.0,
+          79.2,
+          1777.5,
+          94.9
+        ],
+        "note_height": 15.7,
+        "flag_height": 45.3,
+        "height_ratio": 2.8854,
+        "band": "double"
+      },
+      {
+        "flag_conf": 0.954,
+        "flag_xyxy": [
+          2060.9,
+          15.4,
+          2077.7,
+          62.3
+        ],
+        "note_cls": "note_32nd",
+        "note_conf": 0.973,
+        "note_xyxy": [
+          2041.5,
+          79.1,
+          2063.2,
+          94.9
+        ],
+        "note_height": 15.8,
+        "flag_height": 46.9,
+        "height_ratio": 2.9684,
+        "band": "double"
+      }
+    ],
+    "raw_meter_rows": 0
+  },
+  "highres_crops": {
+    "m1-single-flag-highres-crop.png": {
+      "size": [
+        308,
+        369
+      ],
+      "sha256": "9782341235d2d8779aac126790d90e516ecd911632112e48bdfd95d01c3b1f26",
+      "matches_expected": true
+    },
+    "m2-single-flag-highres-crop.png": {
+      "size": [
+        328,
+        369
+      ],
+      "sha256": "3fc9baf68f25ea1b8db92f63d859257bebf210c9603fec72e56058fbf40a20eb",
+      "matches_expected": true
+    },
+    "m3-first-double-flag-highres-crop.png": {
+      "size": [
+        328,
+        369
+      ],
+      "sha256": "f5828434959e24eb40876ba459a1d3e2a72b01532553c6e4bac3443862aecc01",
+      "matches_expected": true
+    },
+    "m3-second-double-flag-highres-crop.png": {
+      "size": [
+        329,
+        369
+      ],
+      "sha256": "aa31bf35934d7e046e5e769692acb246e9998388bb82ce040f88b4a86dd6aa47",
+      "matches_expected": true
+    }
+  },
+  "independent_tab_cross_check": {
+    "source_url": "https://att.jitashe.org/data/attachment/gtp-score/v2/k1/d8/47/d8471728f50420074e629ca30c68be6133257406b93d86a681be09b150165d03.json",
+    "source_page": "https://www.jitashe.org/tab/5904/",
+    "retrieved_at_local": "2026-12-23T06:03:00+08:00",
+    "downloaded_file_sha256": "d4900bb0a29f8275ab7863e23d867e3e2332e9159133117a435ad5931c8f0074",
+    "title": "彝族舞曲",
+    "subtitle": "www.jitashe.net",
+    "music": "王慧然",
+    "copyright": "杨雪霏",
+    "limitation": "Third-party public user-uploaded Guitar Pro tab; NOT the official edition and NOT used as an acceptance truth. Used only as an independent cross-check of the two-flag rhythm observed in the original PDF.",
+    "independent_bar_1_based": 6,
+    "time_signature_at_bar": {
+      "numerator": 2,
+      "denominator_omitted_default": 4
+    },
+    "bar_start_tick": 9600,
+    "next_bar_start_tick": 11520,
+    "ticks_per_quarter": 960,
+    "note_count": 14,
+    "notes": [
+      {
+        "start_tick": 0,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 120,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 240,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 360,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            8
+          ]
+        ]
+      },
+      {
+        "start_tick": 480,
+        "display_duration_ticks": 240,
+        "duration_code": 16,
+        "fret_strings": [
+          [
+            5,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 720,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 840,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 960,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 1080,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            8
+          ]
+        ]
+      },
+      {
+        "start_tick": 1200,
+        "display_duration_ticks": 240,
+        "duration_code": 16,
+        "fret_strings": [
+          [
+            5,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 1440,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 1560,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 1680,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "start_tick": 1800,
+        "display_duration_ticks": 120,
+        "duration_code": 32,
+        "fret_strings": [
+          [
+            6,
+            8
+          ]
+        ]
+      }
+    ],
+    "total_display_ticks": 1920,
+    "total_quarter_note_units": "2",
+    "isolated_flagged_notes": [
+      {
+        "start_tick": 480,
+        "display_duration_ticks": 240
+      },
+      {
+        "start_tick": 1200,
+        "display_duration_ticks": 240
+      }
+    ]
+  },
+  "p000_s02_measure_totals_before": [
+    "2",
+    "2",
+    "5/2"
+  ],
+  "p000_s02_measure_totals_after": [
+    "2",
+    "2",
+    "2"
+  ],
+  "p000_s02_m3_events_after": [
+    {
+      "id": "n021",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "0",
+      "voice": "1"
+    },
+    {
+      "id": "n022",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "1/8",
+      "voice": "1"
+    },
+    {
+      "id": "n023",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "1/4",
+      "voice": "1"
+    },
+    {
+      "id": "n024",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "3/8",
+      "voice": "1"
+    },
+    {
+      "id": "n025",
+      "type": "16th",
+      "duration": "1/4",
+      "onset": "1/2",
+      "voice": "1"
+    },
+    {
+      "id": "n026",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "3/4",
+      "voice": "1"
+    },
+    {
+      "id": "n027",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "7/8",
+      "voice": "1"
+    },
+    {
+      "id": "n028",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "1",
+      "voice": "1"
+    },
+    {
+      "id": "n029",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "9/8",
+      "voice": "1"
+    },
+    {
+      "id": "n030",
+      "type": "16th",
+      "duration": "1/4",
+      "onset": "5/4",
+      "voice": "1"
+    },
+    {
+      "id": "n031",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "3/2",
+      "voice": "1"
+    },
+    {
+      "id": "n032",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "13/8",
+      "voice": "1"
+    },
+    {
+      "id": "n033",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "7/4",
+      "voice": "1"
+    },
+    {
+      "id": "n034",
+      "type": "32nd",
+      "duration": "1/8",
+      "onset": "15/8",
+      "voice": "1"
+    }
+  ],
+  "validation_checks": {
+    "app_tests_886": true,
+    "cli_tests_29": true,
+    "python_tests_68": true,
+    "ios_compile": true,
+    "new_jvm_positive_test_passed": true
+  },
+  "ordered_host": {
+    "systems_recognized": 8,
+    "elapsed_ms": 30762.507,
+    "system_order": [
+      "p000-s01",
+      "p000-s02",
+      "p000-s03",
+      "p000-s04",
+      "p001-s01",
+      "p001-s02",
+      "p001-s03",
+      "p001-s04"
+    ]
+  },
+  "acceptance_claimed": false
+}

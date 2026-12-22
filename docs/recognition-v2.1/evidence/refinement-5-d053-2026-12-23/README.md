@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段至第十二段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第十五段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17，持久宿主跨页属性第十三段见 §18，孤立同音高双音弧 tie 第十四段见 §19，双符尾16分消解 m3 冲突第十五段见 §20**。
 
 ## 1. 本轮做到哪里
 
@@ -559,3 +559,34 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 
 - 仍缺：`p000-s02` m3 的 5/2 对继承 2/4 冲突未裁决；跨小节/跨系统弧、多音弧、`p000-s04` 长弧、其余 tie/slur/tuplet 组合未投影；固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做。
 - 累计仍关闭 23、公开队列 50；D-053 仍是唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B ≤10.0 秒仍无同一最终包完整实测，未宣称达标。下一轮仍只继续 D-053，不把单测计数或 21 份字节相同当作准确率/验收通过。
+
+## 20. 第十五段：双符尾16分音符与 p000-s02 第三小节冲突消解（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的 `p000-s02` m3 时值/拍号冲突，没有开始 #06；不改 raw、模型、权重、阈值、拍号或契约。**
+
+### 20.1 独立原谱复核：不是不规则小节，是上一段把双符尾误当单符尾
+
+- 从原 PDF 第1页以 PDFKit 重渲染 4× 全页（2380×3368），再与 S1 真实原裁图 `p000-s02`（4885×474，SHA-256 `19574e28…0d473`）及 raw 原件互证：m3 的两个独立符干音 `n025`（A5，normalized x≈1766）与 `n030`（A5，x≈2052）**各有两条符尾**，是 **16th（1/4 个四分音符）**，不是第八音符。m1/m2 的四个同类独立音才是一条符尾的 eighth。高分原图像素见 [m1单符尾](artifacts/after-slice15/raw-evidence/m1-single-flag-highres-crop.png)、[m2单符尾](artifacts/after-slice15/raw-evidence/m2-single-flag-highres-crop.png)、[m3第一枚双符尾](artifacts/after-slice15/raw-evidence/m3-first-double-flag-highres-crop.png)、[m3第二枚双符尾](artifacts/after-slice15/raw-evidence/m3-second-double-flag-highres-crop.png)；原始 raw 与归一化图在 [after-slice15/raw-evidence](artifacts/after-slice15/raw-evidence/)。
+- 第五段的 `_flag_only_eighth_note_ids` 只看“恰好一条 raw `flag` 框”，把 raw 已经合并框住的两条符尾当成一条，所以把 m3 的 `n025/n030` 从 raw 的 `note_32nd` 误改为 `eighth/1/2`，才留下“5/2 对继承 2/4 不合”的假冲突。这是**本条上一段投影的过宽修正**，不是新增独立缺陷；本轮纠正的是同一 D-053 的根因，没有改动 raw 检测结果或期望值。
+- raw 几何现在也能区分：同份 `p000-s02.raw-adaptive.json` 共 6 条高置信 `flag`，前四条附着 `note_eighth`，其 `flag框高/note头框高` 为 **1.9573、2.0881、2.1000、2.1656**；m3 两条附着 `note_32nd` 的是 **2.8854、2.9684**。新规则只接受单条挂接、无 beam 的 raw `note_32nd/64th`，在窄带 `1.5–2.3` 才投影为 `eighth`，在 `2.7–3.3` 才投影为 `16th`；落在两带之间或形状不在带内时不猜、保持 raw，原置信门槛/唯一挂接/grace 排除等守卫不变。
+- 独立公开资料交叉核对：用户上传的 [吉他社《彝族舞曲》Guitar Pro 谱页](https://www.jitashe.org/tab/5904/) 的公开渲染 JSON 第6小节（对应本系统 m3）拍号字段为2（默认4，沿用前小节），小节从 tick 9600 到 11520、四分音符960 tick；14 个音共 **1920 display tick = 2 个四分音符**，其中两个孤立带符尾音分别从 tick480、1200 开始、各240 tick = **1/4 个四分音符的16分音符**。摘要与来源哈希见 [independent-tab-evidence.json](artifacts/after-slice15/independent-tab-evidence.json)。**它只是第三方公开用户上传谱，不是官方权威版；本轮结论依据是原 PDF 的高分双符尾像素和 raw 几何，第三方谱仅作独立互证，绝不拿来充当验收真值。**
+
+### 20.2 实现与验证
+
+- `semantic_producer.py`：`_flag_only_eighth_note_ids` 改为 `_flag_only_note_types`，`_single_flag_attaches` 改为 `_flag_attaches`；对唯一挂接且无 beam 的 raw 短音，按 `flag_box` 与同份 raw 音符头盒的高比值判定一钩/两钩。新增 `DURATION_FLAG_SIXTEENTH_WARNING = short_note_duration_reconciled_from_isolated_double_flag_raw_evidence`；`eighth` 的旧 warning 仅保留给真正单符尾的短音。仅 `type/duration/onset/warnings/uncertainties` 可变化；未改音高、bbox、confidence、voice、tie/slur、拍号/调号/谱号、raw、模型、权重、阈值或契约。
+- 源码身份 `70cce251b7728612d71a6e4b662aba75f60fc1e6da5ed2bb8b4ad610f1a3c563` → **`2352125ecd8f0c95232dcf1f34fdb4bf4f8de4987045864f678bc88df2411a05`**；`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值，权重/params 哈希未变。Python **68/68**（新增 `test_isolated_double_flag_reconciles_short_note_to_sixteenth`，旧单符尾用例改为真实比值并保留；并补未决带不改），App JVM **886/886**（新增真实 `p000-s02` LineResult→Score 双符尾16分/三小节全合2/4回归）、CLI **29/29**、iOS 模拟器目标编译 **BUILD SUCCESSFUL**；`acceptance_claimed=false`。
+
+### 20.3 真实结果与无回归
+
+- `p000-s02` 事件仍 **34**，ID 集合与顺序不变；**仅 m3 的 11 个事件**变化，共13个字段：`n025`、`n030` 由 `eighth/1/2` 改 `16th/1/4`，另有9个事件的 onset 按真实16分网格前移（n026–n034，其中 n030 同时改 type/duration）。`n025` onset仍 `1/2`，`n030` `3/2→5/4`；例如 `n026 1→3/4`、`n034 19/8→15/8`，修正后 m3 事件 onset 依次为 `0,1/8,1/4,3/8,1/2,3/4,7/8,1,9/8,5/4,3/2,13/8,7/4,15/8`，逐项连续收于 **2**。音高、bbox、confidence、voice、tie/slur、m1/m2 的所有字段不变。
+- `p000-s02` 三小节时值合计 **`[2, 2, 5/2]` → `[2, 2, 2]`**，在继承 2/4 下三小节全部合拍；m3 不再有 `inherited_meter_conflicts_with_complete_detected_measure_duration` warning，也不再生成 `sem-measure-duration-conflict-003` uncertainty（总不确定性 4→3，只剩 time/key 继承及 `sem-curve-ambiguous-001`）；m3 的旧单符尾警告也移除，换为双符尾16分警告。**5/2 对 2/4 的假冲突现已消解**，但弧线重叠、调号/拍号仍如实保留其各自来源，不冒充整条验收。
+- **无回归**：同一最终身份 4 次真实 `local-detect` 共13/13系统与一个持久 `local-host` 有序 r160 p0004→p0014 共8/8系统均退出0/成功、stderr空，结果 SHA 与 stdout/汇总一致、身份/权重/params绑定通过。21份真实输出中 **20/21 与第十四段逐字节相同**（单页其余12 + 有序宿主8；有序宿主 summary 仅因身份/耗时正常更新），唯一变化是 `p000-s02`；严格 LineResult 1.1 schema **21/21**，[独立审计](artifacts/after-slice15/audit-double-flag-slice.json) **27/27**、`acceptance_claimed=false`。详见 [after-slice15](artifacts/after-slice15/)、[验证汇总](artifacts/after-slice15/validation-summary.json)、[Python 日志](artifacts/after-slice15/logs/python-unittest.log)。
+
+### 20.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本轮只消解真实样本中的一个时值/拍号假冲突并纠正双符尾投影；D-053 仍是“完整记谱字段、可核对真值与最终入口”的整条 P0，不能因 m3 合拍或21份无意外回归而关闭：
+
+- 尚未完成：同音高/跨小节/跨系统弧（tie/slur）、多音弧、`p000-s04` 的长弧、其余 tie/slur/tuplet 组合；`p000-s02` m3 的两条重叠 raw curve 仍整体留 `sem-curve-ambiguous-001`，没有为了凑关系而挑一个；单页没有真实前页时的调号/拍号仍透明 fallback，不冒充已识别。
+- 仍未用固定独立真值对时值/小节归属/声部/连音等逐字段评分；最终模拟器/iPad 真实入口验收未做。累计仍关闭 **23**、公开队列 **50**；D-053 是唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。
+
+**下一轮仍只继续 D-053**：先核对 `p000-s02` m3 两条重叠 raw curve（对应可见弧 n023→n024）的重复/归属，保持不擅挑；随后跨小节/跨系统弧、多音弧、s04长弧与其余 tie/slur/tuplet、固定独立真值逐字段评分和最终入口。不开始 #06。

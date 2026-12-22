@@ -1,0 +1,188 @@
+{
+  "source_url": "https://att.jitashe.org/data/attachment/gtp-score/v2/k1/d8/47/d8471728f50420074e629ca30c68be6133257406b93d86a681be09b150165d03.json",
+  "source_page": "https://www.jitashe.org/tab/5904/",
+  "retrieved_at_local": "2026-12-23T06:03:00+08:00",
+  "downloaded_file_sha256": "d4900bb0a29f8275ab7863e23d867e3e2332e9159133117a435ad5931c8f0074",
+  "title": "彝族舞曲",
+  "subtitle": "www.jitashe.net",
+  "music": "王慧然",
+  "copyright": "杨雪霏",
+  "limitation": "Third-party public user-uploaded Guitar Pro tab; NOT the official edition and NOT used as an acceptance truth. Used only as an independent cross-check of the two-flag rhythm observed in the original PDF.",
+  "independent_bar_1_based": 6,
+  "time_signature_at_bar": {
+    "numerator": 2,
+    "denominator_omitted_default": 4
+  },
+  "bar_start_tick": 9600,
+  "next_bar_start_tick": 11520,
+  "ticks_per_quarter": 960,
+  "note_count": 14,
+  "notes": [
+    {
+      "start_tick": 0,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 120,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 240,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 360,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    {
+      "start_tick": 480,
+      "display_duration_ticks": 240,
+      "duration_code": 16,
+      "fret_strings": [
+        [
+          5,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 720,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 840,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 960,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 1080,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    {
+      "start_tick": 1200,
+      "display_duration_ticks": 240,
+      "duration_code": 16,
+      "fret_strings": [
+        [
+          5,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 1440,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 1560,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 1680,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          10
+        ]
+      ]
+    },
+    {
+      "start_tick": 1800,
+      "display_duration_ticks": 120,
+      "duration_code": 32,
+      "fret_strings": [
+        [
+          6,
+          8
+        ]
+      ]
+    }
+  ],
+  "total_display_ticks": 1920,
+  "total_quarter_note_units": "2",
+  "isolated_flagged_notes": [
+    {
+      "start_tick": 480,
+      "display_duration_ticks": 240
+    },
+    {
+      "start_tick": 1200,
+      "display_duration_ticks": 240
+    }
+  ]
+}

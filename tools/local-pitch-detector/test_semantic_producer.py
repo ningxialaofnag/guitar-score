@@ -812,9 +812,9 @@ class SemanticProducerTests(unittest.TestCase):
             raw("meterSig_2_4", 10, 10, 30, 90),
             raw("measure", 0, 20, 1000, 95),
             raw("note_32nd", 100, 79, 122, 95, stem_dir="up"),
-            raw("flag", 119, 16, 138, 62, conf=0.97),
+            raw("flag", 119, 27, 138, 62, conf=0.97),
             raw("note_32nd", 300, 79, 322, 95, stem_dir="up"),
-            raw("flag", 319, 16, 338, 62, conf=0.95),
+            raw("flag", 319, 27, 338, 62, conf=0.95),
             raw("beam", 250, 90, 380, 135, conf=0.99),
         ]
         out = producer.project_semantics(
@@ -828,6 +828,23 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertEqual((beamed["type"], beamed["duration"]), ("32nd", "1/8"))
         self.assertEqual(beamed["onset"], "1/2")
         self.assertIn(producer.DURATION_FLAG_EIGHTH_WARNING, out["measures"][0]["warnings"])
+
+    def test_isolated_double_flag_reconciles_short_note_to_sixteenth(self):
+        rows = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_32nd", 100, 79, 122, 95, stem_dir="up"),
+            raw("flag", 119, 16, 138, 62, conf=0.97),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 111, 87)]),
+            rows, [candidate(0, 111, 87, 0)], width=W, height=H,
+        )
+        flagged = out["measures"][0]["events"][0]
+        self.assertEqual((flagged["type"], flagged["duration"]), ("16th", "1/4"))
+        self.assertEqual(flagged["onset"], "0")
+        self.assertIn(producer.DURATION_FLAG_SIXTEENTH_WARNING, out["measures"][0]["warnings"])
+        self.assertNotIn(producer.DURATION_FLAG_EIGHTH_WARNING, out["measures"][0]["warnings"])
 
     def test_down_stem_single_flag_attaches_on_the_lower_left(self):
         rows = [
@@ -861,6 +878,11 @@ class SemanticProducerTests(unittest.TestCase):
                  raw("flag", 119, 16, 138, 62, conf=0.97)],
                 "16th",
             ),
+            "flag height ratio in unresolved gap": (
+                [raw("note_32nd", 100, 79, 122, 95, stem_dir="up"),
+                 raw("flag", 119, 22, 138, 62, conf=0.97)],
+                "32nd",
+            ),
             "two flag rows": (
                 [raw("note_32nd", 100, 79, 122, 95, stem_dir="up"),
                  raw("flag", 119, 16, 138, 62, conf=0.97),
@@ -883,6 +905,9 @@ class SemanticProducerTests(unittest.TestCase):
                 self.assertEqual(flagged["type"], expected_type)
                 self.assertNotIn(
                     producer.DURATION_FLAG_EIGHTH_WARNING, out["measures"][0]["warnings"],
+                )
+                self.assertNotIn(
+                    producer.DURATION_FLAG_SIXTEENTH_WARNING, out["measures"][0]["warnings"],
                 )
 
     def test_complete_triplet_measure_reconciles_printed_3_beams_and_voice(self):

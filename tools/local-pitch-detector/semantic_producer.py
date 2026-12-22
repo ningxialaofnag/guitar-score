@@ -38,6 +38,7 @@ TIME_INHERITED_WARNING = "time_signature_inherited_from_previous_detected_system
 KEY_INHERITED_WARNING = "key_signature_inherited_from_previous_detected_system"
 CLEF_INHERITED_WARNING = "clef_inherited_from_previous_detected_system"
 DURATION_FLAG_EIGHTH_WARNING = "short_note_duration_reconciled_from_isolated_single_flag_raw_evidence"
+DURATION_FLAG_SIXTEENTH_WARNING = "short_note_duration_reconciled_from_isolated_double_flag_raw_evidence"
 MEASURE_DURATION_CONFLICT_WARNING = "inherited_meter_conflicts_with_complete_detected_measure_duration"
 TRIPLET_RECONCILED_WARNING = (
     "triplet_duration_and_voice_reconciled_from_printed_3_beam_groups_and_meter"
@@ -47,6 +48,13 @@ TIE_PROJECTED_WARNING = "tie_endpoints_projected_from_isolated_raw_curve_geometr
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
+# The raw detector emits one ``flag`` box for the whole hooked glyph, even
+# when the glyph has two hooks.  Measured against the same raw notehead box,
+# the real single-flag glyphs in p000-s02 are 1.96–2.17 head-heights tall and
+# the double-flag glyphs are 2.89–2.97.  Keep a deliberate unresolved band
+# between those observations instead of guessing from a boundary value.
+_SINGLE_FLAG_HEIGHT_RATIO = (1.5, 2.3)
+_DOUBLE_FLAG_HEIGHT_RATIO = (2.7, 3.3)
 _TUPLE_BEAM_X_TOLERANCE = 16.0
 # Raw curve boxes can stop a few pixels before the neighbouring notehead.  A
 # note whose printed box is within this horizontal tolerance is still a
@@ -382,7 +390,7 @@ def _valid_detector_confidence(row: dict[str, Any]) -> bool:
     return conf is not None and FLAG_EVIDENCE_CONFIDENCE_MIN <= conf <= 1.0
 
 
-def _single_flag_attaches(note_row: dict[str, Any], note_box: list[float], flag_box: list[float]) -> bool:
+def _flag_attaches(note_row: dict[str, Any], note_box: list[float], flag_box: list[float]) -> bool:
     """Whether an explicit raw flag box sits on the note's stem side.
 
     Raw short-note classes can contradict their own companion flag candidate.
@@ -404,16 +412,18 @@ def _single_flag_attaches(note_row: dict[str, Any], note_box: list[float], flag_
     return False
 
 
-def _flag_only_eighth_note_ids(raw_rows: list[dict[str, Any]]) -> set[int]:
-    """Find unambiguous single-flag (eighth) evidence for short raw notes.
+def _flag_only_note_types(raw_rows: list[dict[str, Any]]) -> dict[int, str]:
+    """Find unambiguous isolated flag evidence for short raw notes.
 
     A raw ``note_32nd``/``note_64th`` row can be contradicted by the detector's
     own companion evidence: exactly one confident ``flag`` object attached to
-    its stem, with no ``beam`` candidate spanning the note.  Such a note is
-    projected as an eighth, not silently kept as a 32nd/64th.  The rule is
-    deliberately conservative: it skips missing/ambiguous stems, grace notes,
-    low-confidence rows, multiple flags, multiple nearby notes, and any note
-    covered by a raw beam.  It never changes the raw detector output itself.
+    its stem, with no ``beam`` candidate spanning the note.  One raw flag box
+    can enclose either one hook or two hooks.  Its height relative to the
+    same raw notehead box, in the narrow observed bands above, distinguishes
+    an eighth from a sixteenth.  A ratio in the gap between the bands, any
+    other shape, multiple flag rows, missing/ambiguous stems, grace notes,
+    low-confidence rows, multiple nearby notes, or a note covered by a raw
+    beam is left untouched.  It never changes the raw detector output itself.
     """
     flags: list[tuple[dict[str, Any], list[float]]] = []
     beams: list[list[float]] = []
@@ -434,13 +444,13 @@ def _flag_only_eighth_note_ids(raw_rows: list[dict[str, Any]]) -> set[int]:
             continue
         attached = [
             id(row) for row, box in notes
-            if _single_flag_attaches(row, box, flag_box)
+            if _flag_attaches(row, box, flag_box)
         ]
         if len(attached) != 1:
             continue
         matches.setdefault(attached[0], []).append(flag_box)
 
-    out: set[int] = set()
+    out: dict[int, str] = {}
     for note_id, boxes in matches.items():
         note_row, note_box = by_id[note_id]
         if len(boxes) != 1 or not _valid_detector_confidence(note_row):
@@ -452,7 +462,15 @@ def _flag_only_eighth_note_ids(raw_rows: list[dict[str, Any]]) -> set[int]:
             continue
         if any(beam[0] <= note_box[2] and beam[2] >= note_box[0] for beam in beams):
             continue
-        out.add(note_id)
+        note_height = note_box[3] - note_box[1]
+        flag_height = boxes[0][3] - boxes[0][1]
+        if note_height <= 0.0 or flag_height <= 0.0:
+            continue
+        ratio = flag_height / note_height
+        if _SINGLE_FLAG_HEIGHT_RATIO[0] <= ratio <= _SINGLE_FLAG_HEIGHT_RATIO[1]:
+            out[note_id] = "eighth"
+        elif _DOUBLE_FLAG_HEIGHT_RATIO[0] <= ratio <= _DOUBLE_FLAG_HEIGHT_RATIO[1]:
+            out[note_id] = "16th"
     return out
 
 
@@ -1429,11 +1447,11 @@ def project_semantics(
         raise ProducerError("semantic producer expects the adapter's pitch-only note events")
 
     raw_notes = _raw_notes(raw_rows)
-    flag_only_eighth_ids = _flag_only_eighth_note_ids(raw_rows)
+    flag_only_note_types = _flag_only_note_types(raw_rows)
     used: set[int] = set()
     mapped: list[dict[str, Any] | None] = []
     extra_uncertainties: list[dict[str, Any]] = []
-    flag_reconciled_measures: set[int] = set()
+    flag_reconciled_warnings: dict[int, set[str]] = {}
     for index, (event, candidate) in enumerate(zip(old_events, candidates)):
         raw_index = _match_raw_note(candidate, raw_notes, used)
         if raw_index is None:
@@ -1483,12 +1501,18 @@ def project_semantics(
         grace = False
         if raw is not None:
             raw_type, duration, dots, grace = _raw_duration(raw)
-            if id(raw) in flag_only_eighth_ids:
+            reconciled_flag_type = flag_only_note_types.get(id(raw))
+            if reconciled_flag_type is not None:
                 # The raw short-note class conflicts with the same detector's
-                # isolated single flag and no beam candidate spans this note.
-                raw_type = "eighth"
+                # isolated flag evidence and no beam candidate spans this note.
+                raw_type = reconciled_flag_type
                 duration = _duration_for(raw_type, dots)
-                flag_reconciled_measures.add(mi)
+                warning = (
+                    DURATION_FLAG_EIGHTH_WARNING
+                    if raw_type == "eighth"
+                    else DURATION_FLAG_SIXTEENTH_WARNING
+                )
+                flag_reconciled_warnings.setdefault(mi, set()).add(warning)
             voice = _voice_of(raw)
             if raw_type is not None and duration is not None:
                 out_event["type"] = raw_type
@@ -1835,8 +1859,13 @@ def project_semantics(
         m_warnings = ["v12_raw_field_projection", "rhythm_semantics_detector_candidates"]
         if any(e.get("kind") == "rest" for e in ordered):
             m_warnings.append("rest_projected_from_high_confidence_raw_rows")
-        if mi in flag_reconciled_measures:
-            m_warnings.append(DURATION_FLAG_EIGHTH_WARNING)
+        if mi in flag_reconciled_warnings:
+            for warning in (
+                DURATION_FLAG_EIGHTH_WARNING,
+                DURATION_FLAG_SIXTEENTH_WARNING,
+            ):
+                if warning in flag_reconciled_warnings[mi]:
+                    m_warnings.append(warning)
         if mi in triplet_reconciled_measures:
             m_warnings.append(TRIPLET_RECONCILED_WARNING)
         if measure_source != "raw_measure_frames":
