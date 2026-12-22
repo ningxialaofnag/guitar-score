@@ -1,0 +1,145 @@
+{
+ "date": "2026-12-22",
+ "route": "v2.3 detector-first prototype v2",
+ "scope": "printed pitched notehead sequence (pitch spelling+order); not K1-K6; offline fixed-15-page research evaluation",
+ "truth": {
+  "path": "/Users/kevin/Documents/彝族舞曲逐音终稿-r218/final-notes.json",
+  "sha256": "f106c86ed48bf1bc1ded39d8e27a9b48aad2cdef4cb69d9d0b3181868eb7049c",
+  "pages": 15,
+  "notes": 3151
+ },
+ "config": {
+  "base_detector": "adaptive-scale Copisteria note detections, base confidence floor 0.10",
+  "base_pitch": "majority of G/R/T/C for staff notes; above staff: local two-sided ledger-line grid S; below staff: S, with thin one-sided line fallback only when pixel-centroid C agrees and two-sided grid had missed",
+  "high_res_fusion": "imgsz=4096 conf>=0.25 orphan candidates unmatched within dx<=9,dy<=10 of a base candidate; pitch via local staff/ledger grid",
+  "morphology_recovery": "outside-staff ellipses width<=34,height13..20,fill>=0.62,area>=200,aspect<=2.2, x>=120, unmatched dx<=9,dy<=10; pitch via local grid",
+  "accidentals": "high-confidence accid_sharp bound to matching natural staff position until next detected barline"
+ },
+ "overall": {
+  "truth": 3151,
+  "predicted": 3169,
+  "matched": 3123,
+  "recall_pct": 99.111,
+  "precision_pct": 98.548
+ },
+ "pages": {
+  "1": {
+   "truth": 173,
+   "predicted": 174,
+   "matched": 173,
+   "recall_pct": 100.0,
+   "precision_pct": 99.425
+  },
+  "2": {
+   "truth": 264,
+   "predicted": 267,
+   "matched": 250,
+   "recall_pct": 94.697,
+   "precision_pct": 93.633
+  },
+  "3": {
+   "truth": 253,
+   "predicted": 253,
+   "matched": 253,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0
+  },
+  "4": {
+   "truth": 239,
+   "predicted": 240,
+   "matched": 239,
+   "recall_pct": 100.0,
+   "precision_pct": 99.583
+  },
+  "5": {
+   "truth": 252,
+   "predicted": 252,
+   "matched": 250,
+   "recall_pct": 99.206,
+   "precision_pct": 99.206
+  },
+  "6": {
+   "truth": 143,
+   "predicted": 142,
+   "matched": 142,
+   "recall_pct": 99.301,
+   "precision_pct": 100.0
+  },
+  "7": {
+   "truth": 152,
+   "predicted": 152,
+   "matched": 152,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0
+  },
+  "8": {
+   "truth": 129,
+   "predicted": 129,
+   "matched": 129,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0
+  },
+  "9": {
+   "truth": 128,
+   "predicted": 129,
+   "matched": 128,
+   "recall_pct": 100.0,
+   "precision_pct": 99.225
+  },
+  "10": {
+   "truth": 137,
+   "predicted": 137,
+   "matched": 137,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0
+  },
+  "11": {
+   "truth": 127,
+   "predicted": 127,
+   "matched": 126,
+   "recall_pct": 99.213,
+   "precision_pct": 99.213
+  },
+  "12": {
+   "truth": 234,
+   "predicted": 236,
+   "matched": 231,
+   "recall_pct": 98.718,
+   "precision_pct": 97.881
+  },
+  "13": {
+   "truth": 347,
+   "predicted": 347,
+   "matched": 344,
+   "recall_pct": 99.135,
+   "precision_pct": 99.135
+  },
+  "14": {
+   "truth": 398,
+   "predicted": 406,
+   "matched": 394,
+   "recall_pct": 98.995,
+   "precision_pct": 97.044
+  },
+  "15": {
+   "truth": 175,
+   "predicted": 178,
+   "matched": 175,
+   "recall_pct": 100.0,
+   "precision_pct": 98.315
+  }
+ },
+ "timing": {
+  "file": "timing.json",
+  "machine": "this Mac CPU, warm after one detector load",
+  "scope": "pre-cut 63 system crops, adaptive-scale + fixed-4096 two detector passes, includes per-system PIL resize/preprocess; excludes Detector.__init__ (separate load 0.654s), PDF rasterization, final note serialization/product writeback",
+  "model_load_seconds_separate": 0.654,
+  "pages": 15,
+  "total_seconds": 204.048,
+  "page_min_seconds": 10.548,
+  "page_max_seconds": 16.542,
+  "page_max_id": "11",
+  "all_pages_under_60s": true,
+  "product_end_to_end_acceptance": false
+ }
+}
