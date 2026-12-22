@@ -6,9 +6,9 @@
     "truth_path": "/Users/kevin/Documents/彝族舞曲逐音终稿-r218/final-notes.json",
     "truth_sha256": "8c137bb118313982e0f5cd3cc4bb8c93768edc145ccbf24bd9b77d572e32b069",
     "truth_notes": 3151,
-    "raw_dir": "/tmp/route-detector-v4-raw",
+    "raw_dir": "/tmp/route-detector-v5-raw",
     "copisteria_path": "/Users/kevin/Documents/musvit-eval/copisteria",
-    "mode": "reuse_raw_detections"
+    "mode": "fresh_full_page_run"
   },
   "config": {
     "detector": "Copisteria/copista-28m; adaptive imgsz_for(meta staff_space,long_side) conf=0.05; fixed 4096 conf=0.02",
