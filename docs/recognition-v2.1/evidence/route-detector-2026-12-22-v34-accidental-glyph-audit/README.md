@@ -1,5 +1,7 @@
 # v34 inline 变音号 65 行：sharp 41/48、natural 8/9 真命中，flat 0/5 且真15全漏，dsharp 1/3 真且漏6
 
+> **v39/D-086 更正**：原判的 15 个 inline flat 实为 v25 已登记的 15 个 `å`/aring grace 短符干顶端装饰字形（15/15 精确双射）；六页真 inline 变音号是 56（flat 0），不是 71。`accid_flat` 5/5 假仍成立，但「真15全漏/recall 0/15」撤回；总计召回改 50/56=89.2857%。本目录原 JSON/脚本不改，见 [v39 纠正审计](../route-detector-2026-12-22-v39-aring-flat-correction/README.md)。
+
 2026-12-22。计划出处：`ROUTE-v2.3` §39 下一步；V21-203。只读重读同一六页 Sor PDF，使用 v22 的 35 系统 staff band、v30 的关键调号字形真值来排除系统调号；未读/重跑 detector，未改阈值、桥接、冻结契约、规则/引擎、模型或产品，未写 `LineResult`、`Score`、`MusicXML`、`AcceptedPage` 或证据包。
 
 ## 1. 独立 PDF 真值

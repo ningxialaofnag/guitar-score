@@ -497,3 +497,11 @@ D-046–D-069保持未修，D-070–D-072只登记未修；本轮无新增须用
 **主结果：0/8 类、当前可诚实填满的完整观察对象=0。** 草案标量域多数能承载观测值，但对象字段缺口不能补造：`accidental` 50/65 raw 行命中真字形、无 event 关联（必填 `event_ids` 缺）；`stem` 1088 单值中 637 有正确 raw 方向、451 缺，另 2 位置各 up+down 不能塞单个 `both`，raw 无 stem 类/框/本类分/已接受 event id；`finger_left/right` 无 raw 类、118 数字 1 与 23 圈数字（含 5）无手别语义或值；`barre` 24 真跨度无 raw barre 类，23 条 `octave_8a` 是错类分、1 条无框；`volta` 只有 2 个 label 框和 4 个混父类端、无括号整框/父关联；`tuplet_group` 20 数字/组候选但 `normal` 比例未证、raw 数字漏 2、`tuplet_3` 8 行与组范围 0 交集；`octave_shift` 无真实正例（23 条 raw 全是柱标）。
 
 **供 Q-01 审阅的 O-01–O-04（不是新 D/产品 bug）**：① `confidence` 须明确为“同一 kind/对象的生产者分；没有就不输出”，不得复用错类 `octave_8a` 分/数字分/note 分或拿真值填 1.0（v16 尚有 7/9 音高失配 det_conf≥.95）；② span 的 `bbox` 指完整对象还是局部、空 `event_ids` 表示未关联而非无影响，需明示；③ `tuplet_group.normal` 为推断比例（3:2 的 2），非印刷字形，需决定“未证前不产出”还是草案把数字和比例分开；④ 八类不是全谱观察全集，未证手别/弦号/重音等仍不可冒充 typed fact。**Q-01 批准只解锁契约/解析器实现，不等于当前能产观察项**；未批前仍不改契约/不造正式结果，Q-01/Q-02 及 Q-03–Q-05 待决不变。
+
+## 45. v39 独立真值交叉复核：15 个 `å` 是 aring 装饰，不是 inline flat（D-086；D-079 部分更正）
+
+按 §44“未批前只读复核”，新增 `evidence/route-detector-2026-12-22-v39-aring-flat-correction/`（stdlib `audit_aring_v39.py`、`aring-flat-correction-v39.json`、README）。只读比对 v25/v34 两份已入库独立 PDF 真值与 v38 预演报告；未重读 PDF/重跑 detector/模型，未改 v25/v34/v38 历史 JSON、阈值、草案、冻结契约、KMP、桥接、规则、产品，未写 LineResult/Score/MusicXML/证据。异路径两次与仓库输出 `cmp` 逐字节同。
+
+**勘误**：v34 按外形把 15 个 Type3 `å`（/aring）列为 inline flat；但 v25 已独立登记 15 个单头 grace 组各有一个 `å` 在短符干顶端（17 个 grace 头中另 2 个连梁对无 `å`）。v39 按 page/system/font/origin 得到 **15/15 精确双射**（bbox 记录最大差 0.0004pt）；15/15 aring 原点 x=短符干 x、y=干顶 y0、干尖 y1=grace 头 y，干长 10.0pt、在头右 3.43–3.63pt、0 层梁。它们是 grace 装饰字形，不是音符前变音号；六页 174 个 accidental-like 中 `å` 恰这 15 个，103 个调号字形无 `å`。**更正后 inline 变音号真值 56=sharp41/natural8/double_sharp7/flat0**（仅六页已见集）。raw 仍 65 行：命中 50、假 15、漏真字形 6（全 dsharp）、精确率 76.9231%、召回 89.2857%。D-080–D-082 不变；D-079 的 `accid_flat` 5/5 假仍真，但「15 真 flat 全漏、召回 0/15」撤回（真值 0，召回无定义）。登记 **D-086**（v34 真值误类及 v38 下游计数；只登记未修）。
+
+**下游与边界**：v38 的 `accidental.observed_truth` 应由 inline 71/flat15/漏21改 inline 56/flat0/漏6；已在其 README 加更正条、不改历史 JSON。**0/8 类可诚实填满结论不变**：校正后 56 个真字形仍全部无 `event_ids`，不能拿字形框冒充事件引用。v37 草案/O-01–O-04 均不变。**下一步仍在 V21-203**：在 Q-01/Q-02 未批前，以校正后的 56 个字形做只读目标音头几何关联审计（明确唯一/多候选/未关联，不写正式 observations）；仍不改契约/阈值/产物或跳 V21-501。

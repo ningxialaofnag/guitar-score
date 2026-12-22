@@ -1,5 +1,7 @@
 # v38 Q-01 观察项预演：草案类型能承载部分值，当前 0/8 类有完整可诚实填充对象
 
+> **v39/D-086 更正**：`accidental.observed_truth` 中 inline 71（含 flat15）应改为 **56（sharp41/natural8/double_sharp7/flat0）**；`missed_true_inline` 由 21 改 **6**，raw 召回改 **89.2857%**。15 个 `å` 是 v25 已证的 grace 短符干顶端 aring 装饰，不是 flat。**0/8 类可独立诚实填充的结论不变**（56 个真变音号仍全部缺 `event_ids`）；本目录原报告不改，见 [v39 纠正审计](../route-detector-2026-12-22-v39-aring-flat-correction/README.md)。
+
 2026-12-22。计划出处：`ROUTE-v2.3` §43 下一步（Q-01 未批前只读复核）、`V21-203`、`V21-ROUTE-DECISION-BRIEF.md` Q-01。只读消费 v37 非权威草案及 v16/v20/v24/v25/v26/v31/v33/v34 已入库证据；没有改契约、KMP、产品、阈值、模型或桥接，没有写 `LineResult`、Score、MusicXML、`AcceptedPage`、`RecognitionEvidence`。
 
 ## 1. 交付物与运行
