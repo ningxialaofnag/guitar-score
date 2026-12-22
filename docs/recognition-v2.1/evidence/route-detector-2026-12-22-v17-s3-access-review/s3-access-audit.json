@@ -1,0 +1,1203 @@
+{
+  "context_modes": {
+    "self0final": "最有利且自洽的调用上下文：pageIndex 取自 system_id；expectedStartMeasure=0；initialAttributes 逐份复制自 result 自己的 clef/key/time；previousLineEndAttributes=null；空 carry；isFinalLine=true。R2/R13 的 0 受此构造影响。",
+    "start1control": "只把 expectedStartMeasure 改成 1，其余同 self0final；这是证明 R-02 对调用方起点敏感的对照，不是已证实的真实小节起点，也不是产品运行配置。"
+  },
+  "excluded_as_exact_repeats": {
+    "files": [
+      {
+        "byte_identical_to_v13": true,
+        "file": "p000-s01.json",
+        "same_hash_anywhere_in_unique_set": true,
+        "sha256": "d3f0eeeae8527e92192cf2401411a8018368e1b54a806840dc018bebae7a4afa"
+      },
+      {
+        "byte_identical_to_v13": true,
+        "file": "p000-s02.json",
+        "same_hash_anywhere_in_unique_set": true,
+        "sha256": "943702debfefa79dfd47c9e9dcbd605de4460a4b4d810df045c1ce4acf029da1"
+      },
+      {
+        "byte_identical_to_v13": true,
+        "file": "p000-s03.json",
+        "same_hash_anywhere_in_unique_set": true,
+        "sha256": "d3cc74a4e44334c352e60faeaac32f665a6d4a6fb77f917d2a4d3008fa37cee1"
+      },
+      {
+        "byte_identical_to_v13": true,
+        "file": "p000-s04.json",
+        "same_hash_anywhere_in_unique_set": true,
+        "sha256": "7336b018b974df89c8c83fbd94661414f560b21daabcfd8b5e2becfdb3e0d0a4"
+      }
+    ],
+    "name": "v14-host-boundary (4 files)",
+    "reason": "四份 SHA-256 与 v13 同名文件逐字节相同，避免把同一批输入重复计数；仍可独立作为宿主复跑证据。"
+  },
+  "placeholder_inventory": {
+    "event_null_counts": {
+      "duration": 4448,
+      "finger_left": 4448,
+      "finger_right": 4448,
+      "notehead": 4448,
+      "onset": 4448,
+      "slur": 4448,
+      "tech": 4448,
+      "tie": 4448,
+      "tuplet": 4448,
+      "type": 4448
+    },
+    "event_value_counts": {
+      "dots": {
+        "0": 4448
+      },
+      "grace": {
+        "false": 4448
+      },
+      "rest": {
+        "false": 4448
+      },
+      "staff": {
+        "1": 4448
+      },
+      "voice": {
+        "unspecified": 4448
+      }
+    },
+    "events_total": 4448,
+    "measure_attributes_non_null": 0,
+    "measure_number_counts": {
+      "0": 103
+    },
+    "measure_texts_entries": 0,
+    "measure_unknown_symbol_entries": 0,
+    "measure_warning_counts": {
+      "key_time_clef_placeholders_not_claims": 103,
+      "milestone_pitch_only": 103,
+      "pipeline_v2.3_v12_research": 35,
+      "pipeline_v2.3_v12_s1_adapter": 68,
+      "treble_only": 103
+    },
+    "measures_total": 103,
+    "top_level_clef_counts": {
+      "G/2/oct=0": 103
+    },
+    "top_level_key_counts": {
+      "fifths=0,mode=None": 103
+    },
+    "top_level_time_counts": {
+      "4/4": 103
+    }
+  },
+  "routing_consequence": [
+    "当前严格 LineResult 通过冻结解析器，不等于可通过 S3 获得有意义的全字段审查；现有 12 条非 R-04 规则多数因 null/空输入没有执行到判定部分，R-02/R-13 的零还与调用方自洽上下文有关。",
+    "唯一实际报出的是 R-04，但它运行在整系统合成桶，作用域不是原谱小节；不能把这些记录直接交给 S4 当作 56 个已定位真实错误。",
+    "R-09 的 0 只覆盖结构约束；不得把当前整体 0 或 R-04 条数写成规则通过率、准确率、人工修复量、K1–K6 或上线依据。",
+    "本地 S3 接入前仍需补齐真实小节边界/编号与有效属性上下文、节奏/声部/连线/文字等识别结果或明确的可评估范围；这超出本轮只读评审，未改契约或验证器。"
+  ],
+  "rule_assessment": [
+    {
+      "code": "R-01",
+      "input_fact": "duration=null 4448/4448；type=null 4448/4448",
+      "observed": "self context 0 条；唯一输出码为 {'R-04': 56}",
+      "status": "not_evaluated_missing_duration",
+      "why": "每个有事件的 voice 都含 duration=null，校验器直接跳过；0 不代表时值总和正确。"
+    },
+    {
+      "code": "R-02",
+      "input_fact": "103 份结果共 103 个小节桶，number 分布 {'0': 103}",
+      "observed": "self context(expectedStart=0) 0 条；反事实 expectedStart=1 对照 103 条",
+      "status": "context_dependent_on_synthetic_measure",
+      "why": "每系统全部音都在一个合成桶 number=0；没有真实小节起点/界栏。0 是调用方把起点设成 0 的结果，不是小节编号通过。"
+    },
+    {
+      "code": "R-03",
+      "input_fact": "measures[].attributes 非 null 0/103；顶层 key {'fifths=0,mode=None': 103}",
+      "observed": "self context 0 条；唯一输出码为 {'R-04': 56}",
+      "status": "vacuous_no_attributes",
+      "why": "首小节 attributes 全为 null，顶层 key 全为同一占位 0；没有可比较的调号冲突或变更。"
+    },
+    {
+      "code": "R-04",
+      "input_fact": "103 份结果每份只有 1 个合成小节桶承载整系统 4448 个事件",
+      "observed": "self context 56 条；按数据集 [('v12-sor-bridge', 23), ('v13-s1-adapter', 33), ('v15-leyenda-p1', 0), ('v15-scan72-p4', 0)]",
+      "status": "fired_on_synthetic_system_bucket",
+      "why": "这些是真实 validator 输出，但作用域是整系统合成桶而非原谱小节；无法区分真实小节内变化与跨小节线的合法 alter 变化。不能把条数当成真实记谱错误或直接作为 S4 修正依据。"
+    },
+    {
+      "code": "R-05",
+      "input_fact": "onset=null 4448/4448；duration=null 4448/4448；voice {'unspecified': 4448}",
+      "observed": "self context 0 条；唯一输出码为 {'R-04': 56}",
+      "status": "not_evaluated_missing_timing",
+      "why": "没有 onset/duration 的定时事件进入重叠检查，voice 全为 unspecified；0 不代表声部或节奏无错。"
+    },
+    {
+      "code": "R-06",
+      "input_fact": "tie=null 4448/4448",
+      "observed": "self context 0 条；唯一输出码为 {'R-04': 56}",
+      "status": "vacuous_null_tie",
+      "why": "桥接未提供延音线；null 是未识别占位，不能解释为图上没有延音线，0 不证明无错配/未闭合。"
+    },
+    {
+      "code": "R-07",
+      "input_fact": "slur=null 4448/4448",
+      "observed": "self context 0 条；唯一输出码为 {'R-04': 56}",
+      "status": "vacuous_null_slur",
+      "why": "桥接未提供连音线；0 不证明图上无连音线或端点配对正确。"
+    },
+    {
+      "code": "R-08",
+      "input_fact": "finger_left=null 4448/4448；finger_right=null 4448/4448",
+      "observed": "self context 0 条；唯一输出码为 {'R-04': 56}",
+      "status": "vacuous_null_fingering",
+      "why": "只输入了音高符头，没有指法字段；0 不证明图上没有指法标记、归属或取值正确。"
+    },
+    {
+      "code": "R-09",
+      "input_fact": "严格解析通过 103/103；confidence finite/范围、bbox、ID、页序等由现有 R-09 检查",
+      "observed": "self context 0 条",
+      "status": "structural_check_ran_only",
+      "why": "这是唯一可对现有占位 DTO 运行的字段结构检查；0 只说明可见字段未违反 R-09 约束，不证明占位值是真识别或音高正确。"
+    },
+    {
+      "code": "R-10",
+      "input_fact": "type=null 4448/4448；duration=null 4448/4448；dots {'0': 4448}",
+      "observed": "self context 0 条；唯一输出码为 {'R-04': 56}",
+      "status": "not_evaluated_missing_type_duration",
+      "why": "type/duration 全为 null 使时值等式检查不执行，只检查了 dots 0..3；0 不代表节奏正确。"
+    },
+    {
+      "code": "R-11",
+      "input_fact": "texts 总数 0；unknown_symbols 总数 0",
+      "observed": "self context 0 条；唯一输出码为 {'R-04': 56}",
+      "status": "vacuous_no_text_or_unknown_regions",
+      "why": "无文字/未知符号框可比较；0 不说明图上文字与符号的位置正确。"
+    },
+    {
+      "code": "R-12",
+      "input_fact": "unknown_symbols 总数 0",
+      "observed": "self context 0 条；唯一输出码为 {'R-04': 56}",
+      "status": "vacuous_no_unknown_symbols",
+      "why": "本地原型只报音高符头，unknownSymbols 为空；这是上游未检测/未填报，不能说明没有漏认的未知符号。"
+    },
+    {
+      "code": "R-13",
+      "input_fact": "顶层属性实际分布 clef {'G/2/oct=0': 103}；key {'fifths=0,mode=None': 103}；time {'4/4': 103}",
+      "observed": "self context 0 条（初始属性逐份复制自同一 LineResult）",
+      "status": "passes_by_circular_context",
+      "why": "调用方把自己的占位属性再传给 R-13，比较必然相等；0 不能证明印刷谱号/调号/拍号被识别，也不是 K1/K2 证据。"
+    }
+  ],
+  "schema": "s3-access-audit/1.0",
+  "scope": "只读接入评审：只消费已冻结的本地检测严格 LineResult；不运行检测器/模型，不改契约、规则、验证器、产品代码或阈值。",
+  "tooling": {
+    "config": {
+      "allowPickupOnFirstMeasure": true,
+      "elementOverlapRatio": 0.9
+    },
+    "entrypoint": "validateLine(result, context, RuleCarry(emptyList,0), isFinalLine=true)",
+    "harness_sha256": "d894092bdd2e9ccc9f49a534fa3a1cda8d1871db91b3941707de1324f708f899",
+    "strict_parser": "com.guitarscore.core.recognition.identify.LineResultParser.parse",
+    "two_runs_each_mode_byte_identical": true,
+    "validator": "com.guitarscore.core.recognition.validate.RecognitionRuleValidator",
+    "validator_source_sha256": "2e3d0feb4d98bfe381a829e278fde3205aad30fa322b1bde2f3b4d20b0ce6a8f"
+  },
+  "unique_inputs": {
+    "absolute_sha256_manifest": {
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p000-s01.json": "1701e0ebd16679df0a303e761b7566c218076748be72a05446acbe7ef249d5d8",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p000-s02.json": "6ddadd94ff8d08ad60aaf14cc934178bdc8cb4bc61abc4e23b2a191c3df6886d",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p000-s03.json": "03e802fe103fba902449175bc827176c703e06e2cf19cfea7a224b01ad7fbc1d",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p000-s04.json": "2405326eb60ba47664065759cf4853b73a88645e2d0a185a95cc6ca86daac71e",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p000-s05.json": "4e1b322bbaed07e19a6dfb3f9c57fbe873efd2171d13e0cb186781fbf262220a",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p001-s01.json": "9bcbfe302ab0e7e6df888e7b9b85f3cd988aa3bff829847f1672462a11308f23",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p001-s02.json": "31cb841182cfeb5554297f183df280cbb280a25d6b1a0232508748e2e58dfcc5",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p001-s03.json": "2c705d57f2e4e8df4a83d41f61eea31e81d7141d28d2241a90b889c81e01ed2b",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p001-s04.json": "2fe5b333292ab6c460d4d5f60df8c9ebd93a9bb5b8722fcb2c1c325e704e393f",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p001-s05.json": "b02ebb50610a6f1e8658f4c0ec8d60523b91e2c368fa8fde4cce9e8c6cbff231",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p001-s06.json": "2c5c5e164e57bf57e47ed03f2bb00641eb3968a68b8436bfd4abd4f3fa6159ae",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p002-s01.json": "590082c9b9e67d474541a738cbcba7911e92ec5d3cf1d7bd75b8df5428eedb93",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p002-s02.json": "9799656ba3dc959ab68bc7401c4ea23dea217c04d8b5ff7ef3eba884ead82f8d",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p002-s03.json": "d58fdd701699ea7a7a0912b35f3552277c33495d347036b1bd3cd2a9adf1041a",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p002-s04.json": "de596a6198983f361649f7c7b7b0ad4ef84492c388e58f35d2fe483a472f3351",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p002-s05.json": "97d5c15fd5e515ac5940a255cecc7ef5b2f2ebe1159304041068ff1f91c4c18e",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p002-s06.json": "12dfab2f939fa3fd4ed16c7f9a56215220b53ff9246b4cc9266002af86fa2204",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p003-s01.json": "b5a0310d4564967cb8b3e2c02efa1b1a51daf301792218cac55bfb3ab446a5d0",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p003-s02.json": "560c7f800f94cf28ad4e00ee9eb806fd7c839952218ba69a849b4c713a8aa6e3",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p003-s03.json": "b48009a7079f9421cbecc32df1d7fd5950e9fc276e183db4fbabfd754896b725",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p003-s04.json": "fb7a4c682b014d3b3f7c5fbfe853f72b6f7eb0a4216dc240e3f60f637f41b6aa",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p003-s05.json": "face3249a2f88697c682f144cac8d4ccb51cc972944f78ac207335fa3f3a65bb",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p003-s06.json": "1fd50e96bf32065a44ebfdddc30dbf4932b23fa6f1378b1908bed9475befc0dc",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p004-s01.json": "a178049a309d76ea4caa17215a1e2697295bff704ce532b0eb25b4dc5e60437d",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p004-s02.json": "a18b5f4025a8a6e07e99f44cb162a54e2693d555b497f8dcf8518581281e2dab",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p004-s03.json": "3fe4549086abdead3bea8d2ea30af27ef59563ca1430d2e598b71c08203cc3a5",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p004-s04.json": "16c1a62401a8c7d0fa0efb2e4415174221d13a26f08c495f27f006003dd2a735",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p004-s05.json": "289c49fb579cdb6fa5a64e95c6929ba9f98c961638ce3cc453b3dcbae521785d",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p005-s01.json": "fc581214bb4a5c8e583db3c2f839c118335398cd6eb9f0c85131a61a6ca5b29c",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p005-s02.json": "a056f12ada77cf6fa50c97b39f12fc9abbca1adcf1bcd16ef82e683fe48d3d6b",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p005-s03.json": "c29e50baf49ae1f083b077105097ac4ed925e07f75b4697ac166a4b5b69e724e",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p005-s04.json": "3b01caa725047c3a0c9b1b0db7fffd888f6b917daf17368c78e7dd87145da4bf",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p005-s05.json": "eb1487db722df0c5cc695d4bfd2399d50a08bb028609a737e4cf41555b593948",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p005-s06.json": "049243d4203411adeaf03141d2a74670adaa2a54fc5ca737bfb6f0e245224b10",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/bridge/line-results/p005-s07.json": "e8503d69cf5132e8ee58d6ea0c1bffa096a17e9bc8682cfd423c100b5b030641",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p000-s01.json": "d3f0eeeae8527e92192cf2401411a8018368e1b54a806840dc018bebae7a4afa",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p000-s02.json": "943702debfefa79dfd47c9e9dcbd605de4460a4b4d810df045c1ce4acf029da1",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p000-s03.json": "d3cc74a4e44334c352e60faeaac32f665a6d4a6fb77f917d2a4d3008fa37cee1",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p000-s04.json": "7336b018b974df89c8c83fbd94661414f560b21daabcfd8b5e2becfdb3e0d0a4",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p001-s01.json": "4719aad53bb39b7238bef768b2f79e732793685be7c96ddc5b92cdfdb6a4c5e3",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p001-s02.json": "837a341a581164f7284e53f7a0463150f8db04c9a7e13e30d0fe74cbad22cf72",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p001-s03.json": "5debd347fc9ab6beba75b15e1a1515e03258c4a5df61223923320d29f5b552da",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p001-s04.json": "69ad7876ce5bc9a8452f9896fc1e3d644f0a3b06606c07af234e8fad69b8c37a",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p002-s01.json": "4ec2219da866bd1f02017fe413c1d063699619c25b564802b4dc2de80b031d09",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p002-s02.json": "600c9ad6793b5425cd1d5cf65527180ebdbf299fd3fdd00b9bb499baa15e035c",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p002-s03.json": "bcb7d6aa249ad4a2ee7e6c5de30cf1a9b3b70a9108a3321e5a77b22d0d88b6fb",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p002-s04.json": "761ba12fc45b7fb242697d3e2f209a0823a74ec27fe86d4f8d3d20bb2cd2d363",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p003-s01.json": "b82a24dec2fac7e5d33c0a1b3672e1d9d9f63cd82949954706f98f7070630d53",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p003-s02.json": "845e1f517378d043da4512712ae3f96b0b422eac62773a3cf3a939d52953b37f",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p003-s03.json": "29943deaa40c50e7ea4609f6642b81ade28afe1261848c39977256e7e2e08502",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p003-s04.json": "8c0ef6af67225daa2cc40a00ce46a52f1959d625b30258f908402659519aa3fc",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p004-s01.json": "fa65b59e5d3e42db1eaf525fd89fdfa001ac5367fbd71e57b2855a4f4d6a099b",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p004-s02.json": "2316a8c0aa4bcf957afd61c18d71a54643fde35d4a5506378871de93949f1d71",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p004-s03.json": "f106f621bd7e2fe7ac1fdaf707aec858bcb1700d1c0c1a55f12c55d5168d1fbe",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p004-s04.json": "5fc53ac03a25e8e44f4991056e662d1f18690d73c31db12d7cb8871cef4899a1",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p005-s01.json": "c01614664bc33e3e1dcf0fd45cf61b544b9bbc1950d45527b27ecb487df158eb",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p005-s02.json": "39a1e33f592e13a3008994cba97815e2f4221f443ff3a87f9709cd8ebcf09856",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p005-s03.json": "e4572c0f4c839a1fff1e6d8bdcc120cdbba74495856a16b9e22ca53750418df7",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p005-s04.json": "f64b6c63b698247db932440ebea0ad742c57a4e3bee0a04715464976dc1d9f1c",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p006-s01.json": "ecde5e490b952846e74c961b7c09e360f59d668b884c4a3d5e796ff65ef3a0c1",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p006-s02.json": "f65cc6f17e68e194756a453a11fdc50a3af5ef8e7ae5ef6d920584c46048bb1e",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p006-s03.json": "e9febe6ba2c7277eef646f1e0c8291f2d27c8b558d177afcd5b6712046e65a89",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p006-s04.json": "5ff7fdc3764596521b6ad6f9762e93ebb0ade097c2ca2e7ae647f95301444b82",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p007-s01.json": "20ef93d0f9627a765c93dda99413b9a96762b93f66e76a72f542dda045e506b4",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p007-s02.json": "cae4142a6486a67368bdb349ee75f49e983eda71f1123a5b42083d6365abc281",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p007-s03.json": "ea8ff08bf4cfaba857d58724a3f3384c80f9c2d8062d5efc7d8ea174ff9b5f1b",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p007-s04.json": "7a770bc10f3858a54b2ae4caff9a47316a2be213fb8e42319b252752d4206f23",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p008-s01.json": "63b654c4f560158290c394ecbc82eddc4a91ca5a3f48ae237944da216bda24a0",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p008-s02.json": "4453edbb9a16cae4833bf8a94dbe15819885a88888c55696f90ee82b6974ab4b",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p008-s03.json": "eaf5ba22840752f168beaad0a13e2774706ca0efa651978ef2daf837c58aa6a7",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p008-s04.json": "3a430c71d281f91981571178b72890ce6b74e32ee8341460448ff416a9d5bb3a",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p009-s01.json": "af97f75b07f0f548eb2d69092d66bca54af4e8f8ef2e59a4fab02a7c4f3b48d5",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p009-s02.json": "f761348af8299f1d9c34846e77e49dab2b07b79aafb862a1f4191f3d6a41c7d8",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p009-s03.json": "78385645fc680ca9bedc236354755da9e791ca0846f436fcc1e2f1538e07caca",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p009-s04.json": "cd9b3bdffffafdf611bfe89d80fe7fafaf7a8267a87eaeb1e0919bc59096ed3b",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p010-s01.json": "2a678d9497a892c88cb00c82d545c796790c044e545298c02a6f73f3a73b7d14",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p010-s02.json": "70e5933a3eab2423dc9e845209bda76a2c8b5270a3b769fa0aaccb5f40516f61",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p010-s03.json": "cd10e599b61d983a91b33a7e03cbffaf534af66c1d5cce0a99932e0b93155247",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p010-s04.json": "353924cfcfac5b946cd95263f24cf8aded9a2877f00eef4241af5161752ad0f2",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p010-s05.json": "43b3ac421acd33257a88e30d80944efcf364b86c89035fd8eb49076f24fb9794",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p011-s01.json": "ddde252df62608d2166863a447112bf3c0709fb44da3c56e51f3affb9a4d2e3c",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p011-s02.json": "64718c0bb65fb45b696f0d123e0a57f6fc01a51d8d2bbd7170d2d84ff4e58efb",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p011-s03.json": "d8e1d82e5b449903b744d8a04af8b8199c004d8255d0a59d2f224d44ed4ba5e3",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p011-s04.json": "4901b604529e5e23b28095270fa28aea670be3a5eb9cc1566b031feda097ed6d",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p011-s05.json": "8dbadf1161734f7dfff458ea233abd13b3d31203fd5556de735a9ddb58ac320b",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p012-s01.json": "89b5b750ac68afe951915269a2da89df1613c5fa2f2e29390b8112aab43b1db1",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p012-s02.json": "20d5a3e5cc5132b536711f1dfc03d594b46ce05f2991862c95fece82001497cf",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p012-s03.json": "30f1bdbcf7c6abe55d05e255fb18ca6712a497c6699725b7dad0844b855e49e5",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p012-s04.json": "46a07d524d34481067c224c0f13ee911a53b05fd59f3366d5e35c88f3fe78af5",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p013-s01.json": "2b52e5811e506401564ca72114fe68d3c0801e9a2ee0042fa916353419d5eb0d",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p013-s02.json": "1499bce6a4c4ec571c57fb3a9dd3d4f8ab417d7ce9a1e00d892d4290cd969edc",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p013-s03.json": "c4c2007ebffb4643db2840f8cf527b11351ac543289948fdeb6317ab41c01385",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p013-s04.json": "e493d7f2a5e6078ec44691e6a020851edfa941e72104c80f2e17ca87084f57a8",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p013-s05.json": "1a475c676e8aba044e4ac618b861b2b6a58013e3bdbcc681975fa30a62b097fe",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p014-s01.json": "bc4a1dd0f84589c6ffa9b75ffa89b833c81c8303019f7cc64b5933b6559c8d4b",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p014-s02.json": "63b5ebb37ea6e166a6b01f5a1dee5d5083817b568e86bcb20e857bb257778cb4",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p014-s03.json": "a35e3bb8adef86aff9349fe5dc074631f12917a3d053fc835601177693d4e88d",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/artifacts/line-results/p014-s04.json": "447fe45dad9a7c2271a4f62b834e42db3dc91dac7531a5ff943adff66a7ff813",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v15-host-unseen-review/artifacts/leyenda-p1/per-system/p000-s02.json": "1a605f34e861e10d976038071ea5e5cad6c0f5ff8eae00ca730d90c0b09fb019",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v15-host-unseen-review/artifacts/leyenda-p1/per-system/p000-s03.json": "a10ad1a0f48843a952f16c7674abd1fed6b6d69512a7b0c21e235eb39ba3e96d",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v15-host-unseen-review/artifacts/leyenda-p1/per-system/p000-s04.json": "3fae19976bfbd67efc04f78f8fc855b1fb0d8b70e43c548516f9df11b026c189",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v15-host-unseen-review/artifacts/leyenda-p1/per-system/p000-s05.json": "ff779b35252fc483caa50bd3b49595c4cb174c98b3bd8b1f1cef253c45cd60f6",
+      "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v15-host-unseen-review/artifacts/scan72-p4/p003-s01.json": "655525f24341974bac99b5bfcba65422f3a64951056c5cc356d143cfb4460430"
+    },
+    "dataset_count": 4,
+    "datasets": {
+      "v12-sor-bridge": {
+        "description": "已见 Sor 六页 v12 研究桥接，35 个严格 LineResult",
+        "events": 1108,
+        "measures": 35,
+        "sha256": {
+          "p000-s01.json": "1701e0ebd16679df0a303e761b7566c218076748be72a05446acbe7ef249d5d8",
+          "p000-s02.json": "6ddadd94ff8d08ad60aaf14cc934178bdc8cb4bc61abc4e23b2a191c3df6886d",
+          "p000-s03.json": "03e802fe103fba902449175bc827176c703e06e2cf19cfea7a224b01ad7fbc1d",
+          "p000-s04.json": "2405326eb60ba47664065759cf4853b73a88645e2d0a185a95cc6ca86daac71e",
+          "p000-s05.json": "4e1b322bbaed07e19a6dfb3f9c57fbe873efd2171d13e0cb186781fbf262220a",
+          "p001-s01.json": "9bcbfe302ab0e7e6df888e7b9b85f3cd988aa3bff829847f1672462a11308f23",
+          "p001-s02.json": "31cb841182cfeb5554297f183df280cbb280a25d6b1a0232508748e2e58dfcc5",
+          "p001-s03.json": "2c705d57f2e4e8df4a83d41f61eea31e81d7141d28d2241a90b889c81e01ed2b",
+          "p001-s04.json": "2fe5b333292ab6c460d4d5f60df8c9ebd93a9bb5b8722fcb2c1c325e704e393f",
+          "p001-s05.json": "b02ebb50610a6f1e8658f4c0ec8d60523b91e2c368fa8fde4cce9e8c6cbff231",
+          "p001-s06.json": "2c5c5e164e57bf57e47ed03f2bb00641eb3968a68b8436bfd4abd4f3fa6159ae",
+          "p002-s01.json": "590082c9b9e67d474541a738cbcba7911e92ec5d3cf1d7bd75b8df5428eedb93",
+          "p002-s02.json": "9799656ba3dc959ab68bc7401c4ea23dea217c04d8b5ff7ef3eba884ead82f8d",
+          "p002-s03.json": "d58fdd701699ea7a7a0912b35f3552277c33495d347036b1bd3cd2a9adf1041a",
+          "p002-s04.json": "de596a6198983f361649f7c7b7b0ad4ef84492c388e58f35d2fe483a472f3351",
+          "p002-s05.json": "97d5c15fd5e515ac5940a255cecc7ef5b2f2ebe1159304041068ff1f91c4c18e",
+          "p002-s06.json": "12dfab2f939fa3fd4ed16c7f9a56215220b53ff9246b4cc9266002af86fa2204",
+          "p003-s01.json": "b5a0310d4564967cb8b3e2c02efa1b1a51daf301792218cac55bfb3ab446a5d0",
+          "p003-s02.json": "560c7f800f94cf28ad4e00ee9eb806fd7c839952218ba69a849b4c713a8aa6e3",
+          "p003-s03.json": "b48009a7079f9421cbecc32df1d7fd5950e9fc276e183db4fbabfd754896b725",
+          "p003-s04.json": "fb7a4c682b014d3b3f7c5fbfe853f72b6f7eb0a4216dc240e3f60f637f41b6aa",
+          "p003-s05.json": "face3249a2f88697c682f144cac8d4ccb51cc972944f78ac207335fa3f3a65bb",
+          "p003-s06.json": "1fd50e96bf32065a44ebfdddc30dbf4932b23fa6f1378b1908bed9475befc0dc",
+          "p004-s01.json": "a178049a309d76ea4caa17215a1e2697295bff704ce532b0eb25b4dc5e60437d",
+          "p004-s02.json": "a18b5f4025a8a6e07e99f44cb162a54e2693d555b497f8dcf8518581281e2dab",
+          "p004-s03.json": "3fe4549086abdead3bea8d2ea30af27ef59563ca1430d2e598b71c08203cc3a5",
+          "p004-s04.json": "16c1a62401a8c7d0fa0efb2e4415174221d13a26f08c495f27f006003dd2a735",
+          "p004-s05.json": "289c49fb579cdb6fa5a64e95c6929ba9f98c961638ce3cc453b3dcbae521785d",
+          "p005-s01.json": "fc581214bb4a5c8e583db3c2f839c118335398cd6eb9f0c85131a61a6ca5b29c",
+          "p005-s02.json": "a056f12ada77cf6fa50c97b39f12fc9abbca1adcf1bcd16ef82e683fe48d3d6b",
+          "p005-s03.json": "c29e50baf49ae1f083b077105097ac4ed925e07f75b4697ac166a4b5b69e724e",
+          "p005-s04.json": "3b01caa725047c3a0c9b1b0db7fffd888f6b917daf17368c78e7dd87145da4bf",
+          "p005-s05.json": "eb1487db722df0c5cc695d4bfd2399d50a08bb028609a737e4cf41555b593948",
+          "p005-s06.json": "049243d4203411adeaf03141d2a74670adaa2a54fc5ca737bfb6f0e245224b10",
+          "p005-s07.json": "e8503d69cf5132e8ee58d6ea0c1bffa096a17e9bc8682cfd423c100b5b030641"
+        },
+        "systems": 35,
+        "uncertainties": 79
+      },
+      "v13-s1-adapter": {
+        "description": "《彝族舞曲》已见 15 页 S1→本地检测→严格 LineResult，63 个",
+        "events": 3159,
+        "measures": 63,
+        "sha256": {
+          "p000-s01.json": "d3f0eeeae8527e92192cf2401411a8018368e1b54a806840dc018bebae7a4afa",
+          "p000-s02.json": "943702debfefa79dfd47c9e9dcbd605de4460a4b4d810df045c1ce4acf029da1",
+          "p000-s03.json": "d3cc74a4e44334c352e60faeaac32f665a6d4a6fb77f917d2a4d3008fa37cee1",
+          "p000-s04.json": "7336b018b974df89c8c83fbd94661414f560b21daabcfd8b5e2becfdb3e0d0a4",
+          "p001-s01.json": "4719aad53bb39b7238bef768b2f79e732793685be7c96ddc5b92cdfdb6a4c5e3",
+          "p001-s02.json": "837a341a581164f7284e53f7a0463150f8db04c9a7e13e30d0fe74cbad22cf72",
+          "p001-s03.json": "5debd347fc9ab6beba75b15e1a1515e03258c4a5df61223923320d29f5b552da",
+          "p001-s04.json": "69ad7876ce5bc9a8452f9896fc1e3d644f0a3b06606c07af234e8fad69b8c37a",
+          "p002-s01.json": "4ec2219da866bd1f02017fe413c1d063699619c25b564802b4dc2de80b031d09",
+          "p002-s02.json": "600c9ad6793b5425cd1d5cf65527180ebdbf299fd3fdd00b9bb499baa15e035c",
+          "p002-s03.json": "bcb7d6aa249ad4a2ee7e6c5de30cf1a9b3b70a9108a3321e5a77b22d0d88b6fb",
+          "p002-s04.json": "761ba12fc45b7fb242697d3e2f209a0823a74ec27fe86d4f8d3d20bb2cd2d363",
+          "p003-s01.json": "b82a24dec2fac7e5d33c0a1b3672e1d9d9f63cd82949954706f98f7070630d53",
+          "p003-s02.json": "845e1f517378d043da4512712ae3f96b0b422eac62773a3cf3a939d52953b37f",
+          "p003-s03.json": "29943deaa40c50e7ea4609f6642b81ade28afe1261848c39977256e7e2e08502",
+          "p003-s04.json": "8c0ef6af67225daa2cc40a00ce46a52f1959d625b30258f908402659519aa3fc",
+          "p004-s01.json": "fa65b59e5d3e42db1eaf525fd89fdfa001ac5367fbd71e57b2855a4f4d6a099b",
+          "p004-s02.json": "2316a8c0aa4bcf957afd61c18d71a54643fde35d4a5506378871de93949f1d71",
+          "p004-s03.json": "f106f621bd7e2fe7ac1fdaf707aec858bcb1700d1c0c1a55f12c55d5168d1fbe",
+          "p004-s04.json": "5fc53ac03a25e8e44f4991056e662d1f18690d73c31db12d7cb8871cef4899a1",
+          "p005-s01.json": "c01614664bc33e3e1dcf0fd45cf61b544b9bbc1950d45527b27ecb487df158eb",
+          "p005-s02.json": "39a1e33f592e13a3008994cba97815e2f4221f443ff3a87f9709cd8ebcf09856",
+          "p005-s03.json": "e4572c0f4c839a1fff1e6d8bdcc120cdbba74495856a16b9e22ca53750418df7",
+          "p005-s04.json": "f64b6c63b698247db932440ebea0ad742c57a4e3bee0a04715464976dc1d9f1c",
+          "p006-s01.json": "ecde5e490b952846e74c961b7c09e360f59d668b884c4a3d5e796ff65ef3a0c1",
+          "p006-s02.json": "f65cc6f17e68e194756a453a11fdc50a3af5ef8e7ae5ef6d920584c46048bb1e",
+          "p006-s03.json": "e9febe6ba2c7277eef646f1e0c8291f2d27c8b558d177afcd5b6712046e65a89",
+          "p006-s04.json": "5ff7fdc3764596521b6ad6f9762e93ebb0ade097c2ca2e7ae647f95301444b82",
+          "p007-s01.json": "20ef93d0f9627a765c93dda99413b9a96762b93f66e76a72f542dda045e506b4",
+          "p007-s02.json": "cae4142a6486a67368bdb349ee75f49e983eda71f1123a5b42083d6365abc281",
+          "p007-s03.json": "ea8ff08bf4cfaba857d58724a3f3384c80f9c2d8062d5efc7d8ea174ff9b5f1b",
+          "p007-s04.json": "7a770bc10f3858a54b2ae4caff9a47316a2be213fb8e42319b252752d4206f23",
+          "p008-s01.json": "63b654c4f560158290c394ecbc82eddc4a91ca5a3f48ae237944da216bda24a0",
+          "p008-s02.json": "4453edbb9a16cae4833bf8a94dbe15819885a88888c55696f90ee82b6974ab4b",
+          "p008-s03.json": "eaf5ba22840752f168beaad0a13e2774706ca0efa651978ef2daf837c58aa6a7",
+          "p008-s04.json": "3a430c71d281f91981571178b72890ce6b74e32ee8341460448ff416a9d5bb3a",
+          "p009-s01.json": "af97f75b07f0f548eb2d69092d66bca54af4e8f8ef2e59a4fab02a7c4f3b48d5",
+          "p009-s02.json": "f761348af8299f1d9c34846e77e49dab2b07b79aafb862a1f4191f3d6a41c7d8",
+          "p009-s03.json": "78385645fc680ca9bedc236354755da9e791ca0846f436fcc1e2f1538e07caca",
+          "p009-s04.json": "cd9b3bdffffafdf611bfe89d80fe7fafaf7a8267a87eaeb1e0919bc59096ed3b",
+          "p010-s01.json": "2a678d9497a892c88cb00c82d545c796790c044e545298c02a6f73f3a73b7d14",
+          "p010-s02.json": "70e5933a3eab2423dc9e845209bda76a2c8b5270a3b769fa0aaccb5f40516f61",
+          "p010-s03.json": "cd10e599b61d983a91b33a7e03cbffaf534af66c1d5cce0a99932e0b93155247",
+          "p010-s04.json": "353924cfcfac5b946cd95263f24cf8aded9a2877f00eef4241af5161752ad0f2",
+          "p010-s05.json": "43b3ac421acd33257a88e30d80944efcf364b86c89035fd8eb49076f24fb9794",
+          "p011-s01.json": "ddde252df62608d2166863a447112bf3c0709fb44da3c56e51f3affb9a4d2e3c",
+          "p011-s02.json": "64718c0bb65fb45b696f0d123e0a57f6fc01a51d8d2bbd7170d2d84ff4e58efb",
+          "p011-s03.json": "d8e1d82e5b449903b744d8a04af8b8199c004d8255d0a59d2f224d44ed4ba5e3",
+          "p011-s04.json": "4901b604529e5e23b28095270fa28aea670be3a5eb9cc1566b031feda097ed6d",
+          "p011-s05.json": "8dbadf1161734f7dfff458ea233abd13b3d31203fd5556de735a9ddb58ac320b",
+          "p012-s01.json": "89b5b750ac68afe951915269a2da89df1613c5fa2f2e29390b8112aab43b1db1",
+          "p012-s02.json": "20d5a3e5cc5132b536711f1dfc03d594b46ce05f2991862c95fece82001497cf",
+          "p012-s03.json": "30f1bdbcf7c6abe55d05e255fb18ca6712a497c6699725b7dad0844b855e49e5",
+          "p012-s04.json": "46a07d524d34481067c224c0f13ee911a53b05fd59f3366d5e35c88f3fe78af5",
+          "p013-s01.json": "2b52e5811e506401564ca72114fe68d3c0801e9a2ee0042fa916353419d5eb0d",
+          "p013-s02.json": "1499bce6a4c4ec571c57fb3a9dd3d4f8ab417d7ce9a1e00d892d4290cd969edc",
+          "p013-s03.json": "c4c2007ebffb4643db2840f8cf527b11351ac543289948fdeb6317ab41c01385",
+          "p013-s04.json": "e493d7f2a5e6078ec44691e6a020851edfa941e72104c80f2e17ca87084f57a8",
+          "p013-s05.json": "1a475c676e8aba044e4ac618b861b2b6a58013e3bdbcc681975fa30a62b097fe",
+          "p014-s01.json": "bc4a1dd0f84589c6ffa9b75ffa89b833c81c8303019f7cc64b5933b6559c8d4b",
+          "p014-s02.json": "63b5ebb37ea6e166a6b01f5a1dee5d5083817b568e86bcb20e857bb257778cb4",
+          "p014-s03.json": "a35e3bb8adef86aff9349fe5dc074631f12917a3d053fc835601177693d4e88d",
+          "p014-s04.json": "447fe45dad9a7c2271a4f62b834e42db3dc91dac7531a5ff943adff66a7ff813"
+        },
+        "systems": 63,
+        "uncertainties": 79
+      },
+      "v15-leyenda-p1": {
+        "description": "未用《Leyenda》第1页逐系统成功 4 份（s01 失败无产物）；仅选 p000-s02..s05 的严格结果",
+        "events": 144,
+        "measures": 4,
+        "sha256": {
+          "p000-s02.json": "1a605f34e861e10d976038071ea5e5cad6c0f5ff8eae00ca730d90c0b09fb019",
+          "p000-s03.json": "a10ad1a0f48843a952f16c7674abd1fed6b6d69512a7b0c21e235eb39ba3e96d",
+          "p000-s04.json": "3fae19976bfbd67efc04f78f8fc855b1fb0d8b70e43c548516f9df11b026c189",
+          "p000-s05.json": "ff779b35252fc483caa50bd3b49595c4cb174c98b3bd8b1f1cef253c45cd60f6"
+        },
+        "systems": 4,
+        "uncertainties": 9
+      },
+      "v15-scan72-p4": {
+        "description": "真实扫描第4页唯一成功系统 p003-s01，1 份",
+        "events": 37,
+        "measures": 1,
+        "sha256": {
+          "p003-s01.json": "655525f24341974bac99b5bfcba65422f3a64951056c5cc356d143cfb4460430"
+        },
+        "systems": 1,
+        "uncertainties": 0
+      }
+    },
+    "events": 4448,
+    "systems": 103,
+    "uncertainties": 167
+  },
+  "validator_outcomes": {
+    "self0final": {
+      "by_code": {
+        "R-04": 56
+      },
+      "by_severity": {
+        "error": 56
+      },
+      "per_dataset": {
+        "v12-sor-bridge": {
+          "by_code": {
+            "R-04": 23
+          },
+          "systems": 35,
+          "violations_total": 23
+        },
+        "v13-s1-adapter": {
+          "by_code": {
+            "R-04": 33
+          },
+          "systems": 63,
+          "violations_total": 33
+        },
+        "v15-leyenda-p1": {
+          "by_code": {},
+          "systems": 4,
+          "violations_total": 0
+        },
+        "v15-scan72-p4": {
+          "by_code": {},
+          "systems": 1,
+          "violations_total": 0
+        }
+      },
+      "purpose": "观察现有校验器在自洽占位上下文下实际输出什么",
+      "rows_without_violations_by_dataset": {
+        "v12-sor-bridge": 22,
+        "v13-s1-adapter": 57,
+        "v15-leyenda-p1": 4,
+        "v15-scan72-p4": 1
+      },
+      "systems": 103,
+      "systems_with_violations": 19,
+      "systems_with_zero_violations": 84,
+      "violations_total": 56
+    },
+    "self0final_r04_outputs": [
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=G octave=5 first_event=n007 changed_event=n011 bbox=[0.399454, 0.589397, 0.409664, 0.612277]; line_bbox=[0.399454, 0.589397, 0.409664, 0.612277]",
+        "expected": "1",
+        "id": "v-p000-s01-1",
+        "measure": 0,
+        "message": "小节 0 的 G5 先为 alter=1，后一个事件 n011 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=E octave=5 first_event=n008 changed_event=n012 bbox=[0.399622, 0.611496, 0.409916, 0.63471]; line_bbox=[0.399622, 0.611496, 0.409916, 0.63471]",
+        "expected": "1",
+        "id": "v-p000-s01-2",
+        "measure": 0,
+        "message": "小节 0 的 E5 先为 alter=1，后一个事件 n012 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=E octave=5 first_event=n008 changed_event=n024 bbox=[0.640504, 0.612054, 0.65084, 0.634598]; line_bbox=[0.640504, 0.612054, 0.65084, 0.634598]",
+        "expected": "1",
+        "id": "v-p000-s01-3",
+        "measure": 0,
+        "message": "小节 0 的 E5 先为 alter=1，后一个事件 n024 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=D octave=5 first_event=n018 changed_event=n025 bbox=[0.674916, 0.622656, 0.685126, 0.645871]; line_bbox=[0.674916, 0.622656, 0.685126, 0.645871]",
+        "expected": "0",
+        "id": "v-p000-s01-4",
+        "measure": 0,
+        "message": "小节 0 的 D5 先为 alter=0，后一个事件 n025 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=E octave=5 first_event=n008 changed_event=n026 bbox=[0.703025, 0.61183, 0.713445, 0.63471]; line_bbox=[0.703025, 0.61183, 0.713445, 0.63471]",
+        "expected": "1",
+        "id": "v-p000-s01-5",
+        "measure": 0,
+        "message": "小节 0 的 E5 先为 alter=1，后一个事件 n026 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=G octave=5 first_event=n007 changed_event=n030 bbox=[0.759496, 0.588393, 0.771891, 0.6125]; line_bbox=[0.759496, 0.588393, 0.771891, 0.6125]",
+        "expected": "1",
+        "id": "v-p000-s01-6",
+        "measure": 0,
+        "message": "小节 0 的 G5 先为 alter=1，后一个事件 n030 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=E octave=5 first_event=n008 changed_event=n031 bbox=[0.784286, 0.611942, 0.794412, 0.634487]; line_bbox=[0.784286, 0.611942, 0.794412, 0.634487]",
+        "expected": "1",
+        "id": "v-p000-s01-7",
+        "measure": 0,
+        "message": "小节 0 的 E5 先为 alter=1，后一个事件 n031 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n001 changed_event=n007 bbox=[0.318277, 0.452429, 0.328151, 0.495749]; line_bbox=[0.318277, 0.452429, 0.328151, 0.495749]",
+        "expected": "0",
+        "id": "v-p000-s05-1",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n007 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n001 changed_event=n016 bbox=[0.488235, 0.452429, 0.497941, 0.495142]; line_bbox=[0.488235, 0.452429, 0.497941, 0.495142]",
+        "expected": "0",
+        "id": "v-p000-s05-2",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n016 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n004 changed_event=n010 bbox=[0.429832, 0.687961, 0.440336, 0.712148]; line_bbox=[0.429832, 0.687961, 0.440336, 0.712148]",
+        "expected": "0",
+        "id": "v-p001-s01-1",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n010 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n004 changed_event=n010 bbox=[0.42979, 0.356071, 0.44021, 0.404415]; line_bbox=[0.42979, 0.356071, 0.44021, 0.404415]",
+        "expected": "0",
+        "id": "v-p001-s02-1",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n010 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n004 changed_event=n010 bbox=[0.386807, 0.381556, 0.397143, 0.428222]; line_bbox=[0.386807, 0.381556, 0.397143, 0.428222]",
+        "expected": "0",
+        "id": "v-p001-s04-1",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n010 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=G octave=5 first_event=n001 changed_event=n022 bbox=[0.872941, 0.619489, 0.883109, 0.64879]; line_bbox=[0.872941, 0.619489, 0.883109, 0.64879]",
+        "expected": "1",
+        "id": "v-p002-s01-1",
+        "measure": 0,
+        "message": "小节 0 的 G5 先为 alter=1，后一个事件 n022 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n004 changed_event=n010 bbox=[0.413403, 0.393294, 0.423655, 0.4357]; line_bbox=[0.413403, 0.393294, 0.423655, 0.4357]",
+        "expected": "0",
+        "id": "v-p002-s03-1",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n010 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n004 changed_event=n010 bbox=[0.433782, 0.365975, 0.443697, 0.409959]; line_bbox=[0.433782, 0.365975, 0.443697, 0.409959]",
+        "expected": "0",
+        "id": "v-p002-s04-1",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n010 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n004 changed_event=n010 bbox=[0.399454, 0.39428, 0.409832, 0.438983]; line_bbox=[0.399454, 0.39428, 0.409832, 0.438983]",
+        "expected": "0",
+        "id": "v-p002-s06-1",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n010 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n008 changed_event=n022 bbox=[0.783824, 0.325253, 0.793529, 0.378535]; line_bbox=[0.783824, 0.325253, 0.793529, 0.378535]",
+        "expected": "0",
+        "id": "v-p003-s05-1",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n022 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=E octave=5 first_event=n007 changed_event=n032 bbox=[0.841303, 0.425825, 0.851092, 0.464272]; line_bbox=[0.841303, 0.425825, 0.851092, 0.464272]",
+        "expected": "0",
+        "id": "v-p004-s04-1",
+        "measure": 0,
+        "message": "小节 0 的 E5 先为 alter=0，后一个事件 n032 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n009 changed_event=n017 bbox=[0.542143, 0.462528, 0.552353, 0.511308]; line_bbox=[0.542143, 0.462528, 0.552353, 0.511308]",
+        "expected": "0",
+        "id": "v-p004-s05-1",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n017 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n009 changed_event=n020 bbox=[0.610588, 0.464302, 0.620714, 0.510421]; line_bbox=[0.610588, 0.464302, 0.620714, 0.510421]",
+        "expected": "0",
+        "id": "v-p004-s05-2",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n020 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=5 first_event=n009 changed_event=n023 bbox=[0.679034, 0.463858, 0.689412, 0.510643]; line_bbox=[0.679034, 0.463858, 0.689412, 0.510643]",
+        "expected": "0",
+        "id": "v-p004-s05-3",
+        "measure": 0,
+        "message": "小节 0 的 A5 先为 alter=0，后一个事件 n023 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=4 first_event=n012 changed_event=n036 bbox=[0.855168, 0.503738, 0.865294, 0.551402]; line_bbox=[0.855168, 0.503738, 0.865294, 0.551402]",
+        "expected": "0",
+        "id": "v-p005-s04-1",
+        "measure": 0,
+        "message": "小节 0 的 A4 先为 alter=0，后一个事件 n036 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v12-sor-bridge",
+        "details": "step=A octave=4 first_event=n012 changed_event=n038 bbox=[0.889496, 0.502804, 0.899244, 0.551402]; line_bbox=[0.889496, 0.502804, 0.899244, 0.551402]",
+        "expected": "0",
+        "id": "v-p005-s04-2",
+        "measure": 0,
+        "message": "小节 0 的 A4 先为 alter=0，后一个事件 n038 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n002 changed_event=n019 bbox=[0.423529, 0.429104, 0.430252, 0.5]; line_bbox=[0.423529, 0.429104, 0.430252, 0.5]",
+        "expected": "1",
+        "id": "v-p001-s01-1",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n019 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n002 changed_event=n048 bbox=[0.810336, 0.445522, 0.819454, 0.505597]; line_bbox=[0.810336, 0.445522, 0.819454, 0.505597]",
+        "expected": "1",
+        "id": "v-p001-s01-2",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n048 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n002 changed_event=n050 bbox=[0.83021, 0.446269, 0.838908, 0.503358]; line_bbox=[0.83021, 0.446269, 0.838908, 0.503358]",
+        "expected": "1",
+        "id": "v-p001-s01-3",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n050 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n029 bbox=[0.348908, 0.503879, 0.357521, 0.572414]; line_bbox=[0.348908, 0.503879, 0.357521, 0.572414]",
+        "expected": "1",
+        "id": "v-p001-s02-1",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=1，后一个事件 n029 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n031 bbox=[0.365462, 0.503879, 0.374244, 0.572414]; line_bbox=[0.365462, 0.503879, 0.374244, 0.572414]",
+        "expected": "1",
+        "id": "v-p001-s02-2",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=1，后一个事件 n031 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n037 bbox=[0.447143, 0.490517, 0.456134, 0.574138]; line_bbox=[0.447143, 0.490517, 0.456134, 0.574138]",
+        "expected": "1",
+        "id": "v-p001-s02-3",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=1，后一个事件 n037 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n039 bbox=[0.470168, 0.503448, 0.478697, 0.574138]; line_bbox=[0.470168, 0.503448, 0.478697, 0.574138]",
+        "expected": "1",
+        "id": "v-p001-s02-4",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=1，后一个事件 n039 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n045 bbox=[0.542773, 0.502586, 0.551807, 0.573707]; line_bbox=[0.542773, 0.502586, 0.551807, 0.573707]",
+        "expected": "1",
+        "id": "v-p001-s02-5",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=1，后一个事件 n045 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n049 bbox=[0.591513, 0.503448, 0.60042, 0.572845]; line_bbox=[0.591513, 0.503448, 0.60042, 0.572845]",
+        "expected": "1",
+        "id": "v-p001-s02-6",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=1，后一个事件 n049 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n053 bbox=[0.623782, 0.503017, 0.632647, 0.572845]; line_bbox=[0.623782, 0.503017, 0.632647, 0.572845]",
+        "expected": "1",
+        "id": "v-p001-s02-7",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=1，后一个事件 n053 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n021 bbox=[0.361345, 0.518067, 0.367227, 0.564706]; line_bbox=[0.361345, 0.518067, 0.367227, 0.564706]",
+        "expected": "0",
+        "id": "v-p001-s03-1",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=0，后一个事件 n021 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n026 bbox=[0.414328, 0.515546, 0.420504, 0.563025]; line_bbox=[0.414328, 0.515546, 0.420504, 0.563025]",
+        "expected": "0",
+        "id": "v-p001-s03-2",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=0，后一个事件 n026 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n031 bbox=[0.466303, 0.516807, 0.472731, 0.563866]; line_bbox=[0.466303, 0.516807, 0.472731, 0.563866]",
+        "expected": "0",
+        "id": "v-p001-s03-3",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=0，后一个事件 n031 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n036 bbox=[0.517479, 0.516807, 0.523109, 0.561765]; line_bbox=[0.517479, 0.516807, 0.523109, 0.561765]",
+        "expected": "0",
+        "id": "v-p001-s03-4",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=0，后一个事件 n036 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=6 first_event=n034 changed_event=n039 bbox=[0.833908, 0.431304, 0.840084, 0.481304]; line_bbox=[0.833908, 0.431304, 0.840084, 0.481304]",
+        "expected": "0",
+        "id": "v-p011-s05-1",
+        "measure": 0,
+        "message": "小节 0 的 C6 先为 alter=0，后一个事件 n039 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=6 first_event=n034 changed_event=n041 bbox=[0.87042, 0.430435, 0.875966, 0.48]; line_bbox=[0.87042, 0.430435, 0.875966, 0.48]",
+        "expected": "0",
+        "id": "v-p011-s05-2",
+        "measure": 0,
+        "message": "小节 0 的 C6 先为 alter=0，后一个事件 n041 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=6 first_event=n034 changed_event=n043 bbox=[0.906849, 0.42913, 0.912647, 0.481739]; line_bbox=[0.906849, 0.42913, 0.912647, 0.481739]",
+        "expected": "0",
+        "id": "v-p011-s05-3",
+        "measure": 0,
+        "message": "小节 0 的 C6 先为 alter=0，后一个事件 n043 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n046 bbox=[0.592479, 0.692268, 0.601429, 0.78299]; line_bbox=[0.592479, 0.692268, 0.601429, 0.78299]",
+        "expected": "1",
+        "id": "v-p013-s03-1",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n046 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n048 bbox=[0.609202, 0.689691, 0.617983, 0.776289]; line_bbox=[0.609202, 0.689691, 0.617983, 0.776289]",
+        "expected": "1",
+        "id": "v-p013-s03-2",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n048 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n050 changed_event=n062 bbox=[0.781092, 0.730928, 0.787689, 0.789175]; line_bbox=[0.781092, 0.730928, 0.787689, 0.789175]",
+        "expected": "0",
+        "id": "v-p013-s03-3",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=0，后一个事件 n062 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n063 bbox=[0.79458, 0.693299, 0.80395, 0.780928]; line_bbox=[0.79458, 0.693299, 0.80395, 0.780928]",
+        "expected": "1",
+        "id": "v-p013-s03-4",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n063 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n065 bbox=[0.817437, 0.690206, 0.826891, 0.784021]; line_bbox=[0.817437, 0.690206, 0.826891, 0.784021]",
+        "expected": "1",
+        "id": "v-p013-s03-5",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n065 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n050 changed_event=n067 bbox=[0.829412, 0.729897, 0.835462, 0.784536]; line_bbox=[0.829412, 0.729897, 0.835462, 0.784536]",
+        "expected": "0",
+        "id": "v-p013-s03-6",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=0，后一个事件 n067 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n068 bbox=[0.841303, 0.691237, 0.850336, 0.774742]; line_bbox=[0.841303, 0.691237, 0.850336, 0.774742]",
+        "expected": "1",
+        "id": "v-p013-s03-7",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n068 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n070 bbox=[0.864412, 0.691753, 0.872941, 0.780928]; line_bbox=[0.864412, 0.691753, 0.872941, 0.780928]",
+        "expected": "1",
+        "id": "v-p013-s03-8",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n070 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n050 changed_event=n072 bbox=[0.876218, 0.728351, 0.882143, 0.785052]; line_bbox=[0.876218, 0.728351, 0.882143, 0.785052]",
+        "expected": "0",
+        "id": "v-p013-s03-9",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=0，后一个事件 n072 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n073 bbox=[0.888235, 0.691753, 0.896933, 0.77268]; line_bbox=[0.888235, 0.691753, 0.896933, 0.77268]",
+        "expected": "1",
+        "id": "v-p013-s03-10",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n073 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n075 bbox=[0.912143, 0.692268, 0.920672, 0.779897]; line_bbox=[0.912143, 0.692268, 0.920672, 0.779897]",
+        "expected": "1",
+        "id": "v-p013-s03-11",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n075 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "1",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n050 changed_event=n077 bbox=[0.922563, 0.728351, 0.928992, 0.787113]; line_bbox=[0.922563, 0.728351, 0.928992, 0.787113]",
+        "expected": "0",
+        "id": "v-p013-s03-12",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=0，后一个事件 n077 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n078 bbox=[0.934622, 0.692784, 0.943655, 0.779897]; line_bbox=[0.934622, 0.692784, 0.943655, 0.779897]",
+        "expected": "1",
+        "id": "v-p013-s03-13",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n078 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=D octave=4 first_event=n001 changed_event=n080 bbox=[0.958613, 0.691237, 0.967437, 0.775258]; line_bbox=[0.958613, 0.691237, 0.967437, 0.775258]",
+        "expected": "1",
+        "id": "v-p013-s03-14",
+        "measure": 0,
+        "message": "小节 0 的 D4 先为 alter=1，后一个事件 n080 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n033 bbox=[0.502395, 0.679141, 0.511218, 0.776074]; line_bbox=[0.502395, 0.679141, 0.511218, 0.776074]",
+        "expected": "1",
+        "id": "v-p013-s05-1",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=1，后一个事件 n033 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      },
+      {
+        "actual": "0",
+        "code": "R-04",
+        "dataset": "v13-s1-adapter",
+        "details": "step=C octave=4 first_event=n001 changed_event=n035 bbox=[0.524118, 0.676687, 0.533193, 0.776687]; line_bbox=[0.524118, 0.676687, 0.533193, 0.776687]",
+        "expected": "1",
+        "id": "v-p013-s05-2",
+        "measure": 0,
+        "message": "小节 0 的 C4 先为 alter=1，后一个事件 n035 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+        "severity": "error"
+      }
+    ],
+    "start1control": {
+      "by_code": {
+        "R-02": 103,
+        "R-04": 56
+      },
+      "by_severity": {
+        "error": 159
+      },
+      "per_dataset": {
+        "v12-sor-bridge": {
+          "by_code": {
+            "R-02": 35,
+            "R-04": 23
+          },
+          "systems": 35,
+          "violations_total": 58
+        },
+        "v13-s1-adapter": {
+          "by_code": {
+            "R-02": 63,
+            "R-04": 33
+          },
+          "systems": 63,
+          "violations_total": 96
+        },
+        "v15-leyenda-p1": {
+          "by_code": {
+            "R-02": 4
+          },
+          "systems": 4,
+          "violations_total": 4
+        },
+        "v15-scan72-p4": {
+          "by_code": {
+            "R-02": 1
+          },
+          "systems": 1,
+          "violations_total": 1
+        }
+      },
+      "purpose": "反事实敏感性对照，不是真值上下文，不计为真实小节号错误",
+      "r02_sample": [
+        {
+          "dataset": "v12-sor-bridge",
+          "system_id": "p000-s01",
+          "violation": {
+            "actual": "0",
+            "code": "R-02",
+            "details": "page=0; expectedStartMeasure=1",
+            "expected": "1",
+            "id": "v-p000-s01-1",
+            "measure": 0,
+            "message": "小节号不连续：本行第 1 个物理小节应为 1，实际 0",
+            "severity": "error"
+          }
+        },
+        {
+          "dataset": "v12-sor-bridge",
+          "system_id": "p000-s02",
+          "violation": {
+            "actual": "0",
+            "code": "R-02",
+            "details": "page=0; expectedStartMeasure=1",
+            "expected": "1",
+            "id": "v-p000-s02-1",
+            "measure": 0,
+            "message": "小节号不连续：本行第 1 个物理小节应为 1，实际 0",
+            "severity": "error"
+          }
+        }
+      ],
+      "rows_without_violations_by_dataset": {
+        "v12-sor-bridge": 0,
+        "v13-s1-adapter": 0,
+        "v15-leyenda-p1": 0,
+        "v15-scan72-p4": 0
+      },
+      "systems": 103,
+      "systems_with_violations": 103,
+      "systems_with_zero_violations": 0,
+      "violations_total": 159
+    }
+  }
+}

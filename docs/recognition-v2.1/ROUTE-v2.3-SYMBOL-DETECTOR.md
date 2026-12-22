@@ -251,3 +251,20 @@
 **旗标异质**：79个 review 候选中仅4个 mismatch（另75个一致）；按原因组合：`accidental_applied` 56/56一致，`accidental_applied,accidental_natural_cancelled` 9/9一致，`borderline_shape,key_signature_applied` 6/6一致，`borderline_shape` 3/3一致，`accidental_applied,accidental_low_conf` 3/3 mismatch，`low_conf,morph_only` 2个中1个 mismatch（多出E6）；无 review 1029个中5个 mismatch。现有严格 `uncertain` 口径（review 或 conf<0.6）标出96个、覆盖5/9 mismatch、漏4个（均为高置信且无 review）；只看 review 覆盖4/9，只看 low-conf<0.6 覆盖2/9。故 `uncertain` 是保守单列口径但不是“全部错误已捕获”，review 也不等于低置信/错误率。
 
 **建模约束（本轮未实现）**：未来置信度须独立定义目标并在独立样本上校准；保留原因类别分开建模，不能全裁成一个 `ambiguous`（但不得擅改冻结 `LineResult` 字段，须走正式契约/适配评审）；缺失分数与低概率分开；不能在已见六页上继续调阈值/旗标。下一步做 **S3 接入评审**（只读检查本地检测器严格输出在既有 `RecognitionRuleValidator`/`ValidationContext` 下哪些规则不可评估或被占位值误导）；D-046–D-050保持登记不修。
+
+## 23. S3 接入评审：严格可解析不等于规则已评估（v17；登记 D-051）
+
+按 §22 下一轮，新增 `evidence/route-detector-2026-12-22-v17-s3-access-review/{README.md,audit_s3_access.py,S3AccessAuditHarness.java,s3-access-audit.json}`，只读消费仓库全部本地检测严格结果并按 SHA-256 去重：v12 Sor 35 + v13《彝族舞曲》63 + v15 Leyenda 成功4 + v15 扫描成功1 = **103 系统 / 4448 事件 / 167 uncertainties**。v14 的主机复跑 4 份与 v13 同名文件逐字节相同，只作独立宿主证据，不另计数。证据专用 Java 小工具实际调用现有冻结 `LineResultParser`（103/103 严格解析通过）和现有 `RecognitionRuleValidator.validateLine`（默认配置、空 carry、isFinalLine=true），不改任何 KMP/CLI 产品代码、模型或阈值；Python 汇总实跑输出并核对两次 stdout/异路径审计文件逐字节相同。
+
+**占位实盘**：103 份唯一结果都是每系统 1 个 `number=0` 合成小节桶，4448/4448 的事件 `duration/type/onset/tie/slur/tuplet/finger_left/finger_right/tech/notehead=null`、`voice="unspecified"`、`staff=1`、`dots=0`；103/103 的 `attributes=null`，texts/unknownSymbols 均 0 条；顶层全为占位 G2 / fifths=0 mode=null / 4-4，warnings 103/103 明写仅音高子集与 key/time/clef 非识别声明。167 个 uncertainties 来自 v12 review 桥接（79+79+9+0），不是 S3 违规。
+
+**现有校验器实际输出**：
+
+- `self0final`（最有利自洽上下文：pageIndex 取 system_id；expectedStartMeasure=0；initialAttributes 逐份从同一 LineResult 复制；previous=null；空 carry）：103 份中 **19 份有输出、84 份无输出；56 条全部 R-04/error**（v12 13 系统 23 条；v13 6 系统 33 条；v15 5 份 0）。这些是真实 validator 返回，但都拿整系统合并桶当一个小节；跨真实小节线的合法 alter 变化与真实小节内变化无法区分，不能把 56 当作真实记谱错误或直接交给 S4 修正。
+- `start1control`（仅把 expectedStartMeasure 改1的反事实敏感性对照，不是真值/产品配置）：总 159 条 = R-02 103（每份一条）+原 R-04 56。故 self0 的 R-02=0 是调用方把起点设成与合成 number=0 一致，不是小节号通过。
+- **未真正评估**：R-01（全 duration=null，被跳过）、R-05（无 onset/duration 定时事件）、R-06/R-07（tie/slur 全 null）、R-08（指法全 null）、R-10（type/duration 全 null，仅 dots 范围跑了）；0 不代表正确，null 也不能当图上不存在。
+- **空转**：R-03（无首小节 attributes 可对比）、R-11（无 texts/unknown 区域可叠放比较）、R-12（unknownSymbols 为空是原型未报，非无未知符号）。R-09 实际只跑字段结构/引用/范围检查，输出0不能证明真识别。R-13 因 initialAttributes 自复制自同一结果而必等，0 不能证明印刷谱号/调号/拍号已识别，不是 K1/K2。
+
+**结论/登记**：103/103 通过严格解析证明的是形状/字段可读，不是 S3 完整规则通过；R-04 的 56 条也不能冒充定位正确的红点。接入前仍需真实小节边界/起点、独立的有效属性上下文，以及节奏/声部/连线/文字/指法/未知符号等识别结果或明确可评估范围（超出本轮只读评审，未改契约/规则/验证器）。此占位接入缺口登记 **D-051，未修**；D-046–D-050保持未修。不得将本轮数据写成准确率、规则通过率、人工修复量、K1–K6或上线依据。审计两次运行逐字节一致，JSON SHA-256 `fe157a696115a052721a514278d61e1de95b781e373174a2f5b7d2e2f75cb54e`。
+
+**下一步**：继续只读做 **S4 接入评审**——核对现有 `RedPointCollector` / 标红裁图 / `S4VerificationEngine` 对当前占位、167 个桥接 uncertainty 与合成桶输出的可评估范围及阻断；不改契约/规则/引擎/阈值/产品开关，仍不称 S4 真实校核或终审已接入。
