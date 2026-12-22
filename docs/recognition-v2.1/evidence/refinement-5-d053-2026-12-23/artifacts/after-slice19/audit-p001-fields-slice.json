@@ -1,0 +1,261 @@
+{
+  "scope": "D-053 in-progress slice 19: recover real p001-s01 printed final measure from two trailing raw barline boundaries, omit the morph-only pitch ghost covered by the raw sharp glyph, and project all 63 surviving events with concrete notation fields. Real p001-s01 passes NewRecognitionAdapter, yields 4 Score measures/62 recognized notes (5 grace notes + 1 rest), and pairs its incoming A3 with outgoing p000-s04 A3 via the existing adjacent-page resolver. Still running, not D-053 acceptance.",
+  "expectations_pass": true,
+  "expectation_count": 33,
+  "checks": {
+    "new_identity_matches_lock": true,
+    "source_identity_is_new": true,
+    "source_identity_changed_from_old": true,
+    "weights_and_params_unchanged": true,
+    "app_identity_constant_matches_lock_once": true,
+    "all_single_runs_have_empty_stderr": true,
+    "all_single_runs_match_lock_identity": true,
+    "all_single_result_hashes_match_stdout": true,
+    "single_runs_recognized_4_1_4_4_1_systems": true,
+    "ordered_host_stderr_empty": true,
+    "ordered_host_identity_matches_lock": true,
+    "ordered_host_recognized_exact_physical_order": true,
+    "all_ordered_result_hashes_match_summary": true,
+    "all_21_tracked_regression_outputs_byte_identical": true,
+    "strict_schema_22_of_22": true,
+    "p001_old_3_measures_64_events_new_4_measures_63_events": true,
+    "p001_only_n019_removed": true,
+    "p001_kind_counts_64_to_63_keep_one_rest": true,
+    "p001_m1_m2_measure_and_events_exactly_unchanged": true,
+    "p001_44_surviving_m3_events_only_onset_changed": true,
+    "p001_m3_20_m4_24_partition_old_m3_ids_without_ghost": true,
+    "p001_all_63_events_have_concrete_required_notation_fields": true,
+    "p001_grace_notes_keep_notation_and_do_not_consume_clock": true,
+    "p001_m3_clock_end_2_m4_clock_end_3": true,
+    "p001_old_u019_and_sem_missing_replaced_by_transparent_drop": true,
+    "p001_new_m4_recovery_warning_only_on_m4": true,
+    "p001_single_page_has_no_invented_tie_or_slur": true,
+    "ghost_candidate_is_explicit_morph_only": true,
+    "ghost_box_is_covered_by_exactly_one_raw_sharp_and_no_raw_note": true,
+    "raw_measure_frames_only_3_and_two_trailing_barlines_bound_m4": true,
+    "p001_candidate_evidence_source_and_hashes_recorded": true,
+    "tests_and_compile_recorded": true,
+    "validation_summary_hash_matches_semantic_source": true
+  },
+  "schema_valid": 22,
+  "schema_total": 22,
+  "schema_errors": [],
+  "source_identity_old": "6a0852c29bcf2c58d4336a3f25ee87542d54fee1becb2ef87419b7d0abf817b8",
+  "source_identity_new": "e85723ba933c34399eba7d517fd5da9c27a6bf870fdefde67ce52e9a38140b9b",
+  "single_run_checks": {
+    "p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "d050": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1,
+      "expected_systems": 1
+    },
+    "r160-p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "r160-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "r5-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1,
+      "expected_systems": 1
+    }
+  },
+  "changed_regression_outputs": [],
+  "unchanged_regression_outputs": 21,
+  "p001_before_after": {
+    "old": {
+      "measures": 3,
+      "events": 64,
+      "kinds": {
+        "rest": 1,
+        "note": 63
+      }
+    },
+    "new": {
+      "measures": 4,
+      "events": 63,
+      "kinds": {
+        "rest": 1,
+        "note": 62
+      },
+      "measure_event_counts": [
+        2,
+        17,
+        20,
+        24
+      ]
+    },
+    "removed_ids": [
+      "n019"
+    ],
+    "added_ids": [],
+    "changed_surviving_events": 44,
+    "changed_fields": [
+      "onset"
+    ],
+    "m3_clock_end_quarters": "2",
+    "m4_clock_end_quarters": "3",
+    "uncertainties_old": 12,
+    "uncertainties_new": 11,
+    "dropped_uncertainty": {
+      "id": "sem-dropped-morph-accidental-001",
+      "measure": 3,
+      "event_id": "n019",
+      "bbox": [
+        0.423529,
+        0.429104,
+        0.430252,
+        0.5
+      ],
+      "reason": "morph_only pitch candidate had no raw note row and was covered by exactly one raw accidental glyph; the accidental is retained, the duplicate pitch ghost is not asserted as a note event",
+      "kind": "ambiguous"
+    }
+  },
+  "ghost_geometry": {
+    "candidate": {
+      "index": 18,
+      "page": 2,
+      "system": 1,
+      "pitch": "D4",
+      "pre_accidental_pitch": "D4",
+      "source": "morph",
+      "x": 1015.1,
+      "y": 123.7,
+      "bbox": [
+        1008.0,
+        115.0,
+        1024.0,
+        134.0
+      ],
+      "det_conf": null,
+      "votes": {
+        "S": "D4",
+        "G": null,
+        "A": null,
+        "R": null,
+        "T": null,
+        "C": null
+      },
+      "in_staff": null,
+      "group": 10,
+      "in_group_index": 0,
+      "group_size": 1,
+      "flags": [
+        "low_conf",
+        "morph_only"
+      ],
+      "review": true
+    },
+    "raw_accidental": {
+      "cls": "accid_sharp",
+      "conf": 0.984,
+      "xyxy": [
+        1008.9,
+        107.8,
+        1023.5,
+        140.0
+      ],
+      "bbox": [
+        1008.8824959521023,
+        107.80123296773658,
+        14.649704267393872,
+        32.189457551488346
+      ]
+    },
+    "iou": 0.558464,
+    "candidate_coverage": 0.9125,
+    "max_iou_with_any_raw_note": 0.0,
+    "raw_note_rows": 64
+  },
+  "measure_boundary_geometry": {
+    "raw_frames": [
+      [
+        27.5,
+        58.9,
+        359.3,
+        120.8
+      ],
+      [
+        361.9,
+        59.2,
+        954.7,
+        118.9
+      ],
+      [
+        961.8,
+        59.8,
+        1663.7,
+        118.1
+      ]
+    ],
+    "all_barline_centers": [
+      29.8,
+      351.4,
+      953.35,
+      1672.85,
+      2365.1
+    ],
+    "trailing_after_last_raw_frame": [
+      1672.85,
+      2365.1
+    ],
+    "recovered_m4_interval": [
+      1672.85,
+      2365.1
+    ],
+    "gap_from_last_frame_px": 9.15,
+    "normalized_size": [
+      2380,
+      268
+    ]
+  },
+  "validation_checks": {
+    "app_tests_891": true,
+    "cli_tests_29": true,
+    "python_tests_72": true,
+    "ios_compile": true,
+    "new_real_test_ran_in_targeted_log": true,
+    "new_python_tests_ran": true
+  },
+  "ordered_host": {
+    "systems_recognized": 8,
+    "elapsed_ms": 30477.064,
+    "system_order": [
+      "p000-s01",
+      "p000-s02",
+      "p000-s03",
+      "p000-s04",
+      "p001-s01",
+      "p001-s02",
+      "p001-s03",
+      "p001-s04"
+    ]
+  },
+  "app_jvm_new_test_cases": [
+    "realRecoveredP001PageEntersScoreAndPairsItsA3WithThePreviousPage[jvm]"
+  ],
+  "acceptance_claimed": false,
+  "computed_evidence": {
+    "semantic_producer_source_hash": "8822af8a1be59d486a15d21ddce87dcb07731321bf7934611aecc76d2b7662d7",
+    "validation_summary_semantic_source_hash": "8822af8a1be59d486a15d21ddce87dcb07731321bf7934611aecc76d2b7662d7"
+  }
+}

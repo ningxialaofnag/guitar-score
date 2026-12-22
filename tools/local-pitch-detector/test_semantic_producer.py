@@ -1298,6 +1298,96 @@ class SemanticProducerTests(unittest.TestCase):
         with self.assertRaises(producer.ProducerError):
             producer.project_semantics(line([event("n001", 110, 40)]), rows, [], width=W, height=H)
 
+    def test_missing_trailing_measure_frame_is_recovered_only_from_two_raw_barlines(self):
+        rows = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 450, 95),
+            raw("barLine_single", 464, 20, 468, 95),
+            raw("barLine_final", 996, 20, 1000, 95),
+            raw("note_16th", 90, 30, 110, 50),
+            raw("note_16th", 160, 30, 180, 50),
+            raw("note_16th", 640, 30, 660, 50),
+            raw("note_16th", 710, 30, 730, 50),
+        ]
+        events = [
+            event("n001", 100, 40), event("n002", 170, 40),
+            event("n003", 650, 40), event("n004", 720, 40),
+        ]
+        cands = [
+            candidate(0, 100, 40, 0), candidate(1, 170, 40, 1),
+            candidate(2, 650, 40, 2), candidate(3, 720, 40, 3),
+        ]
+        out = producer.project_semantics(line(events), rows, cands, width=W, height=H)
+        self.assertEqual(len(out["measures"]), 2)
+        self.assertEqual(
+            [[e["id"] for e in m["events"]] for m in out["measures"]],
+            [["n001", "n002"], ["n003", "n004"]],
+        )
+        self.assertEqual(
+            [[e["onset"] for e in m["events"]] for m in out["measures"]],
+            [["0", "1/4"], ["0", "1/4"]],
+        )
+        self.assertEqual(out["measures"][1]["barline_end"], "final")
+        self.assertIn(
+            producer.TRAILING_MEASURE_FRAME_RECOVERED_WARNING,
+            out["measures"][1]["warnings"],
+        )
+        self.assertNotIn(
+            producer.TRAILING_MEASURE_FRAME_RECOVERED_WARNING,
+            out["measures"][0]["warnings"],
+        )
+        # One trailing barline does not enclose a new measure: keep the old
+        # failure to identify it instead of inventing a boundary.
+        without_final = [r for r in rows if r["cls"] != "barLine_final"]
+        incomplete = producer.project_semantics(line(events), without_final, cands, width=W, height=H)
+        self.assertEqual(len(incomplete["measures"]), 1)
+        self.assertFalse(any(
+            producer.TRAILING_MEASURE_FRAME_RECOVERED_WARNING in m["warnings"]
+            for m in incomplete["measures"]
+        ))
+
+    def test_morph_only_pitch_ghost_on_raw_accidental_is_dropped_without_blocking_clock(self):
+        rows = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 500, 95),
+            raw("accid_sharp", 98, 27, 115, 53, conf=0.984),
+            raw("note_16th", 128, 30, 148, 46, voice_slot="1"),
+            raw("note_16th", 188, 30, 208, 46, voice_slot="1"),
+        ]
+        ghost_event = event("n001", 106, 40)
+        events = [ghost_event, event("n002", 138, 40), event("n003", 198, 40)]
+        ghost = candidate(0, 106, 40, 0)
+        ghost.update(source="morph", det_conf=None, flags=["low_conf", "morph_only"])
+        cands = [ghost, candidate(1, 138, 40, 1), candidate(2, 198, 40, 2)]
+        source = line(events)
+        source["uncertainties"] = [
+            {"id": "u_ghost", "event_id": "n001", "reason": "morph_only", "kind": "ambiguous"},
+        ]
+        out = producer.project_semantics(source, rows, cands, width=W, height=H)
+        kept = out["measures"][0]["events"]
+        self.assertEqual([e["id"] for e in kept], ["n002", "n003"])
+        self.assertEqual([e["onset"] for e in kept], ["0", "1/4"])
+        self.assertFalse(any(u["id"] == "u_ghost" for u in out["uncertainties"]))
+        dropped = [
+            u for u in out["uncertainties"]
+            if u["id"] == "sem-dropped-morph-accidental-001"
+        ]
+        self.assertEqual(len(dropped), 1)
+        self.assertEqual(dropped[0]["event_id"], "n001")
+        self.assertEqual(dropped[0]["measure"], 1)
+        # A non-morph candidate in the same accidental box is still an
+        # unmatched pitch candidate and must keep the fail-closed clock stop.
+        base_ghost = dict(ghost, source="base", flags=[])
+        unchanged = producer.project_semantics(
+            line(events), rows, [base_ghost, *cands[1:]], width=W, height=H,
+        )
+        kept2 = unchanged["measures"][0]["events"]
+        self.assertEqual(len(kept2), 3)
+        self.assertIsNone(next(e for e in kept2 if e["id"] == "n001")["onset"])
+        self.assertIsNone(next(e for e in kept2 if e["id"] == "n002")["onset"])
+        self.assertTrue(any(u["event_id"] == "n001" and u["kind"] == "missing_evidence"
+                            for u in unchanged["uncertainties"]))
+
     def test_no_measure_frame_or_two_barlines_is_explicit_failure(self):
         rows = [raw("note_eighth", 100, 30, 120, 50)]
         with self.assertRaisesRegex(producer.ProducerError, "neither measure frames nor two barlines"):

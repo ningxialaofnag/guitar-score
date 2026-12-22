@@ -290,6 +290,7 @@ internal object NewRecognitionAdapter {
                         val duration = rationalTicks(event.duration)!!
                         PlannedVoiceEvent(source, onset, duration, voiceToken)
                     }.sortedWith(compareBy<PlannedVoiceEvent> { it.onsetTicks }
+                        .thenBy { if (it.source.event.grace) 0 else 1 }
                         .thenBy { it.source.event.id })
                     if (planned.isEmpty()) continue
                     var cursor = 0L
@@ -302,8 +303,21 @@ internal object NewRecognitionAdapter {
                                 .append("</duration></forward>\n")
                             cursor = item.onsetTicks
                         }
+                        if (event.grace) {
+                            // MusicXML 的 <grace/> 不带 <duration>，解析器会保持
+                            // 当前时钟并把它归到同一 onset 的主音之前。它不能
+                            // 开启和弦桶或推进单声部时钟，否则同一组的正常音
+                            // 会被误判为重叠。
+                            appendMusicXmlEvent(out, event, item.durationTicks, voiceIndex + 1, false)
+                            if (event.kind == "note" && !event.rest && event.step != null && event.octave != null) {
+                                writtenNotes += SourceNote(item.source.lineIndex, item.source.line, event)
+                            } else {
+                                writtenRests++
+                            }
+                            continue
+                        }
                         val isChordMember = bucketOnset == item.onsetTicks &&
-                            !event.rest && !event.grace
+                            !event.rest
                         if (!isChordMember) {
                             if (item.onsetTicks < cursor) {
                                 throw IllegalArgumentException(

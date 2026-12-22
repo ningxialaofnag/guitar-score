@@ -48,6 +48,9 @@ TIE_PROJECTED_WARNING = "tie_endpoints_projected_from_isolated_raw_curve_geometr
 OVERLAPPING_CURVE_PIXEL_WARNING = (
     "overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels"
 )
+TRAILING_MEASURE_FRAME_RECOVERED_WARNING = (
+    "missing_trailing_measure_frame_recovered_from_two_raw_barlines"
+)
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -200,6 +203,34 @@ def _barline_boundaries(raw_rows: list[dict[str, Any]], width: float) -> list[fl
         else:
             merged[-1] = (merged[-1] + x) * 0.5
     return [x for x in merged if -4.0 <= x <= width + 4.0]
+
+
+def _recover_trailing_measure_box(
+    raw_rows: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
+    width: float,
+) -> list[float] | None:
+    """Recover one trailing measure only when two printed barlines bound it.
+
+    The raw detector occasionally emits all earlier measure frames but misses
+    the last frame, leaving the printed final measure with no frame.  Do not
+    stretch the previous frame across it.  A recovery is allowed only when the
+    existing rightmost frame ends close to the first of **exactly two** raw
+    barline boundaries trailing it, and those boundaries alone bound a region
+    at least one detector staff-space wide.  Everything else keeps the old
+    missing-frame behaviour.
+    """
+    if not measure_boxes:
+        return None
+    rightmost = max(measure_boxes, key=lambda box: box[2])
+    right = rightmost[2]
+    trailing = [x for x in _barline_boundaries(raw_rows, width) if x > right + 4.0]
+    if len(trailing) != 2:
+        return None
+    left, end = trailing
+    if left - right > 20.0 or end - left < 24.0 or end > width + 4.0:
+        return None
+    return [left, rightmost[1], end, rightmost[3]]
 
 
 def _assign_measure(center_x: float, boxes: list[list[float]]) -> int | None:
@@ -398,6 +429,65 @@ def _raw_notes(raw_rows: list[dict[str, Any]]) -> list[tuple[dict[str, Any], lis
 def _valid_detector_confidence(row: dict[str, Any]) -> bool:
     conf = _finite(row.get("conf"))
     return conf is not None and FLAG_EVIDENCE_CONFIDENCE_MIN <= conf <= 1.0
+
+
+def _unmatched_morph_accidental_glyph(
+    candidate: dict[str, Any],
+    raw_rows: list[dict[str, Any]],
+    raw_notes: list[tuple[dict[str, Any], list[float]]],
+) -> dict[str, Any] | None:
+    """Return the one raw accidental glyph explaining a morph-only pitch ghost.
+
+    The v12 geometry additionally emits low-confidence morphological pitch
+    candidates.  On the real p001-s01 system one such candidate sits directly
+    on the printed sharp sign, has no raw note row, and must not be asserted
+    as a pitch event.  Only a candidate explicitly marked ``morph_only``,
+    sourced by the morphological pass, without any overlapping raw note row,
+    and covered by exactly one raw accidental box is explained this way.
+    Ordinary unmatched candidates keep the existing fail-closed missing-row
+    handling.
+    """
+    if str(candidate.get("source") or "") != "morph":
+        return None
+    flags = candidate.get("flags")
+    if not isinstance(flags, list) or "morph_only" not in flags:
+        return None
+    box = _box(candidate.get("bbox"))
+    if box is None:
+        return None
+    candidate_area = (box[2] - box[0]) * (box[3] - box[1])
+    if candidate_area <= 0.0:
+        return None
+    if any(_iou(box, note_box) >= 0.25 for _, note_box in raw_notes):
+        return None
+    matches: list[dict[str, Any]] = []
+    for row in raw_rows:
+        cls = str(row.get("cls") or "")
+        if not cls.startswith("accid"):
+            continue
+        conf = _finite(row.get("conf"))
+        if conf is None or conf < REST_CONFIDENCE_MIN or conf > 1.0:
+            continue
+        accidental_box = _box(row.get("xyxy"))
+        if accidental_box is None:
+            continue
+        accidental_area = (
+            (accidental_box[2] - accidental_box[0])
+            * (accidental_box[3] - accidental_box[1])
+        )
+        if accidental_area <= 0.0:
+            continue
+        overlap = (
+            max(0.0, min(box[2], accidental_box[2]) - max(box[0], accidental_box[0]))
+            * max(0.0, min(box[3], accidental_box[3]) - max(box[1], accidental_box[1]))
+        )
+        if overlap <= 0.0:
+            continue
+        iou = overlap / (candidate_area + accidental_area - overlap)
+        coverage = overlap / candidate_area
+        if iou >= 0.5 and coverage >= 0.8:
+            matches.append(row)
+    return matches[0] if len(matches) == 1 else None
 
 
 def _flag_attaches(note_row: dict[str, Any], note_box: list[float], flag_box: list[float]) -> bool:
@@ -1696,12 +1786,22 @@ def project_semantics(
     raw_notes = _raw_notes(raw_rows)
     flag_only_note_types = _flag_only_note_types(raw_rows)
     used: set[int] = set()
+    active_events: list[dict[str, Any]] = []
+    active_candidates: list[dict[str, Any]] = []
     mapped: list[dict[str, Any] | None] = []
+    dropped_accidental_events: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
     extra_uncertainties: list[dict[str, Any]] = []
     flag_reconciled_warnings: dict[int, set[str]] = {}
     for index, (event, candidate) in enumerate(zip(old_events, candidates)):
         raw_index = _match_raw_note(candidate, raw_notes, used)
         if raw_index is None:
+            accidental = _unmatched_morph_accidental_glyph(candidate, raw_rows, raw_notes)
+            if accidental is not None:
+                # The printed accidental is already represented by the raw
+                # accidental row and the pitch-only review uncertainty.  Do
+                # not keep a duplicate note event with invented rhythm/voice.
+                dropped_accidental_events.append((event, candidate, accidental))
+                continue
             mapped.append(None)
             bbox = event.get("bbox") if isinstance(event.get("bbox"), list) else [0.0, 0.0, 0.001, 0.001]
             extra_uncertainties.append({
@@ -1712,9 +1812,20 @@ def project_semantics(
                 "reason": "v12 raw note row missing; rhythm/voice not asserted",
                 "kind": "missing_evidence",
             })
+            active_events.append(event)
+            active_candidates.append(candidate)
             continue
         used.add(raw_index)
         mapped.append(raw_notes[raw_index][0])
+        active_events.append(event)
+        active_candidates.append(candidate)
+
+    old_events = active_events
+    candidates = active_candidates
+    dropped_accidental_ids = {
+        str(event.get("id")) for event, _, _ in dropped_accidental_events
+        if event.get("id") is not None
+    }
 
     candidate_boxes = [
         box for candidate in candidates
@@ -1726,11 +1837,40 @@ def project_semantics(
     # presented as a detected measure number.
     measure_boxes = _measure_boxes(raw_rows)
     measure_source = "raw_measure_frames"
+    recovered_trailing_measure = False
     if not measure_boxes:
         measure_boxes = _fallback_bucket_boxes(_barline_boundaries(raw_rows, width), width)
         measure_source = "raw_barline_buckets"
+    else:
+        recovered_box = _recover_trailing_measure_box(raw_rows, measure_boxes, width)
+        if recovered_box is not None:
+            measure_boxes.append(recovered_box)
+            recovered_trailing_measure = True
     if not measure_boxes:
         raise ProducerError("raw detector produced neither measure frames nor two barlines")
+
+    for drop_index, (event, candidate, accidental) in enumerate(
+        dropped_accidental_events, 1,
+    ):
+        candidate_box = _box(candidate.get("bbox"))
+        drop_measure = None
+        if candidate_box is not None:
+            cx = (candidate_box[0] + candidate_box[2]) * 0.5
+            assigned = _assign_measure(cx, measure_boxes)
+            if assigned is not None:
+                drop_measure = assigned + 1
+        extra_uncertainties.append({
+            "id": f"sem-dropped-morph-accidental-{drop_index:03d}",
+            "measure": drop_measure,
+            "event_id": event.get("id"),
+            "bbox": event.get("bbox"),
+            "reason": (
+                "morph_only pitch candidate had no raw note row and was covered "
+                "by exactly one raw accidental glyph; the accidental is retained, "
+                "the duplicate pitch ghost is not asserted as a note event"
+            ),
+            "kind": "ambiguous",
+        })
 
     events_by_measure: list[list[tuple[float, float, int, dict[str, Any], dict[str, Any]]]] = [
         [] for _ in measure_boxes
@@ -2117,6 +2257,8 @@ def project_semantics(
             m_warnings.append(TRIPLET_RECONCILED_WARNING)
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
+        if recovered_trailing_measure and mi == len(measure_boxes) - 1:
+            m_warnings.append(TRAILING_MEASURE_FRAME_RECOVERED_WARNING)
         if time_states[mi] == "derived":
             m_warnings.append(TIME_DERIVED_WARNING)
         if time_states[mi] == "inherited":
@@ -2260,7 +2402,13 @@ def project_semantics(
     out["time"] = top_level_time
     out["measures"] = measures_out
     old_uncertainties = line_result.get("uncertainties")
-    out["uncertainties"] = list(old_uncertainties or []) + extra_uncertainties
+    out["uncertainties"] = [
+        uncertainty for uncertainty in (old_uncertainties or [])
+        if not (
+            isinstance(uncertainty, dict)
+            and uncertainty.get("event_id") in dropped_accidental_ids
+        )
+    ] + extra_uncertainties
     return out
 
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="NewRecognitionRealInputTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:51:37.794Z" hostname="kevindeMacBook-Pro.local" time="0.05">
+  <properties/>
+  <testcase name="realRestProjectionCarriesQuarterRestIntoProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.008"/>
+  <testcase name="realNewRecognitionPageProducesNonEmptyStructuralProofreadingData[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.003"/>
+  <testcase name="realLagrimaTwoPagesCarryMeasuresRhythmAndVoicesIntoScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.008"/>
+  <testcase name="realRecoveredP001PageEntersScoreAndPairsItsA3WithThePreviousPage[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.008"/>
+  <testcase name="realRecognizeEntryCallsInstalledNewRecognitionAndNeverOldPath[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.012"/>
+  <testcase name="realAdjacentBoundaryCurvesExposeExactlyOneA3HintInEachDirection[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.005"/>
+  <testcase name="realUniquePixelResolvedSlurEntersProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <testcase name="realProjectedSlursSurviveIntoProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <testcase name="realDoubleFlagSixteenthsCompleteInheritedTwoFourMeasureInScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

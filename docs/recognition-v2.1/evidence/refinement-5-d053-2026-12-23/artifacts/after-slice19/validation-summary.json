@@ -1,0 +1,87 @@
+{
+  "recorded_at": "2026-12-23T06:52:23+08:00",
+  "scope": "D-053 nineteenth slice: recover real p001-s01 printed final measure from two raw barlines; drop the morph-only pitch ghost that is covered by the raw sharp glyph without inventing rhythm/voice; project all surviving 63 events with concrete notation fields; real p001-s01 now enters the app Score and pairs A3 with p000-s04. Still running, not acceptance.",
+  "acceptance_claimed": false,
+  "python_semantic_source_changed": true,
+  "source_identity_before": "6a0852c29bcf2c58d4336a3f25ee87542d54fee1becb2ef87419b7d0abf817b8",
+  "source_identity_after": "e85723ba933c34399eba7d517fd5da9c27a6bf870fdefde67ce52e9a38140b9b",
+  "weights_and_params_unchanged": true,
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "8822af8a1be59d486a15d21ddce87dcb07731321bf7934611aecc76d2b7662d7",
+    "tools/local-pitch-detector/test_semantic_producer.py": "f1eca2b2805319034695c8cb55b737effa42af65b9cc66d487fafd871b1a3e00",
+    "tools/local-pitch-detector/lock.json": "45917c7d36bb698140f078ab79dc515ff420f3c89ee775928e685637c06e4497",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/NewRecognitionAdapter.kt": "d9312d52d473822bd36b72c1932bd6204f2dd4a8b465489ba10d6fa041fe0916",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "62de95742739a1b581ee0acad7e8dbac19d51d7e603d9e3e8731458dd360e366",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "6bdbb4b91a498f4e90b2bb893529a10ba570c15906fc3e4887992157cdcde761"
+  },
+  "python_unittest": {
+    "ran": 72,
+    "status": "OK"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 891,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64"
+  },
+  "new_tests": [
+    "SemanticProducerTests.test_missing_trailing_measure_frame_is_recovered_only_from_two_raw_barlines",
+    "SemanticProducerTests.test_morph_only_pitch_ghost_on_raw_accidental_is_dropped_without_blocking_clock",
+    "NewRecognitionRealInputTest.realRecoveredP001PageEntersScoreAndPairsItsA3WithThePreviousPage"
+  ],
+  "app_code_change": "NewRecognitionAdapter writes MusicXML grace notes at their printed onset without opening a chord bucket or advancing the voice clock; the following normal chord now parses with matching onset.",
+  "real_r5_p001_s01": {
+    "system_id": "p001-s01",
+    "events": 63,
+    "notes": 62,
+    "rests": 1,
+    "measures": 4,
+    "uncertainties": 11,
+    "measure_event_counts": [
+      2,
+      17,
+      20,
+      24
+    ],
+    "m3_wall_clock_quarters": "2",
+    "m4_wall_clock_quarters": "3",
+    "removed_event_id": "n019",
+    "removed_event_reason": "morph-only D4 pitch candidate covered by raw accid_sharp with no raw note row",
+    "replacement_uncertainty_id": "sem-dropped-morph-accidental-001",
+    "onset_fields_filled": 44,
+    "mark_source": "after-slice19/p000,p000-s04 plus r5-p001/p001-s01"
+  },
+  "app_real_p001": {
+    "adapter_accepted": true,
+    "score_measures": 4,
+    "recognized_notes": 62,
+    "measure3_duration_ticks": 960,
+    "measure4_duration_ticks": 1440,
+    "cross_page_tie": "left p000-s04 n046 -> right p001-s01 n001; same group xpage-tie-1-2 after resolver, no invented tie inside either single-page LineResult"
+  },
+  "real_runs": {
+    "single_local_detect_invocations": 5,
+    "single_systems": 14,
+    "ordered_local_host_systems": 8,
+    "model_weights_unchanged": true,
+    "license_or_contracts_changed": false
+  },
+  "notes": [
+    "The real p001-s01 LineResult now has all 63 events with concrete type/duration/onset/voice; all 21 previously tracked regression outputs remain byte-identical.",
+    "This is still an in-progress D-053 slice. Independent fixed-truth per-field scoring, remaining tie/slur/tuplet and final simulator/iPad acceptance are not done; G-A>99% and G-B<=10.0s are not claimed."
+  ]
+}

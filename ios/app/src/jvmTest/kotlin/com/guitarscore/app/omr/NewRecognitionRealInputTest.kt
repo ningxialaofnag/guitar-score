@@ -314,6 +314,69 @@ class NewRecognitionRealInputTest {
         assertEquals(leftHint.sourceVoice, rightHint.sourceVoice)
     }
 
+    @Test
+    fun realRecoveredP001PageEntersScoreAndPairsItsA3WithThePreviousPage() {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice19",
+        )
+        val leftLine = LineResultParser.parse(File(dir, "p000/p000-s04.json").readText()) as LineResult
+        val rightLine = LineResultParser.parse(File(dir, "r5-p001/p001-s01.json").readText()) as LineResult
+        assertEquals(4, rightLine.measures.size)
+        assertEquals(63, rightLine.measures.sumOf { it.events.size })
+        assertEquals(62, rightLine.measures.sumOf { m -> m.events.count { it.kind == "note" } })
+        assertTrue(rightLine.measures.flatMap { it.events }.none { it.id == "n019" })
+        assertTrue(rightLine.measures.flatMap { it.events }.all {
+            !it.type.isNullOrBlank() && !it.duration.isNullOrBlank() &&
+                !it.onset.isNullOrBlank() && it.voice != "unspecified" && it.voice != "unassigned"
+        })
+        val dropped = rightLine.uncertainties.single { it.id == "sem-dropped-morph-accidental-001" }
+        assertEquals("n019", dropped.eventId)
+        assertEquals(3, dropped.measure)
+        assertEquals(20, rightLine.measures[2].events.size)
+        assertEquals(24, rightLine.measures[3].events.size)
+
+        val leftPage = RasterPage(
+            page_id = "p000#p1", width_px = 4885, height_px = 474, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val rightPage = RasterPage(
+            page_id = "p001#p1", width_px = 4885, height_px = 551, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val leftProof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(leftLine)), leftPage, pageIndex = 0, elapsedMs = 1,
+            rawAssetSha256 = "a".repeat(64), width = 4885, height = 474,
+        )
+        val rightProof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(rightLine)), rightPage, pageIndex = 1, elapsedMs = 1,
+            rawAssetSha256 = "b".repeat(64), width = 4885, height = 551,
+        )
+        assertEquals(62, rightProof.page.recognized_notes.size)
+        assertEquals(4, rightProof.page.score.measures.size)
+        assertEquals(960, rightProof.page.score.measures[2].duration_ticks)
+        assertEquals(1440, rightProof.page.score.measures[3].duration_ticks)
+
+        val leftHints = leftProof.boundaryCurveHints
+        val rightHints = rightProof.boundaryCurveHints
+        assertEquals(1, leftHints.size)
+        assertEquals(1, rightHints.size)
+        assertEquals(BoundaryCurveDirection.OUTGOING_TO_RIGHT, leftHints.single().direction)
+        assertEquals(BoundaryCurveDirection.INCOMING_FROM_LEFT, rightHints.single().direction)
+        val resolved = OmrCrossPageTieResolver.resolve(
+            listOf(leftProof.page.score, rightProof.page.score),
+            mapOf(0 to leftHints, 1 to rightHints),
+        )
+        val leftTies = resolved[0].measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { it.tie?.is_tie_start == true }
+        val rightTies = resolved[1].measures.flatMap { it.voices }.flatMap { it.events }
+            .filter { it.tie?.is_tie_stop == true }
+        assertEquals(1, leftTies.size)
+        assertEquals(1, rightTies.size)
+        assertEquals("xpage-tie-1-2", leftTies.single().tie?.tie_group_id)
+        assertEquals(leftTies.single().tie?.tie_group_id, rightTies.single().tie?.tie_group_id)
+    }
+
     private fun realR160Lines(): List<LineResult> {
         val dir = File(
             repoRoot(),
