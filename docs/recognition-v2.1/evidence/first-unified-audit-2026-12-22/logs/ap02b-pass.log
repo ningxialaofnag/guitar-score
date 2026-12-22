@@ -1,0 +1,218 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project IPadUITestR138.xcodeproj -scheme R138UITests -destination id=3836F8CB-1FF4-4816-8686-8AD425552C56 -destination-timeout 30 -derivedDataPath /tmp/gs-first-audit-derived -resultBundlePath /tmp/gs-first-audit-logs/ap02b.xcresult "-only-testing:R138UITests/R158UnifiedAP02Tests/testR158AP02MalformedAndTruncatedErrorsThenRetryCancelKeepLibrary" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/tmp/gs-first-audit-logs/ap02b.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'R138UITests' in project 'IPadUITestR138'
+        ➜ Explicit dependency on target 'UITestHost' in project 'IPadUITestR138'
+    Target 'UITestHost' in project 'IPadUITestR138' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+2026-12-22 20:21:25.225714+0800 R138UITests-Runner[50486:11673110] [Default] Running tests...
+2026-12-22 20:21:25.250324+0800 R138UITests-Runner[50486:11673110] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 20:21:25.726.
+Test Suite 'R138UITests.xctest' started at 2026-12-22 20:21:25.727.
+Test Suite 'R158UnifiedAP02Tests' started at 2026-12-22 20:21:25.727.
+Test Case '-[R138UITests.R158UnifiedAP02Tests testR158AP02MalformedAndTruncatedErrorsThenRetryCancelKeepLibrary]' started.
+    t =     0.00s Start Test at 2026-12-22 20:21:25.727
+    t =     0.03s Set Up
+    t =     0.03s Terminate com.guitarscore.app:49578
+objc[50486]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x105c98310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105d14398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.05s Setting device orientation to Portrait
+    t =     2.09s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.09s     Wait for com.apple.springboard to idle
+    t =     2.10s Open com.guitarscore.app
+    t =     2.10s     Launch com.guitarscore.app
+    t =     2.25s         Setting up automation session
+    t =     2.83s         Wait for com.guitarscore.app to idle
+    t =     4.05s Wait for com.guitarscore.app to become Running Foreground
+    t =     6.06s Waiting 10.0s for Any (First Match) to exist
+    t =     7.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     7.10s         Checking existence of `Any (First Match)`
+    t =     7.13s Waiting 5.0s for Any (First Match) to exist
+    t =     8.17s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     8.17s         Checking existence of `Any (First Match)`
+    t =     8.18s Get number of matches for: Elements matching predicate 'label CONTAINS "Lágrima (Preludio)"'
+R158 P02-fail cardCountBefore=1
+    t =     8.21s Tap Any (First Match)
+    t =     8.21s     Wait for com.guitarscore.app to idle
+    t =     8.21s     Find the Any (First Match)
+    t =     8.22s     Check for interrupting elements affecting "添加" Button
+    t =     8.23s         Wait for com.apple.springboard to idle
+    t =     8.25s     Synthesize event
+    t =     8.54s     Wait for com.guitarscore.app to idle
+    t =     9.55s Waiting 5.0s for Any (First Match) to exist
+    t =    10.59s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    10.59s         Checking existence of `Any (First Match)`
+    t =    10.62s Tap Any (First Match)
+    t =    10.62s     Wait for com.guitarscore.app to idle
+    t =    10.63s     Find the Any (First Match)
+    t =    10.64s     Check for interrupting elements affecting "导入 MusicXML…, 导入其他打谱软件导出的 MusicXML 乐谱。" Button
+    t =    10.65s         Wait for com.apple.springboard to idle
+    t =    10.67s     Synthesize event
+    t =    10.96s     Wait for com.guitarscore.app to idle
+    t =    12.97s Get number of matches for: Descendants matching type Cell
+    t =    13.24s Waiting 2.0s for Cell (First Match) to exist
+    t =    14.27s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    14.28s         Checking existence of `Cell (First Match)`
+    t =    14.36s Waiting 2.0s for Cell (First Match) to exist
+    t =    15.39s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    15.39s         Checking existence of `Cell (First Match)`
+    t =    15.48s Waiting 2.0s for Cell (First Match) to exist
+    t =    16.51s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    16.51s         Checking existence of `Cell (First Match)`
+    t =    16.58s Waiting 6.0s for Cell (First Match) to exist
+    t =    17.62s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    17.62s         Checking existence of `Cell (First Match)`
+    t =    17.68s Find the Cell (First Match)
+R158 P02 pick broken, musicxml, 20:18, 29 字节
+    t =    17.75s Tap "broken, musicxml" Cell
+    t =    17.75s     Wait for com.guitarscore.app to idle
+    t =    17.75s     Find the "broken, musicxml" Cell
+    t =    17.82s     Check for interrupting elements affecting "broken, musicxml" Cell
+    t =    17.88s         Wait for com.apple.springboard to idle
+    t =    17.89s     Synthesize event
+    t =    18.18s     Wait for com.guitarscore.app to idle
+    t =    18.69s Waiting 12.0s for Any (First Match) to exist
+    t =    19.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    19.73s         Checking existence of `Any (First Match)`
+    t =    19.74s Checking existence of `Any (First Match)`
+    t =    19.75s Checking existence of `Any (First Match)`
+    t =    19.76s Checking existence of `Any (First Match)`
+    t =    19.77s Checking existence of `Any (First Match)`
+    t =    19.78s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "MusicXML"'
+    t =    19.79s Find the Any (Element at index 0)
+R158 P02-fail malformed=["这不是可读取的 MusicXML"]
+    t =    19.92s Added attachment named 'r158-ap02-07-malformed-error'
+    t =    19.92s Tap Any (First Match)
+    t =    19.92s     Wait for com.guitarscore.app to idle
+    t =    19.92s     Find the Any (First Match)
+    t =    19.93s     Check for interrupting elements affecting "重新选择" Button
+    t =    19.93s         Wait for com.apple.springboard to idle
+    t =    19.95s     Synthesize event
+    t =    20.24s     Wait for com.guitarscore.app to idle
+    t =    22.25s Get number of matches for: Descendants matching type Cell
+    t =    22.44s Added attachment named 'r158-ap02-08-retry-picker'
+    t =    22.44s Waiting 5.0s for "取消" Button to exist
+    t =    23.47s     Checking `Expect predicate `existsNoRetry == 1` for object "取消" Button`
+    t =    23.48s         Checking existence of `"取消" Button`
+    t =    23.56s Tap "取消" Button
+    t =    23.56s     Wait for com.guitarscore.app to idle
+    t =    23.56s     Find the "取消" Button
+    t =    23.62s     Check for interrupting elements affecting "取消" Button
+    t =    23.67s         Wait for com.apple.springboard to idle
+    t =    23.69s     Synthesize event
+    t =    23.98s     Wait for com.guitarscore.app to idle
+    t =    26.44s Waiting 10.0s for Any (First Match) to exist
+    t =    27.48s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    27.48s         Checking existence of `Any (First Match)`
+    t =    27.49s Get number of matches for: Elements matching predicate 'label CONTAINS "Lágrima (Preludio)"'
+    t =    27.50s Checking existence of `Any (First Match)`
+    t =    27.52s Tap Any (First Match)
+    t =    27.52s     Wait for com.guitarscore.app to idle
+    t =    27.52s     Find the Any (First Match)
+    t =    27.53s     Check for interrupting elements affecting "添加" Button
+    t =    27.54s         Wait for com.apple.springboard to idle
+    t =    27.56s     Synthesize event
+    t =    27.85s     Wait for com.guitarscore.app to idle
+    t =    28.85s Waiting 5.0s for Any (First Match) to exist
+    t =    29.89s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    29.89s         Checking existence of `Any (First Match)`
+    t =    29.92s Tap Any (First Match)
+    t =    29.92s     Wait for com.guitarscore.app to idle
+    t =    29.92s     Find the Any (First Match)
+    t =    29.93s     Check for interrupting elements affecting "导入 MusicXML…, 导入其他打谱软件导出的 MusicXML 乐谱。" Button
+    t =    29.95s         Wait for com.apple.springboard to idle
+    t =    29.97s     Synthesize event
+    t =    30.26s     Wait for com.guitarscore.app to idle
+    t =    32.26s Get number of matches for: Descendants matching type Cell
+    t =    32.32s Waiting 2.0s for Cell (First Match) to exist
+    t =    33.36s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    33.36s         Checking existence of `Cell (First Match)`
+    t =    33.43s Waiting 2.0s for Cell (First Match) to exist
+    t =    34.47s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    34.47s         Checking existence of `Cell (First Match)`
+    t =    34.54s Waiting 2.0s for Cell (First Match) to exist
+    t =    35.57s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    35.57s         Checking existence of `Cell (First Match)`
+    t =    35.65s Waiting 6.0s for Cell (First Match) to exist
+    t =    36.68s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    36.68s         Checking existence of `Cell (First Match)`
+    t =    36.78s Find the Cell (First Match)
+R158 P02 pick truncated, musicxml, 20:18, 320 字节
+    t =    36.84s Tap "truncated, musicxml" Cell
+    t =    36.84s     Wait for com.guitarscore.app to idle
+    t =    36.85s     Find the "truncated, musicxml" Cell
+    t =    36.90s     Check for interrupting elements affecting "truncated, musicxml" Cell
+    t =    36.95s         Wait for com.apple.springboard to idle
+    t =    36.97s     Synthesize event
+    t =    37.25s     Wait for com.guitarscore.app to idle
+    t =    37.74s Waiting 12.0s for Any (First Match) to exist
+    t =    38.77s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    38.77s         Checking existence of `Any (First Match)`
+    t =    38.78s Checking existence of `Any (First Match)`
+    t =    38.79s Checking existence of `Any (First Match)`
+    t =    38.91s Added attachment named 'r158-ap02-09-truncated-error'
+    t =    38.91s Tap Any (First Match)
+    t =    38.91s     Wait for com.guitarscore.app to idle
+    t =    38.91s     Find the Any (First Match)
+    t =    38.92s     Check for interrupting elements affecting "关闭" Button
+    t =    38.93s         Wait for com.apple.springboard to idle
+    t =    38.95s     Synthesize event
+    t =    39.25s     Wait for com.guitarscore.app to idle
+    t =    40.26s Waiting 5.0s for Any (First Match) to exist
+    t =    41.29s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    41.29s         Checking existence of `Any (First Match)`
+    t =    41.32s Get number of matches for: Elements matching predicate 'label CONTAINS "Lágrima (Preludio)"'
+    t =    41.33s Checking existence of `Any (First Match)`
+    t =    41.45s Added attachment named 'r158-ap02-10-library-unchanged-after-failures'
+R158 P02-fail DONE count=1
+    t =    41.45s Tear Down
+Test Case '-[R138UITests.R158UnifiedAP02Tests testR158AP02MalformedAndTruncatedErrorsThenRetryCancelKeepLibrary]' passed (41.698 seconds).
+Test Suite 'R158UnifiedAP02Tests' passed at 2026-12-22 20:22:07.426.
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.698 (41.700) seconds
+Test Suite 'R138UITests.xctest' passed at 2026-12-22 20:22:07.428.
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.698 (41.701) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 20:22:07.429.
+	 Executed 1 test, with 0 failures (0 unexpected) in 41.698 (41.703) seconds
+2026-12-22 20:22:07.727 xcodebuild[50478:11672816] [MT] IDETestOperationsObserverDebug: 43.440 elapsed -- Testing started completed.
+2026-12-22 20:22:07.727 xcodebuild[50478:11672816] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 20:22:07.727 xcodebuild[50478:11672816] [MT] IDETestOperationsObserverDebug: 43.440 sec, +43.440 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/gs-first-audit-logs/ap02b.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

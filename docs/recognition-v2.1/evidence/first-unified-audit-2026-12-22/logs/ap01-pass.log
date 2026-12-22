@@ -1,0 +1,1432 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project IPadUITestR138.xcodeproj -scheme R138UITests -destination id=3836F8CB-1FF4-4816-8686-8AD425552C56 -destination-timeout 30 -derivedDataPath /tmp/gs-first-audit-derived -resultBundlePath /tmp/gs-first-audit-logs/ap01.xcresult "-only-testing:R138UITests/R158UnifiedAP01Tests/testR158AP01FirstRunStartAddMenuHelpAndPersistence" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/tmp/gs-first-audit-logs/ap01.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'R138UITests' in project 'IPadUITestR138'
+        ➜ Explicit dependency on target 'UITestHost' in project 'IPadUITestR138'
+    Target 'UITestHost' in project 'IPadUITestR138' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 8c85dd42332866b5840e2c07da58a194
+Build description path: /tmp/gs-first-audit-derived/Build/Intermediates.noindex/XCBuildData/8c85dd42332866b5840e2c07da58a194.xcbuilddata
+CreateBuildDirectory /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/gs-first-audit-derived/ModuleCache.noindex
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/ModuleCache.noindex
+
+CreateBuildDirectory /tmp/gs-first-audit-derived/CompilationCache.noindex
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/CompilationCache.noindex
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+CreateBuildDirectory /tmp/gs-first-audit-derived/Build/Intermediates.noindex
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/Build/Intermediates.noindex
+
+CreateBuildDirectory /tmp/gs-first-audit-derived/Build/Products
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/Build/Products
+
+CreateBuildDirectory /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/gs-first-audit-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/gs-first-audit-derived/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /tmp/gs-first-audit-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/IPadUITestR138-daf236b510962cb83154d5ad3bd1b764-VFS-iphonesimulator/all-product-headers.yaml
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/IPadUITestR138-daf236b510962cb83154d5ad3bd1b764-VFS-iphonesimulator/all-product-headers.yaml
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibPath-normal-arm64.txt (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibInstallName-normal-arm64.txt (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-non-framework-target-headers.hmap (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost.hmap (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/empty-UITestHost.plist (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/empty-UITestHost.plist
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyStaticMetadataFileList (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyMetadataFileList (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftConstValuesFileList (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.LinkFileList (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.LinkFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/empty-R138UITests.plist (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/empty-R138UITests.plist
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.hmap (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-project-headers.hmap (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-project-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.DependencyMetadataFileList (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.DependencyStaticMetadataFileList (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-own-target-headers.hmap (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-generated-files.hmap (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-generated-files.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-target-headers.hmap (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-non-framework-target-headers.hmap (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/ProductTypeInfoPlistAdditions.plist (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_const_extract_protocols.json (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftConstValuesFileList (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.LinkFileList (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.LinkFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-OutputFileMap.json (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    write-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-OutputFileMap.json
+
+MkDir /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /bin/mkdir -p /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app
+
+MkDir /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /bin/mkdir -p /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest
+
+Ld /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/__preview.dylib normal (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -install_name @rpath/UITestHost.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_dependency_info.dat -o /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/__preview.dylib
+
+ProcessInfoPlistFile /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Info.plist /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/empty-UITestHost.plist (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-infoPlistUtility /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/empty-UITestHost.plist -producttype com.apple.product-type.application -genpkginfo /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Info.plist
+
+SwiftDriver UITestHost normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITestHost -Onone @/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h -working-directory /tmp/ipad-uitest-r138 -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_AvailabilityInternal-R1WQPBTM3WN495QAK83D2JG2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/ptrauth-6VIKZB1URQ9NCBC2RCIT9LJYV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/SwiftShims-DNUWR8FSFCFEG30AUGJ8CU47G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_stdbool-4M56BIZAG4T2MI5ER7TOLI1PH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_float-DBHJ2BFVTXZBHOZ40H8M9IHVF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/ptrcheck-F174BZ68TMRHDNSLW9SW5OFV9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_stdarg-6GXN1FDK5HLO3XGRAHNGYQME4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/DeveloperToolsSupport-CUA6WNX7YHSASM0D0GJ61N2SU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-DO1C981M21MKXDYFOWMHDITV0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_stddef-76U44BU1YJF1NWB54J6CUIGKF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_DarwinFoundation1-1TUROAD9EZQ7L2E9N9HV3LVL9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_DarwinFoundation2-4U5S25GXOJPN6JJCWT3G8Q7A2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_limits-9KC562XXB577IYP6DPYDV2DY5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_stdint-11YXNO1WP7K66X39QSN180UOZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/string_h-E3RVXFE9BZXZB1OP211VVNNKX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_tgmath-AWDWNQI1R7RGZSRRZUNOEH1WV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/sys_types-4WT2VYHCM0985L9VYTWYR2P0C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_stdatomic-4Y6CO565PNGUDCI9EBAXJ603B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_intrinsics-BHKPK7O6QLZJ45KPHCUDWX4Z5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_DarwinFoundation3-CINLTX7SPLFA5YQH7DWYVUX8Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_Builtin_inttypes-DXZ58XG8UBVEW4C9O7CPTFLBG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/Darwin-9M4TNJV7ANTHEOAN8EG6WN57M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/simd-CRPPWL3CVF1PA2E49AN6P1D8L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/MachO-AHCHX8N6OYNAYBNDB4W4WIYLK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/ObjectiveC-8EK3X1R458QYK6DSDP0ZKVN2O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/os_object-2BKMX0LPASNCRS899EEPQ65IR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/os_workgroup-66U3FHHZZ9UCXKIQMAS79DAMK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/Spatial-77CZTGU1XKUZYCWZWPIPS2OUP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/Dispatch-AI7Q3KYVLVQWQN5IFR12MPBT0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/XPC-DFSHWCMD44KLEM6RIYIH2HXMH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreFoundation-2W4VF5WGFPI11C7P8CZ0X59WZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/os-CSOPLL24C5VFIF7M197KGNQLO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/Security-115P1MRZIEVKBQJCO5C5LSN3U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CFNetwork-8FXJNXRYCEEKUXASN2M9QD43E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreAudioTypes-8DPO15LI9U0NGGPB6U6QZDPZX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreGraphics-8F7KPD24W66RWZ79OQLS226FS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreAudio-328JGTGSJ40S1FQER0TPQSZII.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/Foundation-AEXGLVHWQG3RHNF29F8KS44ZD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreText-BDOXONN0HRGDQBKS3U5KOF8ZF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/ImageIO-4SU46MEJBLWFOUEAHEJQW8CFY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/IOSurface-E3XNRO9IJ21Q7EO039WVZ0IFG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/OpenGLES-5HQ1K22OO7FMA7GJ2H5TVEOME.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/Accessibility-J0GNLDNGNA1VUK6H4HKJYE87.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreTransferable-E9VQJVU0M2XC8CAODEG8ZPZIE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-S300PY9TQG792I1D0VZZNY0I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/FileProvider-6F6MJ2RC2OXTHQ1HX0AOC7VKC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/Symbols-CG64BVKTXE9UNW8XQJG5PEGO8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/DataDetection-6KTC3RDZO6MS70GQAV8GI99B3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/_LocationEssentials-A2PW2Q2GXGYP5VTQU0PIQH4N1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/UIUtilities-6LR8JPFOKP0ZX7L1GQLBRDHJV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreData-5P7HKLLGG73T1NQOPLMQ9S0T1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/UserNotifications-6DPDRRX0H78021303LQGGTHVN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/OSLog-1OSDPYO7WMRGIJZ4CTOJM6O4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreLocation-9QQH0IPKM4FNLTRY992IDD553.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/Metal-C38P8ZB9209WIFU8XHG7DCSEA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreMotion-59MAUBTW565X1JEV45VOROMP5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreVideo-9H8MROYYI56T52I2GKY13NZD3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreImage-CQDDH2V1TW21X9QSD2QX8ZAV0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/CoreMedia-2DNT2TJA2VQHPD1LWKHQ2UIDI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/QuartzCore-4KLMKNP25UCQJZ9XGPCOYXQIO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/SwiftUICore-9BANXGX32R6SGF2GRCUN6MIJJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/UIKit-2ARJOXHDWW7O7ML88VLTBZPJH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules/SwiftUI-F3FNSUS3YYRVAXSXMYJW4PNB6.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ UITestHost (in target 'UITestHost' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    
+
+SwiftCompile normal arm64 Compiling\ HostApp.swift /tmp/ipad-uitest-r138/Host/HostApp.swift (in target 'UITestHost' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Host/HostApp.swift (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile HostApp.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for UITestHost (in target 'UITestHost' from project 'IPadUITestR138')
+
+SwiftDriver\ Compilation\ Requirements UITestHost normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITestHost -Onone @/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h -working-directory /tmp/ipad-uitest-r138 -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/UITestHost-Swift.h /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-swiftHeaderTool -arch arm64 /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h -o /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/UITestHost-Swift.h
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftdoc (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftdoc /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.abi.json (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.abi.json /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftsourceinfo (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftsourceinfo /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver R138UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name R138UITests -Onone @/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-Swift.h -working-directory /tmp/ipad-uitest-r138 -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-8MRP52B0HSDSSM1M59V8QOWVO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-BZDJE7VYVZ2TN7SBXJYZPXWJ9.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-3ESNDDPBP1IOZ.swiftmodule
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-36HVRYFKY6RFY.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ R138UITests (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    
+
+SwiftCompile normal arm64 Compiling\ R186D010MissingBookFileTests.swift,\ R189UnifiedAP05MissingTests.swift,\ R190UnifiedAP06Tests.swift,\ R191UnifiedAP07Tests.swift,\ R192UnifiedAP08Tests.swift,\ R193UnifiedAP09DiscardTests.swift,\ R193UnifiedAP09FailureTests.swift /tmp/ipad-uitest-r138/Tests/R186D010MissingBookFileTests.swift /tmp/ipad-uitest-r138/Tests/R189UnifiedAP05MissingTests.swift /tmp/ipad-uitest-r138/Tests/R190UnifiedAP06Tests.swift /tmp/ipad-uitest-r138/Tests/R191UnifiedAP07Tests.swift /tmp/ipad-uitest-r138/Tests/R192UnifiedAP08Tests.swift /tmp/ipad-uitest-r138/Tests/R193UnifiedAP09DiscardTests.swift /tmp/ipad-uitest-r138/Tests/R193UnifiedAP09FailureTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R186D010MissingBookFileTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R186D010MissingBookFileTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R189UnifiedAP05MissingTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R189UnifiedAP05MissingTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R190UnifiedAP06Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R190UnifiedAP06Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R191UnifiedAP07Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R191UnifiedAP07Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R192UnifiedAP08Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R192UnifiedAP08Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R193UnifiedAP09DiscardTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R193UnifiedAP09DiscardTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R193UnifiedAP09FailureTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R193UnifiedAP09FailureTests.swift
+
+SwiftCompile normal arm64 Compiling\ R193UnifiedAP09Tests.swift,\ R194UnifiedAP10Tests.swift,\ R195UnifiedAP11ReaderTests.swift,\ R196UnifiedAP12Tests.swift,\ R197UnifiedAP13RightHandTests.swift,\ R197UnifiedAP13Tests.swift,\ R198UnifiedAP14LongPressTests.swift /tmp/ipad-uitest-r138/Tests/R193UnifiedAP09Tests.swift /tmp/ipad-uitest-r138/Tests/R194UnifiedAP10Tests.swift /tmp/ipad-uitest-r138/Tests/R195UnifiedAP11ReaderTests.swift /tmp/ipad-uitest-r138/Tests/R196UnifiedAP12Tests.swift /tmp/ipad-uitest-r138/Tests/R197UnifiedAP13RightHandTests.swift /tmp/ipad-uitest-r138/Tests/R197UnifiedAP13Tests.swift /tmp/ipad-uitest-r138/Tests/R198UnifiedAP14LongPressTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+/tmp/ipad-uitest-r138/Tests/R195UnifiedAP11ReaderTests.swift:252:13: warning: initialization of immutable value 'initialPercent' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+250 |         print("R195 ZOOM initial=\(zoomLabel()) wide=\(zoomButton("按宽").label) sel=\(zoomButton("按宽").isSelected)")
+251 |         XCTAssertTrue(zoomButton("按宽").label.contains("已选") && zoomButton("按宽").isSelected, "fit-width default")
+252 |         let initialPercent = zoomPercent()
+    |             `- warning: initialization of immutable value 'initialPercent' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+253 |         shot("r195-ap11-22-display-options-default")
+254 | 
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R193UnifiedAP09Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R193UnifiedAP09Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R194UnifiedAP10Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R194UnifiedAP10Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R195UnifiedAP11ReaderTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R195UnifiedAP11ReaderTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R196UnifiedAP12Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R196UnifiedAP12Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R197UnifiedAP13RightHandTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R197UnifiedAP13RightHandTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R197UnifiedAP13Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R197UnifiedAP13Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R198UnifiedAP14LongPressTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R198UnifiedAP14LongPressTests.swift
+
+SwiftCompile normal arm64 Compiling\ R169UnifiedAP13Tests.swift,\ R170UnifiedAP14LongPressTests.swift,\ R170UnifiedAP14TopBarTests.swift,\ R171UnifiedAP15AudioTests.swift,\ R171UnifiedAP15AutoTurnTests.swift,\ R171UnifiedAP15PlaybackTests.swift,\ R172UnifiedAP16ProbeTests.swift,\ R173UnifiedAP17Tests.swift /tmp/ipad-uitest-r138/Tests/R169UnifiedAP13Tests.swift /tmp/ipad-uitest-r138/Tests/R170UnifiedAP14LongPressTests.swift /tmp/ipad-uitest-r138/Tests/R170UnifiedAP14TopBarTests.swift /tmp/ipad-uitest-r138/Tests/R171UnifiedAP15AudioTests.swift /tmp/ipad-uitest-r138/Tests/R171UnifiedAP15AutoTurnTests.swift /tmp/ipad-uitest-r138/Tests/R171UnifiedAP15PlaybackTests.swift /tmp/ipad-uitest-r138/Tests/R172UnifiedAP16ProbeTests.swift /tmp/ipad-uitest-r138/Tests/R173UnifiedAP17Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R169UnifiedAP13Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R169UnifiedAP13Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R170UnifiedAP14LongPressTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R170UnifiedAP14LongPressTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R170UnifiedAP14TopBarTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R170UnifiedAP14TopBarTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R171UnifiedAP15AudioTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R171UnifiedAP15AudioTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R171UnifiedAP15AutoTurnTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R171UnifiedAP15AutoTurnTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R171UnifiedAP15PlaybackTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R171UnifiedAP15PlaybackTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R172UnifiedAP16ProbeTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R172UnifiedAP16ProbeTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R173UnifiedAP17Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R173UnifiedAP17Tests.swift
+
+/tmp/ipad-uitest-r138/Tests/R171UnifiedAP15PlaybackTests.swift:426:13: warning: initialization of immutable value 't0' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+424 |         any("关闭").tap(); settle(0.3)
+425 |         XCTAssertTrue(containing("自动翻页 · ").waitForExistence(timeout: 4), "countdown appears after closing tools")
+426 |         let t0 = Date()
+    |             `- warning: initialization of immutable value 't0' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+427 |         let first = timedPageChange(start: "第 10 / 11 页", limit: 22)
+428 |         print("R145-AUTOTURN first-change seconds=\(String(describing: first)) page=[\(pageText())]")
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+SwiftCompile normal arm64 Compiling\ R174UnifiedAP18Tests.swift,\ R175UnifiedAP19Tests.swift,\ R176UnifiedAP20BackupTests.swift,\ R176UnifiedAP20LibraryTests.swift,\ R176UnifiedAP20TransferTests.swift,\ R177D001RenderFailureTests.swift,\ R178D002ScanLastRemoveTests.swift,\ R179D003BookPageMigrationTests.swift /tmp/ipad-uitest-r138/Tests/R174UnifiedAP18Tests.swift /tmp/ipad-uitest-r138/Tests/R175UnifiedAP19Tests.swift /tmp/ipad-uitest-r138/Tests/R176UnifiedAP20BackupTests.swift /tmp/ipad-uitest-r138/Tests/R176UnifiedAP20LibraryTests.swift /tmp/ipad-uitest-r138/Tests/R176UnifiedAP20TransferTests.swift /tmp/ipad-uitest-r138/Tests/R177D001RenderFailureTests.swift /tmp/ipad-uitest-r138/Tests/R178D002ScanLastRemoveTests.swift /tmp/ipad-uitest-r138/Tests/R179D003BookPageMigrationTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+/tmp/ipad-uitest-r138/Tests/R176UnifiedAP20BackupTests.swift:62:13: warning: variable 'cell' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 60 |     }
+ 61 |     private func pickerPick(_ prefix: String) -> XCUIElement {
+ 62 |         var cell = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    |             `- warning: variable 'cell' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 63 |         if !cell.waitForExistence(timeout: 6) {
+ 64 |             let myIpad = app.cells.matching(NSPredicate(format: "label == %@", "我的iPad")).firstMatch
+
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R174UnifiedAP18Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R174UnifiedAP18Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R175UnifiedAP19Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R175UnifiedAP19Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R176UnifiedAP20BackupTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R176UnifiedAP20BackupTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R176UnifiedAP20LibraryTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R176UnifiedAP20LibraryTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R176UnifiedAP20TransferTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R176UnifiedAP20TransferTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R177D001RenderFailureTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R177D001RenderFailureTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R178D002ScanLastRemoveTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R178D002ScanLastRemoveTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R179D003BookPageMigrationTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R179D003BookPageMigrationTests.swift
+
+SwiftCompile normal arm64 Compiling\ R165ProofreadProbeTests.swift,\ R165UnifiedAP09DiscardTests.swift,\ R165UnifiedAP09FailureTests.swift,\ R165UnifiedAP09Tests.swift,\ R166UnifiedAP10Tests.swift,\ R167UnifiedAP11ReaderTests.swift,\ R168UnifiedAP12Tests.swift,\ R169UnifiedAP13RightHandTests.swift /tmp/ipad-uitest-r138/Tests/R165ProofreadProbeTests.swift /tmp/ipad-uitest-r138/Tests/R165UnifiedAP09DiscardTests.swift /tmp/ipad-uitest-r138/Tests/R165UnifiedAP09FailureTests.swift /tmp/ipad-uitest-r138/Tests/R165UnifiedAP09Tests.swift /tmp/ipad-uitest-r138/Tests/R166UnifiedAP10Tests.swift /tmp/ipad-uitest-r138/Tests/R167UnifiedAP11ReaderTests.swift /tmp/ipad-uitest-r138/Tests/R168UnifiedAP12Tests.swift /tmp/ipad-uitest-r138/Tests/R169UnifiedAP13RightHandTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+/tmp/ipad-uitest-r138/Tests/R167UnifiedAP11ReaderTests.swift:252:13: warning: initialization of immutable value 'initialPercent' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+250 |         print("R167 ZOOM initial=\(zoomLabel()) wide=\(zoomButton("按宽").label) sel=\(zoomButton("按宽").isSelected)")
+251 |         XCTAssertTrue(zoomButton("按宽").label.contains("已选") && zoomButton("按宽").isSelected, "fit-width default")
+252 |         let initialPercent = zoomPercent()
+    |             `- warning: initialization of immutable value 'initialPercent' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+253 |         shot("r167-ap11-22-display-options-default")
+254 | 
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R165ProofreadProbeTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R165ProofreadProbeTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R165UnifiedAP09DiscardTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R165UnifiedAP09DiscardTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R165UnifiedAP09FailureTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R165UnifiedAP09FailureTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R165UnifiedAP09Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R165UnifiedAP09Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R166UnifiedAP10Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R166UnifiedAP10Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R167UnifiedAP11ReaderTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R167UnifiedAP11ReaderTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R168UnifiedAP12Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R168UnifiedAP12Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R169UnifiedAP13RightHandTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R169UnifiedAP13RightHandTests.swift
+
+SwiftCompile normal arm64 Compiling\ R203UnifiedAP19Tests.swift,\ R204UnifiedAP20BackupTests.swift,\ R204UnifiedAP20LibraryTests.swift,\ R204UnifiedAP20TransferTests.swift,\ R205UnifiedAP04RecheckTests.swift,\ R206SunoSpeedTests.swift,\ R207SameImagesTests.swift /tmp/ipad-uitest-r138/Tests/R203UnifiedAP19Tests.swift /tmp/ipad-uitest-r138/Tests/R204UnifiedAP20BackupTests.swift /tmp/ipad-uitest-r138/Tests/R204UnifiedAP20LibraryTests.swift /tmp/ipad-uitest-r138/Tests/R204UnifiedAP20TransferTests.swift /tmp/ipad-uitest-r138/Tests/R205UnifiedAP04RecheckTests.swift /tmp/ipad-uitest-r138/Tests/R206SunoSpeedTests.swift /tmp/ipad-uitest-r138/Tests/R207SameImagesTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+/tmp/ipad-uitest-r138/Tests/R204UnifiedAP20BackupTests.swift:62:13: warning: variable 'cell' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 60 |     }
+ 61 |     private func pickerPick(_ prefix: String) -> XCUIElement {
+ 62 |         var cell = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    |             `- warning: variable 'cell' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 63 |         if !cell.waitForExistence(timeout: 6) {
+ 64 |             let myIpad = app.cells.matching(NSPredicate(format: "label == %@", "我的iPad")).firstMatch
+
+/tmp/ipad-uitest-r138/Tests/R205UnifiedAP04RecheckTests.swift:288:13: warning: initialization of immutable value 'card' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+286 |         clearSearchIfAny()
+287 |         typeSearch("扫描原谱")
+288 |         let card = openScannedCardFromSearch(scannedCard)
+    |             `- warning: initialization of immutable value 'card' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+289 |         shot("r205-ap04-23-library-scanned-original-card")
+290 |         print("R205 AP04 library buttons after save=\(buttons("扫描原谱").prefix(6))")
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R203UnifiedAP19Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R203UnifiedAP19Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R204UnifiedAP20BackupTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R204UnifiedAP20BackupTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R204UnifiedAP20LibraryTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R204UnifiedAP20LibraryTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R204UnifiedAP20TransferTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R204UnifiedAP20TransferTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R205UnifiedAP04RecheckTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R205UnifiedAP04RecheckTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R206SunoSpeedTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R206SunoSpeedTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R207SameImagesTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R207SameImagesTests.swift
+
+SwiftCompile normal arm64 Compiling\ R198UnifiedAP14TopBarTests.swift,\ R199UnifiedAP15AudioTests.swift,\ R199UnifiedAP15AutoTurnTests.swift,\ R199UnifiedAP15PlaybackTests.swift,\ R200UnifiedAP16Tests.swift,\ R201UnifiedAP17Tests.swift,\ R202UnifiedAP18Tests.swift /tmp/ipad-uitest-r138/Tests/R198UnifiedAP14TopBarTests.swift /tmp/ipad-uitest-r138/Tests/R199UnifiedAP15AudioTests.swift /tmp/ipad-uitest-r138/Tests/R199UnifiedAP15AutoTurnTests.swift /tmp/ipad-uitest-r138/Tests/R199UnifiedAP15PlaybackTests.swift /tmp/ipad-uitest-r138/Tests/R200UnifiedAP16Tests.swift /tmp/ipad-uitest-r138/Tests/R201UnifiedAP17Tests.swift /tmp/ipad-uitest-r138/Tests/R202UnifiedAP18Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+/tmp/ipad-uitest-r138/Tests/R199UnifiedAP15PlaybackTests.swift:426:13: warning: initialization of immutable value 't0' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+424 |         any("关闭").tap(); settle(0.3)
+425 |         XCTAssertTrue(containing("自动翻页 · ").waitForExistence(timeout: 4), "countdown appears after closing tools")
+426 |         let t0 = Date()
+    |             `- warning: initialization of immutable value 't0' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+427 |         let first = timedPageChange(start: "第 10 / 11 页", limit: 22)
+428 |         print("R145-AUTOTURN first-change seconds=\(String(describing: first)) page=[\(pageText())]")
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R198UnifiedAP14TopBarTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R198UnifiedAP14TopBarTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R199UnifiedAP15AudioTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R199UnifiedAP15AudioTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R199UnifiedAP15AutoTurnTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R199UnifiedAP15AutoTurnTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R199UnifiedAP15PlaybackTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R199UnifiedAP15PlaybackTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R200UnifiedAP16Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R200UnifiedAP16Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R201UnifiedAP17Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R201UnifiedAP17Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R202UnifiedAP18Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R202UnifiedAP18Tests.swift
+
+SwiftCompile normal arm64 Compiling\ R146GateATests.swift,\ R147GateATests.swift,\ R148GateATests.swift,\ R149FinalGateATests.swift,\ R149GateATests.swift,\ R150ExploreTests.swift,\ R150FinalGateATests.swift,\ R151ExploreTests.swift /tmp/ipad-uitest-r138/Tests/R146GateATests.swift /tmp/ipad-uitest-r138/Tests/R147GateATests.swift /tmp/ipad-uitest-r138/Tests/R148GateATests.swift /tmp/ipad-uitest-r138/Tests/R149FinalGateATests.swift /tmp/ipad-uitest-r138/Tests/R149GateATests.swift /tmp/ipad-uitest-r138/Tests/R150ExploreTests.swift /tmp/ipad-uitest-r138/Tests/R150FinalGateATests.swift /tmp/ipad-uitest-r138/Tests/R151ExploreTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R146GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R146GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R147GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R147GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R148GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R148GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R149FinalGateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R149FinalGateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R149GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R149GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R150ExploreTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R150ExploreTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R150FinalGateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R150FinalGateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R151ExploreTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R151ExploreTests.swift
+
+SwiftCompile normal arm64 Compiling\ R180D004FingeringMigrationTests.swift,\ R180D004ProbeTests.swift,\ R181D005ProofreadingTitleTests.swift,\ R182D006SaveFailureTests.swift,\ R183D007LoadFailureCopyTests.swift,\ R184D008OverfullOnsetOpenTests.swift,\ R185D009RestoreProofreadingBytesTests.swift /tmp/ipad-uitest-r138/Tests/R180D004FingeringMigrationTests.swift /tmp/ipad-uitest-r138/Tests/R180D004ProbeTests.swift /tmp/ipad-uitest-r138/Tests/R181D005ProofreadingTitleTests.swift /tmp/ipad-uitest-r138/Tests/R182D006SaveFailureTests.swift /tmp/ipad-uitest-r138/Tests/R183D007LoadFailureCopyTests.swift /tmp/ipad-uitest-r138/Tests/R184D008OverfullOnsetOpenTests.swift /tmp/ipad-uitest-r138/Tests/R185D009RestoreProofreadingBytesTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+/tmp/ipad-uitest-r138/Tests/R185D009RestoreProofreadingBytesTests.swift:33:13: warning: variable 'cell' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+31 | 
+32 |         any("恢复备份").tap(); settle(2)
+33 |         var cell = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "guitar-score-backup.gsbk")).firstMatch
+   |             `- warning: variable 'cell' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+34 |         if !cell.waitForExistence(timeout: 6) {
+35 |             let myIpad = app.cells.matching(NSPredicate(format: "label == %@", "我的iPad")).firstMatch
+
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R180D004FingeringMigrationTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R180D004FingeringMigrationTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R180D004ProbeTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R180D004ProbeTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R181D005ProofreadingTitleTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R181D005ProofreadingTitleTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R182D006SaveFailureTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R182D006SaveFailureTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R183D007LoadFailureCopyTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R183D007LoadFailureCopyTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R184D008OverfullOnsetOpenTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R184D008OverfullOnsetOpenTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R185D009RestoreProofreadingBytesTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R185D009RestoreProofreadingBytesTests.swift
+
+SwiftCompile normal arm64 Compiling\ R138ClosureTests.swift,\ R139S01Tests.swift,\ R140S02Tests.swift,\ R141S03Tests.swift,\ R142GateATests.swift,\ R143GateATests.swift,\ R144GateATests.swift,\ R145GateATests.swift /tmp/ipad-uitest-r138/Tests/R138ClosureTests.swift /tmp/ipad-uitest-r138/Tests/R139S01Tests.swift /tmp/ipad-uitest-r138/Tests/R140S02Tests.swift /tmp/ipad-uitest-r138/Tests/R141S03Tests.swift /tmp/ipad-uitest-r138/Tests/R142GateATests.swift /tmp/ipad-uitest-r138/Tests/R143GateATests.swift /tmp/ipad-uitest-r138/Tests/R144GateATests.swift /tmp/ipad-uitest-r138/Tests/R145GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+/tmp/ipad-uitest-r138/Tests/R138ClosureTests.swift:58:20: warning: immutable value 'w' was never used; consider replacing with '_' or removing it [#NoUsage]
+ 56 |         let more = any("工具")
+ 57 |         print("TOOLBUTTON", more.exists)
+ 58 |         for (label,w) in [("更多",0.0),("工具",0.0)] {
+    |                    `- warning: immutable value 'w' was never used; consider replacing with '_' or removing it [#NoUsage]
+ 59 |             let e = any(label); print("EXISTS \(label) \(e.exists)")
+ 60 |         }
+
+/tmp/ipad-uitest-r138/Tests/R143GateATests.swift:131:13: warning: initialization of immutable value 'initialZoom' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+129 |         XCTAssertFalse(zoomButton("按宽").isSelected, "fit-width deselected after 100%")
+130 |         XCTAssertTrue(containing("按原尺寸显示，还能用下面的加减号调整。").exists, "100% hint")
+131 |         let initialZoom = zoomPercent() ?? -1
+    |             `- warning: initialization of immutable value 'initialZoom' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+132 |         shot("r143-p11-03-zoom-100-selected")
+133 |         closeDisplayOptions()
+
+/tmp/ipad-uitest-r138/Tests/R145GateATests.swift:414:13: warning: initialization of immutable value 't0' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+412 |         any("关闭").tap(); settle(0.3)
+413 |         XCTAssertTrue(containing("自动翻页 · ").waitForExistence(timeout: 4), "countdown appears after closing tools")
+414 |         let t0 = Date()
+    |             `- warning: initialization of immutable value 't0' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+415 |         let first = timedPageChange(start: "第 10 / 11 页", limit: 22)
+416 |         print("R145-AUTOTURN first-change seconds=\(String(describing: first)) page=[\(pageText())]")
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R138ClosureTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R138ClosureTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R139S01Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R139S01Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R140S02Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R140S02Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R141S03Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R141S03Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R142GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R142GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R143GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R143GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R144GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R144GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R145GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R145GateATests.swift
+
+SwiftCompile normal arm64 Compiling\ R151FinalGateATests.swift,\ R152GateATests.swift,\ R153GateATests.swift,\ R154GateATests.swift,\ R155GateATests.swift,\ R157GateATests.swift,\ R158UnifiedAP01Tests.swift,\ R158UnifiedAP02Tests.swift /tmp/ipad-uitest-r138/Tests/R151FinalGateATests.swift /tmp/ipad-uitest-r138/Tests/R152GateATests.swift /tmp/ipad-uitest-r138/Tests/R153GateATests.swift /tmp/ipad-uitest-r138/Tests/R154GateATests.swift /tmp/ipad-uitest-r138/Tests/R155GateATests.swift /tmp/ipad-uitest-r138/Tests/R157GateATests.swift /tmp/ipad-uitest-r138/Tests/R158UnifiedAP01Tests.swift /tmp/ipad-uitest-r138/Tests/R158UnifiedAP02Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+/tmp/ipad-uitest-r138/Tests/R152GateATests.swift:175:13: warning: variable 'cell' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+173 | 
+174 |     private func pickerPick(_ prefix: String) -> XCUIElement {
+175 |         var cell = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    |             `- warning: variable 'cell' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+176 |         if !cell.waitForExistence(timeout: 6) {
+177 |             let myIpad = app.cells.matching(NSPredicate(format: "label == %@", "我的iPad")).firstMatch
+
+/tmp/ipad-uitest-r138/Tests/R152GateATests.swift:192:9: warning: result of call to 'tapRestore()' is unused [#NoUsage]
+190 |         shot("r152-15-fresh-settings-before-restore")
+191 | 
+192 |         tapRestore()
+    |         `- warning: result of call to 'tapRestore()' is unused [#NoUsage]
+193 |         let cancel = app.buttons["取消"].firstMatch
+194 |         XCTAssertTrue(cancel.waitForExistence(timeout: 20), "恢复备份系统选择器的取消")
+
+/tmp/ipad-uitest-r138/Tests/R152GateATests.swift:200:9: warning: result of call to 'tapRestore()' is unused [#NoUsage]
+198 |         shot("r152-17-restore-cancelled")
+199 | 
+200 |         tapRestore()
+    |         `- warning: result of call to 'tapRestore()' is unused [#NoUsage]
+201 |         let badCell = pickerPick("r152-invalid.gsbk")
+202 |         let invalid = containing("这个文件不是有效的备份。")
+
+/tmp/ipad-uitest-r138/Tests/R152GateATests.swift:223:9: warning: result of call to 'tapRestore()' is unused [#NoUsage]
+221 |         launch(["--skip-guide", "--settings"])
+222 |         XCTAssertTrue(any("设置").waitForExistence(timeout: 20), "fresh settings")
+223 |         tapRestore()
+    |         `- warning: result of call to 'tapRestore()' is unused [#NoUsage]
+224 |         _ = pickerPick("guitar-score-backup.gsbk")
+225 |         let receipt = containing("已恢复备份")
+
+/tmp/ipad-uitest-r138/Tests/R152GateATests.swift:314:9: warning: result of call to 'tapRestore()' is unused [#NoUsage]
+312 |         launch(["--skip-guide", "--settings"])
+313 |         XCTAssertTrue(any("设置").waitForExistence(timeout: 20), "fresh settings")
+314 |         tapRestore()
+    |         `- warning: result of call to 'tapRestore()' is unused [#NoUsage]
+315 |         _ = pickerPick("r152-partial.gsbk")
+316 |         let receipt = containing("已恢复备份")
+
+/tmp/ipad-uitest-r138/Tests/R152GateATests.swift:337:9: warning: result of call to 'tapRestore()' is unused [#NoUsage]
+335 |         launch(["--skip-guide", "--settings"])
+336 |         XCTAssertTrue(any("设置").waitForExistence(timeout: 20))
+337 |         tapRestore(); _ = pickerPick("guitar-score-backup.gsbk")
+    |         `- warning: result of call to 'tapRestore()' is unused [#NoUsage]
+338 |         XCTAssertTrue(containing("已恢复备份").waitForExistence(timeout: 150), "第一次恢复有效备份")
+339 |         app.buttons["返回"].firstMatch.tap(); settle(2)
+
+/tmp/ipad-uitest-r138/Tests/R152GateATests.swift:354:9: warning: result of call to 'tapRestore()' is unused [#NoUsage]
+352 |         // 不带备份的新内容：再恢复同一份备份。备份只带第 5 页书签，第 6 页是本机多出来的。
+353 |         launch(["--skip-guide", "--settings"])
+354 |         tapRestore(); _ = pickerPick("guitar-score-backup.gsbk")
+    |         `- warning: result of call to 'tapRestore()' is unused [#NoUsage]
+355 |         XCTAssertTrue(containing("已恢复备份").waitForExistence(timeout: 150), "第二次恢复有效备份")
+356 |         app.buttons["返回"].firstMatch.tap(); settle(2)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R151FinalGateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R151FinalGateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R152GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R152GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R153GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R153GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R154GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R154GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R155GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R155GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R157GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R157GateATests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R158UnifiedAP01Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R158UnifiedAP01Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R158UnifiedAP02Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R158UnifiedAP02Tests.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for R138UITests (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriver\ Compilation\ Requirements R138UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name R138UITests -Onone @/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-Swift.h -working-directory /tmp/ipad-uitest-r138 -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling R180D004FingeringMigrationTests.swift, R180D004ProbeTests.swift, R181D005ProofreadingTitleTests.swift, R182D006SaveFailureTests.swift, R183D007LoadFailureCopyTests.swift, R184D008OverfullOnsetOpenTests.swift, R185D009RestoreProofreadingBytesTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 Compiling\ R159ExploreTests.swift,\ R159UnifiedAP05Tests.swift,\ R160UnifiedAP03Tests.swift,\ R161UnifiedAP04Tests.swift,\ R162UnifiedAP06Tests.swift,\ R163UnifiedAP07Tests.swift,\ R164UnifiedAP08Tests.swift,\ R165ProofreadExploreTests.swift /tmp/ipad-uitest-r138/Tests/R159ExploreTests.swift /tmp/ipad-uitest-r138/Tests/R159UnifiedAP05Tests.swift /tmp/ipad-uitest-r138/Tests/R160UnifiedAP03Tests.swift /tmp/ipad-uitest-r138/Tests/R161UnifiedAP04Tests.swift /tmp/ipad-uitest-r138/Tests/R162UnifiedAP06Tests.swift /tmp/ipad-uitest-r138/Tests/R163UnifiedAP07Tests.swift /tmp/ipad-uitest-r138/Tests/R164UnifiedAP08Tests.swift /tmp/ipad-uitest-r138/Tests/R165ProofreadExploreTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R159ExploreTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R159ExploreTests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R159UnifiedAP05Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R159UnifiedAP05Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R160UnifiedAP03Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R160UnifiedAP03Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R161UnifiedAP04Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R161UnifiedAP04Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R162UnifiedAP06Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R162UnifiedAP06Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R163UnifiedAP07Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R163UnifiedAP07Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R164UnifiedAP08Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R164UnifiedAP08Tests.swift
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R165ProofreadExploreTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R165ProofreadExploreTests.swift
+
+/tmp/ipad-uitest-r138/Tests/R161UnifiedAP04Tests.swift:274:13: warning: initialization of immutable value 'card' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+272 |         clearSearchIfAny()
+273 |         typeSearch("扫描原谱")
+274 |         let card = openScannedCardFromSearch(scannedCard)
+    |             `- warning: initialization of immutable value 'card' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+275 |         shot("r161-ap04-23-library-scanned-original-card")
+276 |         print("R161 AP04 library buttons after save=\(buttons("扫描原谱").prefix(6))")
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+SwiftMergeGeneratedHeaders /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources/R138UITests-Swift.h /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-Swift.h (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-swiftHeaderTool -arch arm64 /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-Swift.h -o /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources/R138UITests-Swift.h
+
+SwiftDriverJobDiscovery normal arm64 Compiling R186D010MissingBookFileTests.swift, R189UnifiedAP05MissingTests.swift, R190UnifiedAP06Tests.swift, R191UnifiedAP07Tests.swift, R192UnifiedAP08Tests.swift, R193UnifiedAP09DiscardTests.swift, R193UnifiedAP09FailureTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftdoc (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftdoc /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.abi.json (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.abi.json /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftsourceinfo (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftsourceinfo /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling R203UnifiedAP19Tests.swift, R204UnifiedAP20BackupTests.swift, R204UnifiedAP20LibraryTests.swift, R204UnifiedAP20TransferTests.swift, R205UnifiedAP04RecheckTests.swift, R206SunoSpeedTests.swift, R207SameImagesTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriverJobDiscovery normal arm64 Compiling R165ProofreadProbeTests.swift, R165UnifiedAP09DiscardTests.swift, R165UnifiedAP09FailureTests.swift, R165UnifiedAP09Tests.swift, R166UnifiedAP10Tests.swift, R167UnifiedAP11ReaderTests.swift, R168UnifiedAP12Tests.swift, R169UnifiedAP13RightHandTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriverJobDiscovery normal arm64 Compiling R174UnifiedAP18Tests.swift, R175UnifiedAP19Tests.swift, R176UnifiedAP20BackupTests.swift, R176UnifiedAP20LibraryTests.swift, R176UnifiedAP20TransferTests.swift, R177D001RenderFailureTests.swift, R178D002ScanLastRemoveTests.swift, R179D003BookPageMigrationTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriverJobDiscovery normal arm64 Compiling R193UnifiedAP09Tests.swift, R194UnifiedAP10Tests.swift, R195UnifiedAP11ReaderTests.swift, R196UnifiedAP12Tests.swift, R197UnifiedAP13RightHandTests.swift, R197UnifiedAP13Tests.swift, R198UnifiedAP14LongPressTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriverJobDiscovery normal arm64 Compiling HostApp.swift (in target 'UITestHost' from project 'IPadUITestR138')
+
+SwiftDriver\ Compilation UITestHost normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITestHost -Onone @/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h -working-directory /tmp/ipad-uitest-r138 -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib normal (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F/tmp/gs-first-audit-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -filelist /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.LinkFileList -install_name @rpath/UITestHost.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib
+
+ConstructStubExecutorLinkFileList /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-ExecutorLinkFileList-normal-arm64.txt (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    construct-stub-executor-link-file-list /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'UITestHost' from project 'IPadUITestR138')
+
+SwiftDriverJobDiscovery normal arm64 Compiling R138ClosureTests.swift, R139S01Tests.swift, R140S02Tests.swift, R141S03Tests.swift, R142GateATests.swift, R143GateATests.swift, R144GateATests.swift, R145GateATests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+Ld /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost normal (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost-ExecutorLinkFileList-normal-arm64.txt /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib -o /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost
+
+CopySwiftLibs /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Frameworks --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/PlugIns --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/SystemExtensions --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name UITestHost --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.guitarscore.uitesthost.r137 --output /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app --target-triple arm64-apple-ios18.0-simulator --binary-file /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost --dependency-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_dependency_info.dat --stringsdata-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList --metadata-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyMetadataFileList --static-metadata-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-22 20:17:50.176 appintentsmetadataprocessor[44242:11654458] Starting App Intents metadata extraction
+2026-12-22 20:17:50.182 appintentsmetadataprocessor[44242:11654458] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Info.plist --temp-dir-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/ssu --bundle-id com.guitarscore.uitesthost.r137 --product-path /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app --extracted-metadata-path /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Metadata.appintents --metadata-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyMetadataFileList --source-file /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Info.plist --archive-ssu-assets
+2026-12-22 20:17:50.206 appintentsnltrainingprocessor[44243:11654464] Parsing options for appintentsnltrainingprocessor
+2026-12-22 20:17:50.206 appintentsnltrainingprocessor[44243:11654464] Starting AppIntents SSU YAML Generation
+2026-12-22 20:17:50.209 appintentsnltrainingprocessor[44243:11654464] No AppShortcuts found - Skipping.
+
+SwiftDriverJobDiscovery normal arm64 Compiling R151FinalGateATests.swift, R152GateATests.swift, R153GateATests.swift, R154GateATests.swift, R155GateATests.swift, R157GateATests.swift, R158UnifiedAP01Tests.swift, R158UnifiedAP02Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriverJobDiscovery normal arm64 Compiling R198UnifiedAP14TopBarTests.swift, R199UnifiedAP15AudioTests.swift, R199UnifiedAP15AutoTurnTests.swift, R199UnifiedAP15PlaybackTests.swift, R200UnifiedAP16Tests.swift, R201UnifiedAP17Tests.swift, R202UnifiedAP18Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+RegisterExecutionPolicyException /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-RegisterExecutionPolicyException /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app
+
+Validate /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-validationUtility /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /usr/bin/touch -c /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/UITestHost.app
+
+ProcessInfoPlistFile /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Info.plist /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/empty-R138UITests.plist (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-infoPlistUtility /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/empty-R138UITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Info.plist
+
+SwiftDriverJobDiscovery normal arm64 Compiling R169UnifiedAP13Tests.swift, R170UnifiedAP14LongPressTests.swift, R170UnifiedAP14TopBarTests.swift, R171UnifiedAP15AudioTests.swift, R171UnifiedAP15AutoTurnTests.swift, R171UnifiedAP15PlaybackTests.swift, R172UnifiedAP16ProbeTests.swift, R173UnifiedAP17Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriverJobDiscovery normal arm64 Compiling R146GateATests.swift, R147GateATests.swift, R148GateATests.swift, R149FinalGateATests.swift, R149GateATests.swift, R150ExploreTests.swift, R150FinalGateATests.swift, R151ExploreTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriverJobDiscovery normal arm64 Compiling R159ExploreTests.swift, R159UnifiedAP05Tests.swift, R160UnifiedAP03Tests.swift, R161UnifiedAP04Tests.swift, R162UnifiedAP06Tests.swift, R163UnifiedAP07Tests.swift, R164UnifiedAP08Tests.swift, R165ProofreadExploreTests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriver\ Compilation R138UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name R138UITests -Onone @/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-Swift.h -working-directory /tmp/ipad-uitest-r138 -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/R138UITests normal (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/gs-first-audit-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/R138UITests
+
+CopySwiftLibs /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/R138UITests --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Frameworks --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/PlugIns --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/SystemExtensions --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name R138UITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.guitarscore.uitest.r137 --output /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/R138UITests --dependency-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_dependency_info.dat --stringsdata-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList --metadata-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.DependencyMetadataFileList --static-metadata-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-22 20:17:50.887 appintentsmetadataprocessor[44250:11654523] Starting App Intents metadata extraction
+2026-12-22 20:17:50.888 appintentsmetadataprocessor[44250:11654523] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Info.plist --temp-dir-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/ssu --bundle-id com.guitarscore.uitest.r137 --product-path /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest --extracted-metadata-path /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Metadata.appintents --metadata-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.DependencyMetadataFileList --source-file /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Info.plist --archive-ssu-assets
+2026-12-22 20:17:50.904 appintentsnltrainingprocessor[44251:11654524] Parsing options for appintentsnltrainingprocessor
+2026-12-22 20:17:50.904 appintentsnltrainingprocessor[44251:11654524] Starting AppIntents SSU YAML Generation
+2026-12-22 20:17:50.904 appintentsnltrainingprocessor[44251:11654524] No AppShortcuts found - Skipping.
+
+CopyPlistFile /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/Info.plist /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME R138UITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.guitarscore.uitest.r137.xctrunner --macro-expansion TESTPRODUCTNAME R138UITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.guitarscore.uitest.r137 --copy-value UIDeviceFamily /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Info.plist --outdir /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app -- /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+MkDir /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /bin/mkdir -p /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app
+
+CopyAndPreserveArchs /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/R138UITests-Runner (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/R138UITests-Runner -extract arm64
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PkgInfo /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app
+
+RegisterExecutionPolicyException /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-RegisterExecutionPolicyException /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest
+
+Touch /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /usr/bin/touch -c /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+2026-12-22 20:17:52.418052+0800 R138UITests-Runner[44257:11654763] [Default] Running tests...
+2026-12-22 20:17:52.455055+0800 R138UITests-Runner[44257:11654763] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+objc[44257]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1061f8310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106270398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 20:17:53.991.
+Test Suite 'R138UITests.xctest' started at 2026-12-22 20:17:53.992.
+Test Suite 'R158UnifiedAP01Tests' started at 2026-12-22 20:17:53.992.
+Test Case '-[R138UITests.R158UnifiedAP01Tests testR158AP01FirstRunStartAddMenuHelpAndPersistence]' started.
+    t =     0.00s Start Test at 2026-12-22 20:17:53.993
+    t =     0.20s Set Up
+    t =     0.20s Terminate com.guitarscore.app:0
+    t =     1.20s Setting device orientation to Portrait
+    t =     1.22s     Device orientation changed to Portrait
+    t =     1.24s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.25s     Wait for com.apple.springboard to idle
+    t =     1.27s Open com.guitarscore.app
+    t =     1.27s     Launch com.guitarscore.app
+    t =     1.40s         Setting up automation session
+    t =     1.96s         Wait for com.guitarscore.app to idle
+    t =     4.13s Wait for com.guitarscore.app to become Running Foreground
+    t =     6.14s Waiting 8.0s for Any (First Match) to exist
+    t =     7.17s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     7.17s         Checking existence of `Any (First Match)`
+    t =     7.20s Checking existence of `Any (First Match)`
+    t =     7.21s Checking existence of `Any (First Match)`
+    t =     7.22s Checking existence of `Any (First Match)`
+    t =     7.22s Checking existence of `Any (First Match)`
+    t =     7.36s Added attachment named 'r158-ap01-01-first-run-welcome'
+    t =     7.37s Requesting snapshot of accessibility hierarchy for app with pid 44323
+    t =     7.43s Requesting snapshot of accessibility hierarchy for app with pid 44323
+TREE-r158-ap01-welcome-BEGIN
+Attributes: Application, 0x10367f340, pid: 44323, label: '吉他谱务'
+ →Application, 0x10367f340, pid: 44323, label: '吉他谱务'
+                      StaticText, 0x112c043c0, {{24.0, 43.0}, {111.5, 33.5}}, label: '上手速览'
+                      Button, 0x112c04500, {{948.0, 35.5}, {60.0, 47.5}}, label: '跳过'
+                        StaticText, 0x112c04780, {{160.0, 83.0}, {462.0, 18.0}}, label: '看谱时控件默认收起。记住下面几种手势，就能从第一页读到下一页。'
+                        StaticText, 0x112c04a00, {{178.0, 129.0}, {52.0, 15.5}}, label: '看谱手势'
+                        StaticText, 0x112c04b40, {{178.0, 156.5}, {68.0, 20.5}}, label: '轻点中间'
+                        StaticText, 0x112c04c80, {{178.0, 179.0}, {219.5, 15.5}}, label: '显示或收起顶栏、底部页码与播放键。'
+                        StaticText, 0x112c04dc0, {{178.0, 206.5}, {101.5, 20.5}}, label: '点按左右两侧'
+                        StaticText, 0x112c04f00, {{178.0, 229.0}, {207.0, 15.5}}, label: '点左边回上一页，点右边翻下一页。'
+                        StaticText, 0x112c05040, {{178.0, 256.5}, {68.0, 20.5}}, label: '左右轻扫'
+                        StaticText, 0x112c05180, {{178.0, 279.0}, {232.5, 15.5}}, label: '同样翻页。放大后，横滑用来移动谱面。'
+                        StaticText, 0x112c052c0, {{178.0, 306.5}, {68.0, 20.5}}, label: '双击中间'
+                        StaticText, 0x112c05400, {{178.0, 329.0}, {258.5, 15.5}}, label: '打开显示选项：缩放、指法标注、半页翻页。'
+                        StaticText, 0x112c05540, {{178.0, 356.5}, {68.0, 20.5}}, label: '长按谱面'
+                        StaticText, 0x112c05680, {{178.0, 379.0}, {90.5, 15.5}}, label: '进入手写批注。'
+                        StaticText, 0x112c05900, {{178.0, 434.5}, {65.0, 15.5}}, label: '哪里找功能'
+                        StaticText, 0x112c05a40, {{178.0, 462.0}, {210.5, 20.5}}, label: '顶栏最右的「•••」（工具）'
+                        StaticText, 0x112c05b80, {{178.0, 484.5}, {529.5, 15.5}}, label: '演奏模式、指法编辑、实时校准、播放速度、循环、自动翻页、伴奏音频、调音器、节拍器。'
+                        StaticText, 0x112c05cc0, {{178.0, 512.0}, {152.0, 20.5}}, label: '翻页踏板或外接键盘'
+                        StaticText, 0x112c05e00, {{178.0, 534.5}, {288.0, 15.5}}, label: 'PageDown 或 → 下一页，PageUp 或 ← 上一页。'
+                        StaticText, 0x112c05f40, {{178.0, 562.0}, {140.0, 20.5}}, label: '曲库的「＋ 添加」'
+                        StaticText, 0x112c06080, {{178.0, 584.5}, {300.0, 15.5}}, label: '识别导入、导入 MusicXML、导入原谱、扫描原谱。'
+                        StaticText, 0x112c061c0, {{160.0, 626.0}, {232.5, 14.5}}, label: '以后可以在「设置 → 操作说明」再看一遍。'
+                        StaticText, 0x112c06300, {{160.0, 642.5}, {291.5, 14.5}}, label: '看谱时，也可以在顶栏的「•••」里打开「操作说明」。'
+                      Button, 0x112c06440, {{386.0, 1290.5}, {260.0, 48.5}}, label: '开始使用'
+ →Application, 0x10367f340, pid: 44323, label: '吉他谱务'
+    Application, 0x112c06940, pid: 44323, label: '吉他谱务'
+TREE-r158-ap01-welcome-END
+    t =     7.45s Tap Any (First Match)
+    t =     7.45s     Wait for com.guitarscore.app to idle
+    t =     7.45s     Find the Any (First Match)
+    t =     7.46s     Check for interrupting elements affecting "开始使用" Button
+    t =     7.47s         Wait for com.apple.springboard to idle
+    t =     7.51s     Synthesize event
+    t =     7.92s     Wait for com.guitarscore.app to idle
+    t =     9.92s Waiting 10.0s for Any (First Match) to exist
+    t =    10.96s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    10.96s         Checking existence of `Any (First Match)`
+    t =    10.99s Checking existence of `Any (First Match)`
+    t =    11.00s Waiting 5.0s for Any (First Match) to exist
+    t =    12.03s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    12.03s         Checking existence of `Any (First Match)`
+    t =    12.04s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "还没有"'
+    t =    12.05s Find the Any (Element at index 0)
+R158 AP01 empty=["还没有指法谱。点右上角「＋ 添加」扫描或导入一份乐谱。"]
+    t =    12.18s Added attachment named 'r158-ap01-02-empty-library'
+    t =    12.18s Requesting snapshot of accessibility hierarchy for app with pid 44323
+    t =    12.22s Requesting snapshot of accessibility hierarchy for app with pid 44323
+TREE-r158-ap01-empty-BEGIN
+Attributes: Application, 0x112e0d900, pid: 44323, label: '吉他谱务'
+ →Application, 0x112e0d900, pid: 44323, label: '吉他谱务'
+                      StaticText, 0x112e0e800, {{638.0, 126.0}, {103.5, 15.5}}, label: '搜索标题或作曲家'
+                      StaticText, 0x112e0ea80, {{28.0, 56.0}, {60.0, 36.0}}, label: '曲库'
+                      Button, 0x112e0ebc0, {{730.0, 50.0}, {46.0, 48.0}}, label: '调音器'
+                      Button, 0x112e0ed00, {{776.0, 50.0}, {46.0, 48.0}}, label: '节拍器'
+                      Button, 0x112e0ee40, {{822.0, 50.0}, {46.0, 48.0}}, label: '曲目单'
+                      Button, 0x112e0ef80, {{868.0, 50.0}, {48.0, 48.0}}, label: '设置'
+                      Button, 0x112e0f0c0, {{924.0, 50.0}, {80.0, 48.0}}, label: '添加'
+                        StaticText, 0x112e0f200, {{962.0, 66.0}, {28.0, 16.5}}, label: '添加'
+                      Button, 0x112e0f340, {{28.0, 110.5}, {56.0, 48.0}}, label: '全部', Selected
+                      Button, 0x112e0f480, {{92.0, 110.5}, {69.0, 48.0}}, label: '指法谱'
+                      Button, 0x112e0f5c0, {{169.0, 110.5}, {56.0, 48.0}}, label: '原谱'
+                      Button, 0x112e0fac0, {{906.0, 110.0}, {48.0, 48.0}}, label: '排序（当前：标题）'
+                      Button, 0x112e0fc00, {{958.0, 110.0}, {48.0, 48.0}}, label: '显示方式（当前：网格）'
+                        StaticText, 0x112e0fe80, {{30.0, 182.0}, {365.5, 16.5}}, label: '还没有指法谱。点右上角「＋ 添加」扫描或导入一份乐谱。'
+ →Application, 0x112e0d900, pid: 44323, label: '吉他谱务'
+    Application, 0x112e683c0, pid: 44323, label: '吉他谱务'
+TREE-r158-ap01-empty-END
+    t =    12.23s Tap Any (First Match)
+    t =    12.23s     Wait for com.guitarscore.app to idle
+    t =    12.24s     Find the Any (First Match)
+    t =    12.24s     Check for interrupting elements affecting "添加" Button
+    t =    12.25s         Wait for com.apple.springboard to idle
+    t =    12.27s     Synthesize event
+    t =    12.56s     Wait for com.guitarscore.app to idle
+    t =    13.57s Waiting 5.0s for Any (First Match) to exist
+    t =    14.60s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    14.60s         Checking existence of `Any (First Match)`
+    t =    14.63s Waiting 5.0s for Any (First Match) to exist
+    t =    15.66s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    15.67s         Checking existence of `Any (First Match)`
+    t =    15.68s Waiting 5.0s for Any (First Match) to exist
+    t =    16.72s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    16.72s         Checking existence of `Any (First Match)`
+    t =    16.74s Waiting 5.0s for Any (First Match) to exist
+    t =    17.77s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    17.77s         Checking existence of `Any (First Match)`
+    t =    17.92s Added attachment named 'r158-ap01-03-add-menu'
+    t =    17.93s Requesting snapshot of accessibility hierarchy for app with pid 44323
+    t =    17.99s Requesting snapshot of accessibility hierarchy for app with pid 44323
+TREE-r158-ap01-addmenu-BEGIN
+Attributes: Application, 0x112e683c0, pid: 44323, label: '吉他谱务'
+ →Application, 0x112e683c0, pid: 44323, label: '吉他谱务'
+                      StaticText, 0x112e69180, {{638.0, 126.0}, {103.5, 15.5}}, label: '搜索标题或作曲家'
+                      StaticText, 0x112e6a6c0, {{28.0, 56.0}, {60.0, 36.0}}, label: '曲库'
+                      Button, 0x112e6a580, {{730.0, 50.0}, {46.0, 48.0}}, label: '调音器'
+                      Button, 0x112e6a300, {{776.0, 50.0}, {46.0, 48.0}}, label: '节拍器'
+                      Button, 0x112e6a440, {{822.0, 50.0}, {46.0, 48.0}}, label: '曲目单'
+                      Button, 0x112e6a1c0, {{868.0, 50.0}, {48.0, 48.0}}, label: '设置'
+                      Button, 0x112e6a080, {{924.0, 50.0}, {80.0, 48.0}}, label: '添加'
+                        StaticText, 0x112e69f40, {{962.0, 66.0}, {28.0, 16.5}}, label: '添加'
+                      Button, 0x112e69e00, {{28.0, 110.5}, {56.0, 48.0}}, label: '全部', Selected
+                      Button, 0x112e69b80, {{92.0, 110.5}, {69.0, 48.0}}, label: '指法谱'
+                      Button, 0x112e69cc0, {{169.0, 110.5}, {56.0, 48.0}}, label: '原谱'
+                      Button, 0x112e69680, {{906.0, 110.0}, {48.0, 48.0}}, label: '排序（当前：标题）'
+                      Button, 0x112e69540, {{958.0, 110.0}, {48.0, 48.0}}, label: '显示方式（当前：网格）'
+                        StaticText, 0x112e692c0, {{30.0, 182.0}, {365.5, 16.5}}, label: '还没有指法谱。点右上角「＋ 添加」扫描或导入一份乐谱。'
+                      StaticText, 0x112e68c80, {{326.0, 483.5}, {38.0, 22.5}}, label: '添加'
+                      StaticText, 0x112e6ae40, {{326.0, 510.0}, {181.0, 15.5}}, label: '选一种方式，把乐谱加入曲库。'
+                      StaticText, 0x112e6af80, {{338.0, 541.5}, {60.0, 14.5}}, label: '生成指法谱'
+                      Button, 0x112e6b0c0, {{326.0, 558.0}, {380.0, 61.5}}, label: '识别导入（文件 / 相册 / 相机）, 识别谱面并生成指法谱，先校对再保存。'
+                        StaticText, 0x112e6b200, {{338.0, 571.0}, {356.0, 19.0}}, label: '识别导入（文件 / 相册 / 相机）'
+                        StaticText, 0x112e6b340, {{338.0, 592.0}, {215.0, 14.5}}, label: '识别谱面并生成指法谱，先校对再保存。'
+                      Button, 0x112e6b480, {{326.0, 623.5}, {380.0, 61.5}}, label: '导入 MusicXML…, 导入其他打谱软件导出的 MusicXML 乐谱。'
+                        StaticText, 0x112e6b5c0, {{338.0, 636.5}, {356.0, 19.0}}, label: '导入 MusicXML…'
+                        StaticText, 0x112e6b700, {{338.0, 657.5}, {232.5, 14.5}}, label: '导入其他打谱软件导出的 MusicXML 乐谱。'
+                      StaticText, 0x112e6b840, {{338.0, 701.0}, {48.0, 14.5}}, label: '保存原谱'
+                      Button, 0x112e6b980, {{326.0, 717.5}, {380.0, 61.5}}, label: '导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。'
+                        StaticText, 0x112e6bac0, {{338.0, 730.5}, {356.0, 19.0}}, label: '导入原谱（PDF / 图片）…'
+                        StaticText, 0x112e6bc00, {{338.0, 751.5}, {304.5, 14.5}}, label: '原样保存已有 PDF 或图片，可按页查看，不生成指法谱。'
+                      Button, 0x112e6bd40, {{326.0, 783.0}, {380.0, 61.5}}, label: '扫描原谱…, 拍照或从相册选一张或多张，自动裁边后保存为原谱。'
+                        StaticText, 0x112e6be80, {{338.0, 796.0}, {356.0, 19.0}}, label: '扫描原谱…'
+                        StaticText, 0x112c06580, {{338.0, 817.0}, {286.5, 14.5}}, label: '拍照或从相册选一张或多张，自动裁边后保存为原谱。'
+                      Button, 0x112c066c0, {{326.0, 848.5}, {380.0, 48.0}}, label: '取消'
+ →Application, 0x112e683c0, pid: 44323, label: '吉他谱务'
+    Application, 0x112c06440, pid: 44323, label: '吉他谱务'
+TREE-r158-ap01-addmenu-END
+    t =    18.01s Waiting 4.0s for Any (First Match) to exist
+    t =    19.04s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    19.05s         Checking existence of `Any (First Match)`
+    t =    19.06s Tap Any (First Match)
+    t =    19.06s     Wait for com.guitarscore.app to idle
+    t =    19.06s     Find the Any (First Match)
+    t =    19.07s     Check for interrupting elements affecting "取消" Button
+    t =    19.09s         Wait for com.apple.springboard to idle
+    t =    19.11s     Synthesize event
+    t =    19.43s     Wait for com.guitarscore.app to idle
+    t =    20.50s Waiting 5.0s for Any (First Match) to exist
+    t =    21.54s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    21.54s         Checking existence of `Any (First Match)`
+    t =    21.57s Terminate com.guitarscore.app:44323
+    t =    23.61s Open com.guitarscore.app
+    t =    23.61s     Launch com.guitarscore.app
+    t =    23.72s         Setting up automation session
+    t =    24.19s         Wait for com.guitarscore.app to idle
+    t =    25.38s Wait for com.guitarscore.app to become Running Foreground
+    t =    27.39s Checking existence of `Any (First Match)`
+    t =    27.41s Waiting 10.0s for Any (First Match) to exist
+    t =    28.45s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    28.45s         Checking existence of `Any (First Match)`
+    t =    28.46s Waiting 5.0s for Any (First Match) to exist
+    t =    29.51s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    29.51s         Checking existence of `Any (First Match)`
+    t =    29.66s Added attachment named 'r158-ap01-04-relaunch-empty'
+    t =    29.66s Requesting snapshot of accessibility hierarchy for app with pid 44862
+    t =    29.72s Requesting snapshot of accessibility hierarchy for app with pid 44862
+TREE-r158-ap01-relaunch-BEGIN
+Attributes: Application, 0x112e0f0c0, pid: 44862, label: '吉他谱务'
+ →Application, 0x112e0f0c0, pid: 44862, label: '吉他谱务'
+                      StaticText, 0x112e0e6c0, {{638.0, 126.0}, {103.5, 15.5}}, label: '搜索标题或作曲家'
+                      StaticText, 0x112e0e440, {{28.0, 56.0}, {60.0, 36.0}}, label: '曲库'
+                      Button, 0x112e0e080, {{730.0, 50.0}, {46.0, 48.0}}, label: '调音器'
+                      Button, 0x112e0de00, {{776.0, 50.0}, {46.0, 48.0}}, label: '节拍器'
+                      Button, 0x112e0dcc0, {{822.0, 50.0}, {46.0, 48.0}}, label: '曲目单'
+                      Button, 0x112e0db80, {{868.0, 50.0}, {48.0, 48.0}}, label: '设置'
+                      Button, 0x112e0da40, {{924.0, 50.0}, {80.0, 48.0}}, label: '添加'
+                        StaticText, 0x112e0d900, {{962.0, 66.0}, {28.0, 16.5}}, label: '添加'
+                      Button, 0x112e0ef80, {{28.0, 110.5}, {56.0, 48.0}}, label: '全部', Selected
+                      Button, 0x112e0ee40, {{92.0, 110.5}, {69.0, 48.0}}, label: '指法谱'
+                      Button, 0x112e0ed00, {{169.0, 110.5}, {56.0, 48.0}}, label: '原谱'
+                      Button, 0x112e0e800, {{906.0, 110.0}, {48.0, 48.0}}, label: '排序（当前：标题）'
+                      Button, 0x112e0e300, {{958.0, 110.0}, {48.0, 48.0}}, label: '显示方式（当前：网格）'
+                        StaticText, 0x112e68280, {{30.0, 182.0}, {365.5, 16.5}}, label: '还没有指法谱。点右上角「＋ 添加」扫描或导入一份乐谱。'
+ →Application, 0x112e0f0c0, pid: 44862, label: '吉他谱务'
+    Application, 0x112c06800, pid: 44862, label: '吉他谱务'
+TREE-r158-ap01-relaunch-END
+    t =    29.73s Tap Any (First Match)
+    t =    29.73s     Wait for com.guitarscore.app to idle
+    t =    29.73s     Find the Any (First Match)
+    t =    29.74s     Check for interrupting elements affecting "设置" Button
+    t =    29.75s         Wait for com.apple.springboard to idle
+    t =    29.78s     Synthesize event
+    t =    30.07s     Wait for com.guitarscore.app to idle
+    t =    32.07s Checking existence of `Any (First Match)`
+    t =    32.11s Find the Any (First Match)
+    t =    32.13s Checking existence of `"操作说明, 查看 ›, 看谱手势、翻页踏板与常用入口速览" Button`
+    t =    32.13s Find the "操作说明, 查看 ›, 看谱手势、翻页踏板与常用入口速览" Button
+R158 AP01 settings help=操作说明, 查看 ›, 看谱手势、翻页踏板与常用入口速览
+    t =    32.26s Added attachment named 'r158-ap01-05-settings-help-entry'
+    t =    32.26s Tap "操作说明, 查看 ›, 看谱手势、翻页踏板与常用入口速览" Button
+    t =    32.26s     Wait for com.guitarscore.app to idle
+    t =    32.26s     Find the "操作说明, 查看 ›, 看谱手势、翻页踏板与常用入口速览" Button
+    t =    32.27s     Check for interrupting elements affecting "操作说明, 查看 ›, 看谱手势、翻页踏板与常用入口速览" Button
+    t =    32.28s         Wait for com.apple.springboard to idle
+    t =    32.32s     Synthesize event
+    t =    32.62s     Wait for com.guitarscore.app to idle
+    t =    34.63s Waiting 6.0s for Any (First Match) to exist
+    t =    35.67s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    35.68s         Checking existence of `Any (First Match)`
+    t =    35.70s Checking existence of `Any (First Match)`
+    t =    35.71s Checking existence of `Any (First Match)`
+    t =    35.84s Added attachment named 'r158-ap01-06-help-revisited'
+    t =    35.84s Requesting snapshot of accessibility hierarchy for app with pid 44862
+    t =    35.90s Requesting snapshot of accessibility hierarchy for app with pid 44862
+TREE-r158-ap01-help-BEGIN
+Attributes: Application, 0x112e68c80, pid: 44862, label: '吉他谱务'
+ →Application, 0x112e68c80, pid: 44862, label: '吉他谱务'
+                      Button, 0x112e68dc0, {{8.0, 36.0}, {48.0, 48.0}}, label: '返回'
+                      StaticText, 0x112e69400, {{54.0, 43.5}, {111.5, 33.5}}, label: '上手速览'
+                        StaticText, 0x112e69540, {{160.0, 84.0}, {462.0, 18.0}}, label: '看谱时控件默认收起。记住下面几种手势，就能从第一页读到下一页。'
+                        StaticText, 0x112e69900, {{178.0, 130.0}, {52.0, 15.5}}, label: '看谱手势'
+                        StaticText, 0x112e697c0, {{178.0, 157.5}, {68.0, 20.5}}, label: '轻点中间'
+                        StaticText, 0x112e69a40, {{178.0, 180.0}, {219.5, 15.5}}, label: '显示或收起顶栏、底部页码与播放键。'
+                        StaticText, 0x112e69cc0, {{178.0, 207.5}, {101.5, 20.5}}, label: '点按左右两侧'
+                        StaticText, 0x112e69b80, {{178.0, 230.0}, {207.0, 15.5}}, label: '点左边回上一页，点右边翻下一页。'
+                        StaticText, 0x112e69e00, {{178.0, 257.5}, {68.0, 20.5}}, label: '左右轻扫'
+                        StaticText, 0x112e6a080, {{178.0, 280.0}, {232.5, 15.5}}, label: '同样翻页。放大后，横滑用来移动谱面。'
+                        StaticText, 0x112e69f40, {{178.0, 307.5}, {68.0, 20.5}}, label: '双击中间'
+                        StaticText, 0x112e6a1c0, {{178.0, 330.0}, {258.5, 15.5}}, label: '打开显示选项：缩放、指法标注、半页翻页。'
+                        StaticText, 0x112e6a440, {{178.0, 357.5}, {68.0, 20.5}}, label: '长按谱面'
+                        StaticText, 0x112e6a300, {{178.0, 380.0}, {90.5, 15.5}}, label: '进入手写批注。'
+                        StaticText, 0x112e6a6c0, {{178.0, 435.5}, {65.0, 15.5}}, label: '哪里找功能'
+                        StaticText, 0x112e6a940, {{178.0, 463.0}, {210.5, 20.5}}, label: '顶栏最右的「•••」（工具）'
+                        StaticText, 0x112e6a800, {{178.0, 485.5}, {529.5, 15.5}}, label: '演奏模式、指法编辑、实时校准、播放速度、循环、自动翻页、伴奏音频、调音器、节拍器。'
+                        StaticText, 0x112e69180, {{178.0, 513.0}, {152.0, 20.5}}, label: '翻页踏板或外接键盘'
+                        StaticText, 0x112e68a00, {{178.0, 535.5}, {288.0, 15.5}}, label: 'PageDown 或 → 下一页，PageUp 或 ← 上一页。'
+                        StaticText, 0x112e688c0, {{178.0, 563.0}, {140.0, 20.5}}, label: '曲库的「＋ 添加」'
+                        StaticText, 0x112c06800, {{178.0, 585.5}, {300.0, 15.5}}, label: '识别导入、导入 MusicXML、导入原谱、扫描原谱。'
+                        StaticText, 0x112c05cc0, {{160.0, 627.0}, {232.5, 14.5}}, label: '以后可以在「设置 → 操作说明」再看一遍。'
+                        StaticText, 0x112c04000, {{160.0, 643.5}, {291.5, 14.5}}, label: '看谱时，也可以在顶栏的「•••」里打开「操作说明」。'
+                      Button, 0x112c04140, {{386.0, 1290.5}, {260.0, 48.5}}, label: '返回'
+ →Application, 0x112e68c80, pid: 44862, label: '吉他谱务'
+    Application, 0x112c06440, pid: 44862, label: '吉他谱务'
+TREE-r158-ap01-help-END
+    t =    35.91s Tap Any (First Match)
+    t =    35.91s     Wait for com.guitarscore.app to idle
+    t =    35.91s     Find the Any (First Match)
+    t =    35.92s     Check for interrupting elements affecting "返回" Button
+    t =    35.93s         Wait for com.apple.springboard to idle
+    t =    35.95s     Synthesize event
+    t =    36.24s     Wait for com.guitarscore.app to idle
+    t =    37.25s Waiting 5.0s for Any (First Match) to exist
+    t =    38.27s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    38.27s         Checking existence of `Any (First Match)`
+    t =    38.30s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "设置"'
+    t =    38.32s Find the Any (Element at index 0)
+    t =    38.33s Find the Any (Element at index 1)
+R158 AP01 back-to-settings=true labels=["设置", "备份你导入的乐谱、原谱、书签、阅读位置、缩放倍率、指法谱与原谱的页内段落、伴奏、批注、校对保存的识别页、指法修改与设置（含各曲节拍器速度与拍号、调音器、笔色笔粗、半页分隔）；随附曲谱本身不用备份。恢复不会删除已有内容。"]
+    t =    38.47s Added attachment named 'r158-ap01-07-back-to-settings'
+    t =    38.47s Checking existence of `"返回" Button`
+    t =    38.48s Tap "返回" Button
+    t =    38.48s     Wait for com.guitarscore.app to idle
+    t =    38.48s     Find the "返回" Button
+    t =    38.50s     Check for interrupting elements affecting "返回" Button
+    t =    38.51s         Wait for com.apple.springboard to idle
+    t =    38.52s     Synthesize event
+    t =    38.81s     Wait for com.guitarscore.app to idle
+    t =    39.82s Checking existence of `Any (First Match)`
+R158 AP01 DONE
+    t =    39.84s Tear Down
+Test Case '-[R138UITests.R158UnifiedAP01Tests testR158AP01FirstRunStartAddMenuHelpAndPersistence]' passed (40.283 seconds).
+Test Suite 'R158UnifiedAP01Tests' passed at 2026-12-22 20:18:34.276.
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.283 (40.284) seconds
+Test Suite 'R138UITests.xctest' passed at 2026-12-22 20:18:34.276.
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.283 (40.285) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 20:18:34.277.
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.283 (40.285) seconds
+2026-12-22 20:18:34.576 xcodebuild[44101:11653490] [MT] IDETestOperationsObserverDebug: 43.619 elapsed -- Testing started completed.
+2026-12-22 20:18:34.576 xcodebuild[44101:11653490] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 20:18:34.576 xcodebuild[44101:11653490] [MT] IDETestOperationsObserverDebug: 43.619 sec, +43.619 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/gs-first-audit-logs/ap01.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

@@ -1,0 +1,252 @@
+{
+  "schema": "guitar-score-first-unified-audit/segment-2-ap03",
+  "date": "2026-12-22",
+  "plan": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md",
+  "phase": "第一次统一审计（只检查、集中登记；不改产品、不修缺陷）",
+  "path": "A-P03 导入原谱 PDF/图片",
+  "device": {
+    "name": "GuitarScore-FirstAudit",
+    "model": "iPad Pro 13-inch (M5) 16GB",
+    "os": "iOS 26.5 (23F77)",
+    "udid": "3836F8CB-1FF4-4816-8686-8AD425552C56"
+  },
+  "app": {
+    "path": "ios/build/GuitarScore-debug.app",
+    "source_commit": "a8c42d86",
+    "executable_bytes": 122925664,
+    "executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "installed_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f"
+  },
+  "recognition_host": {
+    "protocol_version": "local-recognition-host/1.0",
+    "base_url": "http://127.0.0.1:18788",
+    "model_id": "copisteria/copista-28m+v12-geometry",
+    "model_version": "v12",
+    "used_by_ap03": false
+  },
+  "starting_state": {
+    "device": "fresh dedicated simulator continued from segment 1",
+    "library": "one imported MusicXML score; no original-score card",
+    "documents_originals_files": 0,
+    "fixture_dir": "Documents/R160-import-fixtures"
+  },
+  "fixtures": [
+    {
+      "name": "r160-lagrima.pdf",
+      "bytes": 441615,
+      "sha256": "ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442",
+      "origin": "样本-吉他/lagrima.pdf; real 2-page PDF"
+    },
+    {
+      "name": "r160-notenbild.png",
+      "bytes": 154170,
+      "sha256": "61e5ad5d757dafecebec1cf3ce19cb2d973d937d0a4b234f35d638adfc6fcf44",
+      "origin": "sips PNG raster of lagrima.pdf page 1; one static image page"
+    },
+    {
+      "name": "r160-willfail.pdf",
+      "bytes": 664824,
+      "sha256": "f7380f736831540ef7ff12bf01613ee03069b1eb95d56a48f6fae5810d1fdadf",
+      "origin": "样本-吉他/romance.pdf; real 3-page PDF used only for denied-write then retry"
+    }
+  ],
+  "tests": [
+    {
+      "path": "A-P03",
+      "name": "R160UnifiedAP03Tests.testR160AP03CancelPickerLeavesLibraryAndFilesUnchanged",
+      "status": "passed",
+      "seconds": 19.116,
+      "screenshots": 3,
+      "log": "logs/ap03-cancel-pass.log"
+    },
+    {
+      "path": "A-P03",
+      "name": "R160UnifiedAP03Tests.testR160AP03ImportPDFAndImageThenViewerBackRelaunch",
+      "status": "passed",
+      "seconds": 129.434,
+      "screenshots": 12,
+      "log": "logs/ap03-main-pass.log"
+    },
+    {
+      "path": "A-P03",
+      "name": "R160UnifiedAP03Tests.testR160AP03WriteFailureShowsErrorThenRetrySucceeds",
+      "status": "passed",
+      "seconds": 54.464,
+      "screenshots": 4,
+      "log": "logs/ap03-failure-retry-pass.log"
+    }
+  ],
+  "summary": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "seconds": 203.014,
+    "screenshots": 19,
+    "unique_screenshot_sha256": 17,
+    "new_product_defects": 0
+  },
+  "observations": {
+    "cancel": "System Files picker cancelled; returned to library with no new r160 card and no error banner. Before/after library screenshots are byte-identical (sha256 982c01e70fa9...).",
+    "pdf": "System picker selected r160-lagrima.pdf; card showed r160-lagrima / 2 页; original viewer title r160-lagrima.pdf, page 1/2 at 100%, next page 2/2, back to same card.",
+    "image": "System picker selected r160-notenbild.png; card showed 1 页 and viewer showed r160-notenbild.png / 第 1 / 1 页 at 100%. Its printed inner 1/2 is part of the rasterized source, not app page count.",
+    "relaunch": "After terminate and normal relaunch both original cards remained. PDF reopened at remembered page 2/2; PNG reopened at page 1/1.",
+    "write_failure": {
+      "host_dir": "Documents/Originals",
+      "mode_at_lock": "555",
+      "files_at_lock": 2,
+      "willfail_files_at_lock": 0,
+      "mode_at_failure": "555",
+      "files_at_failure": 2,
+      "willfail_files_at_failure": 0,
+      "ui_banner": "导入原乐谱失败：无法写入原乐谱：r160-willfail.pdf",
+      "internal_exception_shown": false,
+      "new_card_created": false,
+      "mode_after_unlock": "755"
+    },
+    "retry": "After restoring write permission, selecting the same r160-willfail.pdf again produced r160-willfail / 3 页 with error banner cleared and viewer page 1/3 at 100%; host Originals added a third file.",
+    "final_originals": [
+      {
+        "name": "61e5ad5d757dafec__r160-notenbild.png",
+        "bytes": 154170,
+        "sha256": "61e5ad5d757dafecebec1cf3ce19cb2d973d937d0a4b234f35d638adfc6fcf44"
+      },
+      {
+        "name": "ecb663a88b1ba20a__r160-lagrima.pdf",
+        "bytes": 441615,
+        "sha256": "ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442"
+      },
+      {
+        "name": "f7380f736831540e__r160-willfail.pdf",
+        "bytes": 664824,
+        "sha256": "f7380f736831540ef7ff12bf01613ee03069b1eb95d56a48f6fae5810d1fdadf"
+      }
+    ],
+    "final_originals_mode": "755",
+    "saved_files_match_inputs": "all three final Originals SHA-256 and bytes match their fixtures; host final state recorded in logs/ap03-host-final-state.txt"
+  },
+  "harness_note": "第一次主路尝试时，旧 R160 夹具导航只点了侧栏 Cell 未离开上次 R158 目录，找不到 r160-lagrima（测试脚本导航问题）。临时验证工程仅把侧栏定位改为点可见文字「我的iPad」，同一产品包、同一组断言随后通过；首次失败不计入产品结果、不登记缺陷、未改产品源码。",
+  "screenshot_list": [
+    {
+      "path": "screens/r160-ap03-01-library-before-cancel.png",
+      "bytes": 171601,
+      "sha256": "982c01e70fa9af920f59716673f6b8e36dd13137bd38c26d99abd55989bbded3"
+    },
+    {
+      "path": "screens/r160-ap03-02-picker-before-cancel.png",
+      "bytes": 368928,
+      "sha256": "a502583e7a30104f9684cff3d888a3bb8c9a663b9647e3e73b8f34e45926f52a"
+    },
+    {
+      "path": "screens/r160-ap03-03-after-cancel-library-unchanged.png",
+      "bytes": 171601,
+      "sha256": "982c01e70fa9af920f59716673f6b8e36dd13137bd38c26d99abd55989bbded3"
+    },
+    {
+      "path": "screens/r160-ap03-04-picker-pdf.png",
+      "bytes": 369118,
+      "sha256": "ea98e47201a9a2b276ec30048b059beff4f8fa56a957f50807a5cd67927b45ec"
+    },
+    {
+      "path": "screens/r160-ap03-05-pdf-imported-card.png",
+      "bytes": 255078,
+      "sha256": "1017c1789b8a54191c99f5905f8441a0427fb1d057e758be494ec8b046e0c21b"
+    },
+    {
+      "path": "screens/r160-ap03-06-pdf-opened-viewer.png",
+      "bytes": 872289,
+      "sha256": "63b41ea44d122e7131d4de06e31ab7db2dd19c9e891aa8abcf149537ef9407a5"
+    },
+    {
+      "path": "screens/r160-ap03-07-pdf-page2.png",
+      "bytes": 892058,
+      "sha256": "35f2153c5d75a4cc9ed3e9ddbf5419cd7aea3df0efddf337ce1a8ffbdfd8cc56"
+    },
+    {
+      "path": "screens/r160-ap03-08-pdf-returned-library.png",
+      "bytes": 255078,
+      "sha256": "1017c1789b8a54191c99f5905f8441a0427fb1d057e758be494ec8b046e0c21b"
+    },
+    {
+      "path": "screens/r160-ap03-09-picker-image.png",
+      "bytes": 494156,
+      "sha256": "aeb96a5504e9a5669cfe785a966652446ebf23b14164f631882851fd412a5021"
+    },
+    {
+      "path": "screens/r160-ap03-10-image-imported-card.png",
+      "bytes": 256696,
+      "sha256": "7f534e5d7672addf612b4e05f0e9b04eb6db3d5843d20cc59fe727df3103baf7"
+    },
+    {
+      "path": "screens/r160-ap03-11-image-opened-viewer.png",
+      "bytes": 735478,
+      "sha256": "d3915e3df5e67b1d9783da3f1c58aad9e1d7eb55e2db48eafa4723a25d581236"
+    },
+    {
+      "path": "screens/r160-ap03-12-relaunch-both-cards-pdf.png",
+      "bytes": 254838,
+      "sha256": "22a732d8bafe936fc7f7e74449bb2f24a5a93ae2b9e2fa3eee3150850f13e3de"
+    },
+    {
+      "path": "screens/r160-ap03-13-relaunch-pdf-open.png",
+      "bytes": 891833,
+      "sha256": "c4c12deb507fe2c779e2633b17648d276d9ca34a45b38abd173764c212aa9ec5"
+    },
+    {
+      "path": "screens/r160-ap03-14-relaunch-image-card.png",
+      "bytes": 256482,
+      "sha256": "6aaa262004b21a8828b980cb4f1fdbcbbbab57d0447dc903c12d6693a65c05a1"
+    },
+    {
+      "path": "screens/r160-ap03-15-relaunch-image-open.png",
+      "bytes": 735253,
+      "sha256": "9e4fb8aa57fb00df4bd29fa57cbac8d533c3dc0c26ffb5c7056c894e4c6a80c0"
+    },
+    {
+      "path": "screens/r160-ap03-16-picker-willfail.png",
+      "bytes": 523800,
+      "sha256": "900aa55bb1a7cc429b7ff78ba5712d560531ed5a4cef1612c1915a4bbc939d46"
+    },
+    {
+      "path": "screens/r160-ap03-17-import-failure-write-denied.png",
+      "bytes": 452221,
+      "sha256": "762feb079dcab8ad391a07ab12d75b2c21ce60bf862f84d6d03c353919fb44b1"
+    },
+    {
+      "path": "screens/r160-ap03-18-retry-imported-card.png",
+      "bytes": 255734,
+      "sha256": "6d5cf1f72f348c219d96b72a543f7cd0fbeee78a878f1fe3f45894e9a42a7fe1"
+    },
+    {
+      "path": "screens/r160-ap03-19-retry-opened-viewer.png",
+      "bytes": 884282,
+      "sha256": "878c9db7cd4409f699baed32bb41e953a61483dab58a5893555c22161d954213"
+    }
+  ],
+  "logs": [
+    {
+      "path": "logs/ap03-cancel-pass.log",
+      "bytes": 31988,
+      "sha256": "29e0eeba795b5a9949acdbe5be337e7801250d676891cce8831b8869d28ded7e"
+    },
+    {
+      "path": "logs/ap03-failure-retry-pass.log",
+      "bytes": 16812,
+      "sha256": "64aa71914e1868947f82a1493a31ab6f46593275274fc38a5bbfa2d702758bd2"
+    },
+    {
+      "path": "logs/ap03-main-pass.log",
+      "bytes": 62914,
+      "sha256": "de3dce1e73eedf1675df8811598eac82605235efe5b7d59f913976e2a0193c66"
+    },
+    {
+      "path": "logs/ap03-write-failure-host.txt",
+      "bytes": 222,
+      "sha256": "6431ca0a931aed2dce0eb7a7f9321c3caa059bcea1556225b02c7dfc516d4662"
+    },
+    {
+      "path": "logs/ap03-host-final-state.txt",
+      "bytes": 691,
+      "sha256": "24e78cf00b7234d3d9e29a12801b1d8d05ec1ae919d8576c3d1615fbcb0a2c22"
+    }
+  ]
+}

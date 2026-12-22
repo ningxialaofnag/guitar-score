@@ -1,0 +1,245 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project IPadUITestR138.xcodeproj -scheme R138UITests -destination id=3836F8CB-1FF4-4816-8686-8AD425552C56 -derivedDataPath /tmp/gs-first-audit-derived -resultBundlePath /private/tmp/gs-first-audit-ap03-fail.xcresult "-only-testing:R138UITests/R160UnifiedAP03Tests/testR160AP03WriteFailureShowsErrorThenRetrySucceeds" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/private/tmp/gs-first-audit-ap03-fail.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'R138UITests' in project 'IPadUITestR138'
+        ➜ Explicit dependency on target 'UITestHost' in project 'IPadUITestR138'
+    Target 'UITestHost' in project 'IPadUITestR138' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules
+
+2026-12-22 20:27:54.614267+0800 R138UITests-Runner[65979:11706504] [Default] Running tests...
+2026-12-22 20:27:54.638520+0800 R138UITests-Runner[65979:11706504] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 20:27:55.123.
+Test Suite 'R138UITests.xctest' started at 2026-12-22 20:27:55.123.
+Test Suite 'R160UnifiedAP03Tests' started at 2026-12-22 20:27:55.123.
+Test Case '-[R138UITests.R160UnifiedAP03Tests testR160AP03WriteFailureShowsErrorThenRetrySucceeds]' started.
+    t =     0.00s Start Test at 2026-12-22 20:27:55.124
+    t =     0.02s Set Up
+    t =     0.02s Terminate com.guitarscore.app:62826
+objc[65979]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107aa8310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107b10398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.04s Setting device orientation to Portrait
+    t =     2.06s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.07s     Wait for com.apple.springboard to idle
+    t =     2.07s Open com.guitarscore.app
+    t =     2.07s     Launch com.guitarscore.app
+    t =     2.16s         Setting up automation session
+    t =     2.65s         Wait for com.guitarscore.app to idle
+    t =     3.95s Wait for com.guitarscore.app to become Running Foreground
+    t =     5.96s Waiting 12.0s for Any (First Match) to exist
+    t =     7.00s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     7.00s         Checking existence of `Any (First Match)`
+    t =     7.05s Checking existence of `"清除搜索" Button`
+    t =     7.07s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =     8.11s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =     8.11s         Checking existence of `"搜索标题或作曲家" StaticText`
+R160_MARKER_LOCK_ORIGINALS
+    t =    11.14s Tap Any (First Match)
+    t =    11.14s     Wait for com.guitarscore.app to idle
+    t =    11.14s     Find the Any (First Match)
+    t =    11.16s     Check for interrupting elements affecting "添加" Button
+    t =    11.17s         Wait for com.apple.springboard to idle
+    t =    11.20s     Synthesize event
+    t =    11.49s     Wait for com.guitarscore.app to idle
+    t =    12.50s Waiting 6.0s for Any (First Match) to exist
+    t =    13.54s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    13.54s         Checking existence of `Any (First Match)`
+    t =    13.57s Find the Any (First Match)
+R160 P03 entry=导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。
+    t =    13.59s Tap "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    13.59s     Wait for com.guitarscore.app to idle
+    t =    13.59s     Find the "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    13.60s     Check for interrupting elements affecting "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    13.61s         Wait for com.apple.springboard to idle
+    t =    13.63s     Synthesize event
+    t =    13.92s     Wait for com.guitarscore.app to idle
+    t =    15.93s Waiting 12.0s for "取消" Button to exist
+    t =    16.96s     Checking `Expect predicate `existsNoRetry == 1` for object "取消" Button`
+    t =    16.96s         Checking existence of `"取消" Button`
+    t =    17.09s Get number of matches for: Descendants matching type Cell
+    t =    17.14s Get number of matches for: Descendants matching type Cell
+    t =    17.31s Added attachment named 'r160-ap03-16-picker-willfail'
+    t =    17.31s Waiting 2.5s for Cell (First Match) to exist
+    t =    18.34s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    18.34s         Checking existence of `Cell (First Match)`
+    t =    18.42s Waiting 2.0s for Cell (First Match) to exist
+    t =    19.45s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    19.45s         Checking existence of `Cell (First Match)`
+    t =    19.51s Waiting 2.0s for Cell (First Match) to exist
+    t =    20.54s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    20.54s         Checking existence of `Cell (First Match)`
+    t =    20.62s Waiting 6.0s for Cell (First Match) to exist
+    t =    21.66s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    21.66s         Checking existence of `Cell (First Match)`
+    t =    21.75s Find the Cell (First Match)
+R160 P03 pick r160-willfail, pdf, 20:23, 665 KB
+    t =    21.80s Tap "r160-willfail, pdf" Cell
+    t =    21.80s     Wait for com.guitarscore.app to idle
+    t =    21.81s     Find the "r160-willfail, pdf" Cell
+    t =    21.86s     Check for interrupting elements affecting "r160-willfail, pdf" Cell
+    t =    21.91s         Wait for com.apple.springboard to idle
+    t =    21.93s     Synthesize event
+    t =    22.22s     Wait for com.guitarscore.app to idle
+    t =    22.22s Waiting 20.0s for Any (First Match) to exist
+    t =    23.26s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    23.26s         Checking existence of `Any (First Match)`
+    t =    23.27s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "导入原乐谱"'
+    t =    23.29s Find the Any (Element at index 0)
+R160 P03 failure labels=导入原乐谱失败：无法写入原乐谱：r160-willfail.pdf
+    t =    23.30s Checking existence of `Any (First Match)`
+    t =    23.31s Checking existence of `Any (First Match)`
+    t =    23.31s Checking existence of `Button (First Match)`
+    t =    23.43s Added attachment named 'r160-ap03-17-import-failure-write-denied'
+R160_MARKER_FAILURE_OBSERVED
+R160_MARKER_UNLOCK_ORIGINALS
+    t =    28.94s Tap Any (First Match)
+    t =    28.94s     Wait for com.guitarscore.app to idle
+    t =    28.95s     Find the Any (First Match)
+    t =    28.96s     Check for interrupting elements affecting "添加" Button
+    t =    28.97s         Wait for com.apple.springboard to idle
+    t =    29.00s     Synthesize event
+    t =    29.29s     Wait for com.guitarscore.app to idle
+    t =    30.30s Waiting 6.0s for Any (First Match) to exist
+    t =    31.34s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    31.34s         Checking existence of `Any (First Match)`
+    t =    31.38s Tap Any (First Match)
+    t =    31.38s     Wait for com.guitarscore.app to idle
+    t =    31.38s     Find the Any (First Match)
+    t =    31.39s     Check for interrupting elements affecting "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    31.41s         Wait for com.apple.springboard to idle
+    t =    31.43s     Synthesize event
+    t =    31.71s     Wait for com.guitarscore.app to idle
+    t =    33.72s Waiting 12.0s for "取消" Button to exist
+    t =    34.76s     Checking `Expect predicate `existsNoRetry == 1` for object "取消" Button`
+    t =    34.76s         Checking existence of `"取消" Button`
+    t =    34.85s Get number of matches for: Descendants matching type Cell
+    t =    34.90s Get number of matches for: Descendants matching type Cell
+    t =    34.95s Waiting 2.5s for Cell (First Match) to exist
+    t =    35.99s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    35.99s         Checking existence of `Cell (First Match)`
+    t =    36.07s Waiting 2.0s for Cell (First Match) to exist
+    t =    37.11s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    37.11s         Checking existence of `Cell (First Match)`
+    t =    37.19s Waiting 2.0s for Cell (First Match) to exist
+    t =    38.21s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    38.21s         Checking existence of `Cell (First Match)`
+    t =    38.30s Waiting 6.0s for Cell (First Match) to exist
+    t =    39.33s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    39.33s         Checking existence of `Cell (First Match)`
+    t =    39.41s Find the Cell (First Match)
+R160 P03 pick r160-willfail, pdf, 20:28, 665 KB
+    t =    39.47s Tap "r160-willfail, pdf" Cell
+    t =    39.47s     Wait for com.guitarscore.app to idle
+    t =    39.47s     Find the "r160-willfail, pdf" Cell
+    t =    39.53s     Check for interrupting elements affecting "r160-willfail, pdf" Cell
+    t =    39.59s         Wait for com.apple.springboard to idle
+    t =    39.61s     Synthesize event
+    t =    39.90s     Wait for com.guitarscore.app to idle
+    t =    41.91s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =    42.94s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    42.94s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    42.97s Tap "搜索标题或作曲家" StaticText
+    t =    42.97s     Wait for com.guitarscore.app to idle
+    t =    42.97s     Find the "搜索标题或作曲家" StaticText
+    t =    42.98s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =    42.99s         Wait for com.apple.springboard to idle
+    t =    43.01s     Synthesize event
+    t =    43.30s     Wait for com.guitarscore.app to idle
+    t =    43.93s Type 'r160-willfail' into Application 'com.guitarscore.app'
+    t =    43.93s     Wait for com.guitarscore.app to idle
+    t =    43.93s     Find the Application 'com.guitarscore.app'
+    t =    43.96s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    43.98s         Wait for com.apple.springboard to idle
+    t =    43.99s     Synthesize event
+    t =    44.00s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    44.43s     Wait for com.guitarscore.app to idle
+    t =    45.23s Checking existence of `"完成" Button`
+    t =    45.29s Tap "完成" Button
+    t =    45.29s     Wait for com.guitarscore.app to idle
+    t =    45.29s     Find the "完成" Button
+    t =    45.32s     Check for interrupting elements affecting "Done" Button
+    t =    45.34s         Wait for com.apple.springboard to idle
+    t =    45.35s     Synthesize event
+    t =    45.64s     Wait for com.guitarscore.app to idle
+    t =    46.68s Waiting 20.0s for Button (First Match) to exist
+    t =    47.70s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    47.70s         Checking existence of `Button (First Match)`
+    t =    47.72s Find the Button (First Match)
+    t =    47.74s Find the "r160-willfail, 3 页" Button
+R160 P03 card=r160-willfail, 3 页
+    t =    47.76s Checking existence of `Any (First Match)`
+    t =    47.89s Added attachment named 'r160-ap03-18-retry-imported-card'
+    t =    47.89s Tap "r160-willfail, 3 页" Button
+    t =    47.89s     Wait for com.guitarscore.app to idle
+    t =    47.89s     Find the "r160-willfail, 3 页" Button
+    t =    47.90s     Check for interrupting elements affecting "r160-willfail, 3 页" Button
+    t =    47.91s         Wait for com.apple.springboard to idle
+    t =    47.93s     Synthesize event
+    t =    48.21s     Wait for com.guitarscore.app to idle
+    t =    48.22s Waiting 20.0s for Any (First Match) to exist
+    t =    49.25s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    49.25s         Checking existence of `Any (First Match)`
+    t =    51.47s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    51.47s     Wait for com.guitarscore.app to idle
+    t =    51.47s     Find the Application 'com.guitarscore.app'
+    t =    51.48s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    51.50s         Wait for com.apple.springboard to idle
+    t =    51.52s     Synthesize event
+    t =    51.52s         Find the Application 'com.guitarscore.app'
+    t =    51.52s         Find the Application 'com.guitarscore.app'
+    t =    51.53s         Find the Application 'com.guitarscore.app'
+    t =    51.83s     Wait for com.guitarscore.app to idle
+    t =    53.04s Waiting 6.0s for Any (First Match) to exist
+    t =    54.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    54.07s         Checking existence of `Any (First Match)`
+    t =    54.22s Added attachment named 'r160-ap03-19-retry-opened-viewer'
+R160 P03 FAILURE RETRY DONE
+    t =    54.22s Tear Down
+Test Case '-[R138UITests.R160UnifiedAP03Tests testR160AP03WriteFailureShowsErrorThenRetrySucceeds]' passed (54.464 seconds).
+Test Suite 'R160UnifiedAP03Tests' passed at 2026-12-22 20:28:49.589.
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.464 (54.465) seconds
+Test Suite 'R138UITests.xctest' passed at 2026-12-22 20:28:49.590.
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.464 (54.466) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 20:28:49.590.
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.464 (54.467) seconds
+2026-12-22 20:28:49.876 xcodebuild[65798:11705995] [MT] IDETestOperationsObserverDebug: 56.123 elapsed -- Testing started completed.
+2026-12-22 20:28:49.876 xcodebuild[65798:11705995] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 20:28:49.876 xcodebuild[65798:11705995] [MT] IDETestOperationsObserverDebug: 56.123 sec, +56.123 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/gs-first-audit-ap03-fail.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

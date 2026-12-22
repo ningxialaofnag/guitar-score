@@ -21,7 +21,7 @@
 ## 3. 现在 / 下一步
 
 - **现在**：M1–M5 全部完成并封存，详见 [M5 整体验收与封存](recognition-v2.1/evidence/replacement-m5-2026-12-22-final-acceptance/README.md) 和 `SEAL.json`；替代闭环已冻结。既有候选 D-096 在三页样本复现 6 个音无指法，保留未修。
-- **下一步**：第一次统一审计并集中列缺陷台账——按 [FIRST-UNIFIED-AUDIT.md](recognition-v2.1/FIRST-UNIFIED-AUDIT.md) 的记录页重审 A-P01–A-P20 与替代后真实识别入口专项；已审 A-P01、A-P02 通过，见 [统一审计第 1 段](recognition-v2.1/evidence/first-unified-audit-2026-12-22/README.md)，其余仍待审。只检查、只登记，不提前修。
+- **下一步**：第一次统一审计并集中列缺陷台账——按 [FIRST-UNIFIED-AUDIT.md](recognition-v2.1/FIRST-UNIFIED-AUDIT.md) 的记录页重审 A-P01–A-P20 与替代后真实识别入口专项；已审 A-P01、A-P02 通过（[第 1 段](recognition-v2.1/evidence/first-unified-audit-2026-12-22/README.md)），A-P03 导入原谱 PDF/图片也通过（[第 2 段](recognition-v2.1/evidence/first-unified-audit-2026-12-22/ap03/README.md)：3 个 XCUITest / 0 失败，取消、2 页 PDF、1 页 PNG、重开、写失败与重试；新登记 0 条），其余仍待审。只检查、只登记，不提前修。
 - **审完以后**：按集中台账定修复措施、逐项修；审计结束前不修缺陷、不重开旧研究支线、不重做识别准确率验证。
 
 ## 4. 已停止的旧计划

@@ -1,0 +1,11 @@
+lock_marker_rc=0
+at_lock_mode=555
+at_lock_total=2
+at_lock_willfail=0
+failure_marker_rc=0
+at_failure_mode=555
+at_failure_total=2
+at_failure_willfail=0
+unlock_marker_rc=0
+after_unlock_mode=755
+xcodebuild_rc=0 final_mode=755

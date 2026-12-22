@@ -1,0 +1,627 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project IPadUITestR138.xcodeproj -scheme R138UITests -destination id=3836F8CB-1FF4-4816-8686-8AD425552C56 -derivedDataPath /tmp/gs-first-audit-derived -resultBundlePath /private/tmp/gs-first-audit-ap03-main.xcresult "-only-testing:R138UITests/R160UnifiedAP03Tests/testR160AP03ImportPDFAndImageThenViewerBackRelaunch" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/private/tmp/gs-first-audit-ap03-main.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'R138UITests' in project 'IPadUITestR138'
+        ➜ Explicit dependency on target 'UITestHost' in project 'IPadUITestR138'
+    Target 'UITestHost' in project 'IPadUITestR138' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /tmp/ipad-uitest-r138/IPadUITestR138.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+SwiftDriver R138UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name R138UITests -Onone @/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-Swift.h -working-directory /tmp/ipad-uitest-r138 -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ R138UITests (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    
+
+SwiftCompile normal arm64 Compiling\ R160UnifiedAP03Tests.swift /tmp/ipad-uitest-r138/Tests/R160UnifiedAP03Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-r138/Tests/R160UnifiedAP03Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-SwiftPerFileCompile R160UnifiedAP03Tests.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling R160UnifiedAP03Tests.swift (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriver\ Compilation R138UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name R138UITests -Onone @/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-Swift.h -working-directory /tmp/ipad-uitest-r138 -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for R138UITests (in target 'R138UITests' from project 'IPadUITestR138')
+
+SwiftDriver\ Compilation\ Requirements R138UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name R138UITests -Onone @/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests-Swift.h -working-directory /tmp/ipad-uitest-r138 -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftsourceinfo (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftsourceinfo /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.abi.json (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.abi.json /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Ld /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/R138UITests normal (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/gs-first-audit-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/R138UITests
+
+ExtractAppIntentsMetadata (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name R138UITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.guitarscore.uitest.r137 --output /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/R138UITests --dependency-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests_dependency_info.dat --stringsdata-file /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftFileList --metadata-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.DependencyMetadataFileList --static-metadata-file-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/R138UITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/Objects-normal/arm64/R138UITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-22 20:25:30.395 appintentsmetadataprocessor[61745:11696146] Starting App Intents metadata extraction
+2026-12-22 20:25:30.397 appintentsmetadataprocessor[61745:11696146] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest (in target 'R138UITests' from project 'IPadUITestR138')
+    cd /tmp/ipad-uitest-r138
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/R138UITests --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Frameworks --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/PlugIns --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/SystemExtensions --scan-folder /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/gs-first-audit-derived/Build/Products/Debug-iphonesimulator/R138UITests-Runner.app/PlugIns/R138UITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/gs-first-audit-derived/Build/Intermediates.noindex/IPadUITestR138.build/Debug-iphonesimulator/R138UITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+2026-12-22 20:25:31.567583+0800 R138UITests-Runner[61746:11696363] [Default] Running tests...
+2026-12-22 20:25:31.592285+0800 R138UITests-Runner[61746:11696363] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 20:25:32.256.
+Test Suite 'R138UITests.xctest' started at 2026-12-22 20:25:32.257.
+Test Suite 'R160UnifiedAP03Tests' started at 2026-12-22 20:25:32.257.
+Test Case '-[R138UITests.R160UnifiedAP03Tests testR160AP03ImportPDFAndImageThenViewerBackRelaunch]' started.
+    t =     0.00s Start Test at 2026-12-22 20:25:32.257
+    t =     0.03s Set Up
+    t =     0.03s Terminate com.guitarscore.app:60292
+objc[61746]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a0d8310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a174398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.05s Setting device orientation to Portrait
+    t =     2.07s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.09s     Wait for com.apple.springboard to idle
+    t =     2.09s Open com.guitarscore.app
+    t =     2.09s     Launch com.guitarscore.app
+    t =     2.18s         Setting up automation session
+    t =     2.67s         Wait for com.guitarscore.app to idle
+    t =     3.90s Wait for com.guitarscore.app to become Running Foreground
+    t =     5.90s Waiting 12.0s for Any (First Match) to exist
+    t =     6.94s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     6.95s         Checking existence of `Any (First Match)`
+    t =     6.98s Checking existence of `"清除搜索" Button`
+    t =     7.01s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =     8.05s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =     8.05s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =     8.06s Tap Any (First Match)
+    t =     8.06s     Wait for com.guitarscore.app to idle
+    t =     8.07s     Find the Any (First Match)
+    t =     8.07s     Check for interrupting elements affecting "添加" Button
+    t =     8.09s         Wait for com.apple.springboard to idle
+    t =     8.11s     Synthesize event
+    t =     8.40s     Wait for com.guitarscore.app to idle
+    t =     9.41s Waiting 6.0s for Any (First Match) to exist
+    t =    10.45s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    10.45s         Checking existence of `Any (First Match)`
+    t =    10.49s Find the Any (First Match)
+R160 P03 entry=导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。
+    t =    10.50s Tap "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    10.50s     Wait for com.guitarscore.app to idle
+    t =    10.50s     Find the "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    10.51s     Check for interrupting elements affecting "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    10.52s         Wait for com.apple.springboard to idle
+    t =    10.54s     Synthesize event
+    t =    10.83s     Wait for com.guitarscore.app to idle
+    t =    12.84s Waiting 12.0s for "取消" Button to exist
+    t =    13.88s     Checking `Expect predicate `existsNoRetry == 1` for object "取消" Button`
+    t =    13.88s         Checking existence of `"取消" Button`
+    t =    14.00s Get number of matches for: Descendants matching type Cell
+    t =    14.04s Get number of matches for: Descendants matching type Cell
+    t =    14.20s Added attachment named 'r160-ap03-04-picker-pdf'
+    t =    14.20s Waiting 2.5s for Cell (First Match) to exist
+    t =    15.24s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    15.24s         Checking existence of `Cell (First Match)`
+    t =    15.31s         Capturing element debug description
+    t =    16.24s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    16.25s         Checking existence of `Cell (First Match)`
+    t =    16.32s         Capturing element debug description
+    t =    16.71s     Checking existence of `Cell (First Match)`
+    t =    16.78s Collecting debug information to assist test failure triage
+    t =    16.78s     Requesting snapshot of accessibility hierarchy for app with pid 61755
+    t =    16.88s Waiting 3.0s for "我的iPad" StaticText to exist
+    t =    17.91s     Checking `Expect predicate `existsNoRetry == 1` for object "我的iPad" StaticText`
+    t =    17.91s         Checking existence of `"我的iPad" StaticText`
+    t =    17.99s Tap "我的iPad" StaticText
+    t =    17.99s     Wait for com.guitarscore.app to idle
+    t =    17.99s     Find the "我的iPad" StaticText
+    t =    18.05s     Check for interrupting elements affecting "我的iPad" StaticText
+    t =    18.09s         Wait for com.apple.springboard to idle
+    t =    18.11s     Synthesize event
+    t =    18.42s     Wait for com.guitarscore.app to idle
+    t =    19.43s Waiting 2.0s for Cell (First Match) to exist
+    t =    20.46s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    20.46s         Checking existence of `Cell (First Match)`
+    t =    20.54s         Capturing element debug description
+    t =    21.43s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    21.44s         Checking existence of `Cell (First Match)`
+    t =    21.51s         Capturing element debug description
+    t =    21.51s     Checking existence of `Cell (First Match)`
+    t =    21.56s Collecting debug information to assist test failure triage
+    t =    21.56s     Requesting snapshot of accessibility hierarchy for app with pid 61755
+    t =    21.66s Waiting 4.0s for Cell (First Match) to exist
+    t =    22.69s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    22.69s         Checking existence of `Cell (First Match)`
+    t =    22.76s Tap Cell (First Match)
+    t =    22.76s     Wait for com.guitarscore.app to idle
+    t =    22.77s     Find the Cell (First Match)
+    t =    22.82s     Check for interrupting elements affecting "吉他谱务, Container" Cell
+    t =    22.87s         Wait for com.apple.springboard to idle
+    t =    22.89s     Synthesize event
+    t =    23.19s     Wait for com.guitarscore.app to idle
+    t =    25.20s Waiting 2.0s for Cell (First Match) to exist
+    t =    26.23s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    26.23s         Checking existence of `Cell (First Match)`
+    t =    26.30s         Capturing element debug description
+    t =    27.20s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    27.20s         Checking existence of `Cell (First Match)`
+    t =    27.28s         Capturing element debug description
+    t =    27.28s     Checking existence of `Cell (First Match)`
+    t =    27.34s Collecting debug information to assist test failure triage
+    t =    27.34s     Requesting snapshot of accessibility hierarchy for app with pid 61755
+    t =    27.44s Waiting 4.0s for Cell (First Match) to exist
+    t =    28.47s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    28.47s         Checking existence of `Cell (First Match)`
+    t =    28.55s Tap Cell (First Match)
+    t =    28.55s     Wait for com.guitarscore.app to idle
+    t =    28.55s     Find the Cell (First Match)
+    t =    28.61s     Check for interrupting elements affecting "R160-import-fixtures, Folder" Cell
+    t =    28.66s         Wait for com.apple.springboard to idle
+    t =    28.68s     Synthesize event
+    t =    28.98s     Wait for com.guitarscore.app to idle
+    t =    30.99s Waiting 6.0s for Cell (First Match) to exist
+    t =    32.02s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    32.02s         Checking existence of `Cell (First Match)`
+    t =    32.10s Find the Cell (First Match)
+R160 P03 pick r160-lagrima, pdf, 20:23, 442 KB
+    t =    32.16s Tap "r160-lagrima, pdf" Cell
+    t =    32.16s     Wait for com.guitarscore.app to idle
+    t =    32.16s     Find the "r160-lagrima, pdf" Cell
+    t =    32.22s     Check for interrupting elements affecting "r160-lagrima, pdf" Cell
+    t =    32.27s         Wait for com.apple.springboard to idle
+    t =    32.29s     Synthesize event
+    t =    32.58s     Wait for com.guitarscore.app to idle
+    t =    34.59s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =    35.62s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    35.62s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    35.66s Tap "搜索标题或作曲家" StaticText
+    t =    35.66s     Wait for com.guitarscore.app to idle
+    t =    35.66s     Find the "搜索标题或作曲家" StaticText
+    t =    35.67s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =    35.68s         Wait for com.apple.springboard to idle
+    t =    35.70s     Synthesize event
+    t =    36.01s     Wait for com.guitarscore.app to idle
+    t =    36.80s Type 'r160-lagrima' into Application 'com.guitarscore.app'
+    t =    36.80s     Wait for com.guitarscore.app to idle
+    t =    36.80s     Find the Application 'com.guitarscore.app'
+    t =    36.84s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    36.86s         Wait for com.apple.springboard to idle
+    t =    36.88s     Synthesize event
+    t =    36.88s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    37.29s     Wait for com.guitarscore.app to idle
+    t =    38.10s Checking existence of `"完成" Button`
+    t =    38.15s Tap "完成" Button
+    t =    38.15s     Wait for com.guitarscore.app to idle
+    t =    38.15s     Find the "完成" Button
+    t =    38.18s     Check for interrupting elements affecting "Done" Button
+    t =    38.20s         Wait for com.apple.springboard to idle
+    t =    38.21s     Synthesize event
+    t =    38.50s     Wait for com.guitarscore.app to idle
+    t =    39.54s Waiting 20.0s for Button (First Match) to exist
+    t =    40.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    40.58s         Checking existence of `Button (First Match)`
+    t =    40.60s Find the Button (First Match)
+    t =    40.61s Find the "r160-lagrima, 2 页" Button
+R160 P03 card=r160-lagrima, 2 页
+    t =    40.62s Checking existence of `Any (First Match)`
+    t =    40.74s Added attachment named 'r160-ap03-05-pdf-imported-card'
+    t =    40.75s Tap "r160-lagrima, 2 页" Button
+    t =    40.75s     Wait for com.guitarscore.app to idle
+    t =    40.75s     Find the "r160-lagrima, 2 页" Button
+    t =    40.77s     Check for interrupting elements affecting "r160-lagrima, 2 页" Button
+    t =    40.78s         Wait for com.apple.springboard to idle
+    t =    40.79s     Synthesize event
+    t =    41.08s     Wait for com.guitarscore.app to idle
+    t =    41.09s Waiting 20.0s for Any (First Match) to exist
+    t =    42.12s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    42.12s         Checking existence of `Any (First Match)`
+    t =    44.33s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    44.33s     Wait for com.guitarscore.app to idle
+    t =    44.34s     Find the Application 'com.guitarscore.app'
+    t =    44.35s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    44.36s         Wait for com.apple.springboard to idle
+    t =    44.38s     Synthesize event
+    t =    44.39s         Find the Application 'com.guitarscore.app'
+    t =    44.39s         Find the Application 'com.guitarscore.app'
+    t =    44.40s         Find the Application 'com.guitarscore.app'
+    t =    44.69s     Wait for com.guitarscore.app to idle
+    t =    45.89s Waiting 6.0s for Any (First Match) to exist
+    t =    46.93s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    46.93s         Checking existence of `Any (First Match)`
+    t =    46.94s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "r160-lagrima"'
+    t =    46.96s Find the Any (Element at index 0)
+    t =    46.97s Find the Any (Element at index 1)
+R160 P03 pdf chrome labels=["r160-lagrima.pdf, 原谱页面, 100%", "r160-lagrima.pdf"]
+    t =    47.11s Added attachment named 'r160-ap03-06-pdf-opened-viewer'
+    t =    47.11s Tap "下一页 ›" Button
+    t =    47.11s     Wait for com.guitarscore.app to idle
+    t =    47.11s     Find the "下一页 ›" Button
+    t =    47.12s     Check for interrupting elements affecting "下一页 ›" Button
+    t =    47.13s         Wait for com.apple.springboard to idle
+    t =    47.14s     Synthesize event
+    t =    47.43s     Wait for com.guitarscore.app to idle
+    t =    49.24s Waiting 6.0s for "第 2 / 2 页" Button to exist
+    t =    50.28s     Checking `Expect predicate `existsNoRetry == 1` for object "第 2 / 2 页" Button`
+    t =    50.28s         Checking existence of `"第 2 / 2 页" Button`
+    t =    50.41s Added attachment named 'r160-ap03-07-pdf-page2'
+    t =    50.41s Waiting 5.0s for "返回" Button to exist
+    t =    51.44s     Checking `Expect predicate `existsNoRetry == 1` for object "返回" Button`
+    t =    51.44s         Checking existence of `"返回" Button`
+    t =    51.46s Tap "返回" Button
+    t =    51.46s     Wait for com.guitarscore.app to idle
+    t =    51.46s     Find the "返回" Button
+    t =    51.48s     Check for interrupting elements affecting "返回" Button
+    t =    51.49s         Wait for com.apple.springboard to idle
+    t =    51.51s     Synthesize event
+    t =    51.80s     Wait for com.guitarscore.app to idle
+    t =    51.81s Checking existence of `Any (First Match)`
+    t =    51.82s Checking existence of `Any (First Match)`
+    t =    51.83s Checking existence of `Any (First Match)`
+    t =    52.85s Waiting 5.0s for Any (First Match) to exist
+    t =    53.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    53.87s         Checking existence of `Any (First Match)`
+    t =    53.88s Waiting 6.0s for "r160-lagrima, 2 页" Button to exist
+    t =    54.92s     Checking `Expect predicate `existsNoRetry == 1` for object "r160-lagrima, 2 页" Button`
+    t =    54.92s         Checking existence of `"r160-lagrima, 2 页" Button`
+    t =    55.07s Added attachment named 'r160-ap03-08-pdf-returned-library'
+    t =    55.07s Checking existence of `"清除搜索" Button`
+    t =    55.08s Tap "清除搜索" Button
+    t =    55.08s     Wait for com.guitarscore.app to idle
+    t =    55.08s     Find the "清除搜索" Button
+    t =    55.08s     Check for interrupting elements affecting "清除搜索" Button
+    t =    55.09s         Wait for com.apple.springboard to idle
+    t =    55.11s     Synthesize event
+    t =    55.40s     Wait for com.guitarscore.app to idle
+    t =    56.40s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =    57.43s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    57.44s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    57.45s Tap Any (First Match)
+    t =    57.45s     Wait for com.guitarscore.app to idle
+    t =    57.46s     Find the Any (First Match)
+    t =    57.47s     Check for interrupting elements affecting "添加" Button
+    t =    57.48s         Wait for com.apple.springboard to idle
+    t =    57.51s     Synthesize event
+    t =    57.81s     Wait for com.guitarscore.app to idle
+    t =    58.82s Waiting 6.0s for Any (First Match) to exist
+    t =    59.84s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    59.84s         Checking existence of `Any (First Match)`
+    t =    59.85s Find the Any (First Match)
+R160 P03 entry=导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。
+    t =    59.86s Tap "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    59.86s     Wait for com.guitarscore.app to idle
+    t =    59.87s     Find the "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    59.87s     Check for interrupting elements affecting "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    59.89s         Wait for com.apple.springboard to idle
+    t =    59.91s     Synthesize event
+    t =    60.20s     Wait for com.guitarscore.app to idle
+    t =    62.21s Waiting 12.0s for "取消" Button to exist
+    t =    63.22s     Checking `Expect predicate `existsNoRetry == 1` for object "取消" Button`
+    t =    63.22s         Checking existence of `"取消" Button`
+    t =    63.30s Get number of matches for: Descendants matching type Cell
+    t =    63.35s Get number of matches for: Descendants matching type Cell
+    t =    63.52s Added attachment named 'r160-ap03-09-picker-image'
+    t =    63.52s Waiting 2.5s for Cell (First Match) to exist
+    t =    64.56s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    64.56s         Checking existence of `Cell (First Match)`
+    t =    64.63s Waiting 2.0s for Cell (First Match) to exist
+    t =    65.66s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    65.66s         Checking existence of `Cell (First Match)`
+    t =    65.74s Waiting 2.0s for Cell (First Match) to exist
+    t =    66.76s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    66.77s         Checking existence of `Cell (First Match)`
+    t =    66.85s Waiting 6.0s for Cell (First Match) to exist
+    t =    67.87s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    67.87s         Checking existence of `Cell (First Match)`
+    t =    67.95s Find the Cell (First Match)
+R160 P03 pick r160-notenbild, png, 20:23, 154 KB
+    t =    68.01s Tap "r160-notenbild, png" Cell
+    t =    68.01s     Wait for com.guitarscore.app to idle
+    t =    68.01s     Find the "r160-notenbild, png" Cell
+    t =    68.07s     Check for interrupting elements affecting "r160-notenbild, png" Cell
+    t =    68.12s         Wait for com.apple.springboard to idle
+    t =    68.14s     Synthesize event
+    t =    68.42s     Wait for com.guitarscore.app to idle
+    t =    70.91s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =    71.94s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    71.94s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    71.96s Tap "搜索标题或作曲家" StaticText
+    t =    71.96s     Wait for com.guitarscore.app to idle
+    t =    71.96s     Find the "搜索标题或作曲家" StaticText
+    t =    71.98s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =    71.99s         Wait for com.apple.springboard to idle
+    t =    72.01s     Synthesize event
+    t =    72.29s     Wait for com.guitarscore.app to idle
+    t =    73.08s Type 'r160-notenbild' into Application 'com.guitarscore.app'
+    t =    73.08s     Wait for com.guitarscore.app to idle
+    t =    73.09s     Find the Application 'com.guitarscore.app'
+    t =    73.11s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    73.14s         Wait for com.apple.springboard to idle
+    t =    73.16s     Synthesize event
+    t =    73.16s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    73.61s     Wait for com.guitarscore.app to idle
+    t =    74.41s Checking existence of `"完成" Button`
+    t =    74.46s Tap "完成" Button
+    t =    74.46s     Wait for com.guitarscore.app to idle
+    t =    74.46s     Find the "完成" Button
+    t =    74.49s     Check for interrupting elements affecting "Done" Button
+    t =    74.51s         Wait for com.apple.springboard to idle
+    t =    74.52s     Synthesize event
+    t =    74.82s     Wait for com.guitarscore.app to idle
+    t =    75.86s Waiting 20.0s for Button (First Match) to exist
+    t =    76.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    76.90s         Checking existence of `Button (First Match)`
+    t =    76.92s Find the Button (First Match)
+    t =    76.93s Find the "r160-notenbild, 1 页" Button
+R160 P03 card=r160-notenbild, 1 页
+    t =    76.94s Checking existence of `Any (First Match)`
+    t =    77.06s Added attachment named 'r160-ap03-10-image-imported-card'
+    t =    77.06s Tap "r160-notenbild, 1 页" Button
+    t =    77.06s     Wait for com.guitarscore.app to idle
+    t =    77.07s     Find the "r160-notenbild, 1 页" Button
+    t =    77.07s     Check for interrupting elements affecting "r160-notenbild, 1 页" Button
+    t =    77.08s         Wait for com.apple.springboard to idle
+    t =    77.10s     Synthesize event
+    t =    77.39s     Wait for com.guitarscore.app to idle
+    t =    77.39s Waiting 20.0s for Any (First Match) to exist
+    t =    78.41s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    78.42s         Checking existence of `Any (First Match)`
+    t =    80.63s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    80.63s     Wait for com.guitarscore.app to idle
+    t =    80.63s     Find the Application 'com.guitarscore.app'
+    t =    80.64s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    80.65s         Wait for com.apple.springboard to idle
+    t =    80.67s     Synthesize event
+    t =    80.67s         Find the Application 'com.guitarscore.app'
+    t =    80.68s         Find the Application 'com.guitarscore.app'
+    t =    80.70s         Find the Application 'com.guitarscore.app'
+    t =    80.99s     Wait for com.guitarscore.app to idle
+    t =    82.20s Waiting 6.0s for Any (First Match) to exist
+    t =    83.23s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    83.23s         Checking existence of `Any (First Match)`
+    t =    83.38s Added attachment named 'r160-ap03-11-image-opened-viewer'
+    t =    83.38s Waiting 5.0s for "返回" Button to exist
+    t =    84.41s     Checking `Expect predicate `existsNoRetry == 1` for object "返回" Button`
+    t =    84.41s         Checking existence of `"返回" Button`
+    t =    84.42s Tap "返回" Button
+    t =    84.42s     Wait for com.guitarscore.app to idle
+    t =    84.43s     Find the "返回" Button
+    t =    84.44s     Check for interrupting elements affecting "返回" Button
+    t =    84.45s         Wait for com.apple.springboard to idle
+    t =    84.46s     Synthesize event
+    t =    84.75s     Wait for com.guitarscore.app to idle
+    t =    84.76s Checking existence of `Any (First Match)`
+    t =    84.77s Checking existence of `Any (First Match)`
+    t =    84.78s Checking existence of `Any (First Match)`
+    t =    85.79s Waiting 5.0s for Any (First Match) to exist
+    t =    86.83s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    86.83s         Checking existence of `Any (First Match)`
+    t =    86.84s Waiting 6.0s for "r160-notenbild, 1 页" Button to exist
+    t =    87.87s     Checking `Expect predicate `existsNoRetry == 1` for object "r160-notenbild, 1 页" Button`
+    t =    87.87s         Checking existence of `"r160-notenbild, 1 页" Button`
+    t =    87.89s Checking existence of `"清除搜索" Button`
+    t =    87.90s Tap "清除搜索" Button
+    t =    87.90s     Wait for com.guitarscore.app to idle
+    t =    87.90s     Find the "清除搜索" Button
+    t =    87.91s     Check for interrupting elements affecting "清除搜索" Button
+    t =    87.92s         Wait for com.apple.springboard to idle
+    t =    87.94s     Synthesize event
+    t =    88.22s     Wait for com.guitarscore.app to idle
+    t =    89.23s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =    90.26s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    90.26s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    90.28s Terminate com.guitarscore.app:61755
+    t =    92.38s Terminate com.guitarscore.app:0
+    t =    93.39s Setting device orientation to Portrait
+    t =    93.50s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =    93.50s     Wait for com.apple.springboard to idle
+    t =    93.50s Open com.guitarscore.app
+    t =    93.50s     Launch com.guitarscore.app
+    t =    93.61s         Setting up automation session
+    t =    94.13s         Wait for com.guitarscore.app to idle
+    t =    95.36s Wait for com.guitarscore.app to become Running Foreground
+    t =    97.36s Waiting 12.0s for Any (First Match) to exist
+    t =    98.38s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    98.38s         Checking existence of `Any (First Match)`
+    t =    98.42s Checking existence of `"清除搜索" Button`
+    t =    98.44s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =    99.46s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    99.46s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    99.48s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =   100.52s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =   100.52s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =   100.54s Tap "搜索标题或作曲家" StaticText
+    t =   100.54s     Wait for com.guitarscore.app to idle
+    t =   100.54s     Find the "搜索标题或作曲家" StaticText
+    t =   100.55s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =   100.56s         Wait for com.apple.springboard to idle
+    t =   100.58s     Synthesize event
+    t =   100.87s     Wait for com.guitarscore.app to idle
+    t =   101.58s Type 'r160-lagrima' into Application 'com.guitarscore.app'
+    t =   101.58s     Wait for com.guitarscore.app to idle
+    t =   101.58s     Find the Application 'com.guitarscore.app'
+    t =   101.62s     Check for interrupting elements affecting "吉他谱务" Application
+    t =   101.64s         Wait for com.apple.springboard to idle
+    t =   101.66s     Synthesize event
+    t =   101.66s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   102.07s     Wait for com.guitarscore.app to idle
+    t =   102.87s Checking existence of `"完成" Button`
+    t =   102.93s Tap "完成" Button
+    t =   102.93s     Wait for com.guitarscore.app to idle
+    t =   102.93s     Find the "完成" Button
+    t =   102.96s     Check for interrupting elements affecting "Done" Button
+    t =   102.98s         Wait for com.apple.springboard to idle
+    t =   102.99s     Synthesize event
+    t =   103.28s     Wait for com.guitarscore.app to idle
+    t =   104.33s Waiting 20.0s for Button (First Match) to exist
+    t =   105.35s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   105.35s         Checking existence of `Button (First Match)`
+    t =   105.37s Find the Button (First Match)
+    t =   105.39s Find the "r160-lagrima, 2 页" Button
+R160 P03 card=r160-lagrima, 2 页
+    t =   105.52s Added attachment named 'r160-ap03-12-relaunch-both-cards-pdf'
+    t =   105.52s Tap "r160-lagrima, 2 页" Button
+    t =   105.52s     Wait for com.guitarscore.app to idle
+    t =   105.53s     Find the "r160-lagrima, 2 页" Button
+    t =   105.53s     Check for interrupting elements affecting "r160-lagrima, 2 页" Button
+    t =   105.54s         Wait for com.apple.springboard to idle
+    t =   105.56s     Synthesize event
+    t =   105.85s     Wait for com.guitarscore.app to idle
+    t =   105.85s Waiting 20.0s for Any (First Match) to exist
+    t =   106.88s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   106.88s         Checking existence of `Any (First Match)`
+    t =   109.10s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =   109.11s     Wait for com.guitarscore.app to idle
+    t =   109.11s     Find the Application 'com.guitarscore.app'
+    t =   109.12s     Check for interrupting elements affecting "吉他谱务" Application
+    t =   109.14s         Wait for com.apple.springboard to idle
+    t =   109.15s     Synthesize event
+    t =   109.16s         Find the Application 'com.guitarscore.app'
+    t =   109.16s         Find the Application 'com.guitarscore.app'
+    t =   109.17s         Find the Application 'com.guitarscore.app'
+    t =   109.46s     Wait for com.guitarscore.app to idle
+    t =   110.67s Checking existence of `Button (First Match)`
+    t =   110.81s Added attachment named 'r160-ap03-13-relaunch-pdf-open'
+    t =   110.81s Waiting 5.0s for "返回" Button to exist
+    t =   111.83s     Checking `Expect predicate `existsNoRetry == 1` for object "返回" Button`
+    t =   111.83s         Checking existence of `"返回" Button`
+    t =   111.84s Tap "返回" Button
+    t =   111.84s     Wait for com.guitarscore.app to idle
+    t =   111.84s     Find the "返回" Button
+    t =   111.86s     Check for interrupting elements affecting "返回" Button
+    t =   111.87s         Wait for com.apple.springboard to idle
+    t =   111.88s     Synthesize event
+    t =   112.18s     Wait for com.guitarscore.app to idle
+    t =   112.18s Checking existence of `Any (First Match)`
+    t =   112.19s Checking existence of `Any (First Match)`
+    t =   112.21s Checking existence of `Any (First Match)`
+    t =   113.23s Waiting 5.0s for Any (First Match) to exist
+    t =   114.27s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   114.27s         Checking existence of `Any (First Match)`
+    t =   114.28s Checking existence of `"清除搜索" Button`
+    t =   114.29s Tap "清除搜索" Button
+    t =   114.29s     Wait for com.guitarscore.app to idle
+    t =   114.29s     Find the "清除搜索" Button
+    t =   114.30s     Check for interrupting elements affecting "清除搜索" Button
+    t =   114.31s         Wait for com.apple.springboard to idle
+    t =   114.33s     Synthesize event
+    t =   114.62s     Wait for com.guitarscore.app to idle
+    t =   115.63s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =   116.66s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =   116.66s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =   116.67s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =   117.70s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =   117.70s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =   117.72s Tap "搜索标题或作曲家" StaticText
+    t =   117.72s     Wait for com.guitarscore.app to idle
+    t =   117.72s     Find the "搜索标题或作曲家" StaticText
+    t =   117.73s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =   117.74s         Wait for com.apple.springboard to idle
+    t =   117.76s     Synthesize event
+    t =   118.04s     Wait for com.guitarscore.app to idle
+    t =   118.85s Type 'r160-notenbild' into Application 'com.guitarscore.app'
+    t =   118.85s     Wait for com.guitarscore.app to idle
+    t =   118.86s     Find the Application 'com.guitarscore.app'
+    t =   118.88s     Check for interrupting elements affecting "吉他谱务" Application
+    t =   118.91s         Wait for com.apple.springboard to idle
+    t =   118.92s     Synthesize event
+    t =   118.92s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   119.37s     Wait for com.guitarscore.app to idle
+    t =   120.18s Checking existence of `"完成" Button`
+    t =   120.21s Tap "完成" Button
+    t =   120.21s     Wait for com.guitarscore.app to idle
+    t =   120.21s     Find the "完成" Button
+    t =   120.24s     Check for interrupting elements affecting "Done" Button
+    t =   120.26s         Wait for com.apple.springboard to idle
+    t =   120.28s     Synthesize event
+    t =   120.57s     Wait for com.guitarscore.app to idle
+    t =   121.61s Waiting 20.0s for Button (First Match) to exist
+    t =   122.64s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   122.64s         Checking existence of `Button (First Match)`
+    t =   122.66s Find the Button (First Match)
+    t =   122.68s Find the "r160-notenbild, 1 页" Button
+R160 P03 card=r160-notenbild, 1 页
+    t =   122.80s Added attachment named 'r160-ap03-14-relaunch-image-card'
+    t =   122.81s Tap "r160-notenbild, 1 页" Button
+    t =   122.81s     Wait for com.guitarscore.app to idle
+    t =   122.81s     Find the "r160-notenbild, 1 页" Button
+    t =   122.83s     Check for interrupting elements affecting "r160-notenbild, 1 页" Button
+    t =   122.84s         Wait for com.apple.springboard to idle
+    t =   122.86s     Synthesize event
+    t =   123.15s     Wait for com.guitarscore.app to idle
+    t =   123.15s Waiting 20.0s for Any (First Match) to exist
+    t =   124.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   124.19s         Checking existence of `Any (First Match)`
+    t =   126.41s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =   126.41s     Wait for com.guitarscore.app to idle
+    t =   126.42s     Find the Application 'com.guitarscore.app'
+    t =   126.43s     Check for interrupting elements affecting "吉他谱务" Application
+    t =   126.44s         Wait for com.apple.springboard to idle
+    t =   126.46s     Synthesize event
+    t =   126.46s         Find the Application 'com.guitarscore.app'
+    t =   126.47s         Find the Application 'com.guitarscore.app'
+    t =   126.47s         Find the Application 'com.guitarscore.app'
+    t =   126.76s     Wait for com.guitarscore.app to idle
+    t =   127.97s Waiting 6.0s for "第 1 / 1 页" Button to exist
+    t =   128.99s     Checking `Expect predicate `existsNoRetry == 1` for object "第 1 / 1 页" Button`
+    t =   128.99s         Checking existence of `"第 1 / 1 页" Button`
+    t =   129.14s Added attachment named 'r160-ap03-15-relaunch-image-open'
+R160 P03 MAIN DONE
+    t =   129.14s Tear Down
+Test Case '-[R138UITests.R160UnifiedAP03Tests testR160AP03ImportPDFAndImageThenViewerBackRelaunch]' passed (129.434 seconds).
+Test Suite 'R160UnifiedAP03Tests' passed at 2026-12-22 20:27:41.691.
+	 Executed 1 test, with 0 failures (0 unexpected) in 129.434 (129.434) seconds
+Test Suite 'R138UITests.xctest' passed at 2026-12-22 20:27:41.692.
+	 Executed 1 test, with 0 failures (0 unexpected) in 129.434 (129.435) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 20:27:41.692.
+	 Executed 1 test, with 0 failures (0 unexpected) in 129.434 (129.436) seconds
+2026-12-22 20:27:41.989 xcodebuild[61734:11695986] [MT] IDETestOperationsObserverDebug: 131.510 elapsed -- Testing started completed.
+2026-12-22 20:27:41.989 xcodebuild[61734:11695986] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 20:27:41.989 xcodebuild[61734:11695986] [MT] IDETestOperationsObserverDebug: 131.510 sec, +131.510 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/gs-first-audit-ap03-main.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
