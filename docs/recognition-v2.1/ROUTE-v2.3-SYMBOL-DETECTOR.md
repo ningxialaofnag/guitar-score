@@ -294,3 +294,13 @@
 **S5 输入/实现缺口**：`AcceptedPage` 必填 `RecognitionEvidence`，但 `docs/recognition-v2.1/evidence/` 下契约 shape `recognition.evidence/1.0` JSON **0份**；有manifest的17页能无造假构造的AcceptedPage **0页**。v18的s4-access-audit是审计摘要、且只跑UNCERTAIN桩，不是契约证据包。生产源码 `core/recognition/.../commonMain` 中 `ScoreAssembler` 仅接口声明、**0个实现**，V21-501待开；无Score/MusicXML真实输出可验。v13 15页虽manifest完整，仍只有已见单谱且缺证据/小节/节奏，不能称整本或K1–K6。
 
 **登记与下一步**：登记 **D-053（未修；S5前置缺口）**，D-046–D-052保持未修。不得称S5完成、MusicXML成功、整本装配或16页真实乐谱准确。下一步继续不越界的接入/原型调研并把D-046–D-053阻断汇总成决策单；用户未决定前不改冻结契约/规则/引擎/阈值、不补造证据/Score、不接真实模型。
+
+## 26. 桥接前原始字段清点与路线决策单（v20；仍非 S5 或新产品验收）
+
+按 §25 下一步与用户「继续按既定计划，不等确认」：先落 `V21-ROUTE-DECISION-BRIEF.md`（把 D-046–D-053 中需用户决定的契约/路线/修复顺序，与可自主做的非越界项分开），再做 **v20 桥接前 raw-adaptive 字段清点** `evidence/route-detector-2026-12-22-v20-raw-field-inventory/`（`audit_raw_fields.py`、`raw-field-snapshot.json`、`raw-field-audit.json`、README）。**只读**清点 v12 Sor 最终 35 系统的 2281 条原始行/40 个类别，并核对已保存的 1108 个最终音高事件；没有运行检测器/模型，没有改桥接、冻结线、产品代码或阈值。
+
+**新事实与限制**：桥接前 raw 行有 1105 条 note 类别（quarter 210、eighth 559、16th 309、32nd 27），带 `voice_slot`（1105/1105 有值：1/2/3/4=596/473/35/1）、`stem_dir`（662/1105 非空）、`dots`（114 行带点属性）、`grace`（20 行带倚音属性）；另有 96 条休止行（含 7 `mRest_measure`）、219 `beam`、35 `flag`、25 `tupletNum`、8 `tuplet_3`、92 `curve`、23 `octave_8a` 等。小节/属性侧有 171 个 barLine 框（single 144、repeat_end 13、repeat_start 11、final 3）、151 个 measure 框、35 个 clef_G2、38 个 keySig 框、4 个 meterSig 框（只出现在部分系统，需沿系统继承）。类名里没有独立 fingering，也没有 text/lyric/dynamic/tempo 类。
+
+**不能直接装配**：按 v12 现有所有 barLine 中心朴素分为 171 段，会出现 **17 个空段/11 系统**（repeat-start 框中心含反复点、也有疑似假边界）；直接按 151 个 `measure` 框归属最终 1108 个音高事件：仅 **875** 唯一框内、**184** 框外、**49** 多框重叠。35/35 系统有 barLine 和 measure 候选不等于 35/35 有真实小节；原始字段都是 detector 候选，尚未对照独立真值检查时值/声部/休止/小节正确率，连音归属也不明。v12 的「仅音高」是 **bridge 投影范围**，不是 raw detector 没有这些字段。**D-053 仍成立未修**；不造 Score/MusicXML/AcceptedPage/证据，不改冻结契约、规则、模型、S1/S4 或产品开关，不把 raw 类别或 99.368%/99.278% 当 K1–K6。
+
+脚本在仓库快照上两次及异路径输出逐字节相同；`audit_raw_fields.py` SHA-256 `587e7e72…d66d8e020`、`raw-field-snapshot.json` `0c16a5c7…866598d331b`、`raw-field-audit.json` `35967ac4…fab1f625`。**下一步**：按 v20 证据在 **V21-203** 的授权范围内做 raw 候选到 `LineResult` 的字段适配与独立真值核验，先攻小节边界/真实小节与时值-声部-休止候选；不改契约、不调阈值、不跳 S5。需用户决定的契约/路线列在 `V21-ROUTE-DECISION-BRIEF.md`，普通非越界工作继续。
