@@ -1,0 +1,674 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project IPadUITestE03.xcodeproj -scheme E03UITests -destination id=3836F8CB-1FF4-4816-8686-8AD425552C56 -derivedDataPath /private/tmp/gs-first-audit-e03-derived -resultBundlePath /private/tmp/gs-first-audit-e03/e03.xcresult "-only-testing:E03UITests/R216E03AuditTests/testE03ViewerAndLongPressUseNewDetectorAndReadBackSavedDraft" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/private/tmp/gs-first-audit-e03/e03.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'E03UITests' in project 'IPadUITestE03'
+        ➜ Explicit dependency on target 'UITestHost' in project 'IPadUITestE03'
+    Target 'UITestHost' in project 'IPadUITestE03' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+SwiftDriver E03UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name E03UITests -Onone @/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-e03-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-e03-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-Swift.h -working-directory /tmp/ipad-uitest-e03 -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ R216E03AuditTests.swift /tmp/ipad-uitest-e03/Tests/R216E03AuditTests.swift (in target 'E03UITests' from project 'IPadUITestE03')
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-e03/Tests/R216E03AuditTests.swift (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-SwiftPerFileCompile R216E03AuditTests.swift
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ E03UITests (in target 'E03UITests' from project 'IPadUITestE03')
+
+SwiftCompile normal arm64 (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling R216E03AuditTests.swift (in target 'E03UITests' from project 'IPadUITestE03')
+
+SwiftDriver\ Compilation E03UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name E03UITests -Onone @/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-e03-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-e03-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-Swift.h -working-directory /tmp/ipad-uitest-e03 -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for E03UITests (in target 'E03UITests' from project 'IPadUITestE03')
+
+SwiftDriver\ Compilation\ Requirements E03UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name E03UITests -Onone @/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-e03-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-e03-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-Swift.h -working-directory /tmp/ipad-uitest-e03 -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.abi.json (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.abi.json /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftsourceinfo (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftsourceinfo /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Ld /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/E03UITests normal (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/E03UITests
+
+ExtractAppIntentsMetadata (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name E03UITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.guitarscore.uitest.e03 --output /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/E03UITests --dependency-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_dependency_info.dat --stringsdata-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList --metadata-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.DependencyMetadataFileList --static-metadata-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-22 20:36:33.029 appintentsmetadataprocessor[88036:11751098] Starting App Intents metadata extraction
+2026-12-22 20:36:33.034 appintentsmetadataprocessor[88036:11751098] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/E03UITests --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Frameworks --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/PlugIns --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/SystemExtensions --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules
+
+2026-12-22 20:36:34.298275+0800 E03UITests-Runner[88061:11751362] [Default] Running tests...
+2026-12-22 20:36:34.330604+0800 E03UITests-Runner[88061:11751362] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 20:36:34.877.
+Test Suite 'E03UITests.xctest' started at 2026-12-22 20:36:34.877.
+Test Suite 'R216E03AuditTests' started at 2026-12-22 20:36:34.877.
+Test Case '-[E03UITests.R216E03AuditTests testE03ViewerAndLongPressUseNewDetectorAndReadBackSavedDraft]' started.
+    t =     0.00s Start Test at 2026-12-22 20:36:34.878
+    t =     0.03s Set Up
+    t =     0.03s Terminate com.guitarscore.app:0
+    t =     1.03s Setting device orientation to Portrait
+    t =     1.04s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     1.05s     Wait for com.apple.springboard to idle
+    t =     1.06s Open com.guitarscore.app
+    t =     1.06s     Launch com.guitarscore.app
+    t =     1.15s         Setting up automation session
+objc[88061]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1081c0310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10825c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.71s         Wait for com.guitarscore.app to idle
+    t =     3.25s Wait for com.guitarscore.app to become Running Foreground
+    t =     5.26s Waiting 15.0s for Any (First Match) to exist
+    t =     6.29s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     6.30s         Checking existence of `Any (First Match)`
+    t =     6.34s Checking existence of `"清除搜索" Button`
+    t =     6.36s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =     7.40s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =     7.40s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =     7.42s Waiting 8.0s for Any (First Match) to exist
+    t =     8.46s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     8.46s         Checking existence of `Any (First Match)`
+    t =     8.48s Tap Any (First Match)
+    t =     8.48s     Wait for com.guitarscore.app to idle
+    t =     8.48s     Find the Any (First Match)
+    t =     8.49s     Check for interrupting elements affecting "添加" Button
+    t =     8.51s         Wait for com.apple.springboard to idle
+    t =     8.53s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =     8.53s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =     8.54s     Synthesize event
+    t =     8.84s     Wait for com.guitarscore.app to idle
+    t =     9.84s Waiting 6.0s for Button (First Match) to exist
+    t =    10.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    10.88s         Checking existence of `Button (First Match)`
+    t =    10.93s Tap Button (First Match)
+    t =    10.93s     Wait for com.guitarscore.app to idle
+    t =    10.93s     Find the Button (First Match)
+    t =    10.94s     Check for interrupting elements affecting "导入原谱（PDF / 图片）…, 原样保存已有 PDF 或图片，可按页查看，不生成指法谱。" Button
+    t =    10.96s         Wait for com.apple.springboard to idle
+    t =    10.97s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    10.97s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    10.98s     Synthesize event
+    t =    11.26s     Wait for com.guitarscore.app to idle
+    t =    13.27s Waiting 12.0s for "取消" Button to exist
+    t =    14.31s     Checking `Expect predicate `existsNoRetry == 1` for object "取消" Button`
+    t =    14.31s         Checking existence of `"取消" Button`
+    t =    14.41s Get number of matches for: Descendants matching type Cell
+    t =    14.46s Get number of matches for: Descendants matching type Cell
+    t =    14.51s Waiting 2.5s for Cell (First Match) to exist
+    t =    15.55s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    15.55s         Checking existence of `Cell (First Match)`
+    t =    15.63s Waiting 2.0s for Cell (First Match) to exist
+    t =    16.66s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    16.66s         Checking existence of `Cell (First Match)`
+    t =    16.75s Checking existence of `Cell (First Match)`
+    t =    16.81s Waiting 6.0s for Cell (First Match) to exist
+    t =    17.87s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    17.87s         Checking existence of `Cell (First Match)`
+    t =    17.95s Find the Cell (First Match)
+R216 picker fixture=e03-fullpage, png, 20:34, 109 KB
+    t =    18.01s Tap "e03-fullpage, png" Cell
+    t =    18.01s     Wait for com.guitarscore.app to idle
+    t =    18.01s     Find the "e03-fullpage, png" Cell
+    t =    18.08s     Check for interrupting elements affecting "e03-fullpage, png" Cell
+    t =    18.13s         Wait for com.apple.springboard to idle
+    t =    18.15s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    18.15s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    18.15s     Synthesize event
+    t =    18.44s     Wait for com.guitarscore.app to idle
+    t =    22.45s Checking existence of `"清除搜索" Button`
+    t =    22.48s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =    23.52s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    23.52s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    23.53s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =    24.57s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    24.57s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    24.59s Tap "搜索标题或作曲家" StaticText
+    t =    24.59s     Wait for com.guitarscore.app to idle
+    t =    24.59s     Find the "搜索标题或作曲家" StaticText
+    t =    24.60s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =    24.61s         Wait for com.apple.springboard to idle
+    t =    24.63s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    24.63s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    24.63s     Synthesize event
+    t =    24.92s     Wait for com.guitarscore.app to idle
+    t =    25.80s Type 'e03-fullpage' into Application 'com.guitarscore.app'
+    t =    25.80s     Wait for com.guitarscore.app to idle
+    t =    25.81s     Find the Application 'com.guitarscore.app'
+    t =    25.84s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    25.86s         Wait for com.apple.springboard to idle
+    t =    25.88s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    25.88s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    25.88s     Synthesize event
+    t =    25.88s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    26.30s     Wait for com.guitarscore.app to idle
+    t =    27.31s Checking existence of `"完成" Button`
+    t =    27.36s Tap "完成" Button
+    t =    27.36s     Wait for com.guitarscore.app to idle
+    t =    27.36s     Find the "完成" Button
+    t =    27.39s     Check for interrupting elements affecting "Done" Button
+    t =    27.41s         Wait for com.apple.springboard to idle
+    t =    27.42s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    27.42s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    27.43s     Synthesize event
+    t =    27.71s     Wait for com.guitarscore.app to idle
+    t =    28.78s Waiting 10.0s for Button (First Match) to exist
+    t =    29.81s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    29.81s         Checking existence of `Button (First Match)`
+    t =    29.83s Find the Button (First Match)
+R216 card=e03-fullpage, 1 页
+    t =    29.97s Added attachment named 'e03-01-library-fullpage-original'
+    t =    29.97s Press "e03-fullpage, 1 页" Button for 1.4 seconds
+    t =    29.97s     Wait for com.guitarscore.app to idle
+    t =    29.97s     Find the "e03-fullpage, 1 页" Button
+    t =    29.98s     Check for interrupting elements affecting "e03-fullpage, 1 页" Button
+    t =    29.99s         Wait for com.apple.springboard to idle
+    t =    30.01s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    30.01s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    30.01s     Synthesize event
+    t =    31.63s     Wait for com.guitarscore.app to idle
+    t =    32.94s Waiting 6.0s for "识别" Button to exist
+    t =    33.98s     Checking `Expect predicate `existsNoRetry == 1` for object "识别" Button`
+    t =    33.98s         Checking existence of `"识别" Button`
+    t =    34.00s Checking existence of `"导出" Button`
+    t =    34.13s Added attachment named 'e03-02-longpress-menu'
+    t =    34.13s Tap "识别" Button
+    t =    34.13s     Wait for com.guitarscore.app to idle
+    t =    34.13s     Find the "识别" Button
+    t =    34.14s     Check for interrupting elements affecting "识别" Button
+    t =    34.15s         Wait for com.apple.springboard to idle
+    t =    34.17s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    34.17s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    34.17s     Synthesize event
+    t =    34.46s     Wait for com.guitarscore.app to idle
+    t =    34.46s Waiting 40.0s for Any (First Match) to exist
+    t =    35.50s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    35.50s         Checking existence of `Any (First Match)`
+    t =    35.51s         Capturing element debug description
+    t =    36.55s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    36.55s         Checking existence of `Any (First Match)`
+    t =    36.55s         Capturing element debug description
+    t =    37.48s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    37.48s         Checking existence of `Any (First Match)`
+    t =    37.49s Waiting 10.0s for "开始识别" Button to exist
+    t =    38.52s     Checking `Expect predicate `existsNoRetry == 1` for object "开始识别" Button`
+    t =    38.52s         Checking existence of `"开始识别" Button`
+    t =    38.54s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "这张"'
+    t =    38.54s Find the Any (Element at index 0)
+    t =    38.55s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "没有找到"'
+R216 QG longpress-uncached=这张谱面看起来很清楚 || 
+    t =    38.67s Added attachment named 'e03-03-longpress-preflight'
+    t =    38.67s Tap "开始识别" Button
+    t =    38.67s     Wait for com.guitarscore.app to idle
+    t =    38.67s     Find the "开始识别" Button
+    t =    38.68s     Check for interrupting elements affecting "开始识别" Button
+    t =    38.69s         Wait for com.apple.springboard to idle
+    t =    38.70s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    38.70s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    38.71s     Synthesize event
+    t =    39.00s     Wait for com.guitarscore.app to idle
+    t =    39.00s Checking existence of `Any (First Match)`
+    t =    39.00s Checking existence of `Any (First Match)`
+    t =    39.09s Checking existence of `Any (First Match)`
+    t =    39.10s Checking existence of `Any (First Match)`
+    t =    39.19s Checking existence of `Any (First Match)`
+    t =    39.19s Checking existence of `Any (First Match)`
+    t =    39.28s Checking existence of `Any (First Match)`
+    t =    39.29s Checking existence of `Any (First Match)`
+    t =    39.38s Checking existence of `Any (First Match)`
+    t =    39.39s Checking existence of `Any (First Match)`
+    t =    39.47s Checking existence of `Any (First Match)`
+    t =    39.48s Checking existence of `Any (First Match)`
+    t =    39.57s Checking existence of `Any (First Match)`
+    t =    39.58s Checking existence of `Any (First Match)`
+    t =    39.67s Checking existence of `Any (First Match)`
+    t =    39.67s Checking existence of `Any (First Match)`
+    t =    39.76s Checking existence of `Any (First Match)`
+    t =    39.76s Checking existence of `Any (First Match)`
+    t =    39.85s Checking existence of `Any (First Match)`
+    t =    39.86s Checking existence of `Any (First Match)`
+    t =    39.95s Checking existence of `Any (First Match)`
+    t =    39.96s Checking existence of `Any (First Match)`
+    t =    40.06s Checking existence of `Any (First Match)`
+    t =    40.06s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "本地检测器"'
+    t =    40.07s Find the Any (Element at index 0)
+    t =    40.07s Checking existence of `Any (First Match)`
+    t =    40.08s Checking existence of `Any (First Match)`
+    t =    40.19s Added attachment named 'e03-04-longpress-running-new-detector'
+R216 DETECTOR_PROGRESS longpress-uncached=新识别：本地检测器读取第 1/6 行
+    t =    40.19s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "本地检测器"'
+    t =    40.19s Find the Any (Element at index 0)
+R216 longpress progress sample count=1
+    t =    40.20s Checking existence of `Any (First Match)`
+    t =    40.21s Checking existence of `Any (First Match)`
+    t =    40.52s Checking existence of `Any (First Match)`
+    t =    40.53s Checking existence of `Any (First Match)`
+    t =    40.83s Checking existence of `Any (First Match)`
+    t =    40.84s Checking existence of `Any (First Match)`
+    t =    40.84s Checking existence of `Any (First Match)`
+    t =    42.86s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "确认"'
+    t =    42.87s Get all elements bound by index for: Elements matching predicate 'label CONTAINS ""'
+R216 READY longpress-uncached texts=[] buttons=[]
+    t =    42.88s Checking existence of `Any (First Match)`
+    t =    43.01s Added attachment named 'e03-05-longpress-proofreading-ready'
+    t =    43.01s Checking existence of `StaticText (First Match)`
+    t =    43.02s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "处需要确认"'
+R216 initial issue count=0 labels=[]
+    t =    43.02s Checking existence of `StaticText (First Match)`
+    t =    43.03s Checking existence of `StaticText (First Match)`
+    t =    43.04s Checking existence of `StaticText (First Match)`
+    t =    43.05s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "已确认"'
+R216 ACK initial=0 taps=0 remaining=0 confirmed=[]
+    t =    43.05s Waiting 8.0s for "保存到乐谱" Button to exist
+    t =    44.09s     Checking `Expect predicate `existsNoRetry == 1` for object "保存到乐谱" Button`
+    t =    44.09s         Checking existence of `"保存到乐谱" Button`
+    t =    44.11s Find the "保存到乐谱" Button
+    t =    44.23s Added attachment named 'e03-06-all-issues-acknowledged'
+    t =    44.23s Tap "保存到乐谱" Button
+    t =    44.23s     Wait for com.guitarscore.app to idle
+    t =    44.23s     Find the "保存到乐谱" Button
+    t =    44.24s     Check for interrupting elements affecting "保存到乐谱" Button
+    t =    44.25s         Wait for com.apple.springboard to idle
+    t =    44.26s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    44.26s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    44.27s     Synthesize event
+    t =    44.55s     Wait for com.guitarscore.app to idle
+    t =    44.55s Waiting 90.0s for "打开曲谱" Button to exist
+    t =    45.58s     Checking `Expect predicate `existsNoRetry == 1` for object "打开曲谱" Button`
+    t =    45.58s         Checking existence of `"打开曲谱" Button`
+    t =    45.60s Checking existence of `Any (First Match)`
+    t =    45.72s Added attachment named 'e03-07-saved-open-score'
+R216_MARKER_AFTER_SAVE
+    t =    45.72s Tap "返回乐谱" Button
+    t =    45.72s     Wait for com.guitarscore.app to idle
+    t =    45.72s     Find the "返回乐谱" Button
+    t =    45.73s     Check for interrupting elements affecting "返回乐谱" Button
+    t =    45.74s         Wait for com.apple.springboard to idle
+    t =    45.76s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    45.76s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    45.77s     Synthesize event
+    t =    46.06s     Wait for com.guitarscore.app to idle
+    t =    46.06s Waiting 10.0s for Any (First Match) to exist
+    t =    47.10s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    47.10s         Checking existence of `Any (First Match)`
+    t =    48.11s Waiting 10.0s for Button (First Match) to exist
+    t =    49.13s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    49.13s         Checking existence of `Button (First Match)`
+    t =    49.15s Find the Button (First Match)
+R216 card=e03-fullpage, 1 页
+    t =    49.16s Tap "e03-fullpage, 1 页" Button
+    t =    49.17s     Wait for com.guitarscore.app to idle
+    t =    49.17s     Find the "e03-fullpage, 1 页" Button
+    t =    49.18s     Check for interrupting elements affecting "e03-fullpage, 1 页" Button
+    t =    49.19s         Wait for com.apple.springboard to idle
+    t =    49.21s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    49.21s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    49.21s     Synthesize event
+    t =    49.50s     Wait for com.guitarscore.app to idle
+    t =    49.51s Waiting 20.0s for Any (First Match) to exist
+    t =    50.55s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    50.55s         Checking existence of `Any (First Match)`
+    t =    52.56s Waiting 3.0s for Any (First Match) to exist
+    t =    53.60s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    53.60s         Checking existence of `Any (First Match)`
+    t =    53.61s         Capturing element debug description
+    t =    54.65s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    54.65s         Checking existence of `Any (First Match)`
+    t =    54.68s         Capturing element debug description
+    t =    55.57s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    55.57s         Checking existence of `Any (First Match)`
+    t =    55.59s         Capturing element debug description
+    t =    55.59s     Checking existence of `Any (First Match)`
+    t =    55.60s Collecting debug information to assist test failure triage
+    t =    55.60s     Requesting snapshot of accessibility hierarchy for app with pid 88126
+    t =    55.62s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    55.62s     Wait for com.guitarscore.app to idle
+    t =    55.62s     Find the Application 'com.guitarscore.app'
+    t =    55.63s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    55.63s         Wait for com.apple.springboard to idle
+    t =    55.65s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    55.65s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    55.66s     Synthesize event
+    t =    55.66s         Find the Application 'com.guitarscore.app'
+    t =    55.66s         Find the Application 'com.guitarscore.app'
+    t =    55.67s         Find the Application 'com.guitarscore.app'
+    t =    55.96s     Wait for com.guitarscore.app to idle
+    t =    57.17s Waiting 8.0s for "识别" Button to exist
+    t =    58.19s     Checking `Expect predicate `existsNoRetry == 1` for object "识别" Button`
+    t =    58.19s         Checking existence of `"识别" Button`
+    t =    58.21s Tap "识别" Button
+    t =    58.21s     Wait for com.guitarscore.app to idle
+    t =    58.21s     Find the "识别" Button
+    t =    58.22s     Check for interrupting elements affecting "识别" Button
+    t =    58.23s         Wait for com.apple.springboard to idle
+    t =    58.25s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    58.25s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    58.26s     Synthesize event
+    t =    58.55s     Wait for com.guitarscore.app to idle
+    t =    58.55s Waiting 15.0s for Any (First Match) to exist
+    t =    59.58s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    59.58s         Checking existence of `Any (First Match)`
+    t =    59.59s Checking existence of `Any (First Match)`
+    t =    59.60s Checking existence of `"开始识别" Button`
+    t =    59.61s Checking existence of `Any (First Match)`
+    t =    59.61s Checking existence of `Any (First Match)`
+    t =    59.62s Waiting 10.0s for "打开曲谱" Button to exist
+    t =    60.65s     Checking `Expect predicate `existsNoRetry == 1` for object "打开曲谱" Button`
+    t =    60.65s         Checking existence of `"打开曲谱" Button`
+    t =    60.66s Checking existence of `Any (First Match)`
+    t =    61.81s Added attachment named 'e03-08-viewer-cached-saved-proofreading'
+R216_MARKER_AFTER_VIEWER_CACHED
+    t =    61.81s Tap "返回乐谱" Button
+    t =    61.81s     Wait for com.guitarscore.app to idle
+    t =    61.81s     Find the "返回乐谱" Button
+    t =    61.82s     Check for interrupting elements affecting "返回乐谱" Button
+    t =    61.83s         Wait for com.apple.springboard to idle
+    t =    61.85s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    61.85s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    61.86s     Synthesize event
+    t =    62.15s     Wait for com.guitarscore.app to idle
+    t =    62.15s Waiting 10.0s for Any (First Match) to exist
+    t =    63.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    63.19s         Checking existence of `Any (First Match)`
+    t =    64.21s Waiting 10.0s for Button (First Match) to exist
+    t =    65.23s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    65.24s         Checking existence of `Button (First Match)`
+    t =    65.25s Find the Button (First Match)
+R216 card=e03-fullpage, 1 页
+    t =    65.26s Press "e03-fullpage, 1 页" Button for 1.4 seconds
+    t =    65.26s     Wait for com.guitarscore.app to idle
+    t =    65.26s     Find the "e03-fullpage, 1 页" Button
+    t =    65.28s     Check for interrupting elements affecting "e03-fullpage, 1 页" Button
+    t =    65.29s         Wait for com.apple.springboard to idle
+    t =    65.30s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    65.30s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    65.31s     Synthesize event
+    t =    66.93s     Wait for com.guitarscore.app to idle
+    t =    68.24s Waiting 6.0s for "识别" Button to exist
+    t =    69.25s     Checking `Expect predicate `existsNoRetry == 1` for object "识别" Button`
+    t =    69.26s         Checking existence of `"识别" Button`
+    t =    69.28s Tap "识别" Button
+    t =    69.28s     Wait for com.guitarscore.app to idle
+    t =    69.28s     Find the "识别" Button
+    t =    69.30s     Check for interrupting elements affecting "识别" Button
+    t =    69.31s         Wait for com.apple.springboard to idle
+    t =    69.33s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    69.33s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    69.34s     Synthesize event
+    t =    69.63s     Wait for com.guitarscore.app to idle
+    t =    69.63s Waiting 15.0s for Any (First Match) to exist
+    t =    70.63s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    70.63s         Checking existence of `Any (First Match)`
+    t =    70.65s Checking existence of `Any (First Match)`
+    t =    70.66s Checking existence of `"开始识别" Button`
+    t =    70.67s Checking existence of `Any (First Match)`
+    t =    70.68s Checking existence of `Any (First Match)`
+    t =    70.69s Waiting 10.0s for "打开曲谱" Button to exist
+    t =    71.70s     Checking `Expect predicate `existsNoRetry == 1` for object "打开曲谱" Button`
+    t =    71.71s         Checking existence of `"打开曲谱" Button`
+    t =    71.72s Checking existence of `Any (First Match)`
+    t =    72.87s Added attachment named 'e03-09-longpress-cached-saved-proofreading'
+R216_MARKER_AFTER_LONGPRESS_CACHED
+    t =    72.87s Tap "返回乐谱" Button
+    t =    72.88s     Wait for com.guitarscore.app to idle
+    t =    72.88s     Find the "返回乐谱" Button
+    t =    72.89s     Check for interrupting elements affecting "返回乐谱" Button
+    t =    72.91s         Wait for com.apple.springboard to idle
+    t =    72.92s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    72.92s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    72.93s     Synthesize event
+    t =    73.21s     Wait for com.guitarscore.app to idle
+    t =    73.22s Waiting 10.0s for Any (First Match) to exist
+    t =    74.25s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    74.25s         Checking existence of `Any (First Match)`
+    t =    75.26s Checking existence of `"清除搜索" Button`
+    t =    75.27s Tap "清除搜索" Button
+    t =    75.27s     Wait for com.guitarscore.app to idle
+    t =    75.27s     Find the "清除搜索" Button
+    t =    75.29s     Check for interrupting elements affecting "清除搜索" Button
+    t =    75.30s         Wait for com.apple.springboard to idle
+    t =    75.32s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    75.32s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    75.32s     Synthesize event
+    t =    75.61s     Wait for com.guitarscore.app to idle
+    t =    76.62s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =    77.66s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    77.66s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    77.68s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =    78.71s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =    78.71s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =    78.73s Tap "搜索标题或作曲家" StaticText
+    t =    78.73s     Wait for com.guitarscore.app to idle
+    t =    78.73s     Find the "搜索标题或作曲家" StaticText
+    t =    78.74s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =    78.75s         Wait for com.apple.springboard to idle
+    t =    78.77s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    78.77s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    78.77s     Synthesize event
+    t =    79.07s     Wait for com.guitarscore.app to idle
+    t =    79.85s Type 'r160-lagrima' into Application 'com.guitarscore.app'
+    t =    79.85s     Wait for com.guitarscore.app to idle
+    t =    79.85s     Find the Application 'com.guitarscore.app'
+    t =    79.87s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    79.90s         Wait for com.apple.springboard to idle
+    t =    79.91s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    79.91s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    79.91s     Synthesize event
+    t =    79.92s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    80.33s     Wait for com.guitarscore.app to idle
+    t =    81.33s Checking existence of `"完成" Button`
+    t =    81.36s Tap "完成" Button
+    t =    81.36s     Wait for com.guitarscore.app to idle
+    t =    81.36s     Find the "完成" Button
+    t =    81.39s     Check for interrupting elements affecting "Done" Button
+    t =    81.41s         Wait for com.apple.springboard to idle
+    t =    81.43s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    81.43s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    81.43s     Synthesize event
+    t =    81.72s     Wait for com.guitarscore.app to idle
+    t =    82.76s Waiting 10.0s for Button (First Match) to exist
+    t =    83.78s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    83.78s         Checking existence of `Button (First Match)`
+    t =    83.80s Find the Button (First Match)
+R216 card=r160-lagrima, 2 页
+    t =    83.81s Tap "r160-lagrima, 2 页" Button
+    t =    83.81s     Wait for com.guitarscore.app to idle
+    t =    83.81s     Find the "r160-lagrima, 2 页" Button
+    t =    83.82s     Check for interrupting elements affecting "r160-lagrima, 2 页" Button
+    t =    83.83s         Wait for com.apple.springboard to idle
+    t =    83.85s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    83.85s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    83.85s     Synthesize event
+    t =    84.14s     Wait for com.guitarscore.app to idle
+    t =    84.14s Waiting 20.0s for Any (First Match) to exist
+    t =    85.17s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    85.17s         Checking existence of `Any (First Match)`
+    t =    87.19s Waiting 3.0s for Any (First Match) to exist
+    t =    88.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    88.22s         Checking existence of `Any (First Match)`
+    t =    88.23s         Capturing element debug description
+    t =    89.27s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    89.27s         Checking existence of `Any (First Match)`
+    t =    89.29s         Capturing element debug description
+    t =    90.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    90.19s         Checking existence of `Any (First Match)`
+    t =    90.20s         Capturing element debug description
+    t =    90.20s     Checking existence of `Any (First Match)`
+    t =    90.21s Collecting debug information to assist test failure triage
+    t =    90.21s     Requesting snapshot of accessibility hierarchy for app with pid 88126
+    t =    90.22s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    90.22s     Wait for com.guitarscore.app to idle
+    t =    90.22s     Find the Application 'com.guitarscore.app'
+    t =    90.23s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    90.24s         Wait for com.apple.springboard to idle
+    t =    90.25s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    90.25s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    90.26s     Synthesize event
+    t =    90.26s         Find the Application 'com.guitarscore.app'
+    t =    90.26s         Find the Application 'com.guitarscore.app'
+    t =    90.27s         Find the Application 'com.guitarscore.app'
+    t =    90.56s     Wait for com.guitarscore.app to idle
+    t =    91.77s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "第 "'
+    t =    91.79s Find the Any (Element at index 0)
+R216 uncached viewer page=第 2 / 2 页
+    t =    91.80s Checking existence of `"识别" Button`
+    t =    91.95s Added attachment named 'e03-10-viewer-uncached-original'
+    t =    91.95s Tap "识别" Button
+    t =    91.95s     Wait for com.guitarscore.app to idle
+    t =    91.95s     Find the "识别" Button
+    t =    91.96s     Check for interrupting elements affecting "识别" Button
+    t =    91.97s         Wait for com.apple.springboard to idle
+    t =    91.99s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    91.99s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    91.99s     Synthesize event
+    t =    92.28s     Wait for com.guitarscore.app to idle
+    t =    92.29s Waiting 40.0s for Any (First Match) to exist
+    t =    93.31s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    93.31s         Checking existence of `Any (First Match)`
+    t =    93.32s         Capturing element debug description
+    t =    94.35s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.35s         Checking existence of `Any (First Match)`
+    t =    94.36s         Capturing element debug description
+    t =    95.29s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.29s         Checking existence of `Any (First Match)`
+    t =    95.30s Waiting 10.0s for "开始识别" Button to exist
+    t =    96.33s     Checking `Expect predicate `existsNoRetry == 1` for object "开始识别" Button`
+    t =    96.33s         Checking existence of `"开始识别" Button`
+    t =    96.34s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "这张"'
+    t =    96.35s Find the Any (Element at index 0)
+    t =    96.36s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "没有找到"'
+R216 QG viewer-uncached=这张谱面看起来很清楚 || 
+    t =    96.49s Added attachment named 'e03-11-viewer-preflight'
+    t =    96.49s Tap "开始识别" Button
+    t =    96.49s     Wait for com.guitarscore.app to idle
+    t =    96.49s     Find the "开始识别" Button
+    t =    96.50s     Check for interrupting elements affecting "开始识别" Button
+    t =    96.51s         Wait for com.apple.springboard to idle
+    t =    96.52s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    96.52s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    96.53s     Synthesize event
+    t =    96.81s     Wait for com.guitarscore.app to idle
+    t =    96.81s Checking existence of `Any (First Match)`
+    t =    96.82s Checking existence of `Any (First Match)`
+    t =    96.91s Checking existence of `Any (First Match)`
+    t =    96.91s Checking existence of `Any (First Match)`
+    t =    97.00s Checking existence of `Any (First Match)`
+    t =    97.01s Checking existence of `Any (First Match)`
+    t =    97.10s Checking existence of `Any (First Match)`
+    t =    97.10s Checking existence of `Any (First Match)`
+    t =    97.19s Checking existence of `Any (First Match)`
+    t =    97.21s Checking existence of `Any (First Match)`
+    t =    97.30s Checking existence of `Any (First Match)`
+    t =    97.31s Checking existence of `Any (First Match)`
+    t =    97.40s Checking existence of `Any (First Match)`
+    t =    97.40s Checking existence of `Any (First Match)`
+    t =    97.49s Checking existence of `Any (First Match)`
+    t =    97.50s Checking existence of `Any (First Match)`
+    t =    97.59s Checking existence of `Any (First Match)`
+    t =    97.60s Checking existence of `Any (First Match)`
+    t =    97.70s Checking existence of `Any (First Match)`
+    t =    97.70s Checking existence of `Any (First Match)`
+    t =    97.79s Checking existence of `Any (First Match)`
+    t =    97.81s Checking existence of `Any (First Match)`
+    t =    97.90s Checking existence of `Any (First Match)`
+    t =    97.90s Checking existence of `Any (First Match)`
+    t =    97.99s Checking existence of `Any (First Match)`
+    t =    98.00s Checking existence of `Any (First Match)`
+    t =    98.09s Checking existence of `Any (First Match)`
+    t =    98.09s Checking existence of `Any (First Match)`
+    t =    98.18s Checking existence of `Any (First Match)`
+    t =    98.19s Checking existence of `Any (First Match)`
+    t =    98.27s Checking existence of `Any (First Match)`
+    t =    98.28s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "本地检测器"'
+    t =    98.29s Find the Any (Element at index 0)
+    t =    98.29s Checking existence of `Any (First Match)`
+    t =    98.30s Checking existence of `Any (First Match)`
+    t =    98.41s Added attachment named 'e03-12-viewer-running-new-detector'
+R216 DETECTOR_PROGRESS viewer-uncached=新识别：本地检测器读取第 1/4 行
+    t =    98.41s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "本地检测器"'
+    t =    98.41s Find the Any (Element at index 0)
+R216 viewer progress sample count=1
+    t =    98.42s Checking existence of `Any (First Match)`
+    t =    98.43s Checking existence of `Any (First Match)`
+    t =    98.73s Checking existence of `Any (First Match)`
+    t =    98.74s Checking existence of `Any (First Match)`
+    t =    98.75s Checking existence of `Any (First Match)`
+    t =    98.76s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "识别"'
+    t =    98.76s Find the Any (Element at index 0)
+    t =    98.77s Find the Any (Element at index 1)
+    t =    98.78s Find the Any (Element at index 2)
+    t =    98.79s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "失败"'
+    t =    98.79s Find the Any (Element at index 0)
+    t =    98.80s Find the Any (Element at index 1)
+    t =    98.80s Find the Any (Element at index 2)
+/tmp/ipad-uitest-e03/Tests/R216E03AuditTests.swift:151: error: -[E03UITests.R216E03AuditTests testE03ViewerAndLongPressUseNewDetectorAndReadBackSavedDraft] : XCTAssertTrue failed - proofreading ready viewer-uncached; labels=["识别失败", "识别失败", "新识别在 p001-s01 行失败: 新识别：本机识别宿主返回失败（HTTP 422，INFERENCE_FAILED：检测器拒绝请求 [INFERENCE_FAILED]: detector subprocess failed (exit 1): Traceback (most recent call last):\n  File \"/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/run_s1_local_adapter.py\", line 453, in <module>\n    main()\n  File \"/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/run_s1_local_adapter.py\", line 403, in main\n    _, norm_report = prepare_norm_inputs(args.s1_dir, args.work_dir, manifests)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/run_s1_local_adapter.py\", line 221, in prepare_norm_inputs\n    staff_top, staff_bottom = find_five_staff_lines(gray, float(system[\"line_spacing_px\"]))\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/run_s1_local_adapter.py\", line 149, in find_five_staff_lines\n    raise ValueError(\nValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]\n）。旧识别不会兜底"] ["识别失败", "识别失败", "新识别在 p001-s01 行失败: 新识别：本机识别宿主返回失败（HTTP 422，INFERENCE_FAILED：检测器拒绝请求 [INFERENCE_FAILED]: detector subprocess failed (exit 1): Traceback (most recent call last):\n  File \"/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/run_s1_local_adapter.py\", line 453, in <module>\n    main()\n  File \"/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/run_s1_local_adapter.py\", line 403, in main\n    _, norm_report = prepare_norm_inputs(args.s1_dir, args.work_dir, manifests)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/run_s1_local_adapter.py\", line 221, in prepare_norm_inputs\n    staff_top, staff_bottom = find_five_staff_lines(gray, float(system[\"line_spacing_px\"]))\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v13-s1-adapter/run_s1_local_adapter.py\", line 149, in find_five_staff_lines\n    raise ValueError(\nValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]\n）。旧识别不会兜底"]
+    t =    98.86s Tear Down
+Test Case '-[E03UITests.R216E03AuditTests testE03ViewerAndLongPressUseNewDetectorAndReadBackSavedDraft]' failed (99.123 seconds).
+Test Suite 'R216E03AuditTests' failed at 2026-12-22 20:38:14.001.
+	 Executed 1 test, with 1 failure (0 unexpected) in 99.123 (99.124) seconds
+Test Suite 'E03UITests.xctest' failed at 2026-12-22 20:38:14.001.
+	 Executed 1 test, with 1 failure (0 unexpected) in 99.123 (99.124) seconds
+Test Suite 'Selected tests' failed at 2026-12-22 20:38:14.002.
+	 Executed 1 test, with 1 failure (0 unexpected) in 99.123 (99.125) seconds
+2026-12-22 20:38:25.387 xcodebuild[87902:11750737] [MT] IDETestOperationsObserverDebug: 112.310 elapsed -- Testing started completed.
+2026-12-22 20:38:25.387 xcodebuild[87902:11750737] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 20:38:25.387 xcodebuild[87902:11750737] [MT] IDETestOperationsObserverDebug: 112.310 sec, +112.310 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/gs-first-audit-e03/e03.xcresult
+
+Failing tests:
+	R216E03AuditTests.testE03ViewerAndLongPressUseNewDetectorAndReadBackSavedDraft()
+
+** TEST FAILED **
+
+Testing started

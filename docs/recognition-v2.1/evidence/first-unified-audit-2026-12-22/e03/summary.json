@@ -1,0 +1,302 @@
+{
+  "schema": "guitar-score-first-unified-audit/segment-3-e03",
+  "date": "2026-12-22",
+  "plan": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md",
+  "phase": "第一次统一审计（只检查、集中登记；不改产品、不修缺陷）",
+  "path": "E-03 原谱查看器 / 曲库长按识别",
+  "device": {
+    "name": "GuitarScore-FirstAudit",
+    "model": "iPad Pro 13-inch (M5) 16GB",
+    "os": "iOS 26.5 (23F77)",
+    "udid": "3836F8CB-1FF4-4816-8686-8AD425552C56"
+  },
+  "app": {
+    "path": "ios/build/GuitarScore-debug.app",
+    "source_commit": "a8c42d86",
+    "executable_bytes": 122925664,
+    "executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "after_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f"
+  },
+  "host": {
+    "base_url": "http://127.0.0.1:18788",
+    "pid": 41473,
+    "identity": {
+      "protocol_version": "local-pitch-detector/1.0",
+      "model_id": "copisteria/copista-28m+v12-geometry",
+      "model_version": "v12",
+      "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+      "source_sha256": "9d63f20659d474f8b07bb5254078942a54986904505474e2d8079b857a2d243c",
+      "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+      "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+      "device": "cpu"
+    }
+  },
+  "inputs": {
+    "high_resolution_original_page": {
+      "source": "docs/handoff/prototype/proofreading-v1/original.png",
+      "bytes": 109079,
+      "sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+      "dimensions": "2380x3368",
+      "staged_file": "Documents/R160-import-fixtures/e03-fullpage.png",
+      "imported_via": "system Files picker in app UI",
+      "saved_original": "Documents/Originals/89c942fd03f7ffd3__e03-fullpage.png",
+      "saved_original_sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+    },
+    "real_pdf": {
+      "name": "r160-lagrima.pdf",
+      "bytes": 441615,
+      "sha256": "ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442",
+      "pages": 2,
+      "already_imported_in": "A-P03"
+    }
+  },
+  "tests": [
+    {
+      "name": "R216E03AuditTests.testE03ViewerAndLongPressUseNewDetectorAndReadBackSavedDraft",
+      "status": "failed_at_product_failure",
+      "seconds": 99.123,
+      "log": "logs/e03-main-attempt.log",
+      "milestones": [
+        "longpress uncached -> quality gate -> new local detector -> proofreading ready (6 lines)",
+        "saved linked score; Originals and Library written",
+        "viewer on cached page -> saved proofreading directly",
+        "longpress on cached page -> saved proofreading directly",
+        "viewer on uncached r160-lagrima page 2 -> new detector progress then product failure"
+      ],
+      "failure": "uncaught product recognition failure at D; script stopped before discard marker"
+    },
+    {
+      "name": "R216E03AuditTests.testE03ProbeLagrimaPage1Outcome",
+      "status": "passed",
+      "product_outcome": "failure",
+      "seconds": 39.64,
+      "log": "logs/e03-page1-probe.log",
+      "purpose": "read-only outcome probe for the other page of the same real PDF; the probe asserts only that the page reaches a terminal state and records which one"
+    }
+  ],
+  "summary": {
+    "ui_test_cases": 2,
+    "observational_probe_passed": 1,
+    "main_script_failed_at_product_error": 1,
+    "total_xcodebuild_seconds": 138.763,
+    "screenshots": 17,
+    "unique_screenshot_sha256": 14,
+    "new_product_defects": 2,
+    "existing_candidate_reproduced": "D-096"
+  },
+  "observations": {
+    "longpress_uncached_high_res_page": {
+      "quality_gate": "这张谱面看起来很清楚",
+      "running_progress_seen": "新识别：本地检测器读取第 1/6 行",
+      "ready_title": "校对乐谱",
+      "issue_count": 0,
+      "before_save_notice": "未发现谱面问题 · 2 个音无指法（D-096 既有候选复现）",
+      "save_button": "保存到乐谱",
+      "after_save_button": "打开曲谱"
+    },
+    "saved_files": {
+      "page_cache": {
+        "path": "Library/rqp-89c942fd03f7ffd3-0.musicxml",
+      "bytes": 34005,
+        "sha256": "b7f6b8437c213750b0d77b929c1eddf4aef658a3ea641ec0e86d2983d70519ec",
+        "structure": "38 measures / 150 pitched notes / 1 part"
+      },
+      "book": {
+        "path": "Library/mx-book-89c942fd03f7ffd3.musicxml",
+      "bytes": 34007,
+        "sha256": "b2ac0c8a0c2322cac067f0345249016c16610a75cb059d67752c22e98428dac7",
+        "structure": "38 measures / 150 pitched notes / 1 part"
+      },
+      "links": {
+        "path": "Originals/.links.tsv",
+      "bytes": 41,
+        "sha256": "215e6d64ab852efdd33a5d604b158acf6efaa8efff3c0e642f20fdec4ad9040f"
+      },
+      "fingering_cache": {
+        "path": "Library/Cache/mx-book-89c942fd03f7ffd3.fingering",
+      "bytes": 32769,
+        "sha256": "e42b1ca9201368448eb60dc265be623c5c9e8b6de7d365fea95b87512e194996"
+      }
+    },
+    "cached_readback": {
+      "viewer_after_save": "quality gate/start/local-detector progress absent; proofreading ready with 打开曲谱",
+      "longpress_after_save": "same",
+      "three_screenshots_sha256": "6069d2f60cd907dffb158c9a4598eeb0cc1ec946a2639e9f6ce24b7872e0696f",
+      "host_file_manifest_sha256_before_readbacks": "6ff4f164b8139cbcf556dd4147e723a8bc822d76db26b36d8cd6f83f57e8c7e4",
+      "host_file_manifest_sha256_after_viewer_readback": "6ff4f164b8139cbcf556dd4147e723a8bc822d76db26b36d8cd6f83f57e8c7e4",
+      "host_file_manifest_sha256_after_longpress_readback": "6ff4f164b8139cbcf556dd4147e723a8bc822d76db26b36d8cd6f83f57e8c7e4",
+      "file_count": 16
+    },
+    "tcp_established_observed_while_ui_ran": "GuitarScore PID 88126 had 127.0.0.1:64982 -> 127.0.0.1:18788 ESTABLISHED and host java PID 41473 had the reverse pair; see logs/host-tcp-established.txt",
+    "lagrima_pdf_failure": {
+      "page2": {
+        "viewer_page": "第 2 / 2 页",
+        "quality_gate": "这张谱面看起来很清楚 / 可以开始识别",
+        "running_progress_seen": "新识别：本地检测器读取第 1/4 行",
+        "terminal": "识别失败",
+        "failed_system": "p001-s01",
+        "message_core": "HTTP 422; INFERENCE_FAILED; detector subprocess failed (exit 1); ValueError: cannot find five regularly spaced staff lines; hint=20.999893, long-dark-row centers=[129.5]",
+        "raw_traceback_and_absolute_path_visible": true
+      },
+      "page1": {
+        "viewer_page": "第 1 / 2 页",
+        "quality_gate": "这张谱面看起来很清楚 / 可以开始识别",
+        "running_progress_seen": "新识别：本地检测器读取第 1/4 行",
+        "terminal": "识别失败",
+        "failed_system": "p000-s01",
+        "message_core": "same HTTP 422/inference failure and same ValueError/hint/long-dark-row values; same raw traceback exposed",
+        "raw_traceback_and_absolute_path_visible": true
+      },
+      "library_after_failure": "no rqp- or mx-book file for original ecb663a88b1ba20a; final file manifest still same 16 files as after save"
+    },
+    "defects_registered": [
+      {
+        "id": "D-097",
+        "title": "新识别失败页露出宿主协议错误、Python traceback 和本机绝对路径"
+      },
+      {
+        "id": "D-098",
+        "title": "已导入真实 2 页 r160-lagrima.pdf 经查看器识别两页均失败（与 D-050 同类）"
+      }
+    ]
+  },
+  "harness_notes": [
+    "The first E-03 attempt used A-P03's 154,170-byte raster r160-notenbild.png. Quality gate warned \"这张照片可能不够清楚 / 没有找到五线谱\"; after starting, new recognition explicitly rejected it with \"页面像素过低，无法按 600dpi 等价尺度切行\". Because the warning was shown before start, this is a low-resolution fixture boundary, not counted as a product defect; E-03 then used the M5 same 2380x3368 original.png.",
+    "A second script run after saving searched for title e03-fullpage and tapped the generated score card (title \"e03-fullpage, 未知作曲家\") instead of the original card. Temporary test selector was narrowed to the original card carrying a page count; no product assertion or product code changed. Only the final main run is the main evidence.",
+    "All product interactions used the already-built app on the dedicated simulator and --skip-guide only. No product source, test assertions, model, thresholds, or defect fixes were changed."
+  ],
+  "screenshots": [
+    {
+      "path": "screens/e03-01-library-fullpage-original.png",
+      "bytes": 166821,
+      "sha256": "52181326f3f840d61711b82a266c376b610ab8e9449630f1a418355d018f3a15"
+    },
+    {
+      "path": "screens/e03-02-longpress-menu.png",
+      "bytes": 185640,
+      "sha256": "0c078d776c456b171b928e8ac4eaa90a0b80a053eb78cbe51a0bb32ade68f2ce"
+    },
+    {
+      "path": "screens/e03-03-longpress-preflight.png",
+      "bytes": 243809,
+      "sha256": "7ac49574041a47d4cfbe69404fc069020ad4dfc67f478965ac4d680365be57e5"
+    },
+    {
+      "path": "screens/e03-04-longpress-running-new-detector.png",
+      "bytes": 135762,
+      "sha256": "b91651ee0c07449a48fab600865f168e5bdec82f8991af0c7f7ca503892471de"
+    },
+    {
+      "path": "screens/e03-05-longpress-proofreading-ready.png",
+      "bytes": 305182,
+      "sha256": "89c856ad14ad863d1f54e2f727d65941cd265613af984117bafd0b19256ab8c7"
+    },
+    {
+      "path": "screens/e03-06-all-issues-acknowledged.png",
+      "bytes": 305182,
+      "sha256": "89c856ad14ad863d1f54e2f727d65941cd265613af984117bafd0b19256ab8c7"
+    },
+    {
+      "path": "screens/e03-07-saved-open-score.png",
+      "bytes": 301453,
+      "sha256": "6069d2f60cd907dffb158c9a4598eeb0cc1ec946a2639e9f6ce24b7872e0696f"
+    },
+    {
+      "path": "screens/e03-08-viewer-cached-saved-proofreading.png",
+      "bytes": 301453,
+      "sha256": "6069d2f60cd907dffb158c9a4598eeb0cc1ec946a2639e9f6ce24b7872e0696f"
+    },
+    {
+      "path": "screens/e03-09-longpress-cached-saved-proofreading.png",
+      "bytes": 301453,
+      "sha256": "6069d2f60cd907dffb158c9a4598eeb0cc1ec946a2639e9f6ce24b7872e0696f"
+    },
+    {
+      "path": "screens/e03-10-viewer-uncached-original.png",
+      "bytes": 892577,
+      "sha256": "52f1a5e6115a73a687adad2a4bf29f4a0dc746613c42f66c88cc8fb95c18b3e7"
+    },
+    {
+      "path": "screens/e03-11-viewer-preflight.png",
+      "bytes": 519491,
+      "sha256": "6bf109c0f6a8f07539058d7848ef259931d08cad25289754a84e41a8b91042b9"
+    },
+    {
+      "path": "screens/e03-12-viewer-running-new-detector.png",
+      "bytes": 137925,
+      "sha256": "23b751724b82a8b647d7719161ff03e98576532e9b484a37fe9dba322056161a"
+    },
+    {
+      "path": "screens/e03-13-lagrima-page2-failure.png",
+      "bytes": 413496,
+      "sha256": "2107d38b3cba670ad6da83dabae57cfe1d76e2e203856e2e6ea30e2feb9fad2b"
+    },
+    {
+      "path": "screens/e03-16-lagrima-page1-viewer.png",
+      "bytes": 872527,
+      "sha256": "21f6b69aadeb5b79225a4374bd7e34ba467814f637fd58006d1c6ed24bb71adb"
+    },
+    {
+      "path": "screens/e03-17-lagrima-page1-preflight.png",
+      "bytes": 510098,
+      "sha256": "4232ab482316e73478054d226d373fc5c56a9b99d6cb6caa1735902f4cd77693"
+    },
+    {
+      "path": "screens/e03-18-lagrima-page1-running-new-detector.png",
+      "bytes": 137491,
+      "sha256": "104ab4a2d7d41cf2319a2f94d3ae21fc375f3607b3362f6b7302737bde5ea65d"
+    },
+    {
+      "path": "screens/e03-19-lagrima-page1-terminal-failure.png",
+      "bytes": 364602,
+      "sha256": "4a83b65cd5b39907dbb5549e5616d56fdba7298588964386668b714f85f9b645"
+    }
+  ],
+  "logs": [
+    {
+      "path": "logs/e03-main-attempt.log",
+      "bytes": 72184,
+      "sha256": "30d8e77afd8a6d6d0bc4f89b9c134451dc601a349e5b8e49c6f161561c6e1ba6"
+    },
+    {
+      "path": "logs/e03-page1-probe.log",
+      "bytes": 111376,
+      "sha256": "35e8b3213228ce51769a9163c05b4289683fadca1b398a5dec3050bb540c63af"
+    },
+    {
+      "path": "logs/host-identity.json",
+      "bytes": 434,
+      "sha256": "43aa58c70a932abf186399386647f16c938e2c568e46acd835ff634c1800b833"
+    },
+    {
+      "path": "logs/host-state-after-longpress-cached.txt",
+      "bytes": 1817,
+      "sha256": "f7d2e03982846f4674410819af07cfc57053241fee5de228415b465fc0a8ef28"
+    },
+    {
+      "path": "logs/host-state-after-save.txt",
+      "bytes": 1805,
+      "sha256": "f34a5ad7ec7ba5314a2423d59dcdf97754fd23a526b2daec97303e663a245b27"
+    },
+    {
+      "path": "logs/host-state-after-viewer-cached.txt",
+      "bytes": 1814,
+      "sha256": "89e602af840679fb7cf29444fc851825ed33a6e487ca67dd87faf8b23b9823c8"
+    },
+    {
+      "path": "logs/host-state-before-rerun.txt",
+      "bytes": 1384,
+      "sha256": "f5fdaaed3d1aae61c56f20058d82a1a09fbc3ae9a67a9208d55ef45a27a60824"
+    },
+    {
+      "path": "logs/host-state-final.txt",
+      "bytes": 1786,
+      "sha256": "7c8d928393e7847bc61584de2064fc341c412629c086fd7dbfe5fbfc6d971423"
+    },
+    {
+      "path": "logs/host-tcp-established.txt",
+      "bytes": 228,
+      "sha256": "64b4cffe3504b8fcdb8a09a2b90a078f94e17b1f1af44ced5d482b09f7b2c987"
+    }
+  ]
+}

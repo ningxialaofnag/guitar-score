@@ -1,0 +1,815 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project IPadUITestE03.xcodeproj -scheme E03UITests -destination id=3836F8CB-1FF4-4816-8686-8AD425552C56 -derivedDataPath /private/tmp/gs-first-audit-e03-derived -resultBundlePath /private/tmp/gs-first-audit-e03/page1.xcresult "-only-testing:E03UITests/R216E03AuditTests/testE03ProbeLagrimaPage1Outcome" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/private/tmp/gs-first-audit-e03/page1.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'E03UITests' in project 'IPadUITestE03'
+        ➜ Explicit dependency on target 'UITestHost' in project 'IPadUITestE03'
+    Target 'UITestHost' in project 'IPadUITestE03' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 46ba90f0e30730564ca5ceac917ffff1
+Build description path: /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/XCBuildData/46ba90f0e30730564ca5ceac917ffff1.xcbuilddata
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/CompilationCache.noindex
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/CompilationCache.noindex
+
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/ModuleCache.noindex
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/ModuleCache.noindex
+
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/Build/Products
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/Build/Products
+
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    builtin-create-build-directory /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/IPadUITestE03-f852cfa16ff694194c7a20fee5dc222f-VFS-iphonesimulator/all-product-headers.yaml
+    cd /tmp/ipad-uitest-e03/IPadUITestE03.xcodeproj
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/IPadUITestE03-f852cfa16ff694194c7a20fee5dc222f-VFS-iphonesimulator/all-product-headers.yaml
+
+MkDir /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /bin/mkdir -p /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyStaticMetadataFileList (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-non-framework-target-headers.hmap (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/empty-UITestHost.plist (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/empty-UITestHost.plist
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost.hmap (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyMetadataFileList (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibPath-normal-arm64.txt (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibInstallName-normal-arm64.txt (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.LinkFileList (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.LinkFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftConstValuesFileList (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/empty-E03UITests.plist (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/empty-E03UITests.plist
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/ProductTypeInfoPlistAdditions.plist (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_const_extract_protocols.json (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftConstValuesFileList (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.LinkFileList (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.LinkFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-OutputFileMap.json (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.hmap (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.DependencyStaticMetadataFileList (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.DependencyMetadataFileList (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-project-headers.hmap (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-project-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-own-target-headers.hmap (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-generated-files.hmap (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-generated-files.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-target-headers.hmap (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-non-framework-target-headers.hmap (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    write-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-non-framework-target-headers.hmap
+
+MkDir /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /bin/mkdir -p /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest
+
+ProcessInfoPlistFile /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Info.plist /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/empty-UITestHost.plist (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-infoPlistUtility /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/empty-UITestHost.plist -producttype com.apple.product-type.application -genpkginfo /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Info.plist
+
+Ld /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/__preview.dylib normal (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -install_name @rpath/UITestHost.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_dependency_info.dat -o /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/__preview.dylib
+
+SwiftDriver UITestHost normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITestHost -Onone @/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-e03-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-e03-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h -working-directory /tmp/ipad-uitest-e03 -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_float-UY400SSMCEUX2KNH9L6D94SK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_stddef-53VO4P31PXNILCUXICLU3AB3Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-4KN26K3LHA9KIKV0PTS8A81TY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/SwiftShims-6XLL4UVPVXZ6COMBQNV6VOZA4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_stdbool-9LTMQ5LV1HZHFY8S8T8ZX688Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/DeveloperToolsSupport-8A1I1H28L1SXMF5ADBL8S9IHX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/ptrcheck-D8GG0HL8CWG1PQNHO35HS8XDU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_AvailabilityInternal-93CM8KFHJK0TQZZ35TT14K9O8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_stdarg-7RV4VPQSZP1XVFGU263WLI1OK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/ptrauth-98TBA90J7W6F62MR3Z6EGYXAQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_DarwinFoundation1-725DN2TDYS26EGSAMFIJS6JPM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_limits-AW5FWS7UQ60C4KM3CHEIEASW4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_DarwinFoundation2-7PCTX9SYSLKSUGOYX74GHVBWF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_tgmath-1CX3SXOAMKZKZBVGJH6233F1N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/string_h-5CC44NRP47OSR065Y3DHGGUPQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/sys_types-2UMXAZCCRFXIJBFM6LC68TEDD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_stdint-3TLFQQYE550HVRBGCNNOQB0IB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_intrinsics-A0S8L3QR1CSZXBCWXMTDK426B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_DarwinFoundation3-37NZPXCF8SWKCIE1ABW5FHK4S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_stdatomic-1F3DTOA7QTRTJJKOJZQQOWBMA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_Builtin_inttypes-DXL74LOMBMQFSU90QF7D7U6XY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/Darwin-6U68GJVARV8LNAIJXMCLY183I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/simd-D0G0RVPVYSZJ127SMGFSYHSRX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/MachO-43H64NXKH09JHDZ7BZ0HLSDLW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/ObjectiveC-B2Q63DMC9K9UIL1XZKKLNVR0O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/os_object-3OZDQZVE0SG6CYQR315ZLGE3B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/Spatial-AXNGQ6O4HYOB89PD450FMCBAV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/os_workgroup-EZ4E89R6ZW3NAZHQ5KOE8CJN9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/Dispatch-3KJ6BSVW14O0PGOCTS6M7MSL1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/XPC-BM5D7Y7B630BWWJ9IWONGNJP8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreFoundation-DCZ9BMVA61P7EE7MWL6ZMNORW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/os-65EBFX5TKMIXLDI860HZAWKUF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreAudioTypes-9RJYAOUBFEI6ASAC8N0D58YU5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CFNetwork-70582JWJ8PRKFB8P1FYJN0TUG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreGraphics-4ZEVEKT0RST9WETZMJ6A2YA21.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/Security-6IDV237M4S6XWE482GH4657PN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreAudio-9D8OGLSANCRKT397OG8URMEHO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/Foundation-DEK698SXWNNSX133AIA779YPM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreText-449UWK8KL3VKPVL7SJ6DKTJTH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/ImageIO-C5YPNQSPR5FH66R1CY7G0RTPD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/Accessibility-4RBM4082JGJTGTBXURAECMA2O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/DataDetection-4QTVR11H32Z1FJN8ZPIQJ9R7G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/IOSurface-87UPX5QVWL938M6O25L75IIQX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/UserNotifications-2D25ATKVRK8ENY58S5MM4QTJM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/UIUtilities-AISNX0WV30RG68T5Q67SJK8GC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/FileProvider-BC9MIBDQ2PO3TUS2VMPK35AUJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreData-66R1ARWGNIJE2K699SDYGHOON.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/OSLog-C0SCE0SMVW07OMJTALO19JKFY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/Symbols-DDMWOKWHK3Q5VZ0CQGYI6ANXJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-C6RB55IFM1NHJFYFUI4W2F9LJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreTransferable-6Q0EOSBBCDX1VWBVJC3J480NW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/_LocationEssentials-8Q4N27LDHTXDC5IWZKF6V33HZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/OpenGLES-2NWAGP7FL6RIJC5WU5YA6HPNT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreLocation-8Y59ZIGE1F9JU8RDNAOIBTE86.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/Metal-EWW5FXNH7YZ8PB0ICNXQLFR1N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreMotion-Z8L5U0RP457CABR1VWIBS1S7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreVideo-4HT3INA5SRY188CTAL24U1PSJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/QuartzCore-84K6GZN7SESFCL1NRKT7VIL3Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreImage-4GGYV820B3B9IY6V1FG84LOM0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/CoreMedia-BH2P9V6X4V2LDX7FI9DY4T4AI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/SwiftUICore-127AG36K17A96AU39T52T7ZGV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/UIKit-4HWY2SZYI7IF5DS0QHSI5VT3G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules/SwiftUI-SJOUO0JIQLTM3VW20WAZ52CN.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ UITestHost (in target 'UITestHost' from project 'IPadUITestE03')
+
+SwiftCompile normal arm64 (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    
+
+SwiftCompile normal arm64 Compiling\ HostApp.swift /tmp/ipad-uitest-e03/Host/HostApp.swift (in target 'UITestHost' from project 'IPadUITestE03')
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-e03/Host/HostApp.swift (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-SwiftPerFileCompile HostApp.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for UITestHost (in target 'UITestHost' from project 'IPadUITestE03')
+
+SwiftDriver\ Compilation\ Requirements UITestHost normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITestHost -Onone @/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-e03-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-e03-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h -working-directory /tmp/ipad-uitest-e03 -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/UITestHost-Swift.h /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-swiftHeaderTool -arch arm64 /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h -o /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/UITestHost-Swift.h
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftdoc (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftdoc /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftsourceinfo (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftsourceinfo /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.abi.json (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.abi.json /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+SwiftDriver E03UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name E03UITests -Onone @/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-e03-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-e03-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-Swift.h -working-directory /tmp/ipad-uitest-e03 -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-6KU9U3WVGKKMEPM2UAKBPUAR3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-8UO4Y8MVWCGNF00XZU018JIA9.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-3Q2SVKZW4N9NX.swiftmodule
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-BU0L3MW8BC8H.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ E03UITests (in target 'E03UITests' from project 'IPadUITestE03')
+
+SwiftCompile normal arm64 (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    
+
+SwiftCompile normal arm64 Compiling\ R216E03AuditTests.swift /tmp/ipad-uitest-e03/Tests/R216E03AuditTests.swift (in target 'E03UITests' from project 'IPadUITestE03')
+
+SwiftCompile normal arm64 /tmp/ipad-uitest-e03/Tests/R216E03AuditTests.swift (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-SwiftPerFileCompile R216E03AuditTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for E03UITests (in target 'E03UITests' from project 'IPadUITestE03')
+
+SwiftDriver\ Compilation\ Requirements E03UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name E03UITests -Onone @/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-e03-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-e03-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-Swift.h -working-directory /tmp/ipad-uitest-e03 -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources/E03UITests-Swift.h /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-Swift.h (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-swiftHeaderTool -arch arm64 /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-Swift.h -o /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources/E03UITests-Swift.h
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftdoc (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftdoc /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.abi.json (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.abi.json /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftsourceinfo (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftsourceinfo /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling R216E03AuditTests.swift (in target 'E03UITests' from project 'IPadUITestE03')
+
+SwiftDriver\ Compilation E03UITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name E03UITests -Onone @/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-e03-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-e03-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-generated-files.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests-project-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests-Swift.h -working-directory /tmp/ipad-uitest-e03 -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling HostApp.swift (in target 'UITestHost' from project 'IPadUITestE03')
+
+SwiftDriver\ Compilation UITestHost normal arm64 com.apple.xcode.tools.swift.compiler (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITestHost -Onone @/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /tmp/gs-first-audit-e03-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -parse-as-library -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/gs-first-audit-e03-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/gs-first-audit-e03-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/gs-first-audit-e03-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-generated-files.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-own-target-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-project-headers.hmap -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources-normal/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources/arm64 -Xcc -I/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost-Swift.h -working-directory /tmp/ipad-uitest-e03 -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib normal (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -filelist /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.LinkFileList -install_name @rpath/UITestHost.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib
+
+ConstructStubExecutorLinkFileList /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-ExecutorLinkFileList-normal-arm64.txt (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    construct-stub-executor-link-file-list /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'UITestHost' from project 'IPadUITestE03')
+
+Ld /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost normal (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -F/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost-ExecutorLinkFileList-normal-arm64.txt /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib -o /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost
+
+CopySwiftLibs /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost.debug.dylib --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Frameworks --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/PlugIns --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/SystemExtensions --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name UITestHost --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.guitarscore.uitesthost.e03 --output /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app --target-triple arm64-apple-ios18.0-simulator --binary-file /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/UITestHost --dependency-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost_dependency_info.dat --stringsdata-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftFileList --metadata-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyMetadataFileList --static-metadata-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/Objects-normal/arm64/UITestHost.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-22 20:39:35.083 appintentsmetadataprocessor[94442:11766971] Starting App Intents metadata extraction
+2026-12-22 20:39:35.084 appintentsmetadataprocessor[94442:11766971] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Info.plist --temp-dir-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/ssu --bundle-id com.guitarscore.uitesthost.e03 --product-path /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app --extracted-metadata-path /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Metadata.appintents --metadata-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/UITestHost.build/UITestHost.DependencyMetadataFileList --source-file /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app/Info.plist --archive-ssu-assets
+2026-12-22 20:39:35.110 appintentsnltrainingprocessor[94443:11766972] Parsing options for appintentsnltrainingprocessor
+2026-12-22 20:39:35.111 appintentsnltrainingprocessor[94443:11766972] Starting AppIntents SSU YAML Generation
+2026-12-22 20:39:35.112 appintentsnltrainingprocessor[94443:11766972] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-RegisterExecutionPolicyException /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app
+
+Validate /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-validationUtility /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app (in target 'UITestHost' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /usr/bin/touch -c /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/UITestHost.app
+
+ProcessInfoPlistFile /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Info.plist /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/empty-E03UITests.plist (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-infoPlistUtility /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/empty-E03UITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Info.plist
+
+Ld /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/E03UITests normal (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/E03UITests
+
+CopySwiftLibs /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/E03UITests --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Frameworks --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/PlugIns --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/SystemExtensions --scan-folder /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name E03UITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.guitarscore.uitest.e03 --output /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/E03UITests --dependency-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests_dependency_info.dat --stringsdata-file /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftFileList --metadata-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.DependencyMetadataFileList --static-metadata-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/Objects-normal/arm64/E03UITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-22 20:39:35.280 appintentsmetadataprocessor[94447:11766999] Starting App Intents metadata extraction
+2026-12-22 20:39:35.281 appintentsmetadataprocessor[94447:11766999] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Info.plist --temp-dir-path /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/ssu --bundle-id com.guitarscore.uitest.e03 --product-path /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest --extracted-metadata-path /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Metadata.appintents --metadata-file-list /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/IPadUITestE03.build/Debug-iphonesimulator/E03UITests.build/E03UITests.DependencyMetadataFileList --source-file /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Info.plist --archive-ssu-assets
+2026-12-22 20:39:35.297 appintentsnltrainingprocessor[94448:11767000] Parsing options for appintentsnltrainingprocessor
+2026-12-22 20:39:35.297 appintentsnltrainingprocessor[94448:11767000] Starting AppIntents SSU YAML Generation
+2026-12-22 20:39:35.297 appintentsnltrainingprocessor[94448:11767000] No AppShortcuts found - Skipping.
+
+MkDir /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /bin/mkdir -p /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app
+
+CopyPlistFile /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/Info.plist /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME E03UITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.guitarscore.uitest.e03.xctrunner --macro-expansion TESTPRODUCTNAME E03UITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.guitarscore.uitest.e03 --copy-value UIDeviceFamily /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest/Info.plist --outdir /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app -- /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/E03UITests-Runner (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/E03UITests-Runner -extract arm64
+
+Copy /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PkgInfo /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app
+
+RegisterExecutionPolicyException /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    builtin-RegisterExecutionPolicyException /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest
+
+Touch /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest (in target 'E03UITests' from project 'IPadUITestE03')
+    cd /tmp/ipad-uitest-e03
+    /usr/bin/touch -c /tmp/gs-first-audit-e03-derived/Build/Products/Debug-iphonesimulator/E03UITests-Runner.app/PlugIns/E03UITests.xctest
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-e03-derived/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/gs-first-audit-e03-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+2026-12-22 20:39:36.050227+0800 E03UITests-Runner[94451:11767176] [Default] Running tests...
+2026-12-22 20:39:36.072248+0800 E03UITests-Runner[94451:11767176] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 20:39:36.529.
+Test Suite 'E03UITests.xctest' started at 2026-12-22 20:39:36.529.
+Test Suite 'R216E03AuditTests' started at 2026-12-22 20:39:36.529.
+Test Case '-[E03UITests.R216E03AuditTests testE03ProbeLagrimaPage1Outcome]' started.
+    t =     0.00s Start Test at 2026-12-22 20:39:36.530
+    t =     0.02s Set Up
+    t =     0.02s Terminate com.guitarscore.app:88126
+objc[94451]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106310310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10638c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.06s Setting device orientation to Portrait
+    t =     2.08s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.08s     Wait for com.apple.springboard to idle
+    t =     2.08s Open com.guitarscore.app
+    t =     2.08s     Launch com.guitarscore.app
+    t =     2.18s         Setting up automation session
+    t =     2.70s         Wait for com.guitarscore.app to idle
+    t =     4.12s Wait for com.guitarscore.app to become Running Foreground
+    t =     6.12s Waiting 15.0s for Any (First Match) to exist
+    t =     7.16s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     7.16s         Checking existence of `Any (First Match)`
+    t =     7.21s Checking existence of `"清除搜索" Button`
+    t =     7.23s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =     8.27s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =     8.27s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =     8.30s Waiting 5.0s for "搜索标题或作曲家" StaticText to exist
+    t =     9.33s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =     9.33s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =     9.35s Tap "搜索标题或作曲家" StaticText
+    t =     9.35s     Wait for com.guitarscore.app to idle
+    t =     9.36s     Find the "搜索标题或作曲家" StaticText
+    t =     9.37s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =     9.39s         Wait for com.apple.springboard to idle
+    t =     9.41s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =     9.41s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =     9.42s     Synthesize event
+    t =     9.70s     Wait for com.guitarscore.app to idle
+    t =    10.38s Type 'r160-lagrima' into Application 'com.guitarscore.app'
+    t =    10.38s     Wait for com.guitarscore.app to idle
+    t =    10.38s     Find the Application 'com.guitarscore.app'
+    t =    10.45s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    10.50s         Wait for com.apple.springboard to idle
+    t =    10.52s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    10.52s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    10.52s     Synthesize event
+    t =    10.52s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    10.94s     Wait for com.guitarscore.app to idle
+    t =    11.95s Checking existence of `"完成" Button`
+    t =    12.00s Tap "完成" Button
+    t =    12.00s     Wait for com.guitarscore.app to idle
+    t =    12.00s     Find the "完成" Button
+    t =    12.03s     Check for interrupting elements affecting "Done" Button
+    t =    12.04s         Wait for com.apple.springboard to idle
+    t =    12.06s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    12.06s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    12.06s     Synthesize event
+    t =    12.35s     Wait for com.guitarscore.app to idle
+    t =    13.40s Waiting 10.0s for Button (First Match) to exist
+    t =    14.43s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    14.43s         Checking existence of `Button (First Match)`
+    t =    14.45s Find the Button (First Match)
+R216 card=r160-lagrima, 2 页
+    t =    14.47s Tap "r160-lagrima, 2 页" Button
+    t =    14.47s     Wait for com.guitarscore.app to idle
+    t =    14.47s     Find the "r160-lagrima, 2 页" Button
+    t =    14.48s     Check for interrupting elements affecting "r160-lagrima, 2 页" Button
+    t =    14.49s         Wait for com.apple.springboard to idle
+    t =    14.51s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    14.51s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    14.51s     Synthesize event
+    t =    14.80s     Wait for com.guitarscore.app to idle
+    t =    14.80s Waiting 20.0s for Any (First Match) to exist
+    t =    15.84s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    15.84s         Checking existence of `Any (First Match)`
+    t =    17.86s Waiting 3.0s for Any (First Match) to exist
+    t =    18.90s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    18.90s         Checking existence of `Any (First Match)`
+    t =    18.91s         Capturing element debug description
+    t =    19.95s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    19.96s         Checking existence of `Any (First Match)`
+    t =    19.97s         Capturing element debug description
+    t =    20.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    20.87s         Checking existence of `Any (First Match)`
+    t =    20.88s         Capturing element debug description
+    t =    20.88s     Checking existence of `Any (First Match)`
+    t =    20.89s Collecting debug information to assist test failure triage
+    t =    20.89s     Requesting snapshot of accessibility hierarchy for app with pid 94457
+    t =    20.91s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    20.91s     Wait for com.guitarscore.app to idle
+    t =    20.91s     Find the Application 'com.guitarscore.app'
+    t =    20.91s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    20.92s         Wait for com.apple.springboard to idle
+    t =    20.94s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    20.94s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    20.94s     Synthesize event
+    t =    20.94s         Find the Application 'com.guitarscore.app'
+    t =    20.95s         Find the Application 'com.guitarscore.app'
+    t =    20.96s         Find the Application 'com.guitarscore.app'
+    t =    21.25s     Wait for com.guitarscore.app to idle
+    t =    22.46s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "第 "'
+    t =    22.47s Find the Any (Element at index 0)
+R216 PAGE1 before page=第 2 / 2 页
+    t =    22.48s Checking existence of `Button (First Match)`
+    t =    22.49s Find the Button (First Match)
+    t =    22.51s Tap "‹ 上一页" Button
+    t =    22.51s     Wait for com.guitarscore.app to idle
+    t =    22.51s     Find the "‹ 上一页" Button
+    t =    22.52s     Check for interrupting elements affecting "‹ 上一页" Button
+    t =    22.53s         Wait for com.apple.springboard to idle
+    t =    22.54s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    22.54s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    22.55s     Synthesize event
+    t =    22.84s     Wait for com.guitarscore.app to idle
+    t =    24.84s Waiting 3.0s for Any (First Match) to exist
+    t =    25.88s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    25.89s         Checking existence of `Any (First Match)`
+    t =    25.90s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "第 "'
+    t =    25.91s Find the Any (Element at index 0)
+R216 PAGE1 selected page=第 1 / 2 页
+    t =    26.06s Added attachment named 'e03-16-lagrima-page1-viewer'
+    t =    26.06s Tap Any (First Match)
+    t =    26.06s     Wait for com.guitarscore.app to idle
+    t =    26.06s     Find the Any (First Match)
+    t =    26.07s     Check for interrupting elements affecting "识别" Button
+    t =    26.08s         Wait for com.apple.springboard to idle
+    t =    26.10s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    26.10s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    26.11s     Synthesize event
+    t =    26.40s     Wait for com.guitarscore.app to idle
+    t =    26.40s Waiting 40.0s for Any (First Match) to exist
+    t =    27.43s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    27.43s         Checking existence of `Any (First Match)`
+    t =    27.44s         Capturing element debug description
+    t =    28.48s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    28.48s         Checking existence of `Any (First Match)`
+    t =    28.48s         Capturing element debug description
+    t =    29.41s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    29.41s         Checking existence of `Any (First Match)`
+    t =    29.43s Waiting 10.0s for "开始识别" Button to exist
+    t =    30.46s     Checking `Expect predicate `existsNoRetry == 1` for object "开始识别" Button`
+    t =    30.46s         Checking existence of `"开始识别" Button`
+    t =    30.62s Added attachment named 'e03-17-lagrima-page1-preflight'
+    t =    30.62s Tap "开始识别" Button
+    t =    30.62s     Wait for com.guitarscore.app to idle
+    t =    30.62s     Find the "开始识别" Button
+    t =    30.63s     Check for interrupting elements affecting "开始识别" Button
+    t =    30.64s         Wait for com.apple.springboard to idle
+    t =    30.65s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    30.65s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    30.66s     Synthesize event
+    t =    30.94s     Wait for com.guitarscore.app to idle
+    t =    30.95s Checking existence of `Any (First Match)`
+    t =    30.95s Checking existence of `Any (First Match)`
+    t =    30.96s Checking existence of `Any (First Match)`
+    t =    31.04s Checking existence of `Any (First Match)`
+    t =    31.05s Checking existence of `Any (First Match)`
+    t =    31.06s Checking existence of `Any (First Match)`
+    t =    31.14s Checking existence of `Any (First Match)`
+    t =    31.16s Checking existence of `Any (First Match)`
+    t =    31.17s Checking existence of `Any (First Match)`
+    t =    31.27s Checking existence of `Any (First Match)`
+    t =    31.27s Checking existence of `Any (First Match)`
+    t =    31.28s Checking existence of `Any (First Match)`
+    t =    31.37s Checking existence of `Any (First Match)`
+    t =    31.37s Checking existence of `Any (First Match)`
+    t =    31.38s Checking existence of `Any (First Match)`
+    t =    31.46s Checking existence of `Any (First Match)`
+    t =    31.47s Checking existence of `Any (First Match)`
+    t =    31.48s Checking existence of `Any (First Match)`
+    t =    31.57s Checking existence of `Any (First Match)`
+    t =    31.57s Checking existence of `Any (First Match)`
+    t =    31.58s Checking existence of `Any (First Match)`
+    t =    31.66s Checking existence of `Any (First Match)`
+    t =    31.67s Checking existence of `Any (First Match)`
+    t =    31.68s Checking existence of `Any (First Match)`
+    t =    31.77s Checking existence of `Any (First Match)`
+    t =    31.77s Checking existence of `Any (First Match)`
+    t =    31.78s Checking existence of `Any (First Match)`
+    t =    31.87s Checking existence of `Any (First Match)`
+    t =    31.87s Checking existence of `Any (First Match)`
+    t =    31.88s Checking existence of `Any (First Match)`
+    t =    31.97s Checking existence of `Any (First Match)`
+    t =    31.97s Checking existence of `Any (First Match)`
+    t =    31.98s Checking existence of `Any (First Match)`
+    t =    32.07s Checking existence of `Any (First Match)`
+    t =    32.07s Checking existence of `Any (First Match)`
+    t =    32.08s Checking existence of `Any (First Match)`
+    t =    32.17s Checking existence of `Any (First Match)`
+    t =    32.17s Checking existence of `Any (First Match)`
+    t =    32.18s Checking existence of `Any (First Match)`
+    t =    32.26s Checking existence of `Any (First Match)`
+    t =    32.27s Checking existence of `Any (First Match)`
+    t =    32.27s Checking existence of `Any (First Match)`
+    t =    32.36s Checking existence of `Any (First Match)`
+    t =    32.37s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "本地检测器"'
+    t =    32.38s Find the Any (Element at index 0)
+    t =    32.49s Added attachment named 'e03-18-lagrima-page1-running-new-detector'
+R216 PAGE1 progress sample=新识别：本地检测器读取第 1/4 行
+    t =    32.49s Checking existence of `Any (First Match)`
+    t =    32.50s Checking existence of `Any (First Match)`
+    t =    32.81s Checking existence of `Any (First Match)`
+    t =    32.83s Checking existence of `Any (First Match)`
+    t =    32.84s Checking existence of `Any (First Match)`
+    t =    32.84s Checking existence of `Any (First Match)`
+    t =    32.85s Checking existence of `Any (First Match)`
+R216_LAGRIMA_PAGE1_OUTCOME=failure
+    t =    32.86s Checking existence of `Any (First Match)`
+    t =    32.86s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "识别失败"'
+    t =    32.87s Find the Any (Element at index 0)
+    t =    32.87s Find the Any (Element at index 1)
+R216 PAGE1 failure labels=["识别失败", "识别失败"]
+    t =    32.99s Added attachment named 'e03-19-lagrima-page1-terminal-failure'
+    t =    32.99s Tap "返回乐谱" Button
+    t =    32.99s     Wait for com.guitarscore.app to idle
+    t =    32.99s     Find the "返回乐谱" Button
+    t =    32.99s     Check for interrupting elements affecting "返回乐谱" Button
+    t =    33.00s         Wait for com.apple.springboard to idle
+    t =    33.02s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    33.02s Ignoring failure to get hierarchy for remote element in process 80150 (Error getting main window kAXErrorServerNotFound)
+    t =    33.02s     Synthesize event
+    t =    33.31s     Wait for com.guitarscore.app to idle
+    t =    33.31s Waiting 4.0s for "放弃并离开" Button to exist
+    t =    34.35s     Checking `Expect predicate `existsNoRetry == 1` for object "放弃并离开" Button`
+    t =    34.35s         Checking existence of `"放弃并离开" Button`
+    t =    34.36s         Capturing element debug description
+    t =    35.40s     Checking `Expect predicate `existsNoRetry == 1` for object "放弃并离开" Button`
+    t =    35.40s         Checking existence of `"放弃并离开" Button`
+    t =    35.42s         Capturing element debug description
+    t =    36.35s     Checking `Expect predicate `existsNoRetry == 1` for object "放弃并离开" Button`
+    t =    36.35s         Checking existence of `"放弃并离开" Button`
+    t =    36.37s         Capturing element debug description
+    t =    37.32s     Checking `Expect predicate `existsNoRetry == 1` for object "放弃并离开" Button`
+    t =    37.32s         Checking existence of `"放弃并离开" Button`
+    t =    37.33s         Capturing element debug description
+    t =    37.33s     Checking existence of `"放弃并离开" Button`
+    t =    37.34s Collecting debug information to assist test failure triage
+    t =    37.34s     Requesting snapshot of accessibility hierarchy for app with pid 94457
+    t =    37.36s Waiting 10.0s for Any (First Match) to exist
+    t =    38.39s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    38.39s         Checking existence of `Any (First Match)`
+R216_MARKER_AFTER_PAGE1_PROBE
+    t =    39.40s Tear Down
+Test Case '-[E03UITests.R216E03AuditTests testE03ProbeLagrimaPage1Outcome]' passed (39.640 seconds).
+Test Suite 'R216E03AuditTests' passed at 2026-12-22 20:40:16.171.
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.640 (39.641) seconds
+Test Suite 'E03UITests.xctest' passed at 2026-12-22 20:40:16.171.
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.640 (39.642) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 20:40:16.172.
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.640 (39.643) seconds
+2026-12-22 20:40:16.453 xcodebuild[94350:11766371] [MT] IDETestOperationsObserverDebug: 41.132 elapsed -- Testing started completed.
+2026-12-22 20:40:16.453 xcodebuild[94350:11766371] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 20:40:16.453 xcodebuild[94350:11766371] [MT] IDETestOperationsObserverDebug: 41.132 sec, +41.132 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/gs-first-audit-e03/page1.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

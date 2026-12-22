@@ -1,0 +1,13 @@
+container=/Users/kevin/Library/Developer/CoreSimulator/Devices/3836F8CB-1FF4-4816-8686-8AD425552C56/data/Containers/Data/Application/58AC577D-9D28-4A4C-8011-646A1CF4D429
+files:
+fd758284a57a8d17014c2f3726756cd26f173a184c049c62ac1b6db4ad0b4d55  ./Library/mx-fd758284a57a8d17014c2f3726756cd2.musicxml
+61e5ad5d757dafecebec1cf3ce19cb2d973d937d0a4b234f35d638adfc6fcf44  ./Originals/61e5ad5d757dafec__r160-notenbild.png
+ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442  ./Originals/ecb663a88b1ba20a__r160-lagrima.pdf
+f7380f736831540ef7ff12bf01613ee03069b1eb95d56a48f6fae5810d1fdadf  ./Originals/f7380f736831540e__r160-willfail.pdf
+d7d3c69fd0bc4452650842b111a72bb0da8d49f74d9f1c9fd4c49b6418bf3a3c  ./R158-import-fixtures/broken.musicxml
+9148d3ecf8e385f1378f68decb7cae4c4c3ff610cade1a996850c68ccb3666f4  ./R158-import-fixtures/truncated.musicxml
+fd758284a57a8d17014c2f3726756cd26f173a184c049c62ac1b6db4ad0b4d55  ./R158-import-fixtures/valid.musicxml
+89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773  ./R160-import-fixtures/e03-fullpage.png
+ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442  ./R160-import-fixtures/r160-lagrima.pdf
+61e5ad5d757dafecebec1cf3ce19cb2d973d937d0a4b234f35d638adfc6fcf44  ./R160-import-fixtures/r160-notenbild.png
+f7380f736831540ef7ff12bf01613ee03069b1eb95d56a48f6fae5810d1fdadf  ./R160-import-fixtures/r160-willfail.pdf
