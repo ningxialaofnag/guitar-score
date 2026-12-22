@@ -1,0 +1,1097 @@
+{
+  "inputs": {
+    "raw_snapshot": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v20-raw-field-inventory/raw-field-snapshot.json",
+    "raw_snapshot_prediction_sha256": "c56532b291244e171ef9f4da5951f63f8a98072df888b83ed74288f8503fd41d",
+    "raw_snapshot_sha256": "0c16a5c7b52dc61931337c41647274a1124bd4f2e0813db301635866598d331b",
+    "rhythm_truth": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v22-rhythm-candidate-audit/sor-rhythm-truth-v22.json",
+    "rhythm_truth_sha256": "65c49dd00c7dcfd0c2cddd011c95f9d727862aea876b5dfd9cf952d341cc3a3d",
+    "source_pdf_sha256": "e416dca7b0ebb0f4fa2fab84a9fd82d1178bf651c4a5c1ba95e4876b81788507"
+  },
+  "limits": [
+    "The six pages are the already-seen Sor slice pages, not a new blind set or full book.",
+    "Truth is read from the original PDF glyphs/drawings independently of the local detector, but shares the source PDF with v12 pitch truth.",
+    "Only filled notehead glyphs appear in these six pages; half/whole-note or hollow-head truth is not covered.",
+    "Beamed duration is validated for 845 unambiguous raw rows only; 260 other raw note rows are withheld for stated causes, including zero-beam quarter-vs-eighth ambiguity.",
+    "Stem direction and beam layers are visual geometry, not known voice numbers. Raw voice_slot is only cross-tabulated.",
+    "One PDF music-dot glyph is not attached to a notehead and is left without a rest-dot claim.",
+    "Rests, ties/slurs, tuplets, time signatures, measure total duration and complete S3/S5 rhythm semantics are not verified.",
+    "No frozen contract, detector/v12 bridge, threshold, product code, LineResult, Score, AcceptedPage or RecognitionEvidence was changed or produced."
+  ],
+  "method": {
+    "augmentation_dot_truth": "Type3 music-font '.' glyph to the right of a notehead: 4 <= dx <= 14 pt and |dy| <= 3 pt; nearest such head",
+    "beam_count": "number of PDF black filled 1-/4-item beam segments (4–15 pt band) crossing the stem x and overlapping its vertical range",
+    "duration_truth_subset": "normal filled notehead + exactly one touching PDF stem + beam count 1/2/3 -> eighth/16th/32nd; beam count 0 is withheld",
+    "raw_dot_match": "one-to-one greedy by nearest mapped glyph centre; expected raw centre=(4*x_pt+5px, 4*y_pt+top_px); L1 threshold 12 px",
+    "raw_note_columns": "PDF notehead x origins clustered within 2.0 pt",
+    "raw_note_to_truth": "raw note-box centre x within 2 pt of column_x+3.1 pt and y residual <=9 px; no pitch/class label used for association",
+    "scale": "truth PDF points to v20 raw pixels = 4.0 (2380 px / 595 pt)",
+    "stem_to_note": "vertical PDF stroke item (0.5-pt stroke, 10–70 pt long) within -0.7..9.2 pt right of column x and touching a notehead y; expanded from multi-segment stroke objects",
+    "system_y_offset": "per-system mode of raw-note-centre-y minus 4*PDF-note-y; used only for geometric association"
+  },
+  "per_system": [
+    {
+      "coordinate_top_mode_votes": 32,
+      "coordinate_top_px": 0,
+      "duration_correct_rows": 19,
+      "duration_evaluable_rows": 19,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 34
+      },
+      "page": 1,
+      "raw_dots_1_matched_to_truth_dot": 0,
+      "raw_dots_1_rows": 0,
+      "raw_note_rows": 34,
+      "raw_notes_mapped_to_truth_notehead": 34,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 34,
+      "stem_direction_raw_missing": 14,
+      "stem_direction_raw_present": 20,
+      "stem_direction_raw_present_correct": 20,
+      "system": 1,
+      "truth_dots": 0,
+      "truth_dots_attached_to_noteheads": 0
+    },
+    {
+      "coordinate_top_mode_votes": 14,
+      "coordinate_top_px": -895,
+      "duration_correct_rows": 18,
+      "duration_evaluable_rows": 18,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 23
+      },
+      "page": 1,
+      "raw_dots_1_matched_to_truth_dot": 4,
+      "raw_dots_1_rows": 4,
+      "raw_note_rows": 23,
+      "raw_notes_mapped_to_truth_notehead": 23,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 23,
+      "stem_direction_raw_missing": 6,
+      "stem_direction_raw_present": 17,
+      "stem_direction_raw_present_correct": 17,
+      "system": 2,
+      "truth_dots": 4,
+      "truth_dots_attached_to_noteheads": 4
+    },
+    {
+      "coordinate_top_mode_votes": 34,
+      "coordinate_top_px": -1462,
+      "duration_correct_rows": 27,
+      "duration_evaluable_rows": 27,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 34
+      },
+      "page": 1,
+      "raw_dots_1_matched_to_truth_dot": 3,
+      "raw_dots_1_rows": 3,
+      "raw_note_rows": 34,
+      "raw_notes_mapped_to_truth_notehead": 34,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 34,
+      "stem_direction_raw_missing": 18,
+      "stem_direction_raw_present": 16,
+      "stem_direction_raw_present_correct": 16,
+      "system": 3,
+      "truth_dots": 3,
+      "truth_dots_attached_to_noteheads": 3
+    },
+    {
+      "coordinate_top_mode_votes": 34,
+      "coordinate_top_px": -1993,
+      "duration_correct_rows": 31,
+      "duration_evaluable_rows": 33,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 40
+      },
+      "page": 1,
+      "raw_dots_1_matched_to_truth_dot": 0,
+      "raw_dots_1_rows": 0,
+      "raw_note_rows": 34,
+      "raw_notes_mapped_to_truth_notehead": 34,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 34,
+      "stem_direction_raw_missing": 12,
+      "stem_direction_raw_present": 22,
+      "stem_direction_raw_present_correct": 22,
+      "system": 4,
+      "truth_dots": 0,
+      "truth_dots_attached_to_noteheads": 0
+    },
+    {
+      "coordinate_top_mode_votes": 35,
+      "coordinate_top_px": -2634,
+      "duration_correct_rows": 26,
+      "duration_evaluable_rows": 26,
+      "glyph_counts": {
+        "grace_noteheads": 3,
+        "normal_noteheads": 34
+      },
+      "page": 1,
+      "raw_dots_1_matched_to_truth_dot": 1,
+      "raw_dots_1_rows": 1,
+      "raw_note_rows": 37,
+      "raw_notes_mapped_to_truth_notehead": 37,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 34,
+      "stem_direction_raw_missing": 21,
+      "stem_direction_raw_present": 13,
+      "stem_direction_raw_present_correct": 13,
+      "system": 5,
+      "truth_dots": 1,
+      "truth_dots_attached_to_noteheads": 1
+    },
+    {
+      "coordinate_top_mode_votes": 16,
+      "coordinate_top_px": -1,
+      "duration_correct_rows": 23,
+      "duration_evaluable_rows": 23,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 29
+      },
+      "page": 2,
+      "raw_dots_1_matched_to_truth_dot": 6,
+      "raw_dots_1_rows": 6,
+      "raw_note_rows": 30,
+      "raw_notes_mapped_to_truth_notehead": 30,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 29,
+      "stem_direction_raw_missing": 12,
+      "stem_direction_raw_present": 17,
+      "stem_direction_raw_present_correct": 17,
+      "system": 1,
+      "truth_dots": 6,
+      "truth_dots_attached_to_noteheads": 6
+    },
+    {
+      "coordinate_top_mode_votes": 19,
+      "coordinate_top_px": -922,
+      "duration_correct_rows": 18,
+      "duration_evaluable_rows": 18,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 25
+      },
+      "page": 2,
+      "raw_dots_1_matched_to_truth_dot": 4,
+      "raw_dots_1_rows": 4,
+      "raw_note_rows": 25,
+      "raw_notes_mapped_to_truth_notehead": 25,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 25,
+      "stem_direction_raw_missing": 12,
+      "stem_direction_raw_present": 13,
+      "stem_direction_raw_present_correct": 13,
+      "system": 2,
+      "truth_dots": 4,
+      "truth_dots_attached_to_noteheads": 4
+    },
+    {
+      "coordinate_top_mode_votes": 23,
+      "coordinate_top_px": -1375,
+      "duration_correct_rows": 18,
+      "duration_evaluable_rows": 18,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 22
+      },
+      "page": 2,
+      "raw_dots_1_matched_to_truth_dot": 4,
+      "raw_dots_1_rows": 4,
+      "raw_note_rows": 23,
+      "raw_notes_mapped_to_truth_notehead": 23,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 22,
+      "stem_direction_raw_missing": 6,
+      "stem_direction_raw_present": 16,
+      "stem_direction_raw_present_correct": 16,
+      "system": 3,
+      "truth_dots": 4,
+      "truth_dots_attached_to_noteheads": 4
+    },
+    {
+      "coordinate_top_mode_votes": 21,
+      "coordinate_top_px": -1802,
+      "duration_correct_rows": 17,
+      "duration_evaluable_rows": 17,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 25
+      },
+      "page": 2,
+      "raw_dots_1_matched_to_truth_dot": 2,
+      "raw_dots_1_rows": 2,
+      "raw_note_rows": 26,
+      "raw_notes_mapped_to_truth_notehead": 26,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 25,
+      "stem_direction_raw_missing": 13,
+      "stem_direction_raw_present": 12,
+      "stem_direction_raw_present_correct": 12,
+      "system": 4,
+      "truth_dots": 2,
+      "truth_dots_attached_to_noteheads": 2
+    },
+    {
+      "coordinate_top_mode_votes": 21,
+      "coordinate_top_px": -2251,
+      "duration_correct_rows": 15,
+      "duration_evaluable_rows": 15,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 24
+      },
+      "page": 2,
+      "raw_dots_1_matched_to_truth_dot": 9,
+      "raw_dots_1_rows": 9,
+      "raw_note_rows": 26,
+      "raw_notes_mapped_to_truth_notehead": 25,
+      "raw_notes_unmapped": 1,
+      "stem_direction_evaluable_rows": 24,
+      "stem_direction_raw_missing": 9,
+      "stem_direction_raw_present": 15,
+      "stem_direction_raw_present_correct": 15,
+      "system": 5,
+      "truth_dots": 9,
+      "truth_dots_attached_to_noteheads": 9
+    },
+    {
+      "coordinate_top_mode_votes": 11,
+      "coordinate_top_px": -2692,
+      "duration_correct_rows": 10,
+      "duration_evaluable_rows": 10,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 20
+      },
+      "page": 2,
+      "raw_dots_1_matched_to_truth_dot": 7,
+      "raw_dots_1_rows": 7,
+      "raw_note_rows": 20,
+      "raw_notes_mapped_to_truth_notehead": 20,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 20,
+      "stem_direction_raw_missing": 9,
+      "stem_direction_raw_present": 11,
+      "stem_direction_raw_present_correct": 11,
+      "system": 6,
+      "truth_dots": 7,
+      "truth_dots_attached_to_noteheads": 7
+    },
+    {
+      "coordinate_top_mode_votes": 22,
+      "coordinate_top_px": 0,
+      "duration_correct_rows": 13,
+      "duration_evaluable_rows": 13,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 22
+      },
+      "page": 3,
+      "raw_dots_1_matched_to_truth_dot": 9,
+      "raw_dots_1_rows": 10,
+      "raw_note_rows": 22,
+      "raw_notes_mapped_to_truth_notehead": 22,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 22,
+      "stem_direction_raw_missing": 10,
+      "stem_direction_raw_present": 12,
+      "stem_direction_raw_present_correct": 12,
+      "system": 1,
+      "truth_dots": 9,
+      "truth_dots_attached_to_noteheads": 9
+    },
+    {
+      "coordinate_top_mode_votes": 20,
+      "coordinate_top_px": -744,
+      "duration_correct_rows": 10,
+      "duration_evaluable_rows": 10,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 20
+      },
+      "page": 3,
+      "raw_dots_1_matched_to_truth_dot": 7,
+      "raw_dots_1_rows": 7,
+      "raw_note_rows": 20,
+      "raw_notes_mapped_to_truth_notehead": 20,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 20,
+      "stem_direction_raw_missing": 9,
+      "stem_direction_raw_present": 11,
+      "stem_direction_raw_present_correct": 11,
+      "system": 2,
+      "truth_dots": 7,
+      "truth_dots_attached_to_noteheads": 7
+    },
+    {
+      "coordinate_top_mode_votes": 30,
+      "coordinate_top_px": -1244,
+      "duration_correct_rows": 23,
+      "duration_evaluable_rows": 23,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 29
+      },
+      "page": 3,
+      "raw_dots_1_matched_to_truth_dot": 6,
+      "raw_dots_1_rows": 6,
+      "raw_note_rows": 30,
+      "raw_notes_mapped_to_truth_notehead": 30,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 29,
+      "stem_direction_raw_missing": 12,
+      "stem_direction_raw_present": 17,
+      "stem_direction_raw_present_correct": 17,
+      "system": 3,
+      "truth_dots": 6,
+      "truth_dots_attached_to_noteheads": 6
+    },
+    {
+      "coordinate_top_mode_votes": 22,
+      "coordinate_top_px": -1751,
+      "duration_correct_rows": 18,
+      "duration_evaluable_rows": 18,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 25
+      },
+      "page": 3,
+      "raw_dots_1_matched_to_truth_dot": 4,
+      "raw_dots_1_rows": 4,
+      "raw_note_rows": 25,
+      "raw_notes_mapped_to_truth_notehead": 25,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 25,
+      "stem_direction_raw_missing": 12,
+      "stem_direction_raw_present": 13,
+      "stem_direction_raw_present_correct": 13,
+      "system": 4,
+      "truth_dots": 4,
+      "truth_dots_attached_to_noteheads": 4
+    },
+    {
+      "coordinate_top_mode_votes": 12,
+      "coordinate_top_px": -2233,
+      "duration_correct_rows": 18,
+      "duration_evaluable_rows": 18,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 22
+      },
+      "page": 3,
+      "raw_dots_1_matched_to_truth_dot": 4,
+      "raw_dots_1_rows": 4,
+      "raw_note_rows": 23,
+      "raw_notes_mapped_to_truth_notehead": 23,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 22,
+      "stem_direction_raw_missing": 6,
+      "stem_direction_raw_present": 16,
+      "stem_direction_raw_present_correct": 16,
+      "system": 5,
+      "truth_dots": 4,
+      "truth_dots_attached_to_noteheads": 4
+    },
+    {
+      "coordinate_top_mode_votes": 24,
+      "coordinate_top_px": -2679,
+      "duration_correct_rows": 17,
+      "duration_evaluable_rows": 17,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 25
+      },
+      "page": 3,
+      "raw_dots_1_matched_to_truth_dot": 2,
+      "raw_dots_1_rows": 2,
+      "raw_note_rows": 26,
+      "raw_notes_mapped_to_truth_notehead": 26,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 25,
+      "stem_direction_raw_missing": 13,
+      "stem_direction_raw_present": 12,
+      "stem_direction_raw_present_correct": 12,
+      "system": 6,
+      "truth_dots": 2,
+      "truth_dots_attached_to_noteheads": 2
+    },
+    {
+      "coordinate_top_mode_votes": 27,
+      "coordinate_top_px": 0,
+      "duration_correct_rows": 23,
+      "duration_evaluable_rows": 23,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 28
+      },
+      "page": 4,
+      "raw_dots_1_matched_to_truth_dot": 4,
+      "raw_dots_1_rows": 4,
+      "raw_note_rows": 27,
+      "raw_notes_mapped_to_truth_notehead": 27,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 27,
+      "stem_direction_raw_missing": 0,
+      "stem_direction_raw_present": 27,
+      "stem_direction_raw_present_correct": 27,
+      "system": 1,
+      "truth_dots": 4,
+      "truth_dots_attached_to_noteheads": 4
+    },
+    {
+      "coordinate_top_mode_votes": 34,
+      "coordinate_top_px": -763,
+      "duration_correct_rows": 30,
+      "duration_evaluable_rows": 30,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 35
+      },
+      "page": 4,
+      "raw_dots_1_matched_to_truth_dot": 5,
+      "raw_dots_1_rows": 5,
+      "raw_note_rows": 35,
+      "raw_notes_mapped_to_truth_notehead": 35,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 35,
+      "stem_direction_raw_missing": 4,
+      "stem_direction_raw_present": 31,
+      "stem_direction_raw_present_correct": 31,
+      "system": 2,
+      "truth_dots": 5,
+      "truth_dots_attached_to_noteheads": 5
+    },
+    {
+      "coordinate_top_mode_votes": 31,
+      "coordinate_top_px": -1284,
+      "duration_correct_rows": 26,
+      "duration_evaluable_rows": 26,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 31
+      },
+      "page": 4,
+      "raw_dots_1_matched_to_truth_dot": 4,
+      "raw_dots_1_rows": 4,
+      "raw_note_rows": 31,
+      "raw_notes_mapped_to_truth_notehead": 31,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 30,
+      "stem_direction_raw_missing": 12,
+      "stem_direction_raw_present": 18,
+      "stem_direction_raw_present_correct": 18,
+      "system": 3,
+      "truth_dots": 4,
+      "truth_dots_attached_to_noteheads": 4
+    },
+    {
+      "coordinate_top_mode_votes": 27,
+      "coordinate_top_px": -1761,
+      "duration_correct_rows": 23,
+      "duration_evaluable_rows": 23,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 29
+      },
+      "page": 4,
+      "raw_dots_1_matched_to_truth_dot": 5,
+      "raw_dots_1_rows": 5,
+      "raw_note_rows": 28,
+      "raw_notes_mapped_to_truth_notehead": 28,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 28,
+      "stem_direction_raw_missing": 8,
+      "stem_direction_raw_present": 20,
+      "stem_direction_raw_present_correct": 20,
+      "system": 4,
+      "truth_dots": 5,
+      "truth_dots_attached_to_noteheads": 5
+    },
+    {
+      "coordinate_top_mode_votes": 22,
+      "coordinate_top_px": -2234,
+      "duration_correct_rows": 17,
+      "duration_evaluable_rows": 17,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 26
+      },
+      "page": 4,
+      "raw_dots_1_matched_to_truth_dot": 0,
+      "raw_dots_1_rows": 0,
+      "raw_note_rows": 25,
+      "raw_notes_mapped_to_truth_notehead": 25,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 25,
+      "stem_direction_raw_missing": 0,
+      "stem_direction_raw_present": 25,
+      "stem_direction_raw_present_correct": 25,
+      "system": 5,
+      "truth_dots": 0,
+      "truth_dots_attached_to_noteheads": 0
+    },
+    {
+      "coordinate_top_mode_votes": 19,
+      "coordinate_top_px": -2629,
+      "duration_correct_rows": 29,
+      "duration_evaluable_rows": 29,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 35
+      },
+      "page": 4,
+      "raw_dots_1_matched_to_truth_dot": 2,
+      "raw_dots_1_rows": 2,
+      "raw_note_rows": 35,
+      "raw_notes_mapped_to_truth_notehead": 35,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 33,
+      "stem_direction_raw_missing": 10,
+      "stem_direction_raw_present": 23,
+      "stem_direction_raw_present_correct": 23,
+      "system": 6,
+      "truth_dots": 3,
+      "truth_dots_attached_to_noteheads": 2
+    },
+    {
+      "coordinate_top_mode_votes": 44,
+      "coordinate_top_px": 0,
+      "duration_correct_rows": 40,
+      "duration_evaluable_rows": 40,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 46
+      },
+      "page": 5,
+      "raw_dots_1_matched_to_truth_dot": 10,
+      "raw_dots_1_rows": 10,
+      "raw_note_rows": 45,
+      "raw_notes_mapped_to_truth_notehead": 45,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 45,
+      "stem_direction_raw_missing": 23,
+      "stem_direction_raw_present": 22,
+      "stem_direction_raw_present_correct": 22,
+      "system": 1,
+      "truth_dots": 10,
+      "truth_dots_attached_to_noteheads": 10
+    },
+    {
+      "coordinate_top_mode_votes": 42,
+      "coordinate_top_px": -1024,
+      "duration_correct_rows": 36,
+      "duration_evaluable_rows": 36,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 42
+      },
+      "page": 5,
+      "raw_dots_1_matched_to_truth_dot": 8,
+      "raw_dots_1_rows": 8,
+      "raw_note_rows": 42,
+      "raw_notes_mapped_to_truth_notehead": 42,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 42,
+      "stem_direction_raw_missing": 23,
+      "stem_direction_raw_present": 19,
+      "stem_direction_raw_present_correct": 19,
+      "system": 2,
+      "truth_dots": 8,
+      "truth_dots_attached_to_noteheads": 8
+    },
+    {
+      "coordinate_top_mode_votes": 41,
+      "coordinate_top_px": -1571,
+      "duration_correct_rows": 34,
+      "duration_evaluable_rows": 35,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 48
+      },
+      "page": 5,
+      "raw_dots_1_matched_to_truth_dot": 9,
+      "raw_dots_1_rows": 9,
+      "raw_note_rows": 46,
+      "raw_notes_mapped_to_truth_notehead": 46,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 46,
+      "stem_direction_raw_missing": 25,
+      "stem_direction_raw_present": 21,
+      "stem_direction_raw_present_correct": 21,
+      "system": 3,
+      "truth_dots": 9,
+      "truth_dots_attached_to_noteheads": 9
+    },
+    {
+      "coordinate_top_mode_votes": 34,
+      "coordinate_top_px": -2151,
+      "duration_correct_rows": 33,
+      "duration_evaluable_rows": 33,
+      "glyph_counts": {
+        "grace_noteheads": 2,
+        "normal_noteheads": 34
+      },
+      "page": 5,
+      "raw_dots_1_matched_to_truth_dot": 1,
+      "raw_dots_1_rows": 1,
+      "raw_note_rows": 39,
+      "raw_notes_mapped_to_truth_notehead": 36,
+      "raw_notes_unmapped": 3,
+      "stem_direction_evaluable_rows": 34,
+      "stem_direction_raw_missing": 4,
+      "stem_direction_raw_present": 30,
+      "stem_direction_raw_present_correct": 30,
+      "system": 4,
+      "truth_dots": 1,
+      "truth_dots_attached_to_noteheads": 1
+    },
+    {
+      "coordinate_top_mode_votes": 28,
+      "coordinate_top_px": -2666,
+      "duration_correct_rows": 26,
+      "duration_evaluable_rows": 26,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 28
+      },
+      "page": 5,
+      "raw_dots_1_matched_to_truth_dot": 2,
+      "raw_dots_1_rows": 2,
+      "raw_note_rows": 29,
+      "raw_notes_mapped_to_truth_notehead": 29,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 28,
+      "stem_direction_raw_missing": 4,
+      "stem_direction_raw_present": 24,
+      "stem_direction_raw_present_correct": 24,
+      "system": 5,
+      "truth_dots": 2,
+      "truth_dots_attached_to_noteheads": 2
+    },
+    {
+      "coordinate_top_mode_votes": 24,
+      "coordinate_top_px": 2,
+      "duration_correct_rows": 33,
+      "duration_evaluable_rows": 33,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 37
+      },
+      "page": 6,
+      "raw_dots_1_matched_to_truth_dot": 8,
+      "raw_dots_1_rows": 8,
+      "raw_note_rows": 37,
+      "raw_notes_mapped_to_truth_notehead": 37,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 37,
+      "stem_direction_raw_missing": 20,
+      "stem_direction_raw_present": 17,
+      "stem_direction_raw_present_correct": 17,
+      "system": 1,
+      "truth_dots": 8,
+      "truth_dots_attached_to_noteheads": 8
+    },
+    {
+      "coordinate_top_mode_votes": 18,
+      "coordinate_top_px": -720,
+      "duration_correct_rows": 21,
+      "duration_evaluable_rows": 21,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 30
+      },
+      "page": 6,
+      "raw_dots_1_matched_to_truth_dot": 5,
+      "raw_dots_1_rows": 5,
+      "raw_note_rows": 30,
+      "raw_notes_mapped_to_truth_notehead": 30,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 30,
+      "stem_direction_raw_missing": 19,
+      "stem_direction_raw_present": 11,
+      "stem_direction_raw_present_correct": 11,
+      "system": 2,
+      "truth_dots": 5,
+      "truth_dots_attached_to_noteheads": 5
+    },
+    {
+      "coordinate_top_mode_votes": 44,
+      "coordinate_top_px": -1120,
+      "duration_correct_rows": 30,
+      "duration_evaluable_rows": 32,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 41
+      },
+      "page": 6,
+      "raw_dots_1_matched_to_truth_dot": 8,
+      "raw_dots_1_rows": 8,
+      "raw_note_rows": 44,
+      "raw_notes_mapped_to_truth_notehead": 42,
+      "raw_notes_unmapped": 2,
+      "stem_direction_evaluable_rows": 41,
+      "stem_direction_raw_missing": 20,
+      "stem_direction_raw_present": 21,
+      "stem_direction_raw_present_correct": 21,
+      "system": 3,
+      "truth_dots": 8,
+      "truth_dots_attached_to_noteheads": 8
+    },
+    {
+      "coordinate_top_mode_votes": 38,
+      "coordinate_top_px": -1542,
+      "duration_correct_rows": 29,
+      "duration_evaluable_rows": 29,
+      "glyph_counts": {
+        "grace_noteheads": 1,
+        "normal_noteheads": 37
+      },
+      "page": 6,
+      "raw_dots_1_matched_to_truth_dot": 8,
+      "raw_dots_1_rows": 8,
+      "raw_note_rows": 38,
+      "raw_notes_mapped_to_truth_notehead": 38,
+      "raw_notes_unmapped": 0,
+      "stem_direction_evaluable_rows": 37,
+      "stem_direction_raw_missing": 20,
+      "stem_direction_raw_present": 17,
+      "stem_direction_raw_present_correct": 17,
+      "system": 4,
+      "truth_dots": 8,
+      "truth_dots_attached_to_noteheads": 8
+    },
+    {
+      "coordinate_top_mode_votes": 35,
+      "coordinate_top_px": -1970,
+      "duration_correct_rows": 28,
+      "duration_evaluable_rows": 28,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 34
+      },
+      "page": 6,
+      "raw_dots_1_matched_to_truth_dot": 6,
+      "raw_dots_1_rows": 6,
+      "raw_note_rows": 35,
+      "raw_notes_mapped_to_truth_notehead": 34,
+      "raw_notes_unmapped": 1,
+      "stem_direction_evaluable_rows": 34,
+      "stem_direction_raw_missing": 12,
+      "stem_direction_raw_present": 22,
+      "stem_direction_raw_present_correct": 22,
+      "system": 5,
+      "truth_dots": 6,
+      "truth_dots_attached_to_noteheads": 6
+    },
+    {
+      "coordinate_top_mode_votes": 29,
+      "coordinate_top_px": -2352,
+      "duration_correct_rows": 32,
+      "duration_evaluable_rows": 32,
+      "glyph_counts": {
+        "grace_noteheads": 0,
+        "normal_noteheads": 39
+      },
+      "page": 6,
+      "raw_dots_1_matched_to_truth_dot": 5,
+      "raw_dots_1_rows": 5,
+      "raw_note_rows": 41,
+      "raw_notes_mapped_to_truth_notehead": 39,
+      "raw_notes_unmapped": 2,
+      "stem_direction_evaluable_rows": 39,
+      "stem_direction_raw_missing": 20,
+      "stem_direction_raw_present": 19,
+      "stem_direction_raw_present_correct": 19,
+      "system": 6,
+      "truth_dots": 5,
+      "truth_dots_attached_to_noteheads": 5
+    },
+    {
+      "coordinate_top_mode_votes": 37,
+      "coordinate_top_px": -2779,
+      "duration_correct_rows": 29,
+      "duration_evaluable_rows": 29,
+      "glyph_counts": {
+        "grace_noteheads": 2,
+        "normal_noteheads": 37
+      },
+      "page": 6,
+      "raw_dots_1_matched_to_truth_dot": 8,
+      "raw_dots_1_rows": 8,
+      "raw_note_rows": 40,
+      "raw_notes_mapped_to_truth_notehead": 39,
+      "raw_notes_unmapped": 1,
+      "stem_direction_evaluable_rows": 37,
+      "stem_direction_raw_missing": 20,
+      "stem_direction_raw_present": 17,
+      "stem_direction_raw_present_correct": 17,
+      "system": 7,
+      "truth_dots": 8,
+      "truth_dots_attached_to_noteheads": 8
+    }
+  ],
+  "schema": "guitar-score.recognition.v22.rhythm-field-audit/1",
+  "scope": "Research feasibility audit for V21-203 rhythm-adjacent raw fields on the six seen Sor pages. A bounded PDF-glyph/geometry subset only; not full rhythm, voice, rest, tie/slur or K1-K6 acceptance.",
+  "summary": {
+    "augmentation_dots": {
+      "note_attr_dots_vs_pdf_note_dot": {
+        "mapped_note_rows": 1095,
+        "precision_pct": 100.0,
+        "raw_attr_dots1_false_negative": 53,
+        "raw_attr_dots1_false_positive": 0,
+        "raw_attr_dots1_true_negative": 928,
+        "raw_attr_dots1_true_positive": 114,
+        "recall_pct": 68.263,
+        "true_dotted_notes": 167
+      },
+      "note_attr_vs_pdf_confusion": {
+        "truth_dotted__raw_dots1": 114,
+        "truth_dotted__raw_not_dots1": 53,
+        "truth_not_dotted__raw_dots1": 0,
+        "truth_not_dotted__raw_not_dots1": 928
+      },
+      "pdf_dots_attached_to_noteheads": 170,
+      "pdf_dots_not_attached_to_noteheads": 1,
+      "pdf_dots_unmatched": [
+        {
+          "note_attached": false,
+          "page": 4,
+          "system": 6,
+          "x_pt": 130.36,
+          "y_pt": 757.5
+        }
+      ],
+      "pdf_music_dot_glyphs": 171,
+      "raw_dots_1_matched_to_note_attached_dot": 170,
+      "raw_dots_1_matched_to_pdf_dot": 170,
+      "raw_dots_1_rows": 171,
+      "raw_dots_1_unmatched": [
+        {
+          "box": [
+            475.3,
+            532.0,
+            497.4,
+            556.4
+          ],
+          "conf": 0.193,
+          "page": 3,
+          "raw_dots_index": 9,
+          "system": 1
+        }
+      ],
+      "unique_noteheads_with_dot": 167
+    },
+    "duration": {
+      "confusion_truth_class_then_raw_class": {
+        "note_16th__note_16th": 299,
+        "note_16th__note_32nd": 1,
+        "note_32nd__note_16th": 2,
+        "note_32nd__note_32nd": 25,
+        "note_eighth__note_16th": 2,
+        "note_eighth__note_eighth": 516
+      },
+      "correct_rows": 840,
+      "coverage_of_raw_note_rows_pct": 76.471,
+      "evaluable_correct_pct": 99.408,
+      "evaluable_rows": 845,
+      "mismatch_rows": 5,
+      "mismatches": [
+        {
+          "column_x_pt": 418.69,
+          "page": 1,
+          "raw_attrs": {
+            "dots": "<na>",
+            "grace": "<na>",
+            "staff_position": "5",
+            "stem_dir": "<na>",
+            "voice_slot": "2"
+          },
+          "raw_box": [
+            1675.1,
+            290.7,
+            1699.6,
+            312.0
+          ],
+          "raw_class": "note_16th",
+          "raw_detection_index": 72,
+          "stem_pt": [
+            418.94,
+            574.25,
+            622.25
+          ],
+          "system": 4,
+          "truth_beam_count": 1,
+          "truth_class": "note_eighth",
+          "truth_note_pt": [
+            418.69,
+            573.5
+          ]
+        },
+        {
+          "column_x_pt": 509.56,
+          "page": 1,
+          "raw_attrs": {
+            "dots": "<na>",
+            "grace": "<na>",
+            "staff_position": "5",
+            "stem_dir": "<na>",
+            "voice_slot": "2"
+          },
+          "raw_box": [
+            2037.7,
+            290.4,
+            2062.7,
+            311.8
+          ],
+          "raw_class": "note_16th",
+          "raw_detection_index": 76,
+          "stem_pt": [
+            509.81,
+            574.25,
+            622.25
+          ],
+          "system": 4,
+          "truth_beam_count": 1,
+          "truth_class": "note_eighth",
+          "truth_note_pt": [
+            509.56,
+            573.5
+          ]
+        },
+        {
+          "column_x_pt": 301.81,
+          "page": 5,
+          "raw_attrs": {
+            "dots": "<na>",
+            "grace": "<na>",
+            "staff_position": "6",
+            "stem_dir": "up",
+            "voice_slot": "1"
+          },
+          "raw_box": [
+            1207.3,
+            232.7,
+            1231.1,
+            253.1
+          ],
+          "raw_class": "note_32nd",
+          "raw_detection_index": 88,
+          "stem_pt": [
+            307.25,
+            434.69,
+            452.81
+          ],
+          "system": 3,
+          "truth_beam_count": 2,
+          "truth_class": "note_16th",
+          "truth_note_pt": [
+            301.81,
+            453.5
+          ]
+        },
+        {
+          "column_x_pt": 130.44,
+          "page": 6,
+          "raw_attrs": {
+            "dots": "<na>",
+            "grace": "<na>",
+            "staff_position": "5",
+            "stem_dir": "up",
+            "voice_slot": "1"
+          },
+          "raw_box": [
+            522.2,
+            157.6,
+            546.3,
+            178.2
+          ],
+          "raw_class": "note_16th",
+          "raw_detection_index": 76,
+          "stem_pt": [
+            135.81,
+            298.25,
+            321.25
+          ],
+          "system": 3,
+          "truth_beam_count": 3,
+          "truth_class": "note_32nd",
+          "truth_note_pt": [
+            130.44,
+            322.0
+          ]
+        },
+        {
+          "column_x_pt": 312.0,
+          "page": 6,
+          "raw_attrs": {
+            "dots": "<na>",
+            "grace": "<na>",
+            "staff_position": "5",
+            "stem_dir": "up",
+            "voice_slot": "1"
+          },
+          "raw_box": [
+            1247.6,
+            157.6,
+            1272.4,
+            178.0
+          ],
+          "raw_class": "note_16th",
+          "raw_detection_index": 82,
+          "stem_pt": [
+            317.38,
+            298.25,
+            321.25
+          ],
+          "system": 3,
+          "truth_beam_count": 3,
+          "truth_class": "note_32nd",
+          "truth_note_pt": [
+            312.0,
+            322.0
+          ]
+        }
+      ],
+      "not_claimed": "Only beamed-unambiguous filled-note classes are evaluated. Zero-beam quarter-vs-unflagged-eighth, grace, ties, tuplets and all non-beamed durations remain unvalidated.",
+      "withheld": {
+        "grace": 17,
+        "multiple_touching_stems": 2,
+        "no_touching_stem": 1,
+        "zero_beam_quarter_vs_unflagged_eighth": 230
+      }
+    },
+    "pdf_notehead_glyph_counts": {
+      "ä": 17,
+      "œ": 1090
+    },
+    "raw_note_rows_mapped_to_pdf_notehead": 1095,
+    "raw_note_rows_total": 1105,
+    "stem_direction": {
+      "confusion_truth_direction_then_raw_value": {
+        "down__<na>": 309,
+        "down__down": 191,
+        "up__<na>": 129,
+        "up__up": 446
+      },
+      "evaluable_rows": 1075,
+      "raw_missing": 438,
+      "raw_present_and_correct": 637,
+      "raw_present_up_or_down": 637,
+      "voice_slot_by_truth_direction": {
+        "down__voice_slot_1": 2,
+        "down__voice_slot_2": 462,
+        "down__voice_slot_3": 35,
+        "down__voice_slot_4": 1,
+        "up__voice_slot_1": 571,
+        "up__voice_slot_2": 4
+      },
+      "voice_slot_claim": "Descriptive contingency only. No independent voice-number truth was extracted; these counts do not validate voice_slot as voice identity."
+    },
+    "systems": 35
+  }
+}
