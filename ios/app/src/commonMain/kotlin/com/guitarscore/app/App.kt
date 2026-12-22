@@ -1453,6 +1453,7 @@ private fun GuitarScoreAppContent(
         originalId: String,
         rebuild: Boolean = false,
         warmDisplaySnapshot: Boolean = true,
+        boundaryCurveHints: Map<Int, List<BoundaryCurveHint>> = emptyMap(),
     ): String? {
         val original = originalLibrary.entry(originalId) ?: return null
         val pageCount = original.pageCount.coerceAtLeast(1)
@@ -1475,6 +1476,7 @@ private fun GuitarScoreAppContent(
             pageCount = pageCount,
             title = originalDisplayTitle(original.name),
             bookScoreId = existingBook,
+            boundaryCurveHints = boundaryCurveHints,
         ) ?: return null
         var linksOk = true
         for (page in 0 until pageCount) {
@@ -1547,8 +1549,15 @@ private fun GuitarScoreAppContent(
                         library.writeRecognitionPage(originalId, job.pageIndex, model.score)
                     }
                     check(savedPage) { "这一页的识别结果暂存失败" }
+                    val boundaryHints = recognitionQueue.jobs
+                        .filter { it.originalId == originalId && it.status == RecognitionJobStatus.DONE }
+                        .mapNotNull { done ->
+                            done.result?.let {
+                                done.pageIndex to it.proof.boundaryCurveHints
+                            }
+                        }.toMap() + (job.pageIndex to model.proof.boundaryCurveHints)
                     val mergedId = withContext(Dispatchers.Default) {
-                        finalizeBookIfComplete(originalId)
+                        finalizeBookIfComplete(originalId, boundaryCurveHints = boundaryHints)
                     }
                     scoreId = mergedId
                     saveNote = if (mergedId != null) {

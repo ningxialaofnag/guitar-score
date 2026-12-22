@@ -74,7 +74,15 @@ internal object OmrBookMerger {
                                 note_id = prefix + event.note_id,
                                 measure_index = newIndex,
                                 slur_ids = event.slur_ids.map { prefix + it },
-                                tie = event.tie?.let { it.copy(tie_group_id = prefix + it.tie_group_id) },
+                                tie = event.tie?.let {
+                                    // 跨页延音组只在这条链的相邻页之间共享，不能按页加前缀，
+                                    // 否则两端会各自变成不同组；已解析的成对证据在页缓存中保留。
+                                    val groupId = if (it.tie_group_id.startsWith(
+                                            OmrCrossPageTieResolver.TIE_GROUP_PREFIX,
+                                        )
+                                    ) it.tie_group_id else prefix + it.tie_group_id
+                                    it.copy(tie_group_id = groupId)
+                                },
                                 chord_id = event.chord_id?.let { prefix + it },
                                 beam_group_id = event.beam_group_id?.let { prefix + it },
                             )

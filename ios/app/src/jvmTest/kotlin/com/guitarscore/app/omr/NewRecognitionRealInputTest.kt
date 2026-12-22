@@ -4,6 +4,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import com.guitarscore.app.recognition.v21.V21NewRecognitionEngine
+import com.guitarscore.app.BoundaryCurveDirection
+import com.guitarscore.app.OmrCrossPageTieResolver
 import com.guitarscore.contract.ImageFormat
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.RasterPage
@@ -281,6 +283,35 @@ class NewRecognitionRealInputTest {
         return listOf("p002-s01.json").map { name ->
             LineResultParser.parse(File(dir, name).readText()) as LineResult
         }
+    }
+
+    @Test
+    fun realAdjacentBoundaryCurvesExposeExactlyOneA3HintInEachDirection() {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice17",
+        )
+        val leftLine = LineResultParser.parse(File(dir, "p000/p000-s04.json").readText()) as LineResult
+        val rightLine = LineResultParser.parse(File(dir, "p001-s01-single/p001-s01.json").readText()) as LineResult
+        val page = RasterPage(
+            page_id = "p000#p1", width_px = 4885, height_px = 474, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val left = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(leftLine)), page, pageIndex = 0, elapsedMs = 1,
+            rawAssetSha256 = "a".repeat(64), width = 4885, height = 474,
+        )
+        val leftHint = left.boundaryCurveHints.single()
+        assertEquals(BoundaryCurveDirection.OUTGOING_TO_RIGHT, leftHint.direction)
+        assertEquals("2", leftHint.sourceVoice)
+        // 右侧真实单页还有 m3 多个事件缺 onset，产品适配层按 fail-closed 拒绝整页；
+        // 因此这里只独立复核语义层确实给 n001 一个入左开口候选，不冒充已生成整页 Score。
+        val rightCandidates = OmrCrossPageTieResolver.collectCandidates(listOf(rightLine))
+        val rightHint = rightCandidates.single()
+        assertEquals(BoundaryCurveDirection.INCOMING_FROM_LEFT, rightHint.direction)
+        assertEquals("n001", rightHint.eventId)
+        assertEquals("2", rightHint.sourceVoice)
+        assertEquals(leftHint.sourceVoice, rightHint.sourceVoice)
     }
 
     private fun realR160Lines(): List<LineResult> {

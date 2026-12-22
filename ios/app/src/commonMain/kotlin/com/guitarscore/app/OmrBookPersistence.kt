@@ -17,15 +17,23 @@ internal fun rebuildRecognitionBookInLibrary(
     pageCount: Int,
     title: String? = null,
     bookScoreId: String? = null,
+    boundaryCurveHints: Map<Int, List<BoundaryCurveHint>> = emptyMap(),
 ): LibraryEntry? {
     if (!isSafeScoreId(originalId) || pageCount <= 0) return null
     if (bookScoreId != null && !isSafeScoreId(bookScoreId)) return null
     val pages = (0 until pageCount).map { page ->
         library.readRecognitionPage(originalId, page) ?: return null
     }
+    val resolvedPages = OmrCrossPageTieResolver.resolve(pages, boundaryCurveHints)
+    for (pageIndex in pages.indices) {
+        if (resolvedPages[pageIndex] == pages[pageIndex]) continue
+        // 成对证据一旦通过，先写回页缓存再发布整本：后续校对/重建与冷启动读到的
+        // 都是同一对已解析延音线，不在每次 merge 时重新猜。
+        if (!library.writeRecognitionPage(originalId, pageIndex, resolvedPages[pageIndex])) return null
+    }
     val merged: Score = OmrBookMerger.merge(
         originalId = originalId,
-        pages = pages,
+        pages = resolvedPages,
         title = title,
     ) ?: return null
     // R135：整本曲目一旦建立，它的 score_id 就是曲库、书签、阅读位置、曲目单与

@@ -1,0 +1,74 @@
+{
+  "recorded_at": "2026-12-23T06:38:58+08:00",
+  "scope": "D-053 eighteenth slice: app-side pairing of one open outgoing and one incoming raw-curve endpoint across physically adjacent pages; only same-pitch/same-voice/measure-end-to-onset-zero endpoints become one tie; persists to page caches and preserves tie across merge/rebuild; still running, not acceptance",
+  "acceptance_claimed": false,
+  "python_semantic_source_changed": false,
+  "worker_source_identity_unchanged": "6a0852c29bcf2c58d4336a3f25ee87542d54fee1becb2ef87419b7d0abf817b8",
+  "changed_source_files": {
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrCrossPageTies.kt": "1ee75a3c2b4220dcf6cbfe3761e35c52e4bf4b49f6bc45daca16b43e86309ce3",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt": "fb02e4af3214f4146d4a0ebc9e1725c58d4f0328d156e2cf03f1d798e1ecf4e0",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrBookMerger.kt": "ac625932eccef5941fb472edf5905a06995042c70a5781d297aae743b7e62f99",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrBookPersistence.kt": "02ba343f6c491ed1feddb37cb49c9fc91d160ce2c2b94f1d09ccea8e839f43a9",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/NewRecognitionAdapter.kt": "de9a44c8e0aa985812ec04c643b89cabc4e0cc8d87656aebd27ae78794e4c932",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/RecognitionProofreadingPage.kt": "a06f50d5deaadb0de9f20b87d28d1ae07f738c171cbfbc6c2b1ff56bf7a8e59c",
+    "ios/app/src/commonTest/kotlin/com/guitarscore/app/OmrCrossPageTiesTest.kt": "9abdfe124e399a8cb19f5d39837c57da273e94a8f59c94bd6503c616844f423e",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "5446271d75e702da7f8a40b58d4d15b86ef5cbd627e661ab6d2033e45f141911"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 890,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 70,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64"
+  },
+  "new_tests": [
+    "OmrCrossPageTiesTest.adjacentPagesPairOnceAndCompletedTieSurvivesCacheRebuildWithoutHints",
+    "OmrCrossPageTiesTest.mismatchedPitchVoiceMultiplicityOrBoundaryClockNeverFormsATie",
+    "NewRecognitionRealInputTest.realAdjacentBoundaryCurvesExposeExactlyOneA3HintInEachDirection"
+  ],
+  "real_boundary_evidence": {
+    "left": {
+      "source": "after-slice17/p000/p000-s04.json",
+      "adapter_outcome": "accepted; one outgoing hint",
+      "source_event": "n046",
+      "direction": "OUTGOING_TO_RIGHT",
+      "sourceVoice": "2",
+      "pitch": "A3",
+      "type": "half",
+      "duration": "2"
+    },
+    "right": {
+      "source": "after-slice17/p001-s01-single/p001-s01.json",
+      "adapter_outcome": "rejected for unrelated upstream incompleteness: 45/64 events lack concrete onset/duration/type/voice (44 missing onset, 1 entirely unspecified)",
+      "candidate_collector_outcome": "exactly one incoming hint",
+      "source_event": "n001",
+      "direction": "INCOMING_FROM_LEFT",
+      "sourceVoice": "2",
+      "pitch": "A3",
+      "type": "half",
+      "duration": "2"
+    },
+    "limits": [
+      "Real p000-s04 -> p001-s01 full-page adapter+merge is not achieved because p001-s01 remains fail-closed in NewRecognitionAdapter. Pairing is proven by synthetic two-page tests and real boundary-candidate extraction; no real final book tie positive claimed."
+    ]
+  },
+  "logs": {
+    "logs/app-jvmTest.log": "5557467fd5060e018329634983389ff32513ef34de7373527963f7f5473711db",
+    "logs/ios-simulator-compile.log": "875f8d5a43ccc099e63ba3b9e33e7db7404132b7823b5262b8def1a792cf09b8",
+    "logs/python-unittest.log": "d631540ab6e1def25a7403b2797dc6a2bd99f0bd0680e85e1e4558610244f7a3",
+    "logs/targeted-tests.log": "232589179275529402219b6d83e7d2661080425130d0b1b9b5f308d709b7e72b",
+    "test-results/TEST-com.guitarscore.app.OmrBookMergerTest.xml": "b85a68344b08f7be7a9d16c46c39ae10edc8e8d657430c3e4dbaa35311d70a4a",
+    "test-results/TEST-com.guitarscore.app.OmrBookPersistenceTest.xml": "a8bb994261c2b15ba1bfcdb5e098c4dd9db303ed2dcfdaea7be957a7d04b10f2",
+    "test-results/TEST-com.guitarscore.app.OmrCrossPageTiesTest.xml": "abd459842d2a5c15452fefabb4b59d320ad4b8fc281a4e395bb803df2108b56c",
+    "test-results/TEST-com.guitarscore.app.omr.NewRecognitionRealInputTest.xml": "c932e840cd921d99783c2e5c770a2b541860631ad726c590775557631bdb3d97"
+  }
+}

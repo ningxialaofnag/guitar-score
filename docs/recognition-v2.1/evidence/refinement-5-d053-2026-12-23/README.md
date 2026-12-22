@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段至第十六段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第十八段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17，持久宿主跨页属性第十三段见 §18，孤立同音高双音弧 tie 第十四段见 §19，双符尾16分消解 m3 冲突第十五段见 §20，唯一可见连通弧解决重叠 raw curve 第十六段见 §21**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17，持久宿主跨页属性第十三段见 §18，孤立同音高双音弧 tie 第十四段见 §19，双符尾16分消解 m3 冲突第十五段见 §20，唯一可见连通弧解决重叠 raw curve 第十六段见 §21，曲线端点同谱带与开口弧留证第十七段见 §22，跨页开口弧成对装配与真实页面缺口第十八段见 §23**。
 
 ## 1. 本轮做到哪里
 
@@ -657,3 +657,30 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做；单页没有前页时调号/拍号仍透明 fallback。累计仍关闭 **23**、公开队列 **50**；D-053 仍是唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。
 
 **下一轮仍只继续 D-053**：先为跨系统/跨页弧设计成对、可回滚的装配路径（或先取另一个真实可证弧字段，不再把单侧弧硬写成关系）；随后其它 tie/slur/tuplet、固定独立真值逐字段评分与最终模拟器/iPad入口。不开始 #06。
+
+## 23. 第十八段：跨页开口弧成对装配（应用层）与真实页面缺口（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 中应用层的跨页开口弧成对装配，并复核真实输入是否真能走通；没有开始 #06，也没有改 Python 语义生产者、raw、模型、权重、阈值或冻结契约。**
+
+### 23.1 实现：只在相邻页唯一反向证据、同音高同声部且时钟闭合时补成对 tie
+
+- 新增 `ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrCrossPageTies.kt`。`OmrCrossPageTieResolver.collectCandidates` 只从既有 `sem-curve-unresolved-*` 中**明确写明 open-ended** 的 uncertainty 提取方向与端点，并要求 `missing_evidence`、`measure` 与该系统首/末小节号一致、端点事件是该小节中的有音高、非休止、非装饰音且有具体 voice。`BoundaryCurveHint` 使用适配后 Score 的页内 `note_id`；原 LineResult 的 `n001` 在各系统会重名，**不直接作为跨系统身份**，也保留检测器原始 voice token 供跨页比较。
+- `OmrCrossPageTieResolver.resolve(pages, hintsByPage)` 仅在**物理相邻两页**各有**唯一** outgoing / incoming 开口提示时考虑配对；两端必须同 `step/alter/octave/pitch_midi`、同检测器 voice、无既有 tie/slur；左端须 `onset+duration == 该末小节 duration_ticks` 且 `duration>0`，右端须 `onset==0,duration>0`。全部通过才在左事件写 `tie.start=true`、右事件写 `tie.stop=true`，同一组号 `xpage-tie-{左页+1}-{右页+1}`；任何一项不满足都原样返回，不单边写关系、不修改音高、时值、onset、声部、bbox、score_id 或其它关系。
+- `NewRecognitionAdapter` 在构造校对页时把候选映射到真实解析后的 Score note_id，并挂在 `RecognitionProofreadingPage.boundaryCurveHints`；它只是 App 内部证据，不改冻结 `OmrPageResult/LineResult`。`App.finalizeBookIfComplete` 在同一队列完成的页结果里收集这些提示（含当前页）；`rebuildRecognitionBookInLibrary` 通过 resolver 后**先把已成对的页缓存写回**再合并整本，之后冷启动重建即使没有内存提示也保留同一对关系。`OmrBookMerger` 只对 `xpage-tie-` 组号不加页前缀，普通同页 tie 组仍按原逻辑加页前缀。
+
+### 23.2 验证：合成端到端闭环通过，真实右页被上游既有缺口阻断
+
+- 新增 `OmrCrossPageTiesTest`（2 条）：①相邻两页唯一反向提示、同 A3/同 voice、左音收满小节、右音 onset 0 → 恰好一条 tie start/stop，组号一致，`ScoreSemantics.validate` 无 tie error；写回页缓存后不带 hints 再重建、再经 MusicXML 写读，tie 仍在。②不同音高、不同 voice、多个 outgoing/incoming、左端不是小节末，均保持原 Score 不写关系。
+- 新增真实探针 `NewRecognitionRealInputTest.realAdjacentBoundaryCurvesExposeExactlyOneA3HintInEachDirection`：真实 `p000-s04` 经适配层接受，得到**唯一 outgoing 提示**（源 n046、voice 2）；真实同源下一页 `p001-s01` 的语义输出能由候选提取器得到**唯一 incoming 提示**（源 n001、voice 2）。两者音高/时值一致，说明 §22 的证据已接到应用层入口。
+- **真实整本仍没有取得跨页 tie 正例**：真实 `p001-s01` 整页经 `NewRecognitionAdapter` 仍按原 fail-closed 拒绝；独立清点 **45/64 个事件缺必要字段**（44 个缺 onset，其中 1 个还同时缺 duration/type/对应 voice；n019 完全是 voice unassigned/onset null/duration null/type null）。阻断发生在跨页配对之前，本轮**没有绕过适配器、没有给右页补造字段、没有把合成两页测试当真实整本验收**。这是 D-053 已登记的“完整记谱字段缺失”上游缺口，不是新增独立缺陷。
+- 因未改 Python/CLI/模型/权重/阈值，上一段同一最终身份的 21 份真实 LineResult 逐字节不变（因此也不声称重新跑了 21 份识别）；本轮只改 App 层。App JVM **890/890**（新增 3 条，0 失败/错误/跳过）、Python **70/70 OK**、`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL**；[独立审计](artifacts/after-slice18/audit-cross-page-tie-slice.json) **11/11**、`acceptance_claimed=false`。源码文件哈希、日志、测试 XML 见 [after-slice18](artifacts/after-slice18/) 与 [验证汇总](artifacts/after-slice18/validation-summary.json)。
+
+### 23.3 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本轮补的是“跨页证据成对写入整本 tie”的可测试路径，不是完整记谱语义或真实跨页 tie 已验收：
+
+- 真实 `p001-s01` 仍有 45/64 事件缺字段被适配层拒绝，因此真实 p000→p001 尚未产出同一最终 Score；真实 tie 正例仍为 0（现有 start/stop 只来自合成两页测试）。
+- 仍未完成：跨小节/跨系统弧、多音弧、其余 tie/slur/tuplet 组合、固定独立真值逐字段评分、最终模拟器/iPad 真实入口。单页没有前页时调号/拍号仍透明 fallback；`p000-s01..s04` 之外的密度、多声部与弧线情况没有全量验证。
+- 累计仍关闭 **23**、公开队列 **50**；D-053 仍是唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。
+
+**下一轮仍只继续 D-053**：先查清并补齐真实 `p001-s01` m3 大量 onset 缺失及 n019 等未分类事件的上游原因（保持不合成、不绕适配器），让真实同源相邻页能产出 Score 后再走同一跨页配对与整本重建；随后其余 tie/slur/tuplet、固定独立真值逐字段评分与最终入口。不开始 #06。

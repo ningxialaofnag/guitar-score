@@ -1,6 +1,8 @@
 package com.guitarscore.app.omr
 
 import com.guitarscore.contract.BoundingBox
+import com.guitarscore.app.BoundaryCurveHint
+import com.guitarscore.app.OmrCrossPageTieResolver
 import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.NoteProvenance
 import com.guitarscore.contract.OmrPageResult
@@ -148,6 +150,7 @@ internal object NewRecognitionAdapter {
 
         val built = buildMusicXml(title, draft.lines, sources)
         val parsed = MusicXmlScoreParser().parse(built.xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        val pendingBoundaryHints = OmrCrossPageTieResolver.collectCandidates(draft.lines)
         val score = parsed.copy(
             source = parsed.source.copy(
                 provenance = SourceProvenance.OMR,
@@ -185,6 +188,14 @@ internal object NewRecognitionAdapter {
                 is_handwritten_fingering = false,
             )
         }
+        val noteIdBySource = built.writtenNotes.zip(parsedNotes)
+            .associate { (source, parsedEvent) ->
+                (source.lineIndex to source.event.id) to parsedEvent.note_id
+            }
+        val boundaryCurveHints = pendingBoundaryHints.mapNotNull { pending ->
+            val noteId = noteIdBySource[pending.lineIndex to pending.eventId] ?: return@mapNotNull null
+            BoundaryCurveHint(pending.direction, noteId, pending.sourceVoice)
+        }
 
         val models = draft.lines.map { line ->
             listOfNotNull(line.modelId, line.modelVersion).joinToString("/")
@@ -212,7 +223,7 @@ internal object NewRecognitionAdapter {
             elapsed_ms = elapsedMs,
             engine_version = "recognition-v21/$engine",
         )
-        return RecognitionProofreadingPage(page = result)
+        return RecognitionProofreadingPage(page = result, boundaryCurveHints = boundaryCurveHints)
     }
 
     private data class BuiltXml(val xml: String, val writtenNotes: List<SourceNote>, val writtenRestCount: Int)
