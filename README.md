@@ -297,10 +297,10 @@ python3 agents/dispatch.py T-0104  # 给一张卡开独立工作位（git worktr
 
 ROLE=A1 bash _ci/g0.sh             # 提交前跑 G0：边界、契约快照、提交信息、平台依赖
 python3 bin/progress.py            # 刷新进度页
-bin/sync.sh --status               # 与 Gitee 差几个提交
+bin/sync.sh --status               # 看 Gitee 两版本精简镜像状态
 ```
 
-一切只用标准库和 git，不需要装任何依赖。每次提交后的钩子会在后台自动推送 Gitee（失败只写 `.git/gitee-sync.log`，不阻塞提交）；同步与回溯说明见 [看谱软件-Gitee同步说明](https://gitee.com/pcmsc/guitar-score)。
+一切只用标准库和 git，不需要装任何依赖。**Gitee 自 2026-12-22 起只保留最近两个精简快照**（去掉历史大截图/证据目录，避免超过 1 GB 配额）；不再每次提交自动推送，需要更新时显式运行 `bin/sync.sh --push`。完整历史在本地与 GitHub。说明见 [Gitee 精简镜像说明](docs/GITEE-SLIM-MIRROR.md)。
 
 ## 许可与合规
 
