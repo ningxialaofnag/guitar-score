@@ -47,3 +47,10 @@ M1 出口已验证：
 ## 6. 2026-12-22 M2 实跑后的更正（保留上文历史）
 
 上文“接入的是已验证新识别”的判断有误：v14 的真实身份是本地检测器 `copisteria/copista-28m+v12-geometry`（`local-pitch-detector/1.0`），不是 S2 大模型。当前 `V21NewRecognitionEngine` 经 `S2HostPageExecutor` + `PitchLinePromptFactory` 调用 LLM，本轮尚未真实联网验证；M2 真入口实跑在首行 `TOOL_ROUND_LIMIT` 失败，无法进入校对页。适配层和入口注入测试仍有效，但产品识别运行时必须改接已验证的本地检测器后才能视作 M1 落实。诊断见 [M2 真入口诊断](evidence/replacement-m2-2026-12-22-real-entry-diagnostic/README.md)。
+
+## 7. 2026-12-22 返工完成记录
+
+- `V21NewRecognitionEngine` 现在只做 S1 → 逐系统调用 `LocalRecognitionHostClient` → 严格 `LineResult` → 已有 `NewRecognitionAdapter`；不再接收 `ModelConfig`，不调用 `currentV21ModelTransport`、`S2HostPageExecutor` 或 `PitchLinePromptFactory`，也不读取旧 `LlmRecognitionEngine` 结果。它所需的本地检测器由既有 `LocalDetectorSystemRecognizer` 经本机回环宿主承载，模型/权重/门控/参数没有改动。
+- 真实 App 入口验证：构建后的模拟器 App 对本机宿主逐行识别真实排印页 `original.png`，界面显示“本地检测器读取第 2/6…6/6 行”；得到校对页并保存，终止 App 后从新保存的 `mx-9d759b…` 重开看谱与指法页。6 份真实 LineResult 合计 150 有音高音符，保存的 MusicXML 也是 150 个有音高音符、38 小节、2 个结构占位休止。
+- 新增严格传输协议/宿主/客户端测试、锁身份一致性测试与真实入口接线测试；`core:recognition`、`tools:recognition-cli`、`ios:app` 的 JVM 测试和 iOS/Android main 编译均通过。完整实跑与截图见 [M1/M2 单页闭环证据](evidence/replacement-m1-m2-2026-12-22-local-detector-single-page/README.md)。
+- M1 出口重新满足；M2 单页闭环同时完成。D-096（2 个音暂时排不出指法）仅登记候选，未修；下一步按计划进入 M3。

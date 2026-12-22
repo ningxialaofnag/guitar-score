@@ -1,0 +1,67 @@
+{
+  "protocol_version": "local-recognition-host/1.0",
+  "model_id": "copisteria/copista-28m+v12-geometry",
+  "systems": [
+    {
+      "system_id": "p000-s01",
+      "schema_version": "recognition.line_result/1.1",
+      "pitched_notes": 20,
+      "events": 20,
+      "uncertainties": 0,
+      "observations": 0,
+      "line_result_sha256": "dc6c1ad114e244c1bf9d9bdc08d283f3d5a51d2f321b96c3f051296840397630",
+      "elapsed_s": 0.04
+    },
+    {
+      "system_id": "p000-s02",
+      "schema_version": "recognition.line_result/1.1",
+      "pitched_notes": 30,
+      "events": 30,
+      "uncertainties": 2,
+      "observations": 1,
+      "line_result_sha256": "39eabd965b3aabb636e7b770e6ca56ecfa032495bc5621df812820c028830187",
+      "elapsed_s": 0.03
+    },
+    {
+      "system_id": "p000-s03",
+      "schema_version": "recognition.line_result/1.1",
+      "pitched_notes": 25,
+      "events": 25,
+      "uncertainties": 2,
+      "observations": 1,
+      "line_result_sha256": "0180f991e755229e25d218a82f2778b72fe7b928ddd72f1b72c55729616032c7",
+      "elapsed_s": 0.03
+    },
+    {
+      "system_id": "p000-s04",
+      "schema_version": "recognition.line_result/1.1",
+      "pitched_notes": 20,
+      "events": 20,
+      "uncertainties": 0,
+      "observations": 0,
+      "line_result_sha256": "4f82d4c3f3c044c6ebcd269932acb5385da30a856f7bbdb39d5cdea29c74ac25",
+      "elapsed_s": 0.03
+    },
+    {
+      "system_id": "p000-s05",
+      "schema_version": "recognition.line_result/1.1",
+      "pitched_notes": 30,
+      "events": 30,
+      "uncertainties": 0,
+      "observations": 0,
+      "line_result_sha256": "15f0b391a2c41337e9dfb592ab4933d09d81a6ffa417df522dd9fc6e3c917c64",
+      "elapsed_s": 0.03
+    },
+    {
+      "system_id": "p000-s06",
+      "schema_version": "recognition.line_result/1.1",
+      "pitched_notes": 25,
+      "events": 25,
+      "uncertainties": 3,
+      "observations": 1,
+      "line_result_sha256": "886b6831f34134856495c2a7e5b822f083c6f7e9950ac4417f5d7dabeee37711",
+      "elapsed_s": 0.03
+    }
+  ],
+  "total_pitched_notes": 150
+}
