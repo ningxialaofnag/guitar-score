@@ -29,10 +29,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * 关于与许可（R3 产品化）：版本 + 必须声明的开源许可与致谢。
+ * 关于与许可：版本、当前实际使用的识谱模型与仍在产品中的第三方组件。
  *
- * 不再把「本机识别状态 · ONNX Runtime x · 6 个模型齐备」这类设备自检写到这一页。
- * 许可声明仍是原文要求的那几句（homr / AGPL-3.0、模型 CC BY-SA 4.0、ONNX Runtime MIT）。
+ * 识别主链已改为 DeepSeek Flash API；不再列出已退出 App 的旧 OMR/ONNX 组件。
  */
 @Composable
 internal fun AboutScreen(onBack: () -> Unit) {
@@ -103,30 +102,21 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     body = "本应用的代码以 Apache License 2.0 发布。",
                 )
                 AboutCard(
-                    title = "homr · 乐谱识别",
-                    body = "Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0.\n\n" +
-                        "本应用的乐谱识别功能基于 homr；相关的移植与修改按 AGPL-3.0-or-later 发布，" +
-                        "对应源码随本项目仓库提供。",
-                    linkLabel = "查看 homr ↗",
-                    linkUrl = "https://github.com/liebharc/homr",
-                )
-                AboutCard(
-                    title = "homr 模型",
-                    body = "识别模型来自 homr contributors，按 CC BY-SA 4.0 许可。",
-                )
-                AboutCard(
-                    title = "ONNX Runtime",
-                    body = "本机识别使用 Microsoft ONNX Runtime，MIT 许可。",
+                    title = "DeepSeek Flash · 识谱模型",
+                    body = "本应用默认通过 DeepSeek API 调用多模态模型 DeepSeek-V4.1-Flash（模型 ID：deepseek-flash）。\n\n" +
+                        "模型代码与权重由 DeepSeek 以 MIT License 发布；本应用不随包分发模型权重，在线 API 服务适用 DeepSeek 的服务条款。也可在设置中接入其他兼容模型，其许可与条款以对应模型为准。",
+                    linkLabel = "查看 DeepSeek-V4.1-Flash 模型卡 ↗",
+                    linkUrl = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
                 )
                 AboutCard(
                     title = "PDFBox-Android",
                     body = "安卓端整理原谱页面使用 Tom Roush 的 PDFBox-Android，Apache License 2.0。",
                 )
                 AboutCard(
-                    title = "许可原文",
-                    body = "完整许可文本随应用提供，可离线查阅。",
-                    linkLabel = "查看 AGPL-3.0 全文 ↗",
-                    linkUrl = "https://www.gnu.org/licenses/agpl-3.0.html",
+                    title = "DeepSeek 模型许可",
+                    body = "DeepSeek-V4.1-Flash 的模型代码与权重按 MIT License 发布，许可原文见模型仓库。",
+                    linkLabel = "查看 MIT 许可原文 ↗",
+                    linkUrl = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/LICENSE",
                 )
             }
         }

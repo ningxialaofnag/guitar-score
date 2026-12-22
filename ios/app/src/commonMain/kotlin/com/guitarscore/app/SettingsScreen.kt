@@ -294,7 +294,7 @@ internal fun SettingsScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                SettingsLabel("关于与许可", "版本 ${appVersionLabel()} · 开源许可与致谢")
+                                SettingsLabel("关于与许可", "版本 ${appVersionLabel()} · 模型与许可")
                             }
                             BasicText(
                                 text = "查看 ›",
