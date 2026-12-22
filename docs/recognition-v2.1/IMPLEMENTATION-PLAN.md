@@ -35,7 +35,7 @@
 | V21-201 | `LineResult` 严格解析 + 多轮工具白名单调用器 | `core/recognition/identify/`、`agent/` | 一行一调；JSON 解析失败有界；tool 白名单；模型不直接读文件/写库；请求日志含模型/版本/推理强度/哈希 | V21-003 | 已完成（严格 JSON + 冻结 LineResult schema 逐字段解析；一行一审多轮白名单工具调用器与 trace；48/48 JVM 测试、iOS arm64/sim + Android main 编译、依赖检查通过；未真实联网/未写正式提示词，见 `S2-IDENTIFY-BASE.md`） |
 | V21-202 | 当前里程碑：音高符头逐音登记 + 顺序 | S2 行 prompt/schema 子集、证据字段 | 固定清晰页逐行真值对比，漏/多/错分列；uncertain 单列；不得宣称 K1 | V21-201 | **部分完成/真实结果不合格**：正式行提示词 v21-s2-pitch-1.0.0、严格 LineResult 当前子集填法、`PitchLineEvaluator`（漏/多/错/不确定/无效分列）、第 1 页 4 系统 173 音固定逐行真值、`score-pitch` CLI 与自检报告已落盘；61 项核心测试 + 4 项 CLI 测试通过。真实首行探针 `p000-s01`：9.368 s、30 真值对 6（漏 9/错 15，21 候选全高置信），另外 3 行未跑；**未接产品传输、未达里程碑，见 `V21-202-CURRENT-MILESTONE.md` 与 D-043** |
 | V21-301 | R-01…R-13 校验器与 Violation | `core/recognition/validate/` 测试 | 每条规则有正/反例；只白名单修正；红点进入 S4 路由 | V21-201 | **已完成（现有冻结字段范围内）**：纯 KMP `Rational` + `RecognitionRuleValidator`；13 条规则全部有正反例，37 个新测试，核心 98/98、CLI 4/4；JVM/iOS arm64/sim/Android 与依赖检查通过。只读、无自动改写、Violation 只路由；跨行 tie/slur 用 `RuleCarry`，`bboxInPage` 待 V21-401 回投；R-03/R-04/R-05/R-08 的契约字段缺口登记 D-044，见 `S3-RULES.md` |
-| V21-203 | 时值/声部/文字/指法/符号接入 | LineResult 全字段解析与校验 | 逐品类召回与 K1–K4 预备评测；单页 100% 不代表整本 | V21-202/301 | 进行中（v20–v36：raw 40/40 类独立核验与字段适配；v37 已备 Q-01 的 RFC-2026-008 草案与 Q-02 边界提案，均未批准、未写 LineResult） |
+| V21-203 | 时值/声部/文字/指法/符号接入 | LineResult 全字段解析与校验 | 逐品类召回与 K1–K4 预备评测；单页 100% 不代表整本 | V21-202/301 | 进行中（v20–v36：raw 40/40 类独立核验与字段适配；v37 已备 Q-01 的 RFC-2026-008 草案与 Q-02 边界提案，均未批准、未写 LineResult；v38 只读预演 0/8 类有完整可诚实填充观察对象） |
 
 ### P3 · S4 自动纠错 / 终审 / 缓存
 
