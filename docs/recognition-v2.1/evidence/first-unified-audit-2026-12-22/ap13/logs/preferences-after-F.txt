@@ -1,0 +1,11 @@
+After test F (90.220 s): host only read the app preference plist; no host edits.
+plist_sha256=93c714b7e074e56b3840ee8c205ba10be0ba52ae756c8945a1ce78ec9d2e8d3e
+--- GSF1 key
+GSF1
+R bjEtMjYtMQ== i
+R bjEtNTAtMQ== a
+
+--- reader position
+  "com.guitarscore.reader.positions" => "GSP1
+bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4
+"

@@ -1,0 +1,83 @@
+A-P13 · observed UI values from passed XCUITest assertions and post-test host preference reads
+M5 sealed executable SHA-256 789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f
+
+--- every enter-editor path (A/B/C/D/E/F)
+Editor bar title: 改指法
+Notice: 还有 9 个音暂时没有指法；这些音要先到「校对」里处理，其余音现在仍可改。
+Initial reader baseline: 第 5 / 11 页; top notice: 9 个音暂时排不出指法，其余音已生成六线谱
+
+--- A testAP13A_DragUndoRedoSaveRelaunch (96.996 s; 7 screens)
+Editor baseline: 已保存 2 处修改; 保存指法 disabled
+Tap same-chord note: 第 51 小节 · 第 349 个音 · F#4
+Before drag: 3 弦 11 品 · 左手 ⓸ · 第 8 把位 · 右手 p
+Hold/drag up 32 pt one slot: 1 弦 2 品 · 左手 ⓵ · 第 2 把位 · 右手 p; receipt 已换成这个按法。
+Dirty: 有未保存的指法修改; 保存指法 enabled
+撤销 → receipt 已撤销上一次改动; back to 3 弦 11 品 · 左手 ⓸ · 第 8 把位 · 右手 p; 重做 enabled
+重做 → receipt 已重做上一次改动; back to 1 弦 2 品 · 左手 ⓵ · 第 2 把位 · 右手 p
+保存指法 → receipt 已保存：重开这首谱仍会用你的指法; 已保存 4 处修改; save disabled
+完成 → reader 工具; no unsaved dialog
+Kill/relaunch, reopen same searched book and Tools→指法编辑: 已保存 4 处修改; same note still 1 弦 2 品 · 左手 ⓵ · 第 2 把位 · 右手 p
+Host preference key after test:
+GSF1
+R bjEtMjYtMQ== i
+A bjEtNTAtNg== 1 2 1
+
+--- B testAP13B_LockUndoLeavesAndSaveBranches (190.167 s; 11 screens)
+Selected same 3 弦 11 品 note; 固定这个音 → receipt 已固定：之后再改别的音，这一处不变; button 已固定; dirty marker shown
+撤销 → receipt 已撤销上一次改动; button 固定这个音; still 3 弦 11 品 · 左手 ⓸ · 第 8 把位 · 右手 p
+重做 → receipt 已重做上一次改动; button 已固定
+完成 with dirty → dialog 指法修改还没保存; buttons 继续编辑 / 保存并完成 only (no 不保存并返回)
+继续编辑 → dialog closed; 已固定 and dirty state retained
+完成 → 保存并完成 → reader 工具; kill/relaunch/reopen → same note 已固定; 3 弦 11 品 · 左手 ⓸ · 第 8 把位 · 右手 p
+已固定 → receipt 已取消固定：之后再改别的音，这一处可能跟着变; button 固定这个音; dirty
+返回 with dirty → dialog buttons 继续编辑 / 不保存并返回 / 保存并返回
+继续编辑 → closed; 固定这个音 retained in memory
+返回 → 不保存并返回 → library 添加; reopen same book→editor→same note still 已固定 (previous saved state kept)
+已固定 → 固定这个音; 返回 → 保存并返回 → library 添加; reopen editor→same note shows 固定这个音 (saved unlock)
+完成 without dirty → reader 工具; no unsaved dialog
+Host preference key after test:
+GSF1
+R bjEtMjYtMQ== i
+L bjEtNTAtNg==
+U bjEtNTAtNg==
+
+--- C testAP13C_ResetToAutoCancelThenConfirm (91.556 s; 3 screens)
+恢复自动指法… → title 恢复自动指法？; message 会清掉这首谱保存的 2 处指法修改，恢复成软件自动选出的按法。之后仍可以重新改。
+取消 → title gone; 已保存 2 处修改 and selected 3 弦 11 品 · 左手 ⓸ · 第 8 把位 · 右手 p unchanged
+恢复自动指法… → 恢复自动指法 (confirm) → receipt 已恢复自动指法，重开这首谱仍会用软件选的按法
+After reset: saved-count text absent; 恢复自动指法… absent; 保存指法 disabled; 撤销 disabled; 重做 disabled; selected note still 3 弦 11 品 · 左手 ⓸ · 第 8 把位 · 右手 p
+完成 without dirty → reader 工具; kill/relaunch/reopen editor → title 改指法; same note is auto 3 弦 11 品 · 左手 ⓸ · 第 8 把位 · 右手 p; no saved count; save disabled; reset entry absent; 固定这个音 present
+Host preference after test: com.guitarscore.fingering.edit.mx-book-cae87de2864ec2ba absent; GSP1 still mx-book-cae87de2864ec2ba index 4
+
+--- D testAP13D_ConflictMessageAndLeftFingerPopup (92.278 s; 4 screens)
+Default selected: 2 弦 7 品 · 左手 ⓵ · 第 7 把位 · 右手 m
+Drag default note up one slot (32 pt) → red message 这个按法和同一拍的其他音冲突，换一个试试。
+Rejected drag keeps 2 弦 7 品 · 左手 ⓵ · 第 7 把位 · 右手 m; 保存指法 disabled
+Tap same-chord upper A4: 第 51 小节 · 第 350 个音 · A4; 2 弦 10 品 · 左手 ⓷ · 第 8 把位 · 右手 i
+左手 ⓷ → popup title 这个位置的左手手指; buttons ⓵ ⓶ ⓷ only
+Choose ⓶ → 2 弦 10 品 · 左手 ⓶ · 第 9 把位 · 右手 i; receipt 已换成这个按法。; dirty
+保存指法 → saved receipt; 已保存 4 处修改; 完成 → reader 工具; kill/relaunch/reopen editor → tap A4 still 左手 ⓶ / 第 9 把位; button 左手 ⓶ present
+Host preference key after test:
+GSF1
+R bjEtMjYtMQ== i
+A bjEtNTAtNw== 2 10 2
+
+--- E testAP13E_NoOtherPositionMessage (39.250 s; 1 screen)
+Tap same-beat D#4: 第 51 小节 · 第 345 个音 · D#4; 3 弦 8 品 · 左手 ⓶ · 第 7 把位 · 右手 i
+Status: 这个音没有别的按法位置；选别的音再拖
+The draggable hint 按住谱上的音符或六线谱数字 is absent; 左手 ⓶ button still present; 保存指法 disabled
+Host preference key after test unchanged from seed baseline:
+GSF1
+R bjEtMjYtMQ== i
+
+--- F testAP13F_RightHandPopupUndoRedoRelaunch (90.220 s; 7 screens)
+Default selected: 2 弦 7 品 · 左手 ⓵ · 第 7 把位 · 右手 m; button 右手 m
+Tap 右手 m → popup title 这个音的右手手指; four buttons p i m a; legend p 拇指 · i 食指 · m 中指 · a 无名指
+Choose a → 2 弦 7 品 · 左手 ⓵ · 第 7 把位 · 右手 a (string/fret/left unchanged); dirty
+撤销 → back to 右手 m; 重做 → back to 右手 a; receipts 已撤销上一次改动 / 已重做上一次改动
+保存指法 → 已保存：重开这首谱仍会用你的指法; 已保存 4 处修改; save disabled; 完成 → reader 工具
+Kill/relaunch/reopen editor: 2 弦 7 品 · 左手 ⓵ · 第 7 把位 · 右手 a; 已保存 4 处修改; 右手 a button present
+Host preference key after test:
+GSF1
+R bjEtMjYtMQ== i
+R bjEtNTAtMQ== a

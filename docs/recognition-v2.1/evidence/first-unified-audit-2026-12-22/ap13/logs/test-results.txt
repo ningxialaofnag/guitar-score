@@ -1,0 +1,39 @@
+--- Xcode test outcomes (verbatim from each xcodebuild log)
+[ap13-A.log]
+Test Case '-[AP13UITests.R229AP13AuditTests testAP13A_DragUndoRedoSaveRelaunch]' passed (96.996 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 96.996 (96.997) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 96.996 (96.998) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 96.996 (96.998) seconds
+** TEST SUCCEEDED **
+[ap13-B.log]
+Test Case '-[AP13UITests.R229AP13AuditTests testAP13B_LockUndoLeavesAndSaveBranches]' passed (190.167 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 190.167 (190.168) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 190.167 (190.169) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 190.167 (190.169) seconds
+** TEST SUCCEEDED **
+[ap13-C.log]
+Test Case '-[AP13UITests.R229AP13AuditTests testAP13C_ResetToAutoCancelThenConfirm]' passed (91.556 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 91.556 (91.557) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 91.556 (91.557) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 91.556 (91.558) seconds
+** TEST SUCCEEDED **
+[ap13-D.log]
+Test Case '-[AP13UITests.R229AP13AuditTests testAP13D_ConflictMessageAndLeftFingerPopup]' passed (92.278 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 92.278 (92.279) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 92.278 (92.280) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 92.278 (92.281) seconds
+** TEST SUCCEEDED **
+[ap13-E.log]
+Test Case '-[AP13UITests.R229AP13AuditTests testAP13E_NoOtherPositionMessage]' passed (39.250 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.250 (39.251) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.250 (39.251) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.250 (39.252) seconds
+** TEST SUCCEEDED **
+[ap13-F.log]
+Test Case '-[AP13UITests.R229AP13RightHandTests testAP13F_RightHandPopupUndoRedoRelaunch]' passed (90.220 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 90.220 (90.221) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 90.220 (90.222) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 90.220 (90.222) seconds
+** TEST SUCCEEDED **
+--- Sum of six reported test durations
+96.996 + 190.167 + 91.556 + 92.278 + 39.250 + 90.220 = 600.467 seconds

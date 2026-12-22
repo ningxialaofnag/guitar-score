@@ -1,0 +1,85 @@
+{
+  "segment": "第一次统一审计 · 第 16 段 A-P13 改指法（拖动 / 左右手 / 撤销 / 固定 / 重置 / 保存）",
+  "planSource": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md -> 第一次统一审计并集中列缺陷台账",
+  "device": "GuitarScore-FirstAudit-AP13 (iPad Pro 13-inch (M5) 16GB, iPadOS 26.5 / 23F77), portrait light, new dedicated simulator",
+  "device_udid": "1FBCE752-44B5-4E6C-8358-FFEAA7B66596",
+  "app_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "app_executable_bytes": 122925664,
+  "app_version": "0.2.0 (20261219)",
+  "seed": "AP12 evidence seed copied byte-for-byte; 15 Documents files; GSP1 page index 4 (displayed page 5 / 11); GSF1 R bjEtMjYtMQ== i",
+  "test_total_seconds": 600.467,
+  "test_failures": 0,
+  "tests": [
+    {
+      "name": "R229AP13AuditTests/testAP13A_DragUndoRedoSaveRelaunch",
+      "seconds": 96.996,
+      "result": "passed",
+      "screenshots": 7,
+      "covers": "进入编辑器显示缺指法提示；第51小节第349音F#4从3弦11品上拖32pt一格到1弦2品；撤销回3弦11品、重做回1弦2品；保存回执与4处计数；杀进程重开同音仍1弦2品；GSF1追加 A n1-50-6 1 2 1"
+    },
+    {
+      "name": "R229AP13AuditTests/testAP13B_LockUndoLeavesAndSaveBranches",
+      "seconds": 190.167,
+      "result": "passed",
+      "screenshots": 11,
+      "covers": "固定→撤销只撤固定→重做；完成只给继续编辑/保存并完成；保存并完成→杀进程重开仍固定；解锁→返回三选→继续编辑→不保存返回后仍保留已保存固定→保存并返回后重开为未固定；GSF1追加L/U"
+    },
+    {
+      "name": "R229AP13AuditTests/testAP13C_ResetToAutoCancelThenConfirm",
+      "seconds": 91.556,
+      "result": "passed",
+      "screenshots": 3,
+      "covers": "恢复自动指法确认标题/将清掉2处修改的白话；取消不动；确认后回执、保存/撤销/重做禁用、仍可选正常音；GSF1键清空；杀进程重开仍自动指法且可再改"
+    },
+    {
+      "name": "R229AP13AuditTests/testAP13D_ConflictMessageAndLeftFingerPopup",
+      "seconds": 92.278,
+      "result": "passed",
+      "screenshots": 4,
+      "covers": "默认首音上拖一格被同拍冲突拒绝并写白话、不改谱不脏；A4左手弹框只列同位置⓵⓶⓷，选⓶只改左手与把位；保存重开仍左手⓶；GSF1追加 A n1-50-7 2 10 2"
+    },
+    {
+      "name": "R229AP13AuditTests/testAP13E_NoOtherPositionMessage",
+      "seconds": 39.250,
+      "result": "passed",
+      "screenshots": 1,
+      "covers": "D#4无其他弦品位置，显示白话不可拖换位置；同位置左手⓶仍可见；未保存且GSF1未变"
+    },
+    {
+      "name": "R229AP13RightHandTests/testAP13F_RightHandPopupUndoRedoRelaunch",
+      "seconds": 90.220,
+      "result": "passed",
+      "screenshots": 7,
+      "covers": "右手m弹框列p/i/m/a及中文名；选a只改右手；撤销回m、重做回a；保存重开仍a；GSF1追加 R n1-50-1 a"
+    }
+  ],
+  "screenshots": 33,
+  "distinct_screenshot_sha256": 33,
+  "screenshot_dimensions": "2064x2752 all 33",
+  "new_defects": 0,
+  "reproduced_existing": [
+    "D-096：编辑器进入时实测提示『还有 9 个音暂时没有指法；这些音要先到「校对」里处理，其余音现在仍可改。』，书页顶部也显示『9 个音暂时排不出指法，其余音已生成六线谱』；未修、不另编号。"
+  ],
+  "observations": {
+    "baseline_editor_saved_text": "已保存 2 处修改 while GSF1 has one R line (historical R141/R197 counting observation; storing/replaying is correct, not a new defect)",
+    "drag_source": "第 51 小节 · 第 349 个音 · F#4 · 3 弦 11 品 · 左手 ⓸ · 第 8 把位 · 右手 p",
+    "drag_target": "1 弦 2 品 · 左手 ⓵ · 第 2 把位 · 右手 p",
+    "left_finger_target": "第 51 小节 · 第 350 个音 · A4 · 2 弦 10 品 · 左手 ⓶ · 第 9 把位 · 右手 i",
+    "right_finger_target": "第 51 小节 · 首音 · 2 弦 7 品 · 左手 ⓵ · 第 7 把位 · 右手 a",
+    "no_other_position_target": "第 51 小节 · 第 345 个音 · D#4 · 3 弦 8 品 · 左手 ⓶ · 第 7 把位 · 右手 i",
+    "skipped_linear_indices_in_seed_cache": [659, 660, 661, 662, 663, 664, 1241, 1242, 1244],
+    "gsf1_after_A": "GSF1\\nR bjEtMjYtMQ== i\\nA bjEtNTAtNg== 1 2 1",
+    "gsf1_after_B": "GSF1\\nR bjEtMjYtMQ== i\\nL bjEtNTAtNg==\\nU bjEtNTAtNg==",
+    "gsf1_after_C": "key absent",
+    "gsf1_after_D": "GSF1\\nR bjEtMjYtMQ== i\\nA bjEtNTAtNw== 2 10 2",
+    "gsf1_after_E": "GSF1\\nR bjEtMjYtMQ== i (unchanged)",
+    "gsf1_after_F": "GSF1\\nR bjEtMjYtMQ== i\\nR bjEtNTAtMQ== a"
+  },
+  "boundaries": [
+    "浅色竖屏、iPad Pro 13-inch (M5) 模拟器；预置 AP12 已有两份整本夹具，只使用其中《爱的罗曼史》，不冒充本轮重新识别，不评分识别准确率",
+    "只检查并留证，未改产品源码、模型、阈值、验收期望；包仍为 M5 同最终包",
+    "跳过音：六个测试进入编辑器均真实断言『还有 9 个音暂时没有指法』界面告知；未逐个在谱面点满 9 个跳过字形，不把 UI 告知夸成逐点验证。静态只读核对可编辑集合仅收有 assignment 的音（EditHost.editableNoteIdAtLinearIndex / fingeringEditRows）。",
+    "D-097–D-100 在本段未重验、保持未修；D-096 仅随既有夹具再现，不另编号",
+    "基线界面『已保存 2 处修改』与 GSF1 单条 R 的计数口径沿用 R141/R197 历史观察；实际保存、重放、重开均通过，不登记新缺陷"
+  ]
+}

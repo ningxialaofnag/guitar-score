@@ -1,0 +1,8 @@
+After test C (91.556 s): host only read the app preference plist; no host edits.
+plist_sha256=86908d2697cce150ff1782437a6b71919ce5bde94f0eed8b2ad2e4d0340634b0
+--- GSF1 key
+Print: Entry, ":com.guitarscore.fingering.edit.mx-book-cae87de2864ec2ba", Does Not Exist
+--- reader position
+  "com.guitarscore.reader.positions" => "GSP1
+bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4
+"

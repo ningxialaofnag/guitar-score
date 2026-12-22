@@ -1,0 +1,30 @@
+seed for A-P13 fresh simulator; copied unchanged from AP12 seed (the original 11-page romance whole book + AP10 six-page whole book); seed/reset never writes to a personal simulator.
+
+--- baseline fixture actually exercised
+target_book=《爱的罗曼史》 mx-book-cae87de2864ec2ba, 11 reading pages, 281,519 B
+target_book_sha256=655ff85afd7e4c4a60e142bf716465e73fb597bef3a3a2a9d6fc55ce6aef6fe3
+original_pdf=Documents/Originals/cae87de2864ec2ba__爱的罗曼史.pdf (3 pages), 1,577,894 B
+original_pdf_sha256=cae87de2864ec2bace1fdb85475dbb27ef35db1d34da4043b6748805c48f1ef3
+seed_preferences_sha256=31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+seed_preferences_bytes=1414
+baseline_reader_position=GSP1 → mx-book-cae87de2864ec2ba index 4 (displayed page 5 / 11)
+baseline_fingering=GSF1\nR bjEtMjYtMQ== i\n  (base64 decodes to n1-26-1; right-hand i)
+seed_shape=15 files; 2 whole books; unchanged from AP12 evidence seed
+
+--- read-only cache facts used to bound the skipped-note observation
+Cache file: Documents/Library/Cache/mx-book-cae87de2864ec2ba.fingering (281,549 B)
+sha256=42f0d4066fadbff3a4e783c133de19188735a98959d10cf3bef63efb79cd73d6
+GSFC1 format version=1, timeline_revision=1, algo=fingering-beam/1.7.0+rules/1.0.0+righthand-dp/1.0.0
+selected_rank=1, candidates=3, selected assignments=1136, skipped=9
+skipped_linear_indices=[659,660,661,662,663,664,1241,1242,1244]
+No product input or cache is changed by reading this; test only asserts UI's entering-editor notice names the 9 missing fingerings.
+
+--- seeded reader prefs
+  "com.guitarscore.reader.bookmarks" => "GSB1\n"
+  "com.guitarscore.reader.positions" => "GSP1\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4\n"
+  "com.guitarscore.reader.halfPageTurns" => false
+  "com.guitarscore.reader.zoomPreferences" => "GSZ1\n"
+  "com.guitarscore.reader.scrollPreferences" absent
+
+--- reset for each XCUITest
+Each of the six tests was run after shutting down the dedicated simulator, replacing its App Documents with seed/Documents and its App preferences with seed/com.guitarscore.app.plist, then booting. All clicks, sweeps, drags, text selection and relaunches were via the installed M5 app UI; no product shortcut arguments beyond --skip-guide were used.
