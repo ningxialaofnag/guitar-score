@@ -6,16 +6,25 @@ import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import com.guitarscore.app.recognition.v21.V21NewRecognitionEngine
 import com.guitarscore.app.BoundaryCurveDirection
 import com.guitarscore.app.OmrCrossPageTieResolver
+import com.guitarscore.app.UserLibrary
+import com.guitarscore.app.UserScoreStore
+import com.guitarscore.app.rebuildRecognitionBookInLibrary
 import com.guitarscore.contract.ImageFormat
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.RasterPage
+import com.guitarscore.contract.PitchStep
+import com.guitarscore.contract.ScoreFormat
 import com.guitarscore.contract.SlurKind
+import com.guitarscore.core.musicxml.MusicXmlScoreParser
+import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.recognition.contracts.LineResult
 import com.guitarscore.core.recognition.identify.LineResultParser
+import com.guitarscore.core.semantic.ScoreSemantics
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 private class NewRecognitionTestImageBitmap : ImageBitmap {
@@ -29,6 +38,20 @@ private class NewRecognitionTestImageBitmap : ImageBitmap {
         bufferOffset: Int, stride: Int,
     ) = Unit
     override fun prepareToDraw() = Unit
+}
+
+private class D053RealPersistenceStore : UserScoreStore {
+    val files = linkedMapOf<String, ByteArray>()
+    override fun list(): List<String> = files.keys.sorted()
+    override fun read(id: String): ByteArray? = files[id]?.copyOf()
+    override fun write(id: String, bytes: ByteArray): Boolean {
+        files[id] = bytes.copyOf()
+        return true
+    }
+    override fun delete(id: String): Boolean {
+        files.remove(id)
+        return true
+    }
 }
 
 class NewRecognitionRealInputTest {
@@ -375,6 +398,111 @@ class NewRecognitionRealInputTest {
         assertEquals(1, rightTies.size)
         assertEquals("xpage-tie-1-2", leftTies.single().tie?.tie_group_id)
         assertEquals(leftTies.single().tie?.tie_group_id, rightTies.single().tie?.tie_group_id)
+    }
+
+    @Test
+    fun realP001CrossPageTieSurvivesWholeBookCacheWritebackColdRebuildAndReopen() {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice19",
+        )
+        val leftLine = LineResultParser.parse(File(dir, "p000/p000-s04.json").readText()) as LineResult
+        val rightLine = LineResultParser.parse(File(dir, "r5-p001/p001-s01.json").readText()) as LineResult
+        val leftProof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(leftLine)),
+            RasterPage(
+                page_id = "p000#p1", width_px = 4885, height_px = 474, dpi = 600,
+                format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 1, rawAssetSha256 = "a".repeat(64),
+            width = 4885, height = 474,
+        )
+        val rightProof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(rightLine)),
+            RasterPage(
+                page_id = "p001#p1", width_px = 4885, height_px = 551, dpi = 600,
+                format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 1, elapsedMs = 1, rawAssetSha256 = "b".repeat(64),
+            width = 4885, height = 551,
+        )
+        val originalId = "d053realp000p001"
+        val title = "Lágrima D-053 真实相邻页"
+        val store = D053RealPersistenceStore()
+        val library = UserLibrary(store)
+        assertTrue(library.writeRecognitionPage(originalId, 0, leftProof.page.score))
+        assertTrue(library.writeRecognitionPage(originalId, 1, rightProof.page.score))
+        assertTrue(library.readRecognitionPage(originalId, 0)!!.measures
+            .flatMap { it.voices }.flatMap { it.events }.none { it.tie != null })
+        assertTrue(library.readRecognitionPage(originalId, 1)!!.measures
+            .flatMap { it.voices }.flatMap { it.events }.none { it.tie != null })
+
+        val hints = mapOf(0 to leftProof.boundaryCurveHints, 1 to rightProof.boundaryCurveHints)
+        val built = assertNotNull(
+            rebuildRecognitionBookInLibrary(
+                library, originalId, 2, title, boundaryCurveHints = hints,
+            ),
+        )
+        assertEquals("mx-book-$originalId", built.id)
+        val book = assertNotNull(library.readScore(built.id))
+        assertEquals(7, book.measures.size)
+        val bookEvents = book.measures.flatMap { it.voices }.flatMap { it.events }
+        val starts = bookEvents.filter { it.tie?.is_tie_start == true }
+        val stops = bookEvents.filter { it.tie?.is_tie_stop == true }
+        assertEquals(1, starts.size)
+        assertEquals(1, stops.size)
+        val start = starts.single()
+        val stop = stops.single()
+        assertTrue(start.tie?.tie_group_id?.isNotBlank() == true)
+        assertEquals(start.tie?.tie_group_id, stop.tie?.tie_group_id)
+        assertEquals(PitchStep.A, start.step)
+        assertEquals(3, start.octave)
+        assertEquals(start.pitch_midi, stop.pitch_midi)
+        assertEquals(2, start.measure_index)
+        assertEquals(3, stop.measure_index)
+        assertTrue(
+            ScoreSemantics.validate(book)
+                .none { it.severity == IssueSeverity.ERROR && "TIE" in it.code },
+        )
+
+        val cacheTies = ArrayList<com.guitarscore.contract.Event>()
+        for (pageIndex in 0..1) {
+            val pageEvents = assertNotNull(library.readRecognitionPage(originalId, pageIndex)).measures
+                .flatMap { it.voices }.flatMap { it.events }
+            val tied = pageEvents.filter { it.tie != null }
+            assertEquals(1, tied.size)
+            cacheTies += tied.single()
+        }
+        assertEquals(true, cacheTies[0].tie?.is_tie_start)
+        assertEquals(true, cacheTies[1].tie?.is_tie_stop)
+        assertTrue(cacheTies[0].tie?.tie_group_id?.isNotBlank() == true)
+        assertTrue(cacheTies[1].tie?.tie_group_id?.isNotBlank() == true)
+        // MusicXML reads each page as its own Score and renames that Score's local
+        // tie group. The cross-page relation is persisted by complementary start/stop
+        // flags; after whole-book merge/reparse the final pair must share one group.
+
+        // No in-memory hints after restart: the completed tie must already be in both
+        // persisted page caches before the whole-book rebuild can use them again.
+        val restartedStore = D053RealPersistenceStore().also {
+            it.files.putAll(store.files.mapValues { (_, bytes) -> bytes.copyOf() })
+        }
+        val cold = UserLibrary(restartedStore)
+        val rebuilt = assertNotNull(
+            rebuildRecognitionBookInLibrary(cold, originalId, 2, title),
+        )
+        assertEquals(built.id, rebuilt.id)
+        assertEquals(listOf(built.id), cold.entries().map { it.id })
+        val reopenedScore = assertNotNull(cold.readScore(built.id))
+        val reopened = MusicXmlScoreParser().parse(
+            MusicXmlWriter.write(reopenedScore).encodeToByteArray(),
+            ScoreFormat.MUSICXML,
+        )
+        val reopenedEvents = reopened.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(1, reopenedEvents.count { it.tie?.is_tie_start == true })
+        assertEquals(1, reopenedEvents.count { it.tie?.is_tie_stop == true })
+        val reopenedStart = reopenedEvents.single { it.tie?.is_tie_start == true }
+        val reopenedStop = reopenedEvents.single { it.tie?.is_tie_stop == true }
+        assertEquals(reopenedStart.tie?.tie_group_id, reopenedStop.tie?.tie_group_id)
     }
 
     private fun realR160Lines(): List<LineResult> {

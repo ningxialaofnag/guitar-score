@@ -1,0 +1,63 @@
+{
+  "recorded_at": "2026-12-23T06:57:24+08:00",
+  "scope": "D-053 twentieth slice: real p000-s04 -> p001-s01 Scores now traverse the App library whole-book rebuild with boundary hints, persist both page caches before merge, and survive cold rebuild without memory hints and MusicXML reopen. Test-only regression; no product source changed. D-053 remains running, not accepted.",
+  "acceptance_claimed": false,
+  "product_source_changed": false,
+  "python_semantic_source_changed": false,
+  "source_identity_unchanged": "e85723ba933c34399eba7d517fd5da9c27a6bf870fdefde67ce52e9a38140b9b",
+  "weights_and_params_unchanged": true,
+  "changed_source_files": {
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "1d853f122b5f3ae0ef996c3b0a728f9b5725bb1af2fe522fb9606298ec7e0f7f"
+  },
+  "python_unittest": {
+    "ran": 72,
+    "status": "OK"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 892,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64"
+  },
+  "new_tests": [
+    "NewRecognitionRealInputTest.realP001CrossPageTieSurvivesWholeBookCacheWritebackColdRebuildAndReopen"
+  ],
+  "real_persistence_flow": {
+    "source_left": "after-slice19/p000/p000-s04.json",
+    "source_right": "after-slice19/r5-p001/p001-s01.json",
+    "page0_measures": 3,
+    "page1_measures": 4,
+    "merged_book_measures": 7,
+    "tie_pair": "left A3 at measure_index 2 -> right A3 at measure_index 3",
+    "tie_counts_after_reopen": {
+      "start": 1,
+      "stop": 1
+    },
+    "cache_writeback_requires_no_hints_for_cold_rebuild": true,
+    "cold_rebuild_keeps_book_id": "mx-book-d053realp000p001",
+    "entries_after_rebuild": [
+      "mx-book-d053realp000p001"
+    ],
+    "musicxml_reopen_keeps_one_matching_tie_group": true,
+    "score_semantics_no_tie_errors": true,
+    "local_page_tie_groups": "MusicXML parses each page Score independently and may rename its local tie group; the persisted relation is the complementary start/stop, and the reopened whole book must share one group."
+  },
+  "notes": [
+    "No recognition run was repeated: Python, model weights, semantic producer, adapter and product App sources are unchanged from slice 19; only an App JVM real-input regression test was added.",
+    "This proves the real adjacent-page Score pair and persisted page caches survive the library-level whole-book rebuild/reopen path. It is not final simulator/iPad UI acceptance, not fixed-truth accuracy, and D-053 remains open."
+  ]
+}

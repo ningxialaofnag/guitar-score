@@ -1,0 +1,67 @@
+{
+  "scope": "D-053 in-progress slice 20: real p000-s04 -> p001-s01 scores, produced by NewRecognitionAdapter, are written as page caches, pass the adjacent-page tie resolver, are written back to cache, merge into one 7-measure book, and survive a cold no-hint rebuild plus MusicXML reopen. Test-only regression; D-053 remains running and not accepted.",
+  "expectations_pass": true,
+  "expectation_count": 16,
+  "checks": {
+    "validation_claims_slice20_not_acceptance": true,
+    "only_real_input_regression_test_source_changed": true,
+    "all_other_slice19_product_sources_byte_unchanged": true,
+    "source_identity_remains_slice19": true,
+    "real_p000_s04_input_unchanged_from_slice19": true,
+    "real_p001_s01_input_unchanged_from_slice19": true,
+    "real_boundary_evidence_is_outgoing_n046_and_incoming_n001": true,
+    "real_test_runs_and_passes_in_targeted_log": true,
+    "real_test_calls_actual_app_persistence_entry": true,
+    "real_test_checks_whole_book_pair_not_only_adapter": true,
+    "full_app_jvm_counts_892_with_new_real_case": true,
+    "cli_counts_29_no_regression": true,
+    "python_tests_72_unchanged": true,
+    "gradle_full_build_and_ios_compile_ok": true,
+    "prior_slice19_audit_still_passes": true,
+    "flow_scope_does_not_claim_simulator_or_accuracy": true
+  },
+  "source_identity": "e85723ba933c34399eba7d517fd5da9c27a6bf870fdefde67ce52e9a38140b9b",
+  "changed_source_files": {
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "1d853f122b5f3ae0ef996c3b0a728f9b5725bb1af2fe522fb9606298ec7e0f7f"
+  },
+  "real_inputs": {
+    "left_sha256": "05f3d5e1bd7ffd98edfe72d9561bf970c63adae583859c806a980cbc519a0ff7",
+    "right_sha256": "7477206cf6f03616be2cf14cc6041ffe974b2df6e8cdd7d4754d0edace2e8708",
+    "left_measures": 3,
+    "left_events": 61,
+    "right_measures": 4,
+    "right_events": 63,
+    "left_boundary": {
+      "measure": 3,
+      "event_id": "n046"
+    },
+    "right_boundary": {
+      "measure": 1,
+      "event_id": "n001"
+    }
+  },
+  "test_cases": [
+    {
+      "name": "realP001CrossPageTieSurvivesWholeBookCacheWritebackColdRebuildAndReopen[jvm]",
+      "classname": "com.guitarscore.app.omr.NewRecognitionRealInputTest",
+      "time": "0.023"
+    }
+  ],
+  "counts": {
+    "app_jvmTest": {
+      "files": 112,
+      "tests": 892,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "recognition_cli_test": {
+      "files": 8,
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "acceptance_claimed": false
+}

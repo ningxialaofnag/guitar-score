@@ -717,3 +717,26 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 最终模拟器/iPad 真实入口未做；单页缺前页时调号/拍号仍透明 fallback。累计仍关闭 **23**、公开队列 **50**；D-053 仍是唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。
 
 **下一轮仍只继续 D-053**：先把已能各自产出 Score 的真实 p000-s04→p001-s01 走完 App 整本成对/缓存写回/冷重建与重开路径，再继续多音/跨小节弧、其余 tie/slur/tuplet、固定独立真值逐字段评分与最终模拟器/iPad入口。不开始 #06。
+
+## 25. 第二十段：真实相邻页跨页 tie 经曲库整本写回、冷重建与重开仍保留（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053 的整本持久化复核，产品源码未改，只新增 App JVM 的真实输入回归测试；没有开始 #06，也没有改 raw、模型、权重、阈值或冻结契约。**
+
+### 25.1 新增真实回归：不是只调用 resolver，而是经曲库整本写回再冷启动重开
+
+- 在 `NewRecognitionRealInputTest` 新增 `realP001CrossPageTieSurvivesWholeBookCacheWritebackColdRebuildAndReopen`：读取第十九段两份真实边界系统 `p000-s04`、`p001-s01`，分别经 `NewRecognitionAdapter.toProofreadingPage` 得到第 0/1 页 Score 和各自唯一开口候选（左出右 A3、右入左 A3）；先经 `UserLibrary.writeRecognitionPage` 写两页缓存，确认初始两份缓存均没有任何 tie。
+- 随后调用 App 最终合成所调用的同一持久化入口 `rebuildRecognitionBookInLibrary(... boundaryCurveHints = 两页真实候选)`。它返回 `mx-book-d053realp000p001`；整本为原左 3 小节＋右 4 小节后的 **7 小节**，恰有 **1 条 tie start / 1 条 tie stop**，两端同为 A3（高音位置 3，`pitch_midi` 相等），分别位于整本 `measure_index=2` 和 `3`，共享同一组号；`ScoreSemantics.validate` 无 TIE ERROR。两份已写回页缓存各自只剩自己的那个互补端点（左 start、右 stop），不是只在内存 hints 中存在。
+- 再做冷重建：把曲库存储中的实际字节复制到一个全新的 `UserLibrary`/store，完全不传内存 hints，调用同一整本重建入口；得到同名整本，`entries()` 只有这一本、不会暴露任何 `rqp-` 页缓存。再把落盘整本经既有 MusicXML writer→parser 重开：仍有且仅有一对 tie，两端共享同一组号。这补上了从“真实两页各自适配后调用 resolver”到“真实输入经曲库整本写回、无提示冷重建、重开仍保留关系”的验证空档。
+
+### 25.2 测试口径纠正：单页 group id 会被 MusicXML 解析器局部重编号
+
+- 初版测试曾要求两份单独读回的页缓存具有同一 `tie_group_id`，发现左页读回为页内名 `tn1-2-17`、右页为 `tn1-0-2`。核对既有 MusicXML 读写逻辑后确认：每个页缓存是独立 `Score`，导入时解析器按本 Score 的音符 ID 重编组名；跨页关系真正持久化的是两端互补的 `is_tie_start/is_tie_stop` 标记。合入同一整本并重新导入后，解析器按相同音高链恢复同一组号，功能不丢。
+- 因此去掉不正确的“单页 group 字符串必须相同”断言，保留互补端点、合本恰一对、同 A3、正确小节位置、整本无 TIE ERROR、整本两端同组、冷重建同 id 与重开同组等真实语义断言。这是测试口径纠正，不是新增产品或契约缺陷，未登记新编号。
+
+### 25.3 验证、未重跑识别与仍未关闭的原因
+
+- 产品源码/语义生产者/模型权重/阈值均未改，源码身份保持 `e85723ba933c34399eba7d517fd5da9c27a6bf870fdefde67ce52e9a38140b9b`，改动仅测试源码，所以没有重新跑真实 `local-detect`；真实输入字节仍与第十九段相同（左 `05f3d5e1…a0ff7`、右 `7477206c…e8708`），未新增或改任何 `LineResult`，严格 schema 22/22 仍是上一段对同一最终输出集合的验证，不冒称本轮重测。
+- Python **72/72 OK**、App JVM **891→892/892**（112 个测试类，0 失败/错误/跳过；新增 1 条真实持久化回归）、CLI **29/29**、iOS 模拟器目标编译 **BUILD SUCCESSFUL**；[独立审计 **16/16**](artifacts/after-slice20/audit-persistence-slice.json)、`acceptance_claimed=false`。见 [after-slice20](artifacts/after-slice20/) 与 [验证汇总](artifacts/after-slice20/validation-summary.json)。
+- `acceptance_claimed=false`。本轮是 JVM 曲库/整本持久化核心路径上、两张真实相邻页边界系统级输入的闭环，**不是**完整两页全部系统、最终模拟器/iPad 真实界面入口，也不是固定独立真值逐字段评分；跨小节/跨系统/多音弧、其余 tie/slur/tuplet 与最终整本界面入口仍缺。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒无同一最终包实测，未宣称达标。
+
+**下一轮仍只继续 D-053**：先核对真实 raw/原图中的剩余跨小节与多音弧证据，并建立固定独立真值逐字段评分，再继续其余 tie/slur/tuplet 与最终模拟器/iPad 整本入口。不开始 #06。

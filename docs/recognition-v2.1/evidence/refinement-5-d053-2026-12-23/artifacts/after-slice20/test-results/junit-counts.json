@@ -1,0 +1,16 @@
+{
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 892,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
