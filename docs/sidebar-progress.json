@@ -20,12 +20,12 @@
       "title": "并行研究与长线治理"
     }
   ],
-  "recentlyCompleted": "v79 W-C 第二段 App 内部 S3 输入核验/逐行 carry runner（14 条离线测试，未接产品）；真实宿主 seed、真实 reviewer 与页证据仍未接通",
+  "recentlyCompleted": "v80 W-C 第三段 S4 reviewer/S2 传输/最高档/Q-06 只读审计完成（21 个固定输入、0 真实模型调用）；真实 S4 接线仍关闭，真实宿主 seed、reviewer 与页证据仍未接通",
   "pending": [
     "W-G05：S2→EvidenceCall 候选有离线测试；失败无响应/未知用量无无损契约表达，S4 异常仍写 ZERO_SHA/0 占位，均不可当真实页证据",
     "W-G06：v79 已提供显式逐行 seed/同页绑定/逐行 carry runner，但 S1/S2 仍无生产 seed 来源；expectedStartMeasure/独立预期属性/终止标志不能从候选行反填",
     "Q-06：S4 误报消音、观察补丁的自动结案语义待裁定",
-    "真实模型校核/终审 reviewer 尚未实现；Q-06 未定前不接自动结案",
+    "W-G07：v80 确认无 S4 prompt/tool/parser/真实 reviewer，最高档只有本地标签/默认 max、无供应商能力来源；Q-06 未定前不接真实模型自动结案",
     "D-090：native/Android 测试被既有 JVM-only 测试代码阻塞",
     "K1–K6：多页/整本、准确率、速度待真实链路成立后实测"
   ],
@@ -88,8 +88,8 @@
       "id": "B2",
       "stage": "M1",
       "status": "doing",
-      "title": "W-C 真实模型校核待决：v76–v79 内部边界有测试（未接产品，页证据未闭环）",
-      "detail": "v76 App 内部 S2HostPageExecutor/S2HostCallRecord：W-A→S2 顺序/继承、准入/crop 校验、失败无部分页、宿主调用观察对账（8 测）。v77 S2HostEvidenceProjector/S2HostEvidenceMerger：initial→s2_initial、后续→s2_line、确定性 attempt_id、18 拒绝码、传输失败/未知用量整份阻塞、S2+S4 按系统合并（15 测）。v78 只读核对：ValidationContext 生产构造 0，现有 S1/S2 输出无独立预期属性/startMeasure/carry/isFinalLine，S4 无真实 reviewer（唯一具体类只是缓存包装器），外部标红信号生产 0；Q-06 误报整组消音/只改 event 路径仍须关闭。v79 S3HostPageExecutor：同页 S1/S2 逐项绑定、逐行显式 seed、页内只取实际校验 carry、跨页令牌，任一不符整页 Blocked（14 测，未接产品）。v79 仍不生产宿主 seed；均未联网/调真实模型/写页证据/接产品；W-G05 端到端未闭环。"
+      "title": "W-C 真实模型校核待决：v76–v80 内部边界有测试/只读审计（未接产品，页证据未闭环）",
+      "detail": "v76 App 内部 S2HostPageExecutor/S2HostCallRecord：W-A→S2 顺序/继承、准入/crop 校验、失败无部分页、宿主调用观察对账（8 测）。v77 S2HostEvidenceProjector/S2HostEvidenceMerger：initial→s2_initial、后续→s2_line、确定性 attempt_id、18 拒绝码、传输失败/未知用量整份阻塞、S2+S4 按系统合并（15 测）。v78 只读核对：ValidationContext 生产构造 0，现有 S1/S2 输出无独立预期属性/startMeasure/carry/isFinalLine，S4 无真实 reviewer（唯一具体类只是缓存包装器），外部标红信号生产 0；Q-06 误报整组消音/只改 event 路径仍须关闭。v79 S3HostPageExecutor：同页 S1/S2 逐项绑定、逐行显式 seed、页内只取实际校验 carry、跨页令牌，任一不符整页 Blocked（14 测，未接产品）。v80 只读确认：S4 请求不含 prompt/tools/schema/subcase 身份，无 S4 prompt/tool/parser/真实 reviewer，生产 S4ReviewResult/Engine/Config 构造 0；S2 HTTP 线格式可复用但 S2 prompt/tools 不可原样复用，最高档只有本地标签/默认 max、无供应商能力来源；Q-06 7 类路径须硬拒绝，reviewer wrapper 无法选择性拦截，真实模型 S4 仍关闭。v79 仍不生产宿主 seed；均未联网/调真实模型/写页证据/接产品；W-G05 端到端未闭环。"
     },
     {
       "id": "B3",
