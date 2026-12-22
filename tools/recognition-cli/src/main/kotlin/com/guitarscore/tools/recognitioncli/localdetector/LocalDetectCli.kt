@@ -136,7 +136,7 @@ fun runLocalDetect(rawArgs: Array<String>) {
     }
 }
 
-private fun parseIdentityLock(text: String): LocalDetectorIdentity {
+internal fun parseIdentityLock(text: String): LocalDetectorIdentity {
     return try {
         LocalDetectorIdentity.parse(HostJson.parse(text), "$")
     } catch (e: HJsonException) {

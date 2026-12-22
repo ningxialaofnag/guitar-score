@@ -7,6 +7,7 @@ import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.preprocess.PreprocessConfig
 import com.guitarscore.core.recognition.preprocess.S1PagePreprocessor
 import com.guitarscore.tools.recognitioncli.localdetector.runLocalDetect
+import com.guitarscore.tools.recognitioncli.localdetector.runLocalHost
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.rendering.ImageType
 import org.apache.pdfbox.rendering.PDFRenderer
@@ -38,6 +39,7 @@ fun main(rawArgs: Array<String>) {
             "score-assembly-audit" -> runScoreAssemblyAudit(rawArgs.drop(1).toTypedArray())
             "pitch-prompt" -> runPitchPromptDump(rawArgs.drop(1).toTypedArray())
             "local-detect" -> runLocalDetect(rawArgs.drop(1).toTypedArray())
+            "local-host" -> runLocalHost(rawArgs.drop(1).toTypedArray())
             "prepare" -> run(rawArgs.drop(1).toTypedArray())
             else -> run(rawArgs)
         }

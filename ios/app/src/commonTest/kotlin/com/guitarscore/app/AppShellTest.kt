@@ -174,6 +174,13 @@ class LaunchArgumentsTest {
     }
 
     @Test
+    fun parses_omr_save_auto_flag() {
+        assertTrue(LaunchArguments.parseOmrSaveAuto(listOf("--omr-preview", "--omr-save-auto")))
+        assertTrue(!LaunchArguments.parseOmrSaveAuto(listOf("--omr-preview")))
+        assertTrue(!LaunchArguments.parseOmrSaveAuto(emptyList()))
+    }
+
+    @Test
     fun parses_omr_demo_state_only_for_known_states() {
         assertEquals(
             OmrDemoState.RUNNING,

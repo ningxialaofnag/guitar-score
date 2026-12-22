@@ -1,0 +1,5 @@
+package com.guitarscore.app.recognition.v21
+
+actual fun localRecognitionHostBaseUrl(): String =
+    System.getenv("GUITAR_SCORE_RECOGNITION_HOST")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: "http://10.0.2.2:18788"

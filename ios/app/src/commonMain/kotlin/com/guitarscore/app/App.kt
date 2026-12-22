@@ -232,6 +232,9 @@ object LaunchArguments {
     /** 调试/验收：`--omr-preview-auto` 配合 `--omr-preview` 在检查页停一会儿后自动开始识别（无头验证检查页→校对页用）。 */
     const val OMR_PREVIEW_AUTO_FLAG = "--omr-preview-auto"
 
+    /** 调试/验收：`--omr-save-auto` 在证据页变成可保存状态后自动点一次同一保存路径（无头模拟器验收用）。 */
+    const val OMR_SAVE_AUTO_FLAG = "--omr-save-auto"
+
     /** 调试/验收：`--omr-demo-state running|failed` 配合 `--omr-demo` 停在识别中/失败页（深色外观截图用）。 */
     const val OMR_DEMO_STATE_FLAG = "--omr-demo-state"
 
@@ -335,6 +338,7 @@ object LaunchArguments {
 
     /** 调试/验收用：`--omr-preview-auto` 检查页停留后自动继续识别。 */
     fun parseOmrPreviewAuto(args: List<String>): Boolean = OMR_PREVIEW_AUTO_FLAG in args
+    fun parseOmrSaveAuto(args: List<String>): Boolean = OMR_SAVE_AUTO_FLAG in args
 
     /** 调试/验收用：`--omr-demo-state <running|failed>`；其它值不进入任何演示态。 */
     fun parseOmrDemoState(args: List<String>): OmrDemoState? {
@@ -478,6 +482,7 @@ fun GuitarScoreApp(
     initialOmrPage: Int = 0,
     initialOmrPreview: Boolean = false,
     initialOmrPreviewAuto: Boolean = false,
+    initialOmrSaveAuto: Boolean = false,
     initialOmrDemoState: OmrDemoState? = null,
     initialImportChooser: Boolean = false,
     initialQueue: Boolean = false,
@@ -518,6 +523,7 @@ fun GuitarScoreApp(
             initialOmrPage = initialOmrPage,
             initialOmrPreview = initialOmrPreview,
             initialOmrPreviewAuto = initialOmrPreviewAuto,
+            initialOmrSaveAuto = initialOmrSaveAuto,
             initialOmrDemoState = initialOmrDemoState,
             initialImportChooser = initialImportChooser,
             initialQueue = initialQueue,
@@ -563,6 +569,7 @@ private fun GuitarScoreAppContent(
     initialOmrPage: Int = 0,
     initialOmrPreview: Boolean = false,
     initialOmrPreviewAuto: Boolean = false,
+    initialOmrSaveAuto: Boolean = false,
     initialOmrDemoState: OmrDemoState? = null,
     initialImportChooser: Boolean = false,
     initialQueue: Boolean = false,
@@ -1996,7 +2003,166 @@ private fun GuitarScoreAppContent(
         return
     }
 
+    fun saveCurrentOmr() {
+        val ready = omrState as? OmrUiState.Ready ?: return
+        if (ready.saving) return
+        val savedModel = ready.model
+        val sourceOriginalId = ready.sourceOriginalId
+        omrState = ready.copy(saving = true, saveError = null)
+        scope.launch {
+            try {
+                var bookScoreId: String? = null
+                if (sourceOriginalId != null) {
+                    // R118：从原谱进来的校对先写回这一页的 rqp- 缓存，整本到齐就
+                    // 无条件重合成同一份 mx-book-*；不再另存一首单页指法谱。
+                    bookScoreId = withContext(Dispatchers.Default) {
+                        val original = originalLibrary.entry(sourceOriginalId)
+                        check(original != null) { "原乐谱已不在曲库，无法更新整本指法谱" }
+                        check(savedModel.pageIndex in 0 until original.pageCount) {
+                            "这一页已不在原乐谱中，请返回曲库重新打开"
+                        }
+                        // R133：先读改前整本，和改后整本按解析后的 note id 比较（如
+                        // n1-317-3），不能拿页缓存局部 id 加前缀来猜。局部 id 在
+                        // 合并写读后会重新编号；只有同一整本 id 才能命中 GSF1 日志。
+                        val bookIdBefore = originalLibrary.linkedScore(sourceOriginalId)
+                            ?: OmrBookMerger.scoreIdForOriginal(sourceOriginalId)
+                        val bookBefore = library.readScore(bookIdBefore)
+                        // R137：如果这次保存正好补完整本、还要消费补页留下的
+                        // 待办，bookBefore 是改页序前的整本，note_id 不能逐号比较；
+                        // 先待迁移日志按内容搬到新编号，再用页内 USER 映射做 R133
+                        // 的清理，不能把刚搬好的旧音指法当成「改了指法」删掉。
+                        val hadPendingReaderMigration =
+                            readPendingBookReaderMigration(library, bookIdBefore) != null
+                        check(
+                            library.writeRecognitionPage(
+                                sourceOriginalId,
+                                savedModel.pageIndex,
+                                savedModel.score,
+                            ),
+                        ) { "无法保存这一页的校对结果" }
+                        // R120：先落库并回到可打开态；展示快照在下面排后台任务，
+                        // 不再让保存按钮等整本束搜索。
+                        val mergedId = finalizeBookIfComplete(
+                            sourceOriginalId,
+                            rebuild = true,
+                            warmDisplaySnapshot = false,
+                        )
+                        if (mergedId != null) {
+                            val bookAfter = library.readScore(mergedId)
+                            if (bookAfter != null) {
+                                val changedFingeringNotes = if (hadPendingReaderMigration) {
+                                    emptySet()
+                                } else {
+                                    changedFingeringNoteIds(bookBefore, bookAfter)
+                                }
+                                var pageStartMeasure = 0
+                                for (prior in 0 until savedModel.pageIndex) {
+                                    pageStartMeasure += library.readRecognitionPage(
+                                        sourceOriginalId,
+                                        prior,
+                                    )?.measures?.size ?: 0
+                                }
+                                // R133 旧稿升级：即使这次只是再点一次保存、指法字段没变，
+                                // 页内已保存的 USER 指法也重新确认了；旧 GSF1 里同一音的
+                                // 操作同样必须失效，否则旧日志仍会在重开时盖回来。
+                                val pageUsers = bookNoteIdsForPageUserFingerings(
+                                    page = savedModel.score,
+                                    book = bookAfter,
+                                    pageStartMeasureIndex = pageStartMeasure,
+                                )
+                                val staleNoteIds = changedFingeringNotes + pageUsers
+                                if (staleNoteIds.isNotEmpty()) {
+                                    check(
+                                        pruneProofreadingEditorLog(
+                                            annotationSettings,
+                                            mergedId,
+                                            staleNoteIds,
+                                        ),
+                                    ) { "无法更新这一页的指法修改记录" }
+                                }
+                            }
+                        }
+                        mergedId
+                    }
+                } else {
+                    val imported = withContext(Dispatchers.Default) {
+                        val xml = MusicXmlWriter.write(savedModel.score)
+                        library.importScore(xml.encodeToByteArray())
+                    }
+                    withContext(Dispatchers.Default) {
+                        val original = runCatching {
+                            originalLibrary.import(savedModel.file.name, savedModel.file.bytes)
+                        }.getOrNull()
+                        if (original != null) {
+                            // P2-9：手工保存也记录保存的是哪一页，后保存的页不覆盖前页。
+                            originalLibrary.link(original.id, imported.id, savedModel.pageIndex)
+                        }
+                    }
+                    bookScoreId = imported.id
+                }
+                userEntries = withContext(Dispatchers.Default) { library.entries() }
+                originalEntries = withContext(Dispatchers.Default) {
+                    runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
+                }
+                val warmEntry = bookScoreId?.let { id -> userEntries.firstOrNull { it.id == id } }
+                if (sourceOriginalId != null && bookScoreId != null && warmEntry != null) {
+                    val warmId = bookScoreId
+                    fingeringWarmQueue.enqueue(scope, warmId) {
+                        val warmBytes = library.readBytes(warmEntry) ?: return@enqueue
+                        ScoreDocumentBuilder.warmFingeringDisplayCache(
+                            entry = warmEntry,
+                            bytes = warmBytes,
+                            fingeringCache = library.fingeringCacheHandle(warmId),
+                        )
+                    }
+                }
+                val current = omrState
+                if (current is OmrUiState.Ready &&
+                    current.fileName == ready.fileName && current.pageIndex == ready.pageIndex &&
+                    current.sourceOriginalId == sourceOriginalId
+                ) {
+                    omrState = when {
+                        sourceOriginalId != null && bookScoreId == null ->
+                            // 这本书还有页没识别完：修改已进页缓存，暂时还没有可开的整本。
+                            current.finishSavedToPageCache(savedModel)
+                        bookScoreId != null -> current.finishSave(savedModel, bookScoreId)
+                        else -> current.copy(
+                            saving = false,
+                            saveError = "保存失败：没有生成可打开的指法谱，请重试",
+                        )
+                    }
+                }
+            } catch (t: Throwable) {
+                val current = omrState
+                if (current is OmrUiState.Ready &&
+                    current.fileName == ready.fileName && current.pageIndex == ready.pageIndex &&
+                    current.sourceOriginalId == sourceOriginalId
+                ) {
+                    omrState = current.copy(
+                        saving = false,
+                        saveError = t.message ?: t::class.simpleName ?: "未知错误",
+                    )
+                }
+            }
+        }
+    }
+
     val activeOmr = omrState
+    LaunchedEffect(
+        initialOmrSaveAuto,
+        (activeOmr as? OmrUiState.Ready)?.savedScoreId,
+        (activeOmr as? OmrUiState.Ready)?.saving,
+        (activeOmr as? OmrUiState.Ready)?.saveError,
+        (activeOmr as? OmrUiState.Ready)?.savedToPageCache,
+    ) {
+        if (!initialOmrSaveAuto) return@LaunchedEffect
+        val ready = omrState as? OmrUiState.Ready ?: return@LaunchedEffect
+        if (ready.saving || ready.savedScoreId != null || ready.savedToPageCache || ready.saveError != null) {
+            return@LaunchedEffect
+        }
+        delay(500)
+        saveCurrentOmr()
+    }
     if (activeOmr != null) {
         Box(Modifier.fillMaxSize()) {
         ProofreadingScreen(
@@ -2060,149 +2226,7 @@ private fun GuitarScoreAppContent(
                     }
                 }
             },
-            onSave = {
-                val ready = omrState as? OmrUiState.Ready ?: return@ProofreadingScreen
-                if (ready.saving) return@ProofreadingScreen
-                val savedModel = ready.model
-                val sourceOriginalId = ready.sourceOriginalId
-                omrState = ready.copy(saving = true, saveError = null)
-                scope.launch {
-                    try {
-                        var bookScoreId: String? = null
-                        if (sourceOriginalId != null) {
-                            // R118：从原谱进来的校对先写回这一页的 rqp- 缓存，整本到齐就
-                            // 无条件重合成同一份 mx-book-*；不再另存一首单页指法谱。
-                            bookScoreId = withContext(Dispatchers.Default) {
-                                val original = originalLibrary.entry(sourceOriginalId)
-                                check(original != null) { "原乐谱已不在曲库，无法更新整本指法谱" }
-                                check(savedModel.pageIndex in 0 until original.pageCount) {
-                                    "这一页已不在原乐谱中，请返回曲库重新打开"
-                                }
-                                // R133：先读改前整本，和改后整本按解析后的 note id 比较（如
-                                // n1-317-3），不能拿页缓存局部 id 加前缀来猜。局部 id 在
-                                // 合并写读后会重新编号；只有同一整本 id 才能命中 GSF1 日志。
-                                val bookIdBefore = originalLibrary.linkedScore(sourceOriginalId)
-                                    ?: OmrBookMerger.scoreIdForOriginal(sourceOriginalId)
-                                val bookBefore = library.readScore(bookIdBefore)
-                                // R137：如果这次保存正好补完整本、还要消费补页留下的
-                                // 待办，bookBefore 是改页序前的整本，note_id 不能逐号比较；
-                                // 先待迁移日志按内容搬到新编号，再用页内 USER 映射做 R133
-                                // 的清理，不能把刚搬好的旧音指法当成「改了指法」删掉。
-                                val hadPendingReaderMigration =
-                                    readPendingBookReaderMigration(library, bookIdBefore) != null
-                                check(
-                                    library.writeRecognitionPage(
-                                        sourceOriginalId,
-                                        savedModel.pageIndex,
-                                        savedModel.score,
-                                    ),
-                                ) { "无法保存这一页的校对结果" }
-                                // R120：先落库并回到可打开态；展示快照在下面排后台任务，
-                                // 不再让保存按钮等整本束搜索。
-                                val mergedId = finalizeBookIfComplete(
-                                    sourceOriginalId,
-                                    rebuild = true,
-                                    warmDisplaySnapshot = false,
-                                )
-                                if (mergedId != null) {
-                                    val bookAfter = library.readScore(mergedId)
-                                    if (bookAfter != null) {
-                                        val changedFingeringNotes = if (hadPendingReaderMigration) {
-                                            emptySet()
-                                        } else {
-                                            changedFingeringNoteIds(bookBefore, bookAfter)
-                                        }
-                                        var pageStartMeasure = 0
-                                        for (prior in 0 until savedModel.pageIndex) {
-                                            pageStartMeasure += library.readRecognitionPage(
-                                                sourceOriginalId,
-                                                prior,
-                                            )?.measures?.size ?: 0
-                                        }
-                                        // R133 旧稿升级：即使这次只是再点一次保存、指法字段没变，
-                                        // 页内已保存的 USER 指法也重新确认了；旧 GSF1 里同一音的
-                                        // 操作同样必须失效，否则旧日志仍会在重开时盖回来。
-                                        val pageUsers = bookNoteIdsForPageUserFingerings(
-                                            page = savedModel.score,
-                                            book = bookAfter,
-                                            pageStartMeasureIndex = pageStartMeasure,
-                                        )
-                                        val staleNoteIds = changedFingeringNotes + pageUsers
-                                        if (staleNoteIds.isNotEmpty()) {
-                                            check(
-                                                pruneProofreadingEditorLog(
-                                                    annotationSettings,
-                                                    mergedId,
-                                                    staleNoteIds,
-                                                ),
-                                            ) { "无法更新这一页的指法修改记录" }
-                                        }
-                                    }
-                                }
-                                mergedId
-                            }
-                        } else {
-                            val imported = withContext(Dispatchers.Default) {
-                                val xml = MusicXmlWriter.write(savedModel.score)
-                                library.importScore(xml.encodeToByteArray())
-                            }
-                            withContext(Dispatchers.Default) {
-                                val original = runCatching {
-                                    originalLibrary.import(savedModel.file.name, savedModel.file.bytes)
-                                }.getOrNull()
-                                if (original != null) {
-                                    // P2-9：手工保存也记录保存的是哪一页，后保存的页不覆盖前页。
-                                    originalLibrary.link(original.id, imported.id, savedModel.pageIndex)
-                                }
-                            }
-                            bookScoreId = imported.id
-                        }
-                        userEntries = withContext(Dispatchers.Default) { library.entries() }
-                        originalEntries = withContext(Dispatchers.Default) {
-                            runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
-                        }
-                        val warmEntry = bookScoreId?.let { id -> userEntries.firstOrNull { it.id == id } }
-                        if (sourceOriginalId != null && bookScoreId != null && warmEntry != null) {
-                            val warmId = bookScoreId
-                            fingeringWarmQueue.enqueue(scope, warmId) {
-                                val warmBytes = library.readBytes(warmEntry) ?: return@enqueue
-                                ScoreDocumentBuilder.warmFingeringDisplayCache(
-                                    entry = warmEntry,
-                                    bytes = warmBytes,
-                                    fingeringCache = library.fingeringCacheHandle(warmId),
-                                )
-                            }
-                        }
-                        val current = omrState
-                        if (current is OmrUiState.Ready &&
-                            current.fileName == ready.fileName && current.pageIndex == ready.pageIndex &&
-                            current.sourceOriginalId == sourceOriginalId
-                        ) {
-                            omrState = when {
-                                sourceOriginalId != null && bookScoreId == null ->
-                                    // 这本书还有页没识别完：修改已进页缓存，暂时还没有可开的整本。
-                                    current.finishSavedToPageCache(savedModel)
-                                bookScoreId != null -> current.finishSave(savedModel, bookScoreId)
-                                else -> current.copy(
-                                    saving = false,
-                                    saveError = "保存失败：没有生成可打开的指法谱，请重试",
-                                )
-                            }
-                        }
-                    } catch (t: Throwable) {
-                        val current = omrState
-                        if (current is OmrUiState.Ready &&
-                            current.fileName == ready.fileName && current.pageIndex == ready.pageIndex &&
-                            current.sourceOriginalId == sourceOriginalId
-                        ) {
-                            omrState = current.copy(
-                                saving = false,
-                                saveError = t.message ?: t::class.simpleName ?: "未知错误",
-                            )
-                        }
-                    }
-                }
-            },
+            onSave = { saveCurrentOmr() },
             onOpenSaved = { id ->
                 omrState = null
                 pendingReaderRunLanding = null

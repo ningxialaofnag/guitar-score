@@ -25,6 +25,7 @@ fun MainViewController(): UIViewController {
     val omrPage = LaunchArguments.parseOmrPage(arguments)
     val omrPreview = LaunchArguments.parseOmrPreview(arguments)
     val omrPreviewAuto = LaunchArguments.parseOmrPreviewAuto(arguments)
+    val omrSaveAuto = LaunchArguments.parseOmrSaveAuto(arguments)
     val omrDemoState = LaunchArguments.parseOmrDemoState(arguments)
     val importChooser = LaunchArguments.parseImportChooser(arguments)
     val queueOpen = LaunchArguments.parseQueueOpen(arguments)
@@ -59,6 +60,7 @@ fun MainViewController(): UIViewController {
             initialOmrPage = omrPage,
             initialOmrPreview = omrPreview,
             initialOmrPreviewAuto = omrPreviewAuto,
+            initialOmrSaveAuto = omrSaveAuto,
             initialOmrDemoState = omrDemoState,
             initialImportChooser = importChooser,
             initialQueue = queueOpen,
