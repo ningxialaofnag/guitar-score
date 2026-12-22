@@ -9,6 +9,7 @@
 |---|---|---|
 | [`schema/page-manifest.schema.json`](schema/page-manifest.schema.json) | S1 输出：页/系统、来源哈希、裁图、坐标变换、质量结论 | `original_preserved=true`；`page_id=pNNN`；`system_id=pNNN-sNN`；裁图 SHA-256；`status=pass/reject/skipped` |
 | [`schema/line-result.schema.json`](schema/line-result.schema.json) | S2 一行严格输出：属性、小节、事件、文字、unknownSymbols、uncertain | 事件必填音高/时值/声部/bbox/confidence；未知项不得丢；`coordinate_space=line_crop_normalized` |
+| [`schema/line-result-1.1.schema.json`](schema/line-result-1.1.schema.json) | Q-01 追加的 `LineResult 1.1`：在完整 1.0 字段上增加 `observations` | 8 类严格 `oneOf`（accidental/stem/finger_left/finger_right/barre/volta/tuplet_group/octave_shift）；1.0 文件与字节不改；严格 JSON/引用校验由解析器与 S3 执行 |
 | [`schema/violation.schema.json`](schema/violation.schema.json) | S3 规则报警/路由 | `code=R-01…R-13`；`severity=error/warning`；证据 expected/actual |
 | [`schema/recognition-evidence.schema.json`](schema/recognition-evidence.schema.json) | S1–S5 证据包：调用、耗时、Violation、自动修正审计、待人工 | 每次调用必留 `reasoning_effort`、`prompt_hash`、`cache_key`、token/耗时；修正含 before/after/reason |
 
@@ -72,3 +73,15 @@ PY
 | `assembleScore` | 已接受行/页结果 + 未解决项 → 内部 Score/MusicXML + 证据包 + pendingList | 纯代码；保留原谱页→排版页映射；不改冻结 `Score` 字段 |
 
 > `contracts/recognition` 在 `_ci/g0.sh` 的契约快照范围内；新增/改动后必须由 A0 运行 `bash _ci/g0.sh --seal` 重盖章。当前未改任何旧契约文件。
+
+## LineResult 1.1 observations（Q-01，2026-12-22 用户批准）
+
+- **版本边界**：`recognition.line_result/1.0` 的冻结 schema 与既有文件字节不变；`1.1` 是追加版本，老消费者仍按 1.0 拒绝带 observations/1.1 版本的文档。解析器必须按根 `schema_version` 显式分派：1.0 只接受原 12 个根字段，1.1 必填 `observations`；未知版本拒绝。
+- **语义**：`measures[].events[]` 仍是最终语义权威；`observations[]` 只记录印在谱上的可见证据对象，不替代最终音高/时值/声部，也不是“全谱符号全集”。不支持的可见符号仍走 `unknown_symbols`，不得伪装成 typed observation。
+- **O-01 confidence**：每项必须是 producer 对同一 kind、同一对象的分数，范围 0..1，不是校准概率；没有同 kind 对象分时不输出该观察，禁止复用错类/子对象分或把几何真值写 1.0。
+- **O-02 bbox / event_ids**：`bbox` 是完整观察对象的行裁图归一化框，不能用邻近标签/数字/端点冒替；barre 的整对象口径须固定（不得混用零高线框与含钩框）。`barre`/`volta` 的 `event_ids` 可以为空，空只表示尚未关联，不表示对事件无影响。
+- **O-03 tuplet**：`actual` 是印刷数字，`normal` 必须独立证成；不得从 actual 猜比例，未证前不输出该 `tuplet_group` 观察。
+- **O-04 范围**：8 类不是全谱观察全集；指法/重音等未建模的可见符号不能用 typed observation 冒充。
+- **O-06 引用主体**：`event_ids` 引用必须在本行存在且不重复。`accidental/stem/finger_left/finger_right/barre/octave_shift` 非空引用只能指向 `kind=note`；`tuplet_group`/`volta` 可引用 `note` 或 `rest`。`finger_left` 值仅 `"1".."4"`、`finger_right` 仅 `"p/i/m/a"`，`barre` 可空字段的 `null` 只是未知，不是正面证据。
+- **O-05 生命周期**：S4 尚未允许修改/删除 observation；在保守策略下，删除被 observation 引用的 event 或被 note-only 观察引用的 note→rest 替换必须被拒绝/回滚，不能输出悬空引用。任何新增 observation 白名单补丁须另行评审并留审计。
+- **一致性**：JSON Schema 只做结构/范围；唯一 observation id、event_ids 存在/重复/主体类型、1.0 不接受 observations 由严格解析器与 S3 复验共同保证；S4 缓存与证据指纹必须覆盖 observations。

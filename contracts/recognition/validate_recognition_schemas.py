@@ -25,6 +25,7 @@ SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 EXPECTED = {
     "page-manifest.schema.json",
     "line-result.schema.json",
+    "line-result-1.1.schema.json",
     "violation.schema.json",
     "recognition-evidence.schema.json",
 }
@@ -108,6 +109,40 @@ def check_sentinels(docs: dict[str, dict]) -> None:
     need(unc, {"id", "measure", "event_id", "bbox", "reason", "kind"}, "line-result uncertainty")
     if "line_crop_normalized" not in json.dumps(lr.get("properties", {}).get("coordinate_space", {})):
         fail("line-result: coordinate_space must pin line_crop_normalized")
+
+    lr11 = docs.get("line-result-1.1.schema.json", {})
+    need(lr11, {"schema_version", "system_id", "crop_sha256", "model_id", "model_version", "prompt_version", "coordinate_space", "clef", "key", "time", "measures", "uncertainties", "observations"}, "line-result-1.1 root")
+    if lr11.get("properties", {}).get("schema_version", {}).get("const") != "recognition.line_result/1.1":
+        fail("line-result-1.1: schema_version const mismatch")
+    obs = lr11.get("$defs", {}).get("observation", {})
+    refs = [x.get("$ref") for x in obs.get("oneOf", []) if isinstance(x, dict)]
+    expected_refs = {
+        "#/$defs/accidentalObservation", "#/$defs/stemObservation",
+        "#/$defs/fingerLeftObservation", "#/$defs/fingerRightObservation",
+        "#/$defs/barreObservation", "#/$defs/voltaObservation",
+        "#/$defs/tupletGroupObservation", "#/$defs/octaveShiftObservation",
+    }
+    if set(refs) != expected_refs or len(refs) != 8:
+        fail("line-result-1.1: observation oneOf must have the eight Q-01 kinds")
+    for def_name, required_fields in {
+        "accidentalObservation": {"id", "kind", "bbox", "confidence", "event_ids", "glyph"},
+        "stemObservation": {"id", "kind", "bbox", "confidence", "event_ids", "direction"},
+        "fingerLeftObservation": {"id", "kind", "bbox", "confidence", "event_ids", "value"},
+        "fingerRightObservation": {"id", "kind", "bbox", "confidence", "event_ids", "value"},
+        "barreObservation": {"id", "kind", "bbox", "confidence", "event_ids", "fret", "from_string", "to_string", "position_label"},
+        "voltaObservation": {"id", "kind", "bbox", "confidence", "event_ids", "ending_number"},
+        "tupletGroupObservation": {"id", "kind", "bbox", "confidence", "event_ids", "actual", "normal"},
+        "octaveShiftObservation": {"id", "kind", "bbox", "confidence", "event_ids", "direction", "octaves"},
+    }.items():
+        need(lr11.get("$defs", {}).get(def_name, {}), required_fields, f"line-result-1.1 {def_name}")
+    for def_name, kind in {
+        "accidentalObservation": "accidental", "stemObservation": "stem",
+        "fingerLeftObservation": "finger_left", "fingerRightObservation": "finger_right",
+        "barreObservation": "barre", "voltaObservation": "volta",
+        "tupletGroupObservation": "tuplet_group", "octaveShiftObservation": "octave_shift",
+    }.items():
+        if lr11["$defs"][def_name]["properties"]["kind"].get("const") != kind:
+            fail(f"line-result-1.1: {def_name} kind const mismatch")
 
     v = docs.get("violation.schema.json", {})
     need(v, {"schema_version", "id", "code", "severity", "page_index", "system_id", "measure", "bbox_in_page", "message", "evidence"}, "violation root")
