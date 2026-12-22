@@ -1,5 +1,11 @@
 # Gitee 精简镜像说明（2026-12-22）
 
+## 当前恢复状态（2026-12-22 17:15 CST）
+
+清理时已删除超限旧仓库，但本机保存的两枚 Gitee 令牌都是**旧仓库级令牌**，无权调用账号级“新建仓库”，Gitee API 返回 403；旧个人仓库删除后官方不可恢复，所以 `https://gitee.com/pcmsc/guitar-score` **暂时 404**。这是本次清理的失误（应先确认建库权限再删）。本地完整仓库与 GitHub 已先推好，均未丢数据：本地/GitHub `main` 的 `d3cc63bf` 含完整历史。两个精简快照已在 `~/Library/Application Support/guitar-score-gitee-mirror/build` 准备并验证（2 提交、约 17 MiB `.git`）。
+
+**恢复只需用户在 Gitee 网页重新建空公开仓库 `guitar-score` 并提供对该仓库可用的新令牌**（或登录 Gitee 后由 DSH 继续），然后执行 `bin/sync.sh --push`。本页其余内容是恢复后的目标规则，不代表 Gitee 目前已恢复。
+
 ## 结论
 
 - **本地仓库和 GitHub 保留完整历史、全部分支/tag 和全部文档/证据/截图**，不改写、不丢历史。
