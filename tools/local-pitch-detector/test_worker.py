@@ -147,6 +147,28 @@ class WorkerTests(unittest.TestCase):
             self.worker.recognize(self.params(detector_width=4885))
         self.assertEqual("UNSUPPORTED", cm.exception.code)
 
+    def test_observation_enrichment_is_serialized_and_rehashed(self):
+        original = worker.observation_producer.enrich_from_detector_files
+
+        def stub(obj, work_dir, **kwargs):
+            self.assertEqual(obj["schema_version"], "recognition.line_result/1.0")
+            self.assertEqual(kwargs["order"], 1)
+            self.assertIsInstance(work_dir, Path)
+            return {
+                **obj,
+                "schema_version": "recognition.line_result/1.1",
+                "observations": [],
+            }
+
+        worker.observation_producer.enrich_from_detector_files = stub
+        try:
+            out = self.worker.recognize(self.params())
+        finally:
+            worker.observation_producer.enrich_from_detector_files = original
+        data = out["line_result_json"].encode("utf-8")
+        self.assertEqual(hashlib.sha256(data).hexdigest(), out["line_result_sha256"])
+        self.assertEqual(json.loads(data)["schema_version"], "recognition.line_result/1.1")
+
     def test_child_failure_is_typed(self):
         import os
         old = os.environ.get("FAKE_ADAPTER_MODE")

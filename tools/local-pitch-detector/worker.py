@@ -5,10 +5,12 @@ Protocol: newline-delimited JSON envelopes on stdin/stdout, protocol version
 ``local-pitch-detector/1.0``.  stdout is protocol-only; never add prints/logs.
 
 This is the research v2.3 local Copisteria detector behind a managed process
-boundary.  It emits the frozen LineResult JSON unchanged (pitch-only milestone),
-not full-field recognition or K1-K6.  Model weights and the Copisteria runtime
-remain external to this repository; their real SHA-256 values are part of the
-handshake identity and therefore of the host cache key.
+boundary.  The adapter still produces the pitch-only LineResult 1.0 milestone;
+the worker adds only accidental observations that have their own raw detector
+class, score and whole box (LineResult 1.1).  It is not full-field recognition
+or K1-K6.  Model weights and the Copisteria runtime remain external to this
+repository; their real SHA-256 values are part of the handshake identity and
+therefore of the host cache key.
 """
 from __future__ import annotations
 
@@ -26,6 +28,11 @@ import tempfile
 import time
 from pathlib import Path
 from typing import Any
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import observation_producer  # noqa: E402
 
 
 PROTOCOL_VERSION = "local-pitch-detector/1.0"
@@ -97,6 +104,7 @@ class DetectorWorker:
                 raise WorkerError("DETECTOR_NOT_INSTALLED", f"required detector source missing: {path}")
         entries: list[tuple[str, Path]] = [
             ("worker.py", Path(__file__).resolve()),
+            ("observation_producer.py", HERE / "observation_producer.py"),
             ("adapter/run_s1_local_adapter.py", self.adapter),
             ("v12/run_v12.py", self.v12_runner),
             ("v3/staff_grid.py", self.v3 / "staff_grid.py"),
@@ -278,6 +286,17 @@ class DetectorWorker:
             for key, value in expected_fields.items():
                 if result_obj.get(key) != value:
                     raise WorkerError("OUTPUT_INVALID", f"LineResult {key} is not bound to this request")
+            try:
+                result_obj = observation_producer.enrich_from_detector_files(
+                    result_obj,
+                    work_dir,
+                    order=order,
+                    detector_width=DETECTOR_WIDTH,
+                    v12_runner=self.v12_runner,
+                )
+            except observation_producer.ProducerError as exc:
+                raise WorkerError("OUTPUT_INVALID", f"observation producer failed: {exc}") from exc
+            result_bytes = (json.dumps(result_obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
             return {
                 "identity": identity,
                 "line_result_json": result_bytes.decode("utf-8"),

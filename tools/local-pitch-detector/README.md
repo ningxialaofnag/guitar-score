@@ -3,7 +3,7 @@
 这仍是一个**研究原型宿主的边界组件**，不是产品 S2 / K1–K6 完成：
 
 - JVM 侧在 `tools/recognition-cli/.../localdetector/`：受管 worker 进程、握手身份锁、输入准入、严格 `LineResult` 校验、内存成功缓存、`SystemRecognizer` 适配与 `local-detect` 验收入口。
-- Python 侧 `worker.py`：把现有 v13 S1→本地检测→严格 `LineResult` 适配器包在 `local-pitch-detector/1.0` 进程协议后；检测器本身仍依赖仓库外 Copisteria 权重和 Python/OpenCV/PyTorch，不改检测阈值或 v12 后处理。
+- Python 侧 `worker.py`：把现有 v13 S1→本地检测→严格 `LineResult` 适配器包在 `local-pitch-detector/1.0` 进程协议后，并由 `observation_producer.py` 把适配器的 1.0 音高结果升级为 1.1：只附加有同类原始检测类、原始置信度和完整字框且几何关联到已接受音符的 `accidental` 观察；其余 7 类不发射。检测器本身仍依赖仓库外 Copisteria 权重和 Python/OpenCV/PyTorch，不改检测阈值或 v12 后处理。
 - **没有改** `contracts/`、`core/recognition`、KMP 三端依赖、产品识别按钮/队列/模型网关。不是三端可携带识别器，也不关闭 D-043/D-046。
 
 ## 1. 调用协议（一行一条 JSON 信封）
@@ -13,7 +13,7 @@ stdout 只允许协议信封；stderr 只写诊断。请求字段：`{"jsonrpc":
 | method | params | result |
 |---|---|---|
 | `describe` | `{}` | 身份对象（见下） |
-| `recognize` | `system_id`, `crop_png`（宿主临时目录里的规范原始裁图 PNG 绝对路径）, `crop_sha256`, `preprocess_version`, `line_spacing_px`, `detector_width=2380` | `identity`, `line_result_json`（原样字符串）, `line_result_sha256`, 可选 `elapsed_ms` |
+| `recognize` | `system_id`, `crop_png`（宿主临时目录里的规范原始裁图 PNG 绝对路径）, `crop_sha256`, `preprocess_version`, `line_spacing_px`, `detector_width=2380` | `identity`, `line_result_json`（1.1 严格 JSON 字符串，包含 observations；无原始证据文件时调试适配器可保留 1.0）, `line_result_sha256`, 可选 `elapsed_ms` |
 | `shutdown` | `{}` | `{}` 后 worker 退出 |
 
 错误信封：`{"jsonrpc":"2.0","id":...,"error":{"code":"...","message":"...","retryable":false}}`。worker 的稳定错误码有 `INVALID_REQUEST`、`UNSUPPORTED`、`CROP_HASH_MISMATCH`、`INFERENCE_TIMEOUT`、`INFERENCE_FAILED`、`OUTPUT_INVALID`、`METHOD_NOT_FOUND`；宿主遇到 `INFERENCE_TIMEOUT` 时先超时杀 worker。缺少字段、id 不一致、非 JSON、重复键都是协议错误，**不返回半成品**。
@@ -27,14 +27,14 @@ stdout 只允许协议信封；stderr 只写诊断。请求字段：`{"jsonrpc":
 | `protocol_version` | `local-pitch-detector/1.0` |
 | `model_id` / `model_version` | `copisteria/copista-28m+v12-geometry` / `v12` |
 | `prompt_version` | `no-llm-prompt/v2.3-v12-s1-adapter`（非 LLM，沿用产物标签） |
-| `source_sha256` | 真实代码内容的规范清单哈希：`worker.py`、v13 适配器、v12 runner、v3 `staff_grid.py`/`shape_filter.py`、`copisteria/src/copisteria/**/*.py` |
+| `source_sha256` | 真实代码内容的规范清单哈希：`worker.py`、`observation_producer.py`、v13 适配器、v12 runner、v3 `staff_grid.py`/`shape_filter.py`、`copisteria/src/copisteria/**/*.py` |
 | `weights_sha256` | 两个真实权重文件的清单哈希：`v7_obj-recall-30m_best.pt`、`evidence-2m.pt` |
 | `params_hash` | `2380px / INTER_AREA / v12 阈值不变 / 使用 S1 线距提示 / cpu`，加实际安装的 torch/numpy/pillow/opencv-python 版本 |
 | `device` | 固定 `cpu`（子进程强制 `CUDA_VISIBLE_DEVICES=""`） |
 
 宿主启动时先用外部 `lock.json` 的期望身份调用 `describe`，逐字段相等才允许识别；每次响应身份也必须相等。**`lock.json` 是当前本机权重/代码/运行时的实测锁，不是指标声明**；任何文件/权重/运行时变化都会使握手拒绝，直到重新生成并审阅锁。
 
-层级边界：worker 返回的仍是冻结 `LineResult` JSON 字符串；宿主不用宽松 JSON 重组乐谱，而是用 `core` 的 `LineResultParser` 严格解析，并核对 `system_id`、`crop_sha256`（原始 S1 裁图）、`model_id/model_version/prompt_version` 与握手身份一致。
+层级边界：worker 返回严格 `LineResult` JSON 字符串（真实适配器路径为 1.1，含 `observations`）；宿主不用宽松 JSON 重组乐谱，而是用 `core` 的 `LineResultParser` 按版本严格解析，并核对 `system_id`、`crop_sha256`（原始 S1 裁图）、`model_id/model_version/prompt_version` 与握手身份一致。
 
 ## 3. 输入准入与缓存键
 
@@ -87,5 +87,5 @@ PY=/Users/kevin/Documents/musvit-eval/copisteria/.venv/bin/python
 
 - 每个 `recognize` 目前都启动一次 v13 适配器子进程并重新加载模型；4 系统一页实测 14.97 s（本机 Mac，不含预留缓存命中，非 iPad/产品端到端）。缓存只省同键重复调用。
 - 冻结 v12 的页级入口无条件预热 `page-01-sys1.png`。worker 为了处理单系统 `order>1`，在内部临时 manifest 里加同裁图 order-1 预热垫片；只返回目标系统结果，不影响目标裁图的独立检测（4 系统已实测与 v13 全页逐字节相同）。这只是对冻结研究 runner 的兼容，不是产品设计。
-- `LineResult` 仍是音高里程碑：`clef/key/time/小节/时值/声部/文字/指法` 等占位/null 明示，不是 K1–K6；置信度仍是 detector-local 未标定，review 与严格 uncertain 不等价。
+- `LineResult` 仍是音高 + 印面观察里程碑：`clef/key/time/小节/时值/声部/文字/指法` 等占位/null 明示，不是 K1–K6；`observations` 目前只由 `accidental` 的真实原始检测产出（同 kind 分、整字形框、v12 既有 shape gate、几何附着到首个音符事件），其余 7 类为 0；观察不修语义事件，置信度仍是 detector-local 未标定，review 与严格 uncertain 不等价。
 - 不支持非默认 Copisteria 路径、非 2380 检测宽度、未做持久缓存/跨进程缓存、未做并发/多条 worker 池；v15 的有界未用样本复核已暴露真实扫描/未见印刷版的输入与检测缺口（D-047–D-050），不能据 p000 或 5 份格式可读宣称通用边界通过；D-046 保持登记，均未修、未绕行、未调阈值。
