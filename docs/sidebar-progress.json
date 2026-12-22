@@ -20,9 +20,10 @@
       "title": "并行研究与长线治理"
     }
   ],
-  "recentlyCompleted": "v77 W-B S2 账目→EvidenceCall 候选投影/S2+S4 合并（15 测，未接产品）；Gitee 精简镜像与 GitHub 完整历史已恢复同步",
+  "recentlyCompleted": "v78 W-C 第一段 S3 上下文与 S4/Q-06 只读审计（无代码改动）；真实上下文、真实 reviewer 与页证据仍未接通",
   "pending": [
-    "W-G05：S2→EvidenceCall 候选投影有离线测试；传输失败无响应/未知用量仍无无损契约表达，尚未写页证据或接入产品",
+    "W-G05：S2→EvidenceCall 候选有离线测试；失败无响应/未知用量无无损契约表达，S4 异常仍写 ZERO_SHA/0 占位，均不可当真实页证据",
+    "W-G06：S3 ValidationContext/RuleCarry 无生产构造；expectedStartMeasure/独立预期属性/终止标志须宿主显式 seed，不能从候选行反填",
     "Q-06：S4 误报消音、观察补丁的自动结案语义待裁定",
     "真实模型校核/终审 reviewer 尚未实现；Q-06 未定前不接自动结案",
     "D-090：native/Android 测试被既有 JVM-only 测试代码阻塞",
@@ -87,14 +88,14 @@
       "id": "B2",
       "stage": "M1",
       "status": "doing",
-      "title": "v76 S2 宿主逐系统执行/账目；v77 EvidenceCall 候选投影/合并（有测试，未接产品）；页证据接线未闭环",
-      "detail": "v76 App 内部 S2HostPageExecutor/S2HostCallRecord：W-A→S2 顺序/继承、准入/crop 校验、失败无部分页、宿主调用观察对账（8 测）。v77 S2HostEvidenceProjector/S2HostEvidenceMerger：initial→s2_initial、后续→s2_line、确定性 attempt_id、18 拒绝码、传输失败/未知用量整份阻塞、S2+S4 按系统合并（15 测）。均未联网/调真实模型/写页证据/接产品；W-G05 端到端未闭环。"
+      "title": "v76 S2 宿主逐系统执行/账目；v77 EvidenceCall 候选投影/合并；v78 W-C S3/S4/Q-06 只读审计（均未接产品，页证据未闭环）",
+      "detail": "v76 App 内部 S2HostPageExecutor/S2HostCallRecord：W-A→S2 顺序/继承、准入/crop 校验、失败无部分页、宿主调用观察对账（8 测）。v77 S2HostEvidenceProjector/S2HostEvidenceMerger：initial→s2_initial、后续→s2_line、确定性 attempt_id、18 拒绝码、传输失败/未知用量整份阻塞、S2+S4 按系统合并（15 测）。v78 只读核对：ValidationContext 生产构造 0，现有 S1/S2 输出无独立预期属性/startMeasure/carry/isFinalLine，S4 无真实 reviewer（唯一具体类只是缓存包装器），外部标红信号生产 0；Q-06 误报整组消音/只改 event 路径仍须关闭。均未联网/调真实模型/写页证据/接产品；W-G05 端到端未闭环。"
     },
     {
       "id": "B3",
       "stage": "M1",
       "status": "todo",
-      "title": "W-C 真实上下文/carry 与模型校核 reviewer（等 Q-06）"
+      "title": "v79 W-C 内部 S3 输入核验/逐行 carry runner（可做）；真实模型 reviewer 与 Q-06 自动结案保持关闭"
     },
     {
       "id": "B4",
