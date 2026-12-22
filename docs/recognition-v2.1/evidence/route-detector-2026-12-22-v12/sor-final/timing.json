@@ -1,0 +1,100 @@
+{
+  "scope": "pre-cut system PNGs -> dual-scale detections -> evidence read -> v12 features/filters/state/fusion/grouping -> per-page JSON; excludes PDF rasterization/system segmentation, product IPC/UI/export and full-field decoding",
+  "timing_mode": "same_process_per_page_detect_then_solve",
+  "startup": {
+    "detector_load_s": 0.1,
+    "detector_warmup_s": 0.8,
+    "evidence_model_load_s": 0.015
+  },
+  "pages": {
+    "1": {
+      "systems": 5,
+      "predicted": 168,
+      "review_count": 12,
+      "detect_s": 12.593,
+      "read_s": 0.606,
+      "features_s": 0.47,
+      "finalize_s": 0.062,
+      "serialize_s": 0.002,
+      "solve_s": 1.14,
+      "page_wall_s": 13.791,
+      "page_total_with_detect_s": 13.791
+    },
+    "2": {
+      "systems": 6,
+      "predicted": 149,
+      "review_count": 8,
+      "detect_s": 11.71,
+      "read_s": 0.429,
+      "features_s": 0.469,
+      "finalize_s": 0.055,
+      "serialize_s": 0.002,
+      "solve_s": 0.954,
+      "page_wall_s": 12.71,
+      "page_total_with_detect_s": 12.71
+    },
+    "3": {
+      "systems": 6,
+      "predicted": 146,
+      "review_count": 11,
+      "detect_s": 9.306,
+      "read_s": 0.43,
+      "features_s": 0.474,
+      "finalize_s": 0.055,
+      "serialize_s": 0.002,
+      "solve_s": 0.96,
+      "page_wall_s": 10.312,
+      "page_total_with_detect_s": 10.312
+    },
+    "4": {
+      "systems": 6,
+      "predicted": 184,
+      "review_count": 6,
+      "detect_s": 10.201,
+      "read_s": 0.435,
+      "features_s": 0.506,
+      "finalize_s": 0.069,
+      "serialize_s": 0.003,
+      "solve_s": 1.013,
+      "page_wall_s": 11.26,
+      "page_total_with_detect_s": 11.26
+    },
+    "5": {
+      "systems": 5,
+      "predicted": 202,
+      "review_count": 26,
+      "detect_s": 11.591,
+      "read_s": 0.446,
+      "features_s": 0.494,
+      "finalize_s": 0.076,
+      "serialize_s": 0.004,
+      "solve_s": 1.021,
+      "page_wall_s": 12.663,
+      "page_total_with_detect_s": 12.663
+    },
+    "6": {
+      "systems": 7,
+      "predicted": 259,
+      "review_count": 16,
+      "detect_s": 9.319,
+      "read_s": 0.465,
+      "features_s": 0.547,
+      "finalize_s": 0.1,
+      "serialize_s": 0.003,
+      "solve_s": 1.116,
+      "page_wall_s": 10.487,
+      "page_total_with_detect_s": 10.487
+    }
+  },
+  "summary": {
+    "page_total_s_min": 10.312,
+    "page_total_s_median": 11.962,
+    "page_total_s_max": 13.791,
+    "page_total_s_sum": 71.223,
+    "detect_s_median": 10.896,
+    "detect_s_max": 12.593,
+    "solve_s_median": 1.017,
+    "solve_s_max": 1.14,
+    "pages_under_60s": 6
+  }
+}

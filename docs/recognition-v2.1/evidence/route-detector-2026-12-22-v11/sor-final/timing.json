@@ -1,0 +1,87 @@
+{
+  "scope": "pre-cut system PNGs -> dual-scale detections -> evidence read -> v11 features/filters/state/fusion/grouping -> per-page JSON; excludes PDF rasterization/system segmentation, product IPC/UI/export and full-field decoding",
+  "timing_mode": "same_process_per_page_detect_then_solve",
+  "startup": {
+    "detector_load_s": 0.081,
+    "detector_warmup_s": 1.018,
+    "evidence_model_load_s": 0.017
+  },
+  "pages": {
+    "1": {
+      "systems": 6,
+      "predicted": 168,
+      "review_count": 26,
+      "detect_s": 10.292,
+      "read_s": 0.59,
+      "features_s": 0.486,
+      "finalize_s": 0.066,
+      "serialize_s": 0.003,
+      "solve_s": 1.144,
+      "page_wall_s": 11.481,
+      "page_total_with_detect_s": 11.481
+    },
+    "2": {
+      "systems": 7,
+      "predicted": 148,
+      "review_count": 10,
+      "detect_s": 9.343,
+      "read_s": 0.449,
+      "features_s": 0.486,
+      "finalize_s": 0.059,
+      "serialize_s": 0.002,
+      "solve_s": 0.996,
+      "page_wall_s": 10.391,
+      "page_total_with_detect_s": 10.391
+    },
+    "3": {
+      "systems": 7,
+      "predicted": 147,
+      "review_count": 9,
+      "detect_s": 9.464,
+      "read_s": 0.429,
+      "features_s": 0.473,
+      "finalize_s": 0.056,
+      "serialize_s": 0.002,
+      "solve_s": 0.961,
+      "page_wall_s": 10.469,
+      "page_total_with_detect_s": 10.469
+    },
+    "4": {
+      "systems": 7,
+      "predicted": 236,
+      "review_count": 20,
+      "detect_s": 9.11,
+      "read_s": 0.452,
+      "features_s": 0.533,
+      "finalize_s": 0.092,
+      "serialize_s": 0.004,
+      "solve_s": 1.081,
+      "page_wall_s": 10.239,
+      "page_total_with_detect_s": 10.239
+    },
+    "5": {
+      "systems": 7,
+      "predicted": 241,
+      "review_count": 17,
+      "detect_s": 9.468,
+      "read_s": 0.454,
+      "features_s": 0.538,
+      "finalize_s": 0.096,
+      "serialize_s": 0.003,
+      "solve_s": 1.091,
+      "page_wall_s": 10.628,
+      "page_total_with_detect_s": 10.628
+    }
+  },
+  "summary": {
+    "page_total_s_min": 10.239,
+    "page_total_s_median": 10.469,
+    "page_total_s_max": 11.481,
+    "page_total_s_sum": 53.208,
+    "detect_s_median": 9.464,
+    "detect_s_max": 10.292,
+    "solve_s_median": 1.081,
+    "solve_s_max": 1.144,
+    "pages_under_60s": 5
+  }
+}

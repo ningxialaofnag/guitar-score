@@ -1,0 +1,120 @@
+{
+  "recognition_route": "v2.3 detector-first prototype / v10 v9 core + flat beam-stub rejection for morph fallbacks",
+  "scope": "printed pitched notehead written-pitch sequence on fixed pilot or independent holdout; NOT product recognition, K1-K6, TAB, rhythm or full-field acceptance",
+  "inputs": {
+    "systems_path": "/tmp/blind-sor6-prep/systems",
+    "truth_path": "/tmp/blind-sor6-truth.json",
+    "truth_sha256": "925d9dd6ac5837caabe82fa3136ecebee98e206ed6d907c2eefad94076740329",
+    "truth_notes": 881,
+    "raw_dir": "/tmp/blind-sor6-raw",
+    "copisteria_path": "/Users/kevin/Documents/musvit-eval/copisteria",
+    "mode": "reuse_raw_detections"
+  },
+  "config": {
+    "detector": "Copisteria/copista-28m; adaptive imgsz_for(meta staff_space,long_side) conf=0.05; fixed 4096 conf=0.02",
+    "evidence_model": "Copisteria evidence-2m read() on fresh adaptive detections; pos mapped via front.build Symbol.det",
+    "base": "conf>=0.10; votes G/R/T/C majority inside staff; S outside; below-staff one-sided fallback only when S_or==C; vertical range <=sb+4.5sp; non-hollow normal-aspect ink fill>=0.5; unanimous 4-vote outside override; tall merged-box top anchor",
+    "highres": "conf>=0.25, unmatched dx<=9 dy<=10; hollow conf>=0.6; filled central-band mid>=0.5*sp; borderline<0.65*sp flagged",
+    "morph": "v2 ellipse gates + staff vertical range -5sp..+4.5sp; reject flat-sided near-rectangular horizontal stubs (flat_row_frac>=0.35 and rectangularity>=0.95); always review (no detector confidence)",
+    "notation_state": "keySig_* conf>=0.5 sets key-signature alteration; accid_sharp/flat/natural conf>=0.5 replace it for same letter+octave until next barLine; sharp still shape-vetted",
+    "grouping": "v5 union-find dx<=4 or (dx<=20 and dy<=1.5*sp and horizontal bbox overlap>0), x asc then y asc",
+    "tuplet_recovery": "uncovered tuplet_3 conf>=0.5, w18..32 h12..21, fill>=0.5 mid-width>=0.65sp -> note candidate with review flag",
+    "hi_half_step": "hi-only candidate within 0.05 step of a half-step rounding edge: use adj_center ink-cover centroid",
+    "duplicate_head": "same-system filled base boxes with horizontal overlap >=0.5 and vertical overlap >=0.35 of shorter box: keep the wider central ink band (conf tie-break)",
+    "intermediate_block": "remaining filled base boxes 16.5<=w<=19.5px, h<=14.8px, bbox ink fill>=0.70, central width/w<=0.90 and contour circularity<=0.80 are rejected",
+    "rest_half_recovery": "uncovered adaptive rest_half conf 0.10..0.30, w15..20 h9.5..13.5 aspect1.25..1.8, within note span, ink fill>=0.70 -> review-flagged note candidate",
+    "review_flags": [
+      "accidental_applied",
+      "accidental_low_conf",
+      "borderline_shape",
+      "grid_against_all",
+      "low_conf",
+      "morph_only",
+      "no_majority",
+      "rest_reclassified_note",
+      "tuplet_class_recovered"
+    ]
+  },
+  "overall": {
+    "truth": 881,
+    "predicted": 881,
+    "matched": 881,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0
+  },
+  "pages": {
+    "1": {
+      "truth": 135,
+      "predicted": 135,
+      "matched": 135,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "2": {
+      "truth": 134,
+      "predicted": 134,
+      "matched": 134,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "3": {
+      "truth": 139,
+      "predicted": 139,
+      "matched": 139,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "4": {
+      "truth": 131,
+      "predicted": 131,
+      "matched": 131,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "5": {
+      "truth": 161,
+      "predicted": 161,
+      "matched": 161,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "6": {
+      "truth": 181,
+      "predicted": 181,
+      "matched": 181,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    }
+  },
+  "review": {
+    "total_candidates": 881,
+    "review_count": 57,
+    "by_flag": {
+      "vote_split": 8,
+      "accidental_applied": 46,
+      "borderline_shape": 10,
+      "highres_only": 1,
+      "highres_uncertain": 1,
+      "low_conf": 1,
+      "accidental_natural_cancelled": 2
+    }
+  },
+  "raw_candidate_counts": {
+    "base": 881,
+    "hi": 891,
+    "morph": 826
+  },
+  "drop_and_keep_counts": {
+    "hi_conf_lt_025": 25,
+    "kept_base": 880,
+    "hi_deduped": 865,
+    "morph_beam_stub_rejected": 32,
+    "morph_gate_reject": 716,
+    "morph_deduped": 78,
+    "kept_hi": 1,
+    "local_sharp": 24,
+    "local_natural": 2,
+    "local_flat": 20,
+    "shape_thin_base": 1
+  }
+}
