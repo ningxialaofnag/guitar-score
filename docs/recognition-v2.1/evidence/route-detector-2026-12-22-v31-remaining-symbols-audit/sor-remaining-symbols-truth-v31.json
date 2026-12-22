@@ -1,0 +1,1978 @@
+{
+ "barre_spans": [
+  {
+   "barre_id": "p001-s04-barr-01",
+   "bbox_pt": [
+    110.94,
+    535.0,
+    549.5,
+    535.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 217,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     110.94,
+     535.0
+    ],
+    [
+     549.5,
+     535.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 438.56,
+   "page": 1,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     101.75,
+     528.369,
+     108.97,
+     538.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 1.97,
+    "origin_pt": [
+     101.75,
+     536.0
+    ],
+    "text": "V"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 4
+  },
+  {
+   "barre_id": "p002-s01-barr-01",
+   "bbox_pt": [
+    125.5,
+    135.0,
+    196.31,
+    135.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 53,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     125.5,
+     135.0
+    ],
+    [
+     196.31,
+     135.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 70.81,
+   "page": 2,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     119.5,
+     128.869,
+     126.72,
+     138.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": -1.22,
+    "origin_pt": [
+     119.5,
+     136.5
+    ],
+    "text": "V"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 1
+  },
+  {
+   "barre_id": "p002-s02-barr-01",
+   "bbox_pt": [
+    109.38,
+    246.0,
+    186.06,
+    246.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 105,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     109.38,
+     246.0
+    ],
+    [
+     186.06,
+     246.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 76.68,
+   "page": 2,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     102.38,
+     238.869,
+     109.6,
+     248.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": -0.22,
+    "origin_pt": [
+     102.38,
+     246.5
+    ],
+    "text": "V"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 2
+  },
+  {
+   "barre_id": "p002-s04-barr-01",
+   "bbox_pt": [
+    112.38,
+    470.0,
+    186.13,
+    470.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 190,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     112.38,
+     470.0
+    ],
+    [
+     186.13,
+     470.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 73.75,
+   "page": 2,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     105.88,
+     463.369,
+     113.1,
+     473.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": -0.72,
+    "origin_pt": [
+     105.88,
+     471.0
+    ],
+    "text": "V"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 4
+  },
+  {
+   "barre_id": "p002-s05-barr-01",
+   "bbox_pt": [
+    124.56,
+    573.0,
+    315.31,
+    573.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 239,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     124.56,
+     573.0
+    ],
+    [
+     315.31,
+     573.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 190.75,
+   "page": 2,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     115.63,
+     566.369,
+     122.85,
+     576.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 1.71,
+    "origin_pt": [
+     115.63,
+     574.0
+    ],
+    "text": "X"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 5
+  },
+  {
+   "barre_id": "p002-s06-barr-01",
+   "bbox_pt": [
+    111.13,
+    689.5,
+    315.56,
+    689.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 280,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     111.13,
+     689.5
+    ],
+    [
+     315.56,
+     689.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 204.43,
+   "page": 2,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     101.63,
+     683.369,
+     108.85,
+     693.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 2.28,
+    "origin_pt": [
+     101.63,
+     691.0
+    ],
+    "text": "X"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 6
+  },
+  {
+   "barre_id": "p003-s01-barr-01",
+   "bbox_pt": [
+    133.13,
+    79.5,
+    429.56,
+    87.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 39,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     133.13,
+     79.5
+    ],
+    [
+     429.56,
+     79.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 296.43,
+   "page": 3,
+   "right_hook_pt": [
+    [
+     429.56,
+     79.5
+    ],
+    [
+     429.56,
+     87.0
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     119.63,
+     73.369,
+     130.18,
+     83.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 2.95,
+    "origin_pt": [
+     119.63,
+     81.0
+    ],
+    "text": "IX"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 1
+  },
+  {
+   "barre_id": "p003-s01-barr-02",
+   "bbox_pt": [
+    465.38,
+    87.0,
+    552.5,
+    87.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 40,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     465.38,
+     87.0
+    ],
+    [
+     552.5,
+     87.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 87.12,
+   "page": 3,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     455.94,
+     80.869,
+     463.16,
+     90.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 2.22,
+    "origin_pt": [
+     455.94,
+     88.5
+    ],
+    "text": "X"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 1
+  },
+  {
+   "barre_id": "p003-s02-barr-01",
+   "bbox_pt": [
+    79.63,
+    204.5,
+    300.63,
+    204.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 78,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     79.63,
+     204.5
+    ],
+    [
+     300.63,
+     204.5
+    ]
+   ],
+   "label_status": "no_local_roman_label_on_this_system",
+   "line_length_pt": 221.0,
+   "page": 3,
+   "right_hook_pt": null,
+   "roman_label": null,
+   "stroke_width_pt": 0.5,
+   "system": 2
+  },
+  {
+   "barre_id": "p003-s03-barr-01",
+   "bbox_pt": [
+    111.38,
+    335.5,
+    186.63,
+    335.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 132,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     111.38,
+     335.5
+    ],
+    [
+     186.63,
+     335.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 75.25,
+   "page": 3,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     104.88,
+     328.369,
+     112.1,
+     338.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": -0.72,
+    "origin_pt": [
+     104.88,
+     336.0
+    ],
+    "text": "V"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 3
+  },
+  {
+   "barre_id": "p003-s04-barr-01",
+   "bbox_pt": [
+    110.88,
+    458.5,
+    185.81,
+    465.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 182,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     110.88,
+     458.5
+    ],
+    [
+     185.81,
+     458.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 74.93,
+   "page": 3,
+   "right_hook_pt": [
+    [
+     185.81,
+     458.5
+    ],
+    [
+     185.81,
+     465.5
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     104.88,
+     451.369,
+     112.1,
+     461.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": -1.22,
+    "origin_pt": [
+     104.88,
+     459.0
+    ],
+    "text": "V"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 4
+  },
+  {
+   "barre_id": "p003-s06-barr-01",
+   "bbox_pt": [
+    110.88,
+    691.5,
+    188.63,
+    698.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 265,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     110.88,
+     691.5
+    ],
+    [
+     188.63,
+     691.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 77.75,
+   "page": 3,
+   "right_hook_pt": [
+    [
+     188.63,
+     691.5
+    ],
+    [
+     188.63,
+     698.5
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     104.88,
+     684.869,
+     112.1,
+     694.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": -1.22,
+    "origin_pt": [
+     104.88,
+     692.5
+    ],
+    "text": "V"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 6
+  },
+  {
+   "barre_id": "p004-s06-barr-01",
+   "bbox_pt": [
+    199.0,
+    681.0,
+    333.69,
+    688.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 334,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     199.0,
+     681.0
+    ],
+    [
+     333.69,
+     681.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 134.69,
+   "page": 4,
+   "right_hook_pt": [
+    [
+     333.69,
+     681.0
+    ],
+    [
+     333.69,
+     688.0
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     186.44,
+     674.869,
+     196.99,
+     684.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 2.01,
+    "origin_pt": [
+     186.44,
+     682.5
+    ],
+    "text": "IX"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 6
+  },
+  {
+   "barre_id": "p005-s03-barr-01",
+   "bbox_pt": [
+    358.63,
+    427.5,
+    404.44,
+    433.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 186,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     358.63,
+     427.5
+    ],
+    [
+     404.44,
+     427.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 45.81,
+   "page": 5,
+   "right_hook_pt": [
+    [
+     404.44,
+     427.5
+    ],
+    [
+     404.44,
+     433.5
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     352.13,
+     420.869,
+     359.35,
+     430.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": -0.72,
+    "origin_pt": [
+     352.13,
+     428.5
+    ],
+    "text": "V"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 3
+  },
+  {
+   "barre_id": "p005-s03-barr-02",
+   "bbox_pt": [
+    432.56,
+    432.0,
+    477.31,
+    438.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 186,
+   "hook_item_index": 3,
+   "horizontal_item_index": 2,
+   "horizontal_line_pt": [
+    [
+     432.56,
+     432.0
+    ],
+    [
+     477.31,
+     432.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 44.75,
+   "page": 5,
+   "right_hook_pt": [
+    [
+     477.31,
+     432.0
+    ],
+    [
+     477.31,
+     438.5
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     424.19,
+     425.369,
+     430.85,
+     435.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 1.71,
+    "origin_pt": [
+     424.19,
+     433.0
+    ],
+    "text": "II"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 3
+  },
+  {
+   "barre_id": "p005-s04-barr-01",
+   "bbox_pt": [
+    106.94,
+    568.0,
+    178.44,
+    574.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 240,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     106.94,
+     568.0
+    ],
+    [
+     178.44,
+     568.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 71.5,
+   "page": 5,
+   "right_hook_pt": [
+    [
+     178.44,
+     568.0
+    ],
+    [
+     178.44,
+     574.0
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     97.94,
+     561.369,
+     104.6,
+     571.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 2.34,
+    "origin_pt": [
+     97.94,
+     569.0
+    ],
+    "text": "II"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 4
+  },
+  {
+   "barre_id": "p005-s05-barr-01",
+   "bbox_pt": [
+    99.5,
+    703.5,
+    168.38,
+    709.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 299,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     99.5,
+     703.5
+    ],
+    [
+     168.38,
+     703.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 68.88,
+   "page": 5,
+   "right_hook_pt": [
+    [
+     168.38,
+     703.0
+    ],
+    [
+     168.38,
+     709.0
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     90.94,
+     696.869,
+     97.6,
+     706.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 1.9,
+    "origin_pt": [
+     90.94,
+     704.5
+    ],
+    "text": "II"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 5
+  },
+  {
+   "barre_id": "p006-s02-barr-01",
+   "bbox_pt": [
+    217.13,
+    190.5,
+    295.06,
+    197.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 92,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     217.13,
+     190.5
+    ],
+    [
+     295.06,
+     190.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 77.93,
+   "page": 6,
+   "right_hook_pt": [
+    [
+     295.06,
+     190.5
+    ],
+    [
+     295.06,
+     197.0
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     210.63,
+     183.869,
+     217.85,
+     193.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": -0.72,
+    "origin_pt": [
+     210.63,
+     191.5
+    ],
+    "text": "V"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 2
+  },
+  {
+   "barre_id": "p006-s02-barr-02",
+   "bbox_pt": [
+    325.38,
+    195.0,
+    399.38,
+    202.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 92,
+   "hook_item_index": 3,
+   "horizontal_item_index": 2,
+   "horizontal_line_pt": [
+    [
+     325.38,
+     195.0
+    ],
+    [
+     399.38,
+     195.0
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 74.0,
+   "page": 6,
+   "right_hook_pt": [
+    [
+     399.38,
+     195.0
+    ],
+    [
+     399.38,
+     202.0
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     317.38,
+     188.369,
+     324.04,
+     198.369
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 1.34,
+    "origin_pt": [
+     317.38,
+     196.0
+    ],
+    "text": "II"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 2
+  },
+  {
+   "barre_id": "p006-s03-barr-01",
+   "bbox_pt": [
+    122.13,
+    289.5,
+    451.81,
+    297.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 152,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     122.13,
+     289.5
+    ],
+    [
+     451.81,
+     289.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 329.68,
+   "page": 6,
+   "right_hook_pt": [
+    [
+     451.81,
+     289.5
+    ],
+    [
+     451.81,
+     297.5
+    ]
+   ],
+   "roman_label": {
+    "bbox_pt": [
+     112.06,
+     282.869,
+     122.61,
+     292.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": -0.48,
+    "origin_pt": [
+     112.06,
+     290.5
+    ],
+    "text": "IV"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 3
+  },
+  {
+   "barre_id": "p006-s04-barr-01",
+   "bbox_pt": [
+    397.63,
+    397.5,
+    552.0,
+    397.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 206,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     397.63,
+     397.5
+    ],
+    [
+     552.0,
+     397.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 154.37,
+   "page": 6,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     382.0,
+     390.869,
+     395.88,
+     400.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 1.75,
+    "origin_pt": [
+     382.0,
+     398.5
+    ],
+    "text": "VII"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 4
+  },
+  {
+   "barre_id": "p006-s05-barr-01",
+   "bbox_pt": [
+    100.56,
+    502.5,
+    412.19,
+    509.0
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 258,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     100.56,
+     502.5
+    ],
+    [
+     412.19,
+     502.5
+    ]
+   ],
+   "label_status": "no_local_roman_label_on_this_system",
+   "line_length_pt": 311.63,
+   "page": 6,
+   "right_hook_pt": [
+    [
+     412.19,
+     502.5
+    ],
+    [
+     412.19,
+     509.0
+    ]
+   ],
+   "roman_label": null,
+   "stroke_width_pt": 0.5,
+   "system": 5
+  },
+  {
+   "barre_id": "p006-s06-barr-01",
+   "bbox_pt": [
+    119.63,
+    601.5,
+    549.63,
+    601.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 315,
+   "hook_item_index": null,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     119.63,
+     601.5
+    ],
+    [
+     549.63,
+     601.5
+    ]
+   ],
+   "label_status": "printed_roman_numeral_at_start",
+   "line_length_pt": 430.0,
+   "page": 6,
+   "right_hook_pt": null,
+   "roman_label": {
+    "bbox_pt": [
+     108.56,
+     595.869,
+     119.11,
+     605.869
+    ],
+    "font": "Times-Roman",
+    "horizontal_gap_pt": 0.52,
+    "origin_pt": [
+     108.56,
+     603.5
+    ],
+    "text": "IV"
+   },
+   "stroke_width_pt": 0.5,
+   "system": 6
+  },
+  {
+   "barre_id": "p006-s07-barr-01",
+   "bbox_pt": [
+    92.06,
+    699.5,
+    175.88,
+    706.5
+   ],
+   "dashes": "[ 2 4 ] 0",
+   "drawing_index": 365,
+   "hook_item_index": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     92.06,
+     699.5
+    ],
+    [
+     175.88,
+     699.5
+    ]
+   ],
+   "label_status": "no_local_roman_label_on_this_system",
+   "line_length_pt": 83.82,
+   "page": 6,
+   "right_hook_pt": [
+    [
+     175.88,
+     699.5
+    ],
+    [
+     175.88,
+     706.5
+    ]
+   ],
+   "roman_label": null,
+   "stroke_width_pt": 0.5,
+   "system": 7
+  }
+ ],
+ "counts": {
+  "barre_label_status": {
+   "no_local_roman_label_on_this_system": 3,
+   "printed_roman_numeral_at_start": 21
+  },
+  "barre_spans_total": 24,
+  "barre_spans_with_right_hook": 13,
+  "ending_labels_total": 2,
+  "hook_endpoints_by_parent": {
+   "barre_span": 13,
+   "tuplet_bracket": 6,
+   "volta_ending_bracket": 4
+  },
+  "hook_endpoints_total": 23,
+  "octave_abbreviation_text_spans": 0,
+  "systems": 35,
+  "tuplet_brackets_total": 3,
+  "volta_ending_brackets_total": 2
+ },
+ "ending_labels": [
+  {
+   "ending_label_id": "p004-s02-ending-label-01",
+   "font": "Times-Roman",
+   "number": 1,
+   "origin_pt": [
+    403.13,
+    227.0
+   ],
+   "page": 4,
+   "parent_drawing_index": 125,
+   "parent_volta_bracket_id": "p004-s02-volta-bracket-01",
+   "span_bbox_pt": [
+    403.13,
+    219.369,
+    410.63,
+    229.369
+   ],
+   "system": 2,
+   "text": "1."
+  },
+  {
+   "ending_label_id": "p004-s02-ending-label-02",
+   "font": "Times-Roman",
+   "number": 2,
+   "origin_pt": [
+    476.0,
+    227.5
+   ],
+   "page": 4,
+   "parent_drawing_index": 125,
+   "parent_volta_bracket_id": "p004-s02-volta-bracket-02",
+   "span_bbox_pt": [
+    476.0,
+    219.869,
+    483.5,
+    229.869
+   ],
+   "system": 2,
+   "text": "2."
+  }
+ ],
+ "hook_endpoints": [
+  {
+   "drawing_index": 180,
+   "hook_endpoint_id": "p001-s04-hook-01",
+   "item_index": 0,
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-01",
+   "parent_type": "tuplet_bracket",
+   "side": "left",
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "vertical_line_pt": [
+    [
+     172.06,
+     550.25
+    ],
+    [
+     172.06,
+     546.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 180,
+   "hook_endpoint_id": "p001-s04-hook-02",
+   "item_index": 3,
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-01",
+   "parent_type": "tuplet_bracket",
+   "side": "right",
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "vertical_line_pt": [
+    [
+     207.13,
+     543.0
+    ],
+    [
+     207.13,
+     546.75
+    ]
+   ]
+  },
+  {
+   "drawing_index": 181,
+   "hook_endpoint_id": "p001-s04-hook-03",
+   "item_index": 0,
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-02",
+   "parent_type": "tuplet_bracket",
+   "side": "left",
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "vertical_line_pt": [
+    [
+     314.94,
+     550.25
+    ],
+    [
+     314.94,
+     546.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 181,
+   "hook_endpoint_id": "p001-s04-hook-04",
+   "item_index": 3,
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-02",
+   "parent_type": "tuplet_bracket",
+   "side": "right",
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "vertical_line_pt": [
+    [
+     350.06,
+     543.0
+    ],
+    [
+     350.06,
+     546.75
+    ]
+   ]
+  },
+  {
+   "drawing_index": 182,
+   "hook_endpoint_id": "p001-s04-hook-05",
+   "item_index": 0,
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-03",
+   "parent_type": "tuplet_bracket",
+   "side": "left",
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "vertical_line_pt": [
+    [
+     461.38,
+     550.25
+    ],
+    [
+     461.38,
+     546.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 182,
+   "hook_endpoint_id": "p001-s04-hook-06",
+   "item_index": 3,
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-03",
+   "parent_type": "tuplet_bracket",
+   "side": "right",
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "vertical_line_pt": [
+    [
+     496.44,
+     543.0
+    ],
+    [
+     496.44,
+     546.75
+    ]
+   ]
+  },
+  {
+   "drawing_index": 39,
+   "hook_endpoint_id": "p003-s01-hook-01",
+   "item_index": 1,
+   "page": 3,
+   "parent_id": "p003-s01-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 1,
+   "vertical_line_pt": [
+    [
+     429.56,
+     79.5
+    ],
+    [
+     429.56,
+     87.0
+    ]
+   ]
+  },
+  {
+   "drawing_index": 182,
+   "hook_endpoint_id": "p003-s04-hook-01",
+   "item_index": 1,
+   "page": 3,
+   "parent_id": "p003-s04-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 4,
+   "vertical_line_pt": [
+    [
+     185.81,
+     458.5
+    ],
+    [
+     185.81,
+     465.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 265,
+   "hook_endpoint_id": "p003-s06-hook-01",
+   "item_index": 1,
+   "page": 3,
+   "parent_id": "p003-s06-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 6,
+   "vertical_line_pt": [
+    [
+     188.63,
+     691.5
+    ],
+    [
+     188.63,
+     698.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 125,
+   "hook_endpoint_id": "p004-s02-hook-01",
+   "item_index": 2,
+   "page": 4,
+   "parent_id": "p004-s02-volta-bracket-01",
+   "parent_type": "volta_ending_bracket",
+   "side": "left",
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "vertical_line_pt": [
+    [
+     400.13,
+     217.5
+    ],
+    [
+     400.13,
+     224.0
+    ]
+   ]
+  },
+  {
+   "drawing_index": 125,
+   "hook_endpoint_id": "p004-s02-hook-02",
+   "item_index": 1,
+   "page": 4,
+   "parent_id": "p004-s02-volta-bracket-01",
+   "parent_type": "volta_ending_bracket",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "vertical_line_pt": [
+    [
+     465.5,
+     217.5
+    ],
+    [
+     465.5,
+     223.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 125,
+   "hook_endpoint_id": "p004-s02-hook-03",
+   "item_index": 5,
+   "page": 4,
+   "parent_id": "p004-s02-volta-bracket-02",
+   "parent_type": "volta_ending_bracket",
+   "side": "left",
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "vertical_line_pt": [
+    [
+     471.0,
+     217.5
+    ],
+    [
+     471.0,
+     224.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 125,
+   "hook_endpoint_id": "p004-s02-hook-04",
+   "item_index": 4,
+   "page": 4,
+   "parent_id": "p004-s02-volta-bracket-02",
+   "parent_type": "volta_ending_bracket",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "vertical_line_pt": [
+    [
+     551.0,
+     217.5
+    ],
+    [
+     551.0,
+     224.0
+    ]
+   ]
+  },
+  {
+   "drawing_index": 334,
+   "hook_endpoint_id": "p004-s06-hook-01",
+   "item_index": 1,
+   "page": 4,
+   "parent_id": "p004-s06-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 6,
+   "vertical_line_pt": [
+    [
+     333.69,
+     681.0
+    ],
+    [
+     333.69,
+     688.0
+    ]
+   ]
+  },
+  {
+   "drawing_index": 186,
+   "hook_endpoint_id": "p005-s03-hook-01",
+   "item_index": 1,
+   "page": 5,
+   "parent_id": "p005-s03-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 3,
+   "vertical_line_pt": [
+    [
+     404.44,
+     427.5
+    ],
+    [
+     404.44,
+     433.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 186,
+   "hook_endpoint_id": "p005-s03-hook-02",
+   "item_index": 3,
+   "page": 5,
+   "parent_id": "p005-s03-barr-02",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 3,
+   "vertical_line_pt": [
+    [
+     477.31,
+     432.0
+    ],
+    [
+     477.31,
+     438.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 240,
+   "hook_endpoint_id": "p005-s04-hook-01",
+   "item_index": 1,
+   "page": 5,
+   "parent_id": "p005-s04-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 4,
+   "vertical_line_pt": [
+    [
+     178.44,
+     568.0
+    ],
+    [
+     178.44,
+     574.0
+    ]
+   ]
+  },
+  {
+   "drawing_index": 299,
+   "hook_endpoint_id": "p005-s05-hook-01",
+   "item_index": 1,
+   "page": 5,
+   "parent_id": "p005-s05-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 5,
+   "vertical_line_pt": [
+    [
+     168.38,
+     703.0
+    ],
+    [
+     168.38,
+     709.0
+    ]
+   ]
+  },
+  {
+   "drawing_index": 92,
+   "hook_endpoint_id": "p006-s02-hook-01",
+   "item_index": 1,
+   "page": 6,
+   "parent_id": "p006-s02-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "vertical_line_pt": [
+    [
+     295.06,
+     190.5
+    ],
+    [
+     295.06,
+     197.0
+    ]
+   ]
+  },
+  {
+   "drawing_index": 92,
+   "hook_endpoint_id": "p006-s02-hook-02",
+   "item_index": 3,
+   "page": 6,
+   "parent_id": "p006-s02-barr-02",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "vertical_line_pt": [
+    [
+     399.38,
+     195.0
+    ],
+    [
+     399.38,
+     202.0
+    ]
+   ]
+  },
+  {
+   "drawing_index": 152,
+   "hook_endpoint_id": "p006-s03-hook-01",
+   "item_index": 1,
+   "page": 6,
+   "parent_id": "p006-s03-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 3,
+   "vertical_line_pt": [
+    [
+     451.81,
+     289.5
+    ],
+    [
+     451.81,
+     297.5
+    ]
+   ]
+  },
+  {
+   "drawing_index": 258,
+   "hook_endpoint_id": "p006-s05-hook-01",
+   "item_index": 1,
+   "page": 6,
+   "parent_id": "p006-s05-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 5,
+   "vertical_line_pt": [
+    [
+     412.19,
+     502.5
+    ],
+    [
+     412.19,
+     509.0
+    ]
+   ]
+  },
+  {
+   "drawing_index": 365,
+   "hook_endpoint_id": "p006-s07-hook-01",
+   "item_index": 1,
+   "page": 6,
+   "parent_id": "p006-s07-barr-01",
+   "parent_type": "barre_span",
+   "side": "right",
+   "stroke_width_pt": 0.5,
+   "system": 7,
+   "vertical_line_pt": [
+    [
+     175.88,
+     699.5
+    ],
+    [
+     175.88,
+     706.5
+    ]
+   ]
+  }
+ ],
+ "inputs": {
+  "pdf": "/tmp/v12-sor-final-src.pdf",
+  "pdf_sha256": "e416dca7b0ebb0f4fa2fab84a9fd82d1178bf651c4a5c1ba95e4876b81788507",
+  "v22_truth": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v22-rhythm-candidate-audit/sor-rhythm-truth-v22.json",
+  "v22_truth_sha256": "65c49dd00c7dcfd0c2cddd011c95f9d727862aea876b5dfd9cf952d341cc3a3d"
+ },
+ "limits": [
+  "Six already-seen Sor pages only; no blind/full-book/product accuracy claim.",
+  "PDF geometry extraction is independent of raw detector rows; v22 staff bands only attribute page/system.",
+  "A dashed horizontal stroke with a Roman fret-position label is a guitar barre indication; raw octave_8a is not accepted as an octave label by this file.",
+  "Three unlabelled barre strokes have no local Roman numeral on that system; this file does not inherit a fret number across systems.",
+  "Volta brackets and printed 1./2. labels establish visible ending notation only; playback route, repeat count and DS/DC interpretation are not decoded.",
+  "Tuplet bracket endpoints do not establish tuplet ratio, group onset/duration or tick; barre strokes do not establish voice/duration.",
+  "No LineResult, Score, MusicXML, AcceptedPage, recognition evidence pack, threshold, bridge, contract or product code is written."
+ ],
+ "method": {
+  "barre_spans": "Vector paths with an explicit non-empty dash style. Each horizontal line segment is one span; an immediately attached downward vertical at its right end is its hook. Roman-numeral Times text just left of the line start and in the same system is recorded as a local label.",
+  "hook_endpoints": "Vertical attached stroke at a barre right end, both ends of each tuplet bracket, and both ends of each volta bracket. These are geometric endpoints, not semantic ties/slurs or group durations.",
+  "octave_text_search": "Non-Type3 text spans searched case-insensitively for whole tokens 8va, 8vb, 8a, 8b, ottava or loco. Zero hits means no such text token, not a proof about every possible graphical octave convention.",
+  "system_attribution": "Nearest v22 staff band on the same page; every extracted object lies within 55 pt above staff_top and the band below; uniqueness is asserted.",
+  "tuplet_brackets": "Non-dashed 0.25-pt-wide four-line paths with a rising left vertical, two sloped top segments, and a descending right vertical; each contains exactly one Type3 sterling glyph used as a printed tuplet numeral 3.",
+  "volta_brackets_and_endings": "Printed Times text '1.'/'2.' labels; for each, exactly one solid 0.5-pt-wide horizontal top stroke 30+ pt long directly above with attached downward verticals at both ends. The two brackets share one drawing path but are separate span geometries."
+ },
+ "octave_abbreviation_text_hits": [],
+ "schema": "guitar-score.recognition.v31.remaining-symbol-truth/1",
+ "scope": "Read-only independent PDF vector/text geometry for the remaining raw symbol classes on six already-seen Sor pages. Not a LineResult, Score, MusicXML or product accuracy truth.",
+ "tuplet_brackets": [
+  {
+   "bbox_pt": [
+    172.06,
+    543.0,
+    207.13,
+    550.25
+   ],
+   "drawing_index": 180,
+   "items_pt": [
+    [
+     [
+      172.06,
+      550.25
+     ],
+     [
+      172.06,
+      546.5
+     ]
+    ],
+    [
+     [
+      172.06,
+      546.5
+     ],
+     [
+      182.19,
+      545.5
+     ]
+    ],
+    [
+     [
+      197.5,
+      544.0
+     ],
+     [
+      207.13,
+      543.0
+     ]
+    ],
+    [
+     [
+      207.13,
+      543.0
+     ],
+     [
+      207.13,
+      546.75
+     ]
+    ]
+   ],
+   "nearby_tuplet_numeral": {
+    "font": "T6",
+    "glyph_char": "£ (Type3 sterling = printed tuplet numeral 3)",
+    "origin_pt": [
+     187.25,
+     548.06
+    ]
+   },
+   "page": 1,
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "tuplet_bracket_id": "p001-s04-tuplet-bracket-01"
+  },
+  {
+   "bbox_pt": [
+    314.94,
+    543.0,
+    350.06,
+    550.25
+   ],
+   "drawing_index": 181,
+   "items_pt": [
+    [
+     [
+      314.94,
+      550.25
+     ],
+     [
+      314.94,
+      546.5
+     ]
+    ],
+    [
+     [
+      314.94,
+      546.5
+     ],
+     [
+      325.13,
+      545.5
+     ]
+    ],
+    [
+     [
+      340.38,
+      544.0
+     ],
+     [
+      350.06,
+      543.0
+     ]
+    ],
+    [
+     [
+      350.06,
+      543.0
+     ],
+     [
+      350.06,
+      546.75
+     ]
+    ]
+   ],
+   "nearby_tuplet_numeral": {
+    "font": "T6",
+    "glyph_char": "£ (Type3 sterling = printed tuplet numeral 3)",
+    "origin_pt": [
+     330.13,
+     548.06
+    ]
+   },
+   "page": 1,
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "tuplet_bracket_id": "p001-s04-tuplet-bracket-02"
+  },
+  {
+   "bbox_pt": [
+    461.38,
+    543.0,
+    496.44,
+    550.25
+   ],
+   "drawing_index": 182,
+   "items_pt": [
+    [
+     [
+      461.38,
+      550.25
+     ],
+     [
+      461.38,
+      546.5
+     ]
+    ],
+    [
+     [
+      461.38,
+      546.5
+     ],
+     [
+      471.56,
+      545.5
+     ]
+    ],
+    [
+     [
+      486.81,
+      544.0
+     ],
+     [
+      496.44,
+      543.0
+     ]
+    ],
+    [
+     [
+      496.44,
+      543.0
+     ],
+     [
+      496.44,
+      546.75
+     ]
+    ]
+   ],
+   "nearby_tuplet_numeral": {
+    "font": "T6",
+    "glyph_char": "£ (Type3 sterling = printed tuplet numeral 3)",
+    "origin_pt": [
+     476.56,
+     548.06
+    ]
+   },
+   "page": 1,
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "tuplet_bracket_id": "p001-s04-tuplet-bracket-03"
+  }
+ ],
+ "volta_brackets": [
+  {
+   "bbox_pt": [
+    400.13,
+    217.5,
+    465.5,
+    224.0
+   ],
+   "drawing_index": 125,
+   "ending_label_id": "p004-s02-ending-label-01",
+   "ending_label_text": "1.",
+   "ending_number": 1,
+   "horizontal_item_index": 0,
+   "horizontal_line_pt": [
+    [
+     400.63,
+     217.5
+    ],
+    [
+     465.5,
+     217.5
+    ]
+   ],
+   "left_vertical": {
+    "item_index": 2,
+    "x": 400.13,
+    "y_end": 224.0,
+    "y_start": 217.5
+   },
+   "page": 4,
+   "right_vertical": {
+    "item_index": 1,
+    "x": 465.5,
+    "y_end": 223.5,
+    "y_start": 217.5
+   },
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "volta_bracket_id": "p004-s02-volta-bracket-01"
+  },
+  {
+   "bbox_pt": [
+    471.0,
+    217.5,
+    551.0,
+    224.5
+   ],
+   "drawing_index": 125,
+   "ending_label_id": "p004-s02-ending-label-02",
+   "ending_label_text": "2.",
+   "ending_number": 2,
+   "horizontal_item_index": 3,
+   "horizontal_line_pt": [
+    [
+     471.0,
+     217.5
+    ],
+    [
+     551.0,
+     217.5
+    ]
+   ],
+   "left_vertical": {
+    "item_index": 5,
+    "x": 471.0,
+    "y_end": 224.5,
+    "y_start": 217.5
+   },
+   "page": 4,
+   "right_vertical": {
+    "item_index": 4,
+    "x": 551.0,
+    "y_end": 224.0,
+    "y_start": 217.5
+   },
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "volta_bracket_id": "p004-s02-volta-bracket-02"
+  }
+ ]
+}

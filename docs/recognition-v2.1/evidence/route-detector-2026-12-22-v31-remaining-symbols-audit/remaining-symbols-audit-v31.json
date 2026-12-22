@@ -1,0 +1,2558 @@
+{
+ "inputs": {
+  "raw_snapshot": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v20-raw-field-inventory/raw-field-snapshot.json",
+  "raw_snapshot_sha256": "0c16a5c7b52dc61931337c41647274a1124bd4f2e0813db301635866598d331b",
+  "v26_audit": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v26-raw-v25-reconciliation/raw-v25-reconciliation.json",
+  "v26_audit_sha256": "9493d34a557733e3cc7adb78f48fd2d04a65614e36a59450049a2ac7f03ed4a8",
+  "v31_truth": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v31-remaining-symbols-audit/sor-remaining-symbols-truth-v31.json",
+  "v31_truth_sha256": "6b944822dd8c999535be78cd6a4f4af7f2345912a51f5dc341d50a4e530765a1"
+ },
+ "limits": [
+  "Six already-seen Sor pages only; no blind/full-book/product accuracy claim.",
+  "Raw rows are candidate boxes, not product LineResult fields; PDF matching geometry is independent of raw rows.",
+  "The source PDF is the same already-seen clean six-page slice, not a new scanned or unseen sample.",
+  "Font-advance span bbox for ending labels is not a pixel-ink bbox; no sub-glyph cutoff defect is asserted from it.",
+  "No LineResult, Score, MusicXML, AcceptedPage, evidence pack, threshold, bridge, contract, model or product code was written."
+ ],
+ "method": {
+  "ending": "Same page/system ending_1/2 requires the corresponding printed Times '1.'/'2.' span. IoU/containment are measured against the font-advance span bbox; it is not an ink-outline or product-score comparison.",
+  "octave": "Same page/system raw octave_8a box must contain the dashed barre stroke's y coordinate and have positive x overlap with that horizontal stroke. Each raw row and each barre stroke can match at most once. Coverage/fractions are reported; no confidence threshold is used.",
+  "span_end": "spanEnd_tl requires a visible left vertical hook and spanEnd_tr a right vertical hook in the same page/system, with raw-box horizontal gap to the hook x <=1 pt and positive vertical overlap. Each raw row and truth hook can match at most once. Matches all mixed visible parent types."
+ },
+ "raw_ending_rows": [
+  {
+   "classification": "printed_ending_label_text",
+   "has_attrs": false,
+   "intersection_fraction_of_text_span_bbox": 0.4998,
+   "iou_with_printed_text_span_bbox": 0.4998,
+   "matched_ending_label_id": "p004-s02-ending-label-01",
+   "page": 4,
+   "parent_volta_bracket_id": "p004-s02-volta-bracket-01",
+   "printed_label": "1.",
+   "printed_label_bbox_pt": [
+    403.13,
+    219.369,
+    410.63,
+    229.369
+   ],
+   "printed_label_font": "Times-Roman",
+   "printed_label_origin_pt": [
+    403.13,
+    227.0
+   ],
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    404.95,
+    220.15,
+    409.65,
+    228.125
+   ],
+   "raw_box_fraction_inside_text_span_bbox": 1.0,
+   "raw_box_inside_printed_text_span_bbox": true,
+   "raw_cls": "ending_1",
+   "raw_conf": 0.995,
+   "raw_row_id": "p004-s02-det-0038",
+   "raw_xyxy": [
+    1619.8,
+    117.6,
+    1638.6,
+    149.5
+   ],
+   "system": 2,
+   "system_detection_index": 38
+  },
+  {
+   "classification": "printed_ending_label_text",
+   "has_attrs": false,
+   "intersection_fraction_of_text_span_bbox": 0.7042,
+   "iou_with_printed_text_span_bbox": 0.7042,
+   "matched_ending_label_id": "p004-s02-ending-label-02",
+   "page": 4,
+   "parent_volta_bracket_id": "p004-s02-volta-bracket-02",
+   "printed_label": "2.",
+   "printed_label_bbox_pt": [
+    476.0,
+    219.869,
+    483.5,
+    229.869
+   ],
+   "printed_label_font": "Times-Roman",
+   "printed_label_origin_pt": [
+    476.0,
+    227.5
+   ],
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    476.275,
+    220.9,
+    483.025,
+    228.725
+   ],
+   "raw_box_fraction_inside_text_span_bbox": 1.0,
+   "raw_box_inside_printed_text_span_bbox": true,
+   "raw_cls": "ending_2",
+   "raw_conf": 0.936,
+   "raw_row_id": "p004-s02-det-0070",
+   "raw_xyxy": [
+    1905.1,
+    120.6,
+    1932.1,
+    151.9
+   ],
+   "system": 2,
+   "system_detection_index": 70
+  }
+ ],
+ "raw_octave_rows": [
+  {
+   "barre_bbox_pt": [
+    110.94,
+    535.0,
+    549.5,
+    535.0
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "V",
+   "barre_line_length_pt": 438.56,
+   "barre_line_pt": [
+    [
+     110.94,
+     535.0
+    ],
+    [
+     549.5,
+     535.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 0.9755,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 427.81,
+   "matched_barre_id": "p001-s04-barr-01",
+   "matched_system_truth": {
+    "page": 1,
+    "system": 4
+   },
+   "page": 1,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    46.65,
+    527.95,
+    538.75,
+    538.875
+   ],
+   "raw_box_contains_barre_end": false,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.065,
+   "raw_horizontal_span_on_barre_stroke": 0.8694,
+   "raw_row_id": "p001-s04-det-0082",
+   "raw_xyxy": [
+    186.6,
+    118.8,
+    2155.0,
+    162.5
+   ],
+   "system": 4,
+   "system_detection_index": 82
+  },
+  {
+   "barre_bbox_pt": [
+    125.5,
+    135.0,
+    196.31,
+    135.0
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "V",
+   "barre_line_length_pt": 70.81,
+   "barre_line_pt": [
+    [
+     125.5,
+     135.0
+    ],
+    [
+     196.31,
+     135.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 70.81,
+   "matched_barre_id": "p002-s01-barr-01",
+   "matched_system_truth": {
+    "page": 2,
+    "system": 1
+   },
+   "page": 2,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    117.475,
+    129.55,
+    197.1,
+    139.2
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.405,
+   "raw_horizontal_span_on_barre_stroke": 0.8893,
+   "raw_row_id": "p002-s01-det-0055",
+   "raw_xyxy": [
+    469.9,
+    517.2,
+    788.4,
+    555.8
+   ],
+   "system": 1,
+   "system_detection_index": 55
+  },
+  {
+   "barre_bbox_pt": [
+    109.38,
+    246.0,
+    186.06,
+    246.0
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "V",
+   "barre_line_length_pt": 76.68,
+   "barre_line_pt": [
+    [
+     109.38,
+     246.0
+    ],
+    [
+     186.06,
+     246.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 76.68,
+   "matched_barre_id": "p002-s02-barr-01",
+   "matched_system_truth": {
+    "page": 2,
+    "system": 2
+   },
+   "page": 2,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    97.225,
+    240.125,
+    187.3,
+    249.2
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.544,
+   "raw_horizontal_span_on_barre_stroke": 0.8513,
+   "raw_row_id": "p002-s02-det-0047",
+   "raw_xyxy": [
+    388.9,
+    38.5,
+    749.2,
+    74.8
+   ],
+   "system": 2,
+   "system_detection_index": 47
+  },
+  {
+   "barre_bbox_pt": [
+    112.38,
+    470.0,
+    186.13,
+    470.0
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "V",
+   "barre_line_length_pt": 73.75,
+   "barre_line_pt": [
+    [
+     112.38,
+     470.0
+    ],
+    [
+     186.13,
+     470.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 73.75,
+   "matched_barre_id": "p002-s04-barr-01",
+   "matched_system_truth": {
+    "page": 2,
+    "system": 4
+   },
+   "page": 2,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    102.525,
+    465.35,
+    192.875,
+    474.775
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.408,
+   "raw_horizontal_span_on_barre_stroke": 0.8163,
+   "raw_row_id": "p002-s04-det-0050",
+   "raw_xyxy": [
+    410.1,
+    59.4,
+    771.5,
+    97.1
+   ],
+   "system": 4,
+   "system_detection_index": 50
+  },
+  {
+   "barre_bbox_pt": [
+    124.56,
+    573.0,
+    315.31,
+    573.0
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "X",
+   "barre_line_length_pt": 190.75,
+   "barre_line_pt": [
+    [
+     124.56,
+     573.0
+    ],
+    [
+     315.31,
+     573.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 190.75,
+   "matched_barre_id": "p002-s05-barr-01",
+   "matched_system_truth": {
+    "page": 2,
+    "system": 5
+   },
+   "page": 2,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    94.525,
+    568.6,
+    341.85,
+    577.4
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.12,
+   "raw_horizontal_span_on_barre_stroke": 0.7713,
+   "raw_row_id": "p002-s05-det-0057",
+   "raw_xyxy": [
+    378.1,
+    23.4,
+    1367.4,
+    58.6
+   ],
+   "system": 5,
+   "system_detection_index": 57
+  },
+  {
+   "barre_bbox_pt": [
+    111.13,
+    689.5,
+    315.56,
+    689.5
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "X",
+   "barre_line_length_pt": 204.43,
+   "barre_line_pt": [
+    [
+     111.13,
+     689.5
+    ],
+    [
+     315.56,
+     689.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 0.926,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 189.295,
+   "matched_barre_id": "p002-s06-barr-01",
+   "matched_system_truth": {
+    "page": 2,
+    "system": 6
+   },
+   "page": 2,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    109.95,
+    684.775,
+    300.425,
+    693.325
+   ],
+   "raw_box_contains_barre_end": false,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.59,
+   "raw_horizontal_span_on_barre_stroke": 0.9938,
+   "raw_row_id": "p002-s06-det-0044",
+   "raw_xyxy": [
+    439.8,
+    47.1,
+    1201.7,
+    81.3
+   ],
+   "system": 6,
+   "system_detection_index": 44
+  },
+  {
+   "barre_bbox_pt": [
+    465.38,
+    87.0,
+    552.5,
+    87.0
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "X",
+   "barre_line_length_pt": 87.12,
+   "barre_line_pt": [
+    [
+     465.38,
+     87.0
+    ],
+    [
+     552.5,
+     87.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 0.9994,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 87.07,
+   "matched_barre_id": "p003-s01-barr-02",
+   "matched_system_truth": {
+    "page": 3,
+    "system": 1
+   },
+   "page": 3,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    452.5,
+    81.6,
+    552.45,
+    91.6
+   ],
+   "raw_box_contains_barre_end": false,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.133,
+   "raw_horizontal_span_on_barre_stroke": 0.8711,
+   "raw_row_id": "p003-s01-det-0054",
+   "raw_xyxy": [
+    1810.0,
+    326.4,
+    2209.8,
+    366.4
+   ],
+   "system": 1,
+   "system_detection_index": 54
+  },
+  {
+   "barre_bbox_pt": [
+    133.13,
+    79.5,
+    429.56,
+    87.0
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "IX",
+   "barre_line_length_pt": 296.43,
+   "barre_line_pt": [
+    [
+     133.13,
+     79.5
+    ],
+    [
+     429.56,
+     79.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 0.8984,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 266.325,
+   "matched_barre_id": "p003-s01-barr-01",
+   "matched_system_truth": {
+    "page": 3,
+    "system": 1
+   },
+   "page": 3,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    140.1,
+    75.0,
+    406.425,
+    83.425
+   ],
+   "raw_box_contains_barre_end": false,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": false,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.106,
+   "raw_horizontal_span_on_barre_stroke": 1.0,
+   "raw_row_id": "p003-s01-det-0055",
+   "raw_xyxy": [
+    560.4,
+    300.0,
+    1625.7,
+    333.7
+   ],
+   "system": 1,
+   "system_detection_index": 55
+  },
+  {
+   "barre_bbox_pt": [
+    79.63,
+    204.5,
+    300.63,
+    204.5
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "no_local_roman_label_on_this_system",
+   "barre_label_text": null,
+   "barre_line_length_pt": 221.0,
+   "barre_line_pt": [
+    [
+     79.63,
+     204.5
+    ],
+    [
+     300.63,
+     204.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 221.0,
+   "matched_barre_id": "p003-s02-barr-01",
+   "matched_system_truth": {
+    "page": 3,
+    "system": 2
+   },
+   "page": 3,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    59.675,
+    202.45,
+    331.0,
+    209.625
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.254,
+   "raw_horizontal_span_on_barre_stroke": 0.8145,
+   "raw_row_id": "p003-s02-det-0047",
+   "raw_xyxy": [
+    238.7,
+    65.8,
+    1324.0,
+    94.5
+   ],
+   "system": 2,
+   "system_detection_index": 47
+  },
+  {
+   "barre_bbox_pt": [
+    111.38,
+    335.5,
+    186.63,
+    335.5
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "V",
+   "barre_line_length_pt": 75.25,
+   "barre_line_pt": [
+    [
+     111.38,
+     335.5
+    ],
+    [
+     186.63,
+     335.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 0.966,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 72.695,
+   "matched_barre_id": "p003-s03-barr-01",
+   "matched_system_truth": {
+    "page": 3,
+    "system": 3
+   },
+   "page": 3,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    104.15,
+    329.625,
+    184.075,
+    339.175
+   ],
+   "raw_box_contains_barre_end": false,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.27,
+   "raw_horizontal_span_on_barre_stroke": 0.9095,
+   "raw_row_id": "p003-s03-det-0055",
+   "raw_xyxy": [
+    416.6,
+    74.5,
+    736.3,
+    112.7
+   ],
+   "system": 3,
+   "system_detection_index": 55
+  },
+  {
+   "barre_bbox_pt": [
+    110.88,
+    458.5,
+    185.81,
+    465.5
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "V",
+   "barre_line_length_pt": 74.93,
+   "barre_line_pt": [
+    [
+     110.88,
+     458.5
+    ],
+    [
+     185.81,
+     458.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 0.9852,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 73.82,
+   "matched_barre_id": "p003-s04-barr-01",
+   "matched_system_truth": {
+    "page": 3,
+    "system": 4
+   },
+   "page": 3,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    103.375,
+    452.95,
+    184.7,
+    462.85
+   ],
+   "raw_box_contains_barre_end": false,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.541,
+   "raw_horizontal_span_on_barre_stroke": 0.9077,
+   "raw_row_id": "p003-s04-det-0048",
+   "raw_xyxy": [
+    413.5,
+    60.8,
+    738.8,
+    100.4
+   ],
+   "system": 4,
+   "system_detection_index": 48
+  },
+  {
+   "barre_bbox_pt": [
+    110.88,
+    691.5,
+    188.63,
+    698.5
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "V",
+   "barre_line_length_pt": 77.75,
+   "barre_line_pt": [
+    [
+     110.88,
+     691.5
+    ],
+    [
+     188.63,
+     691.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 0.971,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 75.495,
+   "matched_barre_id": "p003-s06-barr-01",
+   "matched_system_truth": {
+    "page": 3,
+    "system": 6
+   },
+   "page": 3,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    101.9,
+    684.95,
+    186.375,
+    694.125
+   ],
+   "raw_box_contains_barre_end": false,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.743,
+   "raw_horizontal_span_on_barre_stroke": 0.8937,
+   "raw_row_id": "p003-s06-det-0049",
+   "raw_xyxy": [
+    407.6,
+    60.8,
+    745.5,
+    97.5
+   ],
+   "system": 6,
+   "system_detection_index": 49
+  },
+  {
+   "barre_bbox_pt": [
+    199.0,
+    681.0,
+    333.69,
+    688.0
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "IX",
+   "barre_line_length_pt": 134.69,
+   "barre_line_pt": [
+    [
+     199.0,
+     681.0
+    ],
+    [
+     333.69,
+     681.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 0.9167,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 123.475,
+   "matched_barre_id": "p004-s06-barr-01",
+   "matched_system_truth": {
+    "page": 4,
+    "system": 6
+   },
+   "page": 4,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    198.175,
+    674.35,
+    322.475,
+    683.8
+   ],
+   "raw_box_contains_barre_end": false,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.272,
+   "raw_horizontal_span_on_barre_stroke": 0.9934,
+   "raw_row_id": "p004-s06-det-0061",
+   "raw_xyxy": [
+    792.7,
+    68.4,
+    1289.9,
+    106.2
+   ],
+   "system": 6,
+   "system_detection_index": 61
+  },
+  {
+   "barre_bbox_pt": [
+    358.63,
+    427.5,
+    404.44,
+    433.5
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "V",
+   "barre_line_length_pt": 45.81,
+   "barre_line_pt": [
+    [
+     358.63,
+     427.5
+    ],
+    [
+     404.44,
+     427.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 45.81,
+   "matched_barre_id": "p005-s03-barr-01",
+   "matched_system_truth": {
+    "page": 5,
+    "system": 3
+   },
+   "page": 5,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    349.775,
+    423.15,
+    407.9,
+    431.925
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": true,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.543,
+   "raw_horizontal_span_on_barre_stroke": 0.7881,
+   "raw_row_id": "p005-s03-det-0087",
+   "raw_xyxy": [
+    1399.1,
+    121.6,
+    1631.6,
+    156.7
+   ],
+   "system": 3,
+   "system_detection_index": 87
+  },
+  {
+   "barre_bbox_pt": [
+    432.56,
+    432.0,
+    477.31,
+    438.5
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "II",
+   "barre_line_length_pt": 44.75,
+   "barre_line_pt": [
+    [
+     432.56,
+     432.0
+    ],
+    [
+     477.31,
+     432.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 44.75,
+   "matched_barre_id": "p005-s03-barr-02",
+   "matched_system_truth": {
+    "page": 5,
+    "system": 3
+   },
+   "page": 5,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    423.4,
+    427.65,
+    482.825,
+    435.825
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": true,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.486,
+   "raw_horizontal_span_on_barre_stroke": 0.7531,
+   "raw_row_id": "p005-s03-det-0090",
+   "raw_xyxy": [
+    1693.6,
+    139.6,
+    1931.3,
+    172.3
+   ],
+   "system": 3,
+   "system_detection_index": 90
+  },
+  {
+   "barre_bbox_pt": [
+    106.94,
+    568.0,
+    178.44,
+    574.0
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "II",
+   "barre_line_length_pt": 71.5,
+   "barre_line_pt": [
+    [
+     106.94,
+     568.0
+    ],
+    [
+     178.44,
+     568.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 71.5,
+   "matched_barre_id": "p005-s04-barr-01",
+   "matched_system_truth": {
+    "page": 5,
+    "system": 4
+   },
+   "page": 5,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    97.65,
+    565.225,
+    182.325,
+    572.775
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": true,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.249,
+   "raw_horizontal_span_on_barre_stroke": 0.8444,
+   "raw_row_id": "p005-s04-det-0079",
+   "raw_xyxy": [
+    390.6,
+    109.9,
+    729.3,
+    140.1
+   ],
+   "system": 4,
+   "system_detection_index": 79
+  },
+  {
+   "barre_bbox_pt": [
+    325.38,
+    195.0,
+    399.38,
+    202.0
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "II",
+   "barre_line_length_pt": 74.0,
+   "barre_line_pt": [
+    [
+     325.38,
+     195.0
+    ],
+    [
+     399.38,
+     195.0
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 74.0,
+   "matched_barre_id": "p006-s02-barr-02",
+   "matched_system_truth": {
+    "page": 6,
+    "system": 2
+   },
+   "page": 6,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    319.025,
+    192.875,
+    403.0,
+    198.875
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": true,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.527,
+   "raw_horizontal_span_on_barre_stroke": 0.8812,
+   "raw_row_id": "p006-s02-det-0059",
+   "raw_xyxy": [
+    1276.1,
+    51.5,
+    1612.0,
+    75.5
+   ],
+   "system": 2,
+   "system_detection_index": 59
+  },
+  {
+   "barre_bbox_pt": [
+    217.13,
+    190.5,
+    295.06,
+    197.0
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "V",
+   "barre_line_length_pt": 77.93,
+   "barre_line_pt": [
+    [
+     217.13,
+     190.5
+    ],
+    [
+     295.06,
+     190.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 77.93,
+   "matched_barre_id": "p006-s02-barr-01",
+   "matched_system_truth": {
+    "page": 6,
+    "system": 2
+   },
+   "page": 6,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    206.525,
+    189.075,
+    302.25,
+    194.9
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": true,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.525,
+   "raw_horizontal_span_on_barre_stroke": 0.8141,
+   "raw_row_id": "p006-s02-det-0060",
+   "raw_xyxy": [
+    826.1,
+    36.3,
+    1209.0,
+    59.6
+   ],
+   "system": 2,
+   "system_detection_index": 60
+  },
+  {
+   "barre_bbox_pt": [
+    122.13,
+    289.5,
+    451.81,
+    297.5
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "IV",
+   "barre_line_length_pt": 329.68,
+   "barre_line_pt": [
+    [
+     122.13,
+     289.5
+    ],
+    [
+     451.81,
+     289.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 329.68,
+   "matched_barre_id": "p006-s03-barr-01",
+   "matched_system_truth": {
+    "page": 6,
+    "system": 3
+   },
+   "page": 6,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    77.05,
+    282.95,
+    489.05,
+    294.425
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": true,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.114,
+   "raw_horizontal_span_on_barre_stroke": 0.8002,
+   "raw_row_id": "p006-s03-det-0087",
+   "raw_xyxy": [
+    308.2,
+    11.8,
+    1956.2,
+    57.7
+   ],
+   "system": 3,
+   "system_detection_index": 87
+  },
+  {
+   "barre_bbox_pt": [
+    397.63,
+    397.5,
+    552.0,
+    397.5
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "VII",
+   "barre_line_length_pt": 154.37,
+   "barre_line_pt": [
+    [
+     397.63,
+     397.5
+    ],
+    [
+     552.0,
+     397.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 154.37,
+   "matched_barre_id": "p006-s04-barr-01",
+   "matched_system_truth": {
+    "page": 6,
+    "system": 4
+   },
+   "page": 6,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    377.9,
+    393.375,
+    558.525,
+    401.775
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.406,
+   "raw_horizontal_span_on_barre_stroke": 0.8546,
+   "raw_row_id": "p006-s04-det-0075",
+   "raw_xyxy": [
+    1511.6,
+    31.5,
+    2234.1,
+    65.1
+   ],
+   "system": 4,
+   "system_detection_index": 75
+  },
+  {
+   "barre_bbox_pt": [
+    100.56,
+    502.5,
+    412.19,
+    509.0
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "no_local_roman_label_on_this_system",
+   "barre_label_text": null,
+   "barre_line_length_pt": 311.63,
+   "barre_line_pt": [
+    [
+     100.56,
+     502.5
+    ],
+    [
+     412.19,
+     502.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 311.63,
+   "matched_barre_id": "p006-s05-barr-01",
+   "matched_system_truth": {
+    "page": 6,
+    "system": 5
+   },
+   "page": 6,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    99.6,
+    495.95,
+    417.325,
+    506.225
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": true,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.069,
+   "raw_horizontal_span_on_barre_stroke": 0.9808,
+   "raw_row_id": "p006-s05-det-0068",
+   "raw_xyxy": [
+    398.4,
+    13.8,
+    1669.3,
+    54.9
+   ],
+   "system": 5,
+   "system_detection_index": 68
+  },
+  {
+   "barre_bbox_pt": [
+    119.63,
+    601.5,
+    549.63,
+    601.5
+   ],
+   "barre_has_right_hook": false,
+   "barre_label_status": "printed_roman_numeral_at_start",
+   "barre_label_text": "IV",
+   "barre_line_length_pt": 430.0,
+   "barre_line_pt": [
+    [
+     119.63,
+     601.5
+    ],
+    [
+     549.63,
+     601.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 430.0,
+   "matched_barre_id": "p006-s06-barr-01",
+   "matched_system_truth": {
+    "page": 6,
+    "system": 6
+   },
+   "page": 6,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    91.55,
+    596.3,
+    611.95,
+    607.925
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": false,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.053,
+   "raw_horizontal_span_on_barre_stroke": 0.8263,
+   "raw_row_id": "p006-s06-det-0079",
+   "raw_xyxy": [
+    366.2,
+    33.2,
+    2447.8,
+    79.7
+   ],
+   "system": 6,
+   "system_detection_index": 79
+  },
+  {
+   "barre_bbox_pt": [
+    92.06,
+    699.5,
+    175.88,
+    706.5
+   ],
+   "barre_has_right_hook": true,
+   "barre_label_status": "no_local_roman_label_on_this_system",
+   "barre_label_text": null,
+   "barre_line_length_pt": 83.82,
+   "barre_line_pt": [
+    [
+     92.06,
+     699.5
+    ],
+    [
+     175.88,
+     699.5
+    ]
+   ],
+   "barre_y_inside_raw_box": true,
+   "classification": "visible_barre_stroke_not_octave_abbreviation",
+   "coverage_of_barre_horizontal_stroke": 1.0,
+   "has_attrs": false,
+   "horizontal_overlap_pt": 83.82,
+   "matched_barre_id": "p006-s07-barr-01",
+   "matched_system_truth": {
+    "page": 6,
+    "system": 7
+   },
+   "page": 6,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    83.8,
+    697.775,
+    185.25,
+    704.1
+   ],
+   "raw_box_contains_barre_end": true,
+   "raw_box_contains_barre_right_hook_x": true,
+   "raw_box_contains_barre_start": true,
+   "raw_cls": "octave_8a",
+   "raw_conf": 0.662,
+   "raw_horizontal_span_on_barre_stroke": 0.8262,
+   "raw_row_id": "p006-s07-det-0074",
+   "raw_xyxy": [
+    335.2,
+    12.1,
+    741.0,
+    37.4
+   ],
+   "system": 7,
+   "system_detection_index": 74
+  }
+ ],
+ "raw_span_end_rows": [
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "left",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.065,
+   "iou_with_thin_hook_bbox": 0.0132,
+   "matched_hook_endpoint_id": "p001-s04-hook-01",
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-01",
+   "parent_type": "tuplet_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    172.125,
+    546.25,
+    175.725,
+    550.775
+   ],
+   "raw_box_contains_hook_midpoint": false,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tl",
+   "raw_conf": 0.993,
+   "raw_row_id": "p001-s04-det-0029",
+   "raw_xyxy": [
+    688.5,
+    192.0,
+    702.9,
+    210.1
+   ],
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "system_detection_index": 29,
+   "truth_side": "left",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     172.06,
+     550.25
+    ],
+    [
+     172.06,
+     546.5
+    ]
+   ],
+   "vertical_overlap_pt": 3.75
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0624,
+   "matched_hook_endpoint_id": "p001-s04-hook-06",
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-03",
+   "parent_type": "tuplet_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    493.025,
+    543.025,
+    496.575,
+    547.225
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.992,
+   "raw_row_id": "p001-s04-det-0031",
+   "raw_xyxy": [
+    1972.1,
+    179.1,
+    1986.3,
+    195.9
+   ],
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "system_detection_index": 31,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.9933,
+   "vertical_line_pt": [
+    [
+     496.44,
+     543.0
+    ],
+    [
+     496.44,
+     546.75
+    ]
+   ],
+   "vertical_overlap_pt": 3.725
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "left",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0631,
+   "matched_hook_endpoint_id": "p001-s04-hook-05",
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-03",
+   "parent_type": "tuplet_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    461.225,
+    546.45,
+    464.7,
+    550.725
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": true,
+   "raw_cls": "spanEnd_tl",
+   "raw_conf": 0.992,
+   "raw_row_id": "p001-s04-det-0034",
+   "raw_xyxy": [
+    1844.9,
+    192.8,
+    1858.8,
+    209.9
+   ],
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "system_detection_index": 34,
+   "truth_side": "left",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     461.38,
+     550.25
+    ],
+    [
+     461.38,
+     546.5
+    ]
+   ],
+   "vertical_overlap_pt": 3.75
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "left",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.01,
+   "iou_with_thin_hook_bbox": 0.0221,
+   "matched_hook_endpoint_id": "p001-s04-hook-03",
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-02",
+   "parent_type": "tuplet_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    314.95,
+    546.25,
+    318.85,
+    551.125
+   ],
+   "raw_box_contains_hook_midpoint": false,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tl",
+   "raw_conf": 0.985,
+   "raw_row_id": "p001-s04-det-0047",
+   "raw_xyxy": [
+    1259.8,
+    192.0,
+    1275.4,
+    211.5
+   ],
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "system_detection_index": 47,
+   "truth_side": "left",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     314.94,
+     550.25
+    ],
+    [
+     314.94,
+     546.5
+    ]
+   ],
+   "vertical_overlap_pt": 3.75
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.054,
+   "matched_hook_endpoint_id": "p001-s04-hook-04",
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-02",
+   "parent_type": "tuplet_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    346.4,
+    542.825,
+    350.3,
+    547.275
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": true,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.973,
+   "raw_row_id": "p001-s04-det-0052",
+   "raw_xyxy": [
+    1385.6,
+    178.3,
+    1401.2,
+    196.1
+   ],
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "system_detection_index": 52,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     350.06,
+     543.0
+    ],
+    [
+     350.06,
+     546.75
+    ]
+   ],
+   "vertical_overlap_pt": 3.75
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0478,
+   "matched_hook_endpoint_id": "p001-s04-hook-02",
+   "page": 1,
+   "parent_id": "p001-s04-tuplet-bracket-01",
+   "parent_type": "tuplet_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    203.35,
+    542.85,
+    207.225,
+    547.275
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.973,
+   "raw_row_id": "p001-s04-det-0053",
+   "raw_xyxy": [
+    813.4,
+    178.4,
+    828.9,
+    196.1
+   ],
+   "stroke_width_pt": 0.25,
+   "system": 4,
+   "system_detection_index": 53,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     207.13,
+     543.0
+    ],
+    [
+     207.13,
+     546.75
+    ]
+   ],
+   "vertical_overlap_pt": 3.75
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0971,
+   "matched_hook_endpoint_id": "p003-s01-hook-01",
+   "page": 3,
+   "parent_id": "p003-s01-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    426.05,
+    78.675,
+    429.9,
+    83.35
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.792,
+   "raw_row_id": "p003-s01-det-0049",
+   "raw_xyxy": [
+    1704.2,
+    314.7,
+    1719.6,
+    333.4
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 1,
+   "system_detection_index": 49,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.5133,
+   "vertical_line_pt": [
+    [
+     429.56,
+     79.5
+    ],
+    [
+     429.56,
+     87.0
+    ]
+   ],
+   "vertical_overlap_pt": 3.85
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0794,
+   "matched_hook_endpoint_id": "p003-s04-hook-01",
+   "page": 3,
+   "parent_id": "p003-s04-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    182.6,
+    457.825,
+    185.95,
+    461.45
+   ],
+   "raw_box_contains_hook_midpoint": false,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.97,
+   "raw_row_id": "p003-s04-det-0043",
+   "raw_xyxy": [
+    730.4,
+    80.3,
+    743.8,
+    94.8
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 4,
+   "system_detection_index": 43,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.4214,
+   "vertical_line_pt": [
+    [
+     185.81,
+     458.5
+    ],
+    [
+     185.81,
+     465.5
+    ]
+   ],
+   "vertical_overlap_pt": 2.95
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.1052,
+   "matched_hook_endpoint_id": "p003-s06-hook-01",
+   "page": 3,
+   "parent_id": "p003-s06-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    185.325,
+    690.525,
+    188.975,
+    695.9
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.771,
+   "raw_row_id": "p003-s06-det-0048",
+   "raw_xyxy": [
+    741.3,
+    83.1,
+    755.9,
+    104.6
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 6,
+   "system_detection_index": 48,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.6286,
+   "vertical_line_pt": [
+    [
+     188.63,
+     691.5
+    ],
+    [
+     188.63,
+     698.5
+    ]
+   ],
+   "vertical_overlap_pt": 4.4
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.1216,
+   "matched_hook_endpoint_id": "p004-s02-hook-02",
+   "page": 4,
+   "parent_id": "p004-s02-volta-bracket-01",
+   "parent_type": "volta_ending_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    462.35,
+    217.225,
+    465.875,
+    224.225
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": true,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.998,
+   "raw_row_id": "p004-s02-det-0011",
+   "raw_xyxy": [
+    1849.4,
+    105.9,
+    1863.5,
+    133.9
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "system_detection_index": 11,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     465.5,
+     217.5
+    ],
+    [
+     465.5,
+     223.5
+    ]
+   ],
+   "vertical_overlap_pt": 6.0
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "left",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.175,
+   "iou_with_thin_hook_bbox": 0.0102,
+   "matched_hook_endpoint_id": "p004-s02-hook-03",
+   "page": 4,
+   "parent_id": "p004-s02-volta-bracket-02",
+   "parent_type": "volta_ending_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    471.175,
+    217.0,
+    475.55,
+    228.1
+   ],
+   "raw_box_contains_hook_midpoint": false,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tl",
+   "raw_conf": 0.977,
+   "raw_row_id": "p004-s02-det-0063",
+   "raw_xyxy": [
+    1884.7,
+    105.0,
+    1902.2,
+    149.4
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "system_detection_index": 63,
+   "truth_side": "left",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     471.0,
+     217.5
+    ],
+    [
+     471.0,
+     224.5
+    ]
+   ],
+   "vertical_overlap_pt": 7.0
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.1252,
+   "matched_hook_endpoint_id": "p004-s02-hook-04",
+   "page": 4,
+   "parent_id": "p004-s02-volta-bracket-02",
+   "parent_type": "volta_ending_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    547.825,
+    217.05,
+    551.275,
+    224.575
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": true,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.974,
+   "raw_row_id": "p004-s02-det-0064",
+   "raw_xyxy": [
+    2191.3,
+    105.2,
+    2205.1,
+    135.3
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "system_detection_index": 64,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     551.0,
+     217.5
+    ],
+    [
+     551.0,
+     224.0
+    ]
+   ],
+   "vertical_overlap_pt": 6.5
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "left",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0538,
+   "matched_hook_endpoint_id": "p004-s02-hook-01",
+   "page": 4,
+   "parent_id": "p004-s02-volta-bracket-01",
+   "parent_type": "volta_ending_bracket",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    400.075,
+    217.025,
+    403.925,
+    226.275
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tl",
+   "raw_conf": 0.955,
+   "raw_row_id": "p004-s02-det-0069",
+   "raw_xyxy": [
+    1600.3,
+    105.1,
+    1615.7,
+    142.1
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "system_detection_index": 69,
+   "truth_side": "left",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     400.13,
+     217.5
+    ],
+    [
+     400.13,
+     224.0
+    ]
+   ],
+   "vertical_overlap_pt": 6.5
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0992,
+   "matched_hook_endpoint_id": "p004-s06-hook-01",
+   "page": 4,
+   "parent_id": "p004-s06-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    330.45,
+    679.975,
+    334.2,
+    685.1
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.821,
+   "raw_row_id": "p004-s06-det-0056",
+   "raw_xyxy": [
+    1321.8,
+    90.9,
+    1336.8,
+    111.4
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 6,
+   "system_detection_index": 56,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.5857,
+   "vertical_line_pt": [
+    [
+     333.69,
+     681.0
+    ],
+    [
+     333.69,
+     688.0
+    ]
+   ],
+   "vertical_overlap_pt": 4.1
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.1108,
+   "matched_hook_endpoint_id": "p005-s03-hook-02",
+   "page": 5,
+   "parent_id": "p005-s03-barr-02",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    474.575,
+    431.15,
+    477.675,
+    435.075
+   ],
+   "raw_box_contains_hook_midpoint": false,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.859,
+   "raw_row_id": "p005-s03-det-0084",
+   "raw_xyxy": [
+    1898.3,
+    153.6,
+    1910.7,
+    169.3
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 3,
+   "system_detection_index": 84,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.4731,
+   "vertical_line_pt": [
+    [
+     477.31,
+     432.0
+    ],
+    [
+     477.31,
+     438.5
+    ]
+   ],
+   "vertical_overlap_pt": 3.075
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0946,
+   "matched_hook_endpoint_id": "p005-s03-hook-01",
+   "page": 5,
+   "parent_id": "p005-s03-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    401.2,
+    426.725,
+    404.7,
+    430.0
+   ],
+   "raw_box_contains_hook_midpoint": false,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.846,
+   "raw_row_id": "p005-s03-det-0085",
+   "raw_xyxy": [
+    1604.8,
+    135.9,
+    1618.8,
+    149.0
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 3,
+   "system_detection_index": 85,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.4167,
+   "vertical_line_pt": [
+    [
+     404.44,
+     427.5
+    ],
+    [
+     404.44,
+     433.5
+    ]
+   ],
+   "vertical_overlap_pt": 2.5
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.1023,
+   "matched_hook_endpoint_id": "p005-s04-hook-01",
+   "page": 5,
+   "parent_id": "p005-s04-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    175.9,
+    566.95,
+    179.15,
+    571.0
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.692,
+   "raw_row_id": "p005-s04-det-0071",
+   "raw_xyxy": [
+    703.6,
+    116.8,
+    716.6,
+    133.0
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 4,
+   "system_detection_index": 71,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.5,
+   "vertical_line_pt": [
+    [
+     178.44,
+     568.0
+    ],
+    [
+     178.44,
+     574.0
+    ]
+   ],
+   "vertical_overlap_pt": 3.0
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0952,
+   "matched_hook_endpoint_id": "p005-s05-hook-01",
+   "page": 5,
+   "parent_id": "p005-s05-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    165.35,
+    702.075,
+    168.775,
+    705.65
+   ],
+   "raw_box_contains_hook_midpoint": false,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.909,
+   "raw_row_id": "p005-s05-det-0058",
+   "raw_xyxy": [
+    661.4,
+    142.3,
+    675.1,
+    156.6
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 5,
+   "system_detection_index": 58,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.4417,
+   "vertical_line_pt": [
+    [
+     168.38,
+     703.0
+    ],
+    [
+     168.38,
+     709.0
+    ]
+   ],
+   "vertical_overlap_pt": 2.65
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.1053,
+   "matched_hook_endpoint_id": "p006-s02-hook-02",
+   "page": 6,
+   "parent_id": "p006-s02-barr-02",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    396.075,
+    194.4,
+    399.625,
+    198.425
+   ],
+   "raw_box_contains_hook_midpoint": false,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.855,
+   "raw_row_id": "p006-s02-det-0057",
+   "raw_xyxy": [
+    1584.3,
+    57.6,
+    1598.5,
+    73.7
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "system_detection_index": 57,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.4893,
+   "vertical_line_pt": [
+    [
+     399.38,
+     195.0
+    ],
+    [
+     399.38,
+     202.0
+    ]
+   ],
+   "vertical_overlap_pt": 3.425
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.1022,
+   "matched_hook_endpoint_id": "p006-s02-hook-01",
+   "page": 6,
+   "parent_id": "p006-s02-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    291.95,
+    189.9,
+    295.625,
+    193.675
+   ],
+   "raw_box_contains_hook_midpoint": false,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.793,
+   "raw_row_id": "p006-s02-det-0058",
+   "raw_xyxy": [
+    1167.8,
+    39.6,
+    1182.5,
+    54.7
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 2,
+   "system_detection_index": 58,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.4885,
+   "vertical_line_pt": [
+    [
+     295.06,
+     190.5
+    ],
+    [
+     295.06,
+     197.0
+    ]
+   ],
+   "vertical_overlap_pt": 3.175
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.1217,
+   "matched_hook_endpoint_id": "p006-s03-hook-01",
+   "page": 6,
+   "parent_id": "p006-s03-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    448.775,
+    289.05,
+    452.225,
+    298.575
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": true,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.931,
+   "raw_row_id": "p006-s03-det-0068",
+   "raw_xyxy": [
+    1795.1,
+    36.2,
+    1808.9,
+    74.3
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 3,
+   "system_detection_index": 68,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 1.0,
+   "vertical_line_pt": [
+    [
+     451.81,
+     289.5
+    ],
+    [
+     451.81,
+     297.5
+    ]
+   ],
+   "vertical_overlap_pt": 8.0
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.0959,
+   "matched_hook_endpoint_id": "p006-s05-hook-01",
+   "page": 6,
+   "parent_id": "p006-s05-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    408.65,
+    501.7,
+    412.7,
+    506.4
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.616,
+   "raw_row_id": "p006-s05-det-0065",
+   "raw_xyxy": [
+    1634.6,
+    36.8,
+    1650.8,
+    55.6
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 5,
+   "system_detection_index": 65,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.6,
+   "vertical_line_pt": [
+    [
+     412.19,
+     502.5
+    ],
+    [
+     412.19,
+     509.0
+    ]
+   ],
+   "vertical_overlap_pt": 3.9
+  },
+  {
+   "classification": "visible_attached_vector_hook_endpoint",
+   "expected_side_from_raw_class": "right",
+   "has_attrs": false,
+   "horizontal_gap_to_vertical_hook_pt": 0.0,
+   "iou_with_thin_hook_bbox": 0.1015,
+   "matched_hook_endpoint_id": "p006-s07-hook-01",
+   "page": 6,
+   "parent_id": "p006-s07-barr-01",
+   "parent_type": "barre_span",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    172.55,
+    698.8,
+    176.25,
+    703.025
+   ],
+   "raw_box_contains_hook_midpoint": true,
+   "raw_box_covers_full_vertical_hook": false,
+   "raw_cls": "spanEnd_tr",
+   "raw_conf": 0.932,
+   "raw_row_id": "p006-s07-det-0067",
+   "raw_xyxy": [
+    690.2,
+    16.2,
+    705.0,
+    33.1
+   ],
+   "stroke_width_pt": 0.5,
+   "system": 7,
+   "system_detection_index": 67,
+   "truth_side": "right",
+   "vertical_coverage_of_hook": 0.5036,
+   "vertical_line_pt": [
+    [
+     175.88,
+     699.5
+    ],
+    [
+     175.88,
+     706.5
+    ]
+   ],
+   "vertical_overlap_pt": 3.525
+  }
+ ],
+ "schema": "guitar-score.recognition.v31.remaining-symbols-audit/1",
+ "scope": "Read-only V21-203 audit of the remaining raw octave_8a / spanEnd_tr / spanEnd_tl / ending_1 / ending_2 candidates against independent v31 PDF vector/text geometry on six already-seen Sor pages.",
+ "summary": {
+  "ending": {
+   "iou_with_span_bbox_range": {
+    "count": 2,
+    "max": 0.7042,
+    "min": 0.4998
+   },
+   "matched_printed_text_labels": 2,
+   "printed_volta_brackets": 2,
+   "raw_conf_by_class": {
+    "ending_1": 0.995,
+    "ending_2": 0.936
+   },
+   "raw_rows": 2,
+   "raw_rows_with_parent_link_field": 0,
+   "rows_inside_printed_span_bbox": 2,
+   "truth_labels_without_raw_row": 0,
+   "unmatched_raw_rows": 0
+  },
+  "independent_truth_available": {
+   "attached_vector_hook_endpoints": 23,
+   "barre_spans": 24,
+   "ending_text_labels": 2,
+   "tuplet_brackets": 3,
+   "volta_ending_brackets": 2
+  },
+  "not_established_by_this_audit": [
+   "No valid octave-8a displacement indication is established; all 23 raw octave_8a rows geometrically match visible dashed barre strokes.",
+   "The three unlabelled barre strokes have no local Roman numeral; fret-number inheritance across systems is not asserted.",
+   "No raw parent id/type exists on spanEnd rows; grouping a tuplet/volta bracket or assigning its semantics needs external geometry or a future contract, not the raw class alone.",
+   "Tuplet bracket geometry does not establish ratio, onset/duration, voice or tick.",
+   "Volta 1./2. labels and brackets do not establish playback order/repeat count; barre indications do not establish duration.",
+   "No LineResult/Score/MusicXML/AcceptedPage/evidence pack, accuracy rate or product acceptance was produced."
+  ],
+  "octave": {
+   "barre_horizontal_coverage_range": {
+    "count": 23,
+    "max": 1.0,
+    "min": 0.8984
+   },
+   "independent_octave_abbreviation_text_hits": [],
+   "independent_octave_abbreviation_text_spans": 0,
+   "matched_by_barre_label_status": {
+    "no_local_roman_label_on_this_system": 3,
+    "printed_roman_numeral_at_start": 20
+   },
+   "matched_rows_conf_ge_0_5": 8,
+   "matched_rows_conf_ge_0_85": 0,
+   "matched_to_visible_barre_stroke": 23,
+   "raw_boxes_containing_barre_end": 15,
+   "raw_boxes_containing_barre_start": 22,
+   "raw_conf_range": [
+    0.053,
+    0.743
+   ],
+   "raw_horizontal_span_on_barre_range": {
+    "count": 23,
+    "max": 1.0,
+    "min": 0.7531
+   },
+   "raw_rows": 23,
+   "rows_supported_as_octave_8a": 0,
+   "truth_barre_label_status": {
+    "no_local_roman_label_on_this_system": 3,
+    "printed_roman_numeral_at_start": 21
+   },
+   "truth_barre_spans_total": 24,
+   "truth_barre_spans_with_a_raw_octave_row": 23,
+   "truth_barre_spans_without_any_raw_octave_row": 1,
+   "unmatched_raw_rows": 0,
+   "unmatched_truth_barre_spans": [
+    {
+     "barre_id": "p005-s05-barr-01",
+     "bbox_pt": [
+      99.5,
+      703.5,
+      168.38,
+      709.0
+     ],
+     "horizontal_line_pt": [
+      [
+       99.5,
+       703.5
+      ],
+      [
+       168.38,
+       703.5
+      ]
+     ],
+     "label_status": "printed_roman_numeral_at_start",
+     "page": 5,
+     "roman_label_text": "II",
+     "system": 5
+    }
+   ]
+  },
+  "raw_rows_by_class": {
+   "ending_1": 1,
+   "ending_2": 1,
+   "octave_8a": 23,
+   "spanEnd_tl": 5,
+   "spanEnd_tr": 18
+  },
+  "raw_rows_checked_total": 48,
+  "raw_rows_with_any_attrs": 0,
+  "span_end": {
+   "distinct_parent_types_mixed_without_raw_link": 3,
+   "horizontal_gap_range_pt": {
+    "count": 23,
+    "max": 0.175,
+    "min": 0.0
+   },
+   "matched_by_parent_type": {
+    "barre_span": 13,
+    "tuplet_bracket": 6,
+    "volta_ending_bracket": 4
+   },
+   "matched_visible_hook_endpoints": 23,
+   "raw_boxes_containing_hook_midpoint": 14,
+   "raw_boxes_covering_full_vertical_hook": 5,
+   "raw_conf_range": [
+    0.616,
+    0.998
+   ],
+   "raw_rows": 23,
+   "raw_rows_by_class": {
+    "spanEnd_tl": 5,
+    "spanEnd_tr": 18
+   },
+   "raw_rows_with_parent_type_or_id_field": 0,
+   "raw_side_matches_truth_endpoint_side": 23,
+   "truth_hook_endpoints_total": 23,
+   "truth_hook_endpoints_without_raw_row": 0,
+   "unmatched_raw_rows": 0,
+   "vertical_coverage_range": {
+    "count": 23,
+    "max": 1.0,
+    "min": 0.4167
+   }
+  }
+ },
+ "unmatched_raw_ids": {
+  "ending": [],
+  "octave_8a": [],
+  "spanEnd_tl_tr": []
+ }
+}
