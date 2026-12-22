@@ -1,0 +1,23 @@
+{
+  "probe": "half-line blind subagent read, page 11 system 4 (known square-symbol trap)",
+  "reader": "pitch-reader-probe-hard",
+  "completed_before": "2026-12-22T09:05:46+08:00",
+  "timed_out_waits_seconds": [120, 180],
+  "inputs": [
+    "/Users/kevin/Documents/musvit-eval/out/reader-input/p11-s4a.png",
+    "/Users/kevin/Documents/musvit-eval/out/reader-input/p11-s4b.png"
+  ],
+  "truth_source": "/Users/kevin/Documents/musvit-eval/out/readers/p11.json systems[3] (r218 verified page-11 system-4 pitch sequence, 20 notes)",
+  "reference_notes": ["A4","G4","A4","A4","E5","A4","E5","G5","G5","E5","D5","E5","G5","E5","G5","E5","D5","B4","A4","A4"],
+  "output": {
+    "notes": ["D5","C5","D5","D5","G#5","D5","G#5","G#5","B5","G#5","G5","G#5","B5","G#5","B5","G#5","G5","E5","D5","D5"],
+    "confidence": "low",
+    "uncertain": "第三小节前两个椭圆符头及第四小节首音较小，内部位置把握有限；高音区符头位于五线谱上方，可能读作G5而非G#5（分不清高音谱表调号和临时升号）。已排除下方小方块、TAB与休止符。"
+  },
+  "match": {"matched": 0, "truth_total": 20, "candidate_total": 20},
+  "observations": [
+    "符头数量 20/20，轮廓大体跟随参考，但记谱音高系统性偏高约四度（多数 +5 半音，部分 +4/+1），疑为谱号/调号/八度基准读错。",
+    "小方块被正确排除；但音高全错且速度超过 5 分钟，G0 准确与 G2 速度均未过。",
+    "读者自报 low confidence，并明确标出高音区调号/临时升号不确定；说明低置信路由能暴露问题，但初读本身不可交付。"
+  ]
+}
